@@ -29,14 +29,14 @@ namespace Cerne
         }
     }
 
-    /// The mark of the program, alive: the heat both chips share, split by who is making it.
+    /// The heat both chips share, split by who is making it.
     public sealed class HeatRing : FrameworkElement
     {
         double share = .5; bool known;
         public void Set(double cpu, bool real) { if (Math.Abs(cpu - share) < .004 && real == known) return; share = cpu; known = real; InvalidateVisual(); }
         protected override void OnRender(DrawingContext d)
         {
-            const double thick = 13, gap = 13; double r = Math.Min(ActualWidth, ActualHeight) / 2 - thick / 2 - 1; Point c = new Point(ActualWidth / 2, ActualHeight / 2); if (r < 10) return; d.DrawEllipse(null, new Pen(TryFindResource("Fill") as Brush, thick), c, r, r); d.PushOpacity(known ? 1 : .35);
+            const double thick = 9, gap = 12; double r = Math.Min(ActualWidth, ActualHeight) / 2 - thick / 2 - 1; Point c = new Point(ActualWidth / 2, ActualHeight / 2); if (r < 10) return; d.DrawEllipse(null, new Pen(TryFindResource("Fill") as Brush, thick), c, r, r); d.PushOpacity(known ? 1 : .35);
             double cpu = Math.Max(24, Math.Min(336, 360 * share)); Arc(d, c, r, 180 - cpu / 2 + gap / 2 + 90, cpu - gap, "Cpu", thick); Arc(d, c, r, cpu / 2 - 180 + gap / 2 + 90 + 180 - 180, 360 - cpu - gap, "Gpu", thick); d.Pop();
         }
         /// Angles run clockwise from the top. The processor is on the left, like its numbers.
@@ -87,12 +87,12 @@ namespace Cerne
     /// Everything the tray process has written down, read by the window.
     sealed class Book
     {
-        public List<Failure> Failures = new List<Failure>(); public List<Session> Sessions = new List<Session>(); public Dictionary<string, GameInfo> Games = new Dictionary<string, GameInfo>(); public Dictionary<string, Learner.Notes> Learned = new Dictionary<string, Learner.Notes>(); public Dictionary<string, List<Moment>> Moments = new Dictionary<string, List<Moment>>(); public List<Insight> Insights = new List<Insight>(); public List<Change> Changes = new List<Change>(); public Usage Usage = new Usage(); public Diagnosis Diagnosis = new Diagnosis();
-        static readonly string[] Files = { "falhas.json", "partidas.json", "jogos.json", "aprendido.json", "mudancas.json", "uso.json" };
+        public List<Failure> Failures = new List<Failure>(); public List<Session> Sessions = new List<Session>(); public Dictionary<string, GameInfo> Games = new Dictionary<string, GameInfo>(); public Dictionary<string, Learner.Notes> Learned = new Dictionary<string, Learner.Notes>(); public Dictionary<string, List<Moment>> Moments = new Dictionary<string, List<Moment>>(); public List<Insight> Insights = new List<Insight>(); public List<Change> Changes = new List<Change>(); public Usage Usage = new Usage(); public Diagnosis Diagnosis = new Diagnosis(); public Forecast.State Forecast = null;
+        static readonly string[] Files = { "falhas.json", "partidas.json", "jogos.json", "aprendido.json", "mudancas.json", "uso.json", "previsao.json" };
         public static long Stamp(string folder) { long t = 0; foreach (string f in Files) { string p = Path.Combine(folder, f); if (File.Exists(p)) t = t * 31 + File.GetLastWriteTimeUtc(p).Ticks; } return t; }
         public static Book Open(string folder)
         {
-            Book b = new Book(); b.Failures = Cerne.Failures.Load(Path.Combine(folder, Files[0])); b.Sessions = Session.Load(Path.Combine(folder, Files[1])); b.Games = Shelf.Read(Path.Combine(folder, Files[2])); b.Learned = Learner.Load(Path.Combine(folder, Files[3])); b.Changes = Cerne.Changes.Load(Path.Combine(folder, Files[4])); b.Usage = Cerne.Usage.Load(Path.Combine(folder, Files[5]));
+            Book b = new Book(); b.Failures = Cerne.Failures.Load(Path.Combine(folder, Files[0])); b.Sessions = Session.Load(Path.Combine(folder, Files[1])); b.Games = Shelf.Read(Path.Combine(folder, Files[2])); b.Learned = Learner.Load(Path.Combine(folder, Files[3])); b.Changes = Cerne.Changes.Load(Path.Combine(folder, Files[4])); b.Usage = Cerne.Usage.Load(Path.Combine(folder, Files[5])); b.Forecast = Cerne.Forecast.Load(Path.Combine(folder, Files[6]));
             string past = Path.Combine(folder, "historico"); if (Directory.Exists(past)) { List<string> all = new List<string>(Directory.GetFiles(past, "*.csv")); all.Sort(StringComparer.OrdinalIgnoreCase); all.Reverse(); foreach (string f in all) { DateTime t; string k; if (!Recorder.Split(f, out t, out k)) continue; List<Moment> m; if (!b.Moments.TryGetValue(k, out m)) b.Moments[k] = m = new List<Moment>(); if (m.Count < 15000) m.InsertRange(0, Recorder.Read(f)); } }
             b.Think(DateTime.Now); return b;
         }

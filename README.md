@@ -9,10 +9,12 @@ Centro de controle gratuito e de código aberto para notebooks de jogo. Um progr
 ## O que faz
 
 - Mostra se o limite é o processador ou a placa de vídeo, com FPS e tempo de cada quadro.
+- Tem um assistente que reage ao mouse e ao que acontece no computador. Clique nele e ele conta o que percebeu. Tudo sai de medições e registros locais; não é um chat e não usa a internet.
 - Mostra na barra de tarefas o modo ativo, as temperaturas e os limites.
 - Guarda partidas e quedas, e compara antes e depois de cada mudança de driver ou do Windows.
 - Reconhece jogos da Steam, da Epic e de outras pastas.
 - Permite limitar o clock da placa NVIDIA por jogo.
+- Compara a placa com o normal da própria máquina e avisa quando ela esquenta mais trabalhando menos.
 - No G5 MF: modo de energia, ventoinhas, limite de carga da bateria, termostato do processador e luz do teclado.
 
 ## Em quais computadores funciona
@@ -25,7 +27,7 @@ Centro de controle gratuito e de código aberto para notebooks de jogo. Um progr
 | Temperatura do processador e termostato | Leitura testada; termostato em teste | Desligado | Desligado |
 | Ventoinhas, modo de energia, bateria e teclado | Parcial, veja o detalhe | Desligado | Desligado |
 
-O detalhe e o motivo estão em [docs/COMPATIBILIDADE.md](docs/COMPATIBILIDADE.md).
+O detalhe e o motivo estão em [docs/COMPATIBILIDADE.md](docs/COMPATIBILIDADE.md). O caminho para outros fabricantes está em [docs/HARDWARE.md](docs/HARDWARE.md).
 
 Precisa de Windows 10 ou 11 de 64 bits. No G5 MF, também do Control Center do fabricante, instalado ao menos uma vez.
 

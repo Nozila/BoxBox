@@ -1,16 +1,19 @@
-# Desenha o icone do Cerne (Helice: quatro pas em volta do nucleo) e salva src\cerne.ico.
+# Desenha o icone do Cerne (Helice: quatro pas e, no centro, a cabeca do assistente) e salva src\cerne.ico.
 # Com -Preview arquivo.png faz so uma folha para olhar.
 param([string]$Preview)
 $ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.Drawing
 function Draw([int]$n) {
-    $k = 8; $s = $n * $k; $big = New-Object Drawing.Bitmap $s, $s; $g = [Drawing.Graphics]::FromImage($big); $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'
-    # Nos tamanhos pequenos a folga vale pelo menos um ponto inteiro e o nucleo cresce.
-    $u = $s / 512.0; $gap = [math]::Max(12 * $u, $k * .5); $blade = 246 * $u - $gap; $hole = $(if ($n -le 24) { 92 } else { 74 }) * $u; $core = $hole - [math]::Max(20 * $u, $k * .8)
+    $k = 8; $s = $n * $k; $big = New-Object Drawing.Bitmap $s, $s; $g = [Drawing.Graphics]::FromImage($big); $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'; $u = $s / 512.0
+    # Nos tamanhos pequenos a folga vale pelo menos um ponto inteiro, e os olhos crescem.
+    $small = $n -le 32; $gap = [math]::Max(10 * $u, $k * .5); $blade = 250 * $u - $gap; $core = $(if ($small) { 176 } else { 166 }) * $u
     $p = New-Object Drawing.Drawing2D.GraphicsPath; $a = [single]$blade; $l = [single](-$gap - $blade); $r = [single](-$gap)
     $p.AddArc($l, $l, $a, $a, 180, 90); $p.AddLine([single]($l + $a / 2), $l, $r, $l); $p.AddLine($r, $l, $r, [single]($l + $a / 2)); $p.AddArc($l, $l, $a, $a, 0, 180); $p.CloseFigure()
     for ($i = 0; $i -lt 4; $i++) { $g.ResetTransform(); $g.TranslateTransform($s / 2, $s / 2); $g.RotateTransform(90 * $i); $c = if ($i % 2) { '#4C9BFF' } else { '#1F5BFF' }; $b = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml($c)); $g.FillPath($b, $p); $b.Dispose() }
-    $g.ResetTransform(); $g.TranslateTransform($s / 2, $s / 2); $g.CompositingMode = 'SourceCopy'; $g.SmoothingMode = 'None'; $g.FillEllipse([Drawing.Brushes]::Transparent, [single]-$hole, [single]-$hole, [single](2 * $hole), [single](2 * $hole))
-    $g.CompositingMode = 'SourceOver'; $g.SmoothingMode = 'AntiAlias'; $b = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml('#FF6A2B')); $g.FillEllipse($b, [single]-$core, [single]-$core, [single](2 * $core), [single](2 * $core)); $g.Dispose()
+    $g.ResetTransform(); $g.TranslateTransform($s / 2, $s / 2); $box = New-Object Drawing.RectangleF ([single]-$core), ([single]-$core), ([single](2 * $core)), ([single](2 * $core))
+    $b = New-Object Drawing.Drawing2D.LinearGradientBrush $box, ([Drawing.ColorTranslator]::FromHtml('#2C2F3A')), ([Drawing.ColorTranslator]::FromHtml('#0D0E12')), 90; $g.FillEllipse($b, $box); $b.Dispose()
+    $w = [single]($(if ($small) { 66 } else { 50 }) * $u); $h = [single]($(if ($small) { 144 } else { 118 }) * $u); $apart = $(if ($small) { 64 } else { 58 }) * $u; $e = New-Object Drawing.RectangleF 0, ([single](-$h / 2 - 4 * $u)), 1, $h
+    $b = New-Object Drawing.Drawing2D.LinearGradientBrush $e, ([Drawing.ColorTranslator]::FromHtml('#FFAA54')), ([Drawing.ColorTranslator]::FromHtml('#FF6A2B')), 90; $b.WrapMode = 'TileFlipXY'
+    foreach ($i in -1, 1) { $q = New-Object Drawing.Drawing2D.GraphicsPath; $x = [single]($i * $apart - $w / 2); $q.AddArc($x, $e.Y, $w, $w, 180, 180); $q.AddArc($x, [single]($e.Y + $h - $w), $w, $w, 0, 180); $q.CloseFigure(); $g.FillPath($b, $q); $q.Dispose() }; $b.Dispose(); $g.Dispose()
     $out = New-Object Drawing.Bitmap $n, $n; $g = [Drawing.Graphics]::FromImage($out); $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'; $w = New-Object Drawing.Imaging.ImageAttributes; $w.SetWrapMode('TileFlipXY')
     $g.DrawImage($big, (New-Object Drawing.Rectangle 0, 0, $n, $n), 0, 0, $s, $s, 'Pixel', $w); $g.Dispose(); $big.Dispose(); $out
 }

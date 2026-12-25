@@ -13,7 +13,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Cerne")]
 [assembly: AssemblyDescription("Centro de controle para notebooks de jogo")]
 [assembly: AssemblyProduct("Cerne")]
-[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.1.0.0")]
 
 namespace Cerne
 {

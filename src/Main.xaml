@@ -23,11 +23,17 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{DynamicResource Solid}"/><Setter Property="Foreground" Value="{DynamicResource OnSolid}"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <!-- Window buttons: the drawing is always visible, the disc grows under the pointer, and all three go grey when another window is in front. -->
     <Style x:Key="Light" TargetType="Button">
-      <Setter Property="Width" Value="22"/><Setter Property="Height" Value="22"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
-      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Grid Background="Transparent"><Ellipse Width="12" Height="12" Fill="{TemplateBinding Background}"/>
-        <Path x:Name="g" Data="{TemplateBinding Tag}" Stroke="#99000000" StrokeThickness="1.3" Width="12" Height="12" Visibility="Hidden"/></Grid>
-        <ControlTemplate.Triggers><DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=StackPanel}}" Value="True"><Setter TargetName="g" Property="Visibility" Value="Visible"/></DataTrigger></ControlTemplate.Triggers>
+      <Setter Property="Width" Value="28"/><Setter Property="Height" Value="32"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="ToolTipService.InitialShowDelay" Value="350"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Grid Background="Transparent"><Grid x:Name="all" Width="18" Height="18" RenderTransformOrigin=".5,.5"><Grid.RenderTransform><ScaleTransform x:Name="size"/></Grid.RenderTransform>
+        <Ellipse x:Name="disc" Fill="{TemplateBinding Background}"/><Ellipse x:Name="press" Fill="#000000" Opacity="0"/>
+        <Path x:Name="g" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="#C0000000" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="18" Height="18"/></Grid></Grid>
+        <ControlTemplate.Triggers>
+          <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=StackPanel}}" Value="away"/><Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=StackPanel}}" Value="False"/></MultiDataTrigger.Conditions><Setter TargetName="disc" Property="Fill" Value="{DynamicResource Track}"/><Setter TargetName="g" Property="Stroke" Value="{DynamicResource SoftText}"/></MultiDataTrigger>
+          <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="size" Storyboard.TargetProperty="ScaleX" To="1.17" Duration="0:0:0.16"><DoubleAnimation.EasingFunction><QuinticEase/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="size" Storyboard.TargetProperty="ScaleY" To="1.17" Duration="0:0:0.16"><DoubleAnimation.EasingFunction><QuinticEase/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="size" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.12"/><DoubleAnimation Storyboard.TargetName="size" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.12"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="press" Property="Opacity" Value=".22"/></Trigger>
+        </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
 
@@ -113,9 +119,11 @@
   <Grid x:Name="Root">
     <Rectangle x:Name="Behind"/><Rectangle x:Name="Back"/>
     <!-- The fade is outside Pages on purpose: the glass bar still sees, out of focus, what scrolls under it. -->
-    <Grid><Grid.OpacityMask><LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="0,100"><GradientStop Color="#00000000" Offset=".46"/><GradientStop Color="#FF000000" Offset=".96"/></LinearGradientBrush></Grid.OpacityMask><Grid x:Name="Pages">
+    <Grid><Grid.OpacityMask><LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="0,100"><GradientStop Color="#00000000" Offset=".66"/><GradientStop Color="#FF000000" Offset="1"/></LinearGradientBrush></Grid.OpacityMask><Grid x:Name="Pages">
       <ScrollViewer x:Name="NowPage" Visibility="Visible" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="40,0,40,40">
-        <StackPanel Margin="4,122,0,0" MinHeight="104"><TextBlock x:Name="Headline" Style="{StaticResource Title}" MaxWidth="590" LineHeight="42" HorizontalAlignment="Left" AutomationProperties.LiveSetting="Polite"/><TextBlock x:Name="Detail" FontSize="14.5" LineHeight="22" TextWrapping="Wrap" Foreground="{DynamicResource OnArt}" Margin="0,8,0,0" MaxWidth="560" HorizontalAlignment="Left"/></StackPanel>
+        <Grid Margin="4,122,0,0" MinHeight="146"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Button x:Name="Buddy" Width="136" Height="136" VerticalAlignment="Top" Cursor="Hand" ToolTip="Clique e eu conto o que percebi" AutomationProperties.Name="Assistente: contar o que percebeu"><Button.Template><ControlTemplate TargetType="Button"><ContentPresenter/></ControlTemplate></Button.Template><c:Face x:Name="Face" Width="136" Height="136"/></Button>
+          <StackPanel Grid.Column="1" Margin="28,0,0,0" VerticalAlignment="Center"><TextBlock x:Name="Headline" Style="{StaticResource Title}" FontSize="32" MaxWidth="600" LineHeight="40" HorizontalAlignment="Left" AutomationProperties.LiveSetting="Polite"/><TextBlock x:Name="Detail" FontSize="14.5" LineHeight="22" TextWrapping="Wrap" Foreground="{DynamicResource OnArt}" Margin="0,6,0,0" MaxWidth="560" HorizontalAlignment="Left"/></StackPanel></Grid>
 
         <Border x:Name="UnlockBox" Style="{StaticResource Card}" Padding="22,16" Margin="0,24,0,0"><DockPanel>
           <Button x:Name="Unlock" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Liberar" VerticalAlignment="Center" Margin="24,0,0,0"/>
@@ -173,6 +181,7 @@
         </StackPanel></Border>
         <StackPanel x:Name="ClueArea"><TextBlock Text="O que os registros dizem" Style="{StaticResource Head}"/><Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="ClueList"/></Border></StackPanel>
         <StackPanel x:Name="PeriodArea"><TextBlock Text="Antes e depois de cada mudança" Style="{StaticResource Head}"/><Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="PeriodList"/></Border></StackPanel>
+        <StackPanel x:Name="LearnArea"><TextBlock Text="O que estou aprendendo" Style="{StaticResource Head}"/><Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="LearnList"/></Border></StackPanel>
         <StackPanel x:Name="InsightArea"><TextBlock Text="O que mais eu percebi" Style="{StaticResource Head}"/><Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="InsightList"/></Border></StackPanel>
         <DockPanel><ListBox x:Name="FailureKind" DockPanel.Dock="Right" Style="{StaticResource Segments}" VerticalAlignment="Bottom" Margin="0,0,0,8" AutomationProperties.Name="Tipo de queda"><ListBoxItem Content="Tudo" Tag="0"/><ListBoxItem Content="Notebook" Tag="1"/><ListBoxItem Content="Disco" Tag="2"/><ListBoxItem Content="Jogos" Tag="3"/></ListBox><TextBlock Text="Quedas" Style="{StaticResource Head}"/></DockPanel>
         <Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="FailureList"/></Border>
@@ -245,11 +254,12 @@
     </Grid></Grid>
 
     <Grid VerticalAlignment="Top" Height="84"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <StackPanel x:Name="Lights" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0,0,0" Background="Transparent">
-        <Button x:Name="CloseButton" Style="{StaticResource Light}" Background="#FF5F57" Tag="M3.5,3.5 L8.5,8.5 M8.5,3.5 L3.5,8.5" AutomationProperties.Name="Fechar"/>
-        <Button x:Name="MinButton" Style="{StaticResource Light}" Background="#FEBC2E" Tag="M3,6 L9,6" AutomationProperties.Name="Minimizar"/>
-        <Button x:Name="MaxButton" Style="{StaticResource Light}" Background="#28C840" Tag="M6,3 L6,9 M3,6 L9,6" AutomationProperties.Name="Ampliar"/>
+      <StackPanel x:Name="Lights" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="18,0,0,0" Background="Transparent">
+        <Button x:Name="CloseButton" Style="{StaticResource Light}" Background="#FF5F57" Tag="M6,6 L12,12 M12,6 L6,12" ToolTip="Fechar a janela. O Cerne continua na barra de tarefas." AutomationProperties.Name="Fechar"/>
+        <Button x:Name="MinButton" Style="{StaticResource Light}" Background="#FEBC2E" Tag="M5.5,9 L12.5,9" ToolTip="Minimizar" AutomationProperties.Name="Minimizar"/>
+        <Button x:Name="MaxButton" Style="{StaticResource Light}" Background="#28C840" Tag="M9.2,5.6 L12.4,5.6 L12.4,8.8 M8.8,12.4 L5.6,12.4 L5.6,9.2" ToolTip="Ampliar" AutomationProperties.Name="Ampliar"/>
       </StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="122,0,0,0" IsHitTestVisible="False" Focusable="False"><c:Face x:Name="Badge" Width="30" Height="30"/><TextBlock Text="Cerne" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="16" FontWeight="SemiBold" Margin="9,0,0,1" VerticalAlignment="Center"/></StackPanel>
       <c:Glass x:Name="Bar" Grid.Column="1" Radius="25" Padding="6" Dense="0" VerticalAlignment="Center"><Grid>
         <Border x:Name="Slide" HorizontalAlignment="Left" Width="0" CornerRadius="19" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"><Border.RenderTransform><TranslateTransform x:Name="SlideAt"/></Border.RenderTransform></Border>
         <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" Padding="0" ItemContainerStyle="{StaticResource Tab}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Seções"><ListBox.Template><ControlTemplate TargetType="ListBox"><StackPanel Orientation="Horizontal" IsItemsHost="True"/></ControlTemplate></ListBox.Template>

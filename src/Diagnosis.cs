@@ -37,15 +37,15 @@ namespace Cerne
     }
 
     /// One day with the graphics chip working hard.
-    public sealed class Day { public double Seconds { get; set; } public double Warm { get; set; } public double Hot { get; set; } public int Top { get; set; } }
+    public sealed class Day { public double Seconds { get; set; } public double Warm { get; set; } public double Hot { get; set; } public int Top { get; set; } public double Heat { get; set; } public double Clock { get; set; } } // Heat and Clock: °C and MHz times seconds
 
     /// Hours of play per day. What came before Cerne is taken from the logs ThrottleStop wrote every second.
     public sealed class Usage
     {
         public const int Limit = 82, Danger = 87; // °C where NVIDIA's own margin reaches 0 and the shutdown mark on this chip
-        public Dictionary<string, Day> Days { get; set; } public Dictionary<string, long> Seen { get; set; }
+        public Dictionary<string, Day> Days { get; set; } public Dictionary<string, long> Seen { get; set; } public int Format { get; set; } const int Current = 2;
         public Usage() { Days = new Dictionary<string, Day>(); Seen = new Dictionary<string, long>(); }
-        public static Usage Load(string file) { try { if (File.Exists(file)) { Usage u = new JavaScriptSerializer().Deserialize<Usage>(File.ReadAllText(file)); if (u != null && u.Days != null && u.Seen != null) return u; } } catch (Exception) { } return new Usage(); }
+        public static Usage Load(string file) { try { if (File.Exists(file)) { Usage u = new JavaScriptSerializer().Deserialize<Usage>(File.ReadAllText(file)); if (u != null && u.Days != null && u.Seen != null) { if (u.Format < Current) { u.Seen.Clear(); u.Format = Current; } return u; } } } catch (Exception) { } Usage n = new Usage(); n.Format = Current; return n; }
         public static List<string> Folders()
         {
             List<string> l = new List<string>(); string running = ThrottleStop.Running(); if (!string.IsNullOrEmpty(running)) l.Add(Path.GetDirectoryName(running)); l.Add(Path.GetDirectoryName(ThrottleStop.Prepared));
@@ -65,7 +65,7 @@ namespace Cerne
             Usage u = Load(file); bool changed = !File.Exists(file); foreach (string dir in logs) foreach (string f in Directory.GetFiles(dir, "????-??-??.txt")) try
             {
                 long size = new FileInfo(f).Length, old; if (u.Seen.TryGetValue(f, out old) && old == size) continue; Day d = new Day(); DateTime last = DateTime.MinValue; Reading r;
-                foreach (string line in Lines(f)) { if (!Row(line, out r)) continue; double step = last == DateTime.MinValue ? 1 : Math.Min(3, Math.Max(0, (r.Time - last).TotalSeconds)); last = r.Time; if (r.Mhz < 1000 || r.Temp < 60 || r.Load < 12) continue; d.Seconds += step; if (r.Temp >= Limit) d.Warm += step; if (r.Temp >= Danger) d.Hot += step; d.Top = Math.Max(d.Top, r.Temp); }
+                foreach (string line in Lines(f)) { if (!Row(line, out r)) continue; double step = last == DateTime.MinValue ? 1 : Math.Min(3, Math.Max(0, (r.Time - last).TotalSeconds)); last = r.Time; if (r.Mhz < 1000 || r.Temp < 60 || r.Load < 12) continue; d.Seconds += step; d.Heat += r.Temp * step; d.Clock += r.Mhz * step; if (r.Temp >= Limit) d.Warm += step; if (r.Temp >= Danger) d.Hot += step; d.Top = Math.Max(d.Top, r.Temp); }
                 string key = Path.GetFileNameWithoutExtension(f); Day was; if (!u.Days.TryGetValue(key, out was) || was == null || d.Seconds >= was.Seconds) u.Days[key] = d; u.Seen[f] = size; changed = true;
             } catch (IOException) { } catch (UnauthorizedAccessException) { }
             if (changed) Store.Write(file, new JavaScriptSerializer().Serialize(u)); return u;
@@ -79,7 +79,7 @@ namespace Cerne
         /// Adds the matches Cerne recorded. The same hour may be in both places, so the larger number counts.
         public Dictionary<string, Day> With(List<Session> sessions)
         {
-            Dictionary<string, Day> own = new Dictionary<string, Day>(), all = new Dictionary<string, Day>(Days); foreach (Session s in sessions) { DateTime t = Store.Time(s.When); if (t == DateTime.MinValue) continue; string k = t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); Day d; if (!own.TryGetValue(k, out d)) own[k] = d = new Day(); d.Seconds += s.Seconds; d.Warm += s.Warm; d.Hot += s.Hot; }
+            Dictionary<string, Day> own = new Dictionary<string, Day>(), all = new Dictionary<string, Day>(Days); foreach (Session s in sessions) { DateTime t = Store.Time(s.When); if (t == DateTime.MinValue) continue; string k = t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); Day d; if (!own.TryGetValue(k, out d)) own[k] = d = new Day(); d.Seconds += s.Seconds; d.Warm += s.Warm; d.Hot += s.Hot; if (s.GpuTemp > 0 && s.GpuMhz > 0) { d.Heat += s.GpuTemp * s.Seconds; d.Clock += s.GpuMhz * s.Seconds; } }
             foreach (KeyValuePair<string, Day> o in own) { Day d; if (!all.TryGetValue(o.Key, out d) || d == null || o.Value.Seconds > d.Seconds) all[o.Key] = o.Value; } return all;
         }
     }
@@ -164,9 +164,16 @@ namespace Cerne
             }
             DateTime cut = now.Date.AddDays(-1); double lately = Played(days, cut, now.AddDays(1), all), before = Played(days, begin, cut, all); if (lately >= 1 && before >= 5)
             {
-                double a = Played(days, cut, now.AddDays(1), warm) / lately, b = Played(days, begin, cut, warm) / before, danger = Played(days, cut, now.AddDays(1), hot); if (a >= .5 && a > b + .25) r.Say("Fato", "warn", "A placa está mais quente que o normal", "De ontem para cá ela passou " + a.ToString("0%", Br) + " do jogo a " + Usage.Limit + " °C ou mais. Antes eram " + b.ToString("0%", Br) + "." + (danger >= .1 ? " Foram " + H(danger) + " a " + Usage.Danger + " °C ou mais, a faixa em que a NVIDIA prevê desligar." : "") + " Pode ser o jogo, o calor do quarto, a mesa ou poeira. Levantar a traseira e limpar as saídas de ar é o primeiro teste.");
+                string work = Harder(days, begin, cut, now.AddDays(1)); double a = Played(days, cut, now.AddDays(1), warm) / lately, b = Played(days, begin, cut, warm) / before, danger = Played(days, cut, now.AddDays(1), hot); if (a >= .5 && a > b + .25) r.Say("Fato", "warn", "A placa está mais quente que o normal", "De ontem para cá ela passou " + a.ToString("0%", Br) + " do jogo a " + Usage.Limit + " °C ou mais. Antes eram " + b.ToString("0%", Br) + "." + (danger >= .1 ? " Foram " + H(danger) + " a " + Usage.Danger + " °C ou mais, a faixa em que a NVIDIA prevê desligar." : "") + work + " Pode ser o jogo, o calor do quarto, a mesa ou poeira. Levantar a traseira e limpar as saídas de ar é o primeiro teste.");
             }
             if (r.Episodes >= 2) r.Say("Em aberto", "info", "Energia, cabo ou defeito da placa", "Nenhum registro do Windows separa isso do driver. Se continuar caindo com outro driver e no modo estabilidade, sobra o hardware."); return r;
+        }
+        /// Hotter while running slower is a cooling problem more often than a heavier game. Empty when that is not the case.
+        static string Harder(Dictionary<string, Day> days, DateTime begin, DateTime cut, DateTime end)
+        {
+            Func<Day, bool> known = delegate(Day d) { return d.Heat > 0 && d.Clock > 0; }; Func<Day, double> time = delegate(Day d) { return known(d) ? d.Seconds : 0; }, heat = delegate(Day d) { return known(d) ? d.Heat : 0; }, clock = delegate(Day d) { return known(d) ? d.Clock : 0; };
+            double h0 = Played(days, begin, cut, time), h1 = Played(days, cut, end, time); if (h0 < 5 || h1 < 1) return ""; double t0 = Played(days, begin, cut, heat) / h0, t1 = Played(days, cut, end, heat) / h1, m0 = Played(days, begin, cut, clock) / h0, m1 = Played(days, cut, end, clock) / h1;
+            return t1 < t0 + 2 || m1 > m0 * .93 ? "" : " E ela não está trabalhando mais: a média foi de " + t0.ToString("0", Br) + " para " + t1.ToString("0", Br) + " °C enquanto o clock caiu de " + (m0 / 1000).ToString("0.0", Br) + " para " + (m1 / 1000).ToString("0.0", Br) + " GHz.";
         }
         void Split(List<Change> changes, Dictionary<string, Day> days, List<DateTime> starts, DateTime now, DateTime begin)
         {

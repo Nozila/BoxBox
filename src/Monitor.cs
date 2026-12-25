@@ -37,10 +37,10 @@ namespace Cerne
         public string Problem { get; set; }
         public const int NoMargin = 99;          // degrees left until NVIDIA's own limit for normal use; negative means past it
         public int Margin { get; set; } public int ShutAt { get; set; } public int Held { get; set; } // Held: the clock was chosen by the user or by the stability mode
-        public bool Steady { get; set; }
+        public bool Steady { get; set; } public double Ahead { get; set; } // temperature of the graphics chip expected in a minute, -1 while the forecast is on trial
         public int Fans { get; set; } public int FanCpu { get; set; } public int FanGpu { get; set; } // 1 = told to run at maximum; rpm, -1 = not known
         public int Charge { get; set; }          // battery limit in force, 0 = none, -1 = not available
-        public Stats() { FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
+        public Stats() { Ahead = -1; FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
 
         public const double LowMemory = 1.5;
         /// "gpu", "cpu", or "" when nothing clearly holds the game back. The use percentage alone misleads: with little to
@@ -297,7 +297,7 @@ namespace Cerne
         [StructLayout(LayoutKind.Sequential)] sealed class MemoryInfo { public uint Size = 64, Load; public ulong Total, Free, TotalPage, FreePage, TotalVirtual, FreeVirtual, Extended; }
         [DllImport("kernel32")] static extern bool GlobalMemoryStatusEx([In, Out] MemoryInfo m);
         readonly IPower firmware; readonly IGpu control; readonly IClockLimit plan; readonly Thermostat thermostat; readonly Thermometer meter; double temperature = -1; readonly string folder, file; readonly Thread thread; readonly AutoResetEvent wake = new AutoResetEvent(false);
-        readonly Nvidia gpu = new Nvidia(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
+        readonly Forecast forecast; readonly Nvidia gpu = new Nvidia(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
         readonly List<Session> sessions = new List<Session>(); readonly List<string> heavy = new List<string>(); readonly List<int> usual = new List<int>(), peaks = new List<int>();
         volatile bool stopping, watching, again; volatile Config config; volatile int gameId; Found found; Session session; string game, candidate, problem, ts, ceilingOf, thermo = "off"; DateTime opened; bool shifted, allowed = true, refusal; int before = -1, chosen = -1; double ceiling = 100, suspicion, scanIn = 12, over; bool learnt;
         Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
@@ -314,7 +314,7 @@ namespace Cerne
         public Monitor(IPower p, IGpu g, IClockLimit limit, Config c, string sessionFile)
         {
             firmware = p; control = g; plan = limit; thermostat = limit == null ? null : new Thermostat(limit); config = c.Clone(); chosen = config.PowerMode; meter = new Thermometer(delegate { return firmware.CpuTemperature; }, Machine.Known ? (Func<double>)counters.Temperature : delegate { return -1; }); /* elsewhere that sensor may be some other part of the board */ file = sessionFile; folder = Path.GetDirectoryName(file);
-            recorder = new Recorder(History); learner = new Learner(Path.Combine(folder, "aprendido.json")); shelf = new Shelf(Path.Combine(folder, "jogos.json"));
+            recorder = new Recorder(History); learner = new Learner(Path.Combine(folder, "aprendido.json")); forecast = new Forecast(Path.Combine(folder, "previsao.json")); shelf = new Shelf(Path.Combine(folder, "jogos.json"));
             thread = new Thread(Run, 512 * 1024); thread.IsBackground = true; thread.Priority = ThreadPriority.AboveNormal; // it holds the temperature, so a full processor must not starve it
             sessions.AddRange(Session.Load(file));
         }
@@ -362,7 +362,7 @@ namespace Cerne
                     if (watching || gameId != 0 || warm)
                     {
                         Stats s = Read(); bool front = gameId != 0 && InFront(); Heat(s, passed); Drive(s, front, passed);
-                        if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); Trace(s); } else recorder.Skip(passed); }
+                        if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); forecast.Add(s, passed); s.Ahead = forecast.Next; Trace(s); } else { recorder.Skip(passed); forecast.Break(); } }
                         s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); if (Report != null && watching) Report(s); if (Glance != null) Glance(config, s);
                     }
                     else { gpu.Close(); if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
@@ -427,7 +427,7 @@ namespace Cerne
         }
         internal void End()
         {
-            if (gameId == 0) return; gameId = 0; game = null; if (Playing != null) Playing(false); bool used = shifted; control.Release(); balance.Reset(); background.Undo(); heavy.Clear(); Mark(false); recorder.End(); shelf.Closed(found, (int)Math.Max(0, (DateTime.UtcNow - opened).TotalSeconds));
+            if (gameId == 0) return; gameId = 0; game = null; if (Playing != null) Playing(false); bool used = shifted; control.Release(); balance.Reset(); background.Undo(); heavy.Clear(); Mark(false); recorder.End(); forecast.Save(); shelf.Closed(found, (int)Math.Max(0, (DateTime.UtcNow - opened).TotalSeconds));
             if (used) { if (Tuner.DriverErrors(opened) > 0) { if (Lowered != null) Lowered(30, "O driver de vídeo teve um erro durante o jogo. Baixei o ajuste da placa em 30 MHz."); } else if (Clean != null && session.Seconds >= 300) Clean(session.Seconds); }
             if (before >= 0 && before != 2) Send(before); before = -1; Cool(false); // only undo what was changed here
             if (session.Hot >= 60 && Scorched != null) Scorched((int)(session.Hot / 60)); Keep(session); session = null; scanIn = 10; // Windows takes a moment to write down why a program closed

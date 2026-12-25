@@ -46,8 +46,8 @@ namespace Cerne
             Get<Glass>("Bar").Beneath = Get<Grid>("Pages"); Theme(); DrawKeys(); Wire(); Frame(); Show(); if (sample == null) Read(); Page(page);
             preview.Interval = TimeSpan.FromMilliseconds(66); preview.Tick += delegate { Paint(); };
             // Full rate only while someone is using the window, slow behind other programs, stopped when minimized.
-            Window.Activated += delegate { preview.Interval = TimeSpan.FromMilliseconds(66); };
-            Window.Deactivated += delegate { preview.Interval = TimeSpan.FromMilliseconds(250); };
+            Window.Activated += delegate { preview.Interval = TimeSpan.FromMilliseconds(66); Awake(true); };
+            Window.Deactivated += delegate { preview.Interval = TimeSpan.FromMilliseconds(250); Awake(false); };
             preview.Start();
         }
 
@@ -161,7 +161,7 @@ namespace Cerne
         void Page(string to)
         {
             bool moved = page != to; page = to; loading = true; foreach (ListBoxItem i in Nav.Items) i.IsSelected = (string)i.Tag == to; loading = false;
-            foreach (string p in Names) Named(p).Visibility = If(p == to); link.Watching = Live(to); tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved);
+            foreach (string p in Names) Named(p).Visibility = If(p == to); link.Watching = Live(to); tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved); Live(Window.IsActive); told = -1;
             if (!moved || !Moves) return;
             FrameworkElement e = Named(to); TranslateTransform t = new TranslateTransform(); e.RenderTransform = t; QuinticEase ease = new QuinticEase();
             DoubleAnimation up = new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(420)), clear = new DoubleAnimation(.3, 1, TimeSpan.FromMilliseconds(200)); up.EasingFunction = ease; t.BeginAnimation(TranslateTransform.YProperty, up); e.BeginAnimation(UIElement.OpacityProperty, clear);
@@ -190,7 +190,7 @@ namespace Cerne
         /// The art of the game that is the subject: the one open, the one chosen in the list or, with nothing open, the last one played.
         void Scenery(bool fade)
         {
-            string app = null; GameInfo g; string key = page == "games" ? game : page == "now" ? last.Key ?? Latest : null; if (key != null && book.Games.TryGetValue(key, out g)) app = g.App; string to = Art.Hero(app); double wide = page == "games" ? .82 : .47; if (to == picture && (to == null || wide == words)) return; picture = to; words = wide; Rectangle back = Get<Rectangle>("Back"), behind = Get<Rectangle>("Behind"); behind.Fill = back.Fill; Scene.Load(to, dark, words); Place(); Backdrop();
+            string app = null; GameInfo g; string key = page == "games" ? game : page == "now" ? last.Key ?? Latest : null; if (key != null && book.Games.TryGetValue(key, out g)) app = g.App; string to = Art.Hero(app); double wide = page == "games" ? .82 : .62; if (to == picture && (to == null || wide == words)) return; picture = to; words = wide; Rectangle back = Get<Rectangle>("Back"), behind = Get<Rectangle>("Behind"); behind.Fill = back.Fill; Scene.Load(to, dark, words); Place(); Backdrop();
             if (!fade || !Moves) return; DoubleAnimation a = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(450)); a.FillBehavior = FillBehavior.Stop; back.BeginAnimation(UIElement.OpacityProperty, a);
         }
         void Backdrop() { if (Scene.Far == null) return; ImageBrush b = new ImageBrush(Scene.Far); b.Viewbox = Scene.Window; b.Stretch = Stretch.Fill; b.Freeze(); Get<Rectangle>("Back").Fill = b; }
@@ -203,14 +203,25 @@ namespace Cerne
         [DllImport("user32")] static extern int GetWindowLong(IntPtr w, int i);
         [DllImport("user32")] static extern int SetWindowLong(IntPtr w, int i, int v);
         void Corners(IntPtr w) { int on = dark ? 1 : 0, round = 2; DwmSetWindowAttribute(w, 20, ref on, 4); DwmSetWindowAttribute(w, 33, ref round, 4); }
+        readonly Mind mind = new Mind(DateTime.Now); int told = -1; DateTime toldAt; bool speaking;
+        /// Each click tells the next thing it noticed; after a while it goes back to what is happening now.
+        void Tell()
+        {
+            List<Thought> l = Mind.Say(last, book.Diagnosis.Clues, book.Insights, book.Sessions, book.Forecast); mind.Nudge(DateTime.Now); Face f = Get<Face>("Face"); f.Poke(); if (++told >= l.Count) { told = -1; ShowStats(last); return; }
+            toldAt = DateTime.Now; f.Mood = l[told].Mood; Say("Headline", l[told].Title); Say("Detail", l[told].Text); if (!Moves) return; DoubleAnimation a = new DoubleAnimation(.25, 1, TimeSpan.FromMilliseconds(260)); a.FillBehavior = FillBehavior.Stop; Get<TextBlock>("Headline").BeginAnimation(UIElement.OpacityProperty, a); Get<TextBlock>("Detail").BeginAnimation(UIElement.OpacityProperty, a);
+        }
+        /// The mark only turns while the window is in use, and the buttons go grey behind other windows, like every window does.
+        void Awake(bool on) { Get<StackPanel>("Lights").Tag = on ? null : "away"; Live(on); if (on) mind.Nudge(DateTime.Now); }
+        void Live(bool on) { Get<Face>("Face").Awake = on && Moves && page == "now"; Get<Face>("Badge").Awake = on && Moves && page != "now"; }
         /// Removes the Windows title bar but keeps what people expect of it: dragging, double click, snapping, resizing.
         void Frame()
         {
             System.Windows.Shell.WindowChrome c = new System.Windows.Shell.WindowChrome(); c.CaptionHeight = 78; c.GlassFrameThickness = new Thickness(0, 0, 0, 1); c.ResizeBorderThickness = new Thickness(6); c.UseAeroCaptionButtons = false; System.Windows.Shell.WindowChrome.SetWindowChrome(Window, c);
             foreach (string n in new string[] { "Lights", "Bar" }) System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(Get<FrameworkElement>(n), true);
+            Button buddy = Get<Button>("Buddy"); buddy.Click += delegate { Tell(); }; buddy.MouseEnter += delegate { Get<Face>("Face").Hover = true; }; buddy.MouseLeave += delegate { Get<Face>("Face").Hover = false; }; Window.PreviewMouseMove += delegate { mind.Nudge(DateTime.Now); }; Window.PreviewKeyDown += delegate { mind.Nudge(DateTime.Now); };
             Get<Button>("CloseButton").Click += delegate { Window.Close(); }; Get<Button>("MinButton").Click += delegate { Window.WindowState = WindowState.Minimized; }; Get<Button>("MaxButton").Click += delegate { Window.WindowState = Window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized; };
-            Window.StateChanged += delegate { Get<Grid>("Root").Margin = new Thickness(Window.WindowState == WindowState.Maximized ? 7 : 0); Place(); }; // Windows places a maximized window slightly past the edges
-            Window.SizeChanged += delegate { Place(); }; Window.Loaded += delegate { Place(); Backdrop(); Slide(false); }; Action moved = Backdrop; Scene.Changed += moved;
+            Window.StateChanged += delegate { bool full = Window.WindowState == WindowState.Maximized; Get<Button>("MaxButton").Tag = Geometry.Parse(full ? "M12.6,8.2 L9.8,8.2 L9.8,5.4 M5.4,9.8 L8.2,9.8 L8.2,12.6" : "M9.2,5.6 L12.4,5.6 L12.4,8.8 M8.8,12.4 L5.6,12.4 L5.6,9.2"); Get<Button>("MaxButton").ToolTip = full ? "Voltar ao tamanho anterior" : "Ampliar"; AutomationProperties.SetName(Get<Button>("MaxButton"), full ? "Restaurar" : "Ampliar"); Get<Grid>("Root").Margin = new Thickness(Window.WindowState == WindowState.Maximized ? 7 : 0); Place(); }; // Windows places a maximized window slightly past the edges
+            Window.SizeChanged += delegate { Place(); }; Window.Loaded += delegate { Place(); Backdrop(); Slide(false); if (example) return; Live(Window.IsActive); mind.Show(Mood.Happy, 2.5, DateTime.Now); Get<Face>("Face").Unfold(); }; Action moved = Backdrop; Scene.Changed += moved;
             Window.SourceInitialized += delegate { IntPtr w = new WindowInteropHelper(Window).Handle; SetWindowLong(w, -16, GetWindowLong(w, -16) & ~0x80000); Corners(w); };
             Microsoft.Win32.UserPreferenceChangedEventHandler changed = delegate { Window.Dispatcher.BeginInvoke(new Action(delegate { dark = Dark; Scene.Load(picture, dark, words); Theme(); })); };
             if (!example) Microsoft.Win32.SystemEvents.UserPreferenceChanged += changed; Window.Closed += delegate { Microsoft.Win32.SystemEvents.UserPreferenceChanged -= changed; Scene.Changed -= moved; };
@@ -247,13 +258,13 @@ namespace Cerne
         }
         void ShowStats(Stats s)
         {
-            string was = last.Key; last = s; if (was != s.Key && page == "now") Scenery(true); bool playing = s.Game != null;
+            string was = last.Key; last = s; Face face = Get<Face>("Face"), badge = Get<Face>("Badge"); Mood feel = mind.Feel(s, book.Failures, example ? new DateTime(2026, 12, 25, 23, 0, 0) : DateTime.Now); badge.Mood = feel; if (told < 0) face.Mood = feel; face.Fan = badge.Fan = Math.Max(s.FanCpu, s.FanGpu); if (was != s.Key && page == "now") Scenery(true); bool playing = s.Game != null;
             Say("StatusTitle", s.Tuning ? "Testando a placa, " + s.TunePercent + "%" : playing ? s.Name + ", " + Long(s.Played) : page == "now" ? "" : "Nenhum jogo aberto"); Get<Ellipse>("StatusDot").Visibility = If(playing || s.Tuning || page != "now"); Get<Ellipse>("StatusDot").SetResourceReference(Shape.FillProperty, s.Tuning ? "Hot" : playing ? "Good" : "Track");
             if (page == "now") Now(s, playing); else if (page == "games") { Get<StackPanel>("CandidateBox").Visibility = If(s.Candidate != null); Say("CandidateText", (s.Candidate ?? "") + " estava em tela cheia."); Get<Button>("AddGame").Tag = s.Candidate; ShowGames(); } else if (page == "machine") Machine(s, playing); else if (page == "memory") Health(s);
         }
         void Now(Stats s, bool playing)
         {
-            Say("Headline", s.Headline()); Say("Detail", s.Problem == null ? s.Detail() : (s.Detail() + " " + s.Problem).Trim()); bool old = File.Exists(Setup.Helper); Get<Border>("UnlockBox").Visibility = If(!s.Ready);
+            if (told < 0 || (DateTime.Now - toldAt).TotalSeconds > 16) { told = -1; Say("Headline", s.Headline()); Say("Detail", s.Problem == null ? s.Detail() : (s.Detail() + " " + s.Problem).Trim()); } bool old = File.Exists(Setup.Helper); Get<Border>("UnlockBox").Visibility = If(!s.Ready);
             Say("UnlockTitle", old ? "Atualize a parte com permissão" : "Libere os controles do notebook"); if (!unlocking) Say("UnlockText", old ? "O Cerne mudou de versão. Um toque atualiza o contador de FPS e os ajustes da placa. O Windows pede permissão uma vez." : "Libera o contador de FPS, a divisão de calor e o undervolt. O Windows pede permissão uma vez.");
             Session q = book.Sessions.Find(delegate(Session x) { return x.Fps > 0; }); bool live = playing && s.Usual.Length > 1; List<Moment> m = null; if (!playing && q != null) book.Moments.TryGetValue(q.Id, out m);
             bool past = !live && m != null && m.Count > 12; Get<Glass>("TraceBox").Visibility = If(live || past); double fps = live ? s.Fps : past ? q.Fps : 0, low = live ? s.Low : past ? q.Low : 0; Get<StackPanel>("FpsBox").Visibility = If(fps > 0); Say("FpsBig", fps.ToString("0")); Say("FpsLow", low > 0 ? "1% mais lentos: " + low.ToString("0") : past ? "Média da partida" : "");
@@ -275,7 +286,7 @@ namespace Cerne
         void Health(Stats s)
         {
             bool known = s.GpuTemp > 0 && s.Margin != Stats.NoMargin; double limit = known ? s.GpuTemp + s.Margin : Usage.Limit, shut = known ? limit - s.ShutAt : Usage.Danger; Get<Thermal>("HeatScale").Set(s.GpuTemp > 0 ? s.GpuTemp : -1, limit, shut); double left = shut - s.GpuTemp;
-            Say("MarginText", s.GpuTemp <= 0 ? "Sem leitura agora" : left <= 0 ? Num(s.GpuTemp, "0") + " °C, dentro da faixa em que a NVIDIA prevê desligar" : Num(s.GpuTemp, "0") + " °C, a " + Num(left, "0") + " °C da faixa em que a NVIDIA prevê desligar"); Tint("MarginText", s.GpuTemp > 0 && left <= 2 ? "Bad" : "SoftText"); Get<CheckBox>("Steady").IsEnabled = s.Ready || config.Steady;
+            Say("MarginText", s.GpuTemp <= 0 ? "Sem leitura agora" : left <= 0 ? Num(s.GpuTemp, "0") + " °C, dentro da faixa em que a NVIDIA prevê desligar" : Num(s.GpuTemp, "0") + " °C, a " + Num(left, "0") + " °C da faixa em que a NVIDIA prevê desligar" + (s.Ahead > 0 ? ". Em um minuto: cerca de " + Num(s.Ahead, "0") + " °C" : "")); Tint("MarginText", s.GpuTemp > 0 && left <= 2 ? "Bad" : "SoftText"); Get<CheckBox>("Steady").IsEnabled = s.Ready || config.Steady;
             Say("SteadyText", s.Ready ? "Em qualquer jogo a placa fica em até " + GpuLimits.Steady + " MHz e sem undervolt. Perde um pouco de FPS, e mostra se as quedas param. Desligar volta tudo ao normal." : "Para usar, primeiro toque em Liberar, na página Agora.");
         }
         void Machine(Stats s, bool playing)
@@ -297,7 +308,7 @@ namespace Cerne
             if (shownMemory != null) return; shownMemory = "x"; List<Failure> month = book.Failures.FindAll(delegate(Failure f) { return (Today - f.When).TotalDays <= 30; }); int down = month.FindAll(delegate(Failure f) { return f.Kind == "blue" || f.Kind == "black"; }).Count, driver = month.FindAll(delegate(Failure f) { return f.Kind == "driver"; }).Count, disk = month.FindAll(delegate(Failure f) { return f.Kind == "disk"; }).Count, games = month.FindAll(delegate(Failure f) { return f.Kind == "game"; }).Count;
             Say("MemoryTitle", month.Count == 0 ? "Nenhuma queda em 30 dias" : Count(month.Count, "queda", "quedas") + " em 30 dias"); List<string> parts = new List<string>(); if (down > 0) parts.Add("o notebook parou " + Count(down, "vez", "vezes")); if (driver > 0) parts.Add("o driver de vídeo caiu " + Count(driver, "vez", "vezes")); if (disk > 0) parts.Add("um disco sumiu " + Count(disk, "vez", "vezes")); if (games > 0) parts.Add(games == 1 ? "um jogo fechou sozinho" : "jogos fecharam sozinhos " + games + " vezes");
             Diagnosis d = book.Diagnosis; string all = parts.Count == 0 ? "O Cerne lê os registros do Windows e guarda tela azul, tela preta, driver que cai, disco que some e jogo que fecha." : string.Join(", ", parts.ToArray()) + "."; Say("MemoryDetail", char.ToUpper(all[0]) + all.Substring(1) + (d.Episodes > 0 && d.Hours >= 1 ? " Para dizer que o problema da placa acabou, preciso ver umas " + Num(Math.Ceiling(d.Need / 5) * 5, "0") + " horas de jogo sem ela cair." : ""));
-            StackPanel clues = Get<StackPanel>("ClueList"); clues.Children.Clear(); foreach (Clue c in d.Clues) Row(clues, c.Kind == "good" ? "\uE73E" : c.Kind == "info" ? "\uE946" : "\uE7BA", c.Kind == "bad" ? "Bad" : c.Kind == "warn" ? "Hot" : c.Kind == "good" ? "Good" : "SoftText", c.Title, c.Text, Tag(c.Sure)); Get<StackPanel>("ClueArea").Visibility = If(d.Clues.Count > 0);
+            StackPanel clues = Get<StackPanel>("ClueList"); clues.Children.Clear(); foreach (Clue c in d.Clues) Row(clues, c.Kind == "good" ? "\uE73E" : c.Kind == "info" ? "\uE946" : "\uE7BA", c.Kind == "bad" ? "Bad" : c.Kind == "warn" ? "Hot" : c.Kind == "good" ? "Good" : "SoftText", c.Title, c.Text, Tag(c.Sure)); Get<StackPanel>("ClueArea").Visibility = If(d.Clues.Count > 0); StackPanel learn = Get<StackPanel>("LearnList"); learn.Children.Clear(); Forecast.State ahead = book.Forecast; bool sure = ahead != null && Forecast.Ready(ahead); Row(learn, "\uE9D2", sure ? "Good" : "SoftText", "Previsão do calor da placa", Forecast.Words(ahead), Tag(sure ? "Em uso" : "Em prova"));
             StackPanel periods = Get<StackPanel>("PeriodList"); periods.Children.Clear(); foreach (Period p in d.Periods) Row(periods, "\uE787", "SoftText", p.Title, p.Text, p.From.ToString("d 'de' MMMM", Br)); Get<StackPanel>("PeriodArea").Visibility = If(d.Periods.Count > 0);
             StackPanel to = Get<StackPanel>("InsightList"); to.Children.Clear(); foreach (Insight i in book.Insights) if (i.Weight < 100 || d.Clues.Count == 0) Say(to, i); Get<StackPanel>("InsightArea").Visibility = If(to.Children.Count > 0); FailureRows();
         }
@@ -414,7 +425,7 @@ namespace Cerne
         {
             preview.Stop(); const int w = 1140, h = 780; FrameworkElement root = Get<Grid>("Root"); Window.Content = null; Border back = new Border(); back.Child = root; back.Resources = Window.Resources; NameScope.SetNameScope(back, NameScope.GetNameScope(Window));
             System.Windows.Documents.TextElement.SetForeground(back, (Brush)Window.Resources["Text"]); System.Windows.Documents.TextElement.SetFontFamily(back, Window.FontFamily); System.Windows.Documents.TextElement.SetFontSize(back, 14); Page(to); Paint();
-            Action settle = delegate { back.Measure(new Size(w, h)); back.Arrange(new Rect(0, 0, w, h)); back.UpdateLayout(); }; settle(); Scene.Place(new Size(w, h)); Backdrop(); Page(to); settle(); Slide(false); ScrollViewer v = Named(to) as ScrollViewer ?? Get<ScrollViewer>("GameDetail"); v.ScrollToVerticalOffset(scroll); settle();
+            Action settle = delegate { back.Measure(new Size(w, h)); back.Arrange(new Rect(0, 0, w, h)); back.UpdateLayout(); }; settle(); Scene.Place(new Size(w, h)); Backdrop(); Page(to); if (speaking) Tell(); settle(); Slide(false); ScrollViewer v = Named(to) as ScrollViewer ?? Get<ScrollViewer>("GameDetail"); v.ScrollToVerticalOffset(scroll); settle();
             System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 700) { back.Dispatcher.Invoke(new Action(delegate { }), DispatcherPriority.ApplicationIdle); Thread.Sleep(15); } settle(); foreach (Glass g in Sheets(back)) g.Follow(true); settle();
             RenderTargetBitmap b = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); b.Render(back); PngBitmapEncoder enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(b)); using (FileStream f = File.Create(png)) enc.Save(f);
         }
@@ -427,7 +438,21 @@ namespace Cerne
                 List<string> w = new List<string>(what.Split(':')); string effect = w.Contains("palette") ? "palette" : "wave"; Config c = new Config(); c.Repair(); c.Effect = effect; l.KeyboardType = type; Inputs i = new Inputs(); Rgb[] f = null; Renderer r = new Renderer(3); for (int n = 0; n < 18; n++) f = r.Frame(c.Effect, c.For(c.Effect), i, .05, type == 2 ? 3 : 1);
                 Book b = w.Contains("new") ? new Book() : Sample(); bool gta = w.Contains("gta"); Stats s = gta || w.Contains("bf") ? Example(gta) : new Stats(); if (s.Game == null) { s.CpuTemp = 58; s.CpuMhz = 1900; s.CpuWatts = 11; s.CpuUse = 6; s.GpuTemp = 47; s.GpuMhz = 210; s.GpuWatts = 4; s.GpuUse = 0; s.FreeGb = 6.4; s.TotalGb = 15.7; s.Mode = 2; s.Ceiling = 95; s.Thermo = "ready"; s.Ready = !w.Contains("new"); s.FanCpu = 2380; s.FanGpu = 0; s.Charge = s.Ready ? 80 : -1; } if (w.Contains("steady")) { c.Steady = s.Steady = true; s.Cap = s.Held = 1500; s.GpuMhz = 1500; s.GpuTemp = 76; s.Margin = 6; }
                 if (gta) { c.GpuOffset = 105; c.GpuBefore = 52; c.GpuAfter = 45; c.GpuClean = 4000; } if (w.Contains("tune")) { s.Tuning = true; s.TunePercent = 42; s.TuneText = "Testando +105 MHz em 1800 MHz"; } if (w.Contains("generic")) { s.CpuTemp = -1; s.CpuHot = false; s.Mode = -1; s.Thermo = "blind"; s.ClockLimit = 0; s.FanCpu = s.FanGpu = 0; s.Fans = -1; s.Charge = -1; l.KeyboardType = 0; l.Error = Cerne.Machine.Notice("CLEVO", "NP50"); } l.Stats = s; double scroll = 0; foreach (string x in w) if (x.Length > 1 && x[0] == 's' && double.TryParse(x.Substring(1), out scroll)) break;
-                l.Write(c, false); l.WriteColors(f.Length == 3 ? f : new Rgb[] { f[0], f[0], f[0] }); new Application(); Ui ui = new Ui(l, w.Contains("light"), b); if (w.Contains("gtasel")) ui.game = "gta-vi"; ui.Render(png, w[0], scroll); return 0;
+                if (w[0] == "faces")
+                {
+                    new Application(); WrapPanel all = new WrapPanel(); all.Width = 1120; all.Background = new SolidColorBrush(w.Contains("light") ? Color.FromRgb(242, 242, 245) : Color.FromRgb(15, 16, 19)); foreach (Mood m in Enum.GetValues(typeof(Mood))) foreach (double z in new double[] { 200, 44, 28 }) { Face one = new Face(); one.Width = one.Height = z; one.Margin = new Thickness(z == 200 ? 14 : 2); one.Mood = m; all.Children.Add(one); if (z == 200) continue; }
+                    all.Measure(new Size(1120, 1600)); all.Arrange(new Rect(all.DesiredSize)); all.UpdateLayout(); RenderTargetBitmap t = new RenderTargetBitmap(1120, (int)all.ActualHeight, 96, 96, PixelFormats.Pbgra32); t.Render(all); PngBitmapEncoder e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(t)); using (FileStream o = File.Create(png)) e.Save(o); return 0;
+                }
+                if (w[0] == "strip")
+                {
+                    List<Active> now = Active.List(c, s); using (System.Drawing.Bitmap all = new System.Drawing.Bitmap(800, 300)) using (System.Drawing.Graphics q = System.Drawing.Graphics.FromImage(all))
+                    {
+                        q.Clear(System.Drawing.Color.FromArgb(28, 30, 38)); q.FillRectangle(System.Drawing.Brushes.WhiteSmoke, 0, 176, 800, 124); int[] tall = { 48, 72, 48 }, wide = { 506, 759, 506 }, y = { 14, 84, 200 }; for (int n = 0; n < 3; n++) using (System.Drawing.Bitmap one = Strip.Draw(now, Mind.Glance(s), wide[n], tall[n], n == 2, n == 1)) q.DrawImage(one, 14, y[n], wide[n], tall[n]);
+                        all.Save(png);
+                    }
+                    return 0;
+                }
+                l.Write(c, false); l.WriteColors(f.Length == 3 ? f : new Rgb[] { f[0], f[0], f[0] }); new Application(); Ui ui = new Ui(l, w.Contains("light"), b); if (w.Contains("gtasel")) ui.game = "gta-vi"; if (w.Contains("away")) ui.Awake(false); ui.mind.Nudge(new DateTime(2026, 12, 25, 23, 0, 0)); ui.speaking = w.Contains("tell"); ui.Render(png, w[0], scroll); return 0;
             }
         }
         static Stats Example(bool cpu)
@@ -445,8 +470,8 @@ namespace Cerne
             const string video = "Falha no caminho entre o Windows e o driver da placa de vídeo."; b.Failures.Add(Fell("2026-12-25 17:49:40", "driver", "", "O driver da placa de vídeo caiu", "A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca ou apaga, e o jogo costuma fechar. Battlefield 6 fechou junto.", "battlefield-6", "Battlefield 6", "Logo antes: CPU a 95 °C, placa a 85 °C e 1785 MHz, 1,2 GB de RAM livre, placa sem ajuste.")); b.Failures.Add(Fell("2026-12-25 17:30:13", "blue", "0x113", "Tela azul", video, null, null, null)); b.Failures.Add(Fell("2026-12-24 20:59:18", "game", "c0000409", "Days Gone fechou sozinho", "O próprio jogo detectou um erro grave e fechou.", "days-gone", "Days Gone", null));
             foreach (string t in new string[] { "23 13:39:20", "20 12:40:00", "19 11:51:45", "17 11:59:39" }) b.Failures.Add(Fell("2026-12-" + t, "disk", "F:", "O disco F: parou de responder", "O Windows perdeu contato com o disco, por falha ou porque o cabo saiu. GTA VI fechou junto.", "gta-vi", "GTA VI", null)); foreach (string t in new string[] { "13 21:42:17", "12 22:52:36", "12 22:47:33", "12 22:42:44" }) b.Failures.Add(Fell("2026-12-" + t, "blue", "0x113", "Tela azul", video, null, null, null)); b.Failures.Add(Fell("2026-12-10 18:29:57", "black", "", "Desligou ou travou sem aviso", "O Windows não teve tempo de registrar o motivo. Pode ser tela preta, falta de energia ou o botão de ligar segurado.", null, null, null));
             foreach (string[] v in new string[][] { new string[] { "driver", "621.47", "2026-12-03 23:40:00", "Driver da NVIDIA 621.47" }, new string[] { "windows", "26300.10251", "2026-12-04 01:10:00", "Windows 26300.10251" }, new string[] { "steady", "1", "2026-12-25 17:55:00", "Modo estabilidade ligado" } }) { Change x = new Change(); x.Kind = v[0]; x.Value = v[1]; x.Time = v[2]; x.Text = v[3]; b.Changes.Add(x); }
-            for (int i = 7; i <= 25; i++) { Day x = new Day(); x.Seconds = 13000 + i % 4 * 1500; x.Warm = x.Seconds * (i == 25 ? .84 : .2); x.Hot = i == 25 ? 6100 : 0; x.Top = i == 25 ? 90 : 84; b.Usage.Days["2026-12-" + i.ToString("00")] = x; }
-            Learner.Notes n = new Learner.Notes(); for (int i = 0; i < 12; i++) n.Pairs.Add(.04 + i % 3 * .01); Learner.Judge(n); b.Learned["gta-vi"] = n; b.Think(new DateTime(2026, 12, 25, 18, 0, 0)); return b;
+            for (int i = 7; i <= 25; i++) { Day x = new Day(); x.Seconds = 13000 + i % 4 * 1500; x.Warm = x.Seconds * (i == 25 ? .84 : .2); x.Hot = i == 25 ? 6100 : 0; x.Top = i == 25 ? 90 : 84; x.Heat = x.Seconds * (i >= 24 ? 84 : 80); x.Clock = x.Seconds * (i >= 24 ? 1614 : 2005); b.Usage.Days["2026-12-" + i.ToString("00")] = x; }
+            Learner.Notes n = new Learner.Notes(); for (int i = 0; i < 12; i++) n.Pairs.Add(.04 + i % 3 * .01); Learner.Judge(n); b.Learned["gta-vi"] = n; b.Forecast = new Forecast.State(); b.Forecast.Seconds = 7300; b.Forecast.Mine = 1.6; b.Forecast.Still = 1.9; b.Think(new DateTime(2026, 12, 25, 18, 0, 0)); return b;
         }
 
         public static int Run()

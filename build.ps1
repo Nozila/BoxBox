@@ -18,6 +18,6 @@ public static class Shader {
 '@ }
 $shader = Join-Path ([IO.Path]::GetTempPath()) "cerne-$PID.ps"; [IO.File]::WriteAllBytes($shader, [Shader]::Compile([IO.File]::ReadAllBytes("$src\Glass.hlsl")))
 & (Join-Path $fw 'csc.exe') /nologo /codepage:65001 /optimize+ /platform:x64 /target:winexe /warn:4 "/win32manifest:$src\app.manifest" $icon `
-    "/out:$PSScriptRoot\Cerne.exe" "/resource:$src\Main.xaml,Main.xaml" "/resource:$shader,Glass.ps" $refs "$src\Engine.cs" "$src\Library.cs" "$src\Power.cs" "$src\Memory.cs" "$src\Diagnosis.cs" "$src\Sensors.cs" "$src\Monitor.cs" "$src\Gpu.cs" "$src\Tests.cs" "$src\Glass.cs" "$src\Views.cs" "$src\App.cs" "$src\Strip.cs" "$src\Host.cs"
+    "/out:$PSScriptRoot\Cerne.exe" "/resource:$src\Main.xaml,Main.xaml" "/resource:$shader,Glass.ps" $refs "$src\Engine.cs" "$src\Library.cs" "$src\Power.cs" "$src\Memory.cs" "$src\Diagnosis.cs" "$src\Forecast.cs" "$src\Mind.cs" "$src\Sensors.cs" "$src\Monitor.cs" "$src\Gpu.cs" "$src\Tests.cs" "$src\Glass.cs" "$src\Views.cs" "$src\Face.cs" "$src\App.cs" "$src\Strip.cs" "$src\Host.cs"
 $failed = $LASTEXITCODE; Remove-Item $shader
 if ($failed) { throw 'A compilação falhou.' }
