@@ -1,0 +1,525 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Web.Script.Serialization;
+
+namespace Cerne
+{
+    public struct Rgb
+    {
+        public double R, G, B; // 0..1
+        public Rgb(double r, double g, double b) { R = r; G = g; B = b; }
+        public Rgb Scale(double k) { return new Rgb(R * k, G * k, B * k); }
+        public static Rgb Mix(Rgb a, Rgb b, double t)
+        {
+            t = Clamp(t);
+            return new Rgb(a.R + (b.R - a.R) * t, a.G + (b.G - a.G) * t, a.B + (b.B - a.B) * t);
+        }
+        public static double Clamp(double v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+        public byte Byte(int channel)
+        {
+            double v = channel == 0 ? R : (channel == 1 ? G : B);
+            return (byte)Math.Round(Clamp(v) * 255);
+        }
+        public string Hex() { return "#" + Byte(0).ToString("X2") + Byte(1).ToString("X2") + Byte(2).ToString("X2"); }
+        public static bool TryHex(string s, out Rgb c)
+        {
+            c = new Rgb(0, 0, 0);
+            if (s == null) return false;
+            s = s.Trim().TrimStart('#');
+            int v;
+            if (s.Length != 6 || !int.TryParse(s, System.Globalization.NumberStyles.HexNumber, null, out v)) return false;
+            c = new Rgb(((v >> 16) & 255) / 255.0, ((v >> 8) & 255) / 255.0, (v & 255) / 255.0);
+            return true;
+        }
+        public static Rgb Hsv(double h, double s, double v)
+        {
+            h = (h - Math.Floor(h)) * 6;
+            int i = (int)h; double f = h - i, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+            switch (i % 6)
+            {
+                case 0: return new Rgb(v, t, p);
+                case 1: return new Rgb(q, v, p);
+                case 2: return new Rgb(p, v, t);
+                case 3: return new Rgb(p, q, v);
+                case 4: return new Rgb(t, p, v);
+                default: return new Rgb(v, p, q);
+            }
+        }
+        public void ToHsv(out double h, out double s, out double v)
+        {
+            double max = Math.Max(R, Math.Max(G, B)), min = Math.Min(R, Math.Min(G, B)), d = max - min;
+            v = max; s = max <= 0 ? 0 : d / max; h = 0;
+            if (d <= 0) return;
+            if (max == R) h = (G - B) / d; else if (max == G) h = 2 + (B - R) / d; else h = 4 + (R - G) / d;
+            h /= 6; if (h < 0) h += 1;
+        }
+    }
+
+    public interface ILights
+    {
+        string Error { get; }
+        int KeyboardType { get; }
+        bool Set(int zone, Rgb c);
+        bool SetLevel(int level); // 1..4, overall backlight
+    }
+
+    /// The machine-wide part of the firmware: power mode and processor temperature.
+    public interface IPower
+    {
+        int Mode { get; }            // 0..3, 2 = performance, -1 = unknown
+        bool SetMode(int mode);
+        double CpuTemperature { get; } // -1 = unknown
+        int[] Fans { get; }          // rpm of the processor's and the graphics chip's fan at the last temperature reading, or null
+        int FansSaved { get; }       // what the vendor's app left chosen, 1 = maximum
+        bool SetFans(bool max);
+        int Charge { get; }          // the battery stops charging at this percentage; 0 = no limit, -1 = not available
+        bool SetCharge(int stop);
+    }
+
+    /// Which computer this is. Fan, power mode, battery and keyboard commands were only proven on the boards listed here,
+    /// and the same number can mean something else on a similar board, so everywhere else they are never sent.
+    public static class Machine
+    {
+        static readonly string[] Tested = { "GIGABYTE|G5 MF" };
+        static string Bios(string value) { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS")) return ((k == null ? null : k.GetValue(value) as string) ?? "").Trim(); }
+        public static readonly string Maker = Bios("SystemManufacturer"), Model = Bios("SystemProductName"); public static readonly bool Known = Supports(Maker, Model);
+        public static bool Supports(string maker, string model) { return Array.IndexOf(Tested, (maker ?? "").Trim().ToUpperInvariant() + "|" + (model ?? "").Trim().ToUpperInvariant()) >= 0; }
+        public static string Notice(string maker, string model) { return "Ainda não testei o Cerne neste computador (" + (maker + " " + model).Trim() + "). Por segurança, cores do teclado, ventoinhas, modo de energia, bateria e termostato ficam desligados."; }
+    }
+
+    /// Talks to the keyboard through the vendor library that is already installed with Control Center.
+    /// Command 103 takes one uint32: zone(F0/F1/F2) &lt;&lt; 24 | B &lt;&lt; 16 | R &lt;&lt; 8 | G.
+    public sealed class Firmware : ILights, IPower
+    {
+        const string Dll = "InsydeDCHU.dll";
+        /// Our own protected copy first, so that Control Center is not needed; its folder only until that copy exists.
+        public static string Library { get { string own = Path.Combine(Setup.Folder, Dll); return File.Exists(own) ? own : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"ControlCenter\" + Dll); } }
+        [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr LoadLibraryEx(string f, IntPtr h, uint flags);
+        [DllImport("kernel32", CharSet = CharSet.Ansi)] static extern IntPtr GetProcAddress(IntPtr h, string n);
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)] delegate int GetBuffer(int cmd, byte[] buffer);
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)] delegate int SetData(int cmd, byte[] data, int length);
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)] delegate int ReadSettings(int page, int offset, int length, byte[] buffer);
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)] delegate int Exchange(int cmd, byte[] question, int length, byte[] answer);
+        /// The battery limit only exists in the library of the newer vendor app. Setup keeps a copy of that one too.
+        public const string Newer = "InsydeDCHU7.dll"; public static string NewerPath { get { return Path.Combine(Setup.Folder, Newer); } }
+        SetData set; GetBuffer get; ReadSettings settings; Exchange exchange; bool lookedNewer; volatile int[] fans; readonly object busy = new object(); readonly byte[] scratch = new byte[4096];
+        public string Error { get; private set; }
+        public int KeyboardType { get; private set; }
+
+        public Firmware()
+        {
+            if (!Machine.Known) { Error = Machine.Notice(Machine.Maker, Machine.Model); return; }
+            string path = Library;
+            if (!File.Exists(path)) { Error = "Não encontrei a biblioteca do notebook (" + Dll + "). Instale o Control Center uma vez e toque em Liberar para o Cerne guardar a cópia dele."; return; }
+            IntPtr h = LoadLibraryEx(path, IntPtr.Zero, 0x1100); // library's own folder + default directories
+            if (h == IntPtr.Zero) { Error = "O Windows não carregou a InsydeDCHU.dll (erro " + Marshal.GetLastWin32Error() + ")."; return; }
+            IntPtr g = GetProcAddress(h, "GetDCHU_Data_Buffer"), s = GetProcAddress(h, "SetDCHU_Data");
+            if (g == IntPtr.Zero || s == IntPtr.Zero) { Error = "Esta versão da InsydeDCHU.dll não tem as funções esperadas."; return; }
+            get = (GetBuffer)Marshal.GetDelegateForFunctionPointer(g, typeof(GetBuffer));
+            byte[] spec = new byte[4096];
+            // The firmware sometimes answers with zeros right after boot, so ask again like the vendor app does.
+            for (int i = 0; i < 5; i++) { get(13, spec); if (spec[15] != 0) break; Thread.Sleep(100); }
+            KeyboardType = spec[15];
+            if (KeyboardType != 2 && KeyboardType != 6 && KeyboardType != 22)
+            {
+                Error = "O firmware informou um teclado do tipo " + KeyboardType + ", que este app não controla.";
+                return;
+            }
+            IntPtr a = GetProcAddress(h, "ReadAppSettings"); if (a != IntPtr.Zero) settings = (ReadSettings)Marshal.GetDelegateForFunctionPointer(a, typeof(ReadSettings));
+            set = (SetData)Marshal.GetDelegateForFunctionPointer(s, typeof(SetData));
+        }
+
+        /// The mode Control Center saved: page 1, offset 1. It stores "quiet" as 4 while the command calls it 0.
+        public int Mode
+        {
+            get
+            {
+                if (settings == null) return -1;
+                lock (busy) { scratch[0] = 255; settings(1, 1, 1, scratch); return scratch[0] == 4 ? 0 : scratch[0] <= 3 ? scratch[0] : -1; }
+            }
+        }
+        /// Command 121, sub-command 25, exactly as the vendor app sends it.
+        public static byte[] ModeWord(int mode) { return new byte[] { (byte)mode, 0, 0, 25 }; }
+        public bool SetMode(int mode)
+        {
+            if (set == null || mode < 0 || mode > 3) return false;
+            lock (busy) return set(121, ModeWord(mode), 4) != 0;
+        }
+        public double CpuTemperature
+        {
+            get
+            {
+                if (set == null) return -1;
+                lock (busy) { Array.Clear(scratch, 0, 64); get(12, scratch); int t = scratch[18]; fans = new int[] { Rpm(scratch, 2), Rpm(scratch, 4) }; return t >= 15 && t <= 110 ? t : -1; } // same value ThrottleStop shows
+            }
+        }
+
+        /// The board counts the time between two pulses of the fan, high byte first.
+        public static int Rpm(byte[] b, int at) { int t = b[at] << 8 | b[at + 1]; return t == 0 ? 0 : 2156250 / t; }
+        public int[] Fans { get { return fans; } }
+        public int FansSaved { get { if (settings == null) return -1; lock (busy) { scratch[0] = 255; settings(4, 5, 1, scratch); return scratch[0] == 255 ? -1 : scratch[0]; } } }
+        /// Command 121, sub-command 1. The other values were tried on this board and left out: they slow the fans down even at 95 degrees.
+        public static byte[] FanWord(bool max) { return new byte[] { (byte)(max ? 1 : 0), 0, 0, 1 }; }
+        public bool SetFans(bool max) { if (set == null) return false; lock (busy) return set(121, FanWord(max), 4) != 0; }
+
+        bool Newest()
+        {
+            if (exchange != null) return true; if (set == null || lookedNewer && !File.Exists(NewerPath)) return false; lookedNewer = true; if (!File.Exists(NewerPath)) return false;
+            IntPtr h = LoadLibraryEx(NewerPath, IntPtr.Zero, 0x1100), p = h == IntPtr.Zero ? IntPtr.Zero : GetProcAddress(h, "SetDCHU_DataEx"); if (p == IntPtr.Zero) return false; exchange = (Exchange)Marshal.GetDelegateForFunctionPointer(p, typeof(Exchange)); return true;
+        }
+        /// 30 asks: enabled, start and stop, then the values this board accepts.
+        byte[] AskCharge() { byte[] q = new byte[256], a = new byte[256]; q[0] = 30; exchange(4, q, 256, a); return a; }
+        public int Charge { get { lock (busy) { if (!Newest()) return -1; byte[] a = AskCharge(); return a[2] < 40 || a[2] > 100 ? -1 : a[0] == 0 ? 0 : a[2]; } } }
+        /// 31 writes. Charging starts again ten points below the stop. Only values the board itself listed are sent, and the result is read back.
+        public bool SetCharge(int stop)
+        {
+            lock (busy)
+            {
+                if (!Newest()) return false; byte[] a = AskCharge(), q = new byte[256]; int from = stop == 0 ? 95 : stop - 10, to = stop == 0 ? 100 : stop; if (Array.IndexOf(a, (byte)from, 16, 16) < 0 || Array.IndexOf(a, (byte)to, 32, 16) < 0) return false;
+                q[0] = 31; q[1] = (byte)(stop == 0 ? 0 : 1); q[2] = (byte)from; q[3] = (byte)to; exchange(4, q, 256, new byte[256]); a = AskCharge(); return stop == 0 ? a[0] == 0 : a[0] == 1 && a[2] == stop;
+            }
+        }
+
+        public static uint Pack(int type, int zone, Rgb c)
+        {
+            uint r = c.Byte(0), g = c.Byte(1), b = c.Byte(2);
+            // Same limits the vendor app applies: half range on single-zone boards, less blue on the others.
+            if (type == 6 || type == 22) { r /= 2; g /= 2; b /= 2; }
+            else b = (uint)Math.Round(b * 0.784313725490196);
+            return (uint)(0xF0 + zone) << 24 | b << 16 | r << 8 | g;
+        }
+
+        // The four steps the vendor app uses on this board; 191 is its maximum.
+        public static readonly byte[] Levels = { 47, 95, 143, 191 };
+        public bool SetLevel(int level)
+        {
+            if (set == null || level < 1 || level > 4) return false;
+            lock (busy) return set(103, new byte[] { Levels[level - 1], 0, 0, 0xF4 }, 4) != 0;
+        }
+
+        public bool Set(int zone, Rgb c)
+        {
+            if (set == null) return false;
+            lock (busy) return set(103, BitConverter.GetBytes(Pack(KeyboardType, zone, c)), 4) != 0;
+        }
+    }
+
+    public sealed class EffectInfo
+    {
+        public string Id, Name, Description, SpeedLabel; public int Colors; public string[] Defaults;
+        public override string ToString() { return Name; }
+        public EffectInfo(string id, string name, string description, int colors, string speed, params string[] defaults)
+        { Id = id; Name = name; Description = description; Colors = colors; SpeedLabel = speed; Defaults = defaults; }
+
+        // Colors: 0 = the effect picks its own, 8 = free palette, otherwise a fixed count.
+        public static readonly EffectInfo[] All =
+        {
+            new EffectInfo("wave", "Ciclo arco-íris", "Passa por todas as cores sem parar.", 0, "Velocidade"),
+            new EffectInfo("palette", "Ciclo de cores", "Passa só pelas cores que você escolher.", 8, "Velocidade", "#FF2E00", "#FF0080", "#5A00FF"),
+            new EffectInfo("aurora", "Aurora", "As cores se misturam devagar, sem repetir um padrão.", 8, "Velocidade", "#00FF7A", "#00A0FF", "#8A00FF"),
+            new EffectInfo("static", "Cor fixa", "Uma cor só, sem animação.", 1, null, "#00FF00"),
+            new EffectInfo("breath", "Respiração", "Acende e apaga devagar, trocando de cor a cada ciclo.", 8, "Velocidade", "#00C8FF", "#7A00FF"),
+            new EffectInfo("heart", "Batimento", "Dois pulsos seguidos, como um coração. A 1ª cor é o fundo, a 2ª é o pulso.", 2, "Ritmo", "#140004", "#FF0028"),
+            new EffectInfo("typing", "Digitação", "Pisca a cada tecla. A 1ª cor é o fundo, a 2ª é o toque.", 2, "Rapidez do apagar", "#08002A", "#00FFC8"),
+            new EffectInfo("keys", "Arco-íris por tecla", "Cada tecla empurra o teclado para a próxima cor.", 0, "Rapidez da troca"),
+            new EffectInfo("audio", "Som", "Segue o volume do que está tocando no notebook.", 2, "Rapidez da queda", "#12002E", "#FF0050"),
+            new EffectInfo("screen", "Tela", "Copia a cor média do que aparece na tela principal.", 0, "Rapidez da troca"),
+            new EffectInfo("fire", "Fogo", "Brasa com tremulação irregular.", 2, "Agitação", "#FF1A00", "#FF7A00"),
+            new EffectInfo("storm", "Tempestade", "Fundo escuro com relâmpagos aleatórios.", 2, "Frequência dos raios", "#000A30", "#C8DCFF"),
+            new EffectInfo("cpu", "Uso da CPU", "Da 1ª à última cor conforme o processador trabalha.", 8, "Rapidez da troca", "#00FF50", "#FFB000", "#FF0000"),
+            new EffectInfo("heat", "Temperatura da CPU", "Da 1ª à última cor, de 50 a 95 °C.", 8, "Rapidez da troca", "#0060FF", "#00FF50", "#FFB000", "#FF0000")
+        };
+        public static EffectInfo Get(string id)
+        {
+            foreach (EffectInfo e in All) if (e.Id == id) return e;
+            return All[0];
+        }
+    }
+
+    public sealed class EffectSettings
+    {
+        public List<string> Colors { get; set; }
+        public double Speed { get; set; }
+        public double Brightness { get; set; }
+        public bool Reverse { get; set; }
+        public EffectSettings() { Colors = new List<string>(); Speed = 50; Brightness = 100; }
+    }
+
+    public sealed class GameProfile
+    {
+        public string Name { get; set; }
+        public string Focus { get; set; } // auto, cpu or original
+        public int MaxClock { get; set; } // MHz the graphics chip may reach in this game, 0 = free
+        public void Repair(string exe) { if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); }
+    }
+
+    public sealed class Config
+    {
+        public string Effect { get; set; }
+        public bool On { get; set; }
+        public int Fps { get; set; }
+        public int Level { get; set; }          // overall backlight, 1..4
+        public int IdleMinutes { get; set; }    // 0 = never
+        public bool GameMode { get; set; }      // performance mode while a game is open
+        public bool StartTs { get; set; }       // open the prepared ThrottleStop together with the game
+        public bool Calm { get; set; }          // helper programs run in Windows' efficient mode while a game is open
+        public bool Thermostat { get; set; }    // hold the processor at Ceiling without ThrottleStop
+        public int Ceiling { get; set; }        // °C
+        public int PowerMode { get; set; }      // -1 = whatever the firmware has saved
+        public int FanMode { get; set; }        // 0 = automatic, 1 = maximum while a game is open, 2 = maximum
+        public int Charge { get; set; }         // stop charging at this percentage, 0 = no limit, -1 = leave as it is
+        public bool Strip { get; set; }         // readout on the taskbar
+        public int Layout { get; set; }         // version of this file
+        public List<string> Refused { get; set; } // programs the user said are not games
+        public int GpuBad { get; set; }         // lowest undervolt that already failed on this chip, 0 = none
+        public int GpuClean { get; set; }       // seconds played without a failure with the undervolt in force
+        public bool Steady { get; set; }        // while the falls are not explained: no undervolt and a low clock
+        public bool GpuTune { get; set; }       // use the undervolt in games
+        public int GpuOffset { get; set; }      // MHz added to the voltage curve, 0 = as shipped
+        public double GpuBefore { get; set; } public double GpuAfter { get; set; } // watts at 1800 MHz, measured by the test
+        public List<string> Games { get; set; } // programs the user marked as games
+        public Dictionary<string, GameProfile> Profiles { get; set; } // by the key of the game
+        public Dictionary<string, EffectSettings> Effects { get; set; }
+        public Config() { Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
+
+        public GameProfile Game(string key) { GameProfile g; return key != null && Profiles.TryGetValue(key.ToLowerInvariant(), out g) ? g : null; }
+        /// Remembers a game the first time it opens. Returns true when something changed.
+        public bool Remember(string exe, string name)
+        {
+            GameProfile g = Game(exe); if (g != null) return false; g = new GameProfile(); g.Name = name; g.Repair(exe); Profiles[exe.ToLowerInvariant()] = g; return true;
+        }
+        public EffectSettings For(string id)
+        {
+            EffectSettings s;
+            if (!Effects.TryGetValue(id, out s) || s == null)
+            {
+                s = new EffectSettings(); s.Colors.AddRange(EffectInfo.Get(id).Defaults); Effects[id] = s;
+            }
+            return s;
+        }
+
+        public void Repair()
+        {
+            if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
+            if (Games == null) Games = new List<string>();
+            if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
+            List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);
+            if (Refused == null) Refused = new List<string>(); if (Ceiling < 90 || Ceiling > 97) Ceiling = 95;
+            if (PowerMode < -1 || PowerMode > 3) PowerMode = -1;
+            if (FanMode < 0 || FanMode > 2) FanMode = 0; if (Charge != 0 && Charge != 60 && Charge != 70 && Charge != 80 && Charge != 90) Charge = -1;
+            if (Layout < 3)
+            {
+                // Before, each program had its own entry and ThrottleStop did the job of the thermostat.
+                Layout = 3; StartTs = false; List<string> old = new List<string>(); foreach (string k in Profiles.Keys) if (k.EndsWith(".exe")) old.Add(k);
+                foreach (string k in old) { GameProfile g = Profiles[k]; Profiles.Remove(k); string key = Cerne.Library.Slug(g.Name); if (!Profiles.ContainsKey(key)) Profiles[key] = g; }
+            }
+            GpuBad = Math.Max(0, GpuBad); GpuOffset = GpuLimits.Offset(GpuBad > 0 ? Math.Min(GpuOffset, Math.Max(0, GpuBad - 30)) : GpuOffset);
+            Effect = EffectInfo.Get(Effect).Id;
+            Fps = Fps <= 8 ? 8 : (Fps <= 20 ? 15 : 30);
+            IdleMinutes = Math.Max(0, IdleMinutes);
+            if (Level < 1 || Level > 4) Level = 4;
+            foreach (EffectInfo e in EffectInfo.All)
+            {
+                EffectSettings s = For(e.Id); Rgb c;
+                if (s.Colors == null) s.Colors = new List<string>();
+                s.Colors.RemoveAll(delegate(string x) { return !Rgb.TryHex(x, out c); });
+                for (int i = s.Colors.Count; i < e.Defaults.Length && (e.Colors != 8 || s.Colors.Count == 0); i++) s.Colors.Add(e.Defaults[i]);
+                s.Speed = Math.Max(0, Math.Min(100, s.Speed)); s.Brightness = Math.Max(0, Math.Min(100, s.Brightness));
+            }
+        }
+
+        public static Config Load(string file)
+        {
+            try { if (File.Exists(file)) return Parse(File.ReadAllText(file)); }
+            catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } }
+            return Parse("");
+        }
+        public static Config Parse(string json) { Config c = new JavaScriptSerializer().Deserialize<Config>(json) ?? new Config(); c.Repair(); return c; }
+        public string Json() { return new JavaScriptSerializer().Serialize(this); }
+        public Config Clone() { return Parse(Json()); }
+    }
+
+    /// Live readings an effect may need. Levels are 0..1.
+    public sealed class Inputs
+    {
+        public double Key, Audio, Cpu, Heat; public int Presses;
+        public Rgb[] Screen = { new Rgb(), new Rgb(), new Rgb() };
+    }
+
+    public sealed class Renderer
+    {
+        double phase, flash, nextFlash, audio, cpu, hue, hueTarget; int breath, presses = -1;
+        readonly double[] ember = { .5, .5, .5 }; readonly Rgb[] screen = new Rgb[3];
+        readonly Random random;
+        public Renderer(int seed) { random = new Random(seed); }
+
+        public static double Rate(double speed) { return 0.15 * Math.Pow(20, speed / 100); } // 0.15x .. 3x
+
+        static Rgb Along(Rgb[] p, double x) // open gradient, 0..1
+        {
+            if (p.Length == 1) return p[0];
+            double at = Rgb.Clamp(x) * (p.Length - 1); int i = Math.Min((int)at, p.Length - 2);
+            return Rgb.Mix(p[i], p[i + 1], at - i);
+        }
+        static Rgb Loop(Rgb[] p, double x) // closed gradient
+        {
+            double at = (x - Math.Floor(x)) * p.Length; int i = (int)at % p.Length;
+            return Rgb.Mix(p[i], p[(i + 1) % p.Length], at - (int)at);
+        }
+
+        public Rgb[] Frame(string id, EffectSettings s, Inputs input, double dt, int zones)
+        {
+            double rate = Rate(s.Speed), dir = s.Reverse ? -1 : 1;
+            Rgb[] p = new Rgb[Math.Max(1, s.Colors.Count)];
+            for (int i = 0; i < s.Colors.Count; i++) Rgb.TryHex(s.Colors[i], out p[i]);
+            Rgb first = p[0], second = p.Length > 1 ? p[1] : p[0];
+            Rgb[] o = new Rgb[zones];
+            phase += dt * rate;
+
+            if (id == "breath")
+            {
+                double cycle = phase * 0.4;
+                if (cycle >= 1) { phase = (cycle % 1) / 0.4; breath++; cycle %= 1; }
+                double level = Math.Pow((1 - Math.Cos(cycle * 2 * Math.PI)) / 2, 1.8);
+                for (int z = 0; z < zones; z++) o[z] = p[breath % p.Length].Scale(level);
+            }
+            else if (id == "storm")
+            {
+                nextFlash -= dt * rate;
+                if (nextFlash <= 0)
+                {
+                    flash = 1;
+                    nextFlash = random.NextDouble() < .45 ? .12 + random.NextDouble() * .12 : 1.5 + random.NextDouble() * 5;
+                }
+                for (int z = 0; z < zones; z++) o[z] = Rgb.Mix(first, second, flash);
+                flash *= Math.Exp(-dt * 9);
+            }
+            else if (id == "audio")
+            {
+                audio = Math.Max(input.Audio, audio * Math.Exp(-dt * 6 * rate));
+                for (int z = 0; z < zones; z++) o[z] = Rgb.Mix(first, second, Math.Pow(audio, 1.3));
+            }
+            else if (id == "aurora")
+            {
+                double at = .5 + .5 * Math.Sin(phase * .9 + 1.7 * Math.Sin(phase * .37)), level = .775 + .225 * Math.Sin(phase * 1.3 + Math.Sin(phase * .53));
+                for (int z = 0; z < zones; z++) o[z] = Along(p, at).Scale(level);
+            }
+            else if (id == "heart")
+            {
+                double beat = phase * 1.5 % 1, strong = (beat - .15) / .06, weak = (beat - .42) / .08;
+                double level = Math.Exp(-strong * strong) + .6 * Math.Exp(-weak * weak);
+                for (int z = 0; z < zones; z++) o[z] = Rgb.Mix(first, second, level);
+            }
+            else if (id == "keys")
+            {
+                if (presses >= 0) hueTarget += (input.Presses - presses) * .09;
+                presses = input.Presses; hue += (hueTarget - hue) * (1 - Math.Exp(-dt * 12 * rate));
+                for (int z = 0; z < zones; z++) o[z] = Rgb.Hsv(hue, 1, .5 + .5 * input.Key);
+            }
+            else if (id == "cpu" || id == "heat")
+            {
+                cpu += ((id == "cpu" ? input.Cpu : input.Heat) - cpu) * (1 - Math.Exp(-dt * 2 * rate));
+                for (int z = 0; z < zones; z++) o[z] = Along(p, cpu);
+            }
+            else for (int z = 0; z < zones; z++)
+            {
+                double x = zones == 1 ? 0 : z / 3.0;
+                switch (id)
+                {
+                    case "wave": o[z] = Rgb.Hsv(phase * .2 - x * dir * .8, 1, 1); break;
+                    case "palette": o[z] = Loop(p, phase * .2 - x * dir * .8); break;
+                    case "typing": o[z] = Rgb.Mix(first, second, input.Key); break;
+                    case "screen": screen[z] = Rgb.Mix(screen[z], input.Screen[zones == 1 ? 1 : z], 1 - Math.Exp(-dt * 5 * rate)); o[z] = screen[z]; break;
+                    case "fire":
+                        ember[z] += (random.NextDouble() - ember[z]) * (1 - Math.Exp(-dt * 14 * rate));
+                        o[z] = Rgb.Mix(first, second, ember[z]).Scale(.35 + .65 * ember[z]); break;
+                    default: o[z] = first; break;
+                }
+            }
+            for (int z = 0; z < zones; z++) o[z] = o[z].Scale(s.Brightness / 100);
+            return o;
+        }
+    }
+
+    /// Runs the current effect on its own thread. Each firmware call costs about 5 ms of processor time, so the
+    /// loop sends only visible changes and sleeps for longer whenever the light is standing still.
+    public sealed class Engine : IDisposable
+    {
+        readonly ILights lights; readonly Sensors sensors; readonly Thread thread; readonly object gate = new object(); readonly int zones;
+        readonly AutoResetEvent wake = new AutoResetEvent(false); volatile bool stopping, locked, refresh; public volatile bool Gentle; Config config; double dim = 1;
+        public volatile string Failure; public Action<Rgb[], string> Report;
+        Rgb[] shown = { new Rgb(), new Rgb(), new Rgb() };
+        public Engine(ILights l, Sensors s, Config c) { lights = l; sensors = s; config = c.Clone(); zones = l.KeyboardType == 2 ? 3 : 1; thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; }
+        public void Start() { thread.Start(); }
+        public void Wake() { wake.Set(); }
+        public void Apply(Config c) { Config copy = c.Clone(); lock (gate) config = copy; wake.Set(); }
+        public void Locked(bool v) { locked = v; wake.Set(); }
+        public void Refresh() { refresh = true; wake.Set(); }
+        public Rgb[] Shown { get { lock (gate) return (Rgb[])shown.Clone(); } }
+
+        /// Largest difference in any channel between two firmware words.
+        public static int Distance(uint a, uint b)
+        {
+            int d = 0; for (int s = 0; s < 24; s += 8) d = Math.Max(d, Math.Abs((int)(a >> s & 255) - (int)(b >> s & 255)));
+            return d;
+        }
+
+        void Run()
+        {
+            Renderer renderer = new Renderer(Environment.TickCount); string last = null; uint[] sent = new uint[3], previous = new uint[3]; int level = 0, failures = 0;
+            System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew(); double before = 0, resend = 0, still = 0;
+            while (!stopping)
+            {
+                Config c; double now = clock.Elapsed.TotalSeconds, passed = now - before, dt = Math.Min(.25, passed); before = now;
+                lock (gate) c = config;
+                if (c.Effect != last) { renderer = new Renderer(Environment.TickCount); last = c.Effect; still = 0; }
+                EffectSettings s = c.For(c.Effect);
+                bool visible = c.On && !locked && (c.IdleMinutes == 0 || Sensors.IdleSeconds() < c.IdleMinutes * 60);
+                dim = Rgb.Clamp(dim + (visible ? dt : -dt) * 2.5);
+                Rgb[] frame = dim > 0 ? renderer.Frame(c.Effect, s, sensors.Read(c.Effect, dt, Renderer.Rate(s.Speed)), dt, zones) : new Rgb[zones];
+                for (int z = 0; z < zones; z++) frame[z] = frame[z].Scale(dim);
+
+                // Repeat now and then so the light comes back if another program changed it.
+                resend -= passed; bool force = refresh || resend <= 0; if (force) { refresh = false; resend = 30; }
+                // Sent only when it changes, so the Fn brightness keys keep working afterwards.
+                if (level != c.Level) { level = c.Level; try { lights.SetLevel(level); } catch (Exception e) { Failure = e.Message; } }
+                still += passed;
+                for (int z = 0; z < zones; z++)
+                {
+                    uint word = Firmware.Pack(lights.KeyboardType, z, frame[z]); bool settled = word == previous[z]; previous[z] = word;
+                    if (!settled) still = 0;
+                    // Tiny steps wait until they add up to something the eye can see, or until the color stops moving.
+                    if (!force && (word == sent[z] || (!settled && Distance(word, sent[z]) < 3))) continue;
+                    sent[z] = word; bool ok = false; string why = "O firmware recusou o comando de cor.";
+                    try { ok = lights.Set(z, frame[z]); } catch (Exception e) { why = e.Message; }
+                    failures = ok ? 0 : failures + 1; if (failures == 0) Failure = null; else if (failures == 10) Failure = why;
+                }
+                Rgb[] all = zones == 3 ? frame : new Rgb[] { frame[0], frame[0], frame[0] };
+                lock (gate) shown = all;
+                if (Report != null) Report(all, Failure);
+
+                double wait = 1.0 / (Gentle ? Math.Min(6, c.Fps) : c.Fps) - (clock.Elapsed.TotalSeconds - now);
+                if (failures >= 10) wait = 2; // do not hammer a firmware that is saying no
+                else if (still > .5)
+                {
+                    bool waits = c.Effect == "static" || c.Effect == "typing" || c.Effect == "keys"; // these are woken by a key or a new setting
+                    wait = dim == 0 && !visible || waits && dim == 1 && visible ? 1 : .1;
+                }
+                wake.WaitOne((int)Math.Max(1, wait * 1000));
+            }
+        }
+
+        public void Dispose()
+        {
+            stopping = true; wake.Set(); if (!thread.Join(2000)) return;
+            // Leave a steady color behind instead of a frozen animation frame.
+            Config c; lock (gate) c = config; EffectSettings s = c.For(c.Effect); Rgb rest;
+            if (s.Colors.Count == 0 || !Rgb.TryHex(s.Colors[s.Colors.Count > 1 && c.Effect != "breath" ? 1 : 0], out rest)) rest = new Rgb(0, .8, 1);
+            if (!c.On) rest = new Rgb();
+            for (int z = 0; z < zones; z++) lights.Set(z, rest.Scale(s.Brightness / 100));
+        }
+    }
+}

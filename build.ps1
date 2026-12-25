@@ -1,0 +1,23 @@
+﻿# Builds Cerne.exe with the C# compiler that ships with Windows. Nothing to install.
+$ErrorActionPreference = 'Stop'
+$fw = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+$refs = 'System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'System.Web.Extensions.dll', 'System.Xml.dll', 'System.Xaml.dll',
+        'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll', 'WPF\PresentationFramework.dll', 'WPF\UIAutomationTypes.dll', 'WPF\UIAutomationProvider.dll' |
+    ForEach-Object { '/r:' + (Join-Path $fw $_) }
+$src = Join-Path $PSScriptRoot 'src'
+$icon = if (Test-Path "$src\cerne.ico") { "/win32icon:$src\cerne.ico" }
+# The glass is drawn by a small program for the graphics chip, compiled with the DirectX library that Windows already has.
+if (-not ('Shader' -as [type])) { Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class Shader {
+  [DllImport("d3dcompiler_47.dll", CharSet = CharSet.Ansi)] static extern int D3DCompile(byte[] s, IntPtr n, string name, IntPtr d, IntPtr i, string entry, string target, uint f1, uint f2, out IntPtr code, out IntPtr error);
+  [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr Get(IntPtr t);
+  static byte[] Bytes(IntPtr b) { IntPtr v = Marshal.ReadIntPtr(b); Get p = (Get)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(v, 3 * IntPtr.Size), typeof(Get)), l = (Get)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(v, 4 * IntPtr.Size), typeof(Get)); byte[] r = new byte[l(b).ToInt64()]; Marshal.Copy(p(b), r, 0, r.Length); return r; }
+  public static byte[] Compile(byte[] s) { IntPtr c, e; if (D3DCompile(s, (IntPtr)s.Length, "Glass", IntPtr.Zero, IntPtr.Zero, "main", "ps_2_0", 0x8000, 0, out c, out e) != 0) throw new Exception(System.Text.Encoding.ASCII.GetString(Bytes(e))); return Bytes(c); }
+}
+'@ }
+$shader = Join-Path ([IO.Path]::GetTempPath()) "cerne-$PID.ps"; [IO.File]::WriteAllBytes($shader, [Shader]::Compile([IO.File]::ReadAllBytes("$src\Glass.hlsl")))
+& (Join-Path $fw 'csc.exe') /nologo /codepage:65001 /optimize+ /platform:x64 /target:winexe /warn:4 "/win32manifest:$src\app.manifest" $icon `
+    "/out:$PSScriptRoot\Cerne.exe" "/resource:$src\Main.xaml,Main.xaml" "/resource:$shader,Glass.ps" $refs "$src\Engine.cs" "$src\Library.cs" "$src\Power.cs" "$src\Memory.cs" "$src\Diagnosis.cs" "$src\Sensors.cs" "$src\Monitor.cs" "$src\Gpu.cs" "$src\Tests.cs" "$src\Glass.cs" "$src\Views.cs" "$src\App.cs" "$src\Strip.cs" "$src\Host.cs"
+$failed = $LASTEXITCODE; Remove-Item $shader
+if ($failed) { throw 'A compilação falhou.' }

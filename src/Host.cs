@@ -1,0 +1,262 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.MemoryMappedFiles;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Windows.Forms;
+
+[assembly: AssemblyTitle("Cerne")]
+[assembly: AssemblyDescription("Centro de controle para notebooks de jogo")]
+[assembly: AssemblyProduct("Cerne")]
+[assembly: AssemblyVersion("3.0.0.0")]
+
+namespace Cerne
+{
+    /// Shared memory between the two processes: the small one that drives the light and the window, which only
+    /// exists while it is open. Layout: 0 version, 4 host id, 8 keyboard type, 12 colors (3 x RGB), 24 flags,
+    /// 25 window is showing live numbers, 26 request from the window,
+    /// 28 error length, 32 error, 4096 config length, 4100 config as JSON, 40960 readings length, 40964 readings as JSON.
+    public sealed class Link : IDisposable
+    {
+        const int Size = 65536, StatsAt = 40960;
+        readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view; readonly Mutex gate; readonly EventWaitHandle changed;
+        readonly byte[] colors = new byte[9]; string error = "\0";
+        public Link(string name, bool create)
+        {
+            map = create ? MemoryMappedFile.CreateOrOpen(name + ".Link", Size) : MemoryMappedFile.OpenExisting(name + ".Link");
+            view = map.CreateViewAccessor(); gate = new Mutex(false, name + ".Link.Gate");
+            changed = new EventWaitHandle(false, EventResetMode.AutoReset, name + ".Changed");
+        }
+        public WaitHandle Changed { get { return changed; } }
+        public int Version { get { return view.ReadInt32(0); } }
+        public int Host { get { return view.ReadInt32(4); } set { view.Write(4, value); } }
+        public int KeyboardType { get { return view.ReadInt32(8); } set { view.Write(8, value); } }
+        public bool Closing { get { return view.ReadByte(24) != 0; } set { view.Write(24, (byte)(value ? 1 : 0)); } }
+
+        /// One request from the window: 1 = look for the best voltage shift, 2 = stop looking, 3 = look even though the chip
+        /// has been failing, 4 = compare again in the current game. Reading it clears it.
+        public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
+        public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
+        public Stats Stats
+        {
+            get { string s = ""; Locked(delegate { s = Text(StatsAt, Size - StatsAt - 4); }); return Cerne.Stats.Parse(s); }
+            set { string s = value.Json(); Locked(delegate { Text(StatsAt, s, Size - StatsAt - 4); }); }
+        }
+
+        void Locked(Action a)
+        {
+            try { gate.WaitOne(); } catch (AbandonedMutexException) { } // the other side died while holding it; the lock is ours now
+            try { a(); } finally { gate.ReleaseMutex(); }
+        }
+        public void WriteColors(Rgb[] c)
+        {
+            for (int i = 0; i < 9; i++) colors[i] = c[i / 3].Byte(i % 3);
+            view.WriteArray(12, colors, 0, 9);
+        }
+        public Rgb[] ReadColors()
+        {
+            view.ReadArray(12, colors, 0, 9); Rgb[] c = new Rgb[3];
+            for (int z = 0; z < 3; z++) c[z] = new Rgb(colors[z * 3] / 255.0, colors[z * 3 + 1] / 255.0, colors[z * 3 + 2] / 255.0);
+            return c;
+        }
+        public string Error
+        {
+            get { string s = null; Locked(delegate { s = Text(28, 4000); }); return s == "" ? null : s; }
+            set { if (value == error) return; error = value; Locked(delegate { Text(28, value ?? "", 4000); }); }
+        }
+        public Config Read() { string s = ""; Locked(delegate { s = Text(4096, StatsAt - 4100); }); return Config.Parse(s); }
+        /// Returns the version just written, so the writer can tell its own change from the other side's.
+        public int Write(Config c, bool tellHost)
+        {
+            int v = 0; Locked(delegate { Text(4096, c.Json(), StatsAt - 4100); v = Version + 1; view.Write(0, v); });
+            if (tellHost) changed.Set();
+            return v;
+        }
+        string Text(int at, int max) { byte[] b = new byte[Math.Max(0, Math.Min(max, view.ReadInt32(at)))]; view.ReadArray(at + 4, b, 0, b.Length); return Encoding.UTF8.GetString(b); }
+        void Text(int at, string s, int max)
+        {
+            byte[] b = Encoding.UTF8.GetBytes(s); if (b.Length > max) throw new InvalidOperationException("Texto grande demais para a memória compartilhada.");
+            view.Write(at, b.Length); view.WriteArray(at + 4, b, 0, b.Length);
+        }
+        public void Dispose() { view.Dispose(); map.Dispose(); gate.Dispose(); changed.Dispose(); }
+    }
+
+    /// Tells that some key went down, never which one. Registered only while an effect reacts to typing.
+    public sealed class KeyWatcher : NativeWindow, IDisposable
+    {
+        [StructLayout(LayoutKind.Sequential)] struct RawDevice { public ushort Page, Usage; public uint Flags; public IntPtr Target; }
+        [DllImport("user32", SetLastError = true)] static extern bool RegisterRawInputDevices(RawDevice[] d, uint n, uint size);
+        [DllImport("user32")] static extern uint GetRawInputData(IntPtr h, uint command, byte[] data, ref uint size, uint header);
+        readonly Action pressed; readonly byte[] raw = new byte[128]; bool on;
+        public KeyWatcher(Action a) { pressed = a; CreateParams p = new CreateParams(); p.Parent = new IntPtr(-3); CreateHandle(p); } // message-only window
+        public void Enable(bool v)
+        {
+            if (v == on) return; on = v;
+            RawDevice d = new RawDevice(); d.Page = 1; d.Usage = 6; d.Flags = v ? 0x100u : 1u; d.Target = v ? Handle : IntPtr.Zero; // keyboards, also in the background
+            RegisterRawInputDevices(new RawDevice[] { d }, 1, (uint)Marshal.SizeOf(typeof(RawDevice)));
+        }
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == 0x00FF && on)
+            {
+                uint size = (uint)raw.Length, header = (uint)(8 + 2 * IntPtr.Size);
+                // Only the up/down bit is looked at. The key code in the same block is never read.
+                if (GetRawInputData(m.LParam, 0x10000003, raw, ref size, header) != uint.MaxValue && (raw[header + 2] & 1) == 0) pressed();
+                Array.Clear(raw, 0, raw.Length);
+            }
+            base.WndProc(ref m);
+        }
+        public void Dispose() { Enable(false); DestroyHandle(); }
+    }
+
+    /// The process that stays: light engine and tray icon. It never loads the window toolkit.
+    sealed class Host
+    {
+        readonly string file; Config config; readonly Firmware lights = new Firmware(); readonly Sensors sensors = new Sensors(); readonly Engine engine; readonly Monitor monitor; readonly GpuControl gpu = new GpuControl(); readonly Tuner tuner; string note;
+        readonly Link link = new Link("Cerne", true); readonly KeyWatcher keys; readonly NotifyIcon tray = new NotifyIcon(); readonly ToolStripMenuItem power;
+        readonly System.Windows.Forms.Timer save = new System.Windows.Forms.Timer(), settle = new System.Windows.Forms.Timer(); readonly SynchronizationContext ui; Process window; Strip strip; DateTime scorched; bool told, quitting;
+
+        [DllImport("user32")] static extern bool AllowSetForegroundWindow(int process);
+        [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr w);
+        [DllImport("user32")] static extern bool ShowWindow(IntPtr w, int how);
+        [DllImport("user32")] static extern bool IsIconic(IntPtr w);
+        [DllImport("kernel32")] static extern bool SetProcessWorkingSetSize(IntPtr p, IntPtr min, IntPtr max);
+
+        public Host(string path, bool open, EventWaitHandle show, EventWaitHandle leave)
+        {
+            file = path; config = Config.Load(file); ui = SynchronizationContext.Current;
+            link.Closing = false; link.Host = Process.GetCurrentProcess().Id; link.KeyboardType = lights.KeyboardType; link.Error = lights.Error; link.Write(config, false);
+            engine = new Engine(lights, sensors, config);
+            engine.Report = delegate(Rgb[] c, string failure) { link.WriteColors(c); link.Error = lights.Error ?? failure; };
+            sensors.Temperature = delegate { return monitor.Temperature; };
+            tuner = new Tuner(gpu); tuner.Finished = delegate(Tuner.Result r) { ui.Post(delegate { note = r.Ok ? null : r.Text; if (r.Bad > 0) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); if (!r.Ok) Mine(); } if (r.Ok) { config = link.Read(); if (r.Bad > 0) config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); config.GpuClean = 0; config.GpuOffset = r.Offset; config.GpuBefore = r.Before; config.GpuAfter = r.After; config.GpuTune = true; Mine(); } }, null); };
+            monitor = new Monitor(lights, gpu, new PowerPlan(Path.Combine(Path.GetDirectoryName(file), "processador-original.json")), config, Path.Combine(Path.GetDirectoryName(file), "partidas.json")); link.Watching = false; monitor.Report = delegate(Stats s) { link.Stats = s; };
+            monitor.Playing = delegate(bool on) { engine.Gentle = on && config.GameMode && config.Calm; };
+            monitor.Tuning = delegate { return tuner.Active; }; monitor.Extra = delegate(Stats s) { s.Tuning = tuner.Active; s.TunePercent = tuner.Percent; s.TuneText = tuner.Text; if (s.Problem == null) s.Problem = note; };
+            monitor.Met = delegate(string key, string name) { tuner.Cancel(); ui.Post(delegate { config = link.Read(); if (config.Remember(key, name)) Mine(); }, null); };
+            monitor.Learned = delegate(string exe) { ui.Post(delegate { config = link.Read(); if (!config.Games.Contains(exe)) { config.Games.Add(exe); Mine(); } }, null); };
+            monitor.Clean = delegate(int seconds) { ui.Post(delegate { config = link.Read(); config.GpuClean += seconds; Mine(); }, null); };
+            monitor.Broke = delegate(Failure f) { ui.Post(delegate { if (!monitor.InGame) Tell(f.Title + ". " + f.Text); }, null); };
+            monitor.Lowered = delegate(int by, string why) { ui.Post(delegate { Lower(by, why); }, null); };
+            if (monitor.Interrupted) { monitor.ForgetInterruption(); if (config.GpuOffset > 0) { config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - 30); note = "O notebook desligou com o ajuste da placa ligado. Por segurança, baixei em 30 MHz."; link.Write(config, false); } }
+            sensors.Wake = engine.Wake; keys = new KeyWatcher(sensors.KeyPressed);
+
+            tray.Icon = Icons.Make(); tray.Text = "Cerne"; tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
+            ContextMenuStrip m = new ContextMenuStrip(); m.Items.Add("Abrir", null, delegate { Open(); }); ToolStripMenuItem effects = new ToolStripMenuItem("Efeito");
+            foreach (EffectInfo e in EffectInfo.All) { EffectInfo pick = e; effects.DropDownItems.Add(e.Name, null, delegate { config.Effect = pick.Id; config.On = true; Mine(); }); }
+            m.Items.Add(effects); power = new ToolStripMenuItem("Luz do teclado", null, delegate { config.On = !config.On; Mine(); }); m.Items.Add(power);
+            m.Items.Add("Sair", null, delegate { Quit(); }); tray.ContextMenuStrip = m; tray.Visible = true;
+
+            strip = new Strip(Open, m, delegate(bool on) { monitor.Seen = on; }); monitor.Glance = strip.Tick;
+            monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell("A placa ficou " + (minutes == 1 ? "1 minuto" : minutes + " minutos") + " na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico."); }, null); };
+            save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
+            // Startup touches a lot of memory that is never used again; hand it back once.
+            settle.Interval = 4000; settle.Tick += delegate { settle.Stop(); GC.Collect(); SetProcessWorkingSetSize(new IntPtr(-1), new IntPtr(-1), new IntPtr(-1)); }; settle.Start();
+            On(link.Changed, delegate { monitor.Watching = link.Watching; int c = link.Command; if (c == 1 || c == 3) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = "O modo estabilidade está ligado. Desligue antes de procurar um undervolt."; else if (c == 1 && bad > 0) note = "A placa caiu " + (bad == 1 ? "1 vez" : bad + " vezes") + " nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."; else { note = null; tuner.Bad = config.GpuBad; tuner.Start(); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
+            Microsoft.Win32.SystemEvents.SessionSwitch += delegate(object o, Microsoft.Win32.SessionSwitchEventArgs e)
+            {
+                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) engine.Locked(true);
+                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) engine.Locked(false);
+            };
+            Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
+            Microsoft.Win32.SystemEvents.SessionEnding += delegate { Save(); monitor.ForgetInterruption(); };
+            Use(); save.Stop(); engine.Start(); monitor.Start(); if (open) Open();
+        }
+        void On(WaitHandle h, Action a) { ThreadPool.RegisterWaitForSingleObject(h, delegate { ui.Post(delegate { if (!quitting) a(); }, null); }, null, -1, false); }
+        void Lower(int by, string why) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - by); note = why; Mine(); }
+        void Mine() { link.Write(config, false); Use(); }
+        void Use() { power.Checked = config.On; keys.Enable(config.On && (config.Effect == "typing" || config.Effect == "keys")); engine.Apply(config); monitor.Apply(config); save.Stop(); save.Start(); }
+        void Save()
+        {
+            try { File.WriteAllText(file, config.Json()); }
+            catch (IOException e) { Tell("Não consegui salvar as preferências: " + e.Message); }
+            catch (UnauthorizedAccessException e) { Tell("Não consegui salvar as preferências: " + e.Message); }
+        }
+        void Tell(string s) { tray.ShowBalloonTip(4000, "Cerne", s, ToolTipIcon.None); }
+        void Open()
+        {
+            if (window != null && !window.HasExited)
+            {
+                window.Refresh(); IntPtr h = window.MainWindowHandle; if (h == IntPtr.Zero) return; // still starting
+                if (IsIconic(h)) ShowWindow(h, 9);
+                SetForegroundWindow(h); return;
+            }
+            window = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--window") { UseShellExecute = false });
+            AllowSetForegroundWindow(window.Id); window.EnableRaisingEvents = true;
+            window.Exited += delegate { ui.Post(delegate { if (!quitting) { link.Watching = false; monitor.Watching = false; } if (told || quitting) return; told = true; Tell("O Cerne continua cuidando dos jogos e do teclado. Para fechar de vez, use o ícone perto do relógio."); }, null); };
+        }
+        void Quit()
+        {
+            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); strip.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); Application.ExitThread();
+        }
+    }
+
+    /// The program's own icon, at the exact size the tray asks for. Drawn by tools\icone.ps1.
+    static class Icons
+    {
+        [DllImport("user32", CharSet = CharSet.Unicode)] static extern IntPtr LoadImage(IntPtr module, IntPtr name, uint type, int w, int h, uint flags);
+        [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandle(string n);
+        public static System.Drawing.Icon Make() { IntPtr h = LoadImage(GetModuleHandle(null), new IntPtr(32512), 1, SystemInformation.SmallIconSize.Width, SystemInformation.SmallIconSize.Height, 0); return h == IntPtr.Zero ? System.Drawing.SystemIcons.Application : System.Drawing.Icon.FromHandle(h); }
+    }
+
+    static class Program
+    {
+        [STAThread]
+        static int Main(string[] args)
+        {
+            string mode = args.Length > 0 ? args[0] : "";
+            if (mode == "--test" && args.Length == 2) return RunTests(args[1]);
+            if (mode == "--shot" && args.Length == 4) return RunShot(args[1], args[2], args[3]);
+            if (mode == "--probe" && args.Length == 2) return Probe(args[1]);
+            if (mode == "--prepare") { try { return Setup.Prepare(args.Length > 1 ? args[1] : null); } catch (Exception) { return 4; } }
+            if (mode == "--gpu") return GpuHelper.Run();
+            if (mode == "--load" && args.Length == 2) { int wrong; using (GpuLink l = new GpuLink(args[1], false)) return Load.Run("NVIDIA", 262144, l, 0, out wrong); }
+            if (mode == "--window") return RunWindow();
+            return RunHost(mode);
+        }
+        // Kept apart so that the host never loads the assemblies only the others need.
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunTests(string report) { return Tests.Run(report); }
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunShot(string png, string effect, string type) { return Ui.Shot(png, effect, int.Parse(type)); }
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunWindow() { return Ui.Run(); }
+
+        /// Writes five real readings to a file, without a window and without changing anything.
+        static int Probe(string report)
+        {
+            Firmware f = new Firmware(); Config c = new Config(); c.GameMode = false; c.Repair(); List<string> lines = new List<string>();
+            using (Monitor m = new Monitor(f, new GpuControl(), null, c, Path.Combine(Path.GetTempPath(), "cerne-nao-existe.json"))) for (int i = 0; i < 5; i++)
+            {
+                Stopwatch w = Stopwatch.StartNew(); Stats s = m.Read(); long ms = w.ElapsedMilliseconds;
+                lines.Add(ms + " ms; firmware " + f.CpuTemperature + " C; " + s.Json()); Thread.Sleep(1000);
+            }
+            string temp = Path.Combine(Path.GetTempPath(), "cerne-diagnostico-" + Guid.NewGuid() + ".json"); Shelf shelf = new Shelf(temp); Stopwatch t = Stopwatch.StartNew(); shelf.Learn(c.Games, c.Refused); lines.Add("jogos: " + t.ElapsedMilliseconds + " ms");
+            foreach (KeyValuePair<string, GameInfo> g in Shelf.Read(temp)) lines.Add("  " + g.Key + " | " + g.Value.Name + " | " + g.Value.Source + " | " + g.Value.Minutes / 60 + " h (" + g.Value.BeforeFrom + ")" + (g.Value.External ? " | externo" : "") + " | " + g.Value.Path); File.Delete(temp);
+            t.Restart(); List<Failures.Raw> raw = Failures.Read(DateTime.Now.AddDays(-60)); List<Failure> all = Failures.Group(raw, delegate(string p) { return Library.Identify(p, c.Games, c.Refused); }); lines.Add("falhas: " + raw.Count + " registros, " + all.Count + " eventos, " + t.ElapsedMilliseconds + " ms");
+            foreach (Failure x in all) lines.Add("  " + x.Time + " | " + x.Kind + " | " + x.Code + " | " + x.Title + " | " + x.Text); File.WriteAllLines(report, lines.ToArray()); return 0;
+        }
+
+        /// Keeps the colors and matches of Lume, the name this program had before.
+        static void Inherit(string folder)
+        {
+            string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Lume");
+            foreach (string[] f in new string[][] { new string[] { "lume.json", "cerne.json" }, new string[] { "partidas.json", "partidas.json" } })
+                try { string from = Path.Combine(old, f[0]), to = Path.Combine(folder, f[1]); if (File.Exists(from) && !File.Exists(to)) File.Copy(from, to); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+
+        static int RunHost(string mode)
+        {
+            EventWaitHandle show = new EventWaitHandle(false, EventResetMode.AutoReset, "Cerne.Open"), leave = new EventWaitHandle(false, EventResetMode.AutoReset, "Cerne.Quit");
+            bool first; Mutex one = new Mutex(true, "Cerne.Host", out first);
+            if (!first) { if (mode == "--quit") leave.Set(); else if (mode != "--tray") show.Set(); return 0; }
+            if (mode == "--quit") return 0;
+            Application.EnableVisualStyles(); SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+            Inherit(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
+            Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "cerne.json"), mode != "--tray", show, leave);
+            Application.Run(); GC.KeepAlive(host); GC.KeepAlive(one); return 0;
+        }
+    }
+}

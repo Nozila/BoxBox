@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using System.Windows.Media.Media3D;
+
+namespace Cerne
+{
+    /// What lies behind the pages: the solid body of the window and, at the top, the art of the game that is the subject.
+    /// Kept twice, in focus for the window and out of focus for what is made of glass.
+    public static class Scene
+    {
+        public static BitmapSource Far, Frost; public static ImageBrush Frosted; public static event Action Changed;
+        /// Part of the picture the window covers, 0..1.
+        public static Rect Window = new Rect(0, 0, 1, 1); public static Size Pixels = new Size(1140, 780);
+        const int W = 1200, H = 821, Tall = 474; static string shown; static bool night = true;
+        public static readonly Color Night = Color.FromRgb(15, 16, 19), Day = Color.FromRgb(242, 242, 245);
+        /// picture: art of a game, or null when there is none.
+        /// far: how much of the width has words over the art, 0..1.
+        public static void Load(string picture, bool dark, double far = .47)
+        {
+            string key = picture + "|" + dark + "|" + (picture == null ? 0 : far); if (key == shown) return; shown = key; night = dark; Color body = dark ? Night : Day; byte[] p = new byte[W * H * 4], a = null; int w = 0, h = 0;
+            if (picture != null) try
+            {
+                BitmapSource b = Decode(picture, 0, Tall); if (b.PixelWidth < W) b = Decode(picture, W, 0); FormatConvertedBitmap c = new FormatConvertedBitmap(b, PixelFormats.Bgr32, null, 0); w = c.PixelWidth; h = c.PixelHeight; a = new byte[w * h * 4]; c.CopyPixels(a, w * 4, 0);
+            }
+            catch (Exception) { a = null; } // a picture that Windows cannot open is left out, never a reason to stop
+            Random grain = new Random(7); int left = Math.Max(0, (w - W) / 2); for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
+            {
+                double r = body.R / 255.0, g = body.G / 255.0, b = body.B / 255.0, u = (double)x / W, v = (double)y / H;
+                if (a != null) { if (y < Math.Min(h, Tall)) { int i = (y * w + Math.Min(w - 1, x + left)) * 4; double ar = a[i + 2] / 255.0, ag = a[i + 1] / 255.0, ab = a[i] / 255.0; Tone(ref ar, ref ag, ref ab, Math.Max(1 - Soft((u - far) / .25), .85 * (1 - Soft((y - 52) / 64.0))), dark); double k = 1 - Soft((y - Tall * .36) / (Tall * .64)); r += (ar - r) * k; g += (ag - g) * k; b += (ab - b) * k; } }
+                else { double warm = Math.Exp(-((u - .66) * (u - .66) * 10 + (v + .10) * (v + .10) * 26)) * (dark ? .30 : .16), cold = Math.Exp(-((u - 1.02) * (u - 1.02) * 12 + (v - .06) * (v - .06) * 16)) * (dark ? .30 : .20); r += ((dark ? .86 : 1) - r) * warm + ((dark ? .10 : .55) - r) * cold; g += ((dark ? .34 : .72) - g) * warm + ((dark ? .42 : .80) - g) * cold; b += ((dark ? .10 : .45) - b) * warm + ((dark ? .88 : 1) - b) * cold; }
+                double n = (grain.NextDouble() - .5) / 255; int o = (y * W + x) * 4; p[o] = Byte(b + n); p[o + 1] = Byte(g + n); p[o + 2] = Byte(r + n); // the grain hides the steps of a dark gradient
+            }
+            Far = Make(p, W, H); Blur(p, W, H, 12); Frost = Make(p, W, H); Frosted = new ImageBrush(Frost); Frosted.Freeze(); if (Changed != null) Changed();
+        }
+        static BitmapSource Decode(string file, int w, int h) { BitmapImage b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.CreateOptions = BitmapCreateOptions.IgnoreColorProfile; if (w > 0) b.DecodePixelWidth = w; if (h > 0) b.DecodePixelHeight = h; b.UriSource = new Uri(file); b.EndInit(); return b; }
+        static BitmapSource Make(byte[] p, int w, int h) { BitmapSource b = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgr32, null, p, w * 4); b.Freeze(); return b; }
+        static double Soft(double v) { v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); }
+        /// Where there are words the brightness is squeezed so that they stay readable over any picture; elsewhere the art keeps its own light.
+        static void Tone(ref double r, ref double g, ref double b, double words, bool dark)
+        {
+            double l = .3 * r + .59 * g + .11 * b, calm = dark ? .03 + .20 * Math.Pow(l, .85) : .84 + .13 * l, own = dark ? .015 + .80 * l : .10 + .90 * l, to = own + (calm - own) * words, k = to / Math.Max(l, .02), pull = dark ? 1.12 : 1 - .62 * words; if (k > 1.6) k = 1.6;
+            // A dark yellow looks like mud. Painters move it towards amber, and so does this.
+            if (dark && r > .7 * g && g > b) { double warm = Math.Min(1, (r / g - .7) / .3) * words; g -= (g - b) * .26 * warm; l = .3 * r + .59 * g + .11 * b; }
+            if (dark) { r = l * k + (r - l) * k * pull; g = l * k + (g - l) * k * pull; b = l * k + (b - l) * k * pull; } else { r = to + (r - l) * pull; g = to + (g - l) * pull; b = to + (b - l) * pull; }
+        }
+        static byte Byte(double v) { return (byte)(v <= 0 ? 0 : v >= 1 ? 255 : v * 255 + .5); }
+        static void Blur(byte[] p, int w, int h, int r) { byte[] t = new byte[p.Length]; for (int n = 0; n < 3; n++) { Pass(p, t, w, h, r, 4, w * 4); Pass(t, p, h, w, r, w * 4, 4); } }
+        static void Pass(byte[] from, byte[] to, int n, int lines, int r, int step, int line)
+        {
+            int full = 2 * r + 1; for (int y = 0; y < lines; y++) for (int c = 0; c < 3; c++)
+            {
+                int at = y * line + c, sum = 0; for (int i = -r; i <= r; i++) sum += from[at + Math.Max(0, Math.Min(n - 1, i)) * step];
+                for (int x = 0; x < n; x++) { to[at + x * step] = (byte)((sum + r) / full); sum += from[at + Math.Min(n - 1, x + r + 1) * step] - from[at + Math.Max(0, x - r) * step]; }
+            }
+        }
+        /// The picture always starts at the top of the window and covers its width.
+        public static void Place(Size window)
+        {
+            double box = window.Width / window.Height, shape = (double)W / H; Rect to = box > shape ? new Rect(0, 0, 1, shape / box) : new Rect((1 - box / shape) / 2, 0, box / shape, 1);
+            if (to == Window && Pixels == window) return; Window = to; Pixels = window; if (Changed != null) Changed();
+        }
+        public static bool Dark { get { return night; } }
+    }
+
+    sealed class Lens : ShaderEffect
+    {
+        static readonly PixelShader Code = Open(); public static readonly DependencyProperty Back = RegisterPixelShaderSamplerProperty("Back", typeof(Lens), 0);
+        static DependencyProperty Four(string name, int i) { return DependencyProperty.Register(name, typeof(Point4D), typeof(Lens), new UIPropertyMetadata(new Point4D(), PixelShaderConstantCallback(i))); }
+        public static readonly DependencyProperty Shape = Four("Shape", 0), Place = Four("Place", 1), Tint = Four("Tint", 2), Bend = Four("Bend", 3), Light = Four("Light", 4);
+        static PixelShader Open() { PixelShader p = new PixelShader(); p.SetStreamSource(Assembly.GetExecutingAssembly().GetManifestResourceStream("Glass.ps")); p.Freeze(); return p; }
+        public Lens() { PixelShader = Code; foreach (DependencyProperty d in new DependencyProperty[] { Back, Shape, Place, Tint, Bend, Light }) UpdateShaderValue(d); }
+    }
+
+    /// A sheet of glass that holds one element. There are two in the window: the bar, over whatever scrolls under it, and
+    /// the plate with the frame rate, over the art of the game.
+    public sealed class Glass : Decorator
+    {
+        public static readonly DependencyProperty RadiusProperty = DependencyProperty.Register("Radius", typeof(double), typeof(Glass), new FrameworkPropertyMetadata(24.0, FrameworkPropertyMetadataOptions.AffectsArrange));
+        public static readonly DependencyProperty PaddingProperty = DependencyProperty.Register("Padding", typeof(Thickness), typeof(Glass), new FrameworkPropertyMetadata(new Thickness(20, 16, 20, 16), FrameworkPropertyMetadataOptions.AffectsMeasure));
+        /// 0 = clearer, for the floating bar; 1 = calmer, for text.
+        public static readonly DependencyProperty DenseProperty = DependencyProperty.Register("Dense", typeof(double), typeof(Glass), new FrameworkPropertyMetadata(1.0));
+        public double Radius { get { return (double)GetValue(RadiusProperty); } set { SetValue(RadiusProperty, value); } } public Thickness Padding { get { return (Thickness)GetValue(PaddingProperty); } set { SetValue(PaddingProperty, value); } } public double Dense { get { return (double)GetValue(DenseProperty); } set { SetValue(DenseProperty, value); } }
+        /// When set, the glass shows this element, live, instead of only the picture behind everything.
+        public FrameworkElement Beneath; const double Around = 48; Grid under; System.Windows.Shapes.Rectangle scenery, live; VisualBrush pages, blurred;
+        Brush Look(Rect now)
+        {
+            Rect r = new Rect(now.X - Margin0, now.Y - Margin0, now.Width + 2 * Margin0, now.Height + 2 * Margin0), wide = new Rect(r.X - Around, r.Y - Around, r.Width + 2 * Around, r.Height + 2 * Around);
+            if (under == null)
+            {
+                scenery = new System.Windows.Shapes.Rectangle(); live = new System.Windows.Shapes.Rectangle(); pages = new VisualBrush(Beneath); pages.ViewboxUnits = BrushMappingMode.Absolute; pages.Stretch = Stretch.Fill; live.Fill = pages; under = new Grid(); under.Children.Add(scenery); under.Children.Add(live);
+                BlurEffect soft = new BlurEffect(); soft.Radius = 11; soft.KernelType = KernelType.Gaussian; soft.RenderingBias = RenderingBias.Performance; under.Effect = soft; blurred = new VisualBrush(under); blurred.ViewboxUnits = BrushMappingMode.Absolute; blurred.Stretch = Stretch.Fill;
+            }
+            ImageBrush back = new ImageBrush(Scene.Far); Rect w = Scene.Window; double x = w.Width / Scene.Pixels.Width, y = w.Height / Scene.Pixels.Height; back.Viewbox = new Rect(w.X + wide.X * x, w.Y + wide.Y * y, wide.Width * x, wide.Height * y); back.Stretch = Stretch.Fill; scenery.Fill = back;
+            pages.Viewbox = wide; under.Width = wide.Width; under.Height = wide.Height; under.Measure(wide.Size); under.Arrange(new Rect(wide.Size)); under.UpdateLayout(); blurred.Viewbox = new Rect(Around, Around, r.Width, r.Height); return blurred;
+        }
+        const double Margin0 = 16; readonly System.Windows.Shapes.Rectangle sheet = new System.Windows.Shapes.Rectangle(); readonly Lens lens = new Lens(); Rect last; bool alive;
+        public Glass()
+        {
+            sheet.Fill = Brushes.White; sheet.IsHitTestVisible = false; sheet.Effect = lens; AddVisualChild(sheet); EventHandler moved = delegate { Follow(false); }; Action changed = delegate { Follow(true); };
+            Loaded += delegate { if (alive) return; alive = true; LayoutUpdated += moved; Scene.Changed += changed; Follow(true); }; Unloaded += delegate { if (!alive) return; alive = false; LayoutUpdated -= moved; Scene.Changed -= changed; };
+        }
+        protected override int VisualChildrenCount { get { return Child == null ? 1 : 2; } }
+        protected override Visual GetVisualChild(int i) { return i == 0 ? (Visual)sheet : Child; }
+        protected override Size MeasureOverride(Size s) { Thickness p = Padding; sheet.Measure(s); if (Child == null) return new Size(); Child.Measure(new Size(Math.Max(0, s.Width - p.Left - p.Right), Math.Max(0, s.Height - p.Top - p.Bottom))); return new Size(Child.DesiredSize.Width + p.Left + p.Right, Child.DesiredSize.Height + p.Top + p.Bottom); }
+        protected override Size ArrangeOverride(Size s) { Thickness p = Padding; sheet.Arrange(new Rect(-Margin0, -Margin0, s.Width + 2 * Margin0, s.Height + 2 * Margin0)); if (Child != null) Child.Arrange(new Rect(p.Left, p.Top, Math.Max(0, s.Width - p.Left - p.Right), Math.Max(0, s.Height - p.Top - p.Bottom))); return s; }
+        /// Called after every layout, so it only touches the shader when the sheet really moved over the picture.
+        internal void Follow(bool force)
+        {
+            if (!IsVisible && !force || ActualWidth < 1 || Scene.Frosted == null) return; FrameworkElement root = Root; if (root == null) return; Point at; try { at = TransformToAncestor(root).Transform(new Point()); } catch (InvalidOperationException) { return; }
+            Rect now = new Rect(at, new Size(ActualWidth, ActualHeight)); if (!force && now == last) return; last = now; Rect w = Scene.Window; double x = w.Width / Scene.Pixels.Width, y = w.Height / Scene.Pixels.Height, r = Math.Min(Radius, Math.Min(now.Width, now.Height) / 2); bool night = Scene.Dark; double d = Dense;
+            lens.SetValue(Lens.Back, Beneath == null ? (Brush)Scene.Frosted : Look(now)); lens.SetValue(Lens.Shape, new Point4D(now.Width, now.Height, r, Math.Min(r, 22))); lens.SetValue(Lens.Place, new Point4D(w.X + (now.X - Margin0) * x, w.Y + (now.Y - Margin0) * y, (now.Width + 2 * Margin0) * x, (now.Height + 2 * Margin0) * y)); if (Beneath != null) { lens.SetValue(Lens.Place, new Point4D(0, 0, 1, 1)); x = 1 / (now.Width + 2 * Margin0); y = 1 / (now.Height + 2 * Margin0); }
+            lens.SetValue(Lens.Tint, night ? Beneath != null ? new Point4D(.13, .135, .155, .58) : new Point4D(.80, .82, .88, .09) : new Point4D(1, 1, 1, Beneath != null ? .66 : .50)); lens.SetValue(Lens.Bend, new Point4D(x, y, Beneath != null ? 26 : 58, night ? 1.25 : 1.2)); lens.SetValue(Lens.Light, night ? new Point4D(.42, .05, .30, Margin0) : new Point4D(.36, .10, .13, Margin0));
+        }
+        FrameworkElement Root { get { DependencyObject o = this, top = null; while (o != null) { FrameworkElement f = o as FrameworkElement; if (f != null && f.Name == "Root") return f; top = o; o = VisualTreeHelper.GetParent(o); } return top as FrameworkElement; } }
+    }
+}

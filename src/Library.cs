@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+
+namespace Cerne
+{
+    /// A game that is running: the same Key for every program and every drive letter it may run from.
+    public sealed class Found
+    {
+        public string Key, Name, Part, Source, App; // Part: "Campanha", "Online" or null
+        public Found(string name, string source) { Name = name; Source = source; Key = Library.Slug(name); }
+    }
+
+    /// NVIDIA's own list of programs, the one its driver uses to pick a profile. It also knows browsers and chat
+    /// programs, so it is good for a name and never enough to call something a game.
+    static class NvCatalog
+    {
+        [DllImport("nvapi64", EntryPoint = "nvapi_QueryInterface", CallingConvention = CallingConvention.Cdecl)] static extern IntPtr Query(uint id);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Plain();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Make(out IntPtr session);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int One(IntPtr session);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Find(IntPtr session, IntPtr name, out IntPtr profile, IntPtr app);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Info(IntPtr session, IntPtr profile, IntPtr info);
+        static T Get<T>(uint id) where T : class { IntPtr p = Query(id); return p == IntPtr.Zero ? null : Marshal.GetDelegateForFunctionPointer(p, typeof(T)) as T; }
+        static readonly Dictionary<string, string> known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); static bool broken;
+        public static string Name(string path)
+        {
+            lock (known) return Ask(path);
+        }
+        static string Ask(string path)
+        {
+            string exe = Path.GetFileName(path), name; if (known.TryGetValue(exe, out name) || broken) return name; const int text = 4096, app = 8 + 4 * text + 4 + text, profile = 4 + text + 16;
+            IntPtr s = IntPtr.Zero, who = Marshal.AllocHGlobal(text), a = Marshal.AllocHGlobal(app), i = Marshal.AllocHGlobal(profile); One close = null;
+            try
+            {
+                Plain start = Get<Plain>(0x0150E828); Make make = Get<Make>(0x0694D52E); One load = Get<One>(0x375DBD6B); close = Get<One>(0xDAD9CFF8); Find find = Get<Find>(0xEEE566B2); Info info = Get<Info>(0x61CD6FD6);
+                if (start == null || make == null || load == null || find == null || info == null || start() != 0 || make(out s) != 0 || load(s) != 0) { broken = true; return null; }
+                for (int n = 0; n < text; n += 4) Marshal.WriteInt32(who, n, 0); for (int n = 0; n < app; n += 4) Marshal.WriteInt32(a, n, 0); for (int n = 0; n < profile; n += 4) Marshal.WriteInt32(i, n, 0);
+                string ask = path.Replace('\\', '/').ToLowerInvariant(); if (ask.Length > 2000) ask = exe; Marshal.Copy(ask.ToCharArray(), 0, who, ask.Length); Marshal.WriteInt32(a, 0, app | 4 << 16); Marshal.WriteInt32(i, 0, profile | 1 << 16); IntPtr p;
+                if (find(s, who, out p, a) == 0 && info(s, p, i) == 0) { name = Marshal.PtrToStringUni(new IntPtr(i.ToInt64() + 4)); if (string.IsNullOrEmpty(name) || name.Length > 60) name = null; }
+                known[exe] = name; return name;
+            }
+            catch (DllNotFoundException) { broken = true; return null; } catch (EntryPointNotFoundException) { broken = true; return null; }
+            finally { if (s != IntPtr.Zero && close != null) close(s); Marshal.FreeHGlobal(who); Marshal.FreeHGlobal(a); Marshal.FreeHGlobal(i); }
+        }
+    }
+
+    /// Recognizes games by where they were installed and by what Windows and the stores already know about them.
+    public static class Library
+    {
+        // Games that run through a program with another name, from any folder of any disk.
+        static readonly Dictionary<string, string> Known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "vodka.exe", "GTA VI" } };
+        static readonly string[] Helpers = { "launcher", "helper", "overlay", "crash", "anticheat", "easyanticheat", "beservice", "setup", "install", "riotclient", "wallpaper", "eadesktop", "webhelper", "vc_redist", "clientux", "clientservices", "leagueclient", "dxwebsetup", "benchmarktool" };
+        static readonly string[] Folders = { @"\steamapps\common\", @"\xboxgames\", @"\epic games\", @"\riot games\", @"\ea games\", @"\origin games\", @"\gog games\", @"\gog galaxy\games\", @"\ubisoft game launcher\games\", @"\battle.net\games\", @"\games\", @"\jogos\" };
+        // Full screen and busy on the graphics chip, and still not games.
+        static readonly HashSet<string> Never = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "explorer", "chrome", "msedge", "firefox", "brave", "opera", "vlc", "mpc-hc64", "mpv", "obs64", "discord", "blender", "photoshop", "afterfx", "adobe premiere pro", "resolve", "davinci resolve", "powerpnt", "code", "claude", "devenv", "unity", "unrealeditor", "steam", "steamwebhelper", "applicationframehost", "netflix", "spotify", "lockapp", "shellexperiencehost", "searchhost", "taskmgr", "cerne", "throttlestop", "msiafterburner", "teams", "ms-teams", "zoom", "whatsapp", "mstsc", "vmconnect", "docker desktop", "figma", "wallpaper32", "wallpaper64", "photos", "microsoft.media.player", "video.ui", "nvidia app", "geforcenow", "lghub" };
+
+        public static string Slug(string name)
+        {
+            StringBuilder b = new StringBuilder(); foreach (char c in name.Normalize(NormalizationForm.FormD)) if (c < 128 && char.IsLetterOrDigit(c)) b.Append(char.ToLowerInvariant(c)); else if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark && b.Length > 0 && b[b.Length - 1] != '-' && c != '\'' && c != '’' && c != '™' && c != '®') b.Append('-');
+            string s = b.ToString().Trim('-'); return s.Length == 0 ? "jogo" : s;
+        }
+        static string Clean(string name) { return Regex.Replace(name.Replace("™", "").Replace("®", "").Replace("©", ""), @"\s+", " ").Trim().TrimEnd('.'); }
+        static bool Helper(string exe) { string n = exe.ToLowerInvariant(); foreach (string h in Helpers) if (n.Contains(h)) return true; return false; }
+        public static bool Suspect(string path) { return !string.IsNullOrEmpty(path) && !Helper(Path.GetFileName(path)) && !Never.Contains(Path.GetFileNameWithoutExtension(path)) && path.IndexOf(@"\windows\", StringComparison.OrdinalIgnoreCase) < 0; }
+
+        static readonly Dictionary<string, Found> cache = new Dictionary<string, Found>(StringComparer.OrdinalIgnoreCase);
+        /// null when it is not a game, as far as anyone knows.
+        public static Found Identify(string path, IList<string> added, IList<string> refused)
+        {
+            if (string.IsNullOrEmpty(path)) return null; string exe = Path.GetFileName(path); if (Has(refused, exe)) return null; Found f; lock (cache) if (cache.TryGetValue(path, out f)) return f;
+            string name; if (Known.TryGetValue(exe, out name)) f = new Found(name, "Vodka");
+            else if (Helper(exe) || Tool(path)) return null;
+            else
+            {
+                f = FromSteam(path) ?? FromEpic(path) ?? FromFolder(path);
+                if (f == null && (Has(added, exe) || Windows(path))) f = Guess(path);
+            }
+            if (f != null) { f.Part = PartOf(path); lock (cache) cache[path] = f; } return f;
+        }
+        /// Things Steam installs beside games.
+        static bool Tool(string path) { string p = path.ToLowerInvariant(); return p.Contains(@"\common\wallpaper_engine\") || p.Contains(@"\common\steamworks shared\") || p.Contains(@"\common\steamvr\") || p.Contains(@"\common\proton"); }
+        static bool Has(IList<string> l, string exe) { if (l != null) foreach (string e in l) if (string.Equals(e, exe, StringComparison.OrdinalIgnoreCase)) return true; return false; }
+
+        /// Used for a program that behaves like a game but came from no known place.
+        public static Found Guess(string path)
+        {
+            string n = NvCatalog.Name(path); if (n != null) return new Found(Clean(n), "NVIDIA");
+            try { FileVersionInfo v = FileVersionInfo.GetVersionInfo(path); foreach (string s in new string[] { v.ProductName, v.FileDescription }) if (!string.IsNullOrEmpty(s) && s.Trim().Length > 2 && s.Length < 48 && s.IndexOf("Unreal", StringComparison.OrdinalIgnoreCase) < 0 && s.IndexOf("BootstrapPackagedGame", StringComparison.OrdinalIgnoreCase) < 0) return new Found(Clean(s), "programa"); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            string d = Path.GetDirectoryName(path); while (d != null && Regex.IsMatch(Path.GetFileName(d), @"^(bin|binaries|win64|x64|win32|game|build|retail|windowsnoeditor)?$", RegexOptions.IgnoreCase)) d = Path.GetDirectoryName(d);
+            string folder = d == null ? "" : Path.GetFileName(d); return new Found(folder.Length > 1 ? folder : Path.GetFileNameWithoutExtension(path), "pasta");
+        }
+        /// Some games keep the campaign and the online mode in two programs, often with the very same file name.
+        public static string PartOf(string path)
+        {
+            string p = path.ToLowerInvariant(), d = Path.GetDirectoryName(p) ?? ""; if (Regex.IsMatch(p, @"\\(sp|singleplayer|single-player|campaign|campanha)\\|[_\-](sp|singleplayer|campaign)\.exe$")) return "Campanha"; if (Regex.IsMatch(p, @"\\(mp|multiplayer)\\|[_\-](mp|multiplayer)\.exe$")) return "Online";
+            try { foreach (string s in new string[] { "sp", "singleplayer", "campaign" }) if (Directory.Exists(Path.Combine(d, s)) && Directory.GetFiles(Path.Combine(d, s), "*.exe").Length > 0) return "Online"; } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            return null;
+        }
+        static Found FromSteam(string path)
+        {
+            const string mark = @"\steamapps\common\"; int at = path.IndexOf(mark, StringComparison.OrdinalIgnoreCase); if (at < 0) return null; string apps = path.Substring(0, at) + @"\steamapps", rest = path.Substring(at + mark.Length); int cut = rest.IndexOf('\\'); if (cut <= 0) return null; string folder = rest.Substring(0, cut);
+            Found f = new Found(Clean(folder), "Steam");
+            try { foreach (string m in Directory.GetFiles(apps, "appmanifest_*.acf")) { string t = File.ReadAllText(m); if (string.Equals(Field(t, "installdir"), folder, StringComparison.OrdinalIgnoreCase)) { f = new Found(Clean(Field(t, "name") ?? folder), "Steam"); f.App = Field(t, "appid"); break; } } } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            return f;
+        }
+        static string Field(string text, string name) { Match m = Regex.Match(text, "\"" + name + "\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase); return m.Success ? m.Groups[1].Value : null; }
+        static Found FromEpic(string path)
+        {
+            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"); if (!Directory.Exists(dir)) return null;
+            try { foreach (string m in Directory.GetFiles(dir, "*.item")) { Dictionary<string, object> j = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(m)); object where, name; if (j != null && j.TryGetValue("InstallLocation", out where) && j.TryGetValue("DisplayName", out name) && where is string && name is string && ((string)where).Length > 3 && path.StartsWith(((string)where).Replace('/', '\\').TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return new Found(Clean((string)name), "Epic"); } }
+            catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return null;
+        }
+        static Found FromFolder(string path)
+        {
+            string p = path.ToLowerInvariant(); foreach (string f in Folders) { int at = p.IndexOf(f); if (at < 0) continue; string n = NvCatalog.Name(path); if (n != null) return new Found(Clean(n), "NVIDIA"); string rest = path.Substring(at + f.Length); int cut = rest.IndexOf('\\'); return cut > 0 ? new Found(Clean(rest.Substring(0, cut)), "pasta") : Guess(path); } return null;
+        }
+        /// The list Windows keeps for its own game mode. The drive letter is left out: an external disk may come back with another one.
+        static bool Windows(string path)
+        {
+            string tail = path.Length > 3 ? path.Substring(2) : path;
+            using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"System\GameConfigStore\Children")) if (k != null) foreach (string c in k.GetSubKeyNames()) using (Microsoft.Win32.RegistryKey g = k.OpenSubKey(c)) { string w = g == null ? null : g.GetValue("MatchedExeFullPath") as string; if (w != null && w.Length > 3 && w.Substring(2).Equals(tail, StringComparison.OrdinalIgnoreCase)) return true; }
+            return false;
+        }
+        internal static void Forget() { lock (cache) cache.Clear(); }
+
+        // ---- time already played, before this program existed
+        /// Minutes by Steam's own count, by application number. Several accounts on the same machine add up.
+        public static Dictionary<string, int> SteamMinutes()
+        {
+            Dictionary<string, int> all = new Dictionary<string, int>(); string steam = null; using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")) if (k != null) steam = k.GetValue("SteamPath") as string; if (steam == null) return all;
+            try { string users = Path.Combine(steam.Replace('/', '\\'), "userdata"); if (Directory.Exists(users)) foreach (string u in Directory.GetDirectories(users)) { string f = Path.Combine(u, @"config\localconfig.vdf"); if (File.Exists(f)) SteamParse(File.ReadAllText(f), all); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            return all;
+        }
+        internal static void SteamParse(string text, Dictionary<string, int> all)
+        {
+            // "730" { ... "Playtime" "123" ... } : the number is the closest numeric block that is still open.
+            List<string> open = new List<string>(); string last = null; Match m = Regex.Match(text, "\"((?:[^\"\\\\]|\\\\.)*)\"|[{}]");
+            string before = null; for (; m.Success; m = m.NextMatch())
+            {
+                if (m.Value == "{") { open.Add(last ?? ""); last = before = null; continue; } if (m.Value == "}") { if (open.Count > 0) open.RemoveAt(open.Count - 1); last = before = null; continue; }
+                string v = m.Groups[1].Value; int n; if (before == "Playtime" && open.Count > 0 && int.TryParse(v, out n) && Regex.IsMatch(open[open.Count - 1], @"^\d+$")) { int old; all.TryGetValue(open[open.Count - 1], out old); all[open[open.Count - 1]] = old + n; before = null; last = v; continue; } before = last = v;
+            }
+        }
+        /// Minutes each program spent in front, as Windows itself counts them.
+        public static Dictionary<string, int> WindowsMinutes()
+        {
+            Dictionary<string, int> all = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}\Count")) if (k != null) foreach (string n in k.GetValueNames())
+            {
+                byte[] b = k.GetValue(n) as byte[]; if (b == null || b.Length < 68) continue; int minutes = (int)(BitConverter.ToUInt32(b, 12) / 60000); if (minutes < 1) continue; string path = Rot13(n); path = path.Replace("{6D809377-6AF0-444B-8957-A3773F02200E}", @"C:\Program Files").Replace("{7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E}", @"C:\Program Files (x86)"); if (path.Length > 3 && path[1] == ':') all[path] = minutes;
+            }
+            return all;
+        }
+        static string Rot13(string s) { StringBuilder b = new StringBuilder(s.Length); foreach (char c in s) b.Append(c >= 'a' && c <= 'z' ? (char)('a' + (c - 'a' + 13) % 26) : c >= 'A' && c <= 'Z' ? (char)('A' + (c - 'A' + 13) % 26) : c); return b.ToString(); }
+
+        // ---- where a game lives
+        [StructLayout(LayoutKind.Sequential)] struct Ask { public int Property, Query; public byte Extra; }
+        [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr CreateFile(string f, uint access, uint share, IntPtr s, uint how, uint flags, IntPtr t);
+        [DllImport("kernel32")] static extern bool DeviceIoControl(IntPtr h, uint code, ref Ask q, int size, byte[] to, int max, out int got, IntPtr o);
+        [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
+        /// True for a disk connected by USB, also when Windows calls it a fixed disk.
+        public static bool External(string path)
+        {
+            if (string.IsNullOrEmpty(path) || path.Length < 2 || path[1] != ':') return false; IntPtr h = CreateFile(@"\\.\" + path.Substring(0, 2), 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero); if (h == new IntPtr(-1)) return false;
+            try { Ask q = new Ask(); byte[] b = new byte[1024]; int got; return DeviceIoControl(h, 0x2D1400, ref q, 12, b, b.Length, out got, IntPtr.Zero) && got > 32 && BitConverter.ToInt32(b, 28) == 7; } finally { CloseHandle(h); }
+        }
+    }
+
+    /// What is remembered about each game.
+    public sealed class GameInfo
+    {
+        public string Name { get; set; } public string Source { get; set; } public string App { get; set; } public string Path { get; set; }
+        public int Before { get; set; }          // minutes counted by Steam or Windows before this program started to count
+        public string BeforeFrom { get; set; }
+        public int Seconds { get; set; }         // counted here
+        public int Matches { get; set; } public string Last { get; set; } public bool External { get; set; }
+        /// Steam keeps counting while the game runs, so its number already includes ours.
+        public int Minutes { get { return BeforeFrom == "Steam" ? Math.Max(Before, Seconds / 60) : Before + Seconds / 60; } }
+    }
+
+    public sealed class Shelf
+    {
+        readonly string file; readonly object gate = new object(); Dictionary<string, GameInfo> games = new Dictionary<string, GameInfo>();
+        public Shelf(string path) { file = path; games = Read(path); }
+        public static Dictionary<string, GameInfo> Read(string path)
+        {
+            try { if (File.Exists(path)) return new JavaScriptSerializer().Deserialize<Dictionary<string, GameInfo>>(File.ReadAllText(path)) ?? new Dictionary<string, GameInfo>(); } catch (Exception) { try { File.Copy(path, path + ".invalido", true); } catch (IOException) { } }
+            return new Dictionary<string, GameInfo>();
+        }
+        void Save() { Store.Write(file, new JavaScriptSerializer().Serialize(games)); }
+        GameInfo Get(Found f) { GameInfo g; if (!games.TryGetValue(f.Key, out g) || g == null) games[f.Key] = g = new GameInfo(); g.Name = f.Name; g.Source = f.Source; if (f.App != null) g.App = f.App; return g; }
+        public void Opened(Found f, string path) { lock (gate) { GameInfo g = Get(f); g.Path = path; g.External = Library.External(path); g.Last = Store.Stamp(DateTime.Now); Save(); } }
+        public void Closed(Found f, int seconds) { lock (gate) { GameInfo g = Get(f); g.Seconds += seconds; g.Matches++; g.Last = Store.Stamp(DateTime.Now); Save(); } }
+        /// Adds the time of a match that a crash cut. Returns the name of the game, or null.
+        public string Recovered(string key, int seconds) { lock (gate) { GameInfo g; if (!games.TryGetValue(key, out g) || g == null) return null; g.Seconds += seconds; g.Matches++; Save(); return g.Name; } }
+        /// A game that is known by its program although its disk is not here right now.
+        public Found Named(string path) { string exe = Path.GetFileName(path); lock (gate) foreach (GameInfo g in games.Values) if (g != null && g.Path != null && string.Equals(Path.GetFileName(g.Path), exe, StringComparison.OrdinalIgnoreCase)) return new Found(g.Name, g.Source); return null; }
+        /// Fills the shelf with what Steam and Windows already know. Runs once per start, on a background thread.
+        public void Learn(IList<string> added, IList<string> refused)
+        {
+            Dictionary<string, int> steam = Library.SteamMinutes(), windows = Library.WindowsMinutes(); lock (gate)
+            {
+                Dictionary<string, int> sum = new Dictionary<string, int>(); foreach (KeyValuePair<string, int> w in windows)
+                {
+                    Found f = Library.Identify(w.Key, added, refused); if (f == null) continue; GameInfo g = Get(f); if (g.Path == null || w.Value > 30) g.Path = w.Key; if (File.Exists(w.Key)) g.External = Library.External(w.Key); int m; sum.TryGetValue(f.Key, out m); sum[f.Key] = m + w.Value;
+                }
+                foreach (KeyValuePair<string, int> s in sum) { GameInfo g = games[s.Key]; if (g.App == null && g.BeforeFrom == null) { g.Before = s.Value; g.BeforeFrom = "Windows"; } }
+                foreach (GameInfo g in games.Values) { int m; if (g != null && g.App != null && steam.TryGetValue(g.App, out m) && m > 0) { g.Before = m; g.BeforeFrom = "Steam"; } }
+                Save();
+            }
+        }
+    }
+
+    static class Store
+    {
+        public static string Stamp(DateTime t) { return t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture); }
+        public static DateTime Time(string s) { DateTime t; return DateTime.TryParseExact(s, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : DateTime.MinValue; }
+        /// Written beside and then swapped, so that a crash in the middle never leaves half a file.
+        public static bool Write(string file, string text)
+        {
+            try { string next = file + ".novo"; using (FileStream f = new FileStream(next, FileMode.Create)) { byte[] b = Encoding.UTF8.GetBytes(text); f.Write(b, 0, b.Length); f.Flush(true); } if (File.Exists(file)) File.Replace(next, file, null); else File.Move(next, file); return true; }
+            catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+        }
+    }
+}

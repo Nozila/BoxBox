@@ -1,0 +1,480 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+
+namespace Cerne
+{
+    /// One reading of the machine. Negative numbers mean "not known right now".
+    public sealed class Stats
+    {
+        public double CpuTemp { get; set; } public double CpuMhz { get; set; } public double CpuWatts { get; set; } public double CpuUse { get; set; }
+        public double GpuTemp { get; set; } public double GpuMhz { get; set; } public double GpuWatts { get; set; } public double GpuUse { get; set; }
+        public double FreeGb { get; set; } public double TotalGb { get; set; }
+        public double Ceiling { get; set; } public bool CpuHot { get; set; } public bool GpuHot { get; set; } public bool GpuPower { get; set; }
+        public bool GpuSpare { get; set; }       // the driver lowered the clock for lack of work
+        public int Mode { get; set; }            // firmware power mode, 2 = performance
+        public bool Ts { get; set; }             // ThrottleStop is running
+        public string Game { get; set; }         // file name of the game being followed
+        public string Name { get; set; }         // the same game, as people call it
+        public string Key { get; set; }          // its identity, the same for all of its programs
+        public string Part { get; set; }         // "Campanha", "Online" or null
+        public int Played { get; set; }          // seconds since it opened
+        public double Fps { get; set; } public double Low { get; set; } public double Worst { get; set; } public double Stutters { get; set; } // worst frame of the last second in ms, stutters since it opened
+        public int[] Usual { get; set; } public int[] Peaks { get; set; } // last two minutes, tenths of a millisecond
+        public int ClockLimit { get; set; } public string Thermo { get; set; } // MHz asked by the thermostat; off, ready, holding, ts, battery or refused
+        public int LearnPairs { get; set; } public string LearnVerdict { get; set; } public double LearnGain { get; set; }
+        public int Offset { get; set; } public int Cap { get; set; } // in force on the graphics chip right now
+        public bool Ready { get; set; }          // the elevated part is installed and current
+        public bool Tuning { get; set; } public int TunePercent { get; set; } public string TuneText { get; set; }
+        public List<string> Heavy { get; set; }  // helper programs holding the most memory
+        public string Candidate { get; set; }    // last full screen program that is not known as a game
+        public string Problem { get; set; }
+        public const int NoMargin = 99;          // degrees left until NVIDIA's own limit for normal use; negative means past it
+        public int Margin { get; set; } public int ShutAt { get; set; } public int Held { get; set; } // Held: the clock was chosen by the user or by the stability mode
+        public bool Steady { get; set; }
+        public int Fans { get; set; } public int FanCpu { get; set; } public int FanGpu { get; set; } // 1 = told to run at maximum; rpm, -1 = not known
+        public int Charge { get; set; }          // battery limit in force, 0 = none, -1 = not available
+        public Stats() { FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
+
+        public const double LowMemory = 1.5;
+        /// "gpu", "cpu", or "" when nothing clearly holds the game back. The use percentage alone misleads: with little to
+        /// do the driver lowers the chip's own clock, and a slow clock looks busy. That case is GpuSpare.
+        public string Limit()
+        {
+            if (Game == null || GpuUse < 0) return ""; if (Cap > 0 && Held == 0) return "cpu";
+            bool spare = GpuSpare || GpuUse < 88; if (spare) return CpuHot ? "cpu" : ""; return GpuUse >= 95 ? "gpu" : "";
+        }
+        public string Headline()
+        {
+            if (Game == null) return "Nenhum jogo aberto";
+            if (GpuUse < 0) return "Sem leitura da placa de vídeo";
+            if (Cap > 0 && Held == 0) return "A placa de vídeo está cedendo calor para o processador";
+            string l = Limit(); if (l == "gpu") return "A placa de vídeo é o limite agora"; if (l == "cpu") return "O processador é o limite agora";
+            return GpuSpare || GpuUse < 88 ? "A placa de vídeo está sobrando" : "Processador e placa de vídeo equilibrados";
+        }
+        public string Detail()
+        {
+            if (Game == null) return "Abra um jogo para ver quem está segurando o desempenho.";
+            CultureInfo br = new CultureInfo("pt-BR"); string s = "", l = Limit(), clock = GpuMhz > 0 ? (GpuMhz / 1000).ToString("0.0", br) + " GHz" : "";
+            if (Cap > 0 && Held == 0) s = "O processador é o limite neste jogo. A placa está em até " + Cap + " MHz, o bastante para o que ele consegue mandar.";
+            else if (l == "gpu") s = Held > 0 ? "Ela está presa em até " + Held + " MHz" + (Steady ? " pelo modo estabilidade." : ", como você escolheu.") : GpuHot ? "Ela está reduzindo o clock por calor." : GpuPower ? "Ela chegou ao limite de potência." : "Mais processador não aumentaria o FPS neste momento.";
+            else if (l == "cpu") s = "Ele está no teto de temperatura. " + (GpuSpare ? "A placa está sobrando e já baixou o próprio clock para " + clock + ". " : "A placa está sobrando. ") + "Se o jogo tem limite de FPS ou V-Sync, isso é normal.";
+            else if (GpuUse >= 0 && (GpuSpare || GpuUse < 88)) s = "Pode ser limite de FPS, V-Sync, menu, carregamento ou o processador.";
+            else if (GpuUse >= 0) s = "Nenhum dos dois está sobrando muito.";
+            if (FreeGb >= 0 && FreeGb < LowMemory) s += " Restam só " + FreeGb.ToString("0.0", br) + " GB de RAM, o que pode causar travadas." + (Heavy.Count > 0 ? " Fora o jogo, quem mais ocupa: " + string.Join(", ", Heavy.ToArray()) + "." : "");
+            if (Near) s += " A placa está a " + (Margin <= ShutAt ? "0" : (Margin - ShutAt).ToString()) + " °C da faixa em que a NVIDIA prevê desligar."; return s.Trim();
+        }
+        /// Within two degrees of where NVIDIA says the chip switches itself off.
+        public bool Near { get { return Margin != NoMargin && Margin <= ShutAt + 2; } }
+        public string Json() { return new JavaScriptSerializer().Serialize(this); }
+        public static Stats Parse(string json) { return string.IsNullOrEmpty(json) ? new Stats() : new JavaScriptSerializer().Deserialize<Stats>(json) ?? new Stats(); }
+    }
+
+    /// Averages of one match, so that two configurations can be compared with numbers.
+    public sealed class Session
+    {
+        public string Game { get; set; } public string Start { get; set; } public int Seconds { get; set; }
+        public string Id { get; set; } public string Part { get; set; } public string When { get; set; } public string File { get; set; }
+        public bool Cut { get; set; }            // the notebook or the driver went down in the middle
+        public double Stutters { get; set; }     // per minute
+        public double Warm { get; set; } public double Hot { get; set; } // seconds with the graphics chip past its limit for normal use, and near switching off
+        double exact, stuttersAt = -1, stutters;
+        public double CpuTemp { get; set; } public double CpuMhz { get; set; } public double CpuWatts { get; set; }
+        public double GpuTemp { get; set; } public double GpuMhz { get; set; } public double GpuWatts { get; set; }
+        public string Name { get; set; } public double Fps { get; set; } public double Low { get; set; } public double Capped { get; set; } public int Offset { get; set; }
+        public double GpuLimit { get; set; } public double CpuLimit { get; set; } public double LowMemory { get; set; } // share of the time, 0..1
+        readonly int[] counts = new int[12];
+        static double Mean(double old, double v, ref int n) { if (v < 0) return old; n++; return old + (v - old) / n; }
+        public static List<Session> Load(string file)
+        {
+            try { if (System.IO.File.Exists(file)) { List<Session> l = new JavaScriptSerializer().Deserialize<List<Session>>(System.IO.File.ReadAllText(file)) ?? new List<Session>(); l.RemoveAll(delegate(Session s) { return s == null; }); foreach (Session s in l) if (s.Id == null) s.Id = Library.Slug(s.Title()); return l; } }
+            catch (Exception) { try { System.IO.File.Copy(file, file + ".invalido", true); } catch (IOException) { } } return new List<Session>();
+        }
+        public void Add(Stats s, double seconds)
+        {
+            exact += seconds; Seconds = (int)Math.Round(exact); if (s.Stutters >= 0) { if (stuttersAt >= 0 && s.Stutters > stuttersAt) stutters += s.Stutters - stuttersAt; stuttersAt = s.Stutters; Stutters = stutters / Math.Max(1, exact / 60); }
+            if (s.GpuTemp >= Usage.Limit) Warm += seconds; if (s.GpuTemp >= Usage.Danger || s.Near) Hot += seconds;
+            CpuTemp = Mean(CpuTemp, s.CpuTemp, ref counts[0]); CpuMhz = Mean(CpuMhz, s.CpuMhz, ref counts[1]); CpuWatts = Mean(CpuWatts, s.CpuWatts, ref counts[2]);
+            GpuTemp = Mean(GpuTemp, s.GpuTemp, ref counts[3]); GpuMhz = Mean(GpuMhz, s.GpuMhz, ref counts[4]); GpuWatts = Mean(GpuWatts, s.GpuWatts, ref counts[5]);
+            Fps = Mean(Fps, s.Fps, ref counts[9]); Low = Mean(Low, s.Low, ref counts[10]); Capped = Mean(Capped, s.Cap > 0 ? 1 : 0, ref counts[11]); Offset = Math.Max(Offset, s.Offset);
+            GpuLimit = Mean(GpuLimit, s.GpuUse < 0 ? -1 : s.Limit() == "gpu" ? 1 : 0, ref counts[6]);
+            CpuLimit = Mean(CpuLimit, s.GpuUse < 0 ? -1 : s.Limit() == "cpu" ? 1 : 0, ref counts[7]);
+            LowMemory = Mean(LowMemory, s.FreeGb < 0 ? -1 : s.FreeGb < Stats.LowMemory ? 1 : 0, ref counts[8]);
+        }
+        /// "gpu", "cpu" or "" when neither held the game back for most of the time.
+        public string Limit() { return GpuLimit >= .5 ? "gpu" : CpuLimit >= .5 ? "cpu" : ""; }
+        public string Title() { return Name ?? Path.GetFileNameWithoutExtension(Game); }
+    }
+
+    /// NVIDIA's own library. Asking it anything keeps the graphics chip awake, so it is only used on demand.
+    sealed class Nvidia
+    {
+        [StructLayout(LayoutKind.Sequential)] struct Use { public uint Gpu, Memory; }
+        [DllImport("nvml", EntryPoint = "nvmlInit_v2")] static extern int Init();
+        [DllImport("nvml", EntryPoint = "nvmlShutdown")] static extern int Shutdown();
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetHandleByIndex_v2")] static extern int Handle(uint i, out IntPtr d);
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetUtilizationRates")] static extern int Utilization(IntPtr d, out Use u);
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetTemperature")] static extern int Temperature(IntPtr d, int sensor, out uint t);
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerUsage")] static extern int Power(IntPtr d, out uint mw);
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetClockInfo")] static extern int Clock(IntPtr d, int kind, out uint mhz);
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetCurrentClocksThrottleReasons")] static extern int Reasons(IntPtr d, out ulong r);
+        [StructLayout(LayoutKind.Sequential)] struct Shift { public uint Version, Kind, State; public int Value, Min, Max; }
+        [DllImport("nvml", EntryPoint = "nvmlDeviceSetClockOffsets")] static extern int SetOffset(IntPtr d, ref Shift s);
+        [DllImport("nvml", EntryPoint = "nvmlDeviceSetGpuLockedClocks")] static extern int SetCap(IntPtr d, uint min, uint max);
+        [DllImport("nvml", EntryPoint = "nvmlDeviceResetGpuLockedClocks")] static extern int ClearCap(IntPtr d);
+        [StructLayout(LayoutKind.Sequential)] struct Room { public uint Version; public int Left; }
+        [StructLayout(LayoutKind.Sequential)] struct Field { public uint Id, Scope; public long Time, Delay; public uint Type, Result; public long Value; }
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetMarginTemperature")] static extern int MarginOf(IntPtr d, ref Room r);
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetFieldValues")] static extern int Fields(IntPtr d, int n, [In, Out] Field[] f);
+        IntPtr device; bool open, broken, noMargin; int shut = int.MinValue;
+        bool Open()
+        {
+            if (broken || open) return open; if (Init() != 0) { broken = true; return false; } open = true;
+            if (Handle(0, out device) != 0) { Close(); broken = true; } return open;
+        }
+        /// Only the elevated helper may. The ceiling goes first when it comes down and last when it goes away, so the
+        /// shifted curve is never asked for more clock than was intended. Both vanish by themselves on a restart.
+        public int Tune(int offset, int cap)
+        {
+            try
+            {
+                if (!Open()) return 999; Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Value = GpuLimits.Offset(offset); cap = GpuLimits.Cap(cap); // graphics clock, state P0
+                int a = cap > 0 ? SetCap(device, 210, (uint)cap) : 0, b = SetOffset(device, ref s); if (cap == 0) a = ClearCap(device); return a != 0 ? a : b;
+            }
+            catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
+        }
+        public void Read(Stats s)
+        {
+            if (broken) return;
+            try
+            {
+                if (!Open()) return;
+                Use u; uint v; ulong r; int first = Utilization(device, out u);
+                if (first == 15 || first == 999) { Close(); return; } // the driver restarted; open it again next time
+                if (first == 0) s.GpuUse = u.Gpu;
+                if (Temperature(device, 0, out v) == 0) s.GpuTemp = v;
+                Left(s); if (Power(device, out v) == 0) s.GpuWatts = v / 1000.0;
+                if (Clock(device, 0, out v) == 0) s.GpuMhz = v;
+                if (Reasons(device, out r) == 0) { s.GpuHot = (r & 0x60) != 0; s.GpuPower = (r & 0x84) != 0; s.GpuSpare = (r & 1) != 0; }
+            }
+            catch (DllNotFoundException) { broken = true; }
+            catch (EntryPointNotFoundException) { broken = true; }
+        }
+        /// Older drivers do not have it; then the rest goes on without it.
+        void Left(Stats s)
+        {
+            if (noMargin) return; try
+            {
+                if (shut == int.MinValue) { Field[] f = { new Field() }; f[0].Id = 193; shut = Fields(device, 1, f) == 0 && f[0].Result == 0 && (int)f[0].Value < 0 ? (int)f[0].Value : -5; }
+                Room r = new Room(); r.Version = 8 | 1 << 24; if (MarginOf(device, ref r) == 0) { s.Margin = r.Left; s.ShutAt = shut; } else noMargin = true;
+            }
+            catch (EntryPointNotFoundException) { noMargin = true; }
+        }
+        public void Close() { if (open) { Shutdown(); open = false; } }
+    }
+
+    /// Windows' own counters: watts, clock and use of the processor, without a driver and without administrator rights.
+    sealed class Counters : IDisposable
+    {
+        [StructLayout(LayoutKind.Explicit)] struct Value { [FieldOffset(0)] public uint Status; [FieldOffset(8)] public double Number; }
+        [DllImport("pdh", CharSet = CharSet.Unicode)] static extern uint PdhOpenQuery(string source, IntPtr user, out IntPtr query);
+        [DllImport("pdh", CharSet = CharSet.Unicode)] static extern uint PdhAddEnglishCounter(IntPtr query, string path, IntPtr user, out IntPtr counter); // same names in any Windows language
+        [DllImport("pdh")] static extern uint PdhCollectQueryData(IntPtr query);
+        [DllImport("pdh")] static extern uint PdhGetFormattedCounterValue(IntPtr counter, uint format, IntPtr type, out Value v);
+        [DllImport("pdh")] static extern uint PdhCloseQuery(IntPtr query);
+        IntPtr query, zones; readonly IntPtr zone, watts, use, nominal; readonly IntPtr[] speed = new IntPtr[4]; Stopwatch age;
+        public Counters()
+        {
+            if (PdhOpenQuery(null, IntPtr.Zero, out zones) != 0 || PdhAddEnglishCounter(zones, @"\Thermal Zone Information(\_TZ.TZ0)\High Precision Temperature", IntPtr.Zero, out zone) != 0) zone = IntPtr.Zero;
+            if (PdhOpenQuery(null, IntPtr.Zero, out query) != 0) { query = IntPtr.Zero; return; }
+            watts = Add(@"\Energy Meter(RAPL_Package0_PKG)\Power"); use = Add(@"\Processor Information(_Total)\% Processor Time"); nominal = Add(@"\Processor Information(0,0)\Processor Frequency");
+            for (int i = 0; i < 4; i++) speed[i] = Add(@"\Processor Information(0," + i * 2 + @")\% Processor Performance"); // one thread of each performance core
+        }
+        IntPtr Add(string path) { IntPtr c; return PdhAddEnglishCounter(query, path, IntPtr.Zero, out c) == 0 ? c : IntPtr.Zero; }
+        static double Get(IntPtr c) { Value v; return c != IntPtr.Zero && PdhGetFormattedCounterValue(c, 0x8200, IntPtr.Zero, out v) == 0 && v.Status <= 1 ? v.Number : -1; }
+        /// The processor temperature as Windows knows it, or -1.
+        public double Temperature() { if (zone == IntPtr.Zero || PdhCollectQueryData(zones) != 0) return -1; double t = Math.Round(Get(zone) / 10 - 273.15); return t >= 15 && t <= 110 ? t : -1; }
+        public void Read(Stats s)
+        {
+            if (query == IntPtr.Zero || PdhCollectQueryData(query) != 0) return;
+            bool first = age == null || age.ElapsedMilliseconds > 10000; age = Stopwatch.StartNew(); if (first) return; // every value is a difference between two readings
+            double w = Get(watts), mhz = Get(nominal), sum = 0; int n = 0; if (w >= 0) s.CpuWatts = w / 1000; s.CpuUse = Get(use);
+            foreach (IntPtr c in speed) { double p = Get(c); if (p > 0) { sum += p; n++; } }
+            if (n > 0 && mhz > 0) s.CpuMhz = sum / n * mhz / 100;
+        }
+        public void Dispose() { if (zones != IntPtr.Zero) { PdhCloseQuery(zones); zones = IntPtr.Zero; } if (query != IntPtr.Zero) { PdhCloseQuery(query); query = IntPtr.Zero; } }
+    }
+
+    public sealed class ThrottleStop
+    {
+        [DllImport("kernel32")] static extern IntPtr OpenProcess(uint access, bool inherit, int id);
+        [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
+        [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr h, int flags, StringBuilder s, ref int n);
+        /// Works for elevated and protected programs too: it asks only for the name, never for access to the program.
+        public static string PathOf(int id)
+        {
+            IntPtr h = OpenProcess(0x1000, false, id); if (h == IntPtr.Zero) return null;
+            try { StringBuilder s = new StringBuilder(1024); int n = s.Capacity; return QueryFullProcessImageName(h, 0, s, ref n) ? s.ToString() : null; } finally { CloseHandle(h); }
+        }
+        public static string Running()
+        {
+            string found = null; foreach (Process p in Process.GetProcessesByName("ThrottleStop")) using (p) found = found ?? PathOf(p.Id) ?? "";
+            return found;
+        }
+        public const string TaskName = @"Cerne\ThrottleStop";
+        public static string Prepared { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Cerne\ThrottleStop\ThrottleStop.exe"); } }
+
+        /// Temperature at which this ThrottleStop makes the processor slow down: 100 minus the offset of the saved profile.
+        public static double Ceiling(string exe)
+        {
+            string profile = "0"; Dictionary<string, string> v = new Dictionary<string, string>();
+            try { foreach (string l in File.ReadAllLines(Path.Combine(Path.GetDirectoryName(exe), "ThrottleStop.ini"))) { int e = l.IndexOf('='); if (e > 0) v[l.Substring(0, e).Trim()] = l.Substring(e + 1).Trim(); } }
+            catch (IOException) { } catch (UnauthorizedAccessException) { }
+            string x; int offset; if (v.TryGetValue("Profile", out x)) profile = x;
+            if (!v.TryGetValue("PROCHOT_Offset" + profile, out x) || !x.StartsWith("0x") || !int.TryParse(x.Substring(2), NumberStyles.HexNumber, null, out offset) || offset < 0 || offset > 40) return 100;
+            return v.TryGetValue("PROCHOT_Activate", out x) && x == "0" ? 100 : 100 - offset;
+        }
+
+        /// Copies ThrottleStop to a folder only administrators can change and registers a task that opens it without
+        /// the permission prompt. Leaving it in Documents would let any program swap the file and gain full access.
+        public static int Install(string exe)
+        {
+            if (!Valid(exe)) return 2; string folder = Path.GetDirectoryName(Prepared); Directory.CreateDirectory(folder);
+            if (!string.Equals(Path.GetFullPath(exe), Prepared, StringComparison.OrdinalIgnoreCase))
+            {
+                File.Copy(exe, Prepared, true); string ini = Path.Combine(Path.GetDirectoryName(exe), "ThrottleStop.ini"); if (File.Exists(ini)) File.Copy(ini, Path.Combine(folder, "ThrottleStop.ini"), true);
+            }
+            return Setup.Register(TaskName, Prepared, null);
+        }
+        public static bool Valid(string exe) { return exe != null && File.Exists(exe) && Path.GetFileName(exe).Equals("ThrottleStop.exe", StringComparison.OrdinalIgnoreCase); }
+        /// Only the prepared copy is opened by itself, because it is the only one that never interrupts with a prompt.
+        public static bool Start() { return File.Exists(Prepared) && Setup.RunTask(TaskName); }
+    }
+
+    /// What is in front of the user, and how much of the graphics chip a program is using.
+    static class Front
+    {
+        [StructLayout(LayoutKind.Sequential)] struct Rect { public int L, T, R, B; }
+        [DllImport("user32")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32")] static extern int GetWindowThreadProcessId(IntPtr w, out int id);
+        [DllImport("user32")] static extern bool GetWindowRect(IntPtr w, out Rect r);
+        [DllImport("user32")] static extern int GetSystemMetrics(int i);
+        public static int Program(out bool full)
+        {
+            int id; Rect r; IntPtr w = GetForegroundWindow(); full = false; if (w == IntPtr.Zero) return 0;
+            GetWindowThreadProcessId(w, out id); full = GetWindowRect(w, out r) && r.L <= 0 && r.T <= 0 && r.R >= GetSystemMetrics(0) && r.B >= GetSystemMetrics(1); return id;
+        }
+    }
+
+    /// 3D work of one program, in percent. Only exists while an unknown full screen program is being looked at.
+    sealed class Busy : IDisposable
+    {
+        [DllImport("pdh", CharSet = CharSet.Unicode)] static extern uint PdhOpenQuery(string source, IntPtr user, out IntPtr query);
+        [DllImport("pdh", CharSet = CharSet.Unicode)] static extern uint PdhAddEnglishCounter(IntPtr query, string path, IntPtr user, out IntPtr counter);
+        [DllImport("pdh")] static extern uint PdhCollectQueryData(IntPtr query);
+        [DllImport("pdh", CharSet = CharSet.Unicode)] static extern uint PdhGetFormattedCounterArray(IntPtr counter, uint format, ref uint size, out uint count, IntPtr items);
+        [DllImport("pdh")] static extern uint PdhCloseQuery(IntPtr query);
+        IntPtr query, counter; int id;
+        public double Use(int process)
+        {
+            if (process != id) { Dispose(); id = process; if (PdhOpenQuery(null, IntPtr.Zero, out query) != 0 || PdhAddEnglishCounter(query, @"\GPU Engine(pid_" + process + @"_*engtype_3D)\Utilization Percentage", IntPtr.Zero, out counter) != 0) { counter = IntPtr.Zero; return 0; } PdhCollectQueryData(query); return 0; }
+            if (counter == IntPtr.Zero || PdhCollectQueryData(query) != 0) return 0; uint size = 0, n; PdhGetFormattedCounterArray(counter, 0x200, ref size, out n, IntPtr.Zero); if (size == 0 || size > 1 << 20) return 0;
+            IntPtr b = Marshal.AllocHGlobal((int)size); try { double sum = 0; if (PdhGetFormattedCounterArray(counter, 0x200, ref size, out n, b) != 0) return 0; for (int i = 0; i < n; i++) if (Marshal.ReadInt32(b, i * 24 + 8) <= 1) sum += BitConverter.Int64BitsToDouble(Marshal.ReadInt64(b, i * 24 + 16)); return sum; } finally { Marshal.FreeHGlobal(b); }
+        }
+        public void Dispose() { if (query != IntPtr.Zero) PdhCloseQuery(query); query = counter = IntPtr.Zero; id = 0; }
+    }
+
+    /// Follows the machine from its own slow thread. Without a game or the window open it only looks at which program is
+    /// in front and at the temperature, every three seconds.
+    public sealed class Monitor : IDisposable
+    {
+        [StructLayout(LayoutKind.Sequential)] sealed class MemoryInfo { public uint Size = 64, Load; public ulong Total, Free, TotalPage, FreePage, TotalVirtual, FreeVirtual, Extended; }
+        [DllImport("kernel32")] static extern bool GlobalMemoryStatusEx([In, Out] MemoryInfo m);
+        readonly IPower firmware; readonly IGpu control; readonly IClockLimit plan; readonly Thermostat thermostat; readonly Thermometer meter; double temperature = -1; readonly string folder, file; readonly Thread thread; readonly AutoResetEvent wake = new AutoResetEvent(false);
+        readonly Nvidia gpu = new Nvidia(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
+        readonly List<Session> sessions = new List<Session>(); readonly List<string> heavy = new List<string>(); readonly List<int> usual = new List<int>(), peaks = new List<int>();
+        volatile bool stopping, watching, again; volatile Config config; volatile int gameId; Found found; Session session; string game, candidate, problem, ts, ceilingOf, thermo = "off"; DateTime opened; bool shifted, allowed = true, refusal; int before = -1, chosen = -1; double ceiling = 100, suspicion, scanIn = 12, over; bool learnt;
+        Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
+        public Action<Stats> Report; public Action<string, string> Met; public Action<string> Learned; public Action<int, string> Lowered; public Action<int> Clean; public Action<Failure> Broke; public Action<int> Scorched; public Func<bool> Tuning; public Action<bool> Playing; public Action<Stats> Extra;
+        internal Session Current { get { return session; } } public bool InGame { get { return gameId != 0; } }
+        public string FailureFile { get { return Path.Combine(folder, "falhas.json"); } } public string History { get { return Path.Combine(folder, "historico"); } }
+        string Marker { get { return Path.Combine(folder, "ajuste-em-uso"); } }
+        /// The notebook went down while the undervolt was on. Taken as a sign that it was too much.
+        public bool Interrupted { get { return File.Exists(Marker); } }
+        void Mark(bool on) { if (on == shifted) return; shifted = on; try { if (on) File.WriteAllText(Marker, ""); else File.Delete(Marker); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        public void ForgetInterruption() { try { File.Delete(Marker); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+
+        /// limit may be null: then the processor is never touched.
+        public Monitor(IPower p, IGpu g, IClockLimit limit, Config c, string sessionFile)
+        {
+            firmware = p; control = g; plan = limit; thermostat = limit == null ? null : new Thermostat(limit); config = c.Clone(); chosen = config.PowerMode; meter = new Thermometer(delegate { return firmware.CpuTemperature; }, Machine.Known ? (Func<double>)counters.Temperature : delegate { return -1; }); /* elsewhere that sensor may be some other part of the board */ file = sessionFile; folder = Path.GetDirectoryName(file);
+            recorder = new Recorder(History); learner = new Learner(Path.Combine(folder, "aprendido.json")); shelf = new Shelf(Path.Combine(folder, "jogos.json"));
+            thread = new Thread(Run, 512 * 1024); thread.IsBackground = true; thread.Priority = ThreadPriority.AboveNormal; // it holds the temperature, so a full processor must not starve it
+            sessions.AddRange(Session.Load(file));
+        }
+        public void Start() { thread.Start(); }
+        public void Apply(Config c) { Config was = config; config = c.Clone(); if (was.Steady != c.Steady || was.GpuOffset != c.GpuOffset || was.GpuTune != c.GpuTune) scanIn = 4; wake.Set(); }
+        public bool Watching { set { if (watching != value) { watching = value; wake.Set(); } } }
+        public double Temperature { get { return Interlocked.CompareExchange(ref temperature, 0, 0); } }
+        /// The readout on the taskbar is on screen, so the numbers have to be fresh even with nothing going on.
+        public bool Seen { set { if (seen != value) { seen = value; if (value) wake.Set(); } } }
+        /// After sleep the board goes back to its own choices.
+        public void Resend() { resend = true; wake.Set(); }
+        public Action<Config, Stats> Glance;
+        volatile bool seen, resend; int real = -1, modeSaved = -2, fansSaved = -2, charge = -1, chargeAsked = -1, fanWanted = -1; bool fansMax; Stopwatch chargeAge;
+        bool Send(int mode) { if (!firmware.SetMode(mode)) return false; real = mode; Cool(true); return true; }
+        /// Sent only when something changes, so another program that sets the fans afterwards is respected.
+        void Cool(bool again) { bool max = config.FanMode == 2 || config.FanMode == 1 && gameId != 0; if (max == fansMax && !(again && max)) return; if (firmware.SetFans(max)) fansMax = max; else problem = "O firmware não aceitou o comando das ventoinhas."; }
+        /// What is really in force: the last thing sent from here, unless the Fn keys or the vendor's app changed it later.
+        void Panel(Stats s)
+        {
+            int m = firmware.Mode, f = firmware.FansSaved; if (m != modeSaved) { if (modeSaved != -2 || real < 0) real = m; modeSaved = m; } if (f != fansSaved) { if (fansSaved != -2) fansMax = f == 1; fansSaved = f; }
+            if (chargeAge == null || chargeAge.ElapsedMilliseconds > 30000) { chargeAge = Stopwatch.StartNew(); charge = firmware.Charge; } int[] rpm = firmware.Fans; if (rpm != null) { s.FanCpu = rpm[0]; s.FanGpu = rpm[1]; } s.Mode = real; s.Fans = fansMax ? 1 : 0; s.Charge = charge; s.Steady = config.Steady; s.CpuTemp = temperature;
+        }
+        void Board()
+        {
+            if (resend) { resend = false; if (real >= 0 && (gameId != 0 || config.PowerMode >= 0)) Send(real); else Cool(true); } if (fanWanted != config.FanMode) { fanWanted = config.FanMode; Cool(false); }
+            if (config.Charge >= 0 && config.Charge != chargeAsked) { int now = firmware.Charge; if (now >= 0) { chargeAsked = config.Charge; if (now != config.Charge && !firmware.SetCharge(config.Charge)) problem = "O firmware não aceitou o limite de carga da bateria."; chargeAge = null; } }
+        }
+        static bool Plugged { get { return System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Offline; } }
+        void FindTs(int age) { if (tsAge == null || tsAge.ElapsedMilliseconds > age) { ts = ThrottleStop.Running(); tsAge = Stopwatch.StartNew(); } } // listing every program is the expensive part
+        /// Nothing going on: the graphics chip is left asleep, and only what costs almost nothing is read.
+        Stats Quiet() { Stats s = new Stats(); FindTs(30000); Panel(s); s.Ts = ts != null; s.Thermo = thermostat == null || !config.Thermostat ? "off" : s.Ts ? "ts" : !Plugged ? "battery" : thermostat.Obeyed ? "ready" : "refused"; return s; }
+        public void CompareAgain() { again = true; wake.Set(); }
+
+        void Run()
+        {
+            if (plan != null) plan.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
+            Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3; bool warm = false;
+            while (!stopping)
+            {
+                try
+                {
+                    double now = clock.Elapsed.TotalSeconds, passed = Math.Min(10, now - last); last = now; Interlocked.Exchange(ref temperature, meter.Read(passed, config.Ceiling)); if (now - look >= 2.9) { Look(now - look); look = now; }
+                    meter.Often = watching; Board(); if (chosen != config.PowerMode) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
+                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan();
+                    if (watching || gameId != 0 || warm)
+                    {
+                        Stats s = Read(); bool front = gameId != 0 && InFront(); Heat(s, passed); Drive(s, front, passed);
+                        if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); Trace(s); } else recorder.Skip(passed); }
+                        s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); if (Report != null && watching) Report(s); if (Glance != null) Glance(config, s);
+                    }
+                    else { gpu.Close(); if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
+                    warm = thermostat != null && config.Thermostat && (thermostat.Limit > 0 || temperature >= config.Ceiling - 6);
+                }
+                catch (Exception e) { problem = e.Message; }
+                wake.WaitOne(watching || gameId != 0 || warm || seen ? 1000 : 3000);
+            }
+            End(); if (thermostat != null) thermostat.Off(); if (fansMax) firmware.SetFans(false); gpu.Close(); busy.Dispose();
+        }
+        bool InFront() { bool full; return Front.Program(out full) == gameId; }
+        static bool Has(List<string> l, string exe) { return l != null && l.Exists(delegate(string e) { return string.Equals(e, exe, StringComparison.OrdinalIgnoreCase); }); }
+        void Look(double passed)
+        {
+            if (gameId != 0) { string now = ThrottleStop.PathOf(gameId); if (now == null || Path.GetFileName(now) != game || Has(config.Refused, game)) End(); else return; }
+            bool full; int id = Front.Program(out full); string path = id == 0 ? null : ThrottleStop.PathOf(id); if (path == null) { suspicion = 0; return; }
+            Found f = Library.Identify(path, config.Games, config.Refused); if (f != null) { Begin(id, path, f); return; }
+            string exe = Path.GetFileName(path); if (!full || !Library.Suspect(path) || Has(config.Refused, exe)) { suspicion = 0; busy.Dispose(); return; } if (candidate != exe) suspicion = 0; candidate = exe;
+            // Full screen and drawing hard for half a minute is what a game does.
+            suspicion = busy.Use(id) >= 30 ? suspicion + passed : 0; if (suspicion < 30) return; suspicion = 0; if (Learned != null) Learned(exe); f = Library.Guess(path); f.Part = Library.PartOf(path); Begin(id, path, f);
+        }
+
+        /// The thermostat only rests when ThrottleStop is doing the same job, or on battery.
+        internal void Heat(Stats s, double passed)
+        {
+            if (thermostat == null) return; bool plugged = Plugged;
+            if (!config.Thermostat || s.Ts || !plugged) { thermostat.Off(); thermo = !config.Thermostat ? "off" : s.Ts ? "ts" : "battery"; if (!config.Thermostat) { thermostat.Trust(); refusal = false; } }
+            else
+            {
+                thermostat.Tick(s.CpuTemp, s.CpuMhz, config.Ceiling, passed); thermo = !thermostat.Obeyed ? "refused" : thermostat.Limit > 0 ? "holding" : "ready";
+                if (!thermostat.Obeyed && !refusal) { refusal = true; bool opens = ThrottleStop.Start(); problem = "O Windows não obedeceu ao limite de temperatura. " + (opens ? "Abri o ThrottleStop para cuidar disso." : "Abra o ThrottleStop por enquanto."); }
+            }
+            s.ClockLimit = thermostat.Limit; s.Thermo = thermo;
+        }
+        /// Everything that is adjusted while a game runs, besides the power mode and the temperature.
+        internal void Drive(Stats s, bool front, double seconds)
+        {
+            if (gameId == 0 || Tuning != null && Tuning()) return; if (again) { again = false; learner.Again(found.Key); }
+            if (swept == null || swept.ElapsedMilliseconds > 45000) { swept = Stopwatch.StartNew(); background.Apply(config.GameMode && config.Calm, gameId, heavy); if (!config.GameMode || !config.Calm) background.Undo(); }
+            bool steady = config.Steady; if (!config.GameMode && !steady || !control.Ready) { balance.Reset(); control.Release(); Mark(false); return; }
+            GameProfile p = config.Game(found.Key); string focus = p == null ? "auto" : p.Focus; int hold = steady ? GpuLimits.Steady : p == null ? 0 : p.MaxClock, offset = !steady && config.GpuTune && focus != "original" ? Tuner.Probation(config.GpuOffset, config.GpuClean) : 0;
+            if (steady || focus == "original") balance.Reset();
+            else if (front)
+            {
+                bool slack = s.CpuHot && s.GpuUse >= 0 && (s.GpuSpare || s.GpuUse < 90); allowed = focus != "auto" || (hold > 0 ? learner.Of(found.Key).Verdict == "yes" : learner.Allow(s.Fps, allowed ? balance.Cap > 0 : slack, seconds));
+                if (!allowed) balance.Pause(); else { balance.Step(s, focus, seconds); if (balance.Lost < 0 && focus == "auto" && hold == 0) learner.Note(found.Key, balance.Lost); balance.Lost = 0; }
+            }
+            int cap = balance.Cap; if (hold > 0 && (cap == 0 || hold <= cap)) { cap = hold; if (s.Cap == hold) s.Held = hold; } over = s.Cap > 0 && s.Cap == cap && s.GpuMhz > s.Cap + 45 ? over + seconds : 0; if (over > 15) problem = "A placa passou do clock pedido. O driver não está obedecendo ao limite.";
+            if (offset > 0) Mark(true); control.Want(offset, cap, gameId); if (offset == 0) Mark(false); Learner.Notes n = learner.Of(found.Key); s.LearnPairs = n.Pairs.Count; s.LearnVerdict = n.Verdict; s.LearnGain = n.Gain;
+            if (control.Error != 0) problem = "O driver da NVIDIA recusou o ajuste (código " + control.Error + "). A placa está no original.";
+        }
+        void Trace(Stats s) { if (s.Fps <= 0) return; usual.Add((int)(10000 / s.Fps)); peaks.Add((int)(10 * Math.Max(1000 / s.Fps, s.Worst))); if (usual.Count > 120) { usual.RemoveAt(0); peaks.RemoveAt(0); } }
+
+        internal void Begin(int id, string path, Found f)
+        {
+            string name = Path.GetFileName(path); found = f; game = name; opened = DateTime.UtcNow; swept = null; balance.Reset(); usual.Clear(); peaks.Clear(); candidate = null; problem = null; allowed = true; gameId = id; if (Met != null) Met(f.Key, f.Name); if (Playing != null) Playing(true);
+            session = new Session(); session.Game = name; session.Id = f.Key; session.Name = f.Name; session.Part = f.Part; session.Start = DateTime.Now.ToString("dd/MM HH:mm"); session.When = Store.Stamp(DateTime.Now); shelf.Opened(f, path); recorder.Begin(f.Key, DateTime.Now); session.File = recorder.Name; learner.Begin(f.Key);
+            if (!config.GameMode) { Cool(false); return; }
+            // Sent even when the saved mode is already performance: after a boot the saved and the real mode may differ.
+            before = config.PowerMode >= 0 ? config.PowerMode : firmware.Mode; if (!Send(2)) { problem = "O firmware não aceitou o modo desempenho."; before = -1; }
+            if (config.StartTs && ThrottleStop.Running() == null) ThrottleStop.Start();
+        }
+        internal void End()
+        {
+            if (gameId == 0) return; gameId = 0; game = null; if (Playing != null) Playing(false); bool used = shifted; control.Release(); balance.Reset(); background.Undo(); heavy.Clear(); Mark(false); recorder.End(); shelf.Closed(found, (int)Math.Max(0, (DateTime.UtcNow - opened).TotalSeconds));
+            if (used) { if (Tuner.DriverErrors(opened) > 0) { if (Lowered != null) Lowered(30, "O driver de vídeo teve um erro durante o jogo. Baixei o ajuste da placa em 30 MHz."); } else if (Clean != null && session.Seconds >= 300) Clean(session.Seconds); }
+            if (before >= 0 && before != 2) Send(before); before = -1; Cool(false); // only undo what was changed here
+            if (session.Hot >= 60 && Scorched != null) Scorched((int)(session.Hot / 60)); Keep(session); session = null; scanIn = 10; // Windows takes a moment to write down why a program closed
+        }
+        void Keep(Session s)
+        {
+            if (s == null || s.Seconds < 120) return; sessions.Insert(0, s); if (sessions.Count > 200) sessions.RemoveRange(200, sessions.Count - 200); if (!Store.Write(file, new JavaScriptSerializer().Serialize(sessions))) problem = "Não consegui salvar a partida.";
+        }
+        /// The last match was cut by a crash: rebuild it from what had already reached the disk.
+        void Recover()
+        {
+            try
+            {
+                string name = Recorder.Lost(History), key; DateTime start; if (name == null) return; if (Recorder.Split(name, out start, out key))
+                {
+                    List<Moment> all = Recorder.Read(Path.Combine(History, name)); if (all.Count > 0)
+                    {
+                        int seconds = (int)all[all.Count - 1].At; string title = shelf.Recovered(key, seconds); Session s = new Session(); s.Id = key; s.Name = title ?? key; s.Game = key; s.Start = start.ToString("dd/MM HH:mm"); s.When = Store.Stamp(start); s.File = name; s.Cut = true;
+                        foreach (Moment m in all) s.Add(m.ToStats(), 5.5); Keep(s);
+                    }
+                }
+                recorder.End();
+            }
+            catch (Exception e) { problem = e.Message; }
+        }
+        /// Reads what Windows wrote down since the last time. Slow, so it has its own thread.
+        void Scan()
+        {
+            if (scan != null && scan.IsAlive) return; Config now = config; List<string> added = now.Games, refused = now.Refused; bool first = !learnt; learnt = true;
+            scan = new Thread(delegate()
+            {
+                try
+                {
+                    bool known = File.Exists(FailureFile); List<string> logs = Usage.Folders(); List<Failure> fresh = Failures.Update(FailureFile, History, delegate(string path) { return Library.Identify(path, added, refused) ?? shelf.Named(path); }, logs); Usage.Update(Path.Combine(folder, "uso.json"), logs); Changes.Update(Path.Combine(folder, "mudancas.json"), now, DateTime.Now); if (first) shelf.Learn(added, refused);
+                    if (!known || Broke == null) return; Failure worst = null; foreach (Failure f in fresh) if ((DateTime.Now - f.When).TotalMinutes < 30 && f.Kind != "hardware" && (worst == null || f.Kind == "blue" || f.Kind == "driver" && worst.Kind != "blue")) worst = f; if (worst != null) Broke(worst);
+                }
+                catch (Exception e) { problem = "Não consegui ler as falhas do Windows: " + e.Message; }
+            }, 1024 * 1024); scan.IsBackground = true; scan.Priority = ThreadPriority.Lowest; scan.Start();
+        }
+        public Stats Read()
+        {
+            Stats s = new Stats(); MemoryInfo m = new MemoryInfo(); if (GlobalMemoryStatusEx(m)) { s.FreeGb = m.Free / 1073741824.0; s.TotalGb = m.Total / 1073741824.0; }
+            FindTs(15000); s.Ts = ts != null; if (ts != ceilingOf || ceilingAge.ElapsedMilliseconds > 30000) { ceilingOf = ts; ceiling = string.IsNullOrEmpty(ts) ? 100 : ThrottleStop.Ceiling(ts); ceilingAge.Restart(); }
+            counters.Read(s); Panel(s); s.Ceiling = !s.Ts && thermostat != null && config.Thermostat && thermostat.Obeyed ? config.Ceiling : ceiling; s.CpuHot = s.CpuTemp >= s.Ceiling - 2; gpu.Read(s);
+            s.Game = game; if (game != null) { s.Name = found.Name; s.Key = found.Key; s.Part = found.Part; s.Played = (int)(DateTime.UtcNow - opened).TotalSeconds; } s.Fps = control.Fps; s.Low = control.Low; s.Worst = control.Worst; s.Stutters = control.Stutters; s.Offset = control.Offset; s.Cap = control.Cap; s.Ready = control.Ready;
+            s.Heavy.AddRange(heavy); if (Extra != null) Extra(s); s.Candidate = candidate; if (problem != null) s.Problem = problem; return s;
+        }
+        public void Dispose() { stopping = true; wake.Set(); if (thread.IsAlive) thread.Join(5000); else { gpu.Close(); busy.Dispose(); } counters.Dispose(); }
+    }
+}

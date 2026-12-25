@@ -1,0 +1,24 @@
+# Resultado da compilação
+Cerne.exe
+*.exe
+*.dll
+# Só deste computador: estudo pessoal, telas com arte de jogos, instalador local e rascunhos
+ESTUDO-G5.md
+telas/
+tools/instalar.ps1
+marca/prancha.*
+# Dados que o Cerne grava
+cerne.json
+partidas.json
+jogos.json
+falhas.json
+mudancas.json
+uso.json
+aprendido.json
+processador-original.json
+historico/
+versao-*/
+# Propostas de logo que ficaram de fora
+marca/logo-corte*
+marca/logo-nucleo*
+tools/logos.py

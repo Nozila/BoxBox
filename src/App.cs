@@ -1,0 +1,464 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+
+namespace Cerne
+{
+    sealed class Ui
+    {
+        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run"; static readonly string[] Names = { "now", "games", "memory", "machine", "keys", "settings" };
+        static readonly string[][] Presets =
+        {
+            new string[] { "Pôr do sol", "#FF2E00", "#FF0080", "#5A00FF" }, new string[] { "Oceano", "#0030FF", "#00C8FF", "#00FFB0" },
+            new string[] { "Tóxico", "#30FF00", "#C8FF00", "#00FF70" }, new string[] { "Neon", "#FF00C8", "#00E5FF" }
+        };
+        static string Folder { get { return System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location); } }
+        public readonly Window Window; Config config; readonly Link link; int version; Stats last = new Stats(); Book book = new Book(); long bookStamp = -1; bool reading, example;
+        readonly SolidColorBrush[] glow = { new SolidColorBrush(), new SolidColorBrush(), new SolidColorBrush() };
+        readonly SolidColorBrush[] rim = { new SolidColorBrush(), new SolidColorBrush(), new SolidColorBrush() };
+        readonly DispatcherTimer preview = new DispatcherTimer();
+        int selected, tick, bookTick, shownFailures = 10; bool loading, dark, unlocking; string page = "now", game, shownNow, shownGames, shownMemory; ListBox Nav { get { return Get<ListBox>("Nav"); } }
+
+        T Get<T>(string name) where T : class { T o = Window.FindName(name) as T; if (o == null) throw new InvalidOperationException("Falta " + name); return o; }
+        ListBox Effects { get { return Get<ListBox>("Effects"); } }
+        EffectInfo Info { get { return EffectInfo.Get(config.Effect); } }
+        EffectSettings Current { get { return config.For(config.Effect); } }
+
+        public Ui(Link l, bool light, Book sample)
+        {
+            link = l; version = link.Version; config = link.Read(); if (sample != null) { example = true; book = sample; } dark = sample == null ? Dark : !light; Scene.Load(null, dark);
+            using (Stream x = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) Window = (Window)XamlReader.Load(x);
+            Window.Icon = Imaging.CreateBitmapSourceFromHIcon(Icons.Make().Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+            Get<Glass>("Bar").Beneath = Get<Grid>("Pages"); Theme(); DrawKeys(); Wire(); Frame(); Show(); if (sample == null) Read(); Page(page);
+            preview.Interval = TimeSpan.FromMilliseconds(66); preview.Tick += delegate { Paint(); };
+            // Full rate only while someone is using the window, slow behind other programs, stopped when minimized.
+            Window.Activated += delegate { preview.Interval = TimeSpan.FromMilliseconds(66); };
+            Window.Deactivated += delegate { preview.Interval = TimeSpan.FromMilliseconds(250); };
+            preview.Start();
+        }
+
+        // ---- keyboard preview
+        void DrawKeys()
+        {
+            string[] rows =
+            {
+                "Esc:1 F1:1 F2:1 F3:1 F4:1 F5:1 F6:1 F7:1 F8:1 F9:1 F10:1 F11:1 F12:1 Ins:1 Del:1 Home:1 End:1 PgUp:1 PgDn:1",
+                "':1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:1 9:1 0:1 -:1 =:1 ←:2 Num:1 /:1 *:1 -:1",
+                "Tab:1.5 Q:1 W:1 E:1 R:1 T:1 Y:1 U:1 I:1 O:1 P:1 [:1 ]:1 \\:1.5 7:1 8:1 9:1 +:1",
+                "Caps:1.75 A:1 S:1 D:1 F:1 G:1 H:1 J:1 K:1 L:1 ;:1 ':1 Enter:2.25 4:1 5:1 6:1 +:1",
+                "Shift:2.25 Z:1 X:1 C:1 V:1 B:1 N:1 M:1 ,:1 .:1 /:1 Shift:1.75 ↑:1 1:1 2:1 3:1 Ent:1",
+                "Ctrl:1.25 Fn:1 Win:1 Alt:1.25 :5.5 Alt:1 Ctrl:1 ←:1 ↓:1 →:1 0:2 .:1 Ent:1"
+            };
+            Canvas canvas = Get<Canvas>("Keys"); const double pitch = 756.0 / 19; const double high = 41;
+            for (int r = 0; r < rows.Length; r++)
+            {
+                double x = 0;
+                foreach (string k in rows[r].Split(' '))
+                {
+                    int cut = k.LastIndexOf(':'); double w = double.Parse(k.Substring(cut + 1), System.Globalization.CultureInfo.InvariantCulture) * pitch;
+                    int zone = Math.Min(2, (int)((x + w / 2) / (756.0 / 3)));
+                    Border under = new Border(); under.Width = w - 3; under.Height = high - 3; under.CornerRadius = new CornerRadius(6); under.Background = rim[zone];
+                    Canvas.SetLeft(under, x); Canvas.SetTop(under, r * high); canvas.Children.Add(under);
+                    Border cap = new Border(); cap.Width = w - 7; cap.Height = high - 7; cap.CornerRadius = new CornerRadius(4); cap.Background = new SolidColorBrush(Color.FromRgb(20, 21, 24));
+                    TextBlock t = new TextBlock(); t.Text = k.Substring(0, cut); t.FontSize = t.Text.Length > 1 ? 10 : 13; t.Foreground = glow[zone]; t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; cap.Child = t;
+                    Canvas.SetLeft(cap, x + 2); Canvas.SetTop(cap, r * high + 2); canvas.Children.Add(cap); x += w;
+                }
+            }
+            AutomationProperties.SetName(canvas, "Prévia das cores do teclado");
+        }
+        public void Paint()
+        {
+            if (link.Closing) { Window.Close(); return; }
+            if (link.Version != version) { version = link.Version; config = link.Read(); shownGames = null; Show(); } // changed from the tray menu
+            if (Window.WindowState == WindowState.Minimized) return;
+            if (tick-- <= 0) { tick = preview.Interval.TotalMilliseconds > 100 ? 3 : 14; if (Live(page)) ShowStats(link.Stats); if (bookTick-- <= 0) { bookTick = 5; Read(); } }
+            string problem = link.Error; Say("NoticeText", problem ?? ""); bool plain = link.KeyboardType == 0 && problem != null; Get<Border>("Notice").Visibility = If(problem != null && !plain); if (plain) foreach (string n in new string[] { "BoardCard", "BatteryHead", "BatteryCard", "LightHead", "LightCard", "KeysTab" }) Get<FrameworkElement>(n).Visibility = Visibility.Collapsed; if (page != "keys") return; Rgb[] shown = link.ReadColors();
+            for (int z = 0; z < 3; z++) { glow[z].Color = ToColor(shown[z]); rim[z].Color = ToColor(Rgb.Mix(new Rgb(.043, .047, .055), shown[z], .42)); }
+        }
+        static Color ToColor(Rgb c) { return Color.FromRgb(c.Byte(0), c.Byte(1), c.Byte(2)); }
+        /// The files are read away from the window's own thread, and only when one of them changed.
+        void Read()
+        {
+            if (example || reading) return; long now = Book.Stamp(Folder); if (now == bookStamp) return; bookStamp = now; reading = true;
+            ThreadPool.QueueUserWorkItem(delegate { Book b = null; try { b = Book.Open(Folder); } catch (Exception) { } Window.Dispatcher.BeginInvoke(new Action(delegate { reading = false; if (b == null) return; book = b; shownNow = shownGames = shownMemory = null; ShowBook(); })); });
+        }
+
+        // ---- state -> controls
+        void Show()
+        {
+            loading = true; EffectInfo info = Info; EffectSettings s = Current; Rgb c; Effects.SelectedItem = info;
+            foreach (KeyValuePair<string, bool> v in new Dictionary<string, bool> { { "Calm", config.Calm }, { "GpuTune", config.GpuTune }, { "GameMode", config.GameMode }, { "StartTs", config.StartTs }, { "Power", config.On }, { "Thermostat", config.Thermostat }, { "Steady", config.Steady }, { "Strip", config.Strip } }) Get<CheckBox>(v.Key).IsChecked = v.Value;
+            Get<CheckBox>("Calm").IsEnabled = Get<CheckBox>("StartTs").IsEnabled = config.GameMode; Get<Slider>("Offset").Value = config.GpuOffset; ShowOffset(); Pick("Ceiling", config.Ceiling); Pick("FanMode", config.FanMode); Pick("Charge", config.Charge >= 0 ? config.Charge : last.Charge); Get<DockPanel>("CeilingRow").Visibility = If(config.Thermostat);
+            Get<TextBlock>("EffectName").Text = info.Name; bool travels = info.Id == "wave" || info.Id == "palette";
+            Get<TextBlock>("EffectText").Text = info.Description;
+            Get<StackPanel>("SpeedBox").Visibility = info.SpeedLabel == null ? Visibility.Collapsed : Visibility.Visible;
+            Get<TextBlock>("SpeedLabel").Text = info.SpeedLabel ?? ""; AutomationProperties.SetName(Get<Slider>("Speed"), info.SpeedLabel ?? "Velocidade");
+            Get<Slider>("Speed").Value = s.Speed; Get<TextBlock>("SpeedValue").Text = Math.Round(s.Speed) + "%";
+            Get<Slider>("Bright").Value = s.Brightness; Get<TextBlock>("BrightValue").Text = Math.Round(s.Brightness) + "%";
+            Get<CheckBox>("Reverse").IsChecked = s.Reverse;
+            Get<CheckBox>("Reverse").Visibility = link.KeyboardType == 2 && travels ? Visibility.Visible : Visibility.Collapsed;
+            Get<StackPanel>("ColorBox").Visibility = info.Colors == 0 ? Visibility.Collapsed : Visibility.Visible;
+            if (info.Colors > 0)
+            {
+                selected = Math.Max(0, Math.Min(selected, s.Colors.Count - 1)); WrapPanel box = Get<WrapPanel>("Swatches"); box.Children.Clear();
+                for (int i = 0; i < s.Colors.Count; i++)
+                {
+                    int index = i; Rgb.TryHex(s.Colors[i], out c); Button b = new Button(); b.Width = b.Height = 38; b.Margin = new Thickness(0, 0, 8, 8); b.Padding = new Thickness(0);
+                    b.Template = Swatch; b.Background = new SolidColorBrush(ToColor(c)); b.SetResourceReference(Control.BorderBrushProperty, i == selected ? "Accent" : "Clear");
+                    AutomationProperties.SetName(b, "Cor " + (i + 1) + ": " + s.Colors[i] + (i == selected ? ", selecionada" : "")); b.Click += delegate { selected = index; Show(); }; box.Children.Add(b);
+                }
+                if (info.Colors == 8 && s.Colors.Count < 8)
+                {
+                    Button add = new Button(); add.Content = "+"; add.FontSize = 18; add.Width = add.Height = 38; add.Margin = new Thickness(0, 0, 8, 8); add.Padding = new Thickness(0, 0, 0, 3); AutomationProperties.SetName(add, "Adicionar cor");
+                    add.Click += delegate { Current.Colors.Add(Current.Colors[selected]); selected = Current.Colors.Count - 1; Changed(true); }; box.Children.Add(add);
+                }
+                Get<Button>("Remove").Visibility = info.Colors == 8 ? Visibility.Visible : Visibility.Collapsed; Get<Button>("Remove").IsEnabled = s.Colors.Count > 1;
+                Get<WrapPanel>("Palettes").Visibility = info.Colors == 8 ? Visibility.Visible : Visibility.Collapsed;
+                double h, sat, v; Rgb.TryHex(s.Colors[selected], out c); c.ToHsv(out h, out sat, out v);
+                if (sat > 0) Get<Slider>("Hue").Value = h * 360; Get<Slider>("Sat").Value = sat * 100; Get<TextBox>("Hex").Text = s.Colors[selected]; TintSat();
+            }
+            Say("About", "Cerne " + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + ", feito para o Gigabyte G5.");
+            Pick("Idle", config.IdleMinutes); Pick("Fps", config.Fps); Pick("Level", config.Level); loading = false;
+        }
+        void TintSat()
+        {
+            double h = Get<Slider>("Hue").Value / 360;
+            Get<Slider>("Sat").Background = new LinearGradientBrush(Colors.White, ToColor(Rgb.Hsv(h, 1, 1)), 0);
+        }
+        void Pick(string list, int value)
+        {
+            ListBox box = Get<ListBox>(list); box.SelectedItem = null;
+            foreach (ListBoxItem i in box.Items) if ((string)i.Tag == value.ToString()) box.SelectedItem = i;
+        }
+        static readonly ControlTemplate Swatch = (ControlTemplate)XamlReader.Parse(
+            "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border CornerRadius='19' BorderThickness='2.5' Padding='3' BorderBrush='{TemplateBinding BorderBrush}'><Border CornerRadius='14' Background='{TemplateBinding Background}'/></Border></ControlTemplate>");
+
+        // ---- controls -> state
+        void Changed(bool redraw) { version = link.Write(config, true); if (redraw) Show(); }
+        void OnList(string name, Action<int> set)
+        {
+            ListBox box = Get<ListBox>(name);
+            box.SelectionChanged += delegate { ListBoxItem i = box.SelectedItem as ListBoxItem; if (!loading && i != null) { set(int.Parse((string)i.Tag)); Changed(true); } };
+        }
+        static Visibility If(bool v) { return v ? Visibility.Visible : Visibility.Collapsed; }
+        static bool Live(string p) { return p != "keys" && p != "settings"; }
+        FrameworkElement Named(string p) { return Get<FrameworkElement>(char.ToUpperInvariant(p[0]) + p.Substring(1) + "Page"); }
+        static bool Moves { get { return SystemParameters.ClientAreaAnimation; } } // the Windows setting that turns animations off
+        void Page(string to)
+        {
+            bool moved = page != to; page = to; loading = true; foreach (ListBoxItem i in Nav.Items) i.IsSelected = (string)i.Tag == to; loading = false;
+            foreach (string p in Names) Named(p).Visibility = If(p == to); link.Watching = Live(to); tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved);
+            if (!moved || !Moves) return;
+            FrameworkElement e = Named(to); TranslateTransform t = new TranslateTransform(); e.RenderTransform = t; QuinticEase ease = new QuinticEase();
+            DoubleAnimation up = new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(420)), clear = new DoubleAnimation(.3, 1, TimeSpan.FromMilliseconds(200)); up.EasingFunction = ease; t.BeginAnimation(TranslateTransform.YProperty, up); e.BeginAnimation(UIElement.OpacityProperty, clear);
+        }
+        /// The bright drop behind the chosen tab glides to the new one, stretching on the way.
+        void Slide(bool moving)
+        {
+            ListBoxItem i = Nav.SelectedItem as ListBoxItem; if (i == null || i.ActualWidth < 1) return; double x = i.TransformToAncestor(Nav).Transform(new Point()).X, w = i.ActualWidth; Border b = Get<Border>("Slide"); TranslateTransform t = (TranslateTransform)Window.FindName("SlideAt"); double from = t.X, wide = b.ActualWidth;
+            t.BeginAnimation(TranslateTransform.XProperty, null); b.BeginAnimation(FrameworkElement.WidthProperty, null); t.X = x; b.Width = w; if (!moving || !Moves || wide < 1) return;
+            CubicEase ease = new CubicEase(); TimeSpan time = TimeSpan.FromMilliseconds(380); DoubleAnimation go = new DoubleAnimation(from, x, time); go.EasingFunction = ease; DoubleAnimationUsingKeyFrames grow = new DoubleAnimationUsingKeyFrames(); grow.KeyFrames.Add(new EasingDoubleKeyFrame(wide, KeyTime.FromPercent(0))); grow.KeyFrames.Add(new EasingDoubleKeyFrame(Math.Max(w, wide) + Math.Min(46, Math.Abs(x - from) * .16), KeyTime.FromPercent(.3), ease)); grow.KeyFrames.Add(new EasingDoubleKeyFrame(w, KeyTime.FromPercent(1), ease)); grow.Duration = time;
+            go.FillBehavior = grow.FillBehavior = FillBehavior.Stop; t.BeginAnimation(TranslateTransform.XProperty, go); b.BeginAnimation(FrameworkElement.WidthProperty, grow);
+        }
+
+        // ---- look: the window follows the Windows theme, light or dark
+        static bool Dark { get { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")) return k == null || !(k.GetValue("AppsUseLightTheme") is int) || (int)k.GetValue("AppsUseLightTheme") == 0; } }
+        void Theme()
+        {
+            string[] names = { "Text", "SoftText", "Line", "Fill", "Hover", "Chosen", "Raised", "Track", "Accent", "Solid", "OnSolid", "Good", "Cpu", "Gpu", "Hot", "Bad", "Clear", "Body", "Card", "CardEdge", "OnArt" };
+            string[] night = { "#F5F5F7", "#ABACB6", "#17FFFFFF", "#0FFFFFFF", "#0DFFFFFF", "#17FFFFFF", "#24FFFFFF", "#33FFFFFF", "#8FC2FF", "#F5F5F7", "#141518", "#32C15A", "#FF9A3D", "#58B9FF", "#FFBE66", "#FF9A90", "#00FFFFFF", "#0F1013", "#191A1F", "#12FFFFFF", "#DDDEE4" };
+            string[] day = { "#17181B", "#5B5C66", "#16000000", "#0D000000", "#0A000000", "#12000000", "#FFFFFFFF", "#26000000", "#0060C8", "#17181B", "#FFFFFF", "#248A3D", "#E86A00", "#0A78D0", "#8A4200", "#B3261E", "#00FFFFFF", "#F2F2F5", "#FFFFFF", "#10000000", "#34353B" };
+            for (int i = 0; i < names.Length; i++) { SolidColorBrush b = new SolidColorBrush((Color)ColorConverter.ConvertFromString((dark ? night : day)[i])); b.Freeze(); Window.Resources[names[i]] = b; }
+            Window.Resources["Edge"] = new LinearGradientBrush(dark ? Color.FromArgb(44, 255, 255, 255) : Color.FromArgb(16, 0, 0, 0), dark ? Color.FromArgb(12, 255, 255, 255) : Color.FromArgb(34, 0, 0, 0), 90);
+            IntPtr w = new WindowInteropHelper(Window).Handle; if (w != IntPtr.Zero) Corners(w); Get<Trace>("FrameTrace").InvalidateVisual(); Get<HeatRing>("Ring").InvalidateVisual(); Get<Thermal>("HeatScale").InvalidateVisual(); Backdrop();
+        }
+        string picture; double words;
+        /// The art of the game that is the subject: the one open, the one chosen in the list or, with nothing open, the last one played.
+        void Scenery(bool fade)
+        {
+            string app = null; GameInfo g; string key = page == "games" ? game : page == "now" ? last.Key ?? Latest : null; if (key != null && book.Games.TryGetValue(key, out g)) app = g.App; string to = Art.Hero(app); double wide = page == "games" ? .82 : .47; if (to == picture && (to == null || wide == words)) return; picture = to; words = wide; Rectangle back = Get<Rectangle>("Back"), behind = Get<Rectangle>("Behind"); behind.Fill = back.Fill; Scene.Load(to, dark, words); Place(); Backdrop();
+            if (!fade || !Moves) return; DoubleAnimation a = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(450)); a.FillBehavior = FillBehavior.Stop; back.BeginAnimation(UIElement.OpacityProperty, a);
+        }
+        void Backdrop() { if (Scene.Far == null) return; ImageBrush b = new ImageBrush(Scene.Far); b.Viewbox = Scene.Window; b.Stretch = Stretch.Fill; b.Freeze(); Get<Rectangle>("Back").Fill = b; }
+        string Latest { get { Session q = book.Sessions.Find(delegate(Session x) { return x.Fps > 0; }); return q == null ? null : q.Id; } }
+        void Place()
+        {
+            double w = Window.ActualWidth, h = Window.ActualHeight; if (w < 1 || h < 1 || Window.WindowState == WindowState.Minimized) return; Scene.Place(new Size(w, h));
+        }
+        [DllImport("dwmapi")] static extern int DwmSetWindowAttribute(IntPtr w, int what, ref int value, int size);
+        [DllImport("user32")] static extern int GetWindowLong(IntPtr w, int i);
+        [DllImport("user32")] static extern int SetWindowLong(IntPtr w, int i, int v);
+        void Corners(IntPtr w) { int on = dark ? 1 : 0, round = 2; DwmSetWindowAttribute(w, 20, ref on, 4); DwmSetWindowAttribute(w, 33, ref round, 4); }
+        /// Removes the Windows title bar but keeps what people expect of it: dragging, double click, snapping, resizing.
+        void Frame()
+        {
+            System.Windows.Shell.WindowChrome c = new System.Windows.Shell.WindowChrome(); c.CaptionHeight = 78; c.GlassFrameThickness = new Thickness(0, 0, 0, 1); c.ResizeBorderThickness = new Thickness(6); c.UseAeroCaptionButtons = false; System.Windows.Shell.WindowChrome.SetWindowChrome(Window, c);
+            foreach (string n in new string[] { "Lights", "Bar" }) System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(Get<FrameworkElement>(n), true);
+            Get<Button>("CloseButton").Click += delegate { Window.Close(); }; Get<Button>("MinButton").Click += delegate { Window.WindowState = WindowState.Minimized; }; Get<Button>("MaxButton").Click += delegate { Window.WindowState = Window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized; };
+            Window.StateChanged += delegate { Get<Grid>("Root").Margin = new Thickness(Window.WindowState == WindowState.Maximized ? 7 : 0); Place(); }; // Windows places a maximized window slightly past the edges
+            Window.SizeChanged += delegate { Place(); }; Window.Loaded += delegate { Place(); Backdrop(); Slide(false); }; Action moved = Backdrop; Scene.Changed += moved;
+            Window.SourceInitialized += delegate { IntPtr w = new WindowInteropHelper(Window).Handle; SetWindowLong(w, -16, GetWindowLong(w, -16) & ~0x80000); Corners(w); };
+            Microsoft.Win32.UserPreferenceChangedEventHandler changed = delegate { Window.Dispatcher.BeginInvoke(new Action(delegate { dark = Dark; Scene.Load(picture, dark, words); Theme(); })); };
+            if (!example) Microsoft.Win32.SystemEvents.UserPreferenceChanged += changed; Window.Closed += delegate { Microsoft.Win32.SystemEvents.UserPreferenceChanged -= changed; Scene.Changed -= moved; };
+        }
+
+        // ---- words
+        static readonly System.Globalization.CultureInfo Br = new System.Globalization.CultureInfo("pt-BR");
+        void Say(string name, string text) { Get<TextBlock>(name).Text = Tied(text); }
+        /// A number and its unit never end up on different lines.
+        static string Tied(string s) { return s == null ? "" : s.Replace(" °C", "\u00A0°\u2060C").Replace(" MHz", "\u00A0MHz").Replace(" GB", "\u00A0GB").Replace(" FPS", "\u00A0FPS"); }
+        void Tint(string name, string brush) { Get<TextBlock>(name).SetResourceReference(TextBlock.ForegroundProperty, brush); }
+        static string Num(double v, string format) { return v.ToString(format, Br); }
+        static string Ghz(double mhz) { return Num(mhz / 1000, "0.0") + " GHz"; }
+        static string Long(int seconds) { return seconds < 3600 ? Math.Max(1, seconds / 60) + " min" : seconds / 3600 + " h" + (seconds % 3600 / 60 > 0 && seconds < 36000 ? " " + seconds % 3600 / 60 + " min" : ""); }
+        static string Count(int n, string one, string many) { return n + " " + (n == 1 ? one : many); }
+        TextBlock Small(string text) { TextBlock t = new TextBlock(); t.Style = (Style)Window.Resources["Soft"]; t.Text = Tied(text); return t; }
+        Border Rule() { Border b = new Border(); b.Style = (Style)Window.Resources["Rule"]; return b; }
+        TextBlock Symbol(string glyph, string color) { TextBlock t = new TextBlock(); t.Style = (Style)Window.Resources["Glyph"]; t.FontSize = 18; t.Text = glyph; t.Width = 34; t.VerticalAlignment = VerticalAlignment.Top; t.Margin = new Thickness(0, 1, 0, 0); t.SetResourceReference(TextBlock.ForegroundProperty, color); return t; }
+        /// How sure the program is of what it says.
+        FrameworkElement Tag(string text) { Border b = new Border(); b.CornerRadius = new CornerRadius(9); b.Padding = new Thickness(9, 2, 9, 3); b.VerticalAlignment = VerticalAlignment.Top; b.SetResourceReference(Border.BackgroundProperty, "Fill"); TextBlock t = Small(text); t.FontSize = 12; b.Child = t; return b; }
+        void Row(StackPanel to, string glyph, string color, string title, string text, string right) { Row(to, glyph, color, title, text, right == null ? null : (FrameworkElement)Small(right)); }
+        void Row(StackPanel to, string glyph, string color, string title, string text, FrameworkElement r)
+        {
+            if (to.Children.Count > 0) to.Children.Add(Rule()); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 14, 0, 14); d.Children.Add(Symbol(glyph, color)); if (r != null) { r.Margin = new Thickness(20, 1, 0, 0); DockPanel.SetDock(r, Dock.Right); d.Children.Add(r); }
+            StackPanel s = new StackPanel(); TextBlock t = new TextBlock(); t.Text = title; t.FontWeight = FontWeights.SemiBold; t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); TextBlock more = Small(text); more.Margin = new Thickness(0, 3, 0, 0); more.LineHeight = 19; more.MaxWidth = 780; more.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(more); d.Children.Add(s); to.Children.Add(d);
+        }
+        void Say(StackPanel to, Insight i) { Row(to, i.Kind == "good" ? "\uE73E" : i.Kind == "info" ? "\uE946" : "\uE7BA", i.Kind == "bad" ? "Bad" : i.Kind == "warn" ? "Hot" : i.Kind == "good" ? "Good" : "Text", i.Title, i.Text, (FrameworkElement)null); }
+
+        // ---- readings
+        void ShowOffset()
+        {
+            int used = Tuner.Probation(config.GpuOffset, config.GpuClean); Say("OffsetValue", config.GpuOffset == 0 ? "Desligado" : "+" + config.GpuOffset + " MHz"); Get<StackPanel>("OffsetBox").IsEnabled = config.GpuTune; Get<Button>("Stock").Visibility = If(config.GpuOffset > 0);
+            Say("OffsetNote", config.GpuOffset > 0 && used < config.GpuOffset ? "Em prova: por enquanto uso +" + used + " MHz. Sobe depois de " + (config.GpuClean < 10800 ? 3 : 10) + " horas de jogo sem falha. Até agora: " + Long(Math.Max(60, config.GpuClean)) + "." : config.GpuBad > 0 ? "+" + config.GpuBad + " MHz já falhou nesta placa, então fico sempre abaixo disso." : "Se a placa falhar, baixo o valor sozinho e nunca volto ao que falhou.");
+        }
+        void ShowStats(Stats s)
+        {
+            string was = last.Key; last = s; if (was != s.Key && page == "now") Scenery(true); bool playing = s.Game != null;
+            Say("StatusTitle", s.Tuning ? "Testando a placa, " + s.TunePercent + "%" : playing ? s.Name + ", " + Long(s.Played) : page == "now" ? "" : "Nenhum jogo aberto"); Get<Ellipse>("StatusDot").Visibility = If(playing || s.Tuning || page != "now"); Get<Ellipse>("StatusDot").SetResourceReference(Shape.FillProperty, s.Tuning ? "Hot" : playing ? "Good" : "Track");
+            if (page == "now") Now(s, playing); else if (page == "games") { Get<StackPanel>("CandidateBox").Visibility = If(s.Candidate != null); Say("CandidateText", (s.Candidate ?? "") + " estava em tela cheia."); Get<Button>("AddGame").Tag = s.Candidate; ShowGames(); } else if (page == "machine") Machine(s, playing); else if (page == "memory") Health(s);
+        }
+        void Now(Stats s, bool playing)
+        {
+            Say("Headline", s.Headline()); Say("Detail", s.Problem == null ? s.Detail() : (s.Detail() + " " + s.Problem).Trim()); bool old = File.Exists(Setup.Helper); Get<Border>("UnlockBox").Visibility = If(!s.Ready);
+            Say("UnlockTitle", old ? "Atualize a parte com permissão" : "Libere os controles do notebook"); if (!unlocking) Say("UnlockText", old ? "O Cerne mudou de versão. Um toque atualiza o contador de FPS e os ajustes da placa. O Windows pede permissão uma vez." : "Libera o contador de FPS, a divisão de calor e o undervolt. O Windows pede permissão uma vez.");
+            Session q = book.Sessions.Find(delegate(Session x) { return x.Fps > 0; }); bool live = playing && s.Usual.Length > 1; List<Moment> m = null; if (!playing && q != null) book.Moments.TryGetValue(q.Id, out m);
+            bool past = !live && m != null && m.Count > 12; Get<Glass>("TraceBox").Visibility = If(live || past); double fps = live ? s.Fps : past ? q.Fps : 0, low = live ? s.Low : past ? q.Low : 0; Get<StackPanel>("FpsBox").Visibility = If(fps > 0); Say("FpsBig", fps.ToString("0")); Say("FpsLow", low > 0 ? "1% mais lentos: " + low.ToString("0") : past ? "Média da partida" : "");
+            if (live) { Say("TraceTitle", "Tempo de cada quadro"); double u = s.Usual[s.Usual.Length - 1] / 10.0, w = 0; foreach (int p in s.Peaks) w = Math.Max(w, p / 10.0); Say("TraceText", "Agora " + Num(u, "0.0") + " ms, pior dos últimos minutos " + Num(w, "0") + " ms" + (s.Stutters > 0 ? ", " + Count((int)s.Stutters, "engasgo", "engasgos") + " na partida" : "")); Get<Trace>("FrameTrace").Set(s.Usual, s.Peaks); shownNow = null; }
+            else if (m != null && m.Count > 12 && shownNow == null) { Say("TraceTitle", "Última partida: " + q.Title()); Say("TraceText", "Média de " + Long(q.Seconds) + " de jogo"); List<int> u = new List<int>(), p = new List<int>(); int from = Math.Max(0, m.Count - 720), each = Math.Max(1, (m.Count - from) / 180); for (int i = from; i + each <= m.Count; i += each) { double f = 0, top = 0; int n = 0; for (int j = i; j < i + each; j++) if (m[j].Fps > 0) { f += m[j].Fps; n++; top = Math.Max(top, m[j].Worst); } if (n == 0) continue; u.Add((int)(10000 * n / f)); p.Add((int)Math.Max(10 * top, u[u.Count - 1])); } Get<Trace>("FrameTrace").Set(u.ToArray(), p.ToArray()); }
+            bool power = s.CpuWatts > 0 && s.GpuWatts > 0; Get<HeatRing>("Ring").Set(power ? s.CpuWatts / (s.CpuWatts + s.GpuWatts) : .5, power); Say("HeatTotal", power ? Num(s.CpuWatts + s.GpuWatts, "0") + " W" : "–"); Say("HeatText", "de calor"); AutomationProperties.SetName(Get<HeatRing>("Ring"), power ? "Calor: processador " + Num(s.CpuWatts, "0") + " W, placa " + Num(s.GpuWatts, "0") + " W" : "Sem leitura de calor");
+            Say("CpuTemp", s.CpuTemp < 0 ? "–" : Num(s.CpuTemp, "0") + "°"); Say("GpuTemp", s.GpuTemp < 0 ? "–" : Num(s.GpuTemp, "0") + "°"); Say("CpuLine", s.CpuWatts > 0 ? Num(s.CpuWatts, "0") + " W, " + (s.CpuMhz > 0 ? Ghz(s.CpuMhz) + ", " : "") + Num(s.CpuUse, "0") + "% de uso" : "Lendo"); Say("GpuLine", s.GpuWatts > 0 ? Num(s.GpuWatts, "0") + " W, " + Ghz(s.GpuMhz) + ", " + Num(s.GpuUse, "0") + "% de uso" : "Lendo");
+            Say("CpuState", s.CpuTemp < 0 ? "Sem leitura" : s.ClockLimit > 0 ? "Termostato segurando em " + Num(s.Ceiling, "0") + " °C" : s.CpuHot ? "No teto de " + Num(s.Ceiling, "0") + " °C" : "Livre, abaixo de " + Num(s.Ceiling, "0") + " °C"); Tint("CpuState", s.CpuHot ? "Hot" : "SoftText");
+            Say("GpuState", s.GpuTemp < 0 ? "Sem leitura" : s.Near ? "Perto do limite de desligar" : s.Held > 0 ? "Presa em até " + s.Held + " MHz" + (s.Steady ? ", modo estabilidade" : ", como você escolheu") : s.Cap > 0 ? "Até " + s.Cap + " MHz, pela CPU" : s.GpuHot ? "Reduzida por calor" : s.GpuPower ? "No limite de potência" : s.GpuSpare ? "Sobrando, clock reduzido" : "Livre"); Tint("GpuState", s.Near || s.GpuHot && s.Cap == 0 ? "Hot" : "SoftText"); InForce(s);
+            Say("MemText", s.FreeGb < 0 ? "–" : Num(s.FreeGb, "0.0") + " de " + Num(s.TotalGb, "0.0") + " GB"); Tint("MemText", s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory ? "Hot" : "Text"); Say("MemLabel", "Memória livre" + (s.Heavy.Count > 0 && s.FreeGb >= Stats.LowMemory ? ". Fora o jogo, quem mais ocupa: " + string.Join(", ", s.Heavy.ToArray()) : ""));
+        }
+        /// The same list the taskbar shows, so the two can never disagree.
+        void InForce(Stats s)
+        {
+            UniformGrid box = Get<UniformGrid>("InForce"); List<Active> l = Active.List(config, s); while (box.Children.Count < l.Count) { StackPanel p = new StackPanel(); p.Margin = new Thickness(0, 0, 12, 0); TextBlock v = new TextBlock(); v.FontSize = 17; v.FontWeight = FontWeights.SemiBold; v.TextTrimming = TextTrimming.CharacterEllipsis; TextBlock n = Small(""); n.TextWrapping = TextWrapping.NoWrap; n.TextTrimming = TextTrimming.CharacterEllipsis; n.Margin = new Thickness(0, 3, 0, 0); p.Children.Add(v); p.Children.Add(n); box.Children.Add(p); }
+            for (int i = 0; i < l.Count; i++) { StackPanel p = (StackPanel)box.Children[i]; TextBlock v = (TextBlock)p.Children[0]; v.Text = l[i].Value; v.SetResourceReference(TextBlock.ForegroundProperty, l[i].Warm ? "Hot" : "Text"); ((TextBlock)p.Children[1]).Text = l[i].Note; }
+        }
+        /// The part of the diagnosis that is happening now.
+        void Health(Stats s)
+        {
+            bool known = s.GpuTemp > 0 && s.Margin != Stats.NoMargin; double limit = known ? s.GpuTemp + s.Margin : Usage.Limit, shut = known ? limit - s.ShutAt : Usage.Danger; Get<Thermal>("HeatScale").Set(s.GpuTemp > 0 ? s.GpuTemp : -1, limit, shut); double left = shut - s.GpuTemp;
+            Say("MarginText", s.GpuTemp <= 0 ? "Sem leitura agora" : left <= 0 ? Num(s.GpuTemp, "0") + " °C, dentro da faixa em que a NVIDIA prevê desligar" : Num(s.GpuTemp, "0") + " °C, a " + Num(left, "0") + " °C da faixa em que a NVIDIA prevê desligar"); Tint("MarginText", s.GpuTemp > 0 && left <= 2 ? "Bad" : "SoftText"); Get<CheckBox>("Steady").IsEnabled = s.Ready || config.Steady;
+            Say("SteadyText", s.Ready ? "Em qualquer jogo a placa fica em até " + GpuLimits.Steady + " MHz e sem undervolt. Perde um pouco de FPS, e mostra se as quedas param. Desligar volta tudo ao normal." : "Para usar, primeiro toque em Liberar, na página Agora.");
+        }
+        void Machine(Stats s, bool playing)
+        {
+            string[] modes = { "Modo Silencioso", "Modo Economia", "Modo Desempenho", "Modo Entretenimento" }; Say("MachineTitle", s.Mode >= 0 ? modes[s.Mode] : "Notebook"); Say("MachineDetail", link.KeyboardType == 0 && link.Error != null ? link.Error : s.CpuTemp < 0 ? s.CpuMhz > 0 ? "Processador a " + Ghz(s.CpuMhz) + (s.GpuTemp > 0 ? ", placa a " + Num(s.GpuTemp, "0") + " °C" : "") + "." : "Sem leitura agora." : "Processador a " + Num(s.CpuTemp, "0") + " °C" + (s.CpuMhz > 0 ? " e " + Ghz(s.CpuMhz) : "") + (s.GpuTemp > 0 ? ", placa a " + Num(s.GpuTemp, "0") + " °C" : "") + ".");
+            loading = true; Pick("PowerMode", config.PowerMode >= 0 ? config.PowerMode : s.Mode); Pick("Charge", config.Charge >= 0 ? config.Charge : s.Charge); loading = false; Get<ListBox>("Charge").IsEnabled = s.Charge >= 0;
+            Say("FanText", (s.FanCpu > 0 ? "Processador a " + s.FanCpu.ToString("N0", Br) + " rpm, placa " + (s.FanGpu > 0 ? "a " + s.FanGpu.ToString("N0", Br) + " rpm." : "parada.") : s.FanCpu == 0 ? "Paradas agora." : "No automático elas seguem o calor.") + (s.Fans == 1 ? " No máximo." : "")); Say("ChargeText", s.Charge >= 0 ? "Se ele vive na tomada, parar em 80% poupa a bateria. Volta a carregar 10 pontos abaixo." : "Para usar, toque em Liberar, na página Agora."); string top = config.Ceiling + " °C";
+            Say("ThermoText", !config.Thermostat ? "Desligado. O processador só freia sozinho aos 100 °C." : s.Thermo == "holding" ? "Segurando agora em até " + Ghz(s.ClockLimit) + " para ficar em " + top + "." : s.Thermo == "ts" ? "Descansando, porque o ThrottleStop está aberto fazendo isso. Pode fechar ele." : s.Thermo == "battery" ? "Descansando enquanto o notebook está na bateria." : s.Thermo == "refused" ? "O Windows não obedeceu ao limite neste notebook. Use o ThrottleStop por enquanto." : "De prontidão. Abaixo de " + top + " o processador fica totalmente livre.");
+            Get<StackPanel>("TsRow").Visibility = If(File.Exists(ThrottleStop.Prepared)); int bad = Failures.Stock(book.Failures, 7, DateTime.Now); bool measured = config.GpuBefore > 0 && config.GpuAfter > 0, risky = bad > 0 && !s.Tuning, calm = config.Steady && !s.Tuning;
+            Button tune = Get<Button>("Tune"); tune.Content = s.Tuning ? "Cancelar" : risky ? "Testar mesmo assim" : measured ? "Testar de novo" : "Encontrar o ponto ideal"; tune.Style = (Style)(risky || s.Tuning ? Window.Resources[typeof(Button)] : Window.Resources["Primary"]); tune.IsEnabled = s.Ready && !playing && !calm || s.Tuning; Get<Border>("TuneBar").Visibility = If(s.Tuning); Get<Border>("TuneFill").Width = Math.Max(6, Get<Border>("TuneBar").ActualWidth * s.TunePercent / 100); Get<StackPanel>("OffsetArea").Visibility = If(!s.Tuning); Get<StackPanel>("OffsetArea").IsEnabled = s.Ready;
+            Say("TuneTitle", s.Tuning ? s.TuneText : calm ? "Modo estabilidade ligado" : risky ? "A placa caiu " + Count(bad, "vez", "vezes") + " em 7 dias, sem ajuste nenhum" : measured ? "No mesmo clock: " + Num(config.GpuBefore, "0") + " W antes, " + Num(config.GpuAfter, "0") + " W agora" : "Descubra quanto a sua placa aguenta");
+            Say("TuneText", s.Tuning ? "A tela pode travar por alguns segundos. Não abra jogos agora." : calm ? "Enquanto ele estiver ligado, em Diagnóstico, o undervolt fica parado." : !s.Ready ? "Primeiro toque em Liberar, na página Agora." : playing ? "Feche o jogo para fazer o teste." : risky ? "Resolva isso antes: undervolt em placa instável só esconde o problema. O teste começa conferindo a placa no original e para se ela falhar." : s.Problem ?? (measured ? "Medido duas vezes a 1800 MHz. Só fica se baixar o consumo de verdade." : "Leva uns 6 minutos, na tomada e sem jogo. Confere a placa no original, procura, confirma o valor e mede se valeu."));
+        }
+
+        // ---- memory
+        void ShowBook() { if (page == "now") { StackPanel n = Get<StackPanel>("Noticed"); n.Children.Clear(); for (int i = 0; i < Math.Min(3, book.Insights.Count); i++) Say(n, book.Insights[i]); Get<Border>("NoticedBox").Visibility = Get<DockPanel>("NoticedHead").Visibility = If(book.Insights.Count > 0); Scenery(false); } else if (page == "games") ShowGames(); else if (page == "memory") Memory(); }
+        void Memory()
+        {
+            if (shownMemory != null) return; shownMemory = "x"; List<Failure> month = book.Failures.FindAll(delegate(Failure f) { return (Today - f.When).TotalDays <= 30; }); int down = month.FindAll(delegate(Failure f) { return f.Kind == "blue" || f.Kind == "black"; }).Count, driver = month.FindAll(delegate(Failure f) { return f.Kind == "driver"; }).Count, disk = month.FindAll(delegate(Failure f) { return f.Kind == "disk"; }).Count, games = month.FindAll(delegate(Failure f) { return f.Kind == "game"; }).Count;
+            Say("MemoryTitle", month.Count == 0 ? "Nenhuma queda em 30 dias" : Count(month.Count, "queda", "quedas") + " em 30 dias"); List<string> parts = new List<string>(); if (down > 0) parts.Add("o notebook parou " + Count(down, "vez", "vezes")); if (driver > 0) parts.Add("o driver de vídeo caiu " + Count(driver, "vez", "vezes")); if (disk > 0) parts.Add("um disco sumiu " + Count(disk, "vez", "vezes")); if (games > 0) parts.Add(games == 1 ? "um jogo fechou sozinho" : "jogos fecharam sozinhos " + games + " vezes");
+            Diagnosis d = book.Diagnosis; string all = parts.Count == 0 ? "O Cerne lê os registros do Windows e guarda tela azul, tela preta, driver que cai, disco que some e jogo que fecha." : string.Join(", ", parts.ToArray()) + "."; Say("MemoryDetail", char.ToUpper(all[0]) + all.Substring(1) + (d.Episodes > 0 && d.Hours >= 1 ? " Para dizer que o problema da placa acabou, preciso ver umas " + Num(Math.Ceiling(d.Need / 5) * 5, "0") + " horas de jogo sem ela cair." : ""));
+            StackPanel clues = Get<StackPanel>("ClueList"); clues.Children.Clear(); foreach (Clue c in d.Clues) Row(clues, c.Kind == "good" ? "\uE73E" : c.Kind == "info" ? "\uE946" : "\uE7BA", c.Kind == "bad" ? "Bad" : c.Kind == "warn" ? "Hot" : c.Kind == "good" ? "Good" : "SoftText", c.Title, c.Text, Tag(c.Sure)); Get<StackPanel>("ClueArea").Visibility = If(d.Clues.Count > 0);
+            StackPanel periods = Get<StackPanel>("PeriodList"); periods.Children.Clear(); foreach (Period p in d.Periods) Row(periods, "\uE787", "SoftText", p.Title, p.Text, p.From.ToString("d 'de' MMMM", Br)); Get<StackPanel>("PeriodArea").Visibility = If(d.Periods.Count > 0);
+            StackPanel to = Get<StackPanel>("InsightList"); to.Children.Clear(); foreach (Insight i in book.Insights) if (i.Weight < 100 || d.Clues.Count == 0) Say(to, i); Get<StackPanel>("InsightArea").Visibility = If(to.Children.Count > 0); FailureRows();
+        }
+        DateTime Today { get { return example ? new DateTime(2026, 12, 25, 18, 0, 0) : DateTime.Now; } }
+        void FailureRows()
+        {
+            int kind = Get<ListBox>("FailureKind").SelectedIndex; List<Failure> l = book.Failures.FindAll(delegate(Failure f) { return kind <= 0 || (kind == 1 ? f.Kind != "disk" && f.Kind != "game" : kind == 2 ? f.Kind == "disk" : f.Kind == "game" || f.Name != null); }); StackPanel to = Get<StackPanel>("FailureList"); to.Children.Clear();
+            for (int i = 0; i < l.Count && i < shownFailures; i++) { Failure f = l[i]; string glyph = f.Kind == "blue" ? "\uE7F4" : f.Kind == "black" ? "\uE7E8" : f.Kind == "disk" ? "\uEDA2" : f.Kind == "game" ? "\uE7FC" : "\uE950"; string day = f.When.Date == Today.Date ? "Hoje" : f.When.Date == Today.Date.AddDays(-1) ? "Ontem" : f.When.ToString("d 'de' MMMM", Br); Row(to, glyph, f.Kind == "disk" || f.Kind == "game" ? "Hot" : "Bad", f.Title + (f.Kind == "blue" && f.Code != "" ? " (" + f.Code + ")" : ""), f.Text + (f.Before == null ? "" : " " + f.Before), day + ", " + f.When.ToString("HH:mm")); }
+            if (l.Count == 0) { TextBlock none = Small("Nada registrado."); none.Margin = new Thickness(0, 14, 0, 14); to.Children.Add(none); } Get<Button>("MoreFailures").Visibility = If(l.Count > shownFailures);
+        }
+
+        // ---- games
+        void ShowGames()
+        {
+            ListBox list = Get<ListBox>("GameList"); if (shownGames != last.Key + "|")
+            {
+                shownGames = last.Key + "|"; List<string> keys = new List<string>(book.Games.Keys); foreach (string k in config.Profiles.Keys) if (!keys.Contains(k)) keys.Add(k); keys.RemoveAll(delegate(string k) { GameInfo i; return book.Games.TryGetValue(k, out i) && i != null && i.Path != null && config.Refused.Contains(System.IO.Path.GetFileName(i.Path)); });
+                keys.Sort(delegate(string a, string b) { if (a == last.Key != (b == last.Key)) return a == last.Key ? -1 : 1; int t = string.CompareOrdinal(Of(b).Last ?? "", Of(a).Last ?? ""); return t != 0 ? t : Of(b).Minutes.CompareTo(Of(a).Minutes); }); loading = true; list.Items.Clear();
+                foreach (string k in keys)
+                {
+                    GameInfo g = Of(k); ListBoxItem i = new ListBoxItem(); i.Tag = k; AutomationProperties.SetName(i, g.Name); DockPanel d = new DockPanel(); ImageSource icon = Art.Icon(g); FrameworkElement mark; if (icon != null) { Border b = new Border(); b.CornerRadius = new CornerRadius(8); ImageBrush f = new ImageBrush(icon); RenderOptions.SetBitmapScalingMode(f, BitmapScalingMode.HighQuality); b.Background = f; mark = b; } else { TextBlock t = Symbol("\uE7FC", "Text"); t.TextAlignment = TextAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; mark = t; }
+                    mark.Width = 34; if (icon != null) mark.Height = 34; mark.Margin = new Thickness(0, 0, 12, 0); d.Children.Add(mark); StackPanel w = new StackPanel(); w.VerticalAlignment = VerticalAlignment.Center; TextBlock n = new TextBlock(); n.Text = g.Name; n.TextTrimming = TextTrimming.CharacterEllipsis; w.Children.Add(n); TextBlock h = Small(k == last.Key ? "Aberto agora" : g.Minutes > 0 ? Long(g.Minutes * 60) : "Pouco jogado"); h.FontWeight = FontWeights.Normal; w.Children.Add(h); d.Children.Add(w); i.Content = d; list.Items.Add(i);
+                }
+                if (game == null || !keys.Contains(game)) game = keys.Count > 0 ? keys[0] : null; foreach (ListBoxItem i in list.Items) if ((string)i.Tag == game) list.SelectedItem = i; loading = false; Get<TextBlock>("NoGames").Visibility = If(keys.Count == 0); Detail(); Scenery(false);
+            }
+        }
+        GameInfo Of(string key) { GameInfo g; if (book.Games.TryGetValue(key, out g) && g != null) return g; g = new GameInfo(); GameProfile p = config.Game(key); g.Name = p == null ? key : p.Name; return g; }
+        void Detail()
+        {
+            Get<ScrollViewer>("GameDetail").Visibility = If(game != null); if (game == null) return; loading = true; GameInfo g = Of(game); GameProfile p = config.Game(game); string focus = p == null ? "auto" : p.Focus; Say("GameName", g.Name); List<Session> of = book.Sessions.FindAll(delegate(Session s) { return s.Id == game; }); DateTime when = Store.Time(g.Last);
+            string where = g.Path == null || g.Path.Length < 2 || g.Path[1] != ':' ? "" : g.External || !Directory.Exists(g.Path.Substring(0, 3)) ? " Está no disco " + (g.External ? "externo (" + g.Path.Substring(0, 2) + ")" : g.Path.Substring(0, 2)) + (Directory.Exists(g.Path.Substring(0, 3)) || example ? "." : ", que não está conectado agora.") : " Está em " + g.Path.Substring(0, 2) + "."; Say("GameLine", (g.Minutes == 0 ? "Menos de um minuto de jogo." : Long(g.Minutes * 60) + (g.BeforeFrom == "Steam" ? " de jogo, pela Steam." : " de jogo, contadas pelo Windows e pelo Cerne.")) + (when > DateTime.MinValue ? " Última vez em " + when.ToString("d 'de' MMMM", Br) + "." : "") + where);
+            foreach (ListBoxItem i in Get<ListBox>("Focus").Items) i.IsSelected = (string)i.Tag == focus; Learner.Notes n; if (!book.Learned.TryGetValue(game, out n) || n == null) n = new Learner.Notes(); int pairs = n.Pairs == null ? 0 : n.Pairs.Count;
+            Say("FocusText", focus == "cpu" ? "Segura a placa mais cedo para dar calor ao processador. Pode tirar um pouco da placa." : focus == "original" ? "Não mexe na placa neste jogo." : n.Verdict == "yes" ? "Aprendi que segurar a placa aqui rende " + n.Gain.ToString("+0.0%", Br) + " de FPS, então uso sempre." : n.Verdict != null ? "Aprendi que segurar a placa não ajuda aqui, então deixo ela livre." : "Quando a placa sobra, seguro o clock dela para o processador ter mais calor disponível. Vou alternando com e sem, e comparo o FPS. " + (pairs == 0 ? "Ainda não comparei neste jogo." : Count(pairs, "comparação feita", "comparações feitas") + ", preciso de pelo menos " + Learner.Least + "."));
+            int most = p == null ? 0 : p.MaxClock; Pick("MaxClock", most); Say("ClockText", config.Steady ? "O modo estabilidade está ligado, então vale ele: até " + GpuLimits.Steady + " MHz." : most == 0 ? "A placa usa todo o clock que conseguir. Um limite esquenta menos, gasta menos e deixa mais calor para o processador." : "A placa fica em até " + most + " MHz neste jogo. Vale só com ele aberto."); Get<ListBox>("MaxClock").IsEnabled = last.Ready && !config.Steady;
+            Get<Button>("Compare").Visibility = If(focus == "auto" && n.Verdict != null && game == last.Key); StackPanel notes = Get<StackPanel>("GameInsights"); notes.Children.Clear(); foreach (Insight i in book.Insights) if (i.Title.Contains(g.Name) && i.Weight < 90) Say(notes, i); Get<Border>("GameNotes").Visibility = If(notes.Children.Count > 0);
+            StackPanel table = Get<StackPanel>("Matches"); table.Children.Clear(); if (of.Count == 0) { TextBlock none = Small("Aparecem aqui depois de uma partida de pelo menos 2 minutos."); none.Margin = new Thickness(0, 14, 0, 14); table.Children.Add(none); } else table.Children.Add(Line(true, "", "FPS", "Engasgos", "CPU", "Placa", "Limite"));
+            for (int k = 0; k < of.Count && k < 12; k++) { Session x = of[k]; table.Children.Add(Rule()); string limit = x.Limit() == "cpu" ? "CPU" : x.Limit() == "gpu" ? "Placa" : "Nenhum"; table.Children.Add(Line(false, x.Start + "\n" + (x.Part != null ? x.Part + ", " : "") + Long(x.Seconds) + (x.Cut ? ", cortada" : ""), x.Fps > 0 ? x.Fps.ToString("0") + (x.Low > 0 ? "\n1%: " + x.Low.ToString("0") : "") : "–", x.Fps > 0 ? Num(x.Stutters, "0.0") + "\npor min" : "–", Ghz(x.CpuMhz) + "\n" + x.CpuTemp.ToString("0") + " °C", x.GpuWatts.ToString("0") + " W\n" + x.GpuTemp.ToString("0") + " °C", limit)); } loading = false;
+        }
+        Grid Line(bool head, params string[] cells)
+        {
+            Grid g = new Grid(); g.Margin = new Thickness(0, head ? 14 : 11, 0, head ? 10 : 11); double[] widths = { 1.9, .8, 1, 1, .9, .9 };
+            for (int i = 0; i < cells.Length; i++)
+            {
+                ColumnDefinition c = new ColumnDefinition(); c.Width = new GridLength(widths[i], GridUnitType.Star); g.ColumnDefinitions.Add(c); string[] lines = cells[i].Split('\n'); StackPanel p = new StackPanel(); p.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(p, i);
+                TextBlock t = new TextBlock(); t.Text = lines[0]; t.TextTrimming = TextTrimming.CharacterEllipsis; t.Margin = new Thickness(0, 0, 8, 0); if (head) { t.FontSize = 13; t.SetResourceReference(TextBlock.ForegroundProperty, "SoftText"); } p.Children.Add(t); if (lines.Length > 1) p.Children.Add(Small(lines[1])); g.Children.Add(p);
+            }
+            return g;
+        }
+
+        // ---- controls -> state
+        /// One Windows prompt installs the elevated part and, when ThrottleStop is open, a protected copy of it as a fallback.
+        void Unlock()
+        {
+            string ts = ThrottleStop.Running(), problem = null; if (string.IsNullOrEmpty(ts) || File.Exists(ThrottleStop.Prepared)) ts = null; // never replace a copy that is already in use
+            try
+            {
+                System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--prepare" + (ts == null ? "" : " \"" + ts + "\"")); i.UseShellExecute = true; i.Verb = "runas";
+                using (System.Diagnostics.Process p = System.Diagnostics.Process.Start(i)) if (!p.WaitForExit(30000) || p.ExitCode != 0) problem = "Não deu certo" + (p.HasExited ? " (código " + p.ExitCode + ")" : "") + ". Nada mudou nos seus programas. Tente de novo.";
+            }
+            catch (System.ComponentModel.Win32Exception) { problem = "A permissão não foi dada, então nada mudou."; }
+            unlocking = problem != null; if (problem != null) Say("UnlockText", problem); tick = 90;
+        }
+        void OnCheck(string name, Action<bool> set) { CheckBox c = Get<CheckBox>(name); c.Click += delegate { set(c.IsChecked == true); Changed(true); }; }
+        void Wire()
+        {
+            Effects.ItemsSource = EffectInfo.All;
+            Effects.SelectionChanged += delegate { EffectInfo e = Effects.SelectedItem as EffectInfo; if (loading || e == null) return; config.Effect = e.Id; selected = 0; Changed(true); };
+            Nav.SelectionChanged += delegate { ListBoxItem i = Nav.SelectedItem as ListBoxItem; if (!loading && i != null && (string)i.Tag != page) Page((string)i.Tag); };
+            OnCheck("GameMode", delegate(bool v) { config.GameMode = v; }); OnCheck("StartTs", delegate(bool v) { config.StartTs = v; }); OnCheck("Calm", delegate(bool v) { config.Calm = v; }); OnCheck("GpuTune", delegate(bool v) { config.GpuTune = v; }); OnCheck("Steady", delegate(bool v) { config.Steady = v; }); OnCheck("Strip", delegate(bool v) { config.Strip = v; }); OnList("FanMode", delegate(int v) { config.FanMode = v; }); OnList("Charge", delegate(int v) { config.Charge = v; }); OnCheck("Thermostat", delegate(bool v) { config.Thermostat = v; }); OnList("PowerMode", delegate(int v) { config.PowerMode = v; }); OnList("Ceiling", delegate(int v) { config.Ceiling = v; });
+            Slider offset = Get<Slider>("Offset"); offset.ValueChanged += delegate { if (loading) return; config.GpuOffset = (int)offset.Value; config.GpuClean = 0; config.GpuBefore = config.GpuAfter = 0; ShowOffset(); Changed(false); };
+            Get<Button>("Stock").Click += delegate { config.GpuOffset = 0; config.GpuBefore = config.GpuAfter = 0; Changed(true); }; Get<Button>("Tune").Click += delegate { link.Command = last.Tuning ? 2 : Failures.Stock(book.Failures, 7, DateTime.Now) > 0 ? 3 : 1; tick = 2; }; Get<Button>("Unlock").Click += delegate { Unlock(); };
+            Get<Button>("AddGame").Click += delegate { string g = Get<Button>("AddGame").Tag as string; if (g != null && !config.Games.Contains(g)) { config.Games.Add(g); config.Refused.Remove(g); Changed(false); Get<StackPanel>("CandidateBox").Visibility = Visibility.Collapsed; tick = 60; } };
+            ListBox games = Get<ListBox>("GameList"), focus = Get<ListBox>("Focus"), kind = Get<ListBox>("FailureKind"); games.SelectionChanged += delegate { ListBoxItem i = games.SelectedItem as ListBoxItem; if (loading || i == null) return; game = (string)i.Tag; Detail(); Get<ScrollViewer>("GameDetail").ScrollToTop(); Scenery(true); };
+            focus.SelectionChanged += delegate { ListBoxItem i = focus.SelectedItem as ListBoxItem; if (loading || i == null || game == null) return; config.Remember(game, Of(game).Name); config.Game(game).Focus = (string)i.Tag; Changed(false); Detail(); }; kind.SelectedIndex = 0; kind.SelectionChanged += delegate { if (!loading) { shownFailures = 10; FailureRows(); } };
+            ListBox most = Get<ListBox>("MaxClock"); most.SelectionChanged += delegate { ListBoxItem i = most.SelectedItem as ListBoxItem; if (loading || i == null || game == null) return; config.Remember(game, Of(game).Name); config.Game(game).MaxClock = int.Parse((string)i.Tag); Changed(false); Detail(); }; Get<Button>("ToMachine").Click += delegate { Page("machine"); };
+            Get<Button>("MoreFailures").Click += delegate { shownFailures += 20; FailureRows(); }; Get<Button>("ToMemory").Click += delegate { Page("memory"); }; Get<Button>("Compare").Click += delegate { link.Command = 4; Get<Button>("Compare").Visibility = Visibility.Collapsed; }; Get<Button>("OpenFolder").Click += delegate { System.Diagnostics.Process.Start("explorer.exe", "\"" + Folder + "\""); };
+            Get<Button>("NotGame").Click += delegate { string f = Of(game).Path; if (game == last.Key && last.Game != null) f = last.Game; if (f != null) { f = System.IO.Path.GetFileName(f); if (!config.Refused.Contains(f)) config.Refused.Add(f); config.Games.Remove(f); } config.Profiles.Remove(game); game = null; Changed(false); shownGames = null; ShowGames(); };
+            CheckBox power = Get<CheckBox>("Power"); power.Click += delegate { config.On = power.IsChecked == true; Changed(true); };
+            CheckBox reverse = Get<CheckBox>("Reverse"); reverse.Click += delegate { Current.Reverse = reverse.IsChecked == true; Changed(false); };
+            Slider speed = Get<Slider>("Speed"), bright = Get<Slider>("Bright"), hue = Get<Slider>("Hue"), sat = Get<Slider>("Sat");
+            speed.ValueChanged += delegate { if (loading) return; Current.Speed = speed.Value; Get<TextBlock>("SpeedValue").Text = Math.Round(speed.Value) + "%"; Changed(false); };
+            bright.ValueChanged += delegate { if (loading) return; Current.Brightness = bright.Value; Get<TextBlock>("BrightValue").Text = Math.Round(bright.Value) + "%"; Changed(false); };
+            GradientStopCollection rainbow = new GradientStopCollection(); for (int i = 0; i <= 6; i++) rainbow.Add(new GradientStop(ToColor(Rgb.Hsv(i / 6.0, 1, 1)), i / 6.0));
+            hue.Background = new LinearGradientBrush(rainbow, 0);
+            RoutedPropertyChangedEventHandler<double> mixed = delegate { if (loading) return; SetColor(Rgb.Hsv(hue.Value / 360, sat.Value / 100, 1), true); };
+            hue.ValueChanged += mixed; sat.ValueChanged += mixed;
+            TextBox hex = Get<TextBox>("Hex"); hex.TextChanged += delegate { Rgb c; if (!loading && Rgb.TryHex(hex.Text, out c)) SetColor(c, false); };
+            hex.LostFocus += delegate { Show(); };
+            Get<Button>("Remove").Click += delegate { if (Current.Colors.Count > 1) { Current.Colors.RemoveAt(selected); Changed(true); } };
+            foreach (string[] preset in Presets)
+            {
+                string[] p = preset; Button b = new Button(); b.Content = p[0]; b.Padding = new Thickness(14, 6, 14, 7); b.Margin = new Thickness(0, 0, 8, 8); b.FontSize = 13;
+                b.Click += delegate { Current.Colors.Clear(); for (int i = 1; i < p.Length; i++) Current.Colors.Add(p[i]); selected = 0; Changed(true); }; Get<WrapPanel>("Palettes").Children.Add(b);
+            }
+            OnList("Idle", delegate(int v) { config.IdleMinutes = v; }); OnList("Fps", delegate(int v) { config.Fps = v; }); OnList("Level", delegate(int v) { config.Level = v; });
+            CheckBox startup = Get<CheckBox>("Startup");
+            using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey)) startup.IsChecked = k != null && k.GetValue("Cerne") != null;
+            startup.Click += delegate
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(RunKey))
+                    if (startup.IsChecked == true) k.SetValue("Cerne", "\"" + Assembly.GetExecutingAssembly().Location + "\" --tray"); else k.DeleteValue("Cerne", false);
+            };
+        }
+        void SetColor(Rgb c, bool typed)
+        {
+            Current.Colors[selected] = c.Hex(); loading = true;
+            if (typed) Get<TextBox>("Hex").Text = c.Hex();
+            else { double h, s, v; c.ToHsv(out h, out s, out v); if (s > 0) Get<Slider>("Hue").Value = h * 360; Get<Slider>("Sat").Value = s * 100; }
+            TintSat(); ((Button)Get<WrapPanel>("Swatches").Children[selected]).Background = new SolidColorBrush(ToColor(c)); loading = false; Changed(false);
+        }
+        static IEnumerable<Glass> Sheets(DependencyObject o) { for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) { DependencyObject c = VisualTreeHelper.GetChild(o, i); if (c is Glass) yield return (Glass)c; foreach (Glass g in Sheets(c)) yield return g; } }
+        /// Renders the window to a PNG without showing it, used to check the layout.
+        void Render(string png, string to, double scroll)
+        {
+            preview.Stop(); const int w = 1140, h = 780; FrameworkElement root = Get<Grid>("Root"); Window.Content = null; Border back = new Border(); back.Child = root; back.Resources = Window.Resources; NameScope.SetNameScope(back, NameScope.GetNameScope(Window));
+            System.Windows.Documents.TextElement.SetForeground(back, (Brush)Window.Resources["Text"]); System.Windows.Documents.TextElement.SetFontFamily(back, Window.FontFamily); System.Windows.Documents.TextElement.SetFontSize(back, 14); Page(to); Paint();
+            Action settle = delegate { back.Measure(new Size(w, h)); back.Arrange(new Rect(0, 0, w, h)); back.UpdateLayout(); }; settle(); Scene.Place(new Size(w, h)); Backdrop(); Page(to); settle(); Slide(false); ScrollViewer v = Named(to) as ScrollViewer ?? Get<ScrollViewer>("GameDetail"); v.ScrollToVerticalOffset(scroll); settle();
+            System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 700) { back.Dispatcher.Invoke(new Action(delegate { }), DispatcherPriority.ApplicationIdle); Thread.Sleep(15); } settle(); foreach (Glass g in Sheets(back)) g.Follow(true); settle();
+            RenderTargetBitmap b = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); b.Render(back); PngBitmapEncoder enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(b)); using (FileStream f = File.Create(png)) enc.Save(f);
+        }
+
+        /// what: page, optionally followed by :gta or :bf, :light, :new (nothing recorded yet), :tune and :s300 (scroll). Example data only exists here.
+        public static int Shot(string png, string what, int type)
+        {
+            using (Link l = new Link("Cerne.Shot." + Guid.NewGuid(), true))
+            {
+                List<string> w = new List<string>(what.Split(':')); string effect = w.Contains("palette") ? "palette" : "wave"; Config c = new Config(); c.Repair(); c.Effect = effect; l.KeyboardType = type; Inputs i = new Inputs(); Rgb[] f = null; Renderer r = new Renderer(3); for (int n = 0; n < 18; n++) f = r.Frame(c.Effect, c.For(c.Effect), i, .05, type == 2 ? 3 : 1);
+                Book b = w.Contains("new") ? new Book() : Sample(); bool gta = w.Contains("gta"); Stats s = gta || w.Contains("bf") ? Example(gta) : new Stats(); if (s.Game == null) { s.CpuTemp = 58; s.CpuMhz = 1900; s.CpuWatts = 11; s.CpuUse = 6; s.GpuTemp = 47; s.GpuMhz = 210; s.GpuWatts = 4; s.GpuUse = 0; s.FreeGb = 6.4; s.TotalGb = 15.7; s.Mode = 2; s.Ceiling = 95; s.Thermo = "ready"; s.Ready = !w.Contains("new"); s.FanCpu = 2380; s.FanGpu = 0; s.Charge = s.Ready ? 80 : -1; } if (w.Contains("steady")) { c.Steady = s.Steady = true; s.Cap = s.Held = 1500; s.GpuMhz = 1500; s.GpuTemp = 76; s.Margin = 6; }
+                if (gta) { c.GpuOffset = 105; c.GpuBefore = 52; c.GpuAfter = 45; c.GpuClean = 4000; } if (w.Contains("tune")) { s.Tuning = true; s.TunePercent = 42; s.TuneText = "Testando +105 MHz em 1800 MHz"; } if (w.Contains("generic")) { s.CpuTemp = -1; s.CpuHot = false; s.Mode = -1; s.Thermo = "blind"; s.ClockLimit = 0; s.FanCpu = s.FanGpu = 0; s.Fans = -1; s.Charge = -1; l.KeyboardType = 0; l.Error = Cerne.Machine.Notice("CLEVO", "NP50"); } l.Stats = s; double scroll = 0; foreach (string x in w) if (x.Length > 1 && x[0] == 's' && double.TryParse(x.Substring(1), out scroll)) break;
+                l.Write(c, false); l.WriteColors(f.Length == 3 ? f : new Rgb[] { f[0], f[0], f[0] }); new Application(); Ui ui = new Ui(l, w.Contains("light"), b); if (w.Contains("gtasel")) ui.game = "gta-vi"; ui.Render(png, w[0], scroll); return 0;
+            }
+        }
+        static Stats Example(bool cpu)
+        {
+            Stats s = new Stats(); s.Game = cpu ? "vodka.exe" : "bf6.exe"; s.Key = cpu ? "gta-vi" : "battlefield-6"; s.Name = cpu ? "GTA VI" : "Battlefield 6"; s.Part = cpu ? null : "Campanha"; s.Played = cpu ? 4320 : 1500; s.CpuTemp = 95; s.CpuMhz = cpu ? 3260 : 2830; s.CpuWatts = cpu ? 37 : 32; s.CpuUse = 57; s.Ceiling = 95; s.CpuHot = true; s.GpuTemp = cpu ? 71 : 86; s.GpuMhz = 1695; s.GpuWatts = cpu ? 34 : 45; s.GpuUse = cpu ? 89 : 99; s.GpuHot = !cpu; s.Margin = cpu ? 11 : -4; s.FanCpu = 6417; s.FanGpu = 6057; s.Charge = 80;
+            s.FreeGb = 1; s.TotalGb = 15.7; s.Mode = 2; s.Thermo = "holding"; s.ClockLimit = 3250; s.Ready = cpu; s.Fps = cpu ? 41 : 63; s.Low = cpu ? 27 : 44; s.Cap = cpu ? 1695 : 0; s.Offset = cpu ? 75 : 0; s.Stutters = 14; s.Worst = 31; s.Heavy.Add("Steam 1,3 GB"); s.Heavy.Add("Claude 1,2 GB"); if (!cpu) s.Candidate = "outrojogo.exe"; Random r = new Random(5); List<int> u = new List<int>(), p = new List<int>(); double v = 10000 / s.Fps; for (int i = 0; i < 120; i++) { v += (10000 / s.Fps - v) * .1 + (r.NextDouble() - .5) * 26; u.Add((int)v); p.Add((int)(v * (r.NextDouble() < .07 ? 2.2 + r.NextDouble() : 1.2))); } s.Usual = u.ToArray(); s.Peaks = p.ToArray(); return s;
+        }
+        static Failure Fell(string time, string kind, string code, string title, string text, string key, string name, string before) { Failure f = new Failure(); f.Time = time; f.Kind = kind; f.Code = code; f.Title = title; f.Text = text; f.Game = key; f.Name = name; f.Before = before; return f; }
+        static Book Sample()
+        {
+            Book b = new Book(); GameInfo g = new GameInfo(); g.Name = "GTA VI"; g.Path = @"F:\Jogos\GTA VI\vodka.exe"; g.Before = 1200; g.BeforeFrom = "Windows"; g.Seconds = 9000; g.External = true; g.Last = "2026-12-25 15:10:00"; b.Games["gta-vi"] = g; g = new GameInfo(); g.Name = "Battlefield 6"; g.App = "2807960"; g.Path = @"C:\Program Files (x86)\Steam\steamapps\common\Battlefield 6\SP\bf6.exe"; g.Before = 160; g.BeforeFrom = "Steam"; g.Last = "2026-12-25 17:49:00"; b.Games["battlefield-6"] = g;
+            g = new GameInfo(); g.Name = "Overwatch"; g.App = "2357570"; g.Before = 3660; g.BeforeFrom = "Steam"; g.Path = @"C:\x\Overwatch.exe"; b.Games["overwatch"] = g; g = new GameInfo(); g.Name = "Days Gone"; g.App = "1259420"; g.Before = 250; g.BeforeFrom = "Steam"; g.Path = @"D:\x\DaysGone.exe"; g.Last = "2026-12-25 15:14:00"; b.Games["days-gone"] = g;
+            foreach (bool cpu in new bool[] { true, false }) for (int k = 0; k < 4; k++) { Stats s = Example(cpu); Session x = new Session(); x.Id = s.Key; x.Game = s.Game; x.Name = s.Name; x.Part = s.Part; x.Start = (25 - k) + "/12 " + (17 - k) + ":10"; s.Fps -= k * 2; for (int i = 0; i < 2400 + k * 900; i++) { s.Stutters = i / 40; x.Add(s, 1); } x.Cut = !cpu && k == 0; b.Sessions.Add(x); }
+            List<Moment> m = new List<Moment>(); Random r = new Random(9); for (int i = 0; i < 400; i++) { Moment t = new Moment(); t.At = i * 5; t.Fps = 40 + 8 * Math.Sin(i / 30.0) + r.NextDouble() * 4; t.Worst = 1000 / t.Fps * (r.NextDouble() < .1 ? 2.6 : 1.2); t.CpuTemp = 95; t.CpuMhz = 3200; t.GpuTemp = 72; t.FreeGb = 2; t.Stutters = .2; m.Add(t); } b.Moments["gta-vi"] = m;
+            const string video = "Falha no caminho entre o Windows e o driver da placa de vídeo."; b.Failures.Add(Fell("2026-12-25 17:49:40", "driver", "", "O driver da placa de vídeo caiu", "A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca ou apaga, e o jogo costuma fechar. Battlefield 6 fechou junto.", "battlefield-6", "Battlefield 6", "Logo antes: CPU a 95 °C, placa a 85 °C e 1785 MHz, 1,2 GB de RAM livre, placa sem ajuste.")); b.Failures.Add(Fell("2026-12-25 17:30:13", "blue", "0x113", "Tela azul", video, null, null, null)); b.Failures.Add(Fell("2026-12-24 20:59:18", "game", "c0000409", "Days Gone fechou sozinho", "O próprio jogo detectou um erro grave e fechou.", "days-gone", "Days Gone", null));
+            foreach (string t in new string[] { "23 13:39:20", "20 12:40:00", "19 11:51:45", "17 11:59:39" }) b.Failures.Add(Fell("2026-12-" + t, "disk", "F:", "O disco F: parou de responder", "O Windows perdeu contato com o disco, por falha ou porque o cabo saiu. GTA VI fechou junto.", "gta-vi", "GTA VI", null)); foreach (string t in new string[] { "13 21:42:17", "12 22:52:36", "12 22:47:33", "12 22:42:44" }) b.Failures.Add(Fell("2026-12-" + t, "blue", "0x113", "Tela azul", video, null, null, null)); b.Failures.Add(Fell("2026-12-10 18:29:57", "black", "", "Desligou ou travou sem aviso", "O Windows não teve tempo de registrar o motivo. Pode ser tela preta, falta de energia ou o botão de ligar segurado.", null, null, null));
+            foreach (string[] v in new string[][] { new string[] { "driver", "621.47", "2026-12-03 23:40:00", "Driver da NVIDIA 621.47" }, new string[] { "windows", "26300.10251", "2026-12-04 01:10:00", "Windows 26300.10251" }, new string[] { "steady", "1", "2026-12-25 17:55:00", "Modo estabilidade ligado" } }) { Change x = new Change(); x.Kind = v[0]; x.Value = v[1]; x.Time = v[2]; x.Text = v[3]; b.Changes.Add(x); }
+            for (int i = 7; i <= 25; i++) { Day x = new Day(); x.Seconds = 13000 + i % 4 * 1500; x.Warm = x.Seconds * (i == 25 ? .84 : .2); x.Hot = i == 25 ? 6100 : 0; x.Top = i == 25 ? 90 : 84; b.Usage.Days["2026-12-" + i.ToString("00")] = x; }
+            Learner.Notes n = new Learner.Notes(); for (int i = 0; i < 12; i++) n.Pairs.Add(.04 + i % 3 * .01); Learner.Judge(n); b.Learned["gta-vi"] = n; b.Think(new DateTime(2026, 12, 25, 18, 0, 0)); return b;
+        }
+
+        public static int Run()
+        {
+            Link l; try { l = new Link("Cerne", false); } catch (FileNotFoundException) { return 1; } // only the tray process opens the window
+            System.Diagnostics.Process host; try { host = System.Diagnostics.Process.GetProcessById(l.Host); } catch (ArgumentException) { return 1; }
+            Application app = new Application(); Ui ui = null;
+            // When the graphics driver restarts, Windows refuses drawing calls for a moment. That must not close the window.
+            app.DispatcherUnhandledException += delegate(object o, DispatcherUnhandledExceptionEventArgs e) { if (e.Exception is COMException) { e.Handled = true; return; } try { File.WriteAllText(System.IO.Path.Combine(Folder, "erro-da-janela.txt"), DateTime.Now + "\r\n" + e.Exception); } catch (IOException) { } catch (UnauthorizedAccessException) { } };
+            ui = new Ui(l, false, null); app.ShutdownMode = ShutdownMode.OnMainWindowClose; app.MainWindow = ui.Window;
+            host.EnableRaisingEvents = true; host.Exited += delegate { app.Dispatcher.BeginInvoke(new Action(app.Shutdown)); };
+            ui.Window.Show(); ui.Window.Activate(); app.Run(); return 0;
+        }
+    }
+}

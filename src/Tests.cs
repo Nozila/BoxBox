@@ -1,0 +1,341 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
+
+namespace Cerne
+{
+    /// Cerne.exe --test report.txt : checks everything that does not need the real keyboard.
+    static class Tests
+    {
+        sealed class Fake : ILights
+        {
+            public int Type = 6, Calls; public List<int> Levels = new List<int>(); public bool SetLevel(int l) { lock (Words) Levels.Add(l); return Accept; }
+             public bool Accept = true; public List<uint> Words = new List<uint>();
+            public string Error { get { return null; } }
+            public int KeyboardType { get { return Type; } }
+            public bool Set(int z, Rgb c) { lock (Words) { Calls++; Words.Add(Firmware.Pack(Type, z, c)); } return Accept; }
+        }
+        static readonly List<string> log = new List<string>(); static int failed;
+        static void Check(string name, bool ok) { log.Add((ok ? "ok    " : "FALHA ") + name); if (!ok) failed++; }
+
+        /// The antivirus may still be looking at a file that was just written.
+        static void Wipe(string folder) { for (int i = 0; ; i++) try { Directory.Delete(folder, true); return; } catch (IOException) { if (i == 20) throw; Thread.Sleep(100); } catch (UnauthorizedAccessException) { if (i == 20) throw; Thread.Sleep(100); } }
+
+        public static int Run(string report)
+        {
+            try { All(); } catch (Exception e) { Check("exceção: " + e, false); }
+            log.Add(failed == 0 ? "TUDO OK (" + log.Count + ")" : failed + " FALHA(S)");
+            File.WriteAllLines(report, log.ToArray());
+            return failed == 0 ? 0 : 1;
+        }
+
+        [DllImport("user32")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+        static void Pump(int ms) { System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); while (w.ElapsedMilliseconds < ms) { System.Windows.Forms.Application.DoEvents(); Thread.Sleep(5); } }
+        static void Keys(string effect)
+        {
+            Fake fake = new Fake(); Config k = new Config(); k.Repair(); k.Effect = effect; k.Fps = 30; Sensors s = new Sensors(); Engine n = new Engine(fake, s, k); s.Wake = n.Wake;
+            int heard = 0; using (KeyWatcher keys = new KeyWatcher(delegate { heard++; s.KeyPressed(); }))
+            {
+                keys.Enable(true); n.Start(); Pump(1500); // long enough for the loop to be in its slow, waiting state
+                Rgb quiet = n.Shown[0]; int before = fake.Calls; System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); long delay = -1;
+                keybd_event(0x87, 0, 0, UIntPtr.Zero); keybd_event(0x87, 0, 2, UIntPtr.Zero); // F24: no program uses it
+                double most = 0; while (w.ElapsedMilliseconds < 450) { Pump(5); if (delay < 0 && fake.Calls > before) delay = w.ElapsedMilliseconds; Rgb c = n.Shown[0]; most = Math.Max(most, Math.Abs(c.R - quiet.R) + Math.Abs(c.G - quiet.G) + Math.Abs(c.B - quiet.B)); }
+                Check(effect + " reage a uma tecla real (mudança " + most.ToString("0.00") + ", " + delay + " ms)", most > .3 && delay >= 0 && delay < 100);
+                Check(effect + " conta um toque por tecla (" + heard + ")", heard >= 1); keys.Enable(false); Pump(50); heard = 0; keybd_event(0x87, 0, 0, UIntPtr.Zero); keybd_event(0x87, 0, 2, UIntPtr.Zero); Pump(200);
+                Check(effect + " desligado não escuta o teclado", heard == 0); n.Dispose();
+            }
+        }
+
+        sealed class Board : IPower { public int Saved = 2; public List<int> Modes = new List<int>(); public int Mode { get { return Saved; } } public bool SetMode(int m) { Modes.Add(m); return true; } public double CpuTemperature { get { return 61; } } public bool Max; public int Limit; public int[] Fans { get { return new int[] { 3000, 2900 }; } } public int FansSaved { get { return 0; } } public bool SetFans(bool m) { Max = m; return true; } public int Charge { get { return Limit; } } public bool SetCharge(int s) { Limit = s; return true; } }
+        sealed class FakeGpu : IGpu
+        {
+            public bool On; public int Shift, Limit, Leaves; public bool Ready { get { return On; } } public void Want(int o, int c, int g) { Shift = o; Limit = c; } public void Release() { Shift = Limit = 0; Leaves++; }
+            public int Offset { get { return Shift; } } public int Cap { get { return Limit; } } public int Error { get { return 0; } } public bool Alive { get { return On; } } public double Fps { get { return -1; } } public double Low { get { return -1; } } public double Worst { get { return -1; } } public double Stutters { get { return -1; } }
+        }
+        /// A machine where the game asks for a fixed amount of graphics work: less clock means more use.
+        static int Play(Balancer b, string focus, double work, bool hot, int seconds, double fpsLoss, out double lowest)
+        {
+            lowest = 9999; int cap = b.Cap; Stats s = new Stats(); s.CpuHot = hot;
+            for (int t = 0; t < seconds; t += 3) { s.GpuMhz = cap == 0 ? 2100 : Math.Min(2100, cap); s.GpuUse = Math.Min(100, work / s.GpuMhz * 100); s.Fps = 60 * (cap == 0 ? 1 : 1 - fpsLoss) * Math.Min(1, s.GpuMhz / work); s.Cap = cap; cap = b.Step(s, focus, 3); if (cap > 0) lowest = Math.Min(lowest, cap); }
+            return cap;
+        }
+        static void Graphics()
+        {
+            double low; Balancer b = new Balancer();
+            Check("GPU cheia nunca é segurada", Play(b, "auto", 2400, true, 600, 0, out low) == 0 && low == 9999);
+            int cap = Play(b, "auto", 1200, true, 300, 0, out low); Check("CPU no limite: a placa desce até quase encher (" + cap + " MHz, " + (120000.0 / cap).ToString("0") + "%)", cap >= 1270 && cap <= 1430);
+            Check("cena pesada devolve o clock", Play(b, "auto", 2300, true, 60, 0, out low) == 0);
+            Check("CPU fria não segura a placa", Play(new Balancer(), "auto", 1000, false, 300, 0, out low) == 0 && low == 9999);
+            Check("perfil Original nunca segura", Play(new Balancer(), "original", 800, true, 300, 0, out low) == 0 && low == 9999);
+            Check("Mais CPU age antes do Automático", Play(new Balancer(), "cpu", 1850, true, 120, 0, out low) > 0 && Play(new Balancer(), "auto", 1850, true, 120, 0, out low) == 0);
+            b = new Balancer(); Play(b, "auto", 1200, true, 45, .15, out low); Check("perdeu FPS: desfaz e espera", b.Cap == 0 && low < 9999); Check("não tenta de novo em seguida", Play(b, "auto", 1200, true, 120, .15, out low) == 0 && low == 9999);
+            Check("nunca passa do piso", Play(new Balancer(), "cpu", 100, true, 900, 0, out low) == GpuLimits.MinCap);
+            Check("limites de segurança", GpuLimits.Offset(5000) == GpuLimits.MaxOffset && GpuLimits.Offset(-50) == 0 && GpuLimits.Cap(1) == GpuLimits.MinCap && GpuLimits.Cap(0) == 0 && GpuLimits.Cap(99999) == GpuLimits.MaxCap);
+            Check("escolha com folga", Tuner.Choose(195) == 150 && Tuner.Choose(105) == 60 && Tuner.Choose(45) == 0 && Tuner.Choose(0) == 0);
+
+            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); string book = Path.Combine(folder, "p.json"), mark = Path.Combine(folder, "ajuste-em-uso");
+            try
+            {
+                Config c = new Config(); c.StartTs = false; c.Calm = false; c.GpuOffset = 90; c.GpuClean = 99999; c.Remember("x", "X"); FakeGpu g = new FakeGpu(); g.On = true; Stats s = new Stats();
+                using (Monitor m = new Monitor(new Board(), g, null, c, book)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.Drive(s, true, 3); Check("jogo aberto usa o undervolt e deixa a marca", g.Shift == 90 && File.Exists(mark) && m.Interrupted); m.End(); Check("jogo fechado volta ao original e tira a marca", g.Shift == 0 && g.Leaves > 0 && !File.Exists(mark)); }
+                c.Game("x").Focus = "original"; using (Monitor m = new Monitor(new Board(), g, null, c, book)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.Drive(s, true, 3); Check("perfil Original não aplica undervolt", g.Shift == 0 && !File.Exists(mark)); m.End(); }
+                c.Game("x").Focus = "auto"; g.On = false; using (Monitor m = new Monitor(new Board(), g, null, c, book)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.Drive(s, true, 3); Check("sem permissão não tenta mexer na placa", g.Shift == 0); m.End(); }
+            }
+            finally { Wipe(folder); }
+            Config p = Config.Parse("{\"GpuOffset\":9999,\"Profiles\":{\"a.exe\":null,\"b.exe\":{\"Focus\":\"lixo\"}}}"); Check("perfis inválidos corrigidos", p.GpuOffset == GpuLimits.MaxOffset && p.Profiles.Count == 1 && p.Game("B").Focus == "auto" && p.Game("b").Name == "b");
+            using (Frames f = new Frames()) { long at = 1; double fps, slow; for (int i = 0; i < 990; i++) f.Add(at += 166667); for (int i = 0; i < 10; i++) f.Add(at += 500000); for (int i = 0; i < 60; i++) f.Add(at += 166667); f.Read(out fps, out slow); Check("FPS e 1% mais lentos (" + fps.ToString("0.0") + ", " + slow.ToString("0.0") + ")", Math.Abs(fps - 60) < .5 && Math.Abs(slow - 20) < .5); }
+            string etl = null; foreach (string e in Directory.GetFiles(Environment.GetFolderPath(Environment.SpecialFolder.Windows) + @"\Logs\waasmedic", "*.etl")) etl = e;
+            if (etl == null) log.Add("PULADO leitura de eventos: nenhuma gravação do Windows"); else using (Frames f = new Frames()) Check("lê os eventos de uma gravação do Windows (" + (f.Consume(etl) && f.Wait(8000) ? f.Events : -1) + ")", f.Events > 0);
+            int wrong; int r = Load.Run("Intel", 4096, null, 5, out wrong); if (r == 10 || r == 11) log.Add("PULADO teste de estabilidade no vídeo integrado: sem OpenCL da Intel"); else Check("contas do teste repetem o mesmo resultado (código " + r + ", " + wrong + " erradas)", r == 0 && wrong == 0);
+            Background calm = new Background(); Check("fundo: nunca mexe em voz, gravação ou jogo", !Background.Eligible("Discord") && !Background.Eligible("obs64") && !Background.Eligible("bf6") && !Background.Eligible("ThrottleStop") && Background.Eligible("steamwebhelper"));
+            using (Link a = new Link("Cerne.Teste3", true)) { a.Command = 1; Check("pedido da janela é lido uma vez", a.Command == 1 && a.Command == 0); }
+        }
+
+        static void Shelves()
+        {
+            Check("nome vira a mesma chave com ou sem marcas", Library.Slug("Battlefield™ 6") == "battlefield-6" && Library.Slug("Assassin's Creed® Valhalla") == "assassins-creed-valhalla" && Library.Slug("Pokémon: Ação") == "pokemon-acao" && Library.Slug("™") == "jogo");
+            Found g = Library.Identify(@"F:\Jogos\GTA VI\vodka.exe", null, null), h = Library.Identify(@"H:\Outra\vodka.exe", null, null); Check("GTA VI de qualquer pasta ou letra de disco, mas não o lançador", g != null && g.Key == "gta-vi" && h.Key == g.Key && Library.Identify(@"F:\GTA VI\vodka-launcher.exe", null, null) == null);
+            Check("não confunde lançador e programa comum", Library.Identify(@"C:\Riot Games\Riot Client\RiotClientServices.exe", null, null) == null && Library.Identify(@"C:\Program Files (x86)\Steam\steam.exe", null, null) == null && Library.Identify(@"C:\Windows\explorer.exe", null, null) == null && Library.Identify(@"C:\x\steamapps\common\wallpaper_engine\ui32.exe", null, null) == null && Library.Identify(null, null, null) == null);
+            Check("navegador e vídeo em tela cheia não são suspeitos", !Library.Suspect(@"C:\x\chrome.exe") && !Library.Suspect(@"C:\x\vlc.exe") && !Library.Suspect(@"C:\Windows\System32\a.exe") && Library.Suspect(@"C:\x\jogo.exe"));
+            Check("programa marcado entra, programa recusado sai", Library.Identify(@"C:\q\Meu.exe", new string[] { "meu.exe" }, null) != null && Library.Identify(@"F:\GTA VI\vodka.exe", null, new string[] { "VODKA.EXE" }) == null);
+            string root = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); try
+            {
+                string apps = Path.Combine(root, "steamapps"), game = Path.Combine(apps, @"common\Battlefield 6"); Directory.CreateDirectory(Path.Combine(game, "SP")); File.WriteAllText(Path.Combine(game, "bf6.exe"), ""); File.WriteAllText(Path.Combine(game, @"SP\bf6.exe"), "");
+                File.WriteAllText(Path.Combine(apps, "appmanifest_2807960.acf"), "\"AppState\"\n{\n\t\"appid\"\t\t\"2807960\"\n\t\"name\"\t\t\"Battlefield™ 6\"\n\t\"installdir\"\t\t\"Battlefield 6\"\n}");
+                Found on = Library.Identify(Path.Combine(game, "bf6.exe"), null, null), sp = Library.Identify(Path.Combine(game, @"SP\bf6.exe"), null, null);
+                Check("BF6: online e campanha são o mesmo jogo, com a parte certa (" + on.Name + ": " + on.Part + ", " + sp.Part + ")", on.Key == "battlefield-6" && sp.Key == on.Key && on.Name == "Battlefield 6" && on.App == "2807960" && on.Part == "Online" && sp.Part == "Campanha");
+                string shelfFile = Path.Combine(root, "jogos.json"); Shelf shelf = new Shelf(shelfFile); shelf.Opened(on, Path.Combine(game, "bf6.exe")); shelf.Closed(on, 600); shelf.Closed(sp, 1200); GameInfo i = Shelf.Read(shelfFile)["battlefield-6"]; Check("tempo soma as duas partes", i.Minutes == 30 && i.Matches == 2); Check("acha pelo programa com o disco desligado", shelf.Named(@"Q:\sumiu\bf6.exe").Key == "battlefield-6" && shelf.Named(@"Q:\outro.exe") == null);
+                i.Before = 100; i.BeforeFrom = "Steam"; Check("tempo da Steam não conta em dobro", i.Minutes == 100); i.BeforeFrom = "Windows"; Check("tempo do Windows soma com o nosso", i.Minutes == 130);
+            }
+            finally { Wipe(root); }
+            Dictionary<string, int> m = new Dictionary<string, int>(); Library.SteamParse("\"UserLocalConfigStore\"{\"Software\"{\"apps\"{\"730\"{\"LastPlayed\"\"1\"\"Playtime\"\"123\"}\"10\"{\"cloud\"{\"x\"\"9\"}\"Playtime\"\"7\"\"y\"\"\\\"z\"}}}}", m); Library.SteamParse("{\"730\"{\"Playtime\"\"2\"}}", m); Check("lê o tempo da Steam e soma as contas", m.Count == 2 && m["730"] == 125 && m["10"] == 7);
+            string nv = NvCatalog.Name(@"C:\x\bf6.exe"); log.Add("      catálogo da NVIDIA para bf6.exe: " + (nv ?? "sem resposta"));
+        }
+
+        sealed class FakePlan : IClockLimit { public int Now, Sets, Restores; public bool Deaf; public bool Set(int mhz) { Now = mhz; Sets++; return true; } public void Restore() { Now = 0; Restores++; } }
+        /// A processor whose heat grows with the clock. work: 1 = everything it can do.
+        static void Warm(Thermostat t, FakePlan p, ref double temp, double full, double work, int seconds, out double hottest, out double clock, out double mean)
+        {
+            hottest = clock = mean = 0; int n = 0; for (int i = 0; i < seconds; i++)
+            {
+                double mhz = p.Now > 0 && !p.Deaf ? Math.Min(full, p.Now) : full, goal = 48 + work * 58 * Math.Pow(mhz / 3500, 2.3); for (int k = 0; k < 4; k++) temp += (Math.Min(goal, 100 + (goal - 100) * .1) - temp) * .12; t.Tick(Math.Round(temp), mhz, 95, 1); if (i >= seconds / 2) { hottest = Math.Max(hottest, temp); clock += mhz; mean += temp; n++; }
+            }
+            clock /= n; mean /= n;
+        }
+        static void Heat()
+        {
+            FakePlan p = new FakePlan(); Thermostat t = new Thermostat(p); double temp = 60, hot, clock, mean; Warm(t, p, ref temp, 3500, 1, 240, out hot, out clock, out mean); double ideal = 3500 * Math.Pow((95 - 48) / 58.0, 1 / 2.3);
+            Check("termostato segura em 95 °C (máx. " + hot.ToString("0.0") + ", média " + mean.ToString("0.0") + ")", hot <= 97.5 && mean >= 93); Check("e entrega quase todo o clock possível (" + clock.ToString("0") + " de " + ideal.ToString("0") + " MHz)", clock > ideal * .97);
+            Check("não fica trocando o limite à toa (" + p.Sets + " trocas em 240 s)", p.Sets < 120); Warm(t, p, ref temp, 3500, .5, 60, out hot, out clock, out mean); Check("carga leve: processador livre de novo", t.Limit == 0 && p.Now == 0 && clock == 3500);
+            p = new FakePlan(); t = new Thermostat(p); temp = 60; Warm(t, p, ref temp, 3500, .7, 200, out hot, out clock, out mean); Check("abaixo de 95 °C nunca limita nada", p.Sets == 0 && clock == 3500);
+            int asked = 0; double real = 95, windows = 95; Thermometer m = new Thermometer(delegate { asked++; return real; }, delegate { return windows; }); for (int i = 0; i < 600; i++) m.Read(1, 95); Check("temperatura vem do Windows e confere com o firmware a cada 20 s (" + asked + " leituras em 10 min)", asked >= 29 && asked <= 32 && m.Quick);
+            real = 70; windows = 95; int waited = 0; while (m.Read(1, 95) != 70 && waited < 60) waited++; for (int i = 0; i < 6; i++) m.Read(1, 95); asked = 0; bool right = true; for (int i = 0; i < 60; i++) right &= m.Read(1, 95) == 70; Check("se o Windows errar, o firmware manda e é lido com calma (" + waited + " s para notar, " + asked + " leituras por minuto)", waited <= 21 && !m.Quick && right && asked <= 13);
+            m = new Thermometer(delegate { return -1; }, delegate { return -1; }); Check("sem nenhuma leitura, não inventa", m.Read(1, 95) == -1);
+            p = new FakePlan(); p.Deaf = true; t = new Thermostat(p); temp = 60; Warm(t, p, ref temp, 3500, 1, 120, out hot, out clock, out mean); Check("se o Windows não obedece, percebe, avisa e desfaz", !t.Obeyed && p.Now == 0);
+            p = new FakePlan(); t = new Thermostat(p); temp = 60; for (int i = 0; i < 100; i++) t.Tick(100, 2500, 95, 1); Check("nunca desce do piso", p.Now >= Thermostat.Floor && p.Now < 2500); t.Tick(-1, -1, 95, 1); Check("sem leitura, solta o processador", p.Now == 0);
+        }
+
+        static Failures.Raw Raw(string from, DateTime t, params string[] p) { Failures.Raw r = new Failures.Raw(); r.From = from; r.Time = t; r.P = p; return r; }
+        static void Remembering()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            {
+                string past = Path.Combine(dir, "historico"); Stats s = new Stats(); s.Game = "bf6.exe"; s.CpuTemp = 95; s.GpuTemp = 84; s.GpuMhz = 1785; s.GpuUse = 99; s.FreeGb = 1.2; s.Fps = 60; s.Low = 40; s.Worst = 30; s.Stutters = 0; s.Offset = 60;
+                DateTime start = new DateTime(2026, 12, 25, 17, 0, 0); Recorder w = new Recorder(past); w.Begin("battlefield-6", start); string name = w.Name; for (int i = 0; i < 60; i++) { s.Stutters += i % 10 == 0 ? 1 : 0; s.Worst = i == 30 ? 180 : 30; w.Add(s, 1); }
+                List<Moment> read = Recorder.Read(Path.Combine(past, name)); double worst = 0, stutters = 0; foreach (Moment m in read) { worst = Math.Max(worst, m.Worst); stutters += m.Stutters; } // still open, as in a crash
+                Check("partida é gravada enquanto acontece (" + read.Count + " linhas)", read.Count >= 9 && read[0].Fps == 60 && read[0].GpuTemp == 84 && worst == 180 && stutters >= 5); Check("a gravação sabe que não terminou", Recorder.Lost(past) == name);
+                DateTime st; string key; Check("nome do arquivo diz quando e qual jogo", Recorder.Split(name, out st, out key) && st == start && key == "battlefield-6"); w.End(); Check("partida fechada não fica pendente", Recorder.Lost(past) == null);
+
+                File.WriteAllText(Path.Combine(past, Recorder.Unfinished), name); List<string> many = new List<string>(File.ReadAllLines(Path.Combine(past, name))); for (int i = 0; i < 40; i++) { string[] c = many[many.Count - 1].Split(';'); c[0] = (70 + i * 5).ToString(); many.Add(string.Join(";", c)); } File.WriteAllLines(Path.Combine(past, name), many.ToArray());
+                string book = Path.Combine(dir, "partidas.json"); Config off = new Config(); off.Repair(); off.GameMode = false; using (Monitor m = new Monitor(new Board(), new FakeGpu(), null, off, book)) { m.Start(); for (int i = 0; i < 60 && !File.Exists(book); i++) Thread.Sleep(50); }
+                List<Session> back = Session.Load(book); Check("partida cortada por uma queda é recuperada", back.Count == 1 && back[0].Cut && back[0].Id == "battlefield-6" && back[0].Seconds > 200 && Math.Abs(back[0].Fps - 60) < .1 && Recorder.Lost(past) == null);
+
+                Func<string, Found> who = delegate(string p) { return p.EndsWith("vodka.exe") ? new Found("GTA VI", "t") : p.EndsWith("bf6.exe") ? new Found("Battlefield 6", "t") : null; }; List<Failures.Raw> raw = new List<Failures.Raw>(); DateTime a = start;
+                raw.Add(Raw("Microsoft-Windows-WER-SystemErrorReporting", a, "0x00000113 (0x19, 0x2, 0x10de, 0x28a1)")); raw.Add(Raw("Microsoft-Windows-Kernel-Power", a.AddSeconds(-20), "275")); raw.Add(Raw("Microsoft-Windows-Kernel-Power", a.AddHours(-5), "0"));
+                for (int i = 0; i < 12; i++) raw.Add(Raw("nvlddmkm", a.AddHours(1).AddSeconds(i * .4), "")); raw.Add(Raw("Application Error", a.AddHours(1).AddSeconds(3), "bf6.exe", "", "", "", "", "", "c0000005", "", "", "", @"C:\B\bf6.exe"));
+                raw.Add(Raw("disk", a.AddHours(2), @"\Device\Harddisk2\DR2")); raw.Add(Raw("Ntfs", a.AddHours(2).AddSeconds(2), "F:", "x")); raw.Add(Raw("Application Error", a.AddHours(2).AddSeconds(1), "vodka-launcher.exe", "", "", "", "", "", "c0000006", "", "", "", @"F:\G\vodka-launcher.exe"));
+                raw.Add(Raw("Application Error", a.AddHours(3), "notepad.exe", "", "", "", "", "", "c0000005", "", "", "", @"C:\Windows\notepad.exe")); raw.Add(Raw("Application Hang", a.AddHours(4), "vodka.exe", "", "", "", "", @"F:\G\vodka.exe"));
+                List<Failure> f = Failures.Group(raw, who); string kinds = ""; foreach (Failure x in f) kinds += x.Kind + " "; Check("muitas linhas do Windows viram um evento cada (" + kinds.Trim() + ")", kinds == "black blue driver disk game ");
+                Check("tela azul de vídeo é reconhecida e explicada", f[1].Code == "0x113" && f[1].Graphics && f[1].Text.Contains("placa de vídeo")); Check("driver que levou o jogo junto é um evento só", f[2].Name == "Battlefield 6" && f[2].Text.Contains("fechou junto")); Check("disco externo culpado, com letra e jogo", f[3].Code == "F:" && f[3].Name == "GTA VI"); Check("jogo travado", f[4].Title == "GTA VI travou");
+                Check("falhas sem ajuste contam contra a placa, não contra o undervolt", Failures.Stock(f, 7, a.AddDays(1)) == 2 && Failures.Stock(f, 7, a.AddDays(30)) == 0); f[2].Offset = 60; Check("falha com undervolt é separada", Failures.Stock(f, 7, a.AddDays(1)) == 1);
+                string all = Path.Combine(dir, "falhas.json"); List<Failure> real = Failures.Update(all, past, who); int again = Failures.Update(all, past, who).Count; log.Add("      falhas reais dos últimos 60 dias neste notebook: " + real.Count); Check("ler de novo não repete nada", again == 0 && Failures.Load(all).Count == real.Count);
+                Dictionary<string, GameInfo> info = new Dictionary<string, GameInfo>(); List<Session> ses = new List<Session>(); List<Failure> bad = new List<Failure>(); for (int i = 0; i < 3; i++) { bad.Add(f[1]); bad.Add(f[3]); }
+                List<Insight> says = Insights.Find(bad, ses, null, null, info, a.AddDays(1)); Check("aponta a placa instável e o disco, nessa ordem", says.Count == 2 && says[0].Title.Contains("3 vezes") && says[1].Title.Contains("F:")); Check("sem dados não inventa conclusão", Insights.Find(new List<Failure>(), ses, null, null, info, a).Count == 0);
+                List<Moment> mix = new List<Moment>(); for (int i = 0; i < 400; i++) { Moment m = new Moment(); m.Fps = 60; m.CpuTemp = 95; bool low = i < 200; m.FreeGb = low ? 1 : 3; m.Stutters = low ? .5 : .1; m.GpuTemp = low ? 84 : 70; m.CpuMhz = low ? 2900 : 3300; mix.Add(m); } Dictionary<string, List<Moment>> md = new Dictionary<string, List<Moment>>(); md["x"] = mix; Session one = new Session(); one.Id = "x"; one.Name = "X"; ses.Add(one);
+                says = Insights.Find(new List<Failure>(), ses, md, null, info, a); Check("percebe RAM baixa com engasgos e placa quente com CPU lenta", says.Exists(delegate(Insight x) { return x.Title.Contains("pouca RAM"); }) && says.Exists(delegate(Insight x) { return x.Title.Contains("Placa fria"); }));
+            }
+            finally { Wipe(dir); }
+        }
+
+        /// Plays a game where holding the graphics chip changes the frames by "gain", under noise and slow changes of scene.
+        static Learner.Notes Try(double gain, int seed)
+        {
+            Learner l = new Learner(null); l.Begin("x"); Random r = new Random(seed); bool held = true; double scene = 60; for (int t = 0; t < 90 * 90 && l.Of("x").Verdict == null; t++) { scene += (60 - scene) * .004 + (r.NextDouble() - .5) * 1.2; held = l.Allow(scene * (held ? 1 + gain : 1) * (1 + (r.NextDouble() - .5) * .1), true, 1); } return l.Of("x");
+        }
+        static void Learning()
+        {
+            int right = 0, wrong = 0, none = 0; for (int i = 0; i < 40; i++) { string v = Try(.05, i).Verdict; if (v == "yes") right++; else if (v == "no") wrong++; } Check("aprende que ajuda quando rende 5% (" + right + " de 40, " + wrong + " ao contrário)", right >= 34 && wrong == 0);
+            right = wrong = 0; for (int i = 0; i < 40; i++) { string v = Try(-.05, i).Verdict; if (v == "no") right++; else if (v == "yes") wrong++; } Check("aprende que atrapalha quando custa 5% (" + right + " de 40)", right >= 34 && wrong == 0);
+            for (int i = 0; i < 60; i++) { string v = Try(0, i).Verdict; if (v == "yes" || v == "no") none++; } Check("sem diferença real, quase nunca se engana (" + none + " de 60)", none <= 4);
+            Balancer b = new Balancer(); double low; int cap = Play(b, "auto", 1200, true, 300, 0, out low); b.Pause(); Stats s = new Stats(); s.CpuHot = true; s.GpuMhz = 2100; s.GpuUse = 57; Check("volta ao mesmo ponto na comparação seguinte", b.Cap == 0 && b.Step(s, "auto", 1) == cap);
+            Check("undervolt novo começa mais baixo e sobe com horas limpas", Tuner.Probation(105, 0) == 75 && Tuner.Probation(105, 5 * 3600) == 90 && Tuner.Probation(105, 11 * 3600) == 105 && Tuner.Probation(0, 0) == 0 && Tuner.Probation(30, 0) == 15); Check("só vale se o consumo cair de verdade", Tuner.Worth(52, 51, 45) && !Tuner.Worth(52, 48, 47) && !Tuner.Worth(52, 52, 51.5) && !Tuner.Worth(-1, 52, 45));
+            Config c = Config.Parse("{\"GpuOffset\":120,\"GpuBad\":90}"); Check("nunca volta ao valor que já falhou", c.GpuOffset == 60); c = Config.Parse("{\"StartTs\":true,\"Profiles\":{\"vodka.exe\":{\"Name\":\"GTA VI\",\"Focus\":\"cpu\"},\"bf6.exe\":{\"Name\":\"Battlefield 6\"}}}"); Check("perfis antigos continuam valendo", c.Game("gta-vi").Focus == "cpu" && c.Game("battlefield-6") != null && c.Profiles.Count == 2 && !c.StartTs && c.Thermostat && c.Ceiling == 95);
+            using (Frames f = new Frames()) { long at = 1; for (int i = 0; i < 300; i++) f.Add(at += i % 60 == 59 ? 900000 : 166667); Check("conta engasgos e guarda o pior quadro (" + f.Stutters + ")", f.Stutters == 5 && Math.Abs(f.Worst() - 90) < .1 && f.Worst() == 0); f.Follow(1); at = 1; for (int i = 0; i < 300; i++) f.Add(at += 330000); Check("30 FPS estável não é engasgo", f.Stutters == 0); }
+        }
+        static void Performance()
+        {
+            Stats s = new Stats();
+            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder);
+            try
+            {
+                string ini = Path.Combine(folder, "ThrottleStop.ini"), exe = Path.Combine(folder, "ThrottleStop.exe"); Check("sem ini o teto é 100", ThrottleStop.Ceiling(exe) == 100);
+                File.WriteAllText(ini, "[ThrottleStop]\r\nProfile=1\r\nPROCHOT_Offset0=0x5\r\nPROCHOT_Offset1=0xA\r\nPROCHOT_Activate=1\r\n"); Check("teto do perfil salvo no TS", ThrottleStop.Ceiling(exe) == 90);
+                File.WriteAllText(ini, "Profile=0\r\nPROCHOT_Offset0=lixo\r\n"); Check("ini estranho não derruba", ThrottleStop.Ceiling(exe) == 100);
+                string book = Path.Combine(folder, "novas.json"); Config off = new Config(); off.GameMode = false;
+                using (Monitor m = new Monitor(new Board(), new FakeGpu(), null, off, book))
+                {
+                    m.Begin(1, @"Z:\curto.exe", new Found("Curto", "teste")); m.Current.Add(s, 60); m.End(); Check("partida curta não é guardada", !File.Exists(book));
+                    s.CpuTemp = 88; for (int i = 0; i < 65; i++) { m.Begin(1, @"Z:\j" + i + ".exe", new Found("J", "teste")); m.Current.Add(s, 150); m.End(); }
+                }
+                { List<Session> back = Session.Load(book); Check("partidas guardadas e lidas, a mais nova primeiro", back.Count == 65 && back[0].Game == "j64.exe" && back[0].Id == "j" && back[0].Seconds == 150 && back[0].CpuTemp == 88); GameInfo j = Shelf.Read(Path.Combine(folder, "jogos.json"))["j"]; Check("jogo soma partidas de programas diferentes", j.Matches == 65); }
+                string kept = Path.Combine(folder, "partidas.json"); File.WriteAllText(kept, "{lixo"); using (Monitor m = new Monitor(new Board(), new FakeGpu(), null, new Config(), kept)) Check("histórico corrompido não derruba e é guardado", Session.Load(kept).Count == 0 && File.Exists(kept + ".invalido"));
+            }
+            finally { Wipe(folder); }
+            foreach (int saved in new int[] { 2, 3, 0 })
+            {
+                Board board = new Board(); board.Saved = saved; Config g = new Config(); g.StartTs = false; string place = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(place); string none = Path.Combine(place, "p.json");
+                using (Monitor m = new Monitor(board, new FakeGpu(), null, g, none)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.End(); m.End(); }
+                Check("modo salvo " + saved + ": liga desempenho e desfaz só o que mudou", string.Join(",", board.Modes) == (saved == 2 ? "2" : "2," + saved));
+                board.Modes.Clear(); g.GameMode = false; using (Monitor m = new Monitor(board, new FakeGpu(), null, g, none)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.End(); } Check("modo salvo " + saved + ": desligado não mexe em nada", board.Modes.Count == 0); Wipe(place);
+            }
+            Check("comando de desempenho = 02 00 00 19", BitConverter.ToString(Firmware.ModeWord(2)) == "02-00-00-19");
+            s = new Stats(); s.Game = "x.exe"; s.GpuUse = 92; s.GpuMhz = 1125; s.GpuSpare = s.CpuHot = true; Check("92% de uso com clock reduzido não engana: é a CPU", s.Limit() == "cpu" && s.Detail().Contains("1,1 GHz")); s.CpuHot = false; Check("sobrando sem CPU quente não acusa a CPU", s.Limit() == "" && s.Headline() == "A placa de vídeo está sobrando");
+            s = new Stats(); s.Game = "x.exe"; s.GpuUse = 99; s.GpuHot = true; Check("diz quando a GPU é o limite", s.Headline().StartsWith("A placa de vídeo é o limite") && s.Detail().Contains("calor"));
+            s.GpuUse = 60; s.CpuHot = true; Check("diz quando a CPU é o limite", s.Headline().StartsWith("O processador é o limite")); s.CpuHot = false; Check("não culpa a CPU sem prova", s.Headline() == "A placa de vídeo está sobrando");
+            s.FreeGb = 1; Check("avisa RAM baixa", s.Detail().Contains("1,0 GB de RAM")); Check("sem jogo não acusa ninguém", new Stats().Headline() == "Nenhum jogo aberto");
+            Session q = new Session(); s.CpuTemp = 90; s.GpuUse = 99; q.Add(s, 1); s.CpuTemp = 80; s.GpuUse = 50; q.Add(s, 1); s.CpuTemp = -1; q.Add(s, 1); Check("médias ignoram leituras ausentes", q.CpuTemp == 85 && Math.Abs(q.GpuLimit - 1 / 3.0) < 1e-9 && q.Seconds == 3);
+            s.Usual = new int[] { 167, 200 }; Stats r = Stats.Parse(s.Json()); Check("leituras vão e voltam", r.Game == "x.exe" && r.Usual.Length == 2 && r.Usual[1] == 200 && r.FreeGb == 1);
+            using (Link a = new Link("Cerne.Teste2", true)) using (Link b = new Link("Cerne.Teste2", false)) { Config c = new Config(); c.Repair(); c.Games.Add("meu.exe"); a.Write(c, false); a.Stats = s; b.Watching = true; Check("leituras e configuração não se misturam na memória", b.Stats.Game == "x.exe" && b.Read().Games[0] == "meu.exe" && a.Watching && a.Changed.WaitOne(0)); }
+            System.Xml.XmlDocument x = new System.Xml.XmlDocument(); x.LoadXml(Setup.TaskXml(@"C:\A & B\ThrottleStop.exe", "--gpu", "S-1-5-21")); Check("tarefa é XML válido", x.InnerText.Contains(@"C:\A & B\ThrottleStop.exe") && x.GetElementsByTagName("Arguments")[0].InnerText == "--gpu");
+            Check("preparar recusa outro programa", ThrottleStop.Install(@"C:\Windows\notepad.exe") == 2 && ThrottleStop.Install(null) == 2 && Setup.Prepare(@"C:\Windows\notepad.exe") == 2);
+        }
+
+        static void Cooling()
+        {
+            Check("ventoinhas no máximo = 01 00 00 01, automático = 00 00 00 01", BitConverter.ToString(Firmware.FanWord(true)) == "01-00-00-01" && BitConverter.ToString(Firmware.FanWord(false)) == "00-00-00-01");
+            byte[] tach = new byte[8]; tach[2] = 1; tach[3] = 80; Check("rotação sai do tempo entre dois pulsos", Firmware.Rpm(tach, 2) == 6417 && Firmware.Rpm(tach, 4) == 0);
+            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); string book = Path.Combine(folder, "p.json"); try
+            {
+                Board b = new Board(); Config c = new Config(); c.StartTs = false; c.Calm = false; c.FanMode = 1; using (Monitor m = new Monitor(b, new FakeGpu(), null, c, book)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); bool on = b.Max; m.End(); Check("máximo nos jogos liga e desliga com o jogo", on && !b.Max); }
+                c.FanMode = 0; b = new Board(); b.Max = true; using (Monitor m = new Monitor(b, new FakeGpu(), null, c, book)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.End(); Check("no automático não manda nada às ventoinhas", b.Max); }
+                Config k = new Config(); k.GameMode = false; k.FanMode = 2; k.Charge = 80; b = new Board(); Stats last = null; using (Monitor m = new Monitor(b, new FakeGpu(), null, k, book)) { m.Glance = delegate(Config x, Stats y) { last = y; }; m.Start(); for (int i = 0; i < 60 && last == null; i++) Thread.Sleep(50); bool max = b.Max; Check("limite de carga é gravado uma vez e lido de volta", b.Limit == 80 && last != null && last.Charge == 80); Check("painel recebe o que está em vigor (" + (last == null ? "nada" : last.Mode + ", " + last.Fans + ", " + last.FanCpu) + ")", last != null && last.Mode == 2 && last.Fans == 1 && last.FanCpu == 3000 && (last.GpuTemp < 0 || last.Game != null) && max); last = null; b.Saved = 0; m.Seen = true; for (int i = 0; i < 80 && (last == null || last.Mode != 0); i++) Thread.Sleep(50); Check("tecla Fn que troca o modo aparece no painel", last != null && last.Mode == 0); }
+                Check("ao sair, as ventoinhas voltam ao automático", !b.Max);
+                Config s = new Config(); s.StartTs = false; s.Calm = false; s.GpuOffset = 90; s.GpuClean = 99999; s.Steady = true; s.Remember("x", "X"); FakeGpu g = new FakeGpu(); g.On = true; Stats r = new Stats(); r.GpuUse = 99;
+                using (Monitor m = new Monitor(new Board(), g, null, s, book)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.Drive(r, true, 3); Check("modo estabilidade: 1500 MHz e nenhum undervolt", g.Limit == 1500 && g.Shift == 0 && !m.Interrupted); r.Cap = 1500; m.Drive(r, true, 3); Check("e a tela diz por quê", r.Held == 1500); m.End(); Check("fechou o jogo, a placa volta ao original", g.Limit == 0); }
+                s.Steady = false; s.Game("x").MaxClock = 1650; r = new Stats(); r.GpuUse = 99; using (Monitor m = new Monitor(new Board(), g, null, s, book)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.Drive(r, true, 3); Check("clock máximo do jogo vale junto com o undervolt", g.Limit == 1650 && g.Shift == 90); m.End(); }
+            }
+            finally { Wipe(folder); }
+            Config bad = Config.Parse("{\"FanMode\":8,\"Charge\":33}"); Check("ventoinha e carga fora da lista são recusadas", bad.FanMode == 0 && bad.Charge == -1 && bad.Strip);
+            Config a = new Config(); a.Repair(); Stats t = new Stats(); t.Mode = 2; t.CpuTemp = 95; t.Thermo = "holding"; t.ClockLimit = 3250; t.Game = "x"; t.Name = "GTA VI"; t.GpuTemp = 71; t.Cap = 1695; t.Fans = 1; t.Charge = 0; List<Active> l = Active.List(a, t);
+            Check("barra de tarefas diz o que está em vigor", l.Count == 5 && l[0].Value == "Desempenho" && l[0].Note == "GTA VI" && l[1].Note == "CPU até 3,25 GHz" && l[1].Warm && l[2].Note == "Placa até 1695 MHz" && l[3].Value == "Máximo" && l[4].Value == "100%");
+            t = new Stats(); t.CpuTemp = 50; l = Active.List(a, t); Check("sem jogo a placa fica em repouso", l[2].Value == "Repouso" && l[0].Note == "Sem jogo" && l[4].Value == "–"); using (System.Drawing.Bitmap p = Strip.Draw(l, 436, 48, false, false)) Check("fundo do painel é transparente, texto não", p.GetPixel(430, 24).A <= 2 && p.GetPixel(123, 24).A > 200);
+        }
+
+        static Failure Fall(DateTime t, string kind, int temp) { Failure f = new Failure(); f.Time = Store.Stamp(t); f.Kind = kind; f.Code = kind == "blue" ? "0x113" : ""; f.GpuTemp = temp; f.Title = f.Text = ""; return f; }
+        static Change Turn(DateTime t, string kind, string value, string text) { Change c = new Change(); c.Time = Store.Stamp(t); c.Kind = kind; c.Value = value; c.Text = text; return c; }
+        static void Diagnosing()
+        {
+            Check("sorte e azar: contas conferem", Math.Abs(Diagnosis.AtMost(0, 3, .5) - .125) < 1e-9 && Math.Abs(Diagnosis.AtLeast(3, 3, .5) - .125) < 1e-9 && Math.Abs(Diagnosis.AtMost(2, 4, .5) - .6875) < 1e-9);
+            Check("poucas horas limpas não provam nada", Diagnosis.Compare(70, 5, 20, 0) == null); Check("muitas horas limpas provam", Diagnosis.Compare(70, 5, 60, 0) == "better"); Check("quedas demais depois da mudança: piorou", Diagnosis.Compare(70, 1, 20, 6) == "worse"); double need = Diagnosis.Enough(70, 5); Check("horas pedidas batem com a conta (" + need.ToString("0.0") + ")", Diagnosis.Compare(70, 5, need + 1, 0) == "better" && Diagnosis.Compare(70, 5, need - 2, 0) == null);
+            DateTime now = new DateTime(2026, 12, 25, 18, 0, 0); Dictionary<string, Day> days = new Dictionary<string, Day>(); for (int i = 7; i <= 25; i++) { Day d = new Day(); d.Seconds = 14400; d.Warm = i == 25 ? 12600 : 2900; d.Hot = i == 25 ? 6100 : 0; days["2026-12-" + i.ToString("00")] = d; }
+            List<Failure> f = new List<Failure>(); foreach (int m in new int[] { 0, 5, 10 }) f.Add(Fall(new DateTime(2026, 12, 12, 22, 42, 0).AddMinutes(m), "blue", 80)); f.Add(Fall(new DateTime(2026, 12, 25, 17, 30, 0), "blue", 85)); f.Add(Fall(new DateTime(2026, 12, 20, 10, 0, 0), "game", 0)); List<Change> c = new List<Change>(); c.Add(Turn(new DateTime(2026, 12, 3, 23, 0, 0), "driver", "621.47", "Driver da NVIDIA 621.47")); c.Add(Turn(new DateTime(2026, 12, 4, 1, 0, 0), "windows", "26300.1", "Windows 26300.1"));
+            Diagnosis r = Diagnosis.Make(f, days, c, now); Check("conta só falhas da placa e junta as que vêm em sequência (" + r.Falls + " em " + r.Episodes + ")", r.Falls == 4 && r.Episodes == 2); Check("horas de jogo somadas (" + r.Hours.ToString("0.0") + ")", r.Hours > 74 && r.Hours < 76.1);
+            Check("sem ajuste, o undervolt está descartado", r.Clues.Exists(delegate(Clue x) { return x.Sure == "Descartado"; })); Check("driver e Windows juntos: não culpa um só", r.Clues.Exists(delegate(Clue x) { return x.Sure == "Suspeita" && x.Text.Contains("chegaram juntos"); })); Check("uma queda quente em quatro não culpa o calor", r.Clues.Exists(delegate(Clue x) { return x.Title == "O calor" && x.Sure == "Sem prova"; })); Check("percebe que a placa está mais quente que o normal", r.Clues.Exists(delegate(Clue x) { return x.Title.Contains("mais quente"); })); Check("mudanças do mesmo dia são um período só", r.Periods.Count == 1 && r.Periods[0].Falls == 2);
+            foreach (Failure x in f) if (x.Kind == "blue") x.GpuTemp = 88; r = Diagnosis.Make(f, days, c, now); Check("todas quentes: aí o calor vira suspeita", r.Clues.Exists(delegate(Clue x) { return x.Title == "O calor" && x.Sure == "Suspeita"; })); f[3].Steady = true; f[3].Offset = 30; r = Diagnosis.Make(f, days, c, now); Check("queda com undervolt e queda no modo estabilidade mudam o diagnóstico", r.Clues.Exists(delegate(Clue x) { return x.Title == "O undervolt"; }) && r.Clues.Exists(delegate(Clue x) { return x.Title.Contains("própria placa"); }));
+            r = Diagnosis.Make(new List<Failure>(), new Dictionary<string, Day>(), new List<Change>(), now); Check("sem dados não acusa nada", r.Clues.Count == 0 && r.Periods.Count == 0 && r.Need == 0);
+            List<Change> l = new List<Change>(); bool a = Changes.Note(l, "steady", "0", "0", now, "x"), b = Changes.Note(l, "steady", "1", "0", now, "ligado"), again = Changes.Note(l, "steady", "1", "0", now.AddHours(1), "ligado"), off = Changes.Note(l, "steady", "0", "0", now.AddHours(2), "desligado"); Check("anota só quando muda", !a && b && !again && off && l.Count == 2); Check("versão do driver como as pessoas conhecem", Changes.Short("32.0.16.2147") == "621.47");
+            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); try
+            {
+                string log1 = Path.Combine(folder, "2026-12-25.txt"); List<string> rows = new List<string>(); rows.Add("DATE TIME MULTI C0% CKMOD CPU GPU"); for (int i = 0; i < 120; i++) rows.Add(now.AddSeconds(i - 120).ToString("yyyy-MM-dd  HH:mm:ss") + "  30.00   57.0   100.0  2994   95  1785   " + (i < 60 ? 80 : 88) + "   1.0500  32.0  extra coluna"); File.WriteAllLines(log1, rows.ToArray()); List<string> dirs = new List<string>(); dirs.Add(folder); string uso = Path.Combine(folder, "uso.json"); Usage u = Usage.Update(uso, dirs); Day d; u.Days.TryGetValue("2026-12-25", out d);
+                Check("lê o registro do ThrottleStop (" + (d == null ? "nada" : d.Seconds + " s, " + d.Warm + " quentes, " + d.Hot + " no limite") + ")", d != null && d.Seconds == 120 && d.Warm == 60 && d.Hot == 60 && d.Top == 88); Usage.Reading near; Check("acha a leitura logo antes de uma queda", Usage.Near(dirs, now.AddSeconds(30), out near) && near.Temp == 88 && near.Mhz == 1785 && !Usage.Near(dirs, now.AddMinutes(10), out near));
+                string dump = Path.Combine(folder, "a.mdmp"); using (BinaryWriter w = new BinaryWriter(File.Create(dump))) { w.Write(0x504D444Du); w.Write(0u); w.Write(2u); w.Write(32u); w.Write(new byte[16]); w.Write(6u); w.Write(0u); w.Write(56u); w.Write(4u); w.Write(0u); w.Write(80u); w.Write(1u); w.Write(0u); w.Write(0x887a0005u); w.Write(new byte[12]); w.Write(1u); w.Write(new byte[20]); w.Write(120u); w.Write(new byte[12]); byte[] n = System.Text.Encoding.Unicode.GetBytes(@"C:\J\bf6.exe"); w.Write(n.Length); w.Write(n); } string exe, code; Check("lê programa e erro de um arquivo de queda", Dump.Read(dump, out exe, out code) && exe.EndsWith("bf6.exe") && code == "887a0005"); File.WriteAllText(dump, "lixo"); Check("arquivo estranho não derruba", !Dump.Read(dump, out exe, out code));
+            }
+            finally { Wipe(folder); }
+        }
+
+        static void All()
+        {
+            Check("só o modelo testado recebe comandos do firmware", Machine.Supports("GIGABYTE", "G5 MF") && Machine.Supports("Gigabyte ", "g5 mf") && !Machine.Supports("GIGABYTE", "G5 KF") && !Machine.Supports("CLEVO", "G5 MF") && !Machine.Supports("", "") && !Machine.Supports(null, null));
+            Check("pacote vermelho zona única = F0007F00", Firmware.Pack(6, 0, new Rgb(1, 0, 0)) == 0xF0007F00);
+            Check("pacote verde zona 1 = F100007F", Firmware.Pack(6, 1, new Rgb(0, 1, 0)) == 0xF100007F);
+            Check("pacote azul zona 2 = F27F0000", Firmware.Pack(6, 2, new Rgb(0, 0, 1)) == 0xF27F0000);
+            Check("pacote branco 3 zonas = F0C8FFFF", Firmware.Pack(2, 0, new Rgb(1, 1, 1)) == 0xF0C8FFFF);
+            Rgb c; double h, s, v;
+            Check("hex ida e volta", Rgb.TryHex("#12AB9F", out c) && c.Hex() == "#12AB9F");
+            Check("hex inválido recusado", !Rgb.TryHex("#12AB", out c) && !Rgb.TryHex("zzzzzz", out c) && !Rgb.TryHex(null, out c));
+            Rgb.TryHex("#3366CC", out c); c.ToHsv(out h, out s, out v); Check("hsv ida e volta", Rgb.Hsv(h, s, v).Hex() == "#3366CC");
+
+            foreach (EffectInfo e in EffectInfo.All)
+                foreach (int zones in new int[] { 1, 3 })
+                {
+                    Config cfg = new Config(); cfg.Repair(); Renderer r = new Renderer(1); Inputs input = new Inputs(); bool bounded = true; double jump = 0;
+                    Rgb[] prev = null; HashSet<string> seen = new HashSet<string>();
+                    for (int i = 0; i < 2000; i++)
+                    {
+                        input.Key = (i % 100) / 100.0; input.Presses = i / 10; input.Audio = (i % 50) / 50.0; input.Cpu = input.Heat = i / 2000.0; input.Screen[zones == 1 ? 1 : i % 3] = Rgb.Hsv(i / 400.0, 1, 1);
+                        Rgb[] f = r.Frame(e.Id, cfg.For(e.Id), input, .05, zones);
+                        foreach (Rgb x in f) if (!(x.R >= 0 && x.R <= 1.000001 && x.G >= 0 && x.G <= 1.000001 && x.B >= 0 && x.B <= 1.000001)) bounded = false;
+                        seen.Add(f[0].Hex());
+                        if (prev != null) jump = Math.Max(jump, Math.Abs(f[0].R - prev[0].R) + Math.Abs(f[0].G - prev[0].G) + Math.Abs(f[0].B - prev[0].B));
+                        prev = f;
+                    }
+                    Check(e.Id + "/" + zones + " dentro dos limites", bounded);
+                    if (e.Id == "storm") Check("storm/" + zones + " tem raios e volta ao fundo", seen.Contains(e.Defaults[1]) && seen.Contains(e.Defaults[0]));
+                    else Check(e.Id + "/" + zones + (e.Id == "static" ? " parado" : " se move"), e.Id == "static" ? seen.Count == 1 : seen.Count > 20);
+                    if (e.Id == "wave" || e.Id == "palette" || e.Id == "aurora" || e.Id == "breath") Check(e.Id + "/" + zones + " sem saltos", jump < .2);
+                }
+            {
+                Config cfg = new Config(); cfg.Repair(); Rgb[] f = new Renderer(1).Frame("wave", cfg.For("wave"), new Inputs(), .05, 3);
+                Check("onda em 3 zonas tem 3 cores", f[0].Hex() != f[1].Hex() && f[1].Hex() != f[2].Hex());
+            }
+
+            string file = Path.GetTempFileName();
+            try
+            {
+                Config a = new Config(); a.Effect = "breath"; a.Fps = 8; a.For("breath").Colors.Clear(); a.For("breath").Colors.Add("#010203"); File.WriteAllText(file, a.Json());
+                Config b = Config.Load(file); Check("configuração salva e lida", b.Effect == "breath" && b.Fps == 8 && b.For("breath").Colors.Count == 1 && b.For("breath").Colors[0] == "#010203");
+                File.WriteAllText(file, "{lixo"); Check("configuração corrompida não derruba", Config.Load(file).Effect == "wave");
+                File.WriteAllText(file, "{\"Effect\":\"nada\",\"Fps\":900,\"Effects\":{\"typing\":{\"Colors\":[\"x\"],\"Speed\":-5}}}");
+                b = Config.Load(file); Check("valores inválidos corrigidos", b.Effect == "wave" && b.Fps == 30 && b.For("typing").Colors.Count == 2 && b.For("typing").Speed == 0);
+            }
+            finally { File.Delete(file); if (File.Exists(file + ".invalido")) File.Delete(file + ".invalido"); }
+
+            Fake fake = new Fake(); Config k = new Config(); k.Effect = "static"; k.Fps = 30; k.Repair(); Engine n = new Engine(fake, new Sensors(), k); n.Start(); Thread.Sleep(1200);
+            Check("cor fixa não repete envios (" + fake.Calls + ")", fake.Calls <= 14);
+            int before = fake.Calls; k.Effect = "wave"; n.Apply(k); Thread.Sleep(1500); int rate = fake.Calls - before;
+            Check("onda respeita o limite de quadros (" + rate + " em 1,5 s)", rate > 20 && rate <= 50);
+            k.On = false; n.Apply(k); Thread.Sleep(900); uint lastWord; lock (fake.Words) lastWord = fake.Words[fake.Words.Count - 1]; Check("desligar apaga", lastWord == 0xF0000000);
+            n.Dispose();
+            Fake bad = new Fake(); bad.Accept = false; k.On = true; n = new Engine(bad, new Sensors(), k); n.Start(); Thread.Sleep(1500);
+            Check("falha é informada e os envios diminuem (" + bad.Calls + ")", n.Failure != null && bad.Calls <= 14); n.Dispose();
+
+            using (Link host = new Link("Cerne.Teste", true)) using (Link window = new Link("Cerne.Teste", false))
+            {
+                Config w = new Config(); w.Repair(); w.Effect = "aurora"; w.For("aurora").Colors[0] = "#ABCDEF"; int version = window.Write(w, true);
+                Check("janela -> núcleo: aviso, versão e configuração", host.Changed.WaitOne(0) && host.Version == version && host.Read().Effect == "aurora" && host.Read().For("aurora").Colors[0] == "#ABCDEF");
+                host.Error = "Falhou é ç"; host.WriteColors(new Rgb[] { new Rgb(1, 0, 0), new Rgb(0, 1, 0), new Rgb(0, 0, 1) });
+                Check("núcleo -> janela: erro e cores", window.Error == "Falhou é ç" && window.ReadColors()[1].Hex() == "#00FF00"); host.Error = null; Check("erro some quando resolve", window.Error == null);
+            }
+            Performance(); Graphics(); Cooling(); Diagnosing(); Shelves(); Heat(); Remembering(); Learning();
+            Check("distância entre cores", Engine.Distance(0xF0007F00, 0xF0007D01) == 2 && Engine.Distance(0xF07F0000, 0xF0000000) == 127);
+            Fake lv = new Fake(); Config lc = new Config(); lc.Repair(); lc.Effect = "static"; lc.Fps = 30; Engine le = new Engine(lv, new Sensors(), lc); le.Start(); Thread.Sleep(300); lc.Level = 2; le.Apply(lc); Thread.Sleep(300); le.Dispose();
+            Check("brilho geral enviado só quando muda (" + string.Join(",", lv.Levels) + ")", string.Join(",", lv.Levels) == "4,2");
+            bool playing = false; foreach (System.Diagnostics.Process p in System.Diagnostics.Process.GetProcesses()) using (p) playing |= Library.Identify(ThrottleStop.PathOf(p.Id), null, null) != null;
+            if (playing) log.Add("PULADO os 6 testes que simulam teclas: há um jogo aberto"); else { Keys("typing"); Keys("keys"); }
+            Sensors live = new Sensors(); foreach (string id in new string[] { "audio", "screen", "cpu" }) { Inputs i = null; for (int j = 0; j < 4; j++) { i = live.Read(id, .6, 1); Thread.Sleep(60); }
+                log.Add("      leitura " + id + ": audio " + i.Audio.ToString("0.00") + " cpu " + i.Cpu.ToString("0.00") + " tela " + i.Screen[1].Hex()); }
+        }
+    }
+}

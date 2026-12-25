@@ -1,0 +1,22 @@
+name: Relato de compatibilidade
+description: Conte como o Cerne se saiu no seu computador
+labels: [compatibilidade]
+body:
+  - type: input
+    id: modelo
+    attributes: { label: Fabricante e modelo, placeholder: "Gigabyte G5 KF" }
+    validations: { required: true }
+  - type: input
+    id: pecas
+    attributes: { label: Processador e placa de vídeo }
+    validations: { required: true }
+  - type: input
+    id: windows
+    attributes: { label: Versão do Windows }
+  - type: textarea
+    id: resultado
+    attributes: { label: O que funcionou e o que não funcionou }
+    validations: { required: true }
+  - type: input
+    id: antivirus
+    attributes: { label: Antivírus e nome do alerta, se houve }
