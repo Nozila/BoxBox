@@ -10,6 +10,8 @@ marca/prancha.*
 # Dados que o Cerne grava
 cerne.json
 conversa.json
+chave.dat
+voz/
 partidas.json
 jogos.json
 falhas.json

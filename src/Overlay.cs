@@ -37,7 +37,7 @@ namespace Cerne
         public void Check(bool fresh)
         {
             if (disposed) return; Config c; Stats s; int g, id; lock (gate) { c = config; s = stats; g = game; } IntPtr w = GetForegroundWindow(); Box b = new Box(); GetWindowThreadProcessId(w, out id); bool on = c != null && Wanted(c, s) && g != 0 && id == g && GetWindowRect(w, out b);
-            if (!on) { if (visible) { visible = false; ShowWindow(Handle, 0); } return; } if (visible && !fresh) return; string now = c.Overlay + "," + s.Test + s.Say; if (visible && s.Test == 0 && now == dress && c.Hud.Every > 1 && unchecked(Environment.TickCount - drawn) < c.Hud.Every * 1000 - 300) return; dress = now; drawn = Environment.TickCount;
+            if (!on) { if (visible) { visible = false; ShowWindow(Handle, 0); } return; } if (visible && !fresh) return; string now = c.Overlay + "," + s.Test + s.Say + s.Spoken; if (visible && s.Test == 0 && now == dress && c.Hud.Every > 1 && unchecked(Environment.TickCount - drawn) < c.Hud.Every * 1000 - 300) return; dress = now; drawn = Environment.TickCount;
             Rectangle screen = Screen.FromHandle(w).Bounds, area = Rectangle.Intersect(screen, Rectangle.FromLTRB(b.L, b.T, b.R, b.B)); if (area.Width < 300 || area.Height < 200) return; float k = Math.Max(.8f, screen.Height / 1080f);
             using (Bitmap p = Draw(c, s, k)) { Strip.Put(Handle, p, Place(c.Hud, area, p.Size, k)); }
             if (!visible) { visible = true; ShowWindow(Handle, 8); } SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13);
@@ -74,19 +74,26 @@ namespace Cerne
         }
         static string Note(Stats s) { return s.Test == 1 ? "Teste começa em 2 segundos" : s.Test == 2 ? "Gravando, faltam " + s.TestLeft + " s" : s.Test == 3 ? s.TestText : null; }
 
+        /// What the assistant is saying, broken to fit. A long answer is cut: the whole of it is in the conversation.
+        static List<string> Lines(string text, float wide, Skin skin, Hud h)
+        {
+            List<string> l = new List<string>(); if (string.IsNullOrEmpty(text)) return l; using (Bitmap one = new Bitmap(1, 1)) using (Graphics g = Graphics.FromImage(one)) using (Pens p = new Pens(g, skin, h)) foreach (string part in text.Split('\n')) { string now = ""; foreach (string w in part.Trim().Split(' ')) { string next = now == "" ? w : now + " " + w; if (now != "" && p.Wide(next, 13.5f, false) > wide) { l.Add(now); now = w; } else now = next; } if (now != "") l.Add(now); if (l.Count > 6) break; } if (l.Count > 6) { l.RemoveRange(6, l.Count - 6); l[5] = l[5].TrimEnd('.', ',') + "…"; } return l;
+        }
+
         static uint Pick(string own, uint usual) { Rgb c; return Rgb.TryHex(own, out c) ? Convert.ToUInt32(c.Hex().Substring(1), 16) : usual; }
         /// Level 1 is the frame rate alone, 2 is a slim bar that opens when something matters, 3 shows every monitor, 4 is what the user put together.
         public static Bitmap Draw(Config c, Stats s, float k)
         {
-            Hud h = c.Hud; k *= h.Scale / 100f; Skin skin = Palette.Get(c.Palette).Dark.With(Pick(h.Accent, 0), Pick(h.Cpu, 0), Pick(h.Gpu, 0)); int level = Math.Max(1, c.Overlay); string note = Note(s); bool own = level == Hud.Own, tell = !string.IsNullOrEmpty(s.Say) && (own ? h.Pieces.Contains("tip") : h.Tips && (level == 3 || level == 2 && s.SayKind > 0)), more = tell && !string.IsNullOrEmpty(s.SayMore); float bottom = (tell ? more ? 45 : 26 : 0) + (note != null ? 26 : 0), wide, high;
+            Hud h = c.Hud; k *= h.Scale / 100f; Skin skin = Palette.Get(c.Palette).Dark.With(Pick(h.Accent, 0), Pick(h.Cpu, 0), Pick(h.Gpu, 0)); int level = Math.Max(1, c.Overlay); string note = Note(s); bool own = level == Hud.Own, tell = !string.IsNullOrEmpty(s.Say) && (own ? h.Pieces.Contains("tip") : h.Tips && (level == 3 || level == 2 && s.SayKind > 0)), more = tell && !string.IsNullOrEmpty(s.SayMore); List<string> lines = Lines(s.Spoken, level == 3 ? 312 : level == 2 ? 374 : 250, skin, h); if (lines.Count > 0) { tell = more = false; } float spoken = lines.Count * 19 + (lines.Count > 0 ? 8 : 0), bottom = spoken + (tell ? more ? 45 : 26 : 0) + (note != null ? 26 : 0), wide, high;
             if (own) { using (Bitmap one = new Bitmap(1, 1)) using (Graphics g = Graphics.FromImage(one)) using (Pens p = new Pens(g, skin, h)) { SizeF z = Mine(p, c, s, k, false, bottom > 0 ? h.Short && h.Shape == 0 ? 250 : 300 : 0); wide = z.Width; high = z.Height + (bottom > 0 ? bottom + 4 : 0); } }
-            else { wide = level == 1 ? note == null ? 168 : 330 : level == 2 ? 418 : 356; high = level == 3 ? 306 + bottom + (tell || note != null ? 12 : 0) : 46 + (bottom > 0 ? bottom + 9 : 0); }
+            else { wide = level == 1 ? note == null ? 168 : 330 : level == 2 ? 418 : 356; high = level == 3 ? 306 + bottom + (bottom > 0 ? 12 : 0) : 46 + (bottom > 0 ? bottom + 9 : 0); }
             Bitmap b = new Bitmap((int)Math.Ceiling(wide * k), (int)Math.Ceiling(high * k), PixelFormat.Format32bppPArgb);
             using (Graphics q = Graphics.FromImage(b)) using (Pens p = new Pens(q, skin, h))
             {
                 q.ScaleTransform(k, k); q.SmoothingMode = SmoothingMode.AntiAlias; q.InterpolationMode = InterpolationMode.HighQualityBicubic; q.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; int solid = h.Back * 255 / 100;
                 RectangleF all = new RectangleF(.5f, .5f, wide - 1, high - 1); if (solid > 0) using (GraphicsPath f = Strip.Round(all, Math.Max(.5f, Math.Min(h.Round, high / 2 - 1)))) { using (LinearGradientBrush back = new LinearGradientBrush(new RectangleF(0, 0, wide, high), Color.FromArgb(solid, Of(skin.Card)), Color.FromArgb(solid, Of(skin.Body)), 90f)) q.FillPath(back, f); using (LinearGradientBrush edge = new LinearGradientBrush(new RectangleF(0, -1, wide, high + 2), Color.FromArgb(64 * solid / 255, 255, 255, 255), Color.FromArgb(14 * solid / 255, 255, 255, 255), 90f)) using (Pen line = new Pen(edge)) q.DrawPath(line, f); }
                 float y = own ? Mine(p, c, s, k, true, wide).Height - 5 : level == 3 ? Full(p, c, s, wide, k) : level == 2 ? Slim(p, c, s, wide, k) : Small(p, c, s, k);
+                if (lines.Count > 0) { using (SolidBrush bar = new SolidBrush(Of(skin.Accent))) using (GraphicsPath f = Strip.Round(new RectangleF(18, y + 2, 3, lines.Count * 19 - 4), 1.5f)) q.FillPath(bar, f); for (int i = 0; i < lines.Count; i++) p.Text(lines[i], 13.5f, false, p.White, 30, y + i * 19, wide - 40, -1); y += spoken; }
                 if (tell) { using (SolidBrush bar = new SolidBrush(Of(s.SayKind == 0 ? skin.Accent : skin.Hot))) using (GraphicsPath f = Strip.Round(new RectangleF(18, y + 2, 3, more ? 34 : 15), 1.5f)) q.FillPath(bar, f); p.Text(s.Say, 13.5f, true, p.White, 30, y, wide - 46, -1); if (more) p.Text(s.SayMore, 12.5f, false, p.Soft, 30, y + 19, wide - 44, -1); y += more ? 45 : 26; }
                 if (note != null) { using (SolidBrush dot = new SolidBrush(s.Test == 2 ? Of(skin.Bad) : Of(skin.Accent))) q.FillEllipse(dot, 18, y + 5, 8, 8); p.Text(note, 12.5f, true, p.White, 34, y, wide - 46, -1); }
             }

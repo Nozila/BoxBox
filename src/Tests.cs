@@ -7,7 +7,7 @@ using System.Threading;
 namespace Cerne
 {
     /// Cerne.exe --test report.txt : checks everything that does not need the real keyboard.
-    static class Tests
+    static partial class Tests
     {
         sealed class Fake : ILights
         {
@@ -26,7 +26,7 @@ namespace Cerne
         /// part: 0 everything, 1 to 5 pieces that do not depend on each other and can run at the same time.
         public static int Run(string report, int part)
         {
-            try { if (part < 2) { Timed(Engine_); foreach (Action a in new Action[] { Talking, Asking, Graphics, Diagnosing, Forecasting, Feeling, Shelves, Heat, Remembering, Learning }) Timed(a); } if (part == 0 || part == 2) Timed(Cooling); if (part == 0 || part == 2) Timed(Elsewhere); if (part == 0 || part == 3) Timed(Living); if (part == 0 || part == 4) Timed(All); if (part == 0 || part == 5) Timed(Performance); } catch (Exception e) { Check("exceção: " + e, false); }
+            try { if (part < 2) { Timed(Engine_); foreach (Action a in new Action[] { Talking, Asking, Shopping, Cooking, Hearing, Parcels, Thinking, Graphics, Diagnosing, Forecasting, Feeling, Shelves, Heat, Remembering, Learning }) Timed(a); } if (part == 0 || part == 2) Timed(Cooling); if (part == 0 || part == 2) Timed(Elsewhere); if (part == 0 || part == 3) Timed(Living); if (part == 0 || part == 4) Timed(All); if (part == 0 || part == 5) Timed(Performance); } catch (Exception e) { Check("exceção: " + e, false); }
             log.Add(failed == 0 ? "TUDO OK (" + log.Count + ")" : failed + " FALHA(S)");
             File.WriteAllLines(report, log.ToArray());
             return failed == 0 ? 0 : 1;

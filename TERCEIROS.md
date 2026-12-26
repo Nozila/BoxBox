@@ -18,6 +18,15 @@ Nada disto é copiado nem distribuído por este projeto. Cada item segue a licen
 | Ícones e capas que a Steam e os jogos já guardaram | Mostrar os seus jogos na tela |
 | Arquivos de configuração dos jogos | Mostrar os ajustes gráficos |
 
+## O que o Cerne baixa, só quando você clica
+
+| Item | Para quê | De onde |
+|---|---|---|
+| [Vosk](https://github.com/alphacep/vosk-api) 0.3.45 (Apache 2.0) | Reconhecer a fala no próprio computador | GitHub do projeto |
+| [Modelos do Vosk](https://alphacephei.com/vosk/models) | Um por idioma, cada um com a licença indicada na página | Site do projeto |
+
+O endereço, o tamanho e a impressão digital de cada arquivo ficam no código. O que vier diferente é apagado sem abrir.
+
 ## Marcas
 
 NVIDIA, GeForce, Gigabyte, Clevo, Intel, AMD, Steam, Epic, Battlefield e os demais nomes pertencem aos donos. Aparecem só para dizer com o que o Cerne funciona. O projeto não tem ligação com nenhuma dessas empresas nem é aprovado por elas.

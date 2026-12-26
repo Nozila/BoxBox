@@ -1,7 +1,7 @@
 ﻿# Builds Cerne.exe with the C# compiler that ships with Windows. Nothing to install.
 $ErrorActionPreference = 'Stop'
 $fw = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
-$refs = 'System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'System.Web.Extensions.dll', 'System.Xml.dll', 'System.Management.dll', 'System.Xaml.dll',
+$refs = 'System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'System.Web.Extensions.dll', 'System.Xml.dll', 'System.Management.dll', 'System.Xaml.dll', 'System.Security.dll', 'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll', 'System.Runtime.dll',
         'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll', 'WPF\PresentationFramework.dll', 'WPF\UIAutomationTypes.dll', 'WPF\UIAutomationProvider.dll' |
     ForEach-Object { '/r:' + (Join-Path $fw $_) }
 $src = Join-Path $PSScriptRoot 'src'
@@ -18,6 +18,6 @@ public static class Shader {
 '@ }
 $shader = Join-Path ([IO.Path]::GetTempPath()) "cerne-$PID.ps"; [IO.File]::WriteAllBytes($shader, [Shader]::Compile([IO.File]::ReadAllBytes("$src\Glass.hlsl")))
 & (Join-Path $fw 'csc.exe') /nologo /codepage:65001 /optimize+ /platform:x64 /target:winexe /warn:4 "/win32manifest:$src\app.manifest" $icon `
-    "/out:$PSScriptRoot\Cerne.exe" "/resource:$src\Main.xaml,Main.xaml" "/resource:$shader,Glass.ps" "/resource:$src\cerne.ico,cerne.ico" $refs "$src\Engine.cs" "$src\Library.cs" "$src\Power.cs" "$src\Memory.cs" "$src\Diagnosis.cs" "$src\Forecast.cs" "$src\Mind.cs" "$src\Talk.cs" "$src\Diary.cs" "$src\Brain.cs" "$src\TalkPage.cs" "$src\Form.cs" "$src\Gauges.cs" "$src\Bench.cs" "$src\Hud.cs" "$src\Overlay.cs" "$src\Nvidia.cs" "$src\Graphics.cs" "$src\Dials.cs" "$src\Stage.cs" "$src\Menu.cs" "$src\Art.cs" "$src\Analyst.cs" "$src\Checkup.cs" "$src\Charts.cs" "$src\Pages.cs" "$src\Plan.cs" "$src\Sensors.cs" "$src\Adapter.cs" "$src\Installed.cs" "$src\Elsewhere.cs" "$src\Monitor.cs" "$src\Gpu.cs" "$src\Tests.cs" "$src\Glass.cs" "$src\Views.cs" "$src\Face.cs" "$src\App.cs" "$src\Strip.cs" "$src\Host.cs"
+    "/out:$PSScriptRoot\Cerne.exe" "/resource:$src\Main.xaml,Main.xaml" "/resource:$shader,Glass.ps" "/resource:$src\cerne.ico,cerne.ico" $refs "$src\Engine.cs" "$src\Library.cs" "$src\Power.cs" "$src\Memory.cs" "$src\Diagnosis.cs" "$src\Forecast.cs" "$src\Mind.cs" "$src\Talk.cs" "$src\Diary.cs" "$src\Market.cs" "$src\Cook.cs" "$src\Ear.cs" "$src\Ai.cs" "$src\Kit.cs" "$src\Brain.cs" "$src\Skills.cs" "$src\Voice.cs" "$src\TalkPage.cs" "$src\AssistPage.cs" "$src\Form.cs" "$src\Gauges.cs" "$src\Bench.cs" "$src\Hud.cs" "$src\Overlay.cs" "$src\Nvidia.cs" "$src\Graphics.cs" "$src\Dials.cs" "$src\Stage.cs" "$src\Menu.cs" "$src\Art.cs" "$src\Analyst.cs" "$src\Checkup.cs" "$src\Charts.cs" "$src\Pages.cs" "$src\Plan.cs" "$src\Sensors.cs" "$src\Adapter.cs" "$src\Installed.cs" "$src\Elsewhere.cs" "$src\Monitor.cs" "$src\Gpu.cs" "$src\Tests.cs" "$src\TestsTalk.cs" "$src\Glass.cs" "$src\Views.cs" "$src\Face.cs" "$src\App.cs" "$src\Strip.cs" "$src\Host.cs"
 $failed = $LASTEXITCODE; Remove-Item $shader
 if ($failed) { throw 'A compilação falhou.' }

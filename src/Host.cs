@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Centro de controle para notebooks de jogo")]
 [assembly: AssemblyProduct("Cerne")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("3.3.2.0")]
+[assembly: AssemblyVersion("3.5.0.0")]
 
 namespace Cerne
 {
@@ -41,10 +41,11 @@ namespace Cerne
 
         /// One request from the window: 1 = look for the best voltage shift, 2 = stop looking, 3 = look even though the chip
         /// has been failing, 4 = compare again in the current game, 5 = start or stop a benchmark. Reading it clears it.
+        public int Waiting { get { return view.ReadByte(26); } } // the order nobody took yet; reading Command takes it
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -154,12 +155,12 @@ namespace Cerne
             quick = new QuickMenu(delegate { return config; }, delegate { return latest; }, delegate(string page) { return QuickMenu.Build(page, config, latest ?? new Stats(), lights.KeyboardType != 0, true, delegate(Action<Config> change) { config = link.Read(); change(config); Mine(); }, delegate(string to) { Open(to); }, delegate { bench.Toggle(); monitor.Resume(); }, Quit); });
             tray.MouseUp += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Right) quick.Pop(Cursor.Position); }; tray.Visible = true;
 
-            strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % (Hud.Own + 1); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = config.Overlay; config.Overlay = was > 0 ? 0 : hidden; if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; strip.Tick(c, s); string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s.Say = news; s.SayMore = "Você pediu para eu avisar."; s.SayKind = 1; } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
+            strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % (Hud.Own + 1); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = config.Overlay; config.Overlay = was > 0 ? 0 : hidden; if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; strip.Tick(c, s); string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s = s.Aside(news); } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
             monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell("A placa ficou " + (minutes == 1 ? "1 minuto" : minutes + " minutos") + " na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico."); }, null); };
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
             // Startup touches a lot of memory that is never used again; hand it back once.
             settle.Interval = 4000; settle.Tick += delegate { settle.Stop(); GC.Collect(); SetProcessWorkingSetSize(new IntPtr(-1), new IntPtr(-1), new IntPtr(-1)); }; settle.Start(); Ring();
-            On(link.Changed, delegate { monitor.Watching = link.Watching; int c = link.Command; if (c == 1 || c == 3) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = "O modo estabilidade está ligado. Desligue antes de procurar um undervolt."; else if (c == 1 && bad > 0) note = "A placa caiu " + (bad == 1 ? "1 vez" : bad + " vezes") + " nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."; else { note = null; tuner.Bad = config.GpuBad; tuner.Start(); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
+            On(link.Changed, delegate { monitor.Watching = link.Watching; int c = link.Command; if (c == 1 || c == 3) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = "O modo estabilidade está ligado. Desligue antes de procurar um undervolt."; else if (c == 1 && bad > 0) note = "A placa caiu " + (bad == 1 ? "1 vez" : bad + " vezes") + " nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."; else { note = null; tuner.Bad = config.GpuBad; tuner.Start(); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); else if (c == 7) Open(); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
             Microsoft.Win32.SystemEvents.SessionSwitch += delegate(object o, Microsoft.Win32.SessionSwitchEventArgs e)
             {
                 if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) engine.Locked(true);
@@ -186,11 +187,30 @@ namespace Cerne
         {
             if (quitting) return; bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try
             {
-                List<string> say = new List<string>(); double left = Diary.Check(where, now, rung, say); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left);
-                if (say.Count > 0) { string all = string.Join("\n", say.ToArray()); ringing = say[say.Count - 1]; quiet = now.AddSeconds(20); wait = left >= 0 ? Math.Min(left, 20) : 20; Tell(all.Length > 240 ? all.Substring(0, 240) + "…" : all); System.Media.SystemSounds.Exclamation.Play(); }
+                List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Listening) Listen();
+                if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; Tell(Short(string.Join("\n", say.ToArray()))); if (news.Aloud) Aloud(); else System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
             }
             catch (IOException) { wait = 5; } catch (UnauthorizedAccessException) { wait = 60; }
             if (wait >= 0) { bell.Interval = (int)(Math.Min(60, Math.Max(.2, wait)) * 1000); bell.Start(); } // at most a minute, because a sleeping computer stops the count
+        }
+        static string Short(string s) { return s.Length > 240 ? s.Substring(0, 240) + "…" : s; }
+        void Over(string text, DateTime now) { ringing = text; quiet = now.AddSeconds(Math.Min(20, 5 + text.Length / 12)); }
+        Process voice; DateTime voiceAt;
+        static Process Launch(string mode) { try { return Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, mode) { UseShellExecute = false }); } catch (System.ComponentModel.Win32Exception) { return null; } }
+        /// Starts the process that listens, when the user turned the microphone or the captions on. If it dies right away it is not started again and again.
+        void Listen()
+        {
+            if (quitting || voice != null && !voice.HasExited || (DateTime.Now - voiceAt).TotalSeconds < 4 || !Parcel.Get("motor").Here) return; voiceAt = DateTime.Now; Process p = voice = Launch("--voice"); if (p == null) return; p.EnableRaisingEvents = true; p.Exited += delegate { ui.Post(delegate { if (!quitting && p.ExitCode != 0 && (DateTime.Now - voiceAt).TotalSeconds > 30) Ring(); }, null); };
+        }
+        /// Speaks the last line of the conversation in a process of its own, so that this one stays small.
+        void Aloud() { using (Launch("--say")) { } }
+        /// The summary of the day, made apart because it may ask the internet.
+        void Morning(string where, bool aloud)
+        {
+            Around a = new Around(); a.Stats = latest ?? new Stats(); a.Config = config; a.Now = DateTime.Now; a.Read = delegate { return Diary.Load(where); }; a.Edit = delegate(Action<Diary> c) { bool ok; Diary.Edit(where, c, out ok); }; string folder = Path.GetDirectoryName(file); ThreadPool.QueueUserWorkItem(delegate
+            {
+                string s; try { Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); s = Brain.Brief(a); a.Edit(delegate(Diary d) { d.Heard(false, s, DateTime.Now); }); } catch (Exception) { return; } ui.Post(delegate { if (quitting) return; Over(s, DateTime.Now); if (!monitor.InGame) Tell(Short(s)); if (aloud) Aloud(); }, null);
+            });
         }
         /// A reminder appears over the game even with the overlay off or without warnings, and only while it is being said.
         internal static Config Loud(Config c) { Config x = c.Clone(); x.Hud.Tips = true; if (x.Overlay < 2 || x.Overlay == Hud.Own && !x.Hud.Pieces.Contains("tip")) x.Overlay = 2; return x; }
@@ -251,12 +271,20 @@ namespace Cerne
             if (mode == "--gpu") return GpuHelper.Run();
             if (mode == "--load" && args.Length == 2) { int wrong; using (GpuLink l = new GpuLink(args[1], false)) return Load.Run("NVIDIA", 262144, l, 0, out wrong); }
             if (mode == "--window") return RunWindow();
+            if (mode == "--voice") return RunVoice(args.Length > 1 && args[1] == "once");
+            if (mode == "--say") return RunSay();
             return RunHost(mode);
         }
         // Kept apart so that the host never loads the assemblies only the others need.
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunTests(string report, int part) { return Tests.Run(report, part); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunShot(string png, string effect, string type) { return Ui.Shot(png, effect, int.Parse(type)); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunWindow() { return Ui.Run(); }
+
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunVoice(bool once) { return Ears.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), once); }
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunSay()
+        {
+            string folder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location); try { Ai.Use(folder); Diary d = Diary.Load(Path.Combine(folder, Diary.Name)); Line l = d.Talk.FindLast(delegate(Line x) { return !x.Mine; }); if (l != null && !Speech.Say(l.Text, d.Setup)) System.Media.SystemSounds.Exclamation.Play(); return 0; } catch (IOException) { return 1; } catch (UnauthorizedAccessException) { return 1; }
+        }
 
         /// Writes five real readings to a file, without a window and without changing anything.
         static int Probe(string report)

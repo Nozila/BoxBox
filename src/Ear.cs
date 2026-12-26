@@ -1,0 +1,155 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Cerne
+{
+    /// Something the assistant notices by itself while it listens. Kind: sum, name, words, meaning, promise, fact or sale. Ask: what the AI has to confirm.
+    public sealed class Rule
+    {
+        public string Id { get; set; } public string Kind { get; set; } public string Name { get; set; } public List<string> Words { get; set; } public string Ask { get; set; } public bool On { get; set; } public int Cool { get; set; } public int From { get; set; } public int To { get; set; } // From and To: hours; equal means the whole day
+        public Rule() { Words = new List<string>(); }
+        public static bool Ai(string kind) { return kind == "meaning" || kind == "promise" || kind == "fact" || kind == "sale"; }
+        public bool Now(DateTime t) { return From == To || (From < To ? t.Hour >= From && t.Hour < To : t.Hour >= From || t.Hour < To); }
+        static Rule Make(string id, string kind, string name, int cool, params string[] words) { Rule r = new Rule(); r.Id = id; r.Kind = kind; r.Name = name; r.Cool = cool; r.Words.AddRange(words); return r; }
+        /// The ones that come with the program, all off: nothing around the user is examined until the user asks for it.
+        public static List<Rule> Shelf()
+        {
+            return new List<Rule> { Make("contas", "sum", "Contas faladas", 0), Make("nome", "name", "Meu nome", 30), Make("reuniao", "words", "Palavras de reunião", 30, "orçamento", "prazo", "decisão"), Make("ajuda", "words", "Pedido de ajuda", 20, "socorro", "me ajuda", "emergência"), Make("combinados", "promise", "Combinados ouvidos", 20), Make("fatos", "fact", "Checagem de fatos", 0), Make("vendas", "sale", "Negociador", 20) };
+        }
+        public static string About(string id)
+        {
+            switch (id)
+            {
+                case "contas": return "Alguém diz uma conta perto de você e o resultado aparece."; case "nome": return "Avisa quando falarem seu nome ou apelido."; case "reuniao": return "Avisa quando surgir uma destas palavras."; case "ajuda": return "Avisa forte se alguém pedir socorro.";
+                case "combinados": return "“Te mando amanhã” vira um combinado com lembrete."; case "fatos": return "Confere sozinho o que parece notícia, no máximo 10 vezes por hora."; case "vendas": return "Sopra uma dica quando o cliente fala de preço ou diz que vai pensar."; default: return "Criado por você.";
+            }
+        }
+        /// "avisa quando falarem 'prazo' ou 'multa'": the words to wait for, or none.
+        public static List<string> Terms(string text)
+        {
+            List<string> l = new List<string>(); foreach (Match m in Regex.Matches(text, "[\"“”']([^\"“”']{2,40})[\"“”']")) l.Add(m.Groups[1].Value.Trim().ToLower(Talk.Br)); if (l.Count > 0) return l; Match v = Regex.Match(text, @"\b(?:falar|falarem|ouvir|disser|disserem|mencionar|mencionarem)\s+(?:de |em |sobre )?(.+)$", RegexOptions.IgnoreCase); if (!v.Success) return l;
+            foreach (string p in Regex.Split(v.Groups[1].Value, @",|\sou\s|\se\s", RegexOptions.IgnoreCase)) { string w = p.Trim(' ', '.', '!', '?', ';').ToLower(Talk.Br); if (w.Length > 1 && w.Split(' ').Length <= 3) l.Add(w); } return l;
+        }
+        public static Rule Own(string name, List<string> words, string ask) { Rule r = Make("meu-" + Guid.NewGuid().ToString("N").Substring(0, 8), ask == null ? "words" : "meaning", name.Length > 40 ? name.Substring(0, 40) + "…" : name, 30, words.ToArray()); r.Ask = ask; r.On = true; return r; }
+    }
+
+    /// The name that calls the assistant, in the ways a small voice model writes it.
+    public sealed class Wake
+    {
+        readonly string target; readonly HashSet<string> known = new HashSet<string>();
+        public Wake(string name, IEnumerable<string> learned) { target = Key(name); if (target == "") target = "cerne"; known.Add(target); if (target == "cerne") foreach (string v in new string[] { "cernes", "cerni", "serne", "cernee" }) known.Add(v); if (learned != null) foreach (string s in learned) { string k = Key(s); if (k.Length >= 3) known.Add(k); } }
+        public static string Key(string s) { StringBuilder b = new StringBuilder(); foreach (char c in Talk.Plain(s)) if (char.IsLetter(c)) b.Append(c); return b.ToString(); }
+        bool Is(string k) { return known.Contains(k) || target.Length >= 6 && k.Length >= 5 && Talk.Distance(k, target) <= 1; }
+        /// What came after the name; null when the name was not said.
+        public string Match(string text)
+        {
+            string[] w = (text ?? "").Split(new char[] { ' ', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries); for (int i = 0; i < w.Length; i++)
+            {
+                string k = Key(w[i]); int used = Is(k) ? 1 : i + 1 < w.Length && k.Length > 0 && k.Length <= 4 && Is(k + Key(w[i + 1])) ? 2 : 0; if (used == 0) continue; int next = i + used;
+                if (target == "cerne" && i > 0 && next < w.Length && Talk.In(Key(w[i - 1]), "o no do ao pelo") && Talk.In(Key(w[next]), "da do de das dos")) continue; // "o cerne da questão"
+                return string.Join(" ", w, next, w.Length - next).Trim(' ', ',', '.', ':', '!', ';');
+            }
+            return null;
+        }
+        /// Worth learning as another way of writing the name? Everyday words are not.
+        public bool Plausible(string heard, out string sample)
+        {
+            sample = ""; string best = null; int least = 99; string[] w = (heard ?? "").Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); for (int i = 0; i < w.Length; i++) for (int two = 0; two < 2; two++) { string k = Key(w[i]) + (two == 1 && i + 1 < w.Length ? Key(w[i + 1]) : ""); if (k.Length < 4 || Talk.In(k, Common)) continue; int d = Talk.Distance(k, target); if (two == 1 && d > 1) continue; if (d < least) { least = d; best = k; } } if (best == null || least > Math.Max(2, target.Length / 3)) return false; sample = best; return true;
+        }
+        const string Common = "carne cerca certo perna verde servir sério quero agora outra outro ouvir ouviu ouvido hoje este esse isso para pera terra serra certa cerveja mesmo sempre";
+    }
+
+    /// Signs in a sentence that are worth a closer look. They only filter; whoever decides is the AI or the user.
+    public static class Cues
+    {
+        static bool Any(string text, string[] cues) { string n = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; foreach (string c in cues) if (n.Contains(c)) return true; return false; }
+        static readonly string[] Promises = " vou te | vou mandar| vou enviar| vou passar| vou ligar| vou verificar| vou resolver| vou pagar| vou levar| vou trazer| vou devolver| vou retornar| vou responder| vou confirmar| te mando| te envio| te passo| te ligo| te retorno| te aviso| te devolvo| te pago| te respondo| te confirmo| te chamo| te levo| te trago| fico de | fico devendo| pode deixar que eu| deixa comigo| prometo| combinado| eu resolvo| eu levo| eu trago| eu mando| eu pago| amanha eu | mando amanha| mando hoje| envio amanha| sem falta".Split('|');
+        public static bool Promise(string text) { return Talk.Words(text).Count >= 3 && Any(text, Promises); }
+        static readonly string[] Sales = " caro| preco| valor| quanto custa| quanto fica| quanto sai| desconto| abaixa| baixar| parcel| a vista| pix| boleto| orcamento| vou pensar| pensar melhor| ver com| falar com meu| falar com minha| concorrente| outra empresa| outro lugar| mais barato| achei por| prazo| entrega| frete| garantia| contrato| nao sei| nao tenho certeza| agora nao| mais pra frente| depois eu| sem dinheiro| apertado| fechar| fechado| proposta| condicao| condicoes| cancelar| multa| teste| experimentar| funciona| suporte".Split('|');
+        public static bool Sale(string text) { return Any(text, Sales); }
+        static readonly string[] Facts = "segundo |pesquisa|estudo|comprovad|cientista| dados |estatistic|ibge| oms | onu |noticia|saiu que|dizem que|falaram que|li que|vi que|e verdade que|e fato|governo|presidente|ministro| lei |aprovad|proibid|morreu|faleceu|anunciou|vacina| causa | cura |aumentou| caiu |recorde|maior do mundo|menor do mundo|primeiro pais|bilho|milho|por cento|inflacao|dolar| pib |eleicao| stf |congresso|guerra".Split('|'), Opinions = "eu acho|acho que|na minha opiniao|eu gosto|prefiro|talvez|sera que".Split('|');
+        /// Three or more: it looks like something that can be checked.
+        public static int Fact(string text)
+        {
+            List<string> w = Talk.Words(text); if (w.Count < 6 || text.TrimEnd().EndsWith("?")) return 0; string n = " " + string.Join(" ", w.ToArray()) + " "; int s = 0; foreach (string c in Facts) if (n.Contains(c)) s += 2; if (Regex.IsMatch(n, @"\d")) s++; if (text.Contains("%") || n.Contains(" anos ") || n.Contains(" mil ")) s++; if (Regex.IsMatch(n, @" (?:19|20)\d\d ")) s++; foreach (string c in Opinions) if (n.Contains(c)) s -= 3; return Math.Max(0, s);
+        }
+        /// The user's name or a nickname, with one wrong letter in the longer ones.
+        public static bool Named(string text, IEnumerable<string> names)
+        {
+            string all = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; foreach (string name in names) { string k = string.Join(" ", Talk.Words(name).ToArray()); if (k.Length < 2) continue; if (all.Contains(" " + k + " ")) return true; if (k.Length >= 6 && k.IndexOf(' ') < 0) foreach (string w in all.Split(' ')) if (w.Length >= 5 && w[0] == k[0] && Talk.Distance(w, k) <= 1) return true; } return false;
+        }
+        /// The person stopped to breathe in the middle of the sentence: "me lembra de", "quanto eu gastei com".
+        public static bool Unfinished(string text)
+        {
+            string t = (text ?? "").Trim(); if (t == "" || t.EndsWith("?") || t.EndsWith("!")) return false; if (t.EndsWith(",") || t.EndsWith(":")) return true; string[] raw = t.ToLower(Talk.Br).Split(' '); if (raw.Length < 2 || raw.Length > 18) return false; string last = raw[raw.Length - 1].Trim('.', ';'); if (last == "é" || last == "dá" || last == "tá") return false; return Talk.In(Talk.Plain(last), "e ou mas porque por que de do da dos das para pra pro com sem em no na nos nas se quando enquanto como onde sobre entre ate um uma uns umas o a os as meu minha");
+        }
+        public static bool Stop(string text) { List<string> w = Talk.Words(text); if (w.Count == 0 || w.Count > 4) return false; string all = string.Join(" ", w.ToArray()); return Regex.IsMatch(all, "^(?:para|parar|pare|cancela|cancelar|cancele|silencio|chega|basta|interrompe)(?: ai| ja| agora)?$|^(?:fica quieto|fica quieta|cala a boca|pode parar|para de falar)$"); }
+        /// Words the voice model does not have come out as others that sound like them.
+        public static string Mend(string text)
+        {
+            string s = " " + (text ?? "") + " "; foreach (string[] m in Fixes) s = Regex.Replace(s, m[0], m[1], RegexOptions.IgnoreCase); return s.Trim();
+        }
+        static readonly string[][] Fixes = { new string[] { @"(?<=^ | )(?:taimer|tainer|time|tá em)(?= (?:de|da|do|pra|para|por|com|\p{L}+ (?:minuto|segundo|hora)))", "timer" }, new string[] { @"(?<= )(?:over ?lei|over ?lay|óver ?lei|ouvir lei)(?= )", "overlay" }, new string[] { @"(?<= )(?:efe|f) ?(?:pê|p|pe) ?(?:esse|s|ésse)(?= )", "fps" }, new string[] { @"(?<= )(?:gê|g|jê) ?(?:tê|t|te) ?(?:á|a|ah)(?= |$)", "gta" }, new string[] { @"(?<= )(?:bench ?mark|bem marque|bente marque)(?= )", "benchmark" }, new string[] { @"(?<= )(?:rã|r a m)(?= )", "ram" } };
+    }
+
+    /// What to do about something that was heard. Kind: command, call (only the name), stop, note or rule.
+    public sealed class Hint { public string Kind, Text; public Rule Rule; public Hint(string kind, string text) { Kind = kind; Text = text; } }
+
+    /// Follows a conversation sentence by sentence and decides which ones are for the assistant. It keeps the last two
+    /// minutes in memory, never on the disk, and has no microphone of its own, so that every decision can be tested.
+    public sealed class Listener
+    {
+        sealed class Said { public DateTime At; public string Text; }
+        readonly List<Said> past = new List<Said>(), claims = new List<Said>(); readonly Dictionary<string, DateTime> cool = new Dictionary<string, DateTime>(); readonly Dictionary<string, List<DateTime>> hour = new Dictionary<string, List<DateTime>>();
+        DateTime awake, held, noting, summed; string part, note, sum; int follow;
+        public bool Awake(DateTime now) { return now < awake || now < noting; }
+        /// What was said in the last seconds, oldest first.
+        public string Recent(int seconds, DateTime now) { StringBuilder b = new StringBuilder(); foreach (Said s in past) if ((now - s.At).TotalSeconds <= seconds) b.Append(b.Length > 0 ? ". " : "").Append(s.Text); return b.ToString(); }
+        public void Forget() { past.Clear(); }
+        /// Somebody pressed the button to speak: the name is not needed.
+        public void Call(DateTime now, int seconds) { follow = 0; awake = now.AddSeconds(seconds); }
+        /// Somebody is in the middle of a sentence: do not give up on it yet.
+        public void Hold(DateTime now) { if (now < awake && awake < now.AddSeconds(2)) awake = now.AddSeconds(2); if (part != null) held = now; }
+        /// After answering, it listens a little longer without needing the name, twice in a row at most.
+        public void Answered(DateTime end, bool on) { if (on && follow < 2) { follow++; awake = end.AddSeconds(8); } else awake = DateTime.MinValue; }
+        public void Note(DateTime now) { noting = now.AddSeconds(30); note = ""; awake = DateTime.MinValue; }
+
+        /// To be called from time to time: a sentence that was waiting for its end, or a spoken note whose time is up.
+        public Hint Tick(DateTime now)
+        {
+            if (part != null && (now - held).TotalSeconds >= 1.25) { string p = part; part = null; return new Hint("command", p); } if (noting != DateTime.MinValue && now >= noting) { noting = DateTime.MinValue; string n = note; note = null; return new Hint("note", (n ?? "").Trim()); } return null;
+        }
+        public Hint Hear(string text, DateTime now, Diary d, Wake wake)
+        {
+            text = Cues.Mend(text); if (text == "") return null; int keep = string.IsNullOrEmpty(d.Setup.Selling) ? 120 : 7200; past.RemoveAll(delegate(Said x) { return (now - x.At).TotalSeconds > keep; }); string tail = wake.Match(text);
+            if (part != null && (now - held).TotalSeconds < 4 && tail == null) { tail = part + " " + text; part = null; }
+            if (now < noting) { if (tail != null && Cues.Stop(tail) || Cues.Stop(text)) { noting = now; return Tick(now); } note += (note == "" ? "" : " ") + text; return null; }
+            if (tail != null)
+            {
+                follow = 0; if (tail == "") { awake = now.AddSeconds(8); return new Hint("call", ""); } if (Cues.Stop(tail)) { awake = DateTime.MinValue; return new Hint("stop", ""); } if (Cues.Unfinished(tail)) { part = tail; held = now; awake = now.AddSeconds(8); return null; } awake = DateTime.MinValue; return new Hint("command", tail);
+            }
+            if (now < awake) { if (Cues.Stop(text)) { awake = DateTime.MinValue; return new Hint("stop", ""); } if (follow == 0 || Talk.Words(text).Count >= 2 || Talk.In(Talk.Plain(text), "sim nao quero pode claro repete total proximo volta obrigado valeu")) { if (Cues.Unfinished(text)) { part = text; held = now; return null; } awake = DateTime.MinValue; return new Hint("command", text); } }
+            if (d.Stove != null && Cook.Command(text) != null || d.Trip != null && Brain.Buying(text)) return new Hint("command", text);
+            Said s = new Said(); s.At = now; s.Text = text; past.Add(s); return Watch(text, now, d);
+        }
+        bool Free(Rule r, DateTime now) { DateTime t; return !cool.TryGetValue(r.Id, out t) || (now - t).TotalSeconds >= r.Cool; }
+        bool Few(string kind, int most, DateTime now) { List<DateTime> l; if (!hour.TryGetValue(kind, out l)) hour[kind] = l = new List<DateTime>(); l.RemoveAll(delegate(DateTime t) { return (now - t).TotalHours >= 1; }); if (l.Count >= most) return false; l.Add(now); return true; }
+        Hint Watch(string text, DateTime now, Diary d)
+        {
+            foreach (Rule r in d.Setup.Rules)
+            {
+                if (!r.On || !r.Now(now) || !Free(r, now) || Rule.Ai(r.Kind) && d.Setup.Mode == "saver") continue; string say = text; switch (r.Kind)
+                {
+                    case "sum": Sums.Result x = Sums.Solve(text); if (x == null || x.Line == sum && (now - summed).TotalSeconds < 8) continue; sum = x.Line; summed = now; say = x.Line; break;
+                    case "name": if (!Cues.Named(text, d.Setup.Names())) continue; break; case "sale": if (string.IsNullOrEmpty(d.Setup.Selling) || !Cues.Sale(text)) continue; break; case "promise": if (!Cues.Promise(text) || !Few(r.Kind, 12, now)) continue; break;
+                    case "fact": if (Cues.Fact(text) < 3) continue; claims.RemoveAll(delegate(Said c) { return (now - c.At).TotalMinutes > 30; }); if (claims.Exists(delegate(Said c) { return Recall.Alike(c.Text, text) > .6; }) || !Few(r.Kind, 10, now)) continue; Said s = new Said(); s.At = now; s.Text = text; claims.Add(s); break;
+                    default: string all = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; if (!r.Words.Exists(delegate(string w) { string k = string.Join(" ", Talk.Words(w).ToArray()); return k != "" && all.Contains(" " + k + " "); })) continue; break;
+                }
+                cool[r.Id] = now; Hint h = new Hint("rule", say); h.Rule = r; return h;
+            }
+            return null;
+        }
+    }
+}

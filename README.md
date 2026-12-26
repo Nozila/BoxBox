@@ -10,7 +10,10 @@ Centro de controle gratuito e de código aberto para notebooks de jogo. Um progr
 
 - Mostra se o limite é o processador ou a placa de vídeo, com FPS e tempo de cada quadro.
 - Tem um assistente que reage ao mouse e ao que acontece no computador. Clique nele e ele conta o que percebeu. Tudo sai de medições e registros locais.
-- Conversa por texto, em português: responde sobre o jogo aberto e as horas jogadas, muda o overlay, a luz e as ventoinhas, marca timers e lembretes, guarda notas, lista de compras, gastos e combinados, faz contas e converte medidas. São regras fixas, sem inteligência artificial: o que ele não entende, ele diz. Previsão do tempo e cotação usam a internet, só quando você pergunta.
+- Conversa por texto, em português: responde sobre o jogo aberto e as horas jogadas, muda o overlay, a luz e as ventoinhas, marca timers e lembretes, guarda notas, lista de compras, gastos e combinados, faz contas e converte medidas. Também soma o mercado e compara preços por quilo, guarda receitas e lê passo a passo, e anota compromissos. São regras fixas: o que ele não entende, ele diz.
+- Conversa por voz, se você quiser: atende pelo nome que você escolher, reconhece a fala no próprio computador com o Vosk e responde com a voz do Windows. O microfone nasce desligado. A precisão em português ainda não foi medida com pessoas.
+- Com a sua chave do Google Gemini, responde perguntas livres, traduz, confere fatos, percebe combinados e resume o dia. Sem ela, o resto continua funcionando. Veja o que é enviado em [PRIVACY.md](PRIVACY.md).
+- Legenda por cima do jogo o que é dito em outro idioma. A tradução precisa da chave.
 - Mostra na barra de tarefas o modo ativo, as temperaturas e os limites.
 - Mostra monitores personalizáveis sobre o jogo (itens, posição, tamanho, cores, avisos e atalhos), com uma conclusão em palavras quando algo atrapalha. É uma janela por cima: nada é colocado dentro do jogo. Não aparece em jogos antigos com tela cheia exclusiva.
 - Grava benchmarks com o tempo de cada quadro, compara dois testes e diz se a diferença é maior que o acaso.
