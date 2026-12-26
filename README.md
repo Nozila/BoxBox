@@ -9,7 +9,8 @@ Centro de controle gratuito e de código aberto para notebooks de jogo. Um progr
 ## O que faz
 
 - Mostra se o limite é o processador ou a placa de vídeo, com FPS e tempo de cada quadro.
-- Tem um assistente que reage ao mouse e ao que acontece no computador. Clique nele e ele conta o que percebeu. Tudo sai de medições e registros locais; não é um chat e não usa a internet.
+- Tem um assistente que reage ao mouse e ao que acontece no computador. Clique nele e ele conta o que percebeu. Tudo sai de medições e registros locais.
+- Conversa por texto, em português: responde sobre o jogo aberto e as horas jogadas, muda o overlay, a luz e as ventoinhas, marca timers e lembretes, guarda notas, lista de compras, gastos e combinados, faz contas e converte medidas. São regras fixas, sem inteligência artificial: o que ele não entende, ele diz. Previsão do tempo e cotação usam a internet, só quando você pergunta.
 - Mostra na barra de tarefas o modo ativo, as temperaturas e os limites.
 - Mostra monitores personalizáveis sobre o jogo (itens, posição, tamanho, cores, avisos e atalhos), com uma conclusão em palavras quando algo atrapalha. É uma janela por cima: nada é colocado dentro do jogo. Não aparece em jogos antigos com tela cheia exclusiva.
 - Grava benchmarks com o tempo de cada quadro, compara dois testes e diz se a diferença é maior que o acaso.
@@ -60,7 +61,7 @@ Baixe só pela página de versões deste repositório e confira o código SHA-25
 
 ## Privacidade e segurança
 
-O Cerne não envia nada do que mede. Só acessa a internet quando você manda procurar um driver novo no site da NVIDIA. Veja [PRIVACY.md](PRIVACY.md) e [SECURITY.md](SECURITY.md).
+O Cerne não envia nada do que mede. Só acessa a internet quando você pede: um driver novo, a previsão do tempo ou uma cotação. Veja [PRIVACY.md](PRIVACY.md) e [SECURITY.md](SECURITY.md).
 
 ## Aviso
 

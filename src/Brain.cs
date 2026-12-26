@@ -1,0 +1,217 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+
+namespace Cerne
+{
+    /// What the assistant answers, and what has to happen because of it.
+    public sealed class Reply
+    {
+        public string Text; public Mood Mood = Mood.Calm; public Action<Config> Change; public int Command; public string Page; // Page: where the window should go
+        public Func<string> Later;               // the answer depends on the internet; Text is what to show meanwhile
+        public bool Lost;                        // it did not understand
+        public Reply(string text) { Text = text; }
+    }
+
+    /// What it can look at to answer. All of it was measured or told by the user.
+    public sealed class Around { public Stats Stats = new Stats(); public Config Config = new Config(); public Dictionary<string, GameInfo> Games = new Dictionary<string, GameInfo>(); public List<Failure> Falls = new List<Failure>(); public DateTime Now = DateTime.Now; }
+
+    /// Understands a request and answers it with fixed rules: the same question always gets the same kind of answer, and
+    /// what it does not know, it says it does not know.
+    public static class Brain
+    {
+        static readonly CultureInfo Br = Talk.Br;
+        static string N(double v, string f) { return v.ToString(f, Br); }
+        static bool Has(string all, params string[] any) { foreach (string s in any) if (all.Contains(" " + s + " ")) return true; return false; }
+        static string Count(int n, string one, string many) { return n + " " + (n == 1 ? one : many); }
+        /// Cuts the beginning of a sentence, word by word, when it matches. null when it does not.
+        static string After(string text, string pattern) { List<Word> t = Talk.Read(text); string all = ""; List<int> ends = new List<int>(); foreach (Word w in t) { all += w.N + " "; ends.Add(all.Length); } Match m = Regex.Match(all, "^(?:" + pattern + ") "); if (!m.Success) return null; int skip = ends.FindIndex(delegate(int e) { return e >= m.Length; }) + 1; return Talk.Join(t, skip, t.Count).Trim(' ', ',', '?'); }
+
+        public static Reply Answer(string text, Diary d, Around a)
+        {
+            text = (text ?? "").Trim(); if (text.Length > 600) text = text.Substring(0, 600); text = Regex.Replace(text, @"^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?cerne\b[ ,:!]*", "", RegexOptions.IgnoreCase); if (text == "") return new Reply("Oi. O que você precisa?");
+            string all = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; Reply r = Repeat(all, d) ?? Shopping(text, d) ?? Money(text, d, a) ?? Kept(text, all, d, a) ?? Promises(text, all, d, a) ?? Timers(text, all, d, a) ?? Commands(all, a) ?? Calendar(all, a.Now) ?? Outside(text, all, d) ?? Computer(all, a) ?? Morning(all, d, a) ?? Counting(text) ?? Manners(all);
+            if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
+        }
+        static Reply Repeat(string all, Diary d) { if (!Regex.IsMatch(all, "^ (repete|repita|repetir|fala de novo|o que voce disse) $")) return null; Line l = d.Talk.FindLast(delegate(Line x) { return !x.Mine; }); return new Reply(l == null ? "Ainda não falei nada hoje." : l.Text); }
+
+        // ---- lists, money, notes
+        static Reply Shopping(string text, Diary d)
+        {
+            Grocery.Order o = Grocery.Parse(text); if (o == null) return null; List<Item> now = d.Missing; if (o.Kind == "clear") { int n = d.Shopping.Count; d.Shopping.Clear(); d.Dirty = true; return new Reply(n == 0 ? "A lista já estava vazia." : "Lista limpa."); }
+            if (o.Kind == "read") { List<string> l = new List<string>(); foreach (Item i in now) l.Add(Talk.Lower(i.Name)); return new Reply(l.Count == 0 ? "A lista de compras está vazia." : "Na lista: " + Talk.List(l) + "."); }
+            List<string> done = new List<string>(), had = new List<string>(); foreach (string name in o.Items)
+            {
+                string key = Grocery.Key(name); Item old = now.Find(delegate(Item i) { return Grocery.Key(i.Name) == key; }) ?? (o.Kind == "remove" ? now.Find(delegate(Item i) { return Grocery.Key(i.Name).Split(' ')[0] == key.Split(' ')[0] && key.Split(' ')[0].Length >= 3; }) : null);
+                if (o.Kind == "remove") { if (old == null) had.Add(Talk.Lower(name)); else { old.Done = true; done.Add(Talk.Lower(old.Name)); } } else if (old != null) had.Add(Talk.Lower(name)); else { d.Shopping.RemoveAll(delegate(Item i) { return i.Done && Grocery.Key(i.Name) == key; }); Item x = new Item(); x.Name = name; d.Shopping.Add(x); done.Add(Talk.Lower(name)); }
+            }
+            if (done.Count > 0) d.Dirty = true; int left = d.Missing.Count; string tail = left == 0 ? " Não falta mais nada." : " " + (left == 1 ? "Falta 1 item." : "Faltam " + left + " itens."); if (o.Kind == "remove") return new Reply(done.Count == 0 ? "Não achei " + Talk.List(had) + " na lista." : "Risquei " + Talk.List(done) + "." + tail); return new Reply(done.Count == 0 ? Talk.Upper(Talk.List(had)) + " já estava na lista." : "Coloquei " + Talk.List(done) + " na lista.");
+        }
+        static Reply Money(string text, Diary d, Around a)
+        {
+            Purse.Order o = Purse.Parse(text); if (o == null) return null; if (o.Kind == "budget") { d.Budget = o.Value; d.Dirty = true; return new Reply("Orçamento do mês: " + Talk.Money(o.Value) + ". Aviso quando chegar em 80%."); }
+            if (o.Kind == "undo") { if (d.Money.Count == 0) return new Reply("Não há nenhum lançamento para apagar."); Spend l = d.Money[d.Money.Count - 1]; d.Money.RemoveAt(d.Money.Count - 1); d.Dirty = true; return new Reply("Apaguei " + Talk.Money(l.Value) + ", " + l.Title + "."); }
+            if (o.Kind == "sum") { decimal t = d.Spent(o.Period, o.Group, a.Now); string what = o.Group == null ? "" : " com " + Talk.Lower(o.Group); return new Reply(t == 0 ? "Nenhum gasto" + what + " anotado " + Purse.Say(o.Period) + "." : "Você gastou " + Talk.Money(t) + what + " " + Purse.Say(o.Period) + "." + (o.Group == null && o.Period == "month" && d.Budget > 0 ? " São " + N((double)(t / d.Budget * 100), "0") + "% do orçamento." : "")); }
+            decimal before = d.Spent("month", null, a.Now); Spend s = new Spend(); s.Value = o.Value; s.Title = o.Title; s.Group = o.Group; s.Earned = o.Kind == "earn"; s.Time = Store.Stamp(a.Now); d.Money.Add(s); d.Dirty = true; Reply r = new Reply((s.Earned ? "Anotei a entrada de " : "Anotei ") + Talk.Money(s.Value) + (s.Earned && s.Title == "Entrada" ? "" : ", " + s.Title) + "."); if (s.Earned) return r; decimal now = before + s.Value; r.Text += " No mês: " + Talk.Money(now) + ".";
+            if (d.Budget > 0) if (before < d.Budget && now >= d.Budget) { r.Text += " Passou do orçamento de " + Talk.Money(d.Budget) + "."; r.Mood = Mood.Startled; } else if (before < d.Budget * .8m && now >= d.Budget * .8m) r.Text += " Já são " + N((double)(now / d.Budget * 100), "0") + "% do orçamento."; return r;
+        }
+        static Reply Kept(string text, string all, Diary d, Around a)
+        {
+            string s = After(text, "(?:pode )?(?:lembre-se|lembra|guarda|guarde|memoriza|memorize|aprende|aprenda) (?:de )?que"); if (!string.IsNullOrEmpty(s)) { Jot old = d.Memories.Find(delegate(Jot x) { return Recall.Alike(x.Text, s) >= .6; }); if (old != null) { old.Text = Talk.Upper(s); old.Time = Store.Stamp(a.Now); } else d.Memories.Add(Make(s, a.Now)); d.Dirty = true; return new Reply(old != null ? "Atualizei o que eu sabia: " + Talk.Lower(s) + "." : "Guardei: " + Talk.Lower(s) + "."); }
+            s = After(text, "(?:eu )?moro em"); if (!string.IsNullOrEmpty(s) && s.Length <= 60) { d.City = Talk.Upper(s); d.Dirty = true; return new Reply("Certo, você mora em " + d.City + ". Uso isso para a previsão do tempo."); }
+            s = After(text, "(?:esquece|esqueca|esquecer) (?:de )?(?:que|sobre|o|a)"); if (!string.IsNullOrEmpty(s)) { List<int> f = Recall.Find(s, d.Memories.ConvertAll(delegate(Jot x) { return x.Text; })); if (f.Count == 0) return new Reply("Não tenho nada guardado sobre isso."); string gone = d.Memories[f[0]].Text; d.Memories.RemoveAt(f[0]); d.Dirty = true; return new Reply("Esqueci: " + Talk.Lower(gone) + "."); }
+            if (Regex.IsMatch(all, "^ (?:o que voce (?:sabe|lembra)(?: sobre mim| de mim)?|minhas memorias|suas memorias) $")) return new Reply(d.Memories.Count == 0 ? "Você ainda não me pediu para guardar nada. Diga, por exemplo: lembra que minha placa tem 6 GB." : "Eu sei que:" + Bullets(d.Memories, 8));
+            s = After(text, "(?:o que voce (?:sabe|lembra) (?:sobre|do|da|de)|voce lembra (?:do|da|de|que|qual|quando|onde))"); if (!string.IsNullOrEmpty(s)) return Search(s, d);
+            s = After(text, "(?:procura|procure|busca|busque|acha) (?:nas|em) (?:minhas )?(?:notas|anotacoes)(?: por| sobre)?"); if (!string.IsNullOrEmpty(s)) return Search(s, d);
+            if (Regex.IsMatch(all, "^ (?:(?:le|leia|mostra|quais (?:sao )?|ver )?(?:as )?minhas (?:notas|anotacoes)|o que eu anotei) $")) return new Reply(d.Notes.Count == 0 ? "Você ainda não anotou nada." : "Suas notas:" + Bullets(d.Notes, 6));
+            s = After(text, "(?:pode |por favor )?(?:anota|anote|anotar)(?: ai| aqui| isso| pra mim| para mim)?(?: que)?"); if (s == null) return null; if (s == "") return new Reply("Anotar o quê? Escreva tudo junto: anota trocar a pasta térmica."); d.Notes.Add(Make(s, a.Now)); d.Dirty = true; return new Reply("Anotado: " + Talk.Lower(s) + ".");
+        }
+        static Jot Make(string text, DateTime now) { Jot j = new Jot(); j.Text = Talk.Upper(text); j.Time = Store.Stamp(now); return j; }
+        static string Bullets(List<Jot> l, int most) { string s = ""; for (int i = l.Count - 1; i >= Math.Max(0, l.Count - most); i--) s += "\n• " + l[i].Text; return l.Count > most ? s + "\nE mais " + (l.Count - most) + "." : s; }
+        static Reply Search(string s, Diary d) { List<Jot> l = new List<Jot>(d.Memories); l.AddRange(d.Notes); List<int> f = Recall.Find(s, l.ConvertAll(delegate(Jot x) { return x.Text; })); if (f.Count == 0) return new Reply("Não achei nada sobre isso no que você guardou."); string o = ""; for (int i = 0; i < f.Count && i < 4; i++) o += (f.Count > 1 ? "\n• " : "") + l[f[i]].Text; return new Reply(f.Count > 1 ? "Achei:" + o : o + "."); }
+
+        static Reply Promises(string text, string all, Diary d, Around a)
+        {
+            if (Regex.IsMatch(all, "^ (?:(?:quais (?:sao )?)?(?:os )?meus combinados|combinados|o que (?:eu )?(?:prometi|fiquei de fazer|combinei)|o que (?:me )?prometeram) $")) { List<Pact> o = d.Open; if (o.Count == 0) return new Reply("Nenhum combinado em aberto."); string s = "Em aberto:"; foreach (Pact p in o) s += "\n• " + Say(p, a.Now); return new Reply(s); }
+            string done = After(text, "(?:ja )?(?:cumpri|conclui|resolvi|terminei|entreguei)(?: o combinado(?: de)?)?"); if (!string.IsNullOrEmpty(done) && d.Open.Count > 0) { List<Pact> o = d.Open; List<int> f = Recall.Find(done, o.ConvertAll(delegate(Pact p) { return p.What; })); if (f.Count > 0) { o[f[0]].Done = true; d.Dirty = true; return new Reply("Marquei como feito: " + Talk.Lower(o[f[0]].What) + "."); } }
+            string mine = After(text, "(?:eu )?(?:fiquei de|prometi|combinei de|me comprometi a)"), theirs = null; if (mine == null && Regex.IsMatch(all, "^ (?:o |a )?[a-z]+ (?:ficou|ficaram) de (?:me )?")) theirs = text; if (string.IsNullOrEmpty(mine) && theirs == null) return null;
+            List<Word> t = Talk.Read(mine ?? theirs); bool timed; DateTime? due = Clock.Take(t, a.Now, out timed); Pact n = new Pact(); n.What = Talk.Upper(Talk.Join(t, 0, t.Count).Trim(' ', ',')); if (n.What.Length < 3) return null; n.Mine = mine != null; n.Time = Store.Stamp(a.Now); if (due != null) n.Due = Store.Stamp(due.Value); d.Pacts.Add(n); if (d.Pacts.Count > 200) d.Pacts.RemoveAt(0);
+            DateTime ring = Reminder(due, timed, a.Now); d.Ring("reminder", n.Mine ? "Você ficou de " + Talk.Lower(n.What) : n.What, ring); return new Reply("Combinado guardado. Lembro você " + Clock.When(ring, a.Now) + ".");
+        }
+        static string Say(Pact p, DateTime now) { DateTime t = Store.Time(p.Due); return (p.Mine ? "Você ficou de " + Talk.Lower(p.What) : p.What) + (t == DateTime.MinValue ? "" : t < now ? ", venceu " + Clock.When(t, now) : ", até " + Clock.When(t, now)); }
+        /// With an hour, one hour before, or fifteen minutes when it is close. Only a day: nine in the morning. Nothing: tomorrow at nine.
+        public static DateTime Reminder(DateTime? due, bool timed, DateTime now)
+        {
+            DateTime floor = now.AddMinutes(15), t = due == null ? now.Date.AddDays(1).AddHours(9) : !timed ? due.Value.Date.AddHours(9) : due.Value.AddHours(-1); if (due != null && timed && t < floor) t = due.Value.AddMinutes(-15); return t < floor ? floor : t;
+        }
+
+        // ---- time
+        static Reply Timers(string text, string all, Diary d, Around a)
+        {
+            string s = After(text, "(?:adia|adie|adiar|soneca)(?: isso| mais| por| em| pra daqui a)*"); if (s != null) { if (string.IsNullOrEmpty(d.Last)) return new Reply("Não há nada que tenha tocado para adiar."); int x, y, sec = Clock.Span(Talk.Read(s), out x, out y); if (sec <= 0) sec = 600; d.Ring("reminder", d.Last, a.Now.AddSeconds(sec)); return new Reply("Adiei para daqui a " + Clock.Say(sec) + "."); }
+            s = After(text, "(?:pode )?(?:me )?(?:lembra|lembre|lembrar|avisa|avise)(?: me)?(?: de| pra| para| sobre| do| da)"); if (string.IsNullOrEmpty(s)) { string at = After(text, "(?:me )(?:lembra|lembre|avisa|avise)"); if (!string.IsNullOrEmpty(at) && Clock.Parse(text) == null) s = at; }
+            if (!string.IsNullOrEmpty(s))
+            {
+                List<Word> t = Talk.Read(s); bool timed; DateTime? due = Clock.Take(t, a.Now, out timed); while (t.Count > 0 && Talk.In(t[0].N, "de pra para que")) t.RemoveAt(0); string what = Talk.Upper(Talk.Join(t, 0, t.Count).Trim(' ', ',')); if (what == "") return new Reply("Lembrar de quê? Escreva tudo junto: me lembra de pausar em 40 minutos."); bool none = due == null; DateTime when = none ? a.Now.Date.AddDays(1).AddHours(9) : timed ? due.Value : due.Value.Date == a.Now.Date ? a.Now.AddHours(1) : due.Value.AddHours(9);
+                if (when <= a.Now) return new Reply("Esse horário já passou. Diga outro."); d.Ring("reminder", what, when); return new Reply("Lembro você " + Clock.When(when, a.Now) + ": " + Talk.Lower(what) + "." + (none ? " Você não disse quando, então escolhi amanhã cedo." : ""));
+            }
+            if (Regex.IsMatch(all, "^ (?:(?:quais (?:sao )?)?(?:os )?meus (?:lembretes|alarmes|timers)|lembretes|alarmes) $")) return Pending(d, a.Now); Clock.Order o = Clock.Parse(text); if (o == null) return null;
+            if (o.Kind == "status") return Pending(d, a.Now);
+            if (o.Kind.StartsWith("cancel")) { string kind = o.Kind.Substring(7); int n = d.Alarms.RemoveAll(delegate(Alarm x) { return x.Kind == kind; }); if (n > 0) d.Dirty = true; return new Reply(n == 0 ? kind == "timer" ? "Não há timer correndo." : "Não há alarme marcado." : kind == "timer" ? n == 1 ? "Timer cancelado." : n + " timers cancelados." : n == 1 ? "Alarme cancelado." : n + " alarmes cancelados."); }
+            if (o.Kind == "timer") { d.Ring("timer", o.Label, a.Now.AddSeconds(o.Seconds)); return new Reply("Timer de " + Clock.Say(o.Seconds) + (o.Label == null ? "" : " (" + Talk.Lower(o.Label) + ")") + ". Toca às " + a.Now.AddSeconds(o.Seconds).ToString("H:mm") + "."); }
+            DateTime next = Clock.Next(o.Hour, o.Minute, o.Tomorrow, a.Now); d.Ring("alarm", o.Label, next); return new Reply("Alarme " + Clock.When(next, a.Now) + (o.Label == null ? "" : ", " + Talk.Lower(o.Label)) + ". Toca se o computador estiver ligado.");
+        }
+        static Reply Pending(Diary d, DateTime now) { if (d.Alarms.Count == 0) return new Reply("Nada marcado."); string s = "Marcado:"; foreach (Alarm x in d.Alarms) { DateTime t = Store.Time(x.At); s += "\n• " + (x.Kind == "timer" ? "Timer" + (x.Text == "" ? "" : " (" + Talk.Lower(x.Text) + ")") + ": faltam " + Clock.Say(Math.Max(1, (int)(t - now).TotalSeconds)) : (x.Text == "" ? "Alarme" : x.Text) + ", " + Clock.When(t, now)); } return new Reply(s); }
+        static Reply Calendar(string all, DateTime now)
+        {
+            if (Has(all, "que horas sao", "que hora e", "me diz as horas")) return new Reply("São " + now.ToString("H:mm") + "."); if (Has(all, "que dia e hoje", "qual a data", "data de hoje", "que dia da semana e hoje")) return new Reply("Hoje é " + now.ToString("dddd, d 'de' MMMM 'de' yyyy", Br) + ".");
+            Match m = Regex.Match(all, @"^ (?:que dia (?:e|vai ser|sera)|qual (?:e )?a data) daqui a (\d+) dias "); int n; if (m.Success && int.TryParse(m.Groups[1].Value, out n) && n < 100000) return new Reply("Vai ser " + now.AddDays(n).ToString("dddd, d 'de' MMMM 'de' yyyy", Br) + ".");
+            m = Regex.Match(all, @"^ quantos dias (?:faltam|falta|tem|ate)(?: ate| para| pra| pro)?(?: o| a)? (.+) $"); if (!m.Success) return null; string to = m.Groups[1].Value.Trim(); DateTime d; int day, month;
+            if (to == "natal") { day = 25; month = 12; } else if (to == "ano novo" || to == "reveillon") { day = 1; month = 1; } else { Match x = Regex.Match(to, @"^(\d{1,2}) (?:de )?(\d{1,2}|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)$"); if (!x.Success) return null; day = int.Parse(x.Groups[1].Value); if (!int.TryParse(x.Groups[2].Value, out month)) month = Array.IndexOf("janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro".Split(' '), x.Groups[2].Value) + 1; }
+            if (month < 1 || month > 12 || day < 1 || day > DateTime.DaysInMonth(2028, month)) return null; int year = now.Year; while (day > DateTime.DaysInMonth(year, month) || new DateTime(year, month, day) < now.Date) year++; d = new DateTime(year, month, day); int left = (d - now.Date).Days; return new Reply(left == 0 ? "É hoje." : (left == 1 ? "Falta 1 dia" : "Faltam " + left + " dias") + ". Cai " + (d.DayOfWeek == DayOfWeek.Saturday || d.DayOfWeek == DayOfWeek.Sunday ? "num " : "numa ") + d.ToString("dddd", Br) + ".");
+        }
+
+        // ---- the computer
+        static Reply Do(string text, Action<Config> change) { Reply r = new Reply(text); r.Change = change; r.Mood = Mood.Happy; return r; }
+        static Reply Go(string text, string page) { Reply r = new Reply(text); r.Page = page; return r; }
+        static Reply Commands(string all, Around a)
+        {
+            bool off = Regex.IsMatch(all, "^ (?:pode )?(?:desliga|desligue|desligar|apaga|apague|apagar|esconde|esconda|esconder|tira|tire|desativa|desative) "), on = Regex.IsMatch(all, "^ (?:pode )?(?:liga|ligue|ligar|acende|acenda|acender|mostra|mostre|mostrar|ativa|ative|ativar|coloca|poe|bota) "); Config c = a.Config;
+            if (off || on)
+            {
+                if (Has(all, "overlay", "painel", "monitor", "monitores")) { if (off) return c.Overlay == 0 ? new Reply("O overlay já está desligado.") : Do("Overlay desligado.", delegate(Config x) { x.Overlay = 0; }); return c.Overlay > 0 ? new Reply("O overlay já está ligado. Aparece quando um jogo abre.") : Do("Overlay ligado. Aparece quando um jogo abre.", delegate(Config x) { x.Overlay = 2; }); }
+                if (Has(all, "luz", "luzes", "teclado", "led", "leds", "rgb")) return c.On == on ? new Reply(on ? "A luz do teclado já está ligada." : "A luz do teclado já está apagada.") : Do(on ? "Luz do teclado ligada." : "Luz do teclado apagada.", delegate(Config x) { x.On = on; });
+                if (Has(all, "estabilidade")) return c.Steady == on ? new Reply("O modo estabilidade já está " + (on ? "ligado." : "desligado.")) : Do(on ? "Modo estabilidade ligado: sem undervolt e com o clock da placa mais baixo, até você desligar." : "Modo estabilidade desligado.", delegate(Config x) { x.Steady = on; });
+                if (Has(all, "barra de tarefas", "barra")) return Do(on ? "Os números voltaram para a barra de tarefas." : "Tirei os números da barra de tarefas.", delegate(Config x) { x.Strip = on; });
+            }
+            if (Has(all, "ventoinha", "ventoinhas", "cooler", "coolers", "fan", "fans")) { if (a.Stats.Fans < 0 && Has(all, "maximo", "maxima", "automatico", "automatica", "normal")) return new Reply("Neste computador eu não consigo controlar as ventoinhas."); if (Has(all, "maximo", "maxima")) return Do("Ventoinhas no máximo. Vai fazer barulho. Para voltar, diga: ventoinha no automático.", delegate(Config x) { x.FanMode = 2; }); if (Has(all, "automatico", "automatica", "normal")) return Do("Ventoinhas no automático.", delegate(Config x) { x.FanMode = 0; }); }
+            if (Regex.IsMatch(all, "^ (?:pode )?(?:grava|grave|gravar|comeca|comece|inicia|inicie|faz|faca|roda|rode|para|pare) (?:um |o |uma )?(?:benchmark|teste|gravacao) ")) { if (a.Stats.Game == null) return new Reply("Abra um jogo primeiro. O benchmark grava o jogo que está rodando."); Reply r = new Reply(a.Stats.Test > 0 && a.Stats.Test < 3 ? "Parei a gravação." : "Gravando " + c.TestSeconds + " segundos. O resultado fica em Benchmark."); r.Command = 5; return r; }
+            if (Regex.IsMatch(all, "^ (?:abre|abra|abrir|vai para|vai pra|mostra|mostre|ir para|ver) ")) foreach (string[] p in new string[][] { new string[] { "games", "jogos", "biblioteca" }, new string[] { "bench", "benchmark", "benchmarks", "testes" }, new string[] { "memory", "diagnostico", "falhas", "quedas" }, new string[] { "machine", "notebook", "computador", "bateria" }, new string[] { "keys", "teclado", "cores do teclado" }, new string[] { "settings", "ajustes", "configuracoes" }, new string[] { "now", "agora", "inicio" } }) for (int i = 1; i < p.Length; i++) if (all.EndsWith(" " + p[i] + " ")) return Go("Abrindo.", p[0]);
+            return null;
+        }
+        static string Heat(string what, double t, string more) { return what + " a " + N(t, "0") + " °C" + more; }
+        static Reply Computer(string all, Around a)
+        {
+            Stats s = a.Stats; bool play = s.Game != null; string game = s.Name ?? "o jogo";
+            if (Regex.IsMatch(all, " (?:joguei|jogado|jogados|jogou|jogadas|tempo de jogo) ") || Regex.IsMatch(all, " quantas horas (?:tenho|eu tenho|de) ")) return Played(all, a);
+            if (Has(all, "caiu", "crash", "crashou", "quedas", "queda", "tela azul", "tela preta", "travou o pc", "falhas")) { DateTime from = a.Now.AddDays(-30); List<Failure> f = a.Falls.FindAll(delegate(Failure x) { return x.When >= from && x.When <= a.Now; }); if (f.Count == 0) return new Reply("Nenhuma queda registrada pelo Windows nos últimos 30 dias."); f.Sort(delegate(Failure x, Failure y) { return y.When.CompareTo(x.When); }); int g = f.FindAll(delegate(Failure x) { return x.Graphics; }).Count; Reply r = new Reply(Count(f.Count, "queda", "quedas") + " nos últimos 30 dias" + (g > 0 ? ", " + g + " da placa de vídeo" : "") + ". A última foi " + Clock.When(f[0].When, a.Now) + ": " + Talk.Lower(f[0].Title) + ". Os detalhes estão em Diagnóstico."); r.Mood = Mood.Hurt; return r; }
+            if (Has(all, "fps", "quadros", "frame rate", "framerate")) { if (!play) return new Reply("Nenhum jogo aberto agora."); if (s.Fps <= 0) return new Reply("Ainda estou medindo o FPS de " + game + "."); return new Reply(game + " está a " + N(s.Fps, "0") + " FPS" + (s.Low > 0 ? ", com os momentos mais lentos em " + N(s.Low, "0") : "") + "." + (string.IsNullOrEmpty(s.Say) ? "" : " " + s.Say + ".")); }
+            if (Has(all, "limitando", "segurando", "gargalo", "travando", "engasgando", "lento", "lerdo", "lag", "lagado", "engasgos", "por que ta ruim")) { if (!play) return new Reply("Abra o jogo e pergunte de novo. Eu só respondo com o que estou medindo."); return new Reply(string.IsNullOrEmpty(s.Say) ? s.Headline() + ". " + s.Detail() : s.Say + ". " + (s.SayMore ?? "")); }
+            if (Has(all, "ram", "memoria ram") || Has(all, "memoria") && !Has(all, "memoria de video", "video") && Has(all, "quanto", "quanta", "livre", "sobrando", "usando")) { if (s.FreeGb < 0) return new Reply("Não estou conseguindo ler a memória."); return new Reply("Livre: " + N(s.FreeGb, "0.0") + " de " + N(s.TotalGb, "0.0") + " GB." + (s.FreeGb < Stats.LowMemory ? " É pouco." : "") + (s.Heavy != null && s.Heavy.Count > 0 ? " Quem mais ocupa: " + string.Join(", ", s.Heavy.ToArray()) + "." : "")); }
+            if (Has(all, "bateria", "carga", "tomada")) { System.Windows.Forms.PowerStatus p = System.Windows.Forms.SystemInformation.PowerStatus; if ((p.BatteryChargeStatus & System.Windows.Forms.BatteryChargeStatus.NoSystemBattery) != 0) return new Reply("Este computador não tem bateria."); return new Reply("Bateria em " + N(p.BatteryLifePercent * 100, "0") + "%, " + (p.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online ? "na tomada" : "fora da tomada") + "." + (s.Charge > 0 ? " A carga para em " + s.Charge + "%." : "")); }
+            bool gpu = Has(all, "placa", "gpu", "placa de video", "vram", "memoria de video"), cpu = Has(all, "processador", "cpu", "clock"); string c = s.CpuTemp > 0 ? Heat("Processador", s.CpuTemp, s.CpuMhz > 0 ? ", " + N(s.CpuMhz / 1000, "0.0") + " GHz" : "") : null, v = s.GpuTemp > 0 ? Heat("Placa", s.GpuTemp, (s.GpuUse >= 0 ? ", " + N(s.GpuUse, "0") + "% de uso" : "") + (s.VideoTotal > 0 ? ", " + N(s.VideoUsed, "0.0") + " de " + N(s.VideoTotal, "0.0") + " GB de memória" : "")) : null;
+            if (Has(all, "temperatura", "temperaturas", "temp", "quente", "esquentando", "calor", "graus", "fritando") || gpu || cpu) { string t = gpu && !cpu ? v : cpu && !gpu ? c : c == null ? v : v == null ? c : c + ". " + v; if (t == null) return new Reply(gpu ? "A placa está dormindo ou não informa a temperatura agora." : "Não estou conseguindo ler essa temperatura."); Reply r = new Reply(t + "."); if (s.Near) { r.Text += " A placa está perto do limite em que desliga sozinha."; r.Mood = Mood.Hot; } return r; }
+            if (Has(all, "ventoinha", "ventoinhas", "cooler", "coolers")) return new Reply(s.FanCpu < 0 && s.FanGpu < 0 ? "Este computador não informa a rotação das ventoinhas." : "Ventoinhas: " + (s.FanCpu >= 0 ? s.FanCpu + " rpm no processador" : "") + (s.FanCpu >= 0 && s.FanGpu >= 0 ? " e " : "") + (s.FanGpu >= 0 ? s.FanGpu + " rpm na placa" : "") + ".");
+            if (Regex.IsMatch(all, "^ (?:como (?:ta|esta) (?:o )?(?:pc|computador|notebook|jogo)|status|que jogo (?:ta|esta) (?:aberto|rodando)) $")) return new Reply((play ? game + " aberto há " + Clock.Say(Math.Max(60, s.Played / 60 * 60)) + (s.Fps > 0 ? ", a " + N(s.Fps, "0") + " FPS" : "") + ". " : "Nenhum jogo aberto. ") + (c == null ? "" : c + ". ") + (v == null ? "" : v + ".")); return null;
+        }
+        static Reply Played(string all, Around a)
+        {
+            GameInfo best = null; int most = 0; foreach (GameInfo g in a.Games.Values) { if (g == null) continue; int hit = 0; List<string> name = Talk.Words(g.Name); foreach (string w in name) if (all.Contains(" " + w + " ") && !Talk.In(w, "de o a the of do da")) hit += w.Length; if (hit == 0) { string brief = ""; foreach (string w in name) brief += w[0]; if (brief.Length > 1 && all.Contains(" " + brief + " ")) hit = 3; } if (hit > most) { most = hit; best = g; } }
+            GameInfo now; if (best == null && a.Stats.Key != null && !Has(all, "total", "todos", "mais", "ao todo") && a.Games.TryGetValue(a.Stats.Key, out now)) best = now; if (best != null) return new Reply(best.Minutes < 1 ? "Ainda não tenho tempo de jogo de " + best.Name + "." : best.Name + ": " + Hours(best.Minutes) + (best.BeforeFrom == "Você" ? ", contando o que você corrigiu." : best.BeforeFrom == "Steam" ? ", segundo a Steam." : "."));
+            List<GameInfo> l = new List<GameInfo>(); foreach (GameInfo g in a.Games.Values) if (g != null && g.Minutes > 0) l.Add(g); if (l.Count == 0) return new Reply("Ainda não contei nenhuma partida."); l.Sort(delegate(GameInfo x, GameInfo y) { return y.Minutes.CompareTo(x.Minutes); }); string s = "Os que você mais jogou:"; for (int i = 0; i < l.Count && i < 4; i++) s += "\n• " + l[i].Name + ", " + Hours(l[i].Minutes); return new Reply(s);
+        }
+        static string Hours(int minutes) { return minutes < 60 ? minutes + " min" : (minutes / 60).ToString("#,##0", Br) + " h" + (minutes < 6000 && minutes % 60 > 0 ? " " + minutes % 60 + " min" : ""); }
+
+        /// The summary of the day: what is due, what is open, how the money goes and what happened to the computer.
+        static Reply Morning(string all, Diary d, Around a)
+        {
+            if (!Regex.IsMatch(all, "^ (?:bom dia|meu resumo|resumo|resumo do dia|o que tenho (?:pra )?hoje|me atualiza|briefing) $")) return null; StringBuilder s = new StringBuilder((a.Now.Hour < 5 ? "Boa madrugada" : a.Now.Hour < 12 ? "Bom dia" : a.Now.Hour < 18 ? "Boa tarde" : "Boa noite") + ". Hoje é " + a.Now.ToString("dddd, d 'de' MMMM", Br) + "."); int items = 0; Action<string> add = delegate(string t) { s.Append("\n• " + t); items++; };
+            foreach (Alarm x in d.Alarms) if (Store.Time(x.At).Date == a.Now.Date) add(Store.Time(x.At).ToString("H:mm") + ", " + (x.Text == "" ? x.Kind == "timer" ? "timer" : "alarme" : Talk.Lower(x.Text))); foreach (Pact p in d.Open) { DateTime t = Store.Time(p.Due); if (t == DateTime.MinValue || t.Date <= a.Now.Date) add(Say(p, a.Now)); } int left = d.Missing.Count; if (left > 0) add("Lista de compras: " + Count(left, "item", "itens"));
+            decimal spent = d.Spent("month", null, a.Now); if (spent > 0) add("Gastos do mês: " + Talk.Money(spent) + (d.Budget > 0 ? " de " + Talk.Money(d.Budget) : "")); int fell = a.Falls.FindAll(delegate(Failure f) { return f.When >= a.Now.AddDays(-1) && f.When <= a.Now; }).Count; if (fell > 0) add("O computador teve " + Count(fell, "queda", "quedas") + " nas últimas 24 horas"); if (items == 0) s.Append(" Nada marcado."); return new Reply(s.ToString());
+        }
+        static Reply Counting(string text)
+        {
+            string u = Sums.Convert(text); if (u != null) return new Reply(u); Sums.Result r = Sums.Solve(text); return r == null ? null : new Reply(r.Right ? "Isso mesmo: " + r.Line : r.Wrong ? "Na verdade, " + r.Line : r.Line);
+        }
+        static Reply Manners(string all)
+        {
+            if (Regex.IsMatch(all, "^ (?:oi|ola|opa|e ai|eae|boa tarde|boa noite|fala) $")) return new Reply("Oi. Pergunte sobre o jogo, peça um lembrete ou uma conta."); if (Regex.IsMatch(all, "^ (?:valeu|obrigado|obrigada|brigado|vlw|show|perfeito|boa) $")) { Reply r = new Reply("Por nada."); r.Mood = Mood.Happy; return r; }
+            if (!Regex.IsMatch(all, "^ (?:ajuda|socorro|comandos|o que voce (?:faz|sabe fazer|entende|consegue fazer)|help) $")) return null;
+            return new Reply("Alguns exemplos do que eu entendo:\n• Jogo: quantos FPS, o que está segurando, quanto joguei GTA\n• Computador: temperatura, quem usa a RAM, liga o overlay, apaga o teclado, grava um benchmark\n• Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos\n• Anotar: anota X, lembra que X, põe café na lista, fiquei de mandar X sexta\n• Dinheiro: gastei 40 no iFood, quanto gastei este mês, 15% de 340\n• Internet, só quando você pede: clima em Campinas, quanto está o dólar");
+        }
+
+        // ---- the internet, only when asked
+        static readonly Dictionary<string, string> Coins = new Dictionary<string, string> { { "dolar", "USD" }, { "dolares", "USD" }, { "usd", "USD" }, { "euro", "EUR" }, { "euros", "EUR" }, { "libra esterlina", "GBP" }, { "iene", "JPY" }, { "ienes", "JPY" }, { "bitcoin", "BTC" }, { "bitcoins", "BTC" }, { "btc", "BTC" }, { "peso argentino", "ARS" }, { "pesos argentinos", "ARS" }, { "dolar canadense", "CAD" }, { "franco suico", "CHF" } };
+        static Reply Outside(string text, string all, Diary d)
+        {
+            string coin = null; int size = 0; foreach (KeyValuePair<string, string> c in Coins) if (Has(all, c.Key) && c.Key.Length > size) { coin = c.Value; size = c.Key.Length; }
+            if (coin != null && Regex.IsMatch(all, " (?:quanto|cotacao|valor|preco|converte|converter|em|vale) ")) { decimal v; List<Word> t = Talk.Read(text); int n; decimal amount = 1; for (int i = 0; i < t.Count; i++) if (!Talk.In(t[i].N, "um uma") && Talk.Number(t, i, out v, out n)) { amount = v; break; } bool back = Regex.IsMatch(all, " reais em ") || Regex.IsMatch(all, " reais (?:da|dao|sao|valem) "); Reply r = new Reply("Vendo a cotação…"); r.Mood = Mood.Thinking; r.Later = delegate { return Web.Rate(coin, amount, back); }; return r; }
+            if (!Regex.IsMatch(all, " (?:clima|previsao|chover|chove|chuva|tempo (?:hoje|amanha|em|la fora)|temperatura (?:em|la fora|na rua)|vai fazer (?:sol|frio|calor)) ") || Has(all, "previsao de calor", "tempo de jogo")) return null; List<Word> w = Talk.Read(text); string city = d.City; for (int i = 0; i + 1 < w.Count; i++) if (w[i].N == "em") { int to = i + 1; while (to < w.Count && !Talk.In(w[to].N, "hoje amanha agora essa nessa esta nesta ?") && w[to].Raw != ",") to++; if (to > i + 1) city = Talk.Join(w, i + 1, to); }
+            if (string.IsNullOrEmpty(city)) return new Reply("De qual cidade? Diga \"clima em Campinas\" ou \"moro em Campinas\" para eu não perguntar mais."); bool next = Has(all, "amanha"); Reply o = new Reply("Olhando o tempo…"); o.Mood = Mood.Thinking; o.Later = delegate { return Web.Weather(city, next); }; return o;
+        }
+    }
+
+    /// The two services the assistant can ask, neither needing an account. Nothing about the user or the computer goes along, only the city or the currency.
+    public static class Web
+    {
+        static string Get(string url) { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Timeout = q.ReadWriteTimeout = 9000; q.UserAgent = "Mozilla/5.0"; using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return t.ReadToEnd(); }
+        static Dictionary<string, object> Read(string json) { return new JavaScriptSerializer().DeserializeObject(json) as Dictionary<string, object> ?? new Dictionary<string, object>(); }
+        static double D(object o) { return o == null ? double.NaN : Convert.ToDouble(o, CultureInfo.InvariantCulture); }
+        static string R(object o) { double v = D(o); return double.IsNaN(v) ? "?" : v.ToString("0", Talk.Br); }
+        static string Safe(Func<string> ask, string fail) { try { return ask() ?? fail; } catch (WebException) { return "Não consegui acessar a internet agora."; } catch (IOException) { return fail; } catch (KeyNotFoundException) { return fail; } catch (InvalidCastException) { return fail; } catch (FormatException) { return fail; } catch (ArgumentException) { return fail; } catch (NullReferenceException) { return fail; } catch (InvalidOperationException) { return fail; } }
+
+        public static string Rate(string coin, decimal amount, bool fromReais) { return Safe(delegate { return Rate(Get("https://economia.awesomeapi.com.br/json/last/" + coin + "-BRL"), coin, amount, fromReais); }, "O serviço de cotação não respondeu direito. Tente daqui a pouco."); }
+        internal static string Rate(string json, string coin, decimal amount, bool fromReais)
+        {
+            Dictionary<string, object> o = (Dictionary<string, object>)Read(json)[coin + "BRL"]; decimal bid = decimal.Parse((string)o["bid"], NumberStyles.Float, CultureInfo.InvariantCulture), move; if (bid <= 0) return null; string change = decimal.TryParse(o.ContainsKey("pctChange") ? o["pctChange"] as string : null, NumberStyles.Float, CultureInfo.InvariantCulture, out move) ? " Hoje: " + (move > 0 ? "+" : "") + Talk.Say(move) + "%." : ""; string one = "1 " + coin + " = " + (bid < .1m ? "R$ " + bid.ToString("0.0000", Talk.Br) : Talk.Money(bid)) + ".";
+            if (fromReais) { decimal r = amount / bid; return Talk.Money(amount) + " = " + (r < .01m ? r.ToString("0.########", Talk.Br) : Talk.Say(r)) + " " + coin + ". " + one; } return amount == 1 ? one + change : Talk.Say(amount) + " " + coin + " = " + Talk.Money(amount * bid) + ". " + one;
+        }
+        public static string Weather(string city, bool tomorrow)
+        {
+            return Safe(delegate { object[] found = Place(city); if (found == null) return "Não achei a cidade " + city + "."; return Weather(Get("https://api.open-meteo.com/v1/forecast?latitude=" + found[1] + "&longitude=" + found[2] + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3"), (string)found[0], tomorrow); }, "O serviço do tempo não respondeu direito. Tente daqui a pouco.");
+        }
+        static object[] Place(string city) { Dictionary<string, object> all = Read(Get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&format=json&name=" + Uri.EscapeDataString(city.Split(',')[0].Trim()))); object[] l = all.ContainsKey("results") ? all["results"] as object[] : null; if (l == null || l.Length == 0) return null; Dictionary<string, object> p = (Dictionary<string, object>)l[0]; return new object[] { (string)p["name"], D(p["latitude"]).ToString("0.####", CultureInfo.InvariantCulture), D(p["longitude"]).ToString("0.####", CultureInfo.InvariantCulture) }; }
+        internal static string Weather(string json, string place, bool tomorrow)
+        {
+            Dictionary<string, object> o = Read(json), now = (Dictionary<string, object>)o["current"], days = (Dictionary<string, object>)o["daily"]; object[] high = (object[])days["temperature_2m_max"], low = (object[])days["temperature_2m_min"], rain = (object[])days["precipitation_probability_max"], sky = (object[])days["weather_code"]; Func<int, string> day = delegate(int i) { return Sky((int)D(sky[i])) + ", de " + R(low[i]) + " a " + R(high[i]) + " °C" + (rain[i] == null ? "" : ", " + R(rain[i]) + "% de chance de chuva") + "."; };
+            return tomorrow ? place + " amanhã: " + day(1) : place + " agora: " + R(now["temperature_2m"]) + " °C, sensação de " + R(now["apparent_temperature"]) + " °C, " + Sky((int)D(now["weather_code"])) + ". Hoje: " + day(0) + " Amanhã: " + day(1);
+        }
+        static string Sky(int c) { return c == 0 ? "céu limpo" : c == 1 ? "quase sem nuvens" : c == 2 ? "parcialmente nublado" : c == 3 ? "encoberto" : c == 45 || c == 48 ? "neblina" : c >= 51 && c <= 57 ? "garoa" : c == 61 ? "chuva fraca" : c == 63 ? "chuva" : c >= 65 && c <= 67 ? "chuva forte" : c >= 71 && c <= 77 || c == 85 || c == 86 ? "neve" : c >= 80 && c <= 82 ? "pancadas de chuva" : c >= 95 ? "tempestade" : "tempo variável"; }
+    }
+}

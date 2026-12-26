@@ -9,6 +9,7 @@ tools/instalar.ps1
 marca/prancha.*
 # Dados que o Cerne grava
 cerne.json
+conversa.json
 partidas.json
 jogos.json
 falhas.json
