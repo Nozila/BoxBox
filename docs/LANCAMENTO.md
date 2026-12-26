@@ -2,14 +2,13 @@
 
 Objetivo: distribuir o Cerne de graça, sem estragar o computador de ninguém e sem depender de o usuário desligar o antivírus.
 
-## 1. Repositório privado
+**Situação:** o código é público desde dezembro de 2026. Ainda não há versão pronta para baixar: falta cumprir a lista abaixo.
 
-- Subir o código, compilar e testar no GitHub Actions.
-- Fazer telas para o README sem arte de jogos, que tem dono.
+## 1. Compilação conferível
 
-**Pronto quando:** a compilação do GitHub passa. Os testes foram escritos no G5 MF, então alguns podem precisar de ajuste numa máquina sem NVIDIA e sem som.
+O GitHub Actions compila e testa cada mudança. Os testes foram escritos no G5 MF, então alguns podem precisar de ajuste numa máquina sem NVIDIA e sem som.
 
-## 2. O que falta no programa antes de abrir
+## 2. O que falta antes da primeira versão para baixar
 
 | Item | Por quê |
 |---|---|
@@ -26,9 +25,9 @@ De 5 a 10 pessoas, com pelo menos um notebook de outra marca, um computador de m
 
 **Pronto quando:** duas semanas sem queda causada pelo Cerne e com a desinstalação deixando o Windows como estava.
 
-## 4. Abrir ao público
+## 4. Primeira versão
 
-- Mudar o repositório para público e publicar como pré-lançamento.
+- Publicar como pré-lançamento.
 - Cada versão sai com SHA-256 e atestado de origem do GitHub.
 - Depois, pedir entrada no winget.
 

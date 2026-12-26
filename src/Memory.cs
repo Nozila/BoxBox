@@ -12,15 +12,15 @@ namespace Cerne
     /// One line of a match: the averages of about five seconds.
     public sealed class Moment
     {
-        public double At, Fps, Low, Worst, Stutters, CpuTemp, CpuMhz, CpuUse, CpuWatts, GpuTemp, GpuMhz, GpuUse, GpuWatts, FreeGb, Cap, Offset, CpuLimit, GpuLimit, ClockLimit, Margin = Stats.NoMargin;
-        internal static readonly string[] Names = { "s", "fps", "fps1", "pior_ms", "engasgos", "cpu_c", "cpu_mhz", "cpu_uso", "cpu_w", "gpu_c", "gpu_mhz", "gpu_uso", "gpu_w", "ram_livre", "placa_ate", "undervolt", "limite_cpu", "limite_gpu", "cpu_ate", "margem" };
-        double[] All() { return new double[] { At, Fps, Low, Worst, Stutters, CpuTemp, CpuMhz, CpuUse, CpuWatts, GpuTemp, GpuMhz, GpuUse, GpuWatts, FreeGb, Cap, Offset, CpuLimit, GpuLimit, ClockLimit, Margin }; }
+        public double At, Fps, Low, Worst, Stutters, CpuTemp, CpuMhz, CpuUse, CpuWatts, GpuTemp, GpuMhz, GpuUse, GpuWatts, FreeGb, Cap, Offset, CpuLimit, GpuLimit, ClockLimit, Margin = Stats.NoMargin, Video = -1, Core = -1; // Video: GB in use on the graphics chip; Core: busiest logical processor
+        internal static readonly string[] Names = { "s", "fps", "fps1", "pior_ms", "engasgos", "cpu_c", "cpu_mhz", "cpu_uso", "cpu_w", "gpu_c", "gpu_mhz", "gpu_uso", "gpu_w", "ram_livre", "placa_ate", "undervolt", "limite_cpu", "limite_gpu", "cpu_ate", "margem", "video_gb", "nucleo" }; const int First = 19; // the oldest files had 19 columns
+        double[] All() { return new double[] { At, Fps, Low, Worst, Stutters, CpuTemp, CpuMhz, CpuUse, CpuWatts, GpuTemp, GpuMhz, GpuUse, GpuWatts, FreeGb, Cap, Offset, CpuLimit, GpuLimit, ClockLimit, Margin, Video, Core }; }
         public string Line() { StringBuilder b = new StringBuilder(); foreach (double v in All()) { if (b.Length > 0) b.Append(';'); b.Append(Math.Round(v, 2).ToString(CultureInfo.InvariantCulture)); } return b.ToString(); }
         public Stats ToStats() { Stats s = new Stats(); s.Game = "?"; s.Fps = Fps > 0 ? Fps : -1; s.Low = Low > 0 ? Low : -1; s.CpuTemp = CpuTemp; s.CpuMhz = CpuMhz; s.CpuWatts = CpuWatts; s.GpuTemp = GpuTemp; s.GpuMhz = GpuMhz; s.GpuWatts = GpuWatts; s.GpuUse = GpuUse; s.FreeGb = FreeGb; s.Cap = (int)Cap; s.Margin = (int)Margin; if (CpuLimit < .5) s.Held = s.Cap; s.Offset = (int)Offset; s.CpuHot = CpuLimit >= .5; s.GpuSpare = CpuLimit >= .5; return s; }
         public static Moment Parse(string line)
         {
-            string[] p = line.Split(';'); if (p.Length != Names.Length && p.Length != Names.Length - 1) return null; double[] v = new double[Names.Length]; v[Names.Length - 1] = Stats.NoMargin; for (int i = 0; i < p.Length; i++) if (!double.TryParse(p[i], NumberStyles.Float, CultureInfo.InvariantCulture, out v[i])) return null;
-            Moment m = new Moment(); m.At = v[0]; m.Fps = v[1]; m.Low = v[2]; m.Worst = v[3]; m.Stutters = v[4]; m.CpuTemp = v[5]; m.CpuMhz = v[6]; m.CpuUse = v[7]; m.CpuWatts = v[8]; m.GpuTemp = v[9]; m.GpuMhz = v[10]; m.GpuUse = v[11]; m.GpuWatts = v[12]; m.FreeGb = v[13]; m.Cap = v[14]; m.Offset = v[15]; m.CpuLimit = v[16]; m.GpuLimit = v[17]; m.ClockLimit = v[18]; m.Margin = v[19]; return m;
+            string[] p = line.Split(';'); if (p.Length != Names.Length && p.Length != First && p.Length != First + 1) return null; double[] v = new double[Names.Length]; v[First] = Stats.NoMargin; v[First + 1] = v[First + 2] = -1; for (int i = 0; i < p.Length; i++) if (!double.TryParse(p[i], NumberStyles.Float, CultureInfo.InvariantCulture, out v[i])) return null;
+            Moment m = new Moment(); m.At = v[0]; m.Fps = v[1]; m.Low = v[2]; m.Worst = v[3]; m.Stutters = v[4]; m.CpuTemp = v[5]; m.CpuMhz = v[6]; m.CpuUse = v[7]; m.CpuWatts = v[8]; m.GpuTemp = v[9]; m.GpuMhz = v[10]; m.GpuUse = v[11]; m.GpuWatts = v[12]; m.FreeGb = v[13]; m.Cap = v[14]; m.Offset = v[15]; m.CpuLimit = v[16]; m.GpuLimit = v[17]; m.ClockLimit = v[18]; m.Margin = v[19]; m.Video = v[20]; m.Core = v[21]; return m;
         }
     }
 
@@ -29,7 +29,7 @@ namespace Cerne
     public sealed class Recorder : IDisposable
     {
         public const string Unfinished = "aberta.txt"; const int Keep = 300;
-        readonly string folder; FileStream file; Moment sum; int n; double from, clock, lastStutters; readonly int[] seen = new int[13];
+        readonly string folder; FileStream file; Moment sum; int n; double from, clock, lastStutters; readonly int[] seen = new int[15];
         public string Name { get; private set; }
         public Recorder(string dir) { folder = dir; }
         public void Begin(string key, DateTime when)
@@ -46,7 +46,7 @@ namespace Cerne
         {
             clock += seconds; if (file == null) return; if (sum == null) { sum = new Moment(); from = clock; n = 0; Array.Clear(seen, 0, seen.Length); } n++;
             Mean(ref sum.Fps, s.Fps, ref seen[0]); Mean(ref sum.Low, s.Low, ref seen[1]); sum.Worst = Math.Max(sum.Worst, s.Worst); if (s.Stutters >= 0) { double d = s.Stutters - lastStutters; if (d > 0) sum.Stutters += d; lastStutters = s.Stutters; }
-            Mean(ref sum.CpuTemp, s.CpuTemp, ref seen[2]); Mean(ref sum.CpuMhz, s.CpuMhz, ref seen[3]); Mean(ref sum.CpuUse, s.CpuUse, ref seen[4]); Mean(ref sum.CpuWatts, s.CpuWatts, ref seen[5]); Mean(ref sum.GpuTemp, s.GpuTemp, ref seen[6]); Mean(ref sum.GpuMhz, s.GpuMhz, ref seen[7]); Mean(ref sum.GpuUse, s.GpuUse, ref seen[8]); Mean(ref sum.GpuWatts, s.GpuWatts, ref seen[9]); Mean(ref sum.FreeGb, s.FreeGb, ref seen[10]);
+            Mean(ref sum.CpuTemp, s.CpuTemp, ref seen[2]); Mean(ref sum.CpuMhz, s.CpuMhz, ref seen[3]); Mean(ref sum.CpuUse, s.CpuUse, ref seen[4]); Mean(ref sum.CpuWatts, s.CpuWatts, ref seen[5]); Mean(ref sum.GpuTemp, s.GpuTemp, ref seen[6]); Mean(ref sum.GpuMhz, s.GpuMhz, ref seen[7]); Mean(ref sum.GpuUse, s.GpuUse, ref seen[8]); Mean(ref sum.GpuWatts, s.GpuWatts, ref seen[9]); Mean(ref sum.FreeGb, s.FreeGb, ref seen[10]); Mean(ref sum.Video, s.VideoUsed, ref seen[11]); Mean(ref sum.Core, s.Core, ref seen[12]);
             string l = s.Limit(); int a = n - 1, b = n - 1; Mean(ref sum.CpuLimit, l == "cpu" ? 1 : 0, ref a); Mean(ref sum.GpuLimit, l == "gpu" ? 1 : 0, ref b); sum.Cap = s.Cap; sum.Offset = s.Offset; sum.ClockLimit = s.ClockLimit; sum.Margin = Math.Min(sum.Margin, s.Margin);
             if (clock - from >= 4.5) { sum.At = clock; try { Put(sum.Line()); } catch (IOException) { file = null; } sum = null; }
         }
@@ -227,25 +227,14 @@ namespace Cerne
             {
                 List<Session> of = sessions.FindAll(delegate(Session s) { return s.Id == key; }); string name = of[0].Title(); List<Moment> m; if (moments == null || !moments.TryGetValue(key, out m)) m = new List<Moment>();
                 List<Moment> played = m.FindAll(delegate(Moment x) { return x.Fps > 10; }); Compare(l, name, played); Trend(l, name, of);
-                double minutes = played.Count * 5 / 60.0, stutters = 0; foreach (Moment x in played) stutters += x.Stutters; if (minutes >= 15 && stutters / minutes >= 4) l.Add(Say(62, "warn", name + " engasga umas " + (stutters / minutes).ToString("0") + " vezes por minuto", "São quadros que demoram bem mais que os vizinhos. É isso que a mão sente, mesmo com o FPS médio alto."));
-                double cpu = 0, gpu = 0, all = 0; foreach (Session s in of) { cpu += s.CpuLimit * s.Seconds; gpu += s.GpuLimit * s.Seconds; all += s.Seconds; }
-                if (all >= 1200 && cpu / all >= .6) l.Add(Say(50, "info", name + " é limitado pela CPU", "Foi assim em " + (cpu / all).ToString("0%", Br) + " do tempo. Baixar densidade de pedestres, trânsito, distância de visão e sombras ajuda. Baixar a resolução quase não muda nada.")); else if (all >= 1200 && gpu / all >= .6) l.Add(Say(48, "info", name + " é limitado pela placa de vídeo", "Foi assim em " + (gpu / all).ToString("0%", Br) + " do tempo. DLSS, resolução e qualidade gráfica são o que mais muda o FPS."));
                 Learner.Notes n; if (learned != null && learned.TryGetValue(key, out n) && n != null && n.Verdict != null) l.Add(Say(80, n.Verdict == "yes" ? "good" : "info", n.Verdict == "yes" ? "Dar calor à CPU rende " + n.Gain.ToString("+0.0%", Br) + " de FPS em " + name : "Segurar a placa não ajuda em " + name, n.Verdict == "yes" ? "Medido em " + n.Pairs.Count + " comparações seguidas. O Cerne passou a usar sempre." : "Medido em " + (n.Pairs == null ? 0 : n.Pairs.Count) + " comparações. O Cerne deixou a placa livre."));
             }
             l.Sort(delegate(Insight a, Insight b) { return b.Weight.CompareTo(a.Weight); }); return l;
         }
         static List<string> Keys(List<Session> s) { List<string> k = new List<string>(); foreach (Session x in s) if (x.Id != null && !k.Contains(x.Id)) k.Add(x.Id); return k; }
         static double Middle(List<Moment> m, Func<Moment, double> f) { List<double> v = new List<double>(); foreach (Moment x in m) v.Add(f(x)); v.Sort(); return v.Count == 0 ? 0 : v[v.Count / 2]; }
-        static double Average(List<Moment> m, Func<Moment, double> f) { double t = 0; foreach (Moment x in m) t += f(x); return m.Count == 0 ? 0 : t / m.Count; }
         static void Compare(List<Insight> l, string name, List<Moment> m)
         {
-            List<Moment> tight = m.FindAll(delegate(Moment x) { return x.FreeGb > 0 && x.FreeGb < Stats.LowMemory; }), roomy = m.FindAll(delegate(Moment x) { return x.FreeGb >= Stats.LowMemory + .5; });
-            if (tight.Count >= 120 && roomy.Count >= 120)
-            {
-                double a = Average(tight, delegate(Moment x) { return x.Stutters * 12; }), b = Average(roomy, delegate(Moment x) { return x.Stutters * 12; }); // per minute
-                if (a >= 2 && a > b * 1.6) l.Add(Say(75, "warn", name + " engasga mais com pouca RAM", "São " + a.ToString("0.0", Br) + " engasgos por minuto com menos de 1,5 GB livre, contra " + b.ToString("0.0", Br) + " com folga. Fechar navegador e lançadores antes de jogar deve ajudar."));
-            }
-            else if (tight.Count >= 240 && tight.Count > m.Count * .6) l.Add(Say(58, "warn", "Falta RAM em " + name, "Sobrou menos de 1,5 GB em " + (tight.Count / (double)m.Count).ToString("0%", Br) + " do tempo. Fechar programas ajuda, e mais 16 GB resolveriam."));
             List<Moment> hot = m.FindAll(delegate(Moment x) { return x.GpuTemp >= 80 && x.CpuTemp >= 92 && x.CpuMhz > 0; }), cool = m.FindAll(delegate(Moment x) { return x.GpuTemp > 40 && x.GpuTemp <= 74 && x.CpuTemp >= 92 && x.CpuMhz > 0; });
             if (hot.Count >= 120 && cool.Count >= 120) { double a = Middle(hot, delegate(Moment x) { return x.CpuMhz; }), b = Middle(cool, delegate(Moment x) { return x.CpuMhz; }); if (b > a * 1.05) l.Add(Say(55, "info", "Placa fria costuma vir com CPU mais rápida em " + name, "Com a placa até 74 °C, a CPU fica em " + (b / 1000).ToString("0.0", Br) + " GHz. A partir de 80 °C, em " + (a / 1000).ToString("0.0", Br) + " GHz.")); }
         }

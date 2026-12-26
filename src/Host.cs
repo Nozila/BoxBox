@@ -13,7 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Cerne")]
 [assembly: AssemblyDescription("Centro de controle para notebooks de jogo")]
 [assembly: AssemblyProduct("Cerne")]
-[assembly: AssemblyVersion("3.1.0.0")]
+[assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
+[assembly: AssemblyVersion("3.2.0.0")]
 
 namespace Cerne
 {
@@ -39,7 +40,7 @@ namespace Cerne
         public bool Closing { get { return view.ReadByte(24) != 0; } set { view.Write(24, (byte)(value ? 1 : 0)); } }
 
         /// One request from the window: 1 = look for the best voltage shift, 2 = stop looking, 3 = look even though the chip
-        /// has been failing, 4 = compare again in the current game. Reading it clears it.
+        /// has been failing, 4 = compare again in the current game, 5 = start or stop a benchmark. Reading it clears it.
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
@@ -119,7 +120,7 @@ namespace Cerne
     {
         readonly string file; Config config; readonly Firmware lights = new Firmware(); readonly Sensors sensors = new Sensors(); readonly Engine engine; readonly Monitor monitor; readonly GpuControl gpu = new GpuControl(); readonly Tuner tuner; string note;
         readonly Link link = new Link("Cerne", true); readonly KeyWatcher keys; readonly NotifyIcon tray = new NotifyIcon(); readonly ToolStripMenuItem power;
-        readonly System.Windows.Forms.Timer save = new System.Windows.Forms.Timer(), settle = new System.Windows.Forms.Timer(); readonly SynchronizationContext ui; Process window; Strip strip; DateTime scorched; bool told, quitting;
+        readonly System.Windows.Forms.Timer save = new System.Windows.Forms.Timer(), settle = new System.Windows.Forms.Timer(); readonly SynchronizationContext ui; Process window; Strip strip; Overlay overlay; readonly Bench bench; readonly FrameRing ring = new FrameRing(FrameRing.Channel, true); DateTime scorched; bool told, quitting;
 
         [DllImport("user32")] static extern bool AllowSetForegroundWindow(int process);
         [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr w);
@@ -136,7 +137,7 @@ namespace Cerne
             sensors.Temperature = delegate { return monitor.Temperature; };
             tuner = new Tuner(gpu); tuner.Finished = delegate(Tuner.Result r) { ui.Post(delegate { note = r.Ok ? null : r.Text; if (r.Bad > 0) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); if (!r.Ok) Mine(); } if (r.Ok) { config = link.Read(); if (r.Bad > 0) config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); config.GpuClean = 0; config.GpuOffset = r.Offset; config.GpuBefore = r.Before; config.GpuAfter = r.After; config.GpuTune = true; Mine(); } }, null); };
             monitor = new Monitor(lights, gpu, new PowerPlan(Path.Combine(Path.GetDirectoryName(file), "processador-original.json")), config, Path.Combine(Path.GetDirectoryName(file), "partidas.json")); link.Watching = false; monitor.Report = delegate(Stats s) { link.Stats = s; };
-            monitor.Playing = delegate(bool on) { engine.Gentle = on && config.GameMode && config.Calm; };
+            bench = new Bench(ring, Path.Combine(Path.GetDirectoryName(file), "testes")); monitor.Testing = bench.Tick; monitor.Playing = delegate(bool on) { ui.Post(delegate { if (overlay != null && !quitting && !overlay.Listen(on)) note = "Outro programa já usa Ctrl + Shift + F9 ou F10."; }, null); engine.Gentle = on && config.GameMode && config.Calm; };
             monitor.Tuning = delegate { return tuner.Active; }; monitor.Extra = delegate(Stats s) { s.Tuning = tuner.Active; s.TunePercent = tuner.Percent; s.TuneText = tuner.Text; if (s.Problem == null) s.Problem = note; };
             monitor.Met = delegate(string key, string name) { tuner.Cancel(); ui.Post(delegate { config = link.Read(); if (config.Remember(key, name)) Mine(); }, null); };
             monitor.Learned = delegate(string exe) { ui.Post(delegate { config = link.Read(); if (!config.Games.Contains(exe)) { config.Games.Add(exe); Mine(); } }, null); };
@@ -152,12 +153,12 @@ namespace Cerne
             m.Items.Add(effects); power = new ToolStripMenuItem("Luz do teclado", null, delegate { config.On = !config.On; Mine(); }); m.Items.Add(power);
             m.Items.Add("Sair", null, delegate { Quit(); }); tray.ContextMenuStrip = m; tray.Visible = true;
 
-            strip = new Strip(Open, m, delegate(bool on) { monitor.Seen = on; }); monitor.Glance = strip.Tick;
+            strip = new Strip(Open, m, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % 4; Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }); strip.Switched = delegate { overlay.Check(false); }; monitor.Glance = delegate(Config c, Stats s) { strip.Tick(c, s); overlay.Tick(c, s, monitor.GameId); };
             monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell("A placa ficou " + (minutes == 1 ? "1 minuto" : minutes + " minutos") + " na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico."); }, null); };
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
             // Startup touches a lot of memory that is never used again; hand it back once.
             settle.Interval = 4000; settle.Tick += delegate { settle.Stop(); GC.Collect(); SetProcessWorkingSetSize(new IntPtr(-1), new IntPtr(-1), new IntPtr(-1)); }; settle.Start();
-            On(link.Changed, delegate { monitor.Watching = link.Watching; int c = link.Command; if (c == 1 || c == 3) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = "O modo estabilidade está ligado. Desligue antes de procurar um undervolt."; else if (c == 1 && bad > 0) note = "A placa caiu " + (bad == 1 ? "1 vez" : bad + " vezes") + " nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."; else { note = null; tuner.Bad = config.GpuBad; tuner.Start(); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
+            On(link.Changed, delegate { monitor.Watching = link.Watching; int c = link.Command; if (c == 1 || c == 3) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = "O modo estabilidade está ligado. Desligue antes de procurar um undervolt."; else if (c == 1 && bad > 0) note = "A placa caiu " + (bad == 1 ? "1 vez" : bad + " vezes") + " nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."; else { note = null; tuner.Bad = config.GpuBad; tuner.Start(); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
             Microsoft.Win32.SystemEvents.SessionSwitch += delegate(object o, Microsoft.Win32.SessionSwitchEventArgs e)
             {
                 if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) engine.Locked(true);
@@ -192,7 +193,7 @@ namespace Cerne
         }
         void Quit()
         {
-            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); strip.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); ring.Dispose(); Application.ExitThread();
         }
     }
 

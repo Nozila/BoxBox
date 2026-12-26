@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Shapes;
+
+namespace Cerne
+{
+    /// The window, third part: what was concluded from the recordings and from the check-up. Every line here is computed.
+    sealed partial class Ui
+    {
+        static readonly string[] Holders = { "SoftText", "Cpu", "Gpu", "Track" };
+        static double[] Parts(Report r) { return new double[] { r.Held, r.Cpu + r.Core, r.Gpu, r.Free }; }
+        static string Percent(double v) { return v > 0 && v < .01 ? "menos de 1%" : Num(v * 100, "0") + "%"; }
+        /// The legend of the bar, with the numbers.
+        void Key(Panel to, Report r)
+        {
+            to.Children.Clear(); double[] p = Parts(r); string[] names = { "Limite de " + r.Cap + " FPS", "Processador", "Placa de vídeo", "Ninguém" }; for (int i = 0; i < 4; i++) { if (p[i] <= .004) continue; StackPanel s = new StackPanel(); s.Orientation = Orientation.Horizontal; s.Margin = new Thickness(0, 0, 22, 4); Rectangle b = new Rectangle(); b.Width = b.Height = 9; b.RadiusX = b.RadiusY = 2.5; b.Margin = new Thickness(0, 1, 8, 0); b.SetResourceReference(Shape.FillProperty, Holders[i]); s.Children.Add(b); TextBlock t = Small(names[i] + " "); s.Children.Add(t); TextBlock n = new TextBlock(); n.Text = Percent(p[i]); n.FontSize = 13; n.FontWeight = FontWeights.SemiBold; s.Children.Add(n); to.Children.Add(s); }
+        }
+        void Do(string act, string about)
+        {
+            if (act == null) return; if (act == "bench") Page("bench"); else if (act == "machine") Page("machine"); else if (act == "health") Page("memory"); else if (act == "game") { game = about; shownGames = null; Page("games"); } else if (act.StartsWith("ms-settings:")) try { System.Diagnostics.Process.Start(act); } catch (System.ComponentModel.Win32Exception) { }
+        }
+        /// One conclusion: what it is, the numbers, how sure, and what to do.
+        void Say(StackPanel to, Finding f, bool named)
+        {
+            string glyph = f.Kind == "good" ? "\uE73E" : f.Kind == "info" ? "\uE946" : "\uE7BA", color = f.Kind == "bad" ? "Bad" : f.Kind == "warn" ? "Hot" : f.Kind == "good" ? "Good" : "SoftText"; if (to.Children.Count > 0) to.Children.Add(Rule()); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 14, 0, 14); d.Children.Add(Symbol(glyph, color));
+            string label = named && f.Game != null ? "Ver no jogo" : f.Label, act = named && f.Game != null ? "game" : f.Act; if (label != null) { Button b = new Button(); b.Content = label; b.FontSize = 13; b.Padding = new Thickness(14, 6, 14, 7); b.VerticalAlignment = VerticalAlignment.Center; b.Margin = new Thickness(24, 0, 0, 0); string about = f.Game; b.Click += delegate { Do(act, about); }; AutomationProperties.SetName(b, label + ": " + f.Title); DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
+            StackPanel s = new StackPanel(); TextBlock t = new TextBlock(); t.Text = Tied((named && f.Game != null ? Of(f.Game).Name + ": " + char.ToLower(f.Title[0]) + f.Title.Substring(1) : f.Title)); t.FontWeight = FontWeights.SemiBold; t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); TextBlock more = Small(f.Text); more.Margin = new Thickness(0, 3, 0, 0); more.LineHeight = 19; more.MaxWidth = 760; more.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(more);
+            if (f.Proof != null) { TextBlock p = Small(f.Sure + " em " + f.Proof); p.FontSize = 12; p.Opacity = .85; p.Margin = new Thickness(0, 5, 0, 0); s.Children.Add(p); } d.Children.Add(s); to.Children.Add(d);
+        }
+        static Finding From(Check c) { Finding f = new Finding(); f.Kind = c.Kind; f.Title = c.Name + ": " + char.ToLower(c.Value[0]) + c.Value.Substring(1); f.Text = c.Text; f.Label = c.Label; f.Act = c.Act; f.Weight = c.Kind == "bad" ? 96 : 66; return f; }
+
+        // ---- the first page
+        /// The few things that matter most, from every game, the failures and the check-up together.
+        void Best()
+        {
+            List<Finding> l = new List<Finding>(); foreach (Insight i in book.Insights) if (i.Weight >= 60 && i.Kind != "good") { Finding f = new Finding(); f.Kind = i.Kind; f.Title = i.Title; f.Text = i.Text; f.Weight = i.Weight; f.Label = "Ver as quedas"; f.Act = "health"; l.Add(f); }
+            foreach (Report r in book.Reports.Values) { int n = 0; foreach (Finding f in r.Findings) if ((f.Kind == "warn" || f.Kind == "bad") && n++ < 2) l.Add(f); } if (checks != null) foreach (Check c in checks) if (c.Kind == "warn" || c.Kind == "bad") l.Add(From(c));
+            l.Sort(delegate(Finding a, Finding b) { return b.Weight.CompareTo(a.Weight); }); StackPanel to = Get<StackPanel>("Noticed"); to.Children.Clear(); for (int i = 0; i < l.Count && i < 5; i++) Say(to, l[i], true); if (l.Count == 0) { TextBlock none = Small(book.Sessions.Count == 0 ? "Jogue alguns minutos com o Cerne aberto. As conclusões aparecem aqui, tiradas do que eu medir neste computador." : "Nada pedindo atenção no que medi até agora."); none.Margin = new Thickness(0, 14, 0, 14); to.Children.Add(none); }
+        }
+        /// Next to the frame rate: who is holding the game, live or in the last match.
+        void Holder(Stats s, bool live)
+        {
+            StackPanel to = Get<StackPanel>("VerdictParts"); to.Children.Clear(); Report r; string key = Latest; Get<Border>("VerdictBar").SetResourceReference(Border.BackgroundProperty, live && s.SayKind > 0 ? "Hot" : "Accent");
+            if (live)
+            {
+                Say("VerdictTitle", string.IsNullOrEmpty(s.Say) ? "Nada segurando o jogo" : s.Say); Say("VerdictText", string.IsNullOrEmpty(s.Say) ? "Processador e placa têm folga agora." : s.SayMore ?? "");
+                foreach (object[] m in new object[][] { new object[] { "Núcleo mais cheio", s.Core, "Cpu" }, new object[] { "Placa de vídeo", s.GpuUse, "Gpu" } }) { double v = (double)m[1]; DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 12, 0, 6); TextBlock n = new TextBlock(); n.Text = v < 0 ? "–" : Num(v, "0") + "%"; n.FontSize = 13; n.FontWeight = FontWeights.SemiBold; DockPanel.SetDock(n, Dock.Right); d.Children.Add(n); d.Children.Add(Small((string)m[0])); to.Children.Add(d); Meter b = new Meter(); b.Height = 8; b.Set(v / 100, (string)m[2]); to.Children.Add(b); } return;
+            }
+            if (key == null || !book.Reports.TryGetValue(key, out r) || r.Minutes < 1) { Say("VerdictTitle", "Quem segura o jogo"); Say("VerdictText", "Depois de uma partida, digo aqui se foi o processador, a placa ou um limite de FPS."); return; }
+            Say("VerdictTitle", r.Headline); Say("VerdictText", "Em " + Num(Math.Max(1, r.Minutes), "0") + " min de " + Of(key).Name + "."); Shares bar = new Shares(); bar.Height = 14; bar.Set(Parts(r), Holders); to.Children.Add(bar); WrapPanel p = new WrapPanel(); p.Margin = new Thickness(0, 10, 0, 0); Key(p, r); to.Children.Add(p);
+        }
+
+        // ---- one game
+        void ShowReport(string key, GameProfile p)
+        {
+            Report r; if (!book.Reports.TryGetValue(key, out r)) { r = new Report(); r.Key = key; r.Goal = p != null && p.Goal > 0 ? p.Goal : Analyst.Goal(key, book.Facts.Hz); GameFile f; book.Options.TryGetValue(key, out f); r.File = f; Need n = new Need(); n.Name = "Dizer quem segura o jogo"; n.Want = 5; n.Unit = "min de jogo"; r.Needs.Add(n); }
+            UniformGrid figures = Get<UniformGrid>("GameFigures"); figures.Children.Clear(); bool known = r.Minutes >= 1; foreach (string[] c in new string[][] { new string[] { known ? Num(r.Fps, "0") : "–", "FPS em média" }, new string[] { known && r.Low > 0 ? Num(r.Low, "0") : "–", "1% mais lentos" }, new string[] { known ? Num(r.Jerks, "0.0") : "–", "engasgos por minuto" }, new string[] { known ? Num(r.Reach * 100, "0") + "%" : "–", "do tempo na meta" }, new string[] { r.Load >= 0 ? Num(r.Load * 100, "0") + "%" : "–", "da força da placa" } }) { StackPanel s = new StackPanel(); TextBlock v = new TextBlock(); v.Text = c[0]; v.Style = (Style)Window.Resources["Number"]; v.FontSize = 38; s.Children.Add(v); TextBlock t = Small(c[1]); t.TextWrapping = TextWrapping.NoWrap; s.Children.Add(t); figures.Children.Add(s); }
+            Get<StackPanel>("ShareArea").Visibility = If(known); if (known) { Say("ReportTitle", r.Headline); Get<Shares>("ShareBar").Set(Parts(r), Holders); Key(Get<WrapPanel>("ShareKey"), r); Get<Bars>("FpsBars").Set(r); Say("BarsNote", Num(r.Minutes, "0") + " min em " + Count(r.Matches, "partida", "partidas") + (book.Part.ContainsKey(key) && book.Part[key] != null ? ", " + book.Part[key].ToLowerInvariant() : "")); }
+            StackPanel to = Get<StackPanel>("FindingList"); to.Children.Clear(); foreach (Finding f in r.Findings) Say(to, f, false); Learner.Notes n2; if (book.Learned.TryGetValue(key, out n2) && n2 != null && n2.Verdict != null) foreach (Insight i in book.Insights) if (i.Weight == 80 && i.Title.Contains(Of(key).Name)) Say(to, i); if (to.Children.Count == 0) { TextBlock none = Small("Ainda não tenho partidas suficientes para concluir nada. Mais abaixo está o que falta."); none.Margin = new Thickness(0, 14, 0, 14); to.Children.Add(none); }
+            ListBox goal = Get<ListBox>("Goal"); goal.Items.Clear(); List<int> rates = new List<int> { 0, 60, 90, 120 }; if (book.Facts.Hz > 60 && !rates.Contains(book.Facts.Hz)) rates.Add(book.Facts.Hz); int mine = p == null ? 0 : p.Goal; if (mine > 0 && !rates.Contains(mine)) rates.Add(mine); foreach (int v in rates) { ListBoxItem i = new ListBoxItem(); i.Tag = v; i.Content = v == 0 ? "Automática (" + Analyst.Goal(key, book.Facts.Hz) + ")" : v.ToString(); i.IsSelected = v == mine; goal.Items.Add(i); }
+            to = Get<StackPanel>("LeverList"); to.Children.Clear(); foreach (Lever l in r.Levers) Pair(to, l.Name, l.Now + "  →  " + l.To, l.Why, l.Sure); foreach (Effect e in r.Effects) if (!r.Levers.Exists(delegate(Lever l) { return l.Name == e.Name; })) Pair(to, e.Name, e.From + "  →  " + e.To, e.Real ? "Mudou o FPS em " + (e.Gain > 0 ? "+" : "−") + Num(Math.Abs(e.Gain) * 100, "0.0") + "%." : "Sem diferença que dê para separar do acaso.", "Medido aqui"); Get<StackPanel>("LeverArea").Visibility = If(to.Children.Count > 0);
+            UniformGrid options = Get<UniformGrid>("OptionList"); options.Children.Clear(); if (r.File != null) foreach (Option o in r.File.Options) { if (o.Role == "raw") continue; StackPanel s = new StackPanel(); s.Margin = new Thickness(0, 0, 14, 14); TextBlock v = new TextBlock(); v.Text = o.Now; v.FontWeight = FontWeights.SemiBold; v.TextTrimming = TextTrimming.CharacterEllipsis; s.Children.Add(v); s.Children.Add(Small(o.Name)); options.Children.Add(s); }
+            Say("OptionNote", r.File != null ? "Lido do arquivo do próprio jogo, sem mudar nada. Cada benchmark guarda estes ajustes, e é assim que eu descubro quanto vale cada um." : "Ainda não sei ler o arquivo deste jogo. Leio os jogos feitos em Unreal, o Battlefield 6 e o Overwatch.");
+            to = Get<StackPanel>("NeedList"); to.Children.Clear(); foreach (Need n in r.Needs) { if (to.Children.Count > 0) to.Children.Add(Rule()); Grid g = new Grid(); g.Margin = new Thickness(0, 12, 0, 12); foreach (double w in new double[] { 1.5, 1, 1.3 }) { ColumnDefinition c = new ColumnDefinition(); c.Width = new GridLength(w, GridUnitType.Star); g.ColumnDefinitions.Add(c); } TextBlock a = new TextBlock(); a.Text = n.Name; a.TextWrapping = TextWrapping.Wrap; g.Children.Add(a); Meter m = new Meter(); m.Height = 6; m.Set(n.Have / n.Want, "Accent"); m.VerticalAlignment = VerticalAlignment.Center; m.Margin = new Thickness(16, 0, 20, 0); Grid.SetColumn(m, 1); g.Children.Add(m); TextBlock t = Small(Num(Math.Floor(n.Have), "0") + " de " + Num(n.Want, "0") + " " + n.Unit); Grid.SetColumn(t, 2); g.Children.Add(t); to.Children.Add(g); } Get<StackPanel>("NeedArea").Visibility = If(r.Needs.Count > 0);
+        }
+        void Pair(StackPanel to, string name, string change, string why, string sure)
+        {
+            if (to.Children.Count > 0) to.Children.Add(Rule()); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 12, 0, 12); FrameworkElement tag = Tag(sure); tag.VerticalAlignment = VerticalAlignment.Center; tag.Margin = new Thickness(20, 0, 0, 0); DockPanel.SetDock(tag, Dock.Right); d.Children.Add(tag); TextBlock c = new TextBlock(); c.Text = change; c.FontWeight = FontWeights.SemiBold; c.VerticalAlignment = VerticalAlignment.Center; c.Margin = new Thickness(20, 0, 0, 0); DockPanel.SetDock(c, Dock.Right); d.Children.Add(c); StackPanel s = new StackPanel(); TextBlock n = new TextBlock(); n.Text = name; n.FontWeight = FontWeights.SemiBold; s.Children.Add(n); TextBlock t = Small(why); t.Margin = new Thickness(0, 2, 0, 0); s.Children.Add(t); d.Children.Add(s); to.Children.Add(d);
+        }
+        int Wish(string key) { GameProfile p = config.Game(key); return p == null ? 0 : p.Goal; }
+
+        // ---- the check-up and the programs that weigh
+        List<Check> checks; List<Eater> eaters; bool looking, weighing; string closing;
+        void LookAround()
+        {
+            if (looking) return; looking = true; if (example) { looking = false; return; } List<string> paths = new List<string>(); foreach (GameInfo g in book.Games.Values) if (g != null && g.Path != null) paths.Add(g.Path); Checks();
+            ThreadPool.QueueUserWorkItem(delegate { List<Check> l = Checkup.Run(paths); Window.Dispatcher.BeginInvoke(new Action(delegate { looking = false; checks = l; Checks(); if (page == "now") Best(); })); });
+        }
+        void Checks()
+        {
+            StackPanel bad = Get<StackPanel>("CheckBad"); UniformGrid list = Get<UniformGrid>("CheckList"); Get<Button>("CheckAgain").IsEnabled = !looking; bad.Children.Clear(); list.Children.Clear(); int fine = 0, low = 0; if (checks != null) foreach (Check c in checks) { if (c.Kind == "warn" || c.Kind == "bad") { low++; Say(bad, From(c), false); continue; } fine++; }
+            if (checks != null) foreach (Check c in checks) { if (c.Kind == "warn" || c.Kind == "bad") continue; DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 12, 26, 8); d.Children.Add(Symbol(c.Kind == "good" ? "\uE73E" : "\uE946", c.Kind == "good" ? "Good" : "SoftText")); if (c.Label != null) { Button b = new Button(); b.Content = "Abrir"; b.FontSize = 12.5; b.Padding = new Thickness(12, 4, 12, 5); b.VerticalAlignment = VerticalAlignment.Top; b.Margin = new Thickness(12, 0, 0, 0); string act = c.Act; b.Click += delegate { Do(act, null); }; AutomationProperties.SetName(b, c.Label + ": " + c.Name); DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); } StackPanel s = new StackPanel(); TextBlock n = new TextBlock(); n.TextWrapping = TextWrapping.Wrap; n.Inlines.Add(new System.Windows.Documents.Run(c.Name + "  ")); System.Windows.Documents.Run v = new System.Windows.Documents.Run(c.Value); v.FontWeight = FontWeights.SemiBold; n.Inlines.Add(v); s.Children.Add(n); TextBlock t = Small(c.Text); t.Margin = new Thickness(0, 2, 0, 0); s.Children.Add(t); d.Children.Add(s); list.Children.Add(d); }
+            if (low > 0 && fine > 0) bad.Children.Add(Rule()); Say("CheckNote", checks == null ? "Verificando tela, memória, placa, discos, bateria e Windows." : "Li tudo agora, neste computador. Nada foi mudado: os botões só abrem a página certa do Windows."); 
+        }
+        void Weigh()
+        {
+            if (weighing || example) { Eaters(); return; } weighing = true; Eaters(); string g = last.Game; ThreadPool.QueueUserWorkItem(delegate { List<Eater> l = Checkup.Heavy(g); Window.Dispatcher.BeginInvoke(new Action(delegate { weighing = false; closing = null; eaters = l; Eaters(); })); });
+        }
+        void Eaters()
+        {
+            StackPanel to = Get<StackPanel>("EaterList"); to.Children.Clear(); Get<Button>("EatersAgain").IsEnabled = !weighing; if (eaters == null || eaters.Count == 0) { TextBlock none = Small(weighing ? "Medindo por um segundo." : "Nenhum programa pesado aberto."); none.Margin = new Thickness(0, 14, 0, 14); to.Children.Add(none); return; } double most = .5; foreach (Eater e in eaters) most = Math.Max(most, e.Gb);
+            foreach (Eater e in eaters)
+            {
+                Eater one = e; if (to.Children.Count > 0) to.Children.Add(Rule()); Grid g = new Grid(); g.Margin = new Thickness(0, 9, 0, 9); foreach (double w in new double[] { 1.3, 1.6, .7, .8, .9 }) { ColumnDefinition c = new ColumnDefinition(); c.Width = new GridLength(w, GridUnitType.Star); g.ColumnDefinitions.Add(c); } TextBlock n = new TextBlock(); n.Text = e.Name; n.FontWeight = FontWeights.SemiBold; n.VerticalAlignment = VerticalAlignment.Center; n.TextTrimming = TextTrimming.CharacterEllipsis; g.Children.Add(n); Meter m = new Meter(); m.Height = 6; m.Set(e.Gb / most, "Accent"); m.VerticalAlignment = VerticalAlignment.Center; m.Margin = new Thickness(12, 0, 20, 0); Grid.SetColumn(m, 1); g.Children.Add(m);
+                string[] words = { Num(e.Gb, "0.0") + " GB de RAM", Num(e.Cpu, "0.0") + "% de CPU" }; for (int i = 0; i < 2; i++) { TextBlock t = Small(words[i]); t.TextWrapping = TextWrapping.NoWrap; t.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(t, 2 + i); g.Children.Add(t); } if (e.Window) { Button b = new Button(); b.Content = closing == e.Name ? "Fechar mesmo?" : "Fechar"; b.FontSize = 12.5; b.Padding = new Thickness(12, 4, 12, 5); b.HorizontalAlignment = HorizontalAlignment.Right; AutomationProperties.SetName(b, "Fechar " + e.Name); b.Click += delegate { if (closing != one.Name) { closing = one.Name; Eaters(); return; } closing = null; Checkup.Close(one); Weigh(); }; Grid.SetColumn(b, 4); g.Children.Add(b); } to.Children.Add(g);
+            }
+        }
+        void WirePlan()
+        {
+            Get<Button>("CheckAgain").Click += delegate { LookAround(); }; Get<Button>("EatersAgain").Click += delegate { Weigh(); };
+            ListBox goal = Get<ListBox>("Goal"); goal.SelectionChanged += delegate { ListBoxItem i = goal.SelectedItem as ListBoxItem; if (loading || i == null || game == null) return; config.Remember(game, Of(game).Name); config.Game(game).Goal = (int)i.Tag; Changed(false); book.Report(Wish); Window.Dispatcher.BeginInvoke(new Action(Detail)); };
+        }
+    }
+}

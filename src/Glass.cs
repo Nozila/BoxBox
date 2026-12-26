@@ -19,12 +19,12 @@ namespace Cerne
         /// Part of the picture the window covers, 0..1.
         public static Rect Window = new Rect(0, 0, 1, 1); public static Size Pixels = new Size(1140, 780);
         const int W = 1200, H = 821, Tall = 474; static string shown; static bool night = true;
-        public static readonly Color Night = Color.FromRgb(15, 16, 19), Day = Color.FromRgb(242, 242, 245);
+        public static Palette Wear = Palette.All[0]; static double Part(uint c, int shift) { return (c >> shift & 255) / 255.0; }
         /// picture: art of a game, or null when there is none.
         /// far: how much of the width has words over the art, 0..1.
         public static void Load(string picture, bool dark, double far = .47)
         {
-            string key = picture + "|" + dark + "|" + (picture == null ? 0 : far); if (key == shown) return; shown = key; night = dark; Color body = dark ? Night : Day; byte[] p = new byte[W * H * 4], a = null; int w = 0, h = 0;
+            string key = Wear.Id + "|" + picture + "|" + dark + "|" + (picture == null ? 0 : far); if (key == shown) return; shown = key; night = dark; Skin skin = Wear.For(dark); double br = Part(skin.Body, 16), bg = Part(skin.Body, 8), bb = Part(skin.Body, 0), wr = Part(skin.Glow1, 16), wg = Part(skin.Glow1, 8), wb = Part(skin.Glow1, 0), cr = Part(skin.Glow2, 16), cg = Part(skin.Glow2, 8), cb = Part(skin.Glow2, 0); byte[] p = new byte[W * H * 4], a = null; int w = 0, h = 0;
             if (picture != null) try
             {
                 BitmapSource b = Decode(picture, 0, Tall); if (b.PixelWidth < W) b = Decode(picture, W, 0); FormatConvertedBitmap c = new FormatConvertedBitmap(b, PixelFormats.Bgr32, null, 0); w = c.PixelWidth; h = c.PixelHeight; a = new byte[w * h * 4]; c.CopyPixels(a, w * 4, 0);
@@ -32,9 +32,9 @@ namespace Cerne
             catch (Exception) { a = null; } // a picture that Windows cannot open is left out, never a reason to stop
             Random grain = new Random(7); int left = Math.Max(0, (w - W) / 2); for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
             {
-                double r = body.R / 255.0, g = body.G / 255.0, b = body.B / 255.0, u = (double)x / W, v = (double)y / H;
+                double r = br, g = bg, b = bb, u = (double)x / W, v = (double)y / H;
                 if (a != null) { if (y < Math.Min(h, Tall)) { int i = (y * w + Math.Min(w - 1, x + left)) * 4; double ar = a[i + 2] / 255.0, ag = a[i + 1] / 255.0, ab = a[i] / 255.0; Tone(ref ar, ref ag, ref ab, Math.Max(1 - Soft((u - far) / .25), .85 * (1 - Soft((y - 52) / 64.0))), dark); double k = 1 - Soft((y - Tall * .36) / (Tall * .64)); r += (ar - r) * k; g += (ag - g) * k; b += (ab - b) * k; } }
-                else { double warm = Math.Exp(-((u - .66) * (u - .66) * 10 + (v + .10) * (v + .10) * 26)) * (dark ? .30 : .16), cold = Math.Exp(-((u - 1.02) * (u - 1.02) * 12 + (v - .06) * (v - .06) * 16)) * (dark ? .30 : .20); r += ((dark ? .86 : 1) - r) * warm + ((dark ? .10 : .55) - r) * cold; g += ((dark ? .34 : .72) - g) * warm + ((dark ? .42 : .80) - g) * cold; b += ((dark ? .10 : .45) - b) * warm + ((dark ? .88 : 1) - b) * cold; }
+                else { double warm = Math.Exp(-((u - .66) * (u - .66) * 10 + (v + .10) * (v + .10) * 26)) * (dark ? .26 : .75), cold = Math.Exp(-((u - 1.02) * (u - 1.02) * 12 + (v - .06) * (v - .06) * 16)) * (dark ? .34 : .75); r += (wr - r) * warm; g += (wg - g) * warm; b += (wb - b) * warm; r += (cr - r) * cold; g += (cg - g) * cold; b += (cb - b) * cold; }
                 double n = (grain.NextDouble() - .5) / 255; int o = (y * W + x) * 4; p[o] = Byte(b + n); p[o + 1] = Byte(g + n); p[o + 2] = Byte(r + n); // the grain hides the steps of a dark gradient
             }
             Far = Make(p, W, H); Blur(p, W, H, 12); Frost = Make(p, W, H); Frosted = new ImageBrush(Frost); Frosted.Freeze(); if (Changed != null) Changed();

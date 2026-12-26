@@ -251,9 +251,10 @@ namespace Cerne
     public sealed class GameProfile
     {
         public string Name { get; set; }
+        public int Goal { get; set; }    // frames per second the player wants, 0 = automatic
         public string Focus { get; set; } // auto, cpu or original
         public int MaxClock { get; set; } // MHz the graphics chip may reach in this game, 0 = free
-        public void Repair(string exe) { if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); }
+        public void Repair(string exe) { if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); if (Goal < 30 || Goal > 360) Goal = 0; }
     }
 
     public sealed class Config
@@ -272,6 +273,9 @@ namespace Cerne
         public int FanMode { get; set; }        // 0 = automatic, 1 = maximum while a game is open, 2 = maximum
         public int Charge { get; set; }         // stop charging at this percentage, 0 = no limit, -1 = leave as it is
         public bool Strip { get; set; }         // readout on the taskbar
+        public int Overlay { get; set; } public int Corner { get; set; } // monitors over the game: 0 off, 1 frame rate, 2 smart, 3 everything; corner 0 to 3, left to right and top to bottom
+        public int TestSeconds { get; set; }    // length of a benchmark
+        public string Palette { get; set; } public string Shape { get; set; } // colors of the program and body of the assistant
         public int Layout { get; set; }         // version of this file
         public List<string> Refused { get; set; } // programs the user said are not games
         public int GpuBad { get; set; }         // lowest undervolt that already failed on this chip, 0 = none
@@ -283,7 +287,7 @@ namespace Cerne
         public List<string> Games { get; set; } // programs the user marked as games
         public Dictionary<string, GameProfile> Profiles { get; set; } // by the key of the game
         public Dictionary<string, EffectSettings> Effects { get; set; }
-        public Config() { Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
+        public Config() { Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
 
         public GameProfile Game(string key) { GameProfile g; return key != null && Profiles.TryGetValue(key.ToLowerInvariant(), out g) ? g : null; }
         /// Remembers a game the first time it opens. Returns true when something changed.
@@ -317,6 +321,8 @@ namespace Cerne
                 foreach (string k in old) { GameProfile g = Profiles[k]; Profiles.Remove(k); string key = Cerne.Library.Slug(g.Name); if (!Profiles.ContainsKey(key)) Profiles[key] = g; }
             }
             GpuBad = Math.Max(0, GpuBad); GpuOffset = GpuLimits.Offset(GpuBad > 0 ? Math.Min(GpuOffset, Math.Max(0, GpuBad - 30)) : GpuOffset);
+            if (Overlay < 0 || Overlay > 3) Overlay = 0; if (Corner < 0 || Corner > 3) Corner = 0; if (TestSeconds != 30 && TestSeconds != 120) TestSeconds = 60;
+            Palette = Cerne.Palette.Get(Palette).Id; Shape = Form.Get(Shape).Id;
             Effect = EffectInfo.Get(Effect).Id;
             Fps = Fps <= 8 ? 8 : (Fps <= 20 ? 15 : 30);
             IdleMinutes = Math.Max(0, IdleMinutes);
@@ -450,7 +456,7 @@ namespace Cerne
     {
         readonly ILights lights; readonly Sensors sensors; readonly Thread thread; readonly object gate = new object(); readonly int zones;
         readonly AutoResetEvent wake = new AutoResetEvent(false); volatile bool stopping, locked, refresh; public volatile bool Gentle; Config config; double dim = 1;
-        public volatile string Failure; public Action<Rgb[], string> Report;
+        public volatile string Failure; public Action<Rgb[], string> Report; public Func<double> Idle = delegate { return Sensors.IdleSeconds(); };
         Rgb[] shown = { new Rgb(), new Rgb(), new Rgb() };
         public Engine(ILights l, Sensors s, Config c) { lights = l; sensors = s; config = c.Clone(); zones = l.KeyboardType == 2 ? 3 : 1; thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; }
         public void Start() { thread.Start(); }
@@ -477,7 +483,7 @@ namespace Cerne
                 lock (gate) c = config;
                 if (c.Effect != last) { renderer = new Renderer(Environment.TickCount); last = c.Effect; still = 0; }
                 EffectSettings s = c.For(c.Effect);
-                bool visible = c.On && !locked && (c.IdleMinutes == 0 || Sensors.IdleSeconds() < c.IdleMinutes * 60);
+                bool visible = c.On && !locked && (c.IdleMinutes == 0 || Idle() < c.IdleMinutes * 60);
                 dim = Rgb.Clamp(dim + (visible ? dt : -dt) * 2.5);
                 Rgb[] frame = dim > 0 ? renderer.Frame(c.Effect, s, sensors.Read(c.Effect, dt, Renderer.Rate(s.Speed)), dt, zones) : new Rgb[zones];
                 for (int z = 0; z < zones; z++) frame[z] = frame[z].Scale(dim);
@@ -501,7 +507,8 @@ namespace Cerne
                 lock (gate) shown = all;
                 if (Report != null) Report(all, Failure);
 
-                double wait = 1.0 / (Gentle ? Math.Min(6, c.Fps) : c.Fps) - (clock.Elapsed.TotalSeconds - now);
+                bool away = Idle() > 120; // each color costs about 2 ms inside the maker's driver, so nobody at the computer means fewer of them
+                double wait = 1.0 / (Gentle || away ? Math.Min(6, c.Fps) : c.Fps) - (clock.Elapsed.TotalSeconds - now);
                 if (failures >= 10) wait = 2; // do not hammer a firmware that is saying no
                 else if (still > .5)
                 {

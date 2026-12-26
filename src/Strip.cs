@@ -29,20 +29,24 @@ namespace Cerne
         }
     }
 
-    /// The mark of Cerne: four fan blades around a hot core with two eyes. Coordinates are those of a 512 square centered on zero.
+    /// The mark at the size of an icon, for the taskbar. Same polygons as the window, with bolder eyes.
     public static class Mark
     {
-        public const float Gap = 10, Blade = 240, Hole = 154, Core = 166, EyeWide = 50, EyeHigh = 118, EyeApart = 58;
-        public static void Paint(Graphics g, float x, float y, float size, Mood mood)
+        static Color Of(uint c) { return Color.FromArgb((int)(0xFF000000 | c)); }
+        public static void Paint(Graphics g, float x, float y, float size, Mood mood, Form form, Skin skin)
         {
-            using (Bitmap b = new Bitmap((int)Math.Ceiling(size) * 4, (int)Math.Ceiling(size) * 4, PixelFormat.Format32bppPArgb))
+            int side = (int)Math.Ceiling(size) * (size > 64 ? 2 : 4); using (Bitmap b = new Bitmap(side, side, PixelFormat.Format32bppPArgb))
             {
-                using (Graphics q = Graphics.FromImage(b)) using (GraphicsPath p = new GraphicsPath())
+                using (Graphics q = Graphics.FromImage(b))
                 {
-                    q.SmoothingMode = SmoothingMode.AntiAlias; q.TranslateTransform(b.Width / 2f, b.Height / 2f); q.ScaleTransform(b.Width / 512f, b.Height / 512f); float gap = 13, a = 250 - gap, l = -gap - a, r = -gap; p.AddArc(l, l, a, a, 180, 90); p.AddLine(l + a / 2, l, r, l); p.AddLine(r, l, r, l + a / 2); p.AddArc(l, l, a, a, 0, 180); p.CloseFigure();
-                    for (int i = 0; i < 4; i++) { using (SolidBrush c = new SolidBrush(i % 2 == 0 ? Color.FromArgb(31, 91, 255) : Color.FromArgb(76, 155, 255))) q.FillPath(c, p); q.RotateTransform(90); }
-                    using (SolidBrush c = new SolidBrush(Color.FromArgb(18, 19, 24))) q.FillEllipse(c, -Core, -Core, 2 * Core, 2 * Core);
-                    float high = mood == Mood.Focus ? 100 : 136, wide = 62; using (SolidBrush lit = new SolidBrush(mood == Mood.Hot ? Color.FromArgb(255, 78, 64) : Color.FromArgb(255, 140, 62))) for (int i = -1; i <= 1; i += 2) using (GraphicsPath eye = new GraphicsPath()) { float ex = i * 62 - wide / 2, ey = -high / 2; eye.AddArc(ex, ey, wide, wide, 180, 180); eye.AddArc(ex, ey + high - wide, wide, wide, 0, 180); eye.CloseFigure(); q.FillPath(lit, eye); }
+                    q.SmoothingMode = SmoothingMode.AntiAlias; q.TranslateTransform(side / 2f, side / 2f); q.ScaleTransform(side / 512f, side / 512f); RectangleF box = new RectangleF(-258, -258, 516, 516);
+                    using (LinearGradientBrush main = new LinearGradientBrush(box, Of(skin.A1), Of(skin.A2), 90f)) using (SolidBrush second = new SolidBrush(Of(skin.B))) using (LinearGradientBrush head = new LinearGradientBrush(box, Of(skin.Head1), Of(skin.Head2), 90f))
+                    {
+                        foreach (List<Piece> l in new List<Piece>[] { form.Back, form.Core, form.Front }) foreach (Piece p in l) using (GraphicsPath path = new GraphicsPath(FillMode.Alternate)) { PointF[] v = new PointF[p.P.Length / 2]; for (int i = 0; i < v.Length; i++) v[i] = new PointF((float)p.P[2 * i], (float)p.P[2 * i + 1]); path.AddPolygon(v); q.FillPath(p.Role == 'a' ? (Brush)main : p.Role == 'b' ? (Brush)second : head, path); }
+                        if (form.Turn == "orbit") { double[] m = Form.OnOrbit(.6, 1.015); q.FillEllipse(main, (float)m[0] - 34, (float)m[1] - 34, 68, 68); }
+                    }
+                    bool small = size <= 40; float wide = (float)form.EyeWide * (small ? 1.24f : 1), high = (float)form.EyeHigh * (small ? 1.12f : 1) * (mood == Mood.Focus ? .72f : 1), top = (float)form.EyeTop - 4, apart = (float)form.Apart * (small ? 1.06f : 1); RectangleF eyes = new RectangleF(-256, top - high / 2 - 1, 512, high + 2);
+                    using (LinearGradientBrush lit = new LinearGradientBrush(eyes, Of(form.DarkEyes ? skin.EyeOnBody(true) : mood == Mood.Hot ? skin.EyeHot : skin.Eye1), Of(form.DarkEyes ? skin.EyeOnBody(false) : mood == Mood.Hot ? skin.EyeHot : skin.Eye2), 90f)) for (int i = -1; i <= 1; i += 2) using (GraphicsPath eye = new GraphicsPath()) { float ex = i * apart - wide / 2, ey = top - high / 2; eye.AddArc(ex, ey, wide, wide, 180, 180); eye.AddArc(ex, ey + high - wide, wide, wide, 0, 180); eye.CloseFigure(); q.FillPath(lit, eye); }
                 }
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(b, new RectangleF(x, y, size, size));
             }
@@ -74,17 +78,17 @@ namespace Cerne
 
         readonly SynchronizationContext ui; readonly Action open; readonly Action<bool> showing; readonly ContextMenuStrip menu; readonly Hook watch; readonly IntPtr hook; readonly object gate = new object();
         Config config; Stats stats; string shown; bool visible, over, light, disposed; volatile bool wanted; int themeAge; public int Draws;
-        public bool Visible { get { return visible; } }
+        public bool Visible { get { return visible; } } public Action Switched; // another program came to the front
 
         public Strip(Action onOpen, ContextMenuStrip onRight, Action<bool> onShowing)
         {
             ui = SynchronizationContext.Current; open = onOpen; menu = onRight; showing = onShowing;
             CreateParams p = new CreateParams(); p.Caption = "Cerne na barra de tarefas"; p.Style = unchecked((int)0x80000000); p.ExStyle = 0x80000 | 0x80 | 0x8000000 | 0x8; CreateHandle(p); // layered, no taskbar button, never takes the focus, on top
-            watch = delegate { Check(); }; hook = SetWinEventHook(3, 3, IntPtr.Zero, watch, 0, 0, 0); // another window came to the front
+            watch = delegate { Check(); if (Switched != null) Switched(); }; hook = SetWinEventHook(3, 3, IntPtr.Zero, watch, 0, 0, 0); // another window came to the front
         }
         /// Called by the monitor after each reading, on its own thread. Costs a few microseconds when nothing changed.
         public void Tick(Config c, Stats s) { lock (gate) { config = c; stats = s; } wanted = c.Strip; string key; Rectangle at; bool on = Find(out at); key = on ? Key(at) : null; if (key != shown || on && Below()) ui.Post(delegate { Check(); }, null); }
-        string Key(Rectangle at) { StringBuilder b = new StringBuilder(); b.Append(at).Append(over).Append(light); lock (gate) if (stats != null) b.Append(Mind.Glance(stats)); lock (gate) if (stats != null) foreach (Active a in Active.List(config, stats)) b.Append('|').Append(a.Value).Append('/').Append(a.Note).Append(a.Warm); return b.ToString(); }
+        string Key(Rectangle at) { StringBuilder b = new StringBuilder(); b.Append(at).Append(over).Append(light); lock (gate) if (stats != null) b.Append(Mind.Glance(stats)).Append(config.Shape).Append(config.Palette); lock (gate) if (stats != null) foreach (Active a in Active.List(config, stats)) b.Append('|').Append(a.Value).Append('/').Append(a.Note).Append(a.Warm); return b.ToString(); }
 
         /// The free part of the taskbar: left of the centered icons or, when the icons are on the left, before the clock.
         bool Find(out Rectangle at)
@@ -113,33 +117,34 @@ namespace Cerne
         public void Check()
         {
             if (disposed) return; Rectangle at; bool on = Find(out at) && stats != null; if (on != visible) { visible = on; if (!on) { ShowWindow(Handle, 0); shown = null; } if (showing != null) showing(on); } if (!on) return;
-            string key = Key(at); if (key != shown) { shown = key; List<Active> l; Mood mood; lock (gate) { l = Active.List(config, stats); mood = Mind.Glance(stats); } using (Bitmap b = Draw(l, mood, at.Width, at.Height, light, over)) Put(b, at); Draws++; ShowWindow(Handle, 8); SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } else if (Below()) SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13);
+            string key = Key(at); if (key != shown) { shown = key; List<Active> l; Mood mood; Form form; Palette tone; lock (gate) { form = Form.Get(config.Shape); tone = Palette.Get(config.Palette); l = Active.List(config, stats); mood = Mind.Glance(stats); } using (Bitmap b = Draw(l, mood, form, tone, at.Width, at.Height, light, over)) Put(Handle, b, at); Draws++; ShowWindow(Handle, 8); SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } else if (Below()) SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13);
         }
-        void Put(Bitmap b, Rectangle at)
+        internal static void Put(IntPtr window, Bitmap b, Rectangle at)
         {
             IntPtr d = CreateCompatibleDC(IntPtr.Zero), h = b.GetHbitmap(Color.FromArgb(0)), was = SelectObject(d, h); Pair p = new Pair(at.X, at.Y), s = new Pair(at.Width, at.Height), z = new Pair(0, 0); int blend = 0x01FF0000; // use the transparency of the picture itself
-            UpdateLayeredWindow(Handle, IntPtr.Zero, ref p, ref s, d, ref z, 0, ref blend, 2); SelectObject(d, was); DeleteObject(h); DeleteDC(d);
+            UpdateLayeredWindow(window, IntPtr.Zero, ref p, ref s, d, ref z, 0, ref blend, 2); SelectObject(d, was); DeleteObject(h); DeleteDC(d);
         }
 
         static readonly int[] Widths = { 106, 128, 134, 92 }; const int Badge = 36;
-        static readonly string Face = Has("Segoe UI Variable Text") ? "Segoe UI Variable Text" : "Segoe UI", Strong = Has("Segoe UI Variable Text Semibold") ? "Segoe UI Variable Text Semibold" : "Segoe UI Semibold";
+        internal static readonly string Face = Has("Segoe UI Variable Text") ? "Segoe UI Variable Text" : "Segoe UI", Strong = Has("Segoe UI Variable Text Semibold") ? "Segoe UI Variable Text Semibold" : "Segoe UI Semibold";
+        static Color Of(uint c) { return Color.FromArgb((int)(0xFF000000 | c)); }
         static bool Has(string name) { using (Font f = new Font(name, 12, GraphicsUnit.Pixel)) return f.Name == name; }
         /// The mark, then one column per thing in force. The chips get a dial: the number is the temperature, the arc is how far it is from 30 to 100 °C.
-        public static Bitmap Draw(List<Active> l, Mood mood, int w, int h, bool light, bool over)
+        public static Bitmap Draw(List<Active> l, Mood mood, Form form, Palette palette, int w, int h, bool light, bool over)
         {
-            Bitmap b = new Bitmap(w, h, PixelFormat.Format32bppPArgb); float k = h / 48f; Color text = light ? Color.FromArgb(26, 26, 28) : Color.White, soft = light ? Color.FromArgb(84, 85, 92) : Color.FromArgb(196, 197, 204), warm = light ? Color.FromArgb(196, 60, 0) : Color.FromArgb(255, 122, 92), rail = light ? Color.FromArgb(34, 0, 0, 0) : Color.FromArgb(46, 255, 255, 255);
+            Skin skin = palette.For(!light); Bitmap b = new Bitmap(w, h, PixelFormat.Format32bppPArgb); float k = h / 48f; Color text = light ? Color.FromArgb(26, 26, 28) : Color.White, soft = light ? Color.FromArgb(84, 85, 92) : Color.FromArgb(196, 197, 204), warm = Of(skin.Hot), rail = light ? Color.FromArgb(34, 0, 0, 0) : Color.FromArgb(46, 255, 255, 255);
             using (Graphics g = Graphics.FromImage(b)) using (Font big = new Font(Strong, 12.5f * k, GraphicsUnit.Pixel)) using (Font small = new Font(Face, 11f * k, GraphicsUnit.Pixel)) using (Font dial = new Font(Strong, 11.5f * k, GraphicsUnit.Pixel)) using (StringFormat f = new StringFormat(StringFormat.GenericTypographic)) using (StringFormat mid = new StringFormat(StringFormat.GenericTypographic))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; f.Trimming = StringTrimming.EllipsisCharacter; f.FormatFlags |= StringFormatFlags.NoWrap; mid.Alignment = mid.LineAlignment = StringAlignment.Center; mid.FormatFlags |= StringFormatFlags.NoWrap;
                 using (SolidBrush hit = new SolidBrush(Color.FromArgb(over ? 26 : 1, light ? Color.Black : Color.White))) using (GraphicsPath p = Round(new RectangleF(0, 4 * k, w, h - 8 * k), 6 * k)) g.FillPath(hit, p); // alpha 1 keeps the whole area clickable
-                Mark.Paint(g, 8 * k, 10 * k, 28 * k, mood); float x = (10 + Badge) * k;
+                Mark.Paint(g, 8 * k, 10 * k, 28 * k, mood, form, skin); float x = (10 + Badge) * k;
                 for (int i = 0; i < l.Count && i < Widths.Length; i++)
                 {
                     float room = Widths[i] * k; if (x + room > w + 1) break; Active a = l[i]; bool chip = a.Id == "cpu" || a.Id == "gpu"; float at = x + (chip ? 39 * k : 0), wide = room - (at - x) - 8 * k; string top = a.Value, below = a.Note;
                     if (chip)
                     {
                         int cut = a.Note.IndexOf(' '); below = cut < 0 ? a.Note : a.Note.Substring(0, cut); top = a.Degrees > 0 ? a.Note.Substring(cut + 1) : a.Value == "–" ? "Sem leitura" : a.Value; if (top.Length > 0) top = char.ToUpper(top[0]) + top.Substring(1);
-                        RectangleF r = new RectangleF(x + 1.5f * k, 9.5f * k, 29 * k, 29 * k); Color own = a.Warm ? warm : a.Id == "cpu" ? light ? Color.FromArgb(226, 100, 0) : Color.FromArgb(255, 154, 61) : light ? Color.FromArgb(0, 110, 205) : Color.FromArgb(88, 185, 255);
+                        RectangleF r = new RectangleF(x + 1.5f * k, 9.5f * k, 29 * k, 29 * k); Color own = a.Warm ? warm : Of(a.Id == "cpu" ? skin.Cpu : skin.Gpu);
                         using (Pen p = new Pen(rail, 3 * k)) { p.StartCap = p.EndCap = LineCap.Round; g.DrawArc(p, r, 135, 270); } if (a.Degrees > 0) using (Pen p = new Pen(own, 3 * k)) { p.StartCap = p.EndCap = LineCap.Round; g.DrawArc(p, r, 135, (float)Math.Max(1, 270 * Math.Min(1, (a.Degrees - 30) / 70))); }
                         using (SolidBrush t = new SolidBrush(text)) g.DrawString(a.Degrees > 0 ? a.Degrees.ToString("0") : "–", dial, t, new RectangleF(r.X, r.Y + .5f * k, r.Width, r.Height), mid);
                     }
@@ -148,7 +153,7 @@ namespace Cerne
             }
             return b;
         }
-        static GraphicsPath Round(RectangleF r, float c) { GraphicsPath p = new GraphicsPath(); c *= 2; p.AddArc(r.X, r.Y, c, c, 180, 90); p.AddArc(r.Right - c, r.Y, c, c, 270, 90); p.AddArc(r.Right - c, r.Bottom - c, c, c, 0, 90); p.AddArc(r.X, r.Bottom - c, c, c, 90, 90); p.CloseFigure(); return p; }
+        internal static GraphicsPath Round(RectangleF r, float c) { GraphicsPath p = new GraphicsPath(); c *= 2; p.AddArc(r.X, r.Y, c, c, 180, 90); p.AddArc(r.Right - c, r.Y, c, c, 270, 90); p.AddArc(r.Right - c, r.Bottom - c, c, c, 0, 90); p.AddArc(r.X, r.Bottom - c, c, c, 90, 90); p.CloseFigure(); return p; }
 
         protected override void WndProc(ref Message m)
         {

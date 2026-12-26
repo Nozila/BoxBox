@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+
+namespace Cerne
+{
+    /// Asks NVIDIA which driver is the newest one for this chip. Only when the user clicks: the request carries the family of
+    /// the chip and the version of Windows, nothing else. Cerne never downloads or installs a driver by itself.
+    public sealed class DriverNews
+    {
+        public string Version, Date, Size, Page, Problem;
+        const string Service = "https://gfwsl.geforce.com/services_toolkit/services/com/nvidia/services/AjaxDriverService.php?func=DriverManualLookup&osID=135&languageCode=1046&beta=0&isWHQL=1&dltype=-1&dch=1&upCRD=0&qnf=0&sort1=0&numberOfResults=1&pfid=";
+        /// The codes NVIDIA's own site uses. Every chip of a family gets the same package, so one code per family is enough.
+        internal static int Code(string chip) { bool laptop = chip.Contains("Laptop"); Match m = Regex.Match(chip, @"RTX (\d)0\d0"); if (!m.Success) return 0; int family = m.Groups[1].Value[0] - '0'; return family == 4 ? laptop ? 1008 : 1023 : family == 5 && laptop ? 1079 : 0; }
+        public static DriverNews Ask(string chip)
+        {
+            DriverNews n = new DriverNews(); int code = Code(chip ?? ""); if (code == 0) { n.Problem = "Ainda não sei procurar o driver desta placa. O site da NVIDIA mostra o mais novo."; return n; }
+            try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Service + code); q.Timeout = q.ReadWriteTimeout = 12000; q.UserAgent = "Mozilla/5.0"; using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return Parse(t.ReadToEnd()); }
+            catch (WebException) { n.Problem = "Não consegui falar com a NVIDIA. Confira a internet e tente de novo."; } catch (IOException) { n.Problem = "A resposta da NVIDIA veio cortada. Tente de novo."; } return n;
+        }
+        internal static DriverNews Parse(string json)
+        {
+            DriverNews n = new DriverNews(); try
+            {
+                Dictionary<string, object> all = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json); object ids; System.Collections.ArrayList l = all != null && all.TryGetValue("IDS", out ids) ? ids as System.Collections.ArrayList : null; Dictionary<string, object> d = l == null || l.Count == 0 ? null : ((Dictionary<string, object>)l[0])["downloadInfo"] as Dictionary<string, object>;
+                if (d != null) { n.Version = d["Version"] as string; n.Date = d["ReleaseDateTime"] as string; n.Size = d["DownloadURLFileSize"] as string; n.Page = d["DetailsURL"] as string; } Uri u; if (n.Page != null && !(Uri.TryCreate(n.Page, UriKind.Absolute, out u) && u.Scheme == "https" && u.Host == "www.nvidia.com")) n.Page = null; double v; if (n.Version == null || !double.TryParse(n.Version, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) n.Version = null;
+            }
+            catch (ArgumentException) { } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (KeyNotFoundException) { }
+            if (n.Version == null) n.Problem = "A NVIDIA respondeu de um jeito que não entendi."; return n;
+        }
+        public static bool Newer(string there, string here) { double a, b; return double.TryParse(there, NumberStyles.Float, CultureInfo.InvariantCulture, out a) && double.TryParse(here, NumberStyles.Float, CultureInfo.InvariantCulture, out b) && a > b + .001; }
+        public static string Chip() { try { using (Microsoft.Win32.RegistryKey c = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}")) if (c != null) foreach (string n in c.GetSubKeyNames()) if (n.Length == 4) using (Microsoft.Win32.RegistryKey k = c.OpenSubKey(n)) { string d = k == null ? null : k.GetValue("DriverDesc") as string; if (d != null && d.StartsWith("NVIDIA")) return d; } } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } return null; }
+    }
+
+    /// The settings NVIDIA's driver keeps for each game, the same ones its own app and control panel write.
+    public static class DriverProfile
+    {
+        public const uint Limit = 0x10835002, Sync = 0x00A879CF, Power = 0x1057EB71, Queue = 0x007BA09E;
+        [DllImport("nvapi64", EntryPoint = "nvapi_QueryInterface", CallingConvention = CallingConvention.Cdecl)] static extern IntPtr Query(uint id);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Plain(); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Out(out IntPtr s); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int One(IntPtr s); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Two(IntPtr s, IntPtr p, IntPtr v);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Find(IntPtr s, IntPtr name, out IntPtr p, IntPtr app); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Create(IntPtr s, IntPtr about, out IntPtr p); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Get(IntPtr s, IntPtr p, uint id, IntPtr v); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Drop(IntPtr s, IntPtr p, uint id);
+        const int App = 20492, Value = 12320, About = 4116, Name = 4096;
+        static T Call<T>(uint id) where T : class { IntPtr p = Query(id); if (p == IntPtr.Zero) throw new EntryPointNotFoundException(); return (T)(object)Marshal.GetDelegateForFunctionPointer(p, typeof(T)); }
+        static IntPtr Clean(int size, int version) { IntPtr p = Marshal.AllocHGlobal(size); for (int i = 0; i < size; i += 4) Marshal.WriteInt32(p, i, 0); if (version > 0) Marshal.WriteInt32(p, 0, size | version << 16); return p; }
+        static void Write(IntPtr p, int at, string s) { byte[] b = Encoding.Unicode.GetBytes(s.Length > 2000 ? s.Substring(0, 2000) : s); Marshal.Copy(b, 0, IntPtr.Add(p, at), b.Length); }
+        /// Opens the driver's book at the page of this program. The page is only created when something will be written.
+        static int Open(string exe, bool make, Func<IntPtr, IntPtr, int> work)
+        {
+            IntPtr s = IntPtr.Zero, name = IntPtr.Zero, app = IntPtr.Zero, about = IntPtr.Zero; try
+            {
+                int r = Call<Plain>(0x0150E828)(); if (r != 0) return r; if ((r = Call<Out>(0x0694D52E)(out s)) != 0) return r; if ((r = Call<One>(0x375DBD6B)(s)) != 0) return r; exe = Path.GetFileName(exe).ToLowerInvariant(); name = Clean(Name, 0); Write(name, 0, exe); app = Clean(App, 4); IntPtr p; r = Call<Find>(0xEEE566B2)(s, name, out p, app);
+                if (r == -166 && make) { about = Clean(About, 1); Write(about, 4, "Cerne " + exe); if ((r = Call<Create>(0xCC176068)(s, about, out p)) != 0) return r; Marshal.FreeHGlobal(app); app = Clean(App, 4); Write(app, 8, exe); Write(app, 8 + Name, exe); r = Call<Two>(0x4347A9DE)(s, p, app); }
+                return r != 0 ? r : work(s, p);
+            }
+            catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }
+            finally { if (s != IntPtr.Zero) Call<One>(0xDAD9CFF8)(s); foreach (IntPtr m in new IntPtr[] { name, app, about }) if (m != IntPtr.Zero) Marshal.FreeHGlobal(m); }
+        }
+        /// What was chosen for this game; a setting left as NVIDIA ships it is not in the answer. Null when the driver cannot be read.
+        public static Dictionary<uint, uint> Read(string exe)
+        {
+            Dictionary<uint, uint> d = new Dictionary<uint, uint>(); int r = Open(exe, false, delegate(IntPtr s, IntPtr p) { foreach (uint id in new uint[] { Limit, Sync, Power, Queue }) { IntPtr v = Clean(Value, 1); try { if (Call<Get>(0x73BF8338)(s, p, id, v) == 0 && Marshal.ReadInt32(v, 4108) == 0 && Marshal.ReadInt32(v, 4112) == 0) d[id] = (uint)Marshal.ReadInt32(v, 8220); } finally { Marshal.FreeHGlobal(v); } } return 0; }); return r == 0 || r == -166 ? d : null;
+        }
+        /// value null puts the setting back the way NVIDIA ships it. 0 when the driver kept it.
+        public static int Write(string exe, uint id, uint? value, bool keep)
+        {
+            return Open(exe, value != null, delegate(IntPtr s, IntPtr p)
+            {
+                int r; if (value == null) { r = Call<Drop>(0x53F0381E)(s, p, id); if (r != 0) r = Call<Drop>(0xE4A26362)(s, p, id); if (r == -160) r = 0; }
+                else { IntPtr v = Clean(Value, 1); try { Marshal.WriteInt32(v, 4100, (int)id); Marshal.WriteInt32(v, 8220, (int)value.Value); r = Call<Two>(0x577DD202)(s, p, v); if (r == 0) { IntPtr back = Clean(Value, 1); try { r = Call<Get>(0x73BF8338)(s, p, id, back); if (r == 0 && (uint)Marshal.ReadInt32(back, 8220) != value.Value) r = -997; } finally { Marshal.FreeHGlobal(back); } } } finally { Marshal.FreeHGlobal(v); } }
+                return r != 0 || !keep ? r : Call<One>(0xFCBC7E14)(s);
+            });
+        }
+    }
+}

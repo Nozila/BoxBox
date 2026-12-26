@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.MemoryMappedFiles;
+using System.Web.Script.Serialization;
+
+namespace Cerne
+{
+    /// The time of every single frame, handed from the elevated helper to the ordinary side. Slot 0 counts, the rest is a circle.
+    public sealed class FrameRing : IDisposable
+    {
+        public const string Channel = "Cerne.Frames"; const int Room = 8192; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view;
+        public FrameRing(string name, bool create) { map = create ? MemoryMappedFile.CreateOrOpen(name, 4 + Room * 4) : MemoryMappedFile.OpenExisting(name); view = map.CreateViewAccessor(0, 4 + Room * 4); }
+        public int Count { get { return view.ReadInt32(0); } }
+        public void Push(double ms) { int n = Count; view.Write(4 + (n & Room - 1) * 4, (int)(ms * 1000)); System.Threading.Thread.MemoryBarrier(); view.Write(0, n + 1); }
+        /// Everything new since the last question, in microseconds.
+        public void Take(ref int at, List<int> to) { int n = Count; if (n - at > Room || n < at) at = n - Math.Min(n, Room); for (; at < n; at++) to.Add(view.ReadInt32(4 + (at & Room - 1) * 4)); }
+        public void Dispose() { view.Dispose(); map.Dispose(); }
+    }
+
+    /// One recording: every frame, plus the sensors once per second.
+    public sealed class Test
+    {
+        public string When { get; set; } public string Key { get; set; } public string Name { get; set; } public string Part { get; set; } public string Driver { get; set; } public bool Cut { get; set; } public bool Steady { get; set; } public int Cap { get; set; } public int Offset { get; set; } public Dictionary<string, string> Settings { get; set; } // options of the game, as its own file had them
+        public int[] Frames { get; set; }       // microseconds
+        public List<double[]> Each { get; set; } // see the constants below
+        public const int At = 0, CpuTemp = 1, CpuMhz = 2, CpuUse = 3, CpuWatts = 4, GpuTemp = 5, GpuMhz = 6, GpuUse = 7, GpuWatts = 8, Free = 9, Core = 10, Video = 11, Limit = 12, Columns = 13; // Limit: 0 nobody, 1 processor, 2 graphics chip
+        [ScriptIgnore] public string File; Figures figures; [ScriptIgnore] public Figures Sum { get { return figures ?? (figures = new Figures(this)); } }
+        public Test() { Frames = new int[0]; Each = new List<double[]>(); }
+        public string Title { get { return (Name ?? "Jogo") + (Part == null ? "" : ", " + Part.ToLowerInvariant()); } }
+        /// The settings in force, in words.
+        public string Setup { get { List<string> l = new List<string>(); if (Steady) l.Add("modo estabilidade"); if (Cap > 0) l.Add("placa até " + Cap + " MHz"); if (Offset > 0) l.Add("undervolt +" + Offset + " MHz"); if (!string.IsNullOrEmpty(Driver)) l.Add("driver " + Driver); return string.Join(", ", l.ToArray()); } }
+
+        static readonly Dictionary<string, Test> read = new Dictionary<string, Test>();
+        static JavaScriptSerializer Json { get { JavaScriptSerializer j = new JavaScriptSerializer(); j.MaxJsonLength = 1 << 26; return j; } }
+        public bool Save(string folder) { try { Directory.CreateDirectory(folder); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } File = Path.Combine(folder, (Store.Time(When)).ToString("yyyyMMdd-HHmmss") + "_" + Key + ".json"); return Store.Write(File, Json.Serialize(this)); }
+        /// Newest first. A file that cannot be understood is skipped and left where it is.
+        public static List<Test> Load(string folder)
+        {
+            List<Test> l = new List<Test>(); if (!Directory.Exists(folder)) return l; string[] all = Directory.GetFiles(folder, "*.json"); Array.Sort(all, StringComparer.OrdinalIgnoreCase); Array.Reverse(all);
+            foreach (string f in all) { if (l.Count == 40) break; Test t; lock (read) if (read.TryGetValue(f, out t)) { l.Add(t); continue; } try { t = Json.Deserialize<Test>(System.IO.File.ReadAllText(f)); } catch (ArgumentException) { continue; } catch (InvalidOperationException) { continue; } catch (IOException) { continue; } if (t == null || t.Frames == null || t.Frames.Length < 100 || t.Each == null) continue; t.Each.RemoveAll(delegate(double[] e) { return e == null || e.Length < Columns; }); t.File = f; lock (read) read[f] = t; l.Add(t); }
+            return l;
+        }
+    }
+
+    /// What a recording amounts to. Every number here can be traced back to the frames.
+    public sealed class Figures
+    {
+        public readonly double Seconds, Fps, Low, Lowest = -1, Typical, Most, Pace, Stutters, Lost, Watts = -1, PerWatt = -1, CpuShare, GpuShare, LeastFree = -1, MostVideo = -1; public readonly double[] Mean = new double[Test.Columns]; public readonly double[] Sorted; public readonly List<double> Blocks = new List<double>();
+        public Figures(Test t)
+        {
+            int n = t.Frames.Length; Sorted = new double[n]; if (n == 0) return; double sum = 0, usual = 0, block = 0; int inside = 0; List<double> steps = new List<double>(n);
+            for (int i = 0; i < n; i++)
+            {
+                double ms = t.Frames[i] / 1000.0; Sorted[i] = ms; sum += ms; if (i > 0) steps.Add(Math.Abs(ms - t.Frames[i - 1] / 1000.0)); if (usual > 0 && ms > 25 && ms > 2.5 * usual) { Stutters++; Lost += ms - usual; } else usual = usual == 0 ? ms : usual * .95 + ms * .05;
+                block += ms; inside++; if (block >= 5000) { Blocks.Add(inside * 1000 / block); block = 0; inside = 0; }
+            }
+            Array.Sort(Sorted); steps.Sort(); Seconds = sum / 1000; Fps = n * 1000 / sum; Low = Slowest(.01); if (n >= 2000) Lowest = Slowest(.001); Typical = Sorted[n / 2]; Most = Sorted[(int)((n - 1) * .99)]; Pace = steps.Count == 0 ? 0 : steps[steps.Count / 2]; Lost /= sum;
+            for (int c = 1; c < Test.Columns; c++) { double s = 0; int k = 0; foreach (double[] e in t.Each) if (e[c] >= 0) { s += e[c]; k++; } Mean[c] = k == 0 ? -1 : s / k; }
+            if (Mean[Test.CpuWatts] > 0 && Mean[Test.GpuWatts] > 0) { Watts = Mean[Test.CpuWatts] + Mean[Test.GpuWatts]; PerWatt = Fps / Watts; } foreach (double[] e in t.Each) { if (e[Test.Limit] == 1) CpuShare += 1.0 / t.Each.Count; if (e[Test.Limit] == 2) GpuShare += 1.0 / t.Each.Count; if (e[Test.Free] >= 0 && (LeastFree < 0 || e[Test.Free] < LeastFree)) LeastFree = e[Test.Free]; MostVideo = Math.Max(MostVideo, e[Test.Video]); }
+        }
+        double Slowest(double part) { int k = Math.Max(1, (int)(Sorted.Length * part)); double t = 0; for (int i = 0; i < k; i++) t += Sorted[Sorted.Length - 1 - i]; return k * 1000 / t; }
+        /// Frames per second that the given share of the frames reaches.
+        public double Reached(double share) { return Sorted.Length == 0 ? 0 : 1000 / Sorted[(int)Math.Min(Sorted.Length - 1, share * Sorted.Length)]; }
+
+        public string Headline() { double each = Stutters / Math.Max(1, Seconds) * 60; return each < 1 && Low >= Fps * .7 ? "Fluido do começo ao fim" : each < 4 && Low >= Fps * .5 ? "Fluido na maior parte do tempo" : "Com engasgos"; }
+        public string Detail()
+        {
+            string s = Stutters == 0 ? "Nenhum engasgo em " + Seconds.ToString("0") + " segundos." : Stutters + (Stutters == 1 ? " engasgo em " : " engasgos em ") + Seconds.ToString("0") + " segundos.";
+            if (CpuShare >= .5) s += " O processador foi o limite em " + (CpuShare * 100).ToString("0") + "% do tempo."; else if (GpuShare >= .5) s += " A placa foi o limite em " + (GpuShare * 100).ToString("0") + "% do tempo."; if (LeastFree >= 0 && LeastFree < Stats.LowMemory) s += " A RAM livre chegou a " + LeastFree.ToString("0.0", new CultureInfo("pt-BR")) + " GB."; return s;
+        }
+        /// Whether the difference is bigger than how much each recording goes up and down by itself.
+        public static string Compare(Test a, Test b, out bool real)
+        {
+            Figures x = a.Sum, y = b.Sum; double d = x.Fps / y.Fps - 1; real = false; string size = (d >= 0 ? "+" : "−") + Math.Abs(d * 100).ToString("0.0", new CultureInfo("pt-BR")) + "% de FPS"; if (a.Key != b.Key) return size + ". São jogos diferentes, então a comparação não diz muito."; if (x.Blocks.Count < 4 || y.Blocks.Count < 4) return size + ". Os testes são curtos demais para confiar nisso.";
+            double error = Math.Sqrt(Spread(x.Blocks) / x.Blocks.Count + Spread(y.Blocks) / y.Blocks.Count) / y.Fps; real = Math.Abs(d) > 2 * error && Math.Abs(d) > .01; return real ? size + ". É mais do que o sobe e desce normal de cada teste. Repita no mesmo trecho para confirmar." : size + ". Está dentro do sobe e desce normal do jogo, então pode ser só acaso.";
+        }
+        static double Spread(List<double> l) { double m = 0, s = 0; foreach (double v in l) m += v / l.Count; foreach (double v in l) s += (v - m) * (v - m); return l.Count < 2 ? 0 : s / (l.Count - 1); }
+    }
+
+    /// Records while the game is in front. Lives on the monitor's thread; only Toggle comes from outside.
+    public sealed class Bench
+    {
+        readonly FrameRing ring; readonly string folder; readonly List<int> frames = new List<int>(); Test test; double ready, patience, silent, got, shown; int at, state; string text; volatile bool asked; // state: 0 nothing, 1 waiting for the game, 2 recording, 3 telling the result
+        public Bench(FrameRing r, string f) { ring = r; folder = f; } public void Toggle() { asked = true; } public int State { get { return state; } }
+        public void Tick(Config c, Stats s, bool front, double passed)
+        {
+            if (asked) { asked = false; if (state == 1) Tell("Teste cancelado."); else if (state == 2) End(true); else if (s.Game == null) Tell("Abra um jogo antes de gravar."); else { state = 1; ready = 0; patience = 180; text = null; } }
+            if (state == 1) { if (s.Game == null) Tell("O jogo fechou antes do teste."); else if (front) { ready += passed; if (ready >= 2) Begin(s); } else if ((patience -= passed) <= 0) Tell("Desisti de esperar o jogo voltar."); }
+            else if (state == 2)
+            {
+                if (s.Game == null || !front) End(true); else
+                {
+                    int had = frames.Count; ring.Take(ref at, frames); for (int i = had; i < frames.Count; i++) got += frames[i] / 1000000.0; silent = frames.Count > had ? 0 : silent + passed;
+                    test.Each.Add(new double[] { Math.Round(got, 2), s.CpuTemp, Math.Round(s.CpuMhz), Math.Round(s.CpuUse), Math.Round(s.CpuWatts, 1), s.GpuTemp, s.GpuMhz, s.GpuUse, Math.Round(s.GpuWatts, 1), Math.Round(s.FreeGb, 2), Math.Round(s.Core), Math.Round(s.VideoUsed, 2), s.Limit() == "cpu" ? 1 : s.Limit() == "gpu" ? 2 : 0 });
+                    if (silent > 5) Tell("Não recebi os quadros do jogo. Abra o Cerne e clique em Liberar."); else if (got >= c.TestSeconds - .01) End(false);
+                }
+            }
+            else if (state == 3 && (shown -= passed) <= 0) { state = 0; text = null; }
+            s.Test = state; s.TestLeft = state == 2 ? (int)Math.Ceiling(Math.Max(0, c.TestSeconds - got)) : 0; s.TestText = text;
+        }
+        void Begin(Stats s) { state = 2; got = silent = 0; frames.Clear(); at = ring.Count; test = new Test(); test.When = Store.Stamp(DateTime.Now); test.Key = s.Key ?? "jogo"; test.Name = s.Name; test.Part = s.Part; test.Steady = s.Steady; test.Cap = s.Cap; test.Offset = s.Offset; GameFile g = GameFile.Read(s.Exe, s.Part); test.Settings = g == null ? null : g.Snapshot(); }
+        void End(bool early)
+        {
+            if (got < 10 || frames.Count < 200) { Tell("O teste durou pouco e não foi salvo."); return; } test.Cut = early; test.Frames = frames.ToArray(); DateTime d; test.Driver = Changes.Driver(out d); Figures f = test.Sum;
+            Tell(test.Save(folder) ? "Média " + f.Fps.ToString("0") + ", 1% mais lentos " + f.Low.ToString("0") + ". Salvo no Cerne." : "Não consegui salvar o teste.");
+        }
+        void Tell(string t) { state = 3; shown = 9; text = t; frames.Clear(); }
+    }
+}

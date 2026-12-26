@@ -76,6 +76,7 @@ namespace Cerne
         public static int Run()
         {
             GpuLink link; try { link = new GpuLink(GpuControl.Channel, false); } catch (FileNotFoundException) { return 1; }
+            FrameRing ring = null; try { ring = new FrameRing(FrameRing.Channel, false); } catch (FileNotFoundException) { }
             Nvidia chip = new Nvidia(); Frames frames = null; int done = link[GpuLink.Order] - 1, game = 0; Stopwatch second = Stopwatch.StartNew();
             try
             {
@@ -89,12 +90,12 @@ namespace Cerne
                         if (error != 0) { chip.Tune(0, 0); offset = cap = 0; }
                         link[GpuLink.Offset] = offset; link[GpuLink.Cap] = cap; link[GpuLink.Done] = done = order;
                     }
-                    if (link[GpuLink.Game] != game) { game = link[GpuLink.Game]; if (game != 0 && frames == null) { frames = new Frames(); if (!frames.Start()) { frames.Dispose(); frames = null; } } if (frames != null) frames.Follow(game); link[GpuLink.Fps] = link[GpuLink.Low] = 0; }
+                    if (link[GpuLink.Game] != game) { game = link[GpuLink.Game]; if (game != 0 && frames == null) { frames = new Frames(); if (ring != null) frames.Each = ring.Push; if (!frames.Start()) { frames.Dispose(); frames = null; } } if (frames != null) frames.Follow(game); link[GpuLink.Fps] = link[GpuLink.Low] = 0; }
                     if (frames != null && second.ElapsedMilliseconds >= 1000) { second.Restart(); double fps, low; frames.Read(out fps, out low); link[GpuLink.Fps] = (int)(fps * 10); link[GpuLink.Low] = (int)(low * 10); link[GpuLink.Worst] = (int)(frames.Worst() * 10); link[GpuLink.Stutters] = frames.Stutters; }
                     link.Beat(GpuLink.HelperBeat); Thread.Sleep(200);
                 }
             }
-            finally { chip.Tune(0, 0); chip.Close(); if (frames != null) frames.Dispose(); link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
+            finally { chip.Tune(0, 0); chip.Close(); if (frames != null) frames.Dispose(); if (ring != null) ring.Dispose(); link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
             return 0;
         }
     }
@@ -105,10 +106,12 @@ namespace Cerne
         public const string GpuTask = @"Cerne\GPU";
         public static string Folder { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Cerne"); } }
         public static string Helper { get { return Path.Combine(Folder, "Cerne.exe"); } }
-        static string Version(string file) { try { return FileVersionInfo.GetVersionInfo(file).FileVersion; } catch (IOException) { return null; } }
-        static readonly string mine = Version(Assembly.GetExecutingAssembly().Location); static bool known; static Stopwatch looked;
-        /// The helper exists and is from this same version.
-        public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); known = File.Exists(Helper) && Version(Helper) == mine; } return known; } }
+        static string FileVersion(string file) { try { return FileVersionInfo.GetVersionInfo(file).FileVersion; } catch (IOException) { return null; } }
+        /// The oldest helper that still understands this program, and the oldest one that hands over every frame. Only a change in the helper itself asks the user for permission again.
+        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2); static bool known, every; static Stopwatch looked;
+        public static bool EveryFrame { get { return Current && every; } }
+        internal static bool Enough(string version, Version least) { Version v; return System.Version.TryParse(version ?? "", out v) && v >= least; }
+        public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); string v = File.Exists(Helper) ? FileVersion(Helper) : null; known = Enough(v, Least); every = Enough(v, Frames); } return known; } }
 
         /// Runs elevated, after the single Windows prompt. ts may be null.
         public static int Prepare(string ts)
@@ -161,7 +164,7 @@ namespace Cerne
         [DllImport("advapi32", CharSet = CharSet.Unicode, SetLastError = true)] static extern ulong OpenTrace(IntPtr logfile);
         [DllImport("advapi32")] static extern int ProcessTrace(ulong[] handles, uint count, IntPtr from, IntPtr to);
         [DllImport("advapi32")] static extern int CloseTrace(ulong handle);
-        ulong session, trace = ulong.MaxValue; Callback callback; Thread thread; volatile int game; readonly object gate = new object(); readonly double[] times = new double[6000]; int count, next, stutters; long last, seen; double sum, usual, worst; public int Stutters { get { return stutters; } }
+        ulong session, trace = ulong.MaxValue; Callback callback; Thread thread; volatile int game; readonly object gate = new object(); readonly double[] times = new double[6000]; int count, next, stutters; public Action<double> Each; long last, seen; double sum, usual, worst; public int Stutters { get { return stutters; } }
         public long Events { get { return seen; } }
 
         static IntPtr Properties()
@@ -194,7 +197,7 @@ namespace Cerne
         /// Moment of one frame, in units of 100 ns.
         public void Add(long at)
         {
-            lock (gate) { double ms = (at - last) / 10000.0; last = at; if (ms <= 0 || ms > 5000) return; worst = Math.Max(worst, ms); if (usual > 0 && ms > 25 && ms > 2.5 * usual) stutters++; else usual = usual == 0 ? ms : usual * .95 + ms * .05; if (ms > 1000) return; if (count == times.Length) sum -= times[next]; else count++; times[next] = ms; sum += ms; next = (next + 1) % times.Length; while (sum > 60000 && count > 1) { sum -= times[(next - count + times.Length) % times.Length]; count--; } }
+            lock (gate) { double ms = (at - last) / 10000.0; last = at; if (ms <= 0 || ms > 5000) return; if (Each != null) Each(ms); worst = Math.Max(worst, ms); if (usual > 0 && ms > 25 && ms > 2.5 * usual) stutters++; else usual = usual == 0 ? ms : usual * .95 + ms * .05; if (ms > 1000) return; if (count == times.Length) sum -= times[next]; else count++; times[next] = ms; sum += ms; next = (next + 1) % times.Length; while (sum > 60000 && count > 1) { sum -= times[(next - count + times.Length) % times.Length]; count--; } }
         }
         public void Follow(int id) { lock (gate) { game = id; count = next = stutters = 0; last = 0; sum = usual = worst = 0; } }
         /// The longest frame since the last question, in milliseconds.

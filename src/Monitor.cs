@@ -39,15 +39,22 @@ namespace Cerne
         public int Margin { get; set; } public int ShutAt { get; set; } public int Held { get; set; } // Held: the clock was chosen by the user or by the stability mode
         public bool Steady { get; set; } public double Ahead { get; set; } // temperature of the graphics chip expected in a minute, -1 while the forecast is on trial
         public int Fans { get; set; } public int FanCpu { get; set; } public int FanGpu { get; set; } // 1 = told to run at maximum; rpm, -1 = not known
+        public double Core { get; set; } public int[] Cores { get; set; } // busiest logical processor and all of them, percent
+        public int Locked { get; set; }          // the frame rate the game is being held at, 0 = none
+        [ScriptIgnore] public string Exe;        // full path of the game
+        public double VideoUsed { get; set; } public double VideoTotal { get; set; } // memory of the graphics chip, GB
+        public int Hz { get; set; } public bool Unplugged { get; set; } public double Lately { get; set; } // fastest rate of the screen; stutters in the last seconds
+        public int[][] Past { get; set; } public string Say { get; set; } public string SayMore { get; set; } public int SayKind { get; set; } // filled by Watcher
+        public int Test { get; set; } public int TestLeft { get; set; } public string TestText { get; set; } // benchmark: 0 nothing, 1 waiting, 2 recording, 3 result
         public int Charge { get; set; }          // battery limit in force, 0 = none, -1 = not available
-        public Stats() { Ahead = -1; FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
+        public Stats() { Core = Ahead = VideoUsed = -1; FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
 
         public const double LowMemory = 1.5;
         /// "gpu", "cpu", or "" when nothing clearly holds the game back. The use percentage alone misleads: with little to
         /// do the driver lowers the chip's own clock, and a slow clock looks busy. That case is GpuSpare.
         public string Limit()
         {
-            if (Game == null || GpuUse < 0) return ""; if (Cap > 0 && Held == 0) return "cpu";
+            if (Game == null || GpuUse < 0) return ""; if (Locked > 0) return "lock"; if (Cap > 0 && Held == 0) return "cpu";
             bool spare = GpuSpare || GpuUse < 88; if (spare) return CpuHot ? "cpu" : ""; return GpuUse >= 95 ? "gpu" : "";
         }
         public string Headline()
@@ -55,7 +62,7 @@ namespace Cerne
             if (Game == null) return "Nenhum jogo aberto";
             if (GpuUse < 0) return "Sem leitura da placa de vídeo";
             if (Cap > 0 && Held == 0) return "A placa de vídeo está cedendo calor para o processador";
-            string l = Limit(); if (l == "gpu") return "A placa de vídeo é o limite agora"; if (l == "cpu") return "O processador é o limite agora";
+            string l = Limit(); if (l == "lock") return Hz >= Locked * 1.15 ? "Preso em " + Locked + " FPS por um limite" : "Estável em " + Locked + " FPS"; if (l == "gpu") return "A placa de vídeo é o limite agora"; if (l == "cpu") return "O processador é o limite agora";
             return GpuSpare || GpuUse < 88 ? "A placa de vídeo está sobrando" : "Processador e placa de vídeo equilibrados";
         }
         public string Detail()
@@ -63,7 +70,7 @@ namespace Cerne
             if (Game == null) return "Abra um jogo para ver quem está segurando o desempenho.";
             CultureInfo br = new CultureInfo("pt-BR"); string s = "", l = Limit(), clock = GpuMhz > 0 ? (GpuMhz / 1000).ToString("0.0", br) + " GHz" : "";
             if (Cap > 0 && Held == 0) s = "O processador é o limite neste jogo. A placa está em até " + Cap + " MHz, o bastante para o que ele consegue mandar.";
-            else if (l == "gpu") s = Held > 0 ? "Ela está presa em até " + Held + " MHz" + (Steady ? " pelo modo estabilidade." : ", como você escolheu.") : GpuHot ? "Ela está reduzindo o clock por calor." : GpuPower ? "Ela chegou ao limite de potência." : "Mais processador não aumentaria o FPS neste momento.";
+            else if (l == "lock") s = "A placa trabalha a " + GpuUse.ToString("0") + "% em " + clock + (Hz >= Locked * 1.15 ? ". Quem segura é o limite do jogo, o V-Sync ou o driver, e a sua tela vai a " + Hz + " Hz." : ", e o FPS não sai do lugar."); else if (l == "gpu") s = Held > 0 ? "Ela está presa em até " + Held + " MHz" + (Steady ? " pelo modo estabilidade." : ", como você escolheu.") : GpuHot ? "Ela está reduzindo o clock por calor." : GpuPower ? "Ela chegou ao limite de potência." : "Mais processador não aumentaria o FPS neste momento.";
             else if (l == "cpu") s = "Ele está no teto de temperatura. " + (GpuSpare ? "A placa está sobrando e já baixou o próprio clock para " + clock + ". " : "A placa está sobrando. ") + "Se o jogo tem limite de FPS ou V-Sync, isso é normal.";
             else if (GpuUse >= 0 && (GpuSpare || GpuUse < 88)) s = "Pode ser limite de FPS, V-Sync, menu, carregamento ou o processador.";
             else if (GpuUse >= 0) s = "Nenhum dos dois está sobrando muito.";
@@ -88,8 +95,8 @@ namespace Cerne
         public double CpuTemp { get; set; } public double CpuMhz { get; set; } public double CpuWatts { get; set; }
         public double GpuTemp { get; set; } public double GpuMhz { get; set; } public double GpuWatts { get; set; }
         public string Name { get; set; } public double Fps { get; set; } public double Low { get; set; } public double Capped { get; set; } public int Offset { get; set; }
-        public double GpuLimit { get; set; } public double CpuLimit { get; set; } public double LowMemory { get; set; } // share of the time, 0..1
-        readonly int[] counts = new int[12];
+        public double GpuLimit { get; set; } public double CpuLimit { get; set; } public double LowMemory { get; set; } public double Lock { get; set; } public int LockedAt { get; set; } // share of the time, 0..1; Lock: held at LockedAt frames per second
+        readonly int[] counts = new int[13];
         static double Mean(double old, double v, ref int n) { if (v < 0) return old; n++; return old + (v - old) / n; }
         public static List<Session> Load(string file)
         {
@@ -105,10 +112,10 @@ namespace Cerne
             Fps = Mean(Fps, s.Fps, ref counts[9]); Low = Mean(Low, s.Low, ref counts[10]); Capped = Mean(Capped, s.Cap > 0 ? 1 : 0, ref counts[11]); Offset = Math.Max(Offset, s.Offset);
             GpuLimit = Mean(GpuLimit, s.GpuUse < 0 ? -1 : s.Limit() == "gpu" ? 1 : 0, ref counts[6]);
             CpuLimit = Mean(CpuLimit, s.GpuUse < 0 ? -1 : s.Limit() == "cpu" ? 1 : 0, ref counts[7]);
-            LowMemory = Mean(LowMemory, s.FreeGb < 0 ? -1 : s.FreeGb < Stats.LowMemory ? 1 : 0, ref counts[8]);
+            Lock = Mean(Lock, s.GpuUse < 0 ? -1 : s.Locked > 0 ? 1 : 0, ref counts[12]); if (s.Locked > 0) LockedAt = s.Locked; LowMemory = Mean(LowMemory, s.FreeGb < 0 ? -1 : s.FreeGb < Stats.LowMemory ? 1 : 0, ref counts[8]);
         }
         /// "gpu", "cpu" or "" when neither held the game back for most of the time.
-        public string Limit() { return GpuLimit >= .5 ? "gpu" : CpuLimit >= .5 ? "cpu" : ""; }
+        public string Limit() { return Lock >= .4 && Lock >= GpuLimit && Lock >= CpuLimit ? "lock" : GpuLimit >= .5 ? "gpu" : CpuLimit >= .5 ? "cpu" : ""; }
         public string Title() { return Name ?? Path.GetFileNameWithoutExtension(Game); }
     }
 
@@ -132,6 +139,7 @@ namespace Cerne
         [StructLayout(LayoutKind.Sequential)] struct Field { public uint Id, Scope; public long Time, Delay; public uint Type, Result; public long Value; }
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetMarginTemperature")] static extern int MarginOf(IntPtr d, ref Room r);
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetFieldValues")] static extern int Fields(IntPtr d, int n, [In, Out] Field[] f);
+        [StructLayout(LayoutKind.Sequential)] struct Space { public ulong Total, Free, Used; } [DllImport("nvml", EntryPoint = "nvmlDeviceGetMemoryInfo")] static extern int MemoryOf(IntPtr d, out Space m);
         IntPtr device; bool open, broken, noMargin; int shut = int.MinValue;
         bool Open()
         {
@@ -159,7 +167,7 @@ namespace Cerne
                 if (first == 15 || first == 999) { Close(); return; } // the driver restarted; open it again next time
                 if (first == 0) s.GpuUse = u.Gpu;
                 if (Temperature(device, 0, out v) == 0) s.GpuTemp = v;
-                Left(s); if (Power(device, out v) == 0) s.GpuWatts = v / 1000.0;
+                Left(s); Space m; if (MemoryOf(device, out m) == 0) { s.VideoUsed = m.Used / 1073741824.0; s.VideoTotal = m.Total / 1073741824.0; } if (Power(device, out v) == 0) s.GpuWatts = v / 1000.0;
                 if (Clock(device, 0, out v) == 0) s.GpuMhz = v;
                 if (Reasons(device, out r) == 0) { s.GpuHot = (r & 0x60) != 0; s.GpuPower = (r & 0x84) != 0; s.GpuSpare = (r & 1) != 0; }
             }
@@ -188,12 +196,13 @@ namespace Cerne
         [DllImport("pdh")] static extern uint PdhCollectQueryData(IntPtr query);
         [DllImport("pdh")] static extern uint PdhGetFormattedCounterValue(IntPtr counter, uint format, IntPtr type, out Value v);
         [DllImport("pdh")] static extern uint PdhCloseQuery(IntPtr query);
-        IntPtr query, zones; readonly IntPtr zone, watts, use, nominal; readonly IntPtr[] speed = new IntPtr[4]; Stopwatch age;
+        IntPtr query, zones; readonly IntPtr zone, watts, use, nominal; readonly IntPtr[] speed = new IntPtr[4], cores = new IntPtr[Math.Min(64, Environment.ProcessorCount)]; Stopwatch age;
         public Counters()
         {
             if (PdhOpenQuery(null, IntPtr.Zero, out zones) != 0 || PdhAddEnglishCounter(zones, @"\Thermal Zone Information(\_TZ.TZ0)\High Precision Temperature", IntPtr.Zero, out zone) != 0) zone = IntPtr.Zero;
             if (PdhOpenQuery(null, IntPtr.Zero, out query) != 0) { query = IntPtr.Zero; return; }
             watts = Add(@"\Energy Meter(RAPL_Package0_PKG)\Power"); use = Add(@"\Processor Information(_Total)\% Processor Time"); nominal = Add(@"\Processor Information(0,0)\Processor Frequency");
+            for (int i = 0; i < cores.Length; i++) cores[i] = Add(@"\Processor Information(0," + i + @")\% Processor Time");
             for (int i = 0; i < 4; i++) speed[i] = Add(@"\Processor Information(0," + i * 2 + @")\% Processor Performance"); // one thread of each performance core
         }
         IntPtr Add(string path) { IntPtr c; return PdhAddEnglishCounter(query, path, IntPtr.Zero, out c) == 0 ? c : IntPtr.Zero; }
@@ -204,7 +213,7 @@ namespace Cerne
         {
             if (query == IntPtr.Zero || PdhCollectQueryData(query) != 0) return;
             bool first = age == null || age.ElapsedMilliseconds > 10000; age = Stopwatch.StartNew(); if (first) return; // every value is a difference between two readings
-            double w = Get(watts), mhz = Get(nominal), sum = 0; int n = 0; if (w >= 0) s.CpuWatts = w / 1000; s.CpuUse = Get(use);
+            double w = Get(watts), mhz = Get(nominal), sum = 0; int n = 0; if (w >= 0) s.CpuWatts = w / 1000; s.CpuUse = Get(use); s.Cores = new int[cores.Length]; for (int i = 0; i < cores.Length; i++) { double c = Math.Max(0, Math.Min(100, Get(cores[i]))); s.Cores[i] = (int)Math.Round(c); s.Core = Math.Max(s.Core, c); }
             foreach (IntPtr c in speed) { double p = Get(c); if (p > 0) { sum += p; n++; } }
             if (n > 0 && mhz > 0) s.CpuMhz = sum / n * mhz / 100;
         }
@@ -300,7 +309,7 @@ namespace Cerne
         readonly Forecast forecast; readonly Nvidia gpu = new Nvidia(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
         readonly List<Session> sessions = new List<Session>(); readonly List<string> heavy = new List<string>(); readonly List<int> usual = new List<int>(), peaks = new List<int>();
         volatile bool stopping, watching, again; volatile Config config; volatile int gameId; Found found; Session session; string game, candidate, problem, ts, ceilingOf, thermo = "off"; DateTime opened; bool shifted, allowed = true, refusal; int before = -1, chosen = -1; double ceiling = 100, suspicion, scanIn = 12, over; bool learnt;
-        Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
+        string path; Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
         public Action<Stats> Report; public Action<string, string> Met; public Action<string> Learned; public Action<int, string> Lowered; public Action<int> Clean; public Action<Failure> Broke; public Action<int> Scorched; public Func<bool> Tuning; public Action<bool> Playing; public Action<Stats> Extra;
         internal Session Current { get { return session; } } public bool InGame { get { return gameId != 0; } }
         public string FailureFile { get { return Path.Combine(folder, "falhas.json"); } } public string History { get { return Path.Combine(folder, "historico"); } }
@@ -326,7 +335,7 @@ namespace Cerne
         public bool Seen { set { if (seen != value) { seen = value; if (value) wake.Set(); } } }
         /// After sleep the board goes back to its own choices.
         public void Resend() { resend = true; wake.Set(); }
-        public Action<Config, Stats> Glance;
+        public Action<Config, Stats> Glance; public Action<Config, Stats, bool, double> Testing; readonly Watcher watcher = new Watcher(); int hz; Stopwatch hzAge; public int GameId { get { return gameId; } }
         volatile bool seen, resend; int real = -1, modeSaved = -2, fansSaved = -2, charge = -1, chargeAsked = -1, fanWanted = -1; bool fansMax; Stopwatch chargeAge;
         bool Send(int mode) { if (!firmware.SetMode(mode)) return false; real = mode; Cool(true); return true; }
         /// Sent only when something changes, so another program that sets the fans afterwards is respected.
@@ -346,6 +355,7 @@ namespace Cerne
         void FindTs(int age) { if (tsAge == null || tsAge.ElapsedMilliseconds > age) { ts = ThrottleStop.Running(); tsAge = Stopwatch.StartNew(); } } // listing every program is the expensive part
         /// Nothing going on: the graphics chip is left asleep, and only what costs almost nothing is read.
         Stats Quiet() { Stats s = new Stats(); FindTs(30000); Panel(s); s.Ts = ts != null; s.Thermo = thermostat == null || !config.Thermostat ? "off" : s.Ts ? "ts" : !Plugged ? "battery" : thermostat.Obeyed ? "ready" : "refused"; return s; }
+        public void Resume() { wake.Set(); }
         public void CompareAgain() { again = true; wake.Set(); }
 
         void Run()
@@ -361,9 +371,9 @@ namespace Cerne
                     if (scanIn > 0 && (scanIn -= passed) <= 0) Scan();
                     if (watching || gameId != 0 || warm)
                     {
-                        Stats s = Read(); bool front = gameId != 0 && InFront(); Heat(s, passed); Drive(s, front, passed);
-                        if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); forecast.Add(s, passed); s.Ahead = forecast.Next; Trace(s); } else { recorder.Skip(passed); forecast.Break(); } }
-                        s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); if (Report != null && watching) Report(s); if (Glance != null) Glance(config, s);
+                        Stats s = Read(); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Drive(s, front, passed);
+                        if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); forecast.Add(s, passed); s.Ahead = forecast.Next; Trace(s); s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); } else { recorder.Skip(passed); forecast.Break(); } }
+                        s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); watcher.Add(s); if (Testing != null) Testing(config, s, front, passed); if (Report != null && watching) Report(s); if (Glance != null) Glance(config, s);
                     }
                     else { gpu.Close(); if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
                     warm = thermostat != null && config.Thermostat && (thermostat.Limit > 0 || temperature >= config.Ceiling - 6);
@@ -416,10 +426,10 @@ namespace Cerne
         }
         void Trace(Stats s) { if (s.Fps <= 0) return; usual.Add((int)(10000 / s.Fps)); peaks.Add((int)(10 * Math.Max(1000 / s.Fps, s.Worst))); if (usual.Count > 120) { usual.RemoveAt(0); peaks.RemoveAt(0); } }
 
-        internal void Begin(int id, string path, Found f)
+        internal void Begin(int id, string exe, Found f)
         {
-            string name = Path.GetFileName(path); found = f; game = name; opened = DateTime.UtcNow; swept = null; balance.Reset(); usual.Clear(); peaks.Clear(); candidate = null; problem = null; allowed = true; gameId = id; if (Met != null) Met(f.Key, f.Name); if (Playing != null) Playing(true);
-            session = new Session(); session.Game = name; session.Id = f.Key; session.Name = f.Name; session.Part = f.Part; session.Start = DateTime.Now.ToString("dd/MM HH:mm"); session.When = Store.Stamp(DateTime.Now); shelf.Opened(f, path); recorder.Begin(f.Key, DateTime.Now); session.File = recorder.Name; learner.Begin(f.Key);
+            path = exe; string name = Path.GetFileName(exe); found = f; game = name; opened = DateTime.UtcNow; swept = null; balance.Reset(); usual.Clear(); peaks.Clear(); candidate = null; problem = null; allowed = true; gameId = id; if (Met != null) Met(f.Key, f.Name); if (Playing != null) Playing(true);
+            session = new Session(); session.Game = name; session.Id = f.Key; session.Name = f.Name; session.Part = f.Part; session.Start = DateTime.Now.ToString("dd/MM HH:mm"); session.When = Store.Stamp(DateTime.Now); shelf.Opened(f, exe); recorder.Begin(f.Key, DateTime.Now); session.File = recorder.Name; learner.Begin(f.Key);
             if (!config.GameMode) { Cool(false); return; }
             // Sent even when the saved mode is already performance: after a boot the saved and the real mode may differ.
             before = config.PowerMode >= 0 ? config.PowerMode : firmware.Mode; if (!Send(2)) { problem = "O firmware não aceitou o modo desempenho."; before = -1; }
@@ -427,7 +437,7 @@ namespace Cerne
         }
         internal void End()
         {
-            if (gameId == 0) return; gameId = 0; game = null; if (Playing != null) Playing(false); bool used = shifted; control.Release(); balance.Reset(); background.Undo(); heavy.Clear(); Mark(false); recorder.End(); forecast.Save(); shelf.Closed(found, (int)Math.Max(0, (DateTime.UtcNow - opened).TotalSeconds));
+            if (gameId == 0) return; if (Testing != null) Testing(config, new Stats(), false, 0); gameId = 0; game = null; if (Playing != null) Playing(false); bool used = shifted; control.Release(); balance.Reset(); background.Undo(); heavy.Clear(); Mark(false); recorder.End(); forecast.Save(); shelf.Closed(found, (int)Math.Max(0, (DateTime.UtcNow - opened).TotalSeconds));
             if (used) { if (Tuner.DriverErrors(opened) > 0) { if (Lowered != null) Lowered(30, "O driver de vídeo teve um erro durante o jogo. Baixei o ajuste da placa em 30 MHz."); } else if (Clean != null && session.Seconds >= 300) Clean(session.Seconds); }
             if (before >= 0 && before != 2) Send(before); before = -1; Cool(false); // only undo what was changed here
             if (session.Hot >= 60 && Scorched != null) Scorched((int)(session.Hot / 60)); Keep(session); session = null; scanIn = 10; // Windows takes a moment to write down why a program closed
@@ -471,7 +481,7 @@ namespace Cerne
         {
             Stats s = new Stats(); MemoryInfo m = new MemoryInfo(); if (GlobalMemoryStatusEx(m)) { s.FreeGb = m.Free / 1073741824.0; s.TotalGb = m.Total / 1073741824.0; }
             FindTs(15000); s.Ts = ts != null; if (ts != ceilingOf || ceilingAge.ElapsedMilliseconds > 30000) { ceilingOf = ts; ceiling = string.IsNullOrEmpty(ts) ? 100 : ThrottleStop.Ceiling(ts); ceilingAge.Restart(); }
-            counters.Read(s); Panel(s); s.Ceiling = !s.Ts && thermostat != null && config.Thermostat && thermostat.Obeyed ? config.Ceiling : ceiling; s.CpuHot = s.CpuTemp >= s.Ceiling - 2; gpu.Read(s);
+            counters.Read(s); Panel(s); s.Ceiling = !s.Ts && thermostat != null && config.Thermostat && thermostat.Obeyed ? config.Ceiling : ceiling; s.CpuHot = s.CpuTemp >= s.Ceiling - 2; gpu.Read(s); s.Unplugged = !Plugged; if (hzAge == null || hzAge.ElapsedMilliseconds > 60000) { hzAge = Stopwatch.StartNew(); hz = Watcher.Fastest(); } s.Hz = hz;
             s.Game = game; if (game != null) { s.Name = found.Name; s.Key = found.Key; s.Part = found.Part; s.Played = (int)(DateTime.UtcNow - opened).TotalSeconds; } s.Fps = control.Fps; s.Low = control.Low; s.Worst = control.Worst; s.Stutters = control.Stutters; s.Offset = control.Offset; s.Cap = control.Cap; s.Ready = control.Ready;
             s.Heavy.AddRange(heavy); if (Extra != null) Extra(s); s.Candidate = candidate; if (problem != null) s.Problem = problem; return s;
         }
