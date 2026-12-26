@@ -65,7 +65,7 @@ namespace Cerne
         /// In pieces that the service accepts, cut between lines or words.
         internal static List<string> Cut(string s, int most) { List<string> l = new List<string>(); s = (s ?? "").Trim(); while (s.Length > most) { int at = s.LastIndexOf('\n', most - 1); if (at < most / 2) at = s.LastIndexOf(' ', most - 1); if (at < most / 2) at = char.IsHighSurrogate(s[most - 1]) ? most - 1 : most; l.Add(s.Substring(0, at).TrimEnd()); s = s.Substring(at).TrimStart(); } if (s != "") l.Add(s); return l; }
         /// Name of who wrote, kept short because it is shown to the user.
-        protected static string Person(string s) { s = Regex.Replace(s ?? "", @"[\p{C}]", "").Trim(); return s == "" ? "você" : s.Length > 40 ? s.Substring(0, 40) : s; }
+        internal static string Person(string s) { s = Regex.Replace(s ?? "", @"[\p{C}]", "").Trim(); return s == "" ? "você" : s.Length > 40 ? s.Substring(0, 40) : s; }
         /// The first message has to bring the code. Whoever sends anything else gets no answer at all.
         protected bool Pair(string text, string to, string user, string who) { if (!P.Waits(DateTime.Now) || !Regex.IsMatch(text ?? "", @"(?:^|\s)" + P.Code + @"(?:\s|$)")) return false; Off.Set(); M.Paired(P, to, user, Person(who)); return true; }
         /// long_: the request that is allowed to stay waiting, and that ends when this one is closed.
@@ -173,7 +173,7 @@ namespace Cerne
     sealed class Mail : IDisposable
     {
         readonly Func<Around> near; readonly Func<bool> away, locked; readonly Dictionary<string, Courier> on = new Dictionary<string, Courier>(); readonly Queue<Action> work = new Queue<Action>(); DateTime seen = DateTime.MinValue.AddTicks(1); bool busy; long old;
-        internal Desk Desk; Board panel; internal int PanelPort { get { lock (on) return panel == null ? 0 : panel.Port; } } internal bool Working { get { lock (work) return busy; } } internal bool Shut { get { return locked(); } }
+        internal Desk Desk; Board panel; internal string NetState { get { lock (on) return panel == null || panel.Cable == null ? null : panel.Cable.State; } } internal int PanelPort { get { lock (on) return panel == null ? 0 : panel.Port; } } internal bool Working { get { lock (work) return busy; } } internal bool Shut { get { return locked(); } }
         internal Func<string, bool> Act = Reach.Ask; internal Func<bool> Busy = delegate { return Reach.Busy; };
         public Mail(Func<Around> near, Func<bool> away, Func<bool> locked) { this.near = near; this.away = away; this.locked = locked; }
         /// Opens and closes what the settings ask for. Costs one look at a date when nothing changed.
@@ -182,7 +182,7 @@ namespace Cerne
             DateTime t = Phones.Box.Stamp; if (t == seen) return; seen = t; Phones x = Phones.Box.Now; lock (on)
             {
                 foreach (string id in new List<string>(on.Keys)) { Phone p = x.Get(id); if (p == null || p.Mark != on[id].Mark || !p.On) { on[id].Dispose(); on.Remove(id); } } foreach (Phone p in x.All) if (p.On && !on.ContainsKey(p.Id) && (p.Paired || p.Waits(DateTime.Now))) { Courier c = Courier.For(p, this); on[p.Id] = c; c.Start(); }
-                if (panel != null && !x.Door.On) { panel.Dispose(); panel = null; } if (panel == null && x.Door.On && Desk != null) { Board b = new Board(this, Desk, near); if (!b.Open(x.Door.Port)) b.Dispose(); else { panel = b; if (b.Port != x.Door.Port) Phones.Box.Edit(delegate(Phones y) { y.Door.Port = b.Port; }); } }
+                if (panel != null && !x.Door.On) { panel.Dispose(); panel = null; } if (panel == null && x.Door.On && Desk != null) { Board b = new Board(this, Desk, near); if (!b.Open(x.Door.Port)) b.Dispose(); else { panel = b; if (b.Port != x.Door.Port) Phones.Box.Edit(delegate(Phones y) { y.Door.Port = b.Port; }); } } if (panel != null) panel.Look(x.Door);
             }
         }
         internal bool Hears { get { return Phones.Box.Now.Hear && Ai.Google; } }

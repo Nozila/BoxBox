@@ -1,0 +1,1 @@
+{ "name": "carteiro-box-box", "version": "1.0.0", "private": true, "type": "module", "license": "GPL-3.0-only", "engines": { "node": ">=20" }, "scripts": { "start": "node servidor.js", "test": "node --test" } }

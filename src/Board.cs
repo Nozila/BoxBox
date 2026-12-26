@@ -16,11 +16,20 @@ using System.Threading;
 namespace Cerne
 {
     /// A phone or another computer that proved to be the user's. Only the print of its key is kept, so this file does not open the panel.
-    public sealed class Guest { public string Print { get; set; } public string Who { get; set; } public string Since { get; set; } public string Last { get; set; } }
+    /// Net: it comes by the network of Box Box, and Print is then its public key, which it proves to have at every connection.
+    public sealed class Guest { public bool Net { get; set; } public string Print { get; set; } public string Who { get; set; } public string Since { get; set; } public string Last { get; set; } }
     /// The panel for the phone. Name: the address inside the user's own network, given by Tailscale. See: may show the screen.
     public sealed class Door
     {
         public bool On { get; set; } public int Port { get; set; } public string Name { get; set; } public bool See { get; set; } public string Code { get; set; } public string CodeTime { get; set; } public int Uses { get; set; } public List<Guest> Guests { get; set; }
+        /// The network of Box Box. Relay: where both sides meet; Site: where the page comes from; Key and Pen: what this computer is, made once; Secret: goes in the QR code and is worth three devices in 15 minutes.
+        public string Relay { get; set; } public string Site { get; set; } public string Key { get; set; } public string Pen { get; set; } public string Secret { get; set; } public string SecretTime { get; set; } public int Used { get; set; }
+        internal bool Invites(DateTime now) { double m = Secret == null ? 99 : (now - Store.Time(SecretTime)).TotalMinutes; return Used < 3 && m > -1 && m < 15; }
+        internal void Invite(DateTime now) { if (Key == null || Pen == null) { using (CngKey k = Curve.Fresh(false)) Key = Curve.Keep(k); using (CngKey k = Curve.Fresh(true)) Pen = Curve.Keep(k); } byte[] b = new byte[16]; using (RandomNumberGenerator r = RandomNumberGenerator.Create()) r.GetBytes(b); Secret = Self.Short(b); SecretTime = Store.Stamp(now); Used = 0; }
+        /// What the phone needs to find this computer and to be sure that it is this one.
+        internal string Invitation { get { if (Secret == null || Key == null || Relay == null) return null; using (Self s = new Self(Key, Pen)) return s.Print + "." + Secret + "." + Regex.Replace(Relay.Trim().TrimEnd('/'), "^(?:wss|https)://", "", RegexOptions.IgnoreCase); } }
+        static string Page(string relay) { return relay.StartsWith("ws://") ? "http" + relay.Substring(2) : "https://" + relay; }
+        internal string Far { get { string i = Invitation; return i == null ? null : (string.IsNullOrEmpty(Site) ? Page(i.Substring(i.IndexOf('.', 44) + 1)) : Site.TrimEnd('/')) + "/#n=" + i; } }
         public Door() { Port = 8747; Guests = new List<Guest>(); } public bool Waits(DateTime now) { return Code != null && Uses < 3 && (now - Store.Time(CodeTime)).TotalMinutes < 15; }
         public void Fresh(DateTime now) { string s = ""; while (s.Length < 8) { string c = Phone.Secret(8).ToUpperInvariant(); foreach (char x in c) if (s.Length < 8 && "IOL01".IndexOf(x) < 0) s += x; } Code = s; CodeTime = Store.Stamp(now); Uses = 0; }
         internal string Shown { get { return Code == null ? "" : Code.Substring(0, 4) + "-" + Code.Substring(4); } }
@@ -32,14 +41,17 @@ namespace Cerne
     /// The panel itself: a small site that only this computer can open. What takes it to the phone is Tailscale, inside the user's own network and with the connection protected.
     sealed class Board : Courier
     {
-        TcpListener ear; int open; int wrong; DateTime calm; readonly Desk desk; readonly Func<Around> near; readonly List<string[]> notes = new List<string[]>(); int count; Timer nobody; internal int Port;
+        TcpListener ear; int open; int wrong; DateTime calm; readonly Desk desk; readonly Func<Around> near; readonly List<string[]> notes = new List<string[]>(); Cable cable; string wired; int count; Timer nobody; internal int Port;
         public Board(Mail m, Desk d, Func<Around> n) : base(new Phone { Id = "painel", On = true, To = "painel" }, m) { desk = d; near = n; }
         protected override bool Listens { get { return false; } } protected override void Run() { } public override void Check() { }
         /// Short warnings that are not in the conversation. The rest the panel already shows.
         protected override void Post(Slip s) { if (s.Choices != null) return; List<Line> l = near().Read().Talk; for (int i = Math.Max(0, l.Count - 4); i < l.Count; i++) if (l[i].Text == s.Text) return; lock (notes) { notes.Add(new string[] { (++count).ToString(), s.Text }); if (notes.Count > 5) notes.RemoveAt(0); } }
         public bool Open(int port) { for (int i = 0; i < 12; i++) try { ear = new TcpListener(IPAddress.Loopback, port + i); ear.ExclusiveAddressUse = true; ear.Start(16); Port = port + i; Thread t = new Thread(Wait_); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start(); return true; } catch (SocketException) { } return false; }
         void Wait_() { while (!Over) try { TcpClient c = ear.AcceptTcpClient(); if (Interlocked.Increment(ref open) > 24) { Interlocked.Decrement(ref open); c.Close(); continue; } ThreadPool.QueueUserWorkItem(delegate { try { using (c) Serve(c); } catch (IOException) { } catch (SocketException) { } catch (ObjectDisposedException) { } finally { Interlocked.Decrement(ref open); } }); } catch (SocketException) { if (Over) return; } catch (ObjectDisposedException) { return; } catch (InvalidOperationException) { return; } }
-        public override void Dispose() { base.Dispose(); try { if (ear != null) ear.Stop(); } catch (SocketException) { } if (nobody != null) nobody.Dispose(); desk.Watched(false); }
+        /// The network of Box Box goes on and off with the settings.
+        internal void Look(Door d) { string want = string.IsNullOrEmpty(d.Relay) || d.Key == null || d.Pen == null ? null : d.Relay + "|" + d.Key; if (want != wired) { if (cable != null) cable.Dispose(); cable = null; wired = want; if (want != null) try { cable = new Cable(d.Relay, new Self(d.Key, d.Pen), Far); cable.Start(); } catch (CryptographicException) { cable = null; } catch (FormatException) { cable = null; } } else if (cable != null) cable.Look(); }
+        internal Cable Cable { get { return cable; } }
+        public override void Dispose() { base.Dispose(); if (cable != null) cable.Dispose(); cable = null; try { if (ear != null) ear.Stop(); } catch (SocketException) { } if (nobody != null) nobody.Dispose(); desk.Watched(false); }
 
         sealed class Ask { public string Method, Path, Query = "", Body = ""; public Dictionary<string, string> Head = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); public string this[string n] { get { string s; return Head.TryGetValue(n, out s) ? s : null; } } }
         /// big: whether this one may bring a file, asked before a single byte of it is read.
@@ -64,8 +76,13 @@ namespace Cerne
             if (host != "127.0.0.1:" + Port && host != "localhost:" + Port && (string.IsNullOrEmpty(d.Name) || host != d.Name.ToLowerInvariant())) { Tell(s, 421, "text/plain", new byte[0], null); return; } // a page on the internet that points its own name here gets nothing
             bool post = a.Method == "POST"; if (a.Method != "GET" && !post) { Tell(s, 400, "text/plain", new byte[0], null); return; } if (!a.Path.StartsWith("/api/")) { File_(s, a.Path); return; }
             string from = a["Origin"]; if (post && (a["X-Box"] != "1" || from != null && !from.EndsWith("://" + host, StringComparison.OrdinalIgnoreCase))) { Json(s, 403, Ai.Map(), null); return; } bool safe = a["X-Forwarded-Proto"] == "https"; object body = null; if (post) try { body = Ai.Js().DeserializeObject(a.Body); } catch (ArgumentException) { } catch (InvalidOperationException) { } if (a.Path == "/api/pair") { Pair_(s, d, body, safe); return; }
-            Guest who = Known(a, d); if (who == null) { Json(s, 401, Ai.Map(), null); return; }
-            if ((DateTime.Now - Store.Time(who.Last)).TotalHours > 1) { string p = who.Print; Phones.Box.Edit(delegate(Phones x) { foreach (Guest g in x.Door.Guests) if (g.Print == p) g.Last = Store.Stamp(DateTime.Now); }); }
+            Guest who = Known(a, d); if (who == null) { Json(s, 401, Ai.Map(), null); return; } Do(s, a, d, who, body);
+        }
+        /// The same requests, by the network of Box Box: who is calling was already proved, and only the panel itself can be reached.
+        void Far(Stream from, Stream s, Guest who) { Ask a = Listen(from, delegate { return true; }); if (a == null || !a.Path.StartsWith("/api/") || a.Path == "/api/pair" || a.Method != "GET" && a.Method != "POST") { Json(s, 400, Ai.Map(), null); return; } object body = null; if (a.Method == "POST") try { body = Ai.Js().DeserializeObject(a.Body); } catch (ArgumentException) { } catch (InvalidOperationException) { } Do(s, a, Phones.Box.Now.Door, who, body); }
+        void Do(Stream s, Ask a, Door d, Guest who, object body)
+        {
+            bool post = a.Method == "POST"; if ((DateTime.Now - Store.Time(who.Last)).TotalHours > 1) { string p = who.Print; Phones.Box.Edit(delegate(Phones x) { foreach (Guest g in x.Door.Guests) if (g.Print == p) g.Last = Store.Stamp(DateTime.Now); }); }
             switch (a.Path)
             {
                 case "/api/state": { desk.Watched(true); lock (notes) { if (nobody == null) nobody = new Timer(delegate { desk.Watched(false); }, null, 12000, Timeout.Infinite); else nobody.Change(12000, Timeout.Infinite); } Json(s, 200, State(d, a.Query), null); return; }
@@ -79,7 +96,7 @@ namespace Cerne
                 default: Json(s, 404, Ai.Map(), null); return;
             }
         }
-        static Guest Known(Ask a, Door d) { string key = null; foreach (string x in (a["Cookie"] ?? "").Split(';')) if (x.Trim().StartsWith("box=")) key = x.Trim().Substring(4); if (key == null || key.Length != 43) return null; string p = Hash(key); return d.Guests.Find(delegate(Guest g) { return Same(g.Print, p); }); }
+        static Guest Known(Ask a, Door d) { string key = null; foreach (string x in (a["Cookie"] ?? "").Split(';')) if (x.Trim().StartsWith("box=")) key = x.Trim().Substring(4); if (key == null || key.Length != 43) return null; string p = Hash(key); return d.Guests.Find(delegate(Guest g) { return !g.Net && Same(g.Print, p); }); }
         /// A file of the conversation, asked by the place it has there and never by its name.
         void Give(Stream s, string query)
         {

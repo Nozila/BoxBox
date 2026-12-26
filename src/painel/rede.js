@@ -1,0 +1,76 @@
+'use strict';
+// The network of Box Box, on the side of the phone. The introduction follows the Noise framework (IK, and IKpsk1 for the first time) and every calculation is done by the browser itself.
+// The other side is src/Net.cs. The relay in the middle only sees packets that it cannot open.
+globalThis.Rede = (() => {
+  const S = crypto.subtle, enc = new TextEncoder(), dec = new TextDecoder(), CURVE = { name: 'ECDH', namedCurve: 'P-256' }, PIECE = 32768, AHEAD = 32, STEP = 128;
+  const join = (...p) => { const r = new Uint8Array(p.reduce((n, x) => n + x.length, 0)); let at = 0; for (const x of p) { r.set(x, at); at += x.length; } return r; };
+  const short = b => btoa(String.fromCharCode(...b)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_'), long = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const sha = async d => new Uint8Array(await S.digest('SHA-256', d));
+  const hmac = async (key, ...parts) => new Uint8Array(await S.sign('HMAC', await S.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), join(...parts)));
+  const raw = async k => new Uint8Array(await S.exportKey('raw', k)), number = n => { const b = new Uint8Array(12); new DataView(b.buffer).setBigUint64(4, BigInt(n)); return b; };
+  const fault = (why, say) => Object.assign(new Error(say || why), { why });
+  const fresh = keep => S.generateKey(CURVE, !!keep, ['deriveBits']);
+
+  /** The phone calls and the computer answers. secret is null when they already know each other. */
+  class Greeting {
+    async start(me, other, secret, about) {
+      this.me = me; this.other = await S.importKey('raw', other, CURVE, false, []); this.secret = secret; this.all = new Uint8Array(32); this.all.set(enc.encode(secret ? 'Noise_IKpsk1_P256_AESGCM_SHA256' : 'Noise_IK_P256_AESGCM_SHA256')); this.chain = this.all;
+      await this.hash(about); await this.hash(other); this.passing = await fresh(); return this;
+    }
+    async hash(d) { this.all = await sha(join(this.all, d)); }
+    async mixed(t) { this.chain = await hmac(t, [1]); this.key = await hmac(t, this.chain, [2]); this.count = 0; }
+    async mix(mine, other) { await this.mixed(await hmac(this.chain, new Uint8Array(await S.deriveBits({ name: 'ECDH', public: other }, mine.privateKey, 256)))); }
+    async pass(p) { await this.hash(p); if (this.secret) await this.mixed(await hmac(this.chain, p)); }
+    async aes(use) { return S.importKey('raw', this.key, 'AES-GCM', false, [use]); }
+    async put(text) { const r = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv: number(this.count++), additionalData: this.all }, await this.aes('encrypt'), text)); await this.hash(r); return r; }
+    async get(shut) { const r = new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: number(this.count++), additionalData: this.all }, await this.aes('decrypt'), shut)); await this.hash(shut); return r; }
+    async call() {
+      const e = await raw(this.passing.publicKey); await this.pass(e); await this.mix(this.passing, this.other); const s = await this.put(await raw(this.me.publicKey)); await this.mix(this.me, this.other);
+      if (this.secret) { const t = await hmac(this.chain, this.secret); this.chain = await hmac(t, [1]); const h = await hmac(t, this.chain, [2]); this.key = await hmac(t, h, [3]); this.count = 0; await this.hash(h); } return join(e, s, await this.put(new Uint8Array(0)));
+    }
+    async heard(m) { const e = m.slice(0, 65), o = await S.importKey('raw', e, CURVE, false, []); await this.pass(e); await this.mix(this.passing, o); await this.mix(this.me, o); return this.get(m.slice(65)); }
+    async done() { const t = await hmac(this.chain, []), a = await hmac(t, [1]), b = await hmac(t, a, [2]), r = new Tunnel(); r.mine = await S.importKey('raw', a, 'AES-GCM', false, ['encrypt']); r.other = await S.importKey('raw', b, 'AES-GCM', false, ['decrypt']); this.key = this.chain = null; return r; }
+  }
+  /** Both sides count the messages and never send the number: one repeated, lost, swapped or changed does not open. */
+  class Tunnel {
+    sent = 0; got = 0;
+    async shut(text) { const t = new Uint8Array((Math.floor(text.length / STEP) + 1) * STEP); t.set(text); t[text.length] = 0x80; return new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv: number(this.sent++) }, this.mine, t)); }
+    async open(m) { const t = new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: number(this.got++) }, this.other, m)); let n = t.length - 1; while (n >= 0 && !t[n]) n--; if (n < 0 || t[n] !== 0x80) throw fault('torta'); return t.slice(0, n); }
+  }
+
+  /** What goes in the QR code: the print of the keys of the computer, a secret worth 15 minutes and where the relay is. */
+  function invitation(text) { const m = String(text).trim().match(/(?:#n=|^)([\w-]{43})\.([\w-]{22})\.((?:ws:\/\/)?[\w.:\/-]{3,200})$/); return m && { print: m[1], secret: m[2], relay: m[3] }; }
+  const address = (relay, box) => { const u = new URL(/^ws:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(relay) ? relay : 'wss://' + relay.replace(/^\w+:\/\//, '')); return u.href.replace(/\/$/, '') + '/cel/' + box; };
+
+  class Line {
+    /** me: the pair of keys of this phone; print and relay: where the computer is; secret and who: only the first time. */
+    constructor(o) { Object.assign(this, o); this.turn = 0; this.waits = new Map(); this.link = null; }
+    get on() { return !!this.tunnel; }
+    ready() { return this.tunnel ? Promise.resolve() : this.link || (this.link = this.connect().finally(() => this.link = null)); }
+    connect() {
+      return new Promise((good, bad) => {
+        const print = long(this.print), box = short(print.slice(0, 16)), w = new WebSocket(address(this.relay, box)); w.binaryType = 'arraybuffer'; let greeting = null, tunnel = null, coming = Promise.resolve(), ended = false;
+        const end = e => { if (ended) return; ended = true; clearTimeout(late); if (this.socket === w) { this.tunnel = this.socket = null; for (const x of this.waits.values()) x.bad(e); this.waits.clear(); } try { w.close(); } catch (x) { } bad(e); }, late = setTimeout(() => end(fault('mudo', 'O computador não respondeu.')), 20000);
+        const heard = async d => {
+          if (typeof d === 'string') { if (d === 'pong') return; if (greeting) return; const c = JSON.parse(d), key = long(c.key), seal = long(c.seal); if (short(await sha(join(key, seal))) !== this.print) throw fault('impostor', 'Esse não é o seu computador.'); greeting = await new Greeting().start(this.me, key, this.secret ? long(this.secret) : null, enc.encode('box-box 1 ' + box)); w.send(join([this.secret ? 1 : 2], await greeting.call())); return; }
+          const m = new Uint8Array(d); if (!tunnel) { if (!greeting) throw fault('torta'); await greeting.heard(m); tunnel = await greeting.done(); this.out = Promise.resolve(); this.socket = w; this.put(tunnel, enc.encode(JSON.stringify({ who: this.who || '' }))); return; }
+          const t = await tunnel.open(m), id = new DataView(t.buffer).getUint32(0, true); if (!id) { clearTimeout(late); this.tunnel = tunnel; this.secret = null; good(); return; }
+          const x = this.waits.get(id); if (!x) return; x.parts.push(t.slice(5)); if (t[4] === 1) { this.waits.delete(id); x.good(join(...x.parts)); } else if (x.parts.length % (AHEAD / 2) === 0) this.say(id, 2, new Uint8Array(0));
+        };
+        w.onmessage = e => { this.last = Date.now(); coming = coming.then(() => ended ? null : heard(e.data)).catch(x => end(x.why ? x : fault('mexida', 'Uma mensagem chegou alterada. Cortei a conexão.'))); };
+        w.onclose = e => coming.then(() => end(e.code === 4404 ? fault('fora', 'O computador está desligado ou sem internet.') : e.code === 4001 ? fault('desconhecido', 'Este aparelho foi desconectado no computador.') : e.code === 4002 ? fault('venceu', 'Esse convite venceu. Crie outro no computador.') : e.code === 4003 ? fault('recusou', 'O computador não aceitou a conexão.') : fault('caiu', 'A conexão caiu.')));
+      });
+    }
+    put(tunnel, text) { const w = this.socket; return this.out = this.out.then(async () => { const m = await tunnel.shut(text); if (w.readyState === 1) w.send(m); }); }
+    async say(id, kind, body) { const t = new Uint8Array(5 + body.length); new DataView(t.buffer).setUint32(0, id, true); t[4] = kind; t.set(body, 5); if (this.tunnel) return this.put(this.tunnel, t); }
+    /** Works like fetch, but the request goes through the tunnel. */
+    async fetch(path, init = {}) {
+      await this.ready(); const id = ++this.turn, method = init.method || 'GET', body = enc.encode(init.body || ''), all = join(enc.encode(method + ' ' + path + ' HTTP/1.1\r\nHost: box\r\nX-Box: 1\r\nContent-Length: ' + body.length + '\r\n\r\n'), body); let late, idle = 0; const x = { parts: [] }, answer = new Promise((g, b) => { x.good = g; x.bad = b; }); answer.catch(() => { }); this.waits.set(id, x);
+      const watch = () => { late = setTimeout(() => { if (x.parts.length === idle) this.drop(fault('mudo', 'O computador parou de responder.')); else { idle = x.parts.length; watch(); } }, 25000); };
+      try { for (let at = 0; ;) { const n = Math.min(PIECE, all.length - at), last = at + n >= all.length; while (this.socket && this.socket.bufferedAmount > 1 << 20) await new Promise(r => setTimeout(r, 40)); await this.say(id, last ? 1 : 0, all.subarray(at, at + n)); at += n; if (last) break; } watch(); const r = await answer; let end = 3; while (!(r[end] === 10 && r[end - 1] === 13 && r[end - 2] === 10 && r[end - 3] === 13)) if (++end >= r.length) throw fault('torta'); const l = dec.decode(r.subarray(0, end - 3)).split('\r\n'), h = new Headers(); for (const s of l.slice(1)) { const c = s.indexOf(':'); if (/^content-(type|disposition)$/i.test(s.slice(0, c))) h.set(s.slice(0, c), s.slice(c + 1).trim()); } return new Response(r.slice(end + 1), { status: +l[0].split(' ')[1], headers: h }); }
+      finally { clearTimeout(late); this.waits.delete(id); }
+    }
+    drop(e) { for (const x of this.waits.values()) x.bad(e); this.waits.clear(); const w = this.socket; this.tunnel = this.socket = null; if (w) w.close(); }
+  }
+  return { Line, Greeting, Tunnel, invitation, fresh, address, short, long, join, sha };
+})();
