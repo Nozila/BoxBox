@@ -333,6 +333,7 @@ namespace Cerne
             }
             GpuBad = Math.Max(0, GpuBad); GpuOffset = GpuLimits.Offset(GpuBad > 0 ? Math.Min(GpuOffset, Math.Max(0, GpuBad - 30)) : GpuOffset);
             if (Overlay < 0 || Overlay > Cerne.Hud.Own) Overlay = 0; if (Corner < 0 || Corner > 3) Corner = 0; if (Hud == null) { Hud = new Hud(); Hud.X = Corner % 2 * 100; Hud.Y = Corner / 2 * 100; } Hud.Repair(); if (TestSeconds != 30 && TestSeconds != 120) TestSeconds = 60;
+            if (Layout < 4) { Layout = 4; if (Shape == "arco") Shape = ""; if (Palette == "lima") Palette = ""; } // the old mark was written here even for who never chose it; whoever wants it back can still pick it
             Palette = Cerne.Palette.Get(Palette).Id; Shape = Form.Get(Shape).Id;
             Effect = EffectInfo.Get(Effect).Id;
             Fps = Fps <= 8 ? 8 : (Fps <= 20 ? 15 : 30);

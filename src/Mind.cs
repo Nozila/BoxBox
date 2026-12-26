@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Cerne
 {
-    public enum Mood { Calm, Asleep, Focus, Hot, Startled, Hurt, Happy, Thinking }
+    public enum Mood { Calm, Asleep, Focus, Hot, Startled, Hurt, Happy, Thinking, Listening, Better, Record } // Better and Record only after a measurement says so, or a task that ended well
 
     /// One thing the assistant can say, with the face that goes with it.
     public sealed class Thought { public Mood Mood; public string Title, Text; public Thought(Mood m, string title, string text) { Mood = m; Title = title; Text = text; } }
@@ -29,6 +29,16 @@ namespace Cerne
         /// For the taskbar, where there is no memory of what came before.
         public static Mood Glance(Stats s) { return s.Tuning ? Mood.Thinking : Burning(s) ? Mood.Hot : s.Game != null ? Mood.Focus : Mood.Calm; }
 
+        /// The last match against the earlier ones of the same game in the same mode: a record, better than usual, or nothing to say. Matches held
+        /// at a fixed frame rate, or too short, do not count, and it takes three earlier ones to compare with.
+        public static Mood Verdict(List<Session> all, out int others)
+        {
+            others = 0; Session q = all.Find(delegate(Session x) { return x.Fps > 0; }); if (q == null || !Fair(q)) return Mood.Calm; double best = 0, sum = 0, low = 0;
+            foreach (Session x in all) if (x != q && x.Id == q.Id && x.Part == q.Part && Fair(x)) { others++; best = Math.Max(best, x.Fps); sum += x.Fps; low += x.Low; } if (others < 3) return Mood.Calm;
+            return q.Fps > best * 1.02 ? Mood.Record : q.Fps >= sum / others * 1.05 && q.Low >= low / others ? Mood.Better : Mood.Calm;
+        }
+        static bool Fair(Session s) { return s.Fps > 0 && s.Seconds >= 300 && !s.Cut && s.Lock < .4; }
+
         /// What it tells when clicked, the most useful first.
         public static List<Thought> Say(Stats s, List<Clue> clues, List<Insight> insights, List<Session> sessions, Forecast.State ahead)
         {
@@ -36,7 +46,7 @@ namespace Cerne
             if (s.Game != null && s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory && s.Heavy.Count > 0) l.Add(new Thought(Mood.Startled, "Estou quase sem memória", "Fechar um destes ajuda o jogo: " + string.Join(", ", s.Heavy.ToArray()) + "."));
             foreach (Clue c in clues) if (c.Kind == "bad" || c.Kind == "warn") l.Add(new Thought(c.Kind == "bad" ? Mood.Hurt : Mood.Hot, c.Title, (c.Sure == "Suspeita" ? "É uma suspeita. " : "") + Brief(c.Text)));
             foreach (Insight i in insights) l.Add(new Thought(i.Kind == "bad" ? Mood.Hurt : i.Kind == "good" ? Mood.Happy : i.Kind == "warn" ? Mood.Startled : Mood.Focus, i.Title, Brief(i.Text)));
-            Session q = sessions.Find(delegate(Session x) { return x.Fps > 0; }); if (q != null) l.Add(new Thought(q.Cut ? Mood.Hurt : Mood.Happy, "Sua última partida: " + q.Title(), "Média de " + q.Fps.ToString("0") + " FPS, com 1% mais lentos em " + q.Low.ToString("0") + ". " + (q.Limit() == "gpu" ? "Quem segurou foi a placa." : q.Limit() == "cpu" ? "Quem segurou foi o processador." : q.Limit() == "lock" ? "Quem segurou foi um limite de " + q.LockedAt + " FPS." : "Ninguém segurou sozinho.")));
+            Session q = sessions.Find(delegate(Session x) { return x.Fps > 0; }); int others; Mood verdict = Verdict(sessions, out others); if (q != null) l.Add(new Thought(q.Cut ? Mood.Hurt : verdict == Mood.Calm ? Mood.Happy : verdict, verdict == Mood.Record ? "Recorde em " + q.Title() : "Sua última partida: " + q.Title(), "Média de " + q.Fps.ToString("0") + " FPS, com 1% mais lentos em " + q.Low.ToString("0") + ". " + (verdict == Mood.Record ? "É a sua melhor média entre " + (others + 1) + " partidas. " : verdict == Mood.Better ? "Foi melhor que o seu normal, comparando com " + others + " partidas. " : "") + (q.Limit() == "gpu" ? "Quem segurou foi a placa." : q.Limit() == "cpu" ? "Quem segurou foi o processador." : q.Limit() == "lock" ? "Quem segurou foi um limite de " + q.LockedAt + " FPS." : "Ninguém segurou sozinho.")));
             if (ahead != null && ahead.Seconds >= 600) l.Add(new Thought(Mood.Thinking, Forecast.Ready(ahead) ? "Já consigo prever o calor da placa" : "Ainda estou aprendendo a prever o calor", Brief(Forecast.Words(ahead))));
             if (l.Count == 0) l.Add(new Thought(Mood.Calm, "Ainda sei pouco sobre este computador", "Jogue um pouco comigo aberto. Eu anoto calor, FPS e quedas, e depois conto o que descobri.")); if (l.Count > 7) l.RemoveRange(7, l.Count - 7); return l;
         }

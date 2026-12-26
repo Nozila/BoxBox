@@ -201,7 +201,8 @@ namespace Cerne
     {
         const int Size = 2048, Long = 262144; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view; public Pulse() { map = MemoryMappedFile.CreateOrOpen("Cerne.Pulse", Size + Long); view = map.CreateViewAccessor(); }
         public const int Off = 0, Loading = 1, Listening = 2, NoMic = 3, Broken = 4, Thinking = 5, Speaking = 6;
-        public int State { get { return view.ReadByte(0); } set { view.Write(0, (byte)value); } } public bool Call { get { return view.ReadByte(1) != 0; } set { view.Write(1, (byte)(value ? 1 : 0)); } } public float Level { get { return view.ReadSingle(4); } set { view.Write(4, value); } }
+        public int State { get { return view.ReadByte(0); } set { view.Write(0, (byte)value); } } public bool Call { get { return view.ReadByte(1) != 0; } set { view.Write(1, (byte)(value ? 1 : 0)); } } /// Somebody called it and it is waiting for the sentence.
+        public bool Open { get { return view.ReadByte(2) != 0; } set { view.Write(2, (byte)(value ? 1 : 0)); } } public float Level { get { return view.ReadSingle(4); } set { view.Write(4, value); } }
         /// How many sentences were finished so far.
         public int Count { get { return view.ReadInt32(8); } set { view.Write(8, value); } }
         public string Text { get { int n = Math.Max(0, Math.Min(Size - 16, view.ReadInt32(12))); byte[] b = new byte[n]; view.ReadArray(16, b, 0, n); return Encoding.UTF8.GetString(b); } set { byte[] b = Encoding.UTF8.GetBytes(value ?? ""); int n = Math.Min(b.Length, Size - 16); view.WriteArray(16, b, 0, n); view.Write(12, n); } }
@@ -245,7 +246,7 @@ namespace Cerne
 
         void Listen()
         {
-            try { using (Hearer h = new Hearer("pt")) { h.Final = delegate(string t) { Heard(t); }; h.Partial = delegate(string t) { pulse.Text = t; }; short[] b = new short[Hearer.Slice]; while (!leaving && (diary.Setup.Ear || once)) { try { using (ISource m = Source(true)) { pulse.State = Pulse.Listening; while (!leaving && (diary.Setup.Ear || once) && m.Read(b)) { h.Feed(b); pulse.Level = (float)h.Level; if (h.Talking) lock (listener) listener.Hold(DateTime.Now); } } } catch (IOException) { } if (leaving || !diary.Setup.Ear && !once) break; pulse.State = Pulse.NoMic; for (int i = 0; i < 25 && !leaving; i++) Thread.Sleep(200); } } }
+            try { using (Hearer h = new Hearer("pt")) { h.Final = delegate(string t) { Heard(t); }; h.Partial = delegate(string t) { pulse.Text = t; }; short[] b = new short[Hearer.Slice]; while (!leaving && (diary.Setup.Ear || once)) { try { using (ISource m = Source(true)) { pulse.State = Pulse.Listening; while (!leaving && (diary.Setup.Ear || once) && m.Read(b)) { h.Feed(b); pulse.Level = (float)h.Level; lock (listener) { if (h.Talking) listener.Hold(DateTime.Now); pulse.Open = listener.Awake(DateTime.Now); } } } } catch (IOException) { } if (leaving || !diary.Setup.Ear && !once) break; pulse.State = Pulse.NoMic; for (int i = 0; i < 25 && !leaving; i++) Thread.Sleep(200); } } }
             catch (InvalidOperationException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); } catch (DllNotFoundException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); }
         }
         void Heard(string text)

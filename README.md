@@ -8,7 +8,7 @@ Um agente para Windows, gratuito e de código aberto, que usa programas e sites 
 
 ## Instalar
 
-Abra o `Cerne.exe` baixado. Ele pergunta quais setores você quer, a cor, a pasta e se abre com o Windows. Não pede permissão de administrador e não baixa nada. O que ficar desligado não aparece nem roda, e dá para mudar depois em Ajustes, Setores. Para remover, use a lista de aplicativos do Windows: ele pergunta se guarda os seus dados.
+Abra o `Cerne.exe` baixado. Ele pergunta quais setores você quer, a pasta e se abre com o Windows. Não pede permissão de administrador e não baixa nada. O que ficar desligado não aparece nem roda, e dá para mudar depois em Ajustes, Setores. Para remover, use a lista de aplicativos do Windows: ele pergunta se guarda os seus dados.
 
 ## O agente
 

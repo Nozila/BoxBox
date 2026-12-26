@@ -149,7 +149,7 @@ namespace Cerne
             window.Dispatcher.Invoke(new Action(delegate { answer = null; if (r.Stopped) return; Look("run", shownStep, 460); time.Start(); pace.Start(); Up(false); if (before != IntPtr.Zero) SetForegroundWindow(before); before = IntPtr.Zero; takeover.Watch(true); })); reach.State = Reach.Running; return w;
         }
         void Reply(bool ok) { TaskWait w = answer; if (w == null) return; w.Yes = ok; if (!ok) w.Text = null; w.Done.Set(); }
-        void End(string say, bool good) { time.Stop(); pace.Stop(); reach.Say = say; double t = time.Elapsed.TotalSeconds; Look("done", say, Math.Max(300, Math.Min(620, 130 + say.Length * 7.6))); face.Mood = good ? Mood.Happy : Mood.Startled; small.Text = t.ToString("0.0", Talk.Br) + " s"; Up(false); hide.Interval = TimeSpan.FromSeconds(Math.Min(16, 2.6 + say.Length / 16.0)); hide.Start(); }
+        void End(string say, bool good) { time.Stop(); pace.Stop(); reach.Say = say; double t = time.Elapsed.TotalSeconds; Look("done", say, Math.Max(300, Math.Min(620, 130 + say.Length * 7.6))); face.Mood = good ? Mood.Better : Mood.Startled; small.Text = t.ToString("0.0", Talk.Br) + " s"; Up(false); hide.Interval = TimeSpan.FromSeconds(Math.Min(16, 2.6 + say.Length / 16.0)); hide.Start(); }
         /// A ring around what is being used, so that the user can follow.
         void Halo(Spot at)
         {

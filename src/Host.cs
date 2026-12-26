@@ -275,7 +275,7 @@ namespace Cerne
         [DllImport("user32")] static extern bool DestroyIcon(IntPtr h);
         [DllImport("shell32")] static extern void SHChangeNotify(int what, uint flags, IntPtr a, IntPtr b);
         [DllImport("shell32", CharSet = CharSet.Unicode)] static extern void SHChangeNotify(int what, uint flags, string a, IntPtr b);
-        static System.Drawing.Bitmap Draw(int n, string shape, string palette) { System.Drawing.Bitmap b = new System.Drawing.Bitmap(n, n, System.Drawing.Imaging.PixelFormat.Format32bppArgb); using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) { g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; Mark.Paint(g, 0, 0, n, Mood.Calm, Form.Get(shape), Palette.Get(palette).Dark); } return b; }
+        internal static System.Drawing.Bitmap Draw(int n, string shape, string palette) { System.Drawing.Bitmap b = new System.Drawing.Bitmap(n, n, System.Drawing.Imaging.PixelFormat.Format32bppArgb); using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) { g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; Mark.Paint(g, 0, 0, n, Mood.Calm, Form.Get(shape), Palette.Get(palette).Dark); } return b; }
         /// For the clock, at the exact size it asks for. The one shown before is given back to Windows.
         public static void Wear(NotifyIcon tray, string shape, string palette) { System.Drawing.Icon old = tray.Icon; using (System.Drawing.Bitmap b = Draw(SystemInformation.SmallIconSize.Width, shape, palette)) tray.Icon = System.Drawing.Icon.FromHandle(b.GetHicon()); if (old != null) { DestroyIcon(old.Handle); old.Dispose(); } }
         /// An icon file with these sizes.
