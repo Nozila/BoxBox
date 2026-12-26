@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace Cerne
 {
     /// One word of what was said: as it was written and without accents or capitals.
-    public struct Word { public string Raw, N; public Word(string raw) { Raw = raw; N = Talk.Plain(raw); } public bool Digit { get { return Raw.Length > 0 && Raw[0] >= '0' && Raw[0] <= '9'; } } }
+    public struct Word { public string Raw, N, Before; /* Before: what was written between it and the last one */ public Word(string raw) { Raw = raw; N = Talk.Plain(raw); Before = null; } public bool Digit { get { return Raw.Length > 0 && Raw[0] >= '0' && Raw[0] <= '9'; } } }
 
     /// Understanding everyday Portuguese without any model and without the internet: words, numbers and lists.
     public static class Talk
@@ -21,10 +21,10 @@ namespace Cerne
         }
         /// Half an emoji, or a character that does not exist, makes Windows refuse the whole text.
         static string Form(string s, NormalizationForm f) { s = s ?? ""; try { return s.Normalize(f); } catch (ArgumentException) { StringBuilder b = new StringBuilder(); foreach (char c in s) if (!char.IsSurrogate(c) && c < 0xFFF0) b.Append(c); try { return b.ToString().Normalize(f); } catch (ArgumentException) { return ""; } } }
-        public static List<Word> Read(string text) { List<Word> l = new List<Word>(); foreach (Match m in Cut.Matches(Form(text, NormalizationForm.FormC))) l.Add(new Word(m.Value)); return l; }
+        public static List<Word> Read(string text) { List<Word> l = new List<Word>(); string s = Form(text, NormalizationForm.FormC); int end = 0; foreach (Match m in Cut.Matches(s)) { Word w = new Word(m.Value); w.Before = Regex.Replace(s.Substring(end, m.Index - end), @"\s+", " "); end = m.Index + m.Length; l.Add(w); } return l; }
         /// Only letters and digits, for comparing.
         public static List<string> Words(string text) { List<string> l = new List<string>(); foreach (Match m in Regex.Matches(Plain(text), @"[\p{L}\p{Nd}]+")) l.Add(m.Value); return l; }
-        public static string Join(List<Word> t, int from, int to) { StringBuilder b = new StringBuilder(); for (int i = Math.Max(0, from); i < to && i < t.Count; i++) { if (b.Length > 0 && t[i].Raw != "," && t[i].Raw != "?" && t[i].Raw != "%") b.Append(' '); b.Append(t[i].Raw); } return b.ToString(); }
+        public static string Join(List<Word> t, int from, int to) { StringBuilder b = new StringBuilder(); for (int i = Math.Max(0, from); i < to && i < t.Count; i++) { if (b.Length > 0) b.Append(t[i].Before ?? (t[i].Raw != "," && t[i].Raw != "?" && t[i].Raw != "%" ? " " : "")); b.Append(t[i].Raw); } return b.ToString(); }
         public static string Upper(string s) { return string.IsNullOrEmpty(s) ? "" : char.ToUpper(s[0], Br) + s.Substring(1); }
         public static string Lower(string s) { return string.IsNullOrEmpty(s) ? "" : s.Length > 1 && char.IsUpper(s[1]) ? s : char.ToLower(s[0], Br) + s.Substring(1); }
         /// "café, leite e pão".

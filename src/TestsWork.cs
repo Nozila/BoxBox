@@ -244,6 +244,21 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
             finally { Mouth.Seat.Stop(); } Check("fecha e devolve a placa: " + Mouth.Room().ToString("0.0") + " GB livres", Mouth.Seat.Model == null);
         }
 
+        /// A real model of this computer, asked the way people ask. By hand: it needs the file and the graphics card.
+        static void Think_()
+        {
+            string id = Environment.GetEnvironmentVariable("CERNE_TESTE_MODELO"), only = Environment.GetEnvironmentVariable("CERNE_TESTE_META"); if (id == null || Gguf.Get(id) == null || !Motor.Here) { log.Add("      esse modelo não está neste computador"); return; } string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Ai.Use(dir); try
+            {
+                Thinker.Edit(delegate(Thinker t) { t.Use = Motor.Id; t.Models[Motor.Id] = id; }); Diary book = new Diary(); book.Setup.Name = "Bia"; book.Money.Add(new Spend { Title = "mercado", Value = 182.4m, Time = Store.Stamp(DateTime.Now) }); Around a = new Around(); a.Read = delegate { return book; }; a.Edit = delegate(Action<Diary> c) { lock (book) c(book); }; a.Stats.CpuTemp = 71; a.Stats.CpuUse = 38; a.Stats.GpuTemp = 55; a.Stats.TotalGb = 16; a.Stats.FreeGb = 6.4;
+                System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); try { Motor.Ready(id); } catch (AiError e) { log.Add("      " + e.Say); } Check("abre em " + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s: " + Motor.Trouble, Motor.Model == id); if (Motor.Model != id) return;
+                if (only == null) foreach (string q in new string[] { "por que o céu é azul?", "me explica em duas frases o que é V-Sync", "escreve uma mensagem curta pedindo desculpa por chegar atrasado", "meu processador tá muito quente agora?", "quanto eu já gastei esse mês e com o quê?", "anota que a senha do portão mudou e me fala uma curiosidade sobre café", "qual a diferença entre RTX 4050 e 4060 pra jogar em 1080p?", "traduz pra inglês: amanhã eu chego mais tarde" })
+                { w.Restart(); a.Now = DateTime.Now; Reply r = Brain.Answer(q, book, a); if (r.Later != null) r = new Reply(r.Later()); log.Add("      [" + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s] " + q + "\n            " + (r.Text ?? "").Replace("\n", "\n            ")); Check("responde: " + q, (r.Text ?? "").Length > 3 && w.ElapsedMilliseconds < 45000); }
+                else { Goal g = new Goal(); g.Text = only; g.Time = Store.Stamp(DateTime.Now); w.Restart(); while (w.Elapsed.TotalSeconds < 150) { a.Now = DateTime.Now; if (!g.Turn(a)) break; } log.Add("      [" + w.Elapsed.TotalSeconds.ToString("0") + " s, " + g.Calls + " consultas] " + g.State + " " + g.Met + "/" + g.Points.Count + " " + g.Note + "\n" + g.Said); foreach (Target p in g.Points) log.Add("      " + (p.Done ? "feito: " : "faltou: ") + p.Text + " | " + p.Lacks); Check("a meta termina ou diz o que faltou", !g.Going); }
+                log.Add("      velocidade medida: " + Gguf.Get(id).Speed + " pedaços por segundo; notas " + book.Notes.Count);
+            }
+            finally { Motor.Stop(); Directory.Delete(dir, true); }
+        }
+
         /// Several warnings at the same time: they take turns, each one keeps its own history, and none hides the others.
         static void Warning_()
         {

@@ -160,8 +160,8 @@ namespace Cerne
         }
         internal static Diary SampleDiary()
         { Only();
-            Diary d = new Diary(); DateTime n = new DateTime(2026, 12, 25, 17, 52, 0); Around a = new Around(); a.Stats = Example(true); a.Now = n; a.Games = Sample().Games; string[] say = { "meu orçamento é 1500", "gastei 249,90 na steam", "gastei 320 no mercado", "gastei 86 no ifood", "gastei 40 no uber", "põe café, leite e pão na lista", "já comprei o leite", "fiquei de mandar o contrato pro Rafa segunda", "anota trocar a pasta térmica", "lembra que eu jogo BF6 a 60 FPS" }; foreach (string s in say) Brain.Answer(s, d, a);
-            foreach (string s in new string[] { "o que está segurando o jogo?", "quanto joguei GTA?", "me lembra de pausar em 40 minutos", "15% de 340", "timer de 10 minutos pro arroz" }) { Reply r = Brain.Answer(s, d, a); d.Heard(true, s, n); d.Heard(false, r.Text, n); } return d;
+            Diary d = new Diary(); DateTime n = new DateTime(2026, 12, 25, 17, 52, 0); Around a = new Around(); a.Stats = Example(true); a.Now = n; a.Games = Sample().Games; string[] say = { "meu orçamento é 1500", "gastei 249,90 na steam", "gastei 320 no mercado", "gastei 86 no ifood", "gastei 40 no uber", "põe café, leite e pão na lista", "já comprei o leite", "fiquei de mandar o contrato pro Rafa segunda", "anota trocar a pasta térmica", Grand ? "lembra que eu jogo em 4K a 240 Hz" : "lembra que eu jogo BF6 a 60 FPS" }; foreach (string s in say) Brain.Answer(s, d, a);
+            foreach (string s in new string[] { "o que está segurando o jogo?", Grand ? "quanto joguei Cyberpunk?" : "quanto joguei GTA?", "me lembra de pausar em 40 minutos", "15% de 340", "timer de 10 minutos pro arroz" }) { Reply r = Brain.Answer(s, d, a); d.Heard(true, s, n); d.Heard(false, r.Text, n); } return d;
         }
     }
 }

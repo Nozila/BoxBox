@@ -29,7 +29,7 @@ namespace Cerne
         internal static string Short(string n) { if (n == null) return ""; n = System.Text.RegularExpressions.Regex.Replace(n, @"\((R|TM|C)\)|\d+th Gen|Intel|AMD|NVIDIA|GeForce|Laptop GPU|CPU|Processor|\d+-Core|@.*$", " ", System.Text.RegularExpressions.RegexOptions.IgnoreCase); return System.Text.RegularExpressions.Regex.Replace(n, @"\s+", " ").Trim(); }
         void Names_()
         {
-            if (example) { cpuName = "Core i5-12500H"; gpuName = "RTX 4050"; return; } using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) if (k != null) cpuName = Short(k.GetValue("ProcessorNameString") as string); gpuName = Short(DriverNews.Chip());
+            if (example && Grand) { cpuName = "Ryzen 7 9800X3D"; gpuName = "RTX 5090"; return; } if (example) { cpuName = "Core i5-12500H"; gpuName = "RTX 4050"; return; } using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) if (k != null) cpuName = Short(k.GetValue("ProcessorNameString") as string); gpuName = Short(DriverNews.Chip());
         }
 
         // ---- benchmark
