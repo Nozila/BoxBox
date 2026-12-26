@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Box Box</title>
+<meta name="theme-color" content="#0F1012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F4F1" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Box Box">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" href="/icon-96.png">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="app" hidden>
+  <header><img src="/icon-192.png" alt="" width="34" height="34"><h1 id="title">Conversa</h1><p id="link" role="status"></p></header>
+  <main>
+    <section id="talk" class="page">
+      <div id="lines" aria-live="polite"></div>
+      <div id="ask" hidden></div>
+      <form id="say"><textarea id="text" rows="1" maxlength="4000" placeholder="Peça qualquer coisa" aria-label="Mensagem" enterkeyhint="send"></textarea><button aria-label="Enviar" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></form>
+    </section>
+    <section id="pc" class="page" hidden></section>
+    <section id="day" class="page" hidden></section>
+  </main>
+  <nav aria-label="Partes">
+    <button data-to="talk"><svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg>Conversa</button>
+    <button data-to="pc"><svg viewBox="0 0 24 24"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5V16h-17V6.5A1.5 1.5 0 0 1 5 5ZM2 19h20"/></svg>Computador</button>
+    <button data-to="day"><svg viewBox="0 0 24 24"><path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v11.5A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5ZM3.5 10h17M8 3v4M16 3v4"/></svg>Dia a dia</button>
+  </nav>
+</div>
+<div id="pair" hidden>
+  <form>
+    <img src="/icon-192.png" alt="" width="84" height="84">
+    <h1>Box Box</h1>
+    <p id="how">Digite o código que aparece no computador, em Ajustes, Conexões.</p>
+    <input id="code" inputmode="text" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false" maxlength="9" placeholder="ABCD-2345" aria-label="Código">
+    <button>Entrar</button>
+    <p id="bad" role="alert"></p>
+  </form>
+</div>
+<div id="veil" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetname" hidden><i></i><h2 id="sheetname"></h2><div id="picks"></div></div>
+<div id="view" role="dialog" aria-modal="true" aria-label="Tela do computador" hidden><img alt="Tela do computador"><div><button data-do="again">Atualizar</button><button data-do="close">Fechar</button></div></div>
+<p id="toast" role="status" hidden></p>
+<script src="/app.js"></script>
+</body>
+</html>

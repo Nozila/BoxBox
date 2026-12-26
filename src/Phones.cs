@@ -25,8 +25,8 @@ namespace Cerne
     }
     public sealed class Phones
     {
-        public List<Phone> All { get; set; } public string Push { get; set; } public bool Act { get; set; } public bool Hear { get; set; } // Push: away, always, never; Act: may use the screen when asked from the phone; Hear: voice messages may go to Google to become text
-        public Phones() { All = new List<Phone>(); Push = "away"; } internal static readonly Vault<Phones> Box = new Vault<Phones>("canais.dat", "Cerne.Canais");
+        public List<Phone> All { get; set; } public string Push { get; set; } public bool Act { get; set; } public bool Hear { get; set; } public Door Door { get; set; } // Push: away, always, never; Act: may use the screen when asked from the phone; Hear: voice messages may go to Google to become text
+        public Phones() { All = new List<Phone>(); Push = "away"; Door = new Door(); } internal static readonly Vault<Phones> Box = new Vault<Phones>("canais.dat", "Cerne.Canais");
         public Phone Get(string id) { return All.Find(delegate(Phone p) { return p.Id == id; }); }
         internal static bool Set(string id, Action<Phone> change) { return Box.Edit(delegate(Phones x) { Phone p = x.Get(id); if (p != null) change(p); }); }
     }
@@ -165,6 +165,7 @@ namespace Cerne
     sealed class Mail : IDisposable
     {
         readonly Func<Around> near; readonly Func<bool> away, locked; readonly Dictionary<string, Courier> on = new Dictionary<string, Courier>(); readonly Queue<Action> work = new Queue<Action>(); DateTime seen = DateTime.MinValue.AddTicks(1); bool busy; long old;
+        internal Desk Desk; Board panel; internal int PanelPort { get { lock (on) return panel == null ? 0 : panel.Port; } } internal bool Working { get { lock (work) return busy; } } internal bool Shut { get { return locked(); } }
         internal Func<string, bool> Act = Reach.Ask; internal Func<bool> Busy = delegate { return Reach.Busy; };
         public Mail(Func<Around> near, Func<bool> away, Func<bool> locked) { this.near = near; this.away = away; this.locked = locked; }
         /// Opens and closes what the settings ask for. Costs one look at a date when nothing changed.
@@ -173,6 +174,7 @@ namespace Cerne
             DateTime t = Phones.Box.Stamp; if (t == seen) return; seen = t; Phones x = Phones.Box.Now; lock (on)
             {
                 foreach (string id in new List<string>(on.Keys)) { Phone p = x.Get(id); if (p == null || p.Mark != on[id].Mark || !p.On) { on[id].Dispose(); on.Remove(id); } } foreach (Phone p in x.All) if (p.On && !on.ContainsKey(p.Id) && (p.Paired || p.Waits(DateTime.Now))) { Courier c = Courier.For(p, this); on[p.Id] = c; c.Start(); }
+                if (panel != null && !x.Door.On) { panel.Dispose(); panel = null; } if (panel == null && x.Door.On && Desk != null) { Board b = new Board(this, Desk, near); if (!b.Open(x.Door.Port)) b.Dispose(); else { panel = b; if (b.Port != x.Door.Port) Phones.Box.Edit(delegate(Phones y) { y.Door.Port = b.Port; }); } }
             }
         }
         internal bool Hears { get { return Phones.Box.Now.Hear && Ai.Google; } }
@@ -213,6 +215,6 @@ namespace Cerne
         {
             ThreadPool.QueueUserWorkItem(delegate { Reach r = Reach.One; string asked = null; int calm = 0; for (int i = 0; i < 4000 && calm < 5; i++) { Thread.Sleep(500); if (!Busy()) { calm++; continue; } calm = 0; if (r.State != Reach.Asking) { asked = null; continue; } string q = r.Say; if (q == asked || string.IsNullOrEmpty(q)) continue; asked = q; string n = Print(q); c.Say(new Slip { Text = q + (r.Sure ? "" : "\nResponda por aqui."), Choices = r.Sure ? new string[][] { new string[] { "Fazer", "tela|sim|" + n }, new string[] { "Não", "tela|nao|" + n } } : null }); } try { Line l = a.Read().Talk.FindLast(delegate(Line x) { return !x.Mine; }); if (l != null) c.Say(new Slip { Text = l.Text }); } catch (IOException) { } });
         }
-        public void Dispose() { lock (on) { foreach (Courier c in on.Values) c.Dispose(); on.Clear(); } }
+        public void Dispose() { lock (on) { foreach (Courier c in on.Values) c.Dispose(); on.Clear(); if (panel != null) panel.Dispose(); panel = null; } }
     }
 }
