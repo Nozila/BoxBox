@@ -22,7 +22,9 @@ namespace Cerne
     /// What it can look at to answer. All of it was measured or told by the user.
     public sealed class Around { public Stats Stats = new Stats(); public Config Config = new Config(); public Dictionary<string, GameInfo> Games = new Dictionary<string, GameInfo>(); public List<Failure> Falls = new List<Failure>(); public DateTime Now = DateTime.Now;
         // What an answer that takes time, or a tool of the AI, uses to act: the diary on the disk, the settings, the program near the clock.
-        public bool Alone; /* a scheduled task is being done, with nobody there */ public Func<Diary> Read; public Action<Action<Diary>> Edit; public Action<Action<Config>> Apply; public Action<int> Command; public Func<int, string> Heard; public Action<string> Step; } // Heard: what was said around in the last seconds; Step: what is taking time
+        public bool Alone; /* a scheduled task is being done, with nobody there */ public Func<Diary> Read; public Action<Action<Diary>> Edit; public Action<Action<Config>> Apply; public Action<int> Command; public Func<int, string> Heard; public Action<string> Step;
+        /// The same, for a piece of work done with nobody there.
+        public Around Apart() { Around x = (Around)MemberwiseClone(); x.Alone = true; x.Step = null; return x; } } // Heard: what was said around in the last seconds; Step: what is taking time
 
     /// Understands a request and answers it with fixed rules: the same question always gets the same kind of answer, and
     /// what it does not know, it says it does not know.
@@ -50,7 +52,7 @@ namespace Cerne
         public static Reply Rules(string text, Diary d, Around a)
         {
             string over = Tidy(d, a.Now), all = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; if (over != null) d.Heard(false, over, a.Now);
-            return Paper(text, all, d, a) ?? Chore.Answer(text, all, d, a) ?? Past.Answer(text, d, a) ?? Drawer.Answer(text, all, d, a) ?? Kitchen(text, all, d, a) ?? Repeat(all, d) ?? Recap(all, a) ?? Music(all) ?? Captions(all, d) ?? Translate(text, all) ?? Habit(text, all, d, a) ?? Selling(text, all, d, a) ?? Buy(text, all, d, a) ?? Shopping(text, d) ?? Money(text, d, a) ?? Watch(text, all, d) ?? Kept(text, all, d, a) ?? Facts(text, all, a) ?? Promises(text, all, d, a) ?? Dates(text, all, d, a) ?? Timers(text, all, d, a) ?? Commands(all, a) ?? Calendar(all, a.Now) ?? Outside(text, all, d) ?? Computer(all, a) ?? Morning(all, d, a) ?? Counting(text) ?? Manners(all);
+            return Paper(text, all, d, a) ?? Goal.Answer(text, all, d, a) ?? Chore.Answer(text, all, d, a) ?? Past.Answer(text, d, a) ?? Drawer.Answer(text, all, d, a) ?? Kitchen(text, all, d, a) ?? Repeat(all, d) ?? Recap(all, a) ?? Music(all) ?? Captions(all, d) ?? Translate(text, all) ?? Habit(text, all, d, a) ?? Selling(text, all, d, a) ?? Buy(text, all, d, a) ?? Shopping(text, d) ?? Money(text, d, a) ?? Watch(text, all, d) ?? Kept(text, all, d, a) ?? Facts(text, all, a) ?? Promises(text, all, d, a) ?? Dates(text, all, d, a) ?? Timers(text, all, d, a) ?? Commands(all, a) ?? Calendar(all, a.Now) ?? Outside(text, all, d) ?? Computer(all, a) ?? Morning(all, d, a) ?? Counting(text) ?? Manners(all);
         }
         static Reply Repeat(string all, Diary d) { if (!Regex.IsMatch(all, "^ (repete|repita|repetir|fala de novo|o que voce disse) $")) return null; Line l = d.Talk.FindLast(delegate(Line x) { return !x.Mine; }); return new Reply(l == null ? "Ainda não falei nada hoje." : l.Text); }
 

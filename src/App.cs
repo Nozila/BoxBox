@@ -42,7 +42,7 @@ namespace Cerne
         {
             link = l; version = link.Version; config = link.Read(); if (sample != null) { example = true; book = sample; } dark = sample == null ? Dark : !light; Scene.Wear = Palette.Get(config.Palette); Scene.Load(null, dark);
             using (Stream x = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) Window = (Window)XamlReader.Load(x);
-            Get<Glass>("Bar").Beneath = Get<Grid>("Pages"); if (sample != null) diary = SampleDiary(); Theme(); DrawKeys(); Names_(); Wire(); WireTalk(); WireVoice(); WireTabs(); if (sample != null) { routines = SampleRoutines(); diary.Chores = SampleChores(); moved_ = SampleMoved(); } Tabs_(); if (link.Stats.Game == null) page = Area.First(config, true); Frame(); Show(); if (sample == null) Read(); Page(page);
+            Get<Glass>("Bar").Beneath = Get<Grid>("Pages"); if (sample != null) diary = SampleDiary(); Theme(); DrawKeys(); Names_(); Wire(); WireTalk(); WireVoice(); WireTabs(); if (sample != null) { routines = SampleRoutines(); diary.Chores = SampleChores(); diary.Goals = SampleGoals(); moved_ = SampleMoved(); } Tabs_(); if (link.Stats.Game == null) page = Area.First(config, true); Frame(); Show(); if (sample == null) Read(); Page(page);
             preview.Interval = TimeSpan.FromMilliseconds(66); preview.Tick += delegate { Paint(); };
             // Full rate only while someone is using the window, slow behind other programs, stopped when minimized.
             Window.Activated += delegate { preview.Interval = TimeSpan.FromMilliseconds(66); Awake(true); };

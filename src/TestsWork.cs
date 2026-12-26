@@ -154,6 +154,26 @@ namespace Cerne
             }
             finally { Gguf.Site = site; Gguf.Read = read; Gguf.Fake = null; Motor.Channel = channel; Motor.Playing = playing; Ai.Use(Path.Combine(Path.GetTempPath(), "cerne-nada")); Wipe(dir); }
         }
+
+        /// Goals: what counts as done, and what happens when the service, the user or the proof fails. The AI is replaced by answers written here.
+        static void Goals_()
+        {
+            Table("pedidos de meta", new string[] { "meta: comparar três monitores|comparar três monitores", "pesquisa notebooks até 4 mil e só para quando achar um com 144 Hz|pesquisa notebooks até 4 mil e só para quando achar um com 144 Hz", "minha meta é economizar 500 reais|nada", "ele só para quando cansa de jogar bola|nada", "oi|nada" }, Goal.Asked);
+            Check("prova precisa estar no que foi lido", Goal.Proven("R$ 1.389,00 à vista", "Monitor X: r$ 1.389,00 à vista hoje") && !Goal.Proven("R$ 1.399,00 à vista", "Monitor X: R$ 1.389,00 à vista") && !Goal.Proven("ok", "ok"));
+            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<string, string, int, string> real = Ai.Send; try
+            {
+                Ai.Use(dir); Ai.Fake = "x"; string mode = "good"; Ai.Send = delegate(string url, string body, int ms)
+                {
+                    if (mode == "down") throw new AiError(0); if (body.Contains("Você planeja o trabalho")) return Answer_("{\"pontos\":[\"Conta do total\",\"Conta da metade\"],\"depois\":[\"Texto final com os dois\"]}"); if (body.Contains("Você confere o trabalho")) return Answer_(mode == "liar" ? "{\"cumprido\":true,\"depende_de_fatos\":true,\"prova\":\"isto nunca foi lido por ninguém\",\"falta\":\"\"}" : "{\"cumprido\":true,\"depende_de_fatos\":false,\"prova\":\"o total é de 42 reais\",\"falta\":\"\"}"); if (body.Contains("Junte o que foi feito")) return Answer_("Resultado pronto."); return Answer_("Somando tudo, o total é de 42 reais.");
+                };
+                Around a = new Around(); a.Config.Repair(); a.Now = new DateTime(2026, 12, 26, 10, 0, 0); a.Read = delegate { return new Diary(); }; a.Edit = delegate(Action<Diary> c) { c(new Diary()); }; Func<Goal> make = delegate { Diary d = new Diary(); Goal.Add(d, "somar as contas do mês", a.Now); return d.Goals[0]; };
+                Goal g = make(); bool more = g.Turn(a); Check("planeja em pontos", more && g.Points.Count == 3 && g.Points[2].Late); more = g.Turn(a); Check("faz primeiro os que não dependem dos outros", more && g.Met == 2 && !g.Points[2].Done); g.Turn(a); Check("só termina com todos conferidos", g.State == "met" && g.Result == "Resultado pronto." && g.Said.StartsWith("Meta cumprida"));
+                mode = "liar"; g = make(); for (int i = 0; i < 12 && g.Turn(a); i++) { } Check("quem diz que cumpriu sem prova não é aceito, e ele conta isso", g.State == "stuck" && g.Met == 0 && g.Rounds == 2 && g.Said.StartsWith("Não consegui"));
+                mode = "down"; g = make(); Check("sem internet, espera em vez de desistir", !g.Turn(a) && g.Going && g.Note == "Esperando a internet" && Store.Time(g.Next) > a.Now); Diary book = new Diary(); book.Goals.Add(g); Goal copy = Diary.Parse(book.Json()).Goals[0]; Check("a meta sobrevive ao disco", copy.Id == g.Id && copy.Going); book.Goals[0] = copy; copy.Stop(); Check("parar vale mesmo no meio do trabalho", !g.Settle(book) && book.Goals[0].State == "stopped"); book.Goals.Clear(); Check("apagada não volta", !g.Settle(book) && book.Goals.Count == 0);
+                mode = "good"; Kit k = new Kit(a, "x"), piece = new Kit(a, "x", true); Dictionary<string, object> p = Ai.Map("partes", "- somar janeiro\n- somar fevereiro"); Check("partes ao mesmo tempo, sem partes dentro de partes", k.Run("dividir_em_partes", p).Contains("somar fevereiro:") && piece.Run("dividir_em_partes", p).StartsWith("Isto já é uma parte") && piece.Tools.Length == k.Tools.Length - 4);
+            }
+            finally { Ai.Send = real; Ai.Fake = null; Ai.Use(Path.Combine(Path.GetTempPath(), "cerne-nada")); Wipe(dir); }
+        }
     }
     static class Rows_ { /// Expected values that have the separator inside are written with "/".
         public static string[] Select_(this string[] l) { return Array.ConvertAll<string, string>(l, delegate(string s) { int c = s.IndexOf('|'); return s.Substring(0, c) + "|" + s.Substring(c + 1).Replace('|', '/'); }); } }

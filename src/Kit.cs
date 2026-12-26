@@ -15,7 +15,18 @@ namespace Cerne
     {
         readonly Around a; readonly string request; readonly List<string> calls = new List<string>(); readonly Dictionary<string, int> times = new Dictionary<string, int>(); public readonly List<string> Done = new List<string>(); public readonly List<string[]> Sources = new List<string[]>();
         volatile bool closed, outside; // outside: a page of a stranger was read, and what it says must not turn into an act; closed: a file of the user was read: nothing else may carry it out
-        public Kit(Around around, string text) { a = around; request = text; }
+        readonly bool part; public int Rounds; readonly StringBuilder read = new StringBuilder(); // part: it is already one of the pieces of something bigger
+        public Kit(Around around, string text) { a = around; request = text; } public Kit(Around around, string text, bool piece) : this(around, text) { part = piece; }
+        /// Everything the tools brought, for whoever checks the work.
+        public string Read { get { lock (read) return read.ToString(); } }
+        /// A piece cannot be cut again, nor leave work for later.
+        public object[] Tools { get { return part ? Array.FindAll(Declared, delegate(object t) { string n = Ai.Get(t, "name") as string; return n != "dividir_em_partes" && n != "criar_meta" && n != "agendar_tarefa" && n != "usar_computador"; }) : Declared; } }
+        /// Does up to four pieces at the same time, each one with its own notes. If any of them read a page or a file, it counts as if this one had read it.
+        string Split(string list)
+        {
+            List<string> l = new List<string>(); foreach (string s in list.Split('\n', ';')) { string t = Regex.Replace(s, @"^\s*(?:[-•*]|\d+[.)])\s*", "").Trim(); if (t.Length > 5 && l.Count < 4) l.Add(t); } if (part) return "Isto já é uma parte. Faça direto."; if (l.Count < 2) return "Escreva pelo menos duas partes, uma por linha."; string[] got = new string[l.Count]; Kit[] kits = new Kit[l.Count]; using (System.Threading.CountdownEvent all = new System.Threading.CountdownEvent(l.Count)) { for (int i = 0; i < l.Count; i++) { int n = i; kits[n] = new Kit(a.Apart(), l[n], true); kits[n].closed = closed; kits[n].outside = outside; System.Threading.ThreadPool.QueueUserWorkItem(delegate { try { got[n] = Ai.Help("Pedido inteiro: " + request + "\nSua parte, e só ela: " + l[n], kits[n], a.Now, 160); } catch (AiError e) { got[n] = "Não deu: " + e.Say; } catch (Exception) { got[n] = "Não deu certo."; } finally { all.Signal(); } }); } all.Wait(); }
+            string r = ""; for (int i = 0; i < l.Count; i++) { r += (r == "" ? "" : "\n\n") + l[i] + ":\n" + got[i]; closed |= kits[i].closed; outside |= kits[i].outside; lock (Done) Done.AddRange(kits[i].Done); lock (Sources) foreach (string[] x in kits[i].Sources) if (!Sources.Exists(delegate(string[] y) { return y[0] == x[0]; })) Sources.Add(x); } return r;
+        }
 
         // name | what for | field:type:what it is;... with * for the ones that cannot be missing
         static readonly string[] Table = {
@@ -31,6 +42,8 @@ namespace Cerne
             "anotar|Guarda uma nota.|texto*:string:a nota",
             "procurar_guardado|Procura em notas, memórias e conversas antigas.|termo*:string:palavras do que procurar;dias:integer:quantos dias para trás, padrão 90",
             "agendar_tarefa|Agenda algo para o Cerne fazer sozinho, repetido, ou vigia uma cotação ou página.|frase*:string:uma frase completa, como: todo dia às 8h me diz o tempo, ou: toda segunda às 9h me lembra de pagar o aluguel, ou: me avisa quando o dólar passar de 6, ou: me avisa quando a página exemplo.com mudar",
+            "criar_meta|Cria uma meta: um trabalho longo que o Cerne faz em segundo plano, conferindo cada ponto antes de dizer que acabou. Use quando o pedido precisar de muitas etapas ou a pessoa disser que só pode parar quando estiver pronto.|meta*:string:o que precisa existir no fim, completo",
+            "dividir_em_partes|Faz de 2 a 4 partes de um pedido grande ao mesmo tempo e devolve o resultado de cada uma. Use só quando uma parte não depende da outra, como pesquisar três produtos.|partes*:string:uma por linha, cada uma completa e compreensível sozinha",
             "tarefas_agendadas|Lista as tarefas agendadas, com a próxima vez e o último resultado.|",
             "arquivos|Procura arquivos pelo nome, mostra o que ocupa espaço ou propõe organizar uma pasta. Não move nada sem a pessoa dizer que pode.|acao*:string:procurar, espaco ou organizar;nome:string:palavras do nome do arquivo;pasta:string:downloads, área de trabalho, documentos, imagens, vídeos ou músicas;por:string:tipo ou mes",
             "ler_arquivo|Lê o texto de um documento da pessoa: txt, md, csv, docx, xlsx ou srt.|nome*:string:nome ou caminho, como aparece em arquivos",
@@ -66,7 +79,7 @@ namespace Cerne
         }
         public static string Label(string tool)
         {
-            switch (tool) { case "buscar_na_web": return "Buscando na web…"; case "ler_pagina": return "Lendo a página…"; case "clima": return "Olhando o tempo…"; case "cotacao": return "Vendo a cotação…"; case "importar_receita": return "Pegando a receita…"; case "arquivos": case "ler_arquivo": return "Olhando seus arquivos…"; case "computador": case "tempo_de_jogo": return "Olhando o computador…"; case "ver_agenda": case "procurar_na_agenda": case "criar_compromisso": return "Olhando a agenda…"; default: return "Um instante…"; }
+            switch (tool) { case "buscar_na_web": return "Buscando na web…"; case "ler_pagina": return "Lendo a página…"; case "clima": return "Olhando o tempo…"; case "cotacao": return "Vendo a cotação…"; case "importar_receita": return "Pegando a receita…"; case "dividir_em_partes": return "Fazendo as partes ao mesmo tempo…"; case "arquivos": case "ler_arquivo": return "Olhando seus arquivos…"; case "computador": case "tempo_de_jogo": return "Olhando o computador…"; case "ver_agenda": case "procurar_na_agenda": case "criar_compromisso": return "Olhando a agenda…"; default: return "Um instante…"; }
         }
         /// Stops the model from going around in circles. null when the call may go ahead.
         public string Loop(string name, Dictionary<string, object> args)
@@ -87,11 +100,13 @@ namespace Cerne
         }
         string Edit(Func<Diary, string> change) { string s = ""; a.Edit(delegate(Diary d) { s = change(d); d.Dirty = true; }); return Did(s); }
 
-        public string Run(string name, Dictionary<string, object> g)
+        public string Run(string name, Dictionary<string, object> g) { string s = Do(name, g); if (name != "dividir_em_partes") lock (read) if (read.Length < 60000) read.Append(name).Append(": ").Append(s).Append("\n\n"); return s; }
+        string Do(string name, Dictionary<string, object> g)
         {
             DateTime now = a.Now; string t; int n; DateTime? when; bool timed; switch (name)
             {
                 case "buscar_na_web": if (closed && S(g, "pergunta").Length > 160) return "Depois de ler um arquivo da pessoa, a busca só aceita perguntas curtas."; try { List<string[]> src; string got = Ai.Search(S(g, "pergunta") == "" ? request : S(g, "pergunta"), now, out src); lock (Sources) foreach (string[] x in src) if (!Sources.Exists(delegate(string[] y) { return y[0] == x[0]; })) Sources.Add(x); foreach (string[] x in src) if (got.Length < 1500) got += "\n" + x[0] + " " + x[1]; return got == "" ? "Sem resultado." : got; } catch (AiError e) { return e.Code == 0 || e.Code == -3 ? e.Say : "A busca do Google não está liberada nesta chave. Responda com o que você sabe, dizendo que não pôde confirmar."; }
+                case "dividir_em_partes": return Split(S(g, "partes")); case "criar_meta": if (a.Alone || part) return "Isto já é um trabalho em segundo plano."; if (outside || closed) return Asked; if (S(g, "meta").Length < 8) return "Falta dizer a meta."; string no = null, goal = S(g, "meta"); a.Edit(delegate(Diary d) { no = Goal.Add(d, goal, now); }); if (no == null && a.Command != null) a.Command(6); return no ?? Did("Meta criada. Trabalho nela em segundo plano e aviso quando estiver conferida; dá para acompanhar em Agente, Tarefas.");
                 case "agendar_tarefa": if (a.Alone) return "Uma tarefa agendada não cria outra."; if (outside) return Asked; return Say(S(g, "frase"), true); case "tarefas_agendadas": t = ""; foreach (Chore c0 in a.Read().Chores) t += c0.Text + ": " + (c0.On ? c0.When + ", próxima " + Clock.When(Store.Time(c0.Next), now) : "pausada") + (string.IsNullOrEmpty(c0.Result) ? "" : ". Último resultado: " + c0.Result) + "\n"; return t == "" ? "Nenhuma tarefa agendada." : t;
                 case "arquivos": t = Talk.Plain(S(g, "acao")); if (t.StartsWith("org")) return Say("organiza " + S(g, "pasta") + (Talk.Plain(S(g, "por")).StartsWith("mes") ? " por mês" : ""), false); if (t.StartsWith("esp")) return Say("o que ocupa " + S(g, "pasta"), false); return Drawer.Found(S(g, "nome")); case "ler_arquivo": if (outside) return Asked; closed = true; return Drawer.Read(S(g, "nome"), 6000);
                 case "ler_pagina": if (closed) return "Depois de ler um arquivo da pessoa, não abro páginas na mesma resposta: o conteúdo dele poderia vazar pelo endereço."; outside = true; string html = Web.Page(S(g, "endereco"), out t); return html == null ? t : Cerne.Page.Title(html) + "\n" + Cerne.Page.Read(html, 3500);
