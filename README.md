@@ -1,96 +1,162 @@
-<img src="marca/logo-arco.svg" width="96" alt="Logo do Cerne">
+<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Logo do Box Box: um pneu com faixas amarelas nas laterais e dois olhos"></p>
 
-# Cerne
+<h1 align="center">Box Box</h1>
 
-Um agente para Windows, gratuito e de código aberto, que usa programas e sites por você e cuida do computador. Você escolhe as partes que quer: agente, jogos, computador, luz do teclado e dia a dia.
+<p align="center"><b>O engenheiro de pista do seu PC.</b><br>
+Um agente para Windows que usa programas por você, cuida do computador e explica o que segura cada jogo.<br>
+Gratuito, de código aberto e em português.</p>
 
-**Situação:** versão de teste. A parte de jogos e de computador foi usada de verdade em um único modelo, o **Gigabyte G5 MF**. Em outros computadores funciona em modo reduzido (veja abaixo). O agente é novo: foi testado em telas de exemplo, ainda não no uso do dia a dia. As inteligências artificiais além do Gemini foram testadas contra um servidor simulado, ainda não com chaves de verdade.
+<p align="center">
+<a href="#instalar">Instalar</a> ·
+<a href="#o-que-ele-faz">O que ele faz</a> ·
+<a href="#privacidade">Privacidade</a> ·
+<a href="#em-quais-computadores-funciona">Compatibilidade</a> ·
+<a href="https://buymeacoffee.com/vess">Pagar um café</a>
+</p>
+
+![Tela Ao vivo: 187 FPS, tempo de cada quadro, e a frase "A placa de vídeo é o limite agora"](docs/telas/jogo.png)
+
+<p align="center"><sub>As telas são do programa de verdade, com dados de exemplo. O que aparece no seu depende do computador.</sub></p>
+
+> **Versão de teste.** As partes de jogos e de computador foram usadas de verdade em um único modelo, o Gigabyte G5 MF. O que ainda não foi conferido está dito em [Situação](#situação).
+
+## O que ele faz
+
+### Conversa, e resolve
+
+![Conversa: a pessoa manda a foto de um recibo e recebe a planilha pronta](docs/telas/conversa.png)
+
+Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
+
+- **Usa o computador por você.** Abre, pesquisa, clica e escreve. Um caminho que deu certo fica guardado, e na próxima vez ele repete sem gastar IA. Mexer no mouse para tudo na hora.
+- **Lê o que você manda.** PDF, Word, Excel, fotos e texto: anexe, arraste, cole ou mande do celular. Ele também cria Word, Excel, PDF e texto.
+- **Funciona sem IA.** Timers, contas, lembretes, gastos e o estado do computador saem na hora, sem internet. Com uma IA, ele entende perguntas livres e tarefas inteiras.
+- **Você escolhe quem pensa.** Google Gemini, que tem chave gratuita, OpenAI, OpenRouter, Groq, qualquer serviço compatível, ou um modelo no seu próprio PC. O Box Box baixa o modelo da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele de lá quando um jogo abre.
+
+### Trabalha enquanto você faz outra coisa
+
+![Tarefas: uma meta em andamento, com os pontos já conferidos e o que falta](docs/telas/tarefas.png)
+
+- **Metas.** "Compara três monitores de até 1.500 reais e escolhe um." Ele divide o pedido, faz, confere cada ponto e diz o que faltou.
+- **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6". O que usa a tela espera o jogo fechar.
+- **Arquivos em ordem.** Organiza pastas por tipo ou por mês, mostra antes o que vai mover, nunca apaga e desfaz tudo.
+- **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io).
+
+### Mostra o que segura o jogo
+
+![Benchmark: 185 FPS em média e o tempo de cada quadro, com o único engasgo destacado](docs/telas/benchmark.png)
+
+- **Conclusão em palavras.** Processador, placa ou limite de FPS: ele diz qual é, com os números que mediu. Sem dados suficientes, diz o que falta medir.
+- **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
+- **Overlay do seu jeito.** Itens, posição, tamanho, cores e atalhos. É uma janela por cima: nada é colocado dentro do jogo.
+- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas.
+- **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda 13 ajustes do driver da NVIDIA.
+
+### Avisa, e conta quando passou
+
+![Avisos: o que está acontecendo agora, o que falta resolver e o que já foi resolvido](docs/telas/avisos.png)
+
+Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua máquina, driver que caiu. Cada aviso diz o que fazer, e o histórico mostra o antes e o depois.
+
+### Vai junto no celular
+
+![Painel no celular: conversa, desempenho ao vivo e o dia](docs/telas/celular.png)
+
+- **Painel para iPhone e Android.** Conversa, desempenho, controles e o seu dia. Instala pela tela do navegador e só abre na sua rede privada do [Tailscale](https://tailscale.com), que é gratuito para uso pessoal.
+- **Telegram, Discord e ntfy.** Os lembretes chegam quando você sai de perto. Pelos dois primeiros, você também faz pedidos.
+
+### Cuida do dia
+
+![Dia a dia: a semana, lembretes, compras, notas, combinados e gastos do mês](docs/telas/dia.png)
+
+Escreva como você fala: "gastei 40 no iFood", "põe café na lista", "dentista segunda às 15h". Lembretes, compras, gastos, receitas passo a passo, combinados e a sua agenda do Google, Outlook ou Apple.
+
+### Fala com voz de gente, no seu PC
+
+![Ajustes de voz: seis vozes naturais que falam sem internet](docs/telas/voz.png)
+
+Seis vozes naturais que rodam na sua placa, sem internet e sem conta. Precisam de cerca de 3,6 GB livres de memória de vídeo. Com um jogo aberto, quem fala é a voz do Windows, e a placa fica com o jogo.
+
+<details>
+<summary><b>Mais telas: tema claro e uso da IA</b></summary>
+
+![Tela Ao vivo no tema claro](docs/telas/claro.png)
+
+![Uso da IA: consultas por dia e por modelo, com limite diário](docs/telas/uso.png)
+
+</details>
+
+## O que ele não faz sozinho
+
+- **Pergunta antes** de enviar, publicar, apagar ou instalar.
+- **Recusa** senhas, documentos, cartões, o último passo de uma compra, bancos, telas de login, terminal, gerenciadores de senha, antivírus e jogos.
+- **Não instala driver** e não entra no processo do jogo.
+- **O microfone nasce desligado.** Ligado, o som é examinado no próprio PC e jogado fora.
+
+## Privacidade
+
+Não há conta, anúncio nem coleta de dados. O que ele mede e o que você anota fica no seu computador.
+
+Quando você usa uma IA da internet, vão para ela a sua pergunta e o que for preciso para responder. Com um modelo no próprio PC, não vai nada. O detalhe de cada caso está em [PRIVACY.md](PRIVACY.md), e a divisão de permissões em [SECURITY.md](SECURITY.md).
 
 ## Instalar
 
-Abra o `Cerne.exe` baixado. Ele pergunta quais setores você quer, a pasta e se abre com o Windows. Não pede permissão de administrador e não baixa nada. O que ficar desligado não aparece nem roda, e dá para mudar depois em Ajustes, Setores. Para remover, use a lista de aplicativos do Windows: ele pergunta se guarda os seus dados.
-
-## O agente
-
-Aperte **Ctrl + Shift + Espaço**, diga o que quer e ele faz na tela.
-
-- Pedidos diretos, como abrir, pesquisar, clicar, escrever e usar atalhos, são feitos na hora, sem internet e sem inteligência artificial.
-- Os outros usam a inteligência artificial que você escolher: Google Gemini (tem chave gratuita), OpenRouter, OpenAI, Groq, qualquer serviço no formato da OpenAI, ou um modelo no seu próprio computador. O Cerne baixa o modelo direto da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele da placa quando um jogo abre. Ollama e LM Studio também servem. Dá para deixar uma segunda de reserva. Ele age enquanto a resposta ainda está chegando, em vez de esperar o fim.
-- Um caminho que deu certo fica guardado neste computador. Na próxima vez ele repete sem chamar a inteligência artificial.
-- Mexer no mouse ou apertar uma tecla para tudo na hora.
-- Antes de enviar, publicar, apagar ou instalar, ele pergunta.
-- Ele recusa senhas, documentos, cartões, o último passo de uma compra, bancos, telas de login, terminal, gerenciadores de senha, antivírus e jogos.
-- Programas que não descrevem os próprios botões ao Windows ficam de fora, a não ser que você deixe ele olhar a imagem da janela.
-
-## O que faz
-
-- Mostra se o limite é o processador ou a placa de vídeo, com FPS e tempo de cada quadro.
-- Tem um assistente que reage ao mouse e ao que acontece no computador. Clique nele e ele conta o que percebeu. Tudo sai de medições e registros locais.
-- Conversa por texto, em português: responde sobre o jogo aberto e as horas jogadas, muda o overlay, a luz e as ventoinhas, marca timers e lembretes, guarda notas, lista de compras, gastos e combinados, faz contas e converte medidas. Também soma o mercado e compara preços por quilo, guarda receitas e lê passo a passo, e anota compromissos. São regras fixas: o que ele não entende, ele diz.
-- Conversa por voz, se você quiser: atende pelo nome que você escolher, reconhece a fala no próprio computador com o Vosk e responde com a voz do Windows. O microfone nasce desligado. A precisão em português ainda não foi medida com pessoas.
-- Com uma inteligência artificial, responde perguntas livres, traduz, confere fatos, percebe combinados e resume o dia. Sem ela, o resto continua funcionando. A voz natural e a busca na web precisam da chave do Google Gemini.
-- Faz tarefas sozinho em horários marcados ("todo dia às 8h me diz o tempo", "toda segunda às 9h abre o Gmail") e vigia cotações e páginas ("me avisa quando o dólar passar de 6"). Os horários e a vigia não gastam inteligência artificial. O que usa a tela espera o jogo fechar, e três erros seguidos pausam a tarefa.
-- O caminho que aprendeu para um pedido serve para pedidos parecidos: quem ensinou "pesquisa tênis na loja" não precisa ensinar "pesquisa bota na loja".
-- Organiza pastas por tipo ou por mês. Mostra antes o que vai mover, nunca apaga nem escreve por cima, e desfaz. Também acha arquivos pelo nome, diz o que ocupa espaço e lê txt, md, csv, docx, xlsx e srt.
-- Guarda as conversas antigas neste computador e responde "o que a gente falou sobre X". Veja o que é enviado em [PRIVACY.md](PRIVACY.md).
-- Legenda por cima do jogo o que é dito em outro idioma. A tradução precisa da chave.
-- Mostra na barra de tarefas o modo ativo, as temperaturas e os limites. Com o ponteiro em cima, troca pelos números medidos na hora.
-- Tem 5 cores e 7 formas para o assistente. O ícone e a barra de tarefas acompanham a escolha.
-- Mostra monitores personalizáveis sobre o jogo (itens, posição, tamanho, cores, avisos e atalhos), com uma conclusão em palavras quando algo atrapalha. É uma janela por cima: nada é colocado dentro do jogo. Não aparece em jogos antigos com tela cheia exclusiva.
-- Grava benchmarks com o tempo de cada quadro, compara dois testes e diz se a diferença é maior que o acaso.
-- Conclui, a partir das partidas gravadas, quem segura cada jogo: um limite de FPS, o processador ou a placa. Cada conclusão mostra os números e quantos minutos foram medidos. Sem dados suficientes, ele diz o que falta medir.
-- Mostra e muda os ajustes gráficos do arquivo do próprio jogo, com os nomes que o jogo usa: Battlefield 6, Overwatch, Cyberpunk 2077, Red Dead Redemption 2, Counter-Strike 2, Days Gone e jogos em Unreal. Guarda uma cópia antes e desfaz com um botão. Com o NVIDIA App instalado, mostra também a posição recomendada pela NVIDIA. A gravação foi testada em arquivos de exemplo, ainda não em todos os jogos.
-- Faz um raio-x do computador: taxa da tela, RAM, Resizable BAR, ligação da placa, discos, bateria e ajustes do Windows. Mostra também os programas que mais pesam.
-- Muda 13 ajustes do driver da NVIDIA, por jogo ou para todos. A gravação no driver ainda não foi testada em uso real.
-- Procura o driver mais novo no site da NVIDIA, só quando você pede.
-- Guarda partidas e quedas, e compara antes e depois de cada mudança de driver ou do Windows.
-- Encontra os jogos instalados (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e pastas em qualquer disco), com o ícone de cada um, e abre o jogo por um botão.
-- Conta as horas de cada jogo. Se o número do jogo for outro, você informa as horas e a contagem segue dele.
-- Tem um menu rápido no botão direito da barra de tarefas e do ícone perto do relógio.
-- Permite limitar o clock da placa NVIDIA por jogo.
-- Compara a placa com o normal da própria máquina e avisa quando ela esquenta mais trabalhando menos.
-- No G5 MF: modo de energia, ventoinhas, limite de carga da bateria, termostato do processador e luz do teclado.
-
-## Em quais computadores funciona
-
-| Recurso | G5 MF | Outro PC com NVIDIA | PC sem NVIDIA |
-|---|---|---|---|
-| Jogos, partidas e histórico de quedas | Testado | Deve funcionar | Deve funcionar |
-| FPS e tempo de quadro | Em teste | Deve funcionar | Deve funcionar |
-| Monitores sobre o jogo e benchmark | Em teste | Em teste | Em teste |
-| Temperatura, uso e memória da placa | Testado | Deve funcionar | Deve funcionar com driver recente, sem teste |
-| Consumo, clock e limite da placa | Leitura testada; limite em teste | Deve funcionar | Não |
-| Temperatura do processador | Testada | Se a placa-mãe informar | Se a placa-mãe informar |
-| Termostato do processador | Em teste | Desligado | Desligado |
-| Modo de energia | Do fabricante | Do Windows | Do Windows |
-| Ventoinhas, bateria e teclado | Parcial, veja o detalhe | Desligado | Desligado |
-
-O detalhe e o motivo estão em [docs/COMPATIBILIDADE.md](docs/COMPATIBILIDADE.md). O caminho para outros fabricantes está em [docs/HARDWARE.md](docs/HARDWARE.md).
-
-Precisa de Windows 10 ou 11 de 64 bits. No G5 MF, também do Control Center do fabricante, instalado ao menos uma vez.
-
-## Compilar
-
-Não precisa instalar nada: usa o compilador que já vem com o Windows.
+Ainda não há versão pronta para baixar: o que falta está no [plano de lançamento](docs/LANCAMENTO.md). Por enquanto, compile você mesmo. Não precisa instalar nada, porque ele usa o compilador que já vem com o Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
+Abra o `Cerne.exe` que aparecer na pasta. O arquivo guarda o primeiro nome do projeto. O instalador pergunta quais setores você quer (agente, jogos, computador, luz do teclado e dia a dia), não pede administrador e não baixa nada. O que ficar desligado não aparece nem roda. Para remover, use a lista de aplicativos do Windows.
+
+Precisa de Windows 10 ou 11 de 64 bits.
+
+## Em quais computadores funciona
+
+| Recurso | G5 MF | Outro PC com NVIDIA | PC sem NVIDIA |
+|---|---|---|---|
+| Agente, conversa, tarefas e dia a dia | Em teste | Deve funcionar | Deve funcionar |
+| Jogos, partidas e histórico de quedas | Testado | Deve funcionar | Deve funcionar |
+| FPS e tempo de quadro | Em teste | Deve funcionar | Deve funcionar |
+| Overlay e benchmark | Em teste | Em teste | Em teste |
+| Temperatura, uso e memória da placa | Testado | Deve funcionar | Deve funcionar com driver recente, sem teste |
+| Consumo, clock e limite da placa | Leitura testada, limite em teste | Deve funcionar | Não |
+| Temperatura do processador | Testada | Se a placa-mãe informar | Se a placa-mãe informar |
+| Termostato do processador | Em teste | Desligado | Desligado |
+| Modo de energia | Do fabricante | Do Windows | Do Windows |
+| Ventoinhas, bateria e luz do teclado | Parcial | Desligado | Desligado |
+
+Comando de firmware só vai para modelo testado, porque o mesmo número pode significar outra coisa em outra placa. O motivo de cada linha está em [docs/COMPATIBILIDADE.md](docs/COMPATIBILIDADE.md), e o caminho para outros fabricantes, em [docs/HARDWARE.md](docs/HARDWARE.md).
+
+**Tem outro computador?** Um [relato de compatibilidade](../../issues/new/choose) é a ajuda que mais faz falta.
+
+## Situação
+
+O que ainda não foi conferido em uso real:
+
+- O agente nas telas do dia a dia. Até aqui, só em telas de exemplo.
+- As IAs da internet além do Gemini, Telegram e Discord. Foram testados contra servidores simulados.
+- O painel em um celular de verdade. Foi testado em um navegador com o tamanho de um celular.
+- Os ajustes do driver da NVIDIA, e os arquivos de todos os jogos.
+- Placas AMD e Intel dedicadas.
+- O reconhecimento de voz em português, com pessoas.
+
+Modelos pequenos no próprio PC respondem rápido, mas erram mais. Criar imagens usa a API paga do Google, e ele mostra o preço antes.
+
 ## Antivírus
 
-O Kaspersky já marcou o Cerne como suspeito pela análise de comportamento. O programa ainda não tem assinatura digital, lê sensores e o histórico de jogos, e fica aberto em segundo plano.
+O Kaspersky já marcou o programa como suspeito pela análise de comportamento. Ele ainda não tem assinatura digital, lê sensores e o histórico de jogos, e fica aberto em segundo plano.
 
-Baixe só pela página de versões deste repositório e confira o código SHA-256. Se o seu antivírus reclamar, não desligue a proteção: abra um relato aqui com o nome do alerta.
+Se o seu antivírus reclamar, não desligue a proteção: abra um relato com o nome do alerta.
 
-## Privacidade e segurança
+## Apoiar
 
-O Cerne não envia nada do que mede. Só acessa a internet quando você pede: um driver novo, a previsão do tempo ou uma cotação. Veja [PRIVACY.md](PRIVACY.md) e [SECURITY.md](SECURITY.md).
+O Box Box é gratuito e vai continuar assim. Se ele ajudou você:
 
-## Aviso
-
-O Cerne muda limites de energia e de clock. É oferecido sem garantia. Não tem ligação com Gigabyte, Clevo, NVIDIA, Intel ou qualquer outra marca citada.
+<a href="https://buymeacoffee.com/vess"><b>☕ Pagar um café</b></a>
 
 ## Licença
 
 [GPL-3.0](LICENSE). O que pertence a terceiros está em [TERCEIROS.md](TERCEIROS.md).
+
+Ele muda limites de energia e de clock e é oferecido sem garantia. Não tem ligação com Gigabyte, Clevo, NVIDIA, Intel, AMD ou qualquer outra marca citada.

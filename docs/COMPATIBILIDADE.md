@@ -2,7 +2,7 @@
 
 Regra do projeto: **comando de firmware só vai para modelo testado.** O mesmo número pode significar outra coisa em uma placa parecida. No G5 MF, por exemplo, um dos valores do comando de ventoinha deixa as ventoinhas mais lentas com o processador a 95 °C.
 
-A lista fica em `Machine.Tested`, em `src/Engine.cs`, e compara fabricante e modelo gravados na BIOS. Fora dela, o Cerne nem carrega a biblioteca do fabricante, e a tela troca os controles que não valem por uma explicação.
+A lista fica em `Machine.Tested`, em `src/Engine.cs`, e compara fabricante e modelo gravados na BIOS. Fora dela, o Box Box nem carrega a biblioteca do fabricante, e a tela troca os controles que não valem por uma explicação.
 
 **O que foi conferido de verdade:** só um computador, o G5 MF. As leituras para AMD, Intel e computador de mesa foram escritas com funções do próprio Windows e conferidas nesta máquina contra o `nvidia-smi`, mas ainda não rodaram em uma placa AMD ou Intel dedicada.
 

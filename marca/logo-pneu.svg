@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-256 -256 512 512" role="img" aria-label="Box Box">
+<title>Box Box</title>
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34353B"/><stop offset="1" stop-color="#1D1E22"/></linearGradient></defs>
+<circle r="250" fill="url(#b)"/>
+<path class="faixa" d="M106.5 -170.5A201 201 0 0 1 106.5 170.5M-106.5 170.5A201 201 0 0 1 -106.5 -170.5" fill="none" stroke="#FFD500" stroke-width="40"/>
+<g class="olhos" fill="#FFF"><rect class="olho" x="-101" y="-67" width="66" height="130" rx="33"/><rect class="olho" x="35" y="-67" width="66" height="130" rx="33"/></g>
+</svg>

@@ -1,6 +1,6 @@
 # Plano de lançamento
 
-Objetivo: distribuir o Cerne de graça, sem estragar o computador de ninguém e sem depender de o usuário desligar o antivírus.
+Objetivo: distribuir o Box Box de graça, sem estragar o computador de ninguém e sem depender de o usuário desligar o antivírus.
 
 **Situação:** o código é público desde dezembro de 2026. Ainda não há versão pronta para baixar: falta cumprir a lista abaixo.
 
@@ -12,7 +12,7 @@ O GitHub Actions compila e testa cada mudança. Os testes foram escritos no G5 M
 
 | Item | Por quê |
 |---|---|
-| Instalar e desinstalar em uso real | O instalador e o desinstalador existem e passam nos testes em pasta e registro de teste. Falta usar os dois em um computador que nunca teve o Cerne |
+| Instalar e desinstalar em uso real | O instalador e o desinstalador existem e passam nos testes em pasta e registro de teste. Falta usar os dois em um computador que nunca teve o Box Box |
 | Teste do FPS, da bateria, das ventoinhas e do modo estabilidade | Ainda não conferidos na versão instalada |
 | Teto de clock por processador | O valor no código é do i5-12500H |
 | Leitura de placa AMD e Intel | Hoje só NVIDIA |
@@ -23,7 +23,7 @@ O GitHub Actions compila e testa cada mudança. Os testes foram escritos no G5 M
 
 De 5 a 10 pessoas, com pelo menos um notebook de outra marca, um computador de mesa e um PC sem NVIDIA. Cada uma preenche o relato de compatibilidade.
 
-**Pronto quando:** duas semanas sem queda causada pelo Cerne e com a desinstalação deixando o Windows como estava.
+**Pronto quando:** duas semanas sem queda causada pelo Box Box e com a desinstalação deixando o Windows como estava.
 
 ## 4. Primeira versão
 
@@ -45,7 +45,7 @@ O que não fazer: criar exceção sozinho, embaralhar o código, ou mudar o prog
 ## Decisões tomadas até alguém dizer o contrário
 
 - **Licença GPL-3.0:** quem distribuir uma versão modificada precisa abrir o código dela. Vender não é proibido.
-- **Biblioteca do fabricante fica fora do pacote:** o Cerne usa a cópia que já está no computador.
+- **Biblioteca do fabricante fica fora do pacote:** o Box Box usa a cópia que já está no computador.
 
 ## Fontes
 

@@ -2,7 +2,7 @@
 
 **Relatar um problema:** use "Report a vulnerability", na aba Security deste repositório. Não abra um relato público.
 
-## Como o Cerne é dividido
+## Como o Box Box é dividido
 
 - O programa comum roda sem privilégio de administrador.
 - Uma parte pequena roda como administrador, em `C:\Program Files\Cerne`, que programas comuns não conseguem alterar. Ela aceita só números dentro de limites fixos: clock e ajuste de tensão da placa, e contagem de FPS.
