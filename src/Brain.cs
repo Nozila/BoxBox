@@ -33,7 +33,7 @@ namespace Cerne
         static bool Has(string all, params string[] any) { foreach (string s in any) if (all.Contains(" " + s + " ")) return true; return false; }
         static string Count(int n, string one, string many) { return n + " " + (n == 1 ? one : many); }
         /// Cuts the beginning of a sentence, word by word, when it matches. null when it does not.
-        static string After(string text, string pattern) { List<Word> t = Talk.Read(text); string all = ""; List<int> ends = new List<int>(); foreach (Word w in t) { all += w.N + " "; ends.Add(all.Length); } Match m = Regex.Match(all, "^(?:" + pattern + ") "); if (!m.Success) return null; int skip = ends.FindIndex(delegate(int e) { return e >= m.Length; }) + 1; return Talk.Join(t, skip, t.Count).Trim(' ', ',', '?'); }
+        internal static string After(string text, string pattern) { List<Word> t = Talk.Read(text); string all = ""; List<int> ends = new List<int>(); foreach (Word w in t) { all += w.N + " "; ends.Add(all.Length); } Match m = Regex.Match(all, "^(?:" + pattern + ") "); if (!m.Success) return null; int skip = ends.FindIndex(delegate(int e) { return e >= m.Length; }) + 1; return Talk.Join(t, skip, t.Count).Trim(' ', ',', '?'); }
 
         public static Reply Answer(string text, Diary d, Around a)
         {

@@ -66,6 +66,36 @@ namespace Cerne
             }
             throw last;
         }
+        /// The answer as it is being written, line by line, for the agent to act on each line at once. False when it was told to stop.
+        internal static bool Stream(string system, List<object> input, Action<string> line, Func<bool> stop)
+        {
+            AiError last = new AiError(-2); foreach (string m in Quick)
+            {
+                bool began = false; string k = Key(); if (string.IsNullOrEmpty(k)) throw new AiError(-1); try
+                {
+                    ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Home + "interactions"); q.Timeout = 20000; q.ReadWriteTimeout = 20000; q.UserAgent = "Mozilla/5.0"; q.Headers["x-goog-api-key"] = k; q.Headers["Api-Revision"] = "2026-05-20"; q.AllowAutoRedirect = false; q.ServicePoint.Expect100Continue = false; q.ServicePoint.UseNagleAlgorithm = false; q.Method = "POST"; q.ContentType = "application/json";
+                    byte[] b = Encoding.UTF8.GetBytes(Js().Serialize(Map("model", m, "store", false, "stream", true, "system_instruction", system, "input", input.ToArray(), "generation_config", Map("max_output_tokens", 1500, "thinking_level", m == "gemini-3.8-flash" ? "low" : "minimal")))); q.ContentLength = b.Length; using (Stream w = q.GetRequestStream()) w.Write(b, 0, b.Length);
+                    using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { Lines l = new Lines(delegate(string x) { began = true; line(x); }); string s; while ((s = t.ReadLine()) != null) { if (stop()) { q.Abort(); return false; } if (!l.Take(s)) break; } l.End(); return true; }
+                }
+                catch (WebException e) { if (stop()) return false; HttpWebResponse r = e.Response as HttpWebResponse; int c = r != null ? (int)r.StatusCode : e.Status == WebExceptionStatus.Timeout ? -3 : 0; if (r != null) { if (c == 400) try { using (StreamReader t = new StreamReader(r.GetResponseStream())) if (t.ReadToEnd().Contains("API_KEY_INVALID")) c = 401; } catch (IOException) { } r.Close(); } last = new AiError(c); }
+                catch (IOException) { if (stop()) return false; last = new AiError(0); } catch (AiError e) { last = e; } if (began) throw last; if (last.Code != 404 && last.Code != 400 && last.Code != 429 && last.Code < 500 && last.Code != -2) throw last;
+            }
+            throw last;
+        }
+        /// Puts the pieces of the stream back into lines.
+        internal sealed class Lines
+        {
+            readonly Action<string> to; readonly StringBuilder part = new StringBuilder(); public Lines(Action<string> line) { to = line; }
+            /// False when there is nothing more to come.
+            public bool Take(string s)
+            {
+                if (!s.StartsWith("data:")) return true; s = s.Substring(5).Trim(); if (s == "[DONE]") return false; object d; try { d = Js().DeserializeObject(s); } catch (ArgumentException) { return true; } catch (InvalidOperationException) { return true; } string kind = Get(d, "event_type") as string; if (kind == "error") throw new AiError(500); if (kind == "interaction.completed") return false; object x = Get(d, "delta"); if (kind != "step.delta" || Get(x, "type") as string != "text") return true;
+                foreach (char c in Get(x, "text") as string ?? "") if (c == '\n') Flush(); else if (c != '\r') part.Append(c); return true;
+            }
+            void Flush() { string s = part.ToString().Trim(); part.Length = 0; if (s != "") to(s); } public void End() { Flush(); }
+        }
+        /// Opens the way to the service while the user is still typing. Carries nothing but the key.
+        internal static void Warm() { try { Send(Home + "models/" + Quick[0], null, 6000); } catch (AiError) { } }
         internal static string Said(Dictionary<string, object> r) { StringBuilder b = new StringBuilder(); foreach (object s in List(Get(r, "steps"))) if (Get(s, "type") as string == "model_output") foreach (object c in List(Get(s, "content"))) if (Get(c, "type") as string == "text") b.Append(Get(c, "text") as string); return b.ToString().Trim(); }
         /// The pages Google itself cited, not the ones the model may have written.
         internal static List<string[]> Sources(Dictionary<string, object> r) { List<string[]> l = new List<string[]>(); foreach (object s in List(Get(r, "steps"))) foreach (object c in List(Get(s, "content"))) foreach (object a in List(Get(c, "annotations"))) { string u = Get(a, "url") as string, t = Get(a, "title") as string; if (u == null || Get(a, "type") as string != "url_citation") continue; if (string.IsNullOrEmpty(t)) t = Host(u); if (!l.Exists(delegate(string[] x) { return x[0] == t; })) l.Add(new string[] { t, u }); } return l; }

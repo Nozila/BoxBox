@@ -16,8 +16,18 @@ public static class Shader {
   public static byte[] Compile(byte[] s) { IntPtr c, e; if (D3DCompile(s, (IntPtr)s.Length, "Glass", IntPtr.Zero, IntPtr.Zero, "main", "ps_2_0", 0x8000, 0, out c, out e) != 0) throw new Exception(System.Text.Encoding.ASCII.GetString(Bytes(e))); return Bytes(c); }
 }
 '@ }
+# Windows describes its own interface for reading the screen inside UIAutomationCore.dll. This turns the description into something the compiler reads; it goes inside the program.
+if (-not ('Describe' -as [type])) { Add-Type @'
+using System; using System.Reflection; using System.Reflection.Emit; using System.Runtime.InteropServices; using System.Runtime.InteropServices.ComTypes;
+public class Describe : ITypeLibImporterNotifySink {
+  [DllImport("oleaut32", CharSet = CharSet.Unicode, PreserveSig = false)] static extern void LoadTypeLibEx(string f, int k, out ITypeLib t);
+  public void ReportEvent(ImporterEventKind k, int c, string m) { } public Assembly ResolveRef(object o) { return null; }
+  public static void Make(string from, string folder, string to) { ITypeLib t; LoadTypeLibEx(from, 2, out t); string was = Environment.CurrentDirectory; Environment.CurrentDirectory = folder; try { AssemblyBuilder a = new TypeLibConverter().ConvertTypeLibToAssembly(t, to, TypeLibImporterFlags.SafeArrayAsSystemArray, new Describe(), null, null, "Uia", null); a.Save(to); } finally { Environment.CurrentDirectory = was; } }
+}
+'@ }
+$uia = Join-Path ([IO.Path]::GetTempPath()) "cerne-uia-$PID.dll"; [Describe]::Make("$env:WINDIR\System32\UIAutomationCore.dll", [IO.Path]::GetTempPath(), "cerne-uia-$PID.dll")
 $shader = Join-Path ([IO.Path]::GetTempPath()) "cerne-$PID.ps"; [IO.File]::WriteAllBytes($shader, [Shader]::Compile([IO.File]::ReadAllBytes("$src\Glass.hlsl")))
 & (Join-Path $fw 'csc.exe') /nologo /codepage:65001 /optimize+ /platform:x64 /target:winexe /warn:4 "/win32manifest:$src\app.manifest" $icon `
-    "/out:$PSScriptRoot\Cerne.exe" "/resource:$src\Main.xaml,Main.xaml" "/resource:$shader,Glass.ps" "/resource:$src\cerne.ico,cerne.ico" $refs "$src\Engine.cs" "$src\Library.cs" "$src\Power.cs" "$src\Memory.cs" "$src\Diagnosis.cs" "$src\Forecast.cs" "$src\Mind.cs" "$src\Talk.cs" "$src\Diary.cs" "$src\Market.cs" "$src\Cook.cs" "$src\Ear.cs" "$src\Ai.cs" "$src\Kit.cs" "$src\Brain.cs" "$src\Skills.cs" "$src\Voice.cs" "$src\TalkPage.cs" "$src\AssistPage.cs" "$src\Form.cs" "$src\Gauges.cs" "$src\Bench.cs" "$src\Hud.cs" "$src\Overlay.cs" "$src\Nvidia.cs" "$src\Graphics.cs" "$src\Dials.cs" "$src\Stage.cs" "$src\Menu.cs" "$src\Art.cs" "$src\Analyst.cs" "$src\Checkup.cs" "$src\Charts.cs" "$src\Pages.cs" "$src\Plan.cs" "$src\Sensors.cs" "$src\Adapter.cs" "$src\Installed.cs" "$src\Elsewhere.cs" "$src\Monitor.cs" "$src\Gpu.cs" "$src\Tests.cs" "$src\TestsTalk.cs" "$src\Glass.cs" "$src\Views.cs" "$src\Face.cs" "$src\App.cs" "$src\Strip.cs" "$src\Host.cs"
-$failed = $LASTEXITCODE; Remove-Item $shader
+    "/out:$PSScriptRoot\Cerne.exe" "/resource:$src\Main.xaml,Main.xaml" "/link:$uia" "/resource:$shader,Glass.ps" "/resource:$src\cerne.ico,cerne.ico" $refs "$src\Engine.cs" "$src\Library.cs" "$src\Power.cs" "$src\Memory.cs" "$src\Diagnosis.cs" "$src\Forecast.cs" "$src\Mind.cs" "$src\Talk.cs" "$src\Diary.cs" "$src\Market.cs" "$src\Cook.cs" "$src\Ear.cs" "$src\Ai.cs" "$src\Kit.cs" "$src\Brain.cs" "$src\Skills.cs" "$src\Voice.cs" "$src\Agent.cs" "$src\Hands.cs" "$src\TalkPage.cs" "$src\AssistPage.cs" "$src\Form.cs" "$src\Gauges.cs" "$src\Bench.cs" "$src\Hud.cs" "$src\Overlay.cs" "$src\Nvidia.cs" "$src\Graphics.cs" "$src\Dials.cs" "$src\Stage.cs" "$src\Menu.cs" "$src\Art.cs" "$src\Analyst.cs" "$src\Checkup.cs" "$src\Charts.cs" "$src\Pages.cs" "$src\Plan.cs" "$src\Sensors.cs" "$src\Adapter.cs" "$src\Installed.cs" "$src\Elsewhere.cs" "$src\Monitor.cs" "$src\Gpu.cs" "$src\Tests.cs" "$src\TestsTalk.cs" "$src\Glass.cs" "$src\Views.cs" "$src\Face.cs" "$src\App.cs" "$src\Strip.cs" "$src\Host.cs"
+$failed = $LASTEXITCODE; Remove-Item $shader, $uia
 if ($failed) { throw 'A compilação falhou.' }
