@@ -17,6 +17,13 @@ jobs:
           $p = Start-Process .\Cerne.exe -ArgumentList '--test','relatorio.txt' -PassThru -Wait
           Get-Content relatorio.txt -Encoding UTF8
           exit $p.ExitCode
+      - name: Rede e página do celular
+        shell: powershell
+        run: |
+          node carteiro\teste-nuvem.mjs; if ($LASTEXITCODE) { exit 1 }
+          node carteiro\teste-rede.mjs .\Cerne.exe; if ($LASTEXITCODE) { exit 1 }
+          Start-Process .\Cerne.exe -ArgumentList '--painel','pagina-nova' -Wait
+          foreach ($f in Get-ChildItem pagina-nova -File | Where-Object { $_.Extension -ne '.png' -and $_.Name -ne 'SHA256SUMS.txt' }) { if ((Get-FileHash $f.FullName).Hash -ne (Get-FileHash "carteiro\pagina\$($f.Name)").Hash) { "Desatualizado: carteiro/pagina/$($f.Name)"; exit 1 } }
       - name: Leituras em um computador sem NVIDIA
         shell: powershell
         continue-on-error: true

@@ -352,6 +352,7 @@ namespace Cerne
             if (mode == "--test" && args.Length >= 2) return RunTests(args[1], args.Length > 2 ? int.Parse(args[2]) : 0);
             if (mode == "--shot" && args.Length == 4) return RunShot(args[1], args[2], args[3]);
             if (mode == "--probe" && args.Length == 2) return Probe(args[1]);
+            if (mode == "--painel" && args.Length == 2) return Board.Export(Path.GetFullPath(args[1]));
             if (mode == "--prepare") { try { return Setup.Prepare(args.Length > 1 ? args[1] : null); } catch (Exception) { return 4; } }
             if (mode == "--gpu") return GpuHelper.Run();
             if (mode == "--load" && args.Length == 2) { int wrong; using (GpuLink l = new GpuLink(args[1], false)) return Load.Run("NVIDIA", 262144, l, 0, out wrong); }

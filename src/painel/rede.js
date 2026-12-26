@@ -72,5 +72,8 @@ globalThis.Rede = (() => {
     }
     drop(e) { for (const x of this.waits.values()) x.bad(e); this.waits.clear(); const w = this.socket; this.tunnel = this.socket = null; if (w) w.close(); }
   }
-  return { Line, Greeting, Tunnel, invitation, fresh, address, short, long, join, sha };
+  // The keys of this phone stay in the browser, which does not let even this page read the private one.
+  const store = (mode, act) => new Promise((good, bad) => { const r = indexedDB.open('box', 1); r.onupgradeneeded = () => r.result.createObjectStore('eu'); r.onerror = () => bad(r.error); r.onsuccess = () => { const t = r.result.transaction('eu', mode), q = act(t.objectStore('eu')); t.oncomplete = () => { r.result.close(); good(q.result); }; t.onerror = t.onabort = () => { r.result.close(); bad(t.error); }; }; });
+  const kept = () => store('readonly', s => s.get('eu')), keep = o => store('readwrite', s => s.put(o, 'eu')), forget = () => store('readwrite', s => s.delete('eu'));
+  return { Line, Greeting, Tunnel, kept, keep, forget, invitation, fresh, address, short, long, join, sha };
 })();

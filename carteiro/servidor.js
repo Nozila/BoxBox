@@ -5,14 +5,14 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Fio } from './fio.js';
-import { AWAY, MOST, PHONES, ask, card, pack, place, unpack, why } from './regras.js';
+import { AWAY, HOOK, MOST, PHONES, ask, card, hook, letter, pack, place, reply, unpack, why } from './regras.js';
 
 const KIND = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 export function carteiro({ pagina = null, porIp = 40, atras = false } = {}) {
   const boxes = new Map(), from = new Map(), root = pagina && resolve(pagina);
   const web = createServer(async (q, r) => {
     const say = (code, kind, body) => { r.writeHead(code, { 'Content-Type': kind, 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-cache', 'Strict-Transport-Security': 'max-age=31536000' }); r.end(q.method === 'HEAD' ? undefined : body); };
-    if (q.method !== 'GET' && q.method !== 'HEAD') return say(405, 'text/plain', ''); let path; try { path = decodeURIComponent(new URL(q.url, 'http://x').pathname); } catch { return say(400, 'text/plain', ''); } if (path === '/vivo') return say(200, 'text/plain', 'ok'); if (!root) return say(path === '/' ? 200 : 404, 'text/plain; charset=utf-8', path === '/' ? 'Carteiro do Box Box. Entrego pacotes que não consigo abrir.' : '');
+    const g = hook(q.url.split('?')[0]); if (g) return deliver(g, q, say); if (q.method !== 'GET' && q.method !== 'HEAD') return say(405, 'text/plain', ''); let path; try { path = decodeURIComponent(new URL(q.url, 'http://x').pathname); } catch { return say(400, 'text/plain', ''); } if (path === '/vivo') return say(200, 'text/plain', 'ok'); if (!root) return say(path === '/' ? 200 : 404, 'text/plain; charset=utf-8', path === '/' ? 'Carteiro do Box Box. Entrego pacotes que não consigo abrir.' : '');
     const f = resolve(join(root, path === '/' ? 'index.html' : path)); if (!f.startsWith(root + sep) || !KIND[extname(f)]) return say(404, 'text/plain', ''); try { say(200, KIND[extname(f)], await readFile(f)); } catch { say(404, 'text/plain', ''); }
   });
   const lines = new Set(); web.fim = () => { for (const s of lines) s.destroy(); };
@@ -21,12 +21,16 @@ export function carteiro({ pagina = null, porIp = 40, atras = false } = {}) {
     s.on('error', () => { }); const no = code => s.end('HTTP/1.1 ' + code + ' No\r\nConnection: close\r\n\r\n'), p = place(q.url.split('?')[0]); if (!p) return no(404); const ip = (atras && q.headers['x-forwarded-for'] || '').split(',').pop().trim() || s.remoteAddress, n = from.get(ip) || 0; if (n >= porIp) return no(429); const f = Fio.accept(q, s, head, MOST); if (!f) return no(400); from.set(ip, n + 1);
     const left = () => { const k = from.get(ip) - 1; k ? from.set(ip, k) : from.delete(ip); }; p.who === 'pc' ? computer(f, p.box, left) : phone(f, p.box, left);
   });
+  async function deliver(g, q, say) {
+    const b = boxes.get(g.box); if (!b) return say(503, 'text/plain', ''); if (b.letters.size >= 16) return say(429, 'text/plain', ''); const parts = []; let n = 0; try { for await (const d of q) { n += d.length; if (n > HOOK) return say(413, 'text/plain', ''); parts.push(d); } } catch { return; }
+    const id = b.next++ >>> 0, r = await new Promise(done => { b.letters.set(id, done); setTimeout(() => done(null), 12000).unref(); b.f.send(pack(id, 4, letter(g.to, q.method, q.url.split('?')[1] || '', n => q.headers[n], Buffer.concat(parts)))); }); b.letters.delete(id); if (!r) return say(504, 'text/plain', ''); say(r.status, 'text/plain; charset=utf-8', r.text);
+  }
   function computer(f, box, left) {
     const asked = ask(); let b = null, trying = false; const late = setTimeout(() => f.close(4408), 10000); f.send(JSON.stringify({ ask: asked })); f.onclose = () => { clearTimeout(late); left(); if (b && boxes.get(box) === b) { boxes.delete(box); for (const x of b.phones.values()) x.close(AWAY); } };
     f.onmessage = async m => {
       if (m === 'ping') return f.send('pong');
-      if (!b) { if (trying || typeof m !== 'string') return f.close(4400); trying = true; const c = await card(box, asked, m); if (f.over) return; if (!c) return f.close(4401); clearTimeout(late); const old = boxes.get(box); b = { f, card: c, phones: new Map(), next: 1 }; boxes.set(box, b); if (old) { for (const x of old.phones.values()) x.close(AWAY); old.f.close(4409); } return f.send('{"ok":1}'); }
-      if (typeof m === 'string') return f.close(4400); const u = unpack(m), x = u && b.phones.get(u.id); if (!x) return; if (u.what === 2) x.send(u.body); else if (u.what === 3) { b.phones.delete(u.id); x.close(why(u.body)); }
+      if (!b) { if (trying || typeof m !== 'string') return f.close(4400); trying = true; const c = await card(box, asked, m); if (f.over) return; if (!c) return f.close(4401); clearTimeout(late); const old = boxes.get(box); b = { f, card: c, phones: new Map(), letters: new Map(), next: 1 }; boxes.set(box, b); if (old) { for (const x of old.phones.values()) x.close(AWAY); old.f.close(4409); } return f.send('{"ok":1}'); }
+      if (typeof m === 'string') return f.close(4400); const u = unpack(m); if (u && u.what === 4) { b.letters.get(u.id)?.(reply(u.body)); return; } const x = u && b.phones.get(u.id); if (!x) return; if (u.what === 2) x.send(u.body); else if (u.what === 3) { b.phones.delete(u.id); x.close(why(u.body)); }
     };
   }
   function phone(f, box, left) {

@@ -1,3 +1,5 @@
 * text=auto
 *.ico binary
 *.wav binary
+src/painel/* -text
+carteiro/** -text

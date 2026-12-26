@@ -1,0 +1,9 @@
+{
+  "name": "carteiro",
+  "main": "cloudflare.js",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./pagina", "binding": "PAGINA", "run_worker_first": true },
+  "durable_objects": { "bindings": [{ "name": "CAIXA", "class_name": "Caixa" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Caixa"] }],
+  "observability": { "enabled": false }
+}

@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Box Box</title>
+<meta name="box" content="rede">
 <meta name="theme-color" content="#0F1012" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F4F4F1" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Box Box">
-<link rel="manifest" href="/app.webmanifest">
-<link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="icon" type="image/png" href="/icon-96.png">
-<link rel="stylesheet" href="/app.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-96.png">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div id="app" hidden>
-  <header><img src="/icon-192.png" alt="" width="34" height="34"><h1 id="title">Conversa</h1><p id="link" role="status"></p></header>
+  <header><img src="icon-192.png" alt="" width="34" height="34"><h1 id="title">Conversa</h1><p id="link" role="status"></p></header>
   <main>
     <section id="talk" class="page">
       <div id="lines" aria-live="polite"></div>
@@ -35,11 +36,12 @@
 </div>
 <div id="pair" hidden>
   <form>
-    <img src="/icon-192.png" alt="" width="84" height="84">
+    <img src="icon-192.png" alt="" width="84" height="84">
     <h1>Box Box</h1>
     <p id="how">Digite o código que aparece no computador, em Ajustes, Conexões.</p>
     <input id="code" inputmode="text" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false" maxlength="9" placeholder="ABCD-2345" aria-label="Código">
     <button>Entrar</button>
+    <button type="button" id="copy" class="act" hidden>Copiar o convite</button>
     <p id="bad" role="alert"></p>
   </form>
 </div>
@@ -47,6 +49,7 @@
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetname" hidden><i></i><h2 id="sheetname"></h2><div id="picks"></div></div>
 <div id="view" role="dialog" aria-modal="true" aria-label="Tela do computador" hidden><img alt="Tela do computador"><div><button data-do="again">Atualizar</button><button data-do="close">Fechar</button></div></div>
 <p id="toast" role="status" hidden></p>
-<script src="/app.js"></script>
+<script src="rede.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

@@ -114,6 +114,7 @@ nav button[aria-current] svg{background:var(--accent);color:var(--on)}
 #pair h1{font-size:28px}
 #pair p{color:var(--soft);text-wrap:balance}
 #pair input{width:100%;height:62px;text-align:center;font-size:26px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+#pair input.long{height:52px;font-size:16px;font-weight:500;letter-spacing:0;text-transform:none;border-radius:16px;padding:0 16px}
 #pair input::placeholder{color:var(--soft);opacity:.45}
 #pair button{width:100%;height:54px;border-radius:27px;background:var(--accent);color:var(--on);font-weight:650}
 #pair #bad{color:var(--bad);min-height:22px}
