@@ -69,6 +69,12 @@ namespace Cerne
             using (RegistryKey k = Registry.CurrentUser.CreateSubKey(Root + Listed)) { k.SetValue("DisplayName", "Cerne"); k.SetValue("DisplayVersion", Number(exe)); k.SetValue("Publisher", "Nozila"); k.SetValue("DisplayIcon", exe); k.SetValue("InstallLocation", folder); k.SetValue("UninstallString", "\"" + exe + "\" --uninstall"); k.SetValue("URLInfoAbout", "https://github.com/Nozila/cerne"); k.SetValue("EstimatedSize", (int)(new FileInfo(exe).Length / 1024), RegistryValueKind.DWord); k.SetValue("NoModify", 1, RegistryValueKind.DWord); k.SetValue("NoRepair", 1, RegistryValueKind.DWord); }
             if (shortcut) try { Icons.Point(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Cerne.lnk"), exe, "Agente, jogos e controle do computador", exe); } catch (Exception) { } // without it the program still opens from its folder
         }
+        /// A copy updated by hand, or from before there was an installer, still has to be in the list of programs with the right version.
+        internal static void Keep(string exe)
+        {
+            string folder = Path.GetDirectoryName(exe); if (!string.Equals(folder, Found(), StringComparison.OrdinalIgnoreCase)) return;
+            try { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(Root + Listed)) if (k != null && k.GetValue("DisplayVersion") as string == Number(exe)) return; Register(folder, Startup, false); } catch (UnauthorizedAccessException) { } catch (System.Security.SecurityException) { } catch (IOException) { }
+        }
         public static bool Startup { get { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(Root + Run)) return k != null && k.GetValue("Cerne") != null; } }
 
         /// Takes out the files. keep: matches, conversation and settings stay for another time. The key of the AI never stays. Returns what could not be deleted.

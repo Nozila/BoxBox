@@ -367,6 +367,7 @@ namespace Cerne
             if (mode == "--quit") return 0;
             Application.EnableVisualStyles(); SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             Inherit(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
+            Install.Keep(Install.Self);
             Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "cerne.json"), mode != "--tray", show, leave);
             Application.Run(); GC.KeepAlive(host); GC.KeepAlive(one); return 0;
         }
