@@ -167,6 +167,12 @@ namespace Cerne
                 bool mine = false; try { try { mine = m.WaitOne(15000); } catch (AbandonedMutexException) { mine = true; } if (!mine) return false; if (h.Voice == "real" && Mouth.Say(text, h)) return true; if (Stop) return true; if (h.Voice == "gemini" && Ai.Ready) try { Play(Ai.Speak(text, h.Speaker ?? Ai.Speakers[0], 9000), h.Volume); return true; } catch (AiError) { } return Local(text, h); } finally { if (mine) m.ReleaseMutex(); }
             }
         }
+        /// The voice of Windows into numbers instead of into the air. null when there is none.
+        internal static short[] Record(string text, int hertz)
+        {
+            object token = Token(); if (token == null) return null; try { object v = Activator.CreateInstance(Type.GetTypeFromProgID("SAPI.SpVoice")), m = Activator.CreateInstance(Type.GetTypeFromProgID("SAPI.SpMemoryStream")), f = Get(m, "Format"); Set(f, "Type", 38); Set(m, "Format", f); Set(v, "Voice", token); Set(v, "AllowAudioOutputFormatChangesOnNextSet", false); o_(v, m); Call(v, "Speak", text, 0); byte[] b = Get(m, "GetData") as byte[]; if (b == null) b = Call(m, "GetData") as byte[]; Marshal.FinalReleaseComObject(v); if (b == null || b.Length < 1000) return null; short[] s = new short[b.Length / 2]; Buffer.BlockCopy(b, 0, s, 0, s.Length * 2); return Film.Stretch(s, 48000); } catch (TargetInvocationException) { return null; } catch (COMException) { return null; }
+        }
+        static void o_(object v, object m) { v.GetType().InvokeMember("AudioOutputStream", BindingFlags.PutRefDispProperty, null, v, new object[] { m }); }
         static bool Local(string text, Habits h)
         {
             object token = Token(); if (token == null) return false; try { object v = Activator.CreateInstance(Type.GetTypeFromProgID("SAPI.SpVoice")); Set(v, "Voice", token); Set(v, "Rate", h.Rate); Set(v, "Volume", h.Volume); Call(v, "Speak", text, 1); while (!(bool)Call(v, "WaitUntilDone", 100)) if (Stop) { Call(v, "Speak", "", 3); break; } Marshal.FinalReleaseComObject(v); return true; } catch (TargetInvocationException) { return false; } catch (COMException) { return false; }

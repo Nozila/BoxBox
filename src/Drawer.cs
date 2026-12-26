@@ -93,7 +93,7 @@ namespace Cerne
             else { List<FileInfo> l = Find(name, 5000, out whole); l.RemoveAll(delegate(FileInfo x) { return !Talk.In(x.Extension.TrimStart('.').ToLowerInvariant(), Texts); }); if (l.Count == 0) return "Não achei um documento de texto com esse nome."; f = l[0]; }
             string e = f.Extension.TrimStart('.').ToLowerInvariant(); if (!Talk.In(e, Texts)) return "Ainda não leio arquivos ." + e + ". " + Papers.No; if (Regex.IsMatch(Talk.Plain(f.Name), @"senha|password|recovery|seed|carteira|wallet|\bchave|secret|credencia")) return "Esse arquivo parece guardar senhas ou chaves, então não leio."; try { string s = Papers.Read(f.FullName, most); return f.Name + "\n" + (s == "" ? "(sem texto)" : s); } catch (IOException) { return "O arquivo está em uso por outro programa."; } catch (UnauthorizedAccessException) { return "O Windows não deixou abrir esse arquivo."; } catch (InvalidDataException) { return "O arquivo está danificado."; } catch (System.Xml.XmlException) { return "O arquivo está danificado."; }
         }
-        const string Texts = Papers.Texts + " " + Papers.Pictures;
+        const string Texts = Papers.Texts + " " + Papers.Pictures + " " + Film.Kinds;
 
         /// The requests about files. What moves something is only told; it waits for the user to say yes.
         public static Reply Answer(string text, string all, Diary d, Around a)

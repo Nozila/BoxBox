@@ -352,6 +352,7 @@ namespace Cerne
             if (mode == "--test" && args.Length >= 2) return RunTests(args[1], args.Length > 2 ? int.Parse(args[2]) : 0);
             if (mode == "--shot" && args.Length == 4) return RunShot(args[1], args[2], args[3]);
             if (mode == "--probe" && args.Length == 2) return Probe(args[1]);
+            if (mode == "--slides" && args.Length == 3) return RunSlides(args[1], args[2]);
             if (mode == "--painel" && args.Length == 2) return Board.Export(Path.GetFullPath(args[1]));
             if (mode == "--prepare") { try { return Setup.Prepare(args.Length > 1 ? args[1] : null); } catch (Exception) { return 4; } }
             if (mode == "--gpu") return GpuHelper.Run();
@@ -369,6 +370,8 @@ namespace Cerne
         // Kept apart so that the host never loads the assemblies only the others need.
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunTests(string report, int part) { return Tests.Run(report, part); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunShot(string png, string effect, string type) { return Ui.Shot(png, effect, int.Parse(type)); }
+        /// A text into a presentation: a folder gets the slides as pictures too.
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunSlides(string from, string to) { Deck d = Deck.Parse(File.ReadAllText(from)); Directory.CreateDirectory(to); using (FileStream f = File.Create(Path.Combine(to, "slides.pptx"))) d.Save(f); for (int i = 0; i < d.Slides.Count; i++) using (System.Drawing.Bitmap b = d.Picture(i, 960)) b.Save(Path.Combine(to, "slide" + (i + 1) + ".png")); string v = Path.Combine(to, "video.mp4"); if (File.Exists(v)) File.Delete(v); Film.Make(d, v, Film.Voices, null, null); return 0; }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunInstall() { return Welcome.Run(Install.Found(), false); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunRemove(string[] args) { return Install.Remove(args); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunWindow() { return Ui.Run(); }
