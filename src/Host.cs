@@ -331,6 +331,7 @@ namespace Cerne
             if (mode == "--voice") return RunVoice(args.Length > 1 && args[1] == "once");
             if (mode == "--say") return RunSay();
             if (mode == "--agent") return RunAgent();
+            if (mode == "--motor" && args.Length == 2) return Motor.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), args[1]);
             if (mode == "--clean") { try { return Setup.Clean(); } catch (Exception) { return 4; } }
             if (mode == "--uninstall") return RunRemove(args);
             if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall();

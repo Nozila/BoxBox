@@ -16,6 +16,7 @@ namespace Cerne
         public readonly string Id, Name, Home, Keys, About; public readonly bool Local; Maker(string id, string name, string home, string keys, bool local, string about) { Id = id; Name = name; Home = home; Keys = keys; Local = local; About = about; }
         public static readonly Maker[] All = {
             new Maker("gemini", "Google Gemini", null, "https://aistudio.google.com/apikey", false, "Tem chave gratuita, busca na web e voz natural."),
+            new Maker(Motor.Id, "Direto no seu computador", "", null, true, "Grátis, sem chave e sem internet. Nada sai do computador."),
             new Maker("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/", "https://openrouter.ai/keys", false, "Uma chave só para modelos de várias empresas."),
             new Maker("openai", "OpenAI", "https://api.openai.com/v1/", "https://platform.openai.com/api-keys", false, "Os modelos do ChatGPT, cobrados por uso."),
             new Maker("groq", "Groq", "https://api.groq.com/openai/v1/", "https://console.groq.com/keys", false, "Modelos abertos com resposta muito rápida."),
@@ -28,7 +29,7 @@ namespace Cerne
     /// Which AI the user chose, and the one that takes over when it fails. The keys are in files of their own, encrypted.
     public sealed class Thinker
     {
-        public const string File_ = "ia.json"; public string Use { get; set; } public string Spare { get; set; } public string Address { get; set; } public Dictionary<string, string> Models { get; set; }
+        public const string File_ = "ia.json"; public string Use { get; set; } public string Spare { get; set; } public string Address { get; set; } public Dictionary<string, string> Models { get; set; } public string Shelf { get; set; } public bool InGame { get; set; } // Shelf: another folder for the models of this computer; InGame: answer with them even with a game open
         public Thinker() { Repair(); }
         void Repair() { Use = Maker.Get(Use).Id; if (Spare != null && (Spare == Use || Maker.Get(Spare).Id != Spare)) Spare = null; if (Models == null) Models = new Dictionary<string, string>(); }
         public string Model(string id) { string m; return Models.TryGetValue(id, out m) && !string.IsNullOrEmpty(m) ? m : null; }
@@ -46,13 +47,13 @@ namespace Cerne
         public static bool Keep(string id, string value) { if (id == "gemini") return Ai.Keep(value); string f = KeyFile(id); if (f == null) return false; try { value = (value ?? "").Trim(); if (value == "") File.Delete(f); else File.WriteAllBytes(f, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
         public static bool Has(string id) { string f = id == "gemini" ? folder == null ? null : Path.Combine(folder, Ai.KeyName) : KeyFile(id); return f != null && File.Exists(f); }
         /// Can this one answer now? A local one needs no key, only a model.
-        public bool Able(string id) { Maker m = Maker.Get(id); return m.Id == "gemini" ? Ai.Google : Model(id) != null && (m.Local || (id == "other" ? Allowed(Address) : Has(id))); }
+        public bool Able(string id) { Maker m = Maker.Get(id); return m.Id == "gemini" ? Ai.Google : m.Id == Motor.Id ? Model(id) != null && (Other.Fake != null || Motor.Here && Gguf.Get(Model(id)) != null) : Model(id) != null && (m.Local || (id == "other" ? Allowed(Address) : Has(id))); }
         /// Without encryption only to this computer or to the home network: a key would travel in the open.
         public static bool Allowed(string address)
         {
             Uri u; if (!Uri.TryCreate(address ?? "", UriKind.Absolute, out u)) return false; if (u.Scheme == "https") return true; if (u.Scheme != "http") return false; if (u.IsLoopback) return true; IPAddress i; return IPAddress.TryParse(u.DnsSafeHost, out i) && !Web.Public(i);
         }
-        public string Home(string id) { string h = id == "other" ? Address ?? "" : Maker.Get(id).Home; return h.EndsWith("/") ? h : h + "/"; }
+        public string Home(string id) { string h = id == "other" ? Address ?? "" : id == Motor.Id ? Motor.Address : Maker.Get(id).Home; return h.EndsWith("/") ? h : h + "/"; }
     }
 
     /// The conversation with every AI that is not Gemini. What comes in and out is in the form the rest of the program already
@@ -63,8 +64,8 @@ namespace Cerne
         internal static string Fake;
         static HttpWebRequest Open(string id, string path, int ms)
         {
-            Thinker c = Thinker.Now; string home = Fake ?? c.Home(id); if (Fake == null && id == "other" && !Thinker.Allowed(home)) throw new AiError(-4); ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q; try { q = (HttpWebRequest)WebRequest.Create(home + path); } catch (UriFormatException) { throw new AiError(-4); } catch (NotSupportedException) { throw new AiError(-4); }
-            q.Timeout = q.ReadWriteTimeout = ms; q.UserAgent = "Mozilla/5.0"; q.AllowAutoRedirect = false; q.Proxy = Maker.Get(id).Local ? null : q.Proxy; q.ServicePoint.Expect100Continue = false; q.ServicePoint.UseNagleAlgorithm = false; string k = Thinker.Key(id); if (!string.IsNullOrEmpty(k)) q.Headers["Authorization"] = "Bearer " + k; else if (!Maker.Get(id).Local && id != "other") throw new AiError(-1); return q;
+            Thinker c = Thinker.Now; bool own = id == Motor.Id && Fake == null; if (own) Motor.Ready(c.Model(id)); string home = Fake ?? c.Home(id); if (Fake == null && id == "other" && !Thinker.Allowed(home)) throw new AiError(-4); ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q; try { q = (HttpWebRequest)WebRequest.Create(home + path); } catch (UriFormatException) { throw new AiError(-4); } catch (NotSupportedException) { throw new AiError(-4); }
+            q.Timeout = q.ReadWriteTimeout = ms; q.UserAgent = "Mozilla/5.0"; q.AllowAutoRedirect = false; q.Proxy = Maker.Get(id).Local ? null : q.Proxy; q.ServicePoint.Expect100Continue = false; q.ServicePoint.UseNagleAlgorithm = false; string k = own ? Motor.Key : Thinker.Key(id); if (!string.IsNullOrEmpty(k)) q.Headers["Authorization"] = "Bearer " + k; else if (!Maker.Get(id).Local && id != "other") throw new AiError(-1); return q;
         }
         static AiError Wrong(WebException e) { HttpWebResponse r = e.Response as HttpWebResponse; if (r == null) return new AiError(e.Status == WebExceptionStatus.Timeout ? -3 : 0); int c = (int)r.StatusCode; r.Close(); return new AiError(c); }
         static string Send(string id, string path, string body, int ms)
@@ -74,7 +75,7 @@ namespace Cerne
         /// The models this one offers, as it lists them. Nothing here is written by hand, so a new model appears by itself.
         public static List<string> Offered(string id, int ms)
         {
-            List<string> l = new List<string>(); Dictionary<string, object> r; try { r = Ai.Js().DeserializeObject(Send(id, "models", null, ms)) as Dictionary<string, object>; } catch (ArgumentException) { throw new AiError(-2); } catch (InvalidOperationException) { throw new AiError(-2); } foreach (object m in Ai.List(Ai.Get(r, "data"))) { string n = Ai.Get(m, "id") as string; if (n != null && !Regex.IsMatch(n, "embed|whisper|tts|dall-e|image|moderation|rerank|transcribe|realtime|guard", RegexOptions.IgnoreCase)) l.Add(n); } l.Sort(StringComparer.OrdinalIgnoreCase); return l;
+            List<string> l = new List<string>(); if (id == Motor.Id) { foreach (Gguf g in Gguf.Installed()) l.Add(g.Id); return l; } Dictionary<string, object> r; try { r = Ai.Js().DeserializeObject(Send(id, "models", null, ms)) as Dictionary<string, object>; } catch (ArgumentException) { throw new AiError(-2); } catch (InvalidOperationException) { throw new AiError(-2); } foreach (object m in Ai.List(Ai.Get(r, "data"))) { string n = Ai.Get(m, "id") as string; if (n != null && !Regex.IsMatch(n, "embed|whisper|tts|dall-e|image|moderation|rerank|transcribe|realtime|guard", RegexOptions.IgnoreCase)) l.Add(n); } l.Sort(StringComparer.OrdinalIgnoreCase); return l;
         }
 
         // ---- from the form of the program to theirs
@@ -99,7 +100,7 @@ namespace Cerne
             {
                 Dictionary<string, object> b = Body(id, system, input, most, false); object shape = Ai.Get(format, "schema"); if (tools != null) { List<object> l = new List<object>(); foreach (object t in Ai.List(tools)) l.Add(Ai.Map("type", "function", "function", Ai.Map("name", Ai.Get(t, "name"), "description", Ai.Get(t, "description"), "parameters", Ai.Get(t, "parameters")))); b["tools"] = l; }
                 if (shape != null) if (!plain) b["response_format"] = Ai.Map("type", "json_schema", "json_schema", Ai.Map("name", "resposta", "schema", shape)); else b["messages"] = Messages(system + "\nResponda só com um objeto JSON que siga este esquema, sem mais nada: " + Ai.Js().Serialize(shape), input);
-                try { return Steps(Send(id, "chat/completions", Ai.Js().Serialize(b), Maker.Get(id).Local ? Math.Max(ms * 4, 60000) : ms)); } catch (AiError e) { if (e.Code != 400 && e.Code != 422 || shape == null || plain) throw; plain = true; } // not all of them know how to follow a form
+                try { string got = Send(id, "chat/completions", Ai.Js().Serialize(b), Maker.Get(id).Local ? Math.Max(ms * 4, 60000) : ms); if (id == Motor.Id && Fake == null) { Motor.Touch(); Motor.Measure(Thinker.Now.Model(id), got); } return Steps(got); } catch (AiError e) { if (e.Code != 400 && e.Code != 422 || shape == null || plain) throw; plain = true; } // not all of them know how to follow a form
             }
         }
         internal static string Clean(string s) { return Regex.Replace(s ?? "", "<think>.*?(?:</think>|$)", "", RegexOptions.Singleline).Trim(); }

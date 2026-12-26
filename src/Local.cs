@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.IO.MemoryMappedFiles;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Web.Script.Serialization;
+
+namespace Cerne
+{
+    /// A file of a model: where it is, how big it is and its fingerprint, published by whoever made it.
+    public sealed class Slab { public string Name { get; set; } public long Bytes { get; set; } public string Print { get; set; } public bool Eyes { get; set; } } // Eyes: the part that understands pictures
+
+    /// An artificial intelligence that runs on this computer. The ones in the list were picked by hand and have the
+    /// fingerprint written here; the ones that are searched come only from the accounts of the makers themselves.
+    public sealed class Gguf
+    {
+        public string Id { get; set; } public string Name { get; set; } public string By { get; set; } public string About { get; set; } public string Repo { get; set; } public string Rev { get; set; } public List<Slab> Files { get; set; } public double Speed { get; set; } // Speed: words pieces per second, measured here
+        public Gguf() { Files = new List<Slab>(); }
+        static Gguf Make(string id, string name, string by, string about, string repo, string rev, string file, long bytes, string print, string eyes, long eyesBytes, string eyesPrint) { Gguf g = new Gguf(); g.Id = id; g.Name = name; g.By = by; g.About = about; g.Repo = repo; g.Rev = rev; g.Files.Add(new Slab { Name = file, Bytes = bytes, Print = print }); if (eyes != null) g.Files.Add(new Slab { Name = eyes, Bytes = eyesBytes, Print = eyesPrint, Eyes = true }); return g; }
+        // Every one of these is under the Apache 2.0 licence.
+        public static readonly Gguf[] Shelf_ = {
+            Make("qwen3-1.7b", "Qwen3 1.7B", "Alibaba", "O mais leve. Responde rápido até sem placa de vídeo, mas erra mais.", "Qwen/Qwen3-1.7B-GGUF", "90862c4b9d2787eaed51d12237eafdfe7c5f6077", "Qwen3-1.7B-Q8_0.gguf", 1834426016L, "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a", null, 0, null),
+            Make("ministral-3b", "Ministral 3 3B", "Mistral", "Leve e entende imagens.", "mistralai/Ministral-3-3B-Instruct-2512-GGUF", "eb599d408350ea2bb60452cb86be7c7b2fc28227", "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf", 2147023008L, "9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8", "Ministral-3-3B-Instruct-2512-BF16-mmproj.gguf", 841501856L, "70ca26e41ecea9da997e2887462ad68b848fbf64da011ff4107bbe7353519ee0"),
+            Make("granite-3b", "Granite 4.2 3B", "IBM", "Leve, feito para usar ferramentas.", "ibm-granite/granite-4.2-3b-GGUF", "c40945d71cd90f249a56985e8155551a9188dc30", "granite-4.2-3b-Q4_K_M.gguf", 2244011552L, "e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5", null, 0, null),
+            Make("qwen3.5-4b", "Qwen3.5 4B", "Alibaba", "Equilibrado: entende imagens e usa ferramentas.", "ggml-org/Qwen3.5-4B-GGUF", "8d43d974efc48399cb58957ad49c8b26bf5a109c", "Qwen3.5-4B-Q4_K_M.gguf", 3032091584L, "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14", "mmproj-Qwen3.5-4B-Q8_0.gguf", 366894560L, "5a5ba634d46f9888599963bfc52194eadf099e1efdbee46d71957d911cf62654"),
+            Make("gemma4-e2b", "Gemma 4 E2B", "Google", "Feito para notebooks. Entende imagens.", "google/gemma-4-E2B-it-qat-q4_0-gguf", "675cff42a74c774d6cb76f76d8eacb49b48c9b93", "gemma-4-E2B_q4_0-it.gguf", 3349516256L, "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634", "gemma-4-E2B-it-mmproj.gguf", 986833664L, "021059cce659fe7f9170d5599761d7bbaf644b798dab9503aca30dc43e6beb14"),
+            Make("gemma4-e4b", "Gemma 4 E4B", "Google", "Entende melhor que o E2B e ocupa mais. Entende imagens.", "google/gemma-4-E4B-it-qat-q4_0-gguf", "4b4a2c1d584be7264f87aac328a1bc739ce81b6c", "gemma-4-E4B_q4_0-it.gguf", 5154941280L, "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee", "gemma-4-E4B-it-mmproj.gguf", 991552256L, "7498a37cb619e55f2fcf87eb931f56e99389ed6d432e4c5c66110694c0d65578"),
+            Make("qwen3-8b", "Qwen3 8B", "Alibaba", "Só texto, com respostas mais completas.", "Qwen/Qwen3-8B-GGUF", "7c41481f57cb95916b40956ab2f0b139b296d974", "Qwen3-8B-Q4_K_M.gguf", 5027783488L, "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785", null, 0, null),
+            Make("ministral-8b", "Ministral 3 8B", "Mistral", "Mais completo e entende imagens.", "mistralai/Ministral-3-8B-Instruct-2512-GGUF", "0102285ad796bd99af90f58de616092e5630e970", "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf", 5198911904L, "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761", "Ministral-3-8B-Instruct-2512-BF16-mmproj.gguf", 858283168L, "e799380f596d152ff4026a72d409ecc89c96cd437676804bc3f2ab3bd6b486ec"),
+            Make("granite-8b", "Granite 4.2 8B", "IBM", "Bom com ferramentas e documentos.", "ibm-granite/granite-4.2-8b-GGUF", "40810e10af3567962da08f06a982d795f4238bd5", "granite-4.2-8b-Q4_K_M.gguf", 5347917952L, "16a9369d0805f80b7377d25d87f937a90c05dc04ad79173a52001e42c9aab311", null, 0, null),
+            Make("gemma4-12b", "Gemma 4 12B", "Google", "Para placas de 10 GB ou mais. Entende imagens.", "google/gemma-4-12B-it-qat-q4_0-gguf", "29d097773436b69ff9feafd636ab4cf873786537", "gemma-4-12b-it-qat-q4_0.gguf", 6975879296L, "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b", "mmproj-gemma-4-12b-it-qat-q4_0.gguf", 175115616L, "cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7"),
+            Make("gpt-oss-20b", "gpt-oss 20B", "OpenAI", "O modelo aberto da OpenAI. Para placas de 16 GB.", "ggml-org/gpt-oss-20b-GGUF", "41e8a94d15d62070b36cf4553a0250717ecf46b8", "gpt-oss-20b-MXFP4.gguf", 12109566624L, "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901", null, 0, null)
+        };
+        [ScriptIgnore] public long Bytes { get { long n = 0; foreach (Slab p in Files) n += p.Bytes; return n; } } [ScriptIgnore] public bool Sees { get { return Files.Exists(delegate(Slab p) { return p.Eyes; }); } }
+        public string Url(Slab p) { return Site + Repo + "/resolve/" + Rev + "/" + Uri.EscapeDataString(p.Name).Replace("%2F", "/"); }
+        internal static string Site = "https://huggingface.co/";
+
+        // ---- where they are kept
+        /// Beside the program, unless the user chose another folder. The tests point it somewhere else.
+        internal static string Fake; static string Near { get { return Fake ?? Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "modelos"); } } public static string Home { get { return string.IsNullOrEmpty(Thinker.Now.Shelf) ? Near : Thinker.Now.Shelf; } }
+        string where; // the ones that were brought before the folder changed go on working from where they are
+        [ScriptIgnore] public string Folder { get { return Path.Combine(where ?? Home, Id); } } string Card { get { return Path.Combine(Folder, "modelo.json"); } }
+        /// The card is only written after every file was checked.
+        [ScriptIgnore] public bool Here { get { try { if (!File.Exists(Card)) return false; foreach (Slab p in Files) { FileInfo f = new FileInfo(At(p)); if (!f.Exists || f.Length != p.Bytes) return false; } return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } } }
+        public string At(Slab p) { return Path.Combine(Folder, Path.GetFileName(p.Name)); }
+        /// How much of an interrupted download is already here, 0 to 1.
+        [ScriptIgnore] public double Part { get { long n = 0; foreach (Slab p in Files) try { FileInfo f = new FileInfo(At(p)), g = new FileInfo(At(p) + Coming); n += f.Exists ? f.Length : g.Exists ? g.Length : 0; } catch (IOException) { } return Bytes == 0 ? 0 : (double)n / Bytes; } }
+        const string Coming = ".baixando";
+        public static List<Gguf> Installed()
+        {
+            List<Gguf> l = new List<Gguf>(); foreach (string home in Home == Near ? new string[] { Home } : new string[] { Home, Near }) try { if (Directory.Exists(home)) foreach (string d in Directory.GetDirectories(home)) { string f = Path.Combine(d, "modelo.json"); if (!File.Exists(f)) continue; try { Gguf g = new JavaScriptSerializer().Deserialize<Gguf>(File.ReadAllText(f)); if (g != null && g.Files != null && g.Files.Count > 0 && Clean(g.Id) && g.Id == Path.GetFileName(d) && !l.Exists(delegate(Gguf o) { return o.Id == g.Id; })) { g.where = home; if (g.Here) l.Add(g); } } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } l.Sort(delegate(Gguf a, Gguf b) { return a.Bytes.CompareTo(b.Bytes); }); return l;
+        }
+        public static Gguf Get(string id) { return Installed().Find(delegate(Gguf g) { return g.Id == id; }); }
+        static bool Clean(string id) { return id != null && Regex.IsMatch(id, @"^[a-z0-9][a-z0-9._-]{1,80}$") && !id.Contains(".."); }
+        public void Keep() { Store.Write(Card, new JavaScriptSerializer().Serialize(this)); }
+        /// Erases only what was downloaded for this model.
+        public bool Erase() { try { if (!Directory.Exists(Folder)) return true; File.Delete(Card); foreach (Slab x in Files) { Slab p = x; File.Delete(At(p)); File.Delete(At(p) + Coming); } if (Directory.GetFileSystemEntries(Folder).Length == 0) Directory.Delete(Folder); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+
+        // ---- does it fit
+        /// 0 fits in the graphics chip, 1 part of it goes to the memory of the computer and gets slower, 2 too big. An estimate: the files plus what the conversation takes.
+        public static int Fit(long bytes, double video, double ram) { double need = bytes / 1073741824.0 + 1.1; return video > 0 && need <= video ? 0 : need <= Math.Max(0, video - 1) + Math.Max(0, ram - 6) ? 1 : 2; }
+        /// The best one for this computer that also leaves room in the disk. null when none does.
+        public static Gguf Best(double video, double ram, long free) { Gguf b = null; foreach (Gguf g in Shelf_) { if (Fit(g.Bytes, video, ram) != 0 || g.Bytes + Spare > free) continue; if (b == null || Rank(g) > Rank(b)) b = g; } return b ?? (Fit(Shelf_[0].Bytes, video, ram) < 2 && Shelf_[0].Bytes + Spare <= free ? Shelf_[0] : null); }
+        static double Rank(Gguf g) { return g.Bytes / 1e9 + (g.Sees ? 1.5 : 0); }
+        public const long Spare = 2L << 30; // what must be left free in the disk
+        public static long Free() { try { string at = Path.GetFullPath(Home); return new DriveInfo(Path.GetPathRoot(at)).AvailableFreeSpace; } catch (IOException) { return -1; } catch (ArgumentException) { return -1; } catch (UnauthorizedAccessException) { return -1; } }
+
+        // ---- bringing it
+        /// null when it worked; otherwise what went wrong. What came stays here, so that the next time goes on from there.
+        public string Fetch(Action<double> done, Func<bool> stop)
+        {
+            try
+            {
+                if (!Clean(Id)) return "O nome desse modelo não serve para uma pasta."; Directory.CreateDirectory(Folder); long left = (long)(Bytes * (1 - Part)), free = Free(); if (free >= 0 && free < left + Spare) return "Falta espaço: preciso de " + Drawer.Size(left + Spare) + " livres nesse disco e há " + Drawer.Size(free) + "."; long before = 0; foreach (Slab p in Files) { long from = before; string bad = Fetch(Url(p), At(p), p.Bytes, p.Print, delegate(long n) { if (done != null) done((double)(from + n) / Bytes); }, stop); if (bad != null) return bad; before += p.Bytes; } Keep(); return null;
+            }
+            catch (WebException e) { HttpWebResponse r = e.Response as HttpWebResponse; return r != null && ((int)r.StatusCode == 401 || (int)r.StatusCode == 403) ? "O dono desse modelo só libera para quem tem conta no site dele." : r != null && r.StatusCode == HttpStatusCode.NotFound ? "Esse arquivo não está mais no site." : "A internet caiu no meio. O que já veio está guardado: é só continuar."; }
+            catch (IOException e) { return e.InnerException is SocketException ? "A internet caiu no meio. O que já veio está guardado: é só continuar." : "Não consegui gravar: " + e.Message; } catch (UnauthorizedAccessException) { return "O Windows não deixou gravar nessa pasta."; }
+        }
+        /// One file, going on from where it stopped. It only gets its real name after the size and the fingerprint match.
+        internal static string Fetch(string url, string to, long bytes, string print, Action<long> done, Func<bool> stop)
+        {
+            if (File.Exists(to) && new FileInfo(to).Length == bytes) { done(bytes); return null; } string part = to + Coming; using (SHA256 h = SHA256.Create()) using (FileStream f = new FileStream(part, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read))
+            {
+                byte[] b = new byte[1 << 20]; int n; long got = 0; if (f.Length > bytes) f.SetLength(0); while ((n = f.Read(b, 0, b.Length)) > 0) { h.TransformBlock(b, 0, n, null, 0); got += n; if (stop != null && stop()) return Stopped; } if (got < bytes)
+                {
+                    ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.UserAgent = "Mozilla/5.0"; q.Timeout = 30000; q.ReadWriteTimeout = 45000; if (got > 0) q.AddRange(got); using (HttpWebResponse r = (HttpWebResponse)q.GetResponse())
+                    {
+                        if (r.ResponseUri.Scheme != "https" && !r.ResponseUri.IsLoopback) return "O site respondeu por um caminho sem proteção. Não baixei."; if (got > 0 && r.StatusCode != HttpStatusCode.PartialContent) { got = 0; f.SetLength(0); h.Initialize(); } using (Stream s = r.GetResponseStream()) while ((n = s.Read(b, 0, b.Length)) > 0) { if (got + n > bytes) { f.SetLength(0); return Other_; } f.Write(b, 0, n); h.TransformBlock(b, 0, n, null, 0); got += n; done(got); if (stop != null && stop()) return Stopped; }
+                    }
+                }
+                if (got < bytes) return "O download parou no meio. O que já veio está guardado: é só continuar."; h.TransformFinalBlock(b, 0, 0); if (BitConverter.ToString(h.Hash).Replace("-", "").ToLowerInvariant() != print) { f.SetLength(0); return Other_; }
+            }
+            File.Delete(to); File.Move(part, to); return null;
+        }
+        public const string Stopped = "Cancelado."; const string Other_ = "O arquivo não é o que o fabricante publicou. Apaguei sem usar.";
+
+        // ---- looking for others
+        /// The accounts of who makes the models, and the one of the project of the engine. Nobody else's files are offered.
+        public static readonly string[][] Makers = { new string[] { "Qwen", "Alibaba" }, new string[] { "google", "Google" }, new string[] { "mistralai", "Mistral" }, new string[] { "ibm-granite", "IBM" }, new string[] { "microsoft", "Microsoft" }, new string[] { "nvidia", "NVIDIA" }, new string[] { "LiquidAI", "Liquid AI" }, new string[] { "HuggingFaceTB", "Hugging Face" }, new string[] { "ggml-org", "ggml-org, do motor" } };
+        internal static Func<string, string> Read = delegate(string url) { string why, t = Web.Get(url, out why); if (t == null) throw new InvalidOperationException(why); return t; };
+        /// The most used of each maker whose name has the words. Only the name and the maker are known here; the size comes when one is opened.
+        public static List<Gguf> Look(string words)
+        {
+            List<string> w = Talk.Words(words); List<Gguf> l = new List<Gguf>(); List<KeyValuePair<long, Gguf>> all = new List<KeyValuePair<long, Gguf>>(); int down = 0; string why = null; using (CountdownEvent c = new CountdownEvent(Makers.Length))
+            {
+                foreach (string[] x in Makers) { string[] m = x; ThreadPool.QueueUserWorkItem(delegate { try { foreach (object o in Ai.List(Ai.Js().DeserializeObject(Read(Site + "api/models?author=" + m[0] + "&filter=gguf&sort=downloads&direction=-1&limit=40")))) { Gguf g = Named(Ai.Get(o, "id") as string, m[1], Ai.Get(o, "pipeline_tag") as string); if (g == null || !(Ai.Get(o, "gated") is bool ? !(bool)Ai.Get(o, "gated") : Ai.Get(o, "gated") == null)) continue; string plain = " " + Talk.Plain(g.Name + " " + g.By).Replace('-', ' ').Replace('.', ' ') + " "; if (!w.TrueForAll(delegate(string y) { return plain.Contains(y.Replace('.', ' ')); })) continue; object n = Ai.Get(o, "downloads"); lock (all) all.Add(new KeyValuePair<long, Gguf>(n == null ? 0 : Convert.ToInt64(n), g)); } } catch (InvalidOperationException e) { lock (all) { down++; why = e.Message; } } catch (ArgumentException) { lock (all) down++; } finally { c.Signal(); } }); } c.Wait();
+            }
+            if (down == Makers.Length) throw new InvalidOperationException(why ?? "O site dos modelos não respondeu."); all.Sort(delegate(KeyValuePair<long, Gguf> a, KeyValuePair<long, Gguf> b) { return b.Key.CompareTo(a.Key); }); foreach (KeyValuePair<long, Gguf> x in all) if (l.Count < 12) l.Add(x.Value); return l;
+        }
+        /// Models that only hear, speak, translate or index do not hold a conversation.
+        internal static Gguf Named(string repo, string by, string kind)
+        {
+            if (repo == null || kind != null && kind != "text-generation" && kind != "image-text-to-text" && kind != "any-to-any" || Regex.IsMatch(repo, @"embed|audio|asr|tts|transcribe|diariz|rerank|guard|vision-encoder|reward|-base\b|moved|speech|ocr|coder?-?fim|math|bitnet", RegexOptions.IgnoreCase)) return null; Gguf g = new Gguf(); g.Repo = repo; g.By = by; g.Name = Regex.Replace(Regex.Replace(repo.Substring(repo.IndexOf('/') + 1), @"[-_](?:gguf|qat|q4_0|instruct|it|\d{4})(?=[-_]|$)", "", RegexOptions.IgnoreCase), "[-_]+", " ").Trim(); g.Id = Regex.Replace(repo.ToLowerInvariant().Replace('/', '-'), "[^a-z0-9._-]", "-"); if (g.Id.Length > 80) g.Id = g.Id.Substring(0, 80); return g;
+        }
+        static readonly string[] Order = { "Q4_K_M", "Q4_0", "MXFP4", "Q4_K_S", "Q4_K", "Q5_K_M", "Q8_0" };
+        /// Asks for the files and picks the size that suits most computers. false when there is none it can use.
+        public bool Open()
+        {
+            object r = Ai.Js().DeserializeObject(Read(Site + "api/models/" + Repo + "?blobs=true")); object gated = Ai.Get(r, "gated"); if (gated is string || gated is bool && (bool)gated) throw new InvalidOperationException("O dono desse modelo só libera para quem tem conta no site dele."); Rev = Ai.Get(r, "sha") as string; if (Rev == null || !Regex.IsMatch(Rev, "^[0-9a-f]{40}$")) return false; List<Slab> all = new List<Slab>(); foreach (object s in Ai.List(Ai.Get(r, "siblings"))) { string n = Ai.Get(s, "rfilename") as string, p = Ai.Get(Ai.Get(s, "lfs"), "sha256") as string; object b = Ai.Get(s, "size"); if (n == null || p == null || b == null || !n.EndsWith(".gguf") || !Regex.IsMatch(p, "^[0-9a-f]{64}$") || n.Contains("..")) continue; all.Add(new Slab { Name = n, Bytes = Convert.ToInt64(b), Print = p, Eyes = n.IndexOf("mmproj", StringComparison.OrdinalIgnoreCase) >= 0 }); }
+            List<Slab> main = all.FindAll(delegate(Slab p) { return !p.Eyes && !Regex.IsMatch(Path.GetFileName(p.Name), "^(?:mtp|eagle|draft|imatrix)", RegexOptions.IgnoreCase); }), pick = null; foreach (string q in Order) { string k = q; pick = main.FindAll(delegate(Slab p) { return Regex.IsMatch(p.Name, "[-_.]" + k + "(?=[-_.])", RegexOptions.IgnoreCase); }); if (pick.Count > 0) break; } if (pick == null || pick.Count == 0) pick = main.Count == 1 ? main : new List<Slab>(); if (pick.Count == 0) return false;
+            if (pick.Count > 1) { Match m = Regex.Match(pick[0].Name, @"-(\d{5})-of-(\d{5})\.gguf$"); if (!m.Success) pick.RemoveRange(1, pick.Count - 1); else { string whole = pick[0].Name.Substring(0, m.Index); pick = pick.FindAll(delegate(Slab p) { return p.Name.StartsWith(whole + "-"); }); if (pick.Count != int.Parse(m.Groups[2].Value)) return false; pick.Sort(delegate(Slab a, Slab b) { return string.CompareOrdinal(a.Name, b.Name); }); } }
+            Files = pick; List<Slab> eyes = all.FindAll(delegate(Slab p) { return p.Eyes; }); eyes.Sort(delegate(Slab a, Slab b) { return a.Bytes.CompareTo(b.Bytes); }); if (eyes.Count > 0) Files.Add(eyes[0]); About = eyes.Count > 0 ? "Entende imagens." : "Só texto."; return true;
+        }
+    }
+
+    /// The program that runs the models, llama.cpp, made by others and brought only when the user asks. One small process of
+    /// ours takes care of it: starts it when somebody needs it, closes it after minutes without use and at once when a game opens.
+    public static class Motor
+    {
+        public const string Id = "own"; const string Channel_ = "Cerne.Motor"; internal static string Channel = Channel_; const string Name = "llama-server.exe"; public const int Rest = 300;
+        internal static readonly Slab Kit = new Slab { Name = "llama-b13722-bin-win-vulkan-x64.zip", Bytes = 31191856, Print = "03eadf1a6bc1f74342bed0d1d02b91332917dd6b9ce863d899d167d8ce8aa264" }; const string From = "https://github.com/ggml-org/llama.cpp/releases/download/b13722/";
+        internal static string Exe { get { return Path.Combine(Parcel.Home, "..", "motor-ia", Name); } } static string Mark { get { return Path.Combine(Path.GetDirectoryName(Exe), "pronto.txt"); } }
+        public static bool Here { get { try { return File.Exists(Exe) && File.Exists(Mark) && File.ReadAllText(Mark) == Kit.Print; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } } }
+        /// Brings the engine, checks it and unpacks it. null when it worked.
+        public static string Fetch(Action<double> done, Func<bool> stop)
+        {
+            string home = Path.GetFullPath(Path.GetDirectoryName(Exe)), zip = home + ".zip"; try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(home)); string bad = Gguf.Fetch(From + Kit.Name, zip, Kit.Bytes, Kit.Print, delegate(long n) { if (done != null) done((double)n / Kit.Bytes); }, stop); if (bad != null) return bad; return Unpack(zip, home, Kit.Print);
+            }
+            catch (WebException) { return "Não consegui baixar o motor. Veja a internet e tente de novo."; } catch (InvalidDataException) { return "O motor veio com defeito. Tente de novo."; } catch (IOException e) { return "Não consegui gravar o motor: " + e.Message; } catch (UnauthorizedAccessException) { return "O Windows não deixou gravar o motor na pasta do Cerne."; } finally { try { File.Delete(zip); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        }
+        internal static string Unpack(string zip, string home, string print)
+        {
+            string temp = home + "-novo"; if (Directory.Exists(temp)) Directory.Delete(temp, true); Directory.CreateDirectory(temp); long all = 0; bool found = false; using (ZipArchive z = ZipFile.OpenRead(zip)) foreach (ZipArchiveEntry e in z.Entries)
+            {
+                string n = Path.GetFileName(e.FullName.Replace('/', '\\')); if (n == "") continue; bool need = n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || n.Equals(Name, StringComparison.OrdinalIgnoreCase) || n.StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase); if (!need) continue; all += e.Length; if (all > 900L << 20) { Directory.Delete(temp, true); return "O motor tem algo fora do lugar. Apaguei sem usar."; } e.ExtractToFile(Path.Combine(temp, n), true); found |= n.Equals(Name, StringComparison.OrdinalIgnoreCase); // only the server and what it needs; the other tools of the package stay out
+            }
+            if (!found) { Directory.Delete(temp, true); return "O motor veio sem o programa principal. Apaguei sem usar."; } if (Directory.Exists(home)) Directory.Delete(home, true); Directory.Move(temp, home); File.WriteAllText(Path.Combine(home, "pronto.txt"), print); return null;
+        }
+        public static bool Erase() { Stop(); string home = Path.GetDirectoryName(Exe); for (int i = 0; ; i++) try { if (Directory.Exists(home)) Directory.Delete(home, true); return true; } catch (IOException) { if (i == 20) return false; Thread.Sleep(150); } catch (UnauthorizedAccessException) { if (i == 20) return false; Thread.Sleep(150); } }
+
+        // ---- the state, seen by every process: 0 who takes care of it, 4 port, 8 last use, 16 how it is, 32 key, 96 model, 224 what went wrong
+        const int Loading = 1, Working = 2, Failed = 3, Size = 1024; static readonly object gate = new object(); static MemoryMappedFile map; static MemoryMappedViewAccessor view; static string opened;
+        static MemoryMappedViewAccessor V { get { lock (gate) { if (view == null || opened != Channel) { map = MemoryMappedFile.CreateOrOpen(Channel, Size); view = map.CreateViewAccessor(); opened = Channel; } return view; } } }
+        static string Text(int at, int most) { byte[] b = new byte[most]; V.ReadArray(at, b, 0, most); int n = Array.IndexOf(b, (byte)0); return Encoding.UTF8.GetString(b, 0, n < 0 ? most : n); } static void Text(int at, int most, string s) { byte[] b = new byte[most], c = Encoding.UTF8.GetBytes(s ?? ""); Array.Copy(c, b, Math.Min(c.Length, most - 1)); V.WriteArray(at, b, 0, most); }
+        public static string Key { get { return Text(32, 64); } } public static string Address { get { return "http://127.0.0.1:" + V.ReadInt32(4) + "/v1/"; } } public static string Trouble { get { return Text(224, 700); } }
+        public static string Model { get { return Alive && V.ReadInt32(16) == Working ? Text(96, 128) : null; } }
+        static bool Alive { get { int id = V.ReadInt32(0); if (id == 0) return false; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited && p.ProcessName == Process.GetCurrentProcess().ProcessName; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }
+        static EventWaitHandle Leave { get { return new EventWaitHandle(false, EventResetMode.AutoReset, Channel + ".Leave"); } }
+        public static void Stop() { if (!Alive) return; using (EventWaitHandle e = Leave) e.Set(); for (int i = 0; i < 60 && Alive; i++) Thread.Sleep(100); }
+        /// The time runs from the end of the last answer.
+        public static void Touch() { V.Write(8, DateTime.UtcNow.Ticks); }
+        /// Is a game open? Asked to the program near the clock; without it, nobody knows and it is taken as no.
+        internal static Func<bool> Playing = delegate { try { using (Link l = new Link("Cerne", false)) { Stats s = l.Stats; return s != null && s.Game != null; } } catch (FileNotFoundException) { return false; } catch (UnauthorizedAccessException) { return false; } };
+        /// Makes sure the model is loaded. Throws what went wrong. The first time takes as long as reading the file from the disk.
+        internal static void Ready(string model)
+        {
+            if (!Thinker.Now.InGame && Playing()) throw new AiError(-7); using (Mutex m = new Mutex(false, Channel + ".Gate"))
+            {
+                bool mine = false; try { try { mine = m.WaitOne(170000); } catch (AbandonedMutexException) { mine = true; } if (!mine) throw new AiError(-3); if (Model == model) { Touch(); return; } if (!Here || Gguf.Get(model) == null) throw new AiError(-5); Stop(); Text(224, 700, ""); V.Write(16, Loading); Touch(); using (Process p = Start(model)) { if (p == null) throw new AiError(-8); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 160000) { int s = V.ReadInt32(16); if (s == Working) { Touch(); return; } if (s == Failed || p.HasExited) throw new AiError(-8); Thread.Sleep(80); } } Stop(); throw new AiError(-3); } finally { if (mine) m.ReleaseMutex(); }
+            }
+        }
+        static Process Start(string model) { try { return Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--motor " + model) { UseShellExecute = false, CreateNoWindow = true }); } catch (System.ComponentModel.Win32Exception) { return null; } }
+
+        // ---- the process that takes care of it
+        [StructLayout(LayoutKind.Sequential)] struct Limits { public long A, B; public uint Flags; public UIntPtr C, D; public uint E; public UIntPtr F; public uint G, H; public ulong I, J, K, L, M, N; public UIntPtr O, P, Q, R; }
+        [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr security, string name); [DllImport("kernel32")] static extern bool SetInformationJobObject(IntPtr job, int kind, ref Limits l, uint size); [DllImport("kernel32")] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+        /// Whatever is put in this job ends when our process ends, however it ends.
+        internal static bool Bind(Process p) { if (job == IntPtr.Zero) { job = CreateJobObject(IntPtr.Zero, null); Limits l = new Limits(); l.Flags = 0x2000; if (!SetInformationJobObject(job, 9, ref l, (uint)Marshal.SizeOf(typeof(Limits)))) return false; } return AssignProcessToJobObject(job, p.Handle); } static IntPtr job;
+        internal static string Arguments(Gguf g, int port)
+        {
+            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes))) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1 --fit on --jinja --reasoning off --no-ui --offline";
+        }
+        public static int Run(string folder, string model)
+        {
+            bool first; using (Mutex one = new Mutex(true, Channel + ".One", out first)) using (EventWaitHandle leave = Leave)
+            {
+                if (!first) return 0; Thinker.Look(folder); V.Write(0, Process.GetCurrentProcess().Id); V.Write(16, Loading); Touch(); Gguf g = Gguf.Get(model); if (g == null || !Here) { Text(224, 700, "Esse modelo não está mais aqui. Baixe de novo em Ajustes, Voz e IA."); V.Write(16, Failed); return 1; }
+                TcpListener free = new TcpListener(IPAddress.Loopback, 0); free.Start(); int port = ((IPEndPoint)free.LocalEndpoint).Port; free.Stop(); byte[] k = new byte[24]; using (RNGCryptoServiceProvider r = new RNGCryptoServiceProvider()) r.GetBytes(k); string key = BitConverter.ToString(k).Replace("-", ""); V.Write(4, port); Text(32, 64, key); Text(96, 128, model); Queue<string> last = new Queue<string>(); Process p; try
+                {
+                    ProcessStartInfo i = new ProcessStartInfo(Path.GetFullPath(Exe), Arguments(g, port)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true, WorkingDirectory = Path.GetFullPath(Path.GetDirectoryName(Exe)) }; i.EnvironmentVariables["LLAMA_API_KEY"] = key; p = Process.Start(i); Bind(p); DataReceivedEventHandler h = delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (last) { last.Enqueue(e.Data); if (last.Count > 40) last.Dequeue(); } }; p.ErrorDataReceived += h; p.OutputDataReceived += h; p.BeginErrorReadLine(); p.BeginOutputReadLine(); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
+                }
+                catch (System.ComponentModel.Win32Exception e) { Text(224, 700, "O Windows ou o antivírus não deixou abrir o motor (" + e.Message + ")."); V.Write(16, Failed); return 1; }
+                bool up = false; int turn = 0; try
+                {
+                    while (true)
+                    {
+                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { lock (last) Text(224, 700, Why(p.ExitCode, string.Join("\n", last.ToArray()))); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); }
+                        if (up && (DateTime.UtcNow - new DateTime(V.ReadInt64(8), DateTimeKind.Utc)).TotalSeconds > Rest) return 0; if (up && ++turn % 3 == 0 && (!Host || !Thinker.Now.InGame && Playing())) return 0;
+                    }
+                }
+                finally { if (V.ReadInt32(16) != Failed) V.Write(16, 0); V.Write(0, 0); try { if (!p.HasExited) p.Kill(); p.WaitForExit(5000); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } p.Dispose(); }
+            }
+        }
+        /// Without the program near the clock nobody would close this one, so it goes too.
+        static bool Host { get { try { using (Link l = new Link("Cerne", false)) using (Process p = Process.GetProcessById(l.Host)) return !l.Closing && !p.HasExited; } catch (FileNotFoundException) { return false; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } } }
+        static bool Health(int port) { try { HttpWebRequest q = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/health"); q.Proxy = null; q.Timeout = 1500; using (HttpWebResponse r = (HttpWebResponse)q.GetResponse()) return r.StatusCode == HttpStatusCode.OK; } catch (WebException) { return false; } }
+        internal static string Why(int code, string log)
+        {
+            string l = log.ToLowerInvariant(); if (code == unchecked((int)0xC0000135)) return "Falta o Visual C++ da Microsoft neste computador. Ele é gratuito, no site da Microsoft."; if (l.Contains("out of memory") || l.Contains("outofdevicememory") || l.Contains("failed to allocate")) return "Não coube na memória agora. Feche programas pesados ou escolha um modelo menor."; if (l.Contains("unknown model architecture")) return "O motor ainda não conhece esse modelo. Escolha outro."; return "O motor fechou sozinho (código " + (code < 0 ? "0x" + code.ToString("X8") : code.ToString()) + "). Tente outro modelo.";
+        }
+        /// How fast it really was, taken from the answer of the engine itself. Kept when it changed enough to matter.
+        internal static void Measure(string model, string json) { object answer; try { answer = Ai.Js().DeserializeObject(json); } catch (ArgumentException) { return; } catch (InvalidOperationException) { return; } object v = Ai.Get(Ai.Get(answer, "timings"), "predicted_per_second"), n = Ai.Get(Ai.Get(answer, "timings"), "predicted_n"); if (v == null || n == null || Convert.ToDouble(n) < 12) return; double s = Convert.ToDouble(v); Gguf g = Gguf.Get(model); if (g == null || s <= 0 || s > 5000 || Math.Abs(g.Speed - s) < s * .15) return; g.Speed = Math.Round(s, 1); g.Keep(); }
+    }
+}

@@ -15,7 +15,7 @@ Abra o `Cerne.exe` baixado. Ele pergunta quais setores você quer, a pasta e se 
 Aperte **Ctrl + Shift + Espaço**, diga o que quer e ele faz na tela.
 
 - Pedidos diretos, como abrir, pesquisar, clicar, escrever e usar atalhos, são feitos na hora, sem internet e sem inteligência artificial.
-- Os outros usam a inteligência artificial que você escolher: Google Gemini (tem chave gratuita), OpenRouter, OpenAI, Groq, qualquer serviço no formato da OpenAI, ou um modelo no seu próprio computador com Ollama ou LM Studio. Dá para deixar uma segunda de reserva. Ele age enquanto a resposta ainda está chegando, em vez de esperar o fim.
+- Os outros usam a inteligência artificial que você escolher: Google Gemini (tem chave gratuita), OpenRouter, OpenAI, Groq, qualquer serviço no formato da OpenAI, ou um modelo no seu próprio computador. O Cerne baixa o modelo direto da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele da placa quando um jogo abre. Ollama e LM Studio também servem. Dá para deixar uma segunda de reserva. Ele age enquanto a resposta ainda está chegando, em vez de esperar o fim.
 - Um caminho que deu certo fica guardado neste computador. Na próxima vez ele repete sem chamar a inteligência artificial.
 - Mexer no mouse ou apertar uma tecla para tudo na hora.
 - Antes de enviar, publicar, apagar ou instalar, ele pergunta.
