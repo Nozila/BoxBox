@@ -22,8 +22,9 @@ namespace Cerne
     /// How full something is, as a bar.
     public sealed class Meter : FrameworkElement
     {
-        double level = -1; string ink = "Text"; public void Set(double v, string color) { if (Math.Abs(v - level) < .002 && ink == color) return; level = v; ink = color; InvalidateVisual(); }
-        protected override void OnRender(DrawingContext d) { double w = ActualWidth, h = ActualHeight, r = h / 2; d.DrawRoundedRectangle(TryFindResource("Fill") as Brush, null, new Rect(0, 0, w, h), r, r); if (level <= 0) return; d.DrawRoundedRectangle(TryFindResource(ink) as Brush, null, new Rect(0, 0, Math.Max(h, w * Math.Min(1, level)), h), r, r); }
+        static readonly DependencyProperty LevelProperty = DependencyProperty.Register("Level", typeof(double), typeof(Meter), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+        double level = -1; string ink = "Text"; public void Set(double v, string color) { if (Math.Abs(v - level) < .002 && ink == color) return; level = v; if (ink != color) InvalidateVisual(); ink = color; Glide.To(this, LevelProperty, Math.Max(0, Math.Min(1, v)), .015, 340); }
+        protected override void OnRender(DrawingContext d) { double w = ActualWidth, h = ActualHeight, r = h / 2; d.DrawRoundedRectangle(TryFindResource("Fill") as Brush, null, new Rect(0, 0, w, h), r, r); double at = (double)GetValue(LevelProperty); if (level <= 0) return; d.DrawRoundedRectangle(TryFindResource(ink) as Brush, null, new Rect(0, 0, Math.Max(h, w * at), h), r, r); }
     }
 
     /// One bar per logical processor. A full one stands out, because a single one is enough to hold a game back.
@@ -46,6 +47,7 @@ namespace Cerne
     /// How long the game spent at each frame rate, with the goal marked.
     public sealed class Bars : FrameworkElement
     {
+        public Bars() { Glide.Reveal(this); }
         Report r; double at = -1; static readonly CultureInfo Br = new CultureInfo("pt-BR"); public void Set(Report report) { r = report; InvalidateVisual(); }
         protected override void OnMouseMove(MouseEventArgs e) { at = e.GetPosition(this).X; InvalidateVisual(); } protected override void OnMouseLeave(MouseEventArgs e) { at = -1; InvalidateVisual(); }
         FormattedText Words(string s, string ink) { return new FormattedText(s, Br, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 12, TryFindResource(ink) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
@@ -64,7 +66,7 @@ namespace Cerne
     {
         public string Kind { get; set; } // frames, curve, temp, clock, watts or use
         static readonly CultureInfo Br = new CultureInfo("pt-BR"); static double spot = -1; static event Action Moved; Test a, b; double inside = -1; const double Right = 58, Low = 20;
-        public TestChart() { Kind = "frames"; Loaded += delegate { Moved += Again; }; Unloaded += delegate { Moved -= Again; }; } void Again() { if (Kind != "curve") InvalidateVisual(); }
+        public TestChart() { Glide.Reveal(this); Kind = "frames"; Loaded += delegate { Moved += Again; }; Unloaded += delegate { Moved -= Again; }; } void Again() { if (Kind != "curve") InvalidateVisual(); }
         public void Set(Test one, Test other) { a = one; b = other; InvalidateVisual(); }
         public static void Point(double seconds) { spot = seconds; if (Moved != null) Moved(); }
         bool Time { get { return Kind != "curve"; } } double Span { get { return a == null ? 1 : Math.Max(1, Math.Max(a.Sum.Seconds, b == null || Kind != "frames" ? 0 : b.Sum.Seconds)); } }

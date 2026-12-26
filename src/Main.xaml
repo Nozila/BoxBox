@@ -17,9 +17,9 @@
       <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="Background" Value="{DynamicResource Fill}"/><Setter Property="Padding" Value="16,7"/>
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Grid><Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="16" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><Border CornerRadius="16" BorderBrush="{DynamicResource Edge}" BorderThickness="1" IsHitTestVisible="False"/><Border x:Name="over" CornerRadius="16" Background="{DynamicResource Text}" Opacity="0" IsHitTestVisible="False"/></Grid>
-        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="over" Property="Opacity" Value=".07"/></Trigger>
-          <Trigger Property="IsPressed" Value="True"><Setter TargetName="over" Property="Opacity" Value=".14"/></Trigger>
+        <Grid RenderTransformOrigin=".5,.5"><Grid.RenderTransform><ScaleTransform x:Name="size"/></Grid.RenderTransform><Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="16" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><Border CornerRadius="16" BorderBrush="{DynamicResource Edge}" BorderThickness="1" IsHitTestVisible="False"/><Border x:Name="over" CornerRadius="16" Background="{DynamicResource Text}" Opacity="0" IsHitTestVisible="False"/></Grid>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="over" Storyboard.TargetProperty="Opacity" To=".08" Duration="0:0:0.1"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="over" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="size" Storyboard.TargetProperty="ScaleX" To=".96" Duration="0:0:0.07"/><DoubleAnimation Storyboard.TargetName="size" Storyboard.TargetProperty="ScaleY" To=".96" Duration="0:0:0.07"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="size" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.24"><DoubleAnimation.EasingFunction><BackEase Amplitude=".6"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="size" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.24"><DoubleAnimation.EasingFunction><BackEase Amplitude=".6"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -122,7 +122,7 @@
       <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="FontSize" Value="13"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
         <Border x:Name="b" CornerRadius="14" Padding="14,5" Background="Transparent"><ContentPresenter HorizontalAlignment="Center"/></Border>
-        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Hover}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Raised}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger></ControlTemplate.Triggers>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Hover}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="Transparent"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="Tick" TargetType="CheckBox"><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -130,7 +130,13 @@
         <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="g" Property="Visibility" Value="Visible"/><Setter TargetName="b" Property="Background" Value="{DynamicResource Accent}"/><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter TargetName="c" Property="Opacity" Value=".55"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="r" Property="Background" Value="{DynamicResource Hover}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="r" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
     <Style x:Key="Segments" TargetType="ListBox">
       <Setter Property="Background" Value="{DynamicResource Fill}"/><Setter Property="Padding" Value="2"/><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="ItemContainerStyle" Value="{StaticResource Segment}"/>
-      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBox"><Border Background="{TemplateBinding Background}" CornerRadius="16" Padding="{TemplateBinding Padding}"><StackPanel Orientation="Horizontal" IsItemsHost="True"/></Border></ControlTemplate></Setter.Value></Setter>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBox"><Border Background="{TemplateBinding Background}" CornerRadius="16" Padding="{TemplateBinding Padding}"><c:Rail Orientation="Horizontal" IsItemsHost="True" Ink="{DynamicResource Raised}" Rim="{DynamicResource Edge}"/></Border></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <!-- The pages of a section: words and a short line that glides, with no box around them, so that it reads as the second line of the bar above and not as another bar. -->
+    <Style x:Key="Under" TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource SoftText}"/><Setter Property="FontSize" Value="13.5"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Background="Transparent" Padding="14,5,14,9"><ContentPresenter/></Border></ControlTemplate></Setter.Value></Setter>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/></Trigger></Style.Triggers>
     </Style>
     <Style x:Key="Tab" TargetType="ListBoxItem">
       <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
@@ -374,7 +380,7 @@
         <Button x:Name="CloseButton" Style="{StaticResource Light}" Background="#FF5F57" Tag="M6,6 L12,12 M12,6 L6,12" ToolTip="Fechar a janela. O Cerne continua na barra de tarefas." AutomationProperties.Name="Fechar"/>
       </StackPanel>
     </Grid>
-    <ListBox x:Name="Sub" Style="{StaticResource Segments}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,75,0,0" Visibility="Collapsed" AutomationProperties.Name="Páginas desta seção"/>
+    <ListBox x:Name="Sub" ItemContainerStyle="{StaticResource Under}" Background="Transparent" BorderThickness="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,75,0,0" Visibility="Collapsed" AutomationProperties.Name="Páginas desta seção"><ListBox.Template><ControlTemplate TargetType="ListBox"><c:Rail Orientation="Horizontal" IsItemsHost="True" Ink="{DynamicResource Accent}" Line="3" Inset="14"/></ControlTemplate></ListBox.Template></ListBox>
     <Border Style="{StaticResource Card}" x:Name="Notice" VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="680" Padding="18,12" Margin="40,0,40,24" Visibility="Collapsed"><Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="8" Direction="270" Opacity=".35"/></Border.Effect><TextBlock x:Name="NoticeText" TextWrapping="Wrap"/></Border>
   </Grid>
 </Window>

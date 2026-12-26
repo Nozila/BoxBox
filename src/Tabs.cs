@@ -42,7 +42,7 @@ namespace Cerne
         }
         void Part(string p)
         {
-            if (!Under("settings").Exists(delegate(string[] x) { return x[0] == "#" + p; })) p = "general"; part = p; foreach (string[] x in new string[][] { new string[] { "GeneralPart", "general" }, new string[] { "AgentPart", "agent" }, new string[] { "AssistPart", "assist" }, new string[] { "AreasPart", "areas" } }) Get<StackPanel>(x[0]).Visibility = If(x[1] == p); if (p == "assist") ShowAssist(); else ShowParts(); if (page == "settings") Sub_("settings");
+            string was_ = part; if (!Under("settings").Exists(delegate(string[] x) { return x[0] == "#" + p; })) p = "general"; part = p; foreach (string[] x in new string[][] { new string[] { "GeneralPart", "general" }, new string[] { "AgentPart", "agent" }, new string[] { "AssistPart", "assist" }, new string[] { "AreasPart", "areas" } }) Get<StackPanel>(x[0]).Visibility = If(x[1] == p); if (p == "assist") ShowAssist(); else ShowParts(); if (page != "settings") return; Sub_("settings"); if (part != was_) { List<string[]> l = Under("settings"); Glide.Enter(Get<ScrollViewer>("SettingsPage"), Math.Sign(l.FindIndex(delegate(string[] x) { return x[0] == "#" + part; }) - l.FindIndex(delegate(string[] x) { return x[0] == "#" + was_; }))); }
         }
         void ShowParts() { if (page != "settings" || part != "agent" && part != "areas") return; bool was = loading; loading = true; try { foreach (Action a in part == "agent" ? agentShow : areaShow) a(); } finally { loading = was; } }
         void WireTabs()

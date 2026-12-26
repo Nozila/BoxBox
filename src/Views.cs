@@ -12,6 +12,7 @@ namespace Cerne
     /// How long each frame took over the last minutes. A smooth game is a flat line; every stutter is a spike.
     public sealed class Trace : FrameworkElement
     {
+        public Trace() { Glide.Reveal(this); }
         int[] usual = new int[0], peaks = new int[0];
         public void Set(int[] u, int[] p) { usual = u ?? new int[0]; peaks = p ?? new int[0]; if (peaks.Length != usual.Length) peaks = usual; InvalidateVisual(); }
         Brush Color(string n) { return TryFindResource(n) as Brush ?? Brushes.Gray; }

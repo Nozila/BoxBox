@@ -23,9 +23,10 @@ namespace Cerne
         {
             if (example) return; bool read = book.Sessions.Count > 0 || book.Failures.Count > 0, looked = checks != null; if (!read && !looked) return; DateTime now = DateTime.Now; Ledger l = Ledger.Edit(Folder, delegate(Ledger x) { if (read) x.Standing("r", Pending("r"), delegate(string g) { return Of(g).Name; }, now); if (looked) x.Standing("c", Pending("c"), delegate(string g) { return Of(g).Name; }, now); }); if (l != null) ledger = l;
         }
+        string verdict;
         void WarnLook(Stats s, bool live)
         {
-            int n = !live || s.Warns == null ? 0 : s.Warns.Count; Get<Button>("WarnMore").Visibility = If(n > 1); if (n < 2) return; Say("WarnCount", "Aviso " + (s.Turn + 1) + " de " + n + ". Ver todos"); StackPanel to = Get<StackPanel>("WarnDots"); while (to.Children.Count > n) to.Children.RemoveAt(n); while (to.Children.Count < n) { Ellipse e = new Ellipse(); e.Width = e.Height = 6; e.Margin = new Thickness(5, 0, 0, 0); to.Children.Add(e); } for (int i = 0; i < n; i++) ((Ellipse)to.Children[i]).SetResourceReference(Shape.FillProperty, i == s.Turn ? "Hot" : "Track");
+            int n = !live || s.Warns == null ? 0 : s.Warns.Count; Get<Button>("WarnMore").Visibility = If(n > 1); if (n < 2) return; Say("WarnCount", "Aviso " + (s.Turn + 1) + " de " + n + ". Ver todos"); StackPanel to = Get<StackPanel>("WarnDots"); while (to.Children.Count > n) to.Children.RemoveAt(n); while (to.Children.Count < n) { Rectangle e = new Rectangle(); e.Width = e.Height = 6; e.RadiusX = e.RadiusY = 3; e.Margin = new Thickness(5, 0, 0, 0); to.Children.Add(e); } for (int i = 0; i < n; i++) { Rectangle e = (Rectangle)to.Children[i]; e.SetResourceReference(Shape.FillProperty, i == s.Turn ? "Hot" : "Track"); double wide = i == s.Turn ? 16 : 6; if ((double)e.GetAnimationBaseValue(FrameworkElement.WidthProperty) != wide) Glide.To(e, FrameworkElement.WidthProperty, wide, 1, 240); }
         }
         string Since(string from) { DateTime t = Store.Time(from); if (t == DateTime.MinValue) return ""; int s = (int)(Moment_ - t).TotalSeconds; return s < 60 ? "Começou agora" : "Há " + Long(s); }
         void Alerts_()
