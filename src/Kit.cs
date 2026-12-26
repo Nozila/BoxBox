@@ -44,7 +44,7 @@ namespace Cerne
             "computador|O que o Cerne está medindo agora: jogo aberto, FPS, o que limita, temperaturas, memória, bateria e quedas.|",
             "tempo_de_jogo|Quantas horas foram jogadas.|jogo:string:nome, vazio para os mais jogados",
             "usar_computador|Abre programas e sites, clica, escreve e navega no computador da pessoa. Use quando o pedido for para fazer algo na tela, não para responder.|tarefa*:string:o pedido completo, com todos os detalhes",
-            "ajustar_cerne|Muda o próprio Cerne ou o notebook.|pedido*:string:uma destas frases: liga o overlay, desliga o overlay, liga o teclado, apaga o teclado, liga o modo estabilidade, desliga o modo estabilidade, ventoinha no máximo, ventoinha no automático, grava um benchmark, modo normal, modo discreto, modo economia, mercado, fecha o mercado, que música é essa, legenda inglês, para a tradução" };
+            "ajustar_cerne|Muda o próprio Cerne ou o computador.|pedido*:string:uma destas frases: liga o overlay, desliga o overlay, liga o teclado, apaga o teclado, liga o modo estabilidade, desliga o modo estabilidade, ventoinha no máximo, ventoinha no automático, grava um benchmark, modo normal, modo discreto, modo economia, mercado, fecha o mercado, que música é essa, legenda inglês, para a tradução" };
         static object[] declared;
         /// The list in the form the service expects.
         public static object[] Declared

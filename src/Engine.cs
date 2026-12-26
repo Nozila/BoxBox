@@ -225,7 +225,7 @@ namespace Cerne
             new EffectInfo("heart", "Batimento", "Dois pulsos seguidos, como um coração. A 1ª cor é o fundo, a 2ª é o pulso.", 2, "Ritmo", "#140004", "#FF0028"),
             new EffectInfo("typing", "Digitação", "Pisca a cada tecla. A 1ª cor é o fundo, a 2ª é o toque.", 2, "Rapidez do apagar", "#08002A", "#00FFC8"),
             new EffectInfo("keys", "Arco-íris por tecla", "Cada tecla empurra o teclado para a próxima cor.", 0, "Rapidez da troca"),
-            new EffectInfo("audio", "Som", "Segue o volume do que está tocando no notebook.", 2, "Rapidez da queda", "#12002E", "#FF0050"),
+            new EffectInfo("audio", "Som", "Segue o volume do que está tocando no computador.", 2, "Rapidez da queda", "#12002E", "#FF0050"),
             new EffectInfo("screen", "Tela", "Copia a cor média do que aparece na tela principal.", 0, "Rapidez da troca"),
             new EffectInfo("fire", "Fogo", "Brasa com tremulação irregular.", 2, "Agitação", "#FF1A00", "#FF7A00"),
             new EffectInfo("storm", "Tempestade", "Fundo escuro com relâmpagos aleatórios.", 2, "Frequência dos raios", "#000A30", "#C8DCFF"),
@@ -321,7 +321,7 @@ namespace Cerne
             if (Games == null) Games = new List<string>();
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);
-            if (Agent == null) Agent = new AgentSetup(); Agent.Repair(); if (Areas != null) { Areas.RemoveAll(delegate(string a) { return Cerne.Area.Get(a) == null; }); if (Areas.Count == 0 || Areas.Count == Cerne.Area.All.Length) Areas = null; }
+            if (Agent == null) Agent = new AgentSetup(); Agent.Repair(); if (Areas != null) { Areas.RemoveAll(delegate(string a) { return Cerne.Area.Get(a) == null; }); Areas = new List<string>(new HashSet<string>(Areas)); if (Areas.Count == 0 || Areas.Count == Cerne.Area.All.Length) Areas = null; }
             if (Refused == null) Refused = new List<string>(); if (Ceiling < 90 || Ceiling > 97) Ceiling = 95;
             if (PowerMode < -1 || PowerMode > 3) PowerMode = -1;
             if (FanMode < 0 || FanMode > 2) FanMode = 0; if (Charge != 0 && Charge != 60 && Charge != 70 && Charge != 80 && Charge != 90) Charge = -1;

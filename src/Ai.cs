@@ -35,7 +35,7 @@ namespace Cerne
         {
             if (Fake != null) return Fake; if (file == null) return null; try { if (!File.Exists(file)) return key = null; DateTime t = File.GetLastWriteTimeUtc(file); if (key == null || t != stamp) { key = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(file), null, DataProtectionScope.CurrentUser)); stamp = t; } return key; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (CryptographicException) { return null; }
         }
-        public static bool Ready { get { return !string.IsNullOrEmpty(Key()); } }
+        internal static Func<bool> Holds; public static bool Ready { get { return Holds != null ? Holds() : !string.IsNullOrEmpty(Key()); } }
         /// Empty erases it. False when the disk refused.
         public static bool Keep(string value) { try { value = (value ?? "").Trim(); key = null; if (value == "") { File.Delete(file); return true; } File.WriteAllBytes(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
         /// null when the key works; otherwise what went wrong.

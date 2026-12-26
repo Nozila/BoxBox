@@ -2,9 +2,25 @@
 
 # Cerne
 
-Centro de controle gratuito e de código aberto para notebooks de jogo. Um programa só para ver o que está segurando o FPS, controlar calor e ventoinhas, e entender por que o computador caiu.
+Um agente para Windows, gratuito e de código aberto, que usa programas e sites por você e cuida do computador. Você escolhe as partes que quer: agente, jogos, computador, luz do teclado e dia a dia.
 
-**Situação:** versão de teste. Foi usado de verdade em um único modelo, o **Gigabyte G5 MF**. Em outros computadores funciona em modo reduzido (veja abaixo).
+**Situação:** versão de teste. A parte de jogos e de computador foi usada de verdade em um único modelo, o **Gigabyte G5 MF**. Em outros computadores funciona em modo reduzido (veja abaixo). O agente é novo: foi testado em telas de exemplo, ainda não no uso do dia a dia.
+
+## Instalar
+
+Abra o `Cerne.exe` baixado. Ele pergunta quais setores você quer, a cor, a pasta e se abre com o Windows. Não pede permissão de administrador e não baixa nada. O que ficar desligado não aparece nem roda, e dá para mudar depois em Ajustes, Setores. Para remover, use a lista de aplicativos do Windows: ele pergunta se guarda os seus dados.
+
+## O agente
+
+Aperte **Ctrl + Shift + Espaço**, diga o que quer e ele faz na tela.
+
+- Pedidos diretos, como abrir, pesquisar, clicar, escrever e usar atalhos, são feitos na hora, sem internet e sem inteligência artificial.
+- Os outros usam a sua chave gratuita do Google Gemini. Ele age enquanto a resposta ainda está chegando, em vez de esperar o fim.
+- Um caminho que deu certo fica guardado neste computador. Na próxima vez ele repete sem chamar a inteligência artificial.
+- Mexer no mouse ou apertar uma tecla para tudo na hora.
+- Antes de enviar, publicar, apagar ou instalar, ele pergunta.
+- Ele recusa senhas, documentos, cartões, o último passo de uma compra, bancos, telas de login, terminal, gerenciadores de senha, antivírus e jogos.
+- Programas que não descrevem os próprios botões ao Windows ficam de fora, a não ser que você deixe ele olhar a imagem da janela.
 
 ## O que faz
 
@@ -14,7 +30,8 @@ Centro de controle gratuito e de código aberto para notebooks de jogo. Um progr
 - Conversa por voz, se você quiser: atende pelo nome que você escolher, reconhece a fala no próprio computador com o Vosk e responde com a voz do Windows. O microfone nasce desligado. A precisão em português ainda não foi medida com pessoas.
 - Com a sua chave do Google Gemini, responde perguntas livres, traduz, confere fatos, percebe combinados e resume o dia. Sem ela, o resto continua funcionando. Veja o que é enviado em [PRIVACY.md](PRIVACY.md).
 - Legenda por cima do jogo o que é dito em outro idioma. A tradução precisa da chave.
-- Mostra na barra de tarefas o modo ativo, as temperaturas e os limites.
+- Mostra na barra de tarefas o modo ativo, as temperaturas e os limites. Com o ponteiro em cima, troca pelos números medidos na hora.
+- Tem 5 cores e 7 formas para o assistente. O ícone e a barra de tarefas acompanham a escolha.
 - Mostra monitores personalizáveis sobre o jogo (itens, posição, tamanho, cores, avisos e atalhos), com uma conclusão em palavras quando algo atrapalha. É uma janela por cima: nada é colocado dentro do jogo. Não aparece em jogos antigos com tela cheia exclusiva.
 - Grava benchmarks com o tempo de cada quadro, compara dois testes e diz se a diferença é maior que o acaso.
 - Conclui, a partir das partidas gravadas, quem segura cada jogo: um limite de FPS, o processador ou a placa. Cada conclusão mostra os números e quantos minutos foram medidos. Sem dados suficientes, ele diz o que falta medir.

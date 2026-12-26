@@ -150,6 +150,12 @@ namespace Cerne
             ProcessStartInfo i = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"), args); i.UseShellExecute = false; i.CreateNoWindow = true;
             using (Process p = Process.Start(i)) { if (!p.WaitForExit(15000)) return 3; return p.ExitCode; }
         }
+        /// Runs elevated, for the uninstaller: the two tasks and the folder that Prepare made. Returns 0 when nothing is left.
+        public static int Clean()
+        {
+            foreach (string t in new string[] { GpuTask, ThrottleStop.TaskName }) { Schtasks("/End /TN \"" + t + "\""); Schtasks("/Delete /F /TN \"" + t + "\""); }
+            for (int i = 0; Directory.Exists(Folder); i++) try { Directory.Delete(Folder, true); } catch (IOException) { if (i == 20) return 5; Thread.Sleep(300); } catch (UnauthorizedAccessException) { if (i == 20) return 5; Thread.Sleep(300); } return 0;
+        }
         public static bool RunTask(string task) { return Schtasks("/Run /TN \"" + task + "\"") == 0; }
     }
 
@@ -386,7 +392,7 @@ namespace Cerne
             {
                 l.Beat(Load.Beat); gpu.Want(offset, cap, 0); Thread.Sleep(150); if (load.HasExited || l[Load.Wrong] != wrong) return false;
                 if (l[Load.Passes] != passes) { passes = l[Load.Passes]; stuck.Restart(); } else if (stuck.ElapsedMilliseconds > 3000) return false;
-                Stats s = new Stats(); read.Read(s); if (s.GpuTemp > 90) throw new InvalidOperationException("a placa passou de 90 °C. Tente com o notebook mais frio.");
+                Stats s = new Stats(); read.Read(s); if (s.GpuTemp > 90) throw new InvalidOperationException("a placa passou de 90 °C. Tente com ele mais frio.");
             }
             return true;
         }

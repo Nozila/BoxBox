@@ -122,12 +122,12 @@ namespace Cerne
 
         /// The sample with everything going on at once, for looking at the screen.
         static Diary Busy_()
-        {
+        { Only();
             Diary d = SampleDiary(); DateTime n = new DateTime(2026, 12, 25, 17, 52, 0); Around a = new Around(); a.Now = n; a.Stats = Example(true); d.Setup.Ear = true; d.Setup.Voice = "windows"; d.Setup.Name = "Ana"; d.Setup.Listen = "en"; Recipe r = Cook.FromText("Bolo de cenoura\nIngredientes\n3 cenouras\n4 ovos\n2 xícaras de farinha\nModo de preparo\nBata as cenouras com os ovos no liquidificador.\nJunte a farinha e misture até ficar liso.\nAsse por 40 minutos em forno médio."); Cook.Save(d, r, n); Cook.Start(d, r, n); d.Stove.Step = 2; foreach (string s in new string[] { "abre o mercado", "arroz 5 quilos 25 reais", "leite 1 litro 6 reais", "marca dentista segunda às 15h" }) Brain.Answer(s, d, a);
             foreach (string s in new string[] { "Precisamos sair daqui antes que escureça.", "O caminhão está atrás do posto." }) { Jot j = new Jot(); j.Text = s; j.Time = Store.Stamp(n); d.Captions.Add(j); } Pact p = new Pact(); p.What = "Mandar a planilha até amanhã"; p.Unsure = true; p.Time = Store.Stamp(n); d.Pacts.Add(p); Product g = new Product(); g.Name = "Notebook usado"; g.Price = "R$ 3.200"; g.Least = "R$ 2.900"; d.Setup.Products.Add(g); return d;
         }
         static Diary SampleDiary()
-        {
+        { Only();
             Diary d = new Diary(); DateTime n = new DateTime(2026, 12, 25, 17, 52, 0); Around a = new Around(); a.Stats = Example(true); a.Now = n; a.Games = Sample().Games; string[] say = { "meu orçamento é 1500", "gastei 249,90 na steam", "gastei 320 no mercado", "gastei 86 no ifood", "gastei 40 no uber", "põe café, leite e pão na lista", "já comprei o leite", "fiquei de mandar o contrato pro Rafa segunda", "anota trocar a pasta térmica", "lembra que eu jogo BF6 a 60 FPS" }; foreach (string s in say) Brain.Answer(s, d, a);
             foreach (string s in new string[] { "o que está segurando o jogo?", "quanto joguei GTA?", "me lembra de pausar em 40 minutos", "15% de 340", "timer de 10 minutos pro arroz" }) { Reply r = Brain.Answer(s, d, a); d.Heard(true, s, n); d.Heard(false, r.Text, n); } return d;
         }

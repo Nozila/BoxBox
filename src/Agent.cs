@@ -187,6 +187,7 @@ namespace Cerne
         static List<Step> One(string t, ref string site)
         {
             string all = " " + string.Join(" ", Talk.Words(t).ToArray()) + " ", s; foreach (string[] k in Fixed) if (Regex.IsMatch(all, "^ (?:" + k[0] + ") $")) return L(k[1], k[2], null);
+            Match web = Regex.Match(t, @"^(?:abr(?:e|a|ir)|v(?:ai|á|a) (?:para|pra|no|em)(?: o)?|ir para|entr(?:a|e|ar) (?:em|no)|acess(?:a|e|ar))(?: o site| o)?\s+((?:https?://)?[\w-]+(?:\.[\w-]+)+(?:[/?]\S*)?)$", RegexOptions.IgnoreCase); if (web.Success) { s = web.Groups[1].Value; site = null; return Regex.IsMatch(s, @"\.(?:exe|msi|bat|cmd|ps1|txt|pdf|docx?|xlsx?|png|jpe?g|zip|mp[34])$", RegexOptions.IgnoreCase) ? null : L("abrir", s.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? s : "https://" + s, null); }
             s = After(t, "(?:pesquis(?:a|e|ar)|procur(?:a|e|ar)|busc(?:a|ar)|busque)(?: por| pelo| pela| sobre)?"); if (!string.IsNullOrEmpty(s))
             {
                 Match m = Regex.Match(s, @"^(.+?)\s+(?:no|na|em)\s+([\p{L} ]+)$", RegexOptions.IgnoreCase); if (m.Success && Apps.Site(m.Groups[2].Value, "a") != null) return L("abrir", Apps.Site(m.Groups[2].Value, m.Groups[1].Value.Trim('"')), null); m = Regex.Match(s, @"^(?:no|na|em)\s+(\p{L}+)\s+(?:por\s+)?(.+)$", RegexOptions.IgnoreCase); if (m.Success && Apps.Site(m.Groups[1].Value, "a") != null) return L("abrir", Apps.Site(m.Groups[1].Value, m.Groups[2].Value), null);

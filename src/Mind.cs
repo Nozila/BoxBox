@@ -32,7 +32,7 @@ namespace Cerne
         /// What it tells when clicked, the most useful first.
         public static List<Thought> Say(Stats s, List<Clue> clues, List<Insight> insights, List<Session> sessions, Forecast.State ahead)
         {
-            List<Thought> l = new List<Thought>(); if (s.Near) l.Add(new Thought(Mood.Hot, "Estou quente demais", "A placa está a " + s.GpuTemp.ToString("0") + " °C, perto da faixa em que a NVIDIA prevê desligar. Levante a traseira do notebook ou ligue o modo estabilidade."));
+            List<Thought> l = new List<Thought>(); if (s.Near) l.Add(new Thought(Mood.Hot, "Estou quente demais", "A placa está a " + s.GpuTemp.ToString("0") + " °C, perto da faixa em que a NVIDIA prevê desligar. Libere a passagem de ar ou ligue o modo estabilidade."));
             if (s.Game != null && s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory && s.Heavy.Count > 0) l.Add(new Thought(Mood.Startled, "Estou quase sem memória", "Fechar um destes ajuda o jogo: " + string.Join(", ", s.Heavy.ToArray()) + "."));
             foreach (Clue c in clues) if (c.Kind == "bad" || c.Kind == "warn") l.Add(new Thought(c.Kind == "bad" ? Mood.Hurt : Mood.Hot, c.Title, (c.Sure == "Suspeita" ? "É uma suspeita. " : "") + Brief(c.Text)));
             foreach (Insight i in insights) l.Add(new Thought(i.Kind == "bad" ? Mood.Hurt : i.Kind == "good" ? Mood.Happy : i.Kind == "warn" ? Mood.Startled : Mood.Focus, i.Title, Brief(i.Text)));

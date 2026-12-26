@@ -12,7 +12,7 @@ O GitHub Actions compila e testa cada mudança. Os testes foram escritos no G5 M
 
 | Item | Por quê |
 |---|---|
-| Desinstalar por completo | Hoje não existe. Precisa remover as tarefas, a pasta em Arquivos de Programas e a abertura com o Windows |
+| Instalar e desinstalar em uso real | O instalador e o desinstalador existem e passam nos testes em pasta e registro de teste. Falta usar os dois em um computador que nunca teve o Cerne |
 | Teste do FPS, da bateria, das ventoinhas e do modo estabilidade | Ainda não conferidos na versão instalada |
 | Teto de clock por processador | O valor no código é do i5-12500H |
 | Leitura de placa AMD e Intel | Hoje só NVIDIA |

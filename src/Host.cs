@@ -11,10 +11,10 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Cerne")]
-[assembly: AssemblyDescription("Centro de controle para notebooks de jogo")]
+[assembly: AssemblyDescription("Agente, jogos e controle do computador")]
 [assembly: AssemblyProduct("Cerne")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("3.5.0.0")]
+[assembly: AssemblyVersion("4.0.0.0")]
 
 namespace Cerne
 {
@@ -158,7 +158,7 @@ namespace Cerne
             monitor.Clean = delegate(int seconds) { ui.Post(delegate { config = link.Read(); config.GpuClean += seconds; Mine(); }, null); };
             monitor.Broke = delegate(Failure f) { ui.Post(delegate { if (!monitor.InGame) Tell(f.Title + ". " + f.Text); }, null); };
             monitor.Lowered = delegate(int by, string why) { ui.Post(delegate { Lower(by, why); }, null); };
-            if (monitor.Interrupted) { monitor.ForgetInterruption(); if (config.GpuOffset > 0) { config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - 30); note = "O notebook desligou com o ajuste da placa ligado. Por segurança, baixei em 30 MHz."; link.Write(config, false); } }
+            if (monitor.Interrupted) { monitor.ForgetInterruption(); if (config.GpuOffset > 0) { config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - 30); note = "O computador desligou com o ajuste da placa ligado. Por segurança, baixei em 30 MHz."; link.Write(config, false); } }
             summon = new Summon(delegate { Reach.Call(Reach.Show, null, false); }); sensors.Wake = engine.Wake; keys = new KeyWatcher(sensors.KeyPressed);
 
             Dress(); tray.Text = "Cerne"; tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
@@ -315,11 +315,16 @@ namespace Cerne
             if (mode == "--voice") return RunVoice(args.Length > 1 && args[1] == "once");
             if (mode == "--say") return RunSay();
             if (mode == "--agent") return RunAgent();
+            if (mode == "--clean") { try { return Setup.Clean(); } catch (Exception) { return 4; } }
+            if (mode == "--uninstall") return RunRemove(args);
+            if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall();
             return RunHost(mode);
         }
         // Kept apart so that the host never loads the assemblies only the others need.
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunTests(string report, int part) { return Tests.Run(report, part); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunShot(string png, string effect, string type) { return Ui.Shot(png, effect, int.Parse(type)); }
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunInstall() { return Welcome.Run(Install.Found(), false); }
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunRemove(string[] args) { return Install.Remove(args); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunWindow() { return Ui.Run(); }
 
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunVoice(bool once) { return Ears.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), once); }
