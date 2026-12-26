@@ -27,7 +27,7 @@ namespace Cerne
         public static int Run(string report, int part)
         { Ui.Staged = true;
             try { if (part < 2) { Timed(Engine_); foreach (Action a in new Action[] { Talking, Asking, Shopping, Cooking, Hearing, Parcels, Thinking, Graphics, Diagnosing, Forecasting, Feeling, Shelves, Heat, Remembering, Learning }) Timed(a); } if (part == 0 || part == 2) Timed(Cooling); if (part == 0 || part == 2) Timed(Elsewhere); if (part == 0 || part == 2) foreach (Action a in new Action[] { Agent_, Parts, Installing, Moving, Opening }) Timed(a); if (part == 0 || part == 3) Timed(Living); if (part == 0 || part == 4) Timed(All); if (part == 0 || part == 5) Timed(Performance); if (part == 0 || part == 6) foreach (Action a in new Action[] { Scheduling, Recalling, Filing, Adapting, Makers_, Local_, Goals_, Warning_, Mouth_, Plugs_ }) Timed(a); } catch (Exception e) { Check("exceção: " + e, false); }
-            if (part == 0 || part == 9) { Timed(Panel_); Timed(Phones_); } if (part == 0 || part == 11) Timed(Papers_); if (part == 10) Look_(); if (part == 7) Timed(Loud_); if (part == 8) Timed(Online_); log.Add(failed == 0 ? "TUDO OK (" + log.Count + ")" : failed + " FALHA(S)");
+            if (part == 0 || part == 9) { Timed(Panel_); Timed(Phones_); } if (part == 0 || part == 11) { Timed(Bill_); Timed(Papers_); } if (part == 10) Look_(); if (part == 7) Timed(Loud_); if (part == 8) Timed(Online_); log.Add(failed == 0 ? "TUDO OK (" + log.Count + ")" : failed + " FALHA(S)");
             File.WriteAllLines(report, log.ToArray());
             return failed == 0 ? 0 : 1;
         }

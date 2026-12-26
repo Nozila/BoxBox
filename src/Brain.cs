@@ -41,8 +41,9 @@ namespace Cerne
         {
             if (a.Files.Count > 0) return Papers.Answer((text ?? "").Trim(), d, a); text = (text ?? "").Trim(); bool paper = text.IndexOf('\n') >= 0; if (text.Length > (paper ? 8000 : 600)) text = text.Substring(0, paper ? 8000 : 600); text = Regex.Replace(text, @"^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?cerne\b(?! d[aoe]s? )[ ,:!]*", "", RegexOptions.IgnoreCase); if (text == "") return new Reply("Oi. O que você precisa?");
             if (Reach.Enough(text) && Reach.Busy) { Reach.Stop(); return new Reply("Parei."); }
-            Reply r = Plugs.Answer(text, d, a) ?? Papers.Draw(text, d, a) ?? Rules(text, d, a) ?? Doing(text, a) ?? Free(text, d, a); if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial, em Ajustes, Voz e IA, eu respondo perguntas livres."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
+            Reply r = Plugs.Answer(text, d, a) ?? Papers.Draw(text, d, a) ?? Fixed(text, d, a) ?? Doing(text, a) ?? Free(text, d, a); if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial, em Ajustes, Voz e IA, eu respondo perguntas livres."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
         }
+        static Reply Fixed(string text, Diary d, Around a) { Reply r = Rules(text, d, a); if (r != null && r.Later == null && r.Act == null) Bill.Free(); return r; }
         /// Something to be done on the screen goes to the agent. Without a key, only what it knows how to do by itself.
         static Reply Doing(string text, Around a)
         {
@@ -52,7 +53,7 @@ namespace Cerne
         public static Reply Rules(string text, Diary d, Around a)
         {
             string over = Tidy(d, a.Now), all = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; if (over != null) d.Heard(false, over, a.Now);
-            return Paper(text, all, d, a) ?? Goal.Answer(text, all, d, a) ?? Chore.Answer(text, all, d, a) ?? Past.Answer(text, d, a) ?? Drawer.Answer(text, all, d, a) ?? Kitchen(text, all, d, a) ?? Repeat(all, d) ?? Recap(all, a) ?? Music(all) ?? Captions(all, d) ?? Translate(text, all) ?? Habit(text, all, d, a) ?? Selling(text, all, d, a) ?? Buy(text, all, d, a) ?? Shopping(text, d) ?? Money(text, d, a) ?? Watch(text, all, d) ?? Kept(text, all, d, a) ?? Facts(text, all, a) ?? Promises(text, all, d, a) ?? Dates(text, all, d, a) ?? Timers(text, all, d, a) ?? Commands(all, a) ?? Calendar(all, a.Now) ?? Outside(text, all, d) ?? Computer(all, a) ?? Morning(all, d, a) ?? Counting(text) ?? Manners(all);
+            return Paper(text, all, d, a) ?? Bill.Answer(all) ?? Manner.Answer(all, d) ?? Goal.Answer(text, all, d, a) ?? Chore.Answer(text, all, d, a) ?? Past.Answer(text, d, a) ?? Drawer.Answer(text, all, d, a) ?? Kitchen(text, all, d, a) ?? Repeat(all, d) ?? Recap(all, a) ?? Music(all) ?? Captions(all, d) ?? Translate(text, all) ?? Habit(text, all, d, a) ?? Selling(text, all, d, a) ?? Buy(text, all, d, a) ?? Shopping(text, d) ?? Money(text, d, a) ?? Watch(text, all, d) ?? Kept(text, all, d, a) ?? Facts(text, all, a) ?? Promises(text, all, d, a) ?? Dates(text, all, d, a) ?? Timers(text, all, d, a) ?? Commands(all, a) ?? Calendar(all, a.Now) ?? Outside(text, all, d) ?? Computer(all, a) ?? Morning(all, d, a) ?? Counting(text) ?? Manners(all);
         }
         static Reply Repeat(string all, Diary d) { if (!Regex.IsMatch(all, "^ (repete|repita|repetir|fala de novo|o que voce disse) $")) return null; Line l = d.Talk.FindLast(delegate(Line x) { return !x.Mine; }); return new Reply(l == null ? "Ainda não falei nada hoje." : l.Text); }
 

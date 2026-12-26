@@ -61,6 +61,22 @@ namespace Cerne
         }
     }
 
+    /// One bar for each day, today at the right. Says the day and the amount of the one under the pointer.
+    public sealed class Columns : FrameworkElement
+    {
+        public Columns() { Glide.Reveal(this); }
+        double[] v = new double[0]; Func<int, string> day; Func<int, string> many; double at = -1; static readonly CultureInfo Br = new CultureInfo("pt-BR"); public void Set(double[] values, Func<int, string> when, Func<int, string> amount) { v = values; day = when; many = amount; InvalidateVisual(); }
+        protected override void OnMouseMove(MouseEventArgs e) { at = e.GetPosition(this).X; InvalidateVisual(); } protected override void OnMouseLeave(MouseEventArgs e) { at = -1; InvalidateVisual(); }
+        FormattedText Words(string s, string ink) { return new FormattedText(s, Br, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 12, TryFindResource(ink) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
+        protected override void OnRender(DrawingContext d)
+        {
+            double w = ActualWidth, h = ActualHeight - 20; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); int n = v.Length; if (n == 0 || w < 60) return; double most = 1; foreach (double x in v) most = Math.Max(most, x); double step = w / n, wide = Math.Max(3, Math.Min(18, step - 4)); int over = at < 0 ? -1 : Math.Min(n - 1, (int)(at / step)); Brush ink = TryFindResource("Accent") as Brush;
+            for (int i = 0; i < n; i++) { if (v[i] <= 0) continue; double high = Math.Max(4, v[i] / most * (h - 30)), x = i * step + (step - wide) / 2, r = Math.Min(4, Math.Min(wide / 2, high)); StreamGeometry g = new StreamGeometry(); using (StreamGeometryContext c = g.Open()) { c.BeginFigure(new Point(x, h), true, true); c.LineTo(new Point(x, h - high + r), false, false); c.ArcTo(new Point(x + r, h - high), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false); c.LineTo(new Point(x + wide - r, h - high), false, false); c.ArcTo(new Point(x + wide, h - high + r), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false); c.LineTo(new Point(x + wide, h), false, false); } d.PushOpacity(over >= 0 && over != i ? .4 : 1); d.DrawGeometry(ink, null, g); d.Pop(); }
+            d.DrawRectangle(TryFindResource("Line") as Brush, null, new Rect(0, h, w, 1)); FormattedText a = Words(day(0), "SoftText"), z = Words("Hoje", "SoftText"), mid = Words(day(n / 2), "SoftText"); d.DrawText(a, new Point(0, h + 4)); d.DrawText(mid, new Point((n / 2 + .5) * step - mid.Width / 2, h + 4)); d.DrawText(z, new Point(w - z.Width, h + 4));
+            if (over >= 0) { FormattedText t = Words(day(over) + ": " + many((int)v[over]), "Text"); double x = Math.Max(0, Math.Min(w - t.Width - 20, (over + .5) * step - t.Width / 2 - 10)); d.DrawRoundedRectangle(TryFindResource("Card") as Brush, new Pen(TryFindResource("Line") as Brush, 1), new Rect(x, 0, t.Width + 20, t.Height + 8), 8, 8); d.DrawText(t, new Point(x + 10, 4)); }
+        }
+    }
+
     /// The graphs of a benchmark. Those that run over time share one pointer, so a stutter can be read against the heat of that same second.
     public sealed class TestChart : FrameworkElement
     {
