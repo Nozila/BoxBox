@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Centro de controle para notebooks de jogo")]
 [assembly: AssemblyProduct("Cerne")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("3.3.1.0")]
+[assembly: AssemblyVersion("3.3.2.0")]
 
 namespace Cerne
 {
