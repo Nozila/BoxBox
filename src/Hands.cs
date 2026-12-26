@@ -68,6 +68,29 @@ namespace Cerne
             }
             s.Shut = Guard.Shut(w.App, w.Title, s.Address, never); if (s.Shut != null) { s.Spots.Clear(); s.Rest.Clear(); s.Title = s.Address = ""; } return s;
         }
+        // ---- looking while the user teaches
+        /// The window in front in few words. Shell: the taskbar or the Start menu; Mine: the bar of the agent; Name: how the Start menu calls the program.
+        internal sealed class Glance { public IntPtr Window; public string App, Title, Shut, Name; public bool Shell, Mine, Browser; public int Left, Top, Width, Height; }
+        readonly Dictionary<string, string> called = new Dictionary<string, string>();
+        internal Glance Peek()
+        {
+            IntPtr h = Root(GetForegroundWindow()); if (h == IntPtr.Zero) return null; int id; GetWindowThreadProcessId(h, out id); Glance g = new Glance(); g.Window = h; if (id == mine) { g.Mine = true; return g; } g.App = Name(id); g.Title = Title(h); if (g.App == "Cerne") { g.Mine = true; return g; } if (Regex.IsMatch(g.App, "^(?:StartMenuExperienceHost|SearchHost|SearchApp|ShellExperienceHost|ShellHost|TextInputHost|LockApp)$") || g.App == "explorer" && (g.Title == "" || g.Title == "Program Manager")) { g.Shell = true; return g; }
+            int play = game == null ? 0 : game(); g.Shut = play != 0 && play == id ? "o jogo" : Guard.Shut(g.App, g.Title, null, never) != null ? "uma janela de banco, senha ou segurança" : null; if (g.Shut != null) return g; g.Browser = Guard.Browser(g.App); Box b; if (GetWindowRect(h, out b)) { g.Left = b.L; g.Top = b.T; g.Width = b.R - b.L; g.Height = b.B - b.T; }
+            string key = g.App + "|" + (g.App == "ApplicationFrameHost" ? g.Title : ""); string n; if (!called.TryGetValue(key, out n)) { string end = g.Title.Contains(" - ") ? g.Title.Substring(g.Title.LastIndexOf(" - ") + 3) : g.Title.Contains(" – ") ? g.Title.Substring(g.Title.LastIndexOf(" – ") + 3) : g.Title; string[] a = g.App == "explorer" ? null : Exact(end) ?? Exact(g.App); n = a == null ? null : a[0]; called[key] = n; } g.Name = n; return g;
+        }
+        static string[] Exact(string name) { string[] a = Apps.Find(name); return a != null && Talk.Plain(a[0]).Contains(Talk.Plain(name).Trim()) ? a : null; }
+        internal bool Closed(Glance g, string address) { return Guard.Shut(g.App, g.Title, address, never) != null; }
+        /// What is under the mouse, or the button that holds it: a page answers with the text inside of it.
+        internal Spot Under(int x, int y)
+        {
+            At p = new At(); p.X = x; p.Y = y; int id; IntPtr h = Root(WindowFromPoint(p)); GetWindowThreadProcessId(h, out id); string owner = Name(id); if (id == mine || owner == "Cerne" || owner == "explorer" && Title(h) == "" || owner == "StartMenuExperienceHost" || owner == "SearchHost") { Spot s = new Spot(); s.Shell = true; return s; }
+            return Try<Spot>(delegate { Begin(); tagPOINT q = new tagPOINT(); q.x = x; q.y = y; IUIAutomationElement e = ui.ElementFromPointBuildCache(q, ask); Spot text = null; for (int i = 0; i < 6 && e != null; i++) { Spot s = Read(e); if (s != null && s.Kind != "texto" && (s.Name != "" || s.Secret)) return s; if (s != null && text == null && s.Name != "" && s.Name.Length < 90) text = s; e = ui.ControlViewWalker.GetParentElementBuildCache(e, ask); } return text; }, 700);
+        }
+        internal Spot Focus() { return Try<Spot>(delegate { Begin(); IUIAutomationElement e = ui.GetFocusedElementBuildCache(ask); return e == null || e.CachedControlType != 50004 && e.CachedControlType != 50030 && e.CachedControlType != 50003 ? null : Read(e); }, 500); }
+        internal bool Same(object a, object b) { IUIAutomationElement x = a as IUIAutomationElement, y = b as IUIAutomationElement; if (x == null || y == null) return false; object r = Try<object>(delegate { return ui.CompareElements(x, y) != 0 ? "sim" : null; }, 400); return r != null; }
+        internal string Value(object of) { IUIAutomationElement e = of as IUIAutomationElement; return e == null ? null : Try<string>(delegate { IUIAutomationValuePattern v = e.GetCurrentPattern(Value_) as IUIAutomationValuePattern; return v == null ? null : v.CurrentValue ?? ""; }, 500); }
+        internal bool Focused(object of) { IUIAutomationElement e = of as IUIAutomationElement; return e != null && Try<object>(delegate { return e.CurrentHasKeyboardFocus != 0 ? "sim" : null; }, 400) != null; }
+        internal object AddressBar(IntPtr h) { return Try<object>(delegate { Begin(); IUIAutomationElementArray a = ui.ElementFromHandle(h).FindAllBuildCache(TreeScope.TreeScope_Descendants, ui.CreatePropertyCondition(Kind, 50004), ask); for (int i = 0; i < Math.Min(60, a.Length); i++) { IUIAutomationElement e = a.GetElement(i); if (Regex.IsMatch(Talk.Plain(e.CachedName ?? ""), @"\b(?:enderec\w*|address|url|location)\b")) return e; } return null; }, 2500); }
         static Spot Read(IUIAutomationElement e)
         {
             try

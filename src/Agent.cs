@@ -42,7 +42,7 @@ namespace Cerne
     /// Something on the screen that can be read or used.
     public sealed class Spot
     {
-        public int Id; public string Kind, Name = "", Value, Mark; public bool Secret, Off, Away; public int X, Y, W, H; public object Thing; // Mark: "marcada", "aberta"; Secret: a password
+        public int Id; public string Kind, Name = "", Value, Mark; public bool Secret, Off, Away; internal bool Shell; public int X, Y, W, H; public object Thing; // Mark: "marcada", "aberta"; Secret: a password
         public string Line { get { string n = Short(Name, 90), v = Secret ? null : Value; return Id + " " + Kind + (n == "" ? "" : " " + n) + (string.IsNullOrEmpty(v) || v == Name ? "" : " = \"" + Short(v, 90) + "\"") + (Secret ? " [senha]" : "") + (Mark == null ? "" : " [" + Mark + "]") + (Off ? " [desligado]" : ""); } }
         internal static string Short(string s, int n) { s = Regex.Replace(s ?? "", @"\s+", " ").Trim(); return s.Length > n ? s.Substring(0, n - 1) + "…" : s; }
     }
@@ -229,7 +229,7 @@ namespace Cerne
     /// A way that worked, kept to be repeated without the AI.
     public sealed class Routine
     {
-        public string Request { get; set; } public List<string> Steps { get; set; } public string Time { get; set; } public int Used { get; set; } public int Fails { get; set; } public Routine() { Steps = new List<string>(); } public const string Name = "rotinas.json";
+        public string Request { get; set; } public List<string> Steps { get; set; } public string Time { get; set; } public int Used { get; set; } public int Fails { get; set; } /* shown by the user, not found by the AI */ public bool Taught { get; set; } public Routine() { Steps = new List<string>(); } public const string Name = "rotinas.json";
         static readonly object gate = new object();
         public static List<Routine> Load(string file) { lock (gate) { try { List<Routine> l = !File.Exists(file) ? null : new JavaScriptSerializer().Deserialize<List<Routine>>(File.ReadAllText(file)); if (l == null) return new List<Routine>(); l.RemoveAll(delegate(Routine r) { return r == null || string.IsNullOrEmpty(r.Request) || r.Steps == null || r.Steps.Count == 0; }); return l; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new List<Routine>(); } }
         public static bool Save(string file, List<Routine> l) { lock (gate) { try { string t = file + ".novo"; File.WriteAllText(t, new JavaScriptSerializer().Serialize(l)); if (File.Exists(file)) File.Replace(t, file, null); else File.Move(t, file); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } } }
@@ -256,7 +256,7 @@ namespace Cerne
         static string Said(string request, int from, int count) { MatchCollection m = Regex.Matches(request, @"\S+"); List<Match> w = new List<Match>(); foreach (Match x in m) if (Talk.Words(x.Value).Count > 0) w.Add(x); int n = 0; foreach (Match x in w) n += Talk.Words(x.Value).Count; if (n != w.Count || from + count > w.Count) return null; Match a = w[from], b = w[from + count - 1]; return request.Substring(a.Index, b.Index + b.Length - a.Index).Trim(' ', ',', '.', '"', '!'); }
         static string Swap(string text, string gone, string put) { MatchCollection m = Regex.Matches(text, @"\S+"); string[] g = gone.Split(' '); for (int i = 0; i + g.Length <= m.Count; i++) { bool same = true; for (int k = 0; k < g.Length && same; k++) same = string.Join(" ", Talk.Words(m[i + k].Value).ToArray()) == g[k]; if (same) return text.Substring(0, m[i].Index) + put + text.Substring(m[i + g.Length - 1].Index + m[i + g.Length - 1].Length); } return null; }
         /// Drops what stopped being useful: what failed twice in a row, and what was learned long ago and never asked for again.
-        internal static int Prune(List<Routine> l, DateTime now) { return l.RemoveAll(delegate(Routine r) { DateTime t = Store.Time(r.Time); return r.Fails >= 2 || t != DateTime.MinValue && (now - t).TotalDays > (r.Used == 0 ? 60 : 180); }); }
+        internal static int Prune(List<Routine> l, DateTime now) { return l.RemoveAll(delegate(Routine r) { DateTime t = Store.Time(r.Time); return !r.Taught && (r.Fails >= 2 || t != DateTime.MinValue && (now - t).TotalDays > (r.Used == 0 ? 60 : 180)); }); }
         /// Only what depends on the request alone is kept: a text written from what was on the screen would be wrong the next time.
         internal static bool Fit(List<Step> done, string request)
         {
@@ -284,7 +284,7 @@ namespace Cerne
         {
             good = false; try
             {
-                List<Step> plan = Reflex.Plan(request); if (plan != null) { Way = "direto"; string bad = All(plan); if (bad == null) { good = true; return Short(plan); } if (!Can(bad)) return bad; told.Add("(" + bad + ")"); }
+                List<Step> plan = Lesson.Knows(request) ? null : Reflex.Plan(request); if (plan != null) { Way = "direto"; string bad = All(plan); if (bad == null) { good = true; return Short(plan); } if (!Can(bad)) return bad; told.Add("(" + bad + ")"); }
                 else { List<Routine> l = file == null ? new List<Routine>() : Routine.Load(file); Routine known = Routine.Find(l, request), r = known ?? Routine.Fit(l, request); if (r != null) { bool alike = known == null; if (alike) known = l.Find(delegate(Routine x) { return x.Request == r.Request; }); Way = "rotina"; List<Step> s = r.Steps.ConvertAll<Step>(Step.Parse); if (!s.Contains(null)) { string bad = All(s); if (bad == null) { known.Used++; known.Fails = 0; known.Time = Store.Stamp(DateTime.Now); Routine.Prune(l, DateTime.Now); Routine.Save(file, l); good = true; return alike ? "Pronto, adaptei um caminho que eu já sabia." : "Pronto, pelo caminho que eu já sabia."; } if (!stopped && !refused) { known.Fails++; Routine.Prune(l, DateTime.Now); Routine.Save(file, l); } if (!Can(bad)) return bad; told.Add("(" + bad + ")"); done.Clear(); } } }
                 if (!Smart) return "O modo economia está ligado, então só faço os pedidos simples. Diga \"modo normal\" para liberar os outros."; if (!Ai.Ready) return "Para isso eu preciso de uma inteligência artificial. Escolha em Ajustes, Voz e IA: tem opção gratuita e opção que roda no seu computador. Sem ela eu abro programas e sites, pesquiso, clico, escrevo e uso atalhos."; Way = "ia"; return Think(out good);
             }

@@ -47,7 +47,7 @@ namespace Cerne
         /// Something to be done on the screen goes to the agent. Without a key, only what it knows how to do by itself.
         static Reply Doing(string text, Around a)
         {
-            if (!a.Config.Has("agent") || Papers.Wanted(text) && Ai.Ready) return null; bool sure = Reflex.Plan(text) != null; if (!sure && !(Reflex.Acts(text) && Ai.Ready)) return null; Reply r = new Reply("Fazendo. Mexa no mouse para parar."); r.Act = text; r.Mood = Mood.Thinking; return r;
+            if (!a.Config.Has("agent") || Papers.Wanted(text) && Ai.Ready) return null; string lesson; if (Lesson.Wanted(text, out lesson)) { Reply l = new Reply("Estou vendo. Faça do seu jeito e clique em Terminei."); l.Act = text; return l; } bool sure = Lesson.Knows(text) || Reflex.Plan(text) != null; if (!sure && !(Reflex.Acts(text) && Ai.Ready)) return null; Reply r = new Reply("Fazendo. Mexa no mouse para parar."); r.Act = text; r.Mood = Mood.Thinking; return r;
         }
         /// The fixed rules, in the order that decides between two readings of the same sentence. null when none of them applies.
         public static Reply Rules(string text, Diary d, Around a)
