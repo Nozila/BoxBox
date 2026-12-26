@@ -25,8 +25,8 @@ namespace Cerne
     {
         const int Size = 32768; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view; readonly EventWaitHandle bell; internal static string Channel = "Cerne.Agent";
         public Reach() { map = MemoryMappedFile.CreateOrOpen(Channel, Size); view = map.CreateViewAccessor(); bell = new EventWaitHandle(false, EventResetMode.AutoReset, Channel + ".Order"); }
-        public const int Off = 0, Idle = 1, Running = 2, Asking = 3; public const int Show = 1, Do = 2, Halt = 3;
-        public int State { get { return view.ReadByte(0); } set { view.Write(0, (byte)value); } } public int Order { get { int o = view.ReadByte(1); view.Write(1, (byte)0); return o; } } public bool Told { get { return view.ReadByte(2) != 0; } } // Told: the conversation already has the request
+        public const int Off = 0, Idle = 1, Running = 2, Asking = 3; public const int Show = 1, Do = 2, Halt = 3, Said = 4;
+        public int State { get { return view.ReadByte(0); } set { view.Write(0, (byte)value); } } public int Order { get { int o = view.ReadByte(1); view.Write(1, (byte)0); return o; } } public bool Sure { get { return view.ReadByte(3) != 0; } set { view.Write(3, (byte)(value ? 1 : 0)); } } /* the question takes only yes or no */ public void Tell(bool yes, string text) { Request = (yes ? "+" : "-") + text; Send(Said); } public bool Told { get { return view.ReadByte(2) != 0; } } // Told: the conversation already has the request
         public int Process_ { get { return view.ReadInt32(4); } set { view.Write(4, value); } } public long Target { get { return view.ReadInt64(8); } set { view.Write(8, value); } } public int Game { get { return view.ReadInt32(16); } set { view.Write(16, value); } }
         public string Request { get { return Text(64); } set { Text(64, value); } } public string Say { get { return Text(20000); } set { Text(20000, value); } }
         string Text(int at) { byte[] b = new byte[Math.Max(0, Math.Min(12000, view.ReadInt32(at)))]; view.ReadArray(at + 4, b, 0, b.Length); return Encoding.UTF8.GetString(b); } void Text(int at, string s) { s = s ?? ""; if (s.Length > 4000) s = s.Substring(0, 4000); byte[] b = Encoding.UTF8.GetBytes(s); view.WriteArray(at + 4, b, 0, b.Length); view.Write(at, b.Length); }
@@ -145,7 +145,7 @@ namespace Cerne
         /// A question in the middle of the work. No answer in a minute and a half is a no.
         TaskWait Wait(Runner r, string q, bool sure)
         {
-            TaskWait w = new TaskWait(); reach.State = Reach.Asking; reach.Say = q; window.Dispatcher.Invoke(new Action(delegate { takeover.Watch(false); pace.Stop(); time.Stop(); answer = w; box.Text = ""; yes.Content = "Fazer"; Look(sure ? "sure" : "word", q, sure ? 560 : 620); before = GetForegroundWindow(); Up(!sure); if (sure) System.Media.SystemSounds.Asterisk.Play(); })); w.Done.WaitOne(90000);
+            TaskWait w = new TaskWait(); reach.Say = q; reach.Sure = sure; reach.State = Reach.Asking; window.Dispatcher.Invoke(new Action(delegate { takeover.Watch(false); pace.Stop(); time.Stop(); answer = w; box.Text = ""; yes.Content = "Fazer"; Look(sure ? "sure" : "word", q, sure ? 560 : 620); before = GetForegroundWindow(); Up(!sure); if (sure) System.Media.SystemSounds.Asterisk.Play(); })); w.Done.WaitOne(90000);
             window.Dispatcher.Invoke(new Action(delegate { answer = null; if (r.Stopped) return; Look("run", shownStep, 460); time.Start(); pace.Start(); Up(false); if (before != IntPtr.Zero) SetForegroundWindow(before); before = IntPtr.Zero; takeover.Watch(true); })); reach.State = Reach.Running; return w;
         }
         void Reply(bool ok) { TaskWait w = answer; if (w == null) return; w.Yes = ok; if (!ok) w.Text = null; w.Done.Set(); }
@@ -158,7 +158,7 @@ namespace Cerne
         }
 
         // ---- life
-        void Obey() { switch (reach.Order) { case Reach.Show: if (runner != null) Halt("Parei. Nada mais vai ser feito."); else if (window.IsVisible && box.Visibility == Visibility.Visible) Away(true); else Open_(); break; case Reach.Do: { string t = reach.Request; bool told = reach.Told; if (runner != null) return; before = IntPtr.Zero; Start(t, told); break; } case Reach.Halt: Halt("Parei. Nada mais vai ser feito."); break; } }
+        void Obey() { switch (reach.Order) { case Reach.Show: if (runner != null) Halt("Parei. Nada mais vai ser feito."); else if (window.IsVisible && box.Visibility == Visibility.Visible) Away(true); else Open_(); break; case Reach.Do: { string t = reach.Request; bool told = reach.Told; if (runner != null) return; before = IntPtr.Zero; Start(t, told); break; } case Reach.Said: { TaskWait w = answer; string t = reach.Request; if (w == null || t == "") break; w.Yes = t[0] == '+' || !reach.Sure; w.Text = t.Substring(1); w.Done.Set(); break; } case Reach.Halt: Halt("Parei. Nada mais vai ser feito."); break; } }
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         public static int Run(string folder)
         {

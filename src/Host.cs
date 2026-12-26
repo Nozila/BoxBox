@@ -133,7 +133,7 @@ namespace Cerne
     sealed class Host
     {
         readonly string file; Config config; readonly Firmware lights = new Firmware(); readonly Sensors sensors = new Sensors(); readonly Engine engine; readonly Monitor monitor; readonly GpuControl gpu = new GpuControl(); readonly Tuner tuner; string note;
-        readonly Link link = new Link("Cerne", true); readonly KeyWatcher keys; readonly NotifyIcon tray = new NotifyIcon(); QuickMenu quick; volatile Stats latest; int hidden = 2; bool playing;
+        readonly Link link = new Link("Cerne", true); readonly KeyWatcher keys; readonly NotifyIcon tray = new NotifyIcon(); QuickMenu quick; volatile Stats latest; Mail mail; volatile bool shut; int hidden = 2; bool playing;
         readonly System.Windows.Forms.Timer save = new System.Windows.Forms.Timer(), settle = new System.Windows.Forms.Timer(); readonly SynchronizationContext ui; Process window; Strip strip; Overlay overlay; readonly Bench bench; readonly FrameRing ring = new FrameRing(FrameRing.Channel, true); DateTime scorched; bool told, quitting;
 
         [DllImport("user32")] static extern bool AllowSetForegroundWindow(int process);
@@ -169,12 +169,12 @@ namespace Cerne
             monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell("A placa ficou " + (minutes == 1 ? "1 minuto" : minutes + " minutos") + " na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico."); }, null); };
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
             // Startup touches a lot of memory that is never used again; hand it back once.
-            settle.Interval = 4000; settle.Tick += delegate { settle.Stop(); GC.Collect(); SetProcessWorkingSetSize(new IntPtr(-1), new IntPtr(-1), new IntPtr(-1)); }; settle.Start(); Ring();
+            settle.Interval = 4000; settle.Tick += delegate { settle.Stop(); GC.Collect(); SetProcessWorkingSetSize(new IntPtr(-1), new IntPtr(-1), new IntPtr(-1)); }; settle.Start(); string home = Path.GetDirectoryName(file); Ai.Use(home); mail = new Mail(delegate { Around a = Near(Path.Combine(home, Diary.Name)); Action<Action<Diary>> keep = a.Edit; a.Edit = delegate(Action<Diary> c) { keep(c); ui.Post(delegate { if (!quitting) Ring(); }, null); }; a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(home, "jogos.json")) ?? a.Games; return a; }, delegate { return shut || Sensors.IdleSeconds() > 300 && !monitor.InGame; }, delegate { return shut; }); Ring();
             On(link.Changed, delegate { monitor.Watching = link.Watching; int c = link.Command; if (c == 1 || c == 3) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = "O modo estabilidade está ligado. Desligue antes de procurar um undervolt."; else if (c == 1 && bad > 0) note = "A placa caiu " + (bad == 1 ? "1 vez" : bad + " vezes") + " nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."; else { note = null; tuner.Bad = config.GpuBad; tuner.Start(); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); else if (c == 7) Open(); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
             Microsoft.Win32.SystemEvents.SessionSwitch += delegate(object o, Microsoft.Win32.SessionSwitchEventArgs e)
             {
-                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) engine.Locked(true);
-                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) engine.Locked(false);
+                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) { shut = true; engine.Locked(true); }
+                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) { shut = false; engine.Locked(false); }
             };
             Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
             Microsoft.Win32.SystemEvents.SessionEnding += delegate { Save(); monitor.ForgetInterruption(); };
@@ -201,14 +201,16 @@ namespace Cerne
         /// Says what has come due and sleeps until the next one. With nothing marked, it does not wake at all.
         void Ring()
         {
-            if (quitting) return; bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try
+            if (quitting) return; mail.Look(); bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try
             {
                 List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Chores.Count > 0) Work_(where, news.Chores, news.Aloud); if (news.Goal != null) Pursue(where, news.Goal, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
-                if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; Tell(Short(string.Join("\n", say.ToArray()))); if (news.Aloud) Aloud(); else System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
+                if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; string all = string.Join("\n", say.ToArray()); Tell(Short(all)); Away_(all); if (news.Aloud) Aloud(); else System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
             }
             catch (IOException) { wait = 5; } catch (UnauthorizedAccessException) { wait = 60; }
             if (wait >= 0) { bell.Interval = (int)(Math.Min(60, Math.Max(.2, wait)) * 1000); bell.Start(); } // at most a minute, because a sleeping computer stops the count
         }
+        /// To the phone too, when the user is not here.
+        void Away_(string s) { mail.Push(s, delegate { return Diary.Load(Path.Combine(Path.GetDirectoryName(file), Diary.Name)).Setup.Asleep(DateTime.Now); }); }
         static string Short(string s) { return s.Length > 240 ? s.Substring(0, 240) + "…" : s; }
         void Over(string text, DateTime now) { ringing = text; quiet = now.AddSeconds(Math.Min(20, 5 + text.Length / 12)); }
         Process voice; DateTime voiceAt;
@@ -225,7 +227,7 @@ namespace Cerne
         {
             Around a = new Around(); a.Stats = latest ?? new Stats(); a.Config = config; a.Now = DateTime.Now; a.Read = delegate { return Diary.Load(where); }; a.Edit = delegate(Action<Diary> c) { bool ok; Diary.Edit(where, c, out ok); }; string folder = Path.GetDirectoryName(file); ThreadPool.QueueUserWorkItem(delegate
             {
-                string s; try { Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); s = Brain.Brief(a); a.Edit(delegate(Diary d) { d.Heard(false, s, DateTime.Now); }); } catch (Exception) { return; } ui.Post(delegate { if (quitting) return; Over(s, DateTime.Now); if (!monitor.InGame) Tell(Short(s)); if (aloud) Aloud(); }, null);
+                string s; try { Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); s = Brain.Brief(a); a.Edit(delegate(Diary d) { d.Heard(false, s, DateTime.Now); }); } catch (Exception) { return; } ui.Post(delegate { if (quitting) return; Over(s, DateTime.Now); Away_(s); if (!monitor.InGame) Tell(Short(s)); if (aloud) Aloud(); }, null);
             });
         }
         /// Does the tasks whose time has come, one after the other, out of the way of the rest. What needs the screen goes to the agent.
@@ -242,7 +244,7 @@ namespace Cerne
                     Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(folder, "jogos.json")) ?? a.Games; foreach (Chore x in l)
                     {
                         Chore c = x; a.Now = DateTime.Now; Chore.Outcome o = c.Run(a, playing || Reach.Busy); a.Edit(delegate(Diary d) { c.Settle(d); if (o.Say != null) d.Heard(false, o.Say, DateTime.Now); if (o.Act != null) d.Heard(false, "Hora da tarefa: " + Talk.Lower(c.Text) + ".", DateTime.Now); }); if (o.Act != null) { Reach.Ask(o.Act); Thread.Sleep(1500); for (int i = 0; i < 300 && Reach.Busy && !quitting; i++) Thread.Sleep(1000); }
-                        string say = o.Say; if (say != null) ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
+                        string say = o.Say; if (say != null) ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); Away_(say); if (!monitor.InGame) Tell(Short(say)); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
                     }
                 }
                 catch (IOException) { } catch (UnauthorizedAccessException) { } ui.Post(delegate { if (!quitting) Ring(); }, null);
@@ -256,7 +258,7 @@ namespace Cerne
                 try
                 {
                     Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(folder, "jogos.json")) ?? a.Games; bool more = true, mine = true; while (more && mine && !quitting) { a.Now = DateTime.Now; a.Stats = latest ?? new Stats(); more = g.Turn(a); if (more) g.Next = Store.Stamp(DateTime.Now.AddMinutes(25)); a.Edit(delegate(Diary d) { mine = g.Settle(d); if (mine && !g.Going) d.Heard(false, g.Said, DateTime.Now); }); }
-                    if (mine && !g.Going) ui.Post(delegate { if (quitting) return; string say = g.State == "met" ? "Meta cumprida: " + Talk.Lower(g.Text) + "." : "Parei a meta com " + g.Met + " de " + g.Points.Count + " pontos: " + Talk.Lower(g.Text) + "."; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (!aloud) System.Media.SystemSounds.Asterisk.Play(); }, null);
+                    if (mine && !g.Going) ui.Post(delegate { if (quitting) return; string say = g.State == "met" ? "Meta cumprida: " + Talk.Lower(g.Text) + "." : "Parei a meta com " + g.Met + " de " + g.Points.Count + " pontos: " + Talk.Lower(g.Text) + "."; Over(say, DateTime.Now); Away_(g.Said ?? say); if (!monitor.InGame) Tell(Short(say)); if (!aloud) System.Media.SystemSounds.Asterisk.Play(); }, null);
                 }
                 catch (IOException) { } catch (UnauthorizedAccessException) { } ui.Post(delegate { if (!quitting) Ring(); }, null);
             }); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start();
@@ -281,7 +283,7 @@ namespace Cerne
         }
         void Quit()
         {
-            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); quick.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); ring.Dispose(); bell.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); quick.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
         }
     }
 

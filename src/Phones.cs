@@ -1,0 +1,218 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using System.Net.WebSockets;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+
+namespace Cerne
+{
+    /// One way of reaching the user away from the computer. To: the only conversation it answers; everything else is ignored.
+    public sealed class Phone
+    {
+        public string Id { get; set; } public string Token { get; set; } public string Bot { get; set; } public string BotId { get; set; } public string To { get; set; } public string User { get; set; } public string Who { get; set; } public bool On { get; set; } public string Trouble { get; set; } public string Code { get; set; } public string CodeTime { get; set; }
+        public bool Paired { get { return !string.IsNullOrEmpty(To); } } public string Name { get { return Id == "telegram" ? "Telegram" : Id == "discord" ? "Discord" : "ntfy"; } }
+        /// The address that opens the conversation on the phone, with the code already inside where the service allows it.
+        public string Link { get { return Id == "telegram" ? "https://t.me/" + Bot + (Paired || Code == null ? "" : "?start=" + Code) : Id == "discord" ? "https://discord.com/oauth2/authorize?client_id=" + BotId + "&scope=bot&permissions=0" : "https://ntfy.sh/" + To; } }
+        internal string Mark { get { return On + "/" + Token + "/" + To + "/" + User + "/" + Code; } }
+        public bool Waits(DateTime now) { return !Paired && Code != null && (now - Store.Time(CodeTime)).TotalMinutes < 15; }
+        /// A code that nobody guesses, for the first message to prove that it comes from who is in front of this computer.
+        internal static string Secret(int n) { const string a = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"; char[] c = new char[n]; byte[] b = new byte[1]; using (RandomNumberGenerator r = RandomNumberGenerator.Create()) for (int i = 0; i < n; ) { r.GetBytes(b); if (b[0] < 256 / a.Length * a.Length) c[i++] = a[b[0] % a.Length]; } return new string(c); }
+        public void Fresh(DateTime now) { Code = Secret(10); CodeTime = Store.Stamp(now); To = User = Who = null; }
+    }
+    public sealed class Phones
+    {
+        public List<Phone> All { get; set; } public string Push { get; set; } public bool Act { get; set; } public bool Hear { get; set; } // Push: away, always, never; Act: may use the screen when asked from the phone; Hear: voice messages may go to Google to become text
+        public Phones() { All = new List<Phone>(); Push = "away"; } internal static readonly Vault<Phones> Box = new Vault<Phones>("canais.dat", "Cerne.Canais");
+        public Phone Get(string id) { return All.Find(delegate(Phone p) { return p.Id == id; }); }
+        internal static bool Set(string id, Action<Phone> change) { return Box.Edit(delegate(Phones x) { Phone p = x.Get(id); if (p != null) change(p); }); }
+    }
+
+    sealed class PhoneError : Exception { public readonly int Code; public readonly double Wait; public readonly bool Final; public PhoneError(int code, string say, double wait, bool final) : base(say) { Code = code; Wait = wait; Final = final; } } // Final: trying again will not help
+    sealed class Slip { public string Text; public string[][] Choices; public bool Quiet; public DateTime At = DateTime.Now; } // Choices: what each button says and what it sends back
+
+    /// Talks to one service. Nothing connects to this computer: it is always the one who calls.
+    abstract class Courier : IDisposable
+    {
+        protected readonly Phone P; protected readonly Mail M; protected readonly ManualResetEvent Off = new ManualResetEvent(false); internal readonly string Mark; volatile HttpWebRequest live; readonly Queue<Slip> box = new Queue<Slip>(); bool going;
+        protected Courier(Phone p, Mail m) { P = p; M = m; Mark = p.Mark; } internal Phone Phone { get { return P; } } protected bool Over { get { return Off.WaitOne(0); } }
+        internal static Courier For(Phone p, Mail m) { return p.Id == "telegram" ? new Telegram_(p, m) : p.Id == "discord" ? (Courier)new Discord_(p, m) : new Ntfy_(p, m); }
+        /// Listens until it is told to stop.
+        protected abstract void Run(); protected abstract void Post(Slip s); public virtual void Typing() { } protected virtual bool Listens { get { return true; } }
+        public void Start()
+        {
+            if (!Listens) return; Thread t = new Thread(delegate()
+            {
+                int bad = 0; while (!Over) { DateTime from = DateTime.UtcNow; double wait; try { Run(); bad = 0; wait = 1; } catch (PhoneError e) { if (Over) return; if ((DateTime.UtcNow - from).TotalMinutes > 2) bad = 0; bad++; if (e.Final || bad == 3) M.Note(P, e.Message); if (e.Final) return; wait = e.Wait > 0 ? e.Wait : bad == 1 ? 1 : Math.Min(300, 2 << Math.Min(8, bad)); } catch (ObjectDisposedException) { return; } if (Off.WaitOne((int)(Math.Min(3600, wait) * 1000))) return; }
+            }); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start();
+        }
+        /// Leaves the message in the box; what does not go now is tried again for a while.
+        public void Say(Slip s)
+        {
+            lock (box) { box.Enqueue(s); if (going) return; going = true; } ThreadPool.QueueUserWorkItem(delegate { int bad = 0; while (true) { Slip x; lock (box) { if (box.Count == 0 || Over) { going = false; return; } x = box.Peek(); } double wait = 0; try { double late = (DateTime.Now - x.At).TotalMinutes; if (late > 5 && bad > 0) { x.Text = "(das " + x.At.ToString("HH:mm") + ") " + x.Text; x.At = DateTime.Now; } Post(x); bad = 0; } catch (PhoneError e) { bad++; if (e.Final) M.Note(P, e.Message); else if (bad < 9) wait = e.Wait > 0 ? e.Wait : 2 << bad; } if (wait > 0) { Off.WaitOne((int)(Math.Min(900, wait) * 1000)); continue; } bad = 0; lock (box) box.Dequeue(); } });
+        }
+        /// Now, on this thread, to know whether it arrived.
+        internal void Now(Slip s) { Post(s); }
+        /// In pieces that the service accepts, cut between lines or words.
+        internal static List<string> Cut(string s, int most) { List<string> l = new List<string>(); s = (s ?? "").Trim(); while (s.Length > most) { int at = s.LastIndexOf('\n', most - 1); if (at < most / 2) at = s.LastIndexOf(' ', most - 1); if (at < most / 2) at = char.IsHighSurrogate(s[most - 1]) ? most - 1 : most; l.Add(s.Substring(0, at).TrimEnd()); s = s.Substring(at).TrimStart(); } if (s != "") l.Add(s); return l; }
+        /// Name of who wrote, kept short because it is shown to the user.
+        protected static string Person(string s) { s = Regex.Replace(s ?? "", @"[\p{C}]", "").Trim(); return s == "" ? "você" : s.Length > 40 ? s.Substring(0, 40) : s; }
+        /// The first message has to bring the code. Whoever sends anything else gets no answer at all.
+        protected bool Pair(string text, string to, string user, string who) { if (!P.Waits(DateTime.Now) || !Regex.IsMatch(text ?? "", @"(?:^|\s)" + P.Code + @"(?:\s|$)")) return false; Off.Set(); M.Paired(P, to, user, Person(who)); return true; }
+        /// long_: the request that is allowed to stay waiting, and that ends when this one is closed.
+        protected object Rest(string method, string url, string auth, object body, int ms, bool long_)
+        {
+            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Method = method; q.AllowAutoRedirect = false; q.Timeout = q.ReadWriteTimeout = ms; q.UserAgent = "DiscordBot (https://discord.com, 4)"; q.ServicePoint.ConnectionLimit = 8; q.ServicePoint.Expect100Continue = false; if (auth != null) q.Headers["Authorization"] = auth; if (long_) { live = q; if (Over) throw new ObjectDisposedException("Courier"); }
+            try
+            {
+                if (body != null) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(body)); q.ContentType = "application/json"; q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } else if (method != "GET") q.ContentLength = 0; using (WebResponse r = q.GetResponse()) return Read(r);
+            }
+            catch (WebException e)
+            {
+                HttpWebResponse r = e.Response as HttpWebResponse; if (r == null) throw new PhoneError(0, "Sem conexão com o " + P.Name + ". Continuo tentando.", 0, false); using (r) { object d = Read(r); int c = (int)r.StatusCode; double wait = 0; object w = Ai.Get(d, "retry_after") ?? Ai.Get(Ai.Get(d, "parameters"), "retry_after"); if (w != null) wait = Convert.ToDouble(w, System.Globalization.CultureInfo.InvariantCulture) + .5; throw Refused(c, Ai.Get(d, "description") as string ?? Ai.Get(d, "message") as string ?? "", wait); }
+            }
+            catch (IOException) { throw new PhoneError(0, "A conexão com o " + P.Name + " caiu. Continuo tentando.", 0, false); }
+            finally { if (long_) live = null; }
+        }
+        protected virtual PhoneError Refused(int code, string why, double wait) { return new PhoneError(code, "O " + P.Name + " respondeu com o erro " + code + ".", wait, code >= 400 && code < 500 && code != 429 && code != 408); }
+        static object Read(WebResponse r) { using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { string s = t.ReadToEnd(); try { return s == "" ? null : Ai.Js().DeserializeObject(s); } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } } }
+        /// Who the key belongs to. Fills in the name; throws when it is not good.
+        public abstract void Check();
+        public virtual void Dispose() { Off.Set(); HttpWebRequest q = live; if (q != null) q.Abort(); }
+    }
+
+    sealed class Telegram_ : Courier
+    {
+        internal static string Home = "https://api.telegram.org"; long next; public Telegram_(Phone p, Mail m) : base(p, m) { }
+        object Do(string what, object body, int ms, bool long_) { return Ai.Get(Rest("POST", Home + "/bot" + P.Token + "/" + what, null, body ?? Ai.Map(), ms, long_), "result"); }
+        protected override PhoneError Refused(int c, string why, double wait) { return c == 401 || c == 404 ? new PhoneError(c, "O Telegram não reconheceu essa chave. Copie de novo no BotFather.", 0, true) : c == 403 ? new PhoneError(c, "Você bloqueou o bot no Telegram. Desbloqueie e tente de novo.", 0, true) : c == 409 ? new PhoneError(c, "Outro programa já usa esse bot. Crie um só para o Box Box.", 60, false) : base.Refused(c, why, wait); }
+        public override void Check() { if (!Regex.IsMatch(P.Token ?? "", @"^\d{5,20}:[A-Za-z0-9_-]{20,}$")) throw new PhoneError(0, "Essa não parece a chave do bot. Ela tem números, dois pontos e letras.", 0, true); object me = Do("getMe", null, 15000, false); P.Bot = Ai.Get(me, "username") as string; P.BotId = Convert.ToString(Ai.Get(me, "id")); }
+        protected override void Run()
+        {
+            Do("deleteWebhook", null, 20000, false); while (!Over)
+            {
+                object r = Do("getUpdates", Ai.Map("offset", next, "timeout", 50, "allowed_updates", new object[] { "message", "callback_query" }), 70000, true); M.Note(P, null); foreach (object u in Ai.List(r)) { next = Convert.ToInt64(Ai.Get(u, "update_id")) + 1; Take(u); if (Over) { Do("getUpdates", Ai.Map("offset", next, "timeout", 0), 10000, false); return; } }
+            }
+        }
+        void Take(object u)
+        {
+            object q = Ai.Get(u, "callback_query"), m = q != null ? Ai.Get(q, "message") : Ai.Get(u, "message"), who = Ai.Get(q ?? m, "from"), chat = Ai.Get(m, "chat"); string from = Convert.ToString(Ai.Get(who, "id")), to = Convert.ToString(Ai.Get(chat, "id")); if (Ai.Get(chat, "type") as string != "private" || from == "") return; string text = q != null ? Ai.Get(q, "data") as string : Ai.Get(m, "text") as string ?? Ai.Get(m, "caption") as string;
+            if (!P.Paired) { if (q == null) Pair(text, to, from, Ai.Get(who, "first_name") as string); return; } if (from != P.User || to != P.To) return;
+            if (q != null) { try { Do("answerCallbackQuery", Ai.Map("callback_query_id", Ai.Get(q, "id")), 10000, false); Do("editMessageReplyMarkup", Ai.Map("chat_id", to, "message_id", Ai.Get(m, "message_id")), 10000, false); } catch (PhoneError) { } M.Got(this, text, DateTime.Now, true); return; }
+            DateTime at = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(Convert.ToDouble(Ai.Get(m, "date") ?? 0)).ToLocalTime(); object voice = Ai.Get(m, "voice") ?? Ai.Get(m, "audio"); if (voice != null) { M.Heard(this, delegate { return File_(Ai.Get(voice, "file_id") as string); }, Ai.Get(voice, "mime_type") as string ?? "audio/ogg", at); return; } if (string.IsNullOrEmpty(text)) { Say(new Slip { Text = "Por aqui eu entendo texto" + (M.Hears ? " e voz" : "") + "." }); return; } M.Got(this, text, at, false);
+        }
+        byte[] File_(string id) { object f = Do("getFile", Ai.Map("file_id", id), 15000, false); if (Convert.ToInt64(Ai.Get(f, "file_size") ?? 0) > 6000000) throw new PhoneError(0, "Esse áudio é longo demais.", 0, false); HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Home + "/file/bot" + P.Token + "/" + Ai.Get(f, "file_path")); q.Timeout = q.ReadWriteTimeout = 30000; try { using (WebResponse r = q.GetResponse()) using (Stream s = r.GetResponseStream()) using (MemoryStream b = new MemoryStream()) { byte[] c = new byte[65536]; int n; while ((n = s.Read(c, 0, c.Length)) > 0 && b.Length < 8000000) b.Write(c, 0, n); return b.ToArray(); } } catch (WebException) { throw new PhoneError(0, "Não consegui baixar o áudio.", 0, false); } }
+        public override void Typing() { try { Do("sendChatAction", Ai.Map("chat_id", P.To, "action", "typing"), 8000, false); } catch (PhoneError) { } }
+        protected override void Post(Slip s)
+        {
+            List<string> l = Cut(s.Text, 4000); for (int i = 0; i < l.Count; i++) { Dictionary<string, object> b = Ai.Map("chat_id", P.To, "text", l[i], "disable_notification", s.Quiet, "link_preview_options", Ai.Map("is_disabled", true)); if (s.Choices != null && i == l.Count - 1) b["reply_markup"] = Ai.Map("inline_keyboard", new object[] { Array.ConvertAll<string[], object>(s.Choices, delegate(string[] c) { return Ai.Map("text", c[0], "callback_data", c[1]); }) }); Do("sendMessage", b, 20000, false); }
+        }
+    }
+
+    sealed class Discord_ : Courier
+    {
+        internal static string Home = "https://discord.com/api/v10", Gate; string last; ClientWebSocket line; public Discord_(Phone p, Mail m) : base(p, m) { }
+        object Do(string method, string what, object body, int ms) { return Rest(method, Home + what, what.StartsWith("/interactions/") ? null : "Bot " + P.Token, body, ms, false); }
+        protected override PhoneError Refused(int c, string why, double wait) { return c == 401 ? new PhoneError(c, "O Discord não reconheceu essa chave. Gere outra em Bot, Reset Token.", 0, true) : c == 403 ? new PhoneError(c, "O Discord não deixa o bot escrever para você. Deixe o bot em um servidor seu e aceite mensagens dele.", 0, true) : base.Refused(c, why, wait); }
+        public override void Check() { if (!Regex.IsMatch(P.Token ?? "", @"^[A-Za-z0-9_-]{18,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{20,}$")) throw new PhoneError(0, "Essa não parece a chave do bot. Ela tem três partes separadas por ponto.", 0, true); P.Bot = Ai.Get(Do("GET", "/users/@me", null, 15000), "username") as string; P.BotId = Ai.Get(Do("GET", "/applications/@me", null, 15000), "id") as string; }
+        protected override void Run()
+        {
+            string at = Gate ?? Ai.Get(Do("GET", "/gateway/bot", null, 15000), "url") as string; long seq = -1; bool answered = true, hello = false; object turn = new object(); using (ClientWebSocket w = line = new ClientWebSocket()) using (CancellationTokenSource stop = new CancellationTokenSource())
+            {
+                w.Options.KeepAliveInterval = TimeSpan.FromSeconds(60); Action<object> send = delegate(object o) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(o)); lock (turn) w.SendAsync(new ArraySegment<byte>(b), WebSocketMessageType.Text, true, stop.Token).Wait(); }; Timer beat = null; RegisteredWaitHandle over = ThreadPool.RegisterWaitForSingleObject(Off, delegate { try { stop.Cancel(); } catch (ObjectDisposedException) { } }, null, -1, true); try
+                {
+                    if (!w.ConnectAsync(new Uri(at + (at.EndsWith("/") ? "" : "/") + "?v=10&encoding=json"), stop.Token).Wait(20000)) throw new PhoneError(0, "O Discord não respondeu. Continuo tentando.", 0, false); byte[] buffer = new byte[16384]; MemoryStream got = new MemoryStream(); while (!Over)
+                    {
+                        WebSocketReceiveResult r = w.ReceiveAsync(new ArraySegment<byte>(buffer), stop.Token).Result; if (r.MessageType == WebSocketMessageType.Close) { int c = (int)(w.CloseStatus ?? 0); if (c == 4004) throw Refused(401, "", 0); if (c >= 4010 && c <= 4014) throw new PhoneError(c, "O Discord recusou a conexão do bot (" + c + ").", 0, true); return; } got.Write(buffer, 0, r.Count); if (got.Length > 8000000) return; if (!r.EndOfMessage) continue;
+                        object m = Ai.Js().DeserializeObject(Encoding.UTF8.GetString(got.ToArray())); got.SetLength(0); object s = Ai.Get(m, "s"), d = Ai.Get(m, "d"); if (s != null) Interlocked.Exchange(ref seq, Convert.ToInt64(s)); switch (Convert.ToInt32(Ai.Get(m, "op")))
+                        {
+                            case 10: if (hello) break; hello = true; int every = Convert.ToInt32(Ai.Get(d, "heartbeat_interval")); beat = new Timer(delegate { try { if (!answered) { stop.Cancel(); return; } answered = false; long n = Interlocked.Read(ref seq); send(Ai.Map("op", 1, "d", n < 0 ? null : (object)n)); } catch (Exception) { } }, null, every / 3, every); send(Ai.Map("op", 2, "d", Ai.Map("token", P.Token, "intents", 4096, "properties", Ai.Map("os", "windows", "browser", "box-box", "device", "box-box")))); break;
+                            case 11: answered = true; break; case 1: { long n = Interlocked.Read(ref seq); send(Ai.Map("op", 1, "d", n < 0 ? null : (object)n)); break; } case 7: return; case 9: throw new PhoneError(9, "O Discord pediu para entrar de novo.", 5, false);
+                            case 0: { string t = Ai.Get(m, "t") as string; if (t == "READY") { M.Note(P, null); if (P.Paired && last != null) foreach (object x in Reverse(Ai.List(Do("GET", "/channels/" + P.To + "/messages?limit=20&after=" + last, null, 15000)))) Take(x); } else if (t == "MESSAGE_CREATE") Take(d); else if (t == "INTERACTION_CREATE") Press(d); break; }
+                        }
+                    }
+                }
+                catch (AggregateException) { if (!Over) throw new PhoneError(0, "A conexão com o Discord caiu. Continuo tentando.", 0, false); } catch (InvalidOperationException) { if (!Over) throw new PhoneError(0, "A conexão com o Discord caiu. Continuo tentando.", 0, false); } catch (ArgumentException) { }
+                finally { over.Unregister(null); if (beat != null) beat.Dispose(); w.Abort(); }
+            }
+        }
+        static object[] Reverse(object[] l) { Array.Reverse(l); return l; }
+        void Take(object m)
+        {
+            object who = Ai.Get(m, "author"); string from = Ai.Get(who, "id") as string, to = Ai.Get(m, "channel_id") as string, text = Ai.Get(m, "content") as string; if (from == null || Ai.Yes(who, "bot") || Ai.Get(m, "guild_id") != null) return; if (!P.Paired) { Pair(text, to, from, Ai.Get(who, "global_name") as string ?? Ai.Get(who, "username") as string); return; } if (from != P.User || to != P.To) return; last = Ai.Get(m, "id") as string; DateTime at; if (!DateTime.TryParse(Ai.Get(m, "timestamp") as string, out at)) at = DateTime.Now;
+            foreach (object f in Ai.List(Ai.Get(m, "attachments"))) { string kind = Ai.Get(f, "content_type") as string ?? "", url = Ai.Get(f, "url") as string; if (!kind.StartsWith("audio/") || url == null || !Regex.IsMatch(url, @"^https://cdn\.discordapp\.com/")) continue; M.Heard(this, delegate { using (WebClient c = new WebClient()) try { return c.DownloadData(url); } catch (WebException) { throw new PhoneError(0, "Não consegui baixar o áudio.", 0, false); } }, kind.Split(';')[0], at); return; }
+            if (string.IsNullOrEmpty(text)) Say(new Slip { Text = "Por aqui eu entendo texto" + (M.Hears ? " e voz" : "") + "." }); else M.Got(this, text, at, false);
+        }
+        void Press(object d) { string from = Ai.Get(Ai.Get(d, "user"), "id") as string; if (!P.Paired || from != P.User || Convert.ToInt32(Ai.Get(d, "type")) != 3) return; string what = Ai.Get(Ai.Get(d, "data"), "custom_id") as string; try { Do("POST", "/interactions/" + Ai.Get(d, "id") + "/" + Ai.Get(d, "token") + "/callback", Ai.Map("type", 7, "data", Ai.Map("components", new object[0])), 2800); } catch (PhoneError) { } M.Got(this, what, DateTime.Now, true); }
+        public override void Typing() { try { Do("POST", "/channels/" + P.To + "/typing", null, 8000); } catch (PhoneError) { } }
+        protected override void Post(Slip s)
+        {
+            List<string> l = Cut(s.Text, 1900); for (int i = 0; i < l.Count; i++) { Dictionary<string, object> b = Ai.Map("content", l[i], "flags", 4 | (s.Quiet ? 4096 : 0), "allowed_mentions", Ai.Map("parse", new object[0])); if (s.Choices != null && i == l.Count - 1) { int n = 0; b["components"] = new object[] { Ai.Map("type", 1, "components", Array.ConvertAll<string[], object>(s.Choices, delegate(string[] c) { return Ai.Map("type", 2, "style", n++ == 0 ? 1 : 2, "label", c[0], "custom_id", c[1]); })) }; } Do("POST", "/channels/" + P.To + "/messages", b, 20000); }
+        }
+    }
+
+    /// Only takes notices. No account: who knows the address can read them, so the address is a long secret.
+    sealed class Ntfy_ : Courier
+    {
+        internal static string Home = "https://ntfy.sh"; public Ntfy_(Phone p, Mail m) : base(p, m) { } protected override bool Listens { get { return false; } } protected override void Run() { } public override void Check() { }
+        protected override void Post(Slip s) { string t = s.Text; if (t.Length > 1200) t = t.Substring(0, 1200) + "…"; Rest("POST", Home, null, Ai.Map("topic", P.To, "title", "Box Box", "message", t, "priority", s.Quiet ? 2 : 3), 20000, false); }
+    }
+
+    /// Everything that comes and goes by phone, in the program near the clock.
+    sealed class Mail : IDisposable
+    {
+        readonly Func<Around> near; readonly Func<bool> away, locked; readonly Dictionary<string, Courier> on = new Dictionary<string, Courier>(); readonly Queue<Action> work = new Queue<Action>(); DateTime seen = DateTime.MinValue.AddTicks(1); bool busy; long old;
+        internal Func<string, bool> Act = Reach.Ask; internal Func<bool> Busy = delegate { return Reach.Busy; };
+        public Mail(Func<Around> near, Func<bool> away, Func<bool> locked) { this.near = near; this.away = away; this.locked = locked; }
+        /// Opens and closes what the settings ask for. Costs one look at a date when nothing changed.
+        public void Look()
+        {
+            DateTime t = Phones.Box.Stamp; if (t == seen) return; seen = t; Phones x = Phones.Box.Now; lock (on)
+            {
+                foreach (string id in new List<string>(on.Keys)) { Phone p = x.Get(id); if (p == null || p.Mark != on[id].Mark || !p.On) { on[id].Dispose(); on.Remove(id); } } foreach (Phone p in x.All) if (p.On && !on.ContainsKey(p.Id) && (p.Paired || p.Waits(DateTime.Now))) { Courier c = Courier.For(p, this); on[p.Id] = c; c.Start(); }
+            }
+        }
+        internal bool Hears { get { return Phones.Box.Now.Hear && Ai.Google; } }
+        internal void Note(Phone p, string trouble) { Phone now = Phones.Box.Now.Get(p.Id); if (now != null && now.Trouble != trouble && now.Token == p.Token) Phones.Set(p.Id, delegate(Phone x) { x.Trouble = trouble; }); }
+        internal void Paired(Phone p, string to, string user, string who) { Phones.Set(p.Id, delegate(Phone x) { if (x.Code != p.Code) return; x.To = to; x.User = user; x.Who = who; x.Code = x.CodeTime = x.Trouble = null; }); Look(); Courier c; lock (on) on.TryGetValue(p.Id, out c); if (c != null) c.Say(new Slip { Text = "Pronto, " + who + ". Este é o seu Box Box. Escreva como se falasse comigo no computador: peça um lembrete, pergunte como está a placa de vídeo ou o que tem para hoje. Só respondo a você." }); }
+        /// A notice of the computer, sent only when the settings say that the user wants it there now.
+        public void Push(string text, Func<bool> asleep) { Look(); lock (on) { if (on.Count == 0) return; string how = Phones.Box.Now.Push; if (how == "never" || how != "always" && !away()) return; bool quiet = asleep(); foreach (Courier c in on.Values) if (c.Phone.Paired) c.Say(new Slip { Text = text, Quiet = quiet }); } }
+
+        // ---- what the user sends
+        void Later(Action a) { lock (work) { work.Enqueue(a); if (busy) return; busy = true; } ThreadPool.QueueUserWorkItem(delegate { while (true) { Action x; lock (work) { if (work.Count == 0) { busy = false; return; } x = work.Dequeue(); } try { x(); } catch (IOException) { } catch (UnauthorizedAccessException) { } } }); }
+        bool Stale(Courier c, DateTime at, string text) { if ((DateTime.Now - at).TotalMinutes < 10) return false; if (Interlocked.Exchange(ref old, 1) == 0) c.Say(new Slip { Text = "Recebi isto enquanto o computador estava desligado, então não fiz: “" + (text.Length > 200 ? text.Substring(0, 200) + "…" : text) + "”. Se ainda quiser, mande de novo." }); return true; }
+        internal void Heard(Courier c, Func<byte[]> sound, string kind, DateTime at)
+        {
+            if (Stale(c, at, "mensagem de voz")) return; if (!Hears) { c.Say(new Slip { Text = Phones.Box.Now.Hear ? "Para entender voz por aqui, falta a chave do Google Gemini em Ajustes, Voz e IA." : "Ainda não posso ouvir por aqui. Ligue “Entender mensagens de voz” em Ajustes, Conexões, ou escreva." }); return; }
+            Later(delegate { string text; c.Typing(); try { text = Ai.Hear(sound(), kind); } catch (PhoneError e) { c.Say(new Slip { Text = e.Message }); return; } catch (AiError e) { c.Say(new Slip { Text = e.Say }); return; } if (string.IsNullOrEmpty(text)) { c.Say(new Slip { Text = "Não entendi o áudio." }); return; } c.Say(new Slip { Text = "Ouvi: “" + text + "”", Quiet = true }); Got(c, text, DateTime.Now, false); });
+        }
+        internal void Got(Courier c, string text, DateTime at, bool button)
+        {
+            text = (text ?? "").Trim(); if (text == "") return; if (text.Length > 4000) text = text.Substring(0, 4000); if (text[0] == '/') { text = text.Substring(1).Replace('_', ' '); if (text == "start" || text == "help") text = "ajuda"; } if (!button && Stale(c, at, text)) return; if (!button) Interlocked.Exchange(ref old, 0); string[] b = text.Split('|');
+            if (Busy()) { Reach r = Reach.One; if (Reach.Enough(text)) { Reach.Stop(); return; } if (r.State == Reach.Asking) { bool yes = Regex.IsMatch(Talk.Plain(text), "^(?:sim|pode|pode sim|faz|pode fazer|ok)$"); if (button && (b[0] != "tela" || b[2] != Print(r.Say))) return; if (button) yes = b[1] == "sim"; else if (r.Sure && !yes && !Regex.IsMatch(Talk.Plain(text), "^(?:nao|nao pode|nao faz|cancela)$")) { c.Say(new Slip { Text = "Responda sim ou não." }); return; } r.Tell(yes, button ? "" : text); return; } if (!button) { c.Say(new Slip { Text = "Estou no meio de uma tarefa na tela. Mande “para” se quiser que eu pare." }); } return; }
+            if (button) { if (b[0] != "uso" || b.Length < 3) { c.Say(new Slip { Text = "Essa pergunta já passou." }); return; } Wish w = near().Read().Wish; if (w == null || w.Time != b[2]) { c.Say(new Slip { Text = "Esse pedido já foi respondido ou passou da hora." }); return; } text = b[1]; } Later(delegate { Answer(c, text); });
+        }
+        /// The same question always has the same number, so that a late button does not answer the next one.
+        internal static string Print(string s) { uint h = 2166136261; foreach (char x in s ?? "") h = unchecked((h ^ x) * 16777619); return h.ToString("x8"); }
+        void Answer(Courier c, string text)
+        {
+            Around a = near(); a.Now = DateTime.Now; Reply r = null; string say; bool typing = true; Timer t = new Timer(delegate { if (typing) c.Typing(); }, null, 0, 4500); try
+            {
+                a.Edit(delegate(Diary d) { r = Brain.Answer(text, d, a); d.Heard(true, Talk.Upper(text), a.Now); }); if (r == null) { c.Say(new Slip { Text = "Não consegui abrir o arquivo da conversa. Tente de novo." }); return; } say = r.Text; if (r.Act == null && r.Change != null && a.Apply != null) a.Apply(r.Change); if (r.Act == null && r.Page == null && r.Command > 0 && a.Command != null) a.Command(r.Command);
+                if (r.Page != null) say = "Isso abre uma tela no computador, e por aqui eu só respondo em texto. Pergunte o que quer saber dela."; else if (r.Later != null) { try { say = r.Later(); } catch (Exception) { say = "Não consegui a resposta agora. Tente de novo."; } }
+                if (r.Act != null) say = !Phones.Box.Now.Act ? "Isso precisa mexer na tela do computador, e pelo celular isso está desligado. Você liga em Ajustes, Conexões." : locked() ? "O computador está bloqueado, e assim o Windows não me deixa mexer na tela." : !Act(r.Act) ? "O Windows não deixou abrir o agente." : null; if (say != null) a.Edit(delegate(Diary d) { d.Heard(false, say, DateTime.Now); });
+            }
+            finally { typing = false; t.Dispose(); }
+            if (say == null) { c.Say(new Slip { Text = "Fazendo. Mande “para” se quiser que eu pare.", Quiet = true }); Follow(c, a); return; } Wish w = a.Read().Wish; c.Say(new Slip { Text = say, Choices = w != null && say.Contains("“pode fazer”") ? new string[][] { new string[] { "Fazer", "uso|pode fazer|" + w.Time }, new string[] { "Sempre", "uso|pode fazer sempre|" + w.Time }, new string[] { "Não", "uso|nao pode fazer|" + w.Time } } : null });
+        }
+        /// While the agent works on the screen: brings its questions here and, at the end, what it says it did.
+        void Follow(Courier c, Around a)
+        {
+            ThreadPool.QueueUserWorkItem(delegate { Reach r = Reach.One; string asked = null; int calm = 0; for (int i = 0; i < 4000 && calm < 5; i++) { Thread.Sleep(500); if (!Busy()) { calm++; continue; } calm = 0; if (r.State != Reach.Asking) { asked = null; continue; } string q = r.Say; if (q == asked || string.IsNullOrEmpty(q)) continue; asked = q; string n = Print(q); c.Say(new Slip { Text = q + (r.Sure ? "" : "\nResponda por aqui."), Choices = r.Sure ? new string[][] { new string[] { "Fazer", "tela|sim|" + n }, new string[] { "Não", "tela|nao|" + n } } : null }); } try { Line l = a.Read().Talk.FindLast(delegate(Line x) { return !x.Mine; }); if (l != null) c.Say(new Slip { Text = l.Text }); } catch (IOException) { } });
+        }
+        public void Dispose() { lock (on) { foreach (Courier c in on.Values) c.Dispose(); on.Clear(); } }
+    }
+}
