@@ -79,7 +79,7 @@ namespace Cerne
         void Corrected() { foreach (KeyValuePair<string, GameInfo> g in book.Games) if (g.Value != null) g.Value.Correct(config.Game(g.Key)); }
         void HoursBox(bool open)
         {
-            GameInfo g = game == null ? null : Of(game); bool may = g != null && g.BeforeFrom != "Steam" && book.Games.ContainsKey(game); if (shotHours) open = true; if (!open && Get<TextBox>("HoursText").IsKeyboardFocused && hoursOf == game) return; hoursOf = game; Get<Button>("FixHours").Visibility = If(may && !open); Get<StackPanel>("HoursArea").Visibility = If(may && open); if (!may || !open) return;
+            GameInfo g = game == null ? null : Of(game); bool may = g != null && g.BeforeFrom != "Steam" && book.Games.ContainsKey(game); if (shotHours) open = true; if (!open && Get<TextBox>("HoursText").IsKeyboardFocused && hoursOf == game) return; hoursOf = game; Get<MenuItem>("FixHours").Visibility = If(may && !open); Get<StackPanel>("HoursArea").Visibility = If(may && open); if (!may || !open) return;
             Get<TextBox>("HoursText").Text = g.Minutes / 60 + " h" + (g.Minutes % 60 > 0 ? " " + g.Minutes % 60 + " min" : ""); Get<Button>("HoursAuto").Visibility = If(g.BeforeFrom == "Você"); Say("HoursNote", "O Windows só conta o tempo com o jogo na frente. Copie o número que o jogo mostra e eu continuo a contar dele.");
         }
         string hoursOf; internal bool shotHours;
@@ -90,7 +90,7 @@ namespace Cerne
         }
         void WireHours()
         {
-            Get<Button>("FixHours").Click += delegate { HoursBox(true); TextBox t = Get<TextBox>("HoursText"); t.Focus(); t.SelectAll(); }; Get<Button>("HoursCancel").Click += delegate { Window.Focus(); hoursOf = null; HoursBox(false); }; Get<Button>("HoursAuto").Click += delegate { SetHours(0); };
+            Get<MenuItem>("FixHours").Click += delegate { HoursBox(true); TextBox t = Get<TextBox>("HoursText"); t.Focus(); t.SelectAll(); }; Get<Button>("HoursCancel").Click += delegate { Window.Focus(); hoursOf = null; HoursBox(false); }; Get<Button>("HoursAuto").Click += delegate { SetHours(0); };
             Get<Button>("HoursSave").Click += delegate { int m = GameInfo.Clock(Get<TextBox>("HoursText").Text); if (m <= 0) Say("HoursNote", "Não entendi esse número. Escreva como 38, 37,5 ou 37 h 50 min."); else SetHours(m); };
             Get<TextBox>("HoursText").KeyDown += delegate(object o, System.Windows.Input.KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; int m = GameInfo.Clock(Get<TextBox>("HoursText").Text); if (m > 0) SetHours(m); else Say("HoursNote", "Não entendi esse número. Escreva como 38, 37,5 ou 37 h 50 min."); } };
         }
@@ -99,7 +99,7 @@ namespace Cerne
         {
             to.Children.Clear(); for (int i = 0; i + 2 < parts.Length; i += 3)
             {
-                Border b = new Border(); b.Style = Get<Border>("OptionBox").Style; b.Padding = new Thickness(20, 18, 20, 20); b.Margin = new Thickness(0, 0, 14, 14); StackPanel s = new StackPanel(); TextBlock g = new TextBlock(); g.Text = parts[i]; g.Style = (Style)Window.Resources["Glyph"]; g.FontSize = 22; g.HorizontalAlignment = HorizontalAlignment.Left; g.SetResourceReference(TextBlock.ForegroundProperty, "Accent"); g.Margin = new Thickness(0, 0, 0, 12); s.Children.Add(g);
+                Border b = new Border(); b.Style = Get<Border>("OptionBox").Style; b.Padding = new Thickness(24, 20, 24, 22); b.Margin = new Thickness(0, 0, 14, 14); StackPanel s = new StackPanel(); TextBlock g = new TextBlock(); g.Text = parts[i]; g.Style = (Style)Window.Resources["Glyph"]; g.FontSize = 22; g.HorizontalAlignment = HorizontalAlignment.Left; g.SetResourceReference(TextBlock.ForegroundProperty, "Accent"); g.Margin = new Thickness(0, 0, 0, 12); s.Children.Add(g);
                 TextBlock t = new TextBlock(); t.Text = Tied(parts[i + 1]); t.FontWeight = FontWeights.SemiBold; t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); TextBlock m = Small(parts[i + 2]); m.LineHeight = 19; m.Margin = new Thickness(0, 4, 0, 0); s.Children.Add(m); b.Child = s; to.Children.Add(b);
             }
         }

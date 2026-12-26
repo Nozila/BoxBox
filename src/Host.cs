@@ -183,7 +183,7 @@ namespace Cerne
         void On(WaitHandle h, Action a) { ThreadPool.RegisterWaitForSingleObject(h, delegate { ui.Post(delegate { if (!quitting) a(); }, null); }, null, -1, false); }
         void Lower(int by, string why) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - by); note = why; Mine(); }
         void Mine() { link.Write(config, false); Use(); }
-        void Keys_() { if (overlay == null || quitting) return; string taken = overlay.Listen(playing, config.Hud); if (taken != null) note = "Outro programa já usa " + taken + ". Escolha outro atalho em Ajustes, Overlay."; }
+        void Keys_() { if (overlay == null || quitting) return; string taken = overlay.Listen(playing, config.Hud); if (taken != null) note = "Outro programa já usa " + taken + ". Escolha outro atalho em Jogos, Overlay."; }
         readonly Summon summon; Process agent;
         /// The shortcut of the agent, and the agent itself kept open when the user asked for that.
         void Agent_() { bool on = config.Has("agent"); if (!summon.Listen(on ? config.Agent.Key : 0)) note = "Outro programa já usa " + Hud.Say(config.Agent.Key) + ". Escolha outro atalho em Ajustes, Agente."; if (on && config.Agent.Ready && (agent == null || agent.HasExited)) agent = Launch("--agent"); }

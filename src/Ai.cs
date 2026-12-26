@@ -15,7 +15,7 @@ namespace Cerne
     public sealed class AiError : Exception
     {
         public readonly int Code; public AiError(int code) : base("IA " + code) { Code = code; }
-        public string Say { get { return Code == -1 ? "Para isso eu preciso da sua chave do Gemini. Ela entra em Ajustes, Assistente." : Code == 429 ? "Bati no limite da sua chave do Gemini. Tente de novo daqui a pouco." : Code == 401 || Code == 403 ? "O Google recusou a sua chave do Gemini. Confira em Ajustes, Assistente." : Code == -3 ? "O Gemini demorou demais. Tente de novo." : Code == 0 ? "Não consegui acessar a internet agora." : "O Gemini não respondeu direito agora. Tente daqui a pouco."; } }
+        public string Say { get { return Code == -1 ? "Para isso eu preciso da sua chave do Gemini. Ela entra em Ajustes, Voz e IA." : Code == 429 ? "Bati no limite da sua chave do Gemini. Tente de novo daqui a pouco." : Code == 401 || Code == 403 ? "O Google recusou a sua chave do Gemini. Confira em Ajustes, Voz e IA." : Code == -3 ? "O Gemini demorou demais. Tente de novo." : Code == 0 ? "Não consegui acessar a internet agora." : "O Gemini não respondeu direito agora. Tente daqui a pouco."; } }
     }
 
     /// Talks to Gemini with the user's own key. Nothing is sent without a key, and the service is asked not to store the

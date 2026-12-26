@@ -76,8 +76,8 @@ namespace Cerne
         /// Throws InvalidOperationException when the pieces are not good. The model is opened by a short name because its library cannot read folders with accents.
         public Hearer(string language)
         {
-            string lib = Path.Combine(Parcel.Home, "motor", "libvosk.dll"); if (LoadLibraryEx(lib, IntPtr.Zero, 8) == IntPtr.Zero) throw new InvalidOperationException("O reconhecimento de voz não abriu. Apague e baixe de novo em Ajustes, Assistente."); vosk_set_log_level(-1); string was = Directory.GetCurrentDirectory(); try { Directory.SetCurrentDirectory(Parcel.Home); model = vosk_model_new(Encoding.UTF8.GetBytes(language + "\0")); } finally { Directory.SetCurrentDirectory(was); }
-            if (model == IntPtr.Zero) throw new InvalidOperationException("O pacote de voz está com defeito. Apague e baixe de novo em Ajustes, Assistente."); rec = vosk_recognizer_new(model, Rate);
+            string lib = Path.Combine(Parcel.Home, "motor", "libvosk.dll"); if (LoadLibraryEx(lib, IntPtr.Zero, 8) == IntPtr.Zero) throw new InvalidOperationException("O reconhecimento de voz não abriu. Apague e baixe de novo em Ajustes, Voz e IA."); vosk_set_log_level(-1); string was = Directory.GetCurrentDirectory(); try { Directory.SetCurrentDirectory(Parcel.Home); model = vosk_model_new(Encoding.UTF8.GetBytes(language + "\0")); } finally { Directory.SetCurrentDirectory(was); }
+            if (model == IntPtr.Zero) throw new InvalidOperationException("O pacote de voz está com defeito. Apague e baixe de novo em Ajustes, Voz e IA."); rec = vosk_recognizer_new(model, Rate);
         }
         static string Json(IntPtr p, string key) { if (p == IntPtr.Zero) return ""; int n = 0; while (Marshal.ReadByte(p, n) != 0) n++; byte[] b = new byte[n]; Marshal.Copy(p, b, 0, n); Dictionary<string, object> d = new JavaScriptSerializer().DeserializeObject(Encoding.UTF8.GetString(b)) as Dictionary<string, object>; object v; return d != null && d.TryGetValue(key, out v) ? ((v as string) ?? "").Trim() : ""; }
         /// One tenth of a second of sound. Silence is thrown away without being examined, which is what keeps this light.
@@ -295,7 +295,7 @@ namespace Cerne
             {
                 using (Hearer h = new Hearer(lang)) { h.Final = delegate(string t) { spoken = DateTime.Now; if (t.Length > 1) titles.TryAdd(delegate { Title(t, tongue); }); }; short[] b = new short[Hearer.Slice]; while (!leaving && diary.Setup.Listen == lang) { try { using (ISource s = Source(diary.Setup.Room)) while (!leaving && diary.Setup.Listen == lang && s.Read(b)) if (!Speech.Busy) h.Feed(b); } catch (IOException) { } if (!leaving && diary.Setup.Listen == lang) Thread.Sleep(1500); } }
             }
-            catch (InvalidOperationException) { Edit(delegate(Diary d) { d.Setup.Listen = null; d.Dirty = true; }); Show("O pacote de voz não abriu. Baixe de novo em Ajustes, Assistente."); }
+            catch (InvalidOperationException) { Edit(delegate(Diary d) { d.Setup.Listen = null; d.Dirty = true; }); Show("O pacote de voz não abriu. Baixe de novo em Ajustes, Voz e IA."); }
         }
         void Title(string text, Tongue from)
         {

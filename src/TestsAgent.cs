@@ -79,6 +79,20 @@ namespace Cerne
             finally { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(Install.Root.TrimEnd('\\'), false); Install.Root = was; if (Directory.Exists(home)) Directory.Delete(home, true); }
         }
 
+        /// Every page has to open on a desktop computer with another brand of graphics card and nothing recorded yet. Each one is drawn by a process of its own, into a file.
+        static void Opening()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "cerne-telas-" + Guid.NewGuid()); Directory.CreateDirectory(dir); string bad = ""; try
+            {
+                string[] pages = { "talk", "now", "games", "bench", "hud", "machine", "memory", "keys", "day", "settings" }; for (int at = 0; at < pages.Length; at += 5)
+                {
+                    List<Process> run = new List<Process>(); for (int i = at; i < at + 5; i++) { ProcessStartInfo s = new ProcessStartInfo(Install.Self, "--shot \"" + Path.Combine(dir, pages[i] + ".png") + "\" " + pages[i] + ":desktop:generic:radeon:new:empty 0"); s.UseShellExecute = false; s.CreateNoWindow = true; run.Add(Process.Start(s)); }
+                    for (int i = 0; i < run.Count; i++) using (Process p = run[i]) { if (!p.WaitForExit(30000)) { p.Kill(); bad += " " + pages[at + i] + " (demorou)"; } else if (p.ExitCode != 0 || !File.Exists(Path.Combine(dir, pages[at + i] + ".png"))) bad += " " + pages[at + i]; }
+                }
+            }
+            finally { Directory.Delete(dir, true); } Check("todas as páginas abrem num computador de mesa, sem NVIDIA e sem histórico" + bad, bad == "");
+        }
+
         static void Moving()
         {
             Check("piscada fecha, abre e termina aberta", Motion.Blink(0) == 1 && Motion.Blink(.42) < .1 && Motion.Blink(1) == 1 && Motion.Ease(0) == 0 && Motion.Ease(1) == 1); Config c = new Config(); c.Repair(); Stats s = new Stats(); s.CpuTemp = 60; s.CpuMhz = 3260; s.CpuUse = 41; s.CpuWatts = 30; s.GpuTemp = 50; s.GpuMhz = 1695; s.GpuUse = 80; s.GpuWatts = 34; s.Mode = 2; s.FanCpu = 3120; List<Active> a = Active.List(c, s); s.CpuTemp = 61; List<Active> b = Active.List(c, s); Check("um grau a mais troca o número sem animar", !Motion.Worth(a, b)); s.CpuTemp = 70; Check("um salto de temperatura anima", Motion.Worth(a, Active.List(c, s)));

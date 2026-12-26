@@ -207,7 +207,7 @@ namespace Cerne
                     foreach (bool first in new bool[] { true, false })
                     {
                         string t = first ? a.Top : a.Below, old = o == null ? null : first ? o.Top : o.Below; Font font = first ? big : small; Color c = first ? text : soft; RectangleF r = new RectangleF(at, (first ? 7 : 24.5f) * k, wide, (first ? 18 : 16) * k); if (t == old || here >= 1) { say(t, font, c, r, 1); continue; }
-                        float slip = 5 * k; if (old != null) say(old, font, c, new RectangleF(r.X, r.Y - slip * (float)here, r.Width, r.Height), 1 - here * 1.6); say(t, font, c, new RectangleF(r.X, r.Y + slip * (float)(1 - here), r.Width, r.Height), here);
+                        float slip = 5 * k; if (old != null) say(old, font, c, new RectangleF(r.X, r.Y - slip * (float)here, r.Width, r.Height), 1 - here * 2.2); say(t, font, c, new RectangleF(r.X, r.Y + slip * (float)(1 - here), r.Width, r.Height), old == null ? here : (here - .45) / .55);
                     }
                     x += room;
                 }

@@ -74,8 +74,8 @@ namespace Cerne
             else if (l == "cpu") s = "Ele está no teto de temperatura. " + (GpuSpare ? "A placa está sobrando e já baixou o próprio clock para " + clock + ". " : "A placa está sobrando. ") + "Se o jogo tem limite de FPS ou V-Sync, isso é normal.";
             else if (GpuUse >= 0 && (GpuSpare || GpuUse < 88)) s = "Pode ser limite de FPS, V-Sync, menu, carregamento ou o processador.";
             else if (GpuUse >= 0) s = "Nenhum dos dois está sobrando muito.";
-            if (FreeGb >= 0 && FreeGb < LowMemory) s += " Restam só " + FreeGb.ToString("0.0", br) + " GB de RAM, o que pode causar travadas." + (Heavy.Count > 0 ? " Fora o jogo, quem mais ocupa: " + string.Join(", ", Heavy.ToArray()) + "." : "");
-            if (Near) s += " A placa está a " + (Margin <= ShutAt ? "0" : (Margin - ShutAt).ToString()) + " °C da faixa em que a NVIDIA prevê desligar."; return s.Trim();
+            if (FreeGb >= 0 && FreeGb < LowMemory && !(Say ?? "").StartsWith("Pouca RAM")) s += " Restam só " + FreeGb.ToString("0.0", br) + " GB de RAM, o que pode causar travadas." + (Heavy.Count > 0 ? " Fora o jogo, quem mais ocupa: " + string.Join(", ", Heavy.ToArray()) + "." : "");
+            if (Near && !(Say ?? "").StartsWith("Placa perto")) s += " A placa está a " + (Margin <= ShutAt ? "0" : (Margin - ShutAt).ToString()) + " °C da faixa em que a NVIDIA prevê desligar."; return s.Trim();
         }
         /// Within two degrees of where NVIDIA says the chip switches itself off.
         public bool Near { get { return Margin != NoMargin && Margin <= ShutAt + 2; } }

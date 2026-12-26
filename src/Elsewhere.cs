@@ -25,7 +25,7 @@ namespace Cerne
         internal bool noNvidia, plainBoard; bool dressed, dressedBoard;
         string Computer { get { return desktop ? "Computador" : "Notebook"; } }
         bool desktop;
-        internal void Desktop() { desktop = true; TextBlock t = Get<TextBlock>("MachineTab"); t.Text = "Computador"; AutomationProperties.SetName((DependencyObject)Get<ListBoxItem>("MachineItem"), "Computador"); }
+        internal void Desktop() { desktop = true; Get<ListBoxItem>("FailureMine").Content = Computer; }
         void WireElsewhere()
         {
             if (!example) { noNvidia = !DriverProfile.Present; if (!WindowsPower.Portable) Desktop(); }

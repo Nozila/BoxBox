@@ -264,7 +264,7 @@ namespace Cerne
             {
                 List<Step> plan = Reflex.Plan(request); if (plan != null) { Way = "direto"; string bad = All(plan); if (bad == null) { good = true; return Short(plan); } if (!Can(bad)) return bad; told.Add("(" + bad + ")"); }
                 else { List<Routine> l = file == null ? new List<Routine>() : Routine.Load(file); Routine r = Routine.Find(l, request); if (r != null) { Way = "rotina"; List<Step> s = r.Steps.ConvertAll<Step>(Step.Parse); if (!s.Contains(null)) { string bad = All(s); if (bad == null) { r.Used++; r.Time = Store.Stamp(DateTime.Now); Routine.Save(file, l); good = true; return "Pronto, pelo caminho que eu já sabia."; } if (!Can(bad)) return bad; told.Add("(" + bad + ")"); done.Clear(); } } }
-                if (!Smart) return "O modo economia está ligado, então só faço os pedidos simples. Diga \"modo normal\" para liberar os outros."; if (!Ai.Ready) return "Para isso eu preciso da chave gratuita do Gemini, em Ajustes, Assistente. Sem ela eu abro programas e sites, pesquiso, clico, escrevo e uso atalhos."; Way = "ia"; return Think(out good);
+                if (!Smart) return "O modo economia está ligado, então só faço os pedidos simples. Diga \"modo normal\" para liberar os outros."; if (!Ai.Ready) return "Para isso eu preciso da chave gratuita do Gemini, em Ajustes, Voz e IA. Sem ela eu abro programas e sites, pesquiso, clico, escrevo e uso atalhos."; Way = "ia"; return Think(out good);
             }
             catch (AiError e) { return stopped ? Halt : e.Say; } catch (OperationCanceledException) { return Halt; }
         }

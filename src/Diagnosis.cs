@@ -128,6 +128,8 @@ namespace Cerne
         void Say(string sure, string kind, string title, string text) { Clue c = new Clue(); c.Sure = sure; c.Kind = kind; c.Title = title; c.Text = text; Clues.Add(c); }
         static string Times(int n, string one, string many) { return n + " " + (n == 1 ? one : many); }
         static string H(double h) { return h < 1 ? Math.Round(h * 60) + " min" : h.ToString(h < 10 ? "0.#" : "0", Br) + " h"; }
+        /// " em 12 de dezembro", " entre 12 e 25 de dezembro" or with both months.
+        static string Span(DateTime a, DateTime b) { return a.Date == b.Date ? " em " + On(a) : " entre " + (a.Month == b.Month && a.Year == b.Year ? a.Day.ToString() : On(a)) + " e " + On(b); }
         static string On(DateTime t) { return t.ToString("d 'de' MMMM", Br); }
 
         /// Chance of k or fewer (or k or more) out of n when each one has chance p.
@@ -151,7 +153,7 @@ namespace Cerne
             if (g.Count > 0)
             {
                 int blue = g.FindAll(delegate(Failure f) { return f.Kind == "blue"; }).Count, shifted = g.FindAll(delegate(Failure f) { return f.Offset > 0; }).Count, steady = g.FindAll(delegate(Failure f) { return f.Steady; }).Count;
-                r.Say("Fato", "bad", "Quem caiu foi a placa de vídeo", Times(g.Count, "falha", "falhas") + " entre " + On(g[0].When) + " e " + On(g[g.Count - 1].When) + (blue > 0 ? ", " + Times(blue, "com tela azul", "com tela azul") : "") + ". Todas vieram do caminho entre o Windows, o driver e a placa." + (r.Episodes < g.Count ? " Várias foram em sequência: contando assim, são " + Times(r.Episodes, "momento separado", "momentos separados") + "." : ""));
+                r.Say("Fato", "bad", "Quem caiu foi a placa de vídeo", Times(g.Count, "falha", "falhas") + Span(g[0].When, g[g.Count - 1].When) + (blue > 0 ? ", " + Times(blue, "com tela azul", "com tela azul") : "") + ". Todas vieram do caminho entre o Windows, o driver e a placa." + (r.Episodes < g.Count ? " Várias foram em sequência: contando assim, são " + Times(r.Episodes, "momento separado", "momentos separados") + "." : ""));
                 if (shifted == 0) r.Say("Descartado", "good", "O undervolt do Cerne", "A placa estava sem nenhum ajuste em todas elas."); else r.Say("Suspeita", "bad", "O undervolt", Times(shifted, "falha foi", "falhas foram") + " com undervolt ligado, e " + (g.Count - shifted) + " sem ele. Deixe desligado até entender o resto.");
                 if (steady > 0) r.Say("Suspeita", "bad", "A própria placa ou a energia", Times(steady, "falha aconteceu", "falhas aconteceram") + " até com o modo estabilidade. Com o clock baixo e sem ajuste, sobra menos culpa para calor e potência. Se já trocou o driver, é hora da assistência.");
 

@@ -39,7 +39,7 @@ namespace Cerne
         {
             text = (text ?? "").Trim(); bool paper = text.IndexOf('\n') >= 0; if (text.Length > (paper ? 8000 : 600)) text = text.Substring(0, paper ? 8000 : 600); text = Regex.Replace(text, @"^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?cerne\b(?! d[aoe]s? )[ ,:!]*", "", RegexOptions.IgnoreCase); if (text == "") return new Reply("Oi. O que você precisa?");
             if (Reach.Enough(text) && Reach.Busy) { Reach.Stop(); return new Reply("Parei."); }
-            Reply r = Rules(text, d, a) ?? Doing(text, a) ?? Free(text, d, a); if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma chave do Gemini, em Ajustes, Assistente, eu respondo perguntas livres."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
+            Reply r = Rules(text, d, a) ?? Doing(text, a) ?? Free(text, d, a); if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma chave do Gemini, em Ajustes, Voz e IA, eu respondo perguntas livres."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
         }
         /// Something to be done on the screen goes to the agent. Without a key, only what it knows how to do by itself.
         static Reply Doing(string text, Around a)

@@ -60,7 +60,7 @@ namespace Cerne
         /// The recordings it can be compared with: same game first, up to four.
         void ComboLike()
         {
-            WrapPanel p = Get<WrapPanel>("VersusList"); p.Children.Clear(); List<Test> l = book.Tests.FindAll(delegate(Test t) { return t != chosen && t.Key == chosen.Key; }); if (l.Count > 4) l.RemoveRange(4, l.Count - 4); Get<StackPanel>("VersusPick").Visibility = If(l.Count > 0); foreach (Test t in l) { Test pick = t; Button b = new Button(); b.Content = Num(t.Sum.Fps, "0") + " FPS, " + TestWhen(t).ToLowerInvariant(); b.FontSize = 13; b.Padding = new Thickness(14, 6, 14, 7); b.Margin = new Thickness(0, 0, 8, 8); if (t == other) b.Style = (Style)Window.Resources["Primary"]; b.Click += delegate { other = other == pick ? null : pick; FillTests(); TestDetail(); }; p.Children.Add(b); }
+            ListBox p = Get<ListBox>("VersusList"); bool was = loading; loading = true; p.Items.Clear(); List<Test> l = book.Tests.FindAll(delegate(Test t) { return t != chosen && t.Key == chosen.Key; }); if (l.Count > 3) l.RemoveRange(3, l.Count - 3); Get<StackPanel>("VersusPick").Visibility = If(l.Count > 0); foreach (Test t in l) { Test pick = t; ListBoxItem b = new ListBoxItem(); b.Content = Num(t.Sum.Fps, "0") + " FPS, " + TestWhen(t).ToLowerInvariant(); b.Tag = pick; b.IsSelected = t == other; p.Items.Add(b); } if (l.Count > 0) { ListBoxItem none = new ListBoxItem(); none.Content = "Nenhum"; none.IsSelected = other == null; p.Items.Insert(0, none); } loading = was;
         }
         void TestState(Stats s)
         {
@@ -84,6 +84,7 @@ namespace Cerne
         void WirePages()
         {
             OnList("TestSeconds", delegate(int v) { config.TestSeconds = v; }); Get<Button>("Record").Click += delegate { link.Command = 5; tick = 2; }; Get<Button>("DriverGo").Click += delegate { DriverClick(); }; Get<Button>("TestUnlockGo").Click += delegate { Unlock(); };
+            ListBox versus = Get<ListBox>("VersusList"); versus.SelectionChanged += delegate { ListBoxItem i = versus.SelectedItem as ListBoxItem; if (loading || i == null) return; other = i.Tag as Test; Window.Dispatcher.BeginInvoke(new Action(delegate { FillTests(); TestDetail(); })); };
             ListBox tests = Get<ListBox>("TestList"); tests.SelectionChanged += delegate { ListBoxItem i = tests.SelectedItem as ListBoxItem; if (loading || i == null) return; chosen = (Test)i.Tag; if (other == chosen || other != null && other.Key != chosen.Key) other = null; FillTests(); TestDetail(); Get<ScrollViewer>("TestScroll").ScrollToTop(); };
             Get<Button>("DropTest").Click += delegate { if (chosen == null || chosen.File == null) return; if (sure != chosen.File) { sure = chosen.File; Get<Button>("DropTest").Content = "Apagar mesmo?"; return; } try { File.Delete(chosen.File); book.Tests.Remove(chosen); } catch (IOException) { } catch (UnauthorizedAccessException) { } chosen = null; shownTests = null; ShowTests(); };
             WirePlan(); WireDials(); WireHud(); WireAssist(); WireBlanks(); WireElsewhere();

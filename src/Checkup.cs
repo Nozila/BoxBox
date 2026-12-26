@@ -15,7 +15,7 @@ namespace Cerne
     public sealed class Check { public string Id, Group, Name, Value, Text, Kind, Label, Act; } // Kind: good, warn, bad, info or none (could not be read); Act: a page of the Windows settings
 
     /// One program and what it takes from the game.
-    public sealed class Eater { public string Name; public double Gb, Cpu; public List<int> Ids = new List<int>(); public bool Window; }
+    public sealed class Eater { public string Name, Label; public double Gb, Cpu; public List<int> Ids = new List<int>(); public bool Window; }
 
     /// Looks at the settings of Windows and at the parts, on any computer and without permission. It changes nothing: every
     /// button only opens the page of Windows where the person can decide.
@@ -126,7 +126,13 @@ namespace Cerne
             Dictionary<int, double> before = new Dictionary<int, double>(); Stopwatch t = Stopwatch.StartNew(); foreach (Process p in Process.GetProcesses()) using (p) try { before[p.Id] = p.TotalProcessorTime.TotalMilliseconds; } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { } Thread.Sleep(1000);
             Dictionary<string, Eater> l = new Dictionary<string, Eater>(StringComparer.OrdinalIgnoreCase); string skip = Path.GetFileNameWithoutExtension(game ?? ""); double passed = t.Elapsed.TotalMilliseconds * Environment.ProcessorCount;
             foreach (Process p in Process.GetProcesses()) using (p) try { string n = p.ProcessName; if (Never.Contains(n.ToLowerInvariant()) || n.Equals(skip, StringComparison.OrdinalIgnoreCase) || p.SessionId == 0) continue; Eater e; if (!l.TryGetValue(n, out e)) { l[n] = e = new Eater(); e.Name = n; } e.Gb += p.PrivateMemorySize64 / 1073741824.0; double old; if (before.TryGetValue(p.Id, out old)) e.Cpu += Math.Max(0, p.TotalProcessorTime.TotalMilliseconds - old) / passed * 100; e.Ids.Add(p.Id); if (p.MainWindowHandle != IntPtr.Zero) e.Window = true; } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { }
-            List<Eater> all = new List<Eater>(l.Values); all.Sort(delegate(Eater a, Eater b) { return (b.Gb + b.Cpu / 4).CompareTo(a.Gb + a.Cpu / 4); }); all.RemoveAll(delegate(Eater e) { return e.Gb < .15 && e.Cpu < 1; }); if (all.Count > 6) all.RemoveRange(6, all.Count - 6); return all;
+            List<Eater> all = new List<Eater>(l.Values); all.Sort(delegate(Eater a, Eater b) { return (b.Gb + b.Cpu / 4).CompareTo(a.Gb + a.Cpu / 4); }); all.RemoveAll(delegate(Eater e) { return e.Gb < .15 && e.Cpu < 1; }); if (all.Count > 6) all.RemoveRange(6, all.Count - 6); foreach (Eater e in all) e.Label = Called(e); return all;
+        }
+        /// The name its maker gave it, instead of the name of the file.
+        static string Called(Eater e)
+        {
+            string s = null; try { using (Process p = Process.GetProcessById(e.Ids[0])) s = p.MainModule.FileVersionInfo.FileDescription; } catch (System.ComponentModel.Win32Exception) { } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (FileNotFoundException) { }
+            s = (s ?? "").Trim(); return s.Length > 1 && s.Length <= 34 && !s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? s : char.ToUpperInvariant(e.Name[0]) + e.Name.Substring(1);
         }
         /// Asks the program to close, the same as its own X. It can still ask to save something, and it is never forced.
         public static bool Close(Eater e) { bool any = false; foreach (int id in e.Ids) try { using (Process p = Process.GetProcessById(id)) if (p.ProcessName.Equals(e.Name, StringComparison.OrdinalIgnoreCase)) any |= p.CloseMainWindow(); } catch (ArgumentException) { } catch (InvalidOperationException) { } return any; }
