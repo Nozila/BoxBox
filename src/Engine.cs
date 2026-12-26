@@ -252,6 +252,8 @@ namespace Cerne
     {
         public string Name { get; set; }
         public int Goal { get; set; }    // frames per second the player wants, 0 = automatic
+        public int Hours { get; set; }        // minutes of play the person says the game had, 0 = trust the counting
+        public int HoursAt { get; set; }      // seconds this program had counted at that moment; what comes after is added
         public string Focus { get; set; } // auto, cpu or original
         public int MaxClock { get; set; } // MHz the graphics chip may reach in this game, 0 = free
         public void Repair(string exe) { if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); if (Goal < 30 || Goal > 360) Goal = 0; }

@@ -20,6 +20,7 @@ Centro de controle gratuito e de código aberto para notebooks de jogo. Um progr
 - Procura o driver mais novo no site da NVIDIA, só quando você pede.
 - Guarda partidas e quedas, e compara antes e depois de cada mudança de driver ou do Windows.
 - Encontra os jogos instalados (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e pastas em qualquer disco), com o ícone de cada um, e abre o jogo por um botão.
+- Conta as horas de cada jogo. Se o número do jogo for outro, você informa as horas e a contagem segue dele.
 - Tem um menu rápido no botão direito da barra de tarefas e do ícone perto do relógio.
 - Permite limitar o clock da placa NVIDIA por jogo.
 - Compara a placa com o normal da própria máquina e avisa quando ela esquenta mais trabalhando menos.

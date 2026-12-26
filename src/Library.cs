@@ -189,6 +189,14 @@ namespace Cerne
         public int Seconds { get; set; }         // counted here
         public int Matches { get; set; } public string Last { get; set; } public bool External { get; set; }
         /// Steam keeps counting while the game runs, so its number already includes ours.
+        /// Puts the person's number in the place of what was counted until then.
+        public void Correct(GameProfile p) { if (p == null || p.Hours <= 0 || BeforeFrom == "Steam") return; Before = p.Hours - p.HoursAt / 60; BeforeFrom = "Você"; if (Minutes < p.Hours) Before = p.Hours - Seconds / 60; }
+        /// "38", "37,8", "37:50" or "37 h 50 min" in minutes, -1 when it is none of these.
+        public static int Clock(string text)
+        {
+            Match m = Regex.Match((text ?? "").Trim().ToLowerInvariant(), @"^(\d{1,5})(?:[.,](\d{1,2})\s*(?:h|horas?)?|\s*(?::|h|horas?)\s*(?:e\s*)?(?:([0-5]?\d)\s*(?:m|min|minutos?)?)?)?$"); if (!m.Success) return -1;
+            int h = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), r = m.Groups[2].Success ? (int)Math.Round(double.Parse("0." + m.Groups[2].Value, CultureInfo.InvariantCulture) * 60) : m.Groups[3].Success ? int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture) : 0; return h * 60 + r;
+        }
         public int Minutes { get { return BeforeFrom == "Steam" ? Math.Max(Before, Seconds / 60) : Before + Seconds / 60; } }
     }
 

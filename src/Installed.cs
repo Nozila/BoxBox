@@ -75,6 +75,25 @@ namespace Cerne
             if (example) return; OpenFileDialog o = new OpenFileDialog(); o.Title = "Escolher o programa do jogo"; o.Filter = "Programas|*.exe"; if (o.ShowDialog(Window) != true) return; string exe = Path.GetFileName(o.FileName); config.Refused.Remove(exe); if (!config.Games.Contains(exe)) config.Games.Add(exe); Changed(false); Library.Forget(); Found f = Library.Identify(o.FileName, config.Games, config.Refused) ?? Library.Guess(o.FileName);
             Installed.Entry e = new Installed.Entry(); e.Game = new GameInfo(); e.Game.Name = f.Name; e.Game.Source = f.Source; e.Game.App = f.App; e.Game.Path = o.FileName; onDisk[f.Key] = e; game = f.Key; shownGames = null; ShowGames();
         }
+        /// The hours the person told, over what Windows had counted.
+        void Corrected() { foreach (KeyValuePair<string, GameInfo> g in book.Games) if (g.Value != null) g.Value.Correct(config.Game(g.Key)); }
+        void HoursBox(bool open)
+        {
+            GameInfo g = game == null ? null : Of(game); bool may = g != null && g.BeforeFrom != "Steam" && book.Games.ContainsKey(game); if (shotHours) open = true; if (!open && Get<TextBox>("HoursText").IsKeyboardFocused && hoursOf == game) return; hoursOf = game; Get<Button>("FixHours").Visibility = If(may && !open); Get<StackPanel>("HoursArea").Visibility = If(may && open); if (!may || !open) return;
+            Get<TextBox>("HoursText").Text = g.Minutes / 60 + " h" + (g.Minutes % 60 > 0 ? " " + g.Minutes % 60 + " min" : ""); Get<Button>("HoursAuto").Visibility = If(g.BeforeFrom == "Você"); Say("HoursNote", "O Windows só conta o tempo com o jogo na frente. Copie o número que o jogo mostra e eu continuo a contar dele.");
+        }
+        string hoursOf; internal bool shotHours;
+        void SetHours(int minutes)
+        {
+            GameInfo g = Of(game); config.Remember(game, g.Name); GameProfile p = config.Game(game); p.Hours = minutes; p.HoursAt = minutes == 0 ? 0 : g.Seconds + (game == last.Key ? last.Played : 0); Changed(false); Window.Focus(); hoursOf = null; shownNow = shownGames = null;
+            if (minutes > 0) g.Correct(p); else if (!example) book.Games = Shelf.Read(Path.Combine(Folder, "jogos.json")); Corrected(); ShowGames();
+        }
+        void WireHours()
+        {
+            Get<Button>("FixHours").Click += delegate { HoursBox(true); TextBox t = Get<TextBox>("HoursText"); t.Focus(); t.SelectAll(); }; Get<Button>("HoursCancel").Click += delegate { Window.Focus(); hoursOf = null; HoursBox(false); }; Get<Button>("HoursAuto").Click += delegate { SetHours(0); };
+            Get<Button>("HoursSave").Click += delegate { int m = GameInfo.Clock(Get<TextBox>("HoursText").Text); if (m <= 0) Say("HoursNote", "Não entendi esse número. Escreva como 38, 37,5 ou 37 h 50 min."); else SetHours(m); };
+            Get<TextBox>("HoursText").KeyDown += delegate(object o, System.Windows.Input.KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; int m = GameInfo.Clock(Get<TextBox>("HoursText").Text); if (m > 0) SetHours(m); else Say("HoursNote", "Não entendi esse número. Escreva como 38, 37,5 ou 37 h 50 min."); } };
+        }
         /// Cards side by side, each with what it is and one sentence. Used to explain a page that has nothing to show yet.
         void Tiles(Panel to, params string[] parts)
         {
@@ -112,7 +131,7 @@ namespace Cerne
         }
         void WireBlanks()
         {
-            Get<Button>("SearchGames").Click += delegate { Search(); }; Get<Button>("ByHand").Click += delegate { ByHand(); }; Get<Button>("ByHand2").Click += delegate { ByHand(); }; Get<Button>("PlayGame").Click += delegate { if (game != null) Start(game); };
+            WireHours();            Get<Button>("SearchGames").Click += delegate { Search(); }; Get<Button>("ByHand").Click += delegate { ByHand(); }; Get<Button>("ByHand2").Click += delegate { ByHand(); }; Get<Button>("PlayGame").Click += delegate { if (game != null) Start(game); };
             Get<Button>("TroubleOpen").Click += delegate { if (!example && troubleFile != null) try { System.Diagnostics.Process.Start(troubleFile); } catch (System.ComponentModel.Win32Exception) { } }; Get<Button>("TroubleDone").Click += delegate { Seen(); }; Blanks(); Trouble();
         }
         /// The last thing the person sees when the window cannot go on. Built by hand, without the page that may be what broke.
