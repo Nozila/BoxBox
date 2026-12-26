@@ -174,6 +174,22 @@ namespace Cerne
             }
             finally { Ai.Send = real; Ai.Fake = null; Ai.Use(Path.Combine(Path.GetTempPath(), "cerne-nada")); Wipe(dir); }
         }
+
+        /// Several warnings at the same time: they take turns, each one keeps its own history, and none hides the others.
+        static void Warning_()
+        {
+            Watcher w = new Watcher(); DateTime at = new DateTime(2026, 12, 26, 15, 0, 0); w.Clock = delegate { return at; }; string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            {
+                w.Turns.Began = delegate(Warn x, Stats y) { Ledger.Edit(dir, delegate(Ledger l) { l.Begin(x, y.Key, y.Name, Watcher.Measure(x.Id, y), at); }); }; w.Turns.Ended = delegate(string id, Stats y, int n, bool left) { Ledger.Edit(dir, delegate(Ledger l) { l.End(id, y.Key, Watcher.Measure(id, y), n, left, at); }); };
+                Func<bool, bool, Stats> now = delegate(bool ram, bool video) { Stats s = new Stats(); s.Game = "x.exe"; s.Key = "x"; s.Name = "X"; s.GpuUse = 60; s.Core = 99; s.TotalGb = 16; s.FreeGb = ram ? 1.1 : 6; s.VideoTotal = 6; s.VideoUsed = video ? 5.9 : 3; return s; }; HashSet<string> shown = new HashSet<string>(); Stats last = null; int most = 0; string was = null; int changes = 0; for (int i = 0; i < 40; i++) { last = now(true, true); w.Add(last); at = at.AddSeconds(1); shown.Add(last.Say); most = Math.Max(most, last.Warns.Count); if (was != null && was != last.Say) changes++; was = last.Say; }
+                Check("três avisos ao mesmo tempo se revezam (" + string.Join(", ", new List<string>(shown).ToArray()) + ")", most == 3 && shown.Count == 3 && changes >= 4 && changes <= 9); Check("cada aviso diz o que fazer", last.Warns.TrueForAll(delegate(Warn x) { return !string.IsNullOrEmpty(x.Fix); }));
+                Stats cold = now(true, true); cold.Unplugged = true; w.Add(cold); at = at.AddSeconds(1); cold = now(true, true); cold.Unplugged = true; w.Add(cold); Check("um aviso urgente passa na frente na hora", cold.Say == "Na bateria" && cold.SayKind == 2);
+                for (int i = 0; i < 6; i++) { last = now(false, true); w.Add(last); at = at.AddSeconds(1); } Ledger h = Ledger.Read(dir); Seen gone = h.List.Find(delegate(Seen x) { return x.Id == "ram"; }); Check("quando passa, o histórico guarda o antes e o depois [" + gone.How + "]", !gone.Open && gone.How == "De 1,1 para 6,0 GB livres" && gone.Seconds > 30 && h.List.Exists(delegate(Seen x) { return x.Id == "core" && x.Open; }));
+                for (int i = 0; i < 6; i++) { w.Add(now(true, true)); at = at.AddSeconds(1); } h = Ledger.Read(dir); Check("voltar logo depois conta como mais uma vez, não outra linha", h.List.FindAll(delegate(Seen x) { return x.Id == "ram"; }).Count == 1 && h.List.Find(delegate(Seen x) { return x.Id == "ram"; }).Times == 2); w.Add(new Stats()); h = Ledger.Read(dir); Check("fechar o jogo encerra tudo o que estava aberto", h.List.TrueForAll(delegate(Seen x) { return !x.Open; }) && h.List.Find(delegate(Seen x) { return x.Id == "core"; }).Left);
+                Finding f = new Finding(), g = new Finding(); f.Kind = "bad"; f.Title = "A placa caiu 5 vezes em 30 dias"; g.Kind = "bad"; g.Title = "A placa caiu 6 vezes em 30 dias"; h = new Ledger(); h.Standing("r", new List<Finding> { f }, null, at); h.Standing("r", new List<Finding> { g }, null, at.AddDays(1)); Check("número novo não vira problema novo", h.List.Count == 1 && h.List[0].Open && h.List[0].Title == g.Title); h.Standing("c", new List<Finding>(), null, at.AddDays(1)); Check("uma fonte não encerra o que veio de outra", h.List[0].Open); h.Standing("r", new List<Finding>(), null, at.AddDays(2)); Check("o que some das medições vai para o que já passou", !h.List[0].Open && h.List[0].How == "Não aparece mais nas medições");
+            }
+            finally { Wipe(dir); }
+        }
     }
     static class Rows_ { /// Expected values that have the separator inside are written with "/".
         public static string[] Select_(this string[] l) { return Array.ConvertAll<string, string>(l, delegate(string s) { int c = s.IndexOf('|'); return s.Substring(0, c) + "|" + s.Substring(c + 1).Replace('|', '/'); }); } }

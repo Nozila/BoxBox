@@ -45,7 +45,7 @@ namespace Cerne
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {

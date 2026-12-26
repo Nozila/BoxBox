@@ -44,7 +44,7 @@ namespace Cerne
         [ScriptIgnore] public string Exe;        // full path of the game
         public double VideoUsed { get; set; } public double VideoTotal { get; set; } // memory of the graphics chip, GB
         public int Hz { get; set; } public bool Unplugged { get; set; } public double Lately { get; set; } // fastest rate of the screen; stutters in the last seconds
-        public int[][] Past { get; set; } [System.Web.Script.Serialization.ScriptIgnore] public string Spoken { get; set; } /* what the assistant is saying over the game; not part of the readings */ public Stats Aside(string text) { Stats s = (Stats)MemberwiseClone(); s.Spoken = text; return s; } public string Say { get; set; } public string SayMore { get; set; } public int SayKind { get; set; } // filled by Watcher
+        public int[][] Past { get; set; } [System.Web.Script.Serialization.ScriptIgnore] public string Spoken { get; set; } /* what the assistant is saying over the game; not part of the readings */ public Stats Aside(string text) { Stats s = (Stats)MemberwiseClone(); s.Spoken = text; return s; } public string Say { get; set; } public string SayMore { get; set; } public int SayKind { get; set; } public List<Warn> Warns { get; set; } public int Turn { get; set; } // filled by Watcher: Warns is everything wrong now, Turn the one being shown
         public int Test { get; set; } public int TestLeft { get; set; } public string TestText { get; set; } // benchmark: 0 nothing, 1 waiting, 2 recording, 3 result
         public int Charge { get; set; }          // battery limit in force, 0 = none, -1 = not available
         public Stats() { Core = Ahead = VideoUsed = -1; FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
@@ -361,6 +361,7 @@ namespace Cerne
         void Run()
         {
             if (plan != null) plan.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
+            Ledger.Edit(folder, delegate(Ledger l) { l.Begun(DateTime.Now); }); watcher.Turns.Began = delegate(Warn w, Stats s) { Ledger.Edit(folder, delegate(Ledger l) { l.Begin(w, s.Key ?? s.Game, s.Name ?? s.Game, Watcher.Measure(w.Id, s), DateTime.Now); }); }; watcher.Turns.Ended = delegate(string id, Stats s, int seconds, bool left) { Ledger.Edit(folder, delegate(Ledger l) { l.End(id, s.Key ?? s.Game, Watcher.Measure(id, s), seconds, left, DateTime.Now); }); };
             Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3; bool warm = false;
             while (!stopping)
             {

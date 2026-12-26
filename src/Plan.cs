@@ -24,7 +24,7 @@ namespace Cerne
         }
         void Do(string act, string about)
         {
-            if (act == null) return; if (act == "bench") Page("bench"); else if (act == "machine") Page("machine"); else if (act == "health") { MemoryPart("falls"); Page("memory"); } else if (act == "game") { GamePart("now"); game = about; shownGames = null; Page("games"); } else if (act.StartsWith("ms-settings:")) try { System.Diagnostics.Process.Start(act); } catch (System.ComponentModel.Win32Exception) { }
+            if (act == null) return; if (act == "bench") Page("bench"); else if (act == "machine") Page("machine"); else if (act == "health") { MemoryPart("falls"); Page("memory"); } else if (act == "tune") { GamePart("tune"); game = about; shownGames = null; Page("games"); } else if (act == "game") { GamePart("now"); game = about; shownGames = null; Page("games"); } else if (act.StartsWith("ms-settings:")) try { System.Diagnostics.Process.Start(act); } catch (System.ComponentModel.Win32Exception) { }
         }
         /// One conclusion: what it is, the numbers, how sure, and what to do.
         void Say(StackPanel to, Finding f, bool named)
@@ -40,14 +40,12 @@ namespace Cerne
         /// The few things that matter most, from every game, the failures and the check-up together.
         void Best()
         {
-            List<Finding> l = new List<Finding>(); foreach (Insight i in book.Insights) if (i.Weight >= 60 && i.Kind != "good") { Finding f = new Finding(); f.Kind = i.Kind; f.Title = i.Title; f.Text = i.Text; f.Weight = i.Weight; f.Label = "Ver as quedas"; f.Act = "health"; l.Add(f); }
-            foreach (Report r in book.Reports.Values) { int n = 0; foreach (Finding f in r.Findings) if ((f.Kind == "warn" || f.Kind == "bad") && n++ < 2) l.Add(f); } if (checks != null) foreach (Check c in checks) if (c.Kind == "warn" || c.Kind == "bad") l.Add(From(c));
-            l.Sort(delegate(Finding a, Finding b) { return b.Weight.CompareTo(a.Weight); }); StackPanel to = Get<StackPanel>("Noticed"); to.Children.Clear(); for (int i = 0; i < l.Count && i < 5; i++) Say(to, l[i], true); if (l.Count == 0) to.Children.Add(book.Sessions.Count == 0 ? Nothing("\uE9D9", "Ainda estou conhecendo este computador", "Jogue alguns minutos com o Cerne aberto. As conclusões aparecem aqui, tiradas do que eu medir.") : Nothing("\uE73E", "Nada pedindo atenção", "Nada do que medi até agora precisa de ajuste."));
+            Compare_(); List<Finding> l = Pending(null); l.RemoveAll(delegate(Finding f) { return ledger.Quiet.Contains(Quoted(f)); }); StackPanel to = Get<StackPanel>("Noticed"); to.Children.Clear(); for (int i = 0; i < l.Count && i < 5; i++) Say(to, l[i], true); if (l.Count > 5) { to.Children.Add(Rule()); Button b = Chip("Ver os " + l.Count + " avisos", delegate { Page("alerts"); }); b.HorizontalAlignment = HorizontalAlignment.Left; b.Margin = new Thickness(0, 12, 0, 12); to.Children.Add(b); } if (l.Count == 0) to.Children.Add(book.Sessions.Count == 0 ? Nothing("\uE9D9", "Ainda estou conhecendo este computador", "Jogue alguns minutos com o Cerne aberto. As conclusões aparecem aqui, tiradas do que eu medir.") : Nothing("\uE73E", "Nada pedindo atenção", "Nada do que medi até agora precisa de ajuste."));
         }
         /// Next to the frame rate: who is holding the game, live or in the last match.
         void Holder(Stats s, bool live)
         {
-            StackPanel to = Get<StackPanel>("VerdictParts"); to.Children.Clear(); Report r; string key = Latest; Get<Border>("VerdictBar").SetResourceReference(Border.BackgroundProperty, live && s.SayKind > 0 ? "Hot" : "Accent");
+            WarnLook(s, live); StackPanel to = Get<StackPanel>("VerdictParts"); to.Children.Clear(); Report r; string key = Latest; Get<Border>("VerdictBar").SetResourceReference(Border.BackgroundProperty, live && s.SayKind > 0 ? "Hot" : "Accent");
             if (live)
             {
                 Say("VerdictTitle", string.IsNullOrEmpty(s.Say) ? "Nada segurando o jogo" : s.Say); Say("VerdictText", string.IsNullOrEmpty(s.Say) ? "Processador e placa têm folga agora." : s.SayMore ?? "");
@@ -80,7 +78,7 @@ namespace Cerne
         void LookAround()
         {
             if (looking) return; looking = true; if (example) { looking = false; return; } List<string> paths = new List<string>(); foreach (GameInfo g in book.Games.Values) if (g != null && g.Path != null) paths.Add(g.Path); Checks();
-            ThreadPool.QueueUserWorkItem(delegate { List<Check> l = Checkup.Run(paths); Window.Dispatcher.BeginInvoke(new Action(delegate { looking = false; checks = l; Checks(); if (page == "now") Best(); })); });
+            ThreadPool.QueueUserWorkItem(delegate { List<Check> l = Checkup.Run(paths); Window.Dispatcher.BeginInvoke(new Action(delegate { looking = false; checks = l; Checks(); if (page == "now") Best(); else if (page == "alerts") { Compare_(); shownAlerts = null; Alerts_(); } })); });
         }
         void Checks()
         {
