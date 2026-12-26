@@ -47,7 +47,7 @@ namespace Cerne
         // ---- where they are kept
         /// Beside the program, unless the user chose another folder. The tests point it somewhere else.
         internal static string Fake; static string Near { get { return Fake ?? Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "modelos"); } } public static string Home { get { return string.IsNullOrEmpty(Thinker.Now.Shelf) ? Near : Thinker.Now.Shelf; } }
-        string where; // the ones that were brought before the folder changed go on working from where they are
+        internal string where; // the ones that were brought before the folder changed go on working from where they are
         [ScriptIgnore] public string Folder { get { return Path.Combine(where ?? Home, Id); } } string Card { get { return Path.Combine(Folder, "modelo.json"); } }
         /// The card is only written after every file was checked.
         [ScriptIgnore] public bool Here { get { try { if (!File.Exists(Card)) return false; foreach (Slab p in Files) { FileInfo f = new FileInfo(At(p)); if (!f.Exists || f.Length != p.Bytes) return false; } return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } } }
@@ -132,6 +132,63 @@ namespace Cerne
         }
     }
 
+    /// One engine running, seen by every process of the program. A small process of ours takes care of it and shares, in memory, the port and a key
+    /// made for that time only: without the key, no page open in a browser can use the engine.
+    public sealed class Berth
+    {
+        readonly Func<string> channel; internal Berth(Func<string> name) { channel = name; } string Channel { get { return channel(); } }
+        // 0 who takes care of it, 4 port, 8 last use, 16 how it is, 32 key, 96 model, 224 what went wrong
+        const int Loading = 1, Working = 2, Failed = 3, Size = 1024; readonly object gate = new object(); MemoryMappedFile map; MemoryMappedViewAccessor view; string opened;
+        MemoryMappedViewAccessor V { get { lock (gate) { if (view == null || opened != Channel) { map = MemoryMappedFile.CreateOrOpen(Channel, Size); view = map.CreateViewAccessor(); opened = Channel; } return view; } } }
+        string Text(int at, int most) { byte[] b = new byte[most]; V.ReadArray(at, b, 0, most); int n = Array.IndexOf(b, (byte)0); return Encoding.UTF8.GetString(b, 0, n < 0 ? most : n); } void Text(int at, int most, string s) { byte[] b = new byte[most], c = Encoding.UTF8.GetBytes(s ?? ""); Array.Copy(c, b, Math.Min(c.Length, most - 1)); V.WriteArray(at, b, 0, most); }
+        public string Key { get { return Text(32, 64); } } public string Address { get { return "http://127.0.0.1:" + V.ReadInt32(4) + "/"; } } public string Trouble { get { return Text(224, 700); } }
+        public string Model { get { return Alive && V.ReadInt32(16) == Working ? Text(96, 128) : null; } }
+        bool Alive { get { int id = V.ReadInt32(0); if (id == 0) return false; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited && p.ProcessName == Process.GetCurrentProcess().ProcessName; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }
+        EventWaitHandle Leave { get { return new EventWaitHandle(false, EventResetMode.AutoReset, Channel + ".Leave"); } }
+        public void Stop() { if (!Alive) return; using (EventWaitHandle e = Leave) e.Set(); for (int i = 0; i < 60 && Alive; i++) Thread.Sleep(100); }
+        /// The time runs from the end of the last answer.
+        public void Touch() { V.Write(8, DateTime.UtcNow.Ticks); }
+        internal void Ready(string model, Func<bool> has)
+        {
+            using (Mutex m = new Mutex(false, Channel + ".Gate"))
+            {
+                bool mine = false; try { try { mine = m.WaitOne(170000); } catch (AbandonedMutexException) { mine = true; } if (!mine) throw new AiError(-3); if (Model == model) { Touch(); return; } if (!has()) throw new AiError(-5); Stop(); Text(224, 700, ""); V.Write(16, Loading); Touch(); using (Process p = Start(model)) { if (p == null) throw new AiError(-8); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 160000) { int s = V.ReadInt32(16); if (s == Working) { Touch(); return; } if (s == Failed || p.HasExited) throw new AiError(-8); Thread.Sleep(80); } } Stop(); throw new AiError(-3); } finally { if (mine) m.ReleaseMutex(); }
+            }
+        }
+        static Process Start(string model) { try { return Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--motor " + model) { UseShellExecute = false, CreateNoWindow = true }); } catch (System.ComponentModel.Win32Exception) { return null; } }
+
+        // ---- the process that takes care of it
+        [StructLayout(LayoutKind.Sequential)] struct Limits { public long A, B; public uint Flags; public UIntPtr C, D; public uint E; public UIntPtr F; public uint G, H; public ulong I, J, K, L, M, N; public UIntPtr O, P, Q, R; }
+        [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr security, string name); [DllImport("kernel32")] static extern bool SetInformationJobObject(IntPtr job, int kind, ref Limits l, uint size); [DllImport("kernel32")] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+        /// Whatever is put in this job ends when our process ends, however it ends.
+        internal static bool Bind(Process p) { if (job == IntPtr.Zero) { job = CreateJobObject(IntPtr.Zero, null); Limits l = new Limits(); l.Flags = 0x2000; if (!SetInformationJobObject(job, 9, ref l, (uint)Marshal.SizeOf(typeof(Limits)))) return false; } return AssignProcessToJobObject(job, p.Handle); } static IntPtr job;
+        /// line: the command of the engine for a port, null when what it needs is not here. stay: may it go on with a game open?
+        internal int Run(string model, Func<int, string> line, Func<bool> stay, string missing)
+        {
+            bool first; using (Mutex one = new Mutex(true, Channel + ".One", out first)) using (EventWaitHandle leave = Leave)
+            {
+                if (!first) return 0; V.Write(0, Process.GetCurrentProcess().Id); V.Write(16, Loading); Touch(); if (line == null) { Text(224, 700, missing); V.Write(16, Failed); return 1; }
+                TcpListener free = new TcpListener(IPAddress.Loopback, 0); free.Start(); int port = ((IPEndPoint)free.LocalEndpoint).Port; free.Stop(); byte[] k = new byte[24]; using (RNGCryptoServiceProvider r = new RNGCryptoServiceProvider()) r.GetBytes(k); string key = BitConverter.ToString(k).Replace("-", ""); V.Write(4, port); Text(32, 64, key); Text(96, 128, model); Queue<string> last = new Queue<string>(); Process p; string exe = Path.GetFullPath(Motor.Exe); try
+                {
+                    ProcessStartInfo i = new ProcessStartInfo(exe, line(port)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true, WorkingDirectory = Path.GetDirectoryName(exe) }; i.EnvironmentVariables["LLAMA_API_KEY"] = key; p = Process.Start(i); Bind(p); DataReceivedEventHandler h = delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (last) { last.Enqueue(e.Data); if (last.Count > 40) last.Dequeue(); } }; p.ErrorDataReceived += h; p.OutputDataReceived += h; p.BeginErrorReadLine(); p.BeginOutputReadLine(); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
+                }
+                catch (System.ComponentModel.Win32Exception e) { Text(224, 700, "O Windows ou o antivírus não deixou abrir o motor (" + e.Message + ")."); V.Write(16, Failed); return 1; }
+                bool up = false; int turn = 0; try
+                {
+                    while (true)
+                    {
+                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { lock (last) Text(224, 700, Motor.Why(p.ExitCode, string.Join("\n", last.ToArray()))); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); }
+                        if (up && (DateTime.UtcNow - new DateTime(V.ReadInt64(8), DateTimeKind.Utc)).TotalSeconds > Motor.Rest) return 0; if (up && ++turn % 3 == 0 && (!Host || !stay() && Motor.Playing())) return 0;
+                    }
+                }
+                finally { if (V.ReadInt32(16) != Failed) V.Write(16, 0); V.Write(0, 0); try { if (!p.HasExited) p.Kill(); p.WaitForExit(5000); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } p.Dispose(); }
+            }
+        }
+        /// Without the program near the clock nobody would close this one, so it goes too.
+        static bool Host { get { try { using (Link l = new Link("Cerne", false)) using (Process p = Process.GetProcessById(l.Host)) return !l.Closing && !p.HasExited; } catch (FileNotFoundException) { return false; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } } }
+        static bool Health(int port) { try { HttpWebRequest q = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/health"); q.Proxy = null; q.Timeout = 1500; using (HttpWebResponse r = (HttpWebResponse)q.GetResponse()) return r.StatusCode == HttpStatusCode.OK; } catch (WebException) { return false; } }
+    }
+
     /// The program that runs the models, llama.cpp, made by others and brought only when the user asks. One small process of
     /// ours takes care of it: starts it when somebody needs it, closes it after minutes without use and at once when a game opens.
     public static class Motor
@@ -159,62 +216,23 @@ namespace Cerne
         }
         public static bool Erase() { Stop(); string home = Path.GetDirectoryName(Exe); for (int i = 0; ; i++) try { if (Directory.Exists(home)) Directory.Delete(home, true); return true; } catch (IOException) { if (i == 20) return false; Thread.Sleep(150); } catch (UnauthorizedAccessException) { if (i == 20) return false; Thread.Sleep(150); } }
 
-        // ---- the state, seen by every process: 0 who takes care of it, 4 port, 8 last use, 16 how it is, 32 key, 96 model, 224 what went wrong
-        const int Loading = 1, Working = 2, Failed = 3, Size = 1024; static readonly object gate = new object(); static MemoryMappedFile map; static MemoryMappedViewAccessor view; static string opened;
-        static MemoryMappedViewAccessor V { get { lock (gate) { if (view == null || opened != Channel) { map = MemoryMappedFile.CreateOrOpen(Channel, Size); view = map.CreateViewAccessor(); opened = Channel; } return view; } } }
-        static string Text(int at, int most) { byte[] b = new byte[most]; V.ReadArray(at, b, 0, most); int n = Array.IndexOf(b, (byte)0); return Encoding.UTF8.GetString(b, 0, n < 0 ? most : n); } static void Text(int at, int most, string s) { byte[] b = new byte[most], c = Encoding.UTF8.GetBytes(s ?? ""); Array.Copy(c, b, Math.Min(c.Length, most - 1)); V.WriteArray(at, b, 0, most); }
-        public static string Key { get { return Text(32, 64); } } public static string Address { get { return "http://127.0.0.1:" + V.ReadInt32(4) + "/v1/"; } } public static string Trouble { get { return Text(224, 700); } }
-        public static string Model { get { return Alive && V.ReadInt32(16) == Working ? Text(96, 128) : null; } }
-        static bool Alive { get { int id = V.ReadInt32(0); if (id == 0) return false; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited && p.ProcessName == Process.GetCurrentProcess().ProcessName; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }
-        static EventWaitHandle Leave { get { return new EventWaitHandle(false, EventResetMode.AutoReset, Channel + ".Leave"); } }
-        public static void Stop() { if (!Alive) return; using (EventWaitHandle e = Leave) e.Set(); for (int i = 0; i < 60 && Alive; i++) Thread.Sleep(100); }
-        /// The time runs from the end of the last answer.
-        public static void Touch() { V.Write(8, DateTime.UtcNow.Ticks); }
+        // ---- the one that talks. The one that speaks is in Mouth
+        internal static readonly Berth Own = new Berth(delegate { return Channel; });
+        public static string Key { get { return Own.Key; } } public static string Address { get { return Own.Address + "v1/"; } } public static string Trouble { get { return Own.Trouble; } } public static string Model { get { return Own.Model; } }
+        public static void Stop() { Own.Stop(); } public static void Touch() { Own.Touch(); }
         /// Is a game open? Asked to the program near the clock; without it, nobody knows and it is taken as no.
         internal static Func<bool> Playing = delegate { try { using (Link l = new Link("Cerne", false)) { Stats s = l.Stats; return s != null && s.Game != null; } } catch (FileNotFoundException) { return false; } catch (UnauthorizedAccessException) { return false; } };
         /// Makes sure the model is loaded. Throws what went wrong. The first time takes as long as reading the file from the disk.
-        internal static void Ready(string model)
-        {
-            if (!Thinker.Now.InGame && Playing()) throw new AiError(-7); using (Mutex m = new Mutex(false, Channel + ".Gate"))
-            {
-                bool mine = false; try { try { mine = m.WaitOne(170000); } catch (AbandonedMutexException) { mine = true; } if (!mine) throw new AiError(-3); if (Model == model) { Touch(); return; } if (!Here || Gguf.Get(model) == null) throw new AiError(-5); Stop(); Text(224, 700, ""); V.Write(16, Loading); Touch(); using (Process p = Start(model)) { if (p == null) throw new AiError(-8); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 160000) { int s = V.ReadInt32(16); if (s == Working) { Touch(); return; } if (s == Failed || p.HasExited) throw new AiError(-8); Thread.Sleep(80); } } Stop(); throw new AiError(-3); } finally { if (mine) m.ReleaseMutex(); }
-            }
-        }
-        static Process Start(string model) { try { return Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--motor " + model) { UseShellExecute = false, CreateNoWindow = true }); } catch (System.ComponentModel.Win32Exception) { return null; } }
+        internal static void Ready(string model) { if (!Thinker.Now.InGame && Playing()) throw new AiError(-7); Own.Ready(model, delegate { return Here && Gguf.Get(model) != null; }); }
 
-        // ---- the process that takes care of it
-        [StructLayout(LayoutKind.Sequential)] struct Limits { public long A, B; public uint Flags; public UIntPtr C, D; public uint E; public UIntPtr F; public uint G, H; public ulong I, J, K, L, M, N; public UIntPtr O, P, Q, R; }
-        [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr security, string name); [DllImport("kernel32")] static extern bool SetInformationJobObject(IntPtr job, int kind, ref Limits l, uint size); [DllImport("kernel32")] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
-        /// Whatever is put in this job ends when our process ends, however it ends.
-        internal static bool Bind(Process p) { if (job == IntPtr.Zero) { job = CreateJobObject(IntPtr.Zero, null); Limits l = new Limits(); l.Flags = 0x2000; if (!SetInformationJobObject(job, 9, ref l, (uint)Marshal.SizeOf(typeof(Limits)))) return false; } return AssignProcessToJobObject(job, p.Handle); } static IntPtr job;
         internal static string Arguments(Gguf g, int port)
         {
             Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes))) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1 --fit on --jinja --reasoning off --no-ui --offline";
         }
         public static int Run(string folder, string model)
         {
-            bool first; using (Mutex one = new Mutex(true, Channel + ".One", out first)) using (EventWaitHandle leave = Leave)
-            {
-                if (!first) return 0; Thinker.Look(folder); V.Write(0, Process.GetCurrentProcess().Id); V.Write(16, Loading); Touch(); Gguf g = Gguf.Get(model); if (g == null || !Here) { Text(224, 700, "Esse modelo não está mais aqui. Baixe de novo em Ajustes, Voz e IA."); V.Write(16, Failed); return 1; }
-                TcpListener free = new TcpListener(IPAddress.Loopback, 0); free.Start(); int port = ((IPEndPoint)free.LocalEndpoint).Port; free.Stop(); byte[] k = new byte[24]; using (RNGCryptoServiceProvider r = new RNGCryptoServiceProvider()) r.GetBytes(k); string key = BitConverter.ToString(k).Replace("-", ""); V.Write(4, port); Text(32, 64, key); Text(96, 128, model); Queue<string> last = new Queue<string>(); Process p; try
-                {
-                    ProcessStartInfo i = new ProcessStartInfo(Path.GetFullPath(Exe), Arguments(g, port)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true, WorkingDirectory = Path.GetFullPath(Path.GetDirectoryName(Exe)) }; i.EnvironmentVariables["LLAMA_API_KEY"] = key; p = Process.Start(i); Bind(p); DataReceivedEventHandler h = delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (last) { last.Enqueue(e.Data); if (last.Count > 40) last.Dequeue(); } }; p.ErrorDataReceived += h; p.OutputDataReceived += h; p.BeginErrorReadLine(); p.BeginOutputReadLine(); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
-                }
-                catch (System.ComponentModel.Win32Exception e) { Text(224, 700, "O Windows ou o antivírus não deixou abrir o motor (" + e.Message + ")."); V.Write(16, Failed); return 1; }
-                bool up = false; int turn = 0; try
-                {
-                    while (true)
-                    {
-                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { lock (last) Text(224, 700, Why(p.ExitCode, string.Join("\n", last.ToArray()))); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); }
-                        if (up && (DateTime.UtcNow - new DateTime(V.ReadInt64(8), DateTimeKind.Utc)).TotalSeconds > Rest) return 0; if (up && ++turn % 3 == 0 && (!Host || !Thinker.Now.InGame && Playing())) return 0;
-                    }
-                }
-                finally { if (V.ReadInt32(16) != Failed) V.Write(16, 0); V.Write(0, 0); try { if (!p.HasExited) p.Kill(); p.WaitForExit(5000); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } p.Dispose(); }
-            }
+            Thinker.Look(folder); if (model == Mouth.Id) return Mouth.Serve(folder); Gguf g = Gguf.Get(model); return Own.Run(model, g == null || !Here ? null : new Func<int, string>(delegate(int port) { return Arguments(g, port); }), delegate { return Thinker.Now.InGame; }, "Esse modelo não está mais aqui. Baixe de novo em Ajustes, Voz e IA.");
         }
-        /// Without the program near the clock nobody would close this one, so it goes too.
-        static bool Host { get { try { using (Link l = new Link("Cerne", false)) using (Process p = Process.GetProcessById(l.Host)) return !l.Closing && !p.HasExited; } catch (FileNotFoundException) { return false; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } } }
-        static bool Health(int port) { try { HttpWebRequest q = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/health"); q.Proxy = null; q.Timeout = 1500; using (HttpWebResponse r = (HttpWebResponse)q.GetResponse()) return r.StatusCode == HttpStatusCode.OK; } catch (WebException) { return false; } }
         internal static string Why(int code, string log)
         {
             string l = log.ToLowerInvariant(); if (code == unchecked((int)0xC0000135)) return "Falta o Visual C++ da Microsoft neste computador. Ele é gratuito, no site da Microsoft."; if (l.Contains("out of memory") || l.Contains("outofdevicememory") || l.Contains("failed to allocate")) return "Não coube na memória agora. Feche programas pesados ou escolha um modelo menor."; if (l.Contains("unknown model architecture")) return "O motor ainda não conhece esse modelo. Escolha outro."; return "O motor fechou sozinho (código " + (code < 0 ? "0x" + code.ToString("X8") : code.ToString()) + "). Tente outro modelo.";

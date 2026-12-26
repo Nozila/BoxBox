@@ -164,7 +164,7 @@ namespace Cerne
         {
             if (h.Voice == "off" || h.Mode == "quiet") return false; text = Clean(text); if (text == "") return false; Stop = false; using (Mutex m = new Mutex(false, Busy_))
             {
-                bool mine = false; try { try { mine = m.WaitOne(15000); } catch (AbandonedMutexException) { mine = true; } if (!mine) return false; if (h.Voice == "gemini" && Ai.Ready) try { Play(Ai.Speak(text, h.Speaker ?? Ai.Speakers[0], 9000), h.Volume); return true; } catch (AiError) { } return Local(text, h); } finally { if (mine) m.ReleaseMutex(); }
+                bool mine = false; try { try { mine = m.WaitOne(15000); } catch (AbandonedMutexException) { mine = true; } if (!mine) return false; if (h.Voice == "real" && Mouth.Say(text, h)) return true; if (Stop) return true; if (h.Voice == "gemini" && Ai.Ready) try { Play(Ai.Speak(text, h.Speaker ?? Ai.Speakers[0], 9000), h.Volume); return true; } catch (AiError) { } return Local(text, h); } finally { if (mine) m.ReleaseMutex(); }
             }
         }
         static bool Local(string text, Habits h)
@@ -255,7 +255,7 @@ namespace Cerne
         }
         void Act(Hint h)
         {
-            if (h.Kind == "stop") { Speech.Stop = true; Show("Certo."); return; } if (h.Kind == "call") { Beep(); Show("Estou ouvindo."); return; }
+            if (h.Kind == "stop") { Speech.Stop = true; Show("Certo."); return; } Mouth.Warm(diary.Setup); if (h.Kind == "call") { Beep(); Show("Estou ouvindo."); return; }
             if (h.Kind == "note") { if (h.Text != "") Edit(delegate(Diary d) { Jot j = new Jot(); j.Text = Talk.Upper(h.Text); j.Time = Store.Stamp(DateTime.Now); d.Notes.Add(j); d.Heard(false, "Anotado: " + h.Text + ".", DateTime.Now); }); Show(h.Text == "" ? "Não ouvi nada para anotar." : "Anotado."); return; }
             if (h.Kind == "rule") { aside.TryAdd(delegate { Notice(h.Rule, h.Text); }); return; } busy = true; work.Add(delegate { try { Answer(h.Text); } finally { busy = false; } });
         }
@@ -263,7 +263,7 @@ namespace Cerne
 
         void Answer(string text)
         {
-            if (Regex.IsMatch(Talk.Plain(text), "^(?:anota|anote|anotar)(?: ai| isso)?$")) { lock (listener) listener.Note(DateTime.Now); Show("Pode falar. Anoto por 30 segundos."); Beep(); return; }
+            Mouth.Warm(diary.Setup); if (Regex.IsMatch(Talk.Plain(text), "^(?:anota|anote|anotar)(?: ai| isso)?$")) { lock (listener) listener.Note(DateTime.Now); Show("Pode falar. Anoto por 30 segundos."); Beep(); return; }
             pulse.State = Pulse.Thinking; Around a = Make(); Reply r = null; Edit(delegate(Diary d) { r = Brain.Answer(text, d, a); d.Heard(true, Talk.Upper(text), a.Now); if (r.Later == null && r.Act == null) d.Heard(false, r.Text, a.Now); }); if (r == null) { Show("Não consegui abrir o arquivo da conversa."); pulse.State = Pulse.Listening; return; } if (r.Change != null) a.Apply(r.Change); if (r.Page != null) { link.Page = Array.IndexOf(Link.Pages, r.Page) + 1; Order(7); } else if (r.Command > 0) Order(r.Command); if (r.Act != null) { Show(r.Text); if (!Reach.Ask(r.Act)) Show("O Windows não deixou abrir o agente."); pulse.State = Pulse.Listening; return; } string say = r.Text;
             if (r.Later != null)
             {

@@ -7,6 +7,7 @@ O Cerne só acessa a internet quando você pede ou liga algo que precisa dela. T
 - **Cotação**, na conversa. A sigla da moeda vai para a AwesomeAPI.
 - **Reconhecimento de voz**. O download vem do GitHub do Vosk e do site alphacephei.com. Depois disso funciona sem internet.
 - **Modelos de IA para este computador**, só os que você baixar em Ajustes, Voz e IA. O motor vem do GitHub do llama.cpp e os modelos vêm do Hugging Face, das contas dos próprios fabricantes. Ao procurar outros, o Cerne pede a lista dessas contas e filtra o nome aqui: o que você digitou não é enviado. Depois de baixado, o modelo funciona sem internet.
+- **Voz real**, só se você baixar em Ajustes, Voz e IA. O arquivo vem do Hugging Face. Depois disso, o que ele fala é gerado na sua placa de vídeo e não sai do computador. As seis vozes foram criadas por computador, cada uma a partir de uma descrição, sem gravar uma pessoa.
 - **Receita por endereço**. O Cerne abre a página que você colou.
 - **Agenda**. Se você colar um endereço iCal, o Cerne lê esse endereço de tempos em tempos. Ele nunca escreve nela.
 - **Tarefas de vigia**, só as que você criar. A cotação é consultada a cada 15 minutos e a página que você indicou é aberta a cada 30, enquanto a tarefa estiver ligada.

@@ -26,6 +26,7 @@ Nada disto é copiado nem distribuído por este projeto. Cada item segue a licen
 | [Modelos do Vosk](https://alphacephei.com/vosk/models) | Um por idioma, cada um com a licença indicada na página | Site do projeto |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) b13722 (MIT) | Rodar modelos de IA no próprio computador | GitHub do projeto |
 | Modelos de IA da lista: Qwen, Gemma, Ministral, Granite e gpt-oss (Apache 2.0) | Responder sem internet | Contas dos fabricantes e do projeto do motor no Hugging Face |
+| [Qwen3-TTS 1.7B Base](https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF), da Alibaba (Apache 2.0) | Falar com voz natural, no próprio computador | Conta do projeto do motor no Hugging Face |
 | Outros modelos que você procurar | O mesmo | Só contas de fabricantes no Hugging Face, cada um com a licença da página dele |
 
 O endereço, o tamanho e a impressão digital de cada arquivo ficam no código. Nos modelos que você procurar, vêm da página do fabricante. O que vier diferente é apagado sem abrir.
