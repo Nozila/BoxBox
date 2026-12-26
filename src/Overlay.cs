@@ -22,7 +22,7 @@ namespace Cerne
         public const int Styles = 0x80000 | 0x80 | 0x8000000 | 0x8 | 0x20; // layered, no taskbar button, never takes the focus, on top, clicks go through
         readonly SynchronizationContext ui; readonly Action next, test, hide; readonly object gate = new object(); Config config; Stats stats; int game; bool visible, disposed;
         public bool Visible { get { return visible; } }
-        public Overlay(Action onNext, Action onTest, Action onHide) { ui = SynchronizationContext.Current; next = onNext; test = onTest; hide = onHide; CreateParams p = new CreateParams(); p.Caption = "Cerne sobre o jogo"; p.Style = unchecked((int)0x80000000); p.ExStyle = Styles; CreateHandle(p); }
+        public Overlay(Action onNext, Action onTest, Action onHide) { ui = SynchronizationContext.Current; next = onNext; test = onTest; hide = onHide; CreateParams p = new CreateParams(); p.Caption = "Box Box sobre o jogo"; p.Style = unchecked((int)0x80000000); p.ExStyle = Styles; CreateHandle(p); }
         /// From the monitor's thread, after each reading.
         public void Tick(Config c, Stats s, int process) { lock (gate) { config = c; stats = s; game = process; } if (visible || Wanted(c, s)) ui.Post(delegate { Check(true); }, null); }
         static bool Wanted(Config c, Stats s) { return s != null && s.Game != null && (c.Overlay > 0 || s.Test > 0); }

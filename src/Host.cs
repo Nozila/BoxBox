@@ -10,9 +10,9 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Cerne")]
+[assembly: AssemblyTitle("Box Box")]
 [assembly: AssemblyDescription("Agente, jogos e controle do computador")]
-[assembly: AssemblyProduct("Cerne")]
+[assembly: AssemblyProduct("Box Box")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
 [assembly: AssemblyVersion("4.0.0.0")]
 
@@ -161,7 +161,7 @@ namespace Cerne
             if (monitor.Interrupted) { monitor.ForgetInterruption(); if (config.GpuOffset > 0) { config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - 30); note = "O computador desligou com o ajuste da placa ligado. Por segurança, baixei em 30 MHz."; link.Write(config, false); } }
             summon = new Summon(delegate { Reach.Call(Reach.Show, null, false); }); sensors.Wake = engine.Wake; keys = new KeyWatcher(sensors.KeyPressed);
 
-            Dress(); tray.Text = "Cerne"; tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
+            Dress(); tray.Text = "Box Box"; tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
             quick = new QuickMenu(delegate { return config; }, delegate { return latest; }, delegate(string page) { return QuickMenu.Build(page, config, latest ?? new Stats(), lights.KeyboardType != 0, true, delegate(Action<Config> change) { config = link.Read(); change(config); Mine(); }, delegate(string to) { Open(to); }, delegate { bench.Toggle(); monitor.Resume(); }, Quit); });
             tray.MouseUp += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Right) quick.Pop(Cursor.Position); }; tray.Visible = true;
 
@@ -274,7 +274,7 @@ namespace Cerne
         }
         /// A reminder appears over the game even with the overlay off or without warnings, and only while it is being said.
         internal static Config Loud(Config c) { Config x = c.Clone(); x.Hud.Tips = true; if (x.Overlay < 2 || x.Overlay == Hud.Own && !x.Hud.Pieces.Contains("tip")) x.Overlay = 2; return x; }
-        void Tell(string s) { tray.ShowBalloonTip(4000, "Cerne", s, ToolTipIcon.None); }
+        void Tell(string s) { tray.ShowBalloonTip(4000, "Box Box", s, ToolTipIcon.None); }
         void Open() { Open(null); }
         /// page: where the window should be when it appears, null for wherever it is.
         void Open(string page)
@@ -288,7 +288,7 @@ namespace Cerne
             }
             window = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--window") { UseShellExecute = false });
             AllowSetForegroundWindow(window.Id); window.EnableRaisingEvents = true;
-            window.Exited += delegate { ui.Post(delegate { if (!quitting) { link.Watching = false; monitor.Watching = false; } if (told || quitting) return; told = true; Tell("O Cerne continua cuidando dos jogos e do teclado. Para fechar de vez, use o ícone perto do relógio."); }, null); };
+            window.Exited += delegate { ui.Post(delegate { if (!quitting) { link.Watching = false; monitor.Watching = false; } if (told || quitting) return; told = true; Tell("O Box Box continua cuidando dos jogos e do teclado. Para fechar de vez, use o ícone perto do relógio."); }, null); };
         }
         void Quit()
         {

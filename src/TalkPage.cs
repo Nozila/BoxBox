@@ -30,7 +30,7 @@ namespace Cerne
         bool Keep(Action<Diary> change)
         {
             talkTrouble = null; if (example) { change(diary); TalkPage_(); return true; } bool saved = false;
-            try { diary = Diary.Edit(DiaryFile, change, out saved); diaryStamp = Stamp_(); if (!saved) talkTrouble = "Não consegui gravar. Veja se o disco está cheio ou se a pasta do Cerne permite gravar."; } catch (IOException) { talkTrouble = "Outro programa está usando o arquivo da conversa. Tente de novo."; } catch (UnauthorizedAccessException) { talkTrouble = "O Windows não deixou abrir o arquivo da conversa."; }
+            try { diary = Diary.Edit(DiaryFile, change, out saved); diaryStamp = Stamp_(); if (!saved) talkTrouble = "Não consegui gravar. Veja se o disco está cheio ou se a pasta do Box Box permite gravar."; } catch (IOException) { talkTrouble = "Outro programa está usando o arquivo da conversa. Tente de novo."; } catch (UnauthorizedAccessException) { talkTrouble = "O Windows não deixou abrir o arquivo da conversa."; }
             if (saved) link.Command = 6; TalkPage_(); return saved;
         }
         DateTime Stamp_() { try { return File.Exists(DiaryFile) ? File.GetLastWriteTimeUtc(DiaryFile) : DateTime.MinValue; } catch (IOException) { return DateTime.MinValue; } catch (UnauthorizedAccessException) { return DateTime.MinValue; } }
@@ -96,13 +96,13 @@ namespace Cerne
         }
         FrameworkElement Bubble(string text, bool mine)
         {
-            TextBlock t = new TextBlock(); t.Text = Tied(text); t.TextWrapping = TextWrapping.Wrap; t.FontSize = 14.5; t.LineHeight = 21; Border b = new Border(); b.Child = t; b.MaxWidth = 520; b.Margin = new Thickness(0, mine ? 10 : 6, 0, 0); b.HorizontalAlignment = mine ? HorizontalAlignment.Right : HorizontalAlignment.Left; b.Padding = new Thickness(14, 8, 14, 9); b.CornerRadius = mine ? new CornerRadius(16, 16, 5, 16) : new CornerRadius(16, 16, 16, 5); b.SetResourceReference(Border.BackgroundProperty, mine ? "Mine" : "Fill"); t.SetResourceReference(TextBlock.ForegroundProperty, "Text"); AutomationProperties.SetName(b, (mine ? "Você: " : "Cerne: ") + text); return b;
+            TextBlock t = new TextBlock(); t.Text = Tied(text); t.TextWrapping = TextWrapping.Wrap; t.FontSize = 14.5; t.LineHeight = 21; Border b = new Border(); b.Child = t; b.MaxWidth = 520; b.Margin = new Thickness(0, mine ? 10 : 6, 0, 0); b.HorizontalAlignment = mine ? HorizontalAlignment.Right : HorizontalAlignment.Left; b.Padding = new Thickness(14, 8, 14, 9); b.CornerRadius = mine ? new CornerRadius(16, 16, 5, 16) : new CornerRadius(16, 16, 16, 5); b.SetResourceReference(Border.BackgroundProperty, mine ? "Mine" : "Fill"); t.SetResourceReference(TextBlock.ForegroundProperty, "Text"); AutomationProperties.SetName(b, (mine ? "Você: " : "Box Box: ") + text); return b;
         }
         /// Nothing said yet: who is there and four things to try, one of each kind.
         void Welcome(StackPanel to)
         {
             Face f = new Face(); f.Width = f.Height = 84; f.HorizontalAlignment = HorizontalAlignment.Center; f.Dress(Form.Get(config.Shape), Palette.Get(config.Palette).For(dark)); f.Mood = Mood.Happy; to.Children.Add(f); TextBlock t = new TextBlock(); t.Text = "O que você precisa?"; t.Style = (Style)Window.Resources["Title"]; t.FontSize = 26; t.HorizontalAlignment = HorizontalAlignment.Center; t.Margin = new Thickness(0, 16, 0, 4); to.Children.Add(t);
-            TextBlock s = Small("Pergunte sobre o jogo, mude um ajuste ou peça para lembrar de algo. As respostas saem do que o Cerne mede e do que você contou."); s.FontSize = 14; s.LineHeight = 21; s.TextAlignment = TextAlignment.Center; s.MaxWidth = 430; s.HorizontalAlignment = HorizontalAlignment.Center; to.Children.Add(s); 
+            TextBlock s = Small("Pergunte sobre o jogo, mude um ajuste ou peça para lembrar de algo. Respondo com o que meço e com o que você me contou."); s.FontSize = 14; s.LineHeight = 21; s.TextAlignment = TextAlignment.Center; s.MaxWidth = 430; s.HorizontalAlignment = HorizontalAlignment.Center; to.Children.Add(s); 
             List<string> start = new List<string> { last.Game != null ? "O que está segurando o jogo?" : "Como está o PC?" }; if (config.Has("games")) start.Add("Quanto joguei no total?"); if (config.Has("pc")) start.Add("Teve alguma queda?"); if (config.Has("day")) start.Add("O que tenho hoje?"); start.Add("Quanto está o dólar?"); start.Add("Ajuda"); for (int n = 0; n < start.Count; n += 3) { StackPanel w = new StackPanel(); w.Orientation = Orientation.Horizontal; w.HorizontalAlignment = HorizontalAlignment.Center; w.Margin = new Thickness(7, n == 0 ? 20 : 0, 0, 0); foreach (string x in start.GetRange(n, Math.Min(3, start.Count - n))) { string say = x; w.Children.Add(Chip(say, delegate { AskFor(say); })); } to.Children.Add(w); }
         }
 

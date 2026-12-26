@@ -111,7 +111,7 @@ namespace Cerne
         public Strip(Action onOpen, Action<Point> onRight, Action<bool> onShowing)
         {
             ui = SynchronizationContext.Current; open = onOpen; menu = onRight; showing = onShowing;
-            CreateParams p = new CreateParams(); p.Caption = "Cerne na barra de tarefas"; p.Style = unchecked((int)0x80000000); p.ExStyle = 0x80000 | 0x80 | 0x8000000 | 0x8; CreateHandle(p); // layered, no taskbar button, never takes the focus, on top
+            CreateParams p = new CreateParams(); p.Caption = "Box Box na barra de tarefas"; p.Style = unchecked((int)0x80000000); p.ExStyle = 0x80000 | 0x80 | 0x8000000 | 0x8; CreateHandle(p); // layered, no taskbar button, never takes the focus, on top
             watch = delegate { Check(); if (Switched != null) Switched(); }; move.Tick += delegate { Frame(); }; Power(); hook = SetWinEventHook(3, 3, IntPtr.Zero, watch, 0, 0, 0); // another window came to the front
         }
         /// Called by the monitor after each reading, on its own thread. Costs a few microseconds when nothing changed.

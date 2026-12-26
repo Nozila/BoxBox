@@ -94,7 +94,7 @@ namespace Cerne
                 {
                     int had = frames.Count; ring.Take(ref at, frames); for (int i = had; i < frames.Count; i++) got += frames[i] / 1000000.0; silent = frames.Count > had ? 0 : silent + passed;
                     test.Each.Add(new double[] { Math.Round(got, 2), s.CpuTemp, Math.Round(s.CpuMhz), Math.Round(s.CpuUse), Math.Round(s.CpuWatts, 1), s.GpuTemp, s.GpuMhz, s.GpuUse, Math.Round(s.GpuWatts, 1), Math.Round(s.FreeGb, 2), Math.Round(s.Core), Math.Round(s.VideoUsed, 2), s.Limit() == "cpu" ? 1 : s.Limit() == "gpu" ? 2 : 0 });
-                    if (silent > 5) Tell("Não recebi os quadros do jogo. Abra o Cerne e clique em Liberar."); else if (got >= c.TestSeconds - .01) End(false);
+                    if (silent > 5) Tell("Não recebi os quadros do jogo. Abra o Box Box e clique em Liberar."); else if (got >= c.TestSeconds - .01) End(false);
                 }
             }
             else if (state == 3 && (shown -= passed) <= 0) { state = 0; text = null; }
@@ -104,7 +104,7 @@ namespace Cerne
         void End(bool early)
         {
             if (got < 10 || frames.Count < 200) { Tell("O teste durou pouco e não foi salvo."); return; } test.Cut = early; test.Frames = frames.ToArray(); DateTime d; test.Driver = Changes.Driver(out d); Figures f = test.Sum;
-            Tell(test.Save(folder) ? "Média " + f.Fps.ToString("0") + ", 1% mais lentos " + f.Low.ToString("0") + ". Salvo no Cerne." : "Não consegui salvar o teste.");
+            Tell(test.Save(folder) ? "Média " + f.Fps.ToString("0") + ", 1% mais lentos " + f.Low.ToString("0") + ". Salvo no Box Box." : "Não consegui salvar o teste.");
         }
         void Tell(string t) { state = 3; shown = 9; text = t; frames.Clear(); }
     }

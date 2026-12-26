@@ -201,7 +201,7 @@ namespace Cerne
                 }
                 File.WriteAllBytes(g.Path, GameFile.Bytes(text, was)); Dictionary<string, string> now = GameFile.Values(g.Kind, GameFile.Text(File.ReadAllBytes(g.Path))); foreach (KeyValuePair<string, string> w in want) { string v; int cut = g.Kind == "red" ? w.Value.LastIndexOf('#') : -1; if (!now.TryGetValue(w.Key, out v) || !GameFile.Equal(v, cut > 0 ? w.Value.Substring(0, cut) : w.Value)) { File.WriteAllBytes(g.Path, was); return "Conferi o arquivo depois de gravar e ele não ficou como devia. Voltei tudo ao que era."; } } return null;
             }
-            catch (UnauthorizedAccessException) { return "O Windows não deixou gravar em " + Path.GetDirectoryName(g.Path) + ". Se o acesso controlado a pastas estiver ligado, libere o Cerne nele."; }
+            catch (UnauthorizedAccessException) { return "O Windows não deixou gravar em " + Path.GetDirectoryName(g.Path) + ". Se o acesso controlado a pastas estiver ligado, libere o Box Box nele."; }
             catch (IOException e) { if (was != null) try { File.WriteAllBytes(g.Path, was); } catch (IOException) { } return "Não consegui gravar o arquivo do jogo: " + e.Message; }
         }
         static Dictionary<string, int> Indexes(string text) { Dictionary<string, int> d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase); foreach (Match m in Regex.Matches(text, "\"name\":\\s*\"(\\w+)\"(?:(?!\"name\":)[\\s\\S])*?\"index\":\\s*(-?\\d+)")) if (!d.ContainsKey(m.Groups[1].Value)) d[m.Groups[1].Value] = int.Parse(m.Groups[2].Value); return d; }

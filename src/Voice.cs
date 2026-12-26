@@ -49,7 +49,7 @@ namespace Cerne
                 }
                 return got != Bytes ? "O download parou no meio. Tente de novo." : Open(zip);
             }
-            catch (WebException) { return "Não consegui baixar. Veja a internet e tente de novo."; } catch (IOException e) { return "Não consegui gravar: " + e.Message; } catch (UnauthorizedAccessException) { return "O Windows não deixou gravar na pasta do Cerne."; } catch (InvalidDataException) { return "O arquivo veio com defeito. Tente de novo."; }
+            catch (WebException) { return "Não consegui baixar. Veja a internet e tente de novo."; } catch (IOException e) { return "Não consegui gravar: " + e.Message; } catch (UnauthorizedAccessException) { return "O Windows não deixou gravar na pasta do Box Box."; } catch (InvalidDataException) { return "O arquivo veio com defeito. Tente de novo."; }
             finally { try { File.Delete(zip); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
         internal static string Hash(string file, bool longer) { using (FileStream s = File.OpenRead(file)) using (HashAlgorithm h = longer ? (HashAlgorithm)SHA256.Create() : MD5.Create()) return BitConverter.ToString(h.ComputeHash(s)).Replace("-", "").ToLowerInvariant(); }
@@ -227,7 +227,7 @@ namespace Cerne
             }
         }
         Ears(string where, Link l, bool single) { folder = where; file = Path.Combine(where, Diary.Name); link = l; once = single; Look(); }
-        void Look() { try { DateTime t = File.Exists(file) ? File.GetLastWriteTimeUtc(file) : DateTime.MinValue; if (diary != null && t == stamp) return; Diary d = Diary.Load(file); if (wake == null || diary.Setup.Wake != d.Setup.Wake || diary.Setup.Learned.Count != d.Setup.Learned.Count) wake = new Wake(d.Setup.Wake, d.Setup.Learned); diary = d; stamp = t; } catch (IOException) { if (diary == null) { diary = new Diary(); wake = new Wake("Cerne", null); } } catch (UnauthorizedAccessException) { if (diary == null) { diary = new Diary(); wake = new Wake("Cerne", null); } } }
+        void Look() { try { DateTime t = File.Exists(file) ? File.GetLastWriteTimeUtc(file) : DateTime.MinValue; if (diary != null && t == stamp) return; Diary d = Diary.Load(file); if (wake == null || diary.Setup.Wake != d.Setup.Wake || diary.Setup.Learned.Count != d.Setup.Learned.Count) wake = new Wake(d.Setup.Wake, d.Setup.Learned); diary = d; stamp = t; } catch (IOException) { if (diary == null) { diary = new Diary(); wake = new Wake("Box Box", null); } } catch (UnauthorizedAccessException) { if (diary == null) { diary = new Diary(); wake = new Wake("Box Box", null); } } }
         bool Edit(Action<Diary> change) { try { bool ok; diary = Diary.Edit(file, change, out ok); return ok; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         bool Hush { get { DateTime n = DateTime.Now; return diary.Setup.Mode == "quiet" || diary.Setup.Asleep(n) || meeting; } }
 

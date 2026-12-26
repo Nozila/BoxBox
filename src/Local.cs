@@ -201,7 +201,7 @@ namespace Cerne
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(home)); string bad = Gguf.Fetch(From + Kit.Name, zip, Kit.Bytes, Kit.Print, delegate(long n) { if (done != null) done((double)n / Kit.Bytes); }, stop); if (bad != null) return bad; return Unpack(zip, home, Kit.Print);
             }
-            catch (WebException) { return "Não consegui baixar o motor. Veja a internet e tente de novo."; } catch (InvalidDataException) { return "O motor veio com defeito. Tente de novo."; } catch (IOException e) { return "Não consegui gravar o motor: " + e.Message; } catch (UnauthorizedAccessException) { return "O Windows não deixou gravar o motor na pasta do Cerne."; } finally { try { File.Delete(zip); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            catch (WebException) { return "Não consegui baixar o motor. Veja a internet e tente de novo."; } catch (InvalidDataException) { return "O motor veio com defeito. Tente de novo."; } catch (IOException e) { return "Não consegui gravar o motor: " + e.Message; } catch (UnauthorizedAccessException) { return "O Windows não deixou gravar o motor na pasta do Box Box."; } finally { try { File.Delete(zip); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
         internal static string Unpack(string zip, string home, string print)
         {

@@ -39,7 +39,7 @@ namespace Cerne
     public sealed class Wake
     {
         readonly string target; readonly HashSet<string> known = new HashSet<string>();
-        public Wake(string name, IEnumerable<string> learned) { target = Key(name); if (target == "") target = "cerne"; known.Add(target); if (target == "cerne") foreach (string v in new string[] { "cernes", "cerni", "serne", "cernee" }) known.Add(v); if (learned != null) foreach (string s in learned) { string k = Key(s); if (k.Length >= 3) known.Add(k); } }
+        public Wake(string name, IEnumerable<string> learned) { target = Key(name); if (target == "") target = "boxbox"; known.Add(target); if (target == "boxbox") foreach (string v in new string[] { "boxeboxe", "boxebox", "voxvox", "bocsbocs", "boksboks" }) known.Add(v); if (target == "cerne" || target == "boxbox") foreach (string v in new string[] { "cerne", "cernes", "cerni", "serne", "cernee" }) known.Add(v); /* the old name of the program still works */ if (learned != null) foreach (string s in learned) { string k = Key(s); if (k.Length >= 3) known.Add(k); } }
         public static string Key(string s) { StringBuilder b = new StringBuilder(); foreach (char c in Talk.Plain(s)) if (char.IsLetter(c)) b.Append(c); return b.ToString(); }
         bool Is(string k) { return known.Contains(k) || target.Length >= 6 && k.Length >= 5 && Talk.Distance(k, target) <= 1; }
         /// What came after the name; null when the name was not said.
@@ -47,8 +47,8 @@ namespace Cerne
         {
             string[] w = (text ?? "").Split(new char[] { ' ', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries); for (int i = 0; i < w.Length; i++)
             {
-                string k = Key(w[i]); int used = Is(k) ? 1 : i + 1 < w.Length && k.Length > 0 && k.Length <= 4 && Is(k + Key(w[i + 1])) ? 2 : 0; if (used == 0) continue; int next = i + used;
-                if (target == "cerne" && i > 0 && next < w.Length && Talk.In(Key(w[i - 1]), "o no do ao pelo") && Talk.In(Key(w[next]), "da do de das dos")) continue; // "o cerne da questão"
+                string k = Key(w[i]); int used = Is(k) ? 1 : i + 1 < w.Length && k.Length > 0 && k.Length <= 4 && Is(k + Key(w[i + 1])) ? 2 : 0; if (used == 0 && target == "boxbox" && i <= 1 && (k == "box" || k == "boxe") && ",!".IndexOf(w[i][w[i].Length - 1]) >= 0 && (i == 0 || Talk.In(Key(w[0]), "ei oi ok ola"))) used = 1; /* who writes down what was said sometimes drops the repeated word */ if (used == 0) continue; int next = i + used;
+                if (k.StartsWith("cern") && i > 0 && next < w.Length && Talk.In(Key(w[i - 1]), "o no do ao pelo") && Talk.In(Key(w[next]), "da do de das dos")) continue; // "o cerne da questão"
                 return string.Join(" ", w, next, w.Length - next).Trim(' ', ',', '.', ':', '!', ';');
             }
             return null;
@@ -91,7 +91,7 @@ namespace Cerne
         {
             string s = " " + (text ?? "") + " "; foreach (string[] m in Fixes) s = Regex.Replace(s, m[0], m[1], RegexOptions.IgnoreCase); return s.Trim();
         }
-        static readonly string[][] Fixes = { new string[] { @"(?<=^ | )(?:taimer|tainer|time|tá em)(?= (?:de|da|do|pra|para|por|com|\p{L}+ (?:minuto|segundo|hora)))", "timer" }, new string[] { @"(?<= )(?:over ?lei|over ?lay|óver ?lei|ouvir lei)(?= )", "overlay" }, new string[] { @"(?<= )(?:efe|f) ?(?:pê|p|pe) ?(?:esse|s|ésse)(?= )", "fps" }, new string[] { @"(?<= )(?:gê|g|jê) ?(?:tê|t|te) ?(?:á|a|ah)(?= |$)", "gta" }, new string[] { @"(?<= )(?:bench ?mark|bem marque|bente marque)(?= )", "benchmark" }, new string[] { @"(?<= )(?:rã|r a m)(?= )", "ram" } };
+        static readonly string[][] Fixes = { new string[] { @"^( (?:(?:ei|oi|ok) )?(?:box box |boxe boxe |cerne ))a nota(?= )", "$1anota" }, new string[] { @"^( (?:(?:ei|oi|ok) )?(?:box box |boxe boxe |cerne ))abril(?= \p{L})(?! (?:de|do|da|e|foi|tem|vai|é) )", "$1abre o" }, new string[] { @"(?<= )(?:gemeu|dia meu|hoje meu|ge meio|gê meio|gi meio)(?= $)", "gmail" }, new string[] { @"(?<=^ | )(?:taimer|tainer|time|tá em)(?= (?:de|da|do|pra|para|por|com|\p{L}+ (?:minuto|segundo|hora)))", "timer" }, new string[] { @"(?<= )(?:over ?lei|over ?lay|óver ?lei|ouvir lei)(?= )", "overlay" }, new string[] { @"(?<= )(?:efe|f) ?(?:pê|p|pe) ?(?:esse|s|ésse)(?= )", "fps" }, new string[] { @"(?<= )(?:gê|g|jê) ?(?:tê|t|te) ?(?:á|a|ah)(?= |$)", "gta" }, new string[] { @"(?<= )(?:bench ?mark|bem marque|bente marque)(?= )", "benchmark" }, new string[] { @"(?<= )(?:rã|r a m)(?= )", "ram" } };
     }
 
     /// What to do about something that was heard. Kind: command, call (only the name), stop, note or rule.

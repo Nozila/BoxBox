@@ -41,4 +41,4 @@ jobs:
         with: { subject-path: Cerne.exe }
       - name: Criar a versão como rascunho
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$GITHUB_REF_NAME" Cerne.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft --prerelease --title "Cerne $GITHUB_REF_NAME"
+        run: gh release create "$GITHUB_REF_NAME" Cerne.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft --prerelease --title "Box Box $GITHUB_REF_NAME"

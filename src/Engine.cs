@@ -87,7 +87,7 @@ namespace Cerne
         static string Bios(string value) { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS")) return ((k == null ? null : k.GetValue(value) as string) ?? "").Trim(); }
         public static readonly string Maker = Bios("SystemManufacturer"), Model = Bios("SystemProductName"); public static readonly bool Known = Supports(Maker, Model);
         public static bool Supports(string maker, string model) { return Array.IndexOf(Tested, (maker ?? "").Trim().ToUpperInvariant() + "|" + (model ?? "").Trim().ToUpperInvariant()) >= 0; }
-        public static string Notice(string maker, string model) { return "Ainda não testei o Cerne neste computador (" + (maker + " " + model).Trim() + "). Por segurança, cores do teclado, ventoinhas, modo de energia, bateria e termostato ficam desligados."; }
+        public static string Notice(string maker, string model) { return "Ainda não testei o Box Box neste computador (" + (maker + " " + model).Trim() + "). Por segurança, cores do teclado, ventoinhas, modo de energia, bateria e termostato ficam desligados."; }
     }
 
     /// Talks to the keyboard through the vendor library that is already installed with Control Center.
@@ -113,7 +113,7 @@ namespace Cerne
         {
             if (!Machine.Known) { Error = Machine.Notice(Machine.Maker, Machine.Model); return; }
             string path = Library;
-            if (!File.Exists(path)) { Error = "Não encontrei a biblioteca do notebook (" + Dll + "). Instale o Control Center uma vez e toque em Liberar para o Cerne guardar a cópia dele."; return; }
+            if (!File.Exists(path)) { Error = "Não encontrei a biblioteca do notebook (" + Dll + "). Instale o Control Center uma vez e toque em Liberar para o Box Box guardar a cópia dele."; return; }
             IntPtr h = LoadLibraryEx(path, IntPtr.Zero, 0x1100); // library's own folder + default directories
             if (h == IntPtr.Zero) { Error = "O Windows não carregou a InsydeDCHU.dll (erro " + Marshal.GetLastWin32Error() + ")."; return; }
             IntPtr g = GetProcAddress(h, "GetDCHU_Data_Buffer"), s = GetProcAddress(h, "SetDCHU_Data");
