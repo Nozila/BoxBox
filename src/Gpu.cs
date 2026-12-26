@@ -108,10 +108,12 @@ namespace Cerne
         public static string Helper { get { return Path.Combine(Folder, "Cerne.exe"); } }
         static string FileVersion(string file) { try { return FileVersionInfo.GetVersionInfo(file).FileVersion; } catch (IOException) { return null; } }
         /// The oldest helper that still understands this program, and the oldest one that hands over every frame. Only a change in the helper itself asks the user for permission again.
-        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2); static bool known, every; static Stopwatch looked;
+        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1); static bool known, every, both; static Stopwatch looked;
+        /// The installed helper also listens to the graphics kernel.
+        public static bool Fresh { get { return Current && both; } }
         public static bool EveryFrame { get { return Current && every; } }
         internal static bool Enough(string version, Version least) { Version v; return System.Version.TryParse(version ?? "", out v) && v >= least; }
-        public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); string v = File.Exists(Helper) ? FileVersion(Helper) : null; known = Enough(v, Least); every = Enough(v, Frames); } return known; } }
+        public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); string v = File.Exists(Helper) ? FileVersion(Helper) : null; known = Enough(v, Least); every = Enough(v, Frames); both = Enough(v, Both); } return known; } }
 
         /// Runs elevated, after the single Windows prompt. ts may be null.
         public static int Prepare(string ts)
@@ -162,7 +164,7 @@ namespace Cerne
     /// Counts the frames a game presents, from the events Windows itself publishes. Nothing enters the game.
     public sealed class Frames : IDisposable
     {
-        const string Session = "CerneFrames"; static readonly Guid Dxgi = new Guid("ca11c036-0102-4a2d-a6ad-f03cfed5d3c9");
+        const string Session = "CerneFrames"; static readonly Guid Dxgi = new Guid("ca11c036-0102-4a2d-a6ad-f03cfed5d3c9"), Kernel = new Guid("802ec45a-1e99-4b83-9920-87c98277ba9d");
         [UnmanagedFunctionPointer(CallingConvention.Winapi)] delegate void Callback(IntPtr record);
         [DllImport("advapi32", CharSet = CharSet.Unicode)] static extern int StartTrace(out ulong handle, string name, IntPtr properties);
         [DllImport("advapi32", CharSet = CharSet.Unicode)] static extern int ControlTrace(ulong handle, string name, IntPtr properties, uint code);
@@ -184,7 +186,19 @@ namespace Cerne
             IntPtr p = Properties(); try { ControlTrace(0, Session, p, 1); } finally { Marshal.FreeHGlobal(p); } // left over from a crash
             p = Properties(); try { if (StartTrace(out session, Session, p) != 0) { session = 0; return false; } } finally { Marshal.FreeHGlobal(p); }
             Guid g = Dxgi; if (EnableTraceEx2(session, ref g, 1, 5, 2, 0, 0, IntPtr.Zero) != 0) return false;
-            return Consume(null);
+            Second(); return Consume(null);
+        }
+        /// The first source speaks from inside the game, and some games keep it silent: the ones that do not use DirectX, and some online ones. The graphics kernel of Windows also writes down each frame, with the program it came from. Only that one event is asked for, and it is only counted while the first source says nothing.
+        void Second()
+        {
+            IntPtr b = Marshal.AllocHGlobal(80); for (int i = 0; i < 80; i += 4) Marshal.WriteInt32(b, i, 0); Guid k = Kernel;
+            try
+            {
+                IntPtr filter = IntPtr.Add(b, 48), ids = IntPtr.Add(b, 64); Marshal.WriteByte(ids, 0, 1); Marshal.WriteInt16(ids, 2, 1); Marshal.WriteInt16(ids, 4, 184); // let in one event
+                Marshal.WriteInt64(filter, 0, ids.ToInt64()); Marshal.WriteInt32(filter, 8, 6); Marshal.WriteInt32(filter, 12, unchecked((int)0x80000200)); Marshal.WriteInt32(b, 0, 2); Marshal.WriteIntPtr(b, 32, filter); Marshal.WriteInt32(b, 40, 1);
+                EnableTraceEx2(session, ref k, 1, 4, 0x8000000, 0, 0, b); // refused: the first source goes on alone
+            }
+            finally { Marshal.FreeHGlobal(b); }
         }
         /// file is only used by the tests, to read a recording made by Windows.
         public bool Consume(string file)
@@ -197,15 +211,20 @@ namespace Cerne
         public bool Wait(int ms) { return thread == null || thread.Join(ms); }
         void Event(IntPtr r)
         {
-            seen++; if ((ushort)Marshal.ReadInt16(r, 40) != 42 || Marshal.ReadInt32(r, 12) != game || Marshal.ReadInt32(r, 24) != unchecked((int)0xca11c036)) return; // Present, of this game, from DXGI
-            Add(Marshal.ReadInt64(r, 16));
+            seen++; Take(Marshal.ReadInt32(r, 24), (ushort)Marshal.ReadInt16(r, 40), Marshal.ReadInt32(r, 12), Marshal.ReadInt64(r, 16));
+        }
+        bool inside; // the game itself is telling
+        internal void Take(int source, int id, int process, long at)
+        {
+            if (process != game || process == 0) return; if (source == unchecked((int)0xca11c036) && id == 42) { if (!inside) { int g = game; Follow(g); inside = true; } Add(at); } // a game that starts late is counted from here, not twice
+            else if (source == unchecked((int)0x802ec45a) && id == 184 && !inside) Add(at);
         }
         /// Moment of one frame, in units of 100 ns.
         public void Add(long at)
         {
             lock (gate) { double ms = (at - last) / 10000.0; last = at; if (ms <= 0 || ms > 5000) return; if (Each != null) Each(ms); worst = Math.Max(worst, ms); if (usual > 0 && ms > 25 && ms > 2.5 * usual) stutters++; else usual = usual == 0 ? ms : usual * .95 + ms * .05; if (ms > 1000) return; if (count == times.Length) sum -= times[next]; else count++; times[next] = ms; sum += ms; next = (next + 1) % times.Length; while (sum > 60000 && count > 1) { sum -= times[(next - count + times.Length) % times.Length]; count--; } }
         }
-        public void Follow(int id) { lock (gate) { game = id; count = next = stutters = 0; last = 0; sum = usual = worst = 0; } }
+        public void Follow(int id) { lock (gate) { inside = false; game = id; count = next = stutters = 0; last = 0; sum = usual = worst = 0; } }
         /// The longest frame since the last question, in milliseconds.
         public double Worst() { lock (gate) { double w = worst; worst = 0; return w; } }
         /// Frames per second over the last second, and what the slowest 1% of the last minute amounts to.

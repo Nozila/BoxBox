@@ -10,6 +10,14 @@ using System.Web.Script.Serialization;
 
 namespace Cerne
 {
+    /// Notices that a game is drawing and no frame is being counted, so that the screens say it instead of promising a number that is not coming.
+    sealed class Lamp
+    {
+        double dark; public bool Dark { get { return dark >= 20; } }
+        /// busy: the game is in front and the graphics chip is working.
+        public bool Add(bool busy, double fps, double seconds) { if (fps > 0) dark = 0; else if (busy) dark += seconds; return Dark; }
+    }
+
     /// One reading of the machine. Negative numbers mean "not known right now".
     public sealed class Stats
     {
@@ -34,7 +42,7 @@ namespace Cerne
         public bool Tuning { get; set; } public int TunePercent { get; set; } public string TuneText { get; set; }
         public List<string> Heavy { get; set; }  // helper programs holding the most memory
         public string Candidate { get; set; }    // last full screen program that is not known as a game
-        public string Problem { get; set; }
+        public string Problem { get; set; } public bool Dark { get; set; } // Dark: the game has been drawing for a while and no frame was counted
         public const int NoMargin = 99;          // degrees left until NVIDIA's own limit for normal use; negative means past it
         public int Margin { get; set; } public int ShutAt { get; set; } public int Held { get; set; } // Held: the clock was chosen by the user or by the stability mode
         public bool Steady { get; set; } public double Ahead { get; set; } // temperature of the graphics chip expected in a minute, -1 while the forecast is on trial
@@ -50,6 +58,8 @@ namespace Cerne
         public Stats() { Core = Ahead = VideoUsed = -1; FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
 
         public const double LowMemory = 1.5;
+        /// Why there is no frame rate, in the words of the screens. fresh: the part with permission already listens to both sources.
+        public string NoFrames(bool fresh) { return !Ready ? "Libere a parte com permissão em Início para eu contar os quadros." : !Dark ? "Ainda estou contando os primeiros quadros." : fresh ? "O Windows não está informando os quadros deste jogo. O resto continua medido." : "Este jogo não informa os quadros do jeito que o contador instalado lê. Em Início, atualize a parte com permissão."; }
         /// "gpu", "cpu", or "" when nothing clearly holds the game back. The use percentage alone misleads: with little to
         /// do the driver lowers the chip's own clock, and a slow clock looks busy. That case is GpuSpare.
         public string Limit()
@@ -309,7 +319,7 @@ namespace Cerne
         readonly Forecast forecast; readonly Nvidia gpu = new Nvidia(); readonly Adapter other = new Adapter(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
         readonly List<Session> sessions = new List<Session>(); readonly List<string> heavy = new List<string>(); readonly List<int> usual = new List<int>(), peaks = new List<int>();
         volatile bool stopping, watching, again; volatile Config config; volatile int gameId; Found found; Session session; string game, candidate, problem, ts, ceilingOf, thermo = "off"; DateTime opened; bool shifted, allowed = true, refusal; int before = -1, chosen = -1; double ceiling = 100, suspicion, scanIn = 12, over; bool learnt;
-        string path; Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
+        Lamp lamp = new Lamp(); string path; Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
         public Action<Stats> Report; public Action<string, string> Met; public Action<string> Learned; public Action<int, string> Lowered; public Action<int> Clean; public Action<Failure> Broke; public Action<int> Scorched; public Func<bool> Tuning; public Action<bool> Playing; public Action<Stats> Extra;
         internal Session Current { get { return session; } } public bool InGame { get { return gameId != 0; } }
         public string FailureFile { get { return Path.Combine(folder, "falhas.json"); } } public string History { get { return Path.Combine(folder, "historico"); } }
@@ -423,14 +433,14 @@ namespace Cerne
                 if (!allowed) balance.Pause(); else { balance.Step(s, focus, seconds); if (balance.Lost < 0 && focus == "auto" && hold == 0) learner.Note(found.Key, balance.Lost); balance.Lost = 0; }
             }
             int cap = balance.Cap; if (hold > 0 && (cap == 0 || hold <= cap)) { cap = hold; if (s.Cap == hold) s.Held = hold; } over = s.Cap > 0 && s.Cap == cap && s.GpuMhz > s.Cap + 45 ? over + seconds : 0; if (over > 15) problem = "A placa passou do clock pedido. O driver não está obedecendo ao limite.";
-            if (offset > 0) Mark(true); control.Want(offset, cap, gameId); if (offset == 0) Mark(false); Learner.Notes n = learner.Of(found.Key); s.LearnPairs = n.Pairs.Count; s.LearnVerdict = n.Verdict; s.LearnGain = n.Gain;
+            if (offset > 0) Mark(true); control.Want(offset, cap, gameId); s.Dark = lamp.Add(front && s.GpuUse >= 20, s.Fps, seconds); if (offset == 0) Mark(false); Learner.Notes n = learner.Of(found.Key); s.LearnPairs = n.Pairs.Count; s.LearnVerdict = n.Verdict; s.LearnGain = n.Gain;
             if (control.Error != 0) problem = "O driver da NVIDIA recusou o ajuste (código " + control.Error + "). A placa está no original.";
         }
         void Trace(Stats s) { if (s.Fps <= 0) return; usual.Add((int)(10000 / s.Fps)); peaks.Add((int)(10 * Math.Max(1000 / s.Fps, s.Worst))); if (usual.Count > 120) { usual.RemoveAt(0); peaks.RemoveAt(0); } }
 
         internal void Begin(int id, string exe, Found f)
         {
-            path = exe; string name = Path.GetFileName(exe); found = f; game = name; opened = DateTime.UtcNow; swept = null; balance.Reset(); usual.Clear(); peaks.Clear(); candidate = null; problem = null; allowed = true; gameId = id; if (Met != null) Met(f.Key, f.Name); if (Playing != null) Playing(true);
+            path = exe; string name = Path.GetFileName(exe); found = f; game = name; opened = DateTime.UtcNow; swept = null; balance.Reset(); usual.Clear(); peaks.Clear(); candidate = null; problem = null; allowed = true; lamp = new Lamp(); gameId = id; if (Met != null) Met(f.Key, f.Name); if (Playing != null) Playing(true);
             session = new Session(); session.Game = name; session.Id = f.Key; session.Name = f.Name; session.Part = f.Part; session.Start = DateTime.Now.ToString("dd/MM HH:mm"); session.When = Store.Stamp(DateTime.Now); shelf.Opened(f, exe); recorder.Begin(f.Key, DateTime.Now); session.File = recorder.Name; learner.Begin(f.Key);
             if (!config.GameMode) { Cool(false); return; }
             // Sent even when the saved mode is already performance: after a boot the saved and the real mode may differ.
