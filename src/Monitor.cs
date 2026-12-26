@@ -335,7 +335,7 @@ namespace Cerne
         public bool Seen { set { if (seen != value) { seen = value; if (value) wake.Set(); } } }
         /// After sleep the board goes back to its own choices.
         public void Resend() { resend = true; wake.Set(); }
-        public Action<Config, Stats> Glance; public Action<Config, Stats, bool, double> Testing; readonly Watcher watcher = new Watcher(); int hz; Stopwatch hzAge; public int GameId { get { return gameId; } }
+        public Action<Config, Stats> Glance; public Action<Config, Stats, bool, double> Testing; readonly Watcher watcher = new Watcher(); int hz; Stopwatch hzAge; public int GameId { get { return gameId != 0 ? gameId : near; } } volatile int near; // near: a game in front while the part for games is off, which only matters to keep the agent away from it
         volatile bool seen, resend; int real = -1, modeSaved = -2, fansSaved = -2, charge = -1, chargeAsked = -1, fanWanted = -1; bool fansMax; Stopwatch chargeAge;
         bool Send(int mode) { if (!firmware.SetMode(mode)) return false; real = mode; Cool(true); return true; }
         /// Sent only when something changes, so another program that sets the fans afterwards is respected.
@@ -387,6 +387,7 @@ namespace Cerne
         static bool Has(List<string> l, string exe) { return l != null && l.Exists(delegate(string e) { return string.Equals(e, exe, StringComparison.OrdinalIgnoreCase); }); }
         void Look(double passed)
         {
+            bool off = !config.Has("games"); if (off) { if (gameId != 0) End(); bool any; int at = Front.Program(out any); string of = at == 0 ? null : ThrottleStop.PathOf(at); near = of != null && Library.Identify(of, config.Games, config.Refused) != null ? at : 0; return; } near = 0;
             if (gameId != 0) { string now = ThrottleStop.PathOf(gameId); if (now == null || Path.GetFileName(now) != game || Has(config.Refused, game)) End(); else return; }
             bool full; int id = Front.Program(out full); string path = id == 0 ? null : ThrottleStop.PathOf(id); if (path == null) { suspicion = 0; return; }
             Found f = Library.Identify(path, config.Games, config.Refused); if (f != null) { Begin(id, path, f); return; }
@@ -466,7 +467,7 @@ namespace Cerne
         /// Reads what Windows wrote down since the last time. Slow, so it has its own thread.
         void Scan()
         {
-            if (scan != null && scan.IsAlive) return; Config now = config; List<string> added = now.Games, refused = now.Refused; bool first = !learnt; learnt = true;
+            if (scan != null && scan.IsAlive || !config.Has("pc")) return; Config now = config; List<string> added = now.Games, refused = now.Refused; bool first = !learnt; learnt = true;
             scan = new Thread(delegate()
             {
                 try

@@ -39,11 +39,16 @@ namespace Cerne
     public sealed class Form
     {
         public string Id, Name; public readonly List<Piece> Back = new List<Piece>(), Core = new List<Piece>(), Front = new List<Piece>();
-        /// Turn: how the back moves. "fan" follows the fans, "gaze" leans to the pointer, "melt" changes shape, "orbit" has a moon.
-        public string Turn = ""; public double EyeWide = 50, EyeHigh = 118, Apart = 58, EyeTop; public bool DarkEyes; // dark eyes on a bright body
+        /// Turn: how the back moves. "fan" follows the fans, "gaze" leans to the pointer, "melt" changes shape, "orbit" has a moon, "wave" rises and falls like sound. Roam: how far the eyes may go.
+        public string Turn = ""; public double EyeWide = 50, EyeHigh = 118, Apart = 58, EyeTop, Roam = 1; public bool DarkEyes; // dark eyes on a bright body
         public const double Tilt = -22, OrbitWide = 226, OrbitHigh = 62;
 
-        public static readonly Form[] All = { Arc(), Rings(), Iris(), Visor(), Drop(), Orbit() };
+        /// The bars and bridges of the wave: left, right, top and bottom of each one. They come before the list below because it is made from them.
+        static readonly double[][] Bars = { new double[] { -250, -192, -96, 95 }, new double[] { -163, -105, -140, 139 }, new double[] { -76, -16, -183, 183 }, new double[] { 16, 76, -183, 183 }, new double[] { 104, 163, -140, 139 }, new double[] { 191, 250, -96, 95 } }, Bridges = { new double[] { -192, -163, -41, -5 }, new double[] { -105, -76, 44, 79 }, new double[] { 76, 104, -79, -46 }, new double[] { 163, 191, -9, 25 } };
+        public static readonly Form[] All = { Arc(218, 32, 158), Rings(), Iris(), Visor(), Drop(), Orbit(), Wave() };
+        static readonly Form tiny = Tiny_(); static Form Tiny_() { Form f = Arc(211, 39, 150); f.EyeWide = 50; f.EyeHigh = 120; f.Apart = 55; return f; }
+        /// The same body with thicker lines, for icons of up to 32 points.
+        public Form Tiny { get { return Id == "arco" ? tiny : this; } }
         public static Form Get(string id) { foreach (Form f in All) if (f.Id == id) return f; return All[0]; }
 
         static double[] Points(int n, Func<double, double[]> at) { double[] p = new double[2 * n]; for (int i = 0; i < n; i++) { double[] q = at(i / (double)n); p[2 * i] = q[0]; p[2 * i + 1] = q[1]; } return p; }
@@ -55,14 +60,14 @@ namespace Cerne
         static double[] Hollow(double[] outer, double[] inner) { List<double> l = new List<double>(outer); l.Add(outer[0]); l.Add(outer[1]); l.Add(inner[0]); l.Add(inner[1]); for (int i = inner.Length - 2; i >= 0; i -= 2) { l.Add(inner[i]); l.Add(inner[i + 1]); } return l.ToArray(); }
 
         /// An open ring that is also the letter C. The opening turns to whoever it is looking at.
-        static Form Arc()
+        static Form Arc(double mid, double half, double core)
         {
-            Form f = new Form(); f.Id = "arco"; f.Name = "Arco"; f.Turn = "gaze"; const double mid = 218, half = 32, open = 40 * Math.PI / 180; List<double> p = new List<double>(); int n = 120;
+            Form f = new Form(); f.Id = "arco"; f.Name = "Arco"; f.Turn = "gaze"; const double open = 40 * Math.PI / 180; List<double> p = new List<double>(); int n = 120;
             for (int i = 0; i <= n; i++) { double a = open + (2 * Math.PI - 2 * open) * i / n; p.Add((mid + half) * Math.Cos(a)); p.Add((mid + half) * Math.Sin(a)); }
             for (int i = 1; i < 20; i++) { double a = -open, b = Math.PI * i / 20; p.Add(mid * Math.Cos(a) + half * Math.Cos(a + b)); p.Add(mid * Math.Sin(a) + half * Math.Sin(a + b)); }
             for (int i = n; i >= 0; i--) { double a = open + (2 * Math.PI - 2 * open) * i / n; p.Add((mid - half) * Math.Cos(a)); p.Add((mid - half) * Math.Sin(a)); }
             for (int i = 1; i < 20; i++) { double a = open, b = Math.PI + Math.PI * i / 20; p.Add(mid * Math.Cos(a) + half * Math.Cos(a + b)); p.Add(mid * Math.Sin(a) + half * Math.Sin(a + b)); }
-            f.Back.Add(new Piece('a', p.ToArray())); f.Core.Add(new Piece('h', Circle(0, 0, 158))); return f;
+            f.Back.Add(new Piece('a', p.ToArray())); f.Core.Add(new Piece('h', Circle(0, 0, core))); return f;
         }
         /// Growth rings around the heart of a trunk, which is what the word cerne means.
         static Form Rings()
@@ -91,6 +96,18 @@ namespace Cerne
         /// One soft drop, with no parts at all.
         static Form Drop() { Form f = new Form(); f.Id = "gota"; f.Name = "Gota"; f.Turn = "melt"; f.DarkEyes = true; f.Back.Add(new Piece('a', Melt(0))); f.Apart = 62; f.EyeWide = 54; f.EyeHigh = 126; return f; }
         public static double[] Melt(double t) { return Points(96, delegate(double u) { double a = u * 2 * Math.PI, r = 220 * (1 + .050 * Math.Sin(2 * a + .8 + t * .9) + .030 * Math.Sin(3 * a - .5 - t * .7) + .018 * Math.Sin(5 * a + t * 1.3)); return new double[] { r * Math.Cos(a), r * Math.Sin(a) }; }); }
+        /// Six bars of sound tied by four bridges, with the eyes inside the two tallest.
+        static Form Wave() { Form f = new Form(); f.Id = "onda"; f.Name = "Onda"; f.Turn = "wave"; f.DarkEyes = true; f.Apart = 46; f.EyeWide = 30; f.EyeHigh = 88; f.Roam = .3; foreach (double[] p in Waves(0, 0)) f.Back.Add(new Piece('a', p)); return f; }
+        /// The bars at a moment in time. loud: 0 is still, 1 is as loud as it gets; the bars never let go of the bridges.
+        public static List<double[]> Waves(double t, double loud)
+        {
+            List<double[]> l = new List<double[]>(); for (int i = 0; i < 6; i++)
+            {
+                double[] b = Bars[i]; double r = (b[1] - b[0]) / 2, x = (b[0] + b[1]) / 2, swing = 1 + loud * .2 * (Math.Sin(t * 5.2 + i * 1.7) * .65 + Math.Sin(t * 8.3 - i * 2.3) * .35), y = (b[2] + b[3]) / 2, h = (b[3] - b[2]) / 2 * swing - r;
+                l.Add(Points(64, delegate(double u) { double a = u * 2 * Math.PI, s = Math.Sin(a); return new double[] { x + r * Math.Cos(a), y + (s >= 0 ? h : -h) + r * s }; }));
+            }
+            foreach (double[] b in Bridges) { double r = (b[1] - b[0]) / 2, x = (b[0] + b[1]) / 2; List<double> p = new List<double> { b[0] - 4, b[2] - r }; for (int i = 0; i <= 16; i++) { double a = Math.PI * i / 16; p.Add(x - r * Math.Cos(a)); p.Add(b[2] - r + r * Math.Sin(a)); } p.AddRange(new double[] { b[1] + 4, b[2] - r, b[1] + 4, b[3] + r }); for (int i = 0; i <= 16; i++) { double a = Math.PI * i / 16; p.Add(x + r * Math.Cos(a)); p.Add(b[3] + r - r * Math.Sin(a)); } p.AddRange(new double[] { b[0] - 4, b[3] + r }); l.Add(p.ToArray()); } return l;
+        }
         /// A small planet with its ring and a moon.
         static Form Orbit()
         {

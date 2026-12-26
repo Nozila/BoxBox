@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.MemoryMappedFiles;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+namespace Cerne
+{
+    /// How the other parts talk to the agent: a request goes in, what it is doing comes out.
+    public sealed class Reach : IDisposable
+    {
+        const int Size = 32768; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view; readonly EventWaitHandle bell; internal static string Channel = "Cerne.Agent";
+        public Reach() { map = MemoryMappedFile.CreateOrOpen(Channel, Size); view = map.CreateViewAccessor(); bell = new EventWaitHandle(false, EventResetMode.AutoReset, Channel + ".Order"); }
+        public const int Off = 0, Idle = 1, Running = 2, Asking = 3; public const int Show = 1, Do = 2, Halt = 3;
+        public int State { get { return view.ReadByte(0); } set { view.Write(0, (byte)value); } } public int Order { get { int o = view.ReadByte(1); view.Write(1, (byte)0); return o; } } public bool Told { get { return view.ReadByte(2) != 0; } } // Told: the conversation already has the request
+        public int Process_ { get { return view.ReadInt32(4); } set { view.Write(4, value); } } public long Target { get { return view.ReadInt64(8); } set { view.Write(8, value); } } public int Game { get { return view.ReadInt32(16); } set { view.Write(16, value); } }
+        public string Request { get { return Text(64); } set { Text(64, value); } } public string Say { get { return Text(20000); } set { Text(20000, value); } }
+        string Text(int at) { byte[] b = new byte[Math.Max(0, Math.Min(12000, view.ReadInt32(at)))]; view.ReadArray(at + 4, b, 0, b.Length); return Encoding.UTF8.GetString(b); } void Text(int at, string s) { s = s ?? ""; if (s.Length > 4000) s = s.Substring(0, 4000); byte[] b = Encoding.UTF8.GetBytes(s); view.WriteArray(at + 4, b, 0, b.Length); view.Write(at, b.Length); }
+        public WaitHandle Bell { get { return bell; } } public void Send(int order) { view.Write(1, (byte)order); bell.Set(); } public void Dispose() { view.Dispose(); map.Dispose(); bell.Dispose(); }
+
+        [DllImport("user32")] static extern bool AllowSetForegroundWindow(int process); static Reach one; static readonly object gate = new object();
+        public static Reach One { get { lock (gate) return one ?? (one = new Reach()); } }
+        bool Alive { get { int id = Process_; if (id == 0) return false; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited && p.ProcessName == "Cerne"; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }
+        public static bool Busy { get { Reach r = One; int s = r.State; return (s == Running || s == Asking) && r.Alive; } }
+        /// Starts the agent when it is not there and gives it the order. False when Windows did not let it start.
+        internal static bool Call(int order, string request, bool told)
+        {
+            Reach r = One; if (request != null) r.Request = request; r.view.Write(2, (byte)(told ? 1 : 0)); if (r.Alive) { AllowSetForegroundWindow(r.Process_); r.Send(order); return true; } if (order == Halt) return true; r.State = Off; r.Send(order); try { using (Process p = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--agent") { UseShellExecute = false })) AllowSetForegroundWindow(p.Id); return true; } catch (System.ComponentModel.Win32Exception) { return false; }
+        }
+        public static bool Ask(string request) { return Call(Do, request, true); } public static void Stop() { if (Busy) Call(Halt, null, false); }
+        internal static bool Enough(string text) { return Regex.IsMatch(Talk.Plain(text ?? "").Trim().TrimEnd('.', '!'), "^(?:cerne[ ,]+)?(?:para|pare|parar|chega|cancela|cancele|stop|para (?:tudo|ai|com isso)|pode parar|cancela (?:tudo|isso))$"); }
+    }
+
+    /// Notices that the user took the mouse or the keyboard back. It only looks at whether something real moved: which key was
+    /// pressed is never read, and what the agent itself sends does not count, because it comes from no device.
+    sealed class Takeover : IDisposable
+    {
+        [StructLayout(LayoutKind.Sequential)] struct Device { public ushort Page, Usage; public uint Flags; public IntPtr Target; } [DllImport("user32", SetLastError = true)] static extern bool RegisterRawInputDevices(Device[] d, uint n, uint size); [DllImport("user32")] static extern uint GetRawInputData(IntPtr h, uint command, byte[] data, ref uint size, uint header);
+        readonly HwndSource window; readonly Action taken; readonly byte[] raw = new byte[256]; bool on; int moved; Stopwatch since = Stopwatch.StartNew(), first = new Stopwatch();
+        public Takeover(Action a) { taken = a; HwndSourceParameters p = new HwndSourceParameters("Cerne.Takeover"); p.ParentWindow = new IntPtr(-3); p.WindowStyle = 0; window = new HwndSource(p); window.AddHook(Hook); }
+        public void Watch(bool v) { if (v) { since.Restart(); moved = 0; first.Reset(); } if (v == on) return; on = v; Device[] d = new Device[2]; for (int i = 0; i < 2; i++) { d[i].Page = 1; d[i].Usage = (ushort)(i == 0 ? 2 : 6); d[i].Flags = v ? 0x100u : 1u; d[i].Target = v ? window.Handle : IntPtr.Zero; } RegisterRawInputDevices(d, 2, (uint)Marshal.SizeOf(typeof(Device))); }
+        IntPtr Hook(IntPtr h, int m, IntPtr w, IntPtr l, ref bool done)
+        {
+            if (m != 0xFF || !on) return IntPtr.Zero; uint size = (uint)raw.Length; if (GetRawInputData(l, 0x10000003, raw, ref size, 24) == uint.MaxValue || size < 32) return IntPtr.Zero; bool stop = Real(raw, ref moved, first, since.ElapsedMilliseconds); Array.Clear(raw, 0, raw.Length); if (stop) { Watch(false); taken(); } return IntPtr.Zero;
+        }
+        /// The first half second does not count: the hand is still leaving the key that started it.
+        internal static bool Real(byte[] raw, ref int moved, Stopwatch first, long ms)
+        {
+            if (BitConverter.ToInt64(raw, 8) == 0) return false; int kind = BitConverter.ToInt32(raw, 0); if (ms < 500) return false; if (kind == 1) return (raw[26] & 1) == 0; if (kind != 0) return false; if ((BitConverter.ToUInt16(raw, 28) & 0x0155) != 0) return true; if (!first.IsRunning || first.ElapsedMilliseconds > 450) { first.Restart(); moved = 0; } moved += Math.Abs(BitConverter.ToInt32(raw, 36)) + Math.Abs(BitConverter.ToInt32(raw, 40)); return moved > 70;
+        }
+        public void Dispose() { Watch(false); window.Dispose(); }
+    }
+
+    /// The agent on the screen: the field that the shortcut opens, the line that tells what it is doing, and the question
+    /// before anything that cannot be undone. It lives in a process of its own, only while it is being used.
+    sealed class Bar
+    {
+        [DllImport("user32")] static extern IntPtr GetForegroundWindow(); [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32")] static extern int GetWindowLong(IntPtr h, int i); [DllImport("user32")] static extern int SetWindowLong(IntPtr h, int i, int v); [DllImport("user32")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint f);
+        readonly string folder; Link link; Reach reach; Config config = new Config(); Skin skin; readonly Window window = new Window(); Window halo; readonly Border card = new Border(); readonly StackPanel body = new StackPanel(); readonly Face face = new Face(); readonly TextBox box = new TextBox(); readonly TextBlock hint = new TextBlock(), line = new TextBlock(), small = new TextBlock(); readonly StackPanel buttons = new StackPanel(), under = new StackPanel(); Button yes, no; readonly DockPanel head = new DockPanel();
+        readonly DispatcherTimer hide = new DispatcherTimer(), pace = new DispatcherTimer(), rest = new DispatcherTimer(); Runner runner; Takeover takeover; string last; IntPtr before; TaskWait answer; bool closing; readonly Stopwatch time = new Stopwatch(); string shownStep = "";
+        sealed class TaskWait { public readonly ManualResetEvent Done = new ManualResetEvent(false); public string Text; public bool Yes; }
+
+        static Brush B(uint c, double a) { Color x = Face.Of(c); x.A = (byte)(255 * a); SolidColorBrush b = new SolidColorBrush(x); b.Freeze(); return b; }
+        Bar(string folder, Config c) { this.folder = folder; config = c; Build(); }
+        void Build()
+        {
+            skin = Palette.Get(config.Palette).Dark; window.WindowStyle = WindowStyle.None; window.AllowsTransparency = true; window.Background = Brushes.Transparent; window.ShowInTaskbar = false; window.Topmost = true; window.ResizeMode = ResizeMode.NoResize; window.SizeToContent = SizeToContent.WidthAndHeight; window.Title = "Cerne"; window.FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"); window.FontSize = 14; window.UseLayoutRounding = true; TextOptions.SetTextFormattingMode(window, TextFormattingMode.Ideal);
+            card.CornerRadius = new CornerRadius(22); card.Background = B(skin.Card, .985); card.BorderBrush = B(0xFFFFFF, .13); card.BorderThickness = new Thickness(1); card.Margin = new Thickness(30, 18, 30, 42); card.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 34, ShadowDepth = 10, Direction = 270, Opacity = .5 }; card.Child = body; window.Content = card;
+            face.Dress(Form.Get(config.Shape), skin); DockPanel.SetDock(face, Dock.Left); head.Children.Add(face); small.Foreground = B(0xABACB6, 1); small.FontSize = 12.5; small.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(small, Dock.Right); head.Children.Add(small); buttons.Orientation = Orientation.Horizontal; buttons.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(buttons, Dock.Right); yes = Push("Fazer", true, delegate { Reply(true); }); no = Push("Não", false, delegate { Reply(false); }); buttons.Children.Add(no); buttons.Children.Add(yes); head.Children.Add(buttons);
+            Grid middle = new Grid(); middle.VerticalAlignment = VerticalAlignment.Center; box.Background = Brushes.Transparent; box.BorderThickness = new Thickness(0); box.Foreground = B(0xF5F5F7, 1); box.CaretBrush = B(skin.Accent, 1); box.SelectionBrush = B(skin.Accent, .5); box.FontSize = 18; box.MaxLength = 1200; box.TextWrapping = TextWrapping.Wrap; box.MaxHeight = 130; AutomationProperties.SetName(box, "O que o Cerne deve fazer"); hint.Text = "O que você quer que eu faça?"; hint.Foreground = B(0x8D8F99, 1); hint.FontSize = 18; hint.IsHitTestVisible = false; hint.Margin = new Thickness(3, 0, 0, 0); hint.VerticalAlignment = VerticalAlignment.Center; line.Foreground = B(0xF5F5F7, 1); line.FontSize = 15; line.TextWrapping = TextWrapping.Wrap; line.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetLiveSetting(line, AutomationLiveSetting.Assertive); middle.Children.Add(line); middle.Children.Add(hint); middle.Children.Add(box); head.Children.Add(middle); body.Children.Add(head); under.Orientation = Orientation.Horizontal; under.Margin = new Thickness(70, 0, 16, 14); body.Children.Add(under);
+            box.TextChanged += delegate { hint.Visibility = box.Text == "" && box.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed; under.Visibility = box.Text == "" && under.Children.Count > 0 && box.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed; };
+            box.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) == 0) { e.Handled = true; string t = box.Text.Trim(); if (t == "") return; if (answer != null) { answer.Text = t; answer.Done.Set(); } else Start(t, false); } else if (e.Key == Key.Up && box.Text == "" && last != null) { e.Handled = true; box.Text = last; box.CaretIndex = last.Length; } };
+            window.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == Key.Escape) { e.Handled = true; if (answer != null) Reply(false); else Away(true); } }; window.Deactivated += delegate { if (runner == null && answer == null && !closing && box.Visibility == Visibility.Visible) Away(false); }; window.SizeChanged += delegate { Place(); }; hide.Tick += delegate { hide.Stop(); Away(false); }; pace.Interval = TimeSpan.FromMilliseconds(100); pace.Tick += delegate { small.Text = time.Elapsed.TotalSeconds.ToString("0.0", Talk.Br) + " s"; }; rest.Tick += delegate { rest.Stop(); if (runner == null && !window.IsVisible) Application.Current.Shutdown(); };
+        }
+        Button Push(string text, bool main, Action click)
+        {
+            Button b = new Button(); b.Content = text; b.Margin = new Thickness(8, 0, 0, 0); b.Cursor = Cursors.Hand; b.FontWeight = FontWeights.SemiBold; b.FontSize = 13.5; FrameworkElementFactory f = new FrameworkElementFactory(typeof(Border)); f.SetValue(Border.CornerRadiusProperty, new CornerRadius(16)); f.SetValue(Border.PaddingProperty, new Thickness(16, 7, 16, 8)); f.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty)); b.Background = main ? B(skin.Accent, 1) : B(0xFFFFFF, .1); f.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter))); ControlTemplate t = new ControlTemplate(typeof(Button)); t.VisualTree = f; b.Template = t; b.Foreground = main ? B(0x141518, 1) : B(0xF5F5F7, 1); b.Click += delegate { click(); }; return b;
+        }
+
+        // ---- the faces it has
+        /// how: "ask" the field, "run" the line while it works, "sure" a question with two buttons, "word" a question to write, "done" the end.
+        void Look(string how, string text, double wide)
+        {
+            bool field = how == "ask" || how == "word", run = how == "run"; face.Width = face.Height = field ? 38 : 30; face.Margin = new Thickness(field ? 18 : 14, field ? 13 : 10, field ? 14 : 12, field ? 13 : 10); face.Mood = how == "run" ? Mood.Thinking : how == "sure" || how == "word" ? Mood.Startled : how == "done" ? Mood.Happy : Mood.Calm; head.Width = wide; box.Visibility = field ? Visibility.Visible : Visibility.Collapsed; box.Margin = new Thickness(0, how == "word" ? 26 : 0, 14, 0); hint.Text = how == "word" ? "Escreva a resposta" : "O que você quer que eu faça?"; hint.Margin = new Thickness(3, how == "word" ? 26 : 0, 0, 0); hint.Visibility = field && box.Text == "" ? Visibility.Visible : Visibility.Collapsed; line.Visibility = how == "ask" ? Visibility.Collapsed : Visibility.Visible; line.VerticalAlignment = how == "word" ? VerticalAlignment.Top : VerticalAlignment.Center; line.Margin = new Thickness(how == "word" ? 3 : 0, how == "word" ? 0 : 9, 16, how == "word" ? 30 : 10); line.Text = text ?? ""; buttons.Visibility = how == "sure" ? Visibility.Visible : Visibility.Collapsed; buttons.Margin = new Thickness(0, 0, 14, 0); small.Visibility = run || how == "done" ? Visibility.Visible : Visibility.Collapsed; small.Margin = new Thickness(0, 0, 18, 0); under.Children.Clear(); card.CornerRadius = new CornerRadius(field ? 24 : 25);
+            if (how == "ask") foreach (string s in Ideas()) { string say = s; Button b = Push(say, false, delegate { Start(say, false); }); b.FontSize = 12.5; b.FontWeight = FontWeights.Normal; b.Margin = new Thickness(0, 0, 8, 0); under.Children.Add(b); } under.Visibility = under.Children.Count > 0 && box.Text == "" ? Visibility.Visible : Visibility.Collapsed;
+        }
+        /// The three most used routines; before there are any, three that work without a key.
+        List<string> Ideas() { List<string> l = new List<string>(); if (folder != null) { List<Routine> r = Routine.Load(Path.Combine(folder, Routine.Name)); r.Sort(delegate(Routine a, Routine b) { return b.Used.CompareTo(a.Used); }); foreach (Routine x in r) if (l.Count < 3 && x.Request.Length < 34) l.Add(x.Request); } foreach (string s in new string[] { "abre o YouTube e pesquisa lofi", "abre os downloads", "configurações de som" }) if (l.Count < 3) l.Add(s == "configurações de som" ? "abre as configurações de som" : s); return l; }
+        void Place()
+        {
+            if (folder == null) return; System.Drawing.Rectangle a = System.Windows.Forms.Screen.FromPoint(System.Windows.Forms.Cursor.Position).WorkingArea; PresentationSource s = PresentationSource.FromVisual(window); double k = s == null ? 1 : s.CompositionTarget.TransformToDevice.M11; bool field = box.Visibility == Visibility.Visible; window.Left = a.Left / k + (a.Width / k - window.ActualWidth) / 2; window.Top = field ? a.Top / k + a.Height / k * .26 : a.Top / k - 2;
+        }
+        /// Clicks go through while it works, so that it never stands in the way of what it is doing.
+        void Ghost(bool on) { IntPtr h = new WindowInteropHelper(window).EnsureHandle(); int s = GetWindowLong(h, -20) & ~(0x20 | 0x8000000); SetWindowLong(h, -20, s | 0x80 | (on ? 0x20 | 0x8000000 : 0)); }
+        void Up(bool focus) { hide.Stop(); rest.Stop(); Ghost(!focus && !buttons.IsVisible && buttons.Visibility != Visibility.Visible); window.ShowActivated = focus; bool was = window.IsVisible; window.Show(); window.UpdateLayout(); Place(); face.Awake = SystemParameters.ClientAreaAnimation; if (focus) { window.Activate(); SetForegroundWindow(new WindowInteropHelper(window).Handle); box.Focus(); Keyboard.Focus(box); } if (!was && SystemParameters.ClientAreaAnimation) { DoubleAnimation d = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(110)); d.FillBehavior = FillBehavior.Stop; card.BeginAnimation(UIElement.OpacityProperty, d); } }
+        /// back: gives the attention back to the window that had it.
+        void Away(bool back) { hide.Stop(); pace.Stop(); face.Awake = false; window.Hide(); if (back && before != IntPtr.Zero) SetForegroundWindow(before); Rest(); }
+        void Rest() { rest.Stop(); if (!config.Agent.Ready) { rest.Interval = TimeSpan.FromMinutes(5); rest.Start(); } }
+        /// The colors and the shape of now: the bar may have been open since before they changed.
+        void Wear() { skin = Palette.Get(config.Palette).Dark; card.Background = B(skin.Card, .985); face.Dress(Form.Get(config.Shape), skin); box.CaretBrush = B(skin.Accent, 1); box.SelectionBrush = B(skin.Accent, .5); if (yes != null) yes.Background = B(skin.Accent, 1); }
+        void Open_() { config = link.Read(); Wear(); IntPtr f = GetForegroundWindow(); if (f != new WindowInteropHelper(window).EnsureHandle()) before = f; box.Text = ""; Look("ask", null, 640); Up(true); if (Ai.Ready) ThreadPool.QueueUserWorkItem(delegate { Ai.Warm(); }); }
+
+        // ---- working
+        string DiaryFile { get { return Path.Combine(folder, Diary.Name); } }
+        void Write(string mine, string reply) { try { bool ok; Diary.Edit(DiaryFile, delegate(Diary d) { if (mine != null) d.Heard(true, Talk.Upper(mine), DateTime.Now); if (reply != null) d.Heard(false, reply, DateTime.Now); }, out ok); link.Command = 6; } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        void Start(string text, bool told)
+        {
+            if (runner != null) return; last = text; config = link.Read(); Wear(); if (Reach.Enough(text)) { Away(true); return; } bool direct = Reflex.Plan(text) != null; if (told || direct) { Work(text, told); return; }
+            Look("run", "Um instante…", 460); time.Restart(); pace.Start(); Up(false); if (before != IntPtr.Zero) SetForegroundWindow(before); ThreadPool.QueueUserWorkItem(delegate
+            {
+                Reply r = null; string say = null; Around a = new Around(); try
+                {
+                    a.Stats = link.Stats ?? new Stats(); a.Config = config; a.Now = DateTime.Now; Dictionary<string, GameInfo> g = Shelf.Read(Path.Combine(folder, "jogos.json")); if (g != null) a.Games = g; a.Falls = Failures.Load(Path.Combine(folder, "falhas.json")); a.Read = delegate { return Diary.Load(DiaryFile); }; a.Edit = delegate(Action<Diary> c) { bool ok; Diary.Edit(DiaryFile, c, out ok); link.Command = 6; }; a.Apply = delegate(Action<Config> c) { Config x = link.Read(); c(x); link.Write(x, true); }; a.Command = delegate(int c) { link.Command = c; }; a.Step = delegate(string s) { window.Dispatcher.BeginInvoke(new Action(delegate { line.Text = s; })); };
+                    bool saved; Diary.Edit(DiaryFile, delegate(Diary d) { r = Brain.Answer(text, d, a); d.Heard(true, Talk.Upper(text), a.Now); if (r.Later == null && r.Act == null) d.Heard(false, r.Text, a.Now); }, out saved); if (r.Act == null) { if (r.Change != null) a.Apply(r.Change); if (r.Page != null) { link.Page = Array.IndexOf(Link.Pages, r.Page) + 1; link.Command = 7; } else if (r.Command > 0) link.Command = r.Command; else link.Command = 6; say = r.Text; if (r.Later != null) { say = r.Later(); Write(null, say); } }
+                }
+                catch (IOException) { say = "Outro programa está usando o arquivo da conversa. Tente de novo."; } catch (UnauthorizedAccessException) { say = "O Windows não deixou abrir o arquivo da conversa."; } catch (Exception) { say = "Não consegui a resposta agora. Tente de novo."; }
+                window.Dispatcher.BeginInvoke(new Action(delegate { if (r != null && r.Act != null) Work(r.Act, true); else if (!Reach.Busy) End(say, true); }));
+            });
+        }
+        void Work(string text, bool told)
+        {
+            if (runner != null) return; last = text; config = link.Read(); Wear(); Diary d; try { d = Diary.Load(DiaryFile); } catch (IOException) { d = new Diary(); } catch (UnauthorizedAccessException) { d = new Diary(); } IntPtr target = before; before = IntPtr.Zero; Hands hands = new Hands(config.Agent.Never, delegate { return reach.Game; }, target); Runner r = runner = new Runner(hands, text, Path.Combine(folder, Routine.Name), config.Agent.Never); r.Eyes = config.Agent.Eyes; r.Smart = d.Setup.Mode != "saver"; bool ring = config.Agent.Halo; reach.State = Reach.Running;
+            r.Step_ = delegate(string s, Spot at) { reach.Say = s; window.Dispatcher.BeginInvoke(new Action(delegate { if (runner != r) return; shownStep = s; line.Text = s; if (ring && at != null) Halo(at); })); }; r.Ask = delegate(string q) { return Wait(r, q, true).Yes; }; r.Question = delegate(string q) { return Wait(r, q, false).Text; };
+            Look("run", "Começando", 460); time.Restart(); pace.Start(); Up(false); if (target != IntPtr.Zero) SetForegroundWindow(target); if (takeover == null) takeover = new Takeover(delegate { Halt("Você mexeu no computador, então parei."); }); takeover.Watch(true);
+            Thread t = new Thread(delegate()
+            {
+                bool good = false; string say; try { say = r.Run(out good); } catch (Exception e) { say = "Algo deu errado e eu parei: " + e.GetType().Name + "."; } if (r.Stopped && halted != null) say = halted; Write(told ? null : text, say); window.Dispatcher.BeginInvoke(new Action(delegate { if (runner != r) return; runner = null; takeover.Watch(false); halted = null; reach.State = Reach.Idle; End(say, good); }));
+            }); t.IsBackground = true; t.SetApartmentState(ApartmentState.MTA); t.Start();
+        }
+        volatile string halted; void Halt(string why) { Runner r = runner; if (r == null) return; halted = why; r.Stop(); if (answer != null) Reply(false); }
+        /// A question in the middle of the work. No answer in a minute and a half is a no.
+        TaskWait Wait(Runner r, string q, bool sure)
+        {
+            TaskWait w = new TaskWait(); reach.State = Reach.Asking; reach.Say = q; window.Dispatcher.Invoke(new Action(delegate { takeover.Watch(false); pace.Stop(); time.Stop(); answer = w; box.Text = ""; yes.Content = "Fazer"; Look(sure ? "sure" : "word", q, sure ? 560 : 620); before = GetForegroundWindow(); Up(!sure); if (sure) System.Media.SystemSounds.Asterisk.Play(); })); w.Done.WaitOne(90000);
+            window.Dispatcher.Invoke(new Action(delegate { answer = null; if (r.Stopped) return; Look("run", shownStep, 460); time.Start(); pace.Start(); Up(false); if (before != IntPtr.Zero) SetForegroundWindow(before); before = IntPtr.Zero; takeover.Watch(true); })); reach.State = Reach.Running; return w;
+        }
+        void Reply(bool ok) { TaskWait w = answer; if (w == null) return; w.Yes = ok; if (!ok) w.Text = null; w.Done.Set(); }
+        void End(string say, bool good) { time.Stop(); pace.Stop(); reach.Say = say; double t = time.Elapsed.TotalSeconds; Look("done", say, Math.Max(300, Math.Min(620, 130 + say.Length * 7.6))); face.Mood = good ? Mood.Happy : Mood.Startled; small.Text = t.ToString("0.0", Talk.Br) + " s"; Up(false); hide.Interval = TimeSpan.FromSeconds(Math.Min(16, 2.6 + say.Length / 16.0)); hide.Start(); }
+        /// A ring around what is being used, so that the user can follow.
+        void Halo(Spot at)
+        {
+            if (at.W < 4 || at.H < 4 || at.W > 2400 || at.X < -30000) return; if (halo == null) { halo = new Window(); halo.WindowStyle = WindowStyle.None; halo.AllowsTransparency = true; halo.Background = Brushes.Transparent; halo.ShowInTaskbar = false; halo.ShowActivated = false; halo.Topmost = true; halo.ResizeMode = ResizeMode.NoResize; halo.IsHitTestVisible = false; halo.Title = "Cerne"; Border b = new Border(); b.CornerRadius = new CornerRadius(9); b.BorderThickness = new Thickness(2.5); b.BorderBrush = B(skin.Accent, 1); b.Background = B(skin.Accent, .12); halo.Content = b; IntPtr n = new WindowInteropHelper(halo).EnsureHandle(); SetWindowLong(n, -20, GetWindowLong(n, -20) | 0x20 | 0x80 | 0x8000000); }
+            IntPtr h = new WindowInteropHelper(halo).Handle; if (!halo.IsVisible) halo.Show(); SetWindowPos(h, new IntPtr(-1), at.X - 4, at.Y - 4, at.W + 8, at.H + 8, 0x10); DoubleAnimation d = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(520)); d.Completed += delegate { if (halo.Opacity < .02) halo.Hide(); }; halo.BeginAnimation(UIElement.OpacityProperty, d);
+        }
+
+        // ---- life
+        void Obey() { switch (reach.Order) { case Reach.Show: if (runner != null) Halt("Parei. Nada mais vai ser feito."); else if (window.IsVisible && box.Visibility == Visibility.Visible) Away(true); else Open_(); break; case Reach.Do: { string t = reach.Request; bool told = reach.Told; if (runner != null) return; before = IntPtr.Zero; Start(t, told); break; } case Reach.Halt: Halt("Parei. Nada mais vai ser feito."); break; } }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static int Run(string folder)
+        {
+            bool first; using (Mutex one = new Mutex(true, "Cerne.Agent.One", out first))
+            {
+                if (!first) return 0; Link l; try { l = new Link("Cerne", false); } catch (FileNotFoundException) { return 1; } Process host; try { host = Process.GetProcessById(l.Host); } catch (ArgumentException) { return 1; } Ai.Use(folder); Application app = new Application(); app.ShutdownMode = ShutdownMode.OnExplicitShutdown; app.DispatcherUnhandledException += delegate(object o, DispatcherUnhandledExceptionEventArgs e) { try { File.WriteAllText(Path.Combine(folder, "erro-do-agente.txt"), DateTime.Now + "\r\n" + e.Exception); } catch (IOException) { } catch (UnauthorizedAccessException) { } e.Handled = true; app.Shutdown(2); };
+                Bar b = new Bar(folder, l.Read()); b.link = l; b.reach = Reach.One; b.reach.Process_ = Process.GetCurrentProcess().Id; b.reach.State = Reach.Idle; host.EnableRaisingEvents = true; host.Exited += delegate { app.Dispatcher.BeginInvoke(new Action(app.Shutdown)); }; ThreadPool.RegisterWaitForSingleObject(b.reach.Bell, delegate { app.Dispatcher.BeginInvoke(new Action(b.Obey)); }, null, -1, false); ThreadPool.QueueUserWorkItem(delegate { int n = Apps.All.Count; }); b.Rest(); app.Run(); b.closing = true; if (b.runner != null) b.runner.Stop(); if (b.takeover != null) b.takeover.Dispose(); b.reach.State = Reach.Off; b.reach.Process_ = 0; GC.KeepAlive(one); return 0;
+            }
+        }
+        /// The five faces in one picture, for looking at the design.
+        internal static int Shot(string png)
+        {
+            object[][] all = { new object[] { "ask", null, 640.0, "" }, new object[] { "ask", null, 640.0, "manda para o Rafa no WhatsApp que chego às 15h" }, new object[] { "run", "Escrevendo em Mensagem", 460.0, "" }, new object[] { "sure", "Enter aqui pode enviar a mensagem. Envio?", 560.0, "" }, new object[] { "word", "Qual Rafa: Rafael Lima ou Rafaela Souza?", 620.0, "" }, new object[] { "done", "Mensagem enviada para Rafael Lima.", 390.0, "" }, new object[] { "done", "O último passo de uma compra ou pagamento é seu. Deixei tudo pronto até aqui.", 620.0, "" } };
+            DrawingVisual v = new DrawingVisual(); double y = 10; using (DrawingContext c = v.RenderOpen()) { c.DrawRectangle(new LinearGradientBrush(Color.FromRgb(70, 84, 96), Color.FromRgb(196, 200, 190), 60), null, new Rect(0, 0, 760, 860)); foreach (object[] a in all) { Bar b = new Bar(null, new Config()); b.config.Repair(); b.box.Text = (string)a[3]; b.Look((string)a[0], (string)a[1], (double)a[2]); b.small.Text = "1,4 s"; b.window.Content = null; FrameworkElement e = b.card; e.Measure(new Size(900, 400)); e.Arrange(new Rect(e.DesiredSize)); e.UpdateLayout(); RenderTargetBitmap r = new RenderTargetBitmap((int)Math.Ceiling(e.DesiredSize.Width) + 2, (int)Math.Ceiling(e.DesiredSize.Height) + 2, 96, 96, PixelFormats.Pbgra32); r.Render(e); c.DrawImage(r, new Rect((760 - r.Width) / 2, y, r.Width, r.Height)); y += r.Height - 34; } }
+            RenderTargetBitmap whole = new RenderTargetBitmap(760, 860, 96, 96, PixelFormats.Pbgra32); whole.Render(v); PngBitmapEncoder p = new PngBitmapEncoder(); p.Frames.Add(BitmapFrame.Create(whole)); using (FileStream f = File.Create(png)) p.Save(f); return 0;
+        }
+    }
+}

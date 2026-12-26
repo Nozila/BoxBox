@@ -13,7 +13,7 @@ namespace Cerne
     /// What the assistant answers, and what has to happen because of it.
     public sealed class Reply
     {
-        public string Text; public Mood Mood = Mood.Calm; public Action<Config> Change; public int Command; public string Page; // Page: where the window should go
+        public string Text; public Mood Mood = Mood.Calm; public Action<Config> Change; public int Command; public string Page, Act; // Page: where the window should go; Act: something for the agent to do on the screen
         public Func<string> Later;               // the answer depends on the internet; Text is what to show meanwhile
         public bool Lost;                        // it did not understand
         public Reply(string text) { Text = text; }
@@ -38,7 +38,13 @@ namespace Cerne
         public static Reply Answer(string text, Diary d, Around a)
         {
             text = (text ?? "").Trim(); bool paper = text.IndexOf('\n') >= 0; if (text.Length > (paper ? 8000 : 600)) text = text.Substring(0, paper ? 8000 : 600); text = Regex.Replace(text, @"^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?cerne\b(?! d[aoe]s? )[ ,:!]*", "", RegexOptions.IgnoreCase); if (text == "") return new Reply("Oi. O que você precisa?");
-            Reply r = Rules(text, d, a) ?? Free(text, d, a); if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma chave do Gemini, em Ajustes, Assistente, eu respondo perguntas livres."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
+            if (Reach.Enough(text) && Reach.Busy) { Reach.Stop(); return new Reply("Parei."); }
+            Reply r = Rules(text, d, a) ?? Doing(text, a) ?? Free(text, d, a); if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma chave do Gemini, em Ajustes, Assistente, eu respondo perguntas livres."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
+        }
+        /// Something to be done on the screen goes to the agent. Without a key, only what it knows how to do by itself.
+        static Reply Doing(string text, Around a)
+        {
+            if (!a.Config.Has("agent")) return null; bool sure = Reflex.Plan(text) != null; if (!sure && !(Reflex.Acts(text) && Ai.Ready)) return null; Reply r = new Reply("Fazendo. Mexa no mouse para parar."); r.Act = text; r.Mood = Mood.Thinking; return r;
         }
         /// The fixed rules, in the order that decides between two readings of the same sentence. null when none of them applies.
         public static Reply Rules(string text, Diary d, Around a)

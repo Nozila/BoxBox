@@ -31,7 +31,7 @@ namespace Cerne
         }
         public static string Say(int key)
         {
-            if (key == 0) return "Sem atalho"; string s = ""; int with = key >> 8, k = key & 255; if ((with & 2) != 0) s += "Ctrl + "; if ((with & 1) != 0) s += "Alt + "; if ((with & 4) != 0) s += "Shift + "; if ((with & 8) != 0) s += "Win + "; string n = ((System.Windows.Forms.Keys)k).ToString(); return s + (n.Length == 2 && n[0] == 'D' && char.IsDigit(n[1]) ? n.Substring(1) : n.StartsWith("NumPad") ? "Num " + n.Substring(6) : n);
+            if (key == 0) return "Sem atalho"; string s = ""; int with = key >> 8, k = key & 255; if ((with & 2) != 0) s += "Ctrl + "; if ((with & 1) != 0) s += "Alt + "; if ((with & 4) != 0) s += "Shift + "; if ((with & 8) != 0) s += "Win + "; string n = ((System.Windows.Forms.Keys)k).ToString(); return s + (n.Length == 2 && n[0] == 'D' && char.IsDigit(n[1]) ? n.Substring(1) : n == "Space" ? "Espaço" : n.StartsWith("NumPad") ? "Num " + n.Substring(6) : n);
         }
     }
 

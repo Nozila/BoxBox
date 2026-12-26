@@ -45,7 +45,7 @@ namespace Cerne
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -119,6 +119,16 @@ namespace Cerne
         public void Dispose() { Enable(false); DestroyHandle(); }
     }
 
+    /// The shortcut that calls the agent from anywhere.
+    sealed class Summon : NativeWindow, IDisposable
+    {
+        [DllImport("user32")] static extern bool RegisterHotKey(IntPtr h, int id, uint with, uint key); [DllImport("user32")] static extern bool UnregisterHotKey(IntPtr h, int id); readonly Action pressed; int held;
+        public Summon(Action a) { pressed = a; CreateParams p = new CreateParams(); p.Parent = new IntPtr(-3); CreateHandle(p); }
+        /// False when another program already has it.
+        public bool Listen(int key) { if (key == held) return true; if (held != 0) UnregisterHotKey(Handle, 1); held = 0; if (key == 0) return true; if (!RegisterHotKey(Handle, 1, (uint)(key >> 8) | 0x4000, (uint)(key & 255))) return false; held = key; return true; }
+        protected override void WndProc(ref Message m) { if (m.Msg == 0x312) { pressed(); return; } base.WndProc(ref m); } public void Dispose() { Listen(0); DestroyHandle(); }
+    }
+
     /// The process that stays: light engine and tray icon. It never loads the window toolkit.
     sealed class Host
     {
@@ -149,13 +159,13 @@ namespace Cerne
             monitor.Broke = delegate(Failure f) { ui.Post(delegate { if (!monitor.InGame) Tell(f.Title + ". " + f.Text); }, null); };
             monitor.Lowered = delegate(int by, string why) { ui.Post(delegate { Lower(by, why); }, null); };
             if (monitor.Interrupted) { monitor.ForgetInterruption(); if (config.GpuOffset > 0) { config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - 30); note = "O notebook desligou com o ajuste da placa ligado. Por segurança, baixei em 30 MHz."; link.Write(config, false); } }
-            sensors.Wake = engine.Wake; keys = new KeyWatcher(sensors.KeyPressed);
+            summon = new Summon(delegate { Reach.Call(Reach.Show, null, false); }); sensors.Wake = engine.Wake; keys = new KeyWatcher(sensors.KeyPressed);
 
-            tray.Icon = Icons.Make(); tray.Text = "Cerne"; tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
+            Dress(); tray.Text = "Cerne"; tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
             quick = new QuickMenu(delegate { return config; }, delegate { return latest; }, delegate(string page) { return QuickMenu.Build(page, config, latest ?? new Stats(), lights.KeyboardType != 0, true, delegate(Action<Config> change) { config = link.Read(); change(config); Mine(); }, delegate(string to) { Open(to); }, delegate { bench.Toggle(); monitor.Resume(); }, Quit); });
             tray.MouseUp += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Right) quick.Pop(Cursor.Position); }; tray.Visible = true;
 
-            strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % (Hud.Own + 1); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = config.Overlay; config.Overlay = was > 0 ? 0 : hidden; if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; strip.Tick(c, s); string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s = s.Aside(news); } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
+            strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % (Hud.Own + 1); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = config.Overlay; config.Overlay = was > 0 ? 0 : hidden; if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; Reach.One.Game = monitor.GameId; strip.Tick(c, s); string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s = s.Aside(news); } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
             monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell("A placa ficou " + (minutes == 1 ? "1 minuto" : minutes + " minutos") + " na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico."); }, null); };
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
             // Startup touches a lot of memory that is never used again; hand it back once.
@@ -168,13 +178,19 @@ namespace Cerne
             };
             Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
             Microsoft.Win32.SystemEvents.SessionEnding += delegate { Save(); monitor.ForgetInterruption(); };
-            Icons.Fresh(Path.GetDirectoryName(file)); Use(); save.Stop(); engine.Start(); monitor.Start(); if (open) Open();
+            Use(); save.Stop(); engine.Start(); monitor.Start(); if (open) Open();
         }
         void On(WaitHandle h, Action a) { ThreadPool.RegisterWaitForSingleObject(h, delegate { ui.Post(delegate { if (!quitting) a(); }, null); }, null, -1, false); }
         void Lower(int by, string why) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - by); note = why; Mine(); }
         void Mine() { link.Write(config, false); Use(); }
         void Keys_() { if (overlay == null || quitting) return; string taken = overlay.Listen(playing, config.Hud); if (taken != null) note = "Outro programa já usa " + taken + ". Escolha outro atalho em Ajustes, Overlay."; }
-        void Use() { Keys_(); keys.Enable(config.On && (config.Effect == "typing" || config.Effect == "keys")); engine.Apply(config); monitor.Apply(config); save.Stop(); save.Start(); }
+        readonly Summon summon; Process agent;
+        /// The shortcut of the agent, and the agent itself kept open when the user asked for that.
+        void Agent_() { bool on = config.Has("agent"); if (!summon.Listen(on ? config.Agent.Key : 0)) note = "Outro programa já usa " + Hud.Say(config.Agent.Key) + ". Escolha outro atalho em Ajustes, Agente."; if (on && config.Agent.Ready && (agent == null || agent.HasExited)) agent = Launch("--agent"); }
+        string worn;
+        /// The icon near the clock and the shortcuts follow the shape and the colors. The strip, the menu and the overlay read them at each drawing.
+        void Dress() { string now = config.Shape + config.Palette; if (now == worn) return; worn = now; Icons.Wear(tray, config.Shape, config.Palette); Icons.Fresh(Path.GetDirectoryName(file), config.Shape, config.Palette); }
+        void Use() { Config c = config.Working(); Dress(); Keys_(); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); monitor.Apply(c); save.Stop(); save.Start(); }
         void Save()
         {
             try { File.WriteAllText(file, config.Json()); }
@@ -187,7 +203,7 @@ namespace Cerne
         {
             if (quitting) return; bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try
             {
-                List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Listening) Listen();
+                List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
                 if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; Tell(Short(string.Join("\n", say.ToArray()))); if (news.Aloud) Aloud(); else System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
             }
             catch (IOException) { wait = 5; } catch (UnauthorizedAccessException) { wait = 60; }
@@ -232,30 +248,55 @@ namespace Cerne
         }
         void Quit()
         {
-            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); quick.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); ring.Dispose(); bell.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); quick.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); ring.Dispose(); bell.Dispose(); Application.ExitThread();
         }
     }
 
-    /// The program's own icon, at the exact size the tray asks for. Drawn by tools\icone.ps1.
+    /// The program's own icon, drawn in the shape and colors that the user chose: near the clock, on the window and on the shortcuts.
+    /// The picture inside the program file itself is fixed, made by tools\icone.ps1.
     static class Icons
     {
-        [DllImport("user32", CharSet = CharSet.Unicode)] static extern IntPtr LoadImage(IntPtr module, IntPtr name, uint type, int w, int h, uint flags);
-        [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandle(string n);
+        [DllImport("user32")] static extern bool DestroyIcon(IntPtr h);
         [DllImport("shell32")] static extern void SHChangeNotify(int what, uint flags, IntPtr a, IntPtr b);
-        /// Explorer remembers the picture of a program by its place on the disk and keeps showing the old one after an update. A picture in a
-        /// file with a new name has no memory to fight, so the shortcuts point to it. Only shortcuts to this very program are touched.
-        public static void Fresh(string folder)
+        [DllImport("shell32", CharSet = CharSet.Unicode)] static extern void SHChangeNotify(int what, uint flags, string a, IntPtr b);
+        static System.Drawing.Bitmap Draw(int n, string shape, string palette) { System.Drawing.Bitmap b = new System.Drawing.Bitmap(n, n, System.Drawing.Imaging.PixelFormat.Format32bppArgb); using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) { g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; Mark.Paint(g, 0, 0, n, Mood.Calm, Form.Get(shape), Palette.Get(palette).Dark); } return b; }
+        /// For the clock, at the exact size it asks for. The one shown before is given back to Windows.
+        public static void Wear(NotifyIcon tray, string shape, string palette) { System.Drawing.Icon old = tray.Icon; using (System.Drawing.Bitmap b = Draw(SystemInformation.SmallIconSize.Width, shape, palette)) tray.Icon = System.Drawing.Icon.FromHandle(b.GetHicon()); if (old != null) { DestroyIcon(old.Handle); old.Dispose(); } }
+        /// An icon file with these sizes.
+        public static byte[] Pack(string shape, string palette, params int[] sizes)
         {
-            string exe = Assembly.GetExecutingAssembly().Location, made = Path.Combine(folder, "cerne-" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + ".ico"); if (File.Exists(made)) return; try
-            {
-                using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("cerne.ico")) { if (s == null) return; using (FileStream f = File.Create(made)) s.CopyTo(f); } foreach (string old in Directory.GetFiles(folder, "cerne-*.ico")) if (old != made) File.Delete(old);
-                object shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")); List<string> places = new List<string> { Environment.GetFolderPath(Environment.SpecialFolder.Programs), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch\User Pinned\StartMenu") };
-                foreach (string p in places) if (Directory.Exists(p)) foreach (string link in Directory.GetFiles(p, "*.lnk")) { object l = shell.GetType().InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { link }); Type t = l.GetType(); if (!string.Equals(t.InvokeMember("TargetPath", BindingFlags.GetProperty, null, l, null) as string, exe, StringComparison.OrdinalIgnoreCase)) continue; t.InvokeMember("IconLocation", BindingFlags.SetProperty, null, l, new object[] { made + ",0" }); t.InvokeMember("Save", BindingFlags.InvokeMethod, null, l, null); }
-                SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
-            }
-            catch (Exception) { } // the picture is not worth stopping for
+            List<byte[]> all = new List<byte[]>(); foreach (int n in sizes) using (System.Drawing.Bitmap b = Draw(n, shape, palette)) using (MemoryStream m = new MemoryStream()) { b.Save(m, System.Drawing.Imaging.ImageFormat.Png); all.Add(m.ToArray()); }
+            using (MemoryStream m = new MemoryStream()) using (BinaryWriter w = new BinaryWriter(m)) { w.Write((ushort)0); w.Write((ushort)1); w.Write((ushort)sizes.Length); int at = 6 + 16 * sizes.Length; for (int i = 0; i < sizes.Length; i++) { w.Write((byte)sizes[i]); w.Write((byte)sizes[i]); w.Write((ushort)0); w.Write((ushort)1); w.Write((ushort)32); w.Write((uint)all[i].Length); w.Write((uint)at); at += all[i].Length; } foreach (byte[] b in all) w.Write(b); w.Flush(); return m.ToArray(); }
         }
-        public static System.Drawing.Icon Make() { IntPtr h = LoadImage(GetModuleHandle(null), new IntPtr(32512), 1, SystemInformation.SmallIconSize.Width, SystemInformation.SmallIconSize.Height, 0); return h == IntPtr.Zero ? System.Drawing.SystemIcons.Application : System.Drawing.Icon.FromHandle(h); }
+        static string Name(string shape, string palette) { return "cerne-" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + "-" + shape + "-" + palette + ".ico"; }
+        /// Explorer remembers the picture of a program by its place on the disk and keeps showing the old one after a change. A picture in a
+        /// file with a new name has no memory to fight, so the shortcuts point to it. Only shortcuts to this very program are touched.
+        public static void Fresh(string folder, string shape, string palette)
+        {
+            string exe = Assembly.GetExecutingAssembly().Location, made = Path.Combine(folder, Name(shape, palette)); if (File.Exists(made)) return;
+            Thread t = new Thread(delegate()
+            {
+                try
+                {
+                    File.WriteAllBytes(made, Pack(shape, palette, 16, 20, 24, 32, 40, 48, 64, 128, 256)); foreach (string link in Links(exe)) { Point(link, null, null, made); SHChangeNotify(0x2000, 5, link, IntPtr.Zero); }
+                    foreach (string old in Directory.GetFiles(folder, "cerne-*.ico")) if (!old.Equals(made, StringComparison.OrdinalIgnoreCase)) File.Delete(old); SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
+                }
+                catch (Exception) { } // the picture is not worth stopping for
+            }); t.IsBackground = true; t.SetApartmentState(ApartmentState.STA); t.Start();
+        }
+        static readonly Environment.SpecialFolder Data = Environment.SpecialFolder.ApplicationData;
+        /// Every shortcut of this user that opens this program.
+        public static List<string> Links(string exe)
+        {
+            List<string> l = new List<string>(); foreach (string p in new string[] { Environment.GetFolderPath(Environment.SpecialFolder.Programs), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Path.Combine(Environment.GetFolderPath(Data), @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"), Path.Combine(Environment.GetFolderPath(Data), @"Microsoft\Internet Explorer\Quick Launch\User Pinned\StartMenu") }) if (Directory.Exists(p)) foreach (string link in Directory.GetFiles(p, "*.lnk")) if (string.Equals(Target(link), exe, StringComparison.OrdinalIgnoreCase)) l.Add(link); return l;
+        }
+        static object Shortcut(string link) { object shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")); return shell.GetType().InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { link }); }
+        static string Target(string link) { object l = Shortcut(link); return l.GetType().InvokeMember("TargetPath", BindingFlags.GetProperty, null, l, null) as string; }
+        /// Writes a shortcut. What is null stays as it was.
+        public static void Point(string link, string exe, string about, string icon)
+        {
+            object l = Shortcut(link); Type t = l.GetType(); Action<string, string> set = delegate(string n, string v) { if (v != null) t.InvokeMember(n, BindingFlags.SetProperty, null, l, new object[] { v }); }; set("TargetPath", exe); set("WorkingDirectory", exe == null ? null : Path.GetDirectoryName(exe)); set("Description", about); set("IconLocation", icon == null ? null : icon + ",0"); t.InvokeMember("Save", BindingFlags.InvokeMethod, null, l, null);
+        }
     }
 
     static class Program
@@ -273,6 +314,7 @@ namespace Cerne
             if (mode == "--window") return RunWindow();
             if (mode == "--voice") return RunVoice(args.Length > 1 && args[1] == "once");
             if (mode == "--say") return RunSay();
+            if (mode == "--agent") return RunAgent();
             return RunHost(mode);
         }
         // Kept apart so that the host never loads the assemblies only the others need.
@@ -281,6 +323,7 @@ namespace Cerne
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunWindow() { return Ui.Run(); }
 
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunVoice(bool once) { return Ears.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), once); }
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunAgent() { return Bar.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunSay()
         {
             string folder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location); try { Ai.Use(folder); Diary d = Diary.Load(Path.Combine(folder, Diary.Name)); Line l = d.Talk.FindLast(delegate(Line x) { return !x.Mine; }); if (l != null && !Speech.Say(l.Text, d.Setup)) System.Media.SystemSounds.Exclamation.Play(); return 0; } catch (IOException) { return 1; } catch (UnauthorizedAccessException) { return 1; }

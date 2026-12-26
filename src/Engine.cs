@@ -290,6 +290,13 @@ namespace Cerne
         public List<string> Games { get; set; } // programs the user marked as games
         public Dictionary<string, GameProfile> Profiles { get; set; } // by the key of the game
         public Dictionary<string, EffectSettings> Effects { get; set; }
+        public List<string> Areas { get; set; } public AgentSetup Agent { get; set; } // the parts in use, null = all of them
+        public bool Has(string area) { return Areas == null || Areas.Contains(area); }
+        /// What is really done, with the parts that were left out turned off. The user's own choices stay as they are.
+        public Config Working()
+        {
+            if (Areas == null) return this; Config c = Clone(); if (!Has("games")) { c.Overlay = 0; c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = false; c.FanMode = 0; c.PowerMode = c.Charge = -1; } return c;
+        }
         public Config() { Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
 
         public GameProfile Game(string key) { GameProfile g; return key != null && Profiles.TryGetValue(key.ToLowerInvariant(), out g) ? g : null; }
@@ -314,6 +321,7 @@ namespace Cerne
             if (Games == null) Games = new List<string>();
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);
+            if (Agent == null) Agent = new AgentSetup(); Agent.Repair(); if (Areas != null) { Areas.RemoveAll(delegate(string a) { return Cerne.Area.Get(a) == null; }); if (Areas.Count == 0 || Areas.Count == Cerne.Area.All.Length) Areas = null; }
             if (Refused == null) Refused = new List<string>(); if (Ceiling < 90 || Ceiling > 97) Ceiling = 95;
             if (PowerMode < -1 || PowerMode > 3) PowerMode = -1;
             if (FanMode < 0 || FanMode > 2) FanMode = 0; if (Charge != 0 && Charge != 60 && Charge != 70 && Charge != 80 && Charge != 90) Charge = -1;
@@ -485,6 +493,7 @@ namespace Cerne
                 Config c; double now = clock.Elapsed.TotalSeconds, passed = now - before, dt = Math.Min(.25, passed); before = now;
                 lock (gate) c = config;
                 if (c.Effect != last) { renderer = new Renderer(Environment.TickCount); last = c.Effect; still = 0; }
+                if (!c.Has("keys")) { last = null; wake.WaitOne(); before = clock.Elapsed.TotalSeconds; continue; } // left out: the light is not touched
                 EffectSettings s = c.For(c.Effect);
                 bool visible = c.On && !locked && (c.IdleMinutes == 0 || Idle() < c.IdleMinutes * 60);
                 dim = Rgb.Clamp(dim + (visible ? dt : -dt) * 2.5);
@@ -526,7 +535,7 @@ namespace Cerne
         {
             stopping = true; wake.Set(); if (!thread.Join(2000)) return;
             // Leave a steady color behind instead of a frozen animation frame.
-            Config c; lock (gate) c = config; EffectSettings s = c.For(c.Effect); Rgb rest;
+            Config c; lock (gate) c = config; if (!c.Has("keys")) return; EffectSettings s = c.For(c.Effect); Rgb rest;
             if (s.Colors.Count == 0 || !Rgb.TryHex(s.Colors[s.Colors.Count > 1 && c.Effect != "breath" ? 1 : 0], out rest)) rest = new Rgb(0, .8, 1);
             if (!c.On) rest = new Rgb();
             for (int z = 0; z < zones; z++) lights.Set(z, rest.Scale(s.Brightness / 100));

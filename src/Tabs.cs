@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Threading;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+
+namespace Cerne
+{
+    /// The window, the way around it: a tab for each part in use, the pages of the chosen one under it, and the pages that only
+    /// exist because of them: the day, the agent and the parts themselves.
+    sealed partial class Ui
+    {
+        readonly Dictionary<string, string> stayed = new Dictionary<string, string>(); string tabsFor, subFor, dayReply, dayAsked, routinesFor; List<Routine> routines = new List<Routine>(); DateTime routinesAt = DateTime.MinValue; readonly List<Action> agentShow = new List<Action>(), areaShow = new List<Action>();
+        ListBox Sub { get { return Get<ListBox>("Sub"); } }
+        /// Put together again only when a part is turned on or off, or when the keyboard turns out not to be there.
+        void Tabs_()
+        {
+            string now = (config.Areas == null ? "*" : string.Join(",", config.Areas.ToArray())) + plainBoard; if (now == tabsFor) return; tabsFor = now; subFor = null; bool was = loading; loading = true; Nav.Items.Clear(); foreach (Area.Tab t in Area.Tabs) if (Area.Open(t, config, !plainBoard).Count > 0) Nav.Items.Add(Tab_(t.Id, t.Name, t.Glyph)); Nav.Items.Add(Tab_("settings", "Ajustes", "\uE713")); loading = was;
+            bool play = config.Has("games"), pc = config.Has("pc"); foreach (string n in new string[] { "PlayRow", "ToMachine_", "NoticedHead", "NoticedBox" }) Get<FrameworkElement>(n).Visibility = If(n == "ToMachine_" ? pc : play); Get<Button>("ToMemory").Visibility = If(pc); foreach (string n in new string[] { "LightHead", "LightCard" }) Get<FrameworkElement>(n).Visibility = If(config.Has("keys") && !plainBoard); Get<CheckBox>("Strip").IsEnabled = pc; Nav.UpdateLayout();
+        }
+        ListBoxItem Tab_(string id, string name, string glyph)
+        {
+            ListBoxItem i = new ListBoxItem(); i.Tag = id; AutomationProperties.SetName(i, name); StackPanel s = new StackPanel(); s.Orientation = Orientation.Horizontal; TextBlock g = new TextBlock(); g.Text = glyph; g.Style = (Style)Window.Resources["Glyph"]; g.FontSize = 15; g.Margin = new Thickness(0, 1, 8, 0); s.Children.Add(g); TextBlock t = new TextBlock(); t.Text = name; t.FontWeight = FontWeights.SemiBold; t.FontSize = 13.5; s.Children.Add(t); i.Content = s; return i;
+        }
+        string TabOf(string p) { Area.Tab t = p == "settings" ? null : Area.Of(p, config, !plainBoard); return t == null ? "settings" : t.Id; }
+        /// A page that belongs to a part left out leads to the first one that exists.
+        string Known(string p) { return p == "settings" || Area.Of(p, config, !plainBoard) != null ? p : Area.First(config, !plainBoard); }
+        /// Clicking a tab goes back to the page of it that was being used.
+        void Go(string tab) { if (tab == "settings") { Page("settings"); return; } List<string[]> l = Area.Open(Array.Find(Area.Tabs, delegate(Area.Tab t) { return t.Id == tab; }), config, !plainBoard); string to; if (!stayed.TryGetValue(tab, out to) || !l.Exists(delegate(string[] p) { return p[0] == to; })) to = l[0][0]; Page(to); }
+        List<string[]> Under(string tab)
+        {
+            if (tab != "settings") return Area.Open(Array.Find(Area.Tabs, delegate(Area.Tab t) { return t.Id == tab; }), config, !plainBoard); List<string[]> l = new List<string[]> { new string[] { "#general", "Geral" } }; if (config.Has("agent")) l.Add(new string[] { "#agent", "Agente" }); if (config.Has("agent") || config.Has("day")) l.Add(new string[] { "#assist", "Assistente" }); l.Add(new string[] { "#areas", "Setores" }); return l;
+        }
+        void Sub_(string tab)
+        {
+            List<string[]> l = Under(tab); bool shown = l.Count > 1, was = loading; loading = true; if (subFor != tab) { subFor = tab; Sub.Items.Clear(); if (shown) foreach (string[] p in l) { ListBoxItem i = new ListBoxItem(); i.Tag = p[0]; i.Content = p[1]; Sub.Items.Add(i); } Sub.Visibility = If(shown); Get<Grid>("Veil").Margin = new Thickness(0, shown ? 36 : 0, 0, 0); }
+            string here = page == "settings" ? "#" + part : page; foreach (ListBoxItem i in Sub.Items) i.IsSelected = (string)i.Tag == here; loading = was;
+        }
+        void Part(string p)
+        {
+            if (!Under("settings").Exists(delegate(string[] x) { return x[0] == "#" + p; })) p = "general"; part = p; foreach (string[] x in new string[][] { new string[] { "GeneralPart", "general" }, new string[] { "AgentPart", "agent" }, new string[] { "AssistPart", "assist" }, new string[] { "AreasPart", "areas" } }) Get<StackPanel>(x[0]).Visibility = If(x[1] == p); if (p == "assist") ShowAssist(); else ShowParts(); if (page == "settings") Sub_("settings");
+        }
+        void ShowParts() { if (page != "settings" || part != "agent" && part != "areas") return; bool was = loading; loading = true; try { foreach (Action a in part == "agent" ? agentShow : areaShow) a(); } finally { loading = was; } }
+        void WireTabs()
+        {
+            Nav.SelectionChanged += delegate { ListBoxItem i = Nav.SelectedItem as ListBoxItem; if (!loading && i != null && (string)i.Tag != TabOf(page)) Go((string)i.Tag); }; Sub.SelectionChanged += delegate { ListBoxItem i = Sub.SelectedItem as ListBoxItem; if (loading || i == null) return; string to = (string)i.Tag; if (to[0] == '#') { Part(to.Substring(1)); SettingsTop(); } else Page(to); };
+            TextBox box = Get<TextBox>("DayAsk"); TextBlock hint = Get<TextBlock>("DayHint"); Button add = Get<Button>("DaySend"); Action look = delegate { hint.Visibility = If(box.Text == ""); add.IsEnabled = box.Text.Trim() != ""; }, send = delegate { string t = box.Text.Trim(); if (t == "" || pending != null) return; box.Text = ""; dayAsked = t; dayReply = null; AskFor(t); }; box.TextChanged += delegate { look(); }; look(); box.MaxLength = 2000; box.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; send(); } }; add.Click += delegate { send(); }; Get<Grid>("DayColumns").SizeChanged += delegate { shownTalk = null; };
+            AgentPage(); AreasPage();
+        }
+
+        // ---- the day
+        /// Cards of different heights, each new one under the shortest column.
+        void Day_()
+        {
+            DateTime now = Moment_; TextBlock title = Get<TextBlock>("DayTitle"); title.Text = Talk.Upper(now.ToString("dddd, d 'de' MMMM", Talk.Br)); List<string> l = new List<string>(); int marks = diary.Marks.Count, buy = diary.Missing.Count, open = diary.Open.Count; if (marks > 0) l.Add(marks == 1 ? "1 lembrete marcado" : marks + " lembretes marcados"); if (buy > 0) l.Add(buy == 1 ? "1 item para comprar" : buy + " itens para comprar"); if (open > 0) l.Add(open == 1 ? "1 combinado em aberto" : open + " combinados em aberto"); Say("DayText", l.Count == 0 ? "Nada pendente. Escreva embaixo o que quiser guardar." : string.Join(", ", l.ToArray()) + ".");
+            string said = pending != null && dayAsked != null ? pending : dayReply; Say("DayReply", said ?? talkTrouble ?? ""); Get<TextBlock>("DayReply").Visibility = If(said != null || talkTrouble != null); StackPanel all = new StackPanel(); List<string[]> untried = new List<string[]>(); DayCards(all, now, untried); if (untried.Count == 6) for (int i = 0; i < 6; i += 2) Try_(all, new string[] { "Tempo e compras", "Dinheiro e combinados", "Notas e receitas" }[i / 2], untried.GetRange(i, 2)); else if (untried.Count > 0) Try_(all, "Você ainda pode", untried);
+            double wide = Math.Max(240, (Get<Grid>("DayColumns").ActualWidth - 28) / 3); foreach (FrameworkElement e in all.Children) e.Margin = new Thickness(0, 0, 0, 14); all.Measure(new Size(wide, double.PositiveInfinity)); List<UIElement> cards = new List<UIElement>(); List<double> tall = new List<double>(); foreach (UIElement e in all.Children) { cards.Add(e); tall.Add(e.DesiredSize.Height); } all.Children.Clear(); // measured before leaving their panel: a loose element measures nothing
+            double[] high = new double[3]; for (int i = 0; i < 3; i++) Get<StackPanel>("Day" + i).Children.Clear(); for (int n = 0; n < cards.Count; n++) { int at = 0; for (int i = 1; i < 3; i++) if (high[i] < high[at] - 1) at = i; high[at] += tall[n]; Get<StackPanel>("Day" + at).Children.Add(cards[n]); }
+        }
+
+        // ---- beside the conversation
+        void SideCards(StackPanel to)
+        {
+            Hearing_(to); if (!config.Has("agent")) return; string keys = Hud.Say(config.Agent.Key); Part_(to, "Agente", config.Agent.Key == 0 ? null : keys, delegate(StackPanel s)
+            {
+                TextBlock t = Small((HasKey ? "Peça uma tarefa e ele abre, clica e escreve por você." : "Sem a chave do Gemini, ele faz pedidos diretos: abrir, pesquisar e clicar. Com ela, entende tarefas inteiras.") + " Mexa no mouse e ele para."); t.LineHeight = 19; t.Margin = new Thickness(0, 2, 0, 10); s.Children.Add(t); WrapPanel w = new WrapPanel(); w.Children.Add(Chip("Chamar agora", delegate { if (!example) Reach.Call(Reach.Show, null, false); })); if (!HasKey) w.Children.Add(Chip("Pôr a chave", delegate { Part("assist"); Page("settings"); })); s.Children.Add(w);
+            });
+            if (routines.Count > 0) Part_(to, "Já sei fazer", routines.Count > 6 ? "6 de " + routines.Count : null, delegate(StackPanel s) { foreach (Routine x in routines.GetRange(0, Math.Min(6, routines.Count))) Known_(s, x); }); else Try_(to, "Peça para eu fazer", new List<string[]> { new string[] { "Abrir e pesquisar", "abre o YouTube e pesquisa lofi" }, new string[] { "Ir a um site", "pesquisa placa RTX 5070 na Amazon" }, new string[] { "Achar um ajuste", "abre as configurações de som" } });
+        }
+        void Known_(StackPanel to, Routine x)
+        {
+            Routine r = x; DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 5, 0, 3); foreach (Button b in new Button[] { Tiny("\uE74D", "Esquecer: " + r.Request, true, delegate { Forget(r.Request); }), Tiny("\uE768", "Fazer: " + r.Request, true, delegate { AskFor(r.Request); }) }) { b.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
+            StackPanel n = new StackPanel(); n.VerticalAlignment = VerticalAlignment.Center; TextBlock t = new TextBlock(); t.Text = Talk.Upper(r.Request); t.TextTrimming = TextTrimming.CharacterEllipsis; t.ToolTip = r.Request; n.Children.Add(t); TextBlock m = Small((r.Steps.Count == 1 ? "1 passo" : r.Steps.Count + " passos") + (r.Used > 0 ? r.Used == 1 ? ", usada 1 vez" : ", usada " + r.Used + " vezes" : "")); m.FontSize = 12.5; n.Children.Add(m); d.Children.Add(n); to.Children.Add(d);
+        }
+        string RoutineFile { get { return Path.Combine(Folder, Routine.Name); } }
+        void Forget(string request) { if (example) routines.RemoveAll(delegate(Routine r) { return r.Request == request; }); else { List<Routine> l = Routine.Load(RoutineFile); l.RemoveAll(delegate(Routine r) { return r.Request == request; }); Routine.Save(RoutineFile, l); } Learned_(); shownTalk = null; TalkPage_(); ShowParts(); }
+        /// Reads the routines again only when the file changed. True when they are different.
+        bool Learned_()
+        {
+            if (!example) { DateTime at; try { at = File.Exists(RoutineFile) ? File.GetLastWriteTimeUtc(RoutineFile) : DateTime.MinValue; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } if (at == routinesAt) return false; routinesAt = at; routines = Routine.Load(RoutineFile); } routines.Sort(delegate(Routine a, Routine b) { return b.Used.CompareTo(a.Used); }); routinesFor = routines.Count + ":" + routinesAt.Ticks; return true;
+        }
+
+        // ---- settings: the agent
+        void AgentPage()
+        {
+            board = Get<StackPanel>("AgentPart"); rows = agentShow; after = delegate(bool all) { Changed(true); }; first = true; TextBox never = new TextBox(); never.Padding = new Thickness(6, 4, 6, 4); never.Width = 340; never.MaxLength = 600; AutomationProperties.SetName(never, "Outros programas e sites"); Action keep = delegate { List<string> l = new List<string>(); foreach (string s in never.Text.Split(',')) if (s.Trim().Length > 1) l.Add(s.Trim()); if (string.Join(", ", l.ToArray()) == string.Join(", ", config.Agent.Never.ToArray())) return; config.Agent.Never = l; Changed(true); }; never.LostKeyboardFocus += delegate { keep(); }; never.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) keep(); }; agentShow.Add(delegate { if (!never.IsKeyboardFocused) never.Text = string.Join(", ", config.Agent.Never.ToArray()); });
+            Box("Chamar", Line("Atalho", "Funciona em qualquer programa. Durante uma tarefa, o mesmo atalho para tudo.", Keys_("Atalho do agente", delegate { return config.Agent.Key; }, delegate(int v) { config.Agent.Key = v; })), Switch("Deixar sempre aberto", "A barra aparece no mesmo instante. Ocupa cerca de 60 MB de memória, mesmo parado.", delegate { return config.Agent.Ready; }, delegate(bool v) { config.Agent.Ready = v; }));
+            Box("Durante a tarefa", Switch("Mostrar onde ele clica", "Um contorno aparece em volta de cada botão ou campo usado.", delegate { return config.Agent.Halo; }, delegate(bool v) { config.Agent.Halo = v; }), Switch("Olhar uma imagem da janela", "Só quando o programa não descreve o que tem na tela. A imagem dessa janela vai para o Google, com a sua chave.", delegate { return config.Agent.Eyes; }, delegate(bool v) { config.Agent.Eyes = v; }));
+            TextBlock fixed_ = Small("Senhas, cartões e documentos. O último passo de compras e pagamentos. Bancos, telas de login, terminal, gerenciadores de senha, antivírus e jogos abertos. Isso não tem como desligar."); fixed_.LineHeight = 19; fixed_.Margin = new Thickness(0, 12, 0, 12); Box("Onde ele nunca mexe", fixed_, Line("Outros programas e sites", "Separe por vírgula.", Hinted(never, "WhatsApp, gmail.com")));
+            StackPanel known = new StackPanel(); known.Margin = new Thickness(0, 6, 0, 6); agentShow.Add(delegate { Learned_(); known.Children.Clear(); if (routines.Count == 0) { TextBlock none = Small("Quando um pedido dá certo com a inteligência artificial, ele guarda o caminho. Na próxima vez, repete sem ela, em segundos."); none.Margin = new Thickness(0, 6, 0, 8); known.Children.Add(none); } foreach (Routine r in routines) Known_(known, r); }); Box("O que ele já aprendeu", known);
+        }
+
+        // ---- settings: the parts
+        void AreasPage()
+        {
+            board = Get<StackPanel>("AreasPart"); rows = areaShow; after = delegate { }; first = true; List<UIElement> l = new List<UIElement>(); foreach (Area x in Area.All)
+            {
+                Area a = x; DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 12, 0, 12); d.Children.Add(Symbol(a.Glyph, "Text")); CheckBox c = new CheckBox(); StackPanel s = new StackPanel(); TextBlock n = new TextBlock(); n.Text = a.Name; n.FontWeight = FontWeights.SemiBold; s.Children.Add(n); s.Children.Add(Small(a.About + ". " + a.More)); c.Content = s; AutomationProperties.SetName(c, a.Name); d.Children.Add(c);
+                areaShow.Add(delegate { bool on = config.Has(a.Id); c.IsChecked = on; c.IsEnabled = !on || config.Areas == null || config.Areas.Count > 1; }); c.Click += delegate { Turn(a.Id, c.IsChecked == true); }; l.Add(d);
+            }
+            Box("O que o Cerne faz neste computador", l.ToArray()); TextBlock t = Small("Um setor desligado some da janela e para de rodar. O que ele já guardou continua aqui e volta quando você ligar."); t.Margin = new Thickness(4, 12, 0, 0); board.Children.Add(t); Button bye = Act("Desinstalar", delegate { if (example) return; try { using (Process.Start(new ProcessStartInfo(System.Reflection.Assembly.GetExecutingAssembly().Location, "--uninstall") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { } }); Box("Remover", Line("Tirar o Cerne deste computador", "Uma janela mostra o que sai e pergunta se você quer guardar seus dados.", bye));
+        }
+        void Turn(string id, bool on)
+        {
+            List<string> l = new List<string>(); foreach (Area a in Area.All) if (a.Id == id ? on : config.Has(a.Id)) l.Add(a.Id); if (l.Count == 0) { ShowParts(); return; } config.Areas = l.Count == Area.All.Length ? null : l; Changed(true); Tabs_(); Page("settings"); ShowParts();
+        }
+        static List<Routine> SampleRoutines() { List<Routine> l = new List<Routine>(); foreach (string s in new string[] { "abre o Gmail e procura nota fiscal", "coloca minha playlist de treino", "organiza os downloads por data" }) { Routine r = new Routine(); r.Request = s; r.Used = 9 - 3 * l.Count; for (int i = 0; i < 4 + l.Count; i++) r.Steps.Add("esperar 1"); l.Add(r); } return l; }
+    }
+}

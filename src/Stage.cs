@@ -20,7 +20,6 @@ namespace Cerne
         }
         const double StageWide = 600, StageHigh = 337.5; Image dragged; Point held; double heldX, heldY; bool dragging; string part = "general"; readonly List<Action> hudShow = new List<Action>(); List<Action> rows; Action<bool> after, hudAfter; StackPanel board; // which page is being put together: its refresh list, what a change does and where the boxes go
         Hud H { get { return config.Hud; } }
-        void Part(string p) { part = p; bool was = loading; loading = true; foreach (ListBoxItem i in Get<ListBox>("SettingsPart").Items) i.IsSelected = (string)i.Tag == p; loading = was; Get<StackPanel>("GeneralPart").Visibility = If(p == "general"); Get<StackPanel>("HudPart").Visibility = If(p == "hud"); Get<StackPanel>("AssistPart").Visibility = If(p == "assist"); if (p == "hud") ShowHud(); else if (p == "assist") ShowAssist(); }
 
         // ---- small builders, so that every row of this page looks the same
         FrameworkElement Line(string name, string sub, FrameworkElement control)
@@ -42,11 +41,11 @@ namespace Cerne
         /// Click, press the keys, done. Backspace leaves it without a shortcut and Esc gives up.
         FrameworkElement Keys_(string name, Func<int> now, Action<int> set)
         {
-            Button b = new Button(); b.MinWidth = 190; bool waiting = false; Action show = delegate { b.Content = waiting ? "Aperte as teclas" : Hud.Say(now()); }; hudShow.Add(show); b.Click += delegate { waiting = true; show(); }; b.LostKeyboardFocus += delegate { waiting = false; show(); };
+            Button b = new Button(); b.MinWidth = 190; bool waiting = false; Action show = delegate { b.Content = waiting ? "Aperte as teclas" : Hud.Say(now()); }; rows.Add(show); b.Click += delegate { waiting = true; show(); }; b.LostKeyboardFocus += delegate { waiting = false; show(); };
             b.PreviewKeyDown += delegate(object o, KeyEventArgs e)
             {
                 if (!waiting) return; e.Handled = true; Press k = e.Key == Press.System ? e.SystemKey : e.Key; if (k == Press.Escape) { waiting = false; show(); return; } if (k == Press.Back || k == Press.Delete) { waiting = false; set(0); Changed(true); return; } if (k == Press.LeftCtrl || k == Press.RightCtrl || k == Press.LeftShift || k == Press.RightShift || k == Press.LeftAlt || k == Press.RightAlt || k == Press.LWin || k == Press.RWin) return;
-                ModifierKeys m = Keyboard.Modifiers; int with = ((m & ModifierKeys.Alt) != 0 ? 1 : 0) | ((m & ModifierKeys.Control) != 0 ? 2 : 0) | ((m & ModifierKeys.Shift) != 0 ? 4 : 0) | ((m & ModifierKeys.Windows) != 0 ? 8 : 0); if (with == 0 || with == 4) { b.Content = "Junte Ctrl ou Alt"; return; } int full = with << 8 | KeyInterop.VirtualKeyFromKey(k); if (H.KeyNext == full || H.KeyHide == full || H.KeyTest == full) { b.Content = "Já está em uso"; return; } waiting = false; set(full); Changed(true);
+                ModifierKeys m = Keyboard.Modifiers; int with = ((m & ModifierKeys.Alt) != 0 ? 1 : 0) | ((m & ModifierKeys.Control) != 0 ? 2 : 0) | ((m & ModifierKeys.Shift) != 0 ? 4 : 0) | ((m & ModifierKeys.Windows) != 0 ? 8 : 0); if (with == 0 || with == 4) { b.Content = "Junte Ctrl ou Alt"; return; } int full = with << 8 | KeyInterop.VirtualKeyFromKey(k); if (H.KeyNext == full || H.KeyHide == full || H.KeyTest == full || config.Agent.Key == full) { b.Content = "Já está em uso"; return; } waiting = false; set(full); Changed(true);
             }; return b;
         }
 
@@ -56,7 +55,7 @@ namespace Cerne
         void WireHud()
         {
             board = Get<StackPanel>("HudPart"); rows = hudShow; after = hudAfter = delegate(bool all) { Changed(all); if (!all) Stage(); };
-            ListBox which = Get<ListBox>("SettingsPart"); which.SelectionChanged += delegate { ListBoxItem i = which.SelectedItem as ListBoxItem; if (loading || i == null) return; Part((string)i.Tag); SettingsTop(); }; StackPanel page = Get<StackPanel>("HudPart");
+            StackPanel page = Get<StackPanel>("HudPart");
 
             // the screen of the game, where the panel can be dragged, and the panel at its real size
             Border card = new Border(); card.Style = Get<Border>("OptionBox").Style; card.Padding = new Thickness(18); Grid g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions[0].Width = new GridLength(StageWide); g.ColumnDefinitions.Add(new ColumnDefinition()); string art = Art.Hero("2807960"); foreach (GameInfo x in book.Games.Values) if (art == null && x != null) art = Art.Hero(x.App); Func<Brush> scene = delegate { if (art != null) try { BitmapImage i = new BitmapImage(); i.BeginInit(); i.UriSource = new Uri(art); i.DecodePixelWidth = 1200; i.CacheOption = BitmapCacheOption.OnLoad; i.EndInit(); ImageBrush b = new ImageBrush(i); b.Stretch = Stretch.UniformToFill; return b; } catch (Exception) { } return new LinearGradientBrush(Color.FromRgb(74, 88, 96), Color.FromRgb(28, 34, 40), 65); };
@@ -82,15 +81,22 @@ namespace Cerne
         Button Tiny(string glyph, string name, bool on, Action click) { Button b = new Button(); b.Content = glyph; b.FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"); b.FontSize = 11; b.Padding = new Thickness(9, 7, 9, 7); b.Margin = new Thickness(4, 0, 0, 0); b.IsEnabled = on; b.ToolTip = name; AutomationProperties.SetName(b, name); b.Click += delegate { click(); }; return b; }
         void ShowHud()
         {
-            if (part != "hud" || chosenPieces == null) return; bool was = loading; loading = true; foreach (Action a in hudShow) a(); loading = was; ownCard.Visibility = If(config.Overlay == Hud.Own); chosenPieces.Children.Clear(); otherPieces.Children.Clear(); int n = H.Pieces.Count;
+            if (page != "hud" || chosenPieces == null) return; bool was = loading; loading = true; foreach (Action a in hudShow) a(); loading = was; ownCard.Visibility = If(config.Overlay == Hud.Own); chosenPieces.Children.Clear(); otherPieces.Children.Clear(); int n = H.Pieces.Count;
             for (int i = 0; i < n; i++) { int at = i; Metric m = Metric.Get(H.Pieces[i]); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 3, 0, 3); Button x = Tiny("\uE711", "Tirar " + m.Name, n > 1, delegate { H.Pieces.RemoveAt(at); Changed(true); }), down = Tiny("\uE70D", "Descer " + m.Name, i < n - 1, delegate { Swap(at, at + 1); }), up = Tiny("\uE70E", "Subir " + m.Name, i > 0, delegate { Swap(at, at - 1); }); foreach (Button b in new Button[] { x, down, up }) { DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); } TextBlock t = new TextBlock(); t.Text = m.Name; t.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(t); chosenPieces.Children.Add(d); }
             foreach (Metric m in Metric.All) if (!H.Pieces.Contains(m.Id)) { string id = m.Id; otherPieces.Children.Add(Chip(m.Name, delegate { H.Pieces.Add(id); Changed(true); })); } if (otherPieces.Children.Count == 0) otherPieces.Children.Add(Small("Já está tudo no painel.")); Stage();
         }
         void Swap(int a, int b) { string t = H.Pieces[a]; H.Pieces[a] = H.Pieces[b]; H.Pieces[b] = t; Changed(true); }
         void Stage()
         {
-            if (part != "hud" || dragged == null) return; bool live = last.Game != null && last.Fps > 0; Stats s = live ? last : Example(true); if (!live) { s.Say = "Perto do limite de calor"; s.SayMore = "O processador segura o clock em 95 °C."; s.SayKind = 1; } bool off = config.Overlay == 0; dragged.Opacity = real.Opacity = off ? .35 : 1;
-            using (System.Drawing.Bitmap b = Overlay.Draw(config, s, 1)) { dragged.Source = real.Source = Picture(b); dragged.Width = b.Width * StageWide / 1920; dragged.Height = b.Height * StageWide / 1920; } Position(); stageNote.Text = off ? "Está desligado. Escolha um modelo para ligar." : live ? "Tamanho real, com os números de agora." : "Tamanho real, com números de exemplo porque nenhum jogo está aberto.";
+            if (page != "hud" || dragged == null) return; bool live = last.Game != null && last.Fps > 0; string from = null; Stats s = live ? last : Before(out from); bool off = config.Overlay == 0; dragged.Opacity = real.Opacity = off ? .35 : 1;
+            using (System.Drawing.Bitmap b = Overlay.Draw(config, s, 1)) { dragged.Source = real.Source = Picture(b); dragged.Width = b.Width * StageWide / 1920; dragged.Height = b.Height * StageWide / 1920; } Position(); stageNote.Text = off ? "Está desligado. Escolha um modelo para ligar." : live ? "Tamanho real, com os números de agora." : from == null ? "Tamanho real. Sem nenhuma partida guardada, só aparece o que dá para medir agora." : "Tamanho real, com os números da sua última partida: " + from + ".";
+        }
+        /// The last match that was measured, second by second, as if it were still going. Nothing here is invented: without a match only the readings of now show.
+        Stats Before(out string from)
+        {
+            Session q = book.Sessions.Find(delegate(Session x) { List<Moment> l; return x.Fps > 0 && book.Moments.TryGetValue(x.Id ?? "", out l) && l.Count > 12; }); Stats s; if (q == null) { from = null; s = Stats.Parse(last.Json()); s.Say = s.SayMore = null; return s; }
+            from = q.Title(); List<Moment> m = book.Moments[q.Id]; Moment end = m.FindLast(delegate(Moment x) { return x.Fps > 0; }); if (end == null) end = m[m.Count - 1]; s = end.ToStats(); s.Name = q.Name; s.Key = q.Game; s.Part = q.Part; s.Played = q.Seconds; s.Ceiling = last.Ceiling; s.TotalGb = last.TotalGb; s.VideoTotal = last.VideoTotal; s.VideoUsed = end.Video; s.Core = end.Core; s.CpuUse = end.CpuUse; s.Stutters = end.Stutters; s.Worst = end.Worst; List<int> u = new List<int>(), p = new List<int>(); foreach (Moment x in m.GetRange(Math.Max(0, m.Count - 120), Math.Min(120, m.Count))) if (x.Fps > 0) { u.Add((int)(10000 / x.Fps)); p.Add((int)(Math.Max(1000 / x.Fps, x.Worst) * 10)); } s.Usual = u.ToArray(); s.Peaks = p.ToArray();
+            string who = q.Limit(); s.Say = who == "gpu" ? "A placa segurou esta partida" : who == "cpu" ? "O processador segurou esta partida" : who == "lock" ? "Presa em " + q.LockedAt + " FPS" : "Ninguém segurou sozinho"; s.SayMore = "Média de " + q.Fps.ToString("0") + " FPS, 1% mais lentos em " + q.Low.ToString("0") + "."; s.SayKind = 1; return s;
         }
         void Position() { double gap = H.Edge * StageWide / 1920; Canvas.SetLeft(dragged, gap + (StageWide - 2 * gap - dragged.Width) * H.X / 100); Canvas.SetTop(dragged, gap + (StageHigh - 2 * gap - dragged.Height) * H.Y / 100); }
     }
