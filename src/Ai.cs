@@ -30,7 +30,7 @@ namespace Cerne
         internal static Func<string, string, int, string> Send = Post; internal static string Fake;
 
         // ---- the key
-        public static void Use(string folder) { file = Path.Combine(folder, KeyName); Thinker.Look(folder); Past.Folder = Drawer.Folder = folder; }
+        public static void Use(string folder) { file = Path.Combine(folder, KeyName); Thinker.Look(folder); Plugs.Look(folder); Past.Folder = Drawer.Folder = folder; }
         static string Key()
         {
             if (Fake != null) return Fake; if (file == null) return null; try { if (!File.Exists(file)) return key = null; DateTime t = File.GetLastWriteTimeUtc(file); if (key == null || t != stamp) { key = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(file), null, DataProtectionScope.CurrentUser)); stamp = t; } return key; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (CryptographicException) { return null; }
@@ -196,7 +196,7 @@ namespace Cerne
             List<int> mine = Recall.Find(request, d.Memories.ConvertAll(delegate(Jot j) { return j.Text; })); for (int i = d.Memories.Count - 1; i >= 0 && mine.Count < 12; i--) if (!mine.Contains(i)) mine.Add(i); if (mine.Count > 12) mine.RemoveRange(12, mine.Count - 12); if (mine.Count > 0) { s.Append("\n\nO que você sabe:"); foreach (int i in mine) s.Append("\n- " + d.Memories[i].Text); }
             if (!string.IsNullOrEmpty(heard)) s.Append("\n\nConversa ouvida por perto nos últimos minutos (pode ter erros; use só se o pedido se referir a ela): " + Tail(heard, 1500));
             List<object> input = new List<object>(); int from = d.Talk.Count; DateTime last = a.Now; while (from > 0 && d.Talk.Count - from < (save ? 4 : Turns)) { DateTime t = Store.Time(d.Talk[from - 1].Time); if ((last - t).TotalMinutes > 10) break; last = t; from--; } for (int i = from; i < d.Talk.Count; i++) input.Add(d.Talk[i].Mine ? Map("type", "user_input", "content", Head(d.Talk[i].Text, 700)) : Map("type", "model_output", "content", new object[] { Map("type", "text", "text", Head(d.Talk[i].Text, 700)) })); while (input.Count > 0 && Get(input[0], "type") as string != "user_input") input.RemoveAt(0); input.Add(Map("type", "user_input", "content", Head(request, 700)));
-            Kit kit = new Kit(a, request); int rounds = save ? 3 : 5, hard = Talk.Words(request).Count; string level = save || hard < 6 ? "minimal" : "low"; string said = Work(s.ToString(), input, kit, rounds, level, words + 15, step); return said + Fact.List(kit.Sources, 4);
+            Kit kit = new Kit(a, request); int rounds = save ? 3 : 5, hard = Talk.Words(request).Count; string level = save || hard < 6 ? "minimal" : "low"; string said = Work(s.ToString(), input, kit, rounds, level, words + 15, step); return kit.Waiting ?? said + Fact.List(kit.Sources, 4);
         }
         /// Talks to the AI until it stops asking for tools. Used by the conversation, by the parts of a big request and by the goals.
         internal static string Work(string system, List<object> input, Kit kit, int rounds, string level, int words, Action<string> step)
@@ -207,9 +207,9 @@ namespace Cerne
                 if (calls.Count == 0) { string t = Said(r); if (t == "") { if (kit.Done.Count > 0) return string.Join(" ", kit.Done.ToArray()); throw new AiError(-2); } return Trim(t, words); }
                 if (step != null) step(Kit.Label(Get(calls[0], "name") as string)); string[] got = new string[calls.Count]; string[] stop = new string[calls.Count]; for (int i = 0; i < calls.Count; i++) stop[i] = kit.Loop(Get(calls[i], "name") as string, Get(calls[i], "arguments") as Dictionary<string, object>);
                 using (CountdownEvent all = new CountdownEvent(calls.Count)) { for (int i = 0; i < calls.Count; i++) { int n = i; ThreadPool.QueueUserWorkItem(delegate { try { got[n] = stop[n] ?? kit.Run(Get(calls[n], "name") as string, Get(calls[n], "arguments") as Dictionary<string, object> ?? Map()); } catch (Exception e) { got[n] = e is AiError ? ((AiError)e).Say : "Não deu certo."; } finally { all.Signal(); } }); } all.Wait(); }
-                for (int i = 0; i < calls.Count; i++) { string g = (got[i] ?? "").Trim(); if (g.Length > (Get(calls[i], "name") as string == "dividir_em_partes" ? 6000 : 2200)) g = g.Substring(0, 1650) + " … " + g.Substring(g.Length - 500); input.Add(Map("type", "function_result", "name", Get(calls[i], "name"), "call_id", Get(calls[i], "id"), "result", new object[] { Map("type", "text", "text", g) })); }
+                for (int i = 0; i < calls.Count; i++) { string g = (got[i] ?? "").Trim(); if (g.Length > (Get(calls[i], "name") as string == "dividir_em_partes" ? 6000 : 2200)) g = g.Substring(0, 1650) + " … " + g.Substring(g.Length - 500); input.Add(Map("type", "function_result", "name", Get(calls[i], "name"), "call_id", Get(calls[i], "id"), "result", new object[] { Map("type", "text", "text", g) })); } if (kit.Waiting != null) return kit.Waiting;
             }
-            if (kit.Done.Count > 0) return string.Join(" ", kit.Done.ToArray()); throw new AiError(-2);
+            if (kit.Waiting != null) return kit.Waiting; if (kit.Done.Count > 0) return string.Join(" ", kit.Done.ToArray()); throw new AiError(-2);
         }
         /// A helper that does one thing by itself, with nobody to ask. What it read stays in the kit, for others to check.
         internal static string Help(string task, Kit kit, DateTime now, int words)

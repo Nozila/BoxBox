@@ -158,10 +158,7 @@ namespace Cerne
         static Process Start(string model) { try { return Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--motor " + model) { UseShellExecute = false, CreateNoWindow = true }); } catch (System.ComponentModel.Win32Exception) { return null; } }
 
         // ---- the process that takes care of it
-        [StructLayout(LayoutKind.Sequential)] struct Limits { public long A, B; public uint Flags; public UIntPtr C, D; public uint E; public UIntPtr F; public uint G, H; public ulong I, J, K, L, M, N; public UIntPtr O, P, Q, R; }
-        [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr security, string name); [DllImport("kernel32")] static extern bool SetInformationJobObject(IntPtr job, int kind, ref Limits l, uint size); [DllImport("kernel32")] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
-        /// Whatever is put in this job ends when our process ends, however it ends.
-        internal static bool Bind(Process p) { if (job == IntPtr.Zero) { job = CreateJobObject(IntPtr.Zero, null); Limits l = new Limits(); l.Flags = 0x2000; if (!SetInformationJobObject(job, 9, ref l, (uint)Marshal.SizeOf(typeof(Limits)))) return false; } return AssignProcessToJobObject(job, p.Handle); } static IntPtr job;
+        static readonly Leash leash = new Leash();
         /// line: the command of the engine for a port, null when what it needs is not here. stay: may it go on with a game open?
         internal int Run(string model, Func<int, string> line, Func<bool> stay, string missing)
         {
@@ -170,7 +167,7 @@ namespace Cerne
                 if (!first) return 0; V.Write(0, Process.GetCurrentProcess().Id); V.Write(16, Loading); Touch(); if (line == null) { Text(224, 700, missing); V.Write(16, Failed); return 1; }
                 TcpListener free = new TcpListener(IPAddress.Loopback, 0); free.Start(); int port = ((IPEndPoint)free.LocalEndpoint).Port; free.Stop(); byte[] k = new byte[24]; using (RNGCryptoServiceProvider r = new RNGCryptoServiceProvider()) r.GetBytes(k); string key = BitConverter.ToString(k).Replace("-", ""); V.Write(4, port); Text(32, 64, key); Text(96, 128, model); Queue<string> last = new Queue<string>(); Process p; string exe = Path.GetFullPath(Motor.Exe); try
                 {
-                    ProcessStartInfo i = new ProcessStartInfo(exe, line(port)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true, WorkingDirectory = Path.GetDirectoryName(exe) }; i.EnvironmentVariables["LLAMA_API_KEY"] = key; p = Process.Start(i); Bind(p); DataReceivedEventHandler h = delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (last) { last.Enqueue(e.Data); if (last.Count > 40) last.Dequeue(); } }; p.ErrorDataReceived += h; p.OutputDataReceived += h; p.BeginErrorReadLine(); p.BeginOutputReadLine(); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
+                    ProcessStartInfo i = new ProcessStartInfo(exe, line(port)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true, WorkingDirectory = Path.GetDirectoryName(exe) }; i.EnvironmentVariables["LLAMA_API_KEY"] = key; p = Process.Start(i); leash.Hold(p); DataReceivedEventHandler h = delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (last) { last.Enqueue(e.Data); if (last.Count > 40) last.Dequeue(); } }; p.ErrorDataReceived += h; p.OutputDataReceived += h; p.BeginErrorReadLine(); p.BeginOutputReadLine(); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
                 }
                 catch (System.ComponentModel.Win32Exception e) { Text(224, 700, "O Windows ou o antivírus não deixou abrir o motor (" + e.Message + ")."); V.Write(16, Failed); return 1; }
                 bool up = false; int turn = 0; try

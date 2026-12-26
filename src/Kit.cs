@@ -20,7 +20,15 @@ namespace Cerne
         /// Everything the tools brought, for whoever checks the work.
         public string Read { get { lock (read) return read.ToString(); } }
         /// A piece cannot be cut again, nor leave work for later.
-        public object[] Tools { get { return part ? Array.FindAll(Declared, delegate(object t) { string n = Ai.Get(t, "name") as string; return n != "dividir_em_partes" && n != "criar_meta" && n != "agendar_tarefa" && n != "usar_computador"; }) : Declared; } }
+        public object[] Tools { get { return part ? Join(Array.FindAll(Declared, delegate(object t) { string n = Ai.Get(t, "name") as string; return n != "dividir_em_partes" && n != "criar_meta" && n != "agendar_tarefa" && n != "usar_computador"; }), Plugs.Tools) : Join(Declared, Plugs.Tools); } } static object[] Join(object[] a, object[] b) { if (b.Length == 0) return a; List<object> l = new List<object>(a); l.AddRange(b); return l.ToArray(); }
+        /// What is waiting for a yes, in the words the user must see. null when nothing is.
+        public string Waiting;
+        /// Tools of others run by themselves only when the user set them free, and not even then if something read just now could be carried out, or could have asked for it.
+        string Outer(Plug p, Gift g, Dictionary<string, object> args)
+        {
+            if (!g.Free || closed || outside && !g.Reads) { if (a.Alone || part) return "Essa ferramenta precisa de um sim da pessoa, e não há ninguém agora. Continue sem ela e diga isso."; lock (Done) { if (Waiting != null) return "Já há um pedido esperando a resposta da pessoa. Um de cada vez."; Waiting = Plugs.Tell(p, g, args); } string data = Ai.Js().Serialize(args); a.Edit(delegate(Diary d) { Wish w = new Wish(); w.Plug = p.Id; w.Tool = g.Name; w.Data = data; w.Time = Store.Stamp(a.Now); d.Wish = w; d.Dirty = true; }); return "Esperando o sim da pessoa. Ela já vai ver a pergunta com os dados exatos; não faça mais nada."; }
+            outside = true; return Plugs.Call(p, g.Name, args);
+        }
         /// Does up to four pieces at the same time, each one with its own notes. If any of them read a page or a file, it counts as if this one had read it.
         string Split(string list)
         {
@@ -79,7 +87,7 @@ namespace Cerne
         }
         public static string Label(string tool)
         {
-            switch (tool) { case "buscar_na_web": return "Buscando na web…"; case "ler_pagina": return "Lendo a página…"; case "clima": return "Olhando o tempo…"; case "cotacao": return "Vendo a cotação…"; case "importar_receita": return "Pegando a receita…"; case "dividir_em_partes": return "Fazendo as partes ao mesmo tempo…"; case "arquivos": case "ler_arquivo": return "Olhando seus arquivos…"; case "computador": case "tempo_de_jogo": return "Olhando o computador…"; case "ver_agenda": case "procurar_na_agenda": case "criar_compromisso": return "Olhando a agenda…"; default: return "Um instante…"; }
+            switch (tool) { case "buscar_na_web": return "Buscando na web…"; case "ler_pagina": return "Lendo a página…"; case "clima": return "Olhando o tempo…"; case "cotacao": return "Vendo a cotação…"; case "importar_receita": return "Pegando a receita…"; case "dividir_em_partes": return "Fazendo as partes ao mesmo tempo…"; case "arquivos": case "ler_arquivo": return "Olhando seus arquivos…"; case "computador": case "tempo_de_jogo": return "Olhando o computador…"; case "ver_agenda": case "procurar_na_agenda": case "criar_compromisso": return "Olhando a agenda…"; default: Plug p; Gift g; return tool == "usar_ferramenta" || tool == "procurar_ferramenta" ? "Procurando nas suas conexões…" : tool != null && tool.StartsWith(Plugs.Mark) && Plugs.Find(tool, out p, out g) ? "Consultando " + p.Name + "…" : "Um instante…"; }
         }
         /// Stops the model from going around in circles. null when the call may go ahead.
         public string Loop(string name, Dictionary<string, object> args)
@@ -96,13 +104,14 @@ namespace Cerne
         /// The same as typing the sentence. act: something was changed.
         string Say(string sentence, bool act)
         {
-            Reply r = null; a.Edit(delegate(Diary d) { r = Brain.Rules(sentence, d, a); }); if (r == null) return "Não entendi esse pedido."; if (r.Change != null && a.Apply != null) a.Apply(r.Change); if (r.Command > 0 && a.Command != null) a.Command(r.Command); string s = r.Later == null ? r.Text : r.Later(); return act ? Did(s) : s;
+            if (Regex.IsMatch(Talk.Plain(sentence).Trim(), @"^(?:sim|pode)\b")) return "Só a pessoa pode dizer isso."; Reply r = null; a.Edit(delegate(Diary d) { r = Brain.Rules(sentence, d, a); }); if (r == null) return "Não entendi esse pedido."; if (r.Change != null && a.Apply != null) a.Apply(r.Change); if (r.Command > 0 && a.Command != null) a.Command(r.Command); string s = r.Later == null ? r.Text : r.Later(); return act ? Did(s) : s;
         }
         string Edit(Func<Diary, string> change) { string s = ""; a.Edit(delegate(Diary d) { s = change(d); d.Dirty = true; }); return Did(s); }
 
         public string Run(string name, Dictionary<string, object> g) { string s = Do(name, g); if (name != "dividir_em_partes") lock (read) if (read.Length < 60000) read.Append(name).Append(": ").Append(s).Append("\n\n"); return s; }
         string Do(string name, Dictionary<string, object> g)
         {
+            if (name == "procurar_ferramenta") return Plugs.Seek(S(g, "termo")); Plug plug; Gift gift; if (name == "usar_ferramenta") { name = S(g, "nome"); Dictionary<string, object> inner = null; try { inner = S(g, "dados") == "" ? Ai.Map() : Ai.Js().DeserializeObject(S(g, "dados")) as Dictionary<string, object>; } catch (ArgumentException) { } catch (InvalidOperationException) { } if (inner == null) return "Os dados precisam ser um objeto JSON."; g = inner; if (!name.StartsWith(Plugs.Mark)) return "Use o nome exato que procurar_ferramenta devolveu."; } if (name.StartsWith(Plugs.Mark)) return Plugs.Find(name, out plug, out gift) ? Outer(plug, gift, g) : "Essa ferramenta não existe.";
             DateTime now = a.Now; string t; int n; DateTime? when; bool timed; switch (name)
             {
                 case "buscar_na_web": if (closed && S(g, "pergunta").Length > 160) return "Depois de ler um arquivo da pessoa, a busca só aceita perguntas curtas."; try { List<string[]> src; string got = Ai.Search(S(g, "pergunta") == "" ? request : S(g, "pergunta"), now, out src); lock (Sources) foreach (string[] x in src) if (!Sources.Exists(delegate(string[] y) { return y[0] == x[0]; })) Sources.Add(x); foreach (string[] x in src) if (got.Length < 1500) got += "\n" + x[0] + " " + x[1]; return got == "" ? "Sem resultado." : got; } catch (AiError e) { return e.Code == 0 || e.Code == -3 ? e.Say : "A busca do Google não está liberada nesta chave. Responda com o que você sabe, dizendo que não pôde confirmar."; }
