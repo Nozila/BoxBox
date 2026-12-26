@@ -45,7 +45,7 @@ namespace Cerne
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -203,7 +203,7 @@ namespace Cerne
         {
             if (quitting) return; bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try
             {
-                List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
+                List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Chores.Count > 0) Work_(where, news.Chores, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
                 if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; Tell(Short(string.Join("\n", say.ToArray()))); if (news.Aloud) Aloud(); else System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
             }
             catch (IOException) { wait = 5; } catch (UnauthorizedAccessException) { wait = 60; }
@@ -226,6 +226,22 @@ namespace Cerne
             Around a = new Around(); a.Stats = latest ?? new Stats(); a.Config = config; a.Now = DateTime.Now; a.Read = delegate { return Diary.Load(where); }; a.Edit = delegate(Action<Diary> c) { bool ok; Diary.Edit(where, c, out ok); }; string folder = Path.GetDirectoryName(file); ThreadPool.QueueUserWorkItem(delegate
             {
                 string s; try { Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); s = Brain.Brief(a); a.Edit(delegate(Diary d) { d.Heard(false, s, DateTime.Now); }); } catch (Exception) { return; } ui.Post(delegate { if (quitting) return; Over(s, DateTime.Now); if (!monitor.InGame) Tell(Short(s)); if (aloud) Aloud(); }, null);
+            });
+        }
+        /// Does the tasks whose time has come, one after the other, out of the way of the rest. What needs the screen goes to the agent.
+        void Work_(string where, List<Chore> l, bool aloud)
+        {
+            Around a = new Around(); a.Stats = latest ?? new Stats(); a.Config = config; a.Now = DateTime.Now; a.Read = delegate { return Diary.Load(where); }; a.Edit = delegate(Action<Diary> c) { bool ok; Diary.Edit(where, c, out ok); }; a.Apply = delegate(Action<Config> c) { ui.Post(delegate { if (quitting) return; config = link.Read(); c(config); Mine(); }, null); }; a.Command = delegate(int c) { ui.Post(delegate { if (!quitting) link.Command = c; }, null); }; bool playing = monitor.InGame; string folder = Path.GetDirectoryName(file); ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(folder, "jogos.json")) ?? a.Games; foreach (Chore x in l)
+                    {
+                        Chore c = x; a.Now = DateTime.Now; Chore.Outcome o = c.Run(a, playing || Reach.Busy); a.Edit(delegate(Diary d) { c.Settle(d); if (o.Say != null) d.Heard(false, o.Say, DateTime.Now); if (o.Act != null) d.Heard(false, "Hora da tarefa: " + Talk.Lower(c.Text) + ".", DateTime.Now); }); if (o.Act != null) { Reach.Ask(o.Act); Thread.Sleep(1500); for (int i = 0; i < 300 && Reach.Busy && !quitting; i++) Thread.Sleep(1000); }
+                        string say = o.Say; if (say != null) ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
+                    }
+                }
+                catch (IOException) { } catch (UnauthorizedAccessException) { } ui.Post(delegate { if (!quitting) Ring(); }, null);
             });
         }
         /// A reminder appears over the game even with the overlay off or without warnings, and only while it is being said.

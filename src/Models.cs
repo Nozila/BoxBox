@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+
+namespace Cerne
+{
+    /// Somebody who makes the AI. Gemini is spoken to in its own form; everyone else in the form that OpenAI started and the
+    /// others copied, which is also the one of the programs that run a model on this computer.
+    public sealed class Maker
+    {
+        public readonly string Id, Name, Home, Keys, About; public readonly bool Local; Maker(string id, string name, string home, string keys, bool local, string about) { Id = id; Name = name; Home = home; Keys = keys; Local = local; About = about; }
+        public static readonly Maker[] All = {
+            new Maker("gemini", "Google Gemini", null, "https://aistudio.google.com/apikey", false, "Tem chave gratuita, busca na web e voz natural."),
+            new Maker("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/", "https://openrouter.ai/keys", false, "Uma chave só para modelos de várias empresas."),
+            new Maker("openai", "OpenAI", "https://api.openai.com/v1/", "https://platform.openai.com/api-keys", false, "Os modelos do ChatGPT, cobrados por uso."),
+            new Maker("groq", "Groq", "https://api.groq.com/openai/v1/", "https://console.groq.com/keys", false, "Modelos abertos com resposta muito rápida."),
+            new Maker("ollama", "Ollama, neste computador", "http://localhost:11434/v1/", null, true, "Nada sai do computador. Usa a placa de vídeo enquanto responde."),
+            new Maker("lmstudio", "LM Studio, neste computador", "http://localhost:1234/v1/", null, true, "Nada sai do computador. Ligue o servidor local no LM Studio."),
+            new Maker("other", "Outro endereço", "", null, false, "Qualquer serviço que fale o formato da OpenAI.") };
+        public static Maker Get(string id) { return Array.Find(All, delegate(Maker m) { return m.Id == id; }) ?? All[0]; }
+    }
+
+    /// Which AI the user chose, and the one that takes over when it fails. The keys are in files of their own, encrypted.
+    public sealed class Thinker
+    {
+        public const string File_ = "ia.json"; public string Use { get; set; } public string Spare { get; set; } public string Address { get; set; } public Dictionary<string, string> Models { get; set; }
+        public Thinker() { Repair(); }
+        void Repair() { Use = Maker.Get(Use).Id; if (Spare != null && (Spare == Use || Maker.Get(Spare).Id != Spare)) Spare = null; if (Models == null) Models = new Dictionary<string, string>(); }
+        public string Model(string id) { string m; return Models.TryGetValue(id, out m) && !string.IsNullOrEmpty(m) ? m : null; }
+        static string folder; static Thinker now; static DateTime stamp; static readonly object gate = new object();
+        public static void Look(string where) { lock (gate) { folder = where; now = null; } }
+        public static Thinker Now
+        {
+            get { lock (gate) { if (folder == null) return now ?? (now = new Thinker()); string f = Path.Combine(folder, File_); try { DateTime t = File.Exists(f) ? File.GetLastWriteTimeUtc(f) : DateTime.MinValue; if (now != null && t == stamp) return now; Thinker c = t == DateTime.MinValue ? new Thinker() : new JavaScriptSerializer().Deserialize<Thinker>(File.ReadAllText(f)) ?? new Thinker(); c.Repair(); now = c; stamp = t; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return now ?? (now = new Thinker()); } }
+        }
+        public static bool Edit(Action<Thinker> change) { Thinker c = new JavaScriptSerializer().Deserialize<Thinker>(new JavaScriptSerializer().Serialize(Now)); change(c); c.Repair(); lock (gate) { if (folder == null) { now = c; return true; } bool ok = Store.Write(Path.Combine(folder, File_), new JavaScriptSerializer().Serialize(c)); now = null; return ok; } }
+
+        // ---- the keys of the others; the one of Gemini is with Ai
+        static string KeyFile(string id) { return folder == null ? null : Path.Combine(folder, "chave-" + id + ".dat"); }
+        public static string Key(string id) { string f = KeyFile(id); if (f == null) return null; try { return File.Exists(f) ? Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(f), null, DataProtectionScope.CurrentUser)) : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (CryptographicException) { return null; } }
+        public static bool Keep(string id, string value) { if (id == "gemini") return Ai.Keep(value); string f = KeyFile(id); if (f == null) return false; try { value = (value ?? "").Trim(); if (value == "") File.Delete(f); else File.WriteAllBytes(f, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
+        public static bool Has(string id) { string f = id == "gemini" ? folder == null ? null : Path.Combine(folder, Ai.KeyName) : KeyFile(id); return f != null && File.Exists(f); }
+        /// Can this one answer now? A local one needs no key, only a model.
+        public bool Able(string id) { Maker m = Maker.Get(id); return m.Id == "gemini" ? Ai.Google : Model(id) != null && (m.Local || (id == "other" ? Allowed(Address) : Has(id))); }
+        /// Without encryption only to this computer or to the home network: a key would travel in the open.
+        public static bool Allowed(string address)
+        {
+            Uri u; if (!Uri.TryCreate(address ?? "", UriKind.Absolute, out u)) return false; if (u.Scheme == "https") return true; if (u.Scheme != "http") return false; if (u.IsLoopback) return true; IPAddress i; return IPAddress.TryParse(u.DnsSafeHost, out i) && !Web.Public(i);
+        }
+        public string Home(string id) { string h = id == "other" ? Address ?? "" : Maker.Get(id).Home; return h.EndsWith("/") ? h : h + "/"; }
+    }
+
+    /// The conversation with every AI that is not Gemini. What comes in and out is in the form the rest of the program already
+    /// uses, so everything the assistant and the agent do works with any of them.
+    static class Other
+    {
+        /// Replaced by the tests: the whole address where the current maker answers.
+        internal static string Fake;
+        static HttpWebRequest Open(string id, string path, int ms)
+        {
+            Thinker c = Thinker.Now; string home = Fake ?? c.Home(id); if (Fake == null && id == "other" && !Thinker.Allowed(home)) throw new AiError(-4); ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q; try { q = (HttpWebRequest)WebRequest.Create(home + path); } catch (UriFormatException) { throw new AiError(-4); } catch (NotSupportedException) { throw new AiError(-4); }
+            q.Timeout = q.ReadWriteTimeout = ms; q.UserAgent = "Mozilla/5.0"; q.AllowAutoRedirect = false; q.Proxy = Maker.Get(id).Local ? null : q.Proxy; q.ServicePoint.Expect100Continue = false; q.ServicePoint.UseNagleAlgorithm = false; string k = Thinker.Key(id); if (!string.IsNullOrEmpty(k)) q.Headers["Authorization"] = "Bearer " + k; else if (!Maker.Get(id).Local && id != "other") throw new AiError(-1); return q;
+        }
+        static AiError Wrong(WebException e) { HttpWebResponse r = e.Response as HttpWebResponse; if (r == null) return new AiError(e.Status == WebExceptionStatus.Timeout ? -3 : 0); int c = (int)r.StatusCode; r.Close(); return new AiError(c); }
+        static string Send(string id, string path, string body, int ms)
+        {
+            HttpWebRequest q = Open(id, path, ms); try { if (body != null) { q.Method = "POST"; q.ContentType = "application/json"; byte[] b = Encoding.UTF8.GetBytes(body); q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return t.ReadToEnd(); } catch (WebException e) { throw Wrong(e); } catch (IOException) { throw new AiError(0); }
+        }
+        /// The models this one offers, as it lists them. Nothing here is written by hand, so a new model appears by itself.
+        public static List<string> Offered(string id, int ms)
+        {
+            List<string> l = new List<string>(); Dictionary<string, object> r; try { r = Ai.Js().DeserializeObject(Send(id, "models", null, ms)) as Dictionary<string, object>; } catch (ArgumentException) { throw new AiError(-2); } catch (InvalidOperationException) { throw new AiError(-2); } foreach (object m in Ai.List(Ai.Get(r, "data"))) { string n = Ai.Get(m, "id") as string; if (n != null && !Regex.IsMatch(n, "embed|whisper|tts|dall-e|image|moderation|rerank|transcribe|realtime|guard", RegexOptions.IgnoreCase)) l.Add(n); } l.Sort(StringComparer.OrdinalIgnoreCase); return l;
+        }
+
+        // ---- from the form of the program to theirs
+        static object Part(object p) { return Ai.Get(p, "type") as string == "image" ? Ai.Map("type", "image_url", "image_url", Ai.Map("url", "data:" + Ai.Get(p, "mime_type") + ";base64," + Ai.Get(p, "data"))) : (object)Ai.Map("type", "text", "text", Ai.Get(p, "text")); }
+        static string Text(object content) { string s = content as string; if (s != null) return s; StringBuilder b = new StringBuilder(); foreach (object p in Ai.List(content)) b.Append(Ai.Get(p, "text") as string); return b.ToString(); }
+        internal static List<object> Messages(string system, object input)
+        {
+            List<object> l = new List<object>(); if (system != null) l.Add(Ai.Map("role", "system", "content", system)); if (input is string) { l.Add(Ai.Map("role", "user", "content", input)); return l; } List<object> parts = new List<object>(), calls = null; foreach (object x in Ai.List(input))
+            {
+                string kind = Ai.Get(x, "type") as string; if (kind != "function_call") calls = null; if (kind == "text" || kind == "image") parts.Add(Part(x)); else if (kind == "user_input") l.Add(Ai.Map("role", "user", "content", Text(Ai.Get(x, "content")))); else if (kind == "model_output") { string t = Text(Ai.Get(x, "content")); if (t != "") l.Add(Ai.Map("role", "assistant", "content", t)); }
+                else if (kind == "function_call") { if (calls == null) { calls = new List<object>(); l.Add(Ai.Map("role", "assistant", "content", null, "tool_calls", calls)); } calls.Add(Ai.Map("id", Ai.Get(x, "id"), "type", "function", "function", Ai.Map("name", Ai.Get(x, "name"), "arguments", Ai.Js().Serialize(Ai.Get(x, "arguments") ?? Ai.Map())))); } else if (kind == "function_result") l.Add(Ai.Map("role", "tool", "tool_call_id", Ai.Get(x, "call_id"), "content", Text(Ai.Get(x, "result"))));
+            }
+            if (parts.Count > 0) l.Add(Ai.Map("role", "user", "content", parts.Exists(delegate(object p) { return Ai.Get(p, "type") as string != "text"; }) ? (object)parts : Text(parts.ToArray()))); return l;
+        }
+        static Dictionary<string, object> Body(string id, string system, object input, int most, bool stream)
+        {
+            Dictionary<string, object> b = Ai.Map("model", Thinker.Now.Model(id), "messages", Messages(system, input)); if (stream) b["stream"] = true; if (most > 0) b[id == "openai" ? "max_completion_tokens" : "max_tokens"] = most + 2500; return b; // those that think before answering spend part of it on that
+        }
+        public static Dictionary<string, object> Call(string id, string system, object input, object tools, object format, int most, int ms)
+        {
+            if (Thinker.Now.Model(id) == null) throw new AiError(-5); foreach (object t in Ai.List(tools)) if (Ai.Get(t, "type") as string == "google_search") throw new AiError(403); bool plain = false; while (true)
+            {
+                Dictionary<string, object> b = Body(id, system, input, most, false); object shape = Ai.Get(format, "schema"); if (tools != null) { List<object> l = new List<object>(); foreach (object t in Ai.List(tools)) l.Add(Ai.Map("type", "function", "function", Ai.Map("name", Ai.Get(t, "name"), "description", Ai.Get(t, "description"), "parameters", Ai.Get(t, "parameters")))); b["tools"] = l; }
+                if (shape != null) if (!plain) b["response_format"] = Ai.Map("type", "json_schema", "json_schema", Ai.Map("name", "resposta", "schema", shape)); else b["messages"] = Messages(system + "\nResponda só com um objeto JSON que siga este esquema, sem mais nada: " + Ai.Js().Serialize(shape), input);
+                try { return Steps(Send(id, "chat/completions", Ai.Js().Serialize(b), Maker.Get(id).Local ? Math.Max(ms * 4, 60000) : ms)); } catch (AiError e) { if (e.Code != 400 && e.Code != 422 || shape == null || plain) throw; plain = true; } // not all of them know how to follow a form
+            }
+        }
+        internal static string Clean(string s) { return Regex.Replace(s ?? "", "<think>.*?(?:</think>|$)", "", RegexOptions.Singleline).Trim(); }
+        /// Their answer, put in the form of the program.
+        internal static Dictionary<string, object> Steps(string json)
+        {
+            object r; try { r = Ai.Js().DeserializeObject(json); } catch (ArgumentException) { throw new AiError(-2); } catch (InvalidOperationException) { throw new AiError(-2); } object[] c = Ai.List(Ai.Get(r, "choices")); if (c.Length == 0) throw new AiError(-2); object m = Ai.Get(c[0], "message"); List<object> steps = new List<object>(); string t = Clean(Ai.Get(m, "content") as string); if (t != "") steps.Add(Ai.Map("type", "model_output", "content", new object[] { Ai.Map("type", "text", "text", t) }));
+            foreach (object x in Ai.List(Ai.Get(m, "tool_calls"))) { object f = Ai.Get(x, "function"), g = Ai.Get(f, "arguments"); string s = g as string; if (s != null) try { g = Ai.Js().DeserializeObject(s); } catch (ArgumentException) { g = null; } catch (InvalidOperationException) { g = null; } steps.Add(Ai.Map("type", "function_call", "id", Ai.Get(x, "id") ?? "c" + steps.Count, "name", Ai.Get(f, "name"), "arguments", g as Dictionary<string, object> ?? Ai.Map())); } if (steps.Count == 0) throw new AiError(-2); return Ai.Map("steps", steps.ToArray());
+        }
+        /// Line by line, for the agent to act while the rest is still being written.
+        public static bool Stream(string id, string system, List<object> input, Action<string> line, Func<bool> stop)
+        {
+            if (Thinker.Now.Model(id) == null) throw new AiError(-5); HttpWebRequest q = Open(id, "chat/completions", Maker.Get(id).Local ? 90000 : 20000); try
+            {
+                q.Method = "POST"; q.ContentType = "application/json"; byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(Body(id, system, input.ToArray(), 1500, true))); q.ContentLength = b.Length; using (Stream w = q.GetRequestStream()) w.Write(b, 0, b.Length);
+                using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { bool deep = false; Ai.Lines l = new Ai.Lines(delegate(string x) { if (x.Contains("<think>")) deep = true; if (!deep) line(x); if (x.Contains("</think>")) { deep = false; x = x.Substring(x.IndexOf("</think>") + 8).Trim(); if (x != "") line(x); } }); string s; while ((s = t.ReadLine()) != null) { if (stop()) { q.Abort(); return false; } if (!s.StartsWith("data:")) continue; s = s.Substring(5).Trim(); if (s == "[DONE]") break; object d; try { d = Ai.Js().DeserializeObject(s); } catch (ArgumentException) { continue; } catch (InvalidOperationException) { continue; } if (Ai.Get(d, "error") != null) throw new AiError(500); object[] c = Ai.List(Ai.Get(d, "choices")); if (c.Length > 0) l.Put(Ai.Get(Ai.Get(c[0], "delta"), "content") as string); } l.End(); return true; }
+            }
+            catch (WebException e) { if (stop()) return false; throw Wrong(e); } catch (IOException) { if (stop()) return false; throw new AiError(0); }
+        }
+    }
+}

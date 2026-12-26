@@ -52,7 +52,7 @@ namespace Cerne
 
         void TalkPage_()
         {
-            Learned_(); string key = page + routinesFor + dayReply + config.Agent.Key + HasKey + diary.Json() + (events == null ? 0 : events.Count) + pending + talkTrouble + showGone + worn + dark + Moment_.Day + "." + (diary.Alarms.Count == 0 ? 0 : Moment_.Minute) + (diary.Alarms.Exists(delegate(Alarm x) { return x.Kind == "timer"; }) ? Moment_.Second : 0); if (key == shownTalk) return; shownTalk = key; Conversation(); Kept_(); TextBlock trouble = Get<TextBlock>("TalkTrouble"); trouble.Text = talkTrouble ?? ""; trouble.Visibility = If(talkTrouble != null);
+            Learned_(); string key = page + taskNote + movedAt.Ticks + routinesFor + dayReply + config.Agent.Key + HasKey + diary.Json() + (events == null ? 0 : events.Count) + pending + talkTrouble + showGone + worn + dark + Moment_.Day + "." + (diary.Alarms.Count == 0 ? 0 : Moment_.Minute) + (diary.Alarms.Exists(delegate(Alarm x) { return x.Kind == "timer"; }) ? Moment_.Second : 0); if (key == shownTalk) return; shownTalk = key; Conversation(); Kept_(); TextBlock trouble = Get<TextBlock>("TalkTrouble"); trouble.Text = talkTrouble ?? ""; trouble.Visibility = If(talkTrouble != null);
         }
         void Conversation()
         {
@@ -79,7 +79,7 @@ namespace Cerne
         // ---- what is kept
         void Kept_()
         {
-            if (page == "day") { Day_(); return; } StackPanel to = Get<StackPanel>("TalkKept"); to.Children.Clear(); SideCards(to); if (!config.Has("day")) DayCards(to, Moment_, new List<string[]>());
+            if (page == "day") { Day_(); return; } if (page == "tasks") { Tasks_(); return; } StackPanel to = Get<StackPanel>("TalkKept"); to.Children.Clear(); SideCards(to); if (!config.Has("day")) DayCards(to, Moment_, new List<string[]>());
             Jots(to, "O que eu sei de você", diary.Memories, delegate(Diary d) { return d.Memories; }); if (diary.Memories.Count == 0) Try_(to, "Eu também guardo", new List<string[]> { new string[] { "Memória", "lembra que eu jogo a 60 FPS" } });
         }
         /// What there is of each kind goes to a card; what there is not, to the list of things to try.
@@ -124,7 +124,7 @@ namespace Cerne
         static Diary Busy_()
         { Only();
             Diary d = SampleDiary(); DateTime n = new DateTime(2026, 12, 25, 17, 52, 0); Around a = new Around(); a.Now = n; a.Stats = Example(true); d.Setup.Ear = true; d.Setup.Voice = "windows"; d.Setup.Name = "Ana"; d.Setup.Listen = "en"; Recipe r = Cook.FromText("Bolo de cenoura\nIngredientes\n3 cenouras\n4 ovos\n2 xícaras de farinha\nModo de preparo\nBata as cenouras com os ovos no liquidificador.\nJunte a farinha e misture até ficar liso.\nAsse por 40 minutos em forno médio."); Cook.Save(d, r, n); Cook.Start(d, r, n); d.Stove.Step = 2; foreach (string s in new string[] { "abre o mercado", "arroz 5 quilos 25 reais", "leite 1 litro 6 reais", "marca dentista segunda às 15h" }) Brain.Answer(s, d, a);
-            foreach (string s in new string[] { "Precisamos sair daqui antes que escureça.", "O caminhão está atrás do posto." }) { Jot j = new Jot(); j.Text = s; j.Time = Store.Stamp(n); d.Captions.Add(j); } Pact p = new Pact(); p.What = "Mandar a planilha até amanhã"; p.Unsure = true; p.Time = Store.Stamp(n); d.Pacts.Add(p); Product g = new Product(); g.Name = "Notebook usado"; g.Price = "R$ 3.200"; g.Least = "R$ 2.900"; d.Setup.Products.Add(g); return d;
+            foreach (string s in new string[] { "Precisamos sair daqui antes que escureça.", "O caminhão está atrás do posto." }) { Jot j = new Jot(); j.Text = s; j.Time = Store.Stamp(n); d.Captions.Add(j); } Pact p = new Pact(); p.What = "Mandar a planilha até amanhã"; p.Unsure = true; p.Time = Store.Stamp(n); d.Pacts.Add(p); Product g = new Product(); g.Name = "Notebook usado"; g.Price = "R$ 3.200"; g.Least = "R$ 2.900"; d.Setup.Products.Add(g); d.Chores = SampleChores(); return d;
         }
         static Diary SampleDiary()
         { Only();

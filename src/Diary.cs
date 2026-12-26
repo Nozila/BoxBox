@@ -24,9 +24,9 @@ namespace Cerne
     {
         public string Mode { get; set; } public string Name { get; set; } public string Nick { get; set; } public string Wake { get; set; } public List<string> Learned { get; set; } // Mode: normal, quiet (never speaks aloud) or saver (nothing by itself)
         public bool Ear { get; set; } public string Voice { get; set; } public string Speaker { get; set; } public int Rate { get; set; } public bool Follow { get; set; } // Voice: off, windows or gemini
-        public bool Remember { get; set; } public bool Heard { get; set; } public int Morning { get; set; } public string Calendar { get; set; } public string Selling { get; set; } public string Listen { get; set; } public bool Room { get; set; } public int Volume { get; set; } public int QuietFrom { get; set; } public int QuietTo { get; set; } // Room: translate what the microphone hears instead of what the computer plays; Heard: what was said around may go along with a question; Morning: minutes after midnight, -1 never; Listen: the language being translated, null for none
+        public bool Remember { get; set; } public bool Past { get; set; } public bool Heard { get; set; } public int Morning { get; set; } public string Calendar { get; set; } public string Selling { get; set; } public string Listen { get; set; } public bool Room { get; set; } public int Volume { get; set; } public int QuietFrom { get; set; } public int QuietTo { get; set; } // Room: translate what the microphone hears instead of what the computer plays; Heard: what was said around may go along with a question; Morning: minutes after midnight, -1 never; Listen: the language being translated, null for none
         public List<Rule> Rules { get; set; } public List<Product> Products { get; set; }
-        public Habits() { Voice = "off"; Morning = -1; Follow = Remember = true; Volume = 100; Repair(); }
+        public Habits() { Voice = "off"; Morning = -1; Follow = Remember = Past = true; Volume = 100; Repair(); }
         public void Repair()
         {
             if (Mode != "quiet" && Mode != "saver") Mode = "normal"; if (Voice != "windows" && Voice != "gemini") Voice = "off"; if (string.IsNullOrEmpty(Wake) || Cerne.Wake.Key(Wake).Length < 3) Wake = "Cerne"; if (Volume < 10 || Volume > 100) Volume = 100; if (Rate < -5 || Rate > 5) Rate = 0; if (Morning < -1 || Morning >= 1440) Morning = -1; if (Learned == null) Learned = new List<string>(); if (Rules == null) Rules = new List<Rule>(); Rules.RemoveAll(delegate(Rule r) { return r == null || r.Id == null || r.Kind == null; }); foreach (Rule r in Rules) { if (r.Words == null) r.Words = new List<string>(); if (r.Name == null) r.Name = r.Id; r.Cool = Math.Max(0, Math.Min(3600, r.Cool)); }
@@ -43,14 +43,14 @@ namespace Cerne
     public sealed class Diary
     {
         public const string Name = "conversa.json"; const int Lines = 80;
-        public List<Jot> Notes { get; set; } public List<Jot> Memories { get; set; } public List<Item> Shopping { get; set; } public List<Spend> Money { get; set; } public List<Pact> Pacts { get; set; } public List<Alarm> Alarms { get; set; } public List<Line> Talk { get; set; } public List<Recipe> Recipes { get; set; } public List<Event> Events { get; set; } public Habits Setup { get; set; } public Trip Trip { get; set; } public Stove Stove { get; set; } public List<Jot> Captions { get; set; }
+        public List<Jot> Notes { get; set; } public List<Jot> Memories { get; set; } public List<Item> Shopping { get; set; } public List<Spend> Money { get; set; } public List<Pact> Pacts { get; set; } public List<Alarm> Alarms { get; set; } public List<Line> Talk { get; set; } public List<Recipe> Recipes { get; set; } public List<Event> Events { get; set; } public Habits Setup { get; set; } public Trip Trip { get; set; } public Stove Stove { get; set; } public List<Jot> Captions { get; set; } public List<Chore> Chores { get; set; } public string Plan { get; set; } // Plan: the folder it offered to put in order, waiting for a yes
         public string City { get; set; } public decimal Budget { get; set; } public string Last { get; set; } // Last: the text of the alarm that rang most recently, so that it can be put off
         public string Learned { get; set; } public string Show { get; set; } public string ShowTime { get; set; } // what the voice said last, for the program near the clock to show over the game
-        [ScriptIgnore] public bool Dirty;
+        [ScriptIgnore] public bool Dirty; [ScriptIgnore] public readonly List<Line> Fallen = new List<Line>(); // Fallen: what no longer fits in the conversation and goes to the old ones
         public Diary() { Repair(); }
         void Repair()
         {
-            Notes = Clean(Notes); Memories = Clean(Memories); Shopping = Clean(Shopping); Money = Clean(Money); Pacts = Clean(Pacts); Alarms = Clean(Alarms); Talk = Clean(Talk); Recipes = Clean(Recipes); Recipes.RemoveAll(delegate(Recipe x) { return string.IsNullOrEmpty(x.Title) || x.Steps == null || x.Steps.Count == 0; }); foreach (Recipe x in Recipes) if (x.Needs == null) x.Needs = new List<string>(); Captions = Clean(Captions); Events = Clean(Events); Events.RemoveAll(delegate(Event x) { return Store.Time(x.At) == DateTime.MinValue || x.Title == null; }); if (Setup == null) Setup = new Habits(); Setup.Repair(); if (Trip != null && Trip.Goods == null) Trip = null; if (Trip != null) Trip.Goods = Clean(Trip.Goods); if (Trip != null) Trip.Goods.RemoveAll(delegate(Good x) { return x.Name == null; }); if (Stove != null && Stove.Title == null) Stove = null; Alarms.RemoveAll(delegate(Alarm a) { return Store.Time(a.At) == DateTime.MinValue; }); if (Budget < 0) Budget = 0;
+            Notes = Clean(Notes); Memories = Clean(Memories); Shopping = Clean(Shopping); Money = Clean(Money); Pacts = Clean(Pacts); Alarms = Clean(Alarms); Talk = Clean(Talk); Recipes = Clean(Recipes); Recipes.RemoveAll(delegate(Recipe x) { return string.IsNullOrEmpty(x.Title) || x.Steps == null || x.Steps.Count == 0; }); foreach (Recipe x in Recipes) if (x.Needs == null) x.Needs = new List<string>(); Captions = Clean(Captions); Chores = Clean(Chores); Chores.RemoveAll(delegate(Chore c) { return string.IsNullOrEmpty(c.Text) || c.Id == null || Store.Time(c.Next) == DateTime.MinValue; }); Events = Clean(Events); Events.RemoveAll(delegate(Event x) { return Store.Time(x.At) == DateTime.MinValue || x.Title == null; }); if (Setup == null) Setup = new Habits(); Setup.Repair(); if (Trip != null && Trip.Goods == null) Trip = null; if (Trip != null) Trip.Goods = Clean(Trip.Goods); if (Trip != null) Trip.Goods.RemoveAll(delegate(Good x) { return x.Name == null; }); if (Stove != null && Stove.Title == null) Stove = null; Alarms.RemoveAll(delegate(Alarm a) { return Store.Time(a.At) == DateTime.MinValue; }); if (Budget < 0) Budget = 0;
         }
         static List<T> Clean<T>(List<T> l) where T : class { if (l == null) return new List<T>(); l.RemoveAll(delegate(T x) { return x == null; }); return l; }
 
@@ -65,10 +65,10 @@ namespace Cerne
         {
             using (Mutex m = new Mutex(false, "Cerne.Diary"))
             {
-                try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Diary d = Load(file); change(d); saved = !d.Dirty || Store.Write(file, d.Json()); d.Dirty = false; return d; } finally { m.ReleaseMutex(); }
+                try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Diary d = Load(file); change(d); saved = !d.Dirty || Store.Write(file, d.Json()); d.Dirty = false; if (saved && d.Setup.Past) Past.Add(Path.GetDirectoryName(file), d.Fallen); d.Fallen.Clear(); return d; } finally { m.ReleaseMutex(); }
             }
         }
-        public void Heard(bool mine, string text, DateTime now) { Line l = new Line(); l.Mine = mine; l.Text = text; l.Time = Store.Stamp(now); Talk.Add(l); if (Talk.Count > Lines) Talk.RemoveRange(0, Talk.Count - Lines); Dirty = true; }
+        public void Heard(bool mine, string text, DateTime now) { Line l = new Line(); l.Mine = mine; l.Text = text; l.Time = Store.Stamp(now); Talk.Add(l); if (Talk.Count > Lines) { Fallen.AddRange(Talk.GetRange(0, Talk.Count - Lines)); Talk.RemoveRange(0, Talk.Count - Lines); } Dirty = true; }
         public Alarm Ring(string kind, string text, DateTime at) { Alarm a = new Alarm(); a.Kind = kind; a.Text = text ?? ""; a.At = Store.Stamp(at); Alarms.Add(a); Alarms.Sort(delegate(Alarm x, Alarm y) { return string.CompareOrdinal(x.At, y.At); }); Dirty = true; return a; }
         /// Takes out what has come due.
         public List<Alarm> Due(DateTime now) { List<Alarm> l = Alarms.FindAll(delegate(Alarm a) { return Store.Time(a.At) <= now; }); if (l.Count > 0) { Alarms.RemoveAll(delegate(Alarm a) { return l.Contains(a); }); foreach (Alarm a in l) if (a.Kind != "morning") Last = a.Text; Dirty = true; } return l; }
@@ -82,19 +82,19 @@ namespace Cerne
             List<Alarm> l = Alarms.FindAll(delegate(Alarm a) { return a.Kind == "morning"; }); string at = Setup.Morning < 0 ? null : Store.Stamp(Clock.Next(Setup.Morning / 60, Setup.Morning % 60, false, now)); if (l.Count == (at == null ? 0 : 1) && (at == null || Store.Time(l[0].At).TimeOfDay.TotalMinutes == Setup.Morning)) return; foreach (Alarm a in l) Alarms.Remove(a); if (at != null) Ring("morning", "", Store.Time(at)); Dirty = true;
         }
         /// What the program near the clock has to do after looking at the diary.
-        public sealed class News { public string Show; public bool Listening, Aloud; }
+        public sealed class News { public string Show; public bool Listening, Aloud; public List<Chore> Chores = new List<Chore>(); }
         public const string Summary = "\u0001"; // in say: it is time for the daily summary
         /// Rings what has come due, noting it in the conversation. say: what to announce; rung: what was already announced, in case the
         /// disk refuses to forget it. show: what the voice asked to put on the screen. Returns the seconds until the next one, or -1 when nothing is marked.
         public static double Check(string file, DateTime now, HashSet<string> rung, List<string> say) { News n; return Check(file, now, rung, say, out n); }
         public static double Check(string file, DateTime now, HashSet<string> rung, List<string> say, out News news)
         {
-            news = new News(); if (!File.Exists(file)) return -1; string seen = null; bool saved; Diary d = Edit(file, delegate(Diary x)
+            News news_ = news = new News(); if (!File.Exists(file)) return -1; string seen = null; bool saved; Diary d = Edit(file, delegate(Diary x)
             {
                 foreach (Alarm a in x.Due(now)) { DateTime at = Store.Time(a.At); if (a.Kind == "morning") { if ((now - at).TotalHours < 4 && rung.Add(a.At)) say.Add(Summary); continue; } string t = Say(a) + ((now - at).TotalMinutes >= 2 ? " Era " + Clock.When(at, now) + "." : ""); x.Heard(false, t, now); if (rung.Add(a.At + a.Text)) say.Add(t); }
-                x.Daily(now); string over = Brain.Tidy(x, now); if (over != null) x.Heard(false, over, now); if (x.Show != null) { if (Math.Abs((now - Store.Time(x.ShowTime)).TotalSeconds) < 20) seen = x.Show; x.Show = null; x.Dirty = true; }
+                news_.Chores = Chore.Due(x, now); x.Daily(now); string over = Brain.Tidy(x, now); if (over != null) x.Heard(false, over, now); if (x.Show != null) { if (Math.Abs((now - Store.Time(x.ShowTime)).TotalSeconds) < 20) seen = x.Show; x.Show = null; x.Dirty = true; }
             }, out saved);
-            news.Show = seen; news.Listening = d.Setup.Ear || d.Setup.Listen != null; news.Aloud = d.Setup.Voice != "off" && d.Setup.Mode != "quiet" && !d.Setup.Asleep(now); double open = d.Trip != null || d.Stove != null ? 60 : -1; return d.Alarms.Count == 0 ? open : Math.Max(.2, (Store.Time(d.Alarms[0].At) - now).TotalSeconds);
+            news.Show = seen; news.Listening = d.Setup.Ear || d.Setup.Listen != null; news.Aloud = d.Setup.Voice != "off" && d.Setup.Mode != "quiet" && !d.Setup.Asleep(now); double open = d.Trip != null || d.Stove != null ? 60 : -1; double task = Chore.Left(d, now), ring = d.Alarms.Count == 0 ? open : Math.Max(.2, (Store.Time(d.Alarms[0].At) - now).TotalSeconds); return task < 0 ? ring : ring < 0 ? task : Math.Min(ring, task);
         }
         /// What an alarm says when it rings.
         public static string Say(Alarm a) { return a.Kind == "timer" ? a.Text == "" ? "Acabou o tempo do timer." : "Acabou o tempo: " + a.Text + "." : a.Kind == "alarm" ? a.Text == "" ? "Alarme das " + Store.Time(a.At).ToString("H:mm") + "." : "Alarme: " + a.Text + "." : a.Text + "."; }

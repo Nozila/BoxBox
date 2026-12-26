@@ -229,12 +229,34 @@ namespace Cerne
     /// A way that worked, kept to be repeated without the AI.
     public sealed class Routine
     {
-        public string Request { get; set; } public List<string> Steps { get; set; } public string Time { get; set; } public int Used { get; set; } public Routine() { Steps = new List<string>(); } public const string Name = "rotinas.json";
+        public string Request { get; set; } public List<string> Steps { get; set; } public string Time { get; set; } public int Used { get; set; } public int Fails { get; set; } public Routine() { Steps = new List<string>(); } public const string Name = "rotinas.json";
         static readonly object gate = new object();
         public static List<Routine> Load(string file) { lock (gate) { try { List<Routine> l = !File.Exists(file) ? null : new JavaScriptSerializer().Deserialize<List<Routine>>(File.ReadAllText(file)); if (l == null) return new List<Routine>(); l.RemoveAll(delegate(Routine r) { return r == null || string.IsNullOrEmpty(r.Request) || r.Steps == null || r.Steps.Count == 0; }); return l; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new List<Routine>(); } }
         public static bool Save(string file, List<Routine> l) { lock (gate) { try { string t = file + ".novo"; File.WriteAllText(t, new JavaScriptSerializer().Serialize(l)); if (File.Exists(file)) File.Replace(t, file, null); else File.Move(t, file); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } } }
         internal static string Key(string request) { List<string> w = Talk.Words(request); w.RemoveAll(delegate(string x) { return Talk.In(x, "por favor pode o a os as um uma pra para mim ai agora cerne"); }); return string.Join(" ", w.ToArray()); }
         public static Routine Find(List<Routine> l, string request) { string k = Key(request); return k == "" ? null : l.Find(delegate(Routine r) { return Key(r.Request) == k; }); }
+        /// The same request with something else in the middle: whoever learned "pesquisa tênis na loja X e ordena por preço" also knows how to
+        /// do it for "bota". What changes has to be exactly what was typed or put in an address; if any other word is different, it is another request.
+        public static Routine Fit(List<Routine> l, string request)
+        {
+            string[] now = Talk.Words(request).ToArray(); foreach (Routine r in l)
+            {
+                string[] was = Talk.Words(r.Request).ToArray(); int head = 0, tail = 0; while (head < was.Length && head < now.Length && was[head] == now[head]) head++; while (tail < was.Length - head && tail < now.Length - head && was[was.Length - 1 - tail] == now[now.Length - 1 - tail]) tail++; int old = was.Length - head - tail, fresh = now.Length - head - tail; if (old < 1 || fresh < 1 || old > 8 || fresh > 12 || head < 1 || head + tail < 2) continue; string gone = string.Join(" ", was, head, old), put = Said(request, head, fresh); if (put == null) continue;
+                bool used = false, lost = false; List<string> steps = new List<string>(); foreach (string s in r.Steps)
+                {
+                    Step x = Step.Parse(s); if (x == null) { lost = true; break; } if (x.Verb == "escrever" && Has(x.Text, gone)) { x.Text = Swap(x.Text, gone, put); used |= x.Text != null; lost |= x.Text == null; } else if (x.Verb == "abrir" && x.Target.Contains("?")) { int q = x.Target.IndexOf('?'); string back = Uri.UnescapeDataString(x.Target.Substring(q).Replace('+', ' ')); if (Has(back, gone)) { string[] p = x.Target.Substring(q + 1).Split('&'); bool one = false; for (int i = 0; i < p.Length; i++) { int e = p[i].IndexOf('='); if (e < 0) continue; string v = Uri.UnescapeDataString(p[i].Substring(e + 1).Replace('+', ' ')); if (!Has(v, gone)) continue; v = Swap(v, gone, put); if (v == null) continue; p[i] = p[i].Substring(0, e + 1) + Uri.EscapeDataString(v); one = true; } if (one) { x.Target = x.Target.Substring(0, q + 1) + string.Join("&", p); used = true; } else lost = true; } }
+                    else if (Has(x.Target, gone)) { lost = true; break; } steps.Add(x.ToString()); // it clicked on something with that name: with another name nobody knows what there is
+                }
+                if (!used || lost) continue; Routine n = new Routine(); n.Request = r.Request; n.Steps = steps; return n;
+            }
+            return null;
+        }
+        static bool Has(string text, string words) { return (" " + string.Join(" ", Talk.Words(text ?? "").ToArray()) + " ").Contains(" " + words + " "); }
+        /// The words of the request as they were written, with their accents and capitals.
+        static string Said(string request, int from, int count) { MatchCollection m = Regex.Matches(request, @"\S+"); List<Match> w = new List<Match>(); foreach (Match x in m) if (Talk.Words(x.Value).Count > 0) w.Add(x); int n = 0; foreach (Match x in w) n += Talk.Words(x.Value).Count; if (n != w.Count || from + count > w.Count) return null; Match a = w[from], b = w[from + count - 1]; return request.Substring(a.Index, b.Index + b.Length - a.Index).Trim(' ', ',', '.', '"', '!'); }
+        static string Swap(string text, string gone, string put) { MatchCollection m = Regex.Matches(text, @"\S+"); string[] g = gone.Split(' '); for (int i = 0; i + g.Length <= m.Count; i++) { bool same = true; for (int k = 0; k < g.Length && same; k++) same = string.Join(" ", Talk.Words(m[i + k].Value).ToArray()) == g[k]; if (same) return text.Substring(0, m[i].Index) + put + text.Substring(m[i + g.Length - 1].Index + m[i + g.Length - 1].Length); } return null; }
+        /// Drops what stopped being useful: what failed twice in a row, and what was learned long ago and never asked for again.
+        internal static int Prune(List<Routine> l, DateTime now) { return l.RemoveAll(delegate(Routine r) { DateTime t = Store.Time(r.Time); return r.Fails >= 2 || t != DateTime.MinValue && (now - t).TotalDays > (r.Used == 0 ? 60 : 180); }); }
         /// Only what depends on the request alone is kept: a text written from what was on the screen would be wrong the next time.
         internal static bool Fit(List<Step> done, string request)
         {
@@ -263,8 +285,8 @@ namespace Cerne
             good = false; try
             {
                 List<Step> plan = Reflex.Plan(request); if (plan != null) { Way = "direto"; string bad = All(plan); if (bad == null) { good = true; return Short(plan); } if (!Can(bad)) return bad; told.Add("(" + bad + ")"); }
-                else { List<Routine> l = file == null ? new List<Routine>() : Routine.Load(file); Routine r = Routine.Find(l, request); if (r != null) { Way = "rotina"; List<Step> s = r.Steps.ConvertAll<Step>(Step.Parse); if (!s.Contains(null)) { string bad = All(s); if (bad == null) { r.Used++; r.Time = Store.Stamp(DateTime.Now); Routine.Save(file, l); good = true; return "Pronto, pelo caminho que eu já sabia."; } if (!Can(bad)) return bad; told.Add("(" + bad + ")"); done.Clear(); } } }
-                if (!Smart) return "O modo economia está ligado, então só faço os pedidos simples. Diga \"modo normal\" para liberar os outros."; if (!Ai.Ready) return "Para isso eu preciso da chave gratuita do Gemini, em Ajustes, Voz e IA. Sem ela eu abro programas e sites, pesquiso, clico, escrevo e uso atalhos."; Way = "ia"; return Think(out good);
+                else { List<Routine> l = file == null ? new List<Routine>() : Routine.Load(file); Routine known = Routine.Find(l, request), r = known ?? Routine.Fit(l, request); if (r != null) { bool alike = known == null; if (alike) known = l.Find(delegate(Routine x) { return x.Request == r.Request; }); Way = "rotina"; List<Step> s = r.Steps.ConvertAll<Step>(Step.Parse); if (!s.Contains(null)) { string bad = All(s); if (bad == null) { known.Used++; known.Fails = 0; known.Time = Store.Stamp(DateTime.Now); Routine.Prune(l, DateTime.Now); Routine.Save(file, l); good = true; return alike ? "Pronto, adaptei um caminho que eu já sabia." : "Pronto, pelo caminho que eu já sabia."; } if (!stopped && !refused) { known.Fails++; Routine.Prune(l, DateTime.Now); Routine.Save(file, l); } if (!Can(bad)) return bad; told.Add("(" + bad + ")"); done.Clear(); } } }
+                if (!Smart) return "O modo economia está ligado, então só faço os pedidos simples. Diga \"modo normal\" para liberar os outros."; if (!Ai.Ready) return "Para isso eu preciso de uma inteligência artificial. Escolha em Ajustes, Voz e IA: tem opção gratuita e opção que roda no seu computador. Sem ela eu abro programas e sites, pesquiso, clico, escrevo e uso atalhos."; Way = "ia"; return Think(out good);
             }
             catch (AiError e) { return stopped ? Halt : e.Say; } catch (OperationCanceledException) { return Halt; }
         }

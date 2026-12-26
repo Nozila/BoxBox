@@ -15,7 +15,7 @@ namespace Cerne
     public sealed class AiError : Exception
     {
         public readonly int Code; public AiError(int code) : base("IA " + code) { Code = code; }
-        public string Say { get { return Code == -1 ? "Para isso eu preciso da sua chave do Gemini. Ela entra em Ajustes, Voz e IA." : Code == 429 ? "Bati no limite da sua chave do Gemini. Tente de novo daqui a pouco." : Code == 401 || Code == 403 ? "O Google recusou a sua chave do Gemini. Confira em Ajustes, Voz e IA." : Code == -3 ? "O Gemini demorou demais. Tente de novo." : Code == 0 ? "Não consegui acessar a internet agora." : "O Gemini não respondeu direito agora. Tente daqui a pouco."; } }
+        public string Say { get { Maker m = Maker.Get(Thinker.Now.Use); string n = m.Id == "gemini" ? "O Gemini" : m.Id == "other" ? "A IA que você configurou" : m.Name.Split(',')[0] == "Groq" ? "O Groq" : m.Id == "openai" ? "A OpenAI" : "O " + m.Name.Split(',')[0]; return Code == -1 ? "Para isso eu preciso de uma inteligência artificial. Escolha em Ajustes, Voz e IA: tem opção gratuita e opção que roda no seu computador." : Code == -4 ? "O endereço da IA não está certo. Confira em Ajustes, Voz e IA." : Code == -5 ? "Falta escolher o modelo da IA, em Ajustes, Voz e IA." : Code == 429 ? n + " atingiu o limite de uso da sua conta. Tente de novo daqui a pouco." : Code == 401 || Code == 403 ? n + " recusou a sua chave. Confira em Ajustes, Voz e IA." : Code == -3 ? n + " demorou demais. Tente de novo." : Code == 0 ? m.Local ? n + " não está aberto neste computador." : "Não consegui acessar a internet agora." : Code == 404 && m.Id != "gemini" ? n + " não tem mais o modelo escolhido. Escolha outro em Ajustes, Voz e IA." : n + " não respondeu direito agora. Tente daqui a pouco."; } }
     }
 
     /// Talks to Gemini with the user's own key. Nothing is sent without a key, and the service is asked not to store the
@@ -30,12 +30,14 @@ namespace Cerne
         internal static Func<string, string, int, string> Send = Post; internal static string Fake;
 
         // ---- the key
-        public static void Use(string folder) { file = Path.Combine(folder, KeyName); }
+        public static void Use(string folder) { file = Path.Combine(folder, KeyName); Thinker.Look(folder); Past.Folder = Drawer.Folder = folder; }
         static string Key()
         {
             if (Fake != null) return Fake; if (file == null) return null; try { if (!File.Exists(file)) return key = null; DateTime t = File.GetLastWriteTimeUtc(file); if (key == null || t != stamp) { key = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(file), null, DataProtectionScope.CurrentUser)); stamp = t; } return key; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (CryptographicException) { return null; }
         }
-        internal static Func<bool> Holds; public static bool Ready { get { return Holds != null ? Holds() : !string.IsNullOrEmpty(Key()); } }
+        internal static Func<bool> Holds; public static bool Ready { get { return Holds != null ? Holds() : Thinker.Now.Use == "gemini" ? Google : Thinker.Now.Able(Thinker.Now.Use); } }
+        /// Is there a key of Gemini? The natural voice and the search on the web are only with it, whoever does the thinking.
+        public static bool Google { get { return !string.IsNullOrEmpty(Key()); } }
         /// Empty erases it. False when the disk refused.
         public static bool Keep(string value) { try { value = (value ?? "").Trim(); key = null; if (value == "") { File.Delete(file); return true; } File.WriteAllBytes(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
         /// null when the key works; otherwise what went wrong.
@@ -51,13 +53,22 @@ namespace Cerne
             catch (WebException e) { HttpWebResponse r = e.Response as HttpWebResponse; if (r != null) { int c = (int)r.StatusCode; bool bad = false; if (c == 400) try { using (StreamReader t = new StreamReader(r.GetResponseStream())) bad = t.ReadToEnd().Contains("API_KEY_INVALID"); } catch (IOException) { } r.Close(); throw new AiError(bad ? 401 : c); } throw new AiError(e.Status == WebExceptionStatus.Timeout ? -3 : 0); }
             catch (IOException) { throw new AiError(0); }
         }
-        static JavaScriptSerializer Js() { JavaScriptSerializer j = new JavaScriptSerializer(); j.MaxJsonLength = int.MaxValue; j.RecursionLimit = 100; return j; }
+        internal static JavaScriptSerializer Js() { JavaScriptSerializer j = new JavaScriptSerializer(); j.MaxJsonLength = int.MaxValue; j.RecursionLimit = 100; return j; }
         internal static Dictionary<string, object> Map(params object[] pairs) { Dictionary<string, object> d = new Dictionary<string, object>(); for (int i = 0; i + 1 < pairs.Length; i += 2) d[(string)pairs[i]] = pairs[i + 1]; return d; }
         internal static object Get(object o, string name) { Dictionary<string, object> d = o as Dictionary<string, object>; object v; return d != null && d.TryGetValue(name, out v) ? v : null; }
-        static object[] List(object o) { return o as object[] ?? new object[0]; }
+        internal static object[] List(object o) { return o as object[] ?? (o is List<object> ? ((List<object>)o).ToArray() : new object[0]); }
 
         /// One request. A model that is gone, busy or refuses the format gives its place to the next.
+        /// Asks the AI the user chose, and the spare one when it fails. A model of this computer never gives its place to one on the internet unless the user said so.
         internal static Dictionary<string, object> Call(string[] models, string system, object input, object tools, object format, string level, int most, int ms)
+        {
+            Thinker c = Thinker.Now; bool google = models == Speech; foreach (object t in List(tools)) google |= Get(t, "type") as string == "google_search"; if (google || c.Use == "gemini" && c.Spare == null) return Gemini(models, system, input, tools, format, level, most, ms);
+            try { return By(c.Use, models, system, input, tools, format, level, most, ms); } catch (AiError e) { if (c.Spare == null || !c.Able(c.Spare) || Got(input)) throw; try { return By(c.Spare, models, system, input, tools, format, level, most, ms); } catch (AiError) { throw e; } }
+        }
+        /// In the middle of using tools the two do not understand each other's notes, so nobody takes over there.
+        static bool Got(object input) { foreach (object x in List(input)) if (Get(x, "type") as string == "function_result") return true; return false; }
+        static Dictionary<string, object> By(string id, string[] models, string system, object input, object tools, object format, string level, int most, int ms) { return id == "gemini" ? Gemini(models, system, input, tools, format, level, most, ms) : Other.Call(id, system, input, tools, format, most, ms); }
+        static Dictionary<string, object> Gemini(string[] models, string system, object input, object tools, object format, string level, int most, int ms)
         {
             AiError last = new AiError(-2); foreach (string m in models)
             {
@@ -68,6 +79,11 @@ namespace Cerne
         }
         /// The answer as it is being written, line by line, for the agent to act on each line at once. False when it was told to stop.
         internal static bool Stream(string system, List<object> input, Action<string> line, Func<bool> stop)
+        {
+            Thinker c = Thinker.Now; bool said = false; Action<string> to = delegate(string s) { said = true; line(s); }; try { return c.Use == "gemini" ? Gemini(system, input, to, stop) : Other.Stream(c.Use, system, input, to, stop); }
+            catch (AiError) { if (said || c.Spare == null || !c.Able(c.Spare)) throw; return c.Spare == "gemini" ? Gemini(system, input, line, stop) : Other.Stream(c.Spare, system, input, line, stop); }
+        }
+        static bool Gemini(string system, List<object> input, Action<string> line, Func<bool> stop)
         {
             AiError last = new AiError(-2); foreach (string m in Quick)
             {
@@ -90,12 +106,13 @@ namespace Cerne
             public bool Take(string s)
             {
                 if (!s.StartsWith("data:")) return true; s = s.Substring(5).Trim(); if (s == "[DONE]") return false; object d; try { d = Js().DeserializeObject(s); } catch (ArgumentException) { return true; } catch (InvalidOperationException) { return true; } string kind = Get(d, "event_type") as string; if (kind == "error") throw new AiError(500); if (kind == "interaction.completed") return false; object x = Get(d, "delta"); if (kind != "step.delta" || Get(x, "type") as string != "text") return true;
-                foreach (char c in Get(x, "text") as string ?? "") if (c == '\n') Flush(); else if (c != '\r') part.Append(c); return true;
+                Put(Get(x, "text") as string); return true;
             }
+            public void Put(string s) { foreach (char c in s ?? "") if (c == '\n') Flush(); else if (c != '\r') part.Append(c); }
             void Flush() { string s = part.ToString().Trim(); part.Length = 0; if (s != "") to(s); } public void End() { Flush(); }
         }
         /// Opens the way to the service while the user is still typing. Carries nothing but the key.
-        internal static void Warm() { try { Send(Home + "models/" + Quick[0], null, 6000); } catch (AiError) { } }
+        internal static void Warm() { if (Thinker.Now.Use != "gemini") return; try { Send(Home + "models/" + Quick[0], null, 6000); } catch (AiError) { } }
         internal static string Said(Dictionary<string, object> r) { StringBuilder b = new StringBuilder(); foreach (object s in List(Get(r, "steps"))) if (Get(s, "type") as string == "model_output") foreach (object c in List(Get(s, "content"))) if (Get(c, "type") as string == "text") b.Append(Get(c, "text") as string); return b.ToString().Trim(); }
         /// The pages Google itself cited, not the ones the model may have written.
         internal static List<string[]> Sources(Dictionary<string, object> r) { List<string[]> l = new List<string[]>(); foreach (object s in List(Get(r, "steps"))) foreach (object c in List(Get(s, "content"))) foreach (object a in List(Get(c, "annotations"))) { string u = Get(a, "url") as string, t = Get(a, "title") as string; if (u == null || Get(a, "type") as string != "url_citation") continue; if (string.IsNullOrEmpty(t)) t = Host(u); if (!l.Exists(delegate(string[] x) { return x[0] == t; })) l.Add(new string[] { t, u }); } return l; }

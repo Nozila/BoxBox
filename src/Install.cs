@@ -22,7 +22,7 @@ namespace Cerne
     {
         const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run", Listed = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Cerne"; internal static string Root = ""; // Root: another place of the registry, for the tests
         public static string Self { get { return Assembly.GetExecutingAssembly().Location; } } public static string Number(string file) { try { Version v; return System.Version.TryParse(FileVersionInfo.GetVersionInfo(file).FileVersion ?? "", out v) ? v.ToString(v.Build > 0 ? 3 : 2) : ""; } catch (IOException) { return ""; } }
-        static readonly string[] Data = { "cerne.json", "cerne.json.invalido", "conversa.json", "rotinas.json", "partidas.json", "jogos.json", "falhas.json", "mudancas.json", "uso.json", "aprendido.json", "previsao.json", "processador-original.json", "ajustes-originais.json", "ajuste-em-uso", "erro-da-janela.txt", "erro-da-janela-visto.txt", "erro-do-agente.txt" }, DataFolders = { "historico", "testes", "copias" }, OwnFolders = { "icones", "voz" };
+        static readonly string[] Data = { "cerne.json", "cerne.json.invalido", "conversa.json", "conversas-antigas.txt", "arquivos.json", "ia.json", "rotinas.json", "partidas.json", "jogos.json", "falhas.json", "mudancas.json", "uso.json", "aprendido.json", "previsao.json", "processador-original.json", "ajustes-originais.json", "ajuste-em-uso", "erro-da-janela.txt", "erro-da-janela-visto.txt", "erro-do-agente.txt" }, DataFolders = { "historico", "testes", "copias" }, OwnFolders = { "icones", "voz" };
 
         /// Where it is, or null. What the list of installed programs says, and then the folder used before there was an installer.
         public static string Found()
@@ -80,7 +80,7 @@ namespace Cerne
         /// Takes out the files. keep: matches, conversation and settings stay for another time. The key of the AI never stays. Returns what could not be deleted.
         public static List<string> Take(string folder, bool keep)
         {
-            List<string> left = new List<string>(), files = new List<string> { "Cerne.exe", "chave.dat" }, folders = new List<string>(OwnFolders); if (!keep) { files.AddRange(Data); folders.AddRange(DataFolders); }
+            List<string> left = new List<string>(), files = new List<string> { "Cerne.exe", "chave.dat", "chave-openrouter.dat", "chave-openai.dat", "chave-groq.dat", "chave-other.dat" }, folders = new List<string>(OwnFolders); if (!keep) { files.AddRange(Data); folders.AddRange(DataFolders); }
             foreach (string f in Directory.GetFiles(folder, "cerne-*.ico")) files.Add(Path.GetFileName(f)); if (!keep) foreach (string d in Directory.GetDirectories(folder, "versao-*")) folders.Add(Path.GetFileName(d));
             foreach (string f in files) { string p = Path.Combine(folder, f); if (File.Exists(p) && !Try(delegate { File.Delete(p); })) left.Add(f); } foreach (string d in folders) { string p = Path.Combine(folder, d); if (Directory.Exists(p) && !Try(delegate { Directory.Delete(p, true); })) left.Add(d); }
             if (Directory.GetFileSystemEntries(folder).Length == 0) Try(delegate { Directory.Delete(folder); }); return left;

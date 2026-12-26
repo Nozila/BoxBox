@@ -12,7 +12,10 @@ cerne.json
 conversa.json
 rotinas.json
 erro-do-agente.txt
-chave.dat
+chave*.dat
+conversas-antigas.txt
+arquivos.json
+ia.json
 voz/
 partidas.json
 jogos.json

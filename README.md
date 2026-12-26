@@ -4,7 +4,7 @@
 
 Um agente para Windows, gratuito e de código aberto, que usa programas e sites por você e cuida do computador. Você escolhe as partes que quer: agente, jogos, computador, luz do teclado e dia a dia.
 
-**Situação:** versão de teste. A parte de jogos e de computador foi usada de verdade em um único modelo, o **Gigabyte G5 MF**. Em outros computadores funciona em modo reduzido (veja abaixo). O agente é novo: foi testado em telas de exemplo, ainda não no uso do dia a dia.
+**Situação:** versão de teste. A parte de jogos e de computador foi usada de verdade em um único modelo, o **Gigabyte G5 MF**. Em outros computadores funciona em modo reduzido (veja abaixo). O agente é novo: foi testado em telas de exemplo, ainda não no uso do dia a dia. As inteligências artificiais além do Gemini foram testadas contra um servidor simulado, ainda não com chaves de verdade.
 
 ## Instalar
 
@@ -15,7 +15,7 @@ Abra o `Cerne.exe` baixado. Ele pergunta quais setores você quer, a cor, a past
 Aperte **Ctrl + Shift + Espaço**, diga o que quer e ele faz na tela.
 
 - Pedidos diretos, como abrir, pesquisar, clicar, escrever e usar atalhos, são feitos na hora, sem internet e sem inteligência artificial.
-- Os outros usam a sua chave gratuita do Google Gemini. Ele age enquanto a resposta ainda está chegando, em vez de esperar o fim.
+- Os outros usam a inteligência artificial que você escolher: Google Gemini (tem chave gratuita), OpenRouter, OpenAI, Groq, qualquer serviço no formato da OpenAI, ou um modelo no seu próprio computador com Ollama ou LM Studio. Dá para deixar uma segunda de reserva. Ele age enquanto a resposta ainda está chegando, em vez de esperar o fim.
 - Um caminho que deu certo fica guardado neste computador. Na próxima vez ele repete sem chamar a inteligência artificial.
 - Mexer no mouse ou apertar uma tecla para tudo na hora.
 - Antes de enviar, publicar, apagar ou instalar, ele pergunta.
@@ -28,7 +28,11 @@ Aperte **Ctrl + Shift + Espaço**, diga o que quer e ele faz na tela.
 - Tem um assistente que reage ao mouse e ao que acontece no computador. Clique nele e ele conta o que percebeu. Tudo sai de medições e registros locais.
 - Conversa por texto, em português: responde sobre o jogo aberto e as horas jogadas, muda o overlay, a luz e as ventoinhas, marca timers e lembretes, guarda notas, lista de compras, gastos e combinados, faz contas e converte medidas. Também soma o mercado e compara preços por quilo, guarda receitas e lê passo a passo, e anota compromissos. São regras fixas: o que ele não entende, ele diz.
 - Conversa por voz, se você quiser: atende pelo nome que você escolher, reconhece a fala no próprio computador com o Vosk e responde com a voz do Windows. O microfone nasce desligado. A precisão em português ainda não foi medida com pessoas.
-- Com a sua chave do Google Gemini, responde perguntas livres, traduz, confere fatos, percebe combinados e resume o dia. Sem ela, o resto continua funcionando. Veja o que é enviado em [PRIVACY.md](PRIVACY.md).
+- Com uma inteligência artificial, responde perguntas livres, traduz, confere fatos, percebe combinados e resume o dia. Sem ela, o resto continua funcionando. A voz natural e a busca na web precisam da chave do Google Gemini.
+- Faz tarefas sozinho em horários marcados ("todo dia às 8h me diz o tempo", "toda segunda às 9h abre o Gmail") e vigia cotações e páginas ("me avisa quando o dólar passar de 6"). Os horários e a vigia não gastam inteligência artificial. O que usa a tela espera o jogo fechar, e três erros seguidos pausam a tarefa.
+- O caminho que aprendeu para um pedido serve para pedidos parecidos: quem ensinou "pesquisa tênis na loja" não precisa ensinar "pesquisa bota na loja".
+- Organiza pastas por tipo ou por mês. Mostra antes o que vai mover, nunca apaga nem escreve por cima, e desfaz. Também acha arquivos pelo nome, diz o que ocupa espaço e lê txt, md, csv, docx, xlsx e srt.
+- Guarda as conversas antigas neste computador e responde "o que a gente falou sobre X". Veja o que é enviado em [PRIVACY.md](PRIVACY.md).
 - Legenda por cima do jogo o que é dito em outro idioma. A tradução precisa da chave.
 - Mostra na barra de tarefas o modo ativo, as temperaturas e os limites. Com o ponteiro em cima, troca pelos números medidos na hora.
 - Tem 5 cores e 7 formas para o assistente. O ícone e a barra de tarefas acompanham a escolha.

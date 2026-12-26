@@ -94,7 +94,7 @@ namespace Cerne
         {
             if (Regex.IsMatch(all, "^ (?:para|pare|parar|desliga|desligar|tira|tirar|encerra|fecha) (?:a |as |de )?(?:legenda|legendas|traducao|traduzir)(?: ao vivo)? $")) { bool was = d.Setup.Listen != null; d.Setup.Listen = null; if (was) d.Dirty = true; return new Reply(was ? "Legenda desligada." : "A legenda já estava desligada."); }
             Match m = Regex.Match(all, "^ (?:liga |ligar |ativa |comeca |mostra |poe |quero )?(?:a |as )?(?:legenda|legendas|traducao ao vivo|traducao simultanea|traduz ao vivo)(?: ao vivo)?(?: em| do| de| para| pro)?(?: (" + Tongue.Words + "))? $"); if (!m.Success) return null; Tongue t = Tongue.Get(m.Groups[1].Success ? m.Groups[1].Value : "en"); Parcel p = Parcel.Get(t.Id); if (!Parcel.Get("motor").Here || !p.Here) return new Reply("Para legendar " + t.Name + " falta baixar " + p.Size + " MB de reconhecimento de voz. O botão está em Ajustes, Voz e IA.");
-            d.Setup.Listen = t.Id; d.Captions.Clear(); d.Dirty = true; return new Reply("Legenda ligada: ouço " + (d.Setup.Room ? "o microfone" : "o som do computador") + " em " + t.Name + (t.Id == "pt" ? " e escrevo o que é dito." : Ai.Ready ? " e traduzo para português." : ". Sem a chave do Gemini eu mostro só o original.") + " Diga \"para a legenda\" para desligar.");
+            d.Setup.Listen = t.Id; d.Captions.Clear(); d.Dirty = true; return new Reply("Legenda ligada: ouço " + (d.Setup.Room ? "o microfone" : "o som do computador") + " em " + t.Name + (t.Id == "pt" ? " e escrevo o que é dito." : Ai.Ready ? " e traduzo para português." : ". Sem uma IA eu mostro só o original.") + " Diga \"para a legenda\" para desligar.");
         }
 
         // ---- music

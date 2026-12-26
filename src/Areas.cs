@@ -19,7 +19,7 @@ namespace Cerne
         public sealed class Tab { public string Id, Name, Glyph; public string[][] Pages; public Tab(string id, string name, string glyph, params string[][] pages) { Id = id; Name = name; Glyph = glyph; Pages = pages; } }
         static string[] P(string page, string name, string area) { return new string[] { page, name, area }; }
         public static readonly Tab[] Tabs = {
-            new Tab("agent", "Agente", "\uE99A", P("talk", "Conversa", "agent")),
+            new Tab("agent", "Agente", "\uE99A", P("talk", "Conversa", "agent"), P("tasks", "Tarefas", "agent")),
             new Tab("games", "Jogos", "\uE7FC", P("now", "Ao vivo", "games"), P("games", "Biblioteca", "games"), P("bench", "Benchmark", "games"), P("hud", "Overlay", "games")),
             new Tab("pc", "Computador", "\uE7F8", P("now", "Ao vivo", "pc"), P("machine", "Desempenho", "pc"), P("memory", "Diagnóstico", "pc"), P("keys", "Teclado", "keys")),
             new Tab("day", "Dia a dia", "\uE787", P("day", "Dia a dia", "day")) };
