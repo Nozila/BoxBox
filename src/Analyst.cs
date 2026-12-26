@@ -1,58 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
-using System.Text.RegularExpressions;
 
 namespace Cerne
 {
-    /// One graphics option as the game itself wrote it down.
-    public sealed class Option
-    {
-        public string Id, Name, Now, Role; public double Value; // Role: hz, limit, sync, scale, texture, raw (never shown), or who pays for it: cpu, gpu, both; empty = only shown
-        public Option(string id, string name, string now, string role, double value) { Id = id; Name = name; Now = now; Role = role; Value = value; }
-    }
-
-    /// Reads the options of a game from its own file. Never writes. Three formats: every game made with Unreal, Battlefield
-    /// and Overwatch. Any other game simply has no list, and the program says so.
-    public sealed class GameFile
-    {
-        public const string Others = "Outros ajustes"; public string Path; public List<Option> Options = new List<Option>(); static readonly CultureInfo In = CultureInfo.InvariantCulture;
-        public Option Find(string role) { return Options.Find(delegate(Option o) { return o.Role == role; }); }
-        public Dictionary<string, string> Snapshot() { Dictionary<string, string> d = new Dictionary<string, string>(); foreach (Option o in Options) d[o.Name] = o.Now; return d; }
-        static string Level(double v) { string[] n = { "Baixo", "Médio", "Alto", "Épico", "Cinematográfico" }; return v >= 0 && v < n.Length && v == Math.Floor(v) ? n[(int)v] : v.ToString(In); }
-        static readonly string[][] Unreal = { new string[] { "sg.ShadowQuality", "Sombras", "both" }, new string[] { "sg.ViewDistanceQuality", "Distância de visão", "cpu" }, new string[] { "sg.FoliageQuality", "Vegetação", "both" }, new string[] { "sg.EffectsQuality", "Efeitos", "both" }, new string[] { "sg.GlobalIlluminationQuality", "Iluminação global", "gpu" }, new string[] { "sg.ReflectionQuality", "Reflexos", "gpu" }, new string[] { "sg.PostProcessQuality", "Pós-processamento", "gpu" }, new string[] { "sg.ShadingQuality", "Materiais", "gpu" }, new string[] { "sg.AntiAliasingQuality", "Suavização de bordas", "gpu" }, new string[] { "sg.TextureQuality", "Texturas", "texture" } };
-        static readonly string[][] Frostbite = { new string[] { "MeshQuality", "Detalhe dos objetos", "cpu" }, new string[] { "LocalLightShadowQuality", "Sombras de luzes", "both" }, new string[] { "ShadowQuality", "Sombras", "both" }, new string[] { "TerrainQuality", "Terreno", "both" }, new string[] { "UndergrowthQuality", "Vegetação", "both" }, new string[] { "EffectsQuality", "Efeitos", "both" }, new string[] { "LightingQuality", "Iluminação", "gpu" }, new string[] { "ReflectionQuality", "Reflexos", "gpu" }, new string[] { "PostProcessQuality", "Pós-processamento", "gpu" }, new string[] { "VolumetricQuality", "Névoa e fumaça", "gpu" }, new string[] { "TextureQuality", "Texturas", "texture" } };
-        static readonly string[][] Blizzard = { new string[] { "DirectionalShadowDetail", "Sombras", "both" }, new string[] { "ModelQuality", "Detalhe dos modelos", "cpu" }, new string[] { "EffectsQuality", "Efeitos", "both" }, new string[] { "LightQuality", "Iluminação", "gpu" }, new string[] { "LocalFogDetail", "Névoa", "gpu" }, new string[] { "SSAODetail", "Oclusão de ambiente", "gpu" }, new string[] { "RefractionDetail", "Refração", "gpu" }, new string[] { "TextureDetail", "Texturas", "texture" } };
-
-        /// part: "Campanha" or "Online" for games that keep one file for each.
-        public static GameFile Read(string exe, string part_)
-        {
-            if (string.IsNullOrEmpty(exe)) return null; string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), name = System.IO.Path.GetFileName(exe).ToLowerInvariant(); try
-            {
-                if (name == "bf6.exe") { string dir = System.IO.Path.Combine(docs, @"Battlefield 6\settings"); if (!Directory.Exists(dir)) return null; string part = (part_ ?? Library.PartOf(exe)) == "Campanha" ? "bf6sp_profile" : "bf6mp_profile", best = null; foreach (string f in Directory.GetFiles(dir, "PROFSAVE*", SearchOption.AllDirectories)) if (f.EndsWith(part, StringComparison.OrdinalIgnoreCase) && (best == null || File.GetLastWriteTime(f) > File.GetLastWriteTime(best))) best = f; return best == null ? null : Parse(best, "frostbite", File.ReadAllLines(best)); }
-                if (name == "overwatch.exe") { string f = System.IO.Path.Combine(docs, @"Overwatch\Settings\Settings_v0.ini"); return File.Exists(f) ? Parse(f, "blizzard", File.ReadAllLines(f)) : null; }
-                Match m = Regex.Match(exe, @"\\([^\\]+)\\Binaries\\Win(?:64|GDK)\\", RegexOptions.IgnoreCase); if (!m.Success) return null; string newest = null; foreach (string root in new string[] { Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), exe.Substring(0, m.Index) }) foreach (string kind in new string[] { "Windows", "WindowsClient", "WindowsNoEditor" }) { string f = System.IO.Path.Combine(root, m.Groups[1].Value, @"Saved\Config", kind, "GameUserSettings.ini"); if (File.Exists(f) && (newest == null || File.GetLastWriteTime(f) > File.GetLastWriteTime(newest))) newest = f; } return newest == null ? null : Parse(newest, "unreal", File.ReadAllLines(newest));
-            }
-            catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (ArgumentException) { return null; }
-        }
-        internal static GameFile Parse(string path, string kind, string[] lines)
-        {
-            GameFile g = new GameFile(); g.Path = path; Dictionary<string, string> d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); bool inside = true;
-            foreach (string raw in lines) { string l = raw.Trim(); if (l.StartsWith("[")) { inside = kind != "blizzard" || l.StartsWith("[Render."); continue; } if (!inside) continue; int cut = kind == "frostbite" ? l.IndexOf(' ') : l.IndexOf('='); if (cut <= 0) continue; string k = l.Substring(0, cut).Trim(), v = l.Substring(cut + 1).Trim().Trim('"'); if (kind == "frostbite") { if (!k.StartsWith("GstRender.")) continue; k = k.Substring(10); } else if (kind == "unreal" && k.StartsWith("sg.") && k.IndexOf('_') > 0) k = k.Substring(0, k.IndexOf('_')); d[k] = v; }
-            Func<string, double> num = delegate(string k) { string v; double n; return d.TryGetValue(k, out v) ? v.Equals("true", StringComparison.OrdinalIgnoreCase) ? 1 : v.Equals("false", StringComparison.OrdinalIgnoreCase) ? 0 : double.TryParse(v, NumberStyles.Float, In, out n) ? n : -1 : -1; }; Action<string, string, string, string, double> add = delegate(string id, string name, string now, string role, double v) { g.Options.Add(new Option(id, name, now, role, v)); };
-            double wide = num(kind == "unreal" ? "ResolutionSizeX" : kind == "frostbite" ? "ResolutionWidth" : "FullScreenWidth"), high = num(kind == "unreal" ? "ResolutionSizeY" : kind == "frostbite" ? "ResolutionHeight" : "FullScreenHeight"); if (wide > 0 && high > 0) add("res", "Resolução", wide + " x " + high, "", high);
-            double hz = kind == "frostbite" ? num("ResolutionHertz") : kind == "blizzard" ? num("FullScreenRefresh") : -1; if (hz > 20) add("hz", "Taxa de atualização", Math.Round(hz) + " Hz", "hz", Math.Round(hz));
-            double limit = kind == "frostbite" ? num("FrameRateLimiterEnable") == 1 ? num("FrameRateLimit") : 0 : kind == "blizzard" ? num("UseCustomFrameRates") == 1 ? num("FrameRateCap") : 0 : num("FrameRateLimit"); if (limit >= 0) add("limit", "Limite de FPS", limit > 0 ? Math.Round(limit) + "" : "Sem limite", "limit", Math.Round(limit));
-            double sync = kind == "frostbite" ? num("VSyncMode") : num(kind == "unreal" ? "bUseVSync" : "VerticalSyncEnabled"); if (sync >= 0) add("sync", "V-Sync", sync > 0 ? "Ligado" : "Desligado", "sync", sync);
-            double scale = kind == "unreal" ? num("sg.ResolutionQuality") : kind == "frostbite" ? num("NvidiaUpscalingTechnique") == 0 ? num("FixedResolutionScale") : -1 : num("UseCustomWorldScale") == 1 ? num("MaxWorldScale") : -1; if (scale > 0 && scale <= 200) add("scale", "Escala da imagem", Math.Round(scale) + "%", "scale", Math.Round(scale));
-            int rest = 17; List<string> names = new List<string>(d.Keys); names.Sort(StringComparer.Ordinal); foreach (string k in names) if (kind == "unreal" ? k.StartsWith("sg.") || Regex.IsMatch(k, "DLSS|FSR|XeSS|FrameGen|RayTrac|Upscal|Quality", RegexOptions.IgnoreCase) : !k.StartsWith("ShaderBundle") && !k.StartsWith("HUD")) { bool shown = false; foreach (string[] q in kind == "unreal" ? Unreal : kind == "frostbite" ? Frostbite : Blizzard) if (q[0] == k) shown = true; if (!shown && !(k.StartsWith("Resolution") || k.Contains("FrameRate") || k.Contains("Sync") || k.Contains("Width") || k.Contains("Height") || k.Contains("ResolutionScale") || k.Contains("WorldScale") || k == "sg.ResolutionQuality")) foreach (char x in k + "=" + d[k]) rest = unchecked(rest * 31 + x); }
-            foreach (string[] q in kind == "unreal" ? Unreal : kind == "frostbite" ? Frostbite : Blizzard) { double v = num(q[0]); if (v >= 0) add(q[0], q[1], kind == "unreal" ? Level(v) : "Nível " + v.ToString(In), q[2], v); } if (g.Options.Count < 3) return null; add("rest", Others, rest.ToString(In), "raw", 0); return g; // only a fingerprint: tells that something else changed, not what
-        }
-        /// What is different between two snapshots, in words.
-        public static List<string> Diff(Dictionary<string, string> old, Dictionary<string, string> now) { List<string> l = new List<string>(); if (old == null || now == null) return l; foreach (KeyValuePair<string, string> n in now) { string o; if (old.TryGetValue(n.Key, out o) && o != n.Value) l.Add(n.Key + ": " + o + " → " + n.Value); } return l; }
-    }
-
     /// One conclusion, with the numbers behind it, how sure it is and what can be done about it.
     public sealed class Finding { public string Id, Kind, Title, Text, Proof, Sure, Label, Act, Game; public double Weight; } // Sure: Medido or Estimativa; Kind: bad, warn, good, info
     /// Something that cannot be said yet, and how much is missing.
@@ -179,8 +130,8 @@ namespace Cerne
             foreach (Option o in r.File.Options)
             {
                 if (main == "lock" && below && o.Role == "hz" && facts.Hz > o.Value * 1.1) put(o, facts.Hz + " Hz", "Com V-Sync ou tela cheia exclusiva, o FPS para nesse número."); else if (main == "lock" && below && o.Role == "limit" && o.Value > 0 && o.Value < r.Goal) put(o, r.Goal + " ou sem limite", "É o que está segurando o jogo."); else if (main == "lock" && below && o.Role == "sync" && o.Value > 0) put(o, "Desligado", "Prende o FPS à taxa da tela.");
-                else if (o.Role == "texture" && full && o.Value > 0) put(o, "Um nível abaixo", "A memória de vídeo chegou a " + N(r.VideoPeak, "0.0") + " de " + N(facts.VideoTotal, "0.0") + " GB."); else if (main == "gpu" && below && o.Role == "scale" && o.Value > 60) put(o, Math.Max(50, Math.Round(o.Value * Math.Sqrt(r.Fps / r.Goal) / 5) * 5) + "%", "Menos pontos para a placa, que segurou " + P(r.Gpu) + " do tempo.");
-                else if (main == "gpu" && below && (o.Role == "gpu" || o.Role == "both") && o.Value >= 2) put(o, "Um nível abaixo", "Pesa na placa, que segurou " + P(r.Gpu) + " do tempo."); else if (main == "cpu" && below && (o.Role == "cpu" || o.Role == "both") && o.Value >= 1) put(o, "Um nível abaixo", "Pesa no processador, que segurou " + P(r.Cpu + r.Core) + " do tempo.");
+                else if (o.Role == "texture" && full && o.Value > 0) put(o, o.Lighter ?? "Um nível abaixo", "A memória de vídeo chegou a " + N(r.VideoPeak, "0.0") + " de " + N(facts.VideoTotal, "0.0") + " GB."); else if (main == "gpu" && below && o.Role == "scale" && o.Value > 60) put(o, Math.Max(50, Math.Round(o.Value * Math.Sqrt(r.Fps / r.Goal) / 5) * 5) + "%", "Menos pontos para a placa, que segurou " + P(r.Gpu) + " do tempo.");
+                else if (main == "gpu" && below && (o.Role == "gpu" || o.Role == "both") && o.At > 0) put(o, o.Lighter, "Pesa na placa, que segurou " + P(r.Gpu) + " do tempo."); else if (main == "cpu" && below && (o.Role == "cpu" || o.Role == "both") && o.At > 0) put(o, o.Lighter, "Pesa no processador, que segurou " + P(r.Cpu + r.Core) + " do tempo.");
             }
             if (r.Levers.Count > 6) r.Levers.RemoveRange(6, r.Levers.Count - 6);
         }

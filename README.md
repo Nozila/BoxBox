@@ -11,15 +11,16 @@ Centro de controle gratuito e de código aberto para notebooks de jogo. Um progr
 - Mostra se o limite é o processador ou a placa de vídeo, com FPS e tempo de cada quadro.
 - Tem um assistente que reage ao mouse e ao que acontece no computador. Clique nele e ele conta o que percebeu. Tudo sai de medições e registros locais; não é um chat e não usa a internet.
 - Mostra na barra de tarefas o modo ativo, as temperaturas e os limites.
-- Mostra monitores sobre o jogo, com uma conclusão em palavras quando algo atrapalha. É uma janela por cima: nada é colocado dentro do jogo. Não aparece em jogos antigos com tela cheia exclusiva.
+- Mostra monitores personalizáveis sobre o jogo (itens, posição, tamanho, cores, avisos e atalhos), com uma conclusão em palavras quando algo atrapalha. É uma janela por cima: nada é colocado dentro do jogo. Não aparece em jogos antigos com tela cheia exclusiva.
 - Grava benchmarks com o tempo de cada quadro, compara dois testes e diz se a diferença é maior que o acaso.
 - Conclui, a partir das partidas gravadas, quem segura cada jogo: um limite de FPS, o processador ou a placa. Cada conclusão mostra os números e quantos minutos foram medidos. Sem dados suficientes, ele diz o que falta medir.
-- Lê os ajustes gráficos do arquivo do próprio jogo (Unreal, Battlefield 6 e Overwatch), sem mudar nada, e usa os benchmarks para medir quanto vale cada ajuste.
+- Mostra e muda os ajustes gráficos do arquivo do próprio jogo, com os nomes que o jogo usa: Battlefield 6, Overwatch, Cyberpunk 2077, Red Dead Redemption 2, Counter-Strike 2, Days Gone e jogos em Unreal. Guarda uma cópia antes e desfaz com um botão. Com o NVIDIA App instalado, mostra também a posição recomendada pela NVIDIA. A gravação foi testada em arquivos de exemplo, ainda não em todos os jogos.
 - Faz um raio-x do computador: taxa da tela, RAM, Resizable BAR, ligação da placa, discos, bateria e ajustes do Windows. Mostra também os programas que mais pesam.
-- Muda ajustes do driver da NVIDIA por jogo. A gravação no driver ainda não foi testada em uso real.
+- Muda 13 ajustes do driver da NVIDIA, por jogo ou para todos. A gravação no driver ainda não foi testada em uso real.
 - Procura o driver mais novo no site da NVIDIA, só quando você pede.
 - Guarda partidas e quedas, e compara antes e depois de cada mudança de driver ou do Windows.
-- Reconhece jogos da Steam, da Epic e de outras pastas.
+- Encontra os jogos instalados (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e pastas em qualquer disco), com o ícone de cada um, e abre o jogo por um botão.
+- Tem um menu rápido no botão direito da barra de tarefas e do ícone perto do relógio.
 - Permite limitar o clock da placa NVIDIA por jogo.
 - Compara a placa com o normal da própria máquina e avisa quando ela esquenta mais trabalhando menos.
 - No G5 MF: modo de energia, ventoinhas, limite de carga da bateria, termostato do processador e luz do teclado.
@@ -31,9 +32,12 @@ Centro de controle gratuito e de código aberto para notebooks de jogo. Um progr
 | Jogos, partidas e histórico de quedas | Testado | Deve funcionar | Deve funcionar |
 | FPS e tempo de quadro | Em teste | Deve funcionar | Deve funcionar |
 | Monitores sobre o jogo e benchmark | Em teste | Em teste | Em teste |
-| Temperatura, clock e limite da placa | Leitura testada; limite em teste | Deve funcionar | Não |
-| Temperatura do processador e termostato | Leitura testada; termostato em teste | Desligado | Desligado |
-| Ventoinhas, modo de energia, bateria e teclado | Parcial, veja o detalhe | Desligado | Desligado |
+| Temperatura, uso e memória da placa | Testado | Deve funcionar | Deve funcionar com driver recente, sem teste |
+| Consumo, clock e limite da placa | Leitura testada; limite em teste | Deve funcionar | Não |
+| Temperatura do processador | Testada | Se a placa-mãe informar | Se a placa-mãe informar |
+| Termostato do processador | Em teste | Desligado | Desligado |
+| Modo de energia | Do fabricante | Do Windows | Do Windows |
+| Ventoinhas, bateria e teclado | Parcial, veja o detalhe | Desligado | Desligado |
 
 O detalhe e o motivo estão em [docs/COMPATIBILIDADE.md](docs/COMPATIBILIDADE.md). O caminho para outros fabricantes está em [docs/HARDWARE.md](docs/HARDWARE.md).
 

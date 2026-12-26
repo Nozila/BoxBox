@@ -62,32 +62,10 @@ namespace Cerne
         }
     }
 
-    /// Pictures that Steam and the games already keep on this disk. Nothing is downloaded.
-    static class Art
-    {
-        static readonly Dictionary<string, string> heroes = new Dictionary<string, string>(); static readonly Dictionary<string, ImageSource> icons = new Dictionary<string, ImageSource>();
-        static string Folder(string app) { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")) { string s = k == null ? null : k.GetValue("SteamPath") as string; return s == null || string.IsNullOrEmpty(app) ? null : Path.Combine(s.Replace('/', '\\'), @"appcache\librarycache\" + app); } }
-        public static string Hero(string app)
-        {
-            string f = null; if (string.IsNullOrEmpty(app)) return null; if (heroes.TryGetValue(app, out f)) return f; try { string d = Folder(app); if (d != null && Directory.Exists(d)) foreach (string x in Directory.GetFiles(d, "library_hero.jpg", SearchOption.AllDirectories)) f = x; } catch (IOException) { } catch (UnauthorizedAccessException) { } heroes[app] = f; return f;
-        }
-        public static ImageSource Icon(GameInfo g)
-        {
-            if (g == null) return null; string key = g.App + "|" + g.Path; ImageSource s; if (icons.TryGetValue(key, out s)) return s;
-            try
-            {
-                string d = Folder(g.App); if (d != null && Directory.Exists(d)) foreach (string x in Directory.GetFiles(d, "*.jpg")) if (Path.GetFileNameWithoutExtension(x).Length == 40) { BitmapImage b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.UriSource = new Uri(x); b.EndInit(); b.Freeze(); s = b; }
-                if (s == null && g.Path != null && File.Exists(g.Path)) using (System.Drawing.Icon i = System.Drawing.Icon.ExtractAssociatedIcon(g.Path)) if (i != null) { s = Imaging.CreateBitmapSourceFromHIcon(i.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions()); s.Freeze(); }
-            }
-            catch (Exception) { s = null; } // only decoration
-            icons[key] = s; return s;
-        }
-    }
-
     /// Everything the tray process has written down, read by the window.
     sealed class Book
     {
-        public List<Failure> Failures = new List<Failure>(); public List<Session> Sessions = new List<Session>(); public List<Test> Tests = new List<Test>(); public Dictionary<string, GameInfo> Games = new Dictionary<string, GameInfo>(); public Dictionary<string, Learner.Notes> Learned = new Dictionary<string, Learner.Notes>(); public Dictionary<string, List<Moment>> Moments = new Dictionary<string, List<Moment>>(); public List<Insight> Insights = new List<Insight>(); public List<Change> Changes = new List<Change>(); public Usage Usage = new Usage(); public Diagnosis Diagnosis = new Diagnosis(); public Forecast.State Forecast = null; public Dictionary<string, List<List<Moment>>> Played = new Dictionary<string, List<List<Moment>>>(); public Dictionary<string, Report> Reports = new Dictionary<string, Report>(); public Dictionary<string, string> Part = new Dictionary<string, string>(); public Facts Facts = new Facts(); public Dictionary<string, GameFile> Options = new Dictionary<string, GameFile>(); public Dictionary<string, int> Limits = new Dictionary<string, int>(); // Played: matches of each game, newest first; Limits: frame limit set in the driver
+        public List<Failure> Failures = new List<Failure>(); public List<Session> Sessions = new List<Session>(); public List<Test> Tests = new List<Test>(); public Dictionary<string, GameInfo> Games = new Dictionary<string, GameInfo>(); public Dictionary<string, Learner.Notes> Learned = new Dictionary<string, Learner.Notes>(); public Dictionary<string, List<Moment>> Moments = new Dictionary<string, List<Moment>>(); public List<Insight> Insights = new List<Insight>(); public List<Change> Changes = new List<Change>(); public Usage Usage = new Usage(); public Diagnosis Diagnosis = new Diagnosis(); public Forecast.State Forecast = null; public Dictionary<string, List<List<Moment>>> Played = new Dictionary<string, List<List<Moment>>>(); public Dictionary<string, Report> Reports = new Dictionary<string, Report>(); public Dictionary<string, string> Part = new Dictionary<string, string>(); public Facts Facts = new Facts(); public Dictionary<string, GameFile> Options = new Dictionary<string, GameFile>(); public Dictionary<string, Advice> Advice = new Dictionary<string, Advice>(); public Dictionary<string, int> Limits = new Dictionary<string, int>(); // Played: matches of each game, newest first; Limits: frame limit set in the driver
         static readonly string[] Files = { "falhas.json", "partidas.json", "jogos.json", "aprendido.json", "mudancas.json", "uso.json", "previsao.json" };
         public static long Stamp(string folder) { long t = 0; foreach (string f in Files) { string p = Path.Combine(folder, f); if (File.Exists(p)) t = t * 31 + File.GetLastWriteTimeUtc(p).Ticks; } string tests = Path.Combine(folder, "testes"); if (Directory.Exists(tests)) t = t * 31 + Directory.GetLastWriteTimeUtc(tests).Ticks; return t; }
         public static Book Open(string folder)
@@ -95,7 +73,7 @@ namespace Cerne
             Book b = new Book(); b.Failures = Cerne.Failures.Load(Path.Combine(folder, Files[0])); b.Sessions = Session.Load(Path.Combine(folder, Files[1])); b.Games = Shelf.Read(Path.Combine(folder, Files[2])); b.Learned = Learner.Load(Path.Combine(folder, Files[3])); b.Changes = Cerne.Changes.Load(Path.Combine(folder, Files[4])); b.Usage = Cerne.Usage.Load(Path.Combine(folder, Files[5])); b.Forecast = Cerne.Forecast.Load(Path.Combine(folder, Files[6]));
             b.Tests = Test.Load(Path.Combine(folder, "testes")); string past = Path.Combine(folder, "historico"); if (Directory.Exists(past)) { List<string> all = new List<string>(Directory.GetFiles(past, "*.csv")); all.Sort(StringComparer.OrdinalIgnoreCase); all.Reverse(); foreach (string f in all) { DateTime t; string k; if (!Recorder.Split(f, out t, out k)) continue; List<Moment> m; if (!b.Moments.TryGetValue(k, out m)) b.Moments[k] = m = new List<Moment>(); if (m.Count > 15000) continue; string name = Path.GetFileName(f); Session s = b.Sessions.Find(delegate(Session x) { return x.File == name; }); List<Moment> one = Recorder.Read(f); m.InsertRange(0, one); List<List<Moment>> of; if (!b.Played.TryGetValue(k, out of)) { b.Played[k] = of = new List<List<Moment>>(); b.Part[k] = s == null ? null : s.Part; } if (s == null || s.Part == b.Part[k]) of.Add(one); if (s != null) Analyst.Recount(s, one); // the campaign and the online part are different programs with different settings: only the last one played is studied
                     } }
-            foreach (string k in b.Played.Keys) { GameInfo g; if (!b.Games.TryGetValue(k, out g) || g == null || g.Path == null) continue; b.Options[k] = GameFile.Read(g.Path, b.Part[k]); Dictionary<uint, uint> d = DriverProfile.Read(g.Path); uint v; if (d != null && d.TryGetValue(DriverProfile.Limit, out v)) b.Limits[k] = (int)v; }
+            foreach (string k in b.Games.Keys) { GameInfo g = b.Games[k]; string part; if (g == null || g.Path == null) continue; b.Part.TryGetValue(k, out part); GameFile f = GameFile.Read(g.Path, part); if (f != null) b.Options[k] = f; int[] screen = Modes.Now(); Option size = f == null ? null : f.Get("res"); if (size != null) { string[] wh = size.Now.Split(' '); screen = new int[] { int.Parse(wh[0]), int.Parse(wh[2]) }; } Advice a = Cerne.Advice.For(g.Path, screen[0], screen[1]); if (a != null) b.Advice[k] = a; if (!b.Played.ContainsKey(k)) continue; Dictionary<uint, uint> d = DriverProfile.Read(g.Path); uint v; if (d != null && d.TryGetValue(DriverProfile.Limit, out v)) b.Limits[k] = (int)v; }
             b.Facts.Hz = Watcher.Fastest(); b.Facts.VideoTotal = Checkup.VideoMemory();
             b.Think(DateTime.Now); return b;
         }

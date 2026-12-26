@@ -21,7 +21,7 @@ namespace Cerne
             Say("CpuClock", s.CpuMhz > 0 ? Num(s.CpuMhz / 1000, "0.00") + " GHz" : "–"); Say("CpuPower", s.CpuWatts > 0 ? Num(s.CpuWatts, "0") + " W" : "–"); Say("CpuLoad", s.CpuUse < 0 ? "–" : Num(s.CpuUse, "0") + "%"); Say("CpuFan", s.FanCpu < 0 ? "–" : s.FanCpu == 0 ? "Parada" : Num(s.FanCpu, "0"));
             Say("GpuClock", s.GpuMhz > 0 ? Num(s.GpuMhz / 1000, "0.00") + " GHz" : "–"); Say("GpuPower", s.GpuWatts > 0 ? Num(s.GpuWatts, "0") + " W" : "–"); Say("GpuLoad", s.GpuUse < 0 ? "–" : Num(s.GpuUse, "0") + "%"); Say("GpuFan", s.FanGpu < 0 ? "–" : s.FanGpu == 0 ? "Parada" : Num(s.FanGpu, "0"));
             Say("CoreText", s.Core < 0 ? "–" : Num(s.Core, "0") + "%"); Get<Cores>("CoreBars").Set(s.Cores); double full = s.VideoTotal > 0 ? s.VideoUsed / s.VideoTotal : 0, used = s.TotalGb - s.FreeGb; Say("VideoText", s.VideoTotal > 0 ? Num(s.VideoUsed, "0.0") + " de " + Num(s.VideoTotal, "0.0") + " GB" : "–"); Get<Meter>("VideoMeter").Set(full, full >= .95 ? "Hot" : "Gpu");
-            double force = Facts.Load(s.GpuUse, s.GpuMhz, book.Facts.Best); Say("VideoNote", play && force >= 0 ? "Usando " + Percent(force) + " da força que ela já mostrou aqui" : full <= 0 ? "Sem leitura" : full >= .95 ? "Quase cheia" : Num(s.VideoTotal - s.VideoUsed, "0.0") + " GB livres"); Say("RamText", s.FreeGb < 0 ? "–" : Num(used, "0.0") + " de " + Num(s.TotalGb, "0.0") + " GB"); Get<Meter>("RamMeter").Set(s.TotalGb > 0 ? used / s.TotalGb : 0, s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory ? "Hot" : "Accent"); Say("RamNote", s.FreeGb < 0 ? "Sem leitura" : play && s.Heavy.Count > 0 ? "Fora o jogo: " + string.Join(", ", s.Heavy.ToArray()) : Num(s.FreeGb, "0.0") + " GB livres");
+            double force = Facts.Load(s.GpuUse, s.GpuMhz, book.Facts.Best); Say("VideoNote", play && force >= 0 ? "Usando " + Percent(force) + " da força que ela já mostrou aqui" : full <= 0 ? "Este driver não informa" : full >= .95 ? "Quase cheia" : Num(s.VideoTotal - s.VideoUsed, "0.0") + " GB livres"); Say("RamText", s.FreeGb < 0 ? "–" : Num(used, "0.0") + " de " + Num(s.TotalGb, "0.0") + " GB"); Get<Meter>("RamMeter").Set(s.TotalGb > 0 ? used / s.TotalGb : 0, s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory ? "Hot" : "Accent"); Say("RamNote", s.FreeGb < 0 ? "Sem leitura" : play && s.Heavy.Count > 0 ? "Fora o jogo: " + string.Join(", ", s.Heavy.ToArray()) : Num(s.FreeGb, "0.0") + " GB livres");
             Say("BatteryText", s.Unplugged ? "Na bateria" : s.Charge > 0 ? "Na tomada, até " + s.Charge + "%" : "Na tomada"); Tint("BatteryText", s.Unplugged ? "Hot" : "SoftText"); Holder(s, live);
         }
         string cpuName = "", gpuName = "";
@@ -41,7 +41,7 @@ namespace Cerne
         void FillTests()
         {
             ListBox list = Get<ListBox>("TestList"); loading = true; list.Items.Clear(); foreach (Test t in book.Tests) { ListBoxItem i = new ListBoxItem(); i.Tag = t; DockPanel d = new DockPanel(); TextBlock n = new TextBlock(); n.Text = t.Sum.Fps.ToString("0"); n.FontSize = 22; n.FontWeight = FontWeights.SemiBold; n.Width = 48; n.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(n); StackPanel w = new StackPanel(); w.VerticalAlignment = VerticalAlignment.Center; TextBlock a = new TextBlock(); a.Text = t.Title; a.TextTrimming = TextTrimming.CharacterEllipsis; w.Children.Add(a); w.Children.Add(Small(TestWhen(t) + (t == other ? ", comparado" : ""))); d.Children.Add(w); i.Content = d; AutomationProperties.SetName(i, t.Title + ", " + n.Text + " FPS, " + TestWhen(t)); list.Items.Add(i); if (t == chosen) list.SelectedItem = i; }
-            loading = false; Get<TextBlock>("NoTests").Visibility = If(book.Tests.Count == 0);
+            loading = false; Get<Border>("TestSide").Visibility = If(book.Tests.Count > 0);
         }
         string TestWhen(Test t) { DateTime d = Store.Time(t.When); return (d.Date == Today.Date ? "Hoje" : d.Date == Today.Date.AddDays(-1) ? "Ontem" : d.ToString("d 'de' MMMM", Br)) + ", " + d.ToString("HH:mm"); }
         void TestDetail()
@@ -72,7 +72,7 @@ namespace Cerne
         DriverNews news; bool asking;
         void DriverText()
         {
-            DateTime since; string mine = example ? "621.47" : Changes.Driver(out since); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null); if (mine == null) return; Say("DriverTitle", "Driver da NVIDIA " + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
+            DateTime since; string mine = example ? "621.47" : Changes.Driver(out since); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null && !noNvidia); Elsewhere(); if (mine == null) return; Say("DriverTitle", "Driver da NVIDIA " + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
             Say("DriverText", asking ? "Perguntando para a NVIDIA." : news == null ? "Procuro no site da NVIDIA só quando você pede, sem mandar nada seu." : news.Problem != null ? news.Problem : newer ? "Saiu o " + news.Version + (news.Date == null ? "" : ", de " + news.Date) + (news.Size == null ? "" : ", " + news.Size) + ". " + (falls > 0 ? "Vale testar, já que a placa caiu nos últimos dias." : "Se está tudo bem, não precisa ter pressa.") : "É o mais novo para esta placa." + (falls > 0 ? " Mesmo assim a placa caiu nos últimos dias, então a causa pode ser outra." : ""));
             Button b = Get<Button>("DriverGo"); b.IsEnabled = !asking; b.Content = newer && news.Page != null ? "Abrir na NVIDIA" : "Procurar atualização";
         }
@@ -81,28 +81,12 @@ namespace Cerne
             if (news != null && news.Problem == null && news.Page != null && (string)Get<Button>("DriverGo").Content == "Abrir na NVIDIA") { System.Diagnostics.Process.Start(news.Page); return; } asking = true; DriverText(); ThreadPool.QueueUserWorkItem(delegate { DriverNews n = DriverNews.Ask(DriverNews.Chip()); Window.Dispatcher.BeginInvoke(new Action(delegate { asking = false; news = n; DriverText(); })); });
         }
 
-        // ---- the driver's settings for one game
-        Dictionary<uint, uint> driver; string driverOf, driverNote;
-        void Graphics(GameInfo g, List<Session> of, GameProfile p)
-        {
-            ShowReport(game, p);
-            string exe = g.Path; Get<Border>("DriverBox").Visibility = Get<TextBlock>("DriverHead").Visibility = If(exe != null); if (exe == null) return; if (driverOf != game) { driverOf = game; driver = null; driverNote = null; if (example) driver = new Dictionary<uint, uint>(); else { string key = game; ThreadPool.QueueUserWorkItem(delegate { Dictionary<uint, uint> d = DriverProfile.Read(exe); Window.Dispatcher.BeginInvoke(new Action(delegate { if (driverOf != key) return; driver = d; if (d == null) driverNote = "Não consegui ler os ajustes do driver."; DriverChoices(); })); }); } } DriverChoices();
-        }
-        void DriverChoices()
-        {
-            bool was = loading; loading = true; foreach (KeyValuePair<string, uint> x in new Dictionary<string, uint> { { "DrvLimit", DriverProfile.Limit }, { "DrvSync", DriverProfile.Sync }, { "DrvPower", DriverProfile.Power }, { "DrvQueue", DriverProfile.Queue } }) { ListBox b = Get<ListBox>(x.Key); b.IsEnabled = driver != null; uint v; string tag = driver != null && driver.TryGetValue(x.Value, out v) ? v.ToString() : "-"; b.SelectedItem = null; if (driver != null) foreach (ListBoxItem i in b.Items) if ((string)i.Tag == tag) b.SelectedItem = i; } loading = was; Say("DriverNote", driverNote ?? "São os mesmos ajustes do NVIDIA App. Valem na próxima vez que o jogo abrir.");
-        }
-        void DriverChoice(string list, uint id)
-        {
-            ListBox b = Get<ListBox>(list); b.SelectionChanged += delegate { ListBoxItem i = b.SelectedItem as ListBoxItem; if (loading || i == null || game == null || driver == null || example) return; string exe = Of(game).Path; if (exe == null) return; uint? v = (string)i.Tag == "-" ? (uint?)null : uint.Parse((string)i.Tag); int r = DriverProfile.Write(exe, id, v, true); if (r == 0) { if (v == null) driver.Remove(id); else driver[id] = v.Value; driverNote = "Guardado no driver. Vale na próxima vez que o jogo abrir."; } else driverNote = r == -137 ? "O Windows não deixou mudar o driver sem permissão de administrador." : "O driver recusou a mudança (código " + r + "). Nada mudou."; DriverChoices(); };
-        }
-
         void WirePages()
         {
-            OnList("OverlayLevel", delegate(int v) { config.Overlay = v; }); OnList("Corner", delegate(int v) { config.Corner = v; }); OnList("TestSeconds", delegate(int v) { config.TestSeconds = v; }); Get<Button>("Record").Click += delegate { link.Command = 5; tick = 2; }; Get<Button>("DriverGo").Click += delegate { DriverClick(); }; Get<Button>("TestUnlockGo").Click += delegate { Unlock(); };
+            OnList("TestSeconds", delegate(int v) { config.TestSeconds = v; }); Get<Button>("Record").Click += delegate { link.Command = 5; tick = 2; }; Get<Button>("DriverGo").Click += delegate { DriverClick(); }; Get<Button>("TestUnlockGo").Click += delegate { Unlock(); };
             ListBox tests = Get<ListBox>("TestList"); tests.SelectionChanged += delegate { ListBoxItem i = tests.SelectedItem as ListBoxItem; if (loading || i == null) return; chosen = (Test)i.Tag; if (other == chosen || other != null && other.Key != chosen.Key) other = null; FillTests(); TestDetail(); Get<ScrollViewer>("TestScroll").ScrollToTop(); };
             Get<Button>("DropTest").Click += delegate { if (chosen == null || chosen.File == null) return; if (sure != chosen.File) { sure = chosen.File; Get<Button>("DropTest").Content = "Apagar mesmo?"; return; } try { File.Delete(chosen.File); book.Tests.Remove(chosen); } catch (IOException) { } catch (UnauthorizedAccessException) { } chosen = null; shownTests = null; ShowTests(); };
-            WirePlan(); DriverChoice("DrvLimit", DriverProfile.Limit); DriverChoice("DrvSync", DriverProfile.Sync); DriverChoice("DrvPower", DriverProfile.Power); DriverChoice("DrvQueue", DriverProfile.Queue);
+            WirePlan(); WireDials(); WireHud(); WireBlanks(); WireElsewhere();
         }
 
         /// A recording that never happened, only for the pictures and the tests.

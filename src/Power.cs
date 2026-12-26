@@ -20,7 +20,7 @@ namespace Cerne
         static Guid group = new Guid("54533251-82be-4824-96c1-47b60b740d00");
         // First the efficiency cores, then the performance cores.
         static readonly Guid[] Settings = { new Guid("75b0ae3f-bce0-45a7-8c89-c9611c25e100"), new Guid("75b0ae3f-bce0-45a7-8c89-c9611c25e101") };
-        public const int Top = 4500, SmallTop = 3300; // this processor's own limits
+        public static int Top { get { return Chip.Top; } }
         public sealed class Kept { public string Scheme { get; set; } public uint Small { get; set; } public uint Big { get; set; } }
         readonly string file; int now; bool saved;
         public PowerPlan(string path) { file = path; }
@@ -32,7 +32,7 @@ namespace Cerne
         {
             if (mhz == now) return true; if (mhz <= 0) { Restore(); return true; } Guid g; if (!Active(out g)) return false;
             if (!saved) { Kept k = new Kept(); k.Scheme = g.ToString(); k.Small = Read(g, 0); k.Big = Read(g, 1); if (!Store.Write(file, new JavaScriptSerializer().Serialize(k))) return false; saved = true; }
-            bool ok = Write(g, 1, (uint)mhz) & Write(g, 0, (uint)Math.Min(SmallTop, mhz * SmallTop / Top)); ok &= PowerSetActiveScheme(IntPtr.Zero, ref g) == 0; if (ok) now = mhz; else Restore(); return ok;
+            bool ok = Write(g, 1, (uint)mhz) & Write(g, 0, (uint)Chip.Small(mhz)); ok &= PowerSetActiveScheme(IntPtr.Zero, ref g) == 0; if (ok) now = mhz; else Restore(); return ok;
         }
         public void Restore()
         {
@@ -60,7 +60,7 @@ namespace Cerne
     /// ThrottleStop's PROCHOT offset asks the chip to do. Below that temperature the processor is completely free.
     public sealed class Thermostat
     {
-        public const int Floor = 2300, Step = 25; int limit, sent; double high, ignored, idle; readonly IClockLimit plan;
+        public const int Step = 25; public static readonly int Floor = Math.Min(2300, Chip.Base); int limit, sent; double high, ignored, idle; readonly IClockLimit plan;
         public int Limit { get { return sent; } } public bool Obeyed { get; private set; }
         public Thermostat(IClockLimit p) { plan = p; Obeyed = true; }
         public void Off() { limit = 0; if (sent != 0) plan.Restore(); sent = 0; high = ignored = idle = 0; }

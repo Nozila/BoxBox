@@ -44,37 +44,49 @@ namespace Cerne
         public const uint Limit = 0x10835002, Sync = 0x00A879CF, Power = 0x1057EB71, Queue = 0x007BA09E;
         [DllImport("nvapi64", EntryPoint = "nvapi_QueryInterface", CallingConvention = CallingConvention.Cdecl)] static extern IntPtr Query(uint id);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Plain(); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Out(out IntPtr s); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int One(IntPtr s); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Two(IntPtr s, IntPtr p, IntPtr v);
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Find(IntPtr s, IntPtr name, out IntPtr p, IntPtr app); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Create(IntPtr s, IntPtr about, out IntPtr p); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Get(IntPtr s, IntPtr p, uint id, IntPtr v); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Drop(IntPtr s, IntPtr p, uint id);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Find(IntPtr s, IntPtr name, out IntPtr p, IntPtr app); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Create(IntPtr s, IntPtr about, out IntPtr p); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Get(IntPtr s, IntPtr p, uint id, IntPtr v); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Drop(IntPtr s, IntPtr p, uint id); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Common(IntPtr s, out IntPtr p); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int List_(uint id, ref uint most, IntPtr v);
         const int App = 20492, Value = 12320, About = 4116, Name = 4096;
         static T Call<T>(uint id) where T : class { IntPtr p = Query(id); if (p == IntPtr.Zero) throw new EntryPointNotFoundException(); return (T)(object)Marshal.GetDelegateForFunctionPointer(p, typeof(T)); }
         static IntPtr Clean(int size, int version) { IntPtr p = Marshal.AllocHGlobal(size); for (int i = 0; i < size; i += 4) Marshal.WriteInt32(p, i, 0); if (version > 0) Marshal.WriteInt32(p, 0, size | version << 16); return p; }
         static void Write(IntPtr p, int at, string s) { byte[] b = Encoding.Unicode.GetBytes(s.Length > 2000 ? s.Substring(0, 2000) : s); Marshal.Copy(b, 0, IntPtr.Add(p, at), b.Length); }
-        /// Opens the driver's book at the page of this program. The page is only created when something will be written.
+        static bool? present; public static bool Present { get { if (present == null) try { present = Query(0x0150E828) != IntPtr.Zero && Call<Plain>(0x0150E828)() == 0; } catch (DllNotFoundException) { present = false; } catch (EntryPointNotFoundException) { present = false; } return present.Value; } }
+        /// Opens the driver's book at the page of this program, or at the page for every program when there is no name. The page is only created when something will be written.
         static int Open(string exe, bool make, Func<IntPtr, IntPtr, int> work)
         {
             IntPtr s = IntPtr.Zero, name = IntPtr.Zero, app = IntPtr.Zero, about = IntPtr.Zero; try
             {
-                int r = Call<Plain>(0x0150E828)(); if (r != 0) return r; if ((r = Call<Out>(0x0694D52E)(out s)) != 0) return r; if ((r = Call<One>(0x375DBD6B)(s)) != 0) return r; exe = Path.GetFileName(exe).ToLowerInvariant(); name = Clean(Name, 0); Write(name, 0, exe); app = Clean(App, 4); IntPtr p; r = Call<Find>(0xEEE566B2)(s, name, out p, app);
+                int r = Call<Plain>(0x0150E828)(); if (r != 0) return r; if ((r = Call<Out>(0x0694D52E)(out s)) != 0) return r; if ((r = Call<One>(0x375DBD6B)(s)) != 0) return r; IntPtr p; if (exe == null) { r = Call<Common>(0xDA8466A0)(s, out p); return r != 0 ? r : work(s, p); }
+                exe = Path.GetFileName(exe).ToLowerInvariant(); name = Clean(Name, 0); Write(name, 0, exe); app = Clean(App, 4); r = Call<Find>(0xEEE566B2)(s, name, out p, app);
                 if (r == -166 && make) { about = Clean(About, 1); Write(about, 4, "Cerne " + exe); if ((r = Call<Create>(0xCC176068)(s, about, out p)) != 0) return r; Marshal.FreeHGlobal(app); app = Clean(App, 4); Write(app, 8, exe); Write(app, 8 + Name, exe); r = Call<Two>(0x4347A9DE)(s, p, app); }
                 return r != 0 ? r : work(s, p);
             }
             catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }
             finally { if (s != IntPtr.Zero) Call<One>(0xDAD9CFF8)(s); foreach (IntPtr m in new IntPtr[] { name, app, about }) if (m != IntPtr.Zero) Marshal.FreeHGlobal(m); }
         }
-        /// What was chosen for this game; a setting left as NVIDIA ships it is not in the answer. Null when the driver cannot be read.
+        /// The values this driver lists for a setting; null when it does not know the setting.
+        public static HashSet<uint> Allowed(uint id)
+        {
+            const int one = 4100, most = 120; IntPtr b = IntPtr.Zero; try { if (Call<Plain>(0x0150E828)() != 0) return null; int size = 12 + one * (most + 1); b = Clean(size, 1); uint n = most; if (Call<List_>(0x2EC39F90)(id, ref n, b) != 0) return null; HashSet<uint> l = new HashSet<uint>(); for (int i = 0; i < Math.Min(n, most); i++) l.Add((uint)Marshal.ReadInt32(b, 12 + one * (i + 1))); return l; } catch (DllNotFoundException) { return null; } catch (EntryPointNotFoundException) { return null; } finally { if (b != IntPtr.Zero) Marshal.FreeHGlobal(b); }
+        }
+        /// What was chosen for this game, or for every game when there is no name; a setting left as NVIDIA ships it is not in the answer. Null when the driver cannot be read.
         public static Dictionary<uint, uint> Read(string exe)
         {
-            Dictionary<uint, uint> d = new Dictionary<uint, uint>(); int r = Open(exe, false, delegate(IntPtr s, IntPtr p) { foreach (uint id in new uint[] { Limit, Sync, Power, Queue }) { IntPtr v = Clean(Value, 1); try { if (Call<Get>(0x73BF8338)(s, p, id, v) == 0 && Marshal.ReadInt32(v, 4108) == 0 && Marshal.ReadInt32(v, 4112) == 0) d[id] = (uint)Marshal.ReadInt32(v, 8220); } finally { Marshal.FreeHGlobal(v); } } return 0; }); return r == 0 || r == -166 ? d : null;
+            Dictionary<uint, uint> d = new Dictionary<uint, uint>(); int r = Open(exe, false, delegate(IntPtr s, IntPtr p) { foreach (uint id in Dial.Everything) { IntPtr v = Clean(Value, 1); try { if (Call<Get>(0x73BF8338)(s, p, id, v) == 0 && (exe == null || Marshal.ReadInt32(v, 4108) == 0) && Marshal.ReadInt32(v, 4112) == 0) d[id] = (uint)Marshal.ReadInt32(v, 8220); } finally { Marshal.FreeHGlobal(v); } } return 0; }); return r == 0 || r == -166 ? d : null;
         }
-        /// value null puts the setting back the way NVIDIA ships it. 0 when the driver kept it.
-        public static int Write(string exe, uint id, uint? value, bool keep)
+        public static int Write(string exe, uint id, uint? value, bool keep) { return WriteAll(exe, new Dictionary<uint, uint?> { { id, value } }, keep); }
+        /// A null value puts the setting back the way NVIDIA ships it. 0 when the driver kept all of them; otherwise nothing is saved.
+        public static int WriteAll(string exe, Dictionary<uint, uint?> set, bool keep)
         {
-            return Open(exe, value != null, delegate(IntPtr s, IntPtr p)
+            bool make = false; foreach (uint? v in set.Values) if (v != null) make = true; int all = Open(exe, make, delegate(IntPtr s, IntPtr p)
             {
-                int r; if (value == null) { r = Call<Drop>(0x53F0381E)(s, p, id); if (r != 0) r = Call<Drop>(0xE4A26362)(s, p, id); if (r == -160) r = 0; }
-                else { IntPtr v = Clean(Value, 1); try { Marshal.WriteInt32(v, 4100, (int)id); Marshal.WriteInt32(v, 8220, (int)value.Value); r = Call<Two>(0x577DD202)(s, p, v); if (r == 0) { IntPtr back = Clean(Value, 1); try { r = Call<Get>(0x73BF8338)(s, p, id, back); if (r == 0 && (uint)Marshal.ReadInt32(back, 8220) != value.Value) r = -997; } finally { Marshal.FreeHGlobal(back); } } } finally { Marshal.FreeHGlobal(v); } }
-                return r != 0 || !keep ? r : Call<One>(0xFCBC7E14)(s);
-            });
+                foreach (KeyValuePair<uint, uint?> w in set)
+                {
+                    int r; if (w.Value == null) { r = Call<Drop>(0x53F0381E)(s, p, w.Key); if (r != 0) r = Call<Drop>(0xE4A26362)(s, p, w.Key); if (r == -160) r = 0; }
+                    else { IntPtr v = Clean(Value, 1); try { Marshal.WriteInt32(v, 4100, (int)w.Key); Marshal.WriteInt32(v, 8220, (int)w.Value.Value); r = Call<Two>(0x577DD202)(s, p, v); if (r == 0) { IntPtr back = Clean(Value, 1); try { r = Call<Get>(0x73BF8338)(s, p, w.Key, back); if (r == 0 && (uint)Marshal.ReadInt32(back, 8220) != w.Value.Value) r = -997; } finally { Marshal.FreeHGlobal(back); } } } finally { Marshal.FreeHGlobal(v); } }
+                    if (r != 0) return r;
+                }
+                return keep ? Call<One>(0xFCBC7E14)(s) : 0;
+            }); return !make && all == -166 ? 0 : all;
         }
     }
 }

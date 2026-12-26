@@ -2,16 +2,22 @@
 
 Regra do projeto: **comando de firmware só vai para modelo testado.** O mesmo número pode significar outra coisa em uma placa parecida. No G5 MF, por exemplo, um dos valores do comando de ventoinha deixa as ventoinhas mais lentas com o processador a 95 °C.
 
-A lista fica em `Machine.Tested`, em `src/Engine.cs`, e compara fabricante e modelo gravados na BIOS. Fora dela, o Cerne nem carrega a biblioteca do fabricante, e a tela esconde os controles que não valem.
+A lista fica em `Machine.Tested`, em `src/Engine.cs`, e compara fabricante e modelo gravados na BIOS. Fora dela, o Cerne nem carrega a biblioteca do fabricante, e a tela troca os controles que não valem por uma explicação.
+
+**O que foi conferido de verdade:** só um computador, o G5 MF. As leituras para AMD, Intel e computador de mesa foram escritas com funções do próprio Windows e conferidas nesta máquina contra o `nvidia-smi`, mas ainda não rodaram em uma placa AMD ou Intel dedicada.
 
 | Parte | De que depende | Em outros computadores |
 |---|---|---|
 | Partidas, quedas e mudanças | Registros do Windows | Deve funcionar |
 | FPS | Eventos gráficos do Windows (DXGI), com permissão de administrador | Deve funcionar em qualquer placa. Jogos em OpenGL ou Vulkan podem não aparecer |
-| Placa de vídeo | Driver da NVIDIA (NVML) | Só NVIDIA. AMD e Intel ficam sem leitura |
+| Placa NVIDIA: leitura, undervolt, limite de clock e ajustes do driver | Driver da NVIDIA (NVML e NVAPI) | Deve funcionar em outras placas NVIDIA |
+| Placa AMD ou Intel: temperatura, uso e memória | O próprio Windows (WDDM e contadores) | Deve funcionar com driver recente. Consumo e clock não existem por esse caminho, e gráfico integrado pode não informar a temperatura |
+| Jogos instalados | Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e pastas de jogos em qualquer disco | Deve funcionar |
+| Ajustes gráficos de cada jogo | O arquivo do próprio jogo | Deve funcionar nos jogos reconhecidos |
+| Modo de energia do Windows | Função do Windows | Deve funcionar. Substitui o modo do fabricante quando o modelo não foi testado |
 | Potência e clock do processador | Contadores do Windows | Deve funcionar em Intel. Em AMD falta conferir |
-| Temperatura do processador | Zona térmica do Windows, conferida com o firmware | Desligada: sem o firmware para conferir, o número pode ser de outra peça |
-| Termostato | A temperatura acima | Desligado. O teto de 4500 MHz no código é do i5-12500H |
+| Temperatura do processador | Zona térmica do Windows, conferida com o firmware | Só aparece depois que a zona é vista mudando, porque muitas placas-mãe deixam um número fixo. Se nenhuma mudar, fica sem número |
+| Termostato | A temperatura acima | Desligado, porque a zona do Windows pode não ser a do processador. O clock máximo já é lido de cada processador |
 | Ventoinhas, energia, bateria e teclado | Biblioteca InsydeDCHU do fabricante | Só G5 MF |
 
 ## Como um modelo entra na lista

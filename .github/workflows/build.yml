@@ -17,6 +17,13 @@ jobs:
           $p = Start-Process .\Cerne.exe -ArgumentList '--test','relatorio.txt' -PassThru -Wait
           Get-Content relatorio.txt -Encoding UTF8
           exit $p.ExitCode
+      - name: Leituras em um computador sem NVIDIA
+        shell: powershell
+        continue-on-error: true
+        run: |
+          $p = Start-Process .\Cerne.exe -ArgumentList '--probe','leituras.txt' -PassThru -Wait
+          Get-Content leituras.txt -Encoding UTF8
+          exit $p.ExitCode
       - name: SHA-256
         shell: powershell
         run: (Get-FileHash .\Cerne.exe -Algorithm SHA256).Hash.ToLower() + '  Cerne.exe' | Out-File SHA256SUMS.txt -Encoding ascii

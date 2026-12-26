@@ -10,9 +10,9 @@ Resposta curta: dá para chegar perto, por módulos. "Sem limitações" não exi
 | Segurar a temperatura da CPU | ThrottleStop | No G5 MF, em teste | Limite de clock do Windows, que não precisa de driver |
 | Voltagem da CPU | ThrottleStop | Não | Precisa de driver de sistema. Em muitos modelos a BIOS bloqueia |
 | Clock e undervolt da placa NVIDIA | Afterburner | Pronto, em teste | Biblioteca oficial da NVIDIA |
-| Placa AMD | Afterburner, Adrenalin | Não | ADLX, da AMD |
-| Placa Intel | Afterburner, Intel | Não | IGCL, da Intel |
-| FPS e tempo de quadro | Afterburner com RTSS | Em teste, sem desenhar por cima do jogo | Eventos do Windows |
+| Placa AMD | Afterburner, Adrenalin | Leitura pelo Windows, sem teste numa placa real | ADLX, da AMD, para ajuste |
+| Placa Intel | Afterburner, Intel | Leitura pelo Windows, sem teste numa placa real | IGCL, da Intel, para ajuste |
+| FPS e tempo de quadro | Afterburner com RTSS | Em teste, com monitores personalizáveis numa janela por cima | Eventos do Windows |
 | Ventoinhas, energia e bateria | Programa do fabricante | Só G5 MF | Um módulo por família |
 
 ## Placas de vídeo
@@ -20,7 +20,7 @@ Resposta curta: dá para chegar perto, por módulos. "Sem limitações" não exi
 - **AMD:** o [ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX) tem licença MIT, leitura, limite de potência e ventoinha. A página não diz o que muda em notebook.
 - **Intel:** o [IGCL](https://github.com/intel/drivers.gpu.control-library) vem junto com o driver e oferece leitura e ajuste. Falta conferir a licença.
 
-Primeiro só leitura nas duas. Ajuste, depois de testar numa placa de verdade.
+Hoje a leitura das duas vem do próprio Windows, sem biblioteca extra. Ajuste, depois de testar numa placa de verdade.
 
 ## Temperatura da CPU em qualquer PC
 
@@ -66,7 +66,7 @@ O que já é útil hoje é comparar com o normal da própria máquina: placa mai
 ## Ordem
 
 1. Instalar e conferir tudo no G5 MF.
-2. Leitura de placas AMD e Intel.
+2. Conferir a leitura do Windows em placas AMD e Intel de verdade.
 3. Módulo ASUS ou Lenovo, conforme quem aparecer para testar.
 4. Ajuste em placas AMD e Intel.
 5. Driver opcional para temperatura em qualquer PC, se o risco com anti-cheat se resolver.

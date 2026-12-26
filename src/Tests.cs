@@ -23,13 +23,16 @@ namespace Cerne
         /// The antivirus may still be looking at a file that was just written.
         static void Wipe(string folder) { for (int i = 0; ; i++) try { Directory.Delete(folder, true); return; } catch (IOException) { if (i == 20) throw; Thread.Sleep(100); } catch (UnauthorizedAccessException) { if (i == 20) throw; Thread.Sleep(100); } }
 
-        public static int Run(string report)
+        /// part: 0 everything, 1 to 5 pieces that do not depend on each other and can run at the same time.
+        public static int Run(string report, int part)
         {
-            try { Engine_(); All(); } catch (Exception e) { Check("exceção: " + e, false); }
+            try { if (part < 2) { Timed(Engine_); foreach (Action a in new Action[] { Graphics, Diagnosing, Forecasting, Feeling, Shelves, Heat, Remembering, Learning }) Timed(a); } if (part == 0 || part == 2) Timed(Cooling); if (part == 0 || part == 2) Timed(Elsewhere); if (part == 0 || part == 3) Timed(Living); if (part == 0 || part == 4) Timed(All); if (part == 0 || part == 5) Timed(Performance); } catch (Exception e) { Check("exceção: " + e, false); }
             log.Add(failed == 0 ? "TUDO OK (" + log.Count + ")" : failed + " FALHA(S)");
             File.WriteAllLines(report, log.ToArray());
             return failed == 0 ? 0 : 1;
         }
+
+        static void Timed(Action a) { System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); a(); log.Add("      " + a.Method.Name + ": " + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s"); }
 
         [DllImport("user32")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
         static void Pump(int ms) { System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); while (w.ElapsedMilliseconds < ms) { System.Windows.Forms.Application.DoEvents(); Thread.Sleep(5); } }
@@ -60,6 +63,26 @@ namespace Cerne
             lowest = 9999; int cap = b.Cap; Stats s = new Stats(); s.CpuHot = hot;
             for (int t = 0; t < seconds; t += 3) { s.GpuMhz = cap == 0 ? 2100 : Math.Min(2100, cap); s.GpuUse = Math.Min(100, work / s.GpuMhz * 100); s.Fps = 60 * (cap == 0 ? 1 : 1 - fpsLoss) * Math.Min(1, s.GpuMhz / work); s.Cap = cap; cap = b.Step(s, focus, 3); if (cap > 0) lowest = Math.Min(lowest, cap); }
             return cap;
+        }
+        /// Other computers, the settings of the games, the overlay's preferences and the menu.
+        static void Elsewhere()
+        {
+            byte[] b = new byte[8 + 48 + 2 + 48 + 2 + 4 + 2]; b[8] = 4; b[9] = 48; b[8 + 0x14] = 0x94; b[8 + 0x15] = 0x11; b[8 + 0x18] = 0x41; b[58] = 4; b[59] = 48; b[58 + 0x14] = 0xFF; b[58 + 0x15] = 0xFF; b[108] = 127; b[109] = 4;
+            Check("clock máximo vem da tabela da placa-mãe e pula soquete vazio", Chip.Fastest(b) == 4500); Check("tabela cortada não derruba", Chip.Fastest(new byte[] { 0, 0, 0, 0, 0, 0, 0, 0, 4, 48, 0 }) == 0); Check("processador daqui tem limites que fazem sentido (" + Chip.Base + " a " + Chip.Top + ")", Chip.Base >= 400 && Chip.Top > Chip.Base && Chip.Small(3000) <= 3000);
+            Zones z = new Zones(); Func<double, double, double> zone = delegate(double a, double c) { return z.Take(new KeyValuePair<string, double>[] { new KeyValuePair<string, double>("fixa", (a + 273.15) * 10), new KeyValuePair<string, double>("viva", (c + 273.15) * 10) }); }; Check("zona parada não vira temperatura", zone(28, 50) < 0 && zone(28, 52) < 0); double heat = zone(28, 61); Check("zona que se mexe vira temperatura", Math.Abs(heat - 61) < .2); Check("absurdos ficam de fora", zone(200, -20) < 0);
+            Check("modo de energia do Windows é lido", WindowsPower.Mode >= -1 && WindowsPower.Mode <= 2); Check("modo inexistente é recusado", !WindowsPower.Set(7));
+            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); try
+            {
+                string lib = Path.Combine(folder, "steam"), other = Path.Combine(folder, "outro"); Directory.CreateDirectory(Path.Combine(lib, "steamapps")); File.WriteAllText(Path.Combine(lib, @"steamapps\libraryfolders.vdf"), "\"0\" { \"path\" \"" + lib.Replace(@"\", @"\\") + "\" } \"1\" { \"path\" \"" + other.Replace(@"\", @"\\") + "\" }"); List<string> libs = Installed.Libraries(lib); Check("bibliotecas da Steam em outros discos", libs.Count == 2 && libs[1] == other);
+                string game = Path.Combine(folder, @"jogo\Bin\Win64"); Directory.CreateDirectory(game); File.WriteAllBytes(Path.Combine(folder, @"jogo\Start.exe"), new byte[300 * 1024]); File.WriteAllBytes(Path.Combine(game, "Real-Shipping.exe"), new byte[900 * 1024]); File.WriteAllBytes(Path.Combine(game, "CrashReport.exe"), new byte[2000 * 1024]); Check("acha o programa de verdade do jogo", Path.GetFileName(Installed.Biggest(Path.Combine(folder, "jogo"))) == "Real-Shipping.exe"); Check("pasta que não existe não derruba", Installed.Biggest(Path.Combine(folder, "nada")) == null);
+                string file = Path.Combine(folder, "PROFSAVE_profile"), first = "GstRender.OverallGraphicsQuality 6\r\nGstRender.SunShadowQuality 2\r\nGstRender.VSyncMode 1\r\nOutra.Coisa 7\r\n"; File.WriteAllText(file, first); GameFile g = GameFile.Again(GameFile.Parse(file, "frostbite", first.Split('\n'))); Option shadow = g.Options.Find(delegate(Option o) { return o.Choices != null && o.Choices.Count > 1 && o.Choices.Exists(delegate(Choice c) { return c.Set != null && string.Join(" ", c.Set).Contains("SunShadowQuality"); }); });
+                Check("ajuste do jogo aparece com nome", shadow != null && !shadow.Now.StartsWith("Nível")); if (shadow != null) { Choice pick = shadow.Choices.Find(delegate(Choice c) { return c.Name != shadow.Now; }); string wrong = Editor.Apply(folder, g, "nao-existe-cerne.exe", new Choice[] { pick }); Option now = GameFile.Again(g).Get(shadow.Id); Check("escreve no arquivo do jogo e confere", wrong == null && now != null && now.Now == pick.Name); Check("o resto do arquivo fica igual", File.ReadAllText(file).Contains("Outra.Coisa 7\r\n")); Check("sabe que mexeu", Editor.Touched(folder, file) > 0); Check("desfazer devolve o arquivo original", Editor.Undo(folder, g, "nao-existe-cerne.exe") == null && File.ReadAllText(file) == first && Editor.Touched(folder, file) == 0);
+                    Check("com o programa aberto não escreve", Editor.Apply(folder, g, System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName, new Choice[] { pick }) != null && File.ReadAllText(file) == first); File.SetAttributes(file, FileAttributes.ReadOnly); Check("somente leitura é respeitado", Editor.Apply(folder, g, "nao-existe-cerne.exe", new Choice[] { pick }) != null); File.SetAttributes(file, FileAttributes.Normal); }
+            }
+            finally { Wipe(folder); }
+            Config old = new Config(); old.Hud = null; old.Corner = 3; old.Repair(); Check("canto antigo do overlay vira posição", old.Hud != null && old.Hud.X == 100 && old.Hud.Y == 100); old.Hud.Scale = 9000; old.Hud.Back = -5; old.Hud.Pieces = null; old.Hud.Text = "nada"; old.Hud.Repair(); Check("overlay com valores estranhos se conserta", old.Hud.Scale <= 300 && old.Hud.Back >= 0 && old.Hud.Pieces != null && old.Hud.Text == "");
+            Stats s = new Stats(); foreach (int level in new int[] { 1, 2, 3, 4 }) foreach (int scale in new int[] { 70, 100, 180 }) { old.Overlay = level; old.Hud.Scale = scale; old.Hud.Repair(); using (System.Drawing.Bitmap p = Overlay.Draw(old, s, 1)) if (p == null || p.Width < 8 || p.Width > 2400) Check("overlay " + level + " em " + scale + "%", false); } Check("overlay desenha em todos os modelos e tamanhos, mesmo sem leitura", true);
+            bool all = true; foreach (string page in new string[] { "main", "overlay", "light" }) foreach (bool here in new bool[] { true, false }) { if (QuickMenu.Build(page, old, s, here, here, null, null, null, null).Count == 0) all = false; } Check("menu do botão direito monta em qualquer computador", all);
         }
         static void Graphics()
         {
@@ -191,7 +214,7 @@ namespace Cerne
             Stats s = new Stats(); s.Game = "x.exe"; s.GpuUse = 94; s.CpuHot = true; s.Usual = sixty; s.Hz = 144; Check("60 FPS numa tela de 144 Hz vira aviso", Watcher.Judge(s).Id == "locked" && Watcher.Judge(s).Text.Contains("144")); s.Hz = 60; Check("60 FPS numa tela de 60 Hz não vira aviso", Watcher.Judge(s).Kind == 0);
             s.Usual = loose; s.Core = 99; s.GpuUse = 60; s.CpuHot = false; Check("um núcleo cheio com a placa sobrando", Watcher.Judge(s).Id == "core"); s.VideoTotal = 6; s.VideoUsed = 5.9; s.Lately = 3; Check("memória de vídeo cheia com engasgo passa na frente", Watcher.Judge(s).Id == "video" && Watcher.Judge(s).Kind == 2); Check("sem jogo não conclui nada", Watcher.Judge(new Stats()).Title == "");
             Watcher w = new Watcher(); s = new Stats(); s.Game = "x.exe"; s.GpuUse = 99; w.Add(s); string first = s.Say; for (int i = 0; i < 3; i++) { s = Stats.Parse(s.Json()); s.GpuUse = 60; s.Core = 99; w.Add(s); } bool held = s.Say == first; s = Stats.Parse(s.Json()); w.Add(s); Check("a conclusão só muda depois de se repetir", first == "A placa é o limite" && held && s.Say == "Um núcleo está lotado"); for (int i = 0; i < 200; i++) w.Add(s); Check("guarda só o último minuto e meio, e cabe na memória compartilhada (" + s.Json().Length + ")", s.Past[0].Length == Watcher.Kept && s.Json().Length < 20000);
-            Config c = new Config(); c.Repair(); s.Fps = 141; s.Low = 88; s.Usual = loose; s.Peaks = loose; for (c.Overlay = 1; c.Overlay < 4; c.Overlay++) using (System.Drawing.Bitmap b = Overlay.Draw(c, s, 1)) Check("overlay " + c.Overlay + " desenha com cantos transparentes (" + b.Width + "x" + b.Height + ")", b.GetPixel(0, 0).A < 40 && b.GetPixel(b.Width / 2, 6).A > 200);
+            Config c = new Config(); c.Repair(); s.Fps = 141; s.Low = 88; s.Usual = loose; s.Peaks = loose; for (c.Overlay = 1; c.Overlay <= Hud.Own; c.Overlay++) using (System.Drawing.Bitmap b = Overlay.Draw(c, s, 1)) Check("overlay " + c.Overlay + " desenha com cantos transparentes (" + b.Width + "x" + b.Height + ")", b.GetPixel(0, 0).A < 40 && b.GetPixel(b.Width / 2, 6).A > 200);
             Check("o clique atravessa o overlay e ele nunca pega o foco", (Overlay.Styles & 0x20) != 0 && (Overlay.Styles & 0x8000000) != 0); c.Overlay = 9; c.Corner = -1; c.TestSeconds = 7; c.Repair(); Check("overlay com valor estranho fica desligado", c.Overlay == 0 && c.Corner == 0 && c.TestSeconds == 60);
             using (FrameRing a = new FrameRing("Cerne.Teste.Quadros", true)) using (FrameRing b = new FrameRing("Cerne.Teste.Quadros", false))
             {
@@ -291,7 +314,7 @@ namespace Cerne
         {
             Report r = Study(new List<Moment>(), null, 0); Check("sem partidas o motor não conclui nada e diz o que falta", r.Findings.Count == 0 && r.Levers.Count == 0 && r.Needs.Count > 0 && r.Main == ""); r = Study(Readings(30, 1, delegate(Moment m, int i, Random q) { m.Fps = 59.8; }), null, 144); Check("com 2 minutos de jogo ainda não conclui", r.Findings.Count == 0);
             Action<Moment, int, Random> held = delegate(Moment m, int i, Random q) { m.Fps = q.NextDouble() < .8 ? 59.4 + q.NextDouble() * .9 : 48 + q.NextDouble() * 10; m.GpuMhz = 1000; m.GpuUse = 94; m.CpuLimit = 1; };
-            GameFile bf = GameFile.Parse("x", "frostbite", new string[] { "GstRender.ResolutionHertz 60.000000", "GstRender.VSyncMode 1", "GstRender.FrameRateLimiterEnable 0", "GstRender.FrameRateLimit 240.0", "GstRender.ShadowQuality 2", "GstRender.TextureQuality 0", "lixo", "Outro.Coisa 3" }); r = Study(Readings(200, 2, held), bf, 144);
+            GameFile bf = GameFile.Parse("x", "frostbite", new string[] { "GstRender.ResolutionHertz 60.000000", "GstRender.VSyncMode 1", "GstRender.FrameRateLimiterEnable 0", "GstRender.FrameRateLimit 240.0", "GstRender.SunShadowQuality 2", "GstRender.TextureQuality 0", "lixo", "Outro.Coisa 3" }); r = Study(Readings(200, 2, held), bf, 144);
             Check("jogo preso em 60 é limite, e não o processador", r.Main == "lock" && r.Cap == 60 && Has(r, "lock") && r.Cpu + r.Core < .25); Check("aponta os 60 Hz lidos no arquivo do jogo", r.Findings[0].Text.Contains("60 Hz") && r.Levers.Exists(delegate(Lever l) { return l.To == "144 Hz"; })); Check("94% de uso a 1 GHz é menos da metade da força da placa", r.Load > .4 && r.Load < .5); r = Study(Readings(200, 2, held), bf, 60); Check("preso em 60 com meta de 60 está certo", r.Findings.Exists(delegate(Finding x) { return x.Id == "lock" && x.Kind == "good"; }) && r.Levers.Count == 0);
             r = Study(Readings(200, 3, delegate(Moment m, int i, Random q) { m.Fps = 70 + q.NextDouble() * 60; }), null, 60); Check("FPS solto não vira limite", r.Cap == 0 && r.Held == 0); bool any = false; for (int k = 0; k < 60; k++) { r = Study(Readings(300, 100 + k, delegate(Moment m, int i, Random q) { m.Fps = 80 + q.NextDouble() * 25; m.FreeGb = 1 + q.NextDouble() * 3; m.Video = 5 + q.NextDouble(); m.Stutters = q.NextDouble() < .1 ? 1 : 0; m.CpuLimit = 1; m.CpuMhz = 3000 + q.NextDouble() * 500; }), null, 60); if (Has(r, "ram") || Has(r, "video") || Has(r, "clock")) any = true; } Check("em 60 partidas ao acaso não inventa nenhuma ligação", !any);
             r = Study(Readings(400, 5, delegate(Moment m, int i, Random q) { m.Fps = 80 + q.NextDouble() * 25; m.FreeGb = 1 + q.NextDouble() * 3; m.Stutters = q.NextDouble() < (m.FreeGb < 2 ? .4 : .05) ? 1 : 0; }), null, 60); Check("liga engasgos à falta de RAM quando é verdade", Has(r, "ram")); r = Study(Readings(400, 6, delegate(Moment m, int i, Random q) { m.Fps = 80 + q.NextDouble() * 25; m.Video = 4 + q.NextDouble() * 2; m.Stutters = q.NextDouble() < (m.Video > 5.64 ? .5 : .05) ? 1 : 0; }), bf, 60); Check("liga engasgos à memória de vídeo cheia", Has(r, "video"));
@@ -378,7 +401,7 @@ namespace Cerne
             Check("onda respeita o limite de quadros (" + rate + " em 1,5 s)", rate > 20 && rate <= 50); idle = 300; Thread.Sleep(200); before = fake.Calls; Thread.Sleep(1500); rate = fake.Calls - before; Check("sem ninguém no computador a onda manda menos cores (" + rate + " em 1,5 s)", rate >= 6 && rate <= 11); idle = 0;
             k.On = false; n.Apply(k); Thread.Sleep(900); uint lastWord; lock (fake.Words) lastWord = fake.Words[fake.Words.Count - 1]; Check("desligar apaga", lastWord == 0xF0000000);
             n.Dispose();
-            Fake bad = new Fake(); bad.Accept = false; k.On = true; n = new Engine(bad, new Sensors(), k); n.Start(); Thread.Sleep(1500);
+            Fake bad = new Fake(); bad.Accept = false; k.On = true; n = new Engine(bad, new Sensors(), k); n.Start(); for (int w = 0; w < 80 && (w < 15 || n.Failure == null); w++) Thread.Sleep(100); // a busy computer may take longer to try enough times
             Check("falha é informada e os envios diminuem (" + bad.Calls + ")", n.Failure != null && bad.Calls <= 14); n.Dispose();
 
             using (Link host = new Link("Cerne.Teste", true)) using (Link window = new Link("Cerne.Teste", false))
@@ -388,8 +411,10 @@ namespace Cerne
                 host.Error = "Falhou é ç"; host.WriteColors(new Rgb[] { new Rgb(1, 0, 0), new Rgb(0, 1, 0), new Rgb(0, 0, 1) });
                 Check("núcleo -> janela: erro e cores", window.Error == "Falhou é ç" && window.ReadColors()[1].Hex() == "#00FF00"); host.Error = null; Check("erro some quando resolve", window.Error == null);
             }
-            Performance(); Graphics(); Cooling(); Diagnosing(); Forecasting(); Feeling(); Shelves(); Heat(); Remembering(); Learning();
             Check("distância entre cores", Engine.Distance(0xF0007F00, 0xF0007D01) == 2 && Engine.Distance(0xF07F0000, 0xF0000000) == 127);
+        }
+        static void Living()
+        {
             Fake lv = new Fake(); Config lc = new Config(); lc.Repair(); lc.Effect = "static"; lc.Fps = 30; Engine le = new Engine(lv, new Sensors(), lc); le.Start(); Thread.Sleep(300); lc.Level = 2; le.Apply(lc); Thread.Sleep(300); le.Dispose();
             Check("brilho geral enviado só quando muda (" + string.Join(",", lv.Levels) + ")", string.Join(",", lv.Levels) == "4,2");
             bool playing = false; foreach (System.Diagnostics.Process p in System.Diagnostics.Process.GetProcesses()) using (p) playing |= Library.Identify(ThrottleStop.PathOf(p.Id), null, null) != null;

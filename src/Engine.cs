@@ -274,6 +274,7 @@ namespace Cerne
         public int Charge { get; set; }         // stop charging at this percentage, 0 = no limit, -1 = leave as it is
         public bool Strip { get; set; }         // readout on the taskbar
         public int Overlay { get; set; } public int Corner { get; set; } // monitors over the game: 0 off, 1 frame rate, 2 smart, 3 everything; corner 0 to 3, left to right and top to bottom
+        public Hud Hud { get; set; }            // how they look; Corner was the place before this existed
         public int TestSeconds { get; set; }    // length of a benchmark
         public string Palette { get; set; } public string Shape { get; set; } // colors of the program and body of the assistant
         public int Layout { get; set; }         // version of this file
@@ -321,7 +322,7 @@ namespace Cerne
                 foreach (string k in old) { GameProfile g = Profiles[k]; Profiles.Remove(k); string key = Cerne.Library.Slug(g.Name); if (!Profiles.ContainsKey(key)) Profiles[key] = g; }
             }
             GpuBad = Math.Max(0, GpuBad); GpuOffset = GpuLimits.Offset(GpuBad > 0 ? Math.Min(GpuOffset, Math.Max(0, GpuBad - 30)) : GpuOffset);
-            if (Overlay < 0 || Overlay > 3) Overlay = 0; if (Corner < 0 || Corner > 3) Corner = 0; if (TestSeconds != 30 && TestSeconds != 120) TestSeconds = 60;
+            if (Overlay < 0 || Overlay > Cerne.Hud.Own) Overlay = 0; if (Corner < 0 || Corner > 3) Corner = 0; if (Hud == null) { Hud = new Hud(); Hud.X = Corner % 2 * 100; Hud.Y = Corner / 2 * 100; } Hud.Repair(); if (TestSeconds != 30 && TestSeconds != 120) TestSeconds = 60;
             Palette = Cerne.Palette.Get(Palette).Id; Shape = Form.Get(Shape).Id;
             Effect = EffectInfo.Get(Effect).Id;
             Fps = Fps <= 8 ? 8 : (Fps <= 20 ? 15 : 30);

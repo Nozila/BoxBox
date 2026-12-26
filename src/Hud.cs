@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace Cerne
+{
+    /// How the monitors over the game look and behave. Everything here is the user's choice.
+    public sealed class Hud
+    {
+        public int X { get; set; } public int Y { get; set; }          // where in the screen, percent: 0 left or top, 100 right or bottom
+        public int Edge { get; set; } public int Scale { get; set; }   // distance from the border in points, size in percent
+        public int Back { get; set; } public int Round { get; set; }   // how solid the background is, percent; corners in points
+        public string Text { get; set; } public string Accent { get; set; } public string Cpu { get; set; } public string Gpu { get; set; } // colors, "" = the ones of the program
+        public int Shape { get; set; } public bool Short { get; set; } public bool Bars { get; set; } public bool Face { get; set; } // own panel: 0 column, 1 two columns, 2 line
+        public List<string> Pieces { get; set; }                       // own panel: what it shows, in order
+        public int Every { get; set; }                                 // seconds between two pictures
+        public int CpuWarn { get; set; } public int GpuWarn { get; set; } public int FpsWarn { get; set; } // from where the number changes color, 0 = automatic (no color for the frame rate)
+        public bool Tips { get; set; }                                 // the assistant may speak
+        public int KeyNext { get; set; } public int KeyHide { get; set; } public int KeyTest { get; set; } // shortcut: modifiers * 256 + key, 0 = none
+        public const int Own = 4; public static readonly string[] Levels = { "Desligado", "FPS", "Inteligente", "Completo", "Meu painel" };
+        public static readonly string[][] Starts = { new string[] { "fps", "low" }, new string[] { "fps", "low", "graph", "cput", "cpuu", "gput", "gpuu", "vram", "ram", "tip" }, new string[] { "fps", "low", "frame", "worst", "stutter", "graph", "cput", "cpuu", "cpum", "cpuw", "cpuf", "cores", "gput", "gpuu", "gpum", "gpuw", "gpuf", "vram", "ram", "side", "played", "clock", "tip" } };
+        public Hud() { Edge = 18; Scale = 100; Back = 92; Round = 18; Text = Accent = Cpu = Gpu = ""; Bars = Face = Tips = true; Every = 1; KeyNext = 0x678; KeyTest = 0x679; Pieces = new List<string>(Starts[1]); }
+        static int Within(int v, int a, int b) { return Math.Max(a, Math.Min(b, v)); }
+        static string Color(string s) { Rgb c; return Rgb.TryHex(s, out c) ? c.Hex() : ""; }
+        static int Key(int k) { int key = k & 255, with = k >> 8; return key < 8 || with < 1 || with > 15 || with == 4 ? 0 : k; } // a key on its own, or with Shift only, would be taken from every other program
+        public void Repair()
+        {
+            X = Within(X, 0, 100); Y = Within(Y, 0, 100); Edge = Within(Edge, 0, 80); Scale = Within(Scale, 60, 200); Back = Within(Back, 0, 100); Round = Within(Round, 0, 28); Text = Color(Text); Accent = Color(Accent); Cpu = Color(Cpu); Gpu = Color(Gpu); Shape = Within(Shape, 0, 2); Every = Every == 2 || Every == 5 ? Every : 1;
+            CpuWarn = CpuWarn < 60 || CpuWarn > 105 ? 0 : CpuWarn; GpuWarn = GpuWarn < 50 || GpuWarn > 100 ? 0 : GpuWarn; FpsWarn = FpsWarn < 20 || FpsWarn > 360 ? 0 : FpsWarn; KeyNext = Key(KeyNext); KeyHide = Key(KeyHide); KeyTest = Key(KeyTest);
+            List<string> l = new List<string>(); if (Pieces != null) foreach (string p in Pieces) if (Metric.Get(p) != null && !l.Contains(p)) l.Add(p); if (l.Count == 0) l.AddRange(Starts[0]); Pieces = l;
+        }
+        public static string Say(int key)
+        {
+            if (key == 0) return "Sem atalho"; string s = ""; int with = key >> 8, k = key & 255; if ((with & 2) != 0) s += "Ctrl + "; if ((with & 1) != 0) s += "Alt + "; if ((with & 4) != 0) s += "Shift + "; if ((with & 8) != 0) s += "Win + "; string n = ((System.Windows.Forms.Keys)k).ToString(); return s + (n.Length == 2 && n[0] == 'D' && char.IsDigit(n[1]) ? n.Substring(1) : n.StartsWith("NumPad") ? "Num " + n.Substring(6) : n);
+        }
+    }
+
+    /// One thing the own panel can show.
+    public sealed class Metric
+    {
+        public string Id, Group, Name, Short; public Func<Stats, string> Value; public Func<Stats, double> Level; public char Ink; // Level: 0 to 1 for a small bar, null = none; Ink: c processor, g graphics chip, a accent
+        static readonly CultureInfo Br = new CultureInfo("pt-BR"); static string N(double v, string f) { return v.ToString(f, Br); }
+        static Metric Make(string id, string group, string name, string brief, char ink, Func<Stats, string> value, Func<Stats, double> level) { Metric p = new Metric(); p.Id = id; p.Group = group; p.Name = name; p.Short = brief; p.Ink = ink; p.Value = value; p.Level = level; return p; }
+        static string Of(double v, string f, string unit) { return v > 0 ? N(v, f) + unit : "–"; }
+        public static readonly List<Metric> All = new List<Metric> {
+            Make("fps", "Quadros", "FPS", "FPS", 'a', null, null), Make("low", "Quadros", "1% mais lentos", "1%", 'a', delegate(Stats s) { return Of(s.Low, "0", ""); }, null), Make("frame", "Quadros", "Tempo de quadro", "Quadro", 'a', delegate(Stats s) { return s.Fps > 0 ? N(1000 / s.Fps, "0.0") + " ms" : "–"; }, null), Make("worst", "Quadros", "Pior quadro", "Pior", 'a', delegate(Stats s) { return Of(s.Worst, "0", " ms"); }, null), Make("stutter", "Quadros", "Engasgos", "Engasgos", 'a', delegate(Stats s) { return s.Stutters >= 0 ? N(s.Stutters, "0") : "–"; }, null), Make("lock", "Quadros", "Limite de FPS", "Limite", 'a', delegate(Stats s) { return s.Locked > 0 ? s.Locked + "" : "Livre"; }, null), Make("graph", "Quadros", "Gráfico dos quadros", "Gráfico", 'a', null, null),
+            Make("cput", "Processador", "Temperatura do processador", "CPU", 'c', delegate(Stats s) { return Of(s.CpuTemp, "0", "°"); }, delegate(Stats s) { return (s.CpuTemp - 30) / 70; }), Make("cpuu", "Processador", "Uso do processador", "CPU", 'c', delegate(Stats s) { return s.CpuUse >= 0 ? N(s.CpuUse, "0") + "%" : "–"; }, delegate(Stats s) { return s.CpuUse / 100; }), Make("core", "Processador", "Núcleo mais cheio", "Núcleo", 'c', delegate(Stats s) { return s.Core >= 0 ? N(s.Core, "0") + "%" : "–"; }, delegate(Stats s) { return s.Core / 100; }), Make("cpum", "Processador", "Clock do processador", "CPU", 'c', delegate(Stats s) { return Of(s.CpuMhz / 1000, "0.00", " GHz"); }, null), Make("cpuw", "Processador", "Consumo do processador", "CPU", 'c', delegate(Stats s) { return Of(s.CpuWatts, "0", " W"); }, null), Make("cpuf", "Processador", "Ventoinha do processador", "Vent. CPU", 'c', delegate(Stats s) { return s.FanCpu >= 0 ? s.FanCpu + " rpm" : "–"; }, null), Make("cores", "Processador", "Todos os núcleos", "Núcleos", 'c', null, null),
+            Make("gput", "Placa de vídeo", "Temperatura da placa", "Placa", 'g', delegate(Stats s) { return Of(s.GpuTemp, "0", "°"); }, delegate(Stats s) { return (s.GpuTemp - 30) / 70; }), Make("gpuu", "Placa de vídeo", "Uso da placa", "Placa", 'g', delegate(Stats s) { return s.GpuUse >= 0 ? N(s.GpuUse, "0") + "%" : "–"; }, delegate(Stats s) { return s.GpuUse / 100; }), Make("gpum", "Placa de vídeo", "Clock da placa", "Placa", 'g', delegate(Stats s) { return Of(s.GpuMhz, "0", " MHz"); }, null), Make("gpuw", "Placa de vídeo", "Consumo da placa", "Placa", 'g', delegate(Stats s) { return Of(s.GpuWatts, "0", " W"); }, null), Make("gpuf", "Placa de vídeo", "Ventoinha da placa", "Vent. placa", 'g', delegate(Stats s) { return s.FanGpu >= 0 ? s.FanGpu + " rpm" : "–"; }, null), Make("vram", "Placa de vídeo", "Memória de vídeo", "VRAM", 'g', delegate(Stats s) { return s.VideoUsed >= 0 && s.VideoTotal > 0 ? N(s.VideoUsed, "0.0") + " / " + N(s.VideoTotal, "0.0") + " GB" : "–"; }, delegate(Stats s) { return s.VideoTotal > 0 ? s.VideoUsed / s.VideoTotal : 0; }),
+            Make("ram", "Computador", "Memória RAM", "RAM", 'a', delegate(Stats s) { return s.FreeGb >= 0 && s.TotalGb > 0 ? N(s.TotalGb - s.FreeGb, "0.0") + " / " + N(s.TotalGb, "0.0") + " GB" : "–"; }, delegate(Stats s) { return s.TotalGb > 0 && s.FreeGb >= 0 ? 1 - s.FreeGb / s.TotalGb : 0; }), Make("side", "Computador", "Quem segura o FPS", "Limita", 'a', delegate(Stats s) { double b = Overlay.Balance(s); return s.Locked > 0 ? "Limite" : double.IsNaN(b) ? "–" : b < -.25 ? "Processador" : b > .25 ? "Placa" : "Equilibrado"; }, null), Make("plug", "Computador", "Energia", "Energia", 'a', delegate(Stats s) { return s.Unplugged ? "Bateria" : "Tomada"; }, null), Make("played", "Computador", "Tempo de jogo", "Jogando", 'a', delegate(Stats s) { return s.Played >= 3600 ? s.Played / 3600 + " h " + s.Played % 3600 / 60 + " min" : Math.Max(0, s.Played) / 60 + " min"; }, null), Make("clock", "Computador", "Relógio", "Hora", 'a', delegate(Stats s) { return DateTime.Now.ToString("HH:mm"); }, null), Make("tip", "Computador", "Avisos do assistente", "Avisos", 'a', null, null) };
+        public static Metric Get(string id) { return All.Find(delegate(Metric p) { return p.Id == id; }); }
+        /// Whether the number should call attention, by the user's own limits or by the monitor's when there are none.
+        public static bool Alarm(string id, Hud h, Stats s) { return id == "cput" ? h.CpuWarn > 0 ? s.CpuTemp >= h.CpuWarn : s.CpuHot : id == "gput" ? h.GpuWarn > 0 ? s.GpuTemp >= h.GpuWarn : s.Near || s.GpuHot : id == "fps" ? h.FpsWarn > 0 && s.Fps > 0 && s.Fps < h.FpsWarn : id == "vram" ? s.VideoTotal > 0 && s.VideoUsed >= s.VideoTotal * .95 : id == "ram" && s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory; }
+    }
+}

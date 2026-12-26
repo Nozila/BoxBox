@@ -10,6 +10,8 @@ namespace Cerne
         public uint A1, A2, B, Head1, Head2, Eye1, Eye2, EyeHot, Accent, Cpu, Gpu, Hot, Bad, Body, Card, Glow1, Glow2;
         /// Eyes drawn straight on the body are dark on a bright body and bright on a dark one.
         public uint EyeOnBody(bool top) { double l = (.3 * (A2 >> 16 & 255) + .59 * (A2 >> 8 & 255) + .11 * (A2 & 255)); return l > 105 ? Head2 : top ? Eye1 : Eye2; }
+        /// The same palette with the user's own colors where they chose one; 0 keeps ours.
+        public Skin With(uint accent, uint cpu, uint gpu) { Skin s = (Skin)MemberwiseClone(); if (accent != 0) s.Accent = accent; if (cpu != 0) s.Cpu = cpu; if (gpu != 0) s.Gpu = gpu; return s; }
         /// The order of the fields above.
         internal Skin(string all) { string[] p = all.Split(' '); uint[] v = new uint[17]; for (int i = 0; i < 17; i++) v[i] = Convert.ToUInt32(p[i], 16); A1 = v[0]; A2 = v[1]; B = v[2]; Head1 = v[3]; Head2 = v[4]; Eye1 = v[5]; Eye2 = v[6]; EyeHot = v[7]; Accent = v[8]; Cpu = v[9]; Gpu = v[10]; Hot = v[11]; Bad = v[12]; Body = v[13]; Card = v[14]; Glow1 = v[15]; Glow2 = v[16]; }
     }

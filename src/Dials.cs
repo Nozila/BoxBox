@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
+using System.Windows.Media;
+
+namespace Cerne
+{
+    /// One setting of NVIDIA's driver. Ids and values go together when one choice needs more than one setting.
+    sealed class Dial
+    {
+        public string Name, About; public uint[] Ids; public List<string> Names = new List<string>(); public List<uint?[]> Values = new List<uint?[]>(); // null = the way NVIDIA ships it
+        Dial(string name, string about, params uint[] ids) { Name = name; About = about; Ids = ids; Add("Padrão", new uint?[ids.Length]); }
+        Dial Add(string name, params uint?[] v) { Names.Add(name); Values.Add(v); return this; }
+        const uint Dlss = 0x10E41E01, DlssModel = 0x10E41DF3, Rays = 0x10E41E02, RaysModel = 0x10E41DF7, Frames = 0x10E41E03, Aniso = 0x101E61A9, AnisoMode = 0x10D2BB16;
+        /// The names of the levels are ours; the numbers are the ones the driver itself lists, and a number it does not list is not offered.
+        public static List<Dial> All(int hz)
+        {
+            List<Dial> l = new List<Dial>(); Dial d = new Dial("Limite de FPS", "Segura o jogo mesmo quando ele não tem essa opção.", DriverProfile.Limit); List<uint> caps = new List<uint> { 30, 40, 45, 60, 72, 75, 90, 100, 120, 141, 144, 165, 180, 237, 240, 360 }; caps.RemoveAll(delegate(uint c) { return c > Math.Max(60, hz); }); if (hz > 63 && !caps.Contains((uint)hz - 3)) caps.Add((uint)hz - 3); caps.Sort(); foreach (uint c in caps) d.Add(c + "", c); l.Add(d);
+            l.Add(new Dial("V-Sync", "Evita imagem cortada, mas soma atraso.", DriverProfile.Sync).Add("Desligado", 0x08416747).Add("Ligado", 0x47814940).Add("Rápido", 0x18888888).Add("Metade da tela", 0x32610244));
+            l.Add(new Dial("Baixa latência", "Diminui a fila de quadros. Com Reflex no jogo, não precisa.", DriverProfile.Queue).Add("Ligado", 1));
+            l.Add(new Dial("Energia da placa", "Máximo evita quedas de clock e gasta mais.", DriverProfile.Power).Add("Adaptável", 0).Add("Máximo", 1).Add("Constante", 3));
+            d = new Dial("Modelo do DLSS", "Troca a versão que veio no jogo pela do driver.", Dlss, DlssModel).Add("Mais recente", 1, 0xFFFFFF); foreach (uint m in new uint[] { 5, 10, 11, 12, 13 }) d.Add("Modelo " + (char)('A' + m - 1), 1, m); l.Add(d);
+            l.Add(new Dial("Modelo de reconstrução de raios", "Só muda jogos com ray tracing e esse recurso.", Rays, RaysModel).Add("Mais recente", 1, 0xFFFFFF)); l.Add(new Dial("Geração de quadros do driver", "Usa a versão do driver no lugar da do jogo.", Frames).Add("Ligado", 1));
+            l.Add(new Dial("Filtro anisotrópico", "Deixa o chão nítido ao longe. Custa pouco.", AnisoMode, Aniso).Add("2x", 1, 2).Add("4x", 1, 4).Add("8x", 1, 8).Add("16x", 1, 16)); l.Add(new Dial("Qualidade das texturas", "Quanto o driver simplifica o filtro.", 0x00CE2691).Add("Alta qualidade", 0xFFFFFFF6).Add("Qualidade", 0).Add("Desempenho", 0xA).Add("Alto desempenho", 0x14));
+            l.Add(new Dial("Suavização FXAA", "Alisa as bordas da imagem inteira.", 0x1074C972).Add("Ligado", 1)); l.Add(new Dial("Várias tarefas no processador", "O driver divide o próprio trabalho entre os núcleos.", 0x20C1221E).Add("Ligado", 1).Add("Desligado", 2)); l.Add(new Dial("Taxa da tela", "O que vale quando o jogo pede uma taxa menor.", 0x0064B541).Add("A mais alta", 1)); l.Add(new Dial("Buffer triplo", "Só tem efeito em jogos OpenGL com V-Sync.", 0x20FDD1F9).Add("Ligado", 1)); return l;
+        }
+        static uint[] ids; public static uint[] Everything { get { if (ids == null) { List<uint> l = new List<uint>(); foreach (Dial d in All(360)) l.AddRange(d.Ids); ids = l.ToArray(); } return ids; } }
+        /// Which choice is in force; -1 when the driver holds something else.
+        public int At(Dictionary<uint, uint> now) { for (int i = 0; i < Values.Count; i++) { bool same = true; for (int k = 0; k < Ids.Length; k++) { uint v; bool has = now.TryGetValue(Ids[k], out v); uint? w = Values[i][k]; if (w == null ? has : !has || v != w.Value) same = false; } if (same) return i; } return -1; }
+        /// Drops what this driver does not know.
+        public static List<Dial> Known(int hz) { List<Dial> l = All(hz); foreach (Dial d in l) for (int k = 0; k < d.Ids.Length; k++) { HashSet<uint> ok = DriverProfile.Allowed(d.Ids[k]); if (ok == null) { d.Values.Clear(); break; } if (d.Ids[k] == DriverProfile.Limit || d.Ids[k] == DriverProfile.Queue || d.Ids[k] == Aniso) continue; for (int i = d.Values.Count - 1; i > 0; i--) if (d.Values[i][k] != null && !ok.Contains(d.Values[i][k].Value)) { d.Values.RemoveAt(i); d.Names.RemoveAt(i); } } l.RemoveAll(delegate(Dial d) { return d.Values.Count < 2; }); return l; }
+    }
+
+    /// The window, fourth part: the settings of the game and of the driver.
+    sealed partial class Ui
+    {
+        /// Name on the left, choice on the right, and under the name what is recommended or what it does.
+        FrameworkElement Row(string name, string sub, bool strong, IList<string> names, int at, string shown, bool open, Action<int> pick)
+        {
+            Grid g = new Grid(); g.Margin = new Thickness(0, 7, 30, 7); g.ColumnDefinitions.Add(new ColumnDefinition()); ColumnDefinition right = new ColumnDefinition(); right.Width = new GridLength(158); g.ColumnDefinitions.Add(right);
+            StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; s.Margin = new Thickness(0, 0, 14, 0); TextBlock n = new TextBlock(); n.Text = name; n.TextTrimming = TextTrimming.CharacterEllipsis; s.Children.Add(n); if (sub != null) { TextBlock t = Small(sub); t.FontSize = 12; if (strong) { t.SetResourceReference(TextBlock.ForegroundProperty, "Text"); t.FontWeight = FontWeights.SemiBold; } s.Children.Add(t); } g.Children.Add(s);
+            if (names != null && names.Count > 1) { ComboBox c = new ComboBox(); int off = at < 0 ? 1 : 0; if (off == 1) c.Items.Add(shown ?? "Outro"); foreach (string x in names) c.Items.Add(x); c.SelectedIndex = at + off; c.IsEnabled = open; c.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(c, name); c.SelectionChanged += delegate { int i = c.SelectedIndex - off; if (!loading && i >= 0 && i != at) pick(i); }; Grid.SetColumn(c, 1); g.Children.Add(c); }
+            else { TextBlock v = new TextBlock(); v.Text = shown; v.FontWeight = FontWeights.SemiBold; v.TextTrimming = TextTrimming.CharacterEllipsis; v.VerticalAlignment = VerticalAlignment.Center; v.Margin = new Thickness(13, 0, 0, 0); Grid.SetColumn(v, 1); g.Children.Add(v); } return g;
+        }
+        static TextBlock Group(string s, bool first) { TextBlock t = new TextBlock(); t.Text = s; t.FontWeight = FontWeights.SemiBold; t.FontSize = 13; t.Margin = new Thickness(0, first ? 0 : 18, 0, 4); t.SetResourceReference(TextBlock.ForegroundProperty, "SoftText"); return t; }
+
+        // ---- the game's own file
+        string levelNote, levelOf; int step;
+        static bool Idle_(string name, string value) { return (name.Contains("FSR") || name.Contains("XeSS") || name.Contains("Multi Frame")) && value == "Off" || name == "Resolution" || value.StartsWith("Controlled"); }
+        void Levels(string key, GameFile f)
+        {
+            GameInfo g = Of(key); Advice a; book.Advice.TryGetValue(key, out a); if (levelOf != key) { levelOf = key; levelNote = null; step = a == null ? 0 : a.At > 0 ? a.At : (a.Steps.Count + 1) / 2; } bool playing = !example && g.Path != null && Editor.Running(g.Path); Dictionary<string, string> want = a == null || step < 1 ? null : a.Steps[Math.Min(step, a.Steps.Count) - 1]; bool was = loading; loading = true;
+            StackPanel to = Get<StackPanel>("OptionList"); to.Children.Clear(); int differ = 0, by = 0; List<string> groups = new List<string>(), seen = new List<string>(); if (f != null) foreach (Option o in f.Options) if (o.Role != "raw" && !groups.Contains(o.Group)) groups.Add(o.Group); groups.Sort(delegate(string x, string y) { return Array.IndexOf(Order, x).CompareTo(Array.IndexOf(Order, y)); });
+            foreach (string group in groups)
+            {
+                to.Children.Add(Group(group, to.Children.Count == 0)); UniformGrid u = new UniformGrid(); u.Columns = 2; foreach (Option o in f.Options)
+                {
+                    if (o.Role == "raw" || o.Group != group) continue; string goal = null; bool other = false; Option one = o; if (want != null && o.Nv != "" && want.TryGetValue(o.Nv, out goal)) { seen.Add(o.Nv); Choice c = o.Called(goal); if (o.Nv == "Graphics Quality" || o.Nv == "Quality Preset") goal = null; else { other = c == null ? o.At < 0 || !GameFile.Same(o.Now, a.Say(goal)) : c != o.Choices[Math.Max(0, o.At)] || o.At < 0; if (other && c != null && o.Open) differ++; else if (other && !GameFile.Same(goal, "Auto")) by++; } }
+                    List<string> names = new List<string>(); foreach (Choice c in o.Choices) names.Add(c.Name); u.Children.Add(Row(o.Name, goal == null ? null : (other ? "NVIDIA: " : "Como a NVIDIA: ") + a.Say(goal) + (o.Role == "scale" ? "%" : ""), other, o.Open ? names : null, o.At, o.Now, !playing, delegate(int i) { Put(key, new Choice[] { one.Choices[i] }, one.Name + " agora é " + char.ToLower(one.Choices[i].Name[0]) + one.Choices[i].Name.Substring(1) + "."); }));
+                }
+                to.Children.Add(u);
+            }
+            if (want != null) { UniformGrid u = new UniformGrid(); u.Columns = 2; foreach (KeyValuePair<string, string> w in want) { if (seen.Contains(w.Key) || Idle_(w.Key, w.Value)) continue; string n; if (!a.Names.TryGetValue(w.Key, out n)) n = w.Key; u.Children.Add(Row(n.Replace("NVIDIA RTX: ", ""), null, false, null, -1, a.Say(w.Value), false, null)); } if (u.Children.Count > 0) { to.Children.Add(Group(f == null ? "O que a NVIDIA recomenda" : "Recomendado, para mudar dentro do jogo", to.Children.Count == 0)); to.Children.Add(u); } }
+            bool ladder = a != null && a.Steps.Count > 1; Get<StackPanel>("LadderBox").Visibility = If(ladder); if (ladder)
+            {
+                Slider s = Get<Slider>("Ladder"); s.Minimum = 1; s.Maximum = a.Steps.Count; s.Value = step; Say("LadderTitle", a.At == 0 ? "Posição " + step + " de " + a.Steps.Count : step == a.At ? "Recomendado pela NVIDIA para a " + (gpuName == "" ? "sua placa" : gpuName) : "Posição " + step + " de " + a.Steps.Count + ", mais " + (step > a.At ? "bonita e pesada" : "leve") + " que a recomendada"); Say("LadderText", (a.Screen == null ? "A NVIDIA não tem recomendação para esta resolução." : "Em " + a.Screen + ".") + " " + (f == null ? "Não leio o arquivo deste jogo, então mude por dentro dele." : differ == 0 ? "O jogo já está assim." : Count(differ, "ajuste diferente do seu", "ajustes diferentes dos seus") + ".") + (a.At > 0 && step != a.At ? " A recomendada é a " + a.At + "." : ""));
+                Button go = Get<Button>("LadderGo"); go.Visibility = If(f != null); go.IsEnabled = differ > 0 && !playing; go.Content = differ == 0 ? "Tudo igual" : differ == 1 ? "Aplicar 1 ajuste" : "Aplicar os " + differ;
+            }
+            int kept = f == null || example ? 0 : Editor.Touched(Folder, f.Path); Get<Button>("LevelUndo").Visibility = If(kept > 0); Get<Button>("LevelUndo").IsEnabled = !playing; Get<Border>("OptionBox").Visibility = If(f != null || a != null); Get<Border>("OptionEmpty").Visibility = If(f == null && a == null); ListBox part = Get<ListBox>("OptionPart"); part.Visibility = If(f != null && f.Kind == "frostbite"); if (f != null && f.Kind == "frostbite") foreach (ListBoxItem i in part.Items) i.IsSelected = f.Path.EndsWith((string)i.Tag, StringComparison.OrdinalIgnoreCase); loading = was;
+            Say("OptionNote", playing ? "O jogo está aberto. Feche para mudar por aqui, porque ele grava o arquivo de novo ao sair." : levelNote ?? (f == null ? "" : f.Warn ?? "Lido do arquivo do próprio jogo. Cada mudança guarda o valor de antes, é conferida depois de gravar e vale quando o jogo abrir.")); Get<TextBlock>("OptionNote").Visibility = If(Get<TextBlock>("OptionNote").Text != "");
+            Say("OptionEmptyText", g.Path == null || !example && !File.Exists(g.Path) ? "Não encontrei este jogo no disco agora. Conecte o disco dele ou abra o jogo uma vez." : "Este jogo guarda os ajustes de um jeito que ainda não sei ler com certeza, e prefiro não adivinhar. Já leio Battlefield 6, Overwatch, Cyberpunk 2077, Red Dead Redemption 2, Counter-Strike 2, Days Gone e os jogos feitos em Unreal." + (Advice.Installed || gpuName.IndexOf("RTX") < 0 && gpuName.IndexOf("GTX") < 0 ? "" : " Com o NVIDIA App instalado, mostro também o que a NVIDIA recomenda."));
+        }
+        static readonly string[] Order = { "", "Tela", "Imagem", "Ray tracing", "Qualidade", "Avançado", "Câmera" };
+        void Put(string key, IList<Choice> picks, string done)
+        {
+            GameFile f; if (example || !book.Options.TryGetValue(key, out f) || f == null) return; string r = Editor.Apply(Folder, f, Of(key).Path, picks); levelNote = r ?? done + " Vale quando o jogo abrir."; Reread(key);
+        }
+        void Reread(string key) { GameFile f; if (book.Options.TryGetValue(key, out f) && f != null) book.Options[key] = GameFile.Again(f); book.Report(Wish); Window.Dispatcher.BeginInvoke(new Action(delegate { if (game == key) Detail(); })); }
+        void ApplyStep()
+        {
+            string key = game; GameFile f; Advice a; if (key == null || !book.Options.TryGetValue(key, out f) || f == null || !book.Advice.TryGetValue(key, out a) || a == null || step < 1) return; List<Choice> l = new List<Choice>(); foreach (Option o in f.Options) { string goal; if (!o.Open || o.Nv == "" || !a.Steps[step - 1].TryGetValue(o.Nv, out goal)) continue; Choice c = o.Called(goal); if (c != null && (o.At < 0 || c != o.Choices[o.At])) l.Add(c); } if (l.Count > 0) Put(key, l, Count(l.Count, "ajuste gravado e conferido", "ajustes gravados e conferidos") + ".");
+        }
+
+        // ---- the driver
+        Dictionary<uint, uint> driver; string driverOf, driverNote; List<Dial> dials; bool everyGame;
+        void Graphics(GameInfo g, List<Session> of, GameProfile p)
+        {
+            ShowReport(game, p); string exe = g.Path; bool nvidia = example || DriverProfile.Present; Get<StackPanel>("DriverArea").Visibility = If(exe != null && nvidia); if (exe == null || !nvidia) return; string scope = everyGame ? "*" : game; if (driverOf != scope) { driverOf = scope; driver = null; driverNote = null; if (example) { driver = new Dictionary<uint, uint>(); dials = Dial.All(book.Facts.Hz); } else { string ask = everyGame ? null : exe; int hz = book.Facts.Hz; ThreadPool.QueueUserWorkItem(delegate { List<Dial> l = Dial.Known(hz); Dictionary<uint, uint> d = DriverProfile.Read(ask); Window.Dispatcher.BeginInvoke(new Action(delegate { if (driverOf != scope) return; driver = d; dials = l; if (d == null) driverNote = "Não consegui ler os ajustes do driver."; DriverRows(); })); }); } } DriverRows();
+        }
+        void DriverRows()
+        {
+            UniformGrid u = Get<UniformGrid>("DriverList"); u.Children.Clear(); bool was = loading; loading = true; int mine = 0; if (dials != null && driver != null) foreach (Dial d in dials) { Dial one = d; int at = d.At(driver); if (at != 0) mine++; u.Children.Add(Row(d.Name, d.About, false, d.Names, at, "Outro valor", true, delegate(int i) { Turn(one, i); })); } loading = was; Get<Button>("DriverReset").Visibility = If(mine > 0);
+            Say("DriverNote", driver == null && driverNote == null ? "Lendo o driver." : driverNote ?? (everyGame ? "Vale para todo jogo que não tiver um ajuste próprio. São os mesmos ajustes do NVIDIA App." : "São os mesmos ajustes do NVIDIA App, e um aparece no outro. Valem na próxima vez que o jogo abrir."));
+        }
+        void Turn(Dial d, int to)
+        {
+            if (example || game == null || driver == null) return; string exe = everyGame ? null : Of(game).Path; Dictionary<uint, uint?> set = new Dictionary<uint, uint?>(); for (int k = 0; k < d.Ids.Length; k++) set[d.Ids[k]] = d.Values[to][k]; Drive(exe, set, d.Name + " guardado no driver e conferido.");
+        }
+        void Drive(string exe, Dictionary<uint, uint?> set, string done)
+        {
+            int r = DriverProfile.WriteAll(exe, set, true); driver = DriverProfile.Read(exe) ?? driver; driverNote = r == 0 ? done : r == -137 ? "O Windows não deixou mudar o driver sem permissão de administrador. Nada mudou." : "O driver recusou a mudança (código " + r + "). Nada mudou."; Window.Dispatcher.BeginInvoke(new Action(DriverRows));
+        }
+
+        void WireDials()
+        {
+            Slider s = Get<Slider>("Ladder"); s.ValueChanged += delegate { int v = (int)Math.Round(s.Value); if (loading || v == step || game == null) return; step = v; GameFile f; book.Options.TryGetValue(game, out f); Levels(game, f); }; Get<Button>("LadderGo").Click += delegate { ApplyStep(); };
+            Get<Button>("LevelUndo").Click += delegate { GameFile f; if (game == null || !book.Options.TryGetValue(game, out f) || f == null) return; string r = Editor.Undo(Folder, f, Of(game).Path); levelNote = r ?? "Voltei os ajustes que o Cerne tinha mudado."; Reread(game); };
+            ListBox part = Get<ListBox>("OptionPart"); part.SelectionChanged += delegate { ListBoxItem i = part.SelectedItem as ListBoxItem; if (loading || i == null || game == null || example) return; string key = game; book.Options[key] = GameFile.Read(Of(key).Path, (string)i.Tag == "bf6sp_profile" ? "Campanha" : "Online"); levelNote = null; Window.Dispatcher.BeginInvoke(new Action(delegate { GameFile f; book.Options.TryGetValue(key, out f); Levels(key, f); })); };
+            ListBox scope = Get<ListBox>("DriverScope"); scope.SelectionChanged += delegate { ListBoxItem i = scope.SelectedItem as ListBoxItem; if (loading || i == null || game == null) return; everyGame = (string)i.Tag == "all"; Graphics(Of(game), null, config.Game(game)); };
+            Get<Button>("DriverReset").Click += delegate { if (example || game == null || driver == null || dials == null) return; Dictionary<uint, uint?> set = new Dictionary<uint, uint?>(); foreach (Dial d in dials) if (d.At(driver) != 0) foreach (uint id in d.Ids) set[id] = null; Drive(everyGame ? null : Of(game).Path, set, "Voltei tudo ao padrão da NVIDIA."); };
+        }
+    }
+}

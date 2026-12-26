@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using Microsoft.Win32;
+
+namespace Cerne
+{
+    /// Games that are on the disks but were never opened with this program running. Each store is asked in its own way, and only by reading.
+    public static class Installed
+    {
+        public sealed class Entry { public GameInfo Game; public string Open; }
+        static readonly Regex Makers = new Regex(@"Blizzard|Riot Games|Electronic Arts|Ubisoft|Rockstar|Activision|HoYoverse|miHoYo|COGNOSPHERE|Bethesda|CD PROJEKT|2K Games|SEGA|CAPCOM|Bandai|Square Enix|Wargaming|Gaijin|NetEase|Krafton|Garena", RegexOptions.IgnoreCase), Stores = new Regex(@"launcher|battle\.net|riot client|\bEA app\b|ubisoft connect|social club|\bservices?\b|redistributable|dedicated server|\bSDK\b|steamworks|proton|steamvr|wallpaper engine", RegexOptions.IgnoreCase);
+        static void Try(Action a) { try { a(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (System.Security.SecurityException) { } catch (System.Xml.XmlException) { } }
+        /// The biggest program in a folder that is not a tool: engines leave a small starter outside and the real game inside.
+        internal static string Biggest(string folder)
+        {
+            string best = null; long most = 200 * 1024; int seen = 0; if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return null; Queue<KeyValuePair<string, int>> q = new Queue<KeyValuePair<string, int>>(); q.Enqueue(new KeyValuePair<string, int>(folder, 0));
+            while (q.Count > 0 && seen++ < 500) { KeyValuePair<string, int> d = q.Dequeue(); Try(delegate { foreach (string f in Directory.GetFiles(d.Key, "*.exe")) { long n = new FileInfo(f).Length; if (n > most && Library.Suspect(f)) { most = n; best = f; } } if (d.Value < 5) foreach (string s in Directory.GetDirectories(d.Key)) if (!Regex.IsMatch(Path.GetFileName(s), @"redist|support|directx|^\.|easyanticheat|battleye|^data$|content$|localiz", RegexOptions.IgnoreCase) || Path.GetFileName(s) == "Content" && d.Value == 0) q.Enqueue(new KeyValuePair<string, int>(s, d.Value + 1)); }); } return best;
+        }
+        public static Dictionary<string, Entry> All(IList<string> added, IList<string> refused)
+        {
+            Dictionary<string, Entry> all = new Dictionary<string, Entry>(); HashSet<string> places = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            Action<string, string, string, string, string, string> put = delegate(string name, string source, string folder, string exe, string app, string open)
+            {
+                if (string.IsNullOrEmpty(folder) || folder.Length < 4 || !Directory.Exists(folder) || name != null && Stores.IsMatch(name) || !places.Add(folder.TrimEnd('\\'))) return; if (exe == null || !File.Exists(exe)) exe = Biggest(folder); if (exe == null) return; foreach (string r in refused) if (string.Equals(r, Path.GetFileName(exe), StringComparison.OrdinalIgnoreCase)) return;
+                Found f = Library.Identify(exe, added, refused) ?? (name == null ? null : new Found(name, source)); if (f == null) return; Entry e = new Entry(); e.Game = new GameInfo(); e.Game.Name = f.Name; e.Game.Source = f.Source; e.Game.App = app ?? f.App; e.Game.Path = exe; e.Open = open; if (!all.ContainsKey(f.Key)) all[f.Key] = e;
+            };
+            string steam = Library.SteamFolder(); if (steam != null) Try(delegate { foreach (string lib in Libraries(steam)) Try(delegate { string apps = Path.Combine(lib, "steamapps"); if (Directory.Exists(apps)) foreach (string m in Directory.GetFiles(apps, "appmanifest_*.acf")) { string t = File.ReadAllText(m), id = Library.Field(t, "appid"), dir = Library.Field(t, "installdir"); if (id != null && dir != null) put(Library.Field(t, "name") ?? dir, "Steam", Path.Combine(apps, "common", dir), null, id, "steam://rungameid/" + id); } }); });
+            Try(delegate { string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"); if (Directory.Exists(dir)) foreach (string m in Directory.GetFiles(dir, "*.item")) Try(delegate { Dictionary<string, object> j = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(m)); string where = Text(j, "InstallLocation"), exe = Text(j, "LaunchExecutable"), id = Text(j, "AppName"); if (where == null) return; where = where.Replace('/', '\\'); put(Text(j, "DisplayName"), "Epic", where, exe == null ? null : Path.Combine(where, exe.Replace('/', '\\')), null, id != null && Regex.IsMatch(id, @"^[\w\-]+$") ? "com.epicgames.launcher://apps/" + id + "?action=launch&silent=true" : null); }); });
+            Try(delegate { using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\GOG.com\Games")) if (k != null) foreach (string n in k.GetSubKeyNames()) using (RegistryKey g = k.OpenSubKey(n)) if (g != null) put(g.GetValue("gameName") as string, "GOG", g.GetValue("path") as string, g.GetValue("exe") as string, null, null); });
+            foreach (DriveInfo d in DriveInfo.GetDrives()) Try(delegate
+            {
+                if (!d.IsReady || d.DriveType != DriveType.Fixed && d.DriveType != DriveType.Removable) return; string xbox = Path.Combine(d.Name, "XboxGames"); if (Directory.Exists(xbox)) foreach (string g in Directory.GetDirectories(xbox)) Try(delegate { string inside = Path.Combine(g, "Content"), about = Path.Combine(inside, "MicrosoftGame.config"), start = Path.Combine(inside, "gamelaunchhelper.exe"); if (!File.Exists(about)) return; System.Xml.XmlDocument x = new System.Xml.XmlDocument(); x.XmlResolver = null; x.Load(about); System.Xml.XmlElement e = x.SelectSingleNode("//*[local-name()='Executable']") as System.Xml.XmlElement; put(Path.GetFileName(g), "Xbox", inside, e == null ? null : Path.Combine(inside, e.GetAttribute("Name")), null, File.Exists(start) ? start : null); });
+                foreach (string s in new string[] { "Epic Games", "Riot Games", "EA Games", "GOG Games", "Games", "Jogos", @"Program Files\EA Games", @"Program Files\Epic Games", @"Program Files (x86)\Origin Games" }) { string p = Path.Combine(d.Name, s); if (Directory.Exists(p)) foreach (string g in Directory.GetDirectories(p)) if (!Stores.IsMatch(Path.GetFileName(g))) put(Path.GetFileName(g), "pasta", g, null, null, null); }
+            });
+            foreach (RegistryKey root in new RegistryKey[] { Registry.LocalMachine, Registry.CurrentUser }) foreach (string at in new string[] { @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" }) Try(delegate { using (RegistryKey k = root.OpenSubKey(at)) if (k != null) foreach (string n in k.GetSubKeyNames()) using (RegistryKey g = k.OpenSubKey(n)) { string who = g == null ? null : g.GetValue("Publisher") as string, name = who == null || !Makers.IsMatch(who) ? null : g.GetValue("DisplayName") as string; if (name != null) put(name, "Windows", (g.GetValue("InstallLocation") as string ?? "").Trim('"'), null, null, null); } });
+            return all;
+        }
+        static string Text(Dictionary<string, object> j, string name) { object v; return j != null && j.TryGetValue(name, out v) ? v as string : null; }
+        /// Every folder Steam uses, on any disk.
+        internal static List<string> Libraries(string steam)
+        {
+            List<string> l = new List<string> { steam }; string f = Path.Combine(steam, @"steamapps\libraryfolders.vdf"); if (File.Exists(f)) foreach (Match m in Regex.Matches(File.ReadAllText(f), "\"path\"\\s+\"([^\"]+)\"")) { string p = m.Groups[1].Value.Replace(@"\\", @"\"); if (!l.Exists(delegate(string x) { return string.Equals(x.TrimEnd('\\'), p.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase); })) l.Add(p); } return l;
+        }
+    }
+
+    /// The window, part six: what is shown when there is nothing yet, and when something went wrong.
+    sealed partial class Ui
+    {
+        Dictionary<string, Installed.Entry> onDisk = new Dictionary<string, Installed.Entry>(); bool searching, searched;
+        void Search()
+        {
+            if (example || searching) return; searching = searched = true; Say("GamesBlankNote", "Procurando nos discos."); List<string> added = new List<string>(config.Games), refused = new List<string>(config.Refused);
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate { Dictionary<string, Installed.Entry> l; try { l = Installed.All(added, refused); } catch (Exception) { l = new Dictionary<string, Installed.Entry>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { searching = false; onDisk = l; Say("GamesBlankNote", l.Count == 0 ? "Procurei na Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft e Battle.net e não achei nenhum." : ""); shownGames = null; if (page == "games") ShowGames(); })); });
+        }
+        /// How to start a game: by its store when it has one, otherwise by its own program. null when its disk is away.
+        string Starter(string key, GameInfo g)
+        {
+            Installed.Entry e; if (onDisk.TryGetValue(key, out e) && e.Open != null) return e.Open; if (example) return g.Path; return g.Path != null && File.Exists(g.Path) ? g.Source == "Steam" && g.App != null ? "steam://rungameid/" + g.App : g.Path : null;
+        }
+        void Start(string key)
+        {
+            string s = example ? null : Starter(key, Of(key)); if (s == null) return; try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Say("PickNote", ""); }
+            catch (System.ComponentModel.Win32Exception) { Say("PickNote", "O Windows não conseguiu abrir este jogo. Abra pela loja dele."); }
+        }
+        void ByHand()
+        {
+            if (example) return; OpenFileDialog o = new OpenFileDialog(); o.Title = "Escolher o programa do jogo"; o.Filter = "Programas|*.exe"; if (o.ShowDialog(Window) != true) return; string exe = Path.GetFileName(o.FileName); config.Refused.Remove(exe); if (!config.Games.Contains(exe)) config.Games.Add(exe); Changed(false); Library.Forget(); Found f = Library.Identify(o.FileName, config.Games, config.Refused) ?? Library.Guess(o.FileName);
+            Installed.Entry e = new Installed.Entry(); e.Game = new GameInfo(); e.Game.Name = f.Name; e.Game.Source = f.Source; e.Game.App = f.App; e.Game.Path = o.FileName; onDisk[f.Key] = e; game = f.Key; shownGames = null; ShowGames();
+        }
+        /// Cards side by side, each with what it is and one sentence. Used to explain a page that has nothing to show yet.
+        void Tiles(Panel to, params string[] parts)
+        {
+            to.Children.Clear(); for (int i = 0; i + 2 < parts.Length; i += 3)
+            {
+                Border b = new Border(); b.Style = Get<Border>("OptionBox").Style; b.Padding = new Thickness(20, 18, 20, 20); b.Margin = new Thickness(0, 0, 14, 14); StackPanel s = new StackPanel(); TextBlock g = new TextBlock(); g.Text = parts[i]; g.Style = (Style)Window.Resources["Glyph"]; g.FontSize = 22; g.HorizontalAlignment = HorizontalAlignment.Left; g.SetResourceReference(TextBlock.ForegroundProperty, "Accent"); g.Margin = new Thickness(0, 0, 0, 12); s.Children.Add(g);
+                TextBlock t = new TextBlock(); t.Text = Tied(parts[i + 1]); t.FontWeight = FontWeights.SemiBold; t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); TextBlock m = Small(parts[i + 2]); m.LineHeight = 19; m.Margin = new Thickness(0, 4, 0, 0); s.Children.Add(m); b.Child = s; to.Children.Add(b);
+            }
+        }
+        /// Inside a card: a symbol, what is missing and how it gets here. Better than a lonely line of text.
+        FrameworkElement Nothing(string glyph, string title, string text)
+        {
+            DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 16, 0, 16); FrameworkElement g = Symbol(glyph, "SoftText"); d.Children.Add(g); StackPanel s = new StackPanel(); TextBlock t = new TextBlock(); t.Text = title; t.FontWeight = FontWeights.SemiBold; s.Children.Add(t); TextBlock m = Small(text); m.Margin = new Thickness(0, 3, 0, 0); m.LineHeight = 19; m.MaxWidth = 760; m.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(m); d.Children.Add(s); return d;
+        }
+        void Blanks()
+        {
+            Face f = new Face(); f.Width = f.Height = 84; f.HorizontalAlignment = HorizontalAlignment.Left; f.Dress(Form.Get(config.Shape), Palette.Get(config.Palette).For(dark)); Get<Border>("GamesBlankFace").Child = f;
+            Tiles(Get<UniformGrid>("GamesBlankTiles"), "\uE7FC", "Abra qualquer jogo", "Ele entra aqui sozinho, mesmo sem loja e em disco externo.", "\uE9D9", "Jogue uns minutos", "Eu meço cada quadro, o calor e quem está segurando o FPS.", "\uE713", "Ajuste com base nisso", "Gráficos, driver e placa de cada jogo, com o que mudou de verdade.");
+            string key = Hud.Say(config.Hud.KeyTest); Tiles(Get<UniformGrid>("TestEmptyTiles"), "\uE768", "1. Grave um trecho", "Com o jogo aberto, toque em Gravar teste" + (key == "" ? "." : " ou aperte " + key + " sem sair dele."), "\uE713", "2. Mude uma coisa só", "Um ajuste do jogo, do driver ou do notebook. Duas ao mesmo tempo confundem o resultado.", "\uE9D2", "3. Grave de novo", "No mesmo lugar do jogo. A comparação aparece aqui sozinha.");
+            Tiles(Get<UniformGrid>("TestEmptyShows"), "\uEC4A", "Fluidez", "Média, 1% e 0,1% mais lentos, engasgos e o tempo de cada quadro.", "\uE9CA", "O que acontecia", "Temperatura, clock, consumo e uso do processador e da placa.", "\uE73E", "Diferença de verdade", "Digo se o ganho passa do sobe e desce normal ou se foi acaso.");
+        }
+        /// Something that failed before and the person should know about. One at a time, the most important first.
+        void Trouble()
+        {
+            string crash = Path.Combine(Folder, "erro-da-janela.txt"); string[] bad = new string[0]; if (!example) try { bad = Directory.GetFiles(Folder, "*.invalido"); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            bool fell = !example && File.Exists(crash); Get<Border>("TroubleBox").Visibility = If(fell || bad.Length > 0 || faked); if (faked) { fell = true; }
+            if (fell) { Say("TroubleTitle", "A janela do Cerne fechou por um erro"); Say("TroubleText", (faked ? "Hoje, 14:20" : File.GetLastWriteTime(crash).ToString("d 'de' MMMM, HH:mm", Br)) + ". O controle do computador continuou funcionando. O relatório está só neste computador."); troubleFile = crash; }
+            else if (bad.Length > 0) { Say("TroubleTitle", bad.Length == 1 ? "Um arquivo do Cerne estava danificado" : bad.Length + " arquivos do Cerne estavam danificados"); Say("TroubleText", "Comecei outro no lugar e guardei o danificado: " + string.Join(", ", Array.ConvertAll<string, string>(bad, delegate(string b) { return Path.GetFileNameWithoutExtension(b); })) + "."); troubleFile = Folder; }
+            troubles = bad;
+        }
+        internal bool faked; string troubleFile; string[] troubles = new string[0];
+        void Seen()
+        {
+            if (example) return; try { string crash = Path.Combine(Folder, "erro-da-janela.txt"); if (File.Exists(crash)) { string old = Path.Combine(Folder, "erro-da-janela-visto.txt"); File.Copy(crash, old, true); File.Delete(crash); } else foreach (string b in troubles) { File.Copy(b, b + "-visto", true); File.Delete(b); } } catch (IOException) { } catch (UnauthorizedAccessException) { } Trouble();
+        }
+        void WireBlanks()
+        {
+            Get<Button>("SearchGames").Click += delegate { Search(); }; Get<Button>("ByHand").Click += delegate { ByHand(); }; Get<Button>("ByHand2").Click += delegate { ByHand(); }; Get<Button>("PlayGame").Click += delegate { if (game != null) Start(game); };
+            Get<Button>("TroubleOpen").Click += delegate { if (!example && troubleFile != null) try { System.Diagnostics.Process.Start(troubleFile); } catch (System.ComponentModel.Win32Exception) { } }; Get<Button>("TroubleDone").Click += delegate { Seen(); }; Blanks(); Trouble();
+        }
+        /// The last thing the person sees when the window cannot go on. Built by hand, without the page that may be what broke.
+        public static Window Oops(string error, Action again)
+        {
+            Window w = new Window(); w.Title = "Cerne"; w.Width = 520; w.SizeToContent = SizeToContent.Height; w.ResizeMode = ResizeMode.NoResize; w.WindowStartupLocation = WindowStartupLocation.CenterScreen; w.Background = new SolidColorBrush(Color.FromRgb(15, 16, 13)); w.Foreground = Brushes.White; w.FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"); w.FontSize = 14;
+            StackPanel s = new StackPanel(); s.Margin = new Thickness(32, 28, 32, 28); Face f = new Face(); f.Width = f.Height = 76; f.HorizontalAlignment = HorizontalAlignment.Left; f.Dress(Form.Get("arco"), Palette.Get("lima").For(true)); f.Mood = Mood.Hurt; s.Children.Add(f);
+            TextBlock t = new TextBlock(); t.Text = "A janela teve um erro"; t.FontSize = 26; t.FontWeight = FontWeights.SemiBold; t.Margin = new Thickness(0, 18, 0, 6); s.Children.Add(t); TextBlock m = new TextBlock(); m.Text = "O controle do computador continua funcionando perto do relógio. Só esta janela precisa abrir de novo."; m.TextWrapping = TextWrapping.Wrap; m.LineHeight = 21; m.Opacity = .72; s.Children.Add(m);
+            Border b = new Border(); b.Background = new SolidColorBrush(Color.FromRgb(27, 29, 23)); b.CornerRadius = new CornerRadius(12); b.Padding = new Thickness(14, 10, 14, 12); b.Margin = new Thickness(0, 18, 0, 20); TextBlock e = new TextBlock(); e.Text = error; e.FontFamily = new FontFamily("Cascadia Mono, Consolas"); e.FontSize = 12; e.TextWrapping = TextWrapping.Wrap; e.Opacity = .8; e.MaxHeight = 90; b.Child = e; s.Children.Add(b);
+            StackPanel r = new StackPanel(); r.Orientation = Orientation.Horizontal; Button go = Plain("Abrir de novo", true); go.IsDefault = true; go.Click += delegate { w.Close(); again(); }; r.Children.Add(go); Button no = Plain("Fechar", false); no.IsCancel = true; no.Click += delegate { w.Close(); }; r.Children.Add(no); s.Children.Add(r); w.Content = s; return w;
+        }
+        static Button Plain(string text, bool main)
+        {
+            Button b = new Button(); b.Content = text; b.Margin = new Thickness(0, 0, 10, 0); FrameworkElementFactory box = new FrameworkElementFactory(typeof(Border)), inside = new FrameworkElementFactory(typeof(ContentPresenter)); box.SetValue(Border.CornerRadiusProperty, new CornerRadius(16)); box.SetValue(Border.PaddingProperty, new Thickness(18, 8, 18, 9)); box.SetValue(Border.BackgroundProperty, new SolidColorBrush(main ? Color.FromRgb(216, 247, 90) : Color.FromRgb(42, 45, 36))); box.AppendChild(inside);
+            ControlTemplate t = new ControlTemplate(typeof(Button)); t.VisualTree = box; b.Template = t; b.FontWeight = FontWeights.SemiBold; b.Foreground = main ? Brushes.Black : Brushes.White; return b;
+        }
+    }
+}

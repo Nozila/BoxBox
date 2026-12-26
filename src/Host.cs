@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Centro de controle para notebooks de jogo")]
 [assembly: AssemblyProduct("Cerne")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("3.2.0.0")]
+[assembly: AssemblyVersion("3.3.0.0")]
 
 namespace Cerne
 {
@@ -42,6 +42,9 @@ namespace Cerne
         /// One request from the window: 1 = look for the best voltage shift, 2 = stop looking, 3 = look even though the chip
         /// has been failing, 4 = compare again in the current game, 5 = start or stop a benchmark. Reading it clears it.
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
+        /// Where the window should go, asked by the menu near the clock. Reading it clears it.
+        public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -119,7 +122,7 @@ namespace Cerne
     sealed class Host
     {
         readonly string file; Config config; readonly Firmware lights = new Firmware(); readonly Sensors sensors = new Sensors(); readonly Engine engine; readonly Monitor monitor; readonly GpuControl gpu = new GpuControl(); readonly Tuner tuner; string note;
-        readonly Link link = new Link("Cerne", true); readonly KeyWatcher keys; readonly NotifyIcon tray = new NotifyIcon(); readonly ToolStripMenuItem power;
+        readonly Link link = new Link("Cerne", true); readonly KeyWatcher keys; readonly NotifyIcon tray = new NotifyIcon(); QuickMenu quick; volatile Stats latest; int hidden = 2; bool playing;
         readonly System.Windows.Forms.Timer save = new System.Windows.Forms.Timer(), settle = new System.Windows.Forms.Timer(); readonly SynchronizationContext ui; Process window; Strip strip; Overlay overlay; readonly Bench bench; readonly FrameRing ring = new FrameRing(FrameRing.Channel, true); DateTime scorched; bool told, quitting;
 
         [DllImport("user32")] static extern bool AllowSetForegroundWindow(int process);
@@ -137,7 +140,7 @@ namespace Cerne
             sensors.Temperature = delegate { return monitor.Temperature; };
             tuner = new Tuner(gpu); tuner.Finished = delegate(Tuner.Result r) { ui.Post(delegate { note = r.Ok ? null : r.Text; if (r.Bad > 0) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); if (!r.Ok) Mine(); } if (r.Ok) { config = link.Read(); if (r.Bad > 0) config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); config.GpuClean = 0; config.GpuOffset = r.Offset; config.GpuBefore = r.Before; config.GpuAfter = r.After; config.GpuTune = true; Mine(); } }, null); };
             monitor = new Monitor(lights, gpu, new PowerPlan(Path.Combine(Path.GetDirectoryName(file), "processador-original.json")), config, Path.Combine(Path.GetDirectoryName(file), "partidas.json")); link.Watching = false; monitor.Report = delegate(Stats s) { link.Stats = s; };
-            bench = new Bench(ring, Path.Combine(Path.GetDirectoryName(file), "testes")); monitor.Testing = bench.Tick; monitor.Playing = delegate(bool on) { ui.Post(delegate { if (overlay != null && !quitting && !overlay.Listen(on)) note = "Outro programa já usa Ctrl + Shift + F9 ou F10."; }, null); engine.Gentle = on && config.GameMode && config.Calm; };
+            bench = new Bench(ring, Path.Combine(Path.GetDirectoryName(file), "testes")); monitor.Testing = bench.Tick; monitor.Playing = delegate(bool on) { ui.Post(delegate { playing = on; Keys_(); }, null); engine.Gentle = on && config.GameMode && config.Calm; };
             monitor.Tuning = delegate { return tuner.Active; }; monitor.Extra = delegate(Stats s) { s.Tuning = tuner.Active; s.TunePercent = tuner.Percent; s.TuneText = tuner.Text; if (s.Problem == null) s.Problem = note; };
             monitor.Met = delegate(string key, string name) { tuner.Cancel(); ui.Post(delegate { config = link.Read(); if (config.Remember(key, name)) Mine(); }, null); };
             monitor.Learned = delegate(string exe) { ui.Post(delegate { config = link.Read(); if (!config.Games.Contains(exe)) { config.Games.Add(exe); Mine(); } }, null); };
@@ -148,12 +151,10 @@ namespace Cerne
             sensors.Wake = engine.Wake; keys = new KeyWatcher(sensors.KeyPressed);
 
             tray.Icon = Icons.Make(); tray.Text = "Cerne"; tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
-            ContextMenuStrip m = new ContextMenuStrip(); m.Items.Add("Abrir", null, delegate { Open(); }); ToolStripMenuItem effects = new ToolStripMenuItem("Efeito");
-            foreach (EffectInfo e in EffectInfo.All) { EffectInfo pick = e; effects.DropDownItems.Add(e.Name, null, delegate { config.Effect = pick.Id; config.On = true; Mine(); }); }
-            m.Items.Add(effects); power = new ToolStripMenuItem("Luz do teclado", null, delegate { config.On = !config.On; Mine(); }); m.Items.Add(power);
-            m.Items.Add("Sair", null, delegate { Quit(); }); tray.ContextMenuStrip = m; tray.Visible = true;
+            quick = new QuickMenu(delegate { return config; }, delegate { return latest; }, delegate(string page) { return QuickMenu.Build(page, config, latest ?? new Stats(), lights.KeyboardType != 0, true, delegate(Action<Config> change) { config = link.Read(); change(config); Mine(); }, delegate(string to) { Open(to); }, delegate { bench.Toggle(); monitor.Resume(); }, Quit); });
+            tray.MouseUp += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Right) quick.Pop(Cursor.Position); }; tray.Visible = true;
 
-            strip = new Strip(Open, m, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % 4; Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }); strip.Switched = delegate { overlay.Check(false); }; monitor.Glance = delegate(Config c, Stats s) { strip.Tick(c, s); overlay.Tick(c, s, monitor.GameId); };
+            strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % (Hud.Own + 1); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = config.Overlay; config.Overlay = was > 0 ? 0 : hidden; if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; strip.Tick(c, s); overlay.Tick(c, s, monitor.GameId); };
             monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell("A placa ficou " + (minutes == 1 ? "1 minuto" : minutes + " minutos") + " na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico."); }, null); };
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
             // Startup touches a lot of memory that is never used again; hand it back once.
@@ -166,12 +167,13 @@ namespace Cerne
             };
             Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
             Microsoft.Win32.SystemEvents.SessionEnding += delegate { Save(); monitor.ForgetInterruption(); };
-            Use(); save.Stop(); engine.Start(); monitor.Start(); if (open) Open();
+            Icons.Fresh(Path.GetDirectoryName(file)); Use(); save.Stop(); engine.Start(); monitor.Start(); if (open) Open();
         }
         void On(WaitHandle h, Action a) { ThreadPool.RegisterWaitForSingleObject(h, delegate { ui.Post(delegate { if (!quitting) a(); }, null); }, null, -1, false); }
         void Lower(int by, string why) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - by); note = why; Mine(); }
         void Mine() { link.Write(config, false); Use(); }
-        void Use() { power.Checked = config.On; keys.Enable(config.On && (config.Effect == "typing" || config.Effect == "keys")); engine.Apply(config); monitor.Apply(config); save.Stop(); save.Start(); }
+        void Keys_() { if (overlay == null || quitting) return; string taken = overlay.Listen(playing, config.Hud); if (taken != null) note = "Outro programa já usa " + taken + ". Escolha outro atalho em Ajustes, Overlay."; }
+        void Use() { Keys_(); keys.Enable(config.On && (config.Effect == "typing" || config.Effect == "keys")); engine.Apply(config); monitor.Apply(config); save.Stop(); save.Start(); }
         void Save()
         {
             try { File.WriteAllText(file, config.Json()); }
@@ -179,8 +181,11 @@ namespace Cerne
             catch (UnauthorizedAccessException e) { Tell("Não consegui salvar as preferências: " + e.Message); }
         }
         void Tell(string s) { tray.ShowBalloonTip(4000, "Cerne", s, ToolTipIcon.None); }
-        void Open()
+        void Open() { Open(null); }
+        /// page: where the window should be when it appears, null for wherever it is.
+        void Open(string page)
         {
+            if (page != null) link.Page = Array.IndexOf(Link.Pages, page) + 1;
             if (window != null && !window.HasExited)
             {
                 window.Refresh(); IntPtr h = window.MainWindowHandle; if (h == IntPtr.Zero) return; // still starting
@@ -193,7 +198,7 @@ namespace Cerne
         }
         void Quit()
         {
-            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); ring.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); quick.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); ring.Dispose(); Application.ExitThread();
         }
     }
 
@@ -202,6 +207,20 @@ namespace Cerne
     {
         [DllImport("user32", CharSet = CharSet.Unicode)] static extern IntPtr LoadImage(IntPtr module, IntPtr name, uint type, int w, int h, uint flags);
         [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandle(string n);
+        [DllImport("shell32")] static extern void SHChangeNotify(int what, uint flags, IntPtr a, IntPtr b);
+        /// Explorer remembers the picture of a program by its place on the disk and keeps showing the old one after an update. A picture in a
+        /// file with a new name has no memory to fight, so the shortcuts point to it. Only shortcuts to this very program are touched.
+        public static void Fresh(string folder)
+        {
+            string exe = Assembly.GetExecutingAssembly().Location, made = Path.Combine(folder, "cerne-" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + ".ico"); if (File.Exists(made)) return; try
+            {
+                using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("cerne.ico")) { if (s == null) return; using (FileStream f = File.Create(made)) s.CopyTo(f); } foreach (string old in Directory.GetFiles(folder, "cerne-*.ico")) if (old != made) File.Delete(old);
+                object shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")); List<string> places = new List<string> { Environment.GetFolderPath(Environment.SpecialFolder.Programs), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch\User Pinned\StartMenu") };
+                foreach (string p in places) if (Directory.Exists(p)) foreach (string link in Directory.GetFiles(p, "*.lnk")) { object l = shell.GetType().InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { link }); Type t = l.GetType(); if (!string.Equals(t.InvokeMember("TargetPath", BindingFlags.GetProperty, null, l, null) as string, exe, StringComparison.OrdinalIgnoreCase)) continue; t.InvokeMember("IconLocation", BindingFlags.SetProperty, null, l, new object[] { made + ",0" }); t.InvokeMember("Save", BindingFlags.InvokeMethod, null, l, null); }
+                SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
+            }
+            catch (Exception) { } // the picture is not worth stopping for
+        }
         public static System.Drawing.Icon Make() { IntPtr h = LoadImage(GetModuleHandle(null), new IntPtr(32512), 1, SystemInformation.SmallIconSize.Width, SystemInformation.SmallIconSize.Height, 0); return h == IntPtr.Zero ? System.Drawing.SystemIcons.Application : System.Drawing.Icon.FromHandle(h); }
     }
 
@@ -211,7 +230,7 @@ namespace Cerne
         static int Main(string[] args)
         {
             string mode = args.Length > 0 ? args[0] : "";
-            if (mode == "--test" && args.Length == 2) return RunTests(args[1]);
+            if (mode == "--test" && args.Length >= 2) return RunTests(args[1], args.Length > 2 ? int.Parse(args[2]) : 0);
             if (mode == "--shot" && args.Length == 4) return RunShot(args[1], args[2], args[3]);
             if (mode == "--probe" && args.Length == 2) return Probe(args[1]);
             if (mode == "--prepare") { try { return Setup.Prepare(args.Length > 1 ? args[1] : null); } catch (Exception) { return 4; } }
@@ -221,7 +240,7 @@ namespace Cerne
             return RunHost(mode);
         }
         // Kept apart so that the host never loads the assemblies only the others need.
-        [MethodImpl(MethodImplOptions.NoInlining)] static int RunTests(string report) { return Tests.Run(report); }
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunTests(string report, int part) { return Tests.Run(report, part); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunShot(string png, string effect, string type) { return Ui.Shot(png, effect, int.Parse(type)); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunWindow() { return Ui.Run(); }
 
@@ -234,8 +253,10 @@ namespace Cerne
                 Stopwatch w = Stopwatch.StartNew(); Stats s = m.Read(); long ms = w.ElapsedMilliseconds;
                 lines.Add(ms + " ms; firmware " + f.CpuTemperature + " C; " + s.Json()); Thread.Sleep(1000);
             }
+            Stats plain = new Stats(); using (Adapter a = new Adapter()) { for (int i = 0; i < 3; i++) { a.Read(plain); Thread.Sleep(700); } lines.Add("placa pelo Windows: " + a.Name + ", " + plain.GpuTemp.ToString("0.0") + " C, " + plain.GpuUse.ToString("0") + "%, " + plain.VideoUsed.ToString("0.00") + " de " + plain.VideoTotal.ToString("0.00") + " GB"); } lines.Add("processador: base " + Chip.Base + ", maximo " + Chip.Top + ", nucleos mistos " + Chip.Mixed);
             string temp = Path.Combine(Path.GetTempPath(), "cerne-diagnostico-" + Guid.NewGuid() + ".json"); Shelf shelf = new Shelf(temp); Stopwatch t = Stopwatch.StartNew(); shelf.Learn(c.Games, c.Refused); lines.Add("jogos: " + t.ElapsedMilliseconds + " ms");
             foreach (KeyValuePair<string, GameInfo> g in Shelf.Read(temp)) lines.Add("  " + g.Key + " | " + g.Value.Name + " | " + g.Value.Source + " | " + g.Value.Minutes / 60 + " h (" + g.Value.BeforeFrom + ")" + (g.Value.External ? " | externo" : "") + " | " + g.Value.Path); File.Delete(temp);
+            t.Restart(); Dictionary<string, Installed.Entry> disk = Installed.All(c.Games, c.Refused); lines.Add("instalados: " + t.ElapsedMilliseconds + " ms"); foreach (KeyValuePair<string, Installed.Entry> g in disk) lines.Add("  " + g.Key + " | " + g.Value.Game.Name + " | " + g.Value.Game.Source + " | " + g.Value.Open + " | " + g.Value.Game.Path);
             t.Restart(); List<Failures.Raw> raw = Failures.Read(DateTime.Now.AddDays(-60)); List<Failure> all = Failures.Group(raw, delegate(string p) { return Library.Identify(p, c.Games, c.Refused); }); lines.Add("falhas: " + raw.Count + " registros, " + all.Count + " eventos, " + t.ElapsedMilliseconds + " ms");
             foreach (Failure x in all) lines.Add("  " + x.Time + " | " + x.Kind + " | " + x.Code + " | " + x.Title + " | " + x.Text); File.WriteAllLines(report, lines.ToArray()); return 0;
         }

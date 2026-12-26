@@ -108,9 +108,16 @@ namespace Cerne
             const string mark = @"\steamapps\common\"; int at = path.IndexOf(mark, StringComparison.OrdinalIgnoreCase); if (at < 0) return null; string apps = path.Substring(0, at) + @"\steamapps", rest = path.Substring(at + mark.Length); int cut = rest.IndexOf('\\'); if (cut <= 0) return null; string folder = rest.Substring(0, cut);
             Found f = new Found(Clean(folder), "Steam");
             try { foreach (string m in Directory.GetFiles(apps, "appmanifest_*.acf")) { string t = File.ReadAllText(m); if (string.Equals(Field(t, "installdir"), folder, StringComparison.OrdinalIgnoreCase)) { f = new Found(Clean(Field(t, "name") ?? folder), "Steam"); f.App = Field(t, "appid"); break; } } } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            return f;
+            if (f.App == null) f.App = SteamApp(f.Name); return f;
         }
-        static string Field(string text, string name) { Match m = Regex.Match(text, "\"" + name + "\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase); return m.Success ? m.Groups[1].Value : null; }
+        static Dictionary<string, string> owned;
+        /// Steam's number for a game that may no longer be installed, by the names Steam keeps for this account.
+        public static string SteamApp(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null; Dictionary<string, string> all = owned; if (all == null) { all = new Dictionary<string, string>(); using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam\Apps")) if (k != null) foreach (string n in k.GetSubKeyNames()) using (Microsoft.Win32.RegistryKey a = k.OpenSubKey(n)) { string s = a == null ? null : a.GetValue("Name") as string; if (!string.IsNullOrEmpty(s)) all[Slug(s).Replace("-", "")] = n; } owned = all; } string id; return all.TryGetValue(Slug(name).Replace("-", ""), out id) ? id : null;
+        }
+        public static string SteamFolder() { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")) { string s = k == null ? null : k.GetValue("SteamPath") as string; return s == null ? null : s.Replace('/', '\\'); } }
+        internal static string Field(string text, string name) { Match m = Regex.Match(text, "\"" + name + "\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase); return m.Success ? m.Groups[1].Value : null; }
         static Found FromEpic(string path)
         {
             string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"); if (!Directory.Exists(dir)) return null;
@@ -201,7 +208,7 @@ namespace Cerne
         /// Adds the time of a match that a crash cut. Returns the name of the game, or null.
         public string Recovered(string key, int seconds) { lock (gate) { GameInfo g; if (!games.TryGetValue(key, out g) || g == null) return null; g.Seconds += seconds; g.Matches++; Save(); return g.Name; } }
         /// A game that is known by its program although its disk is not here right now.
-        public Found Named(string path) { string exe = Path.GetFileName(path); lock (gate) foreach (GameInfo g in games.Values) if (g != null && g.Path != null && string.Equals(Path.GetFileName(g.Path), exe, StringComparison.OrdinalIgnoreCase)) return new Found(g.Name, g.Source); return null; }
+        public Found Named(string path) { string exe = Path.GetFileName(path); lock (gate) foreach (KeyValuePair<string, GameInfo> k in games) { GameInfo g = k.Value; if (g != null && g.Path != null && string.Equals(Path.GetFileName(g.Path), exe, StringComparison.OrdinalIgnoreCase)) { Found f = new Found(g.Name, g.Source); f.Key = k.Key; f.App = g.App; return f; } } return null; }
         /// Fills the shelf with what Steam and Windows already know. Runs once per start, on a background thread.
         public void Learn(IList<string> added, IList<string> refused)
         {
@@ -212,6 +219,7 @@ namespace Cerne
                     Found f = Library.Identify(w.Key, added, refused); if (f == null) continue; GameInfo g = Get(f); if (g.Path == null || w.Value > 30) g.Path = w.Key; if (File.Exists(w.Key)) g.External = Library.External(w.Key); int m; sum.TryGetValue(f.Key, out m); sum[f.Key] = m + w.Value;
                 }
                 foreach (KeyValuePair<string, int> s in sum) { GameInfo g = games[s.Key]; if (g.App == null && g.BeforeFrom == null) { g.Before = s.Value; g.BeforeFrom = "Windows"; } }
+                foreach (GameInfo g in games.Values) if (g != null && g.App == null && g.Path != null && g.Path.IndexOf(@"\steamapps\", StringComparison.OrdinalIgnoreCase) >= 0) g.App = Library.SteamApp(g.Name); // removed from the disk, but Steam remembers it
                 foreach (GameInfo g in games.Values) { int m; if (g != null && g.App != null && steam.TryGetValue(g.App, out m) && m > 0) { g.Before = m; g.BeforeFrom = "Steam"; } }
                 Save();
             }

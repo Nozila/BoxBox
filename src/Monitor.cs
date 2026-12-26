@@ -140,7 +140,7 @@ namespace Cerne
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetMarginTemperature")] static extern int MarginOf(IntPtr d, ref Room r);
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetFieldValues")] static extern int Fields(IntPtr d, int n, [In, Out] Field[] f);
         [StructLayout(LayoutKind.Sequential)] struct Space { public ulong Total, Free, Used; } [DllImport("nvml", EntryPoint = "nvmlDeviceGetMemoryInfo")] static extern int MemoryOf(IntPtr d, out Space m);
-        IntPtr device; bool open, broken, noMargin; int shut = int.MinValue;
+        public bool Missing { get { return broken; } } IntPtr device; bool open, broken, noMargin; int shut = int.MinValue;
         bool Open()
         {
             if (broken || open) return open; if (Init() != 0) { broken = true; return false; } open = true;
@@ -196,10 +196,10 @@ namespace Cerne
         [DllImport("pdh")] static extern uint PdhCollectQueryData(IntPtr query);
         [DllImport("pdh")] static extern uint PdhGetFormattedCounterValue(IntPtr counter, uint format, IntPtr type, out Value v);
         [DllImport("pdh")] static extern uint PdhCloseQuery(IntPtr query);
-        IntPtr query, zones; readonly IntPtr zone, watts, use, nominal; readonly IntPtr[] speed = new IntPtr[4], cores = new IntPtr[Math.Min(64, Environment.ProcessorCount)]; Stopwatch age;
+        IntPtr query, zones; readonly IntPtr zone, watts, use, nominal; readonly Zones unknown = new Zones(); readonly IntPtr[] speed = new IntPtr[4], cores = new IntPtr[Math.Min(64, Environment.ProcessorCount)]; Stopwatch age;
         public Counters()
         {
-            if (PdhOpenQuery(null, IntPtr.Zero, out zones) != 0 || PdhAddEnglishCounter(zones, @"\Thermal Zone Information(\_TZ.TZ0)\High Precision Temperature", IntPtr.Zero, out zone) != 0) zone = IntPtr.Zero;
+            if (PdhOpenQuery(null, IntPtr.Zero, out zones) != 0 || PdhAddEnglishCounter(zones, Machine.Known ? @"\Thermal Zone Information(\_TZ.TZ0)\High Precision Temperature" : @"\Thermal Zone Information(*)\High Precision Temperature", IntPtr.Zero, out zone) != 0) zone = IntPtr.Zero;
             if (PdhOpenQuery(null, IntPtr.Zero, out query) != 0) { query = IntPtr.Zero; return; }
             watts = Add(@"\Energy Meter(RAPL_Package0_PKG)\Power"); use = Add(@"\Processor Information(_Total)\% Processor Time"); nominal = Add(@"\Processor Information(0,0)\Processor Frequency");
             for (int i = 0; i < cores.Length; i++) cores[i] = Add(@"\Processor Information(0," + i + @")\% Processor Time");
@@ -208,7 +208,7 @@ namespace Cerne
         IntPtr Add(string path) { IntPtr c; return PdhAddEnglishCounter(query, path, IntPtr.Zero, out c) == 0 ? c : IntPtr.Zero; }
         static double Get(IntPtr c) { Value v; return c != IntPtr.Zero && PdhGetFormattedCounterValue(c, 0x8200, IntPtr.Zero, out v) == 0 && v.Status <= 1 ? v.Number : -1; }
         /// The processor temperature as Windows knows it, or -1.
-        public double Temperature() { if (zone == IntPtr.Zero || PdhCollectQueryData(zones) != 0) return -1; double t = Math.Round(Get(zone) / 10 - 273.15); return t >= 15 && t <= 110 ? t : -1; }
+        public double Temperature() { if (zone == IntPtr.Zero || PdhCollectQueryData(zones) != 0) return -1; if (!Machine.Known) { List<KeyValuePair<string, double>> l = new List<KeyValuePair<string, double>>(); Adapter.Each(zone, delegate(string n, double v) { l.Add(new KeyValuePair<string, double>(n, v)); }); return unknown.Take(l); } double t = Math.Round(Get(zone) / 10 - 273.15); return t >= 15 && t <= 110 ? t : -1; }
         public void Read(Stats s)
         {
             if (query == IntPtr.Zero || PdhCollectQueryData(query) != 0) return;
@@ -306,7 +306,7 @@ namespace Cerne
         [StructLayout(LayoutKind.Sequential)] sealed class MemoryInfo { public uint Size = 64, Load; public ulong Total, Free, TotalPage, FreePage, TotalVirtual, FreeVirtual, Extended; }
         [DllImport("kernel32")] static extern bool GlobalMemoryStatusEx([In, Out] MemoryInfo m);
         readonly IPower firmware; readonly IGpu control; readonly IClockLimit plan; readonly Thermostat thermostat; readonly Thermometer meter; double temperature = -1; readonly string folder, file; readonly Thread thread; readonly AutoResetEvent wake = new AutoResetEvent(false);
-        readonly Forecast forecast; readonly Nvidia gpu = new Nvidia(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
+        readonly Forecast forecast; readonly Nvidia gpu = new Nvidia(); readonly Adapter other = new Adapter(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
         readonly List<Session> sessions = new List<Session>(); readonly List<string> heavy = new List<string>(); readonly List<int> usual = new List<int>(), peaks = new List<int>();
         volatile bool stopping, watching, again; volatile Config config; volatile int gameId; Found found; Session session; string game, candidate, problem, ts, ceilingOf, thermo = "off"; DateTime opened; bool shifted, allowed = true, refusal; int before = -1, chosen = -1; double ceiling = 100, suspicion, scanIn = 12, over; bool learnt;
         string path; Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
@@ -322,7 +322,7 @@ namespace Cerne
         /// limit may be null: then the processor is never touched.
         public Monitor(IPower p, IGpu g, IClockLimit limit, Config c, string sessionFile)
         {
-            firmware = p; control = g; plan = limit; thermostat = limit == null ? null : new Thermostat(limit); config = c.Clone(); chosen = config.PowerMode; meter = new Thermometer(delegate { return firmware.CpuTemperature; }, Machine.Known ? (Func<double>)counters.Temperature : delegate { return -1; }); /* elsewhere that sensor may be some other part of the board */ file = sessionFile; folder = Path.GetDirectoryName(file);
+            firmware = p; control = g; plan = limit; thermostat = limit == null ? null : new Thermostat(limit); config = c.Clone(); chosen = config.PowerMode; meter = new Thermometer(delegate { return firmware.CpuTemperature; }, counters.Temperature); /* elsewhere that sensor may be some other part of the board */ file = sessionFile; folder = Path.GetDirectoryName(file);
             recorder = new Recorder(History); learner = new Learner(Path.Combine(folder, "aprendido.json")); forecast = new Forecast(Path.Combine(folder, "previsao.json")); shelf = new Shelf(Path.Combine(folder, "jogos.json"));
             thread = new Thread(Run, 512 * 1024); thread.IsBackground = true; thread.Priority = ThreadPriority.AboveNormal; // it holds the temperature, so a full processor must not starve it
             sessions.AddRange(Session.Load(file));
@@ -381,7 +381,7 @@ namespace Cerne
                 catch (Exception e) { problem = e.Message; }
                 wake.WaitOne(watching || gameId != 0 || warm || seen ? 1000 : 3000);
             }
-            End(); if (thermostat != null) thermostat.Off(); if (fansMax) firmware.SetFans(false); gpu.Close(); busy.Dispose();
+            End(); if (thermostat != null) thermostat.Off(); if (fansMax) firmware.SetFans(false); gpu.Close(); other.Dispose(); busy.Dispose();
         }
         bool InFront() { bool full; return Front.Program(out full) == gameId; }
         static bool Has(List<string> l, string exe) { return l != null && l.Exists(delegate(string e) { return string.Equals(e, exe, StringComparison.OrdinalIgnoreCase); }); }
@@ -481,7 +481,7 @@ namespace Cerne
         {
             Stats s = new Stats(); MemoryInfo m = new MemoryInfo(); if (GlobalMemoryStatusEx(m)) { s.FreeGb = m.Free / 1073741824.0; s.TotalGb = m.Total / 1073741824.0; }
             FindTs(15000); s.Ts = ts != null; if (ts != ceilingOf || ceilingAge.ElapsedMilliseconds > 30000) { ceilingOf = ts; ceiling = string.IsNullOrEmpty(ts) ? 100 : ThrottleStop.Ceiling(ts); ceilingAge.Restart(); }
-            counters.Read(s); Panel(s); s.Ceiling = !s.Ts && thermostat != null && config.Thermostat && thermostat.Obeyed ? config.Ceiling : ceiling; s.CpuHot = s.CpuTemp >= s.Ceiling - 2; gpu.Read(s); s.Unplugged = !Plugged; if (hzAge == null || hzAge.ElapsedMilliseconds > 60000) { hzAge = Stopwatch.StartNew(); hz = Watcher.Fastest(); } s.Hz = hz;
+            counters.Read(s); Panel(s); s.Ceiling = !s.Ts && thermostat != null && config.Thermostat && thermostat.Obeyed ? config.Ceiling : ceiling; s.CpuHot = s.CpuTemp >= s.Ceiling - 2; gpu.Read(s); if (gpu.Missing) other.Read(s); s.Unplugged = !Plugged; if (hzAge == null || hzAge.ElapsedMilliseconds > 60000) { hzAge = Stopwatch.StartNew(); hz = Watcher.Fastest(); } s.Hz = hz;
             s.Game = game; if (game != null) { s.Name = found.Name; s.Key = found.Key; s.Part = found.Part; s.Played = (int)(DateTime.UtcNow - opened).TotalSeconds; } s.Fps = control.Fps; s.Low = control.Low; s.Worst = control.Worst; s.Stutters = control.Stutters; s.Offset = control.Offset; s.Cap = control.Cap; s.Ready = control.Ready;
             s.Heavy.AddRange(heavy); if (Extra != null) Extra(s); s.Candidate = candidate; if (problem != null) s.Problem = problem; return s;
         }

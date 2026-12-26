@@ -76,11 +76,11 @@ namespace Cerne
         [DllImport("user32")] static extern bool TrackMouseEvent(ref Track t);
         [DllImport("gdi32")] static extern IntPtr CreateCompatibleDC(IntPtr d); [DllImport("gdi32")] static extern IntPtr SelectObject(IntPtr d, IntPtr o); [DllImport("gdi32")] static extern bool DeleteObject(IntPtr o); [DllImport("gdi32")] static extern bool DeleteDC(IntPtr d);
 
-        readonly SynchronizationContext ui; readonly Action open; readonly Action<bool> showing; readonly ContextMenuStrip menu; readonly Hook watch; readonly IntPtr hook; readonly object gate = new object();
+        readonly SynchronizationContext ui; readonly Action open; readonly Action<bool> showing; readonly Action<Point> menu; readonly Hook watch; readonly IntPtr hook; readonly object gate = new object();
         Config config; Stats stats; string shown; bool visible, over, light, disposed; volatile bool wanted; int themeAge; public int Draws;
         public bool Visible { get { return visible; } } public Action Switched; // another program came to the front
 
-        public Strip(Action onOpen, ContextMenuStrip onRight, Action<bool> onShowing)
+        public Strip(Action onOpen, Action<Point> onRight, Action<bool> onShowing)
         {
             ui = SynchronizationContext.Current; open = onOpen; menu = onRight; showing = onShowing;
             CreateParams p = new CreateParams(); p.Caption = "Cerne na barra de tarefas"; p.Style = unchecked((int)0x80000000); p.ExStyle = 0x80000 | 0x80 | 0x8000000 | 0x8; CreateHandle(p); // layered, no taskbar button, never takes the focus, on top
@@ -158,7 +158,7 @@ namespace Cerne
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == 0x21) { m.Result = new IntPtr(3); return; } // a click must not take the focus from anyone
-            if (m.Msg == 0x202) open(); else if (m.Msg == 0x205 && menu != null) menu.Show(Cursor.Position);
+            if (m.Msg == 0x202) open(); else if (m.Msg == 0x205 && menu != null) menu(Cursor.Position);
             else if (m.Msg == 0x200 && !over) { over = true; Track t = new Track(); t.Size = Marshal.SizeOf(typeof(Track)); t.Flags = 2; t.Window = Handle; TrackMouseEvent(ref t); Check(); } else if (m.Msg == 0x2A3) { over = false; Check(); }
             base.WndProc(ref m);
         }
