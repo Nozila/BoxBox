@@ -321,7 +321,7 @@
 
       <Grid x:Name="TalkPage" Visibility="Collapsed" AllowDrop="True" Background="Transparent" Margin="40,104,40,32">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
-        <Border Style="{StaticResource Card}" Padding="0"><DockPanel>
+        <Border x:Name="TalkCard" Style="{StaticResource Card}" Padding="0"><DockPanel>
           <DockPanel DockPanel.Dock="Top" Margin="24,18,18,8" MinHeight="32"><Button x:Name="TalkClear" DockPanel.Dock="Right" Content="Limpar conversa" FontSize="13" Padding="12,5,12,6" ToolTip="Apaga só as mensagens. Notas, lista e lembretes ficam."/><TextBlock Text="Conversa" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
           <StackPanel DockPanel.Dock="Bottom" Margin="18,8,18,16">
             <WrapPanel x:Name="Clips" Margin="0,0,0,8" Visibility="Collapsed"/>
@@ -364,6 +364,8 @@
         </StackPanel></Border>
         <TextBlock Text="O que fica guardado" Style="{StaticResource Head}"/>
         <Border Style="{StaticResource Card}" Padding="24,18"><DockPanel><Button x:Name="OpenFolder" DockPanel.Dock="Right" Content="Abrir a pasta" VerticalAlignment="Center" Margin="24,0,0,0"/><TextBlock Text="Partidas, quedas, conversa e o que o Cerne aprendeu ficam só neste computador. O Cerne só usa a internet quando você pede ou liga algo que precisa dela: driver, tempo, cotação, agenda e a inteligência artificial com a sua chave." Style="{StaticResource Soft}" VerticalAlignment="Center"/></DockPanel></Border>
+        <TextBlock Text="Sobre" Style="{StaticResource Head}"/>
+        <Border Style="{StaticResource Card}" Padding="24,18"><StackPanel><DockPanel><Button x:Name="TourAgain" DockPanel.Dock="Right" Content="Ver de novo" VerticalAlignment="Center" Margin="24,0,0,0"/><StackPanel><TextBlock Text="Volta de apresentação" FontWeight="SemiBold"/><TextBlock Text="Um minuto pelo que está instalado, na tela de verdade." Style="{StaticResource Soft}" Margin="0,2,0,0"/></StackPanel></DockPanel><Border Style="{StaticResource Rule}" Margin="0,14,0,14"/><DockPanel><Button x:Name="Coffee" DockPanel.Dock="Right" Content="Pagar um café" VerticalAlignment="Center" Margin="24,0,0,0" ToolTip="Abre buymeacoffee.com/vess no navegador"/><StackPanel><TextBlock Text="Apoiar o projeto" FontWeight="SemiBold"/><TextBlock Text="Grátis e de código aberto, com ou sem café. Nada muda no programa para quem apoia." Style="{StaticResource Soft}" Margin="0,2,0,0" TextWrapping="Wrap"/></StackPanel></DockPanel></StackPanel></Border>
         <TextBlock x:Name="About" Style="{StaticResource Soft}" Margin="4,24,0,0"/></StackPanel>
       </StackPanel></ScrollViewer>
     </Grid></Grid>

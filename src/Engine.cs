@@ -278,7 +278,7 @@ namespace Cerne
         public int Overlay { get; set; } public int Corner { get; set; } // monitors over the game: 0 off, 1 frame rate, 2 smart, 3 everything; corner 0 to 3, left to right and top to bottom
         public Hud Hud { get; set; }            // how they look; Corner was the place before this existed
         public int TestSeconds { get; set; }    // length of a benchmark
-        public string Palette { get; set; } public string Shape { get; set; } // colors of the program and body of the assistant
+        public int Tour { get; set; } /* the guided tour this person already saw */ public string Palette { get; set; } public string Shape { get; set; } // colors of the program and body of the assistant
         public int Layout { get; set; }         // version of this file
         public List<string> Refused { get; set; } // programs the user said are not games
         public int GpuBad { get; set; }         // lowest undervolt that already failed on this chip, 0 = none
