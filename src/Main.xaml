@@ -319,12 +319,13 @@
             </Grid>
           </DockPanel>
 
-      <Grid x:Name="TalkPage" Visibility="Collapsed" Margin="40,104,40,32">
+      <Grid x:Name="TalkPage" Visibility="Collapsed" AllowDrop="True" Background="Transparent" Margin="40,104,40,32">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
         <Border Style="{StaticResource Card}" Padding="0"><DockPanel>
           <DockPanel DockPanel.Dock="Top" Margin="24,18,18,8" MinHeight="32"><Button x:Name="TalkClear" DockPanel.Dock="Right" Content="Limpar conversa" FontSize="13" Padding="12,5,12,6" ToolTip="Apaga só as mensagens. Notas, lista e lembretes ficam."/><TextBlock Text="Conversa" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
           <StackPanel DockPanel.Dock="Bottom" Margin="18,8,18,16">
-            <DockPanel><Button x:Name="Send" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Enviar" Margin="8,0,0,0" Height="44" Padding="18,0" VerticalAlignment="Bottom"/><Button x:Name="MicNow" DockPanel.Dock="Right" Content="&#xE720;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Margin="8,0,0,0" Width="44" Height="44" Padding="0" VerticalAlignment="Bottom" ToolTip="Falar" AutomationProperties.Name="Falar com o Cerne"/>
+            <WrapPanel x:Name="Clips" Margin="0,0,0,8" Visibility="Collapsed"/>
+            <DockPanel><Button x:Name="Attach" DockPanel.Dock="Left" Content="&#xE723;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Margin="0,0,8,0" Width="44" Height="44" Padding="0" VerticalAlignment="Bottom" ToolTip="Anexar arquivo ou imagem. Também dá para arrastar ou colar." AutomationProperties.Name="Anexar arquivo ou imagem"/><Button x:Name="Send" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Enviar" Margin="8,0,0,0" Height="44" Padding="18,0" VerticalAlignment="Bottom"/><Button x:Name="MicNow" DockPanel.Dock="Right" Content="&#xE720;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Margin="8,0,0,0" Width="44" Height="44" Padding="0" VerticalAlignment="Bottom" ToolTip="Falar" AutomationProperties.Name="Falar com o Cerne"/>
               <Grid><TextBox x:Name="Ask" MinHeight="44" MaxHeight="150" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="15" Padding="14,10,14,11" AutomationProperties.Name="Mensagem para o Cerne"/><TextBlock x:Name="AskHint" Text="Pergunte ou peça alguma coisa" Style="{StaticResource Soft}" FontSize="15" Margin="16,0,16,1" VerticalAlignment="Center" IsHitTestVisible="False"/></Grid></DockPanel>
             <TextBlock x:Name="TalkTrouble" Margin="4,8,0,0" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Bad}" Visibility="Collapsed"/>
             <TextBlock x:Name="MicText" Style="{StaticResource Soft}" FontSize="12" Margin="4,8,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>

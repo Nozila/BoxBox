@@ -22,7 +22,7 @@ namespace Cerne
     /// What it can look at to answer. All of it was measured or told by the user.
     public sealed class Around { public Stats Stats = new Stats(); public Config Config = new Config(); public Dictionary<string, GameInfo> Games = new Dictionary<string, GameInfo>(); public List<Failure> Falls = new List<Failure>(); public DateTime Now = DateTime.Now;
         // What an answer that takes time, or a tool of the AI, uses to act: the diary on the disk, the settings, the program near the clock.
-        public bool Alone; /* a scheduled task is being done, with nobody there */ public Func<Diary> Read; public Action<Action<Diary>> Edit; public Action<Action<Config>> Apply; public Action<int> Command; public Func<int, string> Heard; public Action<string> Step;
+        public List<string> Files = new List<string>(), Made = new List<string>(); /* Files: what came with the message; Made: what was created to answer it */ public bool Alone; /* a scheduled task is being done, with nobody there */ public Func<Diary> Read; public Action<Action<Diary>> Edit; public Action<Action<Config>> Apply; public Action<int> Command; public Func<int, string> Heard; public Action<string> Step;
         /// The same, for a piece of work done with nobody there.
         public Around Apart() { Around x = (Around)MemberwiseClone(); x.Alone = true; x.Step = null; return x; } } // Heard: what was said around in the last seconds; Step: what is taking time
 
@@ -39,14 +39,14 @@ namespace Cerne
 
         public static Reply Answer(string text, Diary d, Around a)
         {
-            text = (text ?? "").Trim(); bool paper = text.IndexOf('\n') >= 0; if (text.Length > (paper ? 8000 : 600)) text = text.Substring(0, paper ? 8000 : 600); text = Regex.Replace(text, @"^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?cerne\b(?! d[aoe]s? )[ ,:!]*", "", RegexOptions.IgnoreCase); if (text == "") return new Reply("Oi. O que você precisa?");
+            if (a.Files.Count > 0) return Papers.Answer((text ?? "").Trim(), d, a); text = (text ?? "").Trim(); bool paper = text.IndexOf('\n') >= 0; if (text.Length > (paper ? 8000 : 600)) text = text.Substring(0, paper ? 8000 : 600); text = Regex.Replace(text, @"^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?cerne\b(?! d[aoe]s? )[ ,:!]*", "", RegexOptions.IgnoreCase); if (text == "") return new Reply("Oi. O que você precisa?");
             if (Reach.Enough(text) && Reach.Busy) { Reach.Stop(); return new Reply("Parei."); }
-            Reply r = Plugs.Answer(text, d, a) ?? Rules(text, d, a) ?? Doing(text, a) ?? Free(text, d, a); if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial, em Ajustes, Voz e IA, eu respondo perguntas livres."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
+            Reply r = Plugs.Answer(text, d, a) ?? Papers.Draw(text, d, a) ?? Rules(text, d, a) ?? Doing(text, a) ?? Free(text, d, a); if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial, em Ajustes, Voz e IA, eu respondo perguntas livres."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
         }
         /// Something to be done on the screen goes to the agent. Without a key, only what it knows how to do by itself.
         static Reply Doing(string text, Around a)
         {
-            if (!a.Config.Has("agent")) return null; bool sure = Reflex.Plan(text) != null; if (!sure && !(Reflex.Acts(text) && Ai.Ready)) return null; Reply r = new Reply("Fazendo. Mexa no mouse para parar."); r.Act = text; r.Mood = Mood.Thinking; return r;
+            if (!a.Config.Has("agent") || Papers.Wanted(text) && Ai.Ready) return null; bool sure = Reflex.Plan(text) != null; if (!sure && !(Reflex.Acts(text) && Ai.Ready)) return null; Reply r = new Reply("Fazendo. Mexa no mouse para parar."); r.Act = text; r.Mood = Mood.Thinking; return r;
         }
         /// The fixed rules, in the order that decides between two readings of the same sentence. null when none of them applies.
         public static Reply Rules(string text, Diary d, Around a)

@@ -12,7 +12,7 @@ namespace Cerne
     /// Something somebody promised. Mine: the user did.
     public sealed class Pact { public string What { get; set; } public bool Mine { get; set; } public string Due { get; set; } public bool Done { get; set; } public string Time { get; set; } public bool Unsure { get; set; } public bool Timed { get; set; } } // Unsure: heard around, and nobody said yet whose promise it is
     public sealed class Alarm { public string Kind { get; set; } public string Text { get; set; } public string At { get; set; } } // timer, alarm or reminder
-    public sealed class Line { public bool Mine { get; set; } public string Text { get; set; } public string Time { get; set; } }
+    public sealed class Line { public bool Mine { get; set; } public string Text { get; set; } public string Time { get; set; } public List<string> With { get; set; } } // With: where the files are that came or went with it
 
     /// What the seller knows about the product. It goes to the AI only while the seller mode is on.
     public sealed class Product { public string Name { get; set; } public string Price { get; set; } public string Least { get; set; } public string Good { get; set; } public string Doubts { get; set; } }
@@ -44,7 +44,7 @@ namespace Cerne
     {
         public const string Name = "conversa.json"; const int Lines = 80;
         public List<Jot> Notes { get; set; } public List<Jot> Memories { get; set; } public List<Item> Shopping { get; set; } public List<Spend> Money { get; set; } public List<Pact> Pacts { get; set; } public List<Alarm> Alarms { get; set; } public List<Line> Talk { get; set; } public List<Recipe> Recipes { get; set; } public List<Event> Events { get; set; } public Habits Setup { get; set; } public Trip Trip { get; set; } public Stove Stove { get; set; } public List<Jot> Captions { get; set; } public List<Chore> Chores { get; set; } public List<Goal> Goals { get; set; } public string Plan { get; set; } public Wish Wish { get; set; } // Wish: a tool of others waiting for a yes; Plan: the folder it offered to put in order, waiting for a yes
-        public string City { get; set; } public decimal Budget { get; set; } public string Last { get; set; } // Last: the text of the alarm that rang most recently, so that it can be put off
+        public string City { get; set; } public string Draw { get; set; } /* a picture waiting for a yes: when, and of what */ public decimal Budget { get; set; } public string Last { get; set; } // Last: the text of the alarm that rang most recently, so that it can be put off
         public string Learned { get; set; } public string Show { get; set; } public string ShowTime { get; set; } // what the voice said last, for the program near the clock to show over the game
         [ScriptIgnore] public bool Dirty; [ScriptIgnore] public readonly List<Line> Fallen = new List<Line>(); // Fallen: what no longer fits in the conversation and goes to the old ones
         public Diary() { Repair(); }
@@ -58,7 +58,8 @@ namespace Cerne
         public string Json() { return new JavaScriptSerializer().Serialize(this); }
         public static Diary Load(string file)
         {
-            try { if (File.Exists(file)) return Parse(File.ReadAllText(file)); } catch (IOException) { throw; } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } } return new Diary();
+            for (int i = 0; ; i++) try { if (File.Exists(file)) return Parse(File.ReadAllText(file)); break; } catch (IOException) { if (i == 9) throw; Thread.Sleep(15); } // another part may be changing it at this very moment
+            catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } break; } return new Diary();
         }
         /// Reads, lets the caller change it and writes it back if it did. Returns what is on the disk now; false in saved when it could not be written.
         public static Diary Edit(string file, Action<Diary> change, out bool saved)
@@ -68,7 +69,8 @@ namespace Cerne
                 try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Diary d = Load(file); change(d); saved = !d.Dirty || Store.Write(file, d.Json()); d.Dirty = false; if (saved && d.Setup.Past) Past.Add(Path.GetDirectoryName(file), d.Fallen); d.Fallen.Clear(); return d; } finally { m.ReleaseMutex(); }
             }
         }
-        public void Heard(bool mine, string text, DateTime now) { Line l = new Line(); l.Mine = mine; l.Text = text; l.Time = Store.Stamp(now); Talk.Add(l); if (Talk.Count > Lines) { Fallen.AddRange(Talk.GetRange(0, Talk.Count - Lines)); Talk.RemoveRange(0, Talk.Count - Lines); } Dirty = true; }
+        public void Heard(bool mine, string text, DateTime now) { Heard(mine, text, now, null); }
+        public void Heard(bool mine, string text, DateTime now, List<string> with) { Line l = new Line(); if (with != null && with.Count > 0) l.With = new List<string>(with); l.Mine = mine; l.Text = text; l.Time = Store.Stamp(now); Talk.Add(l); if (Talk.Count > Lines) { Fallen.AddRange(Talk.GetRange(0, Talk.Count - Lines)); Talk.RemoveRange(0, Talk.Count - Lines); } Dirty = true; }
         public Alarm Ring(string kind, string text, DateTime at) { Alarm a = new Alarm(); a.Kind = kind; a.Text = text ?? ""; a.At = Store.Stamp(at); Alarms.Add(a); Alarms.Sort(delegate(Alarm x, Alarm y) { return string.CompareOrdinal(x.At, y.At); }); Dirty = true; return a; }
         /// Takes out what has come due.
         public List<Alarm> Due(DateTime now) { List<Alarm> l = Alarms.FindAll(delegate(Alarm a) { return Store.Time(a.At) <= now; }); if (l.Count > 0) { Alarms.RemoveAll(delegate(Alarm a) { return l.Contains(a); }); foreach (Alarm a in l) if (a.Kind != "morning") Last = a.Text; Dirty = true; } return l; }
