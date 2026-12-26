@@ -28,7 +28,7 @@ Gratuito, de código aberto e em português.</p>
 
 Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
-- **Usa o computador por você.** Abre, pesquisa, clica e escreve. Um caminho que deu certo fica guardado, e na próxima vez ele repete sem gastar IA. Mexer no mouse para tudo na hora.
+- **Usa o computador por você.** Abre, pesquisa, clica e escreve. Ele tem um cursor só dele, e o seu continua livre: mexa no mouse e aparece o botão Parar. Quando trava, ele olha a janela, explora, pesquisa como se faz e tenta outro caminho. O que deu certo fica guardado, e na próxima vez ele repete sem gastar IA.
 - **Lê o que você manda.** PDF, Word, Excel, fotos e texto: anexe, arraste, cole ou mande do celular. Ele também cria Word, Excel, PDF e texto.
 - **Funciona sem IA.** Timers, contas, lembretes, gastos e o estado do computador saem na hora, sem internet. Com uma IA, ele entende perguntas livres e tarefas inteiras.
 - **Você escolhe quem pensa.** Google Gemini, que tem chave gratuita, OpenAI, OpenRouter, Groq, qualquer serviço compatível, ou um modelo no seu próprio PC. O Box Box baixa o modelo da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele de lá quando um jogo abre.
