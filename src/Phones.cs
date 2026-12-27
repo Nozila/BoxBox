@@ -13,11 +13,11 @@ namespace Cerne
     /// One way of reaching the user away from the computer. To: the only conversation it answers; everything else is ignored.
     public sealed class Phone
     {
-        public string Id { get; set; } public string Token { get; set; } public string Bot { get; set; } public string BotId { get; set; } public string To { get; set; } public string User { get; set; } public string Who { get; set; } public bool On { get; set; } public string Trouble { get; set; } public string Code { get; set; } public string CodeTime { get; set; }
-        public bool Paired { get { return !string.IsNullOrEmpty(To); } } public string Name { get { return Id == "telegram" ? "Telegram" : Id == "discord" ? "Discord" : "ntfy"; } }
+        public string Id { get; set; } public string Token { get; set; } public string Bot { get; set; } public string BotId { get; set; } public string To { get; set; } public string User { get; set; } public string Who { get; set; } public bool On { get; set; } public string Trouble { get; set; } public string Code { get; set; } public string CodeTime { get; set; } public string Home { get; set; } public string Extra { get; set; } // Home: the server, where each one has its own; Extra: the second thing some of them ask for
+        public bool Paired { get { return !string.IsNullOrEmpty(To); } } public string Name { get { return Id == "telegram" ? "Telegram" : Id == "discord" ? "Discord" : Id == "ntfy" ? "ntfy" : Way.Get(Id) == null ? Id : Way.Get(Id).Title; } }
         /// The address that opens the conversation on the phone, with the code already inside where the service allows it.
-        public string Link { get { return Id == "telegram" ? "https://t.me/" + Bot + (Paired || Code == null ? "" : "?start=" + Code) : Id == "discord" ? "https://discord.com/oauth2/authorize?client_id=" + BotId + "&scope=bot&permissions=0" : "https://ntfy.sh/" + To; } }
-        internal string Mark { get { return On + "/" + Token + "/" + To + "/" + User + "/" + Code; } }
+        public string Link { get { return Id == "telegram" ? "https://t.me/" + Bot + (Paired || Code == null ? "" : "?start=" + Code) : Id == "discord" ? "https://discord.com/oauth2/authorize?client_id=" + BotId + "&scope=bot&permissions=0" : Id == "ntfy" ? "https://ntfy.sh/" + To : null; } }
+        internal string Mark { get { return On + "/" + Token + "/" + To + "/" + User + "/" + Code + "/" + Home + "/" + Extra; } }
         public bool Waits(DateTime now) { return !Paired && Code != null && (now - Store.Time(CodeTime)).TotalMinutes < 15; }
         /// A code that nobody guesses, for the first message to prove that it comes from who is in front of this computer.
         internal static string Secret(int n) { const string a = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"; char[] c = new char[n]; byte[] b = new byte[1]; using (RandomNumberGenerator r = RandomNumberGenerator.Create()) for (int i = 0; i < n; ) { r.GetBytes(b); if (b[0] < 256 / a.Length * a.Length) c[i++] = a[b[0] % a.Length]; } return new string(c); }
@@ -40,12 +40,14 @@ namespace Cerne
         public byte[] Bytes() { using (MemoryStream m = new MemoryStream()) { Action<string> w = delegate(string s) { byte[] b = Encoding.UTF8.GetBytes(s); m.Write(b, 0, b.Length); }; foreach (KeyValuePair<string, string> f in Fields) w("--" + Edge + "\r\nContent-Disposition: form-data; name=\"" + f.Key + "\"\r\n\r\n" + f.Value + "\r\n"); w("--" + Edge + "\r\nContent-Disposition: form-data; name=\"" + Field + "\"; filename=\"" + Path.GetFileName(File).Replace("\"", "") + "\"\r\nContent-Type: application/octet-stream\r\n\r\n"); byte[] d = System.IO.File.ReadAllBytes(File); m.Write(d, 0, d.Length); w("\r\n--" + Edge + "--\r\n"); return m.ToArray(); } }
     }
 
+    sealed class Raw { public byte[] Bytes; } // goes as it is
+
     /// Talks to one service. Nothing connects to this computer: it is always the one who calls.
     abstract class Courier : IDisposable
     {
         protected readonly Phone P; protected readonly Mail M; protected readonly ManualResetEvent Off = new ManualResetEvent(false); internal readonly string Mark; volatile HttpWebRequest live; readonly Queue<Slip> box = new Queue<Slip>(); bool going;
         protected Courier(Phone p, Mail m) { P = p; M = m; Mark = p.Mark; } internal Phone Phone { get { return P; } } protected bool Over { get { return Off.WaitOne(0); } }
-        internal static Courier For(Phone p, Mail m) { return p.Id == "telegram" ? new Telegram_(p, m) : p.Id == "discord" ? (Courier)new Discord_(p, m) : new Ntfy_(p, m); }
+        internal static Courier For(Phone p, Mail m) { return p.Id == "telegram" ? new Telegram_(p, m) : p.Id == "discord" ? (Courier)new Discord_(p, m) : p.Id == "slack" ? new Slack_(p, m) : p.Id == "teams" ? new Teams_(p, m) : p.Id == "matrix" ? new Matrix_(p, m) : p.Id == "mattermost" ? new Mattermost_(p, m) : p.Id == "zulip" ? new Zulip_(p, m) : p.Id == "mail" ? new Mail_(p, m) : (Courier)new Ntfy_(p, m); }
         /// Listens until it is told to stop.
         protected abstract void Run(); protected abstract void Post(Slip s); public virtual void Typing() { } protected virtual bool Listens { get { return true; } }
         public void Start()
@@ -71,20 +73,29 @@ namespace Cerne
         /// long_: the request that is allowed to stay waiting, and that ends when this one is closed.
         protected object Rest(string method, string url, string auth, object body, int ms, bool long_)
         {
-            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Method = method; q.AllowAutoRedirect = false; q.Timeout = q.ReadWriteTimeout = ms; q.UserAgent = "DiscordBot (https://discord.com, 4)"; q.ServicePoint.ConnectionLimit = 8; q.ServicePoint.Expect100Continue = false; if (auth != null) q.Headers["Authorization"] = auth; if (long_) { live = q; if (Over) throw new ObjectDisposedException("Courier"); }
+            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Method = method; q.AllowAutoRedirect = false; q.Timeout = q.ReadWriteTimeout = ms; q.UserAgent = P.Id == "discord" ? "DiscordBot (https://discord.com, 4)" : "BoxBox/4"; q.ServicePoint.ConnectionLimit = 8; q.ServicePoint.Expect100Continue = false; if (auth != null) q.Headers["Authorization"] = auth; if (long_) { live = q; if (Over) throw new ObjectDisposedException("Courier"); }
             try
             {
-                Bundle box_ = body as Bundle; if (box_ != null) { byte[] b = box_.Bytes(); q.ContentType = "multipart/form-data; boundary=" + Bundle.Edge; q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } else if (body != null) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(body)); q.ContentType = "application/json"; q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } else if (method != "GET") q.ContentLength = 0; using (WebResponse r = q.GetResponse()) return Read(r);
+                Bundle box_ = body as Bundle; if (box_ != null) { byte[] b = box_.Bytes(); q.ContentType = "multipart/form-data; boundary=" + Bundle.Edge; q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } else if (body != null) { Raw raw = body as Raw; string form = body as string; byte[] b = raw != null ? raw.Bytes : Encoding.UTF8.GetBytes(form ?? Ai.Js().Serialize(body)); q.ContentType = raw != null ? "application/octet-stream" : form != null ? "application/x-www-form-urlencoded" : "application/json; charset=utf-8"; q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } else if (method != "GET") q.ContentLength = 0; using (WebResponse r = q.GetResponse()) return Read(r);
             }
             catch (WebException e)
             {
-                HttpWebResponse r = e.Response as HttpWebResponse; if (r == null) throw new PhoneError(0, "Sem conexão com o " + P.Name + ". Continuo tentando.", 0, false); using (r) { object d = Read(r); int c = (int)r.StatusCode; double wait = 0; object w = Ai.Get(d, "retry_after") ?? Ai.Get(Ai.Get(d, "parameters"), "retry_after"); if (w != null) wait = Convert.ToDouble(w, System.Globalization.CultureInfo.InvariantCulture) + .5; throw Refused(c, Ai.Get(d, "description") as string ?? Ai.Get(d, "message") as string ?? "", wait); }
+                HttpWebResponse r = e.Response as HttpWebResponse; if (r == null) throw new PhoneError(0, "Sem conexão com o " + P.Name + ". Continuo tentando.", 0, false); using (r) { object d = Read(r); int c = (int)r.StatusCode; double wait = 0; object w = Ai.Get(d, "retry_after") ?? Ai.Get(Ai.Get(d, "parameters"), "retry_after") ?? Ai.Get(d, "retry-after"); double late; if (w == null && double.TryParse(r.Headers["Retry-After"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out late)) w = late; if (w != null) wait = Convert.ToDouble(w, System.Globalization.CultureInfo.InvariantCulture) + .5; throw Refused(c, Ai.Get(d, "description") as string ?? Ai.Get(d, "message") as string ?? "", wait); }
             }
             catch (IOException) { throw new PhoneError(0, "A conexão com o " + P.Name + " caiu. Continuo tentando.", 0, false); }
             finally { if (long_) live = null; }
         }
         protected virtual PhoneError Refused(int code, string why, double wait) { return new PhoneError(code, "O " + P.Name + " respondeu com o erro " + code + ".", wait, code >= 400 && code < 500 && code != 429 && code != 408); }
         static object Read(WebResponse r) { using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { string s = t.ReadToEnd(); try { return s == "" ? null : Ai.Js().DeserializeObject(s); } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } } }
+        protected static DateTime Since(double ms) { return new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMilliseconds(ms).ToLocalTime(); }
+        /// Where there are no buttons, the question says how to answer it.
+        protected static string Asked(Slip s) { return s.Text + (s.Choices != null && s.Choices[0][1].StartsWith("tela|") ? "\nResponda sim ou não." : ""); }
+        /// The address the user typed, cleaned; a key never goes in the open to the internet.
+        protected void Server() { string h = (P.Home ?? "").Trim().TrimEnd('/'); if (h != "" && !h.Contains("://")) h = "https://" + h; Uri u; if (!Thinker.Allowed(h) || !Uri.TryCreate(h, UriKind.Absolute, out u) || u.UserInfo != "" || u.Query != "") throw new PhoneError(0, "Esse endereço não serve. Ele começa com https://.", 0, true); P.Home = h; }
+        protected void File_(string name, string kind, object size, string url, string auth, string text, DateTime at) { File_(name, kind, Convert.ToInt64(size ?? 0), delegate { return Bring(url, auth); }, text, at); }
+        protected void File_(string name, string kind, long size, Func<byte[]> get, string text, DateTime at) { if (size > 20 << 20) { Say(new Slip { Text = "Esse arquivo é grande demais para vir por aqui." }); return; } if ((kind ?? "").StartsWith("audio/")) M.Heard(this, get, kind.Split(';')[0], at); else M.Sent(this, name ?? "arquivo", get, text, at); }
+        /// No redirects: the key would go along to wherever the answer pointed.
+        protected static byte[] Bring(string url, string auth) { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; try { HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.AllowAutoRedirect = auth == null; q.Timeout = q.ReadWriteTimeout = 30000; if (auth != null) q.Headers["Authorization"] = auth; using (WebResponse r = q.GetResponse()) using (Stream s = r.GetResponseStream()) using (MemoryStream b = new MemoryStream()) { byte[] c = new byte[65536]; int n; while ((n = s.Read(c, 0, c.Length)) > 0) { b.Write(c, 0, n); if (b.Length > 20 << 20) throw new PhoneError(0, "Esse arquivo é grande demais para vir por aqui.", 0, false); } return b.ToArray(); } } catch (WebException) { throw new PhoneError(0, "Não consegui baixar o arquivo.", 0, false); } catch (IOException) { throw new PhoneError(0, "Não consegui baixar o arquivo.", 0, false); } }
         /// Who the key belongs to. Fills in the name; throws when it is not good.
         public abstract void Check();
         public virtual void Dispose() { Off.Set(); HttpWebRequest q = live; if (q != null) q.Abort(); }
@@ -174,8 +185,10 @@ namespace Cerne
     {
         readonly Func<Around> near; readonly Func<bool> away, locked; readonly Dictionary<string, Courier> on = new Dictionary<string, Courier>(); readonly Queue<Action> work = new Queue<Action>(); DateTime seen = DateTime.MinValue.AddTicks(1); bool busy; long old;
         internal Desk Desk; Board panel; internal string NetState { get { lock (on) return panel == null || panel.Cable == null ? null : panel.Cable.State; } } internal int PanelPort { get { lock (on) return panel == null ? 0 : panel.Port; } } internal bool Working { get { lock (work) return busy; } } internal bool Shut { get { return locked(); } }
-        internal Func<string, bool> Act = Reach.Ask; internal Func<bool> Busy = delegate { return Reach.Busy; };
-        public Mail(Func<Around> near, Func<bool> away, Func<bool> locked) { this.near = near; this.away = away; this.locked = locked; }
+        readonly Func<object, byte[], KeyValuePair<int, string>> hook; internal Func<string, bool> Act = Reach.Ask; internal Func<bool> Busy = delegate { return Reach.Busy; };
+        public Mail(Func<Around> near, Func<bool> away, Func<bool> locked) { this.near = near; this.away = away; this.locked = locked; Cable.Hook = hook = Letter; }
+        /// What a service delivered at the relay. Whoever it is for checks by itself who sent it.
+        KeyValuePair<int, string> Letter(object top, byte[] body) { Courier c; lock (on) on.TryGetValue(Ai.Get(top, "to") as string ?? "", out c); Teams_ t = c as Teams_; return t == null || Ai.Get(top, "method") as string != "POST" ? new KeyValuePair<int, string>(404, "") : t.Arrived(Ai.Get(Ai.Get(top, "head"), "authorization") as string, body); }
         /// Opens and closes what the settings ask for. Costs one look at a date when nothing changed.
         public void Look()
         {
@@ -229,6 +242,6 @@ namespace Cerne
         {
             ThreadPool.QueueUserWorkItem(delegate { Reach r = Reach.One; string asked = null; int calm = 0; for (int i = 0; i < 4000 && calm < 5; i++) { Thread.Sleep(500); if (!Busy()) { calm++; continue; } calm = 0; if (r.State != Reach.Asking) { asked = null; continue; } string q = r.Say; if (q == asked || string.IsNullOrEmpty(q)) continue; asked = q; string n = Print(q); c.Say(new Slip { Text = q + (r.Sure ? "" : "\nResponda por aqui."), Choices = r.Sure ? new string[][] { new string[] { "Fazer", "tela|sim|" + n }, new string[] { "Não", "tela|nao|" + n } } : null }); } try { Line l = a.Read().Talk.FindLast(delegate(Line x) { return !x.Mine; }); if (l != null) c.Say(new Slip { Text = l.Text }); } catch (IOException) { } });
         }
-        public void Dispose() { lock (on) { foreach (Courier c in on.Values) c.Dispose(); on.Clear(); if (panel != null) panel.Dispose(); panel = null; } }
+        public void Dispose() { if (Cable.Hook == hook) Cable.Hook = null; lock (on) { foreach (Courier c in on.Values) c.Dispose(); on.Clear(); if (panel != null) panel.Dispose(); panel = null; } }
     }
 }
