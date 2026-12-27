@@ -4146,3 +4146,9 @@ O Windows dosa sozinho	Windows balances it
 Mais força, gasta mais	More power, uses more
 : ligado.	: on.
 : desligado.	: off.
+Baixe o modelo primeiro.	Download the model first.
+Apagar o acelerador	Delete the accelerator
+Baixar o acelerador	Download the accelerator
+Acelerador	Accelerator
+Ligado. As respostas longas saem mais rápido, com o mesmo conteúdo.	On. Long answers come out faster, with the same content.
+Opcional. As respostas longas saem mais rápido, com o mesmo conteúdo. Ocupa mais 0,6 GB da memória da placa. 	Optional. Long answers come out faster, with the same content. Takes another 0.6 GB of graphics card memory. 

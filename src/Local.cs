@@ -40,6 +40,12 @@ namespace BoxBox
             Make("gemma4-12b", "Gemma 4 12B", "Google", Lang.T("Para placas de 10 GB ou mais. Entende imagens."), "google/gemma-4-12B-it-qat-q4_0-gguf", "29d097773436b69ff9feafd636ab4cf873786537", "gemma-4-12b-it-qat-q4_0.gguf", 6975879296L, "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b", "mmproj-gemma-4-12b-it-qat-q4_0.gguf", 175115616L, "cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7"),
             Make("gpt-oss-20b", "gpt-oss 20B", "OpenAI", Lang.T("O modelo aberto da OpenAI. Para placas de 16 GB."), "ggml-org/gpt-oss-20b-GGUF", "41e8a94d15d62070b36cf4553a0250717ecf46b8", "gpt-oss-20b-MXFP4.gguf", 12109566624L, "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901", null, 0, null)
         };
+        /// A small model that guesses the next words for the big one, which only checks them: the same answers, sooner. Optional, and apart from the rest: without it nothing changes.
+        static readonly Slab Qwen_ = new Slab { Name = "mtp-Qwen3.5-4B-Q4_0.gguf", Bytes = 436417984L, Print = "ed8be990c89a87df4bfa09201707802fb0a59308ce10cda664a820ee352e71df" };
+        [ScriptIgnore] public Slab Boost { get { return Id == "qwen3.5-4b" && Rev == "8d43d974efc48399cb58957ad49c8b26bf5a109c" ? Qwen_ : null; } }
+        [ScriptIgnore] public bool Boosted { get { try { Slab b = Boost; if (b == null) return false; FileInfo f = new FileInfo(At(b)); return f.Exists && f.Length == b.Bytes; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } } }
+        public string FetchBoost(Action<double> done, Func<bool> stop) { Slab b = Boost; return b == null || !Here ? Lang.T("Baixe o modelo primeiro.") : Bring(new List<Slab> { b }, done, stop); }
+        public bool EraseBoost() { Slab b = Boost; try { if (b != null) { File.Delete(At(b)); File.Delete(At(b) + Coming); } return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         [ScriptIgnore] public long Bytes { get { long n = 0; foreach (Slab p in Files) n += p.Bytes; return n; } } [ScriptIgnore] public bool Sees { get { return Files.Exists(delegate(Slab p) { return p.Eyes; }); } }
         public string Url(Slab p) { return Site + Repo + "/resolve/" + Rev + "/" + Uri.EscapeDataString(p.Name).Replace("%2F", "/"); }
         internal static string Site = "https://huggingface.co/";
@@ -63,7 +69,7 @@ namespace BoxBox
         static bool Clean(string id) { return id != null && Regex.IsMatch(id, @"^[a-z0-9][a-z0-9._-]{1,80}$") && !id.Contains(".."); }
         public void Keep() { Store.Write(Card, new JavaScriptSerializer().Serialize(this)); }
         /// Erases only what was downloaded for this model.
-        public bool Erase() { try { if (!Directory.Exists(Folder)) return true; File.Delete(Card); foreach (Slab x in Files) { Slab p = x; File.Delete(At(p)); File.Delete(At(p) + Coming); } if (Directory.GetFileSystemEntries(Folder).Length == 0) Directory.Delete(Folder); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        public bool Erase() { try { if (!Directory.Exists(Folder)) return true; File.Delete(Card); if (!EraseBoost()) return false; foreach (Slab x in Files) { Slab p = x; File.Delete(At(p)); File.Delete(At(p) + Coming); } if (Directory.GetFileSystemEntries(Folder).Length == 0) Directory.Delete(Folder); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
 
         // ---- does it fit
         /// 0 fits in the graphics chip, 1 part of it goes to the memory of the computer and gets slower, 2 too big. An estimate: the files plus what the conversation takes.
@@ -76,11 +82,12 @@ namespace BoxBox
 
         // ---- bringing it
         /// null when it worked; otherwise what went wrong. What came stays here, so that the next time goes on from there.
-        public string Fetch(Action<double> done, Func<bool> stop)
+        public string Fetch(Action<double> done, Func<bool> stop) { return Bring(null, done, stop); }
+        string Bring(List<Slab> only, Action<double> done, Func<bool> stop)
         {
             try
             {
-                if (!Clean(Id)) return Lang.T("O nome desse modelo não serve para uma pasta."); Directory.CreateDirectory(Folder); long left = (long)(Bytes * (1 - Part)), free = Free(); if (free >= 0 && free < left + Spare) return Lang.T("Falta espaço: preciso de ") + Drawer.Size(left + Spare) + Lang.T(" livres nesse disco e há ") + Drawer.Size(free) + "."; long before = 0; foreach (Slab p in Files) { long from = before; string bad = Fetch(Url(p), At(p), p.Bytes, p.Print, delegate(long n) { if (done != null) done((double)(from + n) / Bytes); }, stop); if (bad != null) return bad; before += p.Bytes; } Keep(); return null;
+                if (!Clean(Id)) return Lang.T("O nome desse modelo não serve para uma pasta."); Directory.CreateDirectory(Folder); List<Slab> want = only ?? Files; long whole = 0; foreach (Slab p in want) whole += p.Bytes; long left = only == null ? (long)(Bytes * (1 - Part)) : whole, free = Free(); if (free >= 0 && free < left + Spare) return Lang.T("Falta espaço: preciso de ") + Drawer.Size(left + Spare) + Lang.T(" livres nesse disco e há ") + Drawer.Size(free) + "."; long before = 0; foreach (Slab p in want) { long from = before; string bad = Fetch(Url(p), At(p), p.Bytes, p.Print, delegate(long n) { if (done != null) done((double)(from + n) / whole); }, stop); if (bad != null) return bad; before += p.Bytes; } if (only == null) Keep(); return null;
             }
             catch (WebException e) { HttpWebResponse r = e.Response as HttpWebResponse; return r != null && ((int)r.StatusCode == 401 || (int)r.StatusCode == 403) ? Lang.T("O dono desse modelo só libera para quem tem conta no site dele.") : r != null && r.StatusCode == HttpStatusCode.NotFound ? Lang.T("Esse arquivo não está mais no site.") : Lang.T("A internet caiu no meio. O que já veio está guardado: é só continuar."); }
             catch (IOException e) { return e.InnerException is SocketException ? Lang.T("A internet caiu no meio. O que já veio está guardado: é só continuar.") : Lang.T("Não consegui gravar: ") + e.Message; } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou gravar nessa pasta."); }
@@ -229,7 +236,7 @@ namespace BoxBox
 
         internal static string Arguments(Gguf g, int port)
         {
-            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes))) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1 --fit on --jinja --reasoning off --no-ui --offline";
+            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes))) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1 --fit on --jinja --reasoning off --no-ui --offline" + (g.Boosted ? " --spec-type draft-mtp --spec-draft-model " + q(g.At(g.Boost)) + " --spec-draft-n-max 2" : "");
         }
         public static int Run(string folder, string model)
         {
