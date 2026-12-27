@@ -4,7 +4,7 @@ Cerne.exe
 *.dll
 # Só deste computador: estudo pessoal, telas com arte de jogos, instalador local e rascunhos
 ESTUDO-G5.md
-telas/
+/telas/
 tools/instalar.ps1
 marca/prancha.*
 # Dados que o Cerne grava
@@ -40,3 +40,7 @@ consumo.json
 conexoes.dat
 canais.dat
 __pycache__/
+
+comandos.txt
+gratis.json
+jogadas.json

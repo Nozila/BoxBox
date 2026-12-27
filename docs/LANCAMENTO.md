@@ -2,20 +2,20 @@
 
 Objetivo: distribuir o Box Box de graça, sem estragar o computador de ninguém e sem depender de o usuário desligar o antivírus.
 
-**Situação:** o código é público desde dezembro de 2026. Ainda não há versão pronta para baixar: falta cumprir a lista abaixo.
+**Situação:** o código é público desde dezembro de 2026. A primeira versão para baixar é de teste, e a lista abaixo diz o que falta para deixar de ser.
 
 ## 1. Compilação conferível
 
-O GitHub Actions compila e testa cada mudança. Os testes foram escritos no G5 MF, então alguns podem precisar de ajuste numa máquina sem NVIDIA e sem som.
+O GitHub Actions compila e testa cada mudança. Os da versão leve rodam também no Linux e no macOS.
 
-## 2. O que falta antes da primeira versão para baixar
+## 2. O que falta para sair do teste
 
 | Item | Por quê |
 |---|---|
 | Instalar e desinstalar em uso real | O instalador e o desinstalador existem e passam nos testes em pasta e registro de teste. Falta usar os dois em um computador que nunca teve o Box Box |
 | Teste do FPS, da bateria, das ventoinhas e do modo estabilidade | Ainda não conferidos na versão instalada |
 | Teto de clock por processador | O valor no código é do i5-12500H |
-| Leitura de placa AMD e Intel | Hoje só NVIDIA |
+| Leitura de placa AMD e Intel | Escrita e testada com respostas simuladas. Falta uma placa dedicada de verdade |
 | Inglês | O programa só fala português |
 | Conferir em um segundo computador | Tudo até aqui rodou em um só |
 
@@ -25,9 +25,9 @@ De 5 a 10 pessoas, com pelo menos um notebook de outra marca, um computador de m
 
 **Pronto quando:** duas semanas sem queda causada pelo Box Box e com a desinstalação deixando o Windows como estava.
 
-## 4. Primeira versão
+## 4. Versão estável
 
-- Publicar como pré-lançamento.
+- Deixar de marcar como pré-lançamento.
 - Cada versão sai com SHA-256 e atestado de origem do GitHub.
 - Depois, pedir entrada no winget.
 
@@ -35,10 +35,10 @@ De 5 a 10 pessoas, com pelo menos um notebook de outra marca, um computador de m
 
 Nenhum passo garante alerta zero. A ordem que mais ajuda:
 
-1. **Origem conferível:** código aberto, compilado no GitHub, com SHA-256 e atestado.
-2. **Alarme falso:** enviar cada versão à Kaspersky e à Microsoft antes de publicar.
-3. **Assinatura digital gratuita:** pedir à SignPath Foundation depois do primeiro lançamento. Ela exige licença aberta, projeto já lançado e mantido, reputação verificável, compilação automática, verificação em duas etapas e desinstalação. Não há garantia de aceite para projeto novo.
-4. **SmartScreen:** programa novo mostra aviso mesmo assinado, até juntar downloads. Sem assinatura, a contagem recomeça a cada versão. O Controle Inteligente de Aplicativos do Windows 11 pode bloquear sem opção de abrir.
+1. **Origem conferível (feito):** código aberto, compilado no GitHub, com SHA-256 e atestado.
+2. **Alarme falso (falta):** enviar a versão à Kaspersky e à Microsoft.
+3. **Assinatura digital gratuita (falta):** pedir à SignPath Foundation, que só aceita projeto já lançado. Ela exige licença aberta em tudo, política de privacidade, verificação em duas etapas, desinstalação e um sim humano em cada versão. O programa assinado sairia no nome da fundação. Não há garantia de aceite. A assinatura da Microsoft custa cerca de 10 dólares por mês, e o que achamos sobre pessoas físicas só fala em Estados Unidos e Canadá.
+4. **SmartScreen:** programa novo mostra aviso mesmo assinado, até juntar downloads. Isso pode levar semanas, e o certificado mais caro não pula mais essa etapa. Sem assinatura, a contagem recomeça a cada versão. O Controle Inteligente de Aplicativos do Windows 11 pode bloquear sem opção de abrir.
 
 O que não fazer: criar exceção sozinho, embaralhar o código, ou mudar o programa só para o alerta sumir.
 

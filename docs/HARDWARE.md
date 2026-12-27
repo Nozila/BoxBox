@@ -10,17 +10,18 @@ Resposta curta: dá para chegar perto, por módulos. "Sem limitações" não exi
 | Segurar a temperatura da CPU | ThrottleStop | No G5 MF, em teste | Limite de clock do Windows, que não precisa de driver |
 | Voltagem da CPU | ThrottleStop | Não | Precisa de driver de sistema. Em muitos modelos a BIOS bloqueia |
 | Clock e undervolt da placa NVIDIA | Afterburner | Pronto, em teste | Biblioteca oficial da NVIDIA |
-| Placa AMD | Afterburner, Adrenalin | Leitura pelo Windows, sem teste numa placa real | ADLX, da AMD, para ajuste |
-| Placa Intel | Afterburner, Intel | Leitura pelo Windows, sem teste numa placa real | IGCL, da Intel, para ajuste |
+| Placa AMD | Afterburner, Adrenalin | Leitura pelo driver e pelo Windows, sem teste numa placa real | ADLX, da AMD, para ajuste |
+| Placa Intel | Afterburner, Intel | Leitura pelo driver e pelo Windows, conferida só em vídeo integrado | IGCL, da Intel, para ajuste |
+| Dizer o que vale ajustar | Nenhum | Pronto. Só aconselha, nunca aplica | O que foi medido no próprio computador |
 | FPS e tempo de quadro | Afterburner com RTSS | Em teste, com monitores personalizáveis numa janela por cima | Eventos do Windows |
 | Ventoinhas, energia e bateria | Programa do fabricante | Só G5 MF | Um módulo por família |
 
 ## Placas de vídeo
 
 - **AMD:** o [ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX) tem licença MIT, leitura, limite de potência e ventoinha. A página não diz o que muda em notebook.
-- **Intel:** o [IGCL](https://github.com/intel/drivers.gpu.control-library) vem junto com o driver e oferece leitura e ajuste. Falta conferir a licença.
+- **Intel:** o [IGCL](https://github.com/intel/drivers.gpu.control-library) vem junto com o driver e oferece leitura e ajuste. O Box Box não inclui nenhum arquivo dele.
 
-Hoje a leitura das duas vem do próprio Windows, sem biblioteca extra. Ajuste, depois de testar numa placa de verdade.
+Hoje a leitura das duas junta o Windows e a biblioteca que o driver já instala. Ajuste, depois de testar numa placa de verdade.
 
 ## Temperatura da CPU em qualquer PC
 

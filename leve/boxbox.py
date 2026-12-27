@@ -248,7 +248,7 @@ def handler(reader, port):
 def main(args):
     system = platform.system()
     if system not in ("Linux", "Darwin"):
-        print("No Windows use o Box Box completo: https://github.com/Nozila/cerne")
+        print("No Windows use o Box Box completo: https://github.com/Nozila/BoxBox")
         return 1
     reader = Reader(Linux() if system == "Linux" else Mac())
     if "--agora" in args:

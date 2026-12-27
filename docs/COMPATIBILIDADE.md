@@ -4,14 +4,16 @@ Regra do projeto: **comando de firmware só vai para modelo testado.** O mesmo n
 
 A lista fica em `Machine.Tested`, em `src/Engine.cs`, e compara fabricante e modelo gravados na BIOS. Fora dela, o Box Box nem carrega a biblioteca do fabricante, e a tela troca os controles que não valem por uma explicação.
 
-**O que foi conferido de verdade:** só um computador, o G5 MF. As leituras para AMD, Intel e computador de mesa foram escritas com funções do próprio Windows e conferidas nesta máquina contra o `nvidia-smi`, mas ainda não rodaram em uma placa AMD ou Intel dedicada.
+**O que foi conferido de verdade:** só um computador, o G5 MF. A leitura pelo driver da Intel respondeu no vídeo integrado dele. A da AMD só foi testada com respostas simuladas. Nenhuma das duas rodou em uma placa dedicada.
 
 | Parte | De que depende | Em outros computadores |
 |---|---|---|
 | Partidas, quedas e mudanças | Registros do Windows | Deve funcionar |
 | FPS | Eventos gráficos do Windows (DXGI), com permissão de administrador | Deve funcionar em qualquer placa. Jogos em OpenGL ou Vulkan podem não aparecer |
 | Placa NVIDIA: leitura, undervolt, limite de clock e ajustes do driver | Driver da NVIDIA (NVML e NVAPI) | Deve funcionar em outras placas NVIDIA |
-| Placa AMD ou Intel: temperatura, uso e memória | O próprio Windows (WDDM e contadores) | Deve funcionar com driver recente. Consumo e clock não existem por esse caminho, e gráfico integrado pode não informar a temperatura |
+| Placa AMD ou Intel: temperatura, uso e memória | O próprio Windows (WDDM e contadores) | Deve funcionar com driver recente. Vídeo integrado pode não informar a temperatura |
+| Placa AMD ou Intel: clock e consumo | O driver da marca (ADL e IGCL) | Deve funcionar. No vídeo integrado da Intel o consumo fica sem número, porque o medidor é do chip inteiro |
+| Conselhos | O que foi medido no próprio computador | Deve funcionar. Precisa de 1 hora de jogo medida |
 | Jogos instalados | Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e pastas de jogos em qualquer disco | Deve funcionar |
 | Ajustes gráficos de cada jogo | O arquivo do próprio jogo | Deve funcionar nos jogos reconhecidos |
 | Modo de energia do Windows | Função do Windows | Deve funcionar. Substitui o modo do fabricante quando o modelo não foi testado |
@@ -19,7 +21,24 @@ A lista fica em `Machine.Tested`, em `src/Engine.cs`, e compara fabricante e mod
 | Temperatura do processador | Zona térmica do Windows, conferida com o firmware | Só aparece depois que a zona é vista mudando, porque muitas placas-mãe deixam um número fixo. Se nenhuma mudar, fica sem número |
 | Termostato | A temperatura acima | Desligado, porque a zona do Windows pode não ser a do processador. O clock máximo já é lido de cada processador |
 | Ventoinhas, energia, bateria e teclado | Biblioteca InsydeDCHU do fabricante | Só G5 MF |
+| Ações repetidas em jogo | Teclado e mouse do Windows | Só offline, com acordo da pessoa, e recusadas onde há anti-cheat |
 | Agente | A descrição de tela que os programas dão ao Windows (UI Automation) | Deve funcionar em qualquer computador. Programas que não se descrevem precisam da imagem da janela, que é uma escolha da pessoa |
+
+## Linux e macOS
+
+O programa completo é só para Windows. A [versão leve](../leve) mede e mais nada:
+
+| | Linux | macOS |
+|---|---|---|
+| Processador: uso e memória RAM | Sim | Sim |
+| Processador: clock e temperatura | Se o sistema informar | Não |
+| Processador: consumo | Só quando o sistema deixa ler sem administrador | Não |
+| Placa NVIDIA | Sim, com o `nvidia-smi` | Não existe |
+| Placa AMD | Sim | Só o uso |
+| Vídeo Intel | O que o driver informar | Só o uso |
+| Ventoinhas | Se o sistema informar | Não |
+
+Os testes dela rodam em computadores do GitHub com os dois sistemas. Ainda não foi usada em um computador de jogo.
 
 ## Como um modelo entra na lista
 

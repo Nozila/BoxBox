@@ -28,8 +28,11 @@ Gratuito, de código aberto e em português.</p>
 
 Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
-- **Usa o computador por você.** Abre, pesquisa, clica e escreve. Ele tem um cursor só dele, e o seu continua livre: mexa no mouse e aparece o botão Parar. Quando trava, ele olha a janela, explora, pesquisa como se faz e tenta outro caminho. O que deu certo fica guardado, e na próxima vez ele repete sem gastar IA.
+- **Usa os programas por você.** Abre, pesquisa, clica e escreve. Ele tem um cursor só dele, e o seu continua livre: mexa no mouse e aparece o botão Parar. Quando trava, ele olha a janela, explora, pesquisa como se faz e tenta outro caminho. O que deu certo fica guardado, e na próxima vez ele repete sem gastar IA.
 - **Lê o que você manda.** PDF, Word, Excel, fotos e texto: anexe, arraste, cole ou mande do celular. Ele também cria Word, Excel, PDF e texto.
+- **Aprende vendo você.** Diga "aprende a fechar o caixa", faça uma vez, e ele repete quando você pedir.
+- **Ensina na tela.** Mostra onde clicar em cada passo, e quem clica é você.
+- **Faz apresentações e vídeos.** Cria o PowerPoint e um vídeo narrado, montado no próprio computador.
 - **Funciona sem IA.** Timers, contas, lembretes, gastos e o estado do computador saem na hora, sem internet. Com uma IA, ele entende perguntas livres e tarefas inteiras.
 - **Você escolhe quem pensa.** Google Gemini, que tem chave gratuita, OpenAI, OpenRouter, Groq, qualquer serviço compatível, ou um modelo no seu próprio PC. O Box Box baixa o modelo da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele de lá quando um jogo abre.
 
@@ -40,6 +43,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Metas.** "Compara três monitores de até 1.500 reais e escolhe um." Ele divide o pedido, faz, confere cada ponto e diz o que faltou.
 - **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6". O que usa a tela espera o jogo fechar.
 - **Arquivos em ordem.** Organiza pastas por tipo ou por mês, mostra antes o que vai mover, nunca apaga e desfaz tudo.
+- **Terminal e compras, se você ligar.** Os dois nascem desligados. Cada comando aparece inteiro na tela e só roda com o seu sim. Na compra, ele mostra o total e espera a sua resposta.
 - **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io).
 
 ### Mostra o que segura o jogo
@@ -48,9 +52,17 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
 - **Conclusão em palavras.** Processador, placa ou limite de FPS: ele diz qual é, com os números que mediu. Sem dados suficientes, diz o que falta medir.
 - **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
-- **Overlay do seu jeito.** Itens, posição, tamanho, cores e atalhos. É uma janela por cima: nada é colocado dentro do jogo.
+- **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. É uma janela por cima: nada é colocado dentro do jogo.
 - **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas.
+- **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
+- **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
 - **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda 13 ajustes do driver da NVIDIA.
+
+### Aconselha, e nunca mexe sozinho
+
+![Conselhos: undervolt e overclock recomendados com o que foi medido, o ganho, o risco e como desfazer](docs/telas/conselhos.png)
+
+Ele lê as suas partidas e diz o que vale mudar no **seu** computador: undervolt, overclock, memória, tela ou só limpeza. Cada conselho traz o que foi medido, o ganho, o risco e como desfazer. Se a placa anda falhando, ele diz para esperar. Quem aplica é você.
 
 ### Avisa, e conta quando passou
 
@@ -62,8 +74,11 @@ Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua 
 
 ![Painel no celular: conversa, desempenho ao vivo e o dia](docs/telas/celular.png)
 
-- **Painel para iPhone e Android.** Conversa, desempenho, controles e o seu dia. Instala pela tela do navegador e só abre na sua rede privada do [Tailscale](https://tailscale.com), que é gratuito para uso pessoal.
-- **Telegram, Discord e ntfy.** Os lembretes chegam quando você sai de perto. Pelos dois primeiros, você também faz pedidos.
+- **Painel para iPhone e Android.** Conversa, desempenho, controles e o seu dia. Instala pela tela do navegador, sem loja.
+- **Rede própria.** O celular e o computador conversam cifrados de ponta a ponta, por um [carteiro](carteiro) que é seu e não lê nada. [Como funciona](docs/REDE.md). Se preferir, use o [Tailscale](https://tailscale.com).
+- **Onde você já conversa.** Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O ntfy e o e-mail recebem só avisos.
+
+O computador precisa estar ligado. WhatsApp ainda não tem.
 
 ### Cuida do dia
 
@@ -89,7 +104,9 @@ Seis vozes naturais que rodam na sua placa, sem internet e sem conta. Precisam d
 ## O que ele não faz sozinho
 
 - **Pergunta antes** de enviar, publicar, apagar ou instalar.
-- **Recusa** senhas, documentos, cartões, o último passo de uma compra, bancos, telas de login, terminal, gerenciadores de senha, antivírus e jogos.
+- **Recusa** senhas, documentos, cartões, bancos, telas de login, gerenciadores de senha e antivírus.
+- **Terminal, compras e ações em jogo** só funcionam depois que você liga ou aceita, com as travas ditas acima.
+- **Não muda clock nem voltagem** por conta própria.
 - **Não instala driver** e não entra no processo do jogo.
 - **O microfone nasce desligado.** Ligado, o som é examinado no próprio PC e jogado fora.
 
@@ -101,15 +118,26 @@ Quando você usa uma IA da internet, vão para ela a sua pergunta e o que for pr
 
 ## Instalar
 
-Ainda não há versão pronta para baixar: o que falta está no [plano de lançamento](docs/LANCAMENTO.md). Por enquanto, compile você mesmo. Não precisa instalar nada, porque ele usa o compilador que já vem com o Windows:
+1. Baixe o `Cerne.exe` na [página de versões](../../releases). O arquivo guarda o primeiro nome do projeto.
+2. Abra. O instalador pergunta quais setores você quer (agente, jogos, computador, luz do teclado e dia a dia), não pede administrador e não baixa nada. O que ficar desligado não aparece nem roda.
+
+É uma versão de teste sem assinatura digital, então o Windows pode avisar que não conhece o programa. Antes de abrir, [confira se o arquivo é o nosso](SECURITY.md#conferir-um-arquivo-baixado). Para remover, use a lista de aplicativos do Windows.
+
+Precisa de Windows 10 ou 11 de 64 bits.
+
+**Prefere compilar?** Ele usa o compilador que já vem com o Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-Abra o `Cerne.exe` que aparecer na pasta. O arquivo guarda o primeiro nome do projeto. O instalador pergunta quais setores você quer (agente, jogos, computador, luz do teclado e dia a dia), não pede administrador e não baixa nada. O que ficar desligado não aparece nem roda. Para remover, use a lista de aplicativos do Windows.
+### Linux e macOS
 
-Precisa de Windows 10 ou 11 de 64 bits.
+Existe uma [versão leve](leve), que só mede: processador, placa, memória, temperatura e consumo, no que o sistema informar. Não tem agente, overlay nem ajustes. Precisa de Python 3.8 ou mais novo:
+
+```sh
+python3 leve/boxbox.py
+```
 
 ## Em quais computadores funciona
 
@@ -120,7 +148,8 @@ Precisa de Windows 10 ou 11 de 64 bits.
 | FPS e tempo de quadro | Em teste | Deve funcionar | Deve funcionar |
 | Overlay e benchmark | Em teste | Em teste | Em teste |
 | Temperatura, uso e memória da placa | Testado | Deve funcionar | Deve funcionar com driver recente, sem teste |
-| Consumo, clock e limite da placa | Leitura testada, limite em teste | Deve funcionar | Não |
+| Consumo e clock da placa | Testado | Deve funcionar | AMD e Intel pelo driver, sem teste em placa dedicada |
+| Undervolt e limite de clock pelo Box Box | Em teste | Deve funcionar | Não |
 | Temperatura do processador | Testada | Se a placa-mãe informar | Se a placa-mãe informar |
 | Termostato do processador | Em teste | Desligado | Desligado |
 | Modo de energia | Do fabricante | Do Windows | Do Windows |
@@ -135,8 +164,10 @@ Comando de firmware só vai para modelo testado, porque o mesmo número pode sig
 O que ainda não foi conferido em uso real:
 
 - O agente nas telas do dia a dia. Até aqui, só em telas de exemplo.
-- As IAs da internet além do Gemini, Telegram e Discord. Foram testados contra servidores simulados.
-- O painel em um celular de verdade. Foi testado em um navegador com o tamanho de um celular.
+- As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
+- O painel e a rede própria em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
+- As ações repetidas dentro de um jogo, o terminal e as compras.
+- A versão leve em uso no Linux e no macOS. Os testes dela rodam nos dois, em computadores do GitHub.
 - Os ajustes do driver da NVIDIA, e os arquivos de todos os jogos.
 - Placas AMD e Intel dedicadas.
 - O reconhecimento de voz em português, com pessoas.
@@ -147,7 +178,7 @@ Modelos pequenos no próprio PC respondem rápido, mas erram mais. Criar imagens
 
 O Kaspersky já marcou o programa como suspeito pela análise de comportamento. Ele ainda não tem assinatura digital, lê sensores e o histórico de jogos, e fica aberto em segundo plano.
 
-Se o seu antivírus reclamar, não desligue a proteção: abra um relato com o nome do alerta.
+Se o seu antivírus reclamar, não desligue a proteção. [Confira o arquivo](SECURITY.md#conferir-um-arquivo-baixado) e abra um relato com o nome do alerta. O que já fizemos e o que falta está em [docs/LANCAMENTO.md](docs/LANCAMENTO.md#antivírus).
 
 ## Apoiar
 

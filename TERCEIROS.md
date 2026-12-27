@@ -4,7 +4,11 @@
 
 ## O que vai dentro do programa
 
-Só código deste repositório. Não há biblioteca, fonte, ícone ou imagem de terceiros no executável nem aqui.
+Só código deste repositório. Não há biblioteca, fonte, ícone ou imagem de terceiros no executável.
+
+As seis amostras de voz em `src/vozes` foram geradas por computador para este projeto, a partir de descrições escritas, sem gravar nem imitar uma pessoa, e seguem a mesma licença do código. A rede própria é uma implementação do padrão público [Noise](https://noiseprotocol.org/noise.html), escrita aqui.
+
+A versão leve usa só o Python e o que ele já traz.
 
 ## O que ele usa quando já existe no computador
 
@@ -14,6 +18,7 @@ Nada disto é copiado nem distribuído por este projeto. Cada item segue a licen
 |---|---|
 | Windows, .NET Framework 4 e a fonte Segoe UI | Base do programa |
 | Driver da NVIDIA (`nvml.dll` e `nvapi64.dll`) | Leitura da placa e ajustes por jogo |
+| Driver da AMD (`atiadlxx.dll`) e da Intel (`ControlLib.dll`) | Leitura da placa. As estruturas foram escritas aqui a partir da documentação pública do [ADL](https://github.com/GPUOpen-LibrariesAndSDKs/display-library) e do [IGCL](https://github.com/intel/drivers.gpu.control-library), sem copiar os arquivos deles |
 | Biblioteca `InsydeDCHU.dll`, do Control Center | Teclado, ventoinhas e energia, só no Gigabyte G5 MF |
 | Ícones e capas que a Steam e os jogos já guardaram | Mostrar os seus jogos na tela |
 | Arquivos de configuração dos jogos | Mostrar os ajustes gráficos |
@@ -31,6 +36,10 @@ Nada disto é copiado nem distribuído por este projeto. Cada item segue a licen
 
 O endereço, o tamanho e a impressão digital de cada arquivo ficam no código. Nos modelos que você procurar, vêm da página do fabricante. O que vier diferente é apagado sem abrir.
 
+## Serviços consultados
+
+A lista de promoções menores vem do [GamerPower](https://www.gamerpower.com/), com o crédito na tela. Previsão do tempo: [Open-Meteo](https://open-meteo.com/). Cotações: AwesomeAPI.
+
 ## Marcas
 
-NVIDIA, GeForce, Gigabyte, Clevo, Intel, AMD, Steam, Epic, Battlefield e os demais nomes pertencem aos donos. Aparecem só para dizer com o que o Box Box funciona. O projeto não tem ligação com nenhuma dessas empresas nem é aprovado por elas.
+NVIDIA, GeForce, Gigabyte, Clevo, Intel, AMD, Steam, Epic, Battlefield, Cyberpunk 2077, Slack, Teams, Telegram, Discord e os demais nomes pertencem aos donos. Aparecem só para dizer com o que o Box Box funciona. O projeto não tem ligação com nenhuma dessas empresas nem é aprovado por elas.

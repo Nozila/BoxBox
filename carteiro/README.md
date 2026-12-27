@@ -8,7 +8,7 @@ O mesmo endereço também entrega a página que você abre no celular.
 
 De graça, sem cartão, em uns 5 minutos.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Nozila/cerne/tree/main/carteiro)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Nozila/BoxBox/tree/main/carteiro)
 
 1. Clique no botão, entre na Cloudflare (ou crie a conta) e confirme.
 2. No fim aparece um endereço como `carteiro.seunome.workers.dev`. Copie.
