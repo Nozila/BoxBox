@@ -52,7 +52,7 @@ namespace BoxBox
                 if (l[i].Length > 240) l[i] = l[i].Substring(0, 240); string p = Talk.Plain(l[i]); foreach (string w in words) if (p.Contains(w)) own[i] = Math.Min(4, own[i] + 2); bool number = Regex.IsMatch(p, @"\d"), share = Regex.IsMatch(p, @"\d ?%"); if (number) own[i] += .5; if (share) own[i] += .5; if (l[i].Length > 200 && !number) own[i] /= 4; row[i] = first && share && l[i].Length > 12;
             }
             // Who is first in a ranking is in its first rows, so they come before everything, with the names of the columns.
-            List<int> order = new List<int>(); for (int i = 0; i < l.Length; i++) { order.Add(i); worth[i] = i == 0 ? 200 : row[i] || i + 1 < l.Length && row[i + 1] ? 100 - i * .01 : own[i] + own[i - 1] / 2 + (i + 1 < l.Length ? own[i + 1] / 3 : 0); }
+            List<int> order = new List<int>(); for (int i = 0; i < l.Length; i++) { order.Add(i); worth[i] = i == 0 ? 200 : row[i] || i + 1 < l.Length && row[i + 1] && l[i].Length <= 160 ? 100 - i * .01 : own[i] + own[i - 1] / 2 + (i + 1 < l.Length ? own[i + 1] / 3 : 0); }
             order.Sort(delegate(int a, int b) { int c = worth[b].CompareTo(worth[a]); return c != 0 ? c : a.CompareTo(b); }); SortedSet<int> kept = new SortedSet<int>(); int n = 0; foreach (int i in order) { if (n + l[i].Length + 1 > most) { if (row[i]) break; continue; } kept.Add(i); n += l[i].Length + 1; } StringBuilder o = new StringBuilder(); foreach (int i in kept) o.Append(o.Length > 0 ? "\n" : "").Append(l[i]); return o.Length == 0 ? text.Substring(0, most) : o.ToString();
         }
         /// Short questions made of the request. Without a good one from the AI, the words of the request that matter.
