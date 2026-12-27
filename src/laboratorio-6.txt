@@ -81,7 +81,7 @@ item:planilha.xlsx
 direito nota.txt: Renomear > nome
 [nome] explorer.exe | Documentos
 campo:Nome do arquivo
-tecla enter: contas.txt?renomeado
+tecla enter > contas.txt?renomeado
 [renomeado] explorer.exe | Documentos
 item:foto.jpg
 item:contas.txt
@@ -141,3 +141,4 @@ texto:Marina, Invisível
 [config] Discord.exe | Configurações
 item:Minha conta
 botão:Fechar > inicio
+tecla esc > inicio
