@@ -163,7 +163,7 @@ namespace BoxBox
         }
         void Part_(StackPanel to, string title, string aside, Action<StackPanel> fill)
         {
-            Border b = new Border(); b.Style = Get<Border>("OptionBox").Style; b.Padding = new Thickness(20, 16, 20, 16); b.Margin = new Thickness(0, to.Children.Count == 0 ? 0 : 14, 0, 0); StackPanel s = new StackPanel(); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 0, 0, 4); if (aside != null) { TextBlock a = Small(aside); a.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(a, Dock.Right); d.Children.Add(a); } TextBlock t = new TextBlock(); t.Text = title; t.FontWeight = FontWeights.SemiBold; t.FontSize = 15; d.Children.Add(t); s.Children.Add(d); fill(s); b.Child = s; to.Children.Add(b);
+            Border b = new Border(); b.Style = Get<Border>("OptionBox").Style; b.Padding = new Thickness(20, 16, 20, 16); b.Margin = new Thickness(0, to.Children.Count == 0 ? 0 : 14, 0, 0); StackPanel s = new StackPanel(); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 0, 0, 4); if (aside != null) { TextBlock a = Small(aside); a.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(a, Dock.Right); d.Children.Add(a); } TextBlock t = new TextBlock(); t.Text = title; t.Style = (Style)Window.Resources["CardHead"]; t.FontSize = 16; d.Children.Add(t); s.Children.Add(d); fill(s); b.Child = s; to.Children.Add(b);
         }
         void Entry(StackPanel to, string text, string sub, string act, Action click)
         {

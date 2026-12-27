@@ -4152,3 +4152,8 @@ Baixar o acelerador	Download the accelerator
 Acelerador	Accelerator
 Ligado. As respostas longas saem mais rápido, com o mesmo conteúdo.	On. Long answers come out faster, with the same content.
 Opcional. As respostas longas saem mais rápido, com o mesmo conteúdo. Ocupa mais 0,6 GB da memória da placa. 	Optional. Long answers come out faster, with the same content. Takes another 0.6 GB of graphics card memory. 
+Nada pedindo atenção agora	Nothing needs attention now
+1 coisa vale testar	1 thing worth testing
+ coisas valem testar	 things worth testing
+Nenhuma tarefa marcada	No tasks scheduled
+A próxima é 	The next one is 

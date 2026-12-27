@@ -123,7 +123,7 @@ namespace BoxBox
         /// The name of a row and, one touch away, what it does. What costs something, or sends something away, starts with "!" and stays in sight.
         StackPanel Words_(string name, string sub)
         {
-            StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock n = new TextBlock(); n.Text = name; n.FontWeight = FontWeights.SemiBold; if (sub == null) { s.Children.Add(n); return s; } if (sub.Trim() == "" || sub[0] == '!') { s.Children.Add(n); TextBlock seen = Small(sub.TrimStart('!')); seen.Margin = new Thickness(0, 2, 0, 0); s.Children.Add(seen); return s; }
+            StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock n = new TextBlock(); n.Text = name; if (sub == null) { s.Children.Add(n); return s; } if (sub.Trim() == "" || sub[0] == '!') { s.Children.Add(n); TextBlock seen = Small(sub.TrimStart('!')); seen.Margin = new Thickness(0, 2, 0, 0); s.Children.Add(seen); return s; }
             StackPanel top = new StackPanel(); top.Orientation = Orientation.Horizontal; top.Children.Add(n); TextBlock more = Small(sub); more.Margin = new Thickness(0, 3, 0, 0); more.LineHeight = 19; more.Visibility = Visibility.Collapsed; top.Children.Add(Info_(name, more)); s.Children.Add(top); s.Children.Add(more); return s;
         }
         Button Info_(string name, TextBlock more)
