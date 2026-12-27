@@ -106,10 +106,10 @@ namespace BoxBox
         {
             IDictionary<string, object> fields = Ai.Get(shape, "properties") as IDictionary<string, object>; if (fields == null || fields.Count == 0) return null; StringBuilder root = new StringBuilder("root ::= \"{\""), rules = new StringBuilder(); int n = 0; foreach (KeyValuePair<string, object> f in fields)
             {
-                if (!Regex.IsMatch(f.Key, "^[a-z_]+$")) return null; string rule = "f" + n, type = Ai.Get(f.Value, "type") as string; object most = Ai.Get(f.Value, "maxLength"); string[] only = Ai.Get(f.Value, "enum") as string[]; root.Append(n++ > 0 ? " \"," : " \"").Append("\\\"" + f.Key + "\\\":\" " + rule); rules.Append("\n" + rule + " ::= ");
+                if (!Regex.IsMatch(f.Key, "^[a-z_]+$")) return null; string rule = "f" + n, type = Ai.Get(f.Value, "type") as string; object most = Ai.Get(f.Value, "maxLength"); string[] only = Ai.Get(f.Value, "enum") as string[]; root.Append(n++ > 0 ? " \",\" gap" : "").Append(" \"\\\"" + f.Key + "\\\":\" gap " + rule); /* one space is allowed where the model is used to it: without it, it writes a colon inside the text and loses the thread */ rules.Append("\n" + rule + " ::= ");
                 if (only != null) { for (int i = 0; i < only.Length; i++) { if (!Regex.IsMatch(only[i], @"^[\w .-]+$")) return null; rules.Append((i > 0 ? " | " : "") + "\"\\\"" + only[i] + "\\\"\""); } } else if (type == "string") rules.Append("\"\\\"\" char" + (most == null ? "*" : "{0," + most + "}") + " \"\\\"\""); else if (type == "integer") rules.Append("\"0\" | \"-\"? [1-9] [0-9]{0,8}"); else if (type == "boolean") rules.Append("\"true\" | \"false\""); else return null;
             }
-            return root + " \"}\"" + rules + "\nchar ::= [^\"\\\\\\x00-\\x1F] | \"\\\\\" [\"\\\\/bfnrt]";
+            return root + " \"}\"" + rules + "\ngap ::= \" \"?\nchar ::= [^\"\\\\\\x00-\\x1F] | \"\\\\\" [\"\\\\/bfnrt]";
         }
         /// Only makes the model read what comes before every question. Nothing is written, counted or shown.
         internal static void Prime(string id, string system, object tools) { if (Thinker.Now.Model(id) == null) return; Dictionary<string, object> b = Body(id, Lang.En ? English.System_(system) : system, new object[] { Ai.Map("type", "user_input", "content", "Oi") }, 1, false); b["max_tokens"] = 1; b["tools"] = Offer(tools); Send(id, "chat/completions", Ai.Js().Serialize(b), 90000); if (id == Motor.Id && Fake == null) Motor.Touch(); }

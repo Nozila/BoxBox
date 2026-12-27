@@ -4180,3 +4180,4 @@ Não fui eu	It wasn't me
 O disco externo foi tirado 1 vez em 30 dias. Não conto como queda.	The external drive was unplugged once in 30 days. I don't count that as a failure.
 O disco externo foi tirado 	The external drive was unplugged 
  vezes em 30 dias. Não conto como queda.	 times in 30 days. I don't count those as failures.
+falta ver o resultado na tela	the result still has to show on the screen
