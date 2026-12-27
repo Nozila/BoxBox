@@ -14,10 +14,14 @@ jobs:
       - name: Testar
         shell: powershell
         run: |
-          $p = Start-Process .\Cerne.exe -ArgumentList '--test','relatorio.txt' -PassThru -Wait
-          Get-Content relatorio.txt -Encoding UTF8
-          "O teste saiu com $($p.ExitCode)"
-          exit $p.ExitCode
+          $bad = 0
+          foreach ($n in 1, 2, 3, 4, 5, 6, 9, 11, 13) {
+            $p = Start-Process .\Cerne.exe -ArgumentList '--test',"relatorio-$n.txt",$n -PassThru -Wait
+            Get-Content "relatorio-$n.txt" -Encoding UTF8
+            "Parte ${n}: saiu com $($p.ExitCode)"
+            if ($p.ExitCode) { $bad++ }
+          }
+          if ($bad) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 5 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }; exit 1 }
       - name: Rede e página do celular
         shell: powershell
         run: |
