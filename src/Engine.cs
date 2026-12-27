@@ -210,6 +210,7 @@ namespace BoxBox
     public sealed class EffectInfo
     {
         public string Id, Name, Description, SpeedLabel; public int Colors; public string[] Defaults;
+        public string Title { get { return Name; } } public string[] Shades { get { return Defaults; } } // for the list in the window
         public override string ToString() { return Name; }
         public EffectInfo(string id, string name, string description, int colors, string speed, params string[] defaults)
         { Id = id; Name = name; Description = description; Colors = colors; SpeedLabel = speed; Defaults = defaults; }

@@ -60,7 +60,7 @@ namespace BoxBox
             "guardar_memoria|Guarda algo duradouro sobre o usuário.|texto*:string:frase curta e completa, em terceira pessoa",
             "atualizar_memoria|Troca uma memória que mudou.|antiga*:string:parte do texto antigo;nova*:string:o texto novo inteiro",
             "esquecer_memoria|Apaga uma memória.|texto*:string:o que esquecer",
-            "casa|Liga, desliga ou ajusta um aparelho da casa da pessoa.|pedido:string*:curto, como: apaga a luz da sala, ar do quarto em 23",
+            "casa|Liga, desliga ou ajusta um aparelho da casa da pessoa.|pedido*:string:curto, como: apaga a luz da sala, ar do quarto em 23",
             "ler_emails|Os e-mails recebidos da pessoa, só leitura.|de_ou_assunto:string:nome de quem mandou ou palavra do assunto, vazio para todos;so_nao_lidos:boolean:true para só os novos",
             "ver_agenda|Compromissos de um dia ou de vários.|a_partir_de:integer:0 hoje, 1 amanhã, -1 ontem;dias:integer:de 1 a 31",
             "procurar_na_agenda|Procura um compromisso pelo nome.|termo*:string:palavra do compromisso",

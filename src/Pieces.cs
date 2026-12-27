@@ -28,9 +28,31 @@ namespace BoxBox
         }
         protected override Size ArrangeOverride(Size s)
         {
-            double left = Glyph == null ? 0 : Mark, side = Control.DesiredSize.Width, words = Words.DesiredSize.Height; if (under) { Words.Arrange(new Rect(left, 0, Math.Max(0, s.Width - left), words)); Control.Arrange(new Rect(left, words + 9, Math.Min(side, Math.Max(0, s.Width - left)), Control.DesiredSize.Height)); if (Glyph != null) Glyph.Arrange(new Rect(0, 0, Mark, Glyph.DesiredSize.Height)); return s; }
-            Words.Arrange(new Rect(left, 0, Math.Max(0, s.Width - left - side - (side > 0 ? Gap : 0)), s.Height)); Control.Arrange(new Rect(s.Width - side, 0, side, s.Height)); if (Glyph != null) Glyph.Arrange(new Rect(0, words > 40 ? Math.Max(0, (s.Height - words) / 2) : 0, Mark, words > 40 ? Glyph.DesiredSize.Height : s.Height)); return s;
+            double left = Glyph == null ? 0 : Mark, side = Control.DesiredSize.Width, words = Words.DesiredSize.Height; if (under) { Words.Arrange(new Rect(left, 0, Math.Max(0, s.Width - left), words)); Control.Arrange(new Rect(left, words + 9, Math.Min(side, Math.Max(0, s.Width - left)), Control.DesiredSize.Height)); if (Glyph != null) Glyph.Arrange(new Rect(0, 0, Mark, words)); return s; }
+            Words.Arrange(new Rect(left, 0, Math.Max(0, s.Width - left - side - (side > 0 ? Gap : 0)), s.Height)); Control.Arrange(new Rect(s.Width - side, 0, side, s.Height)); if (Glyph != null) Glyph.Arrange(new Rect(0, 0, Mark, s.Height)); return s;
         }
+    }
+
+    /// The colors of a light, as slices of a small disc. None of its own: the whole rainbow.
+    public sealed class Swatch : FrameworkElement
+    {
+        static readonly string[] rainbow = { "#FF3B30", "#FFCC00", "#34C759", "#32ADE6", "#AF52DE" }; public static readonly DependencyProperty ColorsProperty = DependencyProperty.Register("Colors", typeof(string[]), typeof(Swatch), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender)); public string[] Colors { get { return (string[])GetValue(ColorsProperty); } set { SetValue(ColorsProperty, value); } }
+        protected override void OnRender(DrawingContext d)
+        {
+            string[] c = Colors == null || Colors.Length == 0 ? rainbow : Colors; double r = Math.Min(ActualWidth, ActualHeight) / 2, each = 2 * Math.PI / c.Length; Point m = new Point(ActualWidth / 2, ActualHeight / 2); for (int i = 0; i < c.Length; i++)
+            {
+                SolidColorBrush b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(c[i])); if (c.Length == 1) { d.DrawEllipse(b, null, m, r, r); return; } PathFigure f = new PathFigure(); f.IsClosed = true; f.StartPoint = m; double a = i * each - .02, z = (i + 1) * each + .02; f.Segments.Add(new LineSegment(new Point(m.X + r * Math.Sin(a), m.Y - r * Math.Cos(a)), false)); f.Segments.Add(new ArcSegment(new Point(m.X + r * Math.Sin(z), m.Y - r * Math.Cos(z)), new Size(r, r), 0, each > Math.PI, SweepDirection.Clockwise, false)); PathGeometry g = new PathGeometry(); g.Figures.Add(f); d.DrawGeometry(b, null, g);
+            }
+        }
+    }
+
+    /// Things side by side; what does not fit goes to the next line instead of being cut.
+    public sealed class Flow : StackPanel
+    {
+        List<List<UIElement>> Lines(double wide) { List<List<UIElement>> all = new List<List<UIElement>>(); double x = 0; foreach (UIElement e in Children) { if (e.Visibility == Visibility.Collapsed) continue; double w = e.DesiredSize.Width; if (all.Count == 0 || x + w > wide + .5) { all.Add(new List<UIElement>()); x = 0; } all[all.Count - 1].Add(e); x += w; } return all; }
+        static double High(List<UIElement> l) { double h = 0; foreach (UIElement e in l) h = Math.Max(h, e.DesiredSize.Height); return h; }
+        protected override Size MeasureOverride(Size s) { foreach (UIElement e in Children) e.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); double wide = 0, high = 0; foreach (List<UIElement> l in Lines(s.Width)) { double w = 0; foreach (UIElement e in l) w += e.DesiredSize.Width; wide = Math.Max(wide, w); high += High(l) + (high > 0 ? 8 : 0); } return new Size(Math.Min(wide, s.Width), high); }
+        protected override Size ArrangeOverride(Size s) { double y = 0; foreach (List<UIElement> l in Lines(s.Width)) { double x = 0, h = High(l); foreach (UIElement e in l) { double back = x == 0 ? ((FrameworkElement)e).Margin.Left : 0; e.Arrange(new Rect(x - back, y, e.DesiredSize.Width, h)); x += e.DesiredSize.Width - back; } y += h + 8; } return s; }
     }
 
     /// A temperature as an arc that slides to its place, with the ceiling marked on it. The number is the biggest thing on its page.
@@ -42,10 +64,10 @@ namespace BoxBox
         FormattedText Words(string s, double size, string color, bool display, FontWeight w) { return new FormattedText(s, Lang.Culture, FlowDirection.LeftToRight, new Typeface(new FontFamily(display ? "Segoe UI Variable Display, Segoe UI" : "Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, w, FontStretches.Normal), size, TryFindResource(color) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
         protected override void OnRender(DrawingContext d)
         {
-            double w = ActualWidth, h = ActualHeight, r = Math.Min(w / 2, h / 1.72) - 12; if (r < 30) return; Point c = new Point(w / 2, r + 12); double at = (double)GetValue(AtProperty); Func<double, double> turn = delegate(double t) { return -135 + 270 * Math.Max(0, Math.Min(1, (t - Low) / (High - Low))); };
+            double w = ActualWidth, h = ActualHeight, r = Math.Min(w / 2, (h + 8) / 1.72) - 12; if (r < 30) return; Point c = new Point(w / 2, r + 12); double at = (double)GetValue(AtProperty); Func<double, double> turn = delegate(double t) { return -135 + 270 * Math.Max(0, Math.Min(1, (t - Low) / (High - Low))); };
             Arc(d, c, r, -135, 135, "Fill", 12); if (now > 0) Arc(d, c, r, -135, Math.Max(-133, turn(at)), hot ? "Hot" : ink, 12);
             if (cap > Low && cap < High) { double a = turn(cap) * Math.PI / 180; Pen p = new Pen(TryFindResource("Text") as Brush, 3); p.StartLineCap = p.EndLineCap = PenLineCap.Round; d.DrawLine(p, On(c, r - 13, a), On(c, r + 9, a)); FormattedText l = Words(cap.ToString("0") + "°", 12, "SoftText", false, FontWeights.SemiBold); Point q = On(c, r - 27, a); d.DrawText(l, new Point(q.X - l.Width / 2, q.Y - l.Height / 2)); }
-            FormattedText big = Words(now > 0 ? now.ToString("0") + "°" : "–", r * .62, "Text", true, FontWeights.Light), top = Words(name, 13, "SoftText", false, FontWeights.SemiBold), low = Words(under, 13, "SoftText", false, FontWeights.Normal); d.DrawText(big, new Point(c.X - big.Width / 2 + 3, c.Y - big.Height / 2)); d.DrawText(top, new Point(c.X - top.Width / 2, c.Y - big.Height / 2 - 10)); d.DrawText(low, new Point(c.X - low.Width / 2, c.Y + r * .74));
+            FormattedText big = Words(now > 0 ? now.ToString("0") + "°" : "–", r * .62, "Text", true, FontWeights.Light), top = Words(name, 13, "SoftText", false, FontWeights.SemiBold), low = Words(under, 13, "SoftText", false, FontWeights.Normal); d.DrawText(big, new Point(c.X - big.Width / 2 + 3, c.Y - big.Height / 2)); d.DrawText(top, new Point(c.X - top.Width / 2, c.Y - big.Height / 2 - 10)); d.DrawText(low, new Point(c.X - low.Width / 2, c.Y + big.Height / 2 - 4));
         }
         static Point On(Point c, double r, double a) { return new Point(c.X + r * Math.Sin(a), c.Y - r * Math.Cos(a)); }
         void Arc(DrawingContext d, Point c, double r, double from, double to, string color, double thick) { double k = Math.PI / 180; Pen p = new Pen(TryFindResource(color) as Brush, thick); p.StartLineCap = p.EndLineCap = PenLineCap.Round; PathFigure f = new PathFigure(); f.StartPoint = On(c, r, from * k); f.Segments.Add(new ArcSegment(On(c, r, to * k), new Size(r, r), 0, to - from > 180, SweepDirection.Clockwise, true)); PathGeometry g = new PathGeometry(); g.Figures.Add(f); d.DrawGeometry(null, p, g); }
@@ -89,7 +111,7 @@ namespace BoxBox
                     "Reconhecimento de voz em português", "\uE896", "Atender pelo nome", "\uE720", "Nome", "\uE8AC", "Minha pronúncia", "\uE8BD", "Continuar ouvindo depois da resposta", "\uE8BD", "Responder em voz alta", "\uE767", "Voz real", "\uE8D4", "Voz do Gemini", "\uE8D4", "Falta uma voz em português no Windows", "\uE7BA", "Velocidade da voz do Windows", "\uEC4A", "Volume da voz", "\uE767", "Ficar em silêncio", "\uE708", "Seu nome", "\uE77B", "Cidade", "\uE707", "Orçamento do mês", "\uE8C7", "Resumo do dia", "\uE706", "Sua agenda", "\uE787", "Modo", "\uE713", "Criar um aviso", "\uEA8F", "O que legendar", "\uE7F0",
                     "Avisar no celular", "\uEA8F", "Mexer na tela a pedido do celular", "\uE962", "Entender mensagens de voz", "\uE720", "Ver a tela pelo painel", "\uE7B3", "Sua caixa de entrada", "\uE715", "O que é a senha de app", "\uE8D7", "Contar no resumo do dia", "\uE706", "Ligar uma ferramenta", "\uE71B", "Cópia de tudo", "\uE74E", "Tarefas ensinadas", "\uE72D", "Tirar o Box Box deste computador", "\uE74D",
                     "O que aparece sobre o jogo", "\uE7F4", "Posição", "\uE759", "Canto para arrastar no jogo", "\uE962", "Tamanho", "\uE740", "Distância da borda", "\uE744", "Fundo", "\uE790", "Cantos", "\uE744", "Cor do texto", "\uE8D2", "Cor do FPS e do gráfico", "\uE9D2", "Cor do processador", "\uE950", "Cor da placa", "\uE7F4", "O assistente avisa no jogo", "\uEA8F", "Processador muda de cor em", "\uE9CA", "Placa muda de cor em", "\uE9CA", "FPS muda de cor abaixo de", "\uEC4A", "Gravar e parar", "\uE714", "Salvar o que acabou de passar", "\uE81C", "Tirar foto", "\uE722", "Qualidade e pasta", "\uE8B7", "Trocar o modelo", "\uE895", "Esconder e mostrar", "\uE7B3", "Gravar um benchmark", "\uE9D9", "Atualizar a cada", "\uE823",
-                    "Apagar sem uso", "\uE708", "Suavidade da animação", "\uEC4A", "Idioma", "\uE774", "Volta de apresentação", "\uE7BE", "Apoiar o projeto", "\uEC32" }; for (int i = 0; i < all.Length; i += 2) signs[Lang.T(all[i])] = all[i + 1];
+                    "Painel", "\uE8EA", "WhatsApp", "\uE8BD", "Telegram", "\uE724", "Discord", "\uE8F2", "ntfy", "\uEA8F", "Outros canais", "\uE712", "Home Assistant", "\uE80F", "Apagar sem uso", "\uE708", "Suavidade da animação", "\uEC4A", "Idioma", "\uE774", "Volta de apresentação", "\uE7BE", "Apoiar o projeto", "\uEC32" }; for (int i = 0; i < all.Length; i += 2) signs[Lang.T(all[i])] = all[i + 1];
             }
             string s; return signs.TryGetValue(name ?? "", out s) ? s : null;
         }
@@ -141,7 +163,7 @@ namespace BoxBox
             {
                 DependencyObject d = o as DependencyObject; if (d == null) continue; StackPanel s = d as StackPanel; TextBlock a = s != null && s.Children.Count > 0 && s.Orientation == Orientation.Vertical ? s.Children[0] as TextBlock : d as TextBlock; if (a == null || a.FontWeight != FontWeights.SemiBold || a.FontSize > 15) { Finish_(d); continue; }
                 string glyph = Sign(a.Text); TextBlock b = s != null && s.Children.Count == 2 ? s.Children[1] as TextBlock : null; if (b != null && string.IsNullOrEmpty(b.Name) && b.Text.Trim() != "") { s.Children.RemoveAt(0); StackPanel top = new StackPanel(); top.Orientation = Orientation.Horizontal; top.Children.Add(a); b.Visibility = Visibility.Collapsed; b.Margin = new Thickness(0, 3, 0, 0); top.Children.Add(Info_(a.Text, b)); s.Children.Insert(0, top); }
-                if (glyph == null) continue; FrameworkElement whole = (FrameworkElement)(s ?? (FrameworkElement)a); CheckBox c = whole.Parent as CheckBox; if (c != null) { c.Content = null; DockPanel row = new DockPanel(); TextBlock m = Mark_(glyph); row.Children.Add(m); row.Children.Add(whole); c.Content = row; whole.VerticalAlignment = VerticalAlignment.Center; continue; } DockPanel p = whole.Parent as DockPanel; if (p != null) p.Children.Insert(p.Children.IndexOf(whole), Mark_(glyph));
+                if (glyph == null) continue; FrameworkElement whole = (FrameworkElement)(s ?? (FrameworkElement)a); CheckBox c = whole.Parent as CheckBox; if (c != null) { c.Content = null; DockPanel row = new DockPanel(); TextBlock m = Mark_(glyph); row.Children.Add(m); row.Children.Add(whole); c.Content = row; whole.VerticalAlignment = VerticalAlignment.Center; continue; } DockPanel p = whole.Parent as DockPanel; if (p != null) { p.Children.Insert(p.Children.IndexOf(whole), Mark_(glyph)); whole.VerticalAlignment = VerticalAlignment.Center; }
             }
         }
     }

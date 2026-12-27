@@ -13,7 +13,7 @@ namespace BoxBox
         int[] past = new int[0]; string ink = "Text"; public void Set(int[] p, string color) { past = p ?? new int[0]; ink = color; InvalidateVisual(); }
         protected override void OnRender(DrawingContext d)
         {
-            double w = ActualWidth, h = ActualHeight; if (w < 10 || h < 10) return; Brush b = TryFindResource(ink) as Brush ?? Brushes.Gray, line = TryFindResource("Line") as Brush; d.DrawRectangle(line, null, new Rect(0, h - 1, w, 1)); if (past.Length < 2) return;
+            double w = ActualWidth, h = ActualHeight; if (w < 10 || h < 10) return; Brush b = TryFindResource(ink) as Brush ?? Brushes.Gray, line = TryFindResource("Line") as Brush; if (past.Length < 2) return; d.DrawRectangle(line, null, new Rect(0, h - 1, w, 1));
             double low = (Tag as string) == "heat" ? 30 : 0; double step = w / (Watcher.Kept - 1), left = w - (past.Length - 1) * step; StreamGeometry g = new StreamGeometry(), a = new StreamGeometry(); using (StreamGeometryContext c = g.Open()) using (StreamGeometryContext e = a.Open()) { e.BeginFigure(new Point(left, h), true, true); for (int i = 0; i < past.Length; i++) { Point p = new Point(left + i * step, h - 1 - Math.Max(0, Math.Min(100, past[i]) - low) / (100 - low) * (h - 4)); if (i == 0) c.BeginFigure(p, false, false); else c.LineTo(p, true, true); e.LineTo(p, false, false); } e.LineTo(new Point(w, h), false, false); }
             d.PushOpacity(.14); d.DrawGeometry(b, null, a); d.Pop(); Pen pen = new Pen(b, 1.8); pen.LineJoin = PenLineJoin.Round; d.DrawGeometry(null, pen, g);
         }
@@ -37,7 +37,7 @@ namespace BoxBox
     /// Parts of a whole, side by side in a fixed order.
     public sealed class Shares : FrameworkElement
     {
-        double[] part = new double[0]; string[] ink; public void Set(double[] p, string[] colors) { part = p; ink = colors; InvalidateVisual(); }
+        double[] part = new double[0]; string[] ink; public void Set(double[] p, string[] colors) { part = p; ink = colors; int n = 0; foreach (double x in p) if (x > .004) n++; Visibility = n > 1 ? Visibility.Visible : Visibility.Collapsed; /* one color from end to end says nothing */ InvalidateVisual(); }
         protected override void OnRender(DrawingContext d)
         {
             double w = ActualWidth, h = ActualHeight, sum = 0, x = 0; foreach (double p in part) sum += p; if (sum <= 0 || w < 20) return; d.PushClip(new RectangleGeometry(new Rect(0, 0, w, h), 5, 5)); int left = 0; foreach (double p in part) if (p > .004) left++; double room = w - 2 * (left - 1); for (int i = 0; i < part.Length; i++) { if (part[i] <= .004) continue; double wide = room * part[i] / sum; d.DrawRectangle(TryFindResource(ink[i]) as Brush, null, new Rect(x, 0, Math.Max(1, wide), h)); x += wide + 2; } d.Pop();

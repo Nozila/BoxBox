@@ -42,5 +42,5 @@ try {
   b = await start(); s = socks[0]; assert.equal(s.cfg.auth.creds.me, undefined); s.ev.emit('creds.update', { me: { id: mine } }); s.ev.emit('connection.update', { connection: 'close', lastDisconnect: { error: { output: { statusCode: 401 } } } }); await nap(60); assert.equal(b.last('out'), 401); assert.equal((await readdir(dir)).filter(x => /^[0-9a-f]{40}/.test(x)).length, 0);
   b = await start(); socks[0].ev.emit('connection.update', { connection: 'close', lastDisconnect: { error: { output: { statusCode: 408 } } } }); await nap(40); assert.equal(b.last('late'), 1); b = await start(); socks[0].ev.emit('connection.update', { connection: 'close', lastDisconnect: { error: { output: { statusCode: 405 } } } }); await nap(40); assert.deepEqual(socks[1].cfg.version, [2, 3000, 9]);
   console.log('Ponte do WhatsApp: tudo certo.');
-} finally { await rm(dir, { recursive: true, force: true }); }
+} finally { await rm(dir, { recursive: true, force: true , maxRetries: 10, retryDelay: 200 }); }
 process.exit(0);
