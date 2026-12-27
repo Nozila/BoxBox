@@ -75,9 +75,9 @@ function offline(e) { const d = el('div', 'away'), b = el('button', 'act main', 
 // ---- conversation
 const day = t => { const d = new Date(t.replace(' ', 'T')), n = new Date(), same = (a, b) => a.toDateString() === b.toDateString(), h = d.toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }); if (same(d, n)) return h; n.setDate(n.getDate() - 1); return (same(d, n) ? L('Ontem') : d.toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })) + ', ' + h; };
 function talk(all, m) {
-  const box = $('lines'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 80 || !mark, had = mark ? seen : 1e9; mark = m; echo = null; box.replaceChildren(); let last = 0;
+  const box = $('lines'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 80 || !mark, had = mark ? seen : 1e9; mark = m; echo = null; box.replaceChildren(); let last = 0, about = '';
   if (!all.length) { const d = el('div', 'ideas'); d.append(el('p', '', L('Escreva como se falasse comigo no computador.'))); for (const t of [L('Como está o computador?'), L('O que tenho para hoje?'), L('Me lembra de beber água em 40 minutos'), L('O que você sabe fazer?')]) { const b = el('button', '', t); b.onclick = () => say(t); d.append(b); } box.append(d); }
-  all.forEach((l, i) => { const t = new Date(l.time.replace(' ', 'T')).getTime(); if (t - last > 18e5) box.append(el('p', 'when', day(l.time))); last = t; (l.files || []).forEach((f, n) => box.append(paper(l, f, n))); const at = l.time + l.text; box.append(el('p', 'line' + (l.mine ? ' mine' : '') + (i >= all.length - 2 && had !== 1e9 && !known.has(at) ? ' new' : ''), l.text)); known.add(at); });
+  all.forEach((l, i) => { const t = new Date(l.time.replace(' ', 'T')).getTime(); const other = l.about && l.about !== about; if (t - last > 18e5 || other) box.append(el('p', 'when', (t - last > 18e5 ? day(l.time) : '') + (other ? (t - last > 18e5 ? ' · ' : '') + l.about : ''))); last = t; about = l.about || about; (l.files || []).forEach((f, n) => box.append(paper(l, f, n))); const at = l.time + l.text; box.append(el('p', 'line' + (l.mine ? ' mine' : '') + (i >= all.length - 2 && had !== 1e9 && !known.has(at) ? ' new' : ''), l.text)); known.add(at); });
   Live.reply(all); seen = all.length; if (low) box.scrollTop = box.scrollHeight;
 }
 const known = new Set();

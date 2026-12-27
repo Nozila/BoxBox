@@ -277,7 +277,7 @@ namespace BoxBox
             {
                 Show(r.Text); string got = null; Exception bad = null; Func<string> later = r.Later; using (ManualResetEventSlim ready = new ManualResetEventSlim()) { ThreadPool.QueueUserWorkItem(delegate { try { got = later(); } catch (Exception e) { bad = e; } finally { ready.Set(); } }); if (!ready.Wait(1800)) { if (!Hush && diary.Setup.Voice == "windows") Speech.Say(Lang.T("Deixa eu ver."), diary.Setup); ready.Wait(); } } say = bad != null ? Lang.T("Não consegui a resposta agora. Tente de novo.") : got; Edit(delegate(Diary d) { d.Heard(false, say, DateTime.Now); });
             }
-            Show(say); pulse.State = Pulse.Speaking; if (!Hush) Speech.Say(say, diary.Setup); lock (listener) listener.Answered(DateTime.Now, diary.Setup.Follow); pulse.State = Pulse.Listening; if (r.Later != null) aside.TryAdd(delegate { Ai.Learn(Make()); });
+            Show(say); pulse.State = Pulse.Speaking; if (!Hush) Speech.Say(say, diary.Setup); lock (listener) listener.Answered(DateTime.Now, diary.Setup.Follow); pulse.State = Pulse.Listening; if (r.Later != null) aside.TryAdd(delegate { Ai.Learn(Make()); Topic.Baptize(Make()); });
         }
 
         // ---- what it notices by itself

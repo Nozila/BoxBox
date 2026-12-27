@@ -39,7 +39,7 @@ namespace BoxBox
 
         public static Reply Answer(string text, Diary d, Around a)
         {
-            if (a.Files.Count > 0) return Papers.Answer((text ?? "").Trim(), d, a); text = (text ?? "").Trim(); bool paper = text.IndexOf('\n') >= 0; if (text.Length > (paper ? 8000 : 600)) text = text.Substring(0, paper ? 8000 : 600); text = Regex.Replace(text, @"^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?(?:box,? ?box\b)[ ,:!]*", "", RegexOptions.IgnoreCase); if (text == "") return new Reply(Lang.T("Oi. O que você precisa?"));
+            d.Quick = false; if (a.Files.Count > 0) return Papers.Answer((text ?? "").Trim(), d, a); text = (text ?? "").Trim(); bool paper = text.IndexOf('\n') >= 0; if (text.Length > (paper ? 8000 : 600)) text = text.Substring(0, paper ? 8000 : 600); text = Regex.Replace(text, @"^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?(?:box,? ?box\b)[ ,:!]*", "", RegexOptions.IgnoreCase); if (text == "") return new Reply(Lang.T("Oi. O que você precisa?"));
             if ((Reach.Enough(text) || Lang.En && Reach.Enough(English.Turn(text) ?? "")) && Reach.Busy) { Reach.Stop(); return new Reply(Lang.T("Parei.")); }
             if (a.Read != null && !a.Alone && Reach.Busy && Reach.One.State == Reach.Asking) { Reach r_ = Reach.One; if (!r_.Sure) { r_.Tell(true, text); return new Reply(Lang.T("Certo, vou continuar.")); } bool yes = Regex.IsMatch(Talk.Plain(text), "^(?:sim|pode|pode sim|sim pode|faz|faca|pode fazer|ok|isso|yes|go ahead)[.!]*$"); if (yes || Regex.IsMatch(Talk.Plain(text), "^(?:nao|nao pode|nao faz|nao faca|cancela|no)[.!]*$")) { r_.Tell(yes, ""); return new Reply(yes ? Lang.T("Certo, vou continuar.") : Lang.T("Certo, não faço.")); } }
             string said = text; if (Lang.En) text = English.Turn(text) ?? text;
@@ -50,7 +50,7 @@ namespace BoxBox
         {
             Deed w = d.Deed; if (w == null || w.Question == null || !w.Fresh(a.Now) || !a.Config.Has("agent") || !Deed.Answers(text)) return null; Reply r = new Reply(Lang.T("Entendi. Continuo de onde parei.")); r.Act = Deed.Join(w.Request, text); r.Mood = Mood.Thinking; w.Question = null; d.Dirty = true; return r;
         }
-        static Reply Fixed(string text, Diary d, Around a) { Reply r = Rules(text, d, a); if (r != null && r.Later == null && r.Act == null) Bill.Free(); return r; }
+        static Reply Fixed(string text, Diary d, Around a) { Reply r = Rules(text, d, a); d.Quick = r != null; if (r != null && r.Later == null && r.Act == null) Bill.Free(); return r; }
         /// Something to be done on the screen goes to the agent. Without a key, only what it knows how to do by itself.
         static Reply Doing(string text, Diary d, Around a)
         {

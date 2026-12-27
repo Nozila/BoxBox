@@ -236,7 +236,7 @@ namespace BoxBox
         {
             Around a = new Around(); a.Stats = latest ?? new Stats(); a.Config = config; a.Now = DateTime.Now; a.Read = delegate { return Diary.Load(where); }; a.Edit = delegate(Action<Diary> c) { bool ok; Diary.Edit(where, c, out ok); }; string folder = Path.GetDirectoryName(file); ThreadPool.QueueUserWorkItem(delegate
             {
-                string s; try { Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); s = Brain.Brief(a); a.Edit(delegate(Diary d) { d.Heard(false, s, DateTime.Now); }); } catch (Exception) { return; } ui.Post(delegate { if (quitting) return; Over(s, DateTime.Now); Away_(s); if (!monitor.InGame) Tell(Short(s)); if (aloud) Aloud(); }, null);
+                string s; try { Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); s = Brain.Brief(a); a.Edit(delegate(Diary d) { d.Told(s, DateTime.Now); }); } catch (Exception) { return; } ui.Post(delegate { if (quitting) return; Over(s, DateTime.Now); Away_(s); if (!monitor.InGame) Tell(Short(s)); if (aloud) Aloud(); }, null);
             });
         }
         /// Does the tasks whose time has come, one after the other, out of the way of the rest. What needs the screen goes to the agent.
@@ -252,7 +252,7 @@ namespace BoxBox
                 {
                     Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(folder, "jogos.json")) ?? a.Games; foreach (Chore x in l)
                     {
-                        Chore c = x; a.Now = DateTime.Now; Chore.Outcome o = c.Run(a, playing || Reach.Busy); a.Edit(delegate(Diary d) { c.Settle(d); if (o.Say != null) d.Heard(false, o.Say, DateTime.Now); if (o.Act != null) d.Heard(false, Lang.T("Hora da tarefa: ") + Talk.Lower(c.Text) + ".", DateTime.Now); }); if (o.Act != null) { Reach.Ask(o.Act); Thread.Sleep(1500); for (int i = 0; i < 300 && Reach.Busy && !quitting; i++) Thread.Sleep(1000); }
+                        Chore c = x; a.Now = DateTime.Now; Chore.Outcome o = c.Run(a, playing || Reach.Busy); a.Edit(delegate(Diary d) { c.Settle(d); if (o.Say != null) d.Told(o.Say, DateTime.Now); if (o.Act != null) d.Told(Lang.T("Hora da tarefa: ") + Talk.Lower(c.Text) + ".", DateTime.Now); }); if (o.Act != null) { Reach.Ask(o.Act); Thread.Sleep(1500); for (int i = 0; i < 300 && Reach.Busy && !quitting; i++) Thread.Sleep(1000); }
                         string say = o.Say; if (say != null) ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); Away_(say); if (!monitor.InGame) Tell(Short(say)); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
                     }
                 }
@@ -266,7 +266,7 @@ namespace BoxBox
             {
                 try
                 {
-                    Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(folder, "jogos.json")) ?? a.Games; bool more = true, mine = true; while (more && mine && !quitting) { a.Now = DateTime.Now; a.Stats = latest ?? new Stats(); more = g.Turn(a); if (more) g.Next = Store.Stamp(DateTime.Now.AddMinutes(25)); a.Edit(delegate(Diary d) { mine = g.Settle(d); if (mine && !g.Going) d.Heard(false, g.Said, DateTime.Now); }); }
+                    Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(folder, "jogos.json")) ?? a.Games; bool more = true, mine = true; while (more && mine && !quitting) { a.Now = DateTime.Now; a.Stats = latest ?? new Stats(); more = g.Turn(a); if (more) g.Next = Store.Stamp(DateTime.Now.AddMinutes(25)); a.Edit(delegate(Diary d) { mine = g.Settle(d); if (mine && !g.Going) d.Told(g.Said, DateTime.Now); }); }
                     if (mine && !g.Going) ui.Post(delegate { if (quitting) return; string say = g.State == "met" ? Lang.T("Meta cumprida: ") + Talk.Lower(g.Text) + "." : Lang.T("Parei a meta com ") + g.Met + Lang.T(" de ") + g.Points.Count + Lang.T(" pontos: ") + Talk.Lower(g.Text) + "."; Over(say, DateTime.Now); Away_(g.Said ?? say); if (!monitor.InGame) Tell(Short(say)); if (!aloud) System.Media.SystemSounds.Asterisk.Play(); }, null);
                 }
                 catch (IOException) { } catch (UnauthorizedAccessException) { } ui.Post(delegate { if (!quitting) Ring(); }, null);
