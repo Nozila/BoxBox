@@ -563,8 +563,33 @@ namespace BoxBox
         /// The answer, when it is already on the screen: a small AI keeps clicking on what it was looking for. A number that is not there is not an answer.
         internal static string Seen(string request, string screen)
         {
-            Dictionary<string, object> r; try { r = Ai.Json(Inquiry.Think(Told_, "Pedido: " + Spot.Short(request, 600) + "\n\nTela:\n" + screen, "quer:string:60,linha:string:140,achou:boolean,resposta:string:200")); } catch (AiError) { return null; } string says = Ai.Str(r, "resposta").Trim(), line = Talk.Plain(Ai.Str(r, "linha")).Trim(); if (!Ai.Yes(r, "achou") || says == "" || line.StartsWith("nenhum") || Wits.Swapped(request, says) != null || !Wits.Fits(request, says, screen) || Door_(request, says, screen)) return null; string plain = Talk.Plain(screen), asked = Talk.Plain(request); foreach (Match m in Regex.Matches(says, @"\d+(?:[.,:]\d+)*")) if (screen.IndexOf(m.Value, StringComparison.Ordinal) < 0) return null;
+            Dictionary<string, object> r; try { r = Ai.Json(Inquiry.Think(Told_, "Pedido: " + Spot.Short(request, 600) + "\n\nTela:\n" + screen, "quer:string:60,linha:string:140,achou:boolean,resposta:string:200")); } catch (AiError) { return null; } string says = Ai.Str(r, "resposta").Trim(), line = Talk.Plain(Ai.Str(r, "linha")).Trim(); string top = Ai.Yes(r, "achou") ? Top(request, says, screen) : null; if (top != null) return top; if (!Ai.Yes(r, "achou") || says == "" || line.StartsWith("nenhum") || Wits.Swapped(request, says) != null || !Wits.Fits(request, says, screen) || !Weighed(request, says, screen) || Door_(request, says, screen)) return null; string plain = Talk.Plain(screen), asked = Talk.Plain(request); foreach (Match m in Regex.Matches(says, @"\d+(?:[.,:]\d+)*")) if (screen.IndexOf(m.Value, StringComparison.Ordinal) < 0) return null;
             foreach (string w in Talk.Words(Talk.Plain(says))) if ((w.Length > 3 || Regex.IsMatch(w, @"\d")) && !asked.Contains(w) && plain.Contains(w)) return says; return null;
+        }
+        /// Which is the biggest is arithmetic, not reading: when the answer is one line of a list and at least two lines show the same measure (%, GB, MB), the program compares them. null when that does not apply.
+        internal static string Top(string request, string says, string screen)
+        {
+            string ask = Talk.Plain(request); if (!Regex.IsMatch(ask, @"\b(?:qual|quais|que|quem|which|what|who)\b") || Regex.IsMatch(ask, @"\b(?:barat\w+|car[oa]s?|cheap\w*|expensive|recente|nov[oa]s?|antig[oa]s?|nao)\b")) return null; bool up = Regex.IsMatch(ask, @"\b(?:mais|maior(?:es)?|most|biggest|largest|highest)\b"), down = Regex.IsMatch(ask, @"\b(?:menos|menor(?:es)?|least|smallest|lowest)\b"); if (up == down) return null;
+            string say = Talk.Plain(says), unit = null, best = null; double top = 0; int count = 0; bool named = false, tie = false; string[] lines = screen.Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                Match m = Regex.Match(lines[i].Trim(), @"^(?:\d+ )?item (.+?)(?:\s*\[[^\]]*\])*$"); if (!m.Success) continue; string whole = m.Groups[1].Value, name = whole.Split(',')[0].Trim(); for (int j = i + 1; j < lines.Length && j <= i + 3 && Regex.IsMatch(lines[j], @"^\s*(?:\d+ )?texto "); j++) whole += " | " + Regex.Replace(lines[j].Trim(), @"^(?:\d+ )?texto ", "");
+                MatchCollection all = Regex.Matches(whole, @"(\d+(?:[.,]\d+)?)\s?(%|GB|MB)", RegexOptions.IgnoreCase); if (all.Count == 0) continue; if (all.Count > 1) return null; string u = all[0].Groups[2].Value.ToUpperInvariant(); if (unit == null) unit = u; else if (unit != u) return null;
+                double v = double.Parse(all[0].Groups[1].Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); if (name.Length > 2 && say.Contains(Talk.Plain(name))) named = true; if (count++ == 0 || (up ? v > top : v < top)) { top = v; best = name + ", " + all[0].Value; tie = false; } else if (v == top) tie = true;
+            }
+            return named && count > 1 && !tie ? best : null;
+        }
+        /// "The most", "the cheapest", "the free one": the name alone, in a list that shows no measure, answers nothing. What is right after the name (up to the next thing to click) has to show it.
+        internal static bool Weighed(string request, string says, string screen)
+        {
+            string ask = Talk.Plain(request); bool free = Regex.IsMatch(ask, @"\b(?:gratis|gratuit\w+|de graca|free)\b"), most = Regex.IsMatch(ask, @"^(?:.*\b)?(?:qual|quais|que|quem|which|what|who)\b.*\b(?:mais|maior(?:es)?|menor(?:es)?|menos|most|least|biggest|largest|smallest|highest|lowest|cheapest)\b") && !Regex.IsMatch(ask, @"\b(?:mais (?:recente|nov[oa]|antig[oa]|cedo|tarde)|nao\b.*\bmais|mais alguma?|quem mais|que mais|what else)\b"); if (!free && !most) return true;
+            string[] lines = screen.Split('\n'); string say = Talk.Plain(says); bool named = false;
+            for (int i = 1; i < lines.Length; i++)
+            {
+                Match m = Regex.Match(lines[i].Trim(), @"^(?:\d+ )?(?:item|texto|link|botão|célula) (.+)$"); if (!m.Success) continue; string name = Talk.Plain(Regex.Replace(m.Groups[1].Value, @"\s*\[[^\]]*\]\s*$", "")).Trim(), head = name.Split(',')[0].Trim(); if (head.Length < 3 || !say.Contains(head)) continue; named = true; string with = name; for (int j = i + 1; j < lines.Length && j <= i + 3 && Regex.IsMatch(lines[j], @"^\s*(?:\d+ )?texto "); j++) with += " " + Talk.Plain(Regex.Replace(lines[j].Trim(), @"^\d+ ", ""));
+                if (free ? Regex.IsMatch(with, @"\b(?:gratis|gratuit\w+|de graca|free)\b|(?:r\$|\$|€)\s?0(?:[.,]0+)?(?!\d)|100\s?%") : Regex.IsMatch(with, @"\d")) return true;
+            }
+            return !named; /* the answer was not one name of a list: nothing to weigh here */
         }
         const string Door = "Você confere uma resposta tirada da tela de um programa. O que foi respondido é o nome de um botão, item ou aba da tela. abre: true se ele só leva para outro lugar onde a resposta estaria, como um menu ou uma página de ajustes. abre: false se esse nome já é a própria coisa perguntada, como o nome de uma pessoa, de um jogo ou de um arquivo.";
         /// Is what was answered only the name of the way to the answer? Asked again only when the whole answer is the name of something to click.
