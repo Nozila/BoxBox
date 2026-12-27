@@ -803,7 +803,7 @@ Ainda estou conhecendo este computador	I am still getting to know this computer
 Ainda estou contando os primeiros quadros.	I am still counting the first frames.
 Ainda não apareceu	It has not appeared yet
 Ainda não comparei neste jogo.	I have not compared in this game yet.
-Ainda não contei nenhuma partida.	I haven't counted any match yet.
+Ainda não contei nenhuma partida.	I haven't counted any session yet.
 Ainda não dá para dizer se mudou algo.	It is too early to say whether anything changed.
 Ainda não falei nada hoje.	I haven't said anything today.
 Ainda não ganho com folga, então não mostro a previsão.	I do not win by a margin yet, so I do not show the forecast.
@@ -2679,10 +2679,10 @@ Parte da página	Part of the page
 Parte do diagnóstico	Part of the diagnosis
 Parte do jogo	Part of the game
 Partida	Session
-Partidas	Matches
+Partidas	Sessions
 Partidas, conversa e ajustes continuam. 	Sessions, conversation and settings stay. 
 Partidas, conversa, ajustes e versões anteriores ficam na pasta, para o caso de você voltar.	Sessions, conversation, settings and previous versions stay in the folder, in case you come back.
-Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede ou liga algo que precisa dela: driver, tempo, cotação, agenda e a inteligência artificial com a sua chave.	Matches, crashes, the conversation and what Box Box learned stay only on this computer. Box Box only uses the internet when you ask or turn on something that needs it: driver, weather, exchange rates, calendar and the AI with your key.
+Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede ou liga algo que precisa dela: driver, tempo, cotação, agenda e a inteligência artificial com a sua chave.	Sessions, crashes, the conversation and what Box Box learned stay only on this computer. Box Box only uses the internet when you ask or turn on something that needs it: driver, weather, exchange rates, calendar and the AI with your key.
 Passa por todas as cores sem parar.	Goes through all colors without stopping.
 Passa só pelas cores que você escolher.	Goes only through the colors you choose.
 Passando do ponto vem tela azul ou travamento. Salve tudo antes e teste por algumas horas.	Going too far brings blue screens or freezes. Save everything first and test for a few hours.
@@ -3434,7 +3434,7 @@ esperar 1	wait 1
 esse serviço	this service
 este jogo	this game
 explicações sobre projetos do GitHub	explanations about GitHub projects
-externo 	external 
+ No disco externo 	 On external drive 
 falha aconteceu	failure happened
 falha foi	failure was
 falhas aconteceram	failures happened

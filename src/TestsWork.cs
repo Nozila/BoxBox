@@ -259,6 +259,24 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
             finally { Motor.Stop(); Directory.Delete(dir, true); }
         }
 
+        /// The agent on the real screen with a real model of this computer. By hand, with harmless requests: whatever it asks is answered no.
+        static void Real_()
+        {
+            string id = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELO"), list = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PEDIDOS"); if (id == null || list == null || Gguf.Get(id) == null || !Motor.Here) { log.Add("      faltou o modelo ou a lista de pedidos"); return; } string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Ai.Use(dir); try
+            {
+                Thinker.Edit(delegate(Thinker t) { t.Use = Motor.Id; t.Models[Motor.Id] = id; }); System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); try { Motor.Ready(id); } catch (AiError e) { log.Add("      " + e.Say); } log.Add("      motor em " + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s"); if (Motor.Model != id) { Check("o motor abre: " + Motor.Trouble, false); return; }
+                Func<string, List<object>, Action<string>, Func<bool>, bool> was = Runner.Stream; string talked = null; foreach (string raw in File.ReadAllLines(list))
+                {
+                    if (raw.Trim() == "") continue; List<string> never = new List<string> { "claude", "powershell", "cmd", "whatsapp", "outlook" }; w.Restart(); Action<string> at = delegate(string s) { lock (log) log.Add("        [" + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + "] " + s); }; int calls = 0;
+                    Runner.Stream = delegate(string sys, List<object> input, Action<string> line, Func<bool> stop) { calls++; long from = w.ElapsedMilliseconds; bool said = false; string text = Ai.Get(input[0], "text") as string ?? ""; at("pergunta " + calls + ", " + (sys.Length + text.Length) + " letras" + (input.Count > 1 ? " e imagem" : "")); if (calls == 1 || calls == 3) at(text.Replace("\n", "\n            ")); return was(sys, input, delegate(string x) { if (!said) { said = true; at("primeira linha em " + ((w.ElapsedMilliseconds - from) / 1000.0).ToString("0.0") + " s"); } at("IA: " + x); line(x); }, stop); };
+                    Hands h = new Hands(never, delegate { return 0; }, IntPtr.Zero); Runner r = new Runner(h, raw.Trim(), Path.Combine(dir, "rotinas.json"), never); r.Eyes = true; r.Talked = talked; r.Step_ = delegate(string s, Spot p) { at(s); }; r.Ask = delegate(string q) { at("PERGUNTOU: " + q); return false; }; r.Question = delegate(string q) { at("QUIS SABER: " + q); return null; }; using (new Timer(delegate { r.Stop(); }, null, 150000, -1))
+                    { bool good; string say; try { say = r.Run(out good); } catch (Exception e) { good = false; say = e.ToString(); } log.Add("      " + (good ? "FEITO " : "NAO   ") + (w.ElapsedMilliseconds / 1000.0).ToString("0") + " s, " + calls + " consultas, " + r.Way + ": " + raw + "\n            -> " + say); }
+                }
+                Runner.Stream = was;
+            }
+            finally { Motor.Stop(); Directory.Delete(dir, true); }
+        }
+
         /// Several warnings at the same time: they take turns, each one keeps its own history, and none hides the others.
         static void Warning_()
         {
