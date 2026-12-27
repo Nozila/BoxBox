@@ -111,6 +111,7 @@ namespace BoxBox
             List<Spot> found = Try<List<Spot>>(delegate { Begin(); List<Spot> l = new List<Spot>(); foreach (IntPtr h in roots) { IUIAutomationElementArray a; try { a = ui.ElementFromHandle(h).FindAllBuildCache(TreeScope.TreeScope_Descendants, wanted, ask); } catch (COMException) { continue; } int many = Math.Min(4000, a.Length); for (int i = 0; i < many; i++) { Spot q = Read(a.GetElement(i)); if (q != null) l.Add(q); } } return l; }, 5000); if (found == null) return s;
             int n = 0; string last = null; foreach (Spot p in found)
             {
+                if (p.Kind == "texto" && s.Texts.Count < 1500 && !string.IsNullOrEmpty(p.Name)) s.Texts.Add(p.Name.Replace('\n', ' '));
                 if (p.Kind == "texto" && p.Name == last) continue; last = p.Name; if (p.Kind == "campo" && s.Address == "" && Guard.Browser(app) && !string.IsNullOrEmpty(p.Value) && Regex.IsMatch(Talk.Plain(p.Name), @"\b(?:enderec\w*|address|url|location)\b")) s.Address = p.Value;
                 if (!p.Away && p.W > 1 && p.H > 1) { p.Id = ++n; s.Spots.Add(p); if (n >= 1200) break; } else if (s.Rest.Count < 1500 && p.Kind != "texto") s.Rest.Add(p);
             }
