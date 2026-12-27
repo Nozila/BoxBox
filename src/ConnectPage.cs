@@ -19,7 +19,7 @@ namespace BoxBox
 
         void WireLinks()
         {
-            StackPanel page = Get<StackPanel>("LinksPart"); board = page; rows = assistShow; after = delegate { }; first = true; PhoneBox(); MailBox_(); StackPanel list = new StackPanel(), ask = new StackPanel(), known = new StackPanel(); assistShow.Add(delegate { LinkRows(list); OfferRows(ask); KnownRows(known); });
+            StackPanel page = Get<StackPanel>("LinksPart"); board = page; rows = assistShow; after = delegate { }; first = true; PhoneBox(); MailBox_(); HouseBox(); StackPanel list = new StackPanel(), ask = new StackPanel(), known = new StackPanel(); assistShow.Add(delegate { LinkRows(list); OfferRows(ask); KnownRows(known); });
             TextBox box = new TextBox(); box.Width = 420; box.MaxLength = 20000; box.AcceptsReturn = false; AutomationProperties.SetName(box, Lang.T("Endereço, comando ou configuração da conexão")); Action look = delegate { string bad; List<Plug> l = Plugs.Parse(box.Text, out bad); linkNote = bad; offer = bad == null ? l : null; if (offer != null) box.Text = ""; ShowAssist(); };
             DataObject.AddPastingHandler(box, delegate(object o, DataObjectPastingEventArgs e) { string t = e.DataObject.GetData(typeof(string)) as string; if (t == null || t.IndexOf('\n') < 0) return; e.CancelCommand(); box.Text = System.Text.RegularExpressions.Regex.Replace(t, @"\s*[\r\n]+\s*", " ").Trim(); box.CaretIndex = box.Text.Length; }); box.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; look(); } };
             Button go = Act(Lang.T("Ver"), look); box.TextChanged += delegate { go.IsEnabled = box.Text.Trim() != ""; }; go.IsEnabled = false;
