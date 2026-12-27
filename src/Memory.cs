@@ -76,6 +76,9 @@ namespace BoxBox
         public int Offset { get; set; }          // undervolt in force at that moment
         public bool Steady { get; set; }         // it fell even with the clock held low
         public int GpuTemp { get; set; }         // just before it, 0 when nobody was looking
+        /// Only for a disk. hung: it froze before leaving; blink: it was back in seconds; pulled: somebody took it out; ask: it left with a game open, only the person knows; lost: Windows kept no trace of how; mine, fault: what the person answered.
+        public string How { get; set; }
+        internal bool Out { get { return Kind == "disk" && (How == "pulled" || How == "mine"); } }
         public string Id { get { return Kind + "|" + Time; } }
         public DateTime When { get { return Store.Time(Time); } }
         public bool Graphics { get { return Kind == "driver" || Kind == "blue" && Failures.Video(Code); } }
@@ -111,7 +114,7 @@ namespace BoxBox
                     if (driver != null && (r.Time - driverLast).TotalSeconds < 90) { driverLast = r.Time; continue; } driverLast = r.Time; driver = Make(r.Time, "driver", Lang.T("O driver da placa de vídeo caiu"), Lang.T("A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca ou apaga, e o jogo costuma fechar."), ""); found.Add(driver);
                 }
                 else if (r.From == "Microsoft-Windows-WHEA-Logger") { if (found.Count > 0 && found[found.Count - 1].Kind == "hardware" && (r.Time - found[found.Count - 1].When).TotalMinutes < 5) continue; found.Add(Make(r.Time, "hardware", Lang.T("Erro de hardware"), Lang.T("O processador, a memória ou o barramento relatou um erro."), "")); }
-                else if (r.From == "disk" || r.From == "Ntfs" || r.From == "Microsoft-Windows-Ntfs" || r.From == "UASPStor")
+                else if (r.From == "disk" || r.From == "Ntfs" || r.From == "Microsoft-Windows-Ntfs")
                 {
                     string drive = null; foreach (string p in r.P ?? new string[0]) { Match m = Regex.Match(p ?? "", @"(?:^|\s)([D-Zd-z]:)(?:\\|$)"); if (m.Success) drive = m.Groups[1].Value.ToUpperInvariant(); }
                     if (disk == null || (r.Time - diskLast).TotalMinutes > 3) { disk = Make(r.Time, "disk", Lang.T("Um disco parou de responder"), Lang.T("O Windows perdeu contato com o disco, por falha ou porque o cabo saiu."), ""); found.Add(disk); } diskLast = r.Time; if (drive != null && disk.Code == "") { disk.Code = drive; disk.Title = Lang.T("O disco ") + drive + Lang.T(" parou de responder"); }
@@ -130,7 +133,27 @@ namespace BoxBox
                 Failure cause = found.Find(delegate(Failure b) { return (b.Kind == "driver" || b.Kind == "disk") && (f.When - b.When).TotalSeconds > -120 && (f.When - b.When).TotalSeconds < (b.Kind == "driver" && (f.Code ?? "").StartsWith("887a") ? 600 : 120); }); if (cause == null || cause.Game != null && cause.Game != f.Game) continue;
                 cause.Game = f.Game; cause.Name = f.Name; cause.Text += " " + f.Name + Lang.T(" fechou junto."); found.RemoveAt(i);
             }
-            return found;
+            foreach (Failure f in found) if (f.Kind == "disk") Judge(f, all); return found;
+        }
+        /// How a disk went away. Pulling the cable makes it vanish at once and stay away. One that fails is told to restart by Windows while it is still plugged in, and a loose plug comes back in seconds.
+        static void Judge(Failure f, List<Raw> all)
+        {
+            Func<Raw, bool> usb = delegate(Raw r) { return r.From == "Microsoft-Windows-Partition" && r.At(13) == "7"; }; Raw left = null, back = null; foreach (Raw r in all) if (usb(r) && r.At(12) == "0" && (r.Time - f.When).TotalSeconds > -90 && (r.Time - f.When).TotalSeconds < 180 && (left == null || Math.Abs((r.Time - f.When).TotalSeconds) < Math.Abs((left.Time - f.When).TotalSeconds))) left = r;
+            DateTime end = left == null ? f.When.AddSeconds(60) : left.Time; Raw ill = all.Find(delegate(Raw r) { return (r.From == "UASPStor" && r.Id == 129 || r.From == "disk" && r.Id == 153) && r.Time > end.AddSeconds(-150) && r.Time <= end; }); string what = f.Code == "" ? Lang.T("Um disco") : Lang.T("O disco ") + f.Code, with = f.Name == null ? "" : " " + f.Name + Lang.T(" fechou junto.");
+            if (ill != null) { f.How = "hung"; f.Title = what + Lang.T(" travou e se desconectou"); f.Text = Lang.T("O Windows mandou ele recomeçar antes de perder contato, e tirar o cabo não costuma deixar esse sinal. Pode ser o cabo, a porta USB ou a caixa do disco.") + with; return; }
+            if (left == null) { f.How = "lost"; return; } foreach (Raw r in all) if (usb(r) && r.At(12) != "0" && r.At(12) != "" && r.Time > left.Time && (back == null || r.Time < back.Time)) back = r;
+            double away = back == null ? 1e9 : (back.Time - left.Time).TotalSeconds; if (away <= 10) { f.How = "blink"; f.Title = what + Lang.T(" se desconectou e voltou logo"); f.Text = Lang.T("Ficou fora ") + Math.Max(1, Math.Round(away)).ToString("0") + Lang.T(" s. Quem tira o cabo costuma demorar mais, então vale conferir o encaixe.") + with; return; }
+            if (f.Name == null) { f.How = "pulled"; return; } f.How = "ask"; f.Title = what + Lang.T(" saiu com ") + f.Name + Lang.T(" aberto"); f.Text = Lang.T("Ele não travou antes. Se foi você que tirou, me diga e eu paro de contar.") + with;
+        }
+        static readonly object writing = new object();
+        /// What the person says about one time a disk left, or about all of them when time is null. The ones that froze first are left as they were, unless that very one was pointed at. Returns how many changed.
+        public static int Own(string file, string time, bool mine) { lock (writing) { List<Failure> l = All(file); int n = 0; foreach (Failure f in l) if (f.Kind == "disk" && !f.Out && (time == null ? f.How != "hung" && f.How != "fault" : f.Time == time)) { f.How = mine ? "mine" : "fault"; n++; } if (n > 0) Store.Write(file, new JavaScriptSerializer().Serialize(l)); return n; } }
+        /// "Fui eu que tirei o SSD", said in the conversation.
+        public static Reply Answer(string all, string file, DateTime now)
+        {
+            if (file == null || !Regex.IsMatch(all, @"\b(?:fui eu|(?:sou )?eu (?:mesmo |mesma |que |quem )*(?:tiro|tirei|desconecto|desconectei|removo|removi|puxei)|(?:it was|that was) me|i (?:unplug|unplugged|pulled|removed|disconnected))\b") || !Regex.IsMatch(all, @"\b(?:ssds?|hds?|discos?|pen ?drives?|cabo|drives?|cable)\b") || Regex.IsMatch(all, @"\b(?:nao fui|was not me|wasn t me)\b")) return null;
+            int n = Own(file, null, true), ill = Load(file).FindAll(delegate(Failure f) { return f.Kind == "disk" && f.How == "hung" && (now - f.When).TotalDays <= 30; }).Count; string s = n == 0 ? Lang.T("Entendi, foi você.") : n == 1 ? Lang.T("Entendi, foi você. Tirei essa vez da conta de falhas.") : Lang.T("Entendi, foi você. Tirei ") + n + Lang.T(" vezes da conta de falhas."); s += Lang.T(" Da próxima vez que o disco externo sair sem travar, eu já entendo que alguém tirou.");
+            return new Reply(ill == 0 ? s : s + (ill == 1 ? Lang.T(" Só deixei 1 vez como aviso, porque o disco travou antes de sair.") : Lang.T(" Só deixei ") + ill + Lang.T(" vezes como aviso, porque o disco travou antes de sair.")));
         }
         /// "vodka-launcher.exe" failing says something about "vodka.exe".
         static Found Launcher(string path, string exe, Func<string, Found> name) { string n = Regex.Replace(path.IndexOf('\\') >= 0 ? path : exe, @"[-_ ]?launcher(?=\.exe$)", "", RegexOptions.IgnoreCase); return n == path || n == exe || n.EndsWith("\\.exe") || n == ".exe" ? null : name(n); }
@@ -139,7 +162,8 @@ namespace BoxBox
         {
             List<Raw> l = new List<Raw>(); long ms = (long)Math.Max(1000, (DateTime.Now - since).TotalMilliseconds); string recent = "TimeCreated[timediff(@SystemTime) <= " + ms + "]";
             Take(l, "System", "*[System[" + recent + " and ((Provider[@Name='Microsoft-Windows-Kernel-Power'] and EventID=41) or (Provider[@Name='Microsoft-Windows-WER-SystemErrorReporting'] and EventID=1001) or Provider[@Name='nvlddmkm'] or (Provider[@Name='Display'] and EventID=4101) or (Provider[@Name='Microsoft-Windows-WHEA-Logger'] and (Level=1 or Level=2)))]]", 600);
-            Take(l, "System", "*[System[" + recent + " and ((Provider[@Name='disk'] and (EventID=51 or EventID=153 or EventID=157)) or (Provider[@Name='Ntfs'] and EventID=50) or (Provider[@Name='Microsoft-Windows-Ntfs'] and EventID=140))]]", 1500);
+            Take(l, "System", "*[System[" + recent + " and ((Provider[@Name='disk'] and (EventID=51 or EventID=153 or EventID=157)) or (Provider[@Name='UASPStor'] and EventID=129) or (Provider[@Name='Ntfs'] and EventID=50) or (Provider[@Name='Microsoft-Windows-Ntfs'] and EventID=140))]]", 1500);
+            Take(l, "Microsoft-Windows-Partition/Diagnostic", "*[System[" + recent + " and EventID=1006]]", 600);
             Take(l, "Application", "*[System[" + recent + " and ((Provider[@Name='Application Error'] and EventID=1000) or (Provider[@Name='Application Hang'] and EventID=1002))]]", 600);
             foreach (string f in Dump.Files(since)) { string exe, code; if (!Dump.Read(f, out exe, out code)) continue; Raw x = new Raw(); x.From = "dump"; x.Time = File.GetLastWriteTime(f); x.P = new string[] { exe, code }; l.Add(x); } return l;
         }
@@ -149,13 +173,25 @@ namespace BoxBox
             catch (EventLogException) { } catch (UnauthorizedAccessException) { }
         }
 
-        public static List<Failure> Load(string file) { try { if (File.Exists(file)) return new JavaScriptSerializer().Deserialize<List<Failure>>(File.ReadAllText(file)) ?? new List<Failure>(); } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } } return new List<Failure>(); }
+        /// What counts as a failure. A disk that somebody took out does not.
+        public static List<Failure> Load(string file) { return All(file).FindAll(delegate(Failure f) { return !f.Out; }); }
+        public static List<Failure> All(string file) { try { if (File.Exists(file)) return new JavaScriptSerializer().Deserialize<List<Failure>>(File.ReadAllText(file)) ?? new List<Failure>(); } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } } return new List<Failure>(); }
         /// Adds what is new. Kept in our own file because Windows throws its old records away. Returns the new ones.
         public static List<Failure> Update(string file, string history, Func<string, Found> name, List<string> logs = null)
         {
-            List<Failure> old = Load(file), fresh = new List<Failure>(); DateTime since = DateTime.Now.AddDays(-60); foreach (Failure f in old) if (f.When.AddDays(-1) > since) since = f.When.AddDays(-1);
-            foreach (Failure f in Group(Read(since), name)) if (!old.Exists(delegate(Failure o) { return o.Kind == f.Kind && Math.Abs((o.When - f.When).TotalSeconds) < 5; })) { Context(f, history); if (f.Before == null && logs != null && f.Kind != "disk") Older(f, logs); old.Add(f); fresh.Add(f); }
-            if (fresh.Count > 0 || !File.Exists(file)) { old.Sort(delegate(Failure a, Failure b) { return b.When.CompareTo(a.When); }); if (old.Count > 400) old.RemoveRange(400, old.Count - 400); JavaScriptSerializer j = new JavaScriptSerializer(); Store.Write(file, j.Serialize(old)); } return fresh;
+            lock (writing) return Renew(file, history, name, logs);
+        }
+        static List<Failure> Renew(string file, string history, Func<string, Found> name, List<string> logs)
+        {
+            List<Failure> old = All(file), fresh = new List<Failure>(); DateTime since = DateTime.Now.AddDays(-60); bool wide = old.Exists(delegate(Failure f) { return f.Kind == "disk" && f.How == null; }), better = wide; if (!wide) foreach (Failure f in old) if (f.When.AddDays(-1) > since) since = f.When.AddDays(-1);
+            foreach (Failure f in Group(Read(since), name))
+            {
+                Failure was = old.Find(delegate(Failure o) { return o.Kind == f.Kind && Math.Abs((o.When - f.When).TotalSeconds) < 5; }); if (f.How == "ask" && old.FindAll(delegate(Failure o) { return o.How == "mine" && o.Code == f.Code; }).Count >= 2 && !old.Exists(delegate(Failure o) { return o.How == "fault" && o.Code == f.Code; })) f.How = "pulled"; // told twice, it is not asked again
+                if (was != null) { if (f.Kind == "disk" && was.How != "mine" && was.How != "fault" && was.How != f.How && (was.How == null || f.How != "lost")) { was.How = f.How; was.Title = f.Title; was.Text = f.Text; better = true; } continue; }
+                 Context(f, history); if (f.Before == null && logs != null && f.Kind != "disk") Older(f, logs); old.Add(f); if (!f.Out) fresh.Add(f); else better = true;
+            }
+            foreach (Failure f in old) if (f.Kind == "disk" && f.How == null) f.How = "lost";
+            if (fresh.Count > 0 || better || !File.Exists(file)) { old.Sort(delegate(Failure a, Failure b) { return b.When.CompareTo(a.When); }); if (old.Count > 400) old.RemoveRange(400, old.Count - 400); JavaScriptSerializer j = new JavaScriptSerializer(); Store.Write(file, j.Serialize(old)); } return fresh;
         }
         static void Older(Failure f, List<string> logs)
         {
@@ -221,7 +257,7 @@ namespace BoxBox
             if (stock >= 2) l.Add(Say(100, "bad", Lang.T("A placa de vídeo caiu ") + Times(stock) + Lang.T(" em 30 dias"), (blue > 0 ? Lang.T("Em ") + blue + Lang.T(" delas o computador inteiro parou com tela azul. ") : "") + Lang.T("Ela estava sem nenhum ajuste, então a causa vem de antes do Box Box: driver, energia ou a própria placa. ") + (week > 0 ? Lang.T("Comece reinstalando o driver da NVIDIA com a opção de instalação limpa. Se continuar, teste outra versão e procure a assistência.") : Lang.T("Não aconteceu nos últimos 7 dias."))));
             if (shifted > 0) l.Add(Say(98, "bad", Lang.T("A placa caiu ") + Times(shifted) + Lang.T(" com undervolt"), Lang.T("O Box Box baixa o valor a cada queda. Se repetir, deixe a placa no original.")));
             Dictionary<string, int> disks = new Dictionary<string, int>(), took = new Dictionary<string, int>(); foreach (Failure f in month) if (f.Kind == "disk" || f.Kind == "game" && f.Code == "c0000006") { string d = f.Kind == "disk" && f.Code != "" ? f.Code : ""; if (d == "" && f.Game != null && games.ContainsKey(f.Game) && games[f.Game].Path != null) d = games[f.Game].Path.Substring(0, 2); int n; disks.TryGetValue(d, out n); disks[d] = n + 1; if (f.Name != null) { took.TryGetValue(d, out n); took[d] = n + 1; } }
-            foreach (KeyValuePair<string, int> d in disks) if (d.Key != "" && d.Value >= 2) l.Add(Say(95, "bad", Lang.T("O disco ") + d.Key + Lang.T(" parou de responder ") + Times(d.Value) + Lang.T(" em 30 dias"), (took.ContainsKey(d.Key) ? Lang.T("Em ") + took[d.Key] + Lang.T(" delas um jogo fechou junto. ") : "") + Lang.T("Se não foi você tirando o cabo, troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante.")));
+            foreach (KeyValuePair<string, int> d in disks) if (d.Key != "" && d.Value >= 2) l.Add(Say(95, "bad", Lang.T("O disco ") + d.Key + Lang.T(" parou de responder ") + Times(d.Value) + Lang.T(" em 30 dias"), (took.ContainsKey(d.Key) ? Lang.T("Em ") + took[d.Key] + Lang.T(" delas um jogo fechou junto. ") : "") + Lang.T("As vezes em que ele foi tirado não entram nesta conta. Troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante.")));
             int black = month.FindAll(delegate(Failure f) { return f.Kind == "black"; }).Count; if (black >= 2) l.Add(Say(70, "warn", Lang.T("O computador apagou sem aviso ") + Times(black), Lang.T("O Windows não registrou o motivo. Vale lembrar se foi tela preta, bateria ou o botão segurado.")));
             foreach (string key in Keys(sessions))
             {

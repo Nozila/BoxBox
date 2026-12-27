@@ -4157,3 +4157,26 @@ Nada pedindo atenção agora	Nothing needs attention now
  coisas valem testar	 things worth testing
 Nenhuma tarefa marcada	No tasks scheduled
 A próxima é 	The next one is 
+Um disco	A drive
+ travou e se desconectou	 froze and disconnected
+O Windows mandou ele recomeçar antes de perder contato, e tirar o cabo não costuma deixar esse sinal. Pode ser o cabo, a porta USB ou a caixa do disco.	Windows told it to restart before losing contact, and pulling the cable doesn't usually leave that sign. It may be the cable, the USB port or the drive's enclosure.
+ se desconectou e voltou logo	 disconnected and came right back
+Ficou fora 	It was gone for 
+ s. Quem tira o cabo costuma demorar mais, então vale conferir o encaixe.	 s. Someone pulling the cable usually takes longer, so check how it is plugged in.
+ saiu com 	 left with 
+ aberto	 open
+Ele não travou antes. Se foi você que tirou, me diga e eu paro de contar.	It didn't freeze first. If you unplugged it, tell me and I'll stop counting it.
+Entendi, foi você.	Got it, that was you.
+Entendi, foi você. Tirei essa vez da conta de falhas.	Got it, that was you. I took that one off the failure count.
+Entendi, foi você. Tirei 	Got it, that was you. I took 
+ vezes da conta de falhas.	 times off the failure count.
+ Da próxima vez que o disco externo sair sem travar, eu já entendo que alguém tirou.	 Next time the external drive leaves without freezing, I'll know someone unplugged it.
+ Só deixei 1 vez como aviso, porque o disco travou antes de sair.	 I kept just 1 as a warning, because the drive froze before leaving.
+ Só deixei 	 I kept only 
+ vezes como aviso, porque o disco travou antes de sair.	 as warnings, because the drive froze before leaving.
+As vezes em que ele foi tirado não entram nesta conta. Troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante.	The times it was unplugged are not in this count. Change the cable, use another USB port directly on the computer and back up what matters.
+Fui eu que tirei	I unplugged it
+Não fui eu	It wasn't me
+O disco externo foi tirado 1 vez em 30 dias. Não conto como queda.	The external drive was unplugged once in 30 days. I don't count that as a failure.
+O disco externo foi tirado 	The external drive was unplugged 
+ vezes em 30 dias. Não conto como queda.	 times in 30 days. I don't count those as failures.
