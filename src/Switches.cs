@@ -117,7 +117,7 @@ namespace BoxBox
         static int Amount(string all) { Match m = Regex.Match(all, @" (\d{1,3})(?: por cento| %)? "); int n; return m.Success && int.TryParse(m.Groups[1].Value, out n) && n <= 100 ? n : Regex.IsMatch(all, " (?:no|ao) (?:maximo|talo) ") ? 100 : Regex.IsMatch(all, " (?:no|ao) minimo ") ? 5 : Regex.IsMatch(all, " (?:na|pela) metade ") ? 50 : -1; }
         /// Replaced by the tests, so that they do not touch the computer: what, value.
         internal static Func<string, int, int> Do = Real;
-        static int Real(string what, int v) { switch (what) { case "volume?": return Volume; case "volume": return Loud(v) ? 1 : 0; case "mute": return Mute(v == 1) ? 1 : 0; case "light?": return Light; case "light": return Lit(v) ? 1 : 0; case "wifi?": case "bluetooth?": bool? on = Air(what == "wifi?" ? kinds[0] : kinds[1]); return on == null ? -1 : on.Value ? 1 : 0; case "wifi": case "bluetooth": return Air(what == "wifi" ? kinds[0] : kinds[1], v == 1) ? 1 : 0; default: return 0; } }
+        static int Real(string what, int v) { switch (what) { case "volume?": return Volume; case "mute?": return Muted ? 1 : 0; case "volume": return Loud(v) ? 1 : 0; case "mute": return Mute(v == 1) ? 1 : 0; case "light?": return Light; case "light": return Lit(v) ? 1 : 0; case "wifi?": case "bluetooth?": bool? on = Air(what == "wifi?" ? kinds[0] : kinds[1]); return on == null ? -1 : on.Value ? 1 : 0; case "wifi": case "bluetooth": return Air(what == "wifi" ? kinds[0] : kinds[1], v == 1) ? 1 : 0; default: return 0; } }
         /// "volume em 30", "aumenta o brilho", "desliga o bluetooth", "usa o perfil Silêncio". all: the sentence in plain letters, with a space around.
         internal static Reply Answer(string all, Config c)
         {
