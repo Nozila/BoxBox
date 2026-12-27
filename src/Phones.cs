@@ -13,15 +13,15 @@ namespace Cerne
     /// One way of reaching the user away from the computer. To: the only conversation it answers; everything else is ignored.
     public sealed class Phone
     {
-        public string Id { get; set; } public string Token { get; set; } public string Bot { get; set; } public string BotId { get; set; } public string To { get; set; } public string User { get; set; } public string Who { get; set; } public bool On { get; set; } public string Trouble { get; set; } public string Code { get; set; } public string CodeTime { get; set; } public string Home { get; set; } public string Extra { get; set; } // Home: the server, where each one has its own; Extra: the second thing some of them ask for
-        public bool Paired { get { return !string.IsNullOrEmpty(To); } } public string Name { get { return Id == "telegram" ? "Telegram" : Id == "discord" ? "Discord" : Id == "ntfy" ? "ntfy" : Way.Get(Id) == null ? Id : Way.Get(Id).Title; } }
+        public string Id { get; set; } public string Token { get; set; } public string Bot { get; set; } public string BotId { get; set; } public string To { get; set; } public string User { get; set; } public string Who { get; set; } public bool On { get; set; } public string Trouble { get; set; } public string Code { get; set; } public string CodeTime { get; set; } public string Home { get; set; } public string Extra { get; set; } public string Show { get; set; } public string Step { get; set; } public string Ring { get; set; } // Show: what the phone has to photograph now; Step: what is being done to get there; Ring: the window asks for a test; // Home: the server, where each one has its own; Extra: the second thing some of them ask for
+        public bool Paired { get { return !string.IsNullOrEmpty(To); } } public string Name { get { return Id == "whatsapp" ? "WhatsApp" : Id == "telegram" ? "Telegram" : Id == "discord" ? "Discord" : Id == "ntfy" ? "ntfy" : Way.Get(Id) == null ? Id : Way.Get(Id).Title; } }
         /// The address that opens the conversation on the phone, with the code already inside where the service allows it.
         public string Link { get { return Id == "telegram" ? "https://t.me/" + Bot + (Paired || Code == null ? "" : "?start=" + Code) : Id == "discord" ? "https://discord.com/oauth2/authorize?client_id=" + BotId + "&scope=bot&permissions=0" : Id == "ntfy" ? "https://ntfy.sh/" + To : null; } }
-        internal string Mark { get { return On + "/" + Token + "/" + To + "/" + User + "/" + Code + "/" + Home + "/" + Extra; } }
+        internal string Mark { get { return Id == "whatsapp" ? On + "/" + Token + "/" + Extra : On + "/" + Token + "/" + To + "/" + User + "/" + Code + "/" + Home + "/" + Extra; } }
         public bool Waits(DateTime now) { return !Paired && Code != null && (now - Store.Time(CodeTime)).TotalMinutes < 15; }
         /// A code that nobody guesses, for the first message to prove that it comes from who is in front of this computer.
         internal static string Secret(int n) { const string a = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"; char[] c = new char[n]; byte[] b = new byte[1]; using (RandomNumberGenerator r = RandomNumberGenerator.Create()) for (int i = 0; i < n; ) { r.GetBytes(b); if (b[0] < 256 / a.Length * a.Length) c[i++] = a[b[0] % a.Length]; } return new string(c); }
-        public void Fresh(DateTime now) { Code = Secret(10); CodeTime = Store.Stamp(now); To = User = Who = null; }
+        public void Fresh(DateTime now) { Code = Secret(10); CodeTime = Store.Stamp(now); To = User = Who = null; if (Id == "whatsapp") { Show = Step = null; Extra = Secret(8); } }
     }
     public sealed class Phones
     {
@@ -47,9 +47,9 @@ namespace Cerne
     {
         protected readonly Phone P; protected readonly Mail M; protected readonly ManualResetEvent Off = new ManualResetEvent(false); internal readonly string Mark; volatile HttpWebRequest live; readonly Queue<Slip> box = new Queue<Slip>(); bool going;
         protected Courier(Phone p, Mail m) { P = p; M = m; Mark = p.Mark; } internal Phone Phone { get { return P; } } protected bool Over { get { return Off.WaitOne(0); } }
-        internal static Courier For(Phone p, Mail m) { return p.Id == "telegram" ? new Telegram_(p, m) : p.Id == "discord" ? (Courier)new Discord_(p, m) : p.Id == "slack" ? new Slack_(p, m) : p.Id == "teams" ? new Teams_(p, m) : p.Id == "matrix" ? new Matrix_(p, m) : p.Id == "mattermost" ? new Mattermost_(p, m) : p.Id == "zulip" ? new Zulip_(p, m) : p.Id == "mail" ? new Mail_(p, m) : (Courier)new Ntfy_(p, m); }
+        internal static Courier For(Phone p, Mail m) { return p.Id == "whatsapp" ? new Whats_(p, m) : p.Id == "telegram" ? (Courier)new Telegram_(p, m) : p.Id == "discord" ? (Courier)new Discord_(p, m) : p.Id == "slack" ? new Slack_(p, m) : p.Id == "teams" ? new Teams_(p, m) : p.Id == "matrix" ? new Matrix_(p, m) : p.Id == "mattermost" ? new Mattermost_(p, m) : p.Id == "zulip" ? new Zulip_(p, m) : p.Id == "mail" ? new Mail_(p, m) : (Courier)new Ntfy_(p, m); }
         /// Listens until it is told to stop.
-        protected abstract void Run(); protected abstract void Post(Slip s); public virtual void Typing() { } protected virtual bool Listens { get { return true; } }
+        protected abstract void Run(); protected abstract void Post(Slip s); public virtual void Typing() { } internal virtual string Welcome(string who) { return "Pronto, " + who + ". Este é o seu Box Box. Escreva como se falasse comigo no computador: peça um lembrete, pergunte como está a placa de vídeo ou o que tem para hoje. Só respondo a você."; } protected virtual bool Listens { get { return true; } }
         public void Start()
         {
             if (!Listens) return; Thread t = new Thread(delegate()
@@ -192,18 +192,20 @@ namespace Cerne
         /// Opens and closes what the settings ask for. Costs one look at a date when nothing changed.
         public void Look()
         {
-            DateTime t = Phones.Box.Stamp; if (t == seen) return; seen = t; Phones x = Phones.Box.Now; lock (on)
+            DateTime t = Phones.Box.Stamp; if (t == seen) return; bool first = seen == DateTime.MinValue.AddTicks(1); seen = t; Phones x = Phones.Box.Now; if (first) { Phone w = x.Get("whatsapp"); string key = w == null ? null : w.Token; ThreadPool.QueueUserWorkItem(delegate { Bridge.Sweep(key); }); } lock (on)
             {
                 foreach (string id in new List<string>(on.Keys)) { Phone p = x.Get(id); if (p == null || p.Mark != on[id].Mark || !p.On) { on[id].Dispose(); on.Remove(id); } } foreach (Phone p in x.All) if (p.On && !on.ContainsKey(p.Id) && (p.Paired || p.Waits(DateTime.Now))) { Courier c = Courier.For(p, this); on[p.Id] = c; c.Start(); }
+                foreach (Phone p in x.All) if (p.Ring != null) { string id = p.Id; Courier c; Phones.Set(id, delegate(Phone y) { y.Ring = null; }); if (on.TryGetValue(id, out c)) c.Say(new Slip { Text = Test }); }
                 if (panel != null && !x.Door.On) { panel.Dispose(); panel = null; } if (panel == null && x.Door.On && Desk != null) { Board b = new Board(this, Desk, near); if (!b.Open(x.Door.Port)) b.Dispose(); else { panel = b; if (b.Port != x.Door.Port) Phones.Box.Edit(delegate(Phones y) { y.Door.Port = b.Port; }); } } if (panel != null) panel.Look(x.Door);
             }
         }
         internal bool Hears { get { return Phones.Box.Now.Hear && Ai.Google; } }
         internal void Note(Phone p, string trouble) { Phone now = Phones.Box.Now.Get(p.Id); if (now != null && now.Trouble != trouble && now.Token == p.Token) Phones.Set(p.Id, delegate(Phone x) { x.Trouble = trouble; }); }
-        internal void Paired(Phone p, string to, string user, string who) { Phones.Set(p.Id, delegate(Phone x) { if (x.Code != p.Code) return; x.To = to; x.User = user; x.Who = who; x.Code = x.CodeTime = x.Trouble = null; }); Look(); Courier c; lock (on) on.TryGetValue(p.Id, out c); if (c != null) c.Say(new Slip { Text = "Pronto, " + who + ". Este é o seu Box Box. Escreva como se falasse comigo no computador: peça um lembrete, pergunte como está a placa de vídeo ou o que tem para hoje. Só respondo a você." }); }
+        internal void Paired(Phone p, string to, string user, string who) { Phones.Set(p.Id, delegate(Phone x) { if (x.Code != p.Code) return; x.To = to; x.User = user; x.Who = who; x.Code = x.CodeTime = x.Trouble = x.Show = x.Step = null; }); Look(); Courier c; lock (on) on.TryGetValue(p.Id, out c); if (c != null) c.Say(new Slip { Text = c.Welcome(who) }); }
         /// A notice of the computer, sent only when the settings say that the user wants it there now.
         public void Push(string text, Func<bool> asleep) { Look(); lock (on) { if (on.Count == 0) return; string how = Phones.Box.Now.Push; if (how == "never" || how != "always" && !away()) return; bool quiet = asleep(); foreach (Courier c in on.Values) if (c.Phone.Paired) c.Say(new Slip { Text = text, Quiet = quiet }); } }
 
+        internal const string Test = "Teste do Box Box. Se você está lendo isto, está tudo certo.";
         // ---- what the user sends
         void Later(Action a) { lock (work) { work.Enqueue(a); if (busy) return; busy = true; } ThreadPool.QueueUserWorkItem(delegate { while (true) { Action x; lock (work) { if (work.Count == 0) { busy = false; return; } x = work.Dequeue(); } try { x(); } catch (IOException) { } catch (UnauthorizedAccessException) { } } }); }
         bool Stale(Courier c, DateTime at, string text) { if ((DateTime.Now - at).TotalMinutes < 10) return false; if (Interlocked.Exchange(ref old, 1) == 0) c.Say(new Slip { Text = "Recebi isto enquanto o computador estava desligado, então não fiz: “" + (text.Length > 200 ? text.Substring(0, 200) + "…" : text) + "”. Se ainda quiser, mande de novo." }); return true; }

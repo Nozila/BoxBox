@@ -345,8 +345,10 @@ namespace Cerne
 
     static class Program
     {
-        [STAThread]
-        static int Main(string[] args)
+        [DllImport("kernel32", CharSet = CharSet.Unicode, EntryPoint = "GetModuleHandleW")] static extern IntPtr Loaded(string name); [DllImport("kernel32")] static extern IntPtr GetCurrentProcess(); [DllImport("kernel32")] static extern bool TerminateProcess(IntPtr p, int code);
+        /// The PDF reader of Windows breaks while it is being taken down on computers with no graphics card (d3d10warp, in the end of the process). When it was used, everything of ours is already closed here, so the process leaves without waiting for it.
+        [STAThread] static int Main(string[] args) { int code = Go(args); if (Loaded("Windows.Data.Pdf.dll") != IntPtr.Zero) TerminateProcess(GetCurrentProcess(), code); return code; }
+        static int Go(string[] args)
         {
             string mode = args.Length > 0 ? args[0] : "";
             if (mode == "--test" && args.Length >= 2) return RunTests(args[1], args.Length > 2 ? int.Parse(args[2]) : 0);

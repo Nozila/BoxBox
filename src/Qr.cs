@@ -4,16 +4,16 @@ using System.Text;
 
 namespace Cerne
 {
-    /// A QR code, made here so that a private address never goes to a site that draws them. Bytes, correction level M, up to 213 letters.
+    /// A QR code, made here so that a private address never goes to a site that draws them. Bytes, correction level M, up to 331 letters.
     static class Qr
     {
-        static readonly int[] All = { 26, 44, 70, 100, 134, 172, 196, 242, 292, 346 }, Fix = { 10, 16, 26, 18, 24, 16, 18, 22, 22, 26 }, Blocks = { 1, 1, 1, 2, 2, 4, 4, 4, 5, 5 };
-        static readonly int[][] Marks = { new int[0], new int[] { 6, 18 }, new int[] { 6, 22 }, new int[] { 6, 26 }, new int[] { 6, 30 }, new int[] { 6, 34 }, new int[] { 6, 22, 38 }, new int[] { 6, 24, 42 }, new int[] { 6, 26, 46 }, new int[] { 6, 28, 50 } };
+        static readonly int[] All = { 26, 44, 70, 100, 134, 172, 196, 242, 292, 346, 404, 466, 532 }, Fix = { 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22 }, Blocks = { 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9 };
+        static readonly int[][] Marks = { new int[0], new int[] { 6, 18 }, new int[] { 6, 22 }, new int[] { 6, 26 }, new int[] { 6, 30 }, new int[] { 6, 34 }, new int[] { 6, 22, 38 }, new int[] { 6, 24, 42 }, new int[] { 6, 26, 46 }, new int[] { 6, 28, 50 }, new int[] { 6, 30, 54 }, new int[] { 6, 32, 58 }, new int[] { 6, 34, 62 } };
 
         /// true is dark. null when the text is too long.
         public static bool[,] Make(string text)
         {
-            byte[] b = Encoding.UTF8.GetBytes(text); int v = 1; while (v <= 10 && b.Length + (v < 10 ? 2 : 3) > All[v - 1] - Fix[v - 1] * Blocks[v - 1]) v++; if (v > 10) return null; int room = All[v - 1] - Fix[v - 1] * Blocks[v - 1]; List<bool> bits = new List<bool>(); Action<int, int> put = delegate(int x, int n) { for (int i = n - 1; i >= 0; i--) bits.Add((x >> i & 1) != 0); }; put(4, 4); put(b.Length, v < 10 ? 8 : 16); foreach (byte x in b) put(x, 8); put(0, Math.Min(4, room * 8 - bits.Count)); while (bits.Count % 8 != 0) bits.Add(false); for (int i = 0; bits.Count < room * 8; i++) put(i % 2 == 0 ? 0xEC : 0x11, 8);
+            byte[] b = Encoding.UTF8.GetBytes(text); int v = 1; while (v <= 13 && b.Length + (v < 10 ? 2 : 3) > All[v - 1] - Fix[v - 1] * Blocks[v - 1]) v++; if (v > 13) return null; int room = All[v - 1] - Fix[v - 1] * Blocks[v - 1]; List<bool> bits = new List<bool>(); Action<int, int> put = delegate(int x, int n) { for (int i = n - 1; i >= 0; i--) bits.Add((x >> i & 1) != 0); }; put(4, 4); put(b.Length, v < 10 ? 8 : 16); foreach (byte x in b) put(x, 8); put(0, Math.Min(4, room * 8 - bits.Count)); while (bits.Count % 8 != 0) bits.Add(false); for (int i = 0; bits.Count < room * 8; i++) put(i % 2 == 0 ? 0xEC : 0x11, 8);
             byte[] data = new byte[room]; for (int i = 0; i < bits.Count; i++) if (bits[i]) data[i / 8] |= (byte)(128 >> i % 8); byte[] all = Weave(data, v); int size = v * 4 + 17; bool[,] best = null; int low = int.MaxValue; for (int mask = 0; mask < 8; mask++) { bool[,] m = Draw(all, v, size, mask); int p = Ugly(m, size); if (p < low) { low = p; best = m; } } return best;
         }
         /// The data in blocks, each one with its correction, all mixed so that a stain spoils a little of each.

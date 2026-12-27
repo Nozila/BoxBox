@@ -20,8 +20,8 @@ namespace Cerne
     /// so that nothing different from what was tested ever gets opened.
     public sealed class Parcel
     {
-        public string Id, Url, Print, Root, Proof; public long Bytes; public int Size { get { return (int)Math.Round(Bytes / 1048576.0); } }
-        static Parcel Make(string id, string url, long bytes, string print, string proof) { Parcel p = new Parcel(); p.Id = id; p.Url = url; p.Bytes = bytes; p.Print = print; p.Proof = proof; p.Root = Path.GetFileNameWithoutExtension(url); return p; }
+        public string Id, Url, Print, Root, Proof, Base; public long Bytes; public int Size { get { return (int)Math.Round(Bytes / 1048576.0); } }
+        internal static Parcel Make(string id, string url, long bytes, string print, string proof) { Parcel p = new Parcel(); p.Id = id; p.Url = url; p.Bytes = bytes; p.Print = print; p.Proof = proof; p.Root = Path.GetFileNameWithoutExtension(url); return p; }
         const string From = "https://alphacephei.com/vosk/models/vosk-model-small-";
         public static readonly Parcel[] All = {
             Make("motor", "https://github.com/alphacep/vosk-api/releases/download/v0.3.45/vosk-win64-0.3.45.zip", 14882445, "f1dcc9cca460630f81ea8f71794f69c80bed6556d2a4e6237b5785e1d2dff34b", "libvosk.dll"), Make("pt", From + "pt-0.3.zip", 32453112, "6e1ce909032e1afa7a88e68a3d628ecafff302bdf195befab308826c395e93b7", null),
@@ -30,7 +30,7 @@ namespace Cerne
         public static Parcel Get(string id) { return Array.Find(All, delegate(Parcel p) { return p.Id == id; }); }
         /// Where the pieces live. The tests point it somewhere else.
         public static string Home = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "voz");
-        string Folder { get { return Path.Combine(Home, Id); } }
+        string Place { get { return Base ?? Home; } } string Folder { get { return Path.Combine(Place, Id); } }
         /// The mark is only written after everything was checked and unpacked.
         public bool Here { get { return File.Exists(Path.Combine(Folder, "pronto.txt")) && (Proof == null || File.Exists(Path.Combine(Folder, Proof))); } }
         /// Everything needed to understand Portuguese is here.
@@ -40,9 +40,9 @@ namespace Cerne
         /// null when it worked; otherwise what went wrong. done: 0 to 1; stop: answers true when the user gave up.
         public string Fetch(Action<double> done, Func<bool> stop)
         {
-            string zip = Path.Combine(Home, Id + ".baixando"); try
+            string zip = Path.Combine(Place, Id + ".baixando"); try
             {
-                Directory.CreateDirectory(Home); DriveInfo disk = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Home))); if (disk.AvailableFreeSpace < Bytes * 5) return "Falta espaço no disco: preciso de " + Bytes * 5 / 1048576 + " MB livres.";
+                Directory.CreateDirectory(Place); DriveInfo disk = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Place))); if (disk.AvailableFreeSpace < Bytes * 5) return "Falta espaço no disco: preciso de " + Bytes * 5 / 1048576 + " MB livres.";
                 ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Url); q.UserAgent = "Mozilla/5.0"; q.Timeout = 20000; q.ReadWriteTimeout = 30000; long got = 0; using (HttpWebResponse r = (HttpWebResponse)q.GetResponse())
                 {
                     if (r.ResponseUri.Scheme != "https") return "O site respondeu por um caminho sem proteção. Não baixei."; using (Stream s = r.GetResponseStream()) using (FileStream f = File.Create(zip)) { byte[] b = new byte[131072]; int n; while ((n = s.Read(b, 0, b.Length)) > 0) { if (stop != null && stop()) return "Cancelado."; got += n; if (got > Bytes) return "O arquivo do site mudou. Não vou usar um que não conferi."; f.Write(b, 0, n); if (done != null) done((double)got / Bytes); } }
@@ -56,7 +56,7 @@ namespace Cerne
         /// Checks the fingerprint and unpacks, refusing anything that tries to leave the folder.
         internal string Open(string zip)
         {
-            if (Hash(zip, Print.Length == 64) != Print) return "O arquivo não é o que eu conferi. Apaguei sem abrir."; string temp = Path.Combine(Home, Id + "-novo"); if (Directory.Exists(temp)) Directory.Delete(temp, true); Directory.CreateDirectory(temp); string top = Path.GetFullPath(temp) + "\\"; long all = 0; using (ZipArchive z = ZipFile.OpenRead(zip)) foreach (ZipArchiveEntry e in z.Entries)
+            if (Hash(zip, Print.Length == 64) != Print) return "O arquivo não é o que eu conferi. Apaguei sem abrir."; string temp = Path.Combine(Place, Id + "-novo"); if (Directory.Exists(temp)) Directory.Delete(temp, true); Directory.CreateDirectory(temp); string top = Path.GetFullPath(temp) + "\\"; long all = 0; using (ZipArchive z = ZipFile.OpenRead(zip)) foreach (ZipArchiveEntry e in z.Entries)
             {
                 string name = e.FullName.Replace('/', '\\'); if (name.StartsWith(Root + "\\")) name = name.Substring(Root.Length + 1); if (name == "" || name.EndsWith("\\")) continue; string to = Path.GetFullPath(Path.Combine(temp, name)); all += e.Length; if (!to.StartsWith(top, StringComparison.OrdinalIgnoreCase) || all > 800L << 20) { Directory.Delete(temp, true); return "O arquivo tem algo fora do lugar. Apaguei sem usar."; } Directory.CreateDirectory(Path.GetDirectoryName(to)); e.ExtractToFile(to, true);
             }
