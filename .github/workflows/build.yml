@@ -27,6 +27,7 @@ jobs:
         shell: powershell
         run: |
           $p = Start-Process .\BoxBox.exe -ArgumentList '--test','relatorio.txt' -PassThru -Wait
+          Get-Content relatorio.txt -Encoding UTF8 | Where-Object { $_ -match '^FALHA' }
           Get-Content relatorio.txt -Encoding UTF8 -Tail 1
           "Tudo junto: saiu com $($p.ExitCode)"
           if ($p.ExitCode) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', '.NET Runtime' } -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } }
