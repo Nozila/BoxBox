@@ -20,9 +20,12 @@ namespace Cerne
         [DllImport("user32")] static extern bool ShowWindow(IntPtr h, int how); [DllImport("user32")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint f);
         [DllImport("user32")] static extern bool RegisterHotKey(IntPtr h, int id, uint with, uint key); [DllImport("user32")] static extern bool UnregisterHotKey(IntPtr h, int id);
         public const int Styles = 0x80000 | 0x80 | 0x8000000 | 0x8 | 0x20; // layered, no taskbar button, never takes the focus, on top, clicks go through
-        readonly SynchronizationContext ui; readonly Action next, test, hide; readonly object gate = new object(); Config config; Stats stats; int game; bool visible, disposed;
+        readonly SynchronizationContext ui; readonly Action next, test, hide; readonly object gate = new object(); Config config; Stats stats; int game; bool visible, disposed; readonly Grip grip = new Grip(); int heldX = -1, heldY, wasX, wasY; Rectangle last, room; public Action<int, int> Placed;
         public bool Visible { get { return visible; } }
-        public Overlay(Action onNext, Action onTest, Action onHide) { ui = SynchronizationContext.Current; next = onNext; test = onTest; hide = onHide; CreateParams p = new CreateParams(); p.Caption = "Box Box sobre o jogo"; p.Style = unchecked((int)0x80000000); p.ExStyle = Styles; CreateHandle(p); }
+        public Overlay(Action onNext, Action onTest, Action onHide) { ui = SynchronizationContext.Current; next = onNext; test = onTest; hide = onHide; CreateParams p = new CreateParams(); p.Caption = "Box Box sobre o jogo"; p.Style = unchecked((int)0x80000000); p.ExStyle = Styles; CreateHandle(p); grip.Moved = Carry; }
+        /// Follows the hand at once, without drawing the panel again. The new place is kept when it is let go.
+        void Carry(int x, int y, bool done) { Config c; lock (gate) c = config; if (c == null) return; if (heldX < 0) { wasX = c.Hud.X; wasY = c.Hud.Y; } heldX = x; heldY = y; int gap = (int)(c.Hud.Edge * scale); last.Location = new Point(room.X + gap + (room.Width - 2 * gap - last.Width) * x / 100, room.Y + gap + (room.Height - 2 * gap - last.Height) * y / 100); SetWindowPos(Handle, new IntPtr(-1), last.X, last.Y, 0, 0, 0x11); grip.Carried(last.Location); if (done && Placed != null) Placed(x, y); }
+        float scale = 1;
         /// From the monitor's thread, after each reading.
         public void Tick(Config c, Stats s, int process) { lock (gate) { config = c; stats = s; game = process; } if (visible || Wanted(c, s)) ui.Post(delegate { Check(true); }, null); }
         static bool Wanted(Config c, Stats s) { return s != null && s.Game != null && (c.Overlay > 0 || s.Test > 0); }
@@ -37,14 +40,17 @@ namespace Cerne
         public void Check(bool fresh)
         {
             if (disposed) return; Config c; Stats s; int g, id; lock (gate) { c = config; s = stats; g = game; } IntPtr w = GetForegroundWindow(); Box b = new Box(); GetWindowThreadProcessId(w, out id); bool on = c != null && Wanted(c, s) && g != 0 && id == g && GetWindowRect(w, out b);
-            if (!on) { if (visible) { visible = false; ShowWindow(Handle, 0); } return; } if (visible && !fresh) return; string now = c.Overlay + "," + s.Test + s.Say + s.Spoken; if (visible && s.Test == 0 && now == dress && c.Hud.Every > 1 && unchecked(Environment.TickCount - drawn) < c.Hud.Every * 1000 - 300) return; dress = now; drawn = Environment.TickCount;
+            if (!on) { if (visible) { visible = false; ShowWindow(Handle, 0); } grip.Stop(); heldX = -1; return; } if (grip.Holding) return; if (visible && !fresh) return; string now = c.Overlay + "," + s.Test + s.Say + s.Spoken; if (visible && s.Test == 0 && now == dress && c.Hud.Every > 1 && unchecked(Environment.TickCount - drawn) < c.Hud.Every * 1000 - 300) return; dress = now; drawn = Environment.TickCount;
             Rectangle screen = Screen.FromHandle(w).Bounds, area = Rectangle.Intersect(screen, Rectangle.FromLTRB(b.L, b.T, b.R, b.B)); if (area.Width < 300 || area.Height < 200) return; float k = Math.Max(.8f, screen.Height / 1080f);
-            using (Bitmap p = Draw(c, s, k)) { Strip.Put(Handle, p, Place(c.Hud, area, p.Size, k)); }
+            if (heldX >= 0 && (c.Hud.X != wasX || c.Hud.Y != wasY)) heldX = -1; // the settings already have the place it was dropped at
+            using (Bitmap p = Draw(c, s, k)) { room = area; scale = k; last = heldX < 0 ? Place(c.Hud, area, p.Size, k) : Place(heldX, heldY, c.Hud.Edge, area, p.Size, k); Strip.Put(Handle, p, last); }
             if (!visible) { visible = true; ShowWindow(Handle, 8); } SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13);
+            if (c.Hud.Grip) grip.Follow(last, area, (int)(c.Hud.Edge * k), k, Palette.Get(c.Palette).Dark.Accent); else grip.Stop();
         }
-        internal static Rectangle Place(Hud h, Rectangle area, Size p, float k) { int gap = (int)(h.Edge * k); return new Rectangle(area.X + gap + (area.Width - 2 * gap - p.Width) * h.X / 100, area.Y + gap + (area.Height - 2 * gap - p.Height) * h.Y / 100, p.Width, p.Height); }
+        internal static Rectangle Place(Hud h, Rectangle area, Size p, float k) { return Place(h.X, h.Y, h.Edge, area, p, k); }
+        static Rectangle Place(int x, int y, int edge, Rectangle area, Size p, float k) { int gap = (int)(edge * k); return new Rectangle(area.X + gap + (area.Width - 2 * gap - p.Width) * x / 100, area.Y + gap + (area.Height - 2 * gap - p.Height) * y / 100, p.Width, p.Height); }
         protected override void WndProc(ref Message m) { if (m.Msg == 0x312) { int k = m.WParam.ToInt32(); if (k == 1) next(); else if (k == 2) test(); else hide(); return; } if (m.Msg == 0x21) { m.Result = new IntPtr(3); return; } if (m.Msg == 0x84) { m.Result = new IntPtr(-1); return; } base.WndProc(ref m); }
-        public void Dispose() { if (disposed) return; Listen(false, null); disposed = true; DestroyHandle(); }
+        public void Dispose() { if (disposed) return; Listen(false, null); disposed = true; grip.Dispose(); DestroyHandle(); }
 
         static readonly CultureInfo Br = new CultureInfo("pt-BR"); static Color Of(uint c) { return Color.FromArgb((int)(0xFF000000 | c)); }
         static string N(double v, string f) { return v.ToString(f, Br); }

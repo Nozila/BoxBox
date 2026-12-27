@@ -376,7 +376,8 @@
         <Border x:Name="Slide" HorizontalAlignment="Left" Width="0" CornerRadius="19" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"><Border.RenderTransform><TranslateTransform x:Name="SlideAt"/></Border.RenderTransform></Border>
         <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" Padding="0" ItemContainerStyle="{StaticResource Tab}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Seções"><ListBox.Template><ControlTemplate TargetType="ListBox"><StackPanel Orientation="Horizontal" IsItemsHost="True"/></ControlTemplate></ListBox.Template>
         </ListBox></Grid></c:Glass>
-      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,122,0"><Ellipse x:Name="StatusDot" Width="8" Height="8" Margin="0,1,8,0"/><TextBlock x:Name="StatusTitle" FontWeight="SemiBold" FontSize="13" MaxWidth="170" TextTrimming="CharacterEllipsis"/></StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,160,0"><Ellipse x:Name="StatusDot" Width="8" Height="8" Margin="0,1,8,0"/><TextBlock x:Name="StatusTitle" FontWeight="SemiBold" FontSize="13" MaxWidth="150" TextTrimming="CharacterEllipsis"/></StackPanel>
+      <Button x:Name="ColorsButton" Grid.Column="2" Style="{StaticResource Round}" FontSize="14" Content="&#xE790;" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,118,0" ToolTip="O que cada cor quer dizer" AutomationProperties.Name="O que cada cor quer dizer"/>
       <StackPanel x:Name="Lights" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0" Background="Transparent">
         <Button x:Name="MinButton" Style="{StaticResource Light}" Background="#FEBC2E" Tag="M5.5,9 L12.5,9" ToolTip="Minimizar" AutomationProperties.Name="Minimizar"/>
         <Button x:Name="MaxButton" Style="{StaticResource Light}" Background="#28C840" Tag="M9.2,5.6 L12.4,5.6 L12.4,8.8 M8.8,12.4 L5.6,12.4 L5.6,9.2" ToolTip="Ampliar" AutomationProperties.Name="Ampliar"/>
@@ -384,6 +385,7 @@
       </StackPanel>
     </Grid>
     <ListBox x:Name="Sub" ItemContainerStyle="{StaticResource Under}" Background="Transparent" BorderThickness="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,75,0,0" Visibility="Collapsed" AutomationProperties.Name="Páginas desta seção"><ListBox.Template><ControlTemplate TargetType="ListBox"><c:Rail Orientation="Horizontal" IsItemsHost="True" Ink="{DynamicResource Accent}" Line="3" Inset="14"/></ControlTemplate></ListBox.Template></ListBox>
+    <Grid x:Name="LegendAt" Visibility="Collapsed"/>
     <Border Style="{StaticResource Card}" x:Name="Notice" VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="680" Padding="18,12" Margin="40,0,40,24" Visibility="Collapsed"><Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="8" Direction="270" Opacity=".35"/></Border.Effect><TextBlock x:Name="NoticeText" TextWrapping="Wrap"/></Border>
   </Grid>
 </Window>

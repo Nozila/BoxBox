@@ -15,11 +15,11 @@ namespace Cerne
         public List<string> Pieces { get; set; }                       // own panel: what it shows, in order
         public int Every { get; set; }                                 // seconds between two pictures
         public int CpuWarn { get; set; } public int GpuWarn { get; set; } public int FpsWarn { get; set; } // from where the number changes color, 0 = automatic (no color for the frame rate)
-        public bool Tips { get; set; }                                 // the assistant may speak
+        public bool Tips { get; set; } public bool Grip { get; set; }  // the assistant may speak; a corner to drag the panel shows up over the game with the mouse
         public int KeyNext { get; set; } public int KeyHide { get; set; } public int KeyTest { get; set; } // shortcut: modifiers * 256 + key, 0 = none
         public const int Own = 4; public static readonly string[] Levels = { "Desligado", "FPS", "Inteligente", "Completo", "Meu painel" };
         public static readonly string[][] Starts = { new string[] { "fps", "low" }, new string[] { "fps", "low", "graph", "cput", "cpuu", "gput", "gpuu", "vram", "ram", "tip" }, new string[] { "fps", "low", "frame", "worst", "stutter", "graph", "cput", "cpuu", "cpum", "cpuw", "cpuf", "cores", "gput", "gpuu", "gpum", "gpuw", "gpuf", "vram", "ram", "side", "played", "clock", "tip" } };
-        public Hud() { Edge = 18; Scale = 100; Back = 92; Round = 18; Text = Accent = Cpu = Gpu = ""; Bars = Face = Tips = true; Every = 1; KeyNext = 0x678; KeyTest = 0x679; Pieces = new List<string>(Starts[1]); }
+        public Hud() { Edge = 18; Scale = 100; Back = 92; Round = 18; Text = Accent = Cpu = Gpu = ""; Bars = Face = Tips = Grip = true; Every = 1; KeyNext = 0x678; KeyTest = 0x679; Pieces = new List<string>(Starts[1]); }
         static int Within(int v, int a, int b) { return Math.Max(a, Math.Min(b, v)); }
         static string Color(string s) { Rgb c; return Rgb.TryHex(s, out c) ? c.Hex() : ""; }
         static int Key(int k) { int key = k & 255, with = k >> 8; return key < 8 || with < 1 || with > 15 || with == 4 ? 0 : k; } // a key on its own, or with Shift only, would be taken from every other program

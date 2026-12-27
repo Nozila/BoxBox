@@ -87,7 +87,7 @@ namespace Cerne
             ListBox versus = Get<ListBox>("VersusList"); versus.SelectionChanged += delegate { ListBoxItem i = versus.SelectedItem as ListBoxItem; if (loading || i == null) return; other = i.Tag as Test; Window.Dispatcher.BeginInvoke(new Action(delegate { FillTests(); TestDetail(); })); };
             ListBox tests = Get<ListBox>("TestList"); tests.SelectionChanged += delegate { ListBoxItem i = tests.SelectedItem as ListBoxItem; if (loading || i == null) return; chosen = (Test)i.Tag; if (other == chosen || other != null && other.Key != chosen.Key) other = null; FillTests(); TestDetail(); Get<ScrollViewer>("TestScroll").ScrollToTop(); };
             Get<Button>("DropTest").Click += delegate { if (chosen == null || chosen.File == null) return; if (sure != chosen.File) { sure = chosen.File; Get<Button>("DropTest").Content = "Apagar mesmo?"; return; } try { File.Delete(chosen.File); book.Tests.Remove(chosen); } catch (IOException) { } catch (UnauthorizedAccessException) { } chosen = null; shownTests = null; ShowTests(); };
-            WirePlan(); WireDials(); WireHud(); WireAssist(); WireLinks(); WireBlanks(); WireElsewhere();
+            WirePlan(); WireDials(); WireHud(); WireAssist(); WireLinks(); WireBlanks(); WireElsewhere(); WireLegend();
         }
 
         /// A recording that never happened, only for the pictures and the tests.
