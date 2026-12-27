@@ -47,7 +47,7 @@ namespace BoxBox
             {
                 case "next": if (s.Step + 1 >= r.Steps.Count) return Lang.T("Esse era o último passo. Diga \"terminei a receita\" para encerrar."); s.Step++; return Step(r, s.Step); case "back": if (s.Step > 0) s.Step--; return Step(r, s.Step); case "repeat": return Step(r, s.Step);
                 case "needs": return r.Needs.Count == 0 ? Lang.T("Esta receita não tem lista de ingredientes.") : Lang.T("Vai ") + Talk.List(r.Needs.ConvertAll<string>(Talk.Lower)) + "."; case "much": List<string> a = r.About(text); return a.Count == 0 ? Lang.T("Não achei isso nos ingredientes.") : Talk.Upper(Talk.List(a.ConvertAll<string>(Talk.Lower))) + ".";
-                case "timer": int w = Recipe.Wait(r.Steps[s.Step]); if (w == 0) return Lang.T("Este passo não fala em tempo. Diga, por exemplo: timer de 10 minutos."); d.Ring("timer", r.Title + Lang.T(", passo ") + (s.Step + 1), now.AddSeconds(w)); return Lang.T("Timer de ") + Clock.Say(w) + Lang.T(" correndo. Toca às ") + now.AddSeconds(w).ToString("H:mm") + ".";
+                case "timer": int w = Recipe.Wait(r.Steps[s.Step]); if (w == 0) return Lang.T("Este passo não fala em tempo. Diga, por exemplo: timer de 10 minutos."); d.Ring("timer", r.Title + Lang.T(", passo ") + (s.Step + 1), now.AddSeconds(w)); return Lang.T("Timer de ") + Clock.Say(w) + Lang.T(" correndo. Toca às ") + Clock.Hour(now.AddSeconds(w)) + ".";
                 case "end": d.Stove = null; return Lang.T("Receita encerrada. Bom apetite!");
             }
             if (!int.TryParse(command, out n)) return null; if (n > r.Steps.Count) return Lang.T("A receita vai até o passo ") + r.Steps.Count + "."; s.Step = n - 1; return Step(r, s.Step);
