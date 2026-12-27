@@ -4059,3 +4059,24 @@ Agora nada está usando a placa. Se havia um pico, já passou, e eu não vi de q
 Nenhum programa seu está pesando no processador agora.	None of your programs is weighing on the processor right now.
 Quem mais usa o processador agora: 	Using the processor the most right now: 
  Quem usa a placa: 	 Using the graphics card: 
+Paradas agora	Stopped now
+Faltam umas 	About 
+ horas de jogo sem queda para eu dizer que a placa ficou boa.	 more hours of play without a failure and I can say the graphics card is fine.
+Computador parou	Computer stopped
+Driver de vídeo caiu	Graphics driver failed
+Disco sumiu	Drive disappeared
+Jogo fechou sozinho	Game closed by itself
+Trabalho	Work
+Viagem	Travel
+como está o computador?	how is the computer?
+timer de 10 minutos	10 minute timer
+do tempo no limite do processador	of the time limited by the processor
+do tempo no limite da placa	of the time limited by the graphics card
+sem leitura	no reading
+Explicar: 	Explain: 
+Menos	Less
+Mais	More
+Ganho, risco e volta	Gain, risk and undo
+Quedas nos últimos 30 dias	Failures in the last 30 days
+Com um jogo aberto, sempre Desempenho	With a game open, always Performance
+O modo do próprio Windows	The mode of Windows itself

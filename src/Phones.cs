@@ -60,7 +60,7 @@ namespace BoxBox
         /// Leaves the message in the box; what does not go now is tried again for a while.
         public void Say(Slip s)
         {
-            lock (box) { box.Enqueue(s); if (going) return; going = true; } ThreadPool.QueueUserWorkItem(delegate { int bad = 0; while (true) { Slip x; lock (box) { if (box.Count == 0 || Over) { going = false; return; } x = box.Peek(); } double wait = 0; try { double late = (DateTime.Now - x.At).TotalMinutes; if (late > 5 && bad > 0) { x.Text = Lang.T("(das ") + x.At.ToString("HH:mm") + ") " + x.Text; x.At = DateTime.Now; } Post(x); bad = 0; } catch (PhoneError e) { bad++; if (e.Final) M.Note(P, e.Message); else if (bad < 9) wait = e.Wait > 0 ? e.Wait : 2 << bad; } if (wait > 0) { Off.WaitOne((int)(Math.Min(900, wait) * 1000)); continue; } bad = 0; lock (box) box.Dequeue(); } });
+            lock (box) { box.Enqueue(s); if (going) return; going = true; } ThreadPool.QueueUserWorkItem(delegate { int bad = 0; while (true) { Slip x; lock (box) { if (box.Count == 0 || Over) { going = false; return; } x = box.Peek(); } double wait = 0; try { double late = (DateTime.Now - x.At).TotalMinutes; if (late > 5 && bad > 0) { x.Text = Lang.T("(das ") + Clock.Hour(x.At) + ") " + x.Text; x.At = DateTime.Now; } Post(x); bad = 0; } catch (PhoneError e) { bad++; if (e.Final) M.Note(P, e.Message); else if (bad < 9) wait = e.Wait > 0 ? e.Wait : 2 << bad; } if (wait > 0) { Off.WaitOne((int)(Math.Min(900, wait) * 1000)); continue; } bad = 0; lock (box) box.Dequeue(); } });
         }
         /// Now, on this thread, to know whether it arrived.
         internal void Now(Slip s) { Post(s); }

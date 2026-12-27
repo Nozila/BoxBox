@@ -80,7 +80,7 @@ namespace BoxBox
             {
                 string id = Here; Topic now = Topic.Get(diary, id); ContextMenu m = new ContextMenu(); Action<string, string, bool, Action> row = delegate(string glyph, string text, bool can, Action go) { MenuItem i = new MenuItem(); i.Tag = glyph; i.Header = text; i.IsEnabled = can; i.Click += delegate { go(); }; m.Items.Add(i); };
                 row("\uE8AC", Lang.T("Mudar o nome"), now != null, delegate { name.Text = now.Name; name.Visibility = Visibility.Visible; Get<TextBlock>("TalkTitle").Visibility = Visibility.Collapsed; name.Focus(); name.SelectAll(); }); Topic near = Recent(4).Find(delegate(Topic t) { return t.Id != id; }); if (now != null && near != null) row("\uE71B", Lang.T("Juntar com “") + near.Name + "”", true, delegate { Keep(delegate(Diary d) { Topic.Merge(d, id, near.Id); }); GoTalk(near.Id); });
-                row("\uE74D", Lang.T("Apagar esta conversa"), id != Topic.New, delegate { Keep(delegate(Diary d) { Topic.Erase(d, id, example ? null : Folder); }); Papers.Forget(); open_ = null; pastOf = null; TalkPage_(); }); m.PlacementTarget = more; m.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; m.IsOpen = true;
+                m.Items.Add(new Separator()); row("\uE74D", Lang.T("Apagar esta conversa"), id != Topic.New, delegate { Keep(delegate(Diary d) { Topic.Erase(d, id, example ? null : Folder); }); Papers.Forget(); open_ = null; pastOf = null; TalkPage_(); }); m.PlacementTarget = more; m.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; m.IsOpen = true;
             };
         }
         void GoTalk(string id) { open_ = id; openAt = Moment_; TalkPage_(); Get<TextBox>("Ask").Focus(); }

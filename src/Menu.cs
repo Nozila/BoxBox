@@ -13,7 +13,7 @@ namespace BoxBox
     public sealed class QuickMenu : System.Windows.Forms.Form
     {
         /// Something that can be clicked. Glyph null = no icon; Page = opens a list inside the menu.
-        public sealed class Item { public string Id, Name, State, Glyph; public bool On, Tile, Check, Enabled = true, More; public Action Do; public string Page; internal Rectangle At; }
+        public sealed class Item { public string Id, Name, State, Glyph; public bool On, Tile, Check, Enabled = true, More; public Action Do; public string Page; public string[] Colors; internal Rectangle At; }
         [DllImport("dwmapi")] static extern int DwmSetWindowAttribute(IntPtr w, int a, ref int v, int size); [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr w);
         const int Wide = 332; readonly Func<Config> config; readonly Func<Stats> stats; readonly Func<string, List<Item>> build; string page = "main"; List<Item> items = new List<Item>(); int hot = -1, top; bool light, keyed; float k = 1; Config c; Stats s; readonly Timer live = new Timer();
         public QuickMenu(Func<Config> cfg, Func<Stats> st, Func<string, List<Item>> make)
@@ -37,7 +37,7 @@ namespace BoxBox
         /// Places everything and answers how tall the menu is, in real pixels.
         int Lay()
         {
-            float y = page == "main" ? 86 : 10; int column = 0; const int pad = 12; float half = (Wide - 2 * pad - 8) / 2f; foreach (Item i in items) { if (i.Tile) { i.At = Px(pad + column * (half + 8), y, half, 56); if (++column == 2) { column = 0; y += 64; } } else { if (column == 1) { column = 0; y += 64; } if (i.Glyph == "-") { i.At = Px(pad + 4, y + 6, Wide - 2 * pad - 8, 1); y += 13; continue; } int tall = items.Count > 12 && page != "main" ? 31 : 36; i.At = Px(pad, y, Wide - 2 * pad, tall); y += tall + 1; } } if (column == 1) y += 64; top = (int)(y * k); return (int)((y + 11) * k);
+            float y = page == "main" ? 86 : 10; int column = 0; const int pad = 12; float half = (Wide - 2 * pad - 8) / 2f; foreach (Item i in items) { if (i.Tile) { i.At = Px(pad + column * (half + 8), y, half, 56); if (++column == 2) { column = 0; y += 64; } } else { if (column == 1) { column = 0; y += 64; } if (i.Glyph == "-") { i.At = Px(pad + 4, y + 6, Wide - 2 * pad - 8, 1); y += 13; continue; } int tall = i.Page == "main" ? 38 : items.Count > 14 && page != "main" ? 32 : 36; i.At = Px(pad, y, Wide - 2 * pad, tall); y += tall + 1; } } if (column == 1) y += 64; top = (int)(y * k); return (int)((y + 11) * k);
         }
         Rectangle Px(float x, float y, float w, float h) { return new Rectangle((int)(x * k), (int)(y * k), (int)(w * k), (int)(h * k)); }
         internal Bitmap Picture(string to, bool day, float scale) { light = day; k = scale; page = to; c = config(); s = stats(); items = build(to); int h = Lay(); Bitmap b = new Bitmap((int)(Wide * k), h); using (Graphics g = Graphics.FromImage(b)) Draw(g, b.Size); return b; }
@@ -65,7 +65,8 @@ namespace BoxBox
                         }
                         else
                         {
-                            if (on) using (GraphicsPath p = Strip.Round(r, 9 * k)) using (SolidBrush b = new SolidBrush(over)) g.FillPath(b, p); float x = r.X + 12 * k; if (i.Glyph != null) { g.DrawString(i.Glyph, icon, name, new RectangleF(x - 2 * k, r.Y + 1.6f * k, 20 * k, r.Height), center); x += 30 * k; } using (StringFormat row = new StringFormat(f)) { row.LineAlignment = StringAlignment.Center; g.DrawString(i.Name, i.Page == "main" ? mid : plain, name, new RectangleF(x, r.Y, r.Right - x - 34 * k, r.Height), row); if (i.State != null) { row.Alignment = StringAlignment.Far; g.DrawString(i.State, small, under, new RectangleF(x, r.Y, r.Right - x - 12 * k, r.Height), row); } }
+                            if (on) using (GraphicsPath p = Strip.Round(r, 9 * k)) using (SolidBrush b = new SolidBrush(over)) g.FillPath(b, p); float x = r.X + 12 * k; if (i.Colors != null) x += 28 * k; if (i.Glyph != null) { g.DrawString(i.Glyph, icon, name, new RectangleF(x - 2 * k, r.Y + 1.6f * k, 20 * k, r.Height), center); x += 30 * k; } using (StringFormat row = new StringFormat(f)) { row.LineAlignment = StringAlignment.Center; g.DrawString(i.Name, i.Page == "main" ? mid : plain, name, new RectangleF(x, r.Y, r.Right - x - 34 * k, r.Height), row); if (i.State != null) { row.Alignment = StringAlignment.Far; g.DrawString(i.State, small, under, new RectangleF(x, r.Y, r.Right - x - 12 * k, r.Height), row); } }
+                            if (i.Colors != null) Swatch(g, new RectangleF(r.X + 12 * k, r.Y + r.Height / 2 - 8 * k, 16 * k, 16 * k), i.Colors);
                             if (i.Check) g.DrawString("\uE73E", tick, name, new RectangleF(r.Right - 30 * k, r.Y + 1.2f * k, 20 * k, r.Height), center);
                         }
                         if (keyed && n == hot) using (Pen ring = new Pen(text, 1.6f * k)) using (GraphicsPath p = Strip.Round(RectangleF.Inflate(r, -1, -1), (i.Tile ? 12 : 9) * k)) g.DrawPath(ring, p);
@@ -74,6 +75,9 @@ namespace BoxBox
                 using (Pen edge = new Pen(light ? Color.FromArgb(28, 0, 0, 0) : Color.FromArgb(36, 255, 255, 255))) g.DrawRectangle(edge, 0, 0, size.Width - 1, size.Height - 1);
             }
         }
+        static readonly string[] Rainbow = { "#FF3B30", "#FFCC00", "#34C759", "#32ADE6", "#AF52DE" };
+        /// The colors of a light, as slices of a small disc.
+        static void Swatch(Graphics g, RectangleF r, string[] colors) { float each = 360f / colors.Length; for (int i = 0; i < colors.Length; i++) using (SolidBrush b = new SolidBrush(ColorTranslator.FromHtml(colors[i]))) { if (colors.Length == 1) g.FillEllipse(b, r); else g.FillPie(b, r.X, r.Y, r.Width, r.Height, -90 + i * each, each); } }
         static readonly string Glyphs = Fluent() ? "Segoe Fluent Icons" : "Segoe MDL2 Assets"; static bool Fluent() { using (Font f = new Font("Segoe Fluent Icons", 12, GraphicsUnit.Pixel)) return f.Name == "Segoe Fluent Icons"; }
 
         int At(Point p) { for (int i = 0; i < items.Count; i++) if (items[i].Glyph != "-" && items[i].At.Contains(p)) return i; return -1; }
@@ -107,7 +111,7 @@ namespace BoxBox
             else if (page == "fans") { string[] n = { Lang.T("Automático"), Lang.T("Máximo só no jogo"), Lang.T("Máximo sempre") }; for (int i = 0; i < 3; i++) { int m = i; pick(n[i], c.FanMode == i, delegate(Config x) { x.FanMode = m; }); } }
             else if (page == "overlay") { for (int i = 0; i < Hud.Levels.Length; i++) { int m = i; pick(Hud.Levels[i], c.Overlay == i, delegate(Config x) { x.Overlay = m; }); } rule(); row("\uE771", Lang.T("Personalizar"), null, delegate { go("hud"); }); }
             else if (page == "presets") foreach (Preset x in c.Presets) { string n = x.Name; pick(n, x.Same(c), delegate(Config y) { Preset p = Preset.Find(y, n); if (p != null) p.Use(y); }); } else if (page == "charge") foreach (int v in new int[] { 60, 70, 80, 90, 0 }) { int m = v; pick(v == 0 ? Lang.T("100%, sem limite") : v + "%", s.Charge == v, delegate(Config x) { x.Charge = m; }); }
-            else { pick(Lang.T("Apagado"), !c.On, delegate(Config x) { x.On = false; }); foreach (EffectInfo e in EffectInfo.All) { string id = e.Id; pick(e.Name, c.On && c.Effect == id, delegate(Config x) { x.Effect = id; x.On = true; }); } rule(); row("\uE790", Lang.T("Cores e brilho"), null, delegate { go("keys"); }); }
+            else { pick(Lang.T("Apagado"), !c.On, delegate(Config x) { x.On = false; }); l[l.Count - 1].Colors = new string[] { "#6B6B73" }; foreach (EffectInfo e in EffectInfo.All) { string id = e.Id; pick(e.Name, c.On && c.Effect == id, delegate(Config x) { x.Effect = id; x.On = true; }); l[l.Count - 1].Colors = e.Defaults.Length == 0 ? Rainbow : e.Defaults; } rule(); row("\uE790", Lang.T("Cores e brilho"), null, delegate { go("keys"); }); }
             return l;
         }
     }
