@@ -259,7 +259,7 @@ namespace BoxBox
         {
             if (h == IntPtr.Zero) return false; if (Root(GetForegroundWindow()) == Root(h)) return true; if (IsIconic(h)) ShowWindow(h, 9); Send(new Input[] { new Input() }); SetForegroundWindow(h); for (int i = 0; i < 25; i++) { if (Root(GetForegroundWindow()) == Root(h)) return true; Thread.Sleep(20); } return false;
         }
-        static bool Down(int[] keys)
+        internal static bool Down(int[] keys)
         {
             Input[] l = new Input[keys.Length * 2]; for (int i = 0; i < keys.Length; i++) { bool far = keys[i] >= 33 && keys[i] <= 46 || keys[i] == 91 || keys[i] >= 173 && keys[i] <= 179; l[i].Kind = l[l.Length - 1 - i].Kind = 1; l[i].Key = l[l.Length - 1 - i].Key = (ushort)keys[i]; l[i].KeyFlags = far ? 1u : 0; l[l.Length - 1 - i].KeyFlags = (far ? 1u : 0) | 2; } return Send(l);
         }

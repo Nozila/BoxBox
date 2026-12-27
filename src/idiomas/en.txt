@@ -3735,3 +3735,21 @@ Agente, jogos e controle do computador	Agent, games and computer control
 Aí já tem um texto seu, e eu não escrevo por cima dele.	There is already text of yours there, and I don't write over it.
 A janela do que eu abri ainda não apareceu, então não mexi em outra no lugar dela.	The window of what I opened has not appeared yet, so I did not touch another one in its place.
 Digitei a conta, mas não consegui ler o resultado na calculadora.	I typed the calculation, but I could not read the result in the calculator.
+Estilo do overlay	Overlay style
+Gravar vídeo do jogo	Record game video
+Usa o gravador do Windows. O vídeo fica em Vídeos, Capturas. Toque de novo para parar.	Uses the Windows recorder. The video is saved in Videos, Captures. Tap again to stop.
+Abra um jogo primeiro. A gravação é do jogo que está rodando.	Open a game first. The recording is of the running game.
+O gravador de jogos do Windows não está neste computador. Ele vem com a Xbox Game Bar, na Microsoft Store.	The Windows game recorder is not on this computer. It comes with the Xbox Game Bar, in the Microsoft Store.
+Vou parar a gravação.	I will stop the recording.
+Vou salvar os últimos segundos.	I will save the last seconds.
+Vou gravar assim que o jogo estiver na frente. Para parar, diga: para de gravar.	I will record as soon as the game is in front. To stop, say: stop recording the game.
+Não estou gravando nada agora.	I am not recording anything now.
+Para salvar o que já passou, o Windows precisa gravar o tempo todo, e isso ocupa um pouco a placa. Se quiser, ligue em Configurações do Windows, Jogos, Capturas.	To save what has already happened, Windows needs to record all the time, and that takes a little of the graphics card. If you want it, turn it on in Windows Settings, Gaming, Captures.
+Já estou gravando. Pare a gravação para ficar com o vídeo.	I am already recording. Stop the recording to keep the video.
+O jogo não voltou para a frente, então não mexi na gravação.	The game did not come back to the front, so I did not touch the recording.
+O Windows não deixou usar o atalho de gravação com este jogo.	Windows did not allow the recording shortcut with this game.
+Vídeo salvo: 	Video saved: 
+. Para parar, peça de novo.	. To stop, ask again.
+Pedi para parar, mas o Windows ainda está escrevendo o vídeo.	I asked it to stop, but Windows is still writing the video.
+O gravador do Windows não começou. Veja se a captura está ligada em Configurações do Windows, Jogos, Capturas.	The Windows recorder did not start. Check that capture is on in Windows Settings, Gaming, Captures.
+ sites	 sites

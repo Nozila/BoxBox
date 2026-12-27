@@ -397,7 +397,7 @@ namespace BoxBox
             }
             End(); if (thermostat != null) thermostat.Off(); if (fansMax) firmware.SetFans(false); gpu.Close(); other.Dispose(); busy.Dispose();
         }
-        bool InFront() { bool full; return Front.Program(out full) == gameId; }
+        internal bool InFront() { bool full; return Front.Program(out full) == gameId; }
         static bool Has(List<string> l, string exe) { return l != null && l.Exists(delegate(string e) { return string.Equals(e, exe, StringComparison.OrdinalIgnoreCase); }); }
         void Look(double passed)
         {

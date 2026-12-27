@@ -21,7 +21,7 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 ![Conversation: the person sends a photo of a receipt and gets the spreadsheet back](docs/telas/en/conversa.png)
 
 - **Uses programs for you.** It opens, searches, clicks and types with its own cursor, so yours stays free. Move the mouse and a Stop button appears. When it gets stuck it looks at the windows, explores and tries another way.
-- **Researches and answers.** It reads the sites one by one and brings the list back to the conversation, with the address of each thing.
+- **Researches and answers.** It reads the sites one by one and brings the list back to the conversation, with the address of each thing. A question comes back with one answer and its sources, or with a plain "no page says it clearly".
 - **Reads what you send.** PDF, Word, Excel, photos and text. It also creates documents, presentations and narrated videos.
 - **Works on goals and schedules.** "Compare three monitors under $300 and pick one." "Every day at 8 am tell me the weather."
 - **Works without AI too.** Timers, sums, reminders, expenses and the state of the computer come at once, offline. For free questions, choose Google Gemini, OpenAI, OpenRouter, Groq, any compatible service, or a model on your own PC, which Box Box downloads and checks for you.
@@ -29,6 +29,7 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 ![Benchmark: 185 FPS on average and the time of each frame](docs/telas/en/benchmark.png)
 
 - **Says what holds back the game**, with the numbers it measured. If there isn't enough data, it says what is missing.
+- **Records a video of the game** with the recorder that comes with Windows: say "record the game" and "stop recording the game".
 - **Benchmark, overlay, library, free games to claim** and graphics settings with a copy made before each change.
 - **Gives hardware advice and never applies it alone.** Undervolt, overclock, memory or just cleaning: each piece of advice brings what was measured, the gain, the risk and how to undo it.
 
