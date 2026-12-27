@@ -22,6 +22,15 @@ jobs:
             if ($p.ExitCode) { $bad++ }
           }
           if ($bad) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 5 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }; exit 1 }
+      - name: Tudo no mesmo processo
+        shell: powershell
+        continue-on-error: true
+        run: |
+          $p = Start-Process .\Cerne.exe -ArgumentList '--test','relatorio.txt' -PassThru -Wait
+          Get-Content relatorio.txt -Encoding UTF8 -Tail 1
+          "Tudo junto: saiu com $($p.ExitCode)"
+          if ($p.ExitCode) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', '.NET Runtime' } -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } }
+          exit $p.ExitCode
       - name: Rede e página do celular
         shell: powershell
         run: |

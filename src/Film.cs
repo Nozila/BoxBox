@@ -19,11 +19,11 @@ namespace Cerne
         [ComImport, Guid("3137f1cd-fe5e-4805-a5d8-fb477448cb3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] public interface IWriter { void AddStream(IType t, out int i); void SetInputMediaType(int i, IType t, IAttributes a); void BeginWriting(); void WriteSample(int i, ISample s); void SendStreamTick(int i, long t); void PlaceMarker(int i, IntPtr c); void NotifyEndOfSegment(int i); void Flush(int i); void Finish(); }
         [ComImport, Guid("70ae66f2-c809-4e4f-8915-bdcb406b7993"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] public interface IReader { void GetStreamSelection(int i, out bool on); void SetStreamSelection(int i, bool on); void GetNativeMediaType(int i, int n, out IType t); void GetCurrentMediaType(int i, out IType t); void SetCurrentMediaType(int i, IntPtr none, IType t); void SetCurrentPosition(ref Guid format, ref Value v); void ReadSample(int i, int how, out int actual, out int flags, out long time, out ISample s); void Flush(int i); void a8(); void GetPresentationAttribute(int i, ref Guid k, out Value v); }
         [StructLayout(LayoutKind.Explicit, Size = 24)] public struct Value { [FieldOffset(0)] public short Kind; [FieldOffset(8)] public long Long; }
-        [DllImport("mfplat")] static extern int MFStartup(int version, int how); [DllImport("mfplat")] static extern int MFCreateMediaType(out IType t); [DllImport("mfplat")] static extern int MFCreateAttributes(out IAttributes a, int n); [DllImport("mfplat")] static extern int MFCreateSample(out ISample s); [DllImport("mfplat")] static extern int MFCreateMemoryBuffer(int n, out IBuffer b);
+        [DllImport("mfplat")] static extern int MFStartup(int version, int how); [DllImport("mfplat")] static extern int MFShutdown(); [DllImport("mfplat")] static extern int MFCreateMediaType(out IType t); [DllImport("mfplat")] static extern int MFCreateAttributes(out IAttributes a, int n); [DllImport("mfplat")] static extern int MFCreateSample(out ISample s); [DllImport("mfplat")] static extern int MFCreateMemoryBuffer(int n, out IBuffer b);
         [DllImport("mfreadwrite", CharSet = CharSet.Unicode)] static extern int MFCreateSinkWriterFromURL(string file, IntPtr stream, IAttributes a, out IWriter w); [DllImport("mfreadwrite", CharSet = CharSet.Unicode)] static extern int MFCreateSourceReaderFromURL(string file, IAttributes a, out IReader r);
         static Guid G(string s) { return new Guid(s); } static Guid Four(uint n) { return new Guid(n.ToString("x8") + "-0000-0010-8000-00aa00389b71"); }
         static Guid major = G("48eba18e-f8c9-4687-bf11-0a74c9f96a8f"), sub = G("f7e34c9a-42e8-4714-b74b-cb29d72c35e5"), rate = G("20332624-fb0d-4d9e-bd0d-cbf6786c102e"), lace = G("e2724bb8-e676-4806-b4b2-a8d6efb44ccd"), size = G("1652c33d-d6b2-4012-b834-72030849a37d"), fps = G("c459a2e8-3d2c-4e44-b132-fee5156c7bb0"), square = G("c6376a1e-8d0a-4027-be45-6d9a0ad39bb6"), stride = G("644b4e48-1e02-4516-b0eb-c01ca9d49ac6"), channels = G("37e48bf5-645e-4c5b-89de-ada9e29b696a"), hertz = G("5faeeae7-0290-4c31-9e8a-c534f68d9dba"), bytes = G("1aab75c8-cfef-451c-ab95-ac034b8e1731"), block = G("322de230-9eeb-43bd-ab7a-ff412251541d"), bits = G("f2deb57f-40fa-4764-aa33-ed4f2d1ff669"), convert = G("fb394f3d-ccf1-42ee-bbb3-f9b845d5681d"), long_ = G("6c990d33-bb8e-477a-8598-0d5d96fcd88a");
-        static bool begun; static readonly object gate = new object(); static void Ok(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); } static void Begin() { lock (gate) { if (begun) return; Ok(MFStartup(0x20070, 1)); begun = true; } }
+        static int live; static readonly object gate = new object(); static void Ok(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); } static void Begin() { lock (gate) { if (live == 0) Ok(MFStartup(0x20070, 1)); live++; } } /* Windows asks for one end for each start; without it the program can break while closing */ static void End() { lock (gate) if (--live == 0) MFShutdown(); }
         static IType Kind(bool video, uint of) { IType t; Ok(MFCreateMediaType(out t)); Guid m = Four(video ? 0x73646976u : 0x73647561u), s = Four(of); t.SetGUID(ref major, ref m); t.SetGUID(ref sub, ref s); return t; }
         static IType Picture(uint of, int w, int h, int each) { IType t = Kind(true, of); t.SetUINT64(ref size, (long)w << 32 | (uint)h); if (each > 0) t.SetUINT64(ref fps, (long)each << 32 | 1u); t.SetUINT64(ref square, 1L << 32 | 1u); t.SetUINT32(ref lace, 2); return t; }
         static IType Sound(uint of, int hz) { IType t = Kind(false, of); t.SetUINT32(ref channels, 1); t.SetUINT32(ref hertz, hz); t.SetUINT32(ref bits, 16); if (of == 1) { t.SetUINT32(ref block, 2); t.SetUINT32(ref bytes, hz * 2); } else t.SetUINT32(ref bytes, 16000); return t; }
@@ -32,10 +32,10 @@ namespace Cerne
         /// Writes an MP4: H.264 with, when there is sound, AAC.
         public sealed class Writer : IDisposable
         {
-            IWriter w; readonly int video, sound = -1, each; long frames, samples; readonly byte[] still; public const int Hertz = 48000; readonly int wide, high;
+            bool over; IWriter w; readonly int video, sound = -1, each; long frames, samples; readonly byte[] still; public const int Hertz = 48000; readonly int wide, high;
             public Writer(string file, int wide, int high, int each, bool loud)
             {
-                Begin(); this.each = each; this.wide = wide; this.high = high; Ok(MFCreateSinkWriterFromURL(file, IntPtr.Zero, null, out w)); IType o = Picture(0x34363248, wide, high, each); o.SetUINT32(ref rate, wide >= 1900 ? 6000000 : 3000000); w.AddStream(o, out video); IType i = Picture(0x16, wide, high, each); i.SetUINT32(ref stride, wide * 4); w.SetInputMediaType(video, i, null); if (loud) { w.AddStream(Sound(0x1610, Hertz), out sound); w.SetInputMediaType(sound, Sound(1, Hertz), null); } w.BeginWriting(); still = new byte[wide * high * 4];
+                Begin(); this.each = each; this.wide = wide; this.high = high; try { Ok(MFCreateSinkWriterFromURL(file, IntPtr.Zero, null, out w)); IType o = Picture(0x34363248, wide, high, each); o.SetUINT32(ref rate, wide >= 1900 ? 6000000 : 3000000); w.AddStream(o, out video); IType i = Picture(0x16, wide, high, each); i.SetUINT32(ref stride, wide * 4); w.SetInputMediaType(video, i, null); if (loud) { w.AddStream(Sound(0x1610, Hertz), out sound); w.SetInputMediaType(sound, Sound(1, Hertz), null); } w.BeginWriting(); still = new byte[wide * high * 4]; } catch (Exception) { Dispose(); if (!over) { over = true; End(); } throw; }
             }
             public double Time { get { return frames / (double)each; } }
             /// null repeats the frame before.
@@ -45,14 +45,14 @@ namespace Cerne
             }
             public void Sound_(short[] pcm, int from, int n) { if (sound < 0) return; byte[] b = new byte[n * 2]; int have = Math.Max(0, Math.Min(n, pcm == null ? 0 : pcm.Length - from)); if (have > 0) Buffer.BlockCopy(pcm, from * 2, b, 0, have * 2); ISample s = Pack(b, b.Length, samples * 10000000L / Hertz, n * 10000000L / Hertz); try { w.WriteSample(sound, s); } finally { Marshal.ReleaseComObject(s); } samples += n; }
             public void Finish() { w.Finish(); }
-            public void Dispose() { if (w != null) Marshal.ReleaseComObject(w); w = null; }
+            public void Dispose() { if (w == null) return; Marshal.ReleaseComObject(w); w = null; if (!over) { over = true; End(); } }
         }
 
         /// Takes pictures and the sound out of a video, whatever Windows can play.
         public sealed class Reader : IDisposable
         {
             IReader r; const int Video = -4, Audio = -3; public double Seconds; public bool Seen, Heard; int wide, high, line; readonly string file;
-            public Reader(string file) { Begin(); this.file = file; IAttributes a; Ok(MFCreateAttributes(out a, 1)); a.SetUINT32(ref convert, 1); int hr = MFCreateSourceReaderFromURL(file, a, out r); if (hr < 0) throw new InvalidDataException("video"); try { Value v; r.GetPresentationAttribute(-1, ref long_, out v); Seconds = v.Long / 1e7; } catch (COMException) { } r.SetStreamSelection(-2, false); }
+            public Reader(string file) { Begin(); this.file = file; IAttributes a; Ok(MFCreateAttributes(out a, 1)); a.SetUINT32(ref convert, 1); int hr = MFCreateSourceReaderFromURL(file, a, out r); if (hr < 0) { End(); throw new InvalidDataException("video"); } try { Value v; r.GetPresentationAttribute(-1, ref long_, out v); Seconds = v.Long / 1e7; } catch (COMException) { } r.SetStreamSelection(-2, false); }
             public bool Watch() { try { r.SetStreamSelection(-2, false); r.SetStreamSelection(Video, true); r.SetCurrentMediaType(Video, IntPtr.Zero, Kind(true, 0x16)); IType t; r.GetCurrentMediaType(Video, out t); long s; t.GetUINT64(ref size, out s); wide = (int)(s >> 32); high = (int)s; int k; try { t.GetUINT32(ref stride, out k); } catch (COMException) { k = wide * 4; } line = k; return Seen = wide > 0; } catch (COMException) { return false; } catch (InvalidCastException) { return false; } }
             /// The picture at a moment, in seconds. null at the end.
             public Bitmap At(double when)
@@ -65,7 +65,7 @@ namespace Cerne
             {
                 List<short> l = new List<short>(); IReader x; IAttributes a; Ok(MFCreateAttributes(out a, 1)); if (MFCreateSourceReaderFromURL(file, a, out x) < 0) return new short[0]; try { x.SetStreamSelection(-2, false); x.SetStreamSelection(Audio, true); x.SetCurrentMediaType(Audio, IntPtr.Zero, Sound(1, 16000)); while (l.Count < most * 16000) { int i, f; long t; ISample s; x.ReadSample(Audio, 0, out i, out f, out t, out s); if (s != null) { IBuffer b; s.ConvertToContiguousBuffer(out b); IntPtr p; int max, now; b.Lock(out p, out max, out now); short[] c = new short[now / 2]; Marshal.Copy(p, c, 0, c.Length); b.Unlock(); l.AddRange(c); Marshal.ReleaseComObject(b); Marshal.ReleaseComObject(s); } if ((f & 2) != 0) break; } Heard = l.Count > 0; } catch (COMException) { } finally { Marshal.ReleaseComObject(x); } return l.ToArray();
             }
-            public void Dispose() { if (r != null) Marshal.ReleaseComObject(r); r = null; }
+            public void Dispose() { if (r == null) return; Marshal.ReleaseComObject(r); r = null; End(); }
         }
     }
 
