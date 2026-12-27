@@ -53,6 +53,12 @@ namespace BoxBox
         {
             List<string> l = new List<string>(); foreach (string[] p in places) if (l.Count < 16 && !past(p[1]) && !seen.Spots.Exists(delegate(Spot x) { return x.Name == p[1]; })) l.Add(p[0] + " " + p[1]); return l.Count == 0 ? "" : "\n\nNas telas anteriores deste programa havia também, ainda sem abrir (para ir lá, clicar com o nome em alvo e numero 0; eu volto sozinho): " + string.Join(", ", l.ToArray()) + ".";
         }
+        /// Something was changed in a window that keeps nothing until it is told to: with a way out ("Cancelar") and a way to keep it. That second button, or null.
+        internal static Spot Unkept(Sight before, Sight seen)
+        {
+            if (before == null || seen == null || before.App != seen.App || before.Title != seen.Title) return null; Func<string[], Spot> one = delegate(string[] names) { foreach (string n in names) { Spot x = seen.Spots.Find(delegate(Spot y) { return y.Kind == "botão" && !y.Off && Talk.Plain(y.Name).Trim() == n; }); if (x != null) return x; } return null; };
+            return one(new string[] { "cancelar", "cancel" }) == null ? null : one(new string[] { "ok", "salvar", "save", "aplicar", "apply", "concluir", "done" });
+        }
         const string Proof_ = "Você confere se um pedido feito a um programa de computador já está cumprido. Olhe só o que a tela mostra e o que já foi feito.\nprova: copie da tela a linha que mostra o resultado do pedido, ou escreva nenhuma. Um botão ou menu que ainda precisa ser clicado não é prova. \"[ligado]\", \"[desligado]\" e \"[selecionado]\" dizem como a coisa está agora.\nestado: compare essa linha com o que a pessoa quer, em até 12 palavras.\ncumprido: true só se a prova mostra o pedido inteiro cumprido, ou a resposta que a pessoa quer saber.";
         /// Looking for something, or opening it: seeing it in the list is the result.
         static bool Asked(string request) { return Regex.IsMatch(Talk.Plain(request), @"\b(?:procur|ach|encontr|pesquis|busc|mostr|abr|v[ae]|list|find|search|look|show|open)\w*\b"); }

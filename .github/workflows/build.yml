@@ -58,11 +58,11 @@ jobs:
             $run = foreach ($t in $all[$i..([Math]::Min($i + 4, $all.Count - 1))]) { $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"telas\$($t -replace ':', '-').png",$t,'0' -PassThru; $null = $p.Handle; $p }
             foreach ($p in $run) { if (-not $p.WaitForExit(90000)) { $p.Kill() } }
           }
-          New-Item telas\readme, telas\readme\en -ItemType Directory | Out-Null; $names = @{ jogo = 'now:gta:pro:x2'; conversa = 'talk:clip:pro:x2'; tarefas = 'tasks:pro:x2'; benchmark = 'bench:pro:x2'; conselhos = 'advice:pro:x2'; avisos = 'alerts:pro:x2'; dia = 'day:pro:x2'; voz = 'settings:assist:mouth:pro:x2'; claro = 'now:gta:pro:light:x2'; uso = 'settings:assist:cost:pro:x2'; desempenho = 'machine:pro:x2'; controles = 'controls:pro:x2' }
+          New-Item telas\readme, telas\readme\en -ItemType Directory | Out-Null; $names = @{ jogo = 'now:gta:pro:x2'; conversa = 'talk:clip:pro:x2'; tarefas = 'tasks:pro:x2'; benchmark = 'bench:pro:x2'; conselhos = 'advice:pro:x2'; avisos = 'alerts:pro:x2'; dia = 'day:pro:x2'; voz = 'settings:assist:mouth:bill:pro:x2 1050'; claro = 'now:gta:pro:light:x2'; uso = 'settings:assist:mouth:bill:pro:x2 664'; desempenho = 'machine:pro:x2'; controles = 'controls:pro:x2' }
           foreach ($to in '', 'en\') {
             $env:BOXBOX_TESTE_IDIOMA = $(if ($to) { 'en' } else { 'pt' }); $keys = @($names.Keys)
             for ($i = 0; $i -lt $keys.Count; $i += 4) {
-              $run = foreach ($k in $keys[$i..([Math]::Min($i + 3, $keys.Count - 1))]) { $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"telas\readme\$to$k.png",$names[$k],'0' -PassThru; $null = $p.Handle; $p }
+              $run = foreach ($k in $keys[$i..([Math]::Min($i + 3, $keys.Count - 1))]) { $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"telas\readme\$to$k.png",($names[$k] -split ' ')[0],$(if ($names[$k] -match ' ') { ($names[$k] -split ' ')[1] } else { '0' }) -PassThru; $null = $p.Handle; $p }
               foreach ($p in $run) { if (-not $p.WaitForExit(90000)) { $p.Kill() } }
             }
           }
