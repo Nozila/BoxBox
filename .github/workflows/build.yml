@@ -16,6 +16,7 @@ jobs:
         run: |
           $p = Start-Process .\Cerne.exe -ArgumentList '--test','relatorio.txt' -PassThru -Wait
           Get-Content relatorio.txt -Encoding UTF8
+          "O teste saiu com $($p.ExitCode)"
           exit $p.ExitCode
       - name: Rede e página do celular
         shell: powershell

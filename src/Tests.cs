@@ -18,7 +18,7 @@ namespace Cerne
             public bool Set(int z, Rgb c) { lock (Words) { Calls++; Words.Add(Firmware.Pack(Type, z, c)); } return Accept; }
         }
         static readonly List<string> log = new List<string>(); static int failed;
-        static void Check(string name, bool ok) { log.Add((ok ? "ok    " : "FALHA ") + name); if (!ok) failed++; }
+        static void Check(string name, bool ok) { lock (log) { log.Add((ok ? "ok    " : "FALHA ") + name); if (!ok) failed++; } }
 
         /// The antivirus may still be looking at a file that was just written.
         static void Wipe(string folder) { for (int i = 0; ; i++) try { Directory.Delete(folder, true); return; } catch (IOException) { if (i == 20) throw; Thread.Sleep(100); } catch (UnauthorizedAccessException) { if (i == 20) throw; Thread.Sleep(100); } }
@@ -27,9 +27,8 @@ namespace Cerne
         public static int Run(string report, int part)
         { Ui.Staged = true;
             Reach.Channel = "Cerne.Teste.Agente." + Guid.NewGuid(); /* never the one of the program that is open on this computer */ try { if (part < 2) { Timed(Engine_); foreach (Action a in new Action[] { Talking, Asking, Shopping, Cooking, Hearing, Parcels, Thinking, Honest_, Gifts_, Graphics, Diagnosing, Forecasting, Feeling, Shelves, Heat, Remembering, Learning }) Timed(a); } if (part == 0 || part == 2) Timed(Cooling); if (part == 0 || part == 2) Timed(Elsewhere); if (part == 0 || part == 2) foreach (Action a in new Action[] { Agent_, Lesson_, Moves_, Term_, Hardware_, Guide_, Alone_, Parts, Installing, Moving, Opening }) Timed(a); if (part == 0 || part == 3) Timed(Living); if (part == 0 || part == 4) Timed(All); if (part == 0 || part == 5) Timed(Performance); if (part == 0 || part == 6) foreach (Action a in new Action[] { Scheduling, Recalling, Filing, Adapting, Makers_, Local_, Goals_, Warning_, Mouth_, Plugs_ }) Timed(a); } catch (Exception e) { Check("exceção: " + e, false); }
-            if (part == 0 || part == 9) { Timed(Net_); Timed(Panel_); Timed(Phones_); } if (part == 0 || part == 13) Timed(Lines_); if (part == 0 || part == 11) { Timed(Bill_); Timed(Papers_); Timed(Slides_); } if (part == 10) Look_(); if (part == 7) Timed(Loud_); if (part == 12) Timed(Think_); if (part == 8) Timed(Online_); log.Add(failed == 0 ? "TUDO OK (" + log.Count + ")" : failed + " FALHA(S)");
-            File.WriteAllLines(report, log.ToArray());
-            return failed == 0 ? 0 : 1;
+            if (part == 0 || part == 9) { Timed(Net_); Timed(Panel_); Timed(Phones_); } if (part == 0 || part == 13) Timed(Lines_); if (part == 0 || part == 11) { Timed(Bill_); Timed(Papers_); Timed(Slides_); } if (part == 10) Look_(); if (part == 7) Timed(Loud_); if (part == 12) Timed(Think_); if (part == 8) Timed(Online_); int bad; string[] all; lock (log) { bad = failed; log.Add(bad == 0 ? "TUDO OK (" + log.Count + ")" : bad + " FALHA(S)"); all = log.ToArray(); }
+            File.WriteAllLines(report, all); return bad == 0 ? 0 : 1; /* the code always says the same as the report */
         }
 
         static void Timed(Action a) { System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); try { a(); } catch (Exception e) { Check("exceção em " + a.Method.Name + ": " + e, false); } log.Add("      " + a.Method.Name + ": " + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s"); }
