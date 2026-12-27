@@ -508,13 +508,13 @@ namespace BoxBox
             preview.Stop(); const int w = 1180; int h = tall; FrameworkElement root = Get<Grid>("Root"); Window.Content = null; Border back = new Border(); back.Child = root; back.Resources = Window.Resources; NameScope.SetNameScope(back, NameScope.GetNameScope(Window));
             System.Windows.Documents.TextElement.SetForeground(back, (Brush)Window.Resources["Text"]); System.Windows.Documents.TextElement.SetFontFamily(back, Window.FontFamily); System.Windows.Documents.TextElement.SetFontSize(back, 14); Page(to); Paint();
             Action settle = delegate { back.Measure(new Size(w, h)); back.Arrange(new Rect(0, 0, w, h)); back.UpdateLayout(); }; settle(); Scene.Place(new Size(w, h)); Backdrop(); Page(to); if (speaking) Tell(); settle(); Slide(false); ScrollViewer v = Named(to) as ScrollViewer ?? Get<ScrollViewer>(to == "bench" ? "TestScroll" : "GameDetail"); v.ScrollToVerticalOffset(scroll); settle(); if (touring >= 0) { Tour(touring); settle(); }
-            System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 700) { back.Dispatcher.Invoke(new Action(delegate { }), DispatcherPriority.ApplicationIdle); Thread.Sleep(15); } settle(); foreach (Glass g in Sheets(back)) g.Follow(true); Frosted.Follow(true); settle();
+            System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 700) { back.Dispatcher.Invoke(new Action(delegate { }), DispatcherPriority.ApplicationIdle); Thread.Sleep(15); } settle(); foreach (Glass g in Sheets(back)) g.Follow(true); Frosted.All(back); settle();
             RenderTargetBitmap b = new RenderTargetBitmap((int)(w * Fine), (int)(h * Fine), 96 * Fine, 96 * Fine, PixelFormats.Pbgra32); b.Render(back); PngBitmapEncoder enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(b)); using (FileStream f = File.Create(png)) enc.Save(f); if (Environment.GetEnvironmentVariable("BOXBOX_TESTE_IDIOMA") != null) { List<string> said = new List<string>(); Written(back, said); File.WriteAllLines(png + ".txt", said.ToArray()); }
         }
 
         /// what: page, optionally followed by :gta or :bf, :light, :new (nothing recorded yet), :tune and :s300 (scroll). Example data only exists here.
         public static int Shot(string png, string what, int type)
-        { Staged = true; 
+        { Staged = true; Scene.Seen = delegate { return true; }; 
             using (Link l = new Link("BoxBox.Shot." + Guid.NewGuid(), true))
             {
                 List<string> w = new List<string>(what.Split(':')); string effect = w.Contains("palette") ? "palette" : "wave"; Config c = new Config(); c.Layout = 4; foreach (string part in w) { if (part.StartsWith("p=")) c.Palette = part.Substring(2); if (part.StartsWith("f=")) c.Shape = part.Substring(2); } c.Repair(); c.Effect = effect; l.KeyboardType = type; Inputs i = new Inputs(); Rgb[] f = null; Renderer r = new Renderer(3); for (int n = 0; n < 18; n++) f = r.Frame(c.Effect, c.For(c.Effect), i, .05, type == 2 ? 3 : 1);

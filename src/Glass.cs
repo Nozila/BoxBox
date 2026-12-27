@@ -35,7 +35,7 @@ namespace BoxBox
                 double r = br, g = bg, b = bb, u = (double)x / W, v = (double)y / H;
                 if (a != null) { if (y < Math.Min(h, Tall)) { int i = (y * w + Math.Min(w - 1, x + left)) * 4; double ar = a[i + 2] / 255.0, ag = a[i + 1] / 255.0, ab = a[i] / 255.0; Tone(ref ar, ref ag, ref ab, Math.Max(1 - Soft((u - far) / .25), .85 * (1 - Soft((y - 52) / 64.0))), dark); double k = 1 - Soft((y - Tall * .36) / (Tall * .64)); r += (ar - r) * k; g += (ag - g) * k; b += (ab - b) * k; } }
                 else { double warm = Math.Exp(-((u - .66) * (u - .66) * 10 + (v + .10) * (v + .10) * 26)) * (dark ? .26 : .75), cold = Math.Exp(-((u - 1.02) * (u - 1.02) * 12 + (v - .06) * (v - .06) * 16)) * (dark ? .34 : .75); r += (wr - r) * warm; g += (wg - g) * warm; b += (wb - b) * warm; r += (cr - r) * cold; g += (cg - g) * cold; b += (cb - b) * cold; }
-                { double low = Math.Exp(-((u - .10) * (u - .10) * 5 + (v - 1.04) * (v - 1.04) * 6)) * (dark ? .13 : .40), side = Math.Exp(-((u - .98) * (u - .98) * 5 + (v - .74) * (v - .74) * 5)) * (dark ? .30 : .55); r += (wr - r) * low; g += (wg - g) * low; b += (wb - b) * low; r += (cr - r) * side; g += (cg - g) * side; b += (cb - b) * side; } /* a little light further down too: glass with nothing behind it is only a grey box */
+                { double low = Math.Exp(-((u - .10) * (u - .10) * 5 + (v - 1.04) * (v - 1.04) * 6)) * (dark ? .24 : .46), side = Math.Exp(-((u - .98) * (u - .98) * 5 + (v - .74) * (v - .74) * 5)) * (dark ? .52 : .62), far_ = Math.Exp(-((u + .02) * (u + .02) * 9 + (v - .40) * (v - .40) * 7)) * (dark ? .34 : .40); r += (wr - r) * low; g += (wg - g) * low; b += (wb - b) * low; r += (cr - r) * side; g += (cg - g) * side; b += (cb - b) * side; r += (cr - r) * far_; g += (cg - g) * far_; b += (cb - b) * far_; } /* a little light further down too: glass with nothing behind it is only a grey box */
                 double n = (grain.NextDouble() - .5) / 255; int o = (y * W + x) * 4; p[o] = Byte(b + n); p[o + 1] = Byte(g + n); p[o + 2] = Byte(r + n); // the grain hides the steps of a dark gradient
             }
             Far = Make(p, W, H); Blur(p, W, H, 12); Frost = Make(p, W, H); Frosted = new ImageBrush(Frost); Frosted.Freeze(); Plate = Clear ? Make(Sheet(p, W, H, dark), W, H) : null; if (Changed != null) Changed();
@@ -48,8 +48,8 @@ namespace BoxBox
         {
             byte[] p = (byte[])from.Clone(); Blur(p, w, h, 22); Random grain = new Random(11); for (int i = 0; i < p.Length; i += 4)
             {
-                double b = p[i] / 255.0, g = p[i + 1] / 255.0, r = p[i + 2] / 255.0; if (dark) { r = r * .72 + .058; g = g * .72 + .059; b = b * .72 + .066; } else { r = r * .42 + .57; g = g * .42 + .57; b = b * .42 + .575; }
-                double l = .3 * r + .59 * g + .11 * b, to = dark ? l <= Knee ? l : Knee + (Most - Knee) * (1 - Math.Exp(-(l - Knee) / (Most - Knee))) : Math.Max(.93, l), k = to / Math.Max(.01, l), n = (grain.NextDouble() - .5) * (dark ? 2.6 : 2.0) / 255; p[i] = Byte(b * k + n); p[i + 1] = Byte(g * k + n); p[i + 2] = Byte(r * k + n);
+                double b = p[i] / 255.0, g = p[i + 1] / 255.0, r = p[i + 2] / 255.0; if (dark) { double m = .3 * r + .59 * g + .11 * b; r = Math.Max(0, m + (r - m) * 1.25) * .95 + .040; g = Math.Max(0, m + (g - m) * 1.25) * .95 + .040; b = Math.Max(0, m + (b - m) * 1.25) * .95 + .046; } else { r = r * .42 + .57; g = g * .42 + .57; b = b * .42 + .575; }
+                double l = .3 * r + .59 * g + .11 * b, to = dark ? l <= Knee ? l : Knee + (Most - Knee) * (1 - Math.Exp(-(l - Knee) / (Most - Knee))) : Math.Max(.93, l), k = to / Math.Max(.01, l), n = (grain.NextDouble() - .5) * (dark ? 5.0 : 3.4) / 255; p[i] = Byte(b * k + n); p[i + 1] = Byte(g * k + n); p[i + 2] = Byte(r * k + n);
             }
             return p;
         }
@@ -93,9 +93,13 @@ namespace BoxBox
         [ThreadStatic] static List<Pane> panes; [ThreadStatic] static bool wired;
         static void Turned(DependencyObject o, DependencyPropertyChangedEventArgs e)
         {
-            Border b = o as Border; if (b == null || !(bool)e.NewValue || b.ReadLocalValue(Border.BackgroundProperty) != DependencyProperty.UnsetValue) return; Pane p = new Pane(); p.Card = b;
-            b.Loaded += delegate { if (panes == null) panes = new List<Pane>(); if (panes.Contains(p)) return; p.Root = Top(b); panes.Add(p); if (!wired) { wired = true; Scene.Changed += delegate { Follow(true); }; } Lay(p, true); }; b.Unloaded += delegate { if (panes != null) panes.Remove(p); }; b.LayoutUpdated += delegate { if (panes != null && panes.Contains(p)) Lay(p, false); };
+            Border b = o as Border; if (b == null || !(bool)e.NewValue || b.ReadLocalValue(Border.BackgroundProperty) != DependencyProperty.UnsetValue) return; Pane p = new Pane(); p.Card = b; b.SetValue(PaneProperty, p);
+            b.Loaded += delegate { Join(p); }; b.Unloaded += delegate { if (panes != null) panes.Remove(p); }; b.LayoutUpdated += delegate { if (panes != null && panes.Contains(p)) Lay(p, false); };
         }
+        static readonly DependencyProperty PaneProperty = DependencyProperty.RegisterAttached("Pane", typeof(object), typeof(Frosted));
+        static void Join(Pane p) { if (panes == null) panes = new List<Pane>(); if (panes.Contains(p)) return; p.Root = Top(p.Card); panes.Add(p); if (!wired) { wired = true; Scene.Changed += delegate { Follow(true); }; } Lay(p, true); }
+        /// For a picture taken without opening a window: nothing is ever "loaded" there. Tells how many cards are glass.
+        internal static int All(DependencyObject o) { int n = 0; Pane p = o.GetValue(PaneProperty) as Pane; if (p != null) { Join(p); Lay(p, true); if (p.Brush != null) n++; } for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) n += All(VisualTreeHelper.GetChild(o, i)); return n; }
         internal static void Follow(bool force) { if (panes != null) foreach (Pane p in panes.ToArray()) Lay(p, force); }
         static void Lay(Pane p, bool force)
         {
