@@ -77,7 +77,7 @@ namespace BoxBox
             foreach (string one in s == whole ? new string[] { s } : new string[] { whole, s }) for (int i = 0; i < ready.Length; i++)
             {
                 Match m = ready[i].Match(one); if (!m.Success) continue; string o = Regex.Replace(Forms[i * 2 + 1], @"\{(\d)([a-z]?)\}", delegate(Match g) { Group v = m.Groups[int.Parse(g.Groups[1].Value)]; return v.Success ? Put(v.Value, g.Groups[2].Value) : ""; });
-                return Regex.Replace(Regex.Replace(o, @"\s+(?:com|no|de|para|em)\s*$|\bcom (?=(?:hoje|ontem|ess[ea]|mês)\b)|\bde (?=no total)", ""), " {2,}", " ").Trim();
+                return Regex.Replace(Regex.Replace(Regex.Replace(o, " {2,}", " "), @"\s+(?:com|no|de|para|em)\s*$|\bcom (?=(?:hoje|ontem|ess[ea]|mês)\b)|\bde (?=no total)", ""), " {2,}", " ").Trim();
             }
             return null;
         }
@@ -116,7 +116,7 @@ namespace BoxBox
             if (!found && part != "") s = s.TrimEnd() + " às " + (part == "morning" ? "9:00 da manhã" : part == "afternoon" ? "14:00" : part == "evening" ? "19:00" : "20:00") + " ";
             s = Regex.Replace(s, @"\b(?:the )?day after tomorrow\b", "depois de amanhã", I); s = Regex.Replace(s, @"\b(?:by |on )?tomorrow\b", "amanhã", I); s = Regex.Replace(s, @"\b(?:by |for )?today\b", "hoje", I); s = Regex.Replace(s, @"\b(?:on |by |next |this |for )*(" + Day + @")\b", delegate(Match m) { return Week(m.Groups[1].Value); }, I);
             s = Regex.Replace(s, @"\b(?:on |by |for )?(?:the )?(" + Month + @")\.? (\d{1,2})(?:st|nd|rd|th)?\b(?!:)", delegate(Match m) { return Date(m.Groups[2].Value, m.Groups[1].Value); }, I); s = Regex.Replace(s, @"\b(?:on |by |for )?(?:the )?(\d{1,2})(?:st|nd|rd|th)? (?:of )?(" + Month + @")\b", delegate(Match m) { return Date(m.Groups[1].Value, m.Groups[2].Value); }, I);
-            s = Regex.Replace(s, @"\b(?:on |by |for )?(\d{1,2})/(\d{1,2})\b", delegate(Match m) { return "dia " + (MonthFirst ? m.Groups[2].Value + "/" + m.Groups[1].Value : m.Value.Substring(m.Groups[1].Index - m.Index)); }, I); s = Regex.Replace(s, @"\b(?:on |by |for )?the (\d{1,2})(?:st|nd|rd|th)\b", "dia $1", I); return Regex.Replace(s, " {2,}", " ").Trim();
+            s = Regex.Replace(s, @"\b(?:on |by |for )?(?<!dia )(\d{1,2})/(\d{1,2})\b", delegate(Match m) { return "dia " + (MonthFirst ? m.Groups[2].Value + "/" + m.Groups[1].Value : m.Value.Substring(m.Groups[1].Index - m.Index)); }, I); s = Regex.Replace(s, @"\b(?:on |by |for )?the (\d{1,2})(?:st|nd|rd|th)\b", "dia $1", I); return Regex.Replace(s, " {2,}", " ").Trim();
         }
         static string Date(string day, string month) { return "dia " + day + "/" + (Array.IndexOf(new string[] { "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec" }, month.Substring(0, 3).ToLowerInvariant()) + 1); }
 

@@ -3708,3 +3708,17 @@ chinês	Chinese
 coreano	Korean
 português	Portuguese
  e 	 and 
+ a 	 at 
+O 	The 
+% de	% of
+ por parcela	 per installment
+Entrada	Income
+Alimentação	Food
+Transporte	Transport
+Casa e contas	Home and bills
+Saúde	Health
+Assinaturas	Subscriptions
+Lazer	Leisure
+Educação	Education
+Pets	Pets
+Online	Online

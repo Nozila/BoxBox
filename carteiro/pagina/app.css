@@ -122,3 +122,15 @@ nav button[aria-current] svg{background:var(--accent);color:var(--on)}
 @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
 .note{padding:2px 4px 12px}
 .bell{display:flex;align-items:center;gap:14px}.bell span{flex:1}.bell b{font-weight:600}
+#mic{background:none!important;color:var(--text)!important;width:42px!important}
+#live{position:fixed;inset:0;background:var(--body);display:grid;grid-template-rows:1fr auto auto auto 1fr;justify-items:center;gap:14px;padding:calc(20px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center;animation:fade .2s}
+#live[hidden]{display:none}
+#livesaid{align-self:center;max-width:34ch;max-height:34dvh;overflow-y:auto;font-size:19px;line-height:1.4;text-wrap:pretty}
+#orb{position:relative;width:148px;height:148px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
+#orb i{position:absolute;inset:18px;border-radius:50%;border:13px solid transparent;border-left-color:var(--accent);border-right-color:var(--accent);transform:scale(calc(.86 + var(--loud,0)*.3));transition:transform .09s linear}
+#orb i+i{inset:62px;border:0;background:var(--text);transform:none}
+#live[data-is=think] #orb i:first-child{animation:turn 1.3s linear infinite}
+#live[data-is=speak] #orb i:first-child{animation:swell .9s var(--ease) infinite alternate}
+#liveend{align-self:end;min-width:150px}
+@keyframes turn{to{transform:scale(.9) rotate(1turn)}}@keyframes swell{from{transform:scale(.84)}to{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){#live #orb i{animation:none!important;transition:none}}

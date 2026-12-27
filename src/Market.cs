@@ -92,7 +92,7 @@ namespace BoxBox
         public static string Close(Diary d, DateTime now)
         {
             Trip t = d.Trip; d.Trip = null; d.Dirty = true; if (t == null || t.Goods.Count == 0) return Lang.T("Mercado fechado, sem nada anotado."); string note = Lang.T("Mercado, ") + Talk.Money(t.Total); foreach (Good g in t.Goods) note += "\n• " + Line(g); Jot j = new Jot(); j.Text = note; j.Time = Store.Stamp(now); d.Notes.Add(j);
-            if (t.Total > 0) { Spend s = new Spend(); s.Value = t.Total; s.Title = Lang.T("Mercado"); s.Group = Lang.T("Mercado"); s.Time = Store.Stamp(now); d.Money.Add(s); } int gone = 0; foreach (Good g in t.Goods) foreach (Item i in d.Missing) if (Grocery.Key(i.Name).Split(' ')[0] == Grocery.Key(g.Name).Split(' ')[0]) { i.Done = true; gone++; }
+            if (t.Total > 0) { Spend s = new Spend(); s.Value = t.Total; s.Title = Lang.T("Mercado"); s.Group = "Mercado"; s.Time = Store.Stamp(now); d.Money.Add(s); } int gone = 0; foreach (Good g in t.Goods) foreach (Item i in d.Missing) if (Grocery.Key(i.Name).Split(' ')[0] == Grocery.Key(g.Name).Split(' ')[0]) { i.Done = true; gone++; }
             return Lang.T("Mercado fechado: ") + (t.Goods.Count == 1 ? "1 item" : t.Goods.Count + Lang.T(" itens")) + (t.Total > 0 ? ", " + Talk.Money(t.Total) + Lang.T(", já nos gastos") : "") + Lang.T(". A lista ficou nas notas.") + (gone > 0 ? Lang.T(" Risquei ") + (gone == 1 ? "1 item" : gone + Lang.T(" itens")) + Lang.T(" da lista de compras.") : "");
         }
     }

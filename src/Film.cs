@@ -132,7 +132,7 @@ namespace BoxBox
             bool talk = Loud(sound); if (talk) { if (step != null) step(Lang.T("Ouvindo o vídeo…")); heard = Hear(sound, ai); } string s = Lang.T("Vídeo de ") + Clock(seconds) + ".\n"; s += seen != null ? Lang.T("O que aparece: ") + seen + "\n" : ai ? Lang.T("(a IA escolhida não vê imagens)\n") : ""; s += heard != null && heard != "" ? Lang.T("O que é dito") + (sound.Length >= 300 * 16000 ? Lang.T(" nos primeiros 5 minutos") : "") + ": " + heard : talk ? Lang.T("(tem som, mas eu não consegui transcrever: isso precisa do pacote de voz ou do Google Gemini, em Ajustes, Voz e IA)") : Lang.T("(sem fala)"); return s;
         }
         static bool Loud(short[] s) { int n = 0; for (int i = 0; i + 1600 <= s.Length; i += 1600) { double e = 0; for (int k = 0; k < 1600; k++) e += (double)s[i + k] * s[i + k]; if (Math.Sqrt(e / 1600) > 160) n++; } return n > 4; }
-        static string Hear(short[] s, bool ai)
+        internal static string Hear(short[] s, bool ai)
         {
             if (ai && Ai.Google) try { return Ai.Hear(Wav(s, 16000), "audio/wav"); } catch (AiError) { } if (!Parcel.Ear) return null; System.Text.StringBuilder b = new System.Text.StringBuilder(); try { using (Hearer h = new Hearer(Parcel.Own)) { h.Final = delegate(string t) { b.Append(b.Length > 0 ? ". " : "").Append(t); }; short[] part = new short[Hearer.Slice]; for (int i = 0; i + part.Length <= s.Length; i += part.Length) { Array.Copy(s, i, part, 0, part.Length); h.Feed(part); } Array.Clear(part, 0, part.Length); for (int i = 0; i < 10; i++) h.Feed(part); } } catch (InvalidOperationException) { return null; } return b.ToString();
         }

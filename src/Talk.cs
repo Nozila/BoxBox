@@ -174,7 +174,7 @@ namespace BoxBox
         {
             StringBuilder b = new StringBuilder(); for (int i = 0; i < l.Count; i++)
             {
-                Part p = l[i]; string s = p.K == 'n' ? Talk.Say(p.V) : p.K == '-' ? "−" : p.K == '*' ? "×" : p.K == '/' ? "÷" : p.K == 'p' ? "% de" : p.K == 'f' ? p.V == 1 ? "×" : "× 1/" + Talk.Say(p.V) + " ×" : p.K == 'd' ? "− %" : p.K == 'm' ? "+ %" : p.K == 'r' ? "√" : p.K == '2' ? "²" : p.K == '3' ? "³" : p.K.ToString();
+                Part p = l[i]; string s = p.K == 'n' ? Talk.Say(p.V) : p.K == '-' ? "−" : p.K == '*' ? "×" : p.K == '/' ? "÷" : p.K == 'p' ? Lang.T("% de") : p.K == 'f' ? p.V == 1 ? "×" : "× 1/" + Talk.Say(p.V) + " ×" : p.K == 'd' ? "− %" : p.K == 'm' ? "+ %" : p.K == 'r' ? "√" : p.K == '2' ? "²" : p.K == '3' ? "³" : p.K.ToString();
                 if ((p.K == 'd' || p.K == 'm') && i + 1 < l.Count) { s = (p.K == 'd' ? "− " : "+ ") + Talk.Say(l[++i].V) + "%"; } if (b.Length > 0 && p.K != '2' && p.K != '3' && p.K != ')' && p.K != 'p' && l[Math.Max(0, i - 1)].K != '(' && l[Math.Max(0, i - 1)].K != 'r') b.Append(' '); b.Append(s);
             }
             return b.ToString();
@@ -190,7 +190,7 @@ namespace BoxBox
                 if (Sum(now) && (best == null || now.Count >= best.Count)) { best = now; claim = null; } else if (before != null && before == best && now.Count == 1 && now[0].K == 'n') claim = now[0].V;
                 before = p.K == '=' ? now : null; now = new List<Part>();
             }
-            decimal v; if (best == null || !Work(best, out v)) return null; v = Math.Round(v, 2, MidpointRounding.AwayFromZero); Result r = new Result(); r.Value = v; r.Shown = (money ? Talk.Money(v) : Talk.Say(v)) + (split ? " por parcela" : ""); r.Line = Write(best) + " = " + r.Shown;
+            decimal v; if (best == null || !Work(best, out v)) return null; v = Math.Round(v, 2, MidpointRounding.AwayFromZero); Result r = new Result(); r.Value = v; r.Shown = (money ? Talk.Money(v) : Talk.Say(v)) + (split ? Lang.T(" por parcela") : ""); r.Line = Write(best) + " = " + r.Shown;
             if (claim != null) { r.Right = Math.Round(claim.Value, 2) == v; r.Wrong = !r.Right; } return r;
         }
 

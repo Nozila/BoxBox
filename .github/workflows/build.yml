@@ -36,6 +36,7 @@ jobs:
         run: |
           node src\zap\teste.mjs; if ($LASTEXITCODE) { exit 1 }
           node carteiro\teste-nuvem.mjs; if ($LASTEXITCODE) { exit 1 }
+          node carteiro\teste-fala.mjs; if ($LASTEXITCODE) { exit 1 }
           node carteiro\teste-rede.mjs .\BoxBox.exe; if ($LASTEXITCODE) { exit 1 }
           Start-Process .\BoxBox.exe -ArgumentList '--painel','pagina-nova' -Wait
           foreach ($f in Get-ChildItem pagina-nova -File | Where-Object { $_.Extension -ne '.png' -and $_.Name -ne 'SHA256SUMS.txt' }) { if ((Get-FileHash $f.FullName).Hash -ne (Get-FileHash "carteiro\pagina\$($f.Name)").Hash) { "Desatualizado: carteiro/pagina/$($f.Name)"; exit 1 } }
