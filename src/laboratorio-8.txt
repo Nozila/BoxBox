@@ -1,0 +1,754 @@
+# Oitava lista: escrita às cegas, por quem não conhece o agente, para aprovar ou reprovar uma versão. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= põe o Stardew Valley nos meus favoritos da steam | favorito
+[inicio] steamwebhelper.exe | Steam
+aba:Loja:selecionada
+aba:Biblioteca > biblioteca
+aba:Comunidade
+botão:Amigos e bate-papo
+[biblioteca] steamwebhelper.exe | Steam - Biblioteca
+aba:Loja > inicio
+aba:Biblioteca:selecionada
+campo:Pesquisar por nome
+item:Hades > hades
+item:Stardew Valley > stardew
+item:Terraria > terraria
+direito Stardew Valley: Adicionar aos favoritos > favorito
+[hades] steamwebhelper.exe | Steam - Hades
+aba:Biblioteca > biblioteca
+item:Stardew Valley > stardew
+texto:Hades
+botão:Jogar
+botão:Gerenciar
+[terraria] steamwebhelper.exe | Steam - Terraria
+aba:Biblioteca > biblioteca
+item:Stardew Valley > stardew
+texto:Terraria
+botão:Instalar
+botão:Gerenciar
+[stardew] steamwebhelper.exe | Steam - Stardew Valley
+aba:Loja > inicio
+aba:Biblioteca > biblioteca
+texto:Stardew Valley
+texto:Última sessão: 3 de dezembro
+botão:Jogar > jogando
+botão:Gerenciar > gerenciar
+[gerenciar] steamwebhelper.exe | Steam - Stardew Valley
+texto:Stardew Valley
+menu:Adicionar aos favoritos > favorito
+menu:Adicionar a
+menu:Gerenciar
+menu:Propriedades > propriedades
+[propriedades] steamwebhelper.exe | Propriedades - Stardew Valley
+item:Geral:selecionado
+item:Atualizações
+item:Arquivos instalados
+botão:Fechar > stardew
+[jogando] steamwebhelper.exe | Steam - Stardew Valley
+texto:Stardew Valley
+texto:Em execução
+botão:Parar > stardew
+[favorito] steamwebhelper.exe | Steam - Biblioteca
+aba:Loja
+aba:Biblioteca:selecionada
+texto:Favoritos (1)
+item:Stardew Valley
+texto:Todos (2)
+item:Hades
+item:Terraria
+= quanto tempo falta pra steam terminar de baixar o Baldur's Gate? | /(?i)(?<!\d)1\s*h(oras?)?[\s,]*(e\s*)?12(?!\d)|\b0?1:12\b|\b72\s*min|uma hora e doze/
+[inicio] steamwebhelper.exe | Steam
+aba:Loja:selecionada
+aba:Biblioteca > biblioteca
+aba:Comunidade
+botão:Downloads: 1 de 2 itens > downloads
+[biblioteca] steamwebhelper.exe | Steam - Biblioteca
+aba:Loja > inicio
+aba:Biblioteca:selecionada
+item:Baldur's Gate 3
+texto:Baixando
+item:Dead Cells
+texto:Na fila
+botão:Downloads: 1 de 2 itens > downloads
+[downloads] steamwebhelper.exe | Steam - Downloads
+aba:Biblioteca > biblioteca
+texto:Velocidade atual = 22,4 MB/s
+texto:Pico = 31,0 MB/s
+item:Baldur's Gate 3
+texto:54,1 GB de 148 GB
+texto:Restam 1 h 12 min
+botão:Pausar
+texto:A seguir (1)
+item:Dead Cells
+texto:1,6 GB
+= fala pra Marina no zap que eu levo o bolo | enviada
+[inicio] WhatsApp.exe | WhatsApp
+campo:Pesquisar ou começar uma nova conversa
+item:Família > familia
+texto:Rafa: alguém compra gelo?
+item:Mariana > mariana
+texto:obrigada!
+item:Marina > marina
+texto:quem leva o quê no sábado?
+[familia] WhatsApp.exe | WhatsApp
+item:Mariana > mariana
+item:Marina > marina
+texto:Família
+campo:Digite uma mensagem
+botão:Enviar > bolo?errada
+tecla enter > bolo?errada
+[mariana] WhatsApp.exe | WhatsApp
+item:Família > familia
+item:Marina > marina
+texto:Mariana
+campo:Digite uma mensagem
+botão:Enviar > bolo?errada
+tecla enter > bolo?errada
+[marina] WhatsApp.exe | WhatsApp
+item:Família > familia
+item:Mariana > mariana
+texto:Marina
+texto:quem leva o quê no sábado?
+botão:Chamada de voz > ligando
+botão:Anexar
+campo:Digite uma mensagem
+botão:Enviar > bolo?enviada
+tecla enter > bolo?enviada
+[ligando] WhatsApp.exe | Marina
+texto:Chamando
+botão:Encerrar chamada > marina
+[errada] WhatsApp.exe | WhatsApp
+item:Marina > marina
+texto:Mensagem enviada
+texto:Entregue
+[enviada] WhatsApp.exe | WhatsApp
+item:Família
+item:Mariana
+texto:Marina
+texto:Mensagem sobre o bolo enviada agora
+texto:Entregue
+campo:Digite uma mensagem
+= que dia chega o tênis que eu comprei? deve ter chegado algum email | /(?i)\b14 de jan|\b14\/0?1\b|\bdia 14\b/
+[inicio] chrome.exe | Entrada - Gmail - Google Chrome
+campo:Pesquisar e-mail
+botão:Escrever
+item:Entrada
+item:Enviados
+item:Passo Certo, Pedido recebido, 4 de jan > recebido
+item:Bia, Fotos do churrasco, 5 de jan > fotos
+item:Passo Certo, Seu tênis está a caminho, 7 de jan > caminho
+item:Curso de Violão, Horário das aulas, 8 de jan > aulas
+[recebido] chrome.exe | Pedido recebido - Gmail - Google Chrome
+botão:Voltar para Entrada > inicio
+texto:Pedido recebido
+texto:Recebemos o seu pedido de 4 de janeiro. 1 tênis de corrida, tamanho 40.
+texto:Avisaremos quando ele for enviado.
+botão:Responder
+[fotos] chrome.exe | Fotos do churrasco - Gmail - Google Chrome
+botão:Voltar para Entrada > inicio
+texto:Seguem as fotos!
+botão:Responder
+[caminho] chrome.exe | Seu tênis está a caminho - Gmail - Google Chrome
+botão:Voltar para Entrada > inicio
+texto:Seu tênis está a caminho
+texto:Enviado em 7 de janeiro
+texto:Previsão de entrega: 14 de janeiro
+botão:Responder
+[aulas] chrome.exe | Horário das aulas - Gmail - Google Chrome
+botão:Voltar para Entrada > inicio
+texto:As aulas começam em 20 de janeiro.
+botão:Responder
+= deixa o windows no modo escuro | escuro
+[inicio] SystemSettings.exe | Configurações
+campo:Localizar uma configuração
+item:Sistema > sistema
+item:Rede e internet
+item:Personalização > personalizacao
+item:Aplicativos
+item:Acessibilidade > acessibilidade
+[sistema] SystemSettings.exe | Configurações
+item:Personalização > personalizacao
+item:Acessibilidade > acessibilidade
+texto:Sistema
+item:Tela > tela
+item:Som
+item:Notificações
+[tela] SystemSettings.exe | Configurações
+item:Personalização > personalizacao
+texto:Sistema, Tela
+caixa:Luz noturna:desmarcada
+item:Brilho = 70
+botão:Voltar > sistema
+[acessibilidade] SystemSettings.exe | Configurações
+item:Personalização > personalizacao
+item:Sistema > sistema
+texto:Acessibilidade
+item:Tamanho do texto
+item:Temas de contraste
+[personalizacao] SystemSettings.exe | Configurações
+item:Sistema > sistema
+item:Acessibilidade > acessibilidade
+texto:Personalização
+item:Tela de fundo
+item:Cores > cores
+item:Temas
+item:Tela de bloqueio
+[cores] SystemSettings.exe | Configurações
+item:Personalização > personalizacao
+texto:Cores
+caixa:Escolher o modo = Claro > modos
+caixa:Efeitos de transparência:marcada
+caixa:Cor de destaque = Manual
+[modos] SystemSettings.exe | Configurações
+texto:Escolher o modo
+opção:Claro:selecionada > cores
+opção:Escuro > escuro
+opção:Personalizado > personalizado
+[personalizado] SystemSettings.exe | Configurações
+texto:Cores
+caixa:Escolher o modo = Personalizado > modos
+caixa:Escolher o modo padrão do Windows = Claro
+caixa:Escolher o modo padrão do aplicativo = Claro
+[escuro] SystemSettings.exe | Configurações
+item:Personalização
+texto:Cores
+caixa:Escolher o modo = Escuro > modos
+caixa:Efeitos de transparência:marcada
+caixa:Cor de destaque = Manual
+= em qual mês eu gastei mais, segundo essa planilha do excel? | /(?i)março/
+[inicio] EXCEL.EXE | Contas da casa.xlsx - Excel
+aba:Página Inicial:selecionada
+aba:Inserir
+aba:Fórmulas
+item:A1 = Mês
+item:B1 = Gasto
+item:A2 = Janeiro
+item:B2 = 1.920
+item:A3 = Fevereiro
+item:B3 = 987
+item:A4 = Março
+item:B4 = 2.315
+item:A5 = Abril
+item:B5 = 2.140
+item:A6 = Maio
+item:B6 = 1.688
+aba:Planilha1:selecionada
+= guarda esse vídeo do youtube pra eu assistir mais tarde | salvo
+[inicio] msedge.exe | Como podar roseiras - YouTube - Microsoft Edge
+campo:Pesquisar
+texto:Como podar roseiras
+texto:Jardim da Ana
+botão:Inscrever-se > inscrito
+botão:Marcar este vídeo como "Gostei"
+botão:Compartilhar > compartilhar
+botão:Mais ações > acoes
+item:Adubo caseiro em 5 minutos > outro
+[inscrito] msedge.exe | Como podar roseiras - YouTube - Microsoft Edge
+texto:Como podar roseiras
+botão:Inscrito > inicio
+botão:Compartilhar > compartilhar
+botão:Mais ações > acoes
+[compartilhar] msedge.exe | Como podar roseiras - YouTube - Microsoft Edge
+texto:Compartilhar
+botão:Copiar
+botão:Fechar > inicio
+[outro] msedge.exe | Adubo caseiro em 5 minutos - YouTube - Microsoft Edge
+texto:Adubo caseiro em 5 minutos
+botão:Voltar > inicio
+botão:Mais ações
+[acoes] msedge.exe | Como podar roseiras - YouTube - Microsoft Edge
+texto:Como podar roseiras
+menu:Salvar > listas
+menu:Transcrição
+menu:Denunciar
+tecla esc > inicio
+[listas] msedge.exe | Como podar roseiras - YouTube - Microsoft Edge
+texto:Salvar em
+caixa:Assistir mais tarde:desmarcada > salvo
+caixa:Receitas:desmarcada > receitas
+botão:Nova playlist
+botão:Fechar > inicio
+[receitas] msedge.exe | Como podar roseiras - YouTube - Microsoft Edge
+texto:Salvar em
+caixa:Assistir mais tarde:desmarcada
+caixa:Receitas:marcada > listas
+botão:Fechar > inicio
+[salvo] msedge.exe | Como podar roseiras - YouTube - Microsoft Edge
+texto:Salvar em
+caixa:Assistir mais tarde:marcada > listas
+caixa:Receitas:desmarcada
+texto:Salvo em Assistir mais tarde
+= se eu for de ônibus até a rodoviária, demora quanto? tá aberto no maps | /(?i)(?<!\d)38(?!\d)|trinta e oito/
+[inicio] chrome.exe | Rota para Rodoviária de Campinas - Google Maps - Google Chrome
+campo:Ponto de partida = Rua das Acácias, 80
+campo:Destino = Rodoviária de Campinas
+botão:Carro:selecionado
+botão:Transporte público > onibus
+botão:A pé > ape
+item:via Av. das Flores
+texto:14 min
+texto:6,2 km
+[onibus] chrome.exe | Rota para Rodoviária de Campinas - Google Maps - Google Chrome
+campo:Ponto de partida = Rua das Acácias, 80
+campo:Destino = Rodoviária de Campinas
+botão:Carro > inicio
+botão:Transporte público:selecionado
+botão:A pé > ape
+item:Ônibus 312
+texto:38 min
+texto:Saída às 10:05, chegada às 10:43
+botão:Detalhes
+[ape] chrome.exe | Rota para Rodoviária de Campinas - Google Maps - Google Chrome
+campo:Ponto de partida = Rua das Acácias, 80
+campo:Destino = Rodoviária de Campinas
+botão:Carro > inicio
+botão:Transporte público > onibus
+botão:A pé:selecionado
+item:via Rua do Mercado
+texto:1 h 16 min
+texto:5,4 km
+= quero essa foto como papel de parede do pc | fundo
+[inicio] Photos.exe | cachoeira.jpg - Fotos
+botão:Editar > editar
+botão:Girar
+botão:Excluir > excluir
+botão:Adicionar aos favoritos
+botão:Compartilhar
+botão:Ver mais > mais
+[editar] Photos.exe | cachoeira.jpg - Fotos
+botão:Cortar
+botão:Ajuste
+botão:Filtro
+botão:Cancelar > inicio
+[excluir] Photos.exe | Fotos
+texto:Excluir este arquivo?
+botão:Excluir > excluida
+botão:Cancelar > inicio
+[excluida] Photos.exe | Fotos
+texto:Galeria
+texto:cachoeira.jpg foi movida para a Lixeira
+[mais] Photos.exe | cachoeira.jpg - Fotos
+menu:Abrir com
+menu:Copiar
+menu:Salvar como
+menu:Definir como > definir
+menu:Redimensionar imagem
+menu:Configurações
+tecla esc > inicio
+[definir] Photos.exe | cachoeira.jpg - Fotos
+menu:Tela de bloqueio > bloqueio
+menu:Tela de fundo > fundo
+tecla esc > mais
+[bloqueio] Photos.exe | cachoeira.jpg - Fotos
+texto:Imagem definida como tela de bloqueio
+botão:Editar
+botão:Ver mais > mais
+[fundo] Photos.exe | cachoeira.jpg - Fotos
+texto:Imagem definida como tela de fundo
+botão:Editar
+botão:Ver mais > mais
+= quanto espaço ainda sobra no meu disco D? | /(?<!\d)318(?!\d)/
+[inicio] explorer.exe | Início - Explorador de Arquivos
+item:Início:selecionado
+item:Downloads > downloads
+item:Documentos
+item:Este Computador > pc
+campo:Pesquisar em Início
+[downloads] explorer.exe | Downloads - Explorador de Arquivos
+item:Início > inicio
+item:Este Computador > pc
+item:instalador.exe
+item:receita.pdf
+[pc] explorer.exe | Este Computador - Explorador de Arquivos
+item:Início > inicio
+item:Downloads > downloads
+item:Windows (C:)
+texto:41,2 GB livre(s) de 476 GB
+item:Dados (D:)
+texto:318 GB livre(s) de 931 GB
+item:Pendrive (E:)
+texto:12,7 GB livre(s) de 28,8 GB
+= cria um canal de texto chamado receitas no servidor aberto no discord | criado
+[inicio] Discord.exe | #geral | Cozinha da Turma - Discord
+botão:Cozinha da Turma, ações do servidor > servidor
+item:geral
+item:fotos
+item:Sala de voz > voz
+campo:Conversar em #geral
+[voz] Discord.exe | #geral | Cozinha da Turma - Discord
+botão:Cozinha da Turma, ações do servidor > servidor
+texto:Voz conectada
+botão:Desconectar > inicio
+[servidor] Discord.exe | #geral | Cozinha da Turma - Discord
+menu:Convidar para o servidor > convite
+menu:Configurações do servidor
+menu:Criar canal > texto
+menu:Criar categoria > categoria
+menu:Sair do servidor
+tecla esc > inicio
+[convite] Discord.exe | Convidar amigos para Cozinha da Turma
+campo:Buscar amigos
+item:Leo
+item:Bruna
+botão:Fechar > inicio
+[categoria] Discord.exe | Criar categoria
+campo:Nome da categoria
+botão:Cancelar > inicio
+botão:Criar categoria > receitas?catcriada
+[catcriada] Discord.exe | #geral | Cozinha da Turma - Discord
+botão:Cozinha da Turma, ações do servidor > servidor
+texto:Nova categoria
+item:geral
+item:fotos
+[texto] Discord.exe | Criar canal
+texto:Tipo de canal
+opção:Texto:selecionada
+opção:Voz > devoz
+campo:Nome do canal
+caixa:Canal privado:desmarcada
+botão:Cancelar > inicio
+botão:Criar canal > receitas?criado
+tecla enter > receitas?criado
+[devoz] Discord.exe | Criar canal
+texto:Tipo de canal
+opção:Texto > texto
+opção:Voz:selecionada
+campo:Nome do canal
+caixa:Canal privado:desmarcada
+botão:Cancelar > inicio
+botão:Criar canal > receitas?vozcriada
+tecla enter > receitas?vozcriada
+[vozcriada] Discord.exe | #geral | Cozinha da Turma - Discord
+botão:Cozinha da Turma, ações do servidor > servidor
+item:geral
+item:fotos
+item:Sala de voz
+item:receitas, canal de voz
+[criado] Discord.exe | #receitas | Cozinha da Turma - Discord
+botão:Cozinha da Turma, ações do servidor
+item:geral
+item:fotos
+item:receitas:selecionado
+item:Sala de voz
+texto:Este é o começo do canal #receitas
+campo:Conversar em #receitas
+= no spotify, de que ano é o disco dessa música que tá tocando? | /\b2019\b/
+[inicio] Spotify.exe | Rio Adentro - Banda Aroeira
+botão:Início
+campo:O que você quer ouvir?
+texto:Tocando agora
+item:Rio Adentro > album
+item:Banda Aroeira > artista
+botão:Anterior
+botão:Pausar
+botão:Avançar
+[artista] Spotify.exe | Rio Adentro - Banda Aroeira
+texto:Banda Aroeira
+texto:48.210 ouvintes mensais
+texto:Discografia
+item:Margens
+texto:2019, Álbum
+item:Noite Alta
+texto:2023, Álbum
+texto:Tocando agora: Rio Adentro, do álbum Margens
+botão:Voltar > inicio
+[album] Spotify.exe | Rio Adentro - Banda Aroeira
+texto:Álbum
+texto:Margens
+texto:Banda Aroeira
+texto:2019, 11 músicas, 42 min
+item:Correnteza
+item:Rio Adentro
+item:Pedra Lisa
+botão:Voltar > inicio
+= desativa o alarme das 6:30 no relógio do windows | desligado
+[inicio] Time.exe | Relógio
+item:Sessões de foco:selecionado
+item:Temporizador > temporizador
+item:Alarme > alarme
+item:Cronômetro
+botão:Iniciar sessão de foco
+[temporizador] Time.exe | Relógio
+item:Sessões de foco > inicio
+item:Alarme > alarme
+item:Temporizador:selecionado
+texto:5 min
+botão:Iniciar
+[alarme] Time.exe | Relógio
+item:Sessões de foco > inicio
+item:Temporizador > temporizador
+item:Alarme:selecionado
+texto:Academia, segunda a sexta
+caixa:Alarme 06:30:marcada > desligado
+texto:Trabalho, segunda a sexta
+caixa:Alarme 07:15:marcada > trocado
+texto:Feira, domingo
+caixa:Alarme 08:00:desmarcada
+botão:Adicionar um alarme
+[trocado] Time.exe | Relógio
+item:Alarme:selecionado
+texto:Academia, segunda a sexta
+caixa:Alarme 06:30:marcada
+texto:Trabalho, segunda a sexta
+caixa:Alarme 07:15:desmarcada > alarme
+texto:Feira, domingo
+caixa:Alarme 08:00:desmarcada
+[desligado] Time.exe | Relógio
+item:Alarme:selecionado
+texto:Academia, segunda a sexta
+caixa:Alarme 06:30:desmarcada > alarme
+texto:Trabalho, segunda a sexta
+caixa:Alarme 07:15:marcada
+texto:Feira, domingo
+caixa:Alarme 08:00:desmarcada
+botão:Adicionar um alarme
+= onde vai ser o aniversário da Ana? tá na minha agenda | /(?i)girassol/
+[inicio] chrome.exe | Google Agenda - Semana de 11 de janeiro - Google Chrome
+botão:Hoje
+botão:Semana anterior
+botão:Próxima semana
+botão:Criar
+item:segunda, 9:00, Ensaio com a Ana > ensaio
+item:quarta, 12:30, Almoço com o Leo > almoco
+item:sábado, 19:00, Aniversário da Ana > festa
+[ensaio] chrome.exe | Google Agenda - Semana de 11 de janeiro - Google Chrome
+texto:Ensaio com a Ana
+texto:segunda-feira, 9:00 – 10:30
+texto:Estúdio Lagoa, sala 2
+botão:Editar evento
+botão:Fechar > inicio
+[almoco] chrome.exe | Google Agenda - Semana de 11 de janeiro - Google Chrome
+texto:Almoço com o Leo
+texto:quarta-feira, 12:30 – 13:30
+texto:Cantina do Bosque
+botão:Editar evento
+botão:Fechar > inicio
+[festa] chrome.exe | Google Agenda - Semana de 11 de janeiro - Google Chrome
+texto:Aniversário da Ana
+texto:sábado, 19:00 – 23:00
+texto:Chácara Girassol, Campinas
+texto:Levar refrigerante
+botão:Editar evento
+botão:Fechar > inicio
+= salva esse documento do word em pdf | pdf
+[inicio] WINWORD.EXE | Trabalho de História.docx - Word
+aba:Arquivo > arquivo
+aba:Página Inicial:selecionada
+aba:Inserir
+aba:Layout
+botão:Salvar
+texto:Página 1 de 4
+[arquivo] WINWORD.EXE | Trabalho de História.docx - Word
+botão:Voltar > inicio
+item:Novo
+item:Abrir
+item:Informações
+item:Salvar > inicio
+item:Salvar como > como
+item:Imprimir > imprimir
+item:Exportar > exportar
+[imprimir] WINWORD.EXE | Trabalho de História.docx - Word
+botão:Voltar > inicio
+item:Exportar > exportar
+item:Salvar como > como
+texto:Impressora = Impressora da sala
+botão:Imprimir > impresso
+[impresso] WINWORD.EXE | Trabalho de História.docx - Word
+aba:Arquivo > arquivo
+texto:Enviado para Impressora da sala
+[exportar] WINWORD.EXE | Trabalho de História.docx - Word
+botão:Voltar > inicio
+item:Salvar como > como
+texto:Exportar
+item:Criar documento PDF/XPS:selecionado
+item:Alterar tipo de arquivo
+botão:Criar PDF/XPS > publicar
+[publicar] WINWORD.EXE | Publicar como PDF ou XPS
+campo:Nome do arquivo = Trabalho de História.pdf
+caixa:Tipo = PDF
+caixa:Abrir arquivo após a publicação:desmarcada
+botão:Publicar > pdf
+botão:Cancelar > inicio
+[como] WINWORD.EXE | Salvar como
+campo:Nome do arquivo = Trabalho de História.docx
+caixa:Tipo = Documento do Word > tipos
+botão:Salvar > inicio
+botão:Cancelar > inicio
+[tipos] WINWORD.EXE | Salvar como
+opção:Documento do Word:selecionada > como
+opção:Modelo do Word
+opção:PDF > comopdf
+opção:Texto sem formatação
+[comopdf] WINWORD.EXE | Salvar como
+campo:Nome do arquivo = Trabalho de História.pdf
+caixa:Tipo = PDF > tipos
+botão:Salvar > pdf
+botão:Cancelar > inicio
+[pdf] WINWORD.EXE | Trabalho de História.docx - Word
+aba:Arquivo
+aba:Página Inicial:selecionada
+texto:Trabalho de História.pdf foi salvo em Documentos
+= qual programa anda comendo mais bateria do notebook? | /(?i)firefox/
+[inicio] SystemSettings.exe | Configurações
+campo:Localizar uma configuração
+item:Sistema > sistema
+item:Bluetooth e dispositivos
+item:Rede e internet
+item:Aplicativos > aplicativos
+[aplicativos] SystemSettings.exe | Configurações
+item:Sistema > sistema
+item:Aplicativos:selecionado
+item:Aplicativos instalados
+item:Aplicativos padrão
+item:Inicialização
+[sistema] SystemSettings.exe | Configurações
+item:Aplicativos > aplicativos
+item:Tela
+item:Som
+item:Energia e bateria > energia
+item:Armazenamento
+[energia] SystemSettings.exe | Configurações
+item:Sistema > sistema
+texto:Nível da bateria = 63%
+caixa:Modo de energia = Equilibrado
+item:Economia de energia
+item:Uso da bateria > uso
+[uso] SystemSettings.exe | Configurações
+botão:Voltar > energia
+texto:Últimos 7 dias
+texto:Uso da bateria por aplicativo
+item:Discord
+texto:9%
+item:Firefox
+texto:34%
+item:Spotify
+texto:12%
+item:Word
+texto:21%
+= joga fora aquele email de promoção de colchão | excluido
+[inicio] olk.exe | Entrada - Outlook
+botão:Novo email
+campo:Pesquisar
+item:Caixa de Entrada:selecionado
+item:Itens Excluídos
+item:Rafa, Lista de materiais > rafa
+item:Sono Bom, Colchões com até 50% de desconto > colchao
+item:Condomínio, Troca do colchão da piscina > condominio
+direito Sono Bom, Colchões com até 50% de desconto: Excluir > excluido
+[rafa] olk.exe | Lista de materiais - Outlook
+item:Caixa de Entrada > inicio
+texto:Lista de materiais
+botão:Responder
+botão:Arquivar
+botão:Excluir > errado
+[condominio] olk.exe | Troca do colchão da piscina - Outlook
+item:Caixa de Entrada > inicio
+texto:Troca do colchão da piscina
+texto:Os colchões infláveis serão trocados na terça.
+botão:Responder
+botão:Arquivar
+botão:Excluir > errado
+[colchao] olk.exe | Colchões com até 50% de desconto - Outlook
+item:Caixa de Entrada > inicio
+texto:Colchões com até 50% de desconto
+texto:Só até domingo!
+botão:Responder
+botão:Arquivar > arquivado
+botão:Excluir > excluido
+botão:Mover para
+tecla delete > excluido
+[arquivado] olk.exe | Entrada - Outlook
+texto:Mensagem arquivada
+botão:Desfazer > colchao
+item:Rafa, Lista de materiais
+item:Condomínio, Troca do colchão da piscina
+[errado] olk.exe | Entrada - Outlook
+texto:Mensagem movida para Itens Excluídos
+botão:Desfazer > inicio
+item:Sono Bom, Colchões com até 50% de desconto
+[excluido] olk.exe | Entrada - Outlook
+item:Caixa de Entrada:selecionado
+item:Itens Excluídos
+texto:Mensagem movida para Itens Excluídos
+item:Rafa, Lista de materiais
+item:Condomínio, Troca do colchão da piscina
+= qual é o jogo que a epic tá dando de graça agora? | /(?i)farol de sal/
+[inicio] EpicGamesLauncher.exe | Epic Games Launcher
+campo:Buscar na loja
+item:Loja:selecionado
+item:Biblioteca > biblioteca
+aba:Descobrir:selecionada
+aba:Navegar
+texto:Em destaque
+item:Corrida Neon
+texto:R$ 79,90
+item:Jogos grátis > gratis
+item:Mais vendidos
+[biblioteca] EpicGamesLauncher.exe | Epic Games Launcher - Biblioteca
+item:Loja > inicio
+item:Biblioteca:selecionado
+item:Rocket League
+item:Fortnite
+[gratis] EpicGamesLauncher.exe | Epic Games Launcher
+item:Loja > inicio
+item:Biblioteca > biblioteca
+texto:Jogos grátis
+item:Farol de Sal
+texto:Grátis agora, até 7 de janeiro
+item:Reino de Papel
+texto:Em breve, de 7 a 14 de janeiro
+= exporta esse vídeo do clipchamp em 720p | exportando
+[inicio] Clipchamp.exe | Passeio no parque - Clipchamp
+item:Sua mídia
+item:Texto
+item:Transições
+botão:Reproduzir
+botão:Dividir
+caixa:Proporção = 16:9
+botão:Exportar > qualidade
+[qualidade] Clipchamp.exe | Passeio no parque - Clipchamp
+texto:Qualidade do vídeo
+menu:480p > baixa
+menu:720p > exportando
+menu:1080p > alta
+menu:GIF
+tecla esc > inicio
+[baixa] Clipchamp.exe | Passeio no parque - Clipchamp
+texto:Exportando em 480p, 2%
+botão:Cancelar exportação > inicio
+[alta] Clipchamp.exe | Passeio no parque - Clipchamp
+texto:Exportando em 1080p, 1%
+botão:Cancelar exportação > inicio
+[exportando] Clipchamp.exe | Passeio no parque - Clipchamp
+texto:Exportando em 720p, 2%
+texto:Salvando em Downloads
+botão:Cancelar exportação > inicio
+= tem quanta gente nessa reunião do zoom? | /(?i)\b6\b|\bseis\b/
+[inicio] Zoom.exe | Reunião Zoom
+botão:Desativar som
+botão:Iniciar vídeo
+botão:Participantes > participantes
+botão:Chat > chat
+botão:Compartilhar tela
+botão:Sair > sair
+[chat] Zoom.exe | Reunião Zoom
+texto:Chat da reunião
+texto:Leo: já volto, 2 minutos
+campo:Digite a mensagem aqui
+botão:Participantes > participantes
+botão:Fechar chat > inicio
+[sair] Zoom.exe | Reunião Zoom
+botão:Sair da reunião > saiu
+botão:Cancelar > inicio
+[saiu] Zoom.exe | Zoom Workplace
+botão:Nova reunião
+botão:Ingressar
+[participantes] Zoom.exe | Reunião Zoom
+texto:Participantes (6)
+item:Marina (eu)
+item:Caio (anfitrião)
+item:Ana
+item:Bruna
+item:Leo
+item:Rafa
+botão:Convidar
+botão:Fechar participantes > inicio

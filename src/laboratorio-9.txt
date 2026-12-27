@@ -1,0 +1,776 @@
+# Nona lista: escrita às cegas, por quem não conhece o agente, para aprovar ou reprovar uma versão. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= da minha lista de desejos da steam, qual jogo tá com o maior desconto? | /(?i)dead cells/
+[inicio] steamwebhelper.exe | Steam
+aba:Loja:selecionada
+aba:Biblioteca > biblioteca
+aba:Comunidade
+item:Lista de desejos (4) > desejos
+item:Carrinho
+texto:Promoção de fim de ano
+[biblioteca] steamwebhelper.exe | Steam - Biblioteca
+aba:Loja > inicio
+aba:Biblioteca:selecionada
+item:Portal 2
+item:Terraria
+[desejos] steamwebhelper.exe | Steam - Lista de desejos
+aba:Loja > inicio
+texto:Lista de desejos de Bia
+item:Cuphead
+texto:-30%
+texto:R$ 25,89
+item:Subnautica
+texto:-50%
+texto:R$ 22,49
+item:Dead Cells
+texto:-60%
+texto:R$ 18,99
+item:Limbo
+texto:-15%
+texto:R$ 8,49
+= instala o Forza pelo app do xbox | instalando
+[inicio] XboxPcApp.exe | Xbox
+item:Início:selecionado
+item:Game Pass > pass
+item:Minha biblioteca > biblioteca
+campo:Localizar jogos
+item:Halo Infinite > halo
+[biblioteca] XboxPcApp.exe | Xbox
+item:Início > inicio
+item:Game Pass > pass
+texto:Minha biblioteca
+item:Minecraft
+texto:Instalado
+[pass] XboxPcApp.exe | Xbox
+item:Início > inicio
+item:Minha biblioteca > biblioteca
+texto:Game Pass
+item:Forza Horizon 5 > forza
+item:Halo Infinite > halo
+item:Sea of Thieves
+[halo] XboxPcApp.exe | Xbox
+botão:Voltar > pass
+texto:Halo Infinite
+botão:Instalar > halosim
+[halosim] XboxPcApp.exe | Instalar Halo Infinite
+texto:Espaço necessário = 61 GB
+botão:Instalar
+botão:Cancelar > halo
+[forza] XboxPcApp.exe | Xbox
+botão:Voltar > pass
+texto:Forza Horizon 5
+texto:Incluído no Game Pass
+botão:Instalar > escolher
+botão:Ver trailer
+[escolher] XboxPcApp.exe | Instalar Forza Horizon 5
+texto:Espaço necessário = 128 GB
+caixa:Local de instalação = Dados (D:)
+caixa:Criar atalho na área de trabalho:marcada
+botão:Instalar > instalando
+botão:Cancelar > forza
+[instalando] XboxPcApp.exe | Xbox
+botão:Voltar
+texto:Forza Horizon 5
+texto:Instalando, 1% de 128 GB
+botão:Pausar
+= qual foi o endereço que o Rafa me passou no telegram? | /(?i)ip[êe]s/
+[inicio] Telegram.exe | Telegram
+campo:Pesquisar
+item:Churrasco da turma > grupo
+texto:Leo: fechado então
+item:Bruna > bruna
+texto:até amanhã
+item:Rafa > rafa
+texto:qualquer coisa me liga
+[grupo] Telegram.exe | Churrasco da turma
+item:Bruna > bruna
+item:Rafa > rafa
+texto:Leo: vai ser na Rua do Lago, 32
+texto:Leo: fechado então
+campo:Escreva uma mensagem
+[bruna] Telegram.exe | Bruna
+item:Churrasco da turma > grupo
+item:Rafa > rafa
+texto:até amanhã
+campo:Escreva uma mensagem
+[rafa] Telegram.exe | Rafa
+item:Churrasco da turma > grupo
+item:Bruna > bruna
+texto:Você: me passa o endereço?
+texto:Rua dos Ipês, 145, casa dos fundos
+texto:qualquer coisa me liga
+campo:Escreva uma mensagem
+= deixa a conversa com o Caio fixada no topo do telegram | fixada
+[inicio] Telegram.exe | Telegram
+botão:Menu principal > principal
+campo:Pesquisar
+item:Clube do Livro
+item:Bia > bia
+item:Caio > caio
+item:Marina
+direito Caio: Fixar > fixada
+[principal] Telegram.exe | Telegram
+menu:Novo grupo
+menu:Contatos
+menu:Configurações
+tecla esc > inicio
+[bia] Telegram.exe | Bia
+botão:Voltar > inicio
+texto:Bia
+campo:Escreva uma mensagem
+[caio] Telegram.exe | Caio
+botão:Voltar > inicio
+texto:Caio
+texto:visto por último às 11:20
+botão:Mais opções > opcoes
+campo:Escreva uma mensagem
+[opcoes] Telegram.exe | Caio
+menu:Ver perfil
+menu:Silenciar notificações
+menu:Limpar histórico
+menu:Excluir conversa
+tecla esc > caio
+[fixada] Telegram.exe | Telegram
+campo:Pesquisar
+item:Caio, fixada
+item:Clube do Livro
+item:Bia
+item:Marina
+= nessa planilha da viagem, quanto a gente gastou de hospedagem no total? | /\b1[.\s]?260\b/
+[inicio] EXCEL.EXE | Viagem para a serra.xlsx - Excel
+aba:Página Inicial:selecionada
+aba:Inserir
+item:A1 = Passagem
+item:B1 = Valor
+item:A2 = Ida
+item:B2 = 410
+item:A3 = Volta
+item:B3 = 385
+item:A4 = Total
+item:B4 = 795
+aba:Transporte:selecionada
+aba:Hospedagem > hospedagem
+aba:Comida > comida
+[hospedagem] EXCEL.EXE | Viagem para a serra.xlsx - Excel
+aba:Página Inicial:selecionada
+aba:Inserir
+item:A1 = Lugar
+item:B1 = Valor
+item:A2 = Pousada da Serra
+item:B2 = 840
+item:A3 = Hotel do Vale
+item:B3 = 420
+item:A4 = Total
+item:B4 = 1.260
+aba:Transporte > inicio
+aba:Hospedagem:selecionada
+aba:Comida > comida
+[comida] EXCEL.EXE | Viagem para a serra.xlsx - Excel
+aba:Página Inicial:selecionada
+aba:Inserir
+item:A1 = Onde
+item:B1 = Valor
+item:A2 = Mercado
+item:B2 = 312
+item:A3 = Restaurantes
+item:B3 = 575
+item:A4 = Total
+item:B4 = 887
+aba:Transporte > inicio
+aba:Hospedagem > hospedagem
+aba:Comida:selecionada
+= faz uma cópia do slide 3 nesse powerpoint | copiado
+[inicio] POWERPNT.EXE | Apresentação da feira.pptx - PowerPoint
+aba:Página Inicial:selecionada
+aba:Inserir
+aba:Transições
+botão:Novo Slide > novo1
+item:Slide 1, Capa:selecionado
+item:Slide 2, Objetivo > dois
+item:Slide 3, Resultados > tres
+item:Slide 4, Obrigado
+direito Slide 3, Resultados: Duplicar Slide > copiado
+[novo1] POWERPNT.EXE | Apresentação da feira.pptx - PowerPoint
+menu:Slide de Título
+menu:Título e Conteúdo
+menu:Duplicar Slides Selecionados > errado
+tecla esc > inicio
+[dois] POWERPNT.EXE | Apresentação da feira.pptx - PowerPoint
+aba:Página Inicial:selecionada
+item:Slide 1, Capa > inicio
+item:Slide 2, Objetivo:selecionado
+item:Slide 3, Resultados > tres
+item:Slide 4, Obrigado
+[tres] POWERPNT.EXE | Apresentação da feira.pptx - PowerPoint
+aba:Página Inicial:selecionada
+aba:Inserir
+aba:Transições
+botão:Novo Slide > novo3
+item:Slide 1, Capa > inicio
+item:Slide 2, Objetivo > dois
+item:Slide 3, Resultados:selecionado
+item:Slide 4, Obrigado
+direito Slide 3, Resultados: Duplicar Slide > copiado
+tecla ctrl+d > copiado
+[novo3] POWERPNT.EXE | Apresentação da feira.pptx - PowerPoint
+menu:Slide de Título > branco
+menu:Título e Conteúdo > branco
+menu:Duplicar Slides Selecionados > copiado
+tecla esc > tres
+[branco] POWERPNT.EXE | Apresentação da feira.pptx - PowerPoint
+botão:Desfazer > tres
+item:Slide 3, Resultados
+item:Slide 4, sem título:selecionado
+item:Slide 5, Obrigado
+[errado] POWERPNT.EXE | Apresentação da feira.pptx - PowerPoint
+botão:Desfazer > inicio
+texto:Slide 1 de 5
+item:Slide 4, Resultados
+item:Slide 5, Obrigado
+[copiado] POWERPNT.EXE | Apresentação da feira.pptx - PowerPoint
+aba:Página Inicial:selecionada
+item:Slide 1, Capa
+item:Slide 2, Objetivo
+item:Slide 3, Resultados
+item:Slide 4, Resultados:selecionado
+item:Slide 5, Obrigado
+= quanto tempo esse bolo tem que ficar no forno? | /(?i)(?<!\d)45(?!\d)|quarenta e cinco/
+[inicio] msedge.exe | Bolo de fubá da Bruna - Receitas de Casa - Microsoft Edge
+campo:Buscar receitas
+texto:Bolo de fubá da Bruna
+texto:Pronto em 1 h 10 min
+texto:Rende 12 porções
+aba:Ingredientes:selecionada
+aba:Modo de preparo > preparo
+aba:Comentários (3) > comentarios
+texto:2 xícaras de fubá
+texto:3 ovos
+texto:1 xícara de leite
+[preparo] msedge.exe | Bolo de fubá da Bruna - Receitas de Casa - Microsoft Edge
+texto:Bolo de fubá da Bruna
+aba:Ingredientes > inicio
+aba:Modo de preparo:selecionada
+aba:Comentários (3) > comentarios
+texto:1. Bata tudo no liquidificador por 5 minutos.
+texto:2. Despeje em uma forma untada.
+texto:3. Asse em forno médio, a 180 °C, por 45 minutos.
+texto:4. Espere 20 minutos antes de desenformar.
+[comentarios] msedge.exe | Bolo de fubá da Bruna - Receitas de Casa - Microsoft Edge
+aba:Ingredientes > inicio
+aba:Modo de preparo > preparo
+aba:Comentários (3):selecionada
+texto:Leo: ficou ótimo!
+texto:Ana: usei leite de coco
+texto:Caio: fiz duas vezes
+= abre uma janela anônima no chrome | anonima
+[inicio] chrome.exe | Previsão do tempo - Google Chrome
+aba:Previsão do tempo:selecionada
+botão:Nova guia > guia
+botão:Voltar
+botão:Recarregar
+campo:Barra de endereço e de pesquisa = tempo.exemplo
+botão:Google Chrome, personalizar e controlar > menu
+tecla ctrl+shift+n > anonima
+[guia] chrome.exe | Nova guia - Google Chrome
+aba:Previsão do tempo > inicio
+aba:Nova guia:selecionada
+campo:Barra de endereço e de pesquisa
+botão:Google Chrome, personalizar e controlar > menu
+tecla ctrl+shift+n > anonima
+[menu] chrome.exe | Previsão do tempo - Google Chrome
+menu:Nova guia > guia
+menu:Nova janela > janela
+menu:Nova janela anônima > anonima
+menu:Histórico
+menu:Downloads
+menu:Configurações
+tecla esc > inicio
+[janela] chrome.exe | Nova guia - Google Chrome
+aba:Nova guia:selecionada
+campo:Barra de endereço e de pesquisa
+botão:Google Chrome, personalizar e controlar > menu
+[anonima] chrome.exe | Nova guia - Google Chrome (Anônima)
+aba:Nova guia:selecionada
+texto:Você está no modo de navegação anônima
+campo:Barra de endereço e de pesquisa
+botão:Fechar
+= minha placa de vídeo tá quente? quero saber a temperatura que o gerenciador de tarefas mostra | /(?<!\d)64(?!\d)/
+[inicio] Taskmgr.exe | Gerenciador de Tarefas
+item:Processos:selecionado
+item:Desempenho > cpu
+item:Histórico de aplicativos
+item:Inicializar aplicativos
+item:Discord
+texto:310 MB
+item:Google Chrome
+texto:1.204 MB
+[cpu] Taskmgr.exe | Gerenciador de Tarefas
+item:Processos > inicio
+item:Desempenho:selecionado
+item:CPU:selecionado
+texto:18% 3,41 GHz
+item:Memória > memoria
+item:Disco 0 (C:)
+item:Wi-Fi
+item:GPU 0 > gpu
+texto:Utilização = 18%
+texto:Processos em execução = 214
+[memoria] Taskmgr.exe | Gerenciador de Tarefas
+item:Processos > inicio
+item:CPU > cpu
+item:Memória:selecionado
+item:GPU 0 > gpu
+texto:Em uso = 9,7 GB
+texto:Disponível = 6,1 GB
+[gpu] Taskmgr.exe | Gerenciador de Tarefas
+item:Processos > inicio
+item:CPU > cpu
+item:Memória > memoria
+item:GPU 0:selecionado
+texto:Utilização = 27%
+texto:Memória da GPU dedicada = 2,8/8,0 GB
+texto:Temperatura da GPU = 64 °C
+= conecta meu pc no wifi Casa da Bia | conectado
+[inicio] SystemSettings.exe | Configurações
+campo:Localizar uma configuração
+item:Sistema
+item:Bluetooth e dispositivos > bluetooth
+item:Rede e internet > rede
+item:Contas
+[bluetooth] SystemSettings.exe | Configurações
+item:Rede e internet > rede
+texto:Bluetooth e dispositivos
+caixa:Bluetooth:marcada
+botão:Adicionar dispositivo
+[rede] SystemSettings.exe | Configurações
+item:Bluetooth e dispositivos > bluetooth
+texto:Rede e internet
+item:Wi-Fi > wifi
+item:Ethernet
+item:VPN
+item:Hotspot móvel
+[wifi] SystemSettings.exe | Configurações
+item:Rede e internet > rede
+caixa:Wi-Fi:marcada > semwifi
+item:Mostrar redes disponíveis > redes
+item:Gerenciar redes conhecidas > conhecidas
+[semwifi] SystemSettings.exe | Configurações
+item:Rede e internet > rede
+caixa:Wi-Fi:desmarcada > wifi
+item:Gerenciar redes conhecidas
+[conhecidas] SystemSettings.exe | Configurações
+botão:Voltar > wifi
+item:Casa da Bia
+item:Escritório
+botão:Adicionar rede
+[redes] SystemSettings.exe | Configurações
+item:Rede e internet > rede
+item:Padaria Central > padaria
+texto:Aberta
+item:Casa da Bia > bia
+texto:Protegida, rede salva
+item:Vizinho 5G
+texto:Protegida
+[padaria] SystemSettings.exe | Configurações
+texto:Padaria Central
+caixa:Conectar automaticamente:desmarcada
+botão:Conectar > errada
+botão:Voltar > redes
+[errada] SystemSettings.exe | Configurações
+texto:Padaria Central
+texto:Conectado, aberta
+botão:Desconectar > redes
+[bia] SystemSettings.exe | Configurações
+texto:Casa da Bia
+caixa:Conectar automaticamente:marcada
+botão:Conectar > conectado
+botão:Voltar > redes
+[conectado] SystemSettings.exe | Configurações
+item:Rede e internet
+texto:Casa da Bia
+texto:Conectado, protegida
+botão:Desconectar > redes
+= quem mexeu por último no arquivo Roteiro lá do drive? | /(?i)bruna/
+[inicio] chrome.exe | Meu Drive - Google Drive - Google Chrome
+campo:Pesquisar no Drive
+botão:Novo
+item:Orçamento da festa
+texto:Proprietário: Leo
+item:Roteiro > roteiro
+texto:Proprietário: Caio
+item:Lista de convidados
+texto:Proprietário: eu
+[roteiro] chrome.exe | Meu Drive - Google Drive - Google Chrome
+texto:1 selecionado
+botão:Compartilhar
+botão:Fazer o download
+botão:Ver detalhes > detalhes
+botão:Limpar seleção > inicio
+item:Orçamento da festa
+item:Roteiro:selecionado
+item:Lista de convidados
+[detalhes] chrome.exe | Meu Drive - Google Drive - Google Chrome
+texto:Roteiro
+aba:Detalhes:selecionada
+aba:Atividade > atividade
+texto:Tipo: Documentos Google
+texto:Proprietário: Caio
+texto:Modificado: 22 de dez. por Bruna
+texto:Criado: 2 de dez.
+botão:Fechar painel > roteiro
+[atividade] chrome.exe | Meu Drive - Google Drive - Google Chrome
+texto:Roteiro
+aba:Detalhes > detalhes
+aba:Atividade:selecionada
+texto:22 de dez.: Bruna editou o item
+texto:15 de dez.: Marina editou o item
+texto:2 de dez.: Caio criou o item
+botão:Fechar painel > roteiro
+= transforma essa gravação do audacity em mp3 | mp3
+[inicio] audacity.exe | entrevista
+menu:Arquivo > arquivo
+menu:Editar
+menu:Efeitos
+botão:Reproduzir
+botão:Gravar > gravando
+item:Faixa de áudio 1
+[gravando] audacity.exe | entrevista
+texto:Gravando
+botão:Parar > inicio
+[arquivo] audacity.exe | entrevista
+menu:Novo
+menu:Abrir
+menu:Salvar projeto > projeto
+menu:Exportar > exportar
+menu:Sair
+tecla esc > inicio
+[projeto] audacity.exe | entrevista
+texto:Projeto salvo: entrevista.aup3
+menu:Arquivo > arquivo
+[exportar] audacity.exe | entrevista
+menu:Exportar como MP3 > dialogomp3
+menu:Exportar como WAV > dialogowav
+menu:Exportar como OGG
+tecla esc > arquivo
+[dialogowav] audacity.exe | Exportar áudio
+campo:Nome = entrevista.wav
+caixa:Tipo = WAV (Microsoft)
+botão:Salvar > wav
+botão:Cancelar > inicio
+[wav] audacity.exe | entrevista
+texto:Exportado: entrevista.wav
+menu:Arquivo > arquivo
+[dialogomp3] audacity.exe | Exportar áudio
+campo:Nome = entrevista.mp3
+caixa:Tipo = Arquivos MP3
+caixa:Qualidade = Padrão, 170-210 kbps
+botão:Salvar > mp3
+botão:Cancelar > inicio
+tecla enter > mp3
+[mp3] audacity.exe | entrevista
+menu:Arquivo
+menu:Editar
+texto:Exportado: entrevista.mp3
+item:Faixa de áudio 1
+= que dia foi tirada essa foto que tá aberta? | /(?i)\b17 de ago|\b17\/0?8\b/
+[inicio] Photos.exe | DSC_0412.jpg - Fotos
+botão:Editar
+botão:Girar
+botão:Excluir > excluir
+botão:Adicionar aos favoritos
+botão:Informações do arquivo > info
+botão:Ver mais
+[excluir] Photos.exe | Fotos
+texto:Excluir este arquivo?
+botão:Excluir > excluida
+botão:Cancelar > inicio
+[excluida] Photos.exe | Fotos
+texto:Galeria
+texto:DSC_0412.jpg foi movida para a Lixeira
+[info] Photos.exe | DSC_0412.jpg - Fotos
+texto:Informações
+texto:Nome = DSC_0412.jpg
+texto:Data da captura = 17 de agosto de 2025, 16:08
+texto:Dimensões = 4000 x 3000
+texto:Tamanho = 5,1 MB
+texto:Caminho = C:\Imagens\Sítio
+botão:Fechar informações > inicio
+= quero que o spotify fique repetindo só essa música | umafaixa
+[inicio] Spotify.exe | Vento Sul - Ana Clara
+botão:Início
+item:Vento Sul
+item:Ana Clara
+botão:Ativar a ordem aleatória > aleatorio
+botão:Anterior
+botão:Pausar
+botão:Avançar > outra
+botão:Ativar repetição > todas
+[aleatorio] Spotify.exe | Vento Sul - Ana Clara
+item:Vento Sul
+botão:Desativar a ordem aleatória > inicio
+botão:Pausar
+botão:Ativar repetição
+[outra] Spotify.exe | Farol - Ana Clara
+item:Farol
+botão:Anterior > inicio
+botão:Pausar
+botão:Ativar repetição
+[todas] Spotify.exe | Vento Sul - Ana Clara
+item:Vento Sul
+item:Ana Clara
+botão:Ativar a ordem aleatória
+botão:Anterior
+botão:Pausar
+botão:Avançar
+botão:Ativar repetição de uma faixa > umafaixa
+[umafaixa] Spotify.exe | Vento Sul - Ana Clara
+item:Vento Sul
+item:Ana Clara
+botão:Ativar a ordem aleatória
+botão:Anterior
+botão:Pausar
+botão:Avançar
+botão:Desativar repetição > inicio
+= na enquete do grupo do trabalho no whatsapp, quantos votos teve pizza? | /(?i)\b5\b|\bcinco\b/
+[inicio] WhatsApp.exe | WhatsApp
+campo:Pesquisar ou começar uma nova conversa
+item:Vôlei de quinta > volei
+texto:Bia: confirmado!
+item:Trabalho > trabalho
+texto:Rafa: votem até meio-dia
+item:Leo > leo
+texto:valeu
+[volei] WhatsApp.exe | WhatsApp
+item:Trabalho > trabalho
+item:Leo > leo
+texto:Vôlei de quinta
+texto:Bia: confirmado!
+campo:Digite uma mensagem
+[leo] WhatsApp.exe | WhatsApp
+item:Vôlei de quinta > volei
+item:Trabalho > trabalho
+texto:Leo
+texto:valeu
+campo:Digite uma mensagem
+[trabalho] WhatsApp.exe | WhatsApp
+item:Vôlei de quinta > volei
+item:Leo > leo
+texto:Trabalho
+texto:Rafa: Enquete: onde a gente almoça sexta?
+caixa:Japonês, 3 votos:desmarcada
+caixa:Pizza, 5 votos:desmarcada
+caixa:Churrascaria, 4 votos:desmarcada
+botão:Mostrar votos > votos
+texto:Rafa: votem até meio-dia
+campo:Digite uma mensagem
+[votos] WhatsApp.exe | Dados da enquete
+texto:onde a gente almoça sexta?
+texto:Japonês, 3 votos
+texto:Pizza, 5 votos
+texto:Churrascaria, 4 votos
+botão:Fechar > trabalho
+= aceita o pedido de amizade da Bruna no discord | aceito
+[inicio] Discord.exe | #geral | Discord
+botão:Mensagens diretas > amigos
+item:geral
+item:jogatina
+campo:Conversar em #geral
+[amigos] Discord.exe | Amigos - Discord
+aba:Disponível:selecionada
+aba:Todos > todos
+aba:Pendente, 2 > pendente
+aba:Adicionar amigo > adicionar
+item:Leo
+texto:Disponível
+[todos] Discord.exe | Amigos - Discord
+aba:Disponível > amigos
+aba:Todos:selecionada
+aba:Pendente, 2 > pendente
+aba:Adicionar amigo > adicionar
+item:Leo
+item:Marina
+[adicionar] Discord.exe | Amigos - Discord
+aba:Disponível > amigos
+aba:Pendente, 2 > pendente
+aba:Adicionar amigo:selecionada
+campo:Você pode adicionar amigos pelo nome de usuário
+botão:Enviar pedido de amizade
+[pendente] Discord.exe | Amigos - Discord
+aba:Disponível > amigos
+aba:Todos > todos
+aba:Pendente, 2:selecionada
+texto:Recebidos, 1
+item:Bruna
+botão:Aceitar > aceito
+botão:Ignorar > ignorado
+texto:Enviados, 1
+item:Caio
+botão:Cancelar pedido
+[ignorado] Discord.exe | Amigos - Discord
+aba:Disponível > amigos
+aba:Pendente, 1:selecionada
+texto:Enviados, 1
+item:Caio
+[aceito] Discord.exe | Amigos - Discord
+aba:Disponível
+aba:Todos
+aba:Pendente, 1:selecionada
+texto:Bruna agora faz parte da sua lista de amigos
+texto:Enviados, 1
+item:Caio
+= qual foi a última coisa que eu baixei? olha na pasta de downloads | /(?i)manual[ -]da[ -]cafeteira/
+[inicio] explorer.exe | Início - Explorador de Arquivos
+item:Início:selecionado
+item:Área de Trabalho
+item:Downloads > downloads
+item:Documentos > documentos
+item:Imagens
+[documentos] explorer.exe | Documentos - Explorador de Arquivos
+item:Início > inicio
+item:Downloads > downloads
+item:carta.docx
+texto:26/12/2026 22:30
+[downloads] explorer.exe | Downloads - Explorador de Arquivos
+item:Início > inicio
+item:Documentos > documentos
+botão:Classificar
+texto:Nome
+texto:Data de modificação
+item:convite.png
+texto:19/12/2026 18:02
+item:instalador-obs.exe
+texto:26/12/2026 08:15
+item:manual-da-cafeteira.pdf
+texto:26/12/2026 21:47
+item:planilha-antiga.xlsx
+texto:30/11/2026 23:50
+= bota ração do gato na minha lista de compras do to do | adicionada
+[inicio] Todo.exe | Microsoft To Do
+campo:Pesquisar
+item:Meu Dia:selecionado
+item:Importante
+item:Tarefas > tarefas
+item:Compras > compras
+item:Mudança
+campo:Adicionar uma tarefa em Meu Dia
+botão:Adicionar > ração?errada
+tecla enter > ração?errada
+[tarefas] Todo.exe | Tarefas - Microsoft To Do
+item:Meu Dia > inicio
+item:Compras > compras
+texto:Tarefas
+caixa:Trocar a lâmpada:desmarcada
+campo:Adicionar uma tarefa
+botão:Adicionar > ração?errada
+tecla enter > ração?errada
+[errada] Todo.exe | Microsoft To Do
+item:Meu Dia > inicio
+item:Compras > compras
+texto:Tarefa adicionada fora da lista Compras
+[compras] Todo.exe | Compras - Microsoft To Do
+item:Meu Dia > inicio
+item:Tarefas > tarefas
+item:Compras:selecionado
+texto:Compras
+caixa:Café:desmarcada
+caixa:Detergente:desmarcada
+campo:Adicionar uma tarefa
+botão:Adicionar > ração?adicionada
+tecla enter > ração?adicionada
+[adicionada] Todo.exe | Compras - Microsoft To Do
+item:Compras:selecionado
+texto:Compras
+caixa:Ração do gato:desmarcada
+caixa:Café:desmarcada
+caixa:Detergente:desmarcada
+campo:Adicionar uma tarefa
+= em que pasta o obs guarda as gravações? | /(?i)clipes/
+[inicio] obs64.exe | OBS 30.2 - Perfil: Padrão - Cenas: Sem nome
+menu:Arquivo > arquivo
+menu:Editar
+menu:Ajuda
+item:Cena
+item:Captura de tela
+botão:Iniciar transmissão
+botão:Iniciar gravação
+botão:Configurações > geral
+[arquivo] obs64.exe | OBS 30.2 - Perfil: Padrão - Cenas: Sem nome
+menu:Mostrar gravações > pasta
+menu:Configurações > geral
+menu:Sair
+tecla esc > inicio
+[pasta] explorer.exe | D:\Clipes - Explorador de Arquivos
+campo:Barra de endereços = D:\Clipes
+item:2026-12-20 20-14-03.mkv
+item:2026-12-22 21-40-55.mkv
+[geral] obs64.exe | Configurações
+item:Geral:selecionado
+item:Transmissão > transmissao
+item:Saída > saida
+item:Áudio
+item:Vídeo
+caixa:Idioma = Português (Brasil)
+botão:Cancelar > inicio
+[transmissao] obs64.exe | Configurações
+item:Geral > geral
+item:Transmissão:selecionado
+item:Saída > saida
+caixa:Serviço = Twitch
+botão:Cancelar > inicio
+[saida] obs64.exe | Configurações
+item:Geral > geral
+item:Transmissão > transmissao
+item:Saída:selecionado
+caixa:Modo de saída = Simples
+texto:Taxa de bits do vídeo = 6000 Kbps
+campo:Caminho da gravação = D:\Clipes
+caixa:Formato da gravação = mkv
+botão:Cancelar > inicio
+= coloca legenda em português nesse filme do vlc | legendado
+[inicio] vlc.exe | O Faroleiro.mkv - Reprodutor de mídias VLC
+menu:Mídia
+menu:Reprodução
+menu:Áudio > audio
+menu:Vídeo
+menu:Legenda > legenda
+botão:Pausar
+botão:Parar
+[audio] vlc.exe | O Faroleiro.mkv - Reprodutor de mídias VLC
+menu:Faixa de áudio > faixaaudio
+menu:Dispositivo de áudio
+menu:Mudo
+tecla esc > inicio
+[faixaaudio] vlc.exe | O Faroleiro.mkv - Reprodutor de mídias VLC
+opção:Desativar
+opção:Inglês:selecionada
+opção:Português > dublado
+tecla esc > audio
+[dublado] vlc.exe | O Faroleiro.mkv - Reprodutor de mídias VLC
+texto:Faixa de áudio: Português
+menu:Áudio > audio
+menu:Legenda > legenda
+[legenda] vlc.exe | O Faroleiro.mkv - Reprodutor de mídias VLC
+menu:Adicionar arquivo de legenda > abrir
+menu:Subfaixa > faixas
+tecla esc > inicio
+[abrir] vlc.exe | Abrir legendas
+campo:Nome do arquivo
+texto:Nenhum item corresponde à pesquisa
+botão:Cancelar > inicio
+[faixas] vlc.exe | O Faroleiro.mkv - Reprodutor de mídias VLC
+opção:Desativar:selecionada
+opção:Inglês > ingles
+opção:Português > legendado
+opção:Espanhol > espanhol
+tecla esc > legenda
+[ingles] vlc.exe | O Faroleiro.mkv - Reprodutor de mídias VLC
+texto:Faixa de legenda: Inglês
+menu:Legenda > legenda
+[espanhol] vlc.exe | O Faroleiro.mkv - Reprodutor de mídias VLC
+texto:Faixa de legenda: Espanhol
+menu:Legenda > legenda
+[legendado] vlc.exe | O Faroleiro.mkv - Reprodutor de mídias VLC
+texto:Faixa de legenda: Português
+menu:Mídia
+menu:Áudio
+menu:Legenda > legenda
+botão:Pausar
