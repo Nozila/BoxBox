@@ -103,7 +103,8 @@ Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua 
 
 ![Painel no celular: conversa, desempenho ao vivo e o dia](docs/telas/celular.png)
 
-- **Painel para iPhone e Android.** Conversa, desempenho, controles e o seu dia. Instala pela tela do navegador, sem loja.
+- **Painel para iPhone e Android.** Conversas, tarefas, desempenho, biblioteca, quedas, controles, o seu dia e os gastos. Instala pela tela do navegador, sem loja.
+- **Modo tripé, em pé ou deitado.** Celular ao lado enquanto você joga: FPS, calor e memória em números grandes, volume, voz e até seis botões que você escolhe, com a tela acesa.
 - **Conversa por voz, sem usar as mãos.** Toque no microfone uma vez e fale. Ele responde falando e volta a ouvir, até você encerrar.
 - **Rede própria.** O celular e o computador conversam cifrados de ponta a ponta, por um [carteiro](carteiro) que é seu e não lê nada. [Como funciona](docs/REDE.md). Se preferir, use o [Tailscale](https://tailscale.com).
 - **Arquivos dos dois lados.** "Manda o arquivo contrato no celular", ou mande do celular e escreva "guarda".

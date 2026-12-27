@@ -241,7 +241,7 @@ namespace BoxBox
         /// Written beside and then swapped, so that a crash in the middle never leaves half a file.
         public static bool Write(string file, string text)
         {
-            try { string next = file + ".novo"; using (FileStream f = new FileStream(next, FileMode.Create)) { byte[] b = Encoding.UTF8.GetBytes(text); f.Write(b, 0, b.Length); f.Flush(true); } if (File.Exists(file)) File.Replace(next, file, null); else File.Move(next, file); return true; }
+            try { string next = file + ".novo"; using (FileStream f = new FileStream(next, FileMode.Create)) { byte[] b = Encoding.UTF8.GetBytes(text); f.Write(b, 0, b.Length); f.Flush(true); } for (int i = 0; ; i++) try { if (File.Exists(file)) File.Replace(next, file, null); else File.Move(next, file); return true; } catch (IOException) { if (i == 20 || !File.Exists(next)) throw; System.Threading.Thread.Sleep(15); } /* somebody is reading it at this very moment: what was going to be kept is not thrown away for that */ }
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
     }

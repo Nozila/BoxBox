@@ -18,7 +18,7 @@ h1,h2,h3{font-weight:650;letter-spacing:-.012em;text-wrap:balance}
 
 #app{position:absolute;inset:0;height:var(--high)}
 /* what scrolls fades out before it reaches the title and the bar, so nothing is ever written over something else */
-main{position:absolute;inset:0;--fade:linear-gradient(transparent calc(env(safe-area-inset-top) + 88px),#000 calc(env(safe-area-inset-top) + 112px));-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+main{position:absolute;inset:0;--fade:linear-gradient(transparent calc(env(safe-area-inset-top) + 98px),#000 calc(env(safe-area-inset-top) + 114px));-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .page:not(#talk){--end:linear-gradient(#000 calc(100% - var(--bar) - max(var(--low) - 10px,0px) - 40px),transparent calc(100% - var(--bar)/2));-webkit-mask-image:var(--end);mask-image:var(--end)}
 .page{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:calc(env(safe-area-inset-top) + 112px) 16px calc(var(--bar) + var(--low) + 34px);animation:in .22s var(--ease)}
 .page::-webkit-scrollbar,#lines::-webkit-scrollbar,#subs::-webkit-scrollbar,#sheet::-webkit-scrollbar{display:none}

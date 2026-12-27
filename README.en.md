@@ -50,7 +50,7 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 - **Profiles and keys.** Power, fans, graphics card, overlay and light together, with a shortcut for each one, plus brightness, refresh rate, volume and keys that run your requests.
 - **Quick menu.** Right-click the icon near the clock to change power, fans and overlay. Each option says in one line what it does.
 - **Processor test.** One minute of full load, with no game open, to see how much clock the cooling can hold.
-- **Comes along on your phone.** Conversation, performance, controls and your day, with hands-free voice, through an end-to-end encrypted network of your own or Tailscale.
+- **Comes along on your phone.** Conversations, tasks, performance, library, crashes, controls, your day and spending, plus a stand mode with big numbers and quick buttons for while you play, with hands-free voice, through an end-to-end encrypted network of your own or Tailscale.
 - **WhatsApp (experimental), Telegram, Discord, Slack, Teams, Matrix, Mattermost and Zulip** take requests and send notices.
 
 ## What it does not do alone
