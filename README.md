@@ -37,6 +37,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Ensina na tela.** Mostra onde clicar em cada passo, e quem clica é você.
 - **Faz apresentações e vídeos.** Cria o PowerPoint e um vídeo narrado, montado no próprio computador.
 - **Não perde o fio.** O que você pede pelo atalho e na janela é a mesma conversa. Quando o assunto muda, ele abre outra, dá um nome e guarda a anterior. Se ele perguntar algo no meio de uma tarefa, responda ali mesmo: "a primeira", o nome ou a cor da foto.
+- **Vai atrás do motivo.** "Por que tanto uso de placa?" Ele mede quais programas estão usando a placa ou o processador e diz o nome, mesmo quando o pico da placa acabou de passar. "Como assim?" faz ele explicar de outro jeito.
 - **Fica de olho na tela.** "Me avisa quando o download terminar." Ele acompanha e avisa.
 - **Dita em qualquer programa.** Aperte uma tecla e fale: vírgula, ponto final, nova linha. O som não sai do computador.
 - **Assistentes com nome.** "Marina, revisa este texto." Até oito, cada um com o seu papel e a sua conversa.

@@ -24,6 +24,7 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 - **Researches and answers.** It reads the sites one by one and brings the list back to the conversation, with the address of each thing. A question comes back with one answer and its sources, or with a plain "no page says it clearly".
 - **Reads what you send.** PDF, Word, Excel, photos and text. It also creates documents, presentations and narrated videos.
 - **Keeps the thread.** The shortcut and the window are the same conversation. When the subject changes it opens another one and names it.
+- **Looks for the reason.** "Why is my GPU so busy?" It measures which programs are using the graphics card or the processor and names them, even when the graphics card peak has just passed.
 - **Watches the screen when you ask**, and tells you when what you want happens.
 - **Dictates into any program**, with the sound kept on your computer.
 - **Reads your email, if you turn it on**, and only reads: it never marks, deletes or sends.

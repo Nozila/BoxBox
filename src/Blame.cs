@@ -53,7 +53,7 @@ namespace BoxBox
         /// Is it asking for the reason, and not for the number? "gpu", "cpu" or null.
         internal static string Asked(string all)
         {
-            if (!Regex.IsMatch(all, Why) || !Regex.IsMatch(all, Work)) return null; if (Regex.IsMatch(all, " (?:placa|gpu|video) ")) return "gpu"; return Regex.IsMatch(all, " (?:processador|cpu|pc|computador|notebook) ") ? "cpu" : null;
+            string[] w = all.Trim().Split(' '); if (w.Length > 14 || !Regex.IsMatch(" " + string.Join(" ", w, 0, Math.Min(4, w.Length)) + " ", Why) || !Regex.IsMatch(all, Work) || Regex.IsMatch(all, " (?:amd|nvidia|intel|radeon|rtx|gtx|comprar|compro|compra|preco|amigo|amiga|dele|dela|melhor|jogos) ")) return null; /* the reason comes first in a question; "compra um notebook porque..." is something else */ if (Regex.IsMatch(all, " (?:placa|gpu|video) ")) return "gpu"; return Regex.IsMatch(all, " (?:processador|cpu|pc|computador|notebook) ") ? "cpu" : null;
         }
         internal static Reply Answer(string all, Around a)
         {
