@@ -224,7 +224,7 @@ namespace BoxBox
         {
             if (quitting) return; mail.Look(); bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try
             {
-                List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Chores.Count > 0) Work_(where, news.Chores, news.Aloud); if (news.Goal != null) Pursue(where, news.Goal, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
+                List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Chores.Count > 0) Work_(where, news.Chores, news.Aloud); Look_(where, news.Aloud); if (news.Goal != null) Pursue(where, news.Goal, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
                 if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; string all = string.Join("\n", say.ToArray()); Tell(Short(all)); Away_(all); if (news.Aloud) Aloud(); else System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
             }
             catch (IOException) { wait = 5; } catch (UnauthorizedAccessException) { wait = 60; }
@@ -260,6 +260,13 @@ namespace BoxBox
                 string s; try { Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); s = Brain.Brief(a); a.Edit(delegate(Diary d) { d.Told(s, DateTime.Now); }); } catch (Exception) { return; } ui.Post(delegate { if (quitting) return; Over(s, DateTime.Now); Away_(s); if (!monitor.InGame) Tell(Short(s)); if (aloud) Aloud(); }, null);
             });
         }
+        readonly System.Windows.Forms.Timer glance = new System.Windows.Forms.Timer(); readonly Watchman watchman = new Watchman(); List<Chore> waiting = new List<Chore>(); bool loud;
+        /// The tasks that wait for something to happen are looked at every 6 seconds, and only while there is one.
+        void Look_(string where, bool aloud)
+        {
+            loud = aloud; try { waiting = Diary.Load(where).Chores.FindAll(delegate(Chore c) { return c.On && c.Waits; }); } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; } if (waiting.Count == 0) { glance.Stop(); return; } if (glance.Enabled) return; glance.Interval = 6000; glance.Tick -= Glance_; glance.Tick += Glance_; glance.Start(); Glance_(null, null);
+        }
+        void Glance_(object o, EventArgs e) { if (quitting) return; List<Chore> now = new List<Chore>(); foreach (Chore c in waiting) { string s = watchman.Look(c.Id, c.Eye, DateTime.UtcNow); if (s != null) { c.News = s; now.Add(c); } } if (now.Count > 0) Work_(Path.Combine(Path.GetDirectoryName(file), Diary.Name), now, loud); }
         /// Does the tasks whose time has come, one after the other, out of the way of the rest. What needs the screen goes to the agent.
         Around Near(string where)
         {

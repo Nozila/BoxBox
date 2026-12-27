@@ -19,7 +19,7 @@ namespace BoxBox
 
         void WireLinks()
         {
-            StackPanel page = Get<StackPanel>("LinksPart"); board = page; rows = assistShow; after = delegate { }; first = true; PhoneBox(); StackPanel list = new StackPanel(), ask = new StackPanel(), known = new StackPanel(); assistShow.Add(delegate { LinkRows(list); OfferRows(ask); KnownRows(known); });
+            StackPanel page = Get<StackPanel>("LinksPart"); board = page; rows = assistShow; after = delegate { }; first = true; PhoneBox(); MailBox_(); StackPanel list = new StackPanel(), ask = new StackPanel(), known = new StackPanel(); assistShow.Add(delegate { LinkRows(list); OfferRows(ask); KnownRows(known); });
             TextBox box = new TextBox(); box.Width = 420; box.MaxLength = 20000; box.AcceptsReturn = false; AutomationProperties.SetName(box, Lang.T("Endereço, comando ou configuração da conexão")); Action look = delegate { string bad; List<Plug> l = Plugs.Parse(box.Text, out bad); linkNote = bad; offer = bad == null ? l : null; if (offer != null) box.Text = ""; ShowAssist(); };
             DataObject.AddPastingHandler(box, delegate(object o, DataObjectPastingEventArgs e) { string t = e.DataObject.GetData(typeof(string)) as string; if (t == null || t.IndexOf('\n') < 0) return; e.CancelCommand(); box.Text = System.Text.RegularExpressions.Regex.Replace(t, @"\s*[\r\n]+\s*", " ").Trim(); box.CaretIndex = box.Text.Length; }); box.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; look(); } };
             Button go = Act(Lang.T("Ver"), look); box.TextChanged += delegate { go.IsEnabled = box.Text.Trim() != ""; }; go.IsEnabled = false;
@@ -27,6 +27,20 @@ namespace BoxBox
                 Word(delegate { return Lang.T("Antes de usar uma ferramenta, ele mostra os dados exatos e espera o seu sim. Você escolhe quais pode usar sem perguntar. As chaves ficam neste computador, protegidas pela sua conta do Windows, e um programa ligado aqui fecha sozinho depois de 3 minutos sem uso."); }, null));
         }
 
+        string mailNote; bool mailBusy;
+        /// The e-mail of the user, typed by the user. The password goes straight to a file only this account of Windows can read.
+        void MailBox_()
+        {
+            TextBox at = new TextBox(); at.Width = 230; at.MaxLength = 120; AutomationProperties.SetName(at, Lang.T("Seu e-mail")); PasswordBox key = new PasswordBox(); key.Width = 190; key.MaxLength = 200; AutomationProperties.SetName(key, Lang.T("Senha de app")); Func<bool> on = delegate { return !example && Letters.On; };
+            Button go = Act(Lang.T("Ligar"), delegate
+            {
+                string a = at.Text.Trim(), k = key.Password.Trim(), host = Letters.Host(a); if (example || mailBusy) return; if (host == null) { mailNote = Lang.T("Outlook e Hotmail não aceitam mais senha em programas. Ainda não funciona com eles."); ShowAssist(); return; } if (host == "" || k == "") { mailNote = Lang.T("Preencha o e-mail e a senha de app."); ShowAssist(); return; } if (host == "imap.gmail.com") k = k.Replace(" ", ""); key.Clear(); mailBusy = true; mailNote = Lang.T("Conferindo…"); ShowAssist();
+                ThreadPool.QueueUserWorkItem(delegate { string say; Letters.Keep(new Postbox { Address = a, Server = host }); Thinker.Keep(Letters.Slot, k); try { int n = Letters.Read(null, true, 3, 30, 0, DateTime.Now).Count; say = null; mailCount = n; } catch (InvalidOperationException e) { say = e.Message; } catch (System.IO.IOException) { say = Lang.T("Não consegui falar com o servidor do seu e-mail."); } if (say != null) Thinker.Keep(Letters.Slot, ""); Window.Dispatcher.BeginInvoke(new Action(delegate { mailBusy = false; mailNote = say; ShowAssist(); })); });
+            }); Button off = Act(Lang.T("Desligar"), delegate { if (example) return; Thinker.Keep(Letters.Slot, ""); Letters.Keep(new Postbox()); mailNote = null; ShowAssist(); }); StackPanel ask = Side(Hinted(at, Lang.T("voce@gmail.com")), Hint(key, Lang.T("Senha de app")), go), done = Side(off); assistShow.Add(delegate { bool v = on(); ask.Visibility = If(!v); done.Visibility = If(v); go.IsEnabled = !mailBusy; }); Grid both = new Grid(); both.Children.Add(ask); both.Children.Add(done);
+            Button how = Act(Lang.T("Criar uma no Google"), delegate { Open("https://myaccount.google.com/apppasswords"); }); FrameworkElement help = Line(Lang.T("O que é a senha de app"), Lang.T("Uma senha só para programas, que você cria e cancela quando quiser. A sua senha normal não serve."), how); assistShow.Add(delegate { help.Visibility = If(!on()); }); CheckBox brief = Switch(Lang.T("Contar no resumo do dia"), Lang.T("Quantos não lidos e de quem."), delegate { return Letters.Box.Brief; }, delegate(bool v) { if (!example) { Postbox b = Letters.Box; b.Brief = v; Letters.Keep(b); } }); assistShow.Add(delegate { brief.Visibility = If(on()); });
+            Box("E-mail", Live_(Lang.T("Sua caixa de entrada"), delegate { return mailNote ?? (on() ? Letters.Box.Address + (mailCount < 0 ? "" : mailCount == 0 ? Lang.T(". Nenhum não lido.") : Lang.T(". Não lidos: ") + mailCount + ".") : Lang.T("Ele só lê: não marca, não apaga e não envia. Pergunte “tem e-mail novo?” ou peça “me avisa quando chegar e-mail da Ana”.")); }, both), help, brief);
+        }
+        int mailCount = -1;
         /// Exactly what is going to be connected, before anything runs.
         void OfferRows(StackPanel to)
         {

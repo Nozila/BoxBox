@@ -144,7 +144,7 @@ namespace BoxBox
         // ---- the day, told by the AI when there is one
         public static string Brief(Around a)
         {
-            Diary d = a.Read(); string plain = Summary(d, a); if (!Ai.Ready || d.Setup.Mode == "saver") return plain; try
+            Diary d = a.Read(); if (a.Mail == null) a.Mail = delegate { return Letters.Today(a.Now); }; string plain = Summary(d, a); if (!Ai.Ready || d.Setup.Mode == "saver") return plain; try
             {
                 Converter<Event, string> line = delegate(Event e) { return Agenda.Line(e, a.Now); }; string news = string.IsNullOrEmpty(d.City) ? "" : Web.Weather(d.City, false); try { List<string[]> from; news += " " + Ai.Search("As três principais notícias do Brasil hoje, em uma frase cada", a.Now, out from); } catch (AiError) { }
                 List<KeyValuePair<DateTime, string>> warn; string s = Ai.Morning(d, Agenda.Between(d, a.Now, a.Now.Date.AddDays(1)).ConvertAll<string>(line), Agenda.Between(d, a.Now.Date.AddDays(1), a.Now.Date.AddDays(2)).ConvertAll<string>(line), news.Trim(), plain, a.Now, out warn); if (warn.Count > 0 && a.Edit != null) a.Edit(delegate(Diary x) { foreach (KeyValuePair<DateTime, string> w in warn) if (!x.Alarms.Exists(delegate(Alarm y) { return y.At == Store.Stamp(w.Key) || Recall.Alike(y.Text, w.Value) > .6; })) x.Ring("reminder", w.Value.TrimEnd('.'), w.Key); }); return s;

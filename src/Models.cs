@@ -32,6 +32,8 @@ namespace BoxBox
         public const string File_ = "ia.json"; public string Use { get; set; } public string Spare { get; set; } public string Address { get; set; } public Dictionary<string, string> Models { get; set; } public string Shelf { get; set; } public bool InGame { get; set; } // Shelf: another folder for the models of this computer; InGame: answer with them even with a game open
         public Thinker() { Repair(); }
         void Repair() { Use = Maker.Get(Use).Id; if (Spare != null && (Spare == Use || Maker.Get(Spare).Id != Spare)) Spare = null; if (Models == null) Models = new Dictionary<string, string>(); }
+        /// Who takes over when the chosen one fails: the one the user picked or, for a service on the internet, the model that is already on this computer.
+        [System.Web.Script.Serialization.ScriptIgnore] public string Second { get { return Spare ?? (Use != Motor.Id && !Maker.Get(Use).Local && Model(Motor.Id) != null && Able(Motor.Id) ? Motor.Id : null); } }
         public string Model(string id) { string m; return Models.TryGetValue(id, out m) && !string.IsNullOrEmpty(m) ? m : null; }
         static string folder; static Thinker now; static DateTime stamp; static readonly object gate = new object();
         public static void Look(string where) { lock (gate) { folder = where; now = null; } }
