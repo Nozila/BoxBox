@@ -36,8 +36,8 @@ De 5 a 10 pessoas, com pelo menos um notebook de outra marca, um computador de m
 Nenhum passo garante alerta zero. A ordem que mais ajuda:
 
 1. **Origem conferível (feito):** código aberto, compilado no GitHub, com SHA-256 e atestado.
-2. **Alarme falso (falta):** enviar a versão à Kaspersky e à Microsoft.
-3. **Assinatura digital gratuita (falta):** pedir à SignPath Foundation, que só aceita projeto já lançado. Ela exige licença aberta em tudo, política de privacidade, verificação em duas etapas, desinstalação e um sim humano em cada versão. O programa assinado sairia no nome da fundação. Não há garantia de aceite. A assinatura da Microsoft custa cerca de 10 dólares por mês, e o que achamos sobre pessoas físicas só fala em Estados Unidos e Canadá.
+2. **Alarme falso (falta):** enviar a versão à Kaspersky e à Microsoft. Os dois pedem que o autor aceite os termos, e a Microsoft pede conta. A consulta pública da Kaspersky não tinha registro da 4.1.0 em 26 de dezembro de 2026.
+3. **Assinatura digital gratuita (falta):** pedir à SignPath Foundation, que só aceita projeto já lançado. Ela exige licença aberta em tudo, política de privacidade, verificação em duas etapas, desinstalação e um sim humano em cada versão. O programa assinado sairia no nome da fundação. O formulário pede também sinais de que o projeto já é usado por outras pessoas, então faz mais sentido enviar depois do teste fechado. Não há garantia de aceite. As regras de quem assina estão em [ASSINATURA.md](ASSINATURA.md). A assinatura da Microsoft custa cerca de 10 dólares por mês, e o que achamos sobre pessoas físicas só fala em Estados Unidos e Canadá.
 4. **SmartScreen:** programa novo mostra aviso mesmo assinado, até juntar downloads. Isso pode levar semanas, e o certificado mais caro não pula mais essa etapa. Sem assinatura, a contagem recomeça a cada versão. O Controle Inteligente de Aplicativos do Windows 11 pode bloquear sem opção de abrir.
 
 O que não fazer: criar exceção sozinho, embaralhar o código, ou mudar o programa só para o alerta sumir.

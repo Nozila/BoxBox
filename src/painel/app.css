@@ -120,3 +120,5 @@ nav button[aria-current] svg{background:var(--accent);color:var(--on)}
 #pair #bad{color:var(--bad);min-height:22px}
 @media(min-width:760px){.page>*:not(#lines):not(#say),#lines>*,#say{width:100%;max-width:720px;margin-left:auto;margin-right:auto}#lines .line{width:auto;margin-left:0;margin-right:0}#lines{max-width:752px;margin:0 auto;width:100%}nav{justify-content:center;grid-template-columns:repeat(3,140px)}}
 @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
+.note{padding:2px 4px 12px}
+.bell{display:flex;align-items:center;gap:14px}.bell span{flex:1}.bell b{font-weight:600}

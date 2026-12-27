@@ -23,6 +23,18 @@ O Tailscale continua como opção.
 3. O carteiro entrega ao celular as chaves públicas do computador. O celular só continua se elas baterem com a impressão digital do código.
 4. Daí em diante tudo viaja cifrado de ponta a ponta. O carteiro entrega pacotes que não consegue abrir.
 
+## Com o computador desligado
+
+É opcional, em Ajustes, Conexões.
+
+1. **O que você já viu.** O celular guarda a conversa recente e o seu dia, e o app abre sem o computador.
+2. **Recados.** O que você escreve é fechado no celular com a apresentação `IK` do Noise, então só o seu computador abre e ele sabe de qual aparelho veio. Espera no carteiro por até 14 dias, até 30 recados. O mesmo recado também fica no celular até o computador confirmar, e conta uma vez só.
+3. **Ao voltar**, o computador põe a conversa no lugar e faz o que é simples, como anotar ou marcar. O que mexe nele não é feito sozinho: horas depois, desligar ou apagar algo pode não ser mais o que você quer. Ele conta e espera você pedir de novo.
+4. **Avisos.** O computador deixa no carteiro os lembretes dos próximos 7 dias, um pacote para cada celular, cifrado como manda a [RFC 8291](https://www.rfc-editor.org/rfc/rfc8291) e assinado como manda a [RFC 8292](https://www.rfc-editor.org/rfc/rfc8292). Na hora, o carteiro pergunta se o computador está acordado. Só avisa se ninguém responder.
+5. **Pensar sem o computador.** Só se você ligar: a sua chave do Gemini vai pela rede cifrada para o celular, que passa a perguntar direto ao Google.
+
+O carteiro aceita recado só de quem tem um segredo que muda quando você desconecta um aparelho. Ele vê a hora de cada lembrete e o endereço de aviso do celular, nunca o texto. Rodando em casa, guarda tudo na memória e perde se for fechado; na Cloudflare, guarda no espaço da sua conta.
+
 ## Segurança
 
 - **Autoral no caminho, nunca na cifra.** Criptografia inventada é a que quebra. A apresentação segue um padrão público revisado, o [Noise](https://noiseprotocol.org/noise.html): `IKpsk1` na primeira vez e `IK` depois, com P-256, AES-256-GCM e SHA-256. As contas são feitas pelo Windows e pelo navegador. O Noise descreve a curva 25519; usamos P-256 porque as duas pontas já têm a dela pronta.
@@ -40,7 +52,7 @@ O Tailscale continua como opção.
 
 ## O que falta
 
-- Testar em iPhone e Android de verdade, e passar por revisão de outra pessoa.
+- Testar em iPhone e Android de verdade, com os avisos, e passar por revisão de outra pessoa.
 - **Falar direto quando os dois estão em casa.** A ideia era pular o carteiro, mas o navegador proíbe: uma página protegida não pode abrir conexão comum com um endereço da rede de casa, e sem proteção ele não libera a cifra. O caminho seria WebRTC, que é bem mais código.
 
 **Por que não uma VPN completa.** Ela pediria um aplicativo nas lojas e um driver ou serviço no Windows. É muito mais código com permissão alta para chegar ao mesmo painel.

@@ -32,6 +32,8 @@ Nada disto é copiado nem distribuído por este projeto. Cada item segue a licen
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) b13722 (MIT) | Rodar modelos de IA no próprio computador | GitHub do projeto |
 | Modelos de IA da lista: Qwen, Gemma, Ministral, Granite e gpt-oss (Apache 2.0) | Responder sem internet | Contas dos fabricantes e do projeto do motor no Hugging Face |
 | [Qwen3-TTS 1.7B Base](https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF), da Alibaba (Apache 2.0) | Falar com voz natural, no próprio computador | Conta do projeto do motor no Hugging Face |
+| [Node.js](https://nodejs.org) 26.15.1 (MIT e licenças que ele lista) | Rodar a ligação com o WhatsApp | nodejs.org |
+| [Baileys](https://github.com/WhiskeySockets/Baileys) 7.2.4 (MIT) e os pacotes que ela usa, em `src/zap/package-lock.json` | Falar com o WhatsApp como aparelho conectado | npmjs.org, cada pacote conferido e sem rodar instaladores |
 | Outros modelos que você procurar | O mesmo | Só contas de fabricantes no Hugging Face, cada um com a licença da página dele |
 
 O endereço, o tamanho e a impressão digital de cada arquivo ficam no código. Nos modelos que você procurar, vêm da página do fabricante. O que vier diferente é apagado sem abrir.
@@ -42,4 +44,4 @@ A lista de promoções menores vem do [GamerPower](https://www.gamerpower.com/),
 
 ## Marcas
 
-NVIDIA, GeForce, Gigabyte, Clevo, Intel, AMD, Steam, Epic, Battlefield, Cyberpunk 2077, Slack, Teams, Telegram, Discord e os demais nomes pertencem aos donos. Aparecem só para dizer com o que o Box Box funciona. O projeto não tem ligação com nenhuma dessas empresas nem é aprovado por elas.
+NVIDIA, GeForce, Gigabyte, Clevo, Intel, AMD, Steam, Epic, Battlefield, Cyberpunk 2077, Slack, Teams, Telegram, Discord, WhatsApp e os demais nomes pertencem aos donos. Aparecem só para dizer com o que o Box Box funciona. O projeto não tem ligação com nenhuma dessas empresas nem é aprovado por elas.

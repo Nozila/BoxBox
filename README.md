@@ -76,9 +76,12 @@ Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua 
 
 - **Painel para iPhone e Android.** Conversa, desempenho, controles e o seu dia. Instala pela tela do navegador, sem loja.
 - **Rede própria.** O celular e o computador conversam cifrados de ponta a ponta, por um [carteiro](carteiro) que é seu e não lê nada. [Como funciona](docs/REDE.md). Se preferir, use o [Tailscale](https://tailscale.com).
-- **Onde você já conversa.** Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O ntfy e o e-mail recebem só avisos.
+- **Continua com o PC desligado.** O celular mostra o que viu por último, guarda os pedidos para quando ele voltar e toca os lembretes na hora. Se você permitir, responde com a sua chave do Gemini.
+- **Onde você já conversa.** WhatsApp, Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O ntfy e o e-mail recebem só avisos.
 
-O computador precisa estar ligado. WhatsApp ainda não tem.
+O WhatsApp é experimental: não há caminho oficial, então o Box Box entra como um aparelho conectado ao seu número, só na sua conversa com você mesmo, e o WhatsApp pode desconectar ou bloquear a conta. O Telegram é o mais seguro.
+
+Mexer em programas, arquivos e jogos só funciona com o computador ligado. O uso com ele desligado precisa da rede própria.
 
 ### Cuida do dia
 
@@ -165,7 +168,8 @@ O que ainda não foi conferido em uso real:
 
 - O agente nas telas do dia a dia. Até aqui, só em telas de exemplo.
 - As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
-- O painel e a rede própria em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
+- O painel, a rede própria, os avisos e o uso com o PC desligado em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
+- O WhatsApp com um número conectado. A ligação com o servidor e o código QR foram conferidos; a conversa, só com uma imitação.
 - As ações repetidas dentro de um jogo, o terminal e as compras.
 - A versão leve em uso no Linux e no macOS. Os testes dela rodam nos dois, em computadores do GitHub.
 - Os ajustes do driver da NVIDIA, e os arquivos de todos os jogos.
@@ -177,6 +181,8 @@ Modelos pequenos no próprio PC respondem rápido, mas erram mais. Criar imagens
 ## Antivírus
 
 O Kaspersky já marcou o programa como suspeito pela análise de comportamento. Ele ainda não tem assinatura digital, lê sensores e o histórico de jogos, e fica aberto em segundo plano.
+
+Em 26 de dezembro de 2026, a consulta pública da Kaspersky ainda não tinha registro da versão 4.1.0, nem bom nem ruim.
 
 Se o seu antivírus reclamar, não desligue a proteção. [Confira o arquivo](SECURITY.md#conferir-um-arquivo-baixado) e abra um relato com o nome do alerta. O que já fizemos e o que falta está em [docs/LANCAMENTO.md](docs/LANCAMENTO.md#antivírus).
 

@@ -14,13 +14,17 @@ namespace Cerne
         public void Look(string f) { lock (gate) { folder = f; cache = null; } } string At { get { return folder == null ? null : Path.Combine(folder, name); } }
         /// When it last changed; the smallest date when there is nothing.
         public DateTime Stamp { get { string f = At; try { return f != null && File.Exists(f) ? File.GetLastWriteTimeUtc(f) : DateTime.MinValue; } catch (IOException) { return DateTime.MinValue; } catch (UnauthorizedAccessException) { return DateTime.MinValue; } } }
-        public T Now
+        /// What is saved. While something else holds the file, the last good reading.
+        public T Now { get { T x; return Read(out x) ? x : x ?? new T(); } }
+        /// False when the file could not be read at this moment, which is not the same as empty.
+        public bool Read(out T x) { lock (gate) { try { x = Take(); return true; } catch (IOException) { } catch (UnauthorizedAccessException) { } x = cache; return false; } }
+        T Take()
         {
-            get { lock (gate) { string f = At; try { if (f == null || !File.Exists(f)) { cache = null; return new T(); } DateTime t = File.GetLastWriteTimeUtc(f); if (cache == null || t != stamp) { cache = Ai.Js().Deserialize<T>(Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(f), null, DataProtectionScope.CurrentUser))) ?? new T(); stamp = t; } return cache; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (CryptographicException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return cache ?? new T(); } }
+            string f = At; if (f == null || !File.Exists(f)) { cache = null; return new T(); } DateTime t = File.GetLastWriteTimeUtc(f); if (cache != null && t == stamp) return cache; byte[] b = File.ReadAllBytes(f); T x = null; try { x = Ai.Js().Deserialize<T>(Encoding.UTF8.GetString(ProtectedData.Unprotect(b, null, DataProtectionScope.CurrentUser))); } catch (CryptographicException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } cache = x ?? new T(); stamp = t; return cache;
         }
         public bool Edit(Action<T> change)
         {
-            using (Mutex m = new Mutex(false, turn)) { bool mine = false; try { try { mine = m.WaitOne(4000); } catch (AbandonedMutexException) { mine = true; } if (!mine || At == null) return false; lock (gate) { cache = null; T t = Now; change(t); string f = At; byte[] b = ProtectedData.Protect(Encoding.UTF8.GetBytes(Ai.Js().Serialize(t)), null, DataProtectionScope.CurrentUser); File.WriteAllBytes(f + ".novo", b); if (File.Exists(f)) File.Replace(f + ".novo", f, null); else File.Move(f + ".novo", f); cache = null; return true; } } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } finally { if (mine) m.ReleaseMutex(); } }
+            using (Mutex m = new Mutex(false, turn)) { bool mine = false; try { try { mine = m.WaitOne(4000); } catch (AbandonedMutexException) { mine = true; } if (!mine || At == null) return false; lock (gate) { T t = null; for (int i = 0; t == null; i++) try { cache = null; t = Take(); } catch (IOException) { if (i == 20) return false; Thread.Sleep(50); } /* never writes over what it could not read */ change(t); string f = At; DateTime was = Stamp; byte[] b = ProtectedData.Protect(Encoding.UTF8.GetBytes(Ai.Js().Serialize(t)), null, DataProtectionScope.CurrentUser); File.WriteAllBytes(f + ".novo", b); if (File.GetLastWriteTimeUtc(f + ".novo") <= was) File.SetLastWriteTimeUtc(f + ".novo", was.AddTicks(10)); /* two changes in the same instant still look like two */ for (int i = 0; ; i++) try { if (File.Exists(f)) File.Replace(f + ".novo", f, null); else File.Move(f + ".novo", f); break; } catch (IOException) { if (i == 20) return false; Thread.Sleep(50); } cache = null; return true; } } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } finally { if (mine) m.ReleaseMutex(); } }
         }
     }
 }

@@ -192,8 +192,9 @@ namespace Cerne
         /// Opens and closes what the settings ask for. Costs one look at a date when nothing changed.
         public void Look()
         {
-            DateTime t = Phones.Box.Stamp; if (t == seen) return; bool first = seen == DateTime.MinValue.AddTicks(1); seen = t; Phones x = Phones.Box.Now; if (first) { Phone w = x.Get("whatsapp"); string key = w == null ? null : w.Token; ThreadPool.QueueUserWorkItem(delegate { Bridge.Sweep(key); }); } lock (on)
+            if (Phones.Box.Stamp == seen) return; lock (on) /* reading inside it: an older reading must not undo a newer one */
             {
+                DateTime t = Phones.Box.Stamp; Phones x; if (t == seen || !Phones.Box.Read(out x)) return; bool first = seen == DateTime.MinValue.AddTicks(1); seen = t; if (first) { Phone w = x.Get("whatsapp"); string key = w == null ? null : w.Token; ThreadPool.QueueUserWorkItem(delegate { Bridge.Sweep(key); }); }
                 foreach (string id in new List<string>(on.Keys)) { Phone p = x.Get(id); if (p == null || p.Mark != on[id].Mark || !p.On) { on[id].Dispose(); on.Remove(id); } } foreach (Phone p in x.All) if (p.On && !on.ContainsKey(p.Id) && (p.Paired || p.Waits(DateTime.Now))) { Courier c = Courier.For(p, this); on[p.Id] = c; c.Start(); }
                 foreach (Phone p in x.All) if (p.Ring != null) { string id = p.Id; Courier c; Phones.Set(id, delegate(Phone y) { y.Ring = null; }); if (on.TryGetValue(id, out c)) c.Say(new Slip { Text = Test }); }
                 if (panel != null && !x.Door.On) { panel.Dispose(); panel = null; } if (panel == null && x.Door.On && Desk != null) { Board b = new Board(this, Desk, near); if (!b.Open(x.Door.Port)) b.Dispose(); else { panel = b; if (b.Port != x.Door.Port) Phones.Box.Edit(delegate(Phones y) { y.Door.Port = b.Port; }); } } if (panel != null) panel.Look(x.Door);
@@ -203,7 +204,7 @@ namespace Cerne
         internal void Note(Phone p, string trouble) { Phone now = Phones.Box.Now.Get(p.Id); if (now != null && now.Trouble != trouble && now.Token == p.Token) Phones.Set(p.Id, delegate(Phone x) { x.Trouble = trouble; }); }
         internal void Paired(Phone p, string to, string user, string who) { Phones.Set(p.Id, delegate(Phone x) { if (x.Code != p.Code) return; x.To = to; x.User = user; x.Who = who; x.Code = x.CodeTime = x.Trouble = x.Show = x.Step = null; }); Look(); Courier c; lock (on) on.TryGetValue(p.Id, out c); if (c != null) c.Say(new Slip { Text = c.Welcome(who) }); }
         /// A notice of the computer, sent only when the settings say that the user wants it there now.
-        public void Push(string text, Func<bool> asleep) { Look(); lock (on) { if (on.Count == 0) return; string how = Phones.Box.Now.Push; if (how == "never" || how != "always" && !away()) return; bool quiet = asleep(); foreach (Courier c in on.Values) if (c.Phone.Paired) c.Say(new Slip { Text = text, Quiet = quiet }); } }
+        public void Push(string text, Func<bool> asleep) { Look(); lock (on) { if (on.Count == 0 && panel == null) return; string how = Phones.Box.Now.Push; if (how == "never" || how != "always" && !away()) return; if (panel != null) Bells.Ring(text); if (on.Count == 0) return; bool quiet = asleep(); foreach (Courier c in on.Values) if (c.Phone.Paired) c.Say(new Slip { Text = text, Quiet = quiet }); } }
 
         internal const string Test = "Teste do Box Box. Se você está lendo isto, está tudo certo.";
         // ---- what the user sends
@@ -228,6 +229,17 @@ namespace Cerne
         }
         /// The same question always has the same number, so that a late button does not answer the next one.
         internal static string Print(string s) { uint h = 2166136261; foreach (char x in s ?? "") h = unchecked((h ^ x) * 16777619); return h.ToString("x8"); }
+        /// What was asked from a phone while this computer was off. Anything that touches the computer is only told, never done, because the moment has passed.
+        internal void Late(string text, string said, DateTime at, bool send, List<Alarm> marks)
+        {
+            Later(delegate
+            {
+                Around a = near(); if (!send) { a.Edit(delegate(Diary d) { d.Heard(true, text, at); if (said != "") d.Heard(false, said, at); foreach (Alarm m in marks) d.Ring("reminder", m.Text, Store.Time(m.At)).Made = Store.Stamp(at); }); return; }
+                Around b = a.Apart(); b.Now = at; b.Apply = null; b.Command = null; Reply r = null; a.Edit(delegate(Diary d) { r = Brain.Answer(text, d, b); d.Heard(true, text, at); }); if (r == null) return; string say = r.Text; bool acts = r.Act != null || r.Page != null || r.Change != null || r.Command > 0;
+                if (acts) say = "Você pediu isto com o computador desligado: “" + (text.Length > 160 ? text.Substring(0, 160) + "…" : text) + "”. Como mexe nele e o tempo passou, não fiz sozinho. Se ainda quiser, mande de novo."; else if (r.Later != null) try { say = r.Later(); } catch (Exception) { say = "O computador voltou, mas não consegui a resposta de “" + (text.Length > 80 ? text.Substring(0, 80) + "…" : text) + "”. Peça de novo."; }
+                a.Edit(delegate(Diary d) { d.Heard(false, say, DateTime.Now); }); Bells.Ring(say);
+            });
+        }
         void Answer(Courier c, string text, List<string> with)
         {
             Wish ask = near().Read().Wish; if (!Phones.Box.Now.Act && (Term.Typed(text) != null || ask != null && ask.Plug == Term.Id && Regex.IsMatch(Talk.Plain(text), "^(?:sim|pode|faz|faca|confirmo)"))) { c.Say(new Slip { Text = "Rodar comandos a pedido do celular está desligado. É a mesma chave de mexer na tela, em Ajustes, Conexões." }); return; }

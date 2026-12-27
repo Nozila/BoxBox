@@ -1,6 +1,6 @@
 # Carteiro
 
-Leva as mensagens entre o seu celular e o seu computador quando os dois estão em redes diferentes. Não consegue ler nenhuma: o que passa por aqui já chega cifrado e só o outro lado tem a chave. Não guarda nada em disco e não registra endereços.
+Leva as mensagens entre o seu celular e o seu computador quando os dois estão em redes diferentes. Não consegue ler nenhuma: o que passa por aqui já chega cifrado e só o outro lado tem a chave. Não registra endereços. Se você ligar o uso com o computador desligado, ele guarda recados e lembretes fechados até o computador voltar.
 
 O mesmo endereço também entrega a página que você abre no celular.
 
@@ -16,6 +16,8 @@ De graça, sem cartão, em uns 5 minutos.
 
 O plano gratuito aceita 100 mil pedidos por dia, e [20 mensagens contam como um](https://developers.cloudflare.com/durable-objects/platform/pricing/). Uma casa usa uma fração disso.
 
+**Já tinha um carteiro?** Para usar com o computador desligado, atualize: na Cloudflare, refaça o passo 1 ou publique esta pasta de novo.
+
 ## Rodar em um computador ou servidor seu
 
 Precisa do Node 20 ou mais novo. Não instala nenhum pacote.
@@ -30,7 +32,7 @@ Com Docker: `docker build -t carteiro . && docker run -p 127.0.0.1:8790:8790 car
 
 ## O que ele vê
 
-O endereço IP dos dois lados, os horários e o tamanho dos pacotes, arredondado de 128 em 128 bytes.
+O endereço IP dos dois lados, os horários e o tamanho dos pacotes, arredondado de 128 em 128 bytes. Com o computador desligado, também a hora de cada lembrete e o endereço de aviso do celular, nunca o texto.
 
 **A parte que pede confiança é a página.** Quem controla o endereço poderia trocar a página por outra que lê tudo. Por isso o melhor carteiro é o seu. Os arquivos em `pagina` saem do próprio programa, com `Cerne.exe --painel pasta`, e `pagina/SHA256SUMS.txt` deixa conferir.
 

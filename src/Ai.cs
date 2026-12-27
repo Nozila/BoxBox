@@ -22,7 +22,7 @@ namespace Cerne
     /// requests. The key is encrypted by Windows for this user and leaves the computer only in the header of each request.
     public static class Ai
     {
-        public const string KeyName = "chave.dat"; const string Home = "https://generativelanguage.googleapis.com/v1beta/";
+        public const string KeyName = "chave.dat"; internal const string Home = "https://generativelanguage.googleapis.com/v1beta/";
         internal static readonly string[] Quick = { "gemini-3.5-flash-lite", "gemini-helium", "gemini-3.8-flash" }, Smart = { "gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite" }, Speech = { "gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts" }, Painters = { "gemini-nano-banana-3", "gemini-3.1-flash-lite-image" };
         public static readonly string[] Speakers = { "Kore", "Aoede", "Leda", "Zephyr", "Puck", "Charon", "Orus", "Fenrir" };
         static string file, key; static DateTime stamp;
@@ -37,6 +37,8 @@ namespace Cerne
         }
         internal static Func<bool> Holds; public static bool Ready { get { return Holds != null ? Holds() : Thinker.Now.Use == "gemini" ? Google : Thinker.Now.Able(Thinker.Now.Use); } }
         /// Is there a key of Gemini? The natural voice and the search on the web are only with it, whoever does the thinking.
+        /// The key itself, only for the phones of the user and only when the user turned that on.
+        internal static string Lend() { string k = Key(); return string.IsNullOrEmpty(k) ? null : k; }
         public static bool Google { get { return !string.IsNullOrEmpty(Key()); } }
         /// Empty erases it. False when the disk refused.
         public static bool Keep(string value) { try { value = (value ?? "").Trim(); key = null; if (value == "") { File.Delete(file); return true; } File.WriteAllBytes(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
@@ -118,7 +120,7 @@ namespace Cerne
         internal static List<string[]> Sources(Dictionary<string, object> r) { List<string[]> l = new List<string[]>(); foreach (object s in List(Get(r, "steps"))) foreach (object c in List(Get(s, "content"))) foreach (object a in List(Get(c, "annotations"))) { string u = Get(a, "url") as string, t = Get(a, "title") as string; if (u == null || Get(a, "type") as string != "url_citation") continue; if (string.IsNullOrEmpty(t)) t = Host(u); if (!l.Exists(delegate(string[] x) { return x[0] == t; })) l.Add(new string[] { t, u }); } return l; }
         static string Host(string u) { Uri x; return Uri.TryCreate(u, UriKind.Absolute, out x) ? x.Host.Replace("www.", "") : "fonte"; }
         /// shape: "match:boolean,resposta:string,lista:array"; null for free text.
-        static object Shape(string shape) { if (shape == null) return null; Dictionary<string, object> p = Map(); List<string> all = new List<string>(); foreach (string f in shape.Split(',')) { string[] x = f.Split(':'); all.Add(x[0]); p[x[0]] = x[1] == "array" ? Map("type", "array", "items", Map("type", "string")) : Map("type", x[1]); } return Map("type", "text", "mime_type", "application/json", "schema", Map("type", "object", "properties", p, "required", all.ToArray())); }
+        internal static object Shape(string shape) { if (shape == null) return null; Dictionary<string, object> p = Map(); List<string> all = new List<string>(); foreach (string f in shape.Split(',')) { string[] x = f.Split(':'); all.Add(x[0]); p[x[0]] = x[1] == "array" ? Map("type", "array", "items", Map("type", "string")) : Map("type", x[1]); } return Map("type", "text", "mime_type", "application/json", "schema", Map("type", "object", "properties", p, "required", all.ToArray())); }
         internal static string Text(string[] models, string system, string user, string shape, int most, int ms) { string t = Said(Call(models, system, user, null, Shape(shape), "minimal", most, ms)); if (t == "") throw new AiError(-2); return Regex.Replace(t, "<think>.*?</think>", "", RegexOptions.Singleline).Trim(); }
         internal static Dictionary<string, object> Json(string[] models, string system, string user, string shape, int most) { return Json(Text(models, system, user, shape, most, 25000)); }
         internal static Dictionary<string, object> Json(string t) { t = Regex.Replace(t, "^```(?:json)?|```$", "").Trim(); try { Dictionary<string, object> d = Js().DeserializeObject(t) as Dictionary<string, object>; if (d != null) return d; } catch (ArgumentException) { } catch (InvalidOperationException) { } throw new AiError(-2); }
