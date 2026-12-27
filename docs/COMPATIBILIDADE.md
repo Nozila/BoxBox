@@ -26,7 +26,11 @@ A lista fica em `Machine.Tested`, em `src/Engine.cs`, e compara fabricante e mod
 
 ## Linux e macOS
 
-O programa completo é só para Windows. A [versão leve](../leve) mede e mais nada:
+O programa completo é só para Windows. A [versão leve](../leve) conversa, lembra e mede:
+
+**Conversa:** lembretes com aviso do sistema, timers, listas, notas, contas e perguntas sobre o computador, em português e em inglês. No Linux, o aviso usa o `notify-send`. As perguntas livres precisam do Ollama, do LM Studio ou do llama.cpp abertos no mesmo computador.
+
+**Leituras:**
 
 | | Linux | macOS |
 |---|---|---|

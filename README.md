@@ -4,7 +4,9 @@
 
 <p align="center"><b>O engenheiro de pista do seu PC.</b><br>
 Um agente para Windows que usa programas por você, cuida do computador e explica o que segura cada jogo.<br>
-Gratuito, de código aberto e em português.</p>
+Gratuito, de código aberto, em português e em inglês.</p>
+
+<p align="center"><b>Português</b> · <a href="README.en.md">English</a></p>
 
 <p align="center">
 <a href="#instalar">Instalar</a> ·
@@ -28,7 +30,8 @@ Gratuito, de código aberto e em português.</p>
 
 Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
-- **Usa os programas por você.** Abre, pesquisa, clica e escreve. Ele tem um cursor só dele, e o seu continua livre: mexa no mouse e aparece o botão Parar. Quando trava, ele olha a janela, explora, pesquisa como se faz e tenta outro caminho. O que deu certo fica guardado, e na próxima vez ele repete sem gastar IA.
+- **Usa os programas por você.** Abre, pesquisa, clica e escreve. Ele tem um cursor só dele, e o seu continua livre: mexa no mouse e aparece o botão Parar. A cada passo ele vê todas as janelas abertas, menos as proibidas. O programa que já está instalado ele abre, em vez de procurar no navegador. Quando trava, ele olha a janela, explora, pesquisa como se faz e tenta outro caminho. O que deu certo fica guardado, e na próxima vez ele repete sem gastar IA.
+- **Pesquisa e responde.** "Pesquisa empresas que mandam amostras grátis, separa por grupo e me manda." Ele lê os sites, um por um, e devolve a lista na conversa, com o endereço de onde tirou cada coisa.
 - **Lê o que você manda.** PDF, Word, Excel, fotos e texto: anexe, arraste, cole ou mande do celular. Ele também cria Word, Excel, PDF e texto.
 - **Aprende vendo você.** Diga "aprende a fechar o caixa", faça uma vez, e ele repete quando você pedir.
 - **Ensina na tela.** Mostra onde clicar em cada passo, e quem clica é você.
@@ -75,6 +78,7 @@ Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua 
 ![Painel no celular: conversa, desempenho ao vivo e o dia](docs/telas/celular.png)
 
 - **Painel para iPhone e Android.** Conversa, desempenho, controles e o seu dia. Instala pela tela do navegador, sem loja.
+- **Conversa por voz, sem usar as mãos.** Toque no microfone uma vez e fale. Ele responde falando e volta a ouvir, até você encerrar.
 - **Rede própria.** O celular e o computador conversam cifrados de ponta a ponta, por um [carteiro](carteiro) que é seu e não lê nada. [Como funciona](docs/REDE.md). Se preferir, use o [Tailscale](https://tailscale.com).
 - **Continua com o PC desligado.** O celular mostra o que viu por último, guarda os pedidos para quando ele voltar e toca os lembretes na hora. Se você permitir, responde com a sua chave do Gemini.
 - **Onde você já conversa.** WhatsApp, Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O ntfy e o e-mail recebem só avisos.
@@ -136,7 +140,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 ### Linux e macOS
 
-Existe uma [versão leve](leve), que só mede: processador, placa, memória, temperatura e consumo, no que o sistema informar. Não tem agente, overlay nem ajustes. Precisa de Python 3.8 ou mais novo:
+Existe uma [versão leve](leve), com conversa, lembretes, listas, notas e as leituras do processador, da placa e da memória. Usa a IA que já estiver no computador, como o Ollama, e abre no celular pelo Tailscale. Não tem agente, overlay nem ajustes. Precisa de Python 3.8 ou mais novo:
 
 ```sh
 python3 leve/boxbox.py
@@ -168,13 +172,14 @@ O que ainda não foi conferido em uso real:
 
 - O agente nas telas do dia a dia. Até aqui, só em telas de exemplo.
 - As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
-- O painel, a rede própria, os avisos e o uso com o PC desligado em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
+- O painel, a voz pelo celular, a rede própria, os avisos e o uso com o PC desligado em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
 - O WhatsApp com um número conectado. A ligação com o servidor e o código QR foram conferidos; a conversa, só com uma imitação.
 - As ações repetidas dentro de um jogo, o terminal e as compras.
 - A versão leve em uso no Linux e no macOS. Os testes dela rodam nos dois, em computadores do GitHub.
 - Os ajustes do driver da NVIDIA, e os arquivos de todos os jogos.
 - Placas AMD e Intel dedicadas.
-- O reconhecimento de voz em português, com pessoas.
+- O reconhecimento de voz com pessoas, em português e em inglês.
+- O programa em inglês com quem fala inglês. As telas e os pedidos foram conferidos por teste.
 
 Modelos pequenos no próprio PC respondem rápido, mas erram mais. Criar imagens usa a API paga do Google, e ele mostra o preço antes.
 

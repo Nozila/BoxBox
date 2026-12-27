@@ -38,6 +38,7 @@ namespace BoxBox
         /// Is this somebody who wants to be shown on the screen, and not told about it?
         public static bool Wanted(string text)
         {
+            if (Lang.En) text = English.Turn(text) ?? text;
             string t = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; const string here = " (?:tela|aqui|botao|menu|opcao|campo|aba|icone|janela|programa|aplicativo|app|configuracao|ajuste|pagina|site) "; if (Regex.IsMatch(t, "^ (?:por favor )?(?:me guia|me guie|vai me guiando|me orienta|me acompanha|acompanha a minha tela|acompanha minha tela|olha a minha tela|olha minha tela|ve a minha tela|ve minha tela) ")) return true;
             if (Regex.IsMatch(t, "^ (?:me )?(?:mostra|mostre|aponta|aponte|indica|indique|desenha|circula|marca) (?:pra mim |para mim |ai )?(?:na tela |aqui )")) return true; if (Regex.IsMatch(t, "^ (?:me (?:mostra|mostre|diz|fala) )?(?:onde|aonde|em que lugar|qual botao) (?:e que )?(?:eu )?(?:clico|clicar|aperto|apertar|tenho que clicar|devo clicar)(?: |$)")) return true; if (Regex.IsMatch(t, "^ (?:o que (?:e|significa|quer dizer|tem|ta escrito|esta escrito) .*|explica .*|me explica .*)(?:n?ess?a|n?est[ae]|minha|na) (?:minha )?tela ")) return true;
             return Regex.IsMatch(t, "^ (?:me (?:mostra|mostre|ensina|ensine|explica) (?:onde|como|a) |onde (?:fica|esta|ta|eu acho|acho|encontro|eu encontro|vejo) |como (?:eu |que eu |e que eu )?(?:faco|mudo|coloco|tiro|ativo|desativo|ligo|desligo|uso|acho|abro|salvo|exporto) )") && Regex.IsMatch(t, here);

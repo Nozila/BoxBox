@@ -16,7 +16,7 @@ O GitHub Actions compila e testa cada mudança. Os da versão leve rodam também
 | Teste do FPS, da bateria, das ventoinhas e do modo estabilidade | Ainda não conferidos na versão instalada |
 | Teto de clock por processador | O valor no código é do i5-12500H |
 | Leitura de placa AMD e Intel | Escrita e testada com respostas simuladas. Falta uma placa dedicada de verdade |
-| Inglês | O programa só fala português |
+| Inglês | O programa, a conversa e o celular estão em inglês desde a 4.3. Falta alguém que fala inglês usar no dia a dia |
 | Conferir em um segundo computador | Tudo até aqui rodou em um só |
 
 ## 3. Teste fechado

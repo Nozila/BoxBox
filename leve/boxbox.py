@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Box Box leve: mede este computador e mostra numa página que só abre nele. Para Linux e macOS, sem instalar nada além do Python 3.8.
+"""Box Box leve: conversa, lembretes e leituras do computador numa página que só abre nele. Para Linux e macOS, sem instalar nada além do Python 3.8.
 
-    python3 boxbox.py            abre a página
-    python3 boxbox.py --agora    escreve uma leitura no terminal e sai
-    python3 boxbox.py --porta N  usa outra porta (o normal é 8787)
+    python3 boxbox.py              abre a página
+    python3 boxbox.py --celular    abre também para o seu celular, pela sua rede do Tailscale
+    python3 boxbox.py --esquecer   desconecta todos os celulares
+    python3 boxbox.py --agora      escreve uma leitura no terminal e sai
+    python3 boxbox.py --porta N    usa outra porta (o normal é 8787)
 
-Só lê. Não muda clock, voltagem nem ventoinha, não pede senha de administrador e não fala com a internet.
+Não muda clock, voltagem nem ventoinha e não pede senha de administrador. Nada é enviado para a internet.
 """
-import glob, json, os, platform, re, subprocess, sys, threading, time, webbrowser
+import glob, json, os, platform, re, socket, subprocess, sys, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import conversa, portas
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -221,21 +224,71 @@ class Reader:
             return dict(self.now, past=self.past[-300:])
 
 
-def handler(reader, port):
+def handler(reader, port, mind, door):
+    here = ("127.0.0.1:%d" % port, "localhost:%d" % port)
+
     class Page(BaseHTTPRequestHandler):
+        timeout = 300
+
+        def place(self):
+            """"near" for this computer, "far" for a phone that came by Tailscale, None for anything else, like a site that points its name here."""
+            host = (self.headers.get("Host") or "").lower()
+            passed = any(k.lower().startswith(("x-forwarded-", "tailscale-")) for k in self.headers.keys())     # what comes by Tailscale always says so
+            if host in here and not passed:
+                return "near"
+            return "far" if passed and door.name and host == door.name else None
+
         def do_GET(self):
-            # A site open in the browser cannot reach the readings: only this address, spelled like this, is answered.
-            if self.headers.get("Host") not in ("127.0.0.1:%d" % port, "localhost:%d" % port):
+            place, path = self.place(), self.path.split("?")[0]
+            if not place:
                 return self.send(403, "text/plain; charset=utf-8", b"")
-            if self.path == "/":
+            if path == "/":
                 return self.send(200, "text/html; charset=utf-8", (text(os.path.join(HERE, "pagina.html")) or "Falta o arquivo pagina.html ao lado do programa.").encode("utf-8"))
-            if self.path == "/agora":
-                return self.send(200, "application/json", json.dumps(reader.state()).encode("utf-8"))
+            if path == "/entrar" and place == "near":
+                key = door.first(self.path.partition("?k=")[2])
+                return self.send(303, "text/plain; charset=utf-8", b"", [("Location", "/")] + ([("Set-Cookie", self.cookie(key, False))] if key else []))
+            if path == "/agora":
+                if not door.known(self.headers.get("Cookie")):
+                    return self.json(401, {"lang": mind.lang, "near": place == "near"})
+                with mind.store.lock:
+                    d = mind.store.data
+                    more = {"lang": mind.lang, "talk": d["talk"][-60:], "marks": [[m["text"], mind.moment(conversa.dt.datetime.fromisoformat(m["at"])), m["daily"]] for m in d["marks"]], "shop": list(d["shop"])}
+                return self.json(200, dict(reader.state(), **more))
             self.send(404, "text/plain; charset=utf-8", b"")
 
-        def send(self, code, kind, body):
+        def do_POST(self):
+            place, origin = self.place(), self.headers.get("Origin")
+            if not place or self.headers.get("X-Box") != "1" or origin and not origin.lower().endswith("://" + self.headers["Host"].lower()):
+                return self.send(403, "text/plain; charset=utf-8", b"")
+            try:
+                size = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(size).decode("utf-8")) if 0 < size <= 65536 else None
+            except (ValueError, UnicodeDecodeError):
+                body = None
+            if not isinstance(body, dict):
+                return self.json(400, {})
+            if self.path == "/conectar":
+                key, why = door.pair(body.get("code", ""), str(body.get("who", "")))
+                return self.json(200, {}, [("Set-Cookie", self.cookie(key, place == "far"))]) if key else self.json(429 if why == "calm" else 403, {"why": why})
+            if not door.known(self.headers.get("Cookie")):
+                return self.json(401, {"lang": mind.lang, "near": place == "near"})
+            if self.path == "/dizer" and str(body.get("text", "")).strip():
+                note = links(str(body["text"]), door, mind) if place == "near" else None
+                if note:
+                    return self.json(200, {"note": note})       # a code never stays written in the conversation
+                return self.json(200, {"text": mind.said(body["text"])})
+            self.json(404, {})
+
+        @staticmethod
+        def cookie(key, safe):
+            return "boxbox=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=34560000%s" % (key, "; Secure" if safe else "")
+
+        def json(self, code, o, more=()):
+            self.send(code, "application/json", json.dumps(o).encode("utf-8"), more)
+
+        def send(self, code, kind, body, more=()):
             self.send_response(code)
-            for k, v in (("Content-Type", kind), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'")):
+            for k, v in [("Content-Type", kind), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer"), ("Content-Security-Policy", "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'")] + list(more):
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(body)
@@ -245,7 +298,38 @@ def handler(reader, port):
     return Page
 
 
+def links(s, door, mind):
+    """What only this computer may ask: a code for a new phone, or none of them connected any more."""
+    s = s.strip(" .!?").lower()
+    if re.fullmatch(r"(?:desconecta|desconecte|disconnect|forget) (?:todos )?(?:os |meus |o |meu |my |the |all )*(?:celular|celulares|phones?)", s):
+        return mind.t("Celulares desconectados: %d.", "Phones disconnected: %d.") % door.forget()
+    if re.fullmatch(r"(?:(?:quero )?(?:conecta|conecte|conectar)(?: (?:um|o|meu))? celular|(?:quero um )?novo código|novo codigo|connect (?:a |my )?phone|new code)", s):
+        return mind.t("No celular, abra https://%s e digite %s. O código vale por 15 minutos.", "On the phone, open https://%s and type %s. The code is good for 15 minutes.") % (door.name, door.fresh()) if door.name else mind.t("Para o celular entrar, encerre no terminal e abra de novo com --celular.", "To let the phone in, end it in the terminal and open it again with --celular.")
+    return None
+
+
+def ringing(mind):
+    while True:
+        try:
+            mind.ring()
+        except Exception as e:      # a full disk must not silence the next reminders
+            print("lembretes:", e, file=sys.stderr)
+        time.sleep(1)
+
+
+def phone(door, port, say):
+    name, lacks = portas.share(port)
+    if not name:
+        print(say(*{"missing": ("Para usar no celular, instale o Tailscale neste computador e no celular, com a mesma conta: https://tailscale.com/download", "To use it on your phone, install Tailscale on this computer and on the phone, with the same account: https://tailscale.com/download"),
+                    "login": ("Entre na sua conta do Tailscale neste computador e tente de novo.", "Sign in to your Tailscale account on this computer and try again."), "stopped": ("O Tailscale está parado. Ligue-o e tente de novo.", "Tailscale is stopped. Turn it on and try again."),
+                    "refused": ("O Tailscale não liberou o endereço. No Linux, rode uma vez: sudo tailscale set --operator=$USER", "Tailscale didn't allow the address. On Linux, run once: sudo tailscale set --operator=$USER")}.get(lacks, ("Falta permitir isso uma vez na sua conta do Tailscale: %s" % lacks, "This has to be allowed once in your Tailscale account: %s" % lacks))))
+        return
+    door.name = name
+    print(say("No celular, abra https://%s e digite o código %s. Ele vale por 15 minutos.", "On the phone, open https://%s and type the code %s. It's good for 15 minutes.") % (name, door.fresh()))
+
+
 def main(args):
+    say = conversa.Mind(None, None).t
     system = platform.system()
     if system not in ("Linux", "Darwin"):
         print("No Windows use o Box Box completo: https://github.com/Nozila/BoxBox")
@@ -256,25 +340,46 @@ def main(args):
         time.sleep(1)
         print(json.dumps(reader.once(), ensure_ascii=False, indent=2))
         return 0
+    store = conversa.Store(os.path.join(conversa.folder(), "conversa.json"))
+    door = portas.Door(store)
+    if "--esquecer" in args:
+        with socket.socket() as s:      # an open copy would write the phones back
+            if s.connect_ex(("127.0.0.1", int(args[args.index("--porta") + 1]) if "--porta" in args else 8787)) == 0:
+                print(say("O Box Box está aberto. Escreva na conversa dele: desconecta os celulares", "Box Box is open. Write in its conversation: disconnect my phones"))
+                return 1
+        print(say("Celulares desconectados: %d", "Phones disconnected: %d") % door.forget())
+        portas.hide()
+        return 0
     try:
+        mind = conversa.Mind(store, reader.state, ai=conversa.Local())
         port = int(args[args.index("--porta") + 1]) if "--porta" in args else 8787
         server = ThreadingHTTPServer(("127.0.0.1", port), None)
-    except (ValueError, IndexError):
-        print("Diga a porta com um número: --porta 8790")
+    except ValueError as e:
+        print(e if "127.0.0.1" in str(e) else say("Diga a porta com um número: --porta 8790", "Give the port as a number: --porta 8790"))
+        return 1
+    except IndexError:
+        print(say("Diga a porta com um número: --porta 8790", "Give the port as a number: --porta 8790"))
         return 1
     except OSError:
-        print("A porta está ocupada. Tente outra: --porta 8790")
+        print(say("A porta está ocupada. Tente outra: --porta 8790", "The port is taken. Try another: --porta 8790"))
         return 1
-    server.RequestHandlerClass = handler(reader, port)
+    server.daemon_threads = True
+    server.RequestHandlerClass = handler(reader, port, mind, door)
     threading.Thread(target=reader.forever, daemon=True).start()
-    address = "http://127.0.0.1:%d/" % port
-    print("Box Box leve em %s (Ctrl + C encerra)" % address)
+    threading.Thread(target=ringing, args=(mind,), daemon=True).start()
+    address = "http://127.0.0.1:%d/entrar?k=%s" % (port, door.once)
+    print(say("Box Box leve (Ctrl + C encerra). Este endereço abre uma vez, neste computador:", "Box Box light (Ctrl + C ends it). This address opens once, on this computer:") + "\n" + address)
+    if "--celular" in args:
+        phone(door, port, say)
     if "--sem-abrir" not in args:
         webbrowser.open(address)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        if door.name:
+            portas.hide()
     return 0
 
 
