@@ -74,7 +74,7 @@ namespace BoxBox
         [DllImport(D, CallingConvention = C)] static extern void vosk_set_log_level(int level); [DllImport(D, CallingConvention = C)] static extern IntPtr vosk_model_new(byte[] path); [DllImport(D, CallingConvention = C)] static extern void vosk_model_free(IntPtr m); [DllImport(D, CallingConvention = C)] static extern IntPtr vosk_recognizer_new(IntPtr m, float rate); [DllImport(D, CallingConvention = C)] static extern void vosk_recognizer_free(IntPtr r);
         [DllImport(D, CallingConvention = C)] static extern int vosk_recognizer_accept_waveform_s(IntPtr r, short[] data, int n); [DllImport(D, CallingConvention = C)] static extern IntPtr vosk_recognizer_result(IntPtr r); [DllImport(D, CallingConvention = C)] static extern IntPtr vosk_recognizer_partial_result(IntPtr r); [DllImport(D, CallingConvention = C)] static extern IntPtr vosk_recognizer_final_result(IntPtr r);
         public const int Rate = 16000, Slice = 1600; IntPtr model, rec; readonly Queue<short[]> before = new Queue<short[]>(); double floor = 80; int still, long_; string last = ""; bool talking;
-        public Action<string> Final, Partial; public double Level; public bool Talking { get { return talking; } }
+        public Action<string> Final, Partial; public Func<string, int> Enough; /* how many tenths of silence end this sentence */ public double Level; public bool Talking { get { return talking; } }
         /// Throws InvalidOperationException when the pieces are not good. The model is opened by a short name because its library cannot read folders with accents.
         public Hearer(string language)
         {
@@ -87,8 +87,8 @@ namespace BoxBox
         {
             double sum = 0; foreach (short x in b) sum += (double)x * x; double loud = Math.Sqrt(sum / Math.Max(1, b.Length)); Level = Math.Min(1, loud / 6000); bool voice = loud > Math.Max(110, floor * 2.2); if (loud < floor) floor = Math.Max(20, loud); else floor += (loud - floor) * (talking ? .003 : .05);
             if (!talking) { if (!voice) { before.Enqueue((short[])b.Clone()); if (before.Count > 4) before.Dequeue(); return; } talking = true; still = long_ = 0; while (before.Count > 0) { short[] old = before.Dequeue(); vosk_recognizer_accept_waveform_s(rec, old, old.Length); } }
-            still = voice ? 0 : still + 1; long_++; bool end = vosk_recognizer_accept_waveform_s(rec, b, b.Length) == 1; if (still >= 7 || long_ >= 120) { string rest = Json(vosk_recognizer_final_result(rec), "text"); if (still >= 7) talking = false; long_ = 0; last = ""; Done(rest); return; } if (end) { long_ = 0; last = ""; Done(Json(vosk_recognizer_result(rec), "text")); return; }
-            if (Partial != null && long_ % 3 == 0) { string t = Json(vosk_recognizer_partial_result(rec), "partial"); if (t != last) { last = t; Partial(t); } }
+            still = voice ? 0 : still + 1; long_++; bool end = vosk_recognizer_accept_waveform_s(rec, b, b.Length) == 1; int need = still < 2 || Enough == null ? 7 : Enough(last); if (still >= need || long_ >= 120) { string rest = Json(vosk_recognizer_final_result(rec), "text"); if (still >= need) talking = false; long_ = 0; last = ""; Done(rest); return; } if (end) { long_ = 0; last = ""; Done(Json(vosk_recognizer_result(rec), "text")); return; }
+            if (Partial != null && still < 3) { string t = Json(vosk_recognizer_partial_result(rec), "partial"); if (t != last) { last = t; Partial(t); } }
         }
         void Done(string t) { if (t != "" && Final != null) Final(t); }
         public void Dispose() { if (rec != IntPtr.Zero) vosk_recognizer_free(rec); if (model != IntPtr.Zero) vosk_model_free(model); rec = model = IntPtr.Zero; }
@@ -102,6 +102,11 @@ namespace BoxBox
     {
         [StructLayout(LayoutKind.Sequential, Pack = 2)] struct Format { public ushort Tag, Channels; public uint Rate, Bytes; public ushort Align, Bits, Extra; }
         [DllImport("winmm")] static extern int waveInOpen(out IntPtr h, uint device, ref Format f, IntPtr call, IntPtr data, uint flags); [DllImport("winmm")] static extern int waveInPrepareHeader(IntPtr h, IntPtr header, int size); [DllImport("winmm")] static extern int waveInUnprepareHeader(IntPtr h, IntPtr header, int size); [DllImport("winmm")] static extern int waveInAddBuffer(IntPtr h, IntPtr header, int size); [DllImport("winmm")] static extern int waveInStart(IntPtr h); [DllImport("winmm")] static extern int waveInReset(IntPtr h); [DllImport("winmm")] static extern int waveInClose(IntPtr h);
+        /// Windows has a switch that keeps every ordinary program away from the microphone. It is the user's to turn on; saying that there is no microphone would send them looking in the wrong place.
+        internal static bool Denied { get { return Fake ?? Off(@"HKEY_LOCAL_MACHINE", "") || Off(@"HKEY_CURRENT_USER", "") || Off(@"HKEY_CURRENT_USER", @"\NonPackaged"); } } internal static bool? Fake;
+        static bool Off(string root, string which) { try { return "Deny".Equals(Microsoft.Win32.Registry.GetValue(root + @"\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone" + which, "Value", null) as string, StringComparison.OrdinalIgnoreCase); } catch (System.Security.SecurityException) { return false; } catch (IOException) { return false; } }
+        /// The page of Windows where it is turned on.
+        internal static void Settings() { try { using (Process.Start("ms-settings:privacy-microphone")) { } } catch (System.ComponentModel.Win32Exception) { } }
         const int Head = 48, Many = 8, Bytes = Hearer.Slice * 2; IntPtr h, mem; readonly AutoResetEvent full = new AutoResetEvent(false); int next; bool bad;
         public Mic()
         {
@@ -208,7 +213,7 @@ namespace BoxBox
     public sealed class Pulse : IDisposable
     {
         const int Size = 2048, Long = 262144; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view; public Pulse() { map = MemoryMappedFile.CreateOrOpen("BoxBox.Pulse", Size + Long); view = map.CreateViewAccessor(); }
-        public const int Off = 0, Loading = 1, Listening = 2, NoMic = 3, Broken = 4, Thinking = 5, Speaking = 6;
+        public const int Off = 0, Loading = 1, Listening = 2, NoMic = 3, Broken = 4, Thinking = 5, Speaking = 6, Barred = 7; // Barred: Windows does not let programs use the microphone
         public int State { get { return view.ReadByte(0); } set { view.Write(0, (byte)value); } } public bool Call { get { return view.ReadByte(1) != 0; } set { view.Write(1, (byte)(value ? 1 : 0)); } } /// Somebody called it and it is waiting for the sentence.
         public bool Open { get { return view.ReadByte(2) != 0; } set { view.Write(2, (byte)(value ? 1 : 0)); } } public float Level { get { return view.ReadSingle(4); } set { view.Write(4, value); } }
         /// How many sentences were finished so far.
@@ -219,10 +224,26 @@ namespace BoxBox
         public void Dispose() { view.Dispose(); map.Dispose(); }
     }
 
+    /// Works out what can already be done while the sentence is still being said. Only opening a program: it changes nothing, and if the sentence turns another way nothing was lost.
+    public sealed class Ahead
+    {
+        readonly HashSet<string> done = new HashSet<string>(); public void Clear() { done.Clear(); }
+        static readonly Regex Next = new Regex(@"\s+(?:e\s+)?(?:e|depois|então|aí|and|then)\s+(?:me\s+)?(?:" + Reflex.More + @"|descobr\w+|list(?:a|e|ar)|dentro|na|no)\b", RegexOptions.IgnoreCase | RegexOptions.RightToLeft);
+        /// pause: the person stopped to breathe, so the last part is whole too.
+        public List<Step> Hear(string said, bool pause)
+        {
+            List<Step> l = new List<Step>(); string ready = said; if (!pause) { Match m = Next.Match(said); if (!m.Success || m.Index < 5) return l; ready = said.Substring(0, m.Index); } if (Cues.Unfinished(ready)) return l; List<Step> plan = Reflex.Plan(ready, true); if (plan == null) return l; foreach (Step s in plan) { if (s.Verb != "abrir" || !Apps.Own(s.Target) && !Apps.Settings(s.Target) && (s.Target.IndexOf("://") >= 0 || Apps.Find(s.Target) == null)) break; if (done.Add(Talk.Plain(s.Target))) l.Add(s); } return l;
+        }
+        /// How long a silence ends the sentence, in tenths of a second: little when the request is whole, more when it was left in the middle.
+        public static int Rest(string said) { if (said == null) return 7; if (Cues.Stop(said)) return 2; if (said == "") return 6; if (Cues.Unfinished(said)) return 12; return Reflex.Plan(said) != null ? 4 : 6; }
+    }
+
     /// The process that listens. It exists only while the user has the microphone, or the captions, turned on. The sound
     /// is examined in memory and thrown away: it is never written to the disk nor sent anywhere.
     sealed class Ears
     {
+        /// Is there somebody listening now?
+        internal static bool On { get { Mutex m; try { if (!Mutex.TryOpenExisting("BoxBox.Voice", out m)) return false; m.Dispose(); return true; } catch (UnauthorizedAccessException) { return false; } } }
         readonly string folder, file; readonly Link link; readonly bool once; readonly Pulse pulse = new Pulse(); readonly Listener listener = new Listener(); readonly BlockingCollection<Action> work = new BlockingCollection<Action>(), aside = new BlockingCollection<Action>(6), titles = new BlockingCollection<Action>(12);
         volatile Diary diary; volatile Wake wake; volatile bool leaving, busy; DateTime stamp, started = DateTime.Now, wait = DateTime.MinValue; Dictionary<string, GameInfo> games = new Dictionary<string, GameInfo>(); List<Failure> falls = new List<Failure>(); Thread mic, screen; volatile string caption; string recent = ""; DateTime spoken; volatile bool meeting;
         /// Replaced by the tests: where the sound comes from (true: the microphone) and which program it talks to.
@@ -246,7 +267,7 @@ namespace BoxBox
             {
                 Thread.Sleep(200); DateTime now = DateTime.Now; if (++beat % 5 == 0) { Look(); if (link.Closing || !Alive(link.Host)) break; } if (beat % 300 == 2) ThreadPool.QueueUserWorkItem(delegate { try { meeting = Agenda.Busy(diary, DateTime.Now); } catch (Exception) { } }); bool ear = (diary.Setup.Ear || once) && Parcel.Ear; string want = diary.Setup.Listen;
                 if (beat % 10 == 0) { string near; lock (listener) near = listener.Recent(diary.Setup.Selling != null ? 7200 : 120, now); if (near != recent) pulse.Recent = recent = near; } if (!ear && want == null) break; if (ear && mic == null) { mic = new Thread(Listen); mic.IsBackground = true; mic.Start(); } if (want != null && screen == null) { caption = want; spoken = now; screen = new Thread(Caption); screen.IsBackground = true; screen.Start(); } if (screen != null && !screen.IsAlive) screen = null; if (mic != null && !mic.IsAlive) mic = null;
-                if (want != null && (now - spoken).TotalMinutes > 30) Edit(delegate(Diary d) { d.Setup.Listen = null; d.Heard(false, Lang.T("Desliguei a legenda: 30 minutos sem ninguém falar."), now); }); if (pulse.Call) { pulse.Call = false; lock (listener) listener.Call(now, 10); Beep(); } Hint h; lock (listener) h = listener.Tick(now); if (h != null) Act(h); if (once && !busy && work.Count == 0 && !listener.Awake(now) && (now - started).TotalSeconds > 3) break;
+                if (want != null && (now - spoken).TotalMinutes > 30) Edit(delegate(Diary d) { d.Setup.Listen = null; d.Heard(false, Lang.T("Desliguei a legenda: 30 minutos sem ninguém falar."), now); }); bool asks = Reach.Busy && Reach.One.State == Reach.Asking; if (asks && !asking && diary.Setup.Ear) { lock (listener) listener.Call(now, 15); Beep(); } asking = asks; /* a question of the agent is answered without saying the name */ if (pulse.Call) { pulse.Call = false; lock (listener) listener.Call(now, 10); Beep(); } Hint h; lock (listener) h = listener.Tick(now); if (h != null) Act(h); if (once && !busy && work.Count == 0 && !listener.Awake(now) && (now - started).TotalSeconds > 3) break;
             }
             leaving = true; Speech.Stop = true; pulse.State = Pulse.Off; pulse.Text = pulse.Recent = ""; pulse.Level = 0; if (mic != null) mic.Join(1500); if (screen != null) screen.Join(1500); return 0;
         }
@@ -254,12 +275,23 @@ namespace BoxBox
 
         void Listen()
         {
-            try { using (Hearer h = new Hearer(Parcel.Own)) { h.Final = delegate(string t) { Heard(t); }; h.Partial = delegate(string t) { pulse.Text = t; }; short[] b = new short[Hearer.Slice]; while (!leaving && (diary.Setup.Ear || once)) { try { using (ISource m = Source(true)) { pulse.State = Pulse.Listening; while (!leaving && (diary.Setup.Ear || once) && m.Read(b)) { h.Feed(b); pulse.Level = (float)h.Level; lock (listener) { if (h.Talking) listener.Hold(DateTime.Now); pulse.Open = listener.Awake(DateTime.Now); } } } } catch (IOException) { } if (leaving || !diary.Setup.Ear && !once) break; pulse.State = Pulse.NoMic; for (int i = 0; i < 25 && !leaving; i++) Thread.Sleep(200); } } }
+            try { using (Hearer h = new Hearer(Parcel.Own)) { h.Final = delegate(string t) { Heard(t); }; h.Partial = delegate(string t) { pulse.Text = t; Before(t, false); }; h.Enough = delegate(string t) { string mine = ForMe(t); int n = Ahead.Rest(mine); if (mine != null) Before(t, true); return n; }; short[] b = new short[Hearer.Slice]; while (!leaving && (diary.Setup.Ear || once)) { if (Mic.Denied) { pulse.State = Pulse.Barred; for (int i = 0; i < 5 && !leaving; i++) Thread.Sleep(200); continue; } int none = 0; try { using (ISource m = Source(true)) { pulse.State = Pulse.Listening; while (!leaving && (diary.Setup.Ear || once) && m.Read(b)) { none = Array.TrueForAll(b, delegate(short x) { return x == 0; }) ? none + 1 : 0; if (none == 20 && Mic.Denied) break; /* some versions of Windows give silence instead of refusing */ h.Feed(b); pulse.Level = (float)h.Level; lock (listener) { if (h.Talking) listener.Hold(DateTime.Now); pulse.Open = listener.Awake(DateTime.Now); } } } } catch (IOException) { } if (leaving || !diary.Setup.Ear && !once) break; pulse.State = Pulse.NoMic; for (int i = 0; i < 25 && !leaving; i++) Thread.Sleep(200); } } }
             catch (InvalidOperationException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); } catch (DllNotFoundException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); }
         }
+        // ---- while the sentence is still being said
+        bool asking; Ahead ahead = new Ahead(); volatile Thread opening;
+        /// The part of what is being said that is for the assistant; null when it is not.
+        string ForMe(string t) { string tail = wake.Match(t); if (tail == null && t != "") lock (listener) if (listener.Awake(DateTime.Now)) tail = t; return tail; }
+        /// Opens at once the program that was already named: when the sentence ends, it is there.
+        void Before(string t, bool pause)
+        {
+            string mine = ForMe(t); if (mine == null || mine == "" || Speech.Busy || Reach.Busy) return; if (!warm) { warm = true; Ai.Prime(diary, Make()); Mouth.Warm(diary.Setup); } Stats now = link.Stats; Config c = link.Read(); if (now != null && now.Game != null || !c.Has("agent")) return; List<Step> l = ahead.Hear(mine, pause); if (l.Count == 0) return; string why; l.RemoveAll(delegate(Step s) { return Guard.Judge(s, null, null, mine, "", c.Agent.Never, out why) != Guard.Verdict.Go; }); if (l.Count == 0) return; Thread was = opening;
+            Thread o = new Thread(delegate() { try { if (was != null) was.Join(9000); Hands h = new Hands(c.Agent.Never, delegate { return Reach.One.Game; }, IntPtr.Zero); foreach (Step s in l) h.Act(s, null, new Sight()); } catch (Exception) { } /* the whole sentence is done anyway when it ends */ }); o.IsBackground = true; o.SetApartmentState(ApartmentState.MTA); opening = o; o.Start();
+        }
+        bool warm;
         void Heard(string text)
         {
-            pulse.Text = text; pulse.Count++; DateTime now = DateTime.Now; if (Speech.Busy) { string tail = wake.Match(text); if (tail != null && Cues.Stop(tail)) Speech.Stop = true; return; } Hint h; lock (listener) h = listener.Hear(text, now, diary, wake); if (h != null) Act(h);
+            pulse.Text = text; pulse.Count++; ahead.Clear(); warm = false; DateTime now = DateTime.Now; if (Speech.Busy) { string tail = wake.Match(text); if (tail != null && Cues.Stop(tail)) Speech.Stop = true; return; } Hint h; lock (listener) h = listener.Hear(text, now, diary, wake); if (h != null) Act(h);
         }
         void Act(Hint h)
         {
@@ -272,7 +304,7 @@ namespace BoxBox
         void Answer(string text)
         {
             Mouth.Warm(diary.Setup); if (Regex.IsMatch(Talk.Plain(text), "^(?:anota|anote|anotar)(?: ai| isso)?$")) { lock (listener) listener.Note(DateTime.Now); Show(Lang.T("Pode falar. Anoto por 30 segundos.")); Beep(); return; }
-            pulse.State = Pulse.Thinking; Around a = Make(); Reply r = null; Edit(delegate(Diary d) { r = Brain.Answer(text, d, a); d.Heard(true, Talk.Upper(text), a.Now); if (r.Later == null && r.Act == null) d.Heard(false, r.Text, a.Now); }); if (r == null) { Show(Lang.T("Não consegui abrir o arquivo da conversa.")); pulse.State = Pulse.Listening; return; } if (r.Change != null) a.Apply(r.Change); if (r.Page != null) { link.Page = Array.IndexOf(Link.Pages, r.Page) + 1; Order(7); } else if (r.Command > 0) Order(r.Command); if (r.Act != null) { Show(r.Text); if (!Reach.Ask(r.Act)) Show(Lang.T("O Windows não deixou abrir o agente.")); pulse.State = Pulse.Listening; return; } string say = r.Text;
+            pulse.State = Pulse.Thinking; Around a = Make(); Reply r = null; Edit(delegate(Diary d) { r = Brain.Answer(text, d, a); d.Heard(true, Talk.Upper(text), a.Now); if (r.Later == null && r.Act == null) d.Heard(false, r.Text, a.Now); }); if (r == null) { Show(Lang.T("Não consegui abrir o arquivo da conversa.")); pulse.State = Pulse.Listening; return; } if (r.Change != null) a.Apply(r.Change); if (r.Page != null) { link.Page = Array.IndexOf(Link.Pages, r.Page) + 1; Order(7); } else if (r.Command > 0) Order(r.Command); if (r.Act != null) { Show(r.Text); Thread o = opening; if (o != null) { o.Join(9000); opening = null; } /* opening it twice would open two */ if (!Reach.Ask(r.Act)) Show(Lang.T("O Windows não deixou abrir o agente.")); pulse.State = Pulse.Listening; return; } string say = r.Text;
             if (r.Later != null)
             {
                 Show(r.Text); string got = null; Exception bad = null; Func<string> later = r.Later; using (ManualResetEventSlim ready = new ManualResetEventSlim()) { ThreadPool.QueueUserWorkItem(delegate { try { got = later(); } catch (Exception e) { bad = e; } finally { ready.Set(); } }); if (!ready.Wait(1800)) { if (!Hush && diary.Setup.Voice == "windows") Speech.Say(Lang.T("Deixa eu ver."), diary.Setup); ready.Wait(); } } say = bad != null ? Lang.T("Não consegui a resposta agora. Tente de novo.") : got; Edit(delegate(Diary d) { d.Heard(false, say, DateTime.Now); });

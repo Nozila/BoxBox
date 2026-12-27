@@ -10,7 +10,7 @@ namespace BoxBox
     /// sentence, like a code said along with it, is not part of the name.
     public sealed class Which
     {
-        public const int None = -1, Last = -2, Middle = -3; public int At = None; public string Color, Name = ""; // At: counted from zero, or one of the above
+        public const int None = -1, Last = -2, Middle = -3; public int At = None, Also = None; /* Also: the position said along with the color */ public string Color, Name = ""; // At: counted from zero, or one of the above
         static readonly string[] Orders = { "primeir[oa]|first|1[oa]?", "segund[oa]|second|2[oa]?", "terceir[oa]|third|3[oa]?", "quart[oa]|fourth|4[oa]?", "quint[oa]|fifth|5[oa]?", "sext[oa]|sixth|6[oa]?" };
         static readonly string[][] Colors = { new string[] { "white", "branc[oa]s?|branquinh[oa]|clarinh[oa]|(?:fundo|foto|mais) clar[oa]|white" }, new string[] { "black", "pret[oa]s?|escur[oa]s?|negr[oa]s?|black|dark" }, new string[] { "red", "vermelh[oa]s?|red" }, new string[] { "orange", "laranjas?|orange" }, new string[] { "yellow", "amarel[oa]s?|dourad[oa]s?|yellow|gold" }, new string[] { "green", "verdes?|green" }, new string[] { "blue", "azu[li]s?|azul|blue" }, new string[] { "purple", "rox[oa]s?|lilas|violeta|purple" }, new string[] { "pink", "rosas?|pink" }, new string[] { "gray", "cinzas?|gr[ae]y" } };
         const string Lead = @"^(?:(?:pode ser|pode usar|eu quero|quero|usa|use|usar|entra|entre|entrar|escolhe|escolha|escolher|seleciona|clica|vai|coloca|sim|é|e|a|o|as|os|na|no|da|do|com|em|conta|perfil|chamad[ao]|nome|the|use|pick|account)[ ,:]+)+";
@@ -20,7 +20,18 @@ namespace BoxBox
             Which c = new Which(); string s = Regex.Replace(answer ?? "", @"\s+", " ").Trim(), p = Talk.Plain(s); string head = Regex.Split(p, @"[,;.!?]| e (?:o|a|os|as|com|se|depois|ai|usa|usar|coloca|bota)\b| mas | que | and ")[0].Trim(); if (head == "") head = p; bool few = head.Split(' ').Length <= 8;
             c.Name = Regex.Replace(Regex.Split(s, @"[,;.!?]| e (?:o|a|os|as|com|se|depois|usa|usar|coloca|bota)\b| mas | que | and ", RegexOptions.IgnoreCase)[0].Trim(), Lead, "", RegexOptions.IgnoreCase).Trim(' ', '"', '“', '”', '\''); if (!few) return c;
             foreach (string[] k in Colors) if (Regex.IsMatch(head, @"\b(?:" + k[1] + @")\b")) { c.Color = k[0]; break; } bool right = Regex.IsMatch(head, @"\b(?:direita|right)\b"); int bare = -1; for (int i = 0; i < Orders.Length; i++) if (Regex.IsMatch(head, @"\b(?:" + Orders[i] + @")\b") && !(Regex.IsMatch(head, @"\d") && !Regex.IsMatch(head, @"^(?:(?:a|o|conta|numero|opcao|e|perfil|number|usa|use|usar|pode|ser|quero|foto|imagem) )*\d[ao]?$"))) { bare = i; break; }
-            if (bare >= 0) c.At = right && bare > 0 ? -10 - bare : right ? Last : bare; else if (Regex.IsMatch(head, @"\b(?:ultim[ao]|last)\b") || right) c.At = Last; else if (Regex.IsMatch(head, @"\b(?:esquerda|left)\b")) c.At = 0; else if (Regex.IsMatch(head, @"\b(?:do meio|central|middle)\b")) c.At = Middle; else if (Regex.IsMatch(head, @"\b(?:qualquer|tanto faz|(?:voce|vc) (?:que )?(?:escolhe|decide|sabe)|a que quiser|any|whatever|either)\b")) c.At = 0; if (c.Color != null) c.At = None; return c;
+            if (bare >= 0) c.At = right && bare > 0 ? -10 - bare : right ? Last : bare; else if (Regex.IsMatch(head, @"\b(?:ultim[ao]|last)\b") || right) c.At = Last; else if (Regex.IsMatch(head, @"\b(?:esquerda|left)\b")) c.At = 0; else if (Regex.IsMatch(head, @"\b(?:do meio|central|middle)\b")) c.At = Middle; else if (Regex.IsMatch(head, @"\b(?:qualquer|tanto faz|(?:voce|vc) (?:que )?(?:escolhe|decide|sabe)|a que quiser|any|whatever|either)\b")) c.At = 0; if (c.Color != null) { c.Also = c.At; c.At = None; } return c;
+        }
+        /// The account the user already described in the request itself, in few words: "a de fundo branco no seletor" is not to be asked again. Empty when nothing was said.
+        public static string Told(string request)
+        {
+            string p = Regex.Replace(Talk.Plain(request ?? ""), @"\bme conta\b", " "), color = null, order = null; Match n = Regex.Match(p, @"\b(?:conta|perfil|usuario)\s+(?:(?:d[ao] )?steam\s+)?(?:chamad[oa]|de nome|com (?:o )?nome(?: de)?)\s+([\w.-]{2,30})"); if (n.Success) return n.Groups[1].Value;
+            foreach (string part in Regex.Split(p, @"[,;.!?\n]| e (?=(?:descobr|ach|list|ve|mostr|abr|entr|dentro|me |diz|pega)\w*)"))
+            {
+                if (!Regex.IsMatch(part, @"\b(?:contas?|perfil|usuario|account|profile|seletor)\b")) continue; foreach (string[] k in Colors) { Match m = Regex.Match(part, @"\b(?:" + k[1] + @")\b"); if (m.Success && color == null) color = m.Value; }
+                Match o = Regex.Match(part, @"\b(?:primeir[oa]|segund[oa]|terceir[oa]|quart[oa]|ultim[oa]|first|second|third|last)\b"); if (o.Success && order == null) order = o.Value;
+            }
+            return color == null ? order ?? "" : order == null ? "de fundo " + color : order + " de fundo " + color;
         }
         /// The position in a row of so many, or -1.
         public int In(int count) { int i = At == Last ? count - 1 : At == Middle ? count % 2 == 1 ? count / 2 : -1 : At <= -10 ? count - 1 - (-10 - At) : At; return i >= 0 && i < count ? i : -1; }
@@ -28,9 +39,14 @@ namespace BoxBox
         /// The pictures that are there to be chosen, in the order they are read. The small ones around them are decoration.
         public static List<Spot> Row(Sight s)
         {
-            List<Spot> l = s.Spots.FindAll(delegate(Spot x) { return x.Kind == "imagem" && x.W >= 60 && x.H >= 60; }); int most = 0; foreach (Spot x in l) most = Math.Max(most, x.W * x.H); l.RemoveAll(delegate(Spot x) { return x.W * x.H * 2 < most; }); l.Sort(delegate(Spot a, Spot b) { return Math.Abs(a.Y + a.H / 2 - b.Y - b.H / 2) > Math.Min(a.H, b.H) / 2 ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X); }); return l;
+            List<Spot> l = s.Spots.FindAll(delegate(Spot x) { return x.Kind == "imagem" && x.W >= 60 && x.H >= 60; }); if (l.Count == 0) l = s.Spots.FindAll(delegate(Spot x) { return x.Kind == "imagem" && x.W >= 32 && x.H >= 32; }); if (l.Count == 0) l = Cards(s); int most = 0; foreach (Spot x in l) most = Math.Max(most, x.W * x.H); l.RemoveAll(delegate(Spot x) { return x.W * x.H * 2 < most; }); l.Sort(delegate(Spot a, Spot b) { return Math.Abs(a.Y + a.H / 2 - b.Y - b.H / 2) > Math.Min(a.H, b.H) / 2 ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X); }); return l;
         }
 
+        /// Some programs describe each account as a button or an item, and not as a picture: the biggest ones that have the same size.
+        static List<Spot> Cards(Sight s)
+        {
+            List<Spot> all = s.Spots.FindAll(delegate(Spot x) { return (x.Kind == "item" || x.Kind == "botão" || x.Kind == "link") && x.W >= 48 && x.H >= 48 && x.W < x.H * 3; }), best = new List<Spot>(); foreach (Spot a in all) { Spot one = a; List<Spot> g = all.FindAll(delegate(Spot x) { return Math.Abs(x.W - one.W) <= 12 && Math.Abs(x.H - one.H) <= 12; }); if (g.Count > 1 && (best.Count == 0 || a.W * a.H > best[0].W * best[0].H)) best = g; } return best;
+        }
         static bool Is(string color, Color c)
         {
             double v = Math.Max(c.R, Math.Max(c.G, c.B)) / 255.0, low = Math.Min(c.R, Math.Min(c.G, c.B)) / 255.0, s = v == 0 ? 0 : (v - low) / v, h = c.GetHue(); if (color == "white") return v > .8 && s < .16; if (color == "black") return v < .22; if (color == "gray") return s < .16 && v >= .22 && v <= .8; if (s < .28 || v < .25) return false;
@@ -60,6 +76,8 @@ namespace BoxBox
         {
             if (string.IsNullOrEmpty(answer)) return answer; string q = Talk.Plain(question ?? ""), a = Talk.Plain(answer); if (Regex.IsMatch(q, @"\b(?:senha|password|token)\b")) return "••••"; return Regex.IsMatch(q + " " + a, Hidden) ? Regex.Replace(answer, @"\d(?:[ -]?\d){2,}", "••••") : answer;
         }
+        /// A code said inside a request is never kept written either.
+        public static string Cover(string text) { return string.IsNullOrEmpty(text) ? text : Regex.Replace(text, @"((?:c[oó]digo (?:d[aeo] )?(?:fam[ií]lia|steam|acesso)|\bpin\b|\bsenha\b)[^\d\n]{0,12})\d{4,8}\b", "$1••••", RegexOptions.IgnoreCase); }
         /// The answer carries something that may not be learned nor written down.
         public static bool Secret(string question, string answer) { return Veil(question, answer) != answer; }
     }

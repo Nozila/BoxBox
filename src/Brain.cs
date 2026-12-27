@@ -45,7 +45,7 @@ namespace BoxBox
             if (Vigil.Ends(text)) { Reach.Call(Reach.Halt, null, false); return new Reply(Lang.T("Certo, parei de olhar a tela.")); } if (a.Config.Has("agent") && !a.Alone && Vigil.Wanted(text) != null) { Reply v = new Reply(Lang.T("Estou de olho na tela.")); v.Act = text; return v; }
             Mate mate = Ai.Ready && a.Read != null ? Mate.Find(text, d.Setup) : null; if (mate != null) { d.Into = mate.Topic; if (Topic.Get(d, mate.Topic) == null) d.Topics.Add(new Topic { Id = mate.Topic, Name = mate.Name, Named = true, Time = Store.Stamp(a.Now) }); a.Mate = mate; string whole = text; return Slow(mate.Name + "…", delegate { return Ai.Ask(whole, a.Read(), null, a, a.Step); }); }
             string said = text; if (Lang.En) text = English.Turn(text) ?? text;
-            Reply r = Plugs.Answer(text, d, a) ?? Term.Typed(text, d, a) ?? Papers.Draw(text, d, a) ?? Mend(text, d, a) ?? (Ai.Ready && a.Read != null && Double(text) ? null : Fixed(text, d, a)) ?? Resume(text, d, a) ?? Doing(text, d, a) ?? Free(said, d, a); if (r == null) { r = new Reply(Lang.T("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial, em Ajustes, Voz e IA, eu respondo perguntas livres.")); r.Lost = true; r.Mood = Mood.Thinking; } return r;
+            Reply r = Plugs.Answer(text, d, a) ?? Term.Typed(text, d, a) ?? Papers.Draw(text, d, a) ?? Mend(text, d, a) ?? (Ai.Ready && a.Read != null && (Double(text) || Works(text, a)) ? null : Fixed(text, d, a)) ?? Resume(text, d, a) ?? Doing(text, d, a) ?? Free(said, d, a); if (r == null) { r = new Reply(Lang.T("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial, em Ajustes, Voz e IA, eu respondo perguntas livres.")); r.Lost = true; r.Mood = Mood.Thinking; } return r;
         }
         /// The person corrects what the agent has just answered: the first request goes on, and not a new one made from the wrong answer.
         internal static Reply Mend(string text, Diary d, Around a)
@@ -58,6 +58,10 @@ namespace BoxBox
         {
             Deed w = d.Deed; if (w == null || w.Question == null || !w.Fresh(a.Now) || !a.Config.Has("agent") || !Deed.Answers(text)) return null; Reply r = new Reply(Lang.T("Entendi. Continuo de onde parei.")); r.Act = Deed.Join(w.Request, text); r.Mood = Mood.Thinking; w.Question = null; d.Dirty = true; return r;
         }
+        /// A task inside a program, with several parts, is for the agent. A fixed rule would catch one word of it, like "jogados", and answer something else.
+        internal static bool Works(string text, Around a) { return a.Config.Has("agent") && Reflex.Acts(text) && Talk.Words(text).Count >= 7 && Apps.Named(text).Count > 0 && !Regex.IsMatch(Talk.Plain(text), @"\b(?:lembr\w*|anot\w*|timer|alarme|despert\w*|cronometr\w*)\b"); }
+        /// "faz o que eu pedi": the last request, done for real this time.
+        internal static bool Asked(string text) { return Regex.IsMatch(Talk.Plain(text ?? "").Trim().TrimEnd('.', '!', '?'), @"^(?:(?:mas|cara|po|mano|nao|entao|so|agora)[, ]+)*(?:faz|faca|fazer|executa|cumpre|do|just do)(?: ai| logo| entao| direito| so)* (?:o que|oq|o q|aquilo que|what)(?: eu| i)?(?: te| ja)? (?:pedi|falei|mandei|disse|asked|said)(?: \w+){0,3}$"); }
         static Reply Fixed(string text, Diary d, Around a) { Reply r = Rules(text, d, a); d.Quick = r != null; if (r != null && r.Later == null && r.Act == null) Bill.Free(); return r; }
         /// Something to be done on the screen goes to the agent. Without a key, only what it knows how to do by itself.
         static Reply Doing(string text, Diary d, Around a)
@@ -69,7 +73,7 @@ namespace BoxBox
         /// "eu já tenho a Steam instalada": the answer to a request that went looking for it somewhere else. The request itself, to be done again.
         internal static string Again(string text, Diary d, Around a)
         {
-            if (Seeing(text)) { for (int i = d.Talk.Count - 1; i >= 0 && (a.Now - Store.Time(d.Talk[i].Time)).TotalMinutes < 10; i--) if (d.Talk[i].Mine && d.Talk[i].Text != text && !Seeing(d.Talk[i].Text)) return Reflex.Acts(d.Talk[i].Text) ? d.Talk[i].Text : null; return null; }
+            if (Seeing(text) || Asked(text)) { for (int i = d.Talk.Count - 1; i >= 0 && (a.Now - Store.Time(d.Talk[i].Time)).TotalMinutes < 10; i--) if (d.Talk[i].Mine && d.Talk[i].Text != text && !Seeing(d.Talk[i].Text) && !Asked(d.Talk[i].Text)) { string t_ = d.Talk[i].Text; if (d.Deed != null && d.Deed.Fresh(a.Now) && Which.Cover(d.Deed.Request) == t_) t_ = d.Deed.Request; return Reflex.Acts(t_) ? t_ : null; } return null; }
             Match m = Regex.Match(Talk.Plain(text).Trim().TrimEnd('.', '!'), @"^(?:(?:mas|nao|ue|po|cara)[, ]+)*(?:eu )?(?:ja )?(?:tenho|esta|ta) (?:ja )?(.+?) (?:ja )?(?:instalad[oa]|baixad[oa])(?: .*)?$|^(?:(?:mas|nao)[, ]+)*(?:o |a )?(.+?) (?:ja )?(?:esta|ta) (?:ja )?instalad[oa](?: .*)?$"); if (!m.Success) return null; string app = Apps.Bare(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value); if (Apps.Find(app) == null) return null;
             for (int i = d.Talk.Count - 1; i >= 0 && (a.Now - Store.Time(d.Talk[i].Time)).TotalMinutes < 10; i--) if (d.Talk[i].Mine && d.Talk[i].Text != text && Talk.Plain(d.Talk[i].Text).Contains(app) && Reflex.Acts(d.Talk[i].Text)) return d.Talk[i].Text; return "abre " + app;
         }

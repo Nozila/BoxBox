@@ -67,7 +67,7 @@ namespace BoxBox
                 }
                 level = 0; if (neat && all.Length > 0) { partial = ""; state = Lang.T("Arrumando a pontuação…"); string t = Neat(all.ToString().Trim()); Free(); if (!Hands.Put(t)) Refused(); }
             }
-            catch (IOException) { state = Lang.T("O Windows não abriu o microfone."); Thread.Sleep(2500); } catch (InvalidOperationException e) { state = e.Message; Thread.Sleep(3500); } catch (DllNotFoundException) { state = Lang.T("O reconhecimento de voz não abriu. Apague e baixe de novo em Ajustes, Voz e IA."); Thread.Sleep(3500); } leaving = true;
+            catch (IOException) { state = Mic.Denied ? Lang.T("O Windows está bloqueando o microfone para programas.") : Lang.T("O Windows não abriu o microfone."); Thread.Sleep(2500); } catch (InvalidOperationException e) { state = e.Message; Thread.Sleep(3500); } catch (DllNotFoundException) { state = Lang.T("O reconhecimento de voz não abriu. Apague e baixe de novo em Ajustes, Voz e IA."); Thread.Sleep(3500); } leaving = true;
         }
         void Said(string heard)
         {

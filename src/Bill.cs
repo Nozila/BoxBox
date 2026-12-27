@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 namespace BoxBox
 {
     /// What one model did in one day. Tokens and cost are only what the service itself reported.
-    public sealed class Used { public string Day { get; set; } public string Maker { get; set; } public string Model { get; set; } public int Calls { get; set; } public int Fails { get; set; } public long In { get; set; } public long Out { get; set; } public long Ms { get; set; } public double Cost { get; set; } }
+    public sealed class Used { public string Day { get; set; } public string Maker { get; set; } public string Model { get; set; } public int Calls { get; set; } public int Fails { get; set; } public int Last { get; set; } /* the code of the last refusal, to know why */ public long In { get; set; } public long Out { get; set; } public long Ms { get; set; } public double Cost { get; set; } }
 
     /// The running tab of the AI, and the most the user lets it do in a day. Written by the window, the voice and the
     /// program near the clock. What was asked is never kept here, only how much.
@@ -47,7 +47,7 @@ namespace BoxBox
             Put(maker, model, delegate(Used u) { u.Calls++; u.In += i; u.Out += o; u.Ms += ms; u.Cost += cost; });
         }
         static long Whole(object usage, string name) { object v = Ai.Get(usage, name); try { return v == null ? 0 : Math.Max(0, Convert.ToInt64(v, CultureInfo.InvariantCulture)); } catch (FormatException) { return 0; } catch (InvalidCastException) { return 0; } catch (OverflowException) { return 0; } }
-        internal static void Fail(string maker, string model) { Put(maker, model, delegate(Used u) { u.Fails++; }); }
+        internal static void Fail(string maker, string model, int code) { Put(maker, model, delegate(Used u) { u.Fails++; u.Last = code; }); }
         /// An answer that came from the fixed rules, without asking any AI.
         internal static void Free() { Put(Rules, null, delegate(Used u) { u.Calls++; }); }
 

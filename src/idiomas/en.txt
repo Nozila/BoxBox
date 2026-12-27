@@ -4105,3 +4105,23 @@ O disco do Windows está com 	The Windows drive has
  GB livres. Atualização e jogo novo podem falhar por falta de espaço.	 GB free. Updates and new games may fail for lack of space.
 Puxar conversa	Speak first
 Ele chama você quando algo foge do normal: uma queda, uma partida pior que as outras, uma tarefa que falhou, o disco enchendo. Nunca durante um jogo. Só a IA deste computador participa; nada vai para a internet.	It calls you when something is out of the ordinary: a crash, a match worse than the others, a task that failed, the disk filling up. Never during a game. Only the AI of this computer takes part; nothing goes to the internet.
+ Não estou conseguindo ver as fotos. Diga o nome da conta, como aparece na tela.	 I can't see the photos. Say the name of the account as it appears on the screen.
+Vendo o que aparece com o mouse em cima	Seeing what shows up under the mouse
+O Windows está bloqueando o microfone para programas. Toque no microfone para abrir o ajuste e ligue a última opção da página.	Windows is blocking the microphone for desktop apps. Click the microphone to open the setting and turn on the last option on the page.
+Nenhum microfone ligado agora. Confira em Som, no Windows.	No microphone connected right now. Check Sound in Windows.
+O Windows está bloqueando o microfone para programas.	Windows is blocking the microphone for desktop apps.
+Mostrando o caminho	Showing the way
+Quase lá	Almost there
+Aprendendo com você	Learning from you
+Preciso de uma resposta	I need an answer
+Preciso do seu ok	I need your OK
+Escreva a resposta, ou fale	Write the answer, or say it
+Abrir, pesquisar, escrever, comparar…	Open, search, write, compare…
+Enter faz  ·  Shift + Enter quebra a linha  ·  Esc fecha	Enter runs it  ·  Shift + Enter adds a line  ·  Esc closes
+Enter responde  ·  Esc deixa sem resposta	Enter answers  ·  Esc leaves it unanswered
+Sem resposta em 90 segundos, eu não faço.	Without an answer in 90 seconds, I won't do it.
+Baixe o reconhecimento de voz em Ajustes, Voz e IA.	Download voice recognition in Settings, Voice and AI.
+O Windows bloqueia o microfone. Toque nele para abrir o ajuste.	Windows is blocking the microphone. Click it to open the setting.
+Nenhum microfone ligado agora.	No microphone connected right now.
+Parei aqui	I stopped here
+abre o Word e exporta o relatório em PDF	open Word and export the report as a PDF
