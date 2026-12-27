@@ -101,7 +101,7 @@ namespace BoxBox
         }
         public Sight Look()
         {
-            Sight s = new Sight(); if (looks++ > 0 && back) { back = false; SetCursorPos(hover.X, hover.Y); } List<Win> all = Windows(); Win born = target == IntPtr.Zero || met.Count == 0 ? null : all.Find(delegate(Win x) { return !met.Contains(x.H) && x.H != target && !IsIconic(x.H) && Kin(x.App, app); }); foreach (Win x in all) met.Add(x.H); if (born != null) target = born.H; IntPtr front = Root(GetForegroundWindow()); Win w = all.Find(delegate(Win x) { return x.H == front; }); if (w == null || target != IntPtr.Zero && w.H != target) { Win t = target == IntPtr.Zero ? null : all.Find(delegate(Win x) { return x.H == target; }); w = w != null && t != null && w.Id == t.Id ? w : t ?? w; if (w != null && w == t) { IntPtr pop = GetLastActivePopup(t.H); w = all.Find(delegate(Win x) { return x.H == pop; }) ?? t; } } if (w == null) w = all.Find(delegate(Win x) { return !IsIconic(x.H); }); if (w == null) { s.App = "Windows"; s.Title = Lang.T("Área de trabalho"); return s; }
+            Arrive(); Sight s = new Sight(); if (looks++ > 0 && back) { back = false; SetCursorPos(hover.X, hover.Y); } List<Win> all = Windows(); Win born = target == IntPtr.Zero || met.Count == 0 ? null : all.Find(delegate(Win x) { return !met.Contains(x.H) && x.H != target && !IsIconic(x.H) && Kin(x.App, app); }); foreach (Win x in all) met.Add(x.H); if (born != null) target = born.H; IntPtr front = Root(GetForegroundWindow()); Win w = all.Find(delegate(Win x) { return x.H == front; }); if (w == null || target != IntPtr.Zero && w.H != target) { Win t = target == IntPtr.Zero ? null : all.Find(delegate(Win x) { return x.H == target; }); w = w != null && t != null && w.Id == t.Id ? w : t ?? w; if (w != null && w == t) { IntPtr pop = GetLastActivePopup(t.H); w = all.Find(delegate(Win x) { return x.H == pop; }) ?? t; } } if (w == null) w = all.Find(delegate(Win x) { return !IsIconic(x.H); }); if (w == null) { s.App = "Windows"; s.Title = Lang.T("Área de trabalho"); return s; }
             target = w.H; app = s.App = w.App; s.Title = w.Title; s.Window = w.H; Box b; if (GetWindowRect(w.H, out b)) { s.Left = b.L; s.Top = b.T; s.Width = b.R - b.L; s.Height = b.B - b.T; } int g = game == null ? 0 : game(); if (g != 0 && w.Id == g) { s.Shut = Lang.T("Tem um jogo na frente. Em jogo eu só repito o que você me ensinar nele."); s.Title = ""; return s; }
             s.Shut = Guard.Shut(w.App, w.Title, null, never); if (s.Shut != null) { s.Title = ""; return s; } foreach (Win x in all) if (x.H != w.H && s.Others.Count < 8 && Guard.Shut(x.App, x.Title, null, never) == null && x.Id != g) s.Others.Add(Spot.Short(x.Title, 60));
             List<IntPtr> roots = new List<IntPtr> { w.H }; EnumWindows(delegate(IntPtr h, IntPtr l) { int id; if (h == w.H || !IsWindowVisible(h) || roots.Count > 3) return true; GetWindowThreadProcessId(h, out id); Box q; if (id == w.Id && GetWindowRect(h, out q) && q.R - q.L > 30 && q.B - q.T > 20 && Title(h) == "") roots.Insert(1, h); return true; }, IntPtr.Zero); // open menus are windows of their own
@@ -199,7 +199,7 @@ namespace BoxBox
         /// Does one step. When the user is working in another window, it gets their attention back right after.
         public string Act(Step s, Spot at, Sight w)
         {
-            if (w != null && w.Window != IntPtr.Zero && w.Window != target && s.Verb != "abrir" && s.Verb != "janela") { target = w.Window; app = w.App; } IntPtr front = Root(GetForegroundWindow()); int id, own; GetWindowThreadProcessId(front, out id); GetWindowThreadProcessId(target, out own); bool theirs = w != null && target != IntPtr.Zero && front != IntPtr.Zero && id != own && id != mine && s.Verb != "abrir" && s.Verb != "janela"; string r = Do(s, at, w); if (theirs && Root(GetForegroundWindow()) == Root(target)) { Thread.Sleep(60); Front(front); } return r;
+            if (pending != null && s.Verb != "abrir" && s.Verb != "janela" && s.Verb != "passar" && s.Verb != "rolar") return Lang.T("A janela do que eu abri ainda não apareceu, então não mexi em outra no lugar dela."); if (w != null && w.Window != IntPtr.Zero && w.Window != target && s.Verb != "abrir" && s.Verb != "janela") { target = w.Window; app = w.App; } IntPtr front = Root(GetForegroundWindow()); int id, own; GetWindowThreadProcessId(front, out id); GetWindowThreadProcessId(target, out own); bool theirs = w != null && target != IntPtr.Zero && front != IntPtr.Zero && id != own && id != mine && s.Verb != "abrir" && s.Verb != "janela"; string r = Do(s, at, w); if (theirs && Root(GetForegroundWindow()) == Root(target)) { Thread.Sleep(60); Front(front); } return r;
         }
         string Do(Step s, Spot at, Sight w)
         {
@@ -222,28 +222,37 @@ namespace BoxBox
         }
         string Open(string what)
         {
-            started = true;
+            started = ""; pending = null; string gone = null;
             try
             {
-                if (Regex.IsMatch(what, "^https?://", RegexOptions.IgnoreCase)) { Wait(delegate { using (Process.Start(what)) { } }, null); return null; } if (what.StartsWith("ms-settings:") || Apps.Own(what)) { Wait(delegate { using (Process.Start(what)) { } }, null); return null; } if (Regex.IsMatch(what, @"^(?:www\.)?[\w-]+(?:\.[\w-]+)+(?:/\S*)?$") && Apps.Find(what) == null) { Wait(delegate { using (Process.Start("https://" + what)) { } }, null); return null; }
-                string folder = Apps.Folder(what), panel = Apps.Panel(what); if (folder != null || panel != null) { Wait(delegate { using (panel != null ? Process.Start(panel) : Process.Start("explorer.exe", folder)) { } }, null); return null; }
+                if (Regex.IsMatch(what, "^https?://", RegexOptions.IgnoreCase)) { Wait(delegate { using (Process.Start(what)) { } }, null); return null; } if (what.StartsWith("ms-settings:")) { Wait(delegate { using (Process.Start(what)) { } }, null, Panel_); return null; } if (Apps.Own(what)) { Wait(delegate { using (Process.Start(what)) { } }, null); return null; } if (Regex.IsMatch(what, @"^(?:www\.)?[\w-]+(?:\.[\w-]+)+(?:/\S*)?$") && Apps.Find(what) == null) { Wait(delegate { using (Process.Start("https://" + what)) { } }, null); return null; }
+                string folder = Apps.Folder(what), panel = Apps.Panel(what); if (folder != null || panel != null) { Wait(delegate { using (panel != null ? Process.Start(panel) : Process.Start("explorer.exe", folder)) { } }, null, panel != null ? Panel_ : null); return null; }
                 string[] a = Apps.Find(what); if (a == null) { string site = Apps.Site(what, null); if (site == null) return Lang.T("Não achei “") + what + Lang.T("” instalado."); Wait(delegate { using (Process.Start(site)) { } }, null); return null; } bool desk = a[1].StartsWith("atalho:"); if (Guard.Shut(desk ? Path.GetFileNameWithoutExtension(a[2]) : "", a[0], "", never) != null || desk && Regex.IsMatch(a[2], @"\.(?:bat|cmd|ps1|vbs|js|wsf|hta|reg|msc)$", RegexOptions.IgnoreCase)) return Lang.T("Isso eu não abro. Terminal, senhas, banco e segurança ficam só com você.");
-                string plain = Talk.Plain(a[0]); Win open = Windows().Find(delegate(Win x) { string t = Talk.Plain(x.Title); return t == plain || t.EndsWith(" - " + plain) || t.EndsWith(" – " + plain) || Talk.Plain(x.App) == plain.Replace(" ", ""); }); if (open != null && Front(open.H)) { target = open.H; return null; }
-                Wait(delegate { using (desk ? Process.Start("explorer.exe", "\"" + a[1].Substring(7) + "\"") : Process.Start("explorer.exe", "shell:AppsFolder\\" + a[1])) { } }, plain); return null;
+                string plain = Talk.Plain(a[0]); started = plain; Win open = Windows().Find(delegate(Win x) { string t = Talk.Plain(x.Title); return t == plain || t.EndsWith(" - " + plain) || t.EndsWith(" – " + plain) || Talk.Plain(x.App) == plain.Replace(" ", ""); }); if (open != null && Front(open.H)) { target = open.H; return null; }
+                Wait(delegate { using (desk ? Process.Start("explorer.exe", "\"" + a[1].Substring(7) + "\"") : Process.Start("explorer.exe", "shell:AppsFolder\\" + a[1])) { } }, plain, null, !desk && a[1].IndexOf('!') > 0); if (pending != null && !desk && a[1].IndexOf('!') > 0) { pending = null; gone = Lang.T("O Windows não conseguiu abrir ") + a[0] + "."; } return gone;
             }
             catch (System.ComponentModel.Win32Exception) { return Lang.T("O Windows não conseguiu abrir ") + what + "."; } catch (FileNotFoundException) { return Lang.T("Não achei ") + what + "."; }
         }
+        static readonly Predicate<Win> Panel_ = delegate(Win x) { return Regex.IsMatch(Talk.Plain(x.Title), "^(?:settings|configuracoes)$"); };
+        Predicate<Win> pending; bool waited; // pending: the window of what was opened, while it does not come. Nothing is done in another one in its place.
+        void Arrive()
+        {
+            if (pending == null) return; Stopwatch t = Stopwatch.StartNew(); do { Win w = Windows().Find(pending); if (w != null) { pending = null; Front(w.H); target = w.H; app = w.App; return; } if (waited) return; Thread.Sleep(120); } while (t.ElapsedMilliseconds < 12000); waited = true;
+        }
         /// Opens something and stays until its window is in front: a new one, or one that changed its title. Eight seconds at most.
-        void Wait(Action open, string name)
+        /// only: the one window that counts. again: Windows sometimes refuses the first time, and asking twice does not open two.
+        void Wait(Action open, string name, Predicate<Win> only = null, bool again = false)
         {
             Dictionary<IntPtr, string> was = new Dictionary<IntPtr, string>(); foreach (Win w in Windows()) was[w.H] = w.Title; IntPtr front = Root(GetForegroundWindow()); open(); target = IntPtr.Zero; Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < (name == null ? 3000 : 8000))
             {
-                Thread.Sleep(40); IntPtr f = Root(GetForegroundWindow()); foreach (Win w in Windows()) { string old; bool had = was.TryGetValue(w.H, out old); if (had && old == w.Title && (w.H != f || f == front)) continue; if (had && w.H != f && name == null && !Guard.Browser(w.App)) continue; if (name != null && !had && w.H != f && !Talk.Plain(w.Title + " " + w.App).Contains(name.Split(' ')[0])) continue; Front(w.H); target = w.H; return; } if (name == null && f != front && f != IntPtr.Zero) { target = f; return; }
+                Thread.Sleep(40); if (again && t.ElapsedMilliseconds > 4000) { again = false; open(); } IntPtr f = Root(GetForegroundWindow()); foreach (Win w in Windows()) { string old; bool had = was.TryGetValue(w.H, out old); if (only != null) { if (!only(w)) continue; Front(w.H); target = w.H; return; } if (had && w.H == front && (name == null ? !Guard.Browser(w.App) && w.App.IndexOf("steam", StringComparison.OrdinalIgnoreCase) < 0 : !Named_(w, name))) continue; /* a window that was already there and only changed its title */ if (had && old == w.Title && (w.H != f || f == front)) continue; if (had && w.H != f && name == null && !Guard.Browser(w.App)) continue; if (name != null && !had && w.H != f && !Named_(w, name)) continue; Front(w.H); target = w.H; return; } if (name == null && only == null && f != front && f != IntPtr.Zero) { target = f; return; }
             }
+            if (name != null || only != null) { waited = false; pending = only ?? delegate(Win x) { return !was.ContainsKey(x.H) && (Named_(x, name) || x.H == Root(GetForegroundWindow())); }; }
         }
+        static bool Named_(Win w, string name) { return Talk.Plain(w.Title + " " + w.App).Contains(name.Split(' ')[0]); }
         string Go(string title)
         {
-            string want = Talk.Plain(title).Trim(); List<Win> l = Windows(); Win w = l.Find(delegate(Win x) { return Talk.Plain(x.Title) == want; }) ?? l.Find(delegate(Win x) { return Talk.Plain(x.Title).Contains(want.TrimEnd('…')); }) ?? l.Find(delegate(Win x) { return Talk.Plain(x.App) == want; }); if (w == null) return Lang.T("Não achei a janela “") + title + "”."; string shut = Guard.Shut(w.App, w.Title, null, never); if (shut != null) return shut; if (!Front(w.H)) return Lang.T("Não consegui trazer a janela para a frente."); target = w.H; return null;
+            pending = null; string want = Talk.Plain(title).Trim(); List<Win> l = Windows(); Win w = l.Find(delegate(Win x) { return Talk.Plain(x.Title) == want; }) ?? l.Find(delegate(Win x) { return Talk.Plain(x.Title).Contains(want.TrimEnd('…')); }) ?? l.Find(delegate(Win x) { return Talk.Plain(x.App) == want; }); if (w == null) return Lang.T("Não achei a janela “") + title + "”."; string shut = Guard.Shut(w.App, w.Title, null, never); if (shut != null) return shut; if (!Front(w.H)) return Lang.T("Não consegui trazer a janela para a frente."); target = w.H; return null;
         }
         /// Brings a window to the front. An empty mouse event first, because Windows only obeys the program that last had the user's attention.
         static bool Front(IntPtr h)
@@ -298,7 +307,7 @@ namespace BoxBox
         bool coded; // the text is a code that the user gave in the request
         string Write(Spot at, string text)
         {
-            string kept = Paper(at); if (kept != null) { if (started && app.Equals("notepad", StringComparison.OrdinalIgnoreCase)) { if (!Blank()) return Lang.T("Aí já tem um texto seu, e eu não escrevo por cima dele."); at = null; } else if (at != null) { IUIAutomationElement e = at.Thing as IUIAutomationElement; Yield(); if (!Front(target)) return Lang.T("Não consegui trazer a janela para a frente."); Try<object>(delegate { e.SetFocus(); return null; }, 900); if (!Down(new int[] { 17, 35 })) return Refused; Thread.Sleep(20); return Type("\n" + text) ? null : Lost(); } } else if (app != "" && !papers.Contains(target)) papers.Add(target);
+            string kept = Paper(at); if (kept != null) { if ((started == "notepad" || started == "bloco de notas") && app.Equals("notepad", StringComparison.OrdinalIgnoreCase)) { if (!Blank()) return Lang.T("Aí já tem um texto seu, e eu não escrevo por cima dele."); at = null; } else if (at != null) { IUIAutomationElement e = at.Thing as IUIAutomationElement; Yield(); if (!Front(target)) return Lang.T("Não consegui trazer a janela para a frente."); Try<object>(delegate { e.SetFocus(); return null; }, 900); if (!Down(new int[] { 17, 35 })) return Refused; Thread.Sleep(20); return Type("\n" + text) ? null : Lost(); } } else if (app != "" && !papers.Contains(target)) papers.Add(target);
             if (at != null && (at.Kind == "escrito" || at.Kind == "imagem")) { string no = Click(at, 1, false); if (no != null) return no; Thread.Sleep(60); at = null; }
             if (at != null)
             {
@@ -307,7 +316,7 @@ namespace BoxBox
             }
             Yield(); if (!Front(target)) return Lang.T("Não consegui trazer a janela para a frente."); if (!coded && Hidden()) return Lang.T("Senha é você quem digita."); return Type(text) ? null : Lost();
         }
-        readonly HashSet<IntPtr> papers = new HashSet<IntPtr>(); bool started; // papers: windows where the text is all ours. started: this task opened a program
+        readonly HashSet<IntPtr> papers = new HashSet<IntPtr>(); string started = ""; // papers: windows where the text is all ours. started: the program that this task opened
         /// The text of the user that is already in the document, null when there is none. What this task wrote does not count.
         string Paper(Spot at)
         {

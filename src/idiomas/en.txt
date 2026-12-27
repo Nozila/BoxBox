@@ -3732,3 +3732,6 @@ falhas	failures
 jogos	games
 % de FPS	% FPS
 Agente, jogos e controle do computador	Agent, games and computer control
+Aí já tem um texto seu, e eu não escrevo por cima dele.	There is already text of yours there, and I don't write over it.
+A janela do que eu abri ainda não apareceu, então não mexi em outra no lugar dela.	The window of what I opened has not appeared yet, so I did not touch another one in its place.
+Digitei a conta, mas não consegui ler o resultado na calculadora.	I typed the calculation, but I could not read the result in the calculator.
