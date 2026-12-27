@@ -78,7 +78,7 @@ namespace Cerne
         void LookAround()
         {
             if (looking) return; looking = true; if (example) { looking = false; return; } List<string> paths = new List<string>(); foreach (GameInfo g in book.Games.Values) if (g != null && g.Path != null) paths.Add(g.Path); Checks();
-            ThreadPool.QueueUserWorkItem(delegate { List<Check> l = Checkup.Run(paths); Window.Dispatcher.BeginInvoke(new Action(delegate { looking = false; checks = l; Checks(); if (page == "now") Best(); else if (page == "alerts") { Compare_(); shownAlerts = null; Alerts_(); } })); });
+            ThreadPool.QueueUserWorkItem(delegate { List<Check> l = Checkup.Run(paths); Window.Dispatcher.BeginInvoke(new Action(delegate { looking = false; checks = l; Checks(); if (page == "now") Best(); else if (page == "alerts") { Compare_(); shownAlerts = null; Alerts_(); } else if (page == "advice") Advice_(); })); });
         }
         void Checks()
         {

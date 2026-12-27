@@ -206,12 +206,12 @@ namespace Cerne
         [DllImport("pdh")] static extern uint PdhCollectQueryData(IntPtr query);
         [DllImport("pdh")] static extern uint PdhGetFormattedCounterValue(IntPtr counter, uint format, IntPtr type, out Value v);
         [DllImport("pdh")] static extern uint PdhCloseQuery(IntPtr query);
-        IntPtr query, zones; readonly IntPtr zone, watts, use, nominal; readonly Zones unknown = new Zones(); readonly IntPtr[] speed = new IntPtr[4], cores = new IntPtr[Math.Min(64, Environment.ProcessorCount)]; Stopwatch age;
+        IntPtr query, zones; readonly IntPtr packages; readonly IntPtr zone, watts, use, nominal; readonly Zones unknown = new Zones(); readonly IntPtr[] speed = new IntPtr[4], cores = new IntPtr[Math.Min(64, Environment.ProcessorCount)]; Stopwatch age;
         public Counters()
         {
             if (PdhOpenQuery(null, IntPtr.Zero, out zones) != 0 || PdhAddEnglishCounter(zones, Machine.Known ? @"\Thermal Zone Information(\_TZ.TZ0)\High Precision Temperature" : @"\Thermal Zone Information(*)\High Precision Temperature", IntPtr.Zero, out zone) != 0) zone = IntPtr.Zero;
             if (PdhOpenQuery(null, IntPtr.Zero, out query) != 0) { query = IntPtr.Zero; return; }
-            watts = Add(@"\Energy Meter(RAPL_Package0_PKG)\Power"); use = Add(@"\Processor Information(_Total)\% Processor Time"); nominal = Add(@"\Processor Information(0,0)\Processor Frequency");
+            watts = Add(@"\Energy Meter(RAPL_Package0_PKG)\Power"); if (watts == IntPtr.Zero) packages = Add(@"\Energy Meter(*)\Power"); use = Add(@"\Processor Information(_Total)\% Processor Time"); nominal = Add(@"\Processor Information(0,0)\Processor Frequency");
             for (int i = 0; i < cores.Length; i++) cores[i] = Add(@"\Processor Information(0," + i + @")\% Processor Time");
             for (int i = 0; i < 4; i++) speed[i] = Add(@"\Processor Information(0," + i * 2 + @")\% Processor Performance"); // one thread of each performance core
         }
@@ -223,10 +223,12 @@ namespace Cerne
         {
             if (query == IntPtr.Zero || PdhCollectQueryData(query) != 0) return;
             bool first = age == null || age.ElapsedMilliseconds > 10000; age = Stopwatch.StartNew(); if (first) return; // every value is a difference between two readings
-            double w = Get(watts), mhz = Get(nominal), sum = 0; int n = 0; if (w >= 0) s.CpuWatts = w / 1000; s.CpuUse = Get(use); s.Cores = new int[cores.Length]; for (int i = 0; i < cores.Length; i++) { double c = Math.Max(0, Math.Min(100, Get(cores[i]))); s.Cores[i] = (int)Math.Round(c); s.Core = Math.Max(s.Core, c); }
+            double w = packages == IntPtr.Zero ? Get(watts) : Package(packages), mhz = Get(nominal), sum = 0; int n = 0; if (w >= 0) s.CpuWatts = w / 1000; s.CpuUse = Get(use); s.Cores = new int[cores.Length]; for (int i = 0; i < cores.Length; i++) { double c = Math.Max(0, Math.Min(100, Get(cores[i]))); s.Cores[i] = (int)Math.Round(c); s.Core = Math.Max(s.Core, c); }
             foreach (IntPtr c in speed) { double p = Get(c); if (p > 0) { sum += p; n++; } }
             if (n > 0 && mhz > 0) s.CpuMhz = sum / n * mhz / 100;
         }
+        /// The meter of the whole processor on boards that give it another name.
+        static double Package(IntPtr c) { double best = -1; Adapter.Each(c, delegate(string n, double v) { string u = (n ?? "").ToUpperInvariant(); if (u.Contains("PKG") || u.Contains("PACKAGE") || u.Contains("SOCKET")) best = Math.Max(best, v); }); return best; }
         public void Dispose() { if (zones != IntPtr.Zero) { PdhCloseQuery(zones); zones = IntPtr.Zero; } if (query != IntPtr.Zero) { PdhCloseQuery(query); query = IntPtr.Zero; } }
     }
 

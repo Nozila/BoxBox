@@ -5,14 +5,14 @@ using System.Runtime.InteropServices;
 namespace Cerne
 {
     /// The graphics chip as Windows itself knows it, whoever made it: AMD, Intel or an NVIDIA without its library. Temperature, use and
-    /// memory come this way; watts and clock do not exist here and stay without a number.
+    /// memory come this way; watts and clock come from the library of the maker, when its driver left one.
     sealed class Adapter : IDisposable
     {
         [StructLayout(LayoutKind.Sequential)] struct List_ { public uint Count; public IntPtr Items; } [StructLayout(LayoutKind.Sequential)] struct Question { public uint Adapter; public int Kind; public IntPtr Data; public uint Size; } [StructLayout(LayoutKind.Sequential)] struct Handle { public uint Adapter; }
         [DllImport("gdi32")] static extern int D3DKMTEnumAdapters2(ref List_ a); [DllImport("gdi32")] static extern int D3DKMTQueryAdapterInfo(ref Question q); [DllImport("gdi32")] static extern int D3DKMTCloseAdapter(ref Handle h);
         [DllImport("pdh", CharSet = CharSet.Unicode)] static extern uint PdhOpenQuery(string source, IntPtr user, out IntPtr query); [DllImport("pdh", CharSet = CharSet.Unicode)] static extern uint PdhAddEnglishCounter(IntPtr query, string path, IntPtr user, out IntPtr counter); [DllImport("pdh")] static extern uint PdhCollectQueryData(IntPtr query); [DllImport("pdh")] static extern uint PdhCloseQuery(IntPtr query);
         [DllImport("pdh", CharSet = CharSet.Unicode)] static extern uint PdhGetFormattedCounterArray(IntPtr counter, uint format, ref uint size, out uint count, IntPtr items);
-        public string Name = ""; public double Memory; uint handle; bool looked, none; IntPtr query, use, held; int reads;
+        public string Name = ""; public double Memory; uint handle; bool looked, none; IntPtr query, use, held; int reads; ICard card; bool asked;
         static bool Ask(uint adapter, int kind, IntPtr data, int size) { for (int i = 0; i < size; i += 4) Marshal.WriteInt32(data, i, 0); Question q = new Question(); q.Adapter = adapter; q.Kind = kind; q.Data = data; q.Size = (uint)size; return D3DKMTQueryAdapterInfo(ref q) == 0; }
         /// The adapter with the most memory of its own is the one that games run on.
         bool Find()
@@ -38,8 +38,9 @@ namespace Cerne
         {
             if (!Find()) return; IntPtr data = Marshal.AllocHGlobal(64); try { if (Ask(handle, 62, data, 64)) { double t = Marshal.ReadInt32(data, 56) / 10.0; if (t > 5 && t < 125) s.GpuTemp = t; int fan = Marshal.ReadInt32(data, 48); if (fan > 0 && fan < 20000 && s.FanGpu <= 0) s.FanGpu = fan; } } finally { Marshal.FreeHGlobal(data); }
             if (query != IntPtr.Zero && PdhCollectQueryData(query) == 0 && ++reads > 1) { double u = Sum(use), m = Sum(held); if (u >= 0) s.GpuUse = Math.Min(100, u); if (m >= 0 && Memory > .2) { s.VideoUsed = Math.Min(Memory, m / 1073741824.0); s.VideoTotal = Memory; } }
+            if (!asked) { asked = true; card = Cards.For(Name); } if (card != null) try { card.Read(s); } catch (Exception) { card = null; } // whatever an unknown driver does, the numbers of Windows stay
         }
-        public void Dispose() { if (query != IntPtr.Zero) PdhCloseQuery(query); query = use = held = IntPtr.Zero; if (looked && !none) Close(handle); looked = none = false; reads = 0; }
+        public void Dispose() { if (card != null) card.Dispose(); card = null; asked = false; if (query != IntPtr.Zero) PdhCloseQuery(query); query = use = held = IntPtr.Zero; if (looked && !none) Close(handle); looked = none = false; reads = 0; }
     }
 
     /// The processor's own numbers, asked to the machine, so that nothing here is tied to one model.

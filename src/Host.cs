@@ -45,7 +45,7 @@ namespace Cerne
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -392,7 +392,7 @@ namespace Cerne
                 Stopwatch w = Stopwatch.StartNew(); Stats s = m.Read(); long ms = w.ElapsedMilliseconds;
                 lines.Add(ms + " ms; firmware " + f.CpuTemperature + " C; " + s.Json()); Thread.Sleep(1000);
             }
-            Stats plain = new Stats(); using (Adapter a = new Adapter()) { for (int i = 0; i < 3; i++) { a.Read(plain); Thread.Sleep(700); } lines.Add("placa pelo Windows: " + a.Name + ", " + plain.GpuTemp.ToString("0.0") + " C, " + plain.GpuUse.ToString("0") + "%, " + plain.VideoUsed.ToString("0.00") + " de " + plain.VideoTotal.ToString("0.00") + " GB"); } lines.Add("processador: base " + Chip.Base + ", maximo " + Chip.Top + ", nucleos mistos " + Chip.Mixed);
+            Stats plain = new Stats(); using (Adapter a = new Adapter()) { for (int i = 0; i < 3; i++) { a.Read(plain); Thread.Sleep(700); } lines.Add("placa pelo Windows: " + a.Name + ", " + plain.GpuTemp.ToString("0.0") + " C, " + plain.GpuUse.ToString("0") + "%, " + plain.VideoUsed.ToString("0.00") + " de " + plain.VideoTotal.ToString("0.00") + " GB"); } using (Arc_ intel = new Arc_()) { Stats own = new Stats(); bool ok = false; for (int i = 0; i < 3; i++) { ok = intel.Read(own); Thread.Sleep(700); } lines.Add("driver da Intel: " + (ok ? intel.Name + ", " + own.GpuMhz.ToString("0") + " MHz, " + own.GpuTemp.ToString("0") + " C, " + own.GpuWatts.ToString("0.0") + " W, " + own.GpuUse.ToString("0") + "%" : "sem resposta")); } lines.Add("processador: base " + Chip.Base + ", maximo " + Chip.Top + ", nucleos mistos " + Chip.Mixed);
             string temp = Path.Combine(Path.GetTempPath(), "cerne-diagnostico-" + Guid.NewGuid() + ".json"); Shelf shelf = new Shelf(temp); Stopwatch t = Stopwatch.StartNew(); shelf.Learn(c.Games, c.Refused); lines.Add("jogos: " + t.ElapsedMilliseconds + " ms");
             foreach (KeyValuePair<string, GameInfo> g in Shelf.Read(temp)) lines.Add("  " + g.Key + " | " + g.Value.Name + " | " + g.Value.Source + " | " + g.Value.Minutes / 60 + " h (" + g.Value.BeforeFrom + ")" + (g.Value.External ? " | externo" : "") + " | " + g.Value.Path); File.Delete(temp);
             t.Restart(); Dictionary<string, Installed.Entry> disk = Installed.All(c.Games, c.Refused); lines.Add("instalados: " + t.ElapsedMilliseconds + " ms"); foreach (KeyValuePair<string, Installed.Entry> g in disk) lines.Add("  " + g.Key + " | " + g.Value.Game.Name + " | " + g.Value.Game.Source + " | " + g.Value.Open + " | " + g.Value.Game.Path);
