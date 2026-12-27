@@ -229,14 +229,18 @@ namespace Cerne
             return total;
         }
         /// "às 7", "7h30", "seis e meia", "8 da noite", "meio-dia". from and to: the stretch it took.
-        public static bool Time(List<Word> t, out int hour, out int minute, out int from, out int to)
+        public static bool Time(List<Word> t, out int hour, out int minute, out int from, out int to) { bool exact; return Time(t, out hour, out minute, out from, out to, out exact); }
+        /// How long "pm", "p.m.", "am" or "a.m." is at this place, 0 when it is not there.
+        static int Half(List<Word> t, int n) { return n >= t.Count ? 0 : Talk.In(t[n].N, "am pm") ? 1 : n + 1 < t.Count && Talk.In(t[n].N, "a p") && t[n + 1].N == "m" ? 2 : 0; }
+        /// exact: the sentence leaves no doubt between morning and evening.
+        public static bool Time(List<Word> t, out int hour, out int minute, out int from, out int to, out bool exact)
         {
-            hour = minute = 0; from = to = 0; int start = -1; for (int i = 0; i < t.Count; i++) { if (t[i].N == "meio-dia" || t[i].N == "meia-noite") { hour = t[i].N == "meio-dia" ? 12 : 0; from = i > 0 && Talk.In(t[i - 1].N, "as ao a pro pra") ? i - 1 : i; to = i + 1; return true; } if (start < 0 && Talk.In(t[i].N, "as pras pra para pelas") && i + 1 < t.Count) { decimal x; int y; if (Talk.Number(t, i + 1, out x, out y)) start = i; } }
+            exact = true; hour = minute = 0; from = to = 0; int start = -1; for (int i = 0; i < t.Count; i++) { if (t[i].N == "meio-dia" || t[i].N == "meia-noite") { hour = t[i].N == "meio-dia" ? 12 : 0; from = i > 0 && Talk.In(t[i - 1].N, "as ao a pro pra") ? i - 1 : i; to = i + 1; return true; } if (start < 0 && Talk.In(t[i].N, "as pras pra para pelas") && i + 1 < t.Count) { decimal x; int y; if (Talk.Number(t, i + 1, out x, out y)) start = i; } }
             for (int i = start < 0 ? 0 : start + 1; i < t.Count; i++)
             {
-                decimal v; int n; if (!Talk.Number(t, i, out v, out n)) continue; bool sure = start >= 0; hour = (int)v; minute = v - hour == .5m ? 30 : 0; if (n < t.Count && Talk.In(t[n].N, "h hora horas")) { sure = true; n++; } if (n < t.Count && t[n].Digit) sure = true; if (!sure || hour > 23) { i = n - 1; continue; }
+                decimal v; int n; if (!Talk.Number(t, i, out v, out n)) continue; bool sure = start >= 0; hour = (int)v; minute = v - hour == .5m ? 30 : 0; if (n < t.Count && Talk.In(t[n].N, "h hora horas")) { sure = true; n++; } if (n < t.Count && t[n].Digit || Half(t, n) > 0) sure = true; if (!sure || hour > 23) { i = n - 1; continue; }
                 decimal m; int k; if (minute == 0 && n < t.Count) { if (t[n].N == "e" && n + 1 < t.Count && Talk.In(t[n + 1].N, "meia meio")) { minute = 30; n += 2; } else if (t[n].N == "e" && Talk.Number(t, n + 1, out m, out k) && m < 60) { minute = (int)m; n = k; } else if (t[n].Digit && Talk.Number(t, n, out m, out k) && m < 60) { minute = (int)m; n = k; } } if (n < t.Count && Talk.In(t[n].N, "min minuto minutos")) n++;
-                if (n + 1 < t.Count && Talk.In(t[n].N, "da de") && Talk.In(t[n + 1].N, "tarde noite madrugada manha")) { if (Talk.In(t[n + 1].N, "tarde noite")) { if (hour < 12) hour += 12; } else if (hour == 12) hour = 0; n += 2; } from = start >= 0 ? start : i; to = n; return true;
+                if (n + 1 < t.Count && Talk.In(t[n].N, "da de") && Talk.In(t[n + 1].N, "tarde noite madrugada manha")) { if (Talk.In(t[n + 1].N, "tarde noite")) { if (hour < 12) hour += 12; } else if (hour == 12) hour = 0; n += 2; } else if (Half(t, n) > 0) { if (t[n].N[0] == 'p') { if (hour < 12) hour += 12; } else if (hour == 12) hour = 0; n += Half(t, n); } else exact = hour < 1 || hour > 11; from = start >= 0 ? start : i; to = n; return true;
             }
             return false;
         }
@@ -273,7 +277,7 @@ namespace Cerne
                 else if (w == "dia" && i + 1 < t.Count && t[i + 1].Digit || t[i].Digit && i + 2 < t.Count && t[i + 1].N == "/" && t[i + 2].Digit) { int at = w == "dia" ? i + 1 : i, d, mon = now.Month, year = now.Year; if (!int.TryParse(t[at].Raw, out d) || d < 1 || d > 31) continue; n = at + 1 - i; bool month = false; if (at + 2 < t.Count && t[at + 1].N == "/" && int.TryParse(t[at + 2].Raw, out mon)) { n = at + 3 - i; month = true; } else mon = now.Month; if (mon < 1 || mon > 12) continue; for (int tries = 0; tries < 13; tries++) { if (d <= DateTime.DaysInMonth(year, mon) && new DateTime(year, mon, d) >= now.Date) { day = new DateTime(year, mon, d); break; } if (month) year++; else if (++mon > 12) { mon = 1; year++; } } }
                 if (day != null) { if (i > 0 && Talk.In(t[i - 1].N, "na no em ate pra para")) { i--; n++; } t.RemoveRange(i, n); }
             }
-            if (Time(t, out h, out m, out a, out b)) { timed = true; t.RemoveRange(a, b - a); return day != null ? day.Value.AddHours(h).AddMinutes(m) : Next(h, m, false, now); } return day;
+            bool exact; if (!Time(t, out h, out m, out a, out b, out exact)) return day; timed = true; t.RemoveRange(a, b - a); DateTime on = (day ?? now.Date).AddHours(h).AddMinutes(m); if (!exact && on.Date == now.Date && on <= now && on.AddHours(12) > now) return on.AddHours(12); /* seven has passed this morning, so it is the one of tonight */ return day != null ? on : Next(h, m, false, now);
         }
         /// "hoje às 15:00", "amanhã às 9:00", "sexta às 8:00", "30/12 às 9:00".
         public static string When(DateTime d, DateTime now)

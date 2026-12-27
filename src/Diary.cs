@@ -11,7 +11,7 @@ namespace Cerne
     public sealed class Spend { public decimal Value { get; set; } public string Title { get; set; } public string Group { get; set; } public string Time { get; set; } public bool Earned { get; set; } }
     /// Something somebody promised. Mine: the user did.
     public sealed class Pact { public string What { get; set; } public bool Mine { get; set; } public string Due { get; set; } public bool Done { get; set; } public string Time { get; set; } public bool Unsure { get; set; } public bool Timed { get; set; } } // Unsure: heard around, and nobody said yet whose promise it is
-    public sealed class Alarm { public string Kind { get; set; } public string Text { get; set; } public string At { get; set; } } // timer, alarm or reminder
+    public sealed class Alarm { public string Kind { get; set; } public string Text { get; set; } public string At { get; set; } public string Made { get; set; } } // timer, alarm or reminder; Made: when it was asked for
     public sealed class Line { public bool Mine { get; set; } public string Text { get; set; } public string Time { get; set; } public List<string> With { get; set; } } // With: where the files are that came or went with it
 
     /// What the seller knows about the product. It goes to the AI only while the seller mode is on.
