@@ -1,0 +1,317 @@
+# Pretend programs, to measure how the agent does with requests it never saw. Not used by the program itself: BoxBox.exe --test r.txt 16
+# = request | state it has to end in, or /words that have to be in the answer/      [state] file | title      kind:name:mark > state it leads to
+= no discord, coloca meu status como ausente | ausente
+[inicio] discord.exe | Discord - #geral
+botão:Mensagens diretas
+botão:Servidor da Marina
+item:geral
+item:jogos
+campo:Conversar em #geral
+texto:Leo: bora jogar
+botão:Ana, disponível > perfil
+botão:Silenciar
+botão:Desativar áudio
+botão:Configurações de usuário > config
+[config] discord.exe | Discord - Configurações
+campo:Buscar
+item:Minha conta
+item:Perfis
+item:Privacidade e segurança
+item:Aparência
+item:Voz e vídeo
+botão:Sair
+botão:Fechar > inicio
+tecla esc > inicio
+[perfil] discord.exe | Discord - #geral
+texto:Ana
+item:Editar perfil
+item:Disponível > lista
+item:Trocar de conta
+item:Copiar ID do usuário
+tecla esc > inicio
+[lista] discord.exe | Discord - #geral
+item:Disponível:selecionado
+item:Ausente > ausente
+item:Não perturbar
+item:Invisível
+tecla esc > inicio
+[ausente] discord.exe | Discord - #geral
+botão:Mensagens diretas
+botão:Servidor da Marina
+item:geral
+campo:Conversar em #geral
+botão:Ana, ausente
+botão:Silenciar
+botão:Configurações de usuário
+= no vlc, deixa o vídeo mais rápido | rapido
+[inicio] vlc.exe | ferias.mp4 - Reprodutor de mídias VLC
+menu:Mídia > midia
+menu:Reprodução > repro
+menu:Áudio
+menu:Vídeo > video
+menu:Legenda
+menu:Ferramentas
+menu:Exibir
+menu:Ajuda
+botão:Pausar
+botão:Parar
+botão:Tela cheia
+texto:03:12
+[midia] vlc.exe | ferias.mp4 - Reprodutor de mídias VLC
+item:Abrir arquivo...
+item:Abrir disco...
+item:Converter/Salvar...
+item:Sair
+tecla esc > inicio
+[video] vlc.exe | ferias.mp4 - Reprodutor de mídias VLC
+item:Tela cheia
+item:Proporção da tela
+item:Cortar
+item:Capturar imagem da tela
+tecla esc > inicio
+[repro] vlc.exe | ferias.mp4 - Reprodutor de mídias VLC
+item:Título
+item:Capítulo
+item:Velocidade > vel
+item:Avançar no tempo
+item:Voltar no tempo
+item:Pausar
+tecla esc > inicio
+[vel] vlc.exe | ferias.mp4 - Reprodutor de mídias VLC
+item:Mais rápido > rapido
+item:Velocidade normal
+item:Mais lento
+tecla esc > inicio
+[rapido] vlc.exe | ferias.mp4 - Reprodutor de mídias VLC
+menu:Mídia
+menu:Reprodução
+menu:Áudio
+menu:Vídeo
+botão:Pausar
+texto:03:14
+texto:Velocidade: 1.50x
+= no paint, gira a imagem para a direita | girada
+[inicio] mspaint.exe | foto.png - Paint
+menu:Arquivo
+menu:Editar
+menu:Exibir
+botão:Selecionar
+botão:Cortar
+botão:Redimensionar
+botão:Girar > girar
+botão:Inverter
+botão:Lápis
+botão:Preenchimento
+botão:Texto
+texto:800 x 600px
+[girar] mspaint.exe | foto.png - Paint
+item:Girar 90° para a direita > girada
+item:Girar 90° para a esquerda
+item:Girar 180°
+tecla esc > inicio
+[girada] mspaint.exe | *foto.png - Paint
+menu:Arquivo
+menu:Editar
+menu:Exibir
+botão:Girar
+botão:Lápis
+texto:600 x 800px
+= no obs, coloca a taxa de quadros em 30 | feito
+[inicio] obs64.exe | Atualização disponível
+texto:Uma nova versão do OBS está disponível
+botão:Atualizar agora > ruim
+botão:Lembrar depois > main
+botão:Pular versão > main
+tecla esc > main
+[ruim] obs64.exe | Instalando atualização
+texto:Baixando 212 MB
+[main] obs64.exe | OBS 32.0 - Perfil: Sem nome
+menu:Arquivo
+menu:Editar
+menu:Exibir
+menu:Ferramentas
+item:Cena
+botão:Adicionar cena
+botão:Adicionar fonte
+botão:Iniciar transmissão
+botão:Iniciar gravação
+botão:Configurações > cfg
+texto:60.00 / 60.00 FPS
+[cfg] obs64.exe | Configurações
+item:Geral:selecionado
+item:Aparência
+item:Transmissão
+item:Saída
+item:Áudio
+item:Vídeo > vid
+item:Teclas de atalho
+item:Avançado
+botão:OK > main
+botão:Cancelar > main
+[vid] obs64.exe | Configurações
+item:Geral
+item:Saída
+item:Vídeo:selecionado
+lista:Resolução de saída = 1920x1080
+lista:Valores comuns de FPS = 60 > fps
+botão:OK > main
+botão:Cancelar > main
+[fps] obs64.exe | Configurações
+item:24 NTSC
+item:30 > ok
+item:48
+item:59.94
+item:60:selecionado
+tecla esc > vid
+[ok] obs64.exe | Configurações
+item:Geral
+item:Saída
+item:Vídeo:selecionado
+lista:Resolução de saída = 1920x1080
+lista:Valores comuns de FPS = 30
+botão:OK > feito
+botão:Aplicar > ok
+botão:Cancelar > main
+[feito] obs64.exe | OBS 32.0 - Perfil: Sem nome
+menu:Arquivo
+menu:Editar
+item:Cena
+botão:Iniciar gravação
+botão:Configurações
+texto:30.00 / 30.00 FPS
+= no telegram, liga o modo noturno | noite
+[inicio] Telegram.exe | Telegram
+botão:Abrir menu de navegação > menu
+campo:Pesquisar
+item:Marina, visto há 5 minutos
+item:Grupo da família
+item:Leo
+texto:Selecione um chat para começar a conversar
+[menu] Telegram.exe | Telegram
+texto:Ana
+item:Meu perfil
+item:Novo grupo
+item:Novo canal
+item:Contatos
+item:Chamadas
+item:Mensagens salvas
+item:Configurações > cfg
+caixa:Modo noturno:desmarcada > noite
+tecla esc > inicio
+[cfg] Telegram.exe | Telegram
+item:Minha conta
+item:Notificações e sons
+item:Privacidade e segurança
+item:Configurações de chat
+item:Pastas
+item:Avançado
+botão:Voltar > menu
+tecla esc > inicio
+[noite] Telegram.exe | Telegram
+texto:Ana
+item:Meu perfil
+item:Contatos
+item:Configurações
+caixa:Modo noturno:marcada
+= no gimp, exporta a imagem com o nome teste.png | feito
+[inicio] gimp-3.exe | [Sem título]-1.0 - GIMP
+menu:Arquivo > arq
+menu:Editar
+menu:Selecionar
+menu:Visualizar
+menu:Imagem
+menu:Camada
+menu:Cores
+menu:Filtros
+item:Pincel
+item:Borracha
+[arq] gimp-3.exe | [Sem título]-1.0 - GIMP
+item:Nova...
+item:Abrir...
+item:Salvar
+item:Salvar como...
+item:Exportar como... > exp
+item:Imprimir...
+item:Fechar
+tecla esc > inicio
+[exp] gimp-3.exe | Exportar imagem
+texto:Nome:
+campo:Nome = Sem título.png
+item:Imagens
+item:Documentos
+lista:Selecione o tipo de arquivo (por extensão)
+botão:Ajuda
+botão:Exportar ? teste > feito
+botão:Cancelar > inicio
+[feito] gimp-3.exe | [Sem título]-1.0 (exportada) - GIMP
+menu:Arquivo
+menu:Editar
+menu:Imagem
+item:Pincel
+texto:Imagem exportada para teste.png
+= no excel, congela a primeira linha da planilha | feito
+[inicio] EXCEL.EXE | Gastos.xlsx - Excel
+aba:Arquivo
+aba:Página Inicial:selecionada
+aba:Inserir
+aba:Layout da Página
+aba:Fórmulas
+aba:Dados
+aba:Exibir > exibir
+botão:Negrito
+botão:Mesclar e Centralizar
+botão:Classificar e Filtrar
+item:A1 Data
+item:B1 Valor
+[exibir] EXCEL.EXE | Gastos.xlsx - Excel
+aba:Arquivo
+aba:Página Inicial > inicio
+aba:Exibir:selecionada
+botão:Normal
+botão:Zoom
+botão:Nova Janela
+botão:Congelar Painéis > cong
+botão:Dividir
+item:A1 Data
+[cong] EXCEL.EXE | Gastos.xlsx - Excel
+item:Congelar Painéis
+item:Congelar Linha Superior > feito
+item:Congelar Primeira Coluna
+tecla esc > exibir
+[feito] EXCEL.EXE | Gastos.xlsx - Excel
+aba:Arquivo
+aba:Exibir:selecionada
+botão:Congelar Painéis
+item:A1 Data
+texto:Linha superior congelada
+= na steam, quantas horas eu joguei Hades? | /14,2|14.2/
+[inicio] steamwebhelper.exe | Steam
+item:STORE
+item:LIBRARY > lib
+item:COMMUNITY
+texto:Featured & Recommended
+item:ROB RUN 4 - R$ 19,99
+item:Fazenda Feliz - R$ 9,99
+[lib] steamwebhelper.exe | Steam
+item:STORE > inicio
+item:LIBRARY:selecionado
+campo:Search
+item:Days Gone > days
+item:Elden Ring
+item:Hades > hades
+item:Hollow Knight
+texto:Recent Games
+[days] steamwebhelper.exe | Steam
+item:LIBRARY > lib
+item:Hades > hades
+botão:PLAY
+texto:Days Gone
+texto:TIME PLAYED 61.0 hours
+[hades] steamwebhelper.exe | Steam
+item:LIBRARY > lib
+item:Days Gone > days
+botão:PLAY
+texto:Hades
+texto:LAST PLAYED Nov 12
+texto:TIME PLAYED 14.2 hours
+texto:ACHIEVEMENTS 9/49

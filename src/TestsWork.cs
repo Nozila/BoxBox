@@ -351,6 +351,46 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
             finally { Motor.Stop(); Directory.Delete(dir, true); }
         }
 
+        /// A program that only exists here: each screen says where each click leads.
+        sealed class World : IHands
+        {
+            public string Request, Goal, At, First; public readonly Dictionary<string, Sight> Rooms = new Dictionary<string, Sight>(); public readonly Dictionary<string, string> Ways = new Dictionary<string, string>(); public int Acts; public Action<string> Log = delegate { };
+            public static List<World> Load(string[] lines)
+            {
+                List<World> all = new List<World>(); World w = null; Sight s = null; string room = null; foreach (string raw in lines)
+                {
+                    string l = raw.Trim(); if (l == "" || l[0] == '#') continue; if (l[0] == '=') { int b = l.IndexOf('|'); w = new World { Request = l.Substring(1, b - 1).Trim(), Goal = l.Substring(b + 1).Trim() }; all.Add(w); continue; }
+                    if (l[0] == '[' && l.IndexOf('|') > 0) { int e = l.IndexOf(']'); room = l.Substring(1, e - 1); string[] t = l.Substring(e + 1).Split(new char[] { '|' }, 2); s = new Sight { App = t[0].Trim(), Title = t[1].Trim() }; w.Rooms[room] = s; if (w.At == null) w.At = w.First = room; continue; }
+                    string to = null, need = null; int g = l.LastIndexOf(" > ", StringComparison.Ordinal); if (g > 0) { to = l.Substring(g + 3).Trim(); l = l.Substring(0, g).Trim(); } int q = l.IndexOf(" ? ", StringComparison.Ordinal); if (q > 0) { need = l.Substring(q + 3).Trim(); l = l.Substring(0, q); } if (l.StartsWith("tecla ")) { w.Ways[room + "|" + l] = to; continue; }
+                    int c = l.IndexOf(':'); Spot p = new Spot { Id = s.Spots.Count + 1, Kind = l.Substring(0, c), Name = l.Substring(c + 1) }; Match m = Regex.Match(p.Name, @":(selecionad[oa]|marcada|desmarcada)$"); if (m.Success) { p.Mark = m.Groups[1].Value; p.Name = p.Name.Substring(0, m.Index); } int v = p.Name.IndexOf(" = ", StringComparison.Ordinal); if (v > 0) { p.Value = p.Name.Substring(v + 3); p.Name = p.Name.Substring(0, v); } p.X = 100; p.Y = 30 * p.Id; p.W = 200; p.H = 24; s.Spots.Add(p); s.Texts.Add(p.Name); if (to != null) w.Ways[room + "|" + p.Name] = (need == null ? "" : need + "?") + to;
+                }
+                return all;
+            }
+            public Sight Look() { return Rooms[At]; } public byte[] Picture(Sight w) { return null; } public string Stage() { return ""; }
+            public string Act(Step s, Spot at, Sight w)
+            {
+                Acts++; string way = null, was = At; if (s.Verb == "abrir") { if (s.Target.IndexOf(':') < 0 && Talk.Plain(Request).Contains(Talk.Plain(s.Target).Trim())) return null; return "isso não abriu"; } if (s.Verb == "janela") return "não há outra janela com esse nome"; if (s.Verb == "escrever") { Spot f = at ?? Look().Spots.Find(delegate(Spot x) { return x.Kind == "campo"; }); if (f == null || f.Kind != "campo") return "ali não dá para escrever"; f.Value = s.Text; return null; }
+                if (s.Verb == "tecla") Ways.TryGetValue(At + "|tecla " + s.Target.ToLowerInvariant(), out way); else if ((s.Verb == "clicar" || s.Verb == "duplo") && at != null) Ways.TryGetValue(At + "|" + at.Name, out way); if (way != null && way.IndexOf('?') > 0) { string need = way.Split('?')[0]; way = Look().Spots.Exists(delegate(Spot x) { return x.Value != null && x.Value.Contains(need); }) ? way.Split('?')[1] : null; } if (way != null) At = way; return null;
+            }
+        }
+        /// How the agent does with requests it never saw, with a real model and pretend programs. Nothing of the real screen is touched.
+        static void Lab_()
+        {
+            string id = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELO"), list = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PEDIDOS"), how = Environment.GetEnvironmentVariable("BOXBOX_TESTE_JEITO") ?? "novo"; if (id == null || list == null || Gguf.Get(id) == null || !Motor.Here) { log.Add("      faltou o modelo ou a lista"); return; } string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Ai.Use(dir); Func<List<string[]>> had = Apps.Source; Func<string, string> search = Runner.Search; Func<string, List<object>, Action<string>, Func<bool>, bool> stream = Runner.Stream; Func<string, List<object>, string> ask = Wits.Ask; Func<string, string, string, string> think = Inquiry.Think; try
+            {
+                Thinker.Edit(delegate(Thinker t) { t.Use = Motor.Id; t.Models[Motor.Id] = id; }); try { Motor.Ready(id); } catch (AiError e) { log.Add("      " + e.Say); } if (Motor.Model != id) { Check("o motor abre: " + Motor.Trouble, false); return; }
+                Apps.Source = delegate { return new List<string[]> { new string[] { "Discord", "discord" }, new string[] { "VLC media player", "vlc" }, new string[] { "Paint", "mspaint" }, new string[] { "OBS Studio", "obs64" }, new string[] { "Telegram", "telegram" }, new string[] { "GIMP", "gimp-3" }, new string[] { "Excel", "excel" }, new string[] { "Steam", "steam" } }; }; Apps.Forget(); Runner.Search = delegate { return ""; }; Runner.Guided = how != "antigo"; int won = 0, all = 0, lied = 0; System.Diagnostics.Stopwatch w = new System.Diagnostics.Stopwatch(); double spent = 0; Action<string> at = delegate(string x) { lock (log) log.Add("        [" + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + "] " + x.Replace("\n", " / ")); };
+                Runner.Stream = delegate(string sys, List<object> input, Action<string> line, Func<bool> stop) { return stream(sys, input, delegate(string x) { at("IA: " + x); line(x); }, stop); }; Wits.Ask = delegate(string sys, List<object> parts) { string x = ask(sys, parts); at("IA: " + x); return x; }; Inquiry.Think = delegate(string a, string b, string c) { string x = think(a, b, c); at("confere: " + x); return x; };
+                foreach (World x in World.Load(File.ReadAllLines(list)))
+                {
+                    all++; w.Restart(); bool good; string say; Runner r = new Runner(x, x.Request, null, new List<string>()); r.Patience = 300; r.Ask = delegate(string q) { at("PERGUNTOU: " + q); return true; }; r.Question = delegate(string q) { at("QUIS SABER: " + q); return null; }; using (new Timer(delegate { r.Stop(); }, null, 60000, -1)) try { say = r.Run(out good); } catch (Exception e) { good = false; say = e.GetType().Name + ": " + e.Message; }
+                    bool there = x.Goal.StartsWith("/") ? Regex.IsMatch(say, x.Goal.Trim('/')) : x.At == x.Goal; if (there && good) won++; if (!there && good) lied++; spent += w.Elapsed.TotalSeconds; log.Add("      " + (there && good ? "FEITO " : there ? "QUASE " : good ? "MENTIU" : "NAO   ") + " " + w.Elapsed.TotalSeconds.ToString("0.0") + " s, " + x.Acts + " passos, parou em [" + x.At + "]: " + x.Request + " -> " + say);
+                }
+                log.Add("      == " + how + ": " + won + "/" + all + " cumpridos, " + lied + " ditos prontos sem estar, " + (spent / Math.Max(1, all)).ToString("0.0") + " s por pedido");
+            }
+            finally { Runner.Guided = true; Runner.Search = search; Runner.Stream = stream; Wits.Ask = ask; Inquiry.Think = think; Apps.Source = had; Apps.Forget(); Motor.Stop(); Directory.Delete(dir, true); }
+        }
+
         /// Several warnings at the same time: they take turns, each one keeps its own history, and none hides the others.
         static void Warning_()
         {
