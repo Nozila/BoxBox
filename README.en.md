@@ -23,6 +23,11 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 - **Uses programs for you.** It opens, searches, clicks and types with its own cursor, so yours stays free. Move the mouse and a Stop button appears. When it gets stuck it looks at the windows, explores and tries another way.
 - **Researches and answers.** It reads the sites one by one and brings the list back to the conversation, with the address of each thing. A question comes back with one answer and its sources, or with a plain "no page says it clearly".
 - **Reads what you send.** PDF, Word, Excel, photos and text. It also creates documents, presentations and narrated videos.
+- **Keeps the thread.** The shortcut and the window are the same conversation. When the subject changes it opens another one and names it.
+- **Watches the screen when you ask**, and tells you when what you want happens.
+- **Dictates into any program**, with the sound kept on your computer.
+- **Reads your email, if you turn it on**, and only reads: it never marks, deletes or sends.
+- **Smart home** through your Home Assistant. Locks, alarms and gates are left out.
 - **Works on goals and schedules.** "Compare three monitors under $300 and pick one." "Every day at 8 am tell me the weather."
 - **Works without AI too.** Timers, sums, reminders, expenses and the state of the computer come at once, offline. For free questions, choose Google Gemini, OpenAI, OpenRouter, Groq, any compatible service, or a model on your own PC, which Box Box downloads and checks for you.
 
@@ -35,6 +40,7 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 
 ![Advice: what was measured, the gain, the risk and how to undo it](docs/telas/en/conselhos.png)
 
+- **Profiles and keys.** Power, fans, graphics card, overlay and light together, with a shortcut for each one, plus brightness, refresh rate, volume and keys that run your requests.
 - **Comes along on your phone.** Conversation, performance, controls and your day, with hands-free voice, through an end-to-end encrypted network of your own or Tailscale.
 - **WhatsApp (experimental), Telegram, Discord, Slack, Teams, Matrix, Mattermost and Zulip** take requests and send notices.
 
@@ -59,7 +65,7 @@ To change the language later: Settings, General, Language.
 
 ## Status
 
-Still to be checked in real use: the agent on everyday screens (on a real screen, only a few requests were checked: the calculator, Windows Settings and two web searches), recording video inside a game, AIs other than Gemini, every messaging service, the phone panel and voice on a real phone, WhatsApp with a connected number, dedicated AMD and Intel cards, and the English version with people who speak English. If something reads wrong, please [open an issue](../../issues/new/choose).
+Still to be checked in real use: the agent on everyday screens (on a real screen, only a few requests were checked: the calculator, Windows Settings and two web searches), recording video inside a game, email, smart home, dictation, profiles with shortcuts, AIs other than Gemini, every messaging service, the phone panel and voice on a real phone, WhatsApp with a connected number, dedicated AMD and Intel cards, and the English version with people who speak English. If something reads wrong, please [open an issue](../../issues/new/choose).
 
 ## Support
 

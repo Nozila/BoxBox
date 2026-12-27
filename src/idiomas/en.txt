@@ -3753,3 +3753,289 @@ Vídeo salvo: 	Video saved:
 Pedi para parar, mas o Windows ainda está escrevendo o vídeo.	I asked it to stop, but Windows is still writing the video.
 O gravador do Windows não começou. Veja se a captura está ligada em Configurações do Windows, Jogos, Capturas.	The Windows recorder did not start. Check that capture is on in Windows Settings, Gaming, Captures.
  sites	 sites
+Fiquei sem a sua resposta e parei. Responda aqui e eu continuo.	I didn't get your answer, so I stopped. Answer here and I'll go on.
+ Diga a posição, como “a primeira”, a cor da foto ou o nome.	 Say the position, like “the first one”, the color of the picture or the name.
+Qual conta eu uso? Pode ser “a primeira”, a cor da foto ou o nome.	Which account should I use? You can say “the first one”, the color of the picture or the name.
+Ele está perguntando qual conta usar. Me diga qual, por exemplo: a primeira, ou o nome dela.	It is asking which account to use. Tell me which one, for example: the first one, or its name.
+Não entendi qual conta é.	I didn't understand which account it is.
+” nesta tela.	” on this screen.
+ Vejo 	 I see 
+ imagens.	 images.
+a conta que você escolheu	the account you chose
+Olhando as fotos	Looking at the pictures
+Ranqueada	Ranked
+Silêncio	Silent
+abre o Discord	open Discord
+volume em 20	volume at 20
+Conversar	Chat
+Ver o desempenho	See performance
+Controles e perfis	Controls and profiles
+Abrir um jogo	Open a game
+Tarefas marcadas	Scheduled tasks
+Controles	Controls
+Certo, vou continuar.	Right, I'll go on.
+Certo, não faço.	Right, I won't do it.
+Certo, parei de olhar a tela.	Right, I stopped watching the screen.
+Estou de olho na tela.	I'm watching the screen.
+Entendi. Continuo de onde parei.	Got it. Picking up where I stopped.
+o computador caiu 1 vez	the computer went down once
+o computador caiu 	the computer went down, times: 
+o driver de vídeo reiniciou 1 vez	the video driver restarted once
+o driver de vídeo reiniciou 	the video driver restarted, times: 
+um disco	a disk
+o disco 	disk 
+ se desconectou 	 disconnected 
+Nas últimas 24 horas: 	In the last 24 hours: 
+O Windows não deixou usar o atalho de captura com este jogo.	Windows did not let me use the capture shortcut with this game.
+Foto salva: 	Picture saved: 
+O Windows não salvou a foto. Veja se a captura está ligada em Configurações do Windows, Jogos, Capturas.	Windows did not save the picture. Check that capturing is on in Windows Settings, Gaming, Captures.
+Seu e-mail	Your email
+Senha de app	App password
+Outlook e Hotmail não aceitam mais senha em programas. Ainda não funciona com eles.	Outlook and Hotmail no longer accept passwords in programs. It doesn't work with them yet.
+Preencha o e-mail e a senha de app.	Fill in the email and the app password.
+Não consegui falar com o servidor do seu e-mail.	I couldn't reach your email server.
+Criar uma no Google	Create one at Google
+O que é a senha de app	What an app password is
+Uma senha só para programas, que você cria e cancela quando quiser. A sua senha normal não serve.	A password just for programs, which you create and cancel whenever you like. Your normal password does not work.
+Contar no resumo do dia	Include in the daily brief
+Quantos não lidos e de quem.	How many are unread and who they are from.
+Sua caixa de entrada	Your inbox
+. Nenhum não lido.	. None unread.
+. Não lidos: 	. Unread: 
+Ele só lê: não marca, não apaga e não envia. Pergunte “tem e-mail novo?” ou peça “me avisa quando chegar e-mail da Ana”.	It only reads: it never marks, deletes or sends. Ask “any new email?” or “let me know when an email from Ana arrives”.
+Nome do perfil	Profile name
+Já são 8. Apague um para guardar outro.	That's 8 already. Delete one to save another.
+Silêncio, Ranqueada…	Silent, Ranked…
+Não mudar nada	Change nothing
+Perfis	Profiles
+Guardar o jeito de agora	Save how it is now
+Energia, ventoinhas, placa de vídeo, overlay e luz do teclado, tudo junto.	Power, fans, graphics card, overlay and keyboard light, all together.
+Ao sair da tomada	When unplugged
+Na volta, tudo fica como estava.	Once plugged in again, everything goes back.
+Mais alta deixa tudo mais fluido. Mais baixa poupa bateria.	Higher makes everything smoother. Lower saves battery.
+Tom da tela	Screen tone
+Mais quente cansa menos à noite. Neutro volta ao normal.	Warmer is easier on the eyes at night. Neutral goes back to normal.
+Neutro	Neutral
+Quente	Warm
+Bem quente	Very warm
+Só à noite	Only at night
+Aplica o tom das 19h às 6h.	Applies the tone from 7 PM to 6 AM.
+Som e sem fio	Sound and wireless
+O que a tecla pede	What the key asks for
+abre o Discord, volume em 20…	open Discord, volume at 20…
+Escreva um pedido e escolha a tecla. Ele roda como se você tivesse falado.	Write a request and choose the key. It runs as if you had said it.
+Suas teclas	Your keys
+Arrumar a pontuação com a IA	Fix the punctuation with AI
+Escreve tudo no fim, já com vírgulas e pontos. O texto vai para a IA que você escolheu.	Writes everything at the end, with commas and periods in place. The text goes to the AI you chose.
+Ditado	Dictation
+Ditar em qualquer programa	Dictate in any program
+Aperte, fale e aperte de novo. Diga vírgula, ponto final, nova linha ou apaga isso. O som fica só neste computador.	Press, speak and press again. Say comma, period, new line or scratch that. The sound stays on this computer.
+Baixe a voz em Ajustes, Voz e IA para usar.	Download the voice in Settings, Voice and AI to use it.
+Dentro do jogo	Inside the game
+Travar a tecla Windows	Lock the Windows key
+Só com o jogo na frente. Nenhuma outra tecla é lida.	Only with the game in front. No other key is read.
+Teste do processador	Processor test
+Carga máxima em todos os núcleos. Faltam 	Full load on every core. Remaining: 
+Feche o jogo para testar.	Close the game to test.
+Um minuto de carga máxima, para ver quanto clock a refrigeração aguenta.	One minute of full load, to see how much clock the cooling can hold.
+Perguntando ao Windows…	Asking Windows…
+O Windows não informou os discos.	Windows did not report the disks.
+Saudável	Healthy
+Com defeito	Failing
+Sem informação	No information
+Planilhas das partidas	Match spreadsheets
+Uma leitura a cada 5 segundos, guardada só aqui.	One reading every 5 seconds, kept only here.
+Abrir pasta	Open folder
+Nenhum perfil ainda. Deixe tudo do seu jeito e dê um nome.	No profile yet. Set everything your way and give it a name.
+Apagar o perfil 	Delete the profile 
+Apagar a tecla de 	Delete the key for 
+Sobe o clock da memória. Riscos ou cores erradas no jogo querem dizer que passou do ponto.	Raises the memory clock. Specks or wrong colors in the game mean it went too far.
+Original	Original
+Limite de energia	Power limit
+Menos watts, menos calor e um pouco menos de FPS.	Fewer watts, less heat and slightly lower FPS.
+Ajuste fino, só nos jogos	Fine tuning, only in games
+Avisar quando sair driver novo	Tell me when a new driver is out
+Pergunta para a NVIDIA uma vez por semana. Não baixa nem instala nada.	Asks NVIDIA once a week. Downloads and installs nothing.
+O driver cria quadros no meio, em jogos sem geração própria.	The driver creates in-between frames in games without their own frame generation.
+Resizable BAR	Resizable BAR
+O processador alcança toda a memória da placa. Ajuda em alguns jogos e atrapalha em outros.	Lets the processor reach all of the card's memory. Helps some games and hurts others.
+Ditando. Fale, e aperte a tecla de novo para parar.	Dictating. Speak, and press the key again to stop.
+Arrumando a pontuação…	Fixing the punctuation…
+O Windows não abriu o microfone.	Windows did not open the microphone.
+O Windows não deixou escrever nessa janela.	Windows did not let me write in that window.
+Aconteceu: 	It happened: 
+Fiquei seis horas de olho e não vi isso acontecer: 	I watched for six hours and didn't see this happen: 
+. Parei de olhar.	. I stopped watching.
+Para acompanhar isso eu preciso de uma inteligência artificial, ou do texto exato entre aspas.	To follow that I need an AI, or the exact text in quotes.
+Parei de olhar a tela: 	I stopped watching the screen: 
+Parei de olhar.	I stopped watching.
+Estou de olho na tela. Aviso quando 	I'm watching the screen. I'll tell you when 
+Algo deu errado e eu parei de olhar: 	Something went wrong and I stopped watching: 
+O computador desligou com a memória da placa acelerada. Voltei a memória ao original.	The computer shut down with the card's memory overclocked. I put the memory back to the original.
+Perfil em uso: 	Profile in use: 
+. Escolha outro atalho em Computador, Controles.	. Choose another shortcut in Computer, Controls.
+O ditado não funciona com jogo aberto.	Dictation does not work with a game open.
+Baixe a voz em Ajustes, Voz e IA para ditar.	Download the voice in Settings, Voice and AI to dictate.
+Saiu o driver 	There is a new driver, 
+ da NVIDIA. Você usa o 	 from NVIDIA. You have 
+. Veja em Computador, Desempenho.	. See it in Computer, Performance.
+O Box Box não fechou. Tente de novo.	Box Box did not close. Try again.
+Fora da sua rede, o endereço precisa começar com https.	Outside your network, the address must start with https.
+Quem respondeu nesse endereço não é o Home Assistant.	Whatever answered at that address is not Home Assistant.
+A casa não respondeu. O Home Assistant está ligado?	The house did not answer. Is Home Assistant on?
+O Home Assistant não aceitou a chave.	Home Assistant did not accept the key.
+O Home Assistant respondeu com erro 	Home Assistant answered with error 
+Qual? Tem 	Which one? There is 
+ aparelhos	 devices
+: abrindo.	: opening.
+: fechando.	: closing.
+: desligado.	: off.
+: ligado.	: on.
+sem leitura agora	no reading right now
+Programas eu não guardo por aqui, por segurança.	I don't save programs this way, for safety.
+Guardei em 	Saved in 
+Não achei texto para narrar.	I found no text to narrate.
+Oi.	Hi.
+Não encontrei uma voz neste computador. Baixe a voz real em Ajustes, Voz e IA.	I didn't find a voice on this computer. Download the real voice in Settings, Voice and AI.
+Narrando, 	Narrating, 
+Narração pronta: 	Narration ready: 
+ O texto é longo, então narrei o começo.	 The text is long, so I narrated the beginning.
+Narrando…	Narrating…
+Não consegui abrir esse arquivo.	I couldn't open that file.
+Procurando o arquivo…	Looking for the file…
+ passa de 20 MB, grande demais para mandar por aqui.	 is over 20 MB, too big to send this way.
+Esse arquivo parece guardar senhas ou chaves, então não mando.	That file seems to hold passwords or keys, so I won't send it.
+, o mais novo de 	, the newest of 
+Endereço do Home Assistant	Home Assistant address
+Chave de acesso	Access key
+Preencha o endereço e a chave.	Fill in the address and the key.
+Casa inteligente	Smart home
+ aparelhos. Peça “apaga a luz da sala” ou “ar do quarto em 23”.	 devices. Ask “turn off the living room light” or “bedroom AC at 23”.
+Crie a chave no seu perfil do Home Assistant, em Segurança. Fechaduras, alarmes e portões ficam de fora.	Create the key in your Home Assistant profile, under Security. Locks, alarms and gates are left out.
+Seu e-mail ainda não está ligado. É em Ajustes, Conexões.	Your email isn't connected yet. It's in Settings, Connections.
+A conexão com o seu e-mail não era segura, então parei.	The connection to your email was not secure, so I stopped.
+O e-mail não aceitou a senha. No Gmail, no Yahoo e no iCloud precisa ser uma senha de app.	The email did not accept the password. Gmail, Yahoo and iCloud need an app password.
+Não consegui abrir a caixa de entrada.	I couldn't open the inbox.
+O servidor não quis procurar.	The server refused to search.
+sem assunto	no subject
+Nenhum e-mail novo	No new email
+ e-mail não lido, de 	 unread email, from 
+ e-mails não lidos, de 	 unread emails, from 
+Olhando seu e-mail…	Checking your email…
+Nenhum e-mail novo.	No new email.
+Não achei e-mail de 	I found no email from 
+ nos últimos 30 dias.	 in the last 30 days.
+Sem texto.	No text.
+Um e-mail não lido:	One unread email:
+ e-mails não lidos:	 unread emails:
+ abriu	 opened
+ fechou	 closed
+Chegou 	Arrived: 
+Esse arquivo não é uma cópia do Box Box.	That file is not a Box Box copy.
+Esse arquivo tem algo que não deveria estar numa cópia. Não importei nada.	That file has something that should not be in a copy. I imported nothing.
+A cópia está com defeito em 	The copy is damaged at 
+Você ainda não ensinou nenhuma tarefa.	You haven't taught any task yet.
+Nome do assistente	Assistant name
+O que ele faz	What it does
+Dê um nome e diga o que ele faz.	Give it a name and say what it does.
+Já são 8. Remova um para criar outro.	That's 8 already. Remove one to create another.
+Já existe um com esse nome.	There is already one with that name.
+Seus assistentes	Your assistants
+Criar um assistente	Create an assistant
+Chame pelo nome na conversa: “Marina, revisa este texto”. Cada um tem a sua conversa.	Call it by name in the chat: “Marina, review this text”. Each one has its own conversation.
+Precisa de uma IA escolhida no começo desta página.	Needs an AI chosen at the top of this page.
+Revisa meus textos e sugere títulos	Reviews my texts and suggests titles
+Guardar uma cópia	Save a copy
+Cópia guardada. Ela tem as suas conversas: guarde em um lugar seu.	Copy saved. It holds your conversations: keep it somewhere of your own.
+Importar	Import
+Escolher a cópia	Choose the copy
+Trocar e reabrir	Replace and reopen
+O Windows não deixou reabrir o Box Box.	Windows did not let Box Box reopen.
+Guardar as tarefas ensinadas	Save the taught tasks
+Tarefas do Box Box	Box Box tasks
+Tarefas guardadas. Confira se nenhuma tem dado seu antes de mandar para alguém.	Tasks saved. Check that none has your personal data before sending them to anyone.
+Escolher o arquivo de tarefas	Choose the tasks file
+Não achei tarefas do Box Box nesse arquivo.	I found no Box Box tasks in that file.
+Aceitar estas tarefas	Accept these tasks
+Você já tinha todas.	You already had them all.
+Tarefas novas: 	New tasks: 
+Seus dados	Your data
+Cópia de tudo	Copy of everything
+Conversas, memórias, tarefas, partidas e ajustes em um arquivo. Chaves, senhas e o ajuste da placa de vídeo não vão junto.	Conversations, memories, tasks, matches and settings in one file. Keys, passwords and the graphics card tuning are not included.
+A cópia entra no lugar do que está aqui. O que você tem agora fica guardado na pasta copias.	The copy replaces what is here. What you have now is kept in the copias folder.
+Tarefas ensinadas	Taught tasks
+Passe para outra pessoa o que você ensinou, ou use o que alguém ensinou. Você vê os passos antes de aceitar.	Give someone else what you taught, or use what someone taught. You see the steps before accepting.
+Nenhum em uso	None in use
+Pode fazer.	Go ahead.
+Não.	No.
+Em Desempenho, Ajuste fino, suba	In Performance, Fine tuning, raise
+Você sobe em Desempenho, Ajuste fino. Volta ao original se a placa cair.	You raise it in Performance, Fine tuning. It goes back to the original if the card crashes.
+Vídeo e foto do jogo	Game video and pictures
+Gravar e parar	Record and stop
+Usa o gravador do Windows. Os atalhos só existem com jogo aberto.	Uses the Windows recorder. The shortcuts only exist with a game open.
+Salvar o que acabou de passar	Save what just happened
+Precisa da gravação contínua, que você liga nas opções do Windows.	Needs background recording, which you turn on in the Windows options.
+Tirar foto	Take a picture
+Qualidade e pasta	Quality and folder
+Resolução, quadros por segundo, som e gravação contínua ficam nas opções do Windows.	Resolution, frames per second, sound and background recording are in the Windows options.
+Opções	Options
+Você ainda não guardou nenhum perfil. Dá para criar em Computador, Controles.	You haven't saved any profile yet. You can create one in Computer, Controls.
+Não achei esse perfil. Você tem: 	I didn't find that profile. You have: 
+Não encontrei 	I didn't find 
+ neste computador.	 on this computer.
+ já está ligado.	 is already on.
+ já está desligado.	 is already off.
+ ligado.	 is on.
+ desligado.	 is off.
+O Windows não deixou mudar o 	Windows did not let me change 
+Som desligado.	Sound off.
+Não encontrei uma saída de som.	I didn't find a sound output.
+Som ligado.	Sound on.
+Esta tela não deixa o Windows mudar o brilho.	This screen does not let Windows change the brightness.
+O Windows não deixou mudar isso.	Windows did not let me change that.
+Teste parado.	Test stopped.
+Foi curto demais para medir.	Too short to measure.
+Este computador não informa o clock do processador.	This computer does not report the processor clock.
+Segurou 	It held 
+ GHz em todos os núcleos	 GHz on every core
+, chegando a 	, reaching 
+Começou em 	It started at 
+ GHz e baixou conforme esquentou: a refrigeração é o limite.	 GHz and dropped as it heated up: cooling is the limit.
+Ficou estável do começo ao fim.	It stayed stable from start to finish.
+Devagar dá tempo de acompanhar cada clique.	Slow gives you time to follow each click.
+Devagar	Slow
+Normal	Normal
+Rápida	Fast
+Mudar o nome	Rename
+Juntar com “	Join with “
+Apagar esta conversa	Delete this conversation
+Nova conversa	New conversation
+Conversas	Conversations
+Ver todas, 	See all, 
+, aberta	, open
+Jogos mais vendidos da Steam	Best-selling games on Steam
+Viagem para Gramado	Trip to Gramado
+Currículo em inglês	Résumé in English
+quando chega um arquivo	when a file arrives
+quando fecha	when it closes
+quando abre	when it opens
+Chegou	Arrived
+Nada novo	Nothing new
+Chegou e-mail de 	Email arrived from 
+Chegaram 	Arrived: 
+ e-mails, o último de 	 emails, the last one from 
+Combinado. 	Done. 
+Aviso assim que acontecer.	I'll tell you as soon as it happens.
+Assim que acontecer, eu faço: 	As soon as it happens, I will: 
+ Para parar, está em Agente, Tarefas.	 To stop it, go to Agent, Tasks.
+FPS	FPS
+Clock	Clock
+RAM	RAM
+1 min	1 min
+2 min	2 min
+Mudar o nome, juntar ou apagar	Rename, join or delete
+Opções desta conversa	Options of this conversation
+Nome da conversa	Conversation name
+5 min	5 min
+15 min	15 min
+Box Box	Box Box

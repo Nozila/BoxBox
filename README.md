@@ -36,6 +36,11 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Aprende vendo você.** Diga "aprende a fechar o caixa", faça uma vez, e ele repete quando você pedir.
 - **Ensina na tela.** Mostra onde clicar em cada passo, e quem clica é você.
 - **Faz apresentações e vídeos.** Cria o PowerPoint e um vídeo narrado, montado no próprio computador.
+- **Não perde o fio.** O que você pede pelo atalho e na janela é a mesma conversa. Quando o assunto muda, ele abre outra, dá um nome e guarda a anterior. Se ele perguntar algo no meio de uma tarefa, responda ali mesmo: "a primeira", o nome ou a cor da foto.
+- **Fica de olho na tela.** "Me avisa quando o download terminar." Ele acompanha e avisa.
+- **Dita em qualquer programa.** Aperte uma tecla e fale: vírgula, ponto final, nova linha. O som não sai do computador.
+- **Assistentes com nome.** "Marina, revisa este texto." Até oito, cada um com o seu papel e a sua conversa.
+- **Lê em voz alta para um arquivo.** "Transforma o arquivo contrato em áudio."
 - **Funciona sem IA.** Timers, contas, lembretes, gastos e o estado do computador saem na hora, sem internet. Com uma IA, ele entende perguntas livres e tarefas inteiras.
 - **Você escolhe quem pensa.** Google Gemini, que tem chave gratuita, OpenAI, OpenRouter, Groq, qualquer serviço compatível, ou um modelo no seu próprio PC. O Box Box baixa o modelo da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele de lá quando um jogo abre.
 
@@ -44,8 +49,10 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 ![Tarefas: uma meta em andamento, com os pontos já conferidos e o que falta](docs/telas/tarefas.png)
 
 - **Metas.** "Compara três monitores de até 1.500 reais e escolhe um." Ele divide o pedido, faz, confere cada ponto e diz o que faltou.
-- **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6". O que usa a tela espera o jogo fechar.
+- **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6", "quando chegar um PDF nos downloads, me avisa". O que usa a tela espera o jogo fechar.
 - **Arquivos em ordem.** Organiza pastas por tipo ou por mês, mostra antes o que vai mover, nunca apaga e desfaz tudo.
+- **Lê o seu e-mail, se você ligar.** Conta os não lidos, avisa quando chega o de alguém e responde sobre eles. Só lê: não marca, não apaga e não envia.
+- **Cuida da casa.** "Apaga a luz da sala", pelo seu [Home Assistant](https://www.home-assistant.io). Fechaduras, alarmes e portões ficam de fora.
 - **Terminal e compras, se você ligar.** Os dois nascem desligados. Cada comando aparece inteiro na tela e só roda com o seu sim. Na compra, ele mostra o total e espera a sua resposta.
 - **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io).
 
@@ -61,6 +68,14 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
 - **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
 - **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda 13 ajustes do driver da NVIDIA.
+
+### Controla o computador em um lugar só
+
+- **Perfis.** Energia, ventoinhas, placa, overlay e luz juntos, com um atalho para cada perfil e troca sozinha ao sair da tomada. O que aparece depende do computador.
+- **Tela e som.** Brilho, taxa de atualização, tom mais quente à noite, volume, Wi-Fi e Bluetooth.
+- **Suas teclas.** Escolha uma tecla e o que ela pede, como "abre o Discord, volume em 20".
+- **Placa NVIDIA.** Clock, memória, limite de energia e undervolt, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
+- **No jogo.** Foto, gravação e os últimos momentos por atalho, com o gravador do Windows, e a tecla Windows travada enquanto você joga.
 
 ### Aconselha, e nunca mexe sozinho
 
@@ -81,6 +96,7 @@ Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua 
 - **Painel para iPhone e Android.** Conversa, desempenho, controles e o seu dia. Instala pela tela do navegador, sem loja.
 - **Conversa por voz, sem usar as mãos.** Toque no microfone uma vez e fale. Ele responde falando e volta a ouvir, até você encerrar.
 - **Rede própria.** O celular e o computador conversam cifrados de ponta a ponta, por um [carteiro](carteiro) que é seu e não lê nada. [Como funciona](docs/REDE.md). Se preferir, use o [Tailscale](https://tailscale.com).
+- **Arquivos dos dois lados.** "Manda o arquivo contrato no celular", ou mande do celular e escreva "guarda".
 - **Continua com o PC desligado.** O celular mostra o que viu por último, guarda os pedidos para quando ele voltar e toca os lembretes na hora. Se você permitir, responde com a sua chave do Gemini.
 - **Onde você já conversa.** WhatsApp, Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O ntfy e o e-mail recebem só avisos.
 
@@ -116,7 +132,7 @@ Seis vozes naturais que rodam na sua placa, sem internet e sem conta. Precisam d
 - **Terminal, compras e ações em jogo** só funcionam depois que você liga ou aceita, com as travas ditas acima.
 - **Não muda clock nem voltagem** por conta própria.
 - **Não instala driver** e não entra no processo do jogo.
-- **O microfone nasce desligado.** Ligado, o som é examinado no próprio PC e jogado fora.
+- **O microfone nasce desligado.** Ligado, para o nome, o botão de falar ou o ditado, o som é examinado no próprio PC e jogado fora.
 
 ## Privacidade
 
@@ -173,6 +189,7 @@ O que ainda não foi conferido em uso real:
 
 - O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo.
 - A gravação de vídeo dentro de um jogo. Foi conferida em uma janela comum.
+- O e-mail, a casa inteligente, o ditado, os perfis com atalho e o limite de energia da placa. O e-mail e a casa foram testados contra servidores simulados.
 - As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
 - O painel, a voz pelo celular, a rede própria, os avisos e o uso com o PC desligado em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
 - O WhatsApp com um número conectado. A ligação com o servidor e o código QR foram conferidos; a conversa, só com uma imitação.
