@@ -4039,3 +4039,7 @@ Nome da conversa	Conversation name
 5 min	5 min
 15 min	15 min
 Box Box	Box Box
+grátis	free
+Lendo a lista	Reading the list
+Abri a página na Steam, mas não consegui ler a lista.	I opened the page on Steam, but couldn't read the list.
+Na loja da Steam agora, na ordem da página:	On the Steam store now, in the order of the page:
