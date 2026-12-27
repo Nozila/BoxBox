@@ -18,9 +18,13 @@ namespace BoxBox
         const string Service = "https://gfwsl.geforce.com/services_toolkit/services/com/nvidia/services/AjaxDriverService.php?func=DriverManualLookup&osID=135&languageCode=1046&beta=0&isWHQL=1&dltype=-1&dch=1&upCRD=0&qnf=0&sort1=0&numberOfResults=1&pfid=";
         /// The codes NVIDIA's own site uses. Every chip of a family gets the same package, so one code per family is enough.
         internal static int Code(string chip) { bool laptop = chip.Contains("Laptop"); Match m = Regex.Match(chip, @"RTX (\d)0\d0"); if (!m.Success) return 0; int family = m.Groups[1].Value[0] - '0'; return family == 4 ? laptop ? 1008 : 1023 : family == 5 && laptop ? 1079 : 0; }
+        /// Any other chip is looked up in the list of products of NVIDIA itself, by name.
+        internal static int Listed(string xml, string chip) { string n = chip.Replace("NVIDIA ", "").Trim(); foreach (string want in new string[] { n, n.Replace(" GPU", ""), n.Replace(" with Max-Q Design", "") }) { Match m = Regex.Match(xml, "<Name>(?:NVIDIA )?" + Regex.Escape(want) + @"</Name>\s*<Value>(\d{1,5})</Value>", RegexOptions.IgnoreCase); if (m.Success) return int.Parse(m.Groups[1].Value); } return 0; }
+        static int Look(string chip) { try { string x = Bring("https://www.nvidia.com/Download/API/lookupValueSearch.aspx?TypeID=3"); return x == null ? 0 : Listed(x, chip); } catch (WebException) { } catch (IOException) { } return 0; }
+        static string Bring(string url) { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Timeout = q.ReadWriteTimeout = 12000; q.UserAgent = "Mozilla/5.0"; using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return t.ReadToEnd(); }
         public static DriverNews Ask(string chip)
         {
-            DriverNews n = new DriverNews(); int code = Code(chip ?? ""); if (code == 0) { n.Problem = Lang.T("Ainda não sei procurar o driver desta placa. O site da NVIDIA mostra o mais novo."); return n; }
+            DriverNews n = new DriverNews(); int code = Code(chip ?? ""); if (code == 0 && chip != null) code = Look(chip); if (code == 0) { n.Problem = Lang.T("Ainda não sei procurar o driver desta placa. O site da NVIDIA mostra o mais novo."); return n; }
             try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Service + code); q.Timeout = q.ReadWriteTimeout = 12000; q.UserAgent = "Mozilla/5.0"; using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return Parse(t.ReadToEnd()); }
             catch (WebException) { n.Problem = Lang.T("Não consegui falar com a NVIDIA. Confira a internet e tente de novo."); } catch (IOException) { n.Problem = Lang.T("A resposta da NVIDIA veio cortada. Tente de novo."); } return n;
         }

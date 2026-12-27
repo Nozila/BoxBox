@@ -45,7 +45,7 @@ namespace BoxBox
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -151,14 +151,14 @@ namespace BoxBox
             sensors.Temperature = delegate { return monitor.Temperature; };
             tuner = new Tuner(gpu); tuner.Finished = delegate(Tuner.Result r) { ui.Post(delegate { note = r.Ok ? null : r.Text; if (r.Bad > 0) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); if (!r.Ok) Mine(); } if (r.Ok) { config = link.Read(); if (r.Bad > 0) config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); config.GpuClean = 0; config.GpuOffset = r.Offset; config.GpuBefore = r.Before; config.GpuAfter = r.After; config.GpuTune = true; Mine(); } }, null); };
             monitor = new Monitor(lights, gpu, new PowerPlan(Path.Combine(Path.GetDirectoryName(file), "processador-original.json")), config, Path.Combine(Path.GetDirectoryName(file), "partidas.json")); link.Watching = false; monitor.Report = delegate(Stats s) { link.Stats = s; };
-            bench = new Bench(ring, Path.Combine(Path.GetDirectoryName(file), "testes")); monitor.Testing = bench.Tick; monitor.Playing = delegate(bool on) { ui.Post(delegate { playing = on; Keys_(); }, null); engine.Gentle = on && config.GameMode && config.Calm; };
+            bench = new Bench(ring, Path.Combine(Path.GetDirectoryName(file), "testes")); monitor.Testing = bench.Tick; monitor.Playing = delegate(bool on) { ui.Post(delegate { playing = on; Keys_(); Extras_(config.Working()); }, null); engine.Gentle = on && config.GameMode && config.Calm; };
             monitor.Tuning = delegate { return tuner.Active; }; monitor.Extra = delegate(Stats s) { s.Tuning = tuner.Active; s.TunePercent = tuner.Percent; s.TuneText = tuner.Text; if (s.Problem == null) s.Problem = note; };
             monitor.Met = delegate(string key, string name) { tuner.Cancel(); ui.Post(delegate { config = link.Read(); if (config.Remember(key, name)) Mine(); }, null); };
             monitor.Learned = delegate(string exe) { ui.Post(delegate { config = link.Read(); if (!config.Games.Contains(exe)) { config.Games.Add(exe); Mine(); } }, null); };
             monitor.Clean = delegate(int seconds) { ui.Post(delegate { config = link.Read(); config.GpuClean += seconds; Mine(); }, null); };
             monitor.Broke = delegate(Failure f) { ui.Post(delegate { if (!monitor.InGame) Tell(f.Title + ". " + f.Text); }, null); };
             monitor.Lowered = delegate(int by, string why) { ui.Post(delegate { Lower(by, why); }, null); };
-            if (monitor.Interrupted) { monitor.ForgetInterruption(); if (config.GpuOffset > 0) { config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - 30); note = Lang.T("O computador desligou com o ajuste da placa ligado. Por segurança, baixei em 30 MHz."); link.Write(config, false); } }
+            if (monitor.Interrupted) { monitor.ForgetInterruption(); if (config.GpuMemory > 0) { config.GpuMemory = 0; note = Lang.T("O computador desligou com a memória da placa acelerada. Voltei a memória ao original."); link.Write(config, false); } if (config.GpuOffset > 0) { config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - 30); note = Lang.T("O computador desligou com o ajuste da placa ligado. Por segurança, baixei em 30 MHz."); link.Write(config, false); } }
             summon = new Summon(delegate { Reach.Call(Reach.Show, null, false); }); sensors.Wake = engine.Wake; keys = new KeyWatcher(sensors.KeyPressed);
 
             Dress(); tray.Text = "Box Box"; tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
@@ -176,9 +176,9 @@ namespace BoxBox
                 if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) { shut = true; engine.Locked(true); }
                 if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) { shut = false; engine.Locked(false); }
             };
-            Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
+            Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
             Microsoft.Win32.SystemEvents.SessionEnding += delegate { Save(); monitor.ForgetInterruption(); };
-            Use(); save.Stop(); engine.Start(); monitor.Start(); if (open) Open();
+            Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = 600000; rounds.Tick += delegate { Rounds(); }; rounds.Start(); Rounds(); if (open) Open();
         }
         void On(WaitHandle h, Action a) { ThreadPool.RegisterWaitForSingleObject(h, delegate { ui.Post(delegate { if (!quitting) a(); }, null); }, null, -1, false); }
         void Lower(int by, string why) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - by); note = why; Mine(); }
@@ -187,10 +187,31 @@ namespace BoxBox
         readonly Summon summon; Process agent;
         /// The shortcut of the agent, and the agent itself kept open when the user asked for that.
         void Agent_() { bool on = config.Has("agent"); if (!summon.Listen(on ? config.Agent.Key : 0)) note = Lang.T("Outro programa já usa ") + Hud.Say(config.Agent.Key) + Lang.T(". Escolha outro atalho em Ajustes, Agente."); if (on && config.Agent.Ready && (agent == null || agent.HasExited)) agent = Launch("--agent"); }
-        string worn;
+        string worn; readonly Chords chords = new Chords(); readonly WinLock winlock = new WinLock(); int warm; bool? plugged; DateTime lookedDriver;
+        /// The shortcuts of the user, the key that is locked, the tone of the screen and what changes with the plug.
+        void Extras_(Config c)
+        {
+            List<KeyValuePair<int, Action>> l = new List<KeyValuePair<int, Action>>(); foreach (Preset x in config.Presets) { Preset p = x; l.Add(new KeyValuePair<int, Action>(p.Key, delegate { config = link.Read(); Preset q = Preset.Find(config, p.Name); if (q == null) return; q.Use(config); Mine(); Over(Lang.T("Perfil em uso: ") + q.Name, DateTime.Now); if (!monitor.InGame) Tell(Lang.T("Perfil em uso: ") + q.Name + "."); })); } if (config.Has("agent") || config.Has("day")) foreach (Combo x in config.Combos) { string t = x.Text; l.Add(new KeyValuePair<int, Action>(x.Key, delegate { Spoken_(t); })); }
+            string taken = chords.Listen(l); if (taken != null) note = Lang.T("Outro programa já usa ") + taken + Lang.T(". Escolha outro atalho em Computador, Controles."); winlock.Game = delegate { return monitor.GameId; }; winlock.Set(playing && c.WinLock); Tone(c);
+        }
+        void Tone(Config c) { int h = DateTime.Now.Hour, to = c.WarmNight && h >= 6 && h < 19 ? 0 : c.Warmth; if (to == warm) return; warm = to; Switches.Warm(to == 0 ? 6500 : to == 1 ? 4600 : 3400); }
+        /// A sentence that came from a key: the same path of the conversation, and the answer as a notice.
+        void Spoken_(string text)
+        {
+            string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); Around a = Near(where); ThreadPool.QueueUserWorkItem(delegate { string say = null; try { Ai.Use(Path.GetDirectoryName(file)); Reply r = null; a.Edit(delegate(Diary d) { r = Brain.Answer(text, d, a); }); if (r == null) return; if (r.Change != null) a.Apply(r.Change); if (r.Command != 0) a.Command(r.Command); if (r.Act != null) { Reach.Ask(r.Act); return; } say = r.Text; } catch (IOException) { } catch (UnauthorizedAccessException) { } if (say != null) ui.Post(delegate { if (quitting) return; Over(Short(say), DateTime.Now); if (!monitor.InGame) Tell(Short(say)); }, null); });
+        }
+        /// Called now and then: the plug, the hour and, once a week when asked for, the driver.
+        void Rounds()
+        {
+            if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
+            {
+                try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; DriverNews n = DriverNews.Ask(DriverNews.Chip()); if (n.Problem != null) return; File.WriteAllText(stamp, n.Version); if (n.Version != seen && DriverNews.Newer(n.Version, mine)) ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + Lang.T(". Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            });
+        }
+        readonly System.Windows.Forms.Timer rounds = new System.Windows.Forms.Timer();
         /// The icon near the clock and the shortcuts follow the shape and the colors. The strip, the menu and the overlay read them at each drawing.
         void Dress() { string now = config.Shape + config.Palette; if (now == worn) return; worn = now; Icons.Wear(tray, config.Shape, config.Palette); Icons.Fresh(Path.GetDirectoryName(file), config.Shape, config.Palette); }
-        void Use() { Config c = config.Working(); Dress(); Keys_(); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); monitor.Apply(c); save.Stop(); save.Start(); }
+        void Use() { Config c = config.Working(); Dress(); Keys_(); Extras_(c); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); monitor.Apply(c); save.Stop(); save.Start(); }
         void Save()
         {
             try { File.WriteAllText(file, config.Json()); }

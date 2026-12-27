@@ -16,14 +16,16 @@ namespace BoxBox
     {
         bool Ready { get; }
         void Want(int offset, int cap, int game); // also the sign of life the elevated side waits for
-        void Release();
+        void Release(); void More(int memory, int watts); // MHz on the memory, share of the energy limit; 0 = as shipped
         int Offset { get; } int Cap { get; } int Error { get; } bool Alive { get; }
         double Fps { get; } double Low { get; } double Worst { get; } double Stutters { get; }
     }
 
     public static class GpuLimits
     {
-        public const int MaxOffset = 195, MinCap = 1200, MaxCap = 3105, Steady = 1500;
+        public const int MaxOffset = 195, MinCap = 1200, MaxCap = 3105, Steady = 1500, MaxMemory = 1000;
+        public static int Memory(int v) { return Math.Max(0, Math.Min(MaxMemory, v)); }
+        public static int Watts(int v) { return v <= 0 || v >= 100 ? 0 : Math.Max(40, v); }
         public static int Offset(int v) { return Math.Max(0, Math.Min(MaxOffset, v)); }
         public static int Cap(int v) { return v <= 0 ? 0 : Math.Max(MinCap, Math.Min(MaxCap, v)); }
     }
@@ -32,7 +34,7 @@ namespace BoxBox
     /// integers from it and limits each one, so nothing written here can make it do anything else.
     sealed class GpuLink : IDisposable
     {
-        public const int HostBeat = 0, WantOffset = 1, WantCap = 2, Order = 3, Game = 4, Leave = 5, HelperBeat = 10, Offset = 11, Cap = 12, Done = 13, Error = 14, Fps = 15, Low = 16, Worst = 17, Stutters = 18;
+        public const int HostBeat = 0, WantOffset = 1, WantCap = 2, Order = 3, Game = 4, Leave = 5, WantMemory = 6, WantWatts = 7, MoreError = 19, HelperBeat = 10, Offset = 11, Cap = 12, Done = 13, Error = 14, Fps = 15, Low = 16, Worst = 17, Stutters = 18;
         readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view;
         public GpuLink(string name, bool create) { map = create ? MemoryMappedFile.CreateOrOpen(name, 256) : MemoryMappedFile.OpenExisting(name); view = map.CreateViewAccessor(0, 256); }
         public int this[int i] { get { return view.ReadInt32(i * 4); } set { view.Write(i * 4, value); } }
@@ -46,7 +48,7 @@ namespace BoxBox
     {
         public const string Channel = "BoxBox.Gpu";
         readonly GpuLink link = new GpuLink(Setup.Old ? Before.Gpu : Channel, true); Stopwatch started; bool asked;
-        public GpuControl() { link[GpuLink.Leave] = 1; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = 0; }
+        public GpuControl() { link[GpuLink.Leave] = 1; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = 0; }
         public bool Ready { get { return Setup.Current; } }
         public bool Alive { get { int a = link.Age(GpuLink.HelperBeat); return a >= -50 && a < 3000; } }
         public void Want(int offset, int cap, int game)
@@ -56,7 +58,9 @@ namespace BoxBox
             link.Beat(GpuLink.HostBeat);
             if (!Alive && (started == null || started.ElapsedMilliseconds > 6000)) { started = Stopwatch.StartNew(); Setup.RunTask(Setup.Old ? Before.GpuTask : Setup.GpuTask); }
         }
-        public void Release() { if (!asked) return; asked = false; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = 0; link[GpuLink.Order]++; link[GpuLink.Leave] = 1; }
+        public void More(int memory, int watts) { memory = GpuLimits.Memory(memory); watts = GpuLimits.Watts(watts); if (link[GpuLink.WantMemory] == memory && link[GpuLink.WantWatts] == watts) return; link[GpuLink.WantMemory] = memory; link[GpuLink.WantWatts] = watts; link[GpuLink.Order]++; }
+        public int MoreError { get { return Alive ? link[GpuLink.MoreError] : 0; } }
+        public void Release() { link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = 0; if (!asked) return; asked = false; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = 0; link[GpuLink.Order]++; link[GpuLink.Leave] = 1; }
         /// The helper has carried out the last order.
         public bool Settled { get { return Alive && link[GpuLink.Done] == link[GpuLink.Order]; } }
         public int Offset { get { return Alive ? link[GpuLink.Offset] : 0; } }
@@ -87,7 +91,7 @@ namespace BoxBox
                     {
                         int offset = GpuLimits.Offset(link[GpuLink.WantOffset]), cap = GpuLimits.Cap(link[GpuLink.WantCap]);
                         int error = chip.Tune(offset, cap); link[GpuLink.Error] = error;
-                        if (error != 0) { chip.Tune(0, 0); offset = cap = 0; }
+                        if (error != 0) { chip.Tune(0, 0); offset = cap = 0; } link[GpuLink.MoreError] = chip.More(GpuLimits.Memory(link[GpuLink.WantMemory]), GpuLimits.Watts(link[GpuLink.WantWatts]));
                         link[GpuLink.Offset] = offset; link[GpuLink.Cap] = cap; link[GpuLink.Done] = done = order;
                     }
                     if (link[GpuLink.Game] != game) { game = link[GpuLink.Game]; if (game != 0 && frames == null) { frames = new Frames(); if (ring != null) frames.Each = ring.Push; if (!frames.Start()) { frames.Dispose(); frames = null; } } if (frames != null) frames.Follow(game); link[GpuLink.Fps] = link[GpuLink.Low] = 0; }
@@ -95,7 +99,7 @@ namespace BoxBox
                     link.Beat(GpuLink.HelperBeat); Thread.Sleep(200);
                 }
             }
-            finally { chip.Tune(0, 0); chip.Close(); if (frames != null) frames.Dispose(); if (ring != null) ring.Dispose(); link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
+            finally { chip.Tune(0, 0); chip.More(0, 0); chip.Close(); if (frames != null) frames.Dispose(); if (ring != null) ring.Dispose(); link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
             return 0;
         }
     }
@@ -111,12 +115,12 @@ namespace BoxBox
         public static string Helper { get { return Old ? Before.Helper : Path.Combine(New, "BoxBox.exe"); } }
         static string FileVersion(string file) { try { return FileVersionInfo.GetVersionInfo(file).FileVersion; } catch (IOException) { return null; } }
         /// The oldest helper that still understands this program, and the oldest one that hands over every frame. Only a change in the helper itself asks the user for permission again.
-        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1); static bool known, every, both; static Stopwatch looked;
+        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1), Fine = new Version(4, 5); static bool known, every, both, fine; /* the installed helper knows the memory and the energy limit */ public static bool Extras { get { return Current && fine && !Old; } } static Stopwatch looked;
         /// The installed helper also listens to the graphics kernel.
         public static bool Fresh { get { return Current && both && !Old; } }
         public static bool EveryFrame { get { return Current && every; } }
         internal static bool Enough(string version, Version least) { Version v; return System.Version.TryParse(version ?? "", out v) && v >= least; }
-        public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); string v = File.Exists(Helper) ? FileVersion(Helper) : null; known = Enough(v, Least); every = Enough(v, Frames); both = Enough(v, Both); } return known; } }
+        public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); string v = File.Exists(Helper) ? FileVersion(Helper) : null; known = Enough(v, Least); every = Enough(v, Frames); both = Enough(v, Both); fine = Enough(v, Fine); } return known; } }
 
         /// Runs elevated, after the single Windows prompt. ts may be null.
         public static int Prepare(string ts)

@@ -53,7 +53,7 @@ namespace BoxBox
         sealed class Board : IPower { public int Saved = 2; public List<int> Modes = new List<int>(); public int Mode { get { return Saved; } } public bool SetMode(int m) { Modes.Add(m); return true; } public double CpuTemperature { get { return 61; } } public bool Max; public int Limit; public int[] Fans { get { return new int[] { 3000, 2900 }; } } public int FansSaved { get { return 0; } } public bool SetFans(bool m) { Max = m; return true; } public int Charge { get { return Limit; } } public bool SetCharge(int s) { Limit = s; return true; } }
         sealed class FakeGpu : IGpu
         {
-            public bool On; public int Shift, Limit, Leaves; public bool Ready { get { return On; } } public void Want(int o, int c, int g) { Shift = o; Limit = c; } public void Release() { Shift = Limit = 0; Leaves++; }
+            public bool On; public int Shift, Limit, Leaves; public bool Ready { get { return On; } } public void Want(int o, int c, int g) { Shift = o; Limit = c; } public void Release() { Shift = Limit = 0; Leaves++; } public int Memory, Watts; public void More(int m, int w) { Memory = m; Watts = w; }
             public int Offset { get { return Shift; } } public int Cap { get { return Limit; } } public int Error { get { return 0; } } public bool Alive { get { return On; } } public double Fps { get { return -1; } } public double Low { get { return -1; } } public double Worst { get { return -1; } } public double Stutters { get { return -1; } }
         }
         /// A machine where the game asks for a fixed amount of graphics work: less clock means more use.

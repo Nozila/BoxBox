@@ -167,6 +167,20 @@ namespace BoxBox
             }
             catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
         }
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetClockOffsets")] static extern int GetOffset(IntPtr d, ref Shift s); [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimitConstraints")] static extern int PowerRange(IntPtr d, out uint least, out uint most); [DllImport("nvml", EntryPoint = "nvmlDeviceSetPowerManagementLimit")] static extern int PowerSet(IntPtr d, uint mw);
+        /// How far the memory may go and how many watts the chip takes, 0 when the driver does not let it change.
+        public struct Span { public int Memory, Least, Watts; }
+        public Span Reach() { Span r = new Span(); try { if (!Open()) return r; Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Kind = 2; if (GetOffset(device, ref s) == 0) r.Memory = Math.Max(0, s.Max); uint a, b; if (PowerRange(device, out a, out b) == 0 && b > a) { r.Least = (int)a / 1000; r.Watts = (int)b / 1000; } } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } return r; }
+        /// Only the elevated helper may. watts: share of the most this chip takes; 0 leaves it the way it came. What was never changed is never written.
+        public int More(int memory, int watts)
+        {
+            try
+            {
+                if (!Open()) return 999; int bad = 0; Span r = Reach(); if (memory > 0 || moved) { Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Kind = 2; s.Value = Math.Min(GpuLimits.Memory(memory), r.Memory); bad = SetOffset(device, ref s); moved = memory > 0; } if ((watts > 0 || held) && r.Watts > 0) { if (full == 0) PowerNow(device, out full); uint to = watts > 0 ? (uint)Math.Max(r.Least, r.Watts * watts / 100) * 1000 : full; int e = to == 0 ? 0 : PowerSet(device, to); if (bad == 0) bad = e; held = watts > 0; } return bad;
+            }
+            catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
+        }
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimit")] static extern int PowerNow(IntPtr d, out uint mw); bool moved, held; uint full; // full: the limit found before the first change
         public void Read(Stats s)
         {
             if (broken) return;
@@ -436,7 +450,7 @@ namespace BoxBox
                 if (!allowed) balance.Pause(); else { balance.Step(s, focus, seconds); if (balance.Lost < 0 && focus == "auto" && hold == 0) learner.Note(found.Key, balance.Lost); balance.Lost = 0; }
             }
             int cap = balance.Cap; if (hold > 0 && (cap == 0 || hold <= cap)) { cap = hold; if (s.Cap == hold) s.Held = hold; } over = s.Cap > 0 && s.Cap == cap && s.GpuMhz > s.Cap + 45 ? over + seconds : 0; if (over > 15) problem = Lang.T("A placa passou do clock pedido. O driver não está obedecendo ao limite.");
-            if (offset > 0) Mark(true); control.Want(offset, cap, gameId); s.Dark = lamp.Add(front && s.GpuUse >= 20, s.Fps, seconds); if (offset == 0) Mark(false); Learner.Notes n = learner.Of(found.Key); s.LearnPairs = n.Pairs.Count; s.LearnVerdict = n.Verdict; s.LearnGain = n.Gain;
+            bool faster = !steady && focus != "original" && config.GpuMemory > 0 && Setup.Extras; if (offset > 0 || faster) Mark(true); control.More(steady || focus == "original" ? 0 : config.GpuMemory, steady || focus == "original" ? 0 : config.GpuWatts); control.Want(offset, cap, gameId); s.Dark = lamp.Add(front && s.GpuUse >= 20, s.Fps, seconds); if (offset == 0 && !faster) Mark(false); Learner.Notes n = learner.Of(found.Key); s.LearnPairs = n.Pairs.Count; s.LearnVerdict = n.Verdict; s.LearnGain = n.Gain;
             if (control.Error != 0) problem = Lang.T("O driver da NVIDIA recusou o ajuste (código ") + control.Error + Lang.T("). A placa está no original.");
         }
         void Trace(Stats s) { if (s.Fps <= 0) return; usual.Add((int)(10000 / s.Fps)); peaks.Add((int)(10 * Math.Max(1000 / s.Fps, s.Worst))); if (usual.Count > 120) { usual.RemoveAt(0); peaks.RemoveAt(0); } }
