@@ -33,8 +33,8 @@ namespace BoxBox
     /// How the agent behaves. It lives with the settings because the program near the clock needs the shortcut.
     public sealed class AgentSetup
     {
-        public int Key { get; set; } public bool Eyes { get; set; } public bool Ready { get; set; } public bool Halo { get; set; } public List<string> Never { get; set; } // Ready: stays open to answer the shortcut at once; Never: words of the windows and sites it must leave alone
+        public int Key { get; set; } public bool Eyes { get; set; } public bool Ready { get; set; } public bool Halo { get; set; } public int Pace { get; set; } /* 0 normal, 1 slower, to be followed with the eyes, 2 as fast as it goes */ public List<string> Never { get; set; } // Ready: stays open to answer the shortcut at once; Never: words of the windows and sites it must leave alone
         public const int Usual = 0x620; public AgentSetup() { Key = Usual; Halo = true; Never = new List<string>(); }
-        public void Repair() { if (Never == null) Never = new List<string>(); Never.RemoveAll(delegate(string s) { return string.IsNullOrEmpty(s) || s.Trim().Length < 2 || s.Length > 60; }); if (Never.Count > 60) Never.RemoveRange(60, Never.Count - 60); if (Key != 0 && ((Key & 255) == 0 || (Key >> 8 & 11) == 0 || Key >> 12 != 0)) Key = Usual; }
+        public void Repair() { Pace = Math.Max(0, Math.Min(2, Pace)); if (Never == null) Never = new List<string>(); Never.RemoveAll(delegate(string s) { return string.IsNullOrEmpty(s) || s.Trim().Length < 2 || s.Length > 60; }); if (Never.Count > 60) Never.RemoveRange(60, Never.Count - 60); if (Key != 0 && ((Key & 255) == 0 || (Key >> 8 & 11) == 0 || Key >> 12 != 0)) Key = Usual; }
     }
 }

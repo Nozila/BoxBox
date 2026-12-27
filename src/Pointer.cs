@@ -22,7 +22,7 @@ namespace BoxBox
             window.WindowStyle = WindowStyle.None; window.AllowsTransparency = true; window.Background = Brushes.Transparent; window.ShowInTaskbar = false; window.ShowActivated = false; window.Topmost = true; window.ResizeMode = ResizeMode.NoResize; window.IsHitTestVisible = false; window.Title = "Box Box"; window.Width = window.Height = Sprite.Side; window.Content = sprite; handle = new WindowInteropHelper(window).EnsureHandle(); SetWindowLong(handle, -20, GetWindowLong(handle, -20) | 0x20 | 0x80 | 0x8000000);
         }
         /// How long a flight takes: long enough to be followed, short enough not to hold the work.
-        internal static int Flight(double distance) { return distance < 3 ? 0 : (int)Math.Max(120, Math.Min(300, 110 + distance * .16)); }
+        internal static double Slow = 1; internal static int Flight(double distance) { return distance < 3 ? 0 : (int)(Slow * Math.Max(120, Math.Min(300, 110 + distance * .16))); }
         /// Where it is at a moment of the flight, 0 to 1: a slight curve, slower at both ends.
         internal static Point Path(Point a, Point b, double bend, double t) { double e = t < .5 ? 4 * t * t * t : 1 - Math.Pow(-2 * t + 2, 3) / 2; Vector v = b - a, side = new Vector(-v.Y, v.X); return a + v * e + side * bend * Math.Sin(Math.PI * e); }
 
