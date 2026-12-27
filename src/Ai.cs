@@ -32,7 +32,7 @@ namespace BoxBox
         internal static Func<string, string, int, string> Send = Post; internal static string Fake;
 
         // ---- the key
-        public static void Use(string folder) { file = Path.Combine(folder, KeyName); Thinker.Look(folder); Letters.Look(folder); House.Look(folder); Bill.Look(folder); Plugs.Look(folder); Phones.Box.Look(folder); Past.Folder = Drawer.Folder = folder; }
+        public static void Use(string folder) { lock (rest) { rest.Clear(); held = null; } file = Path.Combine(folder, KeyName); Thinker.Look(folder); Letters.Look(folder); House.Look(folder); Bill.Look(folder); Plugs.Look(folder); Phones.Box.Look(folder); Past.Folder = Drawer.Folder = folder; }
         static string Key()
         {
             if (Fake != null) return Fake; if (file == null) return null; try { if (!File.Exists(file)) return key = null; DateTime t = File.GetLastWriteTimeUtc(file); if (key == null || t != stamp) { key = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(file), null, DataProtectionScope.CurrentUser)); stamp = t; } return key; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (CryptographicException) { return null; }
@@ -45,7 +45,7 @@ namespace BoxBox
         /// Empty erases it. False when the disk refused.
         /// The one in use understands pictures. A model of this computer may only read text.
         internal static bool Sees { get { Thinker c = Thinker.Now; if (c.Use != Motor.Id) return true; Gguf g = Gguf.Get(c.Model(Motor.Id)); return g != null && g.Sees; } }
-        public static bool Keep(string value) { try { value = (value ?? "").Trim(); key = null; if (value == "") { File.Delete(file); return true; } File.WriteAllBytes(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
+        public static bool Keep(string value) { try { value = (value ?? "").Trim(); key = null; lock (rest) rest.Clear(); if (value == "") { File.Delete(file); return true; } File.WriteAllBytes(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
         /// null when the key works; otherwise what went wrong.
         public static string Test() { try { Text(Quick, "Responda apenas: ok", "ping", null, 200, 12000); return null; } catch (AiError e) { return e.Say; } }
 
