@@ -151,7 +151,7 @@ namespace BoxBox
         }
 
         /// For the pictures: files coming, going and waiting to be sent.
-        internal void SampleClips(string picture) { diary.Talk.RemoveRange(0, Math.Max(0, diary.Talk.Count - 2)); diary.Heard(true, Lang.T("Quanto deu a farmácia? Põe numa planilha"), Moment_, new List<string> { picture }); diary.Heard(false, Lang.T("Deu R$ 48,90. Criei Farmácia.xlsx em Documentos, pasta Box Box."), Moment_, new List<string> { @"C:\Documentos\Box Box\Farmácia.xlsx" }); clips.Add(@"C:\Documentos\Contrato de aluguel.pdf"); clips.Add(picture); Clips_(); TalkPage_(); }
+        internal void SampleClips(string picture) { diary.Talk.RemoveRange(0, Math.Max(0, diary.Talk.Count - 2)); diary.Heard(true, Lang.T("Quanto deu a farmácia? Põe numa planilha"), Moment_, new List<string> { picture }); diary.Heard(false, Lang.T("Deu R$ 48,90. Criei Farmácia.xlsx em Documentos, pasta Box Box."), Moment_, new List<string> { @"C:\Documentos\Box Box\" + Lang.T("Farmácia.xlsx") }); clips.Add(@"C:\Documentos\" + Lang.T("Contrato de aluguel.pdf")); clips.Add(picture); Clips_(); TalkPage_(); }
         /// The sample with everything going on at once, for looking at the screen.
         static Diary Busy_()
         { Only();

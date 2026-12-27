@@ -1282,7 +1282,7 @@ Desliguei a legenda: 30 minutos sem ninguém falar.	I turned off the captions: 3
 Desmarquei: 	I removed: 
 Destaque	Highlight
 Detalhadas	Detailed
-Deu R$ 48,90. Criei Farmácia.xlsx em Documentos, pasta Box Box.	It came to R$ 48.90. I created Farmácia.xlsx in Documents, Box Box folder.
+Deu R$ 48,90. Criei Farmácia.xlsx em Documentos, pasta Box Box.	It came to R$ 48.90. I created Pharmacy.xlsx in Documents, Box Box folder.
 Dia a dia	Day to day
 Diagnóstico	Diagnostics
 Diagnóstico completo	Full diagnosis
@@ -1875,7 +1875,7 @@ Lista de compras	Shopping list
 Lista de compras: 	Shopping list: 
 Lista limpa.	List cleared.
 Lista pública do GamerPower. O botão abre a página da promoção, que leva à loja.	Public list from GamerPower. The button opens the promotion page, which leads to the store.
-Livre	None
+Livre	No limit
 Livre, abaixo de 	Free, below 
 Livre: 	Free: 
 Logo antes, pelo registro do ThrottleStop: CPU a 	Just before, from the ThrottleStop log: CPU at 
@@ -3692,8 +3692,11 @@ queda	crash
 quedas	crashes
 item	item
 itens	items
-partida	match
-partidas	matches
+partida	session
+partidas	sessions
+recibo-farmacia.png	pharmacy-receipt.png
+Farmácia.xlsx	Pharmacy.xlsx
+Contrato de aluguel.pdf	Rental agreement.pdf
 ingrediente	ingredient
 ingredientes	ingredients
 passo	step
@@ -3722,3 +3725,5 @@ Lazer	Leisure
 Educação	Education
 Pets	Pets
 Online	Online
+falha	failure
+falhas	failures
