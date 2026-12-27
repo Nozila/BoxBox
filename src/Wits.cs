@@ -18,7 +18,7 @@ namespace BoxBox
         /// The form as one of the lines that the agent knows how to carry out. null when it says nothing that can be done.
         internal static string Line(string json, Sight seen)
         {
-            Dictionary<string, object> r; try { r = Ai.Json(json); } catch (AiError) { return null; } string verb = Ai.Str(r, "acao").ToLowerInvariant(), at = Ai.Str(r, "alvo").Trim('"', ' '), text = Ai.Str(r, "texto").Trim(); int id = 0; object n = Ai.Get(r, "numero"); if (n != null) int.TryParse(n.ToString(), out id); if (seen != null && (verb == "ponto" && !Regex.IsMatch(text, @"\d+\D+\d+") || verb != "" && Array.IndexOf(Verbs, verb) < 0) && seen.Get(id) != null) verb = "clicar"; /* a verb it made up, with something to click on */ if (Array.IndexOf(Verbs, verb) < 0) return null; Match m = Regex.Match(at, @"^(\d+)(?:\s+(?:botão|item|campo|menu|aba|lista|caixa|opção|link|texto|escrito|imagem)\b)?\s*(.*)$"); /* the number, or the whole line, where the name should be */
+            Dictionary<string, object> r; try { r = Ai.Json(json); } catch (AiError) { return null; } string verb = Ai.Str(r, "acao").ToLowerInvariant(), at = Ai.Str(r, "alvo").Trim('"', ' '), text = Ai.Str(r, "texto").Trim(); int id = 0; object n = Ai.Get(r, "numero"); if (n != null) int.TryParse(n.ToString(), out id); if (seen != null && (verb == "ponto" && !Regex.IsMatch(text, @"\d+\D+\d+") || verb != "" && Array.IndexOf(Verbs, verb) < 0) && seen.Get(id) != null) verb = "clicar"; /* a verb it made up, with something to click on */ if (Array.IndexOf(Verbs, verb) < 0) return null; if (verb == "clicar") verb = Button_(text) ?? Button_(Ai.Str(r, "ideia")) ?? verb; Match m = Regex.Match(at, @"^(\d+)(?:\s+(?:botão|item|campo|menu|aba|lista|caixa|opção|link|texto|escrito|imagem)\b)?\s*(.*)$"); /* the number, or the whole line, where the name should be */
             if (m.Success && seen != null && seen.Spots.Find(delegate(Spot x) { return x.Name == at; }) == null) { int k; Spot p = int.TryParse(m.Groups[1].Value, out k) ? seen.Get(k) : null; if (p != null && (m.Groups[2].Value == "" || Talk.Plain(p.Name).Contains(Talk.Plain(m.Groups[2].Value).Trim()))) { id = k; at = p.Name; } } Spot spot = id > 0 && seen != null ? seen.Get(id) : null; if (id > 0 && spot == null) id = 0;
             at = Plain_(at, spot, seen); if (verb == "abrir" && Presses(spot)) verb = "clicar"; /* opening what is on the screen is clicking on it */
             if (at == "" && spot != null) at = spot.Name; if (verb == "escrever")
@@ -31,6 +31,51 @@ namespace BoxBox
                 case "rolar": return "rolar " + (Regex.IsMatch(text, @"^(?:baixo|cima)\b") ? text : "baixo 5"); case "abrir": case "janela": case "tecla": if (text == "") text = at; return text == "" ? null : verb + " " + text; default: return verb + " " + (text == "" && verb != "pronto" ? at : text);
             }
         }
+        /// It chose "clicar" and explained that it was with the right button, or only the mouse over it. The explanation is what it meant.
+        static string Button_(string says) { string t = Talk.Plain(says); return Regex.IsMatch(t, @"\b(?:botao direito|right.?click|right button)\b") ? "direito" : Regex.IsMatch(t, @"\b(?:pass\w+ o mouse|mouse em cima|mouse sobre|hover)\b") ? "passar" : null; }
+
+        /// Which way a question compares: 1 for the biggest, -1 for the smallest, 0 when it is not a matter of numbers ("o melhor") or could be either ("o mais novo").
+        internal static int Way(string request)
+        {
+            string t = Talk.Plain(request ?? ""); bool up = Regex.IsMatch(t, @"\b(?:maior(?:es)?|mais (?:long|alt|car|pesad|grande|quente|jogad)\w*|(?:com|tem|que tem|teve) mais|highest|biggest|largest|longest|heaviest|(?:the|has|with) most)\b"), down = Regex.IsMatch(t, @"\b(?:menor(?:es)?|mais (?:curt|barat|baix|leve|pequen|fri)\w*|(?:com|tem|que tem|teve) menos|lowest|smallest|shortest|lightest|cheapest|(?:the|has|with) least)\b"); return up == down ? 0 : up ? 1 : -1;
+        }
+        /// Every number of a line with what it measures: "Nível 41", "18:37", "R$ 12,90", "3,2 GB".
+        static Dictionary<string, double> Figures(string s)
+        {
+            Dictionary<string, double> d = new Dictionary<string, double>(); string t = Talk.Plain(s); Action<string, double> put = delegate(string k, double v) { if (!d.ContainsKey(k)) d[k] = v; };
+            t = Regex.Replace(t, @"\b(\d{1,3}):(\d\d)(?::(\d\d))?\b", delegate(Match m) { int a = int.Parse(m.Groups[1].Value), b = int.Parse(m.Groups[2].Value); put("tempo", m.Groups[3].Success ? a * 3600 + b * 60 + int.Parse(m.Groups[3].Value) : a * 60 + b); return " "; });
+            foreach (Match m in Regex.Matches(t, @"(r\$|us\$|\$|€)?\s*(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)\s*(kb|mb|gb|tb|horas?|h|hours?|hrs?|min(?:utos?|utes?)?|%|fps|°)?(?![\w])"))
+            {
+                string raw = m.Groups[2].Value, unit = m.Groups[3].Value; int cut = Math.Max(raw.LastIndexOf('.'), raw.LastIndexOf(',')); string whole = cut < 0 ? raw : raw.Substring(0, cut), part = cut < 0 ? "" : raw.Substring(cut + 1); if (part.Length == 3) { whole += part; part = ""; } double v; if (!double.TryParse(Regex.Replace(whole, "[.,]", "") + (part == "" ? "" : "." + part), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) continue;
+                if (m.Groups[1].Success) put("preço", v); else if (unit == "kb" || unit == "mb" || unit == "gb" || unit == "tb") put("tamanho", v * Math.Pow(1024, "kmgt".IndexOf(unit[0]))); else if (unit != "" && unit[0] == 'h') { double had; d.TryGetValue("tempo", out had); d["tempo"] = had + v * 3600; } else if (unit.StartsWith("min")) { double had; d.TryGetValue("tempo", out had); d["tempo"] = had + v * 60; } else if (unit != "") put(unit, v); else { Match label = Regex.Match(t.Substring(0, m.Index), @"([a-z]{2,})[ :]*$"); if (label.Success) put(Regex.IsMatch(label.Groups[1].Value, "^(?:level|lvl|lv|nv)$") ? "nivel" : label.Groups[1].Value, v); else put("", v); }
+            }
+            return d;
+        }
+        /// The measure that a comparison is about, by the name Figures gives it. null when the request does not say.
+        internal static string Measure(string request) { string t = Talk.Plain(request ?? ""); return Regex.IsMatch(t, @"\b(?:nivel|niveis|levels?|lvl)\b") ? "nivel" : Regex.IsMatch(t, @"\b(?:mais long\w*|mais curt\w*|dura\w*|horas?|tempo|jogad\w+|shortest|longest|time|hours?)\b") ? "tempo" : Regex.IsMatch(t, @"\b(?:mais car\w*|barat\w*|precos?|cheapest|prices?|expensive)\b") ? "preço" : Regex.IsMatch(t, @"\b(?:pesad\w*|mais leve|tamanhos?|espaco|arquivos?|files?|size|heaviest|lightest)\b") ? "tamanho" : null; }
+        /// The number of one measure in what a page says.
+        internal static bool Figure(string says, string measure, out double v) { return Figures(says).TryGetValue(measure, out v); }
+        /// A list as the screen shows it: each thing with what is written after it, up to the next one.
+        internal static List<string[]> Lines(Sight s, List<Spot> rows)
+        {
+            List<string[]> l = new List<string[]>(); List<int> at = new List<int>(); foreach (Spot r in rows) at.Add(s.Spots.IndexOf(r)); at.Sort(); if (at.Count < 2 || at[0] < 0) return l; int span = 0; for (int i = 0; i + 1 < at.Count; i++) span = Math.Max(span, at[i + 1] - at[i]);
+            for (int i = 0; i < at.Count; i++) { Spot r = s.Spots[at[i]]; string more = r.Value ?? ""; int end = i + 1 < at.Count ? at[i + 1] : Math.Min(s.Spots.Count, at[i] + span); for (int j = at[i] + 1; j < end; j++) if (s.Spots[j].Kind == "texto" || s.Spots[j].Kind == "escrito") more += (more == "" ? "" : ", ") + s.Spots[j].Name; l.Add(new string[] { r.Name, more == "" ? r.Name : more }); } return l;
+        }
+        /// The button that was clicked turned into its opposite, "Silenciar" into "Reativar": the program itself says that it is done. The new name, or null.
+        internal static string Turned(Sight before, Sight now, string clicked)
+        {
+            if (before == null || now == null || string.IsNullOrEmpty(clicked) || before.App != now.App || before.Title != now.Title) return null; Predicate<Spot> pressed = delegate(Spot x) { return x.Kind == "botão" || x.Kind == "item" || x.Kind == "menu" || x.Kind == "opção"; }; if (now.Spots.Exists(delegate(Spot x) { return x.Name == clicked; }) || !before.Spots.Exists(delegate(Spot x) { return x.Name == clicked && pressed(x); })) return null; List<string> had = Talk.Words(Talk.Plain(clicked)); if (had.Count < 2) return null;
+            List<Spot> came = now.Spots.FindAll(delegate(Spot x) { return pressed(x) && !before.Spots.Exists(delegate(Spot y) { return y.Name == x.Name; }); }); if (came.Count != 1) return null; List<string> has = Talk.Words(Talk.Plain(came[0].Name)); return has.Count > 1 && has[0] != had[0] && has[has.Count - 1] == had[had.Count - 1] ? came[0].Name : null;
+        }
+        /// One thing only: no "and then", nothing to choose afterwards.
+        internal static bool Single(string request) { string t = Talk.Plain(request ?? ""); return !Regex.IsMatch(t, @"\b(?:depois|entao|then|after|tambem|also)\b|;") && !Regex.IsMatch(Regex.Replace(t, @"^(?:abre|abra|abrir|open)\b.{2,30}?\b(?:e|and)\b", ""), @"\b(?:e|and)\b"); }
+        /// The row that answers "the biggest" or "the smallest", by arithmetic. null when a row has no number, when two are the same, or when it is not clear which number was asked for.
+        internal static string Most(string request, List<string[]> rows)
+        {
+            int way = Way(request); if (way == 0 || rows.Count < 2) return null; List<Dictionary<string, double>> all = rows.ConvertAll(delegate(string[] x) { return Figures(x[1]); }); List<string> keys = new List<string>(all[0].Keys); keys.RemoveAll(delegate(string k) { return all.Exists(delegate(Dictionary<string, double> x) { return !x.ContainsKey(k); }); }); string t = Talk.Plain(request);
+            string of = Measure(request); if (of != null) { if (!keys.Contains(of)) return null; keys = new List<string> { of }; } if (keys.Count > 1) { string want = keys.Find(delegate(string k) { return k.Length > 2 && t.Contains(k.Substring(0, Math.Min(4, k.Length))); }); if (want == null) return null; keys = new List<string> { want }; }
+            if (keys.Count != 1) return null; string key = keys[0]; int best = 0; bool tie = false; for (int i = 1; i < all.Count; i++) { double d = (all[i][key] - all[best][key]) * way; if (d > 0) { best = i; tie = false; } else if (d == 0) tie = true; } return tie ? null : rows[best][0] + ": " + rows[best][1];
+        }
         /// "botão Exportar" is the thing called "Exportar": the kind written before the name is not part of it.
         static string Plain_(string at, Spot spot, Sight seen)
         {
@@ -38,7 +83,7 @@ namespace BoxBox
         }
         static bool Presses(Spot x) { return x != null && !x.Off && x.Mark == null && string.IsNullOrEmpty(x.Value) && x.Name != "" && Array.IndexOf(new string[] { "item", "menu", "botão", "opção", "link" }, x.Kind) >= 0; }
         /// Has a word of the request, whatever its ending: "gira" and "Girar", "congela" and "Congelar".
-        static bool Meant(string name, string request)
+        internal static bool Meant(string name, string request)
         {
             List<string> asked = Talk.Words(Talk.Plain(request)); foreach (string w in Talk.Words(Talk.Plain(name))) foreach (string a in asked) if (w == a && (w.Length > 3 || Regex.IsMatch(w, @"^\d+$")) || w.Length > 4 && a.Length > 4 && w.Substring(0, 4) == a.Substring(0, 4)) return true; return false;
         }

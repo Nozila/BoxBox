@@ -51,7 +51,7 @@ namespace BoxBox
         public static Stream Xaml(Stream x)
         {
             if (!En) return x; string s; using (StreamReader r = new StreamReader(x, Encoding.UTF8)) s = r.ReadToEnd();
-            s = Regex.Replace(s, "\\b(Text|Content|ToolTip|AutomationProperties\\.Name|AutomationProperties\\.HelpText|Header|Title)=\"([^\"{][^\"]*)\"", delegate(Match m) { string was = m.Groups[2].Value.Replace("&quot;", "\"").Replace("&lt;", "<").Replace("&gt;", ">").Replace("&amp;", "&"), now = T(was); return now == was ? m.Value : m.Groups[1].Value + "=\"" + SecurityElement.Escape(now) + "\""; });
+            s = Regex.Replace(s, "\\b(Text|Content|ToolTip|AutomationProperties\\.Name|AutomationProperties\\.HelpText|Tile\\.Note|Header|Title)=\"([^\"{][^\"]*)\"", delegate(Match m) { string was = m.Groups[2].Value.Replace("&quot;", "\"").Replace("&lt;", "<").Replace("&gt;", ">").Replace("&amp;", "&"), now = T(was); return now == was ? m.Value : m.Groups[1].Value + "=\"" + SecurityElement.Escape(now) + "\""; });
             return new MemoryStream(Encoding.UTF8.GetBytes(s));
         }
     }

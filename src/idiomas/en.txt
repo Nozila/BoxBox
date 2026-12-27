@@ -4129,3 +4129,18 @@ Todos os monitores	Every monitor
 Você escolhe o que entra	You choose what goes in
 Só o que dá para medir agora	Only what can be measured now
 Demonstração, com números inventados	Demo, with made-up numbers
+Vendo as opções de 	Looking at the options for 
+Vendo o que aparece em 	Looking at what shows up on 
+a imagem 	image 
+Comparando: 	Comparing: 
+abre a calculadora e soma 128 com	open the calculator and add 128 to
+Menos ruído, menos força	Less noise, less power
+Poupa a bateria	Saves battery
+Para vídeo e uso leve	For video and light use
+Toda a força, mais ruído	Full power, more noise
+O notebook decide	The laptop decides
+Só com um jogo aberto	Only with a game open
+O tempo todo, com ruído	All the time, with noise
+Gasta menos energia	Uses less energy
+O Windows dosa sozinho	Windows balances it
+Mais força, gasta mais	More power, uses more

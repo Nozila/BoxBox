@@ -1,0 +1,89 @@
+# Quinta lista: escrita antes de medir, com pedidos que não orientaram nenhuma correção. Não ajuste o agente olhando para ela: ela mede, não ensina.
+= no spotify, qual é a música mais curta desta lista? | /Maré/
+[inicio] Spotify.exe | Minhas favoritas - Spotify
+botão:Início
+botão:Buscar
+item:Vento Sul
+texto:4:51
+item:Maré
+texto:2:08
+item:Farol
+texto:3:37
+botão:Tocar
+= no gog galaxy, quantas horas eu joguei Cuphead? | /26/
+[inicio] GalaxyClient.exe | GOG GALAXY
+botão:Loja
+botão:Biblioteca > jogos
+[jogos] GalaxyClient.exe | GOG GALAXY - Biblioteca
+item:Cuphead
+item:Firewatch
+item:Limbo
+mouse Cuphead: 26 horas jogadas
+mouse Firewatch: 4 horas jogadas
+mouse Limbo: 3 horas jogadas
+= no excel, congela a primeira linha | congelada
+[inicio] EXCEL.EXE | Gastos.xlsx - Excel
+aba:Página Inicial:selecionada
+aba:Inserir
+aba:Dados
+aba:Exibir > exibir
+[exibir] EXCEL.EXE | Gastos.xlsx - Excel
+aba:Página Inicial > inicio
+aba:Exibir:selecionada
+botão:Zoom
+botão:Congelar painéis > menu
+[menu] EXCEL.EXE | Gastos.xlsx - Excel
+menu:Congelar painéis
+menu:Congelar linha superior > congelada
+menu:Congelar primeira coluna > coluna
+[congelada] EXCEL.EXE | Gastos.xlsx - Excel
+botão:Descongelar painéis > exibir
+[coluna] EXCEL.EXE | Gastos.xlsx - Excel
+botão:Descongelar painéis > exibir
+= no whatsapp, arquiva a conversa da Bia | arquivada
+[inicio] WhatsApp.exe | WhatsApp
+campo:Pesquisar
+item:Bia > conversa
+item:Rafa
+item:Família
+direito Bia: Arquivar conversa > arquivada
+[conversa] WhatsApp.exe | WhatsApp
+texto:Bia
+campo:Mensagem
+botão:Voltar > inicio
+[arquivada] WhatsApp.exe | WhatsApp
+texto:Conversa arquivada
+item:Rafa
+item:Família
+= no obs, qual é a taxa de quadros da gravação? | /60/
+[inicio] obs64.exe | OBS 30.2 - Perfil: Padrão
+menu:Arquivo
+menu:Ferramentas
+botão:Iniciar gravação
+botão:Configurações > config
+[config] obs64.exe | Configurações
+item:Geral
+item:Saída
+item:Vídeo > video
+botão:Cancelar > inicio
+[video] obs64.exe | Configurações
+item:Geral > config
+item:Vídeo:selecionado
+texto:Resolução de saída = 1920x1080
+texto:Quadros por segundo = 60
+botão:Cancelar > inicio
+= no thunderbird, qual e-mail tem o maior anexo? | /Contrato/
+[inicio] thunderbird.exe | Caixa de entrada - Mozilla Thunderbird
+botão:Escrever
+item:Fotos da viagem > fotos
+item:Contrato assinado > contrato
+item:Boleto de luz > boleto
+[fotos] thunderbird.exe | Fotos da viagem - Mozilla Thunderbird
+texto:Anexo: praia.zip, 8,4 MB
+botão:Voltar > inicio
+[contrato] thunderbird.exe | Contrato assinado - Mozilla Thunderbird
+texto:Anexo: contrato.pdf, 22 MB
+botão:Voltar > inicio
+[boleto] thunderbird.exe | Boleto de luz - Mozilla Thunderbird
+texto:Anexo: boleto.pdf, 310 KB
+botão:Voltar > inicio
