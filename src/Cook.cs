@@ -107,6 +107,7 @@ namespace BoxBox
         }
         static string Prose(string s, int most)
         {
+            s = Regex.Replace(s, @"\s+", " "); s = Regex.Replace(s, @"<tr\b.*?</tr>", delegate(Match m) { return Regex.Replace(m.Value, @"<br\s*/?>|</(?:p|div|li|h[1-6])>", " ", RegexOptions.IgnoreCase); }, RegexOptions.IgnoreCase | RegexOptions.Singleline); // a line of a table stays in one line
             s = Regex.Replace(s, @"<br\s*/?>|</(?:p|div|li|h[1-6]|tr|blockquote|section|article)>", "\n", RegexOptions.IgnoreCase); s = Decode(Regex.Replace(s, "<[^>]+>", " ")); StringBuilder b = new StringBuilder(); string last = ""; foreach (string raw in s.Split('\n')) { string line = Regex.Replace(raw, @"\s+", " ").Trim(); if (line.Length < 3 || line == last) continue; last = line; if (b.Length > 0) b.Append('\n'); b.Append(line); if (b.Length > most) break; } return b.Length > most ? b.ToString(0, most).TrimEnd() + "…" : b.ToString();
         }
     }
