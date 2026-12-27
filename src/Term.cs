@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Cerne
+namespace BoxBox
 {
     /// A command in PowerShell, only after the user reads it and says yes. One yes is worth one command. What protects here is that yes; the list below only stops what nobody should accept by distraction.
     static class Term

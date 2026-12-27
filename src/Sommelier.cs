@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The parts of this computer, asked to Windows.
     public sealed class Rig
@@ -116,7 +116,7 @@ namespace Cerne
         }
 
         /// The whole reading, from the files of the program. It takes a second or two, so never on the thread of a window.
-        internal static Sommelier Read(string folder) { Config c = Config.Load(Path.Combine(folder, "cerne.json")); Book b = Book.Open(folder); List<string> games = new List<string>(); foreach (GameInfo g in b.Games.Values) if (g != null && g.Path != null) games.Add(g.Path); return Make(Rig.Here(), b, c, Checkup.Run(games), Setup.Current, DateTime.Now); }
+        internal static Sommelier Read(string folder) { Config c = Config.Load(Path.Combine(folder, "boxbox.json")); Book b = Book.Open(folder); List<string> games = new List<string>(); foreach (GameInfo g in b.Games.Values) if (g != null && g.Path != null) games.Add(g.Path); return Make(Rig.Here(), b, c, Checkup.Run(games), Setup.Current, DateTime.Now); }
         /// "vale a pena fazer undervolt?", "o que dá para melhorar no meu notebook?". The answer comes from the measurements, with or without an AI.
         internal static bool Asked(string text)
         {

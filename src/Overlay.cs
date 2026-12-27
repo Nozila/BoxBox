@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The monitors over the game. It is a window of its own that clicks go through: nothing is put inside the game, so
     /// there is nothing for an anti-cheat to find. A game that owns the screen exclusively, as some old ones do, hides it.

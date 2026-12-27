@@ -3,7 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Guesses the temperature of the graphics chip one minute ahead and keeps score against the simplest guess there
     /// is, "it stays as it is". Learning never stops, and what is recent counts more. Until it clearly wins, the window

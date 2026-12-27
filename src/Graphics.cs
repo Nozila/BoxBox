@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// One value an option accepts. Set holds what goes into the file: key, value, key, value. A key that starts with ? is only written when it is already there.
     public sealed class Choice { public string Name, Nv; public string[] Set; }

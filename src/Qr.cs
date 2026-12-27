@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Cerne
+namespace BoxBox
 {
     /// A QR code, made here so that a private address never goes to a site that draws them. Bytes, correction level M, up to 331 letters.
     static class Qr

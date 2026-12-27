@@ -9,7 +9,7 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What lies behind the pages: the solid body of the window and, at the top, the art of the game that is the subject.
     /// Kept twice, in focus for the window and out of focus for what is made of glass.

@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// One thing that must be true for a goal to be met. Proof: words copied from what was really read, that show it.
     public sealed class Target { public string Text { get; set; } public bool Late { get; set; } public bool Done { get; set; } public string Answer { get; set; } public string Proof { get; set; } public bool Read { get; set; } public string Lacks { get; set; } } // Late: needs the others ready; Read: the proof came from a page, a search or a file, and not from the text itself

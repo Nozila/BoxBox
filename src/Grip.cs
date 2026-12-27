@@ -5,7 +5,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The little corner that moves the monitors over the game. It is only there while the game shows the mouse, in a menu or
     /// in pause, and it is the only piece of the overlay that a click can touch: the rest keeps letting clicks through.

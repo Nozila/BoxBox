@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 
-namespace Cerne
+namespace BoxBox
 {
     /// How the assistant speaks and how much of the AI was used, in the settings of the assistant.
     sealed partial class Ui

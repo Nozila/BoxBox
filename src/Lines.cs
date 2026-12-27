@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What the user has to bring from each service. Need: where it is kept (home, extra, bot or token), what to call it and an example; the ones that end in * are secrets.
     sealed class Way

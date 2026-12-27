@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using Uia;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The real screen. It reads the buttons and fields that each program describes to Windows, the same way screen readers
     /// do, and uses them directly whenever they allow it: the mouse only moves when there is no other way.
@@ -38,7 +38,7 @@ namespace Cerne
             if (at == null || at.W < 2 || at.H < 2 || at.X < -30000 || s.Verb == "esperar") return false; x = at.X + (at.Kind == "campo" && at.W > 160 ? Math.Min(60, at.W / 4) : at.W / 2); y = at.Y + Math.Min(at.H / 2, at.Kind == "campo" ? 24 : 4000); return true;
         }
         /// Is that point of the window really on the screen, and not under another window?
-        internal static bool Shows(int x, int y, Sight w) { if (w == null || w.Window == IntPtr.Zero) return false; At p = new At(); p.X = x; p.Y = y; int id, own; GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); GetWindowThreadProcessId(w.Window, out own); return id == own || id != 0 && Name(id) == "Cerne"; }
+        internal static bool Shows(int x, int y, Sight w) { if (w == null || w.Window == IntPtr.Zero) return false; At p = new At(); p.X = x; p.Y = y; int id, own; GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); GetWindowThreadProcessId(w.Window, out own); return id == own || id != 0 && Name(id) == "BoxBox"; }
 
         // ---- windows
         static string Title(IntPtr h) { StringBuilder b = new StringBuilder(300); GetWindowText(h, b, 300); return b.ToString(); }
@@ -48,7 +48,7 @@ namespace Cerne
         /// The open windows from front to back, without ours nor the desktop.
         List<Win> Windows()
         {
-            List<Win> l = new List<Win>(); Dictionary<int, string> names = new Dictionary<int, string>(); EnumWindows(delegate(IntPtr h, IntPtr x) { if (!Real(h)) return true; string t = Title(h); if (t == "") return true; int id; GetWindowThreadProcessId(h, out id); if (id == mine) return true; string n; if (!names.TryGetValue(id, out n)) names[id] = n = Name(id); if (n == "Cerne" || n == "TextInputHost" || n == "explorer" && t == "Program Manager") return true; Win w = new Win(); w.H = h; w.Title = t; w.App = n; w.Id = id; l.Add(w); return true; }, IntPtr.Zero); return l;
+            List<Win> l = new List<Win>(); Dictionary<int, string> names = new Dictionary<int, string>(); EnumWindows(delegate(IntPtr h, IntPtr x) { if (!Real(h)) return true; string t = Title(h); if (t == "") return true; int id; GetWindowThreadProcessId(h, out id); if (id == mine) return true; string n; if (!names.TryGetValue(id, out n)) names[id] = n = Name(id); if (n == "BoxBox" || n == "TextInputHost" || n == "explorer" && t == "Program Manager") return true; Win w = new Win(); w.H = h; w.Title = t; w.App = n; w.Id = id; l.Add(w); return true; }, IntPtr.Zero); return l;
         }
         static IntPtr Root(IntPtr h) { IntPtr r = GetAncestor(h, 2); return r == IntPtr.Zero ? h : r; }
 
@@ -102,7 +102,7 @@ namespace Cerne
         readonly Dictionary<string, string> called = new Dictionary<string, string>();
         internal Glance Peek()
         {
-            IntPtr h = Root(GetForegroundWindow()); if (h == IntPtr.Zero) return null; int id; GetWindowThreadProcessId(h, out id); Glance g = new Glance(); g.Window = h; if (id == mine) { g.Mine = true; return g; } g.App = Name(id); g.Title = Title(h); if (g.App == "Cerne") { g.Mine = true; return g; } if (Regex.IsMatch(g.App, "^(?:StartMenuExperienceHost|SearchHost|SearchApp|ShellExperienceHost|ShellHost|TextInputHost|LockApp)$") || g.App == "explorer" && (g.Title == "" || g.Title == "Program Manager")) { g.Shell = true; return g; }
+            IntPtr h = Root(GetForegroundWindow()); if (h == IntPtr.Zero) return null; int id; GetWindowThreadProcessId(h, out id); Glance g = new Glance(); g.Window = h; if (id == mine) { g.Mine = true; return g; } g.App = Name(id); g.Title = Title(h); if (g.App == "BoxBox") { g.Mine = true; return g; } if (Regex.IsMatch(g.App, "^(?:StartMenuExperienceHost|SearchHost|SearchApp|ShellExperienceHost|ShellHost|TextInputHost|LockApp)$") || g.App == "explorer" && (g.Title == "" || g.Title == "Program Manager")) { g.Shell = true; return g; }
             int play = game == null ? 0 : game(); g.Shut = play != 0 && play == id ? "o jogo" : Guard.Shut(g.App, g.Title, null, never) != null ? "uma janela de banco, senha ou segurança" : null; if (g.Shut != null) return g; g.Browser = Guard.Browser(g.App); Box b; if (GetWindowRect(h, out b)) { g.Left = b.L; g.Top = b.T; g.Width = b.R - b.L; g.Height = b.B - b.T; }
             string key = g.App + "|" + (g.App == "ApplicationFrameHost" ? g.Title : ""); string n; if (!called.TryGetValue(key, out n)) { string end = g.Title.Contains(" - ") ? g.Title.Substring(g.Title.LastIndexOf(" - ") + 3) : g.Title.Contains(" – ") ? g.Title.Substring(g.Title.LastIndexOf(" – ") + 3) : g.Title; string[] a = g.App == "explorer" ? null : Exact(end) ?? Exact(g.App); n = a == null ? null : a[0]; called[key] = n; } g.Name = n; return g;
         }
@@ -111,7 +111,7 @@ namespace Cerne
         /// What is under the mouse, or the button that holds it: a page answers with the text inside of it.
         internal Spot Under(int x, int y)
         {
-            At p = new At(); p.X = x; p.Y = y; int id; IntPtr h = Root(WindowFromPoint(p)); GetWindowThreadProcessId(h, out id); string owner = Name(id); if (id == mine || owner == "Cerne" || owner == "explorer" && Title(h) == "" || owner == "StartMenuExperienceHost" || owner == "SearchHost") { Spot s = new Spot(); s.Shell = true; return s; }
+            At p = new At(); p.X = x; p.Y = y; int id; IntPtr h = Root(WindowFromPoint(p)); GetWindowThreadProcessId(h, out id); string owner = Name(id); if (id == mine || owner == "BoxBox" || owner == "explorer" && Title(h) == "" || owner == "StartMenuExperienceHost" || owner == "SearchHost") { Spot s = new Spot(); s.Shell = true; return s; }
             return Try<Spot>(delegate { Begin(); tagPOINT q = new tagPOINT(); q.x = x; q.y = y; IUIAutomationElement e = ui.ElementFromPointBuildCache(q, ask); Spot text = null; for (int i = 0; i < 6 && e != null; i++) { Spot s = Read(e); if (s != null && s.Kind != "texto" && (s.Name != "" || s.Secret)) return s; if (s != null && text == null && s.Name != "" && s.Name.Length < 90) text = s; e = ui.ControlViewWalker.GetParentElementBuildCache(e, ask); } return text; }, 700);
         }
         internal Spot Focus() { return Try<Spot>(delegate { Begin(); IUIAutomationElement e = ui.GetFocusedElementBuildCache(ask); return e == null || e.CachedControlType != 50004 && e.CachedControlType != 50030 && e.CachedControlType != 50003 ? null : Read(e); }, 500); }
@@ -165,7 +165,7 @@ namespace Cerne
         {
             try
             {
-                if (Regex.IsMatch(what, "^https?://", RegexOptions.IgnoreCase)) { Wait(delegate { using (Process.Start(what)) { } }, null); return null; } if (what.StartsWith("ms-settings:")) { Wait(delegate { using (Process.Start(what)) { } }, null); return null; } if (Regex.IsMatch(what, @"^(?:www\.)?[\w-]+(?:\.[\w-]+)+(?:/\S*)?$") && Apps.Find(what) == null) { Wait(delegate { using (Process.Start("https://" + what)) { } }, null); return null; }
+                if (Regex.IsMatch(what, "^https?://", RegexOptions.IgnoreCase)) { Wait(delegate { using (Process.Start(what)) { } }, null); return null; } if (what.StartsWith("ms-settings:") || Apps.Own(what)) { Wait(delegate { using (Process.Start(what)) { } }, null); return null; } if (Regex.IsMatch(what, @"^(?:www\.)?[\w-]+(?:\.[\w-]+)+(?:/\S*)?$") && Apps.Find(what) == null) { Wait(delegate { using (Process.Start("https://" + what)) { } }, null); return null; }
                 string folder = Apps.Folder(what), panel = Apps.Panel(what); if (folder != null || panel != null) { Wait(delegate { using (panel != null ? Process.Start(panel) : Process.Start("explorer.exe", folder)) { } }, null); return null; }
                 string[] a = Apps.Find(what); if (a == null) { string site = Apps.Site(what, null); if (site == null) return "Não achei “" + what + "” instalado."; Wait(delegate { using (Process.Start(site)) { } }, null); return null; } bool desk = a[1].StartsWith("atalho:"); if (Guard.Shut(desk ? Path.GetFileNameWithoutExtension(a[2]) : "", a[0], "", never) != null || desk && Regex.IsMatch(a[2], @"\.(?:bat|cmd|ps1|vbs|js|wsf|hta|reg|msc)$", RegexOptions.IgnoreCase)) return "Isso eu não abro. Terminal, senhas, banco e segurança ficam só com você.";
                 string plain = Talk.Plain(a[0]); Win open = Windows().Find(delegate(Win x) { string t = Talk.Plain(x.Title); return t == plain || t.EndsWith(" - " + plain) || t.EndsWith(" – " + plain) || Talk.Plain(x.App) == plain.Replace(" ", ""); }); if (open != null && Front(open.H)) { target = open.H; return null; }
@@ -201,7 +201,7 @@ namespace Cerne
         }
         string Tap(IntPtr window, int x, int y, int times, bool right)
         {
-            Yield(); if (!Front(window)) return "Não consegui trazer a janela para a frente."; At p = new At(); p.X = x; p.Y = y; int id, own; GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); GetWindowThreadProcessId(window, out own); bool ours = id != own && (id == mine || Name(id) == "Cerne"); if (ours) { Aside(true); GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); } try { if (id != own) return "Tem outra janela na frente desse ponto."; At was; GetCursorPos(out was); SetCursorPos(x, y); Thread.Sleep(12); Input[] l = new Input[times * 2]; for (int i = 0; i < times; i++) { l[2 * i].MouseFlags = right ? 8u : 2u; l[2 * i + 1].MouseFlags = right ? 16u : 4u; } bool ok = Send(l); Thread.Sleep(right ? 120 : 25); SetCursorPos(was.X, was.Y); return ok ? null : Refused; } finally { if (ours) Aside(false); }
+            Yield(); if (!Front(window)) return "Não consegui trazer a janela para a frente."; At p = new At(); p.X = x; p.Y = y; int id, own; GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); GetWindowThreadProcessId(window, out own); bool ours = id != own && (id == mine || Name(id) == "BoxBox"); if (ours) { Aside(true); GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); } try { if (id != own) return "Tem outra janela na frente desse ponto."; At was; GetCursorPos(out was); SetCursorPos(x, y); Thread.Sleep(12); Input[] l = new Input[times * 2]; for (int i = 0; i < times; i++) { l[2 * i].MouseFlags = right ? 8u : 2u; l[2 * i + 1].MouseFlags = right ? 16u : 4u; } bool ok = Send(l); Thread.Sleep(right ? 120 : 25); SetCursorPos(was.X, was.Y); return ok ? null : Refused; } finally { if (ours) Aside(false); }
         }
         const string Gone = "Isso mudou na tela antes de eu usar.";
         /// Uses the thing through what it offers; the mouse only when it offers nothing.

@@ -121,7 +121,7 @@ Quando você usa uma IA da internet, vão para ela a sua pergunta e o que for pr
 
 ## Instalar
 
-1. Baixe o `Cerne.exe` na [página de versões](../../releases). O arquivo guarda o primeiro nome do projeto.
+1. Baixe o `BoxBox.exe` na [página de versões](../../releases).
 2. Abra. O instalador pergunta quais setores você quer (agente, jogos, computador, luz do teclado e dia a dia), não pede administrador e não baixa nada. O que ficar desligado não aparece nem roda.
 
 É uma versão de teste sem assinatura digital, então o Windows pode avisar que não conhece o programa. Antes de abrir, [confira se o arquivo é o nosso](SECURITY.md#conferir-um-arquivo-baixado). Para remover, use a lista de aplicativos do Windows.

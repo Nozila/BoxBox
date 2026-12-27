@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cerne
+namespace BoxBox
 {
     /// A part of the program that can be left out. What is left out does not run and does not appear.
     public sealed class Area

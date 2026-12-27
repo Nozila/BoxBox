@@ -5,15 +5,15 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What is worth changing in this computer, with the measurement behind it. Every button only opens the place where the person decides.
     sealed partial class Ui
     {
-        Cerne.Rig rig; bool rigged; string shownAdvice;
+        BoxBox.Rig rig; bool rigged; string shownAdvice;
         void Advice_()
         {
-            if (example) { rig = SampleRig(); if (checks == null) checks = new List<Check>(); } else { if (checks == null) LookAround(); if (rig == null && !rigged) { rigged = true; ThreadPool.QueueUserWorkItem(delegate { Cerne.Rig found = null; try { found = Cerne.Rig.Here(); } catch (Exception) { found = new Cerne.Rig(); } Window.Dispatcher.BeginInvoke(new Action(delegate { rig = found; shownAdvice = null; if (page == "advice") Advice_(); })); }); } }
+            if (example) { rig = SampleRig(); if (checks == null) checks = new List<Check>(); } else { if (checks == null) LookAround(); if (rig == null && !rigged) { rigged = true; ThreadPool.QueueUserWorkItem(delegate { BoxBox.Rig found = null; try { found = BoxBox.Rig.Here(); } catch (Exception) { found = new BoxBox.Rig(); } Window.Dispatcher.BeginInvoke(new Action(delegate { rig = found; shownAdvice = null; if (page == "advice") Advice_(); })); }); } }
             StackPanel left = Get<StackPanel>("AdviceLeft"), right = Get<StackPanel>("AdviceRight"); bool waiting = rig == null || checks == null; string key = waiting + "|" + bookStamp + "|" + (checks == null ? -1 : checks.Count) + config.FanMode + config.GpuTune + config.GpuOffset + config.Ceiling + config.Thermostat + Moment_.ToString("ddHH"); if (key == shownAdvice) return; shownAdvice = key; left.Children.Clear(); right.Children.Clear();
             if (waiting) { Say("AdviceText", "Olhando as peças deste computador."); Part_(left, "Um momento", null, delegate(StackPanel s) { s.Children.Add(Nothing("\uE950", "Lendo as peças e as partidas", "Leva alguns segundos na primeira vez.")); }); return; }
             Sommelier r = Sommelier.Make(rig, book, config, checks, last.Ready, Moment_); Say("AdviceText", r.Headline()); foreach (Tip t in r.Tips) { Border b = TipCard(t); b.Margin = new Thickness(0, left.Children.Count == 0 ? 0 : 14, 0, 0); left.Children.Add(b); }
@@ -29,6 +29,6 @@ namespace Cerne
             Grid g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions[0].Width = new GridLength(112); foreach (string[] x in new string[][] { new string[] { "Medido aqui", t.Proof }, new string[] { "Ganho", t.Gain }, new string[] { "Risco", t.Risk }, new string[] { "Para desfazer", t.Undo } }) if (x[1] != null) { int row = g.RowDefinitions.Count; g.RowDefinitions.Add(new RowDefinition()); g.RowDefinitions[row].Height = GridLength.Auto; TextBlock k = Small(x[0]); k.Margin = new Thickness(0, 5, 0, 0); Grid.SetRow(k, row); g.Children.Add(k); TextBlock v = new TextBlock(); v.Text = Tied(x[1]); v.TextWrapping = TextWrapping.Wrap; v.FontSize = 13.5; v.LineHeight = 19; v.Margin = new Thickness(0, 5, 0, 0); Grid.SetRow(v, row); Grid.SetColumn(v, 1); g.Children.Add(v); }
             s.Children.Add(g); if (t.Page != null) { string to = t.Page; Button go = Act(t.Label, delegate { Page(to); }); go.HorizontalAlignment = HorizontalAlignment.Left; go.Margin = new Thickness(0, 14, 0, 0); AutomationProperties.SetName(go, t.Label + ": " + t.Title); s.Children.Add(go); } b.Child = s; return b;
         }
-        static Cerne.Rig SampleRig() { Cerne.Rig r = new Cerne.Rig(); r.Maker = Grand ? "ASUS" : "GIGABYTE"; r.Model = Grand ? "System Product Name" : "G5 MF"; r.Cpu = Grand ? "AMD Ryzen 7 9800X3D 8-Core Processor" : "12th Gen Intel(R) Core(TM) i5-12500H"; r.Gpu = Grand ? "NVIDIA GeForce RTX 5090" : "NVIDIA GeForce RTX 4050 Laptop GPU"; r.Card = "nvidia"; r.Laptop = !Grand; r.Known = !Grand; r.Video = Grand ? 32 : 6; return r; }
+        static BoxBox.Rig SampleRig() { BoxBox.Rig r = new BoxBox.Rig(); r.Maker = Grand ? "ASUS" : "GIGABYTE"; r.Model = Grand ? "System Product Name" : "G5 MF"; r.Cpu = Grand ? "AMD Ryzen 7 9800X3D 8-Core Processor" : "12th Gen Intel(R) Core(TM) i5-12500H"; r.Gpu = Grand ? "NVIDIA GeForce RTX 5090" : "NVIDIA GeForce RTX 4050 Laptop GPU"; r.Card = "nvidia"; r.Laptop = !Grand; r.Known = !Grand; r.Video = Grand ? 32 : 6; return r; }
     }
 }

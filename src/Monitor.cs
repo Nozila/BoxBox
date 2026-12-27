@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Notices that a game is drawing and no frame is being counted, so that the screens say it instead of promising a number that is not coming.
     sealed class Lamp
@@ -248,8 +248,9 @@ namespace Cerne
             string found = null; foreach (Process p in Process.GetProcessesByName("ThrottleStop")) using (p) found = found ?? PathOf(p.Id) ?? "";
             return found;
         }
-        public const string TaskName = @"Cerne\ThrottleStop";
-        public static string Prepared { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Cerne\ThrottleStop\ThrottleStop.exe"); } }
+        public const string TaskName = @"BoxBox\ThrottleStop";
+        public static string Kept { get { return Path.Combine(Setup.New, @"ThrottleStop\ThrottleStop.exe"); } }
+        public static string Prepared { get { return Setup.Old ? Path.Combine(Before.Folder, @"ThrottleStop\ThrottleStop.exe") : Kept; } }
 
         /// Temperature at which this ThrottleStop makes the processor slow down: 100 minus the offset of the saved profile.
         public static double Ceiling(string exe)
@@ -266,16 +267,16 @@ namespace Cerne
         /// the permission prompt. Leaving it in Documents would let any program swap the file and gain full access.
         public static int Install(string exe)
         {
-            if (!Valid(exe)) return 2; string folder = Path.GetDirectoryName(Prepared); Directory.CreateDirectory(folder);
-            if (!string.Equals(Path.GetFullPath(exe), Prepared, StringComparison.OrdinalIgnoreCase))
+            if (!Valid(exe)) return 2; string folder = Path.GetDirectoryName(Kept); Directory.CreateDirectory(folder);
+            if (!string.Equals(Path.GetFullPath(exe), Kept, StringComparison.OrdinalIgnoreCase))
             {
-                File.Copy(exe, Prepared, true); string ini = Path.Combine(Path.GetDirectoryName(exe), "ThrottleStop.ini"); if (File.Exists(ini)) File.Copy(ini, Path.Combine(folder, "ThrottleStop.ini"), true);
+                File.Copy(exe, Kept, true); string ini = Path.Combine(Path.GetDirectoryName(exe), "ThrottleStop.ini"); if (File.Exists(ini)) File.Copy(ini, Path.Combine(folder, "ThrottleStop.ini"), true);
             }
-            return Setup.Register(TaskName, Prepared, null);
+            return Setup.Register(TaskName, Kept, null);
         }
         public static bool Valid(string exe) { return exe != null && File.Exists(exe) && Path.GetFileName(exe).Equals("ThrottleStop.exe", StringComparison.OrdinalIgnoreCase); }
         /// Only the prepared copy is opened by itself, because it is the only one that never interrupts with a prompt.
-        public static bool Start() { return File.Exists(Prepared) && Setup.RunTask(TaskName); }
+        public static bool Start() { return File.Exists(Prepared) && Setup.RunTask(Setup.Old ? Before.TsTask : TaskName); }
     }
 
     /// What is in front of the user, and how much of the graphics chip a program is using.

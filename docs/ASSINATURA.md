@@ -2,7 +2,7 @@
 
 **Situação:** o Box Box ainda não tem assinatura digital. Este documento diz como ela será usada quando existir.
 
-- **O que será assinado:** só o `Cerne.exe` compilado pelo GitHub a partir de uma versão marcada neste repositório. Nada feito em computador de alguém.
+- **O que será assinado:** só o `BoxBox.exe` compilado pelo GitHub a partir de uma versão marcada neste repositório. Nada feito em computador de alguém.
 - **Quem altera o código:** [Nozila](https://github.com/Nozila). Mudança de outra pessoa entra por pedido, depois de revisada.
 - **Quem aprova cada assinatura:** [Nozila](https://github.com/Nozila), à mão, versão por versão, com verificação em duas etapas na conta.
 - **Nenhum programa de terceiros será assinado** com o nosso certificado. O que o Box Box baixa quando você pede está em [TERCEIROS.md](../TERCEIROS.md) e mantém a assinatura do dono.

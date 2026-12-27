@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     static partial class Tests
     {
@@ -21,7 +21,7 @@ namespace Cerne
                 string pass = Bells.Pass(b, new DateTime(2026, 12, 27, 12, 0, 0, DateTimeKind.Utc)); string[] s = pass.Substring(8, pass.IndexOf(',') - 8).Split('.'); object o = Ai.Js().DeserializeObject(Encoding.UTF8.GetString(long_(s[1]))); Check("assinatura confere, para aquele serviço e aquela hora", Curve.Signed(Curve.Public(pen), Encoding.ASCII.GetBytes(s[0] + "." + s[1]), long_(s[2])) && Ai.Str(o, "aud") == "https://fcm.googleapis.com" && Convert.ToInt64(Ai.Get(o, "exp")) == 1798394400 && pass.EndsWith("k=" + Self.Short(Curve.Public(pen)))); Check("avisos curtos têm todos o mesmo tamanho", Bells.Pack(b, "Box Box", "oi").Length == Bells.Pack(b, "Box Box", "Lembrar de pagar a luz amanhã cedo").Length);
                 DateTime now = new DateTime(2026, 12, 26, 20, 0, 0); Diary y = new Diary(); y.Ring("reminder", "Pagar a luz", now.AddHours(2)); y.Ring("reminder", "Já passou", now.AddHours(-2)); y.Ring("reminder", "Longe demais", now.AddDays(9)); y.Ring("timer", "", now.AddMinutes(5)); y.Events.Add(new Event { Title = "dentista", At = Store.Stamp(now.AddDays(1)), Minutes = 60 }); List<KeyValuePair<DateTime, string>> l = Away.Coming(y, now); Check("o que vai tocar nos próximos dias, em ordem", l.Count == 3 && l[0].Value == "O timer acabou." && l[1].Value == "Pagar a luz" && l[2].Value == "Dentista às 20:00" && l[2].Key == now.AddDays(1).AddMinutes(-15)); Door many = new Door(); for (int i = 0; i < 3; i++) many.Guests.Add(new Guest { Print = "p" + i, Bell = i == 2 ? null : b }); string sent = Away.List(many, l); Check("um para cada aparelho com avisos (" + sent.Length / 1024 + " KB)", Ai.List(Ai.Js().DeserializeObject(sent)).Length == 6 && !sent.Contains("luz"));
             }
-            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Mail mail = null; Action<string, string, byte[]> was = Bells.Send; string fake = Ai.Fake; try
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Mail mail = null; Action<string, string, byte[]> was = Bells.Send; string fake = Ai.Fake; try
             {
                 Ai.Use(dir); Ai.Fake = ""; string file = Path.Combine(dir, Diary.Name); mail = Desk_(dir, delegate { return Ui.Example(true); }, new List<string>()); using (CngKey phone = Curve.Fresh(false), other = Curve.Fresh(false))
                 {

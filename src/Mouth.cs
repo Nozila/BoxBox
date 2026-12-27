@@ -9,13 +9,13 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The real voice: Qwen3-TTS, an open model of Alibaba (Apache 2.0), run by the same engine as the models that talk. Everything happens on this computer.
     /// It reads whole passages at once, because the tone comes from the meaning, and the sound comes out while the rest is still being made.
     public static class Mouth
     {
-        public const string Id = "voz-real"; internal static string Channel = "Cerne.Voz"; public static readonly Berth Seat = new Berth(delegate { return Channel; });
+        public const string Id = "voz-real"; internal static string Channel = "BoxBox.Voz"; public static readonly Berth Seat = new Berth(delegate { return Channel; });
         public static readonly Gguf Pack = Make(); static Gguf Make()
         {
             Gguf g = new Gguf(); g.Id = Id; g.Name = "Qwen3-TTS 1.7B"; g.By = "Alibaba"; g.Repo = "ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF"; g.Rev = "ca27d74bc954b73dadab5b71ca265d87fc861a7c"; g.where = Parcel.Home;

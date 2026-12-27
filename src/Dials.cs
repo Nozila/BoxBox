@@ -9,7 +9,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
 
-namespace Cerne
+namespace BoxBox
 {
     /// One setting of NVIDIA's driver. Ids and values go together when one choice needs more than one setting.
     sealed class Dial

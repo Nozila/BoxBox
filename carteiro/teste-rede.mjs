@@ -1,4 +1,4 @@
-// The whole way: Box Box on Windows, the relay and the phone, each one the real thing. node teste-rede.mjs <Cerne.exe>
+// The whole way: Box Box on Windows, the relay and the phone, each one the real thing. node teste-rede.mjs <BoxBox.exe>
 import { spawn } from 'node:child_process'; import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import vm from 'node:vm'; import net from 'node:net';
 import { carteiro } from './servidor.js';
 vm.runInThisContext(readFileSync(new URL('../src/painel/rede.js', import.meta.url), 'utf8')); const { Line, bell, fresh, invitation, address, leave, letter, long, short } = globalThis.Rede;
@@ -8,7 +8,7 @@ const dir = mkdtempSync(join(tmpdir(), 'box-rede-')), note = join(dir, 'convite.
 let seen = [], twist = null; const spy = net.createServer(a => { const b = net.connect(port, '127.0.0.1'); a.on('data', d => { seen.push(d); b.write(d); }); b.on('data', d => { seen.push(d); a.write(twist ? twist(d) : d); }); for (const [x, y] of [[a, b], [b, a]]) { x.on('error', () => { }); x.on('close', () => y.destroy()); } }); await new Promise(r => spy.listen(0, '127.0.0.1', r));
 // The computer also goes through somebody, so that its line can be cut like when it loses power.
 let cut = false; const wires = new Set(), plug = net.createServer(a => { if (cut) return a.destroy(); const b = net.connect(port, '127.0.0.1'); wires.add(a); wires.add(b); a.pipe(b); b.pipe(a); for (const [x, y] of [[a, b], [b, a]]) { x.on('error', () => { }); x.on('close', () => { wires.delete(x); y.destroy(); }); } }); await new Promise(r => plug.listen(0, '127.0.0.1', r));
-const pc = spawn(process.argv[2], ['--test', join(dir, 'r.txt'), '10'], { windowsHide: true, env: { ...process.env, CERNE_TESTE_SEGUNDOS: String(seconds), CERNE_TESTE_REDE: 'ws://127.0.0.1:' + plug.address().port, CERNE_TESTE_CONVITE: note } });
+const pc = spawn(process.argv[2], ['--test', join(dir, 'r.txt'), '10'], { windowsHide: true, env: { ...process.env, BOXBOX_TESTE_SEGUNDOS: String(seconds), BOXBOX_TESTE_REDE: 'ws://127.0.0.1:' + plug.address().port, BOXBOX_TESTE_CONVITE: note } });
 try {
   await soon(() => existsSync(note) && readFileSync(note, 'utf8').length > 60); const inv = invitation(readFileSync(note, 'utf8')); ok('o convite é entendido pelo celular', inv && inv.print.length === 43 && inv.secret.length === 22);
   const me = await fresh(true), via = { ...inv, relay: 'ws://127.0.0.1:' + spy.address().port }, open = (o = {}) => new Line({ me, print: inv.print, relay: via.relay, who: 'iPhone, Safari', ...o });

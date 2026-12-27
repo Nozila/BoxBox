@@ -8,7 +8,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Settings, Voice and AI: the models that run on this computer. Choosing, downloading, using and erasing happen here,
     /// without any other program.
@@ -24,7 +24,7 @@ namespace Cerne
             Button move = Act("Mudar a pasta", PickShelf), open = Act("Abrir", delegate { if (!example) Open(Gguf.Home); }); assistShow.Add(delegate { move.IsEnabled = fetching == null; open.Visibility = If(example ? sampleLocal != null : Directory.Exists(Gguf.Home)); });
             Box("Modelos deste computador", Word(delegate { return modelNote; }, "Hot"), list,
                 Live_("Procurar outros", delegate { return seeking ? "Procurando nas contas oficiais…" : lookNote ?? "Só nas contas dos fabricantes no Hugging Face: Alibaba, Google, Mistral, IBM, Microsoft, NVIDIA, Liquid AI e Hugging Face."; }, Side(Hinted(words, "qwen, gemma, phi…"), go)), others,
-                Live_("Onde guardar", delegate { return (example ? @"C:\Cerne\modelos" : Gguf.Home) + (freeDisk >= 0 ? ". " + Drawer.Size(freeDisk) + " livres nesse disco." : "."); }, Side(open, move)),
+                Live_("Onde guardar", delegate { return (example ? @"C:\BoxBox\modelos" : Gguf.Home) + (freeDisk >= 0 ? ". " + Drawer.Size(freeDisk) + " livres nesse disco." : "."); }, Side(open, move)),
                 Switch("Responder com um jogo aberto", "Desligado, o modelo sai da placa de vídeo assim que um jogo abre. Ligado, ele divide a placa com o jogo.", delegate { return !example && Thinker.Now.InGame; }, delegate(bool v) { if (!example) Thinker.Edit(delegate(Thinker t) { t.InGame = v; }); }),
                 Word(delegate { return "Os modelos vêm da conta de quem fez, e cada arquivo é conferido pela impressão digital publicada antes de ser usado. O motor que roda eles é o llama.cpp, de código aberto. Depois de 5 minutos sem uso, ele fecha e devolve a memória."; }, null)); board = page; first = was;
         }

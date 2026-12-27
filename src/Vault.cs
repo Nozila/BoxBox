@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// A settings file that only this Windows account can open, because keys go inside. The window and the program near the clock both use it.
     sealed class Vault<T> where T : class, new()

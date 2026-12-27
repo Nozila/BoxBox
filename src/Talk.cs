@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Cerne
+namespace BoxBox
 {
     /// One word of what was said: as it was written and without accents or capitals.
     public struct Word { public string Raw, N, Before; /* Before: what was written between it and the last one */ public Word(string raw) { Raw = raw; N = Talk.Plain(raw); Before = null; } public bool Digit { get { return Raw.Length > 0 && Raw[0] >= '0' && Raw[0] <= '9'; } } }

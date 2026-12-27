@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What the drivers of AMD and Intel tell and Windows does not: watts, clock, and why the chip is holding back. Only reading; nothing here
     /// can change a setting. The libraries come with each driver and are never shipped with this program.

@@ -8,10 +8,10 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Asks NVIDIA which driver is the newest one for this chip. Only when the user clicks: the request carries the family of
-    /// the chip and the version of Windows, nothing else. Cerne never downloads or installs a driver by itself.
+    /// the chip and the version of Windows, nothing else. Box Box never downloads or installs a driver by itself.
     public sealed class DriverNews
     {
         public string Version, Date, Size, Page, Problem;
@@ -57,7 +57,7 @@ namespace Cerne
             {
                 int r = Call<Plain>(0x0150E828)(); if (r != 0) return r; if ((r = Call<Out>(0x0694D52E)(out s)) != 0) return r; if ((r = Call<One>(0x375DBD6B)(s)) != 0) return r; IntPtr p; if (exe == null) { r = Call<Common>(0xDA8466A0)(s, out p); return r != 0 ? r : work(s, p); }
                 exe = Path.GetFileName(exe).ToLowerInvariant(); name = Clean(Name, 0); Write(name, 0, exe); app = Clean(App, 4); r = Call<Find>(0xEEE566B2)(s, name, out p, app);
-                if (r == -166 && make) { about = Clean(About, 1); Write(about, 4, "Cerne " + exe); if ((r = Call<Create>(0xCC176068)(s, about, out p)) != 0) return r; Marshal.FreeHGlobal(app); app = Clean(App, 4); Write(app, 8, exe); Write(app, 8 + Name, exe); r = Call<Two>(0x4347A9DE)(s, p, app); }
+                if (r == -166 && make) { about = Clean(About, 1); Write(about, 4, "BoxBox " + exe); if ((r = Call<Create>(0xCC176068)(s, about, out p)) != 0) return r; Marshal.FreeHGlobal(app); app = Clean(App, 4); Write(app, 8, exe); Write(app, 8 + Name, exe); r = Call<Two>(0x4347A9DE)(s, p, app); }
                 return r != 0 ? r : work(s, p);
             }
             catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }

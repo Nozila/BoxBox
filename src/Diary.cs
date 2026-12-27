@@ -4,7 +4,7 @@ using System.IO;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     public sealed class Jot { public string Text { get; set; } public string Time { get; set; } }
     public sealed class Item { public string Name { get; set; } public bool Done { get; set; } }
@@ -22,14 +22,14 @@ namespace Cerne
     /// How the assistant behaves. Everything that listens, speaks or sends something starts off.
     public sealed class Habits
     {
-        public string Mode { get; set; } public string Tone { get; set; } public string Style { get; set; } public int Length { get; set; } /* the way of speaking: one of Manner, in the words of the user, and shorter or longer */ public string Name { get; set; } public string Nick { get; set; } public string Wake { get; set; } public bool Boxed { get; set; } /* the change of name of the program was already applied here, so "Cerne" now is a choice */ public List<string> Learned { get; set; } // Mode: normal, quiet (never speaks aloud) or saver (nothing by itself)
+        public string Mode { get; set; } public string Tone { get; set; } public string Style { get; set; } public int Length { get; set; } /* the way of speaking: one of Manner, in the words of the user, and shorter or longer */ public string Name { get; set; } public string Nick { get; set; } public string Wake { get; set; } public List<string> Learned { get; set; } // Mode: normal, quiet (never speaks aloud) or saver (nothing by itself)
         public bool Ear { get; set; } public string Voice { get; set; } public string Speaker { get; set; } public string Actor { get; set; } public int Rate { get; set; } public bool Follow { get; set; } // Voice: off, windows, gemini or real, the one that runs here
         public bool Shell { get; set; } public bool Buy { get; set; } /* Shell: may ask to run a command; Buy: may ask to press the last button of a purchase */ public bool Remember { get; set; } public bool Past { get; set; } public bool Heard { get; set; } public int Morning { get; set; } public string Calendar { get; set; } public string Selling { get; set; } public string Listen { get; set; } public bool Room { get; set; } public int Volume { get; set; } public int QuietFrom { get; set; } public int QuietTo { get; set; } // Room: translate what the microphone hears instead of what the computer plays; Heard: what was said around may go along with a question; Morning: minutes after midnight, -1 never; Listen: the language being translated, null for none
         public List<Rule> Rules { get; set; } public List<Product> Products { get; set; }
         public Habits() { Voice = "off"; Morning = -1; Follow = Remember = Past = true; Volume = 100; Repair(); }
         public void Repair()
         {
-            if (Mode != "quiet" && Mode != "saver") Mode = "normal"; Tone = Manner.All[Manner.At(Tone)][0]; Length = Math.Max(-1, Math.Min(1, Length)); if (Style != null) { Style = System.Text.RegularExpressions.Regex.Replace(Style, @"\s+", " ").Trim(); if (Style.Length > 300) Style = Style.Substring(0, 300); if (Style == "") Style = null; } if (Voice != "windows" && Voice != "gemini" && Voice != "real") Voice = "off"; Actor = Mouth.Voice(Actor)[0]; if (string.IsNullOrEmpty(Wake) || Cerne.Wake.Key(Wake).Length < 3) Wake = "Box Box"; if (!Boxed) { Boxed = true; if (Wake == "Cerne") Wake = "Box Box"; } if (Volume < 10 || Volume > 100) Volume = 100; if (Rate < -5 || Rate > 5) Rate = 0; if (Morning < -1 || Morning >= 1440) Morning = -1; if (Learned == null) Learned = new List<string>(); if (Rules == null) Rules = new List<Rule>(); Rules.RemoveAll(delegate(Rule r) { return r == null || r.Id == null || r.Kind == null; }); foreach (Rule r in Rules) { if (r.Words == null) r.Words = new List<string>(); if (r.Name == null) r.Name = r.Id; r.Cool = Math.Max(0, Math.Min(3600, r.Cool)); }
+            if (Mode != "quiet" && Mode != "saver") Mode = "normal"; Tone = Manner.All[Manner.At(Tone)][0]; Length = Math.Max(-1, Math.Min(1, Length)); if (Style != null) { Style = System.Text.RegularExpressions.Regex.Replace(Style, @"\s+", " ").Trim(); if (Style.Length > 300) Style = Style.Substring(0, 300); if (Style == "") Style = null; } if (Voice != "windows" && Voice != "gemini" && Voice != "real") Voice = "off"; Actor = Mouth.Voice(Actor)[0]; if (string.IsNullOrEmpty(Wake) || BoxBox.Wake.Key(Wake).Length < 3) Wake = "Box Box"; if (Wake == Before.Name) Wake = "Box Box"; if (Volume < 10 || Volume > 100) Volume = 100; if (Rate < -5 || Rate > 5) Rate = 0; if (Morning < -1 || Morning >= 1440) Morning = -1; if (Learned == null) Learned = new List<string>(); if (Rules == null) Rules = new List<Rule>(); Rules.RemoveAll(delegate(Rule r) { return r == null || r.Id == null || r.Kind == null; }); foreach (Rule r in Rules) { if (r.Words == null) r.Words = new List<string>(); if (r.Name == null) r.Name = r.Id; r.Cool = Math.Max(0, Math.Min(3600, r.Cool)); }
             foreach (Rule s in Rule.Shelf()) if (!Rules.Exists(delegate(Rule r) { return r.Id == s.Id; })) Rules.Add(s); if (Products == null) Products = new List<Product>(); Products.RemoveAll(delegate(Product p) { return p == null || string.IsNullOrEmpty(p.Name); });
         }
         /// In the hours the user asked for silence. Equal hours: never.
@@ -54,7 +54,7 @@ namespace Cerne
         }
         static List<T> Clean<T>(List<T> l) where T : class { if (l == null) return new List<T>(); l.RemoveAll(delegate(T x) { return x == null; }); return l; }
 
-        public static Diary Parse(string json) { Diary d = new JavaScriptSerializer().Deserialize<Diary>(json) ?? new Diary(); if (d.Setup != null && (json ?? "").IndexOf("\"Boxed\"") < 0) d.Setup.Boxed = false; d.Repair(); return d; }
+        public static Diary Parse(string json) { Diary d = new JavaScriptSerializer().Deserialize<Diary>(json) ?? new Diary(); d.Repair(); return d; }
         public string Json() { return new JavaScriptSerializer().Serialize(this); }
         public static Diary Load(string file)
         {
@@ -64,7 +64,7 @@ namespace Cerne
         /// Reads, lets the caller change it and writes it back if it did. Returns what is on the disk now; false in saved when it could not be written.
         public static Diary Edit(string file, Action<Diary> change, out bool saved)
         {
-            using (Mutex m = new Mutex(false, "Cerne.Diary"))
+            using (Mutex m = new Mutex(false, "BoxBox.Diary"))
             {
                 try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Diary d = Load(file); change(d); saved = !d.Dirty || Store.Write(file, d.Json()); d.Dirty = false; if (saved && d.Setup.Past) Past.Add(Path.GetDirectoryName(file), d.Fallen); d.Fallen.Clear(); return d; } finally { m.ReleaseMutex(); }
             }
@@ -109,8 +109,8 @@ namespace Cerne
         const string Empty = "que com uma para pra por dos das nos nas aos pelo pela pelos pelas meu minha meus minhas seu sua seus suas ele ela eles elas isso isto aquilo esse essa este esta como mais mas foi sao era tem ter estao ser vai vou vem muito sobre qual quais quem onde quando porque nao sim pro num numa dele dela deles delas voce voces tudo nada algo algum alguma outro outra mesmo mesma tambem ainda depois antes agora hoje quantos quantas";
         static readonly string[] Ends = "amentos imentos amento imento acoes icoes acao icao mente ando endo indo aram eram iram ava iam ador edor idor ista ismo inha inho zinh oes aes ais eis ois is ns".Split(' ');
         public static string Stem(string w) { if (w.Length < 4) return w; foreach (string e in Ends) if (w.Length - e.Length >= 3 && w.EndsWith(e, StringComparison.Ordinal)) return w.Substring(0, w.Length - e.Length); if (w.EndsWith("s", StringComparison.Ordinal)) w = w.Substring(0, w.Length - 1); return w.Length >= 4 && "aoe".IndexOf(w[w.Length - 1]) >= 0 ? w.Substring(0, w.Length - 1) : w; }
-        public static List<string> Stems(string text) { List<string> l = new List<string>(); foreach (string w in Cerne.Talk.Words(text)) if (w.Length > 2 && !Cerne.Talk.In(w, Empty)) l.Add(Stem(w)); return l; }
-        static bool Same(string a, string b) { return a == b || a.Length >= 5 && b.Length >= 5 && Cerne.Talk.Distance(a, b) <= 1; }
+        public static List<string> Stems(string text) { List<string> l = new List<string>(); foreach (string w in BoxBox.Talk.Words(text)) if (w.Length > 2 && !BoxBox.Talk.In(w, Empty)) l.Add(Stem(w)); return l; }
+        static bool Same(string a, string b) { return a == b || a.Length >= 5 && b.Length >= 5 && BoxBox.Talk.Distance(a, b) <= 1; }
         /// 0 to 1: how much two sentences share.
         public static double Alike(string a, string b) { HashSet<string> x = new HashSet<string>(Stems(a)), y = new HashSet<string>(Stems(b)); if (x.Count == 0 || y.Count == 0) return 0; HashSet<string> all = new HashSet<string>(x); all.UnionWith(y); x.IntersectWith(y); return (double)x.Count / all.Count; }
         /// Positions of the texts that have to do with the question, the best first.

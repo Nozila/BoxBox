@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Where a phone receives notices even with the panel closed. Url, Key and Auth come from its browser; Pen signs, and only this phone and this computer have it.
     public sealed class Bell { public string Url { get; set; } public string Key { get; set; } public string Auth { get; set; } public string Pen { get; set; } }

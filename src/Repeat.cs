@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The agent inside a game: shown once, repeats when asked. Only with the promise of the user for that game, never where there
     /// is an anti-cheat, and any key stops it.

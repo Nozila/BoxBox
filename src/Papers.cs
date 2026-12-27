@@ -13,7 +13,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Xml;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The files and pictures of the user: reads them on this computer, with what Windows already has, and writes new ones. Never changes or replaces a file that exists.
     static class Papers
@@ -24,7 +24,7 @@ namespace Cerne
         public static bool Video(string path) { return Talk.In(Kind(path), Film.Kinds); }
         public static bool Takes(string path) { return Picture(path) || Video(path) || Talk.In(Kind(path), Texts); }
         internal const string No = "Leio texto, Word, Excel, PowerPoint, PDF, imagens e vídeos.";
-        internal static string Temp { get { string s = Path.Combine(Path.GetTempPath(), "cerne-anexos"); Directory.CreateDirectory(s); return s; } }
+        internal static string Temp { get { string s = Path.Combine(Path.GetTempPath(), "boxbox-anexos"); Directory.CreateDirectory(s); return s; } }
 
         // ---- reading
         /// What is written in a file. Throws what opening a file throws.

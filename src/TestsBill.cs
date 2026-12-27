@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The running tab of the AI and the way of speaking.
     static partial class Tests
     {
         static void Bill_()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<string, string, int, string> real = Ai.Send; DateTime now = new DateTime(2026, 12, 26, 15, 0, 0); try
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<string, string, int, string> real = Ai.Send; DateTime now = new DateTime(2026, 12, 26, 15, 0, 0); try
             {
                 Bill.Clock = delegate { return now; }; Ai.Use(dir); Check("sem uso, diz que não houve", Brain.Answer("quanto usei de ia hoje?", new Diary(), At(now)).Text.StartsWith("Hoje não houve consulta à IA.")); Ai.Fake = "x"; int asked = 0; string sent = null; Ai.Send = delegate(string url, string body, int ms) { asked++; sent = body; if (body.Contains("gemini-helium")) throw new AiError(503); return "{\"steps\":[{\"type\":\"model_output\",\"content\":[{\"type\":\"text\",\"text\":\"Oi.\"}]}],\"usage\":{\"total_input_tokens\":1200,\"total_output_tokens\":30,\"total_thought_tokens\":70,\"total_tokens\":1300}}"; };
                 Diary d = new Diary(); Ai.Ask("me conta algo", d, null, At(now)); Used u = Bill.Now.Today(true); Check("conta os tokens que o Google informou: " + Bill.Tell(u), u.Calls == 1 && u.Fails == 1 && u.In == 1200 && u.Out == 100); Check("sem jeito escolhido, natural e direto", sent.Contains("natural, caloroso e direto") && sent.Contains("60 palavras")); Check("a falha fica no modelo que falhou", Bill.Now.Models(30).Exists(delegate(Used x) { return x.Model == "gemini-helium" && x.Calls == 0 && x.Fails == 1; }));
@@ -22,7 +22,7 @@ namespace Cerne
                 }
                 now = now.AddDays(120); Bill.Free(); Check("depois de 90 dias some", Bill.Now.List.Count == 1); File.WriteAllText(Path.Combine(dir, Bill.Name), "{quebrado"); Check("arquivo quebrado não derruba", Bill.Now.List != null); string text = File.ReadAllText(Path.Combine(dir, Bill.Name)); Check("nada do que foi perguntado fica no registro", !text.Contains("me conta")); Check("números", Bill.Big(999) == "999" && Bill.Big(1250) == "1,3 mil" && Bill.Big(48000) == "48 mil" && Bill.Big(1000000) == "1 milhão" && Bill.Big(2400000) == "2,4 milhões");
             }
-            finally { Bill.Clock = delegate { return DateTime.Now; }; Ai.Send = real; Ai.Fake = null; Other.Fake = null; Ai.Use(Path.Combine(Path.GetTempPath(), "cerne-nada")); Wipe(dir); }
+            finally { Bill.Clock = delegate { return DateTime.Now; }; Ai.Send = real; Ai.Fake = null; Other.Fake = null; Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); Wipe(dir); }
         }
     }
 }

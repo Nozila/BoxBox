@@ -9,7 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Press = System.Windows.Input.Key;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The window, fifth part: putting together the monitors that appear over the game, looking at the real thing while it changes.
     sealed partial class Ui

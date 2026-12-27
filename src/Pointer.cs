@@ -9,7 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The mouse of the agent: a window of its own that no click ever reaches, so the mouse of the user stays theirs. It only
     /// spends anything while it moves; parked, it is a still picture.

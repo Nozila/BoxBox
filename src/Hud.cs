@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// How the monitors over the game look and behave. Everything here is the user's choice.
     public sealed class Hud

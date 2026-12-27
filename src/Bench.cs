@@ -5,12 +5,12 @@ using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The time of every single frame, handed from the elevated helper to the ordinary side. Slot 0 counts, the rest is a circle.
     public sealed class FrameRing : IDisposable
     {
-        public const string Channel = "Cerne.Frames"; const int Room = 8192; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view;
+        public const string Channel = "BoxBox.Frames"; const int Room = 8192; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view;
         public FrameRing(string name, bool create) { map = create ? MemoryMappedFile.CreateOrOpen(name, 4 + Room * 4) : MemoryMappedFile.OpenExisting(name); view = map.CreateViewAccessor(0, 4 + Room * 4); }
         public int Count { get { return view.ReadInt32(0); } }
         public void Push(double ms) { int n = Count; view.Write(4 + (n & Room - 1) * 4, (int)(ms * 1000)); System.Threading.Thread.MemoryBarrier(); view.Write(0, n + 1); }

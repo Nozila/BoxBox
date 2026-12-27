@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     static partial class Tests
     {
@@ -13,7 +13,7 @@ namespace Cerne
         /// Actions taught in a game: the anti-cheat, what is kept, and that it stops. No key is ever sent from here.
         static void Moves_()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
             {
                 Func<string, string, string, string> game = delegate(string name, string exe, string mark) { string root = Path.Combine(dir, "common\\" + name), e = Path.Combine(root, exe); Directory.CreateDirectory(Path.GetDirectoryName(e)); File.WriteAllText(e, ""); if (mark != null) { string m = Path.Combine(root, mark); Directory.CreateDirectory(Path.GetDirectoryName(m)); File.WriteAllText(m, ""); } return e; };
                 string free = game("Livre", @"bin\x64\livre.exe", null), eac = game("Um", @"bin\um.exe", @"EasyAntiCheat\a.dll"), be = game("Dois", "dois.exe", @"x\BattlEye\BEService_x64.exe"), ea = game("Tres", "tres.exe", "EAAntiCheat.GameServiceLauncher.exe"); Shield.Forget();

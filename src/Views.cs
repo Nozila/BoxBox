@@ -7,7 +7,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace Cerne
+namespace BoxBox
 {
     /// How long each frame took over the last minutes. A smooth game is a flat line; every stutter is a spike.
     public sealed class Trace : FrameworkElement
@@ -71,14 +71,14 @@ namespace Cerne
         public static long Stamp(string folder) { long t = 0; foreach (string f in Files) { string p = Path.Combine(folder, f); if (File.Exists(p)) t = t * 31 + File.GetLastWriteTimeUtc(p).Ticks; } string tests = Path.Combine(folder, "testes"); if (Directory.Exists(tests)) t = t * 31 + Directory.GetLastWriteTimeUtc(tests).Ticks; return t; }
         public static Book Open(string folder)
         {
-            Book b = new Book(); b.Failures = Cerne.Failures.Load(Path.Combine(folder, Files[0])); b.Sessions = Session.Load(Path.Combine(folder, Files[1])); b.Games = Shelf.Read(Path.Combine(folder, Files[2])); b.Learned = Learner.Load(Path.Combine(folder, Files[3])); b.Changes = Cerne.Changes.Load(Path.Combine(folder, Files[4])); b.Usage = Cerne.Usage.Load(Path.Combine(folder, Files[5])); b.Forecast = Cerne.Forecast.Load(Path.Combine(folder, Files[6]));
+            Book b = new Book(); b.Failures = BoxBox.Failures.Load(Path.Combine(folder, Files[0])); b.Sessions = Session.Load(Path.Combine(folder, Files[1])); b.Games = Shelf.Read(Path.Combine(folder, Files[2])); b.Learned = Learner.Load(Path.Combine(folder, Files[3])); b.Changes = BoxBox.Changes.Load(Path.Combine(folder, Files[4])); b.Usage = BoxBox.Usage.Load(Path.Combine(folder, Files[5])); b.Forecast = BoxBox.Forecast.Load(Path.Combine(folder, Files[6]));
             b.Tests = Test.Load(Path.Combine(folder, "testes")); string past = Path.Combine(folder, "historico"); if (Directory.Exists(past)) { List<string> all = new List<string>(Directory.GetFiles(past, "*.csv")); all.Sort(StringComparer.OrdinalIgnoreCase); all.Reverse(); foreach (string f in all) { DateTime t; string k; if (!Recorder.Split(f, out t, out k)) continue; List<Moment> m; if (!b.Moments.TryGetValue(k, out m)) b.Moments[k] = m = new List<Moment>(); if (m.Count > 15000) continue; string name = Path.GetFileName(f); Session s = b.Sessions.Find(delegate(Session x) { return x.File == name; }); List<Moment> one = Recorder.Read(f); m.InsertRange(0, one); List<List<Moment>> of; if (!b.Played.TryGetValue(k, out of)) { b.Played[k] = of = new List<List<Moment>>(); b.Part[k] = s == null ? null : s.Part; } if (s == null || s.Part == b.Part[k]) of.Add(one); if (s != null) Analyst.Recount(s, one); // the campaign and the online part are different programs with different settings: only the last one played is studied
                     } }
-            foreach (string k in b.Games.Keys) { GameInfo g = b.Games[k]; string part; if (g == null || g.Path == null) continue; b.Part.TryGetValue(k, out part); GameFile f = GameFile.Read(g.Path, part); if (f != null) b.Options[k] = f; int[] screen = Modes.Now(); Option size = f == null ? null : f.Get("res"); if (size != null) { string[] wh = size.Now.Split(' '); screen = new int[] { int.Parse(wh[0]), int.Parse(wh[2]) }; } Advice a = Cerne.Advice.For(g.Path, screen[0], screen[1]); if (a != null) b.Advice[k] = a; if (!b.Played.ContainsKey(k)) continue; Dictionary<uint, uint> d = DriverProfile.Read(g.Path); uint v; if (d != null && d.TryGetValue(DriverProfile.Limit, out v)) b.Limits[k] = (int)v; }
+            foreach (string k in b.Games.Keys) { GameInfo g = b.Games[k]; string part; if (g == null || g.Path == null) continue; b.Part.TryGetValue(k, out part); GameFile f = GameFile.Read(g.Path, part); if (f != null) b.Options[k] = f; int[] screen = Modes.Now(); Option size = f == null ? null : f.Get("res"); if (size != null) { string[] wh = size.Now.Split(' '); screen = new int[] { int.Parse(wh[0]), int.Parse(wh[2]) }; } Advice a = BoxBox.Advice.For(g.Path, screen[0], screen[1]); if (a != null) b.Advice[k] = a; if (!b.Played.ContainsKey(k)) continue; Dictionary<uint, uint> d = DriverProfile.Read(g.Path); uint v; if (d != null && d.TryGetValue(DriverProfile.Limit, out v)) b.Limits[k] = (int)v; }
             b.Facts.Hz = Watcher.Fastest(); b.Facts.VideoTotal = Checkup.VideoMemory();
             b.Think(DateTime.Now); return b;
         }
-        public void Think(DateTime now) { Insights = Cerne.Insights.Find(Failures, Sessions, Moments, Learned, Games, now); Diagnosis = Cerne.Diagnosis.Make(Failures, Usage.With(Sessions), Changes, now); Report(null); }
+        public void Think(DateTime now) { Insights = BoxBox.Insights.Find(Failures, Sessions, Moments, Learned, Games, now); Diagnosis = BoxBox.Diagnosis.Make(Failures, Usage.With(Sessions), Changes, now); Report(null); }
         /// goals: what the player asked for in each game, may be null.
         public void Report(Func<string, int> goals)
         {

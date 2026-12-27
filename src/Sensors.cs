@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Reads only what the active effect needs. Nothing here is stored or leaves the process.
     public sealed class Sensors

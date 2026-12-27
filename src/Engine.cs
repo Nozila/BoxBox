@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     public struct Rgb
     {
@@ -321,7 +321,7 @@ namespace Cerne
             if (Games == null) Games = new List<string>();
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);
-            if (Agent == null) Agent = new AgentSetup(); Agent.Repair(); if (Areas != null) { Areas.RemoveAll(delegate(string a) { return Cerne.Area.Get(a) == null; }); Areas = new List<string>(new HashSet<string>(Areas)); if (Areas.Count == 0 || Areas.Count == Cerne.Area.All.Length) Areas = null; }
+            if (Agent == null) Agent = new AgentSetup(); Agent.Repair(); if (Areas != null) { Areas.RemoveAll(delegate(string a) { return BoxBox.Area.Get(a) == null; }); Areas = new List<string>(new HashSet<string>(Areas)); if (Areas.Count == 0 || Areas.Count == BoxBox.Area.All.Length) Areas = null; }
             if (Refused == null) Refused = new List<string>(); if (Ceiling < 90 || Ceiling > 97) Ceiling = 95;
             if (PowerMode < -1 || PowerMode > 3) PowerMode = -1;
             if (FanMode < 0 || FanMode > 2) FanMode = 0; if (Charge != 0 && Charge != 60 && Charge != 70 && Charge != 80 && Charge != 90) Charge = -1;
@@ -329,12 +329,12 @@ namespace Cerne
             {
                 // Before, each program had its own entry and ThrottleStop did the job of the thermostat.
                 Layout = 3; StartTs = false; List<string> old = new List<string>(); foreach (string k in Profiles.Keys) if (k.EndsWith(".exe")) old.Add(k);
-                foreach (string k in old) { GameProfile g = Profiles[k]; Profiles.Remove(k); string key = Cerne.Library.Slug(g.Name); if (!Profiles.ContainsKey(key)) Profiles[key] = g; }
+                foreach (string k in old) { GameProfile g = Profiles[k]; Profiles.Remove(k); string key = BoxBox.Library.Slug(g.Name); if (!Profiles.ContainsKey(key)) Profiles[key] = g; }
             }
             GpuBad = Math.Max(0, GpuBad); GpuOffset = GpuLimits.Offset(GpuBad > 0 ? Math.Min(GpuOffset, Math.Max(0, GpuBad - 30)) : GpuOffset);
-            if (Overlay < 0 || Overlay > Cerne.Hud.Own) Overlay = 0; if (Corner < 0 || Corner > 3) Corner = 0; if (Hud == null) { Hud = new Hud(); Hud.X = Corner % 2 * 100; Hud.Y = Corner / 2 * 100; } Hud.Repair(); if (TestSeconds != 30 && TestSeconds != 120) TestSeconds = 60;
+            if (Overlay < 0 || Overlay > BoxBox.Hud.Own) Overlay = 0; if (Corner < 0 || Corner > 3) Corner = 0; if (Hud == null) { Hud = new Hud(); Hud.X = Corner % 2 * 100; Hud.Y = Corner / 2 * 100; } Hud.Repair(); if (TestSeconds != 30 && TestSeconds != 120) TestSeconds = 60;
             if (Layout < 4) { Layout = 4; if (Shape == "arco") Shape = ""; if (Palette == "lima") Palette = ""; } // the old mark was written here even for who never chose it; whoever wants it back can still pick it
-            Palette = Cerne.Palette.Get(Palette).Id; Shape = Form.Get(Shape).Id;
+            Palette = BoxBox.Palette.Get(Palette).Id; Shape = Form.Get(Shape).Id;
             Effect = EffectInfo.Get(Effect).Id;
             Fps = Fps <= 8 ? 8 : (Fps <= 20 ? 15 : 30);
             IdleMinutes = Math.Max(0, IdleMinutes);

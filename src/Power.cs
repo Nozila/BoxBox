@@ -4,7 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     public interface IClockLimit { bool Set(int mhz); void Restore(); }
 

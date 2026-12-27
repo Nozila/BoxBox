@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cerne
+namespace BoxBox
 {
     public enum Mood { Calm, Asleep, Focus, Hot, Startled, Hurt, Happy, Thinking, Listening, Better, Record } // Better and Record only after a measurement says so, or a task that ended well
 

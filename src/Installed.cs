@@ -10,7 +10,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using Microsoft.Win32;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Games that are on the disks but were never opened with this program running. Each store is asked in its own way, and only by reading.
     public static class Installed

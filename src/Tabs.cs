@@ -8,7 +8,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The window, the way around it: a tab for each part in use, the pages of the chosen one under it, and the pages that only
     /// exist because of them: the day, the agent and the parts themselves.

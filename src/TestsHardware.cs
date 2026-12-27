@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cerne
+namespace BoxBox
 {
     static partial class Tests
     {

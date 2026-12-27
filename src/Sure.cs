@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Keeps the conversation true: "did you write it down?" is answered from the list, "today, actually" changes what was
     /// just marked, and an answer of the AI that says it did something is only shown when something was really done.

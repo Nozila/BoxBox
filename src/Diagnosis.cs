@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The first lines of a crash dump: which program and which error. Some games catch their own crashes and Windows
     /// never hears of them, so this file is the only trace. Nothing else in it is read.
@@ -39,7 +39,7 @@ namespace Cerne
     /// One day with the graphics chip working hard.
     public sealed class Day { public double Seconds { get; set; } public double Warm { get; set; } public double Hot { get; set; } public int Top { get; set; } public double Heat { get; set; } public double Clock { get; set; } } // Heat and Clock: °C and MHz times seconds
 
-    /// Hours of play per day. What came before Cerne is taken from the logs ThrottleStop wrote every second.
+    /// Hours of play per day. What came before Box Box is taken from the logs ThrottleStop wrote every second.
     public sealed class Usage
     {
         public const int Limit = 82, Danger = 87; // °C where NVIDIA's own margin reaches 0 and the shutdown mark on this chip
@@ -76,7 +76,7 @@ namespace Cerne
             found = new Reading(); foreach (string dir in logs) try { string f = Path.Combine(dir, when.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".txt"); if (!File.Exists(f)) continue; Reading r; foreach (string line in Lines(f)) if (Row(line, out r)) { if (r.Time > when) break; if (r.Mhz > 0) found = r; } } catch (IOException) { } catch (UnauthorizedAccessException) { }
             return found.Time != DateTime.MinValue && (when - found.Time).TotalMinutes <= 3;
         }
-        /// Adds the matches Cerne recorded. The same hour may be in both places, so the larger number counts.
+        /// Adds the matches BoxBox recorded. The same hour may be in both places, so the larger number counts.
         public Dictionary<string, Day> With(List<Session> sessions)
         {
             Dictionary<string, Day> own = new Dictionary<string, Day>(), all = new Dictionary<string, Day>(Days); foreach (Session s in sessions) { DateTime t = Store.Time(s.When); if (t == DateTime.MinValue) continue; string k = t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); Day d; if (!own.TryGetValue(k, out d)) own[k] = d = new Day(); d.Seconds += s.Seconds; d.Warm += s.Warm; d.Hot += s.Hot; if (s.GpuTemp > 0 && s.GpuMhz > 0) { d.Heat += s.GpuTemp * s.Seconds; d.Clock += s.GpuMhz * s.Seconds; } }

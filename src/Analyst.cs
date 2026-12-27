@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// One conclusion, with the numbers behind it, how sure it is and what can be done about it.
     public sealed class Finding { public string Id, Kind, Title, Text, Proof, Sure, Label, Act, Game; public double Weight; } // Sure: Medido or Estimativa; Kind: bad, warn, good, info

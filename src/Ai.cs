@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Code: the HTTP answer, 0 for no connection, -1 for no key, -2 for an answer that makes no sense, -3 for too slow.
     public sealed class AiError : Exception
@@ -41,6 +41,8 @@ namespace Cerne
         internal static string Lend() { string k = Key(); return string.IsNullOrEmpty(k) ? null : k; }
         public static bool Google { get { return !string.IsNullOrEmpty(Key()); } }
         /// Empty erases it. False when the disk refused.
+        /// The one in use understands pictures. A model of this computer may only read text.
+        internal static bool Sees { get { Thinker c = Thinker.Now; if (c.Use != Motor.Id) return true; Gguf g = Gguf.Get(c.Model(Motor.Id)); return g != null && g.Sees; } }
         public static bool Keep(string value) { try { value = (value ?? "").Trim(); key = null; if (value == "") { File.Delete(file); return true; } File.WriteAllBytes(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
         /// null when the key works; otherwise what went wrong.
         public static string Test() { try { Text(Quick, "Responda apenas: ok", "ping", null, 200, 12000); return null; } catch (AiError e) { return e.Say; } }

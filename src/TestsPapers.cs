@@ -6,14 +6,14 @@ using System.IO.Compression;
 using System.Text;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Documents and pictures: what is written can be read back, and what is broken says so.
     static partial class Tests
     {
         static void Papers_()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Mail mail = null; try
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Mail mail = null; try
             {
                 Ai.Use(dir); Papers.Fake = dir; string text = "# Orçamento da viagem\nResumo com **negrito**, acentuação e símbolos < & >.\n## Itens\n- Hotel por três noites\n- Passagem de ônibus", got, p = Papers.Make("docx", "Viagem: \"Ouro/Preto\"?", text); Check("nome sem o que o Windows não aceita: " + Path.GetFileName(p), Path.GetFileName(p) == "Viagem Ouro Preto.docx"); got = Papers.Read(p, 5000); Check("Word volta igual", got.Contains("Orçamento da viagem\n") && got.Contains("Resumo com negrito, acentuação e símbolos < & >.") && got.Contains("Hotel por três noites")); byte[] first = File.ReadAllBytes(p); string q = Papers.Make("docx", "Viagem Ouro Preto.docx", "outro"); Check("não passa por cima do que existe", Path.GetFileName(q) == "Viagem Ouro Preto (2).docx" && Same_(first, File.ReadAllBytes(p)));
                 p = Papers.Make("excel", "Gastos", "Dia;Item;Valor;Parte\n03/12/2026;Café;R$ 1.234,50;12%\n04/12/2026;007;-8,5;0,5\n"); got = Papers.Read(p, 5000); Check("Excel com data, dinheiro, conta e zero à esquerda: " + got.Replace('\n', '/'), got.Contains("Dia | Item | Valor | Parte\n03/12/2026 | Café | 1234,5 | 0,12\n04/12/2026 | 007 | -8,5 | 0,5")); List<string[]> rows = Papers.Rows("| A | B |\n|---|---|\n| 1 | 2 |"); Check("aceita tabela com barras", rows.Count == 2 && rows[1][1] == "2");
@@ -30,12 +30,12 @@ namespace Cerne
                 }
                 Diary e = new Diary(); a = At(DateTime.Now); r = Brain.Answer("cria uma imagem de um farol à noite", e, a); Check("sem chave do Google, diz por que não cria: " + r.Text, r.Later == null && e.Draw == null && r.Text.Contains("cobra")); File.WriteAllBytes(Path.Combine(dir, "x"), new byte[0]); e.Draw = Store.Stamp(a.Now) + "|um farol"; r = Brain.Answer("não", e, a); Check("não é não", e.Draw == null && r.Later == null); r = Brain.Answer("pode criar", e, a); Check("sem pedido, não cria", r.Later == null);
             }
-            finally { Other.Fake = null; Papers.Fake = null; Papers.Forget(); if (mail != null) mail.Dispose(); Ai.Use(Path.Combine(Path.GetTempPath(), "cerne-nada")); for (int i = 0; i < 20; i++) try { Directory.Delete(dir, true); break; } catch (IOException) { Thread.Sleep(50); } }
+            finally { Other.Fake = null; Papers.Fake = null; Papers.Forget(); if (mail != null) mail.Dispose(); Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); for (int i = 0; i < 20; i++) try { Directory.Delete(dir, true); break; } catch (IOException) { Thread.Sleep(50); } }
         }
         /// Presentations and videos: the same slides in both, nothing out of the page, and a video that can be watched back.
         static void Slides_()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
             {
                 Papers.Fake = dir; string text = "cor: #FFE600\n# Título < & > da capa\nUma linha\nnota: Olá\n## Uma ideia\nSó uma frase curta.\n## Itens\n- Um\n- Dois com **negrito**\n## Pares\n- Nome: ana\n- Lugar: Recife\n## Contas\n> 42% | do total\n> R$ 9 | por dia\n## Barras\nbarra: Jan; 1.200\nbarra: Fev; 850,5\n## Tabela\n| A | B |\n|---|---|\n| 1 | dois |\nnota: Fim da\nhistória"; Deck d = Deck.Parse(text); List<string> kinds = new List<string>(); foreach (Deck.Slide s in d.Slides) { Item_ last = s.Drawn.FindLast(delegate(Item_ i) { return i.Role != "number"; }); kinds.Add(last.What); } Check("cada jeito de escrever vira o slide certo: " + string.Join(" ", kinds.ToArray()), string.Join(" ", kinds.ToArray()) == "text text list grid text bars grid" && d.Slides[5].Bars[0].Value == 1200 && d.Slides[5].Bars[1].Value == 850.5 && d.Slides[6].Note == "Fim da história" && d.Slides[0].Note == "Olá");
                 StringBuilder big = new StringBuilder("# Capa com um título muito comprido que precisa caber em mais de uma linha sem sair da página nem cobrir o resto\n## Lista enorme\n"); for (int i = 0; i < 30; i++) big.Append("- Item " + i + " com um texto comprido o bastante para ocupar mais de uma linha inteira do slide e ainda continuar na de baixo\n"); big.Append("## Tabela enorme\n| Nome | Explicação | Valor |\n"); for (int i = 0; i < 40; i++) big.Append("| Linha " + i + " | Um texto de tamanho médio para a coluna do meio | " + i * 1000 + " |\n"); big.Append("## " + new string('x', 200) + "\n> 1 | " + new string('y', 300) + "\n## Pares\n"); for (int i = 0; i < 25; i++) big.Append("- Nome " + i + ": explicação deste nome\n");

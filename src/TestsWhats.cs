@@ -5,24 +5,24 @@ using System.IO.Pipes;
 using System.Text;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     static partial class Tests
     {
         /// By hand, part 14: brings the real pieces to a temporary folder and gets a code from WhatsApp, without connecting any account.
         static void WhatsReal()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()), home = Bridge.Home; Directory.CreateDirectory(dir); try
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()), home = Bridge.Home; Directory.CreateDirectory(dir); try
             {
                 Bridge.Home = Path.Combine(dir, "whatsapp"); List<string> steps = new List<string>(); System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); string bad = Bridge.Get(delegate(string s) { steps.Add(s); }, delegate { return false; }); Check("baixa e confere: " + (bad ?? "ok") + ", " + steps.Count + " passos, " + (int)t.Elapsed.TotalSeconds + " s", bad == null && Bridge.Ready); if (bad != null) return; long size = 0; foreach (string f in Directory.GetFiles(Bridge.Home, "*", SearchOption.AllDirectories)) size += new FileInfo(f).Length; Check("ocupa " + size / 1048576 + " MB", size < 260L << 20);
-                using (Leash l = new Leash()) { string key = Bridge.Key(); Ends e = Bridge.Open(l); byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(Ai.Map("key", key, "dir", Bridge.Seat(key))) + "\n"); e.To.Write(b, 0, b.Length); e.To.Flush(); string line = e.From.ReadLine(), qr = line == null ? null : Ai.Get(Ai.Js().DeserializeObject(line), "qr") as string; bool[,] m = qr == null ? null : Qr.Make(qr); Check("o WhatsApp mandou um código que cabe no desenho (" + (qr == null ? line : qr.Length + " letras") + ")", m != null); e.To.Close(); Check("fecha sozinha", e.Wait(5000)); string sample = Environment.GetEnvironmentVariable("CERNE_TESTE_QR"); if (sample != null) { StringBuilder p = new StringBuilder(); foreach (string s in new string[] { qr, new string('b', 240), new string('c', 331) }) { bool[,] q = Qr.Make(s); int n = q.GetLength(0); p.Append(s).Append('\n'); for (int y = 0; y < n; y++) { for (int x = 0; x < n; x++) p.Append(q[x, y] ? '1' : '0'); p.Append(' '); } p.Append('\n'); } File.WriteAllText(sample, p.ToString()); } }
+                using (Leash l = new Leash()) { string key = Bridge.Key(); Ends e = Bridge.Open(l); byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(Ai.Map("key", key, "dir", Bridge.Seat(key))) + "\n"); e.To.Write(b, 0, b.Length); e.To.Flush(); string line = e.From.ReadLine(), qr = line == null ? null : Ai.Get(Ai.Js().DeserializeObject(line), "qr") as string; bool[,] m = qr == null ? null : Qr.Make(qr); Check("o WhatsApp mandou um código que cabe no desenho (" + (qr == null ? line : qr.Length + " letras") + ")", m != null); e.To.Close(); Check("fecha sozinha", e.Wait(5000)); string sample = Environment.GetEnvironmentVariable("BOXBOX_TESTE_QR"); if (sample != null) { StringBuilder p = new StringBuilder(); foreach (string s in new string[] { qr, new string('b', 240), new string('c', 331) }) { bool[,] q = Qr.Make(s); int n = q.GetLength(0); p.Append(s).Append('\n'); for (int y = 0; y < n; y++) { for (int x = 0; x < n; x++) p.Append(q[x, y] ? '1' : '0'); p.Append(' '); } p.Append('\n'); } File.WriteAllText(sample, p.ToString()); } }
             }
             finally { Bridge.Home = home; for (int i = 0; i < 40; i++) try { Directory.Delete(dir, true); break; } catch (IOException) { Thread.Sleep(50); } catch (UnauthorizedAccessException) { Thread.Sleep(50); } }
         }
         /// WhatsApp, with a bridge of make-believe: nothing is downloaded and nobody is called.
         static void Whats()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()), home = Bridge.Home; Directory.CreateDirectory(dir); Mail mail = null; Func<Leash, Ends> was = Bridge.Open; try
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()), home = Bridge.Home; Directory.CreateDirectory(dir); Mail mail = null; Func<Leash, Ends> was = Bridge.Open; try
             {
                 Ai.Use(dir); Bridge.Home = Path.Combine(dir, "whatsapp"); Check("WhatsApp: as peças ainda não estão aqui, e cada parte da lista tem impressão digital", !Bridge.Ready && Bridge.Node.Url.StartsWith("https://nodejs.org/")); object all = Ai.Get(Ai.Js().DeserializeObject(Encoding.UTF8.GetString(Bridge.Piece("package-lock.json"))), "packages"); int n = 0; bool good = true; foreach (KeyValuePair<string, object> x in (Dictionary<string, object>)all) if (x.Key != "") { n++; good &= (Ai.Get(x.Value, "resolved") as string ?? "").StartsWith("https://registry.npmjs.org/") && (Ai.Get(x.Value, "integrity") as string ?? "").StartsWith("sha512-"); } Check("todas vêm do registro oficial, com sha512 (" + n + ")", good && n > 20);
                 string file = Path.Combine(dir, Diary.Name); Func<Around> near = delegate { Around a = new Around(); a.Read = delegate { return Diary.Load(file); }; a.Edit = delegate(Action<Diary> c) { bool ok; Diary.Edit(file, c, out ok); }; return a; }; mail = new Mail(near, delegate { return true; }, delegate { return false; }); List<object> heard = new List<object>(); int opened = 0, refuse = 0; bool offline = false; TextWriter up = null; ManualResetEvent ended = null;

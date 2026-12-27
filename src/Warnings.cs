@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Something wrong that is true right now, with what to do about it.
     public sealed class Warn { public string Id { get; set; } public int Kind { get; set; } public string Title { get; set; } public string Text { get; set; } public string Fix { get; set; } public string Since { get; set; } }
@@ -32,7 +32,7 @@ namespace Cerne
         public static Ledger Read(string folder) { try { return Load(Path.Combine(folder, Name)); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
         public static Ledger Edit(string folder, Action<Ledger> change)
         {
-            string file = Path.Combine(folder, Name); using (Mutex m = new Mutex(false, "Cerne.Avisos")) { try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Ledger l = Load(file); change(l); if (l.Dirty) { if (l.List.Count > Most) l.List.RemoveRange(0, l.List.Count - Most); Store.Write(file, new JavaScriptSerializer().Serialize(l)); l.Dirty = false; } return l; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } finally { m.ReleaseMutex(); } }
+            string file = Path.Combine(folder, Name); using (Mutex m = new Mutex(false, "BoxBox.Avisos")) { try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Ledger l = Load(file); change(l); if (l.Dirty) { if (l.List.Count > Most) l.List.RemoveRange(0, l.List.Count - Most); Store.Write(file, new JavaScriptSerializer().Serialize(l)); l.Dirty = false; } return l; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } finally { m.ReleaseMutex(); } }
         }
         Seen Going(string id, string key) { return List.FindLast(delegate(Seen s) { return s.Open && s.Id == id && s.Key == key; }); }
 

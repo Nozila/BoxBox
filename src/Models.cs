@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Somebody who makes the AI. Gemini is spoken to in its own form; everyone else in the form that OpenAI started and the
     /// others copied, which is also the one of the programs that run a model on this computer.

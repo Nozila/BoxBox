@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What is in force right now, in words short enough for the taskbar. The window shows the same list.
     public sealed class Active

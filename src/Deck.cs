@@ -10,7 +10,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Something on a slide, on a sheet of 1920 by 1080. The same list draws the PowerPoint file and the frames of the video, so both are always alike.
     /// What: "box", "round" (a circle), "text", "list", "grid", "bars", "picture". Beat: the order in which it comes in, in the video.

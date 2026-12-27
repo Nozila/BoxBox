@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What the assistant answers, and what has to happen because of it.
     public sealed class Reply
@@ -39,15 +39,21 @@ namespace Cerne
 
         public static Reply Answer(string text, Diary d, Around a)
         {
-            if (a.Files.Count > 0) return Papers.Answer((text ?? "").Trim(), d, a); text = (text ?? "").Trim(); bool paper = text.IndexOf('\n') >= 0; if (text.Length > (paper ? 8000 : 600)) text = text.Substring(0, paper ? 8000 : 600); text = Regex.Replace(text, @"^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?(?:cerne\b(?! d[aoe]s? )|box,? ?box\b)[ ,:!]*", "", RegexOptions.IgnoreCase); if (text == "") return new Reply("Oi. O que você precisa?");
+            if (a.Files.Count > 0) return Papers.Answer((text ?? "").Trim(), d, a); text = (text ?? "").Trim(); bool paper = text.IndexOf('\n') >= 0; if (text.Length > (paper ? 8000 : 600)) text = text.Substring(0, paper ? 8000 : 600); text = Regex.Replace(text, @"^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?(?:box,? ?box\b)[ ,:!]*", "", RegexOptions.IgnoreCase); if (text == "") return new Reply("Oi. O que você precisa?");
             if (Reach.Enough(text) && Reach.Busy) { Reach.Stop(); return new Reply("Parei."); }
-            Reply r = Plugs.Answer(text, d, a) ?? Term.Typed(text, d, a) ?? Papers.Draw(text, d, a) ?? (Ai.Ready && a.Read != null && Double(text) ? null : Fixed(text, d, a)) ?? Doing(text, a) ?? Free(text, d, a); if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial, em Ajustes, Voz e IA, eu respondo perguntas livres."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
+            Reply r = Plugs.Answer(text, d, a) ?? Term.Typed(text, d, a) ?? Papers.Draw(text, d, a) ?? (Ai.Ready && a.Read != null && Double(text) ? null : Fixed(text, d, a)) ?? Doing(text, d, a) ?? Free(text, d, a); if (r == null) { r = new Reply("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial, em Ajustes, Voz e IA, eu respondo perguntas livres."); r.Lost = true; r.Mood = Mood.Thinking; } return r;
         }
         static Reply Fixed(string text, Diary d, Around a) { Reply r = Rules(text, d, a); if (r != null && r.Later == null && r.Act == null) Bill.Free(); return r; }
         /// Something to be done on the screen goes to the agent. Without a key, only what it knows how to do by itself.
-        static Reply Doing(string text, Around a)
+        static Reply Doing(string text, Diary d, Around a)
         {
-            if (!a.Config.Has("agent") || Papers.Wanted(text) && Ai.Ready) return null; string lesson; if (Lesson.Wanted(text, out lesson)) { Reply l = new Reply("Estou vendo. Faça do seu jeito e clique em Terminei."); l.Act = text; return l; } if (Guide.Wanted(text)) { Reply g = new Reply("Vou mostrando na tela. É você quem clica."); g.Act = text; return g; } Tape play = Plays.Known(text, a.Stats.Key); if (play != null) { if (a.Stats.Game == null || a.Stats.Key != play.Key) return new Reply("Isso eu aprendi em " + play.Game + ". Abra o jogo e peça de novo."); Reply t = new Reply("Repetindo em " + play.Game + ". Qualquer tecla para."); t.Act = text; return t; } bool sure = Lesson.Knows(text) || Reflex.Plan(text) != null; if (!sure && !(Reflex.Acts(text) && Ai.Ready)) return null; Reply r = new Reply("Fazendo. Para interromper, use o botão Parar na tela."); r.Act = text; r.Mood = Mood.Thinking; return r;
+            if (!a.Config.Has("agent") || Papers.Wanted(text) && Ai.Ready) return null; text = Again(text, d, a) ?? text; string lesson; if (Lesson.Wanted(text, out lesson)) { Reply l = new Reply("Estou vendo. Faça do seu jeito e clique em Terminei."); l.Act = text; return l; } if (Guide.Wanted(text)) { Reply g = new Reply("Vou mostrando na tela. É você quem clica."); g.Act = text; return g; } Tape play = Plays.Known(text, a.Stats.Key); if (play != null) { if (a.Stats.Game == null || a.Stats.Key != play.Key) return new Reply("Isso eu aprendi em " + play.Game + ". Abra o jogo e peça de novo."); Reply t = new Reply("Repetindo em " + play.Game + ". Qualquer tecla para."); t.Act = text; return t; } bool sure = Lesson.Knows(text) || Reflex.Plan(text) != null; if (!sure && !(Reflex.Acts(text) && Ai.Ready)) return null; Reply r = new Reply("Fazendo. Para interromper, use o botão Parar na tela."); r.Act = text; r.Mood = Mood.Thinking; return r;
+        }
+        /// "eu já tenho a Steam instalada": the answer to a request that went looking for it somewhere else. The request itself, to be done again.
+        internal static string Again(string text, Diary d, Around a)
+        {
+            Match m = Regex.Match(Talk.Plain(text).Trim().TrimEnd('.', '!'), @"^(?:(?:mas|nao|ue|po|cara)[, ]+)*(?:eu )?(?:ja )?(?:tenho|esta|ta) (?:ja )?(.+?) (?:ja )?(?:instalad[oa]|baixad[oa])(?: .*)?$|^(?:(?:mas|nao)[, ]+)*(?:o |a )?(.+?) (?:ja )?(?:esta|ta) (?:ja )?instalad[oa](?: .*)?$"); if (!m.Success) return null; string app = Apps.Bare(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value); if (Apps.Find(app) == null) return null;
+            for (int i = d.Talk.Count - 1; i >= 0 && (a.Now - Store.Time(d.Talk[i].Time)).TotalMinutes < 10; i--) if (d.Talk[i].Mine && d.Talk[i].Text != text && Talk.Plain(d.Talk[i].Text).Contains(app) && Reflex.Acts(d.Talk[i].Text)) return d.Talk[i].Text; return "abre " + app;
         }
         /// The fixed rules, in the order that decides between two readings of the same sentence. null when none of them applies.
         public static Reply Rules(string text, Diary d, Around a)

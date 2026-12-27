@@ -5,7 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Shapes;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Everything that is wrong now, what to do about each thing, and what is already behind.
     sealed partial class Ui

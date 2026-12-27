@@ -6,13 +6,13 @@ using System.Net;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// A game that costs nothing for a while. Until is empty when the store does not say when it ends.
     public sealed class Freebie
     {
         public string Id { get; set; } public string Title { get; set; } public string Store { get; set; } public string Link { get; set; } public string Picture { get; set; } public string From { get; set; } public string Until { get; set; } public bool Official { get; set; } public bool Key { get; set; }
-        internal bool Over(DateTime now) { DateTime t = Cerne.Store.Time(Until); return t != DateTime.MinValue && t <= now; } internal bool Soon(DateTime now) { return Cerne.Store.Time(From) > now; }
+        internal bool Over(DateTime now) { DateTime t = BoxBox.Store.Time(Until); return t != DateTime.MinValue && t <= now; } internal bool Soon(DateTime now) { return BoxBox.Store.Time(From) > now; }
     }
 
     /// The games that are free right now, asked from the stores themselves and, for the smaller ones, from a public list. The
@@ -24,8 +24,8 @@ namespace Cerne
         public Gifts() { List = new List<Freebie>(); Took = new List<string>(); Silent = new List<string>(); }
         static readonly object gate = new object();
         public static Gifts Read(string folder) { lock (gate) { Gifts g = null; try { string f = folder == null ? null : Path.Combine(folder, Name); if (f != null && File.Exists(f)) g = Ai.Js().Deserialize<Gifts>(File.ReadAllText(f)); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } g = g ?? new Gifts(); g.List = g.List ?? new List<Freebie>(); g.Took = g.Took ?? new List<string>(); g.Silent = g.Silent ?? new List<string>(); g.List.RemoveAll(delegate(Freebie x) { return x == null || string.IsNullOrEmpty(x.Title) || !Good(x.Link); }); return g; } }
-        public static Gifts Edit(string folder, Action<Gifts> change) { lock (gate) { Gifts g = Read(folder); change(g); if (g.Took.Count > 400) g.Took.RemoveRange(0, g.Took.Count - 400); if (folder != null) Cerne.Store.Write(Path.Combine(folder, Name), Ai.Js().Serialize(g)); return g; } }
-        internal bool Old(DateTime now) { DateTime t = Cerne.Store.Time(Time); return t == DateTime.MinValue || t > now || (now - t).TotalHours >= 2 || List.Exists(delegate(Freebie g) { return Cerne.Store.Time(g.Until) > t && g.Over(now); }); }
+        public static Gifts Edit(string folder, Action<Gifts> change) { lock (gate) { Gifts g = Read(folder); change(g); if (g.Took.Count > 400) g.Took.RemoveRange(0, g.Took.Count - 400); if (folder != null) BoxBox.Store.Write(Path.Combine(folder, Name), Ai.Js().Serialize(g)); return g; } }
+        internal bool Old(DateTime now) { DateTime t = BoxBox.Store.Time(Time); return t == DateTime.MinValue || t > now || (now - t).TotalHours >= 2 || List.Exists(delegate(Freebie g) { return BoxBox.Store.Time(g.Until) > t && g.Over(now); }); }
         internal List<Freebie> Now(DateTime now) { return List.FindAll(delegate(Freebie g) { return !g.Over(now) && !g.Soon(now); }); } internal List<Freebie> Next(DateTime now) { return List.FindAll(delegate(Freebie g) { return g.Soon(now) && !g.Over(now); }); }
 
         /// Only the pages of the stores that are asked, always encrypted. The answers come from outside and are never trusted with more than that.
@@ -90,7 +90,7 @@ namespace Cerne
         /// How long is left, in words.
         internal static string Left(Freebie g, DateTime now)
         {
-            DateTime t = Cerne.Store.Time(g.Until); if (t == DateTime.MinValue) return "Sem data de término informada"; double h = (t - now).TotalHours; string day = t.Date == now.Date ? "hoje" : t.Date == now.Date.AddDays(1) ? "amanhã" : t.ToString("d 'de' MMMM", Talk.Br); return (h < 48 ? "Só até " : "Até ") + day + (g.Official ? " às " + t.ToString(t.Minute == 0 ? "H'h'" : "H'h'mm", CultureInfo.InvariantCulture) : "");
+            DateTime t = BoxBox.Store.Time(g.Until); if (t == DateTime.MinValue) return "Sem data de término informada"; double h = (t - now).TotalHours; string day = t.Date == now.Date ? "hoje" : t.Date == now.Date.AddDays(1) ? "amanhã" : t.ToString("d 'de' MMMM", Talk.Br); return (h < 48 ? "Só até " : "Até ") + day + (g.Official ? " às " + t.ToString(t.Minute == 0 ? "H'h'" : "H'h'mm", CultureInfo.InvariantCulture) : "");
         }
         /// The answer of the conversation.
         public static string Answer(DateTime now) { Gifts g = Read(Drawer.Folder); return Say(g.Old(now) ? Fresh(Drawer.Folder, now) : g, now); }

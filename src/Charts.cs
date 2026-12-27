@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace Cerne
+namespace BoxBox
 {
     /// A small line without axes for a monitor. From 0 to 100, or from 30 °C on when it shows heat, so that two of them can be compared.
     public sealed class Spark : FrameworkElement

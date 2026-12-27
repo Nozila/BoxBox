@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What each color means, with the colors that are in use right now.
     sealed partial class Ui

@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// A file of a model: where it is, how big it is and its fingerprint, published by whoever made it.
     public sealed class Slab { public string Name { get; set; } public long Bytes { get; set; } public string Print { get; set; } public bool Eyes { get; set; } } // Eyes: the part that understands pictures
@@ -182,7 +182,7 @@ namespace Cerne
             }
         }
         /// Without the program near the clock nobody would close this one, so it goes too.
-        static bool Host { get { try { using (Link l = new Link("Cerne", false)) using (Process p = Process.GetProcessById(l.Host)) return !l.Closing && !p.HasExited; } catch (FileNotFoundException) { return false; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } } }
+        static bool Host { get { try { using (Link l = new Link("BoxBox", false)) using (Process p = Process.GetProcessById(l.Host)) return !l.Closing && !p.HasExited; } catch (FileNotFoundException) { return false; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } } }
         static bool Health(int port) { try { HttpWebRequest q = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/health"); q.Proxy = null; q.Timeout = 1500; using (HttpWebResponse r = (HttpWebResponse)q.GetResponse()) return r.StatusCode == HttpStatusCode.OK; } catch (WebException) { return false; } }
     }
 
@@ -190,7 +190,7 @@ namespace Cerne
     /// ours takes care of it: starts it when somebody needs it, closes it after minutes without use and at once when a game opens.
     public static class Motor
     {
-        public const string Id = "own"; const string Channel_ = "Cerne.Motor"; internal static string Channel = Channel_; const string Name = "llama-server.exe"; public const int Rest = 300;
+        public const string Id = "own"; const string Channel_ = "BoxBox.Motor"; internal static string Channel = Channel_; const string Name = "llama-server.exe"; public const int Rest = 300;
         internal static readonly Slab Kit = new Slab { Name = "llama-b13722-bin-win-vulkan-x64.zip", Bytes = 31191856, Print = "03eadf1a6bc1f74342bed0d1d02b91332917dd6b9ce863d899d167d8ce8aa264" }; const string From = "https://github.com/ggml-org/llama.cpp/releases/download/b13722/";
         internal static string Exe { get { return Path.Combine(Parcel.Home, "..", "motor-ia", Name); } } static string Mark { get { return Path.Combine(Path.GetDirectoryName(Exe), "pronto.txt"); } }
         public static bool Here { get { try { return File.Exists(Exe) && File.Exists(Mark) && File.ReadAllText(Mark) == Kit.Print; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } } }
@@ -218,7 +218,7 @@ namespace Cerne
         public static string Key { get { return Own.Key; } } public static string Address { get { return Own.Address + "v1/"; } } public static string Trouble { get { return Own.Trouble; } } public static string Model { get { return Own.Model; } }
         public static void Stop() { Own.Stop(); } public static void Touch() { Own.Touch(); }
         /// Is a game open? Asked to the program near the clock; without it, nobody knows and it is taken as no.
-        internal static Func<bool> Playing = delegate { try { using (Link l = new Link("Cerne", false)) { Stats s = l.Stats; return s != null && s.Game != null; } } catch (FileNotFoundException) { return false; } catch (UnauthorizedAccessException) { return false; } };
+        internal static Func<bool> Playing = delegate { try { using (Link l = new Link("BoxBox", false)) { Stats s = l.Stats; return s != null && s.Game != null; } } catch (FileNotFoundException) { return false; } catch (UnauthorizedAccessException) { return false; } };
         /// Makes sure the model is loaded. Throws what went wrong. The first time takes as long as reading the file from the disk.
         internal static void Ready(string model) { if (!Thinker.Now.InGame && Playing()) throw new AiError(-7); Own.Ready(model, delegate { return Here && Gguf.Get(model) != null; }); }
 

@@ -7,7 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Talking to it from the phone.
     sealed partial class Ui

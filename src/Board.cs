@@ -13,7 +13,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// A phone or another computer that proved to be the user's. Only the print of its key is kept, so this file does not open the panel.
     /// Net: it comes by the network of Box Box, and Print is then its public key, which it proves to have at every connection.

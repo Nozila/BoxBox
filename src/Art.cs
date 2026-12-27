@@ -9,7 +9,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The picture of each game, from whatever already has it on this computer: Steam, the program itself, its folder, the store that
     /// installed it, a shortcut. Nothing is downloaded. What was found is kept, so a game on a disk that is away does not lose its picture.

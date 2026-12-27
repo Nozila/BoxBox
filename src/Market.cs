@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// One thing said at the market: "arroz 5 quilos 25 reais", "2 pacotes de café de 500 gramas 18,90 cada". Zero means it was not said.
     public sealed class Good
@@ -27,7 +27,7 @@ namespace Cerne
         }
         const string Packs = "pacote pacotes caixa caixas lata latas garrafa garrafas fardo fardos saco sacos pote potes vidro vidros embalagem embalagens bandeja bandejas x", Reais = "reais real conto contos pila pilas", Cents = "centavo centavos";
         const string Empty = "de do da dos das com cada por o a os as um uma e no na peguei pegando pego coloquei levei levando levo comprei comprando ta custa custando ou versus contra sai saiu deu preco valor mercado item mais aqui r$ duzia duzias";
-        const string Asking = "qual quais compensa compensar vale mais a pena o que cerne me fala diz melhor entre rende custa sai";
+        const string Asking = "qual quais compensa compensar vale mais a pena o que box me fala diz melhor entre rende custa sai";
         static bool In(string w, string set) { return Talk.In(w, set); }
 
         /// null when there is no product, or neither a price nor a size.

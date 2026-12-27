@@ -12,7 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 
-namespace Cerne
+namespace BoxBox
 {
     /// One thing drawn over the screen, in pixels of the screen. Kind: "anel" around something, "seta" from one point to the other.
     public sealed class Sign

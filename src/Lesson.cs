@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Interop;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What was seen while the user showed how something is done, turned into the same steps the agent already repeats. So a lesson
     /// follows the same rules as everything else: what the agent may not do, it does not do because it was taught.
@@ -57,7 +57,7 @@ namespace Cerne
         /// "aprende a fechar o caixa", "vou te ensinar", "olha como eu faço". name: how it will be asked for, "" when it was not said.
         public static bool Wanted(string text, out string name)
         {
-            name = ""; string t = (text ?? "").Trim().TrimEnd('.', '!'), p = Talk.Plain(t); Match m = Regex.Match(p, @"^(?:(?:box ?box|cerne)[, ]+)?(?:aprend[ae] (?:comigo|vendo|me vendo|olhando)|(?:eu )?(?:vou|quero|posso) te (?:ensinar|mostrar)|deixa eu te (?:ensinar|mostrar)|(?:olha|ve|veja|observa) (?:como )?(?:eu )?(?:faco|fazendo)|grava (?:o que eu faco|meus passos)|aprende|aprenda)(?=$|[\s:,])[:,]?\s*(?:(?:uma|um|a|como(?: se)?(?: eu)?)(?=$|\s)\s*)?(.*)$"); if (!m.Success) return false; string rest = m.Groups[1].Value; if (rest == "" || Regex.IsMatch(rest, "^(?:coisa|tarefa|isso|algo|fazer (?:uma coisa|isso)|passo a passo)(?: nova)?$")) return Regex.IsMatch(p, "aprend[ae] (?:comigo|vendo|me vendo|olhando)|te (?:ensinar|mostrar)|faco|fazendo|grava|coisa|tarefa"); if (p.Length == t.Length) rest = t.Substring(t.Length - rest.Length); name = rest; return rest.Length <= 120;
+            name = ""; string t = (text ?? "").Trim().TrimEnd('.', '!'), p = Talk.Plain(t); Match m = Regex.Match(p, @"^(?:(?:box ?box)[, ]+)?(?:aprend[ae] (?:comigo|vendo|me vendo|olhando)|(?:eu )?(?:vou|quero|posso) te (?:ensinar|mostrar)|deixa eu te (?:ensinar|mostrar)|(?:olha|ve|veja|observa) (?:como )?(?:eu )?(?:faco|fazendo)|grava (?:o que eu faco|meus passos)|aprende|aprenda)(?=$|[\s:,])[:,]?\s*(?:(?:uma|um|a|como(?: se)?(?: eu)?)(?=$|\s)\s*)?(.*)$"); if (!m.Success) return false; string rest = m.Groups[1].Value; if (rest == "" || Regex.IsMatch(rest, "^(?:coisa|tarefa|isso|algo|fazer (?:uma coisa|isso)|passo a passo)(?: nova)?$")) return Regex.IsMatch(p, "aprend[ae] (?:comigo|vendo|me vendo|olhando)|te (?:ensinar|mostrar)|faco|fazendo|grava|coisa|tarefa"); if (p.Length == t.Length) rest = t.Substring(t.Length - rest.Length); name = rest; return rest.Length <= 120;
         }
         // The names of what was taught, read again only when the file changes.
         static DateTime stamp; static string from; static readonly object gate = new object();
@@ -81,7 +81,7 @@ namespace Cerne
         readonly HwndSource window; readonly byte[] raw = new byte[256]; readonly Queue<Said> queue = new Queue<Said>(); readonly AutoResetEvent bell = new AutoResetEvent(false); readonly Lesson lesson; readonly Hands hands; readonly Thread worker; volatile bool over; readonly Stopwatch since = Stopwatch.StartNew();
         public Pupil(Lesson l, Hands h)
         {
-            lesson = l; hands = h; HwndSourceParameters p = new HwndSourceParameters("Cerne.Lesson"); p.ParentWindow = new IntPtr(-3); p.WindowStyle = 0; window = new HwndSource(p); window.AddHook(Hook); Listen(true); worker = new Thread(Work); worker.IsBackground = true; worker.SetApartmentState(ApartmentState.MTA); worker.Start();
+            lesson = l; hands = h; HwndSourceParameters p = new HwndSourceParameters("BoxBox.Lesson"); p.ParentWindow = new IntPtr(-3); p.WindowStyle = 0; window = new HwndSource(p); window.AddHook(Hook); Listen(true); worker = new Thread(Work); worker.IsBackground = true; worker.SetApartmentState(ApartmentState.MTA); worker.Start();
         }
         void Listen(bool on) { Device[] d = new Device[2]; for (int i = 0; i < 2; i++) { d[i].Page = 1; d[i].Usage = (ushort)(i == 0 ? 2 : 6); d[i].Flags = on ? 0x100u : 1u; d[i].Target = on ? window.Handle : IntPtr.Zero; } RegisterRawInputDevices(d, 2, (uint)Marshal.SizeOf(typeof(Device))); }
         IntPtr Hook(IntPtr h, int m, IntPtr w, IntPtr l, ref bool done)

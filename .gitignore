@@ -1,5 +1,5 @@
 # Resultado da compilação
-Cerne.exe
+BoxBox.exe
 *.exe
 *.dll
 # Só deste computador: estudo pessoal, telas com arte de jogos, instalador local e rascunhos
@@ -7,8 +7,8 @@ ESTUDO-G5.md
 /telas/
 tools/instalar.ps1
 marca/prancha.*
-# Dados que o Cerne grava
-cerne.json
+# Dados que o Box Box grava
+boxbox.json
 conversa.json
 rotinas.json
 erro-do-agente.txt

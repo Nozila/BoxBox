@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What the rest of the app needs from the graphics chip. Zero always means "as NVIDIA ships it".
     public interface IGpu
@@ -44,8 +44,8 @@ namespace Cerne
     /// Ordinary side: asks, never touches the chip.
     public sealed class GpuControl : IGpu, IDisposable
     {
-        public const string Channel = "Cerne.Gpu";
-        readonly GpuLink link = new GpuLink(Channel, true); Stopwatch started; bool asked;
+        public const string Channel = "BoxBox.Gpu";
+        readonly GpuLink link = new GpuLink(Setup.Old ? Before.Gpu : Channel, true); Stopwatch started; bool asked;
         public GpuControl() { link[GpuLink.Leave] = 1; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = 0; }
         public bool Ready { get { return Setup.Current; } }
         public bool Alive { get { int a = link.Age(GpuLink.HelperBeat); return a >= -50 && a < 3000; } }
@@ -54,7 +54,7 @@ namespace Cerne
             offset = GpuLimits.Offset(offset); cap = GpuLimits.Cap(cap); link[GpuLink.Leave] = 0; link[GpuLink.Game] = game; asked = true;
             if (link[GpuLink.WantOffset] != offset || link[GpuLink.WantCap] != cap) { link[GpuLink.WantOffset] = offset; link[GpuLink.WantCap] = cap; link[GpuLink.Order]++; }
             link.Beat(GpuLink.HostBeat);
-            if (!Alive && (started == null || started.ElapsedMilliseconds > 6000)) { started = Stopwatch.StartNew(); Setup.RunTask(Setup.GpuTask); }
+            if (!Alive && (started == null || started.ElapsedMilliseconds > 6000)) { started = Stopwatch.StartNew(); Setup.RunTask(Setup.Old ? Before.GpuTask : Setup.GpuTask); }
         }
         public void Release() { if (!asked) return; asked = false; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = 0; link[GpuLink.Order]++; link[GpuLink.Leave] = 1; }
         /// The helper has carried out the last order.
@@ -75,8 +75,8 @@ namespace Cerne
     {
         public static int Run()
         {
-            GpuLink link; try { link = new GpuLink(GpuControl.Channel, false); } catch (FileNotFoundException) { return 1; }
-            FrameRing ring = null; try { ring = new FrameRing(FrameRing.Channel, false); } catch (FileNotFoundException) { }
+            GpuLink link; try { link = new GpuLink(GpuControl.Channel, false); } catch (FileNotFoundException) { try { link = new GpuLink(Before.Gpu, false); } catch (FileNotFoundException) { return 1; } }
+            FrameRing ring = null; try { ring = new FrameRing(FrameRing.Channel, false); } catch (FileNotFoundException) { try { ring = new FrameRing(Before.Frames, false); } catch (FileNotFoundException) { } }
             Nvidia chip = new Nvidia(); Frames frames = null; int done = link[GpuLink.Order] - 1, game = 0; Stopwatch second = Stopwatch.StartNew();
             try
             {
@@ -103,14 +103,17 @@ namespace Cerne
     /// Everything that needs administrator rights is installed once, in a folder ordinary programs cannot change.
     public static class Setup
     {
-        public const string GpuTask = @"Cerne\GPU";
-        public static string Folder { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Cerne"); } }
-        public static string Helper { get { return Path.Combine(Folder, "Cerne.exe"); } }
+        public const string GpuTask = @"BoxBox\GPU";
+        public static string New { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "BoxBox"); } }
+        /// The part installed is the one from before the change of name. It keeps working until the user allows the new one.
+        public static bool Old { get { return !File.Exists(Path.Combine(New, "BoxBox.exe")) && File.Exists(Before.Helper); } }
+        public static string Folder { get { return Old ? Before.Folder : New; } }
+        public static string Helper { get { return Old ? Before.Helper : Path.Combine(New, "BoxBox.exe"); } }
         static string FileVersion(string file) { try { return FileVersionInfo.GetVersionInfo(file).FileVersion; } catch (IOException) { return null; } }
         /// The oldest helper that still understands this program, and the oldest one that hands over every frame. Only a change in the helper itself asks the user for permission again.
         static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1); static bool known, every, both; static Stopwatch looked;
         /// The installed helper also listens to the graphics kernel.
-        public static bool Fresh { get { return Current && both; } }
+        public static bool Fresh { get { return Current && both && !Old; } }
         public static bool EveryFrame { get { return Current && every; } }
         internal static bool Enough(string version, Version least) { Version v; return System.Version.TryParse(version ?? "", out v) && v >= least; }
         public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); string v = File.Exists(Helper) ? FileVersion(Helper) : null; known = Enough(v, Least); every = Enough(v, Frames); both = Enough(v, Both); } return known; } }
@@ -119,11 +122,12 @@ namespace Cerne
         public static int Prepare(string ts)
         {
             if (ts != null && !ThrottleStop.Valid(ts)) return 2;
-            string self = Assembly.GetExecutingAssembly().Location; Directory.CreateDirectory(Folder); Schtasks("/End /TN \"" + GpuTask + "\"");
-            for (int i = 0; ; i++) try { File.Copy(self, Helper, true); break; } catch (IOException) { if (i == 10) return 5; Thread.Sleep(300); }
-            string dll = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"ControlCenter\InsydeDCHU.dll"), own = Path.Combine(Folder, "InsydeDCHU.dll"); if (File.Exists(dll) && !File.Exists(own)) File.Copy(dll, own);
-            string newer = NewerLibrary(); if (newer != null) try { File.Copy(newer, Path.Combine(Folder, Firmware.Newer), true); } catch (IOException) { } catch (UnauthorizedAccessException) { } // in use, or not readable: only the battery limit depends on it
-            int r = Register(GpuTask, Helper, "--gpu"); return r != 0 || ts == null ? r : ThrottleStop.Install(ts);
+            bool old = Directory.Exists(Before.Folder), cooling = false; string self = Assembly.GetExecutingAssembly().Location, folder = New, helper = Path.Combine(New, "BoxBox.exe"), was = Path.Combine(Before.Folder, @"ThrottleStop\ThrottleStop.exe"); Directory.CreateDirectory(folder); foreach (string t in new string[] { GpuTask, Before.GpuTask }) Schtasks("/End /TN \"" + t + "\"");
+            for (int i = 0; ; i++) try { File.Copy(self, helper, true); break; } catch (IOException) { if (i == 10) return 5; Thread.Sleep(300); }
+            string dll = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"ControlCenter\InsydeDCHU.dll"), own = Path.Combine(folder, "InsydeDCHU.dll"); foreach (string f in new string[] { "InsydeDCHU.dll", Firmware.Newer }) { string from = Path.Combine(Before.Folder, f), to = Path.Combine(folder, f); if (File.Exists(from) && !File.Exists(to)) File.Copy(from, to); } if (File.Exists(dll) && !File.Exists(own)) File.Copy(dll, own);
+            string newer = NewerLibrary(); if (newer != null) try { File.Copy(newer, Path.Combine(folder, Firmware.Newer), true); } catch (IOException) { } catch (UnauthorizedAccessException) { } // in use, or not readable: only the battery limit depends on it
+            int r = Register(GpuTask, helper, "--gpu"); if (r != 0) return r; if (ts == null && File.Exists(was) && !File.Exists(ThrottleStop.Kept)) { ts = was; cooling = string.Equals(ThrottleStop.Running(), was, StringComparison.OrdinalIgnoreCase); }
+            if (ts != null) r = ThrottleStop.Install(ts); if (r != 0) return r; if (old) { Before.Retire(Schtasks); if (cooling) RunTask(ThrottleStop.TaskName); } return 0;
         }
         /// Where Windows installed the vendor's Fn key app. The address comes from the user's registry, so only the protected folder is accepted.
         static string NewerLibrary()
@@ -137,7 +141,7 @@ namespace Cerne
         }
         public static int Register(string task, string exe, string arguments)
         {
-            string xml = Path.Combine(Folder, "tarefa.xml"); File.WriteAllText(xml, TaskXml(exe, arguments, System.Security.Principal.WindowsIdentity.GetCurrent().User.Value), Encoding.Unicode);
+            string xml = Path.Combine(New, "tarefa.xml"); File.WriteAllText(xml, TaskXml(exe, arguments, System.Security.Principal.WindowsIdentity.GetCurrent().User.Value), Encoding.Unicode);
             try { return Schtasks("/Create /F /TN \"" + task + "\" /XML \"" + xml + "\""); } finally { File.Delete(xml); }
         }
         public static string TaskXml(string exe, string arguments, string user)
@@ -156,7 +160,7 @@ namespace Cerne
         public static int Clean()
         {
             foreach (string t in new string[] { GpuTask, ThrottleStop.TaskName }) { Schtasks("/End /TN \"" + t + "\""); Schtasks("/Delete /F /TN \"" + t + "\""); }
-            for (int i = 0; Directory.Exists(Folder); i++) try { Directory.Delete(Folder, true); } catch (IOException) { if (i == 20) return 5; Thread.Sleep(300); } catch (UnauthorizedAccessException) { if (i == 20) return 5; Thread.Sleep(300); } return 0;
+            if (Directory.Exists(Before.Folder)) Before.Retire(Schtasks); for (int i = 0; Directory.Exists(New); i++) try { Directory.Delete(New, true); } catch (IOException) { if (i == 20) return 5; Thread.Sleep(300); } catch (UnauthorizedAccessException) { if (i == 20) return 5; Thread.Sleep(300); } return 0;
         }
         public static bool RunTask(string task) { return Schtasks("/Run /TN \"" + task + "\"") == 0; }
     }
@@ -164,7 +168,7 @@ namespace Cerne
     /// Counts the frames a game presents, from the events Windows itself publishes. Nothing enters the game.
     public sealed class Frames : IDisposable
     {
-        const string Session = "CerneFrames"; static readonly Guid Dxgi = new Guid("ca11c036-0102-4a2d-a6ad-f03cfed5d3c9"), Kernel = new Guid("802ec45a-1e99-4b83-9920-87c98277ba9d");
+        const string Session = "BoxBoxFrames"; static readonly Guid Dxgi = new Guid("ca11c036-0102-4a2d-a6ad-f03cfed5d3c9"), Kernel = new Guid("802ec45a-1e99-4b83-9920-87c98277ba9d");
         [UnmanagedFunctionPointer(CallingConvention.Winapi)] delegate void Callback(IntPtr record);
         [DllImport("advapi32", CharSet = CharSet.Unicode)] static extern int StartTrace(out ulong handle, string name, IntPtr properties);
         [DllImport("advapi32", CharSet = CharSet.Unicode)] static extern int ControlTrace(ulong handle, string name, IntPtr properties, uint code);
@@ -358,7 +362,7 @@ namespace Cerne
         Result Work()
         {
             Result r = new Result(); if (OnBattery) { r.Text = "Ligue o carregador para fazer o teste."; return r; }
-            string name = "Cerne.Load." + Guid.NewGuid(); Nvidia read = new Nvidia(); Process load = null; DateTime from = DateTime.UtcNow; int good = 0; bool failed = false;
+            string name = "BoxBox.Load." + Guid.NewGuid(); Nvidia read = new Nvidia(); Process load = null; DateTime from = DateTime.UtcNow; int good = 0; bool failed = false;
             using (GpuLink l = new GpuLink(name, true)) try
             {
                 l.Beat(Load.Beat); gpu.Want(0, 0, 0); if (!Until(delegate { return gpu.Settled; }, l, 15000)) { r.Text = "A parte com permissão não respondeu. Libere os controles de novo."; return r; }
@@ -433,7 +437,7 @@ namespace Cerne
     /// on fewer watts. Never touches the game, voice chat, recording, security or the system.
     public sealed class Background
     {
-        static readonly HashSet<string> Known = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "steamwebhelper", "steam", "EpicGamesLauncher", "EpicWebHelper", "EADesktop", "EABackgroundService", "UbisoftConnect", "upc", "UplayWebCore", "RiotClientServices", "RiotClientUx", "GalaxyClient", "chrome", "msedge", "firefox", "brave", "opera", "msedgewebview2", "OneDrive", "Dropbox", "GoogleDriveFS", "WhatsApp", "Telegram", "Teams", "ms-teams", "claude", "Code", "node", "Notion", "Spotify", "PhoneExperienceHost", "Widgets", "vodka-launcher" };
+        static readonly HashSet<string> Known = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "steamwebhelper", "steam", "EpicGamesLauncher", "EpicWebHelper", "EADesktop", "EABackgroundService", "UbisoftConnect", "upc", "UplayWebCore", "RiotClientServices", "RiotClientUx", "GalaxyClient", "chrome", "msedge", "firefox", "brave", "opera", "msedgewebview2", "OneDrive", "Dropbox", "GoogleDriveFS", "WhatsApp", "Telegram", "Teams", "ms-teams", "Code", "node", "Notion", "Spotify", "PhoneExperienceHost", "Widgets", "vodka-launcher" };
         [StructLayout(LayoutKind.Sequential)] struct Throttle { public uint Version, Control, State; }
         [DllImport("kernel32")] static extern IntPtr OpenProcess(uint access, bool inherit, int id);
         [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
@@ -456,7 +460,7 @@ namespace Cerne
             if (heavy == null) return; heavy.Clear(); List<KeyValuePair<string, long>> l = new List<KeyValuePair<string, long>>(size); l.Sort(delegate(KeyValuePair<string, long> a, KeyValuePair<string, long> b) { return b.Value.CompareTo(a.Value); });
             foreach (KeyValuePair<string, long> x in l) if (Eligible(x.Key) && x.Value > 250L << 20 && heavy.Count < 3) heavy.Add(Friendly(x.Key) + " " + (x.Value / 1073741824.0).ToString("0.0", new System.Globalization.CultureInfo("pt-BR")) + " GB");
         }
-        static string Friendly(string n) { return n == "steamwebhelper" ? "Steam" : n == "claude" ? "Claude" : n == "msedgewebview2" ? "Edge WebView" : n == "chrome" ? "Chrome" : n == "msedge" ? "Edge" : n; }
+        static string Friendly(string n) { return n == "steamwebhelper" ? "Steam" : n == "msedgewebview2" ? "Edge WebView" : n == "chrome" ? "Chrome" : n == "msedge" ? "Edge" : n; }
         public void Undo()
         {
             foreach (KeyValuePair<int, DateTime> c in changed) try { using (Process p = Process.GetProcessById(c.Key)) if (p.StartTime == c.Value) Set(c.Key, false); } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }

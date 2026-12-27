@@ -7,7 +7,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The part of Windows that writes and reads videos. Only what is used here has a name; the rest keeps its place in the list.
     static class Media_

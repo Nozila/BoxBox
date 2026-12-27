@@ -9,7 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The settings of the assistant: what it hears, how it speaks, the key of the AI and what it does by itself.
     /// Everything here is kept in the diary, so that the voice process reads it too.
@@ -104,7 +104,7 @@ namespace Cerne
             string key = "", now = ""; foreach (Rule r in S_.Rules) now += r.Id + r.On + r.From + "-" + r.To + r.Name + string.Join(",", r.Words.ToArray()); now += HasKey; key = to.Tag as string; if (key == now) return; to.Tag = now; to.Children.Clear(); int n = 0; string[] hours = new string[] { "O dia todo", "De manhã", "Horário comercial", "À noite" }; int[] a = { 0, 6, 8, 18 }, b = { 0, 12, 18, 0 };
             foreach (Rule x in S_.Rules)
             {
-                Rule r = x; string id = r.Id, about = Cerne.Rule.About(id); if (r.Kind == "words") about = r.Id.StartsWith("meu-") ? "Palavras: " + string.Join(", ", r.Words.ToArray()) + "." : about.TrimEnd('.') + ": " + string.Join(", ", r.Words.ToArray()) + "."; else if (r.Kind == "meaning") about = Talk.Upper(r.Ask ?? about); bool need = Cerne.Rule.Ai(r.Kind); if (need && !HasKey) about += " Precisa de uma IA."; if (n++ > 0) to.Children.Add(Rule());
+                Rule r = x; string id = r.Id, about = BoxBox.Rule.About(id); if (r.Kind == "words") about = r.Id.StartsWith("meu-") ? "Palavras: " + string.Join(", ", r.Words.ToArray()) + "." : about.TrimEnd('.') + ": " + string.Join(", ", r.Words.ToArray()) + "."; else if (r.Kind == "meaning") about = Talk.Upper(r.Ask ?? about); bool need = BoxBox.Rule.Ai(r.Kind); if (need && !HasKey) about += " Precisa de uma IA."; if (n++ > 0) to.Children.Add(Rule());
                 DockPanel d = new DockPanel(); ComboBox when = new ComboBox(); when.Width = 170; foreach (string h in hours) when.Items.Add(h); int at = 0; for (int i = 1; i < a.Length; i++) if (r.From == a[i] && r.To == b[i]) at = i; when.SelectedIndex = at; when.IsEnabled = r.On; when.VerticalAlignment = VerticalAlignment.Center; when.Margin = new Thickness(20, 0, 0, 0); AutomationProperties.SetName(when, "Horário de " + r.Name); when.SelectionChanged += delegate { int i = when.SelectedIndex; if (loading || i < 0) return; Set(delegate(Habits h) { Rule q = h.Rules.Find(delegate(Rule y) { return y.Id == id; }); if (q != null) { q.From = a[i]; q.To = b[i]; } }); };
                 if (id.StartsWith("meu-")) { Button gone = Tiny("\uE74D", "Apagar " + r.Name, true, delegate { Set(delegate(Habits h) { h.Rules.RemoveAll(delegate(Rule y) { return y.Id == id; }); }); }); gone.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(gone, Dock.Right); d.Children.Add(gone); } DockPanel.SetDock(when, Dock.Right); d.Children.Add(when);
                 CheckBox c = new CheckBox(); c.Margin = new Thickness(0, 11, 0, 11); StackPanel s = new StackPanel(); TextBlock t = new TextBlock(); t.Text = r.Name; t.FontWeight = FontWeights.SemiBold; s.Children.Add(t); s.Children.Add(Small(about)); c.Content = s; c.IsChecked = r.On; c.IsEnabled = r.On || !need || HasKey; AutomationProperties.SetName(c, r.Name); c.Click += delegate { bool on = c.IsChecked == true; Set(delegate(Habits h) { Rule q = h.Rules.Find(delegate(Rule y) { return y.Id == id; }); if (q != null) q.On = on; }); }; d.Children.Add(c); to.Children.Add(d);
@@ -112,8 +112,8 @@ namespace Cerne
         }
         void NewRule(TextBox box)
         {
-            string text = box.Text.Trim(); if (text.Length < 3) return; List<string> words = Cerne.Rule.Terms(text); if (words.Count == 0 && (!HasKey || text.IndexOf(',') >= 0 || text.Split(' ').Length <= 2)) foreach (string p in text.Split(',')) { string w = p.Trim(' ', '.', '"').ToLower(Talk.Br); if (w.Length > 2 && w.Split(' ').Length <= 4) words.Add(w); }
-            if (words.Count > 0) { box.Text = ""; ruleNote = null; Set(delegate(Habits h) { h.Rules.Add(Cerne.Rule.Own(Talk.Upper(Talk.List(words)), words, null)); }); return; } if (!HasKey || example) { ruleNote = "Para descrever uma situação, falta escolher uma IA. Por enquanto, use palavras separadas por vírgula."; ShowAssist(); return; }
+            string text = box.Text.Trim(); if (text.Length < 3) return; List<string> words = BoxBox.Rule.Terms(text); if (words.Count == 0 && (!HasKey || text.IndexOf(',') >= 0 || text.Split(' ').Length <= 2)) foreach (string p in text.Split(',')) { string w = p.Trim(' ', '.', '"').ToLower(Talk.Br); if (w.Length > 2 && w.Split(' ').Length <= 4) words.Add(w); }
+            if (words.Count > 0) { box.Text = ""; ruleNote = null; Set(delegate(Habits h) { h.Rules.Add(BoxBox.Rule.Own(Talk.Upper(Talk.List(words)), words, null)); }); return; } if (!HasKey || example) { ruleNote = "Para descrever uma situação, falta escolher uma IA. Por enquanto, use palavras separadas por vírgula."; ShowAssist(); return; }
             ruleNote = "Montando o aviso…"; ShowAssist(); ThreadPool.QueueUserWorkItem(delegate { Rule r = null; string bad = null; try { r = Ai.Compile(text); } catch (AiError e) { bad = e.Say; } catch (Exception) { bad = "Não consegui montar esse aviso. Descreva de outro jeito."; } Window.Dispatcher.BeginInvoke(new Action(delegate { ruleNote = r == null ? bad ?? "Não entendi a situação. Descreva de outro jeito." : null; if (r != null) { box.Text = ""; Set(delegate(Habits h) { h.Rules.Add(r); }); } else ShowAssist(); })); });
         }
         void PackRows(StackPanel to)
@@ -139,7 +139,7 @@ namespace Cerne
         {
             Get<Button>("MicNow").Click += delegate { Speak_(); }; if (example) { MicLook(); return; } Ai.Use(Folder); ThreadPool.QueueUserWorkItem(delegate { bool ok = Speech.Windows; Window.Dispatcher.BeginInvoke(new Action(delegate { speaksHere = ok; ShowAssist(); })); }); pulse = new Pulse(); beat = new DispatcherTimer(DispatcherPriority.Background); beat.Interval = TimeSpan.FromMilliseconds(250); beat.Tick += delegate { if (Window.WindowState != WindowState.Minimized) VoiceFace(); if (Window.WindowState != WindowState.Minimized) PhoneBeat(); if (Window.WindowState == WindowState.Minimized || page != "talk" && page != "day" && !(page == "settings" && part == "assist")) return; MicLook(); Lesson(); if (page == "talk" || page == "day") Soon(); }; beat.Start();
         }
-        static bool Hearing { get { Mutex m; try { if (!Mutex.TryOpenExisting("Cerne.Voice", out m)) return false; m.Dispose(); return true; } catch (UnauthorizedAccessException) { return false; } } }
+        static bool Hearing { get { Mutex m; try { if (!Mutex.TryOpenExisting("BoxBox.Voice", out m)) return false; m.Dispose(); return true; } catch (UnauthorizedAccessException) { return false; } } }
         /// The button beside the text: speaks one request without needing the name, or takes the user to where the voice is downloaded.
         void Speak_()
         {

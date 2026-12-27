@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     public sealed class Recipe
     {

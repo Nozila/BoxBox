@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The graphics chip as Windows itself knows it, whoever made it: AMD, Intel or an NVIDIA without its library. Temperature, use and
     /// memory come this way; watts and clock come from the library of the maker, when its driver left one.

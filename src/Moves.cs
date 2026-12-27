@@ -8,7 +8,7 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Interop;
 
-namespace Cerne
+namespace BoxBox
 {
     /// One thing done in a game: a key or a button that went down or up, a movement, the wheel, or where the pointer was.
     public struct Beat
@@ -40,7 +40,7 @@ namespace Cerne
         /// "farmar madeira 20 vezes", "repete farmar madeira sem parar". times: 0 for until it is told to stop.
         internal static string Asked(string text, out int times)
         {
-            times = 1; string t = Regex.Replace((text ?? "").Trim().TrimEnd('.', '!'), @"^(?:(?:box ?box|cerne)[, ]+)?(?:(?:repete|repita|repetir|faz|faça|fazer|roda|joga)\s+(?:de novo\s+)?)?", "", RegexOptions.IgnoreCase); Match m = Regex.Match(t, @"[, ]+(?:por )?(\d{1,4}|uma|duas|tr[eê]s|quatro|cinco|dez|vinte|cem) ?(?:x|vez(?:es)?)$", RegexOptions.IgnoreCase); if (m.Success) { string n = Talk.Plain(m.Groups[1].Value); int v; times = int.TryParse(n, out v) ? v : n == "uma" ? 1 : n == "duas" ? 2 : n == "tres" ? 3 : n == "quatro" ? 4 : n == "cinco" ? 5 : n == "dez" ? 10 : n == "vinte" ? 20 : 100; times = Math.Max(1, Math.Min(Times, times)); t = t.Substring(0, m.Index); } else { m = Regex.Match(t, @"[, ]+(?:sem parar|para sempre|at[eé] eu (?:mandar )?parar|at[eé] parar)$", RegexOptions.IgnoreCase); if (m.Success) { times = 0; t = t.Substring(0, m.Index); } } return t.Trim();
+            times = 1; string t = Regex.Replace((text ?? "").Trim().TrimEnd('.', '!'), @"^(?:(?:box ?box)[, ]+)?(?:(?:repete|repita|repetir|faz|faça|fazer|roda|joga)\s+(?:de novo\s+)?)?", "", RegexOptions.IgnoreCase); Match m = Regex.Match(t, @"[, ]+(?:por )?(\d{1,4}|uma|duas|tr[eê]s|quatro|cinco|dez|vinte|cem) ?(?:x|vez(?:es)?)$", RegexOptions.IgnoreCase); if (m.Success) { string n = Talk.Plain(m.Groups[1].Value); int v; times = int.TryParse(n, out v) ? v : n == "uma" ? 1 : n == "duas" ? 2 : n == "tres" ? 3 : n == "quatro" ? 4 : n == "cinco" ? 5 : n == "dez" ? 10 : n == "vinte" ? 20 : 100; times = Math.Max(1, Math.Min(Times, times)); t = t.Substring(0, m.Index); } else { m = Regex.Match(t, @"[, ]+(?:sem parar|para sempre|at[eé] eu (?:mandar )?parar|at[eé] parar)$", RegexOptions.IgnoreCase); if (m.Success) { times = 0; t = t.Substring(0, m.Index); } } return t.Trim();
         }
         /// The sequence with that name; the one of the game that is open first.
         public static Tape Find(Plays m, string text, string game) { int n; string k = Routine.Key(Asked(text, out n)), whole = Routine.Key(text ?? ""); if (k == "") return null; Tape other = null; foreach (Tape t in m.List) if (Routine.Key(t.Name) == k || Routine.Key(t.Name) == whole) { if (t.Key == game) return t; other = other ?? t; } return other; }
@@ -64,7 +64,7 @@ namespace Cerne
         readonly HwndSource window; readonly byte[] raw = new byte[256]; readonly Stopwatch clock = new Stopwatch(); readonly Func<bool> front; readonly Func<int[]> place; readonly List<Beat> beats = new List<Beat>(); readonly HashSet<int> held = new HashSet<int>(); bool over; public Action<string> Ended = delegate { };
         /// front: is the game in front now? place: where the pointer is in its window, null while the game hides it.
         public Taper(Func<bool> front, Func<int[]> place) { this.front = front; this.place = place; }
-        public Taper(Func<bool> front, Func<int[]> place, bool listen) : this(front, place) { HwndSourceParameters p = new HwndSourceParameters("Cerne.Moves"); p.ParentWindow = new IntPtr(-3); p.WindowStyle = 0; window = new HwndSource(p); window.AddHook(Hook); Listen(true); }
+        public Taper(Func<bool> front, Func<int[]> place, bool listen) : this(front, place) { HwndSourceParameters p = new HwndSourceParameters("BoxBox.Moves"); p.ParentWindow = new IntPtr(-3); p.WindowStyle = 0; window = new HwndSource(p); window.AddHook(Hook); Listen(true); }
         void Listen(bool on) { Device[] d = new Device[2]; for (int i = 0; i < 2; i++) { d[i].Page = 1; d[i].Usage = (ushort)(i == 0 ? 2 : 6); d[i].Flags = on ? 0x100u : 1u; d[i].Target = on ? window.Handle : IntPtr.Zero; } RegisterRawInputDevices(d, 2, (uint)Marshal.SizeOf(typeof(Device))); }
         IntPtr Hook(IntPtr h, int m, IntPtr w, IntPtr l, ref bool done)
         {

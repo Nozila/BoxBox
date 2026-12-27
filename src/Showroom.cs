@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The example computer of the pictures that go to the page of the project: a high-end one. Like every example, it
     /// exists only for pictures; Only() refuses it in the program that people open.

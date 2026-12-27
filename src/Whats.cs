@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The two ends of a conversation by lines with the bridge. Wait: true when it ended by itself in that time.
     sealed class Ends { public TextReader From; public Stream To; public Func<int, bool> Wait; public Action Kill = delegate { }; }

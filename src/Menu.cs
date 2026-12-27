@@ -6,7 +6,7 @@ using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What the right button opens, on the clock icon and on the taskbar readout: how the computer is now, and what people change most
     /// often one click away. Drawn by hand so that the tray process never loads the window toolkit.

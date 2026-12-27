@@ -7,7 +7,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What the agent does by itself, what it learned to do, what it moved and can put back, and who does the thinking.
     sealed partial class Ui

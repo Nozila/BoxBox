@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// A game that is running: the same Key for every program and every drive letter it may run from.
     public sealed class Found
@@ -59,7 +59,7 @@ namespace Cerne
         static readonly string[] Helpers = { "launcher", "helper", "overlay", "crash", "anticheat", "easyanticheat", "beservice", "setup", "install", "riotclient", "wallpaper", "eadesktop", "webhelper", "vc_redist", "clientux", "clientservices", "leagueclient", "dxwebsetup", "benchmarktool" };
         static readonly string[] Folders = { @"\steamapps\common\", @"\xboxgames\", @"\epic games\", @"\riot games\", @"\ea games\", @"\origin games\", @"\gog games\", @"\gog galaxy\games\", @"\ubisoft game launcher\games\", @"\battle.net\games\", @"\games\", @"\jogos\" };
         // Full screen and busy on the graphics chip, and still not games.
-        static readonly HashSet<string> Never = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "explorer", "chrome", "msedge", "firefox", "brave", "opera", "vlc", "mpc-hc64", "mpv", "obs64", "discord", "blender", "photoshop", "afterfx", "adobe premiere pro", "resolve", "davinci resolve", "powerpnt", "code", "claude", "devenv", "unity", "unrealeditor", "steam", "steamwebhelper", "applicationframehost", "netflix", "spotify", "lockapp", "shellexperiencehost", "searchhost", "taskmgr", "cerne", "throttlestop", "msiafterburner", "teams", "ms-teams", "zoom", "whatsapp", "mstsc", "vmconnect", "docker desktop", "figma", "wallpaper32", "wallpaper64", "photos", "microsoft.media.player", "video.ui", "nvidia app", "geforcenow", "lghub" };
+        static readonly HashSet<string> Never = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "explorer", "chrome", "msedge", "firefox", "brave", "opera", "vlc", "mpc-hc64", "mpv", "obs64", "discord", "blender", "photoshop", "afterfx", "adobe premiere pro", "resolve", "davinci resolve", "powerpnt", "code", "devenv", "unity", "unrealeditor", "steam", "steamwebhelper", "applicationframehost", "netflix", "spotify", "lockapp", "shellexperiencehost", "searchhost", "taskmgr", "boxbox", "throttlestop", "msiafterburner", "teams", "ms-teams", "zoom", "whatsapp", "mstsc", "vmconnect", "docker desktop", "figma", "wallpaper32", "wallpaper64", "photos", "microsoft.media.player", "video.ui", "nvidia app", "geforcenow", "lghub" };
 
         public static string Slug(string name)
         {

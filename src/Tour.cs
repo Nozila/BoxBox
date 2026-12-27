@@ -8,7 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Darkens the window except for one place, and slides that place somewhere else. The opening is a real one: what is under it can be used.
     public sealed class Beam : FrameworkElement

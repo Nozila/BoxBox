@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The conversations that no longer fit on the screen, one message per line in a file that only grows, and how to find
     /// something in them. Reading it needs no AI: it is the same search used on the notes.
@@ -43,7 +43,7 @@ namespace Cerne
             }
             return got;
         }
-        const string Ask = "^(?:cerne )?(?:o que (?:a gente|nos|eu e voce|eu)?(?: ja)? ?(?:conversou|conversamos|falou|falamos|falei|disse|perguntei|pedi)(?: com voce| pra voce)? (?:sobre|de|do|da)|quando (?:foi que )?(?:eu|a gente)? ?(?:falei|falou|perguntei|pedi|falamos)(?: sobre| de| do| da)?|(?:eu )?ja (?:falei|perguntei|pedi)(?: sobre| de| do| da)?|(?:procura|procure|busca|busque|acha|ache)(?: nas| na| em)? (?:nossas |nossa |minhas )?(?:conversas?|historico)(?: antigas?)?(?: por| sobre| de| do| da)?)(?: o| a| os| as)?";
+        const string Ask = "^(?:box box )?(?:o que (?:a gente|nos|eu e voce|eu)?(?: ja)? ?(?:conversou|conversamos|falou|falamos|falei|disse|perguntei|pedi)(?: com voce| pra voce)? (?:sobre|de|do|da)|quando (?:foi que )?(?:eu|a gente)? ?(?:falei|falou|perguntei|pedi|falamos)(?: sobre| de| do| da)?|(?:eu )?ja (?:falei|perguntei|pedi)(?: sobre| de| do| da)?|(?:procura|procure|busca|busque|acha|ache)(?: nas| na| em)? (?:nossas |nossa |minhas )?(?:conversas?|historico)(?: antigas?)?(?: por| sobre| de| do| da)?)(?: o| a| os| as)?";
         static bool Searching(string s) { return Regex.IsMatch(string.Join(" ", Talk.Words(s ?? "").ToArray()) + " ", Ask + " "); }
         /// What was asked about, when the sentence is a question about old conversations. null when it is not.
         internal static string About(string text) { string s = Brain.After(text, Ask.Substring(1)); return string.IsNullOrEmpty(s) ? null : s; }

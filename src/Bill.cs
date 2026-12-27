@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What one model did in one day. Tokens and cost are only what the service itself reported.
     public sealed class Used { public string Day { get; set; } public string Maker { get; set; } public string Model { get; set; } public int Calls { get; set; } public int Fails { get; set; } public long In { get; set; } public long Out { get; set; } public long Ms { get; set; } public double Cost { get; set; } }
@@ -29,7 +29,7 @@ namespace Cerne
         /// Never in the way of an answer: when the disk refuses, that call goes uncounted.
         public static bool Edit(Action<Bill> change)
         {
-            string at; lock (gate) at = folder; if (at == null || !Directory.Exists(at)) return false; using (Mutex m = new Mutex(false, "Cerne.Bill"))
+            string at; lock (gate) at = folder; if (at == null || !Directory.Exists(at)) return false; using (Mutex m = new Mutex(false, "BoxBox.Bill"))
             {
                 bool mine = false; try { try { mine = m.WaitOne(1500); } catch (AbandonedMutexException) { mine = true; } if (!mine) return false; string f = Path.Combine(at, Name); Bill b = Read(f); change(b); b.Repair(); string old = Key(Clock().AddDays(-Keep)); b.List.RemoveAll(delegate(Used u) { return string.CompareOrdinal(u.Day, old) < 0; }); bool ok = Store.Write(f, new JavaScriptSerializer().Serialize(b)); lock (gate) now = null; return ok; }
                 catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } finally { if (mine) m.ReleaseMutex(); }
@@ -94,7 +94,7 @@ namespace Cerne
         /// "fala mais curto", "seja mais animado", "volta ao jeito normal".
         internal static Reply Answer(string all, Diary d)
         {
-            Match m = Regex.Match(all, "^ (?:cerne |box box )?(?:pode )?(?:fala|fale|falar|responde|responda|responder|seja|ser|fica|fique|quero que (?:voce )?(?:fale|responda|seja)) (?:comigo )?(?:de (?:um )?jeito |de forma |como (?:um )?|um pouco )?(mais curto|mais direto|menos|mais resumido|mais longo|mais completo|mais detalhado|com mais detalhes|engenheiro(?: de (?:pista|corrida))?|parceiro|amigo|(?:mais )?calmo|(?:mais )?animado|(?:mais )?formal|(?:mais )?informal|normal|equilibrado)(?: (?:comigo|por favor|daqui pra frente|de agora em diante|sempre))? $"); if (!m.Success) return null; string s = m.Groups[1].Value; Habits h = d.Setup; d.Dirty = true;
+            Match m = Regex.Match(all, "^ (?:box box )?(?:pode )?(?:fala|fale|falar|responde|responda|responder|seja|ser|fica|fique|quero que (?:voce )?(?:fale|responda|seja)) (?:comigo )?(?:de (?:um )?jeito |de forma |como (?:um )?|um pouco )?(mais curto|mais direto|menos|mais resumido|mais longo|mais completo|mais detalhado|com mais detalhes|engenheiro(?: de (?:pista|corrida))?|parceiro|amigo|(?:mais )?calmo|(?:mais )?animado|(?:mais )?formal|(?:mais )?informal|normal|equilibrado)(?: (?:comigo|por favor|daqui pra frente|de agora em diante|sempre))? $"); if (!m.Success) return null; string s = m.Groups[1].Value; Habits h = d.Setup; d.Dirty = true;
             if (Regex.IsMatch(s, "curto|direto|menos|resumido")) { h.Length = Math.Max(-1, h.Length - 1); return new Reply(h.Length < 0 ? "Certo. Respostas curtas." : "Certo. Volto ao tamanho normal."); } if (Regex.IsMatch(s, "longo|completo|detalh")) { h.Length = Math.Min(1, h.Length + 1); return new Reply(h.Length > 0 ? "Certo. Vou responder com mais detalhes." : "Certo. Volto ao tamanho normal."); }
             h.Tone = s.Contains("engenheiro") ? "pista" : s.Contains("informal") || s == "parceiro" || s == "amigo" ? "parceiro" : s.Contains("calmo") ? "calmo" : s.Contains("animado") ? "animado" : s.Contains("formal") ? "formal" : ""; if (h.Tone == "") h.Length = 0; return new Reply("Certo. Jeito de falar: " + All[At(h.Tone)][1].ToLowerInvariant() + "." + (Ai.Ready ? "" : " Vale quando uma IA estiver ligada; as respostas prontas continuam iguais."));
         }

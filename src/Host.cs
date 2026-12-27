@@ -16,7 +16,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
 [assembly: AssemblyVersion("4.2.0.0")]
 
-namespace Cerne
+namespace BoxBox
 {
     /// Shared memory between the two processes: the small one that drives the light and the window, which only
     /// exists while it is open. Layout: 0 version, 4 host id, 8 keyboard type, 12 colors (3 x RGB), 24 flags,
@@ -49,7 +49,7 @@ namespace Cerne
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
-            get { string s = ""; Locked(delegate { s = Text(StatsAt, Size - StatsAt - 4); }); return Cerne.Stats.Parse(s); }
+            get { string s = ""; Locked(delegate { s = Text(StatsAt, Size - StatsAt - 4); }); return BoxBox.Stats.Parse(s); }
             set { string s = value.Json(); Locked(delegate { Text(StatsAt, s, Size - StatsAt - 4); }); }
         }
 
@@ -133,8 +133,8 @@ namespace Cerne
     sealed class Host
     {
         readonly string file; Config config; readonly Firmware lights = new Firmware(); readonly Sensors sensors = new Sensors(); readonly Engine engine; readonly Monitor monitor; readonly GpuControl gpu = new GpuControl(); readonly Tuner tuner; string note;
-        readonly Link link = new Link("Cerne", true); readonly KeyWatcher keys; readonly NotifyIcon tray = new NotifyIcon(); QuickMenu quick; volatile Stats latest; Mail mail; volatile bool shut; int hidden = 2; bool playing;
-        readonly System.Windows.Forms.Timer save = new System.Windows.Forms.Timer(), settle = new System.Windows.Forms.Timer(); readonly SynchronizationContext ui; Process window; Strip strip; Overlay overlay; readonly Bench bench; readonly FrameRing ring = new FrameRing(FrameRing.Channel, true); DateTime scorched; bool told, quitting;
+        readonly Link link = new Link("BoxBox", true); readonly KeyWatcher keys; readonly NotifyIcon tray = new NotifyIcon(); QuickMenu quick; volatile Stats latest; Mail mail; volatile bool shut; int hidden = 2; bool playing;
+        readonly System.Windows.Forms.Timer save = new System.Windows.Forms.Timer(), settle = new System.Windows.Forms.Timer(); readonly SynchronizationContext ui; Process window; Strip strip; Overlay overlay; readonly Bench bench; readonly FrameRing ring = new FrameRing(Setup.Old ? Before.Frames : FrameRing.Channel, true); DateTime scorched; bool told, quitting;
 
         [DllImport("user32")] static extern bool AllowSetForegroundWindow(int process);
         [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr w);
@@ -312,7 +312,7 @@ namespace Cerne
             List<byte[]> all = new List<byte[]>(); foreach (int n in sizes) using (System.Drawing.Bitmap b = Draw(n, shape, palette)) using (MemoryStream m = new MemoryStream()) { b.Save(m, System.Drawing.Imaging.ImageFormat.Png); all.Add(m.ToArray()); }
             using (MemoryStream m = new MemoryStream()) using (BinaryWriter w = new BinaryWriter(m)) { w.Write((ushort)0); w.Write((ushort)1); w.Write((ushort)sizes.Length); int at = 6 + 16 * sizes.Length; for (int i = 0; i < sizes.Length; i++) { w.Write((byte)sizes[i]); w.Write((byte)sizes[i]); w.Write((ushort)0); w.Write((ushort)1); w.Write((ushort)32); w.Write((uint)all[i].Length); w.Write((uint)at); at += all[i].Length; } foreach (byte[] b in all) w.Write(b); w.Flush(); return m.ToArray(); }
         }
-        static string Name(string shape, string palette) { return "cerne-" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + "-" + shape + "-" + palette + ".ico"; }
+        static string Name(string shape, string palette) { return "boxbox-" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + "-" + shape + "-" + palette + ".ico"; }
         /// Explorer remembers the picture of a program by its place on the disk and keeps showing the old one after a change. A picture in a
         /// file with a new name has no memory to fight, so the shortcuts point to it. Only shortcuts to this very program are touched.
         public static void Fresh(string folder, string shape, string palette)
@@ -323,7 +323,7 @@ namespace Cerne
                 try
                 {
                     File.WriteAllBytes(made, Pack(shape, palette, 16, 20, 24, 32, 40, 48, 64, 128, 256)); foreach (string link in Links(exe)) { Point(link, null, null, made); SHChangeNotify(0x2000, 5, link, IntPtr.Zero); }
-                    foreach (string old in Directory.GetFiles(folder, "cerne-*.ico")) if (!old.Equals(made, StringComparison.OrdinalIgnoreCase)) File.Delete(old); SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
+                    foreach (string old in Directory.GetFiles(folder, "boxbox-*.ico")) if (!old.Equals(made, StringComparison.OrdinalIgnoreCase)) File.Delete(old); SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
                 }
                 catch (Exception) { } // the picture is not worth stopping for
             }); t.IsBackground = true; t.SetApartmentState(ApartmentState.STA); t.Start();
@@ -389,37 +389,28 @@ namespace Cerne
         static int Probe(string report)
         {
             Firmware f = new Firmware(); Config c = new Config(); c.GameMode = false; c.Repair(); List<string> lines = new List<string>();
-            using (Monitor m = new Monitor(f, new GpuControl(), null, c, Path.Combine(Path.GetTempPath(), "cerne-nao-existe.json"))) for (int i = 0; i < 5; i++)
+            using (Monitor m = new Monitor(f, new GpuControl(), null, c, Path.Combine(Path.GetTempPath(), "boxbox-nao-existe.json"))) for (int i = 0; i < 5; i++)
             {
                 Stopwatch w = Stopwatch.StartNew(); Stats s = m.Read(); long ms = w.ElapsedMilliseconds;
                 lines.Add(ms + " ms; firmware " + f.CpuTemperature + " C; " + s.Json()); Thread.Sleep(1000);
             }
             Stats plain = new Stats(); using (Adapter a = new Adapter()) { for (int i = 0; i < 3; i++) { a.Read(plain); Thread.Sleep(700); } lines.Add("placa pelo Windows: " + a.Name + ", " + plain.GpuTemp.ToString("0.0") + " C, " + plain.GpuUse.ToString("0") + "%, " + plain.VideoUsed.ToString("0.00") + " de " + plain.VideoTotal.ToString("0.00") + " GB"); } using (Arc_ intel = new Arc_()) { Stats own = new Stats(); bool ok = false; for (int i = 0; i < 3; i++) { ok = intel.Read(own); Thread.Sleep(700); } lines.Add("driver da Intel: " + (ok ? intel.Name + ", " + own.GpuMhz.ToString("0") + " MHz, " + own.GpuTemp.ToString("0") + " C, " + own.GpuWatts.ToString("0.0") + " W, " + own.GpuUse.ToString("0") + "%" : "sem resposta")); } lines.Add("processador: base " + Chip.Base + ", maximo " + Chip.Top + ", nucleos mistos " + Chip.Mixed);
-            string temp = Path.Combine(Path.GetTempPath(), "cerne-diagnostico-" + Guid.NewGuid() + ".json"); Shelf shelf = new Shelf(temp); Stopwatch t = Stopwatch.StartNew(); shelf.Learn(c.Games, c.Refused); lines.Add("jogos: " + t.ElapsedMilliseconds + " ms");
+            string temp = Path.Combine(Path.GetTempPath(), "boxbox-diagnostico-" + Guid.NewGuid() + ".json"); Shelf shelf = new Shelf(temp); Stopwatch t = Stopwatch.StartNew(); shelf.Learn(c.Games, c.Refused); lines.Add("jogos: " + t.ElapsedMilliseconds + " ms");
             foreach (KeyValuePair<string, GameInfo> g in Shelf.Read(temp)) lines.Add("  " + g.Key + " | " + g.Value.Name + " | " + g.Value.Source + " | " + g.Value.Minutes / 60 + " h (" + g.Value.BeforeFrom + ")" + (g.Value.External ? " | externo" : "") + " | " + g.Value.Path); File.Delete(temp);
             t.Restart(); Dictionary<string, Installed.Entry> disk = Installed.All(c.Games, c.Refused); lines.Add("instalados: " + t.ElapsedMilliseconds + " ms"); foreach (KeyValuePair<string, Installed.Entry> g in disk) lines.Add("  " + g.Key + " | " + g.Value.Game.Name + " | " + g.Value.Game.Source + " | " + g.Value.Open + " | " + g.Value.Game.Path);
             t.Restart(); List<Failures.Raw> raw = Failures.Read(DateTime.Now.AddDays(-60)); List<Failure> all = Failures.Group(raw, delegate(string p) { return Library.Identify(p, c.Games, c.Refused); }); lines.Add("falhas: " + raw.Count + " registros, " + all.Count + " eventos, " + t.ElapsedMilliseconds + " ms");
             foreach (Failure x in all) lines.Add("  " + x.Time + " | " + x.Kind + " | " + x.Code + " | " + x.Title + " | " + x.Text); File.WriteAllLines(report, lines.ToArray()); return 0;
         }
 
-        /// Keeps the colors and matches of Lume, the name this program had before.
-        static void Inherit(string folder)
-        {
-            string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Lume");
-            foreach (string[] f in new string[][] { new string[] { "lume.json", "cerne.json" }, new string[] { "partidas.json", "partidas.json" } })
-                try { string from = Path.Combine(old, f[0]), to = Path.Combine(folder, f[1]); if (File.Exists(from) && !File.Exists(to)) File.Copy(from, to); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-        }
-
         static int RunHost(string mode)
         {
-            EventWaitHandle show = new EventWaitHandle(false, EventResetMode.AutoReset, "Cerne.Open"), leave = new EventWaitHandle(false, EventResetMode.AutoReset, "Cerne.Quit");
-            bool first; Mutex one = new Mutex(true, "Cerne.Host", out first);
+            EventWaitHandle show = new EventWaitHandle(false, EventResetMode.AutoReset, "BoxBox.Open"), leave = new EventWaitHandle(false, EventResetMode.AutoReset, "BoxBox.Quit");
+            bool first; Mutex one = new Mutex(true, "BoxBox.Host", out first);
             if (!first) { if (mode == "--quit") leave.Set(); else if (mode != "--tray") show.Set(); return 0; }
             if (mode == "--quit") return 0;
             Application.EnableVisualStyles(); SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
-            Inherit(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
-            Install.Keep(Install.Self);
-            Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "cerne.json"), mode != "--tray", show, leave);
+            Before.Quit(); Before.Adopt(Path.GetDirectoryName(Install.Self)); Install.Keep(Install.Self);
+            Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "boxbox.json"), mode != "--tray", show, leave);
             Application.Run(); GC.KeepAlive(host); GC.KeepAlive(one); return 0;
         }
     }

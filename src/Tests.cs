@@ -4,9 +4,9 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
-    /// Cerne.exe --test report.txt : checks everything that does not need the real keyboard.
+    /// BoxBox.exe --test report.txt : checks everything that does not need the real keyboard.
     static partial class Tests
     {
         sealed class Fake : ILights
@@ -26,7 +26,7 @@ namespace Cerne
         /// part: 0 everything, 1 to 6 pieces that do not depend on each other and can run at the same time.
         public static int Run(string report, int part)
         { Ui.Staged = true;
-            Reach.Channel = "Cerne.Teste.Agente." + Guid.NewGuid(); /* never the one of the program that is open on this computer */ try { if (part < 2) { Timed(Engine_); foreach (Action a in new Action[] { Talking, Asking, Shopping, Cooking, Hearing, Parcels, Thinking, Honest_, Gifts_, Graphics, Diagnosing, Forecasting, Feeling, Shelves, Heat, Remembering, Learning }) Timed(a); } if (part == 0 || part == 2) Timed(Cooling); if (part == 0 || part == 2) Timed(Elsewhere); if (part == 0 || part == 2) foreach (Action a in new Action[] { Agent_, Lesson_, Moves_, Term_, Hardware_, Guide_, Alone_, Parts, Installing, Moving, Opening }) Timed(a); if (part == 0 || part == 3) Timed(Living); if (part == 0 || part == 4) Timed(All); if (part == 0 || part == 5) Timed(Performance); if (part == 0 || part == 6) foreach (Action a in new Action[] { Scheduling, Recalling, Filing, Adapting, Makers_, Local_, Goals_, Warning_, Mouth_, Plugs_ }) Timed(a); } catch (Exception e) { Check("exceção: " + e, false); }
+            Reach.Channel = "BoxBox.Teste.Agente." + Guid.NewGuid(); /* never the one of the program that is open on this computer */ try { if (part < 2) { Timed(Engine_); foreach (Action a in new Action[] { Talking, Asking, Shopping, Cooking, Hearing, Parcels, Thinking, Honest_, Gifts_, Graphics, Diagnosing, Forecasting, Feeling, Shelves, Heat, Remembering, Learning }) Timed(a); } if (part == 0 || part == 2) Timed(Cooling); if (part == 0 || part == 2) Timed(Elsewhere); if (part == 0 || part == 2) foreach (Action a in new Action[] { Agent_, Lesson_, Moves_, Term_, Hardware_, Guide_, Alone_, Parts, Installing, Moving, Opening }) Timed(a); if (part == 0 || part == 3) Timed(Living); if (part == 0 || part == 4) Timed(All); if (part == 0 || part == 5) Timed(Performance); if (part == 0 || part == 6) foreach (Action a in new Action[] { Scheduling, Recalling, Filing, Adapting, Makers_, Local_, Goals_, Warning_, Mouth_, Plugs_ }) Timed(a); } catch (Exception e) { Check("exceção: " + e, false); }
             if (part == 0 || part == 9) { Timed(Net_); Timed(Away_); Timed(Panel_); Timed(Phones_); } if (part == 0 || part == 13) { Timed(Vault_); Timed(Lines_); Timed(Whats); } if (part == 14) WhatsReal(); if (part == 0 || part == 11) { Timed(Bill_); Timed(Papers_); Timed(Slides_); } if (part == 10) Look_(); if (part == 7) Timed(Loud_); if (part == 12) Timed(Think_); if (part == 8) Timed(Online_); int bad; string[] all; lock (log) { bad = failed; log.Add(bad == 0 ? "TUDO OK (" + log.Count + ")" : bad + " FALHA(S)"); all = log.ToArray(); }
             File.WriteAllLines(report, all); return bad == 0 ? 0 : 1; /* the code always says the same as the report */
         }
@@ -70,13 +70,13 @@ namespace Cerne
             Check("clock máximo vem da tabela da placa-mãe e pula soquete vazio", Chip.Fastest(b) == 4500); Check("tabela cortada não derruba", Chip.Fastest(new byte[] { 0, 0, 0, 0, 0, 0, 0, 0, 4, 48, 0 }) == 0); Check("processador daqui tem limites que fazem sentido (" + Chip.Base + " a " + Chip.Top + ")", Chip.Base >= 400 && Chip.Top > Chip.Base && Chip.Small(3000) <= 3000);
             Zones z = new Zones(); Func<double, double, double> zone = delegate(double a, double c) { return z.Take(new KeyValuePair<string, double>[] { new KeyValuePair<string, double>("fixa", (a + 273.15) * 10), new KeyValuePair<string, double>("viva", (c + 273.15) * 10) }); }; Check("zona parada não vira temperatura", zone(28, 50) < 0 && zone(28, 52) < 0); double heat = zone(28, 61); Check("zona que se mexe vira temperatura", Math.Abs(heat - 61) < .2); Check("absurdos ficam de fora", zone(200, -20) < 0);
             Check("modo de energia do Windows é lido", WindowsPower.Mode >= -1 && WindowsPower.Mode <= 2); Check("modo inexistente é recusado", !WindowsPower.Set(7));
-            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); try
+            string folder = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); try
             {
                 string lib = Path.Combine(folder, "steam"), other = Path.Combine(folder, "outro"); Directory.CreateDirectory(Path.Combine(lib, "steamapps")); File.WriteAllText(Path.Combine(lib, @"steamapps\libraryfolders.vdf"), "\"0\" { \"path\" \"" + lib.Replace(@"\", @"\\") + "\" } \"1\" { \"path\" \"" + other.Replace(@"\", @"\\") + "\" }"); List<string> libs = Installed.Libraries(lib); Check("bibliotecas da Steam em outros discos", libs.Count == 2 && libs[1] == other);
                 string game = Path.Combine(folder, @"jogo\Bin\Win64"); Directory.CreateDirectory(game); File.WriteAllBytes(Path.Combine(folder, @"jogo\Start.exe"), new byte[300 * 1024]); File.WriteAllBytes(Path.Combine(game, "Real-Shipping.exe"), new byte[900 * 1024]); File.WriteAllBytes(Path.Combine(game, "CrashReport.exe"), new byte[2000 * 1024]); Check("acha o programa de verdade do jogo", Path.GetFileName(Installed.Biggest(Path.Combine(folder, "jogo"))) == "Real-Shipping.exe"); Check("pasta que não existe não derruba", Installed.Biggest(Path.Combine(folder, "nada")) == null);
                 string file = Path.Combine(folder, "PROFSAVE_profile"), first = "GstRender.OverallGraphicsQuality 6\r\nGstRender.SunShadowQuality 2\r\nGstRender.VSyncMode 1\r\nOutra.Coisa 7\r\n"; File.WriteAllText(file, first); GameFile g = GameFile.Again(GameFile.Parse(file, "frostbite", first.Split('\n'))); Option shadow = g.Options.Find(delegate(Option o) { return o.Choices != null && o.Choices.Count > 1 && o.Choices.Exists(delegate(Choice c) { return c.Set != null && string.Join(" ", c.Set).Contains("SunShadowQuality"); }); });
-                Check("ajuste do jogo aparece com nome", shadow != null && !shadow.Now.StartsWith("Nível")); if (shadow != null) { Choice pick = shadow.Choices.Find(delegate(Choice c) { return c.Name != shadow.Now; }); string wrong = Editor.Apply(folder, g, "nao-existe-cerne.exe", new Choice[] { pick }); Option now = GameFile.Again(g).Get(shadow.Id); Check("escreve no arquivo do jogo e confere", wrong == null && now != null && now.Now == pick.Name); Check("o resto do arquivo fica igual", File.ReadAllText(file).Contains("Outra.Coisa 7\r\n")); Check("sabe que mexeu", Editor.Touched(folder, file) > 0); Check("desfazer devolve o arquivo original", Editor.Undo(folder, g, "nao-existe-cerne.exe") == null && File.ReadAllText(file) == first && Editor.Touched(folder, file) == 0);
-                    Check("com o programa aberto não escreve", Editor.Apply(folder, g, System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName, new Choice[] { pick }) != null && File.ReadAllText(file) == first); File.SetAttributes(file, FileAttributes.ReadOnly); Check("somente leitura é respeitado", Editor.Apply(folder, g, "nao-existe-cerne.exe", new Choice[] { pick }) != null); File.SetAttributes(file, FileAttributes.Normal); }
+                Check("ajuste do jogo aparece com nome", shadow != null && !shadow.Now.StartsWith("Nível")); if (shadow != null) { Choice pick = shadow.Choices.Find(delegate(Choice c) { return c.Name != shadow.Now; }); string wrong = Editor.Apply(folder, g, "nao-existe-boxbox.exe", new Choice[] { pick }); Option now = GameFile.Again(g).Get(shadow.Id); Check("escreve no arquivo do jogo e confere", wrong == null && now != null && now.Now == pick.Name); Check("o resto do arquivo fica igual", File.ReadAllText(file).Contains("Outra.Coisa 7\r\n")); Check("sabe que mexeu", Editor.Touched(folder, file) > 0); Check("desfazer devolve o arquivo original", Editor.Undo(folder, g, "nao-existe-boxbox.exe") == null && File.ReadAllText(file) == first && Editor.Touched(folder, file) == 0);
+                    Check("com o programa aberto não escreve", Editor.Apply(folder, g, System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName, new Choice[] { pick }) != null && File.ReadAllText(file) == first); File.SetAttributes(file, FileAttributes.ReadOnly); Check("somente leitura é respeitado", Editor.Apply(folder, g, "nao-existe-boxbox.exe", new Choice[] { pick }) != null); File.SetAttributes(file, FileAttributes.Normal); }
             }
             finally { Wipe(folder); }
             Config old = new Config(); old.Hud = null; old.Corner = 3; old.Repair(); Check("canto antigo do overlay vira posição", old.Hud != null && old.Hud.X == 100 && old.Hud.Y == 100); old.Hud.Scale = 9000; old.Hud.Back = -5; old.Hud.Pieces = null; old.Hud.Text = "nada"; old.Hud.Repair(); Check("overlay com valores estranhos se conserta", old.Hud.Scale <= 300 && old.Hud.Back >= 0 && old.Hud.Pieces != null && old.Hud.Text == "");
@@ -97,7 +97,7 @@ namespace Cerne
             Check("limites de segurança", GpuLimits.Offset(5000) == GpuLimits.MaxOffset && GpuLimits.Offset(-50) == 0 && GpuLimits.Cap(1) == GpuLimits.MinCap && GpuLimits.Cap(0) == 0 && GpuLimits.Cap(99999) == GpuLimits.MaxCap);
             Check("escolha com folga", Tuner.Choose(195) == 150 && Tuner.Choose(105) == 60 && Tuner.Choose(45) == 0 && Tuner.Choose(0) == 0);
 
-            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); string book = Path.Combine(folder, "p.json"), mark = Path.Combine(folder, "ajuste-em-uso");
+            string folder = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); string book = Path.Combine(folder, "p.json"), mark = Path.Combine(folder, "ajuste-em-uso");
             try
             {
                 Config c = new Config(); c.StartTs = false; c.Calm = false; c.GpuOffset = 90; c.GpuClean = 99999; c.Remember("x", "X"); FakeGpu g = new FakeGpu(); g.On = true; Stats s = new Stats();
@@ -115,7 +115,7 @@ namespace Cerne
             if (etl == null) log.Add("PULADO leitura de eventos: nenhuma gravação do Windows"); else using (Frames f = new Frames()) Check("lê os eventos de uma gravação do Windows (" + (f.Consume(etl) && f.Wait(8000) ? f.Events : -1) + ")", f.Events > 0);
             int wrong; int r = Load.Run("Intel", 4096, null, 5, out wrong); if (r == 10 || r == 11) log.Add("PULADO teste de estabilidade no vídeo integrado: sem OpenCL da Intel"); else Check("contas do teste repetem o mesmo resultado (código " + r + ", " + wrong + " erradas)", r == 0 && wrong == 0);
             Background calm = new Background(); Check("fundo: nunca mexe em voz, gravação ou jogo", !Background.Eligible("Discord") && !Background.Eligible("obs64") && !Background.Eligible("bf6") && !Background.Eligible("ThrottleStop") && Background.Eligible("steamwebhelper"));
-            using (Link a = new Link("Cerne.Teste3", true)) { a.Command = 1; Check("pedido da janela é lido uma vez", a.Command == 1 && a.Command == 0); }
+            using (Link a = new Link("BoxBox.Teste3", true)) { a.Command = 1; Check("pedido da janela é lido uma vez", a.Command == 1 && a.Command == 0); }
         }
 
         static void Shelves()
@@ -125,7 +125,7 @@ namespace Cerne
             Check("não confunde lançador e programa comum", Library.Identify(@"C:\Riot Games\Riot Client\RiotClientServices.exe", null, null) == null && Library.Identify(@"C:\Program Files (x86)\Steam\steam.exe", null, null) == null && Library.Identify(@"C:\Windows\explorer.exe", null, null) == null && Library.Identify(@"C:\x\steamapps\common\wallpaper_engine\ui32.exe", null, null) == null && Library.Identify(null, null, null) == null);
             Check("navegador e vídeo em tela cheia não são suspeitos", !Library.Suspect(@"C:\x\chrome.exe") && !Library.Suspect(@"C:\x\vlc.exe") && !Library.Suspect(@"C:\Windows\System32\a.exe") && Library.Suspect(@"C:\x\jogo.exe"));
             Check("programa marcado entra, programa recusado sai", Library.Identify(@"C:\q\Meu.exe", new string[] { "meu.exe" }, null) != null && Library.Identify(@"F:\GTA VI\vodka.exe", null, new string[] { "VODKA.EXE" }) == null);
-            string root = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); try
+            string root = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); try
             {
                 string apps = Path.Combine(root, "steamapps"), game = Path.Combine(apps, @"common\Battlefield 6"); Directory.CreateDirectory(Path.Combine(game, "SP")); File.WriteAllText(Path.Combine(game, "bf6.exe"), ""); File.WriteAllText(Path.Combine(game, @"SP\bf6.exe"), "");
                 File.WriteAllText(Path.Combine(apps, "appmanifest_2807960.acf"), "\"AppState\"\n{\n\t\"appid\"\t\t\"2807960\"\n\t\"name\"\t\t\"Battlefield™ 6\"\n\t\"installdir\"\t\t\"Battlefield 6\"\n}");
@@ -167,7 +167,7 @@ namespace Cerne
         static Failures.Raw Raw(string from, DateTime t, params string[] p) { Failures.Raw r = new Failures.Raw(); r.From = from; r.Time = t; r.P = p; return r; }
         static void Remembering()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
             {
                 string past = Path.Combine(dir, "historico"); Stats s = new Stats(); s.Game = "bf6.exe"; s.CpuTemp = 95; s.GpuTemp = 84; s.GpuMhz = 1785; s.GpuUse = 99; s.FreeGb = 1.2; s.Fps = 60; s.Low = 40; s.Worst = 30; s.Stutters = 0; s.Offset = 60;
                 DateTime start = new DateTime(2026, 12, 25, 17, 0, 0); Recorder w = new Recorder(past); w.Begin("battlefield-6", start); string name = w.Name; for (int i = 0; i < 60; i++) { s.Stutters += i % 10 == 0 ? 1 : 0; s.Worst = i == 30 ? 180 : 30; w.Add(s, 1); }
@@ -224,10 +224,10 @@ namespace Cerne
                 Check("arrastar o painel no jogo guarda o lugar certo, com o canto sempre na tela" + off, off == ""); Check("arrastar para fora da tela para na borda", Grip.Share(new System.Drawing.Point(-900, 5000), size, room, 18) == new System.Drawing.Point(0, 100)); Check("só o canto recebe clique, e nem ele pega o foco", (Grip.Styles & 0x20) == 0 && (Grip.Styles & 0x8000000) != 0 && new Hud().Grip); foreach (string[] m in Ui.Meanings) if (m[1] == "" || m[2] == "") Check("legenda completa", false);
             }
             Check("o clique atravessa o overlay e ele nunca pega o foco", (Overlay.Styles & 0x20) != 0 && (Overlay.Styles & 0x8000000) != 0); c.Overlay = 9; c.Corner = -1; c.TestSeconds = 7; c.Repair(); Check("overlay com valor estranho fica desligado", c.Overlay == 0 && c.Corner == 0 && c.TestSeconds == 60);
-            using (FrameRing a = new FrameRing("Cerne.Teste.Quadros", true)) using (FrameRing b = new FrameRing("Cerne.Teste.Quadros", false))
+            using (FrameRing a = new FrameRing("BoxBox.Teste.Quadros", true)) using (FrameRing b = new FrameRing("BoxBox.Teste.Quadros", false))
             {
                 int at = a.Count; List<int> got = new List<int>(); for (int i = 0; i < 9000; i++) b.Push(i / 1000.0); a.Take(ref at, got); Check("quadros atravessam a memória, e o excesso perde só os mais velhos", got.Count == 8192 && got[8191] == 8999 && got[0] == 808);
-                string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Bench t = new Bench(a, folder); s = new Stats(); t.Toggle(); t.Tick(c, s, false, 1); Check("benchmark sem jogo explica", s.Test == 3 && s.TestText.Contains("Abra um jogo"));
+                string folder = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Bench t = new Bench(a, folder); s = new Stats(); t.Toggle(); t.Tick(c, s, false, 1); Check("benchmark sem jogo explica", s.Test == 3 && s.TestText.Contains("Abra um jogo"));
                 s.Game = "x.exe"; s.Key = "x"; s.Name = "X"; s.CpuWatts = 30; s.GpuWatts = 30; t.Toggle(); t.Tick(c, s, false, 1); bool waited = s.Test == 1; t.Tick(c, s, true, 1); t.Tick(c, s, true, 1); bool began = s.Test == 2; for (int i = 0; i < 61 && t.State == 2; i++) { for (int k = 0; k < 100; k++) b.Push(10); t.Tick(c, s, true, 1); } List<Test> all = Test.Load(folder);
                 Check("espera o jogo, grava 1 minuto e salva", waited && began && t.State == 3 && all.Count == 1 && all[0].Frames.Length == 6000 && Math.Abs(all[0].Sum.Fps - 100) < .01 && !all[0].Cut && Math.Abs(all[0].Sum.PerWatt - 100 / 60.0) < .01); for (int i = 0; i < 12; i++) t.Tick(c, s, true, 1); Check("o aviso do resultado some sozinho", s.Test == 0);
                 t.Toggle(); for (int i = 0; i < 10; i++) t.Tick(c, s, true, 1); Check("sem quadros avisa em vez de gravar vazio", s.Test == 3 && s.TestText.Contains("Liberar") && Test.Load(folder).Count == 1); File.WriteAllText(Path.Combine(folder, "20260101-000000_x.json"), "{lixo"); Check("teste estragado é pulado", Test.Load(folder).Count == 1); Wipe(folder);
@@ -237,12 +237,12 @@ namespace Cerne
             DriverNews n = DriverNews.Parse("{\"Success\":\"1\",\"IDS\":[{\"downloadInfo\":{\"Version\":\"622.10\",\"ReleaseDateTime\":\"2026 dezembro 20\",\"DetailsURL\":\"https://www.nvidia.com/pt-br/drivers/details/1/\",\"DownloadURLFileSize\":\"1.04 GB\"}}]}"); Check("entende a resposta da NVIDIA", n.Problem == null && n.Version == "622.10" && n.Page != null && DriverNews.Newer(n.Version, "621.47") && !DriverNews.Newer("621.47", "621.47"));
             n = DriverNews.Parse("{\"IDS\":[{\"downloadInfo\":{\"Version\":\"622.10\",\"ReleaseDateTime\":\"\",\"DownloadURLFileSize\":\"\",\"DetailsURL\":\"https://www.nvidia.com.exemplo.br/x\"}}]}"); Check("não abre endereço de fora da NVIDIA", n.Page == null && DriverNews.Parse("<html>").Problem != null && DriverNews.Parse("{}").Problem != null); Check("sabe qual é a placa", DriverNews.Code("NVIDIA GeForce RTX 4050 Laptop GPU") == 1008 && DriverNews.Code("Radeon") == 0);
             Check("ajuda antiga continua valendo, menos para medir quadro a quadro", Setup.Enough("3.1.0.0", new Version(3, 1)) && !Setup.Enough("3.1.0.0", new Version(3, 2)) && !Setup.Enough(null, new Version(3, 1)));
-            Dictionary<uint, uint> d = DriverProfile.Read("cerne-teste-nao-existe.exe"); if (d == null) log.Add("PULADO ajustes do driver: sem placa NVIDIA"); else { int kept = DriverProfile.Write("cerne-teste-nao-existe.exe", DriverProfile.Limit, 60, false); Check("o driver aceita um limite de FPS por jogo, sem salvar (" + kept + ")", kept == 0 && DriverProfile.Read("cerne-teste-nao-existe.exe").Count == 0); }
+            Dictionary<uint, uint> d = DriverProfile.Read("boxbox-teste-nao-existe.exe"); if (d == null) log.Add("PULADO ajustes do driver: sem placa NVIDIA"); else { int kept = DriverProfile.Write("boxbox-teste-nao-existe.exe", DriverProfile.Limit, 60, false); Check("o driver aceita um limite de FPS por jogo, sem salvar (" + kept + ")", kept == 0 && DriverProfile.Read("boxbox-teste-nao-existe.exe").Count == 0); }
         }
         static void Performance()
         {
             Stats s = new Stats();
-            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder);
+            string folder = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder);
             try
             {
                 string ini = Path.Combine(folder, "ThrottleStop.ini"), exe = Path.Combine(folder, "ThrottleStop.exe"); Check("sem ini o teto é 100", ThrottleStop.Ceiling(exe) == 100);
@@ -260,7 +260,7 @@ namespace Cerne
             finally { Wipe(folder); }
             foreach (int saved in new int[] { 2, 3, 0 })
             {
-                Board board = new Board(); board.Saved = saved; Config g = new Config(); g.StartTs = false; string place = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(place); string none = Path.Combine(place, "p.json");
+                Board board = new Board(); board.Saved = saved; Config g = new Config(); g.StartTs = false; string place = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(place); string none = Path.Combine(place, "p.json");
                 using (Monitor m = new Monitor(board, new FakeGpu(), null, g, none)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.End(); m.End(); }
                 Check("modo salvo " + saved + ": liga desempenho e desfaz só o que mudou", string.Join(",", board.Modes) == (saved == 2 ? "2" : "2," + saved));
                 board.Modes.Clear(); g.GameMode = false; using (Monitor m = new Monitor(board, new FakeGpu(), null, g, none)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.End(); } Check("modo salvo " + saved + ": desligado não mexe em nada", board.Modes.Count == 0); Wipe(place);
@@ -273,7 +273,7 @@ namespace Cerne
             s.FreeGb = 1; Check("avisa RAM baixa", s.Detail().Contains("1,0 GB de RAM")); Check("sem jogo não acusa ninguém", new Stats().Headline() == "Nenhum jogo aberto");
             Session q = new Session(); s.CpuTemp = 90; s.GpuUse = 99; q.Add(s, 1); s.CpuTemp = 80; s.GpuUse = 50; q.Add(s, 1); s.CpuTemp = -1; q.Add(s, 1); Check("médias ignoram leituras ausentes", q.CpuTemp == 85 && Math.Abs(q.GpuLimit - 1 / 3.0) < 1e-9 && q.Seconds == 3);
             s.Usual = new int[] { 167, 200 }; Stats r = Stats.Parse(s.Json()); Check("leituras vão e voltam", r.Game == "x.exe" && r.Usual.Length == 2 && r.Usual[1] == 200 && r.FreeGb == 1);
-            using (Link a = new Link("Cerne.Teste2", true)) using (Link b = new Link("Cerne.Teste2", false)) { Config c = new Config(); c.Repair(); c.Games.Add("meu.exe"); a.Write(c, false); a.Stats = s; b.Watching = true; Check("leituras e configuração não se misturam na memória", b.Stats.Game == "x.exe" && b.Read().Games[0] == "meu.exe" && a.Watching && a.Changed.WaitOne(0)); }
+            using (Link a = new Link("BoxBox.Teste2", true)) using (Link b = new Link("BoxBox.Teste2", false)) { Config c = new Config(); c.Repair(); c.Games.Add("meu.exe"); a.Write(c, false); a.Stats = s; b.Watching = true; Check("leituras e configuração não se misturam na memória", b.Stats.Game == "x.exe" && b.Read().Games[0] == "meu.exe" && a.Watching && a.Changed.WaitOne(0)); }
             System.Xml.XmlDocument x = new System.Xml.XmlDocument(); x.LoadXml(Setup.TaskXml(@"C:\A & B\ThrottleStop.exe", "--gpu", "S-1-5-21")); Check("tarefa é XML válido", x.InnerText.Contains(@"C:\A & B\ThrottleStop.exe") && x.GetElementsByTagName("Arguments")[0].InnerText == "--gpu");
             Check("preparar recusa outro programa", ThrottleStop.Install(@"C:\Windows\notepad.exe") == 2 && ThrottleStop.Install(null) == 2 && Setup.Prepare(@"C:\Windows\notepad.exe") == 2);
         }
@@ -282,7 +282,7 @@ namespace Cerne
         {
             Check("ventoinhas no máximo = 01 00 00 01, automático = 00 00 00 01", BitConverter.ToString(Firmware.FanWord(true)) == "01-00-00-01" && BitConverter.ToString(Firmware.FanWord(false)) == "00-00-00-01");
             byte[] tach = new byte[8]; tach[2] = 1; tach[3] = 80; Check("rotação sai do tempo entre dois pulsos", Firmware.Rpm(tach, 2) == 6417 && Firmware.Rpm(tach, 4) == 0);
-            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); string book = Path.Combine(folder, "p.json"); try
+            string folder = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); string book = Path.Combine(folder, "p.json"); try
             {
                 Board b = new Board(); Config c = new Config(); c.StartTs = false; c.Calm = false; c.FanMode = 1; using (Monitor m = new Monitor(b, new FakeGpu(), null, c, book)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); bool on = b.Max; m.End(); Check("máximo nos jogos liga e desliga com o jogo", on && !b.Max); }
                 c.FanMode = 0; b = new Board(); b.Max = true; using (Monitor m = new Monitor(b, new FakeGpu(), null, c, book)) { m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.End(); Check("no automático não manda nada às ventoinhas", b.Max); }
@@ -305,7 +305,7 @@ namespace Cerne
             Func<bool, int, double, Forecast> run = delegate(bool physics, int hours, double broken) { Forecast f = new Forecast(null); Random r = new Random(7); double t = 70, w = 40; for (int i = 0; i < hours * 1200; i++) { if (r.NextDouble() < .012) w = 25 + r.NextDouble() * 40; if (physics) t += (40 + w * .8 - t) * (1 - Math.Exp(-3 / 70.0)); else t = Math.Max(50, Math.Min(90, t + (r.NextDouble() - .5) * .9)); Stats s = new Stats(); s.GpuTemp = Math.Round(t); s.GpuWatts = i * 3 < broken ? -1 : w + r.NextDouble(); f.Add(s, 3); } return f; };
             Forecast good = run(true, 8, 0), luck = run(false, 8, 0); Check("previsão aprende o que é previsível (" + good.Score.Mine.ToString("0.0") + " contra " + good.Score.Still.ToString("0.0") + " °C)", Forecast.Ready(good.Score) && good.Next > 50 && good.Next < 95); Check("previsão não se gaba do que é acaso (" + luck.Score.Mine.ToString("0.0") + " contra " + luck.Score.Still.ToString("0.0") + " °C)", !Forecast.Ready(luck.Score) && luck.Next < 0);
             Check("com menos de três horas fica em prova", !Forecast.Ready(run(true, 2, 0).Score)); Check("sem leitura não aprende nem prevê", run(true, 1, 99999).Score.Seconds == 0); good.Break(); Check("ao trocar de jogo a previsão some", good.Next < 0);
-            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); try { string p = Path.Combine(folder, "previsao.json"); Store.Write(p, "{\"W\":[1,2],\"P\":null}"); Check("arquivo de previsão estragado é ignorado", Forecast.Load(p).W.Length == 7 && Forecast.Load(p).Seconds == 0); } finally { Wipe(folder); }
+            string folder = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); try { string p = Path.Combine(folder, "previsao.json"); Store.Write(p, "{\"W\":[1,2],\"P\":null}"); Check("arquivo de previsão estragado é ignorado", Forecast.Load(p).W.Length == 7 && Forecast.Load(p).Seconds == 0); } finally { Wipe(folder); }
         }
         static void Feeling()
         {
@@ -351,7 +351,7 @@ namespace Cerne
             Check("mais quente com clock menor é apontado", hotter(1614).Contains("de 80 para 84 °C") && hotter(1614).Contains("de 2,0 para 1,6 GHz")); Check("mais quente trabalhando igual não vira defeito", hotter(2000).Length > 0 && !hotter(2000).Contains("não está trabalhando"));
             r = Diagnosis.Make(new List<Failure>(), new Dictionary<string, Day>(), new List<Change>(), now); Check("sem dados não acusa nada", r.Clues.Count == 0 && r.Periods.Count == 0 && r.Need == 0);
             List<Change> l = new List<Change>(); bool a = Changes.Note(l, "steady", "0", "0", now, "x"), b = Changes.Note(l, "steady", "1", "0", now, "ligado"), again = Changes.Note(l, "steady", "1", "0", now.AddHours(1), "ligado"), off = Changes.Note(l, "steady", "0", "0", now.AddHours(2), "desligado"); Check("anota só quando muda", !a && b && !again && off && l.Count == 2); Check("versão do driver como as pessoas conhecem", Changes.Short("32.0.16.2147") == "621.47");
-            string folder = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); try
+            string folder = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(folder); try
             {
                 string log1 = Path.Combine(folder, "2026-12-25.txt"); List<string> rows = new List<string>(); rows.Add("DATE TIME MULTI C0% CKMOD CPU GPU"); for (int i = 0; i < 120; i++) rows.Add(now.AddSeconds(i - 120).ToString("yyyy-MM-dd  HH:mm:ss") + "  30.00   57.0   100.0  2994   95  1785   " + (i < 60 ? 80 : 88) + "   1.0500  32.0  extra coluna"); File.WriteAllLines(log1, rows.ToArray()); List<string> dirs = new List<string>(); dirs.Add(folder); string uso = Path.Combine(folder, "uso.json"); Usage u = Usage.Update(uso, dirs); Day d; u.Days.TryGetValue("2026-12-25", out d);
                 Check("lê o registro do ThrottleStop (" + (d == null ? "nada" : d.Seconds + " s, " + d.Warm + " quentes, " + d.Hot + " no limite") + ")", d != null && d.Seconds == 120 && d.Warm == 60 && d.Hot == 60 && d.Top == 88); Usage.Reading near; Check("acha a leitura logo antes de uma queda", Usage.Near(dirs, now.AddSeconds(30), out near) && near.Temp == 88 && near.Mhz == 1785 && !Usage.Near(dirs, now.AddMinutes(10), out near));
@@ -416,7 +416,7 @@ namespace Cerne
             Fake bad = new Fake(); bad.Accept = false; k.On = true; n = new Engine(bad, new Sensors(), k); n.Start(); for (int w = 0; w < 80 && (w < 15 || n.Failure == null); w++) Thread.Sleep(100); // a busy computer may take longer to try enough times
             Check("falha é informada e os envios diminuem (" + bad.Calls + ")", n.Failure != null && bad.Calls <= 14); n.Dispose();
 
-            using (Link host = new Link("Cerne.Teste", true)) using (Link window = new Link("Cerne.Teste", false))
+            using (Link host = new Link("BoxBox.Teste", true)) using (Link window = new Link("BoxBox.Teste", false))
             {
                 Config w = new Config(); w.Repair(); w.Effect = "aurora"; w.For("aurora").Colors[0] = "#ABCDEF"; int version = window.Write(w, true);
                 Check("janela -> núcleo: aviso, versão e configuração", host.Changed.WaitOne(0) && host.Version == version && host.Read().Effect == "aurora" && host.Read().For("aurora").Colors[0] == "#ABCDEF");
@@ -478,7 +478,7 @@ namespace Cerne
             foreach (string odd in new string[] { "", " ", "?", "e", "de", "1", "%", "((((", "999999999999999999999999999999", "9^9^9^9", "timer de 99999999999 horas", "gastei", "me lembra de", "anota", "às", "dia 31/02", "quantos dias faltam para 31/02", "clima em", "lista", new string('9', 5000), "\u0000\uFFFF" }) { try { if (string.IsNullOrEmpty(Brain.Answer(odd, new Diary(), a).Text)) bad += " [" + odd + " sem resposta]"; } catch (Exception e) { bad += " [" + (odd.Length > 40 ? "longo" : odd) + ": " + e.GetType().Name + "]"; } } Check("entrada estranha nunca derruba" + bad, bad == "");
 
             Check("lê a resposta do serviço de cotação", Web.Rate("{\"USDBRL\":{\"bid\":\"5.4321\",\"pctChange\":\"-0.35\"}}", "USD", 1, false) == "1 USD = R$ 5,43. Hoje: -0,35%." && Web.Rate("{\"USDBRL\":{\"bid\":\"5\"}}", "USD", 100, true).StartsWith("R$ 100,00 = 20 USD")); string sky = Web.Weather("{\"current\":{\"temperature_2m\":28.4,\"apparent_temperature\":30,\"weather_code\":2},\"daily\":{\"weather_code\":[61,95],\"temperature_2m_max\":[31,27.6],\"temperature_2m_min\":[20,19],\"precipitation_probability_max\":[40,null]}}", "Campinas", false); Check("lê a previsão do tempo", sky == "Campinas agora: 28 °C, sensação de 30 °C, parcialmente nublado. Hoje: chuva fraca, de 20 a 31 °C, 40% de chance de chuva. Amanhã: tempestade, de 19 a 28 °C.");
-            string dir = Path.Combine(Path.GetTempPath(), "cerne-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
             {
                 string file = Path.Combine(dir, Diary.Name); bool ok; Diary.Edit(file, delegate(Diary t) { }, out ok); Check("só perguntar não cria arquivo", ok && !File.Exists(file)); List<Thread> all = new List<Thread>(); for (int i = 0; i < 4; i++) { int who = i; Thread t = new Thread((ThreadStart)delegate { for (int k = 0; k < 10; k++) { bool s; Diary.Edit(file, delegate(Diary z) { Brain.Answer("anota coisa " + who + " " + k, z, a); }, out s); } }); all.Add(t); t.Start(); } foreach (Thread t in all) t.Join();
                 Diary back = Diary.Load(file); Check("40 anotações de 4 lados ao mesmo tempo, nenhuma perdida", back.Notes.Count == 40); back = Diary.Edit(file, delegate(Diary t) { t.Ring("timer", "Arroz", a.Now.AddMinutes(1)); t.Ring("reminder", "Água", a.Now.AddMinutes(9)); }, out ok); List<Alarm> due = back.Due(a.Now.AddMinutes(2)); Check("só toca o que venceu e o resto continua marcado", due.Count == 1 && Diary.Say(due[0]) == "Acabou o tempo: Arroz." && back.Alarms.Count == 1); Check("dá para adiar o que tocou", Brain.Answer("adia 5 minutos", back, a).Text.Contains("5 minutos") && back.Alarms[0].Text == "Arroz");

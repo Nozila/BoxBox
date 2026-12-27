@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// AES-256-GCM, made by Windows itself. Nothing of the calculation is ours.
     sealed class Lock : IDisposable

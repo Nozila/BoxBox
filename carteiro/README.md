@@ -34,7 +34,7 @@ Com Docker: `docker build -t carteiro . && docker run -p 127.0.0.1:8790:8790 car
 
 O endereço IP dos dois lados, os horários e o tamanho dos pacotes, arredondado de 128 em 128 bytes. Com o computador desligado, também a hora de cada lembrete e o endereço de aviso do celular, nunca o texto.
 
-**A parte que pede confiança é a página.** Quem controla o endereço poderia trocar a página por outra que lê tudo. Por isso o melhor carteiro é o seu. Os arquivos em `pagina` saem do próprio programa, com `Cerne.exe --painel pasta`, e `pagina/SHA256SUMS.txt` deixa conferir.
+**A parte que pede confiança é a página.** Quem controla o endereço poderia trocar a página por outra que lê tudo. Por isso o melhor carteiro é o seu. Os arquivos em `pagina` saem do próprio programa, com `BoxBox.exe --painel pasta`, e `pagina/SHA256SUMS.txt` deixa conferir.
 
 **WhatsApp e Teams são exceção.** Esses serviços só entregam mensagens em um endereço público, então elas chegam em `/gancho/` sem a nossa cifra. O computador confere a assinatura de cada uma, mas quem cuida do carteiro poderia ler.
 
@@ -42,7 +42,7 @@ O endereço IP dos dois lados, os horários e o tamanho dos pacotes, arredondado
 
 ```
 node teste-nuvem.mjs
-node teste-rede.mjs ..\Cerne.exe
+node teste-rede.mjs ..\BoxBox.exe
 ```
 
 O primeiro confere a lógica da versão da Cloudflare com uma imitação do serviço. O segundo liga o Box Box, o carteiro e um celular de verdade em código, com alguém no meio que grava e altera o que passa.

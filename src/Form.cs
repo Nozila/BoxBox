@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Colors of the whole program, for a dark and a light Windows. Processor and graphics chip were checked for color
     /// blindness against each card; a warning always comes with words, never with the color alone.
@@ -86,7 +86,7 @@ namespace Cerne
             for (int i = 1; i < 20; i++) { double a = open, b = Math.PI + Math.PI * i / 20; p.Add(mid * Math.Cos(a) + half * Math.Cos(a + b)); p.Add(mid * Math.Sin(a) + half * Math.Sin(a + b)); }
             f.Back.Add(new Piece('a', p.ToArray())); f.Core.Add(new Piece('h', Circle(0, 0, core))); return f;
         }
-        /// Growth rings around the heart of a trunk, which is what the word cerne means.
+        /// Growth rings around the heart of a trunk.
         static Form Rings()
         {
             Form f = new Form(); f.Id = "aneis"; f.Name = "Anéis"; f.Turn = "fan"; Func<double, double, double, double, double[]> wood = delegate(double r, double w, double from, double off) { return Points(144, delegate(double t) { double a = t * 2 * Math.PI, q = r * (1 + w * Math.Sin(3 * a + from) + w * .7 * Math.Sin(5 * a - from)); return new double[] { off + q * Math.Cos(a), -off * .6 + q * Math.Sin(a) }; }); };

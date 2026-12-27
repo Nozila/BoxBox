@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// What was moved in one go, so that it can be put back.
     public sealed class Moved { public string Time { get; set; } public string What { get; set; } public string Folder { get; set; } public List<string[]> Files { get; set; } public List<string> Made { get; set; } public bool Undone { get; set; } public Moved() { Files = new List<string[]>(); Made = new List<string>(); } }

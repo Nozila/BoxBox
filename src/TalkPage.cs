@@ -9,7 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The conversation, and beside it everything the assistant is keeping for the user.
     sealed partial class Ui

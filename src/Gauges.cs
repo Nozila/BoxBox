@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
 
-namespace Cerne
+namespace BoxBox
 {
     /// One monitor: a number, how full it is and whether it deserves attention right now.
     public sealed class Gauge

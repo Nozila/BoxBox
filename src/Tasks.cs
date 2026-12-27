@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Something to be done at certain hours, or something to keep an eye on. It is kept in the diary and done by the program
     /// near the clock, which sleeps until the next one.

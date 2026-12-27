@@ -11,7 +11,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Programs kept on a leash: they end when it is let go, or when our process ends, however it ends.
     sealed class Leash : IDisposable
@@ -160,7 +160,7 @@ namespace Cerne
     /// The connections the user made. Kept in one file that only this Windows account can open, because keys go inside.
     public static class Plugs
     {
-        public const string FileName = "conexoes.dat"; static readonly Vault<List<Plug>> box = new Vault<List<Plug>>(FileName, "Cerne.Conexoes"); static readonly Dictionary<string, Wire> open = new Dictionary<string, Wire>(); static Timer sweep;
+        public const string FileName = "conexoes.dat"; static readonly Vault<List<Plug>> box = new Vault<List<Plug>>(FileName, "BoxBox.Conexoes"); static readonly Dictionary<string, Wire> open = new Dictionary<string, Wire>(); static Timer sweep;
         public static void Look(string f) { box.Look(f); } public static List<Plug> All { get { return box.Now; } } public static bool Edit(Action<List<Plug>> change) { return box.Edit(change); }
         /// The first letters of every tool of theirs, so that none can pass for one of ours.
         public const string Mark = "ext_"; const int Shown = 24, Lines = 40;

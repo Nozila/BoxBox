@@ -18,12 +18,12 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// How the other parts talk to the agent: a request goes in, what it is doing comes out.
     public sealed class Reach : IDisposable
     {
-        const int Size = 32768; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view; readonly EventWaitHandle bell; internal static string Channel = "Cerne.Agent";
+        const int Size = 32768; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view; readonly EventWaitHandle bell; internal static string Channel = "BoxBox.Agent";
         public Reach() { map = MemoryMappedFile.CreateOrOpen(Channel, Size); view = map.CreateViewAccessor(); bell = new EventWaitHandle(false, EventResetMode.AutoReset, Channel + ".Order"); }
         public const int Off = 0, Idle = 1, Running = 2, Asking = 3; public const int Show = 1, Do = 2, Halt = 3, Said = 4;
         public int State { get { return view.ReadByte(0); } set { view.Write(0, (byte)value); } } public int Order { get { int o = view.ReadByte(1); view.Write(1, (byte)0); return o; } } public bool Sure { get { return view.ReadByte(3) != 0; } set { view.Write(3, (byte)(value ? 1 : 0)); } } /* the question takes only yes or no */ public void Tell(bool yes, string text) { Request = (yes ? "+" : "-") + text; Send(Said); } public bool Told { get { return view.ReadByte(2) != 0; } } // Told: the conversation already has the request
@@ -34,7 +34,7 @@ namespace Cerne
 
         [DllImport("user32")] static extern bool AllowSetForegroundWindow(int process); static Reach one; static readonly object gate = new object();
         public static Reach One { get { lock (gate) return one ?? (one = new Reach()); } }
-        bool Alive { get { int id = Process_; if (id == 0) return false; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited && p.ProcessName == "Cerne"; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }
+        bool Alive { get { int id = Process_; if (id == 0) return false; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited && p.ProcessName == "BoxBox"; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }
         public static bool Busy { get { Reach r = One; int s = r.State; return (s == Running || s == Asking) && r.Alive; } }
         /// Starts the agent when it is not there and gives it the order. False when Windows did not let it start.
         internal static bool Call(int order, string request, bool told)
@@ -42,7 +42,7 @@ namespace Cerne
             Reach r = One; if (request != null) r.Request = request; r.view.Write(2, (byte)(told ? 1 : 0)); if (r.Alive) { AllowSetForegroundWindow(r.Process_); r.Send(order); return true; } if (order == Halt) return true; r.State = Off; r.Send(order); try { using (Process p = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--agent") { UseShellExecute = false })) AllowSetForegroundWindow(p.Id); return true; } catch (System.ComponentModel.Win32Exception) { return false; }
         }
         public static bool Ask(string request) { return Call(Do, request, true); } public static void Stop() { if (Busy) Call(Halt, null, false); }
-        internal static bool Enough(string text) { return Regex.IsMatch(Talk.Plain(text ?? "").Trim().TrimEnd('.', '!'), "^(?:(?:cerne|box,? ?box)[ ,]+)?(?:para|pare|parar|chega|cancela|cancele|stop|para (?:tudo|ai|com isso)|pode parar|cancela (?:tudo|isso))$"); }
+        internal static bool Enough(string text) { return Regex.IsMatch(Talk.Plain(text ?? "").Trim().TrimEnd('.', '!'), "^(?:(?:box,? ?box)[ ,]+)?(?:para|pare|parar|chega|cancela|cancele|stop|para (?:tudo|ai|com isso)|pode parar|cancela (?:tudo|isso))$"); }
     }
 
     /// Notices that the user is using the mouse or the keyboard. It only looks at whether something real moved: which key was
@@ -51,7 +51,7 @@ namespace Cerne
     {
         [StructLayout(LayoutKind.Sequential)] struct Device { public ushort Page, Usage; public uint Flags; public IntPtr Target; } [DllImport("user32", SetLastError = true)] static extern bool RegisterRawInputDevices(Device[] d, uint n, uint size); [DllImport("user32")] static extern uint GetRawInputData(IntPtr h, uint command, byte[] data, ref uint size, uint header); [DllImport("user32")] static extern short GetAsyncKeyState(int k);
         readonly HwndSource window; readonly Action taken; readonly byte[] raw = new byte[256]; bool on; int moved; long mouse = -9999, key = -9999, told; static readonly Stopwatch clock = Stopwatch.StartNew(); Stopwatch since = Stopwatch.StartNew(), first = new Stopwatch();
-        public Takeover(Action a) { taken = a; HwndSourceParameters p = new HwndSourceParameters("Cerne.Takeover"); p.ParentWindow = new IntPtr(-3); p.WindowStyle = 0; window = new HwndSource(p); window.AddHook(Hook); }
+        public Takeover(Action a) { taken = a; HwndSourceParameters p = new HwndSourceParameters("BoxBox.Takeover"); p.ParentWindow = new IntPtr(-3); p.WindowStyle = 0; window = new HwndSource(p); window.AddHook(Hook); }
         public void Watch(bool v) { if (v) { since.Restart(); moved = 0; first.Reset(); } if (v == on) return; on = v; Device[] d = new Device[2]; for (int i = 0; i < 2; i++) { d[i].Page = 1; d[i].Usage = (ushort)(i == 0 ? 2 : 6); d[i].Flags = v ? 0x100u : 1u; d[i].Target = v ? window.Handle : IntPtr.Zero; } RegisterRawInputDevices(d, 2, (uint)Marshal.SizeOf(typeof(Device))); }
         IntPtr Hook(IntPtr h, int m, IntPtr w, IntPtr l, ref bool done)
         {
@@ -212,9 +212,9 @@ namespace Cerne
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         public static int Run(string folder)
         {
-            bool first; using (Mutex one = new Mutex(true, "Cerne.Agent.One", out first))
+            bool first; using (Mutex one = new Mutex(true, "BoxBox.Agent.One", out first))
             {
-                if (!first) return 0; Link l; try { l = new Link("Cerne", false); } catch (FileNotFoundException) { return 1; } Process host; try { host = Process.GetProcessById(l.Host); } catch (ArgumentException) { return 1; } Ai.Use(folder); Application app = new Application(); app.ShutdownMode = ShutdownMode.OnExplicitShutdown; app.DispatcherUnhandledException += delegate(object o, DispatcherUnhandledExceptionEventArgs e) { try { File.WriteAllText(Path.Combine(folder, "erro-do-agente.txt"), DateTime.Now + "\r\n" + e.Exception); } catch (IOException) { } catch (UnauthorizedAccessException) { } e.Handled = true; app.Shutdown(2); };
+                if (!first) return 0; Link l; try { l = new Link("BoxBox", false); } catch (FileNotFoundException) { return 1; } Process host; try { host = Process.GetProcessById(l.Host); } catch (ArgumentException) { return 1; } Ai.Use(folder); Application app = new Application(); app.ShutdownMode = ShutdownMode.OnExplicitShutdown; app.DispatcherUnhandledException += delegate(object o, DispatcherUnhandledExceptionEventArgs e) { try { File.WriteAllText(Path.Combine(folder, "erro-do-agente.txt"), DateTime.Now + "\r\n" + e.Exception); } catch (IOException) { } catch (UnauthorizedAccessException) { } e.Handled = true; app.Shutdown(2); };
                 Bar b = new Bar(folder, l.Read()); b.link = l; b.reach = Reach.One; b.reach.Process_ = Process.GetCurrentProcess().Id; b.reach.State = Reach.Idle; host.EnableRaisingEvents = true; host.Exited += delegate { app.Dispatcher.BeginInvoke(new Action(app.Shutdown)); }; ThreadPool.RegisterWaitForSingleObject(b.reach.Bell, delegate { app.Dispatcher.BeginInvoke(new Action(b.Obey)); }, null, -1, false); ThreadPool.QueueUserWorkItem(delegate { int n = Apps.All.Count; }); b.Rest(); app.Run(); b.closing = true; if (b.recorder != null) b.recorder.Dispose(); if (b.player != null) b.player.Stop(); if (b.guide != null) b.guide.Stop(); if (b.watcher != null) b.watcher.Dispose(); if (b.runner != null) b.runner.Stop(); if (b.takeover != null) b.takeover.Dispose(); if (b.pointer != null) b.pointer.Dispose(); b.reach.State = Reach.Off; b.reach.Process_ = 0; GC.KeepAlive(one); return 0;
             }
         }

@@ -9,7 +9,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Games to claim: what is free now in the big stores, what comes next, and the smaller ones.
     sealed partial class Ui

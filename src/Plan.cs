@@ -9,7 +9,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The window, third part: what was concluded from the recordings and from the check-up. Every line here is computed.
     sealed partial class Ui

@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
     /// One way of reaching the user away from the computer. To: the only conversation it answers; everything else is ignored.
     public sealed class Phone
@@ -26,7 +26,7 @@ namespace Cerne
     public sealed class Phones
     {
         public List<Phone> All { get; set; } public string Push { get; set; } public bool Act { get; set; } public bool Hear { get; set; } public Door Door { get; set; } // Push: away, always, never; Act: may use the screen when asked from the phone; Hear: voice messages may go to Google to become text
-        public Phones() { All = new List<Phone>(); Push = "away"; Door = new Door(); } internal static readonly Vault<Phones> Box = new Vault<Phones>("canais.dat", "Cerne.Canais");
+        public Phones() { All = new List<Phone>(); Push = "away"; Door = new Door(); } internal static readonly Vault<Phones> Box = new Vault<Phones>("canais.dat", "BoxBox.Canais");
         public Phone Get(string id) { return All.Find(delegate(Phone p) { return p.Id == id; }); }
         internal static bool Set(string id, Action<Phone> change) { return Box.Edit(delegate(Phones x) { Phone p = x.Get(id); if (p != null) change(p); }); }
     }

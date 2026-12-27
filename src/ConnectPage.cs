@@ -7,7 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 
-namespace Cerne
+namespace BoxBox
 {
     /// The connections: programs and services made by others that lend their tools to the assistant.
     sealed partial class Ui

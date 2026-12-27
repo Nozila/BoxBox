@@ -6,7 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Everything that moves in the window. Nothing here runs on its own: each movement starts with something the user did or a value that
     /// changed, lasts under half a second and leaves nothing behind. With the window closed or covered, or with the animations of Windows off, it costs zero.

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 
-namespace Cerne
+namespace BoxBox
 {
     /// Which anti-cheat a game comes with, by the files that are in its own folder or by the name of games that carry one of
     /// their own. Nothing is touched, asked or avoided: where there is one, the Box Box only measures from outside and repeats

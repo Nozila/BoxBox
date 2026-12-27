@@ -6,9 +6,9 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace Cerne
+namespace BoxBox
 {
-    /// The assistant: the mark of Cerne with a face. Its eyes follow the pointer, the body depends on the Form and the
+    /// The assistant: the mark of Box Box with a face. Its eyes follow the pointer, the body depends on the Form and the
     /// expression comes from Mind. Everything moves on springs, so any change can interrupt another. It draws often only
     /// while something moves, and not at all while Awake is false.
     public sealed class Face : FrameworkElement

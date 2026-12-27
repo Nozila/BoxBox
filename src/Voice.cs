@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Cerne
+namespace BoxBox
 {
     /// A piece of the voice that is downloaded only when the user clicks. The size and the fingerprint are written here,
     /// so that nothing different from what was tested ever gets opened.
@@ -142,7 +142,7 @@ namespace Cerne
     /// Saying things out loud, with a voice of Windows or, if the user chose it, with one of Gemini.
     public static class Speech
     {
-        const string Busy_ = "Cerne.Speaking"; static readonly EventWaitHandle hush = new EventWaitHandle(false, EventResetMode.ManualReset, "Cerne.Hush");
+        const string Busy_ = "BoxBox.Speaking"; static readonly EventWaitHandle hush = new EventWaitHandle(false, EventResetMode.ManualReset, "BoxBox.Hush");
         /// True: whoever is speaking, in this process or in another, stops.
         public static bool Stop { get { return hush.WaitOne(0); } set { if (value) hush.Set(); else hush.Reset(); } }
         /// Somebody, in this process or another, is speaking now.
@@ -205,7 +205,7 @@ namespace Cerne
     /// What the listening process is doing now, for the window to show. Never written to the disk.
     public sealed class Pulse : IDisposable
     {
-        const int Size = 2048, Long = 262144; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view; public Pulse() { map = MemoryMappedFile.CreateOrOpen("Cerne.Pulse", Size + Long); view = map.CreateViewAccessor(); }
+        const int Size = 2048, Long = 262144; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view; public Pulse() { map = MemoryMappedFile.CreateOrOpen("BoxBox.Pulse", Size + Long); view = map.CreateViewAccessor(); }
         public const int Off = 0, Loading = 1, Listening = 2, NoMic = 3, Broken = 4, Thinking = 5, Speaking = 6;
         public int State { get { return view.ReadByte(0); } set { view.Write(0, (byte)value); } } public bool Call { get { return view.ReadByte(1) != 0; } set { view.Write(1, (byte)(value ? 1 : 0)); } } /// Somebody called it and it is waiting for the sentence.
         public bool Open { get { return view.ReadByte(2) != 0; } set { view.Write(2, (byte)(value ? 1 : 0)); } } public float Level { get { return view.ReadSingle(4); } set { view.Write(4, value); } }
@@ -224,10 +224,10 @@ namespace Cerne
         readonly string folder, file; readonly Link link; readonly bool once; readonly Pulse pulse = new Pulse(); readonly Listener listener = new Listener(); readonly BlockingCollection<Action> work = new BlockingCollection<Action>(), aside = new BlockingCollection<Action>(6), titles = new BlockingCollection<Action>(12);
         volatile Diary diary; volatile Wake wake; volatile bool leaving, busy; DateTime stamp, started = DateTime.Now, wait = DateTime.MinValue; Dictionary<string, GameInfo> games = new Dictionary<string, GameInfo>(); List<Failure> falls = new List<Failure>(); Thread mic, screen; volatile string caption; string recent = ""; DateTime spoken; volatile bool meeting;
         /// Replaced by the tests: where the sound comes from (true: the microphone) and which program it talks to.
-        internal static Func<bool, ISource> Source = delegate(bool room) { return room ? (ISource)new Mic() : new Loop(); }; internal static string Channel = "Cerne";
+        internal static Func<bool, ISource> Source = delegate(bool room) { return room ? (ISource)new Mic() : new Loop(); }; internal static string Channel = "BoxBox";
         public static int Run(string folder, bool once)
         {
-            bool first; using (Mutex one = new Mutex(true, "Cerne.Voice", out first))
+            bool first; using (Mutex one = new Mutex(true, "BoxBox.Voice", out first))
             {
                 if (!first) { using (Pulse p = new Pulse()) p.Call = true; return 0; } Link l; try { l = new Link(Channel, false); } catch (FileNotFoundException) { return 2; } if (!Parcel.Get("motor").Here) return 3; Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; Ai.Use(folder); try { return new Ears(folder, l, once).Live(); } finally { l.Dispose(); }
             }

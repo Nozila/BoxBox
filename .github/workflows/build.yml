@@ -16,7 +16,7 @@ jobs:
         run: |
           $bad = 0
           foreach ($n in 1, 2, 3, 4, 5, 6, 9, 11, 13) {
-            $p = Start-Process .\Cerne.exe -ArgumentList '--test',"relatorio-$n.txt",$n -PassThru -Wait
+            $p = Start-Process .\BoxBox.exe -ArgumentList '--test',"relatorio-$n.txt",$n -PassThru -Wait
             Get-Content "relatorio-$n.txt" -Encoding UTF8
             "Parte ${n}: saiu com $($p.ExitCode)"
             if ($p.ExitCode) { $bad++ }
@@ -25,7 +25,7 @@ jobs:
       - name: Tudo no mesmo processo
         shell: powershell
         run: |
-          $p = Start-Process .\Cerne.exe -ArgumentList '--test','relatorio.txt' -PassThru -Wait
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','relatorio.txt' -PassThru -Wait
           Get-Content relatorio.txt -Encoding UTF8 -Tail 1
           "Tudo junto: saiu com $($p.ExitCode)"
           if ($p.ExitCode) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', '.NET Runtime' } -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } }
@@ -35,21 +35,21 @@ jobs:
         run: |
           node src\zap\teste.mjs; if ($LASTEXITCODE) { exit 1 }
           node carteiro\teste-nuvem.mjs; if ($LASTEXITCODE) { exit 1 }
-          node carteiro\teste-rede.mjs .\Cerne.exe; if ($LASTEXITCODE) { exit 1 }
-          Start-Process .\Cerne.exe -ArgumentList '--painel','pagina-nova' -Wait
+          node carteiro\teste-rede.mjs .\BoxBox.exe; if ($LASTEXITCODE) { exit 1 }
+          Start-Process .\BoxBox.exe -ArgumentList '--painel','pagina-nova' -Wait
           foreach ($f in Get-ChildItem pagina-nova -File | Where-Object { $_.Extension -ne '.png' -and $_.Name -ne 'SHA256SUMS.txt' }) { if ((Get-FileHash $f.FullName).Hash -ne (Get-FileHash "carteiro\pagina\$($f.Name)").Hash) { "Desatualizado: carteiro/pagina/$($f.Name)"; exit 1 } }
       - name: Leituras em um computador sem NVIDIA
         shell: powershell
         continue-on-error: true
         run: |
-          $p = Start-Process .\Cerne.exe -ArgumentList '--probe','leituras.txt' -PassThru -Wait
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--probe','leituras.txt' -PassThru -Wait
           Get-Content leituras.txt -Encoding UTF8
           exit $p.ExitCode
       - name: SHA-256
         shell: powershell
-        run: (Get-FileHash .\Cerne.exe -Algorithm SHA256).Hash.ToLower() + '  Cerne.exe' | Out-File SHA256SUMS.txt -Encoding ascii
+        run: (Get-FileHash .\BoxBox.exe -Algorithm SHA256).Hash.ToLower() + '  BoxBox.exe' | Out-File SHA256SUMS.txt -Encoding ascii
       - uses: actions/upload-artifact@v7
-        with: { name: Cerne, path: "Cerne.exe\nSHA256SUMS.txt" }
+        with: { name: BoxBox, path: "BoxBox.exe\nSHA256SUMS.txt" }
   leve:
     strategy: { fail-fast: false, matrix: { sistema: [ubuntu-latest, macos-latest] } }
     runs-on: ${{ matrix.sistema }}
@@ -64,9 +64,9 @@ jobs:
     permissions: { contents: write, id-token: write, attestations: write }
     steps:
       - uses: actions/download-artifact@v8
-        with: { name: Cerne }
+        with: { name: BoxBox }
       - uses: actions/attest-build-provenance@v4
-        with: { subject-path: Cerne.exe }
+        with: { subject-path: BoxBox.exe }
       - name: Criar a versão como rascunho
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$GITHUB_REF_NAME" Cerne.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft --prerelease --title "Box Box $GITHUB_REF_NAME"
+        run: gh release create "$GITHUB_REF_NAME" BoxBox.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft --prerelease --title "Box Box $GITHUB_REF_NAME"
