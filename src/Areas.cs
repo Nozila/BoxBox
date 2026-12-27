@@ -20,7 +20,7 @@ namespace Cerne
         static string[] P(string page, string name, string area) { return new string[] { page, name, area }; }
         public static readonly Tab[] Tabs = {
             new Tab("agent", "Agente", "\uE99A", P("talk", "Conversa", "agent"), P("tasks", "Tarefas", "agent")),
-            new Tab("games", "Jogos", "\uE7FC", P("now", "Ao vivo", "games"), P("alerts", "Avisos", "games"), P("games", "Biblioteca", "games"), P("bench", "Benchmark", "games"), P("hud", "Overlay", "games")),
+            new Tab("games", "Jogos", "\uE7FC", P("now", "Ao vivo", "games"), P("alerts", "Avisos", "games"), P("games", "Biblioteca", "games"), P("free", "Grátis", "games"), P("bench", "Benchmark", "games"), P("hud", "Overlay", "games")),
             new Tab("pc", "Computador", "\uE7F8", P("now", "Ao vivo", "pc"), P("alerts", "Avisos", "pc"), P("machine", "Desempenho", "pc"), P("memory", "Diagnóstico", "pc"), P("keys", "Teclado", "keys")),
             new Tab("day", "Dia a dia", "\uE787", P("day", "Dia a dia", "day")) };
         /// The pages of a tab that exist with these areas. The live one goes with the games and only shows under the computer without them.
