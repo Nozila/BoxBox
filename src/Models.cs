@@ -92,9 +92,11 @@ namespace BoxBox
             }
             if (parts.Count > 0) l.Add(Ai.Map("role", "user", "content", parts.Exists(delegate(object p) { return Ai.Get(p, "type") as string != "text"; }) ? (object)parts : Text(parts.ToArray()))); return l;
         }
+        /// How much a model of this computer may think before it answers, in tokens. 0: it answers at once. Of this thread only.
+        [ThreadStatic] internal static int Deep;
         static Dictionary<string, object> Body(string id, string system, object input, int most, bool stream)
         {
-            Dictionary<string, object> b = Ai.Map("model", Thinker.Now.Model(id), "messages", Messages(system, input)); if (stream) { b["stream"] = true; if (id == "openai" || id == "openrouter" || id == "groq" || id == Motor.Id) b["stream_options"] = Ai.Map("include_usage", true); } if (id == Motor.Id) b["temperature"] = .2; if (most > 0) b[id == Motor.Id && stream ? "max_tokens" : id == "openai" ? "max_completion_tokens" : "max_tokens"] = id == Motor.Id && stream ? most : most + 2500; return b; // those that think before answering spend part of it on that
+            Dictionary<string, object> b = Ai.Map("model", Thinker.Now.Model(id), "messages", Messages(system, input)); if (stream) { b["stream"] = true; if (id == "openai" || id == "openrouter" || id == "groq" || id == Motor.Id) b["stream_options"] = Ai.Map("include_usage", true); } if (id == Motor.Id) { b["temperature"] = .2; if (Deep > 0) { b["chat_template_kwargs"] = Ai.Map("enable_thinking", true); b["thinking_budget_tokens"] = Deep; } } if (most > 0) b[id == Motor.Id && stream ? "max_tokens" : id == "openai" ? "max_completion_tokens" : "max_tokens"] = id == Motor.Id && stream ? most : most + 2500; return b; // those that think before answering spend part of it on that
         }
         public static Dictionary<string, object> Call(string id, string system, object input, object tools, object format, int most, int ms)
         {
