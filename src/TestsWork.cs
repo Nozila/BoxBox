@@ -269,10 +269,10 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                 {
                     if (raw.Trim() == "") continue; List<string> never = new List<string> { "claude", "powershell", "cmd", "whatsapp", "outlook" }; w.Restart(); Action<string> at = delegate(string s) { lock (log) log.Add("        [" + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + "] " + s); }; int calls = 0;
                     Runner.Stream = delegate(string sys, List<object> input, Action<string> line, Func<bool> stop) { calls++; long from = w.ElapsedMilliseconds; bool said = false; string text = Ai.Get(input[0], "text") as string ?? ""; at("pergunta " + calls + ", " + (sys.Length + text.Length) + " letras" + (input.Count > 1 ? " e imagem" : "")); if (calls == 1 || calls == 3) at(text.Replace("\n", "\n            ")); return was(sys, input, delegate(string x) { if (!said) { said = true; at("primeira linha em " + ((w.ElapsedMilliseconds - from) / 1000.0).ToString("0.0") + " s"); } at("IA: " + x); line(x); }, stop); };
-                    Hands h = new Hands(never, delegate { return 0; }, IntPtr.Zero); Runner r = new Runner(h, raw.Trim(), Path.Combine(dir, "rotinas.json"), never); r.Eyes = true; r.Talked = talked; r.Step_ = delegate(string s, Spot p) { at(s); }; r.Ask = delegate(string q) { at("PERGUNTOU: " + q); return false; }; r.Question = delegate(string q) { at("QUIS SABER: " + q); return null; }; using (new Timer(delegate { r.Stop(); }, null, 150000, -1))
+                    Other.Timed = at; Hands h = new Hands(never, delegate { return 0; }, IntPtr.Zero); Runner r = new Runner(h, raw.Trim(), Path.Combine(dir, "rotinas.json"), never); r.Eyes = true; r.Talked = talked; r.Step_ = delegate(string s, Spot p) { at(s); }; r.Ask = delegate(string q) { at("PERGUNTOU: " + q); return false; }; r.Question = delegate(string q) { at("QUIS SABER: " + q); return null; }; using (new Timer(delegate { r.Stop(); }, null, 150000, -1))
                     { bool good; string say; try { say = r.Run(out good); } catch (Exception e) { good = false; say = e.ToString(); } log.Add("      " + (good ? "FEITO " : "NAO   ") + (w.ElapsedMilliseconds / 1000.0).ToString("0") + " s, " + calls + " consultas, " + r.Way + ": " + raw + "\n            -> " + say); }
                 }
-                Runner.Stream = was;
+                Runner.Stream = was; Other.Timed = null;
             }
             finally { Motor.Stop(); Directory.Delete(dir, true); }
         }
