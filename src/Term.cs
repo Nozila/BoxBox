@@ -1,0 +1,56 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Cerne
+{
+    /// A command in PowerShell, only after the user reads it and says yes. One yes is worth one command. What protects here is that yes; the list below only stops what nobody should accept by distraction.
+    static class Term
+    {
+        internal const string Id = "terminal"; const int Most = 1500; internal static int Limit = 120000; internal static string Exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe");
+        static readonly string[][] Rules = {
+            new string[] { @"-verb\s+runas|\brunas\b|\bsudo\b|\bgsudo\b|\bpsexec", "Comando de administrador é você quem roda. Eu uso só a permissão da sua conta." },
+            new string[] { @"mppreference|\bdefender\b|advfirewall|netfirewall|\bamsi\b|smartscreen|enablelua|executionpolicy|kaspersky|\bavp\b|disable-?windowsoptionalfeature|controlledfolderaccess", "Isso mexe na proteção do computador. Eu não faço." },
+            new string[] { @"-e(?:nc?|ncodedcommand)?\s+[a-z0-9+/=]{16,}|frombase64string|invoke-expression|\biex\b|downloadstring|\bmshta\b|\brundll32\b|\bregsvr32\b|\bcertutil\b.*-(?:urlcache|decode)|\bbitsadmin\b|start-bitstransfer|add-type|reflection\.assembly|\[char\]", "Esse comando esconde o que faz ou traz código de fora para rodar. Eu não rodo." },
+            new string[] { @"\bdiskpart\b|\bbcdedit\b|\bvssadmin\b|\bwbadmin\b|\bcipher\b.*/w|format-volume|clear-disk|initialize-disk|remove-partition|\bformat(?:\.com)?\s+[a-z]:|\bfsutil\b|\bmanage-bde\b", "Isso pode apagar um disco ou impedir o Windows de ligar. Eu não rodo." },
+            new string[] { @"\bcmdkey\b|\bvaultcmd\b|get-storedcredential|\blsass\b|login data|\bcookies\b|chave-\w+\.dat|canais\.dat|\.ssh\b|protecteddata|get-credential|\bsam\b.*\bsave\b|passwordvault", "Isso chega perto de senhas e chaves guardadas. Eu não rodo." },
+            new string[] { @"clear-eventlog|remove-eventlog|\bwevtutil\b.*\bcl\b", "Isso apaga registros do Windows que servem para achar problemas. Eu não rodo." } };
+        /// Why a command is not even offered; null when it can be shown to the user.
+        internal static string Refuse(string c)
+        {
+            if (string.IsNullOrEmpty(c) || c.Trim() == "") return "Falta o comando."; if (c.Length > Most) return "Esse comando é longo demais para conferir na tela. Divida."; foreach (char x in c) if (char.IsControl(x) && x != '\n' && x != '\t' || char.GetUnicodeCategory(x) == System.Globalization.UnicodeCategory.Format) return "O comando tem letras que não aparecem na tela. Eu não rodo.";
+            string s = Regex.Replace(c.Replace("`", "").Replace("^", ""), @"\s+", " ").ToLowerInvariant(), bare = Regex.Replace(s, "[\"'+]", ""); foreach (string[] r in Rules) if (Regex.IsMatch(s, r[0]) || Regex.IsMatch(bare, r[0])) return r[1];
+            if (Regex.IsMatch(bare, @"\b(?:remove-item|ri|rm|rmdir|rd|del|erase)\b") && Regex.IsMatch(bare, @"(?:^|\s)(?:[a-z]:\\?(?:\*|\s|$)|\\(?:\s|$|\*)|~\\?(?:\*|\s|$)|\$home\\?(?:\*|\s|;|$)|\$env:(?:userprofile|systemroot|windir|programfiles|appdata|localappdata|systemdrive)\\?(?:\*|\s|;|$)|[a-z]:\\(?:windows|users|program files(?: \(x86\))?)(?:\\?\*|\\?\s|\\?;|\\?$))")) return "Isso apagaria uma pasta inteira do Windows ou sua. Eu não rodo."; return null;
+        }
+        /// Something that cannot be undone gets said, so that the yes is not given without seeing it.
+        internal static string Risk(string c) { string s = " " + Talk.Plain(c) + " "; return Regex.IsMatch(s, @"\b(?:remove-\w+|ri|rm|rmdir|rd|del|erase|clear-(?:content|recyclebin))\b") ? "Apaga coisas, sem passar pela Lixeira." : Regex.IsMatch(s, @"\b(?:shutdown|restart-computer|stop-computer|logoff)\b") ? "Desliga ou reinicia o computador." : Regex.IsMatch(s, @"\b(?:stop-process|kill|taskkill|spps|stop-service)\b") ? "Fecha programas, e o que não foi salvo se perde." : Regex.IsMatch(s, @"\b(?:reg|set-itemproperty|new-itemproperty|sp)\b") ? "Muda configurações do Windows." : Regex.IsMatch(s, @"\b(?:winget|choco|scoop|npm|pip|msiexec|install-\w+|uninstall-\w+)\b") ? "Instala ou remove programas." : Regex.IsMatch(s, @"\b(?:invoke-webrequest|iwr|curl|wget|invoke-restmethod|irm|ssh|scp|ftp|git push)\b") ? "Conversa com a internet." : null; }
+        internal static string Folder(string f) { if (!string.IsNullOrEmpty(f)) try { f = Environment.ExpandEnvironmentVariables(f.Trim().Trim('"')); if (Path.IsPathRooted(f) && !f.StartsWith(@"\\") && Directory.Exists(f)) return Path.GetFullPath(f); } catch (ArgumentException) { } catch (NotSupportedException) { } return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile); }
+        /// The question, made here and not by the AI: the command goes whole.
+        internal static string Tell(string command, string why, string folder, bool stranger) { why = Regex.Replace(why ?? "", @"\s+", " ").Trim(); if (why.Length > 160) why = why.Substring(0, 160) + "…"; string risk = Risk(command); return "Posso rodar isto no terminal, em " + folder + "?\n\n" + command.Trim() + "\n" + (why == "" ? "" : "\nPara: " + why) + (risk == null ? "" : "\nAtenção: " + risk) + (stranger ? "\nEsta ideia veio depois de eu ler algo de fora. Só aceite se fizer sentido para você." : "") + "\nPara rodar uma vez, diga “pode fazer”."; }
+        /// What the user typed as a command, without any AI in the middle.
+        internal static string Typed(string text) { Match m = Regex.Match(text ?? "", @"^\s*(?:box box,?\s+)?(?:roda|rode|rodar|executa|execute|executar)\s+(?:(?:isso|este comando|esse comando|o comando|um comando)\s+)?(?:no|pelo|em)\s+(?:terminal|powershell)\s*:?\s+(.+)$|^\s*(?:box box,?\s+)?(?:roda|rode|executa|execute)\s+o\s+comando\s*:?\s+(.+)$", RegexOptions.IgnoreCase | RegexOptions.Singleline); return !m.Success ? null : (m.Groups[1].Success ? m.Groups[1] : m.Groups[2]).Value.Trim(); }
+        internal static Wish Order(string command, string folder, DateTime now) { return new Wish { Plug = Id, Tool = "comando", Data = Ai.Js().Serialize(Ai.Map("comando", command.Trim(), "pasta", folder)), Time = Store.Stamp(now) }; }
+        internal static Reply Typed(string text, Diary d, Around a)
+        {
+            string c = Typed(text); if (c == null || a.Alone) return null; if (!d.Setup.Shell) return new Reply("O terminal está desligado. Você liga em Ajustes, Agente, e mesmo assim eu mostro cada comando antes."); string no = Refuse(c); if (no != null) return new Reply(no); string f = Folder(null); d.Wish = Order(c, f, a.Now); d.Dirty = true; return new Reply(Tell(c, null, f, false));
+        }
+        /// After the yes. Everything is checked again, because the settings may have changed.
+        internal static Reply Go(Wish w, Diary d)
+        {
+            object o = null; try { o = Ai.Js().DeserializeObject(w.Data); } catch (ArgumentException) { } string c = Ai.Get(o, "comando") as string, f = Folder(Ai.Get(o, "pasta") as string), no = !d.Setup.Shell ? "O terminal foi desligado em Ajustes." : Refuse(c); if (no != null) return new Reply(no); Reply r = new Reply("Rodando…"); r.Later = delegate { int code; string got = Run(c, f, out code); Keep(c, code); got = got.Trim(); string end = code == 0 ? "Pronto." : code == int.MinValue ? "Passou de " + Limit / 60000 + " minutos e eu parei." : "Terminou com erro (" + code + ")."; return got == "" ? end + " O comando não escreveu nada." : end + "\n\n" + (got.Length > 1500 ? got.Substring(0, 1000) + "\n…\n" + got.Substring(got.Length - 450) : got); }; return r;
+        }
+        internal static string Run(string command, string folder, out int code)
+        {
+            ProcessStartInfo i = new ProcessStartInfo(Exe, "-NoLogo -NoProfile -NonInteractive -Command " + Quote("[Console]::OutputEncoding=[Text.Encoding]::UTF8\n" + command)); i.WorkingDirectory = folder; i.UseShellExecute = false; i.CreateNoWindow = true; i.RedirectStandardOutput = i.RedirectStandardError = i.RedirectStandardInput = true; i.StandardOutputEncoding = i.StandardErrorEncoding = Encoding.UTF8; StringBuilder b = new StringBuilder(); DataReceivedEventHandler add = delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (b) if (b.Length < 200000) b.AppendLine(e.Data); };
+            try { using (Process p = Process.Start(i)) { p.OutputDataReceived += add; p.ErrorDataReceived += add; p.BeginOutputReadLine(); p.BeginErrorReadLine(); p.StandardInput.Close(); if (p.WaitForExit(Limit)) { p.WaitForExit(2000); code = p.ExitCode; } else { code = int.MinValue; ProcessStartInfo k = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "taskkill.exe"), "/T /F /PID " + p.Id); k.UseShellExecute = false; k.CreateNoWindow = true; using (Process q = Process.Start(k)) q.WaitForExit(5000); } } }
+            catch (System.ComponentModel.Win32Exception e) { code = -1; return e.Message; } catch (InvalidOperationException e) { code = -1; return e.Message; } lock (b) return b.ToString();
+        }
+        /// One argument exactly as it was written, by the rules every Windows program follows to read it.
+        internal static string Quote(string s) { return "\"" + Regex.Replace(Regex.Replace(s, "(\\\\*)\"", "$1$1\\\""), @"(\\+)$", "$1$1") + "\""; }
+        internal static string Log { get { return Past.Folder == null ? null : Path.Combine(Past.Folder, "comandos.txt"); } }
+        static void Keep(string c, int code) { string f = Log; if (f == null) return; try { if (File.Exists(f) && new FileInfo(f).Length > 500000) File.Delete(f); File.AppendAllText(f, DateTime.Now.ToString("dd/MM/yyyy HH:mm") + (code == 0 ? "" : "  (erro)") + "\r\n" + c.Trim().Replace("\n", "\r\n") + "\r\n\r\n", Encoding.UTF8); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+    }
+}
