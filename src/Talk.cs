@@ -284,9 +284,13 @@ namespace BoxBox
             bool exact; if (!Time(t, out h, out m, out a, out b, out exact)) return day; timed = true; t.RemoveRange(a, b - a); DateTime on = (day ?? now.Date).AddHours(h).AddMinutes(m); if (!exact && on.Date == now.Date && on <= now && on.AddHours(12) > now) return on.AddHours(12); /* seven has passed this morning, so it is the one of tonight */ return day != null ? on : Next(h, m, false, now);
         }
         /// "hoje às 15:00", "amanhã às 9:00", "sexta às 8:00", "30/12 às 9:00".
+        /// The hour as the reader of the language writes it.
+        public static string Hour(DateTime d) { return d.ToString(Lang.F("H:mm"), Lang.En ? CultureInfo.InvariantCulture : Talk.Br); }
+        /// Only the day, for what has no hour.
+        public static string Day(DateTime d, DateTime now) { int days = (d.Date - now.Date).Days; return days == 0 ? Lang.T("hoje") : days == 1 ? Lang.T("amanhã") : days == -1 ? Lang.T("ontem") : days > 1 && days < 7 ? Lang.Day(d.DayOfWeek) : d.ToString(Lang.F("dd/MM"), Lang.Culture); }
         public static string When(DateTime d, DateTime now)
         {
-            int days = (d.Date - now.Date).Days; string day = days == 0 ? Lang.T("hoje") : days == 1 ? Lang.T("amanhã") : days == -1 ? Lang.T("ontem") : days > 1 && days < 7 ? Lang.Day(d.DayOfWeek) : d.ToString(Lang.F("dd/MM"), Lang.Culture); return day + Lang.T(" às ") + d.ToString("H:mm", Talk.Br);
+            return Day(d, now) + Lang.T(" às ") + Hour(d);
         }
     }
 

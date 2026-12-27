@@ -41,8 +41,8 @@ namespace BoxBox
         {
             if (!En) return f; switch (f)
             {
-                case "d 'de' MMMM": return "MMMM d"; case "d 'de' MMM": return "MMM d"; case "dddd, d 'de' MMMM": return "dddd, MMMM d"; case "dddd, d 'de' MMM": return "dddd, MMM d"; case "dddd, d 'de' MMMM 'de' yyyy": return "dddd, MMMM d, yyyy";
-                case "d 'de' MMMM, H:mm": return "MMMM d, H:mm"; case "dd/MM": return "MMM d"; case "dd/MM H:mm": case "dd/MM HH:mm": return "MMM d, H:mm"; case "dd/MM/yyyy": return "MMM d, yyyy"; case "dd/MM/yyyy H:mm": case "dd/MM/yyyy HH:mm": return "MMM d, yyyy, H:mm"; case "dddd, d/MM": case "dddd, d/M": return "dddd, MMM d"; case "ddd, d/MM": return "ddd, MMM d"; default: return f;
+                case "H:mm": return "h:mm tt"; case "d 'de' MMMM": return "MMMM d"; case "d 'de' MMM": return "MMM d"; case "dddd, d 'de' MMMM": return "dddd, MMMM d"; case "dddd, d 'de' MMM": return "dddd, MMM d"; case "dddd, d 'de' MMMM 'de' yyyy": return "dddd, MMMM d, yyyy";
+                case "d 'de' MMMM, H:mm": return "MMMM d, h:mm tt"; case "dd/MM": return "MMM d"; case "dd/MM H:mm": case "dd/MM HH:mm": return "MMM d, h:mm tt"; case "dd/MM/yyyy": return "MMM d, yyyy"; case "dd/MM/yyyy H:mm": case "dd/MM/yyyy HH:mm": return "MMM d, yyyy, h:mm tt"; case "dddd, d/MM": case "dddd, d/M": return "dddd, MMM d"; case "ddd, d/MM": return "ddd, MMM d"; default: return f;
             }
         }
         static readonly string[] days = { "domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado" };

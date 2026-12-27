@@ -1708,8 +1708,6 @@ Guardei 	I saved
 Guardei como a página está agora	I saved the page as it is now
 Guardei em Downloads: Box Box para Teams.zip.	Saved in Downloads: Box Box for Teams.zip.
 Guardei: 	Saved: 
-H'h'	h tt
-H'h'mm	h:mm tt
 HD	HDD
 Hoje	Today
 Hoje cabem 	It now holds 
@@ -3434,6 +3432,8 @@ esperar 1	wait 1
 esse serviço	this service
 este jogo	this game
 explicações sobre projetos do GitHub	explanations about GitHub projects
+ sites e nenhum responde isso com clareza. Para você conferir:	 sites and none answers that clearly. For you to check:
+\n\nDe onde saiu:	\n\nWhere it came from:
  No disco externo 	 On external drive 
 falha aconteceu	failure happened
 falha foi	failure was
@@ -3727,3 +3727,8 @@ Pets	Pets
 Online	Online
 falha	failure
 falhas	failures
+ °C, limite de uso normal	 °C, normal use limit
+ °C, prevê desligar	 °C, expects a shutdown
+jogos	games
+% de FPS	% FPS
+Agente, jogos e controle do computador	Agent, games and computer control

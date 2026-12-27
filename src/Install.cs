@@ -67,7 +67,7 @@ namespace BoxBox
         {
             string exe = Path.Combine(folder, "BoxBox.exe"); Before.Unregister(Root, exe); using (RegistryKey k = Registry.CurrentUser.CreateSubKey(Root + Run)) if (startup) k.SetValue("BoxBox", "\"" + exe + "\" --tray"); else k.DeleteValue("BoxBox", false);
             using (RegistryKey k = Registry.CurrentUser.CreateSubKey(Root + Listed)) { k.SetValue("DisplayName", Name); k.SetValue("DisplayVersion", Number(exe)); k.SetValue("Publisher", "Nozila"); k.SetValue("DisplayIcon", exe); k.SetValue("InstallLocation", folder); k.SetValue("UninstallString", "\"" + exe + "\" --uninstall"); k.SetValue("URLInfoAbout", "https://github.com/Nozila/BoxBox"); k.SetValue("EstimatedSize", (int)(new FileInfo(exe).Length / 1024), RegistryValueKind.DWord); k.SetValue("NoModify", 1, RegistryValueKind.DWord); k.SetValue("NoRepair", 1, RegistryValueKind.DWord); }
-            string menu = Environment.GetFolderPath(Environment.SpecialFolder.Programs); if (shortcut) try { Icons.Point(Path.Combine(menu, Name + ".lnk"), exe, "Agente, jogos e controle do computador", exe); } catch (Exception) { } // without it the program still opens from its folder
+            string menu = Environment.GetFolderPath(Environment.SpecialFolder.Programs); if (shortcut) try { Icons.Point(Path.Combine(menu, Name + ".lnk"), exe, Lang.T("Agente, jogos e controle do computador"), exe); } catch (Exception) { } // without it the program still opens from its folder
         }
         /// A copy updated by hand, or from before there was an installer, still has to be in the list of programs with the right version.
         internal static void Keep(string exe)

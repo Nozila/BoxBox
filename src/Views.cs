@@ -59,7 +59,7 @@ namespace BoxBox
             d.PushClip(new RectangleGeometry(all, 5, 5)); d.DrawRectangle(c("Track"), null, all); d.PushOpacity(.55); d.DrawRectangle(c("Hot"), null, new Rect(x(limit), top, x(shut) - x(limit), high)); d.DrawRectangle(c("Bad"), null, new Rect(x(shut), top, w - x(shut), high)); d.Pop(); if (now > 0) d.DrawRectangle(c(now >= shut ? "Bad" : now >= limit ? "Hot" : "Gpu"), null, new Rect(0, top, x(now), high)); d.Pop();
             if (now > 0) { double at = Math.Max(5, Math.Min(w - 5, x(now))); d.DrawRoundedRectangle(c("Text"), new Pen(c("Card"), 3), new Rect(at - 4, 0, 8, high + 8), 4, 4); }
             Action<double, string, bool> say = delegate(double t, string s, bool before) { FormattedText f = new FormattedText(s, Lang.Culture, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 12.5, c("SoftText"), VisualTreeHelper.GetDpi(this).PixelsPerDip); double at = x(t); d.DrawRectangle(c("SoftText"), null, new Rect(at, top + high + 6, 1, 8)); d.DrawText(f, new Point(before ? at - f.Width : Math.Min(at, w - f.Width), top + high + 17)); };
-            say(limit, limit.ToString("0") + " °C, limite de uso normal", true); say(shut, shut.ToString("0") + " °C, prevê desligar", false);
+            say(limit, limit.ToString("0") + Lang.T(" °C, limite de uso normal"), true); say(shut, shut.ToString("0") + Lang.T(" °C, prevê desligar"), false);
         }
     }
 

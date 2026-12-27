@@ -99,7 +99,7 @@ namespace BoxBox
             news.Show = seen; news.Listening = d.Setup.Ear || d.Setup.Listen != null; news.Aloud = d.Setup.Voice != "off" && d.Setup.Mode != "quiet" && !d.Setup.Asleep(now); double open = d.Trip != null || d.Stove != null ? 60 : -1; double task = Chore.Left(d, now), goal = Goal.Left(d, now); if (goal >= 0) task = task < 0 ? goal : Math.Min(task, goal); double ring = d.Alarms.Count == 0 ? open : Math.Max(.2, (Store.Time(d.Alarms[0].At) - now).TotalSeconds); return task < 0 ? ring : ring < 0 ? task : Math.Min(ring, task);
         }
         /// What an alarm says when it rings.
-        public static string Say(Alarm a) { return a.Kind == "timer" ? a.Text == "" ? Lang.T("Acabou o tempo do timer.") : Lang.T("Acabou o tempo: ") + a.Text + "." : a.Kind == "alarm" ? a.Text == "" ? Lang.T("Alarme das ") + Store.Time(a.At).ToString("H:mm") + "." : Lang.T("Alarme: ") + a.Text + "." : a.Text + "."; }
+        public static string Say(Alarm a) { return a.Kind == "timer" ? a.Text == "" ? Lang.T("Acabou o tempo do timer.") : Lang.T("Acabou o tempo: ") + a.Text + "." : a.Kind == "alarm" ? a.Text == "" ? Lang.T("Alarme das ") + Clock.Hour(Store.Time(a.At)) + "." : Lang.T("Alarme: ") + a.Text + "." : a.Text + "."; }
     }
 
     /// Finding things by what they are about, tolerating plurals, conjugations and one wrong letter. No model: BM25, the
