@@ -4043,3 +4043,19 @@ grátis	free
 Lendo a lista	Reading the list
 Abri a página na Steam, mas não consegui ler a lista.	I opened the page on Steam, but couldn't read the list.
 Na loja da Steam agora, na ordem da página:	On the Steam store now, in the order of the page:
+um modelo de IA local	a local AI model
+o desenho das janelas do Windows	Windows drawing its windows
+um programa que já fechou	a program that has already closed
+Vendo quem está usando…	Checking who is using it…
+ Ela está a 	 It is at 
+Quem usa é o jogo, 	The game is using it: 
+ Perto de 100% é o esperado em jogo: a placa está rendendo tudo e não fica esperando o processador.	 Close to 100% is expected in a game: the graphics card is giving all it has and is not waiting for the processor.
+Agora quem usa a placa é 	Right now the graphics card is being used by 
+ Fechando, o uso cai.	 Close it and the usage drops.
+Agora a placa está livre. O pico foi 	The graphics card is free now. The peak was 
+%, e quem usava era 	%, and it was being used by 
+Agora nada está usando a placa. Se havia um pico, já passou, e eu não vi de quem era.	Nothing is using the graphics card right now. If there was a peak, it is over, and I did not see whose it was.
+ Ele está a 	 It is at 
+Nenhum programa seu está pesando no processador agora.	None of your programs is weighing on the processor right now.
+Quem mais usa o processador agora: 	Using the processor the most right now: 
+ Quem usa a placa: 	 Using the graphics card: 

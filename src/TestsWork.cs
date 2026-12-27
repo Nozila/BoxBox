@@ -391,6 +391,21 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
             finally { Gguf.Fake = null; Runner.Guided = true; Runner.Search = search; Runner.Stream = stream; Wits.Ask = ask; Inquiry.Think = think; Apps.Source = had; Apps.Forget(); Motor.Stop(); Motor.Channel = channel; Directory.Delete(dir, true); }
         }
 
+        /// Whole conversations with a real model, one line for each thing the user says. Read by a person: nothing here can tell a good answer from a bad one.
+        static void Chat_()
+        {
+            string id = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELO"), list = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PEDIDOS"), shelf = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"), channel = Motor.Channel; Gguf.Fake = shelf; Motor.Channel = "BoxBox.Teste.Motor." + Guid.NewGuid(); if (id == null || list == null || Gguf.Get(id) == null || !Motor.Here) { log.Add("      faltou o modelo ou a lista"); return; } string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Ai.Use(dir); Func<List<KeyValuePair<string, double>>> chip = Blame.Graphics; try
+            {
+                Thinker.Edit(delegate(Thinker t) { t.Use = Motor.Id; t.Models[Motor.Id] = id; }); try { Motor.Ready(id); } catch (AiError e) { log.Add("      " + e.Say); } if (Motor.Model != id) { Check("o motor abre: " + Motor.Trouble, false); return; } Blame.Graphics = delegate { return new List<KeyValuePair<string, double>>(); };
+                Other.Timed = delegate(string x) { lock (log) log.Add("          " + x); }; Diary book = null; foreach (string raw in File.ReadAllLines(list))
+                {
+                    if (raw.Trim() == "" || book == null) { book = new Diary(); book.Setup.Name = "Bia"; log.Add("      ---- outra conversa"); } if (raw.Trim() == "") continue; Diary d = book; Around a = new Around(); a.Config.Repair(); a.Now = DateTime.Now; a.Read = delegate { return d; }; a.Edit = delegate(Action<Diary> c) { lock (d) c(d); }; a.Stats.CpuTemp = 71; a.Stats.CpuUse = 38; a.Stats.GpuTemp = 79; a.Stats.GpuUse = 0; a.Stats.TotalGb = 16; a.Stats.FreeGb = 6.4; a.Stats.Peak = "Blender"; a.Stats.PeakUse = 94; a.Stats.PeakTime = Store.Stamp(a.Now.AddMinutes(-2));
+                    System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); d.Heard(true, raw, a.Now); string say; try { Reply r = Brain.Answer(raw, d, a); say = r.Later != null ? r.Later() : r.Text; if (r.Act != null) say += "  [agente: " + r.Act + "]"; } catch (Exception e) { say = "ERRO " + e.Message; } d.Heard(false, say, a.Now); log.Add("      > " + raw + "\n      < [" + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s] " + say);
+                }
+            }
+            finally { Other.Timed = null; Blame.Graphics = chip; Gguf.Fake = null; Motor.Stop(); Motor.Channel = channel; Directory.Delete(dir, true); }
+        }
+
         /// Several warnings at the same time: they take turns, each one keeps its own history, and none hides the others.
         static void Warning_()
         {

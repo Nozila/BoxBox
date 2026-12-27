@@ -40,6 +40,7 @@ namespace BoxBox
         public int Offset { get; set; } public int Cap { get; set; } // in force on the graphics chip right now
         public bool Ready { get; set; }          // the elevated part is installed and current
         public bool Tuning { get; set; } public int TunePercent { get; set; } public string TuneText { get; set; }
+        public string Peak { get; set; } public double PeakUse { get; set; } public string PeakTime { get; set; } // who used the graphics chip the most in the last minutes, outside a game
         public List<string> Heavy { get; set; }  // helper programs holding the most memory
         public string Candidate { get; set; }    // last full screen program that is not known as a game
         public string Problem { get; set; } public bool Dark { get; set; } // Dark: the game has been drawing for a while and no frame was counted
@@ -512,7 +513,7 @@ namespace BoxBox
             FindTs(15000); s.Ts = ts != null; if (ts != ceilingOf || ceilingAge.ElapsedMilliseconds > 30000) { ceilingOf = ts; ceiling = string.IsNullOrEmpty(ts) ? 100 : ThrottleStop.Ceiling(ts); ceilingAge.Restart(); }
             counters.Read(s); Panel(s); s.Ceiling = !s.Ts && thermostat != null && config.Thermostat && thermostat.Obeyed ? config.Ceiling : ceiling; s.CpuHot = s.CpuTemp >= s.Ceiling - 2; gpu.Read(s); if (gpu.Missing) other.Read(s); s.Unplugged = !Plugged; if (hzAge == null || hzAge.ElapsedMilliseconds > 60000) { hzAge = Stopwatch.StartNew(); hz = Watcher.Fastest(); } s.Hz = hz;
             s.Game = game; if (game != null) { s.Name = found.Name; s.Key = found.Key; s.Part = found.Part; s.Played = (int)(DateTime.UtcNow - opened).TotalSeconds; } s.Fps = control.Fps; s.Low = control.Low; s.Worst = control.Worst; s.Stutters = control.Stutters; s.Offset = control.Offset; s.Cap = control.Cap; s.Ready = control.Ready;
-            s.Heavy.AddRange(heavy); if (Extra != null) Extra(s); s.Candidate = candidate; if (problem != null) s.Problem = problem; return s;
+            Blame.Watch(s); s.Heavy.AddRange(heavy); if (Extra != null) Extra(s); s.Candidate = candidate; if (problem != null) s.Problem = problem; return s;
         }
         public void Dispose() { stopping = true; wake.Set(); if (thread.IsAlive) thread.Join(5000); else { gpu.Close(); busy.Dispose(); } counters.Dispose(); }
     }
