@@ -171,7 +171,8 @@ Comando de firmware só vai para modelo testado, porque o mesmo número pode sig
 
 O que ainda não foi conferido em uso real:
 
-- O agente nas telas do dia a dia. Até aqui, só em telas de exemplo.
+- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo.
+- A gravação de vídeo dentro de um jogo. Foi conferida em uma janela comum.
 - As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
 - O painel, a voz pelo celular, a rede própria, os avisos e o uso com o PC desligado em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
 - O WhatsApp com um número conectado. A ligação com o servidor e o código QR foram conferidos; a conversa, só com uma imitação.

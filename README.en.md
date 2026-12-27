@@ -59,7 +59,7 @@ To change the language later: Settings, General, Language.
 
 ## Status
 
-Still to be checked in real use: the agent on everyday screens, AIs other than Gemini, every messaging service, the phone panel and voice on a real phone, WhatsApp with a connected number, dedicated AMD and Intel cards, and the English version with people who speak English. If something reads wrong, please [open an issue](../../issues/new/choose).
+Still to be checked in real use: the agent on everyday screens (on a real screen, only a few requests were checked: the calculator, Windows Settings and two web searches), recording video inside a game, AIs other than Gemini, every messaging service, the phone panel and voice on a real phone, WhatsApp with a connected number, dedicated AMD and Intel cards, and the English version with people who speak English. If something reads wrong, please [open an issue](../../issues/new/choose).
 
 ## Support
 
