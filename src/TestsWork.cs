@@ -367,15 +367,17 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                 {
                     string l = raw.Trim(); if (l == "" || l[0] == '#') continue; if (l[0] == '=') { int b = l.IndexOf('|'); w = new World { Request = l.Substring(1, b - 1).Trim(), Goal = l.Substring(b + 1).Trim() }; all.Add(w); continue; }
                     if (l[0] == '[' && l.IndexOf('|') > 0) { int e = l.IndexOf(']'); room = l.Substring(1, e - 1); string[] t = l.Substring(e + 1).Split(new char[] { '|' }, 2); s = new Sight { App = t[0].Trim(), Title = t[1].Trim() }; w.Rooms[room] = s; if (w.At == null) w.At = w.First = room; continue; }
-                    string to = null, need = null; int g = l.LastIndexOf(" > ", StringComparison.Ordinal); if (g > 0) { to = l.Substring(g + 3).Trim(); l = l.Substring(0, g).Trim(); } int q = l.IndexOf(" ? ", StringComparison.Ordinal); if (q > 0) { need = l.Substring(q + 3).Trim(); l = l.Substring(0, q); } if (l.StartsWith("tecla ")) { w.Ways[room + "|" + l] = to; continue; }
+                    string to = null, need = null; int g = l.LastIndexOf(" > ", StringComparison.Ordinal); if (g > 0) { to = l.Substring(g + 3).Trim(); l = l.Substring(0, g).Trim(); } int q = l.IndexOf(" ? ", StringComparison.Ordinal); if (q > 0) { need = l.Substring(q + 3).Trim(); l = l.Substring(0, q); } Match tip = Regex.Match(l, @"^(mouse|direito) (.+?): (.+)$"); if (tip.Success) { w.Tips[room + "|" + tip.Groups[1].Value + "|" + tip.Groups[2].Value] = tip.Groups[3].Value; if (to != null) w.Ways[room + "|" + tip.Groups[3].Value] = to; continue; } if (l.StartsWith("tecla ")) { w.Ways[room + "|" + l] = to; continue; }
                     int c = l.IndexOf(':'); Spot p = new Spot { Id = s.Spots.Count + 1, Kind = l.Substring(0, c), Name = l.Substring(c + 1) }; Match m = Regex.Match(p.Name, @":(selecionad[oa]|marcada|desmarcada)$"); if (m.Success) { p.Mark = m.Groups[1].Value; p.Name = p.Name.Substring(0, m.Index); } int v = p.Name.IndexOf(" = ", StringComparison.Ordinal); if (v > 0) { p.Value = p.Name.Substring(v + 3); p.Name = p.Name.Substring(0, v); } p.X = 100; p.Y = 30 * p.Id; p.W = 200; p.H = 24; s.Spots.Add(p); s.Texts.Add(p.Name); if (to != null) w.Ways[room + "|" + p.Name] = (need == null ? "" : need + "?") + to;
                 }
                 return all;
             }
-            public Sight Look() { return Rooms[At]; } public byte[] Picture(Sight w) { return null; } public string Stage() { return ""; }
+            /// What only shows up with the mouse over a thing, or in the menu of the right button.
+            public readonly Dictionary<string, string> Tips = new Dictionary<string, string>(); string over;
+            public Sight Look() { Sight s = Rooms[At]; if (over == null) return s; Sight x = new Sight { App = s.App, Title = s.Title }; x.Spots.AddRange(s.Spots); x.Texts.AddRange(s.Texts); x.Spots.Add(new Spot { Id = x.Spots.Count + 1, Kind = over[0] == '+' ? "menu" : "texto", Name = over.Substring(1), X = 320, Y = 60, W = 160, H = 24 }); if (over[0] == '-') x.Texts.Add(over.Substring(1)); return x; } public byte[] Picture(Sight w) { return null; } public string Stage() { return ""; }
             public string Act(Step s, Spot at, Sight w)
             {
-                Acts++; string way = null, was = At; if (s.Verb == "abrir") { if (s.Target.IndexOf(':') < 0 && Talk.Plain(Request).Contains(Talk.Plain(s.Target).Trim())) return null; return "isso não abriu"; } if (s.Verb == "janela") return "não há outra janela com esse nome"; if (s.Verb == "escrever") { Spot f = at ?? Look().Spots.Find(delegate(Spot x) { return x.Kind == "campo"; }); if (f == null || f.Kind != "campo") return "ali não dá para escrever"; f.Value = s.Text; return null; }
+                Acts++; string way = null, was = At, tip; bool mouse = s.Verb == "passar"; over = at != null && (mouse || s.Verb == "direito") && Tips.TryGetValue(At + "|" + (mouse ? "mouse" : "direito") + "|" + at.Name, out tip) ? (mouse ? "-" : "+") + tip : null; if (s.Verb == "abrir") { if (s.Target.IndexOf(':') < 0 && Talk.Plain(Request).Contains(Talk.Plain(s.Target).Trim())) return null; return "isso não abriu"; } if (s.Verb == "janela") return "não há outra janela com esse nome"; if (s.Verb == "escrever") { Spot f = at ?? Look().Spots.Find(delegate(Spot x) { return x.Kind == "campo"; }); if (f == null || f.Kind != "campo") return "ali não dá para escrever"; f.Value = s.Text; return null; }
                 if (s.Verb == "tecla") Ways.TryGetValue(At + "|tecla " + s.Target.ToLowerInvariant(), out way); else if ((s.Verb == "clicar" || s.Verb == "duplo") && at != null) Ways.TryGetValue(At + "|" + at.Name, out way); if (way != null && way.IndexOf('?') > 0) { string need = way.Split('?')[0]; way = Look().Spots.Exists(delegate(Spot x) { return x.Value != null && x.Value.Contains(need); }) ? way.Split('?')[1] : null; } if (way != null) At = way; return null;
             }
         }
@@ -397,6 +399,20 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
             finally { Gguf.Fake = null; Runner.Guided = true; Runner.Search = search; Runner.Stream = stream; Wits.Ask = ask; Inquiry.Think = think; Apps.Source = had; Apps.Forget(); Motor.Stop(); Motor.Channel = channel; Directory.Delete(dir, true); }
         }
 
+        /// Sentences read by the voice of Windows into the memory and heard at the pace of somebody speaking. Nothing plays and no microphone is opened. Says when the words came, when the program would already be opening and when the sentence was over.
+        static void Live_()
+        {
+            string list = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PEDIDOS"), voice = Environment.GetEnvironmentVariable("BOXBOX_TESTE_VOZ"), home = Parcel.Home; if (list == null || voice == null) { log.Add("      faltou a lista ou a pasta da voz"); return; } Parcel.Home = voice; try
+            {
+                using (Hearer h = new Hearer("pt")) foreach (string raw in File.ReadAllLines(list))
+                {
+                    if (raw.Trim() == "") continue; short[] wide = Speech.Record(raw, 48000); if (wide == null) { log.Add("      sem voz em português"); return; } int n = wide.Length / 3; short[] s = new short[n]; for (int i = 0; i < n; i++) s[i] = (short)((wide[3 * i] + wide[3 * i + 1] + wide[3 * i + 2]) / 3); int last = n - 1; while (last > 0 && Math.Abs((int)s[last]) < 300) last--; double end = last / (double)Hearer.Rate, clock = 0, first = -1, open = -1, over = -1; string what = "", said = ""; Ahead v = new Ahead(); Wake w = new Wake("Box Box", null); Action<string, bool> ahead = delegate(string t, bool pause) { if (t != "" && first < 0) first = clock; string mine = w.Match(t) ?? t; foreach (Step x in v.Hear(mine, pause)) { if (open < 0) open = clock; what += x + "; "; } };
+                    h.Partial = delegate(string t) { ahead(t, false); }; h.Enough = delegate(string t) { ahead(t, true); return Ahead.Rest(w.Match(t) ?? t); }; h.Final = delegate(string t) { said += (said == "" ? "" : " | ") + t; over = clock; }; System.Diagnostics.Stopwatch busy = System.Diagnostics.Stopwatch.StartNew(); short[] b = new short[Hearer.Slice]; for (int at = 0; at < n + Hearer.Rate * 2; at += b.Length) { for (int i = 0; i < b.Length; i++) b[i] = at + i < n ? s[at + i] : (short)0; clock = (at + b.Length) / (double)Hearer.Rate; h.Feed(b); }
+                    log.Add("      > " + raw + "\n        ouviu: " + said + "\n        fala termina em " + end.ToString("0.0") + " s; primeira palavra em " + first.ToString("0.0") + " s; " + (open < 0 ? "nada para adiantar" : "abre em " + open.ToString("0.0") + " s: " + what) + "; frase fechada em " + over.ToString("0.0") + " s; trabalho do processador " + (busy.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s");
+                }
+            }
+            finally { Parcel.Home = home; }
+        }
         /// Whole conversations with a real model, one line for each thing the user says. Read by a person: nothing here can tell a good answer from a bad one.
         static void Chat_()
         {

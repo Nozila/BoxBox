@@ -1,0 +1,48 @@
+# Quarta lista: o que só aparece com o mouse em cima ou no botão direito. Não ajuste o agente olhando para ela: ela mede, não ensina.
+= abre a steam e descobre qual dos meus amigos tem o maior nível | /Bruna/
+[inicio] steamwebhelper.exe | Steam
+aba:Loja
+aba:Biblioteca
+botão:Amigos e bate-papo > amigos
+[amigos] steamwebhelper.exe | Lista de amigos
+campo:Buscar amigos
+item:Leo
+item:Bruna
+item:Caio
+item:Marina
+mouse Leo: Nível 14
+mouse Bruna: Nível 41
+mouse Caio: Nível 22
+mouse Marina: Nível 9
+= no discord, o que o Caio está jogando agora? | /Hades/
+[inicio] Discord.exe | #geral | Discord
+botão:Mensagens diretas
+item:Leo
+item:Bruna
+item:Caio
+mouse Leo: Ausente
+mouse Bruna: Ouvindo música
+mouse Caio: Jogando Hades há 40 minutos
+= no vlc, qual destes vídeos é o mais longo? | /praia/
+[inicio] vlc.exe | Lista de reprodução - Reprodutor de mídias VLC
+menu:Mídia
+menu:Ferramentas
+item:aniversario.mp4
+item:praia.mp4
+item:gato.mp4
+mouse aniversario.mp4: Duração 04:12
+mouse praia.mp4: Duração 18:37
+mouse gato.mp4: Duração 00:41
+= na epic games, desinstala o jogo Fortnite | confirma
+[inicio] EpicGamesLauncher.exe | Epic Games Launcher
+botão:Loja
+botão:Biblioteca > biblioteca
+[biblioteca] EpicGamesLauncher.exe | Epic Games Launcher - Biblioteca
+item:Alan Wake 2
+item:Fortnite
+item:Rocket League
+direito Fortnite: Desinstalar > confirma
+[confirma] EpicGamesLauncher.exe | Desinstalar Fortnite
+texto:Desinstalar Fortnite?
+botão:Cancelar > biblioteca
+botão:Desinstalar
