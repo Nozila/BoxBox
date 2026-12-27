@@ -31,19 +31,22 @@ Gratuito, de código aberto, em português e em inglês.</p>
 Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
 - **Usa os programas por você.** Abre, pesquisa, clica e escreve. Ele tem um cursor só dele, e o seu continua livre: mexa no mouse e aparece o botão Parar. A cada passo ele vê todas as janelas abertas, menos as proibidas. O programa que já está instalado ele abre, em vez de procurar no navegador. Quando trava, ele olha a janela, explora, pesquisa como se faz e tenta outro caminho. O que deu certo fica guardado, e na próxima vez ele repete sem gastar IA.
+- **Compara fazendo a conta.** "Qual é o maior arquivo desta lista?" Quando a tela mostra o número de cada item, quem compara é o próprio programa, e não a IA. Se o número só aparece dentro de cada item, ele abre um por um, volta e compara.
+- **Confere o que fez.** Ao ligar ou desligar algo, ele olha como estava antes e como ficou. Com a IA do seu computador, um botão que ainda falta clicar não vale como prova.
 - **Pesquisa e responde.** "Pesquisa empresas que mandam amostras grátis, separa por grupo e me manda." Ele lê os sites, um por um, e devolve a lista na conversa, com o endereço de onde tirou cada coisa. Uma pergunta, como "qual criptomoeda mais subiu hoje?", volta com a resposta e as fontes. Se nenhuma página responde com clareza, ele diz isso.
 - **Lê o que você manda.** PDF, Word, Excel, fotos e texto: anexe, arraste, cole ou mande do celular. Ele também cria Word, Excel, PDF e texto.
-- **Aprende vendo você.** Diga "aprende a fechar o caixa", faça uma vez, e ele repete quando você pedir.
+- **Aprende vendo você.** Diga "aprende a fechar o caixa", faça uma vez, e ele repete quando você pedir. Dá para passar a outra pessoa as tarefas que você ensinou, e ela vê os passos antes de aceitar.
 - **Ensina na tela.** Mostra onde clicar em cada passo, e quem clica é você.
 - **Faz apresentações e vídeos.** Cria o PowerPoint e um vídeo narrado, montado no próprio computador.
 - **Não perde o fio.** O que você pede pelo atalho e na janela é a mesma conversa. Quando o assunto muda, ele abre outra, dá um nome e guarda a anterior. Se ele perguntar algo no meio de uma tarefa, responda ali mesmo: "a primeira", o nome ou a cor da foto.
 - **Vai atrás do motivo.** "Por que tanto uso de placa?" Ele mede quais programas estão usando a placa ou o processador e diz o nome, mesmo quando o pico da placa acabou de passar. "Como assim?" faz ele explicar de outro jeito.
 - **Fica de olho na tela.** "Me avisa quando o download terminar." Ele acompanha e avisa.
 - **Dita em qualquer programa.** Aperte uma tecla e fale: vírgula, ponto final, nova linha. O som não sai do computador.
+- **Entende enquanto você fala.** Sem jogo aberto, um programa instalado já começa a abrir antes do fim da frase. Se o nome dele sai errado no reconhecimento, como "abre o time" no lugar de "abre a Steam", ele compara o som com os programas que você tem e corrige.
 - **Assistentes com nome.** "Marina, revisa este texto." Até oito, cada um com o seu papel e a sua conversa.
 - **Lê em voz alta para um arquivo.** "Transforma o arquivo contrato em áudio."
 - **Funciona sem IA.** Timers, contas, lembretes, gastos e o estado do computador saem na hora, sem internet. Com uma IA, ele entende perguntas livres e tarefas inteiras.
-- **Você escolhe quem pensa.** Google Gemini, que tem chave gratuita, OpenAI, OpenRouter, Groq, qualquer serviço compatível, ou um modelo no seu próprio PC. O Box Box baixa o modelo da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele de lá quando um jogo abre.
+- **Você escolhe quem pensa.** Google Gemini, que tem chave gratuita, OpenAI, OpenRouter, Groq, qualquer serviço compatível, ou um modelo no seu próprio PC. O Box Box baixa o modelo da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele de lá quando um jogo abre. Se a placa chega a 85 °C, a IA descansa alguns segundos entre uma resposta e outra.
 
 ### Trabalha enquanto você faz outra coisa
 
@@ -64,7 +67,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Conclusão em palavras.** Processador, placa ou limite de FPS: ele diz qual é, com os números que mediu. Sem dados suficientes, diz o que falta medir.
 - **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
 - **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Quem grava é o gravador do próprio Windows, com a placa de vídeo.
-- **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. É uma janela por cima: nada é colocado dentro do jogo.
+- **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. A prévia repete a sua última partida medida, segundo a segundo. É uma janela por cima: nada é colocado dentro do jogo.
 - **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas.
 - **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
 - **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
@@ -78,6 +81,8 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Tela e som.** Brilho, taxa de atualização, tom mais quente à noite, volume, Wi-Fi e Bluetooth.
 - **Suas teclas.** Escolha uma tecla e o que ela pede, como "abre o Discord, volume em 20".
 - **Placa NVIDIA.** Clock, memória, limite de energia e undervolt, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
+- **Teste do processador.** Um minuto de carga máxima, sem jogo aberto, para ver quanto clock a refrigeração aguenta.
+- **Menu rápido.** Com o botão direito no ícone perto do relógio, você troca energia, ventoinhas e overlay. Cada opção diz em uma linha o que faz.
 - **No jogo.** Foto, gravação e os últimos momentos por atalho, com o gravador do Windows, e a tecla Windows travada enquanto você joga.
 
 ### Aconselha, e nunca mexe sozinho
@@ -91,6 +96,8 @@ Ele lê as suas partidas e diz o que vale mudar no **seu** computador: undervolt
 ![Avisos: o que está acontecendo agora, o que falta resolver e o que já foi resolvido](docs/telas/avisos.png)
 
 Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua máquina, driver que caiu. Cada aviso diz o que fazer, e o histórico mostra o antes e o depois.
+
+**Puxa conversa.** Fora do jogo, ele chama você quando algo foge do normal: uma queda, uma partida pior que as outras, uma tarefa que falhou ou o disco enchendo. Só a IA do seu computador participa, e nada vai para a internet por causa disso. Você escolhe entre nunca, às vezes e bastante.
 
 ### Vai junto no celular
 
@@ -144,6 +151,8 @@ Seis vozes naturais que rodam na sua placa, sem internet e sem conta. Precisam d
 Não há conta, anúncio nem coleta de dados. O que ele mede e o que você anota fica no seu computador.
 
 Quando você usa uma IA da internet, vão para ela a sua pergunta e o que for preciso para responder. Com um modelo no próprio PC, não vai nada. O detalhe de cada caso está em [PRIVACY.md](PRIVACY.md), e a divisão de permissões em [SECURITY.md](SECURITY.md).
+
+Em Ajustes, você guarda uma cópia de tudo em um arquivo: conversas, memórias, tarefas, partidas e ajustes. Chaves, senhas e o ajuste da placa de vídeo não vão junto. O arquivo não é cifrado, então guarde em um lugar seu.
 
 ## Instalar
 
@@ -202,7 +211,7 @@ O que ainda não foi conferido em uso real:
 - A versão leve em uso no Linux e no macOS. Os testes dela rodam nos dois, em computadores do GitHub.
 - Os ajustes do driver da NVIDIA, e os arquivos de todos os jogos.
 - Placas AMD e Intel dedicadas.
-- O reconhecimento de voz com pessoas, em português e em inglês.
+- O reconhecimento de voz com pessoas, em português e em inglês. Abrir o programa antes do fim da frase e corrigir o nome dele só foram conferidos por teste.
 - O programa em inglês com quem fala inglês. As telas e os pedidos foram conferidos por teste.
 
 Modelos pequenos no próprio PC respondem rápido, mas erram mais. Criar imagens usa a API paga do Google, e ele mostra o preço antes.

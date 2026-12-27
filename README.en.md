@@ -21,22 +21,26 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 ![Conversation: the person sends a photo of a receipt and gets the spreadsheet back](docs/telas/en/conversa.png)
 
 - **Uses programs for you.** It opens, searches, clicks and types with its own cursor, so yours stays free. Move the mouse and a Stop button appears. When it gets stuck it looks at the windows, explores and tries another way.
+- **Compares by doing the sum.** "Which is the biggest file on this list?" When the screen shows the number of each item, the program itself compares them, not the AI. If the number only shows inside each item, it opens them one by one, goes back and compares.
+- **Checks what it did.** When it turns something on or off, it looks at how it was before and how it is now. With the AI on your computer, a button still waiting to be clicked does not count as proof.
 - **Researches and answers.** It reads the sites one by one and brings the list back to the conversation, with the address of each thing. A question comes back with one answer and its sources, or with a plain "no page says it clearly".
 - **Reads what you send.** PDF, Word, Excel, photos and text. It also creates documents, presentations and narrated videos.
 - **Keeps the thread.** The shortcut and the window are the same conversation. When the subject changes it opens another one and names it.
 - **Looks for the reason.** "Why is my GPU so busy?" It measures which programs are using the graphics card or the processor and names them, even when the graphics card peak has just passed.
 - **Watches the screen when you ask**, and tells you when what you want happens.
 - **Dictates into any program**, with the sound kept on your computer.
+- **Understands while you speak.** With no game open, an installed program starts opening before the end of the sentence. If its name is misheard, Box Box compares the sound with the programs you have and corrects it.
 - **Reads your email, if you turn it on**, and only reads: it never marks, deletes or sends.
 - **Smart home** through your Home Assistant. Locks, alarms and gates are left out.
+- **Speaks first when something is off.** Outside games, it calls you about a crash, a match worse than the others, a task that failed or a disk filling up. Only the AI on your own computer takes part, and nothing goes to the internet because of it. You can turn it off.
 - **Works on goals and schedules.** "Compare three monitors under $300 and pick one." "Every day at 8 am tell me the weather."
-- **Works without AI too.** Timers, sums, reminders, expenses and the state of the computer come at once, offline. For free questions, choose Google Gemini, OpenAI, OpenRouter, Groq, any compatible service, or a model on your own PC, which Box Box downloads and checks for you.
+- **Works without AI too.** Timers, sums, reminders, expenses and the state of the computer come at once, offline. For free questions, choose Google Gemini, OpenAI, OpenRouter, Groq, any compatible service, or a model on your own PC, which Box Box downloads and checks for you. If the graphics card reaches 85 °C, the AI on your PC rests a few seconds between answers.
 
 ![Benchmark: 185 FPS on average and the time of each frame](docs/telas/en/benchmark.png)
 
 - **Says what holds back the game**, with the numbers it measured. If there isn't enough data, it says what is missing.
 - **Records a video of the game** with the recorder that comes with Windows: say "record the game" and "stop recording the game".
-- **Benchmark, overlay, library, free games to claim** and graphics settings with a copy made before each change.
+- **Benchmark, overlay, library, free games to claim** and graphics settings with a copy made before each change. The overlay preview replays your last measured match, second by second.
 - **Gives hardware advice and never applies it alone.** Undervolt, overclock, memory or just cleaning: each piece of advice brings what was measured, the gain, the risk and how to undo it.
 
 ![Advice: what was measured, the gain, the risk and how to undo it](docs/telas/en/conselhos.png)
@@ -44,6 +48,8 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 ![Performance: the processor temperature on a gauge, with power and fans picked from tiles](docs/telas/en/desempenho.png)
 
 - **Profiles and keys.** Power, fans, graphics card, overlay and light together, with a shortcut for each one, plus brightness, refresh rate, volume and keys that run your requests.
+- **Quick menu.** Right-click the icon near the clock to change power, fans and overlay. Each option says in one line what it does.
+- **Processor test.** One minute of full load, with no game open, to see how much clock the cooling can hold.
 - **Comes along on your phone.** Conversation, performance, controls and your day, with hands-free voice, through an end-to-end encrypted network of your own or Tailscale.
 - **WhatsApp (experimental), Telegram, Discord, Slack, Teams, Matrix, Mattermost and Zulip** take requests and send notices.
 
@@ -54,6 +60,8 @@ It asks before sending, publishing, deleting or installing. It refuses passwords
 ## Privacy
 
 No account, no ads, no data collection. What it measures and what you write stay on your computer. When you use an AI on the internet, your question and what is needed to answer it go there. With a model on your own PC, nothing goes out. Every case is described in [PRIVACY.md](PRIVACY.md), in Portuguese.
+
+In Settings you can save a copy of everything in one file: conversations, memories, tasks, matches and settings. Keys, passwords and the graphics card tuning are left out. The file is not encrypted, so keep it somewhere of your own.
 
 ## Install
 
@@ -68,7 +76,7 @@ To change the language later: Settings, General, Language.
 
 ## Status
 
-Still to be checked in real use: the agent on everyday screens (on a real screen, only a few requests were checked: the calculator, Windows Settings and two web searches), recording video inside a game, email, smart home, dictation, profiles with shortcuts, AIs other than Gemini, every messaging service, the phone panel and voice on a real phone, WhatsApp with a connected number, dedicated AMD and Intel cards, and the English version with people who speak English. If something reads wrong, please [open an issue](../../issues/new/choose).
+Still to be checked in real use: the agent on everyday screens (on a real screen, only a few requests were checked: the calculator, Windows Settings and two web searches), recording video inside a game, email, smart home, dictation, voice recognition with people, profiles with shortcuts, the graphics card power limit, NVIDIA driver settings, the graphics files of every game, repeated actions inside a game, the terminal and purchases, AIs other than Gemini, every messaging service, the phone panel, voice, network and use with the PC off on a real phone, WhatsApp with a connected number, dedicated AMD and Intel cards, the light version in daily use on Linux and macOS, and the English version with people who speak English. If something reads wrong, please [open an issue](../../issues/new/choose).
 
 ## Support
 
