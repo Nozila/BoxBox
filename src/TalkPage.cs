@@ -20,7 +20,7 @@ namespace BoxBox
 
         void WireTalk()
         {
-            TextBox box = Get<TextBox>("Ask"); TextBlock hint = Get<TextBlock>("AskHint"); Button send = Get<Button>("Send"); Action look = delegate { hint.Visibility = If(box.Text == ""); send.IsEnabled = box.Text.Trim() != "" || clips.Count > 0; }; box.TextChanged += delegate { look(); }; look(); clipLook = look; WireClips(box, hint); box.MaxLength = 8000;
+            TextBox box = Get<TextBox>("Ask"); TextBlock hint = Get<TextBlock>("AskHint"); Button send = Get<Button>("Send"); Action look = delegate { hint.Visibility = If(box.Text == ""); send.IsEnabled = box.Text.Trim() != "" || clips.Count > 0; }; box.TextChanged += delegate { look(); if (!example && box.Text.Length == 1) { Around a = new Around(); a.Stats = last; a.Config = config; a.Now = DateTime.Now; Ai.Prime(diary, a); } }; look(); clipLook = look; WireClips(box, hint); box.MaxLength = 8000;
             box.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) == 0) { e.Handled = true; Send(); } else if (e.Key == System.Windows.Input.Key.Up && box.Text == "" && lastAsked != null) { e.Handled = true; box.Text = lastAsked; box.CaretIndex = box.Text.Length; } }; send.Click += delegate { Send(); };
             WireTopics();
         }
