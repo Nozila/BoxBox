@@ -434,13 +434,13 @@ namespace BoxBox
         void Unlock()
         {
             string ts = ThrottleStop.Running(), problem = null; if (string.IsNullOrEmpty(ts) || File.Exists(ThrottleStop.Prepared)) ts = null; // never replace a copy that is already in use
-            try
-            {
-                System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--prepare" + (ts == null ? "" : " \"" + ts + "\"")); i.UseShellExecute = true; i.Verb = "runas";
-                using (System.Diagnostics.Process p = System.Diagnostics.Process.Start(i)) if (!p.WaitForExit(30000) || p.ExitCode != 0) problem = Lang.T("Não deu certo") + (p.HasExited ? Lang.T(" (código ") + p.ExitCode + ")" : "") + Lang.T(". Nada mudou nos seus programas. Tente de novo.");
-            }
-            catch (System.ComponentModel.Win32Exception) { problem = Lang.T("A permissão não foi dada, então nada mudou."); }
-            unlocking = problem != null; if (problem != null) { Say("UnlockText", problem); Say("TestUnlockText", problem); } tick = 90;
+            System.Diagnostics.Process p; try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--prepare" + (ts == null ? "" : " \"" + ts + "\"")); i.UseShellExecute = true; i.Verb = "runas"; p = System.Diagnostics.Process.Start(i); }
+            catch (System.ComponentModel.Win32Exception) { Unlocked(Lang.T("A permissão não foi dada, então nada mudou.")); return; }
+            Unlocked(Lang.T("Preparando…")); Get<Button>("Unlock").IsEnabled = false; ThreadPool.QueueUserWorkItem(delegate { using (p) { bool done = p.WaitForExit(60000); int code = done ? p.ExitCode : -1; problem = code == 0 ? null : code == 5 ? Lang.T("Outro programa está segurando o arquivo antigo, talvez o antivírus. Reinicie o computador e tente de novo. Nada mudou.") : Lang.T("Não deu certo") + (done ? Lang.T(" (código ") + code + ")" : "") + Lang.T(". Nada mudou nos seus programas. Tente de novo."); } Window.Dispatcher.BeginInvoke(new Action(delegate { Get<Button>("Unlock").IsEnabled = true; Unlocked(problem); })); });
+        }
+        void Unlocked(string say)
+        {
+            unlocking = say != null; if (say != null) { Say("UnlockText", say); Say("TestUnlockText", say); } tick = 90;
         }
         void OnCheck(string name, Action<bool> set) { CheckBox c = Get<CheckBox>(name); c.Click += delegate { set(c.IsChecked == true); Changed(true); }; }
         void Wire()

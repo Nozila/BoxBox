@@ -127,11 +127,19 @@ namespace BoxBox
         {
             if (ts != null && !ThrottleStop.Valid(ts)) return 2;
             bool old = Directory.Exists(Before.Folder), cooling = false; string self = Assembly.GetExecutingAssembly().Location, folder = New, helper = Path.Combine(New, "BoxBox.exe"), was = Path.Combine(Before.Folder, @"ThrottleStop\ThrottleStop.exe"); Directory.CreateDirectory(folder); foreach (string t in new string[] { GpuTask, Before.GpuTask }) Schtasks("/End /TN \"" + t + "\"");
-            for (int i = 0; ; i++) try { File.Copy(self, helper, true); break; } catch (IOException) { if (i == 10) return 5; Thread.Sleep(300); }
+            if (!Put(self, helper, 10)) return 5;
             string dll = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"ControlCenter\InsydeDCHU.dll"), own = Path.Combine(folder, "InsydeDCHU.dll"); foreach (string f in new string[] { "InsydeDCHU.dll", Firmware.Newer }) { string from = Path.Combine(Before.Folder, f), to = Path.Combine(folder, f); if (File.Exists(from) && !File.Exists(to)) File.Copy(from, to); } if (File.Exists(dll) && !File.Exists(own)) File.Copy(dll, own);
             string newer = NewerLibrary(); if (newer != null) try { File.Copy(newer, Path.Combine(folder, Firmware.Newer), true); } catch (IOException) { } catch (UnauthorizedAccessException) { } // in use, or not readable: only the battery limit depends on it
             int r = Register(GpuTask, helper, "--gpu"); if (r != 0) return r; if (ts == null && File.Exists(was) && !File.Exists(ThrottleStop.Kept)) { ts = was; cooling = string.Equals(ThrottleStop.Running(), was, StringComparison.OrdinalIgnoreCase); }
             if (ts != null) r = ThrottleStop.Install(ts); if (r != 0) return r; if (old) { Before.Retire(Schtasks); if (cooling) RunTask(ThrottleStop.TaskName); } return 0;
+        }
+        /// A program that only keeps the old file open lets it change its name, and the new one takes the place. false: nothing changed.
+        internal static bool Put(string from, string to, int tries)
+        {
+            foreach (string left in Directory.GetFiles(Path.GetDirectoryName(to), Path.GetFileName(to) + ".antigo*")) try { File.Delete(left); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            for (int i = 0; i < tries; i++) try { File.Copy(from, to, true); return true; } catch (IOException) { Thread.Sleep(300); }
+            if (!File.Exists(to)) return false; string old = to + ".antigo" + DateTime.UtcNow.Ticks; try { File.Move(to, old); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+            try { File.Copy(from, to, false); } catch (IOException) { try { File.Delete(to); File.Move(old, to); } catch (IOException) { } return false; } try { File.Delete(old); } catch (IOException) { } catch (UnauthorizedAccessException) { } return true; // what is still open goes away in the next update
         }
         /// Where Windows installed the vendor's Fn key app. The address comes from the user's registry, so only the protected folder is accepted.
         static string NewerLibrary()

@@ -4085,3 +4085,4 @@ O Box Box é grátis e continua grátis, com ou sem café. O pagamento é na pá
 Abrir no navegador	Open in the browser
 Abrir aqui	Open here
 Em uma janela pequena, sem abas	In a small window, without tabs
+Outro programa está segurando o arquivo antigo, talvez o antivírus. Reinicie o computador e tente de novo. Nada mudou.	Another program is holding the old file, maybe the antivirus. Restart the computer and try again. Nothing changed.

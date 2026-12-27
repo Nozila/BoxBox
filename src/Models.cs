@@ -70,9 +70,11 @@ namespace BoxBox
             q.Timeout = q.ReadWriteTimeout = ms; q.UserAgent = "Mozilla/5.0"; q.AllowAutoRedirect = false; q.Proxy = Maker.Get(id).Local ? null : q.Proxy; q.ServicePoint.Expect100Continue = false; q.ServicePoint.UseNagleAlgorithm = false; string k = own ? Motor.Key : Thinker.Key(id); if (!string.IsNullOrEmpty(k)) q.Headers["Authorization"] = "Bearer " + k; else if (!Maker.Get(id).Local && id != "other") throw new AiError(-1); return q;
         }
         static AiError Wrong(WebException e) { HttpWebResponse r = e.Response as HttpWebResponse; if (r == null) return new AiError(e.Status == WebExceptionStatus.Timeout ? -3 : 0); int c = (int)r.StatusCode; if (Timed != null) try { using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) Timed("recusou: " + Spot.Short(t.ReadToEnd(), 900)); } catch (IOException) { } r.Close(); return new AiError(c); }
+        /// Told of each request of this thread, so that whoever is waiting can give up on it.
+        [ThreadStatic] internal static Action<HttpWebRequest> Flying;
         static string Send(string id, string path, string body, int ms)
         {
-            HttpWebRequest q = Open(id, path, ms); try { if (body != null) { q.Method = "POST"; q.ContentType = "application/json"; byte[] b = Encoding.UTF8.GetBytes(body); q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return t.ReadToEnd(); } catch (WebException e) { throw Wrong(e); } catch (IOException) { throw new AiError(0); }
+            HttpWebRequest q = Open(id, path, ms); if (Flying != null) Flying(q); try { if (body != null) { q.Method = "POST"; q.ContentType = "application/json"; byte[] b = Encoding.UTF8.GetBytes(body); q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return t.ReadToEnd(); } catch (WebException e) { throw Wrong(e); } catch (IOException) { throw new AiError(0); }
         }
         /// The models this one offers, as it lists them. Nothing here is written by hand, so a new model appears by itself.
         public static List<string> Offered(string id, int ms)
