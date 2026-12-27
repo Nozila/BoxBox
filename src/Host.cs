@@ -167,6 +167,7 @@ namespace BoxBox
             quick = new QuickMenu(delegate { return config; }, delegate { return latest; }, delegate(string page) { return QuickMenu.Build(page, config, latest ?? new Stats(), lights.KeyboardType != 0, true, delegate(Action<Config> change) { config = link.Read(); change(config); Mine(); }, delegate(string to) { Open(to); }, delegate { bench.Toggle(); monitor.Resume(); }, Quit); });
             tray.MouseUp += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Right) quick.Pop(Cursor.Position); }; tray.Visible = true;
 
+            pulse.Interval = 120000; pulse.Tick += delegate { Muse(); }; pulse.Start();
             strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % (Hud.Own + 1); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = config.Overlay; config.Overlay = was > 0 ? 0 : hidden; if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; overlay.Placed = delegate(int x, int y) { config = link.Read(); config.Hud.X = x; config.Hud.Y = y; Mine(); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; Reach.One.Game = monitor.GameId; strip.Tick(c, s); string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s = s.Aside(news); } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
             monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell(Lang.T("A placa ficou ") + (minutes == 1 ? Lang.T("1 minuto") : minutes + Lang.T(" minutos")) + Lang.T(" na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico.")); }, null); };
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
@@ -257,6 +258,22 @@ namespace BoxBox
         }
         /// Speaks the last line of the conversation in a process of its own, so that this one stays small.
         void Aloud() { using (Launch("--say")) { } }
+        readonly System.Windows.Forms.Timer pulse = new System.Windows.Forms.Timer(); volatile bool musing;
+        /// Every two minutes, with no game open and the user at the computer: is there something worth calling them for?
+        void Muse()
+        {
+            if (quitting || musing || monitor.InGame || Reach.Busy || !config.Has("day") && !config.Has("agent") || Sensors.IdleSeconds() > 180) return; musing = true; string folder = Path.GetDirectoryName(file), where = Path.Combine(folder, Diary.Name); ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    Diary d = Diary.Load(where); if (d.Setup.Spark < 1) return; DateTime now = DateTime.Now; double free = -1; try { free = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)).AvailableFreeSpace / 1073741824.0; } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                    Nudge n = Alive.Pick(Alive.Look(d.Setup.Spark, Session.Load(Path.Combine(folder, "partidas.json")), Failures.Load(monitor.FailureFile), d.Chores, d.Deed, free, now), d.Sparks, d.Setup, now); if (n == null) return; Ai.Use(folder); string say = Alive.Say(n, d.Talk, Ai.Ready && Maker.Get(Thinker.Now.Use).Local); if (quitting || monitor.InGame) return; // a match began while it was thinking: later
+                    bool ok; Diary.Edit(where, delegate(Diary x) { Alive.Mark(x, n, now); if (say != null) x.Told(say, DateTime.Now); }, out ok); if (say == null || !ok) return; bool aloud = d.Setup.Voice != "off" && d.Setup.Mode == "normal";
+                    ui.Post(delegate { if (quitting) return; Tell(Short(say)); Away_(say); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
+                }
+                catch (IOException) { } catch (UnauthorizedAccessException) { } finally { musing = false; }
+            });
+        }
         /// The summary of the day, made apart because it may ask the internet.
         void Morning(string where, bool aloud)
         {

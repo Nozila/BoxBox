@@ -4087,3 +4087,21 @@ Abrir aqui	Open here
 Em uma janela pequena, sem abas	In a small window, without tabs
 Outro programa está segurando o arquivo antigo, talvez o antivírus. Reinicie o computador e tente de novo. Nada mudou.	Another program is holding the old file, maybe the antivirus. Restart the computer and try again. Nothing changed.
 Certo, entendi errado. Vou de novo, com o seu pedido inteiro.	Right, I got it wrong. Trying again with your whole request.
+Às vezes	Sometimes
+Bastante	Often
+Já são 	That makes 
+ em 7 dias. 	 in 7 days. 
+O que havia logo antes está em Computador, Diagnóstico.	What was going on right before is in Computer, Diagnostics.
+ FPS em média e 	 FPS on average and 
+ no 1% mais lento.	 in the slowest 1%.
+% abaixo do seu normal.	% below your usual.
+% acima do seu normal.	% above your usual.
+ A placa chegou perto da temperatura em que ela se desliga.	 The card got close to the temperature at which it shuts down.
+Parei a tarefa “	I stopped the task “
+ falhas. 	 failures. 
+Dá para ligar de novo em Agente, Tarefas.	You can turn it on again in Agent, Tasks.
+Ainda estou esperando a sua resposta para continuar “	I am still waiting for your answer to go on with “
+O disco do Windows está com 	The Windows drive has 
+ GB livres. Atualização e jogo novo podem falhar por falta de espaço.	 GB free. Updates and new games may fail for lack of space.
+Puxar conversa	Speak first
+Ele chama você quando algo foge do normal: uma queda, uma partida pior que as outras, uma tarefa que falhou, o disco enchendo. Nunca durante um jogo. Só a IA deste computador participa; nada vai para a internet.	It calls you when something is out of the ordinary: a crash, a match worse than the others, a task that failed, the disk filling up. Never during a game. Only the AI of this computer takes part; nothing goes to the internet.

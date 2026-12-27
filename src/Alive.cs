@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace BoxBox
+{
+    /// Something that was measured and may be worth calling the user for, without being asked.
+    public sealed class Nudge { public string Key, Text; /* grave: worth saying even when the AI has nothing to add */ public bool Grave; }
+
+    /// What makes it speak first. It looks at what is already written down, never at the screen, and only between matches.
+    /// The facts come from here; an AI that runs in this computer decides whether they are worth an interruption and says it
+    /// in its own words. Nothing goes to the internet because of this.
+    public static class Alive
+    {
+        public static string[] Levels { get { return new string[] { Lang.T("Nunca"), Lang.T("Às vezes"), Lang.T("Bastante") }; } }
+        static string Clock_(DateTime t) { return t.ToString("t", Lang.Culture); }
+
+        /// Everything new, the most serious first. level 2 also tells about what went as usual.
+        public static List<Nudge> Look(int level, List<Session> played, List<Failure> falls, List<Chore> chores, Deed deed, double free, DateTime now)
+        {
+            List<Nudge> l = new List<Nudge>(); if (level < 1) return l;
+            Failure f = null; foreach (Failure x in falls) { double h = (now - Store.Time(x.Time)).TotalHours; if (h >= 0 && h < 12 && (f == null || Store.Time(x.Time) > Store.Time(f.Time))) f = x; }
+            if (f != null)
+            {
+                int n = 0; foreach (Failure x in falls) { double days = (now - Store.Time(x.Time)).TotalDays; if (x.Kind == f.Kind && days >= 0 && days < 7) n++; } string game = f.Name ?? f.Game;
+                l.Add(new Nudge { Key = "queda " + f.Time + f.Kind, Grave = true, Text = (f.Title ?? "").TrimEnd('.') + ", " + Clock_(Store.Time(f.Time)) + (string.IsNullOrEmpty(game) ? "" : ", " + game) + ". " + (n > 1 ? Lang.T("Já são ") + n + Lang.T(" em 7 dias. ") : "") + Lang.T("O que havia logo antes está em Computador, Diagnóstico.") });
+            }
+            Session s = null; foreach (Session x in played) if (x.When != null && x.Seconds >= 900 && x.Fps > 0 && (s == null || Store.Time(x.When) > Store.Time(s.When))) s = x;
+            if (s != null)
+            {
+                double ago = (now - Store.Time(s.When).AddSeconds(s.Seconds)).TotalMinutes; if (ago > 1 && ago < 45)
+                {
+                    List<double> usual = new List<double>(); for (int i = played.Count - 1; i >= 0 && usual.Count < 5; i--) { Session x = played[i]; if (x != s && x.Id == s.Id && x.Part == s.Part && x.Fps > 0 && x.Seconds >= 900) usual.Add(x.Fps); } double mean = 0; foreach (double x in usual) mean += x / usual.Count; double gap = usual.Count < 2 ? 0 : s.Fps / mean - 1; bool odd = Math.Abs(gap) >= .08, hot = s.Hot > 0;
+                    if (level > 1 || odd || hot) l.Add(new Nudge { Key = "partida " + s.When, Grave = hot, Text = s.Title() + ": " + Ui.Long(s.Seconds) + ", " + s.Fps.ToString("0") + Lang.T(" FPS em média e ") + s.Low.ToString("0") + Lang.T(" no 1% mais lento.") + (odd ? " " + Math.Abs(gap * 100).ToString("0") + (gap < 0 ? Lang.T("% abaixo do seu normal.") : Lang.T("% acima do seu normal.")) : "") + (s.CpuLimit > .6 ? Lang.T(" O processador foi o limite em ") + (s.CpuLimit * 100).ToString("0") + Lang.T("% do tempo.") : s.GpuLimit > .6 ? Lang.T(" A placa foi o limite em ") + (s.GpuLimit * 100).ToString("0") + Lang.T("% do tempo.") : "") + (hot ? Lang.T(" A placa chegou perto da temperatura em que ela se desliga.") : "") });
+                }
+            }
+            foreach (Chore c in chores) if (!c.On && c.Fails >= 3 && c.Last != null && (now - Store.Time(c.Last)).TotalDays < 2) l.Add(new Nudge { Key = "tarefa " + c.Id + c.Last, Grave = true, Text = Lang.T("Parei a tarefa “") + Spot.Short(c.Text, 80) + Lang.T("” depois de ") + c.Fails + Lang.T(" falhas. ") + (string.IsNullOrEmpty(c.Result) ? "" : c.Result.TrimEnd('.') + ". ") + Lang.T("Dá para ligar de novo em Agente, Tarefas.") });
+            if (deed != null && !string.IsNullOrEmpty(deed.Question) && deed.Fresh(now) && (now - Store.Time(deed.Time)).TotalMinutes > 4) l.Add(new Nudge { Key = "parado " + deed.Time, Grave = true, Text = Lang.T("Ainda estou esperando a sua resposta para continuar “") + Spot.Short(Deed.First(deed.Request), 80) + "”: " + Spot.Short(deed.Question, 120) });
+            if (free >= 0 && free < 12) l.Add(new Nudge { Key = "disco " + now.Year + "-" + now.DayOfYear / 7, Grave = true, Text = Lang.T("O disco do Windows está com ") + free.ToString("0.0", Lang.Culture) + Lang.T(" GB livres. Atualização e jogo novo podem falhar por falta de espaço.") });
+            return l;
+        }
+
+        /// Not twice about the same thing, not too often, and not while the user asked for silence. said: "key|time", the oldest first.
+        public static Nudge Pick(List<Nudge> l, List<string> said, Habits h, DateTime now)
+        {
+            if (h.Spark < 1 || h.Mode == "saver" || h.Asleep(now)) return null; int today = 0; DateTime last = DateTime.MinValue; HashSet<string> keys = new HashSet<string>(); foreach (string s in said) { int i = s.LastIndexOf('|'); if (i < 0) continue; DateTime t = Store.Time(s.Substring(i + 1)); keys.Add(s.Substring(0, i)); if (t.Date == now.Date) today++; if (t > last) last = t; }
+            if (today >= (h.Spark > 1 ? 10 : 4) || last != DateTime.MinValue && last <= now && (now - last).TotalMinutes < (h.Spark > 1 ? 15 : 60)) return null; return l.Find(delegate(Nudge n) { return !keys.Contains(n.Key); });
+        }
+        public static void Mark(Diary d, Nudge n, DateTime now) { d.Sparks.Add(n.Key + "|" + Store.Stamp(now)); if (d.Sparks.Count > 60) d.Sparks.RemoveRange(0, d.Sparks.Count - 60); d.Dirty = true; }
+
+        const string Say_ = "Você é o Box Box, um assistente que mora no computador da pessoa e às vezes puxa conversa. Aconteceu algo e você decide se vale interromper.\nfalar: false se é rotina, se ela já sabe pela conversa recente ou se não muda nada para ela.\nmensagem: uma ou duas frases curtas, como um amigo que entende de PC. Diga o que aconteceu e por que importa. Pode terminar com uma pergunta curta. Use só os fatos e os números dados: não invente causa, conselho nem número. Não prometa fazer nada.";
+        /// In the words of the AI of this computer, or as it was measured when there is none. null: it thought about it and it is not worth it.
+        internal static string Say(Nudge n, List<Line> talk, bool local)
+        {
+            if (!local) return n.Text; System.Text.StringBuilder b = new System.Text.StringBuilder(); for (int i = Math.Max(0, talk.Count - 6); i < talk.Count; i++) b.Append(talk[i].Mine ? "Pessoa: " : "Você: ").Append(Spot.Short(talk[i].Text, 160)).Append('\n'); Dictionary<string, object> r; try { r = Ai.Json(Inquiry.Think(Say_ + (Lang.En ? " Write in English." : ""), "Fato medido: " + n.Text + "\n\nConversa recente:\n" + b, "falar:boolean,mensagem:string:300")); } catch (AiError) { return n.Text; }
+            if (!Ai.Yes(r, "falar") && !n.Grave) return null; string s = Ai.Str(r, "mensagem").Trim(); return Faithful(s, n.Text) ? s : n.Text;
+        }
+        /// Every number that it says has to be one of those that were measured.
+        internal static bool Faithful(string s, string fact) { if (s.Length < 12 || s.Length > 320) return false; HashSet<string> known = new HashSet<string>(); foreach (Match m in Regex.Matches(fact, @"\d+(?:[.,:]\d+)*")) known.Add(m.Value); foreach (Match m in Regex.Matches(s, @"\d+(?:[.,:]\d+)*")) if (!known.Contains(m.Value)) return false; return true; }
+    }
+}
