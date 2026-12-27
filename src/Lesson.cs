@@ -43,7 +43,7 @@ namespace BoxBox
         /// The text that a field had when it was left. Which keys were pressed is never known here.
         public void Field(string name, string text)
         {
-            name = Spot.Short(name, 120).TrimEnd('…'); Step l = Last; if (l != null && l.Verb == "clicar" && l.Target == name) lock (steps) steps.RemoveAt(steps.Count - 1); l = Last; if (l != null && l.Verb == "escrever" && l.Target == name) lock (steps) steps.RemoveAt(steps.Count - 1); string why; Spot at = new Spot { Kind = "campo", Name = name }; if (Guard.Judge(new Step("escrever", name, text), at, new Sight(), "", "", null, out why) == Guard.Verdict.No) { Skip("senha, documento ou cartão, que são só seus"); return; } if (text.Length > 1500) { Skip("um texto longo demais"); return; } Add(new Step("escrever", name, text));
+            name = Spot.Short(name, 120).TrimEnd('…'); Step l = Last; if (l != null && l.Verb == "clicar" && l.Target == name) lock (steps) steps.RemoveAt(steps.Count - 1); l = Last; if (l != null && l.Verb == "escrever" && l.Target == name) lock (steps) steps.RemoveAt(steps.Count - 1); string why; Spot at = new Spot { Kind = "campo", Name = name }; if (Guard.Judge(new Step("escrever", name, text), at, new Sight(), "", "", null, out why) == Guard.Verdict.No) { Skip(Lang.T("senha, documento ou cartão, que são só seus")); return; } if (text.Length > 1500) { Skip(Lang.T("um texto longo demais")); return; } Add(new Step("escrever", name, text));
         }
         public void Key(string key) { if (key == "esc" && Last != null && Last.Verb == "tecla" && Last.Target == "esc") return; Add(new Step("tecla", key, null)); }
         /// What was not looked at, told at the end so that nobody thinks it was learned.
@@ -52,7 +52,7 @@ namespace BoxBox
         public void Cut() { lock (steps) if (steps.Count > 0 && steps[steps.Count - 1].Verb == "tecla" && (DateTime.UtcNow - when).TotalSeconds < 1.5) steps.RemoveAt(steps.Count - 1); }
         public List<string> Steps { get { lock (steps) { List<string> l = new List<string>(); int n = steps.Count; while (n > 0 && (steps[n - 1].Verb == "janela" || steps[n - 1].Verb == "abrir" && !steps[n - 1].Target.Contains("/")) && n > 1) n--; for (int i = 0; i < n; i++) l.Add(steps[i].ToString()); return l; } } }
         public string Skipped { get { lock (steps) return skipped.Count == 0 ? null : Talk.List(skipped); } }
-        internal string Say { get { Step l = Last; return l == null ? "Estou vendo. Faça do seu jeito." : l.Verb == "escrever" ? "Anotado: escrever em " + Spot.Short(l.Target, 34) : l.Verb == "tecla" ? "Anotado: tecla " + l.Target : l.Verb == "ponto" ? "Anotado: um clique em algo sem nome" : l.Verb == "abrir" ? "Anotado: abrir " + Spot.Short(l.Target.Replace("https://", "").Replace("www.", ""), 38) : l.Verb == "janela" ? "Anotado: ir para " + Spot.Short(l.Target, 34) : "Anotado: clicar em " + Spot.Short(l.Target, 34); } }
+        internal string Say { get { Step l = Last; return l == null ? Lang.T("Estou vendo. Faça do seu jeito.") : l.Verb == "escrever" ? Lang.T("Anotado: escrever em ") + Spot.Short(l.Target, 34) : l.Verb == "tecla" ? Lang.T("Anotado: tecla ") + l.Target : l.Verb == "ponto" ? Lang.T("Anotado: um clique em algo sem nome") : l.Verb == "abrir" ? Lang.T("Anotado: abrir ") + Spot.Short(l.Target.Replace("https://", "").Replace("www.", ""), 38) : l.Verb == "janela" ? Lang.T("Anotado: ir para ") + Spot.Short(l.Target, 34) : Lang.T("Anotado: clicar em ") + Spot.Short(l.Target, 34); } }
 
         /// "aprende a fechar o caixa", "vou te ensinar", "olha como eu faço". name: how it will be asked for, "" when it was not said.
         public static bool Wanted(string text, out string name)
@@ -103,17 +103,17 @@ namespace BoxBox
             Hands.Glance g = hands.Peek(); if (g == null) { Leave(); return; } if (g.Mine) { Leave(); Drop(); return; } if (g.Shell) { Leave(); Drop(); return; } if (g.Shut != null) { if (!blind) { blind = true; Forget(); lesson.Skip(g.Shut); } Drop(); front = IntPtr.Zero; return; } blind = false;
             if (g.Window != front) { Leave(); front = g.Window; bar = null; address = null; lesson.Window(g.App, g.Title, g.Name); if (g.Browser) { bar = hands.AddressBar(g.Window); address = hands.Value(bar); lesson.Address(address, false); if (hands.Closed(g, address)) { front = IntPtr.Zero; return; } } }
             while (true) { Said s; lock (queue) s = queue.Count == 0 ? null : queue.Dequeue(); if (s == null) break; Do(s, g); }
-            if (bar != null) { string a = hands.Value(bar); if (a != null && a != address && !hands.Focused(bar)) { address = a; if (hands.Closed(g, a)) { lesson.Skip("a página que não é para eu ver"); front = IntPtr.Zero; Forget(); return; } lesson.Address(a, typed); typed = false; } }
-            Spot f = hands.Focus(); if (f == null || f.Kind != "campo" || bar != null && hands.Same(f.Thing, bar)) { Leave(); if (f != null && f.Secret) lesson.Skip("a senha, que é só sua"); return; } if (f.Secret) { Leave(); lesson.Skip("a senha, que é só sua"); return; }
+            if (bar != null) { string a = hands.Value(bar); if (a != null && a != address && !hands.Focused(bar)) { address = a; if (hands.Closed(g, a)) { lesson.Skip(Lang.T("a página que não é para eu ver")); front = IntPtr.Zero; Forget(); return; } lesson.Address(a, typed); typed = false; } }
+            Spot f = hands.Focus(); if (f == null || f.Kind != "campo" || bar != null && hands.Same(f.Thing, bar)) { Leave(); if (f != null && f.Secret) lesson.Skip(Lang.T("a senha, que é só sua")); return; } if (f.Secret) { Leave(); lesson.Skip(Lang.T("a senha, que é só sua")); return; }
             if (focus == null || !hands.Same(f.Thing, focus)) { Leave(); focus = f.Thing; field = f.Name; had = now = f.Value ?? ""; } else now = f.Value ?? "";
         }
         void Drop() { lock (queue) queue.Clear(); }
         void Forget() { focus = null; field = had = now = null; }
         /// The field was left: what it has now is the step.
-        void Leave() { if (focus != null && now != had) { if (string.IsNullOrEmpty(field)) lesson.Skip("um campo sem nome"); else lesson.Field(field, now); } Forget(); }
+        void Leave() { if (focus != null && now != had) { if (string.IsNullOrEmpty(field)) lesson.Skip(Lang.T("um campo sem nome")); else lesson.Field(field, now); } Forget(); }
         void Do(Said s, Hands.Glance g)
         {
-            if (s.What == 3) { if (last != null && last.What == 0 && Math.Abs(s.X - last.X) + Math.Abs(s.Y - last.Y) > 24) lesson.Skip("arrastar, que eu ainda não sei repetir"); return; }
+            if (s.What == 3) { if (last != null && last.What == 0 && Math.Abs(s.X - last.X) + Math.Abs(s.Y - last.Y) > 24) lesson.Skip(Lang.T("arrastar, que eu ainda não sei repetir")); return; }
             if (s.What == 2)
             {
                 if (bar != null && s.Key == "enter" && hands.Focused(bar)) { typed = true; return; } if (focus != null) { string fresh = hands.Value(focus); if (!string.IsNullOrEmpty(fresh)) now = fresh; } bool writes = focus != null; if (s.Key == "tab" || writes && Regex.IsMatch(s.Key, "^(?:delete|ctrl\\+[acvxz])$")) return; if (s.Key == "enter" && writes && now.IndexOf('\n') >= 0) return; Leave(); lesson.Key(s.Key); return;

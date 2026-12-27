@@ -8,21 +8,21 @@ namespace BoxBox
     {
         public readonly string Id, Name, About, More, Glyph; Area(string id, string name, string glyph, string about, string more) { Id = id; Name = name; Glyph = glyph; About = about; More = more; }
         public static readonly Area[] All = {
-            new Area("agent", "Agente", "\uE99A", "Usa programas e sites por você, conversa e ouve", "Atalho Ctrl + Shift + Espaço. Voz e chave de IA são opcionais e ficam desligadas até você ligar."),
-            new Area("games", "Jogos", "\uE7FC", "FPS, biblioteca, benchmark e monitores sobre o jogo", "Reconhece o jogo aberto, guarda as partidas e aplica o modo de jogo."),
-            new Area("pc", "Computador", "\uE7F8", "Temperaturas, energia, ventoinhas e quedas", "Controla o que este computador permitir e guarda o histórico de falhas."),
-            new Area("keys", "Luz do teclado", "\uE765", "Cores e efeitos por zona", "Só funciona no Gigabyte G5 MF e em modelos com o mesmo teclado."),
-            new Area("day", "Dia a dia", "\uE787", "Agenda, compras, gastos, notas e receitas", "Lembretes tocam mesmo com um jogo aberto.") };
+            new Area("agent", Lang.T("Agente"), "\uE99A", Lang.T("Usa programas e sites por você, conversa e ouve"), Lang.T("Atalho Ctrl + Shift + Espaço. Voz e chave de IA são opcionais e ficam desligadas até você ligar.")),
+            new Area("games", Lang.T("Jogos"), "\uE7FC", Lang.T("FPS, biblioteca, benchmark e monitores sobre o jogo"), Lang.T("Reconhece o jogo aberto, guarda as partidas e aplica o modo de jogo.")),
+            new Area("pc", Lang.T("Computador"), "\uE7F8", Lang.T("Temperaturas, energia, ventoinhas e quedas"), Lang.T("Controla o que este computador permitir e guarda o histórico de falhas.")),
+            new Area("keys", Lang.T("Luz do teclado"), "\uE765", Lang.T("Cores e efeitos por zona"), Lang.T("Só funciona no Gigabyte G5 MF e em modelos com o mesmo teclado.")),
+            new Area("day", Lang.T("Dia a dia"), "\uE787", Lang.T("Agenda, compras, gastos, notas e receitas"), Lang.T("Lembretes tocam mesmo com um jogo aberto.")) };
         public static Area Get(string id) { return Array.Find(All, delegate(Area a) { return a.Id == id; }); }
 
         /// A tab at the top, and the pages under it in order: page, name, and the area each one belongs to.
         public sealed class Tab { public string Id, Name, Glyph; public string[][] Pages; public Tab(string id, string name, string glyph, params string[][] pages) { Id = id; Name = name; Glyph = glyph; Pages = pages; } }
         static string[] P(string page, string name, string area) { return new string[] { page, name, area }; }
         public static readonly Tab[] Tabs = {
-            new Tab("agent", "Agente", "\uE99A", P("talk", "Conversa", "agent"), P("tasks", "Tarefas", "agent")),
-            new Tab("games", "Jogos", "\uE7FC", P("now", "Ao vivo", "games"), P("alerts", "Avisos", "games"), P("games", "Biblioteca", "games"), P("free", "Grátis", "games"), P("bench", "Benchmark", "games"), P("hud", "Overlay", "games")),
-            new Tab("pc", "Computador", "\uE7F8", P("now", "Ao vivo", "pc"), P("alerts", "Avisos", "pc"), P("machine", "Desempenho", "pc"), P("advice", "Conselhos", "pc"), P("memory", "Diagnóstico", "pc"), P("keys", "Teclado", "keys")),
-            new Tab("day", "Dia a dia", "\uE787", P("day", "Dia a dia", "day")) };
+            new Tab("agent", Lang.T("Agente"), "\uE99A", P("talk", Lang.T("Conversa"), "agent"), P("tasks", Lang.T("Tarefas"), "agent")),
+            new Tab("games", Lang.T("Jogos"), "\uE7FC", P("now", Lang.T("Ao vivo"), "games"), P("alerts", Lang.T("Avisos"), "games"), P("games", Lang.T("Biblioteca"), "games"), P("free", Lang.T("Grátis"), "games"), P("bench", "Benchmark", "games"), P("hud", "Overlay", "games")),
+            new Tab("pc", Lang.T("Computador"), "\uE7F8", P("now", Lang.T("Ao vivo"), "pc"), P("alerts", Lang.T("Avisos"), "pc"), P("machine", Lang.T("Desempenho"), "pc"), P("advice", Lang.T("Conselhos"), "pc"), P("memory", Lang.T("Diagnóstico"), "pc"), P("keys", Lang.T("Teclado"), "keys")),
+            new Tab("day", Lang.T("Dia a dia"), "\uE787", P("day", Lang.T("Dia a dia"), "day")) };
         /// The pages of a tab that exist with these areas. The live one goes with the games and only shows under the computer without them.
         public static List<string[]> Open(Tab t, Config c, bool keys) { List<string[]> l = new List<string[]>(); foreach (string[] p in t.Pages) if (c.Has(p[2]) && !((p[0] == "now" || p[0] == "alerts") && t.Id == "pc" && c.Has("games")) && (p[0] != "keys" || keys)) l.Add(p); return l; }
         public static Tab Of(string page, Config c, bool keys) { foreach (Tab t in Tabs) if (Open(t, c, keys).Exists(delegate(string[] p) { return p[0] == page; })) return t; return null; }

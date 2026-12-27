@@ -21,7 +21,7 @@ namespace BoxBox
         static readonly string[][] Names =
         {
             new string[] { @"\b(?:valorant|league of legends|teamfight tactics)\b", "Riot Vanguard" }, new string[] { @"\b(?:counter.?strike|cs2|csgo|dota 2|team fortress 2|deadlock|left 4 dead 2|rust)\b", "VAC" }, new string[] { @"\b(?:overwatch|world of warcraft|diablo iv|diablo 4|hearthstone|starcraft|heroes of the storm)\b", "Blizzard" }, new string[] { @"\broblox\b", "Hyperion" }, new string[] { @"\b(?:call of duty|warzone|black ops 6|black ops 7|modern warfare iii)\b", "Ricochet" },
-            new string[] { @"\b(?:fortnite|apex legends|fall guys|rocket league|dead by daylight)\b", "Easy Anti-Cheat" }, new string[] { @"\b(?:pubg|rainbow six|escape from tarkov|destiny 2|arma reforger|gta online)\b", "BattlEye" }, new string[] { @"\b(?:genshin impact|honkai|zenless zone zero)\b", "HoYoverse" }, new string[] { @"\b(?:final fantasy xiv|lost ark|new world|black desert|ragnarok|tibia|perfect world|lineage|throne and liberty|path of exile)\b", "do próprio jogo online" }
+            new string[] { @"\b(?:fortnite|apex legends|fall guys|rocket league|dead by daylight)\b", "Easy Anti-Cheat" }, new string[] { @"\b(?:pubg|rainbow six|escape from tarkov|destiny 2|arma reforger|gta online)\b", "BattlEye" }, new string[] { @"\b(?:genshin impact|honkai|zenless zone zero)\b", "HoYoverse" }, new string[] { @"\b(?:final fantasy xiv|lost ark|new world|black desert|ragnarok|tibia|perfect world|lineage|throne and liberty|path of exile)\b", Lang.T("do próprio jogo online") }
         };
         public sealed class Found { public string Name; /* null: none was found */ public bool Sure; /* the folder could be read */ }
         static readonly Dictionary<string, Found> known = new Dictionary<string, Found>(StringComparer.OrdinalIgnoreCase);
@@ -48,7 +48,7 @@ namespace BoxBox
         /// Why nothing is repeated in this game, or null when it can be.
         public static string Why(string exe, string name)
         {
-            Found f = Of(exe, name); string game = string.IsNullOrEmpty(name) ? "Este jogo" : name; return f.Name != null ? game + " tem anti-cheat (" + f.Name + "). Nele eu só meço por fora e não repito nada, porque isso pode banir a sua conta." : !f.Sure ? "Não consegui abrir a pasta de " + (string.IsNullOrEmpty(name) ? "deste jogo" : name) + " para conferir se ele tem anti-cheat. Sem essa certeza, não repito nada nele." : null;
+            Found f = Of(exe, name); string game = string.IsNullOrEmpty(name) ? Lang.T("Este jogo") : name; return f.Name != null ? game + Lang.T(" tem anti-cheat (") + f.Name + Lang.T("). Nele eu só meço por fora e não repito nada, porque isso pode banir a sua conta.") : !f.Sure ? Lang.T("Não consegui abrir a pasta de ") + (string.IsNullOrEmpty(name) ? Lang.T("deste jogo") : name) + Lang.T(" para conferir se ele tem anti-cheat. Sem essa certeza, não repito nada nele.") : null;
         }
     }
 }

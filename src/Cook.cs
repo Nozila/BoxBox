@@ -35,22 +35,22 @@ namespace BoxBox
             if (Starts(all, "ingrediente*", "quais os ingredientes", "o que vai", "o que leva")) return "needs"; if (Talk.In(f, "comeca comecar inicia iniciar liga ligar marca marcar ativa ativar") && w.Exists(delegate(string x) { return x.StartsWith("timer") || x == "taimer" || x == "tempo" || x == "cronometro"; })) return "timer";
             if (Starts(all, "terminei a receita", "acabou a receita", "fim da receita", "para a receita", "sair da receita", "encerra a receita")) return "end"; if (Talk.In(f, "quanto quanta quantos quantas") && w.Count >= 2) return "much"; if (f == "passo" && w.Count == 2) { if (int.TryParse(w[1], out n)) return n > 0 ? n.ToString(CultureInfo.InvariantCulture) : null; if (Talk.Number(Talk.Read(w[1]), 0, out v, out to) && v > 0 && v < 100) return ((int)v).ToString(CultureInfo.InvariantCulture); } return null;
         }
-        public static string Step(Recipe r, int i) { int s = Recipe.Wait(r.Steps[i]); return "Passo " + (i + 1) + " de " + r.Steps.Count + ". " + r.Steps[i] + (s > 0 ? " Quer um timer de " + Clock.Say(s) + "? Diga \"começa o timer\"." : ""); }
+        public static string Step(Recipe r, int i) { int s = Recipe.Wait(r.Steps[i]); return Lang.T("Passo ") + (i + 1) + Lang.T(" de ") + r.Steps.Count + ". " + r.Steps[i] + (s > 0 ? Lang.T(" Quer um timer de ") + Clock.Say(s) + Lang.T("? Diga \"começa o timer\".") : ""); }
         public static Recipe Now(Diary d) { return d.Stove == null ? null : d.Recipes.Find(delegate(Recipe r) { return r.Title == d.Stove.Title; }); }
         public static Recipe Find(Diary d, string name) { List<int> f = Recall.Find(name, d.Recipes.ConvertAll(delegate(Recipe r) { return r.Title; })); return f.Count > 0 ? d.Recipes[f[0]] : d.Recipes.Find(delegate(Recipe r) { return Talk.Plain(r.Title) == Talk.Plain(name); }); }
-        public static string Start(Diary d, Recipe r, DateTime now) { Stove s = new Stove(); s.Title = r.Title; s.Time = Store.Stamp(now); d.Stove = s; d.Dirty = true; return "Vamos de " + Talk.Lower(r.Title) + ". " + (r.Steps.Count == 1 ? "1 passo" : r.Steps.Count + " passos") + ". Diga \"ingredientes\" para ouvir a lista ou \"próximo\" para seguir.\n" + Step(r, 0); }
+        public static string Start(Diary d, Recipe r, DateTime now) { Stove s = new Stove(); s.Title = r.Title; s.Time = Store.Stamp(now); d.Stove = s; d.Dirty = true; return Lang.T("Vamos de ") + Talk.Lower(r.Title) + ". " + (r.Steps.Count == 1 ? Lang.T("1 passo") : r.Steps.Count + Lang.T(" passos")) + Lang.T(". Diga \"ingredientes\" para ouvir a lista ou \"próximo\" para seguir.\n") + Step(r, 0); }
         /// Carries out one command of the recipe that is open.
         public static string Do(Diary d, string command, string text, DateTime now)
         {
-            Recipe r = Now(d); if (r == null) { d.Stove = null; d.Dirty = true; return "Essa receita foi apagada."; } Stove s = d.Stove; s.Time = Store.Stamp(now); s.Step = Math.Max(0, Math.Min(r.Steps.Count - 1, s.Step)); d.Dirty = true; int n;
+            Recipe r = Now(d); if (r == null) { d.Stove = null; d.Dirty = true; return Lang.T("Essa receita foi apagada."); } Stove s = d.Stove; s.Time = Store.Stamp(now); s.Step = Math.Max(0, Math.Min(r.Steps.Count - 1, s.Step)); d.Dirty = true; int n;
             switch (command)
             {
-                case "next": if (s.Step + 1 >= r.Steps.Count) return "Esse era o último passo. Diga \"terminei a receita\" para encerrar."; s.Step++; return Step(r, s.Step); case "back": if (s.Step > 0) s.Step--; return Step(r, s.Step); case "repeat": return Step(r, s.Step);
-                case "needs": return r.Needs.Count == 0 ? "Esta receita não tem lista de ingredientes." : "Vai " + Talk.List(r.Needs.ConvertAll<string>(Talk.Lower)) + "."; case "much": List<string> a = r.About(text); return a.Count == 0 ? "Não achei isso nos ingredientes." : Talk.Upper(Talk.List(a.ConvertAll<string>(Talk.Lower))) + ".";
-                case "timer": int w = Recipe.Wait(r.Steps[s.Step]); if (w == 0) return "Este passo não fala em tempo. Diga, por exemplo: timer de 10 minutos."; d.Ring("timer", r.Title + ", passo " + (s.Step + 1), now.AddSeconds(w)); return "Timer de " + Clock.Say(w) + " correndo. Toca às " + now.AddSeconds(w).ToString("H:mm") + ".";
-                case "end": d.Stove = null; return "Receita encerrada. Bom apetite!";
+                case "next": if (s.Step + 1 >= r.Steps.Count) return Lang.T("Esse era o último passo. Diga \"terminei a receita\" para encerrar."); s.Step++; return Step(r, s.Step); case "back": if (s.Step > 0) s.Step--; return Step(r, s.Step); case "repeat": return Step(r, s.Step);
+                case "needs": return r.Needs.Count == 0 ? Lang.T("Esta receita não tem lista de ingredientes.") : Lang.T("Vai ") + Talk.List(r.Needs.ConvertAll<string>(Talk.Lower)) + "."; case "much": List<string> a = r.About(text); return a.Count == 0 ? Lang.T("Não achei isso nos ingredientes.") : Talk.Upper(Talk.List(a.ConvertAll<string>(Talk.Lower))) + ".";
+                case "timer": int w = Recipe.Wait(r.Steps[s.Step]); if (w == 0) return Lang.T("Este passo não fala em tempo. Diga, por exemplo: timer de 10 minutos."); d.Ring("timer", r.Title + Lang.T(", passo ") + (s.Step + 1), now.AddSeconds(w)); return Lang.T("Timer de ") + Clock.Say(w) + Lang.T(" correndo. Toca às ") + now.AddSeconds(w).ToString("H:mm") + ".";
+                case "end": d.Stove = null; return Lang.T("Receita encerrada. Bom apetite!");
             }
-            if (!int.TryParse(command, out n)) return null; if (n > r.Steps.Count) return "A receita vai até o passo " + r.Steps.Count + "."; s.Step = n - 1; return Step(r, s.Step);
+            if (!int.TryParse(command, out n)) return null; if (n > r.Steps.Count) return Lang.T("A receita vai até o passo ") + r.Steps.Count + "."; s.Step = n - 1; return Step(r, s.Step);
         }
         public static void Save(Diary d, Recipe r, DateTime now) { d.Recipes.RemoveAll(delegate(Recipe x) { return Talk.Plain(x.Title) == Talk.Plain(r.Title); }); r.Time = Store.Stamp(now); d.Recipes.Add(r); if (d.Recipes.Count > 200) d.Recipes.RemoveAt(0); d.Dirty = true; }
 
@@ -63,7 +63,7 @@ namespace BoxBox
                 string line = raw.Trim(); if (line == "") continue; string n = Talk.Plain(line).Trim(' ', ':', '-', '–', '•', '*', '#'); if (Starts(n, "ingrediente*")) { part = 1; continue; } if (Starts(n, "modo de preparo*", "preparo*", "modo de fazer*", "como fazer*", "instruc*", "passo a passo*")) { part = 2; continue; }
                 string item = Page.Clean(Regex.Replace(line.TrimStart(' ', '-', '–', '•', '*', '·', '#'), @"^(?:passo\s*)?\d{1,2}\s*[.)\-:º°]\s+", "", RegexOptions.IgnoreCase)); if (item == "") continue; if (part == 0) { if (r.Title == null) r.Title = item; } else if (part == 1) r.Needs.Add(item); else r.Steps.AddRange(Split(item));
             }
-            if (r.Needs.Count == 0 || r.Steps.Count == 0) return null; r.Title = Short(r.Title ?? "Receita"); return r;
+            if (r.Needs.Count == 0 || r.Steps.Count == 0) return null; r.Title = Short(r.Title ?? Lang.T("Receita")); return r;
         }
         static string Short(string s) { return s.Length > 80 ? s.Substring(0, 80).TrimEnd() + "…" : s; }
         /// A long paragraph becomes steps of one or two sentences.
@@ -88,7 +88,7 @@ namespace BoxBox
         }
         static Recipe Build(Dictionary<string, object> d)
         {
-            Recipe r = new Recipe(); object v; r.Title = Short(Page.Clean(d.TryGetValue("name", out v) ? v as string : null)); if (r.Title == "") r.Title = "Receita"; if (d.TryGetValue("recipeIngredient", out v) || d.TryGetValue("ingredients", out v)) foreach (object x in v as object[] ?? new object[] { v }) { string n = Page.Clean(x as string); if (n != "") r.Needs.Add(n); }
+            Recipe r = new Recipe(); object v; r.Title = Short(Page.Clean(d.TryGetValue("name", out v) ? v as string : null)); if (r.Title == "") r.Title = Lang.T("Receita"); if (d.TryGetValue("recipeIngredient", out v) || d.TryGetValue("ingredients", out v)) foreach (object x in v as object[] ?? new object[] { v }) { string n = Page.Clean(x as string); if (n != "") r.Needs.Add(n); }
             if (d.TryGetValue("recipeInstructions", out v)) Gather(v, r.Steps, 0); r.Steps.RemoveAll(delegate(string s) { return s.Length < 4; }); if (r.Steps.Count == 0) return null; if (d.TryGetValue("recipeYield", out v)) { object[] l = v as object[]; if (l != null) v = l.Length > 0 ? l[0] : null; r.Serves = v == null ? null : Page.Clean(Convert.ToString(v, CultureInfo.InvariantCulture)); } return r;
         }
     }

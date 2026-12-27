@@ -17,7 +17,7 @@ namespace BoxBox
         const int Side = 30; readonly Timer look = new Timer(); bool visible, holding, disposed; Point from, at; Size panel; Rectangle area; int gap; float k = 1; int spotX, spotY; string drawn;
         /// Called while it is dragged, with the place in percent, and once more when it is let go.
         public Action<int, int, bool> Moved; public bool Holding { get { return holding; } }
-        public Grip() { CreateParams p = new CreateParams(); p.Caption = "Box Box, mover o painel"; p.Style = unchecked((int)0x80000000); p.ExStyle = Styles; CreateHandle(p); look.Interval = 250; look.Tick += delegate { Look(); }; }
+        public Grip() { CreateParams p = new CreateParams(); p.Caption = Lang.T("Box Box, mover o painel"); p.Style = unchecked((int)0x80000000); p.ExStyle = Styles; CreateHandle(p); look.Interval = 250; look.Tick += delegate { Look(); }; }
         /// Where the panel is now. Empty size: there is no panel, so there is nothing to move.
         public void Follow(Rectangle where, Rectangle inside, int edge, float scale, uint accent)
         {

@@ -23,12 +23,12 @@ namespace BoxBox
         Palette(string id, string name, string dark, string light) { Id = id; Name = name; Dark = new Skin(dark); Light = new Skin(light); }
         public static readonly Palette[] All =
         {
-            new Palette("amarelo", "Amarelo", "FFD500 F2C600 6B5A00 34373E 24262B FFFFFF F1F2F4 FFD500 FFD500 BC9900 8F86E8 FFB59E FF93A5 0F1012 191B1F B39500 4A4D55 2FBF86", "FFD500 F2C200 D9C98A 1F2125 101114 FFFFFF F1F2F4 FFD500 17181B 8F6F00 5E54C8 9A3F22 B3264A F4F4F1 FFFFFF F5E08A E4E4DF 0A7A52"),
-            new Palette("lima", "Lima", "E2FF5C A9CC22 55661A 23271A 0C0E08 F7FFD0 D8F75A FFD166 D7F455 86A91A 8F86E8 FFC266 FF93A5 0E0F0C 181A15 7F9A1E 3F5A2C", "86A61A 566D00 C6DA7C 23271A 0C0E08 F7FFD0 D8F75A FFD166 4F6400 5F7A00 5E54C8 7A5A00 B3264A F4F5EF FFFFFF DDEBA8 E4EBD6"),
-            new Palette("gelo", "Gelo", "F4F8FA B9C8D1 6E828E 22282D 0B0E10 F2FBFF A9DDF3 FFD166 CFE8F4 3A9EC6 BE8A44 F0CF7A FF93A5 0D1012 171B1E 8FB4C4 4C6A7A", "39444C 1D2429 8D9DA7 2A3036 101316 F2FBFF A9DDF3 FFD166 1F6C8C 1E7FA6 96651C 7A5A00 B3264A F1F4F6 FFFFFF C9DDE6 DCE6EC"),
-            new Palette("menta", "Menta", "86F2CC 35B78E 1D6A54 1B2623 0A100E D9FFF0 7CEBC2 FFD166 7FE8C4 2FAE85 A07CDD F0CF7A FF93A5 0C1211 151D1B 2FA37F 1C5C6B", "2CB98E 0C8460 8FD8C0 1B2623 0A100E D9FFF0 7CEBC2 FFD166 0A7558 0E8A66 7A55C7 7A5A00 B3264A EFF5F3 FFFFFF BFE8DA D5EAF0"),
-            new Palette("lilas", "Lilás", "CFC4FF 8F7AF2 4B3E93 25213A 0D0B16 F4F0FF C0B2FF FFD166 C6BAFF 9B86F0 2FA8A0 F0CF7A FF93A5 100F17 1A1823 7A64E0 B05FA8", "8E78F0 5B45C4 C3B8F5 25213A 0D0B16 F4F0FF C0B2FF FFD166 5B45C4 6A4FD0 00876F 7A5A00 B3264A F4F3F8 FFFFFF D9D2FA F0D8EC"),
-            new Palette("champanhe", "Champanhe", "F3E2BC C2A263 6F5C36 2B2720 100E0A FFF6DF F0D79C FF9E8A EBD7A9 B98E3A 5E93D6 FFB59E FF93A5 11100E 1C1A17 A88B52 5A5446", "A98744 6F5317 D8C69C 2B2720 100E0A FFF6DF F0D79C FF9E8A 73540F 94691A 3A6EAE 9A3F22 B3264A F6F4EF FFFFFF EBDDBB E6E2D8")
+            new Palette("amarelo", Lang.T("Amarelo"), "FFD500 F2C600 6B5A00 34373E 24262B FFFFFF F1F2F4 FFD500 FFD500 BC9900 8F86E8 FFB59E FF93A5 0F1012 191B1F B39500 4A4D55 2FBF86", "FFD500 F2C200 D9C98A 1F2125 101114 FFFFFF F1F2F4 FFD500 17181B 8F6F00 5E54C8 9A3F22 B3264A F4F4F1 FFFFFF F5E08A E4E4DF 0A7A52"),
+            new Palette("lima", Lang.T("Lima"), "E2FF5C A9CC22 55661A 23271A 0C0E08 F7FFD0 D8F75A FFD166 D7F455 86A91A 8F86E8 FFC266 FF93A5 0E0F0C 181A15 7F9A1E 3F5A2C", "86A61A 566D00 C6DA7C 23271A 0C0E08 F7FFD0 D8F75A FFD166 4F6400 5F7A00 5E54C8 7A5A00 B3264A F4F5EF FFFFFF DDEBA8 E4EBD6"),
+            new Palette("gelo", Lang.T("Gelo"), "F4F8FA B9C8D1 6E828E 22282D 0B0E10 F2FBFF A9DDF3 FFD166 CFE8F4 3A9EC6 BE8A44 F0CF7A FF93A5 0D1012 171B1E 8FB4C4 4C6A7A", "39444C 1D2429 8D9DA7 2A3036 101316 F2FBFF A9DDF3 FFD166 1F6C8C 1E7FA6 96651C 7A5A00 B3264A F1F4F6 FFFFFF C9DDE6 DCE6EC"),
+            new Palette("menta", Lang.T("Menta"), "86F2CC 35B78E 1D6A54 1B2623 0A100E D9FFF0 7CEBC2 FFD166 7FE8C4 2FAE85 A07CDD F0CF7A FF93A5 0C1211 151D1B 2FA37F 1C5C6B", "2CB98E 0C8460 8FD8C0 1B2623 0A100E D9FFF0 7CEBC2 FFD166 0A7558 0E8A66 7A55C7 7A5A00 B3264A EFF5F3 FFFFFF BFE8DA D5EAF0"),
+            new Palette("lilas", Lang.T("Lilás"), "CFC4FF 8F7AF2 4B3E93 25213A 0D0B16 F4F0FF C0B2FF FFD166 C6BAFF 9B86F0 2FA8A0 F0CF7A FF93A5 100F17 1A1823 7A64E0 B05FA8", "8E78F0 5B45C4 C3B8F5 25213A 0D0B16 F4F0FF C0B2FF FFD166 5B45C4 6A4FD0 00876F 7A5A00 B3264A F4F3F8 FFFFFF D9D2FA F0D8EC"),
+            new Palette("champanhe", Lang.T("Champanhe"), "F3E2BC C2A263 6F5C36 2B2720 100E0A FFF6DF F0D79C FF9E8A EBD7A9 B98E3A 5E93D6 FFB59E FF93A5 11100E 1C1A17 A88B52 5A5446", "A98744 6F5317 D8C69C 2B2720 100E0A FFF6DF F0D79C FF9E8A 73540F 94691A 3A6EAE 9A3F22 B3264A F6F4EF FFFFFF EBDDBB E6E2D8")
         };
         public static Palette Get(string id) { foreach (Palette p in All) if (p.Id == id) return p; return All[0]; }
         public Skin For(bool dark) { return dark ? Dark : Light; }
@@ -66,7 +66,7 @@ namespace BoxBox
         /// The mark: a tyre seen from the front, with one band on each side like in the picture of a compound, and the eyes where the letter would be.
         static Form Tyre(double mid, double half)
         {
-            Form f = new Form(); f.Id = "pneu"; f.Name = "Pneu"; f.Turn = "wheel"; f.Back.Add(new Piece('h', Tread(0))); const double reach = 58 * Math.PI / 180;
+            Form f = new Form(); f.Id = "pneu"; f.Name = Lang.T("Pneu"); f.Turn = "wheel"; f.Back.Add(new Piece('h', Tread(0))); const double reach = 58 * Math.PI / 180;
             foreach (double at in new double[] { 0, Math.PI }) { List<double> p = new List<double>(); for (int i = 0; i <= 48; i++) { double a = at - reach + 2 * reach * i / 48; p.Add((mid + half) * Math.Cos(a)); p.Add((mid + half) * Math.Sin(a)); } for (int i = 48; i >= 0; i--) { double a = at - reach + 2 * reach * i / 48; p.Add((mid - half) * Math.Cos(a)); p.Add((mid - half) * Math.Sin(a)); } f.Front.Add(new Piece('a', p.ToArray())); }
             f.EyeWide = 66; f.EyeHigh = 130; f.Apart = 68; f.EyeTop = 2; return f;
         }
@@ -79,7 +79,7 @@ namespace BoxBox
         /// An open ring that is also the letter C. The opening turns to whoever it is looking at.
         static Form Arc(double mid, double half, double core)
         {
-            Form f = new Form(); f.Id = "arco"; f.Name = "Arco"; f.Turn = "gaze"; const double open = 40 * Math.PI / 180; List<double> p = new List<double>(); int n = 120;
+            Form f = new Form(); f.Id = "arco"; f.Name = Lang.T("Arco"); f.Turn = "gaze"; const double open = 40 * Math.PI / 180; List<double> p = new List<double>(); int n = 120;
             for (int i = 0; i <= n; i++) { double a = open + (2 * Math.PI - 2 * open) * i / n; p.Add((mid + half) * Math.Cos(a)); p.Add((mid + half) * Math.Sin(a)); }
             for (int i = 1; i < 20; i++) { double a = -open, b = Math.PI * i / 20; p.Add(mid * Math.Cos(a) + half * Math.Cos(a + b)); p.Add(mid * Math.Sin(a) + half * Math.Sin(a + b)); }
             for (int i = n; i >= 0; i--) { double a = open + (2 * Math.PI - 2 * open) * i / n; p.Add((mid - half) * Math.Cos(a)); p.Add((mid - half) * Math.Sin(a)); }
@@ -89,13 +89,13 @@ namespace BoxBox
         /// Growth rings around the heart of a trunk.
         static Form Rings()
         {
-            Form f = new Form(); f.Id = "aneis"; f.Name = "Anéis"; f.Turn = "fan"; Func<double, double, double, double, double[]> wood = delegate(double r, double w, double from, double off) { return Points(144, delegate(double t) { double a = t * 2 * Math.PI, q = r * (1 + w * Math.Sin(3 * a + from) + w * .7 * Math.Sin(5 * a - from)); return new double[] { off + q * Math.Cos(a), -off * .6 + q * Math.Sin(a) }; }); };
+            Form f = new Form(); f.Id = "aneis"; f.Name = Lang.T("Anéis"); f.Turn = "fan"; Func<double, double, double, double, double[]> wood = delegate(double r, double w, double from, double off) { return Points(144, delegate(double t) { double a = t * 2 * Math.PI, q = r * (1 + w * Math.Sin(3 * a + from) + w * .7 * Math.Sin(5 * a - from)); return new double[] { off + q * Math.Cos(a), -off * .6 + q * Math.Sin(a) }; }); };
             f.Back.Add(new Piece('b', Hollow(wood(240, .02, .4, 0), wood(212, .024, .9, -4)))); f.Back.Add(new Piece('a', Hollow(wood(194, .02, 1.5, -4), wood(158, .012, 2, -2)))); f.Core.Add(new Piece('h', Circle(0, 0, 146))); f.Apart = 52; f.EyeWide = 46; f.EyeHigh = 108; return f;
         }
         /// The shutter of a lens, which is also a turbine.
         static Form Iris()
         {
-            Form f = new Form(); f.Id = "iris"; f.Name = "Íris"; f.Turn = "fan"; f.Back.Add(new Piece('h', Circle(0, 0, 250))); const int n = 6; const double r = 158, big = 250, gap = 5; Func<int, double[]> corner = delegate(int i) { double a = (60 * i - 90) * Math.PI / 180; return new double[] { r * Math.Cos(a), r * Math.Sin(a) }; };
+            Form f = new Form(); f.Id = "iris"; f.Name = Lang.T("Íris"); f.Turn = "fan"; f.Back.Add(new Piece('h', Circle(0, 0, 250))); const int n = 6; const double r = 158, big = 250, gap = 5; Func<int, double[]> corner = delegate(int i) { double a = (60 * i - 90) * Math.PI / 180; return new double[] { r * Math.Cos(a), r * Math.Sin(a) }; };
             Func<int, double> meets = delegate(int i) { double[] p = corner(i), q = corner(i + 1); double dx = q[0] - p[0], dy = q[1] - p[1], len = Math.Sqrt(dx * dx + dy * dy); dx /= len; dy /= len; double along = p[0] * dx + p[1] * dy, t = -along + Math.Sqrt(along * along - (r * r - big * big)); return Math.Atan2(p[1] + t * dy, p[0] + t * dx); };
             for (int i = 0; i < n; i++)
             {
@@ -111,10 +111,10 @@ namespace BoxBox
             Form f = new Form(); f.Id = "visor"; f.Name = "Visor"; f.Back.Add(new Piece('b', Soft(252, 74, 6, 4))); f.Back.Add(new Piece('a', Soft(222, 214, 0, 3.4))); f.Core.Add(new Piece('h', Soft(176, 118, 6, 3))); f.Apart = 72; f.EyeTop = 8; f.EyeWide = 52; f.EyeHigh = 112; return f;
         }
         /// One soft drop, with no parts at all.
-        static Form Drop() { Form f = new Form(); f.Id = "gota"; f.Name = "Gota"; f.Turn = "melt"; f.DarkEyes = true; f.Back.Add(new Piece('a', Melt(0))); f.Apart = 62; f.EyeWide = 54; f.EyeHigh = 126; return f; }
+        static Form Drop() { Form f = new Form(); f.Id = "gota"; f.Name = Lang.T("Gota"); f.Turn = "melt"; f.DarkEyes = true; f.Back.Add(new Piece('a', Melt(0))); f.Apart = 62; f.EyeWide = 54; f.EyeHigh = 126; return f; }
         public static double[] Melt(double t) { return Points(96, delegate(double u) { double a = u * 2 * Math.PI, r = 220 * (1 + .050 * Math.Sin(2 * a + .8 + t * .9) + .030 * Math.Sin(3 * a - .5 - t * .7) + .018 * Math.Sin(5 * a + t * 1.3)); return new double[] { r * Math.Cos(a), r * Math.Sin(a) }; }); }
         /// Six bars of sound tied by four bridges, with the eyes inside the two tallest.
-        static Form Wave() { Form f = new Form(); f.Id = "onda"; f.Name = "Onda"; f.Turn = "wave"; f.DarkEyes = true; f.Apart = 46; f.EyeWide = 30; f.EyeHigh = 88; f.Roam = .3; foreach (double[] p in Waves(0, 0)) f.Back.Add(new Piece('a', p)); return f; }
+        static Form Wave() { Form f = new Form(); f.Id = "onda"; f.Name = Lang.T("Onda"); f.Turn = "wave"; f.DarkEyes = true; f.Apart = 46; f.EyeWide = 30; f.EyeHigh = 88; f.Roam = .3; foreach (double[] p in Waves(0, 0)) f.Back.Add(new Piece('a', p)); return f; }
         /// The bars at a moment in time. loud: 0 is still, 1 is as loud as it gets; the bars never let go of the bridges.
         public static List<double[]> Waves(double t, double loud)
         {
@@ -128,7 +128,7 @@ namespace BoxBox
         /// A small planet with its ring and a moon.
         static Form Orbit()
         {
-            Form f = new Form(); f.Id = "orbita"; f.Name = "Órbita"; f.Turn = "orbit"; Func<double, double, double[]> half = delegate(double from, double to) { List<double> p = new List<double>(); for (int i = 0; i <= 60; i++) p.AddRange(OnOrbit(from + (to - from) * i / 60, 1.075)); for (int i = 60; i >= 0; i--) p.AddRange(OnOrbit(from + (to - from) * i / 60, .955)); return p.ToArray(); };
+            Form f = new Form(); f.Id = "orbita"; f.Name = Lang.T("Órbita"); f.Turn = "orbit"; Func<double, double, double[]> half = delegate(double from, double to) { List<double> p = new List<double>(); for (int i = 0; i <= 60; i++) p.AddRange(OnOrbit(from + (to - from) * i / 60, 1.075)); for (int i = 60; i >= 0; i--) p.AddRange(OnOrbit(from + (to - from) * i / 60, .955)); return p.ToArray(); };
             f.Back.Add(new Piece('b', half(Math.PI, 2 * Math.PI))); f.Core.Add(new Piece('a', Circle(0, 0, 164))); f.Front.Add(new Piece('b', half(0, Math.PI))); f.DarkEyes = true; f.EyeTop = -34; f.Apart = 50; f.EyeWide = 44; f.EyeHigh = 96; return f;
         }
         public static double[] OnOrbit(double a, double k) { double x = OrbitWide * k * Math.Cos(a), y = OrbitHigh * (1 + (k - 1) * 3) * Math.Sin(a), t = Tilt * Math.PI / 180; return new double[] { x * Math.Cos(t) - y * Math.Sin(t), 18 + x * Math.Sin(t) + y * Math.Cos(t) }; }

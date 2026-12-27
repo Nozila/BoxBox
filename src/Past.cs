@@ -50,11 +50,11 @@ namespace BoxBox
         internal static string Cut(string s, int n) { s = Regex.Replace(s ?? "", @"\s+", " ").Trim(); return s.Length <= n ? s : s.Substring(0, n).TrimEnd() + "…"; }
         public static string Tell(List<Exchange> l, DateTime now)
         {
-            if (l.Count == 0) return "Não achei nada sobre isso nas nossas conversas."; string s = l.Count == 1 ? "Achei uma conversa:" : "Achei " + l.Count + " conversas:"; foreach (Exchange e in l) s += "\n• " + (e.At == DateTime.MinValue ? "" : Talk.Upper(Clock.When(e.At, now)) + (e.At.Year != now.Year ? " de " + e.At.Year : "") + ": ") + (e.Mine == "" ? "" : "“" + Cut(e.Mine, 90) + "” ") + Cut(e.Reply, 160); return s;
+            if (l.Count == 0) return Lang.T("Não achei nada sobre isso nas nossas conversas."); string s = l.Count == 1 ? Lang.T("Achei uma conversa:") : Lang.T("Achei ") + l.Count + Lang.T(" conversas:"); foreach (Exchange e in l) s += "\n• " + (e.At == DateTime.MinValue ? "" : Talk.Upper(Clock.When(e.At, now)) + (e.At.Year != now.Year ? Lang.T(" de ") + e.At.Year : "") + ": ") + (e.Mine == "" ? "" : "“" + Cut(e.Mine, 90) + "” ") + Cut(e.Reply, 160); return s;
         }
         public static Reply Answer(string text, Diary d, Around a)
         {
-            string about = About(text); if (about == null) return null; List<Line> open = new List<Line>(d.Talk); string folder = a.Read == null ? null : Folder; Reply r = new Reply("Procurando…"); r.Mood = Mood.Thinking; r.Later = delegate { return Tell(Find(about, Load(folder), open, 0, a.Now, 4), a.Now); }; return r;
+            string about = About(text); if (about == null) return null; List<Line> open = new List<Line>(d.Talk); string folder = a.Read == null ? null : Folder; Reply r = new Reply(Lang.T("Procurando…")); r.Mood = Mood.Thinking; r.Later = delegate { return Tell(Find(about, Load(folder), open, 0, a.Now, 4), a.Now); }; return r;
         }
     }
 }

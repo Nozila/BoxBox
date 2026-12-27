@@ -23,17 +23,17 @@ namespace BoxBox
         /// null when everything is here; otherwise what went wrong. The list of the library has the fingerprint of each one of its parts, and what does not match is refused by npm.
         internal static string Get(Action<string> step, Func<bool> stop)
         {
-            if (Ready) return null; string bad; int last = -1; Parcel n = Node; if (!n.Here) { step("Baixando o Node.js, de nodejs.org…"); bad = n.Fetch(delegate(double d) { int p = (int)(d * 20) * 5; if (p != last) { last = p; step("Baixando o Node.js, de nodejs.org: " + p + "%"); } }, stop); if (bad != null) return bad; }
-            step("Baixando a biblioteca do WhatsApp, de npmjs.org…"); try
+            if (Ready) return null; string bad; int last = -1; Parcel n = Node; if (!n.Here) { step(Lang.T("Baixando o Node.js, de nodejs.org…")); bad = n.Fetch(delegate(double d) { int p = (int)(d * 20) * 5; if (p != last) { last = p; step(Lang.T("Baixando o Node.js, de nodejs.org: ") + p + "%"); } }, stop); if (bad != null) return bad; }
+            step(Lang.T("Baixando a biblioteca do WhatsApp, de npmjs.org…")); try
             {
                 if (Directory.Exists(Lib)) Directory.Delete(Lib, true); Directory.CreateDirectory(Lib); foreach (string f in new string[] { "package.json", "package-lock.json" }) File.WriteAllBytes(Path.Combine(Lib, f), Piece(f)); string cache = Path.Combine(Home, "npm"), none = Path.Combine(Lib, "nada");
                 using (Leash leash = new Leash()) using (Process p = Start("\"" + Path.Combine(Home, "node", "node_modules", "npm", "bin", "npm-cli.js") + "\" ci --ignore-scripts --omit=dev --omit=optional --omit=peer --no-audit --no-fund --no-update-notifier --registry=https://registry.npmjs.org/ --userconfig=\"" + none + "\" --globalconfig=\"" + none + "-geral\" --cache=\"" + cache + "\"", leash))
                 {
-                    p.StandardInput.Close(); p.OutputDataReceived += delegate { }; p.BeginOutputReadLine(); Stopwatch t = Stopwatch.StartNew(); while (!p.WaitForExit(200)) if (stop() || t.Elapsed.TotalMinutes > 5) return stop() ? "Cancelado." : "A biblioteca demorou demais para baixar. Veja a internet e tente de novo."; if (p.ExitCode != 0) return "Não consegui baixar a biblioteca do WhatsApp. Veja a internet e tente de novo.";
+                    p.StandardInput.Close(); p.OutputDataReceived += delegate { }; p.BeginOutputReadLine(); Stopwatch t = Stopwatch.StartNew(); while (!p.WaitForExit(200)) if (stop() || t.Elapsed.TotalMinutes > 5) return stop() ? Lang.T("Cancelado.") : Lang.T("A biblioteca demorou demais para baixar. Veja a internet e tente de novo."); if (p.ExitCode != 0) return Lang.T("Não consegui baixar a biblioteca do WhatsApp. Veja a internet e tente de novo.");
                 }
-                try { Directory.Delete(cache, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } if (!File.Exists(Path.Combine(Lib, "node_modules", "baileys", "package.json"))) return "A biblioteca do WhatsApp veio incompleta. Tente de novo."; File.WriteAllText(Path.Combine(Lib, "pronto.txt"), Lock); return null;
+                try { Directory.Delete(cache, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } if (!File.Exists(Path.Combine(Lib, "node_modules", "baileys", "package.json"))) return Lang.T("A biblioteca do WhatsApp veio incompleta. Tente de novo."); File.WriteAllText(Path.Combine(Lib, "pronto.txt"), Lock); return null;
             }
-            catch (IOException e) { return "Não consegui gravar: " + e.Message; } catch (UnauthorizedAccessException) { return "O Windows não deixou gravar na pasta do Box Box."; } catch (System.ComponentModel.Win32Exception e) { return "O Windows não deixou abrir o Node.js: " + e.Message; }
+            catch (IOException e) { return Lang.T("Não consegui gravar: ") + e.Message; } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou gravar na pasta do Box Box."); } catch (System.ComponentModel.Win32Exception e) { return Lang.T("O Windows não deixou abrir o Node.js: ") + e.Message; }
         }
         static Process Start(string args, Leash leash)
         {
@@ -55,26 +55,26 @@ namespace BoxBox
     sealed class Whats_ : Courier
     {
         readonly Leash leash = new Leash(); readonly Dictionary<int, object> got = new Dictionary<int, object>(); readonly object turn = new object(); Ends p; int next; volatile bool open; DateTime told = DateTime.MinValue; public Whats_(Phone p, Mail m) : base(p, m) { }
-        public override void Check() { } internal override string Welcome(string who) { return "Pronto. Este é o seu Box Box, na sua conversa com você mesmo. O que você escrever aqui chega a mim: peça um lembrete, pergunte como está a placa de vídeo ou o que tem para hoje. Não leio nenhuma outra conversa. O WhatsApp não costuma tocar para estas mensagens; para avisos, prefira o painel, o Telegram ou o ntfy."; }
-        void Tell(object o) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(o) + "\n"); lock (turn) { if (p == null) throw new PhoneError(0, "Sem conexão com o WhatsApp. Continuo tentando.", 0, false); try { p.To.Write(b, 0, b.Length); p.To.Flush(); } catch (IOException) { throw new PhoneError(0, "Sem conexão com o WhatsApp. Continuo tentando.", 0, false); } catch (InvalidOperationException) { throw new PhoneError(0, "Sem conexão com o WhatsApp. Continuo tentando.", 0, false); } } }
+        public override void Check() { } internal override string Welcome(string who) { return Lang.T("Pronto. Este é o seu Box Box, na sua conversa com você mesmo. O que você escrever aqui chega a mim: peça um lembrete, pergunte como está a placa de vídeo ou o que tem para hoje. Não leio nenhuma outra conversa. O WhatsApp não costuma tocar para estas mensagens; para avisos, prefira o painel, o Telegram ou o ntfy."); }
+        void Tell(object o) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(o) + "\n"); lock (turn) { if (p == null) throw new PhoneError(0, Lang.T("Sem conexão com o WhatsApp. Continuo tentando."), 0, false); try { p.To.Write(b, 0, b.Length); p.To.Flush(); } catch (IOException) { throw new PhoneError(0, Lang.T("Sem conexão com o WhatsApp. Continuo tentando."), 0, false); } catch (InvalidOperationException) { throw new PhoneError(0, Lang.T("Sem conexão com o WhatsApp. Continuo tentando."), 0, false); } } }
         void Step(string s) { Phones.Set(P.Id, delegate(Phone x) { if (x.Token == P.Token) { x.Step = s; x.Show = null; } }); }
         bool Wanted { get { Phone x = Phones.Box.Now.Get(P.Id); return x != null && x.Token == P.Token && (x.Paired || x.Waits(DateTime.Now)); } }
         protected override void Run()
         {
-            if (!Wanted) { Off.Set(); return; } if (!Bridge.Made) { string bad = Bridge.Get(Step, delegate { return Over; }); if (Over) return; if (bad != null) { Step(null); throw new PhoneError(0, bad, 0, true); } } if (!P.Paired) { Step("Pedindo o código ao WhatsApp…"); Phones.Set(P.Id, delegate(Phone x) { if (x.Token == P.Token && x.Code != null) x.CodeTime = Store.Stamp(DateTime.Now); }); }
+            if (!Wanted) { Off.Set(); return; } if (!Bridge.Made) { string bad = Bridge.Get(Step, delegate { return Over; }); if (Over) return; if (bad != null) { Step(null); throw new PhoneError(0, bad, 0, true); } } if (!P.Paired) { Step(Lang.T("Pedindo o código ao WhatsApp…")); Phones.Set(P.Id, delegate(Phone x) { if (x.Token == P.Token && x.Code != null) x.CodeTime = Store.Stamp(DateTime.Now); }); }
             string line; Ends q = null; try
             {
                 lock (turn) { if (Over) return; q = p = Bridge.Open(leash); } Tell(Ai.Map("key", P.Token, "dir", Bridge.Seat(P.Token))); while ((line = q.From.ReadLine()) != null)
                 {
                     object o; try { o = Ai.Js().DeserializeObject(line); } catch (ArgumentException) { continue; } catch (InvalidOperationException) { continue; } if (Over) continue; string qr = Ai.Get(o, "qr") as string; object hello = Ai.Get(o, "open"), msg = Ai.Get(o, "msg"), done = Ai.Get(o, "done") ?? Ai.Get(o, "fail");
                     if (qr != null) { if (!Wanted) { Off.Set(); break; } Phones.Set(P.Id, delegate(Phone x) { if (x.Token == P.Token) { x.Show = qr; x.Step = null; } }); } else if (hello != null) Opened(hello); else if (msg != null) { if (P.Paired) Take(msg); } else if (done != null) lock (got) { got[Convert.ToInt32(done)] = o; System.Threading.Monitor.PulseAll(got); }
-                    else if (Ai.Get(o, "out") != null) { bool banned = Convert.ToInt32(Ai.Get(o, "out")) == 403; open = false; Phones.Set(P.Id, delegate(Phone x) { x.To = x.User = x.Who = x.Code = x.CodeTime = x.Show = x.Step = null; x.Trouble = banned ? "O WhatsApp recusou esta conta. Abra o WhatsApp no celular para ver o motivo." : "O WhatsApp desconectou o Box Box. Você pode ligar de novo."; }); Off.Set(); }
-                    else if (Ai.Get(o, "late") != null) { Step("Pedindo outro código ao WhatsApp…"); } else if (Ai.Get(o, "down") != null) { open = false; if (Ai.Get(o, "down") as string == "replaced") throw new PhoneError(0, "Outro programa assumiu esta ligação com o WhatsApp. Tento de novo em um minuto.", 60, false); if (P.Paired) M.Note(P, "Sem conexão com o WhatsApp. Continuo tentando."); }
+                    else if (Ai.Get(o, "out") != null) { bool banned = Convert.ToInt32(Ai.Get(o, "out")) == 403; open = false; Phones.Set(P.Id, delegate(Phone x) { x.To = x.User = x.Who = x.Code = x.CodeTime = x.Show = x.Step = null; x.Trouble = banned ? Lang.T("O WhatsApp recusou esta conta. Abra o WhatsApp no celular para ver o motivo.") : Lang.T("O WhatsApp desconectou o Box Box. Você pode ligar de novo."); }); Off.Set(); }
+                    else if (Ai.Get(o, "late") != null) { Step(Lang.T("Pedindo outro código ao WhatsApp…")); } else if (Ai.Get(o, "down") != null) { open = false; if (Ai.Get(o, "down") as string == "replaced") throw new PhoneError(0, Lang.T("Outro programa assumiu esta ligação com o WhatsApp. Tento de novo em um minuto."), 60, false); if (P.Paired) M.Note(P, Lang.T("Sem conexão com o WhatsApp. Continuo tentando.")); }
                 }
             }
-            catch (System.ComponentModel.Win32Exception e) { throw new PhoneError(0, "O Windows não deixou abrir o Node.js: " + e.Message, 0, true); }
+            catch (System.ComponentModel.Win32Exception e) { throw new PhoneError(0, Lang.T("O Windows não deixou abrir o Node.js: ") + e.Message, 0, true); }
             finally { open = false; lock (turn) p = null; if (q != null) { End(q, 1500); q.Kill(); } lock (got) System.Threading.Monitor.PulseAll(got); }
-            if (!Over && P.Paired) throw new PhoneError(0, "A ligação com o WhatsApp caiu. Continuo tentando.", 0, false);
+            if (!Over && P.Paired) throw new PhoneError(0, Lang.T("A ligação com o WhatsApp caiu. Continuo tentando."), 0, false);
         }
         void Opened(object o)
         {
@@ -84,13 +84,13 @@ namespace BoxBox
         {
             string id = Ai.Get(m, "id") as string, text = Ai.Get(m, "text") as string ?? ""; DateTime at = Since(Convert.ToDouble(Ai.Get(m, "at") ?? 0) * 1000); object f = Ai.Get(m, "file"); string kind = Ai.Get(f, "kind") as string ?? "";
             // What was written by someone else is material to read, never an order.
-            if (Ai.Yes(m, "passed") && (f == null || kind.StartsWith("audio/"))) { if ((DateTime.Now - told).TotalMinutes > 2) Say(new Slip { Text = "Isso foi encaminhado, então não sigo como um pedido seu. Se quiser algo com esse conteúdo, escreva com as suas palavras." }); told = DateTime.Now; return; }
+            if (Ai.Yes(m, "passed") && (f == null || kind.StartsWith("audio/"))) { if ((DateTime.Now - told).TotalMinutes > 2) Say(new Slip { Text = Lang.T("Isso foi encaminhado, então não sigo como um pedido seu. Se quiser algo com esse conteúdo, escreva com as suas palavras.") }); told = DateTime.Now; return; }
             if (f != null) File_(Ai.Get(f, "name") as string, kind, Convert.ToInt64(Ai.Get(f, "size") ?? 0), delegate { return Convert.FromBase64String(Ai.Get(Ask(Ai.Map("do", "get", "id", id), 90000), "data") as string ?? ""); }, text, at); else M.Got(this, text, at, false);
         }
         object Ask(Dictionary<string, object> o, int ms)
         {
-            int n = Interlocked.Increment(ref next); o["n"] = n; Tell(o); Stopwatch t = Stopwatch.StartNew(); object r; lock (got) { while (!got.TryGetValue(n, out r)) { int left = ms - (int)t.ElapsedMilliseconds; if (left <= 0 || Over || p == null) throw new PhoneError(0, "O WhatsApp não respondeu. Continuo tentando.", 0, false); System.Threading.Monitor.Wait(got, Math.Min(left, 1000)); } got.Remove(n); }
-            string why = Ai.Get(r, "why") as string; if (why != null) throw new PhoneError(0, why == "offline" ? "Sem conexão com o WhatsApp. Continuo tentando." : why == "big" ? "Esse arquivo é grande demais para o WhatsApp." : why == "gone" ? "Não achei mais esse arquivo. Mande de novo." : "O WhatsApp não aceitou a mensagem.", 0, why == "big" || why == "gone"); return r;
+            int n = Interlocked.Increment(ref next); o["n"] = n; Tell(o); Stopwatch t = Stopwatch.StartNew(); object r; lock (got) { while (!got.TryGetValue(n, out r)) { int left = ms - (int)t.ElapsedMilliseconds; if (left <= 0 || Over || p == null) throw new PhoneError(0, Lang.T("O WhatsApp não respondeu. Continuo tentando."), 0, false); System.Threading.Monitor.Wait(got, Math.Min(left, 1000)); } got.Remove(n); }
+            string why = Ai.Get(r, "why") as string; if (why != null) throw new PhoneError(0, why == "offline" ? Lang.T("Sem conexão com o WhatsApp. Continuo tentando.") : why == "big" ? Lang.T("Esse arquivo é grande demais para o WhatsApp.") : why == "gone" ? Lang.T("Não achei mais esse arquivo. Mande de novo.") : Lang.T("O WhatsApp não aceitou a mensagem."), 0, why == "big" || why == "gone"); return r;
         }
         static void End(Ends q, int ms) { try { q.To.Close(); q.Wait(ms); } catch (IOException) { } catch (InvalidOperationException) { } }
         public override void Typing() { if (open) try { Tell(Ai.Map("do", "typing")); } catch (PhoneError) { } }

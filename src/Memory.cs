@@ -86,8 +86,8 @@ namespace BoxBox
     {
         public sealed class Raw { public DateTime Time; public string From; public int Id; public string[] P; public string At(int i) { return P != null && i < P.Length && P[i] != null ? P[i] : ""; } }
         public static bool Video(string code) { return code == "0x113" || code == "0x116" || code == "0x117" || code == "0x119" || code == "0x10E" || code == "0x141"; }
-        static readonly Dictionary<string, string> Blue = new Dictionary<string, string> { { "0x113", "Falha no caminho entre o Windows e o driver da placa de vídeo." }, { "0x116", "A placa de vídeo parou de responder e não voltou." }, { "0x117", "A placa de vídeo demorou demais para responder." }, { "0x119", "O agendador de vídeo do Windows encontrou um erro." }, { "0x10E", "Erro de memória no sistema de vídeo." }, { "0x124", "O próprio hardware relatou um erro." }, { "0x1E", "Um driver ou o Windows acessou memória inválida." }, { "0xA", "Um driver acessou memória inválida." }, { "0xD1", "Um driver acessou memória inválida." }, { "0x50", "Leitura de memória inexistente." }, { "0x1A", "Erro na gestão da memória. Pode ser RAM." }, { "0x133", "Um driver ficou tempo demais sem devolver o controle." }, { "0x9F", "Um driver travou ao mudar de estado de energia." }, { "0xEF", "Um processo essencial do Windows fechou." }, { "0x7A", "O Windows não conseguiu ler do disco." }, { "0x101", "Um núcleo do processador parou de responder." } };
-        static readonly Dictionary<string, string> App = new Dictionary<string, string> { { "c0000005", "O jogo acessou memória inválida." }, { "c0000006", "O jogo não conseguiu ler um arquivo: o disco parou de responder." }, { "c0000409", "O próprio jogo detectou um erro grave e fechou." }, { "c0000374", "A memória do jogo foi corrompida." }, { "c000001d", "O jogo executou uma instrução inválida." }, { "e06d7363", "O jogo fechou por um erro interno." }, { "80000003", "O jogo parou em um ponto de verificação interno." }, { "c00000fd", "O jogo esgotou uma área de memória interna." }, { "e0434352", "O programa fechou por um erro interno." }, { "887a0005", "O jogo perdeu contato com a placa de vídeo." }, { "887a0006", "A placa de vídeo parou de responder ao jogo." }, { "887a0007", "O Windows reiniciou a placa de vídeo com o jogo aberto." }, { "887a0020", "O driver de vídeo teve um erro interno." } };
+        static readonly Dictionary<string, string> Blue = new Dictionary<string, string> { { "0x113", Lang.T("Falha no caminho entre o Windows e o driver da placa de vídeo.") }, { "0x116", Lang.T("A placa de vídeo parou de responder e não voltou.") }, { "0x117", Lang.T("A placa de vídeo demorou demais para responder.") }, { "0x119", Lang.T("O agendador de vídeo do Windows encontrou um erro.") }, { "0x10E", Lang.T("Erro de memória no sistema de vídeo.") }, { "0x124", Lang.T("O próprio hardware relatou um erro.") }, { "0x1E", Lang.T("Um driver ou o Windows acessou memória inválida.") }, { "0xA", Lang.T("Um driver acessou memória inválida.") }, { "0xD1", Lang.T("Um driver acessou memória inválida.") }, { "0x50", Lang.T("Leitura de memória inexistente.") }, { "0x1A", Lang.T("Erro na gestão da memória. Pode ser RAM.") }, { "0x133", Lang.T("Um driver ficou tempo demais sem devolver o controle.") }, { "0x9F", Lang.T("Um driver travou ao mudar de estado de energia.") }, { "0xEF", Lang.T("Um processo essencial do Windows fechou.") }, { "0x7A", Lang.T("O Windows não conseguiu ler do disco.") }, { "0x101", Lang.T("Um núcleo do processador parou de responder.") } };
+        static readonly Dictionary<string, string> App = new Dictionary<string, string> { { "c0000005", Lang.T("O jogo acessou memória inválida.") }, { "c0000006", Lang.T("O jogo não conseguiu ler um arquivo: o disco parou de responder.") }, { "c0000409", Lang.T("O próprio jogo detectou um erro grave e fechou.") }, { "c0000374", Lang.T("A memória do jogo foi corrompida.") }, { "c000001d", Lang.T("O jogo executou uma instrução inválida.") }, { "e06d7363", Lang.T("O jogo fechou por um erro interno.") }, { "80000003", Lang.T("O jogo parou em um ponto de verificação interno.") }, { "c00000fd", Lang.T("O jogo esgotou uma área de memória interna.") }, { "e0434352", Lang.T("O programa fechou por um erro interno.") }, { "887a0005", Lang.T("O jogo perdeu contato com a placa de vídeo.") }, { "887a0006", Lang.T("A placa de vídeo parou de responder ao jogo.") }, { "887a0007", Lang.T("O Windows reiniciou a placa de vídeo com o jogo aberto.") }, { "887a0020", Lang.T("O driver de vídeo teve um erro interno.") } };
 
         static string Hex(string number) { ulong v; if (number.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) { int e = number.IndexOf(' '); if (!ulong.TryParse(e < 0 ? number.Substring(2) : number.Substring(2, e - 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out v)) return ""; } else if (!ulong.TryParse(number, out v)) return ""; return v == 0 ? "" : "0x" + v.ToString("X"); }
         static Failure Make(DateTime t, string kind, string title, string text, string code) { Failure f = new Failure(); f.Time = Store.Stamp(t); f.Kind = kind; f.Title = title; f.Text = text; f.Code = code; return f; }
@@ -99,28 +99,28 @@ namespace BoxBox
             Failure driver = null, disk = null, app = null; DateTime driverLast = DateTime.MinValue, diskLast = DateTime.MinValue, appLast = DateTime.MinValue;
             foreach (Raw r in all)
             {
-                if (r.From == "Microsoft-Windows-WER-SystemErrorReporting") { string c = Hex(r.At(0)), why; if (!Blue.TryGetValue(c, out why)) why = "O Windows parou para não estragar dados."; found.Add(Make(r.Time, "blue", "Tela azul", why, c)); }
+                if (r.From == "Microsoft-Windows-WER-SystemErrorReporting") { string c = Hex(r.At(0)), why; if (!Blue.TryGetValue(c, out why)) why = Lang.T("O Windows parou para não estragar dados."); found.Add(Make(r.Time, "blue", Lang.T("Tela azul"), why, c)); }
                 else if (r.From == "Microsoft-Windows-Kernel-Power")
                 {
                     if (blue.Exists(delegate(Raw b) { return Math.Abs((b.Time - r.Time).TotalMinutes) < 10; })) continue; string c = Hex(r.At(0));
-                    if (c != "") { string why; if (!Blue.TryGetValue(c, out why)) why = "O Windows parou para não estragar dados."; found.Add(Make(r.Time, "blue", "Tela azul", why, c)); }
-                    else found.Add(Make(r.Time, "black", "Desligou ou travou sem aviso", "O Windows não teve tempo de registrar o motivo. Pode ser tela preta, falta de energia ou o botão de ligar segurado.", ""));
+                    if (c != "") { string why; if (!Blue.TryGetValue(c, out why)) why = Lang.T("O Windows parou para não estragar dados."); found.Add(Make(r.Time, "blue", Lang.T("Tela azul"), why, c)); }
+                    else found.Add(Make(r.Time, "black", Lang.T("Desligou ou travou sem aviso"), Lang.T("O Windows não teve tempo de registrar o motivo. Pode ser tela preta, falta de energia ou o botão de ligar segurado."), ""));
                 }
                 else if (r.From == "nvlddmkm" || r.From == "Display")
                 {
-                    if (driver != null && (r.Time - driverLast).TotalSeconds < 90) { driverLast = r.Time; continue; } driverLast = r.Time; driver = Make(r.Time, "driver", "O driver da placa de vídeo caiu", "A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca ou apaga, e o jogo costuma fechar.", ""); found.Add(driver);
+                    if (driver != null && (r.Time - driverLast).TotalSeconds < 90) { driverLast = r.Time; continue; } driverLast = r.Time; driver = Make(r.Time, "driver", Lang.T("O driver da placa de vídeo caiu"), Lang.T("A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca ou apaga, e o jogo costuma fechar."), ""); found.Add(driver);
                 }
-                else if (r.From == "Microsoft-Windows-WHEA-Logger") { if (found.Count > 0 && found[found.Count - 1].Kind == "hardware" && (r.Time - found[found.Count - 1].When).TotalMinutes < 5) continue; found.Add(Make(r.Time, "hardware", "Erro de hardware", "O processador, a memória ou o barramento relatou um erro.", "")); }
+                else if (r.From == "Microsoft-Windows-WHEA-Logger") { if (found.Count > 0 && found[found.Count - 1].Kind == "hardware" && (r.Time - found[found.Count - 1].When).TotalMinutes < 5) continue; found.Add(Make(r.Time, "hardware", Lang.T("Erro de hardware"), Lang.T("O processador, a memória ou o barramento relatou um erro."), "")); }
                 else if (r.From == "disk" || r.From == "Ntfs" || r.From == "Microsoft-Windows-Ntfs" || r.From == "UASPStor")
                 {
                     string drive = null; foreach (string p in r.P ?? new string[0]) { Match m = Regex.Match(p ?? "", @"(?:^|\s)([D-Zd-z]:)(?:\\|$)"); if (m.Success) drive = m.Groups[1].Value.ToUpperInvariant(); }
-                    if (disk == null || (r.Time - diskLast).TotalMinutes > 3) { disk = Make(r.Time, "disk", "Um disco parou de responder", "O Windows perdeu contato com o disco, por falha ou porque o cabo saiu.", ""); found.Add(disk); } diskLast = r.Time; if (drive != null && disk.Code == "") { disk.Code = drive; disk.Title = "O disco " + drive + " parou de responder"; }
+                    if (disk == null || (r.Time - diskLast).TotalMinutes > 3) { disk = Make(r.Time, "disk", Lang.T("Um disco parou de responder"), Lang.T("O Windows perdeu contato com o disco, por falha ou porque o cabo saiu."), ""); found.Add(disk); } diskLast = r.Time; if (drive != null && disk.Code == "") { disk.Code = drive; disk.Title = Lang.T("O disco ") + drive + Lang.T(" parou de responder"); }
                 }
                 else if (r.From == "Application Error" || r.From == "Application Hang" || r.From == "dump")
                 {
                     bool hang = r.From == "Application Hang"; string path = r.At(hang ? 5 : r.From == "dump" ? 0 : 10), exe = r.From == "dump" ? Path.GetFileName(path) : r.At(0); if (path.IndexOf('\\') < 0) path = exe; Found g = name(path) ?? name(exe) ?? Launcher(path, exe, name); if (g == null) continue; string c = hang ? "" : r.At(r.From == "dump" ? 1 : 6).ToLowerInvariant(), why;
                     if (app != null && app.Game == g.Key && (r.Time - appLast).TotalMinutes < 2) { appLast = r.Time; if (c == "c0000006") { app.Code = c; app.Text = App[c]; } continue; }
-                    if (hang) why = "O jogo parou de responder e foi fechado."; else if (!App.TryGetValue(c, out why)) why = "O jogo fechou por um erro."; appLast = r.Time; app = Make(r.Time, "game", g.Name + (hang ? " travou" : " fechou sozinho"), why, c); app.Game = g.Key; app.Name = g.Name; found.Add(app);
+                    if (hang) why = Lang.T("O jogo parou de responder e foi fechado."); else if (!App.TryGetValue(c, out why)) why = Lang.T("O jogo fechou por um erro."); appLast = r.Time; app = Make(r.Time, "game", g.Name + (hang ? Lang.T(" travou") : Lang.T(" fechou sozinho")), why, c); app.Game = g.Key; app.Name = g.Name; found.Add(app);
                 }
             }
             // The game that died together with the driver or the disk is part of the same event.
@@ -128,7 +128,7 @@ namespace BoxBox
             {
                 Failure f = found[i]; if (f.Kind == "driver") { if (found.Exists(delegate(Failure b) { double m = (b.When - f.When).TotalMinutes; return b.Kind == "blue" && m >= -1 && m < 6; })) found.RemoveAt(i); continue; } if (f.Kind != "game") continue;
                 Failure cause = found.Find(delegate(Failure b) { return (b.Kind == "driver" || b.Kind == "disk") && (f.When - b.When).TotalSeconds > -120 && (f.When - b.When).TotalSeconds < (b.Kind == "driver" && (f.Code ?? "").StartsWith("887a") ? 600 : 120); }); if (cause == null || cause.Game != null && cause.Game != f.Game) continue;
-                cause.Game = f.Game; cause.Name = f.Name; cause.Text += " " + f.Name + " fechou junto."; found.RemoveAt(i);
+                cause.Game = f.Game; cause.Name = f.Name; cause.Text += " " + f.Name + Lang.T(" fechou junto."); found.RemoveAt(i);
             }
             return found;
         }
@@ -159,7 +159,7 @@ namespace BoxBox
         }
         static void Older(Failure f, List<string> logs)
         {
-            Usage.Reading r; if (!Usage.Near(logs, f.When, out r)) return; f.GpuTemp = r.Temp; f.Before = "Logo antes, pelo registro do ThrottleStop: CPU a " + r.Cpu + " °C, placa a " + r.Temp + " °C e " + r.Mhz + " MHz.";
+            Usage.Reading r; if (!Usage.Near(logs, f.When, out r)) return; f.GpuTemp = r.Temp; f.Before = Lang.T("Logo antes, pelo registro do ThrottleStop: CPU a ") + r.Cpu + Lang.T(" °C, placa a ") + r.Temp + Lang.T(" °C e ") + r.Mhz + " MHz.";
         }
         /// Finds the match that was running and what the machine looked like in its last seconds.
         static void Context(Failure f, string history)
@@ -168,7 +168,7 @@ namespace BoxBox
             foreach (string x in Directory.GetFiles(history, "*.csv")) if (Recorder.Split(x, out s, out key) && s <= f.When && s > start) { start = s; best = x; game = key; }
             if (best == null) return; List<Moment> m = Recorder.Read(best); if (m.Count == 0) return; double at = (f.When - start).TotalSeconds; bool whole = f.Kind == "blue" || f.Kind == "black"; // those are only recorded after the restart
             if (at - m[m.Count - 1].At > (whole ? 900 : 60)) return; Moment last = null; foreach (Moment x in m) if (whole || x.At <= at + 5) last = x; if (last == null) return;
-            if (f.Game == null) f.Game = game; f.Offset = (int)last.Offset; f.GpuTemp = (int)last.GpuTemp; f.Steady = last.Cap == GpuLimits.Steady && last.CpuLimit < .5; f.Before = "Logo antes: CPU a " + last.CpuTemp.ToString("0") + " °C, placa a " + last.GpuTemp.ToString("0") + " °C e " + last.GpuMhz.ToString("0") + " MHz, " + last.FreeGb.ToString("0.0", new CultureInfo("pt-BR")) + " GB de RAM livre" + (last.Offset > 0 ? ", undervolt de +" + last.Offset.ToString("0") + " MHz" : ", placa sem ajuste") + ".";
+            if (f.Game == null) f.Game = game; f.Offset = (int)last.Offset; f.GpuTemp = (int)last.GpuTemp; f.Steady = last.Cap == GpuLimits.Steady && last.CpuLimit < .5; f.Before = Lang.T("Logo antes: CPU a ") + last.CpuTemp.ToString("0") + Lang.T(" °C, placa a ") + last.GpuTemp.ToString("0") + Lang.T(" °C e ") + last.GpuMhz.ToString("0") + " MHz, " + last.FreeGb.ToString("0.0", Lang.Culture) + Lang.T(" GB de RAM livre") + (last.Offset > 0 ? Lang.T(", undervolt de +") + last.Offset.ToString("0") + " MHz" : Lang.T(", placa sem ajuste")) + ".";
         }
         /// Times the graphics chip failed without any adjustment of ours, in the last days.
         public static int Stock(List<Failure> all, int days, DateTime now) { int n = 0; foreach (Failure f in all) if (f.Graphics && f.Offset == 0 && (now - f.When).TotalDays <= days && f.When <= now) n++; return n; }
@@ -211,23 +211,23 @@ namespace BoxBox
     /// "junto com", not "por causa de", when two things merely happen together.
     public static class Insights
     {
-        static readonly CultureInfo Br = new CultureInfo("pt-BR");
+        static readonly CultureInfo Br = Lang.Culture;
         static Insight Say(int weight, string kind, string title, string text) { Insight i = new Insight(); i.Weight = weight; i.Kind = kind; i.Title = title; i.Text = text; return i; }
-        static string Times(int n) { return n == 1 ? "1 vez" : n + " vezes"; }
+        static string Times(int n) { return n == 1 ? Lang.T("1 vez") : n + Lang.T(" vezes"); }
         public static List<Insight> Find(List<Failure> failures, List<Session> sessions, Dictionary<string, List<Moment>> moments, Dictionary<string, Learner.Notes> learned, Dictionary<string, GameInfo> games, DateTime now)
         {
             List<Insight> l = new List<Insight>(); List<Failure> month = failures.FindAll(delegate(Failure f) { return (now - f.When).TotalDays <= 30 && f.When <= now; });
             int stock = Failures.Stock(failures, 30, now), week = Failures.Stock(failures, 7, now), shifted = month.FindAll(delegate(Failure f) { return f.Graphics && f.Offset > 0; }).Count, blue = month.FindAll(delegate(Failure f) { return f.Graphics && f.Kind == "blue"; }).Count;
-            if (stock >= 2) l.Add(Say(100, "bad", "A placa de vídeo caiu " + Times(stock) + " em 30 dias", (blue > 0 ? "Em " + blue + " delas o computador inteiro parou com tela azul. " : "") + "Ela estava sem nenhum ajuste, então a causa vem de antes do Box Box: driver, energia ou a própria placa. " + (week > 0 ? "Comece reinstalando o driver da NVIDIA com a opção de instalação limpa. Se continuar, teste outra versão e procure a assistência." : "Não aconteceu nos últimos 7 dias.")));
-            if (shifted > 0) l.Add(Say(98, "bad", "A placa caiu " + Times(shifted) + " com undervolt", "O Box Box baixa o valor a cada queda. Se repetir, deixe a placa no original."));
+            if (stock >= 2) l.Add(Say(100, "bad", Lang.T("A placa de vídeo caiu ") + Times(stock) + Lang.T(" em 30 dias"), (blue > 0 ? Lang.T("Em ") + blue + Lang.T(" delas o computador inteiro parou com tela azul. ") : "") + Lang.T("Ela estava sem nenhum ajuste, então a causa vem de antes do Box Box: driver, energia ou a própria placa. ") + (week > 0 ? Lang.T("Comece reinstalando o driver da NVIDIA com a opção de instalação limpa. Se continuar, teste outra versão e procure a assistência.") : Lang.T("Não aconteceu nos últimos 7 dias."))));
+            if (shifted > 0) l.Add(Say(98, "bad", Lang.T("A placa caiu ") + Times(shifted) + Lang.T(" com undervolt"), Lang.T("O Box Box baixa o valor a cada queda. Se repetir, deixe a placa no original.")));
             Dictionary<string, int> disks = new Dictionary<string, int>(), took = new Dictionary<string, int>(); foreach (Failure f in month) if (f.Kind == "disk" || f.Kind == "game" && f.Code == "c0000006") { string d = f.Kind == "disk" && f.Code != "" ? f.Code : ""; if (d == "" && f.Game != null && games.ContainsKey(f.Game) && games[f.Game].Path != null) d = games[f.Game].Path.Substring(0, 2); int n; disks.TryGetValue(d, out n); disks[d] = n + 1; if (f.Name != null) { took.TryGetValue(d, out n); took[d] = n + 1; } }
-            foreach (KeyValuePair<string, int> d in disks) if (d.Key != "" && d.Value >= 2) l.Add(Say(95, "bad", "O disco " + d.Key + " parou de responder " + Times(d.Value) + " em 30 dias", (took.ContainsKey(d.Key) ? "Em " + took[d.Key] + " delas um jogo fechou junto. " : "") + "Se não foi você tirando o cabo, troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante."));
-            int black = month.FindAll(delegate(Failure f) { return f.Kind == "black"; }).Count; if (black >= 2) l.Add(Say(70, "warn", "O computador apagou sem aviso " + Times(black), "O Windows não registrou o motivo. Vale lembrar se foi tela preta, bateria ou o botão segurado."));
+            foreach (KeyValuePair<string, int> d in disks) if (d.Key != "" && d.Value >= 2) l.Add(Say(95, "bad", Lang.T("O disco ") + d.Key + Lang.T(" parou de responder ") + Times(d.Value) + Lang.T(" em 30 dias"), (took.ContainsKey(d.Key) ? Lang.T("Em ") + took[d.Key] + Lang.T(" delas um jogo fechou junto. ") : "") + Lang.T("Se não foi você tirando o cabo, troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante.")));
+            int black = month.FindAll(delegate(Failure f) { return f.Kind == "black"; }).Count; if (black >= 2) l.Add(Say(70, "warn", Lang.T("O computador apagou sem aviso ") + Times(black), Lang.T("O Windows não registrou o motivo. Vale lembrar se foi tela preta, bateria ou o botão segurado.")));
             foreach (string key in Keys(sessions))
             {
                 List<Session> of = sessions.FindAll(delegate(Session s) { return s.Id == key; }); string name = of[0].Title(); List<Moment> m; if (moments == null || !moments.TryGetValue(key, out m)) m = new List<Moment>();
                 List<Moment> played = m.FindAll(delegate(Moment x) { return x.Fps > 10; }); Compare(l, name, played); Trend(l, name, of);
-                Learner.Notes n; if (learned != null && learned.TryGetValue(key, out n) && n != null && n.Verdict != null) l.Add(Say(80, n.Verdict == "yes" ? "good" : "info", n.Verdict == "yes" ? "Dar calor à CPU rende " + n.Gain.ToString("+0.0%", Br) + " de FPS em " + name : "Segurar a placa não ajuda em " + name, n.Verdict == "yes" ? "Medido em " + n.Pairs.Count + " comparações seguidas. O Box Box passou a usar sempre." : "Medido em " + (n.Pairs == null ? 0 : n.Pairs.Count) + " comparações. O Box Box deixou a placa livre."));
+                Learner.Notes n; if (learned != null && learned.TryGetValue(key, out n) && n != null && n.Verdict != null) l.Add(Say(80, n.Verdict == "yes" ? "good" : "info", n.Verdict == "yes" ? Lang.T("Dar calor à CPU rende ") + n.Gain.ToString("+0.0%", Br) + Lang.T(" de FPS em ") + name : Lang.T("Segurar a placa não ajuda em ") + name, n.Verdict == "yes" ? Lang.T("Medido em ") + n.Pairs.Count + Lang.T(" comparações seguidas. O Box Box passou a usar sempre.") : Lang.T("Medido em ") + (n.Pairs == null ? 0 : n.Pairs.Count) + Lang.T(" comparações. O Box Box deixou a placa livre.")));
             }
             l.Sort(delegate(Insight a, Insight b) { return b.Weight.CompareTo(a.Weight); }); return l;
         }
@@ -236,14 +236,14 @@ namespace BoxBox
         static void Compare(List<Insight> l, string name, List<Moment> m)
         {
             List<Moment> hot = m.FindAll(delegate(Moment x) { return x.GpuTemp >= 80 && x.CpuTemp >= 92 && x.CpuMhz > 0; }), cool = m.FindAll(delegate(Moment x) { return x.GpuTemp > 40 && x.GpuTemp <= 74 && x.CpuTemp >= 92 && x.CpuMhz > 0; });
-            if (hot.Count >= 120 && cool.Count >= 120) { double a = Middle(hot, delegate(Moment x) { return x.CpuMhz; }), b = Middle(cool, delegate(Moment x) { return x.CpuMhz; }); if (b > a * 1.05) l.Add(Say(55, "info", "Placa fria costuma vir com CPU mais rápida em " + name, "Com a placa até 74 °C, a CPU fica em " + (b / 1000).ToString("0.0", Br) + " GHz. A partir de 80 °C, em " + (a / 1000).ToString("0.0", Br) + " GHz.")); }
+            if (hot.Count >= 120 && cool.Count >= 120) { double a = Middle(hot, delegate(Moment x) { return x.CpuMhz; }), b = Middle(cool, delegate(Moment x) { return x.CpuMhz; }); if (b > a * 1.05) l.Add(Say(55, "info", Lang.T("Placa fria costuma vir com CPU mais rápida em ") + name, Lang.T("Com a placa até 74 °C, a CPU fica em ") + (b / 1000).ToString("0.0", Br) + Lang.T(" GHz. A partir de 80 °C, em ") + (a / 1000).ToString("0.0", Br) + " GHz.")); }
         }
         static void Trend(List<Insight> l, string name, List<Session> of)
         {
             List<Session> s = of.FindAll(delegate(Session x) { return x.Seconds >= 600; }); if (s.Count < 6) return; double newFps = 0, oldFps = 0, newHeat = 0, oldHeat = 0; int a = 0, b = 0; // newest first
             for (int i = 0; i < s.Count && i < 9; i++) if (i < 3) { newFps += s[i].Fps; newHeat += s[i].GpuTemp; a++; } else { oldFps += s[i].Fps; oldHeat += s[i].GpuTemp; b++; } newFps /= a; oldFps /= b; newHeat /= a; oldHeat /= b;
-            if (newHeat - oldHeat >= 5) l.Add(Say(66, "warn", name + " está esquentando mais que antes", "A placa subiu de " + oldHeat.ToString("0") + " para " + newHeat.ToString("0") + " °C nas últimas 3 partidas. Pode ser o ambiente, a mesa ou poeira nas ventoinhas."));
-            if (oldFps > 20 && newFps < oldFps * .88) l.Add(Say(64, "warn", name + " perdeu FPS", "Foi de " + oldFps.ToString("0") + " para " + newFps.ToString("0") + " nas últimas 3 partidas. Vale conferir atualização do jogo, do driver ou mudança de gráficos."));
+            if (newHeat - oldHeat >= 5) l.Add(Say(66, "warn", name + Lang.T(" está esquentando mais que antes"), Lang.T("A placa subiu de ") + oldHeat.ToString("0") + Lang.T(" para ") + newHeat.ToString("0") + Lang.T(" °C nas últimas 3 partidas. Pode ser o ambiente, a mesa ou poeira nas ventoinhas.")));
+            if (oldFps > 20 && newFps < oldFps * .88) l.Add(Say(64, "warn", name + Lang.T(" perdeu FPS"), Lang.T("Foi de ") + oldFps.ToString("0") + Lang.T(" para ") + newFps.ToString("0") + Lang.T(" nas últimas 3 partidas. Vale conferir atualização do jogo, do driver ou mudança de gráficos.")));
         }
     }
 }

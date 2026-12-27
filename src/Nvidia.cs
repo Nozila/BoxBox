@@ -20,9 +20,9 @@ namespace BoxBox
         internal static int Code(string chip) { bool laptop = chip.Contains("Laptop"); Match m = Regex.Match(chip, @"RTX (\d)0\d0"); if (!m.Success) return 0; int family = m.Groups[1].Value[0] - '0'; return family == 4 ? laptop ? 1008 : 1023 : family == 5 && laptop ? 1079 : 0; }
         public static DriverNews Ask(string chip)
         {
-            DriverNews n = new DriverNews(); int code = Code(chip ?? ""); if (code == 0) { n.Problem = "Ainda não sei procurar o driver desta placa. O site da NVIDIA mostra o mais novo."; return n; }
+            DriverNews n = new DriverNews(); int code = Code(chip ?? ""); if (code == 0) { n.Problem = Lang.T("Ainda não sei procurar o driver desta placa. O site da NVIDIA mostra o mais novo."); return n; }
             try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Service + code); q.Timeout = q.ReadWriteTimeout = 12000; q.UserAgent = "Mozilla/5.0"; using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return Parse(t.ReadToEnd()); }
-            catch (WebException) { n.Problem = "Não consegui falar com a NVIDIA. Confira a internet e tente de novo."; } catch (IOException) { n.Problem = "A resposta da NVIDIA veio cortada. Tente de novo."; } return n;
+            catch (WebException) { n.Problem = Lang.T("Não consegui falar com a NVIDIA. Confira a internet e tente de novo."); } catch (IOException) { n.Problem = Lang.T("A resposta da NVIDIA veio cortada. Tente de novo."); } return n;
         }
         internal static DriverNews Parse(string json)
         {
@@ -32,7 +32,7 @@ namespace BoxBox
                 if (d != null) { n.Version = d["Version"] as string; n.Date = d["ReleaseDateTime"] as string; n.Size = d["DownloadURLFileSize"] as string; n.Page = d["DetailsURL"] as string; } Uri u; if (n.Page != null && !(Uri.TryCreate(n.Page, UriKind.Absolute, out u) && u.Scheme == "https" && u.Host == "www.nvidia.com")) n.Page = null; double v; if (n.Version == null || !double.TryParse(n.Version, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) n.Version = null;
             }
             catch (ArgumentException) { } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (KeyNotFoundException) { }
-            if (n.Version == null) n.Problem = "A NVIDIA respondeu de um jeito que não entendi."; return n;
+            if (n.Version == null) n.Problem = Lang.T("A NVIDIA respondeu de um jeito que não entendi."); return n;
         }
         public static bool Newer(string there, string here) { double a, b; return double.TryParse(there, NumberStyles.Float, CultureInfo.InvariantCulture, out a) && double.TryParse(here, NumberStyles.Float, CultureInfo.InvariantCulture, out b) && a > b + .001; }
         public static string Chip() { try { using (Microsoft.Win32.RegistryKey c = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}")) if (c != null) foreach (string n in c.GetSubKeyNames()) if (n.Length == 4) using (Microsoft.Win32.RegistryKey k = c.OpenSubKey(n)) { string d = k == null ? null : k.GetValue("DriverDesc") as string; if (d != null && d.StartsWith("NVIDIA")) return d; } } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } return null; }

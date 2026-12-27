@@ -93,13 +93,13 @@ namespace BoxBox
         {
             News news_ = news = new News(); if (!File.Exists(file)) return -1; string seen = null; bool saved; Diary d = Edit(file, delegate(Diary x)
             {
-                foreach (Alarm a in x.Due(now)) { DateTime at = Store.Time(a.At); if (a.Kind == "morning") { if ((now - at).TotalHours < 4 && rung.Add(a.At)) say.Add(Summary); continue; } string t = Say(a) + ((now - at).TotalMinutes >= 2 ? " Era " + Clock.When(at, now) + "." : ""); x.Heard(false, t, now); if (rung.Add(a.At + a.Text)) say.Add(t); }
+                foreach (Alarm a in x.Due(now)) { DateTime at = Store.Time(a.At); if (a.Kind == "morning") { if ((now - at).TotalHours < 4 && rung.Add(a.At)) say.Add(Summary); continue; } string t = Say(a) + ((now - at).TotalMinutes >= 2 ? Lang.T(" Era ") + Clock.When(at, now) + "." : ""); x.Heard(false, t, now); if (rung.Add(a.At + a.Text)) say.Add(t); }
                 news_.Chores = Chore.Due(x, now); news_.Goal = Goal.Due(x, now); x.Daily(now); string over = Brain.Tidy(x, now); if (over != null) x.Heard(false, over, now); if (x.Show != null) { if (Math.Abs((now - Store.Time(x.ShowTime)).TotalSeconds) < 20) seen = x.Show; x.Show = null; x.Dirty = true; }
             }, out saved);
             news.Show = seen; news.Listening = d.Setup.Ear || d.Setup.Listen != null; news.Aloud = d.Setup.Voice != "off" && d.Setup.Mode != "quiet" && !d.Setup.Asleep(now); double open = d.Trip != null || d.Stove != null ? 60 : -1; double task = Chore.Left(d, now), goal = Goal.Left(d, now); if (goal >= 0) task = task < 0 ? goal : Math.Min(task, goal); double ring = d.Alarms.Count == 0 ? open : Math.Max(.2, (Store.Time(d.Alarms[0].At) - now).TotalSeconds); return task < 0 ? ring : ring < 0 ? task : Math.Min(ring, task);
         }
         /// What an alarm says when it rings.
-        public static string Say(Alarm a) { return a.Kind == "timer" ? a.Text == "" ? "Acabou o tempo do timer." : "Acabou o tempo: " + a.Text + "." : a.Kind == "alarm" ? a.Text == "" ? "Alarme das " + Store.Time(a.At).ToString("H:mm") + "." : "Alarme: " + a.Text + "." : a.Text + "."; }
+        public static string Say(Alarm a) { return a.Kind == "timer" ? a.Text == "" ? Lang.T("Acabou o tempo do timer.") : Lang.T("Acabou o tempo: ") + a.Text + "." : a.Kind == "alarm" ? a.Text == "" ? Lang.T("Alarme das ") + Store.Time(a.At).ToString("H:mm") + "." : Lang.T("Alarme: ") + a.Text + "." : a.Text + "."; }
     }
 
     /// Finding things by what they are about, tolerating plurals, conjugations and one wrong letter. No model: BM25, the

@@ -63,17 +63,17 @@ namespace BoxBox
         {
             string from = Key(Clock().AddDays(1 - days)); List<Used> l = new List<Used>(); foreach (Used u in List) { if (u.Maker == Rules || string.CompareOrdinal(u.Day, from) < 0) continue; string a = u.Maker, b = u.Model; if (l.Exists(delegate(Used x) { return x.Maker == a && x.Model == b; })) continue; Used s = Sum(delegate(Used x) { return x.Maker == a && x.Model == b && string.CompareOrdinal(x.Day, from) >= 0; }); s.Maker = a; s.Model = b; l.Add(s); } l.Sort(delegate(Used x, Used y) { return y.Calls != x.Calls ? y.Calls.CompareTo(x.Calls) : string.CompareOrdinal(x.Model, y.Model); }); return l;
         }
-        static readonly CultureInfo Br = new CultureInfo("pt-BR");
+        static readonly CultureInfo Br = Lang.Culture;
         public static string Big(long n) { return n < 1000 ? n.ToString() : n < 999500 ? (n / 1000.0).ToString(n < 10000 ? "0.#" : "0", Br) + " mil" : (n / 1000000.0).ToString("0.#", Br) + (n < 1950000 ? " milhão" : " milhões"); }
-        public static string Times(int n) { return n == 0 ? "nenhuma consulta" : n == 1 ? "1 consulta" : n.ToString("N0", Br) + " consultas"; }
+        public static string Times(int n) { return n == 0 ? Lang.T("nenhuma consulta") : n == 1 ? Lang.T("1 consulta") : n.ToString("N0", Br) + Lang.T(" consultas"); }
         /// "12 consultas, 8,4 mil tokens, 1,9 s em média". Leaves out what nobody reported.
-        public static string Tell(Used u) { List<string> l = new List<string>(); l.Add(Times(u.Calls)); if (u.In + u.Out > 0) l.Add(Big(u.In + u.Out) + " tokens"); if (u.Calls > 0 && u.Ms > 0) l.Add((u.Ms / 1000.0 / u.Calls).ToString("0.0", Br) + " s em média"); if (u.Cost > 0) l.Add("US$ " + u.Cost.ToString(u.Cost < 1 ? "0.000" : "0.00", Br)); if (u.Fails > 0) l.Add(u.Fails + (u.Fails == 1 ? " falha" : " falhas")); return string.Join(", ", l.ToArray()); }
+        public static string Tell(Used u) { List<string> l = new List<string>(); l.Add(Times(u.Calls)); if (u.In + u.Out > 0) l.Add(Big(u.In + u.Out) + " tokens"); if (u.Calls > 0 && u.Ms > 0) l.Add((u.Ms / 1000.0 / u.Calls).ToString("0.0", Br) + Lang.T(" s em média")); if (u.Cost > 0) l.Add("US$ " + u.Cost.ToString(u.Cost < 1 ? "0.000" : "0.00", Br)); if (u.Fails > 0) l.Add(u.Fails + (u.Fails == 1 ? Lang.T(" falha") : Lang.T(" falhas"))); return string.Join(", ", l.ToArray()); }
 
         internal static Reply Answer(string all)
         {
             if (!Regex.IsMatch(all, @"^ (?:quanto (?:eu )?(?:usei|gastei|consumi|foi usado) (?:de |da |com a |com )?(?:ia|inteligencia artificial|tokens?)|(?:qual (?:e |foi )?)?(?:o )?(?:meu )?(?:uso|consumo) (?:de |da )(?:ia|inteligencia artificial|tokens?)|quantos tokens (?:eu )?(?:usei|gastei))(?: (?:hoje|(?:este|esse|nesse|neste|no) mes|esta semana|essa semana|ate agora))? $")) return null;
-            Bill b = Now; bool month = all.Contains(" mes "), week = all.Contains(" semana "); Used u = month ? b.Since(30) : week ? b.Since(7) : b.Today(true); int alone = b.Alone(month ? 30 : week ? 7 : 1); string when = month ? "Nos últimos 30 dias" : week ? "Nos últimos 7 dias" : "Hoje";
-            if (u.Calls + u.Fails == 0) return new Reply(when + " não houve consulta à IA." + (alone > 0 ? " " + (alone == 1 ? "1 resposta saiu" : alone + " respostas saíram") + " só com as regras do programa." : "")); return new Reply(when + ": " + Tell(u) + "." + (alone > 0 ? " Outras " + alone + " respostas saíram sem IA." : "") + (!month && !week && b.Most > 0 ? " O limite que você pôs é " + b.Most + " por dia." : ""));
+            Bill b = Now; bool month = all.Contains(" mes "), week = all.Contains(" semana "); Used u = month ? b.Since(30) : week ? b.Since(7) : b.Today(true); int alone = b.Alone(month ? 30 : week ? 7 : 1); string when = month ? Lang.T("Nos últimos 30 dias") : week ? Lang.T("Nos últimos 7 dias") : Lang.T("Hoje");
+            if (u.Calls + u.Fails == 0) return new Reply(when + Lang.T(" não houve consulta à IA.") + (alone > 0 ? " " + (alone == 1 ? Lang.T("1 resposta saiu") : alone + Lang.T(" respostas saíram")) + Lang.T(" só com as regras do programa.") : "")); return new Reply(when + ": " + Tell(u) + "." + (alone > 0 ? Lang.T(" Outras ") + alone + Lang.T(" respostas saíram sem IA.") : "") + (!month && !week && b.Most > 0 ? Lang.T(" O limite que você pôs é ") + b.Most + Lang.T(" por dia.") : ""));
         }
     }
 
@@ -81,12 +81,12 @@ namespace BoxBox
     public static class Manner
     {
         public static readonly string[][] All = {
-            new string[] { "", "Equilibrado", "Natural, caloroso e direto.", "natural, caloroso e direto" },
-            new string[] { "pista", "Engenheiro de pista", "Como no rádio da corrida: curto, preciso, primeiro o que importa.", "como um engenheiro de corrida no rádio: frases curtas, calmas e precisas, primeiro o que decide e depois o porquê, com um toque de pista de vez em quando" },
-            new string[] { "parceiro", "Parceiro", "Como um amigo: leve, com humor e gíria na medida.", "como um amigo próximo: leve, bem-humorado, com gíria brasileira na medida e sem forçar" },
-            new string[] { "calmo", "Calmo", "Paciente, explica com cuidado e sem pressa.", "calmo e paciente, explicando com cuidado, sem pressa e sem jargão" },
-            new string[] { "animado", "Animado", "Cheio de energia, comemora o que deu certo.", "animado e cheio de energia, comemorando o que deu certo, sem exagerar quando o assunto é sério" },
-            new string[] { "formal", "Formal", "Polido e completo, sem gíria.", "formal e polido, em português cuidado, sem gíria" } };
+            new string[] { "", Lang.T("Equilibrado"), Lang.T("Natural, caloroso e direto."), "natural, caloroso e direto" },
+            new string[] { "pista", Lang.T("Engenheiro de pista"), Lang.T("Como no rádio da corrida: curto, preciso, primeiro o que importa."), "como um engenheiro de corrida no rádio: frases curtas, calmas e precisas, primeiro o que decide e depois o porquê, com um toque de pista de vez em quando" },
+            new string[] { "parceiro", Lang.T("Parceiro"), Lang.T("Como um amigo: leve, com humor e gíria na medida."), "como um amigo próximo: leve, bem-humorado, com gíria brasileira na medida e sem forçar" },
+            new string[] { "calmo", Lang.T("Calmo"), Lang.T("Paciente, explica com cuidado e sem pressa."), "calmo e paciente, explicando com cuidado, sem pressa e sem jargão" },
+            new string[] { "animado", Lang.T("Animado"), Lang.T("Cheio de energia, comemora o que deu certo."), "animado e cheio de energia, comemorando o que deu certo, sem exagerar quando o assunto é sério" },
+            new string[] { "formal", "Formal", Lang.T("Polido e completo, sem gíria."), "formal e polido, em português cuidado, sem gíria" } };
         public static int At(string id) { return Math.Max(0, Array.FindIndex(All, delegate(string[] m) { return m[0] == (id ?? ""); })); }
         /// How many words an answer may have.
         public static int Room(Habits h, int normal) { return h.Mode == "saver" ? Math.Min(normal, 28) : h.Length < 0 ? normal * 3 / 5 : h.Length > 0 ? normal * 2 : normal; }
@@ -95,8 +95,8 @@ namespace BoxBox
         internal static Reply Answer(string all, Diary d)
         {
             Match m = Regex.Match(all, "^ (?:box box )?(?:pode )?(?:fala|fale|falar|responde|responda|responder|seja|ser|fica|fique|quero que (?:voce )?(?:fale|responda|seja)) (?:comigo )?(?:de (?:um )?jeito |de forma |como (?:um )?|um pouco )?(mais curto|mais direto|menos|mais resumido|mais longo|mais completo|mais detalhado|com mais detalhes|engenheiro(?: de (?:pista|corrida))?|parceiro|amigo|(?:mais )?calmo|(?:mais )?animado|(?:mais )?formal|(?:mais )?informal|normal|equilibrado)(?: (?:comigo|por favor|daqui pra frente|de agora em diante|sempre))? $"); if (!m.Success) return null; string s = m.Groups[1].Value; Habits h = d.Setup; d.Dirty = true;
-            if (Regex.IsMatch(s, "curto|direto|menos|resumido")) { h.Length = Math.Max(-1, h.Length - 1); return new Reply(h.Length < 0 ? "Certo. Respostas curtas." : "Certo. Volto ao tamanho normal."); } if (Regex.IsMatch(s, "longo|completo|detalh")) { h.Length = Math.Min(1, h.Length + 1); return new Reply(h.Length > 0 ? "Certo. Vou responder com mais detalhes." : "Certo. Volto ao tamanho normal."); }
-            h.Tone = s.Contains("engenheiro") ? "pista" : s.Contains("informal") || s == "parceiro" || s == "amigo" ? "parceiro" : s.Contains("calmo") ? "calmo" : s.Contains("animado") ? "animado" : s.Contains("formal") ? "formal" : ""; if (h.Tone == "") h.Length = 0; return new Reply("Certo. Jeito de falar: " + All[At(h.Tone)][1].ToLowerInvariant() + "." + (Ai.Ready ? "" : " Vale quando uma IA estiver ligada; as respostas prontas continuam iguais."));
+            if (Regex.IsMatch(s, "curto|direto|menos|resumido")) { h.Length = Math.Max(-1, h.Length - 1); return new Reply(h.Length < 0 ? Lang.T("Certo. Respostas curtas.") : Lang.T("Certo. Volto ao tamanho normal.")); } if (Regex.IsMatch(s, "longo|completo|detalh")) { h.Length = Math.Min(1, h.Length + 1); return new Reply(h.Length > 0 ? Lang.T("Certo. Vou responder com mais detalhes.") : Lang.T("Certo. Volto ao tamanho normal.")); }
+            h.Tone = s.Contains("engenheiro") ? "pista" : s.Contains("informal") || s == "parceiro" || s == "amigo" ? "parceiro" : s.Contains("calmo") ? "calmo" : s.Contains("animado") ? "animado" : s.Contains("formal") ? "formal" : ""; if (h.Tone == "") h.Length = 0; return new Reply(Lang.T("Certo. Jeito de falar: ") + All[At(h.Tone)][1].ToLowerInvariant() + "." + (Ai.Ready ? "" : Lang.T(" Vale quando uma IA estiver ligada; as respostas prontas continuam iguais.")));
         }
     }
 }

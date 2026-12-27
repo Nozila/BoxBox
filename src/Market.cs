@@ -72,28 +72,28 @@ namespace BoxBox
             settle(); if (price == 0 && size == 0) return null; Good g = new Good(); g.Name = string.Join(" ", name.ToArray()); g.Count = Math.Max(1, count); g.Size = size; g.Unit = unit; g.Price = price; return g;
         }
 
-        static string Base(string unit) { return unit == "kg" ? "o quilo" : unit == "L" ? "o litro" : "cada"; }
-        public static string Size(decimal v, string unit) { return unit == "un" ? Talk.Say(v) + " un" : v < 1 ? Talk.Say(v * 1000) + (unit == "kg" ? " g" : " ml") : Talk.Say(v) + " " + unit; }
+        static string Base(string unit) { return unit == "kg" ? Lang.T("o quilo") : unit == "L" ? Lang.T("o litro") : Lang.T("cada"); }
+        public static string Size(decimal v, string unit) { return unit == "un" ? Talk.Say(v) + Lang.T(" un") : v < 1 ? Talk.Say(v * 1000) + (unit == "kg" ? " g" : " ml") : Talk.Say(v) + " " + unit; }
         static int Less(decimal cheap, decimal dear) { return (int)Math.Round((dear - cheap) / dear * 100, MidpointRounding.AwayFromZero); }
         /// Which of the packages is worth it. null when they cannot be compared.
         public static string Compare(List<Good> l)
         {
-            if (l.Count < 2) return null; Good best = l[0], worst = l[0]; foreach (Good g in l) { if (g.Each < best.Each) best = g; if (g.Each > worst.Each) worst = g; } if (best.Each == worst.Each) return "Dá no mesmo: " + Talk.Money(best.Each) + " " + Base(best.Unit) + ".";
-            return "O de " + Size(best.Size, best.Unit) + " rende mais: " + Talk.Money(best.Each) + " " + Base(best.Unit) + ", contra " + Talk.Money(worst.Each) + ". " + Less(best.Each, worst.Each) + "% mais barato.";
+            if (l.Count < 2) return null; Good best = l[0], worst = l[0]; foreach (Good g in l) { if (g.Each < best.Each) best = g; if (g.Each > worst.Each) worst = g; } if (best.Each == worst.Each) return Lang.T("Dá no mesmo: ") + Talk.Money(best.Each) + " " + Base(best.Unit) + ".";
+            return Lang.T("O de ") + Size(best.Size, best.Unit) + Lang.T(" rende mais: ") + Talk.Money(best.Each) + " " + Base(best.Unit) + Lang.T(", contra ") + Talk.Money(worst.Each) + ". " + Less(best.Each, worst.Each) + Lang.T("% mais barato.");
         }
         /// What to say after something goes in the basket.
         public static string Added(Trip t, Good g)
         {
-            string s = Talk.Upper(g.Name) + (g.Price > 0 ? ": " + Talk.Money(g.Total) : " anotado") + (g.Each > 0 && g.Size != 1 ? ", " + Talk.Money(g.Each) + " " + Base(g.Unit) : "") + "."; Good rival = null; foreach (Good x in t.Goods) if (x != g && x.Group == g.Group && x.Unit == g.Unit && x.Each > 0 && (rival == null || x.Each < rival.Each)) rival = x;
-            if (rival != null && g.Each > 0 && rival.Each != g.Each) { bool me = g.Each < rival.Each; s += " " + (me ? "Esse" : Talk.Upper(rival.Name) + " de " + Size(rival.Size, rival.Unit)) + " rende mais, " + Less(me ? g.Each : rival.Each, me ? rival.Each : g.Each) + "% mais barato."; } return s + " Total: " + Talk.Money(t.Total) + ".";
+            string s = Talk.Upper(g.Name) + (g.Price > 0 ? ": " + Talk.Money(g.Total) : Lang.T(" anotado")) + (g.Each > 0 && g.Size != 1 ? ", " + Talk.Money(g.Each) + " " + Base(g.Unit) : "") + "."; Good rival = null; foreach (Good x in t.Goods) if (x != g && x.Group == g.Group && x.Unit == g.Unit && x.Each > 0 && (rival == null || x.Each < rival.Each)) rival = x;
+            if (rival != null && g.Each > 0 && rival.Each != g.Each) { bool me = g.Each < rival.Each; s += " " + (me ? Lang.T("Esse") : Talk.Upper(rival.Name) + Lang.T(" de ") + Size(rival.Size, rival.Unit)) + Lang.T(" rende mais, ") + Less(me ? g.Each : rival.Each, me ? rival.Each : g.Each) + Lang.T("% mais barato."); } return s + " Total: " + Talk.Money(t.Total) + ".";
         }
         public static string Line(Good g) { return (g.Count > 1 ? g.Count + "x " : "") + Talk.Upper(g.Name) + (g.Size > 0 ? " " + Size(g.Size, g.Unit) : "") + (g.Price > 0 ? ", " + Talk.Money(g.Total) : "") + (g.Each > 0 && g.Size != 1 ? " (" + Talk.Money(g.Each) + "/" + g.Unit + ")" : ""); }
         /// Ends the trip: the list becomes a note, the total becomes spending and what was bought leaves the shopping list.
         public static string Close(Diary d, DateTime now)
         {
-            Trip t = d.Trip; d.Trip = null; d.Dirty = true; if (t == null || t.Goods.Count == 0) return "Mercado fechado, sem nada anotado."; string note = "Mercado, " + Talk.Money(t.Total); foreach (Good g in t.Goods) note += "\n• " + Line(g); Jot j = new Jot(); j.Text = note; j.Time = Store.Stamp(now); d.Notes.Add(j);
-            if (t.Total > 0) { Spend s = new Spend(); s.Value = t.Total; s.Title = "Mercado"; s.Group = "Mercado"; s.Time = Store.Stamp(now); d.Money.Add(s); } int gone = 0; foreach (Good g in t.Goods) foreach (Item i in d.Missing) if (Grocery.Key(i.Name).Split(' ')[0] == Grocery.Key(g.Name).Split(' ')[0]) { i.Done = true; gone++; }
-            return "Mercado fechado: " + (t.Goods.Count == 1 ? "1 item" : t.Goods.Count + " itens") + (t.Total > 0 ? ", " + Talk.Money(t.Total) + ", já nos gastos" : "") + ". A lista ficou nas notas." + (gone > 0 ? " Risquei " + (gone == 1 ? "1 item" : gone + " itens") + " da lista de compras." : "");
+            Trip t = d.Trip; d.Trip = null; d.Dirty = true; if (t == null || t.Goods.Count == 0) return Lang.T("Mercado fechado, sem nada anotado."); string note = Lang.T("Mercado, ") + Talk.Money(t.Total); foreach (Good g in t.Goods) note += "\n• " + Line(g); Jot j = new Jot(); j.Text = note; j.Time = Store.Stamp(now); d.Notes.Add(j);
+            if (t.Total > 0) { Spend s = new Spend(); s.Value = t.Total; s.Title = Lang.T("Mercado"); s.Group = Lang.T("Mercado"); s.Time = Store.Stamp(now); d.Money.Add(s); } int gone = 0; foreach (Good g in t.Goods) foreach (Item i in d.Missing) if (Grocery.Key(i.Name).Split(' ')[0] == Grocery.Key(g.Name).Split(' ')[0]) { i.Done = true; gone++; }
+            return Lang.T("Mercado fechado: ") + (t.Goods.Count == 1 ? "1 item" : t.Goods.Count + Lang.T(" itens")) + (t.Total > 0 ? ", " + Talk.Money(t.Total) + Lang.T(", já nos gastos") : "") + Lang.T(". A lista ficou nas notas.") + (gone > 0 ? Lang.T(" Risquei ") + (gone == 1 ? "1 item" : gone + Lang.T(" itens")) + Lang.T(" da lista de compras.") : "");
         }
     }
 }

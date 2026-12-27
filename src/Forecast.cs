@@ -43,8 +43,8 @@ namespace BoxBox
         public void Save() { Break(); if (file != null && s.Seconds > 0) Store.Write(file, new JavaScriptSerializer().Serialize(s)); }
         public static string Words(State s)
         {
-            CultureInfo br = new CultureInfo("pt-BR"); if (s == null || s.Seconds < 600) return "Aprendo enquanto você joga, com temperatura, potência e ventoinhas. Ainda não tenho jogo suficiente para me avaliar.";
-            string score = "Para um minuto à frente, erro " + s.Mine.ToString("0.0", br) + " °C em média. Dizer que nada muda erra " + s.Still.ToString("0.0", br) + " °C. "; return score + (Ready(s) ? "Já ganho com folga, então mostro a previsão durante o jogo." : s.Seconds < Trial ? "Preciso de 3 horas de jogo antes de confiar nisso." : "Ainda não ganho com folga, então não mostro a previsão.");
+            CultureInfo br = Lang.Culture; if (s == null || s.Seconds < 600) return Lang.T("Aprendo enquanto você joga, com temperatura, potência e ventoinhas. Ainda não tenho jogo suficiente para me avaliar.");
+            string score = Lang.T("Para um minuto à frente, erro ") + s.Mine.ToString("0.0", br) + Lang.T(" °C em média. Dizer que nada muda erra ") + s.Still.ToString("0.0", br) + " °C. "; return score + (Ready(s) ? Lang.T("Já ganho com folga, então mostro a previsão durante o jogo.") : s.Seconds < Trial ? Lang.T("Preciso de 3 horas de jogo antes de confiar nisso.") : Lang.T("Ainda não ganho com folga, então não mostro a previsão."));
         }
     }
 }

@@ -85,7 +85,7 @@ namespace BoxBox
         string Text(int at, int max) { byte[] b = new byte[Math.Max(0, Math.Min(max, view.ReadInt32(at)))]; view.ReadArray(at + 4, b, 0, b.Length); return Encoding.UTF8.GetString(b); }
         void Text(int at, string s, int max)
         {
-            byte[] b = Encoding.UTF8.GetBytes(s); if (b.Length > max) throw new InvalidOperationException("Texto grande demais para a memória compartilhada.");
+            byte[] b = Encoding.UTF8.GetBytes(s); if (b.Length > max) throw new InvalidOperationException(Lang.T("Texto grande demais para a memória compartilhada."));
             view.Write(at, b.Length); view.WriteArray(at + 4, b, 0, b.Length);
         }
         public void Dispose() { view.Dispose(); map.Dispose(); gate.Dispose(); changed.Dispose(); }
@@ -158,7 +158,7 @@ namespace BoxBox
             monitor.Clean = delegate(int seconds) { ui.Post(delegate { config = link.Read(); config.GpuClean += seconds; Mine(); }, null); };
             monitor.Broke = delegate(Failure f) { ui.Post(delegate { if (!monitor.InGame) Tell(f.Title + ". " + f.Text); }, null); };
             monitor.Lowered = delegate(int by, string why) { ui.Post(delegate { Lower(by, why); }, null); };
-            if (monitor.Interrupted) { monitor.ForgetInterruption(); if (config.GpuOffset > 0) { config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - 30); note = "O computador desligou com o ajuste da placa ligado. Por segurança, baixei em 30 MHz."; link.Write(config, false); } }
+            if (monitor.Interrupted) { monitor.ForgetInterruption(); if (config.GpuOffset > 0) { config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - 30); note = Lang.T("O computador desligou com o ajuste da placa ligado. Por segurança, baixei em 30 MHz."); link.Write(config, false); } }
             summon = new Summon(delegate { Reach.Call(Reach.Show, null, false); }); sensors.Wake = engine.Wake; keys = new KeyWatcher(sensors.KeyPressed);
 
             Dress(); tray.Text = "Box Box"; tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
@@ -166,11 +166,11 @@ namespace BoxBox
             tray.MouseUp += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Right) quick.Pop(Cursor.Position); }; tray.Visible = true;
 
             strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % (Hud.Own + 1); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = config.Overlay; config.Overlay = was > 0 ? 0 : hidden; if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; overlay.Placed = delegate(int x, int y) { config = link.Read(); config.Hud.X = x; config.Hud.Y = y; Mine(); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; Reach.One.Game = monitor.GameId; strip.Tick(c, s); string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s = s.Aside(news); } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
-            monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell("A placa ficou " + (minutes == 1 ? "1 minuto" : minutes + " minutos") + " na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico."); }, null); };
+            monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell(Lang.T("A placa ficou ") + (minutes == 1 ? Lang.T("1 minuto") : minutes + Lang.T(" minutos")) + Lang.T(" na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico.")); }, null); };
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
             // Startup touches a lot of memory that is never used again; hand it back once.
             settle.Interval = 4000; settle.Tick += delegate { settle.Stop(); GC.Collect(); SetProcessWorkingSetSize(new IntPtr(-1), new IntPtr(-1), new IntPtr(-1)); }; settle.Start(); string home = Path.GetDirectoryName(file); Ai.Use(home); mail = new Mail(delegate { Around a = Near(Path.Combine(home, Diary.Name)); Action<Action<Diary>> keep = a.Edit; a.Edit = delegate(Action<Diary> c) { keep(c); ui.Post(delegate { if (!quitting) Ring(); }, null); }; a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(home, "jogos.json")) ?? a.Games; return a; }, delegate { return shut || Sensors.IdleSeconds() > 300 && !monitor.InGame; }, delegate { return shut; }); mail.Desk = new Desk { Config = config, State = delegate { Dictionary<string, object> r = null; ui.Send(delegate { r = Panel_(config, latest ?? new Stats(), lights.KeyboardType != 0); }, null); return r; }, Press = delegate(string page, string name) { bool ok = false; ui.Send(delegate { if (quitting) return; foreach (QuickMenu.Item i in Offer(page)) if (i.Name == name && (i.Tile || i.Check || i.Glyph == null) && i.Enabled && i.Do != null) { i.Do(); ok = true; break; } }, null); return ok; }, Watched = delegate(bool on) { ui.Post(delegate { if (!quitting) monitor.Watching = on || link.Watching; }, null); } }; Ring();
-            On(link.Changed, delegate { monitor.Watching = link.Watching; int c = link.Command; if (c == 1 || c == 3) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = "O modo estabilidade está ligado. Desligue antes de procurar um undervolt."; else if (c == 1 && bad > 0) note = "A placa caiu " + (bad == 1 ? "1 vez" : bad + " vezes") + " nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."; else { note = null; tuner.Bad = config.GpuBad; tuner.Start(); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); else if (c == 7) Open(); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
+            On(link.Changed, delegate { monitor.Watching = link.Watching; int c = link.Command; if (c == 1 || c == 3) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = Lang.T("O modo estabilidade está ligado. Desligue antes de procurar um undervolt."); else if (c == 1 && bad > 0) note = Lang.T("A placa caiu ") + (bad == 1 ? Lang.T("1 vez") : bad + Lang.T(" vezes")) + Lang.T(" nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."); else { note = null; tuner.Bad = config.GpuBad; tuner.Start(); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); else if (c == 7) Open(); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
             Microsoft.Win32.SystemEvents.SessionSwitch += delegate(object o, Microsoft.Win32.SessionSwitchEventArgs e)
             {
                 if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) { shut = true; engine.Locked(true); }
@@ -183,10 +183,10 @@ namespace BoxBox
         void On(WaitHandle h, Action a) { ThreadPool.RegisterWaitForSingleObject(h, delegate { ui.Post(delegate { if (!quitting) a(); }, null); }, null, -1, false); }
         void Lower(int by, string why) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - by); note = why; Mine(); }
         void Mine() { link.Write(config, false); Use(); }
-        void Keys_() { if (overlay == null || quitting) return; string taken = overlay.Listen(playing, config.Hud); if (taken != null) note = "Outro programa já usa " + taken + ". Escolha outro atalho em Jogos, Overlay."; }
+        void Keys_() { if (overlay == null || quitting) return; string taken = overlay.Listen(playing, config.Hud); if (taken != null) note = Lang.T("Outro programa já usa ") + taken + Lang.T(". Escolha outro atalho em Jogos, Overlay."); }
         readonly Summon summon; Process agent;
         /// The shortcut of the agent, and the agent itself kept open when the user asked for that.
-        void Agent_() { bool on = config.Has("agent"); if (!summon.Listen(on ? config.Agent.Key : 0)) note = "Outro programa já usa " + Hud.Say(config.Agent.Key) + ". Escolha outro atalho em Ajustes, Agente."; if (on && config.Agent.Ready && (agent == null || agent.HasExited)) agent = Launch("--agent"); }
+        void Agent_() { bool on = config.Has("agent"); if (!summon.Listen(on ? config.Agent.Key : 0)) note = Lang.T("Outro programa já usa ") + Hud.Say(config.Agent.Key) + Lang.T(". Escolha outro atalho em Ajustes, Agente."); if (on && config.Agent.Ready && (agent == null || agent.HasExited)) agent = Launch("--agent"); }
         string worn;
         /// The icon near the clock and the shortcuts follow the shape and the colors. The strip, the menu and the overlay read them at each drawing.
         void Dress() { string now = config.Shape + config.Palette; if (now == worn) return; worn = now; Icons.Wear(tray, config.Shape, config.Palette); Icons.Fresh(Path.GetDirectoryName(file), config.Shape, config.Palette); }
@@ -194,8 +194,8 @@ namespace BoxBox
         void Save()
         {
             try { File.WriteAllText(file, config.Json()); }
-            catch (IOException e) { Tell("Não consegui salvar as preferências: " + e.Message); }
-            catch (UnauthorizedAccessException e) { Tell("Não consegui salvar as preferências: " + e.Message); }
+            catch (IOException e) { Tell(Lang.T("Não consegui salvar as preferências: ") + e.Message); }
+            catch (UnauthorizedAccessException e) { Tell(Lang.T("Não consegui salvar as preferências: ") + e.Message); }
         }
         readonly System.Windows.Forms.Timer bell = new System.Windows.Forms.Timer(); volatile string ringing; DateTime quiet; readonly HashSet<string> rung = new HashSet<string>(); // ringing: what is being shown over the game
         /// Says what has come due and sleeps until the next one. With nothing marked, it does not wake at all.
@@ -215,8 +215,8 @@ namespace BoxBox
         internal static Dictionary<string, object> Panel_(Config c, Stats s, bool lights)
         {
             List<object> tiles = new List<object>(), warns = new List<object>(); Dictionary<string, object> pages = Ai.Map(); Action<Action<Config>> none = delegate { }; foreach (QuickMenu.Item i in QuickMenu.Build("main", c, s, lights, true, none, null, null, null)) if (i.Tile) { tiles.Add(Ai.Map("name", i.Name, "state", i.State, "on", i.On, "can", i.Enabled, "glyph", ((int)i.Glyph[0]).ToString("x4"), "page", i.Page)); if (i.Page == null) continue; List<object> l = new List<object>(); foreach (QuickMenu.Item o in QuickMenu.Build(i.Page, c, s, lights, true, none, null, null, null)) if (o.Glyph == null) l.Add(new object[] { o.Name, o.Check }); pages[i.Page] = l.ToArray(); }
-            if (s.Game != null && s.Warns != null) foreach (Warn w in s.Warns) warns.Add(new object[] { w.Title, w.Text, w.Fix }); if (s.Problem != null) warns.Add(new object[] { "Ajuste não aplicado", s.Problem, null });
-            return Ai.Map("pc", Ai.Map("game", s.Game == null ? null : s.Name ?? s.Game, "part", s.Part, "fps", s.Fps, "low", s.Low, "headline", s.Headline(), "idle", "Tudo calmo por aqui.", "played", s.Played < 60 ? null : Ui.Long(s.Played), "cpuUse", s.CpuUse, "cpuTemp", s.CpuTemp, "cpuWatts", s.CpuWatts, "cpuHot", s.CpuHot, "gpuUse", s.GpuUse, "gpuTemp", s.GpuTemp, "gpuWatts", s.GpuWatts, "gpuHot", s.GpuHot, "ram", Math.Round(s.TotalGb - s.FreeGb, 1), "ramAll", Math.Round(s.TotalGb, 1), "video", Math.Round(s.VideoUsed, 1), "videoAll", Math.Round(s.VideoTotal, 1), "warns", warns.ToArray(), "tiles", tiles.ToArray(), "pages", pages));
+            if (s.Game != null && s.Warns != null) foreach (Warn w in s.Warns) warns.Add(new object[] { w.Title, w.Text, w.Fix }); if (s.Problem != null) warns.Add(new object[] { Lang.T("Ajuste não aplicado"), s.Problem, null });
+            return Ai.Map("pc", Ai.Map("game", s.Game == null ? null : s.Name ?? s.Game, "part", s.Part, "fps", s.Fps, "low", s.Low, "headline", s.Headline(), "idle", Lang.T("Tudo calmo por aqui."), "played", s.Played < 60 ? null : Ui.Long(s.Played), "cpuUse", s.CpuUse, "cpuTemp", s.CpuTemp, "cpuWatts", s.CpuWatts, "cpuHot", s.CpuHot, "gpuUse", s.GpuUse, "gpuTemp", s.GpuTemp, "gpuWatts", s.GpuWatts, "gpuHot", s.GpuHot, "ram", Math.Round(s.TotalGb - s.FreeGb, 1), "ramAll", Math.Round(s.TotalGb, 1), "video", Math.Round(s.VideoUsed, 1), "videoAll", Math.Round(s.VideoTotal, 1), "warns", warns.ToArray(), "tiles", tiles.ToArray(), "pages", pages));
         }
         /// To the phone too, when the user is not here.
         void Away_(string s) { mail.Push(s, delegate { return Diary.Load(Path.Combine(Path.GetDirectoryName(file), Diary.Name)).Setup.Asleep(DateTime.Now); }); }
@@ -252,7 +252,7 @@ namespace BoxBox
                 {
                     Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(folder, "jogos.json")) ?? a.Games; foreach (Chore x in l)
                     {
-                        Chore c = x; a.Now = DateTime.Now; Chore.Outcome o = c.Run(a, playing || Reach.Busy); a.Edit(delegate(Diary d) { c.Settle(d); if (o.Say != null) d.Heard(false, o.Say, DateTime.Now); if (o.Act != null) d.Heard(false, "Hora da tarefa: " + Talk.Lower(c.Text) + ".", DateTime.Now); }); if (o.Act != null) { Reach.Ask(o.Act); Thread.Sleep(1500); for (int i = 0; i < 300 && Reach.Busy && !quitting; i++) Thread.Sleep(1000); }
+                        Chore c = x; a.Now = DateTime.Now; Chore.Outcome o = c.Run(a, playing || Reach.Busy); a.Edit(delegate(Diary d) { c.Settle(d); if (o.Say != null) d.Heard(false, o.Say, DateTime.Now); if (o.Act != null) d.Heard(false, Lang.T("Hora da tarefa: ") + Talk.Lower(c.Text) + ".", DateTime.Now); }); if (o.Act != null) { Reach.Ask(o.Act); Thread.Sleep(1500); for (int i = 0; i < 300 && Reach.Busy && !quitting; i++) Thread.Sleep(1000); }
                         string say = o.Say; if (say != null) ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); Away_(say); if (!monitor.InGame) Tell(Short(say)); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
                     }
                 }
@@ -267,7 +267,7 @@ namespace BoxBox
                 try
                 {
                     Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(folder, "jogos.json")) ?? a.Games; bool more = true, mine = true; while (more && mine && !quitting) { a.Now = DateTime.Now; a.Stats = latest ?? new Stats(); more = g.Turn(a); if (more) g.Next = Store.Stamp(DateTime.Now.AddMinutes(25)); a.Edit(delegate(Diary d) { mine = g.Settle(d); if (mine && !g.Going) d.Heard(false, g.Said, DateTime.Now); }); }
-                    if (mine && !g.Going) ui.Post(delegate { if (quitting) return; string say = g.State == "met" ? "Meta cumprida: " + Talk.Lower(g.Text) + "." : "Parei a meta com " + g.Met + " de " + g.Points.Count + " pontos: " + Talk.Lower(g.Text) + "."; Over(say, DateTime.Now); Away_(g.Said ?? say); if (!monitor.InGame) Tell(Short(say)); if (!aloud) System.Media.SystemSounds.Asterisk.Play(); }, null);
+                    if (mine && !g.Going) ui.Post(delegate { if (quitting) return; string say = g.State == "met" ? Lang.T("Meta cumprida: ") + Talk.Lower(g.Text) + "." : Lang.T("Parei a meta com ") + g.Met + Lang.T(" de ") + g.Points.Count + Lang.T(" pontos: ") + Talk.Lower(g.Text) + "."; Over(say, DateTime.Now); Away_(g.Said ?? say); if (!monitor.InGame) Tell(Short(say)); if (!aloud) System.Media.SystemSounds.Asterisk.Play(); }, null);
                 }
                 catch (IOException) { } catch (UnauthorizedAccessException) { } ui.Post(delegate { if (!quitting) Ring(); }, null);
             }); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start();
@@ -288,7 +288,7 @@ namespace BoxBox
             }
             window = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--window") { UseShellExecute = false });
             AllowSetForegroundWindow(window.Id); window.EnableRaisingEvents = true;
-            window.Exited += delegate { ui.Post(delegate { if (!quitting) { link.Watching = false; monitor.Watching = false; } if (told || quitting) return; told = true; Tell("O Box Box continua cuidando dos jogos e do teclado. Para fechar de vez, use o ícone perto do relógio."); }, null); };
+            window.Exited += delegate { ui.Post(delegate { if (!quitting) { link.Watching = false; monitor.Watching = false; } if (told || quitting) return; told = true; Tell(Lang.T("O Box Box continua cuidando dos jogos e do teclado. Para fechar de vez, use o ícone perto do relógio.")); }, null); };
         }
         void Quit()
         {
@@ -350,7 +350,7 @@ namespace BoxBox
         [STAThread] static int Main(string[] args) { int code = Go(args); if (Loaded("Windows.Data.Pdf.dll") != IntPtr.Zero) TerminateProcess(GetCurrentProcess(), code); return code; }
         static int Go(string[] args)
         {
-            string mode = args.Length > 0 ? args[0] : "";
+            string mode = args.Length > 0 ? args[0] : ""; if (Array.IndexOf(new string[] { "--test", "--shot", "--probe", "--slides", "--painel", "--prepare", "--gpu" }, mode) >= 0) Lang.Use(Environment.GetEnvironmentVariable("BOXBOX_TESTE_IDIOMA") == "en" ? "en" : "pt"); // the tests are written in Portuguese, and so is what the helper answers
             if (mode == "--test" && args.Length >= 2) return RunTests(args[1], args.Length > 2 ? int.Parse(args[2]) : 0);
             if (mode == "--shot" && args.Length == 4) return RunShot(args[1], args[2], args[3]);
             if (mode == "--probe" && args.Length == 2) return Probe(args[1]);
@@ -366,7 +366,7 @@ namespace BoxBox
             if (mode == "--motor" && args.Length == 2) return Motor.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), args[1]);
             if (mode == "--clean") { try { return Setup.Clean(); } catch (Exception) { return 4; } }
             if (mode == "--uninstall") return RunRemove(args);
-            if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall();
+            if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall(args.Length > 1 ? args[1] : null); if (mode == "--reopen") { Thread.Sleep(1200); /* the choice is written to the disk a moment after it is made */ string at = Path.GetDirectoryName(Install.Self); if (Install.Quit(at)) using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self) { UseShellExecute = false, WorkingDirectory = at })) { } return 0; }
             return RunHost(mode);
         }
         // Kept apart so that the host never loads the assemblies only the others need.
@@ -374,7 +374,7 @@ namespace BoxBox
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunShot(string png, string effect, string type) { return Ui.Shot(png, effect, int.Parse(type)); }
         /// A text into a presentation: a folder gets the slides as pictures too.
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunSlides(string from, string to) { Deck d = Deck.Parse(File.ReadAllText(from)); Directory.CreateDirectory(to); using (FileStream f = File.Create(Path.Combine(to, "slides.pptx"))) d.Save(f); for (int i = 0; i < d.Slides.Count; i++) using (System.Drawing.Bitmap b = d.Picture(i, 960)) b.Save(Path.Combine(to, "slide" + (i + 1) + ".png")); string v = Path.Combine(to, "video.mp4"); if (File.Exists(v)) File.Delete(v); Film.Make(d, v, Film.Voices, null, null); return 0; }
-        [MethodImpl(MethodImplOptions.NoInlining)] static int RunInstall() { return Welcome.Run(Install.Found(), false); }
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunInstall(string tongue) { string at = Install.Found(), l = tongue == "pt" || tongue == "en" ? tongue : at == null ? "" : Lang.Chosen(at); Welcome.Tongue = tongue == "pt" || tongue == "en" ? tongue : null; Lang.Use(l == "" ? Lang.Windows : l); return Welcome.Run(at, false); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunRemove(string[] args) { return Install.Remove(args); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunWindow() { return Ui.Run(); }
 
@@ -394,7 +394,7 @@ namespace BoxBox
                 Stopwatch w = Stopwatch.StartNew(); Stats s = m.Read(); long ms = w.ElapsedMilliseconds;
                 lines.Add(ms + " ms; firmware " + f.CpuTemperature + " C; " + s.Json()); Thread.Sleep(1000);
             }
-            Stats plain = new Stats(); using (Adapter a = new Adapter()) { for (int i = 0; i < 3; i++) { a.Read(plain); Thread.Sleep(700); } lines.Add("placa pelo Windows: " + a.Name + ", " + plain.GpuTemp.ToString("0.0") + " C, " + plain.GpuUse.ToString("0") + "%, " + plain.VideoUsed.ToString("0.00") + " de " + plain.VideoTotal.ToString("0.00") + " GB"); } using (Arc_ intel = new Arc_()) { Stats own = new Stats(); bool ok = false; for (int i = 0; i < 3; i++) { ok = intel.Read(own); Thread.Sleep(700); } lines.Add("driver da Intel: " + (ok ? intel.Name + ", " + own.GpuMhz.ToString("0") + " MHz, " + own.GpuTemp.ToString("0") + " C, " + own.GpuWatts.ToString("0.0") + " W, " + own.GpuUse.ToString("0") + "%" : "sem resposta")); } lines.Add("processador: base " + Chip.Base + ", maximo " + Chip.Top + ", nucleos mistos " + Chip.Mixed);
+            Stats plain = new Stats(); using (Adapter a = new Adapter()) { for (int i = 0; i < 3; i++) { a.Read(plain); Thread.Sleep(700); } lines.Add("placa pelo Windows: " + a.Name + ", " + plain.GpuTemp.ToString("0.0") + " C, " + plain.GpuUse.ToString("0") + "%, " + plain.VideoUsed.ToString("0.00") + Lang.T(" de ") + plain.VideoTotal.ToString("0.00") + " GB"); } using (Arc_ intel = new Arc_()) { Stats own = new Stats(); bool ok = false; for (int i = 0; i < 3; i++) { ok = intel.Read(own); Thread.Sleep(700); } lines.Add("driver da Intel: " + (ok ? intel.Name + ", " + own.GpuMhz.ToString("0") + " MHz, " + own.GpuTemp.ToString("0") + " C, " + own.GpuWatts.ToString("0.0") + " W, " + own.GpuUse.ToString("0") + "%" : "sem resposta")); } lines.Add("processador: base " + Chip.Base + ", maximo " + Chip.Top + ", nucleos mistos " + Chip.Mixed);
             string temp = Path.Combine(Path.GetTempPath(), "boxbox-diagnostico-" + Guid.NewGuid() + ".json"); Shelf shelf = new Shelf(temp); Stopwatch t = Stopwatch.StartNew(); shelf.Learn(c.Games, c.Refused); lines.Add("jogos: " + t.ElapsedMilliseconds + " ms");
             foreach (KeyValuePair<string, GameInfo> g in Shelf.Read(temp)) lines.Add("  " + g.Key + " | " + g.Value.Name + " | " + g.Value.Source + " | " + g.Value.Minutes / 60 + " h (" + g.Value.BeforeFrom + ")" + (g.Value.External ? " | externo" : "") + " | " + g.Value.Path); File.Delete(temp);
             t.Restart(); Dictionary<string, Installed.Entry> disk = Installed.All(c.Games, c.Refused); lines.Add("instalados: " + t.ElapsedMilliseconds + " ms"); foreach (KeyValuePair<string, Installed.Entry> g in disk) lines.Add("  " + g.Key + " | " + g.Value.Game.Name + " | " + g.Value.Game.Source + " | " + g.Value.Open + " | " + g.Value.Game.Path);

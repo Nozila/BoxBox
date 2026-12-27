@@ -59,7 +59,7 @@ namespace BoxBox
 
         public const double LowMemory = 1.5;
         /// Why there is no frame rate, in the words of the screens. fresh: the part with permission already listens to both sources.
-        public string NoFrames(bool fresh) { return !Ready ? "Libere a parte com permissão em Início para eu contar os quadros." : !Dark ? "Ainda estou contando os primeiros quadros." : fresh ? "O Windows não está informando os quadros deste jogo. O resto continua medido." : "Este jogo não informa os quadros do jeito que o contador instalado lê. Em Início, atualize a parte com permissão."; }
+        public string NoFrames(bool fresh) { return !Ready ? Lang.T("Libere a parte com permissão em Início para eu contar os quadros.") : !Dark ? Lang.T("Ainda estou contando os primeiros quadros.") : fresh ? Lang.T("O Windows não está informando os quadros deste jogo. O resto continua medido.") : Lang.T("Este jogo não informa os quadros do jeito que o contador instalado lê. Em Início, atualize a parte com permissão."); }
         /// "gpu", "cpu", or "" when nothing clearly holds the game back. The use percentage alone misleads: with little to
         /// do the driver lowers the chip's own clock, and a slow clock looks busy. That case is GpuSpare.
         public string Limit()
@@ -69,23 +69,23 @@ namespace BoxBox
         }
         public string Headline()
         {
-            if (Game == null) return "Nenhum jogo aberto";
-            if (GpuUse < 0) return "Sem leitura da placa de vídeo";
-            if (Cap > 0 && Held == 0) return "A placa de vídeo está cedendo calor para o processador";
-            string l = Limit(); if (l == "lock") return Hz >= Locked * 1.15 ? "Preso em " + Locked + " FPS por um limite" : "Estável em " + Locked + " FPS"; if (l == "gpu") return "A placa de vídeo é o limite agora"; if (l == "cpu") return "O processador é o limite agora";
-            return GpuSpare || GpuUse < 88 ? "A placa de vídeo está sobrando" : "Processador e placa de vídeo equilibrados";
+            if (Game == null) return Lang.T("Nenhum jogo aberto");
+            if (GpuUse < 0) return Lang.T("Sem leitura da placa de vídeo");
+            if (Cap > 0 && Held == 0) return Lang.T("A placa de vídeo está cedendo calor para o processador");
+            string l = Limit(); if (l == "lock") return Hz >= Locked * 1.15 ? Lang.T("Preso em ") + Locked + Lang.T(" FPS por um limite") : Lang.T("Estável em ") + Locked + " FPS"; if (l == "gpu") return Lang.T("A placa de vídeo é o limite agora"); if (l == "cpu") return Lang.T("O processador é o limite agora");
+            return GpuSpare || GpuUse < 88 ? Lang.T("A placa de vídeo está sobrando") : Lang.T("Processador e placa de vídeo equilibrados");
         }
         public string Detail()
         {
-            if (Game == null) return "Abra um jogo para ver quem está segurando o desempenho.";
-            CultureInfo br = new CultureInfo("pt-BR"); string s = "", l = Limit(), clock = GpuMhz > 0 ? (GpuMhz / 1000).ToString("0.0", br) + " GHz" : "";
-            if (Cap > 0 && Held == 0) s = "O processador é o limite neste jogo. A placa está em até " + Cap + " MHz, o bastante para o que ele consegue mandar.";
-            else if (l == "lock") s = "A placa trabalha a " + GpuUse.ToString("0") + "% em " + clock + (Hz >= Locked * 1.15 ? ". Quem segura é o limite do jogo, o V-Sync ou o driver, e a sua tela vai a " + Hz + " Hz." : ", e o FPS não sai do lugar."); else if (l == "gpu") s = Held > 0 ? "Ela está presa em até " + Held + " MHz" + (Steady ? " pelo modo estabilidade." : ", como você escolheu.") : GpuHot ? "Ela está reduzindo o clock por calor." : GpuPower ? "Ela chegou ao limite de potência." : "Mais processador não aumentaria o FPS neste momento.";
-            else if (l == "cpu") s = "Ele está no teto de temperatura. " + (GpuSpare ? "A placa está sobrando e já baixou o próprio clock para " + clock + ". " : "A placa está sobrando. ") + "Se o jogo tem limite de FPS ou V-Sync, isso é normal.";
-            else if (GpuUse >= 0 && (GpuSpare || GpuUse < 88)) s = "Pode ser limite de FPS, V-Sync, menu, carregamento ou o processador.";
-            else if (GpuUse >= 0) s = "Nenhum dos dois está sobrando muito.";
-            if (FreeGb >= 0 && FreeGb < LowMemory && !(Say ?? "").StartsWith("Pouca RAM")) s += " Restam só " + FreeGb.ToString("0.0", br) + " GB de RAM, o que pode causar travadas." + (Heavy.Count > 0 ? " Fora o jogo, quem mais ocupa: " + string.Join(", ", Heavy.ToArray()) + "." : "");
-            if (Near && !(Say ?? "").StartsWith("Placa perto")) s += " A placa está a " + (Margin <= ShutAt ? "0" : (Margin - ShutAt).ToString()) + " °C da faixa em que a NVIDIA prevê desligar."; return s.Trim();
+            if (Game == null) return Lang.T("Abra um jogo para ver quem está segurando o desempenho.");
+            CultureInfo br = Lang.Culture; string s = "", l = Limit(), clock = GpuMhz > 0 ? (GpuMhz / 1000).ToString("0.0", br) + " GHz" : "";
+            if (Cap > 0 && Held == 0) s = Lang.T("O processador é o limite neste jogo. A placa está em até ") + Cap + Lang.T(" MHz, o bastante para o que ele consegue mandar.");
+            else if (l == "lock") s = Lang.T("A placa trabalha a ") + GpuUse.ToString("0") + Lang.T("% em ") + clock + (Hz >= Locked * 1.15 ? Lang.T(". Quem segura é o limite do jogo, o V-Sync ou o driver, e a sua tela vai a ") + Hz + " Hz." : Lang.T(", e o FPS não sai do lugar.")); else if (l == "gpu") s = Held > 0 ? Lang.T("Ela está presa em até ") + Held + " MHz" + (Steady ? Lang.T(" pelo modo estabilidade.") : Lang.T(", como você escolheu.")) : GpuHot ? Lang.T("Ela está reduzindo o clock por calor.") : GpuPower ? Lang.T("Ela chegou ao limite de potência.") : Lang.T("Mais processador não aumentaria o FPS neste momento.");
+            else if (l == "cpu") s = Lang.T("Ele está no teto de temperatura. ") + (GpuSpare ? Lang.T("A placa está sobrando e já baixou o próprio clock para ") + clock + ". " : Lang.T("A placa está sobrando. ")) + Lang.T("Se o jogo tem limite de FPS ou V-Sync, isso é normal.");
+            else if (GpuUse >= 0 && (GpuSpare || GpuUse < 88)) s = Lang.T("Pode ser limite de FPS, V-Sync, menu, carregamento ou o processador.");
+            else if (GpuUse >= 0) s = Lang.T("Nenhum dos dois está sobrando muito.");
+            if (FreeGb >= 0 && FreeGb < LowMemory && !(Say ?? "").StartsWith(Lang.T("Pouca RAM"))) s += Lang.T(" Restam só ") + FreeGb.ToString("0.0", br) + Lang.T(" GB de RAM, o que pode causar travadas.") + (Heavy.Count > 0 ? Lang.T(" Fora o jogo, quem mais ocupa: ") + string.Join(", ", Heavy.ToArray()) + "." : "");
+            if (Near && !(Say ?? "").StartsWith(Lang.T("Placa perto"))) s += Lang.T(" A placa está a ") + (Margin <= ShutAt ? "0" : (Margin - ShutAt).ToString()) + Lang.T(" °C da faixa em que a NVIDIA prevê desligar."); return s.Trim();
         }
         /// Within two degrees of where NVIDIA says the chip switches itself off.
         public bool Near { get { return Margin != NoMargin && Margin <= ShutAt + 2; } }
@@ -352,7 +352,7 @@ namespace BoxBox
         volatile bool seen, resend; int real = -1, modeSaved = -2, fansSaved = -2, charge = -1, chargeAsked = -1, fanWanted = -1; bool fansMax; Stopwatch chargeAge;
         bool Send(int mode) { if (!firmware.SetMode(mode)) return false; real = mode; Cool(true); return true; }
         /// Sent only when something changes, so another program that sets the fans afterwards is respected.
-        void Cool(bool again) { bool max = config.FanMode == 2 || config.FanMode == 1 && gameId != 0; if (max == fansMax && !(again && max)) return; if (firmware.SetFans(max)) fansMax = max; else problem = "O firmware não aceitou o comando das ventoinhas."; }
+        void Cool(bool again) { bool max = config.FanMode == 2 || config.FanMode == 1 && gameId != 0; if (max == fansMax && !(again && max)) return; if (firmware.SetFans(max)) fansMax = max; else problem = Lang.T("O firmware não aceitou o comando das ventoinhas."); }
         /// What is really in force: the last thing sent from here, unless the Fn keys or the vendor's app changed it later.
         void Panel(Stats s)
         {
@@ -362,7 +362,7 @@ namespace BoxBox
         void Board()
         {
             if (resend) { resend = false; if (real >= 0 && (gameId != 0 || config.PowerMode >= 0)) Send(real); else Cool(true); } if (fanWanted != config.FanMode) { fanWanted = config.FanMode; Cool(false); }
-            if (config.Charge >= 0 && config.Charge != chargeAsked) { int now = firmware.Charge; if (now >= 0) { chargeAsked = config.Charge; if (now != config.Charge && !firmware.SetCharge(config.Charge)) problem = "O firmware não aceitou o limite de carga da bateria."; chargeAge = null; } }
+            if (config.Charge >= 0 && config.Charge != chargeAsked) { int now = firmware.Charge; if (now >= 0) { chargeAsked = config.Charge; if (now != config.Charge && !firmware.SetCharge(config.Charge)) problem = Lang.T("O firmware não aceitou o limite de carga da bateria."); chargeAge = null; } }
         }
         static bool Plugged { get { return System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Offline; } }
         void FindTs(int age) { if (tsAge == null || tsAge.ElapsedMilliseconds > age) { ts = ThrottleStop.Running(); tsAge = Stopwatch.StartNew(); } } // listing every program is the expensive part
@@ -418,7 +418,7 @@ namespace BoxBox
             else
             {
                 thermostat.Tick(s.CpuTemp, s.CpuMhz, config.Ceiling, passed); thermo = !thermostat.Obeyed ? "refused" : thermostat.Limit > 0 ? "holding" : "ready";
-                if (!thermostat.Obeyed && !refusal) { refusal = true; bool opens = ThrottleStop.Start(); problem = "O Windows não obedeceu ao limite de temperatura. " + (opens ? "Abri o ThrottleStop para cuidar disso." : "Abra o ThrottleStop por enquanto."); }
+                if (!thermostat.Obeyed && !refusal) { refusal = true; bool opens = ThrottleStop.Start(); problem = Lang.T("O Windows não obedeceu ao limite de temperatura. ") + (opens ? Lang.T("Abri o ThrottleStop para cuidar disso.") : Lang.T("Abra o ThrottleStop por enquanto.")); }
             }
             s.ClockLimit = thermostat.Limit; s.Thermo = thermo;
         }
@@ -435,31 +435,31 @@ namespace BoxBox
                 bool slack = s.CpuHot && s.GpuUse >= 0 && (s.GpuSpare || s.GpuUse < 90); allowed = focus != "auto" || (hold > 0 ? learner.Of(found.Key).Verdict == "yes" : learner.Allow(s.Fps, allowed ? balance.Cap > 0 : slack, seconds));
                 if (!allowed) balance.Pause(); else { balance.Step(s, focus, seconds); if (balance.Lost < 0 && focus == "auto" && hold == 0) learner.Note(found.Key, balance.Lost); balance.Lost = 0; }
             }
-            int cap = balance.Cap; if (hold > 0 && (cap == 0 || hold <= cap)) { cap = hold; if (s.Cap == hold) s.Held = hold; } over = s.Cap > 0 && s.Cap == cap && s.GpuMhz > s.Cap + 45 ? over + seconds : 0; if (over > 15) problem = "A placa passou do clock pedido. O driver não está obedecendo ao limite.";
+            int cap = balance.Cap; if (hold > 0 && (cap == 0 || hold <= cap)) { cap = hold; if (s.Cap == hold) s.Held = hold; } over = s.Cap > 0 && s.Cap == cap && s.GpuMhz > s.Cap + 45 ? over + seconds : 0; if (over > 15) problem = Lang.T("A placa passou do clock pedido. O driver não está obedecendo ao limite.");
             if (offset > 0) Mark(true); control.Want(offset, cap, gameId); s.Dark = lamp.Add(front && s.GpuUse >= 20, s.Fps, seconds); if (offset == 0) Mark(false); Learner.Notes n = learner.Of(found.Key); s.LearnPairs = n.Pairs.Count; s.LearnVerdict = n.Verdict; s.LearnGain = n.Gain;
-            if (control.Error != 0) problem = "O driver da NVIDIA recusou o ajuste (código " + control.Error + "). A placa está no original.";
+            if (control.Error != 0) problem = Lang.T("O driver da NVIDIA recusou o ajuste (código ") + control.Error + Lang.T("). A placa está no original.");
         }
         void Trace(Stats s) { if (s.Fps <= 0) return; usual.Add((int)(10000 / s.Fps)); peaks.Add((int)(10 * Math.Max(1000 / s.Fps, s.Worst))); if (usual.Count > 120) { usual.RemoveAt(0); peaks.RemoveAt(0); } }
 
         internal void Begin(int id, string exe, Found f)
         {
             path = exe; string name = Path.GetFileName(exe); found = f; game = name; opened = DateTime.UtcNow; swept = null; balance.Reset(); usual.Clear(); peaks.Clear(); candidate = null; problem = null; allowed = true; lamp = new Lamp(); gameId = id; if (Met != null) Met(f.Key, f.Name); if (Playing != null) Playing(true);
-            session = new Session(); session.Game = name; session.Id = f.Key; session.Name = f.Name; session.Part = f.Part; session.Start = DateTime.Now.ToString("dd/MM HH:mm"); session.When = Store.Stamp(DateTime.Now); shelf.Opened(f, exe); recorder.Begin(f.Key, DateTime.Now); session.File = recorder.Name; learner.Begin(f.Key);
+            session = new Session(); session.Game = name; session.Id = f.Key; session.Name = f.Name; session.Part = f.Part; session.Start = DateTime.Now.ToString(Lang.F("dd/MM HH:mm"), Lang.Culture); session.When = Store.Stamp(DateTime.Now); shelf.Opened(f, exe); recorder.Begin(f.Key, DateTime.Now); session.File = recorder.Name; learner.Begin(f.Key);
             if (!config.GameMode) { Cool(false); return; }
             // Sent even when the saved mode is already performance: after a boot the saved and the real mode may differ.
-            before = config.PowerMode >= 0 ? config.PowerMode : firmware.Mode; if (!Send(2)) { problem = "O firmware não aceitou o modo desempenho."; before = -1; }
+            before = config.PowerMode >= 0 ? config.PowerMode : firmware.Mode; if (!Send(2)) { problem = Lang.T("O firmware não aceitou o modo desempenho."); before = -1; }
             if (config.StartTs && ThrottleStop.Running() == null) ThrottleStop.Start();
         }
         internal void End()
         {
             if (gameId == 0) return; if (Testing != null) Testing(config, new Stats(), false, 0); gameId = 0; game = null; if (Playing != null) Playing(false); bool used = shifted; control.Release(); balance.Reset(); background.Undo(); heavy.Clear(); Mark(false); recorder.End(); forecast.Save(); shelf.Closed(found, (int)Math.Max(0, (DateTime.UtcNow - opened).TotalSeconds));
-            if (used) { if (Tuner.DriverErrors(opened) > 0) { if (Lowered != null) Lowered(30, "O driver de vídeo teve um erro durante o jogo. Baixei o ajuste da placa em 30 MHz."); } else if (Clean != null && session.Seconds >= 300) Clean(session.Seconds); }
+            if (used) { if (Tuner.DriverErrors(opened) > 0) { if (Lowered != null) Lowered(30, Lang.T("O driver de vídeo teve um erro durante o jogo. Baixei o ajuste da placa em 30 MHz.")); } else if (Clean != null && session.Seconds >= 300) Clean(session.Seconds); }
             if (before >= 0 && before != 2) Send(before); before = -1; Cool(false); // only undo what was changed here
             if (session.Hot >= 60 && Scorched != null) Scorched((int)(session.Hot / 60)); Keep(session); session = null; scanIn = 10; // Windows takes a moment to write down why a program closed
         }
         void Keep(Session s)
         {
-            if (s == null || s.Seconds < 120) return; sessions.Insert(0, s); if (sessions.Count > 200) sessions.RemoveRange(200, sessions.Count - 200); if (!Store.Write(file, new JavaScriptSerializer().Serialize(sessions))) problem = "Não consegui salvar a partida.";
+            if (s == null || s.Seconds < 120) return; sessions.Insert(0, s); if (sessions.Count > 200) sessions.RemoveRange(200, sessions.Count - 200); if (!Store.Write(file, new JavaScriptSerializer().Serialize(sessions))) problem = Lang.T("Não consegui salvar a partida.");
         }
         /// The last match was cut by a crash: rebuild it from what had already reached the disk.
         void Recover()
@@ -470,7 +470,7 @@ namespace BoxBox
                 {
                     List<Moment> all = Recorder.Read(Path.Combine(History, name)); if (all.Count > 0)
                     {
-                        int seconds = (int)all[all.Count - 1].At; string title = shelf.Recovered(key, seconds); Session s = new Session(); s.Id = key; s.Name = title ?? key; s.Game = key; s.Start = start.ToString("dd/MM HH:mm"); s.When = Store.Stamp(start); s.File = name; s.Cut = true;
+                        int seconds = (int)all[all.Count - 1].At; string title = shelf.Recovered(key, seconds); Session s = new Session(); s.Id = key; s.Name = title ?? key; s.Game = key; s.Start = start.ToString(Lang.F("dd/MM HH:mm"), Lang.Culture); s.When = Store.Stamp(start); s.File = name; s.Cut = true;
                         foreach (Moment m in all) s.Add(m.ToStats(), 5.5); Keep(s);
                     }
                 }
@@ -489,7 +489,7 @@ namespace BoxBox
                     bool known = File.Exists(FailureFile); List<string> logs = Usage.Folders(); List<Failure> fresh = Failures.Update(FailureFile, History, delegate(string path) { return Library.Identify(path, added, refused) ?? shelf.Named(path); }, logs); Usage.Update(Path.Combine(folder, "uso.json"), logs); Changes.Update(Path.Combine(folder, "mudancas.json"), now, DateTime.Now); if (first) shelf.Learn(added, refused);
                     if (!known || Broke == null) return; Failure worst = null; foreach (Failure f in fresh) if ((DateTime.Now - f.When).TotalMinutes < 30 && f.Kind != "hardware" && (worst == null || f.Kind == "blue" || f.Kind == "driver" && worst.Kind != "blue")) worst = f; if (worst != null) Broke(worst);
                 }
-                catch (Exception e) { problem = "Não consegui ler as falhas do Windows: " + e.Message; }
+                catch (Exception e) { problem = Lang.T("Não consegui ler as falhas do Windows: ") + e.Message; }
             }, 1024 * 1024); scan.IsBackground = true; scan.Priority = ThreadPriority.Lowest; scan.Start();
         }
         public Stats Read()

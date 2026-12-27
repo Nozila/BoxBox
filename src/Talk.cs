@@ -12,7 +12,7 @@ namespace BoxBox
     /// Understanding everyday Portuguese without any model and without the internet: words, numbers and lists.
     public static class Talk
     {
-        public static readonly CultureInfo Br = new CultureInfo("pt-BR");
+        public static CultureInfo Br { get { return Lang.Culture; } }
         static readonly Regex Cut = new Regex(@"r\$|\d+(?:[.,]\d+)*|\p{L}+(?:-\p{L}+)*|[+\-*/×÷^()%=,?]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         public static string Plain(string s)
@@ -28,7 +28,7 @@ namespace BoxBox
         public static string Upper(string s) { return string.IsNullOrEmpty(s) ? "" : char.ToUpper(s[0], Br) + s.Substring(1); }
         public static string Lower(string s) { return string.IsNullOrEmpty(s) ? "" : s.Length > 1 && char.IsUpper(s[1]) ? s : char.ToLower(s[0], Br) + s.Substring(1); }
         /// "café, leite e pão".
-        public static string List(IList<string> l) { if (l.Count == 0) return ""; if (l.Count == 1) return l[0]; StringBuilder b = new StringBuilder(l[0]); for (int i = 1; i < l.Count; i++) b.Append(i == l.Count - 1 ? " e " : ", ").Append(l[i]); return b.ToString(); }
+        public static string List(IList<string> l) { if (l.Count == 0) return ""; if (l.Count == 1) return l[0]; StringBuilder b = new StringBuilder(l[0]); for (int i = 1; i < l.Count; i++) b.Append(i == l.Count - 1 ? Lang.T(" e ") : ", ").Append(l[i]); return b.ToString(); }
         public static bool In(string w, string set) { return (" " + set + " ").Contains(" " + w + " "); }
 
         public static int Distance(string a, string b)
@@ -48,7 +48,7 @@ namespace BoxBox
         /// "1.500" is fifteen hundred, "2.5" and "1,5" are fractions, "2.500,50" has both.
         public static bool Literal(string s, out decimal v)
         {
-            if (s.Contains(",")) s = s.Replace(".", "").Replace(',', '.'); else if (Regex.IsMatch(s, @"^\d{1,3}(\.\d{3})+$")) s = s.Replace(".", ""); return decimal.TryParse(s, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out v);
+            if (Lang.En && Regex.IsMatch(s, @"^\d{1,3}(?:,\d{3})+(?:\.\d+)?$|^\d+\.\d{3}$")) s = s.Replace(",", ""); else if (s.Contains(",")) s = s.Replace(".", "").Replace(',', '.'); else if (Regex.IsMatch(s, @"^\d{1,3}(\.\d{3})+$")) s = s.Replace(".", ""); return decimal.TryParse(s, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out v);
         }
         static bool And(List<Word> t, int i) { return i < t.Count && t[i].Raw == "e"; }
         /// Reads a number, in digits or in words, that starts at i.
@@ -81,7 +81,11 @@ namespace BoxBox
             if (next < t.Count && Talk.In(t[next].N, "duzia duzias")) { v *= 12; next++; } return true;
         }
         public static string Say(decimal v) { return Math.Round(v, 2, MidpointRounding.AwayFromZero).ToString("#,##0.##", Br); }
-        public static string Money(decimal v) { return (v < 0 ? "-" : "") + "R$ " + Math.Abs(Math.Round(v, 2, MidpointRounding.AwayFromZero)).ToString("#,##0.00", Br); }
+        /// The currency of the region set in Windows when the program is in English; real otherwise.
+        static string Sign { get { if (!Lang.En) return "R$ "; string s; try { s = RegionInfo.CurrentRegion.CurrencySymbol; } catch (ArgumentException) { s = "$"; } return s.Length == 1 ? s : s + " "; } }
+        /// An amount typed with its sign, "$1,500.00", as the reader of numbers knows it.
+        public static string Coin(string s) { return Regex.Replace(s ?? "", @"(?<![\p{L}])[$€£¥]\s*(?=\d)", "R$ "); }
+        public static string Money(decimal v) { return (v < 0 ? "-" : "") + Sign + Math.Abs(Math.Round(v, 2, MidpointRounding.AwayFromZero)).ToString("#,##0.00", Br); }
         /// "R$ 35,90", "40 reais", "35 reais e 90 centavos", "2 mil". from and to: where it is.
         public static bool Cash(List<Word> t, out decimal v, out int from, out int to)
         {
@@ -261,7 +265,7 @@ namespace BoxBox
         }
         public static string Say(int seconds)
         {
-            int d = seconds / 86400, h = seconds % 86400 / 3600, m = seconds % 3600 / 60, s = seconds % 60; List<string> l = new List<string>(); if (d > 0) l.Add(d == 1 ? "1 dia" : d + " dias"); if (h > 0) l.Add(h == 1 ? "1 hora" : h + " horas"); if (m > 0) l.Add(m == 1 ? "1 minuto" : m + " minutos"); if (s > 0) l.Add(s == 1 ? "1 segundo" : s + " segundos"); return l.Count == 0 ? "0 segundos" : Talk.List(l);
+            int d = seconds / 86400, h = seconds % 86400 / 3600, m = seconds % 3600 / 60, s = seconds % 60; List<string> l = new List<string>(); if (d > 0) l.Add(d == 1 ? Lang.T("1 dia") : d + Lang.T(" dias")); if (h > 0) l.Add(h == 1 ? Lang.T("1 hora") : h + Lang.T(" horas")); if (m > 0) l.Add(m == 1 ? Lang.T("1 minuto") : m + Lang.T(" minutos")); if (s > 0) l.Add(s == 1 ? Lang.T("1 segundo") : s + Lang.T(" segundos")); return l.Count == 0 ? Lang.T("0 segundos") : Talk.List(l);
         }
         /// The next time the clock shows this hour, or the one of tomorrow.
         public static DateTime Next(int hour, int minute, bool tomorrow, DateTime now) { DateTime d = now.Date.AddHours(hour).AddMinutes(minute); return tomorrow ? d.AddDays(1) : d <= now.AddSeconds(30) ? d.AddDays(1) : d; }
@@ -282,7 +286,7 @@ namespace BoxBox
         /// "hoje às 15:00", "amanhã às 9:00", "sexta às 8:00", "30/12 às 9:00".
         public static string When(DateTime d, DateTime now)
         {
-            int days = (d.Date - now.Date).Days; string day = days == 0 ? "hoje" : days == 1 ? "amanhã" : days == -1 ? "ontem" : days > 1 && days < 7 ? new string[] { "domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado" }[(int)d.DayOfWeek] : d.ToString("dd/MM", Talk.Br); return day + " às " + d.ToString("H:mm", Talk.Br);
+            int days = (d.Date - now.Date).Days; string day = days == 0 ? Lang.T("hoje") : days == 1 ? Lang.T("amanhã") : days == -1 ? Lang.T("ontem") : days > 1 && days < 7 ? Lang.Day(d.DayOfWeek) : d.ToString(Lang.F("dd/MM"), Lang.Culture); return day + Lang.T(" às ") + d.ToString("H:mm", Talk.Br);
         }
     }
 
@@ -320,16 +324,16 @@ namespace BoxBox
         public sealed class Order { public string Kind, Title, Group, Period; public decimal Value; } // spend, earn, sum, undo, budget
         static readonly string[][] Groups =
         {
-            new string[] { "Transporte", "uber,99,taxi,gasolina,combustivel,etanol,alcool,posto,onibus,metro,trem,estacionamento,pedagio,passagem,bilhete,corrida,ipva,oficina,mecanico,lava jato" },
-            new string[] { "Mercado", "mercado,supermercado,feira,acougue,hortifruti,sacolao,atacadao,assai" },
-            new string[] { "Alimentação", "almoco,jantar,janta,lanche,ifood,restaurante,padaria,cafe,pizza,hamburguer,sushi,marmita,delivery,acai,sorvete,comida,cafezinho,rappi" },
-            new string[] { "Casa e contas", "aluguel,condominio,luz,energia,agua,gas,internet,iptu,faxina,diarista,conta de" },
-            new string[] { "Saúde", "farmacia,remedio,medico,consulta,dentista,exame,plano de saude,academia,terapia,psicologo" },
-            new string[] { "Assinaturas", "netflix,spotify,amazon prime,prime,disney,hbo,max,youtube,icloud,assinatura,chatgpt,celular,plano,game pass,gamepass" },
-            new string[] { "Jogos", "jogo,jogos,steam,epic,skin,dlc,xbox,playstation" },
-            new string[] { "Lazer", "cinema,bar,show,cerveja,balada,ingresso,viagem,hotel,festa,role,chopp" },
-            new string[] { "Compras", "roupa,tenis,sapato,loja,shopee,shein,mercado livre,presente,camisa,calca,eletronico,mouse,teclado,headset,ssd" },
-            new string[] { "Educação", "curso,escola,faculdade,livro,mensalidade,material" }, new string[] { "Pets", "racao,veterinario,pet shop,petshop,banho e tosa" }
+            new string[] { "Transporte", "uber,99,taxi,gasolina,combustivel,etanol,alcool,posto,onibus,metro,trem,estacionamento,pedagio,passagem,bilhete,corrida,ipva,oficina,mecanico,lava jato,lyft,cab,fuel,petrol,bus,train,subway,parking,toll,flight,mechanic,car wash" },
+            new string[] { "Mercado", "mercado,supermercado,feira,acougue,hortifruti,sacolao,atacadao,assai,groceries,grocery,supermarket,butcher,costco,walmart" },
+            new string[] { "Alimentação", "almoco,jantar,janta,lanche,ifood,restaurante,padaria,cafe,pizza,hamburguer,sushi,marmita,delivery,acai,sorvete,comida,cafezinho,rappi,lunch,dinner,breakfast,snack,snacks,restaurant,bakery,coffee,burger,food,takeout,ice cream,doordash" },
+            new string[] { "Casa e contas", "aluguel,condominio,luz,energia,agua,gas,internet,iptu,faxina,diarista,conta de,rent,mortgage,electricity,power bill,water bill,cleaning" },
+            new string[] { "Saúde", "farmacia,remedio,medico,consulta,dentista,exame,plano de saude,academia,terapia,psicologo,pharmacy,medicine,doctor,dentist,gym,therapy" },
+            new string[] { "Assinaturas", "netflix,spotify,amazon prime,prime,disney,hbo,max,youtube,icloud,assinatura,chatgpt,celular,plano,game pass,gamepass,subscription,phone bill" },
+            new string[] { "Jogos", "jogo,jogos,steam,epic,skin,dlc,xbox,playstation,game,games,nintendo" },
+            new string[] { "Lazer", "cinema,bar,show,cerveja,balada,ingresso,viagem,hotel,festa,role,chopp,movie,movies,beer,concert,ticket,tickets,trip,party" },
+            new string[] { "Compras", "roupa,tenis,sapato,loja,shopee,shein,mercado livre,presente,camisa,calca,eletronico,mouse,teclado,headset,ssd,clothes,shoes,shirt,pants,gift,amazon,keyboard,monitor" },
+            new string[] { "Educação", "curso,escola,faculdade,livro,mensalidade,material,course,school,college,book,books,tuition" }, new string[] { "Pets", "racao,veterinario,pet shop,petshop,banho e tosa,vet,pet food" }
         };
         public static string Guess(string text)
         {
@@ -360,6 +364,6 @@ namespace BoxBox
         {
             DateTime d = now.Date, m = new DateTime(now.Year, now.Month, 1); switch (period) { case "today": return new DateTime[] { d, d.AddDays(1) }; case "yesterday": return new DateTime[] { d.AddDays(-1), d }; case "week": d = d.AddDays(-(int)d.DayOfWeek); return new DateTime[] { d, d.AddDays(7) }; case "lastMonth": return new DateTime[] { m.AddMonths(-1), m }; } return new DateTime[] { m, m.AddMonths(1) };
         }
-        public static string Say(string period) { return period == "today" ? "hoje" : period == "yesterday" ? "ontem" : period == "week" ? "nesta semana" : period == "lastMonth" ? "no mês passado" : "neste mês"; }
+        public static string Say(string period) { return period == "today" ? Lang.T("hoje") : period == "yesterday" ? Lang.T("ontem") : period == "week" ? Lang.T("nesta semana") : period == "lastMonth" ? Lang.T("no mês passado") : Lang.T("neste mês"); }
     }
 }

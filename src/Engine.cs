@@ -87,7 +87,7 @@ namespace BoxBox
         static string Bios(string value) { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS")) return ((k == null ? null : k.GetValue(value) as string) ?? "").Trim(); }
         public static readonly string Maker = Bios("SystemManufacturer"), Model = Bios("SystemProductName"); public static readonly bool Known = Supports(Maker, Model);
         public static bool Supports(string maker, string model) { return Array.IndexOf(Tested, (maker ?? "").Trim().ToUpperInvariant() + "|" + (model ?? "").Trim().ToUpperInvariant()) >= 0; }
-        public static string Notice(string maker, string model) { return "Ainda não testei o Box Box neste computador (" + (maker + " " + model).Trim() + "). Por segurança, cores do teclado, ventoinhas, modo de energia, bateria e termostato ficam desligados."; }
+        public static string Notice(string maker, string model) { return Lang.T("Ainda não testei o Box Box neste computador (") + (maker + " " + model).Trim() + Lang.T("). Por segurança, cores do teclado, ventoinhas, modo de energia, bateria e termostato ficam desligados."); }
     }
 
     /// Talks to the keyboard through the vendor library that is already installed with Control Center.
@@ -113,11 +113,11 @@ namespace BoxBox
         {
             if (!Machine.Known) { Error = Machine.Notice(Machine.Maker, Machine.Model); return; }
             string path = Library;
-            if (!File.Exists(path)) { Error = "Não encontrei a biblioteca do notebook (" + Dll + "). Instale o Control Center uma vez e toque em Liberar para o Box Box guardar a cópia dele."; return; }
+            if (!File.Exists(path)) { Error = Lang.T("Não encontrei a biblioteca do notebook (") + Dll + Lang.T("). Instale o Control Center uma vez e toque em Liberar para o Box Box guardar a cópia dele."); return; }
             IntPtr h = LoadLibraryEx(path, IntPtr.Zero, 0x1100); // library's own folder + default directories
-            if (h == IntPtr.Zero) { Error = "O Windows não carregou a InsydeDCHU.dll (erro " + Marshal.GetLastWin32Error() + ")."; return; }
+            if (h == IntPtr.Zero) { Error = Lang.T("O Windows não carregou a InsydeDCHU.dll (erro ") + Marshal.GetLastWin32Error() + ")."; return; }
             IntPtr g = GetProcAddress(h, "GetDCHU_Data_Buffer"), s = GetProcAddress(h, "SetDCHU_Data");
-            if (g == IntPtr.Zero || s == IntPtr.Zero) { Error = "Esta versão da InsydeDCHU.dll não tem as funções esperadas."; return; }
+            if (g == IntPtr.Zero || s == IntPtr.Zero) { Error = Lang.T("Esta versão da InsydeDCHU.dll não tem as funções esperadas."); return; }
             get = (GetBuffer)Marshal.GetDelegateForFunctionPointer(g, typeof(GetBuffer));
             byte[] spec = new byte[4096];
             // The firmware sometimes answers with zeros right after boot, so ask again like the vendor app does.
@@ -125,7 +125,7 @@ namespace BoxBox
             KeyboardType = spec[15];
             if (KeyboardType != 2 && KeyboardType != 6 && KeyboardType != 22)
             {
-                Error = "O firmware informou um teclado do tipo " + KeyboardType + ", que este app não controla.";
+                Error = Lang.T("O firmware informou um teclado do tipo ") + KeyboardType + Lang.T(", que este app não controla.");
                 return;
             }
             IntPtr a = GetProcAddress(h, "ReadAppSettings"); if (a != IntPtr.Zero) settings = (ReadSettings)Marshal.GetDelegateForFunctionPointer(a, typeof(ReadSettings));
@@ -217,20 +217,20 @@ namespace BoxBox
         // Colors: 0 = the effect picks its own, 8 = free palette, otherwise a fixed count.
         public static readonly EffectInfo[] All =
         {
-            new EffectInfo("wave", "Ciclo arco-íris", "Passa por todas as cores sem parar.", 0, "Velocidade"),
-            new EffectInfo("palette", "Ciclo de cores", "Passa só pelas cores que você escolher.", 8, "Velocidade", "#FF2E00", "#FF0080", "#5A00FF"),
-            new EffectInfo("aurora", "Aurora", "As cores se misturam devagar, sem repetir um padrão.", 8, "Velocidade", "#00FF7A", "#00A0FF", "#8A00FF"),
-            new EffectInfo("static", "Cor fixa", "Uma cor só, sem animação.", 1, null, "#00FF00"),
-            new EffectInfo("breath", "Respiração", "Acende e apaga devagar, trocando de cor a cada ciclo.", 8, "Velocidade", "#00C8FF", "#7A00FF"),
-            new EffectInfo("heart", "Batimento", "Dois pulsos seguidos, como um coração. A 1ª cor é o fundo, a 2ª é o pulso.", 2, "Ritmo", "#140004", "#FF0028"),
-            new EffectInfo("typing", "Digitação", "Pisca a cada tecla. A 1ª cor é o fundo, a 2ª é o toque.", 2, "Rapidez do apagar", "#08002A", "#00FFC8"),
-            new EffectInfo("keys", "Arco-íris por tecla", "Cada tecla empurra o teclado para a próxima cor.", 0, "Rapidez da troca"),
-            new EffectInfo("audio", "Som", "Segue o volume do que está tocando no computador.", 2, "Rapidez da queda", "#12002E", "#FF0050"),
-            new EffectInfo("screen", "Tela", "Copia a cor média do que aparece na tela principal.", 0, "Rapidez da troca"),
-            new EffectInfo("fire", "Fogo", "Brasa com tremulação irregular.", 2, "Agitação", "#FF1A00", "#FF7A00"),
-            new EffectInfo("storm", "Tempestade", "Fundo escuro com relâmpagos aleatórios.", 2, "Frequência dos raios", "#000A30", "#C8DCFF"),
-            new EffectInfo("cpu", "Uso da CPU", "Da 1ª à última cor conforme o processador trabalha.", 8, "Rapidez da troca", "#00FF50", "#FFB000", "#FF0000"),
-            new EffectInfo("heat", "Temperatura da CPU", "Da 1ª à última cor, de 50 a 95 °C.", 8, "Rapidez da troca", "#0060FF", "#00FF50", "#FFB000", "#FF0000")
+            new EffectInfo("wave", Lang.T("Ciclo arco-íris"), Lang.T("Passa por todas as cores sem parar."), 0, Lang.T("Velocidade")),
+            new EffectInfo("palette", Lang.T("Ciclo de cores"), Lang.T("Passa só pelas cores que você escolher."), 8, Lang.T("Velocidade"), "#FF2E00", "#FF0080", "#5A00FF"),
+            new EffectInfo("aurora", "Aurora", Lang.T("As cores se misturam devagar, sem repetir um padrão."), 8, Lang.T("Velocidade"), "#00FF7A", "#00A0FF", "#8A00FF"),
+            new EffectInfo("static", Lang.T("Cor fixa"), Lang.T("Uma cor só, sem animação."), 1, null, "#00FF00"),
+            new EffectInfo("breath", Lang.T("Respiração"), Lang.T("Acende e apaga devagar, trocando de cor a cada ciclo."), 8, Lang.T("Velocidade"), "#00C8FF", "#7A00FF"),
+            new EffectInfo("heart", Lang.T("Batimento"), Lang.T("Dois pulsos seguidos, como um coração. A 1ª cor é o fundo, a 2ª é o pulso."), 2, Lang.T("Ritmo"), "#140004", "#FF0028"),
+            new EffectInfo("typing", Lang.T("Digitação"), Lang.T("Pisca a cada tecla. A 1ª cor é o fundo, a 2ª é o toque."), 2, Lang.T("Rapidez do apagar"), "#08002A", "#00FFC8"),
+            new EffectInfo("keys", Lang.T("Arco-íris por tecla"), Lang.T("Cada tecla empurra o teclado para a próxima cor."), 0, Lang.T("Rapidez da troca")),
+            new EffectInfo("audio", Lang.T("Som"), Lang.T("Segue o volume do que está tocando no computador."), 2, Lang.T("Rapidez da queda"), "#12002E", "#FF0050"),
+            new EffectInfo("screen", Lang.T("Tela"), Lang.T("Copia a cor média do que aparece na tela principal."), 0, Lang.T("Rapidez da troca")),
+            new EffectInfo("fire", Lang.T("Fogo"), Lang.T("Brasa com tremulação irregular."), 2, Lang.T("Agitação"), "#FF1A00", "#FF7A00"),
+            new EffectInfo("storm", Lang.T("Tempestade"), Lang.T("Fundo escuro com relâmpagos aleatórios."), 2, Lang.T("Frequência dos raios"), "#000A30", "#C8DCFF"),
+            new EffectInfo("cpu", Lang.T("Uso da CPU"), Lang.T("Da 1ª à última cor conforme o processador trabalha."), 8, Lang.T("Rapidez da troca"), "#00FF50", "#FFB000", "#FF0000"),
+            new EffectInfo("heat", Lang.T("Temperatura da CPU"), Lang.T("Da 1ª à última cor, de 50 a 95 °C."), 8, Lang.T("Rapidez da troca"), "#0060FF", "#00FF50", "#FFB000", "#FF0000")
         };
         public static EffectInfo Get(string id)
         {
@@ -274,6 +274,7 @@ namespace BoxBox
         public int PowerMode { get; set; }      // -1 = whatever the firmware has saved
         public int FanMode { get; set; }        // 0 = automatic, 1 = maximum while a game is open, 2 = maximum
         public int Charge { get; set; }         // stop charging at this percentage, 0 = no limit, -1 = leave as it is
+        public string Language { get; set; }    // "pt", "en" or "auto" for the one of Windows; null in files from before there was a choice, which are in Portuguese
         public bool Strip { get; set; }         // readout on the taskbar
         public int Overlay { get; set; } public int Corner { get; set; } // monitors over the game: 0 off, 1 frame rate, 2 smart, 3 everything; corner 0 to 3, left to right and top to bottom
         public Hud Hud { get; set; }            // how they look; Corner was the place before this existed
@@ -322,7 +323,7 @@ namespace BoxBox
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);
             if (Agent == null) Agent = new AgentSetup(); Agent.Repair(); if (Areas != null) { Areas.RemoveAll(delegate(string a) { return BoxBox.Area.Get(a) == null; }); Areas = new List<string>(new HashSet<string>(Areas)); if (Areas.Count == 0 || Areas.Count == BoxBox.Area.All.Length) Areas = null; }
-            if (Refused == null) Refused = new List<string>(); if (Ceiling < 90 || Ceiling > 97) Ceiling = 95;
+            if (Language != "en" && Language != "auto" && Language != "pt") Language = null; if (Refused == null) Refused = new List<string>(); if (Ceiling < 90 || Ceiling > 97) Ceiling = 95;
             if (PowerMode < -1 || PowerMode > 3) PowerMode = -1;
             if (FanMode < 0 || FanMode > 2) FanMode = 0; if (Charge != 0 && Charge != 60 && Charge != 70 && Charge != 80 && Charge != 90) Charge = -1;
             if (Layout < 3)
@@ -353,7 +354,7 @@ namespace BoxBox
         {
             try { if (File.Exists(file)) return Parse(File.ReadAllText(file)); }
             catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } }
-            return Parse("");
+            Config c = Parse(""); c.Language = "auto"; return c;
         }
         public static Config Parse(string json) { Config c = new JavaScriptSerializer().Deserialize<Config>(json) ?? new Config(); c.Repair(); return c; }
         public string Json() { return new JavaScriptSerializer().Serialize(this); }
@@ -512,7 +513,7 @@ namespace BoxBox
                     if (!settled) still = 0;
                     // Tiny steps wait until they add up to something the eye can see, or until the color stops moving.
                     if (!force && (word == sent[z] || (!settled && Distance(word, sent[z]) < 3))) continue;
-                    sent[z] = word; bool ok = false; string why = "O firmware recusou o comando de cor.";
+                    sent[z] = word; bool ok = false; string why = Lang.T("O firmware recusou o comando de cor.");
                     try { ok = lights.Set(z, frame[z]); } catch (Exception e) { why = e.Message; }
                     failures = ok ? 0 : failures + 1; if (failures == 0) Failure = null; else if (failures == 10) Failure = why;
                 }

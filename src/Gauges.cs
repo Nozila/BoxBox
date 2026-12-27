@@ -16,7 +16,7 @@ namespace BoxBox
     /// is kept, each one only after it has been true for a few seconds, and they take turns.
     public sealed class Watcher
     {
-        static readonly CultureInfo Br = new CultureInfo("pt-BR"); public const int Kept = 90;
+        static readonly CultureInfo Br = Lang.Culture; public const int Kept = 90;
         readonly List<int>[] past = new List<int>[6]; string game; public readonly Turns Turns = new Turns(); public Func<DateTime> Clock = delegate { return DateTime.Now; }; Stats previous;
         public Watcher() { for (int i = 0; i < past.Length; i++) past[i] = new List<int>(); }
 
@@ -33,26 +33,26 @@ namespace BoxBox
         public static List<Verdict> Every(Stats s)
         {
             List<Verdict> all = new List<Verdict>(); Action<string, int, string, string> say = delegate(string id, int kind, string title, string text) { if (all.Exists(delegate(Verdict x) { return x.Id == id; })) return; Verdict v = new Verdict(); v.Id = id; v.Kind = kind; v.Title = title; v.Text = text; v.Fix = Fix(id, s); all.Add(v); }; if (s.Game == null) return all; string l = s.Limit(); int locked = s.Locked > 0 ? s.Locked : Locked(s.Usual); if (locked > 0 && l != "lock") l = "lock"; bool full = s.VideoTotal > 0 && s.VideoUsed >= s.VideoTotal * .95;
-            if (s.Near) say("heat", 2, "Placa perto do limite", "Está a " + s.GpuTemp.ToString("0") + " °C, a " + Math.Max(0, s.Margin - s.ShutAt) + " °C de desligar sozinha.");
-            if (s.Unplugged) say("battery", 2, "Na bateria", s.GpuWatts > 0 ? "A placa está em " + s.GpuWatts.ToString("0") + " W. Ligue na tomada." : "Ligue na tomada para ter potência cheia.");
-            if (s.FreeGb >= 0 && s.FreeGb < 1) say("ram", 2, "RAM quase no fim", s.Heavy.Count > 0 ? "Feche: " + s.Heavy[0] + "." : "Feche o navegador e outros programas.");
-            if (locked > 0 && s.Hz >= locked * 1.15) say("locked", 1, "Travado em " + locked + " FPS", "A placa está em " + s.GpuUse.ToString("0") + "%, a tela vai a " + s.Hz + " Hz.");
-            if (full && s.Lately >= 2) say("video", 2, "Memória de vídeo cheia", s.Lately.ToString("0") + " engasgos em 15 s, com " + s.VideoUsed.ToString("0.0", Br) + " GB em uso.");
-            if (s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory) say("ram", 1, "Pouca RAM livre", s.Heavy.Count > 0 ? "Quem mais ocupa: " + s.Heavy[0] + "." : "Pode causar travadas.");
-            if (locked > 0 && all.Count == 0) say("rate", 0, "Estável em " + locked + " FPS", "");
-            if (l == "cpu" && s.CpuHot) say("cpuheat", 1, "Processador no teto de calor", "Está em " + (s.CpuMhz / 1000).ToString("0.0", Br) + " GHz para ficar em " + s.Ceiling.ToString("0") + " °C.");
-            if (locked == 0 && s.Core >= 96 && s.GpuUse >= 0 && s.GpuUse < 90) say("core", 1, "Um núcleo está lotado", "Núcleo a " + s.Core.ToString("0") + "%, placa a " + s.GpuUse.ToString("0") + "%.");
-            if (l == "gpu") say("gpu", 0, "A placa é o limite", "Placa a " + s.GpuUse.ToString("0") + "%" + (s.Core > 0 ? ", núcleo mais cheio a " + s.Core.ToString("0") + "%." : "."));
-            if (full) say("video", 1, "Memória de vídeo quase cheia", "Restam " + (s.VideoTotal - s.VideoUsed).ToString("0.0", Br) + " GB."); return all;
+            if (s.Near) say("heat", 2, Lang.T("Placa perto do limite"), Lang.T("Está a ") + s.GpuTemp.ToString("0") + Lang.T(" °C, a ") + Math.Max(0, s.Margin - s.ShutAt) + Lang.T(" °C de desligar sozinha."));
+            if (s.Unplugged) say("battery", 2, Lang.T("Na bateria"), s.GpuWatts > 0 ? Lang.T("A placa está em ") + s.GpuWatts.ToString("0") + Lang.T(" W. Ligue na tomada.") : Lang.T("Ligue na tomada para ter potência cheia."));
+            if (s.FreeGb >= 0 && s.FreeGb < 1) say("ram", 2, Lang.T("RAM quase no fim"), s.Heavy.Count > 0 ? Lang.T("Feche: ") + s.Heavy[0] + "." : Lang.T("Feche o navegador e outros programas."));
+            if (locked > 0 && s.Hz >= locked * 1.15) say("locked", 1, Lang.T("Travado em ") + locked + " FPS", Lang.T("A placa está em ") + s.GpuUse.ToString("0") + Lang.T("%, a tela vai a ") + s.Hz + " Hz.");
+            if (full && s.Lately >= 2) say("video", 2, Lang.T("Memória de vídeo cheia"), s.Lately.ToString("0") + Lang.T(" engasgos em 15 s, com ") + s.VideoUsed.ToString("0.0", Br) + Lang.T(" GB em uso."));
+            if (s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory) say("ram", 1, Lang.T("Pouca RAM livre"), s.Heavy.Count > 0 ? Lang.T("Quem mais ocupa: ") + s.Heavy[0] + "." : Lang.T("Pode causar travadas."));
+            if (locked > 0 && all.Count == 0) say("rate", 0, Lang.T("Estável em ") + locked + " FPS", "");
+            if (l == "cpu" && s.CpuHot) say("cpuheat", 1, Lang.T("Processador no teto de calor"), Lang.T("Está em ") + (s.CpuMhz / 1000).ToString("0.0", Br) + Lang.T(" GHz para ficar em ") + s.Ceiling.ToString("0") + " °C.");
+            if (locked == 0 && s.Core >= 96 && s.GpuUse >= 0 && s.GpuUse < 90) say("core", 1, Lang.T("Um núcleo está lotado"), Lang.T("Núcleo a ") + s.Core.ToString("0") + Lang.T("%, placa a ") + s.GpuUse.ToString("0") + "%.");
+            if (l == "gpu") say("gpu", 0, Lang.T("A placa é o limite"), Lang.T("Placa a ") + s.GpuUse.ToString("0") + "%" + (s.Core > 0 ? Lang.T(", núcleo mais cheio a ") + s.Core.ToString("0") + "%." : "."));
+            if (full) say("video", 1, Lang.T("Memória de vídeo quase cheia"), Lang.T("Restam ") + (s.VideoTotal - s.VideoUsed).ToString("0.0", Br) + " GB."); return all;
         }
         static string Fix(string id, Stats s)
         {
-            return id == "heat" ? "Libere as saídas de ar e ligue o modo estabilidade, em Diagnóstico." : id == "battery" ? "Ligue o carregador original direto na tomada." : id == "ram" ? "Feche o que não estiver usando. A lista do que mais ocupa está em Diagnóstico." : id == "locked" ? "Procure no jogo por V-Sync, limite de FPS ou taxa da tela em " + s.Locked + " Hz. O limite também pode estar no painel da placa de vídeo." : id == "video" ? "Baixe um nível da qualidade de texturas. É o que mais ocupa a memória da placa." : id == "core" ? "Baixe distância de visão, tráfego e quantidade de personagens. Baixar a resolução quase não ajuda aqui." : id == "cpuheat" ? "Dê mais calor ao processador em Desempenho, Divisão de calor, e libere as saídas de ar." : "";
+            return id == "heat" ? Lang.T("Libere as saídas de ar e ligue o modo estabilidade, em Diagnóstico.") : id == "battery" ? Lang.T("Ligue o carregador original direto na tomada.") : id == "ram" ? Lang.T("Feche o que não estiver usando. A lista do que mais ocupa está em Diagnóstico.") : id == "locked" ? Lang.T("Procure no jogo por V-Sync, limite de FPS ou taxa da tela em ") + s.Locked + Lang.T(" Hz. O limite também pode estar no painel da placa de vídeo.") : id == "video" ? Lang.T("Baixe um nível da qualidade de texturas. É o que mais ocupa a memória da placa.") : id == "core" ? Lang.T("Baixe distância de visão, tráfego e quantidade de personagens. Baixar a resolução quase não ajuda aqui.") : id == "cpuheat" ? Lang.T("Dê mais calor ao processador em Desempenho, Divisão de calor, e libere as saídas de ar.") : "";
         }
         /// The number that tells whether it got better.
         public static string Measure(string id, Stats s)
         {
-            return id == "heat" ? s.GpuTemp < 0 ? null : s.GpuTemp.ToString("0") + " °C" : id == "ram" ? s.FreeGb < 0 ? null : s.FreeGb.ToString("0.0", Br) + " GB livres" : id == "video" ? s.VideoTotal <= 0 ? null : s.VideoUsed.ToString("0.0", Br) + " GB em uso" : id == "core" ? s.Core < 0 ? null : "núcleo a " + s.Core.ToString("0") + "%" : id == "cpuheat" ? s.CpuTemp < 0 ? null : s.CpuTemp.ToString("0") + " °C" : id == "locked" ? s.Fps <= 0 ? null : s.Fps.ToString("0") + " FPS" : id == "battery" ? s.Unplugged ? "bateria" : "tomada" : null;
+            return id == "heat" ? s.GpuTemp < 0 ? null : s.GpuTemp.ToString("0") + " °C" : id == "ram" ? s.FreeGb < 0 ? null : s.FreeGb.ToString("0.0", Br) + Lang.T(" GB livres") : id == "video" ? s.VideoTotal <= 0 ? null : s.VideoUsed.ToString("0.0", Br) + Lang.T(" GB em uso") : id == "core" ? s.Core < 0 ? null : Lang.T("núcleo a ") + s.Core.ToString("0") + "%" : id == "cpuheat" ? s.CpuTemp < 0 ? null : s.CpuTemp.ToString("0") + " °C" : id == "locked" ? s.Fps <= 0 ? null : s.Fps.ToString("0") + " FPS" : id == "battery" ? s.Unplugged ? Lang.T("bateria") : Lang.T("tomada") : null;
         }
         /// Called once per reading. Fills the history and the conclusion that has earned its place.
         public void Add(Stats s)
@@ -68,10 +68,10 @@ namespace BoxBox
         public static List<Gauge> All(Stats s)
         {
             Func<int, int[]> old = delegate(int i) { return s.Past != null && s.Past.Length > i ? s.Past[i] : null; }; List<Gauge> l = new List<Gauge>(); bool play = s.Game != null; double used = s.TotalGb - s.FreeGb;
-            l.Add(new Gauge("core", "Núcleo mais ocupado", s.Core < 0 ? "–" : s.Core.ToString("0") + "%", s.Core < 0 ? "Sem leitura" : !play ? "Sem jogo" : s.Core >= 96 && s.GpuUse < 90 ? "Segura o jogo" : s.Core >= 96 ? "Cheio" : "Com folga", s.Core, play && s.Core >= 96 && s.GpuUse < 90, old(0)));
-            l.Add(new Gauge("gpu", "Uso da placa", s.GpuUse < 0 ? "–" : s.GpuUse.ToString("0") + "%", s.GpuUse < 0 ? "Sem leitura" : !play ? "Sem jogo" : s.GpuSpare ? "Sobrando" : s.GpuUse >= 95 ? "É o limite" : s.GpuUse >= 88 ? "Quase cheia" : "Sobrando", s.GpuUse, false, old(1)));
-            l.Add(new Gauge("video", "Memória de vídeo", s.VideoTotal <= 0 ? "–" : s.VideoUsed.ToString("0.0", Br) + " de " + s.VideoTotal.ToString("0.0", Br) + " GB", s.VideoTotal <= 0 ? "Sem leitura" : s.VideoUsed >= s.VideoTotal * .95 ? "Quase cheia" : s.VideoUsed >= s.VideoTotal * .85 ? "Pouca folga" : "Com folga", s.VideoTotal <= 0 ? 0 : 100 * s.VideoUsed / s.VideoTotal, s.VideoTotal > 0 && s.VideoUsed >= s.VideoTotal * .95, old(2)));
-            l.Add(new Gauge("ram", "RAM", s.FreeGb < 0 ? "–" : used.ToString("0.0", Br) + " de " + s.TotalGb.ToString("0.0", Br) + " GB", s.FreeGb < 0 ? "Sem leitura" : s.FreeGb < 1 ? "No fim" : s.FreeGb < Stats.LowMemory ? "Quase no fim" : s.FreeGb.ToString("0.0", Br) + " GB livres", s.TotalGb <= 0 ? 0 : 100 * used / s.TotalGb, s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory, old(3)));
+            l.Add(new Gauge("core", Lang.T("Núcleo mais ocupado"), s.Core < 0 ? "–" : s.Core.ToString("0") + "%", s.Core < 0 ? Lang.T("Sem leitura") : !play ? Lang.T("Sem jogo") : s.Core >= 96 && s.GpuUse < 90 ? Lang.T("Segura o jogo") : s.Core >= 96 ? Lang.T("Cheio") : Lang.T("Com folga"), s.Core, play && s.Core >= 96 && s.GpuUse < 90, old(0)));
+            l.Add(new Gauge("gpu", Lang.T("Uso da placa"), s.GpuUse < 0 ? "–" : s.GpuUse.ToString("0") + "%", s.GpuUse < 0 ? Lang.T("Sem leitura") : !play ? Lang.T("Sem jogo") : s.GpuSpare ? Lang.T("Sobrando") : s.GpuUse >= 95 ? Lang.T("É o limite") : s.GpuUse >= 88 ? Lang.T("Quase cheia") : Lang.T("Sobrando"), s.GpuUse, false, old(1)));
+            l.Add(new Gauge("video", Lang.T("Memória de vídeo"), s.VideoTotal <= 0 ? "–" : s.VideoUsed.ToString("0.0", Br) + Lang.T(" de ") + s.VideoTotal.ToString("0.0", Br) + " GB", s.VideoTotal <= 0 ? Lang.T("Sem leitura") : s.VideoUsed >= s.VideoTotal * .95 ? Lang.T("Quase cheia") : s.VideoUsed >= s.VideoTotal * .85 ? Lang.T("Pouca folga") : Lang.T("Com folga"), s.VideoTotal <= 0 ? 0 : 100 * s.VideoUsed / s.VideoTotal, s.VideoTotal > 0 && s.VideoUsed >= s.VideoTotal * .95, old(2)));
+            l.Add(new Gauge("ram", "RAM", s.FreeGb < 0 ? "–" : used.ToString("0.0", Br) + Lang.T(" de ") + s.TotalGb.ToString("0.0", Br) + " GB", s.FreeGb < 0 ? Lang.T("Sem leitura") : s.FreeGb < 1 ? Lang.T("No fim") : s.FreeGb < Stats.LowMemory ? Lang.T("Quase no fim") : s.FreeGb.ToString("0.0", Br) + Lang.T(" GB livres"), s.TotalGb <= 0 ? 0 : 100 * used / s.TotalGb, s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory, old(3)));
             return l;
         }
 

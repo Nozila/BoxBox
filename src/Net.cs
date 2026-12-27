@@ -73,7 +73,7 @@ namespace BoxBox
         void Secret() { byte[] t = Hmac(chain, secret); chain = Hmac(t, one); byte[] h = Hmac(t, chain, two); key = Hmac(t, h, three); count = 0; Hash(h); }
         internal static byte[] Number(ulong n) { byte[] b = new byte[12]; for (int i = 11; i > 3; i--) { b[i] = (byte)n; n >>= 8; } return b; }
         byte[] Put(byte[] text) { byte[] r; using (Lock l = new Lock(key)) r = l.Shut(Number(count++), text, all); Hash(r); return r; }
-        byte[] Get(byte[] shut) { byte[] r; using (Lock l = new Lock(key)) r = l.Open(Number(count++), shut, all); if (r == null) throw new CryptographicException("não confere"); Hash(shut); return r; }
+        byte[] Get(byte[] shut) { byte[] r; using (Lock l = new Lock(key)) r = l.Open(Number(count++), shut, all); if (r == null) throw new CryptographicException(Lang.T("não confere")); Hash(shut); return r; }
         void Pass(byte[] p) { Hash(p); if (first) Mixed(Hmac(chain, p)); }
         static byte[] Cut(byte[] b, int at, int n) { if (at + n > b.Length) throw new CryptographicException("curta"); byte[] r = new byte[n]; Buffer.BlockCopy(b, at, r, 0, n); return r; }
         internal static byte[] Join(params byte[][] parts) { int n = 0; foreach (byte[] p in parts) n += p.Length; byte[] r = new byte[n]; n = 0; foreach (byte[] p in parts) { Buffer.BlockCopy(p, 0, r, n, p.Length); n += p.Length; } return r; }
@@ -95,7 +95,7 @@ namespace BoxBox
         public Tunnel(byte[] a, byte[] b) { mine = new Lock(a); other = new Lock(b); }
         /// Filled up to a multiple of 128 bytes, so that the size says less about what was written.
         public byte[] Shut(byte[] text) { if (sent >= Most) throw new CryptographicException("fim"); byte[] t = new byte[(text.Length / Step + 1) * Step]; Buffer.BlockCopy(text, 0, t, 0, text.Length); t[text.Length] = 0x80; return mine.Shut(Greeting.Number(sent++), t, none); }
-        public byte[] Open(byte[] m) { byte[] t = got >= Most ? null : other.Open(Greeting.Number(got++), m, none); if (t == null) throw new CryptographicException("não confere"); int n = t.Length - 1; while (n >= 0 && t[n] == 0) n--; if (n < 0 || t[n] != 0x80) throw new CryptographicException("torta"); byte[] r = new byte[n]; Buffer.BlockCopy(t, 0, r, 0, n); return r; }
+        public byte[] Open(byte[] m) { byte[] t = got >= Most ? null : other.Open(Greeting.Number(got++), m, none); if (t == null) throw new CryptographicException(Lang.T("não confere")); int n = t.Length - 1; while (n >= 0 && t[n] == 0) n--; if (n < 0 || t[n] != 0x80) throw new CryptographicException("torta"); byte[] r = new byte[n]; Buffer.BlockCopy(t, 0, r, 0, n); return r; }
         public void Dispose() { mine.Dispose(); other.Dispose(); }
     }
 
@@ -127,10 +127,10 @@ namespace BoxBox
         internal static Uri Where(string address, string box) { string a = (address ?? "").Trim().TrimEnd('/'); if (a == "") return null; if (!a.Contains("://")) a = "wss://" + a; if (a.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) a = "wss://" + a.Substring(8); Uri u; if (!Uri.TryCreate(a + "/pc/" + box, UriKind.Absolute, out u) || u.UserInfo != "" || u.Query != "" || u.Fragment != "") return null; return u.Scheme == "wss" || u.Scheme == "ws" && u.IsLoopback ? u : null; }
         void Run()
         {
-            Random r = new Random(); int wait = 1; Uri u = Where(address, self.Box); if (u == null) { State = "away"; Tell_(Trouble = "Esse endereço não serve."); return; } while (!off.WaitOne(0))
+            Random r = new Random(); int wait = 1; Uri u = Where(address, self.Box); if (u == null) { State = "away"; Tell_(Trouble = Lang.T("Esse endereço não serve.")); return; } while (!off.WaitOne(0))
             {
-                State = "calling"; DateTime began = DateTime.UtcNow; try { Talk(u); } catch (AggregateException e) { Exception x = e.GetBaseException(); Trouble = x is WebSocketException || x is System.Net.WebException || x is IOException || x is System.Net.Sockets.SocketException ? "O carteiro não respondeu." : x.Message; } catch (WebSocketException) { Trouble = "O carteiro não respondeu."; } catch (IOException) { Trouble = "O carteiro não respondeu."; } catch (InvalidOperationException) { } catch (CryptographicException) { Trouble = "O carteiro não aceitou este computador."; }
-                Hang(); if (off.WaitOne(0)) return; State = "away"; Tell_(Trouble ?? "A conexão com o carteiro caiu."); if ((DateTime.UtcNow - began).TotalMinutes > 2) wait = 1; again.Reset(); WaitHandle.WaitAny(new WaitHandle[] { off, again }, (int)(wait * 1000 * (.75 + r.NextDouble() / 2))); wait = Math.Min(60, wait * 2); // a little random, so that many computers do not come back at the same second
+                State = "calling"; DateTime began = DateTime.UtcNow; try { Talk(u); } catch (AggregateException e) { Exception x = e.GetBaseException(); Trouble = x is WebSocketException || x is System.Net.WebException || x is IOException || x is System.Net.Sockets.SocketException ? Lang.T("O carteiro não respondeu.") : x.Message; } catch (WebSocketException) { Trouble = Lang.T("O carteiro não respondeu."); } catch (IOException) { Trouble = Lang.T("O carteiro não respondeu."); } catch (InvalidOperationException) { } catch (CryptographicException) { Trouble = Lang.T("O carteiro não aceitou este computador."); }
+                Hang(); if (off.WaitOne(0)) return; State = "away"; Tell_(Trouble ?? Lang.T("A conexão com o carteiro caiu.")); if ((DateTime.UtcNow - began).TotalMinutes > 2) wait = 1; again.Reset(); WaitHandle.WaitAny(new WaitHandle[] { off, again }, (int)(wait * 1000 * (.75 + r.NextDouble() / 2))); wait = Math.Min(60, wait * 2); // a little random, so that many computers do not come back at the same second
             }
         }
         void Hang() { ClientWebSocket l; lock (pen) { l = line; line = null; } if (l != null) { l.Abort(); l.Dispose(); } lock (on) { foreach (Caller c in on.Values) c.Dispose(); on.Clear(); } }

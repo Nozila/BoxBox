@@ -354,46 +354,46 @@ namespace BoxBox
         public void Stop() { cancel = true; if (thread != null) thread.Join(8000); }
         public void Start()
         {
-            if (Active) return; Active = true; cancel = false; Percent = 0; Text = "Preparando";
-            thread = new Thread(delegate() { Result r; try { r = Work(); } catch (Exception e) { r = new Result(); r.Text = "O teste parou: " + e.Message; } gpu.Release(); Text = r.Text; Active = false; if (Finished != null) Finished(r); }); thread.IsBackground = true; thread.Start();
+            if (Active) return; Active = true; cancel = false; Percent = 0; Text = Lang.T("Preparando");
+            thread = new Thread(delegate() { Result r; try { r = Work(); } catch (Exception e) { r = new Result(); r.Text = Lang.T("O teste parou: ") + e.Message; } gpu.Release(); Text = r.Text; Active = false; if (Finished != null) Finished(r); }); thread.IsBackground = true; thread.Start();
         }
         static bool OnBattery { get { return System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Online; } }
 
         Result Work()
         {
-            Result r = new Result(); if (OnBattery) { r.Text = "Ligue o carregador para fazer o teste."; return r; }
+            Result r = new Result(); if (OnBattery) { r.Text = Lang.T("Ligue o carregador para fazer o teste."); return r; }
             string name = "BoxBox.Load." + Guid.NewGuid(); Nvidia read = new Nvidia(); Process load = null; DateTime from = DateTime.UtcNow; int good = 0; bool failed = false;
             using (GpuLink l = new GpuLink(name, true)) try
             {
-                l.Beat(Load.Beat); gpu.Want(0, 0, 0); if (!Until(delegate { return gpu.Settled; }, l, 15000)) { r.Text = "A parte com permissão não respondeu. Libere os controles de novo."; return r; }
+                l.Beat(Load.Beat); gpu.Want(0, 0, 0); if (!Until(delegate { return gpu.Settled; }, l, 15000)) { r.Text = Lang.T("A parte com permissão não respondeu. Libere os controles de novo."); return r; }
                 ProcessStartInfo i = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--load " + name); i.UseShellExecute = false; i.CreateNoWindow = true; load = Process.Start(i); load.PriorityClass = ProcessPriorityClass.BelowNormal;
-                Text = "Calculando a referência no original"; if (!Until(delegate { return l[Load.Ready] == 1 || load.HasExited; }, l, 30000) || load.HasExited) { r.Text = "Não consegui usar a placa para o teste."; return r; }
-                Percent = 3; Text = "Conferindo a placa no original"; // a chip that already fails as shipped must not be blamed on the voltage
-                foreach (int cap in new int[] { 0, 1800, 0 }) if (!Holds(read, l, load, 0, cap, 8)) { if (cancel) break; r.Text = "A placa falhou no original, sem ajuste nenhum. Isso é problema de driver, energia ou da própria placa. Undervolt só pioraria."; return r; }
-                r.Before = Watts(read, l, load, 0); if (cancel) { r.Text = "Teste cancelado. Nada mudou."; return r; }
+                Text = Lang.T("Calculando a referência no original"); if (!Until(delegate { return l[Load.Ready] == 1 || load.HasExited; }, l, 30000) || load.HasExited) { r.Text = Lang.T("Não consegui usar a placa para o teste."); return r; }
+                Percent = 3; Text = Lang.T("Conferindo a placa no original"); // a chip that already fails as shipped must not be blamed on the voltage
+                foreach (int cap in new int[] { 0, 1800, 0 }) if (!Holds(read, l, load, 0, cap, 8)) { if (cancel) break; r.Text = Lang.T("A placa falhou no original, sem ajuste nenhum. Isso é problema de driver, energia ou da própria placa. Undervolt só pioraria."); return r; }
+                r.Before = Watts(read, l, load, 0); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; }
                 int total = Steps.Length * Points.Length + 12, at = 0;
                 foreach (int offset in Steps)
                 {
                     if (Bad > 0 && offset >= Bad) break;
                     foreach (int cap in Points)
                     {
-                        Percent = 5 + 90 * at++ / total; Text = "Testando +" + offset + " MHz" + (cap == 0 ? " no clock livre" : " em " + cap + " MHz");
-                        if (!Holds(read, l, load, offset, cap, 6)) { failed = true; break; } if (cancel) { r.Text = "Teste cancelado. Nada mudou."; return r; }
+                        Percent = 5 + 90 * at++ / total; Text = Lang.T("Testando +") + offset + " MHz" + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ") + cap + " MHz");
+                        if (!Holds(read, l, load, offset, cap, 6)) { failed = true; break; } if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; }
                     }
                     if (failed) { r.Bad = offset; break; } good = offset;
                 }
-                if (failed && load.HasExited) { r.Offset = Choose(good); r.Ok = r.Offset > 0; r.Text = r.Ok ? "A placa falhou em +" + Next(good) + " MHz. Fiquei bem abaixo, em +" + r.Offset + " MHz." : "Sua placa não aceitou o ajuste. Ela fica no original."; return r; }
-                r.Offset = Choose(good); if (r.Offset == 0) { r.Text = "Sua placa não aceitou o ajuste. Ela fica no original."; return r; }
+                if (failed && load.HasExited) { r.Offset = Choose(good); r.Ok = r.Offset > 0; r.Text = r.Ok ? Lang.T("A placa falhou em +") + Next(good) + Lang.T(" MHz. Fiquei bem abaixo, em +") + r.Offset + " MHz." : Lang.T("Sua placa não aceitou o ajuste. Ela fica no original."); return r; }
+                r.Offset = Choose(good); if (r.Offset == 0) { r.Text = Lang.T("Sua placa não aceitou o ajuste. Ela fica no original."); return r; }
                 for (int n = 0; n < 12; n++) // the chosen value has to hold for longer than the search did
                 {
-                    int cap = Points[n % Points.Length]; Percent = 5 + 90 * (total - 12 + n) / total; Text = "Confirmando +" + r.Offset + " MHz";
-                    if (!Holds(read, l, load, r.Offset, cap, 8)) { r.Offset = 0; r.Text = "O valor escolhido não passou na confirmação. A placa fica no original."; return r; } if (cancel) { r.Offset = 0; r.Text = "Teste cancelado. Nada mudou."; return r; }
+                    int cap = Points[n % Points.Length]; Percent = 5 + 90 * (total - 12 + n) / total; Text = Lang.T("Confirmando +") + r.Offset + " MHz";
+                    if (!Holds(read, l, load, r.Offset, cap, 8)) { r.Offset = 0; r.Text = Lang.T("O valor escolhido não passou na confirmação. A placa fica no original."); return r; } if (cancel) { r.Offset = 0; r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; }
                 }
-                Text = "Mudando a carga de repente"; // games jump between clocks all the time, and that is where weak settings fail
-                for (int n = 0; n < 24; n++) if (!Holds(read, l, load, r.Offset, Points[n * 3 % Points.Length], 1)) { r.Bad = r.Offset; r.Offset = 0; r.Text = cancel ? "Teste cancelado. Nada mudou." : "O valor escolhido falhou nas mudanças rápidas de carga. A placa fica no original."; return r; }
-                r.After = Watts(read, l, load, r.Offset); double again = Watts(read, l, load, 0); if (DriverErrors(from) > 0) { r.Offset = 0; r.Text = "O Windows registrou um erro do driver durante o teste. A placa fica no original."; return r; }
-                if (!Worth(r.Before, again, r.After)) { r.Offset = 0; r.Text = "O ajuste passou, mas não baixou o consumo de verdade. A placa fica no original."; return r; } r.Before = (r.Before + again) / 2;
-                r.Ok = true; r.Text = "Pronto: +" + r.Offset + " MHz passou no teste, com folga de " + (good - r.Offset) + " MHz."; return r;
+                Text = Lang.T("Mudando a carga de repente"); // games jump between clocks all the time, and that is where weak settings fail
+                for (int n = 0; n < 24; n++) if (!Holds(read, l, load, r.Offset, Points[n * 3 % Points.Length], 1)) { r.Bad = r.Offset; r.Offset = 0; r.Text = cancel ? Lang.T("Teste cancelado. Nada mudou.") : Lang.T("O valor escolhido falhou nas mudanças rápidas de carga. A placa fica no original."); return r; }
+                r.After = Watts(read, l, load, r.Offset); double again = Watts(read, l, load, 0); if (DriverErrors(from) > 0) { r.Offset = 0; r.Text = Lang.T("O Windows registrou um erro do driver durante o teste. A placa fica no original."); return r; }
+                if (!Worth(r.Before, again, r.After)) { r.Offset = 0; r.Text = Lang.T("O ajuste passou, mas não baixou o consumo de verdade. A placa fica no original."); return r; } r.Before = (r.Before + again) / 2;
+                r.Ok = true; r.Text = Lang.T("Pronto: +") + r.Offset + Lang.T(" MHz passou no teste, com folga de ") + (good - r.Offset) + " MHz."; return r;
             }
             finally { gpu.Want(0, 0, 0); l[Load.Leave] = 1; if (load != null) { if (!load.WaitForExit(4000)) load.Kill(); load.Dispose(); } read.Close(); Percent = 100; }
         }
@@ -409,13 +409,13 @@ namespace BoxBox
         }
         bool Holds(Nvidia read, GpuLink l, Process load, int offset, int cap, int seconds)
         {
-            Asked = offset; AskedCap = cap; if (!Until(delegate { return gpu.Settled || load.HasExited; }, l, 5000)) return cancel; if (gpu.Error != 0) throw new InvalidOperationException("o driver recusou o ajuste (código " + gpu.Error + ").");
+            Asked = offset; AskedCap = cap; if (!Until(delegate { return gpu.Settled || load.HasExited; }, l, 5000)) return cancel; if (gpu.Error != 0) throw new InvalidOperationException(Lang.T("o driver recusou o ajuste (código ") + gpu.Error + ").");
             int wrong = l[Load.Wrong], passes = l[Load.Passes]; Stopwatch w = Stopwatch.StartNew(), stuck = Stopwatch.StartNew();
             while (w.ElapsedMilliseconds < seconds * 1000 && !cancel)
             {
                 l.Beat(Load.Beat); gpu.Want(offset, cap, 0); Thread.Sleep(150); if (load.HasExited || l[Load.Wrong] != wrong) return false;
                 if (l[Load.Passes] != passes) { passes = l[Load.Passes]; stuck.Restart(); } else if (stuck.ElapsedMilliseconds > 3000) return false;
-                Stats s = new Stats(); read.Read(s); if (s.GpuTemp > 90) throw new InvalidOperationException("a placa passou de 90 °C. Tente com ele mais frio.");
+                Stats s = new Stats(); read.Read(s); if (s.GpuTemp > 90) throw new InvalidOperationException(Lang.T("a placa passou de 90 °C. Tente com ele mais frio."));
             }
             return true;
         }
@@ -458,7 +458,7 @@ namespace BoxBox
             }
             catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
             if (heavy == null) return; heavy.Clear(); List<KeyValuePair<string, long>> l = new List<KeyValuePair<string, long>>(size); l.Sort(delegate(KeyValuePair<string, long> a, KeyValuePair<string, long> b) { return b.Value.CompareTo(a.Value); });
-            foreach (KeyValuePair<string, long> x in l) if (Eligible(x.Key) && x.Value > 250L << 20 && heavy.Count < 3) heavy.Add(Friendly(x.Key) + " " + (x.Value / 1073741824.0).ToString("0.0", new System.Globalization.CultureInfo("pt-BR")) + " GB");
+            foreach (KeyValuePair<string, long> x in l) if (Eligible(x.Key) && x.Value > 250L << 20 && heavy.Count < 3) heavy.Add(Friendly(x.Key) + " " + (x.Value / 1073741824.0).ToString("0.0", Lang.Culture) + " GB");
         }
         static string Friendly(string n) { return n == "steamwebhelper" ? "Steam" : n == "msedgewebview2" ? "Edge WebView" : n == "chrome" ? "Chrome" : n == "msedge" ? "Edge" : n; }
         public void Undo()

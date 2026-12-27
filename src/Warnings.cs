@@ -17,7 +17,7 @@ namespace BoxBox
         [ScriptIgnore] public bool Open { get { return string.IsNullOrEmpty(To); } }
         static string Short(string a, string b) { int i = a.IndexOf(' '), j = b.IndexOf(' '); return i > 0 && j > 0 && a.Substring(i) == b.Substring(j) ? a.Substring(0, i) : a; } // "0,7 GB livres" and "3,2 GB livres" share the unit
         /// How it ended, only with what was measured.
-        [ScriptIgnore] public string How { get { return Left ? "Durou até o jogo fechar" : Id == "battery" ? "Voltou para a tomada" : !string.IsNullOrEmpty(Before) && !string.IsNullOrEmpty(After) && Before != After ? "De " + Short(Before, After) + " para " + After : Id != null && Id.Contains(":") ? "Não aparece mais nas medições" : "Voltou ao normal"; } }
+        [ScriptIgnore] public string How { get { return Left ? Lang.T("Durou até o jogo fechar") : Id == "battery" ? Lang.T("Voltou para a tomada") : !string.IsNullOrEmpty(Before) && !string.IsNullOrEmpty(After) && Before != After ? Lang.T("De ") + Short(Before, After) + Lang.T(" para ") + After : Id != null && Id.Contains(":") ? Lang.T("Não aparece mais nas medições") : Lang.T("Voltou ao normal"); } }
     }
 
     /// The history of warnings. One file, written by the program near the clock and by the window, never by both at once.

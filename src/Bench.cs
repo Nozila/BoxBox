@@ -28,9 +28,9 @@ namespace BoxBox
         public const int At = 0, CpuTemp = 1, CpuMhz = 2, CpuUse = 3, CpuWatts = 4, GpuTemp = 5, GpuMhz = 6, GpuUse = 7, GpuWatts = 8, Free = 9, Core = 10, Video = 11, Limit = 12, Columns = 13; // Limit: 0 nobody, 1 processor, 2 graphics chip
         [ScriptIgnore] public string File; Figures figures; [ScriptIgnore] public Figures Sum { get { return figures ?? (figures = new Figures(this)); } }
         public Test() { Frames = new int[0]; Each = new List<double[]>(); }
-        public string Title { get { return (Name ?? "Jogo") + (Part == null ? "" : ", " + Part.ToLowerInvariant()); } }
+        public string Title { get { return (Name ?? Lang.T("Jogo")) + (Part == null ? "" : ", " + Part.ToLowerInvariant()); } }
         /// The settings in force, in words.
-        public string Setup { get { List<string> l = new List<string>(); if (Steady) l.Add("modo estabilidade"); if (Cap > 0) l.Add("placa até " + Cap + " MHz"); if (Offset > 0) l.Add("undervolt +" + Offset + " MHz"); if (!string.IsNullOrEmpty(Driver)) l.Add("driver " + Driver); return string.Join(", ", l.ToArray()); } }
+        public string Setup { get { List<string> l = new List<string>(); if (Steady) l.Add(Lang.T("modo estabilidade")); if (Cap > 0) l.Add(Lang.T("placa até ") + Cap + " MHz"); if (Offset > 0) l.Add("undervolt +" + Offset + " MHz"); if (!string.IsNullOrEmpty(Driver)) l.Add("driver " + Driver); return string.Join(", ", l.ToArray()); } }
 
         static readonly Dictionary<string, Test> read = new Dictionary<string, Test>();
         static JavaScriptSerializer Json { get { JavaScriptSerializer j = new JavaScriptSerializer(); j.MaxJsonLength = 1 << 26; return j; } }
@@ -64,17 +64,17 @@ namespace BoxBox
         /// Frames per second that the given share of the frames reaches.
         public double Reached(double share) { return Sorted.Length == 0 ? 0 : 1000 / Sorted[(int)Math.Min(Sorted.Length - 1, share * Sorted.Length)]; }
 
-        public string Headline() { double each = Stutters / Math.Max(1, Seconds) * 60; return each < 1 && Low >= Fps * .7 ? "Fluido do começo ao fim" : each < 4 && Low >= Fps * .5 ? "Fluido na maior parte do tempo" : "Com engasgos"; }
+        public string Headline() { double each = Stutters / Math.Max(1, Seconds) * 60; return each < 1 && Low >= Fps * .7 ? Lang.T("Fluido do começo ao fim") : each < 4 && Low >= Fps * .5 ? Lang.T("Fluido na maior parte do tempo") : Lang.T("Com engasgos"); }
         public string Detail()
         {
-            string s = Stutters == 0 ? "Nenhum engasgo em " + Seconds.ToString("0") + " segundos." : Stutters + (Stutters == 1 ? " engasgo em " : " engasgos em ") + Seconds.ToString("0") + " segundos.";
-            if (CpuShare >= .5) s += " O processador foi o limite em " + (CpuShare * 100).ToString("0") + "% do tempo."; else if (GpuShare >= .5) s += " A placa foi o limite em " + (GpuShare * 100).ToString("0") + "% do tempo."; if (LeastFree >= 0 && LeastFree < Stats.LowMemory) s += " A RAM livre chegou a " + LeastFree.ToString("0.0", new CultureInfo("pt-BR")) + " GB."; return s;
+            string s = Stutters == 0 ? Lang.T("Nenhum engasgo em ") + Seconds.ToString("0") + Lang.T(" segundos.") : Stutters + (Stutters == 1 ? Lang.T(" engasgo em ") : Lang.T(" engasgos em ")) + Seconds.ToString("0") + Lang.T(" segundos.");
+            if (CpuShare >= .5) s += Lang.T(" O processador foi o limite em ") + (CpuShare * 100).ToString("0") + Lang.T("% do tempo."); else if (GpuShare >= .5) s += Lang.T(" A placa foi o limite em ") + (GpuShare * 100).ToString("0") + Lang.T("% do tempo."); if (LeastFree >= 0 && LeastFree < Stats.LowMemory) s += Lang.T(" A RAM livre chegou a ") + LeastFree.ToString("0.0", Lang.Culture) + " GB."; return s;
         }
         /// Whether the difference is bigger than how much each recording goes up and down by itself.
         public static string Compare(Test a, Test b, out bool real)
         {
-            Figures x = a.Sum, y = b.Sum; double d = x.Fps / y.Fps - 1; real = false; string size = (d >= 0 ? "+" : "−") + Math.Abs(d * 100).ToString(Math.Abs(d) < .01 ? "0.0" : "0", new CultureInfo("pt-BR")) + "% de FPS"; if (a.Key != b.Key) return size + ". São jogos diferentes, então a comparação não diz muito."; if (x.Blocks.Count < 4 || y.Blocks.Count < 4) return size + ". Os testes são curtos demais para confiar nisso.";
-            double error = Math.Sqrt(Spread(x.Blocks) / x.Blocks.Count + Spread(y.Blocks) / y.Blocks.Count) / y.Fps; real = Math.Abs(d) > 2 * error && Math.Abs(d) > .01; double low = x.Low > 0 && y.Low > 0 ? x.Low / y.Low - 1 : 0; string but = d * low < 0 && Math.Abs(low) >= .05 ? " Já o 1% mais lento " + (low < 0 ? "piorou " : "melhorou ") + Math.Abs(low * 100).ToString("0") + "%, e é ele que você sente como travada." : ""; return real ? size + ", acima do sobe e desce normal de cada teste." + but + " Repita no mesmo trecho para confirmar." : size + ". Está dentro do sobe e desce normal do jogo, então pode ser só acaso.";
+            Figures x = a.Sum, y = b.Sum; double d = x.Fps / y.Fps - 1; real = false; string size = (d >= 0 ? "+" : "−") + Math.Abs(d * 100).ToString(Math.Abs(d) < .01 ? "0.0" : "0", Lang.Culture) + "% de FPS"; if (a.Key != b.Key) return size + Lang.T(". São jogos diferentes, então a comparação não diz muito."); if (x.Blocks.Count < 4 || y.Blocks.Count < 4) return size + Lang.T(". Os testes são curtos demais para confiar nisso.");
+            double error = Math.Sqrt(Spread(x.Blocks) / x.Blocks.Count + Spread(y.Blocks) / y.Blocks.Count) / y.Fps; real = Math.Abs(d) > 2 * error && Math.Abs(d) > .01; double low = x.Low > 0 && y.Low > 0 ? x.Low / y.Low - 1 : 0; string but = d * low < 0 && Math.Abs(low) >= .05 ? Lang.T(" Já o 1% mais lento ") + (low < 0 ? Lang.T("piorou ") : Lang.T("melhorou ")) + Math.Abs(low * 100).ToString("0") + Lang.T("%, e é ele que você sente como travada.") : ""; return real ? size + Lang.T(", acima do sobe e desce normal de cada teste.") + but + Lang.T(" Repita no mesmo trecho para confirmar.") : size + Lang.T(". Está dentro do sobe e desce normal do jogo, então pode ser só acaso.");
         }
         static double Spread(List<double> l) { double m = 0, s = 0; foreach (double v in l) m += v / l.Count; foreach (double v in l) s += (v - m) * (v - m); return l.Count < 2 ? 0 : s / (l.Count - 1); }
     }
@@ -86,15 +86,15 @@ namespace BoxBox
         public Bench(FrameRing r, string f) { ring = r; folder = f; } public void Toggle() { asked = true; } public int State { get { return state; } }
         public void Tick(Config c, Stats s, bool front, double passed)
         {
-            if (asked) { asked = false; if (state == 1) Tell("Teste cancelado."); else if (state == 2) End(true); else if (s.Game == null) Tell("Abra um jogo antes de gravar."); else { state = 1; ready = 0; patience = 180; text = null; } }
-            if (state == 1) { if (s.Game == null) Tell("O jogo fechou antes do teste."); else if (front) { ready += passed; if (ready >= 2) Begin(s); } else if ((patience -= passed) <= 0) Tell("Desisti de esperar o jogo voltar."); }
+            if (asked) { asked = false; if (state == 1) Tell(Lang.T("Teste cancelado.")); else if (state == 2) End(true); else if (s.Game == null) Tell(Lang.T("Abra um jogo antes de gravar.")); else { state = 1; ready = 0; patience = 180; text = null; } }
+            if (state == 1) { if (s.Game == null) Tell(Lang.T("O jogo fechou antes do teste.")); else if (front) { ready += passed; if (ready >= 2) Begin(s); } else if ((patience -= passed) <= 0) Tell(Lang.T("Desisti de esperar o jogo voltar.")); }
             else if (state == 2)
             {
                 if (s.Game == null || !front) End(true); else
                 {
                     int had = frames.Count; ring.Take(ref at, frames); for (int i = had; i < frames.Count; i++) got += frames[i] / 1000000.0; silent = frames.Count > had ? 0 : silent + passed;
                     test.Each.Add(new double[] { Math.Round(got, 2), s.CpuTemp, Math.Round(s.CpuMhz), Math.Round(s.CpuUse), Math.Round(s.CpuWatts, 1), s.GpuTemp, s.GpuMhz, s.GpuUse, Math.Round(s.GpuWatts, 1), Math.Round(s.FreeGb, 2), Math.Round(s.Core), Math.Round(s.VideoUsed, 2), s.Limit() == "cpu" ? 1 : s.Limit() == "gpu" ? 2 : 0 });
-                    if (silent > 5) Tell("Não recebi os quadros do jogo. Abra o Box Box e clique em Liberar."); else if (got >= c.TestSeconds - .01) End(false);
+                    if (silent > 5) Tell(Lang.T("Não recebi os quadros do jogo. Abra o Box Box e clique em Liberar.")); else if (got >= c.TestSeconds - .01) End(false);
                 }
             }
             else if (state == 3 && (shown -= passed) <= 0) { state = 0; text = null; }
@@ -103,8 +103,8 @@ namespace BoxBox
         void Begin(Stats s) { state = 2; got = silent = 0; frames.Clear(); at = ring.Count; test = new Test(); test.When = Store.Stamp(DateTime.Now); test.Key = s.Key ?? "jogo"; test.Name = s.Name; test.Part = s.Part; test.Steady = s.Steady; test.Cap = s.Cap; test.Offset = s.Offset; GameFile g = GameFile.Read(s.Exe, s.Part); test.Settings = g == null ? null : g.Snapshot(); }
         void End(bool early)
         {
-            if (got < 10 || frames.Count < 200) { Tell("O teste durou pouco e não foi salvo."); return; } test.Cut = early; test.Frames = frames.ToArray(); DateTime d; test.Driver = Changes.Driver(out d); Figures f = test.Sum;
-            Tell(test.Save(folder) ? "Média " + f.Fps.ToString("0") + ", 1% mais lentos " + f.Low.ToString("0") + ". Salvo no Box Box." : "Não consegui salvar o teste.");
+            if (got < 10 || frames.Count < 200) { Tell(Lang.T("O teste durou pouco e não foi salvo.")); return; } test.Cut = early; test.Frames = frames.ToArray(); DateTime d; test.Driver = Changes.Driver(out d); Figures f = test.Sum;
+            Tell(test.Save(folder) ? Lang.T("Média ") + f.Fps.ToString("0") + Lang.T(", 1% mais lentos ") + f.Low.ToString("0") + Lang.T(". Salvo no Box Box.") : Lang.T("Não consegui salvar o teste."));
         }
         void Tell(string t) { state = 3; shown = 9; text = t; frames.Clear(); }
     }

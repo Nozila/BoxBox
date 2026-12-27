@@ -30,7 +30,7 @@ namespace BoxBox
     public sealed class Plays
     {
         public const string Name = "jogadas.json"; public const int Longest = 180000, Most = 30000, Times = 500; // three minutes a sequence
-        public const string Terms = "Repetir ações só vale em jogo offline. Em partida online isso é trapaça: estraga o jogo dos outros e pode banir a sua conta. Você concorda em não usar em jogos online?";
+        public static readonly string Terms = Lang.T("Repetir ações só vale em jogo offline. Em partida online isso é trapaça: estraga o jogo dos outros e pode banir a sua conta. Você concorda em não usar em jogos online?");
         public Dictionary<string, string> Agreed { get; set; } public List<Tape> List { get; set; } // Agreed: the game and when it was accepted
         public Plays() { Agreed = new Dictionary<string, string>(); List = new List<Tape>(); }
         static readonly object gate = new object();

@@ -15,14 +15,14 @@ namespace BoxBox
     {
         public readonly string Id, Name, Home, Keys, About; public readonly bool Local; Maker(string id, string name, string home, string keys, bool local, string about) { Id = id; Name = name; Home = home; Keys = keys; Local = local; About = about; }
         public static readonly Maker[] All = {
-            new Maker("gemini", "Google Gemini", null, "https://aistudio.google.com/apikey", false, "Tem chave gratuita, busca na web e voz natural."),
-            new Maker(Motor.Id, "Direto no seu computador", "", null, true, "Grátis, sem chave e sem internet. Nada sai do computador."),
-            new Maker("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/", "https://openrouter.ai/keys", false, "Uma chave só para modelos de várias empresas."),
-            new Maker("openai", "OpenAI", "https://api.openai.com/v1/", "https://platform.openai.com/api-keys", false, "Os modelos do ChatGPT, cobrados por uso."),
-            new Maker("groq", "Groq", "https://api.groq.com/openai/v1/", "https://console.groq.com/keys", false, "Modelos abertos com resposta muito rápida."),
-            new Maker("ollama", "Ollama, neste computador", "http://localhost:11434/v1/", null, true, "Nada sai do computador. Usa a placa de vídeo enquanto responde."),
-            new Maker("lmstudio", "LM Studio, neste computador", "http://localhost:1234/v1/", null, true, "Nada sai do computador. Ligue o servidor local no LM Studio."),
-            new Maker("other", "Outro endereço", "", null, false, "Qualquer serviço que fale o formato da OpenAI.") };
+            new Maker("gemini", "Google Gemini", null, "https://aistudio.google.com/apikey", false, Lang.T("Tem chave gratuita, busca na web e voz natural.")),
+            new Maker(Motor.Id, Lang.T("Direto no seu computador"), "", null, true, Lang.T("Grátis, sem chave e sem internet. Nada sai do computador.")),
+            new Maker("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/", "https://openrouter.ai/keys", false, Lang.T("Uma chave só para modelos de várias empresas.")),
+            new Maker("openai", "OpenAI", "https://api.openai.com/v1/", "https://platform.openai.com/api-keys", false, Lang.T("Os modelos do ChatGPT, cobrados por uso.")),
+            new Maker("groq", "Groq", "https://api.groq.com/openai/v1/", "https://console.groq.com/keys", false, Lang.T("Modelos abertos com resposta muito rápida.")),
+            new Maker("ollama", Lang.T("Ollama, neste computador"), "http://localhost:11434/v1/", null, true, Lang.T("Nada sai do computador. Usa a placa de vídeo enquanto responde.")),
+            new Maker("lmstudio", Lang.T("LM Studio, neste computador"), "http://localhost:1234/v1/", null, true, Lang.T("Nada sai do computador. Ligue o servidor local no LM Studio.")),
+            new Maker("other", Lang.T("Outro endereço"), "", null, false, Lang.T("Qualquer serviço que fale o formato da OpenAI.")) };
         public static Maker Get(string id) { return Array.Find(All, delegate(Maker m) { return m.Id == id; }) ?? All[0]; }
     }
 
@@ -92,7 +92,7 @@ namespace BoxBox
         }
         static Dictionary<string, object> Body(string id, string system, object input, int most, bool stream)
         {
-            Dictionary<string, object> b = Ai.Map("model", Thinker.Now.Model(id), "messages", Messages(system, input)); if (stream) { b["stream"] = true; if (id == "openai" || id == "openrouter" || id == "groq" || id == Motor.Id) b["stream_options"] = Ai.Map("include_usage", true); } if (most > 0) b[id == "openai" ? "max_completion_tokens" : "max_tokens"] = most + 2500; return b; // those that think before answering spend part of it on that
+            Dictionary<string, object> b = Ai.Map("model", Thinker.Now.Model(id), "messages", Messages(system, input)); if (stream) { b["stream"] = true; if (id == "openai" || id == "openrouter" || id == "groq" || id == Motor.Id) b["stream_options"] = Ai.Map("include_usage", true); } if (id == Motor.Id) b["temperature"] = .2; if (most > 0) b[id == "openai" ? "max_completion_tokens" : "max_tokens"] = most + 2500; return b; // those that think before answering spend part of it on that
         }
         public static Dictionary<string, object> Call(string id, string system, object input, object tools, object format, int most, int ms)
         {

@@ -16,14 +16,14 @@ namespace BoxBox
         /// The ones that come with the program, all off: nothing around the user is examined until the user asks for it.
         public static List<Rule> Shelf()
         {
-            return new List<Rule> { Make("contas", "sum", "Contas faladas", 0), Make("nome", "name", "Meu nome", 30), Make("reuniao", "words", "Palavras de reunião", 30, "orçamento", "prazo", "decisão"), Make("ajuda", "words", "Pedido de ajuda", 20, "socorro", "me ajuda", "emergência"), Make("combinados", "promise", "Combinados ouvidos", 20), Make("fatos", "fact", "Checagem de fatos", 0), Make("vendas", "sale", "Negociador", 20) };
+            return new List<Rule> { Make("contas", "sum", Lang.T("Contas faladas"), 0), Make("nome", "name", Lang.T("Meu nome"), 30), Make("reuniao", "words", Lang.T("Palavras de reunião"), 30, "orçamento", "prazo", "decisão"), Make("ajuda", "words", Lang.T("Pedido de ajuda"), 20, "socorro", "me ajuda", "emergência"), Make("combinados", "promise", Lang.T("Combinados ouvidos"), 20), Make("fatos", "fact", Lang.T("Checagem de fatos"), 0), Make("vendas", "sale", Lang.T("Negociador"), 20) };
         }
         public static string About(string id)
         {
             switch (id)
             {
-                case "contas": return "Alguém diz uma conta perto de você e o resultado aparece."; case "nome": return "Avisa quando falarem seu nome ou apelido."; case "reuniao": return "Avisa quando surgir uma destas palavras."; case "ajuda": return "Avisa forte se alguém pedir socorro.";
-                case "combinados": return "“Te mando amanhã” vira um combinado com lembrete."; case "fatos": return "Confere sozinho o que parece notícia, no máximo 10 vezes por hora."; case "vendas": return "Sopra uma dica quando o cliente fala de preço ou diz que vai pensar."; default: return "Criado por você.";
+                case "contas": return Lang.T("Alguém diz uma conta perto de você e o resultado aparece."); case "nome": return Lang.T("Avisa quando falarem seu nome ou apelido."); case "reuniao": return Lang.T("Avisa quando surgir uma destas palavras."); case "ajuda": return Lang.T("Avisa forte se alguém pedir socorro.");
+                case "combinados": return Lang.T("“Te mando amanhã” vira um combinado com lembrete."); case "fatos": return Lang.T("Confere sozinho o que parece notícia, no máximo 10 vezes por hora."); case "vendas": return Lang.T("Sopra uma dica quando o cliente fala de preço ou diz que vai pensar."); default: return Lang.T("Criado por você.");
             }
         }
         /// "avisa quando falarem 'prazo' ou 'multa'": the words to wait for, or none.

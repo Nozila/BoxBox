@@ -34,7 +34,9 @@ namespace BoxBox
         /// The mark is only written after everything was checked and unpacked.
         public bool Here { get { return File.Exists(Path.Combine(Folder, "pronto.txt")) && (Proof == null || File.Exists(Path.Combine(Folder, Proof))); } }
         /// Everything needed to understand Portuguese is here.
-        public static bool Ear { get { return Get("motor").Here && Get("pt").Here; } }
+        public static bool Ear { get { return Get("motor").Here && Get(Own).Here; } }
+        /// The language the user speaks to the program.
+        public static string Own { get { return Lang.En ? "en" : "pt"; } }
         public bool Erase() { try { if (Directory.Exists(Folder)) Directory.Delete(Folder, true); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
 
         /// null when it worked; otherwise what went wrong. done: 0 to 1; stop: answers true when the user gave up.
@@ -42,23 +44,23 @@ namespace BoxBox
         {
             string zip = Path.Combine(Place, Id + ".baixando"); try
             {
-                Directory.CreateDirectory(Place); DriveInfo disk = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Place))); if (disk.AvailableFreeSpace < Bytes * 5) return "Falta espaço no disco: preciso de " + Bytes * 5 / 1048576 + " MB livres.";
+                Directory.CreateDirectory(Place); DriveInfo disk = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Place))); if (disk.AvailableFreeSpace < Bytes * 5) return Lang.T("Falta espaço no disco: preciso de ") + Bytes * 5 / 1048576 + Lang.T(" MB livres.");
                 ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Url); q.UserAgent = "Mozilla/5.0"; q.Timeout = 20000; q.ReadWriteTimeout = 30000; long got = 0; using (HttpWebResponse r = (HttpWebResponse)q.GetResponse())
                 {
-                    if (r.ResponseUri.Scheme != "https") return "O site respondeu por um caminho sem proteção. Não baixei."; using (Stream s = r.GetResponseStream()) using (FileStream f = File.Create(zip)) { byte[] b = new byte[131072]; int n; while ((n = s.Read(b, 0, b.Length)) > 0) { if (stop != null && stop()) return "Cancelado."; got += n; if (got > Bytes) return "O arquivo do site mudou. Não vou usar um que não conferi."; f.Write(b, 0, n); if (done != null) done((double)got / Bytes); } }
+                    if (r.ResponseUri.Scheme != "https") return Lang.T("O site respondeu por um caminho sem proteção. Não baixei."); using (Stream s = r.GetResponseStream()) using (FileStream f = File.Create(zip)) { byte[] b = new byte[131072]; int n; while ((n = s.Read(b, 0, b.Length)) > 0) { if (stop != null && stop()) return Lang.T("Cancelado."); got += n; if (got > Bytes) return Lang.T("O arquivo do site mudou. Não vou usar um que não conferi."); f.Write(b, 0, n); if (done != null) done((double)got / Bytes); } }
                 }
-                return got != Bytes ? "O download parou no meio. Tente de novo." : Open(zip);
+                return got != Bytes ? Lang.T("O download parou no meio. Tente de novo.") : Open(zip);
             }
-            catch (WebException) { return "Não consegui baixar. Veja a internet e tente de novo."; } catch (IOException e) { return "Não consegui gravar: " + e.Message; } catch (UnauthorizedAccessException) { return "O Windows não deixou gravar na pasta do Box Box."; } catch (InvalidDataException) { return "O arquivo veio com defeito. Tente de novo."; }
+            catch (WebException) { return Lang.T("Não consegui baixar. Veja a internet e tente de novo."); } catch (IOException e) { return Lang.T("Não consegui gravar: ") + e.Message; } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou gravar na pasta do Box Box."); } catch (InvalidDataException) { return Lang.T("O arquivo veio com defeito. Tente de novo."); }
             finally { try { File.Delete(zip); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
         internal static string Hash(string file, bool longer) { using (FileStream s = File.OpenRead(file)) using (HashAlgorithm h = longer ? (HashAlgorithm)SHA256.Create() : MD5.Create()) return BitConverter.ToString(h.ComputeHash(s)).Replace("-", "").ToLowerInvariant(); }
         /// Checks the fingerprint and unpacks, refusing anything that tries to leave the folder.
         internal string Open(string zip)
         {
-            if (Hash(zip, Print.Length == 64) != Print) return "O arquivo não é o que eu conferi. Apaguei sem abrir."; string temp = Path.Combine(Place, Id + "-novo"); if (Directory.Exists(temp)) Directory.Delete(temp, true); Directory.CreateDirectory(temp); string top = Path.GetFullPath(temp) + "\\"; long all = 0; using (ZipArchive z = ZipFile.OpenRead(zip)) foreach (ZipArchiveEntry e in z.Entries)
+            if (Hash(zip, Print.Length == 64) != Print) return Lang.T("O arquivo não é o que eu conferi. Apaguei sem abrir."); string temp = Path.Combine(Place, Id + "-novo"); if (Directory.Exists(temp)) Directory.Delete(temp, true); Directory.CreateDirectory(temp); string top = Path.GetFullPath(temp) + "\\"; long all = 0; using (ZipArchive z = ZipFile.OpenRead(zip)) foreach (ZipArchiveEntry e in z.Entries)
             {
-                string name = e.FullName.Replace('/', '\\'); if (name.StartsWith(Root + "\\")) name = name.Substring(Root.Length + 1); if (name == "" || name.EndsWith("\\")) continue; string to = Path.GetFullPath(Path.Combine(temp, name)); all += e.Length; if (!to.StartsWith(top, StringComparison.OrdinalIgnoreCase) || all > 800L << 20) { Directory.Delete(temp, true); return "O arquivo tem algo fora do lugar. Apaguei sem usar."; } Directory.CreateDirectory(Path.GetDirectoryName(to)); e.ExtractToFile(to, true);
+                string name = e.FullName.Replace('/', '\\'); if (name.StartsWith(Root + "\\")) name = name.Substring(Root.Length + 1); if (name == "" || name.EndsWith("\\")) continue; string to = Path.GetFullPath(Path.Combine(temp, name)); all += e.Length; if (!to.StartsWith(top, StringComparison.OrdinalIgnoreCase) || all > 800L << 20) { Directory.Delete(temp, true); return Lang.T("O arquivo tem algo fora do lugar. Apaguei sem usar."); } Directory.CreateDirectory(Path.GetDirectoryName(to)); e.ExtractToFile(to, true);
             }
             if (Directory.Exists(Folder)) Directory.Delete(Folder, true); Directory.Move(temp, Folder); File.WriteAllText(Path.Combine(Folder, "pronto.txt"), Print); return null;
         }
@@ -76,8 +78,8 @@ namespace BoxBox
         /// Throws InvalidOperationException when the pieces are not good. The model is opened by a short name because its library cannot read folders with accents.
         public Hearer(string language)
         {
-            string lib = Path.Combine(Parcel.Home, "motor", "libvosk.dll"); if (LoadLibraryEx(lib, IntPtr.Zero, 8) == IntPtr.Zero) throw new InvalidOperationException("O reconhecimento de voz não abriu. Apague e baixe de novo em Ajustes, Voz e IA."); vosk_set_log_level(-1); string was = Directory.GetCurrentDirectory(); try { Directory.SetCurrentDirectory(Parcel.Home); model = vosk_model_new(Encoding.UTF8.GetBytes(language + "\0")); } finally { Directory.SetCurrentDirectory(was); }
-            if (model == IntPtr.Zero) throw new InvalidOperationException("O pacote de voz está com defeito. Apague e baixe de novo em Ajustes, Voz e IA."); rec = vosk_recognizer_new(model, Rate);
+            string lib = Path.Combine(Parcel.Home, "motor", "libvosk.dll"); if (LoadLibraryEx(lib, IntPtr.Zero, 8) == IntPtr.Zero) throw new InvalidOperationException(Lang.T("O reconhecimento de voz não abriu. Apague e baixe de novo em Ajustes, Voz e IA.")); vosk_set_log_level(-1); string was = Directory.GetCurrentDirectory(); try { Directory.SetCurrentDirectory(Parcel.Home); model = vosk_model_new(Encoding.UTF8.GetBytes(language + "\0")); } finally { Directory.SetCurrentDirectory(was); }
+            if (model == IntPtr.Zero) throw new InvalidOperationException(Lang.T("O pacote de voz está com defeito. Apague e baixe de novo em Ajustes, Voz e IA.")); rec = vosk_recognizer_new(model, Rate);
         }
         static string Json(IntPtr p, string key) { if (p == IntPtr.Zero) return ""; int n = 0; while (Marshal.ReadByte(p, n) != 0) n++; byte[] b = new byte[n]; Marshal.Copy(p, b, 0, n); Dictionary<string, object> d = new JavaScriptSerializer().DeserializeObject(Encoding.UTF8.GetString(b)) as Dictionary<string, object>; object v; return d != null && d.TryGetValue(key, out v) ? ((v as string) ?? "").Trim() : ""; }
         /// One tenth of a second of sound. Silence is thrown away without being examined, which is what keeps this light.
@@ -103,7 +105,7 @@ namespace BoxBox
         const int Head = 48, Many = 8, Bytes = Hearer.Slice * 2; IntPtr h, mem; readonly AutoResetEvent full = new AutoResetEvent(false); int next; bool bad;
         public Mic()
         {
-            Format f = new Format(); f.Tag = 1; f.Channels = 1; f.Rate = Hearer.Rate; f.Bits = 16; f.Align = 2; f.Bytes = f.Rate * 2; if (waveInOpen(out h, uint.MaxValue, ref f, full.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, 0x50000) != 0) { h = IntPtr.Zero; throw new IOException("Não encontrei um microfone, ou o Windows não deixou usar."); } mem = Marshal.AllocHGlobal(Many * (Head + Bytes)); for (int i = 0; i < Many * (Head + Bytes); i += 8) Marshal.WriteInt64(mem, i, 0);
+            Format f = new Format(); f.Tag = 1; f.Channels = 1; f.Rate = Hearer.Rate; f.Bits = 16; f.Align = 2; f.Bytes = f.Rate * 2; if (waveInOpen(out h, uint.MaxValue, ref f, full.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, 0x50000) != 0) { h = IntPtr.Zero; throw new IOException(Lang.T("Não encontrei um microfone, ou o Windows não deixou usar.")); } mem = Marshal.AllocHGlobal(Many * (Head + Bytes)); for (int i = 0; i < Many * (Head + Bytes); i += 8) Marshal.WriteInt64(mem, i, 0);
             for (int i = 0; i < Many; i++) { Marshal.WriteIntPtr(At(i), 0, new IntPtr(mem.ToInt64() + Many * Head + i * Bytes)); Marshal.WriteInt32(At(i), 8, Bytes); waveInPrepareHeader(h, At(i), Head); waveInAddBuffer(h, At(i), Head); } waveInStart(h);
         }
         IntPtr At(int i) { return new IntPtr(mem.ToInt64() + i * Head); }
@@ -123,7 +125,7 @@ namespace BoxBox
         IClient client; ICapture capture; readonly int channels, rate, bits; readonly Queue<short> ready = new Queue<short>(); double sum, at; int count; float[] raw = new float[0]; short[] raw16 = new short[0]; bool bad;
         public Loop()
         {
-            IDevice d; object o; Guid id = typeof(IClient).GUID; IntPtr f; if (((IDevices)new Devices()).Default(0, 0, out d) != 0 || d.Activate(ref id, 23, IntPtr.Zero, out o) != 0) throw new IOException("Não encontrei a saída de som."); client = (IClient)o; if (client.Mix(out f) != 0) throw new IOException("Não consegui ler a saída de som."); channels = Marshal.ReadInt16(f, 2); rate = Marshal.ReadInt32(f, 4); bits = Marshal.ReadInt16(f, 14); int r = client.Initialize(0, 0x20000, 10000000, 0, f, IntPtr.Zero); Marshal.FreeCoTaskMem(f); id = typeof(ICapture).GUID; if (r != 0 || bits != 32 && bits != 16 || client.Service(ref id, out o) != 0) throw new IOException("Não consegui ler a saída de som."); capture = (ICapture)o; client.Start();
+            IDevice d; object o; Guid id = typeof(IClient).GUID; IntPtr f; if (((IDevices)new Devices()).Default(0, 0, out d) != 0 || d.Activate(ref id, 23, IntPtr.Zero, out o) != 0) throw new IOException(Lang.T("Não encontrei a saída de som.")); client = (IClient)o; if (client.Mix(out f) != 0) throw new IOException(Lang.T("Não consegui ler a saída de som.")); channels = Marshal.ReadInt16(f, 2); rate = Marshal.ReadInt32(f, 4); bits = Marshal.ReadInt16(f, 14); int r = client.Initialize(0, 0x20000, 10000000, 0, f, IntPtr.Zero); Marshal.FreeCoTaskMem(f); id = typeof(ICapture).GUID; if (r != 0 || bits != 32 && bits != 16 || client.Service(ref id, out o) != 0) throw new IOException(Lang.T("Não consegui ler a saída de som.")); capture = (ICapture)o; client.Start();
         }
         public bool Read(short[] b)
         {
@@ -153,12 +155,12 @@ namespace BoxBox
         /// The first Brazilian voice, among the classic ones and the ones Windows downloads today. null when there is none.
         static object Token()
         {
-            foreach (string place in new string[] { @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech_OneCore\Voices", @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices" }) try { object c = Activator.CreateInstance(Type.GetTypeFromProgID("SAPI.SpObjectTokenCategory")); Call(c, "SetId", place, false); object l = Call(c, "EnumerateTokens", "Language=416", ""); if ((int)Get(l, "Count") > 0) return Call(l, "Item", 0); } catch (Exception) { } return null;
+            foreach (string place in new string[] { @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech_OneCore\Voices", @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices" }) try { object c = Activator.CreateInstance(Type.GetTypeFromProgID("SAPI.SpObjectTokenCategory")); Call(c, "SetId", place, false); object l = Call(c, "EnumerateTokens", Lang.En ? "Language=409" : "Language=416", ""); if ((int)Get(l, "Count") > 0) return Call(l, "Item", 0); } catch (Exception) { } return null;
         }
         /// Does this Windows speak Portuguese?
         public static bool Windows { get { return Token() != null; } }
         /// What is written for the eyes becomes what is good for the ears.
-        public static string Clean(string s) { s = Regex.Replace(s ?? "", @"\n?Fontes: .*$", "", RegexOptions.Singleline); s = Regex.Replace(s, @"https?://\S+", ""); s = Regex.Replace(s, @"\s*\n\s*•?\s*", ". ").Replace("°C", " graus").Replace("•", "").Replace("“", "").Replace("”", "").Replace("\"", "").Replace("FPS", "quadros por segundo").Replace(" h ", " horas "); s = Regex.Replace(s, @"[:.]\s*\.", "."); return Regex.Replace(s, @"\s+", " ").Trim(); }
+        public static string Clean(string s) { s = Regex.Replace(s ?? "", @"\n?Fontes: .*$", "", RegexOptions.Singleline); s = Regex.Replace(s, @"https?://\S+", ""); s = Regex.Replace(s, @"\s*\n\s*•?\s*", ". ").Replace("°C", Lang.En ? " degrees" : " graus").Replace("•", "").Replace("“", "").Replace("”", "").Replace("\"", "").Replace("FPS", Lang.En ? "frames per second" : "quadros por segundo").Replace(" h ", Lang.En ? " hours " : " horas "); s = Regex.Replace(s, @"[:.]\s*\.", "."); return Regex.Replace(s, @"\s+", " ").Trim(); }
         /// Speaks and only then returns. False when there was no voice to do it.
         public static bool Say(string text, Habits h)
         {
@@ -194,12 +196,12 @@ namespace BoxBox
             Type x = Assembly.Load("System.Runtime.WindowsRuntime, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089").GetType("System.WindowsRuntimeSystemExtensions"); foreach (MethodInfo m in x.GetMethods()) { ParameterInfo[] p = m.GetParameters(); if (m.Name != "AsTask" || p.Length != 1 || p[0].ParameterType.Name != "IAsyncOperation`1") continue; System.Threading.Tasks.Task t = (System.Threading.Tasks.Task)m.MakeGenericMethod(result).Invoke(null, new object[] { operation }); return t.Wait(4000) ? t.GetType().GetProperty("Result").GetValue(t, null) : null; } return null;
         }
         static object Session() { Type t = Type.GetType("Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType=WindowsRuntime"); if (t == null) return null; object m = Wait(t.GetMethod("RequestAsync").Invoke(null, null), t); return m == null ? null : t.GetMethod("GetCurrentSession").Invoke(m, null); }
-        const string None = "Nada tocando neste computador agora. Música do ambiente eu ainda não reconheço, só a que toca aqui.";
+        static readonly string None = Lang.T("Nada tocando neste computador agora. Música do ambiente eu ainda não reconheço, só a que toca aqui.");
         public static string Now()
         {
-            try { object s = Session(); if (s == null) return None; Type p = Type.GetType("Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType=WindowsRuntime"); object o = Wait(s.GetType().GetMethod("TryGetMediaPropertiesAsync").Invoke(s, null), p); if (o == null) return None; Func<string, string> get = delegate(string n) { return ((p.GetProperty(n).GetValue(o, null) as string) ?? "").Trim(); }; string title = get("Title"), who = get("Artist"), album = get("AlbumTitle"); return title == "" ? None : "É “" + title + "”" + (who == "" ? "" : ", de " + who) + (album == "" || album == title ? "" : ", do álbum " + album) + "."; } catch (Exception) { return "Não consegui perguntar ao Windows o que está tocando."; }
+            try { object s = Session(); if (s == null) return None; Type p = Type.GetType("Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType=WindowsRuntime"); object o = Wait(s.GetType().GetMethod("TryGetMediaPropertiesAsync").Invoke(s, null), p); if (o == null) return None; Func<string, string> get = delegate(string n) { return ((p.GetProperty(n).GetValue(o, null) as string) ?? "").Trim(); }; string title = get("Title"), who = get("Artist"), album = get("AlbumTitle"); return title == "" ? None : Lang.T("É “") + title + "”" + (who == "" ? "" : Lang.T(", de ") + who) + (album == "" || album == title ? "" : Lang.T(", do álbum ") + album) + "."; } catch (Exception) { return Lang.T("Não consegui perguntar ao Windows o que está tocando."); }
         }
-        public static string Do(string action) { try { object s = Session(); if (s == null) return None; object ok = Wait(s.GetType().GetMethod(action).Invoke(s, null), typeof(bool)); return ok is bool && (bool)ok ? "Feito." : "O programa que está tocando não aceitou."; } catch (Exception) { return "O programa que está tocando não aceitou."; } }
+        public static string Do(string action) { try { object s = Session(); if (s == null) return None; object ok = Wait(s.GetType().GetMethod(action).Invoke(s, null), typeof(bool)); return ok is bool && (bool)ok ? Lang.T("Feito.") : Lang.T("O programa que está tocando não aceitou."); } catch (Exception) { return Lang.T("O programa que está tocando não aceitou."); } }
     }
 
     /// What the listening process is doing now, for the window to show. Never written to the disk.
@@ -239,12 +241,12 @@ namespace BoxBox
 
         int Live()
         {
-            pulse.State = Pulse.Loading; pulse.Call = false; try { games = Shelf.Read(Path.Combine(folder, "partidas.json")); falls = Failures.Load(Path.Combine(folder, "falhas.json")); } catch (Exception) { } foreach (BlockingCollection<Action> q in new BlockingCollection<Action>[] { work, aside, titles }) { BlockingCollection<Action> mine = q; Thread t = new Thread(delegate() { foreach (Action a in mine.GetConsumingEnumerable()) try { a(); } catch (AiError) { } catch (Exception e) { Show("Algo deu errado: " + e.Message); } }); t.IsBackground = true; t.Start(); }
+            pulse.State = Pulse.Loading; pulse.Call = false; try { games = Shelf.Read(Path.Combine(folder, "partidas.json")); falls = Failures.Load(Path.Combine(folder, "falhas.json")); } catch (Exception) { } foreach (BlockingCollection<Action> q in new BlockingCollection<Action>[] { work, aside, titles }) { BlockingCollection<Action> mine = q; Thread t = new Thread(delegate() { foreach (Action a in mine.GetConsumingEnumerable()) try { a(); } catch (AiError) { } catch (Exception e) { Show(Lang.T("Algo deu errado: ") + e.Message); } }); t.IsBackground = true; t.Start(); }
             if (once) lock (listener) listener.Call(DateTime.Now, 12); int beat = 0; while (!leaving)
             {
                 Thread.Sleep(200); DateTime now = DateTime.Now; if (++beat % 5 == 0) { Look(); if (link.Closing || !Alive(link.Host)) break; } if (beat % 300 == 2) ThreadPool.QueueUserWorkItem(delegate { try { meeting = Agenda.Busy(diary, DateTime.Now); } catch (Exception) { } }); bool ear = (diary.Setup.Ear || once) && Parcel.Ear; string want = diary.Setup.Listen;
                 if (beat % 10 == 0) { string near; lock (listener) near = listener.Recent(diary.Setup.Selling != null ? 7200 : 120, now); if (near != recent) pulse.Recent = recent = near; } if (!ear && want == null) break; if (ear && mic == null) { mic = new Thread(Listen); mic.IsBackground = true; mic.Start(); } if (want != null && screen == null) { caption = want; spoken = now; screen = new Thread(Caption); screen.IsBackground = true; screen.Start(); } if (screen != null && !screen.IsAlive) screen = null; if (mic != null && !mic.IsAlive) mic = null;
-                if (want != null && (now - spoken).TotalMinutes > 30) Edit(delegate(Diary d) { d.Setup.Listen = null; d.Heard(false, "Desliguei a legenda: 30 minutos sem ninguém falar.", now); }); if (pulse.Call) { pulse.Call = false; lock (listener) listener.Call(now, 10); Beep(); } Hint h; lock (listener) h = listener.Tick(now); if (h != null) Act(h); if (once && !busy && work.Count == 0 && !listener.Awake(now) && (now - started).TotalSeconds > 3) break;
+                if (want != null && (now - spoken).TotalMinutes > 30) Edit(delegate(Diary d) { d.Setup.Listen = null; d.Heard(false, Lang.T("Desliguei a legenda: 30 minutos sem ninguém falar."), now); }); if (pulse.Call) { pulse.Call = false; lock (listener) listener.Call(now, 10); Beep(); } Hint h; lock (listener) h = listener.Tick(now); if (h != null) Act(h); if (once && !busy && work.Count == 0 && !listener.Awake(now) && (now - started).TotalSeconds > 3) break;
             }
             leaving = true; Speech.Stop = true; pulse.State = Pulse.Off; pulse.Text = pulse.Recent = ""; pulse.Level = 0; if (mic != null) mic.Join(1500); if (screen != null) screen.Join(1500); return 0;
         }
@@ -252,7 +254,7 @@ namespace BoxBox
 
         void Listen()
         {
-            try { using (Hearer h = new Hearer("pt")) { h.Final = delegate(string t) { Heard(t); }; h.Partial = delegate(string t) { pulse.Text = t; }; short[] b = new short[Hearer.Slice]; while (!leaving && (diary.Setup.Ear || once)) { try { using (ISource m = Source(true)) { pulse.State = Pulse.Listening; while (!leaving && (diary.Setup.Ear || once) && m.Read(b)) { h.Feed(b); pulse.Level = (float)h.Level; lock (listener) { if (h.Talking) listener.Hold(DateTime.Now); pulse.Open = listener.Awake(DateTime.Now); } } } } catch (IOException) { } if (leaving || !diary.Setup.Ear && !once) break; pulse.State = Pulse.NoMic; for (int i = 0; i < 25 && !leaving; i++) Thread.Sleep(200); } } }
+            try { using (Hearer h = new Hearer(Parcel.Own)) { h.Final = delegate(string t) { Heard(t); }; h.Partial = delegate(string t) { pulse.Text = t; }; short[] b = new short[Hearer.Slice]; while (!leaving && (diary.Setup.Ear || once)) { try { using (ISource m = Source(true)) { pulse.State = Pulse.Listening; while (!leaving && (diary.Setup.Ear || once) && m.Read(b)) { h.Feed(b); pulse.Level = (float)h.Level; lock (listener) { if (h.Talking) listener.Hold(DateTime.Now); pulse.Open = listener.Awake(DateTime.Now); } } } } catch (IOException) { } if (leaving || !diary.Setup.Ear && !once) break; pulse.State = Pulse.NoMic; for (int i = 0; i < 25 && !leaving; i++) Thread.Sleep(200); } } }
             catch (InvalidOperationException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); } catch (DllNotFoundException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); }
         }
         void Heard(string text)
@@ -261,19 +263,19 @@ namespace BoxBox
         }
         void Act(Hint h)
         {
-            if (h.Kind == "stop") { Speech.Stop = true; Show("Certo."); return; } Mouth.Warm(diary.Setup); if (h.Kind == "call") { Beep(); Show("Estou ouvindo."); return; }
-            if (h.Kind == "note") { if (h.Text != "") Edit(delegate(Diary d) { Jot j = new Jot(); j.Text = Talk.Upper(h.Text); j.Time = Store.Stamp(DateTime.Now); d.Notes.Add(j); d.Heard(false, "Anotado: " + h.Text + ".", DateTime.Now); }); Show(h.Text == "" ? "Não ouvi nada para anotar." : "Anotado."); return; }
+            if (h.Kind == "stop") { Speech.Stop = true; Show(Lang.T("Certo.")); return; } Mouth.Warm(diary.Setup); if (h.Kind == "call") { Beep(); Show(Lang.T("Estou ouvindo.")); return; }
+            if (h.Kind == "note") { if (h.Text != "") Edit(delegate(Diary d) { Jot j = new Jot(); j.Text = Talk.Upper(h.Text); j.Time = Store.Stamp(DateTime.Now); d.Notes.Add(j); d.Heard(false, Lang.T("Anotado: ") + h.Text + ".", DateTime.Now); }); Show(h.Text == "" ? Lang.T("Não ouvi nada para anotar.") : Lang.T("Anotado.")); return; }
             if (h.Kind == "rule") { aside.TryAdd(delegate { Notice(h.Rule, h.Text); }); return; } busy = true; work.Add(delegate { try { Answer(h.Text); } finally { busy = false; } });
         }
         Around Make() { Around a = new Around(); a.Stats = link.Stats ?? new Stats(); a.Config = link.Read(); a.Games = games; a.Falls = falls; a.Now = DateTime.Now; a.Read = delegate { return Diary.Load(file); }; a.Edit = delegate(Action<Diary> c) { Edit(c); }; a.Apply = delegate(Action<Config> c) { Config x = link.Read(); c(x); link.Write(x, true); }; a.Command = delegate(int c) { Order(c); }; a.Heard = delegate(int s) { lock (listener) return listener.Recent(s, DateTime.Now); }; a.Step = delegate(string s) { Show(s); }; return a; }
 
         void Answer(string text)
         {
-            Mouth.Warm(diary.Setup); if (Regex.IsMatch(Talk.Plain(text), "^(?:anota|anote|anotar)(?: ai| isso)?$")) { lock (listener) listener.Note(DateTime.Now); Show("Pode falar. Anoto por 30 segundos."); Beep(); return; }
-            pulse.State = Pulse.Thinking; Around a = Make(); Reply r = null; Edit(delegate(Diary d) { r = Brain.Answer(text, d, a); d.Heard(true, Talk.Upper(text), a.Now); if (r.Later == null && r.Act == null) d.Heard(false, r.Text, a.Now); }); if (r == null) { Show("Não consegui abrir o arquivo da conversa."); pulse.State = Pulse.Listening; return; } if (r.Change != null) a.Apply(r.Change); if (r.Page != null) { link.Page = Array.IndexOf(Link.Pages, r.Page) + 1; Order(7); } else if (r.Command > 0) Order(r.Command); if (r.Act != null) { Show(r.Text); if (!Reach.Ask(r.Act)) Show("O Windows não deixou abrir o agente."); pulse.State = Pulse.Listening; return; } string say = r.Text;
+            Mouth.Warm(diary.Setup); if (Regex.IsMatch(Talk.Plain(text), "^(?:anota|anote|anotar)(?: ai| isso)?$")) { lock (listener) listener.Note(DateTime.Now); Show(Lang.T("Pode falar. Anoto por 30 segundos.")); Beep(); return; }
+            pulse.State = Pulse.Thinking; Around a = Make(); Reply r = null; Edit(delegate(Diary d) { r = Brain.Answer(text, d, a); d.Heard(true, Talk.Upper(text), a.Now); if (r.Later == null && r.Act == null) d.Heard(false, r.Text, a.Now); }); if (r == null) { Show(Lang.T("Não consegui abrir o arquivo da conversa.")); pulse.State = Pulse.Listening; return; } if (r.Change != null) a.Apply(r.Change); if (r.Page != null) { link.Page = Array.IndexOf(Link.Pages, r.Page) + 1; Order(7); } else if (r.Command > 0) Order(r.Command); if (r.Act != null) { Show(r.Text); if (!Reach.Ask(r.Act)) Show(Lang.T("O Windows não deixou abrir o agente.")); pulse.State = Pulse.Listening; return; } string say = r.Text;
             if (r.Later != null)
             {
-                Show(r.Text); string got = null; Exception bad = null; Func<string> later = r.Later; using (ManualResetEventSlim ready = new ManualResetEventSlim()) { ThreadPool.QueueUserWorkItem(delegate { try { got = later(); } catch (Exception e) { bad = e; } finally { ready.Set(); } }); if (!ready.Wait(1800)) { if (!Hush && diary.Setup.Voice == "windows") Speech.Say("Deixa eu ver.", diary.Setup); ready.Wait(); } } say = bad != null ? "Não consegui a resposta agora. Tente de novo." : got; Edit(delegate(Diary d) { d.Heard(false, say, DateTime.Now); });
+                Show(r.Text); string got = null; Exception bad = null; Func<string> later = r.Later; using (ManualResetEventSlim ready = new ManualResetEventSlim()) { ThreadPool.QueueUserWorkItem(delegate { try { got = later(); } catch (Exception e) { bad = e; } finally { ready.Set(); } }); if (!ready.Wait(1800)) { if (!Hush && diary.Setup.Voice == "windows") Speech.Say(Lang.T("Deixa eu ver."), diary.Setup); ready.Wait(); } } say = bad != null ? Lang.T("Não consegui a resposta agora. Tente de novo.") : got; Edit(delegate(Diary d) { d.Heard(false, say, DateTime.Now); });
             }
             Show(say); pulse.State = Pulse.Speaking; if (!Hush) Speech.Say(say, diary.Setup); lock (listener) listener.Answered(DateTime.Now, diary.Setup.Follow); pulse.State = Pulse.Listening; if (r.Later != null) aside.TryAdd(delegate { Ai.Learn(Make()); });
         }
@@ -286,9 +288,9 @@ namespace BoxBox
             {
                 string near; lock (listener) near = listener.Recent(60, DateTime.Now); switch (r.Kind)
                 {
-                    case "sum": Show(text); return; case "name": say = log = "Falaram seu nome: “" + text + "”"; break; case "words": say = log = (r.Id == "ajuda" ? "Alguém pediu ajuda: “" : r.Name + ": “") + text + "”"; break; case "meaning": say = log = Ai.Verify(r.Ask, near); break;
+                    case "sum": Show(text); return; case "name": say = log = Lang.T("Falaram seu nome: “") + text + "”"; break; case "words": say = log = (r.Id == "ajuda" ? Lang.T("Alguém pediu ajuda: “") : r.Name + ": “") + text + "”"; break; case "meaning": say = log = Ai.Verify(r.Ask, near); break;
                     case "sale": Product p = diary.Setup.Products.Find(delegate(Product x) { return x.Name == diary.Setup.Selling; }); if (p != null) say = Ai.Tip(p, near); break;
-                    case "promise": Pact n = Ai.Promise(near, DateTime.Now); if (n == null || diary.Pacts.Exists(delegate(Pact x) { return (DateTime.Now - Store.Time(x.Time)).TotalHours < 6 && Recall.Alike(x.What, n.What) >= .5; })) return; Edit(delegate(Diary d) { log = "Ouvi um combinado: " + Talk.Lower(n.What) + ". " + Brain.Promise(d, n, DateTime.Now); d.Heard(false, log, DateTime.Now); }); Show(log); return;
+                    case "promise": Pact n = Ai.Promise(near, DateTime.Now); if (n == null || diary.Pacts.Exists(delegate(Pact x) { return (DateTime.Now - Store.Time(x.Time)).TotalHours < 6 && Recall.Alike(x.What, n.What) >= .5; })) return; Edit(delegate(Diary d) { log = Lang.T("Ouvi um combinado: ") + Talk.Lower(n.What) + ". " + Brain.Promise(d, n, DateTime.Now); d.Heard(false, log, DateTime.Now); }); Show(log); return;
                     case "fact": string c = Ai.Claim(near); if (c == null) return; Fact f = Ai.Check(c, DateTime.Now); if (f.Verdict != "false" && f.Verdict != "vague") return; say = "“" + f.Claim + "” " + f.Say; log = f.Full; break;
                 }
             }
@@ -302,11 +304,11 @@ namespace BoxBox
             {
                 using (Hearer h = new Hearer(lang)) { h.Final = delegate(string t) { spoken = DateTime.Now; if (t.Length > 1) titles.TryAdd(delegate { Title(t, tongue); }); }; short[] b = new short[Hearer.Slice]; while (!leaving && diary.Setup.Listen == lang) { try { using (ISource s = Source(diary.Setup.Room)) while (!leaving && diary.Setup.Listen == lang && s.Read(b)) if (!Speech.Busy) h.Feed(b); } catch (IOException) { } if (!leaving && diary.Setup.Listen == lang) Thread.Sleep(1500); } }
             }
-            catch (InvalidOperationException) { Edit(delegate(Diary d) { d.Setup.Listen = null; d.Dirty = true; }); Show("O pacote de voz não abriu. Baixe de novo em Ajustes, Voz e IA."); }
+            catch (InvalidOperationException) { Edit(delegate(Diary d) { d.Setup.Listen = null; d.Dirty = true; }); Show(Lang.T("O pacote de voz não abriu. Baixe de novo em Ajustes, Voz e IA.")); }
         }
         void Title(string text, Tongue from)
         {
-            string say = text; if (from.Id != "pt" && Ai.Ready && DateTime.Now >= wait) try { say = Ai.Translate(text, "português do Brasil", from.Name); } catch (AiError e) { if (e.Code == 429 || e.Code == 401 || e.Code == 403) wait = DateTime.Now.AddMinutes(2); } Edit(delegate(Diary d) { Jot j = new Jot(); j.Text = Talk.Upper(say); j.Time = Store.Stamp(DateTime.Now); d.Captions.Add(j); if (d.Captions.Count > 200) d.Captions.RemoveRange(0, d.Captions.Count - 200); d.Show = j.Text; d.ShowTime = j.Time; d.Dirty = true; }); Order(6);
+            string say = text; if (from.Id != Parcel.Own && Ai.Ready && DateTime.Now >= wait) try { say = Ai.Translate(text, Lang.T("português do Brasil"), from.Name); } catch (AiError e) { if (e.Code == 429 || e.Code == 401 || e.Code == 403) wait = DateTime.Now.AddMinutes(2); } Edit(delegate(Diary d) { Jot j = new Jot(); j.Text = Talk.Upper(say); j.Time = Store.Stamp(DateTime.Now); d.Captions.Add(j); if (d.Captions.Count > 200) d.Captions.RemoveRange(0, d.Captions.Count - 200); d.Show = j.Text; d.ShowTime = j.Time; d.Dirty = true; }); Order(6);
         }
         void Show(string text) { if (string.IsNullOrEmpty(text)) return; Edit(delegate(Diary d) { d.Show = text; d.ShowTime = Store.Stamp(DateTime.Now); d.Dirty = true; }); Order(6); }
         /// One order at a time: waits a little for the program near the clock to take the one before.

@@ -16,27 +16,27 @@ namespace BoxBox
     public sealed class Active
     {
         public string Id, Value, Note, Top, Below; public bool Warm; public double Degrees; public int Trend; // Top, Below: the two lines on the taskbar; Trend: 1 rising, -1 falling
-        static readonly CultureInfo Br = new CultureInfo("pt-BR"); public static readonly string[] Modes = { "Silencioso", "Economia", "Desempenho", "Entretenimento" };
+        static readonly CultureInfo Br = Lang.Culture; public static readonly string[] Modes = { Lang.T("Silencioso"), Lang.T("Economia"), Lang.T("Desempenho"), Lang.T("Entretenimento") };
         static Active Make(string id, string value, string note, bool warm, double degrees) { Active a = Make(id, value, note, warm); a.Degrees = degrees; return a; }
         static Active Make(string id, string value, string note, bool warm) { Active a = new Active(); a.Id = id; a.Value = value; a.Note = note; a.Warm = warm; return a; }
         /// Only what was really applied: limits come from the helper that set them, never from what was asked.
         public static List<Active> List(Config c, Stats s)
         {
-            List<Active> l = new List<Active>(); bool game = s.Game != null; l.Add(Make("power", s.Mode >= 0 && s.Mode < 4 ? Modes[s.Mode] : "Energia", game ? s.Name : c.Steady ? "Modo estabilidade" : "Sem jogo", false));
-            string cpu = s.Thermo == "holding" && s.ClockLimit > 0 ? "até " + (s.ClockLimit / 1000.0).ToString("0.00", Br) + " GHz" : s.Thermo == "ready" || s.Thermo == "holding" ? "teto " + c.Ceiling + "°" : s.Thermo == "ts" ? "ThrottleStop" : s.Thermo == "battery" ? "na bateria" : "sem teto"; l.Add(Make("cpu", s.CpuTemp > 0 ? s.CpuTemp.ToString("0") + "°" : "–", "CPU " + cpu, s.CpuTemp >= c.Ceiling - 2, s.CpuTemp));
-            string gpu = s.Cap > 0 ? "até " + s.Cap + " MHz" : s.Offset > 0 ? "+" + s.Offset + " MHz" : "original"; l.Add(Make("gpu", s.GpuTemp > 0 ? s.GpuTemp.ToString("0") + "°" : "Repouso", "Placa " + gpu, s.Near || s.GpuHot, s.GpuTemp));
-            l.Add(Make("fans", s.Fans == 1 ? "Máximo" : "Automático", "Ventoinhas", false)); l.Add(Make("battery", s.Charge < 0 ? "–" : s.Charge == 0 ? "100%" : s.Charge + "%", "Carga máxima", false)); foreach (Active a in l) a.Split(); return l;
+            List<Active> l = new List<Active>(); bool game = s.Game != null; l.Add(Make("power", s.Mode >= 0 && s.Mode < 4 ? Modes[s.Mode] : Lang.T("Energia"), game ? s.Name : c.Steady ? Lang.T("Modo estabilidade") : Lang.T("Sem jogo"), false));
+            string cpu = s.Thermo == "holding" && s.ClockLimit > 0 ? Lang.T("até ") + (s.ClockLimit / 1000.0).ToString("0.00", Br) + " GHz" : s.Thermo == "ready" || s.Thermo == "holding" ? Lang.T("teto ") + c.Ceiling + "°" : s.Thermo == "ts" ? "ThrottleStop" : s.Thermo == "battery" ? Lang.T("na bateria") : Lang.T("sem teto"); l.Add(Make("cpu", s.CpuTemp > 0 ? s.CpuTemp.ToString("0") + "°" : "–", "CPU " + cpu, s.CpuTemp >= c.Ceiling - 2, s.CpuTemp));
+            string gpu = s.Cap > 0 ? Lang.T("até ") + s.Cap + " MHz" : s.Offset > 0 ? "+" + s.Offset + " MHz" : Lang.T("original"); l.Add(Make("gpu", s.GpuTemp > 0 ? s.GpuTemp.ToString("0") + "°" : Lang.T("Repouso"), Lang.T("Placa ") + gpu, s.Near || s.GpuHot, s.GpuTemp));
+            l.Add(Make("fans", s.Fans == 1 ? Lang.T("Máximo") : Lang.T("Automático"), Lang.T("Ventoinhas"), false)); l.Add(Make("battery", s.Charge < 0 ? "–" : s.Charge == 0 ? "100%" : s.Charge + "%", Lang.T("Carga máxima"), false)); foreach (Active a in l) a.Split(); return l;
         }
-        void Split() { Top = Value; Below = Note; if (Id != "cpu" && Id != "gpu") return; int cut = Note.IndexOf(' '); Below = cut < 0 ? Note : Note.Substring(0, cut); Top = Degrees > 0 ? Note.Substring(cut + 1) : Value == "–" ? "Sem leitura" : Value; if (Top.Length > 0) Top = char.ToUpper(Top[0]) + Top.Substring(1); }
+        void Split() { Top = Value; Below = Note; if (Id != "cpu" && Id != "gpu") return; int cut = Note.IndexOf(' '); Below = cut < 0 ? Note : Note.Substring(0, cut); Top = Degrees > 0 ? Note.Substring(cut + 1) : Value == "–" ? Lang.T("Sem leitura") : Value; if (Top.Length > 0) Top = char.ToUpper(Top[0]) + Top.Substring(1); }
         /// The same columns with what is being measured this second, for when the pointer is over the taskbar. A column without a reading keeps what it had.
         public static List<Active> Live(Config c, Stats s, int battery, bool plugged)
         {
             List<Active> l = List(c, s); foreach (Active a in l)
             {
                 double watts = Math.Max(0, s.CpuWatts) + Math.Max(0, s.GpuWatts); int rpm = Math.Max(s.FanCpu, s.FanGpu);
-                if (a.Id == "power" && s.Fps > 0) { a.Top = s.Fps.ToString("0") + " FPS"; a.Below = s.Low > 0 ? "1% lentos: " + s.Low.ToString("0") : s.Name; } else if (a.Id == "power" && watts > 0) { a.Top = watts.ToString("0") + " W"; a.Below = "de calor agora"; }
-                else if (a.Id == "cpu" && s.CpuMhz > 0) { a.Top = (s.CpuMhz / 1000).ToString("0.00", Br) + " GHz"; if (s.CpuUse >= 0) a.Below = s.CpuUse.ToString("0") + "% de uso"; } else if (a.Id == "gpu" && s.GpuTemp > 0 && s.GpuMhz > 0) { a.Top = (s.GpuMhz / 1000).ToString("0.00", Br) + " GHz"; if (s.GpuUse >= 0) a.Below = s.GpuUse.ToString("0") + "% de uso"; }
-                else if (a.Id == "fans" && rpm > 0) a.Top = rpm.ToString("#,0", Br) + " rpm"; else if (a.Id == "battery" && battery >= 0) { a.Top = battery + "%"; a.Below = plugged ? "Na tomada" : "Na bateria"; }
+                if (a.Id == "power" && s.Fps > 0) { a.Top = s.Fps.ToString("0") + " FPS"; a.Below = s.Low > 0 ? Lang.T("1% lentos: ") + s.Low.ToString("0") : s.Name; } else if (a.Id == "power" && watts > 0) { a.Top = watts.ToString("0") + " W"; a.Below = Lang.T("de calor agora"); }
+                else if (a.Id == "cpu" && s.CpuMhz > 0) { a.Top = (s.CpuMhz / 1000).ToString("0.00", Br) + " GHz"; if (s.CpuUse >= 0) a.Below = s.CpuUse.ToString("0") + Lang.T("% de uso"); } else if (a.Id == "gpu" && s.GpuTemp > 0 && s.GpuMhz > 0) { a.Top = (s.GpuMhz / 1000).ToString("0.00", Br) + " GHz"; if (s.GpuUse >= 0) a.Below = s.GpuUse.ToString("0") + Lang.T("% de uso"); }
+                else if (a.Id == "fans" && rpm > 0) a.Top = rpm.ToString("#,0", Br) + " rpm"; else if (a.Id == "battery" && battery >= 0) { a.Top = battery + "%"; a.Below = plugged ? Lang.T("Na tomada") : Lang.T("Na bateria"); }
             }
             return l;
         }
@@ -111,7 +111,7 @@ namespace BoxBox
         public Strip(Action onOpen, Action<Point> onRight, Action<bool> onShowing)
         {
             ui = SynchronizationContext.Current; open = onOpen; menu = onRight; showing = onShowing;
-            CreateParams p = new CreateParams(); p.Caption = "Box Box na barra de tarefas"; p.Style = unchecked((int)0x80000000); p.ExStyle = 0x80000 | 0x80 | 0x8000000 | 0x8; CreateHandle(p); // layered, no taskbar button, never takes the focus, on top
+            CreateParams p = new CreateParams(); p.Caption = Lang.T("Box Box na barra de tarefas"); p.Style = unchecked((int)0x80000000); p.ExStyle = 0x80000 | 0x80 | 0x8000000 | 0x8; CreateHandle(p); // layered, no taskbar button, never takes the focus, on top
             watch = delegate { Check(); if (Switched != null) Switched(); }; move.Tick += delegate { Frame(); }; Power(); hook = SetWinEventHook(3, 3, IntPtr.Zero, watch, 0, 0, 0); // another window came to the front
         }
         /// Called by the monitor after each reading, on its own thread. Costs a few microseconds when nothing changed.
