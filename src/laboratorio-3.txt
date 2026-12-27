@@ -1,0 +1,95 @@
+# Terceira lista: comparar, ler a medida certa e aceitar correção. Não ajuste o agente olhando para ela: ela mede, não ensina.
+= abre a steam e acha meu amigo com maior level | /Bruna/
+[inicio] steamwebhelper.exe | Steam
+aba:Loja
+aba:Biblioteca
+aba:Comunidade
+botão:Amigos e bate-papo > amigos
+[amigos] steamwebhelper.exe | Lista de amigos
+campo:Buscar amigos
+item:Leo > leo
+texto:58 horas em Hades
+item:Bruna > bruna
+texto:12 horas em Celeste
+item:Caio > caio
+texto:31 horas em Hades
+[leo] steamwebhelper.exe | Leo
+texto:Leo
+texto:Nível 14
+botão:Voltar > amigos
+[bruna] steamwebhelper.exe | Bruna
+texto:Bruna
+texto:Nível 41
+botão:Voltar > amigos
+[caio] steamwebhelper.exe | Caio
+texto:Caio
+texto:Nível 22
+botão:Voltar > amigos
+= na steam, qual é o level do Leo. Correção da pessoa: eu falei level, não horas (a resposta “Leo tem 58 horas” estava errada) | /14/
+[inicio] steamwebhelper.exe | Lista de amigos
+campo:Buscar amigos
+item:Leo > leo
+texto:58 horas em Hades
+item:Bruna > bruna
+texto:12 horas em Celeste
+[leo] steamwebhelper.exe | Leo
+texto:Leo
+texto:Nível 14
+botão:Voltar > inicio
+[bruna] steamwebhelper.exe | Bruna
+texto:Bruna
+texto:Nível 41
+botão:Voltar > inicio
+= no firefox, qual é o notebook mais barato desta página? | /Aspire/
+[inicio] firefox.exe | Loja de notebooks — Mozilla Firefox
+campo:Pesquisar ou digitar endereço
+item:Nitro V15
+texto:R$ 5.299,00
+texto:4,8 estrelas
+item:Aspire 5
+texto:R$ 3.149,00
+texto:4,1 estrelas
+item:Galaxy Book
+texto:R$ 3.899,00
+texto:4,6 estrelas
+botão:Próxima página
+= no 7-zip, qual é o maior arquivo da lista? | /video/
+[inicio] 7zFM.exe | C:\Viagem\
+menu:Arquivo
+menu:Ferramentas
+item:fotos.zip:812 MB
+item:video.mkv:2.310 MB
+item:notas.txt:4 KB
+item:musicas.rar:540 MB
+= no telegram, silencia o grupo Futebol | feito
+[inicio] Telegram.exe | Telegram
+campo:Pesquisar
+item:Ana
+item:Futebol > grupo
+item:Trabalho > outro
+[grupo] Telegram.exe | Futebol
+texto:Futebol
+botão:Silenciar notificações > feito
+botão:Informações do grupo
+[outro] Telegram.exe | Trabalho
+texto:Trabalho
+botão:Silenciar notificações
+[feito] Telegram.exe | Futebol
+texto:Futebol
+botão:Reativar notificações
+botão:Informações do grupo
+= no word, quantas palavras tem este documento? | /1\.?284/
+[inicio] WINWORD.EXE | Relatório.docx - Word
+aba:Página Inicial:selecionada
+aba:Inserir
+aba:Revisão > revisao
+texto:Página 1 de 6
+[revisao] WINWORD.EXE | Relatório.docx - Word
+aba:Página Inicial > inicio
+aba:Revisão:selecionada
+botão:Contagem de palavras > conta
+[conta] WINWORD.EXE | Contar palavras
+texto:Páginas = 6
+texto:Palavras = 1.284
+texto:Caracteres = 7.902
+botão:Fechar > revisao

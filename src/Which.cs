@@ -73,6 +73,14 @@ namespace BoxBox
         /// The request and the answer in one line, and back.
         public static string Join(string request, string answer) { return request + Mark + answer; }
         public static string Split(string text, out string answer) { int i = (text ?? "").IndexOf(Mark); answer = i < 0 ? null : text.Substring(i + 1); return i < 0 ? text : text.Substring(0, i); }
+        /// "eu falei level, não horas": the same task again, with the words of the person. Nobody rewrites them on the way.
+        public const string Wrong = ". Correção da pessoa: ";
+        public static string Mend(string request, string said, string text) { return (request ?? "").TrimEnd('.', ' ') + Wrong + text.Trim().TrimEnd('.') + (string.IsNullOrEmpty(said) ? "" : " (a resposta “" + Spot.Short(said, 120) + "” estava errada)"); }
+        public static string First(string request) { int i = (request ?? "").IndexOf(Wrong, StringComparison.Ordinal); return i < 0 ? request : request.Substring(0, i); }
+        public static bool Corrects(string text)
+        {
+            string p = Talk.Plain(text ?? "").Trim(); return p != "" && !p.EndsWith("?") && Talk.Words(p).Count <= 30 && Regex.IsMatch(p, @"^(?:(?:nao|nn|n|no|cara|mano|po|poxa|mas|ue|but|dude)[,.! ]+)*(?:eu (?:falei|pedi|disse|perguntei|quis dizer)(?! (?:com|pr[ao]|para) )|(?:isso )?(?:ta|esta) errad[oa]|errou|errad[oa]\b|nao (?:era|foi|e) (?:isso|ess[ea]|o que)|nao (?:pedi|falei|perguntei) |era (?:pra|para) |quis dizer |faltou |i (?:said|asked|meant) |(?:that.?s |it.?s )?wrong\b|(?:that.?s )?not what i )");
+        }
         /// Is this sentence the answer that was missing? Another request or another question is not.
         public static bool Answers(string text)
         {

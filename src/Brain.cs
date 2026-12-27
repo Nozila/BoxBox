@@ -45,7 +45,13 @@ namespace BoxBox
             if (Vigil.Ends(text)) { Reach.Call(Reach.Halt, null, false); return new Reply(Lang.T("Certo, parei de olhar a tela.")); } if (a.Config.Has("agent") && !a.Alone && Vigil.Wanted(text) != null) { Reply v = new Reply(Lang.T("Estou de olho na tela.")); v.Act = text; return v; }
             Mate mate = Ai.Ready && a.Read != null ? Mate.Find(text, d.Setup) : null; if (mate != null) { d.Into = mate.Topic; if (Topic.Get(d, mate.Topic) == null) d.Topics.Add(new Topic { Id = mate.Topic, Name = mate.Name, Named = true, Time = Store.Stamp(a.Now) }); a.Mate = mate; string whole = text; return Slow(mate.Name + "…", delegate { return Ai.Ask(whole, a.Read(), null, a, a.Step); }); }
             string said = text; if (Lang.En) text = English.Turn(text) ?? text;
-            Reply r = Plugs.Answer(text, d, a) ?? Term.Typed(text, d, a) ?? Papers.Draw(text, d, a) ?? (Ai.Ready && a.Read != null && Double(text) ? null : Fixed(text, d, a)) ?? Resume(text, d, a) ?? Doing(text, d, a) ?? Free(said, d, a); if (r == null) { r = new Reply(Lang.T("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial, em Ajustes, Voz e IA, eu respondo perguntas livres.")); r.Lost = true; r.Mood = Mood.Thinking; } return r;
+            Reply r = Plugs.Answer(text, d, a) ?? Term.Typed(text, d, a) ?? Papers.Draw(text, d, a) ?? Mend(text, d, a) ?? (Ai.Ready && a.Read != null && Double(text) ? null : Fixed(text, d, a)) ?? Resume(text, d, a) ?? Doing(text, d, a) ?? Free(said, d, a); if (r == null) { r = new Reply(Lang.T("Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial, em Ajustes, Voz e IA, eu respondo perguntas livres.")); r.Lost = true; r.Mood = Mood.Thinking; } return r;
+        }
+        /// The person corrects what the agent has just answered: the first request goes on, and not a new one made from the wrong answer.
+        internal static Reply Mend(string text, Diary d, Around a)
+        {
+            Deed w = d.Deed; if (w == null || w.Question != null || string.IsNullOrEmpty(w.Said) || !w.Fresh(a.Now) || !a.Config.Has("agent") || !Ai.Ready || !Deed.Corrects(text)) return null; Line last = d.Talk.FindLast(delegate(Line l) { return !l.Mine; }); if (last == null || Talk.Plain(Spot.Short(last.Text, 60)) != Talk.Plain(Spot.Short(w.Said, 60))) return null;
+            Reply r = new Reply(Lang.T("Certo, entendi errado. Vou de novo, com o seu pedido inteiro.")); r.Act = Deed.Mend(w.Request, w.Said, text); r.Mood = Mood.Thinking; return r;
         }
         /// The answer to what the agent was asking when it stopped, said anywhere: the task goes on from there.
         internal static Reply Resume(string text, Diary d, Around a)
