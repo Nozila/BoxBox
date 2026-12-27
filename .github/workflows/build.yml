@@ -53,7 +53,7 @@ jobs:
         continue-on-error: true
         run: |
           $env:BOXBOX_TESTE_IDIOMA = 'en'; New-Item telas -ItemType Directory | Out-Null
-          $all = 'now', 'now:gta', 'games', 'games:gtasel', 'bench', 'memory', 'machine', 'keys', 'talk', 'talk:new', 'tasks', 'hud', 'day', 'alerts', 'free', 'advice', 'settings', 'settings:assist', 'settings:agent', 'settings:areas', 'settings:links:plugs', 'settings:assist:mouth', 'settings:links:phone', 'talk:bill', 'now:new', 'tasks:empty', 'install', 'menu', 'overlay', 'oops'
+          $all = 'now', 'now:gta', 'games', 'games:gtasel', 'bench', 'memory', 'machine', 'keys', 'talk', 'talk:new', 'tasks', 'hud', 'day', 'alerts', 'free', 'advice', 'settings', 'settings:assist', 'settings:agent', 'settings:areas', 'settings:links:plugs', 'settings:assist:mouth', 'settings:links:phone', 'talk:bill', 'now:new', 'tasks:empty', 'install', 'menu', 'overlay', 'oops', 'now:gta:pro:x2', 'talk:clip:pro:x2', 'bench:pro:x2', 'advice:pro:x2'
           for ($i = 0; $i -lt $all.Count; $i += 5) {
             $run = foreach ($t in $all[$i..([Math]::Min($i + 4, $all.Count - 1))]) { $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"telas\$($t -replace ':', '-').png",$t,'0' -PassThru; $null = $p.Handle; $p }
             foreach ($p in $run) { if (-not $p.WaitForExit(90000)) { $p.Kill() } }
