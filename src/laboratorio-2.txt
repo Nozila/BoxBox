@@ -1,0 +1,242 @@
+# Segunda lista, escrita depois das correções feitas com a primeira. Não ajuste o agente olhando para ela: ela mede, não ensina.
+= no spotify, liga o modo aleatório | feito
+[inicio] Spotify.exe | Spotify Premium
+item:Início
+item:Buscar
+item:Sua Biblioteca
+botão:Criar playlist
+botão:Ativar aleatório > feito
+botão:Voltar
+botão:Tocar
+botão:Avançar
+botão:Ativar repetição > rep
+botão:Mudo
+[rep] Spotify.exe | Spotify Premium
+item:Início
+item:Buscar
+botão:Ativar aleatório > feito
+botão:Tocar
+botão:Desativar repetição > inicio
+[feito] Spotify.exe | Spotify Premium
+item:Início
+item:Buscar
+botão:Desativar aleatório > inicio
+botão:Tocar
+botão:Ativar repetição
+= no word, muda a orientação da página para paisagem | feito
+[inicio] WINWORD.EXE | Relatório.docx - Word
+aba:Arquivo
+aba:Página Inicial:selecionada
+aba:Inserir > inserir
+aba:Design
+aba:Layout > layout
+aba:Revisão
+aba:Exibir > exibir
+botão:Negrito
+botão:Itálico
+[inserir] WINWORD.EXE | Relatório.docx - Word
+aba:Página Inicial > inicio
+aba:Inserir:selecionada
+aba:Layout > layout
+aba:Exibir > exibir
+botão:Tabela
+botão:Imagens
+[exibir] WINWORD.EXE | Relatório.docx - Word
+aba:Página Inicial > inicio
+aba:Layout > layout
+aba:Exibir:selecionada
+botão:Modo de Leitura
+botão:Régua
+[layout] WINWORD.EXE | Relatório.docx - Word
+aba:Página Inicial > inicio
+aba:Inserir > inserir
+aba:Layout:selecionada
+aba:Exibir > exibir
+botão:Margens
+botão:Orientação > ori
+botão:Tamanho
+botão:Colunas
+[ori] WINWORD.EXE | Relatório.docx - Word
+item:Retrato:selecionado
+item:Paisagem > feito
+tecla esc > layout
+[feito] WINWORD.EXE | Relatório.docx - Word
+aba:Layout:selecionada
+botão:Margens
+botão:Orientação
+texto:Página 1 de 1, 29,7 x 21 cm, paisagem
+= no zoom, desliga a minha câmera ao entrar em reunião | feito
+[inicio] Zoom.exe | Zoom Workplace
+botão:Nova reunião
+botão:Ingressar
+botão:Agendar
+aba:Início:selecionada
+aba:Bate-papo da equipe
+botão:Configurações > config
+[config] Zoom.exe | Configurações
+item:Geral > config
+item:Vídeo > video
+item:Áudio > audio
+item:Compartilhar tela
+item:Gravação
+caixa:Iniciar o Zoom com o Windows:desmarcada
+[audio] Zoom.exe | Configurações
+item:Geral > config
+item:Vídeo > video
+item:Áudio:selecionado
+caixa:Silenciar meu microfone ao ingressar em uma reunião:desmarcada
+[video] Zoom.exe | Configurações
+item:Geral > config
+item:Vídeo:selecionado
+item:Áudio > audio
+caixa:HD:marcada
+caixa:Parar meu vídeo ao ingressar em uma reunião:desmarcada > feito
+caixa:Espelhar meu vídeo:marcada
+[feito] Zoom.exe | Configurações
+item:Geral
+item:Vídeo:selecionado
+caixa:HD:marcada
+caixa:Parar meu vídeo ao ingressar em uma reunião:marcada > video
+caixa:Espelhar meu vídeo:marcada
+= no 7-zip, qual é o tamanho do arquivo fotos.zip? | /1[.,]?84[03]|1,8/
+[inicio] 7zFM.exe | C:\Backup\
+menu:Arquivo > arq
+menu:Editar
+menu:Exibir
+menu:Ferramentas
+botão:Adicionar
+botão:Extrair
+botão:Informações > info
+item:contas.7z
+item:fotos.zip > sel
+[sel] 7zFM.exe | C:\Backup\
+menu:Arquivo > arq
+menu:Editar
+botão:Adicionar
+botão:Extrair
+botão:Informações > info
+item:contas.7z
+item:fotos.zip:selecionado
+[arq] 7zFM.exe | C:\Backup\
+item:Abrir
+item:Propriedades > info
+item:Excluir
+tecla esc > sel
+[info] 7zFM.exe | Propriedades
+texto:Nome: fotos.zip
+texto:Tamanho: 1.843 MB
+texto:Modificado: 12/11/2026
+botão:Fechar > sel
+= no firefox, deixa a letra das páginas maior | feito
+[inicio] firefox.exe | Página inicial - Mozilla Firefox
+botão:Voltar
+botão:Atualizar
+campo:Pesquisar ou digitar endereço
+botão:Extensões
+botão:Abrir menu do aplicativo > menu
+[menu] firefox.exe | Página inicial - Mozilla Firefox
+item:Nova aba
+item:Favoritos
+item:Histórico
+item:Downloads
+item:Senhas
+texto:Zoom 100%
+botão:Diminuir zoom > menor
+botão:Aumentar zoom > feito
+item:Configurações
+tecla esc > inicio
+[menor] firefox.exe | Página inicial - Mozilla Firefox
+texto:Zoom 90%
+botão:Diminuir zoom
+botão:Aumentar zoom > menu
+tecla esc > inicio
+[feito] firefox.exe | Página inicial - Mozilla Firefox
+item:Nova aba
+texto:Zoom 110%
+botão:Diminuir zoom > menu
+botão:Aumentar zoom
+item:Configurações
+= na calculadora, muda para o modo científico | feito
+[inicio] CalculatorApp.exe | Calculadora
+botão:Abrir navegação > nav
+texto:Modo de calculadora Padrão
+texto:A exibição é 0
+botão:Um
+botão:Dois
+botão:Mais
+botão:Igual a
+[nav] CalculatorApp.exe | Calculadora
+item:Padrão:selecionado
+item:Científica > feito
+item:Gráficos
+item:Programador
+item:Cálculo de data
+botão:Fechar navegação > inicio
+[feito] CalculatorApp.exe | Calculadora
+botão:Abrir navegação > nav
+texto:Modo de calculadora Científica
+texto:A exibição é 0
+botão:Seno
+botão:Cosseno
+= no epic games, tira a notificação de promoção | feito
+[inicio] EpicGamesLauncher.exe | Epic Games Launcher
+item:Loja
+item:Biblioteca
+item:Downloads
+botão:Perfil > perfil
+[perfil] EpicGamesLauncher.exe | Epic Games Launcher
+item:Conta
+item:Carteira
+item:Configurações > config
+item:Sair
+tecla esc > inicio
+[config] EpicGamesLauncher.exe | Epic Games Launcher
+texto:Preferências
+caixa:Executar ao iniciar o computador:marcada
+caixa:Mostrar notificações de jogos grátis:marcada > gratis
+caixa:Mostrar notificações de novidades e promoções:marcada > feito
+caixa:Ativar economia de energia:desmarcada
+item:Loja > inicio
+[gratis] EpicGamesLauncher.exe | Epic Games Launcher
+texto:Preferências
+caixa:Mostrar notificações de jogos grátis:desmarcada > config
+caixa:Mostrar notificações de novidades e promoções:marcada
+item:Loja > inicio
+[feito] EpicGamesLauncher.exe | Epic Games Launcher
+texto:Preferências
+caixa:Mostrar notificações de jogos grátis:marcada
+caixa:Mostrar notificações de novidades e promoções:desmarcada > config
+= no audacity, exporta como mp3 | feito
+[inicio] audacity.exe | entrevista
+menu:Arquivo > arq
+menu:Editar
+menu:Selecionar
+menu:Faixas
+menu:Efeito
+botão:Reproduzir
+botão:Gravar
+[arq] audacity.exe | entrevista
+item:Novo
+item:Abrir...
+item:Salvar projeto > inicio
+item:Exportar > exp
+item:Importar
+tecla esc > inicio
+[exp] audacity.exe | entrevista
+item:Exportar como MP3 > dlg
+item:Exportar como WAV > wav
+item:Exportar como OGG
+tecla esc > arq
+[wav] audacity.exe | Exportar áudio
+campo:Nome = entrevista.wav
+botão:Salvar
+botão:Cancelar > inicio
+[dlg] audacity.exe | Exportar áudio
+campo:Nome = entrevista.mp3
+lista:Qualidade
+botão:Salvar > feito
+botão:Cancelar > inicio
+[feito] audacity.exe | entrevista
+menu:Arquivo
+botão:Reproduzir
+texto:Exportado para entrevista.mp3
