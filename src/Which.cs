@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Text.RegularExpressions;
+
+namespace BoxBox
+{
+    /// What somebody means when they answer "which one?": a position, a color, any of them, or a name. The rest of the
+    /// sentence, like a code said along with it, is not part of the name.
+    public sealed class Which
+    {
+        public const int None = -1, Last = -2, Middle = -3; public int At = None; public string Color, Name = ""; // At: counted from zero, or one of the above
+        static readonly string[] Orders = { "primeir[oa]|first|1[oa]?", "segund[oa]|second|2[oa]?", "terceir[oa]|third|3[oa]?", "quart[oa]|fourth|4[oa]?", "quint[oa]|fifth|5[oa]?", "sext[oa]|sixth|6[oa]?" };
+        static readonly string[][] Colors = { new string[] { "white", "branc[oa]s?|branquinh[oa]|clar[oa]s?|white" }, new string[] { "black", "pret[oa]s?|escur[oa]s?|negr[oa]s?|black|dark" }, new string[] { "red", "vermelh[oa]s?|red" }, new string[] { "orange", "laranjas?|orange" }, new string[] { "yellow", "amarel[oa]s?|dourad[oa]s?|yellow|gold" }, new string[] { "green", "verdes?|green" }, new string[] { "blue", "azu[li]s?|azul|blue" }, new string[] { "purple", "rox[oa]s?|lilas|violeta|purple" }, new string[] { "pink", "rosas?|pink" }, new string[] { "gray", "cinzas?|gr[ae]y" } };
+        const string Lead = @"^(?:(?:pode ser|pode usar|eu quero|quero|usa|use|usar|entra|entre|entrar|escolhe|escolha|escolher|seleciona|clica|vai|coloca|sim|é|e|a|o|as|os|na|no|da|do|com|em|conta|perfil|chamad[ao]|nome|the|use|pick|account)[ ,:]+)+";
+
+        public static Which Read(string answer)
+        {
+            Which c = new Which(); string s = Regex.Replace(answer ?? "", @"\s+", " ").Trim(), p = Talk.Plain(s); string head = Regex.Split(p, @"[,;.!?]| e (?:o|a|os|as|com|se|depois|ai|usa|usar|coloca|bota)\b| mas | que | and ")[0].Trim(); if (head == "") head = p; bool few = head.Split(' ').Length <= 8;
+            c.Name = Regex.Replace(Regex.Split(s, @"[,;.!?]| e (?:o|a|os|as|com|se|depois|usa|usar|coloca|bota)\b| mas | que | and ", RegexOptions.IgnoreCase)[0].Trim(), Lead, "", RegexOptions.IgnoreCase).Trim(' ', '"', '“', '”', '\''); if (!few) return c;
+            foreach (string[] k in Colors) if (Regex.IsMatch(head, @"\b(?:" + k[1] + @")\b")) { c.Color = k[0]; break; } bool right = Regex.IsMatch(head, @"\b(?:direita|right)\b"); int bare = -1; for (int i = 0; i < Orders.Length; i++) if (Regex.IsMatch(head, @"\b(?:" + Orders[i] + @")\b") && !(Regex.IsMatch(head, @"\d") && !Regex.IsMatch(head, @"^(?:(?:a|o|conta|numero|opcao|e|perfil|number) )*\d[ao]?$"))) { bare = i; break; }
+            if (bare >= 0) c.At = right && bare > 0 ? -10 - bare : right ? Last : bare; else if (Regex.IsMatch(head, @"\b(?:ultim[ao]|last)\b") || right) c.At = Last; else if (Regex.IsMatch(head, @"\b(?:esquerda|left)\b")) c.At = 0; else if (Regex.IsMatch(head, @"\b(?:do meio|central|middle)\b")) c.At = Middle; else if (Regex.IsMatch(head, @"\b(?:qualquer|tanto faz|(?:voce|vc) (?:que )?(?:escolhe|decide|sabe)|a que quiser|any|whatever|either)\b")) c.At = 0; if (c.Color != null) c.At = None; return c;
+        }
+        /// The position in a row of so many, or -1.
+        public int In(int count) { int i = At == Last ? count - 1 : At == Middle ? count % 2 == 1 ? count / 2 : -1 : At <= -10 ? count - 1 - (-10 - At) : At; return i >= 0 && i < count ? i : -1; }
+
+        /// The pictures that are there to be chosen, in the order they are read. The small ones around them are decoration.
+        public static List<Spot> Row(Sight s)
+        {
+            List<Spot> l = s.Spots.FindAll(delegate(Spot x) { return x.Kind == "imagem" && x.W >= 60 && x.H >= 60; }); int most = 0; foreach (Spot x in l) most = Math.Max(most, x.W * x.H); l.RemoveAll(delegate(Spot x) { return x.W * x.H * 2 < most; }); l.Sort(delegate(Spot a, Spot b) { return Math.Abs(a.Y + a.H / 2 - b.Y - b.H / 2) > Math.Min(a.H, b.H) / 2 ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X); }); return l;
+        }
+
+        static bool Is(string color, Color c)
+        {
+            double v = Math.Max(c.R, Math.Max(c.G, c.B)) / 255.0, low = Math.Min(c.R, Math.Min(c.G, c.B)) / 255.0, s = v == 0 ? 0 : (v - low) / v, h = c.GetHue(); if (color == "white") return v > .8 && s < .16; if (color == "black") return v < .22; if (color == "gray") return s < .16 && v >= .22 && v <= .8; if (s < .28 || v < .25) return false;
+            switch (color) { case "red": return h >= 345 || h < 15; case "orange": return h >= 15 && h < 42; case "yellow": return h >= 42 && h < 70; case "green": return h >= 70 && h < 170; case "blue": return h >= 170 && h < 260; case "purple": return h >= 260 && h < 300; case "pink": return h >= 300 && h < 345; default: return false; }
+        }
+        /// How much of the border of a picture, which is where its background shows, has that color.
+        internal static double Share(Bitmap b, Rectangle r, string color)
+        {
+            r.Intersect(new Rectangle(0, 0, b.Width, b.Height)); if (r.Width < 12 || r.Height < 12) return 0; int all = 0, hit = 0, edge = 2; for (int y = r.Top + edge; y < r.Bottom - edge; y += 2) for (int x = r.Left + edge; x < r.Right - edge; x += 2) { double u = Math.Abs((x - r.Left) * 2.0 / r.Width - 1), v = Math.Abs((y - r.Top) * 2.0 / r.Height - 1); if (Math.Max(u, v) < .55) continue; all++; if (Is(color, b.GetPixel(x, y))) hit++; } return all == 0 ? 0 : (double)hit / all;
+        }
+        /// The one that stands out by that color. Two alike, or none: null.
+        public static Spot ByColor(byte[] picture, Sight s, List<Spot> row, string color)
+        {
+            if (picture == null || color == null) return null; try
+            {
+                using (MemoryStream m = new MemoryStream(picture)) using (Bitmap b = new Bitmap(m))
+                {
+                    int[] f = s.Frame ?? new int[] { s.Left, s.Top, s.Width, s.Height }; if (f[2] <= 0 || f[3] <= 0) return null; double kx = (double)b.Width / f[2], ky = (double)b.Height / f[3], top = 0, next = 0; Spot best = null; foreach (Spot p in row) { double v = Share(b, new Rectangle((int)((p.X - f[0]) * kx), (int)((p.Y - f[1]) * ky), (int)(p.W * kx), (int)(p.H * ky)), color); if (v > top) { next = top; top = v; best = p; } else next = Math.Max(next, v); } return top >= .3 && top - next >= .15 ? best : null;
+                }
+            }
+            catch (ArgumentException) { return null; }
+        }
+
+        const string Hidden = @"\b(?:codigos?|pin|senha|code|password|token)\b";
+        /// The answer as it can be kept: a code or a password never stays written in the conversation.
+        public static string Veil(string question, string answer)
+        {
+            if (string.IsNullOrEmpty(answer)) return answer; string q = Talk.Plain(question ?? ""), a = Talk.Plain(answer); if (Regex.IsMatch(q, @"\b(?:senha|password|token)\b")) return "••••"; return Regex.IsMatch(q + " " + a, Hidden) ? Regex.Replace(answer, @"\d(?:[ -]?\d){2,}", "••••") : answer;
+        }
+        /// The answer carries something that may not be learned nor written down.
+        public static bool Secret(string question, string answer) { return Veil(question, answer) != answer; }
+    }
+
+    /// The last thing done on the screen: what was asked, how it ended and, when it stopped for lack of an answer, what it
+    /// was asking. It is what makes "a primeira", said later and anywhere, continue the task.
+    public sealed class Deed
+    {
+        public string Request { get; set; } public string Question { get; set; } public string Said { get; set; } public string Time { get; set; }
+        public const char Mark = '\u0002'; public bool Fresh(DateTime now) { double m = (now - Store.Time(Time)).TotalMinutes; return !string.IsNullOrEmpty(Request) && m > -1 && m < 15; }
+        /// The request and the answer in one line, and back.
+        public static string Join(string request, string answer) { return request + Mark + answer; }
+        public static string Split(string text, out string answer) { int i = (text ?? "").IndexOf(Mark); answer = i < 0 ? null : text.Substring(i + 1); return i < 0 ? text : text.Substring(0, i); }
+        /// Is this sentence the answer that was missing? Another request or another question is not.
+        public static bool Answers(string text)
+        {
+            string p = Talk.Plain(text ?? "").Trim(); return p != "" && Talk.Words(p).Count <= 30 && !p.EndsWith("?") && !Reflex.Acts(text) && Reflex.Plan(text) == null && !Regex.IsMatch(p, @"^(?:quem|quando|quanto|quantos|quantas|onde|por ?que|como|o que|oq|que horas|deixa|esquece|esqueca|cancela|nao precisa|obrigad[oa]|valeu|who|when|what|why|how|never mind|forget it)\b");
+        }
+    }
+}
