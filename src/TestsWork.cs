@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Web.Script.Serialization;
 
 namespace BoxBox
 {
@@ -50,9 +51,23 @@ namespace BoxBox
             finally { Wipe(dir); }
             List<Failure> f = new List<Failure>(); foreach (string k in new string[] { "disk:F:", "blue:0x1E", "disk:F:", "game:c0", "disk:F:", "disk:F:" }) { Failure x = new Failure(); x.Kind = k.Split(':')[0]; x.Code = k.Substring(k.IndexOf(':') + 1); x.Title = "GTA VI fechou sozinho"; f.Add(x); } Check("cada tipo de queda é contado separado [" + Brain.Fell(f) + "]", Brain.Fell(f) == "o computador caiu 1 vez, GTA VI fechou sozinho e o disco F: se desconectou 4 vezes" && Brain.Fell(new List<Failure>()) == null);
         }
+        static void Company()
+        {
+            bool start = true, first = true; string t = Dictate.Shape("oi tudo bem vírgula ana ponto de interrogação", ref start, ref first) + Dictate.Shape("chego às três ponto final nova linha até mais", ref start, ref first) + Dictate.Shape("no ponto certo", ref start, ref first); Check("ditado com sinais falados [" + t.Replace("\n", "/") + "]", t == "Oi tudo bem, ana? Chego às três.\nAté mais no ponto certo"); Check("ditado: apagar e parar", Dictate.Erases("apaga isso") && !Dictate.Erases("apaga isso da lista") && Dictate.Ends("para de ditar") && !Dictate.Ends("para de falar")); Check("a pontuação da IA não troca palavras", Dictate.Faithful("oi ana tudo bem chego às três", "Oi, Ana! Tudo bem? Chego às três.") && !Dictate.Faithful("oi ana tudo bem chego às três", "Claro! Aqui está o texto corrigido para você enviar."));
+            Habits h = new Habits(); h.Mates.Add(new Mate { Name = "Marina", Does = "Revisa meus textos" }); h.Mates.Add(new Mate { Name = "marina", Does = "Outra" }); h.Mates.Add(new Mate { Name = "Chefe Léo", Does = "Sugere receitas" }); h.Repair(); Check("dois com o mesmo nome viram um", h.Mates.Count == 2); foreach (string s in new string[] { "Marina, revisa este texto", "@marina o que acha?", "pede pra Marina revisar isso", "oi chefe léo, o que faço de janta?" }) Check("chama pelo nome: " + s, Mate.Find(s, h) != null); foreach (string s in new string[] { "marina fez aniversário ontem", "manda mensagem pra Marina", "a marina, minha prima, chegou", "marinar, quanto tempo?" }) Check("não chama ninguém: " + s, Mate.Find(s, h) == null);
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-dados-" + Guid.NewGuid().ToString("N").Substring(0, 8)), other = dir + "-2", zip = dir + ".zip"; Directory.CreateDirectory(Path.Combine(dir, "historico")); Directory.CreateDirectory(other); try
+            {
+                Config c = new Config(); c.GpuTune = true; c.GpuOffset = 90; c.GpuMemory = 300; c.Presets.Add(Preset.Of(c, "Rápido")); JavaScriptSerializer j = new JavaScriptSerializer(); File.WriteAllText(Path.Combine(dir, "boxbox.json"), j.Serialize(c)); Diary d = new Diary(); d.City = "Campinas"; d.Setup.Shell = true; File.WriteAllText(Path.Combine(dir, "conversa.json"), j.Serialize(d)); File.WriteAllText(Path.Combine(dir, "historico", "a.csv"), "1;2"); File.WriteAllText(Path.Combine(dir, "chave.dat"), "segredo"); File.WriteAllText(Path.Combine(other, "conversa.json"), "{}"); File.WriteAllText(Path.Combine(other, "chave.dat"), "minha");
+                string bad = Copies.Save(dir, zip); using (System.IO.Compression.ZipArchive z = System.IO.Compression.ZipFile.OpenRead(zip)) Check("a cópia não leva chaves [" + bad + "]", bad == null && z.GetEntry("chave.dat") == null && z.GetEntry("historico/a.csv") != null); bad = Copies.Load(other, zip); Config got = Config.Load(Path.Combine(other, "boxbox.json")); Diary back = Diary.Load(Path.Combine(other, "conversa.json"));
+                Check("a cópia volta em outro computador sem o ajuste da placa [" + bad + "]", bad == null && back.City == "Campinas" && !back.Setup.Shell && !got.GpuTune && got.GpuOffset == 0 && got.GpuMemory == 0 && got.Presets.Count == 1 && got.Presets[0].GpuOffset == 0 && File.ReadAllText(Path.Combine(other, "chave.dat")) == "minha" && File.Exists(Path.Combine(other, "copias", "antes-de-importar.zip")));
+                foreach (string name in new string[] { "../fora.txt", "BoxBox.exe", "historico/../../x.csv", "conexoes.dat" }) { File.Delete(zip); using (FileStream f = File.Create(zip)) using (System.IO.Compression.ZipArchive z = new System.IO.Compression.ZipArchive(f, System.IO.Compression.ZipArchiveMode.Create)) { z.CreateEntry("boxbox-dados.txt"); z.CreateEntry(name); } Check("cópia estranha é recusada: " + name, Copies.Load(other, zip) != null && Diary.Load(Path.Combine(other, "conversa.json")).City == "Campinas"); } File.WriteAllText(zip, "x"); Check("arquivo que não é cópia é recusado", Copies.Check(zip) != null);
+                Routine r = new Routine(); r.Request = "fecha o caixa"; r.Steps.Add(new Step("abrir", "Calculadora", null).ToString()); r.Taught = true; Routine own = new Routine(); own.Request = "achada pela IA"; own.Steps.Add(new Step("abrir", "Calculadora", null).ToString()); File.Delete(zip); bad = Copies.Give(new List<Routine> { r, own }, zip); List<Routine> l = Copies.Read(zip); string mine = Path.Combine(other, Routine.Name); Check("tarefa ensinada passa para outra pessoa, uma vez só [" + bad + "]", bad == null && l.Count == 1 && l[0].Request == "fecha o caixa" && Copies.Take(mine, l) == 1 && Copies.Take(mine, l) == 0 && Routine.Load(mine).Count == 1);
+            }
+            finally { Wipe(dir); Wipe(other); File.Delete(zip); }
+        }
         static void Scheduling()
         {
-            Mailbox();
+            Mailbox(); Company();
             DateTime now = new DateTime(2026, 12, 25, 17, 52, 0); // a Friday
             Table("frases viram horário e tarefa", new string[] {
                 "todo dia às 8h me diz o tempo|todo dia às 8:00 > 26/12 08:00 > Me diz o tempo", "me diz o tempo todo dia às 8h|todo dia às 8:00 > 26/12 08:00 > Me diz o tempo", "toda segunda às 9h abre o Gmail|toda segunda às 9:00 > 28/12 09:00 > Abre o Gmail",

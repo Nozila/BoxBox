@@ -289,6 +289,12 @@ namespace BoxBox
         {
             int style = GetWindowLong(field, -16); if ((style & 0x800) != 0 || (style & 0x20) != 0 || text.IndexOf('\n') >= 0 && (style & 4) == 0) return false; IntPtr was, now, x; if (Tell(field, 0xE, IntPtr.Zero, IntPtr.Zero, 2, 1500, out was) == IntPtr.Zero) return false; if (Tell(field, 0xC2, new IntPtr(1), Regex.Replace(text, @"\r\n?|\n", "\r\n"), 2, 3000, out x) == IntPtr.Zero) return false; return Tell(field, 0xE, IntPtr.Zero, IntPtr.Zero, 2, 1500, out now) != IntPtr.Zero && now != was;
         }
+        /// Types where the cursor is, whatever the window. Nothing else is touched.
+        internal static bool Put(string text)
+        {
+            foreach (string part in Regex.Split((text ?? "").Replace("\r", ""), "(\n)")) { if (part == "") continue; if (part == "\n") { if (!Down(new int[] { 16, 13 })) return false; continue; } for (int from = 0; from < part.Length; from += 8) { string p = part.Substring(from, Math.Min(8, part.Length - from)); Input[] l = new Input[p.Length * 2]; for (int i = 0; i < p.Length; i++) { l[2 * i].Kind = l[2 * i + 1].Kind = 1; l[2 * i].Scan = l[2 * i + 1].Scan = p[i]; l[2 * i].KeyFlags = 4; l[2 * i + 1].KeyFlags = 6; } if (!Send(l)) return false; Thread.Sleep(12); } } return true;
+        }
+        internal static void Rub(int n) { for (int i = 0; i < n && i < 600; i++) { if (!Down(new int[] { 8 })) return; if (i % 20 == 19) Thread.Sleep(15); } }
         bool Letters(string text, int many, int rest)
         {
             foreach (string part in Regex.Split(text.Replace("\r", ""), "(\n)")) { if (part == "") continue; if (part == "\n") { if (!Down(new int[] { 16, 13 })) return false; continue; } for (int from = 0; from < part.Length; from += many) { Yield(); if (!Front(target)) return false; string p = part.Substring(from, Math.Min(many, part.Length - from)); Input[] l = new Input[p.Length * 2]; for (int i = 0; i < p.Length; i++) { l[2 * i].Kind = l[2 * i + 1].Kind = 1; l[2 * i].Scan = l[2 * i + 1].Scan = p[i]; l[2 * i].KeyFlags = 4; l[2 * i + 1].KeyFlags = 6; } if (!Send(l)) return false; Thread.Sleep(rest); } } return true;

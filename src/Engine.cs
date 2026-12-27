@@ -285,6 +285,7 @@ namespace BoxBox
         public int GpuBad { get; set; }         // lowest undervolt that already failed on this chip, 0 = none
         public int GpuClean { get; set; }       // seconds played without a failure with the undervolt in force
         public bool Steady { get; set; }        // while the falls are not explained: no undervolt and a low clock
+        public int Dictate { get; set; } public bool DictateNeat { get; set; } // the key that starts and ends the dictation, 0 for none; Neat: written at the end, with the signs put by the AI
         public bool GpuTune { get; set; }       // use the undervolt in games
         public int GpuMemory { get; set; } public int GpuWatts { get; set; } public bool DriverWatch { get; set; } // MHz more on the memory of the chip; share of its energy limit, 0 = all; ask once a week for a newer driver
         public List<Preset> Presets { get; set; } public string OnBattery { get; set; } public Preset Before { get; set; } public List<Combo> Combos { get; set; } // Before: how things were before the plug was pulled

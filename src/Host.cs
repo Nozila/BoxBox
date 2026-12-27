@@ -170,7 +170,7 @@ namespace BoxBox
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
             // Startup touches a lot of memory that is never used again; hand it back once.
             settle.Interval = 4000; settle.Tick += delegate { settle.Stop(); GC.Collect(); SetProcessWorkingSetSize(new IntPtr(-1), new IntPtr(-1), new IntPtr(-1)); }; settle.Start(); string home = Path.GetDirectoryName(file); Ai.Use(home); mail = new Mail(delegate { Around a = Near(Path.Combine(home, Diary.Name)); Action<Action<Diary>> keep = a.Edit; a.Edit = delegate(Action<Diary> c) { keep(c); ui.Post(delegate { if (!quitting) Ring(); }, null); }; a.Falls = Failures.Load(monitor.FailureFile); a.Games = Shelf.Read(Path.Combine(home, "jogos.json")) ?? a.Games; return a; }, delegate { return shut || Sensors.IdleSeconds() > 300 && !monitor.InGame; }, delegate { return shut; }); mail.Desk = new Desk { Config = config, State = delegate { Dictionary<string, object> r = null; ui.Send(delegate { r = Panel_(config, latest ?? new Stats(), lights.KeyboardType != 0); }, null); return r; }, Press = delegate(string page, string name) { bool ok = false; ui.Send(delegate { if (quitting) return; foreach (QuickMenu.Item i in Offer(page)) if (i.Name == name && (i.Tile || i.Check || i.Glyph == null) && i.Enabled && i.Do != null) { i.Do(); ok = true; break; } }, null); return ok; }, Watched = delegate(bool on) { ui.Post(delegate { if (!quitting) monitor.Watching = on || link.Watching; }, null); } }; Ring();
-            On(link.Changed, delegate { monitor.Watching = link.Watching; int c = link.Command; if (c == 1 || c == 3) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = Lang.T("O modo estabilidade está ligado. Desligue antes de procurar um undervolt."); else if (c == 1 && bad > 0) note = Lang.T("A placa caiu ") + (bad == 1 ? Lang.T("1 vez") : bad + Lang.T(" vezes")) + Lang.T(" nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."); else { note = null; tuner.Bad = config.GpuBad; tuner.Start(); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); else if (c == 7) Open(); else if (c >= Clip.Toggle && c <= Clip.Stop) Film_(c); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
+            On(link.Changed, delegate { monitor.Watching = link.Watching; int c = link.Command; if (c == 1 || c == 3) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = Lang.T("O modo estabilidade está ligado. Desligue antes de procurar um undervolt."); else if (c == 1 && bad > 0) note = Lang.T("A placa caiu ") + (bad == 1 ? Lang.T("1 vez") : bad + Lang.T(" vezes")) + Lang.T(" nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."); else { note = null; tuner.Bad = config.GpuBad; tuner.Start(); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); else if (c == 7) Open(); else if (c >= Clip.Toggle && c <= Clip.Photo) Film_(c); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
             Microsoft.Win32.SystemEvents.SessionSwitch += delegate(object o, Microsoft.Win32.SessionSwitchEventArgs e)
             {
                 if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) { shut = true; engine.Locked(true); }
@@ -192,8 +192,11 @@ namespace BoxBox
         void Extras_(Config c)
         {
             List<KeyValuePair<int, Action>> l = new List<KeyValuePair<int, Action>>(); foreach (Preset x in config.Presets) { Preset p = x; l.Add(new KeyValuePair<int, Action>(p.Key, delegate { config = link.Read(); Preset q = Preset.Find(config, p.Name); if (q == null) return; q.Use(config); Mine(); Over(Lang.T("Perfil em uso: ") + q.Name, DateTime.Now); if (!monitor.InGame) Tell(Lang.T("Perfil em uso: ") + q.Name + "."); })); } if (config.Has("agent") || config.Has("day")) foreach (Combo x in config.Combos) { string t = x.Text; l.Add(new KeyValuePair<int, Action>(x.Key, delegate { Spoken_(t); })); }
-            string taken = chords.Listen(l); if (taken != null) note = Lang.T("Outro programa já usa ") + taken + Lang.T(". Escolha outro atalho em Computador, Controles."); winlock.Game = delegate { return monitor.GameId; }; winlock.Set(playing && c.WinLock); Tone(c);
+            if (playing && Clip.Here) { Hud h = config.Hud; l.Add(new KeyValuePair<int, Action>(h.KeyFilm, delegate { Film_(Clip.Toggle); })); l.Add(new KeyValuePair<int, Action>(h.KeyLast, delegate { Film_(Clip.Last); })); l.Add(new KeyValuePair<int, Action>(h.KeyPhoto, delegate { Film_(Clip.Photo); })); }
+            if (config.Dictate != 0) l.Add(new KeyValuePair<int, Action>(config.Dictate, Dictation)); string taken = chords.Listen(l); if (taken != null) note = Lang.T("Outro programa já usa ") + taken + Lang.T(". Escolha outro atalho em Computador, Controles."); winlock.Game = delegate { return monitor.GameId; }; winlock.Set(playing && c.WinLock); Tone(c);
         }
+        /// Not over a game: typing by itself there is what the protections against cheating look for.
+        void Dictation() { if (Dictate.Halt()) return; if (monitor.InGame) { Over(Lang.T("O ditado não funciona com jogo aberto."), DateTime.Now); return; } if (!Parcel.Ear) { Tell(Lang.T("Baixe a voz em Ajustes, Voz e IA para ditar.")); return; } using (Launch("--dictate")) { } }
         void Tone(Config c) { int h = DateTime.Now.Hour, to = c.WarmNight && h >= 6 && h < 19 ? 0 : c.Warmth; if (to == warm) return; warm = to; Switches.Warm(to == 0 ? 6500 : to == 1 ? 4600 : 3400); }
         /// A sentence that came from a key: the same path of the conversation, and the answer as a notice.
         void Spoken_(string text)
@@ -244,7 +247,7 @@ namespace BoxBox
         static string Short(string s) { return s.Length > 240 ? s.Substring(0, 240) + "…" : s; }
         void Over(string text, DateTime now) { ringing = text; quiet = now.AddSeconds(Math.Min(20, 5 + text.Length / 12)); }
         Process voice; DateTime voiceAt;
-        static Process Launch(string mode) { try { return Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, mode) { UseShellExecute = false }); } catch (System.ComponentModel.Win32Exception) { return null; } }
+        internal static Process Launch(string mode) { try { return Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, mode) { UseShellExecute = false }); } catch (System.ComponentModel.Win32Exception) { return null; } }
         /// Starts the process that listens, when the user turned the microphone or the captions on. If it dies right away it is not started again and again.
         void Listen()
         {
@@ -395,6 +398,8 @@ namespace BoxBox
             if (mode == "--window") return RunWindow();
             if (mode == "--voice") return RunVoice(args.Length > 1 && args[1] == "once");
             if (mode == "--say") return RunSay();
+            if (mode == "--dictate") return RunDictate();
+            if (mode == "--restore" && args.Length == 2) return RunRestore(args[1]);
             if (mode == "--agent") return RunAgent();
             if (mode == "--motor" && args.Length == 2) return Motor.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), args[1]);
             if (mode == "--clean") { try { return Setup.Clean(); } catch (Exception) { return 4; } }
@@ -406,6 +411,9 @@ namespace BoxBox
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunTests(string report, int part) { return Tests.Run(report, part); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunShot(string png, string effect, string type) { return Ui.Shot(png, effect, int.Parse(type)); }
         /// A text into a presentation: a folder gets the slides as pictures too.
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunDictate() { return Dictate.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)); }
+        /// Closes the program, puts the copy in place and opens it again, whatever happened to the copy.
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunRestore(string from) { string folder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), bad = Install.Quit(folder) ? Copies.Load(folder, from) : Lang.T("O Box Box não fechou. Tente de novo."); using (Host.Launch("")) { } if (bad != null) MessageBox.Show(bad, "Box Box"); return bad == null ? 0 : 4; }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunSlides(string from, string to) { Deck d = Deck.Parse(File.ReadAllText(from)); Directory.CreateDirectory(to); using (FileStream f = File.Create(Path.Combine(to, "slides.pptx"))) d.Save(f); for (int i = 0; i < d.Slides.Count; i++) using (System.Drawing.Bitmap b = d.Picture(i, 960)) b.Save(Path.Combine(to, "slide" + (i + 1) + ".png")); string v = Path.Combine(to, "video.mp4"); if (File.Exists(v)) File.Delete(v); Film.Make(d, v, Film.Voices, null, null); return 0; }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunInstall(string tongue) { string at = Install.Found(), l = tongue == "pt" || tongue == "en" ? tongue : at == null ? "" : Lang.Chosen(at); Welcome.Tongue = tongue == "pt" || tongue == "en" ? tongue : null; Lang.Use(l == "" ? Lang.Windows : l); return Welcome.Run(at, false); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunRemove(string[] args) { return Install.Remove(args); }
@@ -435,11 +443,13 @@ namespace BoxBox
             foreach (Failure x in all) lines.Add("  " + x.Time + " | " + x.Kind + " | " + x.Code + " | " + x.Title + " | " + x.Text); File.WriteAllLines(report, lines.ToArray()); return 0;
         }
 
+        /// From the menu of the pinned icon: the copy that is running opens its window there.
+        static void Send_(string page) { int i = Array.IndexOf(Link.Pages, page); try { using (Link l = new Link("BoxBox", false)) { if (i >= 0) l.Page = i + 1; l.Command = 7; } } catch (FileNotFoundException) { } }
         static int RunHost(string mode)
         {
             EventWaitHandle show = new EventWaitHandle(false, EventResetMode.AutoReset, "BoxBox.Open"), leave = new EventWaitHandle(false, EventResetMode.AutoReset, "BoxBox.Quit");
             bool first; Mutex one = new Mutex(true, "BoxBox.Host", out first);
-            if (!first) { if (mode == "--quit") leave.Set(); else if (mode != "--tray") show.Set(); return 0; }
+            if (!first) { if (mode.StartsWith("--page=")) { Send_(mode.Substring(7)); return 0; } if (mode == "--quit") leave.Set(); else if (mode != "--tray") show.Set(); return 0; }
             if (mode == "--quit") return 0;
             Application.EnableVisualStyles(); SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             Before.Quit(); Before.Adopt(Path.GetDirectoryName(Install.Self)); Install.Keep(Install.Self);

@@ -598,6 +598,11 @@ namespace BoxBox
             b.Tests.Add(Imagined("gta-vi", "GTA VI", null, "2026-12-25 16:40:00", 23.1, true, 4)); b.Tests.Add(Imagined("gta-vi", "GTA VI", null, "2026-12-25 16:22:00", 25.4, true, 8)); b.Tests.Add(Imagined("battlefield-6", "Battlefield 6", "Online", "2026-12-24 21:05:00", 12.4, false, 3)); Learner.Notes n = new Learner.Notes(); for (int i = 0; i < 12; i++) n.Pairs.Add(.04 + i % 3 * .01); Learner.Judge(n); b.Learned["gta-vi"] = n; b.Forecast = new Forecast.State(); b.Forecast.Seconds = 7300; b.Forecast.Mine = 1.6; b.Forecast.Still = 1.9; b.Think(new DateTime(2026, 12, 25, 18, 0, 0)); return b;
         }
 
+        /// What appears with the right button on the icon of the taskbar. It is not worth stopping the window for.
+        static void Menu_(Application app)
+        {
+            try { System.Windows.Shell.JumpList l = new System.Windows.Shell.JumpList(); string exe = Assembly.GetExecutingAssembly().Location; foreach (string[] x in new string[][] { new string[] { "talk", Lang.T("Conversar") }, new string[] { "now", Lang.T("Ver o desempenho") }, new string[] { "controls", Lang.T("Controles e perfis") }, new string[] { "games", Lang.T("Abrir um jogo") }, new string[] { "tasks", Lang.T("Tarefas marcadas") } }) { System.Windows.Shell.JumpTask t = new System.Windows.Shell.JumpTask(); t.Title = x[1]; t.ApplicationPath = t.IconResourcePath = exe; t.Arguments = "--page=" + x[0]; l.JumpItems.Add(t); } System.Windows.Shell.JumpList.SetJumpList(app, l); l.Apply(); } catch (COMException) { } catch (InvalidOperationException) { } catch (UnauthorizedAccessException) { }
+        }
         public static int Run()
         {
             Link l; try { l = new Link("BoxBox", false); } catch (FileNotFoundException) { return 1; } // only the tray process opens the window
@@ -607,7 +612,7 @@ namespace BoxBox
             app.DispatcherUnhandledException += delegate(object o, DispatcherUnhandledExceptionEventArgs e) { if (e.Exception is COMException) { e.Handled = true; return; } try { File.WriteAllText(System.IO.Path.Combine(Folder, "erro-da-janela.txt"), DateTime.Now + "\r\n" + e.Exception); } catch (IOException) { } catch (UnauthorizedAccessException) { } if (failed) return; failed = true; e.Handled = true; app.ShutdownMode = ShutdownMode.OnExplicitShutdown; try { if (ui != null) ui.Window.Hide(); Window oops = Oops(e.Exception.GetType().Name + ": " + e.Exception.Message, delegate { System.Diagnostics.Process.Start(System.Reflection.Assembly.GetExecutingAssembly().Location); }); oops.Closed += delegate { app.Shutdown(); }; oops.Show(); } catch (Exception) { app.Shutdown(); } };
             ui = new Ui(l, false, null); app.ShutdownMode = ShutdownMode.OnMainWindowClose; app.MainWindow = ui.Window;
             host.EnableRaisingEvents = true; host.Exited += delegate { app.Dispatcher.BeginInvoke(new Action(app.Shutdown)); };
-            ui.Window.Show(); ui.Window.Activate(); app.Run(); return 0;
+            Menu_(app); ui.Window.Show(); ui.Window.Activate(); app.Run(); return 0;
         }
     }
 }
