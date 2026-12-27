@@ -4080,3 +4080,8 @@ Ganho, risco e volta	Gain, risk and undo
 Quedas nos últimos 30 dias	Failures in the last 30 days
 Com um jogo aberto, sempre Desempenho	With a game open, always Performance
 O modo do próprio Windows	The mode of Windows itself
+Pagar um café?	Buy a coffee?
+O Box Box é grátis e continua grátis, com ou sem café. O pagamento é na página do Buy Me a Coffee.	Box Box is free and stays free, with or without coffee. You pay on the Buy Me a Coffee page.
+Abrir no navegador	Open in the browser
+Abrir aqui	Open here
+Em uma janela pequena, sem abas	In a small window, without tabs

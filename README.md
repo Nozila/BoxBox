@@ -72,6 +72,8 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
 ### Controla o computador em um lugar só
 
+![Desempenho: temperatura do processador em um medidor, e energia e ventoinhas escolhidas em blocos](docs/telas/desempenho.png)
+
 - **Perfis.** Energia, ventoinhas, placa, overlay e luz juntos, com um atalho para cada perfil e troca sozinha ao sair da tomada. O que aparece depende do computador.
 - **Tela e som.** Brilho, taxa de atualização, tom mais quente à noite, volume, Wi-Fi e Bluetooth.
 - **Suas teclas.** Escolha uma tecla e o que ela pede, como "abre o Discord, volume em 20".
@@ -118,7 +120,9 @@ Escreva como você fala: "gastei 40 no iFood", "põe café na lista", "dentista 
 Seis vozes naturais que rodam na sua placa, sem internet e sem conta. Precisam de cerca de 3,6 GB livres de memória de vídeo. Com um jogo aberto, quem fala é a voz do Windows, e a placa fica com o jogo.
 
 <details>
-<summary><b>Mais telas: tema claro e uso da IA</b></summary>
+<summary><b>Mais telas: controles, tema claro e uso da IA</b></summary>
+
+![Controles: perfis com atalho, tela, som e teclas que fazem pedidos](docs/telas/controles.png)
 
 ![Tela Ao vivo no tema claro](docs/telas/claro.png)
 

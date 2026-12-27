@@ -41,6 +41,8 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 
 ![Advice: what was measured, the gain, the risk and how to undo it](docs/telas/en/conselhos.png)
 
+![Performance: the processor temperature on a gauge, with power and fans picked from tiles](docs/telas/en/desempenho.png)
+
 - **Profiles and keys.** Power, fans, graphics card, overlay and light together, with a shortcut for each one, plus brightness, refresh rate, volume and keys that run your requests.
 - **Comes along on your phone.** Conversation, performance, controls and your day, with hands-free voice, through an end-to-end encrypted network of your own or Tailscale.
 - **WhatsApp (experimental), Telegram, Discord, Slack, Teams, Matrix, Mattermost and Zulip** take requests and send notices.

@@ -391,7 +391,8 @@
     </Grid></Grid>
 
     <Grid VerticalAlignment="Top" Height="84"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="24,0,0,0" IsHitTestVisible="False" Focusable="False"><c:Face x:Name="Badge" Width="30" Height="30"/><TextBlock Text="Box Box" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="16" FontWeight="SemiBold" Margin="9,0,0,1" VerticalAlignment="Center"/></StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="24,0,0,0"><c:Face x:Name="Badge" Width="30" Height="30" IsHitTestVisible="False" Focusable="False"/><TextBlock Text="Box Box" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="16" FontWeight="SemiBold" Margin="9,0,0,1" VerticalAlignment="Center" IsHitTestVisible="False"/>
+        <Button x:Name="Cup" Style="{StaticResource Row}" Padding="7,6,7,7" Margin="5,1,0,0" Opacity=".55" VerticalAlignment="Center" ToolTip="Pagar um café" AutomationProperties.Name="Pagar um café"><TextBlock Text="&#xEC32;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"/></Button></StackPanel>
       <c:Glass x:Name="Bar" Grid.Column="1" Radius="25" Padding="6" Dense="0" VerticalAlignment="Center"><Grid>
         <Border x:Name="Slide" HorizontalAlignment="Left" Width="0" CornerRadius="19" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"><Border.RenderTransform><TranslateTransform x:Name="SlideAt"/></Border.RenderTransform></Border>
         <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" Padding="0" ItemContainerStyle="{StaticResource Tab}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Seções"><ListBox.Template><ControlTemplate TargetType="ListBox"><StackPanel Orientation="Horizontal" IsItemsHost="True"/></ControlTemplate></ListBox.Template>
@@ -405,7 +406,7 @@
       </StackPanel>
     </Grid>
     <ListBox x:Name="Sub" ItemContainerStyle="{StaticResource Under}" Background="Transparent" BorderThickness="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,75,0,0" Visibility="Collapsed" AutomationProperties.Name="Páginas desta seção"><ListBox.Template><ControlTemplate TargetType="ListBox"><c:Rail Orientation="Horizontal" IsItemsHost="True" Ink="{DynamicResource Accent}" Line="3" Inset="14"/></ControlTemplate></ListBox.Template></ListBox>
-    <Grid x:Name="LegendAt" Visibility="Collapsed"/>
+    <Grid x:Name="LegendAt" Visibility="Collapsed"/><Grid x:Name="CoffeeAt" Visibility="Collapsed"/>
     <Border Style="{StaticResource Card}" x:Name="Notice" VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="680" Padding="18,12" Margin="40,0,40,24" Visibility="Collapsed"><Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="8" Direction="270" Opacity=".35"/></Border.Effect><TextBlock x:Name="NoticeText" TextWrapping="Wrap"/></Border>
   </Grid>
 </Window>
