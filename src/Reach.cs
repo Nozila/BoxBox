@@ -130,7 +130,7 @@ namespace BoxBox
         /// The bottom of the bar. 1: one mark for each step; 2: how long there still is to answer; 0: nothing.
         void Bead(int kind)
         {
-            TranslateTransform move = new TranslateTransform(); bead.RenderTransform = move; bead.BeginAnimation(FrameworkElement.WidthProperty, null); track.Visibility = kind == 0 ? Visibility.Collapsed : Visibility.Visible; if (kind == 0) return; track.Child = kind == 1 ? (UIElement)trail : bead; if (kind == 1) return; double all = body.Width - 44; { bead.Width = folder == null ? all * .7 : all; if (folder == null) return; DoubleAnimation a = new DoubleAnimation(all, 0, TimeSpan.FromSeconds(90)); Timeline.SetDesiredFrameRate(a, 4); bead.BeginAnimation(FrameworkElement.WidthProperty, a); }
+            TranslateTransform move = new TranslateTransform(); bead.RenderTransform = move; bead.BeginAnimation(FrameworkElement.WidthProperty, null); track.Visibility = kind == 0 ? Visibility.Collapsed : Visibility.Visible; if (kind == 0) return; track.Child = kind == 1 ? (UIElement)trail : bead; track.Margin = new Thickness(22, 0, 22, kind == 1 ? 6 : 0); bead.Background = B(Tone_(), 1); if (kind == 1) return; double all = body.Width - 44; { bead.Width = folder == null ? all * .7 : all; if (folder == null) return; DoubleAnimation a = new DoubleAnimation(all, 0, TimeSpan.FromSeconds(90)); Timeline.SetDesiredFrameRate(a, 4); bead.BeginAnimation(FrameworkElement.WidthProperty, a); }
         }
 
         // ---- speaking to the bar

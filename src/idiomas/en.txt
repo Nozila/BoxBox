@@ -4144,3 +4144,5 @@ O tempo todo, com ruído	All the time, with noise
 Gasta menos energia	Uses less energy
 O Windows dosa sozinho	Windows balances it
 Mais força, gasta mais	More power, uses more
+: ligado.	: on.
+: desligado.	: off.

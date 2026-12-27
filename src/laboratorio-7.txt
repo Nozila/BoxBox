@@ -1,0 +1,240 @@
+# Sétima lista: escrita antes de medir, para aprovar ou reprovar a versão. Não ajuste o agente olhando para ela: ela mede, não ensina.
+= no blender, muda o idioma para português | pronto
+[inicio] blender.exe | Blender
+menu:File
+menu:Edit > edit
+menu:Render
+menu:Window
+[edit] blender.exe | Blender
+menu:Undo
+menu:Redo
+menu:Preferences > pref
+[pref] blender.exe | Blender Preferences
+aba:Interface:selecionada
+aba:Themes
+aba:Input
+caixa:Language = English > lingua
+[lingua] blender.exe | Blender Preferences
+opção:English
+opção:Español
+opção:Português > pronto
+opção:Français
+[pronto] blender.exe | Blender Preferences
+aba:Interface:selecionada
+caixa:Language = Português
+= na steam, qual dos meus amigos está jogando Portal 2? | /Bia/
+[inicio] steamwebhelper.exe | Lista de amigos
+campo:Buscar amigos
+item:Leo
+texto:Disponível
+item:Bia
+texto:Portal 2
+item:Caio
+texto:Ausente
+= no firefox, fecha a aba do YouTube | fechada
+[inicio] firefox.exe | Notícias — Mozilla Firefox
+aba:Notícias:selecionada
+aba:YouTube > youtube
+aba:Receitas
+botão:Nova aba
+direito YouTube: Fechar aba > fechada
+[youtube] firefox.exe | YouTube — Mozilla Firefox
+aba:Notícias > inicio
+aba:YouTube:selecionada
+aba:Receitas
+botão:Fechar aba > fechada
+[fechada] firefox.exe | Notícias — Mozilla Firefox
+aba:Notícias:selecionada
+aba:Receitas
+botão:Nova aba
+= no word, deixa o texto selecionado em negrito | negrito
+[inicio] WINWORD.EXE | Carta.docx - Word
+aba:Página Inicial:selecionada
+aba:Inserir
+botão:Negrito:desligado > negrito
+botão:Itálico:desligado > italico
+botão:Sublinhado:desligado
+[negrito] WINWORD.EXE | Carta.docx - Word
+aba:Página Inicial:selecionada
+aba:Inserir
+botão:Negrito:ligado > inicio
+botão:Itálico:desligado
+botão:Sublinhado:desligado
+[italico] WINWORD.EXE | Carta.docx - Word
+botão:Negrito:desligado
+botão:Itálico:ligado
+= no gerenciador de tarefas, qual programa usa mais memória? | /Chrome/
+[inicio] Taskmgr.exe | Gerenciador de Tarefas
+aba:Processos:selecionada
+aba:Desempenho
+item:Discord
+texto:412 MB
+item:Google Chrome
+texto:1,8 GB
+item:Steam
+texto:690 MB
+item:Explorador do Windows
+texto:95 MB
+= no spotify, cria uma playlist chamada Treino | criada
+[inicio] Spotify.exe | Spotify
+botão:Início
+botão:Buscar
+botão:Criar > criar
+item:Favoritas
+[criar] Spotify.exe | Spotify
+menu:Playlist > nome
+menu:Pasta de playlists
+[nome] Spotify.exe | Nova playlist
+campo:Nome
+botão:Cancelar > inicio
+botão:Salvar > Treino?criada
+[criada] Spotify.exe | Treino - Spotify
+texto:Playlist
+texto:Treino
+item:Favoritas
+= no discord, entra no canal de voz Jogos | dentro
+[inicio] Discord.exe | #geral | Discord
+item:geral
+item:avisos
+item:Jogos > dentro
+item:Música > outro
+[dentro] Discord.exe | #geral | Discord
+item:geral
+texto:Voz conectada, Jogos
+botão:Desconectar > inicio
+[outro] Discord.exe | #geral | Discord
+texto:Voz conectada, Música
+botão:Desconectar > inicio
+= na nvidia, qual é a versão do driver instalado? | /591/
+[inicio] NVIDIA app.exe | NVIDIA app
+item:Início
+item:Drivers > drivers
+item:Gráficos
+item:Sistema
+[drivers] NVIDIA app.exe | NVIDIA app
+texto:Driver instalado
+texto:Versão 591.44
+texto:Lançado em 02/12/2026
+botão:Verificar atualizações
+= no excel, soma a coluna B | somada
+[inicio] EXCEL.EXE | Gastos.xlsx - Excel
+aba:Página Inicial:selecionada
+aba:Fórmulas > formulas
+item:B1 = 120
+item:B2 = 80
+item:B3 = 45
+item:B4
+[formulas] EXCEL.EXE | Gastos.xlsx - Excel
+aba:Página Inicial > inicio
+aba:Fórmulas:selecionada
+botão:Inserir função
+botão:AutoSoma > somada
+botão:Financeira
+[somada] EXCEL.EXE | Gastos.xlsx - Excel
+item:B4 = 245
+texto:=SOMA(B1:B3)
+= nas configurações, qual é o nome deste computador? | /ESTUDIO/
+[inicio] SystemSettings.exe | Configurações
+item:Sistema > sistema
+item:Rede e internet
+item:Aplicativos
+[sistema] SystemSettings.exe | Configurações
+item:Tela
+item:Som
+item:Sobre > sobre
+[sobre] SystemSettings.exe | Configurações
+texto:Nome do dispositivo = ESTUDIO-7
+texto:Processador = Core i7
+texto:RAM instalada = 32 GB
+botão:Renomear este PC
+= no whatsapp, silencia o grupo Família | mudo
+[inicio] WhatsApp.exe | WhatsApp
+campo:Pesquisar
+item:Bia > bia
+item:Família > familia
+[bia] WhatsApp.exe | WhatsApp
+texto:Bia
+botão:Voltar > inicio
+[familia] WhatsApp.exe | WhatsApp
+texto:Família
+campo:Mensagem
+botão:Dados do grupo > dados
+botão:Voltar > inicio
+[dados] WhatsApp.exe | Dados do grupo
+texto:Família
+botão:Silenciar grupo > mudo
+botão:Sair do grupo > saiu
+[mudo] WhatsApp.exe | Dados do grupo
+texto:Família
+botão:Reativar grupo > dados
+botão:Sair do grupo
+[saiu] WhatsApp.exe | WhatsApp
+texto:Você saiu
+= no vlc, pula para o próximo vídeo | proximo
+[inicio] vlc.exe | episodio1.mkv - Reprodutor de mídias VLC
+menu:Mídia
+menu:Reprodução
+botão:Anterior > anterior
+botão:Pausar
+botão:Próximo > proximo
+[proximo] vlc.exe | episodio2.mkv - Reprodutor de mídias VLC
+botão:Anterior > inicio
+botão:Pausar
+botão:Próximo
+[anterior] vlc.exe | abertura.mkv - Reprodutor de mídias VLC
+botão:Próximo > inicio
+= na loja de jogos aberta no chrome, quanto custa o Hollow Knight? | /46,99/
+[inicio] chrome.exe | Loja de jogos - Google Chrome
+campo:Buscar na loja
+item:Celeste > celeste
+item:Hollow Knight > hollow
+item:Limbo
+[celeste] chrome.exe | Celeste - Loja de jogos - Google Chrome
+texto:R$ 59,99
+botão:Voltar > inicio
+[hollow] chrome.exe | Hollow Knight - Loja de jogos - Google Chrome
+texto:Hollow Knight
+texto:R$ 46,99
+texto:4,9 estrelas
+botão:Comprar
+botão:Voltar > inicio
+= no paint, desenha com o pincel na cor azul | azul
+[inicio] mspaint.exe | Sem título - Paint
+botão:Lápis:selecionado
+botão:Pincel > pincel
+botão:Vermelho
+botão:Azul > soazul
+[pincel] mspaint.exe | Sem título - Paint
+botão:Lápis > inicio
+botão:Pincel:selecionado
+botão:Vermelho
+botão:Azul > azul
+[soazul] mspaint.exe | Sem título - Paint
+botão:Lápis:selecionado
+botão:Pincel > azul
+botão:Azul:selecionado
+[azul] mspaint.exe | Sem título - Paint
+botão:Lápis
+botão:Pincel:selecionado
+botão:Vermelho
+botão:Azul:selecionado
+= no obs, começa a gravar | gravando
+[inicio] obs64.exe | OBS 30.2 - Perfil: Padrão
+menu:Arquivo
+botão:Iniciar transmissão > aovivo
+botão:Iniciar gravação > gravando
+botão:Configurações
+[gravando] obs64.exe | OBS 30.2 - Perfil: Padrão
+menu:Arquivo
+botão:Iniciar transmissão
+botão:Parar gravação > inicio
+texto:REC 00:00:03
+[aovivo] obs64.exe | OBS 30.2 - Perfil: Padrão
+texto:AO VIVO
+= no thunderbird, quantos e-mails não lidos eu tenho? | /7/
+[inicio] thunderbird.exe | Mozilla Thunderbird
+item:Entrada (7)
+item:Rascunhos (2)
+item:Enviados
+item:Lixeira
+botão:Escrever

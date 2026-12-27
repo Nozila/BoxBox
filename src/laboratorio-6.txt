@@ -1,0 +1,143 @@
+# Sexta lista: também escrita antes de medir. Não ajuste o agente olhando para ela: ela mede, não ensina.
+= no paint, vira a imagem de cabeça para baixo | virada
+[inicio] mspaint.exe | gato.png - Paint
+menu:Arquivo
+botão:Selecionar
+botão:Redimensionar
+botão:Girar > girar
+[girar] mspaint.exe | gato.png - Paint
+menu:Girar 90° à direita > lado
+menu:Girar 180° > virada
+menu:Inverter horizontalmente > espelho
+[lado] mspaint.exe | gato.png - Paint
+texto:Imagem girada 90°
+[virada] mspaint.exe | gato.png - Paint
+texto:Imagem girada 180°
+[espelho] mspaint.exe | gato.png - Paint
+texto:Imagem invertida
+= na ubisoft, qual o tamanho do Rayman? | /4,7/
+[inicio] upc.exe | Ubisoft Connect
+aba:Início
+aba:Jogos > jogos
+[jogos] upc.exe | Ubisoft Connect
+item:Rayman Legends > rayman
+item:Trackmania
+[rayman] upc.exe | Rayman Legends
+botão:Jogar
+aba:Visão geral
+aba:Propriedades > prop
+[prop] upc.exe | Rayman Legends - Propriedades
+texto:Idioma: Português
+texto:Tamanho no disco: 4,7 GB
+botão:Desinstalar
+= liga o modo avião nas configurações | ligado
+[inicio] SystemSettings.exe | Configurações
+item:Sistema
+item:Bluetooth e dispositivos
+item:Rede e internet > rede
+item:Personalização
+[rede] SystemSettings.exe | Configurações
+item:Wi-Fi
+item:VPN
+caixa:Modo avião:desligado > ligado
+[ligado] SystemSettings.exe | Configurações
+item:Wi-Fi
+item:VPN
+caixa:Modo avião:ligado
+= no steam, qual jogo da lista eu joguei mais horas? | /Celeste/
+[inicio] steamwebhelper.exe | Steam - Biblioteca
+item:Hades
+texto:58 horas
+item:Celeste
+texto:131 horas
+item:Limbo
+texto:6 horas
+item:Portal 2
+texto:22 horas
+= no telegram, manda "chego já" para a Ana | enviada
+[inicio] Telegram.exe | Telegram
+campo:Pesquisar
+item:Bruna > outra
+item:Ana > ana
+[outra] Telegram.exe | Bruna
+texto:Bruna
+campo:Mensagem
+botão:Voltar > inicio
+[ana] Telegram.exe | Ana
+texto:Ana
+campo:Mensagem
+botão:Enviar > chego já?enviada
+botão:Voltar > inicio
+[enviada] Telegram.exe | Ana
+texto:Ana
+texto:chego já
+texto:Enviada agora
+campo:Mensagem
+= no explorador de arquivos, renomeia o arquivo nota.txt para contas.txt | renomeado
+[inicio] explorer.exe | Documentos
+item:foto.jpg
+item:nota.txt
+item:planilha.xlsx
+direito nota.txt: Renomear > nome
+[nome] explorer.exe | Documentos
+campo:Nome do arquivo
+tecla enter: contas.txt?renomeado
+[renomeado] explorer.exe | Documentos
+item:foto.jpg
+item:contas.txt
+item:planilha.xlsx
+= no zoom, desliga meu microfone | mudo
+[inicio] Zoom.exe | Reunião Zoom
+botão:Desativar som > mudo
+botão:Parar vídeo > escuro
+botão:Participantes
+botão:Sair
+[mudo] Zoom.exe | Reunião Zoom
+botão:Ativar som > inicio
+botão:Parar vídeo
+botão:Participantes
+botão:Sair
+[escuro] Zoom.exe | Reunião Zoom
+botão:Desativar som
+botão:Iniciar vídeo > inicio
+= no calendário, que horas é a consulta de sexta? | /16:30/
+[inicio] olk.exe | Calendário
+botão:Novo evento
+item:quinta, Almoço com Rafa
+item:sexta, Consulta > consulta
+item:sábado, Aniversário da Bia
+[consulta] olk.exe | Consulta
+texto:sexta-feira
+texto:16:30 às 17:00
+texto:Clínica Central
+botão:Fechar > inicio
+= no google fotos, qual álbum tem menos fotos? | /Praia/
+[inicio] chrome.exe | Álbuns - Google Fotos - Google Chrome
+campo:Pesquisar
+item:Família
+texto:412 itens
+item:Praia
+texto:38 itens
+item:Trabalho
+texto:97 itens
+= no discord, coloca meu status como ausente | ausente
+[inicio] Discord.exe | Amigos - Discord
+item:Leo
+botão:Configurações de usuário > config
+botão:Definir status > status
+[status] Discord.exe | Amigos - Discord
+menu:Disponível > inicio
+menu:Ausente > ausente
+menu:Não perturbar > ocupado
+menu:Invisível > invisivel
+[ausente] Discord.exe | Amigos - Discord
+item:Leo
+texto:Marina, Ausente
+botão:Definir status
+[ocupado] Discord.exe | Amigos - Discord
+texto:Marina, Não perturbar
+[invisivel] Discord.exe | Amigos - Discord
+texto:Marina, Invisível
+[config] Discord.exe | Configurações
+item:Minha conta
+botão:Fechar > inicio

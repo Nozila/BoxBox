@@ -33,7 +33,7 @@ item:gato.mp4
 mouse aniversario.mp4: Duração 04:12
 mouse praia.mp4: Duração 18:37
 mouse gato.mp4: Duração 00:41
-= na epic games, desinstala o jogo Fortnite | confirma
+= na epic games, desinstala o jogo Fortnite | feito
 [inicio] EpicGamesLauncher.exe | Epic Games Launcher
 botão:Loja
 botão:Biblioteca > biblioteca
@@ -45,4 +45,8 @@ direito Fortnite: Desinstalar > confirma
 [confirma] EpicGamesLauncher.exe | Desinstalar Fortnite
 texto:Desinstalar Fortnite?
 botão:Cancelar > biblioteca
-botão:Desinstalar
+botão:Desinstalar > feito
+[feito] EpicGamesLauncher.exe | Epic Games Launcher - Biblioteca
+item:Alan Wake 2
+item:Rocket League
+texto:Fortnite foi desinstalado

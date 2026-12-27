@@ -1,0 +1,31 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace BoxBox
+{
+    /// The recognition of speech knows the words of one language, and programs have names from another: "abre a Steam" is heard as "abre o time". Right after a verb that opens, what was heard is compared by its sound with what is installed here. Nothing else in the sentence is touched.
+    internal static class Sound
+    {
+        /// How a name sounds to who writes in Portuguese.
+        internal static string Key(string name)
+        {
+            string s = Regex.Replace(Talk.Plain(name), "[^a-z0-9]", ""); foreach (string[] r in new string[][] { new string[] { "ph", "f" }, new string[] { "lh", "l" }, new string[] { "nh", "n" }, new string[] { "sh|ch", "x" }, new string[] { "th", "t" }, new string[] { "ea|ee|y", "i" }, new string[] { "oo|ou|w", "u" }, new string[] { "ck|qu|q|c", "k" }, new string[] { "z", "s" }, new string[] { "^[ei]s(?=[ptk])", "s" }, new string[] { "h", "" }, new string[] { "n$", "m" } }) s = Regex.Replace(s, r[0], r[1]); s = Regex.Replace(s, @"(.)\1", "$1"); return s.Length > 3 ? Regex.Replace(s, "[aeiou]$", "") : s;
+        }
+        static double Cost(char a, char b) { const string v = "aeiou"; if (a == b) return 0; if (v.IndexOf(a) >= 0 && v.IndexOf(b) >= 0 || "lr".IndexOf(a) >= 0 && "lr".IndexOf(b) >= 0 || "mn".IndexOf(a) >= 0 && "mn".IndexOf(b) >= 0 || "dt".IndexOf(a) >= 0 && "dt".IndexOf(b) >= 0 || "bp".IndexOf(a) >= 0 && "bp".IndexOf(b) >= 0 || "gk".IndexOf(a) >= 0 && "gk".IndexOf(b) >= 0) return .5; return 1; }
+        /// From 0, nothing alike, to 1, the same sound.
+        internal static double Alike(string a, string b)
+        {
+            if (a.Length < 3 || b.Length < 3) return a == b ? 1 : 0; double[,] d = new double[a.Length + 1, b.Length + 1]; for (int i = 0; i <= a.Length; i++) d[i, 0] = i; for (int j = 0; j <= b.Length; j++) d[0, j] = j; for (int i = 1; i <= a.Length; i++) for (int j = 1; j <= b.Length; j++) d[i, j] = Math.Min(Math.Min(d[i - 1, j], d[i, j - 1]) + 1, d[i - 1, j - 1] + Cost(a[i - 1], b[j - 1])); return 1 - d[a.Length, b.Length] / Math.Max(a.Length, b.Length);
+        }
+        static readonly HashSet<string> Common = new HashSet<string> { "google", "microsoft", "windows", "launcher", "games", "studio", "client", "center", "desktop", "player", "media", "tools", "settings", "control", "update", "helper", "app" };
+        static readonly Regex Opens = new Regex(@"\b(abre|abra|abrir|abri|open)\s+((?:o|a|os|as|meu|minha|the|my)\s+)?(.+)$", RegexOptions.IgnoreCase);
+        internal static string Mend(string said)
+        {
+            if (string.IsNullOrEmpty(said)) return said; string s = Regex.Replace(said, @"^((?:box box,?\s+)?)obra(?=\s)", "$1abre", RegexOptions.IgnoreCase); s = Regex.Replace(s, @"\babri(?=\s+(?:o|a|os|as|meu|minha)\s)", "abre", RegexOptions.IgnoreCase); Match m = Opens.Match(s); if (!m.Success) return s; string[] w = m.Groups[3].Value.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); int most = 0; while (most < w.Length && most < 3 && (most == 0 || !Regex.IsMatch(Talk.Plain(w[most]), "^(?:e|depois|entao|ai|and|then|(?:" + Reflex.More + "))$"))) most++;
+            for (int n = 1; n <= most; n++) { string name = string.Join(" ", w, 0, n); if (Apps.Find(name) != null || Reflex.Plan("abre " + name) != null) return s; } string best = null; double top = 0; int took = 0; bool tie = false;
+            for (int n = 1; n <= most; n++) { string heard = Key(string.Join("", w, 0, n)); if (heard.Length < 3) continue; foreach (string[] a in Apps.All) { List<string> names = new List<string> { a[0] }; foreach (string p in Talk.Words(Talk.Plain(a[0]))) if (p.Length > 4 && !Common.Contains(p)) names.Add(p); foreach (string x in names) { string k = Key(x); double v = Alike(heard, k); if (v < (Math.Min(heard.Length, k.Length) < 6 ? .75 : .7) || v < top) continue; if (v == top && best != null && Key(best) != Key(a[0])) { tie = true; continue; } tie = false; top = v; best = a[0]; took = n; } } }
+            return best == null || tie ? s : s.Substring(0, m.Groups[3].Index) + best + (took < w.Length ? " " + string.Join(" ", w, took, w.Length - took) : "");
+        }
+    }
+}
