@@ -24,7 +24,7 @@ namespace BoxBox
         /// far: how much of the width has words over the art, 0..1.
         public static void Load(string picture, bool dark, double far = .47)
         {
-            string key = Wear.Id + "|" + picture + "|" + dark + "|" + (picture == null ? 0 : far); if (key == shown) return; shown = key; night = dark; Skin skin = Wear.For(dark); double br = Part(skin.Body, 16), bg = Part(skin.Body, 8), bb = Part(skin.Body, 0), wr = Part(skin.Glow1, 16), wg = Part(skin.Glow1, 8), wb = Part(skin.Glow1, 0), cr = Part(skin.Glow2, 16), cg = Part(skin.Glow2, 8), cb = Part(skin.Glow2, 0); byte[] p = new byte[W * H * 4], a = null; int w = 0, h = 0;
+            string key = Wear.Id + "|" + picture + "|" + dark + "|" + (picture == null ? 0 : far); if (key == shown) return; shown = key; night = dark; Skin skin = Wear.For(dark); double br = Part(skin.Body, 16), bg = Part(skin.Body, 8), bb = Part(skin.Body, 0); byte[] p = new byte[W * H * 4], a = null; int w = 0, h = 0;
             if (picture != null) try
             {
                 BitmapSource b = Decode(picture, 0, Tall); if (b.PixelWidth < W) b = Decode(picture, W, 0); FormatConvertedBitmap c = new FormatConvertedBitmap(b, PixelFormats.Bgr32, null, 0); w = c.PixelWidth; h = c.PixelHeight; a = new byte[w * h * 4]; c.CopyPixels(a, w * 4, 0);
@@ -34,8 +34,7 @@ namespace BoxBox
             {
                 double r = br, g = bg, b = bb, u = (double)x / W, v = (double)y / H;
                 if (a != null) { if (y < Math.Min(h, Tall)) { int i = (y * w + Math.Min(w - 1, x + left)) * 4; double ar = a[i + 2] / 255.0, ag = a[i + 1] / 255.0, ab = a[i] / 255.0; Tone(ref ar, ref ag, ref ab, Math.Max(1 - Soft((u - far) / .25), .85 * (1 - Soft((y - 52) / 64.0))), dark); double k = 1 - Soft((y - Tall * .36) / (Tall * .64)); r += (ar - r) * k; g += (ag - g) * k; b += (ab - b) * k; } }
-                else { double warm = Math.Exp(-((u - .66) * (u - .66) * 10 + (v + .10) * (v + .10) * 26)) * (dark ? .26 : .75), cold = Math.Exp(-((u - 1.02) * (u - 1.02) * 12 + (v - .06) * (v - .06) * 16)) * (dark ? .34 : .75); r += (wr - r) * warm; g += (wg - g) * warm; b += (wb - b) * warm; r += (cr - r) * cold; g += (cg - g) * cold; b += (cb - b) * cold; }
-                { double low = Math.Exp(-((u - .10) * (u - .10) * 5 + (v - 1.04) * (v - 1.04) * 6)) * (dark ? .24 : .46), side = Math.Exp(-((u - .98) * (u - .98) * 5 + (v - .74) * (v - .74) * 5)) * (dark ? .52 : .62), far_ = Math.Exp(-((u + .02) * (u + .02) * 9 + (v - .40) * (v - .40) * 7)) * (dark ? .34 : .40); r += (wr - r) * low; g += (wg - g) * low; b += (wb - b) * low; r += (cr - r) * side; g += (cg - g) * side; b += (cb - b) * side; r += (cr - r) * far_; g += (cg - g) * far_; b += (cb - b) * far_; } /* a little light further down too: glass with nothing behind it is only a grey box */
+                else { double top = Math.Exp(-((u - .5) * (u - .5) * 3.2 + (v + .12) * (v + .12) * 7)) * (dark ? .075 : .75); r += (1 - r) * top; g += (1 - g) * top; b += (1 - b) * top; } /* one white light from above and nothing else: colour is kept for what means something, and for the art of a game */
                 double n = (grain.NextDouble() - .5) / 255; int o = (y * W + x) * 4; p[o] = Byte(b + n); p[o + 1] = Byte(g + n); p[o + 2] = Byte(r + n); // the grain hides the steps of a dark gradient
             }
             Far = Make(p, W, H); Blur(p, W, H, 12); Frost = Make(p, W, H); Frosted = new ImageBrush(Frost); Frosted.Freeze(); Plate = Clear ? Make(Sheet(p, W, H, dark), W, H) : null; if (Changed != null) Changed();
@@ -48,8 +47,8 @@ namespace BoxBox
         {
             byte[] p = (byte[])from.Clone(); Blur(p, w, h, 22); Random grain = new Random(11); for (int i = 0; i < p.Length; i += 4)
             {
-                double b = p[i] / 255.0, g = p[i + 1] / 255.0, r = p[i + 2] / 255.0; if (dark) { double m = .3 * r + .59 * g + .11 * b; r = Math.Max(0, m + (r - m) * 1.25) * .95 + .040; g = Math.Max(0, m + (g - m) * 1.25) * .95 + .040; b = Math.Max(0, m + (b - m) * 1.25) * .95 + .046; } else { r = r * .42 + .57; g = g * .42 + .57; b = b * .42 + .575; }
-                double l = .3 * r + .59 * g + .11 * b, to = dark ? l <= Knee ? l : Knee + (Most - Knee) * (1 - Math.Exp(-(l - Knee) / (Most - Knee))) : Math.Max(.93, l), k = to / Math.Max(.01, l), n = (grain.NextDouble() - .5) * (dark ? 5.0 : 3.4) / 255; p[i] = Byte(b * k + n); p[i + 1] = Byte(g * k + n); p[i + 2] = Byte(r * k + n);
+                double b = p[i] / 255.0, g = p[i + 1] / 255.0, r = p[i + 2] / 255.0; if (dark) { r = r * .92 + .042; g = g * .92 + .042; b = b * .92 + .044; } else { r = r * .42 + .57; g = g * .42 + .57; b = b * .42 + .575; }
+                double l = .3 * r + .59 * g + .11 * b, to = dark ? l <= Knee ? l : Knee + (Most - Knee) * (1 - Math.Exp(-(l - Knee) / (Most - Knee))) : Math.Max(.93, l), k = to / Math.Max(.01, l), n = (grain.NextDouble() - .5) * 1.0 / 255; p[i] = Byte(b * k + n); p[i + 1] = Byte(g * k + n); p[i + 2] = Byte(r * k + n);
             }
             return p;
         }
