@@ -36,9 +36,16 @@ jobs:
         run: (Get-FileHash .\Cerne.exe -Algorithm SHA256).Hash.ToLower() + '  Cerne.exe' | Out-File SHA256SUMS.txt -Encoding ascii
       - uses: actions/upload-artifact@v7
         with: { name: Cerne, path: "Cerne.exe\nSHA256SUMS.txt" }
+  leve:
+    strategy: { fail-fast: false, matrix: { sistema: [ubuntu-latest, macos-latest] } }
+    runs-on: ${{ matrix.sistema }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Testar o Box Box leve neste sistema
+        run: python3 leve/teste.py
   versao:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: compilar
+    needs: [compilar, leve]
     runs-on: ubuntu-latest
     permissions: { contents: write, id-token: write, attestations: write }
     steps:

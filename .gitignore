@@ -39,3 +39,4 @@ avisos.json
 consumo.json
 conexoes.dat
 canais.dat
+__pycache__/
