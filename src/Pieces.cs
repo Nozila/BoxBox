@@ -12,6 +12,9 @@ namespace BoxBox
     public static class Tile
     {
         public static readonly DependencyProperty GlyphProperty = DependencyProperty.RegisterAttached("Glyph", typeof(string), typeof(Tile), new PropertyMetadata(""));
+        /// One line under the name: what this choice does.
+        public static readonly DependencyProperty NoteProperty = DependencyProperty.RegisterAttached("Note", typeof(string), typeof(Tile), new PropertyMetadata(""));
+        public static string GetNote(DependencyObject o) { return (string)o.GetValue(NoteProperty); } public static void SetNote(DependencyObject o, string v) { o.SetValue(NoteProperty, v); }
         public static string GetGlyph(DependencyObject o) { return (string)o.GetValue(GlyphProperty); } public static void SetGlyph(DependencyObject o, string v) { o.SetValue(GlyphProperty, v); }
     }
 
@@ -129,7 +132,7 @@ namespace BoxBox
         }
 
         /// A choice among a few things, each one a block with its drawing.
-        ListBox Blocks_(string[] names, string[] glyphs, Func<int> now, Action<int> set) { Action<bool> done = after; ListBox l = new ListBox(); l.Style = (Style)Window.Resources["Tiles"]; for (int i = 0; i < names.Length; i++) { ListBoxItem x = new ListBoxItem(); x.Content = names[i]; BoxBox.Tile.SetGlyph(x, glyphs[i]); l.Items.Add(x); } rows.Add(delegate { l.SelectedIndex = now(); }); l.SelectionChanged += delegate { if (loading || l.SelectedIndex < 0) return; set(l.SelectedIndex); done(true); }; return l; }
+        ListBox Blocks_(string[] names, string[] notes, string[] glyphs, Func<int> now, Action<int> set) { Action<bool> done = after; ListBox l = new ListBox(); l.Style = (Style)Window.Resources["Tiles"]; for (int i = 0; i < names.Length; i++) { ListBoxItem x = new ListBoxItem(); x.Content = names[i]; BoxBox.Tile.SetGlyph(x, glyphs[i]); BoxBox.Tile.SetNote(x, notes[i]); AutomationProperties.SetName(x, names[i]); AutomationProperties.SetHelpText(x, notes[i]); l.Items.Add(x); } rows.Add(delegate { l.SelectedIndex = now(); }); l.SelectionChanged += delegate { if (loading || l.SelectedIndex < 0) return; set(l.SelectedIndex); done(true); }; return l; }
 
         /// Ready answers under a field: one touch instead of typing.
         WrapPanel Ideas_(Action<string> use, params string[] all) { WrapPanel w = new WrapPanel(); w.Margin = new Thickness(0, 2, 0, 6); foreach (string x in all) { string t = x; w.Children.Add(Chip(t, delegate { use(t); })); } return w; }

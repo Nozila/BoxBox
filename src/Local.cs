@@ -233,7 +233,7 @@ namespace BoxBox
         }
         public static int Run(string folder, string model)
         {
-            string lab = Environment.GetEnvironmentVariable("BOXBOX_TESTE_CANAL"); if (lab != null && lab.StartsWith("BoxBox.Teste.", StringComparison.Ordinal)) { Channel = lab; Gguf.Fake = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"); } /* opened by a test, so that it never touches the one the user has open */ Thinker.Look(folder); if (model == Mouth.Id) return Mouth.Serve(folder); Gguf g = Gguf.Get(model); return Own.Run(model, g == null || !Here ? null : new Func<int, string>(delegate(int port) { return Arguments(g, port); }), delegate { return Thinker.Now.InGame; }, Lang.T("Esse modelo não está mais aqui. Baixe de novo em Ajustes, Voz e IA."));
+            string lab = Environment.GetEnvironmentVariable("BOXBOX_TESTE_CANAL"); if (lab != null && lab.StartsWith("BoxBox.Teste.", StringComparison.Ordinal)) { Channel = lab; Gguf.Fake = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"); Mouth.Channel = lab + ".Voz"; string mouth = Environment.GetEnvironmentVariable("BOXBOX_TESTE_VOZ"); if (mouth != null) Parcel.Home = Mouth.Pack.where = mouth; } /* opened by a test, so that it never touches the one the user has open */ Thinker.Look(folder); if (model == Mouth.Id) return Mouth.Serve(folder); Gguf g = Gguf.Get(model); return Own.Run(model, g == null || !Here ? null : new Func<int, string>(delegate(int port) { return Arguments(g, port); }), delegate { return Thinker.Now.InGame; }, Lang.T("Esse modelo não está mais aqui. Baixe de novo em Ajustes, Voz e IA."));
         }
         internal static string Why(int code, string log)
         {

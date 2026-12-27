@@ -22,7 +22,7 @@ namespace BoxBox
         public const int Styles = 0x80000 | 0x80 | 0x8000000 | 0x8 | 0x20; // layered, no taskbar button, never takes the focus, on top, clicks go through
         readonly SynchronizationContext ui; readonly Action next, test, hide; readonly object gate = new object(); Config config; Stats stats; int game; bool visible, disposed; readonly Grip grip = new Grip(); int heldX = -1, heldY, wasX, wasY; Rectangle last, room; public Action<int, int> Placed;
         public bool Visible { get { return visible; } }
-        public Overlay(Action onNext, Action onTest, Action onHide) { ui = SynchronizationContext.Current; next = onNext; test = onTest; hide = onHide; CreateParams p = new CreateParams(); p.Caption = Lang.T("Box Box sobre o jogo"); p.Style = unchecked((int)0x80000000); p.ExStyle = Styles; CreateHandle(p); grip.Moved = Carry; }
+        public Overlay(Action onNext, Action onTest, Action onHide) { ui = SynchronizationContext.Current; next = onNext; test = onTest; hide = onHide; CreateParams p = new CreateParams(); p.Caption = Lang.T("Box Box sobre o jogo"); p.Style = unchecked((int)0x80000000); p.ExStyle = Styles; CreateHandle(p); grip.Moved = Carry; slide.Interval = 30; slide.Tick += delegate { Slide_(); }; }
         /// Follows the hand at once, without drawing the panel again. The new place is kept when it is let go.
         void Carry(int x, int y, bool done) { Config c; lock (gate) c = config; if (c == null) return; if (heldX < 0) { wasX = c.Hud.X; wasY = c.Hud.Y; } heldX = x; heldY = y; int gap = (int)(c.Hud.Edge * scale); last.Location = new Point(room.X + gap + (room.Width - 2 * gap - last.Width) * x / 100, room.Y + gap + (room.Height - 2 * gap - last.Height) * y / 100); SetWindowPos(Handle, new IntPtr(-1), last.X, last.Y, 0, 0, 0x11); grip.Carried(last.Location); if (done && Placed != null) Placed(x, y); }
         float scale = 1;
@@ -43,14 +43,22 @@ namespace BoxBox
             if (!on) { if (visible) { visible = false; ShowWindow(Handle, 0); } grip.Stop(); heldX = -1; return; } if (grip.Holding) return; if (visible && !fresh) return; string now = c.Overlay + "," + s.Test + s.Say + s.Spoken; if (visible && s.Test == 0 && now == dress && c.Hud.Every > 1 && unchecked(Environment.TickCount - drawn) < c.Hud.Every * 1000 - 300) return; dress = now; drawn = Environment.TickCount;
             Rectangle screen = Screen.FromHandle(w).Bounds, area = Rectangle.Intersect(screen, Rectangle.FromLTRB(b.L, b.T, b.R, b.B)); if (area.Width < 300 || area.Height < 200) return; float k = Math.Max(.8f, screen.Height / 1080f);
             if (heldX >= 0 && (c.Hud.X != wasX || c.Hud.Y != wasY)) heldX = -1; // the settings already have the place it was dropped at
-            using (Bitmap p = Draw(c, s, k)) { room = area; scale = k; last = heldX < 0 ? Place(c.Hud, area, p.Size, k) : Place(heldX, heldY, c.Hud.Edge, area, p.Size, k); Strip.Put(Handle, p, last); }
+            room = area; scale = k; fold.Take(c, s, !visible || !Moves); Paint(c); if (fold.Moving && !slide.Enabled) slide.Start();
             if (!visible) { visible = true; ShowWindow(Handle, 8); } SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13);
             if (c.Hud.Grip) grip.Follow(last, area, (int)(c.Hud.Edge * k), k, Palette.Get(c.Palette).Dark.Accent); else grip.Stop();
+        }
+        readonly Unfold fold = new Unfold(); readonly System.Windows.Forms.Timer slide = new System.Windows.Forms.Timer(); [DllImport("user32")] static extern bool SystemParametersInfo(int what, int a, out int yes, int b);
+        /// Did the user leave the animations of Windows on?
+        static bool Moves { get { int on; return !SystemParametersInfo(0x1042, 0, out on, 0) || on != 0; } }
+        void Slide_() { Config c; lock (gate) c = config; if (!visible || disposed || c == null || grip.Holding) { slide.Stop(); return; } fold.Step(); if (!fold.Moving) slide.Stop(); Paint(c); }
+        void Paint(Config c)
+        {
+            Rectangle area = room; float k = scale; using (Bitmap p = Draw(c, fold.Shown, k, fold.Open)) { last = heldX < 0 ? Place(c.Hud, area, p.Size, k) : Place(heldX, heldY, c.Hud.Edge, area, p.Size, k); Strip.Put(Handle, p, last); }
         }
         internal static Rectangle Place(Hud h, Rectangle area, Size p, float k) { return Place(h.X, h.Y, h.Edge, area, p, k); }
         static Rectangle Place(int x, int y, int edge, Rectangle area, Size p, float k) { int gap = (int)(edge * k); return new Rectangle(area.X + gap + (area.Width - 2 * gap - p.Width) * x / 100, area.Y + gap + (area.Height - 2 * gap - p.Height) * y / 100, p.Width, p.Height); }
         protected override void WndProc(ref Message m) { if (m.Msg == 0x312) { int k = m.WParam.ToInt32(); if (k == 1) next(); else if (k == 2) test(); else hide(); return; } if (m.Msg == 0x21) { m.Result = new IntPtr(3); return; } if (m.Msg == 0x84) { m.Result = new IntPtr(-1); return; } base.WndProc(ref m); }
-        public void Dispose() { if (disposed) return; Listen(false, null); disposed = true; grip.Dispose(); DestroyHandle(); }
+        public void Dispose() { if (disposed) return; Listen(false, null); disposed = true; slide.Dispose(); grip.Dispose(); DestroyHandle(); }
 
         static readonly CultureInfo Br = Lang.Culture; static Color Of(uint c) { return Color.FromArgb((int)(0xFF000000 | c)); }
         static string N(double v, string f) { return v.ToString(f, Br); }
@@ -88,16 +96,20 @@ namespace BoxBox
 
         static uint Pick(string own, uint usual) { Rgb c; return Rgb.TryHex(own, out c) ? Convert.ToUInt32(c.Hex().Substring(1), 16) : usual; }
         /// Level 1 is the frame rate alone, 2 is a slim bar that opens when something matters, 3 shows every monitor, 4 is what the user put together.
-        public static Bitmap Draw(Config c, Stats s, float k)
+        /// Is there something under the monitors, a warning or a sentence, that makes the panel taller?
+        internal static bool Tall(Config c, Stats s) { int level = Math.Max(1, c.Overlay); return Note(s) != null || !string.IsNullOrEmpty(s.Spoken) || !string.IsNullOrEmpty(s.Say) && (level == Hud.Own ? c.Hud.Pieces.Contains("tip") : c.Hud.Tips && (level == 3 || level == 2 && s.SayKind > 0)); }
+        /// open: how much of what is under the monitors shows, while it opens or closes.
+        public static Bitmap Draw(Config c, Stats s, float k, double open = 1)
         {
             Hud h = c.Hud; k *= h.Scale / 100f; Skin skin = Palette.Get(c.Palette).Dark.With(Pick(h.Accent, 0), Pick(h.Cpu, 0), Pick(h.Gpu, 0)); int level = Math.Max(1, c.Overlay); string note = Note(s); bool own = level == Hud.Own, tell = !string.IsNullOrEmpty(s.Say) && (own ? h.Pieces.Contains("tip") : h.Tips && (level == 3 || level == 2 && s.SayKind > 0)), more = tell && !string.IsNullOrEmpty(s.SayMore); List<string> lines = Lines(s.Spoken, level == 3 ? 312 : level == 2 ? 374 : 250, skin, h); if (lines.Count > 0) { tell = more = false; } float spoken = lines.Count * 19 + (lines.Count > 0 ? 8 : 0), bottom = spoken + (tell ? more ? 45 : 26 : 0) + (note != null ? 26 : 0), wide, high;
-            if (own) { using (Bitmap one = new Bitmap(1, 1)) using (Graphics g = Graphics.FromImage(one)) using (Pens p = new Pens(g, skin, h)) { SizeF z = Mine(p, c, s, k, false, bottom > 0 ? h.Short && h.Shape == 0 ? 250 : 300 : 0); wide = z.Width; high = z.Height + (bottom > 0 ? bottom + 4 : 0); } }
-            else { wide = level == 1 ? note == null ? 168 : 330 : level == 2 ? 418 : 356; high = level == 3 ? 306 + bottom + (bottom > 0 ? 12 : 0) : 46 + (bottom > 0 ? bottom + 9 : 0); }
+            if (own) { using (Bitmap one = new Bitmap(1, 1)) using (Graphics g = Graphics.FromImage(one)) using (Pens p = new Pens(g, skin, h)) { SizeF z = Mine(p, c, s, k, false, bottom > 0 ? h.Short && h.Shape == 0 ? 250 : 300 : 0); wide = z.Width; high = z.Height + (bottom > 0 ? bottom + 4 : 0) * (float)open; } }
+            else { wide = level == 1 ? note == null ? 168 : 330 : level == 2 ? 418 : 356; high = level == 3 ? 306 + (bottom + (bottom > 0 ? 12 : 0)) * (float)open : 46 + (bottom > 0 ? bottom + 9 : 0) * (float)open; }
             Bitmap b = new Bitmap((int)Math.Ceiling(wide * k), (int)Math.Ceiling(high * k), PixelFormat.Format32bppPArgb);
             using (Graphics q = Graphics.FromImage(b)) using (Pens p = new Pens(q, skin, h))
             {
                 q.ScaleTransform(k, k); q.SmoothingMode = SmoothingMode.AntiAlias; q.InterpolationMode = InterpolationMode.HighQualityBicubic; q.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; int solid = h.Back * 255 / 100;
                 RectangleF all = new RectangleF(.5f, .5f, wide - 1, high - 1); if (solid > 0) using (GraphicsPath f = Strip.Round(all, Math.Max(.5f, Math.Min(h.Round, high / 2 - 1)))) { using (LinearGradientBrush back = new LinearGradientBrush(new RectangleF(0, 0, wide, high), Color.FromArgb(solid, Of(skin.Card)), Color.FromArgb(solid, Of(skin.Body)), 90f)) q.FillPath(back, f); using (LinearGradientBrush edge = new LinearGradientBrush(new RectangleF(0, -1, wide, high + 2), Color.FromArgb(64 * solid / 255, 255, 255, 255), Color.FromArgb(14 * solid / 255, 255, 255, 255), 90f)) using (Pen line = new Pen(edge)) q.DrawPath(line, f); }
+                if (open < 1) using (GraphicsPath f = Strip.Round(all, Math.Max(.5f, Math.Min(h.Round, high / 2 - 1)))) q.SetClip(f);
                 float y = own ? Mine(p, c, s, k, true, wide).Height - 5 : level == 3 ? Full(p, c, s, wide, k) : level == 2 ? Slim(p, c, s, wide, k) : Small(p, c, s, k);
                 if (lines.Count > 0) { using (SolidBrush bar = new SolidBrush(Of(skin.Accent))) using (GraphicsPath f = Strip.Round(new RectangleF(18, y + 2, 3, lines.Count * 19 - 4), 1.5f)) q.FillPath(bar, f); for (int i = 0; i < lines.Count; i++) p.Text(lines[i], 13.5f, false, p.White, 30, y + i * 19, wide - 40, -1); y += spoken; }
                 if (tell) { using (SolidBrush bar = new SolidBrush(Of(s.SayKind == 0 ? skin.Accent : skin.Hot))) using (GraphicsPath f = Strip.Round(new RectangleF(18, y + 2, 3, more ? 34 : 15), 1.5f)) q.FillPath(bar, f); int n = s.Warns == null || s.SayKind == 0 ? 0 : Math.Min(6, s.Warns.Count); if (n > 1) for (int i = 0; i < n; i++) using (SolidBrush b2 = new SolidBrush(i == s.Turn ? Of(skin.Hot) : p.Dim)) q.FillEllipse(b2, wide - 18 - (n - i) * 9, y + 7, 5, 5); p.Text(s.Say, 13.5f, true, p.White, 30, y, wide - 46 - (n > 1 ? n * 9 : 0), -1); if (more) p.Text(s.SayMore, 12.5f, false, p.Soft, 30, y + 19, wide - 44, -1); y += more ? 45 : 26; }

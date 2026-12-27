@@ -1538,7 +1538,6 @@ Estou vendo. Faça do seu jeito e clique em Terminei.	I'm watching. Do it your w
 Estou vendo. Faça do seu jeito.	I am watching. Do it your way.
 Está a 	It is 
 Está bem	All good
-Está desligado. Escolha um modelo para ligar.	It is off. Choose a template to turn it on.
 Está em 	It is at 
 Está na hora de “	It is time for “
 Está no teto	At the ceiling
@@ -3068,9 +3067,6 @@ Só texto, com respostas mais completas.	Text only, with fuller answers.
 Só texto.	Text only.
 Tamanho	Size
 Tamanho das respostas	Length of answers
-Tamanho real, com os números da sua última partida: 	Real size, with the numbers from your last session: 
-Tamanho real, com os números de agora.	Real size, with the numbers right now.
-Tamanho real. Sem nenhuma partida guardada, só aparece o que dá para medir agora.	Real size. With no saved session, only what can be measured now appears.
 Tamanho, taxa da tela e tempo de resposta dos três	Size, refresh rate and response time of all three
 Também dá para	You can also
 Tarefa ligada: 	Task on: 
@@ -4125,3 +4121,11 @@ O Windows bloqueia o microfone. Toque nele para abrir o ajuste.	Windows is block
 Nenhum microfone ligado agora.	No microphone connected right now.
 Parei aqui	I stopped here
 abre o Word e exporta o relatório em PDF	open Word and export the report as a PDF
+Demonstração	Demo
+Nada sobre o jogo	Nothing over the game
+Só os quadros por segundo	Just the frame rate
+Abre quando algo importa	Opens when something matters
+Todos os monitores	Every monitor
+Você escolhe o que entra	You choose what goes in
+Só o que dá para medir agora	Only what can be measured now
+Demonstração, com números inventados	Demo, with made-up numbers

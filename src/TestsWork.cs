@@ -399,19 +399,27 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
             finally { Gguf.Fake = null; Runner.Guided = true; Runner.Search = search; Runner.Stream = stream; Wits.Ask = ask; Inquiry.Think = think; Apps.Source = had; Apps.Forget(); Motor.Stop(); Motor.Channel = channel; Directory.Delete(dir, true); }
         }
 
+        /// The natural voice, for a computer whose Windows has none in Portuguese. In a seat of its own, so that the one of the user is not touched.
+        static int High(Config c, Unfold f) { using (System.Drawing.Bitmap b = Overlay.Draw(c, f.Shown, 1, f.Open)) return b.Height; }
+        static short[] Read_(string text)
+        {
+            if (!Mouth.Here) return null; if (!Mouth.Channel.StartsWith("BoxBox.Teste.", StringComparison.Ordinal)) { string lab = "BoxBox.Teste." + Guid.NewGuid(); Environment.SetEnvironmentVariable("BOXBOX_TESTE_CANAL", lab); Mouth.Channel = lab + ".Voz"; } try { Mouth.Seat.Ready(Mouth.Id, delegate { return true; }); List<short> l = new List<short>(); int rate = 24000; Mouth.Ask(text, Mouth.Voices[0], delegate(byte[] b, int n, int hz) { rate = hz; for (int i = 0; i + 1 < n; i += 2) l.Add(BitConverter.ToInt16(b, i)); return true; }, null); return l.Count == 0 ? null : Film.Stretch(l.ToArray(), rate); } catch (AiError) { log.Add("      a voz não abriu: " + Mouth.Seat.Trouble); return null; }
+        }
+
         /// Sentences read by the voice of Windows into the memory and heard at the pace of somebody speaking. Nothing plays and no microphone is opened. Says when the words came, when the program would already be opening and when the sentence was over.
         static void Live_()
         {
-            string list = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PEDIDOS"), voice = Environment.GetEnvironmentVariable("BOXBOX_TESTE_VOZ"), home = Parcel.Home; if (list == null || voice == null) { log.Add("      faltou a lista ou a pasta da voz"); return; } Parcel.Home = voice; try
+            string list = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PEDIDOS"), voice = Environment.GetEnvironmentVariable("BOXBOX_TESTE_VOZ"), home = Parcel.Home; if (list == null || voice == null) { log.Add("      faltou a lista ou a pasta da voz"); return; } Parcel.Home = voice; string where = Mouth.Pack.where, seat = Mouth.Channel; Mouth.Pack.where = voice; Dictionary<string, short[]> read = new Dictionary<string, short[]>(); try
             {
+                foreach (string raw in File.ReadAllLines(list)) if (raw.Trim() != "") { short[] one = Speech.Record(raw, 48000) ?? Read_(raw); if (one != null) read[raw] = one; } Mouth.Seat.Stop();
                 using (Hearer h = new Hearer("pt")) foreach (string raw in File.ReadAllLines(list))
                 {
-                    if (raw.Trim() == "") continue; short[] wide = Speech.Record(raw, 48000); if (wide == null) { log.Add("      sem voz em português"); return; } int n = wide.Length / 3; short[] s = new short[n]; for (int i = 0; i < n; i++) s[i] = (short)((wide[3 * i] + wide[3 * i + 1] + wide[3 * i + 2]) / 3); int last = n - 1; while (last > 0 && Math.Abs((int)s[last]) < 300) last--; double end = last / (double)Hearer.Rate, clock = 0, first = -1, open = -1, over = -1; string what = "", said = ""; Ahead v = new Ahead(); Wake w = new Wake("Box Box", null); Action<string, bool> ahead = delegate(string t, bool pause) { if (t != "" && first < 0) first = clock; string mine = w.Match(t) ?? t; foreach (Step x in v.Hear(mine, pause)) { if (open < 0) open = clock; what += x + "; "; } };
+                    if (raw.Trim() == "") continue; short[] wide; if (!read.TryGetValue(raw, out wide)) { log.Add("      sem voz em português"); return; } int n = wide.Length / 3; short[] s = new short[n]; for (int i = 0; i < n; i++) s[i] = (short)((wide[3 * i] + wide[3 * i + 1] + wide[3 * i + 2]) / 3); int last = n - 1; while (last > 0 && Math.Abs((int)s[last]) < 300) last--; double end = last / (double)Hearer.Rate, clock = 0, first = -1, open = -1, over = -1; string what = "", said = ""; Ahead v = new Ahead(); Wake w = new Wake("Box Box", null); Action<string, bool> ahead = delegate(string t, bool pause) { if (t != "" && first < 0) first = clock; string mine = w.Match(t) ?? t; foreach (Step x in v.Hear(mine, pause)) { if (open < 0) open = clock; what += x + "; "; } };
                     h.Partial = delegate(string t) { ahead(t, false); }; h.Enough = delegate(string t) { ahead(t, true); return Ahead.Rest(w.Match(t) ?? t); }; h.Final = delegate(string t) { said += (said == "" ? "" : " | ") + t; over = clock; }; System.Diagnostics.Stopwatch busy = System.Diagnostics.Stopwatch.StartNew(); short[] b = new short[Hearer.Slice]; for (int at = 0; at < n + Hearer.Rate * 2; at += b.Length) { for (int i = 0; i < b.Length; i++) b[i] = at + i < n ? s[at + i] : (short)0; clock = (at + b.Length) / (double)Hearer.Rate; h.Feed(b); }
                     log.Add("      > " + raw + "\n        ouviu: " + said + "\n        fala termina em " + end.ToString("0.0") + " s; primeira palavra em " + first.ToString("0.0") + " s; " + (open < 0 ? "nada para adiantar" : "abre em " + open.ToString("0.0") + " s: " + what) + "; frase fechada em " + over.ToString("0.0") + " s; trabalho do processador " + (busy.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s");
                 }
             }
-            finally { Parcel.Home = home; }
+            finally { Parcel.Home = home; Mouth.Seat.Stop(); Mouth.Pack.where = where; Mouth.Channel = seat; }
         }
         /// Whole conversations with a real model, one line for each thing the user says. Read by a person: nothing here can tell a good answer from a bad one.
         static void Chat_()
