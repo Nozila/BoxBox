@@ -153,7 +153,7 @@ namespace BoxBox
         /// From here on, each box goes to the column with less in it. null page: back to one.
         void Pair_(StackPanel page)
         {
-            pair = null; if (page == null) return; Grid g = new Grid(); if (page.Children.Count > 0) g.Margin = new Thickness(0, 14, 0, 0); for (int i = 0; i < 3; i++) g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions[1].Width = new GridLength(14); pair = new StackPanel[] { new StackPanel(), new StackPanel() }; filled = new double[2]; Grid.SetColumn(pair[1], 2); g.Children.Add(pair[0]); g.Children.Add(pair[1]); page.Children.Add(g);
+            pair = null; if (page == null) return; Grid g = new Grid(); if (page.Children.Count > 1 || page.Children.Count == 1 && !(page.Children[0] is TextBlock)) g.Margin = new Thickness(0, 14, 0, 0); for (int i = 0; i < 3; i++) g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions[1].Width = new GridLength(14); pair = new StackPanel[] { new StackPanel(), new StackPanel() }; filled = new double[2]; Grid.SetColumn(pair[1], 2); g.Children.Add(pair[0]); g.Children.Add(pair[1]); page.Children.Add(g);
         }
 
         /// Rows written in the window's own file get the same drawing and the same hidden explanation as the ones made here.

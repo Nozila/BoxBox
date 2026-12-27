@@ -71,7 +71,7 @@ namespace BoxBox
         /// The recordings it can be compared with: same game first, up to four.
         void ComboLike()
         {
-            ListBox p = Get<ListBox>("VersusList"); bool was = loading; loading = true; p.Items.Clear(); List<Test> l = book.Tests.FindAll(delegate(Test t) { return t != chosen && t.Key == chosen.Key; }); if (l.Count > 3) l.RemoveRange(3, l.Count - 3); Get<StackPanel>("VersusPick").Visibility = If(l.Count > 0); foreach (Test t in l) { Test pick = t; ListBoxItem b = new ListBoxItem(); b.Content = Num(t.Sum.Fps, "0") + " FPS, " + TestWhen(t).ToLowerInvariant(); b.Tag = pick; b.IsSelected = t == other; p.Items.Add(b); } if (l.Count > 0) { ListBoxItem none = new ListBoxItem(); none.Content = Lang.T("Nenhum"); none.IsSelected = other == null; p.Items.Insert(0, none); } loading = was;
+            ListBox p = Get<ListBox>("VersusList"); bool was = loading; loading = true; p.Items.Clear(); List<Test> l = book.Tests.FindAll(delegate(Test t) { return t != chosen && t.Key == chosen.Key; }); if (l.Count > 3) l.RemoveRange(3, l.Count - 3); Get<StackPanel>("VersusPick").Visibility = If(l.Count > 0); foreach (Test t in l) { Test pick = t; ListBoxItem b = new ListBoxItem(); b.Content = Num(t.Sum.Fps, "0") + " FPS, " + Talk.Lower(TestWhen(t)); b.Tag = pick; b.IsSelected = t == other; p.Items.Add(b); } if (l.Count > 0) { ListBoxItem none = new ListBoxItem(); none.Content = Lang.T("Nenhum"); none.IsSelected = other == null; p.Items.Insert(0, none); } loading = was;
         }
         void TestState(Stats s)
         {

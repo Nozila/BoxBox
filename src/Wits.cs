@@ -20,6 +20,7 @@ namespace BoxBox
         {
             Dictionary<string, object> r; try { r = Ai.Json(json); } catch (AiError) { return null; } string verb = Ai.Str(r, "acao").ToLowerInvariant(), at = Ai.Str(r, "alvo").Trim('"', ' '), text = Ai.Str(r, "texto").Trim(); int id = 0; object n = Ai.Get(r, "numero"); if (n != null) int.TryParse(n.ToString(), out id); if (seen != null && (verb == "ponto" && !Regex.IsMatch(text, @"\d+\D+\d+") || verb != "" && Array.IndexOf(Verbs, verb) < 0) && seen.Get(id) != null) verb = "clicar"; /* a verb it made up, with something to click on */ if (Array.IndexOf(Verbs, verb) < 0) return null; Match m = Regex.Match(at, @"^(\d+)(?:\s+(?:botão|item|campo|menu|aba|lista|caixa|opção|link|texto|escrito|imagem)\b)?\s*(.*)$"); /* the number, or the whole line, where the name should be */
             if (m.Success && seen != null && seen.Spots.Find(delegate(Spot x) { return x.Name == at; }) == null) { int k; Spot p = int.TryParse(m.Groups[1].Value, out k) ? seen.Get(k) : null; if (p != null && (m.Groups[2].Value == "" || Talk.Plain(p.Name).Contains(Talk.Plain(m.Groups[2].Value).Trim()))) { id = k; at = p.Name; } } Spot spot = id > 0 && seen != null ? seen.Get(id) : null; if (id > 0 && spot == null) id = 0;
+            at = Plain_(at, spot, seen); if (verb == "abrir" && Presses(spot)) verb = "clicar"; /* opening what is on the screen is clicking on it */
             if (at == "" && spot != null) at = spot.Name; if (verb == "escrever")
             {
                 if (text == "") return null; if (seen != null && (spot == null || spot.Kind == "texto" || spot.Kind == "botão")) { List<Spot> fields = seen.Spots.FindAll(delegate(Spot x) { return x.Kind == "campo" && !x.Off; }); if (fields.Count == 1) { id = fields[0].Id; at = fields[0].Name; } } /* the label of a field is not the field */ return "escrever " + (id > 0 ? id + " " : at == "" ? "- " : "") + (at == "" ? "" : "\"" + at.Replace("\"", "") + "\" ") + "| " + text.Replace("\n", "\\n");
@@ -29,6 +30,11 @@ namespace BoxBox
                 case "clicar": case "duplo": case "direito": case "passar": return to == "" ? null : verb + " " + to.Trim(); case "arrastar": return to == "" || text == "" ? null : verb + " " + to.Trim() + " | " + text; case "ler": case "ver": return verb; case "esperar": return "ler"; case "ponto": return "ponto " + Regex.Replace(text, @"[^\d ]+", " ").Trim() + " | " + at;
                 case "rolar": return "rolar " + (Regex.IsMatch(text, @"^(?:baixo|cima)\b") ? text : "baixo 5"); case "abrir": case "janela": case "tecla": if (text == "") text = at; return text == "" ? null : verb + " " + text; default: return verb + " " + (text == "" && verb != "pronto" ? at : text);
             }
+        }
+        /// "botão Exportar" is the thing called "Exportar": the kind written before the name is not part of it.
+        static string Plain_(string at, Spot spot, Sight seen)
+        {
+            if (at == "" || seen == null || seen.Spots.Exists(delegate(Spot x) { return x.Name == at; })) return at; string bare = Regex.Replace(at, @"^(?:o |a )?(?:botão|item|campo|menu|aba|lista|caixa|opção|link|ícone)\s+(?:de |do |da )?(?=\S)", "", RegexOptions.IgnoreCase); if (spot != null && spot.Name.Length > 1 && Talk.Plain(spot.Name).Trim() == Talk.Plain(bare).Trim()) return spot.Name; return seen.Spots.Exists(delegate(Spot x) { return Talk.Plain(x.Name).Trim() == Talk.Plain(bare).Trim(); }) ? bare : at;
         }
         static bool Presses(Spot x) { return x != null && !x.Off && x.Mark == null && string.IsNullOrEmpty(x.Value) && x.Name != "" && Array.IndexOf(new string[] { "item", "menu", "botão", "opção", "link" }, x.Kind) >= 0; }
         /// Has a word of the request, whatever its ending: "gira" and "Girar", "congela" and "Congelar".
