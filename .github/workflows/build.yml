@@ -35,10 +35,9 @@ jobs:
       - name: Rede e página do celular
         shell: powershell
         run: |
-          node src\zap\teste.mjs; if ($LASTEXITCODE) { exit 1 }
-          node carteiro\teste-nuvem.mjs; if ($LASTEXITCODE) { exit 1 }
-          node carteiro\teste-fala.mjs; if ($LASTEXITCODE) { exit 1 }
-          node carteiro\teste-rede.mjs .\BoxBox.exe; if ($LASTEXITCODE) { exit 1 }
+          $i = 0; $run = foreach ($a in 'src\zap\teste.mjs', 'carteiro\teste-nuvem.mjs', 'carteiro\teste-fala.mjs', 'carteiro\teste-rede.mjs .\BoxBox.exe') { $i++; $p = Start-Process node -ArgumentList $a -PassThru -NoNewWindow -RedirectStandardOutput "rede-$i.txt" -RedirectStandardError "rede-erro-$i.txt"; $null = $p.Handle; $p }
+          $bad = 0; $i = 0; foreach ($p in $run) { $i++; if (-not $p.WaitForExit(180000)) { $p.Kill(); $bad = 1 } elseif ($p.ExitCode) { $bad = 1 }; Get-Content "rede-$i.txt", "rede-erro-$i.txt" -Encoding UTF8 }
+          if ($bad) { exit 1 }
           Start-Process .\BoxBox.exe -ArgumentList '--painel','pagina-nova' -Wait
           foreach ($f in Get-ChildItem pagina-nova -File | Where-Object { $_.Extension -ne '.png' -and $_.Name -ne 'SHA256SUMS.txt' }) { if ((Get-FileHash $f.FullName).Hash -ne (Get-FileHash "carteiro\pagina\$($f.Name)").Hash) { "Desatualizado: carteiro/pagina/$($f.Name)"; exit 1 } }
       - name: Leituras em um computador sem NVIDIA
