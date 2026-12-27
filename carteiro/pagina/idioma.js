@@ -247,7 +247,10 @@ const EN = {
   "Até 6 botões, na ordem em que você marcar.": "Up to 6 buttons, in the order you pick them.",
   "Já são 6. Desmarque um antes.": "That's 6 already. Unpick one first.",
   "Botões do modo tripé": "Stand mode buttons",
-  "Números grandes e botões rápidos, com a tela sempre acesa.": "Big numbers and quick buttons, with the screen always on."
+  "Números grandes e botões rápidos, com a tela sempre acesa.": "Big numbers and quick buttons, with the screen always on.",
+  "Menor": "Lowest",
+  "Média": "Average",
+  "Maior": "Highest"
 };
 let now = null; try { now = localStorage.lingua; } catch (e) { } if (now !== 'pt' && now !== 'en') now = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 const L = s => now === 'en' && Object.hasOwn(EN, s) ? EN[s] : s, LOC = () => now === 'en' ? 'en-US' : 'pt-BR';

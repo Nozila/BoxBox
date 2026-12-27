@@ -101,7 +101,7 @@ Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua 
 
 ### Vai junto no celular
 
-![Painel no celular: conversa, desempenho ao vivo e o modo tripé, em pé e deitado](docs/telas/celular.png)
+![Painel no celular: o modo tripé em pé, os controles e o modo tripé deitado](docs/telas/celular.png)
 
 - **Painel para iPhone e Android.** Conversas, tarefas, desempenho, biblioteca, quedas, controles, o seu dia e os gastos. Instala pela tela do navegador, sem loja.
 - **Modo tripé, em pé ou deitado.** Celular ao lado enquanto você joga: FPS, calor e memória em números grandes, volume, voz e até seis botões que você escolhe, com a tela acesa.
