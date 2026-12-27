@@ -17,6 +17,8 @@ namespace BoxBox
     /// do, and uses them directly whenever they allow it: the mouse only moves when there is no other way.
     public sealed class Hands : IHands
     {
+        [StructLayout(LayoutKind.Sequential)] struct Typing { public int Size, Flags; public IntPtr Active, Focus, Capture, Menu, Sizing, Caret; public Box Where; } [DllImport("user32")] static extern bool GetGUIThreadInfo(uint thread, ref Typing t); [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder b, int n);
+        [DllImport("user32", CharSet = CharSet.Unicode, EntryPoint = "SendMessageTimeoutW")] static extern IntPtr Tell(IntPtr h, int m, IntPtr w, string l, int how, int ms, out IntPtr back); [DllImport("user32", CharSet = CharSet.Unicode, EntryPoint = "SendMessageTimeoutW")] static extern IntPtr Tell(IntPtr h, int m, IntPtr w, IntPtr l, int how, int ms, out IntPtr back);
         delegate bool Each(IntPtr h, IntPtr l); [StructLayout(LayoutKind.Sequential)] struct Box { public int L, T, R, B; } [StructLayout(LayoutKind.Sequential)] struct At { public int X, Y; }
         [StructLayout(LayoutKind.Explicit, Size = 40)] struct Input { [FieldOffset(0)] public int Kind; [FieldOffset(8)] public int X; [FieldOffset(12)] public int Y; [FieldOffset(16)] public int Data; [FieldOffset(20)] public uint MouseFlags; [FieldOffset(8)] public ushort Key; [FieldOffset(10)] public ushort Scan; [FieldOffset(12)] public uint KeyFlags; [FieldOffset(24)] public long KeyMark; [FieldOffset(32)] public long MouseMark; }
         [DllImport("user32")] static extern bool EnumWindows(Each e, IntPtr l); [DllImport("user32")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder b, int n); [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h, out int p); [DllImport("user32")] static extern bool IsIconic(IntPtr h);
@@ -220,6 +222,7 @@ namespace BoxBox
         }
         string Open(string what)
         {
+            started = true;
             try
             {
                 if (Regex.IsMatch(what, "^https?://", RegexOptions.IgnoreCase)) { Wait(delegate { using (Process.Start(what)) { } }, null); return null; } if (what.StartsWith("ms-settings:") || Apps.Own(what)) { Wait(delegate { using (Process.Start(what)) { } }, null); return null; } if (Regex.IsMatch(what, @"^(?:www\.)?[\w-]+(?:\.[\w-]+)+(?:/\S*)?$") && Apps.Find(what) == null) { Wait(delegate { using (Process.Start("https://" + what)) { } }, null); return null; }
@@ -254,7 +257,28 @@ namespace BoxBox
         /// The letters in pieces: when the user starts typing or another window comes, it waits instead of mixing the two. A new line is Shift+Enter, which does not send a message.
         bool Type(string text)
         {
-            foreach (string part in Regex.Split(text.Replace("\r", ""), "(\n)")) { if (part == "") continue; if (part == "\n") { if (!Down(new int[] { 16, 13 })) return false; continue; } for (int from = 0; from < part.Length; from += 40) { Yield(); if (!Front(target)) return false; string p = part.Substring(from, Math.Min(40, part.Length - from)); Input[] l = new Input[p.Length * 2]; for (int i = 0; i < p.Length; i++) { l[2 * i].Kind = l[2 * i + 1].Kind = 1; l[2 * i].Scan = l[2 * i + 1].Scan = p[i]; l[2 * i].KeyFlags = 4; l[2 * i + 1].KeyFlags = 6; } if (!Send(l)) return false; Thread.Sleep(4); } } return true;
+            Yield(); if (!Front(target)) return false; IntPtr field = Classic(target); if (field != IntPtr.Zero && Insert(field, text)) return true; string was = Focused(); if (!Letters(text, 8, 12)) return false; if (was == null) return true; Thread.Sleep(60); string now = Focused(); if (!Garbled(was, now, text)) return true;
+            for (int i = 0; i < text.Length; i++) { if (!Down(new int[] { 8 })) return false; if (i % 20 == 19) Thread.Sleep(20); } Thread.Sleep(150); if (Focused() != was) return false; if (!Letters(text, 1, 25)) return false; Thread.Sleep(150); return !Garbled(was, Focused(), text);
+        }
+        /// Some programs mix the letters up when they come too fast: the right amount of them arrives, but not the right ones.
+        internal static bool Garbled(string was, string now, string text)
+        {
+            if (was == null || now == null) return false; Func<string, string> flat = delegate(string s) { return Regex.Replace(s, @"\r\n?|\n", "\n"); }; was = flat(was); now = flat(now); text = flat(text); if (text.Length < 4 || now.Length != was.Length + text.Length || now.Contains(text)) return false; int at = 0; while (at < was.Length && was[at] == now[at]) at++; int bad = 0; for (int i = 0; i < text.Length && at + i < now.Length; i++) if (char.ToLowerInvariant(now[at + i]) != char.ToLowerInvariant(text[i])) bad++; return bad * 5 > text.Length;
+        }
+        string Focused() { return Try<string>(delegate { Begin(); IUIAutomationElement f = ui.GetFocusedElement(); if (f == null || f.CurrentIsPassword != 0) return null; IUIAutomationValuePattern v = f.GetCurrentPattern(Value_) as IUIAutomationValuePattern; return v == null ? null : v.CurrentValue ?? ""; }, 700); }
+        /// The field with the keyboard, when it is one of the old kinds of Windows: they take the whole text at once, exactly as it is.
+        static IntPtr Classic(IntPtr window)
+        {
+            int id; Typing t = new Typing(); t.Size = Marshal.SizeOf(typeof(Typing)); if (!GetGUIThreadInfo(GetWindowThreadProcessId(window, out id), ref t) || t.Focus == IntPtr.Zero || Root(t.Focus) != Root(window)) return IntPtr.Zero; StringBuilder b = new StringBuilder(120); GetClassName(t.Focus, b, 120); return Regex.IsMatch(b.ToString(), @"^(?:WindowsForms10\.)?(?:edit|richedit)", RegexOptions.IgnoreCase) ? t.Focus : IntPtr.Zero;
+        }
+        /// Where the cursor is, or in place of what is selected. It can be undone in the program, like anything typed.
+        internal static bool Insert(IntPtr field, string text)
+        {
+            int style = GetWindowLong(field, -16); if ((style & 0x800) != 0 || (style & 0x20) != 0 || text.IndexOf('\n') >= 0 && (style & 4) == 0) return false; IntPtr was, now, x; if (Tell(field, 0xE, IntPtr.Zero, IntPtr.Zero, 2, 1500, out was) == IntPtr.Zero) return false; if (Tell(field, 0xC2, new IntPtr(1), Regex.Replace(text, @"\r\n?|\n", "\r\n"), 2, 3000, out x) == IntPtr.Zero) return false; return Tell(field, 0xE, IntPtr.Zero, IntPtr.Zero, 2, 1500, out now) != IntPtr.Zero && now != was;
+        }
+        bool Letters(string text, int many, int rest)
+        {
+            foreach (string part in Regex.Split(text.Replace("\r", ""), "(\n)")) { if (part == "") continue; if (part == "\n") { if (!Down(new int[] { 16, 13 })) return false; continue; } for (int from = 0; from < part.Length; from += many) { Yield(); if (!Front(target)) return false; string p = part.Substring(from, Math.Min(many, part.Length - from)); Input[] l = new Input[p.Length * 2]; for (int i = 0; i < p.Length; i++) { l[2 * i].Kind = l[2 * i + 1].Kind = 1; l[2 * i].Scan = l[2 * i + 1].Scan = p[i]; l[2 * i].KeyFlags = 4; l[2 * i + 1].KeyFlags = 6; } if (!Send(l)) return false; Thread.Sleep(rest); } } return true;
         }
         string Tap(IntPtr window, int x, int y, int times, bool right)
         {
@@ -274,13 +298,28 @@ namespace BoxBox
         bool coded; // the text is a code that the user gave in the request
         string Write(Spot at, string text)
         {
+            string kept = Paper(at); if (kept != null) { if (started && app.Equals("notepad", StringComparison.OrdinalIgnoreCase)) { if (!Blank()) return Lang.T("Aí já tem um texto seu, e eu não escrevo por cima dele."); at = null; } else if (at != null) { IUIAutomationElement e = at.Thing as IUIAutomationElement; Yield(); if (!Front(target)) return Lang.T("Não consegui trazer a janela para a frente."); Try<object>(delegate { e.SetFocus(); return null; }, 900); if (!Down(new int[] { 17, 35 })) return Refused; Thread.Sleep(20); return Type("\n" + text) ? null : Lost(); } } else if (app != "" && !papers.Contains(target)) papers.Add(target);
             if (at != null && (at.Kind == "escrito" || at.Kind == "imagem")) { string no = Click(at, 1, false); if (no != null) return no; Thread.Sleep(60); at = null; }
             if (at != null)
             {
                 IUIAutomationElement e = at.Thing as IUIAutomationElement; if (e == null) return Gone; if (at.Secret && !coded) return Lang.T("Senha é você quem digita."); IUIAutomationValuePattern p = Guard.Browser(app) || text.IndexOf('\n') >= 0 ? null : Way<IUIAutomationValuePattern>(e, Value_); if (p != null && p.CachedIsReadOnly == 0) { string now = Try<string>(delegate { p.SetValue(text); return p.CurrentValue ?? ""; }, 1500); if (now == text) { Try<object>(delegate { e.SetFocus(); return null; }, 500); return null; } }
-                Yield(); if (!Front(target)) return Lang.T("Não consegui trazer a janela para a frente."); object done = Try<object>(delegate { e.SetFocus(); return e.CurrentHasKeyboardFocus != 0 ? e : null; }, 900); if (done == null) { string bad = Click(at, 1, false); if (bad != null) return bad; Thread.Sleep(40); } if (!coded && Hidden()) return Lang.T("Senha é você quem digita."); if (!Down(new int[] { 17, 65 })) return Refused; Thread.Sleep(10); if (text == "") { Down(new int[] { 46 }); return null; } return Type(text) ? null : Lost(); 
+                Yield(); if (!Front(target)) return Lang.T("Não consegui trazer a janela para a frente."); object done = Try<object>(delegate { e.SetFocus(); return e.CurrentHasKeyboardFocus != 0 ? e : null; }, 900); if (done == null) { string bad = Click(at, 1, false); if (bad != null) return bad; Thread.Sleep(40); } if (!coded && Hidden()) return Lang.T("Senha é você quem digita."); if (!Down(new int[] { 17, 65 })) return Refused; Thread.Sleep(60); if (text == "") { Down(new int[] { 46 }); return null; } return Type(text) ? null : Lost(); 
             }
             Yield(); if (!Front(target)) return Lang.T("Não consegui trazer a janela para a frente."); if (!coded && Hidden()) return Lang.T("Senha é você quem digita."); return Type(text) ? null : Lost();
+        }
+        readonly HashSet<IntPtr> papers = new HashSet<IntPtr>(); bool started; // papers: windows where the text is all ours. started: this task opened a program
+        /// The text of the user that is already in the document, null when there is none. What this task wrote does not count.
+        string Paper(Spot at)
+        {
+            if (Guard.Browser(app) || papers.Contains(target) || at != null && at.Kind != "campo" && at.Kind != "página") return null; return Try<string>(delegate
+            {
+                Begin(); IUIAutomationElement e = at == null ? ui.GetFocusedElement() : at.Thing as IUIAutomationElement; if (e == null || e.CurrentIsPassword != 0) return null; int kind = e.CurrentControlType; bool note = app.Equals("notepad", StringComparison.OrdinalIgnoreCase) && (kind == 50030 || kind == 50004); if (!note && kind != 50030) return null; IUIAutomationValuePattern v = e.GetCurrentPattern(Value_) as IUIAutomationValuePattern; string s = v == null ? null : v.CurrentValue; return string.IsNullOrEmpty(s) || s.Trim() == "" ? null : s;
+            }, 900);
+        }
+        /// A new window of the same program, with nothing in it.
+        bool Blank()
+        {
+            IntPtr was = target; Yield(); if (!Front(target) || !Down(new int[] { 17, 16, 78 })) return false; for (int i = 0; i < 40; i++) { Thread.Sleep(100); IntPtr f = Root(GetForegroundWindow()); int id; if (f == IntPtr.Zero || f == Root(was)) continue; GetWindowThreadProcessId(f, out id); if (!Name(id).Equals(app, StringComparison.OrdinalIgnoreCase)) continue; target = f; for (int k = 0; k < 15; k++) { if (Focused() != null) break; Thread.Sleep(100); } if (Paper(null) != null) return false; papers.Add(f); return true; } return false;
         }
         string Lost() { return Root(GetForegroundWindow()) == Root(target) ? Refused : Lang.T("Outra janela entrou na frente enquanto eu escrevia."); }
         /// Is the cursor inside a password field? When that cannot be known, the answer is yes.
