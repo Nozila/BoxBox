@@ -204,7 +204,7 @@ namespace BoxBox
         /// A sentence that came from a key: the same path of the conversation, and the answer as a notice.
         void Spoken_(string text)
         {
-            string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); Around a = Near(where); ThreadPool.QueueUserWorkItem(delegate { string say = null; try { Ai.Use(Path.GetDirectoryName(file)); Reply r = null; a.Edit(delegate(Diary d) { r = Brain.Answer(text, d, a); }); if (r == null) return; if (r.Change != null) a.Apply(r.Change); if (r.Command != 0) a.Command(r.Command); if (r.Act != null) { Reach.Ask(r.Act); return; } say = r.Text; } catch (IOException) { } catch (UnauthorizedAccessException) { } if (say != null) ui.Post(delegate { if (quitting) return; Over(Short(say), DateTime.Now); if (!monitor.InGame) Tell(Short(say)); }, null); });
+            string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); Around a = Near(where); ThreadPool.QueueUserWorkItem(delegate { Action<string> tell = delegate(string x) { ui.Post(delegate { if (quitting) return; Over(Short(x), DateTime.Now); if (!monitor.InGame) Tell(Short(x)); }, null); }; string say = null; try { Ai.Use(Path.GetDirectoryName(file)); Reply r = null; a.Edit(delegate(Diary d) { r = Brain.Answer(text, d, a); }); if (r == null) return; if (r.Change != null) a.Apply(r.Change); if (r.Command != 0) a.Command(r.Command); if (r.Act != null) { Reach.Ask(r.Act); return; } say = r.Text; if (r.Later != null) { if (!string.IsNullOrEmpty(say)) tell(say); say = r.Later(); } } catch (AiError e) { say = e.Say; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (Exception) { say = Lang.T("Não consegui fazer isso."); } /* nothing that goes wrong here may close the program */ if (!string.IsNullOrEmpty(say)) tell(say); });
         }
         /// Called now and then: the plug, the hour and, once a week when asked for, the driver.
         void Rounds()
@@ -288,7 +288,14 @@ namespace BoxBox
         {
             loud = aloud; try { waiting = Diary.Load(where).Chores.FindAll(delegate(Chore c) { return c.On && c.Waits; }); } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; } if (waiting.Count == 0) { glance.Stop(); return; } if (glance.Enabled) return; glance.Interval = 6000; glance.Tick -= Glance_; glance.Tick += Glance_; glance.Start(); Glance_(null, null);
         }
-        void Glance_(object o, EventArgs e) { if (quitting) return; List<Chore> now = new List<Chore>(); foreach (Chore c in waiting) { string s = watchman.Look(c.Id, c.Eye, DateTime.UtcNow); if (s != null) { c.News = s; now.Add(c); } } if (now.Count > 0) Work_(Path.Combine(Path.GetDirectoryName(file), Diary.Name), now, loud); }
+        int glancing; /* one look at a time, out of the way of the window, and more seldom during a game */
+        void Glance_(object o, EventArgs e)
+        {
+            if (quitting) return; int every = monitor.InGame ? 30000 : 6000; if (glance.Interval != every) glance.Interval = every; if (Interlocked.CompareExchange(ref glancing, 1, 0) != 0) return; List<Chore> list = waiting; ThreadPool.QueueUserWorkItem(delegate
+            {
+                List<Chore> now = new List<Chore>(); try { foreach (Chore c in list) { string s = watchman.Look(c.Id, c.Eye, DateTime.UtcNow); if (s != null) { c.News = s; now.Add(c); } } } catch (Exception) { } finally { Interlocked.Exchange(ref glancing, 0); } if (now.Count > 0) ui.Post(delegate { if (!quitting) Work_(Path.Combine(Path.GetDirectoryName(file), Diary.Name), now, loud); }, null);
+            });
+        }
         /// Does the tasks whose time has come, one after the other, out of the way of the rest. What needs the screen goes to the agent.
         Around Near(string where)
         {

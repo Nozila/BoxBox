@@ -18,9 +18,11 @@ namespace BoxBox
         /// How many times it changed since it started, and for how long it has been still.
         public int Count { get { return Thread.VolatileRead(ref count); } } public long Still { get { return time.ElapsedMilliseconds - Interlocked.Read(ref moved); } }
         public Gaze() { work = new Thread(Run); work.IsBackground = true; work.Priority = ThreadPriority.BelowNormal; work.Start(); }
+        /// While the game is in front there is nothing to watch, and copying the screen would take from it.
+        internal Func<bool> Rest = delegate { return false; };
         void Run()
         {
-            IntPtr s = GetDC(IntPtr.Zero); try { dc = CreateCompatibleDC(s); Info i = new Info(); i.Size = 40; i.W = W; i.H = -H; i.Planes = 1; i.Bits = 32; map = CreateDIBSection(dc, ref i, 0, out bits, IntPtr.Zero, 0); if (map == IntPtr.Zero) return; old = SelectObject(dc, map); SetStretchBltMode(dc, 3); bool first = true; while (!over) { if (Take(s)) { if (!first && Changed(was, now)) { Interlocked.Exchange(ref moved, time.ElapsedMilliseconds); Interlocked.Increment(ref count); } first = false; Buffer.BlockCopy(now, 0, was, 0, was.Length); } Thread.Sleep(Beat); } }
+            IntPtr s = GetDC(IntPtr.Zero); try { dc = CreateCompatibleDC(s); Info i = new Info(); i.Size = 40; i.W = W; i.H = -H; i.Planes = 1; i.Bits = 32; map = CreateDIBSection(dc, ref i, 0, out bits, IntPtr.Zero, 0); if (map == IntPtr.Zero) return; old = SelectObject(dc, map); SetStretchBltMode(dc, 3); bool first = true; while (!over) { if (Rest()) { Thread.Sleep(2000); continue; } if (Take(s)) { if (!first && Changed(was, now)) { Interlocked.Exchange(ref moved, time.ElapsedMilliseconds); Interlocked.Increment(ref count); } first = false; Buffer.BlockCopy(now, 0, was, 0, was.Length); } Thread.Sleep(Beat); } }
             finally { if (old != IntPtr.Zero) SelectObject(dc, old); if (map != IntPtr.Zero) DeleteObject(map); if (dc != IntPtr.Zero) DeleteDC(dc); ReleaseDC(IntPtr.Zero, s); }
         }
         bool Take(IntPtr s) { if (!StretchBlt(dc, 0, 0, W, H, s, GetSystemMetrics(76), GetSystemMetrics(77), GetSystemMetrics(78), GetSystemMetrics(79), 0xCC0020)) return false; Marshal.Copy(bits, raw, 0, raw.Length); for (int n = 0; n < now.Length; n++) now[n] = (byte)((raw[n * 4] * 29 + raw[n * 4 + 1] * 150 + raw[n * 4 + 2] * 77) >> 8); return true; }
@@ -76,7 +78,7 @@ namespace BoxBox
                     {
                         string now = s.List(5000); foreach (Sight x in s.Sides) if (x.Shut == null) now += "\n" + x.Title; if (first == null) first = now; else if (now != seen || seen == null)
                         {
-                            bool? sure = Plain(What, first, now, ref peak); if (sure == true) { good = true; return Lang.T("Aconteceu: ") + What + "."; } if (sure == null && !ai && !Regex.IsMatch(Talk.Plain("fica " + What), Jobs)) return Lang.T("Para acompanhar isso eu preciso de uma inteligência artificial, ou do texto exato entre aspas."); if (sure == null && ai && (asked == null || asked.ElapsedMilliseconds > Slow)) { asked = Stopwatch.StartNew(); try { string say = Judge(What, now); bad = 0; if (say != null) { good = true; return say; } } catch (AiError e) { if (++bad > 5) return Lang.T("Parei de olhar a tela: ") + e.Say; } seen = now; }
+                            bool? sure = Plain(What, first, now, ref peak); if (sure == true) { good = true; return Lang.T("Aconteceu: ") + What + "."; } if (sure == null && !ai && !Regex.IsMatch(Talk.Plain("fica " + What), Jobs)) return Lang.T("Para acompanhar isso eu preciso de uma inteligência artificial, ou do texto exato entre aspas."); if (sure == null && ai && (asked == null || asked.ElapsedMilliseconds > Slow)) { asked = Stopwatch.StartNew(); try { string say = Judge(What, now); bad = 0; if (say != null) { good = true; return say; } } catch (AiError e) { if (e.Code != -7 && ++bad > 5) return Lang.T("Parei de olhar a tela: ") + e.Say; } seen = now; }
                         }
                     }
                 }
@@ -92,7 +94,7 @@ namespace BoxBox
         /// It has no window of its own while it waits: a line that says it started, and another when it happens.
         void Lookout(string what, string text, bool told)
         {
-            if (!told) Write(text, null); if (vigil != null) vigil.Stop(); Hands h = new Hands(config.Agent.Never, delegate { return reach.Game; }, IntPtr.Zero); Gaze g = new Gaze(); Vigil v = vigil = new Vigil(what, delegate { return runner != null || guide != null ? null : h.Look(); }, delegate { return g.Count; }); string hello = Lang.T("Estou de olho na tela. Aviso quando ") + what + "."; Write(null, hello); time.Reset(); End(hello, true); small.Text = "";
+            if (!told) Write(text, null); if (vigil != null) vigil.Stop(); Hands h = new Hands(config.Agent.Never, delegate { return reach.Game; }, IntPtr.Zero); Gaze g = new Gaze(); g.Rest = delegate { return Hands.Ahead(reach.Game); }; Vigil v = vigil = new Vigil(what, delegate { return runner != null || guide != null || Hands.Ahead(reach.Game) ? null : h.Look(); }, delegate { return g.Count; }); string hello = Lang.T("Estou de olho na tela. Aviso quando ") + what + "."; Write(null, hello); time.Reset(); End(hello, true); small.Text = "";
             Thread t = new Thread(delegate()
             {
                 bool good = false; string say; try { say = v.Run(out good); } catch (Exception e) { say = Lang.T("Algo deu errado e eu parei de olhar: ") + e.GetType().Name + "."; } finally { g.Dispose(); } if (vigil != v) return; Note(delegate(Diary d) { d.Heard(false, say, DateTime.Now); d.Show = say; d.ShowTime = Store.Stamp(DateTime.Now); d.Dirty = true; });

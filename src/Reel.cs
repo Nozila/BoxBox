@@ -26,7 +26,7 @@ namespace BoxBox
         void WireReel(params Border[] where)
         {
             scenes = where; reel.Tick += delegate { if (!Rolling()) { Cut(); return; } reel.Interval = TimeSpan.FromSeconds(Math.Max(1, H.Every)); if (!dragging) { Wind(); Stage(); } }; sheet.Interval = TimeSpan.FromMilliseconds(30); sheet.Tick += delegate { fold.Step(); if (!fold.Moving) sheet.Stop(); if (page == "hud") Unroll(); };
-            road.Interval = TimeSpan.FromMilliseconds(50); road.Tick += delegate { phase = (phase + .045) % 1; Brush b = Track(phase); foreach (Border x in scenes) x.Background = b; };
+            road.Interval = TimeSpan.FromMilliseconds(50); road.Tick += delegate { if (!Rolling()) { Cut(); return; } phase = (phase + .045) % 1; Brush b = Track(phase); foreach (Border x in scenes) x.Background = b; };
         }
         bool Rolling() { return page == "hud" && Window.IsVisible && Window.WindowState != WindowState.Minimized && !(last.Game != null && last.Fps > 0); } // with a game open the numbers are its own, and nothing is spent on scenery
         /// Starts when the page opens. Whoever turned the animations of Windows off sees the panel change, and nothing else moving.
@@ -37,7 +37,7 @@ namespace BoxBox
         }
         static void Glide_(Animatable what, DependencyProperty p, double from, double to, double seconds) { DoubleAnimation a = new DoubleAnimation(from, to, TimeSpan.FromSeconds(seconds)); a.AutoReverse = true; a.RepeatBehavior = RepeatBehavior.Forever; a.EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }; Timeline.SetDesiredFrameRate(a, 30); what.BeginAnimation(p, a); }
         /// Out of sight, nothing runs.
-        void Cut() { reel.Stop(); road.Stop(); sheet.Stop(); foreach (Border x in scenes) { ImageBrush b = x.Background as ImageBrush; TransformGroup g = b == null ? null : b.RelativeTransform as TransformGroup; if (g != null && !b.IsFrozen) b.RelativeTransform = null; } }
+        void Cut() { reel.Stop(); road.Stop(); sheet.Stop(); foreach (Border x in scenes) { ImageBrush b = x.Background as ImageBrush; TransformGroup g = b == null ? null : b.RelativeTransform as TransformGroup; if (g == null || b.IsFrozen) continue; ((ScaleTransform)g.Children[0]).BeginAnimation(ScaleTransform.ScaleXProperty, null); ((ScaleTransform)g.Children[0]).BeginAnimation(ScaleTransform.ScaleYProperty, null); ((TranslateTransform)g.Children[1]).BeginAnimation(TranslateTransform.XProperty, null); b.RelativeTransform = null; } }
 
         Session Played_() { return book.Sessions.Find(delegate(Session x) { List<Moment> l; return x.Fps > 0 && book.Moments.TryGetValue(x.Id ?? "", out l) && l.Count > 12; }); }
         /// One more second of the match. At the end the summary stays for a while, and it begins again.

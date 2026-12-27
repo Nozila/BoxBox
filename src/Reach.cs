@@ -139,11 +139,11 @@ namespace BoxBox
         {
             if (folder == null) return; box.Focus(); if (!Parcel.Ear) { hint.Text = Lang.T("Baixe o reconhecimento de voz em Ajustes, Voz e IA."); return; } if (Mic.Denied) { Mic.Settings(); return; } if (Ears.On) { if (pulse == null) pulse = new Pulse(); pulse.Call = true; return; } try { using (Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--voice once") { UseShellExecute = false })) { } hint.Text = Lang.T("Abrindo o microfone…"); } catch (System.ComponentModel.Win32Exception) { }
         }
-        void Mute() { if (pulse != null) { pulse.Dispose(); pulse = null; } }
+        void Mute() { if (pulse != null) { pulse.Dispose(); pulse = null; } if (voice != null) Voice_(false, 0); }
         /// The words show up while they are being said, before the sentence ends.
         void Hearing_()
         {
-            if (!Ears.On) { if (pulse != null) { Mute(); hint.Text = idle; Voice_(false, 0); } return; } if (pulse == null) pulse = new Pulse(); bool open = pulse.State == Pulse.Listening && pulse.Open; Voice_(open, pulse.Level); face.Mood = open ? Mood.Listening : how == "word" ? Mood.Startled : Mood.Calm; if (box.Text != "") return;
+            if (!Ears.On) { if (pulse != null) { Mute(); hint.Text = idle; } return; } if (pulse == null) pulse = new Pulse(); bool open = pulse.State == Pulse.Listening && pulse.Open; Voice_(open, pulse.Level); face.Mood = open ? Mood.Listening : how == "word" ? Mood.Startled : Mood.Calm; if (box.Text != "") return;
             string say = pulse.State == Pulse.Barred ? Lang.T("O Windows bloqueia o microfone. Toque nele para abrir o ajuste.") : pulse.State == Pulse.NoMic ? Lang.T("Nenhum microfone ligado agora.") : pulse.State == Pulse.Loading ? Lang.T("Abrindo o microfone…") : open ? pulse.Text == "" ? Lang.T("Pode falar.") : pulse.Text : idle; if (hint.Text != say) hint.Text = say;
         }
         void Picked(string s) { if (answer != null) { answer.Text = s; answer.Done.Set(); } else { box.Text = s; box.CaretIndex = s.Length; box.Focus(); } }

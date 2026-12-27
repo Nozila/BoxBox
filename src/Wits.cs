@@ -131,6 +131,10 @@ namespace BoxBox
         {
             List<string> of = Talk.Words(Talk.Plain(seen.App + " " + seen.Title)), ask = Talk.Words(Talk.Plain(request)); ask.RemoveAll(delegate(string w) { return w.Length < 4 || of.Exists(delegate(string x) { return x.StartsWith(w, StringComparison.Ordinal); }); }); string left = string.Join(" ", ask.ToArray()); if (left == "") return null; string one = null; foreach (string[] p in places) if (Meant(p[1], left) && !past(p[1])) { if (one != null) return null; one = p[1]; } return one;
         }
+        /// A copy of what matters to compare later: the same things may be written over by the program.
+        internal static Sight Kept(Sight s) { Sight c = new Sight { App = s.App, Title = s.Title }; foreach (Spot x in s.Spots) c.Spots.Add(new Spot { Id = x.Id, Kind = x.Kind, Name = x.Name, Value = x.Value, Mark = x.Mark, Secret = x.Secret }); return c; }
+        /// Something in the window has another value, or is on instead of off. Going from one tab or one line to another is not a change.
+        internal static bool Altered(Sight first, Sight now) { return now.Spots.Exists(delegate(Spot x) { return x.Kind != "aba" && x.Kind != "item" && x.Kind != "texto" && first.Spots.Exists(delegate(Spot y) { return y.Kind == x.Kind && y.Name == x.Name && ((y.Value ?? "") != (x.Value ?? "") || (y.Mark ?? "") != (x.Mark ?? "")); }); }); }
         /// Something was changed in a window that keeps nothing until it is told to: with a way out ("Cancelar") and a way to keep it. That second button, or null.
         internal static Spot Unkept(Sight before, Sight seen)
         {
