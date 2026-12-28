@@ -1,0 +1,449 @@
+# Décima terceira lista: pedidos e programas novos, para medir o agente. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= empurra pra amanhã a tarefa de lavar o carro no todoist | adiada
+[inicio] todoist.exe | Hoje - Todoist
+link:Entrada
+link:Hoje
+item:Lavar o carro > tarefa
+item:Regar a horta
+botão:Agendar Lavar o carro > datas
+botão:Adicionar tarefa
+caixa:Concluir Lavar o carro:desmarcada > concluida
+[concluida] todoist.exe | Hoje - Todoist
+texto:Tarefa concluída
+botão:Desfazer > inicio
+[tarefa] todoist.exe | Lavar o carro - Todoist
+botão:Data: Hoje > datas
+botão:Prioridade
+botão:Fechar > inicio
+[datas] todoist.exe | Agendar - Todoist
+menu:Amanhã > adiada
+menu:Este fim de semana
+menu:Próxima semana
+menu:Sem data
+tecla esc > inicio
+[adiada] todoist.exe | Hoje - Todoist
+item:Regar a horta
+texto:Lavar o carro agendada para amanhã
+= apaguei sem querer o curriculo.docx, traz ele de volta da lixeira | restaurado
+[inicio] explorer.exe | Área de Trabalho
+item:Lixeira > lixeira
+item:Documentos
+item:Fotos 2025
+direito Lixeira: Esvaziar Lixeira > esvaziar
+[esvaziar] explorer.exe | Excluir vários itens
+texto:Excluir permanentemente estes 3 itens
+botão:Sim
+botão:Não > inicio
+[lixeira] explorer.exe | Lixeira
+item:curriculo.docx > marcado
+item:foto_borrada.jpg
+item:setup.exe
+botão:Esvaziar Lixeira > esvaziar
+botão:Restaurar todos os itens
+direito curriculo.docx: Restaurar > restaurado
+[marcado] explorer.exe | Lixeira
+item:curriculo.docx:selecionado
+item:foto_borrada.jpg
+botão:Restaurar os itens selecionados > restaurado
+botão:Excluir
+[restaurado] explorer.exe | Lixeira
+item:foto_borrada.jpg
+item:setup.exe
+= troca tudo que é 2025 por 2026 nesse arquivo do notepad++ | trocado
+[inicio] notepad++.exe | D:\Escola\calendario.txt - Notepad++
+menu:Arquivo
+menu:Editar > editar
+menu:Localizar > localizar
+botão:Substituir > dialogo
+texto:Início das aulas: 03/02/2025
+tecla ctrl+h > dialogo
+[editar] notepad++.exe | D:\Escola\calendario.txt - Notepad++
+menu:Desfazer
+menu:Selecionar tudo
+tecla esc > inicio
+[localizar] notepad++.exe | D:\Escola\calendario.txt - Notepad++
+menu:Localizar...
+menu:Substituir... > dialogo
+tecla esc > inicio
+[dialogo] notepad++.exe | Substituir
+campo:Localizar = 2025
+campo:Substituir por
+botão:Substituir
+botão:Substituir tudo > 2026?trocado
+botão:Fechar > inicio
+[trocado] notepad++.exe | Substituir
+texto:Substituir tudo: 9 ocorrências substituídas
+botão:Fechar
+= bota um timer de 10 minutos aí pro macarrão | contando
+[inicio] Time.exe | Relógio
+item:Sessões de foco:selecionado
+item:Temporizador > timers
+item:Alarme
+item:Cronômetro
+botão:Iniciar sessão de foco
+[timers] Time.exe | Relógio
+item:3 minutos
+item:10 minutos
+botão:Iniciar 1 minuto
+botão:Iniciar 10 minutos > contando
+botão:Adicionar um temporizador > novo
+[novo] Time.exe | Novo temporizador
+campo:Horas = 00
+campo:Minutos = 01
+campo:Segundos = 00
+botão:Salvar > 10?salvo
+botão:Cancelar > timers
+[salvo] Time.exe | Relógio
+item:10 minutos
+botão:Iniciar 10 minutos > contando
+[contando] Time.exe | Relógio
+texto:10 minutos, restam 09:59
+botão:Pausar
+= terminei o Vidas de Vidro, marca como lido no skoob | lido
+[inicio] firefox.exe | Skoob - Mozilla Firefox
+item:Lendo: Vidas de Vidro > livro
+item:Quero ler: Vidas de Papel
+link:Minha estante > estante
+[estante] firefox.exe | Minha estante - Skoob - Mozilla Firefox
+item:Vidas de Vidro, lendo > livro
+item:O Sino, lido
+link:Início > inicio
+[livro] firefox.exe | Vidas de Vidro - Skoob - Mozilla Firefox
+botão:Lido > lido
+botão:Lendo:selecionado
+botão:Quero ler
+botão:Abandonei
+botão:Atualizar progresso > progresso
+link:Início > inicio
+[progresso] firefox.exe | Histórico de leitura - Skoob - Mozilla Firefox
+campo:Página atual = 180
+botão:Gravar > livro
+botão:Fechar > livro
+[lido] firefox.exe | Vidas de Vidro - Skoob - Mozilla Firefox
+texto:Marcado como lido
+botão:Lido:selecionado
+= cola um post-it no quadro do miro escrito confirmar o buffet | colado
+[inicio] msedge.exe | Festa da firma - Miro
+botão:Selecionar
+botão:Nota adesiva > cores
+botão:Texto > texto
+botão:Formas
+item:Nota: comprar copos
+[texto] msedge.exe | Festa da firma - Miro
+campo:Caixa de texto
+botão:Nota adesiva > cores
+botão:Selecionar > inicio
+[cores] msedge.exe | Festa da firma - Miro
+botão:Amarelo > nota
+botão:Rosa > nota
+botão:Selecionar > inicio
+[nota] msedge.exe | Festa da firma - Miro
+campo:Texto da nota
+botão:Concluir > buffet?colado
+botão:Excluir > inicio
+tecla esc > buffet?colado
+[colado] msedge.exe | Festa da firma - Miro
+item:Nota: comprar copos
+item:Nota: confirmar o buffet
+botão:Nota adesiva
+= guarda a Cantina do Porto nos meus favoritos do maps | favoritado
+[inicio] chrome.exe | Google Maps - Google Chrome
+campo:Pesquise no Google Maps
+item:Cantina do Porto, 4,6 estrelas > lugar
+item:Cantina do Parque, 4,1 estrelas
+botão:Salvos > salvos
+[salvos] chrome.exe | Salvos - Google Maps - Google Chrome
+item:Favoritos, 3 lugares
+item:Quero ir, 8 lugares
+botão:Fechar > inicio
+[lugar] chrome.exe | Cantina do Porto - Google Maps
+botão:Rotas
+botão:Salvar > listas
+botão:Compartilhar
+botão:Fechar > inicio
+[listas] chrome.exe | Salvar em uma lista - Google Maps
+menu:Favoritos > favoritado
+menu:Quero ir
+menu:Com estrela
+tecla esc > lugar
+[favoritado] chrome.exe | Cantina do Porto - Google Maps
+texto:Salvo em Favoritos
+botão:Salvo
+botão:Rotas
+= não aguento mais o canal pixelbruno na twitch, para de seguir | largado
+[inicio] opera.exe | Twitch - Opera
+link:Seguindo > seguindo
+link:pixelbruno, ao vivo > canal
+link:lunacraft
+campo:Buscar
+[seguindo] opera.exe | Seguindo - Twitch - Opera
+link:pixelbruno > canal
+link:lunacraft
+[canal] opera.exe | pixelbruno - Twitch - Opera
+botão:Seguindo > menu
+botão:Notificações
+botão:Inscrever-se
+link:Início > inicio
+[menu] opera.exe | pixelbruno - Twitch - Opera
+menu:Deixar de seguir > largado
+menu:Desativar notificações
+tecla esc > canal
+[largado] opera.exe | pixelbruno - Twitch - Opera
+texto:Você não segue mais este canal
+botão:Seguir
+= no github desktop cria um branch chamado ajuste-rodape | ramo
+[inicio] GitHubDesktop.exe | GitHub Desktop - site-da-feira
+botão:Current repository: site-da-feira
+botão:Current branch: main > ramos
+botão:Fetch origin
+menu:Branch > menubranch
+[menubranch] GitHubDesktop.exe | GitHub Desktop - site-da-feira
+menu:New branch... > novo
+menu:Delete...
+tecla esc > inicio
+[ramos] GitHubDesktop.exe | GitHub Desktop - site-da-feira
+campo:Filter
+item:main:selecionado
+item:ajuste-topo
+botão:New branch > novo
+tecla esc > inicio
+[novo] GitHubDesktop.exe | Create a branch
+campo:Name
+botão:Create branch > ajuste-rodape?ramo
+botão:Cancel > inicio
+[ramo] GitHubDesktop.exe | GitHub Desktop - site-da-feira
+botão:Current branch: ajuste-rodape
+botão:Publish branch
+= deixa a Brother como impressora padrão | brother
+[inicio] control.exe | Dispositivos e Impressoras
+item:Brother HL > marcada
+item:HP Deskjet:selecionada
+item:Microsoft Print to PDF
+botão:Adicionar uma impressora
+direito Brother HL: Definir como impressora padrão > aviso
+[marcada] control.exe | Dispositivos e Impressoras
+item:Brother HL:selecionada
+item:HP Deskjet
+botão:Ver o que está sendo impresso
+botão:Propriedades do servidor de impressão
+botão:Remover dispositivo > remover
+direito Brother HL: Definir como impressora padrão > aviso
+[remover] control.exe | Remover dispositivo
+texto:Remover Brother HL deste computador
+botão:Não > marcada
+[aviso] control.exe | Impressoras
+texto:O Windows vai parar de gerenciar a impressora padrão
+botão:OK > brother
+botão:Cancelar > inicio
+[brother] control.exe | Dispositivos e Impressoras
+item:Brother HL, padrão
+item:HP Deskjet
+texto:Impressora padrão: Brother HL
+= liga a luz noturna que tá ardendo o olho | noturna
+[inicio] explorer.exe | Barra de tarefas
+botão:Volume
+botão:Rede > painel
+botão:Relógio 23:02
+botão:Configurações > sistema
+[painel] ShellExperienceHost.exe | Configurações rápidas
+botão:Wi-Fi
+botão:Modo avião
+botão:Luz noturna:desligada > noturna
+botão:Acessibilidade
+tecla esc > inicio
+[sistema] SystemSettings.exe | Sistema
+item:Tela > tela
+item:Som
+[tela] SystemSettings.exe | Tela
+texto:Brilho e cor
+caixa:Luz noturna:desligado > noturna
+botão:Voltar > sistema
+[noturna] ShellExperienceHost.exe | Configurações rápidas
+botão:Luz noturna:ligada
+texto:Luz noturna ativada
+= põe um aviso de 1 dia antes no compromisso do veterinário, na agenda do google | avisado
+[resumo] chrome.exe | Google Agenda - Semana
+texto:Veterinário da Mel
+texto:Aviso 30 minutos antes
+botão:Editar evento > editar
+botão:Excluir evento
+botão:Fechar
+[editar] chrome.exe | Editar evento - Google Agenda
+campo:Título = Veterinário da Mel
+caixa:Notificação = 30 minutos antes
+botão:Adicionar notificação > nova
+botão:Salvar > resumo
+botão:Descartar
+[nova] chrome.exe | Editar evento - Google Agenda
+campo:Antecedência = 10
+caixa:Unidade = minutos
+opção:minutos:selecionada
+opção:horas
+opção:dias > emdias
+botão:Salvar > resumo
+botão:Descartar
+[emdias] chrome.exe | Editar evento - Google Agenda
+campo:Antecedência = 1
+caixa:Unidade = dias
+botão:Salvar > avisado
+botão:Descartar
+[avisado] chrome.exe | Google Agenda - Semana
+item:Veterinário da Mel, quarta 15h
+texto:Evento salvo com aviso 1 dia antes
+= que dia eu reservei o salão de festas do prédio? vê no app do condomínio | /(?i)\b22 de (fev|fevereiro)\b|\b22\/0?2\b|\bdia 22\b/
+[inicio] msedge.exe | Meu Condomínio
+link:Avisos > avisos
+link:Reservas > reservas
+link:Encomendas
+[avisos] msedge.exe | Avisos - Meu Condomínio
+texto:Manutenção do salão de festas em 5 de janeiro
+link:Reservas > reservas
+[reservas] msedge.exe | Reservas - Meu Condomínio
+botão:Nova reserva > nova
+link:Minhas reservas > minhas
+link:Início > inicio
+[nova] msedge.exe | Nova reserva - Meu Condomínio
+texto:Salão de festas ocupado em 15 de fevereiro
+botão:Voltar > reservas
+[minhas] msedge.exe | Minhas reservas - Meu Condomínio
+texto:Churrasqueira, 8 de fevereiro
+texto:Salão de festas, 22 de fevereiro
+botão:Voltar > reservas
+= a quantos rpm a ventoinha da cpu tá girando? o hwmonitor tá aberto | /(?<!\d)1[.\s]?840(?!\d)/
+[inicio] HWMonitor.exe | CPUID HWMonitor
+item:Placa-mãe > placa
+item:Processador > cpu
+item:Placa de vídeo > gpu
+menu:Arquivo
+[cpu] HWMonitor.exe | CPUID HWMonitor
+item:Placa-mãe > placa
+texto:Temperatura do pacote = 58 °C
+texto:Consumo = 44 W
+[gpu] HWMonitor.exe | CPUID HWMonitor
+item:Placa-mãe > placa
+texto:Ventoinha da GPU = 1320 RPM
+texto:Temperatura da GPU = 49 °C
+[placa] HWMonitor.exe | CPUID HWMonitor
+item:Ventoinhas > fans
+item:Voltagens
+item:Processador > cpu
+[fans] HWMonitor.exe | CPUID HWMonitor
+texto:Ventoinha da CPU = 1840 RPM
+texto:Ventoinha do gabinete = 960 RPM
+item:Processador > cpu
+= quanta memória ram esse pc tem instalada? | /(?<![\d,.])24([,.]0)?(?!\d)|vinte e quatro/
+[inicio] SystemSettings.exe | Configurações
+item:Sistema > sistema
+item:Contas
+item:Aplicativos
+[sistema] SystemSettings.exe | Sistema
+item:Armazenamento > disco
+item:Sobre > sobre
+item:Tela
+[disco] SystemSettings.exe | Armazenamento
+texto:512 GB, 301 GB usados
+botão:Voltar > sistema
+[sobre] SystemSettings.exe | Sobre
+texto:Nome do dispositivo: PC-DA-BIA
+texto:RAM instalada: 24,0 GB
+texto:Tipo de sistema: 64 bits
+botão:Voltar > sistema
+= quanto falta pra acabar o audiolivro que eu tô ouvindo? | /(?i)\b3\s*(h|horas?)\s*(e\s*)?12|\b3:12\b|três horas e doze|\b192 min/
+[inicio] Audible.exe | Audible - Biblioteca
+item:O Mapa de Inverno, ouvindo > livro
+item:Contos do Cais, concluído > contos
+botão:Loja
+[contos] Audible.exe | Contos do Cais - Audible
+texto:Duração: 5 h 40 min
+texto:Concluído
+botão:Voltar > inicio
+[livro] Audible.exe | O Mapa de Inverno - Audible
+botão:Reproduzir
+botão:Detalhes > detalhes
+botão:Capítulos > capitulos
+botão:Voltar > inicio
+[capitulos] Audible.exe | Capítulos - Audible
+item:Capítulo 9, 24 min
+item:Capítulo 10, 31 min
+botão:Fechar > livro
+[detalhes] Audible.exe | Detalhes - Audible
+texto:Duração total: 11 h 05 min
+texto:Tempo restante: 3 h 12 min
+botão:Voltar > livro
+= que horas sai o próximo ônibus da linha 332? tá aberto no site da empresa | /(?<!\d)18\s*(h|:)\s*47|\b6:47\b|dezoito e quarenta e sete/
+[inicio] brave.exe | Transportes Campinas - Brave
+link:Linhas > linhas
+link:Tarifas
+link:Fale conosco
+[linhas] brave.exe | Linhas - Transportes Campinas - Brave
+item:Linha 323, Jardim Aurora > outra
+item:Linha 332, Terminal Central > linha
+link:Início > inicio
+[outra] brave.exe | Linha 323 - Transportes Campinas - Brave
+texto:Próxima partida: 18:35
+link:Linhas > linhas
+[linha] brave.exe | Linha 332 - Transportes Campinas - Brave
+botão:Horários de hoje > horarios
+botão:Mapa do trajeto
+link:Linhas > linhas
+[horarios] brave.exe | Linha 332 horários - Transportes Campinas - Brave
+texto:Agora: 18:30
+texto:Partidas anteriores: 17:45, 18:16
+texto:Próxima partida: 18:47
+texto:Depois: 19:18
+link:Linhas > linhas
+= com quantas faltas eu tô em química? olha no portal do aluno | /(?<!\d)6(?!\d)|\b[Ss]eis\b/
+[inicio] firefox.exe | Portal do Aluno - Mozilla Firefox
+link:Boletim > boletim
+link:Frequência > frequencia
+link:Calendário
+[boletim] firefox.exe | Boletim - Portal do Aluno - Mozilla Firefox
+texto:Química: 7,8
+texto:Biologia: 8,2
+link:Frequência > frequencia
+[frequencia] firefox.exe | Frequência - Portal do Aluno - Mozilla Firefox
+item:Biologia > bio
+item:Química > quimica
+link:Início > inicio
+[bio] firefox.exe | Frequência de Biologia - Mozilla Firefox
+texto:Faltas: 2
+botão:Voltar > frequencia
+[quimica] firefox.exe | Frequência de Química - Mozilla Firefox
+texto:Aulas dadas: 54
+texto:Faltas: 6
+botão:Voltar > frequencia
+= quanto espaço eu já usei do meu google drive? | /(?<!\d)11[,.]4(?!\d)/
+[inicio] chrome.exe | Meu Drive - Google Drive
+link:Meu Drive
+link:Compartilhados comigo
+link:Lixeira > lixeira
+link:Armazenamento > armazenamento
+botão:Novo
+item:Fotos da formatura, 2,1 GB
+[lixeira] chrome.exe | Lixeira - Google Drive
+texto:Itens na lixeira ocupam 850 MB
+link:Armazenamento > armazenamento
+[armazenamento] chrome.exe | Armazenamento - Google Drive
+texto:11,4 GB de 15 GB usados
+item:Video_viagem.mp4, 3,2 GB
+botão:Comprar armazenamento
+link:Meu Drive > inicio
+= quantos passos eu dei ontem? vê no google fit | /(?<!\d)9[.\s]?314(?!\d)/
+[inicio] chrome.exe | Google Fit - Hoje
+texto:Hoje: 2.105 passos
+botão:Diário > diario
+botão:Perfil > perfil
+[perfil] chrome.exe | Perfil - Google Fit
+texto:Meta: 8.000 passos por dia
+botão:Início > inicio
+[diario] chrome.exe | Diário - Google Fit
+item:Ontem > ontem
+item:Anteontem > anteontem
+botão:Início > inicio
+[anteontem] chrome.exe | Anteontem - Google Fit
+texto:6.842 passos
+botão:Voltar > diario
+[ontem] chrome.exe | Ontem - Google Fit
+texto:9.314 passos
+texto:6,8 km
+botão:Voltar > diario

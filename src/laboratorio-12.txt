@@ -1,0 +1,455 @@
+# Décima segunda lista: pedidos e programas novos, para medir o agente. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= prega no topo do keep a nota dos presentes de natal | fixada
+[inicio] chrome.exe | Google Keep - Google Chrome
+campo:Pesquisar
+item:Senha do portão da garagem
+item:Presentes de Natal > nota
+item:Filmes pra ver > filmes
+direito Presentes de Natal: Fixar nota > fixada
+[nota] chrome.exe | Google Keep - Google Chrome
+texto:Presentes de Natal
+texto:meia pro Leo, caneca pra Ana
+botão:Fixar nota > fixadaaberta
+botão:Arquivar
+botão:Fechar > inicio
+[filmes] chrome.exe | Google Keep - Google Chrome
+texto:Filmes pra ver
+botão:Fixar nota
+botão:Fechar > inicio
+[fixadaaberta] chrome.exe | Google Keep - Google Chrome
+texto:Presentes de Natal
+texto:Nota fixada
+botão:Desafixar nota > nota
+botão:Fechar > fixada
+[fixada] chrome.exe | Google Keep - Google Chrome
+texto:Fixadas
+item:Presentes de Natal
+texto:Outras
+item:Filmes pra ver
+= não quero mais que o OneDrive abra sozinho quando ligo o pc | desativado
+[inicio] Taskmgr.exe | Gerenciador de Tarefas
+item:Processos:selecionado
+item:Desempenho
+item:Aplicativos de inicialização > apps
+item:Usuários
+texto:OneDrive, 84 MB
+botão:Finalizar tarefa
+[apps] Taskmgr.exe | Gerenciador de Tarefas
+item:Processos > inicio
+item:Microsoft OneDrive, Habilitado > marcado
+item:Spotify, Habilitado > outro
+item:Steam, Desabilitado
+botão:Desabilitar
+direito Microsoft OneDrive, Habilitado: Desabilitar > desativado
+[marcado] Taskmgr.exe | Gerenciador de Tarefas
+item:Microsoft OneDrive, Habilitado:selecionado
+item:Spotify, Habilitado > outro
+botão:Desabilitar > desativado
+botão:Propriedades
+[outro] Taskmgr.exe | Gerenciador de Tarefas
+item:Microsoft OneDrive, Habilitado > marcado
+item:Spotify, Habilitado:selecionado
+botão:Desabilitar
+[desativado] Taskmgr.exe | Gerenciador de Tarefas
+item:Microsoft OneDrive, Desabilitado:selecionado
+item:Spotify, Habilitado
+botão:Habilitar
+= fecha a inscrição do formulário da excursão, não quero mais resposta | fechado
+[inicio] msedge.exe | Excursão para Holambra - Formulários Google
+aba:Perguntas:selecionada
+aba:Respostas > respostas
+aba:Configurações > config
+botão:Enviar > enviar
+botão:Visualizar
+[enviar] msedge.exe | Enviar formulário
+campo:Link = forms.gle/excursao
+botão:Copiar
+botão:Cancelar > inicio
+[config] msedge.exe | Excursão para Holambra - Formulários Google
+aba:Perguntas > inicio
+aba:Respostas > respostas
+caixa:Limitar a 1 resposta:desligada
+caixa:Coletar endereços de e-mail:desligada
+[respostas] msedge.exe | Excursão para Holambra - Formulários Google
+aba:Perguntas > inicio
+texto:31 respostas
+caixa:Aceitando respostas:ligado > fechado
+botão:Vincular ao Planilhas
+[fechado] msedge.exe | Excursão para Holambra - Formulários Google
+texto:31 respostas
+caixa:Aceitando respostas:desligado
+texto:Este formulário não aceita mais respostas
+= tira aquela Balada do Asfalto da minha playlist de estrada no deezer | retirada
+[inicio] Deezer.exe | Deezer
+link:Início
+link:Favoritas > favoritas
+link:Estrada > estrada
+link:Academia
+[favoritas] Deezer.exe | Favoritas - Deezer
+link:Estrada > estrada
+item:Balada do Asfalto
+botão:Remover dos favoritos de Balada do Asfalto
+[estrada] Deezer.exe | Estrada - Deezer
+item:Céu de Janeiro
+item:Balada do Asfalto
+item:Trevo
+botão:Mais opções de Balada do Asfalto > opcoes
+botão:Mais opções de Trevo
+botão:Excluir playlist
+direito Balada do Asfalto: Remover da playlist > retirada
+[opcoes] Deezer.exe | Estrada - Deezer
+menu:Adicionar à fila
+menu:Adicionar a outra playlist
+menu:Remover da playlist > retirada
+tecla esc > estrada
+[retirada] Deezer.exe | Estrada - Deezer
+item:Céu de Janeiro
+item:Trevo
+texto:Música removida da playlist
+= cancela a impressão do boletim que ficou presa na fila | cancelado
+[inicio] SystemSettings.exe | Impressoras e scanners
+item:Epson da sala > epson
+item:Microsoft Print to PDF
+botão:Adicionar dispositivo
+[epson] SystemSettings.exe | Epson da sala
+botão:Abrir fila de impressão > fila
+botão:Imprimir página de teste
+botão:Remover
+[fila] PrintQueue.exe | Epson da sala - Fila de impressão
+item:boletim.pdf, erro
+item:mapa.png, aguardando
+botão:Mais opções de boletim.pdf > menu
+botão:Mais opções de mapa.png
+direito boletim.pdf, erro: Cancelar > cancelado
+[menu] PrintQueue.exe | Epson da sala - Fila de impressão
+menu:Pausar
+menu:Reiniciar
+menu:Cancelar > cancelado
+tecla esc > fila
+[cancelado] PrintQueue.exe | Epson da sala - Fila de impressão
+item:mapa.png, imprimindo
+texto:boletim.pdf foi cancelado
+= joga o email da reunião de pais pra voltar amanhã cedo, agora não dá pra ver | adiado
+[inicio] chrome.exe | Caixa de entrada - Gmail - Google Chrome
+item:Escola Girassol, Reunião de pais > email
+item:Loja de tintas, Orçamento
+botão:Adiar Reunião de pais > quando
+botão:Arquivar Reunião de pais
+botão:Adiar Orçamento
+[email] chrome.exe | Reunião de pais - Gmail - Google Chrome
+texto:Reunião de pais, sala 4
+botão:Voltar > inicio
+botão:Arquivar
+botão:Adiar > quando
+botão:Responder
+[quando] chrome.exe | Adiar até - Gmail - Google Chrome
+menu:Amanhã, 08:00 > adiado
+menu:Este fim de semana
+menu:Próxima semana
+menu:Escolher data e hora
+tecla esc > inicio
+[adiado] chrome.exe | Caixa de entrada - Gmail - Google Chrome
+item:Loja de tintas, Orçamento
+texto:Conversa adiada até amanhã, 08:00
+= deixa minha corrida de hoje no strava visível só pra mim | privada
+[corrida] firefox.exe | Corrida matinal - Strava - Mozilla Firefox
+texto:5,2 km em 31:40
+botão:Editar atividade > editar
+botão:Compartilhar
+link:Painel
+[editar] firefox.exe | Editar atividade - Strava - Mozilla Firefox
+campo:Título = Corrida matinal
+caixa:Quem pode ver = Todos > quem
+botão:Salvar > corrida
+botão:Descartar > corrida
+[quem] firefox.exe | Editar atividade - Strava - Mozilla Firefox
+opção:Todos:selecionada > editar
+opção:Seguidores
+opção:Somente você > escolhido
+[escolhido] firefox.exe | Editar atividade - Strava - Mozilla Firefox
+campo:Título = Corrida matinal
+caixa:Quem pode ver = Somente você > quem
+botão:Salvar > privada
+botão:Descartar > corrida
+[privada] firefox.exe | Corrida matinal - Strava - Mozilla Firefox
+texto:Atividade salva, visível somente para você
+link:Painel
+= faz um cartão no anki: na frente maçã em inglês, atrás apple | criado
+[inicio] anki.exe | Usuário 1 - Anki
+item:Inglês > baralho
+item:Capitais
+botão:Adicionar > novo
+botão:Painel
+botão:Criar baralho
+[baralho] anki.exe | Inglês - Anki
+texto:Para revisar: 14
+botão:Estudar agora > estudo
+botão:Adicionar > novo
+botão:Baralhos > inicio
+[estudo] anki.exe | Inglês - Anki
+texto:cachorro
+botão:Mostrar resposta
+botão:Baralhos > inicio
+[novo] anki.exe | Adicionar
+caixa:Baralho = Inglês
+campo:Frente
+campo:Verso
+botão:Adicionar > apple?criado
+botão:Fechar > inicio
+tecla ctrl+enter > criado
+[criado] anki.exe | Adicionar
+texto:Cartão adicionado
+campo:Frente
+campo:Verso
+botão:Fechar > inicio
+= baixa esse convite do canva como png | baixado
+[inicio] msedge.exe | Convite de aniversário - Canva
+botão:Redimensionar
+botão:Baixar > baixar
+botão:Compartilhar
+texto:Aniversário da Bruna
+[baixar] msedge.exe | Baixar - Canva
+caixa:Tipo de arquivo = PDF padrão > tipos
+botão:Baixar
+botão:Voltar > inicio
+[tipos] msedge.exe | Baixar - Canva
+opção:PNG > png
+opção:JPG
+opção:PDF padrão:selecionada > baixar
+[png] msedge.exe | Baixar - Canva
+caixa:Tipo de arquivo = PNG > tipos
+caixa:Fundo transparente:desmarcada
+botão:Baixar > baixado
+botão:Voltar > inicio
+[baixado] msedge.exe | Convite de aniversário - Canva
+texto:Download do PNG concluído
+botão:Compartilhar
+= dá 4 estrelas pro filme A Última Balsa no letterboxd | avaliado
+[inicio] brave.exe | Letterboxd - Brave
+campo:Pesquisar filmes
+link:A Última Balsa > filme
+link:A Primeira Balsa
+link:Minha lista
+[filme] brave.exe | A Última Balsa - Letterboxd - Brave
+texto:Dirigido por Júlia Serrano
+botão:Assistido
+botão:Curtir
+botão:1 estrela
+botão:2 estrelas
+botão:3 estrelas
+botão:4 estrelas > avaliado
+botão:5 estrelas
+botão:Avaliar ou registrar > registrar
+link:Início > inicio
+[registrar] brave.exe | Eu assisti - Letterboxd - Brave
+campo:Resenha
+botão:4 estrelas > quase
+botão:Fechar > filme
+[quase] brave.exe | Eu assisti - Letterboxd - Brave
+texto:Sua nota: 4 estrelas
+campo:Resenha
+botão:Salvar > avaliado
+botão:Fechar > filme
+[avaliado] brave.exe | A Última Balsa - Letterboxd - Brave
+texto:Sua nota: 4 estrelas
+botão:Remover nota
+= liga a legenda aqui no meet que não tô entendendo o que falam | legendado
+[inicio] chrome.exe | Meet - Aula de violão
+botão:Microfone:desligado
+botão:Câmera:ligada
+botão:Levantar a mão
+botão:Ativar legendas > legendado
+botão:Mais opções > mais
+botão:Chat da reunião
+botão:Sair da chamada
+[mais] chrome.exe | Meet - Aula de violão
+menu:Alterar layout
+menu:Tela cheia
+menu:Configurações > config
+tecla esc > inicio
+[config] chrome.exe | Configurações - Meet
+item:Áudio
+item:Vídeo
+item:Legendas > painel
+botão:Fechar > inicio
+[painel] chrome.exe | Configurações - Meet
+caixa:Legendas:desligado > legendado
+botão:Fechar > inicio
+[legendado] chrome.exe | Meet - Aula de violão
+texto:Legendas ativadas
+botão:Desativar legendas
+botão:Sair da chamada
+= quero que os links abram no vivaldi e não no edge, define ele como padrão | padrao
+[inicio] SystemSettings.exe | Configurações
+item:Sistema
+item:Aplicativos > aplicativos
+item:Personalização
+[aplicativos] SystemSettings.exe | Aplicativos
+item:Aplicativos instalados
+item:Aplicativos padrão > padroes
+item:Inicialização
+[padroes] SystemSettings.exe | Aplicativos padrão
+campo:Pesquisar aplicativos
+item:Microsoft Edge
+item:Vivaldi > vivaldi
+botão:Voltar > aplicativos
+[vivaldi] SystemSettings.exe | Vivaldi
+botão:Definir padrão > padrao
+item:.htm
+item:.pdf
+botão:Voltar > padroes
+[padrao] SystemSettings.exe | Vivaldi
+texto:Vivaldi é o navegador padrão
+botão:Voltar
+= quantos aparelhos tão pendurados no meu wifi agora? o painel do roteador tá aberto | /(?<!\d)11(?!\d)|\b[Oo]nze\b/
+[inicio] firefox.exe | Roteador - Mozilla Firefox
+link:Status > status
+link:Rede sem fio > semfio
+link:Dispositivos conectados > lista
+link:Sistema
+[status] firefox.exe | Status - Roteador - Mozilla Firefox
+texto:Internet: conectada
+texto:Ligado há 6 dias
+link:Dispositivos conectados > lista
+[semfio] firefox.exe | Rede sem fio - Roteador - Mozilla Firefox
+campo:Nome da rede = CasaDaMarina
+texto:Canal 6
+link:Início > inicio
+[lista] firefox.exe | Dispositivos conectados - Roteador - Mozilla Firefox
+texto:Total conectado: 11
+texto:Com fio: 2
+texto:Sem fio: 9
+item:Notebook da Ana
+item:TV da sala
+item:Celular do Leo
+link:Início > inicio
+= quanto de tinta ciano ainda tem na impressora? | /(?<!\d)23\s*(%|por cento)|vinte e três por cento/
+[inicio] EpsonSmartPanel.exe | Epson Smart Panel
+botão:Digitalizar
+botão:Copiar
+botão:Status da impressora > status
+botão:Manutenção > manutencao
+[manutencao] EpsonSmartPanel.exe | Manutenção - Epson Smart Panel
+botão:Limpar cabeçote
+botão:Alinhar cabeçote
+botão:Voltar > inicio
+[status] EpsonSmartPanel.exe | Status - Epson Smart Panel
+texto:Pronta para imprimir
+botão:Ver níveis de tinta > tinta
+botão:Voltar > inicio
+[tinta] EpsonSmartPanel.exe | Níveis de tinta - Epson Smart Panel
+texto:Preto: 71%
+texto:Ciano: 23%
+texto:Magenta: 58%
+texto:Amarelo: 40%
+botão:Voltar > status
+= que nota eu tirei na redação de português lá no classroom? | /(?<!\d)8[,.]5(?!\d)|oito e meio/
+[inicio] chrome.exe | Google Sala de Aula
+item:Português 2º B > turma
+item:Física 2º B
+botão:Menu principal
+[turma] chrome.exe | Português 2º B - Sala de Aula
+aba:Mural:selecionada
+aba:Atividades > atividades
+aba:Pessoas
+texto:Prof. Caio postou um novo material
+botão:Página inicial > inicio
+[atividades] chrome.exe | Português 2º B - Sala de Aula
+item:Redação: a cidade, devolvida > redacao
+item:Lista de crase, devolvida > crase
+aba:Mural > turma
+[crase] chrome.exe | Lista de crase - Sala de Aula
+texto:Nota: 7/10
+botão:Voltar > atividades
+[redacao] chrome.exe | Redação: a cidade - Sala de Aula
+texto:Devolvida
+texto:Nota: 8,5/10
+botão:Voltar > atividades
+= qual pasta tá ocupando mais espaço no C? o windirstat já escaneou | /(?i)\bv[íi]deos\b/
+[inicio] windirstat.exe | WinDirStat - C:\
+item:C:\, 412 GB > raiz
+botão:Atualizar
+botão:Abrir
+[raiz] windirstat.exe | WinDirStat - C:\
+item:Usuários, 268 GB > usuarios
+item:Windows, 41 GB
+item:Arquivos de Programas, 96 GB
+[usuarios] windirstat.exe | WinDirStat - C:\
+item:marina, 266 GB > marina
+item:Público, 2 GB
+botão:Subir um nível > raiz
+[marina] windirstat.exe | WinDirStat - C:\
+item:Vídeos, 187 GB
+item:Imagens, 44 GB
+item:Downloads, 29 GB
+item:Documentos, 6 GB
+botão:Subir um nível > usuarios
+= quantos graus tá fazendo no quarto do bebê? | /(?<!\d)23([,.]0)?(?!\d)|vinte e três/
+[inicio] chrome.exe | Google Home
+item:Sala, 26 °C > sala
+item:Quarto do bebê > quarto
+item:Cozinha
+link:Automações
+[sala] chrome.exe | Sala - Google Home
+texto:Temperatura: 26 °C
+botão:Voltar > inicio
+[quarto] chrome.exe | Quarto do bebê - Google Home
+item:Abajur, desligado
+item:Sensor de ambiente > sensor
+botão:Voltar > inicio
+[sensor] chrome.exe | Sensor de ambiente - Google Home
+texto:Temperatura: 23 °C
+texto:Umidade: 55%
+botão:Voltar > quarto
+= onde foi parar o orcamento_reforma.xlsx? procura no everything | /(?i)\bobra\b/
+[inicio] Everything.exe | Everything
+campo:Pesquisar
+menu:Arquivo
+menu:Pesquisar
+item:orcamento_viagem.xlsx, D:\Ferias
+botão:Buscar > orcamento?resultado
+tecla enter > orcamento?resultado
+[resultado] Everything.exe | orcamento - Everything
+campo:Pesquisar = orcamento
+item:orcamento_reforma.xlsx, D:\Casa\Obra
+item:orcamento_viagem.xlsx, D:\Ferias
+item:orcamento_antigo.txt, C:\Users\rafa\Desktop
+= até quando tenho que devolver o livro Jardim de Sal pra biblioteca? | /(?i)\b14 de (jan|janeiro)\b|\b14\/0?1\b|\bdia 14\b/
+[inicio] msedge.exe | Biblioteca Municipal de Campinas
+link:Acervo > acervo
+link:Minha conta > conta
+link:Horários
+[acervo] msedge.exe | Acervo - Biblioteca
+campo:Buscar título
+item:Jardim de Sal, emprestado
+link:Minha conta > conta
+[conta] msedge.exe | Minha conta - Biblioteca
+link:Empréstimos ativos > emprestimos
+link:Histórico > historico
+link:Reservas
+[historico] msedge.exe | Histórico - Biblioteca
+texto:Jardim de Sal, devolvido em 3 de março
+link:Minha conta > conta
+[emprestimos] msedge.exe | Empréstimos - Biblioteca
+texto:A Ilha Curta, devolver até 6 de janeiro
+texto:Jardim de Sal, devolver até 14 de janeiro
+botão:Renovar Jardim de Sal
+link:Minha conta > conta
+= que horas abrem os portões do festival de inverno? o ingresso tá no sympla | /(?<!\d)15\s*(h|:00|horas)|\b3 da tarde|quinze horas/
+[inicio] brave.exe | Sympla - Brave
+link:Explorar
+link:Meus ingressos > ingressos
+[ingressos] brave.exe | Meus ingressos - Sympla - Brave
+item:Festival de Inverno, 12 de julho > ingresso
+item:Feira de vinil, encerrado
+[ingresso] brave.exe | Ingresso - Sympla - Brave
+texto:Festival de Inverno
+texto:Começo dos shows: 17h
+botão:Ver QR code
+link:Página do evento > evento
+link:Meus ingressos > ingressos
+[evento] brave.exe | Festival de Inverno - Sympla - Brave
+texto:Sábado, 12 de julho
+texto:Abertura dos portões: 15h
+texto:Shows a partir das 17h
+link:Meus ingressos > ingressos
