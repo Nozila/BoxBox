@@ -175,6 +175,8 @@ namespace BoxBox
             string keep = null; bool way = false; foreach (string l in lines) { Match m = Regex.Match(l.Trim(), @"^\d+ botão (.+)$"); if (!m.Success || m.Groups[1].Value.Contains("[")) continue; string b = Talk.Plain(m.Groups[1].Value).Trim(); if (b == "cancelar" || b == "cancel") way = true; else if (Regex.IsMatch(b, "^(?:ok|salvar|save|exportar|export|converter|convert|criar|create|conectar|connect|confirmar|confirm|concluir|done|aplicar|apply|renomear|rename|instalar|install)$")) keep = m.Groups[1].Value.Trim(); }
             if (way && keep != null && !Clicked(past, keep)) return "a janela ainda espera: falta apertar “" + keep + "”"; string last = Pending(request, past, lines, way); return last == null ? null : "a escolha foi feita, mas ainda não vale: falta apertar “" + last + "”";
         }
+        /// "Pronto, desenhei", "Coloquei o chapéu": told as finished.
+        internal static bool Over(string said) { return Regex.IsMatch(" " + string.Join(" ", Talk.Words(said ?? "").ToArray()) + " ", " (?:pronto|feito|terminei|concluido|[a-z]{2,}ei|abri|escrevi) "); }
         /// The last thing it did was to change something in this window, and the button that makes it count is still there: one that confirms, or one that says what was asked ("Silenciar", when the request is to silence).
         internal static string Pending(string request, string past, string[] lines, bool way)
         {
