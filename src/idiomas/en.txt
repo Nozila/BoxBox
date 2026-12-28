@@ -4294,3 +4294,23 @@ Motor da NVIDIA	NVIDIA engine
 Em uso. Os modelos falam com a placa pelo caminho da própria NVIDIA.	In use. The models talk to the card through the path made by NVIDIA.
 Opcional. Os modelos falam com a placa pelo caminho da própria NVIDIA, em vez do que serve para todas. 	Optional. The models talk to the card through the path made by NVIDIA, instead of the one that works on every card. 
 Abri a busca na loja da Steam, mas a página não apareceu para eu ler.	I opened the search in the Steam store, but the page did not show up for me to read.
+Esse tipo de desenho eu não faço.	That kind of drawing I don't do.
+Imaginando 	Imagining 
+A imagem saiu em branco, então fiz só o contorno.	The picture came out blank, so I only drew the outline.
+Pintando, camada 	Painting, layer 
+Não consegui escolher as cores neste programa, então fiz só o contorno.	I could not choose the colors in this program, so I only drew the outline.
+Parei no meio do desenho: 	I stopped in the middle of the drawing: 
+A tela está bloqueada, e assim eu não vejo nem mexo em nada. Desbloqueie o computador e me peça de novo.	The screen is locked, so I can't see or touch anything. Unlock the computer and ask me again.
+Apagar o desenho com cor	Erase drawing with color
+Baixar o desenho com cor	Download drawing with color
+Desenho com cor e sombra	Drawing with color and shade
+Pronto. Peça “desenha um gato no Paint” e o agente cria a imagem na hora e pinta com o mouse.	Ready. Ask “draw a cat in Paint” and the agent creates the picture on the spot and paints it with the mouse.
+Opcional. O agente cria a imagem na hora, neste computador, e pinta com o mouse. Sem ele, faz só o contorno. 	Optional. The agent creates the picture on the spot, on this computer, and paints it with the mouse. Without it, only the outline is drawn. 
+Falta espaço nesse disco para baixar o desenho com cor.	There is not enough room on that disk to download drawing with color.
+O desenho saiu diferente do que eu planejei: só 	The drawing came out different from what I planned: only 
+% das cores estão no lugar.	% of the colors are in place.
+Tem um jogo aberto, e criar a imagem usaria a placa inteira. Me peça de novo depois.	A game is open, and creating the picture would use the whole graphics card. Ask me again later.
+A imagem demorou mais de 10 minutos e eu parei.	The picture took more than 10 minutes and I stopped.
+Faltou memória na placa para criar a imagem.	The graphics card ran out of memory to create the picture.
+O motor de desenho fechou sem criar a imagem (código 	The drawing engine closed without creating the picture (code 
+A imagem veio com defeito.	The picture came out damaged.

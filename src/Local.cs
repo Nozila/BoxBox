@@ -230,11 +230,12 @@ namespace BoxBox
         }
         internal static string Unpack(string zip, string home, string print) { return Unpack(zip, home, print, false); }
         /// part: only libraries, of a package that goes along with another one.
-        internal static string Unpack(string zip, string home, string print, bool part)
+        internal static string Unpack(string zip, string home, string print, bool part) { return Unpack(zip, home, print, part, Name); }
+        internal static string Unpack(string zip, string home, string print, bool part, string main)
         {
             string temp = home + "-novo"; if (Directory.Exists(temp)) Directory.Delete(temp, true); Directory.CreateDirectory(temp); long all = 0; bool found = false; using (ZipArchive z = ZipFile.OpenRead(zip)) foreach (ZipArchiveEntry e in z.Entries)
             {
-                string n = Path.GetFileName(e.FullName.Replace('/', '\\')); if (n == "") continue; bool need = n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || n.Equals(Name, StringComparison.OrdinalIgnoreCase) || n.StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase); if (!need) continue; all += e.Length; if (all > 1500L << 20) { Directory.Delete(temp, true); return Lang.T("O motor tem algo fora do lugar. Apaguei sem usar."); } e.ExtractToFile(Path.Combine(temp, n), true); found |= n.Equals(Name, StringComparison.OrdinalIgnoreCase); // only the server and what it needs; the other tools of the package stay out
+                string n = Path.GetFileName(e.FullName.Replace('/', '\\')); if (n == "") continue; bool need = n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || n.Equals(main, StringComparison.OrdinalIgnoreCase) || n.StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase); if (!need) continue; all += e.Length; if (all > 1500L << 20) { Directory.Delete(temp, true); return Lang.T("O motor tem algo fora do lugar. Apaguei sem usar."); } e.ExtractToFile(Path.Combine(temp, n), true); found |= n.Equals(main, StringComparison.OrdinalIgnoreCase); // only the server and what it needs; the other tools of the package stay out
             }
             if (!found && !part) { Directory.Delete(temp, true); return Lang.T("O motor veio sem o programa principal. Apaguei sem usar."); } if (Directory.Exists(home)) Directory.Delete(home, true); Directory.Move(temp, home); if (print != "") File.WriteAllText(Path.Combine(home, "pronto.txt"), print); return null;
         }

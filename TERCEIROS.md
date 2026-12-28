@@ -34,6 +34,8 @@ Nada disto é copiado nem distribuído por este projeto. Cada item segue a licen
 | [Silero VAD](https://github.com/snakers4/silero-vad) v5 (MIT) | Saber quando alguém está falando | GitHub do sherpa-onnx |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) b13722 (MIT) | Rodar modelos de IA no próprio computador | GitHub do projeto |
 | Bibliotecas CUDA da NVIDIA (cudart, cuBLAS 12.4), licença da NVIDIA | Só para quem escolhe o motor da NVIDIA. Não vêm com o Box Box | GitHub do llama.cpp |
+| [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) master-1352 (MIT) | Criar a imagem que o agente desenha com cor. Só baixa se você pedir | GitHub do projeto |
+| [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), da Black Forest Labs (Apache 2.0), na [versão reduzida da Unsloth](https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF), com o [Qwen3 4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF) da Alibaba (Apache 2.0) | O modelo que imagina o desenho e o que entende o pedido | Hugging Face |
 | Modelos de IA da lista: Qwen, Gemma, Ministral, Granite e gpt-oss (Apache 2.0) | Responder sem internet | Contas dos fabricantes e do projeto do motor no Hugging Face |
 | [Qwen3-TTS 1.7B Base](https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF), da Alibaba (Apache 2.0) | Falar com voz natural, no próprio computador | Conta do projeto do motor no Hugging Face |
 | [Node.js](https://nodejs.org) 26.15.1 (MIT e licenças que ele lista) | Rodar a ligação com o WhatsApp | nodejs.org |

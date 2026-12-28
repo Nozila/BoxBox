@@ -36,7 +36,7 @@ marca/logo-nucleo*
 tools/logos.py
 imagens/
 
-motor-ia/
+motor-*/
 modelos/
 avisos.json
 consumo.json
