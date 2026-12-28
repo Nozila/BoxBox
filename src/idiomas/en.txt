@@ -4269,3 +4269,18 @@ Não achei esse nome exato na loja da Steam. O mais parecido que apareceu:	I did
 Achei na loja da Steam: 	Found in the Steam store: 
 . A página da busca está aberta.	. The search page is open.
 Achei na loja da Steam:	Found in the Steam store:
+A IA local no processador	The local AI on the processor
+A IA local rodando na placa de vídeo	The local AI running on the graphics card
+Estar com um jogo aberto	Having a game open
+O Box Box lendo a placa de vídeo	Box Box reading the graphics card
+Estar na bateria	Being on battery
+Estar na tomada	Being plugged in
+Estava ligado, ou tinha acabado de desligar, em 	It was on, or had just been switched off, in 
+ quedas que consegui acompanhar, e só em 	 falls I was able to follow, and on only 
+Por acaso isso quase não acontece: menos de 1 chance em 	By chance that almost never happens: less than 1 in 
+Ainda pode ser coincidência.	It may still be a coincidence.
+Aprendendo como este processador esquenta: 	Learning how this processor heats up: 
+Aprendi como este processador esquenta e estou testando um jeito mais calmo de segurar a temperatura.	I learned how this processor heats up and I am testing a calmer way to hold the temperature.
+Ajustado para este processador: as trocas de limite foram de 	Tuned for this processor: the changes of the limit went from 
+ por minuto, com média de 	 a minute, averaging 
+Testei outro jeito de segurar a temperatura e ele não foi melhor aqui, então voltei ao anterior.	I tested another way to hold the temperature and it was no better here, so I went back to the previous one.

@@ -333,7 +333,7 @@ namespace BoxBox
     {
         [StructLayout(LayoutKind.Sequential)] sealed class MemoryInfo { public uint Size = 64, Load; public ulong Total, Free, TotalPage, FreePage, TotalVirtual, FreeVirtual, Extended; }
         [DllImport("kernel32")] static extern bool GlobalMemoryStatusEx([In, Out] MemoryInfo m);
-        readonly IPower firmware; readonly IGpu control; readonly IClockLimit plan; readonly Thermostat thermostat; readonly Thermometer meter; double temperature = -1; readonly string folder, file; readonly Thread thread; readonly AutoResetEvent wake = new AutoResetEvent(false);
+        readonly IPower firmware; readonly IGpu control; readonly IClockLimit plan; readonly Thermostat thermostat; readonly Tamer tamer; readonly Thermometer meter; double temperature = -1; readonly string folder, file; readonly Thread thread; readonly AutoResetEvent wake = new AutoResetEvent(false);
         readonly Forecast forecast; readonly Nvidia gpu = new Nvidia(); readonly Adapter other = new Adapter(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
         readonly List<Session> sessions = new List<Session>(); readonly List<string> heavy = new List<string>(); readonly List<int> usual = new List<int>(), peaks = new List<int>();
         volatile bool stopping, watching, again; volatile Config config; volatile int gameId; Found found; Session session; string game, candidate, problem, ts, ceilingOf, thermo = "off"; DateTime opened; bool shifted, allowed = true, refusal; int before = -1, chosen = -1; double ceiling = 100, suspicion, scanIn = 12, over; bool learnt;
@@ -350,7 +350,7 @@ namespace BoxBox
         /// limit may be null: then the processor is never touched.
         public Monitor(IPower p, IGpu g, IClockLimit limit, Config c, string sessionFile)
         {
-            firmware = p; control = g; plan = limit; thermostat = limit == null ? null : new Thermostat(limit); config = c.Clone(); chosen = config.PowerMode; meter = new Thermometer(delegate { return firmware.CpuTemperature; }, counters.Temperature); /* elsewhere that sensor may be some other part of the board */ file = sessionFile; folder = Path.GetDirectoryName(file);
+            firmware = p; control = g; plan = limit; thermostat = limit == null ? null : new Thermostat(limit); config = c.Clone(); tamer = new Tamer(Path.Combine(Path.GetDirectoryName(sessionFile), "termostato.json"), Chip.Name); if (thermostat != null) thermostat.Use(tamer.Use); chosen = config.PowerMode; meter = new Thermometer(delegate { return firmware.CpuTemperature; }, counters.Temperature); /* elsewhere that sensor may be some other part of the board */ file = sessionFile; folder = Path.GetDirectoryName(file);
             recorder = new Recorder(History); learner = new Learner(Path.Combine(folder, "aprendido.json")); forecast = new Forecast(Path.Combine(folder, "previsao.json")); shelf = new Shelf(Path.Combine(folder, "jogos.json"));
             thread = new Thread(Run, 512 * 1024); thread.IsBackground = true; thread.Priority = ThreadPriority.AboveNormal; // it holds the temperature, so a full processor must not starve it
             sessions.AddRange(Session.Load(file));
@@ -390,13 +390,13 @@ namespace BoxBox
         {
             if (plan != null) plan.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
             Ledger.Edit(folder, delegate(Ledger l) { l.Begun(DateTime.Now); }); watcher.Turns.Began = delegate(Warn w, Stats s) { Ledger.Edit(folder, delegate(Ledger l) { l.Begin(w, s.Key ?? s.Game, s.Name ?? s.Game, Watcher.Measure(w.Id, s), DateTime.Now); }); }; watcher.Turns.Ended = delegate(string id, Stats s, int seconds, bool left) { Ledger.Edit(folder, delegate(Ledger l) { l.End(id, s.Key ?? s.Game, Watcher.Measure(id, s), seconds, left, DateTime.Now); }); };
-            Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3; bool warm = false;
+            Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3; bool warm = false;
             while (!stopping)
             {
                 try
                 {
                     double now = clock.Elapsed.TotalSeconds, passed = Math.Min(10, now - last); last = now; Interlocked.Exchange(ref temperature, meter.Read(passed, config.Ceiling)); if (now - look >= 2.9) { Look(now - look); look = now; }
-                    meter.Often = watching; Board(); if (chosen != config.PowerMode) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
+                    Trail.Beat(DateTime.Now); Trail.Set("jogo", gameId == 0 ? "" : game); Trail.Set("energia", Plugged ? "tomada" : "bateria"); Trail.Set("leitura", !gpu.Missing && (watching || gameId != 0 || warm) ? "placa" : ""); meter.Often = watching; Board(); if (chosen != config.PowerMode) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
                     if (scanIn > 0 && (scanIn -= passed) <= 0) Scan();
                     if (watching || gameId != 0 || warm)
                     {
@@ -410,7 +410,7 @@ namespace BoxBox
                 catch (Exception e) { problem = e.Message; }
                 wake.WaitOne(watching || gameId != 0 || warm || seen ? 1000 : 3000);
             }
-            End(); if (thermostat != null) thermostat.Off(); if (fansMax) firmware.SetFans(false); gpu.Close(); other.Dispose(); busy.Dispose();
+            Trail.End(DateTime.Now); End(); if (thermostat != null) thermostat.Off(); if (fansMax) firmware.SetFans(false); gpu.Close(); other.Dispose(); busy.Dispose();
         }
         internal bool InFront() { bool full; return Front.Program(out full) == gameId; }
         static bool Has(List<string> l, string exe) { return l != null && l.Exists(delegate(string e) { return string.Equals(e, exe, StringComparison.OrdinalIgnoreCase); }); }
@@ -432,7 +432,7 @@ namespace BoxBox
             if (!config.Thermostat || s.Ts || !plugged) { thermostat.Off(); thermo = !config.Thermostat ? "off" : s.Ts ? "ts" : "battery"; if (!config.Thermostat) { thermostat.Trust(); refusal = false; } }
             else
             {
-                thermostat.Tick(s.CpuTemp, s.CpuMhz, config.Ceiling, passed); thermo = !thermostat.Obeyed ? "refused" : thermostat.Limit > 0 ? "holding" : "ready";
+                int was = thermostat.Limit; thermostat.Tick(s.CpuTemp, s.CpuMhz, config.Ceiling, passed); if (thermostat.Obeyed && was > 0 && thermostat.Limit > 0) { if (tamer.Add(s.CpuTemp, s.CpuMhz, config.Ceiling, thermostat.Limit == was ? 0 : 1, passed)) thermostat.Use(tamer.Use); } else tamer.Break(); thermo = !thermostat.Obeyed ? "refused" : thermostat.Limit > 0 ? "holding" : "ready";
                 if (!thermostat.Obeyed && !refusal) { refusal = true; bool opens = ThrottleStop.Start(); problem = Lang.T("O Windows não obedeceu ao limite de temperatura. ") + (opens ? Lang.T("Abri o ThrottleStop para cuidar disso.") : Lang.T("Abra o ThrottleStop por enquanto.")); }
             }
             s.ClockLimit = thermostat.Limit; s.Thermo = thermo;

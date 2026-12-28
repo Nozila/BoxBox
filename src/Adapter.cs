@@ -49,6 +49,8 @@ namespace BoxBox
         [DllImport("kernel32")] static extern bool GetLogicalProcessorInformationEx(int kind, IntPtr data, ref uint size); [DllImport("kernel32")] static extern uint GetSystemFirmwareTable(uint provider, uint id, byte[] data, uint size);
         /// Top: the fastest clock in MHz; Base: the one it holds without boost; Mixed: it has fast and small cores.
         public static readonly int Base, Top; public static readonly bool Mixed;
+        /// The name the maker gave it, to notice when it is another one.
+        public static string Name { get { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) return ((k == null ? null : k.GetValue("ProcessorNameString") as string) ?? "?").Trim(); } }
         static Chip()
         {
             using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) { object v = k == null ? null : k.GetValue("~MHz"); Base = v is int && (int)v > 400 ? (int)v : 2000; }

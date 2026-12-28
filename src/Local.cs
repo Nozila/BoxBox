@@ -181,11 +181,11 @@ namespace BoxBox
                 {
                     while (true)
                     {
-                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { lock (last) Text(224, 700, Motor.Why(p.ExitCode, string.Join("\n", last.ToArray()))); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); }
+                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { lock (last) Text(224, 700, Motor.Why(p.ExitCode, string.Join("\n", last.ToArray()))); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); if (Channel == "BoxBox.Motor") { Trail.Home = Path.GetFullPath(Path.Combine(Parcel.Home, "..")); Trail.Set("ia", Motor.Where); } }
                         if (up && (DateTime.UtcNow - new DateTime(V.ReadInt64(8), DateTimeKind.Utc)).TotalSeconds > Motor.Rest) return 0; if (up && ++turn % 3 == 0 && (!Host || !stay() && Motor.Playing())) return 0;
                     }
                 }
-                finally { if (V.ReadInt32(16) != Failed) V.Write(16, 0); V.Write(0, 0); try { if (!p.HasExited) p.Kill(); p.WaitForExit(5000); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } p.Dispose(); }
+                finally { if (V.ReadInt32(16) != Failed) V.Write(16, 0); V.Write(0, 0); try { if (!p.HasExited) p.Kill(); p.WaitForExit(5000); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } p.Dispose(); if (up && Channel == "BoxBox.Motor") Trail.Set("ia", ""); }
             }
         }
         /// Without the program near the clock nobody would close this one, so it goes too.
@@ -197,7 +197,7 @@ namespace BoxBox
     /// ours takes care of it: starts it when somebody needs it, closes it after minutes without use and at once when a game opens.
     public static class Motor
     {
-        public const string Id = "own"; const string Channel_ = "BoxBox.Motor"; internal static string Channel = Channel_; const string Name = "llama-server.exe"; public const int Rest = 300;
+        public const string Id = "own"; const string Channel_ = "BoxBox.Motor"; internal static string Channel = Channel_; const string Name = "llama-server.exe"; public const int Rest = 300; internal const string Where = "placa Vulkan"; // what the trail writes about it
         internal static readonly Slab Kit = new Slab { Name = "llama-b13722-bin-win-vulkan-x64.zip", Bytes = 31191856, Print = "03eadf1a6bc1f74342bed0d1d02b91332917dd6b9ce863d899d167d8ce8aa264" }; const string From = "https://github.com/ggml-org/llama.cpp/releases/download/b13722/";
         internal static string Exe { get { return Path.Combine(Parcel.Home, "..", "motor-ia", Name); } } static string Mark { get { return Path.Combine(Path.GetDirectoryName(Exe), "pronto.txt"); } }
         public static bool Here { get { try { return File.Exists(Exe) && File.Exists(Mark) && File.ReadAllText(Mark) == Kit.Print; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } } }

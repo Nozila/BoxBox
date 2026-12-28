@@ -60,7 +60,7 @@ namespace BoxBox
     /// ThrottleStop's PROCHOT offset asks the chip to do. Below that temperature the processor is completely free.
     public sealed class Thermostat
     {
-        public const int Step = 25; public static readonly int Floor = Math.Min(2300, Chip.Base); int sent; double limit, ignored, idle, soft = -1, age = 1e6; readonly IClockLimit plan;
+        public const int Step = 25; public static readonly int Floor = Math.Min(2300, Chip.Base); int sent; double limit, ignored, idle, soft = -1, age = 1e6; readonly IClockLimit plan; Gains g = new Gains(); public void Use(Gains x) { if (x != null && x.Sane) g = x; }
         public int Limit { get { return sent; } } public bool Obeyed { get; private set; }
         public Thermostat(IClockLimit p) { plan = p; Obeyed = true; }
         public void Off() { limit = 0; if (sent != 0) plan.Restore(); sent = 0; ignored = idle = 0; soft = -1; age = 1e6; }
@@ -69,19 +69,19 @@ namespace BoxBox
         public void Tick(double temp, double mhz, int target, double seconds)
         {
             if (temp < 0 || !Obeyed) { Off(); return; } age += seconds;
-            // The reading comes in whole degrees and shakes. Following each shake made Windows rewrite its power settings up to 25 times a minute, for the same clock. A real rise still counts at once.
-            soft = soft < 0 ? temp : soft + (temp - soft) * .6; double over = Math.Max(soft, temp > soft ? temp - 2 : soft) - target;
+            // The reading comes in whole degrees and shakes. How much of a shake to follow is learned on each computer (Tamer). A real rise always counts at once.
+            soft = soft < 0 ? temp : soft + (temp - soft) * g.Soft; double over = Math.Max(soft, temp > soft ? temp - 2 : soft) - target;
             if (limit > 0 && mhz > limit + 250) { ignored += seconds; if (ignored >= 20) { Obeyed = false; Off(); return; } } else ignored = 0;
             if (over >= .7)
             {
                 // Start from what the processor is really doing: a limit above that would change nothing.
-                double from = limit == 0 ? (mhz > 0 ? mhz : PowerPlan.Top) : mhz > 0 ? Math.Min(limit, mhz + 100) : limit; limit = Math.Max(Floor, from - Math.Min(160, 15 * over) * Math.Min(1.5, seconds)); idle = 0;
+                double from = limit == 0 ? (mhz > 0 ? mhz : PowerPlan.Top) : mhz > 0 ? Math.Min(limit, mhz + 100) : limit; limit = Math.Max(Floor, from - Math.Min(160, g.Down * over) * Math.Min(1.5, seconds)); idle = 0;
             }
-            else if (limit > 0 && over < -.5)
+            else if (limit > 0 && over < -g.Dead)
             {
-                limit += Math.Min(200, -over * 15) * Math.Min(1.5, seconds); idle = over <= -8 ? idle + seconds : 0; if (limit >= PowerPlan.Top || idle >= 15) limit = 0;
+                limit += Math.Min(200, -over * g.Up) * Math.Min(1.5, seconds); idle = over <= -8 ? idle + seconds : 0; if (limit >= PowerPlan.Top || idle >= 15) limit = 0;
             }
-            int to = (int)limit / Step * Step; if (to == sent || to != 0 && sent != 0 && (to > sent ? to - sent < 3 * Step || age < 3 : sent - to < 2 * Step || age < 3 && over < 4)) return; age = 0; if (to == 0) { plan.Restore(); sent = 0; } else if (plan.Set(to)) sent = to; else { Obeyed = false; Off(); }
+            int to = (int)limit / Step * Step; if (to == sent || to != 0 && sent != 0 && (to > sent ? to - sent < g.Rise || age < g.Wait : sent - to < g.Fall || age < g.Wait && over < 4)) return; age = 0; if (to == 0) { plan.Restore(); sent = 0; } else if (plan.Set(to)) sent = to; else { Obeyed = false; Off(); }
         }
     }
 }
