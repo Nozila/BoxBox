@@ -209,6 +209,21 @@ namespace BoxBox
             }
         }
         static Bitmap Grab(Rectangle r) { Bitmap b = new Bitmap(r.Width, r.Height, PixelFormat.Format24bppRgb); try { using (Graphics g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, System.Drawing.Point.Empty, r.Size); return b; } catch (System.ComponentModel.Win32Exception) { b.Dispose(); return null; } }
+        [DllImport("user32")] static extern bool SetWindowDisplayAffinity(IntPtr h, uint how);
+        /// The windows of the agent itself, like its bar and the light around the screen, do not show up in the picture.
+        static Bitmap Clean_(Rectangle r)
+        {
+            List<IntPtr> own = new List<IntPtr>(); int me; using (System.Diagnostics.Process p = System.Diagnostics.Process.GetCurrentProcess()) me = p.Id; EnumWindows(delegate(IntPtr h, IntPtr l) { int id; if (IsWindowVisible(h)) { GetWindowThreadProcessId(h, out id); if (id == me && SetWindowDisplayAffinity(h, 0x11)) own.Add(h); } return true; }, IntPtr.Zero);
+            try { if (own.Count > 0) Thread.Sleep(90); return Grab(r); } finally { foreach (IntPtr h in own) SetWindowDisplayAffinity(h, 0); }
+        }
+        public string Snap(Sight w, bool whole)
+        {
+            try
+            {
+                IntPtr h = w == null ? IntPtr.Zero : w.Window; using (Bitmap b = (whole ? null : Shot(h, w.Width, w.Height)) ?? Clean_(whole || w == null || w.Width < 50 ? (h == IntPtr.Zero ? System.Windows.Forms.Screen.PrimaryScreen : System.Windows.Forms.Screen.FromHandle(h)).Bounds : new Rectangle(w.Left, w.Top, w.Width, w.Height))) { if (b == null) return null; string f = BoxBox.Snap.Next(DateTime.Now); b.Save(f, ImageFormat.Png); return f; }
+            }
+            catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (ExternalException) { return null; }
+        }
         /// The window as an image, only asked for when it describes nothing and the user allowed it.
         public byte[] Picture(Sight w)
         {

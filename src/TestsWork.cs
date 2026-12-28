@@ -363,7 +363,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
         /// A program that only exists here: each screen says where each click leads.
         sealed class World : IHands
         {
-            public string Request, Goal, At, First; public readonly Dictionary<string, Sight> Rooms = new Dictionary<string, Sight>(); public readonly Dictionary<string, string> Ways = new Dictionary<string, string>(); public int Acts; public Action<Step, Spot> Did = delegate { };
+            public string Snap(Sight w, bool whole) { return null; } public string Request, Goal, At, First; public readonly Dictionary<string, Sight> Rooms = new Dictionary<string, Sight>(); public readonly Dictionary<string, string> Ways = new Dictionary<string, string>(); public int Acts; public Action<Step, Spot> Did = delegate { };
             public static List<World> Load(string[] lines)
             {
                 List<World> all = new List<World>(); World w = null; Sight s = null; string room = null; foreach (string raw in lines)

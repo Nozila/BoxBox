@@ -4255,3 +4255,8 @@ Tudo o que eu sei fazer	Everything I can do
 Exemplos por assunto	Examples by subject
 Volume que chega do microfone	Volume coming from the microphone
 Tentei desenhar com as ferramentas deste programa e nada apareceu. Parei para não ficar repetindo.	I tried to draw with the tools of this program and nothing showed up. I stopped so as not to keep repeating it.
+Tirando o print	Taking a screenshot
+Aqui está o print.	Here is the screenshot.
+Aqui estão os prints.	Here are the screenshots.
+O Windows não deixou tirar o print.	Windows did not allow the screenshot.
+Procurando o print…	Looking for the screenshot…
