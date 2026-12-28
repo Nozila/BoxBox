@@ -113,7 +113,7 @@ namespace BoxBox
         }
         void Open()
         {
-            try { Keen k = new Keen(tongue); k.Final = delegate(string t) { Done(t); }; k.Partial = delegate(string t) { if (Partial != null) Partial(t); }; k.Enough = delegate(string t) { return Enough == null ? 7 : Enough(t); }; if (Apart && hand == null) { line = new System.Collections.Concurrent.BlockingCollection<short[]>(); hand = new Thread(Work); hand.IsBackground = true; hand.Start(); } keen = k; }
+            try { Keen k = new Keen(tongue); k.Final = delegate(string t) { Done(t); }; k.Partial = delegate(string t) { if (Partial != null) Partial(t); }; k.Enough = delegate(string t) { int n = Enough == null ? 7 : Enough(t); return gate.Noisy ? Math.Max(8, n) : n; }; if (Apart && hand == null) { line = new System.Collections.Concurrent.BlockingCollection<short[]>(); hand = new Thread(Work); hand.IsBackground = true; hand.Start(); } keen = k; }
             catch (InvalidOperationException) { bad = true; } catch (DllNotFoundException) { bad = true; } catch (EntryPointNotFoundException) { bad = true; } finally { opening = false; }
         }
         void Work() { foreach (short[] b in line.GetConsumingEnumerable()) lock (door) { Keen k = keen; if (k == null) continue; if (b.Length == 0) k.End(); else k.Feed(b); } }
