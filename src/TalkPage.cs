@@ -167,6 +167,12 @@ namespace BoxBox
 
         /// For the pictures: files coming, going and waiting to be sent.
         internal void SampleClips(string picture) { diary.Talk.RemoveRange(0, Math.Max(0, diary.Talk.Count - 2)); diary.Heard(true, Lang.T("Quanto deu a farmácia? Põe numa planilha"), Moment_, new List<string> { picture }); diary.Heard(false, Lang.T("Deu R$ 48,90. Criei Farmácia.xlsx em Documentos, pasta Box Box."), Moment_, new List<string> { @"C:\Documentos\Box Box\" + Lang.T("Farmácia.xlsx") }); clips.Add(@"C:\Documentos\" + Lang.T("Contrato de aluguel.pdf")); clips.Add(picture); Clips_(); TalkPage_(); }
+        /// For the pictures: subjects with something said in each one, one of them left halfway.
+        internal void SampleTalk(bool open, bool find)
+        {
+            string[][] said = { new string[] { Lang.T("Abre a Steam e acha os jogos mais vendidos"), Lang.T("Os três primeiros são Stardew Valley, Hades II e Balatro.") }, new string[] { Lang.T("Qual hotel em Gramado aceita crianças?"), Lang.T("Achei quatro. O mais barato tem café da manhã e fica a 600 m do centro.") }, new string[] { Lang.T("Traduz meu currículo para o inglês"), Lang.T("Cheguei até aqui: abri o arquivo. Daí não consegui salvar a cópia.") } }; List<Line> old = new List<Line>(); int i = 0;
+            foreach (Topic t in diary.Topics) { if (i >= said.Length) break; foreach (int k in new int[] { 0, 1 }) { Line l = new Line(); l.Mine = k == 0; l.Text = said[i][k]; l.Time = t.Time; l.Topic = t.Id; old.Insert(0, l); } if (i == 2) t.Deed = new Deed { Request = said[i][0], Said = said[i][1], Time = t.Time }; i++; } old.Sort(delegate(Line a, Line b) { int c = string.CompareOrdinal(a.Time, b.Time); return c != 0 ? c : (b.Mine ? 1 : 0) - (a.Mine ? 1 : 0); }); diary.Talk.InsertRange(0, old); if (open && diary.Topics.Count > 0) open_ = diary.Topics[0].Id; if (find) Get<TextBox>("PastFind").Text = Lang.T("hotel"); shownTalk = null; TalkPage_();
+        }
         /// The sample with everything going on at once, for looking at the screen.
         static Diary Busy_()
         { Only();

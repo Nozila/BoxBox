@@ -4231,3 +4231,10 @@ Limpar a busca	Clear the search
 O que lembrar	What to remember
 O que ele deve lembrar de você	What it should remember about you
 Procurar nas memórias	Search memories
+Abre a Steam e acha os jogos mais vendidos	Open Steam and find the best sellers
+Os três primeiros são Stardew Valley, Hades II e Balatro.	The top three are Stardew Valley, Hades II and Balatro.
+Qual hotel em Gramado aceita crianças?	Which hotel in Gramado takes children?
+Achei quatro. O mais barato tem café da manhã e fica a 600 m do centro.	I found four. The cheapest one has breakfast and is 600 m from downtown.
+Traduz meu currículo para o inglês	Translate my résumé into English
+Cheguei até aqui: abri o arquivo. Daí não consegui salvar a cópia.	I got this far: opened the file. Then I couldn't save the copy.
+hotel	hotel
