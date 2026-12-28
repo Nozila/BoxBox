@@ -118,9 +118,9 @@ namespace BoxBox
         /// The whole work. looks: how many times it looks at it and tries to do better. say: what goes on, for the bar. The value is the reason when there is no picture.
         internal static Func<string, Size, int, Action<string>, Func<bool>, KeyValuePair<Bitmap, string>> Make = delegate(string what, Size to, int looks, Action<string> say, Func<bool> stop)
         {
-            Bitmap best = null; string svg = null; what = Spot.Short(Regex.Replace(what ?? "", @"\s+", " ").Trim(), 300); try
+            Bitmap best = null; string svg = null, study = ""; what = Spot.Short(Regex.Replace(what ?? "", @"\s+", " ").Trim(), 300); try
             {
-                for (int i = 0; i < 2 && best == null; i++) { say(Lang.T("Estudando como desenhar ") + what); string said = Ask(System_, "Desenhe: " + what, null, 9000); if (stop()) return new KeyValuePair<Bitmap, string>(null, null); SizeF sheet; List<Shape> l = Read(said, out sheet); Bitmap b = Show(l, sheet, to); if (Worth(l, b)) { best = b; svg = Svg(said); say(Thought(said, "ESTUDO")); } else b.Dispose(); }
+                for (int i = 0; i < 2 && best == null; i++) { say(Lang.T("Estudando como desenhar ") + what); string said = Ask(System_, "Desenhe: " + what + (study == "" ? "" : "\n\nO seu estudo já está pronto:\n" + study + "\n\nNão estude de novo. Escreva agora o bloco <svg> inteiro."), null, 9000); if (stop()) return new KeyValuePair<Bitmap, string>(null, null); SizeF sheet; List<Shape> l = Read(said, out sheet); Bitmap b = Show(l, sheet, to); if (Worth(l, b)) { best = b; svg = Svg(said); say(Thought(said, "ESTUDO")); } else { b.Dispose(); if ((said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase) < 0) study = Spot.Short((said ?? "").Trim(), 1500); } } // a light one sometimes stops after the study
                 if (best == null) return new KeyValuePair<Bitmap, string>(null, Lang.T("A inteligência artificial em uso não conseguiu montar esse desenho com cor."));
                 for (int i = 0; i < looks; i++) try
                     {
