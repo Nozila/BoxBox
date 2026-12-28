@@ -20,7 +20,7 @@ namespace BoxBox
         /// What the agent receives. When the person only completed or corrected the last task, it is that task and their own words, not a summary of them.
         internal string Whole(string task)
         {
-            Diary d = part || a.Read == null ? null : a.Read(); Deed w = d == null ? null : d.Deed; return w == null || !w.Fresh(a.Now) || string.IsNullOrEmpty(request) || Reflex.Acts(request) || Apps.Named(request).Count > 0 || !Deed.Corrects(request) ? task : Deed.Mend(w.Request, w.Said, request);
+            Diary d = part || a.Read == null ? null : a.Read(); Deed w = d == null ? null : Deed.Current(d, a.Now); return w == null || string.IsNullOrEmpty(request) || Reflex.Acts(request) || Apps.Named(request).Count > 0 || !Deed.Corrects(request) ? task : Deed.Mend(w.Request, w.Said, request);
         }
         /// Everything the tools brought, for whoever checks the work.
         public string Read { get { lock (read) return read.ToString(); } }

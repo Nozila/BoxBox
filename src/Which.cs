@@ -88,6 +88,10 @@ namespace BoxBox
     {
         public string Request { get; set; } public string Question { get; set; } public string Said { get; set; } public string Time { get; set; } public string Trail { get; set; } public string Stuck { get; set; } public List<string> Did { get; set; } public bool Good { get; set; } /* Trail: every step and what it caused, for whoever goes on; Did: the same in the words of a person; Stuck: what stopped it */
         public const char Mark = '\u0002'; public bool Fresh(DateTime now) { double m = (now - Store.Time(Time)).TotalMinutes; return !string.IsNullOrEmpty(Request) && m > -1 && m < 15; }
+        /// The one of the conversation in use, for as long as somebody comes back to it; without one there, the last of all, for a few minutes.
+        internal static Deed Current(Diary d, DateTime now) { string id = d.Into != null && d.Into != Topic.New && Topic.Get(d, d.Into) != null ? d.Into : Topic.Now(d); Topic t = Topic.Get(d, id); if (t != null && t.Deed != null && !string.IsNullOrEmpty(t.Deed.Request) && (now - Store.Time(t.Deed.Time)).TotalHours < 48) return t.Deed; return d.Deed != null && d.Deed.Fresh(now) ? d.Deed : null; }
+        /// Was the end of it the last thing said in its conversation? Then what comes next is about it, whatever the hour.
+        internal bool Ends(Diary d, DateTime now) { if (Fresh(now)) return true; string id = d.Into != null && Topic.Get(d, d.Into) != null ? d.Into : Topic.Now(d), end = Talk.Plain(Spot.Short(Question ?? Said, 60)); Line l = d.Talk.FindLast(delegate(Line x) { return !x.Mine && (x.Topic ?? Topic.Day) == id; }); return l != null && end != "" && (Talk.Plain(Spot.Short(l.Text, 60)) == end || Talk.Plain(Spot.Short(l.Text, 60)) == Talk.Plain(Spot.Short(Said, 60))); }
         /// The request and the answer in one line, and back.
         public static string Join(string request, string answer) { return request + Mark + answer; }
         public static string Split(string text, out string answer) { int i = (text ?? "").IndexOf(Mark); answer = i < 0 ? null : text.Substring(i + 1); return i < 0 ? text : text.Substring(0, i); }

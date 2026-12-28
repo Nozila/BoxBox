@@ -50,18 +50,18 @@ namespace BoxBox
         /// The person corrects what the agent has just answered: the first request goes on, and not a new one made from the wrong answer.
         internal static Reply Mend(string text, Diary d, Around a)
         {
-            Deed w = d.Deed; if (w == null || w.Question != null || string.IsNullOrEmpty(w.Said) || !w.Fresh(a.Now) || !a.Config.Has("agent") || !Ai.Ready || !Deed.Corrects(text)) return null; Line last = d.Talk.FindLast(delegate(Line l) { return !l.Mine; }); if (last == null || Talk.Plain(Spot.Short(last.Text, 60)) != Talk.Plain(Spot.Short(w.Said, 60))) return null;
+            Deed w = Deed.Current(d, a.Now); if (w == null || w.Question != null || string.IsNullOrEmpty(w.Said) || !a.Config.Has("agent") || !Ai.Ready || !Deed.Corrects(text)) return null; string id = d.Into != null && Topic.Get(d, d.Into) != null ? d.Into : Topic.Now(d); Line last = d.Talk.FindLast(delegate(Line l) { return !l.Mine && (l.Topic ?? Topic.Day) == id; }); if (last == null || Talk.Plain(Spot.Short(last.Text, 60)) != Talk.Plain(Spot.Short(w.Said, 60))) return null;
             Reply r = new Reply(Lang.T("Certo, entendi errado. Vou de novo, com o seu pedido inteiro.")); r.Act = Deed.Mend(w.Request, w.Said, text); r.Mood = Mood.Thinking; return r;
         }
         /// Asked about its own work: what is written down is said, and what is happening now if it is still working.
         internal static Reply Itself(string text, Diary d, Around a)
         {
-            if (!Deed.Itself(text) || !a.Config.Has("agent")) return null; if (a.Read != null && !a.Alone && Reach.Busy) return new Reply(Lang.T("Ainda estou trabalhando. Agora: ") + Reach.One.Say.TrimEnd('.') + "."); Deed w = d.Deed; if (w == null || string.IsNullOrEmpty(w.Request) || Math.Abs((a.Now - Store.Time(w.Time)).TotalMinutes) > 180) return null; Reply r = new Reply(w.Tell()); r.Mood = Mood.Thinking; return r;
+            if (!Deed.Itself(text) || !a.Config.Has("agent")) return null; if (a.Read != null && !a.Alone && Reach.Busy) return new Reply(Lang.T("Ainda estou trabalhando. Agora: ") + Reach.One.Say.TrimEnd('.') + "."); Deed w = Deed.Current(d, a.Now) ?? d.Deed; if (w == null || string.IsNullOrEmpty(w.Request) || Math.Abs((a.Now - Store.Time(w.Time)).TotalHours) > 48) return null; Reply r = new Reply(w.Tell()); r.Mood = Mood.Thinking; return r;
         }
         /// The answer to what the agent was asking when it stopped, said anywhere: the task goes on from there.
         internal static Reply Resume(string text, Diary d, Around a)
         {
-            Deed w = d.Deed; if (w == null || w.Question == null || !w.Fresh(a.Now) || !a.Config.Has("agent") || !Deed.Answers(text)) return null; Reply r = new Reply(Lang.T("Entendi. Continuo de onde parei.")); r.Act = Deed.Join(w.Request, text); r.Mood = Mood.Thinking; w.Question = null; d.Dirty = true; return r;
+            Deed w = Deed.Current(d, a.Now); if (w == null || w.Question == null || !w.Ends(d, a.Now) || !a.Config.Has("agent") || !Deed.Answers(text)) return null; Reply r = new Reply(Lang.T("Entendi. Continuo de onde parei.")); r.Act = Deed.Join(w.Request, text); r.Mood = Mood.Thinking; w.Question = null; if (d.Deed != null && d.Deed.Time == w.Time) d.Deed.Question = null; d.Dirty = true; return r;
         }
         /// A task inside a program, with several parts, is for the agent. A fixed rule would catch one word of it, like "jogados", and answer something else.
         internal static bool Works(string text, Around a) { return a.Config.Has("agent") && Reflex.Acts(text) && Talk.Words(text).Count >= 7 && Apps.Named(text).Count > 0 && !Regex.IsMatch(Talk.Plain(text), @"\b(?:lembr\w*|anot\w*|timer|alarme|despert\w*|cronometr\w*)\b"); }
