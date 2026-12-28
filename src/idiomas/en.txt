@@ -4293,3 +4293,4 @@ Baixar o motor da NVIDIA	Download the NVIDIA engine
 Motor da NVIDIA	NVIDIA engine
 Em uso. Os modelos falam com a placa pelo caminho da própria NVIDIA.	In use. The models talk to the card through the path made by NVIDIA.
 Opcional. Os modelos falam com a placa pelo caminho da própria NVIDIA, em vez do que serve para todas. 	Optional. The models talk to the card through the path made by NVIDIA, instead of the one that works on every card. 
+Abri a busca na loja da Steam, mas a página não apareceu para eu ler.	I opened the search in the Steam store, but the page did not show up for me to read.
