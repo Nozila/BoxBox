@@ -10,8 +10,43 @@ namespace BoxBox
     /// every AI knows from the web (M, L, C, Q, Z). Where to draw is found on the screen, in any program.
     internal static class Sketch
     {
-        internal const string System_ = "Você desenha com o mouse, em traços, como quem usa um lápis. Dada uma coisa, escreva o contorno dela.\nforma: em até 20 palavras, as partes que fazem alguém reconhecer essa coisa e onde cada uma fica.\ncaminho: um caminho SVG, só com os comandos M, L, C, Q e Z em maiúsculas e números inteiros de 0 a 1000. x cresce para a direita e y cresce para BAIXO: o topo é y perto de 0. Cada M levanta o lápis e começa outro traço. Use a área quase toda, no máximo 14 traços, e feche com Z o que é fechado.\nExemplos:\numa casa: M200 900 L200 450 L500 150 L800 450 L800 900 Z M430 900 L430 650 L570 650 L570 900\num coração: M500 900 C100 600 100 150 500 350 C900 150 900 600 500 900 Z\num rosto feliz: M500 100 C1030 100 1030 900 500 900 C-30 900 -30 100 500 100 Z M350 350 L350 430 M650 350 L650 430 M300 600 Q500 820 700 600";
-        internal const string Form = "forma:string:200,caminho:string:1400";
+        internal static string System_ = "Você desenha com o mouse, em traços, como quem usa um lápis. Dada uma coisa, monte o desenho dela com partes simples, da maior para a menor.\nforma: em até 25 palavras, as partes que fazem alguém reconhecer essa coisa, e o tamanho e o lugar de cada uma.\npartes: uma parte atrás da outra, separadas por ponto e vírgula. Cada parte é um tipo, dois-pontos e pontos \"x y\" separados por vírgula, em números inteiros de 0 a 1000. x cresce para a direita e y cresce para BAIXO: o topo é y perto de 0 e o chão é y perto de 1000. Use a área quase toda, no máximo 14 partes, e faça uma encostar na outra onde elas se tocam de verdade.\nTipos:\nlinha: reta de ponto a ponto, aberta\nfechado: reta de ponto a ponto que volta ao começo\ncurva: linha suave que passa por todos os pontos, aberta\nvolta: contorno suave que passa por todos os pontos e fecha\nmetade: só o lado ESQUERDO de uma coisa simétrica, do topo até o fundo, começando e terminando em x 500. O lado direito sai sozinho, igual\ncírculo: x do centro, y do centro, raio\noval: x do centro, y do centro, raio para os lados, raio para cima\nsombra: a região fechada que fica riscada, por onde a luz não bate. Só quando pedirem sombra ou volume\nExemplos:\numa casa: fechado: 200 450, 500 150, 800 450, 800 900, 200 900; fechado: 430 900, 430 650, 570 650, 570 900\num coração: metade: 500 320, 400 190, 240 180, 150 330, 220 540, 500 900\num rosto feliz: círculo: 500 500 400; círculo: 360 400 40; círculo: 640 400 40; curva: 300 620, 400 730, 500 760, 600 730, 700 620\numa bola com sombra: círculo: 500 450 350; sombra: 640 140, 800 300, 840 500, 720 730, 540 790, 690 600, 720 380; oval: 500 860 330 40";
+        internal const string Form = "forma:string:260,partes:string:1400";
+        /// The strokes of what the AI answered: parts by name or, from who prefers it, a path of the web.
+        internal static List<List<PointF>> Lines(string said) { return Regex.IsMatch(said ?? "", @"\bM\s*-?\d") ? Parse(said) : Parts(said); }
+        /// "metade: 500 50, 350 600, 500 900; sombra: ..." A small AI knows where a line goes through much better than it knows the handles of a curve, and what is alike on both sides it only has to get right once.
+        internal static List<List<PointF>> Parts(string said)
+        {
+            List<List<PointF>> all = new List<List<PointF>>(); foreach (Match m in Regex.Matches(Talk.Plain(said ?? ""), @"\b(linha|fechado|curva|volta|metade|circulo|oval|sombra)\s*:?\s*((?:[-\d.]+[\s,()]*)+)"))
+            {
+                string kind = m.Groups[1].Value; List<float> n = new List<float>(); foreach (Match x in Regex.Matches(m.Groups[2].Value, @"-?\d+(?:\.\d+)?")) { float v; if (float.TryParse(x.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) n.Add(Math.Max(-500, Math.Min(1500, v))); } if (all.Count > 160) break;
+                if (kind == "circulo" || kind == "oval") { int each = kind == "oval" ? 4 : 3; if (n.Count < each) continue; float w = Math.Abs(n[2]), h = kind == "oval" ? Math.Abs(n[3]) : w; if (w < 1 || h < 1) continue; List<PointF> o = new List<PointF>(); for (int i = 0; i <= 48; i++) { double a = Math.PI * 2 * i / 48 - Math.PI / 2; o.Add(new PointF(n[0] + (float)(w * Math.Cos(a)), n[1] + (float)(h * Math.Sin(a)))); } all.Add(o); continue; }
+                List<PointF> l = new List<PointF>(); for (int i = 0; i + 1 < n.Count; i += 2) { PointF p = new PointF(n[i], n[i + 1]); if (l.Count == 0 || l[l.Count - 1] != p) l.Add(p); } if (l.Count < 2) continue; bool round = kind != "linha" && kind != "curva" && kind != "metade"; if (round && l.Count > 2 && l[0] == l[l.Count - 1]) l.RemoveAt(l.Count - 1);
+                if (kind == "metade") all.Add(Both(l)); else if (kind == "linha") all.Add(l); else if (kind == "fechado") { l.Add(l[0]); all.Add(l); } else if (l.Count < 3) all.Add(l); else if (kind == "sombra") all.AddRange(Hatch(Smooth(l, true, l[0], l[0]), 26)); else all.Add(Smooth(l, kind == "volta", After(l[1], l[0]), After(l[l.Count - 2], l[l.Count - 1])));
+            }
+            return all;
+        }
+        static PointF After(PointF a, PointF b) { return new PointF(2 * b.X - a.X, 2 * b.Y - a.Y); }
+        /// A soft line that goes through every point (Catmull-Rom). before and after: what would come outside the ends.
+        static List<PointF> Smooth(List<PointF> l, bool closed, PointF before, PointF after)
+        {
+            List<PointF> o = new List<PointF> { l[0] }; int c = l.Count; for (int i = 0; i < (closed ? c : c - 1); i++) { PointF p = l[i], q = l[(i + 1) % c], a = i > 0 ? l[i - 1] : closed ? l[c - 1] : before, b = i + 2 < c ? l[i + 2] : closed ? l[(i + 2) % c] : after; for (int k = 1; k <= 12; k++) { float t = k / 12f, u = t * t, v = u * t; o.Add(new PointF(.5f * (2 * p.X + (q.X - a.X) * t + (2 * a.X - 5 * p.X + 4 * q.X - b.X) * u + (3 * p.X - a.X - 3 * q.X + b.X) * v), .5f * (2 * p.Y + (q.Y - a.Y) * t + (2 * a.Y - 5 * p.Y + 4 * q.Y - b.Y) * u + (3 * p.Y - a.Y - 3 * q.Y + b.Y) * v))); } } return o;
+        }
+        /// The left side and its reflection. Where the line meets the middle going up it is a tip; going sideways, it is round.
+        static List<PointF> Both(List<PointF> l)
+        {
+            float mid = Math.Abs(l[0].X - l[l.Count - 1].X) < 60 ? l[0].X : 500; if (l[0].X != mid) l.Insert(0, new PointF(mid, l[0].Y)); if (l[l.Count - 1].X != mid) l.Add(new PointF(mid, l[l.Count - 1].Y)); Func<PointF, PointF, PointF> end = delegate(PointF next, PointF tip) { return Math.Abs(next.Y - tip.Y) > 1.2 * Math.Abs(next.X - tip.X) ? After(next, tip) : new PointF(2 * mid - next.X, next.Y); };
+            List<PointF> o = l.Count < 3 ? new List<PointF>(l) : Smooth(l, false, end(l[1], l[0]), end(l[l.Count - 2], l[l.Count - 1])); for (int i = o.Count - 2; i >= 0; i--) o.Add(new PointF(2 * mid - o[i].X, o[i].Y)); return o;
+        }
+        /// Shade the way a pencil does it: slanted lines side by side, only inside the region.
+        static List<List<PointF>> Hatch(List<PointF> l, float gap)
+        {
+            List<List<PointF>> o = new List<List<PointF>>(); float low = float.MaxValue, high = float.MinValue; foreach (PointF p in l) { low = Math.Min(low, p.X + p.Y); high = Math.Max(high, p.X + p.Y); } bool back = false; for (float s = low + gap; s < high && o.Count < 60; s += gap * 1.414f)
+            {
+                List<float> x = new List<float>(); for (int i = 0; i < l.Count; i++) { PointF p = l[i], q = l[(i + 1) % l.Count]; float a = p.X + p.Y - s, b = q.X + q.Y - s; if (a < 0 == b < 0) continue; x.Add(p.X + (q.X - p.X) * a / (a - b)); } x.Sort(); for (int i = 0; i + 1 < x.Count; i += 2) { if (x[i + 1] - x[i] < 8) continue; PointF p = new PointF(x[i], s - x[i]), q = new PointF(x[i + 1], s - x[i + 1]); o.Add(back ? new List<PointF> { q, p } : new List<PointF> { p, q }); back = !back; }
+            }
+            return o;
+        }
         /// The strokes of a path, each one a list of points close to each other. Empty when it is not a path.
         internal static List<List<PointF>> Parse(string path)
         {

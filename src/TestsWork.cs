@@ -421,6 +421,19 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
             }
             finally { Parcel.Home = home; Mouth.Seat.Stop(); Mouth.Pack.where = where; Mouth.Channel = seat; }
         }
+        /// What a real model draws, as pictures for a person to look at: nothing touches the screen. BOXBOX_TESTE_TEXTO: a file with other instructions, to compare.
+        static void Draw_()
+        {
+            string id = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELO"), list = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PEDIDOS"), shelf = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"), other = Environment.GetEnvironmentVariable("BOXBOX_TESTE_TEXTO"), to = Environment.GetEnvironmentVariable("BOXBOX_TESTE_SAIDA"), channel = Motor.Channel; Gguf.Fake = shelf; Motor.Channel = "BoxBox.Teste.Motor." + Guid.NewGuid(); Environment.SetEnvironmentVariable("BOXBOX_TESTE_CANAL", Motor.Channel); if (id == null || list == null || to == null || Gguf.Get(id) == null || !Motor.Here) { log.Add("      faltou o modelo, a lista ou a pasta"); return; } string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Ai.Use(dir); try
+            {
+                Thinker.Edit(delegate(Thinker t) { t.Use = Motor.Id; t.Models[Motor.Id] = id; }); try { Motor.Ready(id); } catch (AiError e) { log.Add("      " + e.Say); } if (Motor.Model != id) { log.Add("      o motor não abriu: " + Motor.Trouble); return; } if (other != null) Sketch.System_ = File.ReadAllText(other).Replace("\r", ""); int n = 0; foreach (string raw in File.ReadAllLines(list))
+                {
+                    if (raw.Trim() == "") continue; System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); string said = "", why = ""; List<List<System.Drawing.PointF>> l = new List<List<System.Drawing.PointF>>(); try { said = Sketch.Think(raw); Dictionary<string, object> o = Ai.Json(said); l = Sketch.Lines(Ai.Str(o, "partes") + Ai.Str(o, "caminho")); } catch (AiError e) { why = e.Say; } n++; log.Add("      > " + raw + " [" + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s, " + l.Count + " traços] " + why + said);
+                    using (System.Drawing.Bitmap b = new System.Drawing.Bitmap(300, 300)) using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) { g.Clear(System.Drawing.Color.White); g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; foreach (List<System.Drawing.Point> k in Sketch.Fit(l, new System.Drawing.Rectangle(-50, -50, 400, 400))) if (k.Count > 1) g.DrawLines(System.Drawing.Pens.Black, k.ToArray()); b.Save(Path.Combine(to, n + ".png")); }
+                }
+            }
+            finally { Motor.Stop(); Motor.Channel = channel; Gguf.Fake = null; Ai.Use(null); try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
         /// Whole conversations with a real model, one line for each thing the user says. Read by a person: nothing here can tell a good answer from a bad one.
         static void Chat_()
         {
