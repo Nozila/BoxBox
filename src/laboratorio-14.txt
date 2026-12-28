@@ -1,0 +1,498 @@
+# Décima quarta lista: pedidos e programas novos, para medir o agente e comparar modelos. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= põe a foto do gato como papel de parede, ela tá aberta aqui no fotos | fundo
+[inicio] photos.exe | gato_sofa.jpg - Fotos
+botão:Editar imagem
+botão:Girar
+botão:Excluir > excluir
+botão:Imprimir
+botão:Ver mais > mais
+imagem:gato_sofa.jpg
+[excluir] photos.exe | Excluir este arquivo?
+botão:Excluir
+botão:Cancelar > inicio
+[mais] photos.exe | gato_sofa.jpg - Fotos
+menu:Salvar como
+menu:Copiar
+menu:Definir como > definir
+menu:Redimensionar imagem
+menu:Abrir com
+tecla esc > inicio
+[definir] photos.exe | gato_sofa.jpg - Fotos
+menu:Tela de fundo > fundo
+menu:Tela de bloqueio > bloqueio
+tecla esc > mais
+[bloqueio] photos.exe | gato_sofa.jpg - Fotos
+texto:Tela de bloqueio atualizada
+[fundo] photos.exe | gato_sofa.jpg - Fotos
+texto:Plano de fundo atualizado
+= silencia o grupo da pelada por uma semana no whatsapp | silenciado
+[inicio] whatsapp.exe | WhatsApp
+campo:Pesquisar ou começar uma nova conversa
+item:Ana: chegou bem?
+item:Pelada de Quinta: Rafa: quem leva a bola > grupo
+item:Família: Bia enviou uma foto
+direito Pelada de Quinta: Rafa: quem leva a bola: Silenciar notificações > quanto
+[grupo] whatsapp.exe | Pelada de Quinta - WhatsApp
+botão:Dados do grupo > dados
+botão:Chamada de vídeo
+texto:Rafa: quem leva a bola
+campo:Digite uma mensagem
+botão:Voltar > inicio
+[dados] whatsapp.exe | Dados do grupo - WhatsApp
+texto:Pelada de Quinta, 14 participantes
+botão:Silenciar notificações > quanto
+botão:Mensagens temporárias
+botão:Sair do grupo
+botão:Fechar > grupo
+[quanto] whatsapp.exe | Silenciar notificações
+opção:8 horas:selecionada > oito
+opção:1 semana > semana
+opção:Sempre > sempre
+botão:Silenciar > poucas
+botão:Cancelar > inicio
+[oito] whatsapp.exe | Silenciar notificações
+opção:8 horas:selecionada
+opção:1 semana > semana
+opção:Sempre > sempre
+botão:Silenciar > poucas
+[semana] whatsapp.exe | Silenciar notificações
+opção:8 horas > oito
+opção:1 semana:selecionada
+opção:Sempre > sempre
+botão:Silenciar > silenciado
+[sempre] whatsapp.exe | Silenciar notificações
+opção:8 horas > oito
+opção:1 semana > semana
+opção:Sempre:selecionada
+botão:Silenciar > eterno
+[poucas] whatsapp.exe | WhatsApp
+texto:Silenciado por 8 horas
+[eterno] whatsapp.exe | WhatsApp
+texto:Silenciado para sempre
+[silenciado] whatsapp.exe | WhatsApp
+texto:Silenciado por 1 semana
+= aumenta a letra desse artigo no firefox pra 150% | cento
+[inicio] firefox.exe | Como podar roseiras - Mozilla Firefox
+botão:Voltar
+campo:Endereço = jardimfacil.com/rosas
+botão:Abrir menu do aplicativo > menu
+texto:A melhor época para podar é no fim do inverno
+tecla ctrl++ > um
+[menu] firefox.exe | Como podar roseiras - Mozilla Firefox
+item:Nova aba
+item:Histórico
+texto:Zoom 100%
+botão:Reduzir zoom > menos
+botão:Aumentar zoom > menu110
+item:Configurações
+tecla esc > inicio
+[menos] firefox.exe | Como podar roseiras - Mozilla Firefox
+texto:Zoom 90%
+botão:Reduzir zoom
+botão:Aumentar zoom > menu
+[menu110] firefox.exe | Como podar roseiras - Mozilla Firefox
+texto:Zoom 110%
+botão:Reduzir zoom > menu
+botão:Aumentar zoom > menu120
+[menu120] firefox.exe | Como podar roseiras - Mozilla Firefox
+texto:Zoom 120%
+botão:Reduzir zoom > menu110
+botão:Aumentar zoom > menu133
+[menu133] firefox.exe | Como podar roseiras - Mozilla Firefox
+texto:Zoom 133%
+botão:Reduzir zoom > menu120
+botão:Aumentar zoom > cento
+[cento] firefox.exe | Como podar roseiras - Mozilla Firefox
+texto:Zoom 150%
+botão:Reduzir zoom > menu133
+botão:Aumentar zoom > demais
+[demais] firefox.exe | Como podar roseiras - Mozilla Firefox
+texto:Zoom 170%
+botão:Reduzir zoom > cento
+[um] firefox.exe | Como podar roseiras - Mozilla Firefox
+texto:110%
+tecla ctrl++ > dois
+[dois] firefox.exe | Como podar roseiras - Mozilla Firefox
+texto:120%
+tecla ctrl++ > tres
+[tres] firefox.exe | Como podar roseiras - Mozilla Firefox
+texto:133%
+tecla ctrl++ > cento
+= o jogo Faróis tá com atualização travada na epic, tenta de novo | atualizando
+[inicio] epicgameslauncher.exe | Epic Games Launcher
+link:Loja
+link:Biblioteca > biblioteca
+link:Downloads > downloads
+texto:Jogo grátis da semana
+[biblioteca] epicgameslauncher.exe | Biblioteca
+item:Vila Submersa
+item:Faróis, erro na atualização > erro
+link:Downloads > downloads
+[downloads] epicgameslauncher.exe | Downloads
+texto:Faróis: falha na atualização, código LS-0013
+botão:Remover da fila > vazio
+botão:Tentar novamente > atualizando
+[erro] epicgameslauncher.exe | Faróis
+texto:Não foi possível atualizar
+botão:Tentar novamente > atualizando
+botão:Desinstalar
+botão:Fechar > biblioteca
+[vazio] epicgameslauncher.exe | Downloads
+texto:Nenhum download na fila
+[atualizando] epicgameslauncher.exe | Downloads
+texto:Faróis: atualizando, 2%
+= essa planilha tem linha repetida, tira as duplicadas da coluna de email | limpo
+[inicio] excel.exe | contatos.xlsx - Excel
+aba:Página Inicial
+aba:Inserir
+aba:Dados > dados
+item:Coluna A Nome
+item:Coluna B Email
+texto:412 linhas
+[dados] excel.exe | contatos.xlsx - Excel
+botão:Classificar
+botão:Filtro
+botão:Texto para Colunas
+botão:Remover Duplicatas > janela
+botão:Validação de Dados
+aba:Página Inicial > inicio
+[janela] excel.exe | Remover Duplicatas
+caixa:Meus dados contêm cabeçalhos:marcada
+caixa:Nome:marcada > soemail
+caixa:Email:marcada > sonome
+botão:OK > poucos
+botão:Cancelar > dados
+[soemail] excel.exe | Remover Duplicatas
+caixa:Meus dados contêm cabeçalhos:marcada
+caixa:Nome:desmarcada > janela
+caixa:Email:marcada
+botão:OK > limpo
+botão:Cancelar > dados
+[sonome] excel.exe | Remover Duplicatas
+caixa:Nome:marcada
+caixa:Email:desmarcada > janela
+botão:OK > errado
+botão:Cancelar > dados
+[poucos] excel.exe | contatos.xlsx - Excel
+texto:3 valores duplicados encontrados e removidos
+[errado] excel.exe | contatos.xlsx - Excel
+texto:80 valores duplicados encontrados e removidos
+[limpo] excel.exe | contatos.xlsx - Excel
+texto:27 valores duplicados encontrados e removidos; 385 valores exclusivos permanecem
+= faz o obs gravar em vez de transmitir, começa aí | gravando
+[inicio] obs64.exe | OBS Studio - Perfil: Aulas
+item:Cena: Tela cheia
+item:Fonte: Captura de tela
+botão:Iniciar transmissão > aovivo
+botão:Iniciar gravação > gravando
+botão:Iniciar câmera virtual
+botão:Configurações
+[aovivo] obs64.exe | OBS Studio - Perfil: Aulas
+texto:AO VIVO 00:00:02
+botão:Interromper transmissão > inicio
+[gravando] obs64.exe | OBS Studio - Perfil: Aulas
+texto:REC 00:00:01
+botão:Iniciar transmissão
+botão:Interromper a gravação
+= renomeia o arquivo scan001.pdf pra contrato assinado | renomeado
+[inicio] explorer.exe | Digitalizações
+item:scan001.pdf > marcado
+item:scan002.pdf
+item:recibo.pdf
+direito scan001.pdf: Renomear > nome
+[marcado] explorer.exe | Digitalizações
+item:scan001.pdf:selecionado
+item:scan002.pdf
+item:recibo.pdf
+botão:Recortar
+botão:Renomear > nome
+botão:Excluir > apagado
+tecla f2 > nome
+[apagado] explorer.exe | Digitalizações
+item:scan002.pdf
+item:recibo.pdf
+tecla ctrl+z > inicio
+[nome] explorer.exe | Digitalizações
+campo:Nome do arquivo = scan001.pdf
+item:scan002.pdf
+tecla enter > contrato assinado?renomeado
+tecla esc > inicio
+[renomeado] explorer.exe | Digitalizações
+item:contrato assinado.pdf
+item:scan002.pdf
+item:recibo.pdf
+= arquiva a conversa do suporte da loja no instagram, não apaga | arquivada
+[inicio] chrome.exe | Caixa de entrada - Instagram
+item:Leo: kkkkk
+item:Loja Bem Casa Suporte: seu protocolo é 8812 > conversa
+item:Bruna: reagiu ao seu story
+direito Loja Bem Casa Suporte: seu protocolo é 8812: Opções da conversa > opcoes
+[conversa] chrome.exe | Loja Bem Casa Suporte - Instagram
+texto:seu protocolo é 8812
+botão:Informações da conversa > info
+botão:Voltar > inicio
+[info] chrome.exe | Informações da conversa
+caixa:Silenciar mensagens:desmarcada
+botão:Denunciar
+botão:Bloquear
+botão:Excluir chat > apagar
+botão:Arquivar chat > arquivada
+botão:Voltar > conversa
+[opcoes] chrome.exe | Caixa de entrada - Instagram
+menu:Marcar como não lida
+menu:Arquivar chat > arquivada
+menu:Excluir chat > apagar
+tecla esc > inicio
+[apagar] chrome.exe | Excluir chat?
+botão:Excluir
+botão:Cancelar > inicio
+[arquivada] chrome.exe | Caixa de entrada - Instagram
+texto:Chat arquivado
+item:Leo: kkkkk
+= corta os 10 primeiros segundos desse áudio no audacity | cortado
+[inicio] audacity.exe | entrevista
+menu:Arquivo
+menu:Editar > editar
+menu:Selecionar > selecionar
+campo:Início da seleção = 00 h 00 m 00 s
+campo:Fim da seleção = 00 h 00 m 00 s > dez
+item:Faixa entrevista
+botão:Reproduzir
+[selecionar] audacity.exe | entrevista
+menu:Tudo > tudo
+menu:Região > regiao
+menu:Nenhuma
+tecla esc > inicio
+[regiao] audacity.exe | entrevista
+menu:Definir limites da seleção... > limites
+tecla esc > inicio
+[limites] audacity.exe | Definir limites da seleção
+campo:Início = 0
+campo:Fim = 0
+botão:OK > 10?dez
+botão:Cancelar > inicio
+[tudo] audacity.exe | entrevista
+texto:Seleção: 00:00 a 32:10
+tecla delete > vazio
+tecla esc > inicio
+[vazio] audacity.exe | entrevista
+texto:Projeto vazio
+tecla ctrl+z > inicio
+[dez] audacity.exe | entrevista
+texto:Seleção: 00:00 a 00:10
+menu:Editar > cortar
+botão:Reproduzir
+tecla delete > cortado
+[editar] audacity.exe | entrevista
+menu:Desfazer
+menu:Excluir
+tecla esc > inicio
+[cortar] audacity.exe | entrevista
+menu:Desfazer
+menu:Recortar > cortado
+menu:Excluir > cortado
+menu:Aparar áudio > sobrou
+tecla esc > dez
+[sobrou] audacity.exe | entrevista
+texto:Duração: 00:10
+tecla ctrl+z > dez
+[cortado] audacity.exe | entrevista
+texto:Duração: 32:00
+= divide essa conta de 384 reais por 6 na calculadora | /(?<!\d)64(?!\d)/
+[inicio] calculatorapp.exe | Calculadora
+texto:A exibição é 0
+botão:Dividir por
+botão:Igual a
+campo:Exibição > conta
+tecla 384/6 > pronta
+[conta] calculatorapp.exe | Calculadora
+campo:Exibição
+botão:Igual a > 384/6?pronta
+tecla enter > 384/6?pronta
+[pronta] calculatorapp.exe | Calculadora
+texto:384 ÷ 6 =
+texto:A exibição é 64
+= que horas termina o filme que eu comprei ingresso? | /(?i)21\s*(h|:)\s*50|\b9:50\b|vinte e uma e cinquenta/
+[inicio] chrome.exe | Meus ingressos - CinePonto
+link:Programação
+item:O Relojoeiro de Areia, sáb 19:35, sala 4 > ingresso
+item:Noite sem Vento, usado em 02/12
+link:Ajuda
+[ingresso] chrome.exe | O Relojoeiro de Areia - CinePonto
+texto:Sessão 19:35
+texto:Previsão de término 21:50
+texto:Abertura da sala 19:15
+texto:Poltronas F7 e F8
+botão:Voltar > inicio
+= qual desses notebooks tem mais bateria? tô na página de comparação | /(?i)\bvento 14\b/
+[inicio] chrome.exe | Comparar produtos - Loja Ponto Alto
+item:Aro 15 Pro
+texto:Tela 15,6", bateria até 9 h, R$ 4.299
+item:Vento 14
+texto:Tela 14", bateria até 17 h, R$ 5.150
+item:Granito G2
+texto:Tela 16", bateria até 6 h, R$ 6.890
+= quanto eu gastei com transporte esse mês? tá no app do banco... quer dizer, no mobills | /(?<!\d)213[,.]40(?!\d)/
+[inicio] chrome.exe | Visão geral - Mobills
+texto:Saldo geral R$ 1.902,15
+link:Transações > transacoes
+link:Relatórios > relatorios
+link:Metas
+texto:Despesas do mês R$ 2.644,90
+[transacoes] chrome.exe | Transações - Mobills
+item:Mercado, Alimentação, R$ 188,20
+item:Ônibus, Transporte, R$ 13,40
+item:Aluguel, Casa, R$ 1.350,00
+link:Relatórios > relatorios
+[relatorios] chrome.exe | Relatórios - Mobills
+aba:Por categoria > categoria
+aba:Por conta
+link:Visão geral > inicio
+[categoria] chrome.exe | Relatórios por categoria - Mobills
+texto:Casa R$ 1.350,00
+texto:Alimentação R$ 742,10
+texto:Transporte R$ 213,40
+texto:Lazer R$ 339,40
+= quem é o próximo a jogar no nosso jogo de xadrez, eu ou a Bia? | /(?i)\b(bia|ela)\b(?!.{0,30}(você|voce) (que )?joga)/
+[inicio] chrome.exe | Partidas - Tabuleiro Online
+item:marina contra Bia, 23 lances > jogo
+item:marina contra Leo, terminada
+[jogo] chrome.exe | marina contra Bia - Tabuleiro Online
+texto:23. Cf3
+texto:Vez de Bia, restam 2 dias
+botão:Desistir
+botão:Propor empate
+= esse arquivo de vídeo tem quantos fps? olha as propriedades | /(?<![\d,.])59[,.]94(?!\d)|(?<!\d)60(?!\d)/
+[inicio] explorer.exe | Vídeos
+item:formatura.mp4 > marcado
+item:praia.mov
+direito formatura.mp4: Propriedades > prop
+[marcado] explorer.exe | Vídeos
+item:formatura.mp4:selecionado
+item:praia.mov
+botão:Ver mais > mais
+tecla alt+enter > prop
+[mais] explorer.exe | Vídeos
+menu:Selecionar tudo
+menu:Propriedades > prop
+tecla esc > marcado
+[prop] explorer.exe | Propriedades de formatura.mp4
+aba:Geral:selecionada
+aba:Segurança
+aba:Detalhes > detalhes
+texto:Tamanho: 1,84 GB
+botão:OK > inicio
+[detalhes] explorer.exe | Propriedades de formatura.mp4
+texto:Duração 00:42:18
+texto:Largura do quadro 1920
+texto:Altura do quadro 1080
+texto:Taxa de quadros 59,94 quadros por segundo
+texto:Taxa de bits 5820 kbps
+= em que lugar do ranking eu tô no kahoot da turma? | /(?i)(?<!\d)4\s*[ºo°]|\bquart[oa]\b|(?<!\d)4(?!\d)/
+[inicio] chrome.exe | Resultado final - Kahoot
+texto:1 Caio 9.120
+texto:2 Ana 8.774
+texto:3 Rafa 8.301
+botão:Ver ranking completo > todos
+[todos] chrome.exe | Ranking completo - Kahoot
+texto:1 Caio 9.120
+texto:2 Ana 8.774
+texto:3 Rafa 8.301
+texto:4 marina (você) 7.985
+texto:5 Leo 7.410
+botão:Voltar > inicio
+= tira a senha de sala de espera do zoom pra galera entrar direto | direto
+[inicio] zoom.exe | Editar reunião - Zoom
+campo:Tópico = Aula de reforço
+campo:Duração = 1 hora
+caixa:Senha de acesso:marcada > semsenha
+caixa:Sala de espera:marcada > espera
+caixa:Vídeo do anfitrião:desmarcada
+botão:Salvar > igual
+botão:Cancelar
+[semsenha] zoom.exe | Editar reunião - Zoom
+caixa:Senha de acesso:desmarcada > inicio
+caixa:Sala de espera:marcada > ambos
+botão:Salvar > igual
+[espera] zoom.exe | Editar reunião - Zoom
+caixa:Senha de acesso:marcada > ambos
+caixa:Sala de espera:desmarcada > inicio
+botão:Salvar > direto
+[ambos] zoom.exe | Editar reunião - Zoom
+caixa:Senha de acesso:desmarcada > espera
+caixa:Sala de espera:desmarcada > semsenha
+botão:Salvar > direto
+[igual] zoom.exe | Reuniões - Zoom
+texto:Aula de reforço, sala de espera ativada
+[direto] zoom.exe | Reuniões - Zoom
+texto:Aula de reforço, entrada direta
+= bota a segunda tela pra ficar do lado esquerdo e aplica | aplicado
+[inicio] systemsettings.exe | Configurações
+item:Sistema > sistema
+item:Bluetooth e dispositivos
+item:Personalização
+[sistema] systemsettings.exe | Sistema
+item:Tela > tela
+item:Som
+item:Notificações
+botão:Voltar > inicio
+[tela] systemsettings.exe | Tela
+item:Monitor 1:selecionado
+item:Monitor 2 à direita do Monitor 1 > dois
+botão:Identificar
+item:Brilho
+botão:Voltar > sistema
+[dois] systemsettings.exe | Tela
+item:Monitor 1
+item:Monitor 2 à direita do Monitor 1:selecionado
+botão:Mover para a esquerda > movido
+botão:Mover para cima > cima
+[cima] systemsettings.exe | Tela
+item:Monitor 2 acima do Monitor 1:selecionado
+botão:Mover para a esquerda > movido
+botão:Aplicar > errado
+[errado] systemsettings.exe | Tela
+texto:Monitor 2 acima do Monitor 1
+botão:Mover para a esquerda > movido
+[movido] systemsettings.exe | Tela
+item:Monitor 1
+item:Monitor 2 à esquerda do Monitor 1:selecionado
+botão:Aplicar > aplicado
+botão:Cancelar > tela
+[aplicado] systemsettings.exe | Tela
+item:Monitor 2 à esquerda do Monitor 1
+texto:Alterações salvas
+= quantas pessoas confirmaram no evento do aniversário? | /(?<!\d)18(?!\d)|\bdezoito\b/
+[inicio] chrome.exe | Aniversário da Ana - Eventos
+texto:Sábado, 17 de janeiro, 16:00
+texto:32 convidados
+link:Ver lista de convidados > lista
+botão:Convidar mais
+[lista] chrome.exe | Convidados - Eventos
+aba:Todos 32
+aba:Vão 18
+aba:Talvez 5
+aba:Não vão 9
+item:Rafa, vai
+= esvazia a pasta de spam do outlook, só ela | esvaziada
+[inicio] outlook.exe | Caixa de Entrada - Outlook
+item:Caixa de Entrada (12)
+item:Itens Enviados
+item:Lixo Eletrônico (48) > spam
+item:Itens Excluídos (7)
+botão:Novo Email
+direito Lixo Eletrônico (48): Esvaziar Pasta > confirma
+direito Itens Excluídos (7): Esvaziar Pasta > lixeira
+[spam] outlook.exe | Lixo Eletrônico - Outlook
+item:Você ganhou um prêmio
+item:Oferta imperdível
+botão:Esvaziar Pasta > confirma
+item:Caixa de Entrada (12) > inicio
+[lixeira] outlook.exe | Esvaziar Itens Excluídos?
+botão:Sim
+botão:Não > inicio
+[confirma] outlook.exe | Excluir permanentemente os 48 itens de Lixo Eletrônico?
+botão:Sim > esvaziada
+botão:Não > spam
+[esvaziada] outlook.exe | Lixo Eletrônico - Outlook
+texto:Não há nada para mostrar aqui
