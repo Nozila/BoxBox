@@ -4285,7 +4285,6 @@ Ajustado para este processador: as trocas de limite foram de 	Tuned for this pro
  por minuto, com média de 	 a minute, averaging 
 Testei outro jeito de segurar a temperatura e ele não foi melhor aqui, então voltei ao anterior.	I tested another way to hold the temperature and it was no better here, so I went back to the previous one.
 Principal suspeito: 	Main suspect: 
- Dá para trocar o motor pelo da NVIDIA em Ajustes, Voz e IA, e eu comparo o antes e o depois.	 You can switch the engine to the NVIDIA one in Settings, Voice and AI, and I compare before and after.
 Motor da NVIDIA na IA local	NVIDIA engine for the local AI
 Motor comum na IA local	Common engine for the local AI
 Voltar ao motor comum	Go back to the common engine
@@ -4327,3 +4326,13 @@ Para desenhar com cor e sombra, crio a imagem no Google. Ele cobra 	To draw with
 Fiz só o contorno, sem criar a imagem no Google.	I only drew the outline, without creating the picture on Google.
 Já está tudo aqui. Peça o desenho de novo quando quiser.	Everything is here now. Ask for the drawing again whenever you want.
  Neste PC, a última imagem levou 	 On this PC, the last picture took 
+O Windows não deixou gravar essa escolha.	Windows did not let this choice be saved.
+Usar a placa	Use the graphics card
+Usar o processador	Use the processor
+A IA está no processador	The AI is on the processor
+A IA está na placa de vídeo	The AI is on the graphics card
+É o mais rápido. Se a placa cair com a IA ligada, ela passa sozinha para o processador.	This is the fastest. If the card crashes with the AI on, it moves to the processor by itself.
+A placa caiu com a IA ligada em 	The card crashed with the AI on, on 
+. No processador a IA responde mais devagar e não encosta na placa.	. On the processor the AI answers more slowly and does not touch the card.
+Foi você que escolheu. Ela responde mais devagar e não encosta na placa.	You chose this. It answers more slowly and does not touch the card.
+ Por isso a IA passou para o processador. Dá para voltar em Ajustes, Voz e IA.	 That is why the AI moved to the processor. You can go back in Settings, Voice and AI.

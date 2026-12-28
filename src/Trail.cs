@@ -57,6 +57,16 @@ namespace BoxBox
             }
             if (now != null) close(last > now.From ? last : now.From); return l;
         }
+        /// The falls of the graphics chip with the AI working on it, since a day. One is enough to be careful, and blaming anybody still asks for much more.
+        internal static List<DateTime> Hit(List<string> lines, DateTime last, List<Failure> failures, DateTime since)
+        {
+            List<DateTime> l = new List<DateTime>(); List<Turn> turns = Turns(lines, last); foreach (Failure f in failures)
+            {
+                if (!f.Graphics || f.When < since) continue; Turn t = f.Kind == "driver" ? turns.Find(delegate(Turn x) { return x.From <= f.When && x.To >= f.When; }) : turns.FindLast(delegate(Turn x) { return x.To <= f.When; }); if (t == null || f.Kind == "blue" && !t.Cut) continue; DateTime at = f.Kind == "driver" ? f.When : t.To;
+                if (at >= since && !l.Contains(at) && t.On.Exists(delegate(Span s) { return s.Kind == "ia" && s.Value.StartsWith("placa") && s.From <= at && s.To.AddSeconds(After) >= at; })) l.Add(at);
+            }
+            return l;
+        }
         /// Every thing that was ever on, compared with the time it stayed on. Nothing is said before there are three hours and two falls.
         public static List<Suspect> Find(List<string> lines, DateTime last, List<Failure> failures)
         {

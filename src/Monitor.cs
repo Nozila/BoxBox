@@ -391,7 +391,7 @@ namespace BoxBox
         {
             if (plan != null) plan.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
             Ledger.Edit(folder, delegate(Ledger l) { l.Begun(DateTime.Now); }); watcher.Turns.Began = delegate(Warn w, Stats s) { Ledger.Edit(folder, delegate(Ledger l) { l.Begin(w, s.Key ?? s.Game, s.Name ?? s.Game, Watcher.Measure(w.Id, s), DateTime.Now); }); }; watcher.Turns.Ended = delegate(string id, Stats s, int seconds, bool left) { Ledger.Edit(folder, delegate(Ledger l) { l.End(id, s.Key ?? s.Game, Watcher.Measure(id, s), seconds, left, DateTime.Now); }); };
-            Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3; bool warm = false;
+            Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3, cool = 0; bool warm = false;
             while (!stopping)
             {
                 try
@@ -406,7 +406,7 @@ namespace BoxBox
                         s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); watcher.Add(s); if (Testing != null) Testing(config, s, front, passed); if (Report != null && watching) Report(s); if (Glance != null) Glance(config, s);
                     }
                     else { gpu.Close(); if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
-                    warm = thermostat != null && config.Thermostat && (thermostat.Limit > 0 || temperature >= config.Ceiling - 6);
+                    bool hot = thermostat != null && config.Thermostat && (thermostat.Limit > 0 || temperature >= config.Ceiling - 6); cool = hot ? 0 : cool + passed; warm = Stays(warm, hot, cool); // near the limit it would open and close the graphics chip again and again
                 }
                 catch (Exception e) { problem = e.Message; }
                 wake.WaitOne(watching || gameId != 0 || warm || seen ? 1000 : 3000);
@@ -439,6 +439,8 @@ namespace BoxBox
             s.ClockLimit = thermostat.Limit; s.Thermo = thermo;
         }
         /// Everything that is adjusted while a game runs, besides the power mode and the temperature.
+        /// Reading the graphics chip wakes it, so it stops only after two minutes far from the limit.
+        internal static bool Stays(bool was, bool hot, double cool) { return hot || was && cool < 120; }
         internal void Drive(Stats s, bool front, double seconds)
         {
             if (gameId == 0 || Tuning != null && Tuning()) return; if (again) { again = false; learner.Again(found.Key); }

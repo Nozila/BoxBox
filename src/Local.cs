@@ -197,7 +197,19 @@ namespace BoxBox
     /// ours takes care of it: starts it when somebody needs it, closes it after minutes without use and at once when a game opens.
     public static class Motor
     {
-        public const string Id = "own"; const string Channel_ = "BoxBox.Motor"; internal static string Channel = Channel_; const string Name = "llama-server.exe"; public const int Rest = 300; internal static string Where { get { return Nvidia ? "placa NVIDIA" : "placa Vulkan"; } } // what the trail writes about it
+        public const string Id = "own"; const string Channel_ = "BoxBox.Motor"; internal static string Channel = Channel_; const string Name = "llama-server.exe"; public const int Rest = 300; /// The person's word about where the AI runs, when they gave it: "processador", or "placa" and the day from which falls count again.
+        static string Said { get { return Path.Combine(Parcel.Home, "..", "ia-onde.txt"); } }
+        /// The AI stays off the graphics chip when it fell with the AI working on it in the last 30 days, or when the person prefers. It is slower, and the computer stays up.
+        internal static bool Calm(out DateTime fell)
+        {
+            fell = DateTime.MinValue; DateTime since = DateTime.Now.AddDays(-30); try { if (File.Exists(Said)) { string[] p = File.ReadAllText(Said).Trim().Split('|'); if (p[0] == "processador") return true; DateTime d; if (p[0] == "placa" && p.Length > 1 && DateTime.TryParseExact(p[1], "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d) && d > since) since = d; } string home = Path.GetFullPath(Path.Combine(Parcel.Home, "..")); List<DateTime> l = Suspect.Hit(Trail.Read(home), Trail.Last(home), Failures.All(Path.Combine(home, "falhas.json")), since); foreach (DateTime t in l) if (t > fell) fell = t; return l.Count > 0; }
+            catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+        }
+        internal static bool Calm() { DateTime t; return Calm(out t); }
+        internal static bool Choose(bool chip) { try { Store.Write(Said, chip ? "placa|" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) : "processador"); Stop(); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        /// What makes the engine leave the graphics chip alone.
+        internal const string Off = " --device none -ngl 0 --no-mmproj-offload";
+        internal static string Where { get { return Calm() ? "processador" : Nvidia ? "placa NVIDIA" : "placa Vulkan"; } } // what the trail writes about it
         internal static readonly Slab Kit = new Slab { Name = "llama-b13722-bin-win-vulkan-x64.zip", Bytes = 31191856, Print = "03eadf1a6bc1f74342bed0d1d02b91332917dd6b9ce863d899d167d8ce8aa264" }; const string From = "https://github.com/ggml-org/llama.cpp/releases/download/b13722/";
         /// The same engine, talking to an NVIDIA chip through the maker's own path instead of the one every chip understands. The second file is NVIDIA's part of it.
         internal static readonly Slab[] Fast = { new Slab { Name = "llama-b13722-bin-win-cuda-12.4-x64.zip", Bytes = 392403320, Print = "7be1961076552565d9f67abab327252c0fec4e9a9bb1755afbe0fbe3a29aedf0" }, new Slab { Name = "cudart-llama-bin-win-cuda-12.4-x64.zip", Bytes = 391443627, Print = "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6" } }; internal static long FastBytes { get { return Fast[0].Bytes + Fast[1].Bytes; } }
@@ -217,7 +229,7 @@ namespace BoxBox
         /// It did not even open here: the other one takes its place at the next question, and this one stays out until it is asked for again.
         internal static void Refuse() { try { File.Delete(Path.Combine(Lane, "pronto.txt")); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         public static bool EraseFast() { Stop(); for (int i = 0; ; i++) try { if (Directory.Exists(Lane)) Directory.Delete(Lane, true); return true; } catch (IOException) { if (i == 20) return false; Thread.Sleep(150); } catch (UnauthorizedAccessException) { if (i == 20) return false; Thread.Sleep(150); } }
-        static string Plain { get { return Path.Combine(Parcel.Home, "..", "motor-ia"); } } internal static string Exe { get { return Path.Combine(Nvidia ? Lane : Plain, Name); } }
+        static string Plain { get { return Path.Combine(Parcel.Home, "..", "motor-ia"); } } internal static string Exe { get { return Path.Combine(Nvidia && !Calm() ? Lane : Plain, Name); } }
         public static bool Here { get { return Marked(Plain, Kit.Print) || Nvidia; } }
         /// Brings the engine, checks it and unpacks it. null when it worked.
         public static string Fetch(Action<double> done, Func<bool> stop)
@@ -259,7 +271,7 @@ namespace BoxBox
 
         internal static string Arguments(Gguf g, int port)
         {
-            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes))) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1 --fit on --jinja --reasoning off --no-ui --offline" + (g.Boosted ? " --spec-type draft-mtp --spec-draft-model " + q(g.At(g.Boost)) + " --spec-draft-n-max 2" : "");
+            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes))) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1" + (Calm() ? Off : " --fit on") + " --jinja --reasoning off --no-ui --offline" + (g.Boosted ? " --spec-type draft-mtp --spec-draft-model " + q(g.At(g.Boost)) + " --spec-draft-n-max 2" : "");
         }
         public static int Run(string folder, string model)
         {

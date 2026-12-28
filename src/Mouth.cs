@@ -34,7 +34,7 @@ namespace BoxBox
 
         // ---- the engine
         public const double Needs = 3.6; // GB of video memory, measured while it speaks
-        internal static string Arguments(int port) { return "-m \"" + Pack.At(Pack.Files[0]) + "\" --mmproj \"" + Pack.At(Pack.Files[1]) + "\" --host 127.0.0.1 --port " + port + " -np 1 -c 2048 -ngl 99 --no-ui --offline"; }
+        internal static string Arguments(int port) { return "-m \"" + Pack.At(Pack.Files[0]) + "\" --mmproj \"" + Pack.At(Pack.Files[1]) + "\" --host 127.0.0.1 --port " + port + " -np 1 -c 2048" + (Motor.Calm() ? Motor.Off : " -ngl 99") + " --no-ui --offline"; }
         /// Free memory of the graphics chip, in GB, or -1 when Windows does not say. The first reading of the counters is always empty.
         internal static Func<double> Room = delegate { try { using (Adapter a = new Adapter()) { Stats s = new Stats(); for (int i = 0; i < 3 && s.VideoTotal <= 0; i++) { a.Read(s); Thread.Sleep(60); } return s.VideoTotal <= 0 ? -1 : s.VideoTotal - s.VideoUsed; } } catch (Exception) { return -1; } };
         /// The processor alone takes longer than the speech itself, so without a graphics chip with room this voice stays quiet and the one of Windows speaks. With a game open too: the chip belongs to the game.
