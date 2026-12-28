@@ -4323,3 +4323,4 @@ Pronto, mexi no desenho que já estava na folha.	Done, I changed the drawing tha
 Já tem um desenho na folha, e mexer nele pede uma IA maior do que a deste computador. Não mexi em nada. Com o Gemini, em Ajustes, Voz e IA, eu consigo.	There is already a drawing on the sheet, and changing it takes a bigger AI than the one on this computer. I did not touch anything. With Gemini, in Settings, Voice and AI, I can do it.
 Já tem um desenho na folha. Pinto o novo por cima dele?	There is already a drawing on the sheet. Should I paint the new one over it?
 Tudo bem, não pintei por cima. Abra uma folha nova e me peça de novo.	All right, I did not paint over it. Open a new sheet and ask me again.
+A tela mudou, olhando de novo	The screen changed, looking again
