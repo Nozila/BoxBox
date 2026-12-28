@@ -250,7 +250,9 @@ namespace BoxBox
         /// Makes sure the model is loaded. Throws what went wrong. The first time takes as long as reading the file from the disk.
         internal static void Ready(string model) { if (!Thinker.Now.InGame && Playing()) throw new AiError(-7); Own.Ready(model, delegate { return Here && Gguf.Get(model) != null; }); Cool(); }
         /// The temperature of the card, as the program near the clock measured it. 0: nobody knows.
-        internal static Func<double> Heat = delegate { try { using (Link l = new Link("BoxBox", false)) { Stats s = l.Stats; return s == null ? 0 : s.GpuTemp; } } catch (FileNotFoundException) { return 0; } catch (UnauthorizedAccessException) { return 0; } };
+        internal static Func<double> Heat = delegate { try { using (Link l = new Link("BoxBox", false)) { Stats s = l.Stats; return s == null ? 0 : Scale(s.GpuTemp, s.Margin); } } catch (FileNotFoundException) { return 0; } catch (UnauthorizedAccessException) { return 0; } };
+        /// In the scale of a card whose maker says 87 degrees: with one that takes less, or more, what counts is how much is left.
+        internal static double Scale(double temp, double margin) { return temp > 0 && margin < Stats.NoMargin ? 87 - margin : temp; }
         internal const double Hot = 85, Fresh = 79; internal static int Breath = 250;
         /// One long task after another keeps the card of a laptop near the temperature where it turns itself off. It rests a few seconds between answers, and only when it is that hot.
         internal static int Cool() { if (Heat() < Hot) return 0; int n = 0; while (n < 40 && Heat() >= Fresh) { Thread.Sleep(Breath); n++; } return n; }

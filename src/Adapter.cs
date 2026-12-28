@@ -53,11 +53,14 @@ namespace BoxBox
         public static string Name { get { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) return ((k == null ? null : k.GetValue("ProcessorNameString") as string) ?? "?").Trim(); } }
         static Chip()
         {
-            using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) { object v = k == null ? null : k.GetValue("~MHz"); Base = v is int && (int)v > 400 ? (int)v : 2000; }
+            using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) { object v = k == null ? null : k.GetValue("~MHz"); Base = v is int && (int)v > 400 ? (int)v : 2000; } int sure = Promised(); if (sure > 400) Base = sure; // the registry of a hybrid processor tells another number (3110 for one of 2500)
             uint size = GetSystemFirmwareTable(0x52534D42, 0, null, 0); byte[] b = new byte[size]; if (size > 8 && GetSystemFirmwareTable(0x52534D42, 0, b, size) == size) Top = Fastest(b); if (Top < Base * 1.05 || Top > 7500) Top = (int)(Base * 1.6); Mixed = Kinds() > 1;
         }
         /// The maximum speed in the board's own table, for the processor in use.
         internal static int Fastest(byte[] b) { int at = 8, top = 0; while (at + 4 < b.Length) { int kind = b[at], length = b[at + 1]; if (length < 4) break; if (kind == 4 && length > 0x18 && at + 0x18 < b.Length && (b[at + 0x18] & 0x40) != 0) top = Math.Max(top, b[at + 0x14] | b[at + 0x15] << 8); at += length; while (at + 1 < b.Length && (b[at] != 0 || b[at + 1] != 0)) at++; at += 2; if (kind == 127) break; } return top; }
+        [DllImport("powrprof")] static extern int CallNtPowerInformation(int level, IntPtr give, int given, [Out] int[] take, int size);
+        /// The speed without boost, as the power manager of Windows knows it. 0 when it does not say.
+        static int Promised() { try { int n = Environment.ProcessorCount; int[] o = new int[n * 6]; if (CallNtPowerInformation(11, IntPtr.Zero, 0, o, o.Length * 4) != 0) return 0; int top = 0; for (int i = 0; i < n; i++) top = Math.Max(top, o[i * 6 + 1]); return top; } catch (DllNotFoundException) { return 0; } catch (EntryPointNotFoundException) { return 0; } }
         static int Kinds()
         {
             uint size = 0; try { GetLogicalProcessorInformationEx(0, IntPtr.Zero, ref size); if (size == 0) return 1; IntPtr d = Marshal.AllocHGlobal((int)size); try { if (!GetLogicalProcessorInformationEx(0, d, ref size)) return 1; HashSet<byte> l = new HashSet<byte>(); for (int at = 0; at < size; at += Marshal.ReadInt32(d, at + 4)) l.Add(Marshal.ReadByte(d, at + 9)); return l.Count; } finally { Marshal.FreeHGlobal(d); } } catch (EntryPointNotFoundException) { return 1; }

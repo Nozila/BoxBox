@@ -60,7 +60,7 @@ namespace BoxBox
     /// ThrottleStop's PROCHOT offset asks the chip to do. Below that temperature the processor is completely free.
     public sealed class Thermostat
     {
-        public const int Step = 25; public static readonly int Floor = Math.Min(2300, Chip.Base); int sent; double limit, ignored, idle, soft = -1, age = 1e6; readonly IClockLimit plan; Gains g = new Gains(); public void Use(Gains x) { if (x != null && x.Sane) g = x; }
+        public const int Step = 25; public static readonly int Floor = Lowest(Chip.Base); /* a little under the speed the maker promises for hours of work, whichever processor it is */ internal static int Lowest(int promised) { return (int)Math.Round(promised * .92 / 25) * 25; } int sent; double limit, ignored, idle, soft = -1, age = 1e6; readonly IClockLimit plan; Gains g = new Gains(); public void Use(Gains x) { if (x != null && x.Sane) g = x; }
         public int Limit { get { return sent; } } public bool Obeyed { get; private set; }
         public Thermostat(IClockLimit p) { plan = p; Obeyed = true; }
         public void Off() { limit = 0; if (sent != 0) plan.Restore(); sent = 0; ignored = idle = 0; soft = -1; age = 1e6; }
