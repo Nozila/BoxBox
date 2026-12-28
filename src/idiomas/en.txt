@@ -4301,7 +4301,6 @@ Parei no meio do desenho: 	I stopped in the middle of the drawing:
 A tela está bloqueada, e assim eu não vejo nem mexo em nada. Desbloqueie o computador e me peça de novo.	The screen is locked, so I can't see or touch anything. Unlock the computer and ask me again.
 O desenho saiu diferente do que eu planejei: só 	The drawing came out different from what I planned: only 
 % das cores estão no lugar.	% of the colors are in place.
-Para desenhar eu preciso do modelo de imagem ou de uma inteligência artificial. Os dois estão em Ajustes, Voz e IA.	To draw I need the picture model or an AI. Both are in Settings, Voice and AI.
 O Windows não deixou gravar essa escolha.	Windows did not let this choice be saved.
 Usar a placa	Use the graphics card
 Usar o processador	Use the processor
@@ -4316,3 +4315,5 @@ Estudando como desenhar 	Studying how to draw
 A inteligência artificial em uso não conseguiu montar esse desenho com cor.	The AI in use could not put this drawing together in color.
 Olhando o desenho com olho crítico	Looking at the drawing with a critical eye
 Para desenhar, o Gemini faz bem melhor do que a IA deste computador. Só o que você pediu para desenhar e o próprio desenho vão para o Google, pela sua chave. Uso o Gemini nos desenhos?	For drawing, Gemini does much better than the AI on this computer. Only what you asked to draw and the drawing itself go to Google, with your key. Should I use Gemini for drawings?
+Com a IA deste computador, o desenho com cor saiu irreconhecível, então fiz só o contorno. Com o Gemini, em Ajustes, Voz e IA, sai bem melhor.	With the AI on this computer, the color drawing came out unrecognizable, so I only did the outline. With Gemini, in Settings, Voice and AI, it comes out much better.
+Para desenhar eu preciso de uma inteligência artificial. Escolha uma em Ajustes, Voz e IA.	To draw I need an artificial intelligence. Choose one in Settings, Voice and AI.

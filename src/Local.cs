@@ -165,7 +165,7 @@ namespace BoxBox
         static Process Start(string model) { try { return Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--motor " + model) { UseShellExecute = false, CreateNoWindow = true }); } catch (System.ComponentModel.Win32Exception) { return null; } }
 
         // ---- the process that takes care of it
-        static readonly Leash leash = new Leash();
+        static readonly Leash leash = new Leash(); internal const int Again = 2; // it did not fit with little memory to spare: open it once more, with plenty
         /// line: the command of the engine for a port, null when what it needs is not here. stay: may it go on with a game open?
         internal int Run(string model, Func<int, string> line, Func<bool> stay, string missing)
         {
@@ -181,7 +181,7 @@ namespace BoxBox
                 {
                     while (true)
                     {
-                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { string says; lock (last) says = string.Join("\n", last.ToArray()); if (!up && Motor.Nvidia && !Motor.Tight(says)) Motor.Refuse(); Text(224, 700, Motor.Why(p.ExitCode, says)); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); if (Channel == "BoxBox.Motor") { Trail.Home = Path.GetFullPath(Path.Combine(Parcel.Home, "..")); Trail.Set("ia", Motor.Where); } }
+                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { string says; lock (last) says = string.Join("\n", last.ToArray()); if (Motor.Tight(says) && Motor.Loosen()) return Again; if (!up && Motor.Nvidia && !Motor.Tight(says)) Motor.Refuse(); Text(224, 700, Motor.Why(p.ExitCode, says)); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); if (Channel == "BoxBox.Motor") { Trail.Home = Path.GetFullPath(Path.Combine(Parcel.Home, "..")); Trail.Set("ia", Motor.Where); } }
                         if (up && (DateTime.UtcNow - new DateTime(V.ReadInt64(8), DateTimeKind.Utc)).TotalSeconds > Motor.Rest) return 0; if (up && ++turn % 3 == 0 && (!Host || !stay() && Motor.Playing())) return 0;
                     }
                 }
@@ -207,6 +207,12 @@ namespace BoxBox
         }
         internal static bool Calm() { DateTime t; return Calm(out t); }
         internal static bool Choose(bool chip) { try { Store.Write(Said, chip ? "placa|" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) : "processador"); Stop(); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        /// Left alone, the engine keeps 1 GB of the card free, and gives the processor whatever does not fit in the rest: twice as slow, with every core busy. With no game open a little is enough. On a card where that did not fit, it goes back to the big margin for a month.
+        internal static string Fit(bool roomy) { return " --fit on" + (roomy ? "" : " --fit-target 300"); }
+        static string Slack { get { return Path.Combine(Parcel.Home, "..", "ia-folga.txt"); } }
+        internal static bool Loose { get { try { return File.Exists(Slack) && File.GetLastWriteTimeUtc(Slack) > DateTime.UtcNow.AddDays(-30); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } } }
+        /// true when it was the small margin that failed, and there is something else to try.
+        internal static bool Loosen() { if (Loose || Calm()) return false; try { Store.Write(Slack, "1"); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         /// What makes the engine leave the graphics chip alone.
         internal const string Off = " --device none -ngl 0 --no-mmproj-offload";
         internal static string Where { get { return Calm() ? "processador" : Nvidia ? "placa NVIDIA" : "placa Vulkan"; } } // what the trail writes about it
@@ -271,11 +277,11 @@ namespace BoxBox
 
         internal static string Arguments(Gguf g, int port)
         {
-            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes))) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1" + (Calm() ? Off : " --fit on") + " --jinja --reasoning off --no-ui --offline" + (g.Boosted ? " --spec-type draft-mtp --spec-draft-model " + q(g.At(g.Boost)) + " --spec-draft-n-max 2" : "");
+            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes))) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1" + (Calm() ? Off : Fit(Playing() || Loose)) + " --jinja --reasoning off --no-ui --offline" + (g.Boosted ? " --spec-type draft-mtp --spec-draft-model " + q(g.At(g.Boost)) + " --spec-draft-n-max 2" : "");
         }
         public static int Run(string folder, string model)
         {
-            string lab = Environment.GetEnvironmentVariable("BOXBOX_TESTE_CANAL"); if (lab != null && lab.StartsWith("BoxBox.Teste.", StringComparison.Ordinal)) { Channel = lab; Gguf.Fake = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"); Mouth.Channel = lab + ".Voz"; string mouth = Environment.GetEnvironmentVariable("BOXBOX_TESTE_VOZ"); if (mouth != null) Parcel.Home = Mouth.Pack.where = mouth; } /* opened by a test, so that it never touches the one the user has open */ Thinker.Look(folder); if (model == Mouth.Id) return Mouth.Serve(folder); Gguf g = Gguf.Get(model); return Own.Run(model, g == null || !Here ? null : new Func<int, string>(delegate(int port) { return Arguments(g, port); }), delegate { return Thinker.Now.InGame; }, Lang.T("Esse modelo não está mais aqui. Baixe de novo em Ajustes, Voz e IA."));
+            string lab = Environment.GetEnvironmentVariable("BOXBOX_TESTE_CANAL"); if (lab != null && lab.StartsWith("BoxBox.Teste.", StringComparison.Ordinal)) { Channel = lab; Gguf.Fake = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"); Mouth.Channel = lab + ".Voz"; string mouth = Environment.GetEnvironmentVariable("BOXBOX_TESTE_VOZ"); if (mouth != null) Parcel.Home = Mouth.Pack.where = mouth; } /* opened by a test, so that it never touches the one the user has open */ Thinker.Look(folder); if (model == Mouth.Id) return Mouth.Serve(folder); Gguf g = Gguf.Get(model); Func<int> open = delegate { return Own.Run(model, g == null || !Here ? null : new Func<int, string>(delegate(int port) { return Arguments(g, port); }), delegate { return Thinker.Now.InGame; }, Lang.T("Esse modelo não está mais aqui. Baixe de novo em Ajustes, Voz e IA.")); }; int end = open(); return end == Berth.Again ? open() : end;
         }
         internal static bool Tight(string log) { string l = log.ToLowerInvariant(); return l.Contains("out of memory") || l.Contains("outofdevicememory") || l.Contains("failed to allocate"); }
         internal static string Why(int code, string log)
