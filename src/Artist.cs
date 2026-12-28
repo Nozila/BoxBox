@@ -83,12 +83,24 @@ namespace BoxBox
         {
             float k = Math.Min(to.Width / sheet.Width, to.Height / sheet.Height); Bitmap b = new Bitmap(Math.Max(8, (int)(sheet.Width * k)), Math.Max(8, (int)(sheet.Height * k))); using (Graphics g = Graphics.FromImage(b))
             {
-                g.Clear(Color.White); g.SmoothingMode = SmoothingMode.AntiAlias; g.ScaleTransform(k, k); foreach (Shape p in l) using (GraphicsPath path = new GraphicsPath(FillMode.Winding))
-                {
-                    for (int i = 0; i < p.Lines.Count; i++) { path.StartFigure(); path.AddLines(p.Lines[i]); if (p.Closed[i]) path.CloseFigure(); } if (!p.Fill.IsEmpty) using (Brush f = new SolidBrush(p.Fill)) g.FillPath(f, path); if (!p.Ink.IsEmpty) using (Pen pen = new Pen(p.Ink, p.Width)) { pen.LineJoin = LineJoin.Round; pen.StartCap = pen.EndCap = LineCap.Round; g.DrawPath(pen, path); }
-                }
+                g.Clear(Color.White); g.SmoothingMode = SmoothingMode.AntiAlias; g.ScaleTransform(k, k); Fill(g, l);
             }
             return b;
+        }
+        static void Fill(Graphics g, List<Shape> l)
+        {
+            foreach (Shape p in l) using (GraphicsPath path = new GraphicsPath(FillMode.Winding))
+            {
+                for (int i = 0; i < p.Lines.Count; i++) { path.StartFigure(); path.AddLines(p.Lines[i]); if (p.Closed[i]) path.CloseFigure(); } if (!p.Fill.IsEmpty) using (Brush f = new SolidBrush(p.Fill)) g.FillPath(f, path); if (!p.Ink.IsEmpty) using (Pen pen = new Pen(p.Ink, p.Width)) { pen.LineJoin = LineJoin.Round; pen.StartCap = pen.EndCap = LineCap.Round; g.DrawPath(pen, path); }
+            }
+        }
+
+        /// The drawing ready to become strokes: only its own flat colors, because a soft edge is a color nobody asked for and turns into dirt around the shape, and without the empty margins, so that it fills the sheet. A drawing with a background keeps the whole sheet.
+        internal static Bitmap Clean(List<Shape> l, SizeF sheet)
+        {
+            RectangleF all = new RectangleF(0, 0, sheet.Width, sheet.Height), box = RectangleF.Empty; foreach (Shape p in l) if (!p.Ink.IsEmpty || p.Fill.R < 246 || p.Fill.G < 246 || p.Fill.B < 246) /* white on white is not seen */ foreach (PointF[] w in p.Lines) foreach (PointF q in w) { float r = p.Ink.IsEmpty ? 0 : p.Width / 2; RectangleF one = new RectangleF(q.X - r, q.Y - r, 2 * r + .1f, 2 * r + .1f); box = box.IsEmpty ? one : RectangleF.Union(box, one); }
+            box.Inflate(sheet.Width * .02f, sheet.Width * .02f); box = RectangleF.Intersect(all, box); if (box.Width < sheet.Width / 20 || box.Height < sheet.Height / 20) box = all; float k = Easel.Side / Math.Max(box.Width, box.Height); Bitmap b = new Bitmap(Math.Max(16, (int)Math.Round(box.Width * k)), Math.Max(16, (int)Math.Round(box.Height * k)), System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (Graphics g = Graphics.FromImage(b)) { g.Clear(Color.White); g.SmoothingMode = SmoothingMode.None; g.PixelOffsetMode = PixelOffsetMode.Half; g.ScaleTransform(k, k); g.TranslateTransform(-box.X, -box.Y); Fill(g, l); } return b;
         }
 
         // ---- thinking
@@ -128,17 +140,17 @@ namespace BoxBox
         /// The whole work. looks: how many times it looks at it and tries to do better. say: what goes on, for the bar. The value is the reason when there is no picture.
         internal static Func<string, Size, int, Action<string>, Func<bool>, KeyValuePair<Bitmap, string>> Make = delegate(string what, Size to, int looks, Action<string> say, Func<bool> stop)
         {
-            bool small = Who(Thinker.Now) == Motor.Id; /* it goes on writing numbers until it is told to stop */ Bitmap best = null; string svg = null, study = ""; what = Spot.Short(Regex.Replace(what ?? "", @"\s+", " ").Trim(), 300); try
+            bool small = Who(Thinker.Now) == Motor.Id; /* it goes on writing numbers until it is told to stop */ Bitmap best = null; string svg = null, study = ""; List<Shape> kept = null; SizeF page = SizeF.Empty; what = Spot.Short(Regex.Replace(what ?? "", @"\s+", " ").Trim(), 300); try
             {
-                for (int i = 0; i < (small ? 1 : 2) && best == null; i++) { say(Lang.T("Estudando como desenhar ") + what); string said = Ask(System_, "Desenhe: " + what + (study == "" ? "" : "\n\nO seu estudo já está pronto:\n" + study + "\n\nNão estude de novo. Escreva agora o bloco <svg> inteiro."), null, small ? 3000 : 9000); if (stop()) return new KeyValuePair<Bitmap, string>(null, null); SizeF sheet; List<Shape> l = Read(said, out sheet); Bitmap b = Show(l, sheet, to); if (Worth(l, b)) { best = b; svg = Svg(said); say(Thought(said, "ESTUDO")); } else { b.Dispose(); if ((said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase) < 0) study = Spot.Short((said ?? "").Trim(), 1500); } } // a light one sometimes stops after the study
+                for (int i = 0; i < (small ? 1 : 2) && best == null; i++) { say(Lang.T("Estudando como desenhar ") + what); string said = Ask(System_, "Desenhe: " + what + (study == "" ? "" : "\n\nO seu estudo já está pronto:\n" + study + "\n\nNão estude de novo. Escreva agora o bloco <svg> inteiro."), null, small ? 3000 : 9000); if (stop()) return new KeyValuePair<Bitmap, string>(null, null); SizeF sheet; List<Shape> l = Read(said, out sheet); Bitmap b = Show(l, sheet, to); if (Worth(l, b)) { best = b; kept = l; page = sheet; svg = Svg(said); say(Thought(said, "ESTUDO")); } else { b.Dispose(); if ((said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase) < 0) study = Spot.Short((said ?? "").Trim(), 1500); } } // a light one sometimes stops after the study
                 if (best == null) return new KeyValuePair<Bitmap, string>(null, Lang.T("A inteligência artificial em uso não conseguiu montar esse desenho com cor."));
                 for (int i = 0; i < looks; i++) try
                     {
-                        say(Lang.T("Olhando o desenho com olho crítico")); string said = Ask(System_, "O pedido: " + what + "\n\nO seu desenho até aqui, uma forma por linha, com o número dela:\n" + Numbered(svg) + Again, best, small ? 1500 : 5000); if (stop()) break; string next = Patch(svg, said); if (next == null) break; /* it found nothing to change */ SizeF sheet; List<Shape> l = Read(next, out sheet); Bitmap b = Show(l, sheet, to); if (!Worth(l, b)) { b.Dispose(); continue; } say(Thought(said, "CRÍTICA")); if (Better(what, best, b)) { best.Dispose(); best = b; svg = next; } else b.Dispose(); if (stop()) break;
+                        say(Lang.T("Olhando o desenho com olho crítico")); string said = Ask(System_, "O pedido: " + what + "\n\nO seu desenho até aqui, uma forma por linha, com o número dela:\n" + Numbered(svg) + Again, best, small ? 1500 : 5000); if (stop()) break; string next = Patch(svg, said); if (next == null) break; /* it found nothing to change */ SizeF sheet; List<Shape> l = Read(next, out sheet); Bitmap b = Show(l, sheet, to); if (!Worth(l, b)) { b.Dispose(); continue; } say(Thought(said, "CRÍTICA")); if (Better(what, best, b)) { best.Dispose(); best = b; kept = l; page = sheet; svg = next; } else b.Dispose(); if (stop()) break;
                     }
                     catch (AiError) { break; } // what it already has is good enough to paint
                 if (small && !stop() && !Known(what, best)) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, Lang.T("Com a IA deste computador, o desenho com cor saiu irreconhecível, então fiz só o contorno. Com o Gemini, em Ajustes, Voz e IA, sai bem melhor.")); }
-                if (stop()) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, null); } return new KeyValuePair<Bitmap, string>(best, null);
+                if (stop()) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, null); } best.Dispose(); return new KeyValuePair<Bitmap, string>(Clean(kept, page), null);
             }
             catch (AiError e) { if (best != null) best.Dispose(); return new KeyValuePair<Bitmap, string>(null, e.Say); }
         };
