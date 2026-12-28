@@ -14,7 +14,7 @@ namespace BoxBox
     internal static class Artist
     {
         internal const string System_ = "Você é um grande ilustrador: anatomia, perspectiva, luz, cor e composição são a sua profissão. Você vai pintar com o mouse num programa simples, então cada forma vira pinceladas de cor lisa.\nPrimeiro pense como artista, em até 120 palavras, depois de \"ESTUDO:\": o que faz alguém reconhecer isso na hora; a pose e o gesto que contam a história; a silhueta; de onde vem a luz; a paleta de 6 a 10 cores.\nDepois escreva só o desenho, em um bloco <svg viewBox=\"0 0 1000 800\">, usando apenas path (com M L C Q Z), ellipse, circle, rect, polygon, polyline e line, cada um com fill e, quando for traço, stroke e stroke-width de 4 ou mais. Sem gradiente, filtro, texto, imagem, transform, use, style ou opacidade: a sombra e o brilho são formas próprias, com um tom mais escuro ou mais claro da mesma cor.\nTrabalhe em camadas, do fundo para a frente: chão e sombra projetada, massas grandes, formas médias, sombras e luzes de cada forma, contorno só onde ajuda, detalhes e olhos por último. De 30 a 60 formas, com números inteiros, sem comentários nem grupos. Curvas de verdade, partes que se ligam, proporções certas, tudo dentro da folha, ocupando quase ela toda.";
-        const string Again = "\n\nA imagem mostra como ele ficou de verdade. Olhe como um professor de desenho exigente. Escreva depois de \"CRÍTICA:\", em até 120 palavras, os defeitos que você VÊ: anatomia, proporção, o que está solto, escondido, confuso ou sem graça, e se a ação do pedido está clara. Depois devolva o <svg> inteiro, corrigido.";
+        const string Again = "\n\nA imagem mostra como ele ficou de verdade. Olhe como um professor de desenho exigente. Escreva depois de \"CRÍTICA:\", em até 120 palavras, os defeitos que você VÊ: anatomia, proporção, o que está solto, escondido, confuso ou sem graça, e se a ação do pedido está clara. Depois escreva só as linhas que mudam, e nada das que já estão boas:\n12 <path .../>   (refaz a forma 12)\n12+ <path .../>   (põe uma forma nova logo depois da 12, na frente dela)\n12 fora   (tira a forma 12)\nQuem vem depois fica na frente. Se uma forma muda de lugar na ordem, tire de onde está e ponha onde deve.";
         const string Judge = "Você é um professor de desenho. A imagem tem dois desenhos do mesmo pedido, A à esquerda e B à direita. Responda só com a letra do melhor: o que se reconhece mais rápido, com as partes certas e no lugar. Se forem iguais, responda A.";
         internal static Func<bool> Ready = delegate { return Ai.Ready; };
         /// What it does not draw.
@@ -92,6 +92,20 @@ namespace BoxBox
         {
             List<object> parts = new List<object> { Ai.Map("type", "text", "text", text) }; if (seen != null) using (MemoryStream m = new MemoryStream()) { seen.Save(m, System.Drawing.Imaging.ImageFormat.Jpeg); parts.Add(Ai.Map("type", "image", "mime_type", "image/jpeg", "data", Convert.ToBase64String(m.ToArray()))); } return Ai.Said(Ai.Call(Ai.Smart, rule, parts.ToArray(), null, null, "low", most, 200000));
         };
+        const string Tag = @"<(?:path|ellipse|circle|rect|polygon|polyline|line)\b[^<>]*?/?>";
+        /// The shapes one by one, as they were written.
+        internal static List<string> Tags(string svg) { List<string> l = new List<string>(); foreach (Match m in Regex.Matches(svg ?? "", Tag, RegexOptions.IgnoreCase)) if (l.Count < Most) l.Add(Regex.Replace(m.Value, @"\s+", " ")); return l; }
+        static string Numbered(string svg) { List<string> l = Tags(svg); StringBuilder b = new StringBuilder(); for (int i = 0; i < l.Count; i++) b.Append(i + 1).Append(' ').Append(l[i]).Append('\n'); return b.ToString(); }
+        /// The same drawing with only what it asked to change. null when it asked for nothing. The numbers are the ones it saw, whatever the order it answers in.
+        internal static string Patch(string svg, string said)
+        {
+            if ((said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase) >= 0) return Svg(said); List<string> l = Tags(svg); List<string>[] after = new List<string>[l.Count + 1]; bool any = false; foreach (string raw in (said ?? "").Split('\n'))
+            {
+                Match m = Regex.Match(raw, @"^[\s`*-]*(\d{1,3})\s*(\+)?\s*[:.)]?\s*(?:(fora)\b|(" + Tag + "))", RegexOptions.IgnoreCase); int n; if (!m.Success || !int.TryParse(m.Groups[1].Value, out n) || n < 0 || n > l.Count) continue; bool add = m.Groups[2].Success; if (n == 0 && !add) continue; any = true;
+                if (m.Groups[3].Success) { if (!add) l[n - 1] = ""; } else if (add) { if (after[n] == null) after[n] = new List<string>(); after[n].Add(m.Groups[4].Value); } else l[n - 1] = m.Groups[4].Value;
+            }
+            if (!any) return null; StringBuilder b = new StringBuilder(Regex.Match(svg, @"^<svg[^>]*>", RegexOptions.IgnoreCase).Value); for (int i = 0; i <= l.Count; i++) { if (i > 0) b.Append(l[i - 1]); if (after[i] != null) foreach (string x in after[i]) b.Append(x); } return b.Append("</svg>").ToString();
+        }
         static string Svg(string said) { int i = (said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase); if (i < 0) return ""; string s = said.Substring(i); int j = s.IndexOf("</svg>", StringComparison.OrdinalIgnoreCase); if (j > 0) return s.Substring(0, j + 6); j = s.LastIndexOf("/>", StringComparison.Ordinal); return j < 0 ? "" : s.Substring(0, j + 2) + "</svg>"; }
         /// What it said before drawing, in one short line, for the person to follow the thinking.
         internal static string Thought(string said, string mark) { int end = (said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase); string s = end < 0 ? said ?? "" : said.Substring(0, end); s = Regex.Replace(s, "```\\w*|[*#]+", ""); int i = s.IndexOf(mark, StringComparison.OrdinalIgnoreCase); if (i >= 0) s = s.Substring(i + mark.Length); s = Regex.Replace(s, @"\s+", " ").Trim(' ', ':'); Match m = Regex.Match(s, @"^.{20,}?[.;!?](?=\s|$)"); return Spot.Short(m.Success ? m.Value : s, 140); }
@@ -110,7 +124,7 @@ namespace BoxBox
                 if (best == null) return new KeyValuePair<Bitmap, string>(null, Lang.T("A inteligência artificial em uso não conseguiu montar esse desenho com cor."));
                 for (int i = 0; i < looks; i++) try
                     {
-                        say(Lang.T("Olhando o desenho com olho crítico")); string said = Ask(System_, "O pedido: " + what + "\n\nO seu desenho até aqui:\n" + svg + Again, best, 9000); if (stop()) break; SizeF sheet; List<Shape> l = Read(said, out sheet); Bitmap b = Show(l, sheet, to); if (!Worth(l, b)) { b.Dispose(); continue; } say(Thought(said, "CRÍTICA")); if (Better(what, best, b)) { best.Dispose(); best = b; svg = Svg(said); } else b.Dispose(); if (stop()) break;
+                        say(Lang.T("Olhando o desenho com olho crítico")); string said = Ask(System_, "O pedido: " + what + "\n\nO seu desenho até aqui, uma forma por linha, com o número dela:\n" + Numbered(svg) + Again, best, 5000); if (stop()) break; string next = Patch(svg, said); if (next == null) break; /* it found nothing to change */ SizeF sheet; List<Shape> l = Read(next, out sheet); Bitmap b = Show(l, sheet, to); if (!Worth(l, b)) { b.Dispose(); continue; } say(Thought(said, "CRÍTICA")); if (Better(what, best, b)) { best.Dispose(); best = b; svg = next; } else b.Dispose(); if (stop()) break;
                     }
                     catch (AiError) { break; } // what it already has is good enough to paint
                 if (stop()) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, null); } return new KeyValuePair<Bitmap, string>(best, null);
