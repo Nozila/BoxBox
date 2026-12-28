@@ -244,8 +244,20 @@ namespace BoxBox
         /// Does one step. When the user is working in another window, it gets their attention back right after.
         public string Act(Step s, Spot at, Sight w)
         {
-            if (pending != null && s.Verb != "abrir" && s.Verb != "janela" && s.Verb != "passar" && s.Verb != "rolar") return Lang.T("A janela do que eu abri ainda não apareceu, então não mexi em outra no lugar dela."); if (w != null && w.Window != IntPtr.Zero && w.Window != target && s.Verb != "abrir" && s.Verb != "janela") { target = w.Window; app = w.App; } IntPtr front = Root(GetForegroundWindow()); int id, own; GetWindowThreadProcessId(front, out id); GetWindowThreadProcessId(target, out own); bool theirs = w != null && target != IntPtr.Zero && front != IntPtr.Zero && id != own && id != mine && s.Verb != "abrir" && s.Verb != "janela"; string r = Do(s, at, w); if (theirs && Root(GetForegroundWindow()) == Root(target)) { Thread.Sleep(60); Front(front); } return r;
+            if (pending != null && s.Verb != "abrir" && s.Verb != "janela" && s.Verb != "passar" && s.Verb != "rolar") return Lang.T("A janela do que eu abri ainda não apareceu, então não mexi em outra no lugar dela."); if (w != null && w.Window != IntPtr.Zero && w.Window != target && s.Verb != "abrir" && s.Verb != "janela") { target = w.Window; app = w.App; } IntPtr front = Root(GetForegroundWindow()); int id, own; GetWindowThreadProcessId(front, out id); GetWindowThreadProcessId(target, out own); bool theirs = w != null && target != IntPtr.Zero && front != IntPtr.Zero && id != own && id != mine && s.Verb != "abrir" && s.Verb != "janela"; Before(s, at, w); string r = Do(s, at, w); if (theirs && Root(GetForegroundWindow()) == Root(target)) { Thread.Sleep(60); Front(front); } return r;
         }
+        // ---- looking from near, before and after
+        Bitmap around; Rectangle spot;
+        /// The picture around what is about to be clicked, kept until the next one.
+        void Before(Step s, Spot at, Sight w)
+        {
+            if (around != null) { around.Dispose(); around = null; } if (w == null || s.Verb != "clicar" && s.Verb != "duplo" && s.Verb != "ponto") return; int x, y; Rectangle r; if (at != null && at.W > 1 && at.H > 1) r = new Rectangle(at.X, at.Y, at.W, at.H); else if (Point(s, at, w, out x, out y)) r = new Rectangle(x, y, 1, 1); else return;
+            r.Inflate(Math.Max(30, (260 - r.Width) / 2), Math.Max(30, (180 - r.Height) / 2)); r.Intersect(new Rectangle(w.Left, w.Top, w.Width, w.Height)); r.Intersect(new Rectangle(GetSystemMetrics(76), GetSystemMetrics(77), GetSystemMetrics(78), GetSystemMetrics(79))); if (r.Width < 20 || r.Height < 20) return; spot = r; around = Grab(r);
+        }
+        /// Did anything change there, as eyes would see it? null: there is nothing to compare with.
+        internal bool? Stirred() { if (around == null) return null; using (Bitmap now = Grab(spot)) return now == null ? (bool?)null : Differs(around, now); }
+        /// A caret or a thin frame of focus is not a change; a tick, a color or a text is.
+        internal static bool Differs(Bitmap a, Bitmap b) { int n = 0, all = 0; for (int y = 0; y < a.Height; y += 2) for (int x = 0; x < a.Width; x += 2) { Color p = a.GetPixel(x, y), q = b.GetPixel(x, y); all++; if (Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B) > 60) n++; } return n > Math.Max(12, all / 200); }
         string Do(Step s, Spot at, Sight w)
         {
             switch (s.Verb)
