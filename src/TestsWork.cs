@@ -444,7 +444,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                 {
                     string[] l = Directory.GetFiles(at, "*.json"); if (l.Length == 0) { Thread.Sleep(200); continue; } Array.Sort(l); string f = l[0], to = Path.ChangeExtension(f, ".txt"), said; System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); done++; try
                     {
-                        Dictionary<string, object> q = Ai.Json(File.ReadAllText(f)); List<object> parts = new List<object> { Ai.Map("type", "text", "text", Ai.Str(q, "texto")) }; string pic = Ai.Str(q, "imagem"); if (pic != "") parts.Add(Ai.Map("type", "image", "mime_type", "image/jpeg", "data", Convert.ToBase64String(File.ReadAllBytes(pic)))); string how = Ai.Str(q, "nivel"); said = Ai.Said(Ai.Call(Ai.Smart, Ai.Str(q, "sistema"), parts.ToArray(), null, null, how == "" ? "low" : how, 9000, 90000));
+                        Dictionary<string, object> q = Ai.Json(File.ReadAllText(f)); List<object> parts = new List<object> { Ai.Map("type", "text", "text", Ai.Str(q, "texto")) }; string pic = Ai.Str(q, "imagem"); if (pic != "") parts.Add(Ai.Map("type", "image", "mime_type", "image/jpeg", "data", Convert.ToBase64String(File.ReadAllBytes(pic)))); string how = Ai.Str(q, "nivel"); said = Ai.Said(Ai.Call(Ai.Smart, Ai.Str(q, "sistema"), parts.ToArray(), null, null, how == "" ? "low" : how, 9000, 240000));
                     }
                     catch (AiError e) { said = "ERRO " + e.Code + " " + e.Say; }
                     File.Delete(f); File.WriteAllText(to + ".novo", said); File.Move(to + ".novo", to); log.Add("      " + Path.GetFileName(f) + " " + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s, " + said.Length + " letras"); quiet.Restart();

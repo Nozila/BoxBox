@@ -1,0 +1,121 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace BoxBox
+{
+    /// Draws with its own head: it studies the subject the way an illustrator does, writes the shapes, looks at what came out,
+    /// says what is wrong and draws again. What it judges worse than before is thrown away. No picture comes ready from anywhere.
+    internal static class Artist
+    {
+        internal const string System_ = "Você é um grande ilustrador: anatomia, perspectiva, luz, cor e composição são a sua profissão. Você vai pintar com o mouse num programa simples, então cada forma vira pinceladas de cor lisa.\nPrimeiro pense como artista, em até 120 palavras, depois de \"ESTUDO:\": o que faz alguém reconhecer isso na hora; a pose e o gesto que contam a história; a silhueta; de onde vem a luz; a paleta de 6 a 10 cores.\nDepois escreva só o desenho, em um bloco <svg viewBox=\"0 0 1000 800\">, usando apenas path (com M L C Q Z), ellipse, circle, rect, polygon, polyline e line, cada um com fill e, quando for traço, stroke e stroke-width de 4 ou mais. Sem gradiente, filtro, texto, imagem, transform, use, style ou opacidade: a sombra e o brilho são formas próprias, com um tom mais escuro ou mais claro da mesma cor.\nTrabalhe em camadas, do fundo para a frente: chão e sombra projetada, massas grandes, formas médias, sombras e luzes de cada forma, contorno só onde ajuda, detalhes e olhos por último. De 30 a 60 formas, com números inteiros, sem comentários nem grupos. Curvas de verdade, partes que se ligam, proporções certas, tudo dentro da folha, ocupando quase ela toda.";
+        const string Again = "\n\nA imagem mostra como ele ficou de verdade. Olhe como um professor de desenho exigente. Escreva depois de \"CRÍTICA:\", em até 120 palavras, os defeitos que você VÊ: anatomia, proporção, o que está solto, escondido, confuso ou sem graça, e se a ação do pedido está clara. Depois devolva o <svg> inteiro, corrigido.";
+        const string Judge = "Você é um professor de desenho. A imagem tem dois desenhos do mesmo pedido, A à esquerda e B à direita. Responda só com a letra do melhor: o que se reconhece mais rápido, com as partes certas e no lugar. Se forem iguais, responda A.";
+        internal static Func<bool> Ready = delegate { return Ai.Ready; };
+        /// What it does not draw.
+        internal static bool Proper(string what) { return !Regex.IsMatch(Talk.Plain(what ?? ""), @"\b(?:nu|nua|nus|nuas|nude\w*|naked|pelad\w*|sem roupa|sem blusa|sem camisa|porno\w*|porn\w*|sex\w*|erotic\w*|hentai|nsfw|penis|vagina|vulva|topless|seios?|peitos? de fora|bunda|orgia|estupr\w*|lingerie)\b"); }
+        internal sealed class Shape { public List<PointF[]> Lines = new List<PointF[]>(); public List<bool> Closed = new List<bool>(); public Color Fill, Ink; public float Width; }
+
+        // ---- reading what it wrote
+        const int Most = 260;
+        /// The shapes of an answer. One that was cut in the middle still gives the shapes that arrived whole.
+        internal static List<Shape> Read(string said, out SizeF sheet)
+        {
+            List<Shape> l = new List<Shape>(); sheet = new SizeF(1000, 800); int from = (said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase); if (from < 0) return l; string s = said.Substring(from); int end = s.IndexOf("</svg", StringComparison.OrdinalIgnoreCase); if (end > 0) s = s.Substring(0, end);
+            List<float> box = Numbers(Attr(Regex.Match(s, @"^<svg[^>]*>", RegexOptions.IgnoreCase).Value, "viewBox")); if (box.Count == 4 && box[2] > 10 && box[3] > 10 && box[2] <= 20000 && box[3] <= 20000) sheet = new SizeF(box[2], box[3]); float x0 = box.Count == 4 ? box[0] : 0, y0 = box.Count == 4 ? box[1] : 0;
+            foreach (Match m in Regex.Matches(s, @"<(path|ellipse|circle|rect|polygon|polyline|line)\b([^<>]*?)/?>", RegexOptions.IgnoreCase))
+            {
+                if (l.Count >= Most) break; string kind = m.Groups[1].Value.ToLowerInvariant(), a = " " + m.Groups[2].Value; Shape p = new Shape(); p.Fill = Paint(Attr(a, "fill"), kind == "line" || kind == "polyline" ? Color.Empty : Color.Black); p.Ink = Paint(Attr(a, "stroke"), Color.Empty); float w; p.Width = Number(Attr(a, "stroke-width"), out w) ? Math.Max(0, Math.Min(200, w)) : 1; if (p.Ink.IsEmpty || p.Width <= 0) p.Ink = Color.Empty; if (p.Fill.IsEmpty && p.Ink.IsEmpty) continue;
+                Func<string, float> n = delegate(string k) { float v; return Number(Attr(a, k), out v) ? v : 0; };
+                if (kind == "path") Follow(Attr(a, "d"), p); else if (kind == "polygon" || kind == "polyline") { List<float> f = Numbers(Attr(a, "points")); List<PointF> o = new List<PointF>(); for (int i = 0; i + 1 < f.Count; i += 2) o.Add(new PointF(f[i], f[i + 1])); Add(p, o, kind == "polygon"); }
+                else if (kind == "line") Add(p, new List<PointF> { new PointF(n("x1"), n("y1")), new PointF(n("x2"), n("y2")) }, false);
+                else if (kind == "rect") { float x = n("x"), y = n("y"), wide = n("width"), high = n("height"), r = Math.Min(Math.Max(n("rx"), n("ry")), Math.Min(wide, high) / 2); if (wide <= 0 || high <= 0) continue; List<PointF> o = new List<PointF>(); if (r < 1) o.AddRange(new PointF[] { new PointF(x, y), new PointF(x + wide, y), new PointF(x + wide, y + high), new PointF(x, y + high) }); else for (int c = 0; c < 4; c++) for (int i = 0; i <= 8; i++) { double t = Math.PI * (c - 1 + i / 8.0) / 2; o.Add(new PointF((c == 0 || c == 1 ? x + wide - r : x + r) + r * (float)Math.Cos(t), (c == 1 || c == 2 ? y + high - r : y + r) + r * (float)Math.Sin(t))); } Add(p, o, true); }
+                else { float rx = kind == "circle" ? n("r") : n("rx"), ry = kind == "circle" ? rx : n("ry"), cx = n("cx"), cy = n("cy"); if (rx <= 0 || ry <= 0) continue; List<PointF> o = new List<PointF>(); for (int i = 0; i < 48; i++) o.Add(new PointF(cx + rx * (float)Math.Cos(Math.PI * i / 24), cy + ry * (float)Math.Sin(Math.PI * i / 24))); Add(p, o, true); }
+                if (p.Lines.Count == 0) continue; if (x0 != 0 || y0 != 0) foreach (PointF[] q in p.Lines) for (int i = 0; i < q.Length; i++) q[i] = new PointF(q[i].X - x0, q[i].Y - y0); l.Add(p);
+            }
+            return l;
+        }
+        static void Add(Shape p, List<PointF> o, bool closed) { if (o.Count < 2 || o.Count > 20000) return; foreach (PointF q in o) if (float.IsNaN(q.X) || float.IsNaN(q.Y) || Math.Abs(q.X) > 50000 || Math.Abs(q.Y) > 50000) return; p.Lines.Add(o.ToArray()); p.Closed.Add(closed); }
+        internal static string Attr(string tag, string name) { Match m = Regex.Match(tag ?? "", @"\s" + Regex.Escape(name) + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", RegexOptions.IgnoreCase); return !m.Success ? null : m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value; }
+        static bool Number(string s, out float v) { v = 0; Match m = Regex.Match(s ?? "", @"^\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)"); return m.Success && float.TryParse(m.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out v); }
+        static List<float> Numbers(string s) { List<float> l = new List<float>(); foreach (Match m in Regex.Matches(s ?? "", @"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")) { float v; if (float.TryParse(m.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) l.Add(v); } return l; }
+        static Color Paint(string s, Color none)
+        {
+            if (s == null) return none; s = s.Trim().ToLowerInvariant(); if (s == "" || s == "none" || s == "transparent") return Color.Empty; Match m = Regex.Match(s, "^#([0-9a-f]{3}|[0-9a-f]{6})$"); if (m.Success) { string h = m.Groups[1].Value; if (h.Length == 3) h = "" + h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; return Color.FromArgb(255, Color.FromArgb(int.Parse(h, NumberStyles.HexNumber))); }
+            m = Regex.Match(s, @"^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$"); if (m.Success) return Color.FromArgb(Math.Min(255, int.Parse(m.Groups[1].Value)), Math.Min(255, int.Parse(m.Groups[2].Value)), Math.Min(255, int.Parse(m.Groups[3].Value))); Color c = Color.FromName(s); return c.IsKnownColor && !c.IsSystemColor ? Color.FromArgb(255, c) : none;
+        }
+        /// A path of the web, with capitals (places) and small letters (from where it is).
+        static void Follow(string d, Shape p)
+        {
+            List<PointF> now = null; PointF at = new PointF(), first = at, bend = at; char last = ' '; Action<bool> close = delegate(bool shut) { if (now != null) Add(p, now, shut); now = null; };
+            foreach (Match m in Regex.Matches(d ?? "", @"([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)"))
+            {
+                char c = m.Groups[1].Value[0], k = char.ToUpperInvariant(c); bool near = c != k; List<float> n = Numbers(m.Groups[2].Value); if (k == 'Z') { close(true); at = first; last = 'Z'; continue; } int need = k == 'H' || k == 'V' ? 1 : k == 'C' ? 6 : k == 'S' || k == 'Q' ? 4 : k == 'A' ? 7 : 2;
+                for (int i = 0; i + need <= n.Count; i += need)
+                {
+                    float bx = near ? at.X : 0, by = near ? at.Y : 0; if (k == 'M' && i == 0) { close(false); at = first = new PointF(n[0] + bx, n[1] + by); now = new List<PointF> { at }; last = 'M'; continue; } if (now == null) now = new List<PointF> { at };
+                    PointF to; if (k == 'H') to = new PointF(n[i] + bx, at.Y); else if (k == 'V') to = new PointF(at.X, n[i] + by); else to = new PointF(n[i + need - 2] + bx, n[i + need - 1] + by);
+                    if (k == 'C' || k == 'S') { PointF a = k == 'C' ? new PointF(n[i] + bx, n[i + 1] + by) : last == 'C' ? new PointF(2 * at.X - bend.X, 2 * at.Y - bend.Y) : at, b = new PointF(n[i + need - 4] + bx, n[i + need - 3] + by); for (int j = 1; j <= 16; j++) { float t = j / 16f, u = 1 - t; now.Add(new PointF(u * u * u * at.X + 3 * u * u * t * a.X + 3 * u * t * t * b.X + t * t * t * to.X, u * u * u * at.Y + 3 * u * u * t * a.Y + 3 * u * t * t * b.Y + t * t * t * to.Y)); } bend = b; last = 'C'; }
+                    else if (k == 'Q' || k == 'T') { PointF a = k == 'Q' ? new PointF(n[i] + bx, n[i + 1] + by) : last == 'Q' ? new PointF(2 * at.X - bend.X, 2 * at.Y - bend.Y) : at; for (int j = 1; j <= 14; j++) { float t = j / 14f, u = 1 - t; now.Add(new PointF(u * u * at.X + 2 * u * t * a.X + t * t * to.X, u * u * at.Y + 2 * u * t * a.Y + t * t * to.Y)); } bend = a; last = 'Q'; }
+                    else if (k == 'A') { Arc(now, at, to, n[i], n[i + 1], n[i + 2], n[i + 3] != 0, n[i + 4] != 0); last = 'A'; } else { now.Add(to); last = 'L'; } at = to;
+                }
+            }
+            close(false);
+        }
+        /// The arc of an ellipse between two places, by the rule of the web.
+        static void Arc(List<PointF> o, PointF a, PointF b, double rx, double ry, double turn, bool large, bool sweep)
+        {
+            rx = Math.Abs(rx); ry = Math.Abs(ry); if (rx < .01 || ry < .01 || a == b) { o.Add(b); return; } double f = turn * Math.PI / 180, cos = Math.Cos(f), sin = Math.Sin(f), dx = (a.X - b.X) / 2.0, dy = (a.Y - b.Y) / 2.0, x = cos * dx + sin * dy, y = cos * dy - sin * dx, over = x * x / (rx * rx) + y * y / (ry * ry); if (over > 1) { rx *= Math.Sqrt(over); ry *= Math.Sqrt(over); }
+            double q = Math.Sqrt(Math.Max(0, (rx * rx * ry * ry - rx * rx * y * y - ry * ry * x * x) / (rx * rx * y * y + ry * ry * x * x))) * (large == sweep ? -1 : 1), cx = q * rx * y / ry, cy = -q * ry * x / rx, mx = cos * cx - sin * cy + (a.X + b.X) / 2.0, my = sin * cx + cos * cy + (a.Y + b.Y) / 2.0, t0 = Math.Atan2((y - cy) / ry, (x - cx) / rx), t1 = Math.Atan2((-y - cy) / ry, (-x - cx) / rx), d = t1 - t0; if (sweep && d < 0) d += 2 * Math.PI; if (!sweep && d > 0) d -= 2 * Math.PI; int n = Math.Max(4, (int)Math.Ceiling(Math.Abs(d) * 10)); for (int i = 1; i <= n; i++) { double t = t0 + d * i / n, u = rx * Math.Cos(t), v = ry * Math.Sin(t); o.Add(new PointF((float)(mx + cos * u - sin * v), (float)(my + sin * u + cos * v))); }
+        }
+        /// The shapes on a white sheet, one over the other.
+        internal static Bitmap Show(List<Shape> l, SizeF sheet, Size to)
+        {
+            float k = Math.Min(to.Width / sheet.Width, to.Height / sheet.Height); Bitmap b = new Bitmap(Math.Max(8, (int)(sheet.Width * k)), Math.Max(8, (int)(sheet.Height * k))); using (Graphics g = Graphics.FromImage(b))
+            {
+                g.Clear(Color.White); g.SmoothingMode = SmoothingMode.AntiAlias; g.ScaleTransform(k, k); foreach (Shape p in l) using (GraphicsPath path = new GraphicsPath(FillMode.Winding))
+                {
+                    for (int i = 0; i < p.Lines.Count; i++) { path.StartFigure(); path.AddLines(p.Lines[i]); if (p.Closed[i]) path.CloseFigure(); } if (!p.Fill.IsEmpty) using (Brush f = new SolidBrush(p.Fill)) g.FillPath(f, path); if (!p.Ink.IsEmpty) using (Pen pen = new Pen(p.Ink, p.Width)) { pen.LineJoin = LineJoin.Round; pen.StartCap = pen.EndCap = LineCap.Round; g.DrawPath(pen, path); }
+                }
+            }
+            return b;
+        }
+
+        // ---- thinking
+        /// Replaced by the tests: the rule, the text and a picture or null, and what came back.
+        internal static Func<string, string, Bitmap, int, string> Ask = delegate(string rule, string text, Bitmap seen, int most)
+        {
+            List<object> parts = new List<object> { Ai.Map("type", "text", "text", text) }; if (seen != null) using (MemoryStream m = new MemoryStream()) { seen.Save(m, System.Drawing.Imaging.ImageFormat.Jpeg); parts.Add(Ai.Map("type", "image", "mime_type", "image/jpeg", "data", Convert.ToBase64String(m.ToArray()))); } return Ai.Said(Ai.Call(Ai.Smart, rule, parts.ToArray(), null, null, "low", most, 200000));
+        };
+        static string Svg(string said) { int i = (said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase); if (i < 0) return ""; string s = said.Substring(i); int j = s.IndexOf("</svg>", StringComparison.OrdinalIgnoreCase); if (j > 0) return s.Substring(0, j + 6); j = s.LastIndexOf("/>", StringComparison.Ordinal); return j < 0 ? "" : s.Substring(0, j + 2) + "</svg>"; }
+        /// What it said before drawing, in one short line, for the person to follow the thinking.
+        internal static string Thought(string said, string mark) { int end = (said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase); string s = end < 0 ? said ?? "" : said.Substring(0, end); s = Regex.Replace(s, "```\\w*|[*#]+", ""); int i = s.IndexOf(mark, StringComparison.OrdinalIgnoreCase); if (i >= 0) s = s.Substring(i + mark.Length); s = Regex.Replace(s, @"\s+", " ").Trim(' ', ':'); Match m = Regex.Match(s, @"^.{20,}?[.;!?](?=\s|$)"); return Spot.Short(m.Success ? m.Value : s, 140); }
+        /// Enough to be a drawing, and not a sheet with nothing on it.
+        internal static bool Worth(List<Shape> l, Bitmap b) { if (l.Count < 3) return false; HashSet<int> seen = new HashSet<int>(); int white = 0, all = 0; for (int y = 2; y < b.Height; y += Math.Max(1, b.Height / 40)) for (int x = 2; x < b.Width; x += Math.Max(1, b.Width / 40)) { Color c = b.GetPixel(x, y); all++; if (c.R > 245 && c.G > 245 && c.B > 245) white++; seen.Add(c.ToArgb()); } return seen.Count > 1 && white < all * .985; }
+        static bool Better(string what, Bitmap a, Bitmap b)
+        {
+            using (Bitmap two = new Bitmap(1220, 500)) using (Graphics g = Graphics.FromImage(two)) { g.Clear(Color.Gray); g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(a, 0, 10, 600, 480); g.DrawImage(b, 620, 10, 600, 480); return Regex.IsMatch(Ask(Judge, "Pedido: " + what, two, 60) ?? "", @"^\W*B\b"); }
+        }
+        /// The whole work. looks: how many times it looks at it and tries to do better. say: what goes on, for the bar. The value is the reason when there is no picture.
+        internal static Func<string, Size, int, Action<string>, Func<bool>, KeyValuePair<Bitmap, string>> Make = delegate(string what, Size to, int looks, Action<string> say, Func<bool> stop)
+        {
+            Bitmap best = null; string svg = null; what = Spot.Short(Regex.Replace(what ?? "", @"\s+", " ").Trim(), 300); try
+            {
+                for (int i = 0; i < 2 && best == null; i++) { say(Lang.T("Estudando como desenhar ") + what); string said = Ask(System_, "Desenhe: " + what, null, 9000); if (stop()) return new KeyValuePair<Bitmap, string>(null, null); SizeF sheet; List<Shape> l = Read(said, out sheet); Bitmap b = Show(l, sheet, to); if (Worth(l, b)) { best = b; svg = Svg(said); say(Thought(said, "ESTUDO")); } else b.Dispose(); }
+                if (best == null) return new KeyValuePair<Bitmap, string>(null, Lang.T("A inteligência artificial em uso não conseguiu montar esse desenho com cor."));
+                for (int i = 0; i < looks; i++) try
+                    {
+                        say(Lang.T("Olhando o desenho com olho crítico")); string said = Ask(System_, "O pedido: " + what + "\n\nO seu desenho até aqui:\n" + svg + Again, best, 9000); if (stop()) break; SizeF sheet; List<Shape> l = Read(said, out sheet); Bitmap b = Show(l, sheet, to); if (!Worth(l, b)) { b.Dispose(); continue; } say(Thought(said, "CRÍTICA")); if (Better(what, best, b)) { best.Dispose(); best = b; svg = Svg(said); } else b.Dispose(); if (stop()) break;
+                    }
+                    catch (AiError) { break; } // what it already has is good enough to paint
+                if (stop()) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, null); } return new KeyValuePair<Bitmap, string>(best, null);
+            }
+            catch (AiError e) { if (best != null) best.Dispose(); return new KeyValuePair<Bitmap, string>(null, e.Say); }
+        };
+    }
+}
