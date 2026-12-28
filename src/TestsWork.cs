@@ -432,7 +432,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                     using (System.Drawing.Bitmap b = new System.Drawing.Bitmap(300, 300)) using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) { g.Clear(System.Drawing.Color.White); g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; foreach (List<System.Drawing.Point> k in Sketch.Fit(l, new System.Drawing.Rectangle(-50, -50, 400, 400))) if (k.Count > 1) g.DrawLines(System.Drawing.Pens.Black, k.ToArray()); b.Save(Path.Combine(to, n + ".png")); }
                 }
             }
-            finally { Motor.Stop(); Motor.Channel = channel; Gguf.Fake = null; Ai.Use(null); try { Directory.Delete(dir, true); } catch (IOException) { } }
+            finally { Motor.Stop(); Motor.Channel = channel; Gguf.Fake = null; Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); try { Directory.Delete(dir, true); } catch (IOException) { } }
         }
         /// Whole conversations with a real model, one line for each thing the user says. Read by a person: nothing here can tell a good answer from a bad one.
         static void Chat_()
