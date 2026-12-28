@@ -82,6 +82,11 @@ namespace BoxBox
         /// Whoever refused a moment ago waits at the end of the line; in the middle of using tools, the one that began goes first, because the notes are its own.
         static readonly Dictionary<string, DateTime> rest = new Dictionary<string, DateTime>(); static string held;
         static string[] Line_(string[] models, bool mid) { lock (rest) { List<string> a = new List<string>(), b = new List<string>(); foreach (string m in models) { DateTime t; if (rest.TryGetValue(m, out t) && t > DateTime.UtcNow) b.Add(m); else a.Add(m); } a.AddRange(b); if (mid && held != null && a.Remove(held)) a.Insert(0, held); return a.ToArray(); } }
+        /// What the service says when it is asked too much: how many seconds until it takes requests again. By the day, there is no use in waiting. 0 when it did not say.
+        internal static int Pause(string body, string header) { if (Regex.IsMatch(body ?? "", "per_?day", RegexOptions.IgnoreCase)) return 3600; Match m = Regex.Match(body ?? "", "\"retryDelay\"\\s*:\\s*\"(\\d+)"); int n; if (m.Success && int.TryParse(m.Groups[1].Value, out n) || int.TryParse(header ?? "", out n)) return Math.Max(1, Math.Min(3600, n + 1)); return 0; }
+        static void Rested(string m, int code, int pause) { if (code == 429) { lock (rest) rest[m] = DateTime.UtcNow.AddSeconds(pause > 0 ? pause : 60); return; } Rested(m, code); }
+        /// How long until the first of these models takes requests again.
+        static double Soonest(string[] models) { double best = 0; bool first = true; lock (rest) foreach (string m in models) { DateTime t; double s = rest.TryGetValue(m, out t) ? Math.Max(0, (t - DateTime.UtcNow).TotalSeconds) : 0; if (first || s < best) best = s; first = false; } return best; }
         static void Rested(string m, int code) { if (code == 429 || code == 404 || code >= 500 || code == -3) lock (rest) rest[m] = DateTime.UtcNow.AddMinutes(10); }
         static bool Got(object input) { foreach (object x in List(input)) if (Get(x, "type") as string == "function_result") return true; return false; }
         static Dictionary<string, object> By(string id, string[] models, string system, object input, object tools, object format, string level, int most, int ms) { return id == "gemini" ? Gemini(models, system, input, tools, format, level, most, ms) : Other.Call(id, system, input, tools, format, most, ms); }
@@ -102,17 +107,18 @@ namespace BoxBox
         }
         static bool Gemini(string system, List<object> input, Action<string> line, Func<bool> stop)
         {
-            Bill.Gate("gemini"); AiError last = new AiError(-2); string[] turn = Line_(Quick, false); foreach (string m in turn)
+            Bill.Gate("gemini"); AiError last = new AiError(-2); bool waited = false; again: string[] turn = Line_(Quick, false); foreach (string m in turn)
             {
-                System.Diagnostics.Stopwatch w_ = System.Diagnostics.Stopwatch.StartNew(); bool began = false; string k = Key(); if (string.IsNullOrEmpty(k)) throw new AiError(-1); try
+                System.Diagnostics.Stopwatch w_ = System.Diagnostics.Stopwatch.StartNew(); bool began = false; int pause = 0; string k = Key(); if (string.IsNullOrEmpty(k)) throw new AiError(-1); try
                 {
                     ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Home + "interactions"); q.Timeout = m == turn[turn.Length - 1] ? 20000 : 7000; /* it answers in about a second: one that is stuck gives its place to the next */ q.ReadWriteTimeout = 20000; q.UserAgent = "Mozilla/5.0"; q.Headers["x-goog-api-key"] = k; q.Headers["Api-Revision"] = "2026-05-20"; q.AllowAutoRedirect = false; q.ServicePoint.Expect100Continue = false; q.ServicePoint.UseNagleAlgorithm = false; q.Method = "POST"; q.ContentType = "application/json";
                     byte[] b = Encoding.UTF8.GetBytes(Js().Serialize(Map("model", m, "store", false, "stream", true, "system_instruction", system, "input", input.ToArray(), "generation_config", Map("max_output_tokens", 1500, "thinking_level", m == "gemini-3.8-flash" ? "low" : "minimal")))); q.ContentLength = b.Length; using (Stream w = q.GetRequestStream()) w.Write(b, 0, b.Length);
                     using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { Lines l = new Lines(delegate(string x) { began = true; line(x); }); string s; while ((s = t.ReadLine()) != null) { if (stop()) { q.Abort(); Bill.Add("gemini", m, l.Usage, w_.ElapsedMilliseconds); return false; } if (!l.Take(s)) break; } l.End(); Bill.Add("gemini", m, l.Usage, w_.ElapsedMilliseconds); return true; }
                 }
-                catch (WebException e) { if (stop()) return false; HttpWebResponse r = e.Response as HttpWebResponse; int c = r != null ? (int)r.StatusCode : e.Status == WebExceptionStatus.Timeout ? -3 : 0; if (r != null) { if (c == 400) try { using (StreamReader t = new StreamReader(r.GetResponseStream())) if (t.ReadToEnd().Contains("API_KEY_INVALID")) c = 401; } catch (IOException) { } r.Close(); } last = new AiError(c); }
-                catch (IOException) { if (stop()) return false; last = new AiError(0); } catch (AiError e) { last = e; } Rested(m, last.Code); if (last.Code != -1 && last.Code != 0) Bill.Fail("gemini", m, last.Code); if (began) throw last; if (last.Code != 404 && last.Code != 400 && last.Code != 429 && last.Code < 500 && last.Code != -2 && last.Code != -3) throw last;
+                catch (WebException e) { if (stop()) return false; HttpWebResponse r = e.Response as HttpWebResponse; int c = r != null ? (int)r.StatusCode : e.Status == WebExceptionStatus.Timeout ? -3 : 0; if (r != null) { if (c == 400 || c == 429) try { using (StreamReader t = new StreamReader(r.GetResponseStream())) { string said = t.ReadToEnd(); if (c == 429) pause = Pause(said, r.Headers["Retry-After"]); else if (said.Contains("API_KEY_INVALID")) c = 401; } } catch (IOException) { } r.Close(); } last = new AiError(c); }
+                catch (IOException) { if (stop()) return false; last = new AiError(0); } catch (AiError e) { last = e; } Rested(m, last.Code, pause); if (last.Code != -1 && last.Code != 0) Bill.Fail("gemini", m, last.Code); if (began) throw last; if (last.Code != 404 && last.Code != 400 && last.Code != 429 && last.Code < 500 && last.Code != -2 && last.Code != -3) throw last;
             }
+            if (last.Code == 429 && !waited) { double s = Soonest(turn); if (s <= 65) { waited = true; System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); while (w.Elapsed.TotalSeconds < s) { if (stop()) return false; System.Threading.Thread.Sleep(100); } goto again; } } /* the limit by the minute goes away by itself */
             throw last;
         }
         /// Puts the pieces of the stream back into lines.
