@@ -11,6 +11,8 @@ jobs:
       - name: Compilar
         shell: powershell
         run: .\build.ps1
+      - uses: actions/upload-artifact@v7
+        with: { name: sem-testes, path: BoxBox.exe, retention-days: 3 }
       - name: Testar
         shell: powershell
         run: |

@@ -505,10 +505,10 @@ namespace BoxBox
             HashSet<string> had = new HashSet<string>(); while (true)
             {
                 s.Ink = Sketch.Fit(lines, room); Step_(s.Say(null), null); string bad = hands.Act(s, null, sight); Check(); if (bad == null) { done.Add(new Step("desenhar", "", s.Text)); told.Add(s + " => deu certo: os traços apareceram na tela"); drew = true; return null; } if (bad != Sketch.Blank && bad != Sketch.Flood) return bad;
-                if (bad == Sketch.Flood) { hands.Act(new Step("tecla", "ctrl+z", null), null, sight); Pause(300); } Spot tool = Sketch.Tool(sight, had); if (tool == null || had.Count > 3) return bad; had.Add(tool.Name); Step_(new Step("clicar", tool.Name, null).Say(null), tool); if (hands.Act(new Step("clicar", tool.Name, null), tool, sight) != null) return bad; told.Add("escolhi a ferramenta " + tool.Name); Pause(300); Check(); sight = hands.Look(); System.Drawing.Rectangle now = Sketch.Room(sight); if (!now.IsEmpty) room = now;
+                if (bad == Sketch.Flood) { hands.Act(new Step("tecla", "ctrl+z", null), null, sight); Pause(300); } Spot tool = Sketch.Tool(sight, had); if (tool == null || had.Count > 3) { if (++blank < 2) return bad; refused = true; return Lang.T("Tentei desenhar com as ferramentas deste programa e nada apareceu. Parei para não ficar repetindo."); } had.Add(tool.Name); Step_(new Step("clicar", tool.Name, null).Say(null), tool); if (hands.Act(new Step("clicar", tool.Name, null), tool, sight) != null) return bad; told.Add("escolhi a ferramenta " + tool.Name); Pause(300); Check(); sight = hands.Look(); System.Drawing.Rectangle now = Sketch.Room(sight); if (!now.IsEmpty) room = now;
             }
         }
-        readonly Dictionary<string, List<List<System.Drawing.PointF>>> sketches = new Dictionary<string, List<List<System.Drawing.PointF>>>(); bool drew;
+        readonly Dictionary<string, List<List<System.Drawing.PointF>>> sketches = new Dictionary<string, List<List<System.Drawing.PointF>>>(); bool drew; int blank;
         string Note(Step s, Spot at) { if (s.Verb == "ponto") at = null; Step x = new Step(s.Verb, at != null && at.Name != "" ? Spot.Short(at.Name, 120).TrimEnd('…') : s.Target, s.Text); if (at != null && at.Name == "") x.Id = s.Id; done.Add(x); told.Add(x.ToString()); return null; }
         /// Waits for the thing to exist, so that steps can be asked for before the screen gets there.
         Spot Seek(Step s, int ms)

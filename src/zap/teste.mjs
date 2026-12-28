@@ -14,7 +14,7 @@ let socks = []; const lib = {
   fetchLatestWaWebVersion: async () => ({ isLatest: true, version: [2, 3000, 9] }), downloadMediaMessage: async m => (async function* () { yield Buffer.from('um '); yield Buffer.from('dois'); })(),
   makeWASocket: cfg => { const s = { cfg, ev: new EventEmitter(), sent: [], typing: 0, sendMessage: async (to, what, how) => { if (s.refuse) throw new Error('no'); s.sent.push({ to, what, how }); }, sendPresenceUpdate: async () => { s.typing++; }, logout: async () => { s.gone = true; }, end() { } }; socks.push(s); return s; },
 };
-const nap = ms => new Promise(r => setTimeout(r, ms)), key = randomBytes(32), dir = await mkdtemp(join(tmpdir(), 'ponte-'));
+const nap = ms => new Promise(r => setTimeout(r, ms * 4)), key = randomBytes(32), dir = await mkdtemp(join(tmpdir(), 'ponte-'));
 async function start() { socks = []; const input = new PassThrough(), output = new PassThrough(), got = []; let code = null, rest = ''; output.on('data', d => { rest += d; const l = rest.split('\n'); rest = l.pop(); got.push(...l.map(x => JSON.parse(x))); }); input.write(JSON.stringify({ key: key.toString('base64'), dir }) + '\n'); bridge({ lib, input, output, exit: c => { code ??= c; }, wait: () => nap(5) }); for (let i = 0; i < 100 && !socks.length; i++) await nap(5); return { got, tell: o => input.write(JSON.stringify(o) + '\n'), end: () => input.end(), code: () => code, last: k => got.filter(x => k in x).pop()?.[k] }; }
 const mine = '5511999990000@s.whatsapp.net', lid = '777@lid', msg = (id, text, extra = {}) => ({ key: { fromMe: true, remoteJid: mine, id }, messageTimestamp: 1800000000, message: { conversation: text }, ...extra });
 try {

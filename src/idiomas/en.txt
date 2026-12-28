@@ -4254,3 +4254,4 @@ Agora	Now
 Tudo o que eu sei fazer	Everything I can do
 Exemplos por assunto	Examples by subject
 Volume que chega do microfone	Volume coming from the microphone
+Tentei desenhar com as ferramentas deste programa e nada apareceu. Parei para não ficar repetindo.	I tried to draw with the tools of this program and nothing showed up. I stopped so as not to keep repeating it.

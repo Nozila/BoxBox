@@ -203,7 +203,7 @@ namespace BoxBox
             {
                 foreach (List<Point> k in s.Ink)
                 {
-                    if (Halt()) break; SetCursorPos(k[0].X, k[0].Y); Send(new Input[] { Moved() }); Thread.Sleep(25); Input down = new Input(), up = new Input(); down.MouseFlags = 2; up.MouseFlags = 4; if (!Send(new Input[] { down })) return Refused; try { Thread.Sleep(30); foreach (Point p in k) { if (Halt()) break; SetCursorPos(p.X, p.Y); Send(new Input[] { Moved() }); Thread.Sleep(1); } Thread.Sleep(look ? 25 : 160); } finally { Send(new Input[] { up }); } Thread.Sleep(20);
+                    if (Halt()) break; Glide(k[0].X, k[0].Y); Thread.Sleep(25); Input down = new Input(), up = new Input(); down.MouseFlags = 2; up.MouseFlags = 4; if (!Send(new Input[] { down })) return Refused; try { Thread.Sleep(30); foreach (Point p in k) { if (Halt()) break; Glide(p.X, p.Y); Thread.Sleep(1); } Thread.Sleep(look ? 25 : 160); } finally { Send(new Input[] { up }); } Thread.Sleep(20);
                 }
                 SetCursorPos(was.X, was.Y); if (!look || Halt()) return null; Thread.Sleep(250); using (Bitmap after = Grab(at)) { if (before == null || after == null) return null; double hit, spill; Sketch.Judge(before, after, s.Ink, at.Location, out hit, out spill); return spill > .6 ? Sketch.Flood : hit < .5 ? Sketch.Blank : null; }
             }
@@ -242,11 +242,16 @@ namespace BoxBox
             }
             return Lang.T("Isso eu não sei fazer.");
         }
+        [DllImport("user32")] static extern int GetSystemMetrics(int what);
+        /// Where a pixel is in the scale of 65536 Windows uses for all the screens together, rounded so that it comes back to the same pixel.
+        internal static int Scale(int v, int start, int size) { return (int)Math.Ceiling((v - start) * 65536.0 / Math.Max(1, size)); }
+        /// Moves the mouse the way a hand does. With the button held, programs of today only follow this: a cursor merely put in place gave them the start and the end, and a drop came out as one dot (seen in Paint on 2026-12-28).
+        static void Glide(int x, int y) { Input i = new Input(); i.MouseFlags = 0xC001; i.X = Scale(x, GetSystemMetrics(76), GetSystemMetrics(78)); i.Y = Scale(y, GetSystemMetrics(77), GetSystemMetrics(79)); if (!Send(new Input[] { i })) SetCursorPos(x, y); }
         static Input Moved() { Input i = new Input(); i.MouseFlags = 1; return i; }
         At hover; bool back; // where the mouse of the user was before something was hovered: it goes back after the next look
         string Drag(Step s, Spot at, Sight w)
         {
-            int x, y, a, b; if (at == null || s.To == null || !Point(s, at, w, out x, out y) || !Point(s, s.To, w, out a, out b)) return Gone; Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); if (!Shows(x, y, w) || !Shows(a, b, w)) return Lang.T("Tem outra janela na frente."); At was; GetCursorPos(out was); Input down = new Input(), up = new Input(); down.MouseFlags = 2; up.MouseFlags = 4; SetCursorPos(x, y); Thread.Sleep(30); if (!Send(new Input[] { down })) return Refused; try { Thread.Sleep(90); for (int i = 1; i <= 16; i++) { SetCursorPos(x + (a - x) * i / 16, y + (b - y) * i / 16); Send(new Input[] { Moved() }); Thread.Sleep(14); } Thread.Sleep(160); } finally { Send(new Input[] { up }); } Thread.Sleep(60); SetCursorPos(was.X, was.Y); return null;
+            int x, y, a, b; if (at == null || s.To == null || !Point(s, at, w, out x, out y) || !Point(s, s.To, w, out a, out b)) return Gone; Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); if (!Shows(x, y, w) || !Shows(a, b, w)) return Lang.T("Tem outra janela na frente."); At was; GetCursorPos(out was); Input down = new Input(), up = new Input(); down.MouseFlags = 2; up.MouseFlags = 4; Glide(x, y); Thread.Sleep(30); if (!Send(new Input[] { down })) return Refused; try { Thread.Sleep(90); for (int i = 1; i <= 16; i++) { Glide(x + (a - x) * i / 16, y + (b - y) * i / 16); Thread.Sleep(14); } Thread.Sleep(160); } finally { Send(new Input[] { up }); } Thread.Sleep(60); SetCursorPos(was.X, was.Y); return null;
         }
         string Open(string what)
         {
