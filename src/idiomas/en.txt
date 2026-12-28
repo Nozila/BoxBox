@@ -2845,7 +2845,7 @@ Quando ele é o limite, FPS e clock sobem e descem juntos. Ganhar clock signific
 Quando eu sair	When I leave
 Quando nada mais resolve, ele mostra o comando inteiro e roda uma vez se você aceitar. Nunca como administrador.	When nothing else works, it shows the whole command and runs it once if you accept. Never as administrator.
 Quando o limite acaba ou a internet cai, a outra assume no mesmo pedido.	When the limit runs out or the internet drops, the other one takes over in the same request.
-Quando o programa não descreve o que tem na tela, e a cada passo enquanto ele guia você. A imagem dessa janela vai para a IA que você escolheu.	When the program does not describe what is on the screen, and at each step while it guides you. The image of that window goes to the AI you chose.
+Quando o programa não descreve o que tem na tela, e a cada passo enquanto ele guia você. A imagem dessa janela vai para a IA que você escolheu. Com a IA deste computador ele olha sempre, porque a imagem não sai daqui.	When the program does not describe what is on the screen, and at each step while it guides you. The image of that window goes to the AI you chose. With the AI of this computer it always looks, because the image never leaves here.
 Quando quiser, peça outro código.	Whenever you want, ask for another code.
 Quando um jogo abre	When a game opens
 Quando um pedido dá certo com a inteligência artificial, ele guarda o caminho. Na próxima vez, repete sem ela, em segundos.	When a request works with artificial intelligence, it keeps the path. Next time, it repeats it without AI, in seconds.

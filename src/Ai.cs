@@ -69,8 +69,10 @@ namespace BoxBox
         internal static Dictionary<string, object> Call(string[] models, string system, object input, object tools, object format, string level, int most, int ms)
         {
             if (Lang.En && models != Speech) system = English.System_(system); Thinker c = Thinker.Now; bool google = models == Speech; foreach (object t in List(tools)) google |= Get(t, "type") as string == "google_search"; if (google || c.Use == "gemini" && c.Second == null && !Got(input)) return Gemini(models, system, input, tools, format, level, most, ms);
-            try { return By(c.Use, models, system, input, tools, format, level, most, ms); } catch (AiError e) { bool mid = Got(input); object plain = mid ? Told(input) : input; if (mid && (e.Code == 400 || e.Code == -2 || e.Code >= 500)) try { return By(c.Use, models, system, plain, tools, format, level, most, ms); } catch (AiError) { } string next = c.Second; if (next == null || !c.Able(next)) throw; try { return By(next, models, system, plain, tools, format, level, most, ms); } catch (AiError) { throw e; } }
+            try { return By(c.Use, models, system, input, tools, format, level, most, ms); } catch (AiError e) { bool mid = Got(input); object plain = mid ? Told(input) : input; if (mid && (e.Code == 400 || e.Code == -2 || e.Code >= 500)) try { return By(c.Use, models, system, plain, tools, format, level, most, ms); } catch (AiError) { } string next = c.Second; if (next == null || !c.Able(next)) throw; try { return By(next, models, system, Maker.Get(next).Local ? plain : Stay(plain), tools, format, level, most, ms); } catch (AiError) { throw e; } }
         }
+        /// A picture of the screen taken for the AI of this computer stays here: the spare one, on the internet, only gets the words, unless the person said that it may see.
+        internal static object Stay(object input) { object[] all = List(input); return Array.Exists(all, delegate(object x) { return Get(x, "here") != null; }) ? Array.FindAll(all, delegate(object x) { return Get(x, "here") == null; }) : input; }
         /// In the middle of using tools the two do not understand each other's notes. What the tools found is put in plain words, and then anyone can go on.
         static object Told(object input)
         {
@@ -108,7 +110,7 @@ namespace BoxBox
         internal static bool Stream(string system, List<object> input, Action<string> line, Func<bool> stop)
         {
             if (Lang.En) system = English.System_(system); Thinker c = Thinker.Now; bool said = false; Action<string> to = delegate(string s) { said = true; line(s); }; try { return c.Use == "gemini" ? Gemini(system, input, to, stop) : Other.Stream(c.Use, system, input, to, stop); }
-            catch (AiError) { string next = c.Second; if (said || next == null || !c.Able(next)) throw; return next == "gemini" ? Gemini(system, input, line, stop) : Other.Stream(next, system, input, line, stop); }
+            catch (AiError) { string next = c.Second; if (said || next == null || !c.Able(next)) throw; if (!Maker.Get(next).Local) input = new List<object>(List(Stay(input))); return next == "gemini" ? Gemini(system, input, line, stop) : Other.Stream(next, system, input, line, stop); }
         }
         static bool Gemini(string system, List<object> input, Action<string> line, Func<bool> stop)
         {

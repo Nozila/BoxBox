@@ -8,6 +8,17 @@ using System.Threading;
 
 namespace BoxBox
 {
+    /// What it costs, on this very computer, to show the screen itself to the AI at every step, and not only its words. Measured while it works: nothing here was tuned on another machine.
+    internal static class Glance
+    {
+        static readonly object door = new object(); static readonly List<double> with = new List<double>(), without = new List<double>(); static string model; static int since; const int Bear = 2500, Again = 12;
+        static double Middle(List<double> l) { List<double> s = new List<double>(l); s.Sort(); return s[s.Count / 2]; }
+        static void Fresh() { string now = Thinker.Now.Model(Motor.Id); if (now == model) return; model = now; with.Clear(); without.Clear(); since = 0; }
+        internal static void Took(bool picture, double ms) { lock (door) { Fresh(); List<double> l = picture ? with : without; l.Add(ms); if (l.Count > 9) l.RemoveAt(0); since = picture ? 0 : since + 1; } }
+        /// It always looks, until looking proves slow here. Then it tries again now and then, since a game may have been the reason.
+        internal static bool Worth { get { lock (door) { Fresh(); if (with.Count < 3 || since >= Again) return true; return Middle(with) - (without.Count < 2 ? 0 : Middle(without)) < (without.Count < 2 ? 2 * Bear : Bear); } } }
+        internal static void Forget() { lock (door) { model = null; with.Clear(); without.Clear(); since = 0; } }
+    }
     /// Watches the whole screen while the agent works: four times a second it reduces it to 1296 shades of gray and compares
     /// with the last one. It knows when something moved and since when it is still, and nothing else: no picture is kept.
     sealed class Gaze : IDisposable
