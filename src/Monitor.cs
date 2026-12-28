@@ -508,6 +508,8 @@ namespace BoxBox
                 catch (Exception e) { problem = Lang.T("Não consegui ler as falhas do Windows: ") + e.Message; }
             }, 1024 * 1024); scan.IsBackground = true; scan.Priority = ThreadPriority.Lowest; scan.Start();
         }
+        /// All the memory of this computer, in GB. -1 when Windows does not say.
+        internal static double Ram() { MemoryInfo m = new MemoryInfo(); return GlobalMemoryStatusEx(m) ? m.Total / 1073741824.0 : -1; }
         public Stats Read()
         {
             Stats s = new Stats(); MemoryInfo m = new MemoryInfo(); if (GlobalMemoryStatusEx(m)) { s.FreeGb = m.Free / 1073741824.0; s.TotalGb = m.Total / 1073741824.0; }
