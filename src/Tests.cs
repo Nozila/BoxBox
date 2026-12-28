@@ -158,6 +158,13 @@ namespace BoxBox
             FakePlan p = new FakePlan(); Thermostat t = new Thermostat(p); double temp = 60, hot, clock, mean; Warm(t, p, ref temp, 3500, 1, 240, out hot, out clock, out mean); double ideal = 3500 * Math.Pow((95 - 48) / 58.0, 1 / 2.3);
             Check("termostato segura em 95 °C (máx. " + hot.ToString("0.0") + ", média " + mean.ToString("0.0") + ")", hot <= 97.5 && mean >= 93); Check("e entrega quase todo o clock possível (" + clock.ToString("0") + " de " + ideal.ToString("0") + " MHz)", clock > ideal * .97);
             Check("não fica trocando o limite à toa (" + p.Sets + " trocas em 240 s)", p.Sets < 120); Warm(t, p, ref temp, 3500, .5, 60, out hot, out clock, out mean); Check("carga leve: processador livre de novo", t.Limit == 0 && p.Now == 0 && clock == 3500);
+            {
+                FakePlan q = new FakePlan(); Thermostat u = new Thermostat(q); Random any = new Random(4); double real_ = 60, peak = 0, sum = 0; for (int i = 0; i < 600; i++)
+                {
+                    double work = 1 + .03 * Math.Sin(i / 7.0) + .03 * (any.NextDouble() * 2 - 1), mhz = q.Now > 0 ? Math.Min(3500, q.Now) : 3500, goal = 48 + work * 58 * Math.Pow(mhz / 3500, 2.3); for (int k = 0; k < 4; k++) real_ += (Math.Min(goal, 100 + (goal - 100) * .1) - real_) * .12; u.Tick(Math.Round(real_), mhz, 95, 1); if (i >= 60) { peak = Math.Max(peak, real_); sum += mhz; }
+                }
+                Check("carga que oscila: poucas trocas e o mesmo clock (" + q.Sets + " trocas em 10 min, máx. " + peak.ToString("0.0") + ", " + (sum / 540).ToString("0") + " MHz)", q.Sets < 100 && peak < 99 && sum / 540 > ideal * .99);
+            }
             p = new FakePlan(); t = new Thermostat(p); temp = 60; Warm(t, p, ref temp, 3500, .7, 200, out hot, out clock, out mean); Check("abaixo de 95 °C nunca limita nada", p.Sets == 0 && clock == 3500);
             int asked = 0; double real = 95, windows = 95; Thermometer m = new Thermometer(delegate { asked++; return real; }, delegate { return windows; }); for (int i = 0; i < 600; i++) m.Read(1, 95); Check("temperatura vem do Windows e confere com o firmware a cada 20 s (" + asked + " leituras em 10 min)", asked >= 29 && asked <= 32 && m.Quick);
             real = 70; windows = 95; int waited = 0; while (m.Read(1, 95) != 70 && waited < 60) waited++; for (int i = 0; i < 6; i++) m.Read(1, 95); asked = 0; bool right = true; for (int i = 0; i < 60; i++) right &= m.Read(1, 95) == 70; Check("se o Windows errar, o firmware manda e é lido com calma (" + waited + " s para notar, " + asked + " leituras por minuto)", waited <= 21 && !m.Quick && right && asked <= 13);
