@@ -454,7 +454,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                     catch (AiError e) { said = "ERRO " + e.Code + " " + e.Say; }
                     File.Delete(f); File.WriteAllText(to + ".novo", said); File.Move(to + ".novo", to); log.Add("      " + Path.GetFileName(f) + " " + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s, " + said.Length + " letras"); quiet.Restart();
                 }
-                foreach (Used u in Bill.Now.List) log.Add("      uso: " + u.Model + " " + u.Calls);
+                foreach (Used u in Bill.Now.List) log.Add("      uso: " + u.Model + " " + u.Calls + ", falhas " + u.Fails + ", a última " + u.Last);
             }
             finally { Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); try { Directory.Delete(dir, true); } catch (IOException) { } }
         }
