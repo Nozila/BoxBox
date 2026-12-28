@@ -42,10 +42,10 @@ namespace BoxBox
             {
                 a.Read = delegate { return Diary.Load(DiaryFile); }; a.Edit = delegate(Action<Diary> c) { bool ok; Diary.Edit(DiaryFile, c, out ok); link.Command = 6; }; a.Apply = delegate(Action<Config> c) { Window.Dispatcher.Invoke(new Action(delegate { c(config); Changed(true); })); }; a.Command = delegate(int c) { link.Command = c; }; a.Step = delegate(string t) { Window.Dispatcher.BeginInvoke(new Action(delegate { if (pending == null) return; pending = t; TalkPage_(); })); }; if (Hearing) a.Heard = delegate(int seconds) { string h = pulse.Recent; return seconds > 120 || h.Length <= 2500 ? h : h.Substring(h.Length - 2500); };
             }
-            if (openAt != DateTime.MinValue && (Moment_ - openAt).TotalMinutes > 30) open_ = null; string into = open_; Keep(delegate(Diary d) { d.Into = into; r = Brain.Answer(text, d, a); d.Into = into; d.Heard(true, text, a.Now, with); if (into != null) { open_ = Topic.Now(d); openAt = a.Now; } if (r.Act != null) return; if (r.Later == null) d.Heard(false, r.Text, a.Now); else { pending = r.Text; pendingMood = r.Mood; } }); if (r == null) return; if (page == "day" && r.Later == null) dayReply = r.Act != null ? Lang.T("Fazendo.") : r.Text; if (r.Act != null) { if (!example && !Reach.Ask(r.Act)) Keep(delegate(Diary d) { d.Heard(false, Lang.T("O Windows não deixou abrir o agente."), Moment_); }); return; }
+            string into = open_; Keep(delegate(Diary d) { d.Into = into; r = Brain.Answer(text, d, a); d.Into = into; d.Heard(true, text, a.Now, with); if (into != null) open_ = Topic.Now(d); if (r.Act != null) return; if (r.Later == null) d.Heard(false, r.Text, a.Now); else { pending = r.Text; pendingMood = r.Mood; } }); if (r == null) return; if (page == "day" && r.Later == null) dayReply = r.Act != null ? Lang.T("Fazendo.") : r.Text; if (r.Act != null) { if (!example && !Reach.Ask(r.Act)) Keep(delegate(Diary d) { d.Heard(false, Lang.T("O Windows não deixou abrir o agente."), Moment_); }); return; }
             if (r.Mood != Mood.Calm) mind.Show(r.Mood, 5, DateTime.Now); if (r.Change != null) { r.Change(config); Changed(true); } if (r.Command > 0) { link.Command = r.Command; tick = 2; } TalkPage_();
-            if (r.Page != null) { if (r.Page == "settings" || r.Page == "assist") Part(r.Page == "assist" ? "assist" : "general"); Page(r.Page == "assist" ? "settings" : r.Page); } if (r.Later == null) return; Func<string> later = r.Later;
-            ThreadPool.QueueUserWorkItem(delegate { string got; try { got = later(); } catch (Exception) { got = Lang.T("Não consegui a resposta agora. Tente de novo."); } Window.Dispatcher.BeginInvoke(new Action(delegate { pending = null; if (page == "day" && dayAsked == text) dayReply = got; Keep(delegate(Diary d) { d.Heard(false, got, Moment_, a.Made); }); if (!example) ThreadPool.QueueUserWorkItem(delegate { try { Ai.Learn(a); Topic.Baptize(a); } catch (AiError) { } catch (IOException) { } catch (UnauthorizedAccessException) { } }); })); });
+            if (r.Page != null) { if (r.Page == "settings" || r.Page == "assist") Part(r.Page == "assist" ? "assist" : "general"); Page(r.Page == "assist" ? "settings" : r.Page); } if (r.Later == null) return; Func<string> later = r.Later; string there = open_;
+            ThreadPool.QueueUserWorkItem(delegate { string got; try { got = later(); } catch (Exception) { got = Lang.T("Não consegui a resposta agora. Tente de novo."); } Window.Dispatcher.BeginInvoke(new Action(delegate { pending = null; if (page == "day" && dayAsked == text) dayReply = got; Keep(delegate(Diary d) { d.Heard(false, got, Moment_, a.Made); if (there != null && open_ == there) open_ = Topic.Now(d); /* the AI read the conversations and may have taken it to another one */ }); if (!example) ThreadPool.QueueUserWorkItem(delegate { try { Ai.Learn(a); Topic.Baptize(a); } catch (AiError) { } catch (IOException) { } catch (UnauthorizedAccessException) { } }); })); });
         }
 
         /// Called every second while the page is open: the program near the clock may have rung something.
@@ -53,7 +53,7 @@ namespace BoxBox
 
         void TalkPage_()
         {
-            Learned_(); string key = open_ + allTopics + page + taskNote + movedAt.Ticks + routinesFor + dayReply + config.Agent.Key + HasKey + diary.Json() + (events == null ? 0 : events.Count) + pending + talkTrouble + showGone + worn + dark + Moment_.Day + "." + (diary.Alarms.Count == 0 ? 0 : Moment_.Minute) + (diary.Alarms.Exists(delegate(Alarm x) { return x.Kind == "timer"; }) ? Moment_.Second : 0); if (key == shownTalk) return; shownTalk = key; Conversation(); Kept_(); TextBlock trouble = Get<TextBlock>("TalkTrouble"); trouble.Text = talkTrouble ?? ""; trouble.Visibility = If(talkTrouble != null);
+            Learned_(); string key = open_ + mindNote + page + taskNote + movedAt.Ticks + routinesFor + dayReply + config.Agent.Key + HasKey + diary.Json() + (events == null ? 0 : events.Count) + pending + talkTrouble + showGone + worn + dark + Moment_.Day + "." + (diary.Alarms.Count == 0 ? 0 : Moment_.Minute) + (diary.Alarms.Exists(delegate(Alarm x) { return x.Kind == "timer"; }) ? Moment_.Second : 0); if (key == shownTalk) return; shownTalk = key; if (page == "talk") { Conversation(); PastList(); } Kept_(); TextBlock trouble = Get<TextBlock>("TalkTrouble"); trouble.Text = talkTrouble ?? ""; trouble.Visibility = If(talkTrouble != null);
         }
         void Conversation()
         {
@@ -66,39 +66,27 @@ namespace BoxBox
             FrameworkElement last_ = (FrameworkElement)to.Children[to.Children.Count - 1]; TranslateTransform t = new TranslateTransform(); last_.RenderTransform = t; DoubleAnimation up = new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(240)), clear = new DoubleAnimation(0, last_.Opacity, TimeSpan.FromMilliseconds(180)); up.EasingFunction = new CubicEase(); clear.FillBehavior = FillBehavior.Stop; t.BeginAnimation(TranslateTransform.YProperty, up); last_.BeginAnimation(UIElement.OpacityProperty, clear);
         }
         // ---- one conversation for each subject
-        string open_, drawn; DateTime openAt = DateTime.MinValue; bool allTopics; List<Line> past; string pastOf; // open_: the one chosen by hand, null to follow what is being said; past: its lines, with the ones that are already in the file
+        string open_ = Topic.Home, drawn; List<Line> past; string pastOf; // open_: the one chosen by hand, null to follow what is being said; past: its lines, with the ones that are already in the file
         /// The one on the screen.
-        string Here { get { return open_ != null && (open_ == Topic.New || open_ == Topic.Day || Topic.Get(diary, open_) != null) ? open_ : Topic.Now(diary); } }
+        string Here { get { return open_ != null && (open_ == Topic.New || open_ == Topic.Home || open_ == Topic.Day || Topic.Get(diary, open_) != null) ? open_ : Topic.Now(diary); } }
         List<Line> Shown(string id)
         {
-            if (id == Topic.New) return new List<Line>(); if (open_ != id) { List<Line> l = Topic.Lines(diary, id, null); if (id != Topic.Day || l.Count > 0) return l; return l; } string mark = id + diary.Talk.Count + (Topic.Get(diary, id) == null ? 0 : Topic.Get(diary, id).Count); if (pastOf != mark) { past = Topic.Lines(diary, id, example ? null : Folder); pastOf = mark; } return past;
+            if (id == Topic.New || id == Topic.Home) return new List<Line>(); if (open_ != id) { List<Line> l = Topic.Lines(diary, id, null); if (id != Topic.Day || l.Count > 0) return l; return l; } string mark = id + diary.Talk.Count + (Topic.Get(diary, id) == null ? 0 : Topic.Get(diary, id).Count); if (pastOf != mark) { past = Topic.Lines(diary, id, example ? null : Folder); pastOf = mark; } return past;
         }
         void WireTopics()
         {
-            Get<Button>("TalkNew").Click += delegate { GoTalk(Topic.New); }; TextBox name = Get<TextBox>("TalkRename"); Action<bool> end = delegate(bool keep) { if (name.Visibility != Visibility.Visible) return; string id = Here, to = name.Text.Trim(); name.Visibility = Visibility.Collapsed; Get<TextBlock>("TalkTitle").Visibility = Visibility.Visible; if (keep && to != "") Keep(delegate(Diary d) { Topic t = Topic.Get(d, id); if (t != null) { t.Name = to; t.Named = true; d.Dirty = true; } }); }; name.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter || e.Key == System.Windows.Input.Key.Escape) { e.Handled = true; end(e.Key == System.Windows.Input.Key.Enter); Get<TextBox>("Ask").Focus(); } }; name.LostKeyboardFocus += delegate { end(true); };
-            Button more = Get<Button>("TalkMore"); more.Click += delegate
-            {
-                string id = Here; Topic now = Topic.Get(diary, id); ContextMenu m = new ContextMenu(); Action<string, string, bool, Action> row = delegate(string glyph, string text, bool can, Action go) { MenuItem i = new MenuItem(); i.Tag = glyph; i.Header = text; i.IsEnabled = can; i.Click += delegate { go(); }; m.Items.Add(i); };
-                row("\uE8AC", Lang.T("Mudar o nome"), now != null, delegate { name.Text = now.Name; name.Visibility = Visibility.Visible; Get<TextBlock>("TalkTitle").Visibility = Visibility.Collapsed; name.Focus(); name.SelectAll(); }); Topic near = Recent(4).Find(delegate(Topic t) { return t.Id != id; }); if (now != null && near != null) row("\uE71B", Lang.T("Juntar com “") + near.Name + "”", true, delegate { Keep(delegate(Diary d) { Topic.Merge(d, id, near.Id); }); GoTalk(near.Id); });
-                m.Items.Add(new Separator()); row("\uE74D", Lang.T("Apagar esta conversa"), id != Topic.New, delegate { Keep(delegate(Diary d) { Topic.Erase(d, id, example ? null : Folder); }); Papers.Forget(); open_ = null; pastOf = null; TalkPage_(); }); m.PlacementTarget = more; m.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; m.IsOpen = true;
-            };
+            WirePast(); WireMind(); Get<Button>("TalkNew").Click += delegate { GoTalk(Topic.New); }; TextBox name = Get<TextBox>("TalkRename"); Action<bool> end = delegate(bool keep) { if (name.Visibility != Visibility.Visible) return; string id = Here, to = name.Text.Trim(); name.Visibility = Visibility.Collapsed; Get<TextBlock>("TalkTitle").Visibility = Visibility.Visible; if (keep && to != "") Keep(delegate(Diary d) { Topic t = Topic.Get(d, id); if (t != null) { t.Name = to; t.Named = true; d.Dirty = true; } }); }; name.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter || e.Key == System.Windows.Input.Key.Escape) { e.Handled = true; end(e.Key == System.Windows.Input.Key.Enter); Get<TextBox>("Ask").Focus(); } }; name.LostKeyboardFocus += delegate { end(true); };
+            Button more = Get<Button>("TalkMore"); more.Click += delegate { TopicMenu(Here, more, false); };
         }
-        void GoTalk(string id) { open_ = id; openAt = Moment_; TalkPage_(); Get<TextBox>("Ask").Focus(); }
-        void TopicBar(string here, bool none) { Get<TextBlock>("TalkTitle").Text = here == Topic.New ? Lang.T("Nova conversa") : Topic.Title(diary, here); Get<Button>("TalkMore").Visibility = If(!none); Get<Button>("TalkNew").Visibility = If(here != Topic.New && (!none || diary.Topics.Count > 0)); }
+        void TopicMenu(string id, FrameworkElement at, bool pointer)
+        {
+            TextBox name = Get<TextBox>("TalkRename"); Topic now = Topic.Get(diary, id); ContextMenu m = new ContextMenu(); Action<string, string, bool, Action> row = delegate(string glyph, string text, bool can, Action go) { MenuItem i = new MenuItem(); i.Tag = glyph; i.Header = text; i.IsEnabled = can; i.Click += delegate { go(); }; m.Items.Add(i); };
+            row("\uE8AC", Lang.T("Mudar o nome"), now != null, delegate { if (Here != id) GoTalk(id); name.Text = now.Name; name.Visibility = Visibility.Visible; Get<TextBlock>("TalkTitle").Visibility = Visibility.Collapsed; name.Focus(); name.SelectAll(); }); Topic near = Recent(4).Find(delegate(Topic t) { return t.Id != id; }); if (now != null && near != null) row("\uE71B", Lang.T("Juntar com “") + near.Name + "”", true, delegate { Keep(delegate(Diary d) { Topic.Merge(d, id, near.Id); }); GoTalk(near.Id); });
+            m.Items.Add(new Separator()); row("\uE74D", Lang.T("Apagar esta conversa"), id != Topic.New && id != Topic.Home, delegate { bool was = Here == id; Keep(delegate(Diary d) { Topic.Erase(d, id, example ? null : Folder); }); Papers.Forget(); if (was) open_ = Topic.Home; pastOf = null; seekOld = null; shownTalk = null; TalkPage_(); }); m.PlacementTarget = at; m.Placement = pointer ? System.Windows.Controls.Primitives.PlacementMode.MousePoint : System.Windows.Controls.Primitives.PlacementMode.Bottom; m.IsOpen = true;
+        }
+        void GoTalk(string id) { open_ = id; TalkPage_(); Get<TextBox>("Ask").Focus(); }
+        void TopicBar(string here, bool none) { Get<TextBlock>("TalkTitle").Text = here == Topic.New || here == Topic.Home ? Lang.T("Nova conversa") : Topic.Title(diary, here); Get<Button>("TalkMore").Visibility = If(!none); Get<Button>("TalkNew").IsEnabled = here != Topic.New && here != Topic.Home || !none; }
         List<Topic> Recent(int most) { List<Topic> l = new List<Topic>(diary.Topics); l.Sort(delegate(Topic a, Topic b) { return string.CompareOrdinal(b.Time, a.Time); }); if (l.Count > most) l.RemoveRange(most, l.Count - most); return l; }
-        /// The last ones, with the small things of the day at the end. The rest only when asked for.
-        void Topics_(StackPanel to)
-        {
-            if (diary.Topics.Count == 0) return; string here = Here; List<Topic> l = Recent(allTopics ? 40 : 5); if (here != Topic.New && here != Topic.Day && !l.Exists(delegate(Topic t) { return t.Id == here; })) l[l.Count - 1] = Topic.Get(diary, here); Line quick = diary.Talk.FindLast(delegate(Line x) { return (x.Topic ?? Topic.Day) == Topic.Day; }); Part_(to, Lang.T("Conversas"), null, delegate(StackPanel s)
-            {
-                foreach (Topic x in l) { string id = x.Id; s.Children.Add(TopicRow(x.Name, Store.Time(x.Time), id == here, delegate { GoTalk(id); })); } if (quick != null) s.Children.Add(TopicRow(Topic.Title(diary, null), Store.Time(quick.Time), here == Topic.Day, delegate { GoTalk(Topic.Day); }));
-                if (diary.Topics.Count > 5) { Button b = Chip(allTopics ? Lang.T("Mostrar menos") : Lang.T("Ver todas, ") + diary.Topics.Count, delegate { allTopics = !allTopics; TalkPage_(); }); b.Margin = new Thickness(0, 8, 0, 2); b.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(b); }
-            });
-        }
-        Button TopicRow(string name, DateTime at, bool on, Action click)
-        {
-            Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Margin = new Thickness(-10, 1, -10, 0); DockPanel p = new DockPanel(); TextBlock w = Small(at == DateTime.MinValue ? "" : at.Date == Moment_.Date ? Clock.Hour(at) : Talk.Upper(Clock.Day(at, Moment_))); w.FontSize = 12; w.VerticalAlignment = VerticalAlignment.Center; w.Margin = new Thickness(10, 0, 0, 0); DockPanel.SetDock(w, Dock.Right); p.Children.Add(w); TextBlock t = new TextBlock(); t.Text = name; t.TextTrimming = TextTrimming.CharacterEllipsis; t.TextWrapping = TextWrapping.NoWrap; t.FontSize = 13.5; if (on) t.FontWeight = FontWeights.SemiBold; p.Children.Add(t); b.Content = p; if (on) b.SetResourceReference(Control.BackgroundProperty, "Fill"); AutomationProperties.SetName(b, name + (on ? Lang.T(", aberta") : "")); b.Click += delegate { click(); }; return b;
-        }
 
         // ---- files that go along
         readonly List<string> clips = new List<string>(); Action clipLook; readonly Dictionary<string, ImageSource> thumbs = new Dictionary<string, ImageSource>();
@@ -133,19 +121,11 @@ namespace BoxBox
         {
             TextBlock t = new TextBlock(); t.Text = Tied(text); t.TextWrapping = TextWrapping.Wrap; t.FontSize = 14.5; t.LineHeight = 21; Border b = new Border(); b.Child = t; b.MaxWidth = 520; b.Margin = new Thickness(0, mine ? 10 : 6, 0, 0); b.HorizontalAlignment = mine ? HorizontalAlignment.Right : HorizontalAlignment.Left; b.Padding = new Thickness(14, 8, 14, 9); b.CornerRadius = mine ? new CornerRadius(16, 16, 5, 16) : new CornerRadius(16, 16, 16, 5); b.SetResourceReference(Border.BackgroundProperty, mine ? "Mine" : "Fill"); t.SetResourceReference(TextBlock.ForegroundProperty, "Text"); AutomationProperties.SetName(b, (mine ? Lang.T("Você: ") : "Box Box: ") + text); return b;
         }
-        /// Nothing said yet: who is there and four things to try, one of each kind.
-        void Welcome(StackPanel to)
-        {
-            Face f = new Face(); f.Width = f.Height = 84; f.HorizontalAlignment = HorizontalAlignment.Center; f.Dress(Form.Get(config.Shape), Palette.Get(config.Palette).For(dark)); f.Mood = Mood.Happy; to.Children.Add(f); TextBlock t = new TextBlock(); t.Text = Lang.T("O que você precisa?"); t.Style = (Style)Window.Resources["Title"]; t.FontSize = 26; t.HorizontalAlignment = HorizontalAlignment.Center; t.Margin = new Thickness(0, 16, 0, 4); to.Children.Add(t);
-            TextBlock s = Small(Lang.T("Pergunte sobre o jogo, mude um ajuste ou peça para lembrar de algo. Respondo com o que meço e com o que você me contou.")); s.FontSize = 14; s.LineHeight = 21; s.TextAlignment = TextAlignment.Center; s.MaxWidth = 430; s.HorizontalAlignment = HorizontalAlignment.Center; to.Children.Add(s); 
-            List<string> start = new List<string> { last.Game != null ? Lang.T("O que está segurando o jogo?") : Lang.T("Como está o PC?") }; if (config.Has("games")) start.Add(Lang.T("Quanto joguei no total?")); if (config.Has("pc")) start.Add(Lang.T("Teve alguma queda?")); if (config.Has("day")) start.Add(Lang.T("O que tenho hoje?")); start.Add(Lang.T("Quanto está o dólar?")); start.Add(Lang.T("Ajuda")); for (int n = 0; n < start.Count; n += 3) { StackPanel w = new StackPanel(); w.Orientation = Orientation.Horizontal; w.HorizontalAlignment = HorizontalAlignment.Center; w.Margin = new Thickness(7, n == 0 ? 20 : 0, 0, 0); foreach (string x in start.GetRange(n, Math.Min(3, start.Count - n))) { string say = x; w.Children.Add(Chip(say, delegate { AskFor(say); })); } to.Children.Add(w); }
-        }
 
         // ---- what is kept
         void Kept_()
         {
-            if (page == "day") { Day_(); return; } if (page == "tasks") { Tasks_(); return; } StackPanel to = Get<StackPanel>("TalkKept"); to.Children.Clear(); Topics_(to); SideCards(to); if (!config.Has("day")) DayCards(to, Moment_, new List<string[]>());
-            Jots(to, Lang.T("O que eu sei de você"), diary.Memories, delegate(Diary d) { return d.Memories; }); if (diary.Memories.Count == 0) Try_(to, Lang.T("Eu também guardo"), new List<string[]> { new string[] { Lang.T("Memória"), Lang.T("lembra que eu jogo a 60 FPS") } });
+            if (page == "day") { Day_(); return; } if (page == "tasks") { Tasks_(); return; } if (page == "mind") Mind_();
         }
         /// What there is of each kind goes to a card; what there is not, to the list of things to try.
         void DayCards(StackPanel to, DateTime now, List<string[]> untried)

@@ -20,7 +20,7 @@ namespace BoxBox
 {
     sealed partial class Ui
     {
-        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run"; static readonly string[] Names = { "now", "games", "bench", "memory", "machine", "keys", "talk", "tasks", "hud", "day", "alerts", "free", "advice", "controls", "settings" };
+        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run"; static readonly string[] Names = { "now", "games", "bench", "memory", "machine", "keys", "talk", "tasks", "hud", "day", "alerts", "free", "advice", "controls", "mind", "settings" };
         static readonly string[][] Presets =
         {
             new string[] { Lang.T("Pôr do sol"), "#FF2E00", "#FF0080", "#5A00FF" }, new string[] { Lang.T("Oceano"), "#0030FF", "#00C8FF", "#00FFB0" },
@@ -83,7 +83,7 @@ namespace BoxBox
         {
             if (link.Closing) { Window.Close(); return; }
             if (link.Version != version) { version = link.Version; config = link.Read(); Corrected(); shownGames = null; Show(); } // changed from the tray menu
-            int ask = link.Page; if (ask > 0 && ask <= Link.Pages.Length) { string to = Link.Pages[ask - 1]; bool own = to == "assist" || to == "areas"; if (own || to == "settings") Part(own ? to : "general"); Page(own ? "settings" : to); }
+            int ask = link.Page; if (ask > 0 && ask <= Link.Pages.Length) { string to = Link.Pages[ask - 1]; bool own = to == "assist" || to == "areas"; if (own || to == "settings") Part(own ? to : "general"); Page(own ? "settings" : to); if (to == "talk") { TalkHome(true); TalkPage_(); } }
             if (Window.WindowState == WindowState.Minimized) return;
             if (tick-- <= 0) { tick = preview.Interval.TotalMilliseconds > 100 ? 3 : 14; if (Live(page)) ShowStats(link.Stats); else if (page == "hud" && !dragging) { last = link.Stats; Stage(); } if (bookTick-- <= 0) { bookTick = 5; Read(); } }
             string problem = link.Error; Say("NoticeText", problem ?? ""); bool plain = link.KeyboardType == 0 && problem != null; if (plain != plainBoard) { plainBoard = plain; Tabs_(); Page(page); } Get<Border>("Notice").Visibility = If(problem != null && !plain); if (plain) foreach (string n in new string[] { "BoardCard", "BatteryHead", "BatteryCard" }) Get<FrameworkElement>(n).Visibility = Visibility.Collapsed; if (problem != null && !plain && problem != noticed) Glide.Come(Get<Border>("Notice"), 0, 26, 0, 320); noticed = problem; if (page != "keys") return; Rgb[] shown = link.ReadColors();
@@ -186,8 +186,8 @@ namespace BoxBox
         int Side_(string from, string to) { List<string> l = new List<string>(); foreach (Area.Tab t in Area.Tabs) foreach (string[] p in Area.Open(t, config, !plainBoard)) l.Add(p[0]); l.Add("settings"); return Math.Sign(l.IndexOf(to) - l.IndexOf(from)); }
         void Page(string to)
         {
-            to = Known(to); string left = page; bool moved = page != to; page = to; string tab = TabOf(to); stayed[tab] = to; loading = true; foreach (ListBoxItem i in Nav.Items) i.IsSelected = (string)i.Tag == tab; loading = false; Sub_(tab); if (moved) { dayReply = dayAsked = null; shownTalk = null; }
-            foreach (string p in Names) Named(p).Visibility = If(p == to); link.Watching = Live(to) && to != "day" && to != "tasks" || to == "hud"; tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved); Live(Window.IsActive); told = -1; if (moved && to == "talk" && Window.IsActive) Window.Dispatcher.BeginInvoke(new Action(delegate { Get<TextBox>("Ask").Focus(); }), System.Windows.Threading.DispatcherPriority.Input);
+            to = Known(to); string left = page; bool moved = page != to; page = to; string tab = TabOf(to); stayed[tab] = to; loading = true; foreach (ListBoxItem i in Nav.Items) i.IsSelected = (string)i.Tag == tab; loading = false; Sub_(tab); if (moved) { dayReply = dayAsked = null; shownTalk = null; mindNote = null; mindEdit = null; if (to == "talk") TalkHome(false); }
+            foreach (string p in Names) Named(p).Visibility = If(p == to); link.Watching = Live(to) && to != "day" && to != "tasks" && to != "mind" || to == "hud"; tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved); Live(Window.IsActive); told = -1; if (moved && to == "talk" && Window.IsActive) Window.Dispatcher.BeginInvoke(new Action(delegate { Get<TextBox>("Ask").Focus(); }), System.Windows.Threading.DispatcherPriority.Input);
             if (!moved || !Moves) return;
             Glide.Enter(Named(to), Side_(left, to)); if (TabOf(left) == tab) return; ListBoxItem chosen = Nav.SelectedItem as ListBoxItem; StackPanel inside = chosen == null ? null : chosen.Content as StackPanel; if (inside != null) Glide.Pop((FrameworkElement)inside.Children[0], .7); int n = 0; foreach (ListBoxItem i in Sub.Items) Glide.Come(i, 0, -8, n++ * 28, 260);
         }

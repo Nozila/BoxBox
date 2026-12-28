@@ -4194,3 +4194,40 @@ não cheguei a fazer nenhum passo.	I didn't get to take any step.
  Parei esperando a sua resposta: 	 I stopped waiting for your answer: 
  Travei aqui: 	 I got stuck here: 
  Diga o que faltou, ou “tenta de novo”, e eu continuo daí.	 Tell me what's missing, or “try again”, and I'll go on from there.
+Memórias	Memories
+O que você quer fazer?	What do you want to do?
+Continuar	Continue
+Últimos 7 dias	Last 7 days
+Últimos 30 dias	Last 30 days
+Mais antigas	Older
+Sem assunto	No subject
+Nada com “	Nothing with “
+Cada assunto vira uma conversa aqui. Quando você volta a ele, mesmo dias depois, continua na mesma.	Each subject becomes a conversation here. When you come back to it, even days later, it goes on in the same one.
+Espera a sua resposta	Waiting for your answer
+Parou no meio	Stopped halfway
+Ainda não sei nada de você	I don't know anything about you yet
+Sei 1 coisa de você	I know 1 thing about you
+Sei 	I know 
+ coisas de você	 things about you
+É isto que o agente leva em conta antes de responder. Fica neste computador, e você corrige ou apaga o que quiser.	This is what the agent takes into account before answering. It stays on this computer, and you can fix or delete anything.
+Mostrar todas	Show all
+Prefiro respostas curtas	I prefer short answers
+Minha conta principal da Steam é a primeira	My main Steam account is the first one
+Trabalho das 9h às 18h	I work from 9 am to 6 pm
+Aprender sozinho nas conversas	Learn by itself from conversations
+Controle	Control
+Aprender sozinho	Learn by itself
+Depois de uma conversa, guarda o que vale para as próximas. Precisa de uma IA.	After a conversation, it keeps what matters for the next ones. Needs an AI.
+Guardar conversas antigas	Keep old conversations
+Para achar o que foi dito meses atrás.	To find what was said months ago.
+Corrigir a memória	Fix the memory
+Corrigir: 	Fix: 
+Guardado 	Saved 
+Perguntas rápidas	Quick questions
+Nova	New
+Começar uma conversa	Start a conversation
+Procurar nas conversas	Search conversations
+Limpar a busca	Clear the search
+O que lembrar	What to remember
+O que ele deve lembrar de você	What it should remember about you
+Procurar nas memórias	Search memories

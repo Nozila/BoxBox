@@ -10,8 +10,8 @@ namespace BoxBox
     {
         public string Id { get; set; } public string Name { get; set; } public string Time { get; set; } public int Count { get; set; } public bool Named { get; set; } public List<string> About { get; set; } public string Doubt { get; set; } public Deed Deed { get; set; } /* Doubt: the conversation it was split from by the words alone, until the AI reads both; Deed: the last thing done on the screen for it */ // Named: by the user or by the AI, and not only cut from the first sentence; About: what it talks of, to know when it comes back
         public Topic() { About = new List<string>(); }
-        public const string Day = "dia", New = "nova"; const int Most = 40, Words = 60;
-        public static string Title(Diary d, string id) { if (id == null || id == Day) return Lang.T("Dia a dia"); Topic t = Get(d, id); return t == null ? Lang.T("Conversa") : t.Name; }
+        public const string Day = "dia", New = "nova", Home = "inicio"; const int Most = 200, Words = 60;
+        public static string Title(Diary d, string id) { if (id == null || id == Day) return Lang.T("Perguntas rápidas"); Topic t = Get(d, id); return t == null ? Lang.T("Conversa") : t.Name; }
         public static Topic Get(Diary d, string id) { return d.Topics.Find(delegate(Topic t) { return t.Id == id; }); }
         /// Where the last thing the user said is.
         public static string Now(Diary d) { for (int i = d.Talk.Count - 1; i >= 0; i--) if (d.Talk[i].Mine) return d.Talk[i].Topic ?? Day; return Day; }
@@ -39,9 +39,9 @@ namespace BoxBox
             {
                 Topic open = Get(d, into); if (quick || goes || open == null || open.Count == 0 || d.Setup.Mates.Exists(delegate(Mate m) { return m.Topic == into; })) return into; int c = Common(says, open.About); d.Unsure = !Strong(c, says); if (c > 0 || !acts && !(own && Ai.Ready)) return into; Topic apart = Make(d, text, now); apart.Doubt = into; d.Unsure = true; return apart.Id;
             }
-            if (into == New) return Make(d, text, now).Id;
-            Line mine = d.Talk.FindLast(delegate(Line l) { return l.Mine; }), end = d.Talk.Count == 0 ? null : d.Talk[d.Talk.Count - 1]; string last = mine == null ? Day : mine.Topic ?? Day; double gap = end == null || mine == null ? 1e6 : Math.Max(0, (now - Store.Time(end.Time)).TotalMinutes); if (quick) return gap < 3 ? last : Day; if (gap >= 15 && Regex.IsMatch(p, Hello)) return Day;
-            if (last == Day && gap < 15 && goes && mine != null) return Reflex.Acts(mine.Text ?? "") || Recall.Stems(mine.Text ?? "").Count > 3 ? Raise(d, mine, now) : Day; if (last == Day) { Topic late = null; foreach (Topic t in d.Topics) if ((now - Store.Time(t.Time)).TotalHours < Long && (late == null || string.CompareOrdinal(t.Time, late.Time) > 0)) late = t; if (late != null && goes) { d.Unsure = true; return late.Id; } } /* the time or a reminder in between does not end the subject */
+            if (into == New) return Make(d, text, now).Id; bool home = into == Home; /* from the start screen nothing goes on by itself: only the subject brings an old conversation back */
+            Line mine = d.Talk.FindLast(delegate(Line l) { return l.Mine; }), end = d.Talk.Count == 0 ? null : d.Talk[d.Talk.Count - 1]; string last = mine == null ? Day : mine.Topic ?? Day; double gap = end == null || mine == null ? 1e6 : Math.Max(0, (now - Store.Time(end.Time)).TotalMinutes); if (quick) return gap < 3 && !home ? last : Day; if (gap >= 15 && Regex.IsMatch(p, Hello)) return Day;
+            if (home) { last = Day; goes = says.Count == 0; } if (last == Day && !home && gap < 15 && goes && mine != null) return Reflex.Acts(mine.Text ?? "") || Recall.Stems(mine.Text ?? "").Count > 3 ? Raise(d, mine, now) : Day; if (last == Day && !home) { Topic late = null; foreach (Topic t in d.Topics) if ((now - Store.Time(t.Time)).TotalHours < Long && (late == null || string.CompareOrdinal(t.Time, late.Time) > 0)) late = t; if (late != null && goes) { d.Unsure = true; return late.Id; } } /* the time or a reminder in between does not end the subject */
             Topic cur = Get(d, last); bool on = cur != null && gap < Long * 60, fresh = Regex.IsMatch(p, Starts) || acts; int near = cur == null ? 0 : Common(says, cur.About); d.Unsure = gap >= 15 || !goes && !Strong(near, says); if (on && (goes || !own && !acts && !end.Mine && (end.Text ?? "").TrimEnd().EndsWith("?") || Strong(near, says))) return last;
             Topic best = null; int top = 0; foreach (Topic t in d.Topics) { int c = Common(says, t.About); double days = (now - Store.Time(t.Time)).TotalDays; if (c < (days < 1 ? Math.Min(2, says.Count) : 2) || c * 3 < says.Count || days > 60) continue; if (c > top || c == top && best != null && string.CompareOrdinal(t.Time, best.Time) > 0) { top = c; best = t; } }
             if (best != null) { d.Unsure = !Strong(top, says); return best.Id; } if (on && (near > 0 || !fresh && !own)) return last; if (says.Count == 0 || says.Count < 2 && !fresh) return Day; Topic made = Make(d, text, now); if (on) made.Doubt = last; d.Unsure = d.Topics.Count > 1; return made.Id;
@@ -55,7 +55,7 @@ namespace BoxBox
         static Topic Make(Diary d, string text, DateTime now)
         {
             // One question asked days ago and never touched again does not take a place in the list. What was said stays in the old conversations.
-            d.Topics.RemoveAll(delegate(Topic x) { return x.Count <= 2 && (now - Store.Time(x.Time)).TotalDays > 2; }); Topic t = new Topic(); t.Id = Guid.NewGuid().ToString("N").Substring(0, 8); t.Name = Cut(text); t.Time = Store.Stamp(now); d.Topics.Add(t); if (d.Topics.Count > Most) { d.Topics.Sort(delegate(Topic a, Topic b) { return string.CompareOrdinal(a.Time, b.Time); }); d.Topics.RemoveRange(0, d.Topics.Count - Most); } d.Dirty = true; return t;
+            d.Topics.RemoveAll(delegate(Topic x) { return x.Count <= 2 && (now - Store.Time(x.Time)).TotalDays > 30; }); Topic t = new Topic(); t.Id = Guid.NewGuid().ToString("N").Substring(0, 8); t.Name = Cut(text); t.Time = Store.Stamp(now); d.Topics.Add(t); if (d.Topics.Count > Most) { d.Topics.Sort(delegate(Topic a, Topic b) { return string.CompareOrdinal(a.Time, b.Time); }); d.Topics.RemoveRange(0, d.Topics.Count - Most); } d.Dirty = true; return t;
         }
         /// A line was said in it.
         public static void Said(Diary d, string id, string text, DateTime now)

@@ -347,7 +347,7 @@ namespace BoxBox
         {
             string dir = Path.Combine(Path.GetTempPath(), "boxbox-telas-" + Guid.NewGuid()); Directory.CreateDirectory(dir); string bad = ""; try
             {
-                string[] pages = { "talk", "now", "games", "bench", "hud", "machine", "memory", "keys", "day", "settings" }; for (int at = 0; at < pages.Length; at += 5)
+                string[] pages = { "talk", "now", "games", "bench", "hud", "machine", "memory", "keys", "day", "settings", "mind", "tasks", "alerts", "advice", "controls" }; for (int at = 0; at < pages.Length; at += 5)
                 {
                     List<Process> run = new List<Process>(); for (int i = at; i < at + 5; i++) { ProcessStartInfo s = new ProcessStartInfo(Install.Self, "--shot \"" + Path.Combine(dir, pages[i] + ".png") + "\" " + pages[i] + ":desktop:generic:radeon:new:empty 0"); s.UseShellExecute = false; s.CreateNoWindow = true; run.Add(Process.Start(s)); }
                     for (int i = 0; i < run.Count; i++) using (Process p = run[i]) { if (!p.WaitForExit(30000)) { p.Kill(); bad += " " + pages[at + i] + " (demorou)"; } else if (p.ExitCode != 0 || !File.Exists(Path.Combine(dir, pages[at + i] + ".png"))) bad += " " + pages[at + i]; }
