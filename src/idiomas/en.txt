@@ -4325,3 +4325,6 @@ Já tem um desenho na folha. Pinto o novo por cima dele?	There is already a draw
 Tudo bem, não pintei por cima. Abra uma folha nova e me peça de novo.	All right, I did not paint over it. Open a new sheet and ask me again.
 A tela mudou, olhando de novo	The screen changed, looking again
 Tentei montar essa mudança, conferi e não ficou boa, então não mexi no desenho. Me diga de outro jeito, ou uma parte de cada vez.	I tried that change, checked it and it did not look right, so I did not touch the drawing. Tell me another way, or one part at a time.
+Selecionando também 	Also selecting 
+Selecionando até 	Selecting up to 
+selecionei 	selected 
