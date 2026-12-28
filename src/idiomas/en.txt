@@ -4294,38 +4294,14 @@ Em uso. Os modelos falam com a placa pelo caminho da própria NVIDIA.	In use. Th
 Opcional. Os modelos falam com a placa pelo caminho da própria NVIDIA, em vez do que serve para todas. 	Optional. The models talk to the card through the path made by NVIDIA, instead of the one that works on every card. 
 Abri a busca na loja da Steam, mas a página não apareceu para eu ler.	I opened the search in the Steam store, but the page did not show up for me to read.
 Esse tipo de desenho eu não faço.	That kind of drawing I don't do.
-Imaginando 	Imagining 
 A imagem saiu em branco, então fiz só o contorno.	The picture came out blank, so I only drew the outline.
 Pintando, camada 	Painting, layer 
 Não consegui escolher as cores neste programa, então fiz só o contorno.	I could not choose the colors in this program, so I only drew the outline.
 Parei no meio do desenho: 	I stopped in the middle of the drawing: 
 A tela está bloqueada, e assim eu não vejo nem mexo em nada. Desbloqueie o computador e me peça de novo.	The screen is locked, so I can't see or touch anything. Unlock the computer and ask me again.
-Apagar o desenho com cor	Erase drawing with color
-Baixar o desenho com cor	Download drawing with color
-Desenho com cor e sombra	Drawing with color and shade
-Pronto. Peça “desenha um gato no Paint” e o agente cria a imagem na hora e pinta com o mouse.	Ready. Ask “draw a cat in Paint” and the agent creates the picture on the spot and paints it with the mouse.
-Opcional. O agente cria a imagem na hora, neste computador, e pinta com o mouse. Sem ele, faz só o contorno. 	Optional. The agent creates the picture on the spot, on this computer, and paints it with the mouse. Without it, only the outline is drawn. 
-Falta espaço nesse disco para baixar o desenho com cor.	There is not enough room on that disk to download drawing with color.
 O desenho saiu diferente do que eu planejei: só 	The drawing came out different from what I planned: only 
 % das cores estão no lugar.	% of the colors are in place.
-Tem um jogo aberto, e criar a imagem usaria a placa inteira. Me peça de novo depois.	A game is open, and creating the picture would use the whole graphics card. Ask me again later.
-A imagem demorou mais de 10 minutos e eu parei.	The picture took more than 10 minutes and I stopped.
-Faltou memória na placa para criar a imagem.	The graphics card ran out of memory to create the picture.
-O motor de desenho fechou sem criar a imagem (código 	The drawing engine closed without creating the picture (code 
-A imagem veio com defeito.	The picture came out damaged.
 Para desenhar eu preciso do modelo de imagem ou de uma inteligência artificial. Os dois estão em Ajustes, Voz e IA.	To draw I need the picture model or an AI. Both are in Settings, Voice and AI.
-Para desenhar com cor e sombra eu preciso baixar um modelo de imagem, uma vez só: 	To draw with color and shade I need to download a picture model, just once: 
-. Ele fica neste computador e é de graça.	. It stays on this computer and it is free.
- Sem placa de vídeo própria, cada imagem leva alguns minutos.	 Without a graphics card of its own, each picture takes a few minutes.
- Baixo agora? Sem ele, faço só o contorno.	 Download it now? Without it, I only draw the outline.
-Fiz só o contorno. Se quiser cor e sombra depois, baixe em Ajustes, Voz e IA.	I only drew the outline. If you want color and shade later, download it in Settings, Voice and AI.
-Baixando o desenho com cor: 	Downloading color drawing: 
-Baixei o que faltava. Posso desenhar agora? Vou usar o mouse por um ou dois minutos.	I downloaded what was missing. Can I draw now? I will use the mouse for a minute or two.
-Para desenhar com cor e sombra, crio a imagem no Google. Ele cobra 	To draw with color and shade, I create the picture on Google. It charges 
- na sua chave. Crio? Sem ela, faço só o contorno.	 on your key. Create it? Without it, I only draw the outline.
-Fiz só o contorno, sem criar a imagem no Google.	I only drew the outline, without creating the picture on Google.
-Já está tudo aqui. Peça o desenho de novo quando quiser.	Everything is here now. Ask for the drawing again whenever you want.
- Neste PC, a última imagem levou 	 On this PC, the last picture took 
 O Windows não deixou gravar essa escolha.	Windows did not let this choice be saved.
 Usar a placa	Use the graphics card
 Usar o processador	Use the processor
@@ -4336,3 +4312,6 @@ A placa caiu com a IA ligada em 	The card crashed with the AI on, on
 . No processador a IA responde mais devagar e não encosta na placa.	. On the processor the AI answers more slowly and does not touch the card.
 Foi você que escolheu. Ela responde mais devagar e não encosta na placa.	You chose this. It answers more slowly and does not touch the card.
  Por isso a IA passou para o processador. Dá para voltar em Ajustes, Voz e IA.	 That is why the AI moved to the processor. You can go back in Settings, Voice and AI.
+Estudando como desenhar 	Studying how to draw 
+A inteligência artificial em uso não conseguiu montar esse desenho com cor.	The AI in use could not put this drawing together in color.
+Olhando o desenho com olho crítico	Looking at the drawing with a critical eye
