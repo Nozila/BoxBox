@@ -102,16 +102,16 @@ namespace BoxBox
         }
         static bool Gemini(string system, List<object> input, Action<string> line, Func<bool> stop)
         {
-            Bill.Gate("gemini"); AiError last = new AiError(-2); foreach (string m in Line_(Quick, false))
+            Bill.Gate("gemini"); AiError last = new AiError(-2); string[] turn = Line_(Quick, false); foreach (string m in turn)
             {
                 System.Diagnostics.Stopwatch w_ = System.Diagnostics.Stopwatch.StartNew(); bool began = false; string k = Key(); if (string.IsNullOrEmpty(k)) throw new AiError(-1); try
                 {
-                    ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Home + "interactions"); q.Timeout = 20000; q.ReadWriteTimeout = 20000; q.UserAgent = "Mozilla/5.0"; q.Headers["x-goog-api-key"] = k; q.Headers["Api-Revision"] = "2026-05-20"; q.AllowAutoRedirect = false; q.ServicePoint.Expect100Continue = false; q.ServicePoint.UseNagleAlgorithm = false; q.Method = "POST"; q.ContentType = "application/json";
+                    ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Home + "interactions"); q.Timeout = m == turn[turn.Length - 1] ? 20000 : 7000; /* it answers in about a second: one that is stuck gives its place to the next */ q.ReadWriteTimeout = 20000; q.UserAgent = "Mozilla/5.0"; q.Headers["x-goog-api-key"] = k; q.Headers["Api-Revision"] = "2026-05-20"; q.AllowAutoRedirect = false; q.ServicePoint.Expect100Continue = false; q.ServicePoint.UseNagleAlgorithm = false; q.Method = "POST"; q.ContentType = "application/json";
                     byte[] b = Encoding.UTF8.GetBytes(Js().Serialize(Map("model", m, "store", false, "stream", true, "system_instruction", system, "input", input.ToArray(), "generation_config", Map("max_output_tokens", 1500, "thinking_level", m == "gemini-3.8-flash" ? "low" : "minimal")))); q.ContentLength = b.Length; using (Stream w = q.GetRequestStream()) w.Write(b, 0, b.Length);
                     using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { Lines l = new Lines(delegate(string x) { began = true; line(x); }); string s; while ((s = t.ReadLine()) != null) { if (stop()) { q.Abort(); Bill.Add("gemini", m, l.Usage, w_.ElapsedMilliseconds); return false; } if (!l.Take(s)) break; } l.End(); Bill.Add("gemini", m, l.Usage, w_.ElapsedMilliseconds); return true; }
                 }
                 catch (WebException e) { if (stop()) return false; HttpWebResponse r = e.Response as HttpWebResponse; int c = r != null ? (int)r.StatusCode : e.Status == WebExceptionStatus.Timeout ? -3 : 0; if (r != null) { if (c == 400) try { using (StreamReader t = new StreamReader(r.GetResponseStream())) if (t.ReadToEnd().Contains("API_KEY_INVALID")) c = 401; } catch (IOException) { } r.Close(); } last = new AiError(c); }
-                catch (IOException) { if (stop()) return false; last = new AiError(0); } catch (AiError e) { last = e; } Rested(m, last.Code); if (last.Code != -1 && last.Code != 0) Bill.Fail("gemini", m, last.Code); if (began) throw last; if (last.Code != 404 && last.Code != 400 && last.Code != 429 && last.Code < 500 && last.Code != -2) throw last;
+                catch (IOException) { if (stop()) return false; last = new AiError(0); } catch (AiError e) { last = e; } Rested(m, last.Code); if (last.Code != -1 && last.Code != 0) Bill.Fail("gemini", m, last.Code); if (began) throw last; if (last.Code != 404 && last.Code != 400 && last.Code != 429 && last.Code < 500 && last.Code != -2 && last.Code != -3) throw last;
             }
             throw last;
         }
