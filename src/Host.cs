@@ -180,7 +180,7 @@ namespace BoxBox
                 if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) { shut = false; engine.Locked(false); }
             };
             Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
-            Microsoft.Win32.SystemEvents.SessionEnding += delegate { Save(); monitor.ForgetInterruption(); };
+            Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); Save(); monitor.ForgetInterruption(); };
             Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = 600000; rounds.Tick += delegate { Rounds(); }; rounds.Start(); Rounds(); if (open) Open();
         }
         void On(WaitHandle h, Action a) { ThreadPool.RegisterWaitForSingleObject(h, delegate { ui.Post(delegate { if (!quitting) a(); }, null); }, null, -1, false); }

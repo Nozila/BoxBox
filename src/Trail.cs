@@ -11,8 +11,8 @@ namespace BoxBox
     /// Windows says what fell. This says what was on when it fell and, just as important, for how long it was on without falling.
     public static class Trail
     {
-        internal const string File_ = "rastro.txt", Alive = "vivo.txt"; const int Most = 400000; static readonly object gate = new object(); static readonly Dictionary<string, string> said = new Dictionary<string, string>(); static DateTime beat; static string home;
-        internal static string Home { get { return home; } set { lock (gate) { if (home != value) { said.Clear(); beat = DateTime.MinValue; } home = value; } } }
+        internal const string File_ = "rastro.txt", Alive = "vivo.txt"; const int Most = 400000; static readonly object gate = new object(); static readonly Dictionary<string, string> said = new Dictionary<string, string>(); static DateTime beat; static string home; static DateTime? closed; /* when it was closed the right way: by the person, or by Windows turning off */
+        internal static string Home { get { return home; } set { lock (gate) { if (home != value) { said.Clear(); beat = DateTime.MinValue; closed = null; } home = value; } } }
         static void Line(string file, string s, bool whole)
         {
             for (int i = 0; i < 5; i++) try { byte[] b = Encoding.UTF8.GetBytes(s + "\r\n"); using (FileStream f = new FileStream(Path.Combine(home, file), whole ? FileMode.Create : FileMode.Append, FileAccess.Write, FileShare.ReadWrite, 4096, FileOptions.WriteThrough)) f.Write(b, 0, b.Length); return; } catch (IOException) { Thread.Sleep(15); } catch (UnauthorizedAccessException) { return; }
@@ -25,14 +25,14 @@ namespace BoxBox
             {
                 if (home == null) return; List<string> l = Read(home); int open = l.FindLastIndex(delegate(string s) { return s.Contains("\tinicio\t"); }), shut = l.FindLastIndex(delegate(string s) { return s.Contains("\tfim\t"); }); if (open > shut) { DateTime last = Last(home), line = At(l[l.Count - 1]); Line(File_, Now(last > line && last <= now ? last : line) + "\tfim\tcorte", false); }
                 try { string p = Path.Combine(home, File_); if (File.Exists(p) && new FileInfo(p).Length > Most) { l = Read(home); int from = l.FindIndex(l.Count / 2, delegate(string s) { return s.Contains("\tinicio\t"); }); if (from > 0) Store.Write(p, string.Join("\r\n", l.GetRange(from, l.Count - from).ToArray()) + "\r\n"); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
-                said.Clear(); Line(File_, Now(now) + "\tinicio\t", false); beat = DateTime.MinValue; Beat(now);
+                closed = null; said.Clear(); Line(File_, Now(now) + "\tinicio\t", false); beat = DateTime.MinValue; Beat(now);
             }
         }
         /// A sign of life once a minute.
-        public static void Beat(DateTime now) { lock (gate) { if (home == null || (now - beat).TotalSeconds < 60 && now >= beat) return; beat = now; Line(Alive, Now(now), true); } }
-        public static void End(DateTime now) { lock (gate) { if (home != null) Line(File_, Now(now) + "\tfim\tnormal", false); } }
+        public static void Beat(DateTime now) { lock (gate) { if (closed != null) { if (home != null && (now - closed.Value).TotalSeconds > 120) Begin(now); return; } /* it was going to turn off, and somebody cancelled */ if (home == null || (now - beat).TotalSeconds < 60 && now >= beat) return; beat = now; Line(Alive, Now(now), true); } }
+        public static void End(DateTime now) { lock (gate) { if (home == null || closed != null) return; closed = now; Line(File_, Now(now) + "\tfim\tnormal", false); } }
         /// kind: ia, jogo, leitura, energia. An empty value is "off".
-        public static void Set(string kind, string value) { lock (gate) { string was; value = (value ?? "").Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' '); if (home == null || (said.TryGetValue(kind, out was) ? was : "") == value) return; said[kind] = value; Line(File_, Now(DateTime.Now) + "\t" + kind + "\t" + value, false); } }
+        public static void Set(string kind, string value) { lock (gate) { string was; value = (value ?? "").Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' '); if (home == null || closed != null || (said.TryGetValue(kind, out was) ? was : "") == value) return; said[kind] = value; Line(File_, Now(DateTime.Now) + "\t" + kind + "\t" + value, false); } }
         public static List<string> Read(string folder)
         {
             List<string> l = new List<string>(); string p = Path.Combine(folder, File_); if (File.Exists(p)) try { using (FileStream f = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (StreamReader r = new StreamReader(f, Encoding.UTF8)) for (string s; (s = r.ReadLine()) != null; ) if (s.Length > 20 && s[19] == '\t' && At(s) != DateTime.MinValue) l.Add(s); } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
