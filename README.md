@@ -202,7 +202,7 @@ Comando de firmware só vai para modelo testado, porque o mesmo número pode sig
 
 O que ainda não foi conferido em uso real:
 
-- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo.
+- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em 40 pedidos inéditos, ele cumpriu 31 com o Gemini e disse 4 vezes que estava pronto sem estar. Com o modelo local menor, em outros 40, cumpriu 22 e errou assim em 12.
 - A gravação de vídeo dentro de um jogo. Foi conferida em uma janela comum.
 - O e-mail, a casa inteligente, o ditado, os perfis com atalho e o limite de energia da placa. O e-mail e a casa foram testados contra servidores simulados.
 - As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
