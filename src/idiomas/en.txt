@@ -4196,7 +4196,6 @@ não cheguei a fazer nenhum passo.	I didn't get to take any step.
  Diga o que faltou, ou “tenta de novo”, e eu continuo daí.	 Tell me what's missing, or “try again”, and I'll go on from there.
 Memórias	Memories
 O que você quer fazer?	What do you want to do?
-Continuar	Continue
 Últimos 7 dias	Last 7 days
 Últimos 30 dias	Last 30 days
 Mais antigas	Older
@@ -4238,3 +4237,4 @@ Achei quatro. O mais barato tem café da manhã e fica a 600 m do centro.	I foun
 Traduz meu currículo para o inglês	Translate my résumé into English
 Cheguei até aqui: abri o arquivo. Daí não consegui salvar a cópia.	I got this far: opened the file. Then I couldn't save the copy.
 hotel	hotel
+Ficou pela metade	Left halfway

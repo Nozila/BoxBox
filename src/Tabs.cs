@@ -84,17 +84,17 @@ namespace BoxBox
         }
 
         // ---- beside the conversation
-        void SideCards(StackPanel to)
+        void SideCards(StackPanel to, StackPanel known)
         {
             Hearing_(to); if (!config.Has("agent")) return; string keys = Hud.Say(config.Agent.Key); Part_(to, Lang.T("Agente"), config.Agent.Key == 0 ? null : keys, delegate(StackPanel s)
             {
                 TextBlock t = Small(""); Fold_(t, (HasKey ? Lang.T("Peça uma tarefa e ele abre, clica e escreve por você.") : Lang.T("Sem uma IA, ele faz pedidos diretos: abrir, pesquisar e clicar. Com ela, entende tarefas inteiras.")) + Lang.T(" O seu mouse continua livre: mexa nele e aparece o botão Parar.")); t.LineHeight = 19; t.Margin = new Thickness(0, 2, 0, 10); s.Children.Add(t); WrapPanel w = new WrapPanel(); w.Children.Add(Chip(Lang.T("Chamar agora"), delegate { if (!example) Reach.Call(Reach.Show, null, false); })); w.Children.Add(Chip(Lang.T("Ensinar uma tarefa"), Teach)); if (!HasKey) w.Children.Add(Chip(Lang.T("Escolher a IA"), delegate { Part("assist"); Page("settings"); })); s.Children.Add(w);
             });
-            if (routines.Count > 0) Part_(to, Lang.T("Já sei fazer"), routines.Count > 6 ? Lang.T("6 de ") + routines.Count : null, delegate(StackPanel s) { foreach (Routine x in routines.GetRange(0, Math.Min(6, routines.Count))) Known_(s, x); }); else Try_(to, Lang.T("Peça para eu fazer"), new List<string[]> { new string[] { Lang.T("Abrir e pesquisar"), Lang.T("abre o YouTube e pesquisa lofi") }, new string[] { Lang.T("Ir a um site"), Lang.T("pesquisa placa RTX 5070 na Amazon") }, new string[] { Lang.T("Achar um ajuste"), Lang.T("abre as configurações de som") } });
+            if (routines.Count > 0) Part_(known, Lang.T("Já sei fazer"), routines.Count > 6 ? Lang.T("6 de ") + routines.Count : null, delegate(StackPanel s) { foreach (Routine x in routines.GetRange(0, Math.Min(6, routines.Count))) Known_(s, x); }); else Try_(known, Lang.T("Peça para eu fazer"), new List<string[]> { new string[] { Lang.T("Abrir e pesquisar"), Lang.T("abre o YouTube e pesquisa lofi") }, new string[] { Lang.T("Ir a um site"), Lang.T("pesquisa placa RTX 5070 na Amazon") }, new string[] { Lang.T("Achar um ajuste"), Lang.T("abre as configurações de som") } });
         }
         void Known_(StackPanel to, Routine x)
         {
-            Routine r = x; DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 5, 0, 3); foreach (Button b in new Button[] { Tiny("\uE74D", Lang.T("Esquecer: ") + r.Request, true, delegate { Forget(r.Request); }), Tiny("\uE768", Lang.T("Fazer: ") + r.Request, true, delegate { AskFor(r.Request); }) }) { b.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
+            Routine r = x; DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 5, 0, 3); foreach (Button b in new Button[] { Tiny("\uE74D", Lang.T("Esquecer: ") + r.Request, true, delegate { Forget(r.Request); }), Tiny("\uE768", Lang.T("Fazer: ") + r.Request, true, delegate { if (page == "mind") Page("talk"); AskFor(r.Request); }) }) { b.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
             StackPanel n = new StackPanel(); n.VerticalAlignment = VerticalAlignment.Center; TextBlock t = new TextBlock(); t.Text = Talk.Upper(r.Request); t.TextTrimming = TextTrimming.CharacterEllipsis; t.ToolTip = r.Request; n.Children.Add(t); TextBlock m = Small((r.Steps.Count == 1 ? Lang.T("1 passo") : r.Steps.Count + Lang.T(" passos")) + (r.Taught ? Lang.T(", você ensinou") : "") + (r.Used > 0 ? r.Used == 1 ? Lang.T(", usada 1 vez") : Lang.T(", usada ") + r.Used + Lang.T(" vezes") : "")); m.FontSize = 12.5; n.Children.Add(m); d.Children.Add(n); to.Children.Add(d);
         }
         /// It watches the user do it once, in any program, and repeats afterwards.
