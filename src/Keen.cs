@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Concurrent;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+
+namespace BoxBox
+{
+    /// The ear that understands better: a small detector waits for a voice, whatever the hiss, and only then a large model
+    /// writes down what is said, while it is being said. All of it on the processor of this computer, through sherpa-onnx.
+    internal sealed class Keen : IDisposable
+    {
+        // ---- the pieces
+        internal const string Id = "atento"; const string From = "https://huggingface.co/csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-160ms-int8-2026-06-11/resolve/b3a4dbde84fba1a13cb4270e6730b525ac6a2db6/";
+        internal static Parcel Engine { get { return Parcel.Make("atento-motor", "https://api.nuget.org/v3-flatcontainer/org.k2fsa.sherpa.onnx.runtime.win-x64/2.0.4/org.k2fsa.sherpa.onnx.runtime.win-x64.2.0.4.nupkg", 9050858, "0be6ec94ff038281433a58a7f88d28f44efd33f6b2e7d72d2200e02df3f7d40d", Native + "sherpa-onnx-c-api.dll"); } }
+        const string Native = @"runtimes\win-x64\native\";
+        /// name, address, size and fingerprint
+        internal static readonly string[][] Files = {
+            new string[] { "silero_vad_v5.onnx", "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad_v5.onnx", "2313101", "6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396" },
+            new string[] { "tokens.txt", From + "tokens.txt", "131440", "729cc103155bafa785f9cd45746cd41cabe97eab7182fc04d594129587958f8a" },
+            new string[] { "joiner.int8.onnx", From + "joiner.int8.onnx", "9504438", "4101c7c679a0bc30483794b27a059e34e79232aa2068d78d51231a22c8b0d7ce" },
+            new string[] { "decoder.int8.onnx", From + "decoder.int8.onnx", "14978075", "19f9c98fc6d0a2c33a65a43b36fdb2e914c26c0aa9764be3aebc502a1e982fb0" },
+            new string[] { "encoder.int8.onnx", From + "encoder.int8.onnx", "657601518", "e1b39e5e16bef578a54ed2fba5f031438e000cc36c3ea2ca49d55699d5baebd4" } };
+        internal static string Folder { get { return Path.Combine(Parcel.Home, Id); } }
+        internal static long Bytes { get { long n = Engine.Bytes; foreach (string[] f in Files) n += long.Parse(f[2]); return n; } }
+        /// Every file only gets its name after it was checked, so being there with the right size is enough.
+        internal static bool Here { get { if (!Engine.Here) return false; foreach (string[] f in Files) { FileInfo i = new FileInfo(Path.Combine(Folder, f[0])); if (!i.Exists || i.Length != long.Parse(f[2])) return false; } return true; } }
+        internal static bool Erase() { try { if (Directory.Exists(Folder)) Directory.Delete(Folder, true); return Engine.Erase(); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        /// null when it worked; otherwise what went wrong. What came stays, and the next time goes on from there.
+        internal static string Fetch(Action<double> done, Func<bool> stop)
+        {
+            try
+            {
+                long all = Bytes, before = 0, free = Gguf.Free(); if (free >= 0 && free < all + (1L << 30)) return Lang.T("Falta espaço no disco: preciso de ") + Drawer.Size(all + (1L << 30)) + "."; Directory.CreateDirectory(Folder); Parcel e = Engine; if (!e.Here) { string no = e.Fetch(delegate(double p) { done(p * e.Bytes / all); }, stop); if (no != null) return no; } before = e.Bytes;
+                foreach (string[] f in Files) { long from = before; string no = Gguf.Fetch(f[1], Path.Combine(Folder, f[0]), long.Parse(f[2]), f[3], delegate(long n) { done((double)(from + n) / all); }, stop); if (no != null) return no; before += long.Parse(f[2]); } return null;
+            }
+            catch (System.Net.WebException) { return Lang.T("A internet caiu no meio. O que já veio está guardado: é só continuar."); } catch (IOException x) { return Lang.T("Não consegui gravar: ") + x.Message; } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou gravar nessa pasta."); }
+        }
+
+        // ---- what the library expects, field by field, in the order of its header (sherpa-onnx 2.0.4, c-api.h)
+        [StructLayout(LayoutKind.Sequential)] struct Three { public IntPtr A, B, C; } [StructLayout(LayoutKind.Sequential)] struct Two { public IntPtr A, B; }
+        [StructLayout(LayoutKind.Sequential)] struct Model { public Three Transducer; public Two Paraformer; public IntPtr Zipformer, Tokens; public int Threads; public IntPtr Provider; public int Debug; public IntPtr Type, Unit, Bpe, Buffer; public int BufferSize; public IntPtr Nemo, Tone, Kaldi; }
+        [StructLayout(LayoutKind.Sequential)] struct Setup { public int Rate, Features; public Model Model; public IntPtr Method; public int Paths, Endpoint; public float Rule1, Rule2, Rule3; public IntPtr Hot; public float HotScore; public IntPtr Graph; public int Active; public IntPtr Rules, Archives; public float Blank; public IntPtr HotBuffer; public int HotSize; public Three Homophones; }
+        [StructLayout(LayoutKind.Sequential)] struct Detector { public IntPtr Model; public float Threshold, Silence, Speech; public int Window; public float Longest; }
+        [StructLayout(LayoutKind.Sequential)] struct Watch { public Detector Silero; public int Rate, Threads; public IntPtr Provider; public int Debug; public Detector Ten; }
+        const string D = "sherpa-onnx-c-api"; const CallingConvention C = CallingConvention.Cdecl;
+        [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr LoadLibraryEx(string file, IntPtr none, uint how);
+        [DllImport(D, CallingConvention = C)] static extern IntPtr SherpaOnnxCreateOnlineRecognizer(ref Setup s); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxDestroyOnlineRecognizer(IntPtr r);
+        [DllImport(D, CallingConvention = C)] static extern IntPtr SherpaOnnxCreateOnlineStream(IntPtr r); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxDestroyOnlineStream(IntPtr s); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxOnlineStreamSetOption(IntPtr s, byte[] key, byte[] value);
+        [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxOnlineStreamAcceptWaveform(IntPtr s, int rate, float[] x, int n); [DllImport(D, CallingConvention = C)] static extern int SherpaOnnxIsOnlineStreamReady(IntPtr r, IntPtr s); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxDecodeOnlineStream(IntPtr r, IntPtr s);
+        [DllImport(D, CallingConvention = C)] static extern IntPtr SherpaOnnxGetOnlineStreamResult(IntPtr r, IntPtr s); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxDestroyOnlineRecognizerResult(IntPtr x);
+        [DllImport(D, CallingConvention = C)] static extern IntPtr SherpaOnnxCreateVoiceActivityDetector(ref Watch w, float seconds); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxDestroyVoiceActivityDetector(IntPtr v); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxVoiceActivityDetectorAcceptWaveform(IntPtr v, float[] x, int n);
+        [DllImport(D, CallingConvention = C)] static extern int SherpaOnnxVoiceActivityDetectorDetected(IntPtr v); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxVoiceActivityDetectorClear(IntPtr v);
+
+        /// The sizes and two places in the middle, to be compared with the ones of the library.
+        internal static string Shape { get { return Marshal.SizeOf(typeof(Setup)) + " " + Marshal.SizeOf(typeof(Watch)) + " " + Marshal.OffsetOf(typeof(Setup), "HotBuffer") + " " + Marshal.OffsetOf(typeof(Watch), "Ten"); } }
+        const int Window = 512, Tail = 9600, Longest = 25; // samples the detector looks at each time, silence that pushes the last word out, and seconds of one sentence
+        IntPtr rec, ear, stream; readonly string language; readonly List<IntPtr> texts = new List<IntPtr>(); readonly Queue<float[]> before = new Queue<float[]>(); readonly List<float> rest = new List<float>(); double quiet, said; string last = "";
+        public Action<string> Final, Partial; public Func<string, int> Enough; public bool Talking { get; private set; }
+        IntPtr Text(string s) { IntPtr p = Marshal.StringToHGlobalAnsi(s); texts.Add(p); return p; }
+        /// Throws InvalidOperationException when the pieces are not good. The files are opened by their short names: the folder may have accents.
+        public Keen(string tongue)
+        {
+            language = tongue; string native = Path.Combine(Path.Combine(Parcel.Home, Engine.Id), Native); if (LoadLibraryEx(native + "onnxruntime.dll", IntPtr.Zero, 8) == IntPtr.Zero || LoadLibraryEx(native + "sherpa-onnx-c-api.dll", IntPtr.Zero, 8) == IntPtr.Zero) throw new InvalidOperationException("sherpa-onnx");
+            Setup s = new Setup(); s.Rate = Hearer.Rate; s.Features = 80; s.Model.Transducer.A = Text("encoder.int8.onnx"); s.Model.Transducer.B = Text("decoder.int8.onnx"); s.Model.Transducer.C = Text("joiner.int8.onnx"); s.Model.Tokens = Text("tokens.txt"); s.Model.Threads = Math.Max(1, Math.Min(4, Environment.ProcessorCount / 2)); s.Model.Provider = Text("cpu"); s.Method = Text("greedy_search"); s.Paths = 4;
+            Watch w = new Watch(); w.Silero.Model = Text("silero_vad_v5.onnx"); w.Silero.Threshold = .5f; w.Silero.Silence = .25f; w.Silero.Speech = .1f; w.Silero.Window = Window; w.Silero.Longest = 60; w.Rate = Hearer.Rate; w.Threads = 1; w.Provider = Text("cpu"); string was = Directory.GetCurrentDirectory();
+            try { Directory.SetCurrentDirectory(Folder); rec = SherpaOnnxCreateOnlineRecognizer(ref s); ear = SherpaOnnxCreateVoiceActivityDetector(ref w, 30); } finally { Directory.SetCurrentDirectory(was); } if (rec == IntPtr.Zero || ear == IntPtr.Zero) { Dispose(); throw new InvalidOperationException("sherpa-onnx"); }
+        }
+        /// A piece of sound of any size, from -32768 to 32767.
+        public void Feed(short[] b)
+        {
+            foreach (short x in b) rest.Add(x / 32768f); while (rest.Count >= Window) { float[] f = rest.GetRange(0, Window).ToArray(); rest.RemoveRange(0, Window); One(f); }
+        }
+        void One(float[] f)
+        {
+            SherpaOnnxVoiceActivityDetectorAcceptWaveform(ear, f, f.Length); bool voice = SherpaOnnxVoiceActivityDetectorDetected(ear) != 0; const double each = (double)Window / Hearer.Rate;
+            if (!Talking)
+            {
+                if (!voice) { before.Enqueue(f); if (before.Count > 16) before.Dequeue(); return; } Talking = true; quiet = said = 0; last = ""; stream = SherpaOnnxCreateOnlineStream(rec); SherpaOnnxOnlineStreamSetOption(stream, Encoding.ASCII.GetBytes("language\0"), Encoding.ASCII.GetBytes(language + "\0")); while (before.Count > 0) { float[] old = before.Dequeue(); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, old, old.Length); }
+            }
+            SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, f, f.Length); Think(); said += each; quiet = voice ? 0 : quiet == 0 ? .25 : quiet + each; string t = Now(); if (t != last) { last = t; if (Partial != null) Partial(t); }
+            if (quiet == 0 && said < Longest || quiet > 0 && said < Longest && quiet < (Enough == null ? 7 : Enough(last)) / 10.0) return; End();
+        }
+        /// The sentence is over: the last word comes out and it goes back to waiting for a voice.
+        public void End()
+        {
+            if (!Talking) return; SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, new float[Tail], Tail); Think(); string t = Now(); SherpaOnnxDestroyOnlineStream(stream); stream = IntPtr.Zero; Talking = false; last = ""; SherpaOnnxVoiceActivityDetectorClear(ear); if (t != "" && Final != null) Final(t);
+        }
+        void Think() { while (SherpaOnnxIsOnlineStreamReady(rec, stream) != 0) SherpaOnnxDecodeOnlineStream(rec, stream); }
+        string Now() { IntPtr x = SherpaOnnxGetOnlineStreamResult(rec, stream); if (x == IntPtr.Zero) return ""; try { IntPtr p = Marshal.ReadIntPtr(x); if (p == IntPtr.Zero) return ""; int n = 0; while (Marshal.ReadByte(p, n) != 0) n++; byte[] b = new byte[n]; Marshal.Copy(p, b, 0, n); return Encoding.UTF8.GetString(b).Trim(); } finally { SherpaOnnxDestroyOnlineRecognizerResult(x); } }
+        public void Dispose()
+        {
+            if (stream != IntPtr.Zero) SherpaOnnxDestroyOnlineStream(stream); if (ear != IntPtr.Zero) SherpaOnnxDestroyVoiceActivityDetector(ear); if (rec != IntPtr.Zero) SherpaOnnxDestroyOnlineRecognizer(rec); stream = ear = rec = IntPtr.Zero; foreach (IntPtr p in texts) Marshal.FreeHGlobal(p); texts.Clear();
+        }
+    }
+}

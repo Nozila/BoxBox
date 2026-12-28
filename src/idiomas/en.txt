@@ -4260,3 +4260,7 @@ Aqui está o print.	Here is the screenshot.
 Aqui estão os prints.	Here are the screenshots.
 O Windows não deixou tirar o print.	Windows did not allow the screenshot.
 Procurando o print…	Looking for the screenshot…
+Desligue o microfone antes de apagar.	Turn the microphone off before deleting.
+Ouvido atento	Sharper hearing
+Pronto. Entende frases inteiras mesmo com chiado, e só trabalha enquanto alguém fala. Com um jogo aberto, quem ouve é o leve.	Ready. It understands whole sentences even with hiss, and only works while somebody speaks. With a game open, the light one listens.
+Erra muito menos e aguenta microfone com chiado. Funciona sem internet, no processador.	Makes far fewer mistakes and copes with a hissing microphone. Works without internet, on the processor.

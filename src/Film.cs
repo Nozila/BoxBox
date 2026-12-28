@@ -134,7 +134,7 @@ namespace BoxBox
         static bool Loud(short[] s) { int n = 0; for (int i = 0; i + 1600 <= s.Length; i += 1600) { double e = 0; for (int k = 0; k < 1600; k++) e += (double)s[i + k] * s[i + k]; if (Math.Sqrt(e / 1600) > 160) n++; } return n > 4; }
         internal static string Hear(short[] s, bool ai)
         {
-            if (ai && Ai.Google) try { return Ai.Hear(Wav(s, 16000), "audio/wav"); } catch (AiError) { } if (!Parcel.Ear) return null; System.Text.StringBuilder b = new System.Text.StringBuilder(); try { using (Hearer h = new Hearer(Parcel.Own)) { h.Final = delegate(string t) { b.Append(b.Length > 0 ? ". " : "").Append(t); }; short[] part = new short[Hearer.Slice]; for (int i = 0; i + part.Length <= s.Length; i += part.Length) { Array.Copy(s, i, part, 0, part.Length); h.Feed(part); } Array.Clear(part, 0, part.Length); for (int i = 0; i < 10; i++) h.Feed(part); } } catch (InvalidOperationException) { return null; } return b.ToString();
+            if (ai && Ai.Google) try { return Ai.Hear(Wav(s, 16000), "audio/wav"); } catch (AiError) { } if (!Parcel.Ear) return null; System.Text.StringBuilder b = new System.Text.StringBuilder(); try { using (Hearer h = new Hearer(Parcel.Own)) { h.Final = delegate(string t) { b.Append(b.Length > 0 ? ". " : "").Append(t); }; short[] part = new short[Hearer.Slice]; for (int i = 0; i + part.Length <= s.Length; i += part.Length) { Array.Copy(s, i, part, 0, part.Length); h.Feed(part); } h.Finish(); } } catch (InvalidOperationException) { return null; } return b.ToString();
         }
     }
 }

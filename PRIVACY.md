@@ -6,6 +6,7 @@ O Box Box só acessa a internet quando você pede ou liga algo que precisa dela.
 - **Previsão do tempo**, na conversa. O nome da cidade que você escreveu vai para o Open-Meteo.
 - **Cotação**, na conversa. A sigla da moeda vai para a AwesomeAPI.
 - **Reconhecimento de voz**. O download vem do GitHub do Vosk e do site alphacephei.com. Depois disso funciona sem internet.
+- **Ouvido atento**, opcional. O download vem do NuGet, do GitHub do sherpa-onnx e do Hugging Face. Depois disso funciona sem internet: o som é examinado neste computador e jogado fora.
 - **Modelos de IA para este computador**, só os que você baixar em Ajustes, Voz e IA. O motor vem do GitHub do llama.cpp e os modelos vêm do Hugging Face, das contas dos próprios fabricantes. Ao procurar outros, o Box Box pede a lista dessas contas e filtra o nome aqui: o que você digitou não é enviado. Depois de baixado, o modelo funciona sem internet.
 - **Voz real**, só se você baixar em Ajustes, Voz e IA. O arquivo vem do Hugging Face. Depois disso, o que ele fala é gerado na sua placa de vídeo e não sai do computador. As seis vozes foram criadas por computador, cada uma a partir de uma descrição, sem gravar uma pessoa.
 - **Jogos grátis**, quando você abre a página Grátis ou pergunta. A lista vem da Epic, da Steam e do GamerPower, com as imagens de cada jogo. O pedido leva só o país e o idioma, sem nada seu, e o resgate é feito por você na loja.

@@ -63,7 +63,7 @@ namespace BoxBox
             {
                 using (Hearer h = new Hearer(Parcel.Own)) using (ISource m = Ears.Source(true))
                 {
-                    h.Final = Said; h.Partial = delegate(string t) { partial = t; last = DateTime.Now; }; state = Lang.T("Ditando. Fale, e aperte a tecla de novo para parar."); short[] b = new short[Hearer.Slice]; while (!leaving && m.Read(b)) { h.Feed(b); level = h.Level; } for (int i = 0; i < 8; i++) h.Feed(new short[Hearer.Slice]); // what was still being said
+                    h.Apart = true; h.Final = Said; h.Partial = delegate(string t) { partial = t; last = DateTime.Now; }; state = Lang.T("Ditando. Fale, e aperte a tecla de novo para parar."); short[] b = new short[Hearer.Slice]; while (!leaving && m.Read(b)) { h.Feed(b); level = h.Level; } h.Finish(); // what was still being said
                 }
                 level = 0; if (neat && all.Length > 0) { partial = ""; state = Lang.T("Arrumando a pontuação…"); string t = Neat(all.ToString().Trim()); Free(); if (!Hands.Put(t)) Refused(); }
             }
