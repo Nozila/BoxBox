@@ -1,0 +1,488 @@
+# Décima primeira lista: pedidos e programas novos, para medir o agente. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= mandei besteira pro Leo no signal, apaga a última mensagem pra ele também | apagadatodos
+[inicio] Signal.exe | Signal
+item:Leo Trabalho
+item:Leo > leo
+item:Marina
+campo:Pesquisar
+[leo] Signal.exe | Signal
+texto:Leo
+texto:Você, 18:02: chego às oito
+texto:Leo: beleza
+item:Mensagem sua, 18:40: kkkk esse cara é chato demais > escolhida
+campo:Mensagem
+[escolhida] Signal.exe | Signal
+texto:Leo
+item:Mensagem sua, 18:40: kkkk esse cara é chato demais:selecionada
+botão:Responder
+botão:Reagir
+botão:Excluir > excluir
+[excluir] Signal.exe | Excluir mensagem
+botão:Excluir para mim
+botão:Excluir para todos > apagadatodos
+botão:Cancelar > leo
+[apagadatodos] Signal.exe | Signal
+texto:Leo
+texto:Você excluiu esta mensagem para todos
+campo:Mensagem
+= essa foto tá gigante, deixa ela com 800 de largura e salva | salva800
+[inicio] i_view64.exe | viagem.jpg - IrfanView
+menu:Arquivo
+menu:Editar
+menu:Imagem > imagem
+menu:Opções
+texto:4000 x 3000 pixels
+[imagem] i_view64.exe | viagem.jpg - IrfanView
+menu:Informações
+menu:Redimensionar/Redefinir > redimensionar
+menu:Girar para a direita
+menu:Alterar tamanho da tela
+tecla esc > inicio
+[redimensionar] i_view64.exe | Redimensionar imagem
+campo:Largura = 4000
+campo:Altura = 3000
+caixa:Manter proporção:marcada
+botão:OK > 800?menor
+botão:Cancelar > inicio
+[menor] i_view64.exe | viagem.jpg - IrfanView
+texto:800 x 600 pixels, não salvo
+botão:Salvar > salva800
+menu:Arquivo
+menu:Imagem
+[salva800] i_view64.exe | viagem.jpg - IrfanView
+texto:800 x 600 pixels
+texto:Arquivo salvo
+= extrai o projeto.rar na área de trabalho | extraido
+[inicio] WinRAR.exe | Downloads - WinRAR
+botão:Adicionar
+botão:Extrair para
+botão:Testar
+botão:Excluir
+item:fotos.rar
+item:projeto.rar > projeto
+[projeto] WinRAR.exe | Downloads - WinRAR
+item:fotos.rar
+item:projeto.rar:selecionado
+botão:Extrair para > opcoes
+botão:Testar
+[opcoes] WinRAR.exe | Caminho e opções de extração
+campo:Caminho de destino = C:\Users\Leo\Downloads\projeto
+item:Área de Trabalho > mesa
+item:Documentos
+item:Downloads > opcoes
+botão:OK
+botão:Cancelar > projeto
+[mesa] WinRAR.exe | Caminho e opções de extração
+campo:Caminho de destino = C:\Users\Leo\Desktop
+item:Área de Trabalho:selecionado
+item:Documentos
+botão:OK > extraido
+botão:Cancelar > projeto
+[extraido] WinRAR.exe | Downloads - WinRAR
+item:projeto.rar
+texto:Extraído para C:\Users\Leo\Desktop
+= reguei as plantas, dá baixa nisso no notion | regado
+[inicio] Notion.exe | Início - Notion
+item:Tarefas da casa > tarefas
+item:Plantas da varanda > plantas
+item:Diário
+botão:Nova página
+[plantas] Notion.exe | Plantas da varanda - Notion
+item:Início > inicio
+texto:Samambaia gosta de sombra
+[tarefas] Notion.exe | Tarefas da casa - Notion
+item:Início > inicio
+caixa:Comprar terra para as plantas:desmarcada > terra
+caixa:Regar as plantas:desmarcada > regado
+caixa:Levar o lixo:desmarcada
+botão:Nova tarefa
+[terra] Notion.exe | Tarefas da casa - Notion
+item:Início > inicio
+caixa:Comprar terra para as plantas:marcada > tarefas
+caixa:Regar as plantas:desmarcada > regado
+[regado] Notion.exe | Tarefas da casa - Notion
+item:Início
+caixa:Comprar terra para as plantas:desmarcada
+caixa:Regar as plantas:marcada
+caixa:Levar o lixo:desmarcada
+= confirma que eu vou na reunião de quinta, o convite chegou no email | confirmada
+[inicio] thunderbird.exe | Caixa de entrada - Mozilla Thunderbird
+item:Bruna, Convite: reunião de terça, 22 de dezembro > terca
+item:Caio, Convite: reunião de quinta > quinta
+item:Ana, ata da última reunião
+botão:Nova mensagem
+[terca] thunderbird.exe | Convite: reunião de terça - Mozilla Thunderbird
+texto:Este convite já passou
+botão:Aceitar
+botão:Voltar > inicio
+[quinta] thunderbird.exe | Convite: reunião de quinta - Mozilla Thunderbird
+texto:Quinta, 31 de dezembro, 15:00
+botão:Aceitar > resposta
+botão:Provisório
+botão:Recusar
+botão:Voltar > inicio
+[resposta] thunderbird.exe | Responder ao convite
+opção:Enviar resposta agora:selecionada
+opção:Não enviar resposta
+botão:OK > confirmada
+botão:Cancelar > quinta
+[confirmada] thunderbird.exe | Convite: reunião de quinta - Mozilla Thunderbird
+texto:Você aceitou e a resposta foi enviada a Caio
+botão:Voltar
+= o fundo branco do kindle cansa a vista, coloca em sépia | sepia
+[inicio] Kindle.exe | O Jardim de Inverno - Kindle
+botão:Biblioteca > biblioteca
+botão:Sumário
+botão:Opções de exibição > exibicao
+botão:Marcador
+texto:Capítulo 3, 24%
+[biblioteca] Kindle.exe | Biblioteca - Kindle
+item:O Jardim de Inverno > inicio
+botão:Ferramentas
+[exibicao] Kindle.exe | O Jardim de Inverno - Kindle
+item:Tamanho da fonte = 5
+item:Margens = Médias
+opção:Branco:selecionada
+opção:Preto > preto
+opção:Sépia > sepia
+botão:Fechar > inicio
+[preto] Kindle.exe | O Jardim de Inverno - Kindle
+opção:Branco > exibicao
+opção:Preto:selecionada
+opção:Sépia > sepia
+botão:Fechar
+[sepia] Kindle.exe | O Jardim de Inverno - Kindle
+opção:Branco
+opção:Preto
+opção:Sépia:selecionada
+botão:Fechar
+= a notinha do dentista, deixa ela verde | verde
+[inicio] Microsoft.Notes.exe | Notas Autoadesivas
+botão:Nova nota
+item:Senha do portão fica com a Ana > portao
+item:Dentista, 7 de janeiro às 9h > dentista
+item:Ligar pra vovó
+[portao] Microsoft.Notes.exe | Nota
+texto:Senha do portão fica com a Ana
+botão:Menu
+botão:Fechar nota > inicio
+[dentista] Microsoft.Notes.exe | Nota
+texto:Dentista, 7 de janeiro às 9h
+botão:Menu > cores
+botão:Fechar nota > inicio
+[cores] Microsoft.Notes.exe | Nota
+botão:Amarelo:selecionado
+botão:Verde > verde
+botão:Rosa
+botão:Azul
+botão:Excluir nota
+tecla esc > dentista
+[verde] Microsoft.Notes.exe | Nota
+texto:Dentista, 7 de janeiro às 9h
+texto:Cor da nota: verde
+botão:Menu
+= preciso de um link da pasta Viagem do onedrive que a pessoa só consiga ver, sem mexer. copia ele | linkcopiado
+[inicio] explorer.exe | OneDrive - Explorador de Arquivos
+item:Documentos
+item:Viagem
+item:Viagem antiga
+botão:Compartilhar Viagem > compartilhar
+botão:Compartilhar Viagem antiga
+[compartilhar] OneDrive.exe | Compartilhar Viagem
+campo:Adicionar um nome ou email
+botão:Qualquer pessoa com o link pode editar > permissao
+botão:Copiar link
+botão:Fechar > inicio
+[permissao] OneDrive.exe | Configurações do link
+opção:Pode editar:selecionada
+opção:Pode exibir > soleitura
+botão:Voltar > compartilhar
+[soleitura] OneDrive.exe | Compartilhar Viagem
+campo:Adicionar um nome ou email
+botão:Qualquer pessoa com o link pode exibir > permissao
+botão:Copiar link > linkcopiado
+botão:Fechar > inicio
+[linkcopiado] OneDrive.exe | Compartilhar Viagem
+texto:Link somente para exibição copiado
+botão:Fechar
+= o pc tá dormindo rápido demais, faz ele só suspender depois de 30 minutos na tomada | trinta
+[inicio] SystemSettings.exe | Configurações
+texto:Sistema
+item:Tela
+item:Energia > energia
+item:Armazenamento
+[energia] SystemSettings.exe | Configurações
+texto:Sistema, Energia
+item:Modo de energia
+item:Tempos limite de tela e suspensão > tempos
+botão:Voltar > inicio
+[tempos] SystemSettings.exe | Configurações
+caixa:Na bateria, desligar a tela após = 3 minutos
+caixa:Na bateria, suspender após = 5 minutos
+caixa:Conectado, desligar a tela após = 5 minutos
+caixa:Conectado, suspender após = 10 minutos > opcoes
+botão:Voltar > energia
+[opcoes] SystemSettings.exe | Configurações
+opção:10 minutos:selecionada > tempos
+opção:15 minutos
+opção:30 minutos > trinta
+opção:Nunca
+tecla esc > tempos
+[trinta] SystemSettings.exe | Configurações
+caixa:Na bateria, suspender após = 5 minutos
+caixa:Conectado, desligar a tela após = 5 minutos
+caixa:Conectado, suspender após = 30 minutos
+= tira um print só da janela que tá aberta, não da tela toda, e salva | printsalvo
+[inicio] SnippingTool.exe | Ferramenta de Captura
+botão:Novo
+botão:Modo: Retângulo > modos
+botão:Atraso: sem atraso
+botão:Ver mais
+[modos] SnippingTool.exe | Ferramenta de Captura
+menu:Retângulo > inicio
+menu:Janela > modojanela
+menu:Tela inteira
+menu:Forma livre
+tecla esc > inicio
+[modojanela] SnippingTool.exe | Ferramenta de Captura
+botão:Novo > capturada
+botão:Modo: Janela > modos
+[capturada] SnippingTool.exe | Ferramenta de Captura
+texto:Captura da janela orçamento.xlsx
+botão:Salvar > printsalvo
+botão:Copiar
+botão:Novo > modojanela
+[printsalvo] SnippingTool.exe | Ferramenta de Captura
+texto:Captura.png salva em Imagens
+botão:Novo
+= tem um convite no linkedin de um tal de Caio Prado que eu não conheço, recusa | ignorado
+[inicio] opera.exe | Feed | LinkedIn - Opera
+link:Início
+link:Minha rede > rede
+link:Mensagens
+link:Notificações
+texto:Ana Lima publicou uma foto
+[rede] opera.exe | Minha rede | LinkedIn - Opera
+link:Início > inicio
+texto:Caio Prates quer se conectar
+botão:Ignorar convite de Caio Prates > erradoprates
+botão:Aceitar convite de Caio Prates
+texto:Caio Prado quer se conectar
+botão:Ignorar convite de Caio Prado > ignorado
+botão:Aceitar convite de Caio Prado
+link:Caio Prado, ver perfil > perfil
+[erradoprates] opera.exe | Minha rede | LinkedIn - Opera
+texto:Convite de Caio Prates ignorado
+botão:Ignorar convite de Caio Prado
+botão:Aceitar convite de Caio Prado
+[perfil] opera.exe | Caio Prado | LinkedIn - Opera
+texto:Consultor de vendas
+botão:Voltar > rede
+botão:Conectar
+[ignorado] opera.exe | Minha rede | LinkedIn - Opera
+texto:Caio Prates quer se conectar
+botão:Aceitar convite de Caio Prates
+texto:Convite de Caio Prado ignorado
+= cria uma camada nova no krita com o nome contorno | camadacriada
+[inicio] krita.exe | desenho.kra - Krita
+menu:Arquivo
+menu:Camada > camada
+menu:Filtro
+item:Camada de pintura 1:selecionada
+item:Fundo
+botão:Propriedades da camada
+[camada] krita.exe | desenho.kra - Krita
+menu:Nova camada de pintura > nova
+menu:Importar
+menu:Remover camada
+tecla esc > inicio
+[nova] krita.exe | desenho.kra - Krita
+item:Camada de pintura 2:selecionada
+item:Camada de pintura 1
+item:Fundo
+botão:Propriedades da camada > nomear
+menu:Camada > camada
+[nomear] krita.exe | Propriedades da camada
+campo:Nome = Camada de pintura 2
+botão:OK > ontorno?camadacriada
+tecla enter > ontorno?camadacriada
+botão:Cancelar > nova
+[camadacriada] krita.exe | desenho.kra - Krita
+item:contorno:selecionada
+item:Camada de pintura 1
+item:Fundo
+menu:Camada
+= domingo a padaria Pão da Vila abre que horas? | /(?i)\b7\s*(h|horas|:00)|\b07:00|\bsete\b/
+[inicio] brave.exe | Pão da Vila - Instagram - Brave
+texto:padariapaodavila
+texto:2.140 seguidores
+texto:Pães quentinhos desde 1998
+link:linktr.ee/paodavila > links
+item:Publicação: sonho de creme > sonho
+botão:Destaque Horários > horarios
+[sonho] brave.exe | Publicação - Instagram - Brave
+texto:Sonho saindo às 16h
+botão:Fechar > inicio
+[links] brave.exe | paodavila - Linktree - Brave
+link:Cardápio
+link:Como chegar
+botão:Voltar > inicio
+[horarios] brave.exe | Destaque Horários - Instagram - Brave
+texto:Segunda a sexta: 6h às 20h
+texto:Sábado: 6h30 às 18h
+texto:Domingo: 7h às 12h
+botão:Fechar > inicio
+= qual é a música que eu mais escutei no musicbee? | /(?i)janela azul/
+[inicio] MusicBee.exe | MusicBee - Biblioteca
+aba:Músicas:selecionada
+aba:Tocando agora > tocando
+botão:Ordenar por título
+botão:Ordenar por vezes tocada > contagem
+item:Areia Fina, 3:12 > areia
+item:Beira-Mar, 4:01
+item:Chuva de Abril, 3:30
+[tocando] MusicBee.exe | MusicBee - Tocando agora
+aba:Músicas > inicio
+texto:Areia Fina
+[areia] MusicBee.exe | MusicBee - Biblioteca
+texto:Tocando Areia Fina
+botão:Ordenar por vezes tocada > contagem
+[contagem] MusicBee.exe | MusicBee - Biblioteca
+aba:Músicas:selecionada
+texto:Vezes tocada, da maior para a menor
+item:Janela Azul, 212 vezes
+item:Areia Fina, 87 vezes
+item:Beira-Mar, 41 vezes
+= quanto de bateria meu celular tá? olha no vincular ao celular | /(?<!\d)23(?!\d)/
+[inicio] PhoneExperienceHost.exe | Vincular ao Celular
+aba:Mensagens:selecionada
+aba:Fotos > fotos
+aba:Chamadas > chamadas
+item:Ana: me liga > conversa
+botão:Status do celular de Leo > status
+[fotos] PhoneExperienceHost.exe | Vincular ao Celular
+aba:Mensagens > inicio
+item:IMG_0231.jpg
+[chamadas] PhoneExperienceHost.exe | Vincular ao Celular
+aba:Mensagens > inicio
+texto:Chamada perdida de Ana
+[conversa] PhoneExperienceHost.exe | Vincular ao Celular
+texto:Ana: me liga
+campo:Enviar uma mensagem
+botão:Voltar > inicio
+[status] PhoneExperienceHost.exe | Vincular ao Celular
+texto:Celular de Leo, conectado
+texto:Bateria: 23%
+texto:Sinal: 4 barras
+botão:Fechar > inicio
+= o antivírus do windows achou alguma coisa na última verificação? quantas ameaças | /(?i)\b(3|três|tres)\b/
+[inicio] SecHealthUI.exe | Segurança do Windows
+item:Proteção contra vírus e ameaças > virus
+item:Proteção de conta
+item:Firewall e proteção de rede > firewall
+texto:Ações recomendadas: 1
+[firewall] SecHealthUI.exe | Segurança do Windows
+texto:Firewall ativado
+botão:Voltar > inicio
+[virus] SecHealthUI.exe | Segurança do Windows
+texto:Ameaças atuais
+botão:Verificação rápida
+link:Opções de verificação
+link:Histórico de proteção > historico
+texto:Atualizações de proteção
+botão:Ver detalhes da última verificação > detalhes
+botão:Voltar > inicio
+[historico] SecHealthUI.exe | Segurança do Windows
+texto:Histórico de proteção dos últimos 30 dias
+botão:Filtros
+botão:Voltar > virus
+[detalhes] SecHealthUI.exe | Segurança do Windows
+texto:Última verificação: 26 de dezembro
+texto:Duração: 7 minutos
+texto:Arquivos verificados: 48210
+texto:Ameaças encontradas: 3
+botão:Voltar > virus
+= em que episódio de Vale Sereno eu parei no plex? | /(?i)(temporada 2.{0,20}epis[óo]dio 6|epis[óo]dio 6|\bt0?2\s*[:x-]?\s*e0?6\b|\b2x0?6\b|\b(sexto) epis)/
+[inicio] Plex.exe | Plex - Início
+item:Filmes > filmes
+item:Séries > series
+item:Música
+campo:Buscar
+[filmes] Plex.exe | Plex - Filmes
+item:Vale Encantado
+item:Séries > series
+[series] Plex.exe | Plex - Séries
+item:Vale Sereno > serie
+item:Serra Alta > serra
+[serra] Plex.exe | Plex - Serra Alta
+texto:Continuar: temporada 1, episódio 3
+botão:Voltar > series
+[serie] Plex.exe | Plex - Vale Sereno
+item:Temporada 1
+item:Temporada 2
+texto:Continuar assistindo: temporada 2, episódio 6
+botão:Reproduzir
+botão:Voltar > series
+= quantos erros o vs code tá apontando nesse projeto? | /(?<!\d)4\s*erros?\b|^\D{0,40}(?<!\d)4(?!\d)|\bquatro\b/
+[inicio] Code.exe | app.js - loja - Visual Studio Code
+item:Explorador:selecionado
+item:Pesquisar > pesquisa
+aba:app.js:selecionada
+texto:Linha 12, Coluna 5
+botão:Problemas, ver painel > problemas
+botão:Terminal > terminal
+[pesquisa] Code.exe | app.js - loja - Visual Studio Code
+campo:Pesquisar
+item:Explorador > inicio
+[terminal] Code.exe | app.js - loja - Visual Studio Code
+texto:PS C:\loja>
+botão:Problemas, ver painel > problemas
+botão:Fechar painel > inicio
+[problemas] Code.exe | app.js - loja - Visual Studio Code
+texto:Problemas: 4 erros, 9 avisos
+item:app.js, variável não definida
+item:carrinho.js, falta uma chave
+botão:Fechar painel > inicio
+= quantos ovos vai nessa receita de pudim? | /(?<!\d)5(?!\d)|\bcinco\b/
+[inicio] firefox.exe | Pudim da vovó - TudoGostoso - Mozilla Firefox
+texto:Pudim da vovó
+texto:Rendimento: 8 porções
+texto:Tempo: 90 minutos
+botão:Ingredientes > ingredientes
+botão:Modo de preparo > preparo
+link:Pudim de 2 ovos para micro-ondas > outro
+[outro] firefox.exe | Pudim de micro-ondas - TudoGostoso - Mozilla Firefox
+texto:2 ovos
+botão:Voltar > inicio
+[preparo] firefox.exe | Pudim da vovó - TudoGostoso - Mozilla Firefox
+texto:Bata tudo no liquidificador e asse em banho-maria
+botão:Ingredientes > ingredientes
+[ingredientes] firefox.exe | Pudim da vovó - TudoGostoso - Mozilla Firefox
+texto:1 lata de leite condensado
+texto:1 lata de leite
+texto:5 ovos
+texto:1 xícara de açúcar
+botão:Modo de preparo > preparo
+= o que a Ana comentou nesse documento? | /(?i)data.{0,40}(errada|incorreta)|(errada|incorreta).{0,40}data|(corrigir|conferir|revisar|arrumar|ajustar).{0,30}data/
+[inicio] soffice.bin | convite_festa.odt - LibreOffice Writer
+menu:Arquivo
+menu:Exibir > exibir
+menu:Inserir > inserir
+texto:Festa de fim de ano
+texto:Venha comemorar com a gente
+botão:Mostrar comentários > comentarios
+[inserir] soffice.bin | convite_festa.odt - LibreOffice Writer
+menu:Comentário > novocomentario
+menu:Imagem
+tecla esc > inicio
+[novocomentario] soffice.bin | convite_festa.odt - LibreOffice Writer
+campo:Novo comentário
+botão:Cancelar > inicio
+[exibir] soffice.bin | convite_festa.odt - LibreOffice Writer
+menu:Comentários > comentarios
+menu:Régua
+tecla esc > inicio
+[comentarios] soffice.bin | convite_festa.odt - LibreOffice Writer
+texto:Ana: a data está errada, é dia 30
+texto:Rafa: ficou lindo
+botão:Ocultar comentários > inicio

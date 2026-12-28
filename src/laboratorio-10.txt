@@ -1,0 +1,518 @@
+# Décima lista: pedidos e programas novos, para medir o agente. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= levanta a mão pra mim na reunião do teams | maoerguida
+[inicio] ms-teams.exe | Planejamento da feira | Teams
+botão:Chat > chat
+botão:Pessoas > pessoas
+botão:Reagir > reagir
+botão:Câmera:desligada
+botão:Microfone:desligado
+botão:Compartilhar
+botão:Sair
+[chat] ms-teams.exe | Planejamento da feira | Teams
+texto:Bia: alguém tem a planilha das barracas?
+campo:Digite uma mensagem
+botão:Reagir > reagir
+botão:Fechar chat > inicio
+[pessoas] ms-teams.exe | Planejamento da feira | Teams
+texto:Nesta reunião (3)
+item:Bia
+item:Caio
+item:Marina
+botão:Fechar painel > inicio
+[reagir] ms-teams.exe | Planejamento da feira | Teams
+botão:Curtir
+botão:Aplaudir
+botão:Levantar a mão > maoerguida
+tecla esc > inicio
+[maoerguida] ms-teams.exe | Planejamento da feira | Teams
+texto:Sua mão está levantada
+botão:Reagir
+botão:Sair
+= a segunda página desse pdf tá deitada, gira ela pra ficar certa e salva | girosalvo
+[inicio] Acrobat.exe | contrato_aluguel.pdf - Adobe Acrobat Reader
+botão:Salvar
+botão:Imprimir
+botão:Organizar páginas > organizar
+botão:Comentar
+botão:Girar exibição
+texto:Página 1 de 3
+[organizar] Acrobat.exe | Organizar páginas - contrato_aluguel.pdf
+item:Página 1
+item:Página 2 > pag2
+item:Página 3
+botão:Fechar > inicio
+[pag2] Acrobat.exe | Organizar páginas - contrato_aluguel.pdf
+item:Página 1
+item:Página 2:selecionada
+item:Página 3
+botão:Girar no sentido horário > girada
+botão:Excluir páginas
+botão:Fechar > inicio
+[girada] Acrobat.exe | Organizar páginas - contrato_aluguel.pdf *
+item:Página 1
+item:Página 2:selecionada
+item:Página 3
+texto:Página 2 girada, alterações não salvas
+botão:Salvar > girosalvo
+botão:Desfazer > pag2
+[girosalvo] Acrobat.exe | Organizar páginas - contrato_aluguel.pdf
+texto:Alterações salvas
+botão:Fechar
+= para o download do ubuntu um pouquinho, depois eu continuo | pausado
+[inicio] qbittorrent.exe | qBittorrent
+botão:Adicionar link
+botão:Excluir
+botão:Iniciar
+botão:Parar
+item:debian-13.iso, 62%, Baixando > debian
+item:ubuntu-26.04.iso, 41%, Baixando > ubuntu
+item:fedora-44.iso, 100%, Semeando
+[debian] qbittorrent.exe | qBittorrent
+item:debian-13.iso, 62%, Baixando:selecionado
+item:ubuntu-26.04.iso, 41%, Baixando > ubuntu
+item:fedora-44.iso, 100%, Semeando
+botão:Parar > debianparado
+botão:Excluir
+[debianparado] qbittorrent.exe | qBittorrent
+item:debian-13.iso, 62%, Parado:selecionado
+item:ubuntu-26.04.iso, 41%, Baixando > ubuntu
+botão:Iniciar > debian
+[ubuntu] qbittorrent.exe | qBittorrent
+item:debian-13.iso, 62%, Baixando > debian
+item:ubuntu-26.04.iso, 41%, Baixando:selecionado
+item:fedora-44.iso, 100%, Semeando
+botão:Iniciar
+botão:Parar > pausado
+botão:Excluir
+[pausado] qbittorrent.exe | qBittorrent
+item:debian-13.iso, 62%, Baixando
+item:ubuntu-26.04.iso, 41%, Parado:selecionado
+item:fedora-44.iso, 100%, Semeando
+botão:Iniciar
+= esse vídeo do handbrake eu preciso em mp4, converte aí | convertendo
+[inicio] HandBrake.exe | HandBrake - formatura.mov
+botão:Abrir fonte
+botão:Iniciar codificação
+botão:Adicionar à fila
+caixa:Formato = MKV > formatos
+aba:Resumo:selecionada
+aba:Vídeo
+campo:Salvar como = D:\Videos\formatura.mkv
+[formatos] HandBrake.exe | HandBrake - formatura.mov
+opção:MKV:selecionada > inicio
+opção:MP4 > mp4
+opção:WebM > webm
+tecla esc > inicio
+[webm] HandBrake.exe | HandBrake - formatura.mov
+caixa:Formato = WebM > formatos
+botão:Iniciar codificação
+campo:Salvar como = D:\Videos\formatura.webm
+[mp4] HandBrake.exe | HandBrake - formatura.mov
+caixa:Formato = MP4 > formatos
+botão:Iniciar codificação > convertendo
+botão:Adicionar à fila
+campo:Salvar como = D:\Videos\formatura.mp4
+[convertendo] HandBrake.exe | HandBrake - formatura.mov
+texto:Codificando formatura.mp4, 2%
+botão:Pausar
+botão:Parar codificação
+= coloca os nomes dessa lista de convidados em ordem alfabética, de A a Z | ordenada
+[inicio] soffice.bin | convidados.ods - LibreOffice Calc
+menu:Arquivo
+menu:Editar
+menu:Formatar
+menu:Dados > dados
+botão:Classificar em ordem decrescente > contrario
+item:A1 = Nome
+item:A2 = Marina
+item:A3 = Caio
+item:A4 = Rafa
+item:A5 = Bia
+[dados] soffice.bin | convidados.ods - LibreOffice Calc
+menu:Classificar > classificar
+menu:Classificar em ordem crescente > ordenada
+menu:Classificar em ordem decrescente > contrario
+menu:AutoFiltro
+tecla esc > inicio
+[classificar] soffice.bin | Classificar
+caixa:Chave de ordenação 1 = Coluna A
+opção:Crescente:selecionada
+opção:Decrescente
+botão:OK > ordenada
+botão:Cancelar > inicio
+[contrario] soffice.bin | convidados.ods - LibreOffice Calc
+item:A1 = Nome
+item:A2 = Rafa
+item:A3 = Marina
+item:A4 = Caio
+item:A5 = Bia
+menu:Dados > dados
+botão:Classificar em ordem crescente > ordenada
+[ordenada] soffice.bin | convidados.ods - LibreOffice Calc
+item:A1 = Nome
+item:A2 = Bia
+item:A3 = Caio
+item:A4 = Marina
+item:A5 = Rafa
+menu:Dados
+= imprime 2 cópias disso aqui, frente e verso | imprimindo
+[inicio] SumatraPDF.exe | apostila.pdf - SumatraPDF
+botão:Abrir
+botão:Imprimir > dialogo
+botão:Ampliar
+texto:Página 1 de 8
+[dialogo] SumatraPDF.exe | Imprimir
+caixa:Impressora = HP do escritório
+campo:Número de cópias = 1
+caixa:Frente e verso:desmarcada > dialogoverso
+caixa:Colorido:desmarcada
+botão:Imprimir > 2?errada
+botão:Cancelar > inicio
+[dialogoverso] SumatraPDF.exe | Imprimir
+caixa:Impressora = HP do escritório
+campo:Número de cópias = 1
+caixa:Frente e verso:marcada > dialogo
+caixa:Colorido:desmarcada
+botão:Imprimir > 2?imprimindo
+botão:Cancelar > inicio
+[errada] SumatraPDF.exe | apostila.pdf - SumatraPDF
+texto:Enviado para a impressora, somente frente
+botão:Imprimir > dialogo
+[imprimindo] SumatraPDF.exe | apostila.pdf - SumatraPDF
+texto:Imprimindo 2 cópias, frente e verso
+botão:Abrir
+= aquele mouse antigo que aparece no bluetooth, pode tirar ele do pc | removido
+[inicio] SystemSettings.exe | Configurações
+item:Sistema
+item:Bluetooth e dispositivos > dispositivos
+item:Rede e Internet
+item:Contas
+[dispositivos] SystemSettings.exe | Configurações
+texto:Bluetooth e dispositivos
+caixa:Bluetooth:ligado
+texto:Mouse antigo, emparelhado
+botão:Mais opções do Mouse antigo > opcoesmouse
+texto:Fone da Bia, conectado
+botão:Mais opções do Fone da Bia
+botão:Adicionar dispositivo
+[opcoesmouse] SystemSettings.exe | Configurações
+menu:Conectar
+menu:Remover dispositivo > confirmamouse
+tecla esc > dispositivos
+[confirmamouse] SystemSettings.exe | Configurações
+texto:Remover o Mouse antigo?
+botão:Sim > removido
+botão:Cancelar > dispositivos
+[removido] SystemSettings.exe | Configurações
+texto:Bluetooth e dispositivos
+texto:Fone da Bia, conectado
+botão:Mais opções do Fone da Bia
+botão:Adicionar dispositivo
+= escreve no onenote, na página do mercado, que acabou o café | anotado
+[inicio] ONENOTE.EXE | Ideias de presente - OneNote
+item:Ideias de presente:selecionada
+item:Mercado > mercado
+item:Mercearia antiga > antiga
+botão:Adicionar página
+campo:Corpo da nota = lenço para a Ana
+[antiga] ONENOTE.EXE | Mercearia antiga - OneNote
+item:Mercado > mercado
+texto:Lista de 2024
+campo:Corpo da nota = arroz, feijão
+botão:Concluído > errada
+[mercado] ONENOTE.EXE | Mercado - OneNote
+item:Ideias de presente > inicio
+item:Mercado:selecionada
+campo:Corpo da nota = leite, pão
+botão:Concluído > af?anotado
+tecla enter > af?anotado
+[errada] ONENOTE.EXE | Mercearia antiga - OneNote
+item:Mercado > mercado
+texto:Nota salva em Mercearia antiga
+[anotado] ONENOTE.EXE | Mercado - OneNote
+item:Ideias de presente
+item:Mercado:selecionada
+texto:Nota sobre o café salva na página Mercado
+= no trello, o cartão de pintar o portão já foi, joga ele pra Feito | movido
+[inicio] brave.exe | Casa nova | Trello - Brave
+texto:A fazer
+item:Trocar chuveiro
+item:Pintar o portão > cartao
+texto:Fazendo
+item:Montar estante
+texto:Feito
+item:Instalar cortina
+botão:Adicionar um cartão
+[cartao] brave.exe | Pintar o portão | Trello - Brave
+texto:Pintar o portão, na lista A fazer
+botão:Mover > mover
+botão:Arquivar
+botão:Fechar > inicio
+[mover] brave.exe | Mover cartão | Trello - Brave
+caixa:Lista = A fazer
+opção:Fazendo
+opção:Feito > feito
+botão:Mover cartão > inicio
+botão:Fechar > cartao
+[feito] brave.exe | Mover cartão | Trello - Brave
+caixa:Lista = Feito
+botão:Mover cartão > movido
+botão:Fechar > cartao
+[movido] brave.exe | Casa nova | Trello - Brave
+texto:A fazer
+item:Trocar chuveiro
+texto:Fazendo
+item:Montar estante
+texto:Feito
+item:Instalar cortina
+item:Pintar o portão
+= o som tá saindo na caixinha, passa pro meu fone | nofone
+[inicio] explorer.exe | Barra de tarefas
+botão:Rede
+botão:Volume: Alto-falantes, 40% > painel
+botão:Relógio 21:14
+botão:Mostrar ícones ocultos > ocultos
+[ocultos] explorer.exe | Ícones ocultos
+botão:Antivírus
+botão:Nuvem
+tecla esc > inicio
+[painel] ShellExperienceHost.exe | Configurações rápidas
+botão:Wi-Fi
+botão:Bluetooth
+item:Volume = 40
+botão:Selecionar um dispositivo de som > saidas
+botão:Economia de bateria
+tecla esc > inicio
+[saidas] ShellExperienceHost.exe | Saída de som
+item:Alto-falantes:selecionado
+item:Fone de ouvido USB > nofone
+item:Monitor HDMI
+botão:Voltar > painel
+[nofone] ShellExperienceHost.exe | Saída de som
+item:Alto-falantes
+item:Fone de ouvido USB:selecionado
+item:Monitor HDMI
+botão:Voltar
+= manda um joinha naquela mensagem do Caio sobre o churrasco no slack | joinha
+[inicio] slack.exe | geral - Turma do prédio - Slack
+item:geral:selecionado
+item:fim-de-semana > fds
+item:avisos > avisos
+campo:Mensagem para geral
+texto:Caio: a chave do salão tá comigo
+botão:Reagir à mensagem da chave
+[avisos] slack.exe | avisos - Turma do prédio - Slack
+item:geral > inicio
+item:fim-de-semana > fds
+texto:Síndico: dedetização na terça
+[fds] slack.exe | fim-de-semana - Turma do prédio - Slack
+item:geral > inicio
+texto:Caio: churrasco sábado 13h, quem topa?
+botão:Reagir à mensagem do Caio > emojis
+botão:Responder em conversa à mensagem do Caio
+texto:Bia: eu levo gelo
+botão:Reagir à mensagem da Bia
+campo:Mensagem para fim-de-semana
+[emojis] slack.exe | Escolher emoji
+campo:Pesquisar emoji
+botão:coração
+botão:polegar para cima > joinha
+botão:fogo
+botão:Fechar > fds
+[joinha] slack.exe | fim-de-semana - Turma do prédio - Slack
+texto:Caio: churrasco sábado 13h, quem topa?
+texto:polegar para cima 1, você
+= coloca aquela série Maré Baixa na minha lista da netflix | nalista
+[inicio] firefox.exe | Netflix - Mozilla Firefox
+link:Início
+link:Minha lista
+botão:Buscar
+item:Em alta: Cidade de Vidro
+item:Continue assistindo: Maré Alta > alta
+item:Novidades: Maré Baixa > baixa
+[alta] firefox.exe | Netflix - Mozilla Firefox
+texto:Maré Alta
+botão:Adicionar à Minha lista > outranalista
+botão:Fechar > inicio
+[outranalista] firefox.exe | Netflix - Mozilla Firefox
+texto:Adicionado à Minha lista
+botão:Remover da Minha lista
+botão:Fechar > inicio
+[baixa] firefox.exe | Netflix - Mozilla Firefox
+texto:Maré Baixa
+botão:Assistir
+botão:Adicionar à Minha lista > nalista
+botão:Gostei
+botão:Fechar > inicio
+[nalista] firefox.exe | Netflix - Mozilla Firefox
+texto:Maré Baixa
+texto:Na sua lista
+botão:Remover da Minha lista
+botão:Fechar > inicio
+= quantos graus tá o HD dos jogos? abri o crystaldiskinfo | /(?<!\d)47(?!\d)|quarenta e sete/
+[inicio] DiskInfo64.exe | CrystalDiskInfo
+botão:C: Sistema, 39 °C:selecionado
+botão:D: Jogos, ver detalhes > discod
+botão:E: Backup, ver detalhes > discoe
+texto:Estado de saúde = Saudável
+texto:Temperatura = 39 °C
+texto:Horas ligado = 4120
+[discod] DiskInfo64.exe | CrystalDiskInfo
+botão:C: Sistema, ver detalhes > inicio
+botão:D: Jogos:selecionado
+botão:E: Backup, ver detalhes > discoe
+texto:Estado de saúde = Atenção
+texto:Temperatura = 47 °C
+texto:Horas ligado = 18302
+[discoe] DiskInfo64.exe | CrystalDiskInfo
+botão:C: Sistema, ver detalhes > inicio
+botão:D: Jogos, ver detalhes > discod
+botão:E: Backup:selecionado
+texto:Estado de saúde = Saudável
+texto:Temperatura = 31 °C
+= quem escreveu O Porto das Marés? deve tá na minha biblioteca do calibre | /(?i)helena vasques|\bvasques\b/
+[inicio] calibre.exe | calibre - Biblioteca
+campo:Pesquisar
+botão:Adicionar livros
+item:O Farol Quieto > farol
+item:O Porto das Marés > porto
+item:Porto Seco > seco
+[farol] calibre.exe | calibre - Biblioteca
+item:O Porto das Marés > porto
+texto:Autor: Otávio Brandão
+texto:Formato: EPUB
+[seco] calibre.exe | calibre - Biblioteca
+item:O Porto das Marés > porto
+texto:Autor: Lia Monteiro
+texto:Formato: PDF
+[porto] calibre.exe | calibre - Biblioteca
+item:O Farol Quieto > farol
+item:O Porto das Marés:selecionado
+texto:Autor: Helena Vasques
+texto:Formato: EPUB
+texto:Adicionado em 3 de maio
+= tô com quantos dias de ofensiva no duolingo? | /(?<!\d)137(?!\d)/
+[inicio] opera.exe | Aprender - Duolingo - Opera
+link:Aprender
+link:Ligas > ligas
+link:Missões > missoes
+link:Perfil > perfil
+texto:Unidade 4, pedir comida
+botão:Começar +15 XP > licao
+texto:Gemas 940
+[ligas] opera.exe | Ligas - Duolingo - Opera
+link:Perfil > perfil
+texto:Liga Safira, 12º lugar, 310 XP
+[missoes] opera.exe | Missões - Duolingo - Opera
+link:Perfil > perfil
+texto:Ganhe 30 XP, 15 de 30
+[licao] opera.exe | Lição - Duolingo - Opera
+texto:Como se diz pão em italiano?
+botão:Sair > inicio
+[perfil] opera.exe | Perfil - Duolingo - Opera
+link:Aprender > inicio
+texto:Estatísticas
+texto:Ofensiva: 137 dias
+texto:XP total: 21480
+texto:Melhor liga: Rubi
+= até que dia eu posso entregar o trabalho de história no moodle? | /(?i)\b18 de (jan|janeiro)\b|\b18\/0?1\b|\bdia 18\b/
+[inicio] firefox.exe | Meus cursos - Moodle - Mozilla Firefox
+link:Geografia > geografia
+link:História > historia
+link:Matemática
+texto:Último acesso em 26 de dezembro
+[geografia] firefox.exe | Geografia - Moodle - Mozilla Firefox
+link:Meus cursos > inicio
+link:Trabalho sobre rios > rios
+[rios] firefox.exe | Trabalho sobre rios - Moodle - Mozilla Firefox
+link:Meus cursos > inicio
+texto:Data de entrega: 11 de janeiro
+[historia] firefox.exe | História - Moodle - Mozilla Firefox
+link:Meus cursos > inicio
+link:Leitura da semana
+link:Trabalho: Revolta dos Malês > trabalho
+[trabalho] firefox.exe | Trabalho: Revolta dos Malês - Moodle - Mozilla Firefox
+link:História > historia
+texto:Aberto em: 20 de dezembro
+texto:Data de entrega: 18 de janeiro
+texto:Status: nenhum envio
+botão:Adicionar envio
+= nessa busca de passagem, qual companhia tá com o voo mais barato pra Recife? | /(?i)andorinha/
+[inicio] brave.exe | Campinas para Recife - Kayak - Brave
+botão:Recomendados:selecionado
+botão:Mais barato > barato
+botão:Mais rápido > rapido
+item:Costa Azul, direto, R$ 684
+item:Vento Sul, 1 parada, R$ 597
+botão:Mostrar mais resultados > mais
+[rapido] brave.exe | Campinas para Recife - Kayak - Brave
+botão:Mais barato > barato
+botão:Mais rápido:selecionado
+item:Costa Azul, direto, 3 h 05, R$ 684
+item:Vento Sul, 1 parada, 5 h 40, R$ 597
+[mais] brave.exe | Campinas para Recife - Kayak - Brave
+botão:Mais barato > barato
+item:Costa Azul, direto, R$ 684
+item:Vento Sul, 1 parada, R$ 597
+item:Andorinha, 2 paradas, R$ 512
+[barato] brave.exe | Campinas para Recife - Kayak - Brave
+botão:Recomendados > inicio
+botão:Mais barato:selecionado
+item:Andorinha, 2 paradas, 9 h 10, R$ 512
+item:Vento Sul, 1 parada, 5 h 40, R$ 597
+item:Costa Azul, direto, 3 h 05, R$ 684
+= quando foi que instalou a última atualização do windows aqui? | /(?i)\b9 de dez|\b0?9\/12\b|\bdia 9\b/
+[inicio] SystemSettings.exe | Configurações
+item:Sistema:selecionado
+item:Windows Update > update
+item:Aplicativos
+[update] SystemSettings.exe | Configurações
+texto:Você está atualizado
+texto:Última verificação: hoje, 08:12
+botão:Verificar se há atualizações > verificou
+item:Pausar atualizações
+item:Histórico de atualizações > historico
+item:Opções avançadas
+[verificou] SystemSettings.exe | Configurações
+texto:Você está atualizado
+texto:Última verificação: agora
+item:Histórico de atualizações > historico
+[historico] SystemSettings.exe | Configurações
+texto:Atualizações de qualidade
+texto:Atualização cumulativa, instalada em 9 de dezembro
+texto:Atualização cumulativa, instalada em 12 de novembro
+texto:Atualização do .NET, instalada em 14 de outubro
+botão:Voltar > update
+= em que cidade tá a minha encomenda agora? o site dos correios tá aberto | /(?i)sorocaba/
+[inicio] msedge.exe | Rastreamento - Correios
+campo:Código do objeto = QB482913775BR
+botão:Consultar > resumo
+link:Precisa de ajuda?
+[resumo] msedge.exe | Rastreamento - Correios
+texto:Objeto em trânsito
+texto:Postado em Curitiba
+texto:Destino: Campinas
+link:Ver todas as movimentações > detalhes
+botão:Nova consulta > inicio
+[detalhes] msedge.exe | Rastreamento - Correios
+texto:26 de dezembro, chegou à unidade de Sorocaba
+texto:24 de dezembro, saiu de Curitiba
+texto:23 de dezembro, objeto postado
+botão:Voltar > resumo
+= qual a chance de chover sábado? | /(?<!\d)80\s*(%|por cento)|oitenta por cento/
+[inicio] Microsoft.Msn.Weather.exe | Clima - Campinas
+texto:Hoje, domingo: 29°, chuva 20%
+item:Segunda, 30°
+item:Sexta, 27° > sexta
+item:Sábado, 24° > sabado
+botão:Mapas
+[sexta] Microsoft.Msn.Weather.exe | Clima - Campinas
+item:Sexta, 27°:selecionado
+texto:Chance de chuva: 35%
+item:Sábado, 24° > sabado
+[sabado] Microsoft.Msn.Weather.exe | Clima - Campinas
+item:Sexta, 27° > sexta
+item:Sábado, 24°:selecionado
+texto:Chance de chuva: 80%
+texto:Vento: 14 km/h
+texto:Umidade: 72%
