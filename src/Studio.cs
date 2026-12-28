@@ -87,7 +87,7 @@ namespace BoxBox
                     if (p.ExitCode == 0 && File.Exists(to)) Learn(pace, t.Elapsed.TotalSeconds); else if (pace + 1 < Paces.Length && !stop()) continue; else { string says; lock (last) says = string.Join("\n", last.ToArray()); return new KeyValuePair<Bitmap, string>(null, Motor.Tight(says) ? Lang.T("Faltou memória na placa para criar a imagem.") : Lang.T("O motor de desenho fechou sem criar a imagem (código ") + p.ExitCode + ")."); }
                 }
                 finally { try { if (!p.HasExited) p.Kill(); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } Trail.Set("ia", ""); }
-                using (Bitmap b = new Bitmap(to)) return new KeyValuePair<Bitmap, string>(new Bitmap(b), null);
+                try { File.Copy(to, Path.Combine(Folder, "ultima.png"), true); } catch (IOException) { } catch (UnauthorizedAccessException) { } using (Bitmap b = new Bitmap(to)) return new KeyValuePair<Bitmap, string>(new Bitmap(b), null);
               }
             }
             catch (System.ComponentModel.Win32Exception e) { return new KeyValuePair<Bitmap, string>(null, Lang.T("O Windows ou o antivírus não deixou abrir o motor (") + e.Message + ")."); } catch (IOException e) { return new KeyValuePair<Bitmap, string>(null, e.Message); } catch (ArgumentException) { return new KeyValuePair<Bitmap, string>(null, Lang.T("A imagem veio com defeito.")); }
