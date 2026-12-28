@@ -22,6 +22,9 @@ namespace BoxBox
         {
             Diary d = part || a.Read == null ? null : a.Read(); Deed w = d == null ? null : Deed.Current(d, a.Now); return w == null || string.IsNullOrEmpty(request) || Reflex.Acts(request) || Apps.Named(request).Count > 0 || !Deed.Corrects(request) ? task : Deed.Mend(w.Request, w.Said, request);
         }
+        internal static Func<string, bool> Hand = Reach.Ask; // who receives it. Replaced by the tests
+        /// The request itself, handed to the agent as it was written. null when it may not go: a question, somebody else's words were read, or nobody is there.
+        internal string Go() { if (part || a.Alone || closed || outside || !a.Config.Has("agent") || string.IsNullOrEmpty(request) || request.TrimEnd().EndsWith("?") || Reach.Busy) return null; acted = true; return Hand(Whole(request)) ? Lang.T("Fazendo. Para interromper, use o botão Parar na tela.") : null; }
         /// Everything the tools brought, for whoever checks the work.
         public string Read { get { lock (read) return read.ToString(); } }
         /// A piece cannot be cut again, nor leave work for later.

@@ -49,10 +49,15 @@ namespace BoxBox
         }
 
         const string Deeds = "anot|marqu|agend|guard|salv|cri|registr|adicion|coloqu|cancel|apagu|deslig|lig|mud|ajust|configur|program|ativ|desativ|envi|mand|abr|instal|remov|atualiz|alter|troqu";
+        /// "Está abrindo o Paint": the answer tells of something going on in the screen, as if it were being done.
+        internal static bool Underway(string said)
+        {
+            const string moves = "abr|procur|desenh|pint|clic|busc|entr|fech|digit|escrev|acess|execut|naveg|pesquis|inici|baix|instal|toc|reproduz"; string t = " " + string.Join(" ", Talk.Words(said ?? "").ToArray()) + " "; return Regex.IsMatch(t, "^ (?:ok |okay |certo |claro |beleza |pronto |entendi |agora )*(?:eu )?(?:ja )?(?:estou|to|tou|esta|estamos) (?:" + moves + ")(?:ando|endo|indo) ") || Regex.IsMatch(t, "^ (?:ok |okay |certo |claro |beleza |entendi |agora )*(?:eu )?(?:ja )?(?:vou|irei) (?:" + moves + ")(?:ar|er|ir) ");
+        }
         /// The answer says that something was done, or promises to do it later.
         internal static bool Claims(string said)
         {
-            string t = " " + string.Join(" ", Talk.Words(said ?? "").ToArray()) + " "; t = Regex.Replace(t, " (?:nao|nunca|nem) (?:foi |esta |te |eu |ainda |consegui |vou )*[a-z]+", " "); return Regex.IsMatch(t, " (?:" + Deeds + ")(?:ei|i) ") || Regex.IsMatch(t, " (?:estou|to|ja estou) (?:" + Deeds + ")(?:ando|indo|endo) ") || Regex.IsMatch(t, " (?:vou|irei) (?:te |lhe |voce )?(?:lembrar|avisar|acordar|anotar|marcar|agendar|guardar|salvar|criar|registrar|configurar|programar|enviar|mandar|monitorar|verificar|ajustar|mudar|ligar|desligar)") || Regex.IsMatch(t, " (?:te (?:lembro|aviso|acordo)|(?:te )?(?:lembrarei|avisarei|acordarei|notificarei)|pode deixar|anotado|(?:foi|esta|ficou) (?:marcado|anotado|agendado|salvo|criado|registrado|configurado|definido)|lembrete (?:criado|marcado|definido|agendado|anotado|salvo)|me lembre|feito) ");
+            string t = " " + string.Join(" ", Talk.Words(said ?? "").ToArray()) + " "; t = Regex.Replace(t, " (?:nao|nunca|nem) (?:foi |esta |te |eu |ainda |consegui |vou )*[a-z]+", " "); return Underway(said) || Regex.IsMatch(t, " (?:" + Deeds + ")(?:ei|i) ") || Regex.IsMatch(t, " (?:estou|to|ja estou) (?:" + Deeds + ")(?:ando|indo|endo) ") || Regex.IsMatch(t, " (?:vou|irei) (?:te |lhe |voce )?(?:lembrar|avisar|acordar|anotar|marcar|agendar|guardar|salvar|criar|registrar|configurar|programar|enviar|mandar|monitorar|verificar|ajustar|mudar|ligar|desligar)") || Regex.IsMatch(t, " (?:te (?:lembro|aviso|acordo)|(?:te )?(?:lembrarei|avisarei|acordarei|notificarei)|pode deixar|anotado|(?:foi|esta|ficou) (?:marcado|anotado|agendado|salvo|criado|registrado|configurado|definido)|lembrete (?:criado|marcado|definido|agendado|anotado|salvo)|me lembre|feito) ");
         }
         /// A text to be written may say "eu mandei" without being about the assistant.
         internal static bool Writing(string asked) { return Regex.IsMatch(Talk.Plain(asked ?? ""), @"\b(?:escrev\w*|texto|mensagem|email|e-mail|carta|traduz\w*|resum\w*|historia|poema|legenda|roteiro|redacao|frase|post|responde pra|resposta p)\b"); }

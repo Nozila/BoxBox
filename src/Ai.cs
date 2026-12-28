@@ -268,7 +268,7 @@ namespace BoxBox
                     }
                     if (!kit.Acted && Brain.Claims(t) && !Brain.Writing(asked)) // it says it did something and nothing was done
                     {
-                        if (told || round >= rounds - 1) return Brain.Nothing; told = true; input.Add(Map("type", "user_input", "content", "Você não chamou nenhuma ferramenta, então nada disso aconteceu. Chame agora a ferramenta certa, com os dados do meu pedido. Se nenhuma servir, diga em uma frase que não consegue fazer isso, sem prometer nada.")); continue;
+                        if (Brain.Underway(t) && Array.Exists(kit.Tools, delegate(object x) { return Get(x, "name") as string == "usar_computador"; })) { string go = kit.Go(); if (go != null) return go; } /* it tells of work on the screen that nobody began: then it begins, with the words of the person */ if (told || round >= rounds - 1) return Brain.Nothing; told = true; input.Add(Map("type", "user_input", "content", "Você não chamou nenhuma ferramenta, então nada disso aconteceu. Chame agora a ferramenta certa, com os dados do meu pedido. Se nenhuma servir, diga em uma frase que não consegue fazer isso, sem prometer nada.")); continue;
                     }
                     return Trim(t, words); }
                 if (step != null) step(Kit.Label(Get(calls[0], "name") as string)); string[] got = new string[calls.Count]; string[] stop = new string[calls.Count]; for (int i = 0; i < calls.Count; i++) stop[i] = kit.Loop(Get(calls[i], "name") as string, Get(calls[i], "arguments") as Dictionary<string, object>);
