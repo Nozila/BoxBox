@@ -47,7 +47,7 @@ namespace BoxBox
         {
             string[] w = (text ?? "").Split(new char[] { ' ', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries); for (int i = 0; i < w.Length; i++)
             {
-                string k = Key(w[i]); int used = Is(k) ? 1 : i + 1 < w.Length && k.Length > 0 && k.Length <= 4 && Is(k + Key(w[i + 1])) ? 2 : 0; if (used == 0 && target == "boxbox" && i <= 1 && (k == "box" || k == "boxe") && ",!".IndexOf(w[i][w[i].Length - 1]) >= 0 && (i == 0 || Talk.In(Key(w[0]), "ei oi ok ola"))) used = 1; /* who writes down what was said sometimes drops the repeated word */ if (used == 0 && target == "boxbox" && i == 0 && w.Length > 2 && Talk.In(k, "vox vos vock vocs voks box boxe bocs boks bos boss") && Reflex.Acts(string.Join(" ", w, 1, w.Length - 1))) used = 1; /* with noise only half of the name is left, but what follows is an order */ if (used == 0) continue; int next = i + used;
+                string k = Key(w[i]); int used = Is(k) ? 1 : i + 1 < w.Length && k.Length > 0 && k.Length <= 4 && Is(k + Key(w[i + 1])) ? 2 : 0; if (used == 0 && target == "boxbox" && i <= 1 && (k == "box" || k == "boxe") && ",!".IndexOf(w[i][w[i].Length - 1]) >= 0 && (i == 0 || Talk.In(Key(w[0]), "ei oi ok ola"))) used = 1; /* who writes down what was said sometimes drops the repeated word */ if (used == 0 && target == "boxbox" && i == 0 && w.Length > 2 && Talk.In(k, "vox vos vo voc vock vocs voks box boxe bocs boks bos boss") && Reflex.Acts(string.Join(" ", w, 1, w.Length - 1))) used = 1; /* with noise only half of the name is left, but what follows is an order */ if (used == 0) continue; int next = i + used;
                 return string.Join(" ", w, next, w.Length - next).Trim(' ', ',', '.', ':', '!', ';');
             }
             return null;

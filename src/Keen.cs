@@ -13,7 +13,7 @@ namespace BoxBox
     internal sealed class Keen : IDisposable
     {
         // ---- the pieces
-        internal const string Id = "atento"; const string From = "https://huggingface.co/csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-160ms-int8-2026-06-11/resolve/b3a4dbde84fba1a13cb4270e6730b525ac6a2db6/";
+        internal const string Id = "atento"; const string From = "https://huggingface.co/csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-320ms-int8-2026-06-11/resolve/424ce58898995b713f84341f2e1492f9207a26aa/";
         internal static Parcel Engine { get { return Parcel.Make("atento-motor", "https://api.nuget.org/v3-flatcontainer/org.k2fsa.sherpa.onnx.runtime.win-x64/2.0.4/org.k2fsa.sherpa.onnx.runtime.win-x64.2.0.4.nupkg", 9050858, "0be6ec94ff038281433a58a7f88d28f44efd33f6b2e7d72d2200e02df3f7d40d", Native + "sherpa-onnx-c-api.dll"); } }
         const string Native = @"runtimes\win-x64\native\";
         /// name, address, size and fingerprint
@@ -22,7 +22,7 @@ namespace BoxBox
             new string[] { "tokens.txt", From + "tokens.txt", "131440", "729cc103155bafa785f9cd45746cd41cabe97eab7182fc04d594129587958f8a" },
             new string[] { "joiner.int8.onnx", From + "joiner.int8.onnx", "9504438", "4101c7c679a0bc30483794b27a059e34e79232aa2068d78d51231a22c8b0d7ce" },
             new string[] { "decoder.int8.onnx", From + "decoder.int8.onnx", "14978075", "19f9c98fc6d0a2c33a65a43b36fdb2e914c26c0aa9764be3aebc502a1e982fb0" },
-            new string[] { "encoder.int8.onnx", From + "encoder.int8.onnx", "657601518", "e1b39e5e16bef578a54ed2fba5f031438e000cc36c3ea2ca49d55699d5baebd4" } };
+            new string[] { "encoder.int8.onnx", From + "encoder.int8.onnx", "657601518", "f79c3fcc149f268b54b7d5754bdc2ba5c47c16b1fc70d15728a56f6efbf60ca5" } };
         internal static string Folder { get { return Path.Combine(Parcel.Home, Id); } }
         internal static long Bytes { get { long n = Engine.Bytes; foreach (string[] f in Files) n += long.Parse(f[2]); return n; } }
         /// Every file only gets its name after it was checked, so being there with the right size is enough.

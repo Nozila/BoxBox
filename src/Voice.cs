@@ -100,16 +100,16 @@ namespace BoxBox
         /// One tenth of a second of sound. Silence is thrown away without being examined, which is what keeps this light.
         public void Feed(short[] b)
         {
-            gate.Clean(b); if (!bad && Deep(b)) return; double loud = Gate.Loud(b); gate.Hear(loud); Level = Math.Min(1, Math.Max(0, loud - gate.Noise * 1.3) / 6000); if (gate.Noisy) { Through(b); return; } bool voice = loud > Math.Max(110, floor * 2.2); if (loud < floor) floor = Math.Max(20, loud); else floor += (loud - floor) * (talking ? .003 : .05);
+            short[] raw = bad ? null : (short[])b.Clone(); gate.Clean(b); if (!bad && Deep(b, raw)) return; double loud = Gate.Loud(b); gate.Hear(loud); Level = Math.Min(1, Math.Max(0, loud - gate.Noise * 1.3) / 6000); if (gate.Noisy) { Through(b); return; } bool voice = loud > Math.Max(110, floor * 2.2); if (loud < floor) floor = Math.Max(20, loud); else floor += (loud - floor) * (talking ? .003 : .05);
             if (!talking) { if (!voice) { before.Enqueue((short[])b.Clone()); if (before.Count > 4) before.Dequeue(); return; } talking = true; still = long_ = 0; while (before.Count > 0) { short[] old = before.Dequeue(); vosk_recognizer_accept_waveform_s(rec, old, old.Length); } }
             still = voice ? 0 : still + 1; long_++; bool end = vosk_recognizer_accept_waveform_s(rec, b, b.Length) == 1; int need = still < 2 || Enough == null ? 7 : Enough(last); if (still >= need || long_ >= 120) { string rest = Json(vosk_recognizer_final_result(rec), "text"); if (still >= need) talking = false; long_ = 0; last = ""; Done(rest); return; } if (end) { long_ = 0; last = ""; Done(Json(vosk_recognizer_result(rec), "text")); return; }
             if (Partial != null && still < 3) { string t = Json(vosk_recognizer_partial_result(rec), "partial"); if (t != last) { last = t; Partial(t); } }
         }
         /// The better ear takes the sound. false: it is resting, still opening or not here, and the small one goes on.
-        bool Deep(short[] b)
+        bool Deep(short[] b, short[] raw) // raw: the sound as it came; this model was taught with it and hears worse through the filter
         {
             if (Light != null && Light()) { if (keen != null) Rest(); return false; } if (keen == null) { if (opening) return false; opening = true; if (!Apart) Open(); else { Thread t = new Thread(Open); t.IsBackground = true; t.Start(); return false; } } Keen k = keen; if (k == null) return false;
-            if (talking) { last = ""; talking = false; vosk_recognizer_final_result(rec); } double loud = Gate.Loud(b); gate.Hear(loud); Level = Math.Min(1, Math.Max(0, loud - gate.Noise * 1.3) / 6000); if (!Apart) { k.Feed(b); return true; } if (line.Count < 600) line.Add((short[])b.Clone()); return true;
+            if (talking) { last = ""; talking = false; vosk_recognizer_final_result(rec); } double loud = Gate.Loud(b); gate.Hear(loud); Level = Math.Min(1, Math.Max(0, loud - gate.Noise * 1.3) / 6000); if (!Apart) { k.Feed(raw); return true; } if (line.Count < 600) line.Add(raw); return true;
         }
         void Open()
         {
