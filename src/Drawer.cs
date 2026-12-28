@@ -27,7 +27,7 @@ namespace BoxBox
         static readonly string[][] Names = { new string[] { "downloads", "Downloads", "download downloads transferencias baixados" }, new string[] { "desktop", Lang.T("Área de trabalho"), "desktop area" }, new string[] { "documents", Lang.T("Documentos"), "documentos documento" }, new string[] { "pictures", Lang.T("Imagens"), "imagens fotos" }, new string[] { "videos", Lang.T("Vídeos"), "videos" }, new string[] { "music", Lang.T("Músicas"), "musicas musica" } };
         public static string Where(string id) { switch (id) { case "downloads": return Downloads; case "desktop": return Known(Environment.SpecialFolder.DesktopDirectory, "Desktop"); case "documents": return Known(Environment.SpecialFolder.MyDocuments, "Documents"); case "pictures": return Known(Environment.SpecialFolder.MyPictures, "Pictures"); case "videos": return Known(Environment.SpecialFolder.MyVideos, "Videos"); case "music": return Known(Environment.SpecialFolder.MyMusic, "Music"); } return null; }
         static string Label(string id) { return Array.Find(Names, delegate(string[] n) { return n[0] == id; })[1]; }
-        static string Which(string all) { foreach (string[] n in Names) foreach (string w in n[2].Split(' ')) if (all.Contains(" " + w + " ")) return n[0]; return null; }
+        internal static string Which(string all) { foreach (string[] n in Names) foreach (string w in n[2].Split(' ')) if (all.Contains(" " + w + " ")) return n[0]; return null; }
 
         static readonly string[][] Kinds = { new string[] { Lang.T("Imagens"), "jpg jpeg png gif webp bmp heic svg tif tiff ico raw psd" }, new string[] { Lang.T("Vídeos"), "mp4 mkv mov avi webm wmv m4v" }, new string[] { Lang.T("Músicas"), "mp3 wav flac ogg m4a aac wma opus" }, new string[] { Lang.T("Documentos"), "pdf doc docx odt txt md rtf ppt pptx odp epub" }, new string[] { Lang.T("Planilhas"), "xls xlsx ods csv" }, new string[] { Lang.T("Compactados"), "zip rar 7z tar gz iso" }, new string[] { Lang.T("Instaladores"), "exe msi msix appx" } };
         internal static string Kind(string file) { string e = Path.GetExtension(file).TrimStart('.').ToLowerInvariant(); foreach (string[] k in Kinds) if (Talk.In(e, k[1])) return k[0]; return Lang.T("Outros"); }
@@ -44,10 +44,10 @@ namespace BoxBox
             return m;
         }
         static string Sum(Moved m) { Dictionary<string, int> n = new Dictionary<string, int>(); foreach (string[] f in m.Files) { string g = Path.GetFileName(Path.GetDirectoryName(f[1])); int c; n.TryGetValue(g, out c); n[g] = c + 1; } List<string> k = new List<string>(n.Keys); k.Sort(delegate(string a, string b) { return n[b].CompareTo(n[a]); }); List<string> l = new List<string>(); foreach (string s in k) if (l.Count < 6) l.Add(s + " " + n[s]); return string.Join(", ", l.ToArray()) + (k.Count > 6 ? Lang.T(" e mais ") + (k.Count - 6) + Lang.T(" pastas") : ""); }
-        static string Files(int n) { return n == 1 ? Lang.T("1 arquivo") : n + Lang.T(" arquivos"); }
+        internal static string Files(int n) { return n == 1 ? Lang.T("1 arquivo") : n + Lang.T(" arquivos"); }
 
         public static List<Moved> Load() { lock (gate) { try { string f = Folder == null ? null : Path.Combine(Folder, Name); List<Moved> l = f == null || !File.Exists(f) ? null : new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<List<Moved>>(File.ReadAllText(f)); if (l != null) { l.RemoveAll(delegate(Moved m) { return m == null || m.Files == null || m.Made == null; }); return l; } } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new List<Moved>(); } }
-        static bool Save(List<Moved> l) { lock (gate) { while (l.Count > 20) l.RemoveAt(0); return Folder != null && Store.Write(Path.Combine(Folder, Name), new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(l)); } }
+        internal static bool Save(List<Moved> l) { lock (gate) { while (l.Count > 20) l.RemoveAt(0); return Folder != null && Store.Write(Path.Combine(Folder, Name), new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(l)); } }
 
         /// Moves. The list of where everything was goes to the disk before the first file does, so that even a power cut can be undone.
         public static string Do(string id, bool month, DateTime now)

@@ -242,7 +242,7 @@ namespace BoxBox
         }
         void Answer(Courier c, string text, List<string> with, string topic = null)
         {
-            Wish ask = near().Read().Wish; if (!Phones.Box.Now.Act && (Term.Typed(text) != null || ask != null && ask.Plug == Term.Id && Regex.IsMatch(Talk.Plain(text), "^(?:sim|pode|faz|faca|confirmo)"))) { c.Say(new Slip { Text = Lang.T("Rodar comandos a pedido do celular está desligado. É a mesma chave de mexer na tela, em Ajustes, Conexões.") }); return; }
+            Wish ask = near().Read().Wish; if (!Phones.Box.Now.Act && (Term.Typed(text) != null || ask != null && (ask.Plug == Term.Id || ask.Plug == Shift.Id) && Regex.IsMatch(Talk.Plain(text), "^(?:sim|pode|faz|faca|confirmo)"))) { c.Say(new Slip { Text = Lang.T("Rodar comandos a pedido do celular está desligado. É a mesma chave de mexer na tela, em Ajustes, Conexões.") }); return; }
             Around a = near(); a.Now = DateTime.Now; if (with != null) a.Files = with; Reply r = null; string say; bool typing = true; Timer t = new Timer(delegate { if (typing) c.Typing(); }, null, 0, 4500); try
             {
                 a.Edit(delegate(Diary d) { string into = topic == Topic.New || topic == Topic.Home || topic == Topic.Day || topic != null && Topic.Get(d, topic) != null ? topic : null; if (into != null) d.Into = into; r = Brain.Answer(text, d, a); if (into != null) d.Into = into; d.Heard(true, Talk.Upper(text), a.Now, with); }); if (r == null) { c.Say(new Slip { Text = Lang.T("Não consegui abrir o arquivo da conversa. Tente de novo.") }); return; } say = r.Text; if (r.Act == null && r.Change != null && a.Apply != null) a.Apply(r.Change); if (r.Act == null && r.Page == null && r.Command > 0 && a.Command != null) a.Command(r.Command);

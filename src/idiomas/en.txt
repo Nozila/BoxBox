@@ -4328,3 +4328,24 @@ Tentei montar essa mudança, conferi e não ficou boa, então não mexi no desen
 Selecionando também 	Also selecting 
 Selecionando até 	Selecting up to 
 selecionei 	selected 
+Só mexo em arquivos de Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas.	I only handle files in Downloads, Desktop, Documents, Pictures, Videos and Music.
+Não achei o arquivo 	I did not find the file 
+Esse arquivo é do Windows ou está escondido. Eu não mexo.	That file belongs to Windows or is hidden. I leave it alone.
+Esse nome não serve para um arquivo.	That name does not work for a file.
+Já existe um arquivo com esse nome.	There is already a file with that name.
+\n… e mais 	\n… and 
+Posso mover para 	May I move to 
+Posso copiar para 	May I copy to 
+Posso mudar o nome para 	May I change the name to 
+Posso mandar para a Lixeira?	May I send this to the Recycle Bin?
+\nPara fazer, diga “pode fazer”.	\nTo do it, say “go ahead”.
+Mexendo nos arquivos…	Working on the files…
+Não deu certo.	It did not work.
+Não mexi em nenhum: estão em uso, mudaram de lugar ou o Windows não deixou.	I did not touch any: they are in use, they moved or Windows did not allow it.
+Movi 	I moved 
+Copiei 	I copied 
+O arquivo agora se chama 	The file is now called 
+Mandei 	I sent 
+ para a Lixeira	 to the Recycle Bin
+ ficaram de fora: em uso ou já não estavam lá.	 left out: in use or no longer there.
+ Dá para restaurar por lá.	 You can restore from there.
