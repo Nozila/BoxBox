@@ -435,6 +435,24 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
             }
             finally { Motor.Stop(); Motor.Channel = channel; Gguf.Fake = null; Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); try { Directory.Delete(dir, true); } catch (IOException) { } }
         }
+        /// By hand, part 20: questions left in a folder go to the AI of who asks for it, and the answers come back to the folder. So an idea is tried before it is written here, and the key stays encrypted by Windows.
+        static void Relay_()
+        {
+            string at = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PERGUNTAS"), keyed = Environment.GetEnvironmentVariable("BOXBOX_TESTE_CHAVE"); int most; if (!int.TryParse(Environment.GetEnvironmentVariable("BOXBOX_TESTE_LIMITE"), out most)) most = 40; if (at == null || keyed == null || !File.Exists(keyed)) { log.Add("      faltou a pasta ou a chave"); return; } string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            {
+                File.Copy(keyed, Path.Combine(dir, Ai.KeyName)); Ai.Use(dir); Thinker.Edit(delegate(Thinker t) { t.Use = "gemini"; }); int done = 0; System.Diagnostics.Stopwatch quiet = System.Diagnostics.Stopwatch.StartNew(); while (done < most && quiet.Elapsed.TotalSeconds < 180 && !File.Exists(Path.Combine(at, "fim")))
+                {
+                    string[] l = Directory.GetFiles(at, "*.json"); if (l.Length == 0) { Thread.Sleep(200); continue; } Array.Sort(l); string f = l[0], to = Path.ChangeExtension(f, ".txt"), said; System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); done++; try
+                    {
+                        Dictionary<string, object> q = Ai.Json(File.ReadAllText(f)); List<object> parts = new List<object> { Ai.Map("type", "text", "text", Ai.Str(q, "texto")) }; string pic = Ai.Str(q, "imagem"); if (pic != "") parts.Add(Ai.Map("type", "image", "mime_type", "image/jpeg", "data", Convert.ToBase64String(File.ReadAllBytes(pic)))); string how = Ai.Str(q, "nivel"); said = Ai.Said(Ai.Call(Ai.Smart, Ai.Str(q, "sistema"), parts.ToArray(), null, null, how == "" ? "low" : how, 9000, 90000));
+                    }
+                    catch (AiError e) { said = "ERRO " + e.Code + " " + e.Say; }
+                    File.Delete(f); File.WriteAllText(to + ".novo", said); File.Move(to + ".novo", to); log.Add("      " + Path.GetFileName(f) + " " + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s, " + said.Length + " letras"); quiet.Restart();
+                }
+                foreach (Used u in Bill.Now.List) log.Add("      uso: " + u.Model + " " + u.Calls);
+            }
+            finally { Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
         /// Whole conversations with a real model, one line for each thing the user says. Read by a person: nothing here can tell a good answer from a bad one.
         static void Chat_()
         {
