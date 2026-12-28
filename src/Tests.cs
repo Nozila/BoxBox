@@ -427,6 +427,15 @@ namespace BoxBox
                 b = Config.Load(file); Check("valores inválidos corrigidos", b.Effect == "wave" && b.Fps == 30 && b.For("typing").Colors.Count == 2 && b.For("typing").Speed == 0);
             }
             finally { File.Delete(file); if (File.Exists(file + ".invalido")) File.Delete(file + ".invalido"); }
+            string safe = Path.Combine(Path.GetTempPath(), "boxbox-queda-" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                Config first = new Config(); first.Fps = 8; Store.Write(safe, first.Json(), true); first.Fps = 30; Store.Write(safe, first.Json(), true);
+                Check("a versão anterior dos ajustes fica guardada", Config.Load(safe).Fps == 30 && Config.Load(safe + Store.Copy).Fps == 8);
+                File.WriteAllBytes(safe, new byte[2602]); Check("ajustes zerados por uma queda voltam da cópia", !Store.Whole(safe) && Config.Load(safe).Fps == 8);
+                Store.Write(safe, first.Json(), true); Check("arquivo zerado não toma o lugar da cópia boa", Config.Load(safe).Fps == 30 && Store.Whole(safe + Store.Copy) && Config.Load(safe + Store.Copy).Fps == 8);
+            }
+            finally { foreach (string end in new string[] { "", ".invalido", ".novo", Store.Copy }) if (File.Exists(safe + end)) File.Delete(safe + end); }
 
             Fake fake = new Fake(); Config k = new Config(); k.Effect = "static"; k.Fps = 30; k.Repair(); Engine n = new Engine(fake, new Sensors(), k); double idle = 0; n.Idle = delegate { return idle; }; n.Start(); Thread.Sleep(1200);
             Check("cor fixa não repete envios (" + fake.Calls + ")", fake.Calls <= 14);

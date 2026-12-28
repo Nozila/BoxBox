@@ -22,7 +22,7 @@ namespace BoxBox
     {
         const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run", Listed = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BoxBox"; public const string Name = "Box Box"; internal static string Root = ""; // Root: another place of the registry, for the tests
         public static string Self { get { return Assembly.GetExecutingAssembly().Location; } } public static string Number(string file) { try { Version v; return System.Version.TryParse(FileVersionInfo.GetVersionInfo(file).FileVersion ?? "", out v) ? v.ToString(v.Build > 0 ? 3 : 2) : ""; } catch (IOException) { return ""; } }
-        static readonly string[] Data = { "boxbox.json", "boxbox.json.invalido", "conversa.json", "conversas-antigas.txt", "arquivos.json", "ia.json", "email.json", "chave-email.dat", "casa.json", "chave-casa.dat", "driver-visto.txt", "rotinas.json", "partidas.json", "jogos.json", "falhas.json", "mudancas.json", "uso.json", "aprendido.json", "previsao.json", "avisos.json", "consumo.json", "conexoes.dat", "canais.dat", "comandos.txt", "gratis.json", "jogadas.json", "processador-original.json", "ajustes-originais.json", "ajuste-em-uso", "erro-da-janela.txt", "erro-da-janela-visto.txt", "erro-do-agente.txt" }, DataFolders = { "historico", "testes", "copias" }, OwnFolders = { "icones", "voz", "whatsapp", "motor-ia", "modelos" };
+        static readonly string[] Data = { "boxbox.json", "boxbox.json.invalido", "boxbox.json.copia", "conversa.json", "conversas-antigas.txt", "arquivos.json", "ia.json", "email.json", "chave-email.dat", "casa.json", "chave-casa.dat", "driver-visto.txt", "rotinas.json", "partidas.json", "jogos.json", "falhas.json", "mudancas.json", "uso.json", "aprendido.json", "previsao.json", "avisos.json", "consumo.json", "conexoes.dat", "canais.dat", "comandos.txt", "gratis.json", "jogadas.json", "processador-original.json", "ajustes-originais.json", "ajuste-em-uso", "erro-da-janela.txt", "erro-da-janela-visto.txt", "erro-do-agente.txt" }, DataFolders = { "historico", "testes", "copias" }, OwnFolders = { "icones", "voz", "whatsapp", "motor-ia", "modelos" };
 
         /// Where it is, or null: what the list of installed programs says, and then where it was with the name it had before.
         public static string Found()
@@ -58,7 +58,7 @@ namespace BoxBox
                     string old = Path.Combine(folder, "versao-" + Number(exe)); Directory.CreateDirectory(old); File.Copy(exe, Path.Combine(old, "BoxBox.exe"), true); foreach (string f in Directory.GetFiles(folder, "*.json")) File.Copy(f, Path.Combine(old, Path.GetFileName(f)), true);
                 }
                 if (!string.Equals(from, exe, StringComparison.OrdinalIgnoreCase)) { File.Copy(from, exe, true); if (Print(exe) != Print(from)) return Lang.T("A cópia não ficou igual ao original. Tente de novo."); }
-                string file = Path.Combine(folder, "boxbox.json"); Config c = Config.Load(file); choose(c); c.Repair(); File.WriteAllText(file, c.Json()); return null;
+                string file = Path.Combine(folder, "boxbox.json"); Config c = Config.Load(file); choose(c); c.Repair(); if (!Store.Write(file, c.Json(), true)) return Lang.T("Não consegui gravar: ") + file; return null;
             }
             catch (UnauthorizedAccessException) { return Lang.T("O Windows ou o antivírus não deixou gravar em ") + folder + "."; } catch (IOException e) { return Lang.T("Não consegui gravar: ") + e.Message; }
         }

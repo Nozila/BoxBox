@@ -220,9 +220,7 @@ namespace BoxBox
         void Use() { Config c = config.Working(); Dress(); Keys_(); Extras_(c); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); monitor.Apply(c); save.Stop(); save.Start(); }
         void Save()
         {
-            try { File.WriteAllText(file, config.Json()); }
-            catch (IOException e) { Tell(Lang.T("Não consegui salvar as preferências: ") + e.Message); }
-            catch (UnauthorizedAccessException e) { Tell(Lang.T("Não consegui salvar as preferências: ") + e.Message); }
+            if (!Store.Write(file, config.Json(), true)) Tell(Lang.T("Não consegui salvar as preferências. Veja se o disco está cheio ou se a pasta do Box Box está protegida."));
         }
         readonly System.Windows.Forms.Timer bell = new System.Windows.Forms.Timer(); volatile string ringing; DateTime quiet; readonly HashSet<string> rung = new HashSet<string>(); // ringing: what is being shown over the game
         /// Says what has come due and sleeps until the next one. With nothing marked, it does not wake at all.

@@ -357,8 +357,8 @@ namespace BoxBox
 
         public static Config Load(string file)
         {
-            try { if (File.Exists(file)) return Parse(File.ReadAllText(file)); }
-            catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } }
+            try { if (File.Exists(file)) { if (!Store.Whole(file)) throw new InvalidDataException(); return Parse(File.ReadAllText(file)); } }
+            catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } try { if (Store.Whole(file + Store.Copy)) return Parse(File.ReadAllText(file + Store.Copy)); } catch (Exception) { } /* the settings of a moment before are better than none */ }
             Config c = Parse(""); c.Language = "auto"; return c;
         }
         public static Config Parse(string json) { Config c = new JavaScriptSerializer().Deserialize<Config>(json) ?? new Config(); c.Repair(); return c; }

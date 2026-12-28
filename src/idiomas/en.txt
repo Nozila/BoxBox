@@ -2200,7 +2200,7 @@ Não consegui ler os registros agora. Tente de novo em instantes.	I could not re
 Não consegui montar esse aviso. Descreva de outro jeito.	I could not build this alert. Describe it another way.
 Não consegui perguntar ao Windows o que está tocando.	I could not ask Windows what is playing.
 Não consegui salvar a partida.	I could not save the session.
-Não consegui salvar as preferências: 	I could not save the preferences: 
+Não consegui salvar as preferências. Veja se o disco está cheio ou se a pasta do Box Box está protegida.	I could not save the preferences. Check whether the disk is full or the Box Box folder is protected.
 Não consegui salvar o teste.	I could not save the test.
 Não consegui separar os ingredientes do preparo. Escreva "Ingredientes" e "Modo de preparo" antes de cada parte.	I couldn't tell the ingredients from the steps. Write "Ingredientes" and "Modo de preparo" before each part.
 Não consegui trazer a janela para a frente.	I could not bring the window to the front.

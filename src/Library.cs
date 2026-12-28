@@ -239,9 +239,12 @@ namespace BoxBox
         public static string Stamp(DateTime t) { return t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture); }
         public static DateTime Time(string s) { DateTime t; return DateTime.TryParseExact(s, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : DateTime.MinValue; }
         /// Written beside and then swapped, so that a crash in the middle never leaves half a file.
-        public static bool Write(string file, string text)
+        public static bool Write(string file, string text) { return Write(file, text, false); }
+        /// The version before the last one, for what cannot be made again. Only what is still whole gets there: after a crash Windows can give back a file of the right size with nothing but zeros inside.
+        public const string Copy = ".copia"; public static bool Whole(string file) { try { using (StreamReader r = new StreamReader(file)) { int c; while ((c = r.Read()) >= 0) if (c != 0xFEFF && !char.IsWhiteSpace((char)c)) return c == '{' || c == '['; } } catch (IOException) { } catch (UnauthorizedAccessException) { } return false; }
+        public static bool Write(string file, string text, bool keep)
         {
-            try { string next = file + ".novo"; using (FileStream f = new FileStream(next, FileMode.Create)) { byte[] b = Encoding.UTF8.GetBytes(text); f.Write(b, 0, b.Length); f.Flush(true); } for (int i = 0; ; i++) try { if (File.Exists(file)) File.Replace(next, file, null); else File.Move(next, file); return true; } catch (IOException) { if (i == 20 || !File.Exists(next)) throw; System.Threading.Thread.Sleep(15); } /* somebody is reading it at this very moment: what was going to be kept is not thrown away for that */ }
+            try { string next = file + ".novo"; using (FileStream f = new FileStream(next, FileMode.Create)) { byte[] b = Encoding.UTF8.GetBytes(text); f.Write(b, 0, b.Length); f.Flush(true); } for (int i = 0; ; i++) try { if (File.Exists(file)) File.Replace(next, file, keep && Whole(file) ? file + Copy : null); else File.Move(next, file); return true; } catch (IOException) { if (i == 20 || !File.Exists(next)) throw; System.Threading.Thread.Sleep(15); } /* somebody is reading it at this very moment: what was going to be kept is not thrown away for that */ }
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
     }
