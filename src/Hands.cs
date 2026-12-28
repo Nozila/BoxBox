@@ -57,14 +57,16 @@ namespace BoxBox
         static IntPtr Root(IntPtr h) { IntPtr r = GetAncestor(h, 2); return r == IntPtr.Zero ? h : r; }
 
         // ---- looking
-        static readonly Dictionary<int, string> kinds = new Dictionary<int, string> { { 50000, "botão" }, { 50031, "botão" }, { 50004, "campo" }, { 50030, "página" }, { 50005, "link" }, { 50002, "caixa" }, { 50013, "opção" }, { 50003, "lista" }, { 50007, "item" }, { 50029, "item" }, { 50024, "item" }, { 50011, "menu" }, { 50019, "aba" }, { 50015, "controle" }, { 50020, "texto" } };
+        static readonly Dictionary<int, string> kinds = new Dictionary<int, string> { { 50000, "botão" }, { 50031, "botão" }, { 50004, "campo" }, { 50030, "página" }, { 50005, "link" }, { 50002, "caixa" }, { 50013, "opção" }, { 50003, "lista" }, { 50007, "item" }, { 50029, "item" }, { 50024, "item" }, { 50011, "menu" }, { 50019, "aba" }, { 50015, "controle" }, { 50020, "texto" }, { 50026, "área" }, { 50025, "área" } };
+        /// Also looks for the empty places of a program, where one draws. Only when that is what was asked: in a page it would be hundreds of them. Halt: the user pressed Parar.
+        public bool Areas; internal Func<bool> Halt = delegate { return false; }; IUIAutomationCondition wider;
         // Windows' own numbers for what is asked about each thing, and for the ways of using it.
         const int Named = 30005, Kind = 30003, Place = 30001, Password = 30019, Enabled = 30010, Offscreen = 30022, Help = 30013, Content = 30045, Fixed = 30046, Toggled = 30086, Selected = 30079, Expanded = 30070, Invoke_ = 10000, Value_ = 10002, Expand_ = 10005, Select_ = 10010, Toggle_ = 10015, Scroll_ = 10017;
         int looks; IUIAutomation ui; IUIAutomationCondition wanted; IUIAutomationCacheRequest ask;
         /// The interface Windows offers to screen readers, used without the .NET layer over it, which is three times slower.
         void Begin()
         {
-            if (ui != null) return; IUIAutomation u = (IUIAutomation)Activator.CreateInstance(System.Type.GetTypeFromCLSID(new Guid("ff48dba4-60ef-4201-aa87-54103eef594e"))); List<IUIAutomationCondition> l = new List<IUIAutomationCondition>(); foreach (int k in kinds.Keys) l.Add(u.CreatePropertyCondition(Kind, k)); wanted = u.CreateAndCondition(u.ControlViewCondition, u.CreateOrConditionFromArray(l.ToArray())); IUIAutomationCacheRequest q = u.CreateCacheRequest();
+            if (ui != null) return; IUIAutomation u = (IUIAutomation)Activator.CreateInstance(System.Type.GetTypeFromCLSID(new Guid("ff48dba4-60ef-4201-aa87-54103eef594e"))); List<IUIAutomationCondition> l = new List<IUIAutomationCondition>(); foreach (int k in kinds.Keys) if (kinds[k] != "área") l.Add(u.CreatePropertyCondition(Kind, k)); List<IUIAutomationCondition> more = new List<IUIAutomationCondition>(l); more.Add(u.CreatePropertyCondition(Kind, 50026)); more.Add(u.CreatePropertyCondition(Kind, 50025)); wider = u.CreateAndCondition(u.ControlViewCondition, u.CreateOrConditionFromArray(more.ToArray())); wanted = u.CreateAndCondition(u.ControlViewCondition, u.CreateOrConditionFromArray(l.ToArray())); IUIAutomationCacheRequest q = u.CreateCacheRequest();
             foreach (int p in new int[] { Named, Kind, Place, Password, Enabled, Offscreen, Help, Content, Fixed, Toggled, Selected, Expanded }) q.AddProperty(p); foreach (int p in new int[] { Invoke_, Value_, Expand_, Select_, Toggle_, Scroll_ }) q.AddPattern(p); ask = q; ui = u;
         }
         /// The way of using a thing, or null when it does not have it.
@@ -110,7 +112,7 @@ namespace BoxBox
             target = w.H; app = s.App = w.App; s.Title = w.Title; s.Window = w.H; Box b; if (GetWindowRect(w.H, out b)) { s.Left = b.L; s.Top = b.T; s.Width = b.R - b.L; s.Height = b.B - b.T; Uncover(s); } int g = game == null ? 0 : game(); if (g != 0 && w.Id == g) { s.Shut = Lang.T("Tem um jogo na frente. Em jogo eu só repito o que você me ensinar nele."); s.Title = ""; return s; }
             s.Shut = Guard.Shut(w.App, w.Title, null, never); if (s.Shut != null) { s.Title = ""; return s; } foreach (Win x in all) if (x.H != w.H && s.Others.Count < 8 && Guard.Shut(x.App, x.Title, null, never) == null && x.Id != g) s.Others.Add(Spot.Short(x.Title, 60));
             List<IntPtr> roots = new List<IntPtr> { w.H }; EnumWindows(delegate(IntPtr h, IntPtr l) { int id; if (h == w.H || !IsWindowVisible(h) || roots.Count > 3) return true; GetWindowThreadProcessId(h, out id); Box q; if (id == w.Id && GetWindowRect(h, out q) && q.R - q.L > 30 && q.B - q.T > 20 && Title(h) == "") roots.Insert(1, h); return true; }, IntPtr.Zero); // open menus are windows of their own
-            List<Spot> found = Try<List<Spot>>(delegate { Begin(); List<Spot> l = new List<Spot>(); foreach (IntPtr h in roots) { IUIAutomationElementArray a; try { a = ui.ElementFromHandle(h).FindAllBuildCache(TreeScope.TreeScope_Descendants, wanted, ask); } catch (COMException) { continue; } int many = Math.Min(4000, a.Length); for (int i = 0; i < many; i++) { Spot q = Read(a.GetElement(i)); if (q != null) l.Add(q); } } return l; }, 5000); if (found == null) return s;
+            List<Spot> found = Try<List<Spot>>(delegate { Begin(); List<Spot> l = new List<Spot>(); foreach (IntPtr h in roots) { IUIAutomationElementArray a; try { a = ui.ElementFromHandle(h).FindAllBuildCache(TreeScope.TreeScope_Descendants, Areas && !Guard.Browser(app) ? wider : wanted, ask); } catch (COMException) { continue; } int many = Math.Min(4000, a.Length); for (int i = 0; i < many; i++) { Spot q = Read(a.GetElement(i)); if (q != null) l.Add(q); } } return l; }, 5000); if (found == null) return s; Clean(found, s);
             int n = 0; string last = null; foreach (Spot p in found)
             {
                 if (p.Kind == "texto" && s.Texts.Count < 1500 && !string.IsNullOrEmpty(p.Name)) s.Texts.Add(p.Name.Replace('\n', ' '));
@@ -187,6 +189,26 @@ namespace BoxBox
             }
             catch (COMException) { return null; } catch (InvalidOperationException) { return null; } catch (ArgumentException) { return null; }
         }
+        /// Of all the groups of a window, only the one that is an empty place: large, and with almost nothing to press inside.
+        internal static void Clean(List<Spot> l, Sight s)
+        {
+            List<Spot> no = l.FindAll(delegate(Spot p) { return p.Kind == "área"; }); if (no.Count == 0) return; Spot best = null; foreach (Spot p in no) { if (p.Away || (long)p.W * p.H * 6 < (long)s.Width * s.Height || p.H * 4 < s.Height) continue; int inside = 0; foreach (Spot x in l) if (x.Kind != "área" && x.Kind != "texto" && !x.Away && x.W > 1 && x.X >= p.X && x.Y >= p.Y && x.X + x.W <= p.X + p.W && x.Y + x.H <= p.Y + p.H) inside++; if (inside < 4 && (best == null || (p.Name != "") != (best.Name != "") ? best == null || p.Name != "" : (long)p.W * p.H > (long)best.W * best.H)) best = p; }
+            l.RemoveAll(delegate(Spot p) { return p.Kind == "área" && p != best; }); if (best != null && best.Name == "") best.Name = "espaço livre";
+        }
+        /// The mouse down, along the line, and up again, once for each stroke. For a drawing it then looks at whether the line is really there.
+        string Ink(Step s, Sight w)
+        {
+            if (s.Ink == null || s.Ink.Count == 0) return Lang.T("Isso eu não sei fazer."); Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); int l = int.MaxValue, t = l, r = int.MinValue, b = r; foreach (List<Point> k in s.Ink) { if (!Shows(k[0].X, k[0].Y, w) || !Shows(k[k.Count - 1].X, k[k.Count - 1].Y, w)) return Lang.T("Tem outra janela na frente."); foreach (Point p in k) { l = Math.Min(l, p.X); t = Math.Min(t, p.Y); r = Math.Max(r, p.X); b = Math.Max(b, p.Y); } } Rectangle at = Rectangle.FromLTRB(l - 24, t - 24, r + 24, b + 24); bool look = s.Verb == "desenhar"; At was; GetCursorPos(out was);
+            using (Bitmap before = look ? Grab(at) : null)
+            {
+                foreach (List<Point> k in s.Ink)
+                {
+                    if (Halt()) break; SetCursorPos(k[0].X, k[0].Y); Send(new Input[] { Moved() }); Thread.Sleep(25); Input down = new Input(), up = new Input(); down.MouseFlags = 2; up.MouseFlags = 4; if (!Send(new Input[] { down })) return Refused; try { Thread.Sleep(30); foreach (Point p in k) { if (Halt()) break; SetCursorPos(p.X, p.Y); Send(new Input[] { Moved() }); Thread.Sleep(1); } Thread.Sleep(look ? 25 : 160); } finally { Send(new Input[] { up }); } Thread.Sleep(20);
+                }
+                SetCursorPos(was.X, was.Y); if (!look || Halt()) return null; Thread.Sleep(250); using (Bitmap after = Grab(at)) { if (before == null || after == null) return null; double hit, spill; Sketch.Judge(before, after, s.Ink, at.Location, out hit, out spill); return spill > .6 ? Sketch.Flood : hit < .5 ? Sketch.Blank : null; }
+            }
+        }
+        static Bitmap Grab(Rectangle r) { Bitmap b = new Bitmap(r.Width, r.Height, PixelFormat.Format24bppRgb); try { using (Graphics g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, System.Drawing.Point.Empty, r.Size); return b; } catch (System.ComponentModel.Win32Exception) { b.Dispose(); return null; } }
         /// The window as an image, only asked for when it describes nothing and the user allowed it.
         public byte[] Picture(Sight w)
         {
@@ -216,7 +238,7 @@ namespace BoxBox
                 case "rolar": { Match m = Regex.Match(s.Target, @"^(baixo|cima)(?:\s+(\d+))?"); if (!m.Success) return Lang.T("Rolar para onde?"); Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); int n = m.Groups[2].Success ? Math.Max(1, Math.Min(10, int.Parse(m.Groups[2].Value))) : 3; At was; GetCursorPos(out was); At c = new At(); c.X = w.Left + w.Width / 2; c.Y = w.Top + w.Height / 2; List<KeyValuePair<IntPtr, int>> apart = Part(w.Window, c.X, c.Y); if (Root(WindowFromPoint(c)) != Root(w.Window)) { Close_(apart); return Lang.T("A janela está coberta por outra."); } SetCursorPos(c.X, c.Y); Input i = new Input(); i.MouseFlags = 0x800; i.Data = (m.Groups[1].Value == "baixo" ? -120 : 120) * n; bool ok = Send(new Input[] { i }); Thread.Sleep(20); SetCursorPos(was.X, was.Y); Close_(apart); return ok ? null : Refused; }
                 case "ponto": { int x, y; if (!Point(s, null, w, out x, out y)) return Lang.T("Esse ponto não existe."); return Tap(w.Window, x, y, s.Target.StartsWith("duplo") ? 2 : 1, s.Target.StartsWith("direito")); }
                 case "passar": { int x, y; if (at == null || !Point(s, at, w, out x, out y)) return Gone; Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); if (!Shows(x, y, w)) return Lang.T("Tem outra janela na frente desse ponto."); Close_(hovered); hovered = Part(w.Window, x, y); List<KeyValuePair<IntPtr, int>> mine_ = hovered; if (mine_.Count > 0) ThreadPool.QueueUserWorkItem(delegate { Thread.Sleep(6000); Close_(mine_); }); /* even when there is no next look */ At was; GetCursorPos(out was); SetCursorPos(x - 1, y); Send(new Input[] { Moved() }); SetCursorPos(x, y); Send(new Input[] { Moved() }); Thread.Sleep(900); hover = was; back = true; return null; }
-                case "arrastar": return Drag(s, at, w);
+                case "arrastar": return Drag(s, at, w); case "desenhar": case "tracar": return Ink(s, w);
             }
             return Lang.T("Isso eu não sei fazer.");
         }

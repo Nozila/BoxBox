@@ -4181,3 +4181,16 @@ O disco externo foi tirado 1 vez em 30 dias. Não conto como queda.	The external
 O disco externo foi tirado 	The external drive was unplugged 
  vezes em 30 dias. Não conto como queda.	 times in 30 days. I don't count those as failures.
 falta ver o resultado na tela	the result still has to show on the screen
+Desenhando 	Drawing 
+Segurando o clique	Holding the click
+Segurar e arrastar nesta pasta pode mover arquivos. Faço?	Holding and dragging in this folder can move files. Do it?
+Pronto, desenhei 	Done, I drew 
+Pensando no desenho	Thinking about the drawing
+desenhei 	I drew 
+Ainda estou trabalhando. Agora: 	I'm still working. Right now: 
+No pedido “	On the request “
+não cheguei a fazer nenhum passo.	I didn't get to take any step.
+ Terminei, até onde eu vi na tela.	 I finished, as far as I saw on the screen.
+ Parei esperando a sua resposta: 	 I stopped waiting for your answer: 
+ Travei aqui: 	 I got stuck here: 
+ Diga o que faltou, ou “tenta de novo”, e eu continuo daí.	 Tell me what's missing, or “try again”, and I'll go on from there.

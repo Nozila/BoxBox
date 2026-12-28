@@ -86,18 +86,29 @@ namespace BoxBox
     /// was asking. It is what makes "a primeira", said later and anywhere, continue the task.
     public sealed class Deed
     {
-        public string Request { get; set; } public string Question { get; set; } public string Said { get; set; } public string Time { get; set; }
+        public string Request { get; set; } public string Question { get; set; } public string Said { get; set; } public string Time { get; set; } public string Trail { get; set; } public string Stuck { get; set; } public List<string> Did { get; set; } public bool Good { get; set; } /* Trail: every step and what it caused, for whoever goes on; Did: the same in the words of a person; Stuck: what stopped it */
         public const char Mark = '\u0002'; public bool Fresh(DateTime now) { double m = (now - Store.Time(Time)).TotalMinutes; return !string.IsNullOrEmpty(Request) && m > -1 && m < 15; }
         /// The request and the answer in one line, and back.
         public static string Join(string request, string answer) { return request + Mark + answer; }
         public static string Split(string text, out string answer) { int i = (text ?? "").IndexOf(Mark); answer = i < 0 ? null : text.Substring(i + 1); return i < 0 ? text : text.Substring(0, i); }
         /// "eu falei level, não horas": the same task again, with the words of the person. Nobody rewrites them on the way.
         public const string Wrong = ". Correção da pessoa: ";
-        public static string Mend(string request, string said, string text) { return (request ?? "").TrimEnd('.', ' ') + Wrong + text.Trim().TrimEnd('.') + (string.IsNullOrEmpty(said) ? "" : " (a resposta “" + Spot.Short(said, 120) + "” estava errada)"); }
+        public static string Mend(string request, string said, string text) { return (request ?? "").TrimEnd('.', ' ') + Wrong + text.Trim().TrimEnd('.') + (string.IsNullOrEmpty(said) || Regex.IsMatch(said, "^(?:Cheguei|Parei|Tentei|I got|Stopped|I tried)") ? "" : " (a resposta “" + Spot.Short(said, 120) + "” estava errada)"); }
         public static string First(string request) { int i = (request ?? "").IndexOf(Wrong, StringComparison.Ordinal); return i < 0 ? request : request.Substring(0, i); }
         public static bool Corrects(string text)
         {
-            string p = Talk.Plain(text ?? "").Trim(); return p != "" && !p.EndsWith("?") && Talk.Words(p).Count <= 30 && Regex.IsMatch(p, @"^(?:(?:nao|nn|n|no|cara|mano|po|poxa|mas|ue|but|dude)[,.! ]+)*(?:eu (?:falei|pedi|disse|perguntei|quis dizer)(?! (?:com|pr[ao]|para) )|(?:isso )?(?:ta|esta) errad[oa]|errou|errad[oa]\b|nao (?:era|foi|e) (?:isso|ess[ea]|o que)|nao (?:pedi|falei|perguntei) |era (?:pra|para) |quis dizer |faltou |i (?:said|asked|meant) |(?:that.?s |it.?s )?wrong\b|(?:that.?s )?not what i )");
+            string p = Talk.Plain(text ?? "").Trim(); return p != "" && !p.EndsWith("?") && Talk.Words(p).Count <= 30 && Regex.IsMatch(p, @"^(?:(?:nao|nn|n|no|cara|mano|po|poxa|mas|ue|but|dude)[,.! ]+)*(?:eu (?:falei|pedi|disse|perguntei|quis dizer)(?! (?:com|pr[ao]|para) )|(?:isso )?(?:ta|esta) errad[oa]|errou|errad[oa]\b|nao (?:era|foi|e) (?:isso|ess[ea]|o que)|nao (?:pedi|falei|perguntei) |(?:tu|vc|voce) (?:so|apenas|esqueceu|parou|nao (?:fez|clicou|abriu|terminou|desenhou|escreveu|mandou|salvou))\b|(?:agora |agr )?falta |era (?:pra|para) |quis dizer |faltou |i (?:said|asked|meant) |(?:that.?s |it.?s )?wrong\b|(?:that.?s )?not what i )");
+        }
+        /// "onde vc travou?", "qual sua dúvida?", "por que parou?": the person asks about the work itself, and not about a game or the computer.
+        internal static bool Itself(string text)
+        {
+            string p = " " + Regex.Replace(Talk.Plain(text ?? ""), @"[^a-z0-9]+", " ").Trim() + " "; const string stop = @"trav\w+|empac\w+|parou|parando|parado|errou|falhou|conseguiu|tentou|duvida|dificuldade|problema|perdido|perdeu"; if (Talk.Words(p).Count > 14 || Regex.IsMatch(p, @" (?:jogo|pc|computador|notebook|windows|fps|internet|placa|processador|game) ")) return false;
+            return Regex.IsMatch(p, @" (?:onde|aonde|por ?que|porque|pq|qual|quais|o que|oq|como|em que|where|why|what) .*(?:vc|voce|tu|sua|teu|tua|you|your) (?:\w+ ){0,3}(?:" + stop + @"|fez|fazendo|stuck|stopped|failed|did|problem) ") || Regex.IsMatch(p, @" (?:onde|por ?que|porque|pq|o que|oq) (?:que )?(?:trav\w+|empac\w+|parou|deu errado|falhou|aconteceu) $") || Regex.IsMatch(p, @" (?:vc|voce|tu) (?:ta |esta )?(?:trav\w+|empac\w+|perdido) ");
+        }
+        /// What it did and where it stopped, from what was written down while it worked. No AI: it cannot remember it differently.
+        internal string Tell()
+        {
+            string s = Lang.T("No pedido “") + Spot.Short(First(Request), 90) + "”, "; if (Did == null || Did.Count == 0) s += Lang.T("não cheguei a fazer nenhum passo."); else s += Talk.List(Did.Count > 6 ? Did.GetRange(Did.Count - 6, 6) : Did) + "."; if (Good) return s + Lang.T(" Terminei, até onde eu vi na tela."); if (!string.IsNullOrEmpty(Question)) return s + Lang.T(" Parei esperando a sua resposta: ") + Question; if (!string.IsNullOrEmpty(Stuck)) s += Lang.T(" Travei aqui: ") + Talk.Lower(Stuck.TrimEnd('.')) + "."; else if (!string.IsNullOrEmpty(Said)) s += " " + Said.TrimEnd('.') + "."; return s + Lang.T(" Diga o que faltou, ou “tenta de novo”, e eu continuo daí.");
         }
         /// Is this sentence the answer that was missing? Another request or another question is not.
         public static bool Answers(string text)
