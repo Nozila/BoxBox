@@ -4238,3 +4238,19 @@ Traduz meu currículo para o inglês	Translate my résumé into English
 Cheguei até aqui: abri o arquivo. Daí não consegui salvar a cópia.	I got this far: opened the file. Then I couldn't save the copy.
 hotel	hotel
 Ficou pela metade	Left halfway
+abre o youtube e pesquisa	open youtube and search
+Ouvindo, com chiado no microfone. Se eu não entender, abaixe o volume dele no Windows.	Listening, with a hiss in the microphone. If I don't understand, lower its volume in Windows.
+ está aberto. O que você precisa?	 is open. What do you need?
+O que a gente faz agora?	What are we doing now?
+Desenha uma gota de água no Paint	Draw a drop of water in Paint
+Compara o preço da RTX 5070 em três lojas	Compare the price of the RTX 5070 in three stores
+Abre o YouTube e pesquisa lofi	Open YouTube and search for lofi
+Organiza minha pasta Downloads por tipo	Sort my Downloads folder by type
+Me lembra de beber água em 40 minutos	Remind me to drink water in 40 minutes
+Coloca o volume em 30	Set the volume to 30
+Peça assim	Ask like this
+Agora	Now
+ GB de memória livres	 GB of memory free
+Tudo o que eu sei fazer	Everything I can do
+Exemplos por assunto	Examples by subject
+Volume que chega do microfone	Volume coming from the microphone

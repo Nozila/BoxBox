@@ -67,6 +67,18 @@ namespace BoxBox
     }
 
     /// Turns sound into words with Vosk, on this computer, without the internet.
+    /// Tells a voice from the noise of the room. Some microphones hiss all the time, louder than a quiet person speaks: measured on a notebook with the gain at its most, the silence was already a third of the scale.
+    internal sealed class Gate
+    {
+        double x1, x2, y1, y2; readonly Queue<double> last = new Queue<double>(); public double Noise; public bool Noisy; // Noise: the quietest tenth of the last seconds, which is what the room does when nobody speaks
+        /// Takes away what is under the voice, like the rumble of the fans and the constant shift some boards put in the sound.
+        public void Clean(short[] b)
+        {
+            const double w = 2 * Math.PI * 120 / Hearer.Rate; double c = Math.Cos(w), a = Math.Sin(w) / Math.Sqrt(2), d = 1 + a, b0 = (1 + c) / 2 / d, b1 = -(1 + c) / d, a1 = -2 * c / d, a2 = (1 - a) / d; for (int i = 0; i < b.Length; i++) { double x = b[i], y = b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; b[i] = (short)Math.Max(-32768, Math.Min(32767, y)); }
+        }
+        public static double Loud(short[] b) { double sum = 0; foreach (short x in b) sum += (double)x * x; return Math.Sqrt(sum / Math.Max(1, b.Length)); }
+        public void Hear(double loud) { last.Enqueue(loud); if (last.Count > 40) last.Dequeue(); if (last.Count < 10) return; Noise = double.MaxValue; foreach (double x in last) Noise = Math.Min(Noise, x); Noisy = Noise > (Noisy ? 220 : 300); }
+    }
     public sealed class Hearer : IDisposable
     {
         const string D = "libvosk"; const CallingConvention C = CallingConvention.Cdecl;
@@ -85,10 +97,18 @@ namespace BoxBox
         /// One tenth of a second of sound. Silence is thrown away without being examined, which is what keeps this light.
         public void Feed(short[] b)
         {
-            double sum = 0; foreach (short x in b) sum += (double)x * x; double loud = Math.Sqrt(sum / Math.Max(1, b.Length)); Level = Math.Min(1, loud / 6000); bool voice = loud > Math.Max(110, floor * 2.2); if (loud < floor) floor = Math.Max(20, loud); else floor += (loud - floor) * (talking ? .003 : .05);
+            gate.Clean(b); double loud = Gate.Loud(b); gate.Hear(loud); Level = Math.Min(1, Math.Max(0, loud - gate.Noise * 1.3) / 6000); if (gate.Noisy) { Through(b); return; } bool voice = loud > Math.Max(110, floor * 2.2); if (loud < floor) floor = Math.Max(20, loud); else floor += (loud - floor) * (talking ? .003 : .05);
             if (!talking) { if (!voice) { before.Enqueue((short[])b.Clone()); if (before.Count > 4) before.Dequeue(); return; } talking = true; still = long_ = 0; while (before.Count > 0) { short[] old = before.Dequeue(); vosk_recognizer_accept_waveform_s(rec, old, old.Length); } }
             still = voice ? 0 : still + 1; long_++; bool end = vosk_recognizer_accept_waveform_s(rec, b, b.Length) == 1; int need = still < 2 || Enough == null ? 7 : Enough(last); if (still >= need || long_ >= 120) { string rest = Json(vosk_recognizer_final_result(rec), "text"); if (still >= need) talking = false; long_ = 0; last = ""; Done(rest); return; } if (end) { long_ = 0; last = ""; Done(Json(vosk_recognizer_result(rec), "text")); return; }
             if (Partial != null && still < 3) { string t = Json(vosk_recognizer_partial_result(rec), "partial"); if (t != last) { last = t; Partial(t); } }
+        }
+        readonly Gate gate = new Gate(); /// The microphone hisses all the time.
+        public bool Noisy { get { return gate.Noisy; } }
+        /// With a hissing microphone the loudness says nothing: everything is examined, and the words themselves tell when somebody began and stopped speaking.
+        void Through(short[] b)
+        {
+            before.Clear(); long_++; if (vosk_recognizer_accept_waveform_s(rec, b, b.Length) == 1) { string t = Json(vosk_recognizer_result(rec), "text"); last = ""; talking = false; still = long_ = 0; Done(t); return; }
+            string p = Json(vosk_recognizer_partial_result(rec), "partial"); if (p != last) { last = p; still = 0; if (Partial != null) Partial(p); } else still++; talking = p != ""; if (!(talking && still >= (Enough == null || still < 3 ? 7 : Enough(last)) + 3) && long_ < (talking ? 150 : 100)) return; string rest = Json(vosk_recognizer_final_result(rec), "text"); last = ""; talking = false; still = long_ = 0; Done(rest);
         }
         void Done(string t) { if (t != "" && Final != null) Final(t); }
         public void Dispose() { if (rec != IntPtr.Zero) vosk_recognizer_free(rec); if (model != IntPtr.Zero) vosk_model_free(model); rec = model = IntPtr.Zero; }
@@ -215,7 +235,7 @@ namespace BoxBox
         const int Size = 2048, Long = 262144; readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view; public Pulse() { map = MemoryMappedFile.CreateOrOpen("BoxBox.Pulse", Size + Long); view = map.CreateViewAccessor(); }
         public const int Off = 0, Loading = 1, Listening = 2, NoMic = 3, Broken = 4, Thinking = 5, Speaking = 6, Barred = 7; // Barred: Windows does not let programs use the microphone
         public int State { get { return view.ReadByte(0); } set { view.Write(0, (byte)value); } } public bool Call { get { return view.ReadByte(1) != 0; } set { view.Write(1, (byte)(value ? 1 : 0)); } } /// Somebody called it and it is waiting for the sentence.
-        public bool Open { get { return view.ReadByte(2) != 0; } set { view.Write(2, (byte)(value ? 1 : 0)); } } public float Level { get { return view.ReadSingle(4); } set { view.Write(4, value); } }
+        public bool Noisy { get { return view.ReadByte(3) != 0; } set { view.Write(3, (byte)(value ? 1 : 0)); } } public bool Open { get { return view.ReadByte(2) != 0; } set { view.Write(2, (byte)(value ? 1 : 0)); } } public float Level { get { return view.ReadSingle(4); } set { view.Write(4, value); } }
         /// How many sentences were finished so far.
         public int Count { get { return view.ReadInt32(8); } set { view.Write(8, value); } }
         public string Text { get { int n = Math.Max(0, Math.Min(Size - 16, view.ReadInt32(12))); byte[] b = new byte[n]; view.ReadArray(16, b, 0, n); return Encoding.UTF8.GetString(b); } set { byte[] b = Encoding.UTF8.GetBytes(value ?? ""); int n = Math.Min(b.Length, Size - 16); view.WriteArray(16, b, 0, n); view.Write(12, n); } }
@@ -276,7 +296,7 @@ namespace BoxBox
         void Listen()
         {
             while (Mic.Denied) { pulse.State = Pulse.Barred; for (int i = 0; i < 5 && !leaving; i++) Thread.Sleep(200); if (leaving || !diary.Setup.Ear && !once) return; } /* nothing to hear: the model is not even opened */
-            try { using (Hearer h = new Hearer(Parcel.Own)) { h.Final = delegate(string t) { Heard(Sound.Mend(t)); }; h.Partial = delegate(string t) { t = Sound.Mend(t); pulse.Text = t; Before(t, false); }; h.Enough = delegate(string t) { t = Sound.Mend(t); string mine = ForMe(t); int n = Ahead.Rest(mine); if (mine != null) Before(t, true); return n; }; short[] b = new short[Hearer.Slice]; while (!leaving && (diary.Setup.Ear || once)) { if (Mic.Denied) { pulse.State = Pulse.Barred; return; } /* the model is let go; a new thread waits for the switch */ int none = 0; try { using (ISource m = Source(true)) { pulse.State = Pulse.Listening; while (!leaving && (diary.Setup.Ear || once) && m.Read(b)) { none = Array.TrueForAll(b, delegate(short x) { return x == 0; }) ? none + 1 : 0; if (none == 20 && Mic.Denied) break; /* some versions of Windows give silence instead of refusing */ h.Feed(b); pulse.Level = (float)h.Level; lock (listener) { if (h.Talking) listener.Hold(DateTime.Now); pulse.Open = listener.Awake(DateTime.Now); } } } } catch (IOException) { } if (leaving || !diary.Setup.Ear && !once) break; pulse.State = Pulse.NoMic; for (int i = 0; i < 25 && !leaving; i++) Thread.Sleep(200); } } }
+            try { using (Hearer h = new Hearer(Parcel.Own)) { h.Final = delegate(string t) { Heard(Sound.Mend(t)); }; h.Partial = delegate(string t) { t = Sound.Mend(t); pulse.Text = t; Before(t, false); }; h.Enough = delegate(string t) { t = Sound.Mend(t); string mine = ForMe(t); int n = Ahead.Rest(mine); if (mine != null) Before(t, true); return n; }; short[] b = new short[Hearer.Slice]; while (!leaving && (diary.Setup.Ear || once)) { if (Mic.Denied) { pulse.State = Pulse.Barred; return; } /* the model is let go; a new thread waits for the switch */ int none = 0; try { using (ISource m = Source(true)) { pulse.State = Pulse.Listening; while (!leaving && (diary.Setup.Ear || once) && m.Read(b)) { none = Array.TrueForAll(b, delegate(short x) { return x == 0; }) ? none + 1 : 0; if (none == 20 && Mic.Denied) break; /* some versions of Windows give silence instead of refusing */ h.Feed(b); pulse.Level = (float)h.Level; pulse.Noisy = h.Noisy; lock (listener) { if (h.Talking) listener.Hold(DateTime.Now); pulse.Open = listener.Awake(DateTime.Now); } } } } catch (IOException) { } if (leaving || !diary.Setup.Ear && !once) break; pulse.State = Pulse.NoMic; for (int i = 0; i < 25 && !leaving; i++) Thread.Sleep(200); } } }
             catch (InvalidOperationException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); } catch (DllNotFoundException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); }
         }
         // ---- while the sentence is still being said

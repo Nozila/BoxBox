@@ -57,7 +57,7 @@ namespace BoxBox
         }
         void Conversation()
         {
-            StackPanel to = Get<StackPanel>("TalkLines"); int had = to.Children.Count; to.Children.Clear(); string here = Here; List<Line> lines = Shown(here); bool none = lines.Count == 0 && pending == null; TopicBar(here, none); if (here != drawn) had = 0; drawn = here; to.VerticalAlignment = none ? VerticalAlignment.Center : VerticalAlignment.Bottom; if (none) { Welcome(to); return; } DateTime before = DateTime.MinValue;
+            StackPanel to = Get<StackPanel>("TalkLines"); int had = to.Children.Count; to.Children.Clear(); string here = Here; List<Line> lines = Shown(here); bool none = lines.Count == 0 && pending == null; TopicBar(here, none); Homely(none); if (here != drawn) had = 0; drawn = here; to.VerticalAlignment = none ? VerticalAlignment.Top : VerticalAlignment.Bottom; if (none) { Welcome(to); return; } DateTime before = DateTime.MinValue;
             foreach (Line l in lines)
             {
                 DateTime at = Store.Time(l.Time); if (at != DateTime.MinValue && (at - before).TotalMinutes > 30) { TextBlock when = Small(Talk.Upper(Clock.When(at, Moment_))); when.FontSize = 12; when.HorizontalAlignment = HorizontalAlignment.Center; when.Margin = new Thickness(0, before == DateTime.MinValue ? 0 : 14, 0, 8); to.Children.Add(when); } before = at; if (l.With != null) foreach (string f in l.With) to.Children.Add(Sent_(f, l.Mine)); to.Children.Add(Bubble(l.Text, l.Mine));
