@@ -76,7 +76,7 @@ namespace BoxBox
         {
             int[] on = new int[Wide * High]; for (int i = 0; i < on.Length; i++) on[i] = -1; foreach (Coat c in Coats) foreach (int[] l in c.Lines) Stamp(on, l, c.Width, c.Ink.ToArgb()); Bitmap b = new Bitmap(Wide, High, PixelFormat.Format32bppArgb); BitmapData d = b.LockBits(new Rectangle(0, 0, Wide, High), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb); try { for (int y = 0; y < High; y++) Marshal.Copy(on, y * Wide, new IntPtr(d.Scan0.ToInt64() + (long)y * d.Stride), Wide); } finally { b.UnlockBits(d); } return b;
         }
-        /// The part of the picture that ended up with its own color on the screen, from 0 to 1. shot: the place where it was painted, already photographed.
-        internal double Alike(Bitmap shot) { int yes = 0, all = 0; using (Bitmap b = Show()) for (int y = 4; y < High; y += 9) for (int x = 4; x < Wide; x += 9) { Color p = b.GetPixel(x, y), q = shot.GetPixel(Math.Min(shot.Width - 1, x * shot.Width / Wide), Math.Min(shot.Height - 1, y * shot.Height / High)); all++; if (Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B) < 48) yes++; } return all == 0 ? 0 : yes / (double)all; }
+        /// The white of the paper does not count, or an almost empty sheet would look right. The part of the picture that ended up with its own color on the screen, from 0 to 1. shot: the place where it was painted, already photographed.
+        internal double Alike(Bitmap shot) { int yes = 0, all = 0; using (Bitmap b = Show()) for (int y = 4; y < High; y += 9) for (int x = 4; x < Wide; x += 9) { Color p = b.GetPixel(x, y), q; if (p.A == 0 || p.R + p.G + p.B > 735) continue; q = shot.GetPixel(Math.Min(shot.Width - 1, x * shot.Width / Wide), Math.Min(shot.Height - 1, y * shot.Height / High)); all++; if (Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B) < 48) yes++; } return all == 0 ? 0 : yes / (double)all; }
     }
 }
