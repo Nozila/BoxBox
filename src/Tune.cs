@@ -42,11 +42,11 @@ namespace BoxBox
             if (busy) return false; rows.Add(new double[] { temp, mhz, gap ? 0 : 1 }); gap = false; if (rows.Count < Need) return false; busy = true; List<double[]> copy = new List<double[]>(rows); State from = s; Later(delegate { State n; try { n = Think(from, copy, ceiling); } catch (Exception) { n = Next(from, "same", null); } ready = n; }); return false;
         }
         /// The real numbers of the trial: cooler or as cool, without giving clock away, and with less fuss.
-        internal static bool Better(Score was, Score now) { return now.Temp >= was.Temp - .7 && now.Hot <= was.Hot + .03 && now.Rate <= was.Rate * .9; }
+        internal static bool Better(Score was, Score now) { return now.Temp >= was.Temp - .7 && now.Temp <= was.Temp + 1 && now.Hot <= was.Hot + .03 && now.Rate <= was.Rate * .9; }
         static State Next(State f, string phase, Model m) { State n = new State(); n.Chip = f.Chip; n.Phase = phase; n.Now = f.Now; n.Before = f.Before; n.Was = f.Is; n.Is = new Score(); n.Heat = m ?? f.Heat; n.When = Store.Stamp(DateTime.Now); return n; }
         static State Think(State f, List<double[]> l, int ceiling)
         {
-            List<double> rest; Model m = Fit(l, out rest); if (m == null) return Next(f, "same", null); double most = 0; foreach (double[] r in l) most = Math.Max(most, r[1]); double free = Math.Max(most, PowerPlan.Top); Gains best = Choose(m, rest, f.Now, free, ceiling); if (best == null) return Next(f, "same", m); State n = Next(f, "trial", m); n.Before = f.Now; n.Now = best; return n;
+            List<double> rest; Model m = Fit(l, out rest); if (m == null) return Next(f, "same", null); double most = 0; foreach (double[] r in l) most = Math.Max(most, r[1]); double free = Math.Max(most, PowerPlan.Top); Gains best = Choose(m, rest.GetRange(0, rest.Count / 2), f.Now, free, ceiling); if (best != null) { List<double> other = rest.GetRange(rest.Count / 2, rest.Count - rest.Count / 2); Score a = Try(m, other, f.Now, free, ceiling), b = Try(m, other, best, free, ceiling); if (b.Sets > a.Sets * .9 || b.Mhz < a.Mhz * .998 || b.Hot > a.Hot + .02) best = null; } /* chosen on one half of what was seen, proved on the other */ if (best == null) return Next(f, "same", m); State n = Next(f, "trial", m); n.Before = f.Now; n.Now = best; return n;
         }
         /// Least squares for several shapes of the curve; null when the readings do not explain the heat.
         internal static Model Fit(List<double[]> l, out List<double> rest)
