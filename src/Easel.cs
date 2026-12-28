@@ -35,20 +35,20 @@ namespace BoxBox
                 for (int i = 0; i < label.Length; i++) want[i] = may[i] && made[i] != c; if (Left(want) > 40) Lay(5, c, Rows(want, may, 5));
                 if (thin == 0) continue; for (int i = 0; i < label.Length; i++) want[i] = may[i] && made[i] != c; l = new List<int[]>(); foreach (List<Point> e in Follow(Bone(want), 4)) l.Add(Fewer(Smooth(e, false))); Lay(2, c, l);
             }
-            if (thin > 0) Fine(raw, thin);
+            if (thin > 0) Fine(raw, thin, key.IsEmpty ? -1 : back);
         }
         static int Left(bool[] m) { int n = 0; foreach (bool b in m) if (b) n++; return n; }
         void Lay(int w, int c, List<int[]> lines) { if (lines.Count == 0) return; foreach (int[] l in lines) Stamp(made, l, w, c); Coats.Add(new Coat { Width = w, Ink = ink[c], Lines = lines }); }
         static double[] Eye(int c) { return Eye(c >> 16 & 255, c >> 8 & 255, c & 255); }
         /// The string of a balloon, the spokes of a wheel: calming the picture erased them, so it is looked at once more, against what is painted. Each line has one color from end to end.
-        void Fine(int[] raw, int least)
+        void Fine(int[] raw, int least, int never)
         {
             double[][] eyes = Array.ConvertAll<Color, double[]>(ink, delegate(Color c) { return Eye(c.R, c.G, c.B); }); double[] white = Eye(255, 255, 255); bool[] miss = new bool[raw.Length]; for (int i = 0; i < raw.Length; i++) miss[i] = Far(Eye(raw[i]), made[i] < 0 ? white : eyes[made[i]]) > .006;
             bool[] fat = Shrink(miss, 2); for (int i = 0; i < fat.Length; i++) fat[i] = !fat[i]; fat = Shrink(fat, 3); for (int i = 0; i < miss.Length; i++) miss[i] &= fat[i]; List<int[]>[] by = new List<int[]>[ink.Length];
             foreach (List<Point> way in Follow(Bone(miss), least))
             {
                 int[][] v = { new int[way.Count], new int[way.Count], new int[way.Count] }; for (int i = 0; i < way.Count; i++) for (int t = 0; t < 3; t++) { int x = way[i].X, y = way[i].Y, own = raw[y * Wide + x] >> (16 - 8 * t) & 255, sum = 0, n = 0; for (int dy = -1; dy < 2; dy++) for (int dx = -1; dx < 2; dx++) if (x + dx >= 0 && y + dy >= 0 && x + dx < Wide && y + dy < High) { sum += raw[(y + dy) * Wide + x + dx] >> (16 - 8 * t) & 255; n++; } v[t][i] = Math.Max(0, Math.Min(255, (int)(own + .6 * (own - sum / (double)n)))); }
-                foreach (int[] t in v) Array.Sort(t); int mid = way.Count / 2, c = 0; double[] is_ = Eye(v[0][mid], v[1][mid], v[2][mid]); for (int j = 1; j < eyes.Length; j++) if (Far(eyes[j], is_) < Far(eyes[c], is_)) c = j; int has = 0; foreach (Point q in way) if (made[q.Y * Wide + q.X] == c) has++; if (has > way.Count * .6) continue; if (by[c] == null) by[c] = new List<int[]>(); by[c].Add(Fewer(Smooth(way, false)));
+                foreach (int[] t in v) Array.Sort(t); int mid = way.Count / 2, c = 0; double[] is_ = Eye(v[0][mid], v[1][mid], v[2][mid]); for (int j = 1; j < eyes.Length; j++) if (Far(eyes[j], is_) < Far(eyes[c], is_)) c = j; if (c == never) continue; int has = 0; foreach (Point q in way) if (made[q.Y * Wide + q.X] == c) has++; if (has > way.Count * .6) continue; if (by[c] == null) by[c] = new List<int[]>(); by[c].Add(Fewer(Smooth(way, false)));
             }
             for (int c = 0; c < by.Length; c++) if (by[c] != null) Lay(2, c, by[c]);
         }
