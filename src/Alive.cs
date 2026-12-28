@@ -49,11 +49,11 @@ namespace BoxBox
         public static void Mark(Diary d, Nudge n, DateTime now) { d.Sparks.Add(n.Key + "|" + Store.Stamp(now)); if (d.Sparks.Count > 60) d.Sparks.RemoveRange(0, d.Sparks.Count - 60); d.Dirty = true; }
 
         const string Say_ = "Você é o Box Box, um assistente que mora no computador da pessoa e às vezes puxa conversa. Aconteceu algo e você decide se vale interromper.\nfalar: false se é rotina, se ela já sabe pela conversa recente ou se não muda nada para ela.\nmensagem: uma ou duas frases curtas, como um amigo que entende de PC. Diga o que aconteceu e por que importa. Pode terminar com uma pergunta curta. Use só os fatos e os números dados: não invente causa, conselho nem número. Não prometa fazer nada.";
-        /// In the words of the AI of this computer, or as it was measured when there is none. null: it thought about it and it is not worth it.
+        /// In the words of the AI of this computer, or as it was measured when there is none. What is grave is always said as it was measured: there the AI has nothing to decide. null: it thought about it and it is not worth it.
         internal static string Say(Nudge n, List<Line> talk, bool local)
         {
-            if (!local) return n.Text; System.Text.StringBuilder b = new System.Text.StringBuilder(); for (int i = Math.Max(0, talk.Count - 6); i < talk.Count; i++) b.Append(talk[i].Mine ? "Pessoa: " : "Você: ").Append(Spot.Short(talk[i].Text, 160)).Append('\n'); Dictionary<string, object> r; try { r = Ai.Json(Inquiry.Think(Say_ + (Lang.En ? " Write in English." : ""), "Fato medido: " + n.Text + "\n\nConversa recente:\n" + b, "falar:boolean,mensagem:string:300")); } catch (AiError) { return n.Text; }
-            if (!Ai.Yes(r, "falar") && !n.Grave) return null; string s = Ai.Str(r, "mensagem").Trim(); return Faithful(s, n.Text) ? s : n.Text;
+            if (!local || n.Grave) return n.Text; System.Text.StringBuilder b = new System.Text.StringBuilder(); for (int i = Math.Max(0, talk.Count - 6); i < talk.Count; i++) b.Append(talk[i].Mine ? "Pessoa: " : "Você: ").Append(Spot.Short(talk[i].Text, 160)).Append('\n'); Dictionary<string, object> r; try { r = Ai.Json(Inquiry.Think(Say_ + (Lang.En ? " Write in English." : ""), "Fato medido: " + n.Text + "\n\nConversa recente:\n" + b, "falar:boolean,mensagem:string:300")); } catch (AiError) { return n.Text; }
+            if (!Ai.Yes(r, "falar")) return null; string s = Ai.Str(r, "mensagem").Trim(); return Faithful(s, n.Text) ? s : n.Text;
         }
         /// Every number that it says has to be one of those that were measured.
         internal static bool Faithful(string s, string fact) { if (s.Length < 12 || s.Length > 320) return false; HashSet<string> known = new HashSet<string>(); foreach (Match m in Regex.Matches(fact, @"\d+(?:[.,:]\d+)*")) known.Add(m.Value); foreach (Match m in Regex.Matches(s, @"\d+(?:[.,:]\d+)*")) if (!known.Contains(m.Value)) return false; return true; }
