@@ -4284,3 +4284,12 @@ Aprendi como este processador esquenta e estou testando um jeito mais calmo de s
 Ajustado para este processador: as trocas de limite foram de 	Tuned for this processor: the changes of the limit went from 
  por minuto, com média de 	 a minute, averaging 
 Testei outro jeito de segurar a temperatura e ele não foi melhor aqui, então voltei ao anterior.	I tested another way to hold the temperature and it was no better here, so I went back to the previous one.
+Principal suspeito: 	Main suspect: 
+ Dá para trocar o motor pelo da NVIDIA em Ajustes, Voz e IA, e eu comparo o antes e o depois.	 You can switch the engine to the NVIDIA one in Settings, Voice and AI, and I compare before and after.
+Motor da NVIDIA na IA local	NVIDIA engine for the local AI
+Motor comum na IA local	Common engine for the local AI
+Voltar ao motor comum	Go back to the common engine
+Baixar o motor da NVIDIA	Download the NVIDIA engine
+Motor da NVIDIA	NVIDIA engine
+Em uso. Os modelos falam com a placa pelo caminho da própria NVIDIA.	In use. The models talk to the card through the path made by NVIDIA.
+Opcional. Os modelos falam com a placa pelo caminho da própria NVIDIA, em vez do que serve para todas. 	Optional. The models talk to the card through the path made by NVIDIA, instead of the one that works on every card. 

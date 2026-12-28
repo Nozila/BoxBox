@@ -16,14 +16,15 @@ namespace BoxBox
         static string Clock_(DateTime t) { return t.ToString("t", Lang.Culture); }
 
         /// Everything new, the most serious first. level 2 also tells about what went as usual.
-        public static List<Nudge> Look(int level, List<Session> played, List<Failure> falls, List<Chore> chores, Deed deed, double free, DateTime now)
+        public static List<Nudge> Look(int level, List<Session> played, List<Failure> falls, List<Chore> chores, Deed deed, double free, DateTime now) { return Look(level, played, falls, chores, deed, free, now, null); }
+        public static List<Nudge> Look(int level, List<Session> played, List<Failure> falls, List<Chore> chores, Deed deed, double free, DateTime now, List<Suspect> suspects)
         {
             List<Nudge> l = new List<Nudge>(); if (level < 1) return l;
             Failure f = null; foreach (Failure x in falls) { double h = (now - Store.Time(x.Time)).TotalHours; if (h >= 0 && h < 12 && (f == null || Store.Time(x.Time) > Store.Time(f.Time))) f = x; }
             if (f != null)
             {
-                int n = 0; foreach (Failure x in falls) { double days = (now - Store.Time(x.Time)).TotalDays; if (x.Kind == f.Kind && days >= 0 && days < 7) n++; } string game = f.Name ?? f.Game;
-                l.Add(new Nudge { Key = "queda " + f.Time + f.Kind, Grave = true, Text = (f.Title ?? "").TrimEnd('.') + ", " + Clock_(Store.Time(f.Time)) + (string.IsNullOrEmpty(game) ? "" : ", " + game) + ". " + (n > 1 ? Lang.T("Já são ") + n + Lang.T(" em 7 dias. ") : "") + Lang.T("O que havia logo antes está em Computador, Diagnóstico.") });
+                int n = 0; foreach (Failure x in falls) { double days = (now - Store.Time(x.Time)).TotalDays; if (x.Kind == f.Kind && days >= 0 && days < 7) n++; } string game = f.Name ?? f.Game; Suspect first_ = !f.Graphics || suspects == null ? null : suspects.Find(delegate(Suspect x) { return x.Likely; }); DateTime since; string driver = first_ == null ? null : Changes.Driver(out since);
+                l.Add(new Nudge { Key = "queda " + f.Time + f.Kind, Grave = true, Text = (f.Title ?? "").TrimEnd('.') + ", " + Clock_(Store.Time(f.Time)) + (string.IsNullOrEmpty(game) ? "" : ", " + game) + ". " + (n > 1 ? Lang.T("Já são ") + n + Lang.T(" em 7 dias. ") : "") + (first_ == null ? Lang.T("O que havia logo antes está em Computador, Diagnóstico.") : Lang.T("Principal suspeito: ") + first_.Title + ". " + first_.Text + (first_.Kind == "ia" && first_.Value == "placa Vulkan" && Motor.Suits(driver) ? Lang.T(" Dá para trocar o motor pelo da NVIDIA em Ajustes, Voz e IA, e eu comparo o antes e o depois.") : "")) });
             }
             Session s = null; foreach (Session x in played) if (x.When != null && x.Seconds >= 900 && x.Fps > 0 && (s == null || Store.Time(x.When) > Store.Time(s.When))) s = x;
             if (s != null)

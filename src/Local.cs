@@ -181,7 +181,7 @@ namespace BoxBox
                 {
                     while (true)
                     {
-                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { lock (last) Text(224, 700, Motor.Why(p.ExitCode, string.Join("\n", last.ToArray()))); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); if (Channel == "BoxBox.Motor") { Trail.Home = Path.GetFullPath(Path.Combine(Parcel.Home, "..")); Trail.Set("ia", Motor.Where); } }
+                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { string says; lock (last) says = string.Join("\n", last.ToArray()); if (!up && Motor.Nvidia && !Motor.Tight(says)) Motor.Refuse(); Text(224, 700, Motor.Why(p.ExitCode, says)); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); if (Channel == "BoxBox.Motor") { Trail.Home = Path.GetFullPath(Path.Combine(Parcel.Home, "..")); Trail.Set("ia", Motor.Where); } }
                         if (up && (DateTime.UtcNow - new DateTime(V.ReadInt64(8), DateTimeKind.Utc)).TotalSeconds > Motor.Rest) return 0; if (up && ++turn % 3 == 0 && (!Host || !stay() && Motor.Playing())) return 0;
                     }
                 }
@@ -197,28 +197,48 @@ namespace BoxBox
     /// ours takes care of it: starts it when somebody needs it, closes it after minutes without use and at once when a game opens.
     public static class Motor
     {
-        public const string Id = "own"; const string Channel_ = "BoxBox.Motor"; internal static string Channel = Channel_; const string Name = "llama-server.exe"; public const int Rest = 300; internal const string Where = "placa Vulkan"; // what the trail writes about it
+        public const string Id = "own"; const string Channel_ = "BoxBox.Motor"; internal static string Channel = Channel_; const string Name = "llama-server.exe"; public const int Rest = 300; internal static string Where { get { return Nvidia ? "placa NVIDIA" : "placa Vulkan"; } } // what the trail writes about it
         internal static readonly Slab Kit = new Slab { Name = "llama-b13722-bin-win-vulkan-x64.zip", Bytes = 31191856, Print = "03eadf1a6bc1f74342bed0d1d02b91332917dd6b9ce863d899d167d8ce8aa264" }; const string From = "https://github.com/ggml-org/llama.cpp/releases/download/b13722/";
-        internal static string Exe { get { return Path.Combine(Parcel.Home, "..", "motor-ia", Name); } } static string Mark { get { return Path.Combine(Path.GetDirectoryName(Exe), "pronto.txt"); } }
-        public static bool Here { get { try { return File.Exists(Exe) && File.Exists(Mark) && File.ReadAllText(Mark) == Kit.Print; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } } }
+        /// The same engine, talking to an NVIDIA chip through the maker's own path instead of the one every chip understands. The second file is NVIDIA's part of it.
+        internal static readonly Slab[] Fast = { new Slab { Name = "llama-b13722-bin-win-cuda-12.4-x64.zip", Bytes = 392403320, Print = "7be1961076552565d9f67abab327252c0fec4e9a9bb1755afbe0fbe3a29aedf0" }, new Slab { Name = "cudart-llama-bin-win-cuda-12.4-x64.zip", Bytes = 391443627, Print = "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6" } }; internal static long FastBytes { get { return Fast[0].Bytes + Fast[1].Bytes; } }
+        static string Lane { get { return Path.Combine(Parcel.Home, "..", "motor-ia-nvidia"); } } static bool Marked(string home, string print) { try { string m = Path.Combine(home, "pronto.txt"); return File.Exists(Path.Combine(home, Name)) && File.Exists(m) && File.ReadAllText(m) == print; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        public static bool Nvidia { get { return Marked(Lane, Fast[0].Print); } }
+        /// Only for a chip of NVIDIA with a driver that knows this version of its path.
+        internal static bool Suits(string driver) { double v; return driver != null && double.TryParse(driver, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) && v >= 551.61; }
+        public static string FetchFast(Action<double> done, Func<bool> stop)
+        {
+            string home = Path.GetFullPath(Lane), temp = home + "-vindo"; try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(home)); long had = 0; foreach (Slab s in Fast) { long before = had; string bad = Gguf.Fetch(From + s.Name, Path.Combine(Path.GetDirectoryName(home), s.Name), s.Bytes, s.Print, delegate(long n) { if (done != null) done((double)(before + n) / FastBytes); }, stop); if (bad != null) return bad; had += s.Bytes; }
+                if (Directory.Exists(temp)) Directory.Delete(temp, true); string no = Unpack(Path.Combine(Path.GetDirectoryName(home), Fast[1].Name), temp, "", true); if (no == null) no = Unpack(Path.Combine(Path.GetDirectoryName(home), Fast[0].Name), home, "", false); if (no != null) return no; Stop(); foreach (string f in Directory.GetFiles(temp, "*.dll")) { string to = Path.Combine(home, Path.GetFileName(f)); File.Delete(to); File.Move(f, to); } File.WriteAllText(Path.Combine(home, "pronto.txt"), Fast[0].Print); foreach (Slab s in Fast) File.Delete(Path.Combine(Path.GetDirectoryName(home), s.Name)); return null;
+            }
+            catch (WebException) { return Lang.T("Não consegui baixar o motor. Veja a internet e tente de novo."); } catch (InvalidDataException) { return Lang.T("O motor veio com defeito. Tente de novo."); } catch (IOException e) { return Lang.T("Não consegui gravar o motor: ") + e.Message; } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou gravar o motor na pasta do Box Box."); } finally { try { if (Directory.Exists(temp)) Directory.Delete(temp, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        }
+        /// It did not even open here: the other one takes its place at the next question, and this one stays out until it is asked for again.
+        internal static void Refuse() { try { File.Delete(Path.Combine(Lane, "pronto.txt")); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        public static bool EraseFast() { Stop(); for (int i = 0; ; i++) try { if (Directory.Exists(Lane)) Directory.Delete(Lane, true); return true; } catch (IOException) { if (i == 20) return false; Thread.Sleep(150); } catch (UnauthorizedAccessException) { if (i == 20) return false; Thread.Sleep(150); } }
+        static string Plain { get { return Path.Combine(Parcel.Home, "..", "motor-ia"); } } internal static string Exe { get { return Path.Combine(Nvidia ? Lane : Plain, Name); } }
+        public static bool Here { get { return Marked(Plain, Kit.Print) || Nvidia; } }
         /// Brings the engine, checks it and unpacks it. null when it worked.
         public static string Fetch(Action<double> done, Func<bool> stop)
         {
-            string home = Path.GetFullPath(Path.GetDirectoryName(Exe)), zip = home + ".zip"; try
+            string home = Path.GetFullPath(Plain), zip = home + ".zip"; try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(home)); string bad = Gguf.Fetch(From + Kit.Name, zip, Kit.Bytes, Kit.Print, delegate(long n) { if (done != null) done((double)n / Kit.Bytes); }, stop); if (bad != null) return bad; return Unpack(zip, home, Kit.Print);
+                Directory.CreateDirectory(Path.GetDirectoryName(home)); string bad = Gguf.Fetch(From + Kit.Name, zip, Kit.Bytes, Kit.Print, delegate(long n) { if (done != null) done((double)n / Kit.Bytes); }, stop); if (bad != null) return bad; return Unpack(zip, home, Kit.Print, false);
             }
             catch (WebException) { return Lang.T("Não consegui baixar o motor. Veja a internet e tente de novo."); } catch (InvalidDataException) { return Lang.T("O motor veio com defeito. Tente de novo."); } catch (IOException e) { return Lang.T("Não consegui gravar o motor: ") + e.Message; } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou gravar o motor na pasta do Box Box."); } finally { try { File.Delete(zip); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
-        internal static string Unpack(string zip, string home, string print)
+        internal static string Unpack(string zip, string home, string print) { return Unpack(zip, home, print, false); }
+        /// part: only libraries, of a package that goes along with another one.
+        internal static string Unpack(string zip, string home, string print, bool part)
         {
             string temp = home + "-novo"; if (Directory.Exists(temp)) Directory.Delete(temp, true); Directory.CreateDirectory(temp); long all = 0; bool found = false; using (ZipArchive z = ZipFile.OpenRead(zip)) foreach (ZipArchiveEntry e in z.Entries)
             {
-                string n = Path.GetFileName(e.FullName.Replace('/', '\\')); if (n == "") continue; bool need = n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || n.Equals(Name, StringComparison.OrdinalIgnoreCase) || n.StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase); if (!need) continue; all += e.Length; if (all > 900L << 20) { Directory.Delete(temp, true); return Lang.T("O motor tem algo fora do lugar. Apaguei sem usar."); } e.ExtractToFile(Path.Combine(temp, n), true); found |= n.Equals(Name, StringComparison.OrdinalIgnoreCase); // only the server and what it needs; the other tools of the package stay out
+                string n = Path.GetFileName(e.FullName.Replace('/', '\\')); if (n == "") continue; bool need = n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || n.Equals(Name, StringComparison.OrdinalIgnoreCase) || n.StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase); if (!need) continue; all += e.Length; if (all > 1500L << 20) { Directory.Delete(temp, true); return Lang.T("O motor tem algo fora do lugar. Apaguei sem usar."); } e.ExtractToFile(Path.Combine(temp, n), true); found |= n.Equals(Name, StringComparison.OrdinalIgnoreCase); // only the server and what it needs; the other tools of the package stay out
             }
-            if (!found) { Directory.Delete(temp, true); return Lang.T("O motor veio sem o programa principal. Apaguei sem usar."); } if (Directory.Exists(home)) Directory.Delete(home, true); Directory.Move(temp, home); File.WriteAllText(Path.Combine(home, "pronto.txt"), print); return null;
+            if (!found && !part) { Directory.Delete(temp, true); return Lang.T("O motor veio sem o programa principal. Apaguei sem usar."); } if (Directory.Exists(home)) Directory.Delete(home, true); Directory.Move(temp, home); if (print != "") File.WriteAllText(Path.Combine(home, "pronto.txt"), print); return null;
         }
-        public static bool Erase() { Stop(); string home = Path.GetDirectoryName(Exe); for (int i = 0; ; i++) try { if (Directory.Exists(home)) Directory.Delete(home, true); return true; } catch (IOException) { if (i == 20) return false; Thread.Sleep(150); } catch (UnauthorizedAccessException) { if (i == 20) return false; Thread.Sleep(150); } }
+        public static bool Erase() { Stop(); string home = Plain; for (int i = 0; ; i++) try { if (Directory.Exists(home)) Directory.Delete(home, true); return true; } catch (IOException) { if (i == 20) return false; Thread.Sleep(150); } catch (UnauthorizedAccessException) { if (i == 20) return false; Thread.Sleep(150); } }
 
         // ---- the one that talks. The one that speaks is in Mouth
         internal static readonly Berth Own = new Berth(delegate { return Channel; });
@@ -242,9 +262,10 @@ namespace BoxBox
         {
             string lab = Environment.GetEnvironmentVariable("BOXBOX_TESTE_CANAL"); if (lab != null && lab.StartsWith("BoxBox.Teste.", StringComparison.Ordinal)) { Channel = lab; Gguf.Fake = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"); Mouth.Channel = lab + ".Voz"; string mouth = Environment.GetEnvironmentVariable("BOXBOX_TESTE_VOZ"); if (mouth != null) Parcel.Home = Mouth.Pack.where = mouth; } /* opened by a test, so that it never touches the one the user has open */ Thinker.Look(folder); if (model == Mouth.Id) return Mouth.Serve(folder); Gguf g = Gguf.Get(model); return Own.Run(model, g == null || !Here ? null : new Func<int, string>(delegate(int port) { return Arguments(g, port); }), delegate { return Thinker.Now.InGame; }, Lang.T("Esse modelo não está mais aqui. Baixe de novo em Ajustes, Voz e IA."));
         }
+        internal static bool Tight(string log) { string l = log.ToLowerInvariant(); return l.Contains("out of memory") || l.Contains("outofdevicememory") || l.Contains("failed to allocate"); }
         internal static string Why(int code, string log)
         {
-            string l = log.ToLowerInvariant(); if (code == unchecked((int)0xC0000135)) return Lang.T("Falta o Visual C++ da Microsoft neste computador. Ele é gratuito, no site da Microsoft."); if (l.Contains("out of memory") || l.Contains("outofdevicememory") || l.Contains("failed to allocate")) return Lang.T("Não coube na memória agora. Feche programas pesados ou escolha um modelo menor."); if (l.Contains("unknown model architecture")) return Lang.T("O motor ainda não conhece esse modelo. Escolha outro."); return Lang.T("O motor fechou sozinho (código ") + (code < 0 ? "0x" + code.ToString("X8") : code.ToString()) + Lang.T("). Tente outro modelo.");
+            string l = log.ToLowerInvariant(); if (code == unchecked((int)0xC0000135)) return Lang.T("Falta o Visual C++ da Microsoft neste computador. Ele é gratuito, no site da Microsoft."); if (Tight(log)) return Lang.T("Não coube na memória agora. Feche programas pesados ou escolha um modelo menor."); if (l.Contains("unknown model architecture")) return Lang.T("O motor ainda não conhece esse modelo. Escolha outro."); return Lang.T("O motor fechou sozinho (código ") + (code < 0 ? "0x" + code.ToString("X8") : code.ToString()) + Lang.T("). Tente outro modelo.");
         }
         /// How fast it really was, taken from the answer of the engine itself. Kept when it changed enough to matter.
         internal static void Measure(string model, string json) { object answer; try { answer = Ai.Js().DeserializeObject(json); } catch (ArgumentException) { return; } catch (InvalidOperationException) { return; } object v = Ai.Get(Ai.Get(answer, "timings"), "predicted_per_second"), n = Ai.Get(Ai.Get(answer, "timings"), "predicted_n"); if (v == null || n == null || Convert.ToDouble(n) < 12) return; double s = Convert.ToDouble(v); Gguf g = Gguf.Get(model); if (g == null || s <= 0 || s > 5000 || Math.Abs(g.Speed - s) < s * .15) return; g.Speed = Math.Round(s, 1); g.Keep(); }

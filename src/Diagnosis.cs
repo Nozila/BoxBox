@@ -114,7 +114,7 @@ namespace BoxBox
         public static void Update(string file, Config c, DateTime now)
         {
             List<Change> l = Load(file); bool first = l.Count == 0; DateTime d, w; string driver = Driver(out d), windows = Windows(out w); bool any = Note(l, "driver", driver, null, d > DateTime.MinValue && d <= now ? d : now, Lang.T("Driver da NVIDIA ") + driver);
-            any |= Note(l, "windows", windows, null, first && w > DateTime.MinValue ? w : now, "Windows " + windows); int offset = c.GpuTune ? c.GpuOffset : 0;
+            any |= Note(l, "motor", Motor.Nvidia ? "nvidia" : "comum", "comum", now, Motor.Nvidia ? Lang.T("Motor da NVIDIA na IA local") : Lang.T("Motor comum na IA local")); any |= Note(l, "windows", windows, null, first && w > DateTime.MinValue ? w : now, "Windows " + windows); int offset = c.GpuTune ? c.GpuOffset : 0;
             any |= Note(l, "undervolt", offset.ToString(), "0", now, offset == 0 ? Lang.T("Undervolt desligado") : Lang.T("Undervolt em +") + offset + " MHz"); any |= Note(l, "steady", c.Steady ? "1" : "0", "0", now, c.Steady ? Lang.T("Modo estabilidade ligado") : Lang.T("Modo estabilidade desligado")); if (any) Store.Write(file, new JavaScriptSerializer().Serialize(l));
         }
     }

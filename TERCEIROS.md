@@ -33,6 +33,7 @@ Nada disto é copiado nem distribuído por este projeto. Cada item segue a licen
 | [Nemotron 3.5 ASR Streaming](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) da NVIDIA (OpenMDW 1.1), convertido pelo autor do sherpa-onnx | O modelo do ouvido atento. Só baixa se você pedir | Hugging Face |
 | [Silero VAD](https://github.com/snakers4/silero-vad) v5 (MIT) | Saber quando alguém está falando | GitHub do sherpa-onnx |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) b13722 (MIT) | Rodar modelos de IA no próprio computador | GitHub do projeto |
+| Bibliotecas CUDA da NVIDIA (cudart, cuBLAS 12.4), licença da NVIDIA | Só para quem escolhe o motor da NVIDIA. Não vêm com o Box Box | GitHub do llama.cpp |
 | Modelos de IA da lista: Qwen, Gemma, Ministral, Granite e gpt-oss (Apache 2.0) | Responder sem internet | Contas dos fabricantes e do projeto do motor no Hugging Face |
 | [Qwen3-TTS 1.7B Base](https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF), da Alibaba (Apache 2.0) | Falar com voz natural, no próprio computador | Conta do projeto do motor no Hugging Face |
 | [Node.js](https://nodejs.org) 26.15.1 (MIT e licenças que ele lista) | Rodar a ligação com o WhatsApp | nodejs.org |
