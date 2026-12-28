@@ -205,7 +205,7 @@ namespace BoxBox
             if (noMargin) return; try
             {
                 if (shut == int.MinValue) { Field[] f = { new Field() }; f[0].Id = 193; shut = Fields(device, 1, f) == 0 && f[0].Result == 0 && (int)f[0].Value < 0 ? (int)f[0].Value : -5; }
-                Room r = new Room(); r.Version = 8 | 1 << 24; if (MarginOf(device, ref r) == 0) { s.Margin = r.Left; s.ShutAt = shut; } else noMargin = true;
+                Room r = new Room(); r.Version = 8 | 1 << 24; if (MarginOf(device, ref r) == 0) { s.Margin = r.Left; s.ShutAt = shut; if (s.GpuTemp > 0) Usage.Learn((int)s.GpuTemp + r.Left, (int)s.GpuTemp + r.Left - shut, true); } else noMargin = true;
             }
             catch (EntryPointNotFoundException) { noMargin = true; }
         }
