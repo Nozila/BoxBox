@@ -46,8 +46,8 @@ namespace BoxBox
             {
                 for (int at = 0, late = 0; at < s.Coat.Lines.Count; at++)
                 {
-                    int[] l = s.Coat.Lines[at]; if (Halt()) return null; int x0 = s.Room.X + (int)(l[0] * k), y0 = s.Room.Y + (int)(l[1] * k), x1 = s.Room.X + (int)(l[2] * k), y1 = s.Room.Y + (int)(l[3] * k); if (n++ % 12 == 0 && (!Shows(x0, y0, w) || Root(GetForegroundWindow()) != Root(w.Window))) return Lang.T("Tem outra janela na frente."); if (big == null || Math.Abs(l[2] - l[0]) > Math.Abs(big[2] - big[0])) big = l;
-                    Glide(x0, y0); Thread.Sleep(3); Input down = new Input(), up = new Input(); down.MouseFlags = 2; up.MouseFlags = 4; if (!Send(new Input[] { down })) return Refused; try { int steps = Math.Max(1, (int)Math.Ceiling(Math.Sqrt((double)(x1 - x0) * (x1 - x0) + (double)(y1 - y0) * (y1 - y0)) / 24)); for (int i = 1; i <= steps; i++) { Glide(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps); Thread.Sleep(1); } Thread.Sleep(3); } finally { Send(new Input[] { up }); } Thread.Sleep(3); if (at == 0 && s.Coat.Width > 2) { Thread.Sleep(90); if (!Inked(l, s, k)) { if (++late > 4) { dyed = null; wide = 0; return Sketch.Blank; } Thread.Sleep(150); at--; } } // the program may still have the color of before: the first line goes again until it is right
+                    int[] l = s.Coat.Lines[at]; if (Halt()) return null; int x0 = s.Room.X + (int)(l[0] * k), y0 = s.Room.Y + (int)(l[1] * k); if (n++ % 12 == 0 && (!Shows(x0, y0, w) || Root(GetForegroundWindow()) != Root(w.Window))) return Lang.T("Tem outra janela na frente."); if (big == null || Math.Abs(l[2] - l[0]) > Math.Abs(big[2] - big[0])) big = l;
+                    Glide(x0, y0); Thread.Sleep(3); Input down = new Input(), up = new Input(); down.MouseFlags = 2; up.MouseFlags = 4; if (!Send(new Input[] { down })) return Refused; try { for (int p = 2; p + 1 < l.Length; p += 2) { int x1 = s.Room.X + (int)(l[p] * k), y1 = s.Room.Y + (int)(l[p + 1] * k), steps = Math.Max(1, (int)Math.Ceiling(Math.Sqrt((double)(x1 - x0) * (x1 - x0) + (double)(y1 - y0) * (y1 - y0)) / 24)); for (int i = 1; i <= steps; i++) { Glide(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps); Thread.Sleep(1); } x0 = x1; y0 = y1; } Thread.Sleep(3); } finally { Send(new Input[] { up }); } Thread.Sleep(3); if (at == 0 && s.Coat.Width > 2) { Thread.Sleep(90); if (!Inked(l, s, k)) { if (++late > 4) { dyed = null; wide = 0; return Sketch.Blank; } Thread.Sleep(150); at--; } } // the program may still have the color of before: the first line goes again until it is right
                 }
             }
             finally { timeEndPeriod(1); SetCursorPos(was.X, was.Y); }
@@ -56,7 +56,7 @@ namespace BoxBox
         }
 
         /// Is the color of this layer in the middle of the line? Yes when the screen cannot be photographed.
-        static bool Inked(int[] l, Step s, double k) { using (Bitmap b = Grab(new Rectangle(s.Room.X + (int)((l[0] + l[2]) / 2 * k) - 1, s.Room.Y + (int)(l[1] * k) - 1, 3, 3))) { if (b == null) return true; Color c = b.GetPixel(1, 1); return Math.Abs(c.R - s.Coat.Ink.R) + Math.Abs(c.G - s.Coat.Ink.G) + Math.Abs(c.B - s.Coat.Ink.B) <= 24; } }
+        static bool Inked(int[] l, Step s, double k) { using (Bitmap b = Grab(new Rectangle(s.Room.X + (int)((l[0] + l[2]) / 2 * k) - 1, s.Room.Y + (int)((l[1] + l[3]) / 2 * k) - 1, 3, 3))) { if (b == null) return true; Color c = b.GetPixel(1, 1); return Math.Abs(c.R - s.Coat.Ink.R) + Math.Abs(c.G - s.Coat.Ink.G) + Math.Abs(c.B - s.Coat.Ink.B) <= 24; } }
 
         // ---- the screen that went to sleep
         [DllImport("kernel32")] static extern uint SetThreadExecutionState(uint how); [DllImport("user32")] static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint access); [DllImport("user32")] static extern bool CloseDesktop(IntPtr h);

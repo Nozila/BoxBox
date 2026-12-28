@@ -4316,7 +4316,9 @@ O motor de desenho fechou sem criar a imagem (código 	The drawing engine closed
 A imagem veio com defeito.	The picture came out damaged.
 Para desenhar eu preciso do modelo de imagem ou de uma inteligência artificial. Os dois estão em Ajustes, Voz e IA.	To draw I need the picture model or an AI. Both are in Settings, Voice and AI.
 Para desenhar com cor e sombra eu preciso baixar um modelo de imagem, uma vez só: 	To draw with color and shade I need to download a picture model, just once: 
-. Ele fica neste computador e é de graça. Baixo agora? Sem ele, faço só o contorno.	. It stays on this computer and it is free. Download it now? Without it, I only draw the outline.
+. Ele fica neste computador e é de graça.	. It stays on this computer and it is free.
+ Sem placa de vídeo própria, cada imagem leva alguns minutos.	 Without a graphics card of its own, each picture takes a few minutes.
+ Baixo agora? Sem ele, faço só o contorno.	 Download it now? Without it, I only draw the outline.
 Fiz só o contorno. Se quiser cor e sombra depois, baixe em Ajustes, Voz e IA.	I only drew the outline. If you want color and shade later, download it in Settings, Voice and AI.
 Baixando o desenho com cor: 	Downloading color drawing: 
 Baixei o que faltava. Posso desenhar agora? Vou usar o mouse por um ou dois minutos.	I downloaded what was missing. Can I draw now? I will use the mouse for a minute or two.

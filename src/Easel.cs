@@ -7,29 +7,104 @@ using System.Runtime.InteropServices;
 
 namespace BoxBox
 {
-    /// One color with one width of brush, and every line that goes with it: x, y, x, y, in the pixels of the plan.
+    /// One color with one width of brush, and every line that goes with it, each one a single touch of the brush: x, y, x, y and so on, in the pixels of the plan.
     internal sealed class Coat { public int Width; public Color Ink; public List<int[]> Lines = new List<int[]>(); public string Hex { get { return "#" + Ink.R.ToString("X2") + Ink.G.ToString("X2") + Ink.B.ToString("X2"); } } }
 
     /// Turns a picture into what a hand does with a brush: few colors, the large areas first and with the thick brush, then
-    /// what is left with a thinner one. What comes later may cover what came before, so the first lines can be long.
+    /// around the edge of each one in a single movement, and at last the thin lines. What comes later may cover what came before.
     internal sealed class Easel
     {
         internal const int Side = 640, Most = 2600; public int Wide, High; public List<Coat> Coats = new List<Coat>(); public int Count { get { int n = 0; foreach (Coat c in Coats) n += c.Lines.Count; return n; } }
         /// The plan with as much detail as fits in the number of lines a person has the patience to watch.
-        internal static Easel Plan(Bitmap picture) { Easel e = null; int[][] tries = { new int[] { 14, 12, 5, 2 }, new int[] { 12, 12, 5 }, new int[] { 9, 14, 7 }, new int[] { 7, 16, 9 } }; foreach (int[] t in tries) { e = new Easel(); int[] w = new int[t.Length - 1]; Array.Copy(t, 1, w, 0, w.Length); e.Make(picture, t[0], w); if (e.Count <= Most) break; } return e; }
-        byte[] label; Color[] ink;
-        void Make(Bitmap from, int colors, int[] brushes)
+        internal static Easel Plan(Bitmap picture) { Easel e = null; int[][] tries = { new int[] { 26, 8 }, new int[] { 18, 14 }, new int[] { 12, 24 }, new int[] { 8, 0 } }; foreach (int[] t in tries) { e = new Easel(); e.Make(picture, t[0], t[1]); if (e.Count <= Most) break; } return e; }
+        byte[] label; Color[] ink; int[] made;
+        void Make(Bitmap from, int colors, int thin)
         {
             double k = Side / (double)Math.Max(from.Width, from.Height); Wide = Math.Max(16, (int)Math.Round(from.Width * k)); High = Math.Max(16, (int)Math.Round(from.Height * k)); int[] p = new int[Wide * High];
             using (Bitmap b = new Bitmap(Wide, High, PixelFormat.Format32bppArgb)) { using (Graphics g = Graphics.FromImage(b)) { g.Clear(Color.White); g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.DrawImage(from, new Rectangle(0, 0, Wide, High), new Rectangle(0, 0, from.Width, from.Height), GraphicsUnit.Pixel); } BitmapData d = b.LockBits(new Rectangle(0, 0, Wide, High), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb); try { for (int y = 0; y < High; y++) Marshal.Copy(new IntPtr(d.Scan0.ToInt64() + (long)y * d.Stride), p, y * Wide, Wide); } finally { b.UnlockBits(d); } }
-            p = Calm(p); Colors(p, colors); int n = ink.Length; int[] area = new int[n], edge = new int[n]; for (int i = 0; i < label.Length; i++) { area[label[i]]++; int x = i % Wide, y = i / Wide; if (x == 0 || y == 0 || x == Wide - 1 || y == High - 1) edge[label[i]]++; }
+            int[] raw = p; p = Calm(p); Colors(p, colors); int n = ink.Length; int[] area = new int[n], edge = new int[n]; for (int i = 0; i < label.Length; i++) { area[label[i]]++; int x = i % Wide, y = i / Wide; if (x == 0 || y == 0 || x == Wide - 1 || y == High - 1) edge[label[i]]++; }
             int back = 0; for (int i = 1; i < n; i++) if (edge[i] > edge[back]) back = i; bool paper = Math.Min(ink[back].R, Math.Min(ink[back].G, ink[back].B)) > 225; List<int> order = new List<int>(); for (int i = 0; i < n; i++) if (area[i] > 0 && i != back) order.Add(i); order.Sort(delegate(int a, int b) { return area[b].CompareTo(area[a]); }); if (!paper) order.Insert(0, back); // white is already on the paper
-            int[] made = new int[label.Length]; for (int i = 0; i < made.Length; i++) made[i] = paper ? back : -1; bool[] want = new bool[label.Length], may = new bool[label.Length];
-            for (int turn = 0; turn < brushes.Length; turn++) for (int o = 0; o < order.Count; o++)
+            made = new int[label.Length]; for (int i = 0; i < made.Length; i++) made[i] = paper ? back : -1; bool[] want = new bool[label.Length], may = new bool[label.Length];
+            for (int o = 0; o < order.Count; o++) { int c = order[o]; for (int i = 0; i < label.Length; i++) { want[i] = label[i] == c && made[i] != c; may[i] = order.IndexOf(label[i]) >= o; } if (Left(want) >= 150) Lay(12, c, Rows(want, may, 12)); }
+            foreach (int c in order)
             {
-                int c = order[o], w = brushes[turn], left = 0; for (int i = 0; i < label.Length; i++) { want[i] = label[i] == c && made[i] != c; if (want[i]) left++; may[i] = label[i] == c || turn == 0 && order.IndexOf(label[i]) > o; } if (left < (w > 2 ? 60 : 25)) continue;
-                Coat coat = new Coat { Width = w, Ink = ink[c], Lines = Rows(want, may, w) }; if (coat.Lines.Count == 0) continue; foreach (int[] l in coat.Lines) Stamp(made, l, w, c); Coats.Add(coat);
+                int off = 0; for (int i = 0; i < label.Length; i++) { may[i] = label[i] == c; if (may[i] != (made[i] == c)) off++; } if (off < 12) continue;
+                List<int[]> l = new List<int[]>(); foreach (List<Point> e in Edges(Shrink(may, 1))) if (e.Count >= 6) l.Add(Fewer(Smooth(e, true))); Lay(3, c, l);
+                for (int i = 0; i < label.Length; i++) want[i] = may[i] && made[i] != c; if (Left(want) > 40) Lay(5, c, Rows(want, may, 5));
+                if (thin == 0) continue; for (int i = 0; i < label.Length; i++) want[i] = may[i] && made[i] != c; l = new List<int[]>(); foreach (List<Point> e in Follow(Bone(want), 4)) l.Add(Fewer(Smooth(e, false))); Lay(2, c, l);
             }
+            if (thin > 0) Fine(raw, thin);
+        }
+        static int Left(bool[] m) { int n = 0; foreach (bool b in m) if (b) n++; return n; }
+        void Lay(int w, int c, List<int[]> lines) { if (lines.Count == 0) return; foreach (int[] l in lines) Stamp(made, l, w, c); Coats.Add(new Coat { Width = w, Ink = ink[c], Lines = lines }); }
+        static double[] Eye(int c) { return Eye(c >> 16 & 255, c >> 8 & 255, c & 255); }
+        /// The string of a balloon, the spokes of a wheel: calming the picture erased them, so it is looked at once more, against what is painted. Each line has one color from end to end.
+        void Fine(int[] raw, int least)
+        {
+            double[][] eyes = Array.ConvertAll<Color, double[]>(ink, delegate(Color c) { return Eye(c.R, c.G, c.B); }); double[] white = Eye(255, 255, 255); bool[] miss = new bool[raw.Length]; for (int i = 0; i < raw.Length; i++) miss[i] = Far(Eye(raw[i]), made[i] < 0 ? white : eyes[made[i]]) > .006;
+            bool[] fat = Shrink(miss, 2); for (int i = 0; i < fat.Length; i++) fat[i] = !fat[i]; fat = Shrink(fat, 3); for (int i = 0; i < miss.Length; i++) miss[i] &= fat[i]; List<int[]>[] by = new List<int[]>[ink.Length];
+            foreach (List<Point> way in Follow(Bone(miss), least))
+            {
+                int[][] v = { new int[way.Count], new int[way.Count], new int[way.Count] }; for (int i = 0; i < way.Count; i++) for (int t = 0; t < 3; t++) { int x = way[i].X, y = way[i].Y, own = raw[y * Wide + x] >> (16 - 8 * t) & 255, sum = 0, n = 0; for (int dy = -1; dy < 2; dy++) for (int dx = -1; dx < 2; dx++) if (x + dx >= 0 && y + dy >= 0 && x + dx < Wide && y + dy < High) { sum += raw[(y + dy) * Wide + x + dx] >> (16 - 8 * t) & 255; n++; } v[t][i] = Math.Max(0, Math.Min(255, (int)(own + .6 * (own - sum / (double)n)))); }
+                foreach (int[] t in v) Array.Sort(t); int mid = way.Count / 2, c = 0; double[] is_ = Eye(v[0][mid], v[1][mid], v[2][mid]); for (int j = 1; j < eyes.Length; j++) if (Far(eyes[j], is_) < Far(eyes[c], is_)) c = j; int has = 0; foreach (Point q in way) if (made[q.Y * Wide + q.X] == c) has++; if (has > way.Count * .6) continue; if (by[c] == null) by[c] = new List<int[]>(); by[c].Add(Fewer(Smooth(way, false)));
+            }
+            for (int c = 0; c < by.Length; c++) if (by[c] != null) Lay(2, c, by[c]);
+        }
+        static readonly int[] Dx = { 1, 1, 0, -1, -1, -1, 0, 1 }, Dy = { 0, 1, 1, 1, 0, -1, -1, -1 };
+        bool In(bool[] m, int x, int y) { return x >= 0 && y >= 0 && x < Wide && y < High && m[y * Wide + x]; }
+        /// Walks around every area, and around the holes in it too, until it is back where it began.
+        List<List<Point>> Edges(bool[] m)
+        {
+            bool[] been = new bool[m.Length]; List<List<Point>> o = new List<List<Point>>(); for (int y = 0; y < High; y++) for (int x = 0; x < Wide; x++)
+            {
+                if (!m[y * Wide + x] || been[y * Wide + x] || In(m, x - 1, y)) continue; List<Point> way = new List<Point> { new Point(x, y) }; been[y * Wide + x] = true; int px = x, py = y, d = 4, first = -1; for (int n = 0; n < 20000; n++)
+                {
+                    int e = -1; for (int k = 1; k < 9; k++) if (In(m, px + Dx[(d + k) % 8], py + Dy[(d + k) % 8])) { e = (d + k) % 8; break; } if (e < 0 || px == x && py == y && e == first) break; if (first < 0) first = e; px += Dx[e]; py += Dy[e]; way.Add(new Point(px, py)); d = (e + 4) % 8; if (!In(m, px - 1, py)) been[py * Wide + px] = true;
+                }
+                o.Add(way);
+            }
+            return o;
+        }
+        /// The staircase of the pixels becomes the curve it stands for. round: the end meets the beginning.
+        static List<PointF> Smooth(List<Point> way, bool round)
+        {
+            int n = way.Count; List<PointF> o = new List<PointF>(); for (int i = 0; i < n; i++) { if (n < 7 || !round && (i < 2 || i > n - 3)) { o.Add(way[i]); continue; } double x = 0, y = 0; for (int j = -2; j < 3; j++) { Point p = way[(i + j + n) % n]; int k = 3 - Math.Abs(j); x += p.X * k; y += p.Y * k; } o.Add(new PointF((float)(x / 9), (float)(y / 9))); } if (round && n > 6) o.Add(o[0]); return o;
+        }
+        /// Only the points that bend the line.
+        static int[] Fewer(List<PointF> p)
+        {
+            bool[] keep = new bool[p.Count]; keep[0] = keep[p.Count - 1] = true; Stack<int[]> todo = new Stack<int[]>(); todo.Push(new int[] { 0, p.Count - 1 }); while (todo.Count > 0)
+            {
+                int[] t = todo.Pop(); PointF a = p[t[0]], b = p[t[1]]; double vx = b.X - a.X, vy = b.Y - a.Y, n = Math.Sqrt(vx * vx + vy * vy), most = .6; int at = -1; for (int i = t[0] + 1; i < t[1]; i++) { double x = p[i].X - a.X, y = p[i].Y - a.Y, d = n > 1e-6 ? Math.Abs(vx * y - vy * x) / n : Math.Sqrt(x * x + y * y); if (d > most) { most = d; at = i; } } if (at < 0) continue; keep[at] = true; todo.Push(new int[] { t[0], at }); todo.Push(new int[] { at, t[1] });
+            }
+            List<int> o = new List<int>(); for (int i = 0; i < p.Count; i++) if (keep[i]) { o.Add((int)Math.Round(p[i].X)); o.Add((int)Math.Round(p[i].Y)); } if (o.Count == 2) { o.Add(o[0]); o.Add(o[1]); } return o.ToArray();
+        }
+        /// Peels the shape from both sides until only the middle of it is left (Zhang and Suen).
+        bool[] Bone(bool[] m)
+        {
+            bool[] o = (bool[])m.Clone(); List<int> on = new List<int>(), off = new List<int>(); for (int i = 0; i < o.Length; i++) if (o[i]) on.Add(i); int[] nx = { 0, 1, 1, 1, 0, -1, -1, -1 }, ny = { -1, -1, 0, 1, 1, 1, 0, -1 }; bool[] q = new bool[8]; for (bool more = true; more; )
+            {
+                more = false; for (int turn = 0; turn < 2; turn++)
+                {
+                    off.Clear(); foreach (int i in on) { int x = i % Wide, y = i / Wide, n = 0, steps = 0; for (int k = 0; k < 8; k++) if (q[k] = In(o, x + nx[k], y + ny[k])) n++; if (n < 2 || n > 6) continue; for (int k = 0; k < 8; k++) if (!q[k] && q[(k + 1) % 8]) steps++; if (steps != 1) continue; if (turn == 0 ? q[0] && q[2] && q[4] || q[2] && q[4] && q[6] : q[0] && q[2] && q[6] || q[0] && q[4] && q[6]) continue; off.Add(i); }
+                    if (off.Count == 0) continue; more = true; foreach (int i in off) o[i] = false; on.RemoveAll(delegate(int i) { return !o[i]; });
+                }
+            }
+            return o;
+        }
+        /// The lines of the bones, from end to end. Where they cross, it goes on as straight as it can.
+        List<List<Point>> Follow(bool[] m, int least)
+        {
+            bool[] left = (bool[])m.Clone(); List<int> from = new List<int>(), rest = new List<int>(); for (int i = 0; i < m.Length; i++) if (m[i]) { int n = 0; for (int k = 0; k < 8; k++) if (In(m, i % Wide + Dx[k], i / Wide + Dy[k])) n++; (n == 1 ? from : rest).Add(i); } from.AddRange(rest); List<List<Point>> o = new List<List<Point>>(); foreach (int start in from)
+            {
+                if (!left[start]) continue; left[start] = false; List<Point> way = new List<Point> { new Point(start % Wide, start / Wide) }; while (true)
+                {
+                    Point p = way[way.Count - 1], was = way[Math.Max(0, way.Count - 6)]; int best = -1, many = 0; double top = 0; for (int k = 0; k < 8; k++) { if (!In(left, p.X + Dx[k], p.Y + Dy[k])) continue; many++; double ahead = ((p.X - was.X) * Dx[k] + (p.Y - was.Y) * Dy[k]) / Math.Sqrt(Dx[k] * Dx[k] + Dy[k] * Dy[k]); if (best < 0 || ahead > top) { best = k; top = ahead; } }
+                    if (best < 0) break; if (many == 2) foreach (int k in new int[] { (best + 1) % 8, (best + 7) % 8 }) if (In(left, p.X + Dx[k], p.Y + Dy[k])) left[(p.Y + Dy[k]) * Wide + p.X + Dx[k]] = false; Point to = new Point(p.X + Dx[best], p.Y + Dy[best]); way.Add(to); left[to.Y * Wide + to.X] = false;
+                }
+                if (way.Count >= least) o.Add(way);
+            }
+            return o;
         }
         /// Each pixel becomes the middle one of its neighbors: noise goes away and the edges stay.
         int[] Calm(int[] p)
@@ -70,7 +145,10 @@ namespace BoxBox
         {
             if (r == 0) return (bool[])m.Clone(); bool[] a = new bool[m.Length], b = new bool[m.Length]; for (int y = 0; y < High; y++) { int run = 0; for (int x = 0; x < Wide + r; x++) { run = x >= Wide || m[y * Wide + x] ? run + 1 : 0; if (x >= r) a[y * Wide + x - r] = run > Math.Min(2 * r, x); } } for (int x = 0; x < Wide; x++) { int run = 0; for (int y = 0; y < High + r; y++) { run = y >= High || a[y * Wide + x] ? run + 1 : 0; if (y >= r) b[(y - r) * Wide + x] = run > Math.Min(2 * r, y); } } return b;
         }
-        void Stamp(int[] on, int[] l, int w, int c) { double r = w / 2.0; int a = Math.Min(l[0], l[2]), b = Math.Max(l[0], l[2]); for (int dy = -(int)r; dy <= (int)r; dy++) { int y = l[1] + dy, half = (int)Math.Sqrt(Math.Max(0, r * r - dy * dy)); if (y < 0 || y >= High) continue; for (int x = Math.Max(0, a - half); x <= Math.Min(Wide - 1, b + half); x++) on[y * Wide + x] = c; } }
+        void Stamp(int[] on, int[] l, int w, int c)
+        {
+            double r = w / 2.0; int top = w == 2 ? 0 : (int)r; for (int at = 0; at + 3 < l.Length; at += 2) { int n = Math.Max(Math.Abs(l[at + 2] - l[at]), Math.Abs(l[at + 3] - l[at + 1])); for (int i = 0; i <= n; i++) { int cx = n == 0 ? l[at] : (int)Math.Round(l[at] + (l[at + 2] - l[at]) * (double)i / n), cy = n == 0 ? l[at + 1] : (int)Math.Round(l[at + 1] + (l[at + 3] - l[at + 1]) * (double)i / n); for (int dy = -(int)r; dy <= top; dy++) { int y = cy + dy, half = w == 2 ? 1 : (int)Math.Sqrt(Math.Max(0, r * r - dy * dy)); if (y < 0 || y >= High) continue; for (int x = Math.Max(0, cx - half); x <= Math.Min(Wide - 1, cx + (w == 2 ? 0 : half)); x++) on[y * Wide + x] = c; } } }
+        }
         /// How it should look when the last line is done.
         internal Bitmap Show()
         {

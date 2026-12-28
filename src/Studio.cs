@@ -27,9 +27,10 @@ namespace BoxBox
         /// Can this computer make pictures by itself? It needs a video card with its own memory or a lot of common memory, and room in the disk.
         internal static bool Fits(double video, double ram, long free, long need) { return free >= need + (2L << 30) && ram >= 7.4 && (video >= 1.8 || ram >= 15); }
         /// Where a picture can come from now, best first: "aqui" (already here), "baixar" (would work here, free, but has to be downloaded), "google" (a key that charges for each one) or null (only the outline).
+        internal static bool Slow; // no video card of its own: the processor makes it, in minutes and not in seconds
         internal static Func<string> Way = delegate
         {
-            if (Here()) return "aqui"; DateTime no; bool later = DateTime.TryParse(Thinker.Now.Colors, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out no) && (DateTime.Now - no).TotalDays < 30; if (!later) { double v; using (Adapter a = new Adapter()) { a.Read(new Stats()); v = a.Memory; } if (Fits(v, Monitor.Ram(), Gguf.Free(), Bytes)) return "baixar"; } return Ai.Google ? "google" : null;
+            if (Here()) return "aqui"; DateTime no; bool later = DateTime.TryParse(Thinker.Now.Colors, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out no) && (DateTime.Now - no).TotalDays < 30; if (!later) { double v; using (Adapter a = new Adapter()) { a.Read(new Stats()); v = a.Memory; } if (Fits(v, Monitor.Ram(), Gguf.Free(), Bytes)) { Slow = v < 1.8; return "baixar"; } } return Ai.Google ? "google" : null;
         };
         /// The one of Google makes the picture, with the key of the user. It charges, so nobody calls this without a yes.
         internal static Func<string, KeyValuePair<Bitmap, string>> Cloud = delegate(string what)
