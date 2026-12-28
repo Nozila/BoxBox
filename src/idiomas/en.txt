@@ -4317,3 +4317,9 @@ Olhando o desenho com olho crítico	Looking at the drawing with a critical eye
 Para desenhar, o Gemini faz bem melhor do que a IA deste computador. Só o que você pediu para desenhar e o próprio desenho vão para o Google, pela sua chave. Uso o Gemini nos desenhos?	For drawing, Gemini does much better than the AI on this computer. Only what you asked to draw and the drawing itself go to Google, with your key. Should I use Gemini for drawings?
 Com a IA deste computador, o desenho com cor saiu irreconhecível, então fiz só o contorno. Com o Gemini, em Ajustes, Voz e IA, sai bem melhor.	With the AI on this computer, the color drawing came out unrecognizable, so I only did the outline. With Gemini, in Settings, Voice and AI, it comes out much better.
 Para desenhar eu preciso de uma inteligência artificial. Escolha uma em Ajustes, Voz e IA.	To draw I need an artificial intelligence. Choose one in Settings, Voice and AI.
+Olhando o que já está na folha	Looking at what is already on the sheet
+Olhei o desenho, mas não consegui montar essa mudança. Não mexi em nada.	I looked at the drawing, but I could not work out that change. I did not touch anything.
+Pronto, mexi no desenho que já estava na folha.	Done, I changed the drawing that was already on the sheet.
+Já tem um desenho na folha, e mexer nele pede uma IA maior do que a deste computador. Não mexi em nada. Com o Gemini, em Ajustes, Voz e IA, eu consigo.	There is already a drawing on the sheet, and changing it takes a bigger AI than the one on this computer. I did not touch anything. With Gemini, in Settings, Voice and AI, I can do it.
+Já tem um desenho na folha. Pinto o novo por cima dele?	There is already a drawing on the sheet. Should I paint the new one over it?
+Tudo bem, não pintei por cima. Abra uma folha nova e me peça de novo.	All right, I did not paint over it. Open a new sheet and ask me again.

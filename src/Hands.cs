@@ -216,6 +216,8 @@ namespace BoxBox
             List<IntPtr> own = new List<IntPtr>(); int me; using (System.Diagnostics.Process p = System.Diagnostics.Process.GetCurrentProcess()) me = p.Id; EnumWindows(delegate(IntPtr h, IntPtr l) { int id; if (IsWindowVisible(h)) { GetWindowThreadProcessId(h, out id); if (id == me && SetWindowDisplayAffinity(h, 0x11)) own.Add(h); } return true; }, IntPtr.Zero);
             try { if (own.Count > 0) Thread.Sleep(90); return Grab(r); } finally { foreach (IntPtr h in own) SetWindowDisplayAffinity(h, 0); }
         }
+        /// The sheet as it is now, for who draws to look at before touching it. null when it cannot be seen.
+        internal Bitmap Page(Sight w, Rectangle r) { if (r.Width < 40 || r.Height < 40 || w == null || !Front(w.Window)) return null; Thread.Sleep(150); return Clean_(r); }
         public string Snap(Sight w, bool whole)
         {
             try
