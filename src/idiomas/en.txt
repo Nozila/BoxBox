@@ -4243,7 +4243,7 @@ Ouvindo, com chiado no microfone. Se eu não entender, abaixe o volume dele no W
  está aberto. O que você precisa?	 is open. What do you need?
 O que a gente faz agora?	What are we doing now?
 Desenha uma gota de água no Paint	Draw a drop of water in Paint
-Compara o preço da RTX 5070 em três lojas	Compare the price of the RTX 5070 in three stores
+Compara os preços da RTX 5070	Compare prices for the RTX 5070
 Abre o YouTube e pesquisa lofi	Open YouTube and search for lofi
 Organiza minha pasta Downloads por tipo	Sort my Downloads folder by type
 Me lembra de beber água em 40 minutos	Remind me to drink water in 40 minutes
