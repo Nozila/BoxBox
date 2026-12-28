@@ -261,7 +261,7 @@ namespace BoxBox
             pending = null; string want = Talk.Plain(title).Trim(); List<Win> l = Windows(); Win w = l.Find(delegate(Win x) { return Talk.Plain(x.Title) == want; }) ?? l.Find(delegate(Win x) { return Talk.Plain(x.Title).Contains(want.TrimEnd('…')); }) ?? l.Find(delegate(Win x) { return Talk.Plain(x.App) == want; }); if (w == null) return Lang.T("Não achei a janela “") + title + "”."; string shut = Guard.Shut(w.App, w.Title, null, never); if (shut != null) return shut; if (!Front(w.H)) return Lang.T("Não consegui trazer a janela para a frente."); target = w.H; return null;
         }
         /// Brings a window to the front. An empty mouse event first, because Windows only obeys the program that last had the user's attention.
-        static bool Front(IntPtr h)
+        internal static bool Front(IntPtr h)
         {
             if (h == IntPtr.Zero) return false; if (Root(GetForegroundWindow()) == Root(h)) return true; if (IsIconic(h)) ShowWindow(h, 9); Send(new Input[] { new Input() }); SetForegroundWindow(h); for (int i = 0; i < 25; i++) { if (Root(GetForegroundWindow()) == Root(h)) return true; Thread.Sleep(20); } return false;
         }
