@@ -4315,3 +4315,4 @@ Foi você que escolheu. Ela responde mais devagar e não encosta na placa.	You c
 Estudando como desenhar 	Studying how to draw 
 A inteligência artificial em uso não conseguiu montar esse desenho com cor.	The AI in use could not put this drawing together in color.
 Olhando o desenho com olho crítico	Looking at the drawing with a critical eye
+Para desenhar, o Gemini faz bem melhor do que a IA deste computador. Só o que você pediu para desenhar e o próprio desenho vão para o Google, pela sua chave. Uso o Gemini nos desenhos?	For drawing, Gemini does much better than the AI on this computer. Only what you asked to draw and the drawing itself go to Google, with your key. Should I use Gemini for drawings?

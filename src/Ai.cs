@@ -89,7 +89,7 @@ namespace BoxBox
         static double Soonest(string[] models) { double best = 0; bool first = true; lock (rest) foreach (string m in models) { DateTime t; double s = rest.TryGetValue(m, out t) ? Math.Max(0, (t - DateTime.UtcNow).TotalSeconds) : 0; if (first || s < best) best = s; first = false; } return best; }
         static void Rested(string m, int code) { if (code == 429 || code == 404 || code >= 500 || code == -3) lock (rest) rest[m] = DateTime.UtcNow.AddMinutes(10); }
         static bool Got(object input) { foreach (object x in List(input)) if (Get(x, "type") as string == "function_result") return true; return false; }
-        static Dictionary<string, object> By(string id, string[] models, string system, object input, object tools, object format, string level, int most, int ms) { return id == "gemini" ? Gemini(models, system, input, tools, format, level, most, ms) : Other.Call(id, system, input, tools, format, most, ms); }
+        internal static Dictionary<string, object> By(string id, string[] models, string system, object input, object tools, object format, string level, int most, int ms) { return id == "gemini" ? Gemini(models, system, input, tools, format, level, most, ms) : Other.Call(id, system, input, tools, format, most, ms); }
         static Dictionary<string, object> Gemini(string[] models, string system, object input, object tools, object format, string level, int most, int ms)
         {
             Bill.Gate("gemini"); AiError last = new AiError(-2); bool mid = Got(input); if (List(input).Length > 0) input = Parts(input); foreach (string m in Line_(models, mid))

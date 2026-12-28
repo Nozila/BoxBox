@@ -29,7 +29,7 @@ namespace BoxBox
     /// Which AI the user chose, and the one that takes over when it fails. The keys are in files of their own, encrypted.
     public sealed class Thinker
     {
-        public const string File_ = "ia.json"; public string Use { get; set; } public string Spare { get; set; } public string Address { get; set; } public Dictionary<string, string> Models { get; set; } public string Shelf { get; set; } public bool InGame { get; set; } // Shelf: another folder for the models of this computer; InGame: answer with them even with a game open
+        public const string File_ = "ia.json"; public string Use { get; set; } public string Spare { get; set; } public string Draws { get; set; } /* who draws, once the person has said it */ public string Address { get; set; } public Dictionary<string, string> Models { get; set; } public string Shelf { get; set; } public bool InGame { get; set; } // Shelf: another folder for the models of this computer; InGame: answer with them even with a game open
         public Thinker() { Repair(); }
         void Repair() { Use = Maker.Get(Use).Id; if (Spare != null && (Spare == Use || Maker.Get(Spare).Id != Spare)) Spare = null; if (Models == null) Models = new Dictionary<string, string>(); }
         /// Who takes over when the chosen one fails: the one the user picked or, for a service on the internet, the model that is already on this computer.
