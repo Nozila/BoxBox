@@ -624,7 +624,7 @@
 ? Escreva tudo junto: todo dia às 8h me diz o tempo.	? Write it all together: every day at 8 am tell me the weather.
 ? Isso pode gastar 	? This may spend 
 ? Não vi um total aqui, então confira se isso já cobra.	? I didn't see a total here, so check whether this already charges you.
-A 1800 MHz ela foi de 	At 1800 MHz it went from 
+No mesmo clock ela foi de 	At the same clock it went from 
 A IA está lenta, tento de novo logo	The AI is slow, I will try again soon
 A IA que você configurou	The AI you set up
 A Microsoft não aceitou esses dados. Confira o App ID, o Tenant ID e o segredo.	Microsoft did not accept this data. Check the App ID, the Tenant ID and the secret.
@@ -1910,7 +1910,7 @@ Matiz	Hue
 Me chama de chefe e não usa exclamação	Call me boss and do not use exclamation marks
 Medido	Measured
 Medido aqui	Measured here
-Medido duas vezes a 1800 MHz. Só fica se baixar o consumo de verdade.	Measured twice at 1800 MHz. It only stays if it really lowers power use.
+Medido duas vezes no mesmo clock. Só fica se baixar o consumo de verdade.	Measured twice at the same clock. It only stays if it really lowers power use.
 Medido em 	Measured in 
 Medindo por um segundo.	Measuring for one second.
 Medir antes e depois	Measure before and after

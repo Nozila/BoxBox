@@ -43,13 +43,13 @@ namespace BoxBox
     public sealed class Usage
     {
         /// °C where the maker's own margin reaches 0 and where the chip foresees shutting down. Each chip says its own; these two only stand in until it does.
-        public static int Limit { get { return limit; } } public static int Danger { get { return danger; } } static int limit = 82, danger = 87; static bool told; public int LimitAt { get; set; } public int DangerAt { get; set; }
+        public static int Limit { get { return limit; } } public static int Danger { get { return danger; } } static int limit = 82, danger = 87; static bool told; public int LimitAt { get; set; } public int DangerAt { get; set; } public int ClockAt { get; set; } // the highest clock of the graphics chip
         internal static bool Fits(int a, int b) { return a >= 60 && a <= 105 && b > a && b <= 120; }
         /// Said by the chip itself, now (live) or the last time it was asked.
         internal static void Learn(int a, int b, bool live) { if (!Fits(a, b) || told && !live) return; limit = a; danger = b; told |= live; }
         public Dictionary<string, Day> Days { get; set; } public Dictionary<string, long> Seen { get; set; } public int Format { get; set; } const int Current = 2;
         public Usage() { Days = new Dictionary<string, Day>(); Seen = new Dictionary<string, long>(); }
-        public static Usage Load(string file) { try { if (File.Exists(file)) { Usage u = new JavaScriptSerializer().Deserialize<Usage>(File.ReadAllText(file)); if (u != null && u.Days != null && u.Seen != null) { if (u.Format < Current) { u.Seen.Clear(); u.Format = Current; } Learn(u.LimitAt, u.DangerAt, false); return u; } } } catch (Exception) { } Usage n = new Usage(); n.Format = Current; return n; }
+        public static Usage Load(string file) { try { if (File.Exists(file)) { Usage u = new JavaScriptSerializer().Deserialize<Usage>(File.ReadAllText(file)); if (u != null && u.Days != null && u.Seen != null) { if (u.Format < Current) { u.Seen.Clear(); u.Format = Current; } Learn(u.LimitAt, u.DangerAt, false); GpuLimits.Learn(u.ClockAt, false); return u; } } } catch (Exception) { } Usage n = new Usage(); n.Format = Current; return n; }
         public static List<string> Folders()
         {
             List<string> l = new List<string>(); string running = ThrottleStop.Running(); if (!string.IsNullOrEmpty(running)) l.Add(Path.GetDirectoryName(running)); l.Add(Path.GetDirectoryName(ThrottleStop.Prepared));
@@ -66,7 +66,7 @@ namespace BoxBox
         /// Reads only the logs that grew since the last time.
         public static Usage Update(string file, List<string> logs)
         {
-            Usage u = Load(file); bool changed = !File.Exists(file); if (told && (u.LimitAt != limit || u.DangerAt != danger)) { u.LimitAt = limit; u.DangerAt = danger; changed = true; } foreach (string dir in logs) foreach (string f in Directory.GetFiles(dir, "????-??-??.txt")) try
+            Usage u = Load(file); bool changed = !File.Exists(file); if (GpuLimits.Told && u.ClockAt != GpuLimits.MaxCap) { u.ClockAt = GpuLimits.MaxCap; changed = true; } if (told && (u.LimitAt != limit || u.DangerAt != danger)) { u.LimitAt = limit; u.DangerAt = danger; changed = true; } foreach (string dir in logs) foreach (string f in Directory.GetFiles(dir, "????-??-??.txt")) try
             {
                 long size = new FileInfo(f).Length, old; if (u.Seen.TryGetValue(f, out old) && old == size) continue; Day d = new Day(); DateTime last = DateTime.MinValue; Reading r;
                 foreach (string line in Lines(f)) { if (!Row(line, out r)) continue; double step = last == DateTime.MinValue ? 1 : Math.Min(3, Math.Max(0, (r.Time - last).TotalSeconds)); last = r.Time; if (r.Mhz < 1000 || r.Temp < 60 || r.Load < 12) continue; d.Seconds += step; d.Heat += r.Temp * step; d.Clock += r.Mhz * step; if (r.Temp >= Limit) d.Warm += step; if (r.Temp >= Danger) d.Hot += step; d.Top = Math.Max(d.Top, r.Temp); }

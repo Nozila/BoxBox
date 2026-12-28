@@ -140,6 +140,7 @@ namespace BoxBox
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetUtilizationRates")] static extern int Utilization(IntPtr d, out Use u);
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetTemperature")] static extern int Temperature(IntPtr d, int sensor, out uint t);
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerUsage")] static extern int Power(IntPtr d, out uint mw);
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetMaxClockInfo")] static extern int Highest(IntPtr d, int kind, out uint mhz);
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetClockInfo")] static extern int Clock(IntPtr d, int kind, out uint mhz);
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetCurrentClocksThrottleReasons")] static extern int Reasons(IntPtr d, out ulong r);
         [StructLayout(LayoutKind.Sequential)] struct Shift { public uint Version, Kind, State; public int Value, Min, Max; }
@@ -155,7 +156,7 @@ namespace BoxBox
         bool Open()
         {
             if (broken || open) return open; if (Init() != 0) { broken = true; return false; } open = true;
-            if (Handle(0, out device) != 0) { Close(); broken = true; } return open;
+            if (Handle(0, out device) != 0) { Close(); broken = true; } else try { uint most; if (Highest(device, 0, out most) == 0) GpuLimits.Learn((int)most, true); } catch (EntryPointNotFoundException) { } return open;
         }
         /// Only the elevated helper may. The ceiling goes first when it comes down and last when it goes away, so the
         /// shifted curve is never asked for more clock than was intended. Both vanish by themselves on a restart.

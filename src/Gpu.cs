@@ -23,7 +23,12 @@ namespace BoxBox
 
     public static class GpuLimits
     {
-        public const int MaxOffset = 195, MinCap = 1200, MaxCap = 3105, Steady = 1500, MaxMemory = 1000;
+        public const int MaxOffset = 195, MaxMemory = 1000; const int First = 3105; static int top = First; static bool told;
+        /// The highest clock this chip has, in MHz, said by the chip itself. The first one this was written on only stands in until it answers.
+        public static int MaxCap { get { return top; } } public static int MinCap { get { return At(1200); } } public static int Steady { get { return At(1500); } }
+        /// The same point of the range of this chip that a clock was in the range of the first one, in steps of 15 like the driver has them.
+        public static int At(int mhz) { return mhz <= 0 ? 0 : (int)Math.Round(mhz * (double)top / First / 15) * 15; }
+        internal static void Learn(int mhz, bool live) { if (mhz < 600 || mhz > 6000 || told && !live) return; top = mhz; told |= live; } internal static bool Told { get { return told; } }
         public static int Memory(int v) { return Math.Max(0, Math.Min(MaxMemory, v)); }
         public static int Watts(int v) { return v <= 0 || v >= 100 ? 0 : Math.Max(40, v); }
         public static int Offset(int v) { return Math.Max(0, Math.Min(MaxOffset, v)); }
@@ -353,7 +358,7 @@ namespace BoxBox
     {
         public sealed class Result { public int Offset; public double Before = -1, After = -1; public string Text; public bool Ok; public int Bad; }
         readonly GpuControl gpu; volatile bool cancel; Thread thread; public volatile bool Active; public volatile int Percent; public volatile string Text; public Action<Result> Finished;
-        static readonly int[] Steps = { 45, 75, 105, 135, 165, 195 }, Points = { 1400, 1800, 2200, 0 }; public const int Margin = 45;
+        static readonly int[] Steps = { 45, 75, 105, 135, 165, 195 }, Points_ = { 1400, 1800, 2200, 0 }; static int[] Points { get { return Array.ConvertAll<int, int>(Points_, GpuLimits.At); } } public const int Margin = 45;
         public Tuner(GpuControl g) { gpu = g; }
         public static int Choose(int good) { return good - Margin < 15 ? 0 : good - Margin; }
         /// Worth keeping only when the watts drop by more than the measurement itself wobbles, and by at least 3%.
@@ -381,7 +386,7 @@ namespace BoxBox
                 ProcessStartInfo i = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--load " + name); i.UseShellExecute = false; i.CreateNoWindow = true; load = Process.Start(i); load.PriorityClass = ProcessPriorityClass.BelowNormal;
                 Text = Lang.T("Calculando a referência no original"); if (!Until(delegate { return l[Load.Ready] == 1 || load.HasExited; }, l, 30000) || load.HasExited) { r.Text = Lang.T("Não consegui usar a placa para o teste."); return r; }
                 Percent = 3; Text = Lang.T("Conferindo a placa no original"); // a chip that already fails as shipped must not be blamed on the voltage
-                foreach (int cap in new int[] { 0, 1800, 0 }) if (!Holds(read, l, load, 0, cap, 8)) { if (cancel) break; r.Text = Lang.T("A placa falhou no original, sem ajuste nenhum. Isso é problema de driver, energia ou da própria placa. Undervolt só pioraria."); return r; }
+                foreach (int cap in new int[] { 0, GpuLimits.At(1800), 0 }) if (!Holds(read, l, load, 0, cap, 8)) { if (cancel) break; r.Text = Lang.T("A placa falhou no original, sem ajuste nenhum. Isso é problema de driver, energia ou da própria placa. Undervolt só pioraria."); return r; }
                 r.Before = Watts(read, l, load, 0); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; }
                 int total = Steps.Length * Points.Length + 12, at = 0;
                 foreach (int offset in Steps)
@@ -415,8 +420,8 @@ namespace BoxBox
         /// The same clock before and after, so that the difference in watts comes from the voltage alone.
         double Watts(Nvidia read, GpuLink l, Process load, int offset)
         {
-            Asked = offset; AskedCap = 1800; if (!Until(delegate { return gpu.Settled; }, l, 5000)) return -1; double sum = 0; int n = 0; Stopwatch w = Stopwatch.StartNew();
-            while (w.ElapsedMilliseconds < 9000 && !cancel && !load.HasExited) { l.Beat(Load.Beat); gpu.Want(offset, 1800, 0); Thread.Sleep(250); if (w.ElapsedMilliseconds < 3000) continue; Stats s = new Stats(); read.Read(s); if (s.GpuWatts > 0) { sum += s.GpuWatts; n++; } }
+            int mid = GpuLimits.At(1800); Asked = offset; AskedCap = mid; if (!Until(delegate { return gpu.Settled; }, l, 5000)) return -1; double sum = 0; int n = 0; Stopwatch w = Stopwatch.StartNew();
+            while (w.ElapsedMilliseconds < 9000 && !cancel && !load.HasExited) { l.Beat(Load.Beat); gpu.Want(offset, mid, 0); Thread.Sleep(250); if (w.ElapsedMilliseconds < 3000) continue; Stats s = new Stats(); read.Read(s); if (s.GpuWatts > 0) { sum += s.GpuWatts; n++; } }
             return n == 0 ? -1 : sum / n;
         }
         bool Holds(Nvidia read, GpuLink l, Process load, int offset, int cap, int seconds)
