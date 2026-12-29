@@ -5988,3 +5988,33 @@ Aparelho novo na sua rede: 	New device on your network:
 Falando com o roteador…	Talking to the router…
 câmera	camera
 câmeras	cameras
+A Steam não mostra os amigos desta conta para quem está de fora. Em Privacidade, na Steam, a lista de amigos precisa estar pública.	Steam does not show this account's friends to outsiders. Under Privacy, on Steam, the friends list must be public.
+Não achei esse nome na sua lista de amigos da Steam: 	I did not find that name in your Steam friends list: 
+ está em um jogo	 is in a game
+ está jogando 	 is playing 
+ está online, fora de jogo	 is online, not in a game
+ está offline	 is offline
+A lista de amigos desta conta está vazia.	This account's friends list is empty.
+Nenhum amigo online na Steam agora.	No friends online on Steam right now.
+Ninguém em jogo	Nobody in a game
+Jogando agora: 	Playing now: 
+Online: 	Online: 
+Ainda não sei de qual conta olhar. Em Jogos, Amigos, escolha a conta da Steam.	I do not know which account to look at yet. In Games, Friends, choose the Steam account.
+Quem está online e em qual jogo, sem abrir a Steam.	Who is online and in which game, without opening Steam.
+De qual conta	Which account
+Nenhuma conta da Steam aqui	No Steam account here
+Entre uma vez na Steam neste computador e volte. Uso só o número da conta.	Sign in to Steam once on this computer and come back. I only use the account number.
+Vai para a Steam só o número da conta, sem senha. Funciona quando a lista de amigos do perfil é pública. Os nomes não ficam guardados.	Only the account number goes to Steam, without a password. It works when the profile's friends list is public. The names are not kept.
+Nenhum amigo online agora	No friends online right now
+ em jogo, 	 in a game, 
+pela conta de 	from the account of 
+Jogando agora	Playing now
+Offline	Offline
+Ninguém.	Nobody.
+Ver os nomes	See the names
+Ver os de 	See those of 
+Nas outras lojas não achei uma lista de amigos que dê para ler sem entrar na conta, então elas não aparecem aqui.	In the other stores I did not find a friends list that can be read without signing in, so they do not show up here.
+Abre a conversa na Steam	Opens the chat on Steam
+Conversar com 	Chat with 
+Em um jogo	In a game
+Amigos	Friends

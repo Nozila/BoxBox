@@ -359,6 +359,9 @@
       <ScrollViewer x:Name="LoadsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="40,96,40,26">
         <StackPanel Margin="4,0,0,18"><TextBlock Text="Downloads" Style="{StaticResource Title}"/><TextBlock x:Name="LoadsText" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/></StackPanel><StackPanel x:Name="LoadsPart"/>
       </StackPanel></ScrollViewer>
+      <ScrollViewer x:Name="FriendsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="40,96,40,26">
+        <StackPanel Margin="4,0,0,18"><TextBlock Text="Amigos" Style="{StaticResource Title}"/><TextBlock x:Name="FriendsText" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/></StackPanel><StackPanel x:Name="FriendsPart"/>
+      </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="ReelsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="40,96,40,40">
         <StackPanel Margin="4,0,0,18"><TextBlock Text="Galeria" Style="{StaticResource Title}"/><TextBlock x:Name="ReelsText" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/></StackPanel><StackPanel x:Name="ReelsPart"/>
       </StackPanel></ScrollViewer>

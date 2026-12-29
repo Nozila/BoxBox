@@ -49,7 +49,7 @@ namespace BoxBox
         /// The sentence about a store. null when it is about something else.
         internal static Reply Stores(string text, string all, Diary d, Around a)
         {
-            Loads.Load asked = Shelf_.Asked; if (asked != null && (Yes_.IsMatch(all) || No_.IsMatch(all)))
+            Reply pals = Friends(text, all, a); if (pals != null) return pals; Loads.Load asked = Shelf_.Asked; if (asked != null && (Yes_.IsMatch(all) || No_.IsMatch(all)))
             {
                 Line last = d.Talk.FindLast(delegate(Line x) { return !x.Mine; }); if (a.Now <= Shelf_.Until && !a.Alone && last != null && last.Text != null && last.Text.Contains(asked.Name)) { Shelf_.Asked = null; return new Reply(Yes_.IsMatch(all) ? Off(asked) : Lang.T("Certo, ") + asked.Name + Lang.T(" fica.")); } Shelf_.Asked = null;
             }

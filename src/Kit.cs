@@ -50,7 +50,7 @@ namespace BoxBox
         static readonly string[] Table = {
             "buscar_na_web|Busca no Google fatos atuais: notícias, preços, placares, lugares, horários.|pergunta*:string:o que buscar",
             "ler_pagina|Lê o texto de uma página da internet.|endereco*:string:começando com https://",
-            "lojas_de_jogos|O que os jogos das lojas estão baixando, atualizar, quanto espaço um jogo ocupa, conquistas, preço de um jogo na Steam e a lista de desejos. Desinstalar só pergunta: quem diz sim é a pessoa.|pedido*:string:curto, como: o que está baixando, atualiza meus jogos, quanto o Portal 2 ocupa, desinstala o Portal 2, quanto custa o jogo Hades, minha lista de desejos",
+            "lojas_de_jogos|O que os jogos das lojas estão baixando, atualizar, quanto espaço um jogo ocupa, conquistas, preço de um jogo na Steam, a lista de desejos e os amigos online na Steam. Desinstalar só pergunta: quem diz sim é a pessoa.|pedido*:string:curto, como: o que está baixando, atualiza meus jogos, quanto o Portal 2 ocupa, desinstala o Portal 2, quanto custa o jogo Hades, minha lista de desejos, quem está online, o que o Leo está jogando",
             "jogos_gratis|Jogos pagos que estão de graça para resgatar agora na Epic, Steam e outras lojas.|",
             "clima|Tempo agora e previsão de uma cidade.|cidade:string:vazio usa a do usuário;dias:integer:de 1 a 5",
             "cotacao|Cotação em reais, ao vivo.|moeda*:string:USD, EUR, GBP, ARS, JPY, CAD, CHF ou BTC;valor:number:quanto converter;de_reais:boolean:true para converter reais na moeda",
