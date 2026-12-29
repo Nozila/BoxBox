@@ -16,7 +16,7 @@ namespace BoxBox
     sealed class Pointer : IDisposable
     {
         [DllImport("user32")] static extern int GetWindowLong(IntPtr h, int i); [DllImport("user32")] static extern int SetWindowLong(IntPtr h, int i, int v); [DllImport("user32")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint f);
-        readonly Window window = new Window(); readonly Sprite sprite = new Sprite(); readonly IntPtr handle; Point from, to, now; double bend; bool flying; string next = ""; int flight; readonly Stopwatch time = new Stopwatch(); double k = 1;
+        readonly Window window = new Window(); readonly Sprite sprite = new Sprite(); readonly IntPtr handle; Point from, to, now; double bend; bool flying; string next = ""; int flight; readonly Stopwatch time = new Stopwatch(); double k = 1, there = 1; /* there: how much Windows stretches this window on the screen it goes to */
         public Pointer()
         {
             window.WindowStyle = WindowStyle.None; window.AllowsTransparency = true; window.Background = Brushes.Transparent; window.ShowInTaskbar = false; window.ShowActivated = false; window.Topmost = true; window.ResizeMode = ResizeMode.NoResize; window.IsHitTestVisible = false; window.Title = "Box Box"; window.Width = window.Height = Sprite.Side; window.Content = sprite; handle = new WindowInteropHelper(window).EnsureHandle(); SetWindowLong(handle, -20, GetWindowLong(handle, -20) | 0x20 | 0x80 | 0x8000000);
@@ -29,13 +29,13 @@ namespace BoxBox
         /// Goes to a point of the screen and then clicks ("press"), types ("type") or stays ("rest"). Answers how long it takes to arrive.
         public int Go(int x, int y, string then, Color accent, Point start)
         {
-            sprite.Accent = accent; to = new Point(x, y); next = then; if (!window.IsVisible) { now = start; Place(); sprite.BeginAnimation(UIElement.OpacityProperty, null); sprite.Opacity = 1; window.Show(); PresentationSource s = PresentationSource.FromVisual(window); k = s == null || s.CompositionTarget == null ? 1 : s.CompositionTarget.TransformToDevice.M11; Place(); } else { sprite.BeginAnimation(UIElement.OpacityProperty, null); sprite.Opacity = 1; }
+            sprite.Accent = accent; to = new Point(x, y); there = Pixels.Ratio(x, y); next = then; if (!window.IsVisible) { now = start; Place(); sprite.BeginAnimation(UIElement.OpacityProperty, null); sprite.Opacity = 1; window.Show(); PresentationSource s = PresentationSource.FromVisual(window); k = s == null || s.CompositionTarget == null ? 1 : s.CompositionTarget.TransformToDevice.M11; Place(); } else { sprite.BeginAnimation(UIElement.OpacityProperty, null); sprite.Opacity = 1; }
             sprite.Calm("rest"); from = now; double far = (to - from).Length; flight = SystemParameters.ClientAreaAnimation ? Flight(far) : 0; bend = to.X >= from.X ? -.07 : .07; time.Restart(); if (flight == 0) { now = to; Place(); Arrive(); return 0; } if (!flying) { flying = true; CompositionTarget.Rendering += Fly; } return flight;
         }
         void Fly(object o, EventArgs e) { double t = Math.Min(1, time.ElapsedMilliseconds / (double)Math.Max(1, flight)); now = Path(from, to, bend, t); Place(); if (t >= 1) { Land(); Arrive(); } }
         void Land() { if (flying) { flying = false; CompositionTarget.Rendering -= Fly; } }
         void Arrive() { if (next == "press") sprite.Press(); else sprite.Calm(next); }
-        void Place() { int side = (int)Math.Round(Sprite.Side * k); SetWindowPos(handle, new IntPtr(-1), (int)Math.Round(now.X - Sprite.Tip * k), (int)Math.Round(now.Y - Sprite.Tip * k), side, side, 0x10); }
+        void Place() { double z = k * there; int side = (int)Math.Round(Sprite.Side * z); using (Pixels.Real()) SetWindowPos(handle, new IntPtr(-1), (int)Math.Round(now.X - Sprite.Tip * z), (int)Math.Round(now.Y - Sprite.Tip * z), side, side, 0x10); }
         public void Think() { if (window.IsVisible && !flying) sprite.Calm("think"); else next = next == "press" ? next : "think"; }
         public void Hide()
         {

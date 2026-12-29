@@ -11,7 +11,7 @@ namespace BoxBox
         static void Plan_()
         {
             Func<List<string[]>> had = Apps.Source; Func<bool> holds = Ai.Holds; Func<string, string, string, string> think = Inquiry.Think; Func<string, List<object>, Action<string>, Func<bool>, bool> stream = Runner.Stream; Apps.Source = delegate { return new List<string[]> { new string[] { "Bloco de Notas", "notepad" } }; }; Apps.Forget(); Ai.Holds = delegate { return true; }; Inquiry.Think = delegate { return "{}"; };
-            try { Hopes_(); Finished_(); Aims_(); } finally { Apps.Source = had; Apps.Forget(); Ai.Holds = holds; Inquiry.Think = think; Runner.Stream = stream; }
+            try { Hopes_(); Finished_(); Aims_(); Scales_(); } finally { Apps.Source = had; Apps.Forget(); Ai.Holds = holds; Inquiry.Think = think; Runner.Stream = stream; }
         }
         static void Hopes_()
         {
@@ -38,6 +38,15 @@ namespace BoxBox
             Check("o que só foi esperado não serve de prova", done(ask, idle, whole, form("Tudo salvo", "true", "nada")).StartsWith("não")); Check("o que quis fazer e não fez não é passo", Hope.Idle(named + " => nada mudou na tela\nquis terminar -> ainda não") && !Hope.Idle(named + "\nquis terminar -> ainda não") && !Hope.Idle("") && !Hope.Idle(null));
             List<Step> open = new List<Step> { new Step("abrir", "Bloco de Notas", null) }; Check("abrir não é o pedido inteiro quando ele pede mais", Hope.Short(open, "abre o bloco de notas e cola o texto") && !Hope.Short(open, "abre o bloco de notas") && !Hope.Short(new List<Step>(), "abre o bloco de notas e cola o texto"));
             { int turn = 0, asked = 0; Inquiry.Think = delegate { asked++; return "{}"; }; Screen_ h = new Screen_(); h.Now = Screen_.Of("app.exe", "Loja", "botão:Gerar", "texto:a", "texto:b", "texto:c"); h.Next["clicar Gerar"] = Screen_.Of("app.exe", "Loja", "texto:Resumo", "texto:a", "texto:b", "texto:c"); Runner.Stream = delegate(string sys, List<object> input, Action<string> line, Func<bool> stop) { turn++; line(turn == 1 ? "clicar \"Gerar\"" : turn == 2 ? "ler" : "pronto Gerado."); return true; }; bool good; Runner r = new Runner(h, "resolve isso na página pra mim", null, new List<string>()); r.Patience = 100; r.Run(out good); Check("olhar de novo antes de terminar não escapa da conferência", good && turn == 3 && asked > 0); }
+        }
+        /// Two screens with different scales: what the agent sees and where it clicks are the same pixels.
+        static void Scales_()
+        {
+            bool? before = Pixels.Seen, inside, deeper, after; using (Pixels.Real()) { inside = Pixels.Seen; using (Pixels.Real()) deeper = Pixels.Seen; if (Pixels.Seen != inside) inside = false; } after = Pixels.Seen; Check("vê pixels de verdade só enquanto olha e age, e depois volta ao que era", before == after && (inside == null || inside == true && deeper == true));
+            bool? other = null; using (Pixels.Real()) { Thread t = new Thread(delegate() { other = Pixels.Seen; }); t.Start(); t.Join(); } Check("o resto do programa não muda de escala junto", other == before);
+            Check("quanto a tela de lá é maior que a de cá", Pixels.Of(96, 144) < .67 && Pixels.Of(144, 96) == 1.5 && Pixels.Of(0, 96) == 1 && Pixels.Of(96, 0) == 1 && Pixels.Ratio(0, 0) > 0 && Pixels.Screen(0, 0, false).Width > 0);
+            Sight left = new Sight { Left = -1920, Top = -200, Width = 1920, Height = 1080 }; int x, y; bool ok = Hands.Point(Step.Parse("ponto 500 500 | x"), null, left, out x, out y); Check("um ponto na tela da esquerda fica na tela da esquerda: " + x + " " + y, ok && x == -960 && y == 340); Spot far = new Spot { Kind = "botão", Name = "x", X = 2560, Y = 40, W = 100, H = 30 }; Check("e um botão na da direita, no meio dele", Hands.Point(Step.Parse("clicar 1 \"x\""), far, left, out x, out y) && x == 2610 && y == 55);
+            bool back = true; foreach (int[] s in new int[][] { new int[] { 0, 1920 }, new int[] { -1920, 4480 }, new int[] { -2560, 6400 } }) for (int v = s[0]; v < s[0] + s[1]; v += 37) back &= (int)((long)Hands.Scale(v, s[0], s[1]) * s[1] / 65536) + s[0] == v; Check("o mouse chega ao mesmo pixel em qualquer arranjo de telas", back);
         }
         static void Aims_()
         {
