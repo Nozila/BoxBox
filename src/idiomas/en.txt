@@ -4838,3 +4838,4 @@ Ainda não testado usando o computador.	Not tested using the computer yet.
 Usando o computador, terminou 	Using the computer, it finished 
  pedidos no nosso teste. Bom em 	 requests in our test. Good at 
 . Nem tão bom em 	. Not as good at 
+ sites e nenhum tinha isso escrito com clareza. A busca ficou aberta no navegador.	 sites and none had it clearly written. The search stayed open in the browser.
