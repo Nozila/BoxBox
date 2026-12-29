@@ -83,16 +83,19 @@ namespace BoxBox
         // ---- opened when somebody speaks, and given back when nobody does: it takes about 700 MB of memory
         static readonly object door = new object(); static Again one; static bool opening, slow; static DateTime used; internal static Func<string, bool> Wanted; // is this sentence worth reading again? null: never
         internal static bool Can { get { return Wanted != null && !slow && Here; } }
-        internal static void Warm()
+        internal static Func<bool> Soon; // is something for this program expected now, before any word?
+        /// Only for what may be for this program: a door that slams or the television do not bring 700 MB to the memory, nor keep them there. text: what was understood so far.
+        internal static bool Worth(string text) { Func<string, bool> want = Wanted; Func<bool> soon = Soon; return text == "" ? soon != null && soon() : want != null && want(text); }
+        internal static void Warm(string text)
         {
-            if (!Can) return; lock (door) { used = DateTime.UtcNow; if (one != null || opening || Monitor.Free() < 2.5) return; opening = true; } ThreadPool.QueueUserWorkItem(delegate { Again a = null; try { List<string> names = new List<string> { "Box Box", "overlay", "Paint", "Steam" }; foreach (string[] n in Apps.All) names.Add(n[0]); lock (Keen.Door) a = Open(names); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } lock (door) { one = a; opening = false; if (a == null) slow = true; } });
+            if (!Can || !Worth(text)) return; lock (door) { used = DateTime.UtcNow; if (one != null || opening || Monitor.Free() < 2.5) return; opening = true; } ThreadPool.QueueUserWorkItem(delegate { Again a = null; try { List<string> names = new List<string> { "Box Box", "overlay", "Paint", "Steam" }; foreach (string[] n in Apps.All) names.Add(n[0]); lock (Keen.Door) a = Open(names); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } lock (door) { one = a; opening = false; if (a == null) slow = true; } });
         }
         /// Called now and then by whoever listens.
         internal static void Tidy() { Again a = null; lock (door) if (one != null && (DateTime.UtcNow - used).TotalMinutes > 3) { a = one; one = null; } if (a != null) a.Dispose(); }
         /// The sentence again. It is measured each time: on a computer where it would make the person wait, it is not used any more.
         internal static string Read(string old, List<float[]> sound)
         {
-            Func<string, bool> want = Wanted; if (!Can || !want(old)) return old; Again a; lock (door) a = one; if (a == null) { Warm(); return old; } int n = 0; foreach (float[] f in sound) n += f.Length; float[] x = new float[n + Hearer.Rate / 2]; int at = 0; foreach (float[] f in sound) { f.CopyTo(x, at); at += f.Length; }
+            Func<string, bool> want = Wanted; if (!Can || !want(old)) return old; if (old != "") Warm(old); Again a = null; for (int i = 0; i < 24; i++) { bool soon; lock (door) { a = one; soon = opening; } if (a != null || !soon) break; Thread.Sleep(50); } /* a little patience: it began to open at the first words */ if (a == null) return old; int n = 0; foreach (float[] f in sound) n += f.Length; float[] x = new float[n + Hearer.Rate / 2]; int at = 0; foreach (float[] f in sound) { f.CopyTo(x, at); at += f.Length; }
             Stopwatch t = Stopwatch.StartNew(); string fresh = a.Hear(x); used = DateTime.UtcNow; if (t.Elapsed.TotalSeconds > Math.Max(1.5, n * .6 / Hearer.Rate)) { if (++late >= 3) slow = true; } else late = 0; return Pick(old, fresh);
         }
         static int late;

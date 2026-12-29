@@ -129,9 +129,9 @@ namespace BoxBox
             SherpaOnnxVoiceActivityDetectorAcceptWaveform(ear, f, f.Length); bool voice = SherpaOnnxVoiceActivityDetectorDetected(ear) != 0; const double each = (double)Window / Hearer.Rate;
             if (!Talking)
             {
-                if (!voice) { before.Enqueue(f); if (before.Count > 16) before.Dequeue(); if (++idle % 300 == 0) Again.Tidy(); return; } Again.Warm(); heard.Clear(); heard.AddRange(before); Talking = true; quiet = said = 0; last = ""; stream = Begin(); while (before.Count > 0) { float[] old = before.Dequeue(); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, old, old.Length); }
+                if (!voice) { before.Enqueue(f); if (before.Count > 16) before.Dequeue(); if (++idle % 300 == 0) Again.Tidy(); return; } Again.Warm(""); heard.Clear(); heard.AddRange(before); Talking = true; quiet = said = 0; last = ""; stream = Begin(); while (before.Count > 0) { float[] old = before.Dequeue(); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, old, old.Length); }
             }
-            heard.Add(f); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, f, f.Length); Think(); said += each; quiet = voice ? 0 : quiet == 0 ? Pause : quiet + each; string t = Now(); if (t != last) { last = t; if (Partial != null) Partial(t); }
+            heard.Add(f); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, f, f.Length); Think(); said += each; quiet = voice ? 0 : quiet == 0 ? Pause : quiet + each; string t = Now(); if (t != last) { last = t; if (t != "") Again.Warm(t); if (Partial != null) Partial(t); }
             if (quiet == 0 && said < Longest || quiet > 0 && said < Longest && quiet < (last == "" ? 10 : Enough == null ? 7 : Enough(last)) / 10.0) return; /* nothing written yet: the first word may still be on its way */ End();
         }
         /// The sentence is over: the last word comes out and it goes back to waiting for a voice.
