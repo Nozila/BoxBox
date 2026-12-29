@@ -5022,3 +5022,27 @@ Manter a proporção	Keep the aspect ratio
 Encher a tela	Fill the screen
 No meio, sem escala	Centered, no scaling
 Em Original vale o limite geral, de Computador, Desempenho.	At Original, the general limit from Computer, Performance applies.
+Um terço da tela	A third of the screen
+Um quarto da tela	A quarter of the screen
+Escala com nitidez	Sharpened scaling
+Escolha no jogo uma resolução menor: o driver aumenta a imagem até a da tela.	Choose a lower resolution in the game: the driver enlarges the picture to the screen's.
+Qualidade do DLSS	DLSS quality
+Vale no lugar da opção do jogo, e com raios também.	Used instead of the game's option, and with rays too.
+Ultra desempenho	Ultra performance
+Quadros criados	Generated frames
+Quantos a placa cria em cada jogo com geração de quadros. A resposta não melhora.	How many the card creates in games with frame generation. Response does not improve.
+Limite sem você mexer	Limit while you are idle
+Baixa o FPS quando você para de jogar por um tempo.	Lowers the FPS when you stop playing for a while.
+Limite na bateria	Limit on battery
+Vale fora da tomada, com o Battery Boost do driver.	Applies when unplugged, with the driver's Battery Boost.
+Sombra de contato	Ambient occlusion
+Só em jogos antigos que a NVIDIA preparou. Pesa bastante.	Only in older games NVIDIA prepared. It is quite heavy.
+Baixa	Low
+Média	Medium
+Bordas lisas pela metade do custo, só com MSAA ligado no jogo.	Smooth edges at half the cost, only with MSAA on in the game.
+Textura sem cintilar	Textures without shimmer
+Impede o jogo de forçar textura mais afiada do que deve.	Stops the game from forcing textures sharper than they should be.
+Espaço dos shaders	Shader cache size
+Quanto do disco o driver usa para não montar tudo de novo.	How much disk the driver uses to avoid building everything again.
+Outro número	Another number
+De 20 a 1000. Enter confirma.	From 20 to 1000. Enter confirms.
