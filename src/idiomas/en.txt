@@ -4845,3 +4845,19 @@ Ventoinhas pelo calor: vão ao máximo quando esquentar e voltam sozinhas.	Fans 
 Esse pedido eu já terminei. Se quiser mudar alguma coisa, me diga o quê.	I already finished that request. If you want to change something, tell me what.
 Só seguro uma tecla ou um atalho por vez.	I can only hold one key or one shortcut at a time.
 Soltei a tecla porque outra janela veio para a frente.	I let go of the key because another window came to the front.
+Vídeo	Video
+Rede	Network
+Armazenamento	Storage
+Processador e placa-mãe	Processor and motherboard
+O Windows Update não está disponível neste computador.	Windows Update is not available on this computer.
+O Windows Update não respondeu. Confira a internet e tente de novo.	Windows Update did not answer. Check your internet and try again.
+O Windows não deixou consultar as atualizações.	Windows did not allow checking for updates.
+Procurar mais novos	Look for newer ones
+Drivers das peças	Hardware drivers
+Perguntando ao Windows Update. Costuma levar meio minuto.	Asking Windows Update. It usually takes half a minute.
+Lendo os drivers.	Reading the drivers.
+Versão e data de cada driver instalado.	Version and date of each installed driver.
+O Windows Update não tem nada mais novo para estas peças. O site do fabricante pode ter.	Windows Update has nothing newer for this hardware. The maker's website might.
+O Windows Update tem versão mais nova. Se nada está dando problema, não há pressa.	Windows Update has a newer version. If nothing is going wrong, there is no hurry.
+Há a 	There is 
+O seu é mais novo que o do Windows	Yours is newer than the one from Windows

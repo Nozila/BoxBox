@@ -99,8 +99,29 @@ namespace BoxBox
                 string[] words = { Num(e.Gb, "0.0") + Lang.T(" GB de RAM"), Num(e.Cpu, "0.0") + "% de CPU" }; for (int i = 0; i < 2; i++) { TextBlock t = Small(words[i]); t.TextWrapping = TextWrapping.NoWrap; t.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(t, 2 + i); g.Children.Add(t); } bool own = e.Name.Equals("llama-server", StringComparison.OrdinalIgnoreCase); /* the AI of this computer: it was opened by Box Box, and it closes it */ if (own) n.Text = Lang.T("Modelo de IA deste computador"); if (e.Window || own) { Button b = new Button(); b.Content = closing == e.Name ? Lang.T("Fechar mesmo?") : Lang.T("Fechar"); b.FontSize = 12.5; b.Padding = new Thickness(12, 4, 12, 5); b.HorizontalAlignment = HorizontalAlignment.Right; AutomationProperties.SetName(b, Lang.T("Fechar ") + n.Text); b.Click += delegate { if (closing != one.Name) { closing = one.Name; Eaters(); return; } closing = null; if (own) ThreadPool.QueueUserWorkItem(delegate { Motor.Stop(); Window.Dispatcher.BeginInvoke(new Action(Weigh)); }); else { Checkup.Close(one); Weigh(); } }; Grid.SetColumn(b, 4); g.Children.Add(b); } to.Children.Add(g);
             }
         }
+        // ---- the drivers: read from Windows, compared with what Windows Update has. Installing is done there, by the person.
+        List<Drive_> drives; bool consulting; string askNote;
+        void ReadDrivers()
+        {
+            drives = new List<Drive_>(); if (example) { drives.Add(Drivers.From("Display", "NVIDIA GeForce RTX 4060 Laptop GPU", "32.0.15.9649", "5-5-2026", "NVIDIA", @"pci\ven_10de")); drives.Add(Drivers.From("Display", "Intel(R) Iris(R) Xe Graphics", "32.0.101.7095", "11-24-2026", "Intel", @"pci\ven_8086")); drives.Add(Drivers.From("Net", "Realtek PCIe GbE Family Controller", "10.72.524.2024", "5-24-2024", "Realtek", @"pci\ven_10ec")); drives.Add(Drivers.From("MEDIA", "Realtek High Definition Audio", "6.0.9556.1", "8-1-2023", "Realtek", @"hdaudio\func_01")); Drivers.Match_(drives, new List<string[]> { new string[] { "Intel Corporation Driver Update (32.0.101.7082)", "Intel(R) Iris(R) Xe Graphics", "2025-12-01" }, new string[] { "Realtek Net Driver Update (10.77.110.2026)", "Realtek PCIe GbE Family Controller", "2026-01-10" } }); Drives(); return; } ThreadPool.QueueUserWorkItem(delegate { List<Drive_> l = Drivers.Read(); Window.Dispatcher.BeginInvoke(new Action(delegate { drives = l; Drives(); })); });
+        }
+        void AskDrivers()
+        {
+            if (consulting || example || drives == null) return; consulting = true; askNote = null; Drives(); List<Drive_> l = drives; ThreadPool.QueueUserWorkItem(delegate { string no = Drivers.Search(l); Window.Dispatcher.BeginInvoke(new Action(delegate { consulting = false; askNote = no; Drives(); })); });
+        }
+        void Drives()
+        {
+            StackPanel to = Get<StackPanel>("DriverList"); to.Children.Clear(); Get<Button>("DriversAsk").IsEnabled = !consulting; int newer = 0; foreach (Drive_ d in drives) if (d.Newer > 0) newer++; bool looked = drives.Exists(delegate(Drive_ d) { return d.Looked; });
+            TextBlock top = Small(consulting ? Lang.T("Perguntando ao Windows Update. Costuma levar meio minuto.") : askNote != null ? askNote : drives.Count == 0 ? Lang.T("Lendo os drivers.") : !looked ? Lang.T("Versão e data de cada driver instalado.") : newer == 0 ? Lang.T("O Windows Update não tem nada mais novo para estas peças. O site do fabricante pode ter.") : Lang.T("O Windows Update tem versão mais nova. Se nada está dando problema, não há pressa.")); top.Margin = new Thickness(0, 12, 0, 10); if (newer > 0) { DockPanel p = new DockPanel(); Button go = new Button(); go.Content = Lang.T("Abrir no Windows"); go.FontSize = 12.5; go.Padding = new Thickness(12, 4, 12, 5); go.VerticalAlignment = VerticalAlignment.Center; go.Click += delegate { if (!example) try { System.Diagnostics.Process.Start("ms-settings:windowsupdate-optionalupdates"); } catch (System.ComponentModel.Win32Exception) { } }; DockPanel.SetDock(go, Dock.Right); p.Children.Add(go); p.Children.Add(top); to.Children.Add(p); } else to.Children.Add(top);
+            foreach (Drive_ d in drives)
+            {
+                to.Children.Add(Rule()); Grid g = new Grid(); g.Margin = new Thickness(0, 9, 0, 9); g.MinHeight = 26; foreach (double w in new double[] { 1.1, 2.4, 1.2, 1.9 }) { ColumnDefinition c = new ColumnDefinition(); c.Width = new GridLength(w, GridUnitType.Star); g.ColumnDefinitions.Add(c); } string state = d.Newer > 0 ? Lang.T("Há a ") + d.Offer : d.Newer < 0 ? Lang.T("O seu é mais novo que o do Windows") : d.Date != null ? d.Date.Value.ToString("MMM yyyy", Lang.Culture) : ""; string[] words = { Lang.T(d.Kind), d.Name, Drivers.Said(d), state };
+                for (int i = 0; i < 4; i++) { TextBlock t; if (i == 1) { t = new TextBlock(); t.Text = words[i]; t.FontWeight = FontWeights.SemiBold; } else t = Small(words[i]); t.TextWrapping = TextWrapping.NoWrap; t.TextTrimming = TextTrimming.CharacterEllipsis; t.ToolTip = words[i]; t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(0, 0, 14, 0); if (i == 3 && d.Newer > 0) { t.SetResourceReference(TextBlock.ForegroundProperty, "Text"); t.FontWeight = FontWeights.SemiBold; } Grid.SetColumn(t, i); g.Children.Add(t); } to.Children.Add(g);
+            }
+        }
         void WirePlan()
         {
+            Get<Button>("DriversAsk").Click += delegate { AskDrivers(); };
             Get<Button>("CheckAgain").Click += delegate { LookAround(); }; Get<Button>("EatersAgain").Click += delegate { Weigh(); };
             ListBox goal = Get<ListBox>("Goal"); goal.SelectionChanged += delegate { ListBoxItem i = goal.SelectedItem as ListBoxItem; if (loading || i == null || game == null) return; config.Remember(game, Of(game).Name); config.Game(game).Goal = (int)i.Tag; Changed(false); book.Report(Wish); Window.Dispatcher.BeginInvoke(new Action(Detail)); };
         }
