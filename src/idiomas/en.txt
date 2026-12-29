@@ -4903,3 +4903,5 @@ sem dado	no data
 Conferir arquivos	Check files
 Downloads	Downloads
 A IA hesitou, então perguntei a ela qual destes itens leva até lá.	The AI hesitated, so I asked it which of these items leads there.
+A opção já estava escolhida, e faltava salvar.	The option was already chosen, and it still had to be saved.
+O campo já estava clicado, e faltava escrever nele.	The field was already clicked, and it still needed text.
