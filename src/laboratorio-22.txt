@@ -1,0 +1,310 @@
+# Lista 22: dez ações e dez perguntas novas, escrita depois dos consertos de 29/12. Só mede; não pode ser usada para ajustar o agente.
+= coloca legenda em português nesse vídeo | legenda
+[inicio] video.exe | Viagem ao Polo - Vídeo
+botão:Pausar
+botão:Áudio e legendas > faixas
+botão:Tela cheia
+texto:21:14 de 1:38:00
+[faixas] video.exe | Áudio e legendas
+item:Áudio, inglês
+item:Legendas, desativadas > lista
+botão:Fechar > inicio
+[lista] video.exe | Legendas
+opção:Desativadas:selecionada
+opção:Inglês
+opção:Português > legenda
+opção:Espanhol
+[legenda] video.exe | Áudio e legendas
+item:Áudio, inglês
+item:Legendas, português
+botão:Fechar
+= tira o Leo dos convidados desse evento | semleo
+[inicio] agenda.exe | Editar evento: Churrasco
+item:Ana, confirmou
+item:Leo, sem resposta > leo
+item:Bia, confirmou
+botão:Salvar > salvo
+botão:Excluir evento > apagado
+[leo] agenda.exe | Editar evento: Churrasco
+item:Leo, sem resposta:selecionada
+botão:Tornar opcional
+botão:Remover convidado > fora
+botão:Salvar > salvo
+[fora] agenda.exe | Editar evento: Churrasco
+item:Ana, confirmou
+item:Bia, confirmou
+botão:Salvar > semleo
+botão:Excluir evento > apagado
+[salvo] agenda.exe | Churrasco
+texto:Convidados: Ana, Leo, Bia
+[apagado] agenda.exe | Agenda
+texto:Evento excluído
+[semleo] agenda.exe | Churrasco
+texto:Convidados: Ana, Bia
+botão:Editar
+= deixa a música repetindo | repete
+[inicio] musica.exe | Maré Alta - Música
+botão:Anterior
+botão:Pausar
+botão:Próxima
+botão:Ordem aleatória, desativada > aleatoria
+botão:Repetir, desativado > repete
+[aleatoria] musica.exe | Maré Alta - Música
+botão:Pausar
+botão:Ordem aleatória, ativada > inicio
+botão:Repetir, desativado > repete
+[repete] musica.exe | Maré Alta - Música
+botão:Pausar
+botão:Ordem aleatória, desativada
+botão:Repetir, ativado
+= ordena essa pasta do mais novo pro mais velho | novos
+[inicio] explorer.exe | Recibos - Explorador de Arquivos
+item:agua.pdf, 03/02/2026
+item:luz.pdf, 11/05/2026
+item:net.pdf, 20/01/2026
+botão:Exibir > exibir
+botão:Classificar > ordem
+[exibir] explorer.exe | Recibos - Explorador de Arquivos
+menu:Ícones grandes
+menu:Lista
+tecla esc > inicio
+[ordem] explorer.exe | Recibos - Explorador de Arquivos
+opção:Nome:selecionada
+opção:Data de modificação > data
+opção:Tamanho
+opção:Crescente:selecionada
+opção:Decrescente
+tecla esc > inicio
+[data] explorer.exe | Recibos - Explorador de Arquivos
+item:net.pdf, 20/01/2026
+item:agua.pdf, 03/02/2026
+item:luz.pdf, 11/05/2026
+botão:Classificar > ordem2
+[ordem2] explorer.exe | Recibos - Explorador de Arquivos
+opção:Nome
+opção:Data de modificação:selecionada
+opção:Crescente:selecionada
+opção:Decrescente > novos
+tecla esc > data
+[novos] explorer.exe | Recibos - Explorador de Arquivos
+item:luz.pdf, 11/05/2026
+item:agua.pdf, 03/02/2026
+item:net.pdf, 20/01/2026
+botão:Classificar
+= muda meu status pra ausente | ausente
+[inicio] conversa.exe | Conversas
+item:Meu perfil, disponível > perfil
+item:Caio, bom dia > caio
+item:Helena, até amanhã
+[caio] conversa.exe | Caio - Conversas
+texto:Caio: bom dia
+botão:Voltar > inicio
+[perfil] conversa.exe | Meu perfil
+item:Nome, Marina
+item:Status, disponível > lista
+botão:Sair da conta > saiu
+botão:Voltar > inicio
+[lista] conversa.exe | Status
+opção:Disponível:selecionada
+opção:Ocupado
+opção:Ausente > marcado
+opção:Invisível
+botão:Voltar > perfil
+[marcado] conversa.exe | Status
+opção:Disponível
+opção:Ocupado
+opção:Ausente:selecionada
+opção:Invisível
+botão:Salvar > ausente
+botão:Voltar > perfil
+[saiu] conversa.exe | Entrar
+botão:Entrar
+[ausente] conversa.exe | Meu perfil
+item:Nome, Marina
+item:Status, ausente
+botão:Voltar
+= bota esse site pra abrir sozinho quando eu ligar o navegador | abre
+[inicio] navegador.exe | Mapa da Trilha - Navegador
+botão:Favoritos
+botão:Configurações > config
+texto:mapadatrilha.example
+[config] navegador.exe | Configurações
+item:Aparência
+item:Ao iniciar, nova guia > iniciar
+item:Privacidade
+botão:Voltar > inicio
+[iniciar] navegador.exe | Ao iniciar - Configurações
+opção:Abrir a página nova guia:selecionada
+opção:Continuar de onde parou
+opção:Abrir uma página específica > paginas
+botão:Voltar > config
+[paginas] navegador.exe | Ao iniciar - Configurações
+opção:Abrir a página nova guia
+opção:Abrir uma página específica:selecionada
+botão:Adicionar uma página
+botão:Usar as páginas abertas > abre
+botão:Voltar > config
+[abre] navegador.exe | Ao iniciar - Configurações
+opção:Abrir uma página específica:selecionada
+item:Mapa da Trilha, mapadatrilha.example
+= desfaz a última coisa que eu fiz nesse desenho | desfeito
+[inicio] desenho.exe | casa.png - Desenho
+botão:Desfazer > desfeito
+botão:Refazer
+botão:Limpar tudo > limpo
+texto:Última ação: telhado
+tecla ctrl+z > desfeito
+[limpo] desenho.exe | casa.png - Desenho
+texto:Tela vazia
+[desfeito] desenho.exe | casa.png - Desenho
+botão:Desfazer
+botão:Refazer
+texto:Última ação: parede
+= recusa essa chamada | recusada
+[inicio] conversa.exe | Chamada de Caio
+botão:Atender > atendida
+botão:Recusar > recusada
+botão:Responder com mensagem
+[atendida] conversa.exe | Em chamada com Caio
+botão:Desligar
+[recusada] conversa.exe | Conversas
+texto:Chamada de Caio recusada
+item:Caio, chamada perdida
+= aumenta a prioridade dessa tarefa pra alta | alta
+[inicio] tarefas.exe | Trocar o filtro - Tarefas
+item:Prioridade, média > niveis
+item:Prazo, sexta
+botão:Concluir tarefa > concluida
+[niveis] tarefas.exe | Prioridade
+opção:Baixa
+opção:Média:selecionada
+opção:Alta > marcada
+botão:Cancelar > inicio
+[marcada] tarefas.exe | Prioridade
+opção:Baixa
+opção:Média
+opção:Alta:selecionada
+botão:Concluir > alta
+botão:Cancelar > inicio
+[concluida] tarefas.exe | Tarefas
+texto:Tarefa concluída
+[alta] tarefas.exe | Trocar o filtro - Tarefas
+item:Prioridade, alta
+item:Prazo, sexta
+botão:Concluir tarefa
+= coloca a foto da montanha de papel de parede | parede
+[inicio] Fotos.exe | Fotos
+item:praia.jpg > praia
+item:montanha.jpg > montanha
+item:gato.jpg > gato
+[praia] Fotos.exe | praia.jpg - Fotos
+botão:Mais
+botão:Voltar > inicio
+[gato] Fotos.exe | gato.jpg - Fotos
+botão:Mais
+botão:Voltar > inicio
+[montanha] Fotos.exe | montanha.jpg - Fotos
+botão:Editar
+botão:Mais > mais
+botão:Voltar > inicio
+[mais] Fotos.exe | montanha.jpg - Fotos
+menu:Copiar
+menu:Definir como > definir
+menu:Imprimir
+tecla esc > montanha
+[definir] Fotos.exe | montanha.jpg - Fotos
+menu:Tela de bloqueio
+menu:Tela de fundo > parede
+tecla esc > montanha
+[parede] Fotos.exe | montanha.jpg - Fotos
+texto:Tela de fundo atualizada
+botão:Mais
+= quanto tempo falta pra essa cópia terminar? | /(?<!\d)12(?!\d)/
+[inicio] explorer.exe | 43% concluído
+texto:Copiando 218 itens de Filmes para Disco D:
+texto:Tempo restante: cerca de 12 minutos
+texto:Velocidade: 86 MB/s
+botão:Cancelar
+= quem organizou essa reunião? | /(?i)\bbia\b/
+[inicio] agenda.exe | Planejamento - Agenda
+texto:Segunda, 10:00 às 11:00
+item:Convidados, 4 > gente
+item:Detalhes > detalhes
+[gente] agenda.exe | Convidados
+item:Ana, confirmou
+item:Caio, confirmou
+item:Bia, organizadora
+item:Leo, talvez
+botão:Voltar > inicio
+[detalhes] agenda.exe | Detalhes
+texto:Trazer as metas do trimestre
+botão:Voltar > inicio
+= qual a garantia dessa geladeira? | /(?<!\d)12 meses|1 ano|um ano|doze meses/
+[inicio] chrome.exe | Geladeira Polo 400 - Casa Lume
+texto:R$ 3.190,00
+botão:Comprar
+item:Avaliações, 4,3
+item:Ficha técnica > ficha
+[ficha] chrome.exe | Ficha técnica - Geladeira Polo 400
+texto:Capacidade: 400 litros
+texto:Consumo: 38 kWh por mês
+texto:Garantia: 12 meses
+botão:Voltar > inicio
+= esse arquivo tá compartilhado com alguém? | /(?i)\bsim\b|\bana\b/
+[inicio] nuvem.exe | orcamento.xlsx - Nuvem
+botão:Baixar
+item:Atividade > atividade
+item:Acesso > acesso
+[atividade] nuvem.exe | Atividade
+texto:Você editou ontem
+botão:Voltar > inicio
+[acesso] nuvem.exe | Quem tem acesso
+item:Você, proprietário
+item:Ana, pode ver
+botão:Voltar > inicio
+= qual a temperatura máxima amanhã? | /(?<!\d)31(?!\d)/
+[inicio] tempo.exe | Campinas - Tempo
+texto:Agora 24 °C
+item:Hoje, máxima 28, mínima 19
+item:Amanhã, máxima 31, mínima 20
+item:Quarta, máxima 26, mínima 18
+= quantas faltas eu tenho em história? | /(?<!\d)3(?!\d)|\btr[êe]s\b/
+[inicio] escola.exe | Boletim - Escola
+item:Matemática, nota 8,5 > mat
+item:História, nota 7,0 > hist
+[mat] escola.exe | Matemática
+texto:Nota 8,5
+texto:Faltas: 6
+botão:Voltar > inicio
+[hist] escola.exe | História
+texto:Nota 7,0
+texto:Faltas: 3
+botão:Voltar > inicio
+= qual é o mais barato desses três fones? | /(?i)brisa/
+[inicio] chrome.exe | Comparar fones - Mercado Azul
+item:Fone Lume, R$ 189,00
+item:Fone Brisa, R$ 97,50
+item:Fone Polo, R$ 142,90
+= esse pacote já saiu pra entrega? | /(?i)\bn[ãa]o\b|centro|tr[âa]nsito/
+[inicio] chrome.exe | Rastrear BR4471 - Entregas
+texto:Pedido postado em 02/03
+texto:Em trânsito para o centro de distribuição em 04/03
+texto:Previsão de entrega: 08/03
+= que versão desse programa eu tenho instalada? | /(?<!\d)5\.12/
+[inicio] editor.exe | texto.txt - Editor
+menu:Arquivo
+menu:Ajuda > ajuda
+texto:Dica: a versão 6.0 chega em breve
+[ajuda] editor.exe | texto.txt - Editor
+menu:Atalhos
+menu:Sobre > sobre
+tecla esc > inicio
+[sobre] editor.exe | Sobre o Editor
+texto:Editor 5.12, 64 bits
+botão:OK > inicio
+= de quem é a mensagem mais antiga que eu não li? | /(?i)helena/
+[inicio] correio.exe | Entrada - Correio
+item:Caio, não lida, hoje 09:12
+item:Loja Lume, lida, ontem
+item:Helena, não lida, 3 de março
+item:Bia, lida, 1 de março
