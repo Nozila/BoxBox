@@ -6943,3 +6943,78 @@ nunca	never
 Ouvir o microfone	Listen to the microphone
 Procurar entre as 	Search the 
  páginas e os ajustes	 pages and the settings
+jogado 	played 
+Nenhuma conversa ainda	No conversation yet
+Peça algo aqui embaixo.	Ask for something below.
+Peça: me lembra todo dia às 9.	Ask: remind me every day at 9.
+O que você contar na conversa aparece aqui.	What you tell it in the conversation shows up here.
+Nenhuma partida medida	No match measured
+Nenhum jogo encontrado	No game found
+Abra para entrar em uma loja ou adicionar um jogo.	Open to sign in to a store or add a game.
+Nenhuma conta escolhida	No account chosen
+Abra e diga de quem são os amigos.	Open and say whose friends they are.
+Nenhum jogo para resgatar	No game to claim
+Abra para procurar de novo.	Open to search again.
+Nenhum teste	No test
+Meça um jogo.	Measure a game.
+O que você gravar do jogo aparece aqui.	What you record from the game shows up here.
+Abra para ligar.	Open to turn it on.
+Nada medido ainda	Nothing measured yet
+As temperaturas aparecem em instantes.	The temperatures show up in a moment.
+Nada para ajustar daqui	Nothing to adjust from here
+Abra para ver os perfis e atalhos.	Open to see the profiles and shortcuts.
+Nenhum aparelho que eu comande	No device I can control
+Abra para ver o que está ligado.	Open to see what is connected.
+Quando uma medida pedir, o conselho aparece.	When a measurement calls for it, the advice shows up.
+Se algo travar, a causa fica guardada aqui.	If something crashes, the cause is kept here.
+Peça: reunião amanhã às 15h.	Ask: meeting tomorrow at 3 pm.
+Ainda não olhei a rede	I have not looked at the network yet
+Abra para procurar os aparelhos.	Open to look for the devices.
+Abra para adicionar a primeira.	Open to add the first one.
+No padrão	As it came
+Abra para mudar como ele aparece.	Open to change how it looks.
+Só o básico permitido	Only the basics allowed
+Abra para dizer o que ele pode fazer.	Open to say what it can do.
+Nenhuma IA escolhida	No AI chosen
+Abra para escolher quem pensa.	Open to choose who thinks.
+Nada conectado	Nothing connected
+Abra para ligar celular, casa ou e-mail.	Open to connect phone, home or e-mail.
+Nenhuma parte ligada	No part turned on
+Abra para ligar as que você usa.	Open to turn on the ones you use.
+Quem pensa não está ligado	Who thinks is not connected
+Escolha uma IA em Ajustes, Voz e IA.	Choose an AI in Settings, Voice and AI.
+Não consegui ler as tarefas	I could not read the tasks
+Abra para tentar de novo.	Open to try again.
+Não consegui ler as memórias	I could not read the memories
+Não consegui ler o jogo	I could not read the game
+Abra para ver o que falta.	Open to see what is missing.
+Não consegui ler os jogos	I could not read the games
+Abra e eu tento de novo sozinho.	Open and I keep trying by myself.
+A Steam não mostrou a lista	Steam did not show the list
+Abra para ver o motivo.	Open to see why.
+Não consegui conferir o computador	I could not check the computer
+Abra para conferir de novo.	Open to check again.
+Testes não abriram	Tests did not open
+Abra de novo.	Open again.
+Não achei a pasta das gravações	I did not find the recordings folder
+Ligue o disco ou escolha outra pasta.	Connect the drive or choose another folder.
+Não abriu	It did not open
+Abra para ver.	Open to see.
+Sem leitura de temperatura	No temperature reading
+Não consegui ler brilho e volume	I could not read brightness and volume
+Abra para ver o que dá para ajustar.	Open to see what can be adjusted.
+Os aparelhos não responderam	The devices did not answer
+Confira o cabo e abra de novo.	Check the cable and open again.
+Não consegui ver as peças	I could not see the parts
+Não consegui ler o histórico	I could not read the history
+Não consegui ler a agenda	I could not read the calendar
+Não consegui ler a rede	I could not read the network
+Não consegui ler as câmeras	I could not read the cameras
+Não consegui ler os ajustes	I could not read the settings
+Abra para conferir.	Open to check.
+Não consegui ler as permissões	I could not read the permissions
+Sem elas, ele pergunta antes.	Without them, it asks first.
+Não consegui ler a escolha da IA	I could not read the choice of AI
+Abra para escolher de novo.	Open to choose again.
+Não consegui ler as conexões	I could not read the connections
+Não consegui ler os setores	I could not read the sectors
