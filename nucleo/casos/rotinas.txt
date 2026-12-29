@@ -71,7 +71,7 @@ nada	ajuste do Windows	a tela do jogo
 nada	conta em teclas	7
 nada	conta em teclas	sete vezes oito
 # o pedido inteiro em passos
-abrir https://www.youtube.com/results?search|query=lofi	direto	abre o YouTube e pesquisa lofi
+abrir https://www.youtube.com/results?search_query=lofi	direto	abre o YouTube e pesquisa lofi
 abrir https://www.amazon.com.br/s?k=placa%20de%20v%C3%ADdeo	direto	pesquisa placa de vídeo na amazon
 abrir bloco de notas; escrever - | oi	direto	abre o bloco de notas e escreve oi
 tecla ctrl+w	direto	fecha a aba
