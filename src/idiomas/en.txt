@@ -6283,3 +6283,36 @@ Uma câmera manda vídeo H.265, e este Windows não tem o decodificador. Há doi
 Ver na Microsoft Store	See in the Microsoft Store
 O Windows não abriu a loja.	Windows did not open the store.
 Só abre a página. Depois de instalado, o vídeo começa sozinho.	It only opens the page. Once installed, the video starts by itself.
+Este roteador pede a senha aberta pela rede. Não mandei.	This router wants the password sent openly over the network. I did not send it.
+O roteador não aceitou o usuário ou a senha. Apaguei o que você tinha digitado; confira e digite de novo.	The router did not accept the user or the password. I erased what you had typed; check it and type it again.
+Por este caminho eu só leio e fecho. Para abrir, ligue o UPnP no painel dele ou abra por lá.	This way I only read and close. To open, turn on UPnP in its panel or open it there.
+Não abro porta para o próprio roteador.	I don't open a port to the router itself.
+Para outro aparelho, só com hora para fechar, de no máximo um dia.	For another device, only with a time to close, one day at most.
+Este roteador só abre portas sem hora para fechar, e isso eu não faço para outro aparelho. Abra pelo painel dele.	This router only opens ports with no closing time, and I don't do that for another device. Open it in its panel.
+Este roteador só deixa cada aparelho abrir porta para si mesmo. Abra pelo painel dele.	This router only lets each device open a port for itself. Open it in its panel.
+O roteador abriu sem hora para fechar, então fechei de novo. Abra pelo painel dele.	The router opened it with no closing time, so I closed it again. Open it in its panel.
+Wi-Fi sem senha: 	Wi-Fi with no password: 
+Quem estiver perto entra na sua rede. Coloque uma senha no painel do roteador.	Anyone nearby gets into your network. Set a password in the router's panel.
+Nenhuma porta aberta	No open ports
+Contei também as que alguém abre à mão no painel.	This includes the ones opened by hand in the panel.
+ Essa porta costuma servir para 	 This port is usually for 
+ da internet para outro aparelho da casa: 	 from the internet to another device at home: 
+). Qualquer pessoa na internet vai poder tentar entrar nele por ela, 	). Anyone on the internet will be able to try to get into it, 
+. Se ele tiver senha fraca, entra.	. If its password is weak, they get in.
+ Ele é, ou parece, uma câmera: quem entrar vê a sua casa.	 It is, or looks like, a camera: whoever gets in sees your home.
+Versão do sistema dele: 	Its system version: 
+, desligado	, off
+, canal 	, channel 
+Lendo também com a senha do roteador, que está guardada cifrada neste computador.	Also reading with the router's password, which is kept encrypted on this computer.
+Esquecer a senha	Forget the password
+Com o usuário e a senha dele, eu também leio a versão, o Wi-Fi e as portas abertas à mão. Só leio; fechar uma porta continua pedindo o seu sim.	With its user and password, I also read the version, the Wi-Fi and the ports opened by hand. I only read; closing a port still asks for your yes.
+Ler com a senha do roteador	Read with the router's password
+Usuário do roteador	Router user
+Senha do roteador	Router password
+Usuário do roteador, se ele tiver um	Router user, if it has one
+Conferir e ler	Check and read
+É a senha do painel do roteador, não a do Wi-Fi. Fica cifrada neste computador, nunca vai aberta pela rede e é tentada uma vez só: se ele recusar, eu apago.	It is the password of the router's panel, not the Wi-Fi one. It stays encrypted on this computer, never goes openly over the network and is tried only once: if the router refuses it, I erase it.
+Para qual aparelho	For which device
+Por conversa, abro por até um dia. Por quanto tempo?	By conversation, I open it for up to one day. For how long?
+Não sei qual é esse aparelho. Olhe a rede em Rede de casa e diga o nome que aparece lá.	I don't know which device that is. Look at the network in Home network and say the name shown there.
+Esse aparelho mudou de endereço depois da pergunta. Peça de novo.	That device changed address after the question. Ask again.
