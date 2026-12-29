@@ -16,6 +16,10 @@ struct Thing {
     text: String,
     /// The value of a bar, from 0 to 1000.
     value: f64,
+    /// Larger than the others.
+    size: Option<(i32, i32)>,
+    /// It does not come to the front when it is asked to.
+    stays: bool,
 }
 
 /// One program, the terminal and whatever was asked of them.
@@ -123,13 +127,18 @@ impl Desk {
             ("GetChildren", _) => said(&format!("[[{}]]", kids.into_iter().map(own).collect::<Vec<_>>().join(","))),
             ("GetIndexInParent", _) => said("[6]"),
             ("GetText", _) => said(&format!("[\"{}\"]", t.text.replace('"', "\\\""))),
-            ("GetExtents", ["u", "0"]) if n == 1 => said("[[0,0,600,440]]"),
-            ("GetExtents", ["u", "0"]) => said(&format!("[[10,{},80,20]]", n * 30)),
+            ("GetExtents", ["u", _]) if n == 1 => said("[[0,0,600,440]]"),
+            ("GetExtents", ["u", _]) => {
+                let (w, h) = t.size.unwrap_or((80, 20));
+                said(&format!("[[10,{},{w},{h}]]", n * 30))
+            }
             ("NActions", _) => said(&t.actions.len().to_string()),
             ("GetName", ["i", i]) => said(&format!("[\"{}\"]", t.actions[i.parse::<usize>().expect("a number")])),
             ("DoAction", _) => said("[true]"),
             ("GrabFocus", _) => {
-                t.states.push(ACTIVE);
+                if !t.stays {
+                    t.states.push(ACTIVE);
+                }
                 said("[true]")
             }
             ("SetTextContents", ["s", text]) => {
@@ -152,7 +161,7 @@ impl Desk {
 fn hands(desk: &Arc<Desk>) -> Linux {
     let desk = Arc::clone(desk);
     let bus: Arc<Ask<'static>> = Arc::new(move |words: &[&str]| desk.answer(words));
-    Linux { bus: Some(bus), keys: true, ..Linux::new(&Stop::default()) }
+    Linux { bus: Some(bus), keys: true, portal: Some(Err("não há portal".to_owned())), ..Linux::new(&Stop::default()) }
 }
 
 /// The place of a thing in the list the AI reads.
@@ -392,4 +401,177 @@ fn an_answer_in_the_terminal_does_not_change_the_window() {
     desk.change(1, |t| t.states = ON.to_vec());
     assert_eq!(h.look("").expect("the same window").title, "Lista");
     assert_eq!(h.click(at(&s, "Salvar"), Click::Once), Ok(()));
+}
+
+/// The same desktop on Wayland, with a portal that is not one at the other end of a real socket.
+#[cfg(unix)]
+mod wayland {
+    use super::super::portal::paper::{place, portal, see, Held, Paper, Says};
+    use super::*;
+    use crate::picture::Picture;
+
+    fn there(desk: &Arc<Desk>, paper: Paper) -> (Linux, Held) {
+        let base = hands(desk);
+        let (p, paper) = portal(paper, &base.stop);
+        (Linux { keys: false, portal: Some(Ok(p)), ..base }, paper)
+    }
+
+    fn did(paper: &Held) -> Vec<String> {
+        see(paper).did.clone()
+    }
+
+    fn broken<T: std::fmt::Debug>(r: Result<T, Lost>, word: &str) {
+        assert!(matches!(&r, Err(Lost::Broken(why)) if why.contains(word)), "{word}: {r:?}");
+    }
+
+    #[test]
+    fn keys_wait_for_the_system_and_then_for_another_look() {
+        let desk = Desk::new("Lista", true);
+        let (mut h, paper) = there(&desk, Paper::default());
+        h.look("").expect("a window");
+        // It was asked now, so what was seen before does not count any more, for the clicks either.
+        assert_eq!((h.tap(&["ctrl", "s"]), h.tap(&["ctrl", "s"]), h.click(0, Click::Once)), (Err(Lost::Changed), Err(Lost::Changed), Err(Lost::Changed)));
+        see(&paper).did.clear();
+        h.look("").expect("a window");
+        assert_eq!((h.tap(&["ctrl", "s"]), h.hold("right")), (Ok(()), Ok(())));
+        h.release();
+        let keys: Vec<String> = did(&paper).iter().filter_map(|d| d.strip_prefix("NotifyKeyboardKey")).map(str::to_owned).collect();
+        assert_eq!(keys, ["code 29 1", "sym 115 1", "sym 115 0", "code 29 0", "code 106 1", "code 106 0"]);
+        // Nothing went by the accessibility, that cannot press keys here.
+        assert!(!desk.did().iter().any(|d| d.contains("GenerateKeyboardEvent")));
+        // The window went behind and does not come back by itself: the key would go to whoever is in front.
+        see(&paper).did.clear();
+        desk.change(1, |t| (t.states, t.stays) = (ON.to_vec(), true));
+        broken(h.tap(&["f5"]), "Clique nela");
+        assert!(did(&paper).is_empty());
+    }
+
+    #[test]
+    fn a_password_and_a_no_press_nothing() {
+        let desk = Desk::new("Lista", true);
+        desk.change(4, |t| t.states = ON.to_vec());
+        desk.change(5, |t| t.states.push(FOCUSED));
+        let (mut h, paper) = there(&desk, Paper::default());
+        h.look("").expect("a window");
+        broken(h.tap(&["a"]), "Senha");
+        assert!(did(&paper).is_empty(), "the system was not even asked");
+
+        let desk = Desk::new("Lista", true);
+        let (mut h, paper) = there(&desk, Paper { says: Says::No, ..Paper::default() });
+        h.look("").expect("a window");
+        for _ in 0..2 {
+            broken(h.tap(&["f5"]), "recusada");
+        }
+        assert_eq!(did(&paper).iter().filter(|d| *d == "Start").count(), 1);
+        // What does not need it still works.
+        assert_eq!((h.click(0, Click::Once), h.tap(&["enter"])), (Ok(()), Ok(())));
+    }
+
+    #[test]
+    fn drags_inside_the_window_that_was_chosen() {
+        let desk = Desk::new("Lista", true);
+        let (mut h, paper) = there(&desk, Paper::default());
+        let s = h.look("").expect("a window");
+        let (bia, save) = (at(&s, "Bia"), at(&s, "Salvar"));
+        broken(h.drag(bia, at(&s, "Chave")), "Senha");
+        broken(h.drag(bia, at(&s, "Agora não")), "mesma janela");
+        assert!(did(&paper).is_empty());
+        assert_eq!(h.drag(bia, save), Err(Lost::Changed));
+        see(&paper).did.clear();
+        h.look("").expect("a window");
+        assert_eq!(h.drag(bia, save), Ok(()));
+        let all = did(&paper);
+        assert_eq!(all[..2], ["NotifyPointerMotionAbsolute 58 50 340", "NotifyPointerButton 272 1"]);
+        assert_eq!(all[all.len() - 2..], ["NotifyPointerMotionAbsolute 58 50 100", "NotifyPointerButton 272 0"]);
+        assert_eq!(all.iter().filter(|d| d.contains("Button")).count(), 2);
+
+        // Another one was chosen, by its size.
+        let (mut h, paper) = there(&desk, Paper { shares: (2, 500, 440), ..Paper::default() });
+        h.look("").expect("a window");
+        broken(h.drag(bia, save), "tamanho");
+        assert!(did(&paper).last().is_some_and(|d| d == "Close sessão") && !did(&paper).iter().any(|d| d.starts_with("Notify")));
+
+        // The permission ends on the way.
+        let (mut h, paper) = there(&desk, Paper { closes_in: Some(6), ..Paper::default() });
+        h.look("").expect("a window");
+        assert_eq!(h.drag(bia, save), Err(Lost::Changed));
+        h.look("").expect("a window");
+        broken(h.drag(bia, save), "parou de obedecer");
+        broken(h.drag(bia, save), "acabou");
+        assert_eq!(did(&paper).iter().filter(|d| *d == "Start").count(), 1);
+
+        // Two of the same size cannot be told one from the other.
+        desk.change(9, |t| t.size = Some((600, 440)));
+        let (mut h, paper) = there(&desk, Paper::default());
+        h.look("").expect("a window");
+        broken(h.drag(bia, save), "mesmo tamanho");
+        assert!(did(&paper).is_empty());
+    }
+
+    fn photo(wide: usize, high: usize) -> (std::path::PathBuf, Vec<u8>) {
+        (place("foto"), Picture { wide, high, rgb: vec![9; wide * high * 3] }.png())
+    }
+
+    #[test]
+    fn pictures_only_the_window_in_front_and_leaves_no_file() {
+        let desk = Desk::new("Lista", true);
+        let go = |paper: Paper| {
+            let file = paper.picture.0.clone();
+            let (mut h, paper) = there(&desk, paper);
+            h.look("").expect("a window");
+            let r = h.shot("");
+            assert!(!file.exists());
+            (r, did(&paper))
+        };
+        // There is a password in it: the portal is not even asked.
+        assert_eq!(go(Paper { picture: photo(600, 440), ..Paper::default() }), (Err(Lost::Broken(HIDDEN.to_owned())), vec![]));
+        desk.change(5, |t| t.role = 43);
+        let picture = photo(600, 440);
+        let (r, asked) = go(Paper { picture: picture.clone(), ..Paper::default() });
+        assert!(r.is_ok_and(|png| png == picture.1));
+        assert_eq!(asked, ["Screenshot target=8 interactive=false"]);
+        // The whole screen came instead, or the portal only knows how to take that.
+        broken(go(Paper { picture: photo(1920, 1080), ..Paper::default() }).0, "joguei fora");
+        let (r, asked) = go(Paper { targets: 7, ..Paper::default() });
+        broken(r, "versão 3");
+        assert!(asked.is_empty());
+        broken(go(Paper { says: Says::No, picture: photo(600, 440), ..Paper::default() }).0, "recusada");
+
+        // Another window came to the front while the system was asking.
+        let picture = photo(600, 440);
+        let file = picture.0.clone();
+        let (mut h, _paper) = there(&desk, Paper { says: Says::Late(900), picture, ..Paper::default() });
+        h.look("").expect("a window");
+        let other = Arc::clone(&desk);
+        let hand = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(400));
+            other.change(1, |t| t.states = ON.to_vec());
+        });
+        broken(h.shot(""), "joguei fora");
+        hand.join().expect("the other window");
+        assert!(!file.exists());
+
+        // A bank is refused by its name, whoever asks.
+        let bank = Desk::new("Nubank", true);
+        let (mut h, paper) = there(&bank, Paper { picture: photo(600, 440), ..Paper::default() });
+        assert!(h.look("").expect("a window").shut.is_some() && h.shot("").is_err() && h.tap(&["f5"]).is_err());
+        assert!(did(&paper).is_empty() && h.clips().is_none());
+    }
+
+    #[test]
+    fn what_was_copied_is_read_only_after_it_was_allowed() {
+        let desk = Desk::new("Lista", true);
+        let (mut h, paper) = there(&desk, Paper { text: "bolo da Bia".into(), ..Paper::default() });
+        // Nothing was seen yet, so nobody is asked.
+        assert_eq!((h.clips(), did(&paper).len()), (None, 0));
+        h.look("").expect("a window");
+        assert_eq!((h.clips(), h.click(0, Click::Once)), (Some(0), Err(Lost::Changed)));
+        h.look("").expect("a window");
+        assert_eq!((h.clips(), h.click(0, Click::Once)), (Some(0), Ok(())));
+        see(&paper).news.push((vec!["text/plain"], false));
+        assert_eq!((h.clips(), h.clip().as_deref()), (Some(1), Some("bolo da Bia")));
+        let (mut h, _paper) = there(&desk, Paper { says: Says::No, ..Paper::default() });
+        h.look("").expect("a window");
+        assert_eq!((h.clips(), h.clip()), (None, None));
+    }
 }
