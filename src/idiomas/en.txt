@@ -4977,3 +4977,65 @@ Abrir o armazenamento da Steam	Open Steam's storage
 Deixar onde está	Leave it where it is
 Mudar de disco	Move to another disk
  agora está em 	 is now on 
+Sem ficha deste jogo	No sheet for this game
+Descrição, conquistas e notícias vêm da Steam. As outras lojas não deixam uma lista pública sem entrar na conta.	Description, achievements and news come from Steam. The other stores do not offer a public list without signing in.
+Atualizando	Updating
+Visto 	Seen 
+d 'de' MMMM 'de' yyyy	MMMM d, yyyy
+Sai em	Comes out on
+Saiu em	Came out on
+Estúdio	Studio
+Editora	Publisher
+Gênero	Genre
+Avaliações na Steam	Steam reviews
+% positivas	% positive
+Última atualização	Last update
+Preço agora	Price now
+% a menos que 	% less than 
+Gratuito	Free
+Lendo o que a Steam publica sobre este jogo.	Reading what Steam publishes about this game.
+A Steam não respondeu e não havia cópia guardada.	Steam did not answer and there was no saved copy.
+A Steam não respondeu agora. Isto é da última vez.	Steam did not answer now. This is from last time.
+Conquistas: a Steam só as guarda neste disco depois que a página do jogo é aberta nela uma vez.	Achievements: Steam only keeps them on this disk after the page of the game is opened in it once.
+Notícias e atualizações	News and updates
+Atualização	Update
+Conquistas	Achievements
+As últimas	The latest
+As mais comuns que faltam	The most common ones missing
+% dos jogadores têm	% of players have it
+Para instalar	To install
+Ocupa cerca de 	Takes about 
+ e baixa 	 and downloads 
+Escolha o disco para baixar por aqui.	Choose the disk to download from here.
+Com o SteamCMD, em Downloads, e a Steam fechada, baixo por aqui e você escolhe o disco.	With SteamCMD, in Downloads, and Steam closed, I download from here and you choose the disk.
+Baixar em 	Download to 
+Ver em Downloads	See in Downloads
+Uma lua que não para no lugar, uma cidade que gira com ela e alguém que precisa consertar as duas antes do amanhecer.	A moon that will not stay put, a city that turns with it and someone who has to fix both before dawn.
+Aventura	Adventure
+Versão 1.4: o bairro das marés	Version 1.4: the tide district
+Uma região nova, menos espera ao carregar e o conserto do elevador que parava.	A new region, shorter loading and a fix for the lift that got stuck.
+Trilha sonora já disponível	Soundtrack now available
+Primeira volta	First lap
+Maré alta	High tide
+Sem perder o chão	Without losing the ground
+Relojoeiro	Clockmaker
+ não deixou o desinstalador deste jogo. Remova por ela mesma.	 did not leave an uninstaller for this game. Remove it from there.
+ Horas e jogos da conta aparecem se você ligar esta loja no GOG Galaxy.	 Hours and account games appear if you connect this store in GOG Galaxy.
+Leio os jogos da conta, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.	I read the account's games, the installed ones and what stopped halfway. It does not write the hours to the disk.
+Leio os instalados. A conta, as horas e os downloads ficam em arquivos que só ela lê.	I read the installed ones. The account, the hours and the downloads are in files only it can read.
+Leio os instalados e a versão. A lista da conta fica cifrada, e as horas não estão no disco.	I read the installed ones and the version. The account list is encrypted, and the hours are not on the disk.
+Leio os instalados e a versão de cada um. A conta e as horas não estão no disco.	I read the installed ones and the version of each. The account and the hours are not on the disk.
+Leio os jogos, as horas e as lojas ligadas no GOG Galaxy.	I read the games, the hours and the stores connected in GOG Galaxy.
+Leio os instalados. As horas não estão no disco.	I read the installed ones. The hours are not on the disk.
+Leio os instalados e a versão. O Windows guarda a conta e os downloads para a própria loja.	I read the installed ones and the version. Windows keeps the account and the downloads for the store itself.
+As outras lojas	The other stores
+jogo instalado	game installed
+jogos instalados	games installed
+Desinstalar 	Uninstall 
+Libera 	Frees 
+ no disco 	 on disk 
+Abro a lista do Windows, e você escolhe o jogo nela.	I open the list of Windows, and you choose the game there.
+Quem remove é o desinstalador da própria loja. Confira se o seu progresso está na nuvem.	The store's own uninstaller removes it. Check that your progress is in the cloud.
+Deixar como está	Leave it as it is
+Neste computador	On this computer
+Nenhum jogo instalado neste computador.	No games installed on this computer.
