@@ -11,3 +11,25 @@ O que cada ferramenta permite, segundo o próprio fabricante, e o que o Box Box 
 O Box Box lê só o fim desses arquivos, só com a aba aberta e só depois que você liga. O que não reconhece fica de fora, sem adivinhar. Para responder a uma conversa do Claude, usa o caminho oficial. Nunca abre arquivos de conta ou de chave.
 
 **O próximo passo possível** é trocar a leitura do Codex pelo App Server, que não quebra quando o formato muda. Ele exige abrir um processo do Codex enquanto a aba está em uso.
+
+## Conversas abertas pelo Box Box
+
+Em Ajustes, Conexões, dá para escolher um agente já instalado que fale o [Agent Client Protocol](https://agentclientprotocol.com/protocol/v1/overview), versão 1, e conversar com ele em uma pasta. Essas conversas aparecem na mesma lista do celular, uma vez só, e lá também dá para responder às perguntas.
+
+- O Box Box não oferece ao agente arquivos nem terminal. O que ele faz, faz por conta própria, e pergunta quando as regras dele mandam.
+- A pergunta mostra o comando e os lugares como vieram, além das palavras do agente. O que não cabe inteiro só pode ser recusado.
+- Permitir pelo celular exige a mesma licença de mexer na tela. Se uma parte foi escondida por parecer segredo, só dá para permitir no computador.
+- Formulário que pede senha ou chave é recusado.
+- As conversas terminam quando o Box Box fecha.
+
+## Outros programas perguntando ao Box Box
+
+O Box Box também é um servidor [MCP](https://modelcontextprotocol.io/specification), por HTTP, só em 127.0.0.1 e com chave. Aceita as versões 2025-06-18, 2025-11-25 e 2026-07-28.
+
+| Ferramenta | O que faz |
+|---|---|
+| `medidas` | Temperatura, uso, energia e memória de agora |
+| `jogos` | Nome, horas e a última vez |
+| `quedas` | Telas azuis, quedas do driver e jogos que fecharam |
+| `lembretes` | O que está marcado |
+| `criar_lembrete` | Deixa um pedido na conversa. Só é marcado se a pessoa disser "pode fazer" |

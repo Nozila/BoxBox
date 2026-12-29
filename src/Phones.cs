@@ -188,13 +188,13 @@ namespace BoxBox
         readonly Func<Around> near; readonly Func<bool> away, locked; readonly Dictionary<string, Courier> on = new Dictionary<string, Courier>(); readonly Queue<Action> work = new Queue<Action>(); DateTime seen = DateTime.MinValue.AddTicks(1); bool busy; long old;
         internal Desk Desk; Board panel; internal string NetState { get { lock (on) return panel == null || panel.Cable == null ? null : panel.Cable.State; } } internal int PanelPort { get { lock (on) return panel == null ? 0 : panel.Port; } } internal bool Working { get { lock (work) return busy; } } internal bool Shut { get { return locked(); } }
         readonly Func<object, byte[], KeyValuePair<int, string>> hook; internal Func<string, bool> Act = Reach.Ask; internal Func<bool> Busy = delegate { return Reach.Busy; };
-        public Mail(Func<Around> near, Func<bool> away, Func<bool> locked) { this.near = near; this.away = away; this.locked = locked; Cable.Hook = hook = Letter; }
+        public Mail(Func<Around> near, Func<bool> away, Func<bool> locked) { this.near = near; this.away = away; this.locked = locked; Cable.Hook = hook = Letter; notice = delegate(string s) { near().Edit(delegate(Diary d) { d.Show = s; d.ShowTime = Store.Stamp(DateTime.Now); d.Dirty = true; }); Push(s, delegate { return near().Read().Setup.Asleep(DateTime.Now); }); }; } readonly Action<string> notice;
         /// What a service delivered at the relay. Whoever it is for checks by itself who sent it.
         KeyValuePair<int, string> Letter(object top, byte[] body) { Courier c; lock (on) on.TryGetValue(Ai.Get(top, "to") as string ?? "", out c); Teams_ t = c as Teams_; return t == null || Ai.Get(top, "method") as string != "POST" ? new KeyValuePair<int, string>(404, "") : t.Arrived(Ai.Get(Ai.Get(top, "head"), "authorization") as string, body); }
         /// Opens and closes what the settings ask for. Costs one look at a date when nothing changed.
         public void Look()
         {
-            if (Phones.Box.Stamp == seen) return; lock (on) /* reading inside it: an older reading must not undo a newer one */
+            Crew.Notice = notice; Crew.Look(); Porter.Look(near); if (Phones.Box.Stamp == seen) return; lock (on) /* reading inside it: an older reading must not undo a newer one */
             {
                 DateTime t = Phones.Box.Stamp; Phones x; if (t == seen || !Phones.Box.Read(out x)) return; bool first = seen == DateTime.MinValue.AddTicks(1); seen = t; if (first) { Phone w = x.Get("whatsapp"); string key = w == null ? null : w.Token; ThreadPool.QueueUserWorkItem(delegate { Bridge.Sweep(key); }); }
                 foreach (string id in new List<string>(on.Keys)) { Phone p = x.Get(id); if (p == null || p.Mark != on[id].Mark || !p.On) { on[id].Dispose(); on.Remove(id); } } foreach (Phone p in x.All) if (p.On && !on.ContainsKey(p.Id) && (p.Paired || p.Waits(DateTime.Now))) { Courier c = Courier.For(p, this); on[p.Id] = c; c.Start(); }
@@ -270,6 +270,6 @@ namespace BoxBox
         {
             Gist.Next(); ThreadPool.QueueUserWorkItem(delegate { Reach r = Reach.One; string asked = null; int calm = 0; for (int i = 0; i < 4000 && calm < 5; i++) { Thread.Sleep(500); Watch(); if (Gist.Broke) break; if (!Busy()) { calm++; continue; } calm = 0; if (r.State != Reach.Asking) { asked = null; continue; } string q = r.Say; if (q == asked || string.IsNullOrEmpty(q)) continue; asked = q; string n = Print(q); c.Say(new Slip { Text = q + (r.Sure ? "" : Lang.T("\nResponda por aqui.")), Choices = r.Sure ? new string[][] { new string[] { Lang.T("Fazer"), "tela|sim|" + n }, new string[] { Lang.T("Não"), "tela|nao|" + n } } : null }); } if (Gist.Broke) { c.Say(new Slip { Text = Gist.Unknown }); return; } try { Line l = a.Read().Talk.FindLast(delegate(Line x) { return !x.Mine; }); if (l != null) c.Say(new Slip { Text = l.Text, Files = l.With ?? new List<string>() }); } catch (IOException) { } });
         }
-        public void Dispose() { if (Cable.Hook == hook) Cable.Hook = null; lock (on) { foreach (Courier c in on.Values) c.Dispose(); on.Clear(); if (panel != null) panel.Dispose(); panel = null; } }
+        public void Dispose() { if (Cable.Hook == hook) Cable.Hook = null; if (Crew.Notice == notice) { Crew.Notice = delegate { }; Crew.Quit(); Porter.Quit(); } lock (on) { foreach (Courier c in on.Values) c.Dispose(); on.Clear(); if (panel != null) panel.Dispose(); panel = null; } }
     }
 }

@@ -71,6 +71,8 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
 - **Terminal e compras, se você ligar.** Os dois nascem desligados. Cada comando aparece inteiro na tela e só roda com o seu sim. Na compra, ele mostra o total e espera a sua resposta.
 - **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io).
+- **Agentes de programação.** Abre daqui uma conversa com um agente que você já instalou e que fala o [protocolo ACP](https://agentclientprotocol.com). Quando ele pede para fazer algo, a pergunta aparece no Box Box e só você responde. Ele trabalha com as suas permissões do Windows, e alguns fazem certas coisas sem perguntar. Ainda não foi testado com um de verdade.
+- **Outros programas perguntam ao Box Box.** Um programa deste computador pode ler medidas, jogos, quedas e lembretes, só o que você permitir, um por um. Começa desligado.
 
 ### Mostra o que segura o jogo
 

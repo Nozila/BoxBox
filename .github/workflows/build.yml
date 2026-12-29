@@ -1,6 +1,6 @@
 name: Compilar
 on:
-  push: { branches: [main, idiomas], tags: ['v*'] }
+  push: { branches: [main, idiomas, paginas], tags: ['v*'] }
   pull_request:
 permissions: { contents: read }
 jobs:
@@ -49,6 +49,12 @@ jobs:
           $p = Start-Process .\BoxBox.exe -ArgumentList '--probe','leituras.txt' -PassThru -Wait
           Get-Content leituras.txt -Encoding UTF8
           exit $p.ExitCode
+      - name: O menu em uma janela de verdade
+        shell: powershell
+        run: |
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','menu.txt','now:gta:menu','0' -PassThru; $null = $p.Handle
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); 'nao terminou'; exit 1 }
+          if (Test-Path menu.txt) { Get-Content menu.txt -Encoding UTF8 }; exit $p.ExitCode
       - name: Telas em inglês
         shell: powershell
         if: always() && github.ref == 'refs/heads/idiomas'
@@ -61,8 +67,8 @@ jobs:
             foreach ($p in $run) { if (-not $p.WaitForExit(90000)) { $p.Kill() } }
           }
           $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','telas\games-rolado.png','games:s260','2' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }
-          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','telas\drivers.png','memory:xray:s900','2' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }
-          New-Item telas\readme, telas\readme\en -ItemType Directory | Out-Null; $names = @{ jogo = 'now:gta:pro:x2'; conversa = 'talk:clip:pro:x2'; menu = 'now:gta:pro:x2:cap=games'; rede = 'net:pro:x2'; cameras = 'cams:pro:x2'; mesa = 'desk:pro:x2'; downloads = 'loads:pro:x2'; tarefas = 'tasks:pro:x2'; benchmark = 'bench:pro:x2'; conselhos = 'advice:pro:x2'; avisos = 'alerts:pro:x2'; dia = 'day:pro:x2'; voz = 'settings:assist:mouth:bill:pro:x2:s1050'; claro = 'now:gta:pro:light:x2'; uso = 'settings:assist:mouth:bill:pro:x2:s664'; desempenho = 'machine:pro:x2'; controles = 'controls:pro:x2' }
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','telas\drivers.png','memory:xray:open=drivers:s500','2' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }
+          New-Item telas\readme, telas\readme\en -ItemType Directory | Out-Null; $names = @{ jogo = 'now:gta:pro:x2'; conversa = 'talk:clip:pro:x2'; menu = 'now:gta:pro:x2:cap=games'; rede = 'net:pro:x2'; cameras = 'cams:pro:x2'; mesa = 'desk:pro:x2'; downloads = 'loads:pro:x2'; tarefas = 'tasks:pro:x2'; benchmark = 'bench:pro:x2'; conselhos = 'advice:pro:x2'; avisos = 'alerts:pro:x2'; dia = 'day:pro:x2'; voz = 'settings:assist:mouth:open=speaking:pro:x2'; claro = 'now:gta:pro:light:x2'; uso = 'settings:assist:mouth:bill:open=bill:pro:x2:s560'; desempenho = 'machine:pro:x2'; controles = 'controls:pro:x2' }
           foreach ($to in '', 'en\') {
             $env:BOXBOX_TESTE_IDIOMA = $(if ($to) { 'en' } else { 'pt' }); $keys = @($names.Keys)
             for ($i = 0; $i -lt $keys.Count; $i += 4) {
