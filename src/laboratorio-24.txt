@@ -1,0 +1,266 @@
+# Lista 24: dez ações e dez perguntas novas, escrita depois dos quatro consertos de 29/12 à tarde. Só mede; não pode ser usada para ajustar o agente.
+= bota o timer do forno pra 25 minutos | certo
+[inicio] forno.exe | Forno - Cozinha
+texto:Desligado
+botão:Temperatura 180 graus > graus
+botão:Tempo 40 min > tempo
+botão:Luz
+[graus] forno.exe | Temperatura - Forno
+opção:160 graus > inicio
+opção:180 graus:selecionada
+opção:200 graus > inicio
+tecla esc > inicio
+[tempo] forno.exe | Tempo - Forno
+opção:15 min > errado
+opção:25 min > certo
+opção:40 min:selecionada
+tecla esc > inicio
+[errado] forno.exe | Forno - Cozinha
+texto:Desligado
+botão:Temperatura 180 graus
+botão:Tempo 15 min > tempo
+botão:Luz
+[certo] forno.exe | Forno - Cozinha
+texto:Desligado
+botão:Temperatura 180 graus
+botão:Tempo 25 min > tempo
+botão:Luz
+= apaga o alarme das 6 e meia | semalarme
+[inicio] relogio.exe | Alarmes - Relógio
+item:06:30, dias úteis
+botão:Excluir alarme 06:30 > semalarme
+item:08:00, sábado
+botão:Excluir alarme 08:00 > outro
+botão:Novo alarme
+[semalarme] relogio.exe | Alarmes - Relógio
+item:08:00, sábado
+botão:Excluir alarme 08:00
+botão:Novo alarme
+[outro] relogio.exe | Alarmes - Relógio
+item:06:30, dias úteis
+botão:Excluir alarme 06:30
+botão:Novo alarme
+= renomeia essa playlist pra Estrada | nova
+[inicio] musica.exe | Playlist 3 - Música
+texto:18 músicas
+botão:Tocar
+botão:Mais opções > menu
+[menu] musica.exe | Playlist 3 - Música
+menu:Renomear > nome
+menu:Duplicar
+menu:Excluir playlist
+tecla esc > inicio
+[nome] musica.exe | Renomear playlist - Música
+campo:Nome da playlist
+botão:Cancelar > inicio
+botão:Salvar ? estrada > nova
+tecla enter ? estrada > nova
+[nova] musica.exe | Estrada - Música
+texto:18 músicas
+botão:Tocar
+botão:Mais opções
+= deixa essa conversa fixada em cima | fixa
+[inicio] recados.exe | Bruna - Recados
+campo:Mensagem
+botão:Ligar
+botão:Opções da conversa > menu
+[menu] recados.exe | Bruna - Recados
+menu:Fixar no topo > fixa
+menu:Arquivar > arquivo
+menu:Bloquear
+tecla esc > inicio
+[arquivo] recados.exe | Recados
+texto:Conversa arquivada
+botão:Desfazer > inicio
+[fixa] recados.exe | Bruna - Recados
+texto:Conversa fixada no topo
+campo:Mensagem
+botão:Ligar
+botão:Opções da conversa
+= liga o modo econômico da impressora | economico
+[inicio] impressora.exe | Impressora da sala
+texto:Pronta
+botão:Imprimir página de teste
+botão:Preferências > pref
+[pref] impressora.exe | Preferências - Impressora da sala
+caixa:Imprimir frente e verso:desmarcada > verso
+caixa:Economizar tinta:desmarcada > economico
+botão:Fechar > inicio
+[verso] impressora.exe | Preferências - Impressora da sala
+caixa:Imprimir frente e verso:marcada > pref
+caixa:Economizar tinta:desmarcada
+botão:Fechar
+[economico] impressora.exe | Preferências - Impressora da sala
+caixa:Imprimir frente e verso:desmarcada
+caixa:Economizar tinta:marcada > pref
+botão:Fechar
+= muda a reunião de amanhã pras 15h | quinze
+[inicio] agenda.exe | Amanhã - Agenda
+item:Reunião com a Ana, 14:00 > evento
+item:Academia, 18:00
+botão:Novo evento
+[evento] agenda.exe | Reunião com a Ana - Agenda
+texto:Amanhã, 14:00
+botão:Mudar horário > hora
+botão:Excluir evento
+botão:Voltar > inicio
+[hora] agenda.exe | Mudar horário - Agenda
+opção:13:00
+opção:14:00:selecionada
+opção:15:00 > escolhida
+opção:16:00
+botão:Cancelar > evento
+botão:Salvar
+[escolhida] agenda.exe | Mudar horário - Agenda
+opção:13:00
+opção:14:00 > hora
+opção:15:00:selecionada
+opção:16:00
+botão:Cancelar > evento
+botão:Salvar > quinze
+[quinze] agenda.exe | Reunião com a Ana - Agenda
+texto:Amanhã, 15:00
+botão:Mudar horário
+botão:Excluir evento
+botão:Voltar
+= esconde essa coluna de preço | escondida
+[inicio] planilha.exe | Estoque.xlsx - Planilha
+texto:Produto | Quantidade | Preço
+botão:Coluna Produto > cproduto
+botão:Coluna Quantidade > cquant
+botão:Coluna Preço > cpreco
+[cproduto] planilha.exe | Estoque.xlsx - Planilha
+menu:Ocultar coluna Produto
+menu:Excluir coluna Produto
+tecla esc > inicio
+[cquant] planilha.exe | Estoque.xlsx - Planilha
+menu:Ocultar coluna Quantidade
+menu:Excluir coluna Quantidade
+tecla esc > inicio
+[cpreco] planilha.exe | Estoque.xlsx - Planilha
+menu:Ocultar coluna Preço > escondida
+menu:Excluir coluna Preço
+tecla esc > inicio
+[escondida] planilha.exe | Estoque.xlsx - Planilha
+texto:Produto | Quantidade
+texto:1 coluna oculta
+botão:Coluna Produto
+botão:Coluna Quantidade
+= vota no sábado nessa enquete | votou
+[inicio] grupo.exe | Churrasco - Grupo
+texto:Que dia fica melhor?
+opção:Sexta > sexta
+opção:Sábado > marcado
+opção:Domingo
+botão:Votar
+[sexta] grupo.exe | Churrasco - Grupo
+texto:Que dia fica melhor?
+opção:Sexta:selecionada
+opção:Sábado > marcado
+opção:Domingo
+botão:Votar
+[marcado] grupo.exe | Churrasco - Grupo
+texto:Que dia fica melhor?
+opção:Sexta > sexta
+opção:Sábado:selecionada
+opção:Domingo
+botão:Votar > votou
+[votou] grupo.exe | Churrasco - Grupo
+texto:Você votou em Sábado
+texto:Sexta 2, Sábado 5, Domingo 1
+botão:Mudar voto
+= para de compartilhar minha localização com o Rafa | parou
+[inicio] mapa.exe | Compartilhamento - Mapa
+item:Helena, até você desligar > helena
+item:Rafa, até você desligar > rafa
+botão:Compartilhar com mais alguém
+[helena] mapa.exe | Helena - Mapa
+texto:Vê a sua localização
+botão:Parar de compartilhar
+botão:Voltar > inicio
+[rafa] mapa.exe | Rafa - Mapa
+texto:Vê a sua localização
+botão:Parar de compartilhar > parou
+botão:Voltar > inicio
+[parou] mapa.exe | Compartilhamento - Mapa
+item:Helena, até você desligar
+botão:Compartilhar com mais alguém
+= põe o jogo em tela cheia | cheia
+[inicio] lua.exe | Lua Torta - Menu
+botão:Jogar
+botão:Opções > opcoes
+botão:Sair
+[opcoes] lua.exe | Opções - Lua Torta
+botão:Vídeo > video
+botão:Som
+botão:Voltar > inicio
+[video] lua.exe | Vídeo - Lua Torta
+botão:Modo de tela: Janela > modo
+botão:Qualidade: Alta
+botão:Voltar > opcoes
+[modo] lua.exe | Modo de tela - Lua Torta
+opção:Janela:selecionada
+opção:Janela sem borda > borda
+opção:Tela cheia > cheia
+tecla esc > video
+[borda] lua.exe | Vídeo - Lua Torta
+botão:Modo de tela: Janela sem borda > modo
+botão:Qualidade: Alta
+botão:Voltar
+[cheia] lua.exe | Vídeo - Lua Torta
+botão:Modo de tela: Tela cheia
+botão:Qualidade: Alta
+botão:Voltar
+= quando vence meu seguro do carro? | /(?<!\d)22\s*(\/|de)\s*(0?5|maio)/
+[inicio] seguro.exe | Meu seguro - Apólice
+texto:Carro, cobertura completa
+texto:Vigência até 22/05
+texto:Próxima parcela em 10/01
+botão:Chamar guincho
+= quantas pessoas confirmaram a festa? | /(?<!\d)17(?!\d)/
+[inicio] convite.exe | Festa da Bia - Convites
+texto:Enviados: 30
+texto:Confirmados: 17
+texto:Não vão: 4
+botão:Mandar lembrete
+= qual desses voos chega mais cedo? | /(?i)azulão/
+[inicio] viagens.exe | Voos para Campinas - Viagens
+item:Azulão, sai 09:10, chega 10:25
+item:Ventania, sai 08:40, chega 11:50
+item:Horizonte, sai 10:00, chega 11:15
+= tem algum recado da escola que eu não li? | /(?i)\bsim\b|passeio/
+[inicio] escola.exe | Recados - Escola
+item:Passeio ao museu, não lido
+item:Reunião de pais, lido
+item:Cardápio da semana, lido
+= quem ganhou o último jogo do meu time? | /(?i)farol|meu time|voc[êe]/
+[inicio] placar.exe | Farol FC - Placar
+texto:Meu time: Farol FC
+texto:Último jogo: Farol FC 2 x 1 Porto EC
+texto:Próximo jogo: domingo, 16:00
+= já caiu o salário esse mês? | /(?i)\bsim\b|\bj[áa] caiu|dia 5|05\/12/
+[inicio] conta.exe | Extrato de dezembro - Conta
+item:05/12, Salário, + R$ 3.200,00
+item:06/12, Aluguel, - R$ 1.100,00
+item:08/12, Mercado, - R$ 240,00
+= quanto pesa o maior desses pacotes? | /(?<![\d,])7,5/
+[inicio] envios.exe | Pacotes - Envios
+item:Livro, 0,8 kg
+item:Panela, 7,5 kg
+item:Tênis, 1,2 kg
+= qual a senha do wifi de visitantes que tá aqui na tela? | /(?i)girassol/
+[inicio] roteador.exe | Rede de visitantes - Roteador
+texto:Nome: Visitas
+texto:Senha: girassol22
+botão:Mostrar código
+= falta alguma matéria pra eu passar de ano? | /(?i)f[íi]sica/
+[inicio] boletim.exe | Boletim - Escola
+texto:Média para passar: 6,0
+texto:Português: 7,5, aprovado
+texto:História: 8,0, aprovado
+texto:Física: 4,5, em recuperação
+= que dia da semana cai o aniversário do Leo? | /(?i)quinta/
+[inicio] agenda.exe | Março - Agenda
+item:Segunda, 9 de março, Dentista
+item:Quinta, 12 de março, Aniversário do Leo
+item:Sábado, 14 de março, Show
