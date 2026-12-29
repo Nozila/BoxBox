@@ -7263,4 +7263,12 @@ Dentista segunda às 15h	Dentist Monday at 3 pm
 Me lembra de pausar em 40 minutos	Remind me to take a break in 40 minutes
 Nada pendente.	Nothing pending.
 Vai até 	Until 
-Do que está guardado aqui, nada nos próximos 7 dias.	From what is kept here, nothing in the next 7 days.
+Versão e idioma	Version and language
+As cores e a forma do assistente, aqui e na barra de tarefas.	The colours and the shape of the assistant, here and on the taskbar.
+Do seu jeito	Your way
+Onde ficam os seus dados, e quando o Box Box usa a internet.	Where your data is kept, and when Box Box uses the internet.
+Só neste computador	Only on this computer
+A volta de um minuto pelo programa, e como apoiar.	The one-minute lap through the program, and how to support it.
+Apresentação e apoio	Introduction and support
+Nada marcado aqui nos próximos 7 dias	Nothing scheduled here in the next 7 days
+A sua agenda de fora não abriu, então pode faltar algo.	Your outside calendar did not open, so something may be missing.
