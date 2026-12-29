@@ -2,12 +2,12 @@
 //! in rust.yml: `cargo test -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1`.
 #![cfg(target_os = "linux")]
 use boxbox_agente::agent::{Agent, Clock, Person, Stop};
-use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
+use boxbox_agente::hands::{Click, Look, Lost, Place, Screen, Shot};
 use boxbox_agente::json::{quoted, Json};
 use boxbox_agente::sight::list;
 use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
-use boxbox_linha::picture::SIGN;
+use boxbox_linha::picture::Picture;
 use boxbox_linha::screen::{Reader, HIDDEN, SECRET};
 use std::fs::{create_dir_all, read_to_string, remove_file, write};
 use std::io::{Read, Write};
@@ -177,6 +177,23 @@ fn opens_a_program_of_the_menu() {
     let _ = Command::new("/usr/bin/pkill").args(["-f", PROGRAM]).status();
 }
 
+/// A point of the screen, with nothing of the accessibility to press it.
+#[test]
+#[ignore = "needs a virtual display"]
+fn clicks_on_a_point_of_the_window() {
+    let window = Window::like("Mesa da Bia", "aberto");
+    let mut screen = reader();
+    let seen = look(&mut screen, "Mesa da Bia");
+    let p = seen.sight.spots.iter().find(|s| s.name == "Copiar").expect("the button").place;
+    let was = screen.clips();
+    let _ = screen.point(seen.turn, (p.x + p.w / 2, p.y + p.h / 2), Click::Once).map_err(|e| panic!("{e:?}"));
+    let from = Instant::now();
+    while screen.clip().as_deref() != Some("bolo da Helena") {
+        assert!(from.elapsed() < Duration::from_secs(5), "{was:?} {:?}", read_to_string(&window.log));
+        sleep(Duration::from_millis(100));
+    }
+}
+
 /// The program itself says that it received what was dropped, and that the drag is over.
 #[test]
 #[ignore = "needs a virtual display"]
@@ -195,24 +212,10 @@ fn drags_from_one_place_to_another() {
     assert_eq!(drags, 1);
 }
 
-/// The colors of one of our own pictures, that are not packed.
+/// The colors of one of our own pictures.
 fn points(png: &[u8]) -> (usize, usize, Vec<[u8; 3]>) {
-    assert!(png.starts_with(&SIGN));
-    let four = |at: usize| u32::from_be_bytes([png[at], png[at + 1], png[at + 2], png[at + 3]]) as usize;
-    let (wide, high) = (four(16), four(20));
-    // After the two bytes that begin it, pieces of at most 65535 bytes, each one after 5 others.
-    let (mut at, mut raw) = (43, Vec::new());
-    loop {
-        let (last, size) = (png[at] == 1, usize::from(u16::from_le_bytes([png[at + 1], png[at + 2]])));
-        raw.extend_from_slice(&png[at + 5..at + 5 + size]);
-        at += 5 + size;
-        if last {
-            break;
-        }
-    }
-    assert_eq!(raw.len(), (wide * 3 + 1) * high);
-    let line = |l: &[u8]| l[1..].chunks(3).map(|p| [p[0], p[1], p[2]]).collect::<Vec<_>>();
-    (wide, high, raw.chunks(wide * 3 + 1).flat_map(line).collect())
+    let p = Picture::read(png).expect("a picture");
+    (p.wide, p.high, p.rgb.as_chunks::<3>().0.to_vec())
 }
 
 #[test]
@@ -221,7 +224,10 @@ fn pictures_the_window_and_nothing_private() {
     let _window = Window::like("Mesa da Bia", "aberto");
     let mut screen = reader();
     let seen = look(&mut screen, "Mesa da Bia");
-    let png = screen.shot(seen.turn).expect("a picture");
+    let Shot { png, area } = screen.shot(seen.turn).expect("a picture");
+    let area = area.expect("what it covers");
+    let whole = seen.sight.place;
+    assert!((area.w - whole.w).abs() <= 60 && (area.h - whole.h).abs() <= 60, "{area:?} {whole:?}");
     let (wide, high, all) = points(&png);
     println!("a imagem tem {wide} por {high}");
     let red = all.iter().filter(|p| **p == [255, 0, 0]).count();

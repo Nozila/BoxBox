@@ -62,7 +62,7 @@ Rules:
 - Do not output anything after the last tool call.
 - If finishing, use action=terminate."#;
 
-const ABOUT: &str = "\n\nThis is Windows 11. There is no dock and no Activities menu. The request is in the language of the person. Do only what it asks, nothing wider and nothing else. In the Action line, always quote the exact name of what you click, as it is in the list. Terminate with status success only after the screen shows the result. If the request is a question, answer it in msg_to_user, in the same language as the request, with what is on the screen.";
+const ABOUT: &str = "\n\nThis is Windows 11. There is no dock and no Activities menu. The request is in the language of the person. Do only what it asks, nothing wider and nothing else. In the Action line, always quote the exact name of what you click, as it is in the list. Terminate with status success only after the screen shows the result. If the request is a question, answer it in msg_to_user, in the same language as the request, with what is on the screen, and complete by itself: the name, the place or the number that was asked. When the answer is already on the screen, terminate with it in the first step: never click, type or press a key to read what can already be seen.";
 
 /// A piece of what is said to it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -87,6 +87,8 @@ pub struct Native {
     notes: Vec<String>,
     /// The field that was clicked last, and its number.
     field: Option<(String, usize)>,
+    /// Why the last click was not made, for the next time.
+    doubt: Option<String>,
     /// The system it is told that it is on. Without one, Windows.
     system: Option<&'static str>,
 }
@@ -209,6 +211,26 @@ pub fn meant<'a>(act: &str, (x, y): (i32, i32), w: &'a Sight) -> Option<(usize, 
     inside.or(near)
 }
 
+/// What the program says about a step it held back, for an AI that thinks in English: told only in Portuguese, it took it for a
+/// button that did not answer, and pressed it again.
+pub fn held(told: &str) -> String {
+    if rx!(r" -> n(?:ão fiz|ão repeti): ").hit(told) {
+        format!("Your last action was NOT carried out, and it will not be if you ask again. Choose something else. Reason, in the language of the person: {told}")
+    } else {
+        told.to_owned()
+    }
+}
+
+/// It aimed at one thing and hit the button that leaves the screen. Only when it did not say that it wanted to leave: what it wrote
+/// is what it meant, and the point was off.
+fn astray(act: &str, s: &Spot) -> bool {
+    let (name, say) = (plain(&s.name).trim().to_owned(), plain(act));
+    !act.is_empty()
+        && rx!(r"^(?:voltar|cancelar|fechar|sair|back|go back|cancel|close|exit|quit)$").hit(&name)
+        && !rx!(r"\b(?:volt|cancel|fech|sai|back|return|clos|exit|quit|leav|dismiss|previous)\w*").hit(&say)
+        && !say.contains(&name)
+}
+
 /// ["Control", "s"] is "ctrl+s", and so is "ctrl+s" already written as text.
 fn keys(j: Option<&Json>) -> String {
     let all = match j {
@@ -314,7 +336,12 @@ impl Native {
         note: &str,
         ask: &mut dyn FnMut(&[Message]) -> Result<String, Fault>,
     ) -> Result<Option<String>, Fault> {
-        let reply = ask(&self.messages(request, w, picture, note))?;
+        // It is said once, also when nobody answers.
+        let note = match self.doubt.take() {
+            Some(doubt) => format!("{doubt} {note}").trim_end().to_owned(),
+            None => note.to_owned(),
+        };
+        let reply = ask(&self.messages(request, w, picture, &note))?;
         let act = rx!(r"(?m)^\s*Action:\s*(.+)$").caps(&reply).map_or(String::new(), |m| group(&m, 1).trim().to_owned());
         self.acts.push(if act.is_empty() { "No executable action".to_owned() } else { act.clone() });
         self.says.push(reply.clone());
@@ -337,6 +364,11 @@ impl Native {
                     };
                     // The sentence speaks of one step.
                     let s = meant(if calls.len() == 1 { act } else { "" }, at, w);
+                    if let Some((_, off)) = s.filter(|(_, s)| calls.len() == 1 && verb != "move" && astray(act, s)) {
+                        let name = flat(&off.name).replace('"', "");
+                        self.doubt = Some(format!("That point is the button \"{name}\", and your Action says something else. Nothing was clicked. Use the exact name and the point of one of the things in the list."));
+                        return None;
+                    }
                     if let Some((id, field)) = s.filter(|(_, s)| s.kind == "campo") {
                         self.field = Some((field.name.clone(), id));
                         // Writing in a field already goes to it.
@@ -468,6 +500,26 @@ mod tests {
         w.spots[0].name = "\n".to_owned();
         let drag = said("\"drag\", \"start\": [50, 50], \"end\": [550, 50]");
         assert_eq!(Native::default().lines(&drag, "", &w).as_deref(), Some("arrastar 1 | A pronto"));
+    }
+
+    /// It is told that nothing was clicked, once, before what the program has to say.
+    #[test]
+    fn hitting_the_way_out_by_mistake_clicks_nothing() {
+        let mut w = room();
+        w.place = Area { x: 0, y: 0, w: 1000, h: 1000 };
+        w.spots.push(Spot { kind: "botão".to_owned(), name: "Voltar".to_owned(), place: Area { x: 100, y: 400, w: 200, h: 40 }, ..Spot::default() });
+        let mut n = Native::default();
+        let mut heard = Vec::new();
+        for act in ["Click the Save game button.", "Go back to the last screen.", "Click \"Voltar\"."] {
+            let mut ask = |said: &[Message]| {
+                heard.push(format!("{:?}", said.last()));
+                Ok(format!("Action: {act}\n<tool_call>{{\"arguments\": {{\"action\": \"click\", \"coordinate\": [200, 420]}}}}</tool_call>"))
+            };
+            let got = n.next("salva o jogo", &w, None, "nada mudou", &mut ask).expect("an answer");
+            assert_eq!(got.as_deref(), (!act.contains("Save")).then_some("clicar 2 \"Voltar\""), "{act}");
+        }
+        let told: Vec<bool> = heard.iter().map(|h| h.contains("Nothing was clicked") && h.contains("in the list. nada mudou")).collect();
+        assert_eq!(told, [false, true, false]);
     }
 
     #[test]

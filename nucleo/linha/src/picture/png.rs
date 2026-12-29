@@ -50,6 +50,37 @@ impl Picture {
     }
 }
 
+/// What a byte is guessed to be from the one at its left, the one above and the one at the corner, in each of the five ways.
+pub(super) fn guess(filter: u8, left: u8, up: u8, corner: u8) -> Option<u8> {
+    Some(match filter {
+        0 => 0,
+        1 => left,
+        2 => up,
+        3 => ((u16::from(left) + u16::from(up)) / 2) as u8,
+        4 => {
+            let (a, b, c) = (i32::from(left), i32::from(up), i32::from(corner));
+            let (to_a, to_b, to_c) = ((b - c).abs(), (a - c).abs(), (a + b - 2 * c).abs());
+            if to_a <= to_b && to_a <= to_c { left } else if to_b <= to_c { up } else { corner }
+        }
+        _ => return None,
+    })
+}
+
+/// How long a repetition is and how far back it begins: the first of each symbol. Some bits more tell the rest.
+pub(super) const LONG: [u16; 29] = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+pub(super) const FAR: [u16; 30] = [
+    1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577,
+];
+
+/// How many bits more. The last length is only itself.
+pub(super) fn more_long(i: usize) -> u32 {
+    if i < 8 || i == 28 { 0 } else { (i as u32 - 4) / 4 }
+}
+
+pub(super) fn more_far(i: usize) -> u32 {
+    if i < 4 { 0 } else { (i as u32 - 2) / 2 }
+}
+
 fn big(b: &[u8], at: usize) -> Option<usize> {
     let b = b.get(at..at.checked_add(4)?)?;
     Some(u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as usize)
@@ -59,20 +90,7 @@ fn big(b: &[u8], at: usize) -> Option<usize> {
 fn plain(filter: u8, row: &mut [u8], above: &[u8], deep: usize) -> Option<()> {
     for i in 0..row.len() {
         let (left, corner) = if i >= deep { (row[i - deep], above[i - deep]) } else { (0, 0) };
-        let up = above[i];
-        let guess = match filter {
-            0 => 0,
-            1 => left,
-            2 => up,
-            3 => ((u16::from(left) + u16::from(up)) / 2) as u8,
-            4 => {
-                let (a, b, c) = (i32::from(left), i32::from(up), i32::from(corner));
-                let (to_a, to_b, to_c) = ((b - c).abs(), (a - c).abs(), (a + b - 2 * c).abs());
-                if to_a <= to_b && to_a <= to_c { left } else if to_b <= to_c { up } else { corner }
-            }
-            _ => return None,
-        };
-        row[i] = row[i].wrapping_add(guess);
+        row[i] = row[i].wrapping_add(guess(filter, left, above[i], corner)?);
     }
     Some(())
 }
@@ -139,7 +157,7 @@ impl Names {
 }
 
 /// Opens what was packed. It has to give exactly so many bytes: a small file that would fill the memory is not opened.
-fn unzip(b: &[u8], size: usize) -> Option<Vec<u8>> {
+pub(super) fn unzip(b: &[u8], size: usize) -> Option<Vec<u8>> {
     let head = u16::from_be_bytes([*b.first()?, *b.get(1)?]);
     if head >> 8 & 15 != 8 || head % 31 != 0 || head & 0x20 != 0 {
         return None;
@@ -213,22 +231,15 @@ fn names(bits: &mut Bits) -> Option<(Names, Names)> {
 }
 
 fn block(bits: &mut Bits, out: &mut Vec<u8>, size: usize, letters: &Names, places: &Names) -> Option<()> {
-    const LONG: [u16; 29] = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
-    const FAR: [u16; 30] = [
-        1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577,
-    ];
     loop {
         match letters.next(bits)? {
             256 => return Some(()),
             letter @ 0..=255 if out.len() < size => out.push(letter as u8),
             n if n > 256 => {
                 let i = n - 257;
-                // The last one is only itself.
-                let more = if i < 8 || i == 28 { 0 } else { (i as u32 - 4) / 4 };
-                let long = usize::from(*LONG.get(i)?) + bits.take(more)?;
+                let long = usize::from(*LONG.get(i)?) + bits.take(more_long(i))?;
                 let i = places.next(bits)?;
-                let more = if i < 4 { 0 } else { (i as u32 - 2) / 2 };
-                let far = usize::from(*FAR.get(i)?) + bits.take(more)?;
+                let far = usize::from(*FAR.get(i)?) + bits.take(more_far(i))?;
                 let from = out.len().checked_sub(far)?;
                 if out.len() + long > size {
                     return None;
@@ -282,7 +293,7 @@ mod tests {
         let p = Picture::read(&bytes(PLAIN)).expect("a picture");
         assert_eq!((p.wide, p.high), (64, 40));
         assert!(p.rgb.chunks(3).enumerate().all(|(i, point)| *point == [(i % 64 / 16) as u8, 7, (i / 64 / 8) as u8]));
-        // And what we write ourselves, that is not packed and does not fit in one piece.
+        // And what we write ourselves.
         let own = Picture { wide: 200, high: 150, rgb: (0..200 * 150 * 3).map(|n| (n % 251) as u8).collect() };
         assert_eq!(Picture::read(&own.png()), Some(own));
     }

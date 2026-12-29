@@ -55,11 +55,9 @@ impl Agent<'_> {
             None => None,
         };
         let rules = Rules { never: &self.never, ..Rules::of(&self.request) };
-        let free = weigh_at(&self.look, line, index, None, &rules).is_ok_and(|w| w.answer.verdict == Verdict::Go);
-        if self.look.sight.shut.is_some() || !free {
-            return Ok(false);
-        }
-        match perform(self.screen, self.look.turn, line, (index, None), &mut |ms| {
+        let free = weigh_at(&self.look, line, index, None, &rules).ok().filter(|w| w.answer.verdict == Verdict::Go);
+        let Some(free) = free.filter(|_| self.look.sight.shut.is_none()) else { return Ok(false) };
+        match perform(self.screen, self.look.turn, line, &free, &mut |ms| {
             self.pace.rest(ms);
             !self.stop.pressed()
         }) {
