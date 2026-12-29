@@ -6,3 +6,4 @@ pub mod machine;
 pub mod process;
 pub mod random;
 pub mod signal;
+pub mod vault;

@@ -5,7 +5,6 @@ use crate::home;
 use crate::picture::base64;
 use boxbox_agente::json::{quoted, Json};
 use boxbox_sistema::random;
-use std::fs::read_to_string;
 use std::io::{self, ErrorKind};
 use std::path::PathBuf;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -76,7 +75,7 @@ fn read(text: &str) -> Option<Vec<Guest>> {
 impl Door {
     /// The ones that were already invited. A file that is there and is not understood stays as it is, and then nobody is remembered.
     pub fn open(file: Option<PathBuf>) -> Door {
-        let (guests, file) = match file.as_ref().map(read_to_string) {
+        let (guests, file) = match file.as_deref().map(home::unseal) {
             None => (Vec::new(), None),
             Some(Err(e)) if e.kind() == ErrorKind::NotFound => (Vec::new(), file),
             Some(text) => text.ok().and_then(|t| read(&t)).map_or((Vec::new(), None), |l| (l, file)),
@@ -159,7 +158,7 @@ impl Door {
     fn keep(&self) -> io::Result<()> {
         let Some(file) = &self.file else { return Ok(()) };
         let one = |g: &Guest| format!("{{\"chave\":{},\"quem\":{},\"desde\":{},\"visto\":{}}}", quoted(&g.print), quoted(&g.who), g.since, g.last);
-        home::write(file, &format!("{{\"convidados\":[{}]}}\n", self.guests.iter().map(one).collect::<Vec<_>>().join(",")))
+        home::seal(file, &format!("{{\"convidados\":[{}]}}\n", self.guests.iter().map(one).collect::<Vec<_>>().join(",")))
     }
 }
 
@@ -202,8 +201,10 @@ mod tests {
         let mut d = Door::open(Some(file.clone()));
         let code = d.invite(now).expect("a code");
         let key = d.pair(&code, "Bia \"celular\"\n", now).expect("it is right");
-        let text = read_to_string(&file).expect("it is there");
+        let text = home::unseal(&file).expect("it is there");
         assert!(!text.contains(&key) && !text.contains(&code) && text.contains(&print(&key)));
+        // On Windows nobody else reads it, not even who it is about.
+        assert!(!cfg!(windows) || !std::fs::read(&file).expect("it is there").windows(3).any(|w| w == b"Bia"));
         let mut again = Door::open(Some(file.clone()));
         assert!(again.knows(&format!("box={key}")) && again.guests[0].who == "Bia \"celular\"" && again.remembers());
         // More than the most: the oldest one leaves.
@@ -216,7 +217,7 @@ mod tests {
         let mut odd = Door::open(Some(file.clone()));
         let code = odd.invite(now).expect("a code");
         assert!(odd.pair(&code, "", now).is_ok() && !odd.remembers());
-        assert_eq!(read_to_string(&file).ok().as_deref(), Some("{ meio"));
+        assert_eq!(std::fs::read_to_string(&file).ok().as_deref(), Some("{ meio"));
         let _ = std::fs::remove_dir_all(folder);
     }
 }

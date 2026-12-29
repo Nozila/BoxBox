@@ -2,7 +2,8 @@
 use boxbox_agente::agent::Stop;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::routine::{self, Routine};
-use std::fs::{create_dir_all, read_to_string, rename, OpenOptions};
+use boxbox_sistema::vault;
+use std::fs::{create_dir_all, read, read_to_string, rename, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -10,7 +11,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// The file of the ways that worked.
 pub fn file() -> Option<PathBuf> {
     let from = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute());
-    let folder = if cfg!(target_os = "macos") {
+    let folder = if cfg!(windows) {
+        from("APPDATA")?.join("Box Box")
+    } else if cfg!(target_os = "macos") {
         from("HOME")?.join("Library/Application Support/Box Box")
     } else {
         from("XDG_DATA_HOME").or_else(|| Some(from("HOME")?.join(".local/share")))?.join("boxbox")
@@ -28,11 +31,21 @@ pub fn ways(file: &Path) -> Option<Vec<Routine>> {
 }
 
 pub fn keep(file: &Path, ways: &[Routine]) -> std::io::Result<()> {
-    write(file, &routine::save(ways))
+    write(file, routine::save(ways).as_bytes())
+}
+
+/// What [`seal`] wrote.
+pub fn unseal(file: &Path) -> std::io::Result<String> {
+    String::from_utf8(vault::open(&read(file)?)?).map_err(|_| ErrorKind::InvalidData.into())
+}
+
+/// Writes what no other account of this computer may read.
+pub fn seal(file: &Path, text: &str) -> std::io::Result<()> {
+    write(file, &vault::close(text.as_bytes())?)
 }
 
 /// Writes beside and changes at once, so that the old one is never lost by half.
-pub fn write(file: &Path, text: &str) -> std::io::Result<()> {
+fn write(file: &Path, what: &[u8]) -> std::io::Result<()> {
     if let Some(folder) = file.parent() {
         create_dir_all(folder)?;
     }
@@ -43,7 +56,7 @@ pub fn write(file: &Path, text: &str) -> std::io::Result<()> {
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut how, 0o600);
     let mut out = how.open(&new)?;
-    out.write_all(text.as_bytes())?;
+    out.write_all(what)?;
     out.sync_all()?;
     drop(out);
     rename(&new, file)
