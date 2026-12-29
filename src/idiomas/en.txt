@@ -4942,3 +4942,38 @@ Removido, com a sessão guardada nele. Os jogos ficaram.	Removed, along with the
 Ele está em uso. Pause o download e tente de novo.	It is in use. Pause the download and try again.
 Conferido 	Checked 
 Pausar	Pause
+A pasta do jogo tem um atalho para outro lugar. Mude este pela própria Steam.	The game folder has a shortcut to somewhere else. Move this one from Steam itself.
+Feche a Steam primeiro. Com ela aberta, ela escreve por cima da mudança.	Close Steam first. While open, it writes over the change.
+Não achei os arquivos deste jogo.	I did not find the files of this game.
+Falta espaço nesse disco: o jogo precisa de 	Not enough space on that disk: the game needs 
+ e há 	 and there are 
+Esse disco está em FAT32, que não aceita arquivos de 4 GB ou mais.	That disk is FAT32, which does not take files of 4 GB or more.
+Já estou mudando um jogo de disco. Espere terminar.	I am already moving a game. Wait for it to finish.
+Já existe uma pasta deste jogo no outro disco. Não vou escrever por cima.	There is already a folder of this game on the other disk. I will not write over it.
+O jogo está aberto. Feche e tente de novo.	The game is open. Close it and try again.
+um arquivo chegou diferente no outro disco	a file arrived different on the other disk
+a Steam foi aberta no meio	Steam was opened halfway
+Parei. O jogo continua onde estava.	Stopped. The game is still where it was.
+Há um arquivo com o caminho comprido demais. Mude este pela própria Steam.	There is a file with a path that is too long. Move this one from Steam itself.
+Não mudei, e o jogo continua onde estava: 	Not moved, and the game is still where it was: 
+O Windows não deixou. O jogo continua onde estava.	Windows did not allow it. The game is still where it was.
+ Sobrou uma cópia pela metade no outro disco, que eu apago na próxima vez.	 A half copy was left on the other disk, and I will delete it next time.
+Não achei o jogo no lugar novo, então não apaguei nada do antigo.	I did not find the game in the new place, so I deleted nothing from the old one.
+O jogo já está no outro disco. Uma parte da pasta antiga está em uso, e eu apago na próxima vez.	The game is already on the other disk. Part of the old folder is in use, and I will delete it next time.
+Uma mudança de disco ficou no meio. Feche a Steam para eu terminar.	A disk change stopped halfway. Close Steam so that I can finish it.
+Mudando de disco	Moving to another disk
+Copiando. O jogo antigo só sai depois que a cópia for conferida.	Copying. The old game only goes away after the copy is checked.
+Conferindo cada arquivo da cópia.	Checking every file of the copy.
+Medindo o jogo e o espaço.	Measuring the game and the space.
+Trocando de lugar.	Changing places.
+Mudar de disco: 	Move to another disk: 
+A Steam só tem pasta neste disco. Crie uma no outro, em Armazenamento da Steam, e volte aqui.	Steam only has a folder on this disk. Create one on the other, in Steam's Storage, and come back here.
+Feche a Steam primeiro, ou mude pela tela de armazenamento dela.	Close Steam first, or move it from its own storage screen.
+Copio, confiro arquivo por arquivo e só então apago o antigo. Se algo falhar, ele fica onde está.	I copy, check file by file and only then delete the old one. If something fails, it stays where it is.
+Para 	To 
+ livres	 free
+O jogo não cabe.	The game does not fit.
+Abrir o armazenamento da Steam	Open Steam's storage
+Deixar onde está	Leave it where it is
+Mudar de disco	Move to another disk
+ agora está em 	 is now on 

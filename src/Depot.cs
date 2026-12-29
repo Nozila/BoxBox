@@ -60,7 +60,9 @@ namespace BoxBox
         static string Exe { get { return Path.Combine(Home, "steamcmd.exe"); } } public static bool Here { get { return File.Exists(Exe); } }
         public static Work Read() { lock (gate) { try { string f = Path.Combine(Base, Name); if (File.Exists(f)) { Work w = Ai.Js().Deserialize<Work>(File.ReadAllText(f)); if (w != null) { w.State = w.State ?? ""; w.Known = w.Known ?? new Dictionary<string, long>(); return w; } } } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new Work(); } }
         internal static Work Edit(Action<Work> change) { lock (gate) { Work w = Read(); change(w); Store.Write(Path.Combine(Base, Name), Ai.Js().Serialize(w)); return w; } }
-        public static bool Busy { get { lock (gate) return running != null; } }
+        public static bool Busy { get { lock (gate) if (running != null) return true; Process p = Loose(); if (p == null) return false; p.Dispose(); return true; } }
+        /// A SteamCMD of ours that another window of this program started and left working.
+        static Process Loose() { if (!Here) return null; Process mine = null; foreach (Process p in Process.GetProcessesByName("steamcmd")) { bool ours = false; try { ours = mine == null && string.Equals(p.MainModule.FileName, Exe, StringComparison.OrdinalIgnoreCase); } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { } if (ours) mine = p; else p.Dispose(); } return mine; }
 
         /// null when it worked; otherwise what went wrong.
         public static string Fetch(Func<bool> stop)
@@ -109,7 +111,7 @@ namespace BoxBox
         static string Run(string how, TimeSpan most)
         {
             if (!Seal.By(Exe, Maker)) throw new InvalidOperationException(Lang.T("O SteamCMD deste computador não tem mais a assinatura da Valve. Não vou abrir. Apague e baixe de novo.")); StringBuilder said = new StringBuilder(); ProcessStartInfo i = new ProcessStartInfo(Exe, how); i.WorkingDirectory = Home; i.UseShellExecute = false; i.CreateNoWindow = true; i.RedirectStandardOutput = i.RedirectStandardInput = true; i.StandardOutputEncoding = Encoding.UTF8;
-            using (Process p = new Process()) { p.StartInfo = i; p.OutputDataReceived += delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (said) if (said.Length < 40 << 20) said.Append(e.Data).Append('\n'); }; lock (gate) { if (running != null) throw new InvalidOperationException(Lang.T("O SteamCMD já está trabalhando. Espere terminar.")); p.Start(); running = p; stopping = false; } try { p.StandardInput.Close(); /* a question gets no answer, instead of waiting for ever */ p.BeginOutputReadLine(); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } if (most == TimeSpan.Zero) p.WaitForExit(); else if (!p.WaitForExit((int)most.TotalMilliseconds)) { Kill(p); p.WaitForExit(5000); throw new InvalidOperationException(Lang.T("A Steam não respondeu. Veja a internet e tente de novo.")); } p.WaitForExit(); } finally { lock (gate) running = null; } } lock (said) return said.ToString();
+            using (Process p = new Process()) { p.StartInfo = i; p.OutputDataReceived += delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (said) if (said.Length < 40 << 20) said.Append(e.Data).Append('\n'); }; if (Busy) throw new InvalidOperationException(Lang.T("O SteamCMD já está trabalhando. Espere terminar.")); lock (gate) { if (running != null) throw new InvalidOperationException(Lang.T("O SteamCMD já está trabalhando. Espere terminar.")); p.Start(); running = p; stopping = false; } try { p.StandardInput.Close(); /* a question gets no answer, instead of waiting for ever */ p.BeginOutputReadLine(); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } if (most == TimeSpan.Zero) p.WaitForExit(); else if (!p.WaitForExit((int)most.TotalMilliseconds)) { Kill(p); p.WaitForExit(5000); throw new InvalidOperationException(Lang.T("A Steam não respondeu. Veja a internet e tente de novo.")); } p.WaitForExit(); } finally { lock (gate) running = null; } } lock (said) return said.ToString();
         }
         static void Kill(Process p) { try { if (!p.HasExited) p.Kill(); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } }
         /// What is out of date, asked without an account and without opening the store. The answer is of now, and not of the last time Steam was open.
@@ -158,7 +160,7 @@ namespace BoxBox
         /// Only folders with nothing inside go away: a game may have one with the same name.
         static void Empty(string d) { if (!Directory.Exists(d)) return; foreach (string s in Directory.GetDirectories(d)) Empty(s); if (Directory.GetFileSystemEntries(d).Length == 0) Directory.Delete(d); }
         /// Real pause: it closes SteamCMD, and what came stays where it is.
-        public static void Pause() { Process p; lock (gate) { p = running; stopping = true; } if (p != null) Kill(p); }
+        public static void Pause() { Process p; lock (gate) { p = running; stopping = true; } if (p != null) Kill(p); else { p = Loose(); if (p != null) { Kill(p); p.Dispose(); } } }
         /// Something that was going when the computer was turned off is only stopped, and never said to be coming.
         internal static Work Settle() { Work w = Read(); return w.State == "down" && !Busy ? Edit(delegate(Work x) { x.State = "pause"; }) : w; }
         /// How far the job is, from what SteamCMD writes: the same notes and the same diary as Steam.
