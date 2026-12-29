@@ -81,12 +81,12 @@ fn done(r: Result<Json, Trouble>) -> Result<bool, Lost> {
 }
 
 impl Linux {
-    fn at(&self, at: usize) -> Result<Seen, Lost> {
+    pub(super) fn at(&self, at: usize) -> Result<Seen, Lost> {
         self.seen.get(at).cloned().ok_or(Lost::Changed)
     }
 
     /// The same thing, with the same name, that can be used, in the same window.
-    fn still(&mut self, s: &Seen) -> Result<(), Lost> {
+    pub(super) fn still(&mut self, s: &Seen) -> Result<(), Lost> {
         let bus = self.bus().map_err(Lost::Broken)?;
         let window = s.window.name(&*bus).as_deref() == Some(&s.title);
         let shows = window && s.window.states(&*bus).is_some_and(|w| on(w, SHOWING));
@@ -193,7 +193,7 @@ impl Linux {
     }
 
     /// Brings a window to the front, and waits for the desktop to do it.
-    fn raise(&mut self, window: &Id) -> Result<bool, Lost> {
+    pub(super) fn raise(&mut self, window: &Id) -> Result<bool, Lost> {
         let bus = self.bus().map_err(Lost::Broken)?;
         for i in 0..12 {
             if window.states(&*bus).is_some_and(|s| on(s, ACTIVE)) {

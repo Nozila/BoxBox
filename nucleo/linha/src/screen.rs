@@ -2,6 +2,7 @@
 //! mouse of the person is never moved, and what a program does not offer is said to be impossible, with the reason.
 use boxbox_agente::agent::Stop;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
+use boxbox_agente::sight::mark;
 use boxbox_guarda::guard::{shut, Sight, Spot};
 use boxbox_guarda::text::{plain, short};
 use boxbox_sistema::process::{run, End, Order};
@@ -14,6 +15,15 @@ pub const MOST: usize = 400;
 /// What is only of the person, said when it is refused.
 pub const YOURS: &str = "Terminal e senhas ficam só com você.";
 pub const SECRET: &str = "Senha é você quem digita. Escreva e me peça para continuar.";
+
+/// Said instead of a picture.
+pub const HIDDEN: &str = "há uma senha nesta janela, e dela eu não tiro imagem";
+
+/// Why there can be no picture of this window. It is asked before there is one: what is private is never pictured.
+pub fn hidden(s: &Sight) -> Option<String> {
+    let secret = std::iter::once(s).chain(&s.sides).flat_map(|w| w.spots.iter().chain(&w.rest)).any(|x| x.secret || secret(&x.name) && x.kind == "campo");
+    s.shut.clone().or_else(|| secret.then(|| HIDDEN.to_owned()))
+}
 
 /// A window where commands are written, by the name of its program. Most of the time it is the one Box Box was called from.
 pub fn terminal(app: &str) -> bool {
@@ -128,6 +138,14 @@ pub trait Hands {
     fn look(&mut self, request: &str) -> Result<Sight, String>;
     fn click(&mut self, at: usize, how: Click) -> Result<(), Lost>;
     fn write(&mut self, at: usize, text: &str) -> Result<(), Lost>;
+    /// Takes one thing to another with the button of the mouse down.
+    fn drag(&mut self, _from: usize, _to: usize) -> Result<(), Lost> {
+        Err(cannot("arrastar eu ainda não sei neste sistema"))
+    }
+    /// The picture of the window of the last look, as PNG. Only for what [`hidden`] already let go.
+    fn shot(&mut self, _request: &str) -> Result<Vec<u8>, Lost> {
+        Err(cannot("ver a imagem de uma janela eu ainda não sei neste sistema"))
+    }
     /// A whole shortcut.
     fn tap(&mut self, keys: &[&str]) -> Result<(), Lost>;
     fn hold(&mut self, _key: &str) -> Result<(), Lost> {
@@ -164,6 +182,8 @@ pub struct Reader {
     system: Option<Box<dyn Hands>>,
     request: String,
     turn: u64,
+    /// The last look.
+    seen: Sight,
     /// Without it, it only looks.
     acts: bool,
 }
@@ -171,7 +191,7 @@ pub struct Reader {
 impl Reader {
     /// It looks, and every action is answered with [`Lost::Unable`].
     pub fn new(request: &str, stop: &Stop) -> Reader {
-        Reader { system: system(stop), request: request.to_owned(), turn: 0, acts: false }
+        Reader { system: system(stop), request: request.to_owned(), turn: 0, seen: Sight::default(), acts: false }
     }
 
     /// The same, that also acts.
@@ -204,7 +224,38 @@ impl Screen for Reader {
         let Some(system) = self.system.as_mut() else {
             return Err(cannot("No Windows quem lê a tela é o programa principal do Box Box."));
         };
-        system.look(&self.request).map(|sight| Look { turn: self.turn, sight }).map_err(Lost::Broken)
+        self.seen = closed(String::new());
+        self.seen = system.look(&self.request).map_err(Lost::Broken)?;
+        Ok(Look { turn: self.turn, sight: self.seen.clone() })
+    }
+
+    /// Nothing private is pictured: the window is asked about before, and again after, because it may change in between. A
+    /// picture of what became private is thrown away.
+    fn shot(&mut self, turn: u64) -> Result<Vec<u8>, Lost> {
+        let (request, why) = (self.request.clone(), hidden(&self.seen));
+        let hands = self.fresh(turn)?;
+        if let Some(why) = why {
+            return Err(cannot(why));
+        }
+        let picture = hands.shot(&request)?;
+        let was = std::mem::take(&mut self.seen);
+        let now = self.look()?.sight;
+        if let Some(why) = hidden(&now) {
+            return Err(cannot(why));
+        }
+        // Looking again changed the turn, unless everything is where it was.
+        if was.window != now.window || was.spots.len() != now.spots.len() || mark(&was) != mark(&now) {
+            return Err(Lost::Changed);
+        }
+        self.turn = turn;
+        Ok(picture)
+    }
+
+    fn drag(&mut self, from: Place, to: Place) -> Result<(), Lost> {
+        if to.turn != from.turn {
+            return Err(Lost::Changed);
+        }
+        self.fresh(from.turn)?.drag(from.index, to.index)
     }
 
     fn click(&mut self, at: Place, how: Click) -> Result<(), Lost> {
@@ -280,6 +331,72 @@ mod tests {
         }
     }
 
+    fn field(name: &str, secret: bool) -> Sight {
+        Sight { spots: vec![Spot { kind: "campo".to_owned(), name: name.to_owned(), secret, ..Spot::default() }], ..Sight::default() }
+    }
+
+    #[test]
+    fn what_is_private_has_no_picture() {
+        assert_eq!(hidden(&field("Nome", false)), None);
+        assert_eq!(hidden(&closed(YOURS.to_owned())).as_deref(), Some(YOURS));
+        for s in [field("Nome", true), field("Sua senha", false), Sight { sides: vec![field("x", true)], ..field("Nome", false) }] {
+            assert_eq!(hidden(&s).as_deref(), Some(HIDDEN));
+        }
+    }
+
+    /// Hands that see these windows, one after the other, and write down each picture that is taken.
+    struct Album(Vec<Sight>, std::rc::Rc<std::cell::Cell<usize>>);
+
+    impl Hands for Album {
+        fn look(&mut self, _: &str) -> Result<Sight, String> {
+            Ok(if self.0.len() > 1 { self.0.remove(0) } else { self.0[0].clone() })
+        }
+        fn click(&mut self, _: usize, _: Click) -> Result<(), Lost> {
+            Err(Lost::Unable)
+        }
+        fn write(&mut self, _: usize, _: &str) -> Result<(), Lost> {
+            Err(Lost::Unable)
+        }
+        fn shot(&mut self, _: &str) -> Result<Vec<u8>, Lost> {
+            self.1.set(self.1.get() + 1);
+            Ok(vec![1])
+        }
+        fn tap(&mut self, _: &[&str]) -> Result<(), Lost> {
+            Err(Lost::Unable)
+        }
+        fn scroll(&mut self, _: bool, _: u32) -> Result<(), Lost> {
+            Err(Lost::Unable)
+        }
+        fn open(&mut self, _: &str) -> Result<(), Lost> {
+            Err(Lost::Unable)
+        }
+        fn front(&mut self, _: &str) -> Result<(), Lost> {
+            Err(Lost::Unable)
+        }
+        fn installed(&self) -> (Vec<String>, Option<String>) {
+            Default::default()
+        }
+    }
+
+    #[test]
+    fn the_rules_decide_before_the_picture_and_again_after() {
+        let go = |all: Vec<Sight>| {
+            let taken = std::rc::Rc::default();
+            let system: Box<dyn Hands> = Box::new(Album(all, std::rc::Rc::clone(&taken)));
+            let mut r = Reader { system: Some(system), request: String::new(), turn: 0, seen: Sight::default(), acts: true };
+            let turn = r.look().expect("a look").turn;
+            let said = r.shot(turn);
+            (said, taken.get(), r.turn == turn)
+        };
+        let plain = || field("Nome", false);
+        let no = |why: &str| Err(Lost::Broken(why.to_owned()));
+        assert_eq!(go(vec![plain()]), (Ok(vec![1]), 1, true));
+        assert_eq!(go(vec![field("Nome", true)]), (no(HIDDEN), 0, true));
+        assert_eq!(go(vec![closed(YOURS.to_owned())]), (no(YOURS), 0, true));
+        assert_eq!(go(vec![plain(), closed(YOURS.to_owned())]), (no(YOURS), 1, false));
+        assert_eq!(go(vec![plain(), field("Outro", false)]), (Err(Lost::Changed), 1, false));
+    }
+
     /// Hands that write down what they were told.
     struct Told(std::rc::Rc<std::cell::RefCell<Vec<String>>>);
 
@@ -299,6 +416,9 @@ mod tests {
         }
         fn write(&mut self, at: usize, text: &str) -> Result<(), Lost> {
             self.did(format!("escrever {at} {text}"))
+        }
+        fn drag(&mut self, from: usize, to: usize) -> Result<(), Lost> {
+            self.did(format!("arrastar {from} {to}"))
         }
         fn tap(&mut self, keys: &[&str]) -> Result<(), Lost> {
             self.did(keys.join("+"))
@@ -320,13 +440,14 @@ mod tests {
     #[test]
     fn only_looks_until_it_is_let_act_and_only_on_the_last_look() {
         let told = std::rc::Rc::default();
-        let make = |acts| Reader { system: Some(Box::new(Told(std::rc::Rc::clone(&told)))), request: String::new(), turn: 0, acts };
+        let make = |acts| Reader { system: Some(Box::new(Told(std::rc::Rc::clone(&told)))), request: String::new(), turn: 0, seen: Sight::default(), acts };
         let mut r = make(false);
         let look = r.look().expect("a look");
         let at = Place { turn: look.turn, index: 2 };
         assert_eq!(r.click(at, Click::Once), Err(Lost::Unable));
         assert_eq!((r.write(at, "x"), r.tap(look.turn, &["a"]), r.open("notas")), (Err(Lost::Unable), Err(Lost::Unable), Err(Lost::Unable)));
         assert_eq!((r.front("x"), r.scroll(look.turn, true, 1), r.hold(look.turn, "a")), (Err(Lost::Unable), Err(Lost::Unable), Err(Lost::Unable)));
+        assert_eq!((r.drag(at, at), r.shot(look.turn)), (Err(Lost::Unable), Err(Lost::Unable)));
         assert!(told.borrow().is_empty());
 
         let mut r = make(true);
@@ -334,8 +455,10 @@ mod tests {
         let at = Place { turn: look.turn, index: 2 };
         assert_eq!((r.click(at, Click::Once), r.tap(look.turn, &["ctrl", "s"])), (Ok(()), Ok(true)));
         assert!(matches!(r.tap(look.turn, &["alt", "f2"]), Err(Lost::Broken(_))));
+        assert_eq!(r.drag(at, Place { index: 3, ..at }), Ok(()));
+        assert_eq!(r.drag(at, Place { turn: 0, index: 3 }), Err(Lost::Changed));
         let _ = r.look();
         assert_eq!((r.click(at, Click::Once), r.tap(look.turn, &["enter"])), (Err(Lost::Changed), Err(Lost::Changed)));
-        assert_eq!(*told.borrow(), ["clicar 2", "ctrl+s"]);
+        assert_eq!(*told.borrow(), ["clicar 2", "ctrl+s", "arrastar 2 3"]);
     }
 }

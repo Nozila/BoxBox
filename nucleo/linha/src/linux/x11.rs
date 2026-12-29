@@ -280,6 +280,35 @@ impl X {
         Ok(String::new())
     }
 
+    /// The names of its program, as the desktop knows it.
+    pub(crate) fn class(&mut self, window: u32) -> Said<Vec<String>> {
+        let name = self.atom("WM_CLASS")?;
+        let all = self.property(window, name, false)?.1;
+        Ok(all.split(|b| *b == 0).filter(|n| !n.is_empty()).map(|n| String::from_utf8_lossy(n).into_owned()).collect())
+    }
+
+    /// The windows of the programs, as the desktop lists them.
+    pub(crate) fn windows(&mut self) -> Said<Vec<u32>> {
+        let name = self.atom("_NET_CLIENT_LIST")?;
+        let all = self.property(self.root, name, false)?.1;
+        Ok((0..all.len() / 4).map(|i| four(&all, 4 * i)).collect())
+    }
+
+    /// Is this where the window is, as its own program says? Some count the frame and the shadow around it, and some do not.
+    pub(crate) fn fits(&mut self, window: u32, said: Area) -> Said<bool> {
+        let (own, top) = (self.area(window)?, self.top(window)?);
+        let frame = self.area(top)?;
+        let shadow = self.atom("_GTK_FRAME_EXTENTS")?;
+        let shadow = self.property(window, shadow, false)?.1;
+        let side = |i: usize| i32::try_from(four(&shadow, 4 * i)).unwrap_or(0).min(200) + 8;
+        let within = |low: i32, n: i32, high: i32| low <= n && n <= high;
+        let (right, bottom) = (said.x + said.w, said.y + said.h);
+        Ok(within(own.x.min(frame.x) - 8, said.x, own.x + side(0))
+            && within(own.x + own.w - side(1), right, (own.x + own.w).max(frame.x + frame.w) + 8)
+            && within(own.y.min(frame.y) - 8, said.y, own.y + side(2))
+            && within(own.y + own.h - side(3), bottom, (own.y + own.h).max(frame.y + frame.h) + 8))
+    }
+
     /// Who holds this window, and what it holds, the one at the bottom first.
     fn tree(&mut self, window: u32) -> Said<(u32, Vec<u32>)> {
         let r = self.ask(15, 0, &words(&[window]))?;
@@ -513,6 +542,7 @@ pub(crate) mod tests {
         pub parent: u32,
         pub place: Area,
         pub title: String,
+        pub class: String,
         pub hidden: bool,
         /// It is what is being dragged.
         pub drag: bool,
@@ -530,16 +560,16 @@ pub(crate) mod tests {
         /// After so many moves another window covers everything.
         pub covers_in: Option<usize>,
         pub compositor: bool,
-        atoms: Vec<String>,
+        pub atoms: Vec<String>,
         /// What is copied, by form, and how it is given: whole or in pieces.
         pub copied: Vec<(&'static str, Vec<u8>)>,
         pub pieces: bool,
-        left: Vec<Vec<u8>>,
-        property: Vec<u8>,
-        kind: String,
-        serial: u16,
+        pub left: Vec<Vec<u8>>,
+        pub property: Vec<u8>,
+        pub kind: String,
+        pub serial: u16,
         /// News that wait for the next question.
-        news: Vec<u8>,
+        pub news: Vec<u8>,
     }
 
     impl Paint {
@@ -676,6 +706,11 @@ pub(crate) mod tests {
             let name = self.atoms[name as usize - 300].clone();
             let (bits, kind, data) = match name.as_str() {
                 "_NET_ACTIVE_WINDOW" => (32, 33, words(&[self.active])),
+                "_NET_CLIENT_LIST" => {
+                    let all: Vec<u32> = self.panes.iter().filter(|p| !p.title.is_empty()).map(|p| p.id).collect();
+                    (32, 33, words(&all))
+                }
+                "WM_CLASS" => (8, 31, self.pane(window).class.into_bytes()),
                 "_NET_WM_NAME" => (8, 1, self.pane(window).title.into_bytes()),
                 "_NET_WM_WINDOW_TYPE" if self.pane(window).drag => {
                     let drag = self.atom("_NET_WM_WINDOW_TYPE_DND");
@@ -775,6 +810,12 @@ pub(crate) mod tests {
         assert_eq!((x.on_top(11, (30, 40)), x.on_top(10, (30, 40))), (Ok(true), Ok(false)));
         see(&paint).panes.push(pane(21, ROOT, (25, 35, 20, 20)));
         assert_eq!(x.on_top(11, (30, 40)), Ok(false));
+        let at = |x, y, w, h| Area { x, y, w, h };
+        for (said, good) in [(at(20, 30, 200, 100), true), (at(15, 10, 210, 125), true), (at(10, 15, 100, 50), false), (at(40, 60, 400, 200), false)] {
+            assert_eq!(x.fits(12, said), Ok(good), "{said:?}");
+        }
+        see(&paint).panes[2].class = "lista\0Lista\0".to_owned();
+        assert_eq!((x.windows(), x.class(12)), (Ok(vec![12]), Ok(vec!["lista".to_owned(), "Lista".to_owned()])));
         see(&paint).active = 0;
         assert!(x.active().is_err());
     }

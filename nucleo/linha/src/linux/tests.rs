@@ -1,4 +1,5 @@
 //! A desktop that does not exist, that answers like AT-SPI does.
+use super::x11::tests::{screen, see, Paint, Pane, ROOT as ROOT_WINDOW};
 use super::*;
 use boxbox_agente::hands::Click;
 use std::collections::BTreeMap;
@@ -122,6 +123,7 @@ impl Desk {
             ("GetChildren", _) => said(&format!("[[{}]]", kids.into_iter().map(own).collect::<Vec<_>>().join(","))),
             ("GetIndexInParent", _) => said("[6]"),
             ("GetText", _) => said(&format!("[\"{}\"]", t.text.replace('"', "\\\""))),
+            ("GetExtents", ["u", "0"]) if n == 1 => said("[[0,0,600,440]]"),
             ("GetExtents", ["u", "0"]) => said(&format!("[[10,{},80,20]]", n * 30)),
             ("NActions", _) => said(&t.actions.len().to_string()),
             ("GetName", ["i", i]) => said(&format!("[\"{}\"]", t.actions[i.parse::<usize>().expect("a number")])),
@@ -231,6 +233,86 @@ fn what_cannot_be_done_is_said_and_not_done() {
     assert_eq!(h.write(at(&s, "Chave"), "x"), Err(Lost::Broken(crate::screen::SECRET.to_owned())));
     assert!(h.write(at(&s, "Salvar"), "x").is_err() && h.click(99, Click::Once) == Err(Lost::Changed));
     assert!(desk.did().is_empty(), "{:?}", desk.did());
+}
+
+/// The same desktop with the screen of the X server under it.
+fn painted(desk: &Arc<Desk>, paint: Paint) -> (Linux, Arc<Mutex<Paint>>) {
+    let (x, paint) = screen(paint);
+    (Linux { x: Some(Ok(x)), ..hands(desk) }, paint)
+}
+
+fn pane(title: &str, class: &str) -> Pane {
+    Pane { id: 12, parent: ROOT_WINDOW, place: Area { x: 0, y: 0, w: 600, h: 440 }, title: title.to_owned(), class: class.to_owned(), ..Pane::default() }
+}
+
+#[test]
+fn drags_with_the_mouse_and_puts_it_back() {
+    let desk = Desk::new("Lista", true);
+    let paint = || Paint { panes: vec![pane("Lista", "lista\0")], active: 12, mouse: (500, 400), ..Paint::default() };
+    let (mut h, seen) = painted(&desk, paint());
+    let s = h.look("").expect("a window");
+    let (bia, save) = (at(&s, "Bia"), at(&s, "Salvar"));
+    assert_eq!(h.drag(bia, save), Ok(()));
+    assert_eq!(see(&seen).did, ["botão 3 desce em 50,340", "botão 3 sobe em 50,100"]);
+    assert_eq!(see(&seen).mouse, (500, 400));
+
+    // Something came over it on the way: what was taken goes back, and the button goes up there.
+    let (mut h, seen) = painted(&desk, Paint { covers_in: Some(6), ..paint() });
+    h.look("").expect("a window");
+    assert!(matches!(h.drag(bia, save), Err(Lost::Broken(why)) if why.contains("devolvi")));
+    assert_eq!(see(&seen).did.last().map(String::as_str), Some("botão 3 sobe em 50,340"));
+
+    let refused = |paint: Paint, from: usize, to: usize, word: &str| {
+        let (mut h, seen) = painted(&desk, paint);
+        h.look("").expect("a window");
+        let r = h.drag(from, to);
+        assert!(matches!(&r, Err(Lost::Broken(why)) if why.contains(word)), "{word}: {r:?}");
+        assert!(see(&seen).did.is_empty(), "{word}");
+    };
+    refused(paint(), bia, at(&s, "Chave"), "Senha");
+    refused(paint(), bia, at(&s, "Agora não"), "mesma janela");
+    refused(Paint { down: true, ..paint() }, bia, save, "apertado");
+    refused(Paint { panes: vec![pane("Outra", "")], ..paint() }, bia, save, "confirmar");
+    refused(Paint { panes: vec![pane("Lista", "gnome-terminal-server\0")], ..paint() }, bia, save, "Terminal");
+    let small = Pane { place: Area { x: 0, y: 0, w: 300, h: 220 }, ..pane("Lista", "") };
+    refused(Paint { panes: vec![small], ..paint() }, bia, save, "ampliada");
+    let over = Pane { id: 20, ..pane("Aviso", "") };
+    refused(Paint { panes: vec![pane("Lista", ""), over], ..paint() }, bia, save, "outra janela na frente");
+
+    // The person asked to stop: nothing is dropped anywhere else.
+    let (mut h, seen) = painted(&desk, paint());
+    h.look("").expect("a window");
+    h.stop.press();
+    assert_eq!(h.drag(bia, save), Ok(()));
+    assert_eq!(see(&seen).did, ["botão 3 desce em 50,340", "botão 3 sobe em 50,340"]);
+    // What moved since it was looked at is not the place that the rules saw.
+    let (mut h, _seen) = painted(&desk, paint());
+    h.look("").expect("a window");
+    h.seen[bia].place.y += 5;
+    assert_eq!(h.drag(bia, save), Err(Lost::Changed));
+    let mut h = Linux { keys: false, ..hands(&desk) };
+    h.look("").expect("a window");
+    assert!(matches!(h.drag(bia, save), Err(Lost::Broken(why)) if why.contains("Wayland")));
+    assert_eq!((h.clips(), h.clip()), (None, None));
+}
+
+#[test]
+fn pictures_only_the_window_that_was_seen() {
+    let desk = Desk::new("Lista", true);
+    let paint = |title: &str, class: &str| Paint { panes: vec![pane(title, class)], active: 12, ..Paint::default() };
+    let go = |paint: Paint| {
+        let (mut h, _seen) = painted(&desk, paint);
+        h.look("").expect("a window");
+        h.shot("")
+    };
+    // It has a password: no picture, whoever asks.
+    assert_eq!(go(paint("Lista", "")), Err(Lost::Broken(HIDDEN.to_owned())));
+    desk.change(5, |t| t.role = 43);
+    let png = go(paint("Lista", "")).expect("a picture");
+    assert!(png.starts_with(&crate::picture::SIGN) && png[16..24] == [0, 0, 2, 88, 0, 0, 1, 184]);
+    assert!(go(paint("Outra", "")).is_err() && go(paint("Lista", "keepassxc\0")).is_err());
+    let over = Pane { id: 20, ..pane("Aviso", "") };
+    assert!(matches!(go(Paint { panes: vec![pane("Lista", ""), over], ..paint("", "") }), Err(Lost::Broken(why)) if why.contains("por cima")));
 }
 
 /// Between the look and the hand the program changed: what is there now is not what the yes was for.

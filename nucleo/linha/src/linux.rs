@@ -1,6 +1,6 @@
 //! The windows of Linux, as the programs describe them to screen readers (AT-SPI). They are read through `busctl`, that comes
 //! with systemd, so no library is needed. Numbers of roles and states: at-spi2-core, atspi/atspi-constants.h.
-use crate::screen::{add, closed, private, secret, tool, Hands, Trouble, MOST, YOURS};
+use crate::screen::{add, closed, private, secret, tool, Hands, Trouble, HIDDEN, MOST, YOURS};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::hands::{Click, Lost};
 use boxbox_agente::json::Json;
@@ -12,10 +12,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 mod act;
+mod mouse;
 pub mod programs;
-#[allow(dead_code)]
 mod wire;
-#[allow(dead_code)]
 mod x11;
 
 const ROOT: &str = "/org/a11y/atspi/accessible/root";
@@ -62,7 +61,7 @@ fn connect(stop: &Stop) -> Result<Arc<Ask<'static>>, String> {
         Json::read(said.trim()).ok_or_else(|| Trouble::Said("o busctl respondeu de um jeito que eu não entendi".to_owned()))
     };
     let r = ask("--user", &["call", "org.a11y.Bus", "/org/a11y/bus", "org.a11y.Bus", "GetAddress"]);
-    let r = r.map_err(|e| format!("Não consegui falar com a acessibilidade deste Linux: {}", e.says()))?;
+    let r = r.map_err(|e| format!("Não consegui falar com a acessibilidade deste Linux: {}. Se ela não estiver instalada, o pacote se chama at-spi2-core.", e.says()))?;
     let address = first(&r).and_then(Json::str).unwrap_or("").to_owned();
     if address.is_empty() {
         return Err("A acessibilidade deste Linux está desligada. Ligue nos ajustes do sistema e tente de novo.".to_owned());
@@ -257,6 +256,8 @@ pub(crate) struct Seen {
     /// Its window, and the title it had.
     window: Id,
     title: String,
+    /// Where it was when it was seen.
+    place: Area,
 }
 
 /// One window as it was read, with what is needed to touch each of its things.
@@ -329,6 +330,7 @@ fn contents(walk: &mut Walk, app: &str, window: &Node, nodes: &[Node], request: 
             name: n.name.clone(),
             window: window.id.clone(),
             title: window.name.clone(),
+            place: Area::default(),
         };
         if n.role == SCROLL_BAR && n.is(VERTICAL) {
             r.bars.push(seen(""));
@@ -351,8 +353,8 @@ fn contents(walk: &mut Walk, app: &str, window: &Node, nodes: &[Node], request: 
         }
     }
     let places = places(bus, &r.seen);
-    for (spot, place) in r.sight.spots.iter_mut().zip(places) {
-        spot.place = place;
+    for ((spot, seen), place) in r.sight.spots.iter_mut().zip(&mut r.seen).zip(places) {
+        (spot.place, seen.place) = (place, place);
     }
     r.sight.focus = r.focus.map(|i| r.sight.spots[i].clone());
     r
@@ -413,13 +415,15 @@ pub struct Linux {
     held: Vec<u32>,
     /// This desktop lets one program press keys in another.
     keys: bool,
+    /// The line to the X server, or why there is none. It is opened the first time it is needed.
+    x: Option<Result<x11::X, String>>,
 }
 
 impl Linux {
     pub fn new(stop: &Stop) -> Linux {
         let says = |name: &str| std::env::var(name).unwrap_or_default();
         let keys = !says("DISPLAY").is_empty() && says("WAYLAND_DISPLAY").is_empty() && says("XDG_SESSION_TYPE") != "wayland";
-        Linux { bus: None, stop: stop.clone(), seen: Vec::new(), focus: None, bars: Vec::new(), target: None, pinned: false, held: Vec::new(), keys }
+        Linux { bus: None, stop: stop.clone(), seen: Vec::new(), focus: None, bars: Vec::new(), target: None, pinned: false, held: Vec::new(), keys, x: None }
     }
 
     fn bus(&mut self) -> Result<Arc<Ask<'static>>, String> {
@@ -494,6 +498,25 @@ impl Hands for Linux {
 
     fn write(&mut self, at: usize, text: &str) -> Result<(), Lost> {
         self.fill(at, text)
+    }
+
+    fn drag(&mut self, from: usize, to: usize) -> Result<(), Lost> {
+        self.carry(from, to)
+    }
+
+    fn shot(&mut self, request: &str) -> Result<Vec<u8>, Lost> {
+        if self.guarded()? {
+            return Err(crate::screen::cannot(HIDDEN));
+        }
+        Ok(self.portrait(request)?.png())
+    }
+
+    fn clips(&mut self) -> Option<u64> {
+        self.x().ok()?.clips().ok()
+    }
+
+    fn clip(&mut self) -> Option<String> {
+        self.x().ok()?.clip().ok()?
     }
 
     fn tap(&mut self, keys: &[&str]) -> Result<(), Lost> {
