@@ -25,6 +25,7 @@ namespace BoxBox
         /// For the parts that always work in one language, like the tests and the helper with permission.
         public static void Use(string l) { use = l; }
         public static bool En { get { return Now == "en"; } }
+        internal static string To { get { return En ? " to " : " a "; } } // from one number to another; the same word in Portuguese is also "at"
         static readonly CultureInfo pt = new CultureInfo("pt-BR"), en = new CultureInfo("en-US");
         public static CultureInfo Culture { get { return En ? en : pt; } }
         /// The text in the language of the user.

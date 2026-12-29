@@ -17,7 +17,7 @@ namespace BoxBox
         }
         static string[][] RigChecks()
         {
-            Only(); return new string[][] { new string[] { "warn", Lang.T("Memória RAM"), "64 GB a 4800 MT/s", Lang.T("O pente é vendido como 6000 MT/s e está mais lento. Costuma ser o perfil XMP ou EXPO desligado na BIOS."), null, null }, new string[] { "good", Lang.T("Taxa da tela"), "240 Hz", Lang.T("É a mais alta que a tela aceita nesta resolução."), null, null }, new string[] { "good", "Resizable BAR", Lang.T("Ligado"), Lang.T("O processador enxerga a memória de vídeo inteira de uma vez."), null, null }, new string[] { "good", Lang.T("Ligação da placa"), "PCIe 5.0 x16", Lang.T("Todas as pistas que ela aceita estão em uso."), null, null }, new string[] { "info", Lang.T("Agendamento de GPU por hardware"), Lang.T("Ligado"), Lang.T("A geração de quadros da NVIDIA precisa dele."), null, null } };
+            Only(); return new string[][] { new string[] { "warn", Lang.T("Memória RAM"), "64 GB" + Lang.T(" a ") + "4800 MT/s", Lang.T("O pente é vendido como 6000 MT/s e está mais lento. Costuma ser o perfil XMP ou EXPO desligado na BIOS."), null, null }, new string[] { "good", Lang.T("Taxa da tela"), "240 Hz", Lang.T("É a mais alta que a tela aceita nesta resolução."), null, null }, new string[] { "good", "Resizable BAR", Lang.T("Ligado"), Lang.T("O processador enxerga a memória de vídeo inteira de uma vez."), null, null }, new string[] { "good", Lang.T("Ligação da placa"), "PCIe 5.0 x16", Lang.T("Todas as pistas que ela aceita estão em uso."), null, null }, new string[] { "info", Lang.T("Agendamento de GPU por hardware"), Lang.T("Ligado"), Lang.T("A geração de quadros da NVIDIA precisa dele."), null, null } };
         }
         static object[][] RigAlerts()
         {
