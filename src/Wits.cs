@@ -288,7 +288,7 @@ namespace BoxBox
         /// "Enter para confirmar a pasta": the key is there, with the reason after it. null when it does not begin with one.
         internal static string Key_(string said)
         {
-            Match m = Regex.Match(Talk.Plain(said ?? "").Trim(), @"^(?:(?:aperte|apertar|pressione|pressionar|press|tecla|a tecla|key) )*((?:(?:ctrl|alt|shift) ?\+ ?)*(?:enter|esc|tab|delete|backspace|f\d{1,2}|home|end))\b(?! ?\+)(?=$|[ .,;:]+(?:para|pra|to|e|and|no|na|in)\b|[ .]*$)"); return m.Success ? m.Groups[1].Value.Replace(" ", "") : null;
+            Match m = Regex.Match(Talk.Plain(said ?? "").Trim(), @"^(?:(?:aperte|apertar|pressione|pressionar|press|tecla|a tecla|key) )*((?:(?:ctrl|alt|shift) ?\+ ?)+[a-z0-9]|(?:(?:ctrl|alt|shift) ?\+ ?)*(?:enter|esc|tab|delete|backspace|f\d{1,2}|home|end))\b(?! ?\+)(?=$|[ .,;:]+(?:para|pra|to|e|and|no|na|in)\b|[ .]*$)"); return m.Success ? m.Groups[1].Value.Replace(" ", "") : null;
         }
         const string Taking = @"\b(?:tir[ae]|tirar|remov\w*|apag\w*|exclu\w*|delet\w*|elimin\w*|remove|delete|erase|clear)\b";
         static string Body_(string line) { return Regex.Replace(Regex.Replace(line.Trim(), @"^\d+ \S+ ", ""), @"(?:\s*\[[^\]]*\])+$", "").Trim(); }
