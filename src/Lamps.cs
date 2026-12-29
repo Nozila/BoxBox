@@ -15,6 +15,7 @@ namespace BoxBox
         string Name { get; }
         double Gap { get; }          // seconds between two colours: a wireless mouse pays for each one with battery
         bool Set(Rgb[] frame);       // the three zones of the keyboard, left to right
+        bool Keeps { get; }          // the colour goes to a memory that wears out: only colours that stay are sent, and the light is not let go when nobody is here
         void Free();                 // the lights go back to what the thing itself had
         void Close();
     }
@@ -25,7 +26,7 @@ namespace BoxBox
     {
         sealed class Held { public ILamp Lamp; public Rgb[] Sent; public double At, Whole; public int Bad; }
         readonly object gate = new object(); readonly AutoResetEvent wake = new AutoResetEvent(false); readonly Thread thread; readonly List<Held> held = new List<Held>(); Rgb[] next; volatile bool on, stopping; volatile string story;
-        public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; public Func<List<ILamp>> Find; public double Again = 30;
+        public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; public Func<List<ILamp>> Find; public double Again = 30, Calm = 2; // Calm: how long a colour has to stay before it goes to a lamp that keeps it
         public string Story { get { return story; } } // what was found, for the person; null while the option is off
         public Lamps() { Find = delegate { return Look(); }; thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; thread.Start(); }
         public void Enable(bool v) { if (on == v) return; on = v; wake.Set(); }
@@ -33,22 +34,22 @@ namespace BoxBox
         internal static uint Word(Rgb c) { return (uint)(c.Byte(0) << 16 | c.Byte(1) << 8 | c.Byte(2)); }
         internal static int Far(Rgb[] a, Rgb[] b) { if (a == null || b == null || a.Length != b.Length) return 255; int d = 0; for (int i = 0; i < a.Length; i++) d = Math.Max(d, Engine.Distance(Word(a[i]), Word(b[i]))); return d; }
         static bool Black(Rgb[] f) { foreach (Rgb c in f) if (Word(c) != 0) return false; return true; }
-        void Let() { foreach (Held h in held) if (h.Sent != null) { h.Lamp.Free(); h.Sent = null; } }
-        void Drop() { Let(); foreach (Held h in held) h.Lamp.Close(); held.Clear(); }
+        void Let(bool all) { foreach (Held h in held) if (h.Sent != null && (all || !h.Lamp.Keeps)) { h.Lamp.Free(); h.Sent = null; } }
+        void Drop() { Let(true); foreach (Held h in held) h.Lamp.Close(); held.Clear(); }
         void Run()
         {
-            Stopwatch clock = Stopwatch.StartNew(); double search = 0; Rgb[] before = null;
+            Stopwatch clock = Stopwatch.StartNew(); double search = 0, moved = 0; Rgb[] before = null;
             while (!stopping)
             {
                 if (!on) { Drop(); story = null; search = 0; before = null; wake.WaitOne(); continue; }
                 Rgb[] f; lock (gate) f = next; double now = clock.Elapsed.TotalSeconds; if (f == null) { wake.WaitOne(200); continue; }
                 // Nobody here: a wireless mouse has to be able to sleep. Lights that are off stay off.
-                if (Idle() > 60 && !Black(f)) { Let(); wake.WaitOne(1000); continue; }
+                if (Idle() > 60 && !Black(f)) { Let(false); wake.WaitOne(1000); continue; }
                 if (held.Count == 0 && now >= search) { foreach (ILamp l in Find()) held.Add(new Held { Lamp = l, At = -99 }); search = clock.Elapsed.TotalSeconds + Again; Tell(); }
-                bool settled = Far(f, before) == 0; before = f;
+                bool settled = Far(f, before) == 0; before = f; if (!settled) moved = clock.Elapsed.TotalSeconds;
                 for (int i = held.Count - 1; i >= 0; i--)
                 {
-                    Held h = held[i]; now = clock.Elapsed.TotalSeconds; int far = Far(f, h.Sent); bool whole = now - h.Whole > 30; /* it slept, or another program changed it */ if (now - h.At < h.Lamp.Gap || !whole && (far == 0 || far < 8 && !settled)) continue;
+                    Held h = held[i]; now = clock.Elapsed.TotalSeconds; if (h.Lamp.Keeps && now - moved < Calm) continue; int far = Far(f, h.Sent); bool whole = now - h.Whole > 30; /* it slept, or another program changed it */ if (now - h.At < h.Lamp.Gap || !whole && (far == 0 || far < 8 && !settled)) continue;
                     h.At = now; if (h.Lamp.Set(f)) { h.Sent = f; h.Whole = now; h.Bad = 0; } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); Tell(); }
                 }
                 wake.WaitOne(held.Count == 0 ? 1000 : settled ? 250 : 100);
@@ -69,9 +70,9 @@ namespace BoxBox
             List<ILamp> l = new List<ILamp>(); busy = mute = false; bool hub = false; foreach (Process p in Process.GetProcessesByName("lghub_agent")) { hub = true; p.Dispose(); }
             foreach (Hid.Port p in Hid.Ports())
             {
-                if (stopping || !on) break; bool logi = p.Page == 0xFF00 && p.Usage == 2 && p.Out == 20 && p.Path.IndexOf("vid_046d", StringComparison.OrdinalIgnoreCase) >= 0; if (!logi && p.Page != 0x59) continue;
+                if (stopping || !on) break; bool logi = p.Page == 0xFF00 && p.Usage == 2 && p.Out == 20 && p.Path.IndexOf("vid_046d", StringComparison.OrdinalIgnoreCase) >= 0, sonix = Sonix.Mine(p); if (!logi && !sonix && p.Page != 0x59) continue;
                 if (logi && hub) { busy = true; continue; } DateTime until; if (silent.TryGetValue(p.Path, out until) && DateTime.UtcNow < until) { mute = true; continue; } int had = l.Count;
-                if (logi) { Hid.Wire w = Hid.Wire.Open(p.Path); if (w != null) { foreach (Logi one in Logi.All(w)) l.Add(one); if (l.Count == had) w.Close(); } } else { Row r = Row.Open(p); if (r != null) l.Add(r); }
+                if (logi) { Hid.Wire w = Hid.Wire.Open(p.Path); if (w != null) { foreach (Logi one in Logi.All(w)) l.Add(one); if (l.Count == had) w.Close(); } } else if (sonix) { Hid.Wire w = Hid.Wire.Open(p.Path, 64); Sonix k = w == null ? null : Sonix.Open(w, p.Name, Sonix.Note); if (k != null) l.Add(k); else if (w != null) w.Close(); } else { Row r = Row.Open(p); if (r != null) l.Add(r); }
                 if (l.Count == had && !logi) { mute = true; silent[p.Path] = DateTime.UtcNow.AddMinutes(10); }
             }
             return l;
@@ -84,7 +85,7 @@ namespace BoxBox
     {
         internal interface IWire { void Send(byte[] b); byte[] Hear(int ms); void Close(); } // Hear: the next message, or null
         const byte Mine = 0x0B, Static = 1, Volatile = 1; readonly IWire wire; readonly byte who, feature, control, events; readonly byte[] still; bool taken;
-        public string Name { get; private set; } public double Gap { get { return .2; } }
+        public string Name { get; private set; } public double Gap { get { return .2; } } public bool Keeps { get { return false; } }
         Logi(IWire w, byte id, byte f, byte c, byte e, byte[] effects) { wire = w; who = id; feature = f; control = c; events = e; still = effects; Name = "Logitech"; }
         /// The payload of the answer, or null when there is none or it is a refusal.
         internal static byte[] Ask(IWire w, byte who, byte feature, int fn, params byte[] a) { return Put(w, who, feature, fn, false, a); }
@@ -123,10 +124,41 @@ namespace BoxBox
         public void Close() { wire.Close(); }
     }
 
+    /// A keyboard with the Sonix chip 0C45:5004 on the cable (Redragon Draconic). Eight numbers say how it shines: mode, strength,
+    /// speed, way, any colour, red, green, blue. They stay in the keyboard without power, so what it had is read first, kept in a
+    /// file until it is given back, and nothing is written when it already shines like that.
+    internal sealed class Sonix : ILamp
+    {
+        readonly Logi.IWire wire; readonly byte[] was; readonly string note; public string Name { get; private set; } public double Gap { get { return 5; } } public bool Keeps { get { return true; } }
+        internal static string Note { get { return Path.Combine(Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location), "teclado-antes.txt"); } }
+        Sonix(Logi.IWire w, string name, string file, byte[] before) { wire = w; Name = string.IsNullOrEmpty(name) ? "Redragon" : name; note = file; was = before; }
+        internal static bool Mine(Hid.Port p) { return p.Page == 0xFF1C && p.Usage == 0x92 && p.Out == 64 && p.Path.IndexOf("vid_0c45&pid_5004", StringComparison.OrdinalIgnoreCase) >= 0; }
+        internal static byte[] Pack(byte command, byte[] data, int size) { byte[] b = new byte[64]; b[0] = 4; b[3] = command; b[4] = (byte)size; if (data != null) Array.Copy(data, 0, b, 8, data.Length); int sum = 0; for (int i = 3; i < 64; i++) sum += b[i]; b[1] = (byte)sum; b[2] = (byte)(sum >> 8); return b; }
+        static byte[] Ask(Logi.IWire w, byte command, byte[] data, int size)
+        {
+            try { for (int i = 0; i < 16 && w.Hear(0) != null; i++) { } w.Send(Pack(command, data, size)); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 700) { byte[] r = w.Hear(700 - (int)Math.Min(699, t.ElapsedMilliseconds)); if (r == null) return null; if (r.Length == 64 && r[0] == 4 && r[3] == command) return r; } } catch (IOException) { } catch (ObjectDisposedException) { } return null;
+        }
+        static bool Sane(byte[] v) { return v != null && v.Length == 8 && v[0] >= 1 && v[0] <= 0x14 && v[1] <= 4 && v[2] <= 5; }
+        static bool Same(byte[] a, byte[] b) { if (a == null || b == null) return false; for (int i = 0; i < 8; i++) if (a[i] != b[i]) return false; return true; }
+        static byte[] Read(Logi.IWire w) { byte[] r; if (Ask(w, 1, null, 0) == null) return null; try { r = Ask(w, 5, null, 8); } finally { Ask(w, 2, null, 0); } if (r == null) return null; byte[] v = new byte[8]; Array.Copy(r, 8, v, 0, 8); return v; }
+        /// Read twice: a keyboard that does not say clearly how it shines now is left alone, since it could not be given back.
+        internal static Sonix Open(Logi.IWire w, string name, string file)
+        {
+            byte[] a = Read(w), b = Read(w), before = null; if (!Sane(a) || !Same(a, b)) return null; try { if (File.Exists(file)) { byte[] kept = Convert.FromBase64String(File.ReadAllText(file).Trim()); if (Sane(kept)) before = kept; } } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (FormatException) { } return new Sonix(w, name, file, before ?? a);
+        }
+        bool Put(byte[] v) { byte[] now = Read(wire); if (now == null) return false; if (Same(now, v)) return true; if (Ask(wire, 1, null, 0) == null) return false; try { Ask(wire, 6, v, 8); } finally { Ask(wire, 2, null, 0); } return Same(Read(wire), v); }
+        public bool Set(Rgb[] f)
+        {
+            try { if (!File.Exists(note)) File.WriteAllText(note, Convert.ToBase64String(was)); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } Rgb c = f[f.Length / 2]; return Put(new byte[] { 6, 4, 3, 0, 0, (byte)c.Byte(0), (byte)c.Byte(1), (byte)c.Byte(2) });
+        }
+        public void Free() { if (Put(was)) try { File.Delete(note); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        public void Close() { wire.Close(); }
+    }
+
     /// Lights that follow the open standard of Windows (HID LampArray, "Dynamic Lighting"), of any maker.
     internal sealed class Row : ILamp
     {
-        readonly SafeFileHandle file; readonly int size, last; readonly byte range, control; readonly bool board; bool taken; public string Name { get; private set; } public double Gap { get; private set; }
+        readonly SafeFileHandle file; readonly int size, last; readonly byte range, control; readonly bool board; bool taken; public string Name { get; private set; } public double Gap { get; private set; } public bool Keeps { get { return false; } }
         Row(SafeFileHandle h, Hid.Port p, byte[] about) { file = h; size = p.Feature; range = p.Reports[0x61]; control = p.Reports[0x71]; last = BitConverter.ToUInt16(about, 1) - 1; board = BitConverter.ToInt32(about, 15) == 1; Name = p.Name == "" || p.Name.Contains("VHF") ? Lang.T("aparelho com luz") : p.Name; Gap = Math.Max(.1, BitConverter.ToInt32(about, 19) / 1000000.0); }
         internal static Row Open(Hid.Port p)
         {
@@ -164,7 +196,7 @@ namespace BoxBox
                     {
                         IntPtr p; if (h.IsInvalid || !HidD_GetPreparsedData(h, out p)) continue; try
                         {
-                            Caps c; HidP_GetCaps(p, out c); if (c.Page != 0x59 && c.Page != 0xFF00 && c.Page != 0xFF43) continue; Port q = new Port { Path = path, Page = c.Page, Usage = c.Usage, Out = c.Out, Feature = c.Feature }; StringBuilder n = new StringBuilder(127); q.Name = HidD_GetProductString(h, n, 252) ? n.ToString().Trim() : "";
+                            Caps c; HidP_GetCaps(p, out c); if (c.Page != 0x59 && c.Page != 0xFF00 && c.Page != 0xFF43 && c.Page != 0xFF1C) continue; Port q = new Port { Path = path, Page = c.Page, Usage = c.Usage, Out = c.Out, Feature = c.Feature }; StringBuilder n = new StringBuilder(127); q.Name = HidD_GetProductString(h, n, 252) ? n.ToString().Trim() : "";
                             if (c.Page == 0x59 && c.FeatureValues > 0) { ushort many = c.FeatureValues; byte[] v = new byte[72 * many]; HidP_GetValueCaps(2, v, ref many, p); for (int k = 0; k < many; k++) q.Reports[BitConverter.ToUInt16(v, 72 * k + 56)] = v[72 * k + 2]; } l.Add(q);
                         }
                         finally { HidD_FreePreparsedData(p); }
@@ -176,17 +208,17 @@ namespace BoxBox
         /// A port, opened once however many parts of the program use it. The last one to leave closes it; one that broke is never handed out again.
         internal sealed class Wire : Logi.IWire
         {
-            sealed class Port_ { public FileStream S; public IAsyncResult Waiting; public byte[] Into; public int Users; public volatile bool Dead; }
+            sealed class Port_ { public FileStream S; public IAsyncResult Waiting; public byte[] Into; public int Users, Size; public volatile bool Dead; }
             static readonly Dictionary<string, Port_> all = new Dictionary<string, Port_>(StringComparer.OrdinalIgnoreCase); readonly Port_ p; readonly string path; volatile bool closed; Wire(string at, Port_ port) { path = at; p = port; }
             internal object Gate { get { return p; } } internal bool Broken { get { return closed || p.Dead; } }
-            internal static Wire Open(string path)
+            internal static Wire Open(string path, int size = 20)
             {
-                lock (all) { Port_ p; if (!all.TryGetValue(path, out p) || p.Dead) { SafeFileHandle h = Hid.Open(path, true); if (h == null) return null; p = new Port_(); try { p.S = new FileStream(h, FileAccess.ReadWrite, 20, true); } catch (IOException) { h.Dispose(); return null; } all[path] = p; } p.Users++; return new Wire(path, p); }
+                lock (all) { Port_ p; if (!all.TryGetValue(path, out p) || p.Dead) { SafeFileHandle h = Hid.Open(path, true); if (h == null) return null; p = new Port_(); p.Size = size; try { p.S = new FileStream(h, FileAccess.ReadWrite, size, true); } catch (IOException) { h.Dispose(); return null; } all[path] = p; } p.Users++; return new Wire(path, p); }
             }
             void Here() { if (closed || p.Dead) throw new ObjectDisposedException("Wire"); }
             public void Send(byte[] b) { Here(); try { p.S.Write(b, 0, b.Length); p.S.Flush(); } catch (IOException) { p.Dead = true; throw; } }
             /// A read that got nothing stays open and serves the next question, or it would swallow that answer.
-            public byte[] Hear(int ms) { Here(); try { if (p.Waiting == null) { p.Into = new byte[20]; p.Waiting = p.S.BeginRead(p.Into, 0, 20, null, null); } if (!p.Waiting.AsyncWaitHandle.WaitOne(Math.Max(1, ms))) return null; IAsyncResult w = p.Waiting; p.Waiting = null; int n = p.S.EndRead(w); byte[] r = new byte[n]; Array.Copy(p.Into, r, n); return r; } catch (IOException) { p.Dead = true; throw; } }
+            public byte[] Hear(int ms) { Here(); try { if (p.Waiting == null) { p.Into = new byte[p.Size]; p.Waiting = p.S.BeginRead(p.Into, 0, p.Size, null, null); } if (!p.Waiting.AsyncWaitHandle.WaitOne(Math.Max(1, ms))) return null; IAsyncResult w = p.Waiting; p.Waiting = null; int n = p.S.EndRead(w); byte[] r = new byte[n]; Array.Copy(p.Into, r, n); return r; } catch (IOException) { p.Dead = true; throw; } }
             public void Close() { lock (all) { if (closed) return; closed = true; if (--p.Users > 0) return; Port_ now; if (all.TryGetValue(path, out now) && now == p) all.Remove(path); } lock (p) try { p.S.Dispose(); } catch (IOException) { } }
         }
     }

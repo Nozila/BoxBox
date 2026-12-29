@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using System.Threading;
 
@@ -24,10 +25,29 @@ namespace BoxBox
                 if (no) { r[2] = 0xFF; r[3] = b[2]; r[4] = b[3]; r[5] = 5; } else Array.Copy(p, 0, r, 4, 16); say.Enqueue(r);
             }
         }
-        sealed class PretendLamp : ILamp { public int Sets, Frees, Closes; public bool Works = true; public Rgb[] Last; public string Name { get { return "Teclado de Teste"; } } public double Gap { get { return 0; } } public bool Set(Rgb[] f) { Sets++; Last = f; return Works; } public void Free() { Frees++; } public void Close() { Closes++; } }
+        sealed class PretendLamp : ILamp { public int Sets, Frees, Closes; public bool Works = true; public Rgb[] Last; public string Name { get { return "Teclado de Teste"; } } public double Gap { get { return 0; } } public bool Lasting; public bool Keeps { get { return Lasting; } } public bool Set(Rgb[] f) { Sets++; Last = f; return Works; } public void Free() { Frees++; } public void Close() { Closes++; } }
+        /// A keyboard that keeps its light in a memory, as the real one answered on 2026-12-28.
+        sealed class PretendBoard : Logi.IWire
+        {
+            public byte[] Kept = { 17, 4, 2, 0, 255, 255, 0, 0 }; public int Writes; public bool Dumb; bool open; readonly Queue<byte[]> say = new Queue<byte[]>(); public void Close() { } public byte[] Hear(int ms) { return say.Count > 0 ? say.Dequeue() : null; }
+            public void Send(byte[] b) { int sum = 0; for (int i = 3; i < 64; i++) sum += b[i]; if (Dumb || b.Length != 64 || b[0] != 4 || b[1] != (byte)sum || b[2] != (byte)(sum >> 8)) return; if (b[3] == 1) open = true; if (b[3] == 2) open = false; byte[] r = new byte[64]; r[0] = 4; r[3] = b[3]; if (b[3] == 5) Array.Copy(Kept, 0, r, 8, 8); if (b[3] == 6 && open) { Array.Copy(b, 8, Kept, 0, 8); Writes++; } say.Enqueue(new byte[64]); say.Enqueue(r); }
+        }
+        static void Boards()
+        {
+            string file = Path.Combine(Path.GetTempPath(), "boxbox-teclado-" + Guid.NewGuid() + ".txt"); try
+            {
+                PretendBoard b = new PretendBoard(); string old = string.Join(",", Array.ConvertAll<byte, string>(b.Kept, delegate(byte x) { return x.ToString(); })); Func<string> now = delegate { return string.Join(",", Array.ConvertAll<byte, string>(b.Kept, delegate(byte x) { return x.ToString(); })); }; Rgb[] f = { new Rgb(), new Rgb(1, 1, 0), new Rgb() };
+                Sonix k = Sonix.Open(b, "Draconic", file); Check("teclado do cabo é lido sem ser mudado", k != null && b.Writes == 0 && !File.Exists(file)); if (k == null) return; Check("a cor do meio vai para ele e é confirmada", k.Set(f) && now() == "6,4,3,0,0,255,255,0" && File.Exists(file)); Check("a mesma cor não gasta a memória dele de novo", k.Set(f) && b.Writes == 1);
+                Sonix again = Sonix.Open(b, "Draconic", file); again.Free(); Check("mesmo depois de o programa cair, a luz dele volta ao que era", now() == old && !File.Exists(file)); b.Dumb = true; Check("teclado que não responde fica em paz", Sonix.Open(b, "", file) == null && !k.Set(f));
+                Check("só o teclado provado é aceito", Sonix.Mine(new Hid.Port { Path = "hid#VID_0C45&PID_5004&mi_01&col04", Page = 0xFF1C, Usage = 0x92, Out = 64 }) && !Sonix.Mine(new Hid.Port { Path = "hid#vid_0c45&pid_7016", Page = 0xFF1C, Usage = 0x92, Out = 64 }));
+            }
+            finally { File.Delete(file); }
+            PretendLamp p = new PretendLamp { Lasting = true }; double idle = 0; Lamps s = new Lamps(); try { s.Idle = delegate { return idle; }; s.Calm = .8; s.Find = delegate { return new List<ILamp> { p }; }; s.Enable(true); for (int i = 0; i < 12; i++) { s.Show(new Rgb[] { new Rgb(i / 12.0, 0, 0), new Rgb(0, i / 12.0, 0), new Rgb() }); Thread.Sleep(120); } Check("efeito que se mexe não vai para a memória do teclado", p.Sets == 0); Check("a cor que ficou parada vai", Soon(delegate { return p.Sets == 1; })); idle = 90; Thread.Sleep(1300); Check("sem ninguém, o teclado fica como está", p.Frees == 0); s.Enable(false); Check("ao desligar, ele volta ao que era", Soon(delegate { return p.Frees == 1; })); } finally { s.Dispose(); }
+        }
         static bool Soon(Func<bool> f) { for (int i = 0; i < 60; i++) { if (f()) return true; Thread.Sleep(50); } return f(); }
         static void Lit()
         {
+            Boards();
             PretendMouse m = new PretendMouse(); List<Logi> l = Logi.All(m); Check("acha o mouse atrás do receptor, com nome e tudo", l.Count == 1 && l[0].Name == "Mouse de Teste Sem Fio"); Rgb[] f = { new Rgb(1, 0, 0), new Rgb(0, 1, 0), new Rgb(1, .8, 0) };
             bool ok = l.Count == 1 && l[0].Set(f); Check("o mouse segue a ponta direita do teclado, nas duas zonas", ok && m.Shown[0] == 255 && m.Shown[1] == 204 && m.Shown[2] == 0 && m.Shown[3] == 255 && m.Shown[4] == 204); if (!ok) return;
             m.Control = 2; Check("mouse que dormiu e esqueceu quem manda volta a obedecer", l[0].Set(f) && m.Control == 3); Check("nenhuma cor é gravada na memória do mouse", m.Colours == 4 && m.Stored == 0); l[0].Free(); Check("no fim, o controle da luz volta para o mouse como estava", m.Control == 2 && m.Events == 6); m.Asleep = true; Check("mouse dormindo não vira cor mandada", !l[0].Set(f)); Check("receptor sem mouse não inventa aparelho", Logi.All(m).Count == 0);
