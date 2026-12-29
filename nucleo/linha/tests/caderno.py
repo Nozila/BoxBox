@@ -1,12 +1,20 @@
-"""A small window for the test of the real screen. Everything that happens in it is written in a file, line by line."""
+"""A small window for the test of the real screen. Everything that happens in it is written in a file, line by line.
+
+caderno.py <title> <file> [aberto | conversa | terminal]
+"""
 import sys
 
 import gi
 
-gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import GLib
 
 title, log = sys.argv[1], sys.argv[2]
+kind = sys.argv[3] if len(sys.argv) > 3 else ""
+if kind == "terminal":
+    # The name that the system tells of the program is the one of a terminal. It is read once, when the toolkit begins.
+    GLib.set_prgname("xterm")
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, Gtk  # noqa: E402
 
 
 def tell(what):
@@ -24,35 +32,81 @@ window.set_default_size(500, 400)
 box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
 window.add(box)
 
-name = called(Gtk.Entry(), "Nome")
-key = called(Gtk.Entry(visibility=False), "Chave")
-key.set_text("segredo-do-leo")
-key.connect("changed", lambda *_: tell("chave mudou"))
-fixed = Gtk.CheckButton(label="Fixar")
-fixed.connect("toggled", lambda b: tell(f"fixar {b.get_active()}"))
-off = Gtk.Button(label="Apagado", sensitive=False)
-save = Gtk.Button(label="Salvar")
-status = Gtk.Label(label="Nada salvo")
+
+def notebook():
+    """Fields, a password, a button that is off and a list that scrolls."""
+    name = called(Gtk.Entry(), "Nome")
+    key = called(Gtk.Entry(visibility=False), "Chave")
+    key.set_text("segredo-do-leo")
+    key.connect("changed", lambda *_: tell("chave mudou"))
+    fixed = Gtk.CheckButton(label="Fixar")
+    fixed.connect("toggled", lambda b: tell(f"fixar {b.get_active()}"))
+    off = Gtk.Button(label="Apagado", sensitive=False)
+    save = Gtk.Button(label="Salvar")
+    status = Gtk.Label(label="Nada salvo")
+
+    def on_save(_):
+        status.set_text("Salvo: " + name.get_text())
+        tell("salvou " + name.get_text())
+
+    save.connect("clicked", on_save)
+    rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    for i in range(80):
+        rows.add(Gtk.Label(label=f"Linha {i}"))
+    scroll = Gtk.ScrolledWindow(overlay_scrolling=False)
+    scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.ALWAYS)
+    scroll.add(rows)
+    scroll.get_vadjustment().connect("value-changed", lambda a: tell(f"rolou {a.get_value():.0f}"))
+    for widget in (name, key, fixed, off, save, status):
+        box.add(widget)
+    box.pack_start(scroll, True, True, 0)
 
 
-def on_save(_):
-    status.set_text("Salvo: " + name.get_text())
-    tell("salvou " + name.get_text())
+def desk():
+    """No password: something to drag, somewhere to drop it, something to copy and a red stripe."""
+    note = Gtk.Button(label="Bilhete")
+    note.drag_source_set(Gdk.ModifierType.BUTTON1_MASK, [], Gdk.DragAction.COPY)
+    note.drag_source_add_text_targets()
+    note.connect("drag-begin", lambda *_: tell("bilhete saiu"))
+    note.connect("drag-data-get", lambda _w, _c, data, _i, _t: data.set_text("bilhete", -1))
+    note.connect("drag-end", lambda *_: tell("arrasto acabou"))
+    case = Gtk.Button(label="Caixa")
+    case.drag_dest_set(Gtk.DestDefaults.ALL, [], Gdk.DragAction.COPY)
+    case.drag_dest_add_text_targets()
+    case.connect("drag-data-received", lambda _w, _c, _x, _y, data, _i, _t: tell(f"caixa recebeu {data.get_text()}"))
+    clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+    copy = Gtk.Button(label="Copiar")
+    copy.connect("clicked", lambda _: clipboard.set_text("bolo da Helena", -1))
+    # More than fits in one answer of the X server.
+    much = Gtk.Button(label="Copiar tudo")
+    much.connect("clicked", lambda _: clipboard.set_text("pão de queijo\n" * 30000, -1))
+    red = Gtk.EventBox()
+    red.set_size_request(200, 60)
+    red.override_background_color(Gtk.StateFlags.NORMAL, Gdk.RGBA(1, 0, 0, 1))
+    for widget in (note, Gtk.Label(label="Entre os dois"), case, copy, much, Gtk.Label(label="Fim da lista"), red):
+        box.add(widget)
 
 
-save.connect("clicked", on_save)
+def talk():
+    """A conversation, as in the lists of the laboratory: a message that is written, sent and said to be sent."""
+    message = called(Gtk.Entry(), "Mensagem")
+    sent, status = Gtk.Label(), Gtk.Label()
+    send, back = Gtk.Button(label="Enviar"), Gtk.Button(label="Voltar")
 
-rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-for i in range(80):
-    rows.add(Gtk.Label(label=f"Linha {i}"))
-scroll = Gtk.ScrolledWindow(overlay_scrolling=False)
-scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.ALWAYS)
-scroll.add(rows)
-scroll.get_vadjustment().connect("value-changed", lambda a: tell(f"rolou {a.get_value():.0f}"))
+    def on_send(_):
+        tell("enviou " + message.get_text())
+        sent.set_text(message.get_text())
+        status.set_text("Enviada agora")
+        message.set_text("")
+        send.hide()
+        back.hide()
 
-for widget in (name, key, fixed, off, save, status):
-    box.add(widget)
-box.pack_start(scroll, True, True, 0)
+    send.connect("clicked", on_send)
+    for widget in (Gtk.Label(label="Ana"), Gtk.Label(label="Oi, tudo bem?"), Gtk.Label(label="Que horas você chega?"), sent, status, message, send, back):
+        box.add(widget)
+
+
+{"aberto": desk, "conversa": talk}.get(kind, notebook)()
 
 
 def on_key(_, event):
@@ -62,6 +116,7 @@ def on_key(_, event):
 
 
 window.connect("key-press-event", on_key)
+window.connect("map-event", lambda *_: tell("apareceu") and False)
 window.connect("destroy", Gtk.main_quit)
 window.show_all()
 window.present()

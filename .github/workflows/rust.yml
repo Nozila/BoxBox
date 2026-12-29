@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, idiomas, main]
     paths: ['nucleo/**', '.github/workflows/rust.yml']
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: nucleo
@@ -28,7 +28,7 @@ jobs:
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
       - name: A tela de verdade do Linux, em um monitor de mentira
         if: matrix.os == 'ubuntu-latest'
-        timeout-minutes: 8
+        timeout-minutes: 10
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox dbus at-spi2-core python3-gi gir1.2-gtk-3.0
