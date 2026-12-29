@@ -6476,7 +6476,7 @@ Ver as câmeras e receber aviso.	Watch the cameras and get alerts.
 Como o Box Box abre, aparece e o idioma.	How Box Box opens and looks, and the language.
 O que ele pode fazer sozinho e onde nunca toca.	What it may do by itself and what it never touches.
 Quem pensa, a voz e o microfone.	Who thinks, the voice and the microphone.
-Celular, casa e outros programas.	Phone, home and other programs.
+Celular, casa e mais.	Phone, home and more.
 Ligue só as partes que você usa.	Turn on only the parts you use.
 selecionada	selected
 Fixar outra	Pin another
