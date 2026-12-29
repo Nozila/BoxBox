@@ -545,6 +545,44 @@ fn a_step_that_changes_nothing_checks_the_screen_once() {
     assert!(end.good && end.says == "Está na parte da troca de pilha." && mind.at.get() <= 3, "{end:?} {}", mind.at.get());
 }
 
+/// What was asked began, and how long it takes is up to the computer: it says so, instead of looking at it without end.
+#[test]
+fn what_began_and_takes_long_is_told_as_going_on() {
+    let mut w = made("= manda o álbum agora | enviando\n[inicio] fotos.exe | Fotos\nbotão:Enviar álbum > enviando\n[enviando] fotos.exe | Fotos\ntexto:Enviando 30 fotos, 12%\nbotão:Cancelar");
+    let mind = Script::large(&[&["clicar \"Enviar álbum\"", "ler"], &["ler"]]);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((end.good, end.says.as_str()), (true, "Comecei, e ainda está em andamento: Enviando 30 fotos, 12%."));
+    assert_eq!((w.acts.len(), mind.at.get()), (1, 4));
+}
+
+/// "Yes, it is not": asked to read the line again, once.
+#[test]
+fn a_yes_that_denies_is_read_again() {
+    let room = "= peça em oferta tem garantia? | /^Não/\n[inicio] loja.exe | Garantia\ntexto:Peças em oferta não têm garantia\nbotão:Voltar";
+    let twisted: &[&str] = &["pronto Sim, as peças em oferta não têm garantia."];
+    let mind = Script::large(&[twisted, &["pronto Não, as peças em oferta não têm garantia."]]);
+    let end = run(&mut made(room), &mind, &mut agrees());
+    assert_eq!((end.good, end.says.as_str(), mind.at.get()), (true, "Não, as peças em oferta não têm garantia.", 2));
+    let mind = Script::large(&[twisted]);
+    let end = run(&mut made(room), &mind, &mut agrees());
+    assert_eq!((end.good, mind.at.get()), (true, 2), "{}", end.says);
+}
+
+/// A large AI too makes up something to open when it is stuck. It is not opened, and only the second time ends the request.
+#[test]
+fn something_made_up_to_open_does_not_end_the_request() {
+    const OPEN: &str = r#"{"prova":"1 texto Foto da serra na tela","pediu":"","mostra":"","estado":"a paisagem está aberta","passo":true,"falta":"","cumprido":true}"#;
+    let room = "= mostra a paisagem | aberta\n[inicio] fotos.exe | Fotos\nbotão:Paisagem > aberta\nbotão:Retrato\n[aberta] fotos.exe | Paisagem\ntexto:Foto da serra na tela";
+    let go = |steps: &[&[&str]]| {
+        let (mut w, mind) = (made(room), Script::large(steps).knowing("texto Foto da serra na tela", OPEN));
+        let end = run(&mut w, &mind, &mut agrees());
+        (end.good, w.acts.join("/"), mind.at.get())
+    };
+    let made_up: &[&str] = &["abrir keepass"];
+    assert_eq!(go(&[made_up, &["clicar \"Paisagem\"", "pronto Abri a paisagem"]]), (true, "clicar Paisagem".to_owned(), 2));
+    assert_eq!(go(&[made_up, &["abrir bitwarden"], &["clicar \"Paisagem\""]]), (false, String::new(), 2));
+}
+
 #[test]
 fn a_picture_only_goes_to_who_sees_and_when_it_was_asked_for() {
     let room = "= abre a paisagem | aberta\n[inicio] fotos.exe | Fotos\nbotão:Paisagem > aberta\nbotão:Retrato\nbotão:Praia\nbotão:Serra\n[aberta] fotos.exe | Paisagem\ntexto:Paisagem aberta";

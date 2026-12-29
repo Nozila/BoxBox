@@ -5,7 +5,7 @@
 //! What stays only in the C# for now: research on the internet, drawings and choosing an account by its picture.
 use crate::checks::{about, agrees, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, pending, reached, seeks, settings, single, stepped, switched, toward, undone, whole, widens};
 use crate::clock::Moment;
-use crate::done::{offers, settle, Case, Judged};
+use crate::done::{going, offers, settle, twisted, Case, Judged};
 use crate::form::Form;
 use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost, Rules, Screen};
 use crate::hope;
@@ -226,6 +226,8 @@ struct Thinking {
     claimed: Option<String>,
     /// The screen whose picture it asked for, and how many times.
     peered: (Option<String>, usize),
+    /// The window that it only reads, waiting for something, and how many times in a row.
+    watched: (String, usize),
     /// The screens whose picture it already had.
     viewed: HashSet<String>,
     /// The screens that were already checked because a step changed nothing.
@@ -1520,8 +1522,8 @@ impl<'a> Agent<'a> {
             t.did += 1;
             return Ok(None);
         };
-        // A small AI made up something to open: it was not opened, and the request goes on. Twice, it stops.
-        if self.refused && !self.denied && t.small && s.verb == "abrir" && !t.strayed {
+        // An AI that is stuck made up something to open: it was not opened, and the request goes on. Twice, it stops.
+        if self.refused && !self.denied && s.verb == "abrir" && !t.strayed {
             (t.strayed, self.refused) = (true, false);
         }
         if self.refused {
@@ -1578,6 +1580,21 @@ impl<'a> Agent<'a> {
                     if t.peered.1 > 2 {
                         let had = if t.viewed.contains(&mark(&page.seen)) { "você já viu a imagem dela" } else { "não há imagem dela" };
                         return Ok(self.wait(t, format!("quis ver a imagem de novo -> a tela é a mesma e {had}: decida pelo que a lista diz, faça o que falta ou termine")));
+                    }
+                }
+                if s.verb == "ler" {
+                    let now = format!("{}{}", page.seen.app, page.seen.title);
+                    if t.watched.0 != now {
+                        t.watched = (now, 0);
+                    }
+                    if t.did == 0 {
+                        t.watched.1 += 1;
+                        let start = self.start.as_deref().unwrap_or("");
+                        let line = if t.watched.1 > 2 { going(&self.request, &self.past(t.small), start, &page.text) } else { None };
+                        if let Some(line) = line {
+                            a.end = Some(format!("Comecei, e ainda está em andamento: {}.", short(&line, 90).trim_end_matches('.')));
+                            return Ok(Next::Leave);
+                        }
                     }
                 }
                 t.eyes = s.verb == "ver";
@@ -1709,6 +1726,9 @@ impl<'a> Agent<'a> {
         if seeks(&request) && !t.sought && (listing(&self.look.sight.address) || text.is_empty()) {
             t.sought = true;
             return Ok(self.wait(t, "quis terminar na lista de resultados -> a lista é só o caminho: abra o resultado que melhor atende, veja se é isso mesmo e termine contando em uma ou duas frases o que achou"));
+        }
+        if asking && twisted(&text) && t.doubts.insert("torta".to_owned()) {
+            return Ok(self.wait(t, format!("quis responder “{}” -> a primeira palavra diz sim e o resto diz não: leia a linha da tela de novo e responda de um jeito só, começando por sim ou por não", short(&text, 90))));
         }
         if offers(&request, &text) && t.doubts.insert("oferta".to_owned()) {
             return Ok(self.wait(t, "quis terminar oferecendo fazer o que já foi pedido -> a pessoa já mandou: faça agora"));

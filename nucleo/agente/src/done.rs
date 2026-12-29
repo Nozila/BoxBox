@@ -1,6 +1,6 @@
 //! "Done" needs a proof on the screen: the order in which `Wits.Done` and `Wits.Settle` of src/Wits.cs go over the checks. The
 //! AI is asked by whoever calls, and only when the program could not tell by itself.
-use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, owed, pending, settled, shut, sure, swapped, then, took, unmarked, unmoved, unpicked, untaken, value, waiting, wider};
+use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, owed, pending, pressed, settled, shut, sure, swapped, then, took, unmarked, unmoved, unpicked, untaken, value, waiting, wider};
 use crate::hope;
 use crate::proofs::{became, buttons, echo, gone, grown, hollow, idle, named, opened, real, shown, turned, unturned};
 use crate::rx::{escape, group, rx, Rx};
@@ -243,6 +243,30 @@ pub fn offers(request: &str, says: &str) -> bool {
     let to = group(&m, 1);
     let stem = &to[..if to.len() < 6 { to.len() - 1 } else { (to.len() - 3).max(4) }];
     ask.iter().any(|w| units(w) > 3 && w.starts_with(stem))
+}
+
+/// "Yes, what is on sale is not exchanged": the first word says the contrary of the rest. It may still be right ("yes, there is
+/// nothing to pay"), so it is only asked to look at it again. `Wits.Twisted`.
+pub fn twisted(says: &str) -> bool {
+    let t = plain(says).trim().to_owned();
+    rx!(r"^(?:sim|yes)\b[^.;!?]{0,120}\b(?:nao|nunca|nenhum\w*|not|never|no|isn'?t|aren'?t|doesn'?t|don'?t|can'?t)\b").hit(&t)
+        && !rx!(r"^(?:sim|yes)\b[^.;!?]*\b(?:mas|porem|so que|embora|but|though|except|menos)\b").hit(&t)
+}
+
+/// "Copiando 1.204 arquivos, 12%", that was not there before the button was pressed: what was asked began, and how long it takes is
+/// up to the computer. The line, or None. `Wits.Going`.
+pub fn going(request: &str, past: &str, start: &str, screen: &str) -> Option<String> {
+    let waits = rx!(r"\b(?:quando|ate|depois|assim que|espera\w*|termin\w*|when|until|after|wait)\b").hit(&plain(request));
+    if asked(request) || asks(request) || start.is_empty() || waits || pressed(past).is_empty() {
+        return None;
+    }
+    let runs = |p: &str| {
+        rx!(r"\b(?:em andamento|in progress)\b").hit(p)
+            || rx!(r"\b[a-z]{3,}(?:ando|endo|indo|ing)\b").hit(p)
+                && rx!(r"\d ?%|\b\d+ (?:de|of) \d+\b|\b(?:falta|faltam|resta|restam|remaining|left)\b|(?:\.\.\.|…)$").hit(p)
+    };
+    let lines = rx!(r"(?m)^\s*\d+ (?:texto|item|barra|andamento|escrito) ([^\r\n]{3,120}?)\s*$").all(screen);
+    lines.iter().map(|m| group(m, 1).trim()).find(|l| !start.contains(l) && runs(&plain(l))).map(str::to_owned)
 }
 
 /// What the AI answers to a question of yes or no: the line of the screen that decides it, and "sim", "não" or "falta".

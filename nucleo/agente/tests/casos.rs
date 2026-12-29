@@ -302,6 +302,8 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "falta fazer" => checks::owed(s(0), s(1), s(2)),
         "mudou na tela" => Some(news::news(window(s(0)).as_ref(), &screen(1))),
         "já está aberto" => runner::here(s(0), &screen(1)),
+        "sim que nega" => yes(done::twisted(s(0))),
+        "está em andamento" => done::going(s(0), s(1), s(2), s(3)),
         "oferece o pedido" => yes(done::offers(s(0), s(1))),
         "cresceu ao salvar" => yes(done::came(s(0), s(1), s(2))),
         "o último passo mudou" => native::since(window(s(0)).as_ref(), window(s(1)).as_ref()),
