@@ -76,3 +76,9 @@ Go	clicar	Excluir		texto	Excluir	fotos.exe	Fotos		arruma as fotos	aba:Excluir 10
 Go	clicar	x		texto	Excluir fotos antigas libera espaço	fotos.exe	Fotos		arruma as fotos	botão:Excluir 100 300 120 40
 Go	clicar	Abrir		texto	Abrir	fotos.exe	Fotos		arruma as fotos	botão:Abrir 100 100 120 40
 No	clicar	x		texto	Finalizar compra	loja.exe	Pedido		arruma as fotos	botão:Finalizar compra 100 100 160 40
+# A janela dessas linhas vai de 0 a 1000.
+Ask	tracar	160 120 700 700		texto	Excluir	fotos.exe	Fotos		arruma as fotos	botão:Excluir 100 100 120 40
+No	tracar	160 120 700 700		texto	Finalizar compra	loja.exe	Pedido		arruma as fotos	botão:Finalizar compra 100 100 160 40
+Go	tracar	160 120 700 700		texto	Abrir	fotos.exe	Fotos		arruma as fotos	botão:Abrir 100 100 120 40
+Go	tracar	160 120 700 700		texto	Excluir fotos antigas libera espaço	fotos.exe	Fotos		arruma as fotos	botão:Excluir 100 300 120 40
+Ask	tracar	160 120 700 700		texto	Abrir	fotos.exe	Fotos		arruma as fotos	botão:Excluir 650 650 120 80

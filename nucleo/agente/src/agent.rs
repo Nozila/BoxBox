@@ -10,7 +10,7 @@ use crate::form::Form;
 use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost, Rules, Screen};
 use crate::hope;
 use crate::json::Json;
-use crate::mind::{door, empty, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
+use crate::mind::{door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
 use crate::native::{held, Native};
 use crate::near;
 use crate::news::{all, news};
@@ -20,7 +20,7 @@ use crate::preview;
 use crate::prompts::{here, FORM, LINES, PLAN, STRAIGHT};
 use crate::proofs::{bare, hollow, payload};
 use crate::routine::{self, Routine};
-use crate::runner::{accounts, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
+use crate::runner::{accounts, Boxes, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
 use crate::rx::rx;
 use crate::sight::{close, find, get, list, mark, number};
 use crate::steps::{opened, Line};
@@ -179,6 +179,7 @@ pub struct Agent<'a> {
     just_opened: bool,
     /// How many times it looked at a picture from near.
     hunts: usize,
+    boxes: Boxes,
     thinks: bool,
     begun: u64,
     rested: u64,
@@ -397,6 +398,7 @@ impl<'a> Agent<'a> {
             denied: false,
             just_opened: false,
             hunts: 0,
+            boxes: Boxes::default(),
             thinks: false,
             begun: 0,
             rested: 0,
@@ -1019,6 +1021,10 @@ impl<'a> Agent<'a> {
 
     fn think(&mut self, mind: &dyn Mind) -> Result<End, Halt> {
         let mut t = Thinking { small: mind.small(), own: looks(mind).then(Native::here), ..Thinking::default() };
+        if let Some(own) = t.own.as_mut() {
+            own.gloss = english(mind, &self.request);
+            self.check()?;
+        }
         for round in 0..ROUNDS {
             if let Some(end) = self.round(mind, &mut t, round)? {
                 return Ok(end);
@@ -1826,6 +1832,7 @@ impl<'a> Agent<'a> {
         }
         let presses = matches!(s.verb.as_str(), "clicar" | "duplo");
         let bad = unreal(&mut s, &page.seen).or_else(|| self.turning(t, &s));
+        let bad = bad.or_else(|| if same { self.boxes.undo(&s, &page.seen) } else { None });
         let bad = bad.or_else(|| {
             let usable = page.seen.spots.iter().filter(|x| !x.off && !matches!(x.kind.as_str(), "texto" | "escrito"));
             let names: Vec<&str> = usable.map(|x| x.name.as_str()).collect();

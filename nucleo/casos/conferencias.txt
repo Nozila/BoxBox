@@ -1247,3 +1247,44 @@ sim	pergunta	onde eu tenho que trocar de ônibus?
 sim	pergunta	quem mudou o horário da aula?
 sim	pergunta	em que dia eu marquei o dentista?
 não	pergunta	onde está o arquivo da Ana, e apaga ele?
+# de que fala cada clique da IA que olha: a frase dela e o que ela pediu para fazer
+Click “Ajustes”, then wait./	quem olha mira	Click “Ajustes”, then wait.	click;wait
+“10 minutos”/“Avisar”	quem olha mira	Click “10 minutos”, then click “Avisar”.	click;click
+“Nome”/	quem olha mira	Click “Nome”, type Rui.	click;type
+/	quem olha mira	Click both.	click;click
+/“Avisar”/	quem olha mira	Wait and click "Avisar", then scroll.	wait;double_click;scroll
+clicar 2 "Avisar"\nler	quem olha faz	Click "Avisar" and wait.	"action":"click","coordinate":[200,120]#"action":"wait"	Jogo|botão:Salvar|botão:Avisar	100 100 200 40;100 400 200 40
+clicar 2 "Avisar"\nclicar 1 "Salvar"	quem olha faz	Click "Avisar", then click "Salvar".	"action":"click","coordinate":[200,120]#"action":"click","coordinate":[200,420]	Jogo|botão:Salvar|botão:Avisar	100 100 200 40;100 400 200 40
+# clicar no vazio para acordar a página não é um passo
+nada	quem olha faz	Click the document body.	"action":"click","coordinate":[950,950]	Jogo|botão:Salvar|botão:Avisar	100 100 200 40;100 400 200 40
+nada	quem olha faz	Click on the page to focus it.	"action":"click","coordinate":[950,950]	Jogo|botão:Salvar|botão:Avisar	100 100 200 40;100 400 200 40
+ponto 950 950 | Click the tree.	quem olha faz	Click the tree.	"action":"click","coordinate":[950,950]	Jogo|botão:Salvar|botão:Avisar	100 100 200 40;100 400 200 40
+clicar 1 "Salvar"	quem olha faz	Click the page content.	"action":"click","coordinate":[200,120]	Jogo|botão:Salvar|botão:Avisar	100 100 200 40;100 400 200 40
+# o pedido em inglês só vale quando fala do que foi pedido: pedido, verbo, tradução
+remove the lettuce from my sandwich.	pedido em inglês	tira o alface do meu sanduíche	tirar	remove the lettuce  from my sandwich
+Remove it now.	pedido em inglês	tira isso	tirar	Remove it now.
+nada	pedido em inglês	tá muito claro aqui, escurece a tela	ser	To be.
+nada	pedido em inglês	põe legenda nesse vídeo	vê	see the legend in this video.
+nada	pedido em inglês	baixa um pouco o volume da tv	baixa	baixa um pouco o volume da tv
+nada	pedido em inglês	não quero propaganda	não	I do not want ads.
+nada	pedido em inglês	tira a cebola	colocar	add the onion
+nada	pedido em inglês	tira a cebola	tirar	<remove the onion>
+# a IA que olha só responde na hora o que é uma linha da tela
+sim	resposta é uma linha	onde eu desço do ônibus?
+sim	resposta é uma linha	que dia vence o seguro?
+sim	resposta é uma linha	e quanto custa a meia?
+não	resposta é uma linha	quantas figurinhas faltam?
+não	resposta é uma linha	a encomenda já chegou?
+não	resposta é uma linha	quantos pontos eu tenho a mais que o Leo?
+sim	resposta é um botão	button "ver mais"	Janela: Compras\n1 item Meia, R$ 20\n2 botão Ver mais
+sim	resposta é um botão	2 botao ver	Janela: Compras\n1 item Meia, R$ 20\n2 botão Ver mais
+não	resposta é um botão	meia, r$ 20	Janela: Compras\n1 item Meia, R$ 20\n2 botão Ver mais
+não	resposta é um botão	v	Janela: Compras\n2 botão Ver mais
+# uma caixa já mudada não é desfeita sem um aviso, que só vem uma vez: o número dela, e a janela a cada clique
+nada	desfaz a caixa	1	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho
+você já mudou “Tomate”: estava marcada e agora está desmarcada. Clicar de novo desfaz. Se é assim que o pedido quer, siga para o próximo passo, como salvar	desfaz a caixa	1	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho#Lanches|caixa:Tomate [desmarcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho
+nada	desfaz a caixa	1	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho#Lanches|caixa:Tomate [desmarcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho#Lanches|caixa:Tomate [desmarcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho
+nada	desfaz a caixa	2	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho#Lanches|caixa:Tomate [desmarcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho
+nada	desfaz a caixa	1	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho#OutroLanches|caixa:Tomate [desmarcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho
+nada	desfaz a caixa	3	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho#Lanches|caixa:Tomate [desmarcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho
+nada	desfaz a caixa	4	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho#Lanches|caixa:Tomate [desmarcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho
