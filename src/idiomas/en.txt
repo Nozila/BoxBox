@@ -5681,3 +5681,8 @@ Para que você usou? Só se quiser dizer.	What did you use it for? Only if you w
 O que foi bom ou ruim, se quiser contar	What was good or bad, if you want to tell
 É só isto que vai aparecer. O GitHub é público e pede uma conta sua; você ainda revisa e envia lá.	This is all that will appear. GitHub is public and asks for an account of yours; you still review and send it there.
 Exemplo de avaliação.	Example of a review.
+Quente agora	Hot right now
+Medindo a partida	Measuring the session
+Tudo calmo por aqui	All calm here
+Início	Home
+No jogo	In game

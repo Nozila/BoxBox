@@ -560,7 +560,7 @@ namespace BoxBox
                 }
                 if (w[0] == "menu")
                 {
-                    using (QuickMenu m = new QuickMenu(delegate { return c; }, delegate { return s; }, delegate(string p) { return QuickMenu.Build(p, c, s, !w.Contains("generic"), true, null, null, null, null); })) using (System.Drawing.Bitmap all = new System.Drawing.Bitmap(1120, 720)) using (System.Drawing.Graphics q = System.Drawing.Graphics.FromImage(all)) { q.Clear(System.Drawing.Color.FromArgb(70, 84, 92)); c.Overlay = 2; int x = 20; foreach (string p in new string[] { "main", "overlay", "light" }) { using (System.Drawing.Bitmap one = m.Picture(p, w.Contains("light"), 1)) q.DrawImage(one, x, 20, one.Width, one.Height); x += 360; } all.Save(png); } return 0;
+                    using (QuickMenu m = new QuickMenu(delegate { return c; }, delegate { return s; }, delegate(string p) { return QuickMenu.Build(p, c, s, !w.Contains("generic"), true, null, null, null, null); })) using (System.Drawing.Bitmap all = new System.Drawing.Bitmap(1540, 760)) using (System.Drawing.Graphics q = System.Drawing.Graphics.FromImage(all)) { q.Clear(System.Drawing.Color.FromArgb(70, 84, 92)); c.Overlay = 2; int x = 20; foreach (string p in new string[] { "main", "light", "charge", "day" }) { using (System.Drawing.Bitmap one = m.Picture(p == "day" ? "main" : p, w.Contains("light") || p == "day", 1)) q.DrawImage(one, x, 20, one.Width, one.Height); x += 380; } all.Save(png); } return 0;
                 }
                 if (w[0] == "strip")
                 {
