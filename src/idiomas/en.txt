@@ -6326,6 +6326,8 @@ Não dá para comparar os números	The numbers cannot be compared
 Colar a lista	Paste the list
 Comparar com a página do fabricante	Compare with the maker's page
 Abra a página, selecione tudo (Ctrl+A), copie (Ctrl+C) e clique em Colar a lista. O texto é lido só aqui: nada é baixado nem instalado.	Open the page, select all (Ctrl+A), copy (Ctrl+C) and click Paste the list. The text is read only here: nothing is downloaded or installed.
+Não consegui comparar nenhuma peça desta lista com as daqui. Veja o motivo em cada linha.	I could not compare any part on this list with the ones here. See why on each line.
+Nada mais novo na página.	Nothing newer on the page.
 Nada mais novo na página para as peças que consegui comparar.	Nothing newer on the page for the parts I could compare.
 1 item mais novo na página. Se nada está dando problema, não há pressa.	1 newer item on the page. If nothing is giving trouble, there is no hurry.
  itens mais novos na página. Se nada está dando problema, não há pressa.	 newer items on the page. If nothing is giving trouble, there is no hurry.
