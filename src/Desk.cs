@@ -34,7 +34,7 @@ namespace BoxBox
         /// The grille fills with the sound that really arrives, and the ring says when Windows or the microphone itself is mute.
         void Slats_()
         {
-            bool mute = micMuted || yetiNow != null && yetiNow.Muted == 1; double v = micName == null || mute ? 0 : Math.Sqrt(micPeak); for (int i = 0; i < slats.Length; i++) { if (v > (i + .5) / slats.Length) slats[i].SetResourceReference(Shape.FillProperty, "Accent"); else slats[i].Fill = new SolidColorBrush(Unlit); }
+            bool mute = micMuted || yetiNow != null && yetiNow.Muted == 1; double v = micName == null || mute ? 0 : Math.Sqrt(micPeak); Color lit = Face.Of(Palette.Get(config.Palette).For(true).Accent); /* the device is dark in both themes */ for (int i = 0; i < slats.Length; i++) ((SolidColorBrush)slats[i].Fill).Color = v > (i + .5) / slats.Length ? lit : Unlit;
             micRing.Color = mute && micName != null ? ((SolidColorBrush)Window.Resources["Bad"]).Color : Seam;
         }
         /// The mouse is lit only when it is really following the keyboard. It sits to the right, so it takes the color of the last zone.

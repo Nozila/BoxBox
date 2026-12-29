@@ -4795,3 +4795,4 @@ Há um jogo aberto. Tente de novo quando ele fechar.	A game is open. Try again o
 Baixei a versão nova, mas o Windows ou o antivírus não deixou abrir.	I downloaded the new version, but Windows or the antivirus did not let it open.
 Saiu o Box Box 	Box Box 
 . Para atualizar, abra Ajustes, Sobre.	 is out. To update, open Settings, About.
+Vale para todos os efeitos	Applies to every effect
