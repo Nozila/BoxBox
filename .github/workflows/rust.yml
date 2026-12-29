@@ -29,15 +29,16 @@ jobs:
         run: |
           for t in x86_64-pc-windows-msvc x86_64-unknown-linux-gnu aarch64-apple-darwin; do
             cargo tree --workspace --locked -e normal --target $t --prefix none -f '| {p} | {l} |'
-          done | sed -E 's/ \(\*\)$//' | grep -v '| boxbox-' | sed -E 's/^\| ([^ ]+) v([^ ]+)[^|]*\|/| \1 \2 |/' | sort -u > usadas.txt
+          done | sed -E 's/ \(\*\)$//' | grep '^| ' | grep -v '^| boxbox-' | sed -E 's/^\| ([^ ]+) v([^ ]+)[^|]*\|/| \1 \2 |/' | sort -u > usadas.txt
           sed -n '/<!-- cargo -->/,/<!-- fim -->/p' ../TERCEIROS.md | grep -E '^\| [a-z]' | sed -E 's/^(\| [^|]+ \| [^|]+ \|).*/\1/' | sort -u > escritas.txt
           cat usadas.txt
           test -s usadas.txt && diff usadas.txt escritas.txt
           mkdir -p licencas
           while read -r _ name version _; do
             for f in ~/.cargo/registry/src/*/"$name-$version"/{LICENSE,LICENCE,COPYING,UNLICENSE,NOTICE,license}*; do
-              [ -f "$f" ] && cp "$f" "licencas/$name-$version-$(basename "$f")"
+              if [ -f "$f" ]; then cp "$f" "licencas/$name-$version-$(basename "$f")"; fi
             done
+            ls licencas | grep -q "^$name-$version-" || echo "sem texto de licença no pacote: $name $version"
           done < usadas.txt
           ls licencas
       - uses: actions/upload-artifact@v7
