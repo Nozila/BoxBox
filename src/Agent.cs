@@ -650,11 +650,13 @@ namespace BoxBox
         internal sealed class Left
         {
             public string What; public Easel Plan; public int Next; public System.Drawing.RectangleF Part; public bool Touched; public DateTime When; byte[] face;
+            /// "abre o paint e desenha um barco" and "abrir o Paint e desenhar um barco": the AI writes the request again on the way.
+            static bool Same(string a, string b) { HashSet<string> x = new HashSet<string>(Recall.Stems(a ?? "")), y = new HashSet<string>(Recall.Stems(b ?? "")); foreach (string s in Recall.Stems("abre abrir o paint e desenha desenhar desenhe faz fazer continua tela folha")) { x.Remove(s); y.Remove(s); } if (x.Count == 0 || y.Count == 0) return a == b; int n = 0; foreach (string s in x) if (y.Contains(s)) n++; return n >= Math.Max(x.Count, y.Count) * .6; }
             static byte[] Face(System.Drawing.Bitmap b) { using (System.Drawing.Bitmap s = new System.Drawing.Bitmap(48, 32)) { using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(s)) { g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear; g.DrawImage(b, 0, 0, 48, 32); } byte[] f = new byte[48 * 32 * 3]; for (int i = 0; i < 48 * 32; i++) { System.Drawing.Color c = s.GetPixel(i % 48, i / 48); f[i * 3] = c.R; f[i * 3 + 1] = c.G; f[i * 3 + 2] = c.B; } return f; } }
             public void See(System.Drawing.Bitmap sheet) { face = sheet == null ? null : Face(sheet); When = DateTime.Now; }
             public bool Is(string what, System.Drawing.Bitmap sheet, DateTime now)
             {
-                if (face == null || what != What || (now - When).TotalMinutes > 60) return false; byte[] f = Face(sheet); int other = 0; for (int i = 0; i < f.Length; i += 3) if (Math.Abs(f[i] - face[i]) + Math.Abs(f[i + 1] - face[i + 1]) + Math.Abs(f[i + 2] - face[i + 2]) > 90) other++; return other < 48 * 32 * .04;
+                if (face == null || !Same(what, What) || (now - When).TotalMinutes > 60) return false; byte[] f = Face(sheet); int other = 0; for (int i = 0; i < f.Length; i += 3) if (Math.Abs(f[i] - face[i]) + Math.Abs(f[i + 1] - face[i + 1]) + Math.Abs(f[i + 2] - face[i + 2]) > 90) other++; return other < 48 * 32 * .04;
             }
         }
         internal static Left Unfinished;

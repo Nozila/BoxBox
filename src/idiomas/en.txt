@@ -4842,3 +4842,4 @@ Usando o computador, terminou 	Using the computer, it finished
 Pelo calor	By heat
 Máximo só quando esquenta	Max only when it gets hot
 Ventoinhas pelo calor: vão ao máximo quando esquentar e voltam sozinhas.	Fans by heat: they go to maximum when it gets hot and come back by themselves.
+Esse pedido eu já terminei. Se quiser mudar alguma coisa, me diga o quê.	I already finished that request. If you want to change something, tell me what.
