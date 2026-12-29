@@ -91,7 +91,7 @@ namespace BoxBox
         /// What came with the message, when it was to be kept or read aloud. null when it is only to be understood.
         internal static Reply Came(string text, Around a)
         {
-            if (Lang.En) text = English.Turn(text) ?? text; if (Keeps(text)) { string said = Keep(text, a.Files); return new Reply(said); } string none; if (!Tells(text, out none) || a.Files.Count != 1 || !Papers.Takes(a.Files[0]) || Papers.Picture(a.Files[0])) return null; string f = a.Files[0]; Reply r = new Reply(Lang.T("Narrando…")); r.Mood = Mood.Thinking; string body; try { body = Plain_(f); } catch (IOException) { return new Reply(Lang.T("Não consegui abrir esse arquivo.")); } catch (InvalidDataException) { return new Reply(Lang.T("O arquivo está danificado.")); } r.Later = delegate { return Narrate(body, Path.GetFileNameWithoutExtension(f), a); }; return r;
+            Reply dub = Dub.Came(text, a); if (dub != null) return dub; if (Lang.En) text = English.Turn(text) ?? text; if (Keeps(text)) { string said = Keep(text, a.Files); return new Reply(said); } string none; if (!Tells(text, out none) || a.Files.Count != 1 || !Papers.Takes(a.Files[0]) || Papers.Picture(a.Files[0])) return null; string f = a.Files[0]; Reply r = new Reply(Lang.T("Narrando…")); r.Mood = Mood.Thinking; string body; try { body = Plain_(f); } catch (IOException) { return new Reply(Lang.T("Não consegui abrir esse arquivo.")); } catch (InvalidDataException) { return new Reply(Lang.T("O arquivo está danificado.")); } r.Later = delegate { return Narrate(body, Path.GetFileNameWithoutExtension(f), a); }; return r;
         }
         internal static Reply Answer(string text, string all, Around a)
         {

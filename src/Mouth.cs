@@ -23,7 +23,7 @@ namespace BoxBox
         }
         /// Id, name, how it sounds and, in percent, how much it is raised for all to come out equally loud, measured in the same text. Each has a sample inside this program. Nobody recorded them: they were made by a computer, from a description.
         public static readonly string[][] Voices = { new string[] { "clara", "Clara", Lang.T("elegante e calma"), "120" }, new string[] { "nina", "Nina", Lang.T("rouca e próxima"), "165" }, new string[] { "lia", "Lia", Lang.T("jovem e doce"), "185" }, new string[] { "davi", "Davi", Lang.T("de podcast, tranquila"), "180" }, new string[] { "otto", "Otto", Lang.T("grave, de cinema"), "145" }, new string[] { "theo", "Theo", Lang.T("jovem e animada"), "130" } };
-        public static string[] Voice(string id) { return Array.Find(Voices, delegate(string[] v) { return v[0] == id; }) ?? Voices[0]; }
+        public static string[] Voice(string id) { if (id == Own.Id && Own.Here) return Own.Actor; return Array.Find(Voices, delegate(string[] v) { return v[0] == id; }) ?? Voices[0]; }
         public static bool Here { get { return Motor.Here && Pack.Here; } }
         public static long Bytes { get { return Pack.Bytes + (Motor.Here ? 0 : Motor.Kit.Bytes); } }
         public static string Fetch(Action<double> done, Func<bool> stop)
@@ -66,8 +66,9 @@ namespace BoxBox
             }
         }
         static readonly Dictionary<string, string> samples = new Dictionary<string, string>();
-        static string Sample(string voice)
+        internal static string Sample(string voice)
         {
+            if (voice == Own.Id) return Own.Box.Now.Sound ?? Sample(Voices[0][0]);
             string name = "voz-" + voice + ".wav"; lock (samples) { string s; if (samples.TryGetValue(name, out s)) return s; using (Stream r = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) using (MemoryStream m = new MemoryStream()) { r.CopyTo(m); s = Convert.ToBase64String(m.ToArray()); } samples[name] = s; return s; }
         }
 

@@ -228,9 +228,10 @@ namespace BoxBox
         /// The page of Windows where it is turned on.
         internal static void Settings() { try { using (Process.Start("ms-settings:privacy-microphone")) { } } catch (System.ComponentModel.Win32Exception) { } }
         const int Head = 48, Many = 8, Bytes = Hearer.Slice * 2; IntPtr h, mem; readonly AutoResetEvent full = new AutoResetEvent(false); int next; bool bad;
-        public Mic()
+        public Mic() : this(Hearer.Rate) { }
+        internal Mic(int hertz)
         {
-            Format f = new Format(); f.Tag = 1; f.Channels = 1; f.Rate = Hearer.Rate; f.Bits = 16; f.Align = 2; f.Bytes = f.Rate * 2; if (waveInOpen(out h, uint.MaxValue, ref f, full.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, 0x50000) != 0) { h = IntPtr.Zero; throw new IOException(Lang.T("Não encontrei um microfone, ou o Windows não deixou usar.")); } mem = Marshal.AllocHGlobal(Many * (Head + Bytes)); for (int i = 0; i < Many * (Head + Bytes); i += 8) Marshal.WriteInt64(mem, i, 0);
+            Format f = new Format(); f.Tag = 1; f.Channels = 1; f.Rate = (uint)hertz; f.Bits = 16; f.Align = 2; f.Bytes = f.Rate * 2; if (waveInOpen(out h, uint.MaxValue, ref f, full.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, 0x50000) != 0) { h = IntPtr.Zero; throw new IOException(Lang.T("Não encontrei um microfone, ou o Windows não deixou usar.")); } mem = Marshal.AllocHGlobal(Many * (Head + Bytes)); for (int i = 0; i < Many * (Head + Bytes); i += 8) Marshal.WriteInt64(mem, i, 0);
             for (int i = 0; i < Many; i++) { Marshal.WriteIntPtr(At(i), 0, new IntPtr(mem.ToInt64() + Many * Head + i * Bytes)); Marshal.WriteInt32(At(i), 8, Bytes); waveInPrepareHeader(h, At(i), Head); waveInAddBuffer(h, At(i), Head); } waveInStart(h);
         }
         IntPtr At(int i) { return new IntPtr(mem.ToInt64() + i * Head); }

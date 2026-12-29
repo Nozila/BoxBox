@@ -6201,3 +6201,65 @@ Abrir o Bluetooth	Open Bluetooth
 No celular, nos detalhes deste computador em Bluetooth, permita o acesso às mensagens.	On the phone, in the Bluetooth details of this computer, allow access to messages.
 Escolha qual é o seu.	Choose which one is yours.
 |Mandei. Veja no Signal.	|Sent. See it on Signal.
+Minha voz	My voice
+gravada por você	recorded by you
+Foi curto demais. Leia a frase inteira, sem pressa.	That was too short. Read the whole sentence, unhurried.
+Não chegou som do microfone. Veja se ele não está mudo.	No sound came from the microphone. Check that it is not muted.
+O som estourou. Fale um pouco mais longe do microfone.	The sound was too loud and broke up. Speak a little further from the microphone.
+Tem muito barulho em volta. Tente em um lugar mais quieto.	There is too much noise around. Try somewhere quieter.
+Falta marcar que a voz é sua.	You have not ticked that the voice is yours.
+O reconhecimento de voz não abriu, e sem ele eu não confirmo a frase.	Speech recognition did not open, and without it I cannot confirm the sentence.
+Não ouvi essa frase. Leia a nova, do jeito que está escrita.	I did not hear that sentence. Read the new one, just as it is written.
+Não consegui guardar a gravação.	I could not save the recording.
+Guardei. Com um jogo aberto eu não experimento agora.	Saved. With a game open I will not try it now.
+Eu olhei com calma, e está tudo certo por aqui.	I took a careful look, and everything is fine around here.
+Guardei, mas a voz saiu muda. Grave de novo.	Saved, but the voice came out silent. Record it again.
+Guardei, mas não experimentei: 	Saved, but not tried: 
+a voz não abriu.	the voice did not open.
+Guardei, mas a voz parou no meio do teste.	Saved, but the voice stopped in the middle of the test.
+Voz de outra pessoa eu não copio, nem com arquivo: ela não está aqui para dizer que aceita. Posso usar a sua, gravada por você em Ajustes, Voz e IA.	I do not copy someone else's voice, not even from a file: they are not here to say they agree. I can use yours, recorded by you in Settings, Voice and AI.
+A sua voz já está gravada. Escolha Minha voz em Ajustes, Voz e IA.	Your voice is already recorded. Choose My voice in Settings, Voice and AI.
+Dá, e só com a sua. Em Ajustes, Voz e IA, escolha Voz real e depois Minha voz: você lê uma frase curta, e ela fica só neste computador.	Yes, and only with yours. In Settings, Voice and AI, choose Real voice and then My voice: you read a short sentence, and it stays only on this computer.
+Gravando. Leia a frase e toque em Pronto.	Recording. Read the sentence and press Done.
+Conferindo a frase…	Checking the sentence…
+Experimentando a sua voz…	Trying your voice…
+Gravada por você e cifrada neste computador. Escolha Minha voz na lista acima.	Recorded by you and encrypted on this computer. Choose My voice in the list above.
+Ele fala com a sua voz. Só a sua, gravada aqui: arquivos e vozes de outras pessoas não entram.	It speaks with your voice. Only yours, recorded here: files and other people's voices do not get in.
+Apagar de vez	Erase for good
+Apagada.	Erased.
+Apagar a minha voz	Erase my voice
+Gravar de novo	Record again
+Antes, baixe o reconhecimento de voz, em Ouvir: é ele que confirma a frase.	First download speech recognition, under Hearing: it is what confirms the sentence.
+A voz é minha, e eu aceito que o Box Box fale com ela neste computador.	The voice is mine, and I agree to Box Box speaking with it on this computer.
+A gravação fica cifrada aqui, não vai para a internet e some quando você apagar.	The recording stays encrypted here, does not go to the internet and is gone when you erase it.
+Em um lugar quieto, leia em voz alta, como em uma conversa:	Somewhere quiet, read aloud, as in a conversation:
+Pronto	Done
+Ligar o microfone e gravar	Turn on the microphone and record
+O microfone só abre enquanto você grava.	The microphone is only open while you record.
+Pronta. Toque em Testar, acima, para ouvir.	Ready. Press Test, above, to hear it.
+Para dublar, mande um vídeo por vez.	To dub, send one video at a time.
+Por enquanto eu dublo só para o idioma em que falo com você.	For now I only dub into the language I speak with you.
+A voz de quem aparece no vídeo eu não copio. Posso dublar com a voz do programa, ou com a sua, gravada por você.	I do not copy the voice of who appears in the video. I can dub with the program's voice, or with yours, recorded by you.
+A sua voz ainda não está gravada. Ela fica em Ajustes, Voz e IA.	Your voice is not recorded yet. It is in Settings, Voice and AI.
+A sua voz precisa da voz real baixada e sem jogo aberto.	Your voice needs the real voice downloaded and no game open.
+De que idioma? Diga, por exemplo: dubla do inglês.	From which language? Say, for example: dub from Spanish.
+Esse vídeo já está no seu idioma.	That video is already in your language.
+Falta o pacote de 	Missing the language pack: 
+. Baixe em Ajustes, Voz e IA, Legenda e tradução ao vivo.	. Download it in Settings, Voice and AI, Live captions and translation.
+Dublando. Leva alguns minutos.	Dubbing. It takes a few minutes.
+ dublado	 dubbed
+O Windows não conseguiu abrir esse vídeo.	Windows could not open that video.
+O Windows não conseguiu montar o vídeo.	Windows could not put the video together.
+Não achei imagem nesse arquivo.	I found no picture in that file.
+Dublo vídeos de até 10 minutos.	I dub videos of up to 10 minutes.
+Não ouvi fala nesse vídeo.	I heard no speech in that video.
+Ouvindo a fala 	Listening to line 
+Não entendi a fala desse vídeo. O idioma é mesmo 	I did not understand the speech in that video. Is the language really 
+Falando 	Speaking 
+Montando o vídeo…	Putting the video together…
+Dublagem pronta: 	Dub ready: 
+. A voz é feita por computador.	. The voice is computer-made.
+ Ficaram no original 	 Left in the original: 
+ falas.	 lines.
+ Em alguns trechos a fala chega atrasada, até 	 In some parts the speech comes late, by up to 
+Montando o vídeo: 	Putting the video together: 

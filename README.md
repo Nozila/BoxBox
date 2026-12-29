@@ -110,11 +110,13 @@ Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua 
 - **Arquivos dos dois lados.** "Manda o arquivo contrato no celular", ou mande do celular e escreva "guarda".
 - **Sessões de IA em um lugar só.** As conversas do Claude Code, do Codex e do Antigravity deste computador, com o estado de cada uma e as últimas mensagens. Começa desligado. Dá para responder a uma conversa do Claude que já terminou. [O que cada ferramenta deixa ler](docs/SESSOES.md).
 - **Continua com o PC desligado.** O celular mostra o que viu por último, guarda os pedidos para quando ele voltar e toca os lembretes na hora. Se você permitir, responde com a sua chave do Gemini.
-- **Onde você já conversa.** WhatsApp, Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O ntfy e o e-mail recebem só avisos.
+- **Onde você já conversa.** WhatsApp, Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O Signal também, por um programa livre que você instala. O ntfy e o e-mail recebem só avisos.
 
 O WhatsApp é experimental: não há caminho oficial, então o Box Box entra como um aparelho conectado ao seu número, só na sua conversa com você mesmo, e o WhatsApp pode desconectar ou bloquear a conta. O Telegram é o mais seguro.
 
 Mexer em programas, arquivos e jogos só funciona com o computador ligado. O uso com ele desligado precisa da rede própria.
+
+- **SMS pelo seu celular.** Lê e manda por Bluetooth, sem app e sem conta. Antes de mandar, mostra para quem e o texto.
 
 ### Cuida do dia
 
@@ -209,6 +211,8 @@ O que ainda não foi conferido em uso real:
 - As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
 - O painel, a voz pelo celular, a rede própria, os avisos e o uso com o PC desligado em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
 - O WhatsApp com um número conectado. A ligação com o servidor e o código QR foram conferidos; a conversa, só com uma imitação.
+- O SMS com um celular de verdade e o Signal com uma conta. Foram testados com imitações dos dois.
+- A sua voz gravada, a dublagem de vídeo e interromper falando por cima, com pessoas e caixa de som.
 - As ações repetidas dentro de um jogo, o terminal e as compras.
 - A versão leve em uso no Linux e no macOS, com o agente dela em janelas de verdade. Os testes rodam nos dois, em computadores do GitHub, com janelas inventadas.
 - Os ajustes do driver da NVIDIA, e os arquivos de todos os jogos.

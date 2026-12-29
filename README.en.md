@@ -51,7 +51,8 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 - **Quick menu.** Right-click the icon near the clock to change power, fans and overlay. Each option says in one line what it does.
 - **Processor test.** One minute of full load, with no game open, to see how much clock the cooling can hold.
 - **Comes along on your phone.** Conversations, tasks, performance, library, crashes, controls, your day and spending, plus a stand mode with big numbers and quick buttons for while you play, with hands-free voice, through an end-to-end encrypted network of your own or Tailscale.
-- **WhatsApp (experimental), Telegram, Discord, Slack, Teams, Matrix, Mattermost and Zulip** take requests and send notices.
+- **WhatsApp (experimental), Telegram, Discord, Slack, Teams, Matrix, Mattermost and Zulip** take requests and send notices. Signal too, through a free program you install.
+- **Text messages through your phone.** Reads and sends over Bluetooth, with no app and no account. It shows who it goes to and the text before sending.
 
 ## What it does not do alone
 
