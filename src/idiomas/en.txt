@@ -5042,9 +5042,9 @@ Relojoeiro	Clockmaker
  Horas e jogos da conta aparecem se você ligar esta loja no GOG Galaxy.	 Hours and account games appear if you connect this store in GOG Galaxy.
 Leio os jogos da conta, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.	I read the account's games, the installed ones and what stopped halfway. It does not write the hours to the disk.
 Leio os instalados. A conta, as horas e os downloads ficam em arquivos que só ela lê.	I read the installed ones. The account, the hours and the downloads are in files only it can read.
-Leio os instalados e a versão. A lista da conta fica cifrada, e as horas não estão no disco.	I read the installed ones and the version. The account list is encrypted, and the hours are not on the disk.
-Leio os instalados e a versão de cada um. A conta e as horas não estão no disco.	I read the installed ones and the version of each. The account and the hours are not on the disk.
-Leio os jogos, as horas e as lojas ligadas no GOG Galaxy.	I read the games, the hours and the stores connected in GOG Galaxy.
+Leio os instalados e a versão. A lista da conta e os downloads ficam cifrados, e as horas não estão no disco.	I read the installed ones and the version. The account list and the downloads are encrypted, and the hours are not on the disk.
+Leio os instalados, a versão e quanto falta de cada download. A conta e as horas não estão no disco.	I read the installed ones, the version and how much is left of each download. The account and the hours are not on the disk.
+Leio os jogos, as horas e as lojas ligadas no GOG Galaxy. O andamento de um download dela eu não leio.	I read the games, the hours and the stores connected in GOG Galaxy. I do not read the progress of its downloads.
 Leio os instalados. As horas não estão no disco.	I read the installed ones. The hours are not on the disk.
 Leio os instalados e a versão. O Windows guarda a conta e os downloads para a própria loja.	I read the installed ones and the version. Windows keeps the account and the downloads for the store itself.
 As outras lojas	The other stores
@@ -5075,7 +5075,7 @@ Comecei a atualizar, sem abrir a Steam: 	I started updating, without opening Ste
 Abri a Steam: ela só sabe de uma versão nova quando está aberta, e então baixa sozinha.	I opened Steam: it only learns of a new version while open, and then downloads it by itself.
 Abri a Steam para atualizar: 	I opened Steam to update: 
 Os jogos da Steam estão em dia.	The Steam games are up to date.
- As outras lojas só dizem isso na janela delas.	 The other stores only say that in their own window.
+ As outras lojas atualizam pela janela delas.	 The other stores update in their own window.
 Pedi à Steam para atualizar: 	I asked Steam to update: 
 Abri o desinstalador de 	I opened the uninstaller of 
 . Termine na janela dele.	. Finish in its window.
@@ -7626,3 +7626,14 @@ Esta tela está vazia.	This screen is empty.
 Respondeu sem tocar em nada na tela.	It answered without touching anything on the screen.
 Ainda não tocou em nada.	It hasn't touched anything yet.
 Nenhum passo foi gravado neste pedido.	No step was recorded in this request.
+Leio os instalados e o que ficou pela metade. A conta e as horas ficam em arquivos que só ela lê.	I read the installed ones and what stopped halfway. The account and the hours are in files only it can read.
+A nuvem do Xbox ainda não tem a última versão: 	The Xbox cloud does not have the latest version yet: 
+ conjunto de salvos mudou	 set of saves changed
+ conjuntos de salvos mudaram	 sets of saves changed
+ depois do último envio. Deixe o computador ligado e com internet até ela enviar.	 after the last upload. Keep the computer on and online until it uploads.
+A nuvem do Xbox já tem o que este jogo guarda nela, pelo que o Windows anotou neste computador.	The Xbox cloud already has what this game keeps there, according to what Windows wrote on this computer.
+Abrir a loja	Open the store
+Falta terminar na loja	To be finished in the store
+ parte	 part
+ partes	 parts
+ não terminou de baixar	 has not finished downloading
