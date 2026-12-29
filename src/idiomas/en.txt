@@ -7637,3 +7637,5 @@ Falta terminar na loja	To be finished in the store
  parte	 part
  partes	 parts
  não terminou de baixar	 has not finished downloading
+Entendi “	I understood “
+”. É isso?	”. Is that it?
