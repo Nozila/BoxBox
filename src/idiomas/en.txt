@@ -7515,3 +7515,43 @@ Nenhuma conversa	No conversations
 conversa	conversation
 conversas	conversations
 Treinado para usar o computador olhando a tela. Pensa antes de cada passo.	Trained to use the computer by looking at the screen. It thinks before each step.
+Esta conversa já está aberta.	This conversation is already open.
+(Não enviado) 	(Not sent) 
+ Não mandei nada. Escreva de novo sem o anexo.	 Nothing was sent. Write again without the attachment.
+Abrindo a conversa anterior…	Opening the earlier conversation…
+Este agente não sabe reabrir conversas anteriores. Comece uma nova.	This agent can't reopen earlier conversations. Start a new one.
+Reaberta, mas ele não mandou as mensagens antigas.	Reopened, but it didn't send the old messages.
+Ele não reabriu a conversa: 	It didn't reopen the conversation: 
+Conversas anteriores	Earlier conversations
+Não consegui ler as conversas anteriores. Tento de novo sozinho.	I couldn't read the earlier conversations. I'll try again on my own.
+Nenhuma ainda. As que você começar aqui ficam nesta lista.	None yet. The ones you start here stay in this list.
+Se ela estiver aberta em outro programa, feche lá antes de reabrir.	If it is open in another program, close it there before reopening.
+Reabrir	Reopen
+Este agente não sabe reabrir conversas. Dá para continuar no programa dele.	This agent can't reopen conversations. You can continue in its own program.
+Tirar o anexo 	Remove the attachment 
+Este agente não aceita anexos.	This agent doesn't take attachments.
+Só sei se ele aceita anexos depois de abrir. Se não aceitar, nada é mandado.	I only know if it takes attachments after it opens. If it doesn't, nothing is sent.
+Só arquivos, até 10 MB. O conteúdo vai para o agente e para o serviço dele.	Files only, up to 10 MB. The content goes to the agent and to its service.
+Só imagens, até 10 MB. O conteúdo vai para o agente e para o serviço dele.	Pictures only, up to 10 MB. The content goes to the agent and to its service.
+Imagens e arquivos, até 10 MB. O conteúdo vai para o agente e para o serviço dele.	Pictures and files, up to 10 MB. The content goes to the agent and to its service.
+Programa que só abre um comando	Program that only opens a command
+Alguns pedem um comando em vez de um endereço (stdio). A chave e o que você permitiu são os mesmos, e o Box Box precisa estar aberto.	Some ask for a command instead of an address (stdio). The key and what you allowed are the same, and Box Box has to be open.
+Copiar o comando	Copy the command
+Trocar o preço do pão	Change the price of the bread
+Somar as vendas da semana	Add up the sales of the week
+Separar as fotos dos doces	Sort the photos of the sweets
+Corrigir o horário de domingo	Fix the Sunday hours
+Juntar as duas listas	Join the two lists
+Mensagem grande demais.	Message too large.
+O Box Box não respondeu. Abra o Box Box neste computador e tente de novo.	Box Box didn't answer. Open Box Box on this computer and try again.
+A entrada para outros programas está desligada no Box Box. A pessoa liga em Ajustes, Conexões.	The way in for other programs is turned off in Box Box. The person turns it on in Settings, Connections.
+A chave deste programa não serve. Copie a configuração de novo no Box Box, em Ajustes, Conexões.	This program's key doesn't work. Copy the configuration again in Box Box, in Settings, Connections.
+Muitas tentativas com a chave errada. Espere um minuto.	Too many tries with the wrong key. Wait a minute.
+O Box Box não aceitou este pedido.	Box Box didn't accept this request.
+Este agente não aceita imagens.	This agent doesn't take pictures.
+Este agente não aceita arquivos.	This agent doesn't take files.
+São no máximo 8 anexos por pedido.	There can be at most 8 attachments per request.
+Só mando arquivos deste computador.	I only send files from this computer.
+Este arquivo está vazio: 	This file is empty: 
+Os anexos passam de 10 MB. Tire algum.	The attachments are over 10 MB. Remove one.
+Não consegui ler este arquivo: 	I couldn't read this file: 

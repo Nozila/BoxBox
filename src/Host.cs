@@ -450,6 +450,7 @@ namespace BoxBox
             if (mode == "--dictate") return RunDictate();
             if (mode == "--restore" && args.Length == 2) return RunRestore(args[1]);
             if (mode == "--agent") return RunAgent();
+            if (mode == "--mcp") return RunMcp();
             if (mode == "--motor" && args.Length == 2) return Motor.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), args[1]);
             if (mode == "--clean") { try { return Setup.Clean(); } catch (Exception) { return 4; } }
             if (mode == "--renew" && args.Length == 2) return Renew.Run(args[1] == "window"); if (mode == "--uninstall") return RunRemove(args);
@@ -494,6 +495,7 @@ namespace BoxBox
 
         /// From the menu of the pinned icon: the copy that is running opens its window there.
         static void Send_(string page) { int i = Array.IndexOf(Link.Pages, page); try { using (Link l = new Link("BoxBox", false)) { if (i >= 0) l.Page = i + 1; l.Command = 7; } } catch (FileNotFoundException) { } }
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunMcp() { return Usher.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)); }
         static int RunHost(string mode)
         {
             EventWaitHandle show = new EventWaitHandle(false, EventResetMode.AutoReset, "BoxBox.Open"), leave = new EventWaitHandle(false, EventResetMode.AutoReset, "BoxBox.Quit");

@@ -16,6 +16,8 @@ namespace BoxBox
     public sealed class Seance
     {
         public string Id { get; set; } public string Agent { get; set; } public string Name { get; set; } public string Cwd { get; set; } public string Title { get; set; } public string Key { get; set; } public string State { get; set; } public string Note { get; set; } public string At { get; set; } public bool Over { get; set; }
+        /// What the agent said of itself in the greeting. Met: it was greeted; Loads: it opens an earlier conversation again; Pictures and Files: it takes them inside a request.
+        public bool Met { get; set; } public bool Loads { get; set; } public bool Pictures { get; set; } public bool Files { get; set; }
         public List<string[]> Said { get; set; } public List<string[]> Doing { get; set; } public List<string[]> Plan { get; set; } public Query Query { get; set; }
         public Seance() { Said = new List<string[]>(); Doing = new List<string[]>(); Plan = new List<string[]>(); State = "work"; }
         internal string Folder { get { string c = (Cwd ?? "").TrimEnd('\\', '/'); return c.Substring(c.LastIndexOfAny(new char[] { '\\', '/' }) + 1); } }
@@ -32,35 +34,58 @@ namespace BoxBox
         sealed class Field { public string Name, Title, About, Type; public bool Must; public List<string[]> Options = new List<string[]>(); }
         internal const int Slow = 60000, Stopping = 10000, Commands = 6000;
         readonly Peer peer; readonly Action end; readonly Action changed; readonly Func<string> last; readonly object gate = new object(); readonly Seance now; readonly Dictionary<string, Dictionary<string, object>> tools = new Dictionary<string, Dictionary<string, object>>(); readonly List<string> order = new List<string>(); readonly Queue<Knock> knocks = new Queue<Knock>();
-        string session, message; bool busy, fresh, closed, stopped; int count; Timer late;
+        string session, message; bool busy, fresh, closed, stopped, loading; int count; readonly int slow; Timer late;
         /// end: closes the program; last: the last thing it wrote about an error.
         public Helm(Seance s, Stream from, Stream to, Action end, Func<string> last, Action changed) : this(s, new Peer(from, to), end, last, changed, Slow) { }
         internal Helm(Seance s, Peer p, Action end, Func<string> last, Action changed, int slow)
         {
-            now = s; peer = p; this.end = end; this.last = last; this.changed = changed; s.State = "work"; Beat(); peer.Asked = Asked; peer.Told = Told; peer.Ended = Ended; late = new Timer(delegate { bool open; lock (gate) open = session == null && !closed; if (open) Stop_("bad", Lang.T("O agente não respondeu a tempo.") + Last()); }, null, slow, Timeout.Infinite);
+            now = s; peer = p; this.end = end; this.last = last; this.changed = changed; this.slow = slow; s.State = "work"; Beat(); peer.Asked = Asked; peer.Told = Told; peer.Ended = Ended; late = new Timer(delegate { bool open; lock (gate) open = (session == null || loading) && !closed; if (open) Stop_("bad", Lang.T("O agente não respondeu a tempo.") + Last()); }, null, slow, Timeout.Infinite);
         }
         /// Greets, opens a conversation in the folder and sends the first request.
-        public void Open(string text)
+        public void Open(string text) { Open(text, new List<Enclosure>()); }
+        public void Open(string text, List<Enclosure> with)
         {
-            lock (gate) Say(true, text, null); peer.Start(); peer.Ask("initialize", Ai.Map("protocolVersion", 1, "clientCapabilities", Ai.Map("fs", Ai.Map("readTextFile", false, "writeTextFile", false), "terminal", false, "elicitation", Ai.Map("form", Ai.Map())), "clientInfo", Ai.Map("name", "box-box", "title", "Box Box", "version", "4")), delegate(object r, object bad)
+            lock (gate) Say(true, Shown(text, with), null); Greet(delegate
             {
-                if (bad != null) { Failed(bad); return; } object v = Ai.Get(r, "protocolVersion"); if (!(v is int) || (int)v != 1) { Stop_("bad", Lang.T("Esse programa fala outra versão do protocolo, que o Box Box ainda não conhece.")); return; }
                 peer.Ask("session/new", Ai.Map("cwd", now.Cwd, "mcpServers", new object[0]), delegate(object s, object no)
                 {
-                    if (no != null) { Failed(no); return; } string id = Ai.Get(s, "sessionId") as string; if (string.IsNullOrEmpty(id) || id.Length > 500) { Stop_("bad", Lang.T("O agente não abriu a conversa como o protocolo pede.")); return; } lock (gate) { if (closed) return; session = id; now.Key = id; } Prompt(text);
+                    if (no != null) { Failed(no); return; } string id = Ai.Get(s, "sessionId") as string; if (string.IsNullOrEmpty(id) || id.Length > 500) { Stop_("bad", Lang.T("O agente não abriu a conversa como o protocolo pede.")); return; } string refused; lock (gate) { if (closed) return; session = id; now.Key = id; refused = Enclosure.Refused(with, now.Pictures, now.Files); if (refused != null) { string[] mine = now.Said[now.Said.Count - 1]; mine[1] = Lang.T("(Não enviado) ") + mine[1]; now.State = "done"; now.Note = refused + Lang.T(" Não mandei nada. Escreva de novo sem o anexo."); Beat(); } } if (refused == null) Prompt(text, with); else changed();
                 });
+            });
+        }
+        /// Opens again a conversation that already exists, only if the agent says it knows how. It tells everything that was said, and only then answers.
+        public void Reopen(string key)
+        {
+            lock (gate) now.Note = Lang.T("Abrindo a conversa anterior…"); Greet(delegate
+            {
+                bool can; lock (gate) { can = now.Loads; if (can && !closed) { loading = true; session = key; now.Key = key; late.Change(slow, Timeout.Infinite); } } if (!can) { Stop_("bad", Lang.T("Este agente não sabe reabrir conversas anteriores. Comece uma nova.")); return; }
+                peer.Ask("session/load", Ai.Map("sessionId", key, "cwd", now.Cwd, "mcpServers", new object[0]), delegate(object s, object no)
+                {
+                    if (no != null) { Failed(no); return; } lock (gate) { if (closed) return; loading = false; now.State = "done"; now.Note = now.Said.Count == 0 ? Lang.T("Reaberta, mas ele não mandou as mensagens antigas.") : null; now.Doing.Clear(); tools.Clear(); order.Clear(); fresh = true; Beat(); } changed();
+                });
+            });
+        }
+        static string Shown(string text, List<Enclosure> with) { foreach (Enclosure e in with) text += "\n" + e.Says; return text; }
+        void Greet(Action then)
+        {
+            peer.Start(); peer.Ask("initialize", Ai.Map("protocolVersion", 1, "clientCapabilities", Ai.Map("fs", Ai.Map("readTextFile", false, "writeTextFile", false), "terminal", false, "elicitation", Ai.Map("form", Ai.Map())), "clientInfo", Ai.Map("name", "box-box", "title", "Box Box", "version", "4")), delegate(object r, object bad)
+            {
+                if (bad != null) { Failed(bad); return; } object v = Ai.Get(r, "protocolVersion"); if (!(v is int) || (int)v != 1) { Stop_("bad", Lang.T("Esse programa fala outra versão do protocolo, que o Box Box ainda não conhece.")); return; }
+                object able = Ai.Get(r, "agentCapabilities"), takes = Ai.Get(able, "promptCapabilities"); lock (gate) { if (closed) return; now.Met = true; now.Loads = Ai.Yes(able, "loadSession"); now.Pictures = Ai.Yes(takes, "image"); now.Files = Ai.Yes(takes, "embeddedContext"); } then();
             }); changed();
         }
-        void Prompt(string text)
+        void Prompt(string text, List<Enclosure> with)
         {
+            List<object> blocks = new List<object>(); blocks.Add(Ai.Map("type", "text", "text", text)); foreach (Enclosure e in with) blocks.Add(e.Block());
             lock (gate) { if (closed || busy) return; busy = true; stopped = false; fresh = true; now.State = "work"; now.Note = null; now.Doing.Clear(); tools.Clear(); order.Clear(); Beat(); }
-            peer.Ask("session/prompt", Ai.Map("sessionId", session, "prompt", new object[] { Ai.Map("type", "text", "text", text) }), delegate(object r, object bad)
+            peer.Ask("session/prompt", Ai.Map("sessionId", session, "prompt", blocks.ToArray()), delegate(object r, object bad)
             {
                 lock (gate) { busy = false; Clear(); } if (bad != null) { Failed(bad); return; } string why = Ai.Get(r, "stopReason") as string; lock (gate) { if (closed) return; now.State = why == "end_turn" || why == "cancelled" || why == "max_tokens" || why == "max_turn_requests" ? "done" : "bad"; now.Note = why == "end_turn" ? null : why == "cancelled" ? Lang.T("Parado por você.") : why == "max_tokens" || why == "max_turn_requests" ? Lang.T("Ele parou no limite dele. Peça para continuar.") : why == "refusal" ? Lang.T("Ele se recusou a continuar.") : Lang.T("Ele parou sem dizer por quê."); foreach (string[] d in now.Doing) if (d[0] == "pending" || d[0] == "in_progress") d[0] = "failed"; Beat(); } changed();
             }); changed();
         }
         /// Another message in the same conversation. null when it went.
-        public string Send(string text) { text = (text ?? "").Trim(); if (text == "" || text.Length > 20000) return Lang.T("A mensagem precisa ter entre 1 e 20.000 letras."); lock (gate) { if (closed) return Lang.T("Esta conversa já foi fechada."); if (busy || session == null) return Lang.T("Só dá para escrever quando a resposta termina."); Say(true, text, null); } Prompt(text); return null; }
+        public string Send(string text) { return Send(text, new List<Enclosure>()); }
+        public string Send(string text, List<Enclosure> with) { text = (text ?? "").Trim(); if (text == "" || text.Length > 20000) return Lang.T("A mensagem precisa ter entre 1 e 20.000 letras."); lock (gate) { if (closed) return Lang.T("Esta conversa já foi fechada."); if (busy || loading || session == null) return Lang.T("Só dá para escrever quando a resposta termina."); string refused = Enclosure.Refused(with, now.Pictures, now.Files); if (refused != null) return refused; Say(true, Shown(text, with), null); } Prompt(text, with); return null; }
         /// Asks it to stop. Whoever does not stop in ten seconds is closed.
         public void Stop()
         {
@@ -72,7 +97,7 @@ namespace BoxBox
 
         // ---- the end of it
         string Last() { string s = last == null ? null : last(); return string.IsNullOrEmpty(s) ? "" : Lang.T(" Ele disse: ") + Peer.Row(Sessions.Mask(s), 220); }
-        void Failed(object bad) { object code = Ai.Get(bad, "code"); if (bad == Peer.Gone) return; /* the end of the program says it */ string why = Peer.Row(Sessions.Mask(Ai.Get(bad, "message") as string ?? ""), 300); if (code is int && (int)code == -32000) { Stop_("bad", Lang.T("Ele pede que você entre na conta. Faça isso no próprio programa e comece de novo aqui: o Box Box não lê nem guarda essa conta.")); return; } bool open; lock (gate) open = session != null; if (!open) { Stop_("bad", Lang.T("Ele não abriu a conversa: ") + (why == "" ? Lang.T("sem explicação") : why)); return; } lock (gate) { now.State = "bad"; now.Note = Lang.T("Ele parou com um erro: ") + (why == "" ? Lang.T("sem explicação") : why); Beat(); } changed(); }
+        void Failed(object bad) { object code = Ai.Get(bad, "code"); if (bad == Peer.Gone) return; /* the end of the program says it */ string why = Peer.Row(Sessions.Mask(Ai.Get(bad, "message") as string ?? ""), 300); if (code is int && (int)code == -32000) { Stop_("bad", Lang.T("Ele pede que você entre na conta. Faça isso no próprio programa e comece de novo aqui: o Box Box não lê nem guarda essa conta.")); return; } bool open, old; lock (gate) { old = loading; open = session != null && !old; } if (!open) { Stop_("bad", (old ? Lang.T("Ele não reabriu a conversa: ") : Lang.T("Ele não abriu a conversa: ")) + (why == "" ? Lang.T("sem explicação") : why)); return; } lock (gate) { now.State = "bad"; now.Note = Lang.T("Ele parou com um erro: ") + (why == "" ? Lang.T("sem explicação") : why); Beat(); } changed(); }
         void Ended(string why) { Stop_("bad", why == "big" ? Lang.T("Ele mandou uma mensagem grande demais, então fechei a conversa.") : why == "odd" ? Lang.T("O que ele escreve não segue o protocolo ACP. Confira o comando.") : why == "slow" ? Lang.T("Ele parou de ler o que mando, então fechei a conversa.") : Lang.T("O programa fechou sozinho.") + Last()); }
         void Stop_(string state, string note) { lock (gate) { if (closed) return; closed = true; busy = false; Clear(); now.State = state; if (note != null) now.Note = note; now.Over = true; Beat(); if (late != null) late.Dispose(); late = null; } peer.Dispose(); end(); changed(); }
         /// What was being asked is answered with "cancelled", which is what the protocol wants when the work stops. It is not a yes nor a no.
@@ -83,13 +108,14 @@ namespace BoxBox
         // ---- what it tells
         static string Str(object o, string name) { return Ai.Get(o, name) as string; }
         static string Talked(string s) { return Regex.Replace(s ?? "", @"[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]", ""); }
-        void Say(bool me, string text, string id) { if (now.Said.Count > 200) now.Said.RemoveRange(0, 100); now.Said.Add(new string[] { me ? "me" : "it", text.Length > 20000 ? text.Substring(0, 20000) + "…" : text, Store.Stamp(DateTime.Now) }); message = id; fresh = me; }
+        void Say(bool me, string text, string id) { if (now.Said.Count > 200) now.Said.RemoveRange(0, 100); now.Said.Add(new string[] { me ? "me" : "it", text.Length > 20000 ? text.Substring(0, 20000) + "…" : text, loading ? "" : Store.Stamp(DateTime.Now) }); /* nobody says when the old ones were */ message = id; fresh = me; }
         void Told(string method, object p)
         {
             if (method != "session/update") return; object u = Ai.Get(p, "update"); string kind = Str(u, "sessionUpdate"); lock (gate)
             {
-                if (closed || session == null || Str(p, "sessionId") != session) return; switch (kind)
+                if (closed || session == null || Str(p, "sessionId") != session) return; if (loading && late != null) late.Change(slow, Timeout.Infinite); /* a long one takes its time, as long as it keeps coming */ switch (kind)
                 {
+                    case "user_message_chunk": { if (!loading) return; /* what was just written here is already shown */ string t = Mine(Ai.Get(u, "content")), id = Str(u, "messageId"); if (t == "") return; string[] on = now.Said.Count == 0 ? null : now.Said[now.Said.Count - 1]; if (on == null || on[0] != "me" || id != message) Say(true, t.TrimStart(), id); else if (on[1].Length < 20000) { on[1] += t; if (on[1].Length > 20000) on[1] = on[1].Substring(0, 20000) + "…"; } break; }
                     case "agent_message_chunk": { object c = Ai.Get(u, "content"); string t = Talked(Str(c, "type") == "text" ? Str(c, "text") : ""), id = Str(u, "messageId"); if (t == "") return; string[] on = now.Said.Count == 0 ? null : now.Said[now.Said.Count - 1]; if (fresh || on == null || on[0] != "it" || id != message) Say(false, t.TrimStart(), id); else if (on[1].Length < 20000) { on[1] += t; if (on[1].Length > 20000) on[1] = on[1].Substring(0, 20000) + "…"; } break; }
                     case "tool_call": case "tool_call_update": Tool(u); fresh = true; break;
                     case "plan": now.Plan.Clear(); foreach (object e in Ai.List(Ai.Get(u, "entries"))) if (now.Plan.Count < 40) now.Plan.Add(new string[] { Status(Str(e, "status")), Peer.Row(Str(e, "content"), 200) }); break;
@@ -99,6 +125,7 @@ namespace BoxBox
                 Beat();
             } changed();
         }
+        static string Mine(object c) { string kind = Str(c, "type"), name = Peer.Row(Str(c, "name") ?? Uri.UnescapeDataString(Regex.Replace(Str(Ai.Get(c, "resource"), "uri") ?? "", @"^.*[/\\]", "")), 120); return kind == "text" ? Talked(Str(c, "text")) : kind == "image" ? "\n" + Enclosure.Tag(true, null) : kind == "resource" || kind == "resource_link" ? "\n" + Enclosure.Tag(false, name) : ""; }
         static string Status(string s) { return s == "in_progress" || s == "completed" || s == "failed" ? s : "pending"; }
         /// Only the fields that came change; the rest stays as it was.
         Dictionary<string, object> Tool(object u)
