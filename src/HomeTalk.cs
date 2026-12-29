@@ -17,7 +17,7 @@ namespace BoxBox
 
         internal static Reply Answer(string text, string all, Diary d, Around a)
         {
-            if (Lang.En) all = Turn(all); return Door(all, d, a) ?? Who(all, a.Now) ?? Camera(all, a.Now) ?? Remote(all) ?? Light(all);
+            if (Lang.En) all = Turn(all); return Door(all, d, a) ?? Lend.Came(text, d, a) ?? Who(all, a.Now) ?? Camera(all, a.Now) ?? Remote(all) ?? Light(all);
         }
         /// The same requests in English, turned into the ones the rules know.
         static string Turn(string all)
@@ -63,7 +63,7 @@ namespace BoxBox
         /// After the yes of the person, with exactly what the question said.
         internal static string Sure(string tool, string data)
         {
-            try { object o = Ai.Js().DeserializeObject(data); int port = Convert.ToInt32(Ai.Get(o, "port")); string kind = Ai.Get(o, "kind") as string; string to = Ai.Get(o, "to") as string; if (to != null) { Thing t = Lan.Now.Find(Ai.Get(o, "id") as string); if (t == null || t.Ip != to) return Lang.T("Esse aparelho mudou de endereço depois da pergunta. Peça de novo."); } Portal p = Find(); if (tool == "open") { p.Open(port, kind, Ai.Get(o, "mine") as string, Convert.ToInt32(Ai.Get(o, "seconds")), to); p.Read(); return (p.Gaps.Exists(delegate(Gap g) { return g.Outside == port && g.Kind == kind; }) ? Lang.T("Porta aberta: ") : Lang.T("O roteador aceitou, mas a porta não aparece na lista dele: ")) + port + " " + kind + "." + (Portal.Shared(p.Outside) ? Lang.T(" O seu provedor divide o endereço, então quem está fora ainda pode não conseguir entrar.") : ""); } p.Read(); Gap x = p.Gaps.Find(delegate(Gap g) { return g.Outside == port && g.Kind == kind; }); if (x == null) return Lang.T("Essa porta não estava aberta por UPnP."); p.Close(x); return Lang.T("Porta fechada: ") + port + " " + kind + "."; }
+            try { object o = Ai.Js().DeserializeObject(data); if (tool == "beam") return Lend.Sure(o); int port = Convert.ToInt32(Ai.Get(o, "port")); string kind = Ai.Get(o, "kind") as string; string to = Ai.Get(o, "to") as string; if (to != null) { Thing t = Lan.Now.Find(Ai.Get(o, "id") as string); if (t == null || t.Ip != to) return Lang.T("Esse aparelho mudou de endereço depois da pergunta. Peça de novo."); } Portal p = Find(); if (tool == "open") { p.Open(port, kind, Ai.Get(o, "mine") as string, Convert.ToInt32(Ai.Get(o, "seconds")), to); p.Read(); return (p.Gaps.Exists(delegate(Gap g) { return g.Outside == port && g.Kind == kind; }) ? Lang.T("Porta aberta: ") : Lang.T("O roteador aceitou, mas a porta não aparece na lista dele: ")) + port + " " + kind + "." + (Portal.Shared(p.Outside) ? Lang.T(" O seu provedor divide o endereço, então quem está fora ainda pode não conseguir entrar.") : ""); } p.Read(); Gap x = p.Gaps.Find(delegate(Gap g) { return g.Outside == port && g.Kind == kind; }); if (x == null) return Lang.T("Essa porta não estava aberta por UPnP."); p.Close(x); return Lang.T("Porta fechada: ") + port + " " + kind + "."; }
             catch (PortalTrouble e) { return e.Message; } catch (ArgumentException) { return Lang.T("Não consegui fazer isso."); } catch (InvalidCastException) { return Lang.T("Não consegui fazer isso."); } catch (UriFormatException) { return Lang.T("O roteador não respondeu."); }
         }
         // ---- televisions and speakers of the network

@@ -6316,3 +6316,28 @@ Para qual aparelho	For which device
 Por conversa, abro por até um dia. Por quanto tempo?	By conversation, I open it for up to one day. For how long?
 Não sei qual é esse aparelho. Olhe a rede em Rede de casa e diga o nome que aparece lá.	I don't know which device that is. Look at the network in Home network and say the name shown there.
 Esse aparelho mudou de endereço depois da pergunta. Peça de novo.	That device changed address after the question. Ask again.
+Vídeo, música e foto	Video, music and photo
+Esse aparelho não aceita arquivo pela rede.	This device doesn't take files over the network.
+As TVs não abrem esse tipo de arquivo. Servem vídeo mp4, webm ou mkv, música e foto.	TVs don't open this kind of file. Mp4, webm or mkv video, music and photos work.
+Esse arquivo não está mais aqui.	That file is no longer here.
+Mandar “	Send “
+) para 	) to 
+. A TV busca só esse arquivo neste computador, pela rede da casa, sem passar pela internet. Se o Windows perguntar se o Box Box pode receber conexões, aceite apenas em redes privadas.	. The TV fetches only this file from this computer, over the home network, without going through the internet. If Windows asks whether Box Box may receive connections, accept only for private networks.
+O Windows não deixou este computador servir o arquivo.	Windows did not let this computer serve the file.
+A TV aceitou, mas não conseguiu buscar o arquivo. O mais comum é o Firewall do Windows: permita o Box Box em redes privadas e tente de novo.	The TV accepted, but couldn't fetch the file. The usual cause is Windows Firewall: allow Box Box on private networks and try again.
+Mandei “	I sent “
+” para 	” to 
+. O arquivo sai deste computador: deixe o Box Box aberto enquanto toca.	. The file comes from this computer: keep Box Box open while it plays.
+Não vi na rede nenhuma TV que aceite arquivo. Olhe a rede uma vez, em Rede de casa, com a TV ligada.	I saw no TV on the network that takes files. Look at the network once, in Home network, with the TV on.
+Mande um arquivo por vez para a TV.	Send one file at a time to the TV.
+Qual arquivo? Anexe aqui na conversa e peça de novo.	Which file? Attach it here in the conversation and ask again.
+Mandar arquivo para a TV precisa de um sim seu. Peça quando estiver aqui.	Sending a file to the TV needs your yes. Ask when you are here.
+Esse arquivo chegou pelo celular e eu não guardo cópia dele. Mande um que esteja neste computador.	That file came from the phone and I don't keep a copy of it. Send one that is on this computer.
+Para qual? Aceitam arquivo: 	To which one? These take files: 
+Mandando daqui: 	Sending from here: 
+Parar de mandar	Stop sending
+Mandar para a TV	Send to the TV
+Mandar um arquivo	Send a file
+Escolher o que a TV vai tocar	Choose what the TV will play
+Um vídeo, uma música ou uma foto deste computador. Antes de ir, eu mostro o que vai.	A video, a song or a photo from this computer. Before it goes, I show what will go.
+Mandando para a TV…	Sending to the TV…
