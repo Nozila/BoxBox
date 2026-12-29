@@ -11,7 +11,7 @@ namespace BoxBox
         static void Plan_()
         {
             Func<List<string[]>> had = Apps.Source; Func<bool> holds = Ai.Holds; Func<string, string, string, string> think = Inquiry.Think; Func<string, List<object>, Action<string>, Func<bool>, bool> stream = Runner.Stream; Apps.Source = delegate { return new List<string[]> { new string[] { "Bloco de Notas", "notepad" } }; }; Apps.Forget(); Ai.Holds = delegate { return true; }; Inquiry.Think = delegate { return "{}"; };
-            try { Hopes_(); Finished_(); } finally { Apps.Source = had; Apps.Forget(); Ai.Holds = holds; Inquiry.Think = think; Runner.Stream = stream; }
+            try { Hopes_(); Finished_(); Aims_(); } finally { Apps.Source = had; Apps.Forget(); Ai.Holds = holds; Inquiry.Think = think; Runner.Stream = stream; }
         }
         static void Hopes_()
         {
@@ -38,6 +38,20 @@ namespace BoxBox
             Check("o que só foi esperado não serve de prova", done(ask, idle, whole, form("Tudo salvo", "true", "nada")).StartsWith("não")); Check("o que quis fazer e não fez não é passo", Hope.Idle(named + " => nada mudou na tela\nquis terminar -> ainda não") && !Hope.Idle(named + "\nquis terminar -> ainda não") && !Hope.Idle("") && !Hope.Idle(null));
             List<Step> open = new List<Step> { new Step("abrir", "Bloco de Notas", null) }; Check("abrir não é o pedido inteiro quando ele pede mais", Hope.Short(open, "abre o bloco de notas e cola o texto") && !Hope.Short(open, "abre o bloco de notas") && !Hope.Short(new List<Step>(), "abre o bloco de notas e cola o texto"));
             { int turn = 0, asked = 0; Inquiry.Think = delegate { asked++; return "{}"; }; Screen_ h = new Screen_(); h.Now = Screen_.Of("app.exe", "Loja", "botão:Gerar", "texto:a", "texto:b", "texto:c"); h.Next["clicar Gerar"] = Screen_.Of("app.exe", "Loja", "texto:Resumo", "texto:a", "texto:b", "texto:c"); Runner.Stream = delegate(string sys, List<object> input, Action<string> line, Func<bool> stop) { turn++; line(turn == 1 ? "clicar \"Gerar\"" : turn == 2 ? "ler" : "pronto Gerado."); return true; }; bool good; Runner r = new Runner(h, "resolve isso na página pra mim", null, new List<string>()); r.Patience = 100; r.Run(out good); Check("olhar de novo antes de terminar não escapa da conferência", good && turn == 3 && asked > 0); }
+        }
+        static void Aims_()
+        {
+            Table("não achou na imagem", new string[] { "ponto nao | a engrenagem|a engrenagem", "ponto não: \"Baixar\"|Baixar", "ponto direito nao | foto|foto", "ponto 500 300 / Baixar|nada", "clicar 3|nada", "ponto nao|" }, delegate(string s) { return Near.Missing(s); });
+            Table("onde a IA disse que está", new string[] { "500 300|500 300", "x=500, y=300|500 300", "(12, 1000)|12 1000", "não|nada", "Não está aqui 500 300|nada", "0 0|nada", "1200 40|nada", "0.5, 0.3|nada", "500|nada", "10 20 30 40|nada", "|nada" }, delegate(string s) { System.Drawing.Point? p = Near.Read(s); return p == null ? null : p.Value.X + " " + p.Value.Y; });
+            bool all = true, inside = true; for (int x = 0; x <= 1000; x += 50) for (int y = 0; y <= 1000; y += 50) { bool any = false; foreach (System.Drawing.Rectangle r in Near.Tiles) any |= x >= r.X && x <= r.Right && y >= r.Y && y <= r.Bottom; all &= any; } foreach (System.Drawing.Rectangle r in Near.Tiles) { System.Drawing.Rectangle p = Near.Part(r, 1919, 1079); inside &= p.X >= 0 && p.Y >= 0 && p.Right <= 1919 && p.Bottom <= 1079 && p.Width > 1000; } Check("os pedaços ampliados cobrem a imagem inteira e não saem dela", all && inside && Near.Whole(Near.Tiles[3], new System.Drawing.Point(1000, 1000)) == new System.Drawing.Point(1000, 1000));
+            Check("o formulário da IA pequena também pode dizer que não achou", Wits.Line("{\"acao\":\"ponto\",\"alvo\":\"engrenagem\",\"numero\":0,\"texto\":\"não\"}", null) == "ponto nao | engrenagem" && Wits.Line("{\"acao\":\"ponto\",\"alvo\":\"engrenagem\",\"numero\":0,\"texto\":\"500 300\"}", null) == "ponto 500 300 | engrenagem");
+            foreach (int where in new int[] { 3, 0 })
+            {
+                int turn = 0, near = 0, only = where; string heard = ""; Screen_ h = new Screen_(); h.Photo = new byte[] { 1 }; h.Now = Screen_.Of("app.exe", "Loja", "botão:Outro"); h.Now.Width = h.Now.Height = 1000; Spot b = h.Now.Spots[0]; b.X = 900; b.W = 50; b.H = 20;
+                Runner.Stream = delegate(string sys, List<object> input, Action<string> line, Func<bool> stop) { if (sys == Near.Rule) { line(++near == only ? "500 500" : "não"); return true; } if (++turn == 1) { line("ponto nao | engrenagem"); line("clicar \"Outro\""); return true; } if (heard == "") heard = Ai.Get(input[0], "text") as string; line("pronto Feito."); return true; };
+                bool good; Runner r = new Runner(h, "resolve isso na página pra mim", null, new List<string>()); r.Eyes = true; r.Patience = 100; r.Zoom = delegate(Sight w, System.Drawing.Rectangle tile) { return new byte[] { 2 }; }; r.Run(out good);
+                if (where > 0) Check("achou de perto o que não via na imagem inteira, e clica no lugar certo: " + string.Join(";", h.Acts.ToArray()), near == 3 && h.Acts.Count > 0 && h.Acts[0] == "ponto 280 720=engrenagem"); else Check("não achou nem de perto: não clica em nada e procura em outro lugar", near == 4 && h.Acts.Count == 0 && heard.Contains("procurei “engrenagem”") && heard.Contains("outro lugar"));
+            }
         }
     }
 }

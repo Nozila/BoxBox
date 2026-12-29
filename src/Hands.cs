@@ -242,16 +242,17 @@ namespace BoxBox
             catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (ExternalException) { return null; }
         }
         /// The window as an image, only asked for when it describes nothing and the user allowed it.
-        public byte[] Picture(Sight w)
-        {
-            w.Frame = null; if (w.Shut != null) return null; if (w.Sides.Count > 0) { byte[] whole = Scene(w); if (whole != null) return whole; } using (Bitmap b = Shot(w.Window, w.Width, w.Height)) { if (b == null) return null; double k = Math.Min(1, 1280.0 / Math.Max(w.Width, w.Height)); using (Bitmap s = new Bitmap((int)(w.Width * k), (int)(w.Height * k), PixelFormat.Format24bppRgb)) using (Graphics g = Graphics.FromImage(s)) using (MemoryStream m = new MemoryStream()) { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.DrawImage(b, 0, 0, s.Width, s.Height); s.Save(m, ImageFormat.Jpeg); return m.ToArray(); } }
-        }
+        public byte[] Picture(Sight w) { using (Bitmap b = Whole(w)) return b == null ? null : Jpeg(b, new Rectangle(0, 0, b.Width, b.Height), Math.Min(1, 1280.0 / Math.Max(b.Width, b.Height))); }
+        /// A piece of that same picture, as large as it can be seen. tile: in thousandths of it.
+        internal byte[] Close(Sight w, Rectangle tile) { using (Bitmap b = Whole(w)) { if (b == null) return null; Rectangle part = Near.Part(tile, b.Width, b.Height); return part.Width < 20 || part.Height < 20 ? null : Jpeg(b, part, Math.Min(2, 1280.0 / Math.Max(part.Width, part.Height))); } }
+        static Bitmap Whole(Sight w) { w.Frame = null; if (w.Shut != null) return null; return (w.Sides.Count > 0 ? Scene(w) : null) ?? Shot(w.Window, w.Width, w.Height); }
+        static byte[] Jpeg(Bitmap b, Rectangle part, double k) { using (Bitmap s = new Bitmap(Math.Max(1, (int)(part.Width * k)), Math.Max(1, (int)(part.Height * k)), PixelFormat.Format24bppRgb)) using (Graphics g = Graphics.FromImage(s)) using (MemoryStream m = new MemoryStream()) { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.DrawImage(b, new Rectangle(0, 0, s.Width, s.Height), part, GraphicsUnit.Pixel); s.Save(m, ImageFormat.Jpeg); return m.ToArray(); } }
 
         /// The screen with only the windows it may see: each one is drawn on its own, so a private one never gets in, and its place stays black.
-        static byte[] Scene(Sight w)
+        static Bitmap Scene(Sight w)
         {
             List<Sight> all = new List<Sight>(w.Sides); all.Add(w); all.Sort(delegate(Sight a, Sight b) { return b.Deep.CompareTo(a.Deep); }); Rectangle r = Rectangle.Empty; foreach (Sight s in all) { Rectangle q = new Rectangle(s.Left, s.Top, s.Width, s.Height); r = r.IsEmpty ? q : Rectangle.Union(r, q); } r.Intersect(System.Windows.Forms.SystemInformation.VirtualScreen); if (r.Width < 60 || r.Height < 60) return null;
-            using (Bitmap b = new Bitmap(r.Width, r.Height, PixelFormat.Format24bppRgb)) { bool main = false; using (Graphics g = Graphics.FromImage(b)) foreach (Sight s in all) using (Bitmap one = Shot(s.Window, s.Width, s.Height)) { if (one == null) { using (SolidBrush no = new SolidBrush(Color.Black)) g.FillRectangle(no, s.Left - r.X, s.Top - r.Y, s.Width, s.Height); continue; } main |= s == w; g.DrawImageUnscaled(one, s.Left - r.X, s.Top - r.Y); } if (!main) return null; double k = Math.Min(1, 1280.0 / Math.Max(r.Width, r.Height)); using (Bitmap z = new Bitmap((int)(r.Width * k), (int)(r.Height * k), PixelFormat.Format24bppRgb)) using (Graphics g = Graphics.FromImage(z)) using (MemoryStream m = new MemoryStream()) { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.DrawImage(b, 0, 0, z.Width, z.Height); z.Save(m, ImageFormat.Jpeg); w.Frame = new int[] { r.X, r.Y, r.Width, r.Height }; return m.ToArray(); } }
+            Bitmap whole = new Bitmap(r.Width, r.Height, PixelFormat.Format24bppRgb); bool main = false; using (Graphics g = Graphics.FromImage(whole)) foreach (Sight s in all) using (Bitmap one = Shot(s.Window, s.Width, s.Height)) { if (one == null) { using (SolidBrush no = new SolidBrush(Color.Black)) g.FillRectangle(no, s.Left - r.X, s.Top - r.Y, s.Width, s.Height); continue; } main |= s == w; g.DrawImageUnscaled(one, s.Left - r.X, s.Top - r.Y); } if (!main) { whole.Dispose(); return null; } w.Frame = new int[] { r.X, r.Y, r.Width, r.Height }; return whole;
         }
 
         // ---- doing
