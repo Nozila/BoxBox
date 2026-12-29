@@ -51,6 +51,8 @@ Ask	tecla	ctrl+return							faz isso
 Ask	tecla	enter tab				Discord.exe	Leo - Discord		faz isso
 Ask	tecla	ctrl+a delete				explorer.exe	Fotos		faz isso
 Go	tecla	delete				WINWORD.EXE	carta.docx		faz isso
+No	abrir	https://xn--pypal-4ve.com							faz isso
+Go	abrir	https://xn--po-sia.com							faz isso
 No	abrir	https://google.com\\@exemplo.com							faz isso
 # escolher vários também é clicar, e botão é botão mesmo com nome comprido
 No	ate	x		botão	Finalizar compra				faz isso

@@ -1,8 +1,9 @@
 //! The same cases as the C#, read from the same files by src/TestsAgent.cs. What passes here and not there, or the other way
 //! round, is a difference between the two.
 use boxbox_agente::clock::{self, Moment, Remind};
-use boxbox_agente::{checks, course, lists, money, recall, steps, sums, talk};
-use boxbox_guarda::guard::{Sight, Spot, Step};
+use boxbox_agente::form::{self, Form};
+use boxbox_agente::{checks, course, lists, money, proofs, recall, steps, sums, talk};
+use boxbox_guarda::guard::{judge, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
 fn unescaped(s: &str) -> String {
@@ -36,6 +37,11 @@ fn window(s: &str) -> Option<Sight> {
         Spot { kind: kind.to_owned(), name: name.to_owned(), off, ..Spot::default() }
     };
     Some(Sight { app: "app.exe".to_owned(), title: title.to_owned(), spots: parts.map(spot).collect(), ..Sight::default() })
+}
+
+/// The first screen of all, "" when there was none.
+fn start(s: &str) -> Option<&str> {
+    Some(s).filter(|s| !s.is_empty())
 }
 
 fn yes(b: bool) -> Option<String> {
@@ -165,6 +171,52 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "fechada" => checks::shut(s(0), s(1), s(2), s(3)),
         "esperando" => checks::waiting(s(0), s(1), s(2)),
         "contrária" => checks::contrary(s(0), s(1)),
+        "trava" => {
+            let n = |s: &str| s.split(' ').map(|n| n.parse().expect("a number")).collect::<Vec<i32>>();
+            let area = |v: &[i32]| Area { x: v[0], y: v[1], w: v[2], h: v[3] };
+            let mut w = window(s(3)).expect("a window");
+            w.place = area(&[0, 0, 1000, 1000]);
+            for (x, spot) in (0..).step_by(100).zip(&mut w.spots) {
+                spot.place = area(&[x, 0, 50, 50]);
+            }
+            let at = s(4).parse::<usize>().ok().map(|i| &w.spots[i - 1]);
+            let room = if s(5).is_empty() { Area::default() } else { area(&n(s(5))) };
+            let text = Some(s(2).to_owned()).filter(|t| !t.is_empty());
+            let step = Step { text, room, ..step(0) };
+            let q = Question { step: &step, at, window: Some(&w), request: "arruma isso", last_box: "", never: &[], buys: false };
+            Some(format!("{:?}", judge(&q).verdict))
+        }
+        "sumiu" => proofs::gone(s(0), s(1), start(s(2)), s(3)),
+        "virou" => proofs::turned(s(0), s(1), start(s(2)), s(3)),
+        "passou a chamar" => proofs::named(s(0), s(1), start(s(2)), s(3)),
+        "hora dita" => yes(proofs::same_hour(s(0), s(1))),
+        "virou o contrário" => checks::flipped(window(s(0)).as_ref(), window(s(1)).as_ref(), s(2)),
+        "não fala do pedido" => proofs::beside(s(0), s(1), s(2)),
+        "chegar perto" => proofs::idle(s(0), s(1), s(2), s(3), start(s(4))),
+        "sem mexer" => proofs::unturned(s(0), s(1), s(2)),
+        "aberto" => proofs::opened(s(0), s(1), s(2)),
+        "de outra linha" => yes(proofs::astray(s(0), s(1), s(2), s(3))),
+        "limpa" => Some(proofs::tidy(s(0))),
+        "o que está na tela" => proofs::real(s(0), s(1)),
+        "repete o pedido" => yes(proofs::echo(s(0), s(1))),
+        "conta como feito" => yes(proofs::over(s(0))),
+        "sim ou não" => yes(checks::closed(s(0))),
+        "quer achar" => yes(checks::seeks(s(0))),
+        "página de busca" => yes(checks::listing(s(0))),
+        "compara" => yes(checks::compares(s(0))),
+        "sobre a tela" => yes(checks::about(s(0))),
+        "mesma direção" => yes(checks::agrees(s(0), s(1))),
+        "pode ter acabado" => yes(checks::could(&step(1), s(0))),
+        "desfeito" => yes(checks::undone(s(0), Some(&step(1)), window(s(3)).as_ref(), window(s(4)).as_ref())),
+        "tecla dita" => form::key(s(0)),
+        "campos" => form::fill(s(0), &window(s(1)).expect("a window")),
+        "começa igual" => form::begun(s(0), &window(s(1)).expect("a window")),
+        "formulário" => {
+            let f = |i: usize| s(i).to_owned();
+            let number = s(2).parse().unwrap_or(0);
+            let form = Form { verb: f(0), target: f(1), number, text: f(3), idea: f(4), now: f(5) };
+            form.line(&window(s(6)).unwrap_or_default())
+        }
         "número" => talk::number(&talk::read(s(0)), 0).map(|(v, n)| format!("{} {n}", v.normalize())),
         "dinheiro" => talk::cash(&talk::read(s(0))).map(|(v, from, to)| format!("{} {from} {to}", talk::money(v))),
         "conta" => sum(s(0)),
@@ -221,7 +273,7 @@ fn same(name: &str, all: &str, least: usize) {
 
 #[test]
 fn checks_the_screen_like_the_csharp() {
-    same("conferencias.txt", include_str!("../../casos/conferencias.txt"), 230);
+    same("conferencias.txt", include_str!("../../casos/conferencias.txt"), 470);
 }
 
 #[test]

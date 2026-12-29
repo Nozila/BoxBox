@@ -101,6 +101,51 @@ fn no_key_stays_down() {
     assert!(screen.held().is_empty());
 }
 
+/// Enter presses the button that has the focus, and sends what is in the box of a message.
+#[test]
+fn enter_answers_for_what_has_the_focus() {
+    let ask = |kind: &str, name: &str, yes: bool| {
+        let mut w = window("Loja", &[(kind, name)]);
+        w.focus = Some(spot(kind, name));
+        let mut screen = Fake::new(vec![w]);
+        let did = step(&mut screen, "faz isso", "tecla enter", yes).expect("an answer");
+        (did, screen.done)
+    };
+    for (kind, name) in [("botão", "Excluir conversa"), ("campo", "Mensagem")] {
+        let (did, done) = ask(kind, name, false);
+        assert!(matches!(did, Did::Ask(_)) && done.is_empty(), "{name}: {did:?}");
+        assert_eq!(ask(kind, name, true), (Did::Done, vec!["tecla enter".to_owned()]), "{name}");
+    }
+    assert!(matches!(ask("botão", "Finalizar compra", true).0, Did::No(_)));
+    assert_eq!(ask("campo", "Nome", false).0, Did::Done);
+    assert_eq!(ask("botão", "Salvar", false).0, Did::Done);
+}
+
+#[test]
+fn the_right_button_over_a_button_is_a_click() {
+    let mut screen = Fake::new(vec![window("Loja", &[("botão", "Excluir conversa"), ("item", "Excluir depois")])]);
+    assert!(matches!(step(&mut screen, "faz isso", "direito 1", false), Ok(Did::Ask(_))));
+    assert_eq!(step(&mut screen, "faz isso", "direito 2", false), Ok(Did::Done));
+    assert_eq!(screen.done, ["direito Excluir depois"]);
+}
+
+/// The files of cases do not write how a switch is, so these are here. The same ones are in src/TestsAgent.cs.
+#[test]
+fn a_switch_went_the_way_that_was_asked() {
+    let air = |plane: &str, blue: &str| {
+        let mut w = window("Config", &[("caixa", "Modo avião"), ("caixa", "Bluetooth")]);
+        (w.spots[0].mark, w.spots[1].mark) = (Some(plane.to_owned()), Some(blue.to_owned()));
+        w
+    };
+    let on = |before: Sight, now: Sight| checks::switched(Some(&before), Some(&now), "liga o modo avião");
+    assert_eq!(on(air("desligado", "ligado"), air("ligado", "ligado")).as_deref(), Some("Modo avião"));
+    assert_eq!(on(air("ligado", "ligado"), air("desligado", "ligado")), None);
+    assert_eq!(on(air("ligado", "desligado"), air("ligado", "ligado")), None);
+    assert_eq!(on(air("ligado", "ligado"), air("ligado", "ligado")), None);
+    let told = |s: &str| window("Config", &[("botão", s)]);
+    assert_eq!(on(told("Modo avião: desligado"), told("Modo avião: ligado")).as_deref(), Some("Modo avião"));
+}
+
 /// A screen that falls over in the middle of a shortcut.
 struct Falls(Vec<String>);
 
