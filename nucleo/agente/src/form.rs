@@ -180,6 +180,10 @@ impl Form {
         match verb.as_str() {
             "escrever" => typed(id, at, &text, seen),
             "preencher" => fill(&text, seen),
+            // It is not in the picture: somebody has to look closer, and nothing is clicked by guess.
+            "ponto" if rx!(r"^nao\b").hit(&plain(&text)) => {
+                Some(if at.is_empty() { "ver".to_owned() } else { format!("ponto nao | {at}") })
+            }
             _ => said(&verb, id, at, text),
         }
     }

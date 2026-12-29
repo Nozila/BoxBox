@@ -524,3 +524,23 @@ Ask	trava	preencher		1=Ana	Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|it
 Go	trava	passar	Excluir		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:	1
 Go	trava	rolar	baixo 5		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
 Go	trava	tecla	space		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+# comparar as linhas de uma lista é conta
+Litoral, sai 08:05, chega 10:50	ganha da lista	qual ônibus chega mais cedo?	Vale	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+Vale, sai 06:55, chega 12:10	ganha da lista	qual sai mais cedo?	Serrano	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+Vale, sai 06:55, chega 12:10	ganha da lista	qual chega mais tarde?	Litoral	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+Sandália, 38, R$ 89,90	ganha da lista	qual o mais barato?	Bota	Janela: x.exe - Loja\n1 item Bota, 42, R$ 1.199,90\n2 item Sandália, 38, R$ 89,90
+Mesa, 6,5 kg	ganha da lista	qual é o mais pesado?	Vaso	Janela: x.exe - Envio\n1 item Vaso, 800 g\n2 item Mesa, 6,5 kg
+nada	ganha da lista	qual é o mais tarde?	Vale	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+nada	ganha da lista	qual não chega cedo?	Vale	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+nada	ganha da lista	qual ônibus chega mais cedo?	não sei	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+nada	ganha da lista	abre o mais barato	Bota	Janela: x.exe - Loja\n1 item Bota, 42, R$ 1.199,90\n2 item Sandália, 38, R$ 89,90
+Vaso, 800 g	ganha da lista	qual é o mais leve?	Mesa	Janela: x.exe - Envio\n1 item Vaso, 800 g\n2 item Mesa, 6,5 kg [selecionado]
+Café, abre às 9h	ganha da lista	qual abre mais cedo?	Bar	1 item Bar, abre às 9h30\n2 item Café, abre às 9h
+A1, 3 GB	ganha da lista	qual é o maior?	A1	1 item A1, 3 GB\n2 item B2, 900 MB
+nada	ganha da lista	qual é o maior?	A1	1 item A1, 3 GB\n2 item B2, 40%
+nada	ganha da lista	qual é o maior?	A1	1 item A1, 3 GB\n2 item B2, 3 GB
+nada	ganha da lista	qual é o maior?	A1	1 item A1, 3 GB\n2 item B2
+# o que não está na imagem não é clicado no chute
+ponto nao | Engrenagem	formulário	ponto	Engrenagem	0	não			
+ver	formulário	ponto		0	não achei			
+ponto 500 40 | Engrenagem	formulário	ponto	Engrenagem	0	500 40			

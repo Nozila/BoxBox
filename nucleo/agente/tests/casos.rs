@@ -2,7 +2,7 @@
 //! round, is a difference between the two.
 use boxbox_agente::clock::{self, Moment, Remind};
 use boxbox_agente::form::{self, Form};
-use boxbox_agente::{checks, course, lists, money, proofs, recall, steps, sums, talk};
+use boxbox_agente::{checks, course, lists, money, proofs, ranks, recall, steps, sums, talk};
 use boxbox_guarda::guard::{judge, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -186,6 +186,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let q = Question { step: &step, at, window: Some(&w), request: "arruma isso", last_box: "", never: &[], buys: false };
             Some(format!("{:?}", judge(&q).verdict))
         }
+        "ganha da lista" => ranks::ranked(s(0), s(1), s(2)),
         "sumiu" => proofs::gone(s(0), s(1), start(s(2)), s(3)),
         "virou" => proofs::turned(s(0), s(1), start(s(2)), s(3)),
         "passou a chamar" => proofs::named(s(0), s(1), start(s(2)), s(3)),

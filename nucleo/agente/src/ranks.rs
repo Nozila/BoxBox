@@ -1,0 +1,108 @@
+//! "Which one arrives earliest", "the cheapest", "the heaviest": comparing the lines of a list is arithmetic, not reading.
+//! `Wits.Ranked` of src/Wits.cs.
+use crate::rx::{escape, group, rx, Captures, Rx};
+use crate::talk::prefix;
+use boxbox_guarda::text::{plain, units, words};
+
+/// One value of a line, with the word before it, that says what it is: "chega 10:25".
+struct Value {
+    label: String,
+    size: f64,
+    unit: String,
+}
+
+/// 1 when the question wants the highest, -1 for the lowest. None when it is neither, or both.
+fn side(ask: &str) -> Option<f64> {
+    let low = rx!(r"\bmais (?:cedo|barat[oa]s?|leves?|curt[oa]s?|perto|baix[oa]s?)\b|\bmenor(?:es)?\b|\b(?:earliest|cheapest|lightest|shortest|closest|smallest|lowest)\b").hit(ask);
+    let high = rx!(r"\bmais (?:tarde|car[oa]s?|pesad[oa]s?|long[oea]s?|distantes?|alt[oa]s?)\b|\bmaior(?:es)?\b|\b(?:latest|heaviest|longest|farthest|biggest|largest|highest)\b|\bmost expensive\b").hit(ask);
+    (low != high).then_some(if high { 1.0 } else { -1.0 })
+}
+
+fn value(m: &Captures, clock: bool) -> Option<Value> {
+    let number = |i: usize| group(m, i).parse::<f64>().unwrap_or(0.0);
+    let (colon, h) = (m.get(3).is_some(), m.get(5).is_some());
+    if (colon || h) != clock {
+        return None;
+    }
+    let label = plain(group(m, 1));
+    if clock {
+        let size = if colon { number(3) * 60.0 + number(4) } else { number(5) * 60.0 + number(6) };
+        return Some(Value { label, size, unit: String::new() });
+    }
+    let size = group(m, 7).replace('.', "").replace(',', ".").parse::<f64>().ok()?;
+    let unit = if m.get(2).is_some() { "$".to_owned() } else { group(m, 8).to_lowercase() };
+    let (size, unit) = match unit.as_str() {
+        "g" => (size / 1000.0, "kg".to_owned()),
+        "mb" => (size / 1024.0, "gb".to_owned()),
+        "m" => (size / 1000.0, "km".to_owned()),
+        _ => (size, unit),
+    };
+    Some(Value { label, size, unit })
+}
+
+/// The word that every value counted by has before it, when the lines have more than one: the question says which. None when
+/// it does not, or says two.
+fn counted(ask: &str, row: &[Value]) -> Option<String> {
+    let asks = words(ask);
+    let same = |label: &str, w: &str| {
+        w == label && units(w) > 2 || units(label) > 3 && units(w) > 3 && prefix(w, 4) == prefix(label, 4)
+    };
+    let mut said = row.iter().map(|v| &v.label).filter(|l| units(l) > 2 && asks.iter().any(|w| same(l, w)));
+    let by = said.next()?;
+    said.all(|l| l == by).then(|| by.clone())
+}
+
+/// Each line has its values, and the word before each one says what it is ("sai 09:10, chega 10:25"); the question says which
+/// of them counts. Gives back the winning line, or None when there is any doubt.
+pub fn ranked(request: &str, says: &str, screen: &str) -> Option<String> {
+    let (ask, say) = (plain(request), plain(says));
+    if !rx!(r"\b(?:qual|quais|que|quem|which|what|who)\b").hit(&ask) || rx!(r"\b(?:nao|not|segund[oa]|second)\b").hit(&ask) {
+        return None;
+    }
+    let side = side(&ask)?;
+    let clock = rx!(r"\bmais (?:cedo|tarde)\b|\b(?:earliest|latest)\b").hit(&ask);
+    let numbers = rx!(r"(?:(\p{L}{3,})\s+(?:(?:às|a|as|de|at)\s+)?)?(R\$ ?|\$ ?)?(?<![\d.,:/])(?:(\d{1,2}):(\d{2})|(\d{1,2})h(\d{2})?|(\d+(?:\.\d{3})*(?:,\d+)?))(?![\d/:])\s?(%|[a-zA-Z]{1,3}\b)?");
+    let (mut lines, mut rows, mut named) = (Vec::new(), Vec::<Vec<Value>>::new(), false);
+    for m in rx!(r"(?m)^\s*(?:\d+ )?item (.+?)(?:\s*\[[^\]]*\])*\s*$").all(screen) {
+        let line = group(&m, 1);
+        let cut = line.find(", ").filter(|c| *c > 0)?;
+        let who = plain(&line[..cut]).trim().to_owned();
+        named |= units(&who) > 1 && Rx::new(&format!(r"(?<![\p{{L}}\d]){}(?![\p{{L}}\d])", escape(&who))).hit(&say);
+        let row: Vec<Value> = numbers.all(&line[cut..]).iter().filter_map(|m| value(m, clock)).collect();
+        if row.is_empty() {
+            return None;
+        }
+        lines.push(line);
+        rows.push(row);
+    }
+    if rows.len() < 2 || !named {
+        return None;
+    }
+    if rx!(r"\b(?:barat|car[oa]s?\b|cheap|expensive)").hit(&ask) {
+        for row in rows.iter_mut().filter(|r| r.iter().any(|v| v.unit == "$")) {
+            row.retain(|v| v.unit == "$");
+        }
+    }
+    let by = if rows.iter().any(|r| r.len() > 1) { Some(counted(&ask, &rows[0])?) } else { None };
+    let mut fits = Vec::new();
+    for row in &rows {
+        let mut fit = row.iter().filter(|v| by.as_ref().is_none_or(|b| v.label == *b));
+        match (fit.next(), fit.next()) {
+            (Some(one), None) => fits.push(one),
+            _ => return None,
+        }
+    }
+    let (mut best, mut tie) = (0, false);
+    for (i, v) in fits.iter().enumerate().skip(1) {
+        if v.unit != fits[0].unit {
+            return None;
+        }
+        let ahead = (v.size - fits[best].size) * side;
+        if ahead > 0.0 {
+            (best, tie) = (i, false);
+        } else if ahead == 0.0 {
+            tie = true;
+        }
+    }
+    (!tie).then(|| lines[best].to_owned())
+}

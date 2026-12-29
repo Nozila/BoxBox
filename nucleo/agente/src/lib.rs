@@ -11,6 +11,7 @@ pub mod hands;
 pub mod lists;
 pub mod money;
 pub mod proofs;
+pub mod ranks;
 pub mod recall;
 pub mod steps;
 pub mod sums;
