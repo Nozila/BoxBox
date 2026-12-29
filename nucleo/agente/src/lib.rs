@@ -4,6 +4,9 @@
 
 pub mod checks;
 pub mod clock;
+pub mod course;
+pub mod fake;
+pub mod hands;
 pub mod lists;
 pub mod money;
 pub mod recall;

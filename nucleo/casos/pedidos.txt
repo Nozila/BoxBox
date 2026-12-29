@@ -181,3 +181,25 @@ spend 45 Livro Educação	gasto	comprei um livro de 45 reais
 2026-10-25 00:00 2026-11-01 00:00	período	week	2026-10-28 10:00
 2026-12-01 00:00 2027-01-01 00:00	período	month	2026-12-29 20:00
 2025-12-01 00:00 2026-01-01 00:00	período	lastMonth	2026-01-15 08:00
+# o pedido de que a pessoa desistiu na mesma frase
+sim	desistiu	abre o Word, esquece
+sim	desistiu	abre o Word, não, deixa pra lá
+sim	desistiu	pesquisa voos para Lisboa esquece isso
+sim	desistiu	abre o Word, não
+não	desistiu	abre a loja e cancela
+não	desistiu	manda pra Ana deixa pra lá
+não	desistiu	esquece isso
+não	desistiu	ele vem ou não
+sim	desistiu	abre o Word não
+não	desistiu	abre o Programa que não existe aqui não
+sim	desistiu	abre o Farolete não
+não	desistiu	abre o Word ou não
+não	desistiu	toca Eu Que Não
+não	desistiu	toca Talvez Não
+não	desistiu	manda pra Ana que não
+sim	desistiu	abre o Word não.
+não	desistiu	abre o Word, não?
+sim	desistiu	Open the Farolete não
+sim	desistiu	pausa Farolete nao
+não	desistiu	abre o Word
+sim	desistiu	open the garage, never mind

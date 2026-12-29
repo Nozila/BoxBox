@@ -6,6 +6,7 @@ use crate::talk::{is_in, prefix};
 use boxbox_guarda::guard::{Sight, Spot, Step};
 use boxbox_guarda::patterns::RISKY;
 use boxbox_guarda::text::{plain, short, units, words};
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 fn whole(name: &str) -> String {
@@ -506,8 +507,12 @@ pub fn contrary(request: &str, screen: &str) -> Option<String> {
     }
     let t = plain(request);
     let mut want = toward(request);
-    if want == 0 && rx!(r"\b(?:tir(?:a|e|ar)|remov\w*|par(?:a|e|ar) (?:de|com)|nao quero|remove|stop)\b").hit(&t) {
+    if want == 0 && rx!(r"\b(?:tir(?:a|e|ar)|remov\w*|par(?:a|e|ar) (?:de|com)|nao quero|remove|stop|ocult\w*|escond\w*|hide)\b").hit(&t) {
         want = -1;
+    }
+    let shows = rx!(r"^(?:(?:por favor|pode|agora)[ ,]+)*(?:mostr(?:a|e|ar)|exib(?:e|a|ir)|show)\b(?! (?:me|qual|quais|quanto|onde)\b)");
+    if want == 0 && shows.hit(t.trim()) {
+        want = 1;
     }
     if want == 0 {
         return None;
@@ -543,4 +548,158 @@ pub fn contrary(request: &str, screen: &str) -> Option<String> {
         on = !on;
     }
     (on != (want > 0)).then(|| format!("“{}” ainda está do lado contrário ao pedido", short(&one, 50)))
+}
+
+/// The request names a value, "14h" or "20%", and the button with exactly that name is on the screen, not pressed yet. Its
+/// name, or None.
+pub fn value(request: &str, past: &str, screen: &str) -> Option<String> {
+    if asked(request) || asks(request) {
+        return None;
+    }
+    let ask = format!(" {} ", rx!(r"\s+").swap(&plain(request), " "));
+    let rows = rx!(r"(?m)^\s*\d+ (?:botão|opção|item|link) ([^\[\]\r\n]{2,20}?)\s*$").all(screen);
+    let mut names = rows.iter().map(|m| group(m, 1).trim());
+    let said = |n: &str| {
+        let p = plain(n);
+        let mixed = rx!(r"\d").hit(&p) && rx!(r"[^\d\s]").hit(&p);
+        mixed && Rx::new(&format!(r"(?<![\w,.]){}(?![\w,.])", escape(&p))).hit(&ask)
+    };
+    names.find(|&n| said(n) && !clicked(past, n)).map(str::to_owned)
+}
+
+/// "The second song of this list": 2. 0 is when the request does not count.
+pub fn nth(request: &str) -> usize {
+    let t = plain(request);
+    if !rx!(r"\b(?:list\w*|fila|resultados?|dess[ae]s?|dest[ae]s?|aqui|da pagina|results?|here|these|this)\b").hit(&t) {
+        return 0;
+    }
+    if rx!(r"\bsegunda (?:feira|as|de manha|a tarde)\b|\bquarta (?:feira|as)\b").hit(&t) {
+        return 0;
+    }
+    let order = [
+        rx!(r"^(?:\S+ ){1,4}?(?:[oa]|the) (?:primeir[oa]|first) [a-z]{3,}"),
+        rx!(r"^(?:\S+ ){1,4}?(?:[oa]|the) (?:segund[oa]|second) [a-z]{3,}"),
+        rx!(r"^(?:\S+ ){1,4}?(?:[oa]|the) (?:terceir[oa]|third) [a-z]{3,}"),
+        rx!(r"^(?:\S+ ){1,4}?(?:[oa]|the) (?:quart[oa]|fourth) [a-z]{3,}"),
+        rx!(r"^(?:\S+ ){1,4}?(?:[oa]|the) (?:quint[oa]|fifth) [a-z]{3,}"),
+    ];
+    order.iter().position(|r| r.hit(&t)).map_or(0, |i| i + 1)
+}
+
+/// The one the request counts to was opened from the list, and the window now carries its name.
+pub fn reached(request: &str, last: Option<&Step>, before: Option<&Sight>, now: Option<&Sight>) -> bool {
+    let (Some(last), Some(before), Some(now)) = (last, before, now) else { return false };
+    let n = nth(request);
+    if n == 0 || !matches!(last.verb.as_str(), "clicar" | "duplo") || now.shut.is_some() || !single(request) || asks(request) {
+        return false;
+    }
+    let opens = rx!(r"^(?:(?:por favor|pode|agora|me)[ ,]+)*(?:toc|abr|ouv|assist|entr|play|open|watch)[a-z]*\b");
+    let items: Vec<&Spot> = before.spots.iter().filter(|s| s.kind == "item").collect();
+    if !opens.hit(&whole(request)) || items.len() < n.max(2) {
+        return false;
+    }
+    let name = items[n - 1].name.trim();
+    let head = whole(name.split(',').next().unwrap_or(""));
+    units(&head) > 1
+        && whole(&last.target) == plain(name)
+        && plain(&now.title).contains(&head)
+        && !plain(&before.title).contains(&head)
+}
+
+/// The last click only opened a list to choose from: every choice is new on the screen, and seeing the wanted one there is not
+/// having chosen it. What to say, or None.
+pub fn choosing(request: &str, last: Option<&Step>, before: Option<&Sight>, now: Option<&Sight>) -> Option<String> {
+    let (last, before, now) = (last?, before?, now?);
+    if last.verb != "clicar" || now.shut.is_some() || asked(request) || asks(request) {
+        return None;
+    }
+    let did = last.target.trim();
+    let ends = rx!(r"^(?:salvar|aplicar|ok|enviar|conclu|confirm|pronto|fechar|voltar|cancelar|save|apply|send|done|close|back|cancel)");
+    if did.is_empty() || ends.hit(&plain(did)) {
+        return None;
+    }
+    let was = before.spots.iter().any(|s| s.name == did && matches!(s.kind.as_str(), "item" | "botão" | "menu"));
+    if !was || now.spots.iter().any(|s| s.name == did && s.kind != "texto") {
+        return None;
+    }
+    let value = did.rfind(", ").map(|comma| whole(&did[comma + 2..]));
+    let (mut picks, mut rows, mut old) = (0, 0, false);
+    for s in &now.spots {
+        if s.name.is_empty() || before.spots.iter().any(|b| b.name == s.name) {
+            continue;
+        }
+        match s.kind.as_str() {
+            "opção" => picks += 1,
+            "item" | "botão" | "link" | "menu" => {
+                rows += 1;
+                old |= value.as_ref().is_some_and(|v| whole(&s.name) == *v);
+            }
+            _ => {}
+        }
+    }
+    let opened = picks > 1 || rows > 1 && old;
+    opened.then(|| format!("isso só abriu as opções de “{}”: falta escolher a que foi pedida", short(did, 50)))
+}
+
+/// The request is to take something away, or not to do it.
+fn against(request: &str) -> bool {
+    rx!(r"\b(?:nao|sem|tir\w*|remov\w*|deslig\w*|desativ\w*|desmarc\w*|par(?:a|e|ar) de|ocult\w*|escond\w*|cancel\w*|without|don't|not|remove|disable|uncheck|hide|turn off|stop)\b").hit(&plain(request))
+}
+
+/// Every word of the name that says something is in the request. How many there were.
+pub fn matched(name: &str, request: &str) -> usize {
+    let (ask, mut n) = (words(request), 0);
+    for w in words(name) {
+        if rx!(r"^(?:[ao]s?|n?[ao]s?|d[aeo]s?|em|com|e|the|of|in|to)$").hit(&w) {
+            continue;
+        }
+        if !ask.iter().any(|x| *x == w || units(x) > 4 && units(&w) > 4 && prefix(x, 5) == prefix(&w, 5)) {
+            return 0;
+        }
+        n += 1;
+    }
+    n
+}
+
+/// The last click marked an option, and the button that makes it count is still there: it was not pressed yet. Its name, or
+/// None. This is the `Pending` that reads the whole screen; the one of `Wits.Idle` stays in the C# for now.
+pub fn pending(request: &str, past: &str, screen: &str) -> Option<String> {
+    if rx!(r"\b(?:nao|sem|without|don't) (?:\w+ )?(?:salv|grav|aplic|confirm|sav|apply)").hit(&plain(request)) {
+        return None;
+    }
+    let presses = rx!(r#"(?m)^.*?\b(?:clicar|duplo)(?: \d+)? "([^"]+)"(?! -> (?:falhou|não fiz|não repeti))"#).all(past);
+    let last = group(presses.last()?, 1).trim();
+    let marked = Rx::new(&format!(r"(?m)^\s*\d+ (?:opção|caixa) {} \[(?:marcad|selecionad|ligad)[ao]\]", escape(last)));
+    if !marked.hit(screen) {
+        return None;
+    }
+    let keeps = rx!(r"^(?:ok|salvar|save|aplicar(?: filtros?)?|apply(?: filters?)?|conclui(?:r|do)|done|(?:ver|mostrar|exibir|show|see)(?: \d+)? (?:resultados?|results?|produtos?|items?|itens))$");
+    let buttons = rx!(r"(?m)^\s*\d+ botão ([^\[\]\r\n]{2,30}?)\s*$").all(screen);
+    buttons.iter().map(|m| group(m, 1).trim()).find(|b| keeps.hit(&whole(b))).map(str::to_owned)
+}
+
+/// The option that has the very words of the request is there, and it is not marked. Its name, or None.
+pub fn unmarked(request: &str, screen: &str) -> Option<String> {
+    if against(request) {
+        return None;
+    }
+    let off = rx!(r"(?m)^\s*\d+ (?:opção|caixa) ([^\[\]\r\n]+?) \[desmarcada\]").all(screen);
+    off.iter().map(|m| group(m, 1)).find(|n| matched(n, request) > 1).map(|n| n.trim().to_owned())
+}
+
+/// The line that told how things were tells it another way now, with the words of the request: "Entrega, em casa" became
+/// "Entrega, na loja". That line, or None.
+pub fn settled(request: &str, start: &str, screen: &str) -> Option<String> {
+    if start.is_empty() || !single(request) || against(request) {
+        return None;
+    }
+    let row = rx!(r"(?m)^\s*\d+ (?:item|botão|menu|lista|link|texto) ([^,:=\[\]\r\n]{2,40})(?:, |: | = )([^\[\]\r\n]{2,60}?)\s*$");
+    // Of two lines with the same name, the last one is what counts.
+    let was: HashMap<String, String> = row.all(start).iter().map(|m| (whole(group(m, 1)), whole(group(m, 2)))).collect();
+    row.all(screen).iter().find_map(|m| {
+        let (name, now) = (group(m, 1), group(m, 2).trim());
+        let old = was.get(&whole(name))?;
+        let fits = *old != whole(now) && matched(now, request) > 0 && matched(old, request) == 0;
+        fits.then(|| format!("{}, {now}", name.trim()))
+    })
 }

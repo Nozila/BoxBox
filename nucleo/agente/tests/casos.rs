@@ -1,7 +1,7 @@
 //! The same cases as the C#, read from the same files by src/TestsAgent.cs. What passes here and not there, or the other way
 //! round, is a difference between the two.
 use boxbox_agente::clock::{self, Moment, Remind};
-use boxbox_agente::{checks, lists, money, recall, steps, sums, talk};
+use boxbox_agente::{checks, course, lists, money, recall, steps, sums, talk};
 use boxbox_guarda::guard::{Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -128,6 +128,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         let l: Vec<String> = list.split('|').map(str::to_owned).collect();
         move |n: &str| l.iter().any(|x| x == n)
     };
+    let step = |i: usize| Step { verb: s(i).to_owned(), target: s(i + 1).to_owned(), ..Step::default() };
     match what {
         "lado" => Some(checks::way(s(0)).to_string()),
         "medida" => checks::measure(s(0)).map(str::to_owned),
@@ -144,10 +145,17 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "fala de" => yes(checks::meant(s(0), s(1))),
         "trocada" => checks::swapped(s(0), s(1)),
         "emprestada" => checks::borrowed(s(0), s(1), s(2)),
-        "confirmada" => {
-            let step = Step { verb: s(1).to_owned(), target: s(2).to_owned(), ..Step::default() };
-            yes(checks::confirmed(s(0), Some(&step), window(s(3)).as_ref(), window(s(4)).as_ref()))
-        }
+        "confirmada" => yes(checks::confirmed(s(0), Some(&step(1)), window(s(3)).as_ref(), window(s(4)).as_ref())),
+        "chegou" => yes(checks::reached(s(0), Some(&step(1)), window(s(3)).as_ref(), window(s(4)).as_ref())),
+        "escolhendo" => checks::choosing(s(0), Some(&step(1)), window(s(3)).as_ref(), window(s(4)).as_ref()),
+        "qual da lista" => Some(checks::nth(s(0)).to_string()),
+        "valor" => checks::value(s(0), s(1), s(2)),
+        "palavras" => Some(checks::matched(s(0), s(1)).to_string()),
+        "sem aplicar" => checks::pending(s(0), s(1), s(2)),
+        "desmarcada" => checks::unmarked(s(0), s(1)),
+        "mudou" => checks::settled(s(0), s(1), s(2)),
+        // The C# knows more requests by itself, and the cases that depend on that are in course.rs.
+        "desistiu" => yes(course::dropped(s(0), &|_| false)),
         "portas" => Some(checks::doors(&window(s(0)).expect("a window"), &past(s(1))).join(",")).filter(|l| !l.is_empty()),
         "ajuste" => yes(checks::settings(&window(s(0)).expect("a window"), &past(s(1)))),
         "parada" => checks::unmoved(s(0), s(1), s(2), s(3), Some(s(4)).filter(|x| !x.is_empty())),
@@ -213,12 +221,12 @@ fn same(name: &str, all: &str, least: usize) {
 
 #[test]
 fn checks_the_screen_like_the_csharp() {
-    same("conferencias.txt", include_str!("../../casos/conferencias.txt"), 100);
+    same("conferencias.txt", include_str!("../../casos/conferencias.txt"), 230);
 }
 
 #[test]
 fn understands_like_the_csharp() {
-    same("pedidos.txt", include_str!("../../casos/pedidos.txt"), 150);
+    same("pedidos.txt", include_str!("../../casos/pedidos.txt"), 190);
 }
 
 #[test]

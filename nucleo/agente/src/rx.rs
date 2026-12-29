@@ -96,6 +96,7 @@ mod tests {
         let all = [
             include_str!("checks.rs"),
             include_str!("clock.rs"),
+            include_str!("course.rs"),
             include_str!("lists.rs"),
             include_str!("money.rs"),
             include_str!("recall.rs"),

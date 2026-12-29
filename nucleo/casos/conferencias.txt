@@ -174,3 +174,96 @@ nada	contrária	silencia esse grupo	Janela: a.exe - Grupo\n1 opção Silenciar g
 nada	contrária	tira a foto do grupo	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [ligado]\n3 botão Fechar
 nada	contrária	abre os avisos	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [ligado]\n3 botão Fechar
 nada	contrária	desliga o som e fecha	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [ligado]\n3 botão Fechar
+“Barra lateral” ainda está do lado contrário ao pedido	contrária	oculta a barra lateral desse editor	Janela: a.exe - Editor\n1 opção Barra lateral [marcada]\n2 opção Barra de status [marcada]
+nada	contrária	oculta a barra lateral desse editor	Janela: a.exe - Editor\n1 opção Barra lateral [desmarcada]\n2 opção Barra de status [marcada]
+nada	contrária	mostra a barra lateral	Janela: a.exe - Editor\n1 opção Barra lateral [marcada]\n2 opção Barra de status [marcada]
+“Barra lateral” ainda está do lado contrário ao pedido	contrária	mostra a barra lateral	Janela: a.exe - Editor\n1 opção Barra lateral [desmarcada]\n2 opção Barra de status [marcada]
+“Barra lateral” ainda está do lado contrário ao pedido	contrária	por favor, exibe a barra lateral	Janela: a.exe - Editor\n1 opção Barra lateral [desmarcada]\n2 opção Barra de status [marcada]
+“Barra lateral” ainda está do lado contrário ao pedido	contrária	esconde a barra lateral	Janela: a.exe - Editor\n1 opção Barra lateral [marcada]\n2 opção Barra de status [marcada]
+nada	contrária	mostra quanto mede a barra lateral	Janela: a.exe - Editor\n1 opção Barra lateral [desmarcada]\n2 opção Barra de status [marcada]
+nada	contrária	agora me mostra a barra lateral	Janela: a.exe - Editor\n1 opção Barra lateral [desmarcada]\n2 opção Barra de status [marcada]
+# qual da lista a pessoa contou; 0 é quando não contou
+2	qual da lista	toca a segunda música dessa lista
+1	qual da lista	abre o primeiro resultado
+0	qual da lista	remarca a consulta pra segunda às 14h
+0	qual da lista	abre a segunda feira dessa agenda
+0	qual da lista	toca essa lista
+3	qual da lista	open the third result
+5	qual da lista	abre o quinto vídeo da lista
+4	qual da lista	por favor abre a quarta foto daqui dessa pasta
+0	qual da lista	toca a segunda música
+0	qual da lista	abre a quarta feira dessa agenda
+# o que a pessoa contou foi aberto da lista, e a janela agora tem o nome dele
+sim	chegou	toca a segunda música dessa lista	clicar	Farol, Banda do Cais	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório	Farol - Banda do Cais|item:Vento Sul, Clara|botão:Pausar
+sim	chegou	toca a segunda música dessa lista	duplo	Farol, Banda do Cais	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório	Farol - Banda do Cais|item:Vento Sul, Clara|botão:Pausar
+não	chegou	toca a primeira música dessa lista	clicar	Farol, Banda do Cais	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório	Farol - Banda do Cais|item:Vento Sul, Clara|botão:Pausar
+não	chegou	toca a segunda música dessa lista	clicar	Aleatório	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório	Farol - Banda do Cais|item:Vento Sul, Clara|botão:Pausar
+não	chegou	toca a segunda música dessa lista	tecla	enter	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório	Farol - Banda do Cais|item:Vento Sul, Clara|botão:Pausar
+não	chegou	toca a segunda música dessa lista	clicar	Farol, Banda do Cais	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório
+não	chegou	toca a segunda música dessa lista	clicar	Farol, Banda do Cais	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório	
+não	chegou	toca a segunda música dessa lista	clicar	Farol, Banda do Cais		Farol - Banda do Cais|item:Vento Sul, Clara|botão:Pausar
+não	chegou	toca a segunda música dessa lista e aumenta o volume	clicar	Farol, Banda do Cais	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório	Farol - Banda do Cais|item:Vento Sul, Clara|botão:Pausar
+não	chegou	apaga a segunda música dessa lista	clicar	Farol, Banda do Cais	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório	Farol - Banda do Cais|item:Vento Sul, Clara|botão:Pausar
+não	chegou	toca a segunda música dessa lista	clicar	Farol, Banda do Cais	Farol|item:Vento Sul, Clara|item:Farol, Banda do Cais	Farol - Banda do Cais|item:Vento Sul, Clara|botão:Pausar
+não	chegou	toca a terceira música dessa lista	clicar	Farol, Banda do Cais	Estrada|item:Vento Sul, Clara|item:Farol, Banda do Cais|botão:Aleatório	Farol - Banda do Cais|item:Vento Sul, Clara|botão:Pausar
+sim	chegou	por favor, abre o primeiro resultado	clicar	Guia de trilhas	Busca|item:Guia de trilhas|item:Mapa	Guia de trilhas
+# o clique só abriu a lista de opções: ver a opção não é ter escolhido
+isso só abriu as opções de “Cortina, fechada”: falta escolher a que foi pedida	escolhendo	deixa a cortina aberta	clicar	Cortina, fechada	Quarto|item:Cortina, fechada|item:Luz, 40%	Cortina|opção:Aberta|opção:Meio aberta|botão:Voltar
+isso só abriu as opções de “Luz, 40%”: falta escolher a que foi pedida	escolhendo	bota a luz do quarto em 80%	clicar	Luz, 40%	Quarto|item:Cortina, fechada|item:Luz, 40%	Quarto|item:20%|item:40%|item:80%
+nada	escolhendo	bota a luz do quarto em 80%	clicar	Luz, 40%	Quarto|item:Cortina, fechada|item:Luz, 40%	Luz|item:Cor|item:Horário
+nada	escolhendo	abre as opções da cortina	clicar	Cortina, fechada	Quarto|item:Cortina, fechada|item:Luz, 40%	Cortina|opção:Aberta|opção:Meio aberta|botão:Voltar
+nada	escolhendo	a cortina está aberta?	clicar	Cortina, fechada	Quarto|item:Cortina, fechada|item:Luz, 40%	Cortina|opção:Aberta|opção:Meio aberta|botão:Voltar
+nada	escolhendo	deixa a cortina aberta	clicar	Aberta	Cortina|opção:Aberta|opção:Meio aberta|botão:Voltar	Cortina|opção:Aberta|opção:Meio aberta|botão:Voltar
+nada	escolhendo	deixa a cortina aberta	tecla	enter	Quarto|item:Cortina, fechada|item:Luz, 40%	Cortina|opção:Aberta|opção:Meio aberta|botão:Voltar
+nada	escolhendo	deixa a cortina aberta	clicar	Cortina, fechada	Quarto|item:Cortina, fechada|item:Luz, 40%	
+nada	escolhendo	deixa a cortina aberta	clicar	Cortina, fechada	Quarto|item:Cortina, fechada|item:Luz, 40%	Cortina|opção:Aberta
+nada	escolhendo	deixa a cortina aberta	clicar	Cortina, fechada	Quarto|item:Cortina, fechada|item:Luz, 40%	Quarto|item:Cortina, fechada|opção:Aberta|opção:Meio aberta
+isso só abriu as opções de “Cortina, fechada”: falta escolher a que foi pedida	escolhendo	deixa a cortina aberta	clicar	Cortina, fechada	Quarto|item:Cortina, fechada|item:Luz, 40%	Cortina|texto:Cortina, fechada|opção:Aberta|opção:Meio aberta
+nada	escolhendo	deixa a cortina aberta	clicar	Salvar cortina	Quarto|botão:Salvar cortina	Cortina|opção:Aberta|opção:Meio aberta|botão:Voltar
+# o valor pedido tem um botão com esse nome, e ninguém clicou nele
+14h	valor	remarca pra quarta às 14h	clicar 2 "Quarta"	Janela: a.exe - Quarta\n1 botão 09h\n2 botão 14h\n3 botão Voltar
+nada	valor	remarca pra quarta às 14h	clicar 2 "14h"	Janela: a.exe - Quarta\n1 botão 09h\n2 botão 14h\n3 botão Voltar
+14h	valor	remarca pra quarta às 14h	clicar 2 "14h" -> falhou	Janela: a.exe - Quarta\n1 botão 09h\n2 botão 14h\n3 botão Voltar
+nada	valor	remarca pra quarta às 10h		Janela: a.exe - Quarta\n1 botão 09h\n2 botão 14h\n3 botão Voltar
+nada	valor	o que tem às 14h?		Janela: a.exe - Quarta\n1 botão 09h\n2 botão 14h\n3 botão Voltar
+nada	valor	remarca pra quarta às 114h		Janela: a.exe - Quarta\n1 botão 09h\n2 botão 14h\n3 botão Voltar
+20%	valor	bota a luz em 20%		1 item 120%\n2 item 20%
+nada	valor	bota a luz em 20		1 item 20\n2 item 200
+nada	valor	bota a luz em 20%		1 item 20% [selecionado]\n2 texto 20%
+# quantas palavras do nome estão no pedido; 0 se faltar uma
+3	palavras	Ler mais tarde	guarda esse texto pra ler mais tarde
+0	palavras	Ler mais cedo	guarda esse texto pra ler mais tarde
+2	palavras	Notificações do grupo	liga a notificação do grupo
+1	palavras	Em casa	entrega em casa
+0	palavras	da de do	qualquer coisa
+0	palavras		qualquer coisa
+2	palavras	Dinheiro na hora	paga em dinheiro na hora
+# a opção foi marcada, e falta o botão que faz valer
+Ver 12 resultados	sem aplicar	mostra só o que está com desconto	clicar 1 "Com desconto"	Janela: a.exe - Filtros\n1 opção Com desconto [marcada]\n2 opção Entrega rápida [desmarcada]\n3 botão Ver 12 resultados
+nada	sem aplicar	mostra só o que está com desconto	clicar 1 "Com desconto"\nclicar 3 "Ver 12 resultados"	Janela: a.exe - Filtros\n1 opção Com desconto [marcada]\n2 opção Entrega rápida [desmarcada]\n3 botão Ver 12 resultados
+nada	sem aplicar	marca com desconto sem aplicar	clicar 1 "Com desconto"	Janela: a.exe - Filtros\n1 opção Com desconto [marcada]\n2 opção Entrega rápida [desmarcada]\n3 botão Ver 12 resultados
+nada	sem aplicar	mostra só o que está com desconto		Janela: a.exe - Filtros\n1 opção Com desconto [marcada]\n2 opção Entrega rápida [desmarcada]\n3 botão Ver 12 resultados
+nada	sem aplicar	mostra só o que está com desconto	clicar 2 "Entrega rápida"	Janela: a.exe - Filtros\n1 opção Com desconto [marcada]\n2 opção Entrega rápida [desmarcada]\n3 botão Ver 12 resultados
+nada	sem aplicar	mostra só o que está com desconto	clicar 1 "Com desconto" -> falhou	Janela: a.exe - Filtros\n1 opção Com desconto [marcada]\n2 opção Entrega rápida [desmarcada]\n3 botão Ver 12 resultados
+Ver 12 resultados	sem aplicar	mostra só o que está com desconto	clicar 1 "Com desconto"\nclicar 3 "Ver 12 resultados" -> não fiz	Janela: a.exe - Filtros\n1 opção Com desconto [marcada]\n2 opção Entrega rápida [desmarcada]\n3 botão Ver 12 resultados
+Aplicar filtros	sem aplicar	mostra só o que está com desconto	clicar 1 "Com desconto"	1 caixa Com desconto [marcada]\n2 botão Aplicar filtros
+nada	sem aplicar	mostra só o que está com desconto	clicar 1 "Com desconto"	1 caixa Com desconto [marcada]\n2 botão Aplicar filtros [desligado]
+nada	sem aplicar	mostra só o que está com desconto	clicar 1 "Com desconto"	1 caixa Com desconto [marcada]\n2 botão Voltar
+# a opção com as palavras do pedido está desmarcada
+Ler mais tarde	desmarcada	guarda esse texto pra ler mais tarde	Janela: a.exe - Guardar em\n1 opção Ler mais tarde [desmarcada]\n2 opção Viagem [desmarcada]
+nada	desmarcada	guarda esse texto pra ler mais tarde	Janela: a.exe - Guardar em\n1 opção Ler mais tarde [marcada]\n2 opção Viagem [desmarcada]
+nada	desmarcada	tira esse texto de ler mais tarde	Janela: a.exe - Guardar em\n1 opção Ler mais tarde [desmarcada]\n2 opção Viagem [desmarcada]
+nada	desmarcada	guarda esse texto	Janela: a.exe - Guardar em\n1 opção Ler mais tarde [desmarcada]\n2 opção Viagem [desmarcada]
+nada	desmarcada	guarda na viagem	Janela: a.exe - Guardar em\n1 opção Ler mais tarde [desmarcada]\n2 opção Viagem [desmarcada]
+Ler mais tarde	desmarcada	save it to ler mais tarde	Janela: a.exe - Guardar em\n1 caixa Ler mais tarde [desmarcada]\n2 opção Viagem [desmarcada]
+nada	desmarcada	don't save to ler mais tarde	Janela: a.exe - Guardar em\n1 opção Ler mais tarde [desmarcada]\n2 opção Viagem [desmarcada]
+# a linha que mudou para o que foi pedido é a prova
+Pagamento, dinheiro na hora	mudou	muda pra pagar em dinheiro na hora	Janela: a.exe - Conta\n1 item Pagamento, cartão\n2 item Total, 89,00	Janela: a.exe - Conta\n1 item Pagamento, dinheiro na hora\n2 item Total, 89,00
+nada	mudou	muda pra pagar em dinheiro na hora	Janela: a.exe - Conta\n1 item Pagamento, dinheiro na hora\n2 item Total, 89,00	Janela: a.exe - Conta\n1 item Pagamento, dinheiro na hora\n2 item Total, 89,00
+nada	mudou	muda o endereço	Janela: a.exe - Conta\n1 item Pagamento, cartão\n2 item Total, 89,00	Janela: a.exe - Conta\n1 item Pagamento, dinheiro na hora\n2 item Total, 89,00
+nada	mudou	muda pra pagar em dinheiro na hora	Janela: a.exe - Conta\n1 item Pagamento, cartão\n2 item Total, 89,00	Janela: a.exe - Conta\n1 item Pagamento, cartão\n2 item Total, 89,00
+nada	mudou	muda pra pagar em dinheiro na hora		Janela: a.exe - Conta\n1 item Pagamento, dinheiro na hora\n2 item Total, 89,00
+nada	mudou	não muda pra pagar em dinheiro na hora	Janela: a.exe - Conta\n1 item Pagamento, cartão\n2 item Total, 89,00	Janela: a.exe - Conta\n1 item Pagamento, dinheiro na hora\n2 item Total, 89,00
+nada	mudou	muda pra pagar em dinheiro na hora e fecha	Janela: a.exe - Conta\n1 item Pagamento, cartão\n2 item Total, 89,00	Janela: a.exe - Conta\n1 item Pagamento, dinheiro na hora\n2 item Total, 89,00
+Entrega, na loja	mudou	muda a entrega pra loja	4 botão Entrega: em casa	2 lista Entrega = na loja
+nada	mudou	muda a entrega pra loja	4 botão Retirada: em casa	2 lista Entrega = na loja

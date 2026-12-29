@@ -1,0 +1,127 @@
+//! A screen that does not exist, with the rules of a real one: a place of an old look is refused, what is off does not answer,
+//! a password cannot be read, and a key that nobody let go stays down. It is told beforehand what each action changes.
+use crate::hands::{Click, Look, Lost, Place, Screen};
+use boxbox_guarda::guard::{Sight, Spot};
+
+/// What happens when something is done.
+#[derive(Debug, Clone)]
+struct Rule {
+    window: usize,
+    /// "clicar Salvar", "tecla ctrl+s".
+    when: String,
+    then: Sight,
+    to: usize,
+}
+
+#[derive(Debug, Default)]
+pub struct Fake {
+    windows: Vec<Sight>,
+    now: usize,
+    turn: u64,
+    rules: Vec<Rule>,
+    held: Vec<String>,
+    /// What was really done, in order.
+    pub done: Vec<String>,
+    /// How many more actions work before one is refused by the system.
+    pub breaks_in: Option<usize>,
+}
+
+impl Fake {
+    /// The first window is the one in front.
+    pub fn new(windows: Vec<Sight>) -> Fake {
+        assert!(!windows.is_empty(), "a screen needs a window");
+        Fake { windows, ..Fake::default() }
+    }
+
+    /// In the window `from`, doing `when` brings the window `to` as it is now.
+    pub fn on(mut self, from: usize, when: &str, to: usize) -> Fake {
+        let then = self.windows[to].clone();
+        self.rules.push(Rule { window: from, when: when.to_owned(), then, to });
+        self
+    }
+
+    /// Something else happened on the computer: another window came to the front.
+    pub fn show(&mut self, window: usize) {
+        assert!(window < self.windows.len(), "no such window");
+        self.now = window;
+        self.turn += 1;
+    }
+
+    /// The keys that are down.
+    pub fn held(&self) -> &[String] {
+        &self.held
+    }
+
+    fn fresh(&mut self, turn: u64) -> Result<(), Lost> {
+        if turn != self.turn {
+            return Err(Lost::Changed);
+        }
+        match &mut self.breaks_in {
+            Some(0) => return Err(Lost::Broken("o sistema recusou".to_owned())),
+            Some(n) => *n -= 1,
+            None => {}
+        }
+        Ok(())
+    }
+
+    fn at(&mut self, at: Place) -> Result<&mut Spot, Lost> {
+        self.fresh(at.turn)?;
+        let spot = self.windows[self.now].spots.get_mut(at.index);
+        spot.filter(|s| !s.off).ok_or_else(|| Lost::Broken("isso não responde".to_owned()))
+    }
+
+    fn did(&mut self, what: String) {
+        if let Some(rule) = self.rules.iter().find(|r| r.window == self.now && r.when == what) {
+            (self.now, self.turn) = (rule.to, self.turn + 1);
+            self.windows[rule.to] = rule.then.clone();
+        }
+        self.done.push(what);
+    }
+}
+
+impl Screen for Fake {
+    fn look(&mut self) -> Result<Look, Lost> {
+        let mut sight = self.windows[self.now].clone();
+        for s in sight.spots.iter_mut().filter(|s| s.secret) {
+            s.value.clear();
+        }
+        Ok(Look { turn: self.turn, sight })
+    }
+
+    fn click(&mut self, at: Place, how: Click) -> Result<(), Lost> {
+        let verb = match how {
+            Click::Once => "clicar",
+            Click::Twice => "duplo",
+            Click::Right => "direito",
+        };
+        let what = format!("{verb} {}", self.at(at)?.name);
+        self.did(what);
+        Ok(())
+    }
+
+    fn write(&mut self, at: Place, text: &str) -> Result<(), Lost> {
+        let spot = self.at(at)?;
+        if spot.kind != "campo" {
+            return Err(Lost::Broken("isso não é um campo".to_owned()));
+        }
+        text.clone_into(&mut spot.value);
+        let what = format!("escrever {}", spot.name);
+        self.turn += 1;
+        self.did(what);
+        Ok(())
+    }
+
+    fn hold(&mut self, turn: u64, key: &str) -> Result<(), Lost> {
+        self.fresh(turn)?;
+        self.held.push(key.to_owned());
+        Ok(())
+    }
+
+    /// A shortcut counts when it is let go, so that half of one does nothing.
+    fn release(&mut self) {
+        let keys = std::mem::take(&mut self.held);
+        if !keys.is_empty() {
+            self.did(format!("tecla {}", keys.join("+")));
+        }
+    }
+}
