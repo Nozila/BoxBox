@@ -22,7 +22,7 @@ namespace BoxBox
 
         void AgentsBox()
         {
-            StackPanel talks = new StackPanel(), list = new StackPanel(), found = new StackPanel(), sure = new StackPanel(); TextBox cmd = new TextBox(); cmd.Width = 300; cmd.MaxLength = 1000; AutomationProperties.SetName(cmd, Lang.T("Programa do agente"));
+            StackPanel talks = new StackPanel(), list = new StackPanel(), found = new StackPanel(), sure = new StackPanel(); TextBox cmd = new TextBox(); cmd.Width = 210; cmd.MaxLength = 1000; AutomationProperties.SetName(cmd, Lang.T("Programa do agente"));
             Action look = delegate { if (cmd.Text.Trim() == "" || example) return; string bad; agentOffer = Crew.Parse(cmd.Text, out bad); agentNote = bad; if (bad == null) cmd.Text = ""; ShowAssist(); }; Button go = Act(Lang.T("Ver"), look); go.IsEnabled = false; cmd.TextChanged += delegate { go.IsEnabled = cmd.Text.Trim() != ""; }; cmd.KeyDown += delegate(object o, System.Windows.Input.KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; look(); } };
             FrameworkElement begin = BeginForm(), say = SayForm(); assistShow.Add(delegate { Installed_(); TalkRows(talks); AgentRows(list); NearbyRows(found); SureRows(sure); }); TextBlock bad_ = Word(delegate { return agentNote ?? Afloat_.Trouble; }, "Bad"); bad_.Visibility = Visibility.Collapsed;
             Box(Lang.T("Agentes de programação"), bad_, talks, say, list, begin, Live_(Lang.T("Escolher um agente"), delegate { return Lang.T("Um programa que você já instalou e que fala o protocolo ACP. O Box Box não baixa, não instala e não lê a conta dele."); }, Side(Hinted(cmd, "gemini --acp"), go)), sure, found,
