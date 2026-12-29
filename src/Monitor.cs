@@ -392,7 +392,7 @@ namespace BoxBox
         {
             if (plan != null) plan.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
             Ledger.Edit(folder, delegate(Ledger l) { l.Begun(DateTime.Now); }); watcher.Turns.Began = delegate(Warn w, Stats s) { Ledger.Edit(folder, delegate(Ledger l) { l.Begin(w, s.Key ?? s.Game, s.Name ?? s.Game, Watcher.Measure(w.Id, s), DateTime.Now); }); }; watcher.Turns.Ended = delegate(string id, Stats s, int seconds, bool left) { Ledger.Edit(folder, delegate(Ledger l) { l.End(id, s.Key ?? s.Game, Watcher.Measure(id, s), seconds, left, DateTime.Now); }); };
-            Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3, cool = 0; bool warm = false;
+            Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3, cool = 0; bool warm = false; Signs signs = new Signs();
             while (!stopping)
             {
                 try
@@ -402,11 +402,11 @@ namespace BoxBox
                     if (scanIn > 0 && (scanIn -= passed) <= 0) Scan();
                     if (watching || gameId != 0 || warm)
                     {
-                        Stats s = Read(); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Drive(s, front, passed);
+                        Stats s = Read(); signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Drive(s, front, passed);
                         if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); forecast.Add(s, passed); s.Ahead = forecast.Next; Trace(s); s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); } else { recorder.Skip(passed); forecast.Break(); } }
                         s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); watcher.Add(s); if (Testing != null) Testing(config, s, front, passed); if (Report != null && watching) Report(s); if (Glance != null) Glance(config, s);
                     }
-                    else { gpu.Close(); if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
+                    else { signs.See(null, passed, DateTime.Now); gpu.Close(); if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
                     bool hot = thermostat != null && config.Thermostat && (thermostat.Limit > 0 || temperature >= config.Ceiling - 6); cool = hot ? 0 : cool + passed; warm = Stays(warm, hot, cool); // near the limit it would open and close the graphics chip again and again
                 }
                 catch (Exception e) { problem = e.Message; }

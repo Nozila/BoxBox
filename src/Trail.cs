@@ -44,7 +44,7 @@ namespace BoxBox
     /// Something that was on when the graphics chip fell more often than chance would put it there.
     public sealed class Suspect
     {
-        public string Kind, Value; public int With, Falls; public double Share, Hours, Chance; const int After = 90; // seconds: what was just switched off still counts
+        public string Kind, Value, Label; public int With, Falls; public double Share, Hours, Chance; const int After = 90; // seconds: what was just switched off still counts
         public bool Strong { get { return With >= 2 && Chance <= .01; } } public bool Likely { get { return With >= 2 && Chance <= .05; } }
         sealed class Span { public string Kind, Value; public DateTime From, To; } sealed class Turn { public DateTime From, To; public bool Cut; public List<Span> On = new List<Span>(); }
         static List<Turn> Turns(List<string> lines, DateTime last)
@@ -67,24 +67,39 @@ namespace BoxBox
             }
             return l;
         }
+        static readonly string[] Watched = { "acordou", "cpuquente", "placaquente", "memoria", "video", "freio", "modo" }, Playing = { "cpuquente", "placaquente", "memoria", "video", "freio", "qual" };
+        /// Seconds of a sign that were inside a game.
+        static double Shared(Span s, List<Span> l) { double t = 0; foreach (Span g in l) if (g.Kind == "jogo") { DateTime a = s.From > g.From ? s.From : g.From, b = s.To < g.To ? s.To : g.To; if (b > a) t += (b - a).TotalSeconds; } return t; }
         /// Every thing that was ever on, compared with the time it stayed on. Nothing is said before there are three hours and two falls.
-        public static List<Suspect> Find(List<string> lines, DateTime last, List<Failure> failures)
+        public static List<Suspect> Find(List<string> lines, DateTime last, List<Failure> failures, string group = "placa")
         {
             List<Suspect> found = new List<Suspect>(); List<Turn> turns = Turns(lines, last); double all = 0; foreach (Turn t in turns) all += (t.To - t.From).TotalSeconds; List<KeyValuePair<Turn, DateTime>> falls = new List<KeyValuePair<Turn, DateTime>>(); foreach (Failure f in failures)
             {
-                if (!f.Graphics) continue; Turn t = f.Kind == "driver" ? turns.Find(delegate(Turn x) { return x.From <= f.When && x.To >= f.When; }) : turns.FindLast(delegate(Turn x) { return x.To <= f.When; }); if (t == null || f.Kind == "blue" && !t.Cut) continue; DateTime at = f.Kind == "driver" ? f.When : t.To;
+                if (Cross.Of(f) != group) continue; bool ended = f.Kind == "blue" || f.Kind == "black"; /* the computer went down with it: what counts is the end of that time */ Turn t = !ended ? turns.Find(delegate(Turn x) { return x.From <= f.When && x.To >= f.When; }) : turns.FindLast(delegate(Turn x) { return x.To <= f.When; }); if (t == null || ended && !t.Cut) continue; DateTime at = !ended ? f.When : t.To;
                 if (!falls.Exists(delegate(KeyValuePair<Turn, DateTime> x) { return x.Key == t && Math.Abs((x.Value - at).TotalMinutes) < 5; })) falls.Add(new KeyValuePair<Turn, DateTime>(t, at));
             }
-            if (falls.Count < 2 || all < 3 * 3600) return found; Func<Span, string> name = delegate(Span s) { return s.Kind + "\t" + (s.Kind == "jogo" ? "" : s.Value); }; List<string> names = new List<string>(); foreach (Turn t in turns) foreach (Span s in t.On) if (!names.Contains(name(s))) names.Add(name(s));
-            foreach (string n in names)
+            if (falls.Count < 2 || all < 3 * 3600) return found; foreach (Turn t in turns) foreach (Span s in t.On.FindAll(delegate(Span x) { return x.Kind == "jogo"; })) t.On.Add(new Span { Kind = "qual", Value = s.Value, From = s.From, To = s.To });
+            Func<Span, string> name = delegate(Span s) { return s.Kind + "\t" + (s.Kind == "jogo" ? "" : s.Value); }; List<string> names = new List<string>(); foreach (Turn t in turns) foreach (Span s in t.On) if (s.Kind != "vigia" && !names.Contains(name(s))) names.Add(name(s));
+            List<Turn> every = turns; List<KeyValuePair<Turn, DateTime>> total = falls; foreach (string n in names)
             {
-                double on = 0; int with = 0; foreach (Turn t in turns) { DateTime until = DateTime.MinValue; List<Span> l = t.On.FindAll(delegate(Span s) { return name(s) == n; }); l.Sort(delegate(Span a, Span b) { return a.From.CompareTo(b.From); }); foreach (Span s in l) { DateTime a = s.From > until ? s.From : until, b = s.To.AddSeconds(After) < t.To ? s.To.AddSeconds(After) : t.To; if (b > a) on += (b - a).TotalSeconds; if (b > until) until = b; } }
+                string kind = n.Substring(0, n.IndexOf('\t')); bool late = Array.IndexOf(Watched, kind) >= 0, inside = Array.IndexOf(Playing, kind) >= 0; // what older versions did not write down cannot be compared with their time, and heat in a game is compared with other games, not with an idle computer
+                turns = late ? every.FindAll(delegate(Turn t) { return t.On.Exists(delegate(Span s) { return s.Kind == "vigia"; }); }) : every; falls = total.FindAll(delegate(KeyValuePair<Turn, DateTime> f) { return turns.Contains(f.Key) && (!inside || f.Key.On.Exists(delegate(Span s) { return s.Kind == "jogo" && s.From <= f.Value && s.To.AddSeconds(After) >= f.Value; })); });
+                all = 0; foreach (Turn t in turns) if (!inside) all += (t.To - t.From).TotalSeconds; else foreach (Span s in t.On) if (s.Kind == "jogo") all += (s.To - s.From).TotalSeconds; if (falls.Count < 2 || all < 3 * 3600) continue;
+                double on = 0; int with = 0; foreach (Turn t in turns) { DateTime until = DateTime.MinValue; List<Span> l = t.On.FindAll(delegate(Span s) { return name(s) == n; }); l.Sort(delegate(Span a, Span b) { return a.From.CompareTo(b.From); }); foreach (Span s in l) { if (inside && kind != "qual") { on += Shared(s, t.On); continue; } DateTime a = s.From > until ? s.From : until, b = s.To.AddSeconds(After) < t.To ? s.To.AddSeconds(After) : t.To; if (b > a) on += (b - a).TotalSeconds; if (b > until) until = b; } }
                 foreach (KeyValuePair<Turn, DateTime> f in falls) if (f.Key.On.Exists(delegate(Span s) { return name(s) == n && s.From <= f.Value && s.To.AddSeconds(After) >= f.Value; })) with++;
-                string[] p = n.Split('\t'); Suspect x = new Suspect(); x.Kind = p[0]; x.Value = p[1]; x.With = with; x.Falls = falls.Count; x.Share = Math.Min(1, on / all); x.Hours = on / 3600; x.Chance = Diagnosis.AtLeast(with, falls.Count, x.Share); found.Add(x);
+                string[] p = n.Split('\t'); Suspect x = new Suspect(); x.Kind = p[0]; x.Value = p[1]; x.With = with; x.Falls = falls.Count; x.Share = Math.Min(1, on / all); x.Hours = on / 3600; x.Chance = Math.Min(1, Diagnosis.AtLeast(with, falls.Count, x.Share) * names.Count); /* many things were tried, and one of them always looks guilty */ found.Add(x);
             }
             found.Sort(delegate(Suspect a, Suspect b) { return a.Chance.CompareTo(b.Chance); }); return found;
         }
-        public string Title { get { return Kind == "ia" ? Value == "processador" ? Lang.T("A IA local no processador") : Lang.T("A IA local rodando na placa de vídeo") : Kind == "jogo" ? Lang.T("Estar com um jogo aberto") : Kind == "leitura" ? Lang.T("O Box Box lendo a placa de vídeo") : Value == "bateria" ? Lang.T("Estar na bateria") : Lang.T("Estar na tomada"); } }
-        public string Text { get { System.Globalization.CultureInfo br = Lang.Culture; return Lang.T("Estava ligado, ou tinha acabado de desligar, em ") + With + Lang.T(" de ") + Falls + Lang.T(" quedas que consegui acompanhar, e só em ") + Share.ToString(Share < .1 ? "0.0%" : "0%", br) + Lang.T(" do tempo. ") + (Strong ? Lang.T("Por acaso isso quase não acontece: menos de 1 chance em ") + Math.Floor(1 / Math.Max(Chance, 1e-6)).ToString("N0", br) + "." : Lang.T("Ainda pode ser coincidência.")); } }
+        string Sign()
+        {
+            switch (Kind)
+            {
+                case "acordou": return Lang.T("Os 10 minutos depois de acordar da suspensão"); case "cpuquente": return Lang.T("O processador no limite de calor"); case "placaquente": return Lang.T("A placa acima do limite de calor"); case "memoria": return Lang.T("A memória do computador quase cheia"); case "video": return Lang.T("A memória da placa quase cheia"); case "freio": return Lang.T("O freio de calor do processador ligado"); case "qual": return Lang.T("Jogar ") + (Label ?? Value);
+                case "modo": string[] m = { Lang.T("Modo Silencioso"), Lang.T("Modo Economia"), Lang.T("Modo Desempenho"), Lang.T("Modo Entretenimento") }; int i; return int.TryParse(Value, out i) && i >= 0 && i < m.Length ? m[i] : Lang.T("O modo de energia ") + Value;
+            } return null;
+        }
+        public string Title { get { string sign = Sign(); return sign != null ? sign : Kind == "ia" ? Value == "processador" ? Lang.T("A IA local no processador") : Lang.T("A IA local rodando na placa de vídeo") : Kind == "jogo" ? Lang.T("Estar com um jogo aberto") : Kind == "leitura" ? Lang.T("O Box Box lendo a placa de vídeo") : Value == "bateria" ? Lang.T("Estar na bateria") : Lang.T("Estar na tomada"); } }
+        public string Text { get { System.Globalization.CultureInfo br = Lang.Culture; return Lang.T("Estava ligado, ou tinha acabado de desligar, em ") + With + Lang.T(" de ") + Falls + Lang.T(" quedas que consegui acompanhar, e só em ") + Share.ToString(Share < .1 ? "0.0%" : "0%", br) + (Array.IndexOf(Playing, Kind) >= 0 ? Lang.T(" do tempo de jogo. ") : Lang.T(" do tempo. ")) + (Strong ? Lang.T("Por acaso isso quase não acontece: menos de 1 chance em ") + Math.Floor(1 / Math.Max(Chance, 1e-6)).ToString("N0", br) + "." : Lang.T("Ainda pode ser coincidência.")); } }
     }
 }

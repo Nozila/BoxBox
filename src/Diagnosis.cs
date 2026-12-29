@@ -89,16 +89,16 @@ namespace BoxBox
     }
 
     /// Something that may make the falls start or stop.
-    public sealed class Change { public string Time { get; set; } public string Kind { get; set; } public string Value { get; set; } public string Text { get; set; } public DateTime When { get { return Store.Time(Time); } } }
+    public sealed class Change { public string Time { get; set; } public string Kind { get; set; } public string Value { get; set; } public string Text { get; set; } public bool First { get; set; } /* it was already like this when the program arrived: not a change */ public DateTime When { get { return Store.Time(Time); } } }
 
     public static class Changes
     {
         public static List<Change> Load(string file) { try { if (File.Exists(file)) return new JavaScriptSerializer().Deserialize<List<Change>>(File.ReadAllText(file)) ?? new List<Change>(); } catch (Exception) { } return new List<Change>(); }
         /// Records a value only when it differs from the last one. usual is what needs no line the first time.
-        public static bool Note(List<Change> l, string kind, string value, string usual, DateTime when, string text)
+        public static bool Note(List<Change> l, string kind, string value, string usual, DateTime when, string text, bool seen = false)
         {
             if (string.IsNullOrEmpty(value)) return false; Change last = null; foreach (Change c in l) if (c.Kind == kind && (last == null || c.When >= last.When)) last = c; if (value == (last == null ? usual : last.Value)) return false;
-            Change n = new Change(); n.Time = Store.Stamp(when); n.Kind = kind; n.Value = value; n.Text = text; l.Add(n); return true;
+            Change n = new Change(); n.Time = Store.Stamp(when); n.Kind = kind; n.Value = value; n.Text = text; n.First = seen && last == null; l.Add(n); return true;
         }
         static Microsoft.Win32.RegistryKey Open(string path) { using (Microsoft.Win32.RegistryKey b = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64)) return b.OpenSubKey(path); }
         /// "32.0.16.2147" is what people know as 621.47.
@@ -111,11 +111,23 @@ namespace BoxBox
         {
             since = DateTime.MinValue; using (Microsoft.Win32.RegistryKey k = Open(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion")) { if (k == null) return null; object t = k.GetValue("InstallDate"); if (t is int) since = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds((uint)(int)t).ToLocalTime(); return k.GetValue("CurrentBuild") + "." + k.GetValue("UBR"); }
         }
+        /// Every other graphics chip of the computer: the integrated one of a laptop, or an AMD card.
+        static void Others(List<Change> l, DateTime now, ref bool any)
+        {
+            for (int i = 0; i < 10; i++) try { using (Microsoft.Win32.RegistryKey k = Open(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\" + i.ToString("0000"))) { if (k == null) continue; string d = k.GetValue("DriverDesc") as string ?? "", v = k.GetValue("DriverVersion") as string; if (v == null || !d.StartsWith("Intel") && !d.StartsWith("AMD") && !d.StartsWith("Radeon")) continue; string inf = k.GetValue("InfPath") as string; DateTime at = now; bool known = false; if (inf != null) { inf = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "INF", inf); if (File.Exists(inf) && File.GetCreationTime(inf) <= now) { at = File.GetCreationTime(inf); known = true; } } string maker = d.StartsWith("Intel") ? "Intel" : "AMD"; any |= Note(l, "video-" + maker, v, null, at, Lang.T("Driver de vídeo da ") + maker + " " + v, !known); } } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } catch (IOException) { }
+        }
+        /// The BIOS, the memory and the version of each game. The first time is only a photograph.
+        internal static bool Pieces(List<Change> l, string bios, double ram, Dictionary<string, GameInfo> games, DateTime now)
+        {
+            bool any = Note(l, "bios", bios, null, now, "BIOS " + bios, true); if (ram > 0) { string gb = Math.Round(ram).ToString("0"); any |= Note(l, "ram", gb, null, now, gb + Lang.T(" GB de memória"), true); }
+            foreach (KeyValuePair<string, GameInfo> g in games ?? new Dictionary<string, GameInfo>()) if (g.Value != null && !string.IsNullOrEmpty(g.Value.Path)) try { FileInfo f = new FileInfo(g.Value.Path); if (!f.Exists) continue; DateTime at = f.LastWriteTime <= now && (now - f.LastWriteTime).TotalDays < 3 ? f.LastWriteTime : now; any |= Note(l, "versao:" + g.Key, f.Length + "|" + f.LastWriteTimeUtc.ToString("yyyyMMddHHmm"), null, at, Lang.T("atualização de ") + (g.Value.Name ?? g.Key), true); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (NotSupportedException) { } return any;
+        }
+        static string Bios() { using (Microsoft.Win32.RegistryKey k = Open(@"HARDWARE\DESCRIPTION\System\BIOS")) return k == null ? null : k.GetValue("BIOSVersion") as string; }
         public static void Update(string file, Config c, DateTime now)
         {
             List<Change> l = Load(file); bool first = l.Count == 0; DateTime d, w; string driver = Driver(out d), windows = Windows(out w); bool any = Note(l, "driver", driver, null, d > DateTime.MinValue && d <= now ? d : now, Lang.T("Driver da NVIDIA ") + driver);
             any |= Note(l, "motor", Motor.Nvidia ? "nvidia" : "comum", "comum", now, Motor.Nvidia ? Lang.T("Motor da NVIDIA na IA local") : Lang.T("Motor comum na IA local")); any |= Note(l, "windows", windows, null, first && w > DateTime.MinValue ? w : now, "Windows " + windows); int offset = c.GpuTune ? c.GpuOffset : 0;
-            any |= Note(l, "undervolt", offset.ToString(), "0", now, offset == 0 ? Lang.T("Undervolt desligado") : Lang.T("Undervolt em +") + offset + " MHz"); any |= Note(l, "steady", c.Steady ? "1" : "0", "0", now, c.Steady ? Lang.T("Modo estabilidade ligado") : Lang.T("Modo estabilidade desligado")); if (any) Store.Write(file, new JavaScriptSerializer().Serialize(l));
+            any |= Note(l, "undervolt", offset.ToString(), "0", now, offset == 0 ? Lang.T("Undervolt desligado") : Lang.T("Undervolt em +") + offset + " MHz"); any |= Note(l, "steady", c.Steady ? "1" : "0", "0", now, c.Steady ? Lang.T("Modo estabilidade ligado") : Lang.T("Modo estabilidade desligado")); Others(l, now, ref any); any |= Pieces(l, Bios(), Monitor.Ram(), Shelf.Read(Path.Combine(Path.GetDirectoryName(file), "jogos.json")), now); if (any) Store.Write(file, new JavaScriptSerializer().Serialize(l));
         }
     }
 
@@ -129,7 +141,7 @@ namespace BoxBox
     {
         static readonly CultureInfo Br = Lang.Culture;
         public List<Clue> Clues = new List<Clue>(); public List<Period> Periods = new List<Period>(); public double Hours, Need; public int Falls, Episodes;
-        void Say(string sure, string kind, string title, string text) { Clue c = new Clue(); c.Sure = sure; c.Kind = kind; c.Title = title; c.Text = text; Clues.Add(c); }
+        internal void Say(string sure, string kind, string title, string text) { Clue c = new Clue(); c.Sure = sure; c.Kind = kind; c.Title = title; c.Text = text; Clues.Add(c); }
         static string Times(int n, string one, string many) { return n + " " + (n == 1 ? one : many); }
         static string H(double h) { return h < 1 ? Math.Round(h * 60) + " min" : h.ToString(h < 10 ? "0.#" : "0", Br) + " h"; }
         /// " em 12 de dezembro", " entre 12 e 25 de dezembro" or with both months.
@@ -143,7 +155,7 @@ namespace BoxBox
         public static string Compare(double before, int fellBefore, double after, int fellAfter) { int n = fellBefore + fellAfter; if (n == 0 || before <= 0 || after <= 0) return null; double p = after / (before + after); return AtMost(fellAfter, n, p) <= .05 ? "better" : AtLeast(fellAfter, n, p) <= .05 ? "worse" : null; }
         /// Hours without any fall that would make "it stopped" believable.
         public static double Enough(double hours, int episodes) { return episodes <= 0 || hours <= 0 ? 0 : hours * (Math.Pow(20, 1.0 / episodes) - 1); }
-        static List<DateTime> Starts(List<Failure> l) { List<DateTime> s = new List<DateTime>(); DateTime last = DateTime.MinValue; foreach (Failure f in l) { if (last == DateTime.MinValue || (f.When - last).TotalHours >= 2) s.Add(f.When); last = f.When; } return s; }
+        internal static List<DateTime> Starts(List<Failure> l) { List<DateTime> s = new List<DateTime>(); DateTime last = DateTime.MinValue; foreach (Failure f in l) { if (last == DateTime.MinValue || (f.When - last).TotalHours >= 2) s.Add(f.When); last = f.When; } return s; }
         /// Days are whole: the day of a change is shared by its two sides in proportion to the time of the change.
         static double Played(Dictionary<string, Day> days, DateTime from, DateTime to, Func<Day, double> what)
         {
@@ -193,7 +205,7 @@ namespace BoxBox
         }
         void Split(List<Change> changes, Dictionary<string, Day> days, List<DateTime> starts, DateTime now, DateTime begin)
         {
-            List<Change> l = changes.FindAll(delegate(Change c) { return c.When <= now && c.When >= begin; }); l.Sort(delegate(Change a, Change b) { return a.When.CompareTo(b.When); }); for (int i = 0; i < l.Count; )
+            List<Change> l = changes.FindAll(delegate(Change c) { return c.When <= now && c.When >= begin && !c.First && !c.Kind.StartsWith("versao:"); }); l.Sort(delegate(Change a, Change b) { return a.When.CompareTo(b.When); }); for (int i = 0; i < l.Count; )
             {
                 Period p = new Period(); p.From = l[i].When; List<string> t = new List<string>(); DateTime last = p.From; for (; i < l.Count && (l[i].When - p.From).TotalHours < 12; i++) { t.Add(l[i].Text); last = l[i].When; } p.From = last; p.Title = string.Join(Lang.T(" e "), t.ToArray()); Periods.Add(p);
             }
