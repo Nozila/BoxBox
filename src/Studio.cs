@@ -10,7 +10,7 @@ namespace BoxBox
     {
         [ComImport, Guid("2cd2d921-c447-44a7-a13c-4adabfc247e3"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] internal interface IAttr
         {
-            void a0(); void a1(); void a2(); void a3(); [PreserveSig] int GetUINT32(ref Guid k, out int v); [PreserveSig] int GetUINT64(ref Guid k, out long v); void a6(); [PreserveSig] int GetGUID(ref Guid k, out Guid v); void a8(); void a9(); [PreserveSig] int GetAllocatedString(ref Guid k, [MarshalAs(UnmanagedType.LPWStr)] out string s, out int n); void a11(); void a12(); void a13(); void a14(); void a15(); void a16(); void a17();
+            void a0(); void a1(); void a2(); void a3(); [PreserveSig] int GetUINT32(ref Guid k, out int v); [PreserveSig] int GetUINT64(ref Guid k, out long v); void a6(); [PreserveSig] int GetGUID(ref Guid k, out Guid v); void a8(); void a9(); [PreserveSig] int GetAllocatedString(ref Guid k, [MarshalAs(UnmanagedType.LPWStr)] out string s, out int n); void a11(); [PreserveSig] int GetBlob(ref Guid k, [Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 2)] byte[] b, int n, out int had); void a13(); void a14(); void a15(); void a16(); void a17();
             void SetUINT32(ref Guid k, int v); void SetUINT64(ref Guid k, long v); void a20(); void SetGUID(ref Guid k, ref Guid v); void a22(); void SetBlob(ref Guid k, byte[] b, int n); void SetUnknown(ref Guid k, [MarshalAs(UnmanagedType.IUnknown)] object o); void a25(); void a26(); void a27(); void a28(); void CopyAllItems(IAttr to);
         }
         [ComImport, Guid("44ae0fa8-ea31-4109-8d2e-4cae4997c555"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] internal interface IType { }
