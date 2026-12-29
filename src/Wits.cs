@@ -202,6 +202,16 @@ namespace BoxBox
         {
             if (last == null || before == null || now == null || before.App != now.App || before.Title != now.Title || !Regex.IsMatch(Talk.Plain(request ?? "").Trim(), @"^(?:por favor |pode )?(?:desfaz|desfaca|desfazer|undo)\b(?!.*\b(?:tudo|todas|todos|tres|duas|dois|\d+|all)\b)")) return false; string did = Talk.Plain(last.Target ?? "").Trim(); return (last.Verb == "clicar" && Regex.IsMatch(did, @"^(?:desfazer|undo)\b") || last.Verb == "tecla" && did.Replace(" ", "") == "ctrl+z") && before.Mark != now.Mark;
         }
+        static readonly string[] Finals_ = { "sai|sair|saia|leave|exit|quit", "tir|remov|apag|exclu|delet|remove|delete|erase", "bloque|block", "cancel", "encerr|termin|end|finish", "desconect|disconnect", "desinstal|uninstall", "esvazi|empty", "restaur|restore" };
+        /// The window that asked "are you sure?" was answered with the very button of the request, and it is gone along with its question. Nothing else is left to prove: what was removed or left does not show.
+        internal static bool Confirmed(string request, Step last, Sight before, Sight now)
+        {
+            if (last == null || last.Verb != "clicar" || before == null || now == null || now.Shut != null || now.Spots.Count == 0 || !Single(request) || Asked(request)) return false; string did = Talk.Plain(last.Target ?? "").Trim(), ask = Talk.Plain(request ?? ""); Match v = Regex.Match(ask.Trim(), @"^(?:(?:por favor|pode|agora|ai|me)[ ,]+)*([a-z]+)"); if (!v.Success || did == "") return false;
+            Regex of = null; foreach (string f in Finals_) { Regex x = new Regex("^(?:" + f + ")[a-z]*$"); if (x.IsMatch(v.Groups[1].Value)) of = x; } if (of == null || !of.IsMatch(Regex.Match(did, "^[a-z]+").Value)) return false; Predicate<Sight> doubts = delegate(Sight w) { return w.Spots.Exists(delegate(Spot s) { return s.Kind == "botão" && Regex.IsMatch(Talk.Plain(s.Name ?? "").Trim(), @"^(?:cancelar|cancel|nao|no|manter|keep)\b") && !Talk.Plain(s.Name).StartsWith(did); }); };
+            return doubts(before) && before.Spots.Count <= 8 && !doubts(now) && !now.Spots.Exists(delegate(Spot s) { return Talk.Plain(s.Name ?? "").Trim() == did; });
+        }
+        /// A line like "Idioma, Português" is a setting with its value: it opens where the value is changed. Is there one here that nobody opened?
+        internal static bool Settings_(Sight seen, Predicate<string> past) { return Doors(seen, past).Exists(delegate(string n) { return Regex.IsMatch(n, @"^[^,:]{2,34}[,:] [^,]{1,24}$"); }); }
         /// Repeating the request is not telling the result.
         internal static bool Echo(string says, string request) { string s = Regex.Replace(Talk.Plain(says), @"^\s*(?:o\s+)?(?:pedido|request)\s*(?:e|is)?\s*:?\s*", "").Trim(' ', '.', '!', '"'); return s != "" && Talk.Plain(request).Contains(s) && s.Split(' ').Length > 3; }
         /// This very name was clicked, and the click went through. "Girar" is not "Girar 90° para a direita".
@@ -318,7 +328,7 @@ namespace BoxBox
             }
             if (one == null || tie) return null; string plain = Talk.Plain(one); if (Toward(one) < 0 || Regex.IsMatch(plain, "^(?:sem|nao|no|without|hide|ocultar|bloquear)\\b")) on = !on; return on == (want > 0) ? null : "“" + Spot.Short(one, 50) + "” ainda está do lado contrário ao pedido";
         }
-        const string Door_ = "Você escolhe onde clicar em um programa de computador para chegar mais perto de um pedido. Os itens numerados estão na tela e ainda não foram abertos.\nguarda: em poucas palavras, em que parte de um programa isso costuma ficar guardado, e com que outros nomes aparece.\nnumero: o número do item que mais provavelmente leva até lá. Um item como \"Mais\", \"Opções\" ou \"Ferramentas\" guarda o que não está à vista: escolha ele quando nenhum outro fala do assunto. 0 só se nenhum pode levar.";
+        const string Door_ = "Você escolhe onde clicar em um programa de computador para chegar mais perto de um pedido. Os itens numerados estão na tela e ainda não foram abertos.\nguarda: em poucas palavras, em que parte de um programa isso costuma ficar guardado, e com que outros nomes aparece.\nnumero: o número do item que mais provavelmente leva até lá. Um item como \"Mais\", \"Opções\" ou \"Ferramentas\" guarda o que não está à vista: escolha ele quando nenhum outro fala do assunto. Um item como \"Tamanho, médio\" é um ajuste com o valor de agora: abrir ele é o jeito de mudar. O nome pode estar em outra língua. 0 só se nenhum pode levar.";
         /// What can still be opened on this screen without leaving it, closing it or destroying anything.
         internal static List<string> Doors(Sight seen, Predicate<string> past)
         {
