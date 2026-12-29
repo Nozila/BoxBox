@@ -201,6 +201,7 @@ const EN = {
   "dentista segunda às 15h, gastei 40": "dentist Monday at 3pm, spent 40",
   "Notas": "Notes",
   "Memórias": "Memories",
+  "Sessões": "Sessions",
   "prefiro jogar de noite": "I prefer playing at night",
   "lembra que ": "remember that ",
   "Nenhuma memória ainda": "No memories yet",

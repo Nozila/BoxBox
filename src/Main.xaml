@@ -288,7 +288,7 @@
         <DockPanel><Button x:Name="EatersAgain" DockPanel.Dock="Right" Content="Medir de novo" VerticalAlignment="Bottom" Margin="0,0,0,10"/><TextBlock Text="Programas que mais pesam agora" Style="{StaticResource Head}"/></DockPanel>
         <Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="EaterList"/></Border>
         <DockPanel><Button x:Name="DriversAsk" DockPanel.Dock="Right" Content="Procurar mais novos" VerticalAlignment="Bottom" Margin="0,0,0,10"/><TextBlock Text="Drivers das peças" Style="{StaticResource Head}"/></DockPanel>
-        <Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="DriverList"/></Border>
+        <Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="DriveList"/></Border>
         </StackPanel><StackPanel x:Name="MemLearn" Visibility="Collapsed">
         <StackPanel x:Name="LearnArea"><TextBlock Text="Em andamento" Style="{StaticResource Head}" Margin="4,6,0,12"/><Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="LearnList"/></Border></StackPanel>
         <StackPanel x:Name="InsightArea"><TextBlock Text="O que já percebi" Style="{StaticResource Head}"/><Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="InsightList"/></Border></StackPanel>
