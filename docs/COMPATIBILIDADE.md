@@ -26,9 +26,11 @@ A lista fica em `Machine.Tested`, em `src/Engine.cs`, e compara fabricante e mod
 
 ## Linux e macOS
 
-O programa completo é só para Windows. A [versão leve](../leve) conversa, lembra e mede:
+O programa completo é só para Windows. A [versão leve](../leve) conversa, lembra, mede e mexe no computador com o seu sim:
 
 **Conversa:** lembretes com aviso do sistema, timers, listas, notas, contas e perguntas sobre o computador, em português e em inglês. No Linux, o aviso usa o `notify-send`. As perguntas livres precisam do Ollama, do LM Studio ou do llama.cpp abertos no mesmo computador.
+
+**Agente:** arquivos, programas e sites pelos comandos do próprio sistema. Janelas pela acessibilidade: System Events no macOS, com permissão de Acessibilidade e Automação, e AT-SPI no Linux. Programas que não se descrevem ao sistema, como alguns feitos em Electron e muitos jogos, não podem ser lidos. No macOS, o Chrome pode mostrar pouco da página.
 
 **Leituras:**
 
