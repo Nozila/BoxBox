@@ -1,5 +1,6 @@
 //! A picture of a window for an AI that sees: made smaller, written as PNG and as text for the question. Nothing of it goes to
 //! the disk.
+mod png;
 
 /// The longest side of what is sent. The models make it smaller than this anyway.
 pub const SIDE: usize = 1280;
