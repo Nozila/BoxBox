@@ -57,7 +57,7 @@ namespace BoxBox
         static Input Mouse(uint how, int data) { Input i = new Input(); i.MouseFlags = how; i.Data = data; return i; }
         public void Move(Point p) { Input i = Mouse(0xC001, 0); i.X = Hands.Scale(p.X, GetSystemMetrics(76), GetSystemMetrics(78)); i.Y = Hands.Scale(p.Y, GetSystemMetrics(77), GetSystemMetrics(79)); Send(i); }
         public void Slide(int x, int y) { Input i = Mouse(1, 0); i.X = x; i.Y = y; Send(i); } public void Hold(int key, bool down) { Send(Press(key, down)); }
-        public void Button(int which, bool down) { Send(Mouse(which == 0 ? down ? 2u : 4u : which == 1 ? down ? 8u : 16u : down ? 32u : 64u, 0)); }
+        public void Button(int which, bool down) { Send(Mouse(which < 2 ? Fingers.Flag(which == 1, !down, GetSystemMetrics(23) != 0) : down ? 32u : 64u, 0)); }
         public void Wheel(int down, int right) { if (down != 0) Send(Mouse(0x800, -down)); if (right != 0) Send(Mouse(0x1000, right)); }
         static bool Far(int k) { return k >= 33 && k <= 40 || k == 45 || k == 46 || k == 91 || k == 44 || k >= 0xAD && k <= 0xB3; }
         static Input Press(int k, bool down) { Input i = new Input(); i.Kind = 1; i.Key = (ushort)k; i.Scan = (ushort)MapVirtualKey((uint)k, 0); i.KeyFlags = (Far(k) ? 1u : 0) | (down ? 0u : 2u); return i; }

@@ -34,7 +34,20 @@ namespace BoxBox
         /// Yield: waits until the user is not using the mouse or the keyboard, right before they are borrowed. Aside: takes our own bar out of the way of a click.
         internal Action Yield = delegate { }; internal Action<bool> Aside = delegate { };
         /// Everything that is sent carries our mark, which is how the hand of the user is told apart.
-        static bool Send(Input[] l) { for (int i = 0; i < l.Length; i++) if (l[i].Kind == 1) l[i].KeyMark = Takeover.Stamp; else l[i].MouseMark = Takeover.Stamp; return SendInput((uint)l.Length, l, 40) == l.Length; }
+        static uint Post(params Input[] l) { for (int i = 0; i < l.Length; i++) if (l[i].Kind == 1) l[i].KeyMark = Takeover.Stamp; else l[i].MouseMark = Takeover.Stamp; return SendInput((uint)l.Length, l, 40); }
+        /// Nothing goes down without being written down first. Letters sent as letters hold no key.
+        internal static readonly Fingers Down_ = new Fingers(); static bool Send(Input[] l) { return Down_.Send(Array.ConvertAll<Input, int>(l, Code), delegate { return (int)Post(l); }, Lift); }
+        static int Code(Input i) { if (i.Kind == 1) return (i.KeyFlags & 4) != 0 ? 0 : (i.KeyFlags & 2) != 0 ? -i.Key : i.Key; return (i.MouseFlags & 10) != 0 ? Fingers.Mouse | (int)(i.MouseFlags & 10) : (i.MouseFlags & 20) != 0 ? -(Fingers.Mouse | (int)(i.MouseFlags & 20) >> 1) : 0; }
+        static bool Lift(int code) { Input i = new Input(); if (code >= Fingers.Mouse) i.MouseFlags = (uint)(code - Fingers.Mouse) << 1; else { i.Kind = 1; i.Key = (ushort)code; i.KeyFlags = (Far(code) ? 1u : 0) | 2; } return Post(i) == 1; }
+        static bool Far(int k) { return k >= 33 && k <= 46 || k == 91 || k >= 173 && k <= 179; }
+        /// Lets go of what is still down. last: the work is over for good, and nothing else goes down.
+        internal static void Release(bool last) { Down_.Release(last, Lift, delegate { Thread.Sleep(20); }); }
+        /// The same, for what another process of ours left down when it died.
+        internal static void Lift(int[] codes) { for (int i = codes.Length - 1; i >= 0; i--) Lift(codes[i]); }
+        /// The end of something held: what Windows refuses the first time is tried again.
+        static bool Free(Input[] up) { if (Send(up)) return true; Release(false); return Down_.Held.Length == 0; }
+        /// The mouse of a left-handed person: the button that clicks is the right one.
+        static bool Swapped { get { return GetSystemMetrics(23) != 0; } }
         /// Where on the screen a step happens. False for the ones that happen nowhere.
         internal static bool Point(Step s, Spot at, Sight w, out int x, out int y)
         {
@@ -205,7 +218,7 @@ namespace BoxBox
             {
                 foreach (List<Point> k in s.Ink)
                 {
-                    if (Halt()) break; Glide(k[0].X, k[0].Y); Thread.Sleep(25); Input down = new Input(), up = new Input(); down.MouseFlags = 2; up.MouseFlags = 4; if (!Send(new Input[] { down })) return Refused; try { Thread.Sleep(30); foreach (Point p in k) { if (Halt()) break; Glide(p.X, p.Y); Thread.Sleep(1); } Thread.Sleep(look ? 25 : 160); } finally { Send(new Input[] { up }); } Thread.Sleep(20);
+                    if (Halt()) break; Glide(k[0].X, k[0].Y); Thread.Sleep(25); bool other = Swapped; Input down = new Input(), up = new Input(); down.MouseFlags = Fingers.Flag(false, false, other); up.MouseFlags = Fingers.Flag(false, true, other); if (!Send(new Input[] { down })) return Refused; try { Thread.Sleep(30); foreach (Point p in k) { if (Halt()) break; Glide(p.X, p.Y); Thread.Sleep(1); } if (!look && Halt()) Glide(k[0].X, k[0].Y); /* what was taken goes back */ Thread.Sleep(look ? 25 : 160); } finally { Free(new Input[] { up }); } Thread.Sleep(20);
                 }
                 SetCursorPos(was.X, was.Y); if (!look || Halt()) return null; Thread.Sleep(250); using (Bitmap after = Grab(at)) { if (before == null || after == null) return null; double hit, spill; Sketch.Judge(before, after, s.Ink, at.Location, out hit, out spill); return spill > .6 ? Sketch.Flood : hit < .5 ? Sketch.Blank : null; }
             }
@@ -246,7 +259,7 @@ namespace BoxBox
         /// Does one step. When the user is working in another window, it gets their attention back right after.
         public string Act(Step s, Spot at, Sight w)
         {
-            if (pending != null && s.Verb != "abrir" && s.Verb != "janela" && s.Verb != "passar" && s.Verb != "rolar") return Lang.T("A janela do que eu abri ainda não apareceu, então não mexi em outra no lugar dela."); if (w != null && w.Window != IntPtr.Zero && w.Window != target && s.Verb != "abrir" && s.Verb != "janela") { target = w.Window; app = w.App; } IntPtr front = Root(GetForegroundWindow()); int id, own; GetWindowThreadProcessId(front, out id); GetWindowThreadProcessId(target, out own); bool theirs = w != null && target != IntPtr.Zero && front != IntPtr.Zero && id != own && id != mine && s.Verb != "abrir" && s.Verb != "janela"; Before(s, at, w); string r = Do(s, at, w); if (theirs && Root(GetForegroundWindow()) == Root(target)) { Thread.Sleep(60); Front(front); } return r;
+            if (pending != null && s.Verb != "abrir" && s.Verb != "janela" && s.Verb != "passar" && s.Verb != "rolar") return Lang.T("A janela do que eu abri ainda não apareceu, então não mexi em outra no lugar dela."); if (w != null && s.Verb != "abrir" && s.Verb != "janela" && Rank.Above(w.Window)) return Rank.High; if (w != null && w.Window != IntPtr.Zero && w.Window != target && s.Verb != "abrir" && s.Verb != "janela") { target = w.Window; app = w.App; } IntPtr front = Root(GetForegroundWindow()); int id, own; GetWindowThreadProcessId(front, out id); GetWindowThreadProcessId(target, out own); bool theirs = w != null && target != IntPtr.Zero && front != IntPtr.Zero && id != own && id != mine && s.Verb != "abrir" && s.Verb != "janela"; Before(s, at, w); string r = Do(s, at, w); if (theirs && Root(GetForegroundWindow()) == Root(target)) { Thread.Sleep(60); Front(front); } return r;
         }
         // ---- looking from near, before and after
         Bitmap around; Rectangle spot;
@@ -286,15 +299,13 @@ namespace BoxBox
         /// Where a pixel is in the scale of 65536 Windows uses for all the screens together, rounded so that it comes back to the same pixel.
         internal static int Scale(int v, int start, int size) { return (int)Math.Ceiling((v - start) * 65536.0 / Math.Max(1, size)); }
         /// Moves the mouse the way a hand does. With the button held, programs of today only follow this: a cursor merely put in place gave them the start and the end, and a drop came out as one dot (seen in Paint on 2026-12-28).
-        /// Lets go of the button of the mouse, in case it was in the middle of a line.
-        [DllImport("user32")] static extern short GetAsyncKeyState(int key);
-        internal static void Release() { if ((GetAsyncKeyState(1) & 0x8000) == 0) return; Input up = new Input(); up.MouseFlags = 4; Send(new Input[] { up }); }
         static void Glide(int x, int y) { Input i = new Input(); i.MouseFlags = 0xC001; i.X = Scale(x, GetSystemMetrics(76), GetSystemMetrics(78)); i.Y = Scale(y, GetSystemMetrics(77), GetSystemMetrics(79)); if (!Send(new Input[] { i })) SetCursorPos(x, y); }
         static Input Moved() { Input i = new Input(); i.MouseFlags = 1; return i; }
         At hover; bool back; // where the mouse of the user was before something was hovered: it goes back after the next look
         string Drag(Step s, Spot at, Sight w)
         {
-            int x, y, a, b; if (at == null || s.To == null || !Point(s, at, w, out x, out y) || !Point(s, s.To, w, out a, out b)) return Gone; Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); if (!Shows(x, y, w) || !Shows(a, b, w)) return Lang.T("Tem outra janela na frente."); At was; GetCursorPos(out was); Input down = new Input(), up = new Input(); down.MouseFlags = 2; up.MouseFlags = 4; Glide(x, y); Thread.Sleep(30); if (!Send(new Input[] { down })) return Refused; try { Thread.Sleep(90); for (int i = 1; i <= 16; i++) { Glide(x + (a - x) * i / 16, y + (b - y) * i / 16); Thread.Sleep(14); } Thread.Sleep(160); } finally { Send(new Input[] { up }); } Thread.Sleep(60); SetCursorPos(was.X, was.Y); return null;
+            int x, y, a, b; if (at == null || s.To == null || !Point(s, at, w, out x, out y) || !Point(s, s.To, w, out a, out b)) return Gone; Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); if (!Shows(x, y, w) || !Shows(a, b, w)) return Lang.T("Tem outra janela na frente."); At was; GetCursorPos(out was); bool other = Swapped; Input down = new Input(), up = new Input(); down.MouseFlags = Fingers.Flag(false, false, other); up.MouseFlags = Fingers.Flag(false, true, other); Glide(x, y); Thread.Sleep(30); if (!Send(new Input[] { down })) return Refused;
+            Carry.End end = Carry.Go(new Point(x, y), new Point(a, b), delegate(Point p) { Glide(p.X, p.Y); }, Halt, delegate { return Shows(a, b, w); }, delegate { return Shows(x, y, w); }, Thread.Sleep, delegate { Down(new int[] { 27 }); }, delegate { Free(new Input[] { up }); }); Thread.Sleep(60); SetCursorPos(was.X, was.Y); return end == Carry.End.Covered ? Lang.T("Outra janela entrou no caminho, então devolvi ao lugar o que eu estava arrastando.") : null;
         }
         string surf; DateTime surfAt; // the browser that was just opened by its name: the address that comes next goes to it
         string Open(string what)
@@ -343,19 +354,19 @@ namespace BoxBox
         /// Keeps the keys down, repeating the last one like the keyboard does. They go up no matter what: when the time is over, when the user stops it or when another window comes to the front.
         string Hold(int[] keys, int seconds, IntPtr window)
         {
-            Func<int, bool, Input> one = delegate(int k, bool up) { Input i = new Input(); i.Kind = 1; i.Key = (ushort)k; i.KeyFlags = (k >= 33 && k <= 46 || k == 91 || k >= 173 && k <= 179 ? 1u : 0) | (up ? 2u : 0); return i; }; int last = keys[keys.Length - 1]; bool turn = last >= 16 && last <= 18 || last == 91;
+            Func<int, bool, Input> one = delegate(int k, bool up) { Input i = new Input(); i.Kind = 1; i.Key = (ushort)k; i.KeyFlags = (Far(k) ? 1u : 0) | (up ? 2u : 0); return i; }; int last = keys[keys.Length - 1]; bool turn = last >= 16 && last <= 18 || last == 91;
             Input[] down = Array.ConvertAll<int, Input>(keys, delegate(int k) { return one(k, false); }), off = Array.ConvertAll<int, Input>(keys, delegate(int k) { return one(k, true); }); Array.Reverse(off); Stopwatch t = Stopwatch.StartNew();
-            try { if (!Send(down)) return Refused; while (t.ElapsedMilliseconds < seconds * 1000L) { Thread.Sleep(33); if (Halt()) return null; if (Root(GetForegroundWindow()) != Root(window)) return Lang.T("Soltei a tecla porque outra janela veio para a frente."); if (!turn && t.ElapsedMilliseconds > 450) Send(new Input[] { down[down.Length - 1] }); } } finally { Send(off); } return null;
+            try { if (!Send(down)) return Refused; while (t.ElapsedMilliseconds < seconds * 1000L) { Thread.Sleep(33); if (Halt()) return null; if (Root(GetForegroundWindow()) != Root(window)) return Lang.T("Soltei a tecla porque outra janela veio para a frente."); if (!turn && t.ElapsedMilliseconds > 450) Send(new Input[] { down[down.Length - 1] }); } } finally { Free(off); } return null;
         }
         internal static bool Down(int[] keys)
         {
-            Input[] l = new Input[keys.Length * 2]; for (int i = 0; i < keys.Length; i++) { bool far = keys[i] >= 33 && keys[i] <= 46 || keys[i] == 91 || keys[i] >= 173 && keys[i] <= 179; l[i].Kind = l[l.Length - 1 - i].Kind = 1; l[i].Key = l[l.Length - 1 - i].Key = (ushort)keys[i]; l[i].KeyFlags = far ? 1u : 0; l[l.Length - 1 - i].KeyFlags = (far ? 1u : 0) | 2; } return Send(l);
+            Input[] l = new Input[keys.Length * 2]; for (int i = 0; i < keys.Length; i++) { bool far = Far(keys[i]); l[i].Kind = l[l.Length - 1 - i].Kind = 1; l[i].Key = l[l.Length - 1 - i].Key = (ushort)keys[i]; l[i].KeyFlags = far ? 1u : 0; l[l.Length - 1 - i].KeyFlags = (far ? 1u : 0) | 2; } return Send(l);
         }
         /// The letters in pieces: when the user starts typing or another window comes, it waits instead of mixing the two. A new line is Shift+Enter, which does not send a message.
         bool Type(string text)
         {
             Yield(); if (!Front(target)) return false; IntPtr field = Classic(target); if (field != IntPtr.Zero && Insert(field, text)) return true; string was = Focused(); if (!Letters(text, 8, 12)) return false; if (was == null) return true; Thread.Sleep(60); string now = Focused(); if (!Garbled(was, now, text)) return true;
-            for (int i = 0; i < text.Length; i++) { if (!Down(new int[] { 8 })) return false; if (i % 20 == 19) Thread.Sleep(20); } Thread.Sleep(150); if (Focused() != was) return false; if (!Letters(text, 1, 25)) return false; Thread.Sleep(150); return !Garbled(was, Focused(), text);
+            for (int i = 0, all = Fingers.Letters(text); i < all; i++) { if (!Down(new int[] { 8 })) return false; if (i % 20 == 19) Thread.Sleep(20); } Thread.Sleep(150); if (Focused() != was) return false; if (!Letters(text, 1, 25)) return false; Thread.Sleep(150); return !Garbled(was, Focused(), text);
         }
         /// Some programs mix the letters up when they come too fast: the right amount of them arrives, but not the right ones.
         internal static bool Garbled(string was, string now, string text)
@@ -376,12 +387,12 @@ namespace BoxBox
         /// Types where the cursor is, whatever the window. Nothing else is touched.
         internal static bool Put(string text)
         {
-            foreach (string part in Regex.Split((text ?? "").Replace("\r", ""), "(\n)")) { if (part == "") continue; if (part == "\n") { if (!Down(new int[] { 16, 13 })) return false; continue; } for (int from = 0; from < part.Length; from += 8) { string p = part.Substring(from, Math.Min(8, part.Length - from)); Input[] l = new Input[p.Length * 2]; for (int i = 0; i < p.Length; i++) { l[2 * i].Kind = l[2 * i + 1].Kind = 1; l[2 * i].Scan = l[2 * i + 1].Scan = p[i]; l[2 * i].KeyFlags = 4; l[2 * i + 1].KeyFlags = 6; } if (!Send(l)) return false; Thread.Sleep(12); } } return true;
+            if (Rank.Above(Root(GetForegroundWindow()))) return false; foreach (string part in Regex.Split((text ?? "").Replace("\r", ""), "(\n)")) { if (part == "") continue; if (part == "\n") { if (!Down(new int[] { 16, 13 })) return false; continue; } foreach (string p in Fingers.Pieces(part, 8)) { Input[] l = new Input[p.Length * 2]; for (int i = 0; i < p.Length; i++) { l[2 * i].Kind = l[2 * i + 1].Kind = 1; l[2 * i].Scan = l[2 * i + 1].Scan = p[i]; l[2 * i].KeyFlags = 4; l[2 * i + 1].KeyFlags = 6; } if (!Send(l)) return false; Thread.Sleep(12); } } return true;
         }
         internal static void Rub(int n) { for (int i = 0; i < n && i < 600; i++) { if (!Down(new int[] { 8 })) return; if (i % 20 == 19) Thread.Sleep(15); } }
         bool Letters(string text, int many, int rest)
         {
-            foreach (string part in Regex.Split(text.Replace("\r", ""), "(\n)")) { if (part == "") continue; if (part == "\n") { if (!Down(new int[] { 16, 13 })) return false; continue; } for (int from = 0; from < part.Length; from += many) { if (Halt()) return false; Yield(); if (!Front(target)) return false; string p = part.Substring(from, Math.Min(many, part.Length - from)); Input[] l = new Input[p.Length * 2]; for (int i = 0; i < p.Length; i++) { l[2 * i].Kind = l[2 * i + 1].Kind = 1; l[2 * i].Scan = l[2 * i + 1].Scan = p[i]; l[2 * i].KeyFlags = 4; l[2 * i + 1].KeyFlags = 6; } if (!Send(l)) return false; Thread.Sleep(rest); } } return true;
+            foreach (string part in Regex.Split(text.Replace("\r", ""), "(\n)")) { if (part == "") continue; if (part == "\n") { if (!Down(new int[] { 16, 13 })) return false; continue; } foreach (string p in Fingers.Pieces(part, many)) { if (Halt()) return false; Yield(); if (!Front(target)) return false; Input[] l = new Input[p.Length * 2]; for (int i = 0; i < p.Length; i++) { l[2 * i].Kind = l[2 * i + 1].Kind = 1; l[2 * i].Scan = l[2 * i + 1].Scan = p[i]; l[2 * i].KeyFlags = 4; l[2 * i + 1].KeyFlags = 6; } if (!Send(l)) return false; Thread.Sleep(rest); } } return true;
         }
         /// The button, link or choice that Enter or Space would press now. null when what has the focus is not one.
         internal Spot Pressed() { return Try<Spot>(delegate { Begin(); IUIAutomationElement e = ui.GetFocusedElementBuildCache(ask); if (e == null) return null; int k = e.CachedControlType; return k == 50000 || k == 50005 || k == 50011 || k == 50031 || k == 50007 ? Read(e) : null; }, 600); }
@@ -394,7 +405,7 @@ namespace BoxBox
         int holding; // a key that stays down during the click
         string Tap(IntPtr window, int x, int y, int times, bool right)
         {
-            Yield(); if (!Front(window)) return Lang.T("Não consegui trazer a janela para a frente."); At p = new At(); p.X = x; p.Y = y; int id, own; GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); GetWindowThreadProcessId(window, out own); bool ours = id != own && (id == mine || Name(id) == "BoxBox"); List<KeyValuePair<IntPtr, int>> parted = null; if (ours) { Aside(true); parted = Part(window, x, y); GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); } try { if (id != own) return Lang.T("Tem outra janela na frente desse ponto."); At was; GetCursorPos(out was); SetCursorPos(x, y); Thread.Sleep(12); Input[] l = new Input[times * 2]; for (int i = 0; i < times; i++) { l[2 * i].MouseFlags = right ? 8u : 2u; l[2 * i + 1].MouseFlags = right ? 16u : 4u; } bool ok; if (holding == 0) ok = Send(l); else { Input[] key = new Input[1], free = new Input[1]; key[0].Kind = free[0].Kind = 1; key[0].Key = free[0].Key = (ushort)holding; free[0].KeyFlags = 2; ok = Send(key); try { Thread.Sleep(20); ok &= Send(l); Thread.Sleep(20); } finally { ok &= Send(free); } } Thread.Sleep(right ? 120 : 25); SetCursorPos(was.X, was.Y); return ok ? null : Refused; } finally { if (parted != null) Close_(parted); if (ours) Aside(false); }
+            Yield(); if (!Front(window)) return Lang.T("Não consegui trazer a janela para a frente."); At p = new At(); p.X = x; p.Y = y; int id, own; GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); GetWindowThreadProcessId(window, out own); bool ours = id != own && (id == mine || Name(id) == "BoxBox"); List<KeyValuePair<IntPtr, int>> parted = null; if (ours) { Aside(true); parted = Part(window, x, y); GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); } try { if (id != own) return Lang.T("Tem outra janela na frente desse ponto."); At was; GetCursorPos(out was); SetCursorPos(x, y); Thread.Sleep(12); bool other = Swapped; Input[] l = new Input[times * 2]; for (int i = 0; i < times; i++) { l[2 * i].MouseFlags = Fingers.Flag(right, false, other); l[2 * i + 1].MouseFlags = Fingers.Flag(right, true, other); } bool ok; if (holding == 0) ok = Send(l); else { Input[] key = new Input[1], free = new Input[1]; key[0].Kind = free[0].Kind = 1; key[0].Key = free[0].Key = (ushort)holding; free[0].KeyFlags = 2; ok = Send(key); try { Thread.Sleep(20); ok &= Send(l); Thread.Sleep(20); } finally { ok &= Free(free); } } Thread.Sleep(right ? 120 : 25); SetCursorPos(was.X, was.Y); return ok ? null : Refused; } finally { if (parted != null) Close_(parted); if (ours) Aside(false); }
         }
         [DllImport("user32", EntryPoint = "SetWindowPos")] static extern bool Put_(IntPtr h, IntPtr after, int x, int y, int w, int t, uint how); [DllImport("user32", EntryPoint = "SetWindowLong")] static extern int Style_(IntPtr h, int i, int v);
         /// Our own windows never stand between it and the program it is working on: the bar, the overlay and the strip let the mouse through for a moment, and the big window goes behind. Gives back what has to be undone.
