@@ -212,6 +212,21 @@ fn drags_from_one_place_to_another() {
     assert_eq!(drags, 1);
 }
 
+/// The same, only by the points of the picture.
+#[test]
+#[ignore = "needs a virtual display"]
+fn holds_the_button_from_one_point_to_another() {
+    let window = Window::like("Mesa do Leo", "aberto");
+    let mut screen = reader();
+    let seen = look(&mut screen, "Mesa do Leo");
+    let middle = |name: &str| seen.sight.spots.iter().find(|s| s.name == name).and_then(|s| s.place.middle()).expect("its place");
+    let line = boxbox_agente::carry::even(&[middle("Bilhete"), middle("Caixa")], 9);
+    assert_eq!(screen.stroke(seen.turn, &line), Ok(()));
+    window.says("bilhete saiu");
+    window.says("caixa recebeu bilhete");
+    window.says("arrasto acabou");
+}
+
 /// The colors of one of our own pictures.
 fn points(png: &[u8]) -> (usize, usize, Vec<[u8; 3]>) {
     let p = Picture::read(png).expect("a picture");
@@ -232,6 +247,9 @@ fn pictures_the_window_and_nothing_private() {
     println!("a imagem tem {wide} por {high}");
     let red = all.iter().filter(|p| **p == [255, 0, 0]).count();
     assert!(wide >= 200 && high >= 200 && red >= 200 * 50 && red < all.len(), "{wide} {high} {red}");
+    let near = screen.close(seen.turn, &boxbox_agente::near::TILES).expect("the pieces");
+    let larger = near.pngs.iter().flatten().map(|p| points(p).0).max();
+    assert!(near.area == Some(area) && near.pngs.len() == 4 && larger.is_some_and(|w| w > wide / 2), "{larger:?}");
     // The turn is still the same one: nothing changed.
     assert_eq!(screen.click(at(&seen, "Copiar"), Click::Once), Ok(()));
 

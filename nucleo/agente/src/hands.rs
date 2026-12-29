@@ -1,5 +1,6 @@
 //! What the agent needs from a screen, and one step carried out on it. Each system has its own screen behind [`Screen`], and
 //! the tests have the one of [`crate::fake`]. The same tests are for all of them.
+use crate::carry::even;
 use crate::runner::alike;
 use crate::rx::{group, rx};
 use crate::sight::{self, get, number, numbered, windows};
@@ -48,6 +49,14 @@ pub struct Shot {
     pub area: Option<Area>,
 }
 
+/// Enlarged pieces of one picture of the window, in the order they were asked for, and what the whole picture covers. None for a
+/// piece that is too small to show anything.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pieces {
+    pub pngs: Vec<Option<Vec<u8>>>,
+    pub area: Option<Area>,
+}
+
 /// See, read, click, write and let go. A look brings what is read: the names, the values, what is off, what has the focus and
 /// the windows beside. What a system still does not know how to do is left out, and answers [`Lost::Unable`].
 pub trait Screen {
@@ -78,6 +87,15 @@ pub trait Screen {
     }
     /// The picture of the window of this look. Whoever implements it lets the rules decide before there is a picture.
     fn shot(&mut self, _turn: u64) -> Result<Shot, Lost> {
+        Err(Lost::Unable)
+    }
+    /// The same picture from near: only these pieces of it, in thousandths, with all the detail that the screen has.
+    fn close(&mut self, _turn: u64, _tiles: &[Area]) -> Result<Pieces, Lost> {
+        Err(Lost::Unable)
+    }
+    /// Holds the button of the mouse at the first point, goes through all of them and lets go at the last one. Whoever implements it
+    /// makes sure that both ends still belong to the window of this look.
+    fn stroke(&mut self, _turn: u64, _line: &[(i32, i32)]) -> Result<(), Lost> {
         Err(Lost::Unable)
     }
     /// Clicks on a point of the screen inside the window of this look, for what only shows in the picture. Whoever implements it
@@ -159,15 +177,46 @@ pub fn aim(sight: &Sight, line: &Line) -> Option<usize> {
     sight::find(sight, &line.target, &line.verb).and_then(|s| number(sight, s)).map(|id| id - 1)
 }
 
+fn framed(sight: &Sight) -> Option<Area> {
+    sight.frame.filter(|f| f.w > 0 && f.h > 0)
+}
+
+/// From thousandths of the picture to the screen, never past its last point.
+fn on_screen(n: i64, from: i32, size: i32) -> Option<i32> {
+    i32::try_from(i64::from(from) + (n * i64::from(size) / 1000).min(i64::from(size) - 1)).ok()
+}
+
+/// Where a stroke of the picture goes on the screen, in points that are near each other. None when it is not known what the picture
+/// covers.
+pub(crate) fn drawn(sight: &Sight, line: &Line) -> Option<Vec<(i32, i32)>> {
+    let f = framed(sight).filter(|_| line.verb == "tracar")?;
+    let n: Vec<i64> = line.target.split(' ').map(|n| n.parse().ok()).collect::<Option<_>>()?;
+    let point = |p: &[i64; 2]| Some((on_screen(p[0].min(1000), f.x, f.w)?, on_screen(p[1].min(1000), f.y, f.h)?));
+    let all: Vec<(i32, i32)> = n.as_chunks::<2>().0.iter().map(point).collect::<Option<_>>()?;
+    (all.len() > 1).then(|| even(&all, 9))
+}
+
+/// What is under a point of the picture, or under the two ends of a stroke. Nothing for any other step.
+pub(crate) fn touched<'a>(sight: &'a Sight, line: &Line) -> Vec<Option<&'a Spot>> {
+    if let Some((point, _)) = spotted(sight, line) {
+        return vec![there(sight, point)];
+    }
+    let way = drawn(sight, line).unwrap_or_default();
+    [way.first(), way.last()].into_iter().flatten().map(|p| there(sight, *p)).collect()
+}
+
+/// Something of the window that can be pressed did not say where it is, so it may be anywhere.
+fn astray(sight: &Sight) -> bool {
+    let lost = |s: &Spot| s.place.w <= 0 && !s.off && !matches!(s.kind.as_str(), "texto" | "escrito" | "campo" | "imagem");
+    sight.spots.iter().chain(&sight.rest).any(lost)
+}
+
 /// Where a point of the picture, "duplo 800 900" in thousandths of it, is on the screen, and which click it is. None when it is not
 /// known what the picture covers.
 pub(crate) fn spotted(sight: &Sight, line: &Line) -> Option<((i32, i32), Click)> {
     let m = rx!(r"^(?:(duplo|direito) +)?(\d{1,4})[ ,]+(\d{1,4})$").caps(&line.target).filter(|_| line.verb == "ponto")?;
-    let f = sight.frame.filter(|f| f.w > 0 && f.h > 0)?;
-    let at = |i: usize, from: i32, size: i32| {
-        let n: i64 = group(&m, i).parse().ok().filter(|n| *n <= 1000)?;
-        i32::try_from(i64::from(from) + (n * i64::from(size) / 1000).min(i64::from(size) - 1)).ok()
-    };
+    let f = framed(sight)?;
+    let at = |i: usize, from: i32, size: i32| on_screen(group(&m, i).parse().ok().filter(|n| *n <= 1000)?, from, size);
     let how = match group(&m, 1) {
         "duplo" => Click::Twice,
         "direito" => Click::Right,
@@ -196,12 +245,23 @@ fn weigh_point(seen: &Look, line: &Line, rules: &Rules) -> Result<Weighed, Did> 
         judge(&Question { step: &step, at, window: Some(&seen.sight), request: rules.request, last_box: rules.last, never: rules.never, buys: false })
     };
     let mut answer = ask(line.text.clone());
-    // Something of the window did not say where it is, and it may be here: only the person knows.
-    let lost = |s: &Spot| s.place.w <= 0 && !s.off && !matches!(s.kind.as_str(), "texto" | "escrito" | "campo" | "imagem");
-    if answer.verdict == Verdict::Go && at.is_none() && seen.sight.spots.iter().chain(&seen.sight.rest).any(lost) {
+    // It may be here: only the person knows.
+    if answer.verdict == Verdict::Go && at.is_none() && astray(&seen.sight) {
         answer = ask(None);
     }
-    Ok(Weighed { index: None, to: None, point: Some(point), answer, code: false })
+    Ok(Weighed { index: None, to: None, point: Some(point), stroke: Vec::new(), answer, code: false })
+}
+
+/// The same for a stroke, that answers for what is under both ends of it.
+fn weigh_stroke(seen: &Look, line: &Line, rules: &Rules) -> Result<Weighed, Did> {
+    let stroke = drawn(&seen.sight, line).ok_or(Did::Unknown)?;
+    let step = Step { verb: line.verb.clone(), target: line.target.clone(), text: line.text.clone(), ..Step::default() };
+    let mut answer = judge(&Question { step: &step, at: None, window: Some(&seen.sight), request: rules.request, last_box: rules.last, never: rules.never, buys: false });
+    if answer.verdict == Verdict::Go && astray(&seen.sight) && touched(&seen.sight, line).iter().any(Option::is_none) {
+        let why = "Não sei o que há nas pontas desse traço. Seguro e arrasto?";
+        answer = Answer { verdict: Verdict::Ask, why: Some(why.to_owned()) };
+    }
+    Ok(Weighed { index: None, to: None, point: None, stroke, answer, code: false })
 }
 
 /// The window that has this thing.
@@ -223,6 +283,8 @@ pub struct Weighed {
     pub to: Option<usize>,
     /// The point of the screen where it is done, when it is not on a thing.
     pub point: Option<((i32, i32), Click)>,
+    /// Where the mouse goes with the button down. Empty for any other step.
+    pub stroke: Vec<(i32, i32)>,
     pub answer: Answer,
     /// It writes a code that the person gave. It is never kept.
     pub code: bool,
@@ -243,6 +305,9 @@ pub(crate) fn weigh_at(seen: &Look, line: &Line, index: Option<usize>, to: Optio
     let verb = line.verb.as_str();
     if verb == "ponto" {
         return weigh_point(seen, line, rules);
+    }
+    if verb == "tracar" {
+        return weigh_stroke(seen, line, rules);
     }
     let index = match verb {
         "tecla" | "rolar" | "abrir" | "janela" => None,
@@ -270,7 +335,7 @@ pub(crate) fn weigh_at(seen: &Look, line: &Line, index: Option<usize>, to: Optio
     let focus = seen.sight.focus.as_ref().filter(|s| s.kind == "campo").map_or("", |s| s.name.as_str());
     let last_box = format!("{focus} {}", rules.last);
     let question = Question { step: &step, at, window: Some(window), request: rules.request, last_box: last_box.trim(), never: rules.never, buys: false };
-    Ok(Weighed { index, to, point: None, answer: judge(&question), code })
+    Ok(Weighed { index, to, point: None, stroke: Vec::new(), answer: judge(&question), code })
 }
 
 /// Where the text goes when the AI did not say: the field with the focus, the last one that was used, or the only one there is.
@@ -307,6 +372,9 @@ pub(crate) fn perform(screen: &mut dyn Screen, turn: u64, line: &Line, w: &Weigh
     let (index, to) = (w.index, w.to);
     if let Some((at, how)) = w.point {
         return screen.point(turn, at, how).map(|()| Did::Done);
+    }
+    if !w.stroke.is_empty() {
+        return screen.stroke(turn, &w.stroke).map(|()| Did::Done);
     }
     if let Some(index) = index {
         let place = Place { turn, index };

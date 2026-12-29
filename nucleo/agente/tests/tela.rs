@@ -256,7 +256,20 @@ fn a_point_is_what_is_there() {
     let mut lost = whole.clone();
     lost.spots[0].place = Area::default();
     assert!(matches!(go(&lost, "ponto 900 900 | a foto", false).0, Ok(Did::Ask(_))));
+    // A stroke answers for both of its ends, also when what is there are only the words of the button.
+    assert_eq!(go(&whole, "tracar 300 500 600 900 | a área", false), done("tracar 600 500 1200 900"));
+    assert_eq!(go(&whole, "tracar 300 500, 400 600, 1000 1000", false), done("tracar 600 500 1999 999"));
+    for what in ["tracar 80 120 300 500", "tracar 300 500 80 120", "tracar 55 120 56 121 | a foto"] {
+        let (did, acts) = go(&whole, what, false);
+        assert!(matches!(did, Ok(Did::Ask(_))) && acts.is_empty(), "{what}: {did:?}");
+    }
+    assert_eq!(go(&whole, "tracar 80 120 300 500", true), done("tracar 160 120 600 500"));
+    assert!(matches!(go(&whole, "tracar 300 500 220 120", true).0, Ok(Did::No(_))));
+    assert!(matches!(go(&lost, "tracar 300 500 600 900", false).0, Ok(Did::Ask(_))));
+    let files = Sight { app: "explorer.exe".to_owned(), ..whole.clone() };
+    assert!(matches!(go(&files, "tracar 300 500 600 900", false).0, Ok(Did::Ask(_))));
     // It is not known what the picture covers, or the point is outside of it.
+    assert_eq!(go(&Sight { place: Area::default(), ..whole.clone() }, "tracar 1 2 3 4", true).0, Ok(Did::Unknown));
     assert_eq!(go(&Sight { place: Area::default(), ..whole.clone() }, "ponto 10 10 | a foto", true).0, Ok(Did::Unknown));
     assert_eq!(go(&whole, "ponto 1001 10 | a foto", true).0, Ok(Did::Unknown));
 }

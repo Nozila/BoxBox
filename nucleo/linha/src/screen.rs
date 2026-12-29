@@ -1,9 +1,9 @@
 //! The screen of this system, for the agent. Everything is asked of the programs themselves, the way a screen reader does: the
 //! mouse of the person is never moved, and what a program does not offer is said to be impossible, with the reason.
 use boxbox_agente::agent::Stop;
-use boxbox_agente::hands::{Click, Look, Lost, Place, Screen, Shot};
+use boxbox_agente::hands::{Click, Look, Lost, Pieces, Place, Screen, Shot};
 use boxbox_agente::sight::mark;
-use boxbox_guarda::guard::{shut, Sight, Spot};
+use boxbox_guarda::guard::{shut, Area, Sight, Spot};
 use boxbox_guarda::text::{plain, short};
 use boxbox_sistema::process::{run, End, Order};
 use std::sync::atomic::AtomicBool;
@@ -146,6 +146,15 @@ pub trait Hands {
     fn shot(&mut self, _request: &str) -> Result<Shot, Lost> {
         Err(cannot("ver a imagem de uma janela eu ainda não sei neste sistema"))
     }
+    /// The same picture from near, only in these pieces.
+    fn close(&mut self, _request: &str, _tiles: &[Area]) -> Result<Pieces, Lost> {
+        Err(cannot("ver a imagem de uma janela eu ainda não sei neste sistema"))
+    }
+    /// Goes through these points of the screen with the button of the mouse down. Both ends have to be of the window of the last look
+    /// and of no other.
+    fn stroke(&mut self, _line: &[(i32, i32)]) -> Result<(), Lost> {
+        Err(cannot("segurar o clique e arrastar pela imagem eu ainda não sei neste sistema"))
+    }
     /// Clicks on a point of the screen, that has to be of the window of the last look and of no other.
     fn point(&mut self, _at: (i32, i32), _how: Click) -> Result<(), Lost> {
         Err(cannot("clicar por um ponto da imagem eu ainda não sei neste sistema"))
@@ -235,28 +244,16 @@ impl Reader {
         let hands = self.hands()?;
         if same { Ok(hands) } else { Err(Lost::Changed) }
     }
-}
-
-impl Screen for Reader {
-    fn look(&mut self) -> Result<Look, Lost> {
-        self.turn += 1;
-        let Some(system) = self.system.as_mut() else {
-            return Err(cannot("No Windows quem lê a tela é o programa principal do Box Box."));
-        };
-        self.seen = closed(String::new());
-        self.seen = system.look(&self.request).map_err(Lost::Broken)?;
-        Ok(Look { turn: self.turn, sight: self.seen.clone() })
-    }
 
     /// Nothing private is pictured: the window is asked about before, and again after, because it may change in between. A
     /// picture of what became private is thrown away.
-    fn shot(&mut self, turn: u64) -> Result<Shot, Lost> {
+    fn pictured<T>(&mut self, turn: u64, take: impl FnOnce(&mut dyn Hands, &str) -> Result<T, Lost>) -> Result<T, Lost> {
         let (request, why) = (self.request.clone(), hidden(&self.seen));
         let hands = self.fresh(turn)?;
         if let Some(why) = why {
             return Err(cannot(why));
         }
-        let picture = hands.shot(&request)?;
+        let picture = take(hands, &request)?;
         let was = std::mem::take(&mut self.seen);
         let now = self.look()?.sight;
         if let Some(why) = hidden(&now) {
@@ -270,6 +267,36 @@ impl Screen for Reader {
         Ok(picture)
     }
 
+    /// Where there is no picture there is no point either: a window with a password is only used by the names of its things.
+    fn aimed(&mut self, turn: u64) -> Result<&mut dyn Hands, Lost> {
+        let why = hidden(&self.seen);
+        let hands = self.fresh(turn)?;
+        match why {
+            Some(why) => Err(cannot(why)),
+            None => Ok(hands),
+        }
+    }
+}
+
+impl Screen for Reader {
+    fn look(&mut self) -> Result<Look, Lost> {
+        self.turn += 1;
+        let Some(system) = self.system.as_mut() else {
+            return Err(cannot("No Windows quem lê a tela é o programa principal do Box Box."));
+        };
+        self.seen = closed(String::new());
+        self.seen = system.look(&self.request).map_err(Lost::Broken)?;
+        Ok(Look { turn: self.turn, sight: self.seen.clone() })
+    }
+
+    fn shot(&mut self, turn: u64) -> Result<Shot, Lost> {
+        self.pictured(turn, |hands, request| hands.shot(request))
+    }
+
+    fn close(&mut self, turn: u64, tiles: &[Area]) -> Result<Pieces, Lost> {
+        self.pictured(turn, |hands, request| hands.close(request, tiles))
+    }
+
     fn drag(&mut self, from: Place, to: Place) -> Result<(), Lost> {
         if to.turn != from.turn {
             return Err(Lost::Changed);
@@ -281,14 +308,12 @@ impl Screen for Reader {
         self.fresh(at.turn)?.click(at.index, how)
     }
 
-    /// Where there is no picture there is no point either: a window with a password is only used by the names of its things.
     fn point(&mut self, turn: u64, at: (i32, i32), how: Click) -> Result<(), Lost> {
-        let why = hidden(&self.seen);
-        let hands = self.fresh(turn)?;
-        match why {
-            Some(why) => Err(cannot(why)),
-            None => hands.point(at, how),
-        }
+        self.aimed(turn)?.point(at, how)
+    }
+
+    fn stroke(&mut self, turn: u64, line: &[(i32, i32)]) -> Result<(), Lost> {
+        self.aimed(turn)?.stroke(line)
     }
 
     fn write(&mut self, at: Place, text: &str) -> Result<(), Lost> {
@@ -390,7 +415,14 @@ mod tests {
             self.1.set(self.1.get() + 1);
             Ok(Shot { png: vec![1], area: None })
         }
+        fn close(&mut self, _: &str, tiles: &[Area]) -> Result<Pieces, Lost> {
+            self.1.set(self.1.get() + 1);
+            Ok(Pieces { pngs: vec![None; tiles.len()], area: None })
+        }
         fn point(&mut self, _: (i32, i32), _: Click) -> Result<(), Lost> {
+            Ok(())
+        }
+        fn stroke(&mut self, _: &[(i32, i32)]) -> Result<(), Lost> {
             Ok(())
         }
         fn tap(&mut self, _: &[&str]) -> Result<(), Lost> {
@@ -418,6 +450,13 @@ mod tests {
             let mut r = Reader { system: Some(system), request: String::new(), turn: 0, seen: Sight::default(), acts: true };
             let turn = r.look().expect("a look").turn;
             let said = r.shot(turn);
+            if said.is_ok() {
+                // From near it is the same window, with the same rules.
+                assert!(r.close(turn, &[Area::default()]).is_ok_and(|p| p.pngs == [None]) && taken.replace(1) == 2);
+                let secret = std::mem::replace(&mut r.seen, field("Nome", true));
+                assert_eq!((r.close(turn, &[]), taken.get()), (Err(Lost::Broken(HIDDEN.to_owned())), 1));
+                r.seen = secret;
+            }
             (said, taken.get(), r.turn == turn)
         };
         let plain = || field("Nome", false);
@@ -434,7 +473,9 @@ mod tests {
             let system: Box<dyn Hands> = Box::new(Album(vec![s], std::rc::Rc::default()));
             let mut r = Reader { system: Some(system), request: String::new(), turn: 0, seen: Sight::default(), acts: true };
             let turn = r.look().expect("a look").turn;
-            r.point(turn - old, (1, 1), Click::Once)
+            let did = r.point(turn - old, (1, 1), Click::Once);
+            assert_eq!(r.stroke(turn - old, &[(1, 1), (9, 9)]), did);
+            did
         };
         assert_eq!((click(plain(), 0), click(plain(), 1), click(field("Nome", true), 0)), (Ok(()), Err(Lost::Changed), Err(Lost::Broken(HIDDEN.to_owned()))));
     }

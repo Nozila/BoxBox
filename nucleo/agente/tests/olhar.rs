@@ -225,6 +225,102 @@ fn what_only_the_picture_shows_is_clicked_by_its_point() {
     assert_eq!(go("Click the tree.", "[150, 110]", false), ("clicar Novo".to_owned(), 0));
 }
 
+/// An AI that writes steps in lines, and that answers for each enlarged piece what was written for it.
+struct Writer {
+    says: Vec<&'static str>,
+    near: [&'static str; 4],
+    at: Cell<usize>,
+    /// The pieces it was shown, and what it was asked about them.
+    shown: RefCell<Vec<(u8, String)>>,
+    heard: RefCell<Vec<String>>,
+}
+
+impl Writer {
+    fn new(says: &[&'static str], near: [&'static str; 4]) -> Writer {
+        Writer { says: says.to_vec(), near, at: Cell::new(0), shown: RefCell::default(), heard: RefCell::default() }
+    }
+}
+
+impl Mind for Writer {
+    fn small(&self) -> bool {
+        false
+    }
+    fn fill(&self, _q: &Query) -> Result<String, Fault> {
+        Err(Fault("não preencho".to_owned()))
+    }
+    fn write(&self, _system: &str, user: &str) -> Result<Vec<String>, Fault> {
+        self.heard.borrow_mut().push(user.to_owned());
+        let i = self.at.replace(self.at.get() + 1);
+        Ok(self.says[i.min(self.says.len() - 1)].split('/').map(str::to_owned).collect())
+    }
+    fn sees(&self) -> bool {
+        true
+    }
+    fn write_seeing(&self, system: &str, user: &str, picture: &[u8]) -> Result<Vec<String>, Fault> {
+        let [piece] = picture else { return self.write(system, user) };
+        self.shown.borrow_mut().push((*piece, user.to_owned()));
+        Ok(vec![String::new(), self.near[usize::from(*piece) - 1].to_owned()])
+    }
+}
+
+fn draws(mind: &Writer, yes: bool) -> (Vec<String>, String, Someone) {
+    let mut screen = Fake::new(vec![window("Desenho", &[("botão", "Novo"), ("botão", "Excluir")])]);
+    screen.picture = Some(vec![1, 2, 3]);
+    let (day, mut person, mut pace) = (Moment::new(2026, 12, 29, 9, 30).expect("a day"), Someone { yes, ..Someone::default() }, Still::default());
+    let mut agent = Agent::new("arruma o desenho", day, &mut screen, Some(mind), &mut person, &mut pace);
+    let _ = agent.run();
+    let trail = agent.trail().join("\n");
+    (screen.done, trail, person)
+}
+
+/// It is not in the whole picture: it is looked for from near, piece by piece, and only what is found is clicked.
+#[test]
+fn what_is_too_small_is_looked_for_from_near() {
+    let mind = Writer::new(&["ver", "ponto nao | a engrenagem/clicar \"Novo\"", "desisto cansei"], ["não", "Ela está em 500 500", "não", "não"]);
+    let (done, trail, person) = draws(&mind, false);
+    // The middle of the second piece, that begins at 440 and is 560 wide. What was written after it was thought before it.
+    assert_eq!(done, ["ponto 720 280"], "{trail}");
+    assert_eq!(mind.shown.into_inner(), [(1, "Procure: a engrenagem".to_owned()), (2, "Procure: a engrenagem".to_owned())]);
+    assert!(person.questions.is_empty() && mind.heard.borrow()[1].contains("e eu olho de perto"));
+
+    let mind = Writer::new(&["ver", "ponto direito nao | a engrenagem", "desisto cansei"], ["500 500", "não", "não", "não"]);
+    assert_eq!(draws(&mind, false).0, ["ponto direito 280 280"]);
+
+    // What is there is what the rules look at: the button, at 200 220, whatever it was looked for as.
+    let mind = || Writer::new(&["ver", "ponto nao | a engrenagem", "desisto cansei"], ["357 393", "não", "não", "não"]);
+    let (done, _, person) = draws(&mind(), false);
+    assert_eq!((done.len(), person.questions), (0, vec!["Clicar em “Excluir”?".to_owned()]));
+    assert_eq!(draws(&mind(), true).0.len(), 1);
+}
+
+/// In none of the pieces: nothing is clicked, and it is told where else to look. The third time it is not even shown them.
+#[test]
+fn what_is_nowhere_is_not_clicked() {
+    let mind = Writer::new(&["ver", "ponto nao | a engrenagem", "ver", "ponto nao | o pincel", "ver", "ponto nao | a régua", "desisto cansei"], ["não"; 4]);
+    let (done, trail, _) = draws(&mind, true);
+    assert!(done.is_empty() && trail.contains("procurei “a engrenagem” na imagem, também de perto -> não achei"), "{trail}");
+    assert!(trail.contains("procurei “a régua” na imagem -> não achei"), "{trail}");
+    assert_eq!(mind.shown.into_inner().len(), 8);
+}
+
+/// A stroke is held along the picture, with the same question over what matters.
+#[test]
+fn a_stroke_goes_where_the_picture_shows_it() {
+    let go = |line: &'static str, yes: bool| {
+        let mind = Writer::new(&["ver", line, "desisto cansei"], ["não"; 4]);
+        let (done, trail, person) = draws(&mind, yes);
+        (done, person.questions.len(), trail)
+    };
+    let (done, asked, trail) = go("tracar 500 500 900 900 | a área", false);
+    assert_eq!((done, asked), (vec!["tracar 500 500 900 900".to_owned()], 0), "{trail}");
+    assert_eq!((go("tracar 150 210 900 900", false).0.len(), go("tracar 150 210 900 900", false).1), (0, 1));
+    assert_eq!(go("tracar 150 210 900 900", true).0, ["tracar 150 210 900 900"]);
+    // Without a picture there is nothing to go by.
+    let mind = Writer::new(&["tracar 500 500 900 900", "desisto cansei"], ["não"; 4]);
+    let (done, trail, _) = draws(&mind, true);
+    assert!(done.is_empty() && trail.contains("tracar só vale quando você recebe a imagem. Use ver"), "{trail}");
+}
+
 /// Where it is not known what the picture covers, or there is none, no point is clicked, and it is told so.
 #[test]
 fn a_point_of_nowhere_is_not_clicked() {

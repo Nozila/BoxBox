@@ -6,7 +6,7 @@ use super::{on, place, place_by, Ask, Id, Linux, Seen, ACTIVE, ROOT, SHOWING};
 use crate::picture::Picture;
 use crate::screen::{cannot, private};
 use boxbox_agente::agent::Stop;
-use boxbox_agente::carry::{go, End, Mouse, Point};
+use boxbox_agente::carry::{along, go, End, Mouse, Point};
 use boxbox_agente::hands::{Click, Lost};
 use boxbox_guarda::guard::Area;
 use std::thread::sleep;
@@ -21,12 +21,20 @@ struct Hand<'a> {
     bus: &'a Ask<'a>,
     window: Id,
     title: String,
-    to: Seen,
+    /// What it is dropped on. None for a stroke, that only answers for the window; its title may change as soon as it begins.
+    to: Option<Seen>,
     stop: Stop,
 }
 
 impl Hand<'_> {
+    fn active(&self) -> bool {
+        self.window.states(self.bus).is_some_and(|s| on(s, ACTIVE))
+    }
+
     fn there(&self) -> bool {
+        if self.to.is_none() {
+            return self.active();
+        }
         self.window.states(self.bus).is_some_and(|s| on(s, SHOWING)) && self.window.name(self.bus).as_deref() == Some(&self.title)
     }
 }
@@ -40,7 +48,7 @@ impl Mouse for Hand<'_> {
     }
     /// Nobody tells what is over a point here, but a thing that moved or a window that closed is noticed.
     fn clear(&mut self) -> bool {
-        self.there() && place(self.bus, &self.to.id) == Some(self.to.place)
+        self.there() && self.to.as_ref().is_none_or(|to| place(self.bus, &to.id) == Some(to.place))
     }
     fn home(&mut self) -> bool {
         self.there()
@@ -56,6 +64,31 @@ impl Mouse for Hand<'_> {
         if self.portal.button(false).is_err() && self.portal.button(false).is_err() {
             self.portal.leave_mouse();
         }
+    }
+}
+
+/// The button goes down at the first point, and `how` takes it to the end.
+fn hold(mut hand: Hand, from: Point, how: &mut dyn FnMut(&mut Hand) -> End) -> Result<(), Lost> {
+    let begun = hand.portal.walk(from).and_then(|()| {
+        sleep(Duration::from_millis(30));
+        hand.portal.button(true)
+    });
+    if let Err(why) = begun {
+        hand.drop();
+        return Err(cannot(why));
+    }
+    // If the button went down in another window, that one is in front now.
+    sleep(Duration::from_millis(60));
+    if !hand.active() {
+        hand.drop();
+        hand.portal.leave_mouse();
+        return Err(cannot("o mouse não caiu na janela certa, então soltei na hora e não arrastei nada"));
+    }
+    match how(&mut hand) {
+        // Who asked to stop is told so by the loop.
+        End::Dropped | End::Halted => Ok(()),
+        End::Covered => Err(cannot("a janela mudou no caminho, então devolvi ao lugar o que eu estava arrastando")),
+        End::Broken => Err(cannot("o sistema parou de obedecer no meio, e soltei o que eu estava arrastando")),
     }
 }
 
@@ -93,32 +126,8 @@ fn whole(picture: &Picture, window: Area) -> bool {
 impl Linux {
     /// Clicks on a point of the window. Whoever calls already made sure that nothing there moved.
     pub(super) fn touch_there(&mut self, window: &Id, at: Point, how: Click) -> Result<(), Lost> {
+        let point = self.within(window, &[at], "não cliquei")?.first().copied().ok_or(Lost::Changed)?;
         let bus = self.bus().map_err(Lost::Broken)?;
-        if !self.in_front(window)? {
-            return Err(cannot(BEHIND));
-        }
-        let lost = || cannot("este programa não diz onde as coisas estão dentro da janela dele. Não cliquei");
-        let (all, own) = (place_by(&*bus, window, "1").ok_or_else(lost)?, self.whole.1);
-        let from = |a: Area, corner: Area| (a.x - corner.x, a.y - corner.y);
-        // The two ways of counting have to agree on something that is known.
-        let agree = self.seen.iter().find(|s| s.window == *window && s.place.w > 0).is_none_or(|s| {
-            place_by(&*bus, &s.id, "1").is_some_and(|p| from(p, all) == from(s.place, own))
-        });
-        let point = (at.0 - own.x, at.1 - own.y);
-        if !agree || (all.w, all.h) != (own.w, own.h) || point.0 < 0 || point.1 < 0 || point.0 >= all.w || point.1 >= all.h {
-            return Err(lost());
-        }
-        if rivals(&*bus, window, (all.w, all.h)) {
-            return Err(cannot("há outra janela do mesmo tamanho, e eu não saberia em qual delas o mouse está. Não cliquei"));
-        }
-        let title = self.whole.0.clone();
-        let asked = self.portal()?.mouse(&format!("{}{}", window.own, window.path), &title).map_err(cannot)?;
-        self.asked |= asked;
-        if !self.portal()?.room().is_some_and(|room| near(room, (all.w, all.h))) {
-            self.portal()?.leave_mouse();
-            return Err(cannot("a janela escolhida no pedido do sistema não tem o tamanho desta. Não cliquei"));
-        }
-        self.after_asking(false)?;
         let portal = self.portal()?;
         let did = portal.walk(point).and_then(|()| {
             sleep(Duration::from_millis(30));
@@ -137,6 +146,48 @@ impl Linux {
             portal.leave_mouse();
         }
         did.map_err(cannot)
+    }
+
+    /// Goes through these points of the window with the button down. Whoever calls already made sure that nothing at the ends moved.
+    pub(super) fn trace_there(&mut self, window: &Id, line: &[Point]) -> Result<(), Lost> {
+        let line = self.within(window, line, "não segurei o clique")?;
+        let from = line.first().copied().ok_or(Lost::Changed)?;
+        let (bus, stop, title) = (self.bus().map_err(Lost::Broken)?, self.stop.clone(), self.whole.0.clone());
+        let hand = Hand { portal: self.portal()?, bus: &*bus, window: window.clone(), title, to: None, stop };
+        hold(hand, from, &mut |hand| along(hand, &line))
+    }
+
+    /// The same points counted from the corner of the window, with the mouse of the portal over it. `so` is what was not done when
+    /// it cannot be.
+    fn within(&mut self, window: &Id, points: &[Point], so: &str) -> Result<Vec<Point>, Lost> {
+        let bus = self.bus().map_err(Lost::Broken)?;
+        if !self.in_front(window)? {
+            return Err(cannot(BEHIND));
+        }
+        let lost = || cannot(format!("este programa não diz onde as coisas estão dentro da janela dele, então {so}"));
+        let (all, own) = (place_by(&*bus, window, "1").ok_or_else(lost)?, self.whole.1);
+        let from = |a: Area, corner: Area| (a.x - corner.x, a.y - corner.y);
+        // The two ways of counting have to agree on something that is known.
+        let agree = self.seen.iter().find(|s| s.window == *window && s.place.w > 0).is_none_or(|s| {
+            place_by(&*bus, &s.id, "1").is_some_and(|p| from(p, all) == from(s.place, own))
+        });
+        let points: Vec<Point> = points.iter().map(|at| (at.0 - own.x, at.1 - own.y)).collect();
+        let inside = points.iter().all(|p| p.0 >= 0 && p.1 >= 0 && p.0 < all.w && p.1 < all.h);
+        if !agree || (all.w, all.h) != (own.w, own.h) || !inside {
+            return Err(lost());
+        }
+        if rivals(&*bus, window, (all.w, all.h)) {
+            return Err(cannot(format!("há outra janela do mesmo tamanho, e eu não saberia em qual delas o mouse está, então {so}")));
+        }
+        let title = self.whole.0.clone();
+        let asked = self.portal()?.mouse(&format!("{}{}", window.own, window.path), &title).map_err(cannot)?;
+        self.asked |= asked;
+        if !self.portal()?.room().is_some_and(|room| near(room, (all.w, all.h))) {
+            self.portal()?.leave_mouse();
+            return Err(cannot(format!("a janela escolhida no pedido do sistema não tem o tamanho desta, então {so}")));
+        }
+        self.after_asking(false)?;
+        Ok(points)
     }
 
     /// The line to the portals. When it falls it is not opened again: what the person allowed fell with it.
@@ -208,29 +259,9 @@ impl Linux {
             return Err(cannot("a janela escolhida no pedido do sistema não tem o tamanho desta. Não arrastei nada"));
         }
         self.after_asking(false)?;
-        let (stop, active) = (self.stop.clone(), |bus: &Ask| a.window.states(bus).is_some_and(|s| on(s, ACTIVE)));
-        let mut hand = Hand { portal: self.portal()?, bus: &*bus, window: a.window.clone(), title: a.title.clone(), to: b.clone(), stop };
-        let begun = hand.portal.walk(from).and_then(|()| {
-            sleep(Duration::from_millis(30));
-            hand.portal.button(true)
-        });
-        if let Err(why) = begun {
-            hand.drop();
-            return Err(cannot(why));
-        }
-        // If the button went down in another window, that one is in front now.
-        sleep(Duration::from_millis(60));
-        if !active(&*bus) {
-            hand.drop();
-            hand.portal.leave_mouse();
-            return Err(cannot("o mouse não caiu na janela certa, então soltei na hora e não arrastei nada"));
-        }
-        match go(&mut hand, from, to) {
-            // Who asked to stop is told so by the loop.
-            End::Dropped | End::Halted => Ok(()),
-            End::Covered => Err(cannot("a janela mudou no caminho, então devolvi ao lugar o que eu estava arrastando")),
-            End::Broken => Err(cannot("o sistema parou de obedecer no meio, e soltei o que eu estava arrastando")),
-        }
+        let stop = self.stop.clone();
+        let hand = Hand { portal: self.portal()?, bus: &*bus, window: a.window.clone(), title: a.title.clone(), to: Some(b.clone()), stop };
+        hold(hand, from, &mut |hand| go(hand, from, to))
     }
 
     /// The picture of the window it works in, that has to be the one in front before and after it is taken.
@@ -252,7 +283,7 @@ impl Linux {
         let picture = data.and_then(|d| Picture::read(&d)).ok_or_else(|| cannot("não consegui ler a imagem que o portal do sistema tirou"))?;
         let all = place_by(&*bus, &window, "1").filter(|a| alike(&picture, *a)).ok_or_else(|| cannot(UNSURE))?;
         let area = place(&*bus, &window).filter(|_| whole(&picture, all));
-        Ok((picture.fit(self.most), area))
+        Ok((picture, area))
     }
 
     /// Only asked just before a step that copies, and never over a window that is not read.

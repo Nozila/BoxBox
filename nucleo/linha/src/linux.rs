@@ -1,8 +1,8 @@
 //! The windows of Linux, as the programs describe them to screen readers (AT-SPI). They are read through `busctl`, that comes
 //! with systemd, so no library is needed. Numbers of roles and states: at-spi2-core, atspi/atspi-constants.h.
-use crate::screen::{add, closed, private, secret, tool, Hands, Trouble, HIDDEN, MOST, YOURS};
+use crate::screen::{add, closed, private, secret, tool, Hands, Trouble, MOST, YOURS};
 use boxbox_agente::agent::Stop;
-use boxbox_agente::hands::{Click, Lost, Shot};
+use boxbox_agente::hands::{Click, Lost, Pieces, Shot};
 use boxbox_agente::json::Json;
 use boxbox_guarda::guard::{Area, Sight, Spot};
 use boxbox_guarda::text::short;
@@ -526,12 +526,19 @@ impl Hands for Linux {
         self.touch(at, how)
     }
 
+    fn stroke(&mut self, line: &[(i32, i32)]) -> Result<(), Lost> {
+        self.trace(line)
+    }
+
     fn shot(&mut self, request: &str) -> Result<Shot, Lost> {
-        if self.guarded()? {
-            return Err(crate::screen::cannot(HIDDEN));
-        }
         let (picture, area) = self.portrait(request)?;
-        Ok(Shot { png: picture.png(), area })
+        Ok(Shot { png: picture.fit(self.most).png(), area })
+    }
+
+    /// All of them come from one picture: on some desktops each one is asked of the person.
+    fn close(&mut self, request: &str, tiles: &[Area]) -> Result<Pieces, Lost> {
+        let (picture, area) = self.portrait(request)?;
+        Ok(Pieces { pngs: tiles.iter().map(|t| picture.closer(*t).map(|p| p.png())).collect(), area })
     }
 
     fn wide(&mut self, most: usize) {
