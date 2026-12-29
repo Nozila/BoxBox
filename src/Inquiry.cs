@@ -96,7 +96,7 @@ namespace BoxBox
         }
         /// Replaced by the tests.
         internal static Func<string, string> Bring = delegate(string url) { string why; return Web.Page(url, out why); };
-        internal static Func<string, string, string, string> Think = delegate(string system, string user, string shape) { if (Native.Now) throw new AiError(-2); return Ai.Text(Ai.Smart, system, user, shape, 400, 25000); };
+        internal static Func<string, string, string, string> Think = delegate(string system, string user, string shape) { if (Native.Now && system != Runner.Told_ && system != Native.Rough_) throw new AiError(-2); /* the one that works by looking answers only these two, in a form it can fill in */ return Ai.Text(Ai.Smart, system, user, shape, 400, 25000); };
         static Dictionary<string, object> Json(string system, string user, string shape) { try { return Ai.Json(Think(system, user, shape)); } catch (AiError e) { if (e.Code != -2) throw; return Ai.Map(); } }
 
         /// Is only the first of a ranking wanted?
