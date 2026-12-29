@@ -322,7 +322,7 @@ namespace BoxBox
         /// Does the tasks whose time has come, one after the other, out of the way of the rest. What needs the screen goes to the agent.
         Around Near(string where)
         {
-            Around a = new Around(); a.Stats = latest ?? new Stats(); a.Config = config; a.Now = DateTime.Now; a.Read = delegate { return Diary.Load(where); }; a.Edit = delegate(Action<Diary> c) { bool ok; Diary.Edit(where, c, out ok); }; a.Apply = delegate(Action<Config> c) { ui.Post(delegate { if (quitting) return; config = link.Read(); c(config); Mine(); }, null); }; a.Command = delegate(int c) { ui.Post(delegate { if (!quitting) link.Command = c; }, null); }; return a;
+            Around a = new Around(); a.Stats = latest ?? new Stats(); a.Config = config; a.Now = DateTime.Now; a.Read = delegate { return Diary.Load(where); }; a.Edit = delegate(Action<Diary> c) { bool ok = false; try { Diary.Edit(where, c, out ok); } finally { a.Unsaved = !ok; } }; a.Apply = delegate(Action<Config> c) { ui.Post(delegate { if (quitting) return; config = link.Read(); c(config); Mine(); }, null); }; a.Command = delegate(int c) { ui.Post(delegate { if (!quitting) link.Command = c; }, null); }; return a;
         }
         void Work_(string where, List<Chore> l, bool aloud)
         {
