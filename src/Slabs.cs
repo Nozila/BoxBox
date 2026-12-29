@@ -82,7 +82,7 @@ namespace BoxBox
         static Control Spot__(DependencyObject at, string mark) { for (int i = 0; i < VisualTreeHelper.GetChildrenCount(at); i++) { DependencyObject o = VisualTreeHelper.GetChild(at, i); Control c = o as Control; if (c != null && c.Focusable && Mark__(c) == mark) return c; c = Spot__(o, mark); if (c != null) return c; } return null; }
         void Again_(FrameworkElement area, Action build)
         {
-            Visual had = Keyboard.FocusedElement as Visual; string mark = had != null && area.IsAncestorOf(had) ? Mark__(had) : null; build(); if (string.IsNullOrEmpty(mark)) return; area.UpdateLayout(); Control c = Spot__(area, mark); if (c != null) c.Focus();
+            Visual had = Keyboard.FocusedElement as Visual; string mark = had != null && area.IsAncestorOf(had) ? Mark__(had) : null; Glide.Keep(area as Panel); build(); if (string.IsNullOrEmpty(mark)) return; area.UpdateLayout(); Control c = Spot__(area, mark); if (c != null) c.Focus();
         }
     }
 }

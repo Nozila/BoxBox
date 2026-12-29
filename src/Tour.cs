@@ -55,7 +55,7 @@ namespace BoxBox
         void EndTour()
         {
             if (tour == null) return; Grid root = Get<Grid>("Root"); root.LayoutUpdated -= tourLook; Window.PreviewKeyDown -= TourKeys; Grid old = tour; tour = null; spot = null; bool last = stop_ == lap.Count - 1; lap = null; if (!example) { config.Tour = TourNow; Changed(false); } if (last) Page(Area.First(config, !plainBoard));
-            if (!Glide.On) { root.Children.Remove(old); return; } old.IsHitTestVisible = false; DoubleAnimation a = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(200)); a.Completed += delegate { root.Children.Remove(old); }; old.BeginAnimation(UIElement.OpacityProperty, a);
+            if (!Glide.On) { root.Children.Remove(old); return; } old.IsHitTestVisible = false; old.Opacity = 0; Glide.Run(old, UIElement.OpacityProperty, 1, 0, 0, Glide.Quick, Glide.Soft, delegate { root.Children.Remove(old); });
         }
         void Stop(int n)
         {

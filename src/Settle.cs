@@ -80,7 +80,7 @@ namespace BoxBox
         internal static void Show(FrameworkElement e, bool on, double y, Action gone)
         {
             bool leaving = (bool)e.GetValue(LeavingProperty), there = e.Visibility == Visibility.Visible && !leaving; if (on == there && !leaving) { if (!on && gone != null) gone(); return; } if (on) { e.ClearValue(LeavingProperty); Halt(e, UIElement.OpacityProperty); e.IsHitTestVisible = true; e.Visibility = Visibility.Visible; if (y != 0) Come(e, 0, y, 0, Long); return; } if (leaving) return;
-            Action end = delegate { e.ClearValue(LeavingProperty); e.IsHitTestVisible = true; e.Visibility = Visibility.Collapsed; if (gone != null) gone(); }; if (!On || !e.IsVisible) { Halt(e, UIElement.OpacityProperty); end(); return; } double now = e.Opacity; e.SetValue(LeavingProperty, true); e.IsHitTestVisible = false; /* what is under it answers from now on */ Run(e, UIElement.OpacityProperty, now, 0, 0, Quick, Soft, end);
+            Action end = delegate { e.ClearValue(LeavingProperty); e.IsHitTestVisible = true; e.CacheMode = null; e.Visibility = Visibility.Collapsed; if (gone != null) gone(); }; if (!On || !e.IsVisible) { Halt(e, UIElement.OpacityProperty); end(); return; } double now = e.Opacity; e.SetValue(LeavingProperty, true); e.IsHitTestVisible = false; /* what is under it answers from now on */ Run(e, UIElement.OpacityProperty, now, 0, 0, Quick, Soft, end);
         }
         /// The words of a line changed. Only another sentence settles; a number that ticks does not.
         internal static void Said(TextBlock t, string was, string now)

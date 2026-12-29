@@ -129,7 +129,7 @@ namespace BoxBox
         }
         Button Info_(string name, TextBlock more)
         {
-            Button b = new Button(); b.Style = (Style)Window.Resources["Info"]; b.ToolTip = more.Text; AutomationProperties.SetName(b, Lang.T("Explicar: ") + name); AutomationProperties.SetHelpText(b, more.Text); b.Click += delegate { bool open = more.Visibility != Visibility.Visible; more.Visibility = If(open); b.Content = open ? "\uE711" : "\uE946"; if (open) Glide.Come(more, 0, -6, 0, 240); }; return b;
+            Button b = new Button(); b.Style = (Style)Window.Resources["Info"]; b.ToolTip = more.Text; AutomationProperties.SetName(b, Lang.T("Explicar: ") + name); AutomationProperties.SetHelpText(b, more.Text); b.Click += delegate { bool open = more.Visibility != Visibility.Visible; Glide.Shift(more, delegate { more.Visibility = If(open); }); b.Content = open ? "\uE711" : "\uE946"; if (open) Glide.Come(more, 0, -Glide.Near, 0, Glide.Calm); }; return b;
         }
 
         /// A choice among a few things, each one a block with its drawing.
@@ -149,7 +149,7 @@ namespace BoxBox
         }
         void Unfold(TextBlock t, string full, int cut, bool open)
         {
-            t.Inlines.Clear(); t.Inlines.Add(new Run((open ? full : full.Substring(0, cut)) + "  ")); Hyperlink h = new Hyperlink(new Run(open ? Lang.T("Menos") : Lang.T("Mais"))); h.TextDecorations = null; h.FontWeight = FontWeights.SemiBold; h.SetResourceReference(TextElement.ForegroundProperty, "Text"); h.Click += delegate { Unfold(t, full, cut, !open); Glide.Come(t, 0, open ? 4 : -4, 0, 220); }; t.Inlines.Add(h);
+            t.Inlines.Clear(); t.Inlines.Add(new Run((open ? full : full.Substring(0, cut)) + "  ")); Hyperlink h = new Hyperlink(new Run(open ? Lang.T("Menos") : Lang.T("Mais"))); h.TextDecorations = null; h.FontWeight = FontWeights.SemiBold; h.SetResourceReference(TextElement.ForegroundProperty, "Text"); h.Click += delegate { Glide.Shift(t, delegate { Unfold(t, full, cut, !open); }); Glide.Come(t, 0, open ? Glide.Near : -Glide.Near, 0, Glide.Calm); }; t.Inlines.Add(h);
         }
 
         // ---- two columns
