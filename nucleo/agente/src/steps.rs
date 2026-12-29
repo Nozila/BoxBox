@@ -26,11 +26,16 @@ impl Line {
     pub fn parse(line: &str) -> Option<Line> {
         let line = rx!(r"^(?:[-*•]\s+|\d+[.)]\s+)|`").swap(line.trim(), "");
         let m = rx!(r"(?is)^([a-zç]+)(?:\s+(.*))?$").caps(line.trim())?;
-        let verb = group(&m, 1).to_lowercase();
+        let mut verb = group(&m, 1).to_lowercase();
         if !VERBS.contains(&verb.as_str()) {
             return None;
         }
-        let rest = group(&m, 2).trim();
+        let mut rest = group(&m, 2).trim();
+        // "abrir abrir o Paint para desenhar": the sentence where only the name should be.
+        let told = rx!(r#"(?is)^["“]?(?:tentar\s+)?(?:abrir|abra|abre|open(?=\s+the\b))\s+(?:(?:o|a|os|as|the)\s+)?(.+?)(?:\s+(?:para|pra|via|usando|e|to|using|and)\s.*)?["”.\s]*$"#);
+        if let Some(name) = told.caps(rest).filter(|_| matches!(verb.as_str(), "abrir" | "tecla")).and_then(|t| t.get(1)) {
+            (verb, rest) = ("abrir".to_owned(), name.as_str());
+        }
         let mut s = Line { verb, ..Line::default() };
         match s.verb.as_str() {
             "perguntar" | "pronto" | "desisto" | "buscar" => {

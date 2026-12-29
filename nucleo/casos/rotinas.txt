@@ -50,6 +50,28 @@ nada	programa	impressora
 nada	programa	a
 Steam,Discord	programas ditos	abre a steam e o discord
 nada	programas ditos	abre a impressora
+# o programa que a voz escreveu errado: o que foi dito, os programas que há
+Abre o Paint e faz um carro	a voz ouviu	Abre o pente e faz um carro	Paint|Steam|Discord|Google Chrome|Microsoft Word|Krita
+abre a Steam	a voz ouviu	abre a estime	Paint|Steam|Discord|Google Chrome|Microsoft Word|Krita
+abre o discorde, por favor	a voz ouviu	abre o discorde, por favor	Paint|Steam|Discord|Google Chrome|Microsoft Word|Krita
+abre o Chrome	a voz ouviu	abre o crome	Paint|Steam|Discord|Google Chrome|Microsoft Word|Krita
+abre o Paint	a voz ouviu	abre o Paint	Paint|Steam|Discord|Google Chrome|Microsoft Word|Krita
+abre a porta	a voz ouviu	abre a porta	Paint|Steam|Discord|Google Chrome|Microsoft Word|Krita
+abre o vento	a voz ouviu	abre o vento	Paint|Steam|Discord|Google Chrome|Microsoft Word|Krita
+compra um pente	a voz ouviu	compra um pente	Paint|Steam|Discord|Google Chrome|Microsoft Word|Krita
+abre a pasta de fotos	a voz ouviu	abre a pasta de fotos	Paint|Steam|Discord|Google Chrome|Microsoft Word|Krita
+abre o pente azul	a voz ouviu	abre o pente azul	Paint|Steam|Discord|Google Chrome|Microsoft Word|Krita
+abre o pente	a voz ouviu	abre o pente	Paint|Peynt
+pent	como soa	pente
+pent	como soa	Paint
+stim	como soa	estime
+stim	como soa	Steam
+crom	como soa	Chrome
+crom	como soa	crome
+uord	como soa	Word
+xop	como soa	Shop
+foto	como soa	Photo
+	como soa	
 https://www.google.com/maps/search/p%C3%A3o%20de%20queijo	site	Google Maps	pão de queijo
 https://www.youtube.com/	site	youtube	
 nada	site	gmail	boletos

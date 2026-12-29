@@ -1,6 +1,6 @@
 //! The names of programs, sites, folders and settings that a request may say: the tables of `Apps` of src/Agent.cs. Which
 //! programs there are comes in the call; the places inside Steam, Spotify and Discord stay in the C#, that opens them.
-use crate::rx::{group, rx};
+use crate::rx::{group, rx, Rx};
 use crate::talk::distance;
 use boxbox_guarda::text::{plain, units, words};
 
@@ -124,6 +124,50 @@ pub fn find<S: AsRef<str>>(name: &str, apps: &[S], browser: Option<&str>) -> Opt
         }
     }
     best
+}
+
+/// How a word sounds, whether it was written by whoever heard it ("pente", "estime", "discorde") or is the name of a program in
+/// English ("Paint", "Steam", "Discord"). Only good to compare one with the other.
+pub fn sound(word: &str) -> String {
+    let steps: [(&Rx, &str); 10] = [
+        (rx!(r"[^a-z]"), ""),
+        (rx!(r"^e(?=s[ptkcm])"), ""),
+        (rx!(r"ea|ee|ie"), "i"),
+        (rx!(r"ai|ay|ei|ey"), "e"),
+        (rx!(r"oo|ou|w"), "u"),
+        (rx!(r"ph"), "f"),
+        (rx!(r"sh|ch(?=[aeiou])"), "x"),
+        (rx!(r"ck|qu|q|k|ch"), "c"),
+        (rx!(r"th"), "t"),
+        (rx!(r"y"), "i"),
+    ];
+    let w = steps.iter().fold(plain(word), |w, (what, by)| what.swap(&w, by));
+    // Two of the same letter are one.
+    let (mut one, mut l) = (String::with_capacity(w.len()), w.chars().peekable());
+    while let Some(c) = l.next() {
+        l.next_if_eq(&c);
+        one.push(c);
+    }
+    rx!(r"[ei]$").swap(&one, "")
+}
+
+/// "abre o pente": no program has that name, and exactly one sounds like it. The voice wrote what it heard. Anything else stays
+/// as it was said.
+pub fn heard<S: AsRef<str>>(request: &str, apps: &[S], browser: Option<&str>) -> String {
+    let order = rx!(r"(?i)\b(?:abr(?:e|a|ir)|inici(?:a|e|ar)|open|launch|start)\s+(?:(?:o|a|meu|minha|the|my)\s+)?([\p{L}]{4,})(?=\s*(?:$|[,.;!?]|\s(?:e|and|pra|para|a[ií]|then|depois|por)\b))");
+    let meant = || {
+        let said = order.caps(request)?.get(1)?;
+        let own = sound(said.as_str());
+        let common = rx!(r"^(?:porta|portas|janela|pagina|pasta|site|aba|arquivo|navegador|camera|musica|video|jogo|loja)s?$");
+        if units(&own) < 3 || common.hit(&plain(said.as_str())) || find(said.as_str(), apps, browser).is_some() {
+            return None;
+        }
+        let mut like: Vec<String> = apps.iter().map(|a| rx!(r"(?i)^(?:Microsoft|Google)\s+").swap(a.as_ref().trim(), "")).collect();
+        like.retain(|n| !n.contains(' ') && sound(n) == own);
+        let one = like.pop().filter(|n| like.iter().all(|x| x == n))?;
+        Some(format!("{}{one}{}", &request[..said.start()], &request[said.end()..]))
+    };
+    meant().unwrap_or_else(|| request.to_owned())
 }
 
 /// How much the name of a program is the one that was said.
