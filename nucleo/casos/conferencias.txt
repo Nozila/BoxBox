@@ -1340,3 +1340,9 @@ sim	oferece o pedido	apaga a luz da sala	A luz está acesa. Quer que eu apague?
 não	oferece o pedido	o portão tá fechado?	Está aberto. Quer que eu feche?
 não	oferece o pedido	fecha o portão	Fechei o portão. Posso trancar a porta também.
 não	oferece o pedido	fecha o portão	Fechei.
+# o que está aberto na frente responde antes da pessoa
+Pizza grande	já está aberto	tira o milho da minha pizza	Sacola|item:Suco|item:Pizza grande
+nada	já está aberto	tira o milho da minha pizza	Bloco|menu:Arquivo|botão:Ajuda
+nada	já está aberto	apaga isso	Bloco|botão:Apagar
+nada	já está aberto	tira o milho da minha pizza	Sacola|item:Pizza grande (não dá)
+Encomendas de hoje	já está aberto	cancela a encomenda	Loja|botão:Voltar|item:Encomendas de hoje

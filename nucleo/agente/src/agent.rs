@@ -20,7 +20,7 @@ use crate::preview;
 use crate::prompts::{here, FORM, LINES, PLAN, STRAIGHT};
 use crate::proofs::{bare, hollow, payload};
 use crate::routine::{self, Routine};
-use crate::runner::{accounts, Boxes, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
+use crate::runner::{here as here_of, accounts, Boxes, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
 use crate::rx::rx;
 use crate::sight::{close, find, get, list, mark, number};
 use crate::steps::{opened, Line};
@@ -226,6 +226,8 @@ struct Thinking {
     claimed: Option<String>,
     /// The screen whose picture it asked for, and how many times.
     peered: (Option<String>, usize),
+    /// The screens whose picture it already had.
+    viewed: HashSet<String>,
     blanks: usize,
     /// It asked for the picture of the window, and whether this round has one.
     eyes: bool,
@@ -1099,6 +1101,9 @@ impl<'a> Agent<'a> {
         };
         t.shown = picture.is_some();
         let page = self.page(t, typed);
+        if t.shown {
+            t.viewed.insert(mark(&page.seen));
+        }
         let user = self.tell(t, &page, round);
         self.answer(mind, t, &page, (&user, picture.as_deref()))
     }
@@ -1550,7 +1555,7 @@ impl<'a> Agent<'a> {
                     let now = Some(mark(&page.seen));
                     t.peered = if t.peered.0 == now { (now, t.peered.1 + 1) } else { (now, 1) };
                     if t.peered.1 > 2 {
-                        let had = if t.shown { "você já viu a imagem dela" } else { "não há imagem dela" };
+                        let had = if t.viewed.contains(&mark(&page.seen)) { "você já viu a imagem dela" } else { "não há imagem dela" };
                         return Ok(self.wait(t, format!("quis ver a imagem de novo -> a tela é a mesma e {had}: decida pelo que a lista diz, faça o que falta ou termine")));
                     }
                 }
@@ -1567,6 +1572,11 @@ impl<'a> Agent<'a> {
             _ => {}
         }
         let s = if t.small { self.better(mind, t, page, s) } else { s };
+        if s.verb == "perguntar" && self.done.is_empty() && !asks(&self.request) {
+            if let Some(here) = here_of(&self.request, &page.seen).filter(|_| t.doubts.insert("aqui".to_owned())) {
+                return Ok(self.wait(t, format!("quis perguntar à pessoa antes de olhar -> a janela que já está aberta fala disso (“{}”): comece por ela, e pergunte só se ainda houver mais de um jeito de entender o pedido", short(&here, 60))));
+            }
+        }
         if t.small && s.verb == "perguntar" {
             match self.question(t, page, &s) {
                 Some(Next::Go(left)) => return self.sound(t, page, left),

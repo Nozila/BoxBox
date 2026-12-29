@@ -334,6 +334,10 @@ fn the_same_picture_is_not_asked_for_without_end() {
     let mind = Writer::new(&["ver", "ver", "ver", "desisto cansei"], ["não"; 4]);
     let (done, trail, _) = draws(&mind, true);
     assert!(done.is_empty() && trail.matches("quis ver a imagem de novo -> a tela é a mesma e você já viu a imagem dela: decida").count() == 1, "{trail}");
+    // What it already saw counts also when this round has no picture.
+    let mind = Writer::new(&["ver", "ler", "ver", "ler", "ver", "desisto cansei"], ["não"; 4]);
+    let (_, trail, _) = draws(&mind, true);
+    assert!(trail.contains("você já viu a imagem dela") && !trail.contains("não há imagem dela"), "{trail}");
     // On another screen it counts from the beginning.
     let mind = Writer::new(&["ver", "ver", "clicar \"Novo\"", "ver", "ver", "desisto cansei"], ["não"; 4]);
     let (done, trail, _) = draws(&mind, true);
