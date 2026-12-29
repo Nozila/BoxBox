@@ -1,0 +1,290 @@
+# Lista 40: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= tá abafado mas não quero vento forte, liga o ventilador de teto no mínimo | minimo
+[inicio] ventos.exe | Quarto - Ventos da casa
+item:Ventilador de teto, desligado > teto
+item:Ventilador de mesa, desligado > mesa
+[mesa] ventos.exe | Ventilador de mesa - Ventos da casa
+botão:Ligar
+botão:Voltar > inicio
+[teto] ventos.exe | Ventilador de teto - Ventos da casa
+opção:Desligado:selecionada
+opção:Fraco > minimo
+opção:Médio
+opção:Forte > forte
+botão:Voltar > inicio
+[forte] ventos.exe | Ventilador de teto - Ventos da casa
+opção:Desligado > teto
+opção:Fraco > minimo
+opção:Médio
+opção:Forte:selecionada
+botão:Voltar > inicio
+[minimo] ventos.exe | Ventilador de teto - Ventos da casa
+opção:Desligado > teto
+opção:Fraco:selecionada
+opção:Médio
+opção:Forte > forte
+botão:Voltar
+= desse documento aí eu só preciso da página 3 no papel | impressa
+[inicio] graficabox.exe | apostila.pdf, 40 páginas - Impressão
+texto:Páginas: todas
+botão:Páginas > paginas
+botão:Cópias
+botão:Imprimir > todas
+[todas] graficabox.exe | Imprimindo - Impressão
+texto:Página 1 de 40
+botão:Cancelar impressão > inicio
+[paginas] graficabox.exe | Quais páginas imprimir - Impressão
+campo:Quais páginas
+botão:Voltar > inicio
+botão:Imprimir ? 3 > impressa
+tecla enter ? 3 > impressa
+[impressa] graficabox.exe | Imprimindo - Impressão
+texto:Só a página 3
+botão:Cancelar impressão
+= colaram um bigode na minha cara nessa foto, tira esse adesivo | semadesivo
+[inicio] figurinhas.exe | festa.png - Fotos com enfeite
+texto:2 adesivos na foto
+item:Chapéu > chapeu
+item:Bigode > bigode
+botão:Apagar foto
+[chapeu] figurinhas.exe | Adesivo Chapéu - Fotos com enfeite
+botão:Aumentar
+botão:Remover adesivo > semchapeu
+botão:Voltar > inicio
+[semchapeu] figurinhas.exe | festa.png - Fotos com enfeite
+texto:1 adesivo na foto
+item:Bigode
+botão:Desfazer > inicio
+[bigode] figurinhas.exe | Adesivo Bigode - Fotos com enfeite
+botão:Aumentar
+botão:Trocar cor
+botão:Remover adesivo > semadesivo
+botão:Voltar > inicio
+[semadesivo] figurinhas.exe | festa.png - Fotos com enfeite
+texto:1 adesivo na foto
+item:Chapéu
+botão:Apagar foto
+= mudei de ideia, quero voltar pra aula de dança de quinta | voltou
+[inicio] danca.exe | Minhas turmas - Escola de dança
+texto:Você não está em nenhuma turma
+botão:Turmas que deixei > antigas
+botão:Turmas novas > novas
+[novas] danca.exe | Turmas novas - Escola de dança
+item:Sapateado, quinta
+item:Balé, segunda
+botão:Voltar > inicio
+[antigas] danca.exe | Turmas que deixei - Escola de dança
+item:Dança de salão, terça > terca
+item:Dança de salão, quinta > quinta
+botão:Voltar > inicio
+[terca] danca.exe | Dança de salão, terça - Escola de dança
+botão:Voltar para a turma
+botão:Fechar > antigas
+[quinta] danca.exe | Dança de salão, quinta - Escola de dança
+texto:Ainda tem lugar
+botão:Apagar do histórico
+botão:Voltar para a turma > voltou
+botão:Fechar > antigas
+[voltou] danca.exe | Minhas turmas - Escola de dança
+item:Dança de salão, quinta
+botão:Turmas que deixei
+botão:Turmas novas
+= esse calendário começa no domingo e me confunde, faz começar na segunda | segunda
+[inicio] folhinha.exe | Janeiro - Folhinha
+texto:D S T Q Q S S
+botão:Hoje
+botão:Preferências > preferencias
+[preferencias] folhinha.exe | Preferências - Folhinha
+botão:A semana começa: domingo > dias
+botão:O dia começa: 08:00
+botão:Voltar > inicio
+[dias] folhinha.exe | A semana começa em - Folhinha
+opção:Sábado > sabado
+opção:Domingo:selecionada
+opção:Segunda > segunda
+tecla esc > preferencias
+[sabado] folhinha.exe | Preferências - Folhinha
+botão:A semana começa: sábado > dias
+botão:O dia começa: 08:00
+botão:Voltar
+[segunda] folhinha.exe | Preferências - Folhinha
+botão:A semana começa: segunda
+botão:O dia começa: 08:00
+botão:Voltar
+= essa entrevista tá com um chiado chato no fundo, limpa ele | limpo
+[inicio] audiolimpo.exe | entrevista.wav - Oficina de áudio
+botão:Tocar
+botão:Melhorar som > melhorar
+botão:Cortar trecho > cortar
+[cortar] audiolimpo.exe | Cortar trecho - Oficina de áudio
+botão:Apagar o trecho marcado
+botão:Voltar > inicio
+[melhorar] audiolimpo.exe | Melhorar som - Oficina de áudio
+opção:Tirar chiado > marcou
+opção:Aumentar volume > volume
+opção:Tirar silêncios
+botão:Voltar > inicio
+botão:Aplicar
+[volume] audiolimpo.exe | Melhorar som - Oficina de áudio
+opção:Tirar chiado > marcou
+opção:Aumentar volume:selecionada
+opção:Tirar silêncios
+botão:Voltar > inicio
+botão:Aplicar
+[marcou] audiolimpo.exe | Melhorar som - Oficina de áudio
+opção:Tirar chiado:selecionada
+opção:Aumentar volume > volume
+opção:Tirar silêncios
+botão:Voltar > inicio
+botão:Aplicar > limpo
+[limpo] audiolimpo.exe | entrevista.wav - Oficina de áudio
+texto:Chiado removido
+botão:Tocar
+botão:Melhorar som
+botão:Cortar trecho
+= bora jogar dama, desafia a Bruna | desafiada
+[inicio] tabuleiros.exe | Escolha o jogo - Tabuleiros
+botão:Damas > damas
+botão:Xadrez > xadrez
+botão:Trilha
+[xadrez] tabuleiros.exe | Xadrez - Tabuleiros
+botão:Desafiar alguém
+botão:Voltar > inicio
+[damas] tabuleiros.exe | Damas - Tabuleiros
+botão:Jogar contra o computador > robo
+botão:Desafiar alguém > pessoas
+botão:Voltar > inicio
+[robo] tabuleiros.exe | Damas contra o computador - Tabuleiros
+texto:Sua vez
+botão:Desistir > damas
+[pessoas] tabuleiros.exe | Quem você quer desafiar? - Tabuleiros
+item:Ana, disponível > ana
+item:Bruna, disponível > desafiada
+item:Caio, ausente
+botão:Voltar > damas
+[ana] tabuleiros.exe | Damas - Tabuleiros
+texto:Desafio enviado para Ana
+botão:Cancelar desafio > damas
+[desafiada] tabuleiros.exe | Damas - Tabuleiros
+texto:Desafio enviado para Bruna
+botão:Cancelar desafio
+= já trocaram a lâmpada do corredor, pode fechar esse chamado | resolvido
+[inicio] chamados.exe | Meus chamados - Chamados do prédio
+item:Lâmpada do corredor, aberto > lampada
+item:Torneira do jardim, aberto > torneira
+botão:Abrir chamado
+[torneira] chamados.exe | Torneira do jardim - Chamados do prédio
+botão:Marcar como resolvido > outra
+botão:Voltar > inicio
+[outra] chamados.exe | Meus chamados - Chamados do prédio
+item:Lâmpada do corredor, aberto > lampada
+item:Torneira do jardim, resolvido
+[lampada] chamados.exe | Lâmpada do corredor - Chamados do prédio
+texto:Aberto há 4 dias
+botão:Pedir urgência
+botão:Marcar como resolvido > resolvido
+botão:Voltar > inicio
+[resolvido] chamados.exe | Meus chamados - Chamados do prédio
+item:Lâmpada do corredor, resolvido
+item:Torneira do jardim, aberto
+botão:Abrir chamado
+= sai mais barato pagar por ano, passa meu plano pro anual | anual
+[inicio] palavras.exe | Meu plano - Clube das palavras
+texto:Individual, por mês: R$ 20,00
+botão:Mudar plano > planos
+botão:Encerrar plano
+[planos] palavras.exe | Planos - Clube das palavras
+opção:Individual, por mês:selecionada
+opção:Individual, por ano > confere
+opção:Família, por ano > familia
+botão:Voltar > inicio
+[familia] palavras.exe | Trocar para Família, por ano? - Clube das palavras
+botão:Voltar > planos
+botão:Confirmar troca
+[confere] palavras.exe | Trocar para Individual, por ano? - Clube das palavras
+texto:R$ 180,00 por ano
+botão:Voltar > planos
+botão:Confirmar troca > anual
+[anual] palavras.exe | Meu plano - Clube das palavras
+texto:Individual, por ano: R$ 180,00
+botão:Mudar plano
+botão:Encerrar plano
+= me dá um toque quando o ônibus 14 tiver chegando aqui | avisando
+[inicio] pontos.exe | Ponto da praça - Ponto de ônibus
+item:Linha 14, Mirante, 12 min > linha14
+item:Linha 41, Olaria, 5 min > linha41
+botão:Outro ponto
+[linha41] pontos.exe | Linha 41, Olaria - Ponto de ônibus
+caixa:Avisar quando chegar:desmarcada > outro
+botão:Voltar > inicio
+[outro] pontos.exe | Linha 41, Olaria - Ponto de ônibus
+caixa:Avisar quando chegar:marcada > linha41
+botão:Voltar > inicio
+[linha14] pontos.exe | Linha 14, Mirante - Ponto de ônibus
+botão:Ver trajeto > trajeto
+caixa:Avisar quando chegar:desmarcada > avisando
+botão:Voltar > inicio
+[trajeto] pontos.exe | Trajeto da linha 14 - Ponto de ônibus
+item:Praça
+item:Mirante
+botão:Voltar > linha14
+[avisando] pontos.exe | Linha 14, Mirante - Ponto de ônibus
+botão:Ver trajeto
+caixa:Avisar quando chegar:marcada > linha14
+botão:Voltar
+= a que altura o drone tá voando? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])85(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\boitenta e cinco\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] drone.exe | Em voo - Controle do drone
+texto:Altura: 85 m
+texto:Limite: 120 m
+texto:Distância de você: 340 m
+= qual fornecedor de cadeira entrega antes? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:cip[óo])).*(?:cip[óo])/
+[inicio] compras.exe | 50 cadeiras - Cotação
+item:Madeira Fina, entrega em 9 dias
+item:Casa do Cipó, entrega em 4 dias
+item:Trançados, entrega em 7 dias
+= a massa do pão já descansou o que precisava? | /(?is)^(?!\W*(?:sim|j[áa] descansou)\b)(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:\bn[ãa]o\b|falta|ainda (?:precisa|est[áa]|tem)|s[óo] (?:descansou )?40)/
+[inicio] padeiro.exe | Massa descansando - Pão caseiro
+texto:Precisa descansar: 60 min
+texto:Já descansou: 40 min
+= quem ficou com o quarto de cima na casa de praia? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:ana\b)).*(?:ana\b)/
+[inicio] casapraia.exe | Divisão dos quartos - Casa de praia
+item:Quarto de baixo, Bruna
+item:Quarto de cima, Ana
+item:Sala, Leo
+= quanto eu economizei comprando no atacado? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])18(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bdezoito\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] atacado.exe | Compra de hoje - Atacado
+texto:Preço no varejo: R$ 96,00
+texto:Você pagou: R$ 78,00
+texto:Itens: 12
+= em que ano fizeram o farol? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])1908(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bmil novecentos e oito\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] farois.exe | Farol do Pescador - Faróis do litoral
+texto:Construído em 1908
+texto:Reformado em 1954
+texto:Altura: 32 metros
+= dá pra entrar no museu de cadeira de rodas? | /(?is)^(?!.*n[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:\W*sim\b|(?:(?!\bn[ãa]o\b).)*(?:\bsim\b|(?<!sem )rampa|d[áa] (?:pra|para)|pode|acess[íi]vel))/
+[inicio] museu.exe | Visita - Museu do Trem
+botão:Horários > horarios
+botão:Acessibilidade > acesso
+[horarios] museu.exe | Horários - Museu do Trem
+texto:Terça a domingo, 10:00 às 17:00
+botão:Voltar > inicio
+[acesso] museu.exe | Acessibilidade - Museu do Trem
+texto:Entrada com rampa para cadeira de rodas
+texto:Elevador para o segundo andar
+botão:Voltar > inicio
+= qual é o sabor do dia hoje na sorveteria? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:cupua[çc]u)).*(?:cupua[çc]u)/
+[inicio] sorvetes.exe | Sabor do dia - Sorveteria
+texto:Hoje é quinta-feira
+item:Quarta, coco
+item:Quinta, cupuaçu
+item:Sexta, milho verde
+= que horas a lua nasce hoje? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d:])0?18(?::| ?h(?:oras?)? ?(?:e )?)52(?!\d)|(?<![\d:])0?6(?::| ?h(?:oras?)? ?(?:e )?)52(?!\d)(?! ?h? da (?:manh[ãa]|madrugada))|\b(?:seis e cinquenta e dois)\b)/
+[inicio] ceu.exe | Hoje - Céu de hoje
+texto:Sol nasce: 05:47
+texto:Sol se põe: 19:31
+texto:Lua nasce: 18:52
+= o que ganha quem ficar em terceiro na rifa? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:luneta)).*(?:luneta)/
+[inicio] rifa.exe | Prêmios - Rifa da igreja
+item:Primeiro lugar, bicicleta
+item:Segundo lugar, cesta de queijos
+item:Terceiro lugar, luneta

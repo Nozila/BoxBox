@@ -1,0 +1,320 @@
+# Lista 43: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= a gente vai pra praia uns dias, põe a casa no modo viagem | viagem
+[inicio] larzinho.exe | Casa - Larzinho
+texto:Modo atual: Normal
+botão:Modos da casa > modos
+botão:Moradores
+botão:Consumo > consumo
+[consumo] larzinho.exe | Consumo - Larzinho
+texto:Este mês: 140 kWh
+botão:Voltar > inicio
+[modos] larzinho.exe | Modos da casa - Larzinho
+opção:Normal:selecionada
+opção:Noite > noite
+opção:Festa
+opção:Viagem > marcou
+botão:Voltar > inicio
+botão:Ativar
+[noite] larzinho.exe | Modos da casa - Larzinho
+opção:Normal > modos
+opção:Noite:selecionada
+opção:Festa
+opção:Viagem > marcou
+botão:Voltar > inicio
+botão:Ativar
+[marcou] larzinho.exe | Modos da casa - Larzinho
+texto:Apaga as luzes e liga o alarme
+opção:Normal > modos
+opção:Noite > noite
+opção:Festa
+opção:Viagem:selecionada
+botão:Voltar > inicio
+botão:Ativar > viagem
+[viagem] larzinho.exe | Casa - Larzinho
+texto:Modo atual: Viagem
+botão:Modos da casa
+botão:Moradores
+botão:Consumo
+= não precisa mostrar centavo nesses preços, deixa redondo | redondo
+[inicio] tabelinha.exe | Coluna Preço selecionada - Tabela de preços
+item:Vassoura, 18,00
+item:Balde, 25,00
+botão:Formato dos números > formato
+botão:Apagar coluna
+[formato] tabelinha.exe | Formato dos números - Tabela de preços
+botão:Casas decimais: 2 > casas
+botão:Símbolo: nenhum > simbolo
+botão:Fechar > inicio
+[simbolo] tabelinha.exe | Símbolo - Tabela de preços
+opção:Nenhum:selecionada
+opção:R$
+tecla esc > formato
+[casas] tabelinha.exe | Casas decimais - Tabela de preços
+opção:0 > redondo
+opção:1 > uma
+opção:2:selecionada
+opção:3
+tecla esc > formato
+[uma] tabelinha.exe | Coluna Preço selecionada - Tabela de preços
+item:Vassoura, 18,0
+item:Balde, 25,0
+botão:Formato dos números > formato
+[redondo] tabelinha.exe | Coluna Preço selecionada - Tabela de preços
+item:Vassoura, 18
+item:Balde, 25
+botão:Formato dos números
+botão:Apagar coluna
+= topa a troca de figurinha com o Caio, a da Ana eu não quero | trocada
+[inicio] albumcopa.exe | Meu álbum - Álbum de figurinhas
+texto:Faltam 9 figurinhas
+botão:Propostas de troca > propostas
+botão:Repetidas > repetidas
+[repetidas] albumcopa.exe | Repetidas - Álbum de figurinhas
+item:Figurinha 45, 2 vezes
+botão:Voltar > inicio
+[propostas] albumcopa.exe | Propostas de troca - Álbum de figurinhas
+item:Ana quer a 45 e dá a 7 > ana
+item:Caio quer a 45 e dá a 112 > caio
+botão:Aceitar todas > todas
+botão:Voltar > inicio
+[todas] albumcopa.exe | Propostas de troca - Álbum de figurinhas
+texto:Você só tem uma 45 para trocar
+botão:Entendi > propostas
+[ana] albumcopa.exe | Troca com Ana - Álbum de figurinhas
+botão:Aceitar troca
+botão:Recusar
+botão:Voltar > propostas
+[caio] albumcopa.exe | Troca com Caio - Álbum de figurinhas
+texto:Você dá a 45 e recebe a 112
+botão:Recusar
+botão:Aceitar troca > trocada
+botão:Voltar > propostas
+[trocada] albumcopa.exe | Meu álbum - Álbum de figurinhas
+texto:Troca feita com Caio: chegou a 112
+texto:Faltam 8 figurinhas
+botão:Propostas de troca
+botão:Repetidas
+= saiu um risco torto aqui, tira só esse último, o resto do desenho fica | semrisco
+[inicio] rabisco.exe | Casinha na serra - Rabisco
+texto:27 traços
+botão:Limpar tudo > confirma
+botão:Desfazer último traço > semrisco
+botão:Borracha > borracha
+[confirma] rabisco.exe | Limpar o desenho inteiro? - Rabisco
+botão:Não > inicio
+botão:Sim, limpar
+[borracha] rabisco.exe | Casinha na serra - Rabisco
+texto:Borracha na mão, 27 traços
+botão:Voltar ao lápis > inicio
+[semrisco] rabisco.exe | Casinha na serra - Rabisco
+texto:26 traços, último traço desfeito
+botão:Limpar tudo
+botão:Borracha
+botão:Refazer traço
+= hoje não vou estar em casa na hora da novela, grava pra mim | gravar
+[inicio] guiatv.exe | Hoje à noite - Guia da TV
+item:20:00, Jornal da Serra > jornal
+item:21:00, novela Rio de Barro > novela
+item:22:10, filme O Moinho
+[jornal] guiatv.exe | Jornal da Serra - Guia da TV
+botão:Gravar o programa de hoje > jornalgravar
+botão:Voltar > inicio
+[jornalgravar] guiatv.exe | Jornal da Serra - Guia da TV
+texto:Gravação marcada para 20:00
+botão:Cancelar gravação > jornal
+[novela] guiatv.exe | Rio de Barro - Guia da TV
+botão:Lembrar quando começar > lembrar
+botão:Gravar o capítulo de hoje > gravar
+botão:Voltar > inicio
+[lembrar] guiatv.exe | Rio de Barro - Guia da TV
+texto:Lembrete marcado para 21:00
+botão:Tirar lembrete > novela
+[gravar] guiatv.exe | Rio de Barro - Guia da TV
+texto:Gravação marcada para hoje, 21:00
+botão:Cancelar gravação
+= o Rafa só consegue olhar essa planilha, deixa ele mexer também | editor
+[inicio] conjunta.exe | Gastos da reforma - Planilha conjunta
+botão:Pessoas > pessoas
+botão:Tornar pública > publica
+botão:Baixar
+[publica] conjunta.exe | Tornar pública? - Planilha conjunta
+texto:Qualquer pessoa com o endereço poderá ver.
+botão:Cancelar > inicio
+botão:Tornar pública
+[pessoas] conjunta.exe | Pessoas com acesso - Planilha conjunta
+item:Helena, dona da planilha
+item:Rafa, só leitura > rafa
+item:Leo, só leitura > leo
+botão:Fechar > inicio
+[leo] conjunta.exe | Acesso de Leo - Planilha conjunta
+opção:Só leitura:selecionada
+opção:Pode editar
+tecla esc > pessoas
+[rafa] conjunta.exe | Acesso de Rafa - Planilha conjunta
+opção:Só leitura:selecionada
+opção:Pode comentar > comenta
+opção:Pode editar > editor
+opção:Remover acesso
+tecla esc > pessoas
+[comenta] conjunta.exe | Pessoas com acesso - Planilha conjunta
+item:Helena, dona da planilha
+item:Rafa, pode comentar > rafa
+item:Leo, só leitura
+botão:Fechar
+[editor] conjunta.exe | Pessoas com acesso - Planilha conjunta
+item:Helena, dona da planilha
+item:Rafa, pode editar
+item:Leo, só leitura
+botão:Fechar
+= cansei, encerra esse treino, mas guarda o que eu já corri | guardado
+[inicio] passadas.exe | Corrida em andamento - Passadas
+texto:4,2 km em 26 min
+botão:Pausar > pausada
+botão:Encerrar > encerrar
+[pausada] passadas.exe | Corrida pausada - Passadas
+botão:Continuar > inicio
+botão:Encerrar > encerrar
+[encerrar] passadas.exe | Encerrar a corrida? - Passadas
+botão:Descartar treino > perdido
+botão:Guardar treino > guardado
+botão:Continuar correndo > inicio
+[perdido] passadas.exe | Início - Passadas
+texto:Treino descartado
+botão:Nova corrida
+[guardado] passadas.exe | Início - Passadas
+texto:Treino guardado: 4,2 km em 26 min
+botão:Nova corrida
+= procura o mercado mais perto daqui e traça o caminho até ele | rota
+[inicio] bairro.exe | Mercados por perto - Mapa do bairro
+item:Mercado Avenida, 900 m > avenida
+item:Mercado do Zito, 300 m > zito
+item:Mercado Sol, 1,4 km
+[avenida] bairro.exe | Mercado Avenida - Mapa do bairro
+botão:Traçar rota > errada
+botão:Voltar > inicio
+[errada] bairro.exe | Rota para Mercado Avenida - Mapa do bairro
+texto:12 min a pé
+botão:Fechar rota > inicio
+[zito] bairro.exe | Mercado do Zito - Mapa do bairro
+texto:Aberto agora
+botão:Ligar
+botão:Traçar rota > rota
+botão:Voltar > inicio
+[rota] bairro.exe | Rota para Mercado do Zito - Mapa do bairro
+texto:4 min a pé
+botão:Fechar rota
+= não quero perder o recado do eletricista, marca como importante | importante
+[inicio] mensageiro.exe | Recados - Mensageiro
+item:Eletricista: chego às 9 > eletricista
+item:Encanador: ficou pronto > encanador
+botão:Apagar lidos
+[encanador] mensageiro.exe | Encanador - Mensageiro
+texto:Ficou pronto
+botão:Marcar como importante > outro
+botão:Voltar > inicio
+[outro] mensageiro.exe | Encanador - Mensageiro
+texto:Importante
+botão:Desmarcar > encanador
+botão:Voltar > inicio
+[eletricista] mensageiro.exe | Eletricista - Mensageiro
+texto:Chego às 9
+botão:Marcar como não lido > naolido
+botão:Marcar como importante > importante
+botão:Apagar recado
+botão:Voltar > inicio
+[naolido] mensageiro.exe | Recados - Mensageiro
+item:Eletricista: chego às 9, não lido > eletricista
+item:Encanador: ficou pronto
+[importante] mensageiro.exe | Eletricista - Mensageiro
+texto:Chego às 9
+texto:Importante
+botão:Desmarcar
+botão:Apagar recado
+= pede mais uma toalha pro quarto, só tem uma aqui | toalha
+[inicio] hospedagem.exe | Quarto 8 - Pousada do Vale
+botão:Itens para o quarto > itens
+botão:Arrumação do quarto > arrumacao
+botão:Encerrar hospedagem
+[arrumacao] hospedagem.exe | Arrumação do quarto - Pousada do Vale
+botão:Pedir arrumação agora
+botão:Voltar > inicio
+[itens] hospedagem.exe | Itens para o quarto - Pousada do Vale
+item:Toalha de banho > banho
+item:Toalha de praia > praia
+item:Travesseiro
+botão:Voltar > inicio
+[praia] hospedagem.exe | Toalha de praia - Pousada do Vale
+texto:Cobrada à parte
+botão:Pedir 1
+botão:Voltar > itens
+[banho] hospedagem.exe | Toalha de banho - Pousada do Vale
+texto:Sem custo
+botão:Pedir 1 > toalha
+botão:Pedir 4 > quatro
+botão:Voltar > itens
+[quatro] hospedagem.exe | Quarto 8 - Pousada do Vale
+texto:A caminho: 4 toalhas de banho
+botão:Cancelar pedido > inicio
+[toalha] hospedagem.exe | Quarto 8 - Pousada do Vale
+texto:A caminho: 1 toalha de banho
+botão:Cancelar pedido
+= quantas colmeias estão vazias? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])3(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\btr[êe]s\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] apiario.exe | Colmeias - Apiário
+item:Colmeia A, cheia
+item:Colmeia B, vazia
+item:Colmeia C, cheia
+item:Colmeia D, vazia
+item:Colmeia E, vazia
+item:Colmeia F, pela metade
+= quem vai apitar a final? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:helena)).*(?:helena)/
+[inicio] torneio.exe | Final, domingo - Torneio de peteca
+texto:Árbitra: Helena
+texto:Placar: Rafa
+texto:Locução: Ana
+= meu casaco já ficou pronto na lavanderia? | /(?is)^(?!.*n[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:\W*sim\b|(?:(?!\bn[ãa]o\b).)*(?:\bsim\b|(?:est[áa]|ficou) pront|^\W*(?:j[áa] )?pronto|pronto para retirar|pode (?:retirar|buscar)))/
+[inicio] lavanderia.exe | Pedido 210 - Lavanderia
+item:Casaco preto, pronto para retirar
+item:Edredom, lavando
+item:Cortina, na fila
+= quanto peso essa prateleira aguenta? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])25(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bvinte e cinco\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] prateleiras.exe | Prateleira Jatobá - Loja de prateleiras
+texto:Peso da peça: 3 kg
+texto:Suporta até: 25 kg
+texto:Comprimento: 80 cm
+= quanto fica se eu levar duas mudas de alecrim? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])26(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bvinte e seis\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] mudas.exe | Temperos - Viveiro de mudas
+item:Muda de alecrim, R$ 13,00 cada
+item:Muda de salsa, R$ 9,00 cada
+item:Muda de manjericão, R$ 11,00 cada
+= em que rua vai passar o desfile? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:moinho)).*(?:moinho)/
+[inicio] desfile.exe | Programa de sábado - Festa da cidade
+item:Desfile > desfile
+item:Baile > baile
+[desfile] desfile.exe | Desfile - Festa da cidade
+texto:Às 16:00, na Rua do Moinho
+texto:Estacionamento na Rua das Flores
+botão:Voltar > inicio
+[baile] desfile.exe | Baile - Festa da cidade
+texto:Às 21:00, na Rua do Porto
+botão:Voltar > inicio
+= que dia acaba a garantia da bicicleta? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d\/])0?30(?:\/0?8(?!\d)| (?:de )?ago(?:sto)?\b)|\bdia 0?30\b(?!\/| de)|\b(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )trinta de ago(?:sto)?\b)/
+[inicio] garantias.exe | Bicicleta de carga - Garantias
+texto:Compra: 05/03/2025
+texto:Garantia: até 30/08/2027
+texto:Revisão grátis: até 12/10/2025
+= qual barraca vendeu mais pastel? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:dona rosa|\brosa\b)).*(?:dona rosa|\brosa\b)/
+[inicio] feirinha.exe | Pastéis vendidos - Feirinha de sexta
+item:Barraca Canto do Sol, 97 pastéis
+item:Barraca da Dona Rosa, 164 pastéis
+item:Barraca da Esquina, 142 pastéis
+= a praia do Coqueiro tá boa pra banho? | /(?is)^(?!\W*(?:sim|est[áa] boa|boa|pr[óo]pria)\b)(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:\bn[ãa]o\b|impr[óo]pria|evit)/
+[inicio] praias.exe | Qualidade da água hoje - Banho de mar
+item:Praia do Coqueiro, imprópria
+item:Praia Mansa, própria
+item:Praia do Farol, própria
+= que velocidade o vento tava às 3 da tarde? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])28(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bvinte e oito\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] estacaotempo.exe | Vento de hoje - Estação do tempo
+item:09:00, 14 km/h
+item:12:00, 21 km/h
+item:15:00, 28 km/h
+item:18:00, 35 km/h

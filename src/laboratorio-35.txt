@@ -1,0 +1,322 @@
+# Lista 35: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= o portão da garagem ficou aberto, fecha ele pra mim | fechado
+[inicio] portoes.exe | Entradas da casa - Portões
+item:Portão social, aberto > social
+item:Portão da garagem, aberto > garagem
+item:Porteira do sítio, fechada
+[social] portoes.exe | Portão social - Portões
+texto:Aberto
+botão:Fechar portão > socialfechado
+botão:Voltar > inicio
+[socialfechado] portoes.exe | Portão social - Portões
+texto:Fechado
+botão:Abrir portão > social
+botão:Voltar > inicio
+[garagem] portoes.exe | Portão da garagem - Portões
+texto:Aberto
+botão:Abrir só para pedestre
+botão:Fechar portão > fechado
+botão:Voltar > inicio
+[fechado] portoes.exe | Portão da garagem - Portões
+texto:Fechado
+botão:Abrir portão > garagem
+botão:Voltar
+= essa cifra tá aguda demais pra minha voz, desce um tom inteiro | fa
+[inicio] cifras.exe | Moda da Lagoa - Cifras
+texto:Tom: Sol
+botão:Mudar tom > tom
+botão:Rolagem automática
+botão:Tamanho da letra
+[tom] cifras.exe | Mudar tom - Cifras
+texto:Tom: Sol
+botão:Subir meio tom
+botão:Subir um tom > la
+botão:Descer meio tom > fasus
+botão:Descer um tom > fa
+botão:Fechar > inicio
+[la] cifras.exe | Moda da Lagoa - Cifras
+texto:Tom: Lá, um tom acima
+botão:Voltar ao tom original > inicio
+[fasus] cifras.exe | Moda da Lagoa - Cifras
+texto:Tom: Fá sustenido, meio tom abaixo
+botão:Voltar ao tom original > inicio
+[fa] cifras.exe | Moda da Lagoa - Cifras
+texto:Tom: Fá, um tom abaixo
+botão:Mudar tom
+botão:Rolagem automática
+= pede mais uma caixa do remédio da Bia, o do Leo ainda tem | pedido
+[inicio] receitas.exe | Remédios de casa - Farmácia da família
+item:Leo, spray nasal, meio frasco > leo
+item:Bia, xarope de guaco, acabou > bia
+botão:Adicionar remédio
+[leo] receitas.exe | Leo, spray nasal - Farmácia da família
+botão:Pedir reposição > leopedido
+botão:Voltar > inicio
+[leopedido] receitas.exe | Confirmar pedido - Farmácia da família
+texto:1 spray nasal para Leo
+botão:Cancelar > leo
+botão:Confirmar pedido
+[bia] receitas.exe | Bia, xarope de guaco - Farmácia da família
+botão:Parar de acompanhar
+botão:Pedir reposição > confere
+botão:Voltar > inicio
+[confere] receitas.exe | Confirmar pedido - Farmácia da família
+texto:1 xarope de guaco para Bia
+botão:Cancelar > bia
+botão:Confirmar pedido > pedido
+[pedido] receitas.exe | Remédios de casa - Farmácia da família
+item:Leo, spray nasal, meio frasco
+item:Bia, xarope de guaco, reposição a caminho
+botão:Adicionar remédio
+= essa buzina do despertador me mata de susto, bota passarinho no lugar | passarinho
+[inicio] despertador.exe | Alarme das 06:40 - Despertador
+texto:Segunda a sexta
+botão:Som: Buzina > sons
+botão:Volume: Alto
+botão:Apagar alarme
+[sons] despertador.exe | Som do alarme - Despertador
+opção:Buzina:selecionada
+opção:Passarinhos > marcado
+opção:Sino de igreja > sino
+botão:Cancelar > inicio
+botão:Salvar
+[sino] despertador.exe | Som do alarme - Despertador
+opção:Buzina > sons
+opção:Passarinhos > marcado
+opção:Sino de igreja:selecionada
+botão:Cancelar > inicio
+botão:Salvar
+[marcado] despertador.exe | Som do alarme - Despertador
+opção:Buzina > sons
+opção:Passarinhos:selecionada
+opção:Sino de igreja > sino
+botão:Cancelar > inicio
+botão:Salvar > passarinho
+[passarinho] despertador.exe | Alarme das 06:40 - Despertador
+texto:Segunda a sexta
+botão:Som: Passarinhos
+botão:Volume: Alto
+botão:Apagar alarme
+= anexa o recibo nessa mensagem, mas o pdf, não a foto | anexado
+[inicio] recados.exe | Mensagem para Helena - Recados
+texto:Oi Helena, segue o recibo.
+botão:Anexar > arquivos
+botão:Descartar
+botão:Enviar
+[arquivos] recados.exe | Escolher arquivo - Recados
+item:recibo.jpg, imagem > foto
+item:recibo.pdf, documento > pdf
+item:receita.pdf, documento > receita
+botão:Cancelar > inicio
+[foto] recados.exe | Escolher arquivo - Recados
+texto:Selecionado: recibo.jpg
+botão:Anexar arquivo > fotoanexada
+botão:Escolher outro > arquivos
+[fotoanexada] recados.exe | Mensagem para Helena - Recados
+texto:Anexo: recibo.jpg
+botão:Remover anexo > inicio
+botão:Enviar
+[receita] recados.exe | Escolher arquivo - Recados
+texto:Selecionado: receita.pdf
+botão:Anexar arquivo > receitaanexada
+botão:Escolher outro > arquivos
+[receitaanexada] recados.exe | Mensagem para Helena - Recados
+texto:Anexo: receita.pdf
+botão:Remover anexo > inicio
+botão:Enviar
+[pdf] recados.exe | Escolher arquivo - Recados
+texto:Selecionado: recibo.pdf
+botão:Anexar arquivo > anexado
+botão:Escolher outro > arquivos
+[anexado] recados.exe | Mensagem para Helena - Recados
+texto:Oi Helena, segue o recibo.
+texto:Anexo: recibo.pdf
+botão:Remover anexo
+botão:Enviar
+= esse título tá torto na esquerda, joga ele pro meio | centro
+[inicio] jornalzinho.exe | Edição de abril - Jornalzinho
+texto:Título selecionado, alinhado à esquerda
+botão:Fonte
+botão:Alinhamento > alinhar
+botão:Excluir título
+[alinhar] jornalzinho.exe | Alinhamento - Jornalzinho
+opção:À esquerda:selecionada
+opção:Centralizar > centro
+opção:À direita > direita
+tecla esc > inicio
+[direita] jornalzinho.exe | Edição de abril - Jornalzinho
+texto:Título selecionado, alinhado à direita
+botão:Fonte
+botão:Alinhamento > alinhar
+[centro] jornalzinho.exe | Edição de abril - Jornalzinho
+texto:Título selecionado, centralizado
+botão:Fonte
+botão:Alinhamento
+botão:Excluir título
+= já decorei a ordem dessas cartas de estudo, embaralha elas | misturado
+[inicio] fichas.exe | Capitais da Europa - Fichas de estudo
+texto:30 cartas, em ordem alfabética
+botão:Estudar agora > estudo
+botão:Opções do baralho > opcoes
+[estudo] fichas.exe | Carta 1 de 30 - Fichas de estudo
+texto:Albânia
+botão:Mostrar resposta
+botão:Encerrar estudo > inicio
+[opcoes] fichas.exe | Opções do baralho - Fichas de estudo
+botão:Embaralhar cartas > misturado
+botão:Inverter frente e verso > invertido
+botão:Zerar progresso
+botão:Voltar > inicio
+[invertido] fichas.exe | Capitais da Europa - Fichas de estudo
+texto:30 cartas, frente e verso invertidos
+botão:Desfazer > inicio
+[misturado] fichas.exe | Capitais da Europa - Fichas de estudo
+texto:30 cartas, embaralhadas
+botão:Estudar agora
+botão:Opções do baralho
+= minha bike tá rangendo, marca uma revisão pra sábado de manhã | marcada
+[inicio] oficinabike.exe | Minha bicicleta - Oficina de bicicletas
+botão:Marcar revisão > horarios
+botão:Comprar peças
+botão:Vender bicicleta
+[horarios] oficinabike.exe | Horários para revisão - Oficina de bicicletas
+item:Sexta, manhã > sexta
+item:Sábado, manhã > sabado
+item:Sábado, tarde > tarde
+botão:Voltar > inicio
+[sexta] oficinabike.exe | Revisão, sexta de manhã - Oficina de bicicletas
+botão:Confirmar > erradasexta
+botão:Voltar > horarios
+[erradasexta] oficinabike.exe | Minha bicicleta - Oficina de bicicletas
+texto:Revisão marcada: sexta de manhã
+botão:Desmarcar > inicio
+[tarde] oficinabike.exe | Revisão, sábado à tarde - Oficina de bicicletas
+botão:Confirmar > erradatarde
+botão:Voltar > horarios
+[erradatarde] oficinabike.exe | Minha bicicleta - Oficina de bicicletas
+texto:Revisão marcada: sábado à tarde
+botão:Desmarcar > inicio
+[sabado] oficinabike.exe | Revisão, sábado de manhã - Oficina de bicicletas
+botão:Confirmar > marcada
+botão:Voltar > horarios
+[marcada] oficinabike.exe | Minha bicicleta - Oficina de bicicletas
+texto:Revisão marcada: sábado de manhã
+botão:Desmarcar
+botão:Comprar peças
+= quando eu ligar pros outros não quero que vejam meu número | oculto
+[inicio] discador.exe | Teclado - Telefone de mesa
+botão:Contatos
+botão:Ajustes de chamada > ajustes
+botão:Ligar
+[ajustes] discador.exe | Ajustes de chamada - Telefone de mesa
+caixa:Chamada em espera:marcada
+caixa:Esconder meu número:desmarcada > oculto
+caixa:Recusar números desconhecidos:desmarcada > recusa
+botão:Voltar > inicio
+[recusa] discador.exe | Ajustes de chamada - Telefone de mesa
+caixa:Chamada em espera:marcada
+caixa:Esconder meu número:desmarcada
+caixa:Recusar números desconhecidos:marcada > ajustes
+botão:Voltar > inicio
+[oculto] discador.exe | Ajustes de chamada - Telefone de mesa
+caixa:Chamada em espera:marcada
+caixa:Esconder meu número:marcada > ajustes
+caixa:Recusar números desconhecidos:desmarcada
+botão:Voltar
+= o neném acabou de mamar do lado esquerdo, registra aí | registrada
+[inicio] bebe.exe | Hoje - Diário do bebê
+texto:Última mamada: 09:10, lado direito
+botão:Mamada > mamada
+botão:Fralda > fralda
+botão:Soneca
+[fralda] bebe.exe | Registrar fralda - Diário do bebê
+botão:Só xixi
+botão:Voltar > inicio
+[mamada] bebe.exe | Registrar mamada - Diário do bebê
+opção:Lado esquerdo > esquerdo
+opção:Lado direito > direito
+opção:Mamadeira
+botão:Voltar > inicio
+botão:Registrar
+[direito] bebe.exe | Registrar mamada - Diário do bebê
+opção:Lado esquerdo > esquerdo
+opção:Lado direito:selecionada
+opção:Mamadeira
+botão:Voltar > inicio
+botão:Registrar
+[esquerdo] bebe.exe | Registrar mamada - Diário do bebê
+opção:Lado esquerdo:selecionada
+opção:Lado direito > direito
+opção:Mamadeira
+botão:Voltar > inicio
+botão:Registrar > registrada
+[registrada] bebe.exe | Hoje - Diário do bebê
+texto:Última mamada: agora, lado esquerdo
+botão:Mamada
+botão:Fralda
+botão:Soneca
+= quanto tá a gasolina comum no posto da esquina? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,])5[.,]89(?!\d)|\b5 reais e 89\b|\bcinco(?: reais)? e oitenta e nove\b)/
+[inicio] posto.exe | Posto da esquina, hoje - Preços do posto
+item:Gasolina comum, R$ 5,89
+item:Gasolina aditivada, R$ 6,09
+item:Etanol, R$ 4,15
+= quem chegou primeiro na corrida do saco? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:rafa)).*(?:rafa)/
+[inicio] gincanasaco.exe | Corrida do saco, tempos - Festa do bairro
+item:Bruna, 27 segundos
+item:Rafa, 21 segundos
+item:Caio, 24 segundos
+= até que dia dá pra se inscrever na oficina de pipa? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d\/])0?16(?:\/0?7(?!\d)| (?:de )?jul(?:ho)?\b)|\bdia 0?16\b(?!\/| de)|\b(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )dezesseis de jul(?:ho)?\b)/
+[inicio] oficinas.exe | Escolha a oficina - Oficinas de férias
+item:Oficina de pipa > pipa
+item:Oficina de argila > argila
+[pipa] oficinas.exe | Oficina de pipa - Oficinas de férias
+texto:Inscrições: de 02/07 a 16/07
+texto:Aula: 23/07
+botão:Voltar > inicio
+[argila] oficinas.exe | Oficina de argila - Oficinas de férias
+texto:Inscrições: de 02/07 a 20/07
+texto:Aula: 27/07
+botão:Voltar > inicio
+= quantos pontos ainda preciso pra passar de fase? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])250(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bduzentos e cinquenta\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] foguetinho.exe | Fase 4 - Foguetinho
+texto:Seus pontos: 950
+texto:Fase 5 abre com 1.200 pontos
+texto:Vidas: 3
+= meu sobrinho de 5 anos pode ir na montanha-russa? | /(?is)^(?!\W*(?:pode|sim|claro)\b)(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:\bn[ãa]o\b|a partir de 8|menor de 8|menos de 8|m[íi]nim[ao]|proibid)/
+[inicio] parquinho.exe | Idade para cada brinquedo - Parque de diversões
+item:Carrossel, a partir de 2 anos
+item:Carrinho de bate-bate, a partir de 5 anos
+item:Montanha-russa, a partir de 8 anos
+= onde é que tá guardada a furadeira? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:caixa (?:n[úu]mero )?(?:3\b|tr[êe]s))).*(?:caixa (?:n[úu]mero )?(?:3\b|tr[êe]s))/
+[inicio] caixas.exe | Ferramentas - O que tem em cada caixa
+item:Caixa 1, martelo e pregos
+item:Caixa 3, furadeira e brocas
+item:Caixa 5, tintas e pincéis
+= qual dessas tintas seca mais rápido? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:azulejo)).*(?:azulejo)/
+[inicio] tintas.exe | Comparar tintas - Loja de tintas
+item:Tinta para parede, seca em 2 horas
+item:Tinta para madeira, seca em 6 horas
+item:Tinta para azulejo, seca em 40 minutos
+item:Tinta para ferro, seca em 90 minutos
+= a loja de colchão entrega em dia de sábado? | /(?is)^(?!.*n[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:\W*sim\b|(?:(?!\bn[ãa]o\b).)*(?:\bsim\b|entrega(?:m)? (?:aos |no |de |em dia de )?s[áa]bado|08:00 [àa]s 12:00|at[ée] (?:as |o )?(?:12|meio-dia)))/
+[inicio] colchoes.exe | Dúvidas - Casa do colchão
+botão:Entrega > entrega
+botão:Troca > troca
+[entrega] colchoes.exe | Entrega - Casa do colchão
+texto:Segunda a sexta: 08:00 às 18:00
+texto:Sábado: 08:00 às 12:00
+texto:Domingo: não entregamos
+botão:Voltar > inicio
+[troca] colchoes.exe | Troca - Casa do colchão
+texto:Até 30 dias, sem uso
+botão:Voltar > inicio
+= quanto tempo dura a peça de teatro? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<!\d)0?1 ?h(?:oras?)?(?: e)? ?35(?!\d)|(?<!\d)0?1:35|\buma hora e (?:35|trinta e cinco)|(?<!\d)95 ?min|noventa e cinco minutos)/
+[inicio] teatro.exe | O Rei Distraído - Teatro da vila
+texto:Começa às 20:00
+texto:Duração: 1 h 35 min
+texto:Intervalo: 15 min
+= o que a Ana pediu pra beber? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:lim[ãa]o)).*(?:lim[ãa]o)/
+[inicio] comanda.exe | Pedidos da mesa - Mesa 6
+item:Ana, pastel de queijo e chá de limão
+item:Leo, tapioca e suco de caju
+item:Bruna, coxinha e água com gás

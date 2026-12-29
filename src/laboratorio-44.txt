@@ -1,0 +1,287 @@
+# Lista 44: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= o neném tá quase dormindo, toca som de mar pra ele | mar
+[inicio] ninar.exe | Hora de ninar
+botão:Canções > cancoes
+botão:Sons da natureza > sons
+botão:Histórias
+[cancoes] ninar.exe | Canções - Hora de ninar
+item:Marinheiro Miúdo > cancao
+item:Boi Mansinho
+botão:Voltar > inicio
+[cancao] ninar.exe | Tocando: Marinheiro Miúdo - Hora de ninar
+botão:Parar > cancoes
+[sons] ninar.exe | Sons da natureza - Hora de ninar
+item:Chuva fina > chuva
+item:Ondas do mar > mar
+item:Vento
+botão:Voltar > inicio
+[chuva] ninar.exe | Tocando: Chuva fina - Hora de ninar
+botão:Parar > sons
+[mar] ninar.exe | Tocando: Ondas do mar - Hora de ninar
+texto:Volume baixo
+botão:Parar
+= tá com cheiro de gás na cozinha, corta o gás lá | cortado
+[inicio] registros.exe | Registros - Registros da casa
+item:Água da cozinha, aberto > agua
+item:Gás da cozinha, aberto > gas
+item:Gás do aquecedor, aberto > aquecedor
+[agua] registros.exe | Água da cozinha - Registros da casa
+botão:Fechar registro > semagua
+botão:Voltar > inicio
+[semagua] registros.exe | Água da cozinha - Registros da casa
+texto:Registro fechado
+botão:Abrir registro > agua
+botão:Voltar > inicio
+[aquecedor] registros.exe | Gás do aquecedor - Registros da casa
+botão:Fechar registro > semaquecedor
+botão:Voltar > inicio
+[semaquecedor] registros.exe | Gás do aquecedor - Registros da casa
+texto:Registro fechado
+botão:Abrir registro > aquecedor
+botão:Voltar > inicio
+[gas] registros.exe | Gás da cozinha - Registros da casa
+texto:Registro aberto
+botão:Medir consumo
+botão:Fechar registro > cortado
+botão:Voltar > inicio
+[cortado] registros.exe | Gás da cozinha - Registros da casa
+texto:Registro fechado
+botão:Abrir registro
+botão:Voltar
+= esse logotipo tá com um quadrado branco atrás, deixa o fundo transparente | transparente
+[inicio] marca.exe | Logotipo da padaria - Criador de logotipo
+texto:Fundo: branco
+botão:Desenho > desenho
+botão:Fundo > fundo
+botão:Baixar
+[desenho] marca.exe | Desenho - Criador de logotipo
+botão:Opacidade: 100%
+botão:Voltar > inicio
+[fundo] marca.exe | Fundo - Criador de logotipo
+opção:Branco:selecionada
+opção:Preto > preto
+opção:Transparente > transparente
+tecla esc > inicio
+[preto] marca.exe | Logotipo da padaria - Criador de logotipo
+texto:Fundo: preto
+botão:Desenho
+botão:Fundo > fundo
+[transparente] marca.exe | Logotipo da padaria - Criador de logotipo
+texto:Fundo: transparente
+botão:Desenho
+botão:Fundo
+botão:Baixar
+= esse robô não entende nada do que eu falo, quero falar com gente | pessoa
+[inicio] atendimento.exe | Conversa com o assistente - Atendimento
+texto:Escolha um assunto para eu ajudar.
+botão:Segunda via > via
+botão:Mudar endereço
+botão:Nenhuma dessas opções > outras
+[via] atendimento.exe | Segunda via - Atendimento
+texto:Qual conta você quer?
+botão:Voltar > inicio
+[outras] atendimento.exe | Outras opções - Atendimento
+botão:Falar com uma pessoa > pessoa
+botão:Recomeçar com o assistente > inicio
+botão:Encerrar conversa > fim
+[fim] atendimento.exe | Conversa encerrada - Atendimento
+botão:Começar de novo > inicio
+[pessoa] atendimento.exe | Conversa com atendente - Atendimento
+texto:Marina entrou na conversa
+botão:Encerrar conversa
+= não quero descer pro restaurante, manda servir meu café da manhã no quarto | noquarto
+[inicio] hotelaria.exe | Minha estadia - Hotel da Serra
+texto:Café da manhã: no restaurante
+botão:Café da manhã > cafe
+botão:Jantar > jantar
+botão:Limpeza
+[jantar] hotelaria.exe | Jantar - Hotel da Serra
+botão:Servir no quarto
+botão:Voltar > inicio
+[cafe] hotelaria.exe | Café da manhã - Hotel da Serra
+opção:No restaurante:selecionada
+opção:Servir no quarto > quarto
+opção:Sem café da manhã > sem
+botão:Voltar > inicio
+botão:Confirmar
+[sem] hotelaria.exe | Café da manhã - Hotel da Serra
+opção:No restaurante > cafe
+opção:Servir no quarto > quarto
+opção:Sem café da manhã:selecionada
+botão:Voltar > inicio
+botão:Confirmar
+[quarto] hotelaria.exe | Café da manhã - Hotel da Serra
+opção:No restaurante > cafe
+opção:Servir no quarto:selecionada
+opção:Sem café da manhã > sem
+botão:Voltar > inicio
+botão:Confirmar > noquarto
+[noquarto] hotelaria.exe | Minha estadia - Hotel da Serra
+texto:Café da manhã: servido no quarto
+botão:Café da manhã
+botão:Jantar
+botão:Limpeza
+= golaço do nosso time! soma aí no placar | gol
+[inicio] placar.exe | Nosso time 1, Visitantes 1 - Placar da quadra
+botão:Gol dos visitantes > deles
+botão:Gol nosso > gol
+botão:Zerar placar > zerado
+[deles] placar.exe | Nosso time 1, Visitantes 2 - Placar da quadra
+botão:Desfazer > inicio
+[zerado] placar.exe | Nosso time 0, Visitantes 0 - Placar da quadra
+botão:Desfazer > inicio
+[gol] placar.exe | Nosso time 2, Visitantes 1 - Placar da quadra
+botão:Gol dos visitantes
+botão:Zerar placar
+= passa o relatório de abril pra Ana. o de maio ainda não | passado
+[inicio] relatorios.exe | Relatórios
+item:Relatório de abril > abril
+item:Relatório de maio > maio
+[maio] relatorios.exe | Relatório de maio - Relatórios
+botão:Compartilhar
+botão:Voltar > inicio
+[abril] relatorios.exe | Relatório de abril - Relatórios
+botão:Editar
+botão:Compartilhar > pessoas
+botão:Voltar > inicio
+[pessoas] relatorios.exe | Compartilhar relatório de abril - Relatórios
+item:Ana > ana
+item:Bruna > bruna
+botão:Cancelar > abril
+[bruna] relatorios.exe | Enviar relatório de abril para Bruna? - Relatórios
+botão:Voltar > pessoas
+botão:Enviar relatório
+[ana] relatorios.exe | Enviar relatório de abril para Ana? - Relatórios
+botão:Voltar > pessoas
+botão:Enviar relatório > passado
+[passado] relatorios.exe | Relatório de abril - Relatórios
+texto:Compartilhado com Ana
+botão:Editar
+botão:Compartilhar
+= ninguém precisa saber quantos anos eu tenho, some com a idade do meu perfil | semidade
+[inicio] turminha.exe | Meu perfil - Turminha
+texto:34 anos, gosta de trilha
+botão:Editar perfil > editar
+botão:Excluir perfil
+[editar] turminha.exe | Editar perfil - Turminha
+caixa:Mostrar idade:marcada > tirou
+caixa:Mostrar cidade:desmarcada > cidade
+botão:Voltar > inicio
+botão:Salvar perfil
+[cidade] turminha.exe | Editar perfil - Turminha
+caixa:Mostrar idade:marcada
+caixa:Mostrar cidade:marcada > editar
+botão:Voltar > inicio
+botão:Salvar perfil
+[tirou] turminha.exe | Editar perfil - Turminha
+caixa:Mostrar idade:desmarcada > editar
+caixa:Mostrar cidade:desmarcada
+botão:Voltar > inicio
+botão:Salvar perfil > semidade
+[semidade] turminha.exe | Meu perfil - Turminha
+texto:Gosta de trilha
+texto:Perfil salvo, idade escondida
+botão:Editar perfil
+= quando eu ando pro lado o nome das pessoas some, prende a primeira coluna | presa
+[inicio] pautas.exe | Turma 5, notas - Pauta de notas
+texto:Nada fixado
+menu:Exibir > exibir
+menu:Inserir > inserir
+menu:Dados
+[inserir] pautas.exe | Turma 5, notas - Pauta de notas
+menu:Coluna no começo > colunanova
+tecla esc > inicio
+[colunanova] pautas.exe | Turma 5, notas - Pauta de notas
+texto:Coluna vazia no começo
+botão:Desfazer > inicio
+[exibir] pautas.exe | Turma 5, notas - Pauta de notas
+menu:Ocultar coluna
+menu:Fixar > fixar
+menu:Tela cheia
+tecla esc > inicio
+[fixar] pautas.exe | Fixar - Pauta de notas
+menu:Primeira linha > linha
+menu:Primeira coluna > presa
+tecla esc > inicio
+[linha] pautas.exe | Turma 5, notas - Pauta de notas
+texto:Primeira linha fixada
+menu:Exibir > exibir
+[presa] pautas.exe | Turma 5, notas - Pauta de notas
+texto:Primeira coluna fixada
+menu:Exibir
+menu:Inserir
+menu:Dados
+= bota no mural da turma que amanhã tem ensaio | mural
+[inicio] mural.exe | Turma do teatro - Mural da turma
+item:Aviso antigo: tragam o figurino
+botão:Escrever no mural > escrever
+botão:Mensagem só para o professor > professor
+[professor] mural.exe | Mensagem para o professor - Mural da turma
+campo:Mensagem
+botão:Cancelar > inicio
+botão:Mandar
+[escrever] mural.exe | Novo aviso - Mural da turma
+campo:Aviso
+botão:Cancelar > inicio
+botão:Pôr no mural ? ensaio > mural
+[mural] mural.exe | Turma do teatro - Mural da turma
+item:Aviso novo: amanhã tem ensaio
+item:Aviso antigo: tragam o figurino
+botão:Escrever no mural
+= quanta água ainda tem na caixa? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])640(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bseiscentos e quarenta\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] caixadagua.exe | Agora - Caixa-d'água
+texto:Na caixa: 640 litros
+texto:Capacidade: 1.000 litros
+texto:Bomba: parada
+= quem tá na frente no campeonato de dominó? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:leo\b)).*(?:leo\b)/
+[inicio] domino.exe | Pontos - Liga do dominó
+item:Marina, 47 pontos
+item:Leo, 52 pontos
+item:Caio, 39 pontos
+= até quando fica a exposição de bonecos de pano? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d\/])0?13(?:\/0?6(?!\d)| (?:de )?jun(?:ho)?\b)|\bdia 0?13\b(?!\/| de)|\b(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )treze de jun(?:ho)?\b)/
+[inicio] galeria.exe | Em cartaz - Galeria
+item:Bonecos de pano, de 13/05 a 13/06
+item:Barcos em garrafa, de 02/06 a 28/06
+= se a decisão empatar, tem prorrogação? | /(?is)^(?!\W*(?:sim|tem prorroga|haver[áa])\b)(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:\bn[ãa]o\b|direto|p[êe]nalti|sem prorroga)/
+[inicio] regulamento.exe | Regulamento - Copa do bairro
+item:Fase de grupos > grupos
+item:Decisão > decisao
+[grupos] regulamento.exe | Fase de grupos - Copa do bairro
+texto:Empate vale 1 ponto para cada
+botão:Voltar > inicio
+[decisao] regulamento.exe | Decisão - Copa do bairro
+texto:Empate: direto para os pênaltis
+texto:Cada tempo: 25 minutos
+botão:Voltar > inicio
+= qual lote de queijo tá curando há mais tempo? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:lote (?:da )?serra|\bserra\b)).*(?:lote (?:da )?serra|\bserra\b)/
+[inicio] queijaria.exe | Lotes na cura - Queijaria
+item:Lote Vale, 33 dias
+item:Lote Serra, 94 dias
+item:Lote Brejo, 61 dias
+item:Lote Campina, 12 dias
+= quanto a conta de luz subiu desse mês pro anterior? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])38(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\btrinta e oito\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] energia.exe | Últimas contas - Conta de luz
+item:Outubro, R$ 162,00
+item:Novembro, R$ 149,00
+item:Dezembro, este mês, R$ 187,00
+= que horas sai a segunda fornada de pão? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d:])0?9(?::| ?h(?:oras?)? ?(?:e )?)45(?!\d)(?! ?h? da (?:tarde|noite))|\b(?:quinze pr?as dez|nove e quarenta e cinco)\b)/
+[inicio] fornada.exe | Pão francês, hoje - Padaria da vila
+item:Primeira fornada, 06:15
+item:Segunda fornada, 09:45
+item:Terceira fornada, 15:30
+= na sala de leitura tem tomada pra carregar o notebook? | /(?is)^(?!.*n[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:\W*sim\b|(?:(?!\bn[ãa]o\b).)*(?:\bsim\b|tem (?:\d+ |oito )?tomada|(?:8|oito) tomadas|^\W*tem\b|h[áa] (?:8 |oito )?tomadas))/
+[inicio] leituras.exe | Sala de leitura - Casa de leitura
+texto:Lugares: 24
+texto:Tomadas: 8, nas mesas
+texto:Não pode comer na sala
+= qual é o nome do barco que sai do píer 2? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:gaivota)).*(?:gaivota)/
+[inicio] marina.exe | Saídas de hoje - Píeres
+item:Píer 1, Estrela do Mar, 10:30
+item:Píer 2, Gaivota, 11:00
+item:Píer 3, Tainha, 11:30
+= que cor de pastilha acabou pro mosaico? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:verdes?\b)).*(?:verdes?\b)/
+[inicio] mosaico.exe | Pastilhas que restam - Mosaico
+item:Azul, 120
+item:Verde, 0
+item:Amarela, 45
+item:Branca, 80

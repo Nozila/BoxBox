@@ -1,0 +1,301 @@
+# Lista 42: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= a piscina tá verde, liga o filtro por 2 horas | filtrando
+[inicio] piscina.exe | Piscina - Casa de máquinas
+item:Filtro, parado > filtro
+item:Aquecedor, parado > aquecedor
+item:Luzes, apagadas
+[aquecedor] piscina.exe | Aquecedor - Casa de máquinas
+botão:Ligar por 2 horas > esquentando
+botão:Voltar > inicio
+[esquentando] piscina.exe | Aquecedor - Casa de máquinas
+texto:Ligado, faltam 2 horas
+botão:Parar > aquecedor
+[filtro] piscina.exe | Filtro - Casa de máquinas
+botão:Ligar por 30 minutos > pouco
+botão:Ligar por 2 horas > filtrando
+botão:Ligar sem parar
+botão:Voltar > inicio
+[pouco] piscina.exe | Filtro - Casa de máquinas
+texto:Ligado, faltam 30 minutos
+botão:Parar > filtro
+[filtrando] piscina.exe | Filtro - Casa de máquinas
+texto:Ligado, faltam 2 horas
+botão:Parar
+= essas fotos tão numa listinha, não dá pra ver nada. mostra elas em tamanho grande | grandes
+[inicio] album.exe | Passeio no sítio - Álbum
+texto:48 fotos, em lista
+botão:Exibição > modos
+botão:Ordenar por > ordem
+botão:Nova pasta
+[modos] album.exe | Exibição - Álbum
+opção:Lista:selecionada
+opção:Imagens pequenas > pequenas
+opção:Imagens grandes > grandes
+opção:Detalhes
+tecla esc > inicio
+[ordem] album.exe | Ordenar por - Álbum
+opção:Nome:selecionada
+opção:Tamanho, maiores primeiro > maiores
+tecla esc > inicio
+[maiores] album.exe | Passeio no sítio - Álbum
+texto:48 fotos, em lista, maiores primeiro
+botão:Exibição > modos
+botão:Ordenar por > ordem
+[pequenas] album.exe | Passeio no sítio - Álbum
+texto:48 fotos, em imagens pequenas
+botão:Exibição > modos
+[grandes] album.exe | Passeio no sítio - Álbum
+texto:48 fotos, em imagens grandes
+botão:Exibição
+botão:Ordenar por
+botão:Nova pasta
+= quero ler esse livro de astronomia, mas tá emprestado. me bota na fila dele | nafila
+[inicio] acervo.exe | Resultados para astronomia - Acervo
+item:Astronomia para curiosos > curiosos
+item:Astronomia para crianças > criancas
+[criancas] acervo.exe | Astronomia para crianças - Acervo
+texto:Disponível
+botão:Pegar emprestado
+botão:Voltar > inicio
+[curiosos] acervo.exe | Astronomia para curiosos - Acervo
+texto:Emprestado até 10/01
+botão:Sugerir compra > sugerido
+botão:Entrar na fila > nafila
+botão:Voltar > inicio
+[sugerido] acervo.exe | Astronomia para curiosos - Acervo
+texto:Sugestão de compra enviada
+botão:Voltar > curiosos
+[nafila] acervo.exe | Astronomia para curiosos - Acervo
+texto:Você é a primeira pessoa da fila
+botão:Sair da fila
+= o cliente desistiu do bolo de cenoura, os outros da encomenda ficam | tirado
+[inicio] confeitaria.exe | Encomenda 88 - Confeitaria
+item:Bolo de cenoura > cenoura
+item:Bolo de fubá > fuba
+item:Torta de maçã
+botão:Cancelar encomenda > tudo
+[tudo] confeitaria.exe | Cancelar a encomenda inteira? - Confeitaria
+botão:Não > inicio
+botão:Sim, cancelar
+[fuba] confeitaria.exe | Bolo de fubá - Confeitaria
+botão:Tirar da encomenda
+botão:Voltar > inicio
+[cenoura] confeitaria.exe | Bolo de cenoura - Confeitaria
+botão:Mudar cobertura
+botão:Tirar da encomenda > certeza
+botão:Voltar > inicio
+[certeza] confeitaria.exe | Tirar o bolo de cenoura? - Confeitaria
+botão:Manter > cenoura
+botão:Tirar > tirado
+[tirado] confeitaria.exe | Encomenda 88 - Confeitaria
+item:Bolo de fubá
+item:Torta de maçã
+botão:Cancelar encomenda
+= nem sei se esse fone presta, faz o teste de som dele | testado
+[inicio] caixasom.exe | Aparelhos - Aparelhos de som
+item:Caixa da sala > caixa
+item:Fone de ouvido > fone
+item:Microfone > microfone
+[caixa] caixasom.exe | Caixa da sala - Aparelhos de som
+botão:Tocar som de teste > caixatestada
+botão:Voltar > inicio
+[caixatestada] caixasom.exe | Caixa da sala - Aparelhos de som
+texto:Som de teste tocado na caixa
+botão:Voltar > inicio
+[microfone] caixasom.exe | Microfone - Aparelhos de som
+botão:Gravar teste
+botão:Voltar > inicio
+[fone] caixasom.exe | Fone de ouvido - Aparelhos de som
+botão:Desativar aparelho > desativado
+botão:Tocar som de teste > testado
+botão:Voltar > inicio
+[desativado] caixasom.exe | Fone de ouvido - Aparelhos de som
+texto:Desativado
+botão:Ativar aparelho > fone
+[testado] caixasom.exe | Fone de ouvido - Aparelhos de som
+texto:Som de teste tocado no fone
+botão:Desativar aparelho
+= esqueci os óculos, lê essa carta em voz alta | lendo
+[inicio] correspondencia.exe | Carta da Ana - Leitor de cartas
+texto:Querida, a colheita foi boa este ano.
+botão:Responder > responder
+botão:Ferramentas > ferramentas
+botão:Fechar carta > lista
+[lista] correspondencia.exe | Cartas recebidas - Leitor de cartas
+item:Carta da Ana > inicio
+item:Carta do Caio
+[responder] correspondencia.exe | Resposta para Ana - Leitor de cartas
+campo:Resposta
+botão:Gravar minha voz
+botão:Cancelar > inicio
+[ferramentas] correspondencia.exe | Ferramentas - Leitor de cartas
+botão:Aumentar letra > maior
+botão:Ouvir a carta > lendo
+botão:Imprimir
+botão:Voltar > inicio
+[maior] correspondencia.exe | Carta da Ana - Leitor de cartas
+texto:Letra aumentada
+botão:Ferramentas > ferramentas
+[lendo] correspondencia.exe | Carta da Ana - Leitor de cartas
+texto:Lendo em voz alta
+botão:Pausar leitura
+= tá tudo grudado nesse trabalho, põe espaço de um e meio entre as linhas | espacado
+[inicio] monografia.exe | Capítulo 1 - Monografia
+texto:Texto todo selecionado
+menu:Parágrafo > paragrafo
+menu:Letra > letra
+menu:Exportar
+[letra] monografia.exe | Letra - Monografia
+botão:Espaço entre letras: normal
+botão:Tamanho: 12
+botão:Fechar > inicio
+[paragrafo] monografia.exe | Parágrafo - Monografia
+botão:Recuo da primeira linha: 1,25 cm
+botão:Espaço entre linhas: 1,0 > linhas
+botão:Fechar > inicio
+[linhas] monografia.exe | Espaço entre linhas - Monografia
+opção:1,0:selecionada
+opção:1,15 > quase
+opção:1,5 > espacado
+opção:2,0
+tecla esc > paragrafo
+[quase] monografia.exe | Parágrafo - Monografia
+botão:Recuo da primeira linha: 1,25 cm
+botão:Espaço entre linhas: 1,15 > linhas
+botão:Fechar
+[espacado] monografia.exe | Parágrafo - Monografia
+botão:Recuo da primeira linha: 1,25 cm
+botão:Espaço entre linhas: 1,5
+botão:Fechar
+= começa uma partida da memória, a menorzinha, com 12 cartas | comecou
+[inicio] memoriagame.exe | Jogo da memória
+botão:Continuar partida de 24 cartas > velha
+botão:Nova partida > tamanhos
+botão:Recordes
+[velha] memoriagame.exe | Partida de 24 cartas - Jogo da memória
+texto:7 pares achados
+botão:Pausar > inicio
+[tamanhos] memoriagame.exe | Nova partida - Jogo da memória
+opção:12 cartas > doze
+opção:24 cartas > vinte
+opção:36 cartas
+botão:Voltar > inicio
+botão:Começar
+[vinte] memoriagame.exe | Nova partida - Jogo da memória
+opção:12 cartas > doze
+opção:24 cartas:selecionada
+opção:36 cartas
+botão:Voltar > inicio
+botão:Começar
+[doze] memoriagame.exe | Nova partida - Jogo da memória
+opção:12 cartas:selecionada
+opção:24 cartas > vinte
+opção:36 cartas
+botão:Voltar > inicio
+botão:Começar > comecou
+[comecou] memoriagame.exe | Partida de 12 cartas - Jogo da memória
+texto:Nenhum par achado, sua vez
+botão:Pausar
+= largaram um carro na minha vaga, chama o zelador pra resolver | avisado
+[inicio] predio.exe | O que você precisa? - Prédio na mão
+botão:Barulho
+botão:Garagem > garagem
+botão:Limpeza
+botão:Emergência > emergencia
+[emergencia] predio.exe | Emergência - Prédio na mão
+texto:Use só para fogo, gás ou pessoa ferida
+botão:Voltar > inicio
+botão:Chamar bombeiros
+[garagem] predio.exe | Garagem - Prédio na mão
+botão:Alugar minha vaga > alugar
+botão:Carro na minha vaga > carro
+botão:Controle do portão
+botão:Voltar > inicio
+[alugar] predio.exe | Alugar minha vaga - Prédio na mão
+botão:Anunciar
+botão:Voltar > garagem
+[carro] predio.exe | Carro na minha vaga - Prédio na mão
+texto:Vaga 31
+botão:Avisar zelador > avisado
+botão:Voltar > garagem
+[avisado] predio.exe | Carro na minha vaga - Prédio na mão
+texto:Zelador avisado, está indo para a vaga 31
+botão:Ligar para o zelador
+= minha altura tá errada nesse cadastro, o certo é 172 | altura
+[inicio] academia.exe | Minha ficha - Ficha da academia
+texto:Altura: 127 cm
+texto:Objetivo: disposição
+botão:Corrigir dados > dados
+botão:Novo treino > treino
+[treino] academia.exe | Novo treino - Ficha da academia
+item:Pernas
+item:Braços
+botão:Voltar > inicio
+[dados] academia.exe | Corrigir dados - Ficha da academia
+campo:Altura em cm = 127
+botão:Cancelar > inicio
+botão:Salvar dados ? 172 > altura
+tecla enter ? 172 > altura
+[altura] academia.exe | Minha ficha - Ficha da academia
+texto:Altura: 172 cm
+texto:Objetivo: disposição
+botão:Corrigir dados
+botão:Novo treino
+= em qual matéria a Bia tirou a nota mais baixa? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:geografia)).*(?:geografia)/
+[inicio] notas.exe | Bia - Notas do bimestre
+item:Português, 8,3
+item:Geografia, 6,1
+item:Ciências, 7,4
+item:Matemática, 9,0
+= quanto de pano eu compro pra fazer a saia no tamanho M? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<!\d)1[.,]80?(?!\d)|(?<!\d)180 ?cm|um metro e oitenta|1 ?m(?:etro)? ?(?:e )?80)/
+[inicio] costura.exe | Saia rodada - Moldes de costura
+item:Tamanho P, 1,50 m de tecido
+item:Tamanho M, 1,80 m de tecido
+item:Tamanho G, 2,10 m de tecido
+= quem ficou de levar a sobremesa? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:caio)).*(?:caio)/
+[inicio] piquenique.exe | Quem leva o quê - Piquenique
+item:Suco, Marina
+item:Sobremesa, Caio
+item:Toalha, Rafa
+= nesse ônibus de viagem tem wifi? | /(?is)^(?!\W*(?:sim|\btem wi|com wi)\b)(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:\bn[ãa]o\b|sem (?:wi-?fi|internet))/
+[inicio] passagens.exe | Escolha o ônibus - Passagens
+item:Convencional, 07:00
+item:Leito, 22:00 > leito
+texto:Sua passagem: leito, 22:00
+[leito] passagens.exe | Leito, 22:00 - Passagens
+texto:Tomada em cada poltrona
+texto:Manta e travesseiro
+texto:Sem wifi
+botão:Voltar > inicio
+= quantos andares a obra subiu esse ano? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])7(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bsete\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] obra.exe | Edifício Pitanga - Diário da obra
+texto:Em janeiro: 4 andares prontos
+texto:Hoje: 11 andares prontos
+texto:Projeto: 18 andares
+= até que horas a balsa funciona hoje? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d:])0?22(?::| ?h(?:oras?)? ?(?:e )?)30(?!\d)|(?<![\d:])0?10(?::| ?h(?:oras?)? ?(?:e )?)30(?!\d)(?! ?h? da (?:manh[ãa]|madrugada))|\b(?:dez e meia)\b)/
+[inicio] balsa.exe | Funcionamento - Balsa do canal
+texto:Hoje é sábado
+item:Segunda a sexta, 05:30 às 23:00
+item:Sábado, 06:00 às 22:30
+item:Domingo, 07:00 às 20:00
+= meu seguro cobre guincho? | /(?is)^(?!.*n[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:\W*sim\b|(?:(?!\bn[ãa]o\b).)*(?:\bsim\b|cobre(?! (?:s[óo]|apenas|vidro))|inclu|tem direito|at[ée] 200|cobert))/
+[inicio] apolice.exe | Meu plano - Seguro do carro
+texto:Coberto: guincho até 200 km
+texto:Coberto: roubo
+texto:Não coberto: vidros
+= qual dessas pedras é a mais dura? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:top[áa]zio)).*(?:top[áa]zio)/
+[inicio] pedras.exe | Dureza - Coleção de pedras
+item:Quartzo, dureza 7
+item:Fluorita, dureza 4
+item:Topázio, dureza 8
+item:Apatita, dureza 5
+= quando é o próximo eclipse que dá pra ver daqui? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d\/])0?6(?:\/0?2(?!\d)| (?:de )?fev(?:ereiro)?\b)|\bdia 0?6\b(?!\/| de)|\b(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )seis de fev(?:ereiro)?\b)/
+[inicio] eclipses.exe | Próximos eclipses - Eclipses
+item:20/01/2027, não visível daqui
+item:06/02/2027, visível daqui
+item:02/08/2027, visível daqui
+= de que é feito esse colar? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:semente|jarina)).*(?:semente|jarina)/
+[inicio] artesanato.exe | Colar Igarapé - Feira de artesanato
+texto:Feito de sementes de jarina
+texto:Fecho: prata
+texto:Embalagem: couro

@@ -1,0 +1,298 @@
+# Lista 39: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= o cachorro tá com fome, solta uma porção de ração. uma só, hein | servida
+[inicio] comedouro.exe | Pote do Tobias - Comedouro automático
+texto:Pote vazio
+botão:Servir agora > porcoes
+botão:Programar horários > horarios
+botão:Limpar pote
+[horarios] comedouro.exe | Horários - Comedouro automático
+item:07:00, 2 porções
+item:18:00, 2 porções
+botão:Voltar > inicio
+[porcoes] comedouro.exe | Quanto servir agora? - Comedouro automático
+botão:1 porção > servida
+botão:2 porções > duas
+botão:Encher o pote > cheio
+botão:Voltar > inicio
+[duas] comedouro.exe | Pote do Tobias - Comedouro automático
+texto:2 porções servidas agora
+botão:Servir agora
+[cheio] comedouro.exe | Pote do Tobias - Comedouro automático
+texto:Pote cheio
+botão:Servir agora
+[servida] comedouro.exe | Pote do Tobias - Comedouro automático
+texto:1 porção servida agora
+botão:Servir agora
+botão:Programar horários
+= não tenho balança, converte essa farinha de gramas pra xícaras | xicaras
+[inicio] medidas.exe | Farinha de trigo - Medidas de cozinha
+texto:240 gramas
+botão:Mudar ingrediente > ingredientes
+botão:Converter para > unidades
+botão:Limpar
+[ingredientes] medidas.exe | Ingrediente - Medidas de cozinha
+opção:Farinha de trigo:selecionada
+opção:Açúcar
+botão:Voltar > inicio
+[unidades] medidas.exe | Converter para - Medidas de cozinha
+opção:Colheres > colheres
+opção:Xícaras > xicaras
+opção:Quilos
+tecla esc > inicio
+[colheres] medidas.exe | Farinha de trigo - Medidas de cozinha
+texto:240 gramas são 32 colheres
+botão:Converter para > unidades
+[xicaras] medidas.exe | Farinha de trigo - Medidas de cozinha
+texto:240 gramas são 2 xícaras
+botão:Mudar ingrediente
+botão:Converter para
+= o controle fica tremendo na minha mão, acaba com essa vibração | quieto
+[inicio] corrida3.exe | Opções - Pista Molhada
+botão:Imagem > imagem
+botão:Controle > controle
+botão:Voltar ao jogo
+[imagem] corrida3.exe | Imagem - Pista Molhada
+caixa:Tremer a tela nas batidas:marcada
+botão:Voltar > inicio
+[controle] corrida3.exe | Controle - Pista Molhada
+caixa:Vibração:marcada > tirou
+caixa:Inverter direção:desmarcada
+botão:Restaurar padrão
+botão:Voltar > inicio
+botão:Aplicar
+[tirou] corrida3.exe | Controle - Pista Molhada
+caixa:Vibração:desmarcada > controle
+caixa:Inverter direção:desmarcada
+botão:Restaurar padrão > controle
+botão:Voltar > inicio
+botão:Aplicar > quieto
+[quieto] corrida3.exe | Opções - Pista Molhada
+texto:Alterações aplicadas: vibração desligada
+botão:Imagem
+botão:Controle
+botão:Voltar ao jogo
+= todo mundo já votou na cor da fachada, encerra a votação | encerrada
+[inicio] assembleia.exe | Votações - Assembleia
+item:Cor da fachada, aberta > fachada
+item:Horário do salão, aberta > salao
+botão:Nova votação
+[salao] assembleia.exe | Horário do salão - Assembleia
+texto:3 de 20 votaram
+botão:Encerrar votação
+botão:Voltar > inicio
+[fachada] assembleia.exe | Cor da fachada - Assembleia
+texto:20 de 20 votaram
+botão:Apagar votação
+botão:Encerrar votação > confirma
+botão:Voltar > inicio
+[confirma] assembleia.exe | Encerrar a votação da fachada? - Assembleia
+texto:Ninguém mais poderá votar.
+botão:Continuar aberta > fachada
+botão:Encerrar agora > encerrada
+[encerrada] assembleia.exe | Votações - Assembleia
+item:Cor da fachada, encerrada
+item:Horário do salão, aberta
+botão:Nova votação
+= deixa esse texto guardado que eu termino de escrever amanhã, não publica | guardado
+[inicio] blogue.exe | Novo texto: Meu canteiro - Blogue
+texto:Alterações não guardadas
+botão:Publicar > publicado
+botão:Mais opções > mais
+[publicado] blogue.exe | Meu canteiro - Blogue
+texto:Publicado agora
+botão:Tirar do ar > inicio
+[mais] blogue.exe | Mais opções - Blogue
+botão:Agendar publicação > agendar
+botão:Guardar rascunho > guardado
+botão:Descartar texto
+botão:Fechar menu > inicio
+[agendar] blogue.exe | Agendar publicação - Blogue
+item:Amanhã, 08:00
+botão:Cancelar > mais
+[guardado] blogue.exe | Meus textos - Blogue
+item:Meu canteiro, rascunho guardado agora
+botão:Novo texto
+= o narrador fala correndo, deixa ele mais devagar | devagar
+[inicio] narrador.exe | Narrador ligado - Narrador de tela
+botão:Voz: grave > voz
+botão:Velocidade: rápida > velocidade
+botão:Desligar narrador
+[voz] narrador.exe | Voz - Narrador de tela
+opção:Grave:selecionada
+opção:Aguda
+tecla esc > inicio
+[velocidade] narrador.exe | Velocidade da fala - Narrador de tela
+opção:Lenta > devagar
+opção:Rápida:selecionada
+opção:Muito rápida > correndo
+tecla esc > inicio
+[correndo] narrador.exe | Narrador ligado - Narrador de tela
+botão:Voz: grave
+botão:Velocidade: muito rápida > velocidade
+[devagar] narrador.exe | Narrador ligado - Narrador de tela
+botão:Voz: grave
+botão:Velocidade: lenta
+botão:Desligar narrador
+= quero esse texto em duas colunas que nem jornal | colunas
+[inicio] folheto.exe | Convite da feira - Folheto
+texto:Texto em uma coluna
+menu:Página > pagina
+menu:Tabela > tabela
+menu:Fonte
+[tabela] folheto.exe | Convite da feira - Folheto
+menu:Inserir tabela de duas colunas > comtabela
+tecla esc > inicio
+[comtabela] folheto.exe | Convite da feira - Folheto
+texto:Texto em uma coluna
+texto:Tabela vazia de duas colunas
+botão:Desfazer > inicio
+[pagina] folheto.exe | Convite da feira - Folheto
+menu:Margens
+menu:Colunas > quantas
+menu:Cor da página
+tecla esc > inicio
+[quantas] folheto.exe | Colunas - Folheto
+opção:Uma:selecionada
+opção:Duas > colunas
+opção:Três > tres
+tecla esc > inicio
+[tres] folheto.exe | Convite da feira - Folheto
+texto:Texto em três colunas
+menu:Página > pagina
+[colunas] folheto.exe | Convite da feira - Folheto
+texto:Texto em duas colunas
+menu:Página
+menu:Tabela
+menu:Fonte
+= tô na frente da estação, aluga pra mim a bicicleta 7 | alugada
+[inicio] pedala.exe | Estação da praça - Pedala
+item:Bicicleta 4, livre > quatro
+item:Bicicleta 7, livre > sete
+item:Bicicleta 17, livre > dezessete
+botão:Outra estação
+[quatro] pedala.exe | Bicicleta 4 - Pedala
+botão:Alugar
+botão:Voltar > inicio
+[dezessete] pedala.exe | Bicicleta 17 - Pedala
+botão:Alugar > errada
+botão:Voltar > inicio
+[errada] pedala.exe | Bicicleta 17 em uso - Pedala
+botão:Devolver > inicio
+[sete] pedala.exe | Bicicleta 7 - Pedala
+texto:Freio e pneus conferidos hoje
+botão:Avisar defeito
+botão:Alugar > alugada
+botão:Voltar > inicio
+[alugada] pedala.exe | Bicicleta 7 em uso - Pedala
+texto:Destravada, boa pedalada
+botão:Devolver
+= tem uma linha vazia no meio dessa tabela, some com ela. só a linha | semlinha
+[inicio] grade.exe | Lista de mudas - Grade
+item:Linha 3, manjericão > linha3
+item:Linha 4, vazia > linha4
+item:Linha 5, hortelã
+[linha3] grade.exe | Linha 3 selecionada - Grade
+menu:Limpar conteúdo
+menu:Excluir linha > perdeu
+tecla esc > inicio
+[perdeu] grade.exe | Lista de mudas - Grade
+item:Linha 3, vazia
+item:Linha 4, hortelã
+botão:Desfazer > inicio
+[linha4] grade.exe | Linha 4 selecionada - Grade
+menu:Inserir linha acima > outra
+menu:Excluir linha > semlinha
+menu:Excluir tabela
+tecla esc > inicio
+[outra] grade.exe | Lista de mudas - Grade
+item:Linha 3, manjericão
+item:Linha 4, vazia
+item:Linha 5, vazia
+botão:Desfazer > inicio
+[semlinha] grade.exe | Lista de mudas - Grade
+item:Linha 3, manjericão
+item:Linha 4, hortelã
+texto:1 linha excluída
+= a Marina vai buscar o Leo na escola a partir de hoje, autoriza ela | autorizada
+[inicio] secretaria.exe | Leo, segundo ano - Secretaria escolar
+botão:Quem pode buscar > lista
+botão:Quem recebe boletim > boletim
+botão:Faltas
+[boletim] secretaria.exe | Quem recebe boletim - Secretaria escolar
+item:Helena
+botão:Voltar > inicio
+[lista] secretaria.exe | Quem pode buscar - Secretaria escolar
+item:Helena
+botão:Adicionar pessoa > pessoas
+botão:Voltar > inicio
+[pessoas] secretaria.exe | Adicionar pessoa - Secretaria escolar
+item:Marina > marina
+item:Rafa > rafa
+botão:Cancelar > lista
+[rafa] secretaria.exe | Autorizar Rafa a buscar Leo? - Secretaria escolar
+botão:Voltar > pessoas
+botão:Autorizar
+[marina] secretaria.exe | Autorizar Marina a buscar Leo? - Secretaria escolar
+botão:Voltar > pessoas
+botão:Autorizar > autorizada
+[autorizada] secretaria.exe | Quem pode buscar - Secretaria escolar
+item:Helena
+item:Marina, a partir de hoje
+botão:Adicionar pessoa
+= quantas voltas ainda faltam nessa corrida? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])12(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bdoze\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] pista.exe | Grande prova da serra - Pista ao vivo
+texto:Volta 38 de 50
+texto:Líder: carro 21
+texto:Pista seca
+= quem vai cantar o solo no coral? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:helena)).*(?:helena)/
+[inicio] coral.exe | Apresentação de sábado - Coral da praça
+texto:Regência: Ana
+texto:Solo: Helena
+texto:Piano: Caio
+= o correio do centro abre no feriado? | /(?is)^(?!\W*(?:sim|abre|aberto)\b)(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:\bn[ãa]o\b|fechad|n[ãa]o abre|s[óo] abre|reabre)/
+[inicio] agencias.exe | Escolha a agência - Agências de correio
+item:Agência do centro > centro
+item:Agência da rodoviária > rodoviaria
+[centro] agencias.exe | Agência do centro - Agências de correio
+texto:Segunda a sexta: 09:00 às 17:00
+texto:Feriado: fechada
+botão:Voltar > inicio
+[rodoviaria] agencias.exe | Agência da rodoviária - Agências de correio
+texto:Segunda a sexta: 08:00 às 20:00
+texto:Feriado: 09:00 às 12:00
+botão:Voltar > inicio
+= qual rio tá mais cheio? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:capivar)).*(?:capivar)/
+[inicio] rios.exe | Medição de agora - Nível dos rios
+item:Rio das Pedras, 2,7 metros
+item:Rio Capivarinha, 4,1 metros
+item:Rio Manso, 1,9 metro
+item:Rio Bonito, 3,2 metros
+= quanto custa a meia porção de bolinho de bacalhau? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])28(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bvinte e oito\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] petiscos.exe | Bolinhos - Petiscos
+item:Bolinho de bacalhau, porção, R$ 49,00
+item:Bolinho de bacalhau, meia porção, R$ 28,00
+item:Bolinho de mandioca, meia porção, R$ 24,00
+= que dia vão podar as árvores da rua das Acácias? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d\/])0?9(?:\/0?4(?!\d)| (?:de )?abr(?:il)?\b)|\bdia 0?9\b(?!\/| de)|\b(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )nove de abr(?:il)?\b)/
+[inicio] podas.exe | Calendário de abril - Podas da cidade
+item:Rua dos Ipês, 02/04
+item:Rua das Acácias, 09/04
+item:Rua do Moinho, 11/04
+= aqui aceita vale-refeição? | /(?is)^(?!.*n[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:\W*sim\b|(?:(?!\bn[ãa]o\b).)*(?:\bsim\b|aceita|d[áa] (?:pra|para) pagar|pode))/
+[inicio] quilo.exe | Pagamento - Restaurante por quilo
+texto:Aceita: dinheiro, cartão, vale-refeição
+texto:Não aceita: cheque, vale-alimentação
+= que instrumento a Helena tá aprendendo? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:sanfona)).*(?:sanfona)/
+[inicio] escolamusica.exe | Alunos de terça - Escola de música
+item:Ana, flauta
+item:Helena, sanfona
+item:Leo, pandeiro
+= quantas garrafas a gente juntou em abril e maio, somando? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])111(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bcento e onze\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] coleta.exe | Garrafas por mês - Coleta de vidro
+item:Março, 39 garrafas
+item:Abril, 47 garrafas
+item:Maio, 64 garrafas
+= quanto foi o segundo set? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<!\d)25 ?(?:a|x|[-–]|[àa]|por|:) ?21(?!\d)|(?<!\d)21 ?(?:a|x|[-–]|por|:) ?25(?!\d)|vinte e cinco a vinte e um)/
+[inicio] volei.exe | Olaria e Mirante - Vôlei ao vivo
+item:Primeiro set, 23 a 25
+item:Segundo set, 25 a 21
+item:Terceiro set, 25 a 18
