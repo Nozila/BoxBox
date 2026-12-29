@@ -4144,8 +4144,6 @@ O tempo todo, com ruído	All the time, with noise
 Gasta menos energia	Uses less energy
 O Windows dosa sozinho	Windows balances it
 Mais força, gasta mais	More power, uses more
-: ligado.	: on.
-: desligado.	: off.
 Baixe o modelo primeiro.	Download the model first.
 Apagar o acelerador	Delete the accelerator
 Baixar o acelerador	Download the accelerator
@@ -4440,3 +4438,12 @@ A placa de vídeo sumiu do computador de repente, como se tivesse sido tirada, e
  Um driver estava sendo instalado nessa hora: 	 A driver was being installed at that moment: 
 A placa de vídeo some do computador	The graphics card disappears from the computer
  o Windows anotou que a placa deixou de existir de repente. Pode ser o driver, a BIOS, a energia ou a própria placa. Teste uma coisa por vez: um driver mais antigo em instalação limpa, e desligar por completo, fora da tomada. Se continuar, é caso de assistência.	 Windows recorded that the card suddenly stopped existing. It can be the driver, the BIOS, the power or the card itself. Try one thing at a time: an older driver with a clean installation, and a full shutdown with the charger unplugged. If it goes on, it is a case for a repair service.
+Todas	All
+Outra loja	Another store
+Filtrar por loja	Filter by store
+, escolhida	, selected
+Nada grátis na 	Nothing free on 
+ nem na 	 or 
+ agora	 right now
+Ver todas as lojas	See all stores
+A escolha fica guardada. Quando aparecer algo lá, você vê aqui.	Your choice is kept. When something shows up there, you will see it here.

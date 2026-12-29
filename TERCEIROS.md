@@ -4,7 +4,13 @@
 
 ## O que vai dentro do programa
 
-Só código deste repositório. Não há biblioteca, fonte, ícone ou imagem de terceiros no executável.
+Só código deste repositório, mais os desenhos de lojas listados aqui. Não há biblioteca, fonte ou imagem de terceiros no executável.
+
+| Item | Para quê | De onde |
+|---|---|---|
+| [Simple Icons](https://github.com/simple-icons/simple-icons) 16.42.0 (CC0 1.0): Epic Games, Steam, GOG, itch.io, Ubisoft, EA, Battle.net, Humble Bundle, Alienware e Game Jolt | Mostrar de que loja é cada jogo grátis, em uma cor só, em `src/Shops.cs` | GitHub do projeto |
+
+A licença vale para o desenho, não para a marca: os logotipos pertencem aos donos. As outras lojas aparecem com uma sacola desenhada para este projeto e o nome delas.
 
 As seis amostras de voz em `src/vozes` foram geradas por computador para este projeto, a partir de descrições escritas, sem gravar nem imitar uma pessoa, e seguem a mesma licença do código. A rede própria é uma implementação do padrão público [Noise](https://noiseprotocol.org/noise.html), escrita aqui.
 
@@ -51,4 +57,4 @@ A lista de promoções menores vem do [GamerPower](https://www.gamerpower.com/),
 
 ## Marcas
 
-NVIDIA, GeForce, Gigabyte, Clevo, Intel, AMD, Steam, Epic, Battlefield, Cyberpunk 2077, Slack, Teams, Telegram, Discord, WhatsApp e os demais nomes pertencem aos donos. Aparecem só para dizer com o que o Box Box funciona. O projeto não tem ligação com nenhuma dessas empresas nem é aprovado por elas.
+NVIDIA, GeForce, Gigabyte, Clevo, Intel, AMD, Steam, Epic, GOG, itch.io, Ubisoft, EA, Battle.net, Humble Bundle, Alienware, Game Jolt, Microsoft, Prime Gaming, IndieGala, Stove, Battlefield, Cyberpunk 2077, Slack, Teams, Telegram, Discord, WhatsApp e os demais nomes pertencem aos donos. Aparecem só para dizer com o que o Box Box funciona. O projeto não tem ligação com nenhuma dessas empresas nem é aprovado por elas.
