@@ -142,7 +142,7 @@ namespace BoxBox
                 }
                 AiError e = Barred(c, x); if (e == null) try
                 {
-                    if (mid && (first != null || !Owns(x.Key, input, x == line[0]))) { told = true; give = Ai.Told(give); } int most = s.Slow && s.Wait > 0 && more && ms < 90000 ? s.Wait * 1000 : 0; /* a long job has its own time */ T got; Ai.Spoke = Ai.Slip = null;
+                    if (mid && (first != null || !Owns(x.Key, input, x == line[0]))) { told = true; give = Ai.Told(give); } int most = s.Slow && s.Wait > 0 && more && (stream || ms < 90000) ? s.Wait * 1000 : 0; /* a long job, like a drawing, has its own time; the agent answering line by line is not one, and there the person is waiting */ T got; Ai.Spoke = Ai.Slip = null;
                     try { got = ask(x, give, most, line.Count == 1); } catch (AiError z) { if (!mid || told || z.Code != 400 && z.Code != -2 && z.Code < 500 || Flight.Shut) throw; got = ask(x, Ai.Told(give), most, line.Count == 1); }
                     if (quit != null && quit()) return got; if (Kept(x.Key) != null) Free(x.Key); Own(got, x.Key); Note(x, line[0], chief, front, first); return got;
                 }
