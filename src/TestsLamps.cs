@@ -1,0 +1,47 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading;
+
+namespace BoxBox
+{
+    static partial class Tests
+    {
+        /// A mouse of Logitech that exists only here, behind a receiver as number 1: two zones, and the steady colour is effect 1 of each.
+        sealed class PretendMouse : Logi.IWire
+        {
+            public byte Control = 2, Events = 6; public bool Asleep, Forgot; public int Colours, Stored; public byte[] Shown = new byte[6]; readonly Queue<byte[]> say = new Queue<byte[]>();
+            public void Close() { } public byte[] Hear(int ms) { return say.Count > 0 ? say.Dequeue() : null; }
+            public void Send(byte[] b)
+            {
+                if (Asleep || b[1] != 1) return; say.Enqueue(new byte[] { 0x11, 1, 6, 0, 9, 9, 9, 9 }); // something else it had to say, that is no answer
+                byte[] r = new byte[20]; Array.Copy(b, r, 4); int fn = b[3] >> 4; byte[] p = new byte[16]; bool no = false;
+                if (b[2] == 0 && fn == 1) p[0] = 4; else if (b[2] == 0) p[0] = (byte)(b[4] == 0x80 && b[5] == 0x71 ? 7 : b[4] == 0 && b[5] == 5 ? 3 : 0);
+                else if (b[2] == 3) { byte[] n = Encoding.ASCII.GetBytes("Mouse de Teste Sem Fio"); if (fn == 0) p[0] = (byte)n.Length; else Array.Copy(n, b[4], p, 0, Math.Min(16, n.Length - b[4])); }
+                else if (b[2] == 7 && fn == 0) { p[0] = b[4]; p[1] = b[5]; if (b[4] == 0xFF) p[2] = 2; else if (b[5] == 0xFF) p[4] = 4; else p[3] = new byte[] { 0, 1, 3, 10 }[b[5]]; }
+                else if (b[2] == 7 && fn == 5) { if (b[4] == 1) { Control = b[5]; Events = b[6]; } p[0] = b[4]; p[1] = Control; p[2] = Events; }
+                else if (b[2] == 7 && fn == 1) { if ((Control & 1) == 0 || b[5] != 1) no = true; else { Colours++; if ((b[16] & 2) != 0) Stored++; Array.Copy(b, 6, Shown, b[4] * 3, 3); } }
+                if (no) { r[2] = 0xFF; r[3] = b[2]; r[4] = b[3]; r[5] = 5; } else Array.Copy(p, 0, r, 4, 16); say.Enqueue(r);
+            }
+        }
+        sealed class PretendLamp : ILamp { public int Sets, Frees, Closes; public bool Works = true; public Rgb[] Last; public string Name { get { return "Teclado de Teste"; } } public double Gap { get { return 0; } } public bool Set(Rgb[] f) { Sets++; Last = f; return Works; } public void Free() { Frees++; } public void Close() { Closes++; } }
+        static bool Soon(Func<bool> f) { for (int i = 0; i < 60; i++) { if (f()) return true; Thread.Sleep(50); } return f(); }
+        static void Lit()
+        {
+            PretendMouse m = new PretendMouse(); List<Logi> l = Logi.All(m); Check("acha o mouse atrás do receptor, com nome e tudo", l.Count == 1 && l[0].Name == "Mouse de Teste Sem Fio"); Rgb[] f = { new Rgb(1, 0, 0), new Rgb(0, 1, 0), new Rgb(1, .8, 0) };
+            bool ok = l.Count == 1 && l[0].Set(f); Check("o mouse segue a ponta direita do teclado, nas duas zonas", ok && m.Shown[0] == 255 && m.Shown[1] == 204 && m.Shown[2] == 0 && m.Shown[3] == 255 && m.Shown[4] == 204); if (!ok) return;
+            m.Control = 2; Check("mouse que dormiu e esqueceu quem manda volta a obedecer", l[0].Set(f) && m.Control == 3); Check("nenhuma cor é gravada na memória do mouse", m.Colours == 4 && m.Stored == 0); l[0].Free(); Check("no fim, o controle da luz volta para o mouse como estava", m.Control == 2 && m.Events == 6); m.Asleep = true; Check("mouse dormindo não vira cor mandada", !l[0].Set(f)); Check("receptor sem mouse não inventa aparelho", Logi.All(m).Count == 0);
+            m = new PretendMouse(); m.Control = 3; l = Logi.All(m); l[0].Set(f); l[0].Free(); Check("controle esquecido por um programa que fechou é devolvido", m.Control == 2);
+            byte[] b = Row.Colour(51, 5, 299, f[2]); Check("cor no formato aberto do Windows", b.Length == 51 && b[0] == 5 && b[1] == 1 && b[2] == 0 && b[3] == 0 && b[4] == 43 && b[5] == 1 && b[6] == 255 && b[7] == 204 && b[8] == 0 && b[9] == 255);
+            PretendLamp p = new PretendLamp(); double idle = 0; int looks = 0; Lamps s = new Lamps(); s.Again = .2; s.Idle = delegate { return idle; }; s.Find = delegate { looks++; return new List<ILamp> { p }; };
+            try
+            {
+                s.Show(f); Thread.Sleep(300); Check("sem a pessoa ligar, nem procura aparelho", looks == 0 && p.Sets == 0 && s.Story == null); s.Enable(true); Check("ligou: a cor chega e o nome aparece", Soon(delegate { return p.Sets > 0; }) && p.Last[2].Byte(0) == 255 && s.Story.Contains("Teclado de Teste"));
+                Thread.Sleep(400); int sets = p.Sets; Thread.Sleep(600); Check("cor parada não fica sendo repetida", p.Sets == sets); f = new Rgb[] { new Rgb(), new Rgb(), new Rgb(0, 0, 1) }; s.Show(f); Check("cor nova chega", Soon(delegate { return p.Sets > sets; }));
+                idle = 90; Check("sem ninguém no computador, solta a luz para o mouse poder dormir", Soon(delegate { return p.Frees > 0; })); sets = p.Sets; Thread.Sleep(1200); Check("e não manda mais nada", p.Sets == sets); idle = 0; Check("quando a pessoa volta, a cor volta", Soon(delegate { return p.Sets > sets; }));
+                p.Works = false; s.Show(new Rgb[] { new Rgb(), new Rgb(), new Rgb(1, 1, 1) }); Check("aparelho que parou de responder é largado", Soon(delegate { return p.Closes > 0; })); p.Works = true; int seen = looks; Check("e procurado de novo", Soon(delegate { return looks > seen || looks > 1; })); int free = p.Frees; Soon(delegate { return p.Last[2].Byte(1) == 255; }); s.Enable(false); Check("desligou: devolve a luz", Soon(delegate { return p.Frees > free && s.Story == null; }));
+            }
+            finally { s.Dispose(); }
+        }
+    }
+}

@@ -268,6 +268,7 @@ namespace BoxBox
         public int Fps { get; set; }
         public int Level { get; set; }          // overall backlight, 1..4
         public int IdleMinutes { get; set; }    // 0 = never
+        public bool Match { get; set; }         // other things with lights follow the keyboard; off until the person asks, because they may have their own colours
         public bool GameMode { get; set; }      // performance mode while a game is open
         public bool StartTs { get; set; }       // open the prepared ThrottleStop together with the game
         public bool Calm { get; set; }          // helper programs run in Windows' efficient mode while a game is open

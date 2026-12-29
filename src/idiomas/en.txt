@@ -4513,3 +4513,10 @@ A IA ia perguntar a você sobre isto, mas estava em uma tela por onde eu já pas
 O próximo passo fica em uma tela anterior, então voltei.	The next step is on an earlier screen, so I went back.
 Não achei nada sobre isso.	I found nothing about it.
 Pesquisei “	I searched for “
+Seguindo a cor do teclado: 	Following the keyboard colour: 
+O Logitech G HUB está aberto e é ele que manda na luz. Feche o G HUB para o Box Box assumir.	Logitech G HUB is open and controls the lights. Close G HUB so Box Box can take over.
+Um aparelho com luz foi encontrado, mas não respondeu.	A device with lights was found, but it did not answer.
+Nenhum aparelho que aceite cor foi encontrado. Alguns teclados não aceitam cor por Bluetooth, só pelo cabo ou pelo receptor.	No device that accepts colours was found. Some keyboards do not accept colours over Bluetooth, only through the cable or the receiver.
+aparelho com luz	device with lights
+Mouse e teclado na mesma cor	Mouse and keyboard in the same colour
+Aparelhos com luz da Logitech e os que aceitam a luz dinâmica do Windows seguem a cor deste teclado. Nada é gravado neles.	Logitech devices with lights, and those that accept Windows dynamic lighting, follow the colour of this keyboard. Nothing is saved on them.
