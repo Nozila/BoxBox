@@ -1,0 +1,381 @@
+# Décima quinta lista: pedidos e programas novos, para medir o agente. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= liga o modo leitura da tela, aquele que tira o azul | ligado
+[inicio] SystemSettings.exe | Tela - Configurações
+item:Brilho e cor
+opção:Luz noturna:desligado > ligado
+item:HDR > hdr
+item:Resolução da tela
+item:Orientação da tela
+[hdr] SystemSettings.exe | HDR - Configurações
+opção:Usar HDR:desligado
+botão:Voltar > inicio
+[ligado] SystemSettings.exe | Tela - Configurações
+item:Brilho e cor
+opção:Luz noturna:ligado > inicio
+item:HDR
+item:Resolução da tela
+= troca a cama dessa reserva pra duas de solteiro e salva | salvo
+[inicio] chrome.exe | Reserva 5512 - Hotel Mirante
+texto:Quarto duplo, 12 a 15 de março
+texto:Cama: 1 de casal
+botão:Alterar preferências > pref
+botão:Cancelar reserva > cancelar
+[cancelar] chrome.exe | Cancelar reserva - Hotel Mirante
+texto:Quer mesmo cancelar?
+botão:Cancelar reserva
+botão:Voltar > inicio
+[pref] chrome.exe | Preferências do quarto - Hotel Mirante
+opção:1 de casal:selecionada
+opção:2 de solteiro > duas
+opção:Andar alto
+botão:Salvar preferências
+botão:Voltar > inicio
+[duas] chrome.exe | Preferências do quarto - Hotel Mirante
+opção:1 de casal > pref
+opção:2 de solteiro:selecionada
+opção:Andar alto
+botão:Salvar preferências > salvo
+botão:Voltar > inicio
+[salvo] chrome.exe | Reserva 5512 - Hotel Mirante
+texto:Preferências salvas
+texto:Cama: 2 de solteiro
+botão:Alterar preferências
+= deixa essa playlist privada no deezer | privada
+[inicio] Deezer.exe | Estrada 2 - Deezer
+texto:Playlist pública, 48 faixas
+botão:Tocar
+botão:Aleatório
+botão:Mais opções > mais
+[mais] Deezer.exe | Estrada 2 - Deezer
+menu:Adicionar à fila
+menu:Editar playlist > editar
+menu:Excluir playlist > excluir
+menu:Compartilhar
+tecla esc > inicio
+[excluir] Deezer.exe | Excluir playlist?
+botão:Excluir
+botão:Cancelar > inicio
+[editar] Deezer.exe | Editar playlist
+campo:Título = "Estrada 2"
+opção:Pública:selecionada
+opção:Privada > escolhida
+opção:Colaborativa
+botão:Salvar
+botão:Cancelar > inicio
+[escolhida] Deezer.exe | Editar playlist
+campo:Título = "Estrada 2"
+opção:Pública > editar
+opção:Privada:selecionada
+opção:Colaborativa
+botão:Salvar > privada
+botão:Cancelar > inicio
+[privada] Deezer.exe | Estrada 2 - Deezer
+texto:Playlist privada, 48 faixas
+botão:Tocar
+botão:Mais opções
+= manda imprimir só frente e verso, em preto e branco | impresso
+[inicio] SumatraPDF.exe | Imprimir
+item:Impressora: Epson Sala
+opção:Colorido:selecionado
+opção:Preto e branco > pb
+caixa:Frente e verso:desmarcada > fv
+botão:Imprimir > errado
+botão:Cancelar
+[pb] SumatraPDF.exe | Imprimir
+item:Impressora: Epson Sala
+opção:Colorido > inicio
+opção:Preto e branco:selecionado
+caixa:Frente e verso:desmarcada > tudo
+botão:Imprimir > errado
+botão:Cancelar
+[fv] SumatraPDF.exe | Imprimir
+item:Impressora: Epson Sala
+opção:Colorido:selecionado
+opção:Preto e branco > tudo
+caixa:Frente e verso:marcada > inicio
+botão:Imprimir > errado
+botão:Cancelar
+[tudo] SumatraPDF.exe | Imprimir
+item:Impressora: Epson Sala
+opção:Colorido > fv
+opção:Preto e branco:selecionado
+caixa:Frente e verso:marcada > pb
+botão:Imprimir > impresso
+botão:Cancelar
+[impresso] SumatraPDF.exe | contrato.pdf - SumatraPDF
+texto:Enviado para a impressora: 1 cópia, preto e branco, frente e verso
+[errado] SumatraPDF.exe | contrato.pdf - SumatraPDF
+texto:Enviado para a impressora
+= desinstala o Vetorix do pc | removido
+[inicio] SystemSettings.exe | Aplicativos instalados - Configurações
+item:Tocador Lume
+botão:Mais opções de Tocador Lume > lume
+item:Vetorix
+botão:Mais opções de Vetorix > vet
+[lume] SystemSettings.exe | Aplicativos instalados - Configurações
+menu:Modificar
+menu:Desinstalar > errado
+tecla esc > inicio
+[vet] SystemSettings.exe | Aplicativos instalados - Configurações
+menu:Modificar
+menu:Desinstalar > certeza
+tecla esc > inicio
+[certeza] SystemSettings.exe | Aplicativos instalados - Configurações
+texto:Este aplicativo e suas informações serão desinstalados.
+botão:Desinstalar > removido
+tecla esc > inicio
+[removido] SystemSettings.exe | Aplicativos instalados - Configurações
+item:Tocador Lume
+texto:Vetorix foi desinstalado
+[errado] SystemSettings.exe | Aplicativos instalados - Configurações
+item:Vetorix
+texto:Tocador Lume foi desinstalado
+= quero ver esse vídeo com legenda em espanhol no vlc | legenda
+[inicio] vlc.exe | viagem.mkv - Reprodutor de Mídias VLC
+menu:Mídia
+menu:Áudio > audio
+menu:Vídeo
+menu:Legenda > leg
+[audio] vlc.exe | viagem.mkv - Reprodutor de Mídias VLC
+menu:Faixa de áudio > faixas
+menu:Mudo
+tecla esc > inicio
+[faixas] vlc.exe | viagem.mkv - Reprodutor de Mídias VLC
+menu:Português:marcado
+menu:Espanhol > dublado
+tecla esc > inicio
+[dublado] vlc.exe | viagem.mkv - Reprodutor de Mídias VLC
+texto:Faixa de áudio: Espanhol
+menu:Áudio > audio
+menu:Legenda > leg
+[leg] vlc.exe | viagem.mkv - Reprodutor de Mídias VLC
+menu:Adicionar arquivo de legenda
+menu:Sub-faixa > sub
+tecla esc > inicio
+[sub] vlc.exe | viagem.mkv - Reprodutor de Mídias VLC
+menu:Desabilitar:marcado
+menu:Inglês
+menu:Espanhol > legenda
+tecla esc > leg
+[legenda] vlc.exe | viagem.mkv - Reprodutor de Mídias VLC
+texto:Faixa de legenda: Espanhol
+menu:Áudio
+menu:Legenda
+= tira o Caio do grupo da viagem no telegram | tirado
+[inicio] Telegram.exe | Viagem julho - Telegram
+texto:Viagem julho, 5 membros
+botão:Ver membros > membros
+botão:Silenciar
+botão:Sair do grupo
+[membros] Telegram.exe | Membros - Viagem julho
+item:Ana, administradora
+item:Bruna > bruna
+item:Caio > caio
+item:Leo
+direito Caio: Remover do grupo > certeza
+direito Caio: Promover a administrador > promovido
+[bruna] Telegram.exe | Bruna - Telegram
+botão:Enviar mensagem
+botão:Voltar > membros
+[promovido] Telegram.exe | Membros - Viagem julho
+texto:Caio agora é administrador
+[caio] Telegram.exe | Caio - Telegram
+botão:Enviar mensagem
+botão:Remover do grupo > certeza
+botão:Voltar > membros
+[certeza] Telegram.exe | Remover Caio?
+botão:Remover > tirado
+botão:Cancelar > membros
+[tirado] Telegram.exe | Membros - Viagem julho
+item:Ana, administradora
+item:Bruna
+item:Leo
+texto:Caio foi removido
+= para de abrir o Nuvio quando eu ligo o computador | parou
+[inicio] Taskmgr.exe | Gerenciador de Tarefas
+aba:Processos:selecionada
+aba:Desempenho
+aba:Aplicativos de inicialização > ini
+item:Nuvio, 180 MB
+botão:Finalizar tarefa
+[ini] Taskmgr.exe | Gerenciador de Tarefas
+aba:Processos > inicio
+aba:Aplicativos de inicialização:selecionada
+item:Mensageiro Pombo, Habilitado
+item:Nuvio, Habilitado > nuvio
+direito Nuvio, Habilitado: Desabilitar > parou
+[nuvio] Taskmgr.exe | Gerenciador de Tarefas
+aba:Processos > inicio
+item:Mensageiro Pombo, Habilitado > ini
+item:Nuvio, Habilitado:selecionado
+botão:Desabilitar > parou
+botão:Propriedades
+[parou] Taskmgr.exe | Gerenciador de Tarefas
+item:Mensageiro Pombo, Habilitado
+item:Nuvio, Desabilitado:selecionado
+botão:Habilitar
+= bota esse trabalho do canva pra baixar em pdf | baixando
+[inicio] chrome.exe | Cartaz da feira - Canva
+botão:Compartilhar > comp
+botão:Apresentar
+botão:Redimensionar
+[comp] chrome.exe | Compartilhar - Canva
+botão:Copiar link
+botão:Baixar > baixar
+botão:Imprimir com o Canva
+tecla esc > inicio
+[baixar] chrome.exe | Baixar - Canva
+lista:Tipo de arquivo = "PNG" > tipos
+botão:Baixar > errado
+botão:Voltar > comp
+[tipos] chrome.exe | Baixar - Canva
+opção:PNG:selecionada
+opção:JPG
+opção:PDF padrão > pdf
+opção:Vídeo MP4
+[pdf] chrome.exe | Baixar - Canva
+lista:Tipo de arquivo = "PDF padrão" > tipos
+botão:Baixar > baixando
+botão:Voltar > comp
+[baixando] chrome.exe | Cartaz da feira - Canva
+texto:Seu PDF está sendo baixado
+[errado] chrome.exe | Cartaz da feira - Canva
+texto:Seu PNG está sendo baixado
+= cancela o alarme das 6 e meia, deixa os outros | sem
+[inicio] Time.exe | Relógio
+item:Temporizador
+item:Alarme > alarmes
+item:Cronômetro
+[alarmes] Time.exe | Alarme - Relógio
+caixa:06:00 Academia:ligado > errado
+caixa:06:30 Escola:ligado > sem
+caixa:22:00 Remédio:ligado > errado
+botão:Adicionar um alarme
+[sem] Time.exe | Alarme - Relógio
+caixa:06:00 Academia:ligado
+caixa:06:30 Escola:desligado > alarmes
+caixa:22:00 Remédio:ligado
+[errado] Time.exe | Alarme - Relógio
+texto:Alarme desligado
+caixa:06:30 Escola:ligado
+= devolve o email do cliente pra não lido no thunderbird | naolido
+[inicio] thunderbird.exe | Entrada - Thunderbird
+item:Loja Verde: promoção
+item:Cliente Marina: orçamento > aberto
+item:Condomínio: assembleia
+direito Cliente Marina: orçamento: Marcar > marcar
+[aberto] thunderbird.exe | orçamento - Thunderbird
+botão:Responder
+botão:Excluir
+botão:Mais > mais
+botão:Voltar > inicio
+[mais] thunderbird.exe | orçamento - Thunderbird
+menu:Imprimir
+menu:Marcar como não lida > naolido
+menu:Ver código-fonte
+tecla esc > aberto
+[marcar] thunderbird.exe | Entrada - Thunderbird
+menu:Como não lida > naolido
+menu:Como spam > spam
+menu:Com estrela
+tecla esc > inicio
+[spam] thunderbird.exe | Entrada - Thunderbird
+texto:1 mensagem marcada como spam
+[naolido] thunderbird.exe | Entrada (1) - Thunderbird
+item:Loja Verde: promoção
+item:Cliente Marina: orçamento, não lida
+item:Condomínio: assembleia
+= muda o avatar do jogo pra raposa e confirma | trocado
+[inicio] LuaTorta.exe | Perfil - Lua Torta
+texto:Avatar atual: Coruja
+botão:Trocar avatar > avatares
+botão:Mudar nome
+[avatares] LuaTorta.exe | Escolha o avatar - Lua Torta
+item:Coruja:selecionado
+item:Lobo
+item:Raposa > raposa
+item:Urso
+botão:Confirmar
+botão:Voltar > inicio
+[raposa] LuaTorta.exe | Escolha o avatar - Lua Torta
+item:Coruja > avatares
+item:Lobo
+item:Raposa:selecionado
+item:Urso
+botão:Confirmar > trocado
+botão:Voltar > inicio
+[trocado] LuaTorta.exe | Perfil - Lua Torta
+texto:Avatar atual: Raposa
+botão:Trocar avatar
+= quanto ficou o frete desse pedido? | /(?<!\d)27[,.]90(?!\d)/
+[inicio] chrome.exe | Pedido 80231 - Casa do Parafuso
+texto:Situação: a caminho
+texto:Total R$ 314,80
+link:Detalhes do pagamento > pag
+link:Rastrear
+[pag] chrome.exe | Pagamento do pedido 80231 - Casa do Parafuso
+texto:Produtos R$ 286,90
+texto:Entrega R$ 27,90
+texto:Desconto R$ 0,00
+texto:Total R$ 314,80
+= qual aluno tirou a maior nota nessa prova? | /(?i)\bbruna\b/
+[inicio] EXCEL.EXE | notas-b2.xlsx - Excel
+item:Ana, 7,4
+item:Bruna, 9,1
+item:Caio, 8,8
+item:Leo, 6,0
+item:Bia, 8,95
+= em qual portão eu embarco? tô com o cartão de embarque aberto | /(?i)\bc\s?14\b/
+[inicio] chrome.exe | Cartão de embarque - Voa Sul
+texto:Voo VS 2207, Campinas para Recife
+texto:Embarque 14:05, partida 14:45
+texto:Portão C14, assento 9A
+texto:Terminal 2
+= quantas vagas ainda tem na oficina de cerâmica? | /(?<!\d)3(?!\d)|\btr[êe]s\b/
+[inicio] chrome.exe | Oficinas de março - Casa de Cultura
+item:Cerâmica, sábados às 10h > cer
+item:Fotografia, 12 vagas restantes
+item:Violão, 5 vagas restantes
+[cer] chrome.exe | Cerâmica - Casa de Cultura
+texto:Turma de 15 pessoas
+texto:Inscritos: 12
+texto:Vagas restantes: 3
+botão:Inscrever-se
+= o antivírus achou alguma coisa na última verificação? | /(?i)\bn[ãa]o\b|nenhum|\b0 amea/
+[inicio] SecHealthUI.exe | Segurança do Windows
+item:Proteção contra vírus e ameaças > virus
+item:Firewall
+item:Desempenho e integridade
+[virus] SecHealthUI.exe | Proteção contra vírus e ameaças
+texto:Última verificação: ontem, 21:14 (verificação rápida)
+texto:0 ameaças encontradas
+texto:48.112 arquivos verificados
+botão:Verificação rápida
+= que versão do python tá instalada? o terminal já mostrou | /3\.13\.2/
+[inicio] WindowsTerminal.exe | Windows PowerShell
+texto:PS C:\> pip --version
+texto:pip 25.0.1
+texto:PS C:\> python --version
+texto:Python 3.13.2
+= quanto falta pra terminar a cópia desses arquivos? | /(?i)(?<!\d)12\s*min/
+[inicio] explorer.exe | 37% concluído
+texto:Copiando 1.204 itens de Fotos para Backup
+texto:37% concluído
+botão:Pausar
+botão:Mais detalhes > det
+[det] explorer.exe | 37% concluído
+texto:Velocidade: 41 MB/s
+texto:Tempo restante: cerca de 12 minutos
+texto:Itens restantes: 758 (29,3 GB)
+= quem mandou a última mensagem no canal geral do slack? | /(?i)\brafa\b/
+[inicio] slack.exe | avisos - Slack
+item:avisos:selecionado
+item:geral > geral
+item:suporte
+texto:Bia: manutenção às 22h
+[geral] slack.exe | geral - Slack
+item:avisos > inicio
+item:geral:selecionado
+texto:Leo, 09:12: bom dia
+texto:Marina, 09:40: subi a planilha
+texto:Rafa, 10:03: valeu, vou olhar
