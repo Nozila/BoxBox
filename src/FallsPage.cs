@@ -14,7 +14,7 @@ namespace BoxBox
         bool allWeighed; string dossierNote;
         /// What is already in the crossing, with its numbers, is not said twice.
         bool Weighed_(Clue c) { foreach (List<Weighed> l in book.Weighed.Values) foreach (Weighed w in l) if (w.Likely && (c.Title == w.Title || c.Title.EndsWith(w.Title.Substring(1), StringComparison.Ordinal))) return true; return false; }
-        void Keep_(Action change) { change(); if (!example) Proving.Save(Folder, book.Attempts); shownMemory = null; Memory(); }
+        void Keep_(Action change) { change(); if (!example) Saved_(Proving.Save(Folder, book.Attempts)); shownMemory = null; Memory(); }
         StackPanel Block_(StackPanel to, string title)
         {
             TextBlock t = new TextBlock(); t.Text = title; t.Style = (Style)Window.Resources["Head"]; to.Children.Add(t); Border b = new Border(); b.Style = Get<Border>("NoticedBox").Style; /* "Card" is also the name of a colour */ b.Padding = new Thickness(24, 6, 24, 6); b.Margin = new Thickness(0, 0, 0, 14); StackPanel s = new StackPanel(); b.Child = s; to.Children.Add(b); return s;

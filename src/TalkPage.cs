@@ -14,7 +14,7 @@ namespace BoxBox
     /// The conversation, and beside it everything the assistant is keeping for the user.
     sealed partial class Ui
     {
-        Diary diary = new Diary(); DateTime diaryStamp = DateTime.MinValue; string pending, talkTrouble, lastAsked, shownTalk; Mood pendingMood; bool showGone;
+        Diary diary = new Diary(); DateTime diaryStamp = DateTime.MinValue; bool diaryRead, diaryLost; string pending, talkTrouble, lastAsked, shownTalk; Mood pendingMood; bool showGone;
         string DiaryFile { get { return System.IO.Path.Combine(Folder, Diary.Name); } }
         DateTime Moment_ { get { return example ? new DateTime(2026, 12, 25, 18, 0, 0) : DateTime.Now; } }
 
@@ -30,7 +30,7 @@ namespace BoxBox
         bool Keep(Action<Diary> change)
         {
             talkTrouble = null; if (example) { change(diary); TalkPage_(); return true; } bool saved = false;
-            try { diary = Diary.Edit(DiaryFile, change, out saved); diaryStamp = Stamp_(); if (!saved) talkTrouble = Lang.T("Não consegui gravar. Veja se o disco está cheio ou se a pasta do Box Box permite gravar."); } catch (IOException) { talkTrouble = Lang.T("Outro programa está usando o arquivo da conversa. Tente de novo."); } catch (UnauthorizedAccessException) { talkTrouble = Lang.T("O Windows não deixou abrir o arquivo da conversa."); }
+            try { diary = Diary.Edit(DiaryFile, change, out saved); diaryRead = true; diaryStamp = Stamp_(); if (!saved) talkTrouble = Lang.T("Não consegui gravar. Veja se o disco está cheio ou se a pasta do Box Box permite gravar."); } catch (IOException) { talkTrouble = Lang.T("Outro programa está usando o arquivo da conversa. Tente de novo."); } catch (UnauthorizedAccessException) { talkTrouble = Lang.T("O Windows não deixou abrir o arquivo da conversa."); }
             if (saved) link.Command = 6; TalkPage_(); return saved;
         }
         DateTime Stamp_() { try { return File.Exists(DiaryFile) ? File.GetLastWriteTimeUtc(DiaryFile) : DateTime.MinValue; } catch (IOException) { return DateTime.MinValue; } catch (UnauthorizedAccessException) { return DateTime.MinValue; } }
@@ -49,7 +49,10 @@ namespace BoxBox
         }
 
         /// Called every second while the page is open: the program near the clock may have rung something.
-        void TalkTick() { Follow_(); if (!example) { DateTime now = Stamp_(); if (now != diaryStamp) { diaryStamp = now; try { diary = Diary.Load(DiaryFile); talkTrouble = null; } catch (IOException) { diaryStamp = DateTime.MinValue; } catch (UnauthorizedAccessException) { talkTrouble = Lang.T("O Windows não deixou abrir o arquivo da conversa."); } } } TalkPage_(); }
+        /// What is kept did not open and was never read since the window opened: an empty page would be a lie.
+        bool Blind_ { get { return Fails_ || !example && diaryLost && !diaryRead; } }
+        void Blinded_(StackPanel to, string title) { Part_(to, title, null, delegate(StackPanel s) { s.Children.Add(Failed_(Lang.T("O que está guardado não abriu"), (talkTrouble ?? Lang.T("Outro programa está usando o arquivo da conversa. Eu tento de novo sozinho.")) + Lang.T(" Nada foi apagado."), Retry_(delegate { diaryStamp = DateTime.MaxValue; shownTalk = null; TalkTick(); }))); }); }
+        void TalkTick() { Follow_(); if (!example) { DateTime now = Stamp_(); if (now != diaryStamp) { diaryStamp = now; try { diary = Diary.Load(DiaryFile); diaryRead = true; diaryLost = false; talkTrouble = null; } catch (IOException) { diaryLost = true; diaryStamp = DateTime.MaxValue; /* tried again at the next tick */ talkTrouble = Lang.T("Outro programa está usando o arquivo da conversa. Eu tento de novo sozinho."); } catch (UnauthorizedAccessException) { diaryLost = true; diaryStamp = DateTime.MaxValue; talkTrouble = Lang.T("O Windows não deixou abrir o arquivo da conversa."); } } } TalkPage_(); }
 
         void TalkPage_()
         {

@@ -6943,3 +6943,86 @@ nunca	never
 Ouvir o microfone	Listen to the microphone
 Procurar entre as 	Search the 
  páginas e os ajustes	 pages and the settings
+Não consegui conferir tudo	I could not check everything
+Não consegui conferir o computador	I could not check the computer
+As leituras do Windows não responderam, então não sei se há algo para resolver.	The Windows readings did not answer, so I do not know if there is anything to fix.
+Não consegui ler os avisos antigos	I could not read the old alerts
+O arquivo deles não abriu.	Their file did not open.
+A leitura parou com um erro: 	The reading stopped with an error: 
+Não consegui ler as partidas	I could not read the matches
+ Nada foi apagado, e eu tento de novo sozinho.	 Nothing was deleted, and I try again on my own.
+Não consegui ler o histórico	I could not read the history
+Lendo o histórico	Reading the history
+Não consegui ler este computador	I could not read this computer
+O Windows não deixou mudar se o Box Box abre junto com ele.	Windows did not allow changing whether Box Box opens with it.
+Outro programa está usando o arquivo 	Another program is using the file 
+Não consegui ler o arquivo 	I could not read the file 
+A lista de câmeras não abriu	The list of cameras did not open
+ Ela continua no disco, e eu tento de novo sozinho.	 It is still on the disk, and I try again on my own.
+As ocorrências não abriram	The events did not open
+ Elas continuam no disco, e eu tento de novo sozinho.	 They are still on the disk, and I try again on my own.
+O Windows não deixou mudar o brilho desta tela.	Windows did not allow changing the brightness of this screen.
+A tela não aceitou essa taxa e ficou como estava.	The screen did not accept that rate and stayed as it was.
+O Windows não deixou mudar o Wi-Fi.	Windows did not allow changing Wi-Fi.
+O Windows não deixou mudar o Bluetooth.	Windows did not allow changing Bluetooth.
+O Windows não respondeu	Windows did not answer
+Não consegui ler o volume, o Wi-Fi nem o Bluetooth.	I could not read the volume, Wi-Fi or Bluetooth.
+Nada para ajustar aqui	Nothing to adjust here
+Este computador não tem saída de som, Wi-Fi nem Bluetooth que o Windows deixe mudar.	This computer has no sound output, Wi-Fi or Bluetooth that Windows allows changing.
+O Windows não deixou mudar o volume.	Windows did not allow changing the volume.
+Ainda não há planilhas. A primeira aparece depois de uma partida.	There are no spreadsheets yet. The first one appears after a match.
+Lendo a ficha do jogo	Reading the game's page
+Não havia cópia guardada da ficha deste jogo. Confira a internet e tente de novo.	There was no saved copy of this game's page. Check the internet and try again.
+Não consegui ler as conquistas guardadas neste disco.	I could not read the achievements stored on this disk.
+Nenhuma notícia deste jogo	No news about this game
+O estúdio não publicou nada na Steam. Se publicar, aparece aqui.	The studio has not published anything on Steam. If it does, it appears here.
+A procura parou no meio.	The search stopped halfway.
+Não consegui procurar os jogos grátis	I could not look for the free games
+A procura parou no meio. Confira a internet e tente de novo.	The search stopped halfway. Check the internet and try again.
+A procura parou no meio. O que aparece aqui é da última vez que deu certo.	The search stopped halfway. What you see here is from the last time it worked.
+Não consegui abrir a lista de aparelhos.	I could not open the list of devices.
+A lista guardada não abriu	The saved list did not open
+Não consegui olhar a rede	I could not look at the network
+Ninguém respondeu	Nobody answered
+Na última olhada nenhum aparelho respondeu nesta rede. Confira se é a rede certa e olhe de novo.	In the last look no device answered on this network. Check that it is the right network and look again.
+A procura parou no meio, então pode haver jogos que não vi. Procure de novo ou abra o jogo.	The search stopped halfway, so there may be games I did not see. Search again or open the game.
+Entendi, mas não consegui gravar isso. Tente de novo.	Got it, but I could not save that. Try again.
+Não consegui ler os jogos das suas contas. Aqui estão só os deste computador.	I could not read the games of your accounts. Only the ones on this computer are here.
+A última procura nos discos parou no meio, então pode faltar algum jogo.	The last search of the disks stopped halfway, so a game may be missing.
+A pergunta para a NVIDIA falhou. Confira a internet e tente de novo.	Asking NVIDIA failed. Check the internet and try again.
+Não consegui apagar: outro programa está usando esse teste.	I could not delete it: another program is using that test.
+O Windows não deixou apagar esse teste.	Windows did not allow deleting that test.
+Nenhum amigo nesta conta	No friends on this account
+A Steam respondeu, e a lista está vazia. Quando você adicionar alguém na Steam, aparece aqui.	Steam answered, and the list is empty. When you add someone on Steam, they appear here.
+O Windows não abriu a Steam.	Windows did not open Steam.
+A última verificação falhou	The last check failed
+Nenhuma das leituras do Windows respondeu.	None of the Windows readings answered.
+O que aparece aqui é da verificação anterior.	What you see here is from the previous check.
+Não consegui medir os programas	I could not measure the programs
+A medição parou no meio.	The measurement stopped halfway.
+A pergunta ao Windows Update falhou. Tente de novo daqui a pouco.	Asking Windows Update failed. Try again in a while.
+Não consegui ler os drivers	I could not read the drivers
+O Windows não informou nenhum driver.	Windows did not report any driver.
+O Windows não abriu a pasta.	Windows did not open the folder.
+Não consegui procurar os salvos	I could not look for the saves
+A leitura das pastas parou no meio. Nenhum arquivo foi mexido.	Reading the folders stopped halfway. No file was touched.
+Não consegui ler as peças	I could not read the parts
+O Windows não informou o processador nem a placa de vídeo. As recomendações saem só das partidas.	Windows did not report the processor or the graphics card. The recommendations come only from the matches.
+Nenhum programa abre com o Windows	No program opens with Windows
+Quando algum se colocar na lista, ele aparece aqui para você desligar.	When one adds itself to the list, it appears here so you can turn it off.
+O Windows não deixou abrir o arquivo 	Windows did not allow opening the file 
+ O que aparece aqui é da última leitura que deu certo.	 What you see here is from the last reading that worked.
+O Windows não abriu essa página. Procure por ela nas configurações do Windows.	Windows did not open that page. Look for it in Windows Settings.
+Não consegui abrir o que está guardado.	I could not open what is saved.
+O seu dia	Your day
+O que está guardado não abriu	What is saved did not open
+Outro programa está usando o arquivo da conversa. Eu tento de novo sozinho.	Another program is using the conversation file. I try again on my own.
+ Nada foi apagado.	 Nothing was deleted.
+Só procurei nas conversas recentes. 	I only searched the recent conversations. 
+Não consegui abrir a memória	I could not open the memory
+O que eu já sabia continua no disco.	What I already knew is still on the disk.
+Tente outra palavra, ou apague a busca para ver tudo.	Try another word, or clear the search to see everything.
+Não consegui abrir as tarefas	I could not open the tasks
+As que já estavam marcadas continuam no disco.	The ones already scheduled are still on the disk.
+A lista desta conta está vazia	This account's list is empty
+Coloque um jogo na lista de desejos da Steam e ele aparece aqui com o preço.	Put a game on your Steam wishlist and it appears here with its price.

@@ -98,6 +98,8 @@ namespace BoxBox
         public Lan() { All = new List<Thing>(); }
         static string folder; internal static void Look(string where) { folder = where; } internal static string Folder { get { return folder; } } static readonly object gate = new object();
         static string At { get { return folder == null ? null : Path.Combine(folder, File_); } }
+        /// Why the list did not open; null when it did or when there is none yet.
+        internal static string Lost { get { return Unread.Why(At); } }
         public static long Stamp { get { string f = At; return f == null || !File.Exists(f) ? 0 : File.GetLastWriteTimeUtc(f).Ticks; } }
         public static Lan Now
         {
@@ -107,7 +109,7 @@ namespace BoxBox
             }
         }
         /// The window and the program near the clock write the same file, so each one waits for its turn.
-        public static bool Edit(Action<Lan> change) { if (folder == null) return false; using (Mutex m = new Mutex(false, "BoxBox.Rede")) { bool mine = false; try { try { mine = m.WaitOne(3000); } catch (AbandonedMutexException) { mine = true; } if (!mine) return false; lock (gate) { Lan l = Now; change(l); return Store.Write(At, Ai.Js().Serialize(l)); } } finally { if (mine) m.ReleaseMutex(); } } }
+        public static bool Edit(Action<Lan> change) { if (folder == null) return false; using (Mutex m = new Mutex(false, "BoxBox.Rede")) { bool mine = false; try { try { mine = m.WaitOne(3000); } catch (AbandonedMutexException) { mine = true; } if (!mine || Unread.Why(At) != null) return false; /* what did not open is never written over */ lock (gate) { Lan l = Now; change(l); return Store.Write(At, Ai.Js().Serialize(l)); } } finally { if (mine) m.ReleaseMutex(); } } }
         public Thing Find(string id) { return All.Find(delegate(Thing t) { return t.Id == id; }); }
 
         // ---- questions, as each protocol writes them
