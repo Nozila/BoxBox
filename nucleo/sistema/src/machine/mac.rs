@@ -1,0 +1,48 @@
+//! The counters of the kernel of a Mac, the same ones the Activity Monitor uses.
+use super::{Room, Ticks};
+use std::io;
+use std::mem::{size_of, zeroed};
+use std::sync::OnceLock;
+
+/// The number to ask things of this computer. Each question for it makes one more, so it is asked once.
+fn host() -> libc::mach_port_t {
+    static HOST: OnceLock<libc::mach_port_t> = OnceLock::new();
+    // It is only deprecated in favor of another library.
+    #[allow(deprecated)]
+    // SAFETY: it takes nothing and gives a number.
+    *HOST.get_or_init(|| unsafe { libc::mach_host_self() })
+}
+
+fn well(code: libc::kern_return_t, what: &str) -> io::Result<()> {
+    if code == 0 { Ok(()) } else { Err(io::Error::other(format!("{what}: {code}"))) }
+}
+
+pub(super) fn ticks() -> io::Result<Ticks> {
+    // SAFETY: it is a plain structure of numbers, and all zeros is a valid one.
+    let mut load: libc::host_cpu_load_info = unsafe { zeroed() };
+    let mut many = libc::HOST_CPU_LOAD_INFO_COUNT;
+    // SAFETY: `load` and `many` are ours and live through the call, and `many` says how much fits in `load`.
+    let code = unsafe { libc::host_statistics(host(), libc::HOST_CPU_LOAD_INFO, (&raw mut load).cast(), &mut many) };
+    well(code, "host_statistics")?;
+    Ok(Ticks { idle: u64::from(load.cpu_ticks[libc::CPU_STATE_IDLE as usize]), all: load.cpu_ticks.iter().map(|n| u64::from(*n)).sum() })
+}
+
+pub(super) fn memory() -> io::Result<Room> {
+    let (mut total, mut size) = (0u64, size_of::<u64>());
+    // SAFETY: the name ends in zero, `total` has the size that `size` says, and nothing is changed in the system.
+    if unsafe { libc::sysctlbyname(c"hw.memsize".as_ptr(), (&raw mut total).cast(), &mut size, std::ptr::null_mut(), 0) } != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    // SAFETY: it only takes a value.
+    let page = u64::try_from(unsafe { libc::sysconf(libc::_SC_PAGESIZE) }).map_err(io::Error::other)?;
+    // SAFETY: it is a plain structure of numbers, and all zeros is a valid one.
+    let mut s: libc::vm_statistics64 = unsafe { zeroed() };
+    let mut many = libc::HOST_VM_INFO64_COUNT;
+    // SAFETY: `s` and `many` are ours and live through the call, and `many` says how much fits in `s`.
+    let code = unsafe { libc::host_statistics64(host(), libc::HOST_VM_INFO64, (&raw mut s).cast(), &mut many) };
+    well(code, "host_statistics64")?;
+    // What the programs have, what cannot leave the memory and what is packed. The rest is free or copies of files.
+    let programs = u64::from(s.internal_page_count).saturating_sub(u64::from(s.purgeable_count));
+    let used = (programs + u64::from(s.wire_count) + u64::from(s.compressor_page_count)).saturating_mul(page);
+    Ok(Room { total, free: total.saturating_sub(used) })
+}

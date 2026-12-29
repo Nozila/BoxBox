@@ -1,5 +1,5 @@
 //! Box Box in the command line. `faz` does a request and asks in the terminal before what matters, `plano` only says what would
-//! be done, and `tela` says what is on the screen. The last two never click, write or open anything.
+//! be done, `tela` says what is on the screen, and `computador` how busy the computer is. The last three never click, write or open anything.
 #![forbid(unsafe_code)]
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
@@ -12,6 +12,7 @@ use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
 use boxbox_linha::screen::Reader;
+use boxbox_sistema::machine::{disk, memory, Room, Ticks};
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -21,6 +22,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
+  boxbox-linha computador                quanto do processador, da memória e do disco está em uso agora
   boxbox-linha --versao                  a versão dele
 
 Enquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.
@@ -148,11 +150,31 @@ fn screen(seconds: u64) -> End {
     }
 }
 
+/// Gigabytes as the main program counts them, with a comma.
+fn room(r: Room) -> String {
+    let giga = |n: u64| format!("{:.1}", n as f64 / 1_073_741_824.0).replace('.', ",");
+    format!("{} GB livres de {} GB", giga(r.free), giga(r.total))
+}
+
+/// Read once, when it is asked. What the system does not tell is said, and the rest is still shown.
+fn computer() -> End {
+    let before = Ticks::now();
+    std::thread::sleep(Duration::from_millis(700));
+    let busy = before.and_then(|b| Ok(Ticks::now()?.since(b)));
+    let busy = busy.ok().flatten().map(|b| format!("{:.0}% em uso", b * 100.0));
+    let home = std::env::home_dir().or_else(|| std::env::current_dir().ok()).and_then(|h| disk(&h).ok());
+    let all = [("Processador", busy), ("Memória", memory().ok().map(room)), ("Disco da sua pasta", home.map(room))];
+    let good = all.iter().any(|(_, r)| r.is_some());
+    let lines: Vec<String> = all.into_iter().map(|(n, r)| format!("{n}: {}", r.unwrap_or_else(|| "o sistema não disse".to_owned()))).collect();
+    End { good, says: lines.join("\n"), open: None }
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let end = match args.split_first() {
         Some((what, [])) if matches!(what.as_str(), "--help" | "-h" | "--ajuda" | "ajuda") => End { good: true, ..no(HELP) },
         Some((what, [])) if matches!(what.as_str(), "--version" | "--versao") => End { good: true, ..no(concat!("boxbox-linha ", env!("CARGO_PKG_VERSION"))) },
+        Some((what, [])) if what == "computador" => computer(),
         Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true),
         Some((what, rest)) if what == "faz" => {
             let words: Vec<&str> = rest.iter().map(String::as_str).filter(|w| *w != "--so-plano").collect();

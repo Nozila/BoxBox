@@ -2,5 +2,6 @@
 //! reason why it is fine; the others forbid it.
 #[cfg(unix)]
 pub mod line;
+pub mod machine;
 pub mod process;
 pub mod signal;
