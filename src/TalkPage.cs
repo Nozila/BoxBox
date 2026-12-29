@@ -49,7 +49,7 @@ namespace BoxBox
         }
 
         /// Called every second while the page is open: the program near the clock may have rung something.
-        void TalkTick() { if (!example) { DateTime now = Stamp_(); if (now != diaryStamp) { diaryStamp = now; try { diary = Diary.Load(DiaryFile); talkTrouble = null; } catch (IOException) { diaryStamp = DateTime.MinValue; } catch (UnauthorizedAccessException) { talkTrouble = Lang.T("O Windows não deixou abrir o arquivo da conversa."); } } } TalkPage_(); }
+        void TalkTick() { Follow_(); if (!example) { DateTime now = Stamp_(); if (now != diaryStamp) { diaryStamp = now; try { diary = Diary.Load(DiaryFile); talkTrouble = null; } catch (IOException) { diaryStamp = DateTime.MinValue; } catch (UnauthorizedAccessException) { talkTrouble = Lang.T("O Windows não deixou abrir o arquivo da conversa."); } } } TalkPage_(); }
 
         void TalkPage_()
         {
@@ -60,8 +60,9 @@ namespace BoxBox
             StackPanel to = Get<StackPanel>("TalkLines"); int had = to.Children.Count; to.Children.Clear(); string here = Here; List<Line> lines = Shown(here); bool none = lines.Count == 0 && pending == null; TopicBar(here, none); Homely(none); if (here != drawn) had = 0; drawn = here; to.VerticalAlignment = none ? VerticalAlignment.Top : VerticalAlignment.Bottom; if (none) { Welcome(to); return; } DateTime before = DateTime.MinValue;
             foreach (Line l in lines)
             {
-                DateTime at = Store.Time(l.Time); if (at != DateTime.MinValue && (at - before).TotalMinutes > 30) { TextBlock when = Small(Talk.Upper(Clock.When(at, Moment_))); when.FontSize = 12; when.HorizontalAlignment = HorizontalAlignment.Center; when.Margin = new Thickness(0, before == DateTime.MinValue ? 0 : 14, 0, 8); to.Children.Add(when); } before = at; if (l.With != null) foreach (string f in l.With) to.Children.Add(Sent_(f, l.Mine)); to.Children.Add(Bubble(l.Text, l.Mine));
+                DateTime at = Store.Time(l.Time); if (at != DateTime.MinValue && (at - before).TotalMinutes > 30) { TextBlock when = Small(Talk.Upper(Clock.When(at, Moment_))); when.FontSize = 12; when.HorizontalAlignment = HorizontalAlignment.Center; when.Margin = new Thickness(0, before == DateTime.MinValue ? 0 : 14, 0, 8); to.Children.Add(when); } before = at; if (l.With != null) foreach (string f in l.With) to.Children.Add(Sent_(f, l.Mine)); to.Children.Add(Bubble(l.Text, l.Mine)); Journey walk = l.Steps == null ? null : Walked(l.Steps); if (walk != null) to.Children.Add(Walk_(walk));
             }
+            if (running != null && here == Topic.Now(diary) && !lines.Exists(delegate(Line x) { return x.Steps == running.Id; })) LiveCard_(to, running);
             if (pending != null) { FrameworkElement b = Bubble(pending, false); b.Opacity = .6; to.Children.Add(b); } ScrollViewer s = Get<ScrollViewer>("TalkScroll"); s.UpdateLayout(); s.ScrollToEnd(); if (had == 0 || !Moves || !Window.IsActive || to.Children.Count <= had) return;
             FrameworkElement last_ = (FrameworkElement)to.Children[to.Children.Count - 1]; TranslateTransform t = new TranslateTransform(); last_.RenderTransform = t; DoubleAnimation up = new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(240)), clear = new DoubleAnimation(0, last_.Opacity, TimeSpan.FromMilliseconds(180)); up.EasingFunction = new CubicEase(); clear.FillBehavior = FillBehavior.Stop; t.BeginAnimation(TranslateTransform.YProperty, up); last_.BeginAnimation(UIElement.OpacityProperty, clear);
         }

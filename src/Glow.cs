@@ -41,6 +41,8 @@ namespace BoxBox
             foreach (Border b in trail.Children) b.Opacity = .45; if (trail.Children.Count == 24) trail.Children.RemoveAt(0); Border n = new Border(); n.Height = 3; n.Width = 16; n.CornerRadius = new CornerRadius(1.5); n.Margin = new Thickness(0, 0, 4, 0); n.Background = B(tone, 1); trail.Children.Add(n); if (Lives) Once(n, FrameworkElement.WidthProperty, 0, 16, 260);
         }
         /// What it is doing now, from the thread of the window.
+        /// Under it, why: the words of the AI or the rule that decided. The line keeps its place once it was used, so that the bar does not jump at each step.
+        readonly TextBlock reason = new TextBlock(); void Now_(string s, string why) { Now_(s); if (reason.Text != (why ?? "")) reason.Text = why ?? ""; reason.Visibility = !string.IsNullOrEmpty(why) ? Visibility.Visible : reason.Visibility == Visibility.Collapsed ? Visibility.Collapsed : Visibility.Hidden; }
         void Now_(string s) { if (s != shownStep) { if (s != Lang.T("Pensando") && how == "run") Mark_(); if (Lives) Glide.Swap(line, 0); } shownStep = s; line.Text = s; }
         /// While the microphone is open the button becomes the voice.
         void Voice_(bool open, float level)

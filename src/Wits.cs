@@ -17,6 +17,11 @@ namespace BoxBox
         /// How many words of thought the second look is worth, and whether every look is a deep one while it gets nowhere (1) or one in two (2). Changed only to measure.
         internal static int Deeper = 400, Every = 1;
         internal static object Shape() { return Ai.Shape(Form.Replace("*", string.Join("/", Verbs))); }
+        /// Why it chose the step, in its own words, and the line of the screen that made it choose. The line only counts when it is really there. Both null when it wrote nothing.
+        internal static string[] Thought(string json, string screen)
+        {
+            Dictionary<string, object> r; try { r = Ai.Json(json); } catch (AiError) { return new string[3]; } string why = Ai.Str(r, "ideia").Trim(), left = Ai.Str(r, "falta").Trim(), line = Regex.Replace(Ai.Str(r, "agora").Trim(), @"^\d+\s+(?:(?:botão|item|campo|menu|aba|lista|caixa|opção|link|texto|escrito|imagem|área)\s+)?", "").Trim(' ', '"', '“', '”'); if (why == "") why = left; if (line.Length < 3 || !Talk.Plain(screen ?? "").Contains(Talk.Plain(line).Trim())) line = null; return new string[] { why == "" ? null : why, line, null };
+        }
         /// The form as one of the lines that the agent knows how to carry out. null when it says nothing that can be done.
         internal static string Line(string json, Sight seen)
         {
