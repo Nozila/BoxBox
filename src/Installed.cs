@@ -133,7 +133,7 @@ namespace BoxBox
         void WireBlanks()
         {
             WireHours();            Get<Button>("SearchGames").Click += delegate { Search(); }; Get<Button>("ByHand").Click += delegate { ByHand(); }; Get<Button>("ByHand2").Click += delegate { ByHand(); }; Get<Button>("PlayGame").Click += delegate { if (game != null) Start(game); };
-            Get<Button>("TroubleOpen").Click += delegate { if (!example && troubleFile != null) try { System.Diagnostics.Process.Start(troubleFile); } catch (System.ComponentModel.Win32Exception) { } }; Get<Button>("TroubleDone").Click += delegate { Seen(); }; Blanks(); Trouble();
+            Get<Button>("TroubleOpen").Click += delegate { if (troubleFile != null) Open(troubleFile); }; Get<Button>("TroubleDone").Click += delegate { Seen(); }; Blanks(); Trouble();
         }
         /// The last thing the person sees when the window cannot go on. Built by hand, without the page that may be what broke.
         public static Window Oops(string error, Action again)

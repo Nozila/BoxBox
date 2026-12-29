@@ -59,6 +59,23 @@ namespace BoxBox
         /// For what is written to the disk: false means that it was not kept.
         bool Saved_(bool saved) { if (!saved) Fail_(Lang.T("Não consegui gravar. Veja se o disco está cheio ou se a pasta do Box Box permite gravar.")); return saved; }
         /// Opens a page of Windows, or says that it did not open.
-        void Settings_(string page) { if (example) return; try { using (System.Diagnostics.Process.Start(page)) { } } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu essa página. Procure por ela nas configurações do Windows.")); } }
+        void Settings_(string page) { Open(page); }
+        /// Opens a page, a folder or a file with what Windows uses for it. When it does not open, that is said by what it was.
+        void Open(string where)
+        {
+            if (example || string.IsNullOrEmpty(where)) return; bool gone = false; try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(where) { UseShellExecute = true })) { } return; } catch (System.ComponentModel.Win32Exception) { } catch (FileNotFoundException) { gone = true; } catch (InvalidOperationException) { } Fail_(Shut_(where, gone));
+        }
+        internal static string Shut_(string where, bool gone)
+        {
+            if (where.StartsWith("ms-settings:")) return Lang.T("O Windows não abriu essa página. Procure por ela nas configurações do Windows."); if (where.StartsWith("http:") || where.StartsWith("https:")) return Lang.T("O Windows não abriu o navegador."); if (where.StartsWith("steam:")) return Lang.T("O Windows não abriu a Steam."); if (where.StartsWith("ms-windows-store:")) return Lang.T("O Windows não abriu a loja.");
+            string name = where.TrimEnd('\\'); int cut = name.LastIndexOf('\\'); if (cut >= 0) name = name.Substring(cut + 1); return gone || !File.Exists(where) && !Directory.Exists(where) ? Lang.T("Não encontrei mais ") + name + "." : Directory.Exists(where) ? Lang.T("O Windows não abriu a pasta.") : Lang.T("O Windows não conseguiu abrir ") + name + ".";
+        }
+        /// Puts a text where Ctrl+V finds it. False when Windows refused, and then the person knows.
+        bool Copy_(string text) { if (example) return true; try { Clipboard.SetText(text); return true; } catch (ExternalException) { Fail_(Lang.T("O Windows não deixou copiar agora. Tente de novo.")); return false; } }
+
+        // ---- work done away from the window
+        /// What breaks there would take the whole window down. Here it comes back as words, with the kind of error and no cause made up.
+        void Behind_(Action work, Action<string> lost) { System.Threading.ThreadPool.QueueUserWorkItem(delegate { try { work(); } catch (Exception e) { string say = Broke_(e); Window.Dispatcher.BeginInvoke(new Action(delegate { lost(say); })); } }); }
+        internal static string Broke_(Exception e) { return Lang.T("O trabalho parou com um erro: ") + e.GetType().Name + "."; }
     }
 }

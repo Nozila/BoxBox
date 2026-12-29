@@ -93,7 +93,6 @@ namespace BoxBox
             if (cells.Count > 0) { List<FrameworkElement> l = new List<FrameworkElement>(); foreach (KeyValuePair<string, string> x in cells) { KeyValuePair<string, string> c = x; l.Add(Act(c.Value, delegate { phoneOpen = null; PhoneSet(delegate(Phones y) { y.Cell = c.Key; y.CellName = c.Value; }); SmsTry(); })); } step(Lang.T("Escolha qual é o seu."), Side(l.ToArray())); } ((DockPanel)b.Child).Children.Add(s); to.Children.Add(b);
         }
         void SmsTry() { if (example || cellBusy) return; cellBusy = true; ShowAssist(); ThreadPool.QueueUserWorkItem(delegate { string say = Texts.Try(); Window.Dispatcher.BeginInvoke(new Action(delegate { cellBusy = false; cellSaid = say; ShowAssist(); })); }); }
-        static void Copy_(string s) { try { Clipboard.SetText(s); } catch (System.Runtime.InteropServices.COMException) { } }
         /// Always dark on white, whatever the theme: that is what cameras expect.
         static FrameworkElement QrView(string text, double size)
         {

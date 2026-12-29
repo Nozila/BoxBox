@@ -27,7 +27,7 @@ namespace BoxBox
             bool other = id != process || Sign(s) != Sign(set); set = s; process = id; game = name ?? ""; if (id == 0 || other) refused = 0; if (other) { problem = null; Later(delegate { if (tape != null && made != process + Sign(set) && (process == 0 || !tape.Rolling)) Close(); Settle(); }); }
         }
         static string Sign(TapeSetup s) { return s.Own + "|" + s.Replay + "|" + s.Seconds + "|" + s.Height + "|" + s.Fps + "|" + s.Quality + "|" + s.Sound + "|" + s.Mic + "|" + s.Hevc + "|" + s.Anyway; }
-        void Later(Action a) { ThreadPool.QueueUserWorkItem(delegate { lock (work) { if (over) return; try { a(); } catch (Exception e) { problem = e.Message; } } }); }
+        void Later(Action a) { ThreadPool.QueueUserWorkItem(delegate { lock (work) { if (over) return; try { a(); } catch (Exception e) { refused = process; /* not tried again every second */ problem = Lang.T("O gravador parou com um erro: ") + e.GetType().Name + "."; tell(problem); } } }); }
         /// The game in front, asked at most ten times a second.
         bool Ahead() { long now = clock.ElapsedMilliseconds; if (now - Interlocked.Read(ref looked) > 100) { Interlocked.Exchange(ref looked, now); front = Front(); } return front; }
         void Settle() { if (tape == null && set.Own && set.Replay && process != 0 && refused != process && Ahead()) Start(); }

@@ -7128,3 +7128,45 @@ A procura falhou. Confira a internet e tente de novo.	The search failed. Check t
 Não consegui ler o que já foi organizado, então não dá para desfazer agora. 	I could not read what was already organized, so it cannot be undone right now. 
 Não consegui ler a sua agenda	I could not read your calendar
 A leitura parou no meio. O que você marcou aqui continua guardado.	The reading stopped halfway. What you scheduled here is still saved.
+A conversa com os aparelhos com luz falhou. Tento de novo sozinho.	Talking to the devices with lights failed. I will try again by myself.
+Procurando os aparelhos com luz.	Looking for the devices with lights.
+O Windows não deixou abrir a escuta. Tente de novo.	Windows did not let me open the listening window. Try again.
+O gravador parou com um erro: 	The recorder stopped with an error: 
+Não consegui perguntar ao driver da placa	I could not ask the driver of the card
+O trabalho parou com um erro: 	The work stopped with an error: 
+ Nada foi mudado na placa.	 Nothing was changed on the card.
+Perguntando ao driver da placa	Asking the driver of the card
+Nada para ajustar nesta placa	Nothing to tune on this card
+Pelo menos 	At least 
+Não consegui ler o microfone	I could not read the microphone
+Não consegui criar a pasta dos arquivos.	I could not create the folder of the files.
+O Windows não deixou criar a pasta dos arquivos.	Windows did not let me create the folder of the files.
+O disco dos modelos não está aqui agora: 	The disk of the models is not here now: 
+O Windows não deixou abrir a pasta dos modelos: 	Windows did not let me open the folder of the models: 
+Não consegui abrir a pasta dos modelos: 	I could not open the folder of the models: 
+Lendo os modelos deste computador	Reading the models on this computer
+Não consegui ler os modelos deste computador	I could not read the models on this computer
+Não consegui ler a curva	I could not read the curve
+Lendo a curva	Reading the curve
+Não consegui ler o modelo deste computador. 	I could not read the model of this computer. 
+O Windows não deixou falar com o receptor	Windows did not let me talk to the receiver
+Ele está ligado, mas não abriu para mim. Tento de novo sozinho. Se continuar, tire e ponha o receptor na USB.	It is plugged in, but it did not open for me. I will try again by myself. If it goes on, unplug the receiver from the USB port and plug it back.
+Não consegui ler o mouse	I could not read the mouse
+A leitura parou com um erro. Tento de novo sozinho em alguns segundos.	The reading stopped with an error. I will try again by myself in a few seconds.
+ Tento de novo sozinho em alguns segundos.	 I will try again by myself in a few seconds.
+Sem leitura desde 	No reading since 
+Falta a permissão para contar os quadros	Permission to count the frames is missing
+Sem contagem de quadros neste jogo	No frame count in this game
+Falta a permissão para contar	Permission to count is missing
+A pasta das gravações ainda não existe. Ela aparece depois do primeiro vídeo.	The folder of the recordings does not exist yet. It appears after the first video.
+o Registro	the Registry
+a pasta Inicializar	the Startup folder
+os aplicativos da loja	the store apps
+O Windows não me deixou ler 	Windows did not let me read 
+Não consegui ler o que abre com o Windows	I could not read what opens with Windows
+ Isso não quer dizer que não haja nenhum.	 That does not mean there are none.
+ Pode faltar algum nesta lista.	 Some may be missing from this list.
+Não encontrei mais 	I could no longer find 
+O Windows não abriu a janela de desinstalar. Tente de novo.	Windows did not open the uninstall window. Try again.
+O Windows não deixou colar agora. Tente de novo.	Windows did not allow pasting now. Try again.
+Não consegui guardar a imagem colada.	I could not save the pasted image.

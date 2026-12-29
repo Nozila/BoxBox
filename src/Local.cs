@@ -79,6 +79,11 @@ namespace BoxBox
         {
             List<Gguf> l = new List<Gguf>(); foreach (string home in Home == Near ? new string[] { Home } : new string[] { Home, Near }) try { if (Directory.Exists(home)) foreach (string d in Directory.GetDirectories(home)) { string f = Path.Combine(d, "modelo.json"); if (!File.Exists(f)) continue; try { Gguf g = new JavaScriptSerializer().Deserialize<Gguf>(File.ReadAllText(f)); if (g != null && g.Files != null && g.Files.Count > 0 && Clean(g.Id) && g.Id == Path.GetFileName(d) && !l.Exists(delegate(Gguf o) { return o.Id == g.Id; })) { g.where = home; if (g.Here) l.Add(g); } } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } l.Sort(delegate(Gguf a, Gguf b) { return a.Bytes.CompareTo(b.Bytes); }); return l;
         }
+        /// Why the shelf could not be looked at; null when it was, or when nothing was put there yet.
+        internal static string Shut()
+        {
+            string at = Home; try { string root = Path.GetPathRoot(Path.GetFullPath(at)); if (!Directory.Exists(at)) return Directory.Exists(root) ? null : Lang.T("O disco dos modelos não está aqui agora: ") + root + "."; Directory.GetDirectories(at); return null; } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou abrir a pasta dos modelos: ") + at + "."; } catch (IOException) { return Lang.T("Não consegui abrir a pasta dos modelos: ") + at + "."; } catch (ArgumentException) { return Lang.T("Não consegui abrir a pasta dos modelos: ") + at + "."; }
+        }
         public static Gguf Get(string id) { return Installed().Find(delegate(Gguf g) { return g.Id == id; }); }
         static bool Clean(string id) { return id != null && Regex.IsMatch(id, @"^[a-z0-9][a-z0-9._-]{1,80}$") && !id.Contains(".."); }
         public void Keep() { Store.Write(Card, new JavaScriptSerializer().Serialize(this)); }

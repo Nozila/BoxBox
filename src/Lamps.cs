@@ -58,7 +58,7 @@ namespace BoxBox
         void Run()
         {
             Stopwatch clock = Stopwatch.StartNew(); double search = 0, moved = 0; Rgb[] before = null; bool alone = false;
-            while (!stopping)
+            while (!stopping) try
             {
                 MouseLight mine; string name; lock (gate) { mine = own; name = whose; } if (alone != (!on && mine != null)) { alone = !alone; Drop(); search = 0; before = null; } if (alone) { story = null; wake.WaitOne(Solo(mine, name, clock, ref search)); continue; }
                 if (!on) { Drop(); story = null; search = 0; before = null; wake.WaitOne(); continue; }
@@ -79,7 +79,8 @@ namespace BoxBox
                 }
                 wake.WaitOne(held.Count == 0 ? 1000 : settled ? 250 : 100);
             }
-            Drop();
+            catch (Exception) { try { Drop(); } catch (Exception) { held.Clear(); } before = null; search = clock.Elapsed.TotalSeconds + 5; story = Lang.T("A conversa com os aparelhos com luz falhou. Tento de novo sozinho."); wake.WaitOne(5000); } // a lamp that breaks takes only the lamps with it
+            try { Drop(); } catch (Exception) { }
         }
         void Tell()
         {

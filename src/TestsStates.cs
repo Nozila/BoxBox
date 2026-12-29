@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Threading;
+using Microsoft.Win32;
 
 namespace BoxBox
 {
@@ -27,6 +31,17 @@ namespace BoxBox
                 Gifts g = Gifts.Edit(dir, delegate(Gifts x) { x.Took.Add("epic:a"); }); string gifts = Path.Combine(dir, Gifts.Name); Check("estados: o que foi resgatado foi gravado", !g.Unsaved && !File.ReadAllText(gifts).Contains("Unsaved")); using (new FileStream(gifts, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) g = Gifts.Edit(dir, delegate(Gifts x) { x.Took.Clear(); }); Check("estados: sem conseguir gravar, avisa e não perde o que havia", g.Unsaved && Gifts.Read(dir).Took.Contains("epic:a"));
                 Check("estados: escolher a conta diz se gravou", Pals.Choose(dir, "76561197960265729") && Pals.Choose(dir, null) && Pals.Choose(dir, null) && Pals.Choose(dir, "76561197960265729")); using (new FileStream(Path.Combine(dir, Pals.Name), FileMode.Open, FileAccess.ReadWrite, FileShare.None)) Check("estados: conta presa não finge que esqueceu", !Pals.Choose(dir, null));
                 Ledger w = Ledger.Edit(dir, delegate(Ledger x) { x.Hush("r::teste", true); }); Check("estados: aviso silenciado foi gravado", w != null && !w.Unsaved && Ledger.Read(dir).Quiet.Contains("r::teste")); using (new FileStream(Path.Combine(dir, Ledger.Name), FileMode.Open, FileAccess.ReadWrite, FileShare.None)) Check("estados: avisos presos não viram lista vazia", Ledger.Read(dir) == null);
+
+                Check("estados: o que não abriu é dito pelo que era", Ui.Shut_("ms-settings:sound", false).Contains("configurações") && Ui.Shut_("https://exemplo.invalid/", false).Contains("navegador") && Ui.Shut_("steam://run/1", false).Contains("Steam") && Ui.Shut_(Path.Combine(dir, "sumiu.txt"), true) == Lang.T("Não encontrei mais ") + "sumiu.txt." && Ui.Shut_(dir, false) == Lang.T("O Windows não abriu a pasta.") && Ui.Shut_(f, false).Contains("partidas.json") && !Ui.Shut_(f, false).Contains(dir)); Check("estados: erro que ninguém esperava vira frase", Ui.Broke_(new InvalidOperationException("x")) == Lang.T("O trabalho parou com um erro: ") + "InvalidOperationException.");
+                string root = @"Software\BoxBoxTeste-" + Guid.NewGuid().ToString("N"), starts = Path.Combine(dir, "inicializar"); Directory.CreateDirectory(starts); File.WriteAllText(Path.Combine(starts, "Lua Torta.lnk"), ""); using (RegistryKey mine = Registry.CurrentUser.CreateSubKey(root)) try
+                {
+                    string shut; List<Start> l = Starts.All(mine, mine, starts, null, out shut); Check("estados: início do Windows lido inteiro não tem motivo", l.Count == 1 && shut == null && Starts.All(mine, mine, Path.Combine(dir, "nada"), null, out shut).Count == 0 && shut == null);
+                    DirectoryInfo at = new DirectoryInfo(starts); FileSystemAccessRule no_ = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User, FileSystemRights.ListDirectory, AccessControlType.Deny); DirectorySecurity rule = at.GetAccessControl(); rule.AddAccessRule(no_); at.SetAccessControl(rule); try { l = Starts.All(mine, mine, starts, null, out shut); Check("estados: pasta recusada não vira nenhum programa: " + shut, l.Count == 0 && shut == Lang.T("O Windows não me deixou ler ") + Lang.T("a pasta Inicializar") + "."); } finally { rule = at.GetAccessControl(); rule.RemoveAccessRule(no_); at.SetAccessControl(rule); }
+                }
+                finally { Registry.CurrentUser.DeleteSubKeyTree(root, false); }
+                int asked = 0; Mice mice = new Mice(null); mice.Idle = delegate { return 0; }; mice.Hub = delegate { return false; }; mice.Find = delegate { asked++; throw new InvalidOperationException("teste"); }; try { mice.Apply(Wish(1600, 1)); Check("estados: leitura do mouse que quebra não derruba o programa e tenta de novo", Soon(delegate { return asked > 0; }) && Ui.MouseBlank(new MouseState { Where = "bad" })[0] != Ui.MouseBlank(new MouseState { Where = "shut" })[0]); } finally { mice.Dispose(); }
+                int seen = 0; Lamps lamps = new Lamps(); lamps.Idle = delegate { return 0; }; lamps.Find = delegate { seen++; throw new InvalidOperationException("teste"); }; try { lamps.Enable(true); lamps.Show(new Rgb[] { new Rgb(1, 0, 0) }); Check("estados: luz que quebra é dita, sem derrubar o programa", Soon(delegate { return seen > 0 && lamps.Story == Lang.T("A conversa com os aparelhos com luz falhou. Tento de novo sozinho."); })); } finally { lamps.Dispose(); }
+                Config c_ = new Config(); c_.Repair(); c_.Overlay = 1; Stats z = new Stats { Game = "lua.exe", Ready = true }; string wait = Overlay.Note(c_, z); z.Dark = true; string dark = Overlay.Note(c_, z); z.Ready = false; string locked = Overlay.Note(c_, z); z.Ready = true; z.Dark = false; z.Fps = 60; bool calm = Overlay.Note(c_, z) == null; z.Stopped = "21:34"; Check("estados: sobre o jogo, o traço no lugar do FPS diz por quê", wait != null && dark != null && locked != null && wait != dark && dark != locked && calm && Overlay.Note(c_, z).EndsWith("21:34") && Overlay.Note(c_, new Stats()) == null);
 
                 string falls = Path.Combine(dir, "falhas.json"); File.WriteAllText(falls, "[{\"Time\":\"2026-12-20 10:00:00\",\"Kind\":\"disk\",\"Code\":\"F:\"}]"); Check("estados: marcar quem tirou o disco diz se achou e gravou", Failures.Own(falls, "2026-12-20 10:00:00", true) == 1 && Failures.Own(falls, "2026-01-01 10:00:00", true) == 0); using (new FileStream(falls, FileMode.Open, FileAccess.Read, FileShare.Read)) Check("estados: quando o disco recusa, não diz que gravou", Failures.Own(falls, "2026-12-20 10:00:00", false) == -1);
             }

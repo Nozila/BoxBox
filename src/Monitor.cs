@@ -38,6 +38,7 @@ namespace BoxBox
         public int Mode { get; set; }            // firmware power mode, 2 = performance
         public bool Ts { get; set; }             // ThrottleStop is running
         public string Game { get; set; }         // file name of the game being followed
+        public string Stopped { get; set; }      // the time of the last reading, when they stopped coming; only the panel over the game writes it, in its own copy
         public string Name { get; set; }         // the same game, as people call it
         public string Key { get; set; }          // its identity, the same for all of its programs
         public string Part { get; set; }         // "Campanha", "Online" or null

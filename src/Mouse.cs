@@ -177,7 +177,7 @@ namespace BoxBox
     internal sealed class Mice : IDisposable
     {
         readonly object gate = new object(); readonly AutoResetEvent wake = new AutoResetEvent(false); readonly ManualResetEvent calm = new ManualResetEvent(true); readonly Thread thread; readonly MiceBoard board; MouseSetup want = new MouseSetup { Low = false }; readonly object hand = new object(); /* the mouse is spoken to from two threads: this one and the one of the buttons */ readonly Doer doer = new Doer(); DeskBook book = new DeskBook(); volatile MouseSheet sheet = new MouseSheet(); int spot; bool aim; string about; volatile bool stale; Gear[] others = new Gear[0]; Onboard inner; volatile bool stopping, resting; MouseWire mouse; MouseWire.Before kept; string keptName; int said; bool filled; volatile MouseState last = new MouseState();
-        public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; public Func<bool> Hub = delegate { return HubOpen(); }; public Func<MouseWire> Find; public Action<MouseState> Weak = delegate { }, Ready = delegate { }; public Func<string> Front = delegate { return ""; }; /* file name of the program in front */ public Func<DeskBook> Book = delegate { return null; }; /* null while it did not change */ public Action<MouseLight, string> Shine = delegate { }; public Action<string> Tell_ = delegate { }; public string Folder; public int Often = 2000, Holding = 15000, Seldom = 300000; bool ports;
+        public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; public Func<bool> Hub = delegate { return HubOpen(); }; public Func<MouseWire> Find; public Action<MouseState> Weak = delegate { }, Ready = delegate { }; public Func<string> Front = delegate { return ""; }; /* file name of the program in front */ public Func<DeskBook> Book = delegate { return null; }; /* null while it did not change */ public Action<MouseLight, string> Shine = delegate { }; public Action<string> Tell_ = delegate { }; public string Folder; public int Often = 2000, Holding = 15000, Seldom = 300000; bool ports, shut; /* there is a receiver, and Windows did not let any of them be opened */
         public Mice(MiceBoard b) { board = b; Find = delegate { return Look(); }; doer.For = delegate(int k) { return want.On ? sheet.For(k) : null; }; doer.Macro = delegate(string n) { DeskBook k = book; return k.Macro(n); }; doer.Tell = delegate(string t) { Tell_(t); }; doer.Step = Step; doer.Aim = delegate(bool on) { aim = on; Turn(false); }; thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; thread.Start(); }
         public MouseState Last { get { return last; } } internal Doer Doer { get { return doer; } } public Func<Duty, string> Refuse { set { doer.Refuse = value; } }
         /// The resolution that should be in force: the one of the aim while its button is held, the chosen one of the list, or none.
@@ -207,9 +207,9 @@ namespace BoxBox
         internal static bool HubOpen() { bool any = false; foreach (string n in new string[] { "lghub_agent", "lghub" }) foreach (Process p in Process.GetProcessesByName(n)) { any = true; p.Dispose(); } return any; }
         MouseWire Look()
         {
-            ports = false; foreach (Hid.Port p in Hid.Ports())
+            ports = shut = false; bool some = false; foreach (Hid.Port p in Hid.Ports())
             {
-                if (stopping || !Logi.Speaks(p)) continue; ports = true; Hid.Wire w = Hid.Wire.Open(p.Path); if (w == null) continue; MouseWire m = MouseWire.Find(w); if (m != null) return m; w.Close();
+                if (stopping || !Logi.Speaks(p)) continue; ports = true; Hid.Wire w = Hid.Wire.Open(p.Path); shut = w == null && !some; if (w == null) continue; some = true; MouseWire m = MouseWire.Find(w); if (m != null) return m; w.Close();
             }
             return null;
         }
@@ -228,7 +228,7 @@ namespace BoxBox
         void Run()
         {
             Stopwatch clock = Stopwatch.StartNew(); double search = 0; int bad = 0; double due = 0, round = 0; bool rang = true; WaitHandle[] bells = board == null ? new WaitHandle[] { wake } : new WaitHandle[] { wake, board.Asked };
-            while (!stopping)
+            while (!stopping) try
             {
                 MouseSetup w; lock (gate) w = want; bool open = board != null && board.Open; if (resting) { Drop(true); search = 0; calm.Set(); wake.WaitOne(); continue; }
                 if (!w.On && !w.Low && !open && kept == null && (mouse == null || mouse.Free())) { Drop(true); Tell(new MouseState()); search = 0; WaitHandle.WaitAny(bells); continue; }
@@ -236,8 +236,8 @@ namespace BoxBox
                 if (Hub()) { doer.Loose(); Shine(null, null); inner = null; if (mouse != null) { mouse.Close(); mouse = null; kept = null; } /* G HUB puts its own choices in: giving back would fight with it */ Tell(new MouseState { Where = "hub" }); search = 0; WaitHandle.WaitAny(bells, Math.Min(next, 15000)); continue; }
                 double now = clock.Elapsed.TotalMilliseconds; if (mouse == null && now >= search)
                 {
-                    ports = false; mouse = Find(); bad = 0; rang = true; search = clock.Elapsed.TotalMilliseconds + (open ? 3000 : 30000); if (mouse != null) { mouse.Pressed = delegate(int k, bool d) { doer.Press(k, d); if (board != null && board.Open) { MouseState q = last.Copy(); MouseWire m = mouse; q.Down = m == null ? new int[0] : m.Down; Tell(q); } }; mouse.Woke = delegate { stale = true; wake.Set(); }; inner = mouse.Own; } if (mouse != null && kept != null && keptName == mouse.Name) mouse.Was = kept; kept = mouse == null ? kept : null;
-                    if (mouse == null) { MouseState s = last.Where == "here" || last.Where == "asleep" ? last.Copy() : new MouseState(); s.Where = ports ? "asleep" : "none"; if (!ports) s = new MouseState { Where = "none" }; s.Held = false; Tell(s); }
+                    ports = shut = false; mouse = Find(); bad = 0; rang = true; search = clock.Elapsed.TotalMilliseconds + (open ? 3000 : 30000); if (mouse != null) { mouse.Pressed = delegate(int k, bool d) { doer.Press(k, d); if (board != null && board.Open) { MouseState q = last.Copy(); MouseWire m = mouse; q.Down = m == null ? new int[0] : m.Down; Tell(q); } }; mouse.Woke = delegate { stale = true; wake.Set(); }; inner = mouse.Own; } if (mouse != null && kept != null && keptName == mouse.Name) mouse.Was = kept; kept = mouse == null ? kept : null;
+                    if (mouse == null) { MouseState s = last.Where == "here" || last.Where == "asleep" ? last.Copy() : new MouseState(); s.Where = ports ? shut ? "shut" : "asleep" : "none"; if (!ports) s = new MouseState { Where = "none" }; s.Held = false; Tell(s); }
                 }
                 string order = board == null ? null : board.Taken(); if (order != null && order != "" && mouse != null) { lock (hand) Order(order); rang = true; }
                 if (open && mouse != null && now >= round) { round = now + 60000; if (Others != null) others = Others(); else others = Around(); }
@@ -249,7 +249,12 @@ namespace BoxBox
                 }
                 int wait = mouse == null ? open ? 3000 : w.On || ports ? Math.Min(next, 30000) : next : bad > 0 && w.On ? Math.Min(next, 1500) : next; if (bad > 0) due = 0; if (mouse != null && w.On && book.Sheets.Count > 0) wait = Math.Min(wait, 600); /* another program may come to the front */ if (WaitHandle.WaitAny(bells, Math.Max(20, wait)) != WaitHandle.WaitTimeout) rang = true;
             }
-            Drop(true); calm.Set();
+            catch (Exception)
+            {
+                // What broke is only this look at the mouse. What it had before is kept, to be given back when it answers again.
+                if (mouse != null) { if (mouse.Was != null) { kept = mouse.Was; keptName = mouse.Name; } try { mouse.Close(); } catch (Exception) { } } mouse = null; inner = null; rang = true; calm.Set(); search = clock.Elapsed.TotalMilliseconds + 3000; try { Tell(new MouseState { Where = "bad" }); } catch (Exception) { } wake.WaitOne(3000);
+            }
+            try { Drop(true); } catch (Exception) { } calm.Set();
         }
         public void Dispose() { stopping = true; wake.Set(); thread.Join(4000); doer.Dispose(); }
     }
