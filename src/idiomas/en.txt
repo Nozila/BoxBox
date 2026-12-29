@@ -4409,3 +4409,6 @@ Medi, e este computador não acompanha a fala com ele: quem ouve é o leve. Meç
  Medido neste computador: cada segundo de fala leva 	 Measured on this computer: each second of speech takes 
  s de trabalho.	 s of work.
 Treinado para usar telas: clicar, escrever e navegar. Entende imagens. Reduzido por outra pessoa e conferido com o original da Microsoft.	Trained to use screens: click, type and browse. Understands images. Reduced by someone else and checked against Microsoft's original.
+Trocar o driver da NVIDIA não resolveu	Changing the NVIDIA driver did not solve it
+A placa caiu com versões diferentes: 	The graphics card failed with different versions: 
+. O que ainda pode ser: o driver da placa integrada, em notebooks, a BIOS, a energia ou a própria placa. Se já atualizou os dois primeiros, é hora da assistência.	. What it can still be: the driver of the integrated graphics, on laptops, the BIOS, the power or the card itself. If the first two are already up to date, it is time for a repair service.
