@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-1, idiomas, main]
+    branches: [rust-etapa-2, idiomas, main]
     paths: ['nucleo/**', '.github/workflows/rust.yml']
 permissions:
   contents: read
@@ -29,3 +29,13 @@ jobs:
         with:
           name: Cargo.lock
           path: nucleo/Cargo.lock
+      - name: O C# responde igual aos mesmos casos
+        if: matrix.os == 'windows-latest' && startsWith(github.ref, 'refs/heads/rust-')
+        working-directory: .
+        shell: powershell
+        run: |
+          .\build.ps1
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','nucleo.txt','2' -PassThru -Wait
+          $all = Get-Content nucleo.txt -Encoding UTF8; $all | Select-Object -Last 1; $text = $all -join [char]10
+          $mine = [regex]::Matches($text, '(?m)^(ok    |FALHA )(responde igual ao núcleo|as travas respondem igual|e procuram as mesmas)[^\n]*(\n  [^\n]*)*'); $mine | ForEach-Object { $_.Value }
+          if ($mine.Count -ne 5 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }

@@ -1,0 +1,546 @@
+//! What a small AI gets wrong about the screen and arithmetic does not: the checks of src/Wits.cs that ask nobody. A window
+//! comes as the lines the AI reads, "3 opção Som [ligado]", and what was done as the lines of the steps.
+use crate::clock::Moment;
+use crate::rx::{escape, group, rx, Rx};
+use crate::talk::{is_in, prefix};
+use boxbox_guarda::guard::{Sight, Spot, Step};
+use boxbox_guarda::patterns::RISKY;
+use boxbox_guarda::text::{plain, short, units, words};
+use std::sync::LazyLock;
+
+fn whole(name: &str) -> String {
+    plain(name).trim().to_owned()
+}
+
+/// Which way a question compares: 1 for the biggest, -1 for the smallest, 0 when it is not a matter of numbers ("o melhor")
+/// or could be either ("o mais novo").
+pub fn way(request: &str) -> i32 {
+    let t = plain(request);
+    let up = rx!(r"\b(?:maior(?:es)?|mais (?:long|alt|car|pesad|grande|quente|jogad|usad|cheg)\w*|(?:com|tem|que tem|teve|us\w+|gast\w+|consom\w+|ocup\w+|pes\w+|demor\w+|dur\w+|cust\w+|jog(?:a|ou|uei)|receb\w+|vend\w+) mais|highest|biggest|largest|longest|heaviest|(?:the|has|with) most)\b").hit(&t);
+    let down = rx!(r"\b(?:menor(?:es)?|mais (?:curt|barat|baix|leve|pequen|fri)\w*|(?:com|tem|que tem|teve|us\w+|gast\w+|consom\w+|ocup\w+|pes\w+|demor\w+|dur\w+|cust\w+|jog(?:a|ou|uei)|receb\w+|vend\w+) menos|lowest|smallest|shortest|lightest|cheapest|(?:the|has|with) least)\b").hit(&t);
+    i32::from(up) - i32::from(down)
+}
+
+/// Numbers with what they measure, in the order they were found.
+type Figures = Vec<(String, f64)>;
+
+fn get(d: &Figures, k: &str) -> Option<f64> {
+    d.iter().find(|(name, _)| name == k).map(|(_, v)| *v)
+}
+
+/// Every number of a line with what it measures: "Nível 41", "18:37", "R$ 12,90", "3,2 GB".
+fn figures(s: &str) -> Figures {
+    fn put(d: &mut Figures, k: &str, v: f64) {
+        if get(d, k).is_none() {
+            d.push((k.to_owned(), v));
+        }
+    }
+    fn add(d: &mut Figures, k: &str, v: f64) {
+        match d.iter_mut().find(|(name, _)| name == k) {
+            Some((_, had)) => *had += v,
+            None => d.push((k.to_owned(), v)),
+        }
+    }
+    let (mut d, mut t) = (Figures::new(), plain(s));
+    let times = rx!(r"\b(\d{1,3}):(\d\d)(?::(\d\d))?\b");
+    for m in times.all(&t) {
+        let n = |i| group(&m, i).parse::<f64>().unwrap_or(0.0);
+        let v = if m.get(3).is_some() { n(1) * 3600.0 + n(2) * 60.0 + n(3) } else { n(1) * 60.0 + n(2) };
+        put(&mut d, "tempo", v);
+    }
+    t = times.swap(&t, " ");
+    let numbers = rx!(r"(r\$|us\$|\$|€)?\s*(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)\s*(kb|mb|gb|tb|horas?|h|hours?|hrs?|min(?:utos?|utes?)?|%|fps|°)?(?![\w])");
+    for m in numbers.all(&t) {
+        let (raw, unit) = (group(&m, 2), group(&m, 3));
+        let (whole, part) = match raw.rfind(['.', ',']) {
+            Some(cut) if raw.len() - cut - 1 != 3 => (&raw[..cut], &raw[cut + 1..]),
+            _ => (raw, ""),
+        };
+        let Ok(v) = format!("{}.{part}0", whole.replace(['.', ','], "")).parse::<f64>() else { continue };
+        if m.get(1).is_some() {
+            put(&mut d, "preço", v);
+        } else if let Some(power) = ["kb", "mb", "gb", "tb"].iter().position(|u| *u == unit) {
+            put(&mut d, "tamanho", v * 1024f64.powi(power as i32));
+        } else if unit.starts_with('h') {
+            add(&mut d, "tempo", v * 3600.0);
+        } else if unit.starts_with("min") {
+            add(&mut d, "tempo", v * 60.0);
+        } else if !unit.is_empty() {
+            put(&mut d, unit, v);
+        } else {
+            let before = &t[..m.get(0).map_or(0, |all| all.start())];
+            let label = rx!(r"([a-z]{2,})[ :]*$").caps(before).map_or("", |c| c.get(1).map_or("", |g| g.as_str()));
+            put(&mut d, if rx!(r"^(?:level|lvl|lv|nv)$").hit(label) { "nivel" } else { label }, v);
+        }
+    }
+    d
+}
+
+/// The measure that a comparison is about, by the name [`figures`] gives it. None when the request does not say.
+pub fn measure(request: &str) -> Option<&'static str> {
+    let t = plain(request);
+    if rx!(r"\b(?:nivel|niveis|levels?|lvl)\b").hit(&t) {
+        Some("nivel")
+    } else if rx!(r"\b(?:mais long\w*|mais curt\w*|dura\w*|horas?|quanto tempo|jogad\w+|shortest|longest|how long|hours?)\b").hit(&t) {
+        Some("tempo")
+    } else if rx!(r"\b(?:mais car\w*|barat\w*|precos?|cheapest|prices?|expensive)\b").hit(&t) {
+        Some("preço")
+    } else if rx!(r"\b(?:pesad\w*|mais leve|tamanhos?|espaco|memoria|ram|memory|arquivos?|anexos?|files?|attachments?|size|heaviest|lightest)\b").hit(&t) {
+        Some("tamanho")
+    } else {
+        None
+    }
+}
+
+/// Asked for a size, answered "2": the number has to be of the measure that was asked, in the answer or in the line of the
+/// screen it came from.
+pub fn fits(request: &str, says: &str, screen: &str) -> bool {
+    let ask = plain(request);
+    if !rx!(r"\b(?:tamanho|size|precos?|custa|prices?|nivel|levels?|lvl|quantas horas|que horas|quanto tempo|how long|how many hours)\b").hit(&ask) {
+        return true;
+    }
+    let Some(of) = measure(&rx!(r"\bcusta\b").swap(&ask, "preco")) else { return true };
+    if get(&figures(says), of).is_some() {
+        return true;
+    }
+    let Some(n) = rx!(r"\d+(?:[.,:]\d+)*").caps(says) else { return true };
+    let same = Rx::new(&format!(r"(?<![\d.,:]){}(?![\d.,:]*\d)", escape(group(&n, 0))));
+    let row = |l: &str| get(&figures(&rx!(r"^\d+ \S+ ").swap(l, "")), of).is_some();
+    screen.split('\n').any(|l| same.hit(l) && row(l))
+}
+
+/// The row that answers "the biggest" or "the smallest", by arithmetic. None when a row has no number, when two are the same,
+/// or when it is not clear which number was asked for.
+pub fn most(request: &str, rows: &[(String, String)]) -> Option<String> {
+    let way = f64::from(way(request));
+    if way == 0.0 || rows.len() < 2 {
+        return None;
+    }
+    let all: Vec<Figures> = rows.iter().map(|r| figures(&r.1)).collect();
+    let mut keys: Vec<&str> = all[0].iter().map(|(k, _)| k.as_str()).collect();
+    keys.retain(|k| all.iter().all(|x| get(x, k).is_some()));
+    let t = plain(request);
+    let key = match measure(request) {
+        Some(of) => *keys.iter().find(|k| **k == of)?,
+        None if keys.len() > 1 => *keys.iter().find(|k| units(k) > 2 && t.contains(prefix(k, 4)))?,
+        None => *keys.first()?,
+    };
+    let values: Vec<f64> = all.iter().filter_map(|x| get(x, key)).collect();
+    let (mut best, mut tie) = (0, false);
+    for i in 1..values.len() {
+        let d = (values[i] - values[best]) * way;
+        if d > 0.0 {
+            (best, tie) = (i, false);
+        } else if d == 0.0 {
+            tie = true;
+        }
+    }
+    (!tie).then(|| format!("{}: {}", rows[best].0, rows[best].1))
+}
+
+/// 1 for turning on, -1 for turning off, 0 when it is about something else.
+pub fn toward(says: &str) -> i32 {
+    let t = plain(says);
+    if rx!(r"\b(?:deslig\w*|desativ\w*|desabilit\w*|silenci\w*|mut(?:a|e|ar)|cort(?:a|e|ar)|disabl\w*|deactivat\w*|mute|turn off|off)\b").hit(&t) {
+        -1
+    } else {
+        i32::from(rx!(r"\b(?:lig(?:a|ue|ar|ado|ada)|ativ\w*|reativ\w*|habilit\w*|enabl\w*|activat\w*|unmute|turn on|on)\b").hit(&t))
+    }
+}
+
+/// One thing only: no "and then", nothing to choose afterwards.
+pub fn single(request: &str) -> bool {
+    let t = plain(request);
+    !rx!(r"\b(?:depois|entao|then|after|tambem|also)\b|;").hit(&t)
+        && !rx!(r"\b(?:e|and)\b").hit(&rx!(r"^(?:abre|abra|abrir|open)\b.{2,30}?\b(?:e|and)\b").swap(&t, ""))
+}
+
+/// Looking for something, or opening it: seeing it in the list is the result.
+pub fn asked(request: &str) -> bool {
+    let t = plain(request);
+    rx!(r"\b(?:procur|ach|encontr|pesquis|busc|mostr|abr|v[ae]|list|find|search|look|show|open)\w*\b").hit(&t)
+        && !rx!(r"\be (?:ja )?(?:deix|bot|bota|poe|coloc|toc|rod|assist|clic|play|leave|start)\w*\b|\b(?:tocando|rodando|playing)\b").hit(&t)
+}
+
+/// It wants to know something, and nothing changed: `Runner.Asks`.
+pub fn asks(request: &str) -> bool {
+    let t = plain(request);
+    rx!(r"\b(?:me (?:diz|diga|fala|fale|conta|conte|mostra|mostre|informa)|qual|quais|quem|quant[oa]s?|que (?:horas|dia|versao)|tell me|which|what|who|how (?:many|much))\b|\b(?:o que|onde|quando|where|when)\b.*\?|^(?!.*\b(?:pode|consegue|da pra|poderia|can|could)\b).*\?\s*$|\b(?:descobr|descubr)\w*\b|(?:^|[,;.] ?|\be |\bdela |\bdele )list(?:a|e|ar) (?:os|as|o|a|meus|minhas|todos|todas)\b|\b(?:ach|encontr|procur|busc|busqu)\w* .*\b(?:maior|menor|melhor|pior|mais|menos)\b").hit(&t)
+        && !rx!(r"\b(?:mand|envi|escrev|respond|cri|salv|compr|marc|adicion|convid|apag|instal|baix|muda|mude|troc|desliga|desligue|send|write|reply|create|save|buy|add|invite|delete|change|turn)\w*\b").hit(&t)
+}
+
+/// Has a word of the request, whatever its ending: "gira" and "Girar", "congela" and "Congelar".
+pub fn meant(name: &str, request: &str) -> bool {
+    let request = words(request);
+    let same = |w: &str, a: &str| {
+        w == a && (units(w) > 3 || rx!(r"^\d+$").hit(w)) || units(w) > 4 && units(a) > 4 && prefix(w, 4) == prefix(a, 4)
+    };
+    words(name).iter().any(|w| request.iter().any(|a| same(w, a)))
+}
+
+/// The measures that a sentence speaks of.
+fn measured(s: &str) -> Vec<&'static str> {
+    let all: [(&str, &Rx); 8] = [
+        ("nível", rx!(r"\b(?:nivel|niveis|levels?|lvl|lv)\b")),
+        ("tempo em horas", rx!(r"\b(?:horas?|hours?|hrs?|minutos?|minutes?|min|quanto tempo|demora\w*|how long)\b|\d\s?h\b")),
+        ("horário", rx!(r"\b(?:que horas|what time|horario)\b|\b(?:as|at) \d{1,2}[:h]\d\d")),
+        ("preço", rx!(r"\b(?:precos?|custa\w*|prices?|reais|dolares|dollars?)\b|r\$|\$\s?\d|€")),
+        ("tamanho", rx!(r"\b(?:tamanho|size|kb|mb|gb|tb)\b|\d(?:kb|mb|gb|tb)\b")),
+        ("avaliação", rx!(r"\b(?:avaliac\w+|ratings?|estrelas|stars)\b")),
+        ("FPS", rx!(r"\b(?:fps|quadros por segundo)\b")),
+        ("temperatura", rx!(r"\b(?:temperatura|temperature|graus|degrees)\b|°")),
+    ];
+    all.iter().filter(|(_, r)| r.hit(s)).map(|(name, _)| *name).collect()
+}
+
+/// Asked for one measure, answered with another: 58 hours is not a level. None when nothing is wrong, or when the measure was
+/// not said.
+pub fn swapped(request: &str, says: &str) -> Option<String> {
+    let ask = rx!(r"\([^)]*\)").swap(&plain(request), " ");
+    let ask = rx!(r"\b(?:nao|not|em vez de|instead of)\s+(?:(?:e|em|o|a|os|as|the|quantas|quantos)\s+)*\w+").swap(&ask, " ");
+    let (want, got) = (measured(&ask), measured(&plain(says)));
+    if want.is_empty() || got.is_empty() || got.iter().any(|g| want.contains(g)) {
+        return None;
+    }
+    Some(format!("isso é {}, e o pedido é {}", got.join(" e "), want.join(" e ")))
+}
+
+/// The number of the answer is written beside another thing, and the thing that was asked about is there without it: 35% is of
+/// the mouse, and the question is about the headphones. What to do, or None.
+pub fn borrowed(request: &str, says: &str, screen: &str) -> Option<String> {
+    let found = rx!(r"\d+(?:[.,:]\d+)*\s?%?").all(says);
+    let all: Vec<&str> = found.iter().map(|m| group(m, 0).trim()).collect();
+    if all.is_empty() {
+        return None;
+    }
+    let beside: Vec<Rx> = all.iter().map(|m| Rx::new(&format!(r"(?<![\d.,:]){}(?![\d])", escape(m)))).collect();
+    let about = rx!(r"\b(?:qual|quem|quant[oa]s?|tem|esta|meu|minha)\b").swap(&plain(request), " ");
+    let (mut other, mut mine) = (None, None);
+    for l in screen.split('\n').map(str::trim) {
+        let Some(m) = rx!(r"^\d+ (?:item|link|opção) (.+?)(?:\s*\[[^\]]*\])*$").caps(l) else {
+            if rx!(r"^\d+ (?:texto|campo|escrito) ").hit(l) && all.iter().any(|m| l.contains(m)) {
+                return None;
+            }
+            continue;
+        };
+        let n = group(&m, 1).to_owned();
+        let name = n.split(',').next().unwrap_or("").to_owned();
+        let has = beside.iter().any(|m| m.hit(&n));
+        if meant(&name, &about) {
+            if has {
+                return None;
+            }
+            mine.get_or_insert(name);
+        } else if has {
+            other = Some(name);
+        }
+    }
+    let (other, mine) = (other?, mine?);
+    Some(format!("esse número é de “{other}”, e o pedido é sobre “{mine}”: abra “{mine}” para ver"))
+}
+
+/// The first word of the request, after the courtesies.
+fn verb_of(ask: &str) -> Option<String> {
+    let m = rx!(r"^(?:(?:por favor|pode|agora|ai|me)[ ,]+)*([a-z]+)").caps(ask.trim())?;
+    Some(group(&m, 1).to_owned())
+}
+
+/// The one of the families of words that this verb is in.
+fn family<'a>(all: &[&'a str], verb: &str) -> Option<Vec<&'a str>> {
+    let of = |f: &&&str| f.split('|').any(|s| begins(verb, s));
+    all.iter().find(of).map(|f| f.split('|').collect())
+}
+
+/// `^stem[a-z]*$`.
+fn begins(word: &str, stem: &str) -> bool {
+    word.strip_prefix(stem).is_some_and(|r| r.bytes().all(|b| b.is_ascii_lowercase()))
+}
+
+fn first_letters(s: &str) -> &str {
+    &s[..s.bytes().take_while(u8::is_ascii_lowercase).count()]
+}
+
+/// The window that asked "are you sure?" was answered with the very button of the request, and it is gone along with its
+/// question. Nothing else is left to prove: what was removed or left does not show.
+pub fn confirmed(request: &str, last: Option<&Step>, before: Option<&Sight>, now: Option<&Sight>) -> bool {
+    const FINALS: [&str; 9] = [
+        "sai|sair|saia|leave|exit|quit",
+        "tir|remov|apag|exclu|delet|remove|delete|erase",
+        "bloque|block",
+        "cancel",
+        "encerr|termin|end|finish",
+        "desconect|disconnect",
+        "desinstal|uninstall",
+        "esvazi|empty",
+        "restaur|restore",
+    ];
+    let (Some(last), Some(before), Some(now)) = (last, before, now) else { return false };
+    if last.verb != "clicar" || now.shut.is_some() || now.spots.is_empty() || !single(request) || asked(request) {
+        return false;
+    }
+    let did = whole(&last.target);
+    let Some(of) = verb_of(&plain(request)).and_then(|v| family(&FINALS, &v)) else { return false };
+    if did.is_empty() || !of.iter().any(|s| begins(first_letters(&did), s)) {
+        return false;
+    }
+    let refuses = |s: &Spot| {
+        let n = whole(&s.name);
+        s.kind == "botão" && rx!(r"^(?:cancelar|cancel|nao|no|manter|keep)\b").hit(&n) && !n.starts_with(&did)
+    };
+    let doubts = |w: &Sight| w.spots.iter().any(refuses);
+    doubts(before) && before.spots.len() <= 8 && !doubts(now) && !now.spots.iter().any(|s| whole(&s.name) == did)
+}
+
+/// What can still be opened on this screen without leaving it, closing it or destroying anything.
+pub fn doors(seen: &Sight, past: &dyn Fn(&str) -> bool) -> Vec<String> {
+    static ASKED: LazyLock<Rx> = LazyLock::new(|| Rx::new(RISKY));
+    let mut l: Vec<String> = Vec::new();
+    for x in &seen.spots {
+        let (n, p) = (x.name.trim(), plain(x.name.trim()));
+        let opens = matches!(x.kind.as_str(), "menu" | "botão" | "item" | "aba" | "link");
+        if x.off || !(2..=60).contains(&units(n)) || !opens || past(n) || l.iter().any(|had| had == n) {
+            continue;
+        }
+        if rx!(r"^(?:sair|fechar|cancelar|voltar|minimizar|maximizar|restaurar|encerrar|desfazer|exit|close|cancel|back|quit|leave|minimize|maximize|restore|undo)\b").hit(&p) || ASKED.hit(&p) {
+            continue;
+        }
+        l.push(n.to_owned());
+        if l.len() == 30 {
+            break;
+        }
+    }
+    l
+}
+
+/// A line like "Idioma, Português" is a setting with its value: it opens where the value is changed. Is there one here that
+/// nobody opened?
+pub fn settings(seen: &Sight, past: &dyn Fn(&str) -> bool) -> bool {
+    doors(seen, past).iter().any(|n| rx!(r"^[^,:]{2,34}[,:] [^,]{1,24}$").hit(n))
+}
+
+/// This very name was clicked, and the click went through. "Girar" is not "Girar 90° para a direita".
+fn clicked(past: &str, name: &str) -> bool {
+    let name = escape(name.trim());
+    Rx::new(&format!(r#"(?m)^(?i:(?:clicar|duplo)(?: \d+)? "{name}"(?! -> (?:falhou|não fiz|não repeti)))"#)).hit(past)
+}
+
+/// The lines of the screen that a proof talks about: small models join two or three with ";" or a new line. None when one of
+/// them is not a line of the screen.
+fn cited(proof: &str, screen: &str) -> Option<Vec<String>> {
+    let body = |l: &str| whole(&rx!(r"^\d+ (?:item|texto|menu|botão|aba|link|opção|caixa|campo|lista|imagem|escrito)\s+").swap(l.trim(), ""));
+    let bare = |l: &str| rx!(r"(?:\s*\[[^\]]*\])+$").swap(l, "").trim().to_owned();
+    let rows: Vec<(&str, String)> = screen.split('\n').map(|r| (r, body(r))).collect();
+    let mut l = Vec::new();
+    for p in rx!(r"\s*[;\n]\s*").split(proof).into_iter().map(body).filter(|p| !p.is_empty()) {
+        let row = rows.iter().find(|r| r.1 == p);
+        let row = row.or_else(|| rows.iter().find(|r| !r.1.is_empty() && bare(&r.1) == bare(&p)))?;
+        l.push(row.0.trim().to_owned());
+    }
+    (!l.is_empty()).then_some(l)
+}
+
+/// Everything it shows as proof can still be clicked, or was already like that before anything was done. What is missing, or
+/// None.
+pub fn unmoved(request: &str, past: &str, proof: &str, screen: &str, start: Option<&str>) -> Option<String> {
+    if asked(request) || asks(request) {
+        return None;
+    }
+    let cited = cited(proof, screen)?;
+    let tail = |l: &str| rx!(r"^\d+ \S+ ").swap(l, "");
+    let still = |l: &String| match rx!(r"^\d+ (?:menu|botão|opção|link) ([^=\[\]]+)$").caps(l) {
+        Some(m) => !clicked(past, group(&m, 1)),
+        None => false,
+    };
+    if cited.iter().all(still) {
+        return Some(format!("“{}” ainda dá para clicar, e não é o resultado", tail(&cited[0])));
+    }
+    let bare = |l: &str| whole(&rx!(r"^\d+\s+").swap(l.trim(), ""));
+    let was: Vec<String> = start?.split('\n').filter(|l| !l.trim().is_empty()).map(bare).collect();
+    for l in &cited {
+        if !was.contains(&bare(l)) {
+            return None;
+        }
+        // It may have been the way the person wants from the start.
+        let set = rx!(r"\[(?:lig|ativ|marc|selec|deslig|desativ|desmarc)\w*\]\s*$").hit(l);
+        if set && meant(&rx!(r"^\d+ \S+ |\s*\[[^\]]*\]").swap(l, ""), request) {
+            return None;
+        }
+    }
+    Some(format!("“{}” já estava na tela antes de começar: falta fazer o pedido", tail(&cited[0])))
+}
+
+/// What is given as proof is an option that is chosen, but nobody chose it here and the request does not speak of it: that is
+/// only how things were before.
+pub fn untaken(request: &str, past: &str, proof: &str, screen: &str) -> Option<String> {
+    if asked(request) {
+        return None;
+    }
+    let m = rx!(r"^(?:\d+ )?(?:opção |caixa )?([^\[\];]+?) \[(?:selecionad|marcad)[ao]\]\.?$").caps(proof.trim())?;
+    let n = group(&m, 1).trim();
+    let there = Rx::new(&format!(r"(?m)^\s*\d+ (?:opção|caixa) {} \[", escape(n)));
+    if !there.hit(screen) || clicked(past, n) || rx!(r"\b(?:tecla|ponto|arrastar) ").hit(past) || meant(n, request) {
+        return None;
+    }
+    let ask = words(request);
+    if words(n).iter().any(|w| ask.contains(w) && (units(w) > 2 || rx!(r"\d").hit(w))) {
+        return None;
+    }
+    Some(format!("“{}” já estava assim, e ninguém escolheu nada ainda", short(n, 50)))
+}
+
+/// How long ago, in minutes, when a line says it: "hoje 11:20", "ontem", "há 3 h", "12 min ago". None when it says nothing.
+pub fn ago(text: &str, now: Moment) -> Option<f64> {
+    let t = plain(text);
+    let today = now.seconds_of_day() as f64 / 60.0;
+    let clock = match rx!(r"(?<!\d)([01]?\d|2[0-3])(?::|h)([0-5]\d)(?!\d)").caps(&t) {
+        Some(c) => today - group(&c, 1).parse::<f64>().ok()? * 60.0 - group(&c, 2).parse::<f64>().ok()?,
+        None => today - 720.0,
+    };
+    if rx!(r"\b(?:agora|just now)\b").hit(&t) {
+        return Some(0.0);
+    }
+    if let Some(m) = rx!(r"\b(?:ha )?(\d+|um|uma) ?(s|seg\w*|min\w*|h|horas?|hours?|dias?|days?|semanas?|weeks?|mes|meses|months?|anos?|years?)\b(?: atras| ago)?").caps(&t) {
+        if rx!(r"\bha \d|\bha uma?\b|\batras\b|\bago\b").hit(&t) {
+            let n = group(&m, 1).parse::<i32>().map_or(1.0, f64::from);
+            let u = group(&m, 2);
+            let is = |s: &str| u.starts_with(s);
+            return Some(match () {
+                () if is("sem") || is("w") => n * 10080.0,
+                () if is("s") => n / 60.0,
+                () if is("min") => n,
+                () if is("h") => n * 60.0,
+                () if is("d") => n * 1440.0,
+                () if is("me") || is("mo") => n * 43200.0,
+                () => n * 525_600.0,
+            });
+        }
+    }
+    if rx!(r"\b(?:hoje|today)\b").hit(&t) {
+        Some(clock)
+    } else if rx!(r"\b(?:anteontem)\b").hit(&t) {
+        Some(clock + 2880.0)
+    } else if rx!(r"\b(?:ontem|yesterday)\b").hit(&t) {
+        Some(clock + 1440.0)
+    } else {
+        None
+    }
+}
+
+/// The newest line of a list that tells the time of each one in the way people say it. Every line has to tell it, and the
+/// answer has to be about one of them.
+pub fn freshest(says: &str, screen: &str, now: Moment) -> Option<String> {
+    let say = plain(says);
+    let (mut one, mut best) = (None, f64::MAX);
+    let (mut named, mut tie, mut n) = (false, false, 0);
+    for m in rx!(r"(?m)^\s*(?:\d+ )?(?:item|texto) (.+?)\s*(?:\[[^\]]*\])?\s*$").all(screen) {
+        let l = group(&m, 1);
+        let Some(a) = ago(l, now) else {
+            if group(&m, 0).contains("item ") {
+                return None;
+            }
+            continue;
+        };
+        n += 1;
+        let who = whole(l.split(',').next().unwrap_or(""));
+        named |= units(&who) > 1 && Rx::new(&format!(r"\b{}\b", escape(&who))).hit(&say);
+        if a == best {
+            tie = true;
+        } else if a < best {
+            (best, one, tie) = (a, Some(l.to_owned()), false);
+        }
+    }
+    one.filter(|_| n >= 2 && named && !tie)
+}
+
+/// Asked to open one of the things of a list, and the proof is the line of the list itself, that nobody clicked. Its name, or
+/// None.
+pub fn shut(request: &str, past: &str, proof: &str, screen: &str) -> Option<String> {
+    let opens = rx!(r"^\s*(?:(?:por favor|pode|agora|me)[ ,]+)*(?:abr\w*|entr\w*|toc(?:a|ar|que)|open|play)\b").hit(&plain(request));
+    if !opens || rx!(r"(?m)^(?:tecla|ponto|abrir) ").hit(past) {
+        return None;
+    }
+    let m = rx!(r"^(?:\d+ )?(?:item|link|menu) ([^=\[\]]+)$").caps(proof.trim())?;
+    let n = group(&m, 1).trim();
+    let there = Rx::new(&format!(r"(?m)^\s*\d+ (?:item|link|menu) {}\s*$", escape(n)));
+    (there.hit(screen) && !clicked(past, n)).then(|| n.to_owned())
+}
+
+/// Asked to remove, to block, to send: while the button that does it is there and nobody pressed it, nothing was done,
+/// whatever is said about the screen. A key may have done it, so then this does not know. The name of the button, or None.
+pub fn waiting(request: &str, past: &str, screen: &str) -> Option<String> {
+    const ACTS: [&str; 7] = [
+        "tir|remov|apag|exclu|delet|remove|delete|erase",
+        "bloque|block",
+        "silenc|mut",
+        "arquiv|archiv",
+        "imprim|print",
+        "public|post",
+        "envi|mand|send",
+    ];
+    let t = whole(request);
+    if asked(request) || rx!(r"(?m)^(?:tecla|ponto|arrastar) ").hit(past) || rx!(r"\b(?:foto|print|captura|screenshot|selfie)\b").hit(&t) {
+        return None;
+    }
+    let of = family(&ACTS, &verb_of(&t)?)?;
+    let mut one = None;
+    let all = format!("{screen}\n{past}");
+    for m in rx!(r#"(?m)^\s*(?:\d+ (?:menu|botão|link) (.+?)\s*$|(?:clicar|duplo)(?: \d+)? "([^"]+)")"#).all(&all) {
+        let was = m.get(2).is_some();
+        let n = group(&m, if was { 2 } else { 1 }).trim();
+        if n.contains('[') || !of.iter().any(|s| begins(first_letters(&plain(n)), s)) {
+            continue;
+        }
+        if was {
+            return None;
+        }
+        one.get_or_insert_with(|| n.to_owned());
+    }
+    one
+}
+
+/// Asked to turn something off, and the switch that speaks of it is still on, or the other way round. A name that already says
+/// no, like "Silenciar", works backwards. None when nothing on the screen says so.
+pub fn contrary(request: &str, screen: &str) -> Option<String> {
+    if !single(request) {
+        return None;
+    }
+    let t = plain(request);
+    let mut want = toward(request);
+    if want == 0 && rx!(r"\b(?:tir(?:a|e|ar)|remov\w*|par(?:a|e|ar) (?:de|com)|nao quero|remove|stop)\b").hit(&t) {
+        want = -1;
+    }
+    if want == 0 {
+        return None;
+    }
+    let ask = words(&t);
+    let (mut one, mut on, mut tie) = (None, false, false);
+    let (mut best, mut first) = (0, usize::MAX);
+    for m in rx!(r"(?m)^\s*\d+ opção (.+?) \[(ligado|marcada|desligado|desmarcada)\]").all(screen) {
+        let (mut same, mut at) = (0, usize::MAX);
+        for w in words(group(&m, 1)) {
+            if units(&w) < 3 || is_in(&w, "da das do dos para com que na nas no nos ativar desativar ligar the and for turn") {
+                continue;
+            }
+            let alike = |x: &String| *x == w || units(x) > 4 && units(&w) > 4 && prefix(x, 5) == prefix(&w, 5);
+            if let Some(i) = ask.iter().position(alike) {
+                same += 1;
+                at = at.min(i);
+            }
+        }
+        if same == 0 {
+            continue;
+        }
+        tie |= same == best && at == first;
+        if same < best || same == best && at >= first {
+            continue;
+        }
+        (best, first, tie) = (same, at, false);
+        one = Some(group(&m, 1).to_owned());
+        on = !group(&m, 2).starts_with("des");
+    }
+    let one = one.filter(|_| !tie)?;
+    if toward(&one) < 0 || rx!(r"^(?:sem|nao|no|without|hide|ocultar|bloquear)\b").hit(&plain(&one)) {
+        on = !on;
+    }
+    (on != (want > 0)).then(|| format!("“{}” ainda está do lado contrário ao pedido", short(&one, 50)))
+}

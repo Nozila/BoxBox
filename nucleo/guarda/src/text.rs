@@ -58,12 +58,12 @@ pub(crate) fn net(pattern: &str) -> Regex {
 }
 
 /// The text with every character that only Rust takes for a letter of a word changed into U+FFFD, one for each UTF-16 unit.
-pub(crate) fn seen(s: &str) -> Cow<'_, str> {
+pub fn seen(s: &str) -> Cow<'_, str> {
     ODD.replace_all(s, |m: &regex::Captures| "\u{FFFD}".repeat(units(&m[0])))
 }
 
 /// How long .NET says it is.
-pub(crate) fn units(s: &str) -> usize {
+pub fn units(s: &str) -> usize {
     s.encode_utf16().count()
 }
 
@@ -117,6 +117,11 @@ fn whole(s: &str) -> Cow<'_, str> {
     Cow::Owned(s.chars().filter(keep).collect())
 }
 
+/// Each letter with its accent in one piece, as `Talk.Read` starts.
+pub fn composed(s: &str) -> String {
+    whole(s).nfc().collect()
+}
+
 /// One character for one character, like `char.ToLowerInvariant`.
 fn lower(c: char) -> char {
     let mut l = c.to_lowercase();
@@ -134,7 +139,7 @@ pub fn words(s: &str) -> Vec<String> {
 }
 
 /// In one line and at most `most` units long: `Spot.Short`.
-pub(crate) fn short(s: &str, most: usize) -> String {
+pub fn short(s: &str, most: usize) -> String {
     let line = SPACES.replace_all(s, " ").trim().to_owned();
     if units(&line) <= most {
         return line;

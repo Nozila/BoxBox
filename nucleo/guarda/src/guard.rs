@@ -40,6 +40,8 @@ pub struct Spot {
     pub value: String,
     /// It is a password.
     pub secret: bool,
+    /// It is there and cannot be used now.
+    pub off: bool,
 }
 
 /// One look at the window in front.

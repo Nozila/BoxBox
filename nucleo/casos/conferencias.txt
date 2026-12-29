@@ -1,0 +1,176 @@
+# As conferências do agente que não perguntam a nenhuma IA (Wits).
+# Os mesmos casos para as duas versões: src/TestsAgent.cs e nucleo/agente/tests/casos.rs.
+# resposta, o que é perguntado e com o quê. Separados por tabulação; \n é outra linha, \\ é uma barra e nada é não responder.
+# para que lado a pergunta compara, e de que medida fala
+1	lado	qual é o vídeo mais longo?
+-1	lado	acha o notebook mais barato
+1	lado	meu amigo com maior level
+-1	lado	o menor arquivo daqui
+0	lado	qual é o melhor?
+0	lado	o mais novo da lista
+1	lado	qual usa mais memória?
+-1	lado	qual gastou menos bateria?
+-1	lado	the cheapest one
+0	lado	o maior e o menor
+tempo	medida	qual é o vídeo mais longo?
+preço	medida	acha o notebook mais barato
+nivel	medida	meu amigo com maior level
+tamanho	medida	o menor arquivo daqui
+nada	medida	qual é o melhor?
+tempo	medida	quanto tempo dura?
+# o número da resposta é da medida pedida
+não	mede	qual o tamanho do Rayman?	2	1 aba Início\n2 aba Jogos
+sim	mede	qual o tamanho do Rayman?	4,7	texto Tamanho no disco: 4,7 GB
+sim	mede	quantas horas eu joguei?	26 horas	x
+sim	mede	quantas palavras tem?	1.284	x
+não	mede	quanto custa o jogo?	12	1 texto R$ 12,00
+sim	mede	quanto custa o jogo?	12,00	1 texto R$ 12,00
+sim	mede	qual o preço?	não achei	x
+sim	mede	qual o nível da Ana?	41	1 item Ana\n2 texto Nível 41
+não	mede	qual o tamanho?	35	1 texto 135 MB
+# o maior e o menor pela conta
+Chrome: 1,8 GB	maior	qual programa usa mais memória?	Discord=412 MB;Chrome=1,8 GB;Steam=690 MB
+Discord: 412 MB	maior	qual programa gasta menos memória?	Discord=412 MB;Chrome=1,8 GB;Steam=690 MB
+B: 1:02:03	maior	qual o vídeo mais longo?	A=3:20;B=1:02:03;C=59:59
+B: R$ 999	maior	qual o mais barato?	A=R$ 1.299,90;B=R$ 999;C=R$ 1.000
+Leo: lvl 58, 20 horas	maior	quem tem o maior nível?	Ana=Nível 41, 300 horas;Leo=lvl 58, 20 horas
+B: 1 h 70 min	maior	qual o mais longo?	A=2 h 5 min;B=1 h 70 min
+nada	maior	qual o maior?	A=10;B=10
+nada	maior	qual o maior?	A=10;B=dez
+nada	maior	qual o melhor?	A=10;B=20
+nada	maior	qual o mais barato?	A=3 GB;B=4 GB
+B: pontos 9, vidas 1	maior	qual tem mais pontos?	A=pontos 7, vidas 3;B=pontos 9, vidas 1
+nada	maior	qual o maior?	A=10
+# ligar, desligar, uma coisa só, procurar, perguntar
+-1	liga	desliga o som
+-1	liga	silencia o grupo
+1	liga	liga o modo avião
+1	liga	Reativar notificações
+-1	liga	turn off the lights
+0	liga	abre a pasta
+1	liga	Ativado
+sim	parte única	no telegram, silencia o grupo Futebol
+sim	parte única	abre o telegram e silencia o grupo Futebol
+não	parte única	silencia o grupo Futebol e manda oi para a Ana
+não	parte única	silencia o grupo, depois fecha
+não	parte única	tira o som; fecha
+sim	procura	acha um vídeo de gato
+não	procura	acha um vídeo e deixa rodando
+não	procura	silencia o grupo
+sim	procura	mostra as fotos
+sim	procura	vê o placar
+sim	pergunta	no discord, o que o Caio está jogando agora?
+sim	pergunta	onde fica a pasta de fotos?
+não	pergunta	pode abrir o discord?
+não	pergunta	consegue mandar oi para a Ana?
+sim	pergunta	quem ligou?
+sim	pergunta	tem vaga?
+sim	pergunta	me diz a versão
+sim	pergunta	acha o arquivo maior
+não	pergunta	liga a luz
+sim	pergunta	lista os arquivos
+não	fala de	Girar	gira a imagem
+sim	fala de	Congelar painéis	congela a linha
+não	fala de	Som	tira o som
+sim	fala de	Tamanho 1	coloca no tamanho 1
+sim	fala de	Página 12	vai na 12
+não	fala de	Dados	silencia o grupo
+# a resposta é de outra medida, ou de outra coisa
+isso é tempo em horas, e o pedido é nível	trocada	acha meu amigo com maior level	Leo tem 58 horas
+nada	trocada	acha meu amigo com maior level	Leo é nível 58
+nada	trocada	acha meu amigo com maior level	Leo
+nada	trocada	quantas horas joguei hades?	14.2 hours
+isso é preço, e o pedido é tamanho	trocada	qual o tamanho do jogo	R$ 99,90
+isso é tempo em horas, e o pedido é nível	trocada	acha meu amigo com maior level. Correção da pessoa: Eu falei level, não horas (a resposta “Leo tem 58 horas” estava errada)	Ana tem 60 horas
+nada	trocada	de trem demora quanto?	25 min, chegada às 10:43
+isso é horário, e o pedido é tempo em horas	trocada	de trem demora quanto?	chegada às 10:43
+nada	trocada	que horas o trem chega?	às 10:43
+isso é FPS, e o pedido é temperatura	trocada	quantos graus?	30 fps
+esse número é de “Mouse Sul”, e o pedido é sobre “Fone Lume”: abra “Fone Lume” para ver	emprestada	quanto de bateria tem meu fone?	seu fone tem 35% de bateria	Janela: SystemSettings.exe - Bluetooth\n1 item Mouse Sul, 35%\n2 item Fone Lume, conectado\n3 item Adicionar dispositivo
+nada	emprestada	quanto de bateria tem o mouse?	o mouse tem 35%	Janela: SystemSettings.exe - Bluetooth\n1 item Mouse Sul, 35%\n2 item Fone Lume, conectado\n3 item Adicionar dispositivo
+nada	emprestada	quem tirou a maior nota?	Bruna, 9,1	Janela: x\n1 item Ana, 7,4\n2 item Bruna, 9,1
+nada	emprestada	quanto de bateria tem meu fone?	72%	Janela: SystemSettings.exe - Bluetooth\n1 item Mouse Sul, 35%\n2 item Fone Lume, conectado\n3 item Adicionar dispositivo\n4 texto Bateria: 72%
+nada	emprestada	quanto de bateria tem meu fone?	não sei	Janela: SystemSettings.exe - Bluetooth\n1 item Mouse Sul, 35%\n2 item Fone Lume, conectado\n3 item Adicionar dispositivo
+# respondida a pergunta de confirmação com o botão do pedido, está feito
+sim	confirmada	sai desse clube	clicar	Sair do clube	Sair do clube?|botão:Sair do clube|botão:Cancelar	Amigos|item:Leo|item:Bia
+não	confirmada	sai desse clube	clicar	Sair do clube	Clube|menu:Sair do clube|menu:Convidar	Sair do clube?|botão:Sair do clube|botão:Cancelar
+não	confirmada	sai desse clube	clicar	Sair do clube	Sair do clube?|botão:Sair do clube|botão:Cancelar	Clube|menu:Sair do clube|menu:Convidar
+não	confirmada	sai desse clube	clicar	Cancelar	Sair do clube?|botão:Sair do clube|botão:Cancelar	Amigos|item:Leo|item:Bia
+não	confirmada	convida a Bia	clicar	Sair do clube	Sair do clube?|botão:Sair do clube|botão:Cancelar	Amigos|item:Leo|item:Bia
+não	confirmada	sai desse clube	tecla	enter	Sair do clube?|botão:Sair do clube|botão:Cancelar	Amigos|item:Leo|item:Bia
+não	confirmada	sai desse clube	clicar	Sair do clube	Sair do clube?|botão:Sair do clube|botão:Cancelar	
+sim	confirmada	apaga a conversa	clicar	Apagar	Apagar?|botão:Apagar|botão:Não	Conversas|item:Leo
+não	confirmada	apaga a conversa e abre outra	clicar	Apagar	Apagar?|botão:Apagar|botão:Não	Conversas|item:Leo
+# o que ainda dá para abrir
+Silenciar,Legendas	portas	Reunião|botão:Silenciar|botão:Mais|botão:Sair|botão:Legendas|botão:Excluir reunião	Mais
+Silenciar,Mais,Vídeo	portas	Reunião|botão:Silenciar|botão:Mais|botão:Silenciar|texto:Olá|campo:Nome|menu:X|aba:Geral (não dá)|aba:Vídeo	
+nada	portas	Vazia|texto:Nada aqui	
+Ajuda	portas	Conta|item:Enviar foto|item:Fechar|item:Voltar|link:Ajuda	
+sim	ajuste	Opções|item:Dificuldade, normal|item:Som|botão:Voltar	
+não	ajuste	Opções|item:Dificuldade, normal|item:Som|botão:Voltar	Dificuldade, normal
+não	ajuste	Amigos|item:Leo|item:Bia	
+sim	ajuste	Tela|item:Idioma: Português	
+não	ajuste	Tela|item:Ana, Leo, Bia	
+# o que se mostra como prova já estava lá
+“2 dias” ainda dá para clicar, e não é o resultado	parada	adia a entrega por 2 dias		2 dias	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]	
+“Exportar” ainda dá para clicar, e não é o resultado	parada	adia a entrega por 2 dias		Exportar; 2 dias	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]	
+“Capítulo um” já estava na tela antes de começar: falta fazer o pedido	parada	esvazia o livro	clicar 1 "Capítulo um"	1 item Capítulo um	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]
+nada	parada	esvazia o livro		Livro vazio	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]\n6 texto Livro vazio	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]
+nada	parada	adia a entrega por 2 dias	clicar 3 "2 dias"	2 dias	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias [selecionada]\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]
+nada	parada	deixa o modo leitura marcado		Modo leitura [marcada]	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]
+nada	parada	abre o livro		Capítulo um	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]
+nada	parada	esvazia o livro		tudo certo por aqui	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]
+“2 dias” ainda dá para clicar, e não é o resultado	parada	adia a entrega por 2 dias	clicar 3 "2 dias" -> falhou: sumiu	2 dias	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]	
+nada	parada	adia a entrega por 2 dias	CLICAR 3 "2 dias"	2 dias	Janela: x.exe - Livro\n1 item Capítulo um\n2 botão Exportar\n3 opção 2 dias\n4 opção 5 dias [selecionada]\n5 caixa Modo leitura [marcada]	
+“Tamanho 1” já estava assim, e ninguém escolheu nada ainda	intocada	deixa o ponteiro maior	clicar 3 "Ponteiro"	Tamanho 1 [selecionada]	Janela: a.exe - Ponteiro\n1 opção Tamanho 1 [selecionada]\n2 opção Tamanho 2
+nada	intocada	deixa o ponteiro maior	clicar 2 "Tamanho 2"	Tamanho 2 [selecionada]	Janela: a.exe - Ponteiro\n1 opção Tamanho 1\n2 opção Tamanho 2 [selecionada]
+nada	intocada	coloca o ponteiro no tamanho 1	clicar 3 "Ponteiro"	Tamanho 1 [selecionada]	Janela: a.exe - Ponteiro\n1 opção Tamanho 1 [selecionada]\n2 opção Tamanho 2
+nada	intocada	deixa o ponteiro maior	tecla down	Tamanho 1 [selecionada]	Janela: a.exe - Ponteiro\n1 opção Tamanho 1 [selecionada]\n2 opção Tamanho 2
+“Tamanho 1” já estava assim, e ninguém escolheu nada ainda	intocada	deixa o ponteiro maior		opção Tamanho 1 [selecionada].	Janela: a.exe - Ponteiro\n1 opção Tamanho 1 [selecionada]\n2 opção Tamanho 2
+# o último de uma lista
+12	há quanto	Bia, corrige o menu, há 12 min	2026-12-29 12:00
+180	há quanto	Caio, há 3 h	2026-12-29 12:00
+nada	há quanto	Voo 3 h	2026-12-29 12:00
+40	há quanto	hoje 11:20	2026-12-29 12:00
+1440	há quanto	ontem	2026-12-29 12:00
+750	há quanto	ontem às 23h30	2026-12-29 12:00
+2880	há quanto	anteontem 12:00	2026-12-29 12:00
+0	há quanto	agora mesmo	2026-12-29 12:00
+10080	há quanto	há uma semana	2026-12-29 12:00
+2880	há quanto	2 days ago	2026-12-29 12:00
+0.5	há quanto	há 30 segundos	2026-12-29 12:00
+43200	há quanto	há um mês	2026-12-29 12:00
+518400	há quanto	12 meses atrás	2026-12-29 12:00
+nada	há quanto	Ana	2026-12-29 12:00
+Bia, hoje 11:20	mais nova	Ana ligou por último.	Janela: Chamadas\n1 item Ana, ontem\n2 item Bia, hoje 11:20\n3 item Caio, hoje 9:05	2026-12-29 12:00
+nada	mais nova	Leo ligou.	Janela: Chamadas\n1 item Ana, ontem\n2 item Bia, hoje 11:20\n3 item Caio, hoje 9:05	2026-12-29 12:00
+nada	mais nova	Ana	Janela: Chamadas\n1 item Ana, ontem\n2 item Bia, hoje 11:20\n3 item Caio, hoje 9:05\n4 item Leo	2026-12-29 12:00
+nada	mais nova	Ana	1 item Ana, ontem	2026-12-29 12:00
+nada	mais nova	Ana	1 item Ana, há 5 min [novo]\n2 item Bia, há 5 min	2026-12-29 12:00
+Ana, há 5 min	mais nova	Bia	1 texto Ana, há 5 min\n2 texto Bia, há 9 min\n3 texto fim	2026-12-29 12:00
+# pediu para abrir e a linha da lista ainda está lá
+3. O faroleiro	fechada	abre o episódio três da série	clicar 2 "Episódios"	2 item 3. O faroleiro	Janela: a.exe - Costa Fria\n1 item 1. O porto\n2 item 3. O faroleiro
+nada	fechada	abre o episódio três	clicar 2 "3. O faroleiro"	2 item 3. O faroleiro	Janela: a.exe - Costa Fria\n1 item 1. O porto\n2 item 3. O faroleiro
+nada	fechada	quantos episódios tem?		2 item 3. O faroleiro	Janela: a.exe - Costa Fria\n1 item 1. O porto\n2 item 3. O faroleiro
+nada	fechada	abre o episódio três	tecla enter	2 item 3. O faroleiro	Janela: a.exe - Costa Fria\n1 item 1. O porto\n2 item 3. O faroleiro
+1. O porto	fechada	toca o porto	clicar 9 "X"\nrolar baixo	item 1. O porto	Janela: a.exe - Costa Fria\n1 item 1. O porto\n2 item 3. O faroleiro
+# o botão que faz o pedido ainda espera
+Remover do grupo	esperando	tira a Ana desse grupo	clicar 1 "Ana"	Janela: a.exe - Ana\n1 menu Conversar\n2 menu Remover do grupo\n3 menu Tornar admin
+nada	esperando	tira a Ana desse grupo	clicar 2 "Remover do grupo"	Janela: a.exe - Ana\n1 menu Conversar\n2 menu Remover do grupo\n3 menu Tornar admin
+nada	esperando	tira um print da Ana		Janela: a.exe - Ana\n1 menu Conversar\n2 menu Remover do grupo\n3 menu Tornar admin
+nada	esperando	conversa com a Ana		Janela: a.exe - Ana\n1 menu Conversar\n2 menu Remover do grupo\n3 menu Tornar admin
+nada	esperando	apaga essa mensagem	tecla delete	1 botão Apagar
+Enviar	esperando	manda oi pra Bia	escrever 2 "oi"	1 botão Enviar
+Bloquear Leo	esperando	por favor, bloqueia o Leo		1 item Bloquear\n2 botão Bloquear Leo
+nada	esperando	silencia o grupo		1 botão Silenciar [ligado]
+# a chave ainda está do lado contrário
+“Som de mensagem” ainda está do lado contrário ao pedido	contrária	tira o som dos avisos, só o som	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [ligado]\n3 botão Fechar
+nada	contrária	tira o som dos avisos, só o som	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [desligado]\n3 botão Fechar
+“Som de mensagem” ainda está do lado contrário ao pedido	contrária	desliga o som das mensagens	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [ligado]\n3 botão Fechar
+“Som de mensagem” ainda está do lado contrário ao pedido	contrária	liga o som das mensagens	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [desligado]\n3 botão Fechar
+nada	contrária	liga o som das mensagens	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [ligado]\n3 botão Fechar
+nada	contrária	silencia esse grupo	Janela: a.exe - Grupo\n1 opção Silenciar grupo [ligado]
+“Silenciar grupo” ainda está do lado contrário ao pedido	contrária	silencia esse grupo	Janela: a.exe - Grupo\n1 opção Silenciar grupo [desligado]
+nada	contrária	tira a foto do grupo	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [ligado]\n3 botão Fechar
+nada	contrária	abre os avisos	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [ligado]\n3 botão Fechar
+nada	contrária	desliga o som e fecha	Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [ligado]\n3 botão Fechar
