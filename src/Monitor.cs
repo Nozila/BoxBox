@@ -57,7 +57,7 @@ namespace BoxBox
         public string Problem { get; set; } public bool Dark { get; set; } // Dark: the game has been drawing for a while and no frame was counted
         public const int NoMargin = 99;          // degrees left until NVIDIA's own limit for normal use; negative means past it
         public int Margin { get; set; } public int ShutAt { get; set; } public int Held { get; set; } // Held: the clock was chosen by the user or by the stability mode
-        public bool Steady { get; set; } public double Ahead { get; set; } // temperature of the graphics chip expected in a minute, -1 while the forecast is on trial
+        public bool Careful { get; set; } /* held because the AI is working on a chip that already fell */ public bool Steady { get; set; } public double Ahead { get; set; } // temperature of the graphics chip expected in a minute, -1 while the forecast is on trial
         public int Fans { get; set; } public int FanCpu { get; set; } public int FanGpu { get; set; } // 1 = told to run at maximum; rpm, -1 = not known
         public double Core { get; set; } public int[] Cores { get; set; } // busiest logical processor and all of them, percent
         public int Locked { get; set; }          // the frame rate the game is being held at, 0 = none
@@ -411,10 +411,10 @@ namespace BoxBox
                 {
                     double now = clock.Elapsed.TotalSeconds, passed = Math.Min(10, now - last); last = now; Interlocked.Exchange(ref temperature, meter.Read(passed, config.Ceiling)); if (now - look >= 2.9) { Look(now - look); look = now; }
                     Trail.Beat(DateTime.Now); Trail.Set("jogo", gameId == 0 ? "" : game); Trail.Set("energia", Plugged ? "tomada" : "bateria"); Trail.Set("leitura", !gpu.Missing && (watching || gameId != 0 || warm) ? "placa" : ""); meter.Often = watching; Board(); if (chosen != config.PowerMode) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
-                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan();
+                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); Brake(Motor.OnCard(), DateTime.Now);
                     if (watching || gameId != 0 || warm)
                     {
-                        Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Drive(s, front, passed);
+                        Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Drive(s, front, passed); if (careful) { s.Careful = true; if (s.Cap > 0) s.Held = s.Cap; }
                         if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); forecast.Add(s, passed); s.Ahead = forecast.Next; Trace(s); s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); } else { recorder.Skip(passed); forecast.Break(); } }
                         s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); watcher.Add(s); if (Testing != null) Testing(config, s, front, passed); if (Report != null && watching) Report(s); if (Glance != null) Glance(config, s);
                     }
@@ -455,6 +455,14 @@ namespace BoxBox
         /// Everything that is adjusted while a game runs, besides the power mode and the temperature.
         /// Reading the graphics chip wakes it, so it stops only after two minutes far from the limit.
         internal static bool Stays(bool was, bool hot, double cool) { return hot || was && cool < 120; }
+        bool careful, fell; DateTime askedFell; internal bool IsCareful { get { return careful; } }
+        /// With no game open, a chip that already fell on this computer works at the clock of the stability mode while the AI uses it. In a game, who decides is the game.
+        internal void Brake(bool ai, DateTime now)
+        {
+            bool tuning = Tuning != null && Tuning(); if (ai && Math.Abs((now - askedFell).TotalMinutes) >= 5) { askedFell = now; fell = Motor.Fallen(folder, now); }
+            if (ai && fell && gameId == 0 && !tuning && control.Ready) { careful = true; control.More(0, 0); control.Want(0, GpuLimits.Steady, 0); if (control.Error != 0) problem = Lang.T("O driver da NVIDIA recusou o ajuste (código ") + control.Error + Lang.T("). A placa está no original."); return; }
+            if (!careful) return; careful = false; if (gameId == 0 && !tuning) control.Release();
+        }
         internal void Drive(Stats s, bool front, double seconds)
         {
             if (gameId == 0 || Tuning != null && Tuning()) return; if (again) { again = false; learner.Again(found.Key); }

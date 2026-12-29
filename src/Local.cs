@@ -187,10 +187,10 @@ namespace BoxBox
         /// line: the command of the engine for a port, null when what it needs is not here. stay: may it go on with a game open?
         internal int Run(string model, Func<int, string> line, Func<bool> stay, string missing)
         {
-            bool first; using (Mutex one = new Mutex(false, Channel + ".One")) using (EventWaitHandle leave = Leave)
+            bool first; using (Mutex flag = Motor.Calm() ? null : new Mutex(false, Motor.Card)) using (Mutex one = new Mutex(false, Channel + ".One")) using (EventWaitHandle leave = Leave)
             {
                 try { first = one.WaitOne(15000); } catch (AbandonedMutexException) { first = true; } /* the last one may still be closing */ if (!first) return 0; V.Write(0, Process.GetCurrentProcess().Id); V.Write(16, Loading); Touch(); if (line == null) { Text(224, 700, missing); V.Write(16, Failed); return 1; }
-                TcpListener free = new TcpListener(IPAddress.Loopback, 0); free.Start(); int port = ((IPEndPoint)free.LocalEndpoint).Port; free.Stop(); byte[] k = new byte[24]; using (RNGCryptoServiceProvider r = new RNGCryptoServiceProvider()) r.GetBytes(k); string key = BitConverter.ToString(k).Replace("-", ""); V.Write(4, port); Text(32, 64, key); Text(96, 128, model); Queue<string> last = new Queue<string>(); Process p; string exe = Path.GetFullPath(Motor.Exe); try
+                TcpListener free = new TcpListener(IPAddress.Loopback, 0); free.Start(); int port = ((IPEndPoint)free.LocalEndpoint).Port; free.Stop(); byte[] k = new byte[24]; using (RNGCryptoServiceProvider r = new RNGCryptoServiceProvider()) r.GetBytes(k); string key = BitConverter.ToString(k).Replace("-", ""); V.Write(4, port); Text(32, 64, key); Text(96, 128, model); Queue<string> last = new Queue<string>(); Process p; string exe = Path.GetFullPath(Motor.Exe); if (flag != null) Motor.Braked(); try
                 {
                     ProcessStartInfo i = new ProcessStartInfo(exe, line(port)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true, WorkingDirectory = Path.GetDirectoryName(exe) }; i.EnvironmentVariables["LLAMA_API_KEY"] = key; p = Process.Start(i); leash.Hold(p); DataReceivedEventHandler h = delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (last) { last.Enqueue(e.Data); if (last.Count > 40) last.Dequeue(); } }; p.ErrorDataReceived += h; p.OutputDataReceived += h; p.BeginErrorReadLine(); p.BeginOutputReadLine(); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
                 }
@@ -224,6 +224,16 @@ namespace BoxBox
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
         internal static bool Calm() { DateTime t; return Calm(out t); }
+        /// Held by every engine that works on the graphics chip, for as long as it is open. The program near the clock looks for it.
+        internal const string Card = "BoxBox.NaPlaca"; internal static Func<bool> OnCard = delegate { Mutex m; try { if (!Mutex.TryOpenExisting(Card, out m)) return false; m.Dispose(); return true; } catch (UnauthorizedAccessException) { return false; } catch (IOException) { return false; } };
+        /// This chip fell in the last 30 days without any tuning. While that is so, the AI does not get it at full clock.
+        internal static bool Fallen(string home, DateTime now) { try { return Failures.Stock(Failures.All(Path.Combine(home, "falhas.json")), 30, now) > 0; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        /// The start of the load is the worst moment, so the engine waits for the brake before it opens. A few seconds at most: without the part with permission there is no brake.
+        internal static void Braked()
+        {
+            if (!Setup.Current || !Fallen(Path.GetFullPath(Path.Combine(Parcel.Home, "..")), DateTime.Now)) return; Stopwatch t = Stopwatch.StartNew();
+            try { using (GpuLink l = new GpuLink(Setup.Old ? Before.Gpu : GpuControl.Channel, false)) while (t.ElapsedMilliseconds < 8000 && !(l[GpuLink.Cap] > 0 && l.Age(GpuLink.HelperBeat) < 3000)) Thread.Sleep(100); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
         internal static bool Choose(bool chip) { try { Store.Write(Said, chip ? "placa|" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) : "processador"); Stop(); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         /// Left alone, the engine keeps 1 GB of the card free, and gives the processor whatever does not fit in the rest: twice as slow, with every core busy. With no game open a little is enough. On a card where that did not fit, it goes back to the big margin for a month.
         internal static string Fit(bool roomy) { return " --fit on" + (roomy ? "" : " --fit-target 300"); }
