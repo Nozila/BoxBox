@@ -7768,3 +7768,4 @@ Um programa escondido ocupa o processador	A hidden program keeps the processor b
 O Windows espera reiniciar há dias	Windows has been waiting days for a restart
 O resultado de um teste das quedas	The result of a crash test
  Para calar por um tempo, diga “fica quieto hoje” ou “não me chama por duas horas”.	 To silence it for a while, say “be quiet today” or “do not disturb me for two hours”.
+Comecei, e ainda está em andamento: 	I started it, and it is still going: 

@@ -160,6 +160,14 @@ namespace BoxBox
         {
             const string wide = @"\b(?:tod[oa]s?|tudo|sempre|all|every(?:thing|one)?|always|entire)\b"; string q = Talk.Plain(request ?? ""), t = Talk.Plain(target ?? ""); if (!Regex.IsMatch(t, wide) || Regex.IsMatch(q, wide)) return null; Match near = Regex.Match(q, @"\b(hoje|amanha|agora|dessa vez|desta vez|so (?:uma|um|a|o|essa|esse|esta|este)|apenas|somente|today|tomorrow|tonight|this time|just|only)\b"); if (!near.Success) return null; string when = near.Groups[1].Value; bool only = Regex.IsMatch(when, "^(?:so |apenas|somente|just|only|dessa|desta|this)"); foreach (string o in others) { string n = Talk.Plain(o ?? "").Trim(); if (n == "" || n == t.Trim() || Regex.IsMatch(n, wide)) continue; if (Regex.IsMatch(n, @"\b" + Regex.Escape(when) + @"\b") || only && Regex.IsMatch(n, @"\b(?:so|apenas|somente|only|just|this)\b")) return "“" + Spot.Short(target, 60) + "” vale para mais do que foi pedido. Nesta tela, “" + Spot.Short(o, 60) + "” vale só para isso"; } return null;
         }
+        /// "Yes, what is on sale is not exchanged": the first word says the contrary of the rest. It may still be right ("yes, there is nothing to pay"), so it is only asked to look at it again.
+        internal static bool Twisted(string says) { string t = Talk.Plain(says ?? "").Trim(); return Regex.IsMatch(t, @"^(?:sim|yes)\b[^.;!?]{0,120}\b(?:nao|nunca|nenhum\w*|not|never|no|isn'?t|aren'?t|doesn'?t|don'?t|can'?t)\b") && !Regex.IsMatch(t, @"^(?:sim|yes)\b[^.;!?]*\b(?:mas|porem|so que|embora|but|though|except|menos)\b"); }
+        /// "Copiando 1.204 arquivos, 12%", that was not there before the button was pressed: what was asked began, and how long it takes is up to the computer. The line, or null.
+        internal static string Going(string request, string past, string start, string screen)
+        {
+            if (Asked(request) || Runner.Asks(request) || string.IsNullOrEmpty(start) || !Press.IsMatch(past ?? "") || Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:quando|ate|depois|assim que|espera\w*|termin\w*|when|until|after|wait)\b")) return null;
+            foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*\d+ (?:texto|item|barra|andamento|escrito) ([^\r\n]{3,120}?)\s*$")) { string l = m.Groups[1].Value.Trim(), p = Talk.Plain(l); if (start.IndexOf(l, StringComparison.Ordinal) >= 0) continue; if (Regex.IsMatch(p, @"\b(?:em andamento|in progress)\b") || Regex.IsMatch(p, @"\b[a-z]{3,}(?:ando|endo|indo|ing)\b") && Regex.IsMatch(p, @"\d ?%|\b\d+ (?:de|of) \d+\b|\b(?:falta|faltam|resta|restam|remaining|left)\b|(?:\.\.\.|…)$")) return l; } return null;
+        }
         /// "A Ana não pode domingo, põe o Rafa": a day is not something to be done, so nothing was forbidden.
         internal static bool Reason_(string no)
         {
