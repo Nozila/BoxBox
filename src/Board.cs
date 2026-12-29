@@ -138,7 +138,8 @@ namespace BoxBox
                 case "/api/tick": Json(s, post ? Tick(body) : 404, Ai.Map(), null); return;
                 case "/api/cams": { Dictionary<string, object> r = Glimpse.State(DateTime.Now); Json(s, r == null ? 403 : 200, r ?? Ai.Map(), null); return; }
                 case "/api/cam": { Match q = Regex.Match(a.Query, @"^(id|seen)=([0-9a-f-]{8,40})(?:&t=\d{1,15})?$"); byte[] p = null; if (!Cams.Now.Afar) { Json(s, 403, Ai.Map(), null); return; } if (q.Success && q.Groups[1].Value == "id") p = Glimpse.Take(q.Groups[2].Value); else if (q.Success) { string f = Incidents.Photo(q.Groups[2].Value); if (f != null && File.Exists(f)) p = File.ReadAllBytes(f); } if (p == null) Json(s, 404, Ai.Map(), null); else Tell(s, 200, "image/jpeg", p, null); return; }
-                case "/api/screen": { if (!d.See) { Json(s, 403, Ai.Map(), null); return; } bool shut = M.Shut; byte[] p = shut ? null : Picture(); if (p == null) Json(s, shut ? 423 : 500, Ai.Map(), null); else Tell(s, 200, "image/jpeg", p, null); return; }
+                case "/api/screen": { if (!d.See) { Json(s, 403, Ai.Map(), null); return; } bool shut = M.Shut; Match q = Regex.Match(a.Query ?? "", @"^m=(\d{1,3})$"); Walls w = shut ? Walls.None : Live_.Survey(0); int i = q.Success ? w.Find(int.Parse(q.Groups[1].Value)) : 0; if (!shut && (i < 0 || w.All.Length == 0)) { Json(s, 404, Ai.Map(), null); return; } byte[] p = shut ? null : Picture(w.All[i].Area); if (p == null) Json(s, shut ? 423 : 500, Ai.Map(), null); else Tell(s, 200, "image/jpeg", p, null); return; }
+                case "/api/walls": if (!d.See) Json(s, 403, Ai.Map(), null); else Json(s, 200, Ai.Map("walls", Live_.Survey(0).Tell()), null); return;
                 default: Json(s, 404, Ai.Map(), null); return;
             }
         }
@@ -203,10 +204,10 @@ namespace BoxBox
         }
         static string Named(Alarm x) { return x.Text == "" ? x.Kind == "timer" ? "Timer" : Lang.T("Alarme") : x.Text; }
         int Tick(object o) { string list = Ai.Get(o, "list") as string, name = Ai.Get(o, "name") as string; bool done = Ai.Yes(o, "done"); return Change(delegate(Diary d) { bool there = false; if (list == "shop") { foreach (Item i in d.Shopping) if (i.Name == name) { i.Done = done; d.Dirty = there = true; break; } } else if (list == "todo") foreach (Pact p in d.Pacts) if (p.What == name) { there = true; if (p.Done == done) continue; p.Done = done; d.Dirty = true; break; } return there; }); }
-        /// The main screen, small enough for the phone.
-        static byte[] Picture()
+        /// One monitor in real pixels, small enough for the phone.
+        static byte[] Picture(Rectangle b)
         {
-            try { Rectangle b = System.Windows.Forms.Screen.PrimaryScreen.Bounds; int w = Math.Min(1280, b.Width), h = b.Height * w / b.Width; using (Bitmap all = new Bitmap(b.Width, b.Height, PixelFormat.Format24bppRgb)) using (Bitmap small = new Bitmap(w, h, PixelFormat.Format24bppRgb)) { using (Graphics g = Graphics.FromImage(all)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); using (Graphics g = Graphics.FromImage(small)) { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.DrawImage(all, 0, 0, w, h); } using (MemoryStream m = new MemoryStream()) using (EncoderParameters p = new EncoderParameters(1)) { p.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 68L); small.Save(m, Array.Find(ImageCodecInfo.GetImageEncoders(), delegate(ImageCodecInfo x) { return x.MimeType == "image/jpeg"; }), p); return m.ToArray(); } } }
+            try { int w = Math.Min(1280, b.Width), h = Math.Max(1, b.Height * w / b.Width); using (Pixels.Real()) using (Bitmap all = new Bitmap(b.Width, b.Height, PixelFormat.Format24bppRgb)) using (Bitmap small = new Bitmap(w, h, PixelFormat.Format24bppRgb)) { using (Graphics g = Graphics.FromImage(all)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); using (Graphics g = Graphics.FromImage(small)) { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.DrawImage(all, 0, 0, w, h); } using (MemoryStream m = new MemoryStream()) using (EncoderParameters p = new EncoderParameters(1)) { p.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 68L); small.Save(m, Array.Find(ImageCodecInfo.GetImageEncoders(), delegate(ImageCodecInfo x) { return x.MimeType == "image/jpeg"; }), p); return m.ToArray(); } } }
             catch (System.ComponentModel.Win32Exception) { return null; } catch (System.Runtime.InteropServices.ExternalException) { return null; }
         }
 
