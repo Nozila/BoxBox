@@ -14,7 +14,7 @@ namespace BoxBox
     public sealed class Reply
     {
         public string Text; public Mood Mood = Mood.Calm; public Action<Config> Change; public int Command; public string Page, Act; // Page: where the window should go; Act: something for the agent to do on the screen
-        public Func<string> Later;               // the answer depends on the internet; Text is what to show meanwhile
+        Func<string> later; public Func<string> Later { get { return later; } set { later = Relief.Signed(value); } } // the answer depends on the internet; Text is what to show meanwhile
         public bool Lost;                        // it did not understand
         public Reply(string text) { Text = text; }
     }
