@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+
+namespace BoxBox
+{
+    /// How the person wants the game to be recorded. Nothing here is on until the person turns it on.
+    public sealed class TapeSetup
+    {
+        public bool Own { get; set; }      // the shortcuts of video and photo use this recorder; off, they use the one of Windows
+        public bool Replay { get; set; }   // keeps the last seconds while a game is open, so that they can be saved after they happened
+        public int Seconds { get; set; } public int Height { get; set; } public int Fps { get; set; } public int Quality { get; set; } // Height: lines of the picture, 0 = as the screen; Quality 0 light, 1 good, 2 high
+        public int Sound { get; set; } public bool Mic { get; set; } // 0 none, 1 only the game, 2 everything that comes out of the computer; the microphone is only on when asked for
+        public bool Hevc { get; set; } public string Folder { get; set; } public int MostGb { get; set; } public int Corner { get; set; } // Folder: null = Videos; MostGb: how much the recordings may take, 0 = no limit of ours; Corner: where the red light is
+        public bool Anyway { get; set; }   // record even with the graphics chip failing in the last days
+        public static readonly int[] Lengths = { 15, 30, 60, 120, 300, 600, 1200 }, Heights = { 0, 1440, 1080, 720 }, Rates = { 30, 60, 120 }, Rooms = { 10, 25, 50, 100, 250, 0 };
+        public TapeSetup() { Seconds = 60; Fps = 60; Quality = 1; Sound = 1; MostGb = 50; Corner = 1; }
+        static int In(int[] l, int v, int none) { return Array.IndexOf(l, v) >= 0 ? v : none; }
+        public void Repair() { Seconds = In(Lengths, Seconds, 60); Height = In(Heights, Height, 0); Fps = In(Rates, Fps, 60); Quality = Math.Max(0, Math.Min(2, Quality)); Sound = Math.Max(0, Math.Min(2, Sound)); MostGb = In(Rooms, MostGb, 50); Corner = Math.Max(0, Math.Min(3, Corner)); if (!Own) Replay = false; if (Folder != null) { try { if (!Path.IsPathRooted(Folder) || Folder.Length > 200) Folder = null; } catch (ArgumentException) { Folder = null; } } }
+        public string Home { get { return Folder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Box Box"); } }
+    }
+
+    /// What will really be recorded on this computer: it comes from the screen, from what the computer has to compress with and from the room it has.
+    public sealed class TapePlan
+    {
+        public int Wide, High, Fps, Bitrate, Seconds; public bool Memory, Hevc; public double Megabits { get { return Bitrate / 1e6; } }
+        public long Bytes(int seconds) { return (long)(Bitrate / 8.0 + 24000) * seconds; }
+        static int Even(double v) { return Math.Max(2, (int)Math.Round(v / 2) * 2); }
+        /// hardware: is there a part of a chip made for this? Without it the processor does the work, and the picture is kept small so that the game does not pay for it.
+        public static TapePlan Of(TapeSetup s, int wide, int high, bool hardware, long freeRam)
+        {
+            TapePlan p = new TapePlan(); int lines = s.Height == 0 ? high : Math.Min(s.Height, high); p.Fps = s.Fps; if (!hardware) { lines = Math.Min(lines, 720); p.Fps = Math.Min(30, p.Fps); } p.High = Even(lines); p.Wide = Even(wide * (double)lines / Math.Max(1, high)); p.Hevc = s.Hevc && hardware; p.Seconds = s.Seconds;
+            double pixels = (double)p.Wide * p.High * (p.Fps <= 60 ? p.Fps : 60 + (p.Fps - 60) * .5), each = s.Quality == 0 ? .055 : s.Quality == 1 ? .095 : .16; p.Bitrate = (int)Math.Max(1.5e6, Math.Min(130e6, pixels * each * (p.Hevc ? .65 : 1))); // twice the pictures do not need twice the bits, because they are more alike
+            p.Memory = p.Bytes(p.Seconds) * 1.2 <= freeRam * .12; return p; // a small part of what is free; more than that goes to the disk, so that the game keeps its memory
+        }
+    }
+
+    /// One compressed picture or piece of sound. Times are in tenths of a millionth of a second, from the beginning of the tape.
+    public sealed class Packet
+    {
+        public long At, For, Decode = -1; public bool Key, Sound; public byte[] Data; internal Backlog.Chunk In; internal long Where; internal int Size;
+        public byte[] Bytes() { return Data ?? In.Read(this); }
+    }
+
+    /// The last seconds, always the newest ones. It is cut in pieces, in the memory or in files that Windows itself erases if the program dies, and the oldest piece leaves when the others are enough.
+    public sealed class Backlog : IDisposable
+    {
+        internal sealed class Chunk
+        {
+            public readonly Stream S; public readonly List<Packet> All = new List<Packet>(); public long From; int pins; bool gone; long end;
+            public Chunk(string file) { S = file == null ? (Stream)new MemoryStream() : new FileStream(file, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 1 << 18, FileOptions.DeleteOnClose); }
+            public void Add(Packet p) { lock (this) { p.In = this; p.Where = end; p.Size = p.Data.Length; S.Seek(end, SeekOrigin.Begin); S.Write(p.Data, 0, p.Size); end += p.Size; p.Data = null; All.Add(p); } }
+            public byte[] Read(Packet p) { lock (this) { byte[] b = new byte[p.Size]; S.Seek(p.Where, SeekOrigin.Begin); int at = 0, n; while (at < b.Length && (n = S.Read(b, at, b.Length - at)) > 0) at += n; if (at < b.Length) throw new EndOfStreamException(); return b; } }
+            public void Pin() { lock (this) pins++; } public void Unpin() { lock (this) { pins--; if (gone && pins == 0) S.Dispose(); } } public void Leave() { lock (this) { gone = true; if (pins == 0) S.Dispose(); } } public long Length { get { return end; } }
+        }
+        readonly object gate = new object(); readonly List<Chunk> chunks = new List<Chunk>(); readonly long window, piece; readonly string folder; long newest = -1; int made;
+        /// folder: null keeps everything in the memory.
+        public Backlog(int seconds, string folder) { window = seconds * 10000000L; piece = Math.Max(20000000L, window / 8); this.folder = folder; if (folder != null) Directory.CreateDirectory(folder); }
+        public long Length { get { lock (gate) { long n = 0; foreach (Chunk c in chunks) n += c.Length; return n; } } }
+        public int Held { get { lock (gate) return chunks.Count == 0 ? 0 : (int)Math.Min(window / 10000000, (newest - chunks[0].From) / 10000000); } }
+        public void Add(Packet p)
+        {
+            lock (gate)
+            {
+                if (chunks.Count == 0 && (p.Sound || !p.Key)) return; Chunk c = chunks.Count == 0 ? null : chunks[chunks.Count - 1]; if (c == null || !p.Sound && p.Key && p.At - c.From >= piece) { c = new Chunk(folder == null ? null : Path.Combine(folder, "fita-" + Process.GetCurrentProcess().Id + "-" + Guid.NewGuid().ToString("N").Substring(0, 8) + "-" + made++ + ".tmp")); c.From = p.At; chunks.Add(c); }
+                c.Add(p); if (!p.Sound) newest = Math.Max(newest, p.At + p.For); while (chunks.Count > 1 && chunks[1].From <= newest - window) { chunks[0].Leave(); chunks.RemoveAt(0); }
+            }
+        }
+        /// Everything from the last whole picture before that moment. The pieces are held until Done, so that saving never races with what is arriving.
+        public List<Packet> Take(long back, out Action done)
+        {
+            lock (gate)
+            {
+                List<Packet> l = new List<Packet>(); List<Chunk> held = new List<Chunk>(chunks); foreach (Chunk c in held) { c.Pin(); lock (c) l.AddRange(c.All); } done = delegate { foreach (Chunk c in held) c.Unpin(); held.Clear(); }; long from = newest - back; Packet start = null; foreach (Packet p in l) if (!p.Sound && p.Key && (start == null || p.At <= from)) start = p; if (start == null) { l.Clear(); return l; } l.RemoveAll(delegate(Packet p) { return p.At < start.At; }); return l;
+            }
+        }
+        public void Dispose() { lock (gate) { foreach (Chunk c in chunks) c.Leave(); chunks.Clear(); newest = -1; } }
+    }
+
+    /// Puts sounds that arrive in pieces, and stop arriving when nobody plays anything, on one line of time that never stops. 48000 a second, two channels.
+    public sealed class Mixer
+    {
+        public const int Rate = 48000, Frame = 1024; const long Late = Rate / 10; readonly Queue<short>[] lines; long at; readonly object gate = new object();
+        public Mixer(int sources) { lines = new Queue<short>[sources]; for (int i = 0; i < sources; i++) lines[i] = new Queue<short>(); }
+        static long Samples(long time) { return time * Rate / 10000000; }
+        /// now: where the tape is when these samples finished arriving. pcm: left, right, left…
+        public void Push(int source, short[] pcm, int count, long now)
+        {
+            lock (gate)
+            {
+                Queue<short> q = lines[source]; long end = at + q.Count / 2, start = Samples(now) - count / 2; if (end < start - Rate / 50) for (long i = end; i < start; i++) { q.Enqueue(0); q.Enqueue(0); } // it was quiet until here
+                else if (end > start + Rate / 5) return; /* two clocks that walk at different speeds: a little is thrown away instead of the voice getting later and later */ int skip = (int)Math.Max(0, Math.Min(count / 2, at - Math.Max(end, start))); for (int i = skip * 2; i < count; i++) q.Enqueue(pcm[i]);
+            }
+        }
+        /// Gives every whole piece that is already old enough to have everything in it.
+        public void Pull(long now, Action<byte[], long, long> give)
+        {
+            while (true)
+            {
+                byte[] b; long mine; lock (gate) { if (at + Frame > Samples(now) - Late) return; mine = at; at += Frame; b = new byte[Frame * 4]; for (int i = 0; i < Frame * 2; i++) { int v = 0; foreach (Queue<short> q in lines) if (q.Count > 0) v += q.Dequeue(); v = Math.Max(-32768, Math.Min(32767, v)); b[i * 2] = (byte)v; b[i * 2 + 1] = (byte)(v >> 8); } }
+                give(b, mine * 10000000 / Rate, Frame * 10000000L / Rate);
+            }
+        }
+    }
+
+    /// Where the pictures come from.
+    public interface ILens : IDisposable { int Wide { get; } int High { get; } string Chip { get; } /* 1 a new picture, 0 the same as before, -1 none yet */ int Look(int wait); }
+    /// What compresses pictures or sound. Type is what the file has to know about it.
+    public interface ICoder : IDisposable { string Name { get; } bool Hardware { get; } object Type { get; } void Press(byte[] pcm, long at, long lasts, Action<Packet> give); void End(Action<Packet> give); }
+    /// The file being written.
+    public interface IFilm : IDisposable { void Write(Packet p); long Bytes { get; } void Close(); }
+    /// What brings sound: each piece goes to the line it was given.
+    public interface IEar : IDisposable { string Problem { get; } void Drain(Action<short[], int> give); }
+    /// Everything that touches Windows. The tests put another one in its place.
+    public interface IStudio { ILens Lens(IntPtr window); ICoder Coder(ILens lens, TapePlan plan); ICoder Voice(); IFilm Film(string file, object video, object sound, bool growing); IEar Ear(int kind, int process); void Photo(ILens lens, string file); bool Hardware(ILens lens, bool hevc); }
+    public sealed class TapeTrouble : Exception { public TapeTrouble(string say) : base(say) { } }
+
+    /// Records: one line of pictures and one of sound, compressed once, that go to the last seconds and, when asked for, to a file.
+    public sealed class Deck_ : IDisposable
+    {
+        readonly IStudio studio; readonly object gate = new object(); ILens lens; ICoder coder, voice; Backlog loop; Mixer mixer; readonly List<IEar> ears = new List<IEar>(); IFilm film; long filmFrom = -1, filmTo; string filmFile; TapePlan plan; Thread eye, ear; volatile bool over; readonly Stopwatch watch = Stopwatch.StartNew();
+        public Func<bool> Front = delegate { return true; }; public Func<long, string> Room = delegate { return null; }; /* why there is no more room, given the size of the file */ public Action<string> Ended = delegate { }; /* it had to stop by itself */ public Func<ILens, string> Allow = delegate { return null; }; // why this chip should be left alone
+        public TapePlan Plan { get { return plan; } } public string Coder { get { return coder == null ? null : coder.Name; } } public bool Hardware { get { return coder != null && coder.Hardware; } } public string SoundProblem { get { foreach (IEar e in ears) if (e.Problem != null) return e.Problem; return null; } }
+        public bool Rolling { get { return film != null; } } public int Rolled { get { lock (gate) return filmFrom < 0 ? 0 : (int)((filmTo - filmFrom) / 10000000); } } public bool Resting { get { return resting; } } public long Dropped, Pressed; public double Each { get { return Pressed == 0 ? 0 : spent / (double)Pressed / Stopwatch.Frequency * 1000; } } public int Held { get { Backlog l = loop; return l == null ? 0 : l.Held; } } long spent;
+        public Deck_(IStudio s) { studio = s; }
+        long begin = -1, paused, restFrom, last = -1; volatile bool resting; bool seen;
+        /// Opens everything. Throws TapeTrouble with what to tell the person.
+        public void Open(TapeSetup s, IntPtr window, int process, long freeRam, string scratch)
+        {
+            try
+            {
+                lens = studio.Lens(window); string no = Allow(lens); if (no != null) throw new TapeTrouble(no); plan = TapePlan.Of(s, lens.Wide, lens.High, studio.Hardware(lens, s.Hevc), freeRam); coder = studio.Coder(lens, plan); if (!coder.Hardware && (plan.High > 720 || plan.Fps > 30)) { coder.Dispose(); plan = TapePlan.Of(s, lens.Wide, lens.High, false, freeRam); coder = studio.Coder(lens, plan); } // the chip said yes and then refused
+                loop = new Backlog(s.Replay ? s.Seconds : 4, plan.Memory || !s.Replay ? null : scratch); if (s.Sound > 0) ears.Add(studio.Ear(s.Sound, process)); if (s.Mic) ears.Add(studio.Ear(3, 0)); if (ears.Count > 0) { mixer = new Mixer(ears.Count); voice = studio.Voice(); }
+            }
+            catch { Shut(); throw; }
+        }
+        public void Run()
+        {
+            eye = new Thread(delegate() { string why = null; try { while (!over) { long next = Step(watch.Elapsed.Ticks); if (next > 10000) Thread.Sleep((int)Math.Min(50, next / 10000)); else if (next > 0) Thread.Sleep(0); } } catch (TapeTrouble t) { why = t.Message; } catch (Exception e) { why = Lang.T("A gravação parou: ") + e.Message; } if (why != null) { over = true; string saved = Cut(); Ended(why + (saved == null ? "" : " " + Lang.T("O que já estava gravado foi guardado."))); } }); eye.IsBackground = true; eye.Name = "fita"; eye.Priority = ThreadPriority.AboveNormal; /* it sleeps almost all the time, and a late picture is a jump in the video */ eye.Start();
+            if (mixer != null) { ear = new Thread(delegate() { try { while (!over) { Hear(watch.Elapsed.Ticks); Thread.Sleep(10); } } catch (Exception) { } /* the picture goes on without it */ }); ear.IsBackground = true; ear.Name = "som da fita"; ear.Priority = ThreadPriority.AboveNormal; ear.Start(); }
+        }
+        /// The time of the tape, which stops while the game is not in front.
+        long Time(long raw) { return raw - begin - Interlocked.Read(ref paused); }
+        Action<ILens> once;
+        /// Something to be done with the picture of now, by the thread that has it. False when it did not happen in time.
+        public bool Ask(Action<ILens> a, int wait) { using (ManualResetEvent done = new ManualResetEvent(false)) { bool ok = false; Exception bad = null; Action<ILens> mine = delegate(ILens l) { try { a(l); ok = true; } catch (Exception e) { bad = e; } try { done.Set(); } catch (ObjectDisposedException) { } }; once = mine; bool came = done.WaitOne(wait); Interlocked.CompareExchange(ref once, null, mine); if (bad != null) throw bad; return came && ok; } }
+        /// One turn. Answers how long until the next picture is due.
+        internal long Step(long raw)
+        {
+            if (!Front()) { Action<ILens> held = Interlocked.Exchange(ref once, null); if (held != null && seen) { lens.Look(0); held(lens); } if (!resting) { restFrom = raw; resting = true; } return 1000000; } if (begin < 0) { begin = raw; } if (resting) { if (restFrom < begin) begin = raw; else Interlocked.Add(ref paused, raw - restFrom); resting = false; }
+            long at = Time(raw), n = at * plan.Fps / 10000000; if (n <= last) return (last + 1) * 10000000 / plan.Fps - at + 1; int got = lens.Look(seen ? 0 : 100); if (got < 0 && !seen) { return 100000; } seen = true; Action<ILens> now = Interlocked.Exchange(ref once, null); if (now != null) now(lens); if (last >= 0) Dropped += n - last - 1; last = n;
+            long from = Stopwatch.GetTimestamp(); coder.Press(null, n * 10000000 / plan.Fps, 10000000 / plan.Fps, Give); spent += Stopwatch.GetTimestamp() - from; Pressed++; if (film != null && Pressed % (plan.Fps * 2) == 0) { string full = Room(film.Bytes); if (full != null) { Cut(); Ended(full); } } return 1;
+        }
+        internal void Hear(long raw)
+        {
+            bool off = resting || begin < 0; for (int i = 0; i < ears.Count; i++) { int line = i; ears[i].Drain(delegate(short[] pcm, int count) { if (!off) mixer.Push(line, pcm, count, Time(raw)); }); } if (!off) mixer.Pull(Time(raw), delegate(byte[] pcm, long at, long lasts) { voice.Press(pcm, at, lasts, Give); });
+        }
+        void Give(Packet p) { lock (gate) { if (film != null) ToFilm(p); loop.Add(p); } }
+        void ToFilm(Packet p) { if (filmFrom < 0) { if (p.Sound || !p.Key) return; filmFrom = p.At; } if (p.At < filmFrom) return; film.Write(Moved(p, filmFrom)); filmTo = Math.Max(filmTo, p.At + p.For); }
+        static Packet Moved(Packet p, long by) { Packet q = new Packet(); q.At = p.At - by; q.For = p.For; q.Decode = p.Decode < 0 ? -1 : p.Decode - by; q.Key = p.Key; q.Sound = p.Sound; q.Data = p.Bytes(); return q; }
+        /// Starts a file. What was seen since the last whole picture goes in, so the video begins at once.
+        public void Roll(string file)
+        {
+            lock (gate) { if (film != null) return; Directory.CreateDirectory(Path.GetDirectoryName(file)); filmFrom = -1; filmTo = 0; filmFile = file; film = studio.Film(Half(file), coder.Type, voice == null ? null : voice.Type, true); Action done; foreach (Packet p in loop.Take(0, out done)) ToFilm(p); done(); }
+        }
+        /// A file being written has another name, so that what is left after a power cut is recognized.
+        public static string Half(string file) { return Path.Combine(Path.GetDirectoryName(file), Path.GetFileNameWithoutExtension(file) + Going + Path.GetExtension(file)); }
+        public const string Going = ".gravando";
+        /// Ends the file and answers with its name; null when there was none, or nothing in it.
+        public string Cut()
+        {
+            lock (gate) { if (film == null) return null; IFilm f = film; string file = filmFile; bool any = filmFrom >= 0; film = null; try { if (any) f.Close(); } finally { f.Dispose(); filmFrom = -1; } if (!any) { try { File.Delete(Half(file)); } catch (IOException) { } return null; } return Finish(file); }
+        }
+        static string Finish(string file) { string from = Half(file); try { File.Move(from, file); return file; } catch (IOException) { return File.Exists(from) ? from : null; } catch (UnauthorizedAccessException) { return from; } }
+        /// Saves the last seconds. May take a moment: it reads and writes them all, so never from the thread that records.
+        public string Keep(string file, int seconds)
+        {
+            Action done; List<Packet> l = loop.Take(seconds * 10000000L, out done); try { if (l.Count == 0) return null; long from = l[0].At; Directory.CreateDirectory(Path.GetDirectoryName(file)); using (IFilm f = studio.Film(Half(file), coder.Type, voice == null ? null : voice.Type, false)) { foreach (Packet p in l) f.Write(Moved(p, from)); f.Close(); } return Finish(file); } finally { done(); }
+        }
+        void Shut() { foreach (IEar e in ears) e.Dispose(); ears.Clear(); if (coder != null) coder.Dispose(); if (voice != null) voice.Dispose(); if (lens != null) lens.Dispose(); if (loop != null) loop.Dispose(); coder = voice = null; lens = null; }
+        public void Dispose() { over = true; bool mine = Thread.CurrentThread == eye; if (eye != null && !mine) eye.Join(4000); if (ear != null) ear.Join(2000); Cut(); if (eye == null || mine || !eye.IsAlive) Shut(); }
+    }
+
+    /// Names, room and what a power cut left behind.
+    public static class Reels
+    {
+        public static string Clean(string name) { StringBuilder b = new StringBuilder(); foreach (char c in name ?? "") b.Append(Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? ' ' : c); string s = Regex.Replace(b.ToString(), @"\s+", " ").Trim(' ', '.'); if (s.Length > 60) s = s.Substring(0, 60).Trim(); return s == "" || Regex.IsMatch(s, @"^(con|prn|aux|nul|com\d|lpt\d)$", RegexOptions.IgnoreCase) ? Lang.T("Jogo") : s; }
+        /// "Lua Torta\Lua Torta 2026-12-29 21-05-10.mp4", and never over another one.
+        public static string Name(string home, string game, DateTime now, string kind) { string g = Clean(game), at = Path.Combine(Path.Combine(home, g), g + " " + now.ToString("yyyy-MM-dd HH-mm-ss")); string f = at + kind; for (int i = 2; File.Exists(f) || File.Exists(Deck_.Half(f)); i++) f = at + " (" + i + ")" + kind; return f; }
+        /// Recordings are never erased to make room for others: the recorder stops and says so. floor: what the disk must keep free, because Windows and the game also write.
+        public static string Full(long used, long now, int mostGb, long free, long all) { long floor = Math.Max(4L << 30, all / 33); return free < floor ? Lang.T("O disco está quase cheio, então parei de gravar. Apague algum vídeo na Galeria ou troque a pasta.") : mostGb > 0 && used + now >= (long)mostGb << 30 ? Lang.T("As gravações chegaram ao limite de ") + mostGb + Lang.T(" GB que você escolheu, então parei. Nada foi apagado.") : null; }
+        public static long Used(string home) { long n = 0; foreach (Reel_ r in All(home)) n += r.Bytes; return n; }
+        /// Everything in the folder, the newest first.
+        public static List<Reel_> All(string home)
+        {
+            List<Reel_> l = new List<Reel_>(); try { if (!Directory.Exists(home)) return l; List<string> folders = new List<string> { home }; folders.AddRange(Directory.GetDirectories(home)); foreach (string d in folders) foreach (string f in Directory.GetFiles(d)) { string kind = Path.GetExtension(f).ToLowerInvariant(); if (kind != ".mp4" && kind != ".png") continue; if (Path.GetFileNameWithoutExtension(f).EndsWith(Deck_.Going)) continue; FileInfo i = new FileInfo(f); Reel_ r = new Reel_(); r.File = f; r.Bytes = i.Length; r.When = i.LastWriteTime; r.Photo = kind == ".png"; r.Game = d == home ? "" : Path.GetFileName(d); l.Add(r); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            l.Sort(delegate(Reel_ a, Reel_ b) { return b.When.CompareTo(a.When); }); return l;
+        }
+        /// What was being written when the computer went off. The file is made of parts that stand alone, so almost all of it plays; it gets its name back.
+        public static List<string> Rescue(string home)
+        {
+            List<string> l = new List<string>(); try { if (!Directory.Exists(home)) return l; foreach (string d in Directory.GetDirectories(home)) foreach (string f in Directory.GetFiles(d, "*" + Deck_.Going + ".mp4")) { try { using (File.Open(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } string to = f.Replace(Deck_.Going + ".mp4", ".mp4"); if (File.Exists(to)) continue; if (new FileInfo(f).Length < 65536) continue; File.Move(f, to); l.Add(to); } catch (IOException) { } catch (UnauthorizedAccessException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
+        }
+        /// Is it really one of ours? Only what is inside the folder can be erased from the gallery.
+        public static bool Mine(string home, string file) { try { string h = Path.GetFullPath(home).TrimEnd('\\') + "\\", f = Path.GetFullPath(file), k = Path.GetExtension(f).ToLowerInvariant(); return f.StartsWith(h, StringComparison.OrdinalIgnoreCase) && (k == ".mp4" || k == ".png"); } catch (ArgumentException) { return false; } catch (NotSupportedException) { return false; } catch (PathTooLongException) { return false; } }
+    }
+    public sealed class Reel_ { public string File, Game; public long Bytes; public DateTime When; public bool Photo; }
+
+    /// What recording costs in this game, measured here: the frame rate with and without it. Scenes change, so a small difference is not called a cost.
+    public sealed class TapeCost
+    {
+        readonly List<double> with = new List<double>(), without = new List<double>(); public const int Enough = 90, Most = 900;
+        public void Clear() { with.Clear(); without.Clear(); }
+        public void Add(bool taping, double fps) { if (fps <= 0) return; List<double> l = taping ? with : without; l.Add(fps); if (l.Count > Most) l.RemoveAt(0); }
+        static double At(List<double> l, double part) { List<double> s = new List<double>(l); s.Sort(); return s[(int)((s.Count - 1) * part)]; }
+        /// Percent of frames lost; NaN while there is not enough on both sides.
+        public double Lost { get { return with.Count < Enough || without.Count < Enough ? double.NaN : 100 * (1 - At(with, .5) / At(without, .5)); } }
+        /// How much the frame rate moves by itself, in percent: under this nothing can be said.
+        public double Noise { get { return without.Count < Enough ? double.NaN : Math.Max(3, 100 * (At(without, .75) - At(without, .25)) / 2 / At(without, .5)); } }
+        public string Say()
+        {
+            double lost = Lost, noise = Noise; if (double.IsNaN(lost)) return Lang.T("Ainda medindo: preciso de um minuto e meio de jogo com a gravação e outro sem."); System.Globalization.CultureInfo br = Lang.Culture; string both = At(without, .5).ToString("0", br) + Lang.T(" FPS sem gravar, ") + At(with, .5).ToString("0", br) + Lang.T(" gravando. "); return both + (Math.Abs(lost) < noise ? Lang.T("A diferença é menor que a variação normal do jogo.") : lost > 0 ? Lang.T("Custou cerca de ") + lost.ToString("0", br) + "%." : Lang.T("Não houve perda."));
+        }
+    }
+
+    /// What the window shows about the recorder.
+    public sealed class TapeState { public bool On { get; set; } public bool Rolling { get; set; } public bool Resting { get; set; } public int Seconds { get; set; } public int Held { get; set; } public string Coder { get; set; } public bool Hardware { get; set; } public string Shape { get; set; } public double Each { get; set; } public double Cpu { get; set; } public double Dropped { get; set; } public string Cost { get; set; } public string Problem { get; set; } }
+}

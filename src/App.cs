@@ -20,7 +20,7 @@ namespace BoxBox
 {
     sealed partial class Ui
     {
-        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run"; static readonly string[] Names = { "now", "games", "bench", "memory", "machine", "talk", "tasks", "hud", "day", "alerts", "free", "advice", "controls", "desk", "mind", "loads", "settings" };
+        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run"; static readonly string[] Names = { "now", "games", "bench", "memory", "machine", "talk", "tasks", "hud", "day", "alerts", "free", "advice", "controls", "desk", "mind", "loads", "reels", "settings" };
         static readonly string[][] Presets =
         {
             new string[] { Lang.T("Pôr do sol"), "#FF2E00", "#FF0080", "#5A00FF" }, new string[] { Lang.T("Oceano"), "#0030FF", "#00C8FF", "#00FFB0" },
@@ -85,7 +85,7 @@ namespace BoxBox
             if (link.Version != version) { version = link.Version; config = link.Read(); Corrected(); shownGames = null; Show(); } // changed from the tray menu
             int ask = link.Page; if (ask > 0 && ask <= Link.Pages.Length) { string to = Link.Pages[ask - 1]; bool own = to == "assist" || to == "areas"; if (own || to == "settings") Part(own ? to : "general"); Page(own ? "settings" : to); if (to == "talk") { TalkHome(true); TalkPage_(); } }
             if (Window.WindowState == WindowState.Minimized) return;
-            if (tick-- <= 0) { tick = preview.Interval.TotalMilliseconds > 100 ? 3 : 14; if (Live(page)) ShowStats(link.Stats); else if (page == "hud" && !dragging) { last = link.Stats; Stage(); } else if (page == "desk") last = link.Stats; if (bookTick-- <= 0) { bookTick = 5; Read(); } }
+            if (tick-- <= 0) { tick = preview.Interval.TotalMilliseconds > 100 ? 3 : 14; if (Live(page)) ShowStats(link.Stats); else if (page == "hud" && !dragging) { last = link.Stats; Stage(); } else if (page == "desk") last = link.Stats; else if (page == "reels") { last = link.Stats; ReelState(); if (++reelTicks % 5 == 0) ReadReels(); } if (bookTick-- <= 0) { bookTick = 5; Read(); } }
             string problem = link.Error; Say("NoticeText", problem ?? ""); Say("MatchNote", config.Match && last != null && last.Lamps != null ? last.Lamps : Lang.T("Aparelhos com luz da Logitech e os que aceitam a luz dinâmica do Windows seguem a cor deste teclado. Nada é gravado neles.")); bool plain = link.KeyboardType == 0 && problem != null; if (plain != plainBoard) { plainBoard = plain; Tabs_(); Page(page); } Get<Border>("Notice").Visibility = If(problem != null && !plain); if (plain) foreach (string n in new string[] { "BoardCard", "BatteryHead", "BatteryCard" }) Get<FrameworkElement>(n).Visibility = Visibility.Collapsed; if (problem != null && !plain && problem != noticed) Glide.Come(Get<Border>("Notice"), 0, 26, 0, 320); noticed = problem; if (page != "desk") return; Rgb[] shown = link.ReadColors(); Glow_(shown[2]);
             for (int z = 0; z < 3; z++) { glow[z].Color = ToColor(shown[z]); rim[z].Color = ToColor(Rgb.Mix(new Rgb(.043, .047, .055), shown[z], .42)); }
         }
@@ -178,7 +178,7 @@ namespace BoxBox
             box.SelectionChanged += delegate { ListBoxItem i = box.SelectedItem as ListBoxItem; if (!loading && i != null) { set(int.Parse((string)i.Tag)); Changed(true); } };
         }
         static Visibility If(bool v) { return v ? Visibility.Visible : Visibility.Collapsed; }
-        static bool Live(string p) { return p != "settings" && p != "hud" && p != "free" && p != "loads" && p != "advice" && p != "controls" && p != "desk"; }
+        static bool Live(string p) { return p != "settings" && p != "hud" && p != "free" && p != "loads" && p != "reels" && p != "advice" && p != "controls" && p != "desk"; }
         FrameworkElement Named(string p) { return Get<FrameworkElement>(char.ToUpperInvariant(p[0]) + p.Substring(1) + "Page"); }
         static bool Moves { get { return Glide.On; } }
         string noticed;
@@ -187,7 +187,7 @@ namespace BoxBox
         void Page(string to)
         {
             to = Known(to); string left = page; bool moved = page != to; page = to; string tab = TabOf(to); stayed[tab] = to; loading = true; foreach (ListBoxItem i in Nav.Items) i.IsSelected = (string)i.Tag == tab; loading = false; Sub_(tab); if (moved) { dayReply = dayAsked = null; shownTalk = null; mindNote = null; mindEdit = null; if (to == "talk") TalkHome(false); }
-            foreach (string p in Names) Named(p).Visibility = If(p == to); link.Watching = Live(to) && to != "day" && to != "tasks" && to != "mind" || to == "hud"; tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved); Live(Window.IsActive); told = -1; if (moved && to == "talk" && Window.IsActive) Window.Dispatcher.BeginInvoke(new Action(delegate { Get<TextBox>("Ask").Focus(); }), System.Windows.Threading.DispatcherPriority.Input);
+            foreach (string p in Names) Named(p).Visibility = If(p == to); link.Watching = Live(to) && to != "day" && to != "tasks" && to != "mind" || to == "hud" || to == "reels"; tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved); Live(Window.IsActive); told = -1; if (moved && to == "talk" && Window.IsActive) Window.Dispatcher.BeginInvoke(new Action(delegate { Get<TextBox>("Ask").Focus(); }), System.Windows.Threading.DispatcherPriority.Input);
             if (!moved || !Moves) return;
             Glide.Enter(Named(to), Side_(left, to)); if (TabOf(left) == tab) return; ListBoxItem chosen = Nav.SelectedItem as ListBoxItem; StackPanel inside = chosen == null ? null : chosen.Content as StackPanel; if (inside != null) Glide.Pop((FrameworkElement)inside.Children[0], .7); int n = 0; foreach (ListBoxItem i in Sub.Items) Glide.Come(i, 0, -8, n++ * 28, 260);
         }
@@ -351,7 +351,7 @@ namespace BoxBox
         }
 
         // ---- memory
-        void ShowBook() { if (page == "now") { Best(); Scenery(false); } else if (page == "alerts") { Compare_(); Alerts_(); } else if (page == "free") Gifts_(); else if (page == "loads") Loads_(); else if (page == "advice") Advice_(); else if (page == "controls") Controls_(); else if (page == "desk") Desk_(); else if (page == "games") ShowGames(); else if (page == "memory") Memory(); else if (page == "bench") ShowTests(); else if (page == "talk" || page == "day" || page == "tasks" || page == "mind") TalkTick(); else if (page == "settings") ShowParts(); }
+        void ShowBook() { if (page == "now") { Best(); Scenery(false); } else if (page == "alerts") { Compare_(); Alerts_(); } else if (page == "free") Gifts_(); else if (page == "loads") Loads_(); else if (page == "reels") Reels_(); else if (page == "advice") Advice_(); else if (page == "controls") Controls_(); else if (page == "desk") Desk_(); else if (page == "games") ShowGames(); else if (page == "memory") Memory(); else if (page == "bench") ShowTests(); else if (page == "talk" || page == "day" || page == "tasks" || page == "mind") TalkTick(); else if (page == "settings") ShowParts(); }
         void Memory()
         {
             if (checks == null) LookAround(); Checks(); if (eaters == null) Weigh(); else Eaters(); if (drives == null) ReadDrivers(); else Drives(); if (shownMemory != null) return; shownMemory = "x"; List<Failure> month = book.Failures.FindAll(delegate(Failure f) { return (Today - f.When).TotalDays <= 30; }); int down = month.FindAll(delegate(Failure f) { return f.Kind == "blue" || f.Kind == "black"; }).Count, driver = month.FindAll(delegate(Failure f) { return f.Kind == "driver"; }).Count, disk = month.FindAll(delegate(Failure f) { return f.Kind == "disk"; }).Count, games = month.FindAll(delegate(Failure f) { return f.Kind == "game"; }).Count;

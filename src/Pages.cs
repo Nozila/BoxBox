@@ -83,9 +83,9 @@ namespace BoxBox
         DriverNews news; bool asking;
         void DriverText()
         {
-            DateTime since; string mine = example ? "621.47" : Changes.Driver(out since); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null && !noNvidia); Elsewhere(); if (mine == null) return; Say("DriverTitle", Lang.T("Driver da NVIDIA ") + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
-            Say("DriverText", asking ? Lang.T("Perguntando para a NVIDIA.") : news == null ? Lang.T("Procuro no site da NVIDIA só quando você pede, sem mandar nada seu.") : news.Problem != null ? news.Problem : newer ? Lang.T("Saiu o ") + news.Version + (news.Date == null ? "" : Lang.T(", de ") + news.Date) + (news.Size == null ? "" : ", " + news.Size) + ". " + (falls > 0 ? Lang.T("Vale testar, já que a placa caiu nos últimos dias.") : Lang.T("Se está tudo bem, não precisa ter pressa.")) : Lang.T("É o mais novo para esta placa.") + (falls > 0 ? Lang.T(" Mesmo assim a placa caiu nos últimos dias, então a causa pode ser outra.") : ""));
-            Button b = Get<Button>("DriverGo"); b.IsEnabled = !asking; b.Content = newer && news.Page != null ? Lang.T("Abrir na NVIDIA") : Lang.T("Procurar atualização");
+            DateTime since = DateTime.MinValue; string mine = example ? "621.47" : Changes.Driver(out since); if (example && news == null) news = SampleNews(); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null && !noNvidia); Elsewhere(); if (mine == null) return; Say("DriverTitle", Lang.T("Driver da NVIDIA ") + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
+            Say("DriverText", asking ? Lang.T("Perguntando para a NVIDIA.") : news == null ? Lang.T("Procuro no site da NVIDIA só quando você pede, sem mandar nada seu.") : news.Problem != null ? news.Problem : newer ? Lang.T("Saiu o ") + news.Version + (news.Date == null ? "" : Lang.T(", de ") + news.Date) + (news.Size == null ? "" : ", " + news.Size) + "." : Lang.T("É o mais novo para esta placa.") + (falls > 0 ? Lang.T(" Mesmo assim a placa caiu nos últimos dias, então a causa pode ser outra.") : ""));
+            DriverCase_(newer && !asking ? Case_(mine, since) : null); Button b = Get<Button>("DriverGo"); b.IsEnabled = !asking; b.Content = newer && news.Page != null ? Lang.T("Abrir na NVIDIA") : Lang.T("Procurar atualização");
         }
         void DriverClick()
         {
@@ -94,11 +94,11 @@ namespace BoxBox
 
         void WirePages()
         {
-            OnList("TestSeconds", delegate(int v) { config.TestSeconds = v; }); Get<Button>("Record").Click += delegate { link.Command = 5; tick = 2; }; Get<Button>("Film").Click += delegate { link.Command = BoxBox.Clip.Toggle; tick = 2; }; Get<FrameworkElement>("FilmArea").Visibility = BoxBox.Clip.Here || example ? Visibility.Visible : Visibility.Collapsed; Get<Button>("DriverGo").Click += delegate { DriverClick(); }; Get<Button>("TestUnlockGo").Click += delegate { Unlock(); };
+            OnList("TestSeconds", delegate(int v) { config.TestSeconds = v; }); Get<Button>("Record").Click += delegate { link.Command = 5; tick = 2; }; Get<Button>("Film").Click += delegate { link.Command = BoxBox.Clip.Toggle; tick = 2; }; Get<FrameworkElement>("FilmArea").Visibility = BoxBox.Clip.Here || config.Tape.Own || example ? Visibility.Visible : Visibility.Collapsed; Get<Button>("DriverGo").Click += delegate { DriverClick(); }; Get<Button>("TestUnlockGo").Click += delegate { Unlock(); };
             ListBox versus = Get<ListBox>("VersusList"); versus.SelectionChanged += delegate { ListBoxItem i = versus.SelectedItem as ListBoxItem; if (loading || i == null) return; other = i.Tag as Test; Window.Dispatcher.BeginInvoke(new Action(delegate { FillTests(); TestDetail(); })); };
             ListBox tests = Get<ListBox>("TestList"); tests.SelectionChanged += delegate { ListBoxItem i = tests.SelectedItem as ListBoxItem; if (loading || i == null) return; chosen = (Test)i.Tag; if (other == chosen || other != null && other.Key != chosen.Key) other = null; FillTests(); TestDetail(); Get<ScrollViewer>("TestScroll").ScrollToTop(); };
             Get<Button>("DropTest").Click += delegate { if (chosen == null || chosen.File == null) return; if (sure != chosen.File) { sure = chosen.File; Get<Button>("DropTest").Content = Lang.T("Apagar mesmo?"); return; } try { File.Delete(chosen.File); book.Tests.Remove(chosen); } catch (IOException) { } catch (UnauthorizedAccessException) { } chosen = null; shownTests = null; ShowTests(); };
-            WirePlan(); WireDials(); WireFits(); WireControls(); WireDesk(); WireHud(); WireAssist(); WireLinks(); WireBlanks(); WireElsewhere(); WireLegend(); Get<Button>("FreeAgain").Click += delegate { Seek(true); shownGifts = null; Gifts_(); };
+            WirePlan(); WireDials(); WireFits(); WireControls(); WireReels(); WireLook(); WireDesk(); WireHud(); WireAssist(); WireLinks(); WireBlanks(); WireElsewhere(); WireLegend(); Get<Button>("FreeAgain").Click += delegate { Seek(true); shownGifts = null; Gifts_(); };
         }
 
         /// A recording that never happened, only for the pictures and the tests.

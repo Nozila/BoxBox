@@ -21,6 +21,8 @@ A lista fica em `Machine.Tested`, em `src/Engine.cs`, e compara fabricante e mod
 | Temperatura do processador | Zona térmica do Windows, conferida com o firmware | Só aparece depois que a zona é vista mudando, porque muitas placas-mãe deixam um número fixo. Se nenhuma mudar, fica sem número |
 | Termostato | A temperatura acima | Desligado, porque a zona do Windows pode não ser a do processador. O clock máximo já é lido de cada processador |
 | Ventoinhas, energia, bateria e teclado | Biblioteca InsydeDCHU do fabricante | Só G5 MF |
+| Gravador próprio, repetição e foto | Cópia da tela (Desktop Duplication) e Media Foundation do Windows | Falta conferir com jogo de verdade em qualquer placa. Tela girada ou em HDR ainda não grava |
+| Cor, HDR, taxa e escala por jogo | Funções de tela do Windows | Falta conferir. Com HDR ligado, cor e brilho ficam como estão |
 | Ações repetidas em jogo | Teclado e mouse do Windows | Só offline, com acordo da pessoa, e recusadas onde há anti-cheat |
 | Agente | A descrição de tela que os programas dão ao Windows (UI Automation) | Deve funcionar em qualquer computador. Programas que não se descrevem precisam da imagem da janela, que é uma escolha da pessoa |
 

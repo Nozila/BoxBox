@@ -66,12 +66,12 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
 - **Conclusão em palavras.** Processador, placa ou limite de FPS: ele diz qual é, com os números que mediu. Sem dados suficientes, diz o que falta medir.
 - **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
-- **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Quem grava é o gravador do próprio Windows, com a placa de vídeo.
+- **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, som só do jogo e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
 - **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. A prévia repete a sua última partida medida, segundo a segundo. É uma janela por cima: nada é colocado dentro do jogo.
 - **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, muda um jogo da Steam de disco e, com o SteamCMD da Valve, atualiza sem abrir a loja.
 - **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
 - **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
-- **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda 13 ajustes do driver da NVIDIA.
+- **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda os ajustes do driver da NVIDIA, e a cor, a taxa e a escala da tela em cada jogo, com volta ao original ao sair.
 
 ### Controla o computador em um lugar só
 
@@ -83,7 +83,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Placa NVIDIA.** Clock, memória, limite de energia e undervolt, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
 - **Teste do processador.** Um minuto de carga máxima, sem jogo aberto, para ver quanto clock a refrigeração aguenta.
 - **Menu rápido.** Com o botão direito no ícone perto do relógio, você troca energia, ventoinhas e overlay. Cada opção diz em uma linha o que faz.
-- **No jogo.** Foto, gravação e os últimos momentos por atalho, com o gravador do Windows, e a tecla Windows travada enquanto você joga.
+- **No jogo.** Foto, gravação e os últimos momentos por atalho, com o gravador do Windows ou o do Box Box, e a tecla Windows travada enquanto você joga.
 
 ### Aconselha, e nunca mexe sozinho
 

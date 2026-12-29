@@ -45,7 +45,7 @@ namespace BoxBox
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk", "loads" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk", "loads", "reels" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -144,7 +144,7 @@ namespace BoxBox
         /// Gives back to Windows the memory that is not being used.
         internal static void Rest() { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); SetProcessWorkingSetSize(new IntPtr(-1), new IntPtr(-1), new IntPtr(-1)); }
 
-        readonly Lamps lamps = new Lamps(); readonly Mice mice = new Mice(new MiceBoard("BoxBox", true));
+        readonly Lamps lamps = new Lamps(); readonly Booth booth; readonly Glim glim = new Glim(); Easel_ easel; readonly Mice mice = new Mice(new MiceBoard("BoxBox", true));
         public Host(string path, bool open, EventWaitHandle show, EventWaitHandle leave)
         {
             file = path; config = Config.Load(file); ui = SynchronizationContext.Current;
@@ -155,6 +155,7 @@ namespace BoxBox
             tuner = new Tuner(gpu); tuner.Finished = delegate(Tuner.Result r) { ui.Post(delegate { note = r.Ok ? null : r.Text; if (r.Curve != null) { config = link.Read(); if (r.Bad > 0) config.CurveFailed(r.Curve); else if (r.Ok) { config.GpuCurveOk = r.Curve; config.GpuTune = true; config.GpuBefore = r.Before; config.GpuAfter = r.After; note = r.Text; } Mine(); return; } if (r.Bad > 0) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); if (!r.Ok) Mine(); } if (r.Ok) { config = link.Read(); if (r.Bad > 0) config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); config.GpuClean = 0; config.GpuOffset = r.Offset; config.GpuBefore = r.Before; config.GpuAfter = r.After; config.GpuTune = true; Mine(); } }, null); };
             monitor = new Monitor(lights, gpu, new PowerPlan(Path.Combine(Path.GetDirectoryName(file), "processador-original.json")), config, Path.Combine(Path.GetDirectoryName(file), "partidas.json")); link.Watching = false; monitor.Report = delegate(Stats s) { link.Stats = s; };
             bench = new Bench(ring, Path.Combine(Path.GetDirectoryName(file), "testes")); monitor.Testing = bench.Tick; monitor.Playing = delegate(bool on) { ui.Post(delegate { playing = on; Keys_(); Extras_(config.Working()); }, null); engine.Gentle = on && config.GameMode && config.Calm; };
+            easel = new Easel_(new Screens_(), Path.Combine(Path.GetDirectoryName(file), "tela-antes.json")); if (easel.Recover()) note = Lang.T("A tela tinha ficado com os ajustes de um jogo. Voltei ao que era antes."); booth = new Booth(new Studio(), Path.Combine(Path.GetTempPath(), "BoxBox-fita"), delegate(string say) { ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(say); }, null); }); booth.Front = monitor.InFront; booth.Falls = delegate { return Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); }; string reels = config.Tape.Home; ThreadPool.QueueUserWorkItem(delegate { List<string> back = Reels.Rescue(reels); if (back.Count > 0) ui.Post(delegate { if (!quitting) Tell(Lang.T("Recuperei a gravação que estava aberta quando o computador desligou: ") + Path.GetFileName(back[0]) + "."); }, null); });
             monitor.Tuning = delegate { return tuner.Active; }; monitor.Extra = delegate(Stats s) { s.Tuning = tuner.Active; s.TunePercent = tuner.Percent; s.TuneText = tuner.Text; s.Lamps = lamps.Story; s.MouseLeft = mice.Left; if (s.Problem == null) s.Problem = note; };
             monitor.Met = delegate(string key, string name) { tuner.Cancel(); ui.Post(delegate { config = link.Read(); if (config.Remember(key, name)) Mine(); }, null); };
             monitor.Learned = delegate(string exe) { ui.Post(delegate { config = link.Read(); if (!config.Games.Contains(exe)) { config.Games.Add(exe); Mine(); } }, null); };
@@ -170,7 +171,7 @@ namespace BoxBox
             tray.MouseUp += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Right) quick.Pop(Cursor.Position); }; tray.Visible = true;
 
             pulse.Interval = 120000; pulse.Tick += delegate { Muse(); }; pulse.Start();
-            strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % (Hud.Own + 1); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = config.Overlay; config.Overlay = was > 0 ? 0 : hidden; if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; overlay.Placed = delegate(int x, int y) { config = link.Read(); config.Hud.X = x; config.Hud.Y = y; Mine(); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; Reach.One.Game = monitor.GameId; strip.Tick(c, s); string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s = s.Aside(news); } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
+            strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % (Hud.Own + 1); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = config.Overlay; config.Overlay = was > 0 ? 0 : hidden; if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; overlay.Placed = delegate(int x, int y) { config = link.Read(); config.Hud.X = x; config.Hud.Y = y; Mine(); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; Reach.One.Game = monitor.GameId; strip.Tick(c, s); s.Tape = booth.Look(s.Fps, s.Name ?? s.Game); TapeState reel = s.Tape; if (reel != null || glim.Shown) ui.Post(delegate { if (!quitting) glim.Tick(reel, config.Tape.Corner, monitor.InFront()); }, null); GameProfile own = s.Game == null ? null : config.Game(s.Key); easel.Tick(own == null || !config.Has("games") ? null : own.Look, Screens_.Front(), s.Game != null && monitor.InFront()); if (s.Problem == null && easel.Problem != null) s.Problem = easel.Problem; string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s = s.Aside(news); } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
             monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell(Lang.T("A placa ficou ") + (minutes == 1 ? Lang.T("1 minuto") : minutes + Lang.T(" minutos")) + Lang.T(" na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico.")); }, null); };
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
             // Startup touches a lot of memory that is never used again; hand it back once.
@@ -182,7 +183,7 @@ namespace BoxBox
                 if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) { shut = false; engine.Locked(false); }
             };
             Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
-            Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); Save(); mice.Rest(); monitor.ForgetInterruption(); };
+            Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); easel.Back(); Save(); mice.Rest(); monitor.ForgetInterruption(); };
             Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = 600000; rounds.Tick += delegate { Rounds(); }; rounds.Start(); Rounds(); if (open) Open();
         }
         void On(WaitHandle h, Action a) { ThreadPool.RegisterWaitForSingleObject(h, delegate { ui.Post(delegate { if (!quitting) a(); }, null); }, null, -1, false); }
@@ -197,12 +198,12 @@ namespace BoxBox
         void Extras_(Config c)
         {
             List<KeyValuePair<int, Action>> l = new List<KeyValuePair<int, Action>>(); foreach (Preset x in config.Presets) { Preset p = x; l.Add(new KeyValuePair<int, Action>(p.Key, delegate { config = link.Read(); Preset q = Preset.Find(config, p.Name); if (q == null) return; q.Use(config); Mine(); Over(Lang.T("Perfil em uso: ") + q.Name, DateTime.Now); if (!monitor.InGame) Tell(Lang.T("Perfil em uso: ") + q.Name + "."); })); } if (config.Has("agent") || config.Has("day")) foreach (Combo x in config.Combos) { string t = x.Text; l.Add(new KeyValuePair<int, Action>(x.Key, delegate { Spoken_(t); })); }
-            if (playing && Clip.Here) { Hud h = config.Hud; l.Add(new KeyValuePair<int, Action>(h.KeyFilm, delegate { Film_(Clip.Toggle); })); l.Add(new KeyValuePair<int, Action>(h.KeyLast, delegate { Film_(Clip.Last); })); l.Add(new KeyValuePair<int, Action>(h.KeyPhoto, delegate { Film_(Clip.Photo); })); }
+            booth.Apply(c.Tape, playing ? monitor.GameId : 0, latest == null ? null : latest.Name ?? latest.Game); if (playing && (Clip.Here || c.Tape.Own)) { Hud h = config.Hud; l.Add(new KeyValuePair<int, Action>(h.KeyFilm, delegate { Film_(Clip.Toggle); })); l.Add(new KeyValuePair<int, Action>(h.KeyLast, delegate { Film_(Clip.Last); })); l.Add(new KeyValuePair<int, Action>(h.KeyPhoto, delegate { Film_(Clip.Photo); })); }
             if (config.Dictate != 0) l.Add(new KeyValuePair<int, Action>(config.Dictate, Dictation)); string taken = chords.Listen(l); if (taken != null) note = Lang.T("Outro programa já usa ") + taken + Lang.T(". Escolha outro atalho em Computador, Controles."); winlock.Game = delegate { return monitor.GameId; }; winlock.Set(playing && c.WinLock); Tone(c);
         }
         /// Not over a game: typing by itself there is what the protections against cheating look for.
         void Dictation() { if (Dictate.Halt()) return; if (monitor.InGame) { Over(Lang.T("O ditado não funciona com jogo aberto."), DateTime.Now); return; } if (!Parcel.Ear) { Tell(Lang.T("Baixe a voz em Ajustes, Voz e IA para ditar.")); return; } using (Launch("--dictate")) { } }
-        void Tone(Config c) { int h = DateTime.Now.Hour, to = c.WarmNight && h >= 6 && h < 19 ? 0 : c.Warmth; if (to == warm) return; warm = to; Switches.Warm(to == 0 ? 6500 : to == 1 ? 4600 : 3400); }
+        void Tone(Config c) { int h = DateTime.Now.Hour, to = c.WarmNight && h >= 6 && h < 19 ? 0 : c.Warmth; if (to == warm) return; warm = to; int k = to == 0 ? 6500 : to == 1 ? 4600 : 3400; if (!easel.Under(Switches.Ramp(k))) Switches.Warm(k); }
         /// A sentence that came from a key: the same path of the conversation, and the answer as a notice.
         void Spoken_(string text)
         {
@@ -213,7 +214,7 @@ namespace BoxBox
         {
             if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); Renew_(); if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
             {
-                try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; DriverNews n = DriverNews.Ask(DriverNews.Chip()); if (n.Problem != null) return; File.WriteAllText(stamp, n.Version); if (n.Version != seen && DriverNews.Newer(n.Version, mine)) ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + Lang.T(". Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; string chip = DriverNews.Chip(); DriverNews n = DriverNews.Ask(chip); if (n.Problem != null) return; DriverCase why = n.Version == seen ? null : DriverCase.Of(mine, since, n, Path.GetDirectoryName(file), chip, DateTime.Now); bool worth = why != null && why.Worth; File.WriteAllText(stamp, worth ? n.Version : seen); if (worth) /* a version with nothing for this person is not news */ ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + ". " + why.Text + Lang.T(" Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             });
         }
         volatile bool renewing; bool renewTold;
@@ -349,7 +350,7 @@ namespace BoxBox
         /// The video of the game, made by the recorder of Windows. The answer shows where the user is looking: over the game, or by the clock.
         void Film_(int what)
         {
-            Stats s = latest; if (s == null || s.Game == null) { Tell(Lang.T("Abra um jogo primeiro. A gravação é do jogo que está rodando.")); return; } string name = s.Name ?? s.Game; ThreadPool.QueueUserWorkItem(delegate { string say = Clip.Do(what, name, monitor.InFront, Clip.Folder, 20000); ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(say); }, null); });
+            Stats s = latest; if (s == null || s.Game == null) { Tell(Lang.T("Abra um jogo primeiro. A gravação é do jogo que está rodando.")); return; } string name = s.Name ?? s.Game; if (config.Tape.Own) { booth.Do(what); return; } ThreadPool.QueueUserWorkItem(delegate { string say = Clip.Do(what, name, monitor.InFront, Clip.Folder, 20000); ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(say); }, null); });
         }
         void Tell(string s) { tray.ShowBalloonTip(4000, "Box Box", s, ToolTipIcon.None); }
         void Open() { Open(null); }
@@ -369,7 +370,7 @@ namespace BoxBox
         }
         void Quit()
         {
-            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); quick.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
         }
     }
 

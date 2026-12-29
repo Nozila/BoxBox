@@ -20,7 +20,7 @@ namespace BoxBox
         static string[] P(string page, string name, string area) { return new string[] { page, name, area }; }
         public static readonly Tab[] Tabs = {
             new Tab("agent", Lang.T("Agente"), "\uE99A", P("talk", Lang.T("Conversa"), "agent"), P("tasks", Lang.T("Tarefas"), "agent"), P("mind", Lang.T("Memórias"), "agent")),
-            new Tab("games", Lang.T("Jogos"), "\uE7FC", P("now", Lang.T("Ao vivo"), "games"), P("alerts", Lang.T("Avisos"), "games"), P("games", Lang.T("Biblioteca"), "games"), P("loads", "Downloads", "games"), P("free", Lang.T("Grátis"), "games"), P("bench", "Benchmark", "games"), P("hud", "Overlay", "games")),
+            new Tab("games", Lang.T("Jogos"), "\uE7FC", P("now", Lang.T("Ao vivo"), "games"), P("alerts", Lang.T("Avisos"), "games"), P("games", Lang.T("Biblioteca"), "games"), P("loads", "Downloads", "games"), P("free", Lang.T("Grátis"), "games"), P("bench", "Benchmark", "games"), P("reels", Lang.T("Galeria"), "games"), P("hud", "Overlay", "games")),
             new Tab("pc", Lang.T("Computador"), "\uE7F8", P("now", Lang.T("Ao vivo"), "pc"), P("alerts", Lang.T("Avisos"), "pc"), P("machine", Lang.T("Desempenho"), "pc"), P("controls", Lang.T("Controles"), "pc"), P("desk", Lang.T("Sua mesa"), "pc"), P("advice", Lang.T("Conselhos"), "pc"), P("memory", Lang.T("Diagnóstico"), "pc")),
             new Tab("day", Lang.T("Dia a dia"), "\uE787", P("day", Lang.T("Dia a dia"), "day")) };
         /// The pages of a tab that exist with these areas. The desk belongs to the computer, and also to the light of the keyboard when there is one. The live one goes with the games and only shows under the computer without them.
