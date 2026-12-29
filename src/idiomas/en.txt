@@ -7339,3 +7339,10 @@ Conte e ele lembra	Tell it and it remembers
 O atalho, o que ele faz por você e quem pensa por ele.	The shortcut, what it does for you and who thinks for it.
 O que ele pode guardar	What it may keep
 O que ele aprendeu a fazer	What it learned to do
+ setores ligado	 sectors on
+ setores ligados	 sectors on
+Pelo menos um setor fica ligado.	At least one sector stays on.
+Desligado. Fora do menu: 	Off. Out of the menu: 
+Não encontrei esse teclado neste computador.	I did not find that keyboard on this computer.
+Passar para outra pessoa o que você ensinou, ou usar o que ela ensinou.	Give somebody what you taught, or use what they taught.
+Nada sai antes de você confirmar.	Nothing leaves before you confirm.
