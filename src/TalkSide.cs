@@ -40,7 +40,7 @@ namespace BoxBox
         bool? homely; // the start screen is up: the same field serves both, and only changes place and size
         void Homely(bool on)
         {
-            if (homely == on) return; homely = on; Get<Border>("TalkPlate").Visibility = Get<DockPanel>("TalkHead").Visibility = If(!on); Get<StackPanel>("Hello").Visibility = If(on); StackPanel box = Get<StackPanel>("TalkBox"); DockPanel.SetDock(box, on ? Dock.Top : Dock.Bottom); box.Margin = on ? new Thickness(24, 0, 24, 0) : new Thickness(18, 8, 18, 18); Get<TextBox>("Ask").MinHeight = on ? 84 : 40; Get<TextBox>("Ask").FontSize = Get<TextBlock>("AskHint").FontSize = on ? 17 : 15.5; Get<StackPanel>("TalkLines").Margin = on ? new Thickness(32, 30, 32, 8) : new Thickness(24, 8, 24, 8);
+            if (homely == on) return; homely = on; Get<Border>("TalkPlate").Visibility = Get<DockPanel>("TalkHead").Visibility = If(!on); Get<DockPanel>("Hello").Visibility = If(on); StackPanel box = Get<StackPanel>("TalkBox"); DockPanel.SetDock(box, on ? Dock.Top : Dock.Bottom); box.Margin = on ? new Thickness(24, 0, 24, 0) : new Thickness(18, 8, 18, 18); Get<TextBox>("Ask").MinHeight = on ? 84 : 40; Get<TextBox>("Ask").FontSize = Get<TextBlock>("AskHint").FontSize = on ? 17 : 15.5; Get<StackPanel>("TalkLines").Margin = on ? new Thickness(32, 30, 32, 8) : new Thickness(24, 8, 24, 8);
         }
         // ---- what is being heard, while it is being said
         DateTime heardAt = DateTime.MinValue; string heardWas = "", hintWas;

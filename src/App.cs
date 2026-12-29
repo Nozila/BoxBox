@@ -131,7 +131,7 @@ namespace BoxBox
                 double h, sat, v; Rgb.TryHex(s.Colors[selected], out c); c.ToHsv(out h, out sat, out v);
                 if (sat > 0) Get<Slider>("Hue").Value = h * 360; Get<Slider>("Sat").Value = sat * 100; Get<TextBox>("Hex").Text = s.Colors[selected]; TintSat();
             }
-            Say("About", "Box Box " + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + Lang.T(". Código aberto, sem conta e sem anúncio."));
+            Say("About", "Box Box " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3) + Lang.T(". Código aberto, sem conta e sem anúncio."));
             Pick("TestSeconds", config.TestSeconds); Pick("Idle", config.IdleMinutes); Pick("Fps", config.Fps); Pick("Level", config.Level); loading = false; ShowHud(); ShowParts();
         }
         /// The colors and the body of the assistant, chosen by looking at them.
@@ -219,7 +219,7 @@ namespace BoxBox
         }
         void Theme()
         {
-            Skin k = Palette.Get(config.Palette).For(dark); Wear(Window.Resources, k, dark); worn = config.Palette + config.Shape; if (!example) Window.Icon = BitmapFrame.Create(new MemoryStream(Icons.Pack(config.Shape, config.Palette, 16, 20, 24, 32, 48)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad); foreach (string n in new string[] { "Face", "Badge" }) Get<Face>(n).Dress(Form.Get(config.Shape), k);
+            Skin k = Palette.Get(config.Palette).For(dark); Wear(Window.Resources, k, dark); worn = config.Palette + config.Shape; if (!example) Window.Icon = BitmapFrame.Create(new MemoryStream(Icons.Pack(config.Shape, config.Palette, 16, 20, 24, 32, 48)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad); foreach (string n in new string[] { "Face", "Badge", "HelloFace" }) Get<Face>(n).Dress(Form.Get(config.Shape), k);
             IntPtr w = new WindowInteropHelper(Window).Handle; if (w != IntPtr.Zero) Corners(w); Get<Trace>("FrameTrace").InvalidateVisual(); Get<HeatRing>("Ring").InvalidateVisual(); Get<Thermal>("HeatScale").InvalidateVisual(); Backdrop();
         }
         string picture, worn; double words;
@@ -248,7 +248,7 @@ namespace BoxBox
         }
         /// The mark only turns while the window is in use, and the buttons go grey behind other windows, like every window does.
         void Awake(bool on) { Get<StackPanel>("Lights").Tag = on ? null : "away"; Live(on); if (on) mind.Nudge(DateTime.Now); }
-        void Live(bool on) { Get<Face>("Face").Awake = on && Moves && page == "now"; Get<Face>("Badge").Awake = on && Moves && page != "now"; }
+        void Live(bool on) { Get<Face>("Face").Awake = on && Moves && page == "now"; Get<Face>("Badge").Awake = on && Moves && page != "now"; Get<Face>("HelloFace").Awake = on && Moves && page == "talk"; }
         /// Removes the Windows title bar but keeps what people expect of it: dragging, double click, snapping, resizing.
         void Frame()
         {
@@ -303,11 +303,11 @@ namespace BoxBox
         /// While somebody is talking to it, the face shows the conversation and not the machine.
         void VoiceFace()
         {
-            if (pulse == null) return; int state = Hearing ? pulse.State : Pulse.Off; Mood m = state == Pulse.Thinking ? Mood.Thinking : state == Pulse.Speaking ? Mood.Happy : state == Pulse.Listening && pulse.Open ? Mood.Listening : voiced; Get<Face>("Badge").Mood = m; if (told < 0) Get<Face>("Face").Mood = m;
+            if (pulse == null) return; int state = Hearing ? pulse.State : Pulse.Off; Mood m = state == Pulse.Thinking ? Mood.Thinking : state == Pulse.Speaking ? Mood.Happy : state == Pulse.Listening && pulse.Open ? Mood.Listening : voiced; Get<Face>("Badge").Mood = m; Get<Face>("HelloFace").Mood = m == voiced && !example && Reach.Busy ? Mood.Thinking : m; if (told < 0) Get<Face>("Face").Mood = m;
         }
         void ShowStats(Stats s)
         {
-            string was = last.Key; last = s; Face face = Get<Face>("Face"), badge = Get<Face>("Badge"); Judge(); Mood feel = mind.Feel(s, book.Failures, example ? new DateTime(2026, 12, 25, 23, 0, 0) : DateTime.Now); badge.Mood = feel; if (told < 0) face.Mood = feel; voiced = feel; face.Fan = badge.Fan = Math.Max(s.FanCpu, s.FanGpu); if (was != s.Key && page == "now") Scenery(true); bool playing = s.Game != null;
+            string was = last.Key; last = s; Face face = Get<Face>("Face"), badge = Get<Face>("Badge"); Judge(); Mood feel = mind.Feel(s, book.Failures, example ? new DateTime(2026, 12, 25, 23, 0, 0) : DateTime.Now); badge.Mood = feel; Get<Face>("HelloFace").Mood = feel; if (told < 0) face.Mood = feel; voiced = feel; face.Fan = badge.Fan = Math.Max(s.FanCpu, s.FanGpu); if (was != s.Key && page == "now") Scenery(true); bool playing = s.Game != null;
             Say("StatusTime", s.Tuning ? s.TunePercent + "%" : playing ? Long(s.Played) : ""); Get<TextBlock>("StatusTime").Visibility = If(playing || s.Tuning); Say("StatusTitle", s.Tuning ? Lang.T("Testando a placa") : playing ? s.Name : page == "now" || !config.Has("games") ? "" : Lang.T("Nenhum jogo aberto")); Get<Ellipse>("StatusDot").Visibility = If(playing || s.Tuning || page != "now" && config.Has("games")); Get<Ellipse>("StatusDot").SetResourceReference(Shape.FillProperty, s.Tuning ? "Hot" : playing ? "Good" : "Track");
             if (page == "now") Now(s, playing); else if (page == "alerts") Alerts_(); else if (page == "games") { Get<StackPanel>("CandidateBox").Visibility = If(s.Candidate != null); Say("CandidateText", (s.Candidate ?? "") + Lang.T(" estava em tela cheia.")); Get<Button>("AddGame").Tag = s.Candidate; ShowGames(); } else if (page == "machine") { Machine(s, playing); DriverText(); } else if (page == "talk" || page == "day" || page == "tasks" || page == "mind") TalkTick(); else if (page == "bench") TestState(s); else if (page == "memory") Health(s);
         }
