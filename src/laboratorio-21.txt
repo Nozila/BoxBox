@@ -1,0 +1,227 @@
+= deixa o fundo do slide azul | azul
+[inicio] apresenta.exe | aula - Apresentação
+menu:Inserir
+menu:Design > design
+botão:Apresentar
+[design] apresenta.exe | aula - Apresentação
+item:Fundo, branco > cores
+item:Fonte, Arial
+menu:Inserir
+[cores] apresenta.exe | aula - Apresentação
+opção:Branco:selecionada
+opção:Azul > azul
+opção:Verde
+tecla esc > design
+[azul] apresenta.exe | aula - Apresentação
+item:Fundo, azul
+item:Fonte, Arial
+menu:Inserir
+= muda a entrega pra retirar na loja | retirada
+[inicio] chrome.exe | Sacola - Casa Lume
+item:Entrega, receber em casa > modos
+item:Luminária, R$ 89,00
+botão:Continuar
+[modos] chrome.exe | Entrega - Casa Lume
+opção:Receber em casa:selecionada
+opção:Retirar na loja > marcada
+botão:Voltar > inicio
+[marcada] chrome.exe | Entrega - Casa Lume
+opção:Receber em casa
+opção:Retirar na loja:selecionada
+botão:Salvar > retirada
+botão:Voltar > inicio
+[retirada] chrome.exe | Sacola - Casa Lume
+item:Entrega, retirar na loja
+item:Luminária, R$ 89,00
+botão:Continuar
+= tira a marca de lido dessa mensagem | naolida
+[inicio] correio.exe | Reunião de pais - Correio
+botão:Responder
+botão:Mais > mais
+texto:Quinta às 19h na biblioteca
+[mais] correio.exe | Reunião de pais - Correio
+menu:Marcar como não lida > naolida
+menu:Imprimir
+menu:Criar regra
+tecla esc > inicio
+[naolida] correio.exe | Entrada - Correio
+item:Reunião de pais, não lida
+item:Boleto da água, lida
+= começa a gravação dessa chamada | gravando
+[inicio] chamada.exe | Aula de violão
+botão:Microfone
+botão:Mais ações > mais
+botão:Sair
+[mais] chamada.exe | Aula de violão
+menu:Gravar chamada > gravando
+menu:Trocar fundo
+menu:Legendas
+tecla esc > inicio
+[gravando] chamada.exe | Aula de violão
+texto:Gravando 00:01
+botão:Microfone
+botão:Mais ações
+botão:Sair
+= bota essa tarefa como prioridade alta | alta
+[inicio] chrome.exe | Trocar o filtro - Tarefas
+item:Prioridade, média > niveis
+item:Prazo, sexta
+botão:Concluir
+[niveis] chrome.exe | Trocar o filtro - Tarefas
+opção:Baixa
+opção:Média:selecionada
+opção:Alta > alta
+tecla esc > inicio
+[alta] chrome.exe | Trocar o filtro - Tarefas
+item:Prioridade, alta
+item:Prazo, sexta
+botão:Concluir
+= gira essa página do pdf pra direita | girada
+[inicio] leitor.exe | recibo.pdf - Leitor
+botão:Imprimir
+botão:Ferramentas > ferramentas
+texto:Página 1 de 1
+[ferramentas] leitor.exe | recibo.pdf - Leitor
+menu:Girar para a direita > girada
+menu:Girar para a esquerda
+menu:Extrair página
+tecla esc > inicio
+[girada] leitor.exe | recibo.pdf - Leitor
+botão:Imprimir
+botão:Ferramentas
+texto:Página girada 90° para a direita
+= coloca o ar no modo ventilar | ventilar
+[inicio] casa.exe | Ar do quarto - Casa
+opção:Ar do quarto:ligado
+item:Modo, frio > modos
+item:Temperatura, 22 °C
+[modos] casa.exe | Modo - Ar do quarto
+opção:Frio:selecionada
+opção:Ventilar > ventilar
+opção:Seco
+botão:Voltar > inicio
+[ventilar] casa.exe | Ar do quarto - Casa
+opção:Ar do quarto:ligado
+item:Modo, ventilar
+item:Temperatura, 22 °C
+= remove o Caio desse grupo | semcaio
+[inicio] conversa.exe | Trilha de domingo
+botão:Dados do grupo > dados
+campo:Mensagem
+[dados] conversa.exe | Dados do grupo
+item:Ana, administradora
+item:Caio > caio
+item:Bia
+botão:Voltar > inicio
+[caio] conversa.exe | Caio
+menu:Enviar mensagem
+menu:Remover do grupo > certeza
+menu:Tornar administrador
+tecla esc > dados
+[certeza] conversa.exe | Remover Caio do grupo?
+botão:Remover > semcaio
+botão:Cancelar > dados
+[semcaio] conversa.exe | Dados do grupo
+item:Ana, administradora
+item:Bia
+botão:Voltar
+= duplica essa camada | duas
+[inicio] pintura.exe | cartaz - Pintura
+item:Camada 1:selecionado
+botão:Nova camada > vazia
+menu:Camada > camada
+[camada] pintura.exe | cartaz - Pintura
+menu:Duplicar camada > duas
+menu:Mesclar camadas
+menu:Excluir camada
+tecla esc > inicio
+[vazia] pintura.exe | cartaz - Pintura
+item:Camada 2, vazia:selecionado
+item:Camada 1
+[duas] pintura.exe | cartaz - Pintura
+item:Camada 1 cópia:selecionado
+item:Camada 1
+menu:Camada
+= quero receber só as notificações importantes desse canal | importantes
+[inicio] chrome.exe | Oficina do Leo - Canal
+botão:Notificações, todas > avisos
+botão:Compartilhar
+texto:Vídeos recentes
+[avisos] chrome.exe | Oficina do Leo - Canal
+opção:Todas:selecionada
+opção:Só as importantes > importantes
+opção:Nenhuma
+tecla esc > inicio
+[importantes] chrome.exe | Oficina do Leo - Canal
+botão:Notificações, só as importantes
+botão:Compartilhar
+texto:Vídeos recentes
+= arquiva essa nota | arquivada
+[inicio] notas.exe | Medidas da estante - Notas
+botão:Fixar
+botão:Arquivar > arquivada
+botão:Excluir > excluida
+[excluida] notas.exe | Notas
+texto:Nota excluída
+[arquivada] notas.exe | Notas
+texto:Nota arquivada
+item:Receita de pão
+= passa o cronômetro pra dez minutos e começa | rodando
+[inicio] Relogio.exe | Temporizador - Relógio
+opção:5 min:selecionada
+opção:10 min > dez
+opção:30 min
+botão:Iniciar > cinco
+[cinco] Relogio.exe | Temporizador - Relógio
+texto:4:59 restantes
+botão:Pausar
+[dez] Relogio.exe | Temporizador - Relógio
+opção:5 min
+opção:10 min:selecionada
+opção:30 min
+botão:Iniciar > rodando
+[rodando] Relogio.exe | Temporizador - Relógio
+texto:9:59 restantes
+botão:Pausar
+= filtra essa lista pra só o que tá em promoção | promo
+[inicio] chrome.exe | Fones - Mercado Azul
+botão:Filtros > filtros
+item:Fone Lume, R$ 120,00
+item:Fone Cais, R$ 80,00, em promoção
+[filtros] chrome.exe | Filtros - Mercado Azul
+opção:Em promoção:desmarcada > marcou
+opção:Frete grátis:desmarcada
+botão:Ver resultados > inicio
+[marcou] chrome.exe | Filtros - Mercado Azul
+opção:Em promoção:marcada
+opção:Frete grátis:desmarcada
+botão:Ver resultados > promo
+[promo] chrome.exe | Fones em promoção - Mercado Azul
+botão:Filtros, 1
+item:Fone Cais, R$ 80,00, em promoção
+= deixa meu perfil escondido na busca | escondido
+[inicio] chrome.exe | Privacidade - Rede
+opção:Perfil aparece na busca:ligado > escondido
+opção:Mostrar quando estou online:ligado
+item:Bloqueados, 2
+[escondido] chrome.exe | Privacidade - Rede
+opção:Perfil aparece na busca:desligado
+opção:Mostrar quando estou online:ligado
+item:Bloqueados, 2
+= salva essa receita pra ver depois | salva
+[inicio] chrome.exe | Bolo de fubá - Cozinha
+botão:Imprimir
+botão:Salvar receita > listas
+botão:Avaliar
+[listas] chrome.exe | Salvar em
+opção:Ver depois:desmarcada > marcada
+opção:Festas:desmarcada
+botão:Concluído > inicio
+[marcada] chrome.exe | Salvar em
+opção:Ver depois:marcada
+opção:Festas:desmarcada
+botão:Concluído > salva
+[salva] chrome.exe | Bolo de fubá - Cozinha
+botão:Imprimir
+botão:Receita salva
+texto:Salva em Ver depois
