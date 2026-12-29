@@ -143,7 +143,7 @@ namespace BoxBox
         /// The words show up while they are being said, before the sentence ends.
         void Hearing_()
         {
-            if (!Ears.On) { if (pulse != null) { Mute(); hint.Text = idle; } return; } if (pulse == null) pulse = new Pulse(); bool open = pulse.State == Pulse.Listening && pulse.Open; Voice_(open, pulse.Level); face.Mood = open ? Mood.Listening : how == "word" ? Mood.Startled : Mood.Calm; if (box.Text != "") return;
+            if (!Ears.On) { if (pulse != null) { int fault = pulse.Fault; Mute(); hint.Text = fault == 0 ? idle : Audition.Say(fault); } return; } if (pulse == null) pulse = new Pulse(); bool open = pulse.State == Pulse.Listening && pulse.Open; Voice_(open, pulse.Level); face.Mood = open ? Mood.Listening : how == "word" ? Mood.Startled : Mood.Calm; if (box.Text != "") return;
             string say = pulse.State == Pulse.Barred ? Lang.T("O Windows bloqueia o microfone. Toque nele para abrir o ajuste.") : pulse.State == Pulse.NoMic ? Lang.T("Nenhum microfone ligado agora.") : pulse.State == Pulse.Loading ? Lang.T("Abrindo o microfone…") : open ? pulse.Text == "" ? Lang.T("Pode falar.") : pulse.Text : idle; if (hint.Text != say) hint.Text = say;
         }
         void Picked(string s) { if (answer != null) { answer.Text = s; answer.Done.Set(); } else { box.Text = s; box.CaretIndex = s.Length; box.Focus(); } }

@@ -29,6 +29,14 @@ namespace BoxBox
         }
     }
 
+    /// How much of the processor the other programs take, from 0 to 1, since it was made.
+    internal sealed class Rush
+    {
+        [DllImport("kernel32")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user); long idle, all; TimeSpan mine; internal Rush() { Now(out idle, out all, out mine); }
+        static void Now(out long idle, out long all, out TimeSpan mine) { long k, u; GetSystemTimes(out idle, out k, out u); all = k + u; using (System.Diagnostics.Process p = System.Diagnostics.Process.GetCurrentProcess()) mine = p.TotalProcessorTime; }
+        internal double Others { get { long i, a; TimeSpan m; Now(out i, out a, out m); double span = a - all; return span <= 0 ? 0 : Math.Max(0, Math.Min(1, (span - (i - idle) - (m - mine).Ticks) / span)); } }
+    }
+
     /// The ear that understands better: a small detector waits for a voice, whatever the hiss, and only then a large model
     /// writes down what is said, while it is being said. All of it on the processor of this computer, through sherpa-onnx.
     internal sealed class Keen : IFine
@@ -72,6 +80,7 @@ namespace BoxBox
         [DllImport(D, CallingConvention = C)] static extern IntPtr SherpaOnnxCreateOnlineStream(IntPtr r); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxDestroyOnlineStream(IntPtr s); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxOnlineStreamSetOption(IntPtr s, byte[] key, byte[] value);
         [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxOnlineStreamAcceptWaveform(IntPtr s, int rate, float[] x, int n); [DllImport(D, CallingConvention = C)] static extern int SherpaOnnxIsOnlineStreamReady(IntPtr r, IntPtr s); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxDecodeOnlineStream(IntPtr r, IntPtr s);
         [DllImport(D, CallingConvention = C)] static extern IntPtr SherpaOnnxGetOnlineStreamResult(IntPtr r, IntPtr s); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxDestroyOnlineRecognizerResult(IntPtr x);
+        [DllImport(D, CallingConvention = C)] static extern IntPtr SherpaOnnxGetOnlineStreamResultAsJson(IntPtr r, IntPtr s); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxDestroyOnlineStreamResultJson(IntPtr x);
         [DllImport(D, CallingConvention = C)] static extern IntPtr SherpaOnnxCreateVoiceActivityDetector(ref Watch w, float seconds); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxDestroyVoiceActivityDetector(IntPtr v); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxVoiceActivityDetectorAcceptWaveform(IntPtr v, float[] x, int n);
         [DllImport(D, CallingConvention = C)] static extern int SherpaOnnxVoiceActivityDetectorDetected(IntPtr v); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxVoiceActivityDetectorClear(IntPtr v); [DllImport(D, CallingConvention = C)] static extern void SherpaOnnxVoiceActivityDetectorReset(IntPtr v);
 
@@ -98,9 +107,8 @@ namespace BoxBox
         {
             Pace known = Known; if (known != null && known.Threads == 0) return null; List<Pace> tried = new List<Pace>(); int n = known == null ? 1 : known.Threads; while (!stop())
             {
-                Keen k = new Keen(tongue, n); Pace was = tried.Find(delegate(Pace p) { return p.Threads == n; }); if (was != null) { Keep(n, was.Ratio); return k; } /* measured before the last one, and it was the better of them */ double r = k.Trial();
-                if (known != null) { if (r <= Pace.Most) return k; known = null; if (n > 1) { k.Dispose(); n = 1; continue; } } /* what was noted does not hold any more: from the beginning */
-                tried.Add(new Pace(n, r)); int next = Pace.Next(tried, Environment.ProcessorCount); if (next == n) { Keep(n, r); return k; } k.Dispose(); if (next == 0) { Keep(0, r); return null; } n = next;
+                Keen k = new Keen(tongue, n); Pace was = tried.Find(delegate(Pace p) { return p.Threads == n; }); if (was != null) { Keep(n, was.Ratio); return k; } /* measured before the last one, and it was the better of them */ if (known != null) return k; /* somebody may already be speaking: what was measured this week is good, and whoever feeds it notices if it falls behind */ Rush rush = new Rush(); double r = k.Trial(); bool busy = rush.Others > .3;
+                tried.Add(new Pace(n, r)); int next = Pace.Next(tried, Environment.ProcessorCount); if (next == n) { Keep(n, r); return k; } k.Dispose(); if (next == 0) { if (!busy) Keep(0, r); return null; } /* with other programs taking the processor, the slowness is not of the computer, and is not written down for the whole day */ n = next;
             }
             return null;
         }
@@ -131,8 +139,24 @@ namespace BoxBox
         {
             if (!Talking) return; SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, new float[Tail], Tail); Think(); string t = Now(); SherpaOnnxDestroyOnlineStream(stream); stream = IntPtr.Zero; Talking = false; last = ""; SherpaOnnxVoiceActivityDetectorClear(ear); SherpaOnnxVoiceActivityDetectorReset(ear); if (t != "" && Final != null) Final(t);
         }
+        /// The same model on a piece of sound of its own, beside the sentence that is being heard. null when it was told to stop.
+        public Weight Weigh(short[] clip, Func<bool> between)
+        {
+            IntPtr s = Begin(); try
+            {
+                const int step = Hearer.Rate / 2; for (int at = 0; at < clip.Length + Tail; at += step) { float[] f = new float[step]; for (int i = 0; i < step && at + i < clip.Length; i++) f[i] = clip[at + i] / 32768f; SherpaOnnxOnlineStreamAcceptWaveform(s, Hearer.Rate, f, step); while (SherpaOnnxIsOnlineStreamReady(rec, s) != 0) SherpaOnnxDecodeOnlineStream(rec, s); if (between != null && !between()) return null; }
+                IntPtr x = SherpaOnnxGetOnlineStreamResultAsJson(rec, s); if (x == IntPtr.Zero) return null; try { return Sure(Read(x)); } finally { SherpaOnnxDestroyOnlineStreamResultJson(x); }
+            }
+            finally { SherpaOnnxDestroyOnlineStream(s); }
+        }
+        /// Reads how sure the model was from what the library writes about a sentence.
+        internal static Weight Sure(string json)
+        {
+            Weight w = new Weight(); Dictionary<string, object> d; try { d = new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(json) as Dictionary<string, object>; } catch (ArgumentException) { return w; } object v; if (d == null) return w; if (d.TryGetValue("text", out v)) w.Text = ((v as string) ?? "").Trim(); object[] all = d.TryGetValue("ys_probs", out v) ? v as object[] : null; if (all == null || all.Length == 0) return w; double sum = 0; foreach (object o in all) sum += Convert.ToDouble(o, CultureInfo.InvariantCulture); w.Tokens = all.Length; w.Sure = sum / all.Length; return w;
+        }
+        static string Read(IntPtr p) { int n = 0; while (Marshal.ReadByte(p, n) != 0) n++; byte[] b = new byte[n]; Marshal.Copy(p, b, 0, n); return Encoding.UTF8.GetString(b); }
         void Think() { while (SherpaOnnxIsOnlineStreamReady(rec, stream) != 0) SherpaOnnxDecodeOnlineStream(rec, stream); }
-        string Now() { IntPtr x = SherpaOnnxGetOnlineStreamResult(rec, stream); if (x == IntPtr.Zero) return ""; try { IntPtr p = Marshal.ReadIntPtr(x); if (p == IntPtr.Zero) return ""; int n = 0; while (Marshal.ReadByte(p, n) != 0) n++; byte[] b = new byte[n]; Marshal.Copy(p, b, 0, n); return Encoding.UTF8.GetString(b).Trim(); } finally { SherpaOnnxDestroyOnlineRecognizerResult(x); } }
+        string Now() { IntPtr x = SherpaOnnxGetOnlineStreamResult(rec, stream); if (x == IntPtr.Zero) return ""; try { IntPtr p = Marshal.ReadIntPtr(x); if (p == IntPtr.Zero) return ""; return Read(p).Trim(); } finally { SherpaOnnxDestroyOnlineRecognizerResult(x); } }
         public void Dispose()
         {
             if (stream != IntPtr.Zero) SherpaOnnxDestroyOnlineStream(stream); if (ear != IntPtr.Zero) SherpaOnnxDestroyVoiceActivityDetector(ear); if (rec != IntPtr.Zero) SherpaOnnxDestroyOnlineRecognizer(rec); stream = ear = rec = IntPtr.Zero; foreach (IntPtr p in texts) Marshal.FreeHGlobal(p); texts.Clear();
