@@ -4349,4 +4349,3 @@ Mandei 	I sent
  para a Lixeira	 to the Recycle Bin
  ficaram de fora: em uso ou já não estavam lá.	 left out: in use or no longer there.
  Dá para restaurar por lá.	 You can restore from there.
-Treinado para usar telas: clicar, escrever e navegar. Entende imagens.	Trained to use screens: click, type and browse. Understands images.
