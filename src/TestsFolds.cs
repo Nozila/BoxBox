@@ -13,7 +13,7 @@ namespace BoxBox
             Dictionary<string, string> calls = new Dictionary<string, string>(Ui.Calls); Folds.Teach(calls); string once = calls["machine"]; Folds.Teach(calls); Check("dobrados: a busca do menu aprende as palavras uma vez só", once == calls["machine"] && once.Contains("speed shift") && once.StartsWith(Ui.Calls["machine"].Substring(0, 20)));
             int[] at = Folds.Level(new double[] { 300, 320, 240, 90, 130 }); double l = 0, r = 0; double[] high = { 300, 320, 240, 90, 130 }; for (int i = 0; i < 5; i++) if (at[i] == 0) l += high[i]; else r += high[i]; Check("colunas: terminam juntas", at[0] == 0 && Math.Abs(l - r) <= 40);
             at = Folds.Level(new double[] { 200, 200, 200, 200 }); Check("colunas: entre iguais vale a ordem de leitura", at[0] == 0 && at[1] == 1 && at[2] == 0 && at[3] == 1); Check("colunas: um cartão ou nenhum não quebra", Folds.Level(new double[0]).Length == 0 && Folds.Level(new double[] { 50 })[0] == 0);
-            at = Folds.Level(new double[] { 500, 100, 100, 100 }); DayNext_(); Check("colunas: um cartão alto fica sozinho", at[0] == 0 && at[1] == 1 && at[2] == 1 && at[3] == 1);
+            at = Folds.Level(new double[] { 500, 100, 100, 100 }); DayNext_(); DateTime late = new DateTime(2026, 12, 25, 14, 0, 0); Check("conversa: tarefa parada continua por dois dias, depois precisa ser pedida de novo", Ui.Fresh_(new Deed { Time = "2026-12-24 09:00:00" }, late) && !Ui.Fresh_(new Deed { Time = "2026-12-20 09:00:00" }, late)); Check("colunas: um cartão alto fica sozinho", at[0] == 0 && at[1] == 1 && at[2] == 1 && at[3] == 1);
         }
         static void DayNext_()
         {

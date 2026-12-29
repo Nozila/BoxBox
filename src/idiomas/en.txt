@@ -7308,3 +7308,9 @@ ligadas	connected
 Só lê: não envia, não marca e não apaga.	Only reads: it does not send, mark or delete.
 Detalhes e histórico	Details and history
 Só disco tirado	Only a disk removed
+Copiar a resposta	Copy the answer
+Copiada	Copied
+Continuar de onde parou	Go on from where it stopped
+Continua	Continue
+Responder	Answer
+Pedir de novo	Ask again

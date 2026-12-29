@@ -339,7 +339,7 @@
                 <Grid><TextBox x:Name="Ask" Style="{StaticResource Bare}" MinHeight="40" MaxHeight="170" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="15.5" Padding="8,9,8,8" AutomationProperties.Name="Mensagem para o Box Box"/><TextBlock x:Name="AskHint" Text="Pergunte ou peça alguma coisa" Style="{StaticResource Soft}" FontSize="15.5" Margin="11,9,11,0" VerticalAlignment="Top" IsHitTestVisible="False"/></Grid></DockPanel></Border>
             <TextBlock x:Name="TalkTrouble" Margin="8,8,0,0" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Bad}" Visibility="Collapsed"/>
           </StackPanel>
-          <ScrollViewer x:Name="TalkScroll" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="TalkLines" Margin="24,8,24,8" AutomationProperties.LiveSetting="Polite"/></ScrollViewer>
+          <ScrollViewer x:Name="TalkScroll" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="TalkLines" Margin="24,8,24,8" VerticalAlignment="Top" AutomationProperties.LiveSetting="Polite"/></ScrollViewer>
         </DockPanel></Border>
         
       </Grid>
