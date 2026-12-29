@@ -109,6 +109,10 @@ namespace BoxBox
             Makers.Paper q = Makers.From("System manufacturer", "System Product Name", "ASUSTeK COMPUTER INC.", "PRIME B550M", "2803", "07/25/2025"); Check("computador montado: vale a placa-mãe", q.Board && q.Model == "PRIME B550M" && q.Page != null && q.Date == new DateTime(2025, 7, 25)); Check("idade da BIOS (" + Makers.Words(q, new DateTime(2026, 12, 29)) + ")", Makers.Words(q, new DateTime(2026, 12, 29)).Contains("17 meses")); q = Makers.From("Acer", "Nitro", "", "", "", "xx"); Check("sem data nem versão, não inventa", q.Date == null && !Makers.Words(q, DateTime.Now).Contains("há")); Check("firmware vindo pelo Windows", Drivers.Firm(new List<string[]> { new string[] { "Acme System Firmware 1.2", "x", "", "Firmware" }, new string[] { "Som", "y", "", "Sound" } }).Count == 1);
             Resting_();
         }
-        static void Resting_() { }
+        static void Resting_()
+        {
+            int asked = 0; double heat = 50; Thermometer m = new Thermometer(delegate { asked++; return heat; }, delegate { return heat; }); for (int i = 0; i < 600; i++) m.Read(1, 95); Check("frio e com o Windows acertando, o firmware é consultado uma vez por minuto (" + asked + " em 10 min)", asked >= 9 && asked <= 14); heat = 90; asked = 0; for (int i = 0; i < 60; i++) m.Read(1, 95); Check("esquentou, volta a conferir a cada 20 s", asked >= 3);
+            Check("ritmo parado: 3 s sem ninguém, 1 s com jogo, janela, calor ou alguém olhando a faixa", Monitor.Pace(false, false, false, true, 300) == 3000 && Monitor.Pace(false, false, false, true, 5) == 1000 && Monitor.Pace(false, true, false, false, 900) == 1000 && Monitor.Pace(true, false, false, false, 900) == 1000 && Monitor.Pace(false, false, true, false, 900) == 1000 && Monitor.Pace(false, false, false, false, 0) == 3000);
+        }
     }
 }

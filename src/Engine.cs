@@ -541,8 +541,8 @@ namespace BoxBox
                 lock (gate) shown = all;
                 if (Report != null) Report(all, Failure);
 
-                bool away = Idle() > 120; // each color costs about 2 ms inside the maker's driver, so nobody at the computer means fewer of them
-                double wait = 1.0 / (Gentle || away ? Math.Min(6, c.Fps) : c.Fps) - (clock.Elapsed.TotalSeconds - now);
+                double alone = Idle(); bool away = alone > 120; // each color costs about 2 ms inside the maker's driver, so nobody at the computer means fewer of them
+                double wait = 1.0 / (alone > 600 ? Math.Min(3, c.Fps) : Gentle || away ? Math.Min(6, c.Fps) : c.Fps) - (clock.Elapsed.TotalSeconds - now);
                 if (failures >= 10) wait = 2; // do not hammer a firmware that is saying no
                 else if (still > .5)
                 {

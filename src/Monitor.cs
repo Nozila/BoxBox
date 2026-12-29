@@ -406,8 +406,13 @@ namespace BoxBox
         /// What is really in force: the last thing sent from here, unless the Fn keys or the vendor's app changed it later.
         void Panel(Stats s)
         {
-            int m = firmware.Mode, f = firmware.FansSaved; if (m != modeSaved) { if (modeSaved != -2 || real < 0) real = m; modeSaved = m; } if (f != fansSaved) { if (fansSaved != -2) fansMax = f == 1; fansSaved = f; }
+            if (watching || gameId != 0 || panelAge == null || panelAge.ElapsedMilliseconds >= 5000) { panelAge = Stopwatch.StartNew(); Panel_(); } // only the Fn keys or the app of the maker change these two, so with nobody looking there is no hurry
             if (chargeAge == null || chargeAge.ElapsedMilliseconds > 30000) { chargeAge = Stopwatch.StartNew(); charge = firmware.Charge; } int[] rpm = firmware.Fans; if (rpm != null) { s.FanCpu = rpm[0]; s.FanGpu = rpm[1]; } s.Mode = real; s.Fans = fansMax ? 1 : 0; s.Charge = charge; s.Steady = config.Steady; s.CpuTemp = temperature;
+        }
+        Stopwatch panelAge;
+        void Panel_()
+        {
+            int m = firmware.Mode, f = firmware.FansSaved; if (m != modeSaved) { if (modeSaved != -2 || real < 0) real = m; modeSaved = m; } if (f != fansSaved) { if (fansSaved != -2) fansMax = f == 1; fansSaved = f; }
         }
         void Board()
         {
@@ -417,7 +422,7 @@ namespace BoxBox
         static bool Plugged { get { return System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Offline; } }
         void FindTs(int age) { if (tsAge == null || tsAge.ElapsedMilliseconds > age) { ts = ThrottleStop.Running(); tsAge = Stopwatch.StartNew(); } } // listing every program is the expensive part
         /// Nothing going on: the graphics chip is left asleep, and only what costs almost nothing is read.
-        Stats Quiet() { Stats s = new Stats(); FindTs(30000); Panel(s); s.Ts = ts != null; s.Thermo = thermostat == null || !config.Thermostat ? "off" : s.Ts ? "ts" : !Plugged ? "battery" : thermostat.Obeyed ? "ready" : "refused"; return s; }
+        Stats Quiet() { Stats s = new Stats(); FindTs(120000); Panel(s); s.Ts = ts != null; s.Thermo = thermostat == null || !config.Thermostat ? "off" : s.Ts ? "ts" : !Plugged ? "battery" : thermostat.Obeyed ? "ready" : "refused"; return s; }
         public void Resume() { wake.Set(); }
         public void CompareAgain() { again = true; wake.Set(); }
 
@@ -444,10 +449,12 @@ namespace BoxBox
                     bool hot = thermostat != null && config.Thermostat && (thermostat.Limit > 0 || temperature >= config.Ceiling - 6); cool = hot ? 0 : cool + passed; warm = Stays(warm, hot, cool); // near the limit it would open and close the graphics chip again and again
                 }
                 catch (Exception e) { problem = e.Message; }
-                wake.WaitOne(watching || gameId != 0 || warm || seen ? 1000 : 3000);
+                wake.WaitOne(Pace(watching, gameId != 0, warm, seen, seen ? Sensors.IdleSeconds() : 0));
             }
             Trail.End(DateTime.Now); End(); if (Choices != null) Choices.Restore(); if (Card != null) { Card.Dispose(); Card = null; } if (thermostat != null) thermostat.Off(); if (fansMax) firmware.SetFans(false); gpu.Close(); other.Dispose(); busy.Dispose();
         }
+        /// How long to rest between two readings. The strip on the taskbar is read each second only while there is somebody at the computer.
+        internal static int Pace(bool open, bool playing, bool warm, bool strip, double idle) { return open || playing || warm || strip && idle < 120 ? 1000 : 3000; }
         internal bool InFront() { bool full; return Front.Program(out full) == gameId; }
         static bool Has(List<string> l, string exe) { return l != null && l.Exists(delegate(string e) { return string.Equals(e, exe, StringComparison.OrdinalIgnoreCase); }); }
         void Look(double passed)

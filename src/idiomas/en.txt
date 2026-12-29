@@ -5056,3 +5056,11 @@ Na página oficial, procure por este modelo e compare a versão.	On the official
 BIOS só vale trocar se a nova corrige algo que você sente, sempre na tomada.	A BIOS is only worth changing if the new one fixes something you notice, always plugged in.
 Sem driver instalado: 	No driver installed: 
 O fabricante mandou firmware pelo Windows Update: 	The maker sent firmware through Windows Update: 
+PL1, PL2 e voltagem moram em registros que só um driver no núcleo do Windows alcança, e o Windows não oferece outro caminho. O WinRing0, que muitos programas usam, tem falha conhecida e é barrado pelo antivírus. Um driver assim também pode ser recusado por anti-cheat. Por isso o Box Box não instala nenhum.	PL1, PL2 and voltage live in registers only a driver in the Windows kernel can reach, and Windows offers no other way. WinRing0, which many programs use, has a known flaw and is blocked by antivirus. A driver like that may also be refused by anti-cheat. That is why Box Box installs none.
+A voltagem ainda pode estar travada pela BIOS, proteção criada depois da falha Plundervolt. O caminho seguro é a BIOS, quando ela oferece a opção.	Voltage may also be locked by the BIOS, a protection created after the Plundervolt flaw. The safe way is the BIOS, when it offers the option.
+Limite de energia e voltagem do processador	Processor power limit and voltage
+Turbo e preferência de energia	Turbo and energy preference
+Por jogo, em Desempenho, e volta ao original quando ele fecha.	Per game, in Performance, and back to the original when it closes.
+Curva de voltagem da placa	Card voltage curve
+Ponto a ponto, em Desempenho. Só vale depois de passar no teste.	Point by point, in Performance. It only counts after passing the test.
+ Em Desempenho mostro o que o driver deixar mudar. Ainda não testei nesta marca.	 In Performance I show what the driver allows to change. Not tested on this brand yet.
