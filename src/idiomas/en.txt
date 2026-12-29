@@ -7183,3 +7183,22 @@ Não consegui ver se este jogo tem anti-cheat.	I couldn't see whether this game 
 : dá para ajustar	: can be adjusted
 O driver desta placa não oferece ajustes.	The driver of this card offers no settings.
 Os ajustes estão mais abaixo, em Ajuste da placa.	The settings are further down, under Card settings.
+Para quem gosta de ajustar	For those who like to tune
+Opcional. À direita, como cada coisa está agora.	Optional. On the right, how each thing is now.
+Turbo, núcleos e energia que o Windows usa só enquanto você joga.	Turbo, cores and power that Windows uses only while you play.
+Por que o Box Box não mexe nisso e qual é o caminho seguro.	Why Box Box does not touch this, and what the safe way is.
+Quanto clock a placa faz em cada voltagem, para desenhar a sua curva.	How much clock the card reaches at each voltage, so you can draw your own curve.
+Falhou no teste	Failed the test
+Testada	Tested
+Sem teste	Not tested
+A velocidade delas em cada temperatura, só nos jogos.	Their speed at each temperature, only in games.
+A placa cuida	The card decides
+Curva própria	Your own curve
+O que mudou em FPS, calor e energia, medido nas suas partidas.	What changed in FPS, heat and power, measured in your matches.
+Sem partidas com ajuste	No matches with a setting
+Faltam partidas	More matches needed
+Ganhos e perdas	Gains and losses
+Melhor com o ajuste	Better with the setting
+Pior com o ajuste	Worse with the setting
+Sem diferença clara	No clear difference
+Clock da memória, limite de watts e o aviso de driver novo.	Memory clock, watt limit and the notice about a new driver.

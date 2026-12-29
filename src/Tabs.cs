@@ -58,7 +58,7 @@ namespace BoxBox
         {
             WireCapsule();
             TextBox box = Get<TextBox>("DayAsk"); TextBlock hint = Get<TextBlock>("DayHint"); Button add = Get<Button>("DaySend"); Action look = delegate { hint.Visibility = If(box.Text == ""); add.IsEnabled = box.Text.Trim() != ""; }, send = delegate { string t = box.Text.Trim(); if (t == "" || pending != null) return; box.Text = ""; dayAsked = t; dayReply = null; AskFor(t); }; box.TextChanged += delegate { look(); }; look(); box.MaxLength = 2000; box.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; send(); } }; add.Click += delegate { send(); }; Get<Grid>("DayColumns").SizeChanged += delegate { shownTalk = null; };
-            Finish_(Get<ScrollViewer>("MachinePage")); Finish_(Get<StackPanel>("MemFalls")); Finish_(Get<StackPanel>("GeneralPart")); AgentPage(); AreasPage(); WireTasks(); Get<Button>("TourAgain").Click += delegate { Tour(0); }; Tongue_(); WireCoffee();
+            Folds.Teach(Calls); Get<Grid>("MachineEven").SizeChanged += delegate { MachineEven_(); }; Finish_(Get<ScrollViewer>("MachinePage")); Finish_(Get<StackPanel>("MemFalls")); Finish_(Get<StackPanel>("GeneralPart")); AgentPage(); AreasPage(); WireTasks(); Get<Button>("TourAgain").Click += delegate { Tour(0); }; Tongue_(); WireCoffee();
         }
 
         // ---- the day
