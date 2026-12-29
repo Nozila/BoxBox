@@ -33,7 +33,7 @@ impl Picture {
                 let mut sum = [0usize; 3];
                 for row in top..low {
                     let at = row * self.wide * 3;
-                    for point in self.rgb[at + left * 3..at + right * 3].chunks_exact(3) {
+                    for point in self.rgb[at + left * 3..at + right * 3].as_chunks::<3>().0 {
                         for (s, c) in sum.iter_mut().zip(point) {
                             *s += usize::from(*c);
                         }
