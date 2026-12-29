@@ -1,0 +1,43 @@
+Box Box na linha de comando (versão de teste)
+
+Faz um pedido no computador, pelos botões e campos que os próprios programas descrevem para leitores de tela.
+Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não usa.
+
+  boxbox-linha --help                      o que ele sabe fazer
+  boxbox-linha tela                        lê a janela da frente, sem tocar em nada
+  boxbox-linha faz --so-plano <pedido>     só diz o que faria
+  boxbox-linha faz <pedido>                faz
+
+Linux: precisa do systemd (busctl) e do at-spi2-core. O xdg-utils abre endereços e pastas. Apertar teclas, arrastar, ver a
+imagem de uma janela e ler o que foi copiado só funcionam em uma sessão X11. No Wayland ele diz que não consegue.
+Instalar: sudo apt install ./boxbox-linha_*.deb    Tirar: sudo apt remove boxbox-linha
+Ou abra o .tar.gz e use o programa de dentro dele.
+Mac (processador da Apple): abra o .tar.gz. O programa não é assinado, e o sistema avisa disso. Ele pede a permissão de
+Acessibilidade. Arrastar e ver imagens ainda não existem no Mac.
+
+O que não tem caminho pronto usa uma IA que rode neste mesmo computador. Nada da tela sai dele. Veja --help.
+Confira os arquivos com: sha256sum -c SHA256SUMS
+Licença: GPL-3.0 (LICENSE). Bibliotecas: TERCEIROS.md e a pasta licencas. Código: https://github.com/Nozila/BoxBox
+
+--------------------------------------------------------------------------------------------------------------------------
+
+Box Box in the command line (test version)
+
+Does a request on the computer, through the buttons and fields that the programs describe to screen readers.
+It asks before what matters. It does not read or use terminals, passwords and banks. It speaks Portuguese for now.
+
+  boxbox-linha --help                      what it can do
+  boxbox-linha tela                        reads the window in front and touches nothing
+  boxbox-linha faz --so-plano <request>    only says what it would do
+  boxbox-linha faz <request>               does it
+
+Linux: it needs systemd (busctl) and at-spi2-core. xdg-utils opens addresses and folders. Pressing keys, dragging, seeing the
+picture of a window and reading what was copied only work in an X11 session. On Wayland it says that it cannot.
+Install: sudo apt install ./boxbox-linha_*.deb    Remove: sudo apt remove boxbox-linha
+Or open the .tar.gz and use the program inside it.
+Mac (Apple processor): open the .tar.gz. The program is not signed, and the system says so. It asks for the Accessibility
+permission. Dragging and pictures do not exist on the Mac yet.
+
+What has no ready way uses an AI that runs in this same computer. Nothing of the screen leaves it. See --help.
+Check the files with: sha256sum -c SHA256SUMS
+License: GPL-3.0 (LICENSE). Libraries: TERCEIROS.md and the folder licencas. Source: https://github.com/Nozila/BoxBox

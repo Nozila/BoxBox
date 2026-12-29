@@ -2,7 +2,7 @@ name: nucleo
 on:
   push:
     branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, idiomas, main]
-    paths: ['nucleo/**', '.github/workflows/rust.yml']
+    paths: ['nucleo/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read
 concurrency:
@@ -74,3 +74,48 @@ jobs:
           $all = Get-Content nucleo.txt -Encoding UTF8; $all | Select-Object -Last 1; $text = $all -join [char]10
           $mine = [regex]::Matches($text, '(?m)^(ok    |FALHA )(responde igual ao n|as travas respondem igual|e procuram as mesmas)[^\n]*(\n  [^\n]*)*'); $mine | ForEach-Object { $_.Value }; $all | Where-Object { $_ -match "^FALHA" }
           if ($mine.Count -ne 6 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }
+  # Only kept with this run, for who wants to try it: nothing is released or published.
+  pacotes:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, name: linux-x86_64 }
+          - { os: macos-latest, name: mac-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - run: bash nucleo/pacote/montar.sh
+      - name: O programa de dentro do .tar.gz responde
+        run: |
+          here="$(mktemp -d)"
+          tar -xzf nucleo/pacotes/*.tar.gz -C "$here"
+          for f in LICENSE TERCEIROS.md LEIA-ME.txt licencas; do test -e "$here"/*/"$f"; done
+          bash nucleo/pacote/conferir.sh "$here"/*/boxbox-linha
+      - uses: actions/upload-artifact@v7
+        with:
+          name: boxbox-linha-${{ matrix.name }}
+          path: nucleo/pacotes
+          if-no-files-found: error
+  instala:
+    needs: pacotes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: boxbox-linha-linux-x86_64
+          path: pacotes
+      - name: Instala o .deb, usa e tira
+        run: |
+          (cd pacotes && sha256sum -c SHA256SUMS)
+          sudo apt-get update -q
+          sudo apt-get install -y -q ./pacotes/*.deb
+          test "$(command -v boxbox-linha)" = /usr/bin/boxbox-linha
+          test -s /usr/share/doc/boxbox-linha/LICENSE
+          bash nucleo/pacote/conferir.sh boxbox-linha
+          sudo apt-get remove -y -q boxbox-linha
+          test ! -e /usr/bin/boxbox-linha && test ! -e /usr/share/doc/boxbox-linha

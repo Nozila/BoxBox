@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Checks that a program that was unpacked or installed answers. $1: the program. It opens and touches nothing.
+set -euo pipefail
+help=$("$1" --help)
+grep -q 'boxbox-linha faz <pedido>' <<< "$help"
+"$1" --versao | grep -E '^boxbox-linha [0-9]+\.[0-9]+\.[0-9]+$'
+plan=$("$1" faz --so-plano rola para baixo)
+echo "$plan"
+grep -q 'Rolar a tela' <<< "$plan"
+grep -q 'Não fiz nada disso' <<< "$plan"
+if "$1" qualquer-coisa 2> /dev/null; then echo "aceitou o que não existe"; exit 1; fi

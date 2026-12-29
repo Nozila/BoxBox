@@ -19,6 +19,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
+  boxbox-linha --versao                  a versão dele
 
 Enquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.
 Terminais, senhas e bancos ele não lê e não usa.
@@ -142,6 +143,8 @@ fn screen(seconds: u64) -> End {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let end = match args.split_first() {
+        Some((what, [])) if matches!(what.as_str(), "--help" | "-h" | "--ajuda" | "ajuda") => End { good: true, ..no(HELP) },
+        Some((what, [])) if matches!(what.as_str(), "--version" | "--versao") => End { good: true, ..no(concat!("boxbox-linha ", env!("CARGO_PKG_VERSION"))) },
         Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true),
         Some((what, rest)) if what == "faz" => {
             let words: Vec<&str> = rest.iter().map(String::as_str).filter(|w| *w != "--so-plano").collect();
