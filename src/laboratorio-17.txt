@@ -1,0 +1,232 @@
+# Décima sétima lista: pedidos e programas novos, para medir o agente. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= deixa a transcrição do zoom ligada nessa aula | ligada
+[inicio] Zoom.exe | Aula de história - Zoom
+botão:Silenciar
+botão:Participantes
+botão:Mais > mais
+botão:Sair
+[mais] Zoom.exe | Aula de história - Zoom
+menu:Gravar
+menu:Legendas > leg
+menu:Configurações
+tecla esc > inicio
+[leg] Zoom.exe | Legendas - Zoom
+opção:Mostrar transcrição:desligado > ligada
+opção:Legenda em inglês:desligado
+botão:Fechar > inicio
+[ligada] Zoom.exe | Legendas - Zoom
+opção:Mostrar transcrição:ligado > leg
+opção:Legenda em inglês:desligado
+botão:Fechar
+= recorta essa foto pra quadrada e salva por cima | salva
+[inicio] Photos.exe | praia.jpg - Fotos
+botão:Editar imagem > editar
+botão:Excluir
+botão:Compartilhar
+[editar] Photos.exe | Editar praia.jpg - Fotos
+botão:Cortar > cortar
+botão:Ajuste
+botão:Filtro
+botão:Cancelar > inicio
+[cortar] Photos.exe | Editar praia.jpg - Fotos
+opção:Livre:selecionada
+opção:Quadrado > quadrada
+opção:16 por 9
+botão:Salvar
+botão:Cancelar > inicio
+[quadrada] Photos.exe | Editar praia.jpg - Fotos
+opção:Livre > cortar
+opção:Quadrado:selecionada
+botão:Salvar > salva
+botão:Cancelar > inicio
+[salva] Photos.exe | praia.jpg - Fotos
+texto:Alterações salvas
+texto:1080 x 1080
+botão:Editar imagem
+= tira o som das notificações do discord, só o som | mudo
+[inicio] Discord.exe | geral - Discord
+botão:Configurações de usuário > conf
+item:geral:selecionado
+[conf] Discord.exe | Configurações - Discord
+item:Minha conta
+item:Notificações > notif
+item:Aparência
+botão:Fechar > inicio
+[notif] Discord.exe | Notificações - Discord
+opção:Ativar notificações na área de trabalho:ligado
+opção:Som de mensagem:ligado > mudo
+botão:Fechar > inicio
+[mudo] Discord.exe | Notificações - Discord
+opção:Ativar notificações na área de trabalho:ligado
+opção:Som de mensagem:desligado > notif
+botão:Fechar
+= volta a música pro começo | zero
+[inicio] Spotify.exe | Estrada Velha - Banda Sul
+botão:Anterior > zero
+botão:Pausar
+botão:Próxima > outra
+texto:2:41 / 4:05
+[outra] Spotify.exe | Outra Margem - Banda Sul
+botão:Anterior > inicio
+texto:0:01 / 3:30
+[zero] Spotify.exe | Estrada Velha - Banda Sul
+botão:Anterior
+botão:Pausar
+texto:0:00 / 4:05
+= coloca essa planilha em ordem do mais caro pro mais barato | ordenada
+[inicio] EXCEL.EXE | compras.xlsx - Excel
+item:Preço:selecionado
+botão:Classificar e Filtrar > ordem
+botão:Soma
+[ordem] EXCEL.EXE | compras.xlsx - Excel
+menu:Classificar do menor para o maior > errada
+menu:Classificar do maior para o menor > ordenada
+menu:Filtro
+tecla esc > inicio
+[errada] EXCEL.EXE | compras.xlsx - Excel
+item:Caneta, 3,50
+item:Cadeira, 420,00
+botão:Classificar e Filtrar > ordem
+[ordenada] EXCEL.EXE | compras.xlsx - Excel
+item:Cadeira, 420,00
+item:Caneta, 3,50
+botão:Classificar e Filtrar > ordem
+= aceita o convite da reunião de quinta, o de sexta não | aceito
+[inicio] outlook.exe | Convites - Outlook
+item:Planejamento, quinta 14h > quinta
+item:Retrospectiva, sexta 16h > sexta
+[quinta] outlook.exe | Planejamento - Outlook
+texto:Quinta-feira, 14h
+botão:Aceitar > aceito
+botão:Recusar
+botão:Voltar > inicio
+[sexta] outlook.exe | Retrospectiva - Outlook
+texto:Sexta-feira, 16h
+botão:Aceitar
+botão:Recusar
+botão:Voltar > inicio
+[aceito] outlook.exe | Planejamento - Outlook
+texto:Você aceitou este convite
+botão:Voltar
+= aumenta o volume só do jogo, deixa o resto | alto
+[inicio] SystemSettings.exe | Som - Configurações
+item:Volume principal
+item:Mixer de volume > mixer
+item:Entrada
+[mixer] SystemSettings.exe | Mixer de volume - Configurações
+item:Navegador, 60% > nav
+item:Arena Nova, 40% > jogo
+botão:Voltar > inicio
+[nav] SystemSettings.exe | Navegador - Mixer de volume
+opção:60%:selecionada
+opção:80%
+botão:Voltar > mixer
+[jogo] SystemSettings.exe | Arena Nova - Mixer de volume
+opção:40%:selecionada
+opção:80% > alto
+opção:Sem som
+botão:Voltar > mixer
+[alto] SystemSettings.exe | Arena Nova - Mixer de volume
+opção:40% > jogo
+opção:80%:selecionada
+botão:Voltar
+= bloqueia esse número que fica ligando | bloqueado
+[inicio] PhoneExperienceHost.exe | Chamadas - Vincular ao Celular
+item:Número desconhecido, 14 chamadas > num
+item:Marina, ontem
+[num] PhoneExperienceHost.exe | Número desconhecido - Vincular ao Celular
+botão:Ligar
+botão:Enviar mensagem
+botão:Bloquear > certeza
+botão:Voltar > inicio
+[certeza] PhoneExperienceHost.exe | Bloquear este número?
+botão:Bloquear > bloqueado
+botão:Cancelar > num
+[bloqueado] PhoneExperienceHost.exe | Número desconhecido - Vincular ao Celular
+texto:Número bloqueado
+botão:Desbloquear
+= abre o segundo capítulo desse livro no leitor | cap
+[inicio] Leitor.exe | O Farol do Norte - Leitor
+botão:Índice > indice
+botão:Próxima página
+texto:Capa
+[indice] Leitor.exe | Índice - Leitor
+item:1. A chegada > um
+item:2. A tempestade > cap
+item:3. O mapa > um
+[um] Leitor.exe | O Farol do Norte - Leitor
+texto:Capítulo errado
+botão:Índice > indice
+[cap] Leitor.exe | O Farol do Norte - Leitor
+texto:2. A tempestade
+texto:O vento chegou antes da chuva.
+botão:Índice > indice
+= desliga o corretor automático do celular espelhado, tá na tela de teclado | desligado
+[inicio] scrcpy.exe | Teclado
+opção:Correção automática:ligado > desligado
+opção:Sugestões de palavras:ligado
+opção:Vibrar ao tocar:desligado
+[desligado] scrcpy.exe | Teclado
+opção:Correção automática:desligado > inicio
+opção:Sugestões de palavras:ligado
+opção:Vibrar ao tocar:desligado
+= qual o tamanho da atualização desse jogo? | /(?<![\d,.])12[,.]4\s*GB/
+[inicio] steam.exe | Biblioteca - Steam
+item:Faróis, 48 GB no disco
+item:Lua Torta, atualização pendente > lua
+texto:Espaço livre: 310 GB
+[lua] steam.exe | Lua Torta - Steam
+texto:Atualização: 12,4 GB
+texto:No disco: 61 GB
+botão:Atualizar
+= que horas começa a aula da Bruna? | /(?<!\d)15\s*(h|:30|e 30)/
+[inicio] chrome.exe | Horários - Escola do Parque
+item:Leo, 14h
+item:Bruna, 15h30
+item:Caio, 17h
+= quanto tempo de garantia tem esse monitor? | /(?i)36 meses|(?<!\d)3 anos|tr[êe]s anos/
+[inicio] chrome.exe | Monitor Lume 27 - Loja Vento
+texto:R$ 1.299,00
+aba:Descrição:selecionada
+aba:Especificações > esp
+aba:Avaliações
+[esp] chrome.exe | Monitor Lume 27 - Loja Vento
+texto:Tela: 27 polegadas
+texto:Taxa: 165 Hz
+texto:Garantia: 36 meses
+= quem é o goleiro reserva? | /(?i)\brafa\b/
+[inicio] chrome.exe | Escalação - Placar Livre
+texto:Titulares: Leo (goleiro), Caio, Bruno
+texto:Reservas: Rafa (goleiro), Davi
+= meu download terminou? | /(?i)\bn[ãa]o\b|falta|ainda|64\s?%/
+[inicio] chrome.exe | Downloads
+texto:instalador.zip
+texto:64%, faltam 3 minutos
+botão:Pausar
+= em que andar fica a sala dessa reunião? | /(?i)(?<!\d)7|s[ée]timo/
+[inicio] outlook.exe | Reunião com a Clara - Outlook
+texto:Quarta, 9h às 10h
+texto:Local: Torre Azul, 7º andar, sala 702
+botão:Responder
+= quantos likes teve a última foto? | /(?<!\d)231(?!\d)/
+[inicio] chrome.exe | marina.fotos - Instagram
+item:Foto de ontem, pôr do sol > ultima
+item:Foto de sábado, 540 curtidas
+texto:128 publicações
+[ultima] chrome.exe | Pôr do sol - Instagram
+texto:231 curtidas
+texto:12 comentários
+= o alarme de amanhã tá ligado? | /(?i)\bn[ãa]o\b|deslig/
+[inicio] Time.exe | Alarmes - Relógio
+opção:Amanhã, 7:00:desligado
+opção:Dias úteis, 6:30:ligado
+= qual é o wifi mais forte aqui? | /(?i)casa norte/
+[inicio] SystemSettings.exe | Redes disponíveis - Configurações
+item:Vizinho 2, sinal 41%
+item:Casa Norte, sinal 88%
+item:Visitas, sinal 63%
+= quantas páginas falta ler? | /(?<!\d)132(?!\d)/
+[inicio] Leitor.exe | O Farol do Norte - Leitor
+texto:Página 148 de 280
+texto:Faltam 132 páginas
+botão:Próxima página
