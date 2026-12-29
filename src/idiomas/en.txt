@@ -7923,3 +7923,4 @@ Troca o critério 	Change criterion
  por 	 to 
 Escolha o serviço	Choose the service
 Escolha o modelo	Choose the model
+Lendo o processador	Reading the processor
