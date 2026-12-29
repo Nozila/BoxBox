@@ -4902,3 +4902,45 @@ jogos ocupam	games take
 sem dado	no data
 Conferir arquivos	Check files
 Downloads	Downloads
+O termostato está segurando o clock	The thermostat is holding the clock
+No teto de temperatura	At the temperature ceiling
+O computador baixou o clock garantido por calor	The computer lowered the guaranteed clock because of heat
+O computador baixou o clock garantido por energia	The computer lowered the guaranteed clock because of power
+Preso ao clock de outra peça	Tied to the clock of another part
+O clock garantido caiu, sem motivo conhecido	The guaranteed clock dropped, for no known reason
+Parece o limite de energia	This looks like the power limit
+Nada segura: há pouco trabalho	Nothing is holding it: there is little work
+Nada segura o processador	Nothing is holding the processor
+ Marca do Windows: 	 Windows flag: 
+O Box Box baixou o clock para até 	Box Box lowered the clock to at most 
+ MHz para ficar na temperatura que você escolheu.	 MHz to stay at the temperature you chose.
+ °C, perto do máximo de 	 °C, close to the maximum of 
+ °C. A partir daqui, só refrigeração dá mais clock.	 °C. From here on, only better cooling gives more clock.
+O Windows recebeu a ordem de garantir só 	Windows was told to guarantee only 
+ do normal, com calor como motivo.	 of the usual, with heat as the reason.
+ do normal, com energia como motivo.	 of the usual, with power as the reason.
+O Windows garante só 	Windows guarantees only 
+ do normal, porque o clock ou a voltagem está ligado a outra peça.	 of the usual, because the clock or the voltage is tied to another part.
+ do normal.	 of the usual.
+ Ele não disse o motivo.	 It did not say why.
+ Esse número não está na documentação, então não concluo nada.	 That number is not in the documentation, so I draw no conclusion.
+Cheio de trabalho e sem calor, mas os watts pararam em 	Full of work and cool, but the watts stopped at 
+. Costuma ser o limite de energia do fabricante. É uma dedução, não uma leitura.	. That is usually the maker's power limit. It is a deduction, not a reading.
+Ele descansa entre uma tarefa e outra, então o clock e os watts caem.	It rests between tasks, so the clock and the watts drop.
+Sem teto de temperatura e sem aviso de limite do Windows.	No temperature ceiling and no limit reported by Windows.
+O Windows não informou os contadores do processador.	Windows did not report the processor counters.
+nada segurou o processador	nothing held the processor
+calor em 	heat for 
+ do tempo e energia em 	 of the time and power for 
+energia em 	power for 
+O que segura o processador	What holds the processor back
+Clock garantido	Guaranteed clock
+Descanso leve	Light rest
+Descanso profundo	Deep rest
+Núcleos guardados	Parked cores
+O que o Windows garante hoje, comparado com o melhor que cada núcleo já garantiu neste computador.	What Windows guarantees now, compared with the best each core has guaranteed on this computer.
+Parte do tempo em que os núcleos tinham o que fazer.	Share of the time in which the cores had something to do.
+Estados C1 e C2: volta ao trabalho na hora.	States C1 and C2: back to work at once.
+Estado C3: gasta o mínimo. Mais disso, menos calor parado.	State C3: spends the least. More of it, less heat when idle.
+Núcleos que o Windows deixou de lado para poupar energia.	Cores Windows set aside to save energy.
+Na última partida medida, 	In the last measured match, 

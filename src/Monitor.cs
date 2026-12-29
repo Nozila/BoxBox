@@ -67,8 +67,10 @@ namespace BoxBox
         public int Hz { get; set; } public bool Unplugged { get; set; } public double Lately { get; set; } // fastest rate of the screen; stutters in the last seconds
         public int[][] Past { get; set; } [System.Web.Script.Serialization.ScriptIgnore] public string Spoken { get; set; } /* what the assistant is saying over the game; not part of the readings */ public Stats Aside(string text) { Stats s = (Stats)MemberwiseClone(); s.Spoken = text; return s; } public string Say { get; set; } public string SayMore { get; set; } public int SayKind { get; set; } public List<Warn> Warns { get; set; } public int Turn { get; set; } // filled by Watcher: Warns is everything wrong now, Turn the one being shown
         public int Test { get; set; } public int TestLeft { get; set; } public string TestText { get; set; } // benchmark: 0 nothing, 1 waiting, 2 recording, 3 result
+        public string CpuHold { get; set; } public double CpuPromise { get; set; } public int CpuWhy { get; set; } public int CpuMarks { get; set; } // what holds the processor (Rein.Reasons); the least any core promises against its own normal, percent; the marks that explain a drop, and all the marks there are
+        public double Rest1 { get; set; } public double Rest2 { get; set; } public double Rest3 { get; set; } public double Idle { get; set; } public int Parked { get; set; } // share of the time in each level of rest, percent; cores put away by Windows
         public int Charge { get; set; }          // battery limit in force, 0 = none, -1 = not available
-        public Stats() { Core = Ahead = VideoUsed = -1; MouseLeft = FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
+        public Stats() { CpuHold = ""; CpuPromise = Rest1 = Rest2 = Rest3 = Idle = -1; CpuMarks = Parked = -1; Core = Ahead = VideoUsed = -1; MouseLeft = FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
 
         public const double LowMemory = 1.5;
         /// Why there is no frame rate, in the words of the screens. fresh: the part with permission already listens to both sources.
@@ -119,7 +121,8 @@ namespace BoxBox
         public double GpuTemp { get; set; } public double GpuMhz { get; set; } public double GpuWatts { get; set; }
         public string Name { get; set; } public double Fps { get; set; } public double Low { get; set; } public double Capped { get; set; } public int Offset { get; set; }
         public double GpuLimit { get; set; } public double CpuLimit { get; set; } public double LowMemory { get; set; } public double Lock { get; set; } public int LockedAt { get; set; } // share of the time, 0..1; Lock: held at LockedAt frames per second
-        readonly int[] counts = new int[13];
+        public double HeldHeat { get; set; } public double HeldPower { get; set; } public double Deep { get; set; } public double Promise { get; set; } public double CpuSeen { get; set; } // processor: share of the time held by heat and by energy, and in deep rest; the least it promised, percent; seconds with a reading
+        readonly int[] counts = new int[15];
         static double Mean(double old, double v, ref int n) { if (v < 0) return old; n++; return old + (v - old) / n; }
         public static List<Session> Load(string file)
         {
@@ -133,6 +136,7 @@ namespace BoxBox
             CpuTemp = Mean(CpuTemp, s.CpuTemp, ref counts[0]); CpuMhz = Mean(CpuMhz, s.CpuMhz, ref counts[1]); CpuWatts = Mean(CpuWatts, s.CpuWatts, ref counts[2]);
             GpuTemp = Mean(GpuTemp, s.GpuTemp, ref counts[3]); GpuMhz = Mean(GpuMhz, s.GpuMhz, ref counts[4]); GpuWatts = Mean(GpuWatts, s.GpuWatts, ref counts[5]);
             Fps = Mean(Fps, s.Fps, ref counts[9]); Low = Mean(Low, s.Low, ref counts[10]); Capped = Mean(Capped, s.Cap > 0 ? 1 : 0, ref counts[11]); Offset = Math.Max(Offset, s.Offset);
+            if (!string.IsNullOrEmpty(s.CpuHold)) { double all = CpuSeen + seconds; HeldHeat += ((Rein.Hot(s.CpuHold) ? 1 : 0) - HeldHeat) * seconds / all; HeldPower += ((Rein.Fed(s.CpuHold) ? 1 : 0) - HeldPower) * seconds / all; CpuSeen = all; if (s.CpuPromise > 0) Promise = Promise <= 0 ? s.CpuPromise : Math.Min(Promise, s.CpuPromise); } Deep = Mean(Deep, s.Rest3 < 0 ? -1 : s.Rest3 / 100, ref counts[13]);
             GpuLimit = Mean(GpuLimit, s.GpuUse < 0 ? -1 : s.Limit() == "gpu" ? 1 : 0, ref counts[6]);
             CpuLimit = Mean(CpuLimit, s.GpuUse < 0 ? -1 : s.Limit() == "cpu" ? 1 : 0, ref counts[7]);
             Lock = Mean(Lock, s.GpuUse < 0 ? -1 : s.Locked > 0 ? 1 : 0, ref counts[12]); if (s.Locked > 0) LockedAt = s.Locked; LowMemory = Mean(LowMemory, s.FreeGb < 0 ? -1 : s.FreeGb < Stats.LowMemory ? 1 : 0, ref counts[8]);
@@ -234,7 +238,7 @@ namespace BoxBox
         [DllImport("pdh")] static extern uint PdhCollectQueryData(IntPtr query);
         [DllImport("pdh")] static extern uint PdhGetFormattedCounterValue(IntPtr counter, uint format, IntPtr type, out Value v);
         [DllImport("pdh")] static extern uint PdhCloseQuery(IntPtr query);
-        IntPtr query, zones; readonly IntPtr packages; readonly IntPtr zone, watts, use, nominal; readonly Zones unknown = new Zones(); readonly IntPtr[] speed = new IntPtr[4], cores = new IntPtr[Math.Min(64, Environment.ProcessorCount)]; Stopwatch age;
+        IntPtr query, zones; readonly IntPtr packages; readonly IntPtr zone, watts, use, nominal, promise, marks, parked, rest1, rest2, rest3, idle; readonly Zones unknown = new Zones(); readonly IntPtr[] speed = new IntPtr[4], cores = new IntPtr[Math.Min(64, Environment.ProcessorCount)]; Stopwatch age;
         public Counters()
         {
             if (PdhOpenQuery(null, IntPtr.Zero, out zones) != 0 || PdhAddEnglishCounter(zones, Machine.Known ? @"\Thermal Zone Information(\_TZ.TZ0)\High Precision Temperature" : @"\Thermal Zone Information(*)\High Precision Temperature", IntPtr.Zero, out zone) != 0) zone = IntPtr.Zero;
@@ -242,7 +246,9 @@ namespace BoxBox
             watts = Add(@"\Energy Meter(RAPL_Package0_PKG)\Power"); if (watts == IntPtr.Zero) packages = Add(@"\Energy Meter(*)\Power"); use = Add(@"\Processor Information(_Total)\% Processor Time"); nominal = Add(@"\Processor Information(0,0)\Processor Frequency");
             for (int i = 0; i < cores.Length; i++) cores[i] = Add(@"\Processor Information(0," + i + @")\% Processor Time");
             for (int i = 0; i < 4; i++) speed[i] = Add(@"\Processor Information(0," + i * 2 + @")\% Processor Performance"); // one thread of each performance core
+            promise = Add(@"\Processor Information(*)\% Performance Limit"); marks = Add(@"\Processor Information(*)\Performance Limit Flags"); parked = Add(@"\Processor Information(*)\Parking Status"); rest1 = Add(@"\Processor Information(_Total)\% C1 Time"); rest2 = Add(@"\Processor Information(_Total)\% C2 Time"); rest3 = Add(@"\Processor Information(_Total)\% C3 Time"); idle = Add(@"\Processor Information(_Total)\% Idle Time");
         }
+        internal readonly Rein Rein = new Rein(); static List<KeyValuePair<string, double>> Every(IntPtr c) { List<KeyValuePair<string, double>> l = new List<KeyValuePair<string, double>>(); Adapter.Each(c, delegate(string n, double v) { l.Add(new KeyValuePair<string, double>(n, v)); }); return l; }
         IntPtr Add(string path) { IntPtr c; return PdhAddEnglishCounter(query, path, IntPtr.Zero, out c) == 0 ? c : IntPtr.Zero; }
         static double Get(IntPtr c) { Value v; return c != IntPtr.Zero && PdhGetFormattedCounterValue(c, 0x8200, IntPtr.Zero, out v) == 0 && v.Status <= 1 ? v.Number : -1; }
         /// The processor temperature as Windows knows it, or -1.
@@ -252,6 +258,7 @@ namespace BoxBox
             if (query == IntPtr.Zero || PdhCollectQueryData(query) != 0) return;
             bool first = age == null || age.ElapsedMilliseconds > 10000; age = Stopwatch.StartNew(); if (first) return; // every value is a difference between two readings
             double w = packages == IntPtr.Zero ? Get(watts) : Package(packages), mhz = Get(nominal), sum = 0; int n = 0; if (w >= 0) s.CpuWatts = w / 1000; s.CpuUse = Get(use); s.Cores = new int[cores.Length]; for (int i = 0; i < cores.Length; i++) { double c = Math.Max(0, Math.Min(100, Get(cores[i]))); s.Cores[i] = (int)Math.Round(c); s.Core = Math.Max(s.Core, c); }
+            Rein.Cores(s, Every(promise), Every(marks)); s.Rest1 = Get(rest1); s.Rest2 = Get(rest2); s.Rest3 = Get(rest3); s.Idle = Get(idle); if (parked != IntPtr.Zero) { s.Parked = 0; foreach (KeyValuePair<string, double> p in Every(parked)) if (p.Key.IndexOf("_Total", StringComparison.OrdinalIgnoreCase) < 0 && p.Value > 0) s.Parked++; }
             foreach (IntPtr c in speed) { double p = Get(c); if (p > 0) { sum += p; n++; } }
             if (n > 0 && mhz > 0) s.CpuMhz = sum / n * mhz / 100;
         }
@@ -414,7 +421,7 @@ namespace BoxBox
                     if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); Brake(Motor.OnCard(), DateTime.Now);
                     if (watching || gameId != 0 || warm)
                     {
-                        Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Drive(s, front, passed); if (careful) { s.Careful = true; if (s.Cap > 0) s.Held = s.Cap; }
+                        Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); counters.Rein.Judge(s, passed); Drive(s, front, passed); if (careful) { s.Careful = true; if (s.Cap > 0) s.Held = s.Cap; }
                         if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); forecast.Add(s, passed); s.Ahead = forecast.Next; Trace(s); s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); } else { recorder.Skip(passed); forecast.Break(); } }
                         s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); watcher.Add(s); if (Testing != null) Testing(config, s, front, passed); if (Report != null && watching) Report(s); if (Glance != null) Glance(config, s);
                     }

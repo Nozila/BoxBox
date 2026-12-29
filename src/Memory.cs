@@ -12,15 +12,15 @@ namespace BoxBox
     /// One line of a match: the averages of about five seconds.
     public sealed class Moment
     {
-        public double At, Fps, Low, Worst, Stutters, CpuTemp, CpuMhz, CpuUse, CpuWatts, GpuTemp, GpuMhz, GpuUse, GpuWatts, FreeGb, Cap, Offset, CpuLimit, GpuLimit, ClockLimit, Margin = Stats.NoMargin, Video = -1, Core = -1; // Video: GB in use on the graphics chip; Core: busiest logical processor
-        internal static readonly string[] Names = { "s", "fps", "fps1", "pior_ms", "engasgos", "cpu_c", "cpu_mhz", "cpu_uso", "cpu_w", "gpu_c", "gpu_mhz", "gpu_uso", "gpu_w", "ram_livre", "placa_ate", "undervolt", "limite_cpu", "limite_gpu", "cpu_ate", "margem", "video_gb", "nucleo" }; const int First = 19; // the oldest files had 19 columns
-        double[] All() { return new double[] { At, Fps, Low, Worst, Stutters, CpuTemp, CpuMhz, CpuUse, CpuWatts, GpuTemp, GpuMhz, GpuUse, GpuWatts, FreeGb, Cap, Offset, CpuLimit, GpuLimit, ClockLimit, Margin, Video, Core }; }
+        public double At, Fps, Low, Worst, Stutters, CpuTemp, CpuMhz, CpuUse, CpuWatts, GpuTemp, GpuMhz, GpuUse, GpuWatts, FreeGb, Cap, Offset, CpuLimit, GpuLimit, ClockLimit, Margin = Stats.NoMargin, Video = -1, Core = -1, Promise = -1, Mark = -1, Hold, Deep = -1; // Promise, Mark, Hold and Deep: see Rein; Video: GB in use on the graphics chip; Core: busiest logical processor
+        internal static readonly string[] Names = { "s", "fps", "fps1", "pior_ms", "engasgos", "cpu_c", "cpu_mhz", "cpu_uso", "cpu_w", "gpu_c", "gpu_mhz", "gpu_uso", "gpu_w", "ram_livre", "placa_ate", "undervolt", "limite_cpu", "limite_gpu", "cpu_ate", "margem", "video_gb", "nucleo", "cpu_garantido", "cpu_marca", "cpu_motivo", "cpu_descanso" }; const int First = 19; // the oldest files had 19 columns
+        double[] All() { return new double[] { At, Fps, Low, Worst, Stutters, CpuTemp, CpuMhz, CpuUse, CpuWatts, GpuTemp, GpuMhz, GpuUse, GpuWatts, FreeGb, Cap, Offset, CpuLimit, GpuLimit, ClockLimit, Margin, Video, Core, Promise, Mark, Hold, Deep }; }
         public string Line() { StringBuilder b = new StringBuilder(); foreach (double v in All()) { if (b.Length > 0) b.Append(';'); b.Append(Math.Round(v, 2).ToString(CultureInfo.InvariantCulture)); } return b.ToString(); }
-        public Stats ToStats() { Stats s = new Stats(); s.Game = "?"; s.Fps = Fps > 0 ? Fps : -1; s.Low = Low > 0 ? Low : -1; s.CpuTemp = CpuTemp; s.CpuMhz = CpuMhz; s.CpuWatts = CpuWatts; s.GpuTemp = GpuTemp; s.GpuMhz = GpuMhz; s.GpuWatts = GpuWatts; s.GpuUse = GpuUse; s.FreeGb = FreeGb; s.Cap = (int)Cap; s.Margin = (int)Margin; if (CpuLimit < .5) s.Held = s.Cap; s.Offset = (int)Offset; s.CpuHot = CpuLimit >= .5; s.GpuSpare = CpuLimit >= .5; return s; }
+        public Stats ToStats() { Stats s = new Stats(); s.Game = "?"; s.Fps = Fps > 0 ? Fps : -1; s.Low = Low > 0 ? Low : -1; s.CpuTemp = CpuTemp; s.CpuMhz = CpuMhz; s.CpuWatts = CpuWatts; s.GpuTemp = GpuTemp; s.GpuMhz = GpuMhz; s.GpuWatts = GpuWatts; s.GpuUse = GpuUse; s.FreeGb = FreeGb; s.Cap = (int)Cap; s.Margin = (int)Margin; if (CpuLimit < .5) s.Held = s.Cap; s.Offset = (int)Offset; s.CpuHot = CpuLimit >= .5; s.GpuSpare = CpuLimit >= .5; s.CpuPromise = Promise; s.CpuWhy = Math.Max(0, (int)Mark); int h = (int)Hold; s.CpuHold = h > 0 && h < Rein.Reasons.Length ? Rein.Reasons[h] : ""; s.Rest3 = Deep; return s; }
         public static Moment Parse(string line)
         {
-            string[] p = line.Split(';'); if (p.Length != Names.Length && p.Length != First && p.Length != First + 1) return null; double[] v = new double[Names.Length]; v[First] = Stats.NoMargin; v[First + 1] = v[First + 2] = -1; for (int i = 0; i < p.Length; i++) if (!double.TryParse(p[i], NumberStyles.Float, CultureInfo.InvariantCulture, out v[i])) return null;
-            Moment m = new Moment(); m.At = v[0]; m.Fps = v[1]; m.Low = v[2]; m.Worst = v[3]; m.Stutters = v[4]; m.CpuTemp = v[5]; m.CpuMhz = v[6]; m.CpuUse = v[7]; m.CpuWatts = v[8]; m.GpuTemp = v[9]; m.GpuMhz = v[10]; m.GpuUse = v[11]; m.GpuWatts = v[12]; m.FreeGb = v[13]; m.Cap = v[14]; m.Offset = v[15]; m.CpuLimit = v[16]; m.GpuLimit = v[17]; m.ClockLimit = v[18]; m.Margin = v[19]; m.Video = v[20]; m.Core = v[21]; return m;
+            string[] p = line.Split(';'); if (p.Length != Names.Length && p.Length != First && p.Length != First + 1 && p.Length != First + 3) return null; double[] v = new double[Names.Length]; v[First] = Stats.NoMargin; v[First + 1] = v[First + 2] = v[First + 3] = v[First + 4] = v[First + 6] = -1; for (int i = 0; i < p.Length; i++) if (!double.TryParse(p[i], NumberStyles.Float, CultureInfo.InvariantCulture, out v[i])) return null;
+            Moment m = new Moment(); m.At = v[0]; m.Fps = v[1]; m.Low = v[2]; m.Worst = v[3]; m.Stutters = v[4]; m.CpuTemp = v[5]; m.CpuMhz = v[6]; m.CpuUse = v[7]; m.CpuWatts = v[8]; m.GpuTemp = v[9]; m.GpuMhz = v[10]; m.GpuUse = v[11]; m.GpuWatts = v[12]; m.FreeGb = v[13]; m.Cap = v[14]; m.Offset = v[15]; m.CpuLimit = v[16]; m.GpuLimit = v[17]; m.ClockLimit = v[18]; m.Margin = v[19]; m.Video = v[20]; m.Core = v[21]; m.Promise = v[22]; m.Mark = v[23]; m.Hold = v[24]; m.Deep = v[25]; return m;
         }
     }
 
@@ -29,7 +29,7 @@ namespace BoxBox
     public sealed class Recorder : IDisposable
     {
         public const string Unfinished = "aberta.txt"; const int Keep = 300;
-        readonly string folder; FileStream file; Moment sum; int n; double from, clock, lastStutters; readonly int[] seen = new int[15];
+        readonly string folder; FileStream file; Moment sum; int n; double from, clock, lastStutters; readonly int[] seen = new int[15], why = new int[Rein.Reasons.Length];
         public string Name { get; private set; }
         public Recorder(string dir) { folder = dir; }
         public void Begin(string key, DateTime when)
@@ -41,13 +41,15 @@ namespace BoxBox
             catch (IOException) { file = null; } catch (UnauthorizedAccessException) { file = null; } sum = null; clock = from = lastStutters = 0;
         }
         void Put(string s) { byte[] b = Encoding.UTF8.GetBytes(s + "\r\n"); file.Write(b, 0, b.Length); file.Flush(true); }
+        static int Top(int[] v) { int t = 0; foreach (int x in v) t = Math.Max(t, x); return t; }
         static void Mean(ref double to, double v, ref int k) { if (v < 0) return; k++; to += (v - to) / k; }
         public void Add(Stats s, double seconds)
         {
-            clock += seconds; if (file == null) return; if (sum == null) { sum = new Moment(); from = clock; n = 0; Array.Clear(seen, 0, seen.Length); } n++;
+            clock += seconds; if (file == null) return; if (sum == null) { sum = new Moment(); from = clock; n = 0; Array.Clear(seen, 0, seen.Length); Array.Clear(why, 0, why.Length); } n++;
             Mean(ref sum.Fps, s.Fps, ref seen[0]); Mean(ref sum.Low, s.Low, ref seen[1]); sum.Worst = Math.Max(sum.Worst, s.Worst); if (s.Stutters >= 0) { double d = s.Stutters - lastStutters; if (d > 0) sum.Stutters += d; lastStutters = s.Stutters; }
             Mean(ref sum.CpuTemp, s.CpuTemp, ref seen[2]); Mean(ref sum.CpuMhz, s.CpuMhz, ref seen[3]); Mean(ref sum.CpuUse, s.CpuUse, ref seen[4]); Mean(ref sum.CpuWatts, s.CpuWatts, ref seen[5]); Mean(ref sum.GpuTemp, s.GpuTemp, ref seen[6]); Mean(ref sum.GpuMhz, s.GpuMhz, ref seen[7]); Mean(ref sum.GpuUse, s.GpuUse, ref seen[8]); Mean(ref sum.GpuWatts, s.GpuWatts, ref seen[9]); Mean(ref sum.FreeGb, s.FreeGb, ref seen[10]); Mean(ref sum.Video, s.VideoUsed, ref seen[11]); Mean(ref sum.Core, s.Core, ref seen[12]);
             string l = s.Limit(); int a = n - 1, b = n - 1; Mean(ref sum.CpuLimit, l == "cpu" ? 1 : 0, ref a); Mean(ref sum.GpuLimit, l == "gpu" ? 1 : 0, ref b); sum.Cap = s.Cap; sum.Offset = s.Offset; sum.ClockLimit = s.ClockLimit; sum.Margin = Math.Min(sum.Margin, s.Margin);
+            if (s.CpuPromise >= 0) { sum.Promise = sum.Promise < 0 ? s.CpuPromise : Math.Min(sum.Promise, s.CpuPromise); sum.Mark = Math.Max(0, sum.Mark); sum.Mark = (int)sum.Mark | s.CpuWhy; } if (s.Rest3 >= 0) { Mean(ref sum.Deep, s.Rest3, ref seen[13]); } int r = Math.Max(0, Array.IndexOf(Rein.Reasons, s.CpuHold ?? "")); why[r]++; sum.Hold = Array.IndexOf(why, Top(why)); // the reason seen the most in these seconds
             if (clock - from >= 4.5) { sum.At = clock; try { Put(sum.Line()); } catch (IOException) { file = null; } sum = null; }
         }
         /// The game is open but not in front: time goes by without readings.
