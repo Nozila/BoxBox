@@ -32,7 +32,9 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
 - **Usa os programas por você.** Abre, pesquisa, clica e escreve. Ele tem um cursor só dele, e o seu continua livre: mexa no mouse e aparece o botão Parar. A cada passo ele vê todas as janelas abertas, menos as proibidas. O programa que já está instalado ele abre, em vez de procurar no navegador. Quando trava, ele olha a janela, explora, pesquisa como se faz e tenta outro caminho. O que deu certo fica guardado, e na próxima vez ele repete sem gastar IA.
 - **Compara fazendo a conta.** "Qual é o maior arquivo desta lista?" Quando a tela mostra o número de cada item, quem compara é o próprio programa, e não a IA. Se o número só aparece dentro de cada item, ele abre um por um, volta e compara.
-- **Confere o que fez.** Ao ligar ou desligar algo, ele olha como estava antes e como ficou. Com a IA do seu computador, um botão que ainda falta clicar não vale como prova.
+- **Confere o que fez.** Ao ligar ou desligar algo, ele olha como estava antes e como ficou. Um botão que ainda falta clicar não vale como prova. Quando não consegue confirmar na tela, ele diz.
+- **Desenha no Paint.** Com cor e sombra, camada por camada. O resultado varia muito com a IA escolhida.
+- **Toca música pelo nome.** "Toca", com o nome da música, no Spotify ou em outro player.
 - **Pesquisa e responde.** "Pesquisa empresas que mandam amostras grátis, separa por grupo e me manda." Ele lê os sites, um por um, e devolve a lista na conversa, com o endereço de onde tirou cada coisa. Uma pergunta, como "qual criptomoeda mais subiu hoje?", volta com a resposta e as fontes. Se nenhuma página responde com clareza, ele diz isso.
 - **Lê o que você manda.** PDF, Word, Excel, fotos e texto: anexe, arraste, cole ou mande do celular. Ele também cria Word, Excel, PDF e texto.
 - **Aprende vendo você.** Diga "aprende a fechar o caixa", faça uma vez, e ele repete quando você pedir. Dá para passar a outra pessoa as tarefas que você ensinou, e ela vê os passos antes de aceitar.
@@ -43,8 +45,10 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Fica de olho na tela.** "Me avisa quando o download terminar." Ele acompanha e avisa.
 - **Dita em qualquer programa.** Aperte uma tecla e fale: vírgula, ponto final, nova linha. O som não sai do computador.
 - **Entende enquanto você fala.** Sem jogo aberto, um programa instalado já começa a abrir antes do fim da frase. Se o nome dele sai errado no reconhecimento, como "abre o time" no lugar de "abre a Steam", ele compara o som com os programas que você tem e corrige.
+- **Conversa de verdade.** Fale por cima e ele se cala. "Abre o Word, não, o Excel" abre o Excel. Se você faz uma pausa e continua, ele junta as duas partes.
 - **Assistentes com nome.** "Marina, revisa este texto." Até oito, cada um com o seu papel e a sua conversa.
 - **Lê em voz alta para um arquivo.** "Transforma o arquivo contrato em áudio."
+- **Dubla vídeos.** Até 10 minutos, para o idioma em que você usa o programa. O vídeo fica no computador; o texto do que foi dito vai para a IA que você escolheu.
 - **Funciona sem IA.** Timers, contas, lembretes, gastos e o estado do computador saem na hora, sem internet. Com uma IA, ele entende perguntas livres e tarefas inteiras.
 - **Você escolhe quem pensa.** Google Gemini, que tem chave gratuita, OpenAI, OpenRouter, Groq, qualquer serviço compatível, ou um modelo no seu próprio PC. O Box Box baixa o modelo da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele de lá quando um jogo abre. Se a placa chega a 85 °C, a IA descansa alguns segundos entre uma resposta e outra.
 
@@ -57,7 +61,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Arquivos em ordem.** Organiza pastas por tipo ou por mês, mostra antes o que vai mover, nunca apaga e desfaz tudo.
 - **Lê o seu e-mail, se você ligar.** Conta os não lidos, avisa quando chega o de alguém e responde sobre eles. Só lê: não marca, não apaga e não envia.
 - **Cuida da casa.** "Apaga a luz da sala", pelo seu [Home Assistant](https://www.home-assistant.io) ou direto em lâmpadas e tomadas de algumas marcas. Fechaduras, alarmes e portões ficam de fora.
-- **Rede e câmeras.** Mostra quem está no seu Wi-Fi e as portas abertas no roteador, abre as câmeras da casa e avisa quando algo se mexe. Só olha a rede quando você pede, e as imagens ficam no seu computador. Abre porta no roteador para um aparelho da casa, com hora para fechar, e manda um vídeo ou uma foto para a TV, sempre depois do seu sim.
+- **Rede e câmeras.** Mostra quem está no seu Wi-Fi e as portas abertas no roteador, abre as câmeras da casa e avisa quando algo se mexe. Controla o volume e a pausa de TVs e caixas de som. Só olha a rede quando você pede, e as imagens ficam no seu computador, a não ser que você ligue o envio. Abre porta no roteador para um aparelho da casa, com hora para fechar, e manda um vídeo ou uma foto para a TV, sempre depois do seu sim.
 - **Terminal e compras, se você ligar.** Os dois nascem desligados. Cada comando aparece inteiro na tela e só roda com o seu sim. Na compra, ele mostra o total e espera a sua resposta.
 - **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io).
 
@@ -69,7 +73,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
 - **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, som só do jogo e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
 - **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. A prévia repete a sua última partida medida, segundo a segundo. É uma janela por cima: nada é colocado dentro do jogo.
-- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa (“passa esse jogo para o D”), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
+- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa ("passa esse jogo para o D"), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
 - **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
 - **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
 - **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda os ajustes do driver da NVIDIA, e a cor, a taxa e a escala da tela em cada jogo, com volta ao original ao sair.
@@ -85,6 +89,8 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
 - **Driver com motivo.** Lê as notas da NVIDIA, cruza com os seus jogos e quedas, e diz se vale trocar. Quem instala é você. Do fabricante do computador, abre a página oficial e compara a lista de drivers e BIOS que você copiar de lá.
 - **Ajuste da placa com prova.** Põe lado a lado as partidas no original e com o ajuste: FPS, calor, energia e clock. Só conclui com 3 de cada lado.
+- **Placas AMD e Intel.** Ajustes pelo driver de cada marca, com os limites que ele informa. Ainda não foram testados em uma placa de verdade.
+- **O que abre com o Windows.** A lista completa em Diagnóstico, para ligar e desligar por ali.
 - **Teste do processador.** Um minuto de carga máxima, sem jogo aberto, para ver quanto clock a refrigeração aguenta.
 - **Menu rápido.** Com o botão direito no ícone perto do relógio, você troca energia, ventoinhas e overlay. Cada opção diz em uma linha o que faz.
 - **No jogo.** Foto, gravação e os últimos momentos por atalho, com o gravador do Windows ou o do Box Box, e a tecla Windows travada enquanto você joga.
@@ -101,14 +107,15 @@ Ele lê as suas partidas e diz o que vale mudar no **seu** computador: undervolt
 
 Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua máquina, driver que caiu. Cada aviso diz o que fazer, e o histórico mostra o antes e o depois.
 
-**Puxa conversa.** Fora do jogo, ele chama você quando algo foge do normal: uma queda, uma partida pior que as outras, uma tarefa que falhou ou o disco enchendo. Só a IA do seu computador participa, e nada vai para a internet por causa disso. Você escolhe entre nunca, às vezes e bastante.
+**Puxa conversa.** Fora do jogo, ele chama você quando algo foge do normal: uma queda, uma partida pior que as outras, uma tarefa que falhou, o disco enchendo, a bateria no fim ou um compromisso chegando. Fica quieto em jogo, tela cheia, chamada e reunião, menos para o que é urgente. Se você ignora ou recusa um tipo de aviso, ele chama menos por isso. Só a IA do seu computador participa, e nada vai para a internet por causa disso. Você escolhe entre nunca, às vezes e bastante.
 
 ### Vai junto no celular
 
 ![Painel no celular: o modo tripé em pé, os controles e o modo tripé deitado](docs/telas/celular.png)
 
 - **Painel para iPhone e Android.** Conversas, tarefas, desempenho, biblioteca, quedas, controles, o seu dia e os gastos. Instala pela tela do navegador, sem loja.
-- **Modo tripé, em pé ou deitado.** Celular ao lado enquanto você joga: FPS, calor e memória em números grandes, volume, voz e até seis botões que você escolhe, com a tela acesa.
+- **Modo tripé, em pé ou deitado.** Celular ao lado enquanto você joga: FPS, calor e memória em números grandes, volume, voz e até seis botões que você escolhe, com a tela acesa. Dá para esconder os botões e deixar só os números.
+- **Conversas e memórias com busca.** Toque em uma memória para corrigir.
 - **Conversa por voz, sem usar as mãos.** Toque no microfone uma vez e fale. Ele responde falando e volta a ouvir, até você encerrar.
 - **Rede própria.** O celular e o computador conversam cifrados de ponta a ponta, por um [carteiro](carteiro) que é seu e não lê nada, ou direto, quando você liga e a rede deixa. [Como funciona](docs/REDE.md). Se preferir, use o [Tailscale](https://tailscale.com).
 - **A tela do computador no celular.** Imagem ao vivo, toque, teclado, som e um modo para jogar. Começa desligada, e o computador pergunta antes de mostrar.
@@ -116,12 +123,11 @@ Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua 
 - **Sessões de IA em um lugar só.** As conversas do Claude Code, do Codex e do Antigravity deste computador, com o estado de cada uma e as últimas mensagens. Começa desligado. Dá para responder a uma conversa do Claude que já terminou. [O que cada ferramenta deixa ler](docs/SESSOES.md).
 - **Continua com o PC desligado.** O celular mostra o que viu por último, guarda os pedidos para quando ele voltar e toca os lembretes na hora. Se você permitir, responde com a sua chave do Gemini.
 - **Onde você já conversa.** WhatsApp, Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O Signal também, por um programa livre que você instala. O ntfy e o e-mail recebem só avisos.
+- **SMS pelo seu celular.** Lê e manda por Bluetooth, sem app e sem conta. Antes de mandar, mostra para quem e o texto.
 
 O WhatsApp é experimental: não há caminho oficial, então o Box Box entra como um aparelho conectado ao seu número, só na sua conversa com você mesmo, e o WhatsApp pode desconectar ou bloquear a conta. O Telegram é o mais seguro.
 
 Mexer em programas, arquivos e jogos só funciona com o computador ligado. O uso com ele desligado precisa da rede própria.
-
-- **SMS pelo seu celular.** Lê e manda por Bluetooth, sem app e sem conta. Antes de mandar, mostra para quem e o texto.
 
 ### Cuida do dia
 
@@ -134,6 +140,8 @@ Escreva como você fala: "gastei 40 no iFood", "põe café na lista", "dentista 
 ![Ajustes de voz: seis vozes naturais que falam sem internet](docs/telas/voz.png)
 
 Seis vozes naturais que rodam na sua placa, sem internet e sem conta. Precisam de cerca de 3,6 GB livres de memória de vídeo. Com um jogo aberto, quem fala é a voz do Windows, e a placa fica com o jogo.
+
+Ele também pode falar com a **sua** voz. Você lê uma frase curta, a gravação fica cifrada no computador e dá para apagar. Arquivos e vozes de outras pessoas não entram.
 
 <details>
 <summary><b>Mais telas: controles, tema claro e uso da IA</b></summary>
@@ -170,6 +178,8 @@ Em Ajustes, você guarda uma cópia de tudo em um arquivo: conversas, memórias,
 
 É uma versão de teste sem assinatura digital, então o Windows pode avisar que não conhece o programa. Antes de abrir, [confira se o arquivo é o nosso](SECURITY.md#conferir-um-arquivo-baixado). Para remover, use a lista de aplicativos do Windows.
 
+Depois de instalado, ele procura versão nova uma vez por dia, confere a impressão digital do arquivo e volta atrás se a nova não abrir. Em Ajustes, Sobre, dá para só avisar ou desligar.
+
 Precisa de Windows 10 ou 11 de 64 bits.
 
 **Prefere compilar?** Ele usa o compilador que já vem com o Windows:
@@ -196,7 +206,7 @@ python3 leve/boxbox.py
 | Overlay e benchmark | Em teste | Em teste | Em teste |
 | Temperatura, uso e memória da placa | Testado | Deve funcionar | Deve funcionar com driver recente, sem teste |
 | Consumo e clock da placa | Testado | Deve funcionar | AMD e Intel pelo driver, sem teste em placa dedicada |
-| Undervolt e limite de clock pelo Box Box | Em teste | Deve funcionar | Não |
+| Undervolt e limite de clock pelo Box Box | Em teste | Deve funcionar | AMD e Intel pelo driver, sem teste em placa de verdade |
 | Temperatura do processador | Testada | Se a placa-mãe informar | Se a placa-mãe informar |
 | Termostato do processador | Em teste | Desligado | Desligado |
 | Modo de energia | Do fabricante | Do Windows | Do Windows |
@@ -216,14 +226,15 @@ O que ainda não foi conferido em uso real:
 - Mudar um jogo de disco, os downloads pelo SteamCMD e a volta dos salvos com jogos de verdade.
 - O e-mail, a casa inteligente, o ditado, os perfis com atalho e o limite de energia da placa. O e-mail e a casa foram testados contra servidores simulados.
 - As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
-- O painel, a voz pelo celular, a rede própria, os avisos e o uso com o PC desligado em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
+- O painel, a tela ao vivo, a voz pelo celular, a rede própria, os avisos e o uso com o PC desligado em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
 - O WhatsApp com um número conectado. A ligação com o servidor e o código QR foram conferidos; a conversa, só com uma imitação.
 - O SMS com um celular de verdade e o Signal com uma conta. Foram testados com imitações dos dois.
 - A sua voz gravada, a dublagem de vídeo e interromper falando por cima, com pessoas e caixa de som.
 - As ações repetidas dentro de um jogo, o terminal e as compras.
 - A versão leve em uso no Linux e no macOS, com o agente dela em janelas de verdade. Os testes rodam nos dois, em computadores do GitHub, com janelas inventadas.
 - Os ajustes do driver da NVIDIA, e os arquivos de todos os jogos.
-- Placas AMD e Intel dedicadas.
+- Placas AMD e Intel dedicadas, na leitura e nos ajustes.
+- A comparação antes e depois do ajuste da placa, os perfis só da placa e a força das cores em cada jogo.
 - O reconhecimento de voz com pessoas, em português e em inglês. Abrir o programa antes do fim da frase e corrigir o nome dele só foram conferidos por teste.
 - O programa em inglês com quem fala inglês. As telas e os pedidos foram conferidos por teste.
 
@@ -233,7 +244,7 @@ Modelos pequenos no próprio PC respondem rápido, mas erram mais. Criar imagens
 
 O Kaspersky já marcou o programa como suspeito pela análise de comportamento. Ele ainda não tem assinatura digital, lê sensores e o histórico de jogos, e fica aberto em segundo plano.
 
-Em 26 de dezembro de 2026, a consulta pública da Kaspersky ainda não tinha registro da versão 4.1.0, nem bom nem ruim.
+Em 26 de dezembro de 2026, a consulta pública da Kaspersky ainda não tinha registro da versão 4.1.0, nem bom nem ruim. Em 29 de dezembro, em um computador com Kaspersky, o arquivo de uma versão recente sumiu logo depois de baixado, sem registro do motivo.
 
 Se o seu antivírus reclamar, não desligue a proteção. [Confira o arquivo](SECURITY.md#conferir-um-arquivo-baixado) e abra um relato com o nome do alerta. O que já fizemos e o que falta está em [docs/LANCAMENTO.md](docs/LANCAMENTO.md#antivírus).
 
