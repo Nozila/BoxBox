@@ -4902,3 +4902,4 @@ jogos ocupam	games take
 sem dado	no data
 Conferir arquivos	Check files
 Downloads	Downloads
+A IA hesitou, então perguntei a ela qual destes itens leva até lá.	The AI hesitated, so I asked it which of these items leads there.
