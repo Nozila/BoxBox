@@ -18,6 +18,7 @@ pub mod lab;
 pub mod lists;
 pub mod mind;
 pub mod money;
+pub mod native;
 pub mod near;
 pub mod news;
 pub mod places;

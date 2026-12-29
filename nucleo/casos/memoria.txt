@@ -30,6 +30,16 @@ tracar "1 1 2 2" | azul	passo	tracar 1 1 2 2 | azul
 nada	passo	tracar 1 1
 esperar "Instalando"	passo	esperar sumir Instalando
 abrir a|b	passo	abrir a|b
+abrir Paint	passo	abrir abrir o Paint.
+abrir Menu Iniciar	passo	abrir abrir o Menu Iniciar para procurar o Paint
+abrir Paint	passo	tecla tentar abrir o Paint
+abrir Paint	passo	abrir Paint
+abrir https://exemplo.com/a.html	passo	abrir https://exemplo.com/a.html
+tecla ctrl+s	passo	tecla ctrl+s
+abrir Open Broadcaster Software	passo	abrir Open Broadcaster Software
+abrir Paint	passo	abrir open the Paint and draw a star
+abrir Lua Torta	passo	abrir “abra a Lua Torta”
+abrir abrir	passo	abrir abrir
 nada	passo	clicar 99999999999 x
 clicar "Olá"	passo	clicar “Olá”
 rolar baixo 5	passo	• rolar baixo 5

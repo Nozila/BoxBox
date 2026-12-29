@@ -107,6 +107,7 @@ mod tests {
             include_str!("lists.rs"),
             include_str!("mind.rs"),
             include_str!("money.rs"),
+            include_str!("native.rs"),
             include_str!("near.rs"),
             include_str!("peek.rs"),
             include_str!("places.rs"),

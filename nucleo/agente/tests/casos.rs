@@ -6,7 +6,7 @@ use boxbox_agente::form::{self, Form};
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, hope, lists, money, near, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, apps, checks, course, hope, lists, money, native, near, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -191,6 +191,28 @@ fn parsed(steps: &str) -> Vec<steps::Line> {
     steps.lines().map(|l| steps::Line::parse(l).expect("a step")).collect()
 }
 
+/// A window with a size, for who looks at the picture of it.
+fn pictured(w: Sight, places: &str) -> Sight {
+    Sight { place: Area { x: 0, y: 0, w: 1000, h: 1000 }, ..placed(w, places) }
+}
+
+/// The conversations with who looks at the screen, one for each time it was asked: the role and the parts of each message.
+fn looked(request: &str, w: &Sight, note: &str, times: &str) -> Vec<Vec<String>> {
+    let (mut n, mut all) = (native::Native::default(), Vec::new());
+    for _ in 0..times.parse().expect("a number") {
+        let mut ask = |l: &[native::Message]| {
+            let part = |p: &native::Part| match p {
+                native::Part::Text(t) => t.clone(),
+                native::Part::Picture(_) => "imagem".to_owned(),
+            };
+            all.push(l.iter().map(|m| format!("{}: {}", m.role, m.parts.iter().map(part).collect::<Vec<_>>().join(" + "))).collect());
+            Ok("<think>x</think>\nAction: Click \"Desligar\".\n".to_owned())
+        };
+        n.next(request, w, None, note, &mut ask).expect("an answer");
+    }
+    all
+}
+
 /// None is "nada" in the files.
 fn answer(what: &str, a: &[String]) -> Option<String> {
     let s = |i: usize| a.get(i).map_or("", String::as_str);
@@ -267,6 +289,18 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "falta escolher" => checks::unpicked(s(0), s(1), s(2)),
         "cresceu" => proofs::grown(s(0), s(1), s(2), s(3)),
         "o que foi mostrado" => proofs::shown(s(0), start(s(1)), s(2)),
+        "quem olha faz" => {
+            let call = |c: &str| format!("<tool_call>\n{{\"name\": \"computer_use\", \"arguments\": {{{c}}}}}\n</tool_call>\n");
+            let calls: String = s(1).split('#').filter(|c| !c.is_empty()).map(call).collect();
+            let reply = format!("<think>x</think>\nAction: {}\n{calls}", s(0));
+            native::Native::default().lines(&reply, s(0), &pictured(screen(2), s(3)))
+        }
+        "quem olha recebe" => Some(native::listed(&pictured(screen(0), s(1)))),
+        "quem olha ouve" => looked(s(0), &pictured(screen(1), ""), s(2), s(3)).pop().map(|l| l[1..].join("\n")),
+        "quem olha lembra" => {
+            let l = looked("desliga a rega", &pictured(screen(0), ""), "", s(1));
+            Some(l.iter().map(|m| m.len().to_string()).collect::<Vec<_>>().join(" "))
+        }
         "da hora pedida" => proofs::elsewhen(s(0), s(1), s(2)),
         "sim com a linha" => proofs::backed(s(0), s(1), s(2), s(3)),
         "ganha da lista" => ranks::ranked(s(0), s(1), s(2)),
@@ -473,6 +507,8 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "tecla pedida" => yes(agent::unasked(s(0), s(1)).is_none()),
         "só o nome" => Some(apps::bare(s(0))),
         "programa" => apps::find(s(0), &home(false).apps, None).map(|i| home(false).apps[i].clone()),
+        "como soa" => Some(apps::sound(s(0))),
+        "a voz ouviu" => Some(apps::heard(s(0), &s(1).split('|').collect::<Vec<_>>(), None)),
         "programas ditos" => Some(apps::named(s(0), &home(false).apps).join(",")).filter(|l| !l.is_empty()),
         "site" => apps::site(s(0), Some(s(1)).filter(|q| !q.is_empty())),
         "pasta" => yes(apps::folder(s(0)).is_some()),
