@@ -47,6 +47,8 @@ namespace BoxBox
         public List<Place> Seats() { List<Place> l = new List<Place> { new Place(Use, Model(Use)) }; foreach (Place x in Next) l.Add(Whole(x)); return l; }
         /// Puts the line in this order. The first is who thinks.
         public void Line(List<Place> l) { if (l.Count == 0) return; Use = l[0].Maker; if (l[0].Model == null) Models.Remove(Use); else Models[Use] = l[0].Model; Next = l.GetRange(1, l.Count - 1); }
+        /// Who gets the requests with a picture first; null: the order of the line. Choosing one lets it get pictures, and leaving it takes that back: nobody keeps seeing the screen because it was chosen once.
+        public void Looks(string key) { string had = Rules.Image; if (had == key) return; if (had != null && Bounds.ContainsKey(had)) Bounds[had].Eyes = false; Rules.Image = key; if (key == null) return; Bound b = Bound(key); b.Eyes = true; Bounds[key] = b; }
         public Bound Bound(string key) { Bound b; return Bounds.TryGetValue(key, out b) ? b : new Bound(); }
         /// Does this one answer without anything leaving the computer?
         internal bool Here(string id) { if (Maker.Get(id).Local) return true; Uri u; return id == "other" && Uri.TryCreate(Address ?? "", UriKind.Absolute, out u) && u.IsLoopback; }
