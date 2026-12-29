@@ -11,7 +11,7 @@ async function seatAsk() {
   } catch (e) { if (e.message === 'pair') { seatTick = 0; return; } if (seatOf !== id) return; seatBad = e.message; } if (state && page === 'sessions') sessions(); seatLook();
 }
 function seatOpen(id) { seatOf = id; seat = null; seatDraft = ''; seatNew = true; $('sessions').scrollTop = 0; sessions(); seatAsk(); }
-const seatState = s => el('span', 'seatis' + (s === 'wait' ? ' wait' : ''), L(STATE[s] || STATE['']));
+const seatState = s => el('span', 'seatis' + (s === 'wait' ? ' you' : ''), L(STATE[s] || STATE['']));
 function seatRow(x) { const b = el('button', 'item seat'), w = el('span', '', x.title), u = el('small'); u.append(seatState(x.state), [x.folder, day(x.at)].filter(Boolean).join(', ')); w.append(u); b.append(w, icon(DRAW.go)); b.lastChild.setAttribute('class', 'go'); b.onclick = () => seatOpen(x.id); return b; }
 function seatTool(t) {
   const h = el('div', 'seathead'), n = t.list.filter(x => x.state === 'work' || x.state === 'wait').length, c = el('i'); c.append(icon(CODE)); h.append(c, el('h2', '', t.name)); if (t.list.length) { const k = el('p', 'sub'); k.append(el('b', '', n || t.list.length), n ? L(' em andamento') : t.list.length === 1 ? L(' conversa') : L(' conversas')); h.append(k); }
