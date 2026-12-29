@@ -1,9 +1,11 @@
 //! The regular expressions of the C#, with the meaning they have there. See `boxbox_guarda::text` for the differences.
 use boxbox_guarda::text::seen;
-use fancy_regex::{Captures, Regex};
+use fancy_regex::Regex;
 
 /// What .NET calls a letter of a word.
 const WORD: &str = r"\p{L}\p{Mn}\p{Nd}\p{Pc}";
+
+pub(crate) type Captures<'t> = fancy_regex::Captures<'t, str>;
 
 pub(crate) struct Rx(Regex);
 
@@ -51,7 +53,7 @@ impl Rx {
     }
 
     pub(crate) fn hit(&self, s: &str) -> bool {
-        self.0.is_match(&seen(s)).unwrap_or(false)
+        self.0.is_match(seen(s).as_ref()).unwrap_or(false)
     }
 
     /// The groups are pieces of the text as it came, so this one does not go through `seen`.
