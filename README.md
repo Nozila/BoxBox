@@ -106,9 +106,9 @@ Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua 
 - **Painel para iPhone e Android.** Conversas, tarefas, desempenho, biblioteca, quedas, controles, o seu dia e os gastos. Instala pela tela do navegador, sem loja.
 - **Modo tripé, em pé ou deitado.** Celular ao lado enquanto você joga: FPS, calor e memória em números grandes, volume, voz e até seis botões que você escolhe, com a tela acesa.
 - **Conversa por voz, sem usar as mãos.** Toque no microfone uma vez e fale. Ele responde falando e volta a ouvir, até você encerrar.
-- **Rede própria.** O celular e o computador conversam cifrados de ponta a ponta, por um [carteiro](carteiro) que é seu e não lê nada. [Como funciona](docs/REDE.md). Se preferir, use o [Tailscale](https://tailscale.com).
+- **Rede própria.** O celular e o computador conversam cifrados de ponta a ponta, por um [carteiro](carteiro) que é seu e não lê nada, ou direto, quando você liga e a rede deixa. [Como funciona](docs/REDE.md). Se preferir, use o [Tailscale](https://tailscale.com).
 - **Arquivos dos dois lados.** "Manda o arquivo contrato no celular", ou mande do celular e escreva "guarda".
-- **Sessões de IA em um lugar só.** As conversas do Claude Code, do Codex e do Antigravity deste computador, com o estado de cada uma e as últimas mensagens. Começa desligado. Dá para responder a uma conversa do Claude que já terminou.
+- **Sessões de IA em um lugar só.** As conversas do Claude Code, do Codex e do Antigravity deste computador, com o estado de cada uma e as últimas mensagens. Começa desligado. Dá para responder a uma conversa do Claude que já terminou. [O que cada ferramenta deixa ler](docs/SESSOES.md).
 - **Continua com o PC desligado.** O celular mostra o que viu por último, guarda os pedidos para quando ele voltar e toca os lembretes na hora. Se você permitir, responde com a sua chave do Gemini.
 - **Onde você já conversa.** WhatsApp, Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O ntfy e o e-mail recebem só avisos.
 
