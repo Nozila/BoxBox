@@ -12,6 +12,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 mod act;
+#[allow(dead_code)]
+mod dbus;
 mod mouse;
 pub mod programs;
 mod wire;
