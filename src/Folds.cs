@@ -37,6 +37,7 @@ namespace BoxBox
             new string[] { "#general", "looks", Lang.T("Aparência"), "cores forma tom personalizar assistente colors shape customize" },
             new string[] { "#general", "kept", Lang.T("O que fica guardado"), "pasta dados privacidade folder data privacy" },
             new string[] { "#general", "about", Lang.T("Apresentação e apoio"), "volta cafe doar tour coffee donate" },
+            new string[] { "#assist", "swap", Lang.T("Quando trocar"), "fila ordem limite demora reserva outra assume queue order switch fallback" },
             new string[] { "#assist", "manner", Lang.T("Jeito de falar"), "personalidade tom curto humor personality tone short" },
             new string[] { "#assist", "me", Lang.T("Você e o seu dia"), "nome apelido cidade orcamento resumo agenda ical economia name city budget calendar" },
             new string[] { "#assist", "keeps", Lang.T("O que ele guarda das conversas"), "aprender historico privacidade apagar learn history privacy" },

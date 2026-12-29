@@ -55,7 +55,7 @@ namespace BoxBox
     sealed class Sentry : IDisposable
     {
         /// Whether a picture may be shown to the AI that is chosen: one of this computer always; one of the internet, only after the person turned that on.
-        internal static bool Near { get { Thinker t = Thinker.Now; Func<string, bool> here = delegate(string id) { if (id == null || Maker.Get(id).Local) return true; Uri u; return id == "other" && Uri.TryCreate(t.Address ?? "", UriKind.Absolute, out u) && u.IsLoopback; }; return here(t.Use) && here(t.Second); } }
+        internal static bool Near { get { Thinker t = Thinker.Now; return t.Seats().TrueForAll(delegate(Place x) { return t.Here(x.Maker); }); } }
         /// The question to the AI. Replaced by the tests.
         internal static Func<string, byte[], string> Judge = delegate(string rule, byte[] photo) { return Ai.Guard(rule, photo); };
         /// yes, no or null, and what it saw in words.

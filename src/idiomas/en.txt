@@ -7650,3 +7650,119 @@ Cerca de 3 MB, uma vez	About 3 MB, once
 bateria 	battery 
 Bateria 	Battery 
 Mostrar o outro	Show the other one
+ não aceita uma conversa deste tamanho. Comece outra conversa, ou ponha na fila um modelo que aceite mais.	 does not take a conversation this long. Start another one, or add a model that takes more to the queue.
+ chegou ao teto que você pôs para hoje. Dá para mudar na fila, em Ajustes, Voz e IA.	 reached the ceiling you set for today. You can change it in the queue, in Settings, Voice and AI.
+Nenhuma IA da sua fila pode receber esta imagem. Dá para permitir na fila, em Ajustes, Voz e IA.	No AI in your queue may receive this picture. You can allow it in the queue, in Settings, Voice and AI.
+ está sem crédito na sua conta.	 is out of credit in your account.
+No lugar de 	In place of 
+, descansa até 	, resting until 
+Quando trocar	When to switch
+O arquivo ia.json está estragado. Ele continua no lugar, e uma escolha nova só é gravada depois de guardar uma cópia dele.	The file ia.json is damaged. It stays in place, and a new choice is only saved after a copy of it is kept.
+Gemini, automático	Gemini, automatic
+limite por minuto	limit per minute
+limite do dia ou do crédito	limit of the day or of the credit
+demorou demais	took too long
+chegou ao teto que você pôs	reached the ceiling you set
+espera o jogo fechar	is waiting for the game to close
+a conversa não cabe nela	the conversation does not fit in it
+não tem permissão para receber imagens	is not allowed to receive pictures
+não entende imagens	does not understand pictures
+não respondeu direito	did not answer properly
+você chamar de volta	you call it back
+Você pôs ela para este tipo de pedido	You picked it for this kind of request
+Conversa: 	Conversation: 
+, depois 	, then 
+. Agente e pedidos rápidos: 	. Agent and quick requests: 
+Fila de modelos	Model queue
+Cada pedido vai para a primeira que puder. A resposta diz quem respondeu e, se trocou, por quê.	Each request goes to the first one that can take it. The answer says who replied and, if it switched, why.
+Em que situações a próxima assume, e quando a primeira volta.	In which situations the next one takes over, and when the first comes back.
+Todas ligadas	All on
+Nunca troca	Never switches
+ de 8 ligadas	 of 8 on
+Sem chave. Fica de fora até você guardar uma.	No key. It stays out until you save one.
+Falta escolher o modelo.	The model still has to be chosen.
+Não está neste computador. Baixe de novo mais abaixo.	It is not on this computer. Download it again further down.
+Falta o endereço do serviço.	The address of the service is missing.
+Espera o jogo fechar.	Waiting for the game to close.
+Chegou ao teto que você pôs. Volta amanhã.	Reached the ceiling you set. Back tomorrow.
+Descansa até 	Resting until 
+Pronta, com o programa dela aberto.	Ready, while its program is open.
+Pronta.	Ready.
+Ainda não respondeu hoje.	Has not answered today yet.
+Hoje: 	Today: 
+tokens não informados	tokens not reported
+ tokens lidos e 	 tokens read and 
+ escritos	 written
+, fora 	, plus 
+ sem informar	 that did not report
+ No último minuto: 	 In the last minute: 
+, pico de 	, peak of 
+Sem limite: roda neste computador.	No limit: it runs on this computer.
+Limite: não informado pelo serviço.	Limit: not reported by the service.
+ por minuto	 per minute
+, renova às 	, renews at 
+Limite: 	Limit: 
+Lendo a fila	Reading the queue
+Não consegui ler a fila	I could not read the queue
+ Até lá, vale o Gemini, se houver chave.	 Until then Gemini is used, if there is a key.
+Só uma IA na fila	Only one AI in the queue
+Quando ela parar, o pedido para junto e diz o motivo. Ponha outra abaixo para assumir.	When it stops, the request stops too and says why. Add another one below to take over.
+Chamar de volta agora: 	Call back now: 
+Subir na fila: 	Move up in the queue: 
+Descer na fila: 	Move down in the queue: 
+Teto e permissões: 	Ceiling and permissions: 
+Tirar da fila: 	Remove from the queue: 
+Seu teto: 	Your ceiling: 
+ por dia, 	 per day, 
+% usado.	% used.
+Teto de tokens por dia	Token ceiling per day
+Ao chegar nele, ela só volta amanhã.	Once it is reached, it only comes back tomorrow.
+Sem teto	No ceiling
+Teto de gasto por dia	Spending ceiling per day
+Pelo preço que o serviço informa em cada resposta.	By the price the service reports in each answer.
+Este serviço não informa o preço de cada resposta, então o teto é só de tokens.	This service does not report the price of each answer, so the ceiling is only in tokens.
+Pode receber imagens	May receive pictures
+Fotos da tela e imagens que você manda saem do computador quando ela assumir. Desligado, vai só o texto, e pedido de olhar imagem não vai.	Screen pictures and images you send leave the computer when it takes over. When off, only the text goes, and a request to look at a picture does not.
+Serviço para pôr na fila	Service to add to the queue
+Modelo para pôr na fila	Model to add to the queue
+Pôr na fila	Add to the queue
+Esse modelo já está na fila.	That model is already in the queue.
+Pôr mais uma	Add another one
+Uma da internet na fila recebe o texto do pedido quando a deste computador não puder. Imagens, só se você permitir nela.	One from the internet in the queue gets the text of the request when the one on this computer cannot answer. Pictures, only if you allow it there.
+Aparecem os serviços com chave guardada e os deste computador. Pode repetir o serviço com outro modelo.	Services with a saved key and the ones on this computer appear here. You can repeat a service with another model.
+O tempo do pedido	The time of the request
+Quanto esperar	How long to wait
+Depois disso, a próxima assume. Trabalhos longos, como desenhar, têm o próprio tempo.	After that, the next one takes over. Long jobs, like drawing, have their own time.
+Assim que ela puder	As soon as it can
+Depois de uma hora	After an hour
+No dia seguinte	The next day
+Só quando eu chamar	Only when I call it
+Conversa e pedidos curtos	Conversation and short requests
+Agente na tela	Agent on the screen
+Pedidos com imagem	Requests with a picture
+Escolher uma da internet permite que ela receba imagens.	Picking one from the internet lets it receive pictures.
+Com a situação desligada, o pedido para e diz o motivo, sem passar para a próxima.	With a situation off, the request stops and says why, without going to the next one.
+Limite por minuto	Limit per minute
+Volta quando o serviço diz que pode, ou em 1 minuto se ele não disser.	Comes back when the service says it can, or in 1 minute if it does not say.
+Limite do dia ou crédito	Limit of the day or credit
+Sem hora informada, tento de novo a cada hora.	When no time is given, I try again every hour.
+Erro ou serviço cheio	Error or busy service
+Também quando falta internet ou a chave é recusada.	Also when the internet is down or the key is refused.
+Demora	Slowness
+Teto que eu pus	Ceiling I set
+O de cada uma, no botão de ajustes dela, e o limite de consultas do dia.	The one of each AI, in its settings button, and the daily limit of requests.
+Jogo aberto	Open game
+O modelo deste computador deixa a placa para o jogo, e a próxima responde.	The model on this computer leaves the graphics card to the game, and the next one answers.
+Conversa grande demais	Conversation too long
+Quando o texto não cabe no modelo.	When the text does not fit in the model.
+Tipo de pedido	Kind of request
+Uma para cada tipo. Sem escolha, vale a ordem da fila.	One for each kind. With no choice, the order of the queue is used.
+Quando a que parou volta	When the one that stopped comes back
+Dá para chamar antes, na linha dela.	You can call it back sooner, on its row.
+A ordem da fila	The order of the queue
+Quem respondeu	Who answered
+Quanto tempo o arroz integral leva para cozinhar?	How long does brown rice take to cook?
+Uns 40 minutos em fogo baixo, com duas xícaras e meia de água para cada uma de arroz.	About 40 minutes on low heat, with two and a half cups of water for each cup of rice.
+E na panela de pressão?	And in a pressure cooker?
+Uns 20 minutos depois que pega pressão, com menos água: duas xícaras.	About 20 minutes once it is under pressure, with less water: two cups.
+Só este responde. A voz e os desenhos usam modelos próprios.	Only this one answers. The voice and the drawings use their own models.
