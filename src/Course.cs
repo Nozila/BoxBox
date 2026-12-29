@@ -74,10 +74,12 @@ namespace BoxBox
         static string Key(string w) { return Talk.Plain(w).Trim(' ', ',', '.', ';', '!', '?', '…', ':'); }
         static bool Num(string w) { decimal v; int n; List<Word> t = Talk.Read(w); return t.Count > 0 && !Talk.In(t[0].N, "um uma") && Talk.Number(t, 0, out v, out n); }
 
+        /// "abre o Word não": said without the pause, it only counts for what is simple to open or change, and not when the "não" is part of what was asked.
+        static readonly Regex Bare = new Regex(@"^(?<head>(?:abr[ae]|abrir|open|fech[ae]|fechar|desligu?[ae]|aument[ae]|abaix[ae]|paus[ae])\s.+?)\s+n[aã]o$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), Hung = new Regex(@"(?:^|\s)(?:ou|e|que|se|mas|or|do|da|de|o|a|sim)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         /// The request after its own corrections: "abre o Word, não, o Excel" is "abre o Excel". Empty when it was given up; the same text when there is nothing to change or no safe way of doing it.
         public static string Settle(string text)
         {
-            string s = (text ?? "").Trim(), t = s.TrimEnd('.', '!', ' '); if (t == "" || s.EndsWith("?")) return s; Match off = Off.Match(t); if (off.Success && off.Groups["head"].Value.Trim() != "" && (off.Groups["hard"].Success || off.Groups["any"].Success && !Free.IsMatch(Talk.Plain(t)))) return ""; if (Free.IsMatch(Regex.Replace(Talk.Plain(t), @"(?<!\b(?:que|isso|isto|isso ai|ele|ela|nao|nem) )\bquer dizer\b", " "))) return s; /* "quer dizer" is the correction itself, not a request to say something */
+            string s = (text ?? "").Trim(), t = s.TrimEnd('.', '!', ' '); if (t == "" || s.EndsWith("?")) return s; Match off = Off.Match(t); if (off.Success && off.Groups["head"].Value.Trim() != "" && (off.Groups["hard"].Success || off.Groups["any"].Success && !Free.IsMatch(Talk.Plain(t)))) return ""; Match bare = Bare.Match(t); if (bare.Success && !Free.IsMatch(Talk.Plain(t)) && !Hung.IsMatch(bare.Groups["head"].Value) && Reflex.Plan(bare.Groups["head"].Value) != null) return ""; if (Free.IsMatch(Regex.Replace(Talk.Plain(t), @"(?<!\b(?:que|isso|isto|isso ai|ele|ela|nao|nem) )\bquer dizer\b", " "))) return s; /* "quer dizer" is the correction itself, not a request to say something */
             for (int turn = 0; turn < 4; turn++)
             {
                 Match m = Marker.Match(t); if (!m.Success) break; string head = t.Substring(0, m.Index).Trim(), rest = t.Substring(m.Index + m.Length).Trim(); if (rest == "") break; string better = Merge(head, rest); if (better == null) break;

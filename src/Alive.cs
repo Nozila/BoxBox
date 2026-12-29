@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace BoxBox
 {
     /// Something that was measured and may be worth calling the user for, without being asked.
-    public sealed class Nudge { public string Key, Text; public int Rank = 1; /* 3: cannot wait; 2: soon; 1: whenever there is room; grave: worth saying even when the AI has nothing to add */ public bool Grave; }
+    public sealed class Nudge { public string Key, Text, Veil; /* Veil: what to show when others may be looking at the screen */ public int Rank = 1; /* 3: cannot wait; 2: soon; 1: whenever there is room; grave: worth saying even when the AI has nothing to add */ public bool Grave; }
 
     /// What makes it speak first. It looks at what is already written down, never at the screen, and only between matches.
     /// The facts come from here; an AI that runs in this computer decides whether they are worth an interruption and says it

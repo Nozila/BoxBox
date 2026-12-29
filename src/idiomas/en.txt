@@ -6374,3 +6374,6 @@ Mudar 	Move
 O jogo mudou de lugar depois da pergunta. Peça de novo.	The game changed place after the question. Ask again.
 Comecei a mudar 	I started moving 
 . Acompanhe ou cancele em Jogos, Downloads. Quando terminar, eu digo aqui.	. Follow it or cancel in Games, Downloads. When it finishes, I'll say so here.
+Ler e mandar SMS a pedido de outro aparelho está desligado. É a mesma chave de mexer na tela, em Ajustes, Conexões.	Reading and sending SMS at the request of another device is off. It is the same switch as acting on the screen, in Settings, Connections.
+ As falas, só em texto, vão para a IA que você escolheu, pela internet. O vídeo fica aqui.	 The speech, only as text, goes over the internet to the AI you chose. The video stays here.
+ minutos: um compromisso da sua agenda. Os detalhes estão na conversa.	 minutes: an event from your calendar. The details are in the conversation.

@@ -101,7 +101,7 @@ namespace BoxBox
         void Clip(string[] files)
         {
             talkTrouble = null; foreach (string f in files) { if (clips.Contains(f)) continue; if (!Papers.Takes(f) || !File.Exists(f)) { talkTrouble = Lang.T("Ainda não leio ") + System.IO.Path.GetFileName(f) + ". " + Papers.No; continue; } if (!Papers.Video(f) && new FileInfo(f).Length > 40 << 20) { talkTrouble = System.IO.Path.GetFileName(f) + Lang.T(" passa de 40 MB, grande demais para eu ler."); continue; } if (clips.Count == 5) { talkTrouble = Lang.T("Cinco arquivos por vez, no máximo."); break; } clips.Add(f); } Clips_(); TalkPage_();
-            ThreadPool.QueueUserWorkItem(delegate { try { foreach (string f in Directory.GetFiles(Papers.Temp)) if ((DateTime.Now - File.GetLastWriteTime(f)).TotalDays > 1) File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { } }); // pasted pictures are only copies
+            ThreadPool.QueueUserWorkItem(delegate { try { Papers.Sweep(Papers.Temp, Papers.Folder(false), DateTime.Now); } catch (IOException) { } catch (UnauthorizedAccessException) { } }); // pasted pictures are only copies
         }
         void Clips_()
         {
