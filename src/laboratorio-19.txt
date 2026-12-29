@@ -1,0 +1,232 @@
+= deixa esse grupo de fotos só pra família ver | familia
+[inicio] chrome.exe | Praia 2026 - Álbuns
+botão:Reproduzir
+botão:Compartilhar > quem
+botão:Adicionar fotos
+[quem] chrome.exe | Quem pode ver - Álbuns
+opção:Qualquer pessoa com o link:selecionada
+opção:Só a família > marcada
+opção:Só eu
+botão:Voltar > inicio
+[marcada] chrome.exe | Quem pode ver - Álbuns
+opção:Qualquer pessoa com o link > quem
+opção:Só a família:selecionada
+opção:Só eu
+botão:Concluir > familia
+[familia] chrome.exe | Praia 2026 - Álbuns
+texto:Visível só para a família
+botão:Compartilhar > quem
+= sai desse servidor do discord | saiu
+[inicio] Discord.exe | Clube do Xadrez - Discord
+menu:Clube do Xadrez > menu
+item:geral
+item:avisos
+[menu] Discord.exe | Clube do Xadrez - Discord
+menu:Convidar pessoas
+menu:Configurações de notificação
+menu:Sair do servidor > certeza
+tecla esc > inicio
+[certeza] Discord.exe | Sair de Clube do Xadrez?
+botão:Sair do servidor > saiu
+botão:Cancelar > inicio
+[saiu] Discord.exe | Amigos - Discord
+item:Leo
+item:Bia
+= coloca o temporizador de desligar a tv em 30 minutos | trinta
+[inicio] TvControle.exe | Sala - Controle da TV
+botão:Volume
+botão:Mais > mais
+botão:Entradas
+[mais] TvControle.exe | Mais - Controle da TV
+item:Imagem
+item:Desligar sozinha, nunca > tempo
+item:Som
+botão:Voltar > inicio
+[tempo] TvControle.exe | Desligar sozinha - Controle da TV
+opção:Nunca:selecionada
+opção:15 minutos
+opção:30 minutos > trinta
+opção:60 minutos
+[trinta] TvControle.exe | Desligar sozinha - Controle da TV
+opção:Nunca > tempo
+opção:15 minutos
+opção:30 minutos:selecionada
+opção:60 minutos
+= fixa essa nota no topo | fixada
+[inicio] Notas.exe | Compras - Notas
+botão:Nova nota
+botão:Mais opções > mais
+campo:Texto
+[mais] Notas.exe | Compras - Notas
+menu:Compartilhar
+menu:Fixar no topo > fixada
+menu:Mover para a lixeira
+tecla esc > inicio
+[fixada] Notas.exe | Compras - Notas
+texto:Nota fixada
+botão:Mais opções
+campo:Texto
+= troca o idioma desse jogo pra português | portugues
+[inicio] lua.exe | Lua Torta - Menu
+botão:Continuar
+botão:Options > opcoes
+botão:Quit
+[opcoes] lua.exe | Options
+aba:Video
+aba:Audio
+aba:Game > jogo
+botão:Back > inicio
+[jogo] lua.exe | Options - Game
+item:Language, English > lingua
+item:Difficulty, Normal
+botão:Back > inicio
+[lingua] lua.exe | Language
+opção:English:selecionada
+opção:Español
+opção:Português > escolhido
+botão:Back > jogo
+[escolhido] lua.exe | Language
+opção:English > lingua
+opção:Português:selecionada
+botão:Apply > portugues
+botão:Back > jogo
+[portugues] lua.exe | Opções - Jogo
+item:Idioma, Português
+item:Dificuldade, Normal
+= desliga a sincronização dessa pasta, ela tá enchendo meu disco | parada
+[inicio] Nuvem.exe | Pastas - Nuvem Azul
+item:Fotos, 41 GB
+item:Vídeos do trabalho, 210 GB:selecionado > pasta
+botão:Preferências
+[pasta] Nuvem.exe | Vídeos do trabalho - Nuvem Azul
+opção:Sincronizar neste computador:ligado > parada
+botão:Abrir pasta
+botão:Voltar > inicio
+[parada] Nuvem.exe | Vídeos do trabalho - Nuvem Azul
+opção:Sincronizar neste computador:desligado > pasta
+botão:Abrir pasta
+botão:Voltar
+= remarca essa consulta pra quarta às 14h | remarcada
+[inicio] chrome.exe | Consulta com Dra. Lima - Agenda
+texto:Segunda, 9 de março, 10h
+botão:Remarcar > dias
+botão:Cancelar consulta
+[dias] chrome.exe | Escolha o dia - Agenda
+botão:Terça, 10 de março
+botão:Quarta, 11 de março > horas
+botão:Voltar > inicio
+[horas] chrome.exe | Quarta, 11 de março - Agenda
+botão:09h
+botão:14h > confirma
+botão:16h
+botão:Voltar > dias
+[confirma] chrome.exe | Confirmar - Agenda
+texto:Quarta, 11 de março, 14h
+botão:Confirmar > remarcada
+botão:Voltar > horas
+[remarcada] chrome.exe | Consulta com Dra. Lima - Agenda
+texto:Consulta remarcada para quarta, 11 de março, 14h
+= toca a segunda música dessa lista | segunda
+[inicio] Spotify.exe | Estrada - Spotify
+item:Vento Sul, Clara Nunes Neta > primeira
+item:Farol, Banda do Cais > segunda
+item:Maré, Rui Tavares
+botão:Aleatório
+[primeira] Spotify.exe | Vento Sul - Clara Nunes Neta
+item:Farol, Banda do Cais > segunda
+botão:Pausar
+[segunda] Spotify.exe | Farol - Banda do Cais
+item:Vento Sul, Clara Nunes Neta > primeira
+botão:Pausar
+= oculta a barra lateral desse editor | oculta
+[inicio] editor.exe | main.txt - Editor
+menu:Arquivo
+menu:Exibir > exibir
+item:Projeto
+[exibir] editor.exe | main.txt - Editor
+opção:Barra lateral:marcada > oculta
+opção:Barra de status:marcada
+tecla esc > inicio
+[oculta] editor.exe | main.txt - Editor
+opção:Barra lateral:desmarcada > exibir
+opção:Barra de status:marcada
+= denuncia esse comentário como spam | denunciado
+[inicio] chrome.exe | Receita de bolo - Vídeos
+texto:Compre seguidores aqui!!!
+botão:Responder
+botão:Mais opções do comentário > mais
+[mais] chrome.exe | Receita de bolo - Vídeos
+menu:Copiar link
+menu:Denunciar > motivo
+tecla esc > inicio
+[motivo] chrome.exe | Denunciar comentário
+opção:Conteúdo ofensivo
+opção:Spam > marcado
+botão:Cancelar > inicio
+[marcado] chrome.exe | Denunciar comentário
+opção:Conteúdo ofensivo
+opção:Spam:selecionada
+botão:Enviar denúncia > denunciado
+botão:Cancelar > inicio
+[denunciado] chrome.exe | Receita de bolo - Vídeos
+texto:Obrigado, denúncia enviada
+= quanto eu ainda devo no cartão? | /(?<![\d,.])312[,.]40(?!\d)/
+[inicio] chrome.exe | Fatura de março - Cartão
+texto:Total da fatura
+texto:R$ 1.112,40
+texto:Já pago
+texto:R$ 800,00
+texto:Falta pagar
+texto:R$ 312,40
+= que horas sai o ônibus pra Campinas? | /(?<!\d)18\s*[:h]\s*20/
+[inicio] chrome.exe | Partidas de hoje - Rodoviária
+texto:Santos
+texto:17:45
+texto:Campinas
+texto:18:20
+texto:Sorocaba
+texto:18:50
+= o Leo já entregou o trabalho? | /(?i)\bsim\b|entregou|entregue/
+[inicio] chrome.exe | Trabalho de História - Turma B
+texto:Ana, não entregue
+texto:Leo, entregue ontem às 21:14
+texto:Caio, não entregue
+= quantos GB livres tem no disco D? | /(?<!\d)186(?!\d)/
+[inicio] explorer.exe | Este computador
+item:Disco Local (C:), 42 GB livres de 476 GB
+item:Jogos (D:), 186 GB livres de 931 GB
+= qual o nome da professora dessa turma? | /(?i)helena/
+[inicio] chrome.exe | Turma B - Escola
+aba:Mural
+aba:Pessoas > pessoas
+texto:Próxima prova na sexta
+[pessoas] chrome.exe | Pessoas - Turma B
+texto:Professora: Helena Prado
+texto:28 alunos
+= esse voo tem escala? | /(?i)\bsim\b|uma escala|1 escala|bras[íi]lia/
+[inicio] chrome.exe | Voo 4471 - Passagens
+texto:Recife para Curitiba
+texto:1 escala em Brasília, 1h10
+texto:Bagagem de mão incluída
+= quem fez o último commit? | /(?i)\bbia\b/
+[inicio] editor.exe | Histórico - Projeto Farol
+item:Bia, corrige o menu, há 12 min
+item:Caio, nova tela, há 3 h
+item:Bia, primeira versão, ontem
+= qual a nota desse restaurante? | /(?<![\d,.])4[,.]6(?!\d)/
+[inicio] chrome.exe | Cantina do Porto - Mapas
+texto:4,6 (1.208 avaliações)
+texto:Aberto até 23h
+botão:Rotas
+= até quando vale esse cupom? | /(?<!\d)30\s*(\/|de)\s*(0?4|abril)/
+[inicio] chrome.exe | Meus cupons - Loja Vento
+item:VENTO10, 10% de desconto > cupom
+[cupom] chrome.exe | VENTO10 - Loja Vento
+texto:10% em compras acima de R$ 80
+texto:Válido até 30 de abril
+botão:Usar agora
+= quantas pessoas estão nessa chamada? | /(?<!\d)9(?!\d)|\bnove\b/
+[inicio] Zoom.exe | Reunião - Zoom
+botão:Participantes, 9
+botão:Chat
+botão:Sair
