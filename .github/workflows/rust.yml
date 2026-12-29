@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, idiomas, main]
     paths: ['nucleo/**', '.github/workflows/rust.yml']
 permissions:
   contents: read
