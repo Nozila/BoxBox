@@ -446,6 +446,7 @@ const EN = {
   "Também conectado a este aparelho": "Also connected to this device",
   "Abrir": "Open",
   "Voltar": "Back",
+  "Direto entre os dois, cifrada de ponta a ponta.": "Straight between the two, encrypted end to end.",
   "Usar o computador daqui": "Use the computer from here",
   "Tela ao vivo, mouse e teclado": "Live screen, mouse and keyboard"
 };

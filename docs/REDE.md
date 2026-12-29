@@ -37,6 +37,21 @@ Pelo mesmo caminho passa a [tela ao vivo](TELA-AO-VIVO.md), que vem desligada e 
 
 O carteiro aceita recado só de quem tem um segredo que muda quando você desconecta um aparelho. Ele vê a hora de cada lembrete e o endereço de aviso do celular, nunca o texto. Rodando em casa, guarda tudo na memória e perde se for fechado; na Cloudflare, guarda no espaço da sua conta.
 
+## Direto, sem o carteiro no meio
+
+Vem desligado. Liga no computador, em Ajustes, Conexões, "Falar direto com o celular".
+
+1. O celular e o computador continuam se encontrando pelo carteiro. Por essa conversa já cifrada, um conta ao outro por onde pode ser achado.
+2. Os dois tentam se alcançar. Quem responde primeiro vale: o endereço da rede de casa ou o da internet. O navegador chama isso de WebRTC; o nosso lado está em [`src/Straight.cs`](../src/Straight.cs), escrito a partir dos textos públicos: [ICE](https://www.rfc-editor.org/rfc/rfc8445), [STUN](https://www.rfc-editor.org/rfc/rfc8489), [DTLS 1.2](https://www.rfc-editor.org/rfc/rfc6347), [SCTP](https://www.rfc-editor.org/rfc/rfc9260) e [canal de dados](https://www.rfc-editor.org/rfc/rfc8831).
+3. Dentro desse canal acontece uma segunda apresentação `IK`, igual à do carteiro. O computador só aceita nela o mesmo aparelho que pediu.
+4. Se não abrir, ou se cair, tudo segue pelo carteiro, e o celular tenta de novo depois. Um pedido de leitura cortado no meio é refeito sozinho. Um que faz alguma coisa não é, porque poderia acontecer duas vezes.
+
+**O que isso muda na segurança.** Nada novo protege o conteúdo: quem protege é o mesmo Noise. Um erro nas camadas de baixo pode cortar a linha, não abri-la. O que aumenta é a parte que lê pacotes de fora, por isso ela só existe enquanto um aparelho convidado pede, responde só a quem sabe a senha daquela tentativa, aceita no máximo quatro linhas, uma por aparelho, e tem testes com pacotes cortados, repetidos, fora de ordem e com tamanho mentiroso. Um aparelho convidado fica sabendo os endereços do computador na rede de casa.
+
+**Quem mais fica sabendo.** Para descobrir o próprio endereço na internet, cada lado pergunta a `stun.cloudflare.com`, que é [gratuito](https://developers.cloudflare.com/realtime/turn/faq/). Ele vê o endereço IP de quem pergunta, e nada da conversa.
+
+**O que não dá para fazer de graça e sem um ponto na internet.** Os dois precisam de um lugar para se encontrar, e esse lugar é o carteiro. E há redes, como a de muitas operadoras e empresas, em que o caminho direto [é impossível e só um intermediário resolve](https://www.rfc-editor.org/rfc/rfc8656). Nelas o carteiro continua levando tudo.
+
 ## Segurança
 
 - **Autoral no caminho, nunca na cifra.** Criptografia inventada é a que quebra. A apresentação segue um padrão público revisado, o [Noise](https://noiseprotocol.org/noise.html): `IKpsk1` na primeira vez e `IK` depois, com P-256, AES-256-GCM e SHA-256. As contas são feitas pelo Windows e pelo navegador. O Noise descreve a curva 25519; usamos P-256 porque as duas pontas já têm a dela pronta.
@@ -55,6 +70,6 @@ O carteiro aceita recado só de quem tem um segredo que muda quando você descon
 ## O que falta
 
 - Testar em iPhone e Android de verdade, com os avisos, e passar por revisão de outra pessoa.
-- **Falar direto quando os dois estão em casa.** A ideia era pular o carteiro, mas o navegador proíbe: uma página protegida não pode abrir conexão comum com um endereço da rede de casa, e sem proteção ele não libera a cifra. O caminho seria WebRTC, que é bem mais código.
+- Testar a ligação direta entre redes diferentes de verdade, e ver se o firewall do Windows pergunta algo na primeira vez.
 
 **Por que não uma VPN completa.** Ela pediria um aplicativo nas lojas e um driver ou serviço no Windows. É muito mais código com permissão alta para chegar ao mesmo painel.

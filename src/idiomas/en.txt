@@ -4925,3 +4925,5 @@ Abri no navegador. Confirme no outro computador.	Opened in the browser. Confirm 
 O Windows não abriu o navegador.	Windows didn't open the browser.
 Usar outro computador daqui	Use another computer from here
 Cole o convite que o Box Box de lá mostra. A tela, os arquivos e o som abrem no navegador, com as permissões de lá.	Paste the invitation shown by the Box Box over there. The screen, files and sound open in the browser, with that computer's permissions.
+Falar direto com o celular	Talk straight to the phone
+Quando a rede deixa, tudo passa a ir de um para o outro sem o carteiro no meio: menos atraso. Quando não deixa, continua pelo carteiro. Para se acharem, os dois perguntam o próprio endereço na internet a um serviço gratuito da Cloudflare, que não recebe mais nada.	When the network allows it, everything goes from one to the other without the relay in the middle: less delay. When it doesn't, the relay is still used. To find each other, both ask a free Cloudflare service for their own internet address, and it receives nothing else.

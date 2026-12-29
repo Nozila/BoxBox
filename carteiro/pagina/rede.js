@@ -49,10 +49,10 @@ globalThis.Rede = (() => {
     ready() { return this.tunnel ? Promise.resolve() : this.link || (this.link = this.connect().finally(() => this.link = null)); }
     connect() {
       return new Promise((good, bad) => {
-        const print = long(this.print), box = short(print.slice(0, 16)), w = new WebSocket(address(this.relay, box)); w.binaryType = 'arraybuffer'; let greeting = null, tunnel = null, coming = Promise.resolve(), ended = false;
+        const print = long(this.print), box = short(print.slice(0, 16)), w = this.wire(box); w.binaryType = 'arraybuffer'; let greeting = null, tunnel = null, coming = Promise.resolve(), ended = false;
         const end = e => { if (ended) return; ended = true; clearTimeout(late); if (this.socket === w) { this.tunnel = this.socket = null; for (const x of this.waits.values()) x.bad(e); this.waits.clear(); } try { w.close(); } catch (x) { } bad(e); }, late = setTimeout(() => end(fault('mudo', 'O computador não respondeu.')), 20000);
         const heard = async d => {
-          if (typeof d === 'string') { if (d === 'pong') return; if (greeting) return; const c = JSON.parse(d), key = long(c.key), seal = long(c.seal); if (short(await sha(join(key, seal))) !== this.print) throw fault('impostor', 'Esse não é o seu computador.'); greeting = await new Greeting().start(this.me, key, this.secret ? long(this.secret) : null, enc.encode('box-box 1 ' + box)); w.send(join([this.secret ? 1 : 2], await greeting.call())); return; }
+          if (typeof d === 'string') { if (d === 'pong') return; if (greeting) return; const c = JSON.parse(d); this.card = d; const key = long(c.key), seal = long(c.seal); if (short(await sha(join(key, seal))) !== this.print) throw fault('impostor', 'Esse não é o seu computador.'); greeting = await new Greeting().start(this.me, key, this.secret ? long(this.secret) : null, enc.encode('box-box 1 ' + box)); w.send(join([this.secret ? 1 : 2], await greeting.call())); return; }
           const m = new Uint8Array(d); if (!tunnel) { if (!greeting) throw fault('torta'); await greeting.heard(m); tunnel = await greeting.done(); this.out = Promise.resolve(); this.socket = w; this.put(tunnel, enc.encode(JSON.stringify({ who: this.who || '' }))); return; }
           const t = await tunnel.open(m), id = new DataView(t.buffer).getUint32(0, true); if (!id) { clearTimeout(late); this.tunnel = tunnel; this.secret = null; good(); return; }
           const x = this.waits.get(id); if (!x) return; x.parts.push(t.slice(5)); if (t[4] === 1) { this.waits.delete(id); x.good(join(...x.parts)); } else if (x.parts.length % (AHEAD / 2) === 0) this.say(id, 2, new Uint8Array(0));
@@ -61,16 +61,35 @@ globalThis.Rede = (() => {
         w.onclose = e => coming.then(() => end(e.code === 4404 ? fault('fora', 'O computador está desligado ou sem internet.') : e.code === 4001 ? fault('desconhecido', 'Este aparelho foi desconectado no computador.') : e.code === 4002 ? fault('venceu', 'Esse convite venceu. Crie outro no computador.') : e.code === 4003 ? fault('recusou', 'O computador não aceitou a conexão.') : fault('caiu', 'A conexão caiu.')));
       });
     }
-    put(tunnel, text) { const w = this.socket; return this.out = this.out.then(async () => { const m = await tunnel.shut(text); if (w.readyState === 1) w.send(m); }); }
-    async say(id, kind, body) { const t = new Uint8Array(5 + body.length); new DataView(t.buffer).setUint32(0, id, true); t[4] = kind; t.set(body, 5); if (this.tunnel) return this.put(this.tunnel, t); }
+    wire(box) { return new WebSocket(address(this.relay, box)); }
+    /** Tries the straight way, in the background and only when the computer lets it. While it does not open, and if it falls, everything goes by the relay. */
+    approach() { if (!this.may || !this.card || !globalThis.RTCPeerConnection || this.near && (this.near.on || this.near.link) || Date.now() < (this.next || 0)) return; this.tries = (this.tries || 0) + 1; this.next = Date.now() + Math.min(600000, 15000 * 2 ** this.tries); const n = this.near = new Near({ me: this.me, print: this.print, over: this }); n.ready().then(() => { this.tries = 0; }, () => { }); }
+    put(tunnel, text) { const w = this.socket; return this.out = this.out.then(async () => { const m = await tunnel.shut(text); if (!w || w.readyState !== 1) return false; w.send(m); return true; }); }
+    async say(id, kind, body) { const t = new Uint8Array(5 + body.length); new DataView(t.buffer).setUint32(0, id, true); t[4] = kind; t.set(body, 5); return this.tunnel ? this.put(this.tunnel, t) : false; }
     /** Works like fetch, but the request goes through the tunnel. */
     async fetch(path, init = {}) {
+      const n = this.near; if (n && n.on && this.may) try { const r = await n.fetch(path, init); this.last = Date.now(); return r; } catch (e) { if (!e.early && init.method && init.method !== 'GET') throw e; /* it may have been done already, so only what just reads is asked again by the relay */ } if (path !== '/api/straight') this.approach();
       await this.ready(); const id = ++this.turn, method = init.method || 'GET', body = enc.encode(init.body || ''), all = join(enc.encode(method + ' ' + path + ' HTTP/1.1\r\nHost: box\r\nX-Box: 1\r\nContent-Length: ' + body.length + '\r\n\r\n'), body); let late, idle = 0; const x = { parts: [] }, answer = new Promise((g, b) => { x.good = g; x.bad = b; }); answer.catch(() => { }); this.waits.set(id, x);
       const watch = () => { late = setTimeout(() => { if (x.parts.length === idle) this.drop(fault('mudo', 'O computador parou de responder.')); else { idle = x.parts.length; watch(); } }, 25000); };
-      try { for (let at = 0; ;) { const n = Math.min(PIECE, all.length - at), last = at + n >= all.length; while (this.socket && this.socket.bufferedAmount > 1 << 20) await new Promise(r => setTimeout(r, 40)); await this.say(id, last ? 1 : 0, all.subarray(at, at + n)); at += n; if (last) break; } watch(); const r = await answer; let end = 3; while (!(r[end] === 10 && r[end - 1] === 13 && r[end - 2] === 10 && r[end - 3] === 13)) if (++end >= r.length) throw fault('torta'); const l = dec.decode(r.subarray(0, end - 3)).split('\r\n'), h = new Headers(); for (const s of l.slice(1)) { const c = s.indexOf(':'); if (/^content-(type|disposition)$/i.test(s.slice(0, c))) h.set(s.slice(0, c), s.slice(c + 1).trim()); } return new Response(r.slice(end + 1), { status: +l[0].split(' ')[1], headers: h }); }
+      try { for (let at = 0; ;) { const n = Math.min(PIECE, all.length - at), last = at + n >= all.length; while (this.socket && this.socket.bufferedAmount > 1 << 20) await new Promise(r => setTimeout(r, 40)); if (!await this.say(id, last ? 1 : 0, all.subarray(at, at + n))) throw Object.assign(fault('caiu', 'A conexão caiu.'), { early: !at }); at += n; if (last) break; } watch(); const r = await answer; let end = 3; while (!(r[end] === 10 && r[end - 1] === 13 && r[end - 2] === 10 && r[end - 3] === 13)) if (++end >= r.length) throw fault('torta'); const l = dec.decode(r.subarray(0, end - 3)).split('\r\n'), h = new Headers(); for (const s of l.slice(1)) { const c = s.indexOf(':'); if (/^content-(type|disposition)$/i.test(s.slice(0, c))) h.set(s.slice(0, c), s.slice(c + 1).trim()); } return new Response(r.slice(end + 1), { status: +l[0].split(' ')[1], headers: h }); }
       finally { clearTimeout(late); this.waits.delete(id); }
     }
-    drop(e) { for (const x of this.waits.values()) x.bad(e); this.waits.clear(); const w = this.socket; this.tunnel = this.socket = null; if (w) w.close(); }
+    drop(e) { if (this.near) { this.near.drop(e); this.near = null; this.next = 0; } for (const x of this.waits.values()) x.bad(e); this.waits.clear(); const w = this.socket; this.tunnel = this.socket = null; if (w) w.close(); }
+  }
+  // ---- without the relay in the middle
+  /** What the browser would write about the other side, made from the few things that the computer said. */
+  const other = (a, mid) => ['v=0', 'o=- 1 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE ' + mid, 'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0', 'a=ice-ufrag:' + a.name, 'a=ice-pwd:' + a.word, 'a=fingerprint:sha-256 ' + a.print, 'a=setup:passive', 'a=mid:' + mid, 'a=sctp-port:5000', 'a=max-message-size:262144', ...a.ways.map((w, i) => 'a=candidate:' + (i + 1) + ' 1 udp ' + ((w[2] === 'host' ? 2130706431 : 1694498815) - i) + ' ' + w[0] + ' ' + w[1] + ' typ ' + w[2] + (w[2] === 'host' ? '' : ' raddr 0.0.0.0 rport 0')), 'a=end-of-candidates', ''].join('\r\n');
+  /** The same conversation, with its own introduction, by a channel that goes from one to the other. The computer proves again that it is itself, so whoever is on the way has nothing to open. */
+  class Near extends Line {
+    wire() {
+      const p = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] }), c = p.createDataChannel('box', { negotiated: true, id: 0 }); c.binaryType = 'arraybuffer'; let over = false;
+      const w = { send: m => c.send(m), get readyState() { return c.readyState === 'open' ? 1 : 0; }, get bufferedAmount() { return c.bufferedAmount; }, close() { if (over) return; over = true; clearTimeout(late); try { p.close(); } catch (e) { } if (w.onclose) w.onclose({ code: 4000 }); } }, late = setTimeout(() => { if (c.readyState !== 'open') w.close(); }, 14000);
+      c.onmessage = e => { if (w.onmessage) w.onmessage(e); }; c.onclose = c.onerror = () => w.close(); c.onopen = () => w.onmessage({ data: this.over.card }); p.onconnectionstatechange = () => { if (/failed|disconnected/.test(p.connectionState)) w.close(); };
+      (async () => {
+        await p.setLocalDescription(await p.createOffer()); await new Promise(r => { const t = setTimeout(r, 1500); p.onicecandidate = e => { if (!e.candidate) { clearTimeout(t); r(); } }; }); const s = p.localDescription.sdp, say = n => s.match(new RegExp('a=' + n + ':(.+)'))[1].trim(), ways = [...s.matchAll(/a=candidate:\S+ 1 udp \d+ (\S+) (\d+)/gi)].map(m => [m[1], +m[2]]);
+        const r = await this.over.fetch('/api/straight', { method: 'POST', body: JSON.stringify({ name: say('ice-ufrag'), word: say('ice-pwd'), ways }) }); if (!r.ok) throw fault('fora'); await p.setRemoteDescription({ type: 'answer', sdp: other(await r.json(), say('mid')) });
+      })().catch(() => w.close()); return w;
+    }
   }
   // ---- with the computer off
   /** Closed for the computer, exactly like the first message of a conversation, so it knows that it came from this phone. */
