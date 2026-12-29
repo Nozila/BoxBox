@@ -1,5 +1,6 @@
 //! The AI that runs in this computer, asked the way every engine understands: `/v1/chat/completions` on 127.0.0.1. The address
 //! is fixed on purpose: nothing of the screen can leave the computer through here.
+use crate::picture::base64;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::json::{quoted, Json};
 use boxbox_agente::mind::{schema, Fault, Mind, Query};
@@ -21,6 +22,8 @@ pub struct Engine {
     port: u16,
     key: String,
     model: String,
+    /// The person said that this model understands pictures.
+    sees: bool,
     stop: Stop,
 }
 
@@ -32,7 +35,7 @@ impl Engine {
     /// None when the key could break the question in two.
     pub fn new(port: u16, key: &str, model: &str) -> Option<Engine> {
         let good = port != 0 && key.bytes().all(|b| b.is_ascii_graphic());
-        good.then(|| Engine { port, key: key.to_owned(), model: model.to_owned(), stop: Stop::default() })
+        good.then(|| Engine { port, key: key.to_owned(), model: model.to_owned(), sees: false, stop: Stop::default() })
     }
 
     /// Does not go on waiting for an answer after this is pressed.
@@ -40,7 +43,12 @@ impl Engine {
         Engine { stop: stop.clone(), ..self }
     }
 
-    fn ask(&self, system: &str, user: &str, shape: Option<&str>, most: usize) -> Result<String, Fault> {
+    /// The model understands pictures, or not. Without this it is never sent any.
+    pub fn seeing(self, sees: bool) -> Engine {
+        Engine { sees, ..self }
+    }
+
+    fn ask(&self, system: &str, user: (&str, Option<&[u8]>), shape: Option<&str>, most: usize) -> Result<String, Fault> {
         let shape = shape.map(schema);
         let form = shape.as_ref().map(|s| format!(",\"response_format\":{{\"type\":\"json_schema\",\"json_schema\":{{\"name\":\"resposta\",\"schema\":{s}}}}}"));
         let (code, got) = self.post(&self.body(system, user, form.as_deref().unwrap_or(""), most))?;
@@ -64,12 +72,17 @@ impl Engine {
         text.map(str::to_owned).ok_or_else(|| fault(ODD))
     }
 
-    fn body(&self, system: &str, user: &str, form: &str, most: usize) -> String {
+    /// With a picture, what the person says is made of two parts.
+    fn body(&self, system: &str, (user, picture): (&str, Option<&[u8]>), form: &str, most: usize) -> String {
+        let user = match picture.filter(|_| self.sees) {
+            Some(p) => format!("[{{\"type\":\"text\",\"text\":{}}},{{\"type\":\"image_url\",\"image_url\":{{\"url\":\"data:image/png;base64,{}\"}}}}]", quoted(user), base64(p)),
+            None => quoted(user),
+        };
         format!(
             "{{\"model\":{},\"messages\":[{{\"role\":\"system\",\"content\":{}}},{{\"role\":\"user\",\"content\":{}}}],\"temperature\":0.2,\"max_tokens\":{most}{form}}}",
             quoted(&self.model),
             quoted(system),
-            quoted(user)
+            user
         )
     }
 
@@ -167,11 +180,19 @@ impl Mind for Engine {
     }
 
     fn fill(&self, q: &Query) -> Result<String, Fault> {
-        self.ask(q.system, q.user, Some(q.shape), q.most)
+        self.ask(q.system, (q.user, None), Some(q.shape), q.most)
+    }
+
+    fn sees(&self) -> bool {
+        self.sees
+    }
+
+    fn fill_seeing(&self, q: &Query, picture: &[u8]) -> Result<String, Fault> {
+        self.ask(q.system, (q.user, Some(picture)), Some(q.shape), q.most)
     }
 
     fn write(&self, system: &str, user: &str) -> Result<Vec<String>, Fault> {
-        Ok(self.ask(system, user, None, 600)?.lines().map(str::to_owned).collect())
+        Ok(self.ask(system, (user, None), None, 600)?.lines().map(str::to_owned).collect())
     }
 }
 
@@ -231,6 +252,27 @@ mod tests {
         let asked = work.join().expect("the engine");
         assert!(asked[0].contains("response_format") && !asked[1].contains("response_format"));
         assert!(asked[1].contains("siga este esquema") && !asked[1].contains("Authorization"));
+    }
+
+    /// The picture goes beside the text, and only to a model that sees.
+    #[test]
+    fn a_picture_only_goes_to_a_model_that_sees() {
+        let q = Query { system: "sistema", user: "a \"tela\"", shape: "numero:integer", deep: false, most: 50 };
+        for sees in [true, false] {
+            let (port, work) = engine(vec![says("{\"numero\":2}")]);
+            let e = Engine::new(port, "", "").expect("an engine").seeing(sees);
+            assert_eq!((e.sees(), e.fill_seeing(&q, b"foo")), (sees, Ok("{\"numero\":2}".to_owned())));
+            let asked = work.join().expect("the engine");
+            let body = Json::read(asked[0].split_once("\r\n\r\n").expect("a body").1).expect("JSON");
+            let user = body.get("messages").and_then(|m| m.list().last()).and_then(|m| m.get("content")).cloned().expect("a message");
+            if sees {
+                let parts = user.list();
+                assert_eq!((parts[0].text("text").as_str(), parts[1].text("type").as_str()), ("a \"tela\"", "image_url"));
+                assert_eq!(parts[1].get("image_url").map(|u| u.text("url")).as_deref(), Some("data:image/png;base64,Zm9v"));
+            } else {
+                assert!(user.str() == Some("a \"tela\"") && !asked[0].contains("base64"));
+            }
+        }
     }
 
     #[test]

@@ -26,7 +26,8 @@ Terminais, senhas e bancos ele não lê e não usa.
 O que não é um caminho pronto usa a IA que roda neste computador, em 127.0.0.1:
   BOXBOX_MOTOR_PORTA     a porta dela
   BOXBOX_MOTOR_CHAVE     a chave, se ela pedir uma
-  BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um";
+  BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um
+  BOXBOX_MOTOR_VE        sim, se o modelo entende imagens: só então ele recebe a da janela, quando pede";
 
 const NO_MIND: &str = "Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA.";
 
@@ -82,7 +83,7 @@ fn no(why: &str) -> End {
 fn engine(stop: &Stop) -> Option<Engine> {
     let says = |name: &str| std::env::var(name).unwrap_or_default();
     let port = says("BOXBOX_MOTOR_PORTA").trim().parse().ok()?;
-    Some(Engine::new(port, says("BOXBOX_MOTOR_CHAVE").trim(), &says("BOXBOX_MOTOR_MODELO"))?.until(stop))
+    Some(Engine::new(port, says("BOXBOX_MOTOR_CHAVE").trim(), &says("BOXBOX_MOTOR_MODELO"))?.seeing(says("BOXBOX_MOTOR_VE").trim().eq_ignore_ascii_case("sim")).until(stop))
 }
 
 /// Does the request, or only says how it would be done.
