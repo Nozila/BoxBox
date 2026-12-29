@@ -1,0 +1,43 @@
+// A small window for windows_de_verdade.rs, that compiles it with the compiler that comes with Windows: caderno.exe "Caderno da Ana".
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+static class Caderno
+{
+    static T Put<T>(Form f, T c, string name, int x, int y, int w, int h) where T : Control
+    {
+        c.AccessibleName = name; c.SetBounds(x, y, w, h); f.Controls.Add(c); return c;
+    }
+
+    static Button Press(Form f, string name, int x, int y, EventHandler act)
+    {
+        Button b = Put(f, new Button(), name, x, y, 110, 28); b.FlatStyle = FlatStyle.System; b.Text = name; b.Click += act; return b;
+    }
+
+    [STAThread]
+    static void Main(string[] args)
+    {
+        Application.EnableVisualStyles();
+        Form f = new Form(); f.Text = args[0]; f.ClientSize = new Size(480, 420); f.StartPosition = FormStartPosition.Manual; f.Location = new Point(60, 40);
+        Label says = new Label(); says.Text = "Nada ainda"; says.SetBounds(20, 385, 440, 24); f.Controls.Add(says);
+        Put(f, new TextBox(), "Nome", 20, 20, 200, 24).Text = "Leo";
+        TextBox key = Put(f, new TextBox(), "Chave", 240, 20, 200, 24); key.UseSystemPasswordChar = true; key.Text = "segredo-da-ana";
+        TextBox long_ = Put(f, new TextBox(), "Recado", 20, 60, 300, 60); long_.Multiline = true; long_.AcceptsReturn = true;
+        CheckBox box = Put(f, new CheckBox(), "Fixar", 340, 60, 110, 24); box.FlatStyle = FlatStyle.System; box.Text = "Fixar";
+        // Over the middle of the window, where the wheel turns.
+        ListBox list = Put(f, new ListBox(), "Lista", 20, 140, 440, 180); for (int i = 1; i <= 80; i++) list.Items.Add("Linha " + i);
+        ContextMenuStrip menu = new ContextMenuStrip(); menu.Items.Add("Renomear", null, delegate { says.Text = "Renomeou"; }); list.ContextMenuStrip = menu;
+        int sums = 0; Press(f, "Somar", 20, 340, delegate { says.Text = "Somas: " + ++sums; });
+        Press(f, "Perguntar", 150, 340, delegate
+        {
+            using (Form q = new Form())
+            {
+                q.Text = "Quer mesmo?"; q.ClientSize = new Size(260, 90); q.StartPosition = FormStartPosition.CenterParent;
+                Press(q, "Quero", 20, 30, delegate { q.Close(); }); q.ShowDialog(f);
+            }
+            says.Text = "Ana quis";
+        });
+        Application.Run(f);
+    }
+}

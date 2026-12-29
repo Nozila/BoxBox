@@ -42,6 +42,10 @@ jobs:
         if: matrix.os == 'macos-latest'
         timeout-minutes: 10
         run: cargo test --locked -p boxbox-linha --test mac_de_verdade -- --ignored --test-threads=1 --nocapture
+      - name: A tela de verdade do Windows
+        if: matrix.os == 'windows-latest'
+        timeout-minutes: 10
+        run: cargo test --locked -p boxbox-linha --test windows_de_verdade -- --ignored --test-threads=1 --nocapture
       # The bus and the xdg-desktop-portal are the real ones. What GNOME or KDE put behind them is portal.py: theirs need a
       # whole desktop and a person to answer the question. So this proves how we speak, and not that a key is really pressed.
       - name: O portal de verdade do Linux, com um ambiente gráfico de mentira atrás dele
