@@ -6479,12 +6479,12 @@ Quem pensa, a voz e o microfone.	Who thinks, the voice and the microphone.
 Celular, casa e mais.	Phone, home and more.
 Ligue só as partes que você usa.	Turn on only the parts you use.
 selecionada	selected
-Fixar outra	Pin another
+Mais um favorito	One more favorite
 Toque na estrela do que você mais usa.	Tap the star on what you use most.
 Nada com esse nome. Tente outra palavra, ou peça ao agente do seu jeito.	Nothing by that name. Try another word, or ask the agent in your own way.
-Nada fixado ainda. Abra uma parte e toque na estrela do que você mais usa.	Nothing pinned yet. Open a part and tap the star on what you use most.
-Tirar de Meus	Remove from Mine
-Fixar em Meus	Pin to Mine
+Nenhum favorito ainda. Abra uma parte e toque na estrela do que você mais usa.	No favorites yet. Open a part and tap the star on what you use most.
+Tirar dos favoritos	Remove from favorites
+Pôr nos favoritos	Add to favorites
 Nenhum jogo aberto. O último foi 	No game open. The last one was 
 Sem leitura de temperatura agora.	No temperature reading right now.
 Em dia	Up to date
@@ -6511,7 +6511,7 @@ Nada marcado	Nothing scheduled
 Nada marcado para os próximos dias.	Nothing scheduled for the next few days.
 Cada parte em uma palavra	Each part in one word
 . Toque em uma palavra para ver as páginas dela e o que está acontecendo agora. Em Ajustes, Setores, você liga ou desliga uma parte inteira.	. Tap a word to see its pages and what is going on now. In Settings, Parts, you turn a whole part on or off.
-Meus	Mine
+Favoritos	Favorites
 Procurar uma página ou um ajuste	Search for a page or a setting
 Procurar uma página ou um ajuste (Ctrl + K)	Search for a page or a setting (Ctrl + K)
  h ligado. Depois: 	 h turned on. After: 
