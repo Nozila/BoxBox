@@ -2,7 +2,7 @@
 use boxbox_agente::agent::Stop;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::routine::{self, Routine};
-use boxbox_sistema::vault;
+use boxbox_sistema::{place, vault};
 use std::fs::{create_dir_all, read, read_to_string, rename, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
@@ -73,12 +73,16 @@ fn offset(s: &str) -> Option<i64> {
 /// not say where that is.
 pub fn now() -> Moment {
     let s = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let zone = crate::screen::tool("/bin/date", &["+%z"], &["TZ"], 5, Stop::default().flag()).ok();
-    Moment::since(i64::try_from(s).unwrap_or(0) + zone.and_then(|z| offset(&z)).unwrap_or(0))
+    let asked = || offset(&crate::screen::tool("/bin/date", &["+%z"], &["TZ"], 5, Stop::default().flag()).ok()?);
+    let zone = if cfg!(windows) { place::offset() } else { asked() };
+    Moment::since(i64::try_from(s).unwrap_or(0) + zone.unwrap_or(0))
 }
 
 /// The language that rules this part of the system, like "pt_BR.UTF-8".
 fn locale(part: &str) -> String {
+    if let Some(name) = place::language() {
+        return name.replace('-', "_");
+    }
     let all = ["LC_ALL", part, "LANG"].into_iter().filter_map(|n| std::env::var(n).ok());
     all.into_iter().find(|v| !v.is_empty()).unwrap_or_default()
 }

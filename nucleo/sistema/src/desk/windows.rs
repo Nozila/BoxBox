@@ -1,0 +1,466 @@
+//! `Hands` of src/Hands.cs, only the part that talks to Windows.
+use super::hand::Hand;
+use super::tree::{Known, Tree};
+use super::{Focus, Place, Thing, Way, Window};
+use std::collections::HashMap;
+use std::ffi::c_void;
+use std::mem::{size_of, zeroed};
+use std::ptr::null_mut;
+use std::sync::mpsc::{channel, RecvTimeoutError};
+use std::sync::OnceLock;
+use std::thread;
+use std::time::Duration;
+use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, HWND, INVALID_HANDLE_VALUE, LPARAM, POINT, RECT};
+use windows_sys::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
+use windows_sys::Win32::Security::{GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, TokenIntegrityLevel, TOKEN_MANDATORY_LABEL, TOKEN_QUERY};
+use windows_sys::Win32::System::Com::CoIncrementMTAUsage;
+use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
+use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, OpenInputDesktop};
+use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetCurrentProcessId, OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION};
+use windows_sys::Win32::UI::HiDpi::{SetThreadDpiAwarenessContext, DPI_AWARENESS_CONTEXT, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
+use windows_sys::Win32::UI::Shell::{SHQueryUserNotificationState, QUNS_RUNNING_D3D_FULL_SCREEN};
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    EnumWindows, GetAncestor, GetClassNameW, GetForegroundWindow, GetGUIThreadInfo, GetLastActivePopup, GetWindowLongW, GetWindowRect,
+    GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SendMessageTimeoutW, SetForegroundWindow, ShowWindow, WindowFromPoint,
+    GA_ROOT, GUITHREADINFO, GWL_EXSTYLE, GWL_STYLE, SMTO_ABORTIFHUNG, SW_RESTORE,
+};
+
+pub(super) fn rest(ms: u64) {
+    thread::sleep(Duration::from_millis(ms));
+}
+
+/// While it lives, this thread sees real points, also with a different scale on each screen. `Pixels` of src/Pixels.cs.
+struct Real(DPI_AWARENESS_CONTEXT);
+
+impl Real {
+    fn points() -> Real {
+        // SAFETY: it only changes how this thread counts, and `Drop` puts it back on the same thread, because it cannot be sent.
+        Real(unsafe { SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) })
+    }
+}
+
+impl Drop for Real {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            // SAFETY: it is what the system said that this thread had before.
+            unsafe { SetThreadDpiAwarenessContext(self.0) };
+        }
+    }
+}
+
+enum Answer<T> {
+    Got(T),
+    No,
+    Late,
+}
+
+impl<T> Answer<T> {
+    fn got(self) -> Option<T> {
+        match self {
+            Answer::Got(v) => Some(v),
+            _ => None,
+        }
+    }
+}
+
+/// Away from this thread, because another program can take forever to answer.
+fn within<T: Send + 'static>(ms: u64, f: impl FnOnce() -> Option<T> + Send + 'static) -> Answer<T> {
+    let (send, wait) = channel();
+    let went = thread::Builder::new().spawn(move || {
+        let _real = Real::points();
+        // Nobody waits any more when it is late.
+        let _ = send.send(f());
+    });
+    match went.map(|_| wait.recv_timeout(Duration::from_millis(ms))) {
+        Ok(Ok(Some(v))) => Answer::Got(v),
+        Ok(Err(RecvTimeoutError::Timeout)) => Answer::Late,
+        _ => Answer::No,
+    }
+}
+
+/// The apartment of COM where every thread is, from now until the end of the program.
+fn apartment() -> bool {
+    static OPEN: OnceLock<bool> = OnceLock::new();
+    *OPEN.get_or_init(|| {
+        let mut cookie = null_mut();
+        // SAFETY: `cookie` is ours and lives through the call. It is never given back, so the objects never lose their place.
+        unsafe { CoIncrementMTAUsage(&mut cookie) >= 0 }
+    })
+}
+
+fn root(h: HWND) -> HWND {
+    // SAFETY: Windows checks the window, and gives nothing for one that is gone.
+    let r = unsafe { GetAncestor(h, GA_ROOT) };
+    if r.is_null() { h } else { r }
+}
+
+fn process(h: HWND) -> (u32, u32) {
+    let mut id = 0;
+    // SAFETY: `id` is ours and lives through the call; Windows checks the window.
+    let thread = unsafe { GetWindowThreadProcessId(h, &mut id) };
+    (thread, id)
+}
+
+fn title(h: HWND) -> String {
+    let mut b = [0u16; 300];
+    // SAFETY: it writes at most the size that is said, in what is ours.
+    let n = unsafe { GetWindowTextW(h, b.as_mut_ptr(), b.len() as i32) };
+    String::from_utf16_lossy(&b[..(n.max(0) as usize).min(b.len())])
+}
+
+fn place(h: HWND) -> Option<Place> {
+    let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+    // SAFETY: `r` is ours and lives through the call; Windows checks the window.
+    (unsafe { GetWindowRect(h, &mut r) } != 0).then_some(Place { x: r.left, y: r.top, w: r.right - r.left, h: r.bottom - r.top })
+}
+
+fn small(h: HWND) -> bool {
+    // SAFETY: Windows checks the window.
+    unsafe { IsIconic(h) != 0 }
+}
+
+fn visible(h: HWND) -> bool {
+    // SAFETY: Windows checks the window.
+    unsafe { IsWindowVisible(h) != 0 }
+}
+
+/// One that a person sees as a window.
+fn real(h: HWND) -> bool {
+    // SAFETY: Windows checks the window.
+    if !visible(h) || unsafe { GetWindowLongW(h, GWL_EXSTYLE) } & 0x80 != 0 {
+        return false;
+    }
+    let mut hidden = 0u32;
+    // SAFETY: `hidden` is ours, has the size that is said and lives through the call.
+    let told = unsafe { DwmGetWindowAttribute(h, DWMWA_CLOAKED as u32, (&raw mut hidden).cast(), size_of::<u32>() as u32) };
+    (told != 0 || hidden == 0) && (small(h) || place(h).is_some_and(|p| p.w > 60 && p.h > 40))
+}
+
+/// Every window of the screen, from front to back.
+fn all() -> Vec<HWND> {
+    unsafe extern "system" fn each(h: HWND, l: LPARAM) -> i32 {
+        // SAFETY: it is the list given below, that nobody else touches while the windows are gone through.
+        unsafe { (*(l as *mut Vec<HWND>)).push(h) };
+        1
+    }
+    let mut l: Vec<HWND> = Vec::new();
+    // SAFETY: `each` has the form that is asked for, and `l` lives through the call, that only ends after the last window.
+    unsafe { EnumWindows(Some(each), &raw mut l as LPARAM) };
+    l
+}
+
+/// The name of the program of each process, without ".exe".
+fn programs() -> HashMap<u32, String> {
+    let mut l = HashMap::new();
+    // SAFETY: it only takes numbers, and what comes is closed below.
+    let list = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
+    if list == INVALID_HANDLE_VALUE {
+        return l;
+    }
+    // SAFETY: it is a plain structure of numbers, and all zeros is a valid one.
+    let mut e: PROCESSENTRY32W = unsafe { zeroed() };
+    e.dwSize = size_of::<PROCESSENTRY32W>() as u32;
+    // SAFETY: `list` is open, and `e` is ours, says its own size and lives through the call.
+    let mut more = unsafe { Process32FirstW(list, &mut e) } != 0;
+    while more {
+        let name = String::from_utf16_lossy(e.szExeFile.split(|c| *c == 0).next().unwrap_or(&[]));
+        let short = name.len().checked_sub(4).filter(|n| name.is_char_boundary(*n) && name[*n..].eq_ignore_ascii_case(".exe"));
+        l.insert(e.th32ProcessID, short.map_or(name.clone(), |n| name[..n].to_owned()));
+        // SAFETY: as above.
+        more = unsafe { Process32NextW(list, &mut e) } != 0;
+    }
+    // SAFETY: it is what was opened above, and it is closed once.
+    unsafe { CloseHandle(list) };
+    l
+}
+
+/// How high a process is: 0x2000 for the ordinary ones, 0x3000 for administrator. `Level` of src/Fingers.cs.
+fn level(process: HANDLE) -> Option<u32> {
+    let mut token = null_mut();
+    // SAFETY: `token` is ours and lives through the call; Windows checks the process.
+    if unsafe { OpenProcessToken(process, TOKEN_QUERY, &mut token) } == 0 {
+        return None;
+    }
+    // In eights, so that the addresses inside are where they have to be. A label is some tens of bytes.
+    let (mut room, mut need) = ([0u64; 32], 0);
+    // SAFETY: it writes at most the size that is said, in what is ours. The token is open, and is closed once.
+    let good = unsafe {
+        let good = GetTokenInformation(token, TokenIntegrityLevel, room.as_mut_ptr().cast(), size_of_val(&room) as u32, &mut need);
+        CloseHandle(token);
+        good
+    };
+    if good == 0 {
+        return None;
+    }
+    // SAFETY: it went well, so `room` begins with this structure, whose address points inside of `room`, that is still here. The
+    // last part of the label is asked only when it has parts.
+    unsafe {
+        let sid = (*room.as_ptr().cast::<TOKEN_MANDATORY_LABEL>()).Label.Sid;
+        let parts = *GetSidSubAuthorityCount(sid);
+        (parts > 0).then(|| *GetSidSubAuthority(sid, u32::from(parts) - 1))
+    }
+}
+
+/// What is open of the windows of now.
+#[derive(Default)]
+pub struct Desk {
+    hand: Hand,
+    tree: Option<Tree>,
+    /// What was last read, in order.
+    known: Vec<Known>,
+}
+
+impl Desk {
+    pub fn new() -> Desk {
+        Desk::default()
+    }
+
+    fn tree(&mut self) -> Option<Tree> {
+        if self.tree.is_none() && apartment() {
+            self.tree = within(5000, Tree::new).got();
+        }
+        self.tree.clone()
+    }
+
+    /// Nobody but the person opens it, and what is behind is not seen.
+    pub fn locked(&self) -> bool {
+        // SAFETY: it only takes numbers, and what comes is closed once.
+        unsafe {
+            let h = OpenInputDesktop(0, 0, 1);
+            if h.is_null() {
+                return true;
+            }
+            CloseDesktop(h);
+        }
+        false
+    }
+
+    /// Something uses the whole screen, the way games do.
+    pub fn game(&self) -> bool {
+        let mut s = 0;
+        // SAFETY: `s` is ours and lives through the call.
+        unsafe { SHQueryUserNotificationState(&mut s) >= 0 && s == QUNS_RUNNING_D3D_FULL_SCREEN }
+    }
+
+    /// The open windows from front to back, without the ones of this program nor the desktop.
+    pub fn windows(&self) -> Vec<Window> {
+        let _real = Real::points();
+        let (names, mut l) = (programs(), Vec::new());
+        // SAFETY: it takes nothing.
+        let mine = unsafe { GetCurrentProcessId() };
+        for h in all().into_iter().filter(|h| real(*h)) {
+            let (title, (_, process)) = (title(h), process(h));
+            let app = names.get(&process).cloned().unwrap_or_default();
+            if title.is_empty() || process == mine || matches!(app.as_str(), "BoxBox" | "TextInputHost") || app == "explorer" && title == "Program Manager" {
+                continue;
+            }
+            l.push(Window { id: h as u64, title, app, process, small: small(h), place: place(h).unwrap_or_default() });
+        }
+        l
+    }
+
+    /// Menus and lists that are open: windows of the same program that have no title.
+    pub fn loose(&self, process_: u32, main: u64) -> Vec<u64> {
+        let _real = Real::points();
+        let is = |h: &HWND| *h as u64 != main && visible(*h) && process(*h).1 == process_ && place(*h).is_some_and(|p| p.w > 30 && p.h > 20) && title(*h).is_empty();
+        all().into_iter().filter(is).take(3).map(|h| h as u64).collect()
+    }
+
+    pub fn front(&self) -> u64 {
+        // SAFETY: it takes nothing.
+        root(unsafe { GetForegroundWindow() }) as u64
+    }
+
+    /// The box that this window has open, or itself.
+    pub fn popup(&self, id: u64) -> u64 {
+        // SAFETY: Windows checks the window.
+        unsafe { GetLastActivePopup(id as HWND) as u64 }
+    }
+
+    /// Whether it is in front in the end.
+    pub fn bring(&mut self, id: u64) -> bool {
+        let h = root(id as HWND);
+        if h.is_null() {
+            return false;
+        }
+        if self.front() == h as u64 {
+            return true;
+        }
+        if small(h) {
+            // SAFETY: Windows checks the window.
+            unsafe { ShowWindow(h, SW_RESTORE) };
+        }
+        self.hand.nudge();
+        // SAFETY: Windows checks the window.
+        unsafe { SetForegroundWindow(h) };
+        (0..25).any(|_| {
+            let there = self.front() == h as u64;
+            if !there {
+                rest(20);
+            }
+            there
+        })
+    }
+
+    /// It was opened as administrator, and Windows takes nothing for it from an ordinary program. Not knowing is not a reason to stop.
+    pub fn above(&self, id: u64) -> bool {
+        // SAFETY: the first gives a number for this same process, and is not closed. The second takes numbers, and is closed once.
+        let (mine, theirs) = unsafe {
+            let p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, process(id as HWND).1);
+            let theirs = if p.is_null() { None } else { level(p) };
+            if !p.is_null() {
+                CloseHandle(p);
+            }
+            (level(GetCurrentProcess()), theirs)
+        };
+        mine.zip(theirs).is_some_and(|(mine, theirs)| theirs > mine)
+    }
+
+    /// The process of the window that shows at this point.
+    pub fn owner(&self, (x, y): (i32, i32)) -> u32 {
+        let _real = Real::points();
+        // SAFETY: it only takes numbers.
+        process(root(unsafe { WindowFromPoint(POINT { x, y }) })).1
+    }
+
+    /// Everything in these windows, in order. None when they took too long. The numbers below are places in this list.
+    pub fn read(&mut self, windows: &[u64]) -> Option<Vec<Thing>> {
+        self.known.clear();
+        let (tree, windows) = (self.tree()?, windows.to_vec());
+        let (known, things) = within(5000, move || Some(tree.read(&windows, 4000))).got()?.into_iter().unzip();
+        self.known = known;
+        Some(things)
+    }
+
+    fn with<T: Send + 'static>(&self, at: usize, ms: u64, f: impl FnOnce(&Known) -> Option<T> + Send + 'static) -> Answer<T> {
+        let Some(k) = self.known.get(at).cloned() else { return Answer::No };
+        within(ms, move || f(&k))
+    }
+
+    /// It is still there, it is the same and it is not off.
+    pub fn same(&self, at: usize) -> bool {
+        self.with(at, 1500, |k| Some(k.same())).got() == Some(true)
+    }
+
+    /// A button that opens a box only comes back when the box closes, so being late is having gone well.
+    pub fn act(&self, at: usize, way: Way) -> bool {
+        !matches!(self.with(at, 900, move |k| k.act(way).then_some(())), Answer::No)
+    }
+
+    pub fn point(&self, at: usize) -> Option<(i32, i32)> {
+        self.with(at, 1500, Known::point).got()
+    }
+
+    pub fn focus(&self, at: usize) -> bool {
+        self.with(at, 900, |k| Some(k.focus())).got() == Some(true)
+    }
+
+    /// Changes the value at once. What it has after that; None when it does not take it.
+    pub fn put(&self, at: usize, text: &str) -> Option<String> {
+        let text = text.to_owned();
+        self.with(at, 1500, move |k| k.put(&text)).got()
+    }
+
+    pub fn focused(&mut self) -> Option<Focus> {
+        let tree = self.tree()?;
+        within(1200, move || tree.focus()).got()
+    }
+
+    /// Scrolls without the mouse and without bringing it to the front. Whether it moved.
+    pub fn slide(&mut self, window: u64, down: bool, times: u32) -> bool {
+        let Some(tree) = self.tree() else { return false };
+        within(3000, move || Some(tree.slide(window, down, times))).got() == Some(true)
+    }
+
+    /// Puts the text where the cursor is, when that is one of the old fields of Windows: they take all of it at once. `Classic` and
+    /// `Insert` of src/Hands.cs.
+    pub fn insert(&self, window: u64, text: &str) -> bool {
+        // SAFETY: it is a plain structure of numbers, and all zeros is a valid one.
+        let mut t: GUITHREADINFO = unsafe { zeroed() };
+        t.cbSize = size_of::<GUITHREADINFO>() as u32;
+        let (thread, _) = process(window as HWND);
+        // SAFETY: `t` is ours, says its own size and lives through the call.
+        if thread == 0 || unsafe { GetGUIThreadInfo(thread, &mut t) } == 0 || t.hwndFocus.is_null() || root(t.hwndFocus) != root(window as HWND) {
+            return false;
+        }
+        let (field, mut b) = (t.hwndFocus, [0u16; 120]);
+        // SAFETY: it writes at most the size that is said, in what is ours.
+        let n = unsafe { GetClassNameW(field, b.as_mut_ptr(), b.len() as i32) };
+        let class = String::from_utf16_lossy(&b[..(n.max(0) as usize).min(b.len())]).to_lowercase();
+        let class = class.strip_prefix("windowsforms10.").unwrap_or(&class);
+        // SAFETY: Windows checks the window.
+        let style = unsafe { GetWindowLongW(field, GWL_STYLE) };
+        // Only to read, a password, or of one line only.
+        if !(class.starts_with("edit") || class.starts_with("richedit")) || style & 0x820 != 0 || text.contains('\n') && style & 4 == 0 {
+            return false;
+        }
+        let tell = |what: u32, w: usize, l: *const c_void, ms: u32| {
+            let mut back = 0;
+            // SAFETY: `back` is ours. The one text that goes ends in zero and lives through the call, and Windows takes it to the
+            // other program.
+            (unsafe { SendMessageTimeoutW(field, what, w, l as LPARAM, SMTO_ABORTIFHUNG, ms, &mut back) } != 0).then_some(back)
+        };
+        let wide: Vec<u16> = text.replace("\r\n", "\n").replace('\n', "\r\n").encode_utf16().chain([0]).collect();
+        // The size, in place of what is chosen, and the size again.
+        let Some(was) = tell(0xE, 0, null_mut(), 1500) else { return false };
+        tell(0xC2, 1, wide.as_ptr().cast(), 3000).is_some() && tell(0xE, 0, null_mut(), 1500).is_some_and(|now| now != was)
+    }
+
+    pub fn calm(&self) -> bool {
+        self.hand.calm()
+    }
+
+    pub fn click(&mut self, at: (i32, i32), times: u32, right: bool) -> bool {
+        let _real = Real::points();
+        self.hand.click(at, times, right)
+    }
+
+    pub fn wheel(&mut self, at: (i32, i32), down: bool, times: u32) -> bool {
+        let _real = Real::points();
+        self.hand.wheel(at, down, times)
+    }
+
+    pub fn press(&mut self, keys: &[u8]) -> bool {
+        self.hand.press(keys)
+    }
+
+    pub fn letters(&mut self, text: &str) -> bool {
+        self.hand.letters(text)
+    }
+
+    pub fn hold(&mut self, key: u8) -> bool {
+        self.hand.hold(key)
+    }
+
+    pub fn release(&mut self) {
+        self.hand.release();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Only asks. A machine of GitHub may have no window at all.
+    #[test]
+    fn asks_windows_and_touches_nothing() {
+        let mut d = Desk::new();
+        println!("trancada: {}, jogo: {}, na frente: {}", d.locked(), d.game(), d.front());
+        for w in d.windows() {
+            println!("{} {:?} {}", w.app, w.place, w.small);
+            assert!(!w.title.is_empty() && w.process != 0);
+        }
+        assert!(programs().values().any(|n| n == "explorer" || n == "svchost"));
+        assert!(!d.same(0) && !d.act(0, Way::Press) && d.point(0).is_none());
+        assert_eq!(d.read(&[]), Some(Vec::new()));
+        // SAFETY: it gives a number for this same process.
+        assert!(level(unsafe { GetCurrentProcess() }).is_some_and(|l| l >= 0x1000));
+    }
+
+    #[test]
+    fn who_does_not_answer_is_not_waited_for() {
+        assert!(matches!(within(20, || { rest(400); Some(1) }), Answer::Late));
+        assert!(matches!(within(2000, || None::<u8>), Answer::No));
+        assert_eq!(within(2000, || Some(7)).got(), Some(7));
+    }
+}
