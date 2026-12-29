@@ -4747,3 +4747,7 @@ Não tem nada rodando agora.	Nothing is running now.
 Essa chave não parece ser daqui: as de 	This key does not look like it belongs here: the ones of 
  começam com 	 start with 
 . Confira se copiou a certa.	. Check that you copied the right one.
+ Quem desenhou foi 	 It was drawn by 
+o Gemini	Gemini
+o modelo deste computador, 	the model of this computer, 
+A pessoa mandou parar essa tarefa e não pediu para voltar a ela. Não recomece: só responda ao que ela disse agora.	The person told you to stop this task and did not ask to go back to it. Do not start again: only answer what they said now.

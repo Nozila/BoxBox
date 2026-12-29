@@ -92,6 +92,9 @@ namespace BoxBox
         internal static Deed Current(Diary d, DateTime now) { string id = d.Into != null && d.Into != Topic.New && Topic.Get(d, d.Into) != null ? d.Into : Topic.Now(d); Topic t = Topic.Get(d, id); if (t != null && t.Deed != null && !string.IsNullOrEmpty(t.Deed.Request) && (now - Store.Time(t.Deed.Time)).TotalHours < 48) return t.Deed; return d.Deed != null && d.Deed.Fresh(now) ? d.Deed : null; }
         /// Was the end of it the last thing said in its conversation? Then what comes next is about it, whatever the hour.
         internal bool Ends(Diary d, DateTime now) { if (Fresh(now)) return true; string id = d.Into != null && Topic.Get(d, d.Into) != null ? d.Into : Topic.Now(d), end = Talk.Plain(Spot.Short(Question ?? Said, 60)); Line l = d.Talk.FindLast(delegate(Line x) { return !x.Mine && (x.Topic ?? Topic.Day) == id; }); return l != null && end != "" && (Talk.Plain(Spot.Short(l.Text, 60)) == end || Talk.Plain(Spot.Short(l.Text, 60)) == Talk.Plain(Spot.Short(Said, 60))); }
+        /// The person told it to stop. It does not come back by itself, nor with a loose "pronto".
+        [System.Web.Script.Serialization.ScriptIgnore] public bool Halted { get { return Said == Lang.T("Parei. Nada mais vai ser feito."); } }
+        internal static bool Resumes(string text) { return Reflex.Acts(text) || Reflex.Plan(text) != null || Corrects(text) || Regex.IsMatch(Talk.Plain(text ?? ""), @"\b(?:continu\w*|retom\w*|recomec\w*|de novo|novamente|outra vez|volta a|segue|prossig\w*|refaz\w*|tent[ae]\w*|desenh\w*|continue|resume|again|go on|retry)\b"); }
         /// The request and the answer in one line, and back.
         public static string Join(string request, string answer) { return request + Mark + answer; }
         public static string Split(string text, out string answer) { int i = (text ?? "").IndexOf(Mark); answer = i < 0 ? null : text.Substring(i + 1); return i < 0 ? text : text.Substring(0, i); }
