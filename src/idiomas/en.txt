@@ -7637,3 +7637,5 @@ Falta terminar na loja	To be finished in the store
  parte	 part
  partes	 parts
  não terminou de baixar	 has not finished downloading
+Modelos escolhidos para agentes, cobrados por uso.	Models chosen for agents, paid by use.
+Assinatura do OpenCode, com limite de uso por período.	The OpenCode subscription, with a limit of use per period.
