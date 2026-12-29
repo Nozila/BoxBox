@@ -50,7 +50,7 @@ namespace BoxBox
         {
             if (!Sane(t)) return Lang.T("Não achei a pasta da Steam nesse disco."); if (open) return Lang.T("Feche a Steam primeiro. Com ela aberta, ela escreve por cima da mudança."); return Fits(size, biggest, free, kind);
         }
-        static string Fits(long size, long biggest, long free, string kind)
+        internal static string Fits(long size, long biggest, long free, string kind)
         {
             if (size <= 0) return Lang.T("Não achei os arquivos deste jogo."); if (free < size + Spare) return Lang.T("Falta espaço nesse disco: o jogo precisa de ") + Drawer.Size(size + Spare) + Lang.T(" e há ") + Drawer.Size(free) + "."; if (kind == "FAT32" && biggest >= Fat) return Lang.T("Esse disco está em FAT32, que não aceita arquivos de 4 GB ou mais."); return null;
         }
@@ -118,11 +118,11 @@ namespace BoxBox
         }
         void Ship_(Loads.Load x, string disk)
         {
-            if (example || x.Folder == null) return; string link = x.Folder.TrimEnd('\\'); Haul.Cargo t = new Haul.Cargo { Name = x.Name, Source = x.Source, Link = link, From = Haul.Where(link), To = Haul.Goal(link, disk) }; moving = null; shownLoads = null; string mine = Folder; Thread w = new Thread(delegate() { string say; try { say = Saves.Ask(mine, x, DateTime.Now) ?? Haul.Ship(t, Haul.Working, delegate(string l) { long[] r = Loads.Disk(l.Substring(0, 2)); return r == null ? 0 : r[0]; }, delegate(string l) { try { return new DriveInfo(l.Substring(0, 2)).DriveFormat; } catch (IOException) { return ""; } }); } catch (Exception e) { say = e.Message; } Rivals.Again(); Window.Dispatcher.BeginInvoke(new Action(delegate { moveNote = say ?? t.Name + Lang.T(" agora está em ") + disk + "."; shownLoads = null; shownGames = null; searched = false; if (page == "loads") ReadLoads(); })); }); w.IsBackground = false; w.Priority = ThreadPriority.BelowNormal; w.Start(); ReadLoads();
+            if (example || x.Folder == null) return; moving = null; shownLoads = null; string mine = Folder; Thread w = new Thread(delegate() { string say = Haul.Take(x, disk, mine); Window.Dispatcher.BeginInvoke(new Action(delegate { moveNote = say ?? x.Name + Lang.T(" agora está em ") + disk + "."; shownLoads = null; shownGames = null; searched = false; if (page == "loads") ReadLoads(); })); }); w.IsBackground = false; w.Priority = ThreadPriority.BelowNormal; w.Start(); ReadLoads();
         }
         void Carry(Loads.Load x, string lib)
         {
-            if (example || x.Folder == null || x.Direct) return; Haul.Trip t = new Haul.Trip { App = x.App, Title = x.Name, Dir = Path.GetFileName(x.Folder), From = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(x.Folder))), To = lib }; moving = null; shownLoads = null; string mine = Folder; Thread w = new Thread(delegate() { string say; try { say = Saves.Ask(mine, x, DateTime.Now) ?? Haul.Go(t, Loads.Open, delegate(string l) { long[] r = Loads.Disk(l.Substring(0, 2)); return r == null ? 0 : r[0]; }, delegate(string l) { try { return new DriveInfo(l.Substring(0, 2)).DriveFormat; } catch (IOException) { return ""; } }); } catch (Exception e) { say = e.Message; } Window.Dispatcher.BeginInvoke(new Action(delegate { moveNote = say ?? t.Title + Lang.T(" agora está em ") + lib.Substring(0, 2).ToUpperInvariant() + "."; shownLoads = null; shownGames = null; searched = false; if (page == "loads") ReadLoads(); })); }); w.IsBackground = false; /* closing the window does not cut a copy in half */ w.Priority = ThreadPriority.BelowNormal; w.Start(); ReadLoads();
+            if (example || x.Folder == null || x.Direct) return; moving = null; shownLoads = null; string mine = Folder; Thread w = new Thread(delegate() { string say = Haul.Take(x, lib, mine); Window.Dispatcher.BeginInvoke(new Action(delegate { moveNote = say ?? x.Name + Lang.T(" agora está em ") + lib.Substring(0, 2).ToUpperInvariant() + "."; shownLoads = null; shownGames = null; searched = false; if (page == "loads") ReadLoads(); })); }); w.IsBackground = false; /* closing the window does not cut a copy in half */ w.Priority = ThreadPriority.BelowNormal; w.Start(); ReadLoads();
         }
     }
 }

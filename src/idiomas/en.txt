@@ -6355,3 +6355,22 @@ No Registro do Windows	In the Windows Registry
  e uma parte do Registro do Windows	 and a part of the Windows Registry
  Uma parte fica em um lugar do Registro do Windows que não é só deste jogo, e não entra na cópia.	 A part is in a place of the Windows Registry that is not only this game's, and does not go into the copy.
 Este jogo guarda o progresso em um lugar do Registro do Windows que não é só dele. Não copio.	This game keeps the progress in a place of the Windows Registry that is not only its own. I don't copy it.
+Qual jogo? Diga o nome dele e o disco.	Which game? Say its name and the disk.
+Mudar jogo de disco eu só faço com você aqui para confirmar.	I only move a game to another disk with you here to confirm.
+O Windows protege a pasta dos jogos do Xbox, e só ele muda estes de disco. Em Configurações, Aplicativos instalados, abra os três pontos do jogo e escolha Mover.	Windows protects the folder of Xbox games, and only it moves these between disks. In Settings, Installed apps, open the game's three dots and choose Move.
+ veio sem passar pela Steam, e este eu não mudo de disco.	 came without going through Steam, and this one I don't move.
+ ainda está baixando ou sendo conferido. Peça de novo quando terminar.	 is still downloading or being checked. Ask again when it finishes.
+ já está em 	 is already on 
+Para qual disco? Tem 	To which disk? There is 
+A Steam não tem pasta em 	Steam has no folder on 
+. Crie uma em Armazenamento, nas configurações dela, e peça de novo.	. Create one under Storage, in its settings, and ask again.
+Não achei o disco 	I didn't find disk 
+Mudar 	Move 
+) de 	) from 
+, que tem 	, which has 
+ livres. Guardo uma cópia dos salvos, copio o jogo, confiro arquivo por arquivo e só então apago o antigo.	 free. I keep a copy of the saves, copy the game, check it file by file and only then erase the old one.
+ No lugar antigo fica uma ligação do Windows, para a loja continuar achando.	 A Windows link stays in the old place, so the store keeps finding it.
+ Antes do sim, feche a loja: 	 Before the yes, close the store: 
+O jogo mudou de lugar depois da pergunta. Peça de novo.	The game changed place after the question. Ask again.
+Comecei a mudar 	I started moving 
+. Acompanhe ou cancele em Jogos, Downloads. Quando terminar, eu digo aqui.	. Follow it or cancel in Games, Downloads. When it finishes, I'll say so here.
