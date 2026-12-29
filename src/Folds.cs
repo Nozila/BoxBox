@@ -32,7 +32,17 @@ namespace BoxBox
             new string[] { "memory", "maker", Lang.T("Fabricante e BIOS"), "modelo suporte serial model support" },
             new string[] { "#general", "looks", Lang.T("Aparência"), "cores forma tom personalizar assistente colors shape customize" },
             new string[] { "#general", "kept", Lang.T("O que fica guardado"), "pasta dados privacidade folder data privacy" },
-            new string[] { "#general", "about", Lang.T("Apresentação e apoio"), "volta cafe doar tour coffee donate" } };
+            new string[] { "#general", "about", Lang.T("Apresentação e apoio"), "volta cafe doar tour coffee donate" },
+            new string[] { "#assist", "manner", Lang.T("Jeito de falar"), "personalidade tom curto humor personality tone short" },
+            new string[] { "#assist", "me", Lang.T("Você e o seu dia"), "nome apelido cidade orcamento resumo agenda ical economia name city budget calendar" },
+            new string[] { "#assist", "keeps", Lang.T("O que ele guarda das conversas"), "aprender historico privacidade apagar learn history privacy" },
+            new string[] { "#assist", "mates", Lang.T("Seus assistentes"), "ajudantes criar helpers create" },
+            new string[] { "#assist", "bill", Lang.T("Uso da IA"), "consultas tokens preco gasto cobranca calls price" },
+            new string[] { "#assist", "listening", Lang.T("Ajustes de escuta"), "ouvido pronuncia ouvir listen hearing" },
+            new string[] { "#assist", "speaking", Lang.T("Ajustes da fala"), "velocidade silencio speed quiet" },
+            new string[] { "#assist", "rules", Lang.T("Avisos sobre o que é dito por perto"), "palavras escuta words" },
+            new string[] { "#assist", "captions", Lang.T("Legenda e tradução ao vivo"), "traduzir subtitles translate captions" },
+            new string[] { "#assist", "goods", Lang.T("O que você vende"), "negociador produtos vender sell products" } };
 
         /// The one on this page that answers for what was typed: every word has to begin a word of it. null when none does.
         internal static string Find(string page, string said)
@@ -73,7 +83,7 @@ namespace BoxBox
         Tucked Tuck_(StackPanel rack, string id, string glyph, string about, Func<string> now, FrameworkElement body)
         {
             int place = Array.FindIndex(Folds.All, delegate(string[] f) { return f[1] == id; }); Tucked x = new Tucked { Id = id, Page = Folds.All[place][0], Now = now, Body = body, Rack = (Border)rack.Tag, Row = new StackPanel() }; string title = Folds.All[place][2]; x.Row.Tag = place; x.Row.Children.Add(Rule()); DockPanel d = new DockPanel();
-            x.Arrow = new TextBlock(); x.Arrow.Text = "\uE70D"; x.Arrow.Style = (Style)Window.Resources["Glyph"]; x.Arrow.FontSize = 12; x.Arrow.Margin = new Thickness(14, 0, 2, 0); x.Arrow.SetResourceReference(TextBlock.ForegroundProperty, "SoftText"); x.Arrow.RenderTransformOrigin = new Point(.5, .5); DockPanel.SetDock(x.Arrow, Dock.Right); d.Children.Add(x.Arrow); x.Say = new TextBlock(); x.Say.FontSize = 13; x.Say.MaxWidth = 300; x.Say.TextTrimming = TextTrimming.CharacterEllipsis; x.Say.VerticalAlignment = VerticalAlignment.Center; x.Say.Margin = new Thickness(18, 0, 0, 0); DockPanel.SetDock(x.Say, Dock.Right); d.Children.Add(x.Say); d.Children.Add(Symbol(glyph, "SoftText")); ((TextBlock)d.Children[2]).VerticalAlignment = VerticalAlignment.Center;
+            x.Arrow = new TextBlock(); x.Arrow.Text = "\uE70D"; x.Arrow.Style = (Style)Window.Resources["Glyph"]; x.Arrow.FontSize = 12; x.Arrow.Margin = new Thickness(14, 0, 2, 0); x.Arrow.SetResourceReference(TextBlock.ForegroundProperty, "SoftText"); x.Arrow.RenderTransformOrigin = new Point(.5, .5); DockPanel.SetDock(x.Arrow, Dock.Right); d.Children.Add(x.Arrow); x.Say = new TextBlock(); x.Say.FontSize = 13; x.Say.MaxWidth = 200; x.Say.TextTrimming = TextTrimming.CharacterEllipsis; x.Say.VerticalAlignment = VerticalAlignment.Center; x.Say.Margin = new Thickness(18, 0, 0, 0); DockPanel.SetDock(x.Say, Dock.Right); d.Children.Add(x.Say); d.Children.Add(Symbol(glyph, "SoftText")); ((TextBlock)d.Children[2]).VerticalAlignment = VerticalAlignment.Center;
             StackPanel w = new StackPanel(); TextBlock t = new TextBlock(); t.Text = title; t.FontSize = 15.5; t.TextWrapping = TextWrapping.Wrap; w.Children.Add(t); TextBlock m = Small(about); m.TextWrapping = TextWrapping.Wrap; m.Margin = new Thickness(0, 1, 0, 0); w.Children.Add(m); d.Children.Add(w); Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Margin = new Thickness(-10, 3, -10, 3); b.Content = d; b.Click += delegate { Open_(x, !x.Open, true); }; x.Head = b; x.Row.Children.Add(b);
             body.Margin = new Thickness(34, 2, 0, 14); body.Visibility = Visibility.Collapsed; x.Row.Children.Add(body); int at = 0; while (at < rack.Children.Count && (int)((FrameworkElement)rack.Children[at]).Tag < place) at++; rack.Children.Insert(at, x.Row); tucked.Add(x); if (opened_ == "*" || opened_ == id) Open_(x, true, false); Named_(x); return x;
         }

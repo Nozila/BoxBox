@@ -7272,3 +7272,29 @@ A volta de um minuto pelo programa, e como apoiar.	The one-minute lap through th
 Apresentação e apoio	Introduction and support
 Nada marcado aqui nos próximos 7 dias	Nothing scheduled here in the next 7 days
 A sua agenda de fora não abriu, então pode faltar algo.	Your outside calendar did not open, so something may be missing.
+Ajustes de escuta	Listening settings
+Ajustes da fala	Speech settings
+A conversa	The conversation
+A voz	The voice
+O tom, o tamanho das respostas e um pedido seu.	The tone, the length of the answers and a request of yours.
+Aprender com você, guardar conversas e usar o que ouviu.	Learn from you, keep conversations and use what was heard.
+Aprende e guarda	Learns and keeps
+Só aprende	Only learns
+Só guarda	Only keeps
+Outros assistentes, cada um com um nome e um trabalho.	Other assistants, each with a name and a job.
+Quantas consultas por dia e por modelo, e um limite.	How many calls per day and per model, and a limit.
+ hoje	 today
+Ouvir melhor, a sua pronúncia e o que ele faz depois da resposta.	Better hearing, how you say its name and what it does after answering.
+Falta baixar	Not downloaded
+Ouvido leve	Light ear
+A velocidade, e as horas em que ele só escreve.	The speed, and the hours when it only writes.
+Sem silêncio	No quiet hours
+Silêncio às 	Quiet at 
+Nome, cidade, agenda, resumo da manhã e quando puxar conversa.	Name, city, calendar, daily summary and when to start a conversation.
+Sem resumo	No summary
+Resumo às 	Summary at 
+Avisa quando alguém fala uma palavra ou de um assunto.	Tells you when someone says a word or brings up a subject.
+ ligados	 on
+Escreve na tela o que está sendo dito, e traduz.	Writes on the screen what is being said, and translates it.
+Os produtos do negociador, que dá dicas durante a conversa.	The products of the negotiator, which gives tips during the conversation.
+O que ele guarda das conversas	What it keeps from conversations
