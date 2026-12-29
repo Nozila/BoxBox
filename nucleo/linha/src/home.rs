@@ -27,8 +27,12 @@ pub fn ways(file: &Path) -> Option<Vec<Routine>> {
     }
 }
 
-/// Writes beside and changes at once, so that the old one is never lost by half.
 pub fn keep(file: &Path, ways: &[Routine]) -> std::io::Result<()> {
+    write(file, &routine::save(ways))
+}
+
+/// Writes beside and changes at once, so that the old one is never lost by half.
+pub fn write(file: &Path, text: &str) -> std::io::Result<()> {
     if let Some(folder) = file.parent() {
         create_dir_all(folder)?;
     }
@@ -39,7 +43,7 @@ pub fn keep(file: &Path, ways: &[Routine]) -> std::io::Result<()> {
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut how, 0o600);
     let mut out = how.open(&new)?;
-    out.write_all(routine::save(ways).as_bytes())?;
+    out.write_all(text.as_bytes())?;
     out.sync_all()?;
     drop(out);
     rename(&new, file)

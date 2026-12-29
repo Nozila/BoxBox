@@ -4,4 +4,5 @@
 pub mod line;
 pub mod machine;
 pub mod process;
+pub mod random;
 pub mod signal;

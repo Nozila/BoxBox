@@ -8,6 +8,12 @@ Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não us
   boxbox-linha tela                        lê a janela da frente, sem tocar em nada
   boxbox-linha faz --so-plano <pedido>     só diz o que faria
   boxbox-linha faz <pedido>                faz
+  boxbox-linha painel [endereço]           mostra o computador no celular, só para ver
+
+O painel só escuta dentro deste computador, e só mostra a quem entrou com um convite. Para chegar ao celular ele passa pelo
+Tailscale, nos seus aparelhos: abra o painel, veja a porta que ele diz, e em outro terminal use
+  tailscale serve --bg --https=8443 http://127.0.0.1:8747
+Depois abra o painel de novo com o endereço que o Tailscale deu, sem o https://. Para desfazer: tailscale serve --https=8443 off
 
 Linux: precisa do systemd (busctl) e do at-spi2-core. O xdg-utils abre endereços e pastas. No Wayland, apertar
 teclas, arrastar, ver a imagem de uma janela e ler o que foi copiado passam pelo xdg-desktop-portal: o sistema pergunta em uma
@@ -34,6 +40,12 @@ It asks before what matters. It does not read or use terminals, passwords and ba
   boxbox-linha tela                        reads the window in front and touches nothing
   boxbox-linha faz --so-plano <request>    only says what it would do
   boxbox-linha faz <request>               does it
+  boxbox-linha painel [address]            shows the computer on the phone, only to look
+
+The panel only listens inside this computer, and only shows to who came in with an invitation. To get to the phone it goes
+through Tailscale, on your own devices: open the panel, see the port that it says, and in another terminal use
+  tailscale serve --bg --https=8443 http://127.0.0.1:8747
+Then open the panel again with the address that Tailscale gave, without https://. To undo: tailscale serve --https=8443 off
 
 Linux: it needs systemd (busctl) and at-spi2-core. xdg-utils opens addresses and folders. On Wayland,
 pressing keys, dragging, seeing the picture of a window and reading what was copied go through xdg-desktop-portal: the system

@@ -1,5 +1,6 @@
 //! Box Box in the command line. `faz` does a request and asks in the terminal before what matters, `plano` only says what would
-//! be done, `tela` says what is on the screen, and `computador` how busy the computer is. The last three never click, write or open anything.
+//! be done, `tela` says what is on the screen, `computador` how busy the computer is, and `painel` shows that on the phone. Only the
+//! first one clicks, writes or opens anything.
 #![forbid(unsafe_code)]
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
@@ -11,6 +12,8 @@ use boxbox_agente::sight::list;
 use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
+use boxbox_linha::panel::door::Door;
+use boxbox_linha::panel::{self, Board};
 use boxbox_linha::screen::Reader;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::process::ExitCode;
@@ -23,6 +26,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
   boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora
+  boxbox-linha painel [endereço]         mostra o computador no celular, só para ver
   boxbox-linha --versao                  a versão dele
 
 Enquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.
@@ -208,12 +212,53 @@ fn computer() -> End {
     End { good: true, says: lines.join("\n"), open: None }
 }
 
+/// Until the person tells it to stop. Everything that is answered here is in 127.0.0.1.
+fn board(at: Option<&str>) -> End {
+    let name = at.and_then(panel::address);
+    if at.is_some() && name.is_none() {
+        return no("Esse não é um endereço. Ele é parecido com meu-pc.minha-rede.ts.net:8443, e quem dá é o Tailscale.");
+    }
+    let (far, file) = (name.is_some(), home::file().map(|f| f.with_file_name("painel.json")));
+    let board = match Board::open(panel::PORT, name, Door::open(file)) {
+        Ok(b) => b,
+        Err(e) => return no(&format!("O painel não abriu: {e}")),
+    };
+    println!("O painel está aberto na porta {}. Por enquanto ele só mostra: nada muda no computador pelo celular.", board.port());
+    if !far {
+        println!("Este convite abre neste computador. Para o celular, veja o LEIA-ME.txt.");
+    }
+    if !board.remembers() {
+        println!("Não consegui ler ou guardar a lista de aparelhos: quem entrar agora precisa de outro convite na próxima vez.");
+    }
+    let invite = || match board.invite() {
+        Ok((code, link)) => println!("\nConvite: {code}\n{link}\nVale por 15 minutos e três aparelhos. Enter cria outro, esquecer desliga todos os aparelhos, parar fecha."),
+        Err(e) => println!("Não consegui criar o convite: {e}"),
+    };
+    invite();
+    for line in std::io::stdin().lines().map_while(Result::ok) {
+        match line.trim().to_lowercase().as_str() {
+            "parar" | "sair" => return End { good: true, ..no("Painel fechado.") },
+            "esquecer" => match board.forget() {
+                Ok(n) => println!("Aparelhos desligados: {n}. O convite de antes também não vale mais."),
+                Err(e) => println!("Eles estão desligados agora, mas não consegui gravar isso e eles voltam na próxima vez: {e}"),
+            },
+            "" => invite(),
+            _ => println!("Não entendi. Enter cria outro convite, esquecer desliga todos os aparelhos, parar fecha."),
+        }
+    }
+    // Nobody at the keyboard: it stays open until it is ended.
+    loop {
+        std::thread::park();
+    }
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let end = match args.split_first() {
         Some((what, [])) if matches!(what.as_str(), "--help" | "-h" | "--ajuda" | "ajuda") => End { good: true, ..no(HELP) },
         Some((what, [])) if matches!(what.as_str(), "--version" | "--versao") => End { good: true, ..no(concat!("boxbox-linha ", env!("CARGO_PKG_VERSION"))) },
         Some((what, [])) if what == "computador" => computer(),
+        Some((what, rest)) if what == "painel" && rest.len() < 2 => board(rest.first().map(String::as_str)),
         Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true),
         Some((what, rest)) if what == "faz" => {
             let words: Vec<&str> = rest.iter().map(String::as_str).filter(|w| *w != "--so-plano").collect();
