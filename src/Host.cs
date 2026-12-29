@@ -374,7 +374,7 @@ namespace BoxBox
             }
             window = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--window") { UseShellExecute = false });
             AllowSetForegroundWindow(window.Id); window.EnableRaisingEvents = true;
-            window.Exited += delegate { ui.Post(delegate { if (!quitting) { link.Watching = false; monitor.Watching = false; } if (told || quitting) return; told = true; Tell(Lang.T("O Box Box continua cuidando dos jogos e do teclado. Para fechar de vez, use o ícone perto do relógio.")); }, null); };
+            monitor.Opened = true; window.Exited += delegate { ui.Post(delegate { if (!quitting) { link.Watching = false; monitor.Watching = false; monitor.Opened = false; } if (told || quitting) return; told = true; Tell(Lang.T("O Box Box continua cuidando dos jogos e do teclado. Para fechar de vez, use o ícone perto do relógio.")); }, null); };
         }
         void Quit()
         {
