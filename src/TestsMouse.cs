@@ -33,12 +33,13 @@ namespace BoxBox
         /// The microphone, which hands over each answer only when the next question arrives, with old bytes left at the end of it.
         sealed class PretendYeti : Logi.IWire
         {
-            public byte Muted = 1, Gain = 40, Phones = 55, Pattern = 2, Blend = 30; public int Changes; byte[] held; readonly Queue<byte[]> say = new Queue<byte[]>(); static readonly int[] have = { 0x0001, 0x0003, 0x0005, 0x8070, 0x8330, 0x8350, 0x8360, 0x8370 };
+            public byte Muted = 1, Gain = 40, Phones = 55, Pattern = 2, Blend = 30; public int Changes; public readonly List<string> Painted = new List<string>(); byte[] held; readonly Queue<byte[]> say = new Queue<byte[]>(); static readonly int[] have = { 0x0001, 0x0003, 0x0005, 0x8070, 0x8330, 0x8350, 0x8360, 0x8370 };
             public void Close() { } public byte[] Hear(int ms) { return say.Count > 0 ? say.Dequeue() : null; }
             public void Send(byte[] b)
             {
                 if (held != null) say.Enqueue(held); byte[] r = new byte[20], p = new byte[16]; for (int i = 0; i < 16; i++) p[i] = 0x69; Array.Copy(b, r, 4); int fn = b[3] >> 4, f = b[2] == 0 ? 0 : have[b[2] - 1]; bool no = false;
                 if (f == 0) { p[0] = fn == 1 ? (byte)4 : (byte)(Array.IndexOf(have, b[4] << 8 | b[5]) + 1); } else if (f == 1) { if (fn == 0) p[0] = 8; else if (b[4] == 0) no = true; else { p[0] = (byte)(have[b[4] - 1] >> 8); p[1] = (byte)have[b[4] - 1]; } }
+                else if (f == 0x8070) { if (fn == 0) p[0] = 2; else if (fn == 1) p[3] = 2; else if (fn == 2) { p[0] = b[4]; p[1] = b[5]; p[2] = 0; p[3] = (byte)(b[5] == 1 ? 1 : 3); } else if (fn == 3) Painted.Add(b[4] + ":" + b[5] + ":" + b[6] + "," + b[7] + "," + b[8] + ":" + b[16]); else no = true; }
                 else if (f == 0x8330) { if (fn == 2) { Pattern = b[4]; Changes++; } p[0] = Pattern; } else if (f == 0x8350) { if (b[4] == 1) { Blend = b[6]; Changes++; } p[0] = b[4]; p[1] = 0; p[2] = Blend; }
                 else if (fn == 2) { p[0] = 0; p[1] = b[5]; bool yes = f == 0x8370 && b[5] == 0; p[2] = yes ? (byte)0 : (byte)2; p[3] = yes ? Muted : f == 0x8370 ? Gain : Phones; } else if (fn == 3) { p[0] = 0; p[1] = b[5]; p[2] = b[6]; Changes++; if (f == 0x8360) Phones = b[6]; else if (b[5] == 0) Muted = b[6]; else Gain = b[6]; } else no = true;
                 if (no) { r[2] = 0xFF; r[3] = b[2]; r[4] = b[3]; r[5] = 2; } else Array.Copy(p, 0, r, 4, 16); held = r;
@@ -88,7 +89,7 @@ namespace BoxBox
         }
         static void Yetis()
         {
-            PretendYeti p = new PretendYeti(); YetiMic y = YetiMic.Open(p); YetiState s = y == null ? new YetiState() : y.Read(); Check("lê o microfone que só responde na pergunta seguinte", s.Muted == 1 && s.Gain == 40 && s.Phones == 55 && s.Pattern == 2 && s.Blend == 30); string report = y == null ? "" : y.Report(); Check("ler e conferir não mudam nada nele", p.Changes == 0 && report.Contains("8370") && report.Contains("8=8370") && p.Muted == 1); if (y == null) return;
+            PretendYeti p = new PretendYeti(); YetiMic y = YetiMic.Open(p); YetiState s = y == null ? new YetiState() : y.Read(); Check("cor das luzes do microfone: só quando pedida, em cada zona e sem gravar", s.Lights && p.Painted.Count == 0 && y.Light(new Rgb(1, 0, 0)) && string.Join(" ", p.Painted.ToArray()) == "0:1:255,0,0:0 1:1:255,0,0:0"); Check("lê o microfone que só responde na pergunta seguinte", s.Muted == 1 && s.Gain == 40 && s.Phones == 55 && s.Pattern == 2 && s.Blend == 30); string report = y == null ? "" : y.Report(); Check("ler e conferir não mudam nada nele", p.Changes == 0 && report.Contains("8370") && report.Contains("8=8370") && p.Muted == 1); if (y == null) return;
             Check("ganho, fone, mistura e padrão confirmados pela resposta", y.Gain(62) && p.Gain == 62 && y.Phones(20) && p.Phones == 20 && y.Blend(75) && p.Blend == 75 && y.Pattern(4) && p.Pattern == 4 && p.Muted == 1); Check("valor fora do limite não é mandado", y.Gain(900) && p.Gain == 100 && !y.Pattern(7) && p.Pattern == 4); Check("mudo do aparelho", y.Mute(false) && p.Muted == 0 && y.Mute(true) && p.Muted == 1);
             Check("receptor de mouse não passa por microfone", !YetiMic.Mine(new Hid.Port { Path = "hid#vid_046d&pid_c539", Page = 0xFF00, Usage = 2, Out = 20 }) && YetiMic.Mine(new Hid.Port { Path = "hid#VID_046D&PID_0AAF&mi_03", Page = 0xFF43, Usage = 0x702, Out = 20 }) && !YetiMic.Mine(new Hid.Port { Path = "hid#vid_046d&pid_0afc", Page = 0xFF43, Usage = 0x702, Out = 20 }));
         }
