@@ -42,7 +42,11 @@ namespace BoxBox
             new string[] { "#assist", "speaking", Lang.T("Ajustes da fala"), "velocidade silencio speed quiet" },
             new string[] { "#assist", "rules", Lang.T("Avisos sobre o que é dito por perto"), "palavras escuta words" },
             new string[] { "#assist", "captions", Lang.T("Legenda e tradução ao vivo"), "traduzir subtitles translate captions" },
-            new string[] { "#assist", "goods", Lang.T("O que você vende"), "negociador produtos vender sell products" } };
+            new string[] { "#assist", "goods", Lang.T("O que você vende"), "negociador produtos vender sell products" },
+            new string[] { "#links", "mail", Lang.T("E-mail"), "gmail imap correio mail" },
+            new string[] { "#links", "house", Lang.T("Casa inteligente"), "home assistant luz tomada alexa lights" },
+            new string[] { "#links", "music", "Spotify", "musica tocar playlist music play" },
+            new string[] { "#links", "tools", Lang.T("Ferramentas externas"), "mcp conexao plugin servidor tools server" } };
 
         /// The one on this page that answers for what was typed: every word has to begin a word of it. null when none does.
         internal static string Find(string page, string said)

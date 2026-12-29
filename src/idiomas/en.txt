@@ -7298,3 +7298,12 @@ Avisa quando alguém fala uma palavra ou de um assunto.	Tells you when someone s
 Escreve na tela o que está sendo dito, e traduz.	Writes on the screen what is being said, and translates it.
 Os produtos do negociador, que dá dicas durante a conversa.	The products of the negotiator, which gives tips during the conversation.
 O que ele guarda das conversas	What it keeps from conversations
+O que o celular pode fazer	What the phone can do
+Outro computador	Another computer
+Outras ligações	Other connections
+Cada uma é opcional. O que está desligado não faz nada.	Each one is optional. What is off does nothing.
+Luzes, tomadas e aparelhos do Home Assistant.	Lights, outlets and devices from Home Assistant.
+Escolher a música pelo nome no Spotify.	Pick a song by name on Spotify.
+Programas e serviços de outros que emprestam ferramentas ao agente.	Programs and services by others that lend tools to the agent.
+ligadas	connected
+Só lê: não envia, não marca e não apaga.	Only reads: it does not send, mark or delete.
