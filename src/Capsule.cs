@@ -218,7 +218,7 @@ namespace BoxBox
         void Zoom_(double window)
         {
             if (window < 1) return; double z = Math.Min(1, window / Drawn_); Glass.Zoom = z; Grid veil = Get<Grid>("Veil"); ScaleTransform was = veil.LayoutTransform as ScaleTransform; if (z >= 1) { if (was != null) veil.LayoutTransform = null; } else if (was == null || Math.Abs(was.ScaleX - z) > .001) veil.LayoutTransform = new ScaleTransform(z, z);
-            double free = (window - Shut_wide) / 2 - 62; StackPanel state = Get<StackPanel>("StateAt"); state.Visibility = If(free > 70); state.MaxWidth = Math.Max(0, Math.Min(260, free));
+            double words = (window - Shut_wide) / 2 - 30 - 22 - 14; /* from the edge to the menu, without the margin, the dot and a gap */ Get<StackPanel>("StateAt").Visibility = If(words > 70); Get<StackPanel>("StateWords").MaxWidth = Math.Max(0, Math.Min(230, words)); // the limit is on the words: a row that is too wide would be cut in the middle of a letter
         }
         void Again_() { if (part_ == null) return; pulling = true; try { if (finding) Find_(); else Open_(part_); } finally { pulling = false; } }
         void WireCapsule()

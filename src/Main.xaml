@@ -439,7 +439,7 @@
       </StackPanel></ScrollViewer>
     </Grid></Grid>
 
-    <StackPanel x:Name="StateAt" HorizontalAlignment="Left" VerticalAlignment="Top" Orientation="Horizontal" Margin="30,19,0,0" Height="44" IsHitTestVisible="False"><Ellipse x:Name="StatusDot" Width="8" Height="8" Margin="4,1,10,0" VerticalAlignment="Center"/><StackPanel VerticalAlignment="Center" MaxWidth="230"><TextBlock x:Name="StatusTitle" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="StatusTime" Style="{StaticResource Soft}" FontSize="12"/></StackPanel></StackPanel>
+    <StackPanel x:Name="StateAt" HorizontalAlignment="Left" VerticalAlignment="Top" Orientation="Horizontal" Margin="30,19,0,0" Height="44" IsHitTestVisible="False"><Ellipse x:Name="StatusDot" Width="8" Height="8" Margin="4,1,10,0" VerticalAlignment="Center"/><StackPanel x:Name="StateWords" VerticalAlignment="Center" MaxWidth="230"><TextBlock x:Name="StatusTitle" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="StatusTime" Style="{StaticResource Soft}" FontSize="12" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></StackPanel></StackPanel>
     <Border x:Name="Shade" Background="#80000000" Visibility="Collapsed"/>
     <!-- The way around: a capsule of glass with a word for each part. A word opens it into the pages of the part, each with what is going on there now. -->
     <c:Glass x:Name="Bar" Radius="27" Padding="7" Dense="0" Width="618" Height="54" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,14,0,0"><Grid ClipToBounds="True"><Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition/></Grid.RowDefinitions>
