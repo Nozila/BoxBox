@@ -163,6 +163,10 @@ namespace BoxBox
                     {
                         int n = diary.Memories.Count; if (n == 0) return null; x.Count = n.ToString(); tell = n + " " + (n == 1 ? Lang.T("coisa que ele sabe") : Lang.T("coisas que ele sabe")); List<FrameworkElement> all = new List<FrameworkElement>(); for (int i = n - 1; i >= 0 && all.Count < lines; i--) { key += diary.Memories[i].Text; all.Add(Item_(Dot_("SoftText"), diary.Memories[i].Text, null, false)); } return Stack_(all);
                     }
+                case "trial":
+                    {
+                        List<Rerun> w = trials ?? (example ? SampleTrials() : null); if (w == null || w.Count == 0) return null; x.Count = w.Count.ToString(); tell = w.Count + " " + (w.Count == 1 ? Lang.T("medição gravada") : Lang.T("medições gravadas")); List<FrameworkElement> l = new List<FrameworkElement>(); for (int i = 0; i < w.Count && i < lines; i++) { bool on = w[i].Going(Moment_), bad = w[i].Broken(Moment_); string how = bad ? Up_(Lang.T("danificada")) : on ? Up_(Lang.T("agora")) : w[i].Count("certo") + Lang.T(" de ") + w[i].Count("certo", "errado", "quase", "falso"); key += w[i].File_ + how; l.Add(Item_(Dot_(on ? "Accent" : bad ? "Hot" : "SoftText"), TrialName_(w[i]), how, on)); } return Stack_(l);
+                    }
                 case "day": return Day_(x, wide, high, lines, out key, out tell);
                 case "net":
                     {

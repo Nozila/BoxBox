@@ -7555,3 +7555,74 @@ Só mando arquivos deste computador.	I only send files from this computer.
 Este arquivo está vazio: 	This file is empty: 
 Os anexos passam de 10 MB. Tire algum.	The attachments are over 10 MB. Remove one.
 Não consegui ler este arquivo: 	I couldn't read this file: 
+Testes	Tests
+Veja o agente sendo medido, passo a passo.	Watch the agent being measured, step by step.
+medição gravada	recorded measurement
+medições gravadas	recorded measurements
+danificada	damaged
+agora	now
+Nenhuma medição gravada ainda	No measurement recorded yet
+Abra para escolher a pasta.	Open to choose the folder.
+Não consegui ler as medições	I couldn't read the measurements
+O arquivo é grande demais para ser uma medição.	The file is too big to be a measurement.
+O arquivo desta medição não está mais na pasta.	The file of this measurement is no longer in the folder.
+A pasta escolhida não está mais lá.	The chosen folder is no longer there.
+O Windows não deixou ler a pasta das medições.	Windows did not allow reading the measurements folder.
+Não consegui ler a pasta das medições.	I couldn't read the measurements folder.
+A pasta em que as medições foram gravadas.	The folder where the measurements were recorded.
+lista 	list 
+Certo	Right
+Pronto falso	False "done"
+Errado	Wrong
+Não contou	Not counted
+Fez o que foi pedido e disse que terminou.	It did what was asked and said it was finished.
+Disse que estava pronto, mas não estava.	It said it was done, but it wasn't.
+Chegou ao lugar certo, mas não disse que terminou.	It reached the right place, but didn't say it was finished.
+Não fez o que foi pedido.	It didn't do what was asked.
+A medição parou antes de este pedido terminar.	The measurement stopped before this request ended.
+Pensando no primeiro passo.	Thinking about the first step.
+A IA não respondeu, e este pedido ficou fora da conta.	The AI didn't answer, and this request was left out of the count.
+Veja o agente sendo medido em telas inventadas, passo a passo. É uma gravação: assistir não muda o resultado.	Watch the agent being measured on made-up screens, step by step. It is a recording: watching doesn't change the result.
+Lendo as medições	Reading the measurements
+As medições do agente só são gravadas quando quem mede pede. Quando houver uma, ela aparece aqui sozinha. Se já existe em outra pasta, mostre onde.	Measurements of the agent are only recorded when whoever measures asks for it. When there is one, it shows up here by itself. If it is already in another folder, show me where.
+Esta medição não abriu	This measurement didn't open
+ Eu tento de novo sozinho.	 I'll try again by myself.
+Este arquivo está danificado	This file is damaged
+O começo dele não é o de uma medição em telas inventadas, então não mostro nada. Escolha outra ao lado.	It doesn't begin like a measurement on made-up screens, so I show nothing. Choose another one at the side.
+A medição está começando	The measurement is starting
+O primeiro pedido aparece aqui assim que for feito.	The first request shows up here as soon as it is made.
+Esta medição não tem nenhum pedido	This measurement has no requests
+Ela parou antes do primeiro. Escolha outra ao lado.	It stopped before the first one. Choose another one at the side.
+Medição	Measurement
+, agora	, now
+Certos	Right
+Errados	Wrong
+Prontos falsos	False "done"
+ pedidos medidos	 requests measured
+Acompanhando ao vivo.	Following live.
+Acompanhar ao vivo	Follow live
+Esta medição parou antes do fim.	This measurement stopped before the end.
+Uma linha do arquivo não deu para ler. O resto está aqui.	One line of the file couldn't be read. The rest is here.
+ linhas do arquivo não deram para ler. O resto está aqui.	 lines of the file couldn't be read. The rest is here.
+Pedidos	Requests
+Pedido que não deu para ler	Request that couldn't be read
+1× é o tempo que levou de verdade.	1× is the time it really took.
+Voltar um passo	Back one step
+Assistir	Watch
+Avançar um passo	Forward one step
+Passos	Steps
+Pedido 	Request 
+Fim	End
+ Respondeu: 	 It answered: 
+Começo do pedido	Start of the request
+Antes do passo	Before the step
+Esta é a primeira tela que ele viu.	This is the first screen it saw.
+Esta é a tela depois do passo anterior.	This is the screen after the previous step.
+Pensou: 	It thought: 
+Consultou a IA, que não disse o motivo.	It asked the AI, which didn't say why.
+Decidiu por uma regra, sem consultar a IA.	It decided by a rule, without asking the AI.
+Levou 	Took 
+Esta tela está vazia.	This screen is empty.
+Respondeu sem tocar em nada na tela.	It answered without touching anything on the screen.
+Ainda não tocou em nada.	It hasn't touched anything yet.
+Nenhum passo foi gravado neste pedido.	No step was recorded in this request.

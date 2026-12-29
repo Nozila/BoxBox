@@ -55,3 +55,6 @@ nucleo/pacotes/
 mesa.json
 mouse-antes-*.txt
 teclado-antes*.txt
+medicoes/
+medicoes.txt
+medicao-*.jsonl
