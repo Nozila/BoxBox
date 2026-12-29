@@ -114,7 +114,7 @@ namespace BoxBox
         static double Mean(double old, double v, ref int n) { if (v < 0) return old; n++; return old + (v - old) / n; }
         public static List<Session> Load(string file)
         {
-            try { if (System.IO.File.Exists(file)) { List<Session> l = new JavaScriptSerializer().Deserialize<List<Session>>(System.IO.File.ReadAllText(file)) ?? new List<Session>(); l.RemoveAll(delegate(Session s) { return s == null; }); foreach (Session s in l) if (s.Id == null) s.Id = Library.Slug(s.Title()); return l; } }
+            try { if (System.IO.File.Exists(file)) { List<Session> l = new JavaScriptSerializer().Deserialize<List<Session>>(Store.Text(file)) ?? new List<Session>(); l.RemoveAll(delegate(Session s) { return s == null; }); foreach (Session s in l) if (s.Id == null) s.Id = Library.Slug(s.Title()); return l; } }
             catch (Exception) { try { System.IO.File.Copy(file, file + ".invalido", true); } catch (IOException) { } } return new List<Session>();
         }
         public void Add(Stats s, double seconds)

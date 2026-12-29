@@ -49,8 +49,9 @@ namespace BoxBox
         internal static Option Reflex(GameFile f) { return Any(f, "NvidiaLowLatency", "ReflexMode"); }
 
         /// One line with the numbers everything below comes from; how much is missing when there are not enough.
-        public static string Lead(Report r, Facts facts)
+        public static string Lead(Report r, Facts facts, int played = 0)
         {
+            if (r.Minutes < 1 && played >= 300) return F(Lang.T("Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou os quadros ao Windows, o que é comum em jogo online com anti-cheat. Temperatura, clock e uso eu medi. Sem FPS eu não recomendo ajuste."), Ui.Long(played));
             if (r.Minutes < Enough) return r.Minutes < 1 ? Lang.T("Ainda não medi este jogo neste computador. Jogue 5 minutos com ele na frente e eu digo o que mudar e por quê.") : F(Lang.T("Medi {0} de 5 minutos deste jogo. Ainda é pouco para recomendar."), N(Math.Floor(r.Minutes), "0"));
             string who = r.Main == "gpu" ? F(Lang.T("a placa segura o jogo em {0} do tempo"), P(r.Gpu)) : r.Main == "cpu" ? F(Lang.T("o processador segura o jogo em {0} do tempo"), P(r.Cpu + r.Core)) : r.Main == "lock" ? F(Lang.T("um limite prende o jogo em {0} FPS"), r.Cap) : Lang.T("nada segura o jogo a maior parte do tempo");
             return F(Lang.T("Em {0} min medidos aqui: {1} FPS em média, e {2}."), N(r.Minutes, "0"), N(r.Fps, "0"), who) + (r.VideoPeak > 0 && facts.VideoTotal > 0 ? " " + F(Lang.T("A memória de vídeo chegou a {0} de {1} GB."), N(r.VideoPeak, "0.0"), N(facts.VideoTotal, "0.0")) : "") + (facts.Hz > 0 ? " " + F(Lang.T("A tela vai a {0} Hz."), facts.Hz) : "");
@@ -166,7 +167,7 @@ namespace BoxBox
         void FitRows()
         {
             string key = game; if (key == null) return; GameInfo g = Of(key); GameProfile p = config.Game(key); Report r; if (!book.Reports.TryGetValue(key, out r)) r = new Report(); string part; book.Part.TryGetValue(key, out part); string chosen = p == null ? null : p.Kind; Sort_ sort = Tailor.Kind(key, chosen, part, fitGuard); bool was = loading; loading = true; foreach (ListBoxItem i in Get<ListBox>("FitKind").Items) i.IsSelected = (string)i.Tag == (chosen ?? ""); loading = was;
-            bool enough = r.Minutes >= Tailor.Enough; Say("FitLead", Tailor.Lead(r, book.Facts)); Say("FitWhy", fitRead ? sort.Why : Lang.T("Lendo o driver.")); StackPanel to = Get<StackPanel>("FitList"); to.Children.Clear(); List<Suit> l = fitRead ? Tailor.Make(r, book.Facts, sort.Kind, p == null ? 0 : p.Goal, fitMine, fitEvery, fitDials, gpuName) : new List<Suit>(); bool playing = !example && g.Path != null && Editor.Running(g.Path);
+            bool enough = r.Minutes >= Tailor.Enough; Say("FitLead", Tailor.Lead(r, book.Facts, g.Seconds)); Say("FitWhy", fitRead ? sort.Why : Lang.T("Lendo o driver.")); StackPanel to = Get<StackPanel>("FitList"); to.Children.Clear(); List<Suit> l = fitRead ? Tailor.Make(r, book.Facts, sort.Kind, p == null ? 0 : p.Goal, fitMine, fitEvery, fitDials, gpuName) : new List<Suit>(); bool playing = !example && g.Path != null && Editor.Running(g.Path);
             foreach (Suit f in l)
             {
                 Suit one = f; to.Children.Add(Rule()); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 12, 0, 12); Button b = new Button(); b.Content = Lang.T("Aplicar"); b.VerticalAlignment = VerticalAlignment.Center; b.Margin = new Thickness(20, 0, 0, 0); b.IsEnabled = f.Pick == null || !playing; AutomationProperties.SetName(b, Lang.T("Aplicar") + ": " + f.Name + ", " + f.To); b.Click += delegate { Wear(key, one); }; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b);

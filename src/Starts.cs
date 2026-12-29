@@ -1,0 +1,58 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using Microsoft.Win32;
+
+namespace BoxBox
+{
+    /// One program that opens together with Windows. Admin: it is for all the people of this computer, and only an administrator changes it.
+    public sealed class Start { public string Name, Where, Path; public bool On, Admin, App; }
+
+    /// The same list the Task Manager shows, from the places Windows itself reads: the two registries, the two folders and the apps
+    /// of the store. Turning one off writes the same mark Windows writes; nothing is deleted, and turning it on again brings it back.
+    public static class Starts
+    {
+        const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run", Run32 = @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", Said = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\", Apps_ = @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData";
+        /// Without a mark it is on. The first byte even is on, odd is off.
+        internal static bool Marked(object v) { byte[] b = v as byte[]; return b == null || b.Length == 0 || (b[0] & 1) == 0; }
+        internal static byte[] Mark(bool on, DateTime now) { byte[] b = new byte[12]; b[0] = (byte)(on ? 2 : 3); if (!on) BitConverter.GetBytes(now.ToFileTimeUtc()).CopyTo(b, 4); return b; }
+        static object Value(RegistryKey root, string path, string name) { using (RegistryKey k = root.OpenSubKey(path)) return k == null ? null : k.GetValue(name); }
+        static void Try(Action a) { try { a(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (System.Security.SecurityException) { } }
+        public static List<Start> All() { return All(Registry.CurrentUser, Registry.LocalMachine, Environment.GetFolderPath(Environment.SpecialFolder.Startup), Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup)); }
+        internal static List<Start> All(RegistryKey mine, RegistryKey all, string folder, string shared)
+        {
+            List<Start> l = new List<Start>(); foreach (string[] w in new string[][] { new string[] { Run, "Run" }, new string[] { Run32, "Run32" } }) foreach (RegistryKey root in new RegistryKey[] { mine, all }) { RegistryKey r = root; string[] at = w; Try(delegate { using (RegistryKey k = r.OpenSubKey(at[0])) { if (k == null) return; foreach (string v in k.GetValueNames()) { string cmd = k.GetValue(v) as string; if (string.IsNullOrEmpty(v) || string.IsNullOrEmpty(cmd)) continue; l.Add(new Start { Name = v, Where = at[1], Path = cmd, Admin = r == all, On = Marked(Value(r, Said + at[1], v)) }); } } }); }
+            foreach (string f in new string[] { folder, shared }) { string at = f; Try(delegate { if (string.IsNullOrEmpty(at) || !Directory.Exists(at)) return; foreach (string p in Directory.GetFiles(at)) { string n = System.IO.Path.GetFileName(p); if (n.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) continue; l.Add(new Start { Name = n, Where = "StartupFolder", Path = p, Admin = at == shared, On = Marked(Value(at == shared ? all : mine, Said + "StartupFolder", n)) }); } }); }
+            Try(delegate { using (RegistryKey k = mine.OpenSubKey(Apps_)) { if (k == null) return; foreach (string p in k.GetSubKeyNames()) { string pack = p; Try(delegate { using (RegistryKey a = k.OpenSubKey(pack)) foreach (string t in a.GetSubKeyNames()) using (RegistryKey s = a.OpenSubKey(t)) { object v = s.GetValue("State"); if (!(v is int) || s.GetValue("UserEnabledStartupOnce") == null && (int)v != 2 && (int)v != 4) continue; string n = pack.Split('_')[0]; n = n.Substring(n.LastIndexOf('.') + 1); l.Add(new Start { Name = n, Where = Apps_ + "\\" + pack + "\\" + t, App = true, On = (int)v == 2 || (int)v == 4, Admin = (int)v > 2 }); } }); } } });
+            l.Sort(delegate(Start a, Start b) { return a.On != b.On ? b.On.CompareTo(a.On) : string.Compare(Shown(a), Shown(b), StringComparison.CurrentCultureIgnoreCase); }); return l;
+        }
+        internal static string Shown(Start s) { return s.Where == "StartupFolder" && s.Name.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ? System.IO.Path.GetFileNameWithoutExtension(s.Name) : s.Name; }
+        /// True when Windows really has it the new way: it is read again after being written.
+        public static bool Set(Start s, bool on) { return Set(Registry.CurrentUser, s, on); }
+        internal static bool Set(RegistryKey mine, Start s, bool on)
+        {
+            if (s.Admin) return false; bool ok = false; Try(delegate { if (s.App) { using (RegistryKey k = mine.OpenSubKey(s.Where, true)) { if (k == null) return; k.SetValue("State", on ? 2 : 1, RegistryValueKind.DWord); ok = (int)k.GetValue("State") == (on ? 2 : 1); } } else using (RegistryKey k = mine.CreateSubKey(Said + s.Where)) { k.SetValue(s.Name, Mark(on, DateTime.Now), RegistryValueKind.Binary); ok = Marked(k.GetValue(s.Name)) == on; } }); if (ok) s.On = on; return ok;
+        }
+    }
+
+    sealed partial class Ui
+    {
+        bool startsOpen; List<Start> starts; string startNote;
+        /// Opens under the line of the checkup: every program that opens with Windows, on or off, changed right there.
+        void Starts_()
+        {
+            Panel at = (Panel)Get<System.Windows.Controls.Primitives.UniformGrid>("CheckList").Parent; for (int i = at.Children.Count - 1; i >= 0; i--) if ((at.Children[i] as FrameworkElement).Tag as string == "starts") at.Children.RemoveAt(i); if (!startsOpen) return; if (starts == null) starts = example ? new List<Start> { new Start { Name = "Box Box", On = true }, new Start { Name = "Editor de fotos", On = true }, new Start { Name = "Central de som", On = true, Admin = true }, new Start { Name = "Mensagens", On = false } } : Starts.All();
+            StackPanel to = new StackPanel(); to.Tag = "starts"; to.Margin = new Thickness(0, 6, 0, 12); to.Children.Add(Rule()); int on = starts.FindAll(delegate(Start s) { return s.On; }).Count; TextBlock head = new TextBlock(); head.FontWeight = FontWeights.SemiBold; head.Margin = new Thickness(0, 14, 0, 2); head.Text = on + Lang.T(" ligados de ") + starts.Count; to.Children.Add(head); TextBlock about = Small(startNote ?? Lang.T("Desligar aqui só impede de abrir sozinho. O programa continua instalado e abre quando você quiser.")); about.Margin = new Thickness(0, 0, 0, 6); to.Children.Add(about);
+            foreach (Start s in starts)
+            {
+                Start one = s; DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 8, 0, 8); if (s.Admin) { Button b = new Button(); b.Content = Lang.T("Abrir no Windows"); b.FontSize = 12.5; b.Padding = new Thickness(12, 4, 12, 5); AutomationProperties.SetName(b, Lang.T("Abrir no Windows") + ": " + Starts.Shown(s)); b.Click += delegate { Do("ms-settings:startupapps", null); }; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
+                else { CheckBox c = new CheckBox(); c.IsChecked = s.On; c.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(c, Starts.Shown(s)); c.Click += delegate { bool v = c.IsChecked == true; if (!example) { startNote = Starts.Set(one, v) ? null : Lang.T("O Windows não deixou mudar esse. Tente nas configurações do Windows."); starts = null; LookAround(); } Starts_(); }; DockPanel.SetDock(c, Dock.Right); d.Children.Add(c); }
+                StackPanel w = new StackPanel(); TextBlock n = new TextBlock(); n.Text = Starts.Shown(s); n.TextTrimming = TextTrimming.CharacterEllipsis; w.Children.Add(n); TextBlock t = Small(s.Admin ? (s.On ? Lang.T("Ligado") : Lang.T("Desligado")) + Lang.T(". Vale para todos os usuários: só um administrador muda.") : s.On ? Lang.T("Abre com o Windows") : Lang.T("Não abre sozinho")); w.Children.Add(t); d.Children.Add(w); to.Children.Add(d);
+            }
+            at.Children.Add(to);
+        }
+    }
+}

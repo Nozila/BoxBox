@@ -4756,3 +4756,12 @@ Certo, mudei o pedido. Continuo com ele.	Right, I changed the request. Going on 
 Entendendo o que você disse…	Working out what you said…
 A resposta não chegou. Tente de novo.	The answer did not arrive. Try again.
   ·  ouvindo você	  ·  listening to you
+Modelo de IA deste computador	AI model of this computer
+ ligados de 	 on out of 
+Desligar aqui só impede de abrir sozinho. O programa continua instalado e abre quando você quiser.	Turning it off here only keeps it from opening by itself. The program stays installed and opens whenever you want.
+O Windows não deixou mudar esse. Tente nas configurações do Windows.	Windows did not let me change this one. Try it in the Windows settings.
+. Vale para todos os usuários: só um administrador muda.	. It is for all users: only an administrator changes it.
+Abre com o Windows	Opens with Windows
+Não abre sozinho	Does not open by itself
+Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou os quadros ao Windows, o que é comum em jogo online com anti-cheat. Temperatura, clock e uso eu medi. Sem FPS eu não recomendo ajuste.	I followed {0} of this game, but without FPS: in the matches measured it did not report its frames to Windows, which is common in online games with anti-cheat. I did measure temperature, clock and use. Without FPS I do not recommend settings.
+ até 	 to 

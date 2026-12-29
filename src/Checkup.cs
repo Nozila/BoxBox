@@ -17,8 +17,8 @@ namespace BoxBox
     /// One program and what it takes from the game.
     public sealed class Eater { public string Name, Label; public double Gb, Cpu; public List<int> Ids = new List<int>(); public bool Window; }
 
-    /// Looks at the settings of Windows and at the parts, on any computer and without permission. It changes nothing: every
-    /// button only opens the page of Windows where the person can decide.
+    /// Looks at the settings of Windows and at the parts, on any computer and without permission. Looking changes nothing: a
+    /// switch is only changed by the button the person pressed, or in the page of Windows where they decide.
     public static class Checkup
     {
         static readonly CultureInfo Br = Lang.Culture;
@@ -31,6 +31,11 @@ namespace BoxBox
         public static double VideoMemory()
         {
             double best = -1; try { using (RegistryKey c = Registry.LocalMachine.OpenSubKey(Cards)) if (c != null) foreach (string n in c.GetSubKeyNames()) try { using (RegistryKey k = c.OpenSubKey(n)) if (k != null && k.GetValue("HardwareInformation.qwMemorySize") is long) best = Math.Max(best, (long)k.GetValue("HardwareInformation.qwMemorySize") / 1073741824.0); } catch (System.Security.SecurityException) { } } catch (System.Security.SecurityException) { } return best;
+        }
+        /// The switches of Windows that belong to the person and are changed right here, when they press the button. True when it stayed.
+        internal static bool Set(string what)
+        {
+            string path = what == "mode" ? @"Software\Microsoft\GameBar" : what == "dvr" ? @"Software\Microsoft\Windows\CurrentVersion\GameDVR" : null, name = what == "mode" ? "AutoGameModeEnabled" : "HistoricalCaptureEnabled"; int v = what == "mode" ? 1 : 0; if (path == null) return false; try { using (RegistryKey k = Registry.CurrentUser.CreateSubKey(path)) { k.SetValue(name, v, RegistryValueKind.DWord); return k.GetValue(name) is int && (int)k.GetValue(name) == v; } } catch (UnauthorizedAccessException) { return false; } catch (System.Security.SecurityException) { return false; } catch (IOException) { return false; }
         }
         static object Value(RegistryKey root, string path, string name) { try { using (RegistryKey k = root.OpenSubKey(path)) return k == null ? null : k.GetValue(name); } catch (System.Security.SecurityException) { return null; } catch (UnauthorizedAccessException) { return null; } }
         static List<ManagementBaseObject> Ask(string space, string query)
@@ -96,16 +101,11 @@ namespace BoxBox
         }
         static void System_(Action<string, string, string, string, string, string, string, string> put)
         {
-            object mode = Value(Registry.CurrentUser, @"Software\Microsoft\GameBar", "AutoGameModeEnabled"); bool off = mode is int && (int)mode == 0; put("mode", "Windows", off ? "warn" : "good", Lang.T("Modo de Jogo do Windows"), off ? Lang.T("Desligado") : Lang.T("Ligado"), off ? Lang.T("Com ele o Windows segura atualizações enquanto você joga.") : Lang.T("O Windows segura atualizações enquanto você joga."), off ? Lang.T("Ligar no Windows") : null, "ms-settings:gaming-gamemode");
-            object past = Value(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "HistoricalCaptureEnabled"); bool rec = past is int && (int)past == 1; put("dvr", "Windows", rec ? "warn" : "good", Lang.T("Gravação em segundo plano"), rec ? Lang.T("Ligada") : Lang.T("Desligada"), rec ? Lang.T("O Windows grava o jogo o tempo todo, e isso ocupa a placa.") : Lang.T("O Windows não está gravando seus jogos sem você pedir."), rec ? Lang.T("Desligar no Windows") : null, "ms-settings:gaming-gamedvr");
+            object mode = Value(Registry.CurrentUser, @"Software\Microsoft\GameBar", "AutoGameModeEnabled"); bool off = mode is int && (int)mode == 0; put("mode", "Windows", off ? "warn" : "good", Lang.T("Modo de Jogo do Windows"), off ? Lang.T("Desligado") : Lang.T("Ligado"), off ? Lang.T("Com ele o Windows segura atualizações enquanto você joga.") : Lang.T("O Windows segura atualizações enquanto você joga."), off ? Lang.T("Ligar") : null, "set:mode");
+            object past = Value(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "HistoricalCaptureEnabled"); bool rec = past is int && (int)past == 1; put("dvr", "Windows", rec ? "warn" : "good", Lang.T("Gravação em segundo plano"), rec ? Lang.T("Ligada") : Lang.T("Desligada"), rec ? Lang.T("O Windows grava o jogo o tempo todo, e isso ocupa a placa.") : Lang.T("O Windows não está gravando seus jogos sem você pedir."), rec ? Lang.T("Desligar") : null, "set:dvr");
             List<ManagementBaseObject> guard = Ask(@"root\Microsoft\Windows\DeviceGuard", "SELECT VirtualizationBasedSecurityStatus, SecurityServicesRunning FROM Win32_DeviceGuard"); if (guard.Count > 0) { bool vbs = Num(guard[0]["VirtualizationBasedSecurityStatus"]) == 2; uint[] on = guard[0]["SecurityServicesRunning"] as uint[]; bool core = on != null && Array.IndexOf(on, 2u) >= 0; put("vbs", "Windows", "info", Lang.T("Integridade da memória"), core ? Lang.T("Ligada") : vbs ? Lang.T("Só a base ligada") : Lang.T("Desligada"), core ? Lang.T("Protege contra drivers maliciosos e custa um pouco de processador. Eu deixaria ligada.") : Lang.T("É uma proteção do Windows contra drivers maliciosos. Não está custando desempenho agora."), null, null); }
             IntPtr p; if (PowerGetActiveScheme(IntPtr.Zero, out p) == 0) { Guid g = (Guid)Marshal.PtrToStructure(p, typeof(Guid)); LocalFree(p); bool save = g == new Guid("a1841308-3541-4fab-bc81-f71556f20b4a"); string name = save ? Lang.T("Economia de energia") : g == new Guid("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c") ? Lang.T("Alto desempenho") : g == new Guid("381b4222-f694-41f0-9685-ff5bb260df2e") ? Lang.T("Equilibrado") : Lang.T("Personalizado"); put("plan", "Windows", save ? "warn" : "good", Lang.T("Plano de energia"), name, save ? Lang.T("Ele segura o clock do processador.") : Lang.T("Não segura o processador na tomada."), save ? Lang.T("Mudar no Windows") : null, "ms-settings:powersleep"); }
-            int many = Startup(); put("start", "Windows", "info", Lang.T("Programas que abrem com o Windows"), many.ToString(), Lang.T("Cada um ocupa um pouco de RAM desde que você liga o computador."), Lang.T("Escolher quais"), "ms-settings:startupapps");
-        }
-        /// Entries that are switched on in the two usual places.
-        static int Startup()
-        {
-            int n = 0; const string run = @"Software\Microsoft\Windows\CurrentVersion\Run", said = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; foreach (RegistryKey root in new RegistryKey[] { Registry.CurrentUser, Registry.LocalMachine }) try { using (RegistryKey k = root.OpenSubKey(run)) { if (k == null) continue; foreach (string v in k.GetValueNames()) { byte[] b = Value(root, said, v) as byte[]; if (b == null || b.Length == 0 || (b[0] & 1) == 0) n++; } } } catch (System.Security.SecurityException) { } return n;
+            int many = Starts.All().FindAll(delegate(Start s) { return s.On; }).Count; put("start", "Windows", "info", Lang.T("Programas que abrem com o Windows"), many.ToString(), Lang.T("Cada um ocupa um pouco de RAM desde que você liga o computador."), Lang.T("Escolher quais"), "starts");
         }
         static void Battery(Action<string, string, string, string, string, string, string, string> put)
         {

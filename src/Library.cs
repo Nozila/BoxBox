@@ -59,7 +59,7 @@ namespace BoxBox
         static readonly string[] Helpers = { "launcher", "helper", "overlay", "crash", "anticheat", "easyanticheat", "beservice", "setup", "install", "riotclient", "wallpaper", "eadesktop", "webhelper", "vc_redist", "clientux", "clientservices", "leagueclient", "dxwebsetup", "benchmarktool" };
         static readonly string[] Folders = { @"\steamapps\common\", @"\xboxgames\", @"\epic games\", @"\riot games\", @"\ea games\", @"\origin games\", @"\gog games\", @"\gog galaxy\games\", @"\ubisoft game launcher\games\", @"\battle.net\games\", @"\games\", @"\jogos\" };
         // Full screen and busy on the graphics chip, and still not games.
-        static readonly HashSet<string> Never = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "explorer", "chrome", "msedge", "firefox", "brave", "opera", "vlc", "mpc-hc64", "mpv", "obs64", "discord", "blender", "photoshop", "afterfx", "adobe premiere pro", "resolve", "davinci resolve", "powerpnt", "code", "devenv", "unity", "unrealeditor", "steam", "steamwebhelper", "applicationframehost", "netflix", "spotify", "lockapp", "shellexperiencehost", "searchhost", "taskmgr", "boxbox", "throttlestop", "msiafterburner", "teams", "ms-teams", "zoom", "whatsapp", "mstsc", "vmconnect", "docker desktop", "figma", "wallpaper32", "wallpaper64", "photos", "microsoft.media.player", "video.ui", "nvidia app", "geforcenow", "lghub" };
+        static readonly HashSet<string> Never = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "explorer", "chrome", "msedge", "firefox", "brave", "opera", "vlc", "mpc-hc64", "mpv", "obs64", "discord", "blender", "photoshop", "afterfx", "adobe premiere pro", "resolve", "davinci resolve", "powerpnt", "code", "devenv", "unity", "unrealeditor", "steam", "steamwebhelper", "applicationframehost", "netflix", "spotify", "lockapp", "shellexperiencehost", "searchhost", "taskmgr", "boxbox", "throttlestop", "msiafterburner", "teams", "ms-teams", "zoom", "whatsapp", "mstsc", "vmconnect", "docker desktop", "figma", "wallpaper32", "wallpaper64", "photos", "microsoft.media.player", "video.ui", "nvidia app", "geforcenow", "lghub", "snippingtool", "screenclippinghost", "screensketch", "screenrec", "sharex", "lightshot", "greenshot", "mspaint", "notepad", "winword", "excel", "outlook", "acrobat", "acrord32", "soffice.bin", "claude", "chatgpt", "cursor", "windowsterminal", "moonlight", "parsecd", "anydesk", "teamviewer", "llama-server", "sd-server" };
 
         public static string Slug(string name)
         {
@@ -206,7 +206,7 @@ namespace BoxBox
         public Shelf(string path) { file = path; games = Read(path); }
         public static Dictionary<string, GameInfo> Read(string path)
         {
-            try { if (File.Exists(path)) return new JavaScriptSerializer().Deserialize<Dictionary<string, GameInfo>>(File.ReadAllText(path)) ?? new Dictionary<string, GameInfo>(); } catch (Exception) { try { File.Copy(path, path + ".invalido", true); } catch (IOException) { } }
+            try { if (File.Exists(path)) return new JavaScriptSerializer().Deserialize<Dictionary<string, GameInfo>>(Store.Text(path)) ?? new Dictionary<string, GameInfo>(); } catch (Exception) { try { File.Copy(path, path + ".invalido", true); } catch (IOException) { } }
             return new Dictionary<string, GameInfo>();
         }
         void Save() { Store.Write(file, new JavaScriptSerializer().Serialize(games)); }
@@ -238,6 +238,8 @@ namespace BoxBox
     {
         public static string Stamp(DateTime t) { return t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture); }
         public static DateTime Time(string s) { DateTime t; return DateTime.TryParseExact(s, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : DateTime.MinValue; }
+        /// The whole file. Somebody writing or checking it at that very moment is waited for: a file in use is not a broken one.
+        public static string Text(string file) { for (int i = 0; ; i++) try { return File.ReadAllText(file); } catch (IOException) { if (i >= 20 || !File.Exists(file)) throw; System.Threading.Thread.Sleep(50); } }
         /// Written beside and then swapped, so that a crash in the middle never leaves half a file.
         public static bool Write(string file, string text) { return Write(file, text, false); }
         /// The version before the last one, for what cannot be made again. Only what is still whole gets there: after a crash Windows can give back a file of the right size with nothing but zeros inside.
