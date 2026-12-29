@@ -12,7 +12,7 @@ namespace BoxBox
         /// Page: the drawing, what is missing and what fills it.
         internal static readonly Dictionary<string, string[]> Blank_ = new Dictionary<string, string[]> {
             { "talk", new string[] { "\uE8BD", Lang.T("Nenhuma conversa ainda"), Lang.T("Peça algo aqui embaixo.") } }, { "tasks", new string[] { "\uE823", Lang.T("Nenhuma tarefa marcada"), Lang.T("Peça: me lembra todo dia às 9.") } }, { "mind", new string[] { "\uE8F1", Lang.T("Ainda não sei nada de você"), Lang.T("O que você contar na conversa aparece aqui.") } },
-            { "now", new string[] { "\uE7FC", Lang.T("Nenhuma partida medida"), Lang.T("Abra um jogo e eu começo a medir.") } }, { "games", new string[] { "\uE7FC", Lang.T("Nenhum jogo encontrado"), Lang.T("Abra para entrar em uma loja ou adicionar um jogo.") } }, { "loads", new string[] { "\uE73E", Lang.T("Tudo em dia"), Lang.T("Nada baixando e nada para atualizar.") } },
+            { "now", new string[] { "\uE7FC", Lang.T("Nenhuma partida medida"), Lang.T("Abra um jogo e eu começo a medir.") } }, { "games", new string[] { "\uE7FC", Lang.T("Nenhum jogo encontrado"), Lang.T("Abra para adicionar um jogo.") } }, { "loads", new string[] { "\uE73E", Lang.T("Tudo em dia"), Lang.T("Nada baixando e nada para atualizar.") } },
             { "friends", new string[] { "\uE716", Lang.T("Nenhuma conta escolhida"), Lang.T("Abra e diga de quem são os amigos.") } }, { "free", new string[] { "\uE8EC", Lang.T("Nenhum jogo para resgatar"), Lang.T("Abra para procurar de novo.") } }, { "alerts", new string[] { "\uE73E", Lang.T("Tudo certo"), Lang.T("Nada precisa de conserto agora.") } },
             { "bench", new string[] { "\uE9D9", Lang.T("Nenhum teste"), Lang.T("Meça um jogo.") } }, { "reels", new string[] { "\uE714", Lang.T("Nenhuma gravação ainda"), Lang.T("O que você gravar do jogo aparece aqui.") } }, { "hud", new string[] { "\uE7F4", Lang.T("Desligado"), Lang.T("Abra para ligar.") } },
             { "machine", new string[] { "\uE9CA", Lang.T("Nada medido ainda"), Lang.T("As temperaturas aparecem em instantes.") } }, { "controls", new string[] { "\uE706", Lang.T("Nada para ajustar daqui"), Lang.T("Abra para ver os perfis e atalhos.") } }, { "desk", new string[] { "\uE765", Lang.T("Nenhum aparelho que eu comande"), Lang.T("Abra para ver o que está ligado.") } },
@@ -29,7 +29,7 @@ namespace BoxBox
             { "advice", new string[] { Lang.T("Não consegui ver as peças"), Lang.T("Abra para tentar de novo.") } }, { "memory", new string[] { Lang.T("Não consegui ler o histórico"), Lang.T("Abra para tentar de novo.") } }, { "day", new string[] { Lang.T("Não consegui ler a agenda"), Lang.T("Abra para tentar de novo.") } },
             { "net", new string[] { Lang.T("Não consegui ler a rede"), Lang.T("Abra para procurar de novo.") } }, { "cams", new string[] { Lang.T("Não consegui ler as câmeras"), Lang.T("Abra para tentar de novo.") } }, { "#general", new string[] { Lang.T("Não consegui ler os ajustes"), Lang.T("Abra para conferir.") } },
             { "#agent", new string[] { Lang.T("Não consegui ler as permissões"), Lang.T("Sem elas, ele pergunta antes.") } }, { "#assist", new string[] { Lang.T("Não consegui ler a escolha da IA"), Lang.T("Abra para escolher de novo.") } }, { "#links", new string[] { Lang.T("Não consegui ler as conexões"), Lang.T("Abra para conferir.") } }, { "#areas", new string[] { Lang.T("Não consegui ler os setores"), Lang.T("Abra para conferir.") } } };
-        bool leafLost, peekDone;
+        bool leafLost, peekDone; bool Forced_ { get { return example && (staged_ == "vazio" || staged_ == "falha" || staged_ == "lendo"); } }
         /// "none" there is nothing, "read" it is still reading, "bad" it could not.
         string Mood_(string id)
         {
@@ -41,8 +41,8 @@ namespace BoxBox
         }
         FrameworkElement Void_(Leaf_ x, string mood, out string tell)
         {
-            string[] w; if (mood == "read") { tell = Lang.T("Lendo…"); return Calm_("\uE895", tell, null); } if (mood == "bad" && Broken_.TryGetValue(x.Id, out w)) { tell = w[0] + ". " + w[1]; FrameworkElement f = Calm_("\uE783", w[0], w[1]); TextBlock g = ((DockPanel)f).Children[0] as TextBlock; if (g != null) g.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); return f; }
-            if (Blank_.TryGetValue(x.Id, out w)) { tell = w[1] + ". " + w[2]; return Calm_(w[0], w[1], w[2]); } tell = null; return Calm_(null, null, Abouts.ContainsKey(x.Id) ? Abouts[x.Id] : "");
+            string[] w; if (mood == "read") { tell = Lang.T("Lendo…"); return Calm_("\uE895", tell, null); } if (mood == "bad" && Broken_.TryGetValue(x.Id, out w)) { tell = w[0] + ". " + w[1]; FrameworkElement f = Calm_(x.Broad < 180 ? null : "\uE783", w[0], w[1]); TextBlock g = ((DockPanel)f).Children[0] as TextBlock ?? ((StackPanel)((DockPanel)f).Children[0]).Children[0] as TextBlock; if (g != null) /* a narrow one has no room for the mark: the words take its color */ g.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); return f; }
+            if (Blank_.TryGetValue(x.Id, out w)) { tell = w[1] + ". " + w[2]; return Calm_(x.Broad < 180 ? null : w[0], w[1], w[2]); } tell = null; return Calm_(null, null, Abouts.ContainsKey(x.Id) ? Abouts[x.Id] : "");
         }
     }
 }
