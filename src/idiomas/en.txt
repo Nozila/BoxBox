@@ -4967,7 +4967,7 @@ Removido, com a sessão guardada nele. Os jogos ficaram.	Removed, along with the
 Ele está em uso. Pause o download e tente de novo.	It is in use. Pause the download and try again.
 Conferido 	Checked 
 Pausar	Pause
-A pasta do jogo tem um atalho para outro lugar. Mude este pela própria Steam.	The game folder has a shortcut to somewhere else. Move this one from Steam itself.
+A pasta do jogo tem um atalho para outro lugar. Mude este pela própria loja.	The game folder has a shortcut to somewhere else. Move this one from the store itself.
 Feche a Steam primeiro. Com ela aberta, ela escreve por cima da mudança.	Close Steam first. While open, it writes over the change.
 Não achei os arquivos deste jogo.	I did not find the files of this game.
 Falta espaço nesse disco: o jogo precisa de 	Not enough space on that disk: the game needs 
@@ -4979,7 +4979,7 @@ O jogo está aberto. Feche e tente de novo.	The game is open. Close it and try a
 um arquivo chegou diferente no outro disco	a file arrived different on the other disk
 a Steam foi aberta no meio	Steam was opened halfway
 Parei. O jogo continua onde estava.	Stopped. The game is still where it was.
-Há um arquivo com o caminho comprido demais. Mude este pela própria Steam.	There is a file with a path that is too long. Move this one from Steam itself.
+Há um arquivo com o caminho comprido demais. Mude este pela própria loja.	There is a file with a path that is too long. Move this one from the store itself.
 Não mudei, e o jogo continua onde estava: 	Not moved, and the game is still where it was: 
 O Windows não deixou. O jogo continua onde estava.	Windows did not allow it. The game is still where it was.
  Sobrou uma cópia pela metade no outro disco, que eu apago na próxima vez.	 A half copy was left on the other disk, and I will delete it next time.
@@ -6018,3 +6018,18 @@ Abre a conversa na Steam	Opens the chat on Steam
 Conversar com 	Chat with 
 Em um jogo	In a game
 Amigos	Friends
+Feche a loja primeiro, também no ícone perto do relógio: 	Close the store first, also in the icon near the clock: 
+o jogo mudou durante a cópia	the game changed during the copy
+Não achei a pasta deste jogo.	I did not find the folder of this game.
+O disco onde a loja guarda este jogo não está em NTFS, e só ele aceita a ligação para outro disco.	The disk where the store keeps this game is not NTFS, and only NTFS accepts the link to another disk.
+a loja foi aberta no meio	the store was opened in the middle
+O Windows não deixou: ou algo do jogo está aberto, ou a pasta só muda com o Box Box aberto como administrador. O jogo continua onde estava.	Windows did not allow it: either something of the game is open, or the folder only changes with Box Box opened as administrator. The game is still where it was.
+A mudança parou no meio e o Windows não deixou desfazer agora. Os arquivos antigos estão inteiros, e eu termino na próxima vez.	The move stopped in the middle and Windows did not let me undo it now. The old files are whole, and I finish it next time.
+Uma mudança de disco ficou no meio. 	A move to another disk stopped halfway. 
+O Windows protege a pasta dos jogos do Xbox, e só ele muda estes de disco. Na lista, abra os três pontos do jogo e escolha Mover.	Windows protects the folder of Xbox games, and only Windows moves these to another disk. In the list, open the three dots of the game and choose Move.
+Copio, confiro arquivo por arquivo e só então apago o antigo. No lugar fica uma ligação do Windows, e a loja continua achando o jogo no endereço de sempre. Se ele não abrir, traga de volta por aqui.	I copy, check file by file and only then erase the old one. A Windows link stays in its place, and the store keeps finding the game at the usual address. If it does not open, bring it back from here.
+De volta para 	Back to 
+, por USB	, over USB
+Não há outro disco neste computador.	There is no other disk on this computer.
+ No disco por USB, o jogo só abre com ele ligado.	 On a USB disk, the game only opens while it is plugged in.
+Abrir a lista do Windows	Open the Windows list
