@@ -7231,7 +7231,6 @@ O que pede atenção	What needs attention
 Nada pede atenção	Nothing needs attention
 Conferi 	I checked 
 . A lista está logo abaixo.	. The list is right below.
-Para achar a causa	To find the cause
 O que aparece nas quedas mais do que o acaso explica.	What shows up in the failures more than chance explains.
 Nada se destaca	Nothing stands out
 suspeita	suspect
