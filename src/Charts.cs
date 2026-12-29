@@ -19,12 +19,16 @@ namespace BoxBox
         }
     }
 
-    /// How full something is, as a bar.
+    /// How full something is, as a bar. A tall one is made of blocks, that light up one after the other: the amount is read without measuring the bar with the eyes.
     public sealed class Meter : FrameworkElement
     {
         static readonly DependencyProperty LevelProperty = DependencyProperty.Register("Level", typeof(double), typeof(Meter), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
         double level = -1; string ink = "Text"; public void Set(double v, string color) { if (Math.Abs(v - level) < .002 && ink == color) return; level = v; if (ink != color) InvalidateVisual(); ink = color; Glide.To(this, LevelProperty, Math.Max(0, Math.Min(1, v)), .015, 340); }
-        protected override void OnRender(DrawingContext d) { double w = ActualWidth, h = ActualHeight, r = h / 2; d.DrawRoundedRectangle(TryFindResource("Fill") as Brush, null, new Rect(0, 0, w, h), r, r); double at = (double)GetValue(LevelProperty); if (level <= 0) return; d.DrawRoundedRectangle(TryFindResource(ink) as Brush, null, new Rect(0, 0, Math.Max(h, w * at), h), r, r); }
+        protected override void OnRender(DrawingContext d) { double w = ActualWidth, h = ActualHeight, r = h / 2; if (h >= 12) { Blocks(d, w, h); return; } d.DrawRoundedRectangle(TryFindResource("Fill") as Brush, null, new Rect(0, 0, w, h), r, r); double at = (double)GetValue(LevelProperty); if (level <= 0) return; d.DrawRoundedRectangle(TryFindResource(ink) as Brush, null, new Rect(0, 0, Math.Max(h, w * at), h), r, r); }
+        void Blocks(DrawingContext d, double w, double h)
+        {
+            int n = Math.Max(1, (int)((w + 3) / 9)); double step = (w + 3) / n, wide = step - 3, full = level <= 0 ? 0 : (double)GetValue(LevelProperty) * n; Brush none = TryFindResource("Fill") as Brush, ink = TryFindResource(this.ink) as Brush; for (int i = 0; i < n; i++) { Rect r = new Rect(i * step, 0, wide, h); d.DrawRoundedRectangle(none, null, r, 2, 2); double much = i == 0 && full > 0 ? 1 : Math.Max(0, Math.Min(1, full - i)); if (much <= .02) continue; d.PushOpacity(much); d.DrawRoundedRectangle(ink, null, r, 2, 2); d.Pop(); }
+        }
     }
 
     /// One bar per logical processor. A full one stands out, because a single one is enough to hold a game back.
