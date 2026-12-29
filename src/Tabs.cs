@@ -28,7 +28,7 @@ namespace BoxBox
         }
         string TabOf(string p) { Area.Tab t = p == "settings" ? null : Area.Of(p, config, !plainBoard); return t == null ? "settings" : t.Id; }
         /// A page that belongs to a part left out leads to the first one that exists.
-        string Known(string p) { return p == "settings" || Area.Of(p, config, !plainBoard) != null ? p : Area.First(config, !plainBoard); }
+        string Known(string p) { if (p == "keys") { device = "keys"; p = "desk"; } return p == "settings" || Area.Of(p, config, !plainBoard) != null ? p : Area.First(config, !plainBoard); }
         /// Clicking a tab goes back to the page of it that was being used.
         /// The language, always written in itself, so that whoever got the wrong one can find the way back.
         void Tongue_()

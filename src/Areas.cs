@@ -21,10 +21,10 @@ namespace BoxBox
         public static readonly Tab[] Tabs = {
             new Tab("agent", Lang.T("Agente"), "\uE99A", P("talk", Lang.T("Conversa"), "agent"), P("tasks", Lang.T("Tarefas"), "agent"), P("mind", Lang.T("Memórias"), "agent")),
             new Tab("games", Lang.T("Jogos"), "\uE7FC", P("now", Lang.T("Ao vivo"), "games"), P("alerts", Lang.T("Avisos"), "games"), P("games", Lang.T("Biblioteca"), "games"), P("free", Lang.T("Grátis"), "games"), P("bench", "Benchmark", "games"), P("hud", "Overlay", "games")),
-            new Tab("pc", Lang.T("Computador"), "\uE7F8", P("now", Lang.T("Ao vivo"), "pc"), P("alerts", Lang.T("Avisos"), "pc"), P("machine", Lang.T("Desempenho"), "pc"), P("controls", Lang.T("Controles"), "pc"), P("desk", Lang.T("Mouse e microfone"), "pc"), P("advice", Lang.T("Conselhos"), "pc"), P("memory", Lang.T("Diagnóstico"), "pc"), P("keys", Lang.T("Teclado"), "keys")),
+            new Tab("pc", Lang.T("Computador"), "\uE7F8", P("now", Lang.T("Ao vivo"), "pc"), P("alerts", Lang.T("Avisos"), "pc"), P("machine", Lang.T("Desempenho"), "pc"), P("controls", Lang.T("Controles"), "pc"), P("desk", Lang.T("Sua mesa"), "pc"), P("advice", Lang.T("Conselhos"), "pc"), P("memory", Lang.T("Diagnóstico"), "pc")),
             new Tab("day", Lang.T("Dia a dia"), "\uE787", P("day", Lang.T("Dia a dia"), "day")) };
-        /// The pages of a tab that exist with these areas. The live one goes with the games and only shows under the computer without them.
-        public static List<string[]> Open(Tab t, Config c, bool keys) { List<string[]> l = new List<string[]>(); foreach (string[] p in t.Pages) if (c.Has(p[2]) && !((p[0] == "now" || p[0] == "alerts") && t.Id == "pc" && c.Has("games")) && (p[0] != "keys" || keys)) l.Add(p); return l; }
+        /// The pages of a tab that exist with these areas. The desk belongs to the computer, and also to the light of the keyboard when there is one. The live one goes with the games and only shows under the computer without them.
+        public static List<string[]> Open(Tab t, Config c, bool keys) { List<string[]> l = new List<string[]>(); foreach (string[] p in t.Pages) if ((c.Has(p[2]) || p[0] == "desk" && keys && c.Has("keys")) && !((p[0] == "now" || p[0] == "alerts") && t.Id == "pc" && c.Has("games"))) l.Add(p); return l; }
         public static Tab Of(string page, Config c, bool keys) { foreach (Tab t in Tabs) if (Open(t, c, keys).Exists(delegate(string[] p) { return p[0] == page; })) return t; return null; }
         /// Where the window opens: the last tab that still exists, or the first one.
         public static string First(Config c, bool keys) { foreach (Tab t in Tabs) { List<string[]> l = Open(t, c, keys); if (l.Count > 0) return l[0][0]; } return "settings"; }

@@ -4765,3 +4765,6 @@ Abre com o Windows	Opens with Windows
 Não abre sozinho	Does not open by itself
 Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou os quadros ao Windows, o que é comum em jogo online com anti-cheat. Temperatura, clock e uso eu medi. Sem FPS eu não recomendo ajuste.	I followed {0} of this game, but without FPS: in the matches measured it did not report its frames to Windows, which is common in online games with anti-cheat. I did measure temperature, clock and use. Without FPS I do not recommend settings.
  até 	 to 
+Sua mesa	Your desk
+Aparelhos da mesa	Devices on the desk
+Entrada em 	Input at 

@@ -20,7 +20,7 @@ namespace BoxBox
 
         void Desk_()
         {
-            if (example) { SampleDesk(); DeskFill(); return; } if (!deskTimer.IsEnabled) { deskTick = 0; deskTimer.Start(); } DeskFill();
+            if (example) { SampleDesk(); DeskFill(); return; } if (config.Has("pc") && !deskTimer.IsEnabled) { deskTick = 0; deskTimer.Start(); } DeskFill();
         }
         void DeskFill() { bool was = loading; loading = true; try { foreach (Action a in deskShow) a(); } finally { loading = was; } }
         /// Every 120 ms for the meter, and much less often for what costs a question to a device.
@@ -66,7 +66,7 @@ namespace BoxBox
 
         void WireDesk()
         {
-            deskTimer.Interval = TimeSpan.FromMilliseconds(120); deskTimer.Tick += delegate { DeskTick(); }; Pair_(null); rows = deskShow; first = true; after = delegate(bool all) { deskNote = null; Changed(false); DeskFill(); }; board = Get<StackPanel>("DeskLeft"); MouseHead(); MouseBox(); ButtonBox(); board = Get<StackPanel>("DeskRight"); MicHead(); YetiBox();
+            deskTimer.Interval = TimeSpan.FromMilliseconds(120); deskTimer.Tick += delegate { DeskTick(); }; Pair_(null); rows = deskShow; first = true; after = delegate(bool all) { deskNote = null; Changed(false); DeskFill(); }; board = Get<StackPanel>("MouseLeft"); MouseHead(); MouseBox(); board = Get<StackPanel>("MouseRight"); first = true; ButtonBox(); board = Get<StackPanel>("MicLeft"); MicHead(); board = Get<StackPanel>("MicRight"); first = true; YetiBox(); WireScene();
         }
 
         // ---- the mouse
