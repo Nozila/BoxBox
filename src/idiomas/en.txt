@@ -7891,3 +7891,35 @@ Leio os instalados, a versão, quanto falta de cada download e o último dia de 
 Leio os jogos de cada conta que eu vi em uso aqui, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.	I read the games of each account I saw in use here, the installed ones and what stopped halfway. It does not write the hours to the disk.
 Leio os jogos de cada conta que entrou aqui, os instalados e o que ficou pela metade. As horas não estão no disco.	I read the games of each account that signed in here, the installed ones and what stopped halfway. The hours are not on the disk.
 O driver ainda não deixou a placa voltar ao original, então não mudei mais nada nela. Tento de novo quando o jogo fechar.	The driver has not let the card go back to the original yet, so I changed nothing else on it. I try again when the game closes.
+não achei o trecho que mostra isso	I did not find the part that shows it
+Conferindo o que eu fiz…	Checking what I did…
+Melhorando o que faltou…	Improving what was missing…
+Critérios deste trabalho	Criteria for this work
+ Está em: 	 It is in: 
+ Falta: 	 Missing: 
+, que eu não consegui conferir	, which I could not check
+Não conferi: 	I did not check: 
+Para mudar um, diga: troca o critério 2 por…	To change one, say: change criterion 2 to…
+Não consegui conferir se ficou bom.	I could not check whether it came out well.
+Ficou faltando: 	Still missing: 
+Refazendo com os seus critérios…	Doing it again with your criteria…
+O último trabalho tem 	The last work has 
+ critérios. Diga o número de um deles.	 criteria. Say the number of one of them.
+É o único critério. Diga por qual eu troco.	It is the only criterion. Tell me what to replace it with.
+Já são muitos critérios. Troque um deles.	There are already many criteria. Change one of them.
+Não consegui refazer agora. O trabalho ficou como estava.	I could not do it again now. The work stayed as it was.
+Tirei o critério. O trabalho já servia como estava.	I removed the criterion. The work was already fine as it was.
+Criei 	I created 
+ em Documentos, pasta Box Box. O anterior continua lá.	 in Documents, Box Box folder. The previous one is still there.
+Não consegui gravar o arquivo. O disco pode estar cheio.	I could not save the file. The disk may be full.
+O Windows não deixou gravar em Documentos.	Windows did not allow saving in Documents.
+Pensando no que faz isso ficar bom…	Thinking about what makes this good…
+Vou cuidar de: 	I will take care of: 
+, cumprido	, met
+, falta	, missing
+, não conferido	, not checked
+Mudar este critério	Change this criterion
+Troca o critério 	Change criterion 
+ por 	 to 
+Escolha o serviço	Choose the service
+Escolha o modelo	Choose the model
