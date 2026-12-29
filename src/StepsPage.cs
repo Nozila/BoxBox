@@ -1,0 +1,95 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Shapes;
+
+namespace BoxBox
+{
+    /// What the agent is doing and what it did, step by step, inside the conversation it belongs to.
+    sealed partial class Ui
+    {
+        Journey running; DateTime runningStamp; Dictionary<string, Journey> walked; DateTime walkedStamp; readonly HashSet<string> unfolded = new HashSet<string>(); // unfolded: what the person opened, a whole request or one step of it
+        Border liveCard; TextBlock liveNow, liveWhy, liveNext, liveTime; StackPanel liveRows; readonly List<string> liveSigns = new List<string>();
+        /// Once in each round of the window. It tells the agent that somebody is looking, and without that nothing is written.
+        void Follow_()
+        {
+            if (example) return; Journey was = running; if (page != "talk" || !Window.IsVisible || !Reach.Busy) { running = null; runningStamp = DateTime.MinValue; } else
+            {
+                Reach.One.Look(); string f = System.IO.Path.Combine(Folder, Journal.Live); DateTime t; try { t = File.GetLastWriteTimeUtc(f); } catch (IOException) { t = runningStamp; } catch (UnauthorizedAccessException) { t = runningStamp; } if (t != runningStamp) { Journey j = Journal.Reading(Folder); if (j != null) { running = j; runningStamp = t; } }
+            }
+            if ((was == null ? null : was.Id) != (running == null ? null : running.Id)) shownTalk = null; else if (running != null && liveCard != null && liveCard.Parent != null) LiveNow_(running);
+        }
+        Journey Walked(string id)
+        {
+            if (example) return sampleWalk != null && sampleWalk.Id == id ? sampleWalk : null; DateTime t; try { t = File.GetLastWriteTimeUtc(System.IO.Path.Combine(Folder, Journal.Name)); } catch (IOException) { t = DateTime.MinValue; } catch (UnauthorizedAccessException) { t = DateTime.MinValue; }
+            if (walked == null || t != walkedStamp) { walkedStamp = t; walked = new Dictionary<string, Journey>(); foreach (Journey x in Journal.Load(Folder)) walked[x.Id] = x; } Journey j; return walked.TryGetValue(id, out j) ? j : null;
+        }
+        Border Plate_(UIElement inside) { Border b = new Border(); b.CornerRadius = new CornerRadius(16); b.Margin = new Thickness(0, 6, 0, 0); b.MaxWidth = 620; b.HorizontalAlignment = HorizontalAlignment.Left; b.SetResourceReference(Border.BackgroundProperty, "Fill"); b.Child = inside; return b; }
+
+        // ---- the one of now
+        void LiveCard_(StackPanel to, Journey j)
+        {
+            liveSigns.Clear(); StackPanel s = new StackPanel(); s.Margin = new Thickness(16, 12, 16, 12); DockPanel head = new DockPanel(); liveTime = Small(""); liveTime.VerticalAlignment = VerticalAlignment.Top; liveTime.Margin = new Thickness(16, 1, 0, 0); DockPanel.SetDock(liveTime, Dock.Right); head.Children.Add(liveTime); Ellipse dot = new Ellipse(); dot.Width = dot.Height = 9; dot.VerticalAlignment = VerticalAlignment.Top; dot.Margin = new Thickness(3, 6, 12, 0); dot.SetResourceReference(Shape.FillProperty, "Accent"); DockPanel.SetDock(dot, Dock.Left); head.Children.Add(dot);
+            StackPanel words = new StackPanel(); liveNow = new TextBlock(); liveNow.FontSize = 15.5; liveNow.FontWeight = FontWeights.SemiBold; liveNow.TextWrapping = TextWrapping.Wrap; AutomationProperties.SetLiveSetting(liveNow, AutomationLiveSetting.Polite); liveWhy = Small(""); liveNext = Small(""); foreach (TextBlock t in new TextBlock[] { liveWhy, liveNext }) t.Margin = new Thickness(0, 2, 0, 0); words.Children.Add(liveNow); words.Children.Add(liveWhy); words.Children.Add(liveNext); head.Children.Add(words); s.Children.Add(head); liveRows = new StackPanel(); liveRows.Margin = new Thickness(-8, 8, -8, 0); s.Children.Add(liveRows); liveCard = Plate_(s); liveCard.MinWidth = 380; LiveNow_(j); to.Children.Add(liveCard);
+        }
+        static void Put_(TextBlock t, string s) { if (t.Text != (s ?? "")) t.Text = s ?? ""; Visibility v = If(!string.IsNullOrEmpty(s)); if (t.Visibility != v) t.Visibility = v; }
+        /// Only what changed is touched, so nothing blinks and what was opened stays open.
+        void LiveNow_(Journey j)
+        {
+            Stride now = j.Steps.FindLast(delegate(Stride x) { return x.Open; }); int gone = example || j.Wait != null ? 0 : Math.Max(0, unchecked(Environment.TickCount - j.At)); Put_(liveNow, j.Wait != null ? Lang.T("Esperando você: ") + j.Wait : j.Now ?? Lang.T("Começando")); Put_(liveWhy, now == null ? null : now.Why); Put_(liveNext, j.Ahead == null ? null : Lang.T("Depois: ") + string.Join(", ", j.Ahead.ConvertAll<string>(Talk.Lower).ToArray())); Put_(liveTime, Journey.Lasted(j.Ms + gone));
+            ScrollViewer s = Get<ScrollViewer>("TalkScroll"); bool low = s.ScrollableHeight - s.VerticalOffset < 60; List<Stride> past = j.Steps.FindAll(delegate(Stride x) { return !x.Open; }); int most = unfolded.Contains(j.Id) ? past.Count : 8, cut = Math.Max(0, past.Count - most); if (cut > 0) past.RemoveRange(0, cut); if (Rows_(liveRows, liveSigns, j, past, cut) && low) s.ScrollToEnd();
+        }
+        /// The first row, when there is one, says how many are hidden. true when something changed.
+        bool Rows_(StackPanel to, List<string> signs, Journey j, List<Stride> l, int cut)
+        {
+            List<string> want = new List<string>(); int head = cut > 0 ? 1 : 0; if (cut > 0) want.Add("+" + cut); foreach (Stride x in l) want.Add(x.N + "|" + x.State + x.Times + unfolded.Contains(j.Id + "/" + x.N) + x.Got + x.Asked); bool any = false, had = signs.Count > 0 && signs[0][0] == '+';
+            if (head == 1 && !had) { signs.Insert(0, "+"); to.Children.Insert(0, new Border()); } else if (head == 0 && had) { signs.RemoveAt(0); to.Children.RemoveAt(0); any = true; } while (signs.Count > head && l.Count > 0 && int.Parse(signs[head].Split('|')[0]) < l[0].N) { signs.RemoveAt(head); to.Children.RemoveAt(head); any = true; } /* the oldest left */
+            for (int i = 0; i < want.Count; i++) { if (i < signs.Count && signs[i] == want[i]) continue; any = true; UIElement row = i < head ? More_(j.Id, cut) : Step_(j, l[i - head]); if (i < signs.Count) { signs[i] = want[i]; to.Children.RemoveAt(i); to.Children.Insert(i, row); } else { signs.Add(want[i]); to.Children.Add(row); } }
+            while (signs.Count > want.Count) { signs.RemoveAt(signs.Count - 1); to.Children.RemoveAt(to.Children.Count - 1); any = true; } return any;
+        }
+        UIElement More_(string id, int cut) { Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Padding = new Thickness(34, 5, 10, 6); b.Content = Small(cut == 1 ? Lang.T("Mostrar o primeiro") : Lang.T("Mostrar os ") + cut + Lang.T(" primeiros")); b.Click += delegate { unfolded.Add(id); if (running != null && running.Id == id) LiveNow_(running); }; return b;
+        }
+
+        // ---- one step
+        static string Sign_(string state) { return state == "ok" ? "\uE73E" : state == "none" ? "\uE738" : state == "stop" ? "\uE71A" : state == "doubt" ? "\uE897" : "\uE711"; }
+        static string Word_(string state) { return state == "fail" ? Lang.T("não deu certo") : state == "none" ? Lang.T("sem efeito") : state == "skip" ? Lang.T("não fiz") : state == "doubt" ? Lang.T("ainda faltava") : state == "stop" ? Lang.T("interrompido") : ""; }
+        UIElement Step_(Journey j, Stride x)
+        {
+            string key = j.Id + "/" + x.N, word = Word_(x.State); bool open = unfolded.Contains(key), good = x.State == "ok"; DockPanel d = new DockPanel(); TextBlock g = new TextBlock(); g.Style = (Style)Window.Resources["Glyph"]; g.Text = Sign_(x.State); g.FontSize = 12; g.Width = 24; g.VerticalAlignment = VerticalAlignment.Top; g.Margin = new Thickness(0, 4, 0, 0); g.SetResourceReference(TextBlock.ForegroundProperty, good ? "SoftText" : "Text"); DockPanel.SetDock(g, Dock.Left); d.Children.Add(g);
+            string side = (x.Times > 1 ? x.Times + Lang.T(" vezes") : "") + (word == "" ? "" : (x.Times > 1 ? ", " : "") + word) + (x.Ms <= 0 ? "" : (x.Times > 1 || word != "" ? ", " : "") + Journey.Lasted(x.Ms)); TextBlock t = Small(side); t.FontSize = 12.5; t.Margin = new Thickness(14, 1, 0, 0); if (!good) { t.FontWeight = FontWeights.SemiBold; t.SetResourceReference(TextBlock.ForegroundProperty, "Text"); } DockPanel.SetDock(t, Dock.Right); d.Children.Add(t);
+            StackPanel s = new StackPanel(); TextBlock n = new TextBlock(); n.Text = x.Say; n.FontSize = 14; n.TextWrapping = open ? TextWrapping.Wrap : TextWrapping.NoWrap; n.TextTrimming = TextTrimming.CharacterEllipsis; s.Children.Add(n); if (open) { string[][] more = { new string[] { x.Rule ? Lang.T("Regra") : Lang.T("Motivo"), x.Why }, new string[] { Lang.T("Na tela"), x.Saw }, new string[] { Lang.T("Ação"), x.Act }, new string[] { Lang.T("Perguntei"), x.Asked }, new string[] { Lang.T("Deu em"), x.Got } }; bool any = false; foreach (string[] p in more) if (!string.IsNullOrEmpty(p[1])) { s.Children.Add(Pair_(p[0], p[1])); any = true; } if (!any) { TextBlock none = Small(Lang.T("Nada além disto foi anotado neste passo.")); none.Margin = new Thickness(0, 4, 0, 0); s.Children.Add(none); } } d.Children.Add(s);
+            Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Padding = new Thickness(10, 5, 10, 6); b.Content = d; AutomationProperties.SetName(b, x.Say + (side == "" ? "" : ", " + side)); AutomationProperties.SetItemStatus(b, open ? Lang.T("aberto") : Lang.T("fechado")); b.Click += delegate { if (!unfolded.Remove(key)) unfolded.Add(key); if (running != null && running.Id == j.Id) { LiveNow_(running); return; } Panel at = b.Parent as Panel; if (at == null) return; int i = at.Children.IndexOf(b); UIElement made = Step_(j, x); at.Children.RemoveAt(i); at.Children.Insert(i, made); made.Focus(); }; return b;
+        }
+        UIElement Pair_(string name, string text) { DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 4, 0, 0); TextBlock a = Small(name); a.Width = 78; DockPanel.SetDock(a, Dock.Left); d.Children.Add(a); TextBlock v = new TextBlock(); v.Text = Tied(text); v.FontSize = 13; v.TextWrapping = TextWrapping.Wrap; d.Children.Add(v); return d; }
+
+        // ---- the ones that ended
+        static string Sum_(Journey j) { int n = j.Cut; foreach (Stride x in j.Steps) n += x.Times; int bad = j.Bad; return (n == 1 ? Lang.T("1 passo") : n + Lang.T(" passos")) + Lang.T(" em ") + Journey.Lasted(j.Ms) + (bad == 0 ? "" : bad == 1 ? Lang.T(", 1 não deu certo") : ", " + bad + Lang.T(" não deram certo")); }
+        FrameworkElement Walk_(Journey j)
+        {
+            StackPanel all = new StackPanel(); Border plate = Plate_(all); Fill_(all, j); return plate;
+        }
+        void Fill_(StackPanel all, Journey j)
+        {
+            all.Children.Clear(); bool open = unfolded.Contains(j.Id); DockPanel d = new DockPanel(); TextBlock g = new TextBlock(); g.Style = (Style)Window.Resources["Glyph"]; g.Text = open ? "\uE70E" : "\uE70D"; g.FontSize = 11; g.Margin = new Thickness(12, 0, 0, 0); DockPanel.SetDock(g, Dock.Right); d.Children.Add(g); TextBlock t = new TextBlock(); t.Text = Sum_(j); t.FontSize = 13.5; t.FontWeight = FontWeights.SemiBold; d.Children.Add(t);
+            Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Padding = new Thickness(14, 7, 14, 8); b.Content = d; AutomationProperties.SetName(b, Lang.T("O que eu fiz: ") + t.Text); AutomationProperties.SetItemStatus(b, open ? Lang.T("aberto") : Lang.T("fechado")); b.Click += delegate { if (!unfolded.Remove(j.Id)) unfolded.Add(j.Id); Fill_(all, j); all.Children[0].Focus(); }; all.Children.Add(b); if (!open) return;
+            StackPanel rows = new StackPanel(); rows.Margin = new Thickness(8, 0, 8, 0); if (j.Cut > 0) { TextBlock cut = Small(Lang.T("Os primeiros passos não couberam: ") + j.Cut + "."); cut.Margin = new Thickness(10, 2, 10, 4); rows.Children.Add(cut); } foreach (Stride x in j.Steps) rows.Children.Add(Step_(j, x)); all.Children.Add(rows);
+            StackPanel end = new StackPanel(); end.Margin = new Thickness(18, 4, 18, 14); end.Children.Add(Rule()); if (!string.IsNullOrEmpty(j.Request)) end.Children.Add(Pair_(Lang.T("Pedido"), j.Request)); if (j.End == "ok") end.Children.Add(Pair_(Lang.T("Prova"), j.Proof ?? Lang.T("O Windows aceitou os passos, mas eu não li o resultado na tela."))); else end.Children.Add(Pair_(j.End == "stop" ? Lang.T("Parou") : j.End == "ask" ? Lang.T("Falta você") : Lang.T("Não deu"), j.Said ?? Lang.T("Não consegui fazer isso."))); all.Children.Add(end);
+        }
+
+        // ---- the sample
+        Journey sampleWalk;
+        /// live: while it works, or already finished.
+        void SampleWalk(bool live)
+        {
+            Journey j = new Journey(); long at = 0; j.Clock = delegate { return at; }; j.Asks(Lang.T("exporta o relatório em PDF")); Action<string, string, bool, string, int, string, string> one = delegate(string say, string why, bool rule, string saw, int ms, string bad, string got) { Stride s = j.Begin(say, why, rule, saw); at += ms; j.Ended(s, bad, null); if (got != null) j.Caused(got); at += 900; };
+            one(Lang.T("Abrindo ") + "Word", Lang.T("O pedido já diz este passo, então não precisei pensar."), true, null, 1400, null, Lang.T("a janela Relatório ficou na frente")); one(Lang.T("Clicando em ") + Lang.T("Exportar"), Lang.T("Exportar costuma ficar no menu Arquivo."), false, Lang.T("Relatório"), 6000, Lang.T("Não achei “") + Lang.T("Exportar") + Lang.T("” na tela."), null); one(Lang.T("Clicando em ") + Lang.T("Arquivo"), Lang.T("O menu Arquivo guarda Exportar e Salvar como."), false, Lang.T("Relatório"), 700, null, Lang.T("apareceu: Salvar como, Exportar"));
+            if (live) { j.Begin(Lang.T("Clicando em ") + Lang.T("Exportar"), Lang.T("Agora Exportar aparece no menu aberto."), false, Lang.T("Relatório")); at += 400; } else { one(Lang.T("Clicando em ") + Lang.T("Exportar"), Lang.T("Agora Exportar aparece no menu aberto."), false, Lang.T("Relatório"), 800, null, Lang.T("apareceu: PDF criado")); j.Finish("ok", Lang.T("Relatório exportado em PDF."), null); }
+            j.Json(); DateTime n = new DateTime(2026, 12, 25, 17, 59, 0); diary.Heard(true, Lang.T("exporta o relatório em PDF"), n); if (live) running = j; else { sampleWalk = j; unfolded.Add(j.Id); unfolded.Add(j.Id + "/2"); diary.Heard(false, Lang.T("Relatório exportado em PDF."), n); diary.Talk[diary.Talk.Count - 1].Steps = j.Id; } open_ = null;
+        }
+    }
+}

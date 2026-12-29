@@ -27,7 +27,7 @@ namespace BoxBox
         {
             List<Line> l = new List<Line>(); if (folder == null) return l; string f = Path.Combine(folder, Name); JavaScriptSerializer j = new JavaScriptSerializer(); try { if (File.Exists(f)) foreach (string s in File.ReadLines(f)) { if (s.Length < 5) continue; try { Line x = j.Deserialize<Line>(s); if (x != null && x.Text != null) l.Add(x); } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
         }
-        public static bool Erase(string folder) { try { File.Delete(Path.Combine(folder, Name)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        public static bool Erase(string folder) { try { List<string> gone = new List<string>(); foreach (Line x in Load(folder)) if (x.Steps != null) gone.Add(x.Steps); File.Delete(Path.Combine(folder, Name)); Journal.Drop(folder, gone); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         /// Takes one conversation out of the file.
         public static void Drop(string folder, string topic)
         {

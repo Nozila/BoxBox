@@ -12,7 +12,7 @@ namespace BoxBox
     /// Something somebody promised. Mine: the user did.
     public sealed class Pact { public string What { get; set; } public bool Mine { get; set; } public string Due { get; set; } public bool Done { get; set; } public string Time { get; set; } public bool Unsure { get; set; } public bool Timed { get; set; } } // Unsure: heard around, and nobody said yet whose promise it is
     public sealed class Alarm { public string Kind { get; set; } public string Text { get; set; } public string At { get; set; } public string Made { get; set; } } // timer, alarm or reminder; Made: when it was asked for
-    public sealed class Line { public bool Mine { get; set; } public string Text { get; set; } public string Time { get; set; } public string Topic { get; set; } public List<string> With { get; set; } } // Topic: the conversation it belongs to; With: where the files are that came or went with it
+    public sealed class Line { public bool Mine { get; set; } public string Text { get; set; } public string Time { get; set; } public string Topic { get; set; } public List<string> With { get; set; } public string Steps { get; set; } } // Steps: the request in the journal that this sentence ended; Topic: the conversation it belongs to; With: where the files are that came or went with it
 
     /// What the seller knows about the product. It goes to the AI only while the seller mode is on.
     public sealed class Product { public string Name { get; set; } public string Price { get; set; } public string Least { get; set; } public string Good { get; set; } public string Doubts { get; set; } }

@@ -4447,3 +4447,69 @@ Nada grátis na 	Nothing free on
  agora	 right now
 Ver todas as lojas	See all stores
 A escolha fica guardada. Quando aparecer algo lá, você vê aqui.	Your choice is kept. When something shows up there, you will see it here.
+copiou o texto	copied the text
+Pedindo o seu ok	Asking for your OK
+ Você deixou.	 You allowed it.
+ Fiquei sem o seu ok.	 I did not get your OK.
+Fiquei sem o seu ok.	I did not get your OK.
+Perguntando a você	Asking you
+Você respondeu: 	You answered: 
+Fiquei sem a sua resposta.	I did not get your answer.
+Escolhendo a conta	Choosing the account
+Escrevi “	I typed “
+Abri 	I opened 
+Apertei 	I pressed 
+Cliquei no ponto 	I clicked the point 
+Rolei: 	I scrolled: 
+Cliquei em 	I clicked 
+Dei dois cliques em 	I double-clicked 
+Cliquei com o botão direito em 	I right-clicked 
+Esperando você: 	Waiting for you: 
+Depois: 	Next: 
+Mostrar o primeiro	Show the first one
+Mostrar os 	Show the 
+ primeiros	 first ones
+não deu certo	did not work
+sem efeito	no effect
+não fiz	not done
+ainda faltava	not finished yet
+interrompido	interrupted
+Regra	Rule
+Motivo	Reason
+Na tela	On screen
+Ação	Action
+Perguntei	I asked
+Deu em	Result
+Nada além disto foi anotado neste passo.	Nothing else was written down for this step.
+aberto	open
+fechado	closed
+, 1 não deu certo	, 1 did not work
+ não deram certo	 did not work
+O que eu fiz: 	What I did: 
+Os primeiros passos não couberam: 	The first steps did not fit: 
+Pedido	Request
+Prova	Proof
+O Windows aceitou os passos, mas eu não li o resultado na tela.	Windows accepted the steps, but I did not read the result on the screen.
+Parou	Stopped
+Falta você	Needs you
+Não deu	Failed
+exporta o relatório em PDF	export the report as a PDF
+O pedido já diz este passo, então não precisei pensar.	The request already says this step, so there was nothing to work out.
+a janela Relatório ficou na frente	the Report window came to the front
+Exportar costuma ficar no menu Arquivo.	Export is usually in the File menu.
+Relatório	Report
+O menu Arquivo guarda Exportar e Salvar como.	The File menu holds Export and Save as.
+apareceu: Salvar como, Exportar	appeared: Save as, Export
+Agora Exportar aparece no menu aberto.	Export now shows in the open menu.
+apareceu: PDF criado	appeared: PDF created
+Relatório exportado em PDF.	Report exported as a PDF.
+Está na tela: 	On the screen: 
+Foi assim que você me ensinou.	This is how you taught me.
+Foi este o caminho que deu certo antes.	This is the way that worked before.
+O pedido fala disto, e eu ainda não tinha clicado.	The request mentions this, and I had not clicked it yet.
+A IA disse que tinha terminado, mas isto ainda não foi clicado.	The AI said it was finished, but this has not been clicked yet.
+Conferindo se terminou	Checking whether it is finished
+A IA ia perguntar a você sobre isto, mas estava em uma tela por onde eu já passei.	The AI was going to ask you about this, but it was on a screen I had already been through.
+O próximo passo fica em uma tela anterior, então voltei.	The next step is on an earlier screen, so I went back.
+Não achei nada sobre isso.	I found nothing about it.
+Pesquisei “	I searched for “

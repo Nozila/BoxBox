@@ -74,7 +74,7 @@ namespace BoxBox
             Predicate<Line> its = delegate(Line l) { return (l.Topic ?? Day) == id; }; List<Line> now = d.Talk.FindAll(its); Topic t = Get(d, id); if (folder == null || t == null || t.Count <= now.Count) return now; List<Line> old = Past.Load(folder).FindAll(its); if (old.Count > 200) old.RemoveRange(0, old.Count - 200); old.AddRange(now); return old;
         }
         /// Out of the screen and out of the file: erasing is erasing.
-        public static void Erase(Diary d, string id, string folder) { d.Talk.RemoveAll(delegate(Line l) { return (l.Topic ?? Day) == id; }); d.Topics.RemoveAll(delegate(Topic t) { return t.Id == id; }); if (d.Deed != null) d.Deed = null; d.Dirty = true; if (folder != null) Past.Drop(folder, id); }
+        public static void Erase(Diary d, string id, string folder) { if (folder != null) { List<string> gone = new List<string>(); foreach (Line x in d.Talk) if (x.Steps != null && (x.Topic ?? Day) == id) gone.Add(x.Steps); if (id != Day) foreach (Line x in Past.Load(folder)) if (x.Steps != null && x.Topic == id) gone.Add(x.Steps); Journal.Drop(folder, gone); } d.Talk.RemoveAll(delegate(Line l) { return (l.Topic ?? Day) == id; }); d.Topics.RemoveAll(delegate(Topic t) { return t.Id == id; }); if (d.Deed != null) d.Deed = null; d.Dirty = true; if (folder != null) Past.Drop(folder, id); }
         /// Two that are the same thing become one.
         public static void Merge(Diary d, string from, string to)
         {
