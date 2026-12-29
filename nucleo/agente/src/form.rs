@@ -1,9 +1,12 @@
 //! The answer of a small AI, that fills a form instead of writing commands, as the line that the agent knows how to carry out:
 //! `Wits.Line` of src/Wits.cs, with its usual mistakes put right. Reading the JSON is left to who asks the AI.
-use crate::checks::whole;
-use crate::rx::{group, rx};
+use crate::checks::{asks, meant, whole};
+use crate::rx::{escape, group, rx, Rx};
+use crate::sight::{get, list, numbered as things};
 use boxbox_guarda::guard::{Sight, Spot};
-use boxbox_guarda::text::{plain, units};
+use boxbox_guarda::patterns::RISKY;
+use boxbox_guarda::text::{plain, units, words};
+use std::sync::LazyLock;
 
 const VERBS: [&str; 23] = [
     "clicar", "duplo", "direito", "somar", "ate", "passar", "arrastar", "desenhar", "escrever", "preencher", "tecla", "rolar",
@@ -24,11 +27,18 @@ pub struct Form {
     pub idea: String,
     /// "agora": the line of the screen that made it choose.
     pub now: String,
+    /// "falta": what it says is missing.
+    pub missing: String,
+    /// "tela": where it says it is.
+    pub place: String,
 }
 
-/// The thing with this number in the list the AI read, from 1.
-fn get(seen: &Sight, id: usize) -> Option<&Spot> {
-    seen.spots.get(id.checked_sub(1)?)
+/// Why a step was chosen, to be shown to the person.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Thought {
+    pub why: Option<String>,
+    /// The line of the screen that made it choose. Only when it is really there.
+    pub line: Option<String>,
 }
 
 /// Something that only has to be clicked.
@@ -124,7 +134,88 @@ fn named(at: &str, spot: Option<&Spot>, seen: &Sight) -> String {
     begun(&bare, seen).unwrap_or_else(|| at.to_owned())
 }
 
+/// The words in one line, with a space on each side.
+fn spaced(s: &str) -> String {
+    format!(" {} ", words(s).join(" "))
+}
+
+/// It says "done" to a question and leaves the answer blank, but copied the line with it: that line, when it is about one or
+/// two things that are really there and says more than the request does. It is still checked like any other answer.
+fn copied(line: &str, seen: &Sight, request: &str) -> Option<String> {
+    let line = rx!(r"^\d+ (?:texto|item|botão|menu|aba|link|campo|caixa|opção|escrito)\s+").swap(line.trim(), "");
+    if units(&line) < 2 || line.contains('\n') {
+        return None;
+    }
+    let (all, asked, said) = (plain(&list(seen, 6000)), plain(request), spaced(&line));
+    if rx!(r"\d+(?:[.,:]\d+)*").all(&line).iter().any(|m| !all.contains(group(m, 0))) {
+        return None;
+    }
+    let named = |s: &&Spot| {
+        let n = spaced(&s.name);
+        units(&n) > 4 && said.contains(&n)
+    };
+    if !(1..=2).contains(&seen.spots.iter().filter(named).count()) {
+        return None;
+    }
+    let tells = |w: &String| (units(w) > 3 || rx!(r"\d").hit(w)) && !asked.contains(w.as_str()) && all.contains(w.as_str());
+    words(&line).iter().any(tells).then_some(line)
+}
+
+fn click(id: usize, name: &str) -> String {
+    format!("clicar {id} \"{}\"", name.replace('"', ""))
+}
+
 impl Form {
+    /// Why it chose the step, in its own words, and the line of the screen that made it choose: `Wits.Thought`.
+    pub fn thought(&self, screen: &str) -> Thought {
+        let line = rx!(r"^\d+\s+(?:(?:botão|item|campo|menu|aba|lista|caixa|opção|link|texto|escrito|imagem|área)\s+)?").swap(self.now.trim(), "");
+        let line = line.trim_matches([' ', '"', '“', '”']);
+        let there = units(line) > 2 && plain(screen).contains(plain(line).trim());
+        let why = [&self.idea, &self.missing].into_iter().map(|s| s.trim()).find(|s| !s.is_empty());
+        Thought { why: why.map(str::to_owned), line: there.then(|| line.to_owned()) }
+    }
+
+    /// "Abro o menu Exibir para procurar…", written next to "pronto": it tells what comes next, and not something that is over.
+    fn plans(&self, name: &str) -> bool {
+        static ASKED: LazyLock<Rx> = LazyLock::new(|| Rx::new(RISKY));
+        let (n, say) = (whole(name), plain(&format!("{} {}", self.text, self.idea)));
+        let lacks = rx!(r"\b(?:preciso|precisa|falta|encontrar|achar|abrir|need|find)\b");
+        let next = || Rx::new(&format!(r"\b(?:abro|abrir|abra|clicar|clico|clique|entrar|entro|acessar|acesso|open|click)\b[^.;]{{0,40}}\b{}\b", escape(&n)));
+        units(&n) > 2 && !ASKED.hit(&n) && plain(&self.target).contains(&n) && lacks.hit(&plain(&self.missing)) && next().hit(&say)
+    }
+
+    /// It says "done" while pointing at the very thing that still has to be clicked. The step it meant, or None. `past`: what
+    /// was already clicked.
+    pub fn almost(&self, seen: &Sight, request: &str, past: &dyn Fn(&str) -> bool) -> Option<String> {
+        if self.verb.trim().to_lowercase() != "pronto" {
+            return None;
+        }
+        let mut id = self.number;
+        if id == 0 {
+            let lines = format!("{}\n{}", self.now, self.target);
+            let m = rx!(r"(?m)^\s*(\d+) (?:item|menu|botão|opção|link)\b").caps(&lines);
+            id = m.and_then(|m| group(&m, 1).parse().ok()).unwrap_or(0);
+        }
+        let at = get(seen, id).filter(|s| presses(s) && !past(&s.name));
+        if asks(request) && self.text.trim().is_empty() {
+            if let Some(s) = at {
+                return Some(click(id, &s.name));
+            }
+            let all = [&self.target, &self.now, &self.missing, &self.idea, &self.place];
+            let all = spaced(&all.map(String::as_str).join(" "));
+            let tab = |s: &Spot| s.kind == "aba" && s.mark.is_none() && !s.off;
+            let said = |s: &Spot| units(&s.name) > 2 && !past(&s.name) && all.contains(&spaced(&s.name));
+            let mut own = things(seen).take(seen.spots.len());
+            if let Some((id, s)) = own.find(|(_, s)| (presses(s) || tab(s)) && said(s)) {
+                return Some(click(id, &s.name));
+            }
+            if let Some(read) = copied(&self.now, seen, request) {
+                return Some(format!("pronto {read}"));
+            }
+        }
+        at.filter(|s| meant(&s.name, request) || self.plans(&s.name)).map(|s| click(id, &s.name))
+    }
+
     /// None when it says nothing that can be done. Several fields come as several lines.
     pub fn line(&self, seen: &Sight) -> Option<String> {
         let (mut verb, mut id) = (self.verb.trim().to_lowercase(), self.number);

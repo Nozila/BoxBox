@@ -5,6 +5,7 @@
 pub mod checks;
 pub mod clock;
 pub mod course;
+pub mod done;
 pub mod fake;
 pub mod form;
 pub mod hands;
@@ -12,6 +13,7 @@ pub mod hope;
 pub mod lists;
 pub mod money;
 pub mod near;
+pub mod places;
 pub mod preview;
 pub mod proofs;
 pub mod ranks;

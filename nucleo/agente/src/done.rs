@@ -1,0 +1,201 @@
+//! "Done" needs a proof on the screen: the order in which `Wits.Done` and `Wits.Settle` of src/Wits.cs go over the checks. The
+//! AI is asked by whoever calls, and only when the program could not tell by itself.
+use crate::checks::{asked, asks, clicked, closed, contrary, meant, pending, settled, shut, swapped, unmarked, unmoved, untaken, value, waiting};
+use crate::hope;
+use crate::proofs::{echo, gone, idle, named, opened, real, turned, unturned};
+use crate::rx::{escape, group, rx, Rx};
+use boxbox_guarda::text::{plain, units};
+
+/// What the AI answers when it is asked whether the request is done.
+#[derive(Debug, Clone, Default)]
+pub struct Proof {
+    /// "prova": the line of the screen that shows it.
+    pub proof: String,
+    /// "estado": how it is now, to be told to the person.
+    pub state: String,
+    /// "cumprido". None when it did not say.
+    pub done: Option<bool>,
+    /// "passo": whether the last step worked.
+    pub worked: Option<bool>,
+    /// "falta".
+    pub missing: String,
+}
+
+/// Whether it is done, and how it is now or what is missing.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Judged {
+    /// None when nobody could tell.
+    pub done: Option<bool>,
+    pub says: String,
+}
+
+fn judged(done: Option<bool>, says: impl Into<String>) -> Judged {
+    Judged { done, says: says.into() }
+}
+
+fn not_yet(says: impl Into<String>) -> Judged {
+    judged(Some(false), says)
+}
+
+/// Everything that a proof is compared with.
+#[derive(Debug, Clone, Copy)]
+pub struct Case<'a> {
+    pub request: &'a str,
+    /// The lines of the steps.
+    pub past: &'a str,
+    /// The screen of now, as the AI reads it.
+    pub screen: &'a str,
+    /// What the AI wants to finish saying.
+    pub claim: Option<&'a str>,
+    /// The first screen of all.
+    pub start: Option<&'a str>,
+}
+
+impl Case<'_> {
+    /// `think` asks the AI, and gives back None when there was no answer.
+    pub fn done(&self, think: &dyn Fn() -> Option<Proof>) -> Judged {
+        if let Some(j) = self.alone() {
+            return j;
+        }
+        let Some(p) = think() else { return Judged::default() };
+        let Some(done) = p.done else { return Judged::default() };
+        let state = rx!(r"^[\s:;,.]+").swap(p.state.trim(), "");
+        if !done {
+            return not_yet(state);
+        }
+        if !rx!(r"[\p{L}\p{Nd}]").hit(&p.proof) {
+            return judged(None, "falta ver o resultado na tela");
+        }
+        self.proved(&p, state)
+    }
+
+    /// What needs no AI: what was opened is there, what is still waiting to be clicked proves nothing.
+    fn alone(&self) -> Option<Judged> {
+        let Case { request, past, screen, claim, start } = *self;
+        if let Some(there) = claim.and_then(|_| opened(request, past, screen)) {
+            return Some(judged(Some(true), format!("Abri {there}")));
+        }
+        if asked(request) || asks(request) {
+            return None;
+        }
+        if let Some(held) = pending(request, past, screen).or_else(|| unmarked(request, screen)) {
+            return Some(not_yet(format!("falta clicar em {held}")));
+        }
+        settled(request, start.unwrap_or(""), screen).map(|now| judged(Some(true), now))
+    }
+
+    /// The AI says that it is done and shows a line for it.
+    fn proved(&self, p: &Proof, state: String) -> Judged {
+        let Case { request, past, screen, claim, start } = *self;
+        let (question, proof) = (asks(request), p.proof.trim());
+        if !question {
+            if let Some(other) = contrary(request, screen) {
+                return not_yet(other);
+            }
+            let left = waiting(request, past, screen).or_else(|| value(request, past, screen));
+            if let Some(left) = left.or_else(|| shut(request, past, proof, screen)) {
+                return not_yet(format!("falta clicar em {left}"));
+            }
+            let changed = gone(request, past, start, screen).or_else(|| turned(request, past, start, screen));
+            if changed.or_else(|| named(request, past, start, screen)).is_some() {
+                return judged(Some(true), state);
+            }
+        }
+        if let Some(open) = hope::open(request, past, p.worked, &p.missing, proof) {
+            return not_yet(open);
+        }
+        let told = claim.map_or_else(|| format!("{state} {proof}"), str::to_owned);
+        if let Some(swap) = swapped(request, &told) {
+            return not_yet(swap);
+        }
+        if let Some(why) = self.clickable(proof) {
+            return not_yet(why);
+        }
+        let mut all = format!("{screen} {}", hope::bare(past));
+        if question {
+            all.extend([" ", request]);
+        }
+        let Some(real) = real(proof, &all) else { return not_yet(state) };
+        if let Some(why) = self.short_of(proof, &real, question) {
+            return not_yet(why);
+        }
+        let says = if echo(&state, request) { String::new() } else { state };
+        // A proof that is not on the screen was made up.
+        let shown = plain(&real);
+        let none = shown.trim().is_empty() || shown.trim().starts_with("nenhum");
+        judged((!none).then_some(true), says)
+    }
+
+    /// The proof is something that still has to be clicked, or was there all along.
+    fn clickable(&self, proof: &str) -> Option<String> {
+        let Case { request, past, screen, start, .. } = *self;
+        let looks = asked(request);
+        if let Some(m) = rx!(r"^\d+ (?:item|menu|botão|opção|link) ([^=\[\]]+)$").caps(proof).filter(|_| !looks) {
+            let name = group(&m, 1);
+            if meant(name, request) && !clicked(past, name) {
+                return Some(format!("falta clicar em {}", name.trim()));
+            }
+        }
+        if let Some(still) = unmoved(request, past, proof, screen, start) {
+            return Some(still);
+        }
+        let name = rx!(r"^\d+\s+").swap(proof, "");
+        let name = rx!(r"^(?:menu|botão|opção|link)\s+").swap(&name, "").trim().to_owned();
+        if looks || units(&name) < 2 || name.contains(['[', '=']) {
+            return None;
+        }
+        let there = Rx::new(&format!(r"(?m)^\d+ (?:menu|botão|opção|link) {}\s*$", escape(&name)));
+        let waits = there.hit(screen) && !clicked(past, &name);
+        waits.then(|| format!("“{name}” é um botão que ainda dá para clicar, e não o resultado"))
+    }
+
+    /// The part of the proof that is really on the screen only shows that it got near.
+    fn short_of(&self, proof: &str, real: &str, question: bool) -> Option<String> {
+        let Case { request, past, screen, start, .. } = *self;
+        if real != proof {
+            if let Some(again) = unmoved(request, past, real, screen, start) {
+                return Some(again);
+            }
+        }
+        if question {
+            return None;
+        }
+        if let Some(why) = unturned(request, past, real).or_else(|| untaken(request, past, real, screen)) {
+            return Some(why);
+        }
+        // Only the number of the line was given.
+        let full = rx!(r"^\d{1,3}$").hit(real).then(|| Rx::new(&format!(r"(?m)^\s*{} \S+ .+$", real.trim())));
+        let line = full.and_then(|r| r.caps(screen).map(|m| group(&m, 0).trim().to_owned()));
+        idle(request, past, line.as_deref().unwrap_or(real), screen, start)
+    }
+}
+
+/// What the AI answers to a question of yes or no: the line of the screen that decides it, and "sim", "não" or "falta".
+#[derive(Debug, Clone, Default)]
+pub struct YesNo {
+    pub line: String,
+    pub answer: String,
+}
+
+/// "Próxima turma em agosto" does not answer "tem vaga?". The answer with the yes or the no in front and the line that decides
+/// it, the same answer when it already has it, or None when the screen does not say. `think` gives back None when the AI did
+/// not answer, and then the answer stays as it was.
+pub fn settle(request: &str, says: &str, screen: &str, think: &dyn Fn() -> Option<YesNo>) -> Option<String> {
+    let ready = rx!(r"^(?:sim|nao|yes|no|ainda nao|nenhum\w*)\b");
+    if !closed(request) || ready.hit(plain(says).trim()) {
+        return Some(says.to_owned());
+    }
+    let Some(r) = think() else { return Some(says.to_owned()) };
+    let answer = plain(&r.answer).trim().to_owned();
+    let line = rx!(r"^(?:\d+ )?(?:texto|item|botão|menu|opção|link) ").swap(r.line.trim(), "").trim().to_owned();
+    if units(&line) < 2 || !plain(screen).contains(&plain(&line)) {
+        return None;
+    }
+    if answer.starts_with("sim") {
+        Some(format!("Sim. {line}."))
+    } else if answer.starts_with("nao") {
+        Some(format!("Não. {line}."))
+    } else {
+        None
+    }
+}
