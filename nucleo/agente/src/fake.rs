@@ -112,6 +112,15 @@ impl Screen for Fake {
         Ok(())
     }
 
+    fn drag(&mut self, from: Place, to: Place) -> Result<(), Lost> {
+        // The second look at the same turn does not count as another action.
+        let goal = self.look()?.sight;
+        let goal = crate::sight::get(&goal, to.index + 1).filter(|s| !s.off && to.turn == from.turn).ok_or(Lost::Changed)?.name.clone();
+        let what = format!("arrastar {} | {goal}", self.at(from)?.name);
+        self.did(what);
+        Ok(())
+    }
+
     fn hold(&mut self, turn: u64, key: &str) -> Result<(), Lost> {
         self.fresh(turn)?;
         self.held.push(key.to_owned());

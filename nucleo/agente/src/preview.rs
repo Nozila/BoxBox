@@ -80,6 +80,7 @@ pub fn say(s: &Line) -> String {
         "escrever" if at.is_empty() => format!("Escrever “{text}”"),
         "escrever" => format!("Escrever “{text}” em {at}"),
         "tecla" => format!("Apertar {at}"),
+        "arrastar" => format!("Arrastar {at} para {}", crate::hands::goal(s).map_or(text, |g| short(&g.target, 60))),
         "rolar" => "Rolar a tela".to_owned(),
         "esperar" => format!("Esperar aparecer {at}"),
         "foto" => "Tirar um print".to_owned(),

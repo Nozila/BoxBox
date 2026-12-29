@@ -44,6 +44,13 @@ pub struct Area {
 }
 
 impl Area {
+    /// The point in the middle, where it is held and where something is dropped on it. None when nobody said where it is.
+    pub fn middle(&self) -> Option<(i32, i32)> {
+        let (right, bottom) = self.ends();
+        let half = |a: i32, b: i64| i32::try_from((i64::from(a) + b) / 2).ok();
+        (self.w > 1 && self.h > 1).then(|| Some((half(self.x, right)?, half(self.y, bottom)?)))?
+    }
+
     /// The right side and the bottom.
     fn ends(&self) -> (i64, i64) {
         (i64::from(self.x) + i64::from(self.w), i64::from(self.y) + i64::from(self.h))
@@ -604,6 +611,25 @@ fn drag(q: &Question) -> Answer {
         let what = q.at.map_or(q.step.target.as_str(), |a| a.name.as_str());
         return ask(format!("Arrastar “{}” para “{}”?", short(what, 50), short(to, 50)));
     }
+    passes(q)
+}
+
+/// What is really under the two ends, when it is not what was said: something small may be over what is dragged or over the
+/// destination. The C# only looks at the names.
+fn passes(q: &Question) -> Answer {
+    let Some(w) = q.window else { return go() };
+    for own in [q.at, q.step.to.as_ref()].into_iter().flatten() {
+        let Some((x, y)) = own.place.middle() else { continue };
+        let there = under(w, i64::from(x), i64::from(y)).filter(|s| s.name != own.name && s.kind != "campo" && s.kind != "texto");
+        let Some(there) = there else { continue };
+        let n = plain(&there.name);
+        if pays(&n) {
+            return no(PAYS);
+        }
+        if hit(&RISKY, &n) || hit(&BIN, &n) {
+            return ask(format!("Segurar e arrastar passa por “{}”. Faço?", short(&there.name, 60)));
+        }
+    }
     go()
 }
 
@@ -753,6 +779,27 @@ mod tests {
         w.frame = Some(Area { x: 0, y: 0, w: 100, h: 100 });
         assert_eq!(go(&w, "200 200 210 210"), Verdict::Ask);
         assert_eq!(go(&w, "900 900 910 910"), Verdict::Go);
+    }
+
+    /// Dragging answers for the name of the destination, as in the C#, and also for what is over each end.
+    #[test]
+    fn dragging_answers_for_both_ends() {
+        let mut w = shop();
+        let go = |w: &Sight, from: usize, to: usize| {
+            let step = Step { verb: "arrastar".into(), text: Some("x".into()), to: Some(w.spots[to].clone()), ..Step::default() };
+            judged(&step, Some(&w.spots[from]), w)
+        };
+        assert_eq!((go(&w, 1, 2), go(&w, 1, 0), go(&w, 0, 1), go(&w, 1, 4)), (Verdict::No, Verdict::Ask, Verdict::Go, Verdict::Go));
+        let small = |name: &str| Spot { place: Area { x: 120, y: 20, w: 10, h: 10 }, ..spot("botão", name, 0) };
+        w.spots.push(small("Excluir"));
+        assert_eq!((go(&w, 1, 4), go(&w, 4, 1)), (Verdict::Ask, Verdict::Ask));
+        w.spots.pop();
+        w.spots.push(small("Pagar"));
+        assert_eq!((go(&w, 1, 4), go(&w, 4, 1)), (Verdict::No, Verdict::No));
+        let mut files = shop();
+        files.app = "org.gnome.Nautilus".into();
+        assert_eq!(go(&files, 1, 4), Verdict::Ask);
+        assert_eq!((w.spots[0].place.middle(), Area::default().middle()), (Some((25, 25)), None));
     }
 
     #[test]

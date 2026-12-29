@@ -64,6 +64,14 @@ pub trait Screen {
     fn clip(&mut self) -> Option<String> {
         None
     }
+    /// Takes one thing to another with the button of the mouse down. Both are places of the same look.
+    fn drag(&mut self, _from: Place, _to: Place) -> Result<(), Lost> {
+        Err(Lost::Unable)
+    }
+    /// The picture of the window of this look, as PNG. Whoever implements it lets the rules decide before there is a picture.
+    fn shot(&mut self, _turn: u64) -> Result<Vec<u8>, Lost> {
+        Err(Lost::Unable)
+    }
     /// Only the mouse over it, to read hints.
     fn hover(&mut self, _at: Place) -> Result<(), Lost> {
         Err(Lost::Unable)
@@ -153,6 +161,8 @@ pub fn window_of(sight: &Sight, index: usize) -> &Sight {
 pub struct Weighed {
     /// What it is done on. None for a key, an address or a window.
     pub index: Option<usize>,
+    /// Where it is dropped.
+    pub to: Option<usize>,
     pub answer: Answer,
     /// It writes a code that the person gave. It is never kept.
     pub code: bool,
@@ -160,33 +170,44 @@ pub struct Weighed {
 
 /// Looks for the thing and asks the rules. `Err` when there is nothing to carry out.
 pub fn weigh(seen: &Look, line: &Line, rules: &Rules) -> Result<Weighed, Did> {
-    weigh_at(seen, line, None, rules)
+    weigh_at(seen, line, None, None, rules)
+}
+
+/// Where something is dropped, as the AI wrote it after the "|".
+pub(crate) fn goal(line: &Line) -> Option<Line> {
+    Line::parse(&format!("clicar {}", line.text.as_deref().filter(|_| line.verb == "arrastar")?))
 }
 
 /// The same when it is already known which thing it is.
-pub(crate) fn weigh_at(seen: &Look, line: &Line, index: Option<usize>, rules: &Rules) -> Result<Weighed, Did> {
+pub(crate) fn weigh_at(seen: &Look, line: &Line, index: Option<usize>, to: Option<usize>, rules: &Rules) -> Result<Weighed, Did> {
     let verb = line.verb.as_str();
     let index = match verb {
         "tecla" | "rolar" | "abrir" | "janela" => None,
-        "clicar" | "duplo" | "direito" | "passar" | "escrever" if index.is_some() => index,
+        "clicar" | "duplo" | "direito" | "passar" | "escrever" | "arrastar" if index.is_some() => index,
         "escrever" if line.id.is_none() && line.target.is_empty() => Some(cursor(&seen.sight, rules.last).ok_or(Did::Missing)?),
-        "clicar" | "duplo" | "direito" | "passar" | "escrever" => Some(aim(&seen.sight, line).ok_or(Did::Missing)?),
+        "clicar" | "duplo" | "direito" | "passar" | "escrever" | "arrastar" => Some(aim(&seen.sight, line).ok_or(Did::Missing)?),
         _ => return Err(Did::Unknown),
     };
+    let to = match goal(line) {
+        Some(goal) => Some(to.or_else(|| aim(&seen.sight, &goal)).ok_or(Did::Missing)?),
+        None if verb == "arrastar" => return Err(Did::Missing),
+        None => None,
+    };
     let at = index.and_then(|i| get(&seen.sight, i + 1));
+    let there = to.and_then(|i| get(&seen.sight, i + 1)).cloned();
     let writes = verb == "escrever" && at.is_some_and(|s| s.kind != "campo");
-    if at.is_some_and(|s| s.off) || writes {
+    if at.is_some_and(|s| s.off) || writes || to.is_some() && (to == index || there.as_ref().is_none_or(|s| s.off)) {
         return Err(Did::Missing);
     }
     let window = index.map_or(&seen.sight, |i| window_of(&seen.sight, i));
     let text = line.text.as_deref().unwrap_or("");
     let code = verb == "escrever" && guard::code(text, rules.heard, Some(window));
-    let step = Step { verb: line.verb.clone(), target: line.target.clone(), text: line.text.clone(), code, ..Step::default() };
+    let step = Step { verb: line.verb.clone(), target: line.target.clone(), text: line.text.clone(), code, to: there, ..Step::default() };
     // Enter in the box of a message sends it: the one that has the focus, or the last one that was used.
     let focus = seen.sight.focus.as_ref().filter(|s| s.kind == "campo").map_or("", |s| s.name.as_str());
     let last_box = format!("{focus} {}", rules.last);
     let question = Question { step: &step, at, window: Some(window), request: rules.request, last_box: last_box.trim(), never: rules.never, buys: false };
-    Ok(Weighed { index, answer: judge(&question), code })
+    Ok(Weighed { index, to, answer: judge(&question), code })
 }
 
 /// Where the text goes when the AI did not say: the field with the focus, the last one that was used, or the only one there is.
@@ -208,7 +229,7 @@ pub fn act(screen: &mut dyn Screen, seen: &Look, line: &Line, rules: &Rules, yes
     match w.answer.verdict {
         Verdict::No => Ok(Did::No(w.answer.why.unwrap_or_default())),
         Verdict::Ask if !yes => Ok(Did::Ask(w.answer.why.unwrap_or_default())),
-        _ => perform(screen, seen.turn, line, w.index, &mut |ms| {
+        _ => perform(screen, seen.turn, line, (w.index, w.to), &mut |ms| {
             std::thread::sleep(Duration::from_millis(ms));
             true
         }),
@@ -219,7 +240,7 @@ pub fn act(screen: &mut dyn Screen, seen: &Look, line: &Line, rules: &Rules, yes
 pub(crate) type Wait<'a> = &'a mut dyn FnMut(u64) -> bool;
 
 /// The step itself. Only for what the rules already let go.
-pub(crate) fn perform(screen: &mut dyn Screen, turn: u64, line: &Line, index: Option<usize>, wait: Wait) -> Result<Did, Lost> {
+pub(crate) fn perform(screen: &mut dyn Screen, turn: u64, line: &Line, (index, to): (Option<usize>, Option<usize>), wait: Wait) -> Result<Did, Lost> {
     if let Some(index) = index {
         let place = Place { turn, index };
         match line.verb.as_str() {
@@ -227,6 +248,10 @@ pub(crate) fn perform(screen: &mut dyn Screen, turn: u64, line: &Line, index: Op
             "duplo" => screen.click(place, Click::Twice)?,
             "direito" => screen.click(place, Click::Right)?,
             "passar" => screen.hover(place)?,
+            "arrastar" => match to {
+                Some(to) => screen.drag(place, Place { turn, index: to })?,
+                None => return Ok(Did::Missing),
+            },
             "escrever" => screen.write(place, line.text.as_deref().unwrap_or(""))?,
             _ => return Ok(Did::Unknown),
         }

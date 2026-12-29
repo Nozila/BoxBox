@@ -114,6 +114,11 @@ impl Line {
             "duplo" => format!("Abrindo {n}"),
             "direito" => format!("Botão direito em {n}"),
             "passar" => format!("Olhando {n}"),
+            "arrastar" => match crate::hands::goal(self).filter(|g| !g.target.is_empty()) {
+                Some(goal) => format!("Arrastando {n} para {}", cut(&goal.target)),
+                None => format!("Arrastando {n}"),
+            },
+            "ver" => "Olhando a imagem da janela".to_owned(),
             "escrever" if n.is_empty() => "Escrevendo".to_owned(),
             "escrever" => format!("Escrevendo em {n}"),
             "tecla" => format!("Apertando {}", self.target),

@@ -36,6 +36,18 @@ pub trait Mind {
     fn fill(&self, q: &Query) -> Result<String, Fault>;
     /// Free text, in lines.
     fn write(&self, system: &str, user: &str) -> Result<Vec<String>, Fault>;
+    /// It understands pictures. One that does not is never sent any.
+    fn sees(&self) -> bool {
+        false
+    }
+    /// The same as [`Mind::fill`], with the picture of the window (PNG).
+    fn fill_seeing(&self, q: &Query, _picture: &[u8]) -> Result<String, Fault> {
+        self.fill(q)
+    }
+    /// The same as [`Mind::write`], with the picture of the window (PNG).
+    fn write_seeing(&self, system: &str, user: &str, _picture: &[u8]) -> Result<Vec<String>, Fault> {
+        self.write(system, user)
+    }
     /// What the internet says about how something is done. None when it does not search.
     fn search(&self, _question: &str) -> Option<String> {
         None

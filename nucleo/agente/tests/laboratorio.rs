@@ -458,3 +458,79 @@ fn every_list_is_read_and_every_request_ends() {
     }
     println!("Com o caminho sabido: {ways}. Feitos {}, quase {}, ditos sem estar {}, não {}", count[0], count[1], count[2], count[3]);
 }
+
+/// A window that lets itself be pictured, or says why not.
+struct Pictured(World, Result<Vec<u8>, Lost>);
+
+impl Screen for Pictured {
+    fn look(&mut self) -> Result<Look, Lost> {
+        self.0.look()
+    }
+    fn click(&mut self, at: Place, how: Click) -> Result<(), Lost> {
+        self.0.click(at, how)
+    }
+    fn write(&mut self, at: Place, text: &str) -> Result<(), Lost> {
+        self.0.write(at, text)
+    }
+    fn hold(&mut self, turn: u64, key: &str) -> Result<(), Lost> {
+        self.0.hold(turn, key)
+    }
+    fn release(&mut self) {
+        self.0.release();
+    }
+    fn shot(&mut self, _turn: u64) -> Result<Vec<u8>, Lost> {
+        self.1.clone()
+    }
+}
+
+/// It asks for a picture first, then points at it, and only then clicks by the name.
+struct Eyes {
+    sees: bool,
+    script: Script,
+    /// The pictures it was given, and what it was told with each question of a step.
+    got: RefCell<Vec<Vec<u8>>>,
+    heard: RefCell<Vec<String>>,
+}
+
+impl Mind for Eyes {
+    fn small(&self) -> bool {
+        false
+    }
+    fn fill(&self, q: &Query) -> Result<String, Fault> {
+        self.script.fill(q)
+    }
+    fn write(&self, system: &str, user: &str) -> Result<Vec<String>, Fault> {
+        self.heard.borrow_mut().push(user.to_owned());
+        self.script.write(system, user)
+    }
+    fn sees(&self) -> bool {
+        self.sees
+    }
+    fn write_seeing(&self, system: &str, user: &str, picture: &[u8]) -> Result<Vec<String>, Fault> {
+        self.got.borrow_mut().push(picture.to_vec());
+        self.write(system, user)
+    }
+}
+
+#[test]
+fn a_picture_only_goes_to_who_sees_and_when_it_was_asked_for() {
+    let room = "= abre a paisagem | aberta\n[inicio] fotos.exe | Fotos\nbotão:Paisagem > aberta\nbotão:Retrato\nbotão:Praia\nbotão:Serra\n[aberta] fotos.exe | Paisagem\ntexto:Paisagem aberta";
+    let go = |sees: bool, shot: Result<Vec<u8>, Lost>| {
+        let script = Script::large(&[&["ver"], &["ponto 10 10 | Paisagem"], &["clicar \"Paisagem\"", "ler"], &["desisto cansei"]]);
+        let (mind, mut screen) = (Eyes { sees, script, got: RefCell::default(), heard: RefCell::default() }, Pictured(made(room), shot));
+        let (mut person, mut pace) = (agrees(), Still::default());
+        let mut agent = Agent::new("abre a paisagem", day(), &mut screen, Some(&mind), &mut person, &mut pace);
+        let _ = agent.run();
+        let trail = agent.trail().join("\n");
+        assert_eq!(screen.0.acts.first().map(String::as_str), Some("clicar Paisagem"), "{trail}");
+        (mind.got.into_inner(), mind.heard.into_inner(), trail)
+    };
+    let (got, heard, trail) = go(true, Ok(vec![1, 2, 3]));
+    assert_eq!(got, [vec![1, 2, 3]]);
+    assert!(!heard[0].contains("imagem da janela") && heard[1].contains("vem a imagem da janela") && !heard[2].contains("vem a imagem"));
+    assert!(trail.contains("não clico por um ponto da imagem"), "{trail}");
+    let (got, _, trail) = go(false, Ok(vec![1]));
+    assert!(got.is_empty() && trail.contains("esta IA não recebe imagens"), "{trail}");
+    let (got, _, trail) = go(true, Err(Lost::Broken("há uma senha nesta janela".to_owned())));
+    assert!(got.is_empty() && trail.contains("há uma senha nesta janela"), "{trail}");
+}
