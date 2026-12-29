@@ -61,7 +61,7 @@ namespace BoxBox
         /// The refusal of a service, understood: which limit it was, for how long, or that the conversation does not fit in the model.
         internal static AiError Judge(string maker, int code, string body, NameValueCollection h)
         {
-            body = body ?? ""; List<Quota> l = Read(maker, h); if (code >= 400 && code != 429 && Full_.IsMatch(body)) { Heard = l; return new AiError(-10); } if (code == 400 && body.Contains("API_KEY_INVALID")) code = 401; AiError e = new AiError(code); if (code != 429 && code != 402) { Heard = l; return e; }
+            body = body ?? ""; List<Quota> l = Read(maker, h); if (code == 413 /* too large to be taken, whatever the words */ || code >= 400 && code != 429 && Full_.IsMatch(body)) { Heard = l; return new AiError(-10); } if (code == 400 && body.Contains("API_KEY_INVALID")) code = 401; AiError e = new AiError(code); if (code != 429 && code != 402) { Heard = l; return e; }
             Match own = Regex.Match(body, "\"X-RateLimit-Limit\"\\s*:\\s*\"?(\\d+)[^{}]*?\"X-RateLimit-Reset\"\\s*:\\s*\"?(\\d+)", RegexOptions.IgnoreCase); if (own.Success && l.Count == 0) { Quota q = One("requests", null, own.Groups[1].Value, "0", own.Groups[2].Value); if (q != null) l.Add(q); }
             object root = null; try { root = Ai.Js().DeserializeObject(body); } catch (ArgumentException) { } catch (InvalidOperationException) { } object[] many = Ai.List(root); if (many.Length > 0) root = many[0]; foreach (object d in Ai.List(Ai.Get(Ai.Get(root, "error"), "details"))) foreach (object v in Ai.List(Ai.Get(d, "violations"))) { string id = Ai.Get(v, "quotaId") as string ?? "", metric = Ai.Get(v, "quotaMetric") as string ?? ""; Quota q = One(Regex.IsMatch(metric + id, "token", RegexOptions.IgnoreCase) ? "tokens" : "requests", id.Contains("PerDay") ? "day" : id.Contains("PerMinute") ? "minute" : null, Convert.ToString(Ai.Get(v, "quotaValue"), CultureInfo.InvariantCulture), "0", null); if (q != null) l.Add(q); }
             e.Daily = code == 402 || Daily_.IsMatch(body); double wait = h == null ? -1 : Span(h["Retry-After"], DateTime.UtcNow); if (wait < 0) { Match m = Regex.Match(body, "\"retryDelay\"\\s*:\\s*\"([\\d.]+)"); if (m.Success) wait = Span(m.Groups[1].Value, DateTime.UtcNow); } if (wait < 0 || e.Daily) foreach (Quota q in l) if (q.Left == 0 && q.Until != null) wait = Math.Max(wait, (Store.Time(q.Until) - Bill.Clock()).TotalSeconds);
@@ -94,7 +94,7 @@ namespace BoxBox
         internal static Rest Kept(string key) { Rest r; lock (loose) if (loose.TryGetValue(key, out r)) return r; return Bill.Now.Rests.Find(delegate(Rest x) { return x.Key == key; }); }
         /// Resting right now, or null.
         internal static Rest Of(string key) { Rest r = Kept(key); return r != null && Store.Time(r.Until) > Bill.Clock() ? r : null; }
-        static void Put(Rest r) { if (!Bill.Edit(delegate(Bill b) { b.Rests.RemoveAll(delegate(Rest x) { return x.Key == r.Key; }); b.Rests.Add(r); })) lock (loose) loose[r.Key] = r; }
+        internal static void Put(Rest r) { bool ok = Bill.Edit(delegate(Bill b) { b.Rests.RemoveAll(delegate(Rest x) { return x.Key == r.Key; }); b.Rests.Add(r); }); lock (loose) if (ok) loose.Remove(r.Key); /* what was kept apart while the file was busy is older */ else loose[r.Key] = r; }
         /// It answered, or the person called it back.
         internal static void Free(string key) { lock (loose) loose.Remove(key); if (Bill.Now.Rests.Exists(delegate(Rest x) { return x.Key == key; })) Bill.Edit(delegate(Bill b) { b.Rests.RemoveAll(delegate(Rest x) { return x.Key == key; }); }); }
         /// A new key: what the old one was refused does not count.
@@ -142,7 +142,7 @@ namespace BoxBox
                 }
                 AiError e = Barred(c, x); if (e == null) try
                 {
-                    if (mid && (first != null || !Owns(x.Key, input, x == line[0]))) { told = true; give = Ai.Told(give); } int most = s.Slow && s.Wait > 0 && more && ms < 90000 ? s.Wait * 1000 : 0; /* a long job has its own time */ T got; Ai.Spoke = Ai.Slip = null;
+                    if (mid && (first != null || !Owns(x.Key, input, x == line[0]))) { told = true; give = Ai.Told(give); } int most = s.Slow && s.Wait > 0 && more && (stream || ms < 90000) ? s.Wait * 1000 : 0; /* a long job, like a drawing, has its own time; the agent answering line by line is not one, and there the person is waiting */ T got; Ai.Spoke = Ai.Slip = null;
                     try { got = ask(x, give, most, line.Count == 1); } catch (AiError z) { if (!mid || told || z.Code != 400 && z.Code != -2 && z.Code < 500 || Flight.Shut) throw; got = ask(x, Ai.Told(give), most, line.Count == 1); }
                     if (quit != null && quit()) return got; if (Kept(x.Key) != null) Free(x.Key); Own(got, x.Key); Note(x, line[0], chief, front, first); return got;
                 }
