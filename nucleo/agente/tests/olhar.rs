@@ -49,7 +49,11 @@ impl Mind for Eyes {
         true
     }
     fn fill(&self, q: &Query) -> Result<String, Fault> {
-        panic!("it was not trained to fill a form: {}", q.shape);
+        assert!(q.shape.starts_with("verb:") || q.shape.starts_with("quer:"), "it was not trained to fill this form: {}", q.shape);
+        match q.user {
+            "rega as plantas" => Ok(r#"{"verb":"regar","english":"water the plants"}"#.to_owned()),
+            _ => Err(Fault("não sei".to_owned())),
+        }
     }
     fn write(&self, _system: &str, _user: &str) -> Result<Vec<String>, Fault> {
         panic!("it was not asked to write");
@@ -132,7 +136,7 @@ fn it_gets_a_picture_at_every_step() {
     assert!(end.good && end.says == "Pronto.", "{}", end.says);
     let heard = mind.heard.into_inner();
     assert!(heard.len() > 1 && heard.iter().all(|h| h.1), "{heard:?}");
-    assert!(heard[0].0.contains("Instruction: rega as plantas") && heard[0].0.contains("- item \"Quintal\" at (200,220)"));
+    assert!(heard[0].0.contains("Instruction: rega as plantas\n(Roughly, in English: water the plants. The words") && heard[0].0.contains("- item \"Quintal\" at (200,220)"));
     assert!(!heard[0].0.contains("Note from the program") && heard[1].0.contains("- button \"Regar as plantas\""));
     assert!(!person.told.iter().any(|t| t.contains("sem a imagem")), "{:?}", person.told);
 }

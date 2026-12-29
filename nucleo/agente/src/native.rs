@@ -6,7 +6,7 @@ use crate::mind::Fault;
 use crate::rx::{escape, group, rx, Rx};
 use crate::sight::{get, numbered, windows};
 use boxbox_guarda::guard::{Area, Sight, Spot};
-use boxbox_guarda::text::{plain, short, units};
+use boxbox_guarda::text::{plain, short, units, words};
 
 /// The models that work this way.
 pub const TRAINED: [&str; 1] = ["mage-4b"];
@@ -78,6 +78,9 @@ pub struct Message<'a> {
     pub parts: Vec<Part<'a>>,
 }
 
+/// Asked once for each request, before anything else.
+pub(crate) const ROUGH: &str = "You translate what a Brazilian person asks of a computer assistant into plain English. Casual speech: \"tirar\" is to remove, \"por\" and \"botar\" are to put or to turn on, \"baixar o volume\" is to lower it, and a verb alone after a comma is one more thing to do. verb: the main verb of the request, in Portuguese. english: the whole request in English, as an order. Keep names as they are.";
+
 /// What was said and shown so far.
 #[derive(Debug, Clone, Default)]
 pub struct Native {
@@ -89,6 +92,8 @@ pub struct Native {
     field: Option<(String, usize)>,
     /// Why the last click was not made, for the next time.
     doubt: Option<String>,
+    /// What was asked, roughly, in the language it thinks in: it read "tira a cebola" as adding one.
+    pub gloss: Option<String>,
     /// The system it is told that it is on. Without one, Windows.
     system: Option<&'static str>,
 }
@@ -211,6 +216,48 @@ pub fn meant<'a>(act: &str, (x, y): (i32, i32), w: &'a Sight) -> Option<(usize, 
     inside.or(near)
 }
 
+/// A translation of the request, as an order. None when its verb is not in what was said, or when it is the same words again: then
+/// it says nothing.
+pub fn fair(request: &str, verb: &str, english: &str) -> Option<String> {
+    let (q, v) = (plain(request), plain(verb).trim().to_owned());
+    let e = rx!(r"\s+").swap(english, " ").trim().to_owned();
+    let start: String = v.chars().take(3).collect();
+    let said = |w: &str, end: &str| Rx::new(&format!(r"\b{}{end}", escape(w))).hit(&q);
+    if units(&v) < 3 || rx!(r"^(?:nao|ser|estar|ter|not|be)$").hit(&v) || !said(&start, "") {
+        return None;
+    }
+    let all = words(&e);
+    let same = all.iter().filter(|w| said(w, r"\b")).count();
+    if all.len() < 2 || e.contains('<') || same * 2 > all.len() {
+        return None;
+    }
+    Some(if e.ends_with('.') { e } else { e + "." })
+}
+
+/// The words that say what each call is about. Its sentence is about the one thing it clicks, whatever it waits for afterwards;
+/// with several clicks, only when it quoted as many names, in the same order.
+pub fn aims(act: &str, verbs: &[String]) -> Vec<String> {
+    let clicks = |v: &String| matches!(v.as_str(), "click" | "double_click" | "triple_click" | "move");
+    let at: Vec<usize> = (0..verbs.len()).filter(|i| clicks(&verbs[*i])).collect();
+    let mut l = vec![String::new(); verbs.len()];
+    if at.len() == 1 && verbs.iter().all(|v| clicks(v) || matches!(v.as_str(), "wait" | "screenshot")) {
+        act.clone_into(&mut l[at[0]]);
+        return l;
+    }
+    let names = rx!(r#"[“"]([^“”"]{1,120})[”"]"#).all(act);
+    if names.len() == at.len() {
+        for (i, m) in at.into_iter().zip(&names) {
+            l[i] = format!("“{}”", group(m, 1));
+        }
+    }
+    l
+}
+
+/// A click on nothing, only to wake a page that is awake.
+fn idle(act: &str) -> bool {
+    rx!(r"(?i)\b(?:document|page) (?:body|content|area)\b|\b(?:to|and) focus\b|\b(?:blank|empty) (?:area|space|part)\b").hit(act)
+}
+
 /// What the program says about a step it held back, for an AI that thinks in English: told only in Portuguese, it took it for a
 /// button that did not answer, and pressed it again.
 pub fn held(told: &str) -> String {
@@ -314,7 +361,8 @@ impl Native {
             let see = self.pictures[i].as_deref().map_or_else(|| text("[There is no picture of this screen.]".to_owned()), Part::Picture);
             let parts = if i == from {
                 let ask = "\nPlease generate the next move according to the UI screenshot, instruction and previous actions.\n\nInstruction: ";
-                vec![see, text(format!("{ask}{request}\n\nPrevious actions:\n{was}{about}{say}"))]
+                let gloss = self.gloss.as_ref().map_or_else(String::new, |g| format!("\n(Roughly, in English: {g} The words of the person are what counts.)"));
+                vec![see, text(format!("{ask}{request}{gloss}\n\nPrevious actions:\n{was}{about}{say}"))]
             } else {
                 vec![text("<tool_response>\n".to_owned()), see, text(format!("{say}\n</tool_response>"))]
             };
@@ -351,6 +399,7 @@ impl Native {
     /// What it asks for in `reply`, as lines of the agent. `act` is the sentence in which it tells what it will do.
     pub fn lines(&mut self, reply: &str, act: &str, w: &Sight) -> Option<String> {
         let (calls, mut l) = (calls(reply), Vec::new());
+        let told = aims(act, &calls.iter().map(|a| a.text("action")).collect::<Vec<_>>());
         for (i, a) in calls.iter().enumerate() {
             let verb = a.text("action");
             match verb.as_str() {
@@ -362,9 +411,12 @@ impl Native {
                         _ if a.text("button") == "right" => "direito",
                         _ => "clicar",
                     };
-                    // The sentence speaks of one step.
-                    let s = meant(if calls.len() == 1 { act } else { "" }, at, w);
-                    if let Some((_, off)) = s.filter(|(_, s)| calls.len() == 1 && verb != "move" && astray(act, s)) {
+                    let s = meant(&told[i], at, w);
+                    if s.is_none() && verb != "move" && idle(&told[i]) {
+                        self.doubt = Some("There is nothing to click at that point, so nothing was clicked: the window is in front already and everything in it is in the list. If the answer or the result is on the screen, terminate with it now. If not, click one of the things in the list.".to_owned());
+                        return None;
+                    }
+                    if let Some((_, off)) = s.filter(|(_, s)| verb != "move" && astray(&told[i], s)) {
                         let name = flat(&off.name).replace('"', "");
                         self.doubt = Some(format!("That point is the button \"{name}\", and your Action says something else. Nothing was clicked. Use the exact name and the point of one of the things in the list."));
                         return None;
@@ -520,6 +572,29 @@ mod tests {
         }
         let told: Vec<bool> = heard.iter().map(|h| h.contains("Nothing was clicked") && h.contains("in the list. nada mudou")).collect();
         assert_eq!(told, [false, true, false]);
+    }
+
+    #[test]
+    fn a_click_on_nothing_is_not_done_and_it_is_told_why() {
+        let (mut n, w) = (Native::default(), Sight { place: Area { x: 0, y: 0, w: 1000, h: 1000 }, ..room() });
+        let mut heard = Vec::new();
+        for _ in 0..2 {
+            let mut ask = |said: &[Message]| {
+                heard.push(format!("{:?}", said.last()).contains("There is nothing to click at that point"));
+                Ok("Action: Click the document body.\n<tool_call>{\"arguments\": {\"action\": \"click\", \"coordinate\": [950, 950]}}</tool_call>".to_owned())
+            };
+            assert_eq!(n.next("oi", &w, None, "", &mut ask), Ok(None));
+        }
+        assert_eq!(heard, [false, true]);
+    }
+
+    /// The same words as the C#, and the request in English only beside the one of the person.
+    #[test]
+    fn the_request_goes_in_english_too() {
+        assert!(include_str!("../../../src/Native.cs").contains(include_str!("native.rs").split_once("const ROUGH: &str = ").and_then(|(_, r)| r.split_once(";\n").or(r.split_once(";\r\n"))).expect("the text").0));
+        let said = |gloss: Option<&str>| format!("{:?}", Native { gloss: gloss.map(str::to_owned), ..Native::default() }.messages("tira a cebola", &room(), None, ""));
+        assert!(said(Some("Remove the onion.")).contains(r"Instruction: tira a cebola\n(Roughly, in English: Remove the onion. The words of the person are what counts.)\n\nPrevious actions:"));
+        assert!(said(None).contains(r"Instruction: tira a cebola\n\nPrevious actions:"));
     }
 
     #[test]

@@ -43,6 +43,7 @@ fn answers_like_the_csharp() {
         let mut window = Sight { app: f[6].clone(), title: f[7].clone(), address: f[8].clone(), ..Sight::default() };
         if let Some(others) = f.get(10) {
             at.place = Area { x: 130, y: 110, w: 60, h: 20 };
+            window.place = Area { x: 0, y: 0, w: 1000, h: 1000 };
             window.spots.push(at.clone());
             window.spots.extend(others.split(';').map(thing));
         }

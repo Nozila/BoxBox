@@ -9,8 +9,50 @@ use crate::steps::Line;
 use crate::talk::prefix;
 use boxbox_guarda::guard::{Sight, Spot, Step};
 use boxbox_guarda::text::{plain, short, units, words};
+use std::collections::{HashMap, HashSet};
 
 // ---- steps
+
+/// What the boxes that were clicked showed before.
+#[derive(Debug, Default)]
+pub struct Boxes {
+    was: HashMap<String, String>,
+    told: HashSet<String>,
+}
+
+impl Boxes {
+    /// A box that was changed in this window and would be changed back. Said once; whoever insists after reading it, means it.
+    /// `Runner.Undo_`.
+    pub fn undo(&mut self, s: &Line, w: &Sight) -> Option<String> {
+        let id = s.id.filter(|_| s.verb == "clicar").and_then(|id| usize::try_from(id).ok())?;
+        let n = get(w, id).filter(|n| n.kind == "caixa" && !n.name.is_empty())?;
+        let mark = n.mark.as_ref().filter(|m| !m.is_empty())?;
+        let key = format!("{}|{}|{}", w.app, w.title, n.name);
+        if let Some(was) = self.was.get(&key).filter(|was| *was != mark) {
+            if self.told.insert(key.clone()) {
+                return Some(format!("você já mudou “{}”: estava {was} e agora está {mark}. Clicar de novo desfaz. Se é assim que o pedido quer, siga para o próximo passo, como salvar", short(&n.name, 60)));
+            }
+        }
+        self.was.insert(key, mark.clone());
+        None
+    }
+}
+
+/// A question whose answer is one line of the screen, copied. Whether something is so, and what has to be counted, are for the AI
+/// that thinks first.
+pub fn plainly(request: &str) -> bool {
+    let q = plain(request);
+    rx!(r"^\W*(?:[a-z]{1,4} )?(?:que|quant[oa]s?|qual|quais|onde|quem|quando|em que|what|which|where|who|when|how (?:much|many|long))\b").hit(&q)
+        && !rx!(r"\b(?:falta\w*|sobr\w+|rest\w+|a (?:mais|menos)|diferenca|total|som\w+|ao todo|juntos|left|remain\w*|difference|sum|altogether)\b").hit(&q)
+}
+
+/// Is the line that would be the answer a button? A button leads to something, and tells nothing. `Runner.Pressed_`.
+pub fn only_leads(line: &str, screen: &str) -> bool {
+    let x = rx!(r#"["“”]"#).swap(line, "").trim().to_owned();
+    let x = rx!(r"^(?:\d+ )?(?:botao|button|menu|link) ").swap(&x, "");
+    let button = |l: &str| rx!(r"^\d+ (?:botao|menu|link) (.+)$").caps(plain(l).trim()).is_some_and(|m| group(&m, 1).starts_with(&*x));
+    units(&x) > 1 && screen.split('\n').any(button)
+}
 
 /// "motivo ..." is not a step: it is why the next ones were chosen.
 pub fn motive(line: &str) -> Option<String> {

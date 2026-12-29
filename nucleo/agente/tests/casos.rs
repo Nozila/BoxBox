@@ -297,6 +297,14 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             native::Native::default().lines(&reply, s(0), &pictured(screen(2), s(3)))
         }
         "quem olha sabe" => Some(native::held(s(0))),
+        "quem olha mira" => Some(native::aims(s(0), &s(1).split(';').map(str::to_owned).collect::<Vec<_>>()).join("/")),
+        "pedido em inglês" => native::fair(s(0), s(1), s(2)),
+        "resposta é uma linha" => yes(runner::plainly(s(0))),
+        "resposta é um botão" => yes(runner::only_leads(s(0), s(1))),
+        "desfaz a caixa" => {
+            let (mut boxes, step) = (runner::Boxes::default(), steps::Line { verb: "clicar".to_owned(), id: s(0).parse().ok(), ..steps::Line::default() });
+            s(1).split('#').map(|w| boxes.undo(&step, &window(w).expect("a window"))).last().flatten()
+        }
         "quem olha recebe" => Some(native::listed(&pictured(screen(0), s(1)))),
         "quem olha ouve" => looked(s(0), &pictured(screen(1), ""), s(2), s(3)).pop().map(|l| l[1..].join("\n")),
         "quem olha lembra" => {

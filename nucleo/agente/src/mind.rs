@@ -4,10 +4,10 @@ use crate::checks::{asks, borrowed, doors, fits, swapped};
 use crate::clock::Moment;
 use crate::done::{settle, Proof, YesNo};
 use crate::json::{quoted, Json};
-use crate::native::Message;
+use crate::native::{fair, Message, ROUGH};
 use crate::prompts::{DOOR, LEADS, PROOF, TOLD, WORDS, YES_NO};
 use crate::proofs::{astray, backed, elsewhen, tidy};
-use crate::runner::{top, weighed};
+use crate::runner::{only_leads, plainly, top, weighed};
 use crate::rx::{group, rx};
 use boxbox_guarda::guard::Sight;
 use boxbox_guarda::text::{plain, short, units, words};
@@ -88,9 +88,10 @@ pub(crate) fn looks(mind: &dyn Mind) -> bool {
     mind.small() && mind.native()
 }
 
-/// One that works by looking was not trained for these questions: it is the same as if it did not answer.
+/// One that works by looking was not trained for these questions, and it is the same as if it did not answer: only these two it
+/// answers well, in a form.
 fn ask(mind: &dyn Mind, system: &str, user: &str, shape: &str) -> Option<Json> {
-    if looks(mind) {
+    if looks(mind) && system != TOLD && system != ROUGH {
         return None;
     }
     let said = mind.fill(&Query { system, user, shape, deep: false, most: 400 }).ok()?;
@@ -111,13 +112,26 @@ pub(crate) fn yes_no(mind: &dyn Mind, request: &str, screen: &str) -> Option<Yes
     Some(YesNo { line: r.text("linha"), answer: r.text("resposta") })
 }
 
+/// What was asked, in English, for one that works by looking. About a second, once for each request. None when there is no
+/// translation that can be trusted: it goes on with the words of the person alone.
+pub(crate) fn english(mind: &dyn Mind, request: &str) -> Option<String> {
+    if asks(request) {
+        return None;
+    }
+    let r = ask(mind, ROUGH, &short(request, 300), "verb:string:40,english:string:240")?;
+    fair(request, &r.text("verb"), &r.text("english"))
+}
+
 /// The answer, when it is already on the screen: a small AI keeps clicking on what it was looking for. A number that is not
 /// there is not an answer. `Runner.Seen`.
 pub(crate) fn told(mind: &dyn Mind, request: &str, screen: &str, now: Moment, month_first: bool) -> Option<String> {
+    if looks(mind) && !plainly(request) {
+        return None;
+    }
     let user = format!("Pedido: {}\n\nTela:\n{screen}", short(request, 600));
     let r = ask(mind, TOLD, &user, "quer:string:60,linha:string:140,achou:boolean,resposta:string:200")?;
     let (says, line) = (tidy(&r.text("resposta")), r.text("linha"));
-    if r.flag("achou") != Some(true) {
+    if r.flag("achou") != Some(true) || looks(mind) && only_leads(plain(&line).trim(), screen) {
         return None;
     }
     if let Some(at) = elsewhen(request, &says, screen).or_else(|| backed(request, &says, &line, screen)) {
@@ -220,6 +234,45 @@ mod tests {
         assert_eq!(field("texto").get("maxLength").and_then(Json::number), Some(60.0));
         assert_eq!((field("ok").text("type").as_str(), s.get("required").map(|r| r.list().len())), ("boolean", Some(3)));
         assert!(Json::read(&schema(FORM_SHAPE)).is_some() && Json::read(&schema(PROOF_SHAPE)).is_some());
+    }
+
+    /// Works by looking, and fills every form with the same.
+    struct Eyes(&'static str);
+
+    impl Mind for Eyes {
+        fn small(&self) -> bool {
+            true
+        }
+        fn native(&self) -> bool {
+            true
+        }
+        fn fill(&self, q: &Query) -> Result<String, Fault> {
+            assert!(q.system == TOLD || q.system == ROUGH, "it was not trained for this: {}", q.shape);
+            if self.0.is_empty() { Err(Fault("não".to_owned())) } else { Ok(self.0.to_owned()) }
+        }
+        fn write(&self, _: &str, _: &str) -> Result<Vec<String>, Fault> {
+            Err(Fault("não".to_owned()))
+        }
+    }
+
+    #[test]
+    fn one_that_looks_answers_only_what_is_a_line_of_the_screen() {
+        let screen = "Janela: a.exe - Seguros\n1 texto Seguro do carro vence dia 12/04\n2 botão Ver vencimentos de 12/04";
+        let day = Moment::new(2026, 12, 29, 9, 30).expect("a day");
+        let go = |request: &str, said| told(&Eyes(said), request, screen, day, false);
+        let line = r#"{"linha":"Seguro do carro vence dia 12/04","achou":true,"resposta":"Vence dia 12/04."}"#;
+        assert_eq!(go("que dia vence o seguro do carro?", line).as_deref(), Some("Vence dia 12/04."));
+        assert_eq!(go("que dia vence o seguro do carro?", ""), None);
+        assert_eq!(go("que dia vence o seguro do carro?", r#"{"linha":"botão Ver vencimentos de 12/04","achou":true,"resposta":"Dia 12/04."}"#), None);
+        assert_eq!(go("o seguro do carro já venceu?", line), None);
+        assert!(yes_no(&Eyes(line), "o seguro venceu?", screen).is_none());
+    }
+
+    #[test]
+    fn a_question_is_not_translated() {
+        let said = Eyes(r#"{"verb":"tirar","english":"remove the onion"}"#);
+        assert_eq!(english(&said, "tira a cebola").as_deref(), Some("remove the onion."));
+        assert_eq!((english(&said, "onde está a cebola?"), english(&Eyes(""), "tira a cebola")), (None, None));
     }
 
     #[test]
