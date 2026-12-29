@@ -6,4 +6,5 @@ pub mod engine;
 pub mod home;
 pub mod linux;
 pub mod mac;
+pub mod picture;
 pub mod screen;
