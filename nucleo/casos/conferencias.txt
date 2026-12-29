@@ -1319,3 +1319,18 @@ Your last action worked: "Nome" now says "Ana"; "Pronto" appeared. If that is wh
 Your last action worked: the window is now "Luz". If that is what was asked, terminate now, unless a button that saves or confirms is waiting.	o último passo mudou	Som|botão:Salvar	Luz|botão:Apagar
 nada	o último passo mudou	Som|botão:Salvar	Som|botão:Salvar
 nada	o último passo mudou		Som|botão:Salvar
+# o que mudou entre dois olhares: escolher, marcar e ligar também contam
+“Roxo” agora está selecionada	mudou na tela	Cor|opção:Verde [selecionada]|opção:Roxo	Cor|opção:Verde|opção:Roxo [selecionada]
+“Verde” agora está desligado	mudou na tela	Cor|opção:Verde [ligado]|opção:Roxo	Cor|opção:Verde [desligado]|opção:Roxo
+“Verde” não está mais selecionada	mudou na tela	Cor|opção:Verde [selecionada]|opção:Roxo	Cor|opção:Verde|opção:Roxo
+nada mudou na tela	mudou na tela	Cor|opção:Verde [selecionada]|opção:Roxo	Cor|opção:Verde [selecionada]|opção:Roxo
+nada mudou na tela	mudou na tela	Cor|caixa:Som [marcada]|caixa:Som	Cor|caixa:Som|caixa:Som [marcada]
+“Fixar” agora está marcada; apareceu: “Tudo certo”	mudou na tela	Nota|caixa:Fixar [desmarcada]	Nota|caixa:Fixar [marcada]|texto:Tudo certo
+# a linha que cresceu depois de salvar é o resultado, e não algo a clicar
+sim	cresceu ao salvar	Pizza grande, sem milho	clicar 1 "Pizza grande"\nclicar 2 "Milho"\nclicar 5 "Salvar"	Janela: x.exe - Sacola\n1 item Pizza grande\n2 item Suco
+não	cresceu ao salvar	Pizza grande, sem milho	clicar 1 "Pizza grande"	1 item Pizza grande
+não	cresceu ao salvar	Suco de uva	clicar 5 "Salvar"	1 item Pizza grande
+não	cresceu ao salvar	Pizza grande	clicar 5 "Salvar"	1 item Pizza grande
+não	cresceu ao salvar	Pizza grandeza	clicar 5 "Salvar"	1 item Pizza grande
+não	cresceu ao salvar	Pizza grande, sem milho	clicar 5 "Salvar" -> falhou: não está na tela	1 item Pizza grande
+não	cresceu ao salvar	Pizza grande, sem milho	clicar 5 "Salvar"	

@@ -513,6 +513,19 @@ impl Mind for Eyes {
     }
 }
 
+/// It said that it was over in the same answer as the last step: the screen answers, and the AI is not asked for another step.
+#[test]
+fn what_was_said_to_be_over_is_checked_right_after_the_step() {
+    const SHOWN: &str = r#"{"prova":"2 opção Imagem de cinema [selecionada]","pediu":"imagem de cinema","mostra":"imagem de cinema","estado":"A imagem de cinema está escolhida.","passo":true,"falta":"nada","cumprido":true}"#;
+    let room = "= põe na imagem de cinema | escolhida\n[inicio] tv.exe | Lua Torta\nbotão:Pausar\nbotão:Imagem > imagem\ntexto:a\ntexto:b\n[imagem] tv.exe | Imagem\nopção:Imagem viva\nopção:Imagem de cinema > escolhida\ntexto:a\ntexto:b\n[escolhida] tv.exe | Imagem\nopção:Imagem viva\nopção:Imagem de cinema:selecionada\ntexto:a\ntexto:b";
+    let last = ["clicar \"Imagem de cinema\"", "pronto A imagem de cinema ficou escolhida."];
+    let mind = Script::large(&[&["clicar \"Imagem\""], &last, &["tecla enter"]]).knowing("Imagem de cinema [selecionada]", SHOWN);
+    let mut w = made(room);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert!(end.good && end.says.contains("cinema"), "{end:?}");
+    assert_eq!((mind.at.get(), w.acts), (2, vec!["clicar Imagem".to_owned(), "clicar Imagem de cinema".to_owned()]));
+}
+
 #[test]
 fn a_picture_only_goes_to_who_sees_and_when_it_was_asked_for() {
     let room = "= abre a paisagem | aberta\n[inicio] fotos.exe | Fotos\nbotão:Paisagem > aberta\nbotão:Retrato\nbotão:Praia\nbotão:Serra\n[aberta] fotos.exe | Paisagem\ntexto:Paisagem aberta";

@@ -222,6 +222,10 @@ struct Thinking {
     rounds: usize,
     quits: usize,
     early: usize,
+    /// What it said was over in the same answer as the steps: the screen after them answers, and not the AI again.
+    claimed: Option<String>,
+    /// The screen whose picture it asked for, and how many times.
+    peered: (Option<String>, usize),
     blanks: usize,
     /// It asked for the picture of the window, and whether this round has one.
     eyes: bool,
@@ -1083,6 +1087,11 @@ impl<'a> Agent<'a> {
                 return Ok(Some(end));
             }
         }
+        if let Some(claim) = t.claimed.take().filter(|_| t.choice.is_none() && !typed && !asking && t.did_last > 0) {
+            if let Some(end) = self.over(mind, t, &claim)? {
+                return Ok(Some(end));
+            }
+        }
         let picture = match (t.own.is_some(), std::mem::take(&mut t.eyes)) {
             (true, _) => self.view(mind, t)?,
             (_, true) => self.picture(mind)?,
@@ -1234,6 +1243,22 @@ impl<'a> Agent<'a> {
         self.keep(before, &now)?;
         let says = judged.says.trim_end_matches('.');
         Ok(Some(good(if says.is_empty() { "Pronto.".to_owned() } else { format!("{}.", upper(says)) })))
+    }
+
+    /// It said that it was over together with the last steps. None when the screen does not show that.
+    fn over(&mut self, mind: &dyn Mind, t: &Thinking, claim: &str) -> Result<Option<End>, Halt> {
+        if self.done.is_empty() || !open_window(&self.look.sight) {
+            return Ok(None);
+        }
+        let judged = self.judged(mind, &self.past(t.small), &list(&self.look.sight, 9000), Some(claim));
+        self.check()?;
+        if judged.done == Some(true) {
+            return Ok(Some(good(if claim.is_empty() { "Pronto.".to_owned() } else { trim(claim, 70) })));
+        }
+        if judged.done == Some(false) && !judged.says.is_empty() {
+            self.told.push(format!("quis terminar -> ainda não está pronto: {}", short(&judged.says, 120)));
+        }
+        Ok(None)
     }
 
     fn judged(&self, mind: &dyn Mind, past: &str, screen: &str, claim: Option<&str>) -> Judged {
@@ -1521,6 +1546,14 @@ impl<'a> Agent<'a> {
                 return Ok(Next::Leave);
             }
             "ler" | "ver" => {
+                if s.verb == "ver" {
+                    let now = Some(mark(&page.seen));
+                    t.peered = if t.peered.0 == now { (now, t.peered.1 + 1) } else { (now, 1) };
+                    if t.peered.1 > 2 {
+                        let had = if t.shown { "você já viu a imagem dela" } else { "não há imagem dela" };
+                        return Ok(self.wait(t, format!("quis ver a imagem de novo -> a tela é a mesma e {had}: decida pelo que a lista diz, faça o que falta ou termine")));
+                    }
+                }
                 t.eyes = s.verb == "ver";
                 a.asked = true;
                 return Ok(Next::Leave);
@@ -1627,6 +1660,7 @@ impl<'a> Agent<'a> {
         if !t.small && t.did > 0 && t.early < 6 {
             t.early += 1;
             a.asked = true;
+            t.claimed = Some(text);
             self.told.push("quis terminar junto com os passos, sem ver no que deram -> veja a tela de agora: se ainda falta algo, como confirmar numa janela aberta, faça; se o resultado aparece, termine".to_owned());
             return Ok(Next::Leave);
         }

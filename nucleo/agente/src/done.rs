@@ -180,7 +180,7 @@ impl Case<'_> {
         let looks = asked(request);
         if let Some(m) = rx!(r"^\d+ (?:item|menu|botão|opção|link) ([^=\[\]]+)$").caps(proof).filter(|_| !looks) {
             let name = group(&m, 1);
-            if meant(name, request) && !clicked(past, name) {
+            if meant(name, request) && !clicked(past, name) && !came(name, past, start.unwrap_or("")) {
                 return Some(format!("falta clicar em {}", name.trim()));
             }
         }
@@ -216,6 +216,21 @@ impl Case<'_> {
         let line = full.and_then(|r| r.caps(screen).map(|m| group(&m, 0).trim().to_owned()));
         idle(request, past, line.as_deref().unwrap_or(real), screen, start)
     }
+}
+
+/// "Lanche da casa" became "Lanche da casa, sem cebola" after "Salvar": the line is what came out of it, and not something that
+/// is still to be opened. `Wits.Came`.
+pub fn came(name: &str, past: &str, start: &str) -> bool {
+    let (name, last) = (plain(name).trim().to_owned(), past.trim_end().rsplit('\n').next().unwrap_or(""));
+    let press = rx!(r#"^.*?\b(?:clicar|duplo)(?: \d+)? "([^"]+)"(?! -> (?:falhou|não fiz|não repeti))"#).caps(last);
+    let keeps = rx!(r"^(?:ok|salvar|save|aplicar|apply|confirmar|confirm|concluir|concluido|done|gravar|definir|set)\b");
+    if name.is_empty() || start.is_empty() || !press.is_some_and(|m| keeps.hit(plain(group(&m, 1)).trim())) {
+        return false;
+    }
+    let rows = rx!(r"(?m)^\s*\d+ \S+ ([^\[\]=\r\n]{3,60}?)\s*(?:\[[^\]]*\])?\s*$").all(start);
+    let olds: Vec<String> = rows.iter().map(|m| plain(group(m, 1)).trim().to_owned()).collect();
+    let grew = |old: &String| units(old) > 2 && name.strip_prefix(old.as_str()).and_then(|r| r.chars().next()).is_some_and(|c| !c.is_alphanumeric());
+    !olds.contains(&name) && olds.iter().any(grew)
 }
 
 /// What the AI answers to a question of yes or no: the line of the screen that decides it, and "sim", "não" or "falta".

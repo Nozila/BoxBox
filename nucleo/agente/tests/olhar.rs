@@ -288,7 +288,8 @@ impl Mind for Writer {
 }
 
 fn draws(mind: &Writer, yes: bool) -> (Vec<String>, String, Someone) {
-    let mut screen = Fake::new(vec![window("Desenho", &[("botão", "Novo"), ("botão", "Excluir")])]);
+    let buttons = [("botão", "Novo"), ("botão", "Excluir")];
+    let mut screen = Fake::new(vec![window("Desenho", &buttons), window("Desenho novo", &buttons)]).on(0, "clicar Novo", 1);
     screen.picture = Some(vec![1, 2, 3]);
     let (day, mut person, mut pace) = (Moment::new(2026, 12, 29, 9, 30).expect("a day"), Someone { yes, ..Someone::default() }, Still::default());
     let mut agent = Agent::new("arruma o desenho", day, &mut screen, Some(mind), &mut person, &mut pace);
@@ -320,11 +321,23 @@ fn what_is_too_small_is_looked_for_from_near() {
 /// In none of the pieces: nothing is clicked, and it is told where else to look. The third time it is not even shown them.
 #[test]
 fn what_is_nowhere_is_not_clicked() {
-    let mind = Writer::new(&["ver", "ponto nao | a engrenagem", "ver", "ponto nao | o pincel", "ver", "ponto nao | a régua", "desisto cansei"], ["não"; 4]);
+    let mind = Writer::new(&["ver", "ponto nao | a engrenagem", "ver", "ponto nao | o pincel", "clicar \"Novo\"", "ver", "ponto nao | a régua", "desisto cansei"], ["não"; 4]);
     let (done, trail, _) = draws(&mind, true);
-    assert!(done.is_empty() && trail.contains("procurei “a engrenagem” na imagem, também de perto -> não achei"), "{trail}");
+    assert!(done == ["clicar Novo"] && trail.contains("procurei “a engrenagem” na imagem, também de perto -> não achei"), "{trail}");
     assert!(trail.contains("procurei “a régua” na imagem -> não achei"), "{trail}");
     assert_eq!(mind.shown.into_inner().len(), 8);
+}
+
+/// The picture of the same screen has nothing new the third time.
+#[test]
+fn the_same_picture_is_not_asked_for_without_end() {
+    let mind = Writer::new(&["ver", "ver", "ver", "desisto cansei"], ["não"; 4]);
+    let (done, trail, _) = draws(&mind, true);
+    assert!(done.is_empty() && trail.matches("quis ver a imagem de novo -> a tela é a mesma e você já viu a imagem dela: decida").count() == 1, "{trail}");
+    // On another screen it counts from the beginning.
+    let mind = Writer::new(&["ver", "ver", "clicar \"Novo\"", "ver", "ver", "desisto cansei"], ["não"; 4]);
+    let (done, trail, _) = draws(&mind, true);
+    assert!(done == ["clicar Novo"] && !trail.contains("quis ver a imagem de novo"), "{trail}");
 }
 
 /// A stroke is held along the picture, with the same question over what matters.

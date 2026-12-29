@@ -3,6 +3,7 @@
 use boxbox_agente::clock::{self, Moment, Remind};
 use boxbox_agente::done::{self, Case, Proof, YesNo};
 use boxbox_agente::form::{self, Form};
+use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
@@ -299,6 +300,8 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "quem olha sabe" => Some(native::held(s(0))),
         "faz se não estiver" => checks::then(s(0)),
         "falta fazer" => checks::owed(s(0), s(1), s(2)),
+        "mudou na tela" => Some(news::news(window(s(0)).as_ref(), &screen(1))),
+        "cresceu ao salvar" => yes(done::came(s(0), s(1), s(2))),
         "o último passo mudou" => native::since(window(s(0)).as_ref(), window(s(1)).as_ref()),
         "quem olha mira" => Some(native::aims(s(0), &s(1).split(';').map(str::to_owned).collect::<Vec<_>>()).join("/")),
         "pedido em inglês" => native::fair(s(0), s(1), s(2)),
