@@ -1334,3 +1334,9 @@ não	cresceu ao salvar	Pizza grande	clicar 5 "Salvar"	1 item Pizza grande
 não	cresceu ao salvar	Pizza grandeza	clicar 5 "Salvar"	1 item Pizza grande
 não	cresceu ao salvar	Pizza grande, sem milho	clicar 5 "Salvar" -> falhou: não está na tela	1 item Pizza grande
 não	cresceu ao salvar	Pizza grande, sem milho	clicar 5 "Salvar"	
+# oferecer o que a pessoa já mandou fazer não é terminar
+sim	oferece o pedido	vê se o portão tá fechado, se não tiver fecha	O portão está aberto. Se quiser que eu feche, é só falar.
+sim	oferece o pedido	apaga a luz da sala	A luz está acesa. Quer que eu apague?
+não	oferece o pedido	o portão tá fechado?	Está aberto. Quer que eu feche?
+não	oferece o pedido	fecha o portão	Fechei o portão. Posso trancar a porta também.
+não	oferece o pedido	fecha o portão	Fechei.

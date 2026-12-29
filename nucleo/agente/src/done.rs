@@ -1,10 +1,10 @@
 //! "Done" needs a proof on the screen: the order in which `Wits.Done` and `Wits.Settle` of src/Wits.cs go over the checks. The
 //! AI is asked by whoever calls, and only when the program could not tell by itself.
-use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, owed, pending, settled, shut, sure, swapped, took, unmarked, unmoved, unpicked, untaken, value, waiting, wider};
+use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, owed, pending, settled, shut, sure, swapped, then, took, unmarked, unmoved, unpicked, untaken, value, waiting, wider};
 use crate::hope;
 use crate::proofs::{became, buttons, echo, gone, grown, hollow, idle, named, opened, real, shown, turned, unturned};
 use crate::rx::{escape, group, rx, Rx};
-use boxbox_guarda::text::{plain, short, units};
+use boxbox_guarda::text::{plain, short, units, words};
 
 /// What the AI answers when it is asked whether the request is done.
 #[derive(Debug, Clone, Default)]
@@ -231,6 +231,18 @@ pub fn came(name: &str, past: &str, start: &str) -> bool {
     let olds: Vec<String> = rows.iter().map(|m| plain(group(m, 1)).trim().to_owned()).collect();
     let grew = |old: &String| units(old) > 2 && name.strip_prefix(old.as_str()).and_then(|r| r.chars().next()).is_some_and(|c| !c.is_alphanumeric());
     !olds.contains(&name) && olds.iter().any(grew)
+}
+
+/// "It is unlocked. If you want me to lock it, just say so", to who already said "if it is not locked, lock it": it offers what
+/// was asked. The verb is of the request, so an offer of something else is only good manners. `Wits.Offers`.
+pub fn offers(request: &str, says: &str) -> bool {
+    let offer = rx!(r"\b(?:(?:se )?(?:voce )?(?:quiser|quer|prefere|preferir) que eu|posso|want me to|would you like me to|if you want,? i can|i can)\s+(?:(?:ja|a|o|as|os|it|also|tambem)\s+)*([a-z]{4,})");
+    let says = plain(says);
+    let Some(m) = offer.caps(&says) else { return false };
+    let ask = then(request).map_or_else(|| if asks(request) { Vec::new() } else { words(request) }, |v| vec![v]);
+    let to = group(&m, 1);
+    let stem = &to[..if to.len() < 6 { to.len() - 1 } else { (to.len() - 3).max(4) }];
+    ask.iter().any(|w| units(w) > 3 && w.starts_with(stem))
 }
 
 /// What the AI answers to a question of yes or no: the line of the screen that decides it, and "sim", "não" or "falta".

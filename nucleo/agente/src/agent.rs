@@ -5,7 +5,7 @@
 //! What stays only in the C# for now: research on the internet, drawings and choosing an account by its picture.
 use crate::checks::{about, agrees, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, pending, reached, seeks, settings, single, stepped, switched, toward, undone, whole, widens};
 use crate::clock::Moment;
-use crate::done::{settle, Case, Judged};
+use crate::done::{offers, settle, Case, Judged};
 use crate::form::Form;
 use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost, Rules, Screen};
 use crate::hope;
@@ -1678,6 +1678,9 @@ impl<'a> Agent<'a> {
         if seeks(&request) && !t.sought && (listing(&self.look.sight.address) || text.is_empty()) {
             t.sought = true;
             return Ok(self.wait(t, "quis terminar na lista de resultados -> a lista é só o caminho: abra o resultado que melhor atende, veja se é isso mesmo e termine contando em uma ou duas frases o que achou"));
+        }
+        if offers(&request, &text) && t.doubts.insert("oferta".to_owned()) {
+            return Ok(self.wait(t, "quis terminar oferecendo fazer o que já foi pedido -> a pessoa já mandou: faça agora"));
         }
         if let Some((choice, _)) = t.choice.clone().filter(|(_, at)| *at == mark(&page.seen)) {
             t.chosen += 1;
