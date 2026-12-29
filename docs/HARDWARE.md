@@ -10,8 +10,8 @@ Resposta curta: dá para chegar perto, por módulos. "Sem limitações" não exi
 | Segurar a temperatura da CPU | ThrottleStop | No G5 MF, em teste | Limite de clock do Windows, que não precisa de driver |
 | Voltagem da CPU | ThrottleStop | Não | Precisa de driver de sistema. Em muitos modelos a BIOS bloqueia |
 | Clock e undervolt da placa NVIDIA | Afterburner | Pronto, em teste | Biblioteca oficial da NVIDIA |
-| Placa AMD | Afterburner, Adrenalin | Leitura pelo driver e pelo Windows, sem teste numa placa real | ADLX, da AMD, para ajuste |
-| Placa Intel | Afterburner, Intel | Leitura pelo driver e pelo Windows, conferida só em vídeo integrado | IGCL, da Intel, para ajuste |
+| Placa AMD | Afterburner, Adrenalin | Leitura, ajuste e opções de imagem, sem teste numa placa real | ADL e ADLX, da AMD |
+| Placa Intel | Afterburner, Intel | Leitura conferida só em vídeo integrado. Ajuste e opções de imagem sem teste numa placa real | IGCL, da Intel |
 | Dizer o que vale ajustar | Nenhum | Pronto. Só aconselha, nunca aplica | O que foi medido no próprio computador |
 | FPS e tempo de quadro | Afterburner com RTSS | Em teste, com monitores personalizáveis numa janela por cima | Eventos do Windows |
 | Ventoinhas, energia e bateria | Programa do fabricante | Só G5 MF | Um módulo por família |
@@ -69,5 +69,5 @@ O que já é útil hoje é comparar com o normal da própria máquina: placa mai
 1. Instalar e conferir tudo no G5 MF.
 2. Conferir a leitura do Windows em placas AMD e Intel de verdade.
 3. Módulo ASUS ou Lenovo, conforme quem aparecer para testar.
-4. Ajuste em placas AMD e Intel.
+4. Conferir o ajuste e as opções de imagem em placas AMD e Intel de verdade.
 5. Driver opcional para temperatura em qualquer PC, se o risco com anti-cheat se resolver.

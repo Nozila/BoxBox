@@ -104,7 +104,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
 - **Driver com motivo.** Lê as notas da NVIDIA, cruza com os seus jogos e quedas, e diz se vale trocar. Quem instala é você. Do fabricante do computador, abre a página oficial e compara a lista de drivers e BIOS que você copiar de lá.
 - **Ajuste da placa com prova.** Põe lado a lado as partidas no original e com o ajuste: FPS, calor, energia e clock. Só conclui com 3 de cada lado.
-- **Placas AMD e Intel.** Ajustes pelo driver de cada marca, com os limites que ele informa. Ainda não foram testados em uma placa de verdade.
+- **Placas AMD e Intel.** Energia, clock, voltagem, ventoinhas e as opções de imagem e resposta do driver, por jogo, com os limites que ele informa. Ainda não foram testados em uma placa de verdade.
 - **O que abre com o Windows.** A lista completa em Diagnóstico, para ligar e desligar por ali.
 - **Teste do processador.** Um minuto de carga máxima, sem jogo aberto, para ver quanto clock a refrigeração aguenta.
 - **Menu rápido.** Com o botão direito no ícone perto do relógio, você troca energia, ventoinhas e overlay. Cada opção diz em uma linha o que faz.
