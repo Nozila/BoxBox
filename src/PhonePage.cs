@@ -28,7 +28,7 @@ namespace BoxBox
         CheckBox PhoneSwitch(string name, Func<bool> now, Action<Phones, bool> set) { CheckBox c = new CheckBox(); AutomationProperties.SetName(c, name); assistShow.Add(delegate { c.IsChecked = now(); }); c.Click += delegate { bool v = c.IsChecked == true; PhoneSet(delegate(Phones x) { set(x, v); }); }; return c; }
         void PhoneSet(Action<Phones> change) { phoneNote = null; if (example) change(Phones_); else { if (!Phones.Box.Edit(change)) phoneNote = Lang.T("Não consegui gravar. Tente de novo."); link.Command = 6; } ShowAssist(); }
         /// Called a few times a second: draws again only when the program near the clock changed something, like the arrival of the first message.
-        void PhoneBeat() { if (page != "settings" || part != "links") return; DateTime t = Phones.Box.Stamp; bool old = phoneOpen != null && Phones_.All.Exists(delegate(Phone p) { return p.Code != null && !p.Paired && !p.Waits(DateTime.Now); }); if (t == phoneSeen && !old) return; phoneSeen = t; ShowAssist(); }
+        void PhoneBeat() { if (page != "settings" || part != "links") return; LinksBeat(); DateTime t = Phones.Box.Stamp; bool old = phoneOpen != null && Phones_.All.Exists(delegate(Phone p) { return p.Code != null && !p.Paired && !p.Waits(DateTime.Now); }); if (t == phoneSeen && !old) return; phoneSeen = t; ShowAssist(); }
 
         void PhoneRows(StackPanel to)
         {
