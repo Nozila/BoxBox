@@ -956,3 +956,63 @@ nada	atrás de mais	duplica esse convite	Convite|botão:Mais (não dá)|botão:V
 nada	atrás de mais	traduz essa carta	Carta|botão:Mais barato|botão:Menu do dia
 More options	atrás de mais	archive this recipe	Recipe|botão:Reply|botão:Share|link:More options
 Mais	atrás de mais	põe som no jogo	Jogo|botão:Som|botão:Mais
+# quanto ainda resta: o total menos o que já foi usado
+25 aulas: pacote 40, aulas usadas 15	quanto resta	quantas aulas ainda tenho?	Janela: x.exe - Plano\n1 texto Pacote: 40 aulas\n2 texto Aulas usadas: 15 aulas
+nada	quanto resta	quantas aulas tem o pacote?	Janela: x.exe - Plano\n1 texto Pacote: 40 aulas\n2 texto Aulas usadas: 15 aulas
+nada	quanto resta	quantas aulas ainda tenho?	Janela: x.exe - Plano\n1 texto Pacote: 40 aulas\n2 texto Aulas usadas: 15 aulas\n3 texto Restam: 25 aulas
+nada	quanto resta	quantas aulas ainda tenho?	Janela: x.exe - Plano\n1 texto Pacote: 40 aulas\n2 texto Aulas usadas: 15 aulas\n3 texto Limite: 50 aulas
+nada	quanto resta	quantas aulas ainda tenho?	Janela: x.exe - Plano\n1 texto Pacote: 40 aulas\n2 texto Aulas usadas: 15 aulas\n3 texto Horas gastas: 3 aulas
+25 aulas: pacote 40, aulas usadas 15	quanto resta	quantas aulas ainda tenho?	Janela: x.exe - Plano\n1 texto Pacote: 40 aulas\n2 texto Aulas usadas: 15 aulas\n3 texto Vence: 10/03\n4 texto Turma: 7
+nada	quanto resta	quanto resta da franquia?	Janela: x.exe - Internet\n1 item Franquia: 50 GB\n2 item Usados: 900 MB
+32: total 32, usados 0	quanto resta	how many are left?	Janela: x.exe - Cupons\n1 item Total: 32\n2 item Usados: 0
+nada	quanto resta	quantos ainda tenho?	Janela: x.exe - Cupons\n1 item Total: 3\n2 item Usados: 5
+# o mesmo rótulo, agora com o valor que foi pedido: pedido, passos, primeira tela, tela
+Posição do teclado: Direita	mudou o valor	o teclado tá embaixo, põe na direita	clicar 1 "Posição do teclado: Embaixo"	Janela: x.exe - Ajustes	Janela: x.exe - Teclado\n1 botão Posição do teclado: Direita\n2 botão Voltar
+nada	mudou o valor	o teclado tá embaixo, põe na direita		Janela: x.exe - Ajustes	Janela: x.exe - Teclado\n1 botão Posição do teclado: Direita\n2 botão Voltar
+nada	mudou o valor	o teclado tá embaixo, põe na direita	clicar 1 "Posição do teclado: Embaixo" -> falhou: sumiu	Janela: x.exe - Ajustes	Janela: x.exe - Teclado\n1 botão Posição do teclado: Direita\n2 botão Voltar
+Sua mesa: 9, varanda	mudou o valor	troca minha mesa pra varanda		Janela: x\n1 texto Sua mesa: 4, salão	Janela: x\n1 texto Sua mesa: 9, varanda
+nada	mudou o valor	troca minha mesa pra varanda		Janela: x\n1 texto Sua mesa: 4, salão	Janela: x\n1 texto Sua mesa: 7, bar
+nada	mudou o valor	troca minha mesa pra varanda		Janela: x\n1 texto Sua mesa: 4, salão	Janela: x\n1 texto Seu lugar: 9, varanda
+nada	mudou o valor	troca minha mesa pra varanda e avisa o Leo		Janela: x\n1 texto Sua mesa: 4, salão	Janela: x\n1 texto Sua mesa: 9, varanda
+nada	mudou o valor	tira minha mesa da varanda		Janela: x\n1 texto Sua mesa: 4, salão	Janela: x\n1 texto Sua mesa: 9, varanda
+Tema = Escuro	mudou o valor	coloca o tema escuro		Janela: x\n1 item Tema = Claro	Janela: x\n1 item Tema = Escuro
+# duas ou mais coisas da prova são botões que ninguém apertou: prova, passos, tela
+sim	prova são botões	Só leitura; Copiar; Baixar	clicar 1 "nota.pdf"	Janela: x\n1 texto Só leitura\n2 botão Copiar\n3 botão Baixar
+não	prova são botões	Só leitura; Copiar; Baixar	clicar 2 "Copiar"	Janela: x\n1 texto Só leitura\n2 botão Copiar\n3 botão Baixar
+sim	prova são botões	2 botão Copiar; 3 botão Baixar.		Janela: x\n1 texto Só leitura\n2 botão Copiar\n3 botão Baixar
+não	prova são botões	Baixado; Copiar		Janela: x\n1 texto Baixado\n2 botão Copiar
+não	prova são botões			Janela: x\n1 texto Só leitura\n2 botão Copiar\n3 botão Baixar
+# uma resposta que não responde
+sim	resposta vazia	nada.
+sim	resposta vazia	Nenhuma
+sim	resposta vazia	 Pronto! 
+sim	resposta vazia	N/A
+sim	resposta vazia	none
+não	resposta vazia	nada foi cobrado
+não	resposta vazia	nenhum pedido
+não	resposta vazia	
+# no campo vai o que o pedido diz depois dos dois pontos: pedido, o que a IA quis escrever
+Dia de sol	texto do campo	põe um título: Dia de sol	digitar Dia de sol no campo Título
+Dia de sol	texto do campo	põe um título: Dia de sol	Dia de sol
+Escrever depois	texto do campo	põe um título: Dia de sol	Escrever depois
+Dia de sol	texto do campo	põe um título: “Dia de sol”	Escreva dia de sol
+escrever dia de sol	texto do campo	põe um título de sol	escrever dia de sol
+escrever carta e enviar	texto do campo	põe um título: escrever carta	escrever carta e enviar
+digitar 10:30 no campo	texto do campo	muda a hora: 10:30	digitar 10:30 no campo
+# a linha da hora que foi pedida, quando a resposta fala de outra: pedido, resposta, tela
+20:00, lotada	da hora pedida	tem lugar na barca das 8 da noite?	Sim, às 17:30 tem 8 lugares	Janela: x.exe - Barcas\n1 item 17:30, 8 lugares\n2 item 20:00, lotada
+nada	da hora pedida	tem lugar na barca das 8 da noite?	A das 20:00 está lotada	Janela: x.exe - Barcas\n1 item 17:30, 8 lugares\n2 item 20:00, lotada
+nada	da hora pedida	tem lugar na barca das 8 da noite?	Sim, tem lugar	Janela: x.exe - Barcas\n1 item 17:30, 8 lugares\n2 item 20:00, lotada
+nada	da hora pedida	tem lugar na barca?	Sim, às 17:30	Janela: x.exe - Barcas\n1 item 17:30, 8 lugares\n2 item 20:00, lotada
+nada	da hora pedida	tem lugar na barca das 8 da noite?	Sim, às 17:30 tem 8 lugares	Janela: x.exe - Barcas\n1 item 17:30, 8 lugares\n2 item 20:00, lotada\n3 item 20:00, 2 lugares
+nada	da hora pedida	tem lugar na barca das 9 da noite?	Sim, às 17:30 tem 8 lugares	Janela: x.exe - Barcas\n1 item 17:30, 8 lugares\n2 item 20:00, lotada
+# o sim vai com a linha que o prova: pedido, resposta, linha, tela
+Sim, precisa levar: Entrada só com documento.	sim com a linha	precisa levar documento pra entrar?	Sim, precisa levar.	Entrada só com documento	Janela: x.exe - Clube\n1 texto Entrada só com documento
+Sim, precisa: entrada só com documento.	sim com a linha	precisa levar documento pra entrar?	Sim, precisa	1 texto entrada só com documento.	Janela: x.exe - Clube\n1 texto Entrada só com documento
+nada	sim com a linha	precisa levar documento pra entrar?	Sim, precisa.	Entrada livre	Janela: x.exe - Clube\n1 texto Entrada só com documento
+nada	sim com a linha	precisa levar documento pra entrar?	Não precisa.	Entrada só com documento	Janela: x.exe - Clube\n1 texto Entrada só com documento
+nada	sim com a linha	precisa levar documento pra entrar?	Sim, precisa.	Entrada sem documento, só com convite	Janela: x.exe - Clube\n1 texto Entrada sem documento, só com convite
+nada	sim com a linha	tem estacionamento?	Sim.	Entrada só com documento	Janela: x.exe - Clube\n1 texto Entrada só com documento
+# terminou, com as duas de cima dentro dela
+sim: Sua mesa: 9, varanda	terminou	troca minha mesa pra varanda	clicar 2 "Trocar"	Janela: x\n1 texto Sua mesa: 9, varanda		Janela: x\n1 texto Sua mesa: 4, salão		erro			
+não: a prova são botões que ninguém apertou, e não o resultado	terminou	baixa a nota	clicar 1 "nota.pdf"	Janela: x\n1 texto Só leitura\n2 botão Copiar\n3 botão Baixar			Copiar; Baixar	baixada	sim	sim	nada

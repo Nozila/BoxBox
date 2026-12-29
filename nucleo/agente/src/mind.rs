@@ -5,7 +5,7 @@ use crate::clock::Moment;
 use crate::done::{settle, Proof, YesNo};
 use crate::json::{quoted, Json};
 use crate::prompts::{DOOR, LEADS, PROOF, TOLD, WORDS, YES_NO};
-use crate::proofs::{astray, tidy};
+use crate::proofs::{astray, backed, elsewhen, tidy};
 use crate::runner::{top, weighed};
 use crate::rx::{group, rx};
 use boxbox_guarda::guard::Sight;
@@ -99,7 +99,13 @@ pub(crate) fn told(mind: &dyn Mind, request: &str, screen: &str, now: Moment, mo
     let user = format!("Pedido: {}\n\nTela:\n{screen}", short(request, 600));
     let r = ask(mind, TOLD, &user, "quer:string:60,linha:string:140,achou:boolean,resposta:string:200")?;
     let (says, line) = (tidy(&r.text("resposta")), r.text("linha"));
-    if r.flag("achou") != Some(true) || astray(request, &says, &line, screen) {
+    if r.flag("achou") != Some(true) {
+        return None;
+    }
+    if let Some(at) = elsewhen(request, &says, screen).or_else(|| backed(request, &says, &line, screen)) {
+        return Some(at);
+    }
+    if astray(request, &says, &line, screen) {
         return None;
     }
     if let Some(top) = top(request, &says, screen, now, month_first) {

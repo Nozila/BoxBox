@@ -2,7 +2,7 @@
 //! the screen does not support, and what is a list.
 use crate::checks::{absent, freshest, listing, seeks, whole};
 use crate::clock::Moment;
-use crate::ranks::ranked;
+use crate::ranks::{left, ranked};
 use crate::rx::{escape, group, rx, Rx};
 use crate::sight::{find, get, windows};
 use crate::steps::Line;
@@ -270,7 +270,7 @@ pub fn newest(says: &str, screen: &str, now: Moment, month_first: bool) -> Optio
 /// Which is the biggest is arithmetic, not reading: when the answer is one line of a list and at least two lines show the same
 /// measure (%, GB, MB), the program compares them. None when that does not apply.
 pub fn top(request: &str, says: &str, screen: &str, now: Moment, month_first: bool) -> Option<String> {
-    if let Some(rank) = absent(request, screen).or_else(|| ranked(request, says, screen)) {
+    if let Some(rank) = absent(request, screen).or_else(|| left(request, screen)).or_else(|| ranked(request, says, screen)) {
         return Some(rank);
     }
     let ask = plain(request);

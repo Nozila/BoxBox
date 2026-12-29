@@ -256,6 +256,13 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let q = Question { step: &step, at, window: Some(&w), request: "arruma isso", last_box: "", never: &[], buys: false };
             Some(format!("{:?}", judge(&q).verdict))
         }
+        "quanto resta" => ranks::left(s(0), s(1)),
+        "mudou o valor" => proofs::became(s(0), s(1), s(2), s(3)),
+        "prova são botões" => yes(proofs::buttons(s(0), s(1), s(2))),
+        "resposta vazia" => yes(proofs::hollow(s(0))),
+        "texto do campo" => Some(proofs::payload(s(0), s(1))),
+        "da hora pedida" => proofs::elsewhen(s(0), s(1), s(2)),
+        "sim com a linha" => proofs::backed(s(0), s(1), s(2), s(3)),
         "ganha da lista" => ranks::ranked(s(0), s(1), s(2)),
         "sumiu" => proofs::gone(s(0), s(1), start(s(2)), s(3)),
         "virou" => proofs::turned(s(0), s(1), start(s(2)), s(3)),

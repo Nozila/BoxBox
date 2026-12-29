@@ -2,7 +2,7 @@
 //! AI is asked by whoever calls, and only when the program could not tell by itself.
 use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, pending, settled, shut, sure, swapped, took, unmarked, unmoved, untaken, value, waiting, wider};
 use crate::hope;
-use crate::proofs::{echo, gone, idle, named, opened, real, turned, unturned};
+use crate::proofs::{became, buttons, echo, gone, idle, named, opened, real, turned, unturned};
 use crate::rx::{escape, group, rx, Rx};
 use boxbox_guarda::text::{plain, short, units};
 
@@ -63,6 +63,9 @@ impl Case<'_> {
         if !done {
             return not_yet(state);
         }
+        if !asked(self.request) && !asks(self.request) && buttons(&p.proof, self.past, self.screen) {
+            return not_yet("a prova são botões que ninguém apertou, e não o resultado");
+        }
         if !rx!(r"[\p{L}\p{Nd}]").hit(&p.proof) {
             return judged(None, "falta ver o resultado na tela");
         }
@@ -81,7 +84,8 @@ impl Case<'_> {
         if let Some(held) = pending(request, past, screen).or_else(|| unmarked(request, screen)) {
             return Some(not_yet(format!("falta clicar em {held}")));
         }
-        settled(request, start.unwrap_or(""), screen).map(|now| judged(Some(true), now))
+        let start = start.unwrap_or("");
+        settled(request, start, screen).or_else(|| became(request, past, start, screen)).map(|now| judged(Some(true), now))
     }
 
     /// The AI says that it is done and shows a line for it.

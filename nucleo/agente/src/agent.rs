@@ -18,6 +18,7 @@ use crate::apps::named;
 use crate::places::{altered, elsewhere, kept, unkept, unsaved, untried, Place};
 use crate::preview;
 use crate::prompts::{here, FORM, LINES, PLAN, STRAIGHT};
+use crate::proofs::{hollow, payload};
 use crate::routine::{self, Routine};
 use crate::runner::{accounts, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
 use crate::rx::rx;
@@ -1384,7 +1385,10 @@ impl<'a> Agent<'a> {
             self.told.push("ponto -> não fiz: ponto só vale quando você recebe a imagem. Use ver".to_owned());
             return Ok(Next::Leave);
         }
-        let Some(s) = Line::parse(raw) else { return Ok(Next::Skip) };
+        let Some(mut s) = Line::parse(raw) else { return Ok(Next::Skip) };
+        if s.verb == "escrever" {
+            s.text = s.text.map(|t| payload(&self.request, &t));
+        }
         match s.verb.as_str() {
             "pronto" => return self.ready(mind, t, page, s, a),
             "desisto" => {
@@ -1424,7 +1428,7 @@ impl<'a> Agent<'a> {
     /// It says that it is done.
     fn ready(&mut self, mind: &dyn Mind, t: &mut Thinking, page: &Page, s: Line, a: &mut Answered) -> Result<Next, Halt> {
         let (request, asking) = (self.request.clone(), asks(&self.request));
-        let mut text = s.text.unwrap_or_default();
+        let mut text = s.text.filter(|t| !asking || !hollow(t)).unwrap_or_default();
         // Which one is the last, and yes or no, are not left to the way it was said.
         if t.small && asking && !text.is_empty() {
             let whole = all(&page.seen);

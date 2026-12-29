@@ -1,10 +1,11 @@
 //! Whether what is shown really proves that the request was done: the part of src/Wits.cs that compares the first screen, what
 //! was done and the screen of now. Nothing here asks an AI. A screen is the text the AI reads, one thing on each line.
-use crate::checks::{against, asked, clicked, matched, pressed, single, whole};
+use crate::checks::{against, asked, clicked, closed, matched, pressed, single, whole};
 use crate::clock;
 use crate::rx::{escape, group, rx, Rx};
 use crate::talk::{self, prefix};
 use boxbox_guarda::text::{plain, units, words};
+use std::collections::HashMap;
 
 /// The name of a line of the screen, without its number, its kind and its marks.
 fn body(line: &str) -> String {
@@ -76,6 +77,100 @@ fn hour(request: &str) -> Option<Rx> {
     let late = if t.exact || h > 11 { String::new() } else { format!("|{}", h + 12) };
     let sharp = if m == 0 { "|h" } else { "" };
     Some(Rx::new(&format!(r"(?<![\d:])(?:0?{h}{late})(?:[:h]{m:02}{sharp})(?![\d:])")))
+}
+
+/// A line of the screen without its number and its kind.
+fn said(line: &str) -> String {
+    rx!(r"^\d+ \S+ ").swap(line.trim(), "")
+}
+
+/// "Tem lugar na sessão das 9 da noite?", answered with the one of 19:00: the line of the hour that was asked is the answer.
+/// None when it spoke of the right hour, or when no line or more than one has it.
+pub fn elsewhen(request: &str, says: &str, screen: &str) -> Option<String> {
+    let at = hour(request)?;
+    if at.hit(says) || !rx!(r"\d{1,2}[:h]\d{2}").hit(says) {
+        return None;
+    }
+    let mut lines = screen.split('\n').filter(|l| !l.starts_with("Janela: ")).map(said).filter(|l| at.hit(l));
+    let one = lines.next()?;
+    lines.next().is_none().then_some(one)
+}
+
+/// "Precisa ter alguém em casa?", "Sim, precisa", and the line it read says "só com assinatura de quem recebe": the yes only
+/// repeats the question, so the line goes with it, for the person to see why. None when the line is not on the screen or does
+/// not settle it.
+pub fn backed(request: &str, says: &str, line: &str, screen: &str) -> Option<String> {
+    let needs = rx!(r"\b(?:precis|necessari|obrigatori|need|must|required)");
+    if !closed(request) || hour(request).is_some() || !needs.hit(&plain(request)) {
+        return None;
+    }
+    let line = said(line);
+    let line = line.trim_end_matches('.');
+    let end = line.to_lowercase();
+    let has = |l: &str| !l.starts_with("Janela: ") && l.trim_end().trim_end_matches('.').to_lowercase().ends_with(&end);
+    if units(line) < 8 || !screen.split('\n').any(has) {
+        return None;
+    }
+    let tells = plain(line);
+    let settles = rx!(r"^\W*(?:sim|yes)\b").hit(&plain(says))
+        && rx!(r"\b(?:so (?:com|mediante|para)|somente|apenas com|obrigatori\w*|necessari\w*|exige|requer|only with|required|must)\b").hit(&tells)
+        && !rx!(r"\b(?:nao|sem|not|without)\b").hit(&tells);
+    settles.then(|| format!("{}: {line}.", says.trim().trim_end_matches('.')))
+}
+
+/// "Alinhamento: Centro" was pressed and now it says "Alinhamento: Esquerda", or "Seu lugar: 12B, meio" became "15A, janela":
+/// the same label, with a value that brings what was asked and that the old one did not have. What it says now, or None.
+pub fn became(request: &str, past: &str, start: &str, screen: &str) -> Option<String> {
+    let t = plain(request);
+    if against(request) || rx!(r"\b(?:e|depois|and|then|nao|not)\b").hit(&t) {
+        return None;
+    }
+    let empty = rx!(r"^(?:para|pela|pelo|esse|essa|este|esta|isso|mais|como|minha|minhas|meus|suas|seus|with|this|that|from|your)$");
+    // "mesa" and "tema" are names too.
+    let ask: Vec<String> = words(&t).into_iter().filter(|w| units(w) > 3 && !empty.hit(w)).collect();
+    let like = |a: &str, b: &str| a == b || units(a) > 4 && units(b) > 4 && prefix(a, 5) == prefix(b, 5);
+    let hits = |s: &str| -> Vec<String> { words(s).into_iter().filter(|w| ask.iter().any(|a| like(a, w))).collect() };
+    let row = rx!(r"^([^,:=\[\]]{2,40})(?:: | = )([^\[\]]{2,60}?)$");
+    let line = rx!(r"(?m)^\s*\d+ (?:item|botão|menu|lista|link|texto) (.+?)\s*$");
+    let split = |s: &str| row.caps(s).map(|m| (whole(group(&m, 1)), group(&m, 2).to_owned()));
+    // Of two lines with the same name, the last one is what counts; what was pressed only counts when it is not one of them.
+    let mut was: HashMap<String, String> = line.all(start).iter().filter_map(|m| split(group(m, 1))).collect();
+    for (name, old) in pressed(past).into_iter().filter_map(split) {
+        was.entry(name).or_insert(old);
+    }
+    line.all(screen).iter().map(|m| group(m, 1)).find_map(|l| {
+        let (name, now) = split(l)?;
+        let had = hits(was.get(&name)?);
+        // "tá no meio, põe na direita" names the old value too.
+        let new = !hits(&name).is_empty() && hits(&now).iter().any(|w| !had.iter().any(|h| like(h, w)));
+        new.then(|| l.to_owned())
+    })
+}
+
+/// Two or more of the things quoted as proof are buttons that are still there and that nobody pressed.
+pub fn buttons(proof: &str, past: &str, screen: &str) -> bool {
+    let waits = |x: &&str| {
+        let name = rx!(r"^(?:\d+ )?(?:botão )?").swap(x.trim(), "");
+        let name = name.trim_end_matches(['.', ' ']);
+        units(name) > 1 && Rx::new(&format!(r"(?m)^\s*\d+ botão {}\s*$", escape(name))).hit(screen) && !clicked(past, name)
+    };
+    rx!(r"\s*[;\n]\s*").split(proof).iter().filter(|x| waits(x)).count() > 1
+}
+
+/// "nada." is not an answer to a question: what was read on the screen is.
+pub fn hollow(says: &str) -> bool {
+    rx!(r"^(?:nada|nenhum[a]?|nothing|none|n/?a|pronto|feito|done)[.!]?$").hit(&whole(says))
+}
+
+/// "põe uma legenda: tarde no lago", and a small AI writes "digitar tarde no lago no campo Legenda": what goes in the field is
+/// what comes after the colon of the request.
+pub fn payload(request: &str, text: &str) -> String {
+    let after = rx!(r"^[^:]*\p{L}\s*:\s+([^:\r\n]{2,120}?)\s*$").caps(request);
+    let want = after.as_ref().map_or("", |m| group(m, 1).trim_matches([' ', '"', '“', '”']));
+    let (asked, wrote) = (plain(want), whole(text));
+    let order = rx!(r"^(?:digit|escrev|corrig|apag|substitu|coloc|preench|type|write|replace|clear|fix)\w*\b").hit(&wrote)
+        && !rx!(r"^(?:digit|escrev|corrig|apag|substitu|coloc|preench|type|write|replace|clear|fix)").hit(&asked);
+    if !want.is_empty() && order && plain(text).contains(&asked) { want.to_owned() } else { text.to_owned() }
 }
 
 /// A name that was typed in a form is now the name of what is on the screen: the form closed and the window took it. Gives
