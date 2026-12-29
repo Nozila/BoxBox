@@ -1157,7 +1157,10 @@ impl<'a> Agent<'a> {
         }
         let clicked = self.clicked();
         let text = match (shut, t.small) {
-            (true, _) => "Janela da frente: particular, sem leitura. Abra outra para trabalhar.".to_owned(),
+            (true, _) => {
+                let others = if seen.others.is_empty() { String::new() } else { format!("\nOutras janelas: {}", seen.others.join("; ")) };
+                format!("Janela da frente: particular, sem leitura. Abra outra para trabalhar.{others}")
+            }
             (_, true) => list(&seen, 4500) + &elsewhere(&t.places, &seen, &|n| clicked.contains(&whole(n))),
             _ => list(&seen, 9000),
         };

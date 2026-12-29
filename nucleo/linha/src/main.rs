@@ -1,25 +1,34 @@
-//! Box Box in the command line. `plano` says what would be done for a request, `tela` says what is on the screen. Neither of
-//! them clicks, writes or opens anything.
+//! Box Box in the command line. `faz` does a request and asks in the terminal before what matters, `plano` only says what would
+//! be done, and `tela` says what is on the screen. The last two never click, write or open anything.
 #![forbid(unsafe_code)]
-use boxbox_agente::agent::{Agent, Clock, End, Person};
-use boxbox_agente::clock::Moment;
+use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::mind::Mind;
+use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::sight::list;
+use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
+use boxbox_linha::home;
 use boxbox_linha::screen::Reader;
 use std::process::ExitCode;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
-const HELP: &str = "Box Box na linha de comando. Ele não clica, não escreve e não abre nada.
+const HELP: &str = "Box Box na linha de comando.
 
-  boxbox-linha plano <pedido>     diz o que faria para cumprir o pedido
-  boxbox-linha tela [segundos]    espera (5 segundos, se você não disser) e lê a janela da frente
+  boxbox-linha faz <pedido>              cumpre o pedido, perguntando aqui antes do que importa
+  boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
+  boxbox-linha plano <pedido>            o mesmo
+  boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
 
-O plano usa a IA que roda neste computador, em 127.0.0.1:
+Enquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.
+Terminais, senhas e bancos ele não lê e não usa.
+
+O que não é um caminho pronto usa a IA que roda neste computador, em 127.0.0.1:
   BOXBOX_MOTOR_PORTA     a porta dela
   BOXBOX_MOTOR_CHAVE     a chave, se ela pedir uma
   BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um";
+
+const NO_MIND: &str = "Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA.";
 
 /// The plan is worth something also without the screen: then it says so and goes on.
 struct OrBlank(Reader);
@@ -28,7 +37,7 @@ impl Screen for OrBlank {
     fn look(&mut self) -> Result<Look, Lost> {
         self.0.look().or_else(|e| {
             if let Lost::Broken(why) = e {
-                eprintln!("Sem ver a tela: {why}");
+                eprintln!("Sem ver a tela: {}", shown(&why));
             }
             Ok(Look::default())
         })
@@ -54,7 +63,7 @@ struct Nobody;
 
 impl Person for Nobody {
     fn shows(&mut self, what: &str) {
-        eprintln!("{what}...");
+        eprintln!("{}...", shown(what));
     }
 
     fn allows(&mut self, _question: &str) -> bool {
@@ -66,26 +75,52 @@ impl Person for Nobody {
     }
 }
 
-fn engine() -> Option<Engine> {
+fn no(why: &str) -> End {
+    End { says: why.to_owned(), ..End::default() }
+}
+
+fn engine(stop: &Stop) -> Option<Engine> {
     let says = |name: &str| std::env::var(name).unwrap_or_default();
     let port = says("BOXBOX_MOTOR_PORTA").trim().parse().ok()?;
-    Engine::new(port, says("BOXBOX_MOTOR_CHAVE").trim(), &says("BOXBOX_MOTOR_MODELO"))
+    Some(Engine::new(port, says("BOXBOX_MOTOR_CHAVE").trim(), &says("BOXBOX_MOTOR_MODELO"))?.until(stop))
 }
 
-/// The day by the clock of the world; the plan does not depend on the hour.
-fn today() -> Moment {
-    let s = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    Moment::since(i64::try_from(s).unwrap_or(0))
-}
-
-fn plan(request: &str) -> End {
-    let (mut screen, mut clock) = (OrBlank(Reader::new(request)), Clock::default());
-    let engine = engine();
+/// Does the request, or only says how it would be done.
+fn does(request: &str, only_plan: bool) -> End {
+    let stop = Stop::default();
+    let (engine, reader, mut clock) = (engine(&stop), Reader::new(request, &stop), Clock::default());
     let mind = engine.as_ref().map(|e| e as &dyn Mind);
+    let (apps, browser) = reader.installed();
+    let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: false, point: home::point() };
+    let plans = |text: &str, some: bool| reflex::plan(text, &home, some);
     if mind.is_none() {
-        return End { says: "Para montar o plano eu preciso da IA deste computador. Diga a porta dela em BOXBOX_MOTOR_PORTA. Não fiz nada.".to_owned(), ..End::default() };
+        eprintln!("{NO_MIND}");
     }
-    Agent::new(request, today(), &mut screen, mind, &mut Nobody, &mut clock).plan()
+    let (mut blank, mut acting, mut nobody, mut console);
+    let (screen, person): (&mut dyn Screen, &mut dyn Person) = if only_plan {
+        (blank, nobody) = (OrBlank(reader), Nobody);
+        (&mut blank, &mut nobody)
+    } else {
+        (acting, console) = (reader.acting(), Console::new(&stop));
+        (&mut acting, &mut console)
+    };
+    let mut agent = Agent::new(request, home::now(), screen, mind, person, &mut clock);
+    agent.stop = stop;
+    agent.month_first = home::month_first();
+    agent.plans = Some(&plans);
+    agent.apps = apps;
+    if only_plan {
+        return agent.plan();
+    }
+    let file = home::file();
+    agent.ways = file.as_deref().and_then(home::ways);
+    let end = agent.run();
+    if let (true, Some(file), Some(ways)) = (agent.learned, &file, &agent.ways) {
+        if let Err(e) = home::keep(file, ways) {
+            eprintln!("Não consegui guardar este caminho para a próxima vez: {e}");
+        }
+    }
+    end
 }
 
 fn screen(seconds: u64) -> End {
@@ -93,31 +128,36 @@ fn screen(seconds: u64) -> End {
         eprintln!("Ponha na frente a janela que eu devo ler. Leio em {seconds} s.");
         std::thread::sleep(Duration::from_secs(seconds));
     }
-    match Reader::new("").look() {
+    match Reader::new("", &Stop::default()).look() {
         Ok(Look { sight, .. }) => match sight.shut {
-            Some(why) => End { says: why, ..End::default() },
+            Some(why) => no(&why),
             None => End { good: true, says: list(&sight, 9000), open: None },
         },
-        Err(Lost::Broken(why)) => End { says: why, ..End::default() },
-        Err(_) => End { says: "Não consegui ler a tela.".to_owned(), ..End::default() },
+        Err(Lost::Broken(why)) => no(&why),
+        Err(_) => no("Não consegui ler a tela."),
     }
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let end = match args.split_first() {
-        Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => plan(&rest.join(" ")),
+        Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true),
+        Some((what, rest)) if what == "faz" => {
+            let words: Vec<&str> = rest.iter().map(String::as_str).filter(|w| *w != "--so-plano").collect();
+            let request = words.join(" ");
+            if request.trim().is_empty() || request.starts_with("--") { no(HELP) } else { does(&request, words.len() < rest.len()) }
+        }
         Some((what, rest)) if what == "tela" && rest.len() < 2 => match rest.first().map_or(Ok(5), |s| s.parse::<u64>()) {
             Ok(seconds) => screen(seconds.min(60)),
-            Err(_) => End { says: HELP.to_owned(), ..End::default() },
+            Err(_) => no(HELP),
         },
-        _ => End { says: HELP.to_owned(), ..End::default() },
+        _ => no(HELP),
     };
     if end.good {
-        println!("{}", end.says);
+        println!("{}", shown(&end.says));
         ExitCode::SUCCESS
     } else {
-        eprintln!("{}", end.says);
+        eprintln!("{}", shown(&end.says));
         ExitCode::FAILURE
     }
 }
