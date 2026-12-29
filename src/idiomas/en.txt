@@ -7740,3 +7740,10 @@ limite de temperatura	temperature limit
 Em Desempenho, Ajuste da placa: baixe a voltagem de 25 em 25 mV e jogue uma hora a cada passo. No primeiro erro, volte dois passos. Se o driver não oferecer isso aqui, o caminho é o AMD Software.	In Performance, Card settings: lower the voltage 25 mV at a time and play for an hour at each step. At the first error, go back two steps. If the driver does not offer it here, the way is AMD Software.
 Voltar o valor ao original no mesmo lugar.	Set the value back to the original in the same place.
 Em Desempenho, Ajuste da placa, suba	In Performance, Card settings, raise
+Limite da carga	Charge limit
+A placa-mãe decide	The motherboard decides
+O driver da NVIDIA não respondeu	The NVIDIA driver did not respond
+Sem ele não há temperatura, clock nem ajuste da placa. Nada foi mudado nela. Se continuar assim, reinicie o computador ou reinstale o driver.	Without it there is no temperature, clock or tuning of the card. Nothing was changed on it. If it stays like this, restart the computer or reinstall the driver.
+Lendo a placa de vídeo	Reading the graphics card
+Os sensores não responderam. Tento de novo sozinho.	The sensors did not respond. I will try again by myself.
+Lendo os sensores.	Reading the sensors.
