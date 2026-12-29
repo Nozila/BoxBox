@@ -9,15 +9,15 @@ using System.Web.Script.Serialization;
 namespace BoxBox
 {
     /// What one model did in one day. Tokens and cost are only what the service itself reported.
-    public sealed class Used { public string Day { get; set; } public string Maker { get; set; } public string Model { get; set; } public int Calls { get; set; } public int Fails { get; set; } public int Last { get; set; } /* the code of the last refusal, to know why */ public long In { get; set; } public long Out { get; set; } public long Ms { get; set; } public double Cost { get; set; } }
+    public sealed class Used { public string Day { get; set; } public string Maker { get; set; } public string Model { get; set; } public int Calls { get; set; } public int Fails { get; set; } public int Last { get; set; } /* the code of the last refusal, to know why */ public long In { get; set; } public long Out { get; set; } public long Ms { get; set; } public double Cost { get; set; } public int Blind { get; set; } /* answers of who did not say how many tokens */ public long Peak { get; set; } /* the most tokens in one minute */ }
 
     /// The running tab of the AI, and the most the user lets it do in a day. Written by the window, the voice and the
     /// program near the clock. What was asked is never kept here, only how much.
     public sealed class Bill
     {
         public const string Name = "consumo.json", Rules = "regras"; const int Keep = 90;
-        public List<Used> List { get; set; } public int Most { get; set; } // Most: calls a day to services of the internet, 0 for no limit
-        public Bill() { Repair(); } void Repair() { if (List == null) List = new List<Used>(); List.RemoveAll(delegate(Used u) { return u == null || u.Day == null || u.Maker == null; }); if (Most < 0) Most = 0; }
+        public List<Used> List { get; set; } public List<Rest> Rests { get; set; } public List<Tick> Ticks { get; set; } public List<Quota> Told { get; set; } public int Most { get; set; } // Most: calls a day to services of the internet, 0 for no limit
+        public Bill() { Repair(); } void Repair() { if (List == null) List = new List<Used>(); List.RemoveAll(delegate(Used u) { return u == null || u.Day == null || u.Maker == null; }); if (Rests == null) Rests = new List<Rest>(); Rests.RemoveAll(delegate(Rest r) { return r == null || r.Key == null; }); if (Ticks == null) Ticks = new List<Tick>(); if (Told == null) Told = new List<Quota>(); Told.RemoveAll(delegate(Quota q) { return q == null || q.Kind == null; }); if (Most < 0) Most = 0; }
         static string folder; static Bill now; static DateTime stamp; static readonly object gate = new object(); internal static Func<DateTime> Clock = delegate { return DateTime.Now; };
         public static void Look(string where) { lock (gate) { folder = where; now = null; } }
         static string Key(DateTime d) { return d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); }
@@ -31,11 +31,11 @@ namespace BoxBox
         {
             string at; lock (gate) at = folder; if (at == null || !Directory.Exists(at)) return false; using (Mutex m = new Mutex(false, "BoxBox.Bill"))
             {
-                bool mine = false; try { try { mine = m.WaitOne(1500); } catch (AbandonedMutexException) { mine = true; } if (!mine) return false; string f = Path.Combine(at, Name); Bill b = Read(f); change(b); b.Repair(); string old = Key(Clock().AddDays(-Keep)); b.List.RemoveAll(delegate(Used u) { return string.CompareOrdinal(u.Day, old) < 0; }); bool ok = Store.Write(f, new JavaScriptSerializer().Serialize(b)); lock (gate) now = null; return ok; }
+                bool mine = false; try { try { mine = m.WaitOne(1500); } catch (AbandonedMutexException) { mine = true; } if (!mine) return false; string f = Path.Combine(at, Name); Bill b = Read(f); change(b); b.Repair(); string old = Key(Clock().AddDays(-Keep)); b.List.RemoveAll(delegate(Used u) { return string.CompareOrdinal(u.Day, old) < 0; }); DateTime now_ = Clock(); b.Ticks.RemoveAll(delegate(Tick t) { return t == null || Math.Abs((now_ - Store.Time(t.At)).TotalSeconds) >= 60; }); b.Rests.RemoveAll(delegate(Rest r) { return (now_ - Store.Time(r.Until)).TotalHours > 24; }); b.Told.RemoveAll(delegate(Quota q) { return (now_ - Store.Time(q.At)).TotalHours > 48; }); bool ok = Store.Write(f, new JavaScriptSerializer().Serialize(b)); lock (gate) now = null; return ok; }
                 catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } finally { if (mine) m.ReleaseMutex(); }
             }
         }
-        static void Put(string maker, string model, Action<Used> add) { string day = Key(Clock()); Edit(delegate(Bill b) { Used u = b.List.Find(delegate(Used x) { return x.Day == day && x.Maker == maker && x.Model == model; }); if (u == null) { u = new Used { Day = day, Maker = maker, Model = model }; b.List.Add(u); } add(u); }); }
+        static void Put(string maker, string model, Action<Bill, Used> add) { string day = Key(Clock()); List<Quota> heard = Quota.Heard; Quota.Heard = null; Edit(delegate(Bill b) { if (heard != null) foreach (Quota q in heard) { Quota n = q; n.Maker = maker; n.Model = model; b.Told.RemoveAll(delegate(Quota x) { return x.Maker == maker && x.Model == model && x.Kind == n.Kind && x.Per == n.Per; }); b.Told.Add(n); } Used u = b.List.Find(delegate(Used x) { return x.Day == day && x.Maker == maker && x.Model == model; }); if (u == null) { u = new Used { Day = day, Maker = maker, Model = model }; b.List.Add(u); } add(b, u); }); }
 
         // ---- told by the calls
         /// Before anything leaves the computer. Models of this computer are never held back.
@@ -44,15 +44,21 @@ namespace BoxBox
         internal static void Add(string maker, string model, object usage, long ms)
         {
             long i = Whole(usage, "total_input_tokens") + Whole(usage, "total_tool_use_tokens") + Whole(usage, "prompt_tokens"), o = Whole(usage, "total_output_tokens") + Whole(usage, "total_thought_tokens") + Whole(usage, "completion_tokens"); double cost = 0; object c = Ai.Get(usage, "cost"); if (maker == "openrouter" && c != null) try { cost = Math.Max(0, Convert.ToDouble(c, CultureInfo.InvariantCulture)); } catch (FormatException) { } catch (InvalidCastException) { }
-            Put(maker, model, delegate(Used u) { u.Calls++; u.In += i; u.Out += o; u.Ms += ms; u.Cost += cost; });
+            string at = Store.Stamp(Clock()); Put(maker, model, delegate(Bill b, Used u) { if (i + o > 0) b.Ticks.Add(new Tick { At = at, Maker = maker, Model = model, Tokens = i + o }); long minute = b.Minute(maker, model); u.Calls++; u.In += i; u.Out += o; u.Ms += ms; u.Cost += cost; if (i + o == 0) u.Blind++; u.Peak = Math.Max(u.Peak, minute); });
         }
         static long Whole(object usage, string name) { object v = Ai.Get(usage, name); try { return v == null ? 0 : Math.Max(0, Convert.ToInt64(v, CultureInfo.InvariantCulture)); } catch (FormatException) { return 0; } catch (InvalidCastException) { return 0; } catch (OverflowException) { return 0; } }
-        internal static void Fail(string maker, string model, int code) { Put(maker, model, delegate(Used u) { u.Fails++; u.Last = code; }); }
+        internal static void Fail(string maker, string model, int code) { Put(maker, model, delegate(Bill b, Used u) { u.Fails++; u.Last = code; }); }
         /// An answer that came from the fixed rules, without asking any AI.
-        internal static void Free() { Put(Rules, null, delegate(Used u) { u.Calls++; }); }
+        internal static void Free() { Put(Rules, null, delegate(Bill b, Used u) { u.Calls++; }); }
 
         // ---- told to the user
-        public Used Sum(Predicate<Used> which) { Used s = new Used(); foreach (Used u in List) if (which(u)) { s.Calls += u.Calls; s.Fails += u.Fails; s.In += u.In; s.Out += u.Out; s.Ms += u.Ms; s.Cost += u.Cost; } return s; }
+        static bool Fits(string maker, string model, string a, string b) { return a == maker && (model == null ? b == null || Array.IndexOf(Ai.Speech, b) < 0 && Array.IndexOf(Ai.Painters, b) < 0 : b == model); }
+        /// Tokens in the last sixty seconds. Without a model: all the ones that think for that service.
+        public long Minute(string maker, string model) { DateTime n = Clock(); long all = 0; foreach (Tick t in Ticks) if (t != null && Fits(maker, model, t.Maker, t.Model) && Math.Abs((n - Store.Time(t.At)).TotalSeconds) < 60) all += t.Tokens; return all; }
+        public Used Day(string maker, string model) { string day = Key(Clock()); return Sum(delegate(Used u) { return u.Day == day && Fits(maker, model, u.Maker, u.Model); }); }
+        /// What the service itself said of its limits, still worth something: a limit whose time passed is not what is left now.
+        public List<Quota> Limits(string maker, string model) { DateTime n = Clock(); return Told.FindAll(delegate(Quota q) { return Fits(maker, model, q.Maker, q.Model) && (q.Until == null ? (n - Store.Time(q.At)).TotalMinutes < 60 : Store.Time(q.Until) > n); }); }
+        public Used Sum(Predicate<Used> which) { Used s = new Used(); foreach (Used u in List) if (which(u)) { s.Calls += u.Calls; s.Fails += u.Fails; s.In += u.In; s.Out += u.Out; s.Ms += u.Ms; s.Cost += u.Cost; s.Blind += u.Blind; s.Peak = Math.Max(s.Peak, u.Peak); } return s; }
         public Used Today(bool local) { string day = Key(Clock()); return Sum(delegate(Used u) { return u.Day == day && u.Maker != Rules && (local || !Maker.Get(u.Maker).Local); }); }
         public Used Since(int days) { string from = Key(Clock().AddDays(1 - days)); return Sum(delegate(Used u) { return u.Maker != Rules && string.CompareOrdinal(u.Day, from) >= 0; }); }
         public int Alone(int days) { string from = Key(Clock().AddDays(1 - days)); return Sum(delegate(Used u) { return u.Maker == Rules && string.CompareOrdinal(u.Day, from) >= 0; }).Calls; }

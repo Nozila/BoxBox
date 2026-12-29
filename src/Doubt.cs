@@ -76,7 +76,7 @@ namespace BoxBox
         /// Asks the intelligence of this computer, for a short time; the sentence stays as it was when it does not know or takes long.
         static string Third(string text, string other)
         {
-            string got = null; ManualResetEventSlim ready = new ManualResetEventSlim(); ThreadPool.QueueUserWorkItem(delegate { try { got = Ai.Str(Ai.Json(Inquiry.Think(Third_, "Frase: " + text + (other == null ? "" : "\nOutra leitura do mesmo som: " + other), "frase:string:300")), "frase"); } catch (Exception) { } finally { ready.Set(); } }); if (!ready.Wait(Patience) || got == null) return text; got = got.Trim().Trim('"', '“', '”').TrimEnd('.'); return Close(text, got) ? got : text;
+            string got = null; ManualResetEventSlim ready = new ManualResetEventSlim(); ThreadPool.QueueUserWorkItem(delegate { Relief.Inside = true; /* only the AI of this computer, even when one of the internet comes next in the line */ try { got = Ai.Str(Ai.Json(Inquiry.Think(Third_, "Frase: " + text + (other == null ? "" : "\nOutra leitura do mesmo som: " + other), "frase:string:300")), "frase"); } catch (Exception) { } finally { Relief.Inside = false; ready.Set(); } }); if (!ready.Wait(Patience) || got == null) return text; got = got.Trim().Trim('"', '“', '”').TrimEnd('.'); return Close(text, got) ? got : text;
         }
         /// A doubtful request, looked at again. mind: there is an intelligence on this computer that is free to be asked.
         internal static string Fix(string text, string other, IList<string> lines, bool mind) { string s = Habit(text, lines); return s == text && mind && Loose(text) ? Third(text, other) : s; }

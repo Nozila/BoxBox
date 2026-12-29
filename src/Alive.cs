@@ -54,7 +54,7 @@ namespace BoxBox
         /// In the words of the AI of this computer, or as it was measured when there is none. What is grave is always said as it was measured: there the AI has nothing to decide. null: it thought about it and it is not worth it.
         internal static string Say(Nudge n, List<Line> talk, bool local)
         {
-            if (!local || n.Grave) return n.Text; System.Text.StringBuilder b = new System.Text.StringBuilder(); for (int i = Math.Max(0, talk.Count - 6); i < talk.Count; i++) b.Append(talk[i].Mine ? "Pessoa: " : "Você: ").Append(Spot.Short(talk[i].Text, 160)).Append('\n'); Dictionary<string, object> r; try { r = Ai.Json(Inquiry.Think(Say_ + (Lang.En ? " Write in English." : ""), "Fato medido: " + n.Text + "\n\nConversa recente:\n" + b, "falar:boolean,mensagem:string:300")); } catch (AiError) { return n.Text; }
+            if (!local || n.Grave) return n.Text; System.Text.StringBuilder b = new System.Text.StringBuilder(); for (int i = Math.Max(0, talk.Count - 6); i < talk.Count; i++) b.Append(talk[i].Mine ? "Pessoa: " : "Você: ").Append(Spot.Short(talk[i].Text, 160)).Append('\n'); Dictionary<string, object> r; Relief.Inside = true; /* nobody asked: it does not leave this computer */ try { r = Ai.Json(Inquiry.Think(Say_ + (Lang.En ? " Write in English." : ""), "Fato medido: " + n.Text + "\n\nConversa recente:\n" + b, "falar:boolean,mensagem:string:300")); } catch (AiError) { return n.Text; } finally { Relief.Inside = false; }
             if (!Ai.Yes(r, "falar")) return null; string s = Ai.Str(r, "mensagem").Trim(); return Faithful(s, n.Text) ? s : n.Text;
         }
         /// Every number that it says has to be one of those that were measured.
