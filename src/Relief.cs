@@ -94,7 +94,7 @@ namespace BoxBox
         internal static Rest Kept(string key) { Rest r; lock (loose) if (loose.TryGetValue(key, out r)) return r; return Bill.Now.Rests.Find(delegate(Rest x) { return x.Key == key; }); }
         /// Resting right now, or null.
         internal static Rest Of(string key) { Rest r = Kept(key); return r != null && Store.Time(r.Until) > Bill.Clock() ? r : null; }
-        static void Put(Rest r) { if (!Bill.Edit(delegate(Bill b) { b.Rests.RemoveAll(delegate(Rest x) { return x.Key == r.Key; }); b.Rests.Add(r); })) lock (loose) loose[r.Key] = r; }
+        internal static void Put(Rest r) { bool ok = Bill.Edit(delegate(Bill b) { b.Rests.RemoveAll(delegate(Rest x) { return x.Key == r.Key; }); b.Rests.Add(r); }); lock (loose) if (ok) loose.Remove(r.Key); /* what was kept apart while the file was busy is older */ else loose[r.Key] = r; }
         /// It answered, or the person called it back.
         internal static void Free(string key) { lock (loose) loose.Remove(key); if (Bill.Now.Rests.Exists(delegate(Rest x) { return x.Key == key; })) Bill.Edit(delegate(Bill b) { b.Rests.RemoveAll(delegate(Rest x) { return x.Key == key; }); }); }
         /// A new key: what the old one was refused does not count.
