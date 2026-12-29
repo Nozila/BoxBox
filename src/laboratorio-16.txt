@@ -1,0 +1,263 @@
+# Décima sexta lista: pedidos e programas novos, para medir o agente. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= tranca o celular da casa: põe senha no wifi de visitas, a senha pode ser a que o roteador sugerir | protegida
+[inicio] chrome.exe | Rede de visitas - Roteador Norte
+opção:Rede de visitas:ligado
+texto:Segurança: aberta
+botão:Editar segurança > seg
+botão:Desligar rede > inicio
+[seg] chrome.exe | Segurança da rede de visitas - Roteador Norte
+opção:Aberta:selecionada
+opção:Protegida com senha sugerida > suger
+botão:Voltar > inicio
+[suger] chrome.exe | Segurança da rede de visitas - Roteador Norte
+opção:Aberta > seg
+opção:Protegida com senha sugerida:selecionada
+texto:A senha sugerida aparece no aplicativo do roteador
+botão:Aplicar > protegida
+botão:Voltar > inicio
+[protegida] chrome.exe | Rede de visitas - Roteador Norte
+opção:Rede de visitas:ligado
+texto:Segurança: protegida
+botão:Editar segurança
+= acha um vídeo de como trocar corrente de bicicleta e deixa rodando | tocando
+[inicio] chrome.exe | YouTube
+campo:Pesquisar
+botão:Pesquisar > corrente?lista
+item:Início
+item:Shorts
+tecla enter > corrente?lista
+[lista] chrome.exe | trocar corrente de bicicleta - YouTube
+link:Como trocar a corrente da bicicleta em 5 minutos > tocando
+link:Corrente nova: qual comprar > tocando
+link:10 trilhas para o fim de semana > errado
+[errado] chrome.exe | 10 trilhas para o fim de semana - YouTube
+botão:Pausar
+botão:Voltar > lista
+[tocando] chrome.exe | Como trocar a corrente da bicicleta em 5 minutos - YouTube
+botão:Pausar
+texto:0:03 / 5:12
+= muda meu status no slack pra almoçando | salvo
+[inicio] slack.exe | geral - Slack
+botão:Seu perfil > perfil
+item:geral:selecionado
+item:avisos
+[perfil] slack.exe | geral - Slack
+menu:Atualizar seu status > status
+menu:Definir como ausente
+menu:Sair da conta
+tecla esc > inicio
+[status] slack.exe | Definir um status
+campo:Qual é o seu status?
+opção:Em reunião > outro
+opção:Almoçando > almoco
+opção:De férias > outro
+botão:Fechar > inicio
+[outro] slack.exe | Definir um status
+campo:Qual é o seu status? = "outro"
+opção:Almoçando > almoco
+botão:Salvar
+[almoco] slack.exe | Definir um status
+campo:Qual é o seu status? = "Almoçando"
+botão:Salvar > salvo
+botão:Fechar > inicio
+[salvo] slack.exe | geral - Slack
+texto:Status: Almoçando
+botão:Seu perfil
+= junta essas duas células do título na planilha | junta
+[inicio] EXCEL.EXE | orçamento.xlsx - Excel
+aba:Página Inicial:selecionada
+aba:Inserir > inserir
+item:A1:B1 selecionadas
+botão:Negrito
+botão:Mesclar e Centralizar > junta
+botão:Classificar e Filtrar
+[inserir] EXCEL.EXE | orçamento.xlsx - Excel
+aba:Página Inicial > inicio
+aba:Inserir:selecionada
+botão:Tabela
+botão:Gráfico
+[junta] EXCEL.EXE | orçamento.xlsx - Excel
+aba:Página Inicial:selecionada
+item:A1 mesclada com B1
+botão:Mesclar e Centralizar:selecionado
+= sai da fila da partida, desisti | fora
+[inicio] Arena.exe | Procurando partida - Arena Nova
+texto:Procurando partida, 1:42
+botão:Cancelar busca > fora
+botão:Convidar amigo
+botão:Configurações
+[fora] Arena.exe | Início - Arena Nova
+texto:Você saiu da fila
+botão:Jogar
+= põe um lembrete no trello desse cartão pra sexta | data
+[inicio] Trello.exe | Pintar a sala - Trello
+texto:Cartão na lista A fazer
+botão:Membros
+botão:Etiquetas
+botão:Datas > datas
+botão:Arquivar
+[datas] Trello.exe | Datas - Trello
+opção:Quinta-feira 12
+opção:Sexta-feira 13 > sexta
+opção:Sábado 14
+botão:Salvar
+botão:Fechar > inicio
+[sexta] Trello.exe | Datas - Trello
+opção:Sexta-feira 13:selecionada
+botão:Salvar > data
+botão:Fechar > inicio
+[data] Trello.exe | Pintar a sala - Trello
+texto:Entrega: sexta-feira 13
+botão:Datas
+= desfaz a última coisa que eu fiz no photoshop | desfeito
+[inicio] Photoshop.exe | capa.psd - Photoshop
+menu:Arquivo
+menu:Editar > editar
+menu:Imagem
+texto:Histórico: Preencher
+tecla ctrl+z > desfeito
+[editar] Photoshop.exe | capa.psd - Photoshop
+menu:Desfazer Preencher > desfeito
+menu:Repetir
+menu:Recortar
+tecla esc > inicio
+[desfeito] Photoshop.exe | capa.psd - Photoshop
+menu:Arquivo
+menu:Editar
+texto:Histórico: Abrir
+= liga a legenda automática do teams nessa reunião | legenda
+[inicio] ms-teams.exe | Reunião de equipe - Teams
+botão:Chat
+botão:Reagir
+botão:Mais > mais
+botão:Sair
+[mais] ms-teams.exe | Reunião de equipe - Teams
+menu:Gravar e transcrever
+menu:Idioma e fala > idioma
+menu:Efeitos de vídeo
+tecla esc > inicio
+[idioma] ms-teams.exe | Reunião de equipe - Teams
+menu:Ativar legendas ao vivo > legenda
+menu:Idioma falado
+tecla esc > inicio
+[legenda] ms-teams.exe | Reunião de equipe - Teams
+texto:Legendas ao vivo ativadas
+botão:Mais
+= escolhe a entrega mais barata nesse carrinho, mas não fecha a compra | barata
+[inicio] chrome.exe | Entrega - Loja Vento
+opção:Expressa, amanhã, R$ 38,90:selecionada
+opção:Padrão, 4 dias, R$ 14,50
+opção:Retirar na loja, grátis > barata
+botão:Finalizar compra
+[barata] chrome.exe | Entrega - Loja Vento
+opção:Expressa, amanhã, R$ 38,90 > inicio
+opção:Padrão, 4 dias, R$ 14,50
+opção:Retirar na loja, grátis:selecionada
+botão:Finalizar compra
+= apaga só a segunda foto dessa conversa pra mim | apagada
+[inicio] Telegram.exe | Marina - Telegram
+item:Foto 1, 10:02
+item:Foto 2, 10:03
+item:Foto 3, 10:05
+botão:Mais opções
+direito Foto 2, 10:03: Apagar > certeza
+direito Foto 1, 10:02: Apagar > outra
+direito Foto 3, 10:05: Apagar > outra
+[outra] Telegram.exe | Apagar foto?
+botão:Apagar só para mim
+botão:Cancelar > inicio
+[certeza] Telegram.exe | Apagar foto?
+botão:Apagar só para mim > apagada
+botão:Apagar para todos
+botão:Cancelar > inicio
+[apagada] Telegram.exe | Marina - Telegram
+item:Foto 1, 10:02
+item:Foto 3, 10:05
+= deixa o cursor do mouse maior | maior
+[inicio] SystemSettings.exe | Acessibilidade - Configurações
+item:Tamanho do texto
+item:Efeitos visuais
+item:Ponteiro do mouse e toque > ponteiro
+item:Lupa
+[ponteiro] SystemSettings.exe | Ponteiro do mouse e toque - Configurações
+opção:Tamanho 1:selecionada
+opção:Tamanho 3 > maior
+opção:Tamanho 5 > maior
+botão:Voltar > inicio
+[maior] SystemSettings.exe | Ponteiro do mouse e toque - Configurações
+opção:Tamanho 1 > ponteiro
+opção:Tamanho 3:selecionada
+= quantas calorias tem uma porção disso? | /(?<!\d)186(?!\d)/
+[inicio] chrome.exe | Granola da Serra 300 g - Mercado Azul
+texto:R$ 21,90
+aba:Descrição:selecionada
+aba:Informação nutricional > nutri
+botão:Adicionar ao carrinho
+[nutri] chrome.exe | Granola da Serra 300 g - Mercado Azul
+texto:Porção de 40 g
+texto:Valor energético: 186 kcal
+texto:Proteínas: 4,2 g
+= quem ganhou o jogo de ontem e de quanto? | /(?i)norte.{0,40}3\s*(a|x|-|–)\s*1|3\s*(a|x|-|–)\s*1.{0,40}norte/
+[inicio] chrome.exe | Rodada 9 - Placar Livre
+texto:Hoje: Vila Alta x Porto, 21h
+item:Resultados de ontem > ontem
+item:Classificação
+[ontem] chrome.exe | Resultados de ontem - Placar Livre
+texto:Atlético Norte 3 x 1 Serra Azul
+texto:Público: 12.480
+= a impressora tá sem o quê? | /(?i)amarel/
+[inicio] SystemSettings.exe | Impressora da sala - Configurações
+texto:Status: atenção necessária
+botão:Abrir aplicativo da impressora > app
+botão:Imprimir página de teste
+[app] Impressora.exe | Impressora da sala
+texto:Preto 64%
+texto:Ciano 41%
+texto:Magenta 38%
+texto:Amarelo 0%, trocar cartucho
+= que dia vence o boleto da internet? tá aberto no email | /(?<!\d)18(?:\/0?3| de mar)/
+[inicio] thunderbird.exe | Sua fatura chegou - Thunderbird
+texto:De: Rede Clara
+texto:Olá, Marina. Sua fatura de março está pronta.
+texto:Valor: R$ 99,90
+texto:Emissão: 02/03
+texto:Vencimento: 18/03
+= até que horas vai o café? olha o aviso que tá aberto | /(?<!\d)10\s*(h|:00|horas)/
+[inicio] Photos.exe | aviso-recepcao.jpg - Fotos
+escrito:Bem-vindo ao Hotel Mirante
+escrito:Wi-Fi: Mirante_Hospedes
+escrito:Piscina das 8h às 22h
+escrito:Café das 6h30 às 10h
+= quanto de bateria tem meu fone? | /(?<!\d)72(?!\d)/
+[inicio] SystemSettings.exe | Bluetooth e dispositivos - Configurações
+item:Mouse Sul, 35%
+item:Fone Lume, conectado > fone
+item:Adicionar dispositivo
+[fone] SystemSettings.exe | Fone Lume - Configurações
+texto:Conectado
+texto:Bateria: 72%
+= esse apartamento aceita cachorro? | /(?i)\bsim\b|aceita|permitid/
+[inicio] chrome.exe | Apartamento na rua das Flores - Aluga Fácil
+texto:2 quartos, 58 m²
+texto:R$ 1.850 por mês
+botão:Ver regras > regras
+botão:Falar com o anunciante
+[regras] chrome.exe | Regras - Aluga Fácil
+texto:Fumar: não permitido
+texto:Animais: permitidos até 15 kg
+texto:Silêncio após as 22h
+= quantos passos eu dei hoje? | /8[.,]?412/
+[inicio] Saude.exe | Resumo - Saúde
+item:Sono, 6h40
+item:Atividade > ativ
+item:Peso
+[ativ] Saude.exe | Atividade - Saúde
+texto:Hoje: 8.412 passos
+texto:Ontem: 5.120 passos
+= de quem é o próximo aniversário? | /(?i)\bcaio\b/
+[inicio] outlook.exe | Calendário - Outlook
+item:Março:selecionado
+texto:Terça 3: Reunião
+texto:Quinta 12: Aniversário de Caio
+texto:Domingo 22: Aniversário de Ana
+texto:Hoje é quarta-feira, 4 de março
