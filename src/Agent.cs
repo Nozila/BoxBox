@@ -475,7 +475,7 @@ namespace BoxBox
         void Refused_(Step s, string bad) { string[] t = thought; Walk.Skip("skip", Journey.Name(s), t == null ? null : t[0], t != null && t[2] != null, bad); }
         string Do(Step s)
         {
-            if (s.Verb == "ler" || s.Verb == "pronto" || s.Verb == "perguntar" || s.Verb == "escolher") return Do_(s); Stride n = Open_(Journey.Name(s)); n.Loose = s.Verb == "abrir" || s.Id >= 0 && s.Target == ""; bool over = false; try { string bad = Do_(s); over = true; if (s.Code) Walk.Secret(s.Text); Walk.Ended(n, bad, bad == null ? Journey.Did(s, coded || s.Code) : null); return bad; } finally { if (!over) Walk.Halt(n); }
+            if (s.Verb == "ler" || s.Verb == "pronto" || s.Verb == "perguntar" || s.Verb == "escolher") return Do_(s); Stride n = Open_(Journey.Name(s)); n.Loose = s.Verb == "abrir" || s.Id >= 0 && s.Target == ""; bool over = false; try { string bad = Do_(s); over = true; if (s.Code) Walk.Secret(s.Text); Walk.Ended(n, bad, bad == null ? Journey.Did(s, coded || s.Code || sight != null && sight.Spots.Exists(delegate(Spot p_) { return p_.Secret; })) : null); return bad; } finally { if (!over) Walk.Halt(n); }
         }
         string Pick(string who) { Stride n = Open_(Lang.T("Escolhendo a conta")); bool over = false; try { string bad = Pick_(who); over = true; Walk.Ended(n, bad, null); return bad; } finally { if (!over) Walk.Halt(n); } }
         public string Run(out bool good)

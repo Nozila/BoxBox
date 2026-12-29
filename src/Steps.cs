@@ -84,10 +84,10 @@ namespace BoxBox
         // ---- in words
         /// What a step is called before it happens.
         internal static string Name(Step s) { return s.Verb == "escolher" ? Lang.T("Escolhendo a conta") : s.Verb == "perguntar" ? Lang.T("Perguntando a você") : s.Say(null); }
-        /// Exactly what was done, whole. hush: a code went by in this task, so nothing that was typed is written.
+        /// Exactly what was done, whole. hush: a code went by in this task, or there is a password field on the screen, so nothing that was typed is written.
         internal static string Did(Step s, bool hush)
         {
-            switch (s.Verb) { case "escrever": return Lang.T("Escrevi “") + (hush ? "••••" : Which.Veil(s.Target, s.Text ?? "")) + "”" + (s.Target == "" ? "" : Lang.T(" em ") + s.Target); case "abrir": return Lang.T("Abri ") + s.Target; case "tecla": return Lang.T("Apertei ") + s.Target; case "ponto": return Lang.T("Cliquei no ponto ") + s.Target; case "rolar": return Lang.T("Rolei: ") + s.Target; case "clicar": case "duplo": case "direito": return s.Target == "" ? null : (s.Verb == "clicar" ? Lang.T("Cliquei em ") : s.Verb == "duplo" ? Lang.T("Dei dois cliques em ") : Lang.T("Cliquei com o botão direito em ")) + s.Target; default: return null; }
+            switch (s.Verb) { case "escrever": return Lang.T("Escrevi “") + (hush || Regex.IsMatch(Talk.Plain(s.Text ?? ""), @"\b(?:senha|password|passcode|pin|cvv|codigo|token)\b") ? "••••" : Which.Veil(s.Target, s.Text ?? "")) + "”" + (s.Target == "" ? "" : Lang.T(" em ") + s.Target); case "abrir": return Lang.T("Abri ") + s.Target; case "tecla": return Lang.T("Apertei ") + s.Target; case "ponto": return Lang.T("Cliquei no ponto ") + s.Target; case "rolar": return Lang.T("Rolei: ") + s.Target; case "clicar": case "duplo": case "direito": return s.Target == "" ? null : (s.Verb == "clicar" ? Lang.T("Cliquei em ") : s.Verb == "duplo" ? Lang.T("Dei dois cliques em ") : Lang.T("Cliquei com o botão direito em ")) + s.Target; default: return null; }
         }
         internal static string Lasted(int ms) { return ms < 10000 ? (Math.Max(0, ms) / 1000.0).ToString("0.0", Lang.Culture) + " s" : ms < 60000 ? ms / 1000 + " s" : ms / 60000 + " min " + ms / 1000 % 60 + " s"; }
         /// Of the steps, those that did not do what they were for.
