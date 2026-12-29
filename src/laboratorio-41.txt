@@ -1,0 +1,295 @@
+# Lista 41: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= tá saindo água quase fria, põe o chuveiro em 40 graus | quarenta
+[inicio] chuveiro.exe | Banho do corredor - Chuveiro
+botão:Temperatura: 34 graus > graus
+botão:Tempo de banho: 10 min > tempo
+botão:Desligar chuveiro
+[tempo] chuveiro.exe | Tempo de banho - Chuveiro
+opção:5 min
+opção:10 min:selecionada
+botão:Voltar > inicio
+[graus] chuveiro.exe | Temperatura - Chuveiro
+opção:34 graus:selecionada
+opção:37 graus > morno
+opção:40 graus > quarenta
+opção:44 graus > quente
+botão:Voltar > inicio
+[morno] chuveiro.exe | Banho do corredor - Chuveiro
+botão:Temperatura: 37 graus > graus
+botão:Desligar chuveiro
+[quente] chuveiro.exe | Banho do corredor - Chuveiro
+texto:Cuidado, água muito quente
+botão:Temperatura: 44 graus > graus
+botão:Desligar chuveiro
+[quarenta] chuveiro.exe | Banho do corredor - Chuveiro
+botão:Temperatura: 40 graus
+botão:Tempo de banho: 10 min
+botão:Desligar chuveiro
+= assina esse termo aí usando a assinatura que já tá guardada | assinado
+[inicio] rubrica.exe | Termo do passeio - Rubrica
+texto:Falta a sua assinatura
+botão:Assinar > jeitos
+botão:Recusar termo
+[jeitos] rubrica.exe | Como assinar - Rubrica
+botão:Desenhar assinatura nova > desenhar
+botão:Usar assinatura guardada > posta
+botão:Voltar > inicio
+[desenhar] rubrica.exe | Desenhar assinatura - Rubrica
+texto:Assine com o mouse
+botão:Cancelar > jeitos
+[posta] rubrica.exe | Termo do passeio - Rubrica
+texto:Assinatura colocada, falta concluir
+botão:Remover assinatura > inicio
+botão:Concluir > assinado
+[assinado] rubrica.exe | Termo do passeio - Rubrica
+texto:Assinado e concluído
+botão:Baixar cópia
+= faltou espaço, acrescenta uma linha no fim dessa tabela | nova
+[inicio] quadros.exe | Tarefas do mutirão - Quadros
+texto:Última linha selecionada: 5. Varrer
+menu:Tabela > tabela
+menu:Texto
+menu:Imprimir
+[tabela] quadros.exe | Tarefas do mutirão - Quadros
+menu:Inserir linha acima > acima
+menu:Inserir linha abaixo > nova
+menu:Inserir coluna > coluna
+menu:Apagar linha
+tecla esc > inicio
+[acima] quadros.exe | Tarefas do mutirão - Quadros
+texto:Linha vazia antes de Varrer
+botão:Desfazer > inicio
+[coluna] quadros.exe | Tarefas do mutirão - Quadros
+texto:Coluna vazia no fim da tabela
+botão:Desfazer > inicio
+[nova] quadros.exe | Tarefas do mutirão - Quadros
+texto:Linha 6, vazia, no fim da tabela
+menu:Tabela
+menu:Texto
+menu:Imprimir
+= a Bia é canhota, troca os botões do mouse de lado pra ela | canhota
+[inicio] ratinho.exe | Mouse - Ajustes do mouse
+botão:Ponteiro > ponteiro
+botão:Botões > botoes
+botão:Rodinha
+[ponteiro] ratinho.exe | Ponteiro - Ajustes do mouse
+botão:Lado da seta: esquerdo
+botão:Voltar > inicio
+[botoes] ratinho.exe | Botões - Ajustes do mouse
+botão:Botão principal: esquerdo > lado
+caixa:Clique duplo rápido:desmarcada > rapido
+botão:Voltar > inicio
+[rapido] ratinho.exe | Botões - Ajustes do mouse
+botão:Botão principal: esquerdo > lado
+caixa:Clique duplo rápido:marcada > botoes
+botão:Voltar > inicio
+[lado] ratinho.exe | Botão principal - Ajustes do mouse
+opção:Esquerdo:selecionada
+opção:Direito > canhota
+tecla esc > botoes
+[canhota] ratinho.exe | Botões - Ajustes do mouse
+botão:Botão principal: direito
+caixa:Clique duplo rápido:desmarcada
+botão:Voltar
+= não espera a noite não, faz a cópia de segurança agora mesmo | copiada
+[inicio] cofrinho.exe | Cópia de segurança
+texto:Próxima cópia: hoje, 23:00
+botão:Mudar horário > horario
+botão:Restaurar uma cópia > restaurar
+botão:Copiar agora > confere
+[horario] cofrinho.exe | Mudar horário - Cópia de segurança
+item:22:00
+item:23:00
+botão:Voltar > inicio
+[restaurar] cofrinho.exe | Restaurar uma cópia - Cópia de segurança
+texto:Troca os arquivos de hoje pelos de ontem.
+botão:Voltar > inicio
+botão:Restaurar
+[confere] cofrinho.exe | Copiar agora - Cópia de segurança
+texto:38 arquivos novos
+botão:Voltar > inicio
+botão:Começar > copiada
+[copiada] cofrinho.exe | Cópia de segurança
+texto:Copiando agora, 38 arquivos
+botão:Pausar
+= joga fora as fotos tremidas, as boas você deixa | semtremidas
+[inicio] faxina.exe | Sugestões - Faxina de fotos
+item:Tremidas, 6 fotos > tremidas
+item:Melhores do mês, 20 fotos > melhores
+item:Capturas de tela, 11 fotos
+[melhores] faxina.exe | Melhores do mês - Faxina de fotos
+texto:20 fotos
+botão:Selecionar todas
+botão:Voltar > inicio
+[tremidas] faxina.exe | Tremidas - Faxina de fotos
+texto:6 fotos, nenhuma selecionada
+botão:Selecionar todas > selecionadas
+botão:Não são tremidas > mantidas
+botão:Voltar > inicio
+[mantidas] faxina.exe | Sugestões - Faxina de fotos
+item:Melhores do mês, 20 fotos
+item:Capturas de tela, 11 fotos
+botão:Desfazer > inicio
+[selecionadas] faxina.exe | Tremidas - Faxina de fotos
+texto:6 fotos selecionadas
+botão:Limpar seleção > tremidas
+botão:Apagar selecionadas > semtremidas
+botão:Voltar > inicio
+[semtremidas] faxina.exe | Sugestões - Faxina de fotos
+texto:6 fotos tremidas apagadas
+item:Melhores do mês, 20 fotos
+item:Capturas de tela, 11 fotos
+= escala a Helena pra noite de sexta, que tá sem ninguém | escalada
+[inicio] plantoes.exe | Escala da semana - Escala de plantão
+item:Quinta, noite, Caio
+item:Sexta, manhã, sem ninguém > manha
+item:Sexta, noite, sem ninguém > noite
+botão:Limpar escala
+[manha] plantoes.exe | Quem fica na sexta de manhã? - Escala de plantão
+item:Helena, livre > erradamanha
+item:Rafa, livre
+botão:Voltar > inicio
+[erradamanha] plantoes.exe | Escala da semana - Escala de plantão
+item:Quinta, noite, Caio
+item:Sexta, manhã, Helena
+item:Sexta, noite, sem ninguém
+botão:Desfazer > inicio
+[noite] plantoes.exe | Quem fica na sexta à noite? - Escala de plantão
+item:Helena, livre > escalada
+item:Rafa, livre > rafa
+botão:Voltar > inicio
+[rafa] plantoes.exe | Escala da semana - Escala de plantão
+item:Quinta, noite, Caio
+item:Sexta, manhã, sem ninguém
+item:Sexta, noite, Rafa
+botão:Desfazer > inicio
+[escalada] plantoes.exe | Escala da semana - Escala de plantão
+item:Quinta, noite, Caio
+item:Sexta, manhã, sem ninguém
+item:Sexta, noite, Helena
+botão:Limpar escala
+= esse monstro odeia frio, taca o poder de gelo nele | congelado
+[inicio] caverna.exe | Batalha: Lagarto de Brasa - Caverna Funda
+texto:Sua vez de jogar
+botão:Atacar > ataque
+botão:Poderes > poderes
+botão:Fugir
+[ataque] caverna.exe | Batalha: Lagarto de Brasa - Caverna Funda
+texto:A espada tirou 1 ponto
+botão:Próxima rodada > inicio
+[poderes] caverna.exe | Poderes - Caverna Funda
+item:Bola de fogo > fogo
+item:Sopro de gelo > congelado
+item:Cura
+botão:Voltar > inicio
+[fogo] caverna.exe | Batalha: Lagarto de Brasa - Caverna Funda
+texto:O fogo não fez efeito
+botão:Próxima rodada > inicio
+[congelado] caverna.exe | Batalha: Lagarto de Brasa - Caverna Funda
+texto:Lagarto congelado, 9 pontos de dano
+botão:Próxima rodada
+= estraguei esse texto todo hoje, volta pra como ele tava ontem | ontem
+[inicio] redacao.exe | Discurso de formatura - Redação
+texto:Alterado hoje, 10:15
+botão:Versões > versoes
+botão:Comentários
+botão:Excluir texto
+[versoes] redacao.exe | Versões - Redação
+item:Hoje, 09:00 > cedo
+item:Ontem, 18:20 > anterior
+item:Semana passada, 15:00 > antiga
+botão:Fechar > inicio
+[cedo] redacao.exe | Versão de hoje, 09:00 - Redação
+botão:Restaurar esta versão
+botão:Voltar > versoes
+[antiga] redacao.exe | Versão da semana passada - Redação
+botão:Restaurar esta versão
+botão:Voltar > versoes
+[anterior] redacao.exe | Versão de ontem, 18:20 - Redação
+botão:Baixar esta versão
+botão:Restaurar esta versão > ontem
+botão:Voltar > versoes
+[ontem] redacao.exe | Discurso de formatura - Redação
+texto:Versão de ontem, 18:20, restaurada
+botão:Versões
+botão:Comentários
+= avisa lá no convite que pro churrasco eu não vou poder ir | recusado
+[inicio] convites.exe | Convites
+item:Churrasco do Rafa, sem resposta > churrasco
+item:Chá da Ana, sem resposta > cha
+[cha] convites.exe | Chá da Ana - Convites
+botão:Vou
+botão:Talvez
+botão:Não vou
+botão:Voltar > inicio
+[churrasco] convites.exe | Churrasco do Rafa - Convites
+texto:Domingo, 12:00
+botão:Vou > vou
+botão:Talvez
+botão:Não vou > recusado
+botão:Voltar > inicio
+[vou] convites.exe | Churrasco do Rafa - Convites
+texto:Sua resposta: vou
+botão:Mudar resposta > churrasco
+[recusado] convites.exe | Churrasco do Rafa - Convites
+texto:Sua resposta: não vou
+botão:Mudar resposta
+= qual é a placa do carro que vem me buscar? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:qzx[- ]?4t17)).*(?:qzx[- ]?4t17)/
+[inicio] motorista.exe | A caminho - Seu motorista
+texto:Motorista: Caio
+texto:Carro prata, placa QZX-4T17
+texto:Chega em 4 minutos
+= quem foi a última pessoa a regar a horta? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:bruna)).*(?:bruna)/
+[inicio] hortinha.exe | Quem regou - Horta coletiva
+item:Ontem, 07:30, Ana
+item:Ontem, 18:10, Leo
+item:Hoje, 07:15, Bruna
+= quantos selos tem na minha coleção ao todo? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])73(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bsetenta e tr[êe]s\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] selos.exe | Álbuns - Coleção de selos
+item:Álbum de pássaros, 28 selos
+item:Álbum de navios, 33 selos
+item:Álbum de flores, 12 selos
+= a trilha da cachoeira tá aberta pra visita? | /(?is)^(?!\W*(?:sim|aberta|est[áa] aberta)\b)(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:\bn[ãa]o\b|fechad|interditad|reabre)/
+[inicio] parque.exe | Trilhas hoje - Parque da serra
+item:Trilha do lago, aberta
+item:Trilha da cachoeira, fechada pela chuva
+item:Trilha do pico, aberta
+= qual a profundidade da piscina das crianças? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:.*(?:(?<![\d.,])60 ?(?:cm|cent)|sessenta cent[íi]metros|(?<!\d)0[,.]60?(?!\d))|\W*60\W*$)/
+[inicio] clubepiscina.exe | Piscinas - Piscinas do clube
+item:Piscina das crianças, 60 cm de fundo
+item:Piscina de adultos, 1,40 m de fundo
+item:Piscina de salto, 3,80 m de fundo
+= que horas o Leo tem que tomar o xarope de novo? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d:])0?14(?::00| ?h(?:oras?)?(?! ?(?:e )?\d)| da (?:manh[ãa]|tarde|noite)\b)|\b[àa]s 14\b(?!:| ?h| d)|(?<![\d:])0?2(?::00)?(?: ?h(?:oras)?)? da tarde\b|\b(?:duas (?:horas|da tarde))\b)/
+[inicio] xarope.exe | Leo, xarope - Hora do remédio
+texto:De 6 em 6 horas
+texto:Última dose: hoje, 08:00
+texto:Dose: 5 ml
+= qual dessas malas é a mais leve? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:andorinha)).*(?:andorinha)/
+[inicio] malas.exe | Malas de mão - Loja de malas
+item:Mala Viajante, 2,4 kg
+item:Mala Rocha, 3,1 kg
+item:Mala Andorinha, 1,8 kg
+item:Mala Baú, 2,9 kg
+= dá pra pagar o conserto do relógio em 10 vezes? | /(?is)^(?!.*n[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:\W*sim\b|(?:(?!\bn[ãa]o\b).)*(?:\bsim\b|at[ée] 12|d[áa] (?:pra|para)|pode|parcel))/
+[inicio] relojoaria.exe | Conserto pronto - Relojoaria
+item:Relógio de parede, R$ 240,00
+botão:Formas de pagamento > formas
+botão:Garantia > garantia
+[formas] relojoaria.exe | Formas de pagamento - Relojoaria
+texto:Dinheiro: 5% de desconto
+texto:Cartão: em até 12 vezes sem juros
+botão:Voltar > inicio
+[garantia] relojoaria.exe | Garantia - Relojoaria
+texto:90 dias
+botão:Voltar > inicio
+= em que cidade a banda toca depois de Recife? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:natal)).*(?:natal)/
+[inicio] turne.exe | Próximos shows - Turnê
+item:Maceió, 07/05
+item:Recife, 10/05
+item:Natal, 14/05
+item:Fortaleza, 17/05
+= quanto do livro a gente já traduziu, em porcentagem? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])62(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bsessenta e dois\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] traducao.exe | O Jardim das Sombras - Tradução
+texto:Traduzido: 62%
+texto:Revisado: 45%
+texto:Prazo: 3 semanas

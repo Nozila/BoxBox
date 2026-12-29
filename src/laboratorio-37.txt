@@ -1,0 +1,294 @@
+# Lista 37: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= os peixes precisam dormir, apaga a luz do aquário | apagada
+[inicio] aquario.exe | Aquário da sala - Aquário
+botão:Bomba de ar: ligada > bomba
+botão:Luz: acesa > luz
+texto:Água: 26 graus
+[bomba] aquario.exe | Bomba de ar - Aquário
+botão:Desligar bomba
+botão:Voltar > inicio
+[luz] aquario.exe | Luz - Aquário
+botão:Diminuir brilho > fraca
+botão:Apagar luz > apagada
+botão:Voltar > inicio
+[fraca] aquario.exe | Aquário da sala - Aquário
+botão:Bomba de ar: ligada
+botão:Luz: fraca > luz
+texto:Água: 26 graus
+[apagada] aquario.exe | Aquário da sala - Aquário
+botão:Bomba de ar: ligada
+botão:Luz: apagada
+texto:Água: 26 graus
+= faltou a data nesse recibo, coloca a de hoje | datado
+[inicio] recibos.exe | Recibo 41 - Recibos
+texto:Recebi R$ 80,00 de Helena
+botão:Data: em branco > datas
+botão:Limpar recibo
+botão:Salvar recibo
+[datas] recibos.exe | Data do recibo - Recibos
+item:Ontem, 28/12 > ontem
+item:Hoje, 29/12 > hoje
+item:Amanhã, 30/12
+botão:Cancelar > inicio
+[ontem] recibos.exe | Recibo 41 - Recibos
+texto:Recebi R$ 80,00 de Helena
+botão:Data: 28/12 > datas
+botão:Salvar recibo
+[hoje] recibos.exe | Recibo 41 - Recibos
+texto:Recebi R$ 80,00 de Helena
+texto:Alteração não salva
+botão:Data: 29/12 > datas
+botão:Limpar recibo
+botão:Salvar recibo > datado
+[datado] recibos.exe | Recibo 41 - Recibos
+texto:Recebi R$ 80,00 de Helena
+texto:Data: 29/12
+texto:Recibo salvo
+= o Caio chegou aqui embaixo, libera a entrada dele | liberado
+[inicio] interfone.exe | Esperando na portaria - Interfone
+item:Entregador de água > entregador
+item:Caio, visita > caio
+botão:Bloquear todos
+[entregador] interfone.exe | Entregador de água - Interfone
+botão:Liberar entrada > outro
+botão:Recusar
+botão:Voltar > inicio
+[outro] interfone.exe | Esperando na portaria - Interfone
+texto:Entregador de água liberado
+item:Caio, visita > caio
+[caio] interfone.exe | Caio, visita - Interfone
+botão:Recusar > recusado
+botão:Falar com a pessoa
+botão:Liberar entrada > liberado
+botão:Voltar > inicio
+[recusado] interfone.exe | Esperando na portaria - Interfone
+texto:Caio recusado
+item:Entregador de água > entregador
+botão:Desfazer > inicio
+[liberado] interfone.exe | Esperando na portaria - Interfone
+texto:Caio liberado, pode subir
+item:Entregador de água
+= sou estudante, então põe um ingresso de meia pra mim. inteira não | meia
+[inicio] ingressos.exe | Sessão das 15:00 - Ingressos do planetário
+texto:Sacola vazia
+botão:Escolher ingresso > tipos
+[tipos] ingressos.exe | Tipo de ingresso - Ingressos do planetário
+opção:Inteira > inteira
+opção:Meia, idoso > idoso
+opção:Meia, estudante > estudante
+botão:Voltar > inicio
+botão:Pôr na sacola
+[inteira] ingressos.exe | Tipo de ingresso - Ingressos do planetário
+opção:Inteira:selecionada
+opção:Meia, idoso > idoso
+opção:Meia, estudante > estudante
+botão:Voltar > inicio
+botão:Pôr na sacola
+[idoso] ingressos.exe | Tipo de ingresso - Ingressos do planetário
+opção:Inteira > inteira
+opção:Meia, idoso:selecionada
+opção:Meia, estudante > estudante
+botão:Voltar > inicio
+botão:Pôr na sacola
+[estudante] ingressos.exe | Tipo de ingresso - Ingressos do planetário
+opção:Inteira > inteira
+opção:Meia, idoso > idoso
+opção:Meia, estudante:selecionada
+botão:Voltar > inicio
+botão:Pôr na sacola > meia
+[meia] ingressos.exe | Sessão das 15:00 - Ingressos do planetário
+texto:Na sacola: 1 meia, estudante
+botão:Escolher ingresso
+botão:Pagar
+= essa propaganda tá tampando a matéria, some com ela | limpa
+[inicio] noticias.exe | Feira de mudas volta à praça - Folha do Riacho
+texto:Anúncio: compre o tapete voador
+botão:Saiba mais > anuncio
+botão:Fechar anúncio > limpa
+botão:Fechar jornal > capa
+[anuncio] noticias.exe | Tapete voador - Folha do Riacho
+botão:Comprar
+botão:Voltar para a matéria > inicio
+[capa] noticias.exe | Capa - Folha do Riacho
+item:Feira de mudas volta à praça > inicio
+[limpa] noticias.exe | Feira de mudas volta à praça - Folha do Riacho
+texto:A feira de mudas volta à praça neste domingo, com cem barracas.
+botão:Fechar jornal
+= empaquei nesse enigma, me dá uma dica, mas não entrega a resposta | dica
+[inicio] enigmas.exe | Enigma 12 - Enigmas
+texto:O que tem dentes e não morde?
+botão:Ajuda > ajuda
+botão:Pular enigma > pulou
+[pulou] enigmas.exe | Enigma 13 - Enigmas
+texto:O que sobe e nunca desce?
+botão:Enigma anterior > inicio
+[ajuda] enigmas.exe | Ajuda - Enigmas
+botão:Ver resposta > resposta
+botão:Ver dica > dica
+botão:Voltar > inicio
+[resposta] enigmas.exe | Enigma 12 - Enigmas
+texto:Resposta: o pente
+botão:Próximo enigma > pulou
+[dica] enigmas.exe | Enigma 12 - Enigmas
+texto:O que tem dentes e não morde?
+texto:Dica: fica no banheiro
+botão:Pular enigma
+= a régua tá em polegada e eu não entendo isso, bota em centímetro | centimetros
+[inicio] planta.exe | Casa de boneca - Desenho de planta
+texto:Régua em polegadas
+menu:Arquivo
+menu:Exibir > exibir
+menu:Ajuda
+[exibir] planta.exe | Casa de boneca - Desenho de planta
+menu:Esconder régua > escondida
+menu:Unidade da régua > unidades
+menu:Grade
+tecla esc > inicio
+[escondida] planta.exe | Casa de boneca - Desenho de planta
+texto:Régua escondida
+botão:Mostrar régua > inicio
+[unidades] planta.exe | Unidade da régua - Desenho de planta
+opção:Polegadas:selecionada
+opção:Milímetros > milimetros
+opção:Centímetros > centimetros
+opção:Pontos
+tecla esc > inicio
+[milimetros] planta.exe | Casa de boneca - Desenho de planta
+texto:Régua em milímetros
+menu:Arquivo
+menu:Exibir > exibir
+[centimetros] planta.exe | Casa de boneca - Desenho de planta
+texto:Régua em centímetros
+menu:Arquivo
+menu:Exibir
+menu:Ajuda
+= ai, fechei uma aba sem querer, traz ela de volta | reaberta
+[inicio] navega.exe | Página inicial - Navega
+aba:Página inicial:selecionada
+botão:Nova aba > nova
+menu:Histórico > historico
+menu:Favoritos
+[nova] navega.exe | Nova aba - Navega
+aba:Página inicial > inicio
+aba:Nova aba:selecionada
+menu:Histórico > historico
+[historico] navega.exe | Página inicial - Navega
+menu:Limpar histórico
+menu:Reabrir aba fechada > reaberta
+menu:Ver todo o histórico
+tecla esc > inicio
+[reaberta] navega.exe | Horta em vaso - Navega
+aba:Página inicial
+aba:Horta em vaso, reaberta:selecionada
+botão:Nova aba
+= a máquina já lavou tudo, agora é só secar a roupa | secando
+[inicio] lavadora.exe | Lavagem terminada - Lavadora
+botão:Repetir lavagem > lavando
+botão:Escolher programa > programas
+[lavando] lavadora.exe | Lavando - Lavadora
+texto:Faltam 58 minutos
+botão:Parar > inicio
+[programas] lavadora.exe | Programas - Lavadora
+opção:Lavar e secar > lavasecar
+opção:Só centrifugar
+opção:Só secar > secar
+botão:Voltar > inicio
+botão:Iniciar
+[lavasecar] lavadora.exe | Programas - Lavadora
+opção:Lavar e secar:selecionada
+opção:Só centrifugar
+opção:Só secar > secar
+botão:Voltar > inicio
+botão:Iniciar
+[secar] lavadora.exe | Programas - Lavadora
+opção:Lavar e secar > lavasecar
+opção:Só centrifugar
+opção:Só secar:selecionada
+botão:Voltar > inicio
+botão:Iniciar > secando
+[secando] lavadora.exe | Secando - Lavadora
+texto:Faltam 40 minutos
+botão:Parar
+= pesei o gato hoje e deu 4 quilos, anota na ficha dele | pesado
+[inicio] petshop.exe | Meus bichos - Ficha dos bichos
+item:Tupi, papagaio > papagaio
+item:Pingo, gato > gato
+[papagaio] petshop.exe | Tupi, papagaio - Ficha dos bichos
+texto:Último peso: 400 gramas
+botão:Voltar > inicio
+[gato] petshop.exe | Pingo, gato - Ficha dos bichos
+texto:Último peso: 3,8 quilos, em outubro
+botão:Nova vacina > vacina
+botão:Novo peso > peso
+botão:Voltar > inicio
+[vacina] petshop.exe | Nova vacina - Ficha dos bichos
+campo:Nome da vacina
+botão:Cancelar > gato
+[peso] petshop.exe | Novo peso - Ficha dos bichos
+campo:Peso de hoje em quilos
+botão:Cancelar > gato
+botão:Guardar ? 4 > pesado
+tecla enter ? 4 > pesado
+[pesado] petshop.exe | Pingo, gato - Ficha dos bichos
+texto:Último peso: 4 quilos, hoje
+botão:Nova vacina
+botão:Novo peso
+= quantos degraus eu subo até o mirante? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])312(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\btrezentos e doze\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] mirante.exe | Como chegar - Mirante do Sino
+texto:Escadaria: 312 degraus
+texto:Altura: 120 metros
+texto:Rampa: 850 metros
+= quem é o técnico do time de vôlei? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:leo)).*(?:leo)/
+[inicio] clube.exe | Técnicos - Clube da Vila
+item:Futebol, Rafa
+item:Vôlei, Leo
+item:Natação, Helena
+= qual mesa ficou reservada pra gente no restaurante? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:(?<!\d)0?9(?!\d|:)|\bnove\b)).*(?:(?<!\d)0?9(?!\d|:)|\bnove\b)/
+[inicio] cantina.exe | Sua reserva - Reservas da cantina
+texto:Hoje, 20:00, 4 pessoas
+texto:Mesa 9, na varanda
+texto:Tolerância: 15 minutos
+= caminhão pode passar na ponte? | /(?is)^(?!\W*(?:sim|pode|liberad)\b)(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:\bn[ãa]o\b|proibid|s[óo] (?:carro|passam|podem|para carro)|interditad)/
+[inicio] estradas.exe | Ponte do Riacho - Estradas da região
+texto:Carros e motos: liberado
+texto:Caminhões: proibido
+texto:Desvio pela estrada velha
+= quanto ainda tem na caixinha do café? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])34(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\btrinta e quatro\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] caixinha.exe | Este mês - Caixinha do café
+texto:Entrou: R$ 80,00
+texto:Gasto com pó: R$ 31,00
+texto:Gasto com açúcar: R$ 15,00
+= qual dessas ovelhas nasceu por último? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:nuvem)).*(?:nuvem)/
+[inicio] rebanho.exe | Nascimentos do ano - Rebanho
+item:Mimosa, nasceu em 03/08
+item:Nuvem, nasceu em 14/11
+item:Algodão, nasceu em 22/09
+item:Farinha, nasceu em 30/06
+= que cor ganhou a votação do portão? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:verde)).*(?:verde)/
+[inicio] votacao.exe | Cor do portão, encerrada - Votação do prédio
+item:Azul, 9 votos
+item:Verde, 17 votos
+item:Cinza, 12 votos
+= vai ter intérprete de libras na palestra de abertura? | /(?is)^(?!.*n[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:\W*sim\b|(?:(?!\bn[ãa]o\b).)*(?:\bsim\b|tem int[ée]rprete|ter[áa]|vai ter|com int[ée]rprete|haver[áa]))/
+[inicio] congresso.exe | Programação - Encontro de jardineiros
+item:Palestra de abertura, 09:00 > abertura
+item:Oficina de enxerto, 11:00 > enxerto
+[abertura] congresso.exe | Palestra de abertura - Encontro de jardineiros
+texto:Auditório grande
+texto:Com intérprete de libras
+texto:Sem transmissão pela internet
+botão:Voltar > inicio
+[enxerto] congresso.exe | Oficina de enxerto - Encontro de jardineiros
+texto:Sala pequena
+texto:Sem intérprete de libras
+botão:Voltar > inicio
+= quanto tempo falta pro carro elétrico terminar de carregar? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:.*(?:(?<![\d:.,])45 ?(?:min|m\b)|quarenta e cinco minutos|(?<!\d)0?0:45|tr[êe]s quartos de hora)|\W*(?:faltam )?45\W*$)/
+[inicio] recarga.exe | Carregando - Ponto de recarga
+texto:Bateria: 72%
+texto:Carregando há 1 h 20 min
+texto:Faltam 45 min
+= que dia a Marina volta de viagem? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d\/])0?21(?:\/0?1(?!\d)| (?:de )?jan(?:eiro)?\b)|\bdia 0?21\b(?!\/| de)|\b(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )vinte e um de jan(?:eiro)?\b)/
+[inicio] viagens.exe | Marina, Serra Clara - Viagens da turma
+texto:Ida: 08/01
+texto:Passeio de trem: 12/01
+texto:Volta: 21/01

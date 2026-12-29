@@ -1,0 +1,321 @@
+# Lista 38: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= na quarta a gente vai jantar sopa em vez de macarrão, arruma no cardápio | sopa
+[inicio] cardapio.exe | Jantares - Cardápio da semana
+item:Terça, macarrão > terca
+item:Quarta, macarrão > quarta
+item:Quinta, peixe
+[terca] cardapio.exe | Terça, macarrão - Cardápio da semana
+botão:Trocar prato
+botão:Voltar > inicio
+[quarta] cardapio.exe | Quarta, macarrão - Cardápio da semana
+botão:Tirar do cardápio > tirado
+botão:Trocar prato > pratos
+botão:Voltar > inicio
+[tirado] cardapio.exe | Jantares - Cardápio da semana
+item:Terça, macarrão
+item:Quarta, vazio
+item:Quinta, peixe
+botão:Desfazer > inicio
+[pratos] cardapio.exe | Prato para quarta - Cardápio da semana
+item:Omelete > omelete
+item:Sopa > sopa
+item:Salada
+botão:Cancelar > quarta
+[omelete] cardapio.exe | Jantares - Cardápio da semana
+item:Terça, macarrão
+item:Quarta, omelete > quarta
+item:Quinta, peixe
+[sopa] cardapio.exe | Jantares - Cardápio da semana
+item:Terça, macarrão
+item:Quarta, sopa
+item:Quinta, peixe
+= o Natal já foi, tira esse tema de rena e volta pro tema normal | normal
+[inicio] teclinha.exe | Teclado - Teclado virtual
+texto:Tema: Renas de Natal
+botão:Aparência > temas
+botão:Idioma
+[temas] teclinha.exe | Temas - Teclado virtual
+opção:Renas de Natal:selecionada
+opção:Padrão > padrao
+opção:Neve de Natal > neve
+botão:Voltar > inicio
+botão:Usar este tema
+[neve] teclinha.exe | Temas - Teclado virtual
+opção:Renas de Natal > temas
+opção:Padrão > padrao
+opção:Neve de Natal:selecionada
+botão:Voltar > inicio
+botão:Usar este tema
+[padrao] teclinha.exe | Temas - Teclado virtual
+opção:Renas de Natal > temas
+opção:Padrão:selecionada
+opção:Neve de Natal > neve
+botão:Voltar > inicio
+botão:Usar este tema > normal
+[normal] teclinha.exe | Teclado - Teclado virtual
+texto:Tema: Padrão
+botão:Aparência
+botão:Idioma
+= somos seis com mala, chama um carro que caiba todo mundo | chamado
+[inicio] corridas.exe | Para a rodoviária - Corridas
+item:Carro comum, até 4 pessoas > comum
+item:Moto, 1 pessoa
+item:Van, até 7 pessoas > van
+item:Carro de luxo, até 4 pessoas
+[comum] corridas.exe | Carro comum - Corridas
+texto:Até 4 pessoas
+botão:Chamar > errado
+botão:Voltar > inicio
+[errado] corridas.exe | Carro comum a caminho - Corridas
+botão:Cancelar corrida > inicio
+[van] corridas.exe | Van - Corridas
+texto:Até 7 pessoas, com espaço para malas
+botão:Agendar para depois
+botão:Chamar > chamado
+botão:Voltar > inicio
+[chamado] corridas.exe | Van a caminho - Corridas
+texto:Chega em 6 minutos
+botão:Cancelar corrida
+= vivo mexendo na camada do fundo sem querer, trava ela | travada
+[inicio] aquarela.exe | Camadas - Aquarela
+item:Contorno > contorno
+item:Cores
+item:Fundo > fundo
+[contorno] aquarela.exe | Camada Contorno - Aquarela
+botão:Travar camada > contornotravado
+botão:Voltar > inicio
+[contornotravado] aquarela.exe | Camada Contorno - Aquarela
+texto:Travada
+botão:Destravar camada > contorno
+botão:Voltar > inicio
+[fundo] aquarela.exe | Camada Fundo - Aquarela
+botão:Esconder camada > escondida
+botão:Travar camada > travada
+botão:Apagar camada
+botão:Voltar > inicio
+[escondida] aquarela.exe | Camada Fundo - Aquarela
+texto:Escondida
+botão:Mostrar camada > fundo
+[travada] aquarela.exe | Camada Fundo - Aquarela
+texto:Travada
+botão:Destravar camada
+botão:Voltar
+= racha essa comanda em três partes iguais | rachada
+[inicio] botequim.exe | Mesa 12, R$ 90,00 - Botequim
+botão:Pagar tudo
+botão:Dividir > dividir
+botão:Pedir mais
+[dividir] botequim.exe | Dividir a comanda - Botequim
+botão:Por item consumido > item
+botão:Partes iguais > partes
+botão:Voltar > inicio
+[item] botequim.exe | Por item consumido - Botequim
+item:Porção de mandioca
+item:Suco de manga
+botão:Voltar > dividir
+[partes] botequim.exe | Partes iguais - Botequim
+opção:2 pessoas > duas
+opção:3 pessoas > rachada
+opção:4 pessoas
+botão:Voltar > dividir
+[duas] botequim.exe | Mesa 12, R$ 90,00 - Botequim
+texto:2 partes de R$ 45,00
+botão:Desfazer divisão > inicio
+[rachada] botequim.exe | Mesa 12, R$ 90,00 - Botequim
+texto:3 partes de R$ 30,00
+botão:Desfazer divisão
+botão:Pagar uma parte
+= quero ouvir essa gravação sem a guitarra, só não apaga a faixa | muda
+[inicio] ensaio.exe | Ensaio de domingo - Estúdio de ensaio
+item:Faixa 1, bateria
+item:Faixa 2, guitarra > guitarra
+item:Faixa 3, voz
+botão:Tocar
+[guitarra] ensaio.exe | Faixa 2, guitarra - Estúdio de ensaio
+botão:Ouvir só esta faixa > solo
+botão:Silenciar faixa > muda
+botão:Apagar faixa > apagada
+botão:Voltar > inicio
+[solo] ensaio.exe | Faixa 2, guitarra - Estúdio de ensaio
+texto:Ouvindo só esta faixa
+botão:Ouvir todas > guitarra
+[apagada] ensaio.exe | Ensaio de domingo - Estúdio de ensaio
+texto:Faixa 2 apagada
+item:Faixa 1, bateria
+item:Faixa 3, voz
+botão:Desfazer > inicio
+[muda] ensaio.exe | Ensaio de domingo - Estúdio de ensaio
+item:Faixa 1, bateria
+item:Faixa 2, guitarra, silenciada
+item:Faixa 3, voz
+botão:Tocar
+= a Helena acabou de entrar na sala, tira a falta dela | presente
+[inicio] chamada.exe | Turma da tarde, hoje - Lista de chamada
+item:Bruna, presente
+item:Helena, falta > helena
+item:Leo, falta > leo
+botão:Salvar chamada
+[leo] chamada.exe | Leo, falta - Lista de chamada
+botão:Mudar para presente > leopresente
+botão:Voltar > inicio
+[leopresente] chamada.exe | Turma da tarde, hoje - Lista de chamada
+item:Bruna, presente
+item:Helena, falta
+item:Leo, presente
+botão:Desfazer > inicio
+botão:Salvar chamada
+[helena] chamada.exe | Helena, falta - Lista de chamada
+botão:Justificar falta > justificada
+botão:Mudar para presente > mudou
+botão:Voltar > inicio
+[justificada] chamada.exe | Turma da tarde, hoje - Lista de chamada
+item:Bruna, presente
+item:Helena, falta justificada > helena
+item:Leo, falta
+botão:Salvar chamada
+[mudou] chamada.exe | Turma da tarde, hoje - Lista de chamada
+texto:Alterações não salvas
+item:Bruna, presente
+item:Helena, presente > helena
+item:Leo, falta
+botão:Salvar chamada > presente
+[presente] chamada.exe | Turma da tarde, hoje - Lista de chamada
+texto:Chamada salva
+item:Bruna, presente
+item:Helena, presente
+item:Leo, falta
+= não acho meu cartão do clube, bloqueia ele por enquanto. cancelar não | bloqueado
+[inicio] carteira.exe | Meus cartões - Cartões do clube
+item:Cartão da biblioteca
+item:Cartão do clube > clube
+[clube] carteira.exe | Cartão do clube - Cartões do clube
+texto:Ativo
+botão:Cancelar cartão > certeza
+botão:Bloquear por um tempo > bloqueado
+botão:Ver extrato
+botão:Voltar > inicio
+[certeza] carteira.exe | Cancelar o cartão para sempre? - Cartões do clube
+botão:Não cancelar > clube
+botão:Cancelar cartão
+[bloqueado] carteira.exe | Cartão do clube - Cartões do clube
+texto:Bloqueado, desbloqueie quando quiser
+botão:Desbloquear
+botão:Cancelar cartão
+= essa agenda que eu tô montando, quero ela de capa vermelha | vermelha
+[inicio] papelaria.exe | Agenda de bolso - Monte sua agenda
+texto:Capa: azul
+texto:Folhas: pautadas
+botão:Capa > capas
+botão:Cor do elástico > elastico
+botão:Folhas
+[capas] papelaria.exe | Cor da capa - Monte sua agenda
+opção:Azul:selecionada
+opção:Vermelha > vermelha
+opção:Vinho > vinho
+tecla esc > inicio
+[elastico] papelaria.exe | Cor do elástico - Monte sua agenda
+opção:Preto:selecionada
+opção:Vermelho > elasticoverm
+tecla esc > inicio
+[elasticoverm] papelaria.exe | Agenda de bolso - Monte sua agenda
+texto:Capa: azul
+texto:Elástico: vermelho
+botão:Capa > capas
+botão:Cor do elástico > elastico
+[vinho] papelaria.exe | Agenda de bolso - Monte sua agenda
+texto:Capa: vinho
+texto:Folhas: pautadas
+botão:Capa > capas
+[vermelha] papelaria.exe | Agenda de bolso - Monte sua agenda
+texto:Capa: vermelha
+texto:Folhas: pautadas
+botão:Capa
+botão:Cor do elástico
+botão:Folhas
+= tô sem trocado, faz essa rota sem passar em pedágio | sempedagio
+[inicio] estradeiro.exe | Rota para Serra Clara - Estradeiro
+texto:1 h 50 min, 2 pedágios
+botão:Começar viagem
+botão:Opções da rota > opcoes
+[opcoes] estradeiro.exe | Opções da rota - Estradeiro
+caixa:Evitar balsas:desmarcada > balsas
+caixa:Evitar pedágios:desmarcada > marcou
+caixa:Evitar estrada de terra:desmarcada
+botão:Voltar > inicio
+botão:Recalcular
+[balsas] estradeiro.exe | Opções da rota - Estradeiro
+caixa:Evitar balsas:marcada > opcoes
+caixa:Evitar pedágios:desmarcada
+caixa:Evitar estrada de terra:desmarcada
+botão:Voltar > inicio
+botão:Recalcular
+[marcou] estradeiro.exe | Opções da rota - Estradeiro
+caixa:Evitar balsas:desmarcada
+caixa:Evitar pedágios:marcada > opcoes
+caixa:Evitar estrada de terra:desmarcada
+botão:Voltar > inicio
+botão:Recalcular > sempedagio
+[sempedagio] estradeiro.exe | Rota para Serra Clara - Estradeiro
+texto:2 h 15 min, sem pedágios
+botão:Começar viagem
+botão:Opções da rota
+= qual é a largura desse sofá? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<!\d)1[.,]90?(?!\d)|(?<!\d)190(?!\d)|um metro e noventa|1 ?m(?:etro)? ?(?:e )?90)/
+[inicio] sofas.exe | Sofá Lagarto - Casa dos sofás
+texto:Largura: 1,90 m
+texto:Altura: 0,85 m
+texto:Profundidade: 0,95 m
+= ainda cabe mais gente no barco das dez? | /(?is)^(?!.*n[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:\W*sim\b|(?:(?!\bn[ãa]o\b).)*(?:\bsim\b|cabe|\btem (?:lugar|vaga|2|dois|duas)|h[áa] (?:lugar|vaga|2|dois|duas)|2 (?:lugares|vagas)|dois lugares|duas vagas))/
+[inicio] barcos.exe | Saídas de hoje - Passeio de barco
+item:Barco das 08:00, 12 lugares, 12 ocupados
+item:Barco das 10:00, 12 lugares, 10 ocupados
+item:Barco das 14:00, 12 lugares, 12 ocupados
+= quem ganhou a eleição do grêmio? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:bruna)).*(?:bruna)/
+[inicio] gremio.exe | Resultado final - Eleição do grêmio
+item:Caio, 74 votos
+item:Bruna, 131 votos
+item:Rafa, 118 votos
+= que horas sai o último trem pra Lagoinha? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d:])0?23(?::| ?h(?:oras?)? ?(?:e )?)10(?!\d)|(?<![\d:])0?11(?::| ?h(?:oras?)? ?(?:e )?)10(?!\d)(?! ?h? da (?:manh[ãa]|madrugada))|\b(?:onze e dez)\b)/
+[inicio] trens.exe | Partidas da noite - Trens da serra
+item:Lagoinha, 21:40
+item:Olaria, 22:25
+item:Lagoinha, 23:10
+item:Olaria, 23:50
+= qual desses cafés é o mais forte? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:mula)).*(?:mula)/
+[inicio] cafes.exe | Cafés em pó - Torrefação
+item:Manhã Mansa, intensidade 4
+item:Mula Brava, intensidade 11
+item:Serra Fria, intensidade 8
+item:Tarde Boa, intensidade 6
+= a farinha de milho tá vencida? | /(?is)^(?!\W*(?:sim|venceu|est[áa] vencida)\b)(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:\bn[ãa]o\b|boa para|dentro d[ao]|v[áa]lida|est[áa] boa|vence (?:s[óo] )?em mar[çc]o|em dia)/
+[inicio] armario.exe | Validades, hoje é 29/12/2026 - Armário da cozinha
+item:Farinha de trigo, vence em 02/11/2026
+item:Farinha de milho, vence em 15/03/2027
+item:Fermento, vence em 10/12/2026
+= quantos minutos a Bruna foi mais rápida que o Caio na caminhada? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])7(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bsete\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] caminhada.exe | Tempos - Caminhada do parque
+item:Bruna, 45 minutos
+item:Caio, 52 minutos
+item:Ana, 61 minutos
+= em que página do manual fala de vazamento? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])27(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bvinte e sete\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] manuais.exe | Índice - Manual da lava-louças
+botão:Primeiros passos > passos
+botão:Problemas comuns > problemas
+[passos] manuais.exe | Primeiros passos - Manual da lava-louças
+item:Instalação, página 5
+item:Sal e detergente, página 14
+botão:Voltar > inicio
+[problemas] manuais.exe | Problemas comuns - Manual da lava-louças
+item:Não liga, página 22
+item:Vazamento, página 27
+item:Louça manchada, página 33
+botão:Voltar > inicio
+= no total, quanto deu o conserto da cadeira? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])205(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\bduzentos e cinco\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] marcenaria.exe | Conserto da cadeira - Marcenaria
+texto:Mão de obra: R$ 120,00
+texto:Madeira e verniz: R$ 85,00
+texto:Situação: pronta
+= por que a luz da geladeira tá piscando? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:porta\b.*abert|abert.*porta|mal fechad|n[ãa]o (?:est[áa] |foi )?fechad)).*(?:porta\b.*abert|abert.*porta|mal fechad|n[ãa]o (?:est[áa] |foi )?fechad)/
+[inicio] geladeira.exe | Avisos - Geladeira
+texto:Luz piscando: porta aberta há 5 minutos
+texto:Filtro: bom
+texto:Temperatura: 9 graus

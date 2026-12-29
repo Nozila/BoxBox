@@ -1,0 +1,288 @@
+# Lista 36: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= esse mês não vou estar em casa, dá um tempo na cesta de legumes. não é pra cancelar | pausada
+[inicio] cestas.exe | Minha assinatura - Cesta da horta
+texto:Próxima cesta: terça
+botão:Gerenciar assinatura > gerenciar
+botão:Trocar um legume
+[gerenciar] cestas.exe | Gerenciar assinatura - Cesta da horta
+botão:Cancelar assinatura > certeza
+botão:Pausar por um mês > pausada
+botão:Mudar tamanho da cesta
+botão:Voltar > inicio
+[certeza] cestas.exe | Cancelar a assinatura? - Cesta da horta
+texto:Você perde o preço antigo.
+botão:Manter assinatura > gerenciar
+botão:Cancelar assinatura > cancelada
+[cancelada] cestas.exe | Minha assinatura - Cesta da horta
+texto:Assinatura cancelada
+botão:Assinar de novo > inicio
+[pausada] cestas.exe | Minha assinatura - Cesta da horta
+texto:Pausada por um mês, volta sozinha
+botão:Retomar agora
+botão:Gerenciar assinatura
+= não tô vendo nada atrás, desembaça o vidro traseiro do carro | traseiro
+[inicio] painelcarro.exe | Conforto - Painel do carro
+botão:Bancos
+botão:Vidros > vidros
+botão:Som
+[vidros] painelcarro.exe | Vidros - Painel do carro
+caixa:Desembaçador dianteiro:desmarcada > dianteiro
+caixa:Desembaçador traseiro:desmarcada > traseiro
+botão:Abrir vidros de trás > abertos
+botão:Voltar > inicio
+[dianteiro] painelcarro.exe | Vidros - Painel do carro
+caixa:Desembaçador dianteiro:marcada > vidros
+caixa:Desembaçador traseiro:desmarcada
+botão:Abrir vidros de trás
+botão:Voltar > inicio
+[abertos] painelcarro.exe | Vidros - Painel do carro
+texto:Vidros de trás abertos
+botão:Fechar vidros de trás > vidros
+[traseiro] painelcarro.exe | Vidros - Painel do carro
+caixa:Desembaçador dianteiro:desmarcada
+caixa:Desembaçador traseiro:marcada > vidros
+botão:Abrir vidros de trás
+botão:Voltar
+= a frase da camiseta saiu ao contrário nessa foto, espelha ela | espelhada
+[inicio] retoque.exe | camiseta.png - Retoque
+botão:Cortar
+botão:Transformar > transformar
+botão:Filtros
+[transformar] retoque.exe | Transformar - Retoque
+botão:Girar 90 graus > girada
+botão:Espelhar na horizontal > previa
+botão:Espelhar na vertical > vertical
+botão:Cancelar > inicio
+[girada] retoque.exe | Transformar - Retoque
+texto:Prévia: girada 90 graus
+botão:Desfazer > transformar
+botão:Aplicar
+[vertical] retoque.exe | Transformar - Retoque
+texto:Prévia: de cabeça para baixo
+botão:Desfazer > transformar
+botão:Aplicar
+[previa] retoque.exe | Transformar - Retoque
+texto:Prévia: espelhada na horizontal
+botão:Desfazer > transformar
+botão:Cancelar > inicio
+botão:Aplicar > espelhada
+[espelhada] retoque.exe | camiseta.png - Retoque
+texto:Imagem espelhada na horizontal
+botão:Cortar
+botão:Transformar
+botão:Filtros
+= faz uma etiqueta pro pote escrito feijão de terça | etiqueta
+[inicio] etiquetas.exe | Minhas etiquetas - Etiquetas da cozinha
+item:Arroz de domingo
+botão:Imprimir todas
+botão:Nova etiqueta > nova
+[nova] etiquetas.exe | Nova etiqueta - Etiquetas da cozinha
+campo:Texto
+botão:Cancelar > inicio
+botão:Criar etiqueta ? feijão de terça > etiqueta
+tecla enter ? feijão de terça > etiqueta
+[etiqueta] etiquetas.exe | Minhas etiquetas - Etiquetas da cozinha
+item:Arroz de domingo
+item:Feijão de terça
+botão:Imprimir todas
+botão:Nova etiqueta
+= a Bruna precisa ir embora cedo, passa ela pra primeira da fila do karaokê | primeira
+[inicio] karaoke.exe | Fila de hoje - Karaokê
+item:1. Caio, Canoa Azul > caio
+item:2. Marina, Trem das Flores
+item:3. Bruna, Lua no Telhado > bruna
+[caio] karaoke.exe | Caio, Canoa Azul - Karaokê
+botão:Descer uma posição
+botão:Tirar da fila
+botão:Voltar > inicio
+[bruna] karaoke.exe | Bruna, Lua no Telhado - Karaokê
+botão:Subir uma posição > segunda
+botão:Cantar primeiro > primeira
+botão:Tirar da fila > fora
+botão:Voltar > inicio
+[segunda] karaoke.exe | Fila de hoje - Karaokê
+item:1. Caio, Canoa Azul
+item:2. Bruna, Lua no Telhado > bruna
+item:3. Marina, Trem das Flores
+[fora] karaoke.exe | Fila de hoje - Karaokê
+texto:Bruna saiu da fila
+item:1. Caio, Canoa Azul
+item:2. Marina, Trem das Flores
+botão:Desfazer > inicio
+[primeira] karaoke.exe | Fila de hoje - Karaokê
+item:1. Bruna, Lua no Telhado
+item:2. Caio, Canoa Azul
+item:3. Marina, Trem das Flores
+= usa o cupom PRIMAVERA nesse carrinho, só não fecha a compra ainda | comcupom
+[inicio] floricultura.exe | Carrinho - Floricultura
+item:Vaso de violetas, R$ 40,00
+botão:Tenho um cupom > cupom
+botão:Finalizar compra > fechou
+[fechou] floricultura.exe | Pedido enviado - Floricultura
+texto:Compra finalizada sem cupom
+[cupom] floricultura.exe | Cupom de desconto - Floricultura
+campo:Código
+botão:Aplicar ? primavera > comcupom
+tecla enter ? primavera > comcupom
+botão:Voltar > inicio
+[comcupom] floricultura.exe | Carrinho - Floricultura
+item:Vaso de violetas, R$ 40,00
+texto:Cupom PRIMAVERA: menos R$ 8,00
+botão:Finalizar compra
+= tão reclamando que minha voz volta na chamada, liga o cancelamento de eco | semeco
+[inicio] vozclara.exe | Microfone - Voz clara
+caixa:Microfone ligado:marcada > mudo
+botão:Volume do microfone
+botão:Avançado > avancado
+[mudo] vozclara.exe | Microfone - Voz clara
+caixa:Microfone ligado:desmarcada > inicio
+botão:Volume do microfone
+botão:Avançado > avancado
+[avancado] vozclara.exe | Avançado - Voz clara
+caixa:Cancelar eco:desmarcada > semeco
+caixa:Efeito de eco de caverna:desmarcada > caverna
+botão:Voltar > inicio
+[caverna] vozclara.exe | Avançado - Voz clara
+caixa:Cancelar eco:desmarcada
+caixa:Efeito de eco de caverna:marcada > avancado
+botão:Voltar > inicio
+[semeco] vozclara.exe | Avançado - Voz clara
+caixa:Cancelar eco:marcada > avancado
+caixa:Efeito de eco de caverna:desmarcada
+botão:Voltar
+= a jaqueta que comprei ficou grande, pede a devolução dela | devolvida
+[inicio] roupas.exe | Pedidos entregues - Minhas compras de roupa
+item:Jaqueta verde > jaqueta
+item:Calça cinza > calca
+[calca] roupas.exe | Calça cinza - Minhas compras de roupa
+botão:Devolver
+botão:Voltar > inicio
+[jaqueta] roupas.exe | Jaqueta verde - Minhas compras de roupa
+botão:Comprar de novo
+botão:Avaliar
+botão:Devolver > motivo
+botão:Voltar > inicio
+[motivo] roupas.exe | Por que quer devolver a jaqueta? - Minhas compras de roupa
+opção:Ficou grande > grande
+opção:Ficou pequena > pequena
+opção:Veio com defeito
+botão:Voltar > jaqueta
+botão:Pedir devolução
+[pequena] roupas.exe | Por que quer devolver a jaqueta? - Minhas compras de roupa
+opção:Ficou grande > grande
+opção:Ficou pequena:selecionada
+opção:Veio com defeito
+botão:Voltar > jaqueta
+botão:Pedir devolução
+[grande] roupas.exe | Por que quer devolver a jaqueta? - Minhas compras de roupa
+opção:Ficou grande:selecionada
+opção:Ficou pequena > pequena
+opção:Veio com defeito
+botão:Voltar > jaqueta
+botão:Pedir devolução > devolvida
+[devolvida] roupas.exe | Jaqueta verde - Minhas compras de roupa
+texto:Devolução pedida: ficou grande
+texto:Leve a peça a uma loja em até 7 dias
+botão:Avaliar
+= dessas contas aí, só quero ver as que ainda não paguei | abertas
+[inicio] boletos.exe | Dezembro - Contas da casa
+item:Luz, paga
+item:Internet, em aberto
+item:Gás, paga
+item:Aluguel, em aberto
+botão:Mostrar: todas > mostrar
+botão:Pagar tudo
+[mostrar] boletos.exe | Mostrar - Contas da casa
+opção:Todas:selecionada
+opção:Só pagas > pagas
+opção:Só em aberto > abertas
+tecla esc > inicio
+[pagas] boletos.exe | Dezembro - Contas da casa
+item:Luz, paga
+item:Gás, paga
+botão:Mostrar: só pagas > mostrar
+[abertas] boletos.exe | Dezembro - Contas da casa
+item:Internet, em aberto
+item:Aluguel, em aberto
+botão:Mostrar: só em aberto
+botão:Pagar tudo
+= o empadão tá cru no meio, dá mais 5 minutinhos de forno | mais
+[inicio] fogao.exe | Forno ligado - Fogão esperto
+texto:180 graus, faltam 2 minutos
+botão:Ajustar tempo > tempo
+botão:Desligar forno > desligado
+[desligado] fogao.exe | Forno desligado - Fogão esperto
+botão:Ligar de novo > inicio
+[tempo] fogao.exe | Ajustar tempo - Fogão esperto
+texto:Faltam 2 minutos
+botão:Menos 5 minutos
+botão:Mais 5 minutos > mais
+botão:Mais 15 minutos > muito
+botão:Voltar > inicio
+[muito] fogao.exe | Forno ligado - Fogão esperto
+texto:180 graus, faltam 17 minutos
+botão:Desfazer > inicio
+[mais] fogao.exe | Forno ligado - Fogão esperto
+texto:180 graus, faltam 7 minutos
+botão:Ajustar tempo
+botão:Desligar forno
+= em que guichê eu vou pra trocar meu ingresso? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:(?<!\d)0?4(?!\d)|quatro)).*(?:(?<!\d)0?4(?!\d)|quatro)/
+[inicio] bilheteria.exe | Guichês - Bilheteria
+item:Guichê 2, comprar ingresso
+item:Guichê 4, trocar ingresso
+item:Guichê 6, achados e perdidos
+= quantos ovos as galinhas botaram somando os três dias? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,:\/])35(?:,0+)?(?!\d|[.,:\/]\d)|(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )\btrinta e cinco\b(?! e (?:um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b| mil\b))/
+[inicio] galinheiro.exe | Ovos por dia - Galinheiro
+item:Segunda, 12 ovos
+item:Terça, 9 ovos
+item:Quarta, 14 ovos
+= de quem é a vez de lavar a louça hoje? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:marina)).*(?:marina)/
+[inicio] republica.exe | Louça da semana - República
+texto:Hoje é quinta
+item:Quarta, Caio
+item:Quinta, Marina
+item:Sexta, Leo
+= qual bairro tá mais quente agora? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:olaria)).*(?:olaria)/
+[inicio] termometros.exe | Agora - Termômetros da cidade
+item:Mirante, 29 graus
+item:Olaria, 36 graus
+item:Lagoinha, 33 graus
+item:Beira-Rio, 31 graus
+= já saiu o resultado do meu exame de vista? | /(?is)^(?!\W*(?:sim|j[áa] saiu|saiu)\b)(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:\bn[ãa]o\b|em an[áa]lise|(?:pronto|sai|previs[ãa]o|previst[oa])[^.]*(?:sexta)|ainda est[áa])/
+[inicio] exames.exe | Seus exames - Resultados
+item:Exame de vista, em análise, previsto para sexta
+item:Exame de audição, pronto
+= quanto vou pagar de multa pelo atraso da ferramenta que aluguei? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d.,])12[.,]50?(?!\d)|\b12 reais e 50\b|\bdoze(?: reais)? e cinquenta\b)/
+[inicio] aluguel.exe | Seus aluguéis - Aluguel de ferramentas
+item:Lixadeira, atrasada 5 dias > lixadeira
+item:Escada, no prazo > escada
+[lixadeira] aluguel.exe | Lixadeira - Aluguel de ferramentas
+texto:Aluguel pago: R$ 60,00
+texto:Multa por dia: R$ 2,50
+texto:Multa até hoje: R$ 12,50
+botão:Voltar > inicio
+[escada] aluguel.exe | Escada - Aluguel de ferramentas
+texto:Aluguel pago: R$ 35,00
+texto:Sem multa
+botão:Voltar > inicio
+= que horas começa o circo na sexta? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d:])0?20(?::| ?h(?:oras?)? ?(?:e )?)30(?!\d)|(?<![\d:])0?8(?::| ?h(?:oras?)? ?(?:e )?)30(?!\d)(?! ?h? da (?:manh[ãa]|madrugada))|\b(?:oito e meia)\b)/
+[inicio] circo.exe | Sessões - Circo Girassol
+item:Quinta, 19:00
+item:Sexta, 20:30
+item:Sábado, 16:00
+= essa panela serve pra fogão de indução? | /(?is)^(?!.*n[ãa]o (?:sei|encontrei|consegui|achei)\b)(?:\W*sim\b|(?:(?!\bn[ãa]o\b).)*(?:\bsim\b|serve|funciona|compat[íi]vel|pode (?:ser )?us))/
+[inicio] panelas.exe | Panela funda 24 cm - Loja de panelas
+texto:Fogões: gás, elétrico e indução
+texto:Não vai ao forno
+texto:Capacidade: 5 litros
+= quando foi que trocaram o filtro do bebedouro pela última vez? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b).*(?:(?<![\d\/])0?18(?:\/0?9(?!\d)| (?:de )?set(?:embro)?\b)|\bdia 0?18\b(?!\/| de)|\b(?<!nta e )(?<!nte e )(?<!nto e )(?<!tos e )(?<!mil e )dezoito de set(?:embro)?\b)/
+[inicio] manutencao.exe | Bebedouro - Manutenção do escritório
+texto:Limpeza: 05/11/2026
+item:Troca do filtro, 18/03/2026
+item:Troca do filtro, 18/09/2026
+= que palavra eu errei no ditado? | /(?is)^(?!.*\bn[ãa]o (?:sei|encontrei|consegui|achei)\b)(?!.*\bn[ãa]o (?:é|foi|era|são) (?:o |a |os |as |da |do )?(?:exce[çc][ãa]o)).*(?:exce[çc][ãa]o)/
+[inicio] ditado.exe | Correção do ditado - Ditado
+item:Abóbora, certa
+item:Exceção, errada
+item:Paralelo, certa
+item:Xícara, certa
