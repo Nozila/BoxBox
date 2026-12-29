@@ -4905,3 +4905,208 @@ Downloads	Downloads
 A IA hesitou, então perguntei a ela qual destes itens leva até lá.	The AI hesitated, so I asked it which of these items leads there.
 A opção já estava escolhida, e faltava salvar.	The option was already chosen, and it still had to be saved.
 O campo já estava clicado, e faltava escrever nele.	The field was already clicked, and it still needed text.
+O programa baixado não tem a assinatura da Valve. Apaguei sem abrir.	The downloaded program is not signed by Valve. I deleted it without opening it.
+A Steam pediu para esperar, porque houve muitas entradas seguidas. Tente daqui a meia hora.	Steam asked to wait, because there were many sign-ins in a row. Try again in half an hour.
+A conta escolhida não tem este jogo.	The chosen account does not own this game.
+Falta espaço no disco.	Not enough disk space.
+A Steam não respondeu. Veja a internet e tente de novo.	Steam did not answer. Check the internet and try again.
+A Steam disse: 	Steam said: 
+Parou antes do fim. Dá para continuar de onde estava.	It stopped before the end. It can go on from where it was.
+A entrada na Steam venceu ou ainda não foi feita. Toque em Entrar.	The Steam sign-in expired or was never made. Press Sign in.
+O SteamCMD deste computador não tem mais a assinatura da Valve. Não vou abrir. Apague e baixe de novo.	The SteamCMD on this computer is no longer signed by Valve. I will not open it. Delete it and download it again.
+O SteamCMD já está trabalhando. Espere terminar.	SteamCMD is already working. Wait for it to finish.
+Feche a Steam primeiro. Com as duas abertas, uma apaga o trabalho da outra.	Close Steam first. With both open, one erases the work of the other.
+Não achei a pasta da Steam nesse disco.	I did not find the Steam folder on that disk.
+Termine antes o que já começou: 	First finish what was already started: 
+O Windows não deixou gravar na pasta da Steam.	Windows did not allow writing to the Steam folder.
+O Windows não deixou abrir o SteamCMD.	Windows did not allow SteamCMD to open.
+Está tudo no disco. Feche a Steam e toque em Terminar, para ela reconhecer.	Everything is on the disk. Close Steam and press Finish, so that it recognizes the game.
+Sem abrir a Steam	Without opening Steam
+Baixando o SteamCMD da Valve.	Downloading SteamCMD from Valve.
+Perguntando à Steam a versão de cada jogo. A primeira vez demora mais, porque o SteamCMD se atualiza.	Asking Steam for the version of each game. The first time takes longer, because SteamCMD updates itself.
+Entre na janela do SteamCMD. A senha vai do teclado para a Valve: o Box Box não lê aquela janela.	Sign in using the SteamCMD window. The password goes from the keyboard to Valve: Box Box does not read that window.
+O SteamCMD é o programa da própria Valve para baixar jogos sem a loja. Com ele o Box Box procura, baixa, pausa e continua daqui. São menos de 1 MB da Valve, e depois ele mesmo se completa.	SteamCMD is Valve's own program for downloading games without the store. With it, Box Box checks, downloads, pauses and resumes from here. It is less than 1 MB from Valve, and then it completes itself.
+Procurar atualizações já funciona. Para baixar, escolha a conta e digite a senha na janela do SteamCMD.	Checking for updates already works. To download, choose the account and type the password in the SteamCMD window.
+Baixo com a Steam fechada. Para jogar, muitos jogos ainda pedem que ela esteja aberta por trás.	I download with Steam closed. To play, many games still need it open in the background.
+Baixar o SteamCMD	Download SteamCMD
+Procurar atualizações	Check for updates
+ jogo conferido.	 game checked.
+ jogos conferidos.	 games checked.
+Entrar como 	Sign in as 
+Entrada feita. O SteamCMD guarda a sessão, sem a senha.	Signed in. SteamCMD keeps the session, not the password.
+A entrada não terminou. Confira a senha e o código do Steam Guard e tente de novo.	The sign-in did not finish. Check the password and the Steam Guard code and try again.
+Trocar de conta	Change account
+Nenhuma conta entrou na Steam neste computador ainda.	No account has signed in to Steam on this computer yet.
+Remover o SteamCMD	Remove SteamCMD
+Removido, com a sessão guardada nele. Os jogos ficaram.	Removed, along with the session kept in it. The games stayed.
+Ele está em uso. Pause o download e tente de novo.	It is in use. Pause the download and try again.
+Conferido 	Checked 
+Pausar	Pause
+A pasta do jogo tem um atalho para outro lugar. Mude este pela própria Steam.	The game folder has a shortcut to somewhere else. Move this one from Steam itself.
+Feche a Steam primeiro. Com ela aberta, ela escreve por cima da mudança.	Close Steam first. While open, it writes over the change.
+Não achei os arquivos deste jogo.	I did not find the files of this game.
+Falta espaço nesse disco: o jogo precisa de 	Not enough space on that disk: the game needs 
+ e há 	 and there are 
+Esse disco está em FAT32, que não aceita arquivos de 4 GB ou mais.	That disk is FAT32, which does not take files of 4 GB or more.
+Já estou mudando um jogo de disco. Espere terminar.	I am already moving a game. Wait for it to finish.
+Já existe uma pasta deste jogo no outro disco. Não vou escrever por cima.	There is already a folder of this game on the other disk. I will not write over it.
+O jogo está aberto. Feche e tente de novo.	The game is open. Close it and try again.
+um arquivo chegou diferente no outro disco	a file arrived different on the other disk
+a Steam foi aberta no meio	Steam was opened halfway
+Parei. O jogo continua onde estava.	Stopped. The game is still where it was.
+Há um arquivo com o caminho comprido demais. Mude este pela própria Steam.	There is a file with a path that is too long. Move this one from Steam itself.
+Não mudei, e o jogo continua onde estava: 	Not moved, and the game is still where it was: 
+O Windows não deixou. O jogo continua onde estava.	Windows did not allow it. The game is still where it was.
+ Sobrou uma cópia pela metade no outro disco, que eu apago na próxima vez.	 A half copy was left on the other disk, and I will delete it next time.
+Não achei o jogo no lugar novo, então não apaguei nada do antigo.	I did not find the game in the new place, so I deleted nothing from the old one.
+O jogo já está no outro disco. Uma parte da pasta antiga está em uso, e eu apago na próxima vez.	The game is already on the other disk. Part of the old folder is in use, and I will delete it next time.
+Uma mudança de disco ficou no meio. Feche a Steam para eu terminar.	A disk change stopped halfway. Close Steam so that I can finish it.
+Mudando de disco	Moving to another disk
+Copiando. O jogo antigo só sai depois que a cópia for conferida.	Copying. The old game only goes away after the copy is checked.
+Conferindo cada arquivo da cópia.	Checking every file of the copy.
+Medindo o jogo e o espaço.	Measuring the game and the space.
+Trocando de lugar.	Changing places.
+Mudar de disco: 	Move to another disk: 
+A Steam só tem pasta neste disco. Crie uma no outro, em Armazenamento da Steam, e volte aqui.	Steam only has a folder on this disk. Create one on the other, in Steam's Storage, and come back here.
+Feche a Steam primeiro, ou mude pela tela de armazenamento dela.	Close Steam first, or move it from its own storage screen.
+Copio, confiro arquivo por arquivo e só então apago o antigo. Se algo falhar, ele fica onde está.	I copy, check file by file and only then delete the old one. If something fails, it stays where it is.
+Para 	To 
+ livres	 free
+O jogo não cabe.	The game does not fit.
+Abrir o armazenamento da Steam	Open Steam's storage
+Deixar onde está	Leave it where it is
+Mudar de disco	Move to another disk
+ agora está em 	 is now on 
+Sem ficha deste jogo	No sheet for this game
+Descrição, conquistas e notícias vêm da Steam. As outras lojas não deixam uma lista pública sem entrar na conta.	Description, achievements and news come from Steam. The other stores do not offer a public list without signing in.
+Atualizando	Updating
+Visto 	Seen 
+Sai em	Comes out on
+Saiu em	Came out on
+Estúdio	Studio
+Editora	Publisher
+Gênero	Genre
+Avaliações na Steam	Steam reviews
+% positivas	% positive
+Última atualização	Last update
+Preço agora	Price now
+% a menos que 	% less than 
+Gratuito	Free
+Lendo o que a Steam publica sobre este jogo.	Reading what Steam publishes about this game.
+A Steam não respondeu e não havia cópia guardada.	Steam did not answer and there was no saved copy.
+A Steam não respondeu agora. Isto é da última vez.	Steam did not answer now. This is from last time.
+Conquistas: a Steam só as guarda neste disco depois que a página do jogo é aberta nela uma vez.	Achievements: Steam only keeps them on this disk after the page of the game is opened in it once.
+Notícias e atualizações	News and updates
+Atualização	Update
+Conquistas	Achievements
+As últimas	The latest
+As mais comuns que faltam	The most common ones missing
+% dos jogadores têm	% of players have it
+Para instalar	To install
+Ocupa cerca de 	Takes about 
+ e baixa 	 and downloads 
+Escolha o disco para baixar por aqui.	Choose the disk to download from here.
+Com o SteamCMD, em Downloads, e a Steam fechada, baixo por aqui e você escolhe o disco.	With SteamCMD, in Downloads, and Steam closed, I download from here and you choose the disk.
+Baixar em 	Download to 
+Ver em Downloads	See in Downloads
+Uma lua que não para no lugar, uma cidade que gira com ela e alguém que precisa consertar as duas antes do amanhecer.	A moon that will not stay put, a city that turns with it and someone who has to fix both before dawn.
+Aventura	Adventure
+Versão 1.4: o bairro das marés	Version 1.4: the tide district
+Uma região nova, menos espera ao carregar e o conserto do elevador que parava.	A new region, shorter loading and a fix for the lift that got stuck.
+Trilha sonora já disponível	Soundtrack now available
+Primeira volta	First lap
+Maré alta	High tide
+Sem perder o chão	Without losing the ground
+Relojoeiro	Clockmaker
+ não deixou o desinstalador deste jogo. Remova por ela mesma.	 did not leave an uninstaller for this game. Remove it from there.
+ Horas e jogos da conta aparecem se você ligar esta loja no GOG Galaxy.	 Hours and account games appear if you connect this store in GOG Galaxy.
+Leio os jogos da conta, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.	I read the account's games, the installed ones and what stopped halfway. It does not write the hours to the disk.
+Leio os instalados. A conta, as horas e os downloads ficam em arquivos que só ela lê.	I read the installed ones. The account, the hours and the downloads are in files only it can read.
+Leio os instalados e a versão. A lista da conta fica cifrada, e as horas não estão no disco.	I read the installed ones and the version. The account list is encrypted, and the hours are not on the disk.
+Leio os instalados e a versão de cada um. A conta e as horas não estão no disco.	I read the installed ones and the version of each. The account and the hours are not on the disk.
+Leio os jogos, as horas e as lojas ligadas no GOG Galaxy.	I read the games, the hours and the stores connected in GOG Galaxy.
+Leio os instalados. As horas não estão no disco.	I read the installed ones. The hours are not on the disk.
+Leio os instalados e a versão. O Windows guarda a conta e os downloads para a própria loja.	I read the installed ones and the version. Windows keeps the account and the downloads for the store itself.
+As outras lojas	The other stores
+jogo instalado	game installed
+jogos instalados	games installed
+Desinstalar 	Uninstall 
+Libera 	Frees 
+ no disco 	 on disk 
+Abro a lista do Windows, e você escolhe o jogo nela.	I open the list of Windows, and you choose the game there.
+Quem remove é o desinstalador da própria loja. Confira se o seu progresso está na nuvem.	The store's own uninstaller removes it. Check that your progress is in the cloud.
+Deixar como está	Leave it as it is
+Neste computador	On this computer
+Nenhum jogo instalado neste computador.	No games installed on this computer.
+ está parado	 is stopped
+ espera a vez	 is waiting its turn
+ espera a Steam fechar	 is waiting for Steam to close
+ está sendo conferido	 is being checked
+ está sendo montado	 is being put together
+ está saindo	 is being removed
+ está baixando	 is downloading
+Nada baixando agora.	Nothing downloading now.
+Pede atualização: 	Needs an update: 
+Pedem atualização: 	Need an update: 
+Não achei jogos instalados com o tamanho anotado.	I did not find installed games with a known size.
+. Os maiores: 	. The biggest: 
+Comecei a atualizar, sem abrir a Steam: 	I started updating, without opening Steam: 
+. Acompanhe em Downloads.	. Follow it in Downloads.
+Abri a Steam: ela só sabe de uma versão nova quando está aberta, e então baixa sozinha.	I opened Steam: it only learns of a new version while open, and then downloads it by itself.
+Abri a Steam para atualizar: 	I opened Steam to update: 
+Os jogos da Steam estão em dia.	The Steam games are up to date.
+ As outras lojas só dizem isso na janela delas.	 The other stores only say that in their own window.
+Pedi à Steam para atualizar: 	I asked Steam to update: 
+Abri o desinstalador de 	I opened the uninstaller of 
+. Termine na janela dele.	. Finish in its window.
+Pedi à Steam para desinstalar 	I asked Steam to uninstall 
+. Ela pode pedir mais um sim na janela dela.	. It may ask for one more yes in its window.
+Abri a biblioteca da Epic. Desinstale 	I opened the Epic library. Uninstall 
+ por lá: ela não aceita esse pedido de fora.	 there: it does not take that request from outside.
+Certo, 	All right, 
+ fica.	 stays.
+Qual deles? 	Which one? 
+Desinstalar eu só faço com você aqui para confirmar.	I only uninstall with you here to confirm.
+ Libera 	 Frees 
+ Confira se o seu progresso está na nuvem. Responda sim ou não.	 Check that your progress is in the cloud. Answer yes or no.
+Olhando as lojas…	Looking at the stores…
+Com 	With 
+ aberto, baixar pode pesar. Peça de novo quando fechar, ou diga "atualiza meus jogos agora".	 open, downloading may slow it down. Ask again when you close it, or say "update my games now".
+ é da 	 is from 
+, que só atualiza pela janela dela.	, which only updates in its own window.
+ já está em dia.	 is already up to date.
+ parece em dia. Com a Steam fechada, confira em Downloads, em Procurar atualizações.	 seems up to date. With Steam closed, check it in Downloads, with Check for updates.
+Pausei. O que veio fica no disco.	Paused. What was downloaded stays on the disk.
+Continuando: 	Continuing: 
+A Steam não deixa outro programa pausar o que ela baixa. Abri a tela de downloads dela.	Steam does not let another program pause what it downloads. I opened its downloads screen.
+Medindo os jogos…	Measuring the games…
+: a loja não anotou o tamanho.	: the store did not write down the size.
+A Steam ainda não guardou as conquistas de 	Steam has not kept the achievements of 
+ neste disco. Ela guarda quando a página do jogo é aberta nela.	 on this disk yet. It keeps them when the page of the game is opened in it.
+Perguntando à Steam…	Asking Steam…
+Olhando a sua lista…	Looking at your list…
+Ainda não sei qual lista olhar. Em Jogos, Grátis, em Lista de desejos da Steam, escolha a conta.	I do not know which list to look at yet. In Games, Free, under Steam wish list, choose the account.
+Nenhum dos 	None of the 
+ jogos da sua lista está com desconto.	 games on your list is discounted.
+Um jogo da sua lista está com desconto: 	One game on your list is discounted: 
+ jogos da sua lista estão com desconto: 	 games on your list are discounted: 
+ A Steam não respondeu agora. Isto é da última vez.	 Steam did not answer now. This is from last time.
+Não achei essa conta.	I did not find that account.
+A Steam não mostrou nenhum jogo. A lista está vazia ou o perfil é privado. Em Privacidade, na Steam, os detalhes dos jogos precisam estar públicos.	Steam showed no games. The list is empty or the profile is private. In Steam's Privacy settings, the game details have to be public.
+Sai em 	Comes out on 
+Sem preço na loja	No price in the store
+Não achei esse jogo na Steam: 	I did not find that game on Steam: 
+, na Steam: 	, on Steam: 
+Lista de desejos da Steam	Steam wish list
+nada com desconto	nothing discounted
+ com desconto	 discounted
+Mostro o preço e o desconto de cada jogo dela. Vai para a Steam só o número da conta, sem senha, e funciona se os detalhes dos jogos do seu perfil forem públicos.	I show the price and the discount of each game on it. Only the account number goes to Steam, with no password, and it works if the game details of your profile are public.
+Perguntando à Steam.	Asking Steam.
+Ver a de 	See the one of 
+Parar de mostrar	Stop showing
+Abrir a página na loja	Open the page in the store
+Abrir na Epic	Open in Epic
+Não consegui apagar tudo: 	I could not delete everything: 
+Cancelado, e o que tinha vindo saiu do disco.	Cancelled, and what had arrived left the disk.
+Cancelado. Toque em Conferir arquivos em 	Cancelled. Press Check files on 
+, para a Steam deixar o jogo inteiro.	, so that Steam makes the game whole.

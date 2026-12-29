@@ -51,6 +51,20 @@ namespace BoxBox
             }
             return name == null ? null : new string[] { name, kind ?? "" };
         }
+        /// Every pair of one sheet, for who wants more than the name.
+        internal static void Every(byte[] b, int at, int end, string[] table, Action<List<string>, string, string> tell)
+        {
+            List<string> path = new List<string>(); while (at < end) { byte t = b[at++]; if (t == 8 || t == 11) { if (path.Count == 0) break; path.RemoveAt(path.Count - 1); continue; } string k; if (table == null) k = Word(b, ref at, end); else { if (at + 4 > end) break; uint n = U(b, at); at += 4; if (n >= table.Length) break; k = table[n]; } if (t == 0) { path.Add(k); if (path.Count > 60) break; } else if (t == 1) tell(path, k, Word(b, ref at, end)); else if (t == 7 || t == 10) { if (at + 8 > end) break; tell(path, k, BitConverter.ToUInt64(b, at).ToString()); at += 8; } else if (t == 2 || t == 3 || t == 4 || t == 6) { if (at + 4 > end) break; if (t == 2) tell(path, k, BitConverter.ToInt32(b, at).ToString()); at += 4; } else break; }
+        }
+        /// Looks for one game in the files of sheets of Steam. The list at the top of each file says which games it has, so the rest is only read when it is there.
+        internal static bool Find(string steam, string app, Action<List<string>, string, string> tell)
+        {
+            uint want; if (!uint.TryParse(app, out want)) return false; string many = Path.Combine(steam, @"appcache\appinfo"); bool found = false; Try(delegate { if (Directory.Exists(many)) foreach (string f in Directory.GetFiles(many, "appinfo_*.vdf")) { byte[] b; using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { byte[] top = new byte[44]; if (s.Read(top, 0, 44) < 44 || U(top, 0) != 0x0756442A) continue; int n = (int)U(top, 16); if (n < 0 || n > 100000 || U(top, 20) != n * 80) continue; byte[] list = new byte[n * 80]; if (s.Read(list, 0, list.Length) < list.Length) continue; bool has = false; for (int i = 0; i < n && !has; i++) has = U(list, i * 80) == want; if (!has) continue; } b = File.ReadAllBytes(f); if (One(b, want, tell)) { found = true; return; } } }); return found;
+        }
+        internal static bool One(byte[] b, uint want, Action<List<string>, string, string> tell)
+        {
+            if (b.Length < 44 || U(b, 0) != 0x0756442A) return false; int n = (int)U(b, 16), side = (int)U(b, 20), words = (int)U(b, 28), start = 44 + side; if (n < 0 || n > 100000 || side != n * 80 || words < 0 || (long)start + words > b.Length) return false; for (int i = 0; i < n; i++) { int e = 44 + i * 80; if (U(b, e) != want) continue; long from = (long)start + words + U(b, e + 4), size = U(b, e + 8); if (size < 24 || from + size > b.Length) return false; Every(b, (int)from + 20, (int)(from + size), Table(b, start, words), tell); return true; } return false;
+        }
         static string Word(byte[] b, ref int at, int end) { int from = at; while (at < end && b[at] != 0) at++; string s = Encoding.UTF8.GetString(b, from, at - from); at++; return s; }
         static string[] Table(byte[] b, int at, int size) { return Encoding.UTF8.GetString(b, at, size).Split('\0'); }
         /// The files of today are 256 small ones; before, it was one big one, with the names inside or in a table at its end.
@@ -128,7 +142,7 @@ namespace BoxBox
         /// Who played it and how much, and what to do with one that is not installed.
         void Owners()
         {
-            Owned.Title t; bool some = mine_.TryGetValue(game, out t), here = OnDisk_(game), bare = !here && !book.Games.ContainsKey(game); Get<ListBox>("GamePart").Visibility = If(!bare); if (bare) foreach (string n in new string[] { "GameNow", "GameTune", "GameLog" }) Get<FrameworkElement>(n).Visibility = Visibility.Collapsed; else GamePart(gamePart);
+            Owned.Title t; bool some = mine_.TryGetValue(game, out t), here = OnDisk_(game), bare = !here && !book.Games.ContainsKey(game); Get<ListBox>("GamePart").Visibility = If(!bare); if (bare) foreach (string n in new string[] { "GameNow", "GameTune", "GameLog" }) Get<FrameworkElement>(n).Visibility = Visibility.Collapsed; else GamePart(gamePart); if (bare) { Get<StackPanel>("GameAbout").Visibility = Visibility.Visible; About_(); }
             Get<Button>("PlayGame").Content = here ? Lang.T("Jogar") : Lang.T("Instalar"); bool steam = some && t.App != null; Get<MenuItem>("StoreOpen").Visibility = If(steam); Get<MenuItem>("StoreRemove").Visibility = If(steam && here); Get<MenuItem>("NotGame").Visibility = If(!bare); if (some && !here) { DateTime when = t.Last; Say("GameLine", (t.Minutes > 0 ? Long(t.Minutes * 60) + Lang.T(" de jogo, pela ") + t.Source + "." : t.By.Count == 0 ? Lang.T("Na sua biblioteca da ") + t.Source + Lang.T(", nunca aberto.") : Lang.T("Na sua conta da ") + t.Source + ".") + (when > DateTime.MinValue ? Lang.T(" Última vez em ") + when.ToString(Lang.En ? "MMMM d, yyyy" : "d 'de' MMMM 'de' yyyy", Lang.Culture) + "." : "") + Lang.T(" Não está instalado.")); }
             Border box = Get<Border>("GameOwners"); StackPanel to = Get<StackPanel>("OwnerList"); to.Children.Clear(); box.Visibility = If(some && t.Minutes > 0); if (!some || t.Minutes == 0) return; List<Owned.Share> by = new List<Owned.Share>(t.By); by.Sort(delegate(Owned.Share a, Owned.Share b) { return b.Minutes.CompareTo(a.Minutes); }); foreach (Owned.Share s in by)
             {

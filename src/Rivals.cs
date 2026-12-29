@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using Microsoft.Win32;
+
+namespace BoxBox
+{
+    /// What the stores besides Steam and Epic leave on this computer that anybody may read: the games, their version, their folder and how to
+    /// remove each one. What they lock away, like hours and the progress of a download, is said to be locked and never guessed.
+    public static class Rivals
+    {
+        /// One line of the list of programs of Windows.
+        public sealed class Entry { public string Key, Name, Maker, Version, Folder, Remove; public long Size; }
+        /// Where a line comes from. null when it is not a game of one of these stores. id: what the store calls the game.
+        internal static string Source(Entry e, out string id)
+        {
+            id = null; string how = e.Remove ?? "", who = e.Maker ?? ""; Match m; if (string.IsNullOrEmpty(e.Name) || Regex.IsMatch(e.Name.Trim(), @"^(?:EA app|EA Desktop|Origin|Ubisoft Connect|Uplay|Battle\.net|GOG GALAXY|Riot Client|Amazon Games)$|\b(?:launcher|Social Club|Games SDK|redistributable)$", RegexOptions.IgnoreCase)) return null;
+            if ((m = Regex.Match(e.Key ?? "", @"^Uplay Install (\d+)$")).Success) { id = m.Groups[1].Value; return "Ubisoft"; } if ((m = Regex.Match(how, @"Battle\.net.*--uid=([\w.]+)", RegexOptions.IgnoreCase)).Success) { id = m.Groups[1].Value; return id.StartsWith("battle.net", StringComparison.OrdinalIgnoreCase) ? null : "Battle.net"; }
+            if ((m = Regex.Match(how, @"[-/]uninstall=(\w+)", RegexOptions.IgnoreCase)).Success && who.IndexOf("Rockstar", StringComparison.OrdinalIgnoreCase) >= 0) { id = m.Groups[1].Value; return id == "launcher" ? null : "Rockstar"; } if ((m = Regex.Match(e.Key ?? "", @"^(\d+)_is1$")).Success && who == "GOG.com") { id = m.Groups[1].Value; return "GOG"; }
+            if ((m = Regex.Match(how, @"--uninstall-product=(\w+)", RegexOptions.IgnoreCase)).Success) { id = m.Groups[1].Value; return id == "Riot_Client" ? null : "Riot"; } if ((e.Key ?? "").StartsWith("AmazonGames/", StringComparison.OrdinalIgnoreCase)) { id = e.Key.Substring(12); return "Amazon Games"; }
+            return Regex.IsMatch(how, @"EAInstaller|__Installer", RegexOptions.IgnoreCase) || who.StartsWith("Electronic Arts", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(e.Folder) ? "EA" : null;
+        }
+        /// The program and what goes after it, from the line Windows keeps. null when the program is not there.
+        internal static string[] Split(string how, Func<string, bool> there)
+        {
+            how = Environment.ExpandEnvironmentVariables(how ?? "").Trim(); if (how == "") return null; Match m = Regex.Match(how, "^\"([^\"]+)\"\\s*(.*)$"); if (m.Success) return there(m.Groups[1].Value) ? new string[] { m.Groups[1].Value, m.Groups[2].Value } : null; m = Regex.Match(how, @"^msiexec(?:\.exe)?\s+(/[xi]\s*\{[0-9a-f-]+\}.*)$", RegexOptions.IgnoreCase); if (m.Success) return new string[] { Path.Combine(Environment.SystemDirectory, "msiexec.exe"), m.Groups[1].Value };
+            for (int at = how.IndexOf(".exe", StringComparison.OrdinalIgnoreCase); at > 0; at = how.IndexOf(".exe", at + 4, StringComparison.OrdinalIgnoreCase)) if ((at + 4 == how.Length || how[at + 4] == ' ') && there(how.Substring(0, at + 4))) return new string[] { how.Substring(0, at + 4), how.Substring(at + 4).Trim() }; return null; // a path with spaces and no quotes
+        }
+        static string S(RegistryKey k, string n) { return Convert.ToString(k.GetValue(n) ?? ""); }
+        static IEnumerable<Entry> Listed()
+        {
+            List<Entry> l = new List<Entry>(); foreach (RegistryKey root in new RegistryKey[] { Registry.LocalMachine, Registry.CurrentUser }) foreach (string at in new string[] { @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" }) try { using (RegistryKey k = root.OpenSubKey(at)) if (k != null) foreach (string n in k.GetSubKeyNames()) using (RegistryKey g = k.OpenSubKey(n)) if (g != null) { long kb; long.TryParse(S(g, "EstimatedSize"), out kb); l.Add(new Entry { Key = n, Name = S(g, "DisplayName"), Maker = S(g, "Publisher"), Version = S(g, "DisplayVersion"), Folder = S(g, "InstallLocation").Trim('"').Replace('/', '\\').TrimEnd('\\'), Remove = S(g, "UninstallString"), Size = kb << 10 }); } } catch (System.Security.SecurityException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
+        }
+        /// The table Battle.net leaves in the folder of each game: the version of the line that is in use.
+        internal static string Blizzard(string text)
+        {
+            string[] rows = (text ?? "").Replace("\r", "").Split('\n'); string[] head = rows[0].Split('|'); int v = Array.FindIndex(head, delegate(string h) { return h.StartsWith("Version!"); }), a = Array.FindIndex(head, delegate(string h) { return h.StartsWith("Active!"); }); if (v < 0) return null; for (int i = 1; i < rows.Length; i++) { string[] c = rows[i].Split('|'); if (c.Length > v && (a < 0 || c.Length > a && c[a] == "1")) return Regex.IsMatch(c[v], @"^[\w.\- ]{1,40}$") ? c[v] : null; } return null;
+        }
+        static string Attribute(string file, string pattern) { try { if (new FileInfo(file).Length > 4 << 20) return null; Match m = Regex.Match(File.ReadAllText(file), pattern, RegexOptions.IgnoreCase); return m.Success && Regex.IsMatch(m.Groups[1].Value, @"^[\w.\- ]{1,40}$") ? m.Groups[1].Value : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
+        /// The version, from the file each store leaves next to the game.
+        internal static string Version(string folder)
+        {
+            if (string.IsNullOrEmpty(folder)) return null; string f = Path.Combine(folder, ".build.info"); try { if (File.Exists(f)) return Blizzard(File.ReadAllText(f)); } catch (IOException) { } catch (UnauthorizedAccessException) { } f = Path.Combine(folder, @"__Installer\installerdata.xml"); if (File.Exists(f)) return Attribute(f, "<gameVersion[^>]*\\bversion=\"([^\"]+)\""); f = Path.Combine(folder, "MicrosoftGame.config"); return File.Exists(f) ? Attribute(f, "<Identity[^>]*\\bVersion=\"([^\"]+)\"") : null;
+        }
+        static readonly Dictionary<string, long> sizes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        /// Counted from the files, because these stores do not write it down or write it wrong. Once for each time the program opens.
+        internal static long Weight(string folder)
+        {
+            long n; lock (sizes) if (sizes.TryGetValue(folder, out n)) return n; n = 0; Queue<string> q = new Queue<string>(); q.Enqueue(folder); while (q.Count > 0) { DirectoryInfo d = new DirectoryInfo(q.Dequeue()); try { foreach (FileInfo f in d.GetFiles()) n += f.Length; foreach (DirectoryInfo s in d.GetDirectories()) if ((s.Attributes & FileAttributes.ReparsePoint) == 0) q.Enqueue(s.FullName); } catch (IOException) { } catch (UnauthorizedAccessException) { } } lock (sizes) sizes[folder] = n; return n;
+        }
+        internal static void Forget() { lock (sizes) sizes.Clear(); }
+        static bool Real(string folder) { return !string.IsNullOrEmpty(folder) && folder.Length > 4 && folder[1] == ':' && Directory.Exists(folder); }
+        static bool weighed; static DateTime read; static List<Loads.Load> kept = new List<Loads.Load>(); static readonly object gate = new object();
+        /// The page asks every two seconds; this is only read again after a minute.
+        public static List<Loads.Load> All(bool weigh) { lock (gate) { if ((DateTime.UtcNow - read).TotalSeconds > 60 || weigh && !weighed) { kept = Look(weigh); weighed = weigh; read = DateTime.UtcNow; } return kept.ConvertAll<Loads.Load>(delegate(Loads.Load x) { return x.Twin(); }); } }
+        internal static void Again() { lock (gate) read = DateTime.MinValue; Forget(); }
+        static List<Loads.Load> Look(bool weigh)
+        {
+            List<Loads.Load> l = new List<Loads.Load>(); Action<string, string, string, string, string, string> put = delegate(string name, string source, string id, string folder, string version, string remove) { if (!Real(folder) || folder.IndexOf(@"\steamapps\", StringComparison.OrdinalIgnoreCase) >= 0 || l.Exists(delegate(Loads.Load y) { return string.Equals(y.Folder, folder, StringComparison.OrdinalIgnoreCase); })) return; string own = Version(folder); l.Add(new Loads.Load { Name = Library.Clean(name), Source = source, App = id, Folder = folder, Size = weigh ? Weight(folder) : 0, Version = own ?? (string.IsNullOrEmpty(version) ? null : version), Remove = remove }); };
+            Dictionary<string, string> ubi = new Dictionary<string, string>(); try { using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs")) if (k != null) foreach (string n in k.GetSubKeyNames()) using (RegistryKey g = k.OpenSubKey(n)) if (g != null) ubi[n] = S(g, "InstallDir").Replace('/', '\\').TrimEnd('\\'); } catch (System.Security.SecurityException) { } catch (IOException) { }
+            foreach (Entry e in Listed()) { string id, from = Source(e, out id), f = e.Folder; if (from == null) continue; if (from == "Ubisoft" && ubi.ContainsKey(id)) f = ubi[id]; put(e.Name, from, id, f, e.Version, e.Remove); } foreach (KeyValuePair<string, string> u in ubi) put(Path.GetFileName(u.Value), "Ubisoft", u.Key, u.Value, null, null);
+            try { using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\GOG.com\Games")) if (k != null) foreach (string n in k.GetSubKeyNames()) using (RegistryKey g = k.OpenSubKey(n)) if (g != null && S(g, "dependsOn") == "") put(S(g, "gameName"), "GOG", n, S(g, "path").TrimEnd('\\'), S(g, "ver"), S(g, "uninstallCommand")); } catch (System.Security.SecurityException) { } catch (IOException) { }
+            string amazon = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Amazon Games\Data\Games\Sql\GameInstallInfo.sqlite"); if (File.Exists(amazon)) Galaxy.Open(amazon, false, delegate(IntPtr db) { Galaxy.Ask(db, "SELECT Id, ProductTitle, InstallDirectory FROM DbSet WHERE Installed = 1", delegate(string[] r) { if (r[1] != null && r[2] != null) put(r[1], "Amazon Games", r[0], r[2].Replace('/', '\\').TrimEnd('\\'), null, null); }); });
+            foreach (DriveInfo d in DriveInfo.GetDrives()) try { if (d.DriveType != DriveType.Fixed || !d.IsReady) continue; string box = Path.Combine(d.Name, "XboxGames"); if (Directory.Exists(box)) foreach (string g in Directory.GetDirectories(box)) if (File.Exists(Path.Combine(g, @"Content\MicrosoftGame.config"))) put(Path.GetFileName(g), "Xbox", null, Path.Combine(g, "Content"), null, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            return l;
+        }
+        /// Removes one with the program of its own store. Nothing is erased from here. null: it opened.
+        public static string Leave(Loads.Load x)
+        {
+            string[] how = null; if (x.Source == "Ubisoft" && Regex.IsMatch(x.App ?? "", @"^\d+$")) how = new string[] { "uplay://uninstall/" + x.App, "" }; else if (x.Source == "Xbox") how = new string[] { "ms-settings:appsfeatures", "" }; else how = Split(x.Remove, File.Exists); if (how == null) return x.Source + Lang.T(" não deixou o desinstalador deste jogo. Remova por ela mesma.");
+            try { ProcessStartInfo i = new ProcessStartInfo(how[0], how[1]); i.UseShellExecute = true; if (how[0].Length > 2 && how[0][1] == ':') i.WorkingDirectory = Path.GetDirectoryName(how[0]); Process p = Process.Start(i); if (p != null) p.Dispose(); Again(); return null; } catch (System.ComponentModel.Win32Exception) { return Lang.T("O Windows não conseguiu abrir a loja: ") + x.Source + "."; }
+        }
+        /// What can and cannot be read from each store, said on the page. Only the ones that are here.
+        internal static List<string[]> Limits()
+        {
+            string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), p6 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), data = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData); bool gog = File.Exists(Galaxy.Where); List<string[]> l = new List<string[]>(); Action<bool, string, string> put = delegate(bool here, string who, string say) { if (here) l.Add(new string[] { who, say }); }; string tie = gog ? Lang.T(" Horas e jogos da conta aparecem se você ligar esta loja no GOG Galaxy.") : "";
+            put(Directory.Exists(Path.Combine(data, @"Epic\EpicGamesLauncher\Data")), "Epic", Lang.T("Leio os jogos da conta, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.")); put(File.Exists(Path.Combine(pf, @"Ubisoft\Ubisoft Game Launcher\UbisoftConnect.exe")), "Ubisoft", Lang.T("Leio os instalados. A conta, as horas e os downloads ficam em arquivos que só ela lê.") + tie); put(Directory.Exists(Path.Combine(p6, @"Electronic Arts\EA Desktop")), "EA", Lang.T("Leio os instalados e a versão. A lista da conta fica cifrada, e as horas não estão no disco.") + tie);
+            put(File.Exists(Path.Combine(p6, @"Rockstar Games\Launcher\Launcher.exe")), "Rockstar", Lang.T("Leio os instalados. A conta, as horas e os downloads ficam em arquivos que só ela lê.") + tie); put(Directory.Exists(Path.Combine(data, @"Battle.net\Agent")), "Battle.net", Lang.T("Leio os instalados e a versão de cada um. A conta e as horas não estão no disco.") + tie); put(gog, "GOG", Lang.T("Leio os jogos, as horas e as lojas ligadas no GOG Galaxy.")); put(Directory.Exists(Path.Combine(data, @"Riot Games\Metadata")), "Riot", Lang.T("Leio os instalados. As horas não estão no disco."));
+            try { foreach (DriveInfo d in DriveInfo.GetDrives()) if (d.DriveType == DriveType.Fixed && d.IsReady && Directory.Exists(Path.Combine(d.Name, "XboxGames"))) { put(true, "Xbox", Lang.T("Leio os instalados e a versão. O Windows guarda a conta e os downloads para a própria loja.") + tie); break; } } catch (IOException) { } return l;
+        }
+    }
+
+    /// The other stores in the page Downloads, and what they say about one game.
+    sealed partial class Ui
+    {
+        List<string[]> limits; Loads.Load leaving;
+        void Limits_(StackPanel to)
+        {
+            if (limits == null) limits = example ? new List<string[]> { new string[] { "Epic", Lang.T("Leio os jogos da conta, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.") }, new string[] { "Ubisoft", Lang.T("Leio os instalados. A conta, as horas e os downloads ficam em arquivos que só ela lê.") }, new string[] { "GOG", Lang.T("Leio os jogos, as horas e as lojas ligadas no GOG Galaxy.") } } : Rivals.Limits(); if (limits.Count == 0) return;
+            Part_(to, Lang.T("As outras lojas"), null, delegate(StackPanel s) { foreach (string[] l in limits) { if (s.Children.Count > 0) s.Children.Add(Rule()); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 9, 0, 9); TextBlock n = new TextBlock(); n.Text = l[0]; n.FontWeight = FontWeights.SemiBold; FrameworkElement w = Logo(l[0], n); w.Width = 150; d.Children.Add(w); string who = l[0]; int c = loads.FindAll(delegate(Loads.Load x) { return x.Source == who; }).Count; TextBlock t = Small((c > 0 ? Count(c, Lang.T("jogo instalado"), Lang.T("jogos instalados")) + ". " : "") + l[1]); t.LineHeight = 19; d.Children.Add(t); s.Children.Add(d); } });
+        }
+        /// Some of these uninstallers do not ask anything, so the question is made here.
+        void Leaving_(StackPanel to)
+        {
+            if (leaving == null) return; Loads.Load x = leaving; Part_(to, Lang.T("Desinstalar ") + x.Name + "?", x.Source, delegate(StackPanel s) { TextBlock t = Small((x.Size > 0 ? Lang.T("Libera ") + Drawer.Size(x.Size) + (x.Disk == null ? "" : Lang.T(" no disco ") + x.Disk) + ". " : "") + (x.Source == "Xbox" ? Lang.T("Abro a lista do Windows, e você escolhe o jogo nela.") : Lang.T("Quem remove é o desinstalador da própria loja. Confira se o seu progresso está na nuvem."))); t.LineHeight = 19; t.Margin = new Thickness(0, 4, 0, 12); s.Children.Add(t); WrapPanel row = new WrapPanel(); row.Children.Add(Chip(Lang.T("Desinstalar"), delegate { leaving = null; loadNote = example ? null : Rivals.Leave(x); shownLoads = null; Loads_(); })); row.Children.Add(Chip(Lang.T("Deixar como está"), delegate { leaving = null; shownLoads = null; Loads_(); })); s.Children.Add(row); });
+        }
+        /// The page of a game that did not come from Steam: what its store wrote about it.
+        void Others_(StackPanel to, GameInfo g)
+        {
+            if (example || g.Path == null) return; if (loads == null) { ReadLoads(); return; } Loads.Load x = loads.Find(delegate(Loads.Load l) { return l.Source != "Steam" && l.Folder != null && g.Path.StartsWith(l.Folder + "\\", StringComparison.OrdinalIgnoreCase); }); if (x == null) return; Part_(to, Lang.T("Neste computador"), x.Source, delegate(StackPanel s) { foreach (string[] f in new string[][] { new string[] { Lang.T("Espaço"), x.Size > 0 ? Drawer.Size(x.Size) : null }, new string[] { Lang.T("Versão"), x.Version }, new string[] { Lang.T("Disco"), x.Disk } }) if (f[1] != null) { DockPanel r = new DockPanel(); r.Margin = new Thickness(0, 5, 0, 5); TextBlock a = Small(f[0]); a.Width = 170; r.Children.Add(a); TextBlock v = new TextBlock(); v.Text = f[1]; r.Children.Add(v); s.Children.Add(r); } });
+        }
+        Button Remove_(Loads.Load x) { Button b = Act(Lang.T("Desinstalar"), delegate { leaving = x; shownLoads = null; Loads_(); Get<ScrollViewer>("LoadsPage").ScrollToTop(); }); b.Margin = new Thickness(8, 0, 0, 0); b.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(b, Lang.T("Desinstalar ") + x.Name); return b; }
+    }
+}
