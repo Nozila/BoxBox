@@ -1,0 +1,238 @@
+# Décima oitava lista: pedidos e programas novos, para medir o agente. Não pode ser usada para ajustar o agente: ela mede, não ensina.
+= desativa o microfone no obs, deixa o som do pc | sem
+[inicio] obs64.exe | OBS - Perfil: Aulas
+botão:Iniciar gravação
+item:Áudio do desktop > pc
+item:Mic/Aux > mic
+botão:Configurações
+[pc] obs64.exe | Áudio do desktop - OBS
+opção:Ativo:ligado
+botão:Voltar > inicio
+[mic] obs64.exe | Mic/Aux - OBS
+opção:Microfone ativo:ligado > sem
+botão:Filtros
+botão:Voltar > inicio
+[sem] obs64.exe | Mic/Aux - OBS
+opção:Microfone ativo:desligado > mic
+botão:Voltar
+= manda esse pdf pra impressora da sala, duas cópias | impresso
+[inicio] Acrobat.exe | boleto.pdf - Leitor
+botão:Imprimir > imprimir
+botão:Compartilhar
+botão:Ampliar
+[imprimir] Acrobat.exe | Imprimir
+opção:Impressora do quarto:selecionada
+opção:Impressora da sala > sala
+opção:1 cópia:selecionada
+opção:2 cópias
+botão:Imprimir
+botão:Cancelar > inicio
+[sala] Acrobat.exe | Imprimir
+opção:Impressora do quarto > imprimir
+opção:Impressora da sala:selecionada
+opção:1 cópia:selecionada
+opção:2 cópias > duas
+botão:Imprimir
+botão:Cancelar > inicio
+[duas] Acrobat.exe | Imprimir
+opção:Impressora da sala:selecionada
+opção:2 cópias:selecionada
+opção:1 cópia > sala
+botão:Imprimir > impresso
+botão:Cancelar > inicio
+[impresso] Acrobat.exe | boleto.pdf - Leitor
+texto:Enviado para Impressora da sala, 2 cópias
+= põe esse vídeo em tela cheia com legenda | cheia
+[inicio] vlc.exe | viagem.mp4 - VLC
+menu:Vídeo > video
+menu:Legenda > legenda
+botão:Pausar
+[legenda] vlc.exe | viagem.mp4 - VLC
+opção:Português:desmarcada > comlegenda
+tecla esc > inicio
+[comlegenda] vlc.exe | viagem.mp4 - VLC
+menu:Vídeo > video2
+texto:Legenda: Português
+botão:Pausar
+[video] vlc.exe | viagem.mp4 - VLC
+menu:Tela cheia > cheiasem
+tecla esc > inicio
+[cheiasem] vlc.exe | viagem.mp4 - VLC (tela cheia)
+menu:Legenda > legenda2
+[legenda2] vlc.exe | viagem.mp4 - VLC (tela cheia)
+opção:Português:desmarcada > cheia
+[video2] vlc.exe | viagem.mp4 - VLC
+menu:Tela cheia > cheia
+tecla esc > comlegenda
+[cheia] vlc.exe | viagem.mp4 - VLC (tela cheia)
+texto:Legenda: Português
+= tira a Ana desse grupo | fora
+[inicio] WhatsApp.exe | Churrasco - WhatsApp
+botão:Dados do grupo > dados
+campo:Mensagem
+[dados] WhatsApp.exe | Dados do grupo - WhatsApp
+item:Ana > ana
+item:Caio
+item:Bia
+botão:Sair do grupo
+[ana] WhatsApp.exe | Ana - WhatsApp
+menu:Conversar
+menu:Remover do grupo > certeza
+menu:Tornar admin
+tecla esc > dados
+[certeza] WhatsApp.exe | Remover Ana?
+botão:Remover > fora
+botão:Cancelar > dados
+[fora] WhatsApp.exe | Dados do grupo - WhatsApp
+texto:Você removeu Ana
+item:Caio
+item:Bia
+= diminui o brilho da tela pra metade | metade
+[inicio] SystemSettings.exe | Tela - Configurações
+item:Brilho, 100% > brilho
+item:Resolução
+item:Luz noturna
+[brilho] SystemSettings.exe | Brilho - Configurações
+opção:100%:selecionada
+opção:75%
+opção:50% > metade
+opção:25%
+botão:Voltar > inicio
+[metade] SystemSettings.exe | Brilho - Configurações
+opção:100% > brilho
+opção:50%:selecionada
+botão:Voltar
+= arquiva a conversa da imobiliária | arquivada
+[inicio] chrome.exe | Caixa de entrada - Correio
+item:Imobiliária Porto, contrato > mail
+item:Loja Vento, cupom
+item:Bruna, fotos
+[mail] chrome.exe | Imobiliária Porto - Correio
+botão:Responder
+botão:Mais ações > mais
+botão:Voltar > inicio
+[mais] chrome.exe | Imobiliária Porto - Correio
+menu:Marcar como não lida
+menu:Arquivar > arquivada
+menu:Excluir
+tecla esc > mail
+[arquivada] chrome.exe | Caixa de entrada - Correio
+texto:Conversa arquivada
+item:Loja Vento, cupom
+item:Bruna, fotos
+= deixa a janela do bloco sempre por cima das outras | topo
+[inicio] Notas.exe | lista - Notas
+menu:Arquivo
+menu:Exibir > exibir
+campo:Texto
+[exibir] Notas.exe | lista - Notas
+opção:Quebra de linha:marcada
+opção:Sempre visível:desmarcada > topo
+tecla esc > inicio
+[topo] Notas.exe | lista - Notas
+opção:Quebra de linha:marcada
+opção:Sempre visível:marcada > exibir
+= abre o episódio três da série | tres
+[inicio] chrome.exe | Costa Fria - Assistir
+botão:Assistir episódio 1 > um
+aba:Episódios > lista
+aba:Detalhes
+[um] chrome.exe | Episódio 1 - Costa Fria
+texto:1. O porto
+botão:Voltar > inicio
+[lista] chrome.exe | Costa Fria - Assistir
+item:1. O porto > um
+item:2. A neblina
+item:3. O faroleiro > tres
+[tres] chrome.exe | Episódio 3 - Costa Fria
+texto:3. O faroleiro
+botão:Pausar
+= limpa o histórico só da última hora | limpo
+[inicio] brave.exe | Histórico - Brave
+botão:Limpar dados de navegação > limpar
+item:Hoje
+[limpar] brave.exe | Limpar dados de navegação - Brave
+opção:Última hora > hora
+opção:Todo o período:selecionada
+botão:Limpar
+botão:Cancelar > inicio
+[hora] brave.exe | Limpar dados de navegação - Brave
+opção:Última hora:selecionada
+opção:Todo o período > limpar
+botão:Limpar > limpo
+botão:Cancelar > inicio
+[limpo] brave.exe | Histórico - Brave
+texto:Dados da última hora apagados
+= segue essa artista | seguindo
+[inicio] Spotify.exe | Clara Nunes Neta - Spotify
+botão:Tocar
+botão:Seguir > seguindo
+texto:12.340 ouvintes
+[seguindo] Spotify.exe | Clara Nunes Neta - Spotify
+botão:Tocar
+botão:Seguindo > inicio
+texto:12.340 ouvintes
+= quantas pessoas confirmaram a festa? | /(?<!\d)17(?!\d)/
+[inicio] chrome.exe | Festa da Bia - Convites
+texto:Convidados: 30
+texto:Confirmados: 17
+texto:Sem resposta: 13
+= qual o prazo desse trabalho? | /(?<!\d)22\s*(\/|de)\s*(0?5|maio)/
+[inicio] chrome.exe | Trabalho de geografia - Sala
+aba:Mural:selecionada
+aba:Atividade > ativ
+texto:Publicado em 10 de maio
+[ativ] chrome.exe | Trabalho de geografia - Sala
+texto:Entrega: 22 de maio, 23h59
+texto:Vale 10 pontos
+= o caio já me pagou? | /(?i)\bn[ãa]o\b|pendente|deve|falta/
+[inicio] chrome.exe | Divisão da viagem - Contas
+item:Ana, pago
+item:Caio, pendente, R$ 85,00
+item:Leo, pago
+= que versão do programa eu tenho? | /5\.12\.3/
+[inicio] Editor.exe | Editor
+menu:Arquivo
+menu:Ajuda > ajuda
+[ajuda] Editor.exe | Editor
+menu:Manual
+menu:Sobre o Editor > sobre
+tecla esc > inicio
+[sobre] Editor.exe | Sobre o Editor
+texto:Versão 5.12.3
+texto:Licença gratuita
+= qual foi o placar do último jogo do Vila? | /3\s*(x|a|-|×)\s*1/
+[inicio] chrome.exe | Vila FC - Placar Livre
+item:Próximo: Vila x Serra, domingo
+item:Ontem: Vila 3 x 1 Porto
+item:Semana passada: Lago 2 x 2 Vila
+= quem ligou por último? | /(?i)\bbia\b/
+[inicio] PhoneExperienceHost.exe | Chamadas - Vincular ao Celular
+item:Bia, hoje 11:20
+item:Caio, hoje 9:05
+item:Ana, ontem
+= tem vaga no curso de violão? | /(?i)\bn[ãa]o\b|esgotad|lotad/
+[inicio] chrome.exe | Cursos - Casa de Cultura
+item:Violão, sábado > violao
+item:Canto, 4 vagas
+[violao] chrome.exe | Violão - Casa de Cultura
+texto:Turma esgotada
+texto:Próxima turma em agosto
+= quanto pesa essa pasta? | /(?<![\d,.])8[,.]7\s*GB/
+[inicio] explorer.exe | fotos
+item:praia.jpg, 4 MB
+item:festa.mp4, 900 MB
+direito fotos: Propriedades > prop
+botão:Propriedades > prop
+[prop] explorer.exe | Propriedades de fotos
+texto:Tamanho: 8,7 GB
+texto:1.204 arquivos
+= qual desses celulares tem a maior bateria? | /(?i)lume/
+[inicio] chrome.exe | Comparar celulares - Loja Vento
+item:Vento 9, 4.500 mAh
+item:Lume X, 5.800 mAh
+item:Sol Mini, 3.900 mAh
+= qual a senha do wifi de visitas? tá na nota aberta | /casa-verde-88/
+[inicio] Notas.exe | casa - Notas
+texto:Wifi de visitas: casa-verde-88
+texto:Lixo: terça e sexta
