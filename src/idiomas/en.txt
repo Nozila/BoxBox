@@ -6769,3 +6769,25 @@ Não sei dizer o que este passo faz: 	I can't tell what this step does:
 . Faço?	. Shall I?
 em 7 dias	in 7 days
 Ctrl	Ctrl
+ passo	 step
+ passo até aqui.	 step so far.
+ passos até aqui.	 steps so far.
+Abrindo um programa ou uma página	Opening a program or a page
+Agora: 	Now: 
+Arrastando	Dragging
+Clicando	Clicking
+Comparando	Comparing
+Desenhando	Drawing
+Esperando a tela mudar	Waiting for the screen to change
+Faltou ver 	Not seen: 
+Fez uma pergunta	Asked a question
+O agente parou no meio sem avisar. Não sei se o último passo foi feito, e não repito sozinho. Confira na tela do computador antes de pedir de novo.	The agent stopped halfway without a word. I don't know whether the last step was done, and I won't repeat it by myself. Check the computer's screen before asking again.
+O programa fechou no meio deste pedido: “	The program closed in the middle of this request: “
+Parou sem avisar	Stopped without a word
+Perguntou se pode seguir	Asked if it may go on
+Pesquisando	Searching
+Terminou	Finished
+Trabalhando na tela	Working on the screen
+Usando o teclado	Using the keyboard
+Voltou ao trabalho	Went back to work
+”. Não sei se foi feito, e não repito sozinho. Confira no computador e, se ainda quiser, mande de novo.	”. I don't know whether it was done, and I won't repeat it by myself. Check the computer and, if you still want it, send it again.

@@ -100,14 +100,19 @@ namespace BoxBox
     {
         /// Quality of the JPEG, size of the picture (whole, or half each way), and milliseconds between two of them.
         static readonly int[][] steps = { new int[] { 85, 100, 16 }, new int[] { 72, 100, 20 }, new int[] { 58, 100, 33 }, new int[] { 42, 100, 50 }, new int[] { 50, 50, 66 }, new int[] { 32, 50, 100 } };
-        static readonly int[] film = { 12000000, 8000000, 5000000, 3000000, 1500000, 700000 }; double ms = -1, floor = -1, cost; int calm, rough; public int Level { get; private set; } public Rhythm() { Level = 2; }
+        static readonly int[] film = { 12000000, 8000000, 5000000, 3000000, 1500000, 700000 }; double ms = -1, floor = -1, cost; int calm, rough, stuck = -1; public int Level { get; private set; } public Rhythm() { Level = 2; }
         public int Quality { get { return steps[Level][0]; } } public int Scale { get { return steps[Level][1]; } } /* a picture takes at most two fifths of the time of one core until 30 a second, so a slow computer is asked less and a fast one gives more */ public int Every { get { int n = steps[Level][2]; return n >= 33 ? n : Math.Max(n, (int)Math.Min(33, cost * 2.5)); } } public int Bits { get { return film[Level]; } } public void Worked(double d) { cost = cost <= 0 ? d : cost * .85 + d * .15; } public int Delay { get { return ms < 0 ? 0 : (int)Math.Min(65000, ms); } }
-        /// How many requests the phone keeps open. Each one is answered with the newest picture, so this is also the most that can ever be on the way.
-        public int Ahead { get { return ms < 0 ? 2 : Level > 3 ? 1 : Math.Max(1, Math.Min(Live.Ahead, (int)Math.Ceiling(ms / Every))); } }
+        /// How many requests the phone keeps open. Each one is answered with the newest picture, so this is also the most that can ever be on the way. A way that became much slower than its own best is full, and then only what the best time asks for goes: more pictures in it would be a queue.
+        public int Ahead { get { return ms < 0 ? 2 : Level > 3 ? 1 : Math.Max(1, Math.Min(Live.Ahead, (int)Math.Ceiling((ms > Good ? floor : ms) / Every))); } }
+        double Good { get { return Math.Max(90, floor * 1.6 + 50); } }
+        /// A picture that is late already tells that the way is full, before it arrives. Each one counts once. turn: its number; d: how long it had been on the way when the phone said that it was not there yet.
+        public void Late(int turn, double d) { if (floor < 0 || turn == stuck || d < Good * 1.8) return; stuck = turn; calm = rough = 0; if (Level < steps.Length - 1) Level++; }
+        /// How many squares go again sharp in one picture. Half when the last ones made it late, a little more when they did not.
+        public int Mend { get { return mend; } } int mend = 80; public void Mended(double d) { if (floor < 0 || d < 0) return; mend = d > Good ? Math.Max(4, mend / 2) : Math.Min(80, mend + 1 + mend / 4); }
         /// A far phone is slow by nature and does not lose quality for it: what counts is how much worse it is than the best this connection has shown.
         public void Heard(double d, int bytes)
         {
-            if (d < 0 || d > 60000) return; ms = ms < 0 ? d : d > ms ? ms * .5 + d * .5 : ms * .8 + d * .2; floor = floor < 0 || d < floor ? d : floor + Math.Min(.5, floor * .002); double good = Math.Max(90, floor * 1.6 + 50);
+            if (d < 0 || d > 60000) return; ms = ms < 0 ? d : d > ms ? ms * .5 + d * .5 : ms * .8 + d * .2; floor = floor < 0 || d < floor ? d : floor + Math.Min(.5, floor * .002); double good = Good;
             if (d > good * 1.8 || ms > good * 1.3) { calm = 0; if (++rough < 2 && d < good * 6) return; rough = 0; if (Level < steps.Length - 1) { Level++; ms = Math.Min(ms, good * 1.2); } } else if (bytes > 4000 && ms < good) { rough = 0; if (++calm < 10) return; calm = 0; if (Level > 0) Level--; }
         }
     }

@@ -42,7 +42,8 @@ O endereço IP dos dois lados, os horários e o tamanho dos pacotes, arredondado
 
 ```
 node teste-nuvem.mjs
+node teste-pedido.mjs
 node teste-rede.mjs ..\BoxBox.exe
 ```
 
-O primeiro confere a lógica da versão da Cloudflare com uma imitação do serviço. O segundo liga o Box Box, o carteiro e um celular de verdade em código, com alguém no meio que grava e altera o que passa.
+O primeiro confere a lógica da versão da Cloudflare com uma imitação do serviço. O segundo confere que um pedido cortado no meio nunca é mandado outra vez sozinho. O terceiro liga o Box Box, o carteiro e um celular de verdade em código, com alguém no meio que grava e altera o que passa.
