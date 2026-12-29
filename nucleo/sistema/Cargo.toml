@@ -24,7 +24,7 @@ libc = "0.2.192"
 # Only for the tests: the program that is started, shouts, sleeps and has children of its own.
 [[bin]]
 name = "filho-de-teste"
-path = "tests/filho/main.rs"
+path = "filho/main.rs"
 test = false
 doc = false
 
