@@ -5001,3 +5001,24 @@ Ainda medindo: preciso de um minuto e meio de jogo com a gravação e outro sem.
  gravando. 	 while recording. 
 Custou cerca de 	It cost about 
 Não houve perda.	There was no loss.
+A tela tinha ficado com os ajustes de um jogo. Voltei ao que era antes.	The screen was left with a game's settings. I put it back the way it was.
+Com o HDR ligado o Windows não garante cor e brilho, então deixei como estava.	With HDR on, Windows does not guarantee color and brightness, so I left them as they were.
+Não consegui guardar como a tela estava, então não mudei nada.	I could not save how the screen was, so I changed nothing.
+Esta tela não tem HDR.	This screen has no HDR.
+O Windows não deixou mudar o HDR.	Windows did not allow changing HDR.
+A tela não aceitou 	The screen did not accept 
+O driver não aceitou mudar a escala da tela.	The driver did not accept changing the screen scaling.
+Tela e energia neste jogo	Screen and power in this game
+Cor e brilho	Color and brightness
+Gama	Gamma
+Clareia ou escurece os tons do meio. O preto continua preto.	Lightens or darkens the middle tones. Black stays black.
+Contraste	Contrast
+Luz da imagem	Picture light
+Mexe só na tela, com o jogo na frente, e volta sozinho ao sair, mesmo depois de uma queda de energia. Não há vibração de cor (Digital Vibrance): a NVIDIA não publica essa função, então ela só existe no painel dela.	Changes only the screen, with the game in front, and goes back by itself when you leave, even after a power cut. There is no Digital Vibrance: NVIDIA does not publish that function, so it only exists in its own panel.
+Como está	As it is
+Liga ou desliga pelo Windows ao abrir. A tela pisca na troca.	Turned on or off through Windows when the game opens. The screen blinks during the change.
+O que acontece quando o jogo usa uma resolução menor que a da tela.	What happens when the game uses a resolution lower than the screen's.
+Manter a proporção	Keep the aspect ratio
+Encher a tela	Fill the screen
+No meio, sem escala	Centered, no scaling
+Em Original vale o limite geral, de Computador, Desempenho.	At Original, the general limit from Computer, Performance applies.

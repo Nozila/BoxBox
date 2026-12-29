@@ -257,8 +257,9 @@ namespace BoxBox
         public int HoursAt { get; set; }      // seconds this program had counted at that moment; what comes after is added
         public string Focus { get; set; } // auto, cpu or original
         public string Kind { get; set; }  // fast (reaction decides), calm (a story) or null = the program works it out
+        public ScreenLook Look { get; set; } public int Watts { get; set; } // how the screen is in this game, null = as it is; share of the energy limit, 0 = the general one
         public int MaxClock { get; set; } // MHz the graphics chip may reach in this game, 0 = free
-        public void Repair(string exe) { if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); if (Goal < 30 || Goal > 360) Goal = 0; if (Kind != "fast" && Kind != "calm") Kind = null; }
+        public void Repair(string exe) { if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); Watts = GpuLimits.Watts(Watts); if (Look != null) { Look.Repair(); if (Look.Empty) Look = null; } if (Goal < 30 || Goal > 360) Goal = 0; if (Kind != "fast" && Kind != "calm") Kind = null; }
     }
 
     public sealed class Config

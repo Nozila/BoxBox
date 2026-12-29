@@ -15,7 +15,7 @@ namespace BoxBox
     /// Decides when the recorder works: only with the game open, only what was turned on, and never against a chip that is failing. Opening and closing happen away from the window, one at a time.
     sealed class Booth : IDisposable
     {
-        readonly IStudio studio; readonly string scratch; readonly Action<string> tell; readonly object work = new object(); Deck_ tape; TapeSetup set = new TapeSetup(); int process, refused; string game = "", problem; volatile bool over; long used; readonly TapeCost cost = new TapeCost(); string costOf; double cpu; TimeSpan cpuWas; readonly Stopwatch clock = Stopwatch.StartNew(); long cpuAt, looked = -1000; bool front;
+        readonly IStudio studio; readonly string scratch; readonly Action<string> tell; readonly object work = new object(); Deck_ tape; TapeSetup set = new TapeSetup(); int process, refused; string game = "", problem, made; volatile bool over; long used; readonly TapeCost cost = new TapeCost(); string costOf; double cpu; TimeSpan cpuWas; readonly Stopwatch clock = Stopwatch.StartNew(); long cpuAt, looked = -1000; bool front;
         public Func<bool> Front = delegate { return false; }; public Func<int> Falls = delegate { return 0; }; public Func<int, IntPtr> Window = Main; internal Func<string, long[]> Disk = Free; internal Func<long> Ram = FreeRam;
         public Booth(IStudio s, string scratch, Action<string> tell) { studio = s; this.scratch = scratch; this.tell = tell; }
         static IntPtr Main(int id) { try { using (Process p = Process.GetProcessById(id)) return p.MainWindowHandle; } catch (ArgumentException) { return IntPtr.Zero; } catch (InvalidOperationException) { return IntPtr.Zero; } }
@@ -24,7 +24,7 @@ namespace BoxBox
         /// Every time something changes: the settings, or the game that is open. id: 0 without a game.
         public void Apply(TapeSetup s, int id, string name)
         {
-            bool other = id != process || Sign(s) != Sign(set); set = s; process = id; game = name ?? ""; if (id == 0 || other) refused = 0; if (other) { problem = null; Later(delegate { if (tape != null && (process == 0 || !tape.Rolling)) Close(); Settle(); }); }
+            bool other = id != process || Sign(s) != Sign(set); set = s; process = id; game = name ?? ""; if (id == 0 || other) refused = 0; if (other) { problem = null; Later(delegate { if (tape != null && made != process + Sign(set) && (process == 0 || !tape.Rolling)) Close(); Settle(); }); }
         }
         static string Sign(TapeSetup s) { return s.Own + "|" + s.Replay + "|" + s.Seconds + "|" + s.Height + "|" + s.Fps + "|" + s.Quality + "|" + s.Sound + "|" + s.Mic + "|" + s.Hevc + "|" + s.Anyway; }
         void Later(Action a) { ThreadPool.QueueUserWorkItem(delegate { lock (work) { if (over) return; try { a(); } catch (Exception e) { problem = e.Message; } } }); }
@@ -35,7 +35,7 @@ namespace BoxBox
         {
             Deck_ t = new Deck_(studio); t.Front = Ahead; string home = set.Home; used = Reels.Used(home); t.Room = delegate(long now) { long[] d = Disk(home); return Reels.Full(used, now, set.MostGb, d[0], d[1]); }; t.Allow = delegate(ILens l) { return !set.Anyway && l.Chip.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0 && Falls() > 0 ? Lang.T("A placa de vídeo caiu nos últimos dias, então não gravo com ela. Dá para mudar isso em Jogos, Galeria.") : null; };
             t.Ended = delegate(string why) { problem = why; tell(why); ThreadPool.QueueUserWorkItem(delegate { lock (work) { if (tape == t) { refused = process; tape = null; } t.Dispose(); } }); };
-            try { t.Open(set, Window(process), process, Ram(), scratch); } catch (TapeTrouble e) { refused = process; problem = e.Message; tell(e.Message); return false; } catch (COMException e) { refused = process; problem = Lang.T("O Windows não deixou gravar. ") + e.Message; tell(problem); return false; } problem = t.SoundProblem; tape = t; t.Run(); return true;
+            try { t.Open(set, Window(process), process, Ram(), scratch); } catch (TapeTrouble e) { refused = process; problem = e.Message; tell(e.Message); return false; } catch (COMException e) { refused = process; problem = Lang.T("O Windows não deixou gravar. ") + e.Message; tell(problem); return false; } problem = t.SoundProblem; tape = t; made = process + Sign(set); t.Run(); return true;
         }
         void Close() { Deck_ t = tape; tape = null; if (t == null) return; string file = t.Cut(); t.Dispose(); if (file != null) tell(Saved(file)); }
         static string Saved(string file) { long n = 0; try { n = new FileInfo(file).Length; } catch (IOException) { } return Lang.T("Vídeo salvo: ") + Path.GetFileName(file) + ", " + Drawer.Size(n) + "."; }
