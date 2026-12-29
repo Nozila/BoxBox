@@ -61,9 +61,9 @@ namespace BoxBox
         {
             try
             {
-                using (Hearer h = new Hearer(Parcel.Own)) using (ISource m = Ears.Source(true))
+                using (ISource m = Ears.Source(true)) using (Hearer h = new Hearer(Parcel.Own)) /* the microphone first: it keeps the first words while the model opens */
                 {
-                    h.Apart = true; h.Final = Said; h.Partial = delegate(string t) { partial = t; last = DateTime.Now; }; state = Lang.T("Ditando. Fale, e aperte a tecla de novo para parar."); short[] b = new short[Hearer.Slice]; while (!leaving && m.Read(b)) { h.Feed(b); level = h.Level; } h.Finish(); // what was still being said
+                    h.Apart = true; h.Final = Said; h.Partial = delegate(string t) { partial = t; last = DateTime.Now; }; state = Lang.T("Ditando. Fale, e aperte a tecla de novo para parar."); short[] b = new short[Hearer.Slice]; int n = 0; while (!leaving && m.Read(b)) { h.Feed(b); level = h.Level; if (++n % 80 == 0 && h.Trace.Words == 0 && partial == "") { int fault = h.Trace.Fault; if (fault != Audition.Fine && fault != Audition.Nobody && fault != Audition.Opening) state = Audition.Say(fault); } } h.Finish(); // what was still being said
                 }
                 level = 0; if (neat && all.Length > 0) { partial = ""; state = Lang.T("Arrumando a pontuação…"); string t = Neat(all.ToString().Trim()); Free(); if (!Hands.Put(t)) Refused(); }
             }

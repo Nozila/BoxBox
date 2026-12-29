@@ -4732,3 +4732,9 @@ Entrar sem perguntar: 	Enter without asking:
 Quem estiver com esse celular desbloqueado entra direto. O aviso na tela continua.	Whoever has that phone unlocked gets straight in. The notice on the screen remains.
 Só pode ser ligado com a tela ao vivo encerrada.	It can only be turned on while the live screen is ended.
 Isso só se liga com o mouse ou o teclado deste computador.	This can only be turned on with this computer's own mouse or keyboard.
+Não chegou som nenhum do microfone. Veja se ele está mudo, numa tecla do teclado ou em Som, no Windows.	No sound came from the microphone. Check whether it is muted, on a key of the keyboard or in Sound, in Windows.
+O som do microfone chegou baixo demais. Aumente o volume de entrada em Som, no Windows, ou fale mais perto.	The sound from the microphone was too low. Raise the input volume in Sound, in Windows, or speak closer to it.
+Só ouvi o chiado do microfone. Fale mais perto dele, ou abaixe o reforço do microfone em Som, no Windows.	I only heard the hiss of the microphone. Speak closer to it, or lower the microphone boost in Sound, in Windows.
+Ouvi uma voz, mas não entendi as palavras. Fale de novo, um pouco mais perto do microfone.	I heard a voice, but did not understand the words. Say it again, a little closer to the microphone.
+O ouvido ainda estava abrindo. Fale de novo: agora ele abre mais rápido.	The ear was still opening. Say it again: now it opens faster.
+O microfone funcionou, mas não ouvi ninguém falar.	The microphone worked, but I did not hear anybody speak.

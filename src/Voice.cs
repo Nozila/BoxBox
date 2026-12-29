@@ -80,8 +80,10 @@ namespace BoxBox
     }
     /// The small recogniser. Take: a piece of sound, true when it found the end of a sentence by itself. Whole, Part and Rest: that sentence, what there is so far, and what is left when nothing else is coming.
     internal interface ILight : IDisposable { bool Take(short[] b); string Whole(); string Part(); string Rest(); }
+    /// What the better one made of a piece of sound. Sure: the mean of the logarithm of how likely each piece of word was; 0 is certain, and below -0.5 most of it is wrong.
+    internal sealed class Weight { internal string Text = ""; internal int Tokens; internal double Sure; }
     /// The better recogniser, which finds the sentences by itself.
-    internal interface IFine : IDisposable { void Feed(short[] b); void End(); bool Talking { get; } Action<string> Final { get; set; } Action<string> Partial { get; set; } Func<string, int> Enough { get; set; } }
+    internal interface IFine : IDisposable { void Feed(short[] b); void End(); Weight Weigh(short[] clip, Func<bool> between); bool Talking { get; } Action<string> Final { get; set; } Action<string> Partial { get; set; } Func<string, int> Enough { get; set; } }
     /// Turns sound into words with Vosk, on this computer, without the internet.
     internal sealed class Vosk : ILight
     {
@@ -100,27 +102,54 @@ namespace BoxBox
         public bool Take(short[] b) { return vosk_recognizer_accept_waveform_s(rec, b, b.Length) == 1; } public string Whole() { return Json(vosk_recognizer_result(rec), "text"); } public string Part() { return Json(vosk_recognizer_partial_result(rec), "partial"); } public string Rest() { return Json(vosk_recognizer_final_result(rec), "text"); }
         public void Dispose() { if (rec != IntPtr.Zero) vosk_recognizer_free(rec); if (model != IntPtr.Zero) vosk_model_free(model); rec = model = IntPtr.Zero; }
     }
-    /// Decides who listens, the small one or the better one, and passes a sentence from one to the other without losing the beginning.
+    /// What a hearing was like, in numbers and never in sound: what the program looks at to say which part failed.
+    internal sealed class Audition
+    {
+        internal const int Fine = 0, Silent = 1, Low = 2, Hiss = 3, NoWords = 4, Opening = 5, Nobody = 6;
+        internal volatile int Pieces, Empty, Voice, Words, Late; internal double Noise, Top; internal volatile bool Noisy, Waiting; // tenths of a second heard, without any sound, with a voice, held while the ear opened; Noise: the room; Top: the loudest tenth
+        /// Which part failed. The numbers were measured with the recogniser: without hiss it still understands a voice at 20 of 32768, so only much less than that is too low.
+        internal int Fault { get { if (Words > 0) return Fine; if (Pieces < 5 || Empty * 10 >= Pieces * 9) return Silent; if (Voice >= 5) return NoWords; if (Waiting) return Opening; if (Noisy) return Hiss; return Top < 12 ? Low : Nobody; } }
+        internal static string Say(int fault)
+        {
+            switch (fault)
+            {
+                case Silent: return Lang.T("Não chegou som nenhum do microfone. Veja se ele está mudo, numa tecla do teclado ou em Som, no Windows."); case Low: return Lang.T("O som do microfone chegou baixo demais. Aumente o volume de entrada em Som, no Windows, ou fale mais perto.");
+                case Hiss: return Lang.T("Só ouvi o chiado do microfone. Fale mais perto dele, ou abaixe o reforço do microfone em Som, no Windows."); case NoWords: return Lang.T("Ouvi uma voz, mas não entendi as palavras. Fale de novo, um pouco mais perto do microfone.");
+                case Opening: return Lang.T("O ouvido ainda estava abrindo. Fale de novo: agora ele abre mais rápido."); case Nobody: return Lang.T("O microfone funcionou, mas não ouvi ninguém falar."); default: return "";
+            }
+        }
+    }
+    /// Decides who listens, the small one or the better one. What is said while the better one is still opening is kept in
+    /// memory and given to it as soon as it is ready: opening takes seconds, and the first sentence is often the only one.
     public sealed class Hearer : IDisposable
     {
-        public const int Rate = 16000, Slice = 1600; readonly ILight rec; readonly Queue<short[]> before = new Queue<short[]>(), line = new Queue<short[]>(); readonly List<short[]> whole = new List<short[]>(); /* the sound of the sentence the better one is hearing */ double floor = 80; int still, long_; string last = ""; volatile bool talking;
-        public Action<string> Final, Partial; public Func<string, int> Enough; /* how many tenths of silence end this sentence */ public double Level; public bool Talking { get { IFine k = keen; return talking || k != null && k.Talking || Waiting > 5; } }
+        public const int Rate = 16000, Slice = 1600; readonly ILight rec; readonly Queue<short[]> before = new Queue<short[]>(), line = new Queue<short[]>(); readonly List<short[]> whole = new List<short[]>(); /* the sound of the sentence the better one is hearing */ double floor = 80, top; int still, long_; string last = ""; volatile bool talking;
+        public Action<string> Final, Partial; public Func<string, int> Enough; /* how many tenths of silence end this sentence */ public double Level; public bool Talking { get { IFine k = keen; return talking || catching || owes || k != null && k.Talking || Waiting > 5; } }
         /// Light: answers true when the small one must do, like with a game open. Apart: the work is done beside, in order, so that no sound is lost while it thinks.
         public Func<bool> Light; public bool Apart; internal static bool Rough; /* for the tests: only the small one */ readonly string tongue; volatile IFine keen; volatile bool opening, bad, gone; bool deep; DateTime again; int minutes = 1; readonly object door = new object(); Thread hand; readonly ManualResetEventSlim flushed = new ManualResetEventSlim();
+        // While the better one opens. held: the sound since then, filtered and as it came; owed: what the small one wrote meanwhile, said only if the better one does not come.
+        readonly Queue<short[][]> held = new Queue<short[][]>(); readonly List<string> owed = new List<string>(); int patience, behind; volatile bool waiting, owes, catching, weighing; Action job;
+        internal const int Patience = 80, Most = 300; // tenths of a second: how long a sentence already written by the small one waits, and how much sound is kept at most
+        internal volatile Audition Trace = new Audition(); /// Still opening, with the sound being kept.
+        internal bool Pending { get { return waiting; } } internal bool Ready { get { lock (door) return keen != null && !opening; } }
         /// Replaced by the tests.
         internal static Func<string, ILight> Small = delegate(string l) { return new Vosk(l); }; internal static Func<string, Func<bool>, IFine> Fine = Keen.Suited; internal static Func<string, bool> Sharp = delegate(string l) { return !Rough && l == Parcel.Own && Keen.Here; };
         /// Throws InvalidOperationException when the pieces are not good.
         public Hearer(string language) { tongue = language; bad = !Sharp(language); rec = Small(language); }
-        int Waiting { get { lock (line) return line.Count; } }
+        internal int Waiting { get { lock (line) return line.Count; } }
         /// One tenth of a second of sound.
         public void Feed(short[] b)
         {
-            if (!Apart) { One(b); return; } if (hand == null) { hand = new Thread(Work); hand.IsBackground = true; hand.Start(); } lock (line) { if (line.Count < 1200) line.Enqueue((short[])b.Clone()); System.Threading.Monitor.Pulse(line); }
+            if (!Apart) { One(b); return; } Begin(); lock (line) { if (line.Count < 1200) line.Enqueue((short[])b.Clone()); System.Threading.Monitor.Pulse(line); }
         }
-        void Work() { while (true) { short[] b; lock (line) { while (line.Count == 0 && !gone) System.Threading.Monitor.Wait(line); if (gone) return; b = line.Dequeue(); } if (b.Length > 0) One(b); else { Flush(); flushed.Set(); } } }
+        void Begin() { if (hand != null) return; hand = new Thread(Work); hand.IsBackground = true; hand.Start(); }
+        void Work() { while (true) { short[] b = null; Action j = null; lock (line) { while (line.Count == 0 && job == null && !gone) System.Threading.Monitor.Wait(line); if (gone) return; if (line.Count > 0) b = line.Dequeue(); else { j = job; job = null; } } if (j != null) j(); else Next(b); } }
+        void Next(short[] b) { if (b.Length > 0) One(b); else { Flush(); flushed.Set(); } }
         void One(short[] b)
         {
-            short[] raw = bad ? null : (short[])b.Clone(); gate.Clean(b); double loud = Gate.Loud(b); gate.Hear(loud); Level = Math.Min(1, Math.Max(0, loud - gate.Noise * 1.3) / 6000); if (raw == null || !Deep(b, raw)) Little(b, loud);
+            if (waiting && bad) Give(); short[] raw = bad ? null : (short[])b.Clone(); Audition n = Trace; n.Pieces++; if (Array.TrueForAll(b, delegate(short x) { return x >= -2 && x <= 2; })) n.Empty++; gate.Clean(b); double loud = Gate.Loud(b); gate.Hear(loud); n.Noise = gate.Noise; n.Noisy = gate.Noisy; if (loud > n.Top) n.Top = loud;
+            double over = Math.Max(0, loud - gate.Noise * 1.2); top = Math.Max(Math.Max(120, gate.Noise * .5), Math.Max(over, top * .99)); Level = over / top; /* against the loudest of the last seconds: a fixed scale left the bars still for whoever has a low microphone */
+            if (raw == null || !Deep(b, raw)) Little(b, loud); IFine k = keen; if (k != null && deep ? k.Talking : talking && !gate.Noisy && n.Pieces > 10 && loud > gate.Noise * 1.6) n.Voice++; n.Waiting = waiting;
         }
         /// The small one. Silence is thrown away without being examined, which is what keeps this light.
         void Little(short[] b, double loud)
@@ -133,22 +162,43 @@ namespace BoxBox
         /// The better one takes the sound. false: it is resting, still opening, too slow or not here, and the small one goes on.
         bool Deep(short[] b, short[] raw) // raw: the sound as it came; this model was taught with it and hears worse through the filter
         {
-            IFine k = keen; if (Light != null && Light()) { if (k != null) Pass(); return false; } if (k == null) { if (opening || DateTime.UtcNow < again) return false; opening = true; if (Apart) { Thread t = new Thread(Open); t.IsBackground = true; t.Start(); return false; } Open(); k = keen; if (k == null) return false; }
-            if (!deep) { if (talking && long_ > 0 || Waiting > 5) return false; /* whoever began the sentence finishes it */ deep = true; rec.Rest(); last = ""; talking = false; before.Clear(); whole.Clear(); still = long_ = 0; }
-            if (Waiting > Pace.Late) { again = DateTime.UtcNow.AddMinutes(minutes); minutes = Math.Min(30, minutes * 2); Pass(); return false; } /* measured now, not only when it opened: something else may be using the processor */
-            k.Feed(raw); whole.Add(Apart ? b : (short[])b.Clone()); if (!k.Talking && whole.Count > 5) whole.RemoveRange(0, whole.Count - 5); return true;
+            if (!weighing && Light != null && Light()) { if (waiting) Give(); if (keen != null) Pass(); return false; }
+            IFine k; bool start = false; lock (door) { k = keen; if (k == null && !opening && !bad && DateTime.UtcNow >= again) start = opening = true; } /* both looked at together: between one and the other it could finish opening, and a second one was opened over it */
+            if (start) { if (Apart) { waiting = !talking; held.Clear(); owed.Clear(); patience = 0; Thread t = new Thread(Open); t.IsBackground = true; t.Start(); } else { Open(); k = keen; } }
+            if (k == null) { if (waiting) { held.Enqueue(new short[][] { (short[])b.Clone(), raw }); Trace.Late = held.Count; if (owes && ++patience >= Patience || held.Count >= Most) Give(); } return false; }
+            if (waiting) { Replay(k); if (keen != k) return false; }
+            if (!deep) { if (talking && long_ > 0 || Waiting > 5) return false; /* whoever began the sentence finishes it */ Take(); }
+            int wait = Waiting; if (catching) { if (wait <= 5) catching = false; behind = Math.Min(behind, wait); } if (!weighing && wait > (catching ? behind : 0) + (gate.Noisy ? Pace.Late * 3 : Pace.Late)) { again = DateTime.UtcNow.AddMinutes(minutes); minutes = Math.Min(30, minutes * 2); Pass(); return false; } /* measured now, not only when it opened: something else may be using the processor. With hiss the small one writes almost nothing, so being late is better than changing */
+            Good(k, b, raw); return true;
         }
+        void Take() { deep = true; rec.Rest(); last = ""; talking = false; before.Clear(); whole.Clear(); still = long_ = 0; }
+        void Good(IFine k, short[] b, short[] raw) { k.Feed(raw); whole.Add((short[])b.Clone()); if (!k.Talking && whole.Count > 5) whole.RemoveRange(0, whole.Count - 5); }
+        /// It is ready: it hears everything since the beginning, faster than it was said, and what the small one wrote meanwhile is forgotten.
+        void Replay(IFine k) { catching = true; behind = int.MaxValue / 2; waiting = false; owed.Clear(); owes = false; Take(); while (held.Count > 0 && !gone) { short[][] p = held.Dequeue(); Good(k, p[0], p[1]); if (k.Talking) Trace.Voice++; } behind = Waiting; }
+        /// It is not coming, or takes too long: what the small one wrote is what there is.
+        void Give() { waiting = false; held.Clear(); List<string> all = new List<string>(owed); owed.Clear(); owes = false; foreach (string t in all) Done(t); }
         /// In the middle of a sentence or not, the small one goes on from the beginning of it, and the memory of the large model is given back.
-        void Pass() { List<short[]> left = new List<short[]>(whole); whole.Clear(); deep = false; Rest(); foreach (short[] x in left) Little(x, Gate.Loud(x)); }
+        void Pass() { List<short[]> left = new List<short[]>(whole); whole.Clear(); deep = catching = false; Rest(); foreach (short[] x in left) Little(x, Gate.Loud(x)); }
         void Open()
         {
-            IFine k = null; try { k = Fine(tongue, delegate { return gone; }); if (k == null) { bad = true; return; } k.Final = Done; k.Partial = delegate(string t) { if (Partial != null) Partial(t); }; k.Enough = delegate(string t) { int n = Enough == null ? 7 : Enough(t); return gate.Noisy ? Math.Max(8, n) : n; }; lock (door) if (!gone) { keen = k; k = null; } }
-            catch (InvalidOperationException) { bad = true; } catch (DllNotFoundException) { bad = true; } catch (EntryPointNotFoundException) { bad = true; } finally { if (k != null) k.Dispose(); opening = false; }
+            IFine k = null; try { k = Fine(tongue, delegate { return gone; }); if (k != null) { k.Final = Done; k.Partial = delegate(string t) { if (Partial != null) Partial(t); }; k.Enough = delegate(string t) { int n = Enough == null ? 7 : Enough(t); return gate.Noisy ? Math.Max(8, n) : n; }; } } catch (InvalidOperationException) { } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { }
+            lock (door) { if (k == null) bad = true; else if (!gone) { keen = k; k = null; } opening = false; } if (k != null) k.Dispose();
         }
         void Rest() { lock (door) { IFine k = keen; keen = null; if (k != null) k.Dispose(); } }
         /// No more sound is coming: what was being said is written down now.
-        public void Finish() { if (!Apart) { Flush(); return; } if (hand == null) return; flushed.Reset(); lock (line) { line.Enqueue(new short[0]); System.Threading.Monitor.Pulse(line); } flushed.Wait(20000); }
-        void Flush() { if (deep && keen != null) { keen.End(); whole.Clear(); return; } for (int i = 0; i < 10; i++) Little(new short[Slice], 0); string t = rec.Rest(); last = ""; talking = false; still = long_ = 0; Done(t); }
+        public void Finish() { if (!Apart) { Flush(); return; } if (hand == null) return; flushed.Reset(); lock (line) { line.Enqueue(new short[0]); System.Threading.Monitor.Pulse(line); } flushed.Wait(45000); }
+        void Flush()
+        {
+            if (waiting) { for (int i = 0; i < 800 && opening && !gone; i++) Thread.Sleep(25); IFine k = keen; if (k != null) Replay(k); else Give(); } catching = false;
+            if (deep && keen != null) { keen.End(); whole.Clear(); return; } for (int i = 0; i < 10; i++) Little(new short[Slice], 0); string t = rec.Rest(); last = ""; talking = false; still = long_ = 0; Done(t);
+        }
+        /// The same words by several ways into the computer: how sure the better one is of each. It works only in the pauses, and whoever speaks goes first. null for the ones it could not look at.
+        internal void Weigh(List<short[]> clips, Action<Weight[]> done)
+        {
+            if (!Apart) return; Begin(); lock (line) { job = delegate { Weight[] all = new Weight[clips.Count]; weighing = true; try { for (int i = 0; i < clips.Count; i++) { if (keen == null || !deep || clips[i] == null) continue; all[i] = keen.Weigh(clips[i], Between); } } finally { weighing = false; if (Waiting > 5) { catching = true; behind = Waiting; } } done(all); }; System.Threading.Monitor.Pulse(line); }
+        }
+        /// Called inside the comparison: hears what arrived meanwhile. false: give the comparison up.
+        bool Between() { while (true) { short[] b; if (gone || Light != null && Light() || Waiting > Pace.Late) return false; lock (line) { if (line.Count == 0) return true; b = line.Dequeue(); } Next(b); } }
         readonly Gate gate = new Gate(); /// The microphone hisses all the time.
         public bool Noisy { get { return gate.Noisy; } }
         /// With a hissing microphone the loudness says nothing: everything is examined, and the words themselves tell when somebody began and stopped speaking.
@@ -157,7 +207,7 @@ namespace BoxBox
             before.Clear(); long_++; if (rec.Take(b)) { string t = rec.Whole(); last = ""; talking = false; still = long_ = 0; Done(t); return; }
             string p = rec.Part(); if (p != last) { last = p; still = 0; if (Partial != null) Partial(p); } else still++; talking = p != ""; if (!(talking && still >= (Enough == null || still < 3 ? 7 : Enough(last)) + 3) && long_ < (talking ? 150 : 100)) return; string rest = rec.Rest(); last = ""; talking = false; still = long_ = 0; Done(rest);
         }
-        void Done(string t) { if (t != "" && Final != null) Final(t); }
+        void Done(string t) { if (t == "") return; if (waiting) { owed.Add(t); owes = true; return; } Trace.Words += t.Split(' ').Length; if (Final != null) Final(t); }
         public void Dispose()
         {
             lock (door) gone = true; lock (line) System.Threading.Monitor.PulseAll(line); if (hand != null && !hand.Join(10000)) return; /* still inside the library: taking the memory from under it would close the program */ for (int i = 0; i < 400 && opening; i++) Thread.Sleep(25); Rest(); rec.Dispose();
@@ -270,9 +320,11 @@ namespace BoxBox
         public const int Off = 0, Loading = 1, Listening = 2, NoMic = 3, Broken = 4, Thinking = 5, Speaking = 6, Barred = 7; // Barred: Windows does not let programs use the microphone
         public int State { get { return view.ReadByte(0); } set { view.Write(0, (byte)value); } } public bool Call { get { return view.ReadByte(1) != 0; } set { view.Write(1, (byte)(value ? 1 : 0)); } } /// Somebody called it and it is waiting for the sentence.
         public bool Noisy { get { return view.ReadByte(3) != 0; } set { view.Write(3, (byte)(value ? 1 : 0)); } } public bool Open { get { return view.ReadByte(2) != 0; } set { view.Write(2, (byte)(value ? 1 : 0)); } } public float Level { get { return view.ReadSingle(4); } set { view.Write(4, value); } }
+        /// Which part failed the last time somebody spoke and nothing was understood; see Audition.
+        public int Fault { get { return view.ReadByte(Size - 1); } set { view.Write(Size - 1, (byte)value); } }
         /// How many sentences were finished so far.
         public int Count { get { return view.ReadInt32(8); } set { view.Write(8, value); } }
-        public string Text { get { int n = Math.Max(0, Math.Min(Size - 16, view.ReadInt32(12))); byte[] b = new byte[n]; view.ReadArray(16, b, 0, n); return Encoding.UTF8.GetString(b); } set { byte[] b = Encoding.UTF8.GetBytes(value ?? ""); int n = Math.Min(b.Length, Size - 16); view.WriteArray(16, b, 0, n); view.Write(12, n); } }
+        public string Text { get { int n = Math.Max(0, Math.Min(Size - 17, view.ReadInt32(12))); byte[] b = new byte[n]; view.ReadArray(16, b, 0, n); return Encoding.UTF8.GetString(b); } set { byte[] b = Encoding.UTF8.GetBytes(value ?? ""); int n = Math.Min(b.Length, Size - 17); view.WriteArray(16, b, 0, n); view.Write(12, n); } }
         /// What was said around lately, so that the window can answer about it too. It lives in memory and goes away with the process.
         public string Recent { get { int n = Math.Max(0, Math.Min(Long - 4, view.ReadInt32(Size))); byte[] b = new byte[n]; view.ReadArray(Size + 4, b, 0, n); return Encoding.UTF8.GetString(b); } set { if (value.Length > 80000) value = value.Substring(value.Length - 80000); byte[] b = Encoding.UTF8.GetBytes(value); view.WriteArray(Size + 4, b, 0, b.Length); view.Write(Size, b.Length); } }
         public void Dispose() { view.Dispose(); map.Dispose(); }
@@ -301,7 +353,7 @@ namespace BoxBox
         readonly string folder, file; readonly Link link; readonly bool once; readonly Pulse pulse = new Pulse(); readonly Listener listener = new Listener(); readonly BlockingCollection<Action> work = new BlockingCollection<Action>(), aside = new BlockingCollection<Action>(6), titles = new BlockingCollection<Action>(12);
         volatile Diary diary; volatile Wake wake; volatile bool leaving, busy; DateTime stamp, started = DateTime.Now, wait = DateTime.MinValue; Dictionary<string, GameInfo> games = new Dictionary<string, GameInfo>(); List<Failure> falls = new List<Failure>(); Thread mic, screen; volatile string caption; string recent = ""; DateTime spoken; volatile bool meeting;
         /// Replaced by the tests: where the sound comes from (true: the microphone) and which program it talks to.
-        internal static Func<bool, ISource> Source = delegate(bool room) { return room ? (ISource)new Mic() : new Loop(); }; internal static string Channel = "BoxBox";
+        internal static Func<bool, ISource> Source = delegate(bool room) { return room ? (ISource)new Routes() : new Loop(); }; internal static string Channel = "BoxBox";
         public static int Run(string folder, bool once)
         {
             bool first; using (Mutex one = new Mutex(true, "BoxBox.Voice", out first))
@@ -316,25 +368,46 @@ namespace BoxBox
 
         int Live()
         {
-            pulse.State = Pulse.Loading; pulse.Call = false; try { games = Shelf.Read(Path.Combine(folder, "partidas.json")); falls = Failures.Load(Path.Combine(folder, "falhas.json")); } catch (Exception) { } foreach (BlockingCollection<Action> q in new BlockingCollection<Action>[] { work, aside, titles }) { BlockingCollection<Action> mine = q; Thread t = new Thread(delegate() { foreach (Action a in mine.GetConsumingEnumerable()) try { a(); } catch (AiError) { } catch (Exception e) { Show(Lang.T("Algo deu errado: ") + e.Message); } }); t.IsBackground = true; t.Start(); }
+            pulse.State = Pulse.Loading; pulse.Call = false; pulse.Fault = 0; Routes.Always = !once; pressed = once; had = pulse.Count; try { games = Shelf.Read(Path.Combine(folder, "partidas.json")); falls = Failures.Load(Path.Combine(folder, "falhas.json")); } catch (Exception) { } foreach (BlockingCollection<Action> q in new BlockingCollection<Action>[] { work, aside, titles }) { BlockingCollection<Action> mine = q; Thread t = new Thread(delegate() { foreach (Action a in mine.GetConsumingEnumerable()) try { a(); } catch (AiError) { } catch (Exception e) { Show(Lang.T("Algo deu errado: ") + e.Message); } }); t.IsBackground = true; t.Start(); }
             if (once) lock (listener) listener.Call(DateTime.Now, 12); int beat = 0; while (!leaving)
             {
                 Thread.Sleep(200); DateTime now = DateTime.Now; if (++beat % 5 == 0) { Look(); if (link.Closing || !Alive(link.Host)) break; } if (beat % 300 == 2) ThreadPool.QueueUserWorkItem(delegate { try { meeting = Agenda.Busy(diary, DateTime.Now); } catch (Exception) { } }); bool ear = (diary.Setup.Ear || once) && Parcel.Ear; string want = diary.Setup.Listen;
                 if (beat % 10 == 0) { string near; lock (listener) near = listener.Recent(diary.Setup.Selling != null ? 7200 : 120, now); if (near != recent) pulse.Recent = recent = near; } if (!ear && want == null) break; if (ear && mic == null) { mic = new Thread(Listen); mic.IsBackground = true; mic.Start(); } if (want != null && screen == null) { caption = want; spoken = now; screen = new Thread(Caption); screen.IsBackground = true; screen.Start(); } if (screen != null && !screen.IsAlive) screen = null; if (mic != null && !mic.IsAlive) mic = null;
-                if (want != null && (now - spoken).TotalMinutes > 30) Edit(delegate(Diary d) { d.Setup.Listen = null; d.Heard(false, Lang.T("Desliguei a legenda: 30 minutos sem ninguém falar."), now); }); bool asks = Reach.Busy && Reach.One.State == Reach.Asking; if (asks && !asking && diary.Setup.Ear) { lock (listener) listener.Call(now, 15); Beep(); } asking = asks; /* a question of the agent is answered without saying the name */ if (pulse.Call) { pulse.Call = false; lock (listener) listener.Call(now, 10); Beep(); } Hint h; lock (listener) h = listener.Tick(now); if (h != null) Act(h); if (once && !busy && work.Count == 0 && !listener.Awake(now) && (now - started).TotalSeconds > 3) break;
+                if (want != null && (now - spoken).TotalMinutes > 30) Edit(delegate(Diary d) { d.Setup.Listen = null; d.Heard(false, Lang.T("Desliguei a legenda: 30 minutos sem ninguém falar."), now); }); bool asks = Reach.Busy && Reach.One.State == Reach.Asking; if (asks && !asking && diary.Setup.Ear) { lock (listener) listener.Call(now, 15); Beep(); } asking = asks; /* a question of the agent is answered without saying the name */ if (pulse.Call) { pulse.Call = false; pulse.Fault = 0; pulse.Text = ""; pressed = true; rescued = false; had = pulse.Count; Hearer now_ = hearer; if (now_ != null) now_.Trace = new Audition(); lock (listener) listener.Call(now, 10); Beep(); } Hint h; lock (listener) h = listener.Tick(now); if (h != null) Act(h); bool awake; lock (listener) awake = listener.Awake(now); if (weigh == 1 && (now - weighed).TotalSeconds > 40) weigh = 0; if (pressed && !awake && (now - started).TotalSeconds > 3) Unheard(); if (once && !busy && work.Count == 0 && !awake && !pressed && weigh == 0 && (now - started).TotalSeconds > 3) break;
             }
             leaving = true; Speech.Stop = true; pulse.State = Pulse.Off; pulse.Text = pulse.Recent = ""; pulse.Level = 0; if (mic != null) mic.Join(1500); if (screen != null) screen.Join(1500); return 0;
+        }
+        // ---- when the button was pressed and nothing was understood
+        volatile Hearer hearer; volatile Routes routes; volatile int weigh; /* 1: the ways into the computer are being compared */ DateTime weighed; bool pressed, rescued; int had;
+        /// The time to speak is over. With words, all is well; without them, the other ways may have understood; and if not, it says which part failed.
+        void Unheard()
+        {
+            if (pulse.Count != had) { pressed = false; return; } if (weigh == 1) return; if (!rescued) { rescued = true; if (Compare(true)) { pulse.State = Pulse.Thinking; return; } } pressed = false; Hearer h = hearer; int state = pulse.State; if (state == Pulse.Thinking) pulse.State = Pulse.Listening; if (state == Pulse.Barred || state == Pulse.Broken) return; int fault = h == null ? state == Pulse.NoMic ? Audition.Silent : Audition.Opening : h.Trace.Fault; if (fault == Audition.Fine) return;
+            Note(h, fault); Routes r = routes; if (r != null && (fault == Audition.NoWords || fault == Audition.Hiss || fault == Audition.Silent)) { Ways l = Ways.Load(); if (l.Settled(r.Device, !once)) { l.Forget(r.Device); l.Save(); } } /* what was decided does not work any more: the next time it is measured again */ pulse.Fault = fault; Show(Audition.Say(fault));
+        }
+        /// The same sentence by every way. rescue: nothing was understood, and the words of another way are used if they are good.
+        bool Compare(bool rescue)
+        {
+            Hearer h = hearer; Routes r = routes; if (h == null || r == null || !r.Measuring || weigh == 1) return false; string[] names; List<short[]> clips = r.Clips(out names); r.Clear(); if (clips.TrueForAll(delegate(short[] c) { return c == null; })) return false; weigh = 1; weighed = DateTime.Now;
+            h.Weigh(clips, delegate(Weight[] w) { try { bool cut = false, any = false; for (int i = 0; i < w.Length; i++) { cut |= w[i] == null && clips[i] != null; any |= w[i] != null && w[i].Tokens > 0; } if (any && !cut) r.Note(names, w); /* a comparison left in the middle says nothing */ string text = rescue ? Routes.Rescue(w) : null; if (text != null) { pulse.State = Pulse.Listening; lock (listener) listener.Call(DateTime.Now, 10); Heard(Sound.Mend(text)); } } finally { weigh = 0; } }); return true;
+        }
+        /// The last hearings in numbers, so that a failure can be understood later. Never a word of what was said.
+        void Note(Hearer h, int fault)
+        {
+            if (h == null) return; Audition t = h.Trace; Routes r = routes; string line = string.Join("|", new string[] { DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), "falha=" + fault, "caminho=" + (r == null ? "" : r.Way), "decimos=" + t.Pieces, "vazios=" + t.Empty, "voz=" + t.Voice, "palavras=" + t.Words, "sala=" + t.Noise.ToString("0"), "maximo=" + t.Top.ToString("0"), "chiado=" + (t.Noisy ? 1 : 0), "guardados=" + t.Late }); string at = Path.Combine(Parcel.Home, "escutas.txt");
+            try { List<string> l = File.Exists(at) ? new List<string>(File.ReadAllLines(at)) : new List<string>(); l.Add(line); if (l.Count > 40) l.RemoveRange(0, l.Count - 40); File.WriteAllLines(at, l.ToArray()); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         static bool Alive(int id) { try { using (Process p = Process.GetProcessById(id)) return !p.HasExited; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } }
 
         void Listen()
         {
             while (Mic.Denied) { pulse.State = Pulse.Barred; for (int i = 0; i < 5 && !leaving; i++) Thread.Sleep(200); if (leaving || !diary.Setup.Ear && !once) return; } /* nothing to hear: the model is not even opened */
-            try { using (Hearer h = new Hearer(Parcel.Own)) { h.Apart = true; h.Light = delegate { Stats s = link.Stats; return s != null && s.Game != null; }; h.Final = delegate(string t) { Heard(Sound.Mend(t)); }; h.Partial = delegate(string t) { t = Sound.Mend(t); pulse.Text = t; Before(t, false); }; h.Enough = delegate(string t) { t = Sound.Mend(t); string mine = ForMe(t); int n = Ahead.Rest(mine); if (mine != null) Before(t, true); return n; }; short[] b = new short[Hearer.Slice]; while (!leaving && (diary.Setup.Ear || once)) { if (Mic.Denied) { pulse.State = Pulse.Barred; return; } /* the model is let go; a new thread waits for the switch */ int none = 0; try { using (ISource m = Source(true)) { pulse.State = Pulse.Listening; while (!leaving && (diary.Setup.Ear || once) && m.Read(b)) { none = Array.TrueForAll(b, delegate(short x) { return x == 0; }) ? none + 1 : 0; if (none == 20 && Mic.Denied) break; /* some versions of Windows give silence instead of refusing */ h.Feed(b); pulse.Level = (float)h.Level; pulse.Noisy = noisy = h.Noisy; lock (listener) { if (h.Talking) listener.Hold(DateTime.Now); pulse.Open = listener.Awake(DateTime.Now); } } } } catch (IOException) { } if (leaving || !diary.Setup.Ear && !once) break; pulse.State = Pulse.NoMic; for (int i = 0; i < 25 && !leaving; i++) Thread.Sleep(200); } } }
-            catch (InvalidOperationException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); } catch (DllNotFoundException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); }
+            ISource early = null; try { early = Source(true); } catch (IOException) { } /* before the model, which takes a moment to open: people speak right after pressing, and Windows keeps those words meanwhile */
+            try { using (Hearer h = new Hearer(Parcel.Own)) { hearer = h; h.Apart = true; h.Light = delegate { Stats s = link.Stats; return s != null && s.Game != null; }; h.Final = delegate(string t) { Heard(Sound.Mend(t)); }; h.Partial = delegate(string t) { t = Sound.Mend(t); pulse.Text = t; Before(t, false); }; h.Enough = delegate(string t) { t = Sound.Mend(t); string mine = ForMe(t); int n = Ahead.Rest(mine); if (mine != null) Before(t, true); return n; }; short[] b = new short[Hearer.Slice]; while (!leaving && (diary.Setup.Ear || once)) { if (Mic.Denied) { pulse.State = Pulse.Barred; return; } /* the model is let go; a new thread waits for the switch */ int none = 0; try { using (ISource m = early ?? Source(true)) { early = null; Routes ways = m as Routes; if (ways != null && ways.Unsettled && Keen.Here) ways.Measure(); routes = ways; pulse.State = Pulse.Listening; if (once && !begun) { begun = true; lock (listener) listener.Call(DateTime.Now, 12); } /* the time to speak counts from here, not from when the program started */ while (!leaving && (diary.Setup.Ear || once) && m.Read(b)) { none = Array.TrueForAll(b, delegate(short x) { return x == 0; }) ? none + 1 : 0; if (none == 20 && Mic.Denied) break; /* some versions of Windows give silence instead of refusing */ h.Feed(b); pulse.Level = (float)h.Level; pulse.Noisy = noisy = h.Noisy; lock (listener) { if (h.Talking || h.Pending) listener.Hold(DateTime.Now); /* nobody loses their turn because the better ear is still opening */ pulse.Open = listener.Awake(DateTime.Now); } } } } catch (IOException) { } if (leaving || !diary.Setup.Ear && !once) break; pulse.State = Pulse.NoMic; for (int i = 0; i < 25 && !leaving; i++) Thread.Sleep(200); } } }
+            catch (InvalidOperationException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); } catch (DllNotFoundException) { pulse.State = Pulse.Broken; Thread.Sleep(5000); } finally { hearer = null; routes = null; if (early != null) early.Dispose(); }
         }
         // ---- while the sentence is still being said
-        bool asking; Ahead ahead = new Ahead(); volatile Thread opening;
+        bool asking, begun; Ahead ahead = new Ahead(); volatile Thread opening;
         /// The part of what is being said that is for the assistant; null when it is not.
         string ForMe(string t) { string tail = wake.Match(t, noisy); if (tail == null && t != "") lock (listener) if (listener.Awake(DateTime.Now)) tail = t; return tail; }
         /// Opens at once the program that was already named: when the sentence ends, it is there.
@@ -346,7 +419,7 @@ namespace BoxBox
         bool warm; volatile bool noisy; // the microphone hisses, so half of the name counts as the name
         void Heard(string text)
         {
-            pulse.Text = text; pulse.Count++; ahead.Clear(); warm = false; DateTime now = DateTime.Now; if (Speech.Busy) { string tail = wake.Match(text, noisy); if (tail != null && Cues.Stop(tail)) Speech.Stop = true; return; } Hint h; lock (listener) h = listener.Hear(text, now, diary, wake, noisy); if (h != null) Act(h);
+            pulse.Text = text; pulse.Count++; ahead.Clear(); warm = false; DateTime now = DateTime.Now; if (pressed) Note(hearer, 0); if (text.Split(' ').Length >= 3 && !Speech.Busy) Compare(false); if (Speech.Busy) { string tail = wake.Match(text, noisy); if (tail != null && Cues.Stop(tail)) Speech.Stop = true; return; } Hint h; lock (listener) h = listener.Hear(text, now, diary, wake, noisy); if (h != null) Act(h);
         }
         void Act(Hint h)
         {
