@@ -40,7 +40,7 @@ impl Line {
             "desenhar" => {
                 let last = rest.rsplit('|').next().unwrap_or("");
                 let text = last.trim_matches([' ', '"', '“', '”']).to_owned();
-                (!text.is_empty()).then(|| Line { text: Some(text), ..s })
+                (!text.is_empty()).then_some(Line { text: Some(text), ..s })
             }
             "tracar" => {
                 let way = rx!(r"^((?:\d{1,4}[ ,;]+){3,120}\d{1,4})\s*(?:\|\s*(.*))?$").caps(rest)?;
