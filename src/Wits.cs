@@ -480,6 +480,11 @@ namespace BoxBox
             }
             if (one == null || tie) return null; string plain = Talk.Plain(one); if (Toward(one) < 0 || Regex.IsMatch(plain, "^(?:sem|nao|no|without|hide|ocultar|bloquear)\\b")) on = !on; return on == (want > 0) ? null : "“" + Spot.Short(one, 50) + "” ainda está do lado contrário ao pedido";
         }
+        /// The button that keeps what is out of sight, when nothing in the window shares a word with the request. null when something does.
+        internal static Spot More(Sight seen, string request)
+        {
+            if (seen == null) return null; List<string> ask = Talk.Words(Talk.Plain(request ?? "")).FindAll(delegate(string w) { return w.Length > 4; }); Spot one = null; foreach (Spot x in seen.Spots) { if (x.Off || string.IsNullOrEmpty(x.Name)) continue; string p = Talk.Plain(x.Name).Trim(' ', '.', '…'); bool can = x.Kind == "botão" || x.Kind == "menu" || x.Kind == "link"; if (can && Regex.IsMatch(p, @"^(?:(?:mais|outras|ver mais)(?: opcoes| acoes| ferramentas)?|menu|opcoes|ferramentas|(?:more|other)(?: options| actions| tools)?|options|tools)$")) { if (one == null) one = x; continue; } if (can && Talk.Words(p).Exists(delegate(string w) { return w.Length > 4 && ask.Exists(delegate(string a) { return a.Substring(0, 5) == w.Substring(0, 5); }); })) return null; } return one;
+        }
         const string Door_ = "Você escolhe onde clicar em um programa de computador para chegar mais perto de um pedido. Os itens numerados estão na tela e ainda não foram abertos.\nguarda: em poucas palavras, em que parte de um programa isso costuma ficar guardado, e com que outros nomes aparece.\nnumero: o número do item que mais provavelmente leva até lá. Um item como \"Mais\", \"Opções\" ou \"Ferramentas\" guarda o que não está à vista: escolha ele quando nenhum outro fala do assunto. Um item como \"Tamanho, médio\" é um ajuste com o valor de agora: abrir ele é o jeito de mudar. O nome pode estar em outra língua. 0 só se nenhum pode levar.";
         /// What can still be opened on this screen without leaving it, closing it or destroying anything.
         internal static List<string> Doors(Sight seen, Predicate<string> past)
