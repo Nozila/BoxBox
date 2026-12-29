@@ -7314,3 +7314,24 @@ Continuar de onde parou	Go on from where it stopped
 Continua	Continue
 Responder	Answer
 Pedir de novo	Ask again
+Peça e ele faz sozinho	Ask and it does it by itself
+Trabalhos longos, em segundo plano. Cada ponto é conferido antes de terminar.	Long jobs, in the background. Each point is checked before it ends.
+Os caminhos que ele guardou e repete em segundos, sem gastar IA.	The ways it kept and repeats in seconds, without spending AI.
+Nada ainda	Nothing yet
+tarefa	task
+tarefas	tasks
+Separa os arquivos soltos por tipo ou por mês, e desfaz se você pedir.	Sorts loose files by type or by month, and undoes it if you ask.
+Dá para desfazer	Can be undone
+Tempo de manhã	Morning weather
+Pesquisa longa	Long research
+Conta do mês	Monthly bill
+Preço do dólar	Dollar price
+Página que muda	Page that changes
+Apagar o teclado	Keyboard off
+Abrir um site	Open a site
+Nada marcado ainda	Nothing scheduled yet
+Peça ao lado, do seu jeito: todo dia às 8h me diz o tempo.	Ask at the side, your way: every day at 8 tell me the weather.
+Faça uma vez, em qualquer programa, e ele repete quando você pedir.	Do it once, in any program, and it repeats when you ask.
+O que ele já sabe fazer	What it already knows how to do
+Organizar arquivos	Organize files
+Repete	Repeats
