@@ -104,7 +104,10 @@ pub fn act(screen: &mut dyn Screen, seen: &Look, line: &Line, request: &str, yes
     }
     let step = Step { verb: line.verb.clone(), target: line.target.clone(), text: line.text.clone(), ..Step::default() };
     let window = Some(&seen.sight);
-    let answer = judge(&Question { step: &step, at, window, request, last_box: "", never: &[], buys: false });
+    // Enter in the box of a message sends it.
+    let focus = seen.sight.focus.as_ref().filter(|s| s.kind == "campo");
+    let last_box = focus.map_or("", |s| s.name.as_str());
+    let answer = judge(&Question { step: &step, at, window, request, last_box, never: &[], buys: false });
     match answer.verdict {
         Verdict::No => return Ok(Did::No(answer.why.unwrap_or_default())),
         Verdict::Ask if !yes => return Ok(Did::Ask(answer.why.unwrap_or_default())),

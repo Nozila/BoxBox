@@ -9,7 +9,8 @@ use boxbox_guarda::text::{plain, short, units, words};
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-fn whole(name: &str) -> String {
+/// Without accents, capitals or spaces around it.
+pub(crate) fn whole(name: &str) -> String {
     plain(name).trim().to_owned()
 }
 
@@ -166,8 +167,66 @@ pub fn asked(request: &str) -> bool {
 /// It wants to know something, and nothing changed: `Runner.Asks`.
 pub fn asks(request: &str) -> bool {
     let t = plain(request);
+    // Whether something is so, even when the sentence has a verb of doing in it: "tem alguma reunião marcada?"
+    if rx!(r"^\W*(?:(?:tem|ha|existe|teve|vai ter) (?:algum|alguma|alguem|algo|mais|um|uma)\b|(?:ja|ainda) (?:da|posso|consigo|esta|ta|foi|chegou|saiu)\b|(?:is|are) there\b|(?:did|has|have|does|do) (?!you\b)).*\?\s*$").hit(&t) {
+        return true;
+    }
     rx!(r"\b(?:me (?:diz|diga|fala|fale|conta|conte|mostra|mostre|informa)|qual|quais|quem|quant[oa]s?|que (?:horas|dia|versao)|tell me|which|what|who|how (?:many|much))\b|\b(?:o que|onde|quando|where|when)\b.*\?|^(?!.*\b(?:pode|consegue|da pra|poderia|can|could)\b).*\?\s*$|\b(?:descobr|descubr)\w*\b|(?:^|[,;.] ?|\be |\bdela |\bdele )list(?:a|e|ar) (?:os|as|o|a|meus|minhas|todos|todas)\b|\b(?:ach|encontr|procur|busc|busqu)\w* .*\b(?:maior|menor|melhor|pior|mais|menos)\b").hit(&t)
         && !rx!(r"\b(?:mand|envi|escrev|respond|cri|salv|compr|marc|adicion|convid|apag|instal|baix|muda|mude|troc|desliga|desligue|send|write|reply|create|save|buy|add|invite|delete|change|turn)\w*\b").hit(&t)
+}
+
+/// Can it be answered with yes or no?
+pub fn closed(request: &str) -> bool {
+    let t = whole(request);
+    t.contains('?')
+        && asks(request)
+        && !rx!(r"\b(?:qual|quais|quem|quant\w+|que|onde|quando|como|por ?que|pq|oq|what|which|who|how|where|when|why| ou )\b").hit(&t)
+}
+
+/// Something to be found, and not a page of results to be left open.
+pub fn seeks(request: &str) -> bool {
+    let t = plain(request);
+    !asks(request)
+        && rx!(r"\b(?:ach(?:a|e|ar)|encontr(?:a|e|ar)|procur(?:a|e|ar)|find|look for)\b(?: (?:pra|para) mim)? \w+").hit(&t)
+        && !rx!(r"\b(?:resultados?|results?|arquivos?|pastas?|files?|folders?)\b").hit(&t)
+}
+
+/// The page of results of a search, on any site.
+pub fn listing(address: &str) -> bool {
+    rx!(r"(?i)[?&](?:q|query|search|search_query|term|keyword|k)=[^&]").hit(address)
+}
+
+/// Does it ask for the biggest, the smallest, the best?
+pub fn compares(request: &str) -> bool {
+    rx!(r"\b(?:maior(?:es)?|menor(?:es)?|melhor(?:es)?|pior(?:es)?|mais|menos|highest|lowest|biggest|smallest|most|least|best|worst)\b").hit(&plain(request))
+}
+
+/// A question about where something is on the screen is not for the person: looking for it is the work.
+pub fn about(question: &str) -> bool {
+    let t = plain(question);
+    rx!(r"\b(?:sumiu|desapareceu|nao (?:aparece|encontr\w+|ach\w+|vejo|esta (?:visivel|na tela))|onde (?:esta|fica|encontro|acho|eu clico|clico|devo)|como (?:eu )?(?:abro|acesso|chego|faco)|qual (?:botao|menu|aba)|where is|not visible)\b").hit(&t)
+        && !rx!(r"\b(?:pasta|arquivo|conta|pessoa|contato|senha|codigo) .*\b(?:voce|seu|sua)\b").hit(&t)
+}
+
+/// The click went the way of the request: the same words, or both on, or both off.
+pub fn agrees(clicked: &str, request: &str) -> bool {
+    let (a, b) = (toward(clicked), toward(request));
+    if a != 0 && b != 0 {
+        a == b
+    } else {
+        meant(clicked, request)
+    }
+}
+
+/// Can this step, by itself, have finished the request? Opening the program is not doing what was asked in it, and neither is
+/// scrolling or looking at a hint. Asking the AI there would only cost seconds.
+pub fn could(last: &Step, request: &str) -> bool {
+    let t = plain(request);
+    match last.verb.as_str() {
+        "rolar" | "passar" => rx!(r"\b(?:rol\w+|desc\w+|sob[ei]\w*|scroll|passa\w*|hover)\b").hit(&t),
+        "abrir" => !rx!(r"\b(?:abr\w+|entr\w+|vai|va|open|go)\b.*\b(?:e|and|depois|then|pra|para|to)\b|\b(?:clic\w+|escrev\w+|digit\w+|desenh\w+|pesquis\w+|procur\w+|lig[au]\w*|deslig\w+|ativ\w+|desativ\w+|mud\w+|troc\w+|cri[ae]\w*|salv\w+|coloc\w+|poe|adicion\w+|apag\w+|marc\w+|aument\w+|diminu\w+|toc\w+|search|type|write|draw|turn|change|create|save|add|play)\b").hit(&t),
+        _ => true,
+    }
 }
 
 /// Has a word of the request, whatever its ending: "gira" and "Girar", "congela" and "Congelar".
@@ -261,6 +320,81 @@ fn first_letters(s: &str) -> &str {
     &s[..s.bytes().take_while(u8::is_ascii_lowercase).count()]
 }
 
+/// Something that is pressed, and not only read or written in.
+fn pressable(s: &Spot) -> bool {
+    matches!(s.kind.as_str(), "botão" | "item" | "menu" | "opção")
+}
+
+/// "congelar" and "descongelar", "mute" and "unmute".
+fn undoes(a: &str, b: &str) -> bool {
+    let of = |long: &str, short: &str| units(short) > 3 && ["des", "un", "dis"].iter().any(|p| long.strip_prefix(p) == Some(short));
+    of(b, a) || of(a, b)
+}
+
+/// The button that was clicked turned into its opposite, "Silenciar" into "Reativar": the program itself says that it is done.
+/// The new name, or None. The `Turned` of the C# that compares two looks; the other one is [`crate::proofs::turned`].
+pub fn flipped(before: Option<&Sight>, now: Option<&Sight>, clicked: &str) -> Option<String> {
+    let (before, now) = (before?, now?);
+    let had = words(clicked);
+    let first = had.first()?;
+    let left = before.spots.iter().any(|s| s.name == clicked && pressable(s)) && !now.spots.iter().any(|s| s.name == clicked);
+    if before.app != now.app || before.title != now.title || !left {
+        return None;
+    }
+    let new = |s: &&Spot| pressable(s) && !before.spots.iter().any(|b| b.name == s.name);
+    let came: Vec<&Spot> = now.spots.iter().filter(new).collect();
+    if let Some(s) = came.iter().find(|s| words(&s.name).first().is_some_and(|w| undoes(first, w))) {
+        return Some(s.name.clone());
+    }
+    let [one] = came.as_slice() else { return None };
+    let has = words(&one.name);
+    (had.len() > 1 && has.len() > 1 && has[0] != had[0] && has.last() == had.last()).then(|| one.name.clone())
+}
+
+/// The name of a switch without how it is, and how it is: 1 on, -1 off, 0 when it does not say.
+fn switch(s: &Spot) -> (String, i32) {
+    let tail = rx!(r":\s*(\w+)$").caps(&s.name).map_or("", |m| m.get(1).map_or("", |g| g.as_str()));
+    let says = plain(&format!("{} {} {tail}", s.mark.as_deref().unwrap_or(""), s.value));
+    let state = rx!(r"\b(?:(ligad[oa]|ativad[oa]|marcad[oa]|on|checked)|(desligad[oa]|desativad[oa]|desmarcad[oa]|off|unchecked))\b").caps(&says);
+    let state = state.map_or(0, |m| if m.get(1).is_some() { 1 } else { -1 });
+    (whole(&rx!(r":\s*\w+$").swap(&s.name, "")), state)
+}
+
+/// A switch that the request names is now the way it was asked to be, and the click is what did it. Its name, or None.
+pub fn switched(before: Option<&Sight>, now: Option<&Sight>, request: &str) -> Option<String> {
+    let (before, now, want) = (before?, now?, toward(request));
+    if want == 0 || before.app != now.app {
+        return None;
+    }
+    let turned = |s: &&Spot| {
+        let (name, state) = switch(s);
+        let was = |b: &Spot| b.kind == s.kind && switch(b) == (name.clone(), -want);
+        state == want && units(&name) > 2 && meant(&name, request) && before.spots.iter().any(was)
+    };
+    now.spots.iter().find(turned).map(|s| rx!(r":\s*\w+$").swap(&s.name, "").trim().to_owned())
+}
+
+/// To undo leaves nothing to show for it: what was done is just gone. The command by that name went through and the same window
+/// changed.
+pub fn undone(request: &str, last: Option<&Step>, before: Option<&Sight>, now: Option<&Sight>) -> bool {
+    let (Some(last), Some(before), Some(now)) = (last, before, now) else { return false };
+    let asked = rx!(r"^(?:por favor |pode )?(?:desfaz|desfaca|desfazer|undo)\b(?!.*\b(?:tudo|todas|todos|tres|duas|dois|\d+|all)\b)");
+    if before.app != now.app || before.title != now.title || !asked.hit(&whole(request)) {
+        return false;
+    }
+    let did = whole(&last.target);
+    let command = match last.verb.as_str() {
+        "clicar" => rx!(r"^(?:desfazer|undo)\b").hit(&did),
+        "tecla" => did.replace(' ', "") == "ctrl+z",
+        _ => false,
+    };
+    let same = |a: &Spot, b: &Spot| a.name == b.name && a.value == b.value && a.mark == b.mark;
+    let still = before.address == now.address
+        && before.spots.len() == now.spots.len()
+        && before.spots.iter().zip(&now.spots).all(|(a, b)| same(a, b));
+    command && !still
+}
+
 /// The window that asked "are you sure?" was answered with the very button of the request, and it is gone along with its
 /// question. Nothing else is left to prove: what was removed or left does not show.
 pub fn confirmed(request: &str, last: Option<&Step>, before: Option<&Sight>, now: Option<&Sight>) -> bool {
@@ -320,7 +454,7 @@ pub fn settings(seen: &Sight, past: &dyn Fn(&str) -> bool) -> bool {
 }
 
 /// This very name was clicked, and the click went through. "Girar" is not "Girar 90° para a direita".
-fn clicked(past: &str, name: &str) -> bool {
+pub(crate) fn clicked(past: &str, name: &str) -> bool {
     let name = escape(name.trim());
     Rx::new(&format!(r#"(?m)^(?i:(?:clicar|duplo)(?: \d+)? "{name}"(?! -> (?:falhou|não fiz|não repeti)))"#)).hit(past)
 }
@@ -642,7 +776,7 @@ pub fn choosing(request: &str, last: Option<&Step>, before: Option<&Sight>, now:
 }
 
 /// The request is to take something away, or not to do it.
-fn against(request: &str) -> bool {
+pub(crate) fn against(request: &str) -> bool {
     rx!(r"\b(?:nao|sem|tir\w*|remov\w*|deslig\w*|desativ\w*|desmarc\w*|par(?:a|e|ar) de|ocult\w*|escond\w*|cancel\w*|without|don't|not|remove|disable|uncheck|hide|turn off|stop)\b").hit(&plain(request))
 }
 
@@ -661,21 +795,30 @@ pub fn matched(name: &str, request: &str) -> usize {
     n
 }
 
-/// The last click marked an option, and the button that makes it count is still there: it was not pressed yet. Its name, or
-/// None. This is the `Pending` that reads the whole screen; the one of `Wits.Idle` stays in the C# for now.
+/// The names of everything that was clicked and went through, in order.
+pub(crate) fn pressed(past: &str) -> Vec<&str> {
+    let all = rx!(r#"(?m)^.*?\b(?:clicar|duplo)(?: \d+)? "([^"]+)"(?! -> (?:falhou|não fiz|não repeti))"#).all(past);
+    all.iter().map(|m| group(m, 1).trim()).collect()
+}
+
+/// The last click marked an option, or changed something in a form, that forgets it when nobody saves; and the button that makes
+/// it count is still there: it was not pressed yet. Its name, or None. This is the `Pending` that reads the whole screen; the one
+/// of `Wits.Idle` is [`crate::proofs::held`].
 pub fn pending(request: &str, past: &str, screen: &str) -> Option<String> {
     if rx!(r"\b(?:nao|sem|without|don't) (?:\w+ )?(?:salv|grav|aplic|confirm|sav|apply)").hit(&plain(request)) {
         return None;
     }
-    let presses = rx!(r#"(?m)^.*?\b(?:clicar|duplo)(?: \d+)? "([^"]+)"(?! -> (?:falhou|não fiz|não repeti))"#).all(past);
-    let last = group(presses.last()?, 1).trim();
+    let last = pressed(past).pop()?;
+    let title = rx!(r"^Janela: \S+ - ([^\r\n]*)").caps(screen).map_or("", |m| m.get(1).map_or("", |g| g.as_str()));
+    let form = rx!(r"^(?:editar|edicao|edit|novo|nova|new)\b").hit(&plain(title))
+        && !rx!(r"^(?:abr|open|mostr|show)").hit(&whole(request));
     let marked = Rx::new(&format!(r"(?m)^\s*\d+ (?:opção|caixa) {} \[(?:marcad|selecionad|ligad)[ao]\]", escape(last)));
-    if !marked.hit(screen) {
+    if !form && !marked.hit(screen) {
         return None;
     }
     let keeps = rx!(r"^(?:ok|salvar|save|aplicar(?: filtros?)?|apply(?: filters?)?|conclui(?:r|do)|done|(?:ver|mostrar|exibir|show|see)(?: \d+)? (?:resultados?|results?|produtos?|items?|itens))$");
     let buttons = rx!(r"(?m)^\s*\d+ botão ([^\[\]\r\n]{2,30}?)\s*$").all(screen);
-    buttons.iter().map(|m| group(m, 1).trim()).find(|b| keeps.hit(&whole(b))).map(str::to_owned)
+    buttons.iter().map(|m| group(m, 1).trim()).find(|b| keeps.hit(&whole(b)) && b.to_lowercase() != last.to_lowercase()).map(str::to_owned)
 }
 
 /// The option that has the very words of the request is there, and it is not marked. Its name, or None.
