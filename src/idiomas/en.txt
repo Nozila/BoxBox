@@ -6943,3 +6943,5 @@ nunca	never
 Ouvir o microfone	Listen to the microphone
 Procurar entre as 	Search the 
  páginas e os ajustes	 pages and the settings
+o último passo não deu o resultado esperado	the last step did not give the expected result
+falta 	still missing: 
