@@ -45,7 +45,7 @@ pub(crate) enum Place {
 }
 
 #[cfg(unix)]
-fn open(place: &Place) -> std::io::Result<Box<dyn Line>> {
+pub(crate) fn open(place: &Place) -> std::io::Result<Box<dyn Line>> {
     use boxbox_sistema::line::Line;
     Ok(Box::new(match place {
         Place::File(path) => Line::open(path)?,
@@ -54,7 +54,7 @@ fn open(place: &Place) -> std::io::Result<Box<dyn Line>> {
 }
 
 #[cfg(not(unix))]
-fn open(_place: &Place) -> std::io::Result<Box<dyn Line>> {
+pub(crate) fn open(_place: &Place) -> std::io::Result<Box<dyn Line>> {
     Err(ErrorKind::Unsupported.into())
 }
 
@@ -629,6 +629,9 @@ impl Bus {
                 }
                 _ => self.keep(note),
             }
+            if Instant::now() > until {
+                return Err(Fault::Fell("o portal demorou demais para responder".to_owned()));
+            }
         }
     }
 
@@ -641,6 +644,10 @@ impl Bus {
             match self.next(until)? {
                 Some(note) => self.keep(note),
                 None => return Ok(None),
+            }
+            // Who never stops talking does not keep us here.
+            if Instant::now() > until && !self.news.back().is_some_and(good) {
+                return Ok(None);
             }
         }
     }

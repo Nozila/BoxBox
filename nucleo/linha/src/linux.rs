@@ -15,6 +15,8 @@ mod act;
 #[allow(dead_code)]
 mod dbus;
 mod mouse;
+#[allow(dead_code)]
+mod portal;
 pub mod programs;
 mod wire;
 mod x11;
