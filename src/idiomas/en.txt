@@ -4981,3 +4981,44 @@ Ainda sem comparação. Preciso de 3 partidas de 10 minutos com isto e 3 sem, no
 : nenhuma diferença clara de FPS.	: no clear difference in FPS.
 % de FPS com isto.	% FPS with this.
 O Windows não aceitou os ajustes do processador. Ficou tudo como estava.	Windows did not accept the processor settings. Everything stayed as it was.
+A curva falhou no teste. A placa voltou ao original, e esta curva não será usada.	The curve failed the test. The card is back to stock, and this curve will not be used.
+Testando a sua curva	Testing your curve
+A curva não entrou em uso. Atualize a parte com permissão.	The curve did not take effect. Update the part with permission.
+A sua curva passou no teste.	Your curve passed the test.
+O computador desligou com a sua curva ligada. Ela não será mais usada.	The computer went down with your curve on. It will not be used again.
+O driver da placa falhou com a sua curva ligada. Ela não será mais usada.	The card's driver failed with your curve on. It will not be used again.
+Ler a curva	Read the curve
+Voltagem e clock, ponto a ponto	Voltage and clock, point by point
+Curva de voltagem e clock. Setas para os lados escolhem o ponto, para cima e para baixo mudam o clock.	Voltage and clock curve. Left and right arrows choose the point, up and down change the clock.
+Segurar o clock daqui em diante	Hold the clock from here on
+O undervolt clássico: acima desta voltagem o clock não sobe mais, então a placa não pede mais voltagem.	The classic undervolt: above this voltage the clock stops rising, so the card does not ask for more voltage.
+Testar a curva	Test the curve
+, original	, stock
+Ler de novo	Read again
+Lendo	Reading
+Quanto clock a placa faz em cada voltagem	How much clock the card reaches at each voltage
+A curva está como veio de fábrica	The curve is as it came from the factory
+Esta curva já falhou. Desenhe outra.	This curve has already failed. Draw another one.
+Curva testada, em uso nos jogos	Curve tested, in use in games
+Curva desenhada, ainda sem teste	Curve drawn, not tested yet
+Só leio quando você pede. Ler não muda nada.	I only read it when you ask. Reading changes nothing.
+Enquanto o modo estabilidade estiver ligado, a curva fica parada.	While stability mode is on, the curve is on hold.
+Para testar e usar, atualize a parte com permissão em Ao vivo.	To test and use it, update the part with permission in Live.
+O undervolt está desligado acima, então a curva também não entra.	Undervolt is off above, so the curve is not used either.
+Tracejado: a curva original. Arraste um ponto para desenhar a sua. Ela só vale depois de passar no teste.	Dashed: the stock curve. Drag a point to draw yours. It only counts after passing the test.
+Ela substitui o undervolt simples. Se a placa falhar com ela, deixo de usar e aviso.	It replaces the plain undervolt. If the card fails with it, I stop using it and tell you.
+Mais clock na mesma voltagem é o que faz falhar. Baixe os pontos alterados.	More clock at the same voltage is what makes it fail. Lower the changed points.
+Nos jogos ela só entra depois do teste, que leva uns 6 minutos e volta ao original se falhar.	In games it is only used after the test, which takes about 6 minutes and goes back to stock if it fails.
+Curva própria das ventoinhas	Own fan curve
+Só nos jogos. Fora deles, ou se algo falhar, a placa volta a cuidar sozinha.	Only in games. Outside them, or if anything fails, the card takes over again.
+Velocidade a partir dessa temperatura.	Speed from this temperature on.
+Ventoinhas da placa	Card fans
+A placa não aceitou a curva das ventoinhas (código 	The card did not accept the fan curve (code 
+). Ela voltou a cuidar sozinha.	). It is back in charge of them.
+O driver da NVIDIA não está neste computador.	The NVIDIA driver is not on this computer.
+Este driver não oferece a curva ponto a ponto.	This driver does not offer the curve point by point.
+A curva veio num formato que não reconheço, então prefiro não mexer.	The curve came in a format I do not recognize, so I would rather not touch it.
+A curva da placa mudou desde o desenho, talvez com o driver. Leia de novo.	The card's curve changed since it was drawn, perhaps with the driver. Read it again.
+O driver não guardou a curva pedida. Voltei ao original.	The driver did not keep the requested curve. I went back to stock.
+O driver pediu a parte com permissão.	The driver asked for the part with permission.
+O driver da NVIDIA recusou a curva (código 	The NVIDIA driver refused the curve (code 

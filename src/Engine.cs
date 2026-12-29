@@ -297,6 +297,13 @@ namespace BoxBox
         public int Warmth { get; set; } public bool WarmNight { get; set; } public bool WinLock { get; set; } // tone of the screen, 0 neutral to 2
         public CpuSetup Cpu { get; set; }       // what Windows does with the processor while a game is open; empty = nothing is changed
         public CpuSetup CpuFor(string game) { GameProfile g = Game(game); return g != null && g.Cpu != null ? g.Cpu : Cpu; }
+        public string GpuCurve { get; set; }    // the curve the person drew, "mV:MHz;...", "" = none
+        public string GpuCurveOk { get; set; }  // the last one that passed the test; only that one is ever used in a game
+        public List<string> GpuCurveBad { get; set; } // the ones that failed, in a test or in a game
+        public string GpuFans { get; set; }     // fans of the card, "temperature:percent;...", "" = the card decides
+        /// Drawn, tested and never failed: in a game it takes the place of the plain undervolt.
+        public bool CurveGood() { return !string.IsNullOrEmpty(GpuCurve) && GpuCurve == GpuCurveOk && !GpuCurveBad.Contains(GpuCurve); }
+        public void CurveFailed(string c) { if (string.IsNullOrEmpty(c)) return; if (!GpuCurveBad.Contains(c)) GpuCurveBad.Add(c); if (GpuCurveBad.Count > 20) GpuCurveBad.RemoveAt(0); if (GpuCurveOk == c) GpuCurveOk = ""; }
         public int GpuOffset { get; set; }      // MHz added to the voltage curve, 0 = as shipped
         public double GpuBefore { get; set; } public double GpuAfter { get; set; } // watts at 1800 MHz, measured by the test
         public List<string> Games { get; set; } // programs the user marked as games
@@ -309,7 +316,7 @@ namespace BoxBox
         {
             if (Areas == null) return this; Config c = Clone(); if (!Has("games") || !Has("pc")) { c.Cpu = new CpuSetup(); foreach (GameProfile g in c.Profiles.Values) g.Cpu = null; } if (!Has("games")) { c.Overlay = 0; c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
         }
-        public Config() { Cpu = new CpuSetup(); Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; Presets = new List<Preset>(); Combos = new List<Combo>(); GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
+        public Config() { Cpu = new CpuSetup(); GpuCurve = GpuCurveOk = GpuFans = ""; GpuCurveBad = new List<string>(); Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; Presets = new List<Preset>(); Combos = new List<Combo>(); GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
 
         public GameProfile Game(string key) { GameProfile g; return key != null && Profiles.TryGetValue(key.ToLowerInvariant(), out g) ? g : null; }
         /// Remembers a game the first time it opens. Returns true when something changed.
@@ -329,7 +336,7 @@ namespace BoxBox
 
         public void Repair()
         {
-            Updates = Math.Max(0, Math.Min(2, Updates)); if (Cpu == null) Cpu = new CpuSetup(); Cpu.Repair(); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
+            Updates = Math.Max(0, Math.Min(2, Updates)); if (Cpu == null) Cpu = new CpuSetup(); Cpu.Repair(); GpuCurve = VoltPlan.Clean(GpuCurve); GpuCurveOk = VoltPlan.Clean(GpuCurveOk); if (GpuCurveBad == null) GpuCurveBad = new List<string>(); GpuCurveBad.RemoveAll(string.IsNullOrEmpty); GpuFans = FanLine.Parse(GpuFans).Text; if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
             if (Games == null) Games = new List<string>(); if (Presets == null) Presets = new List<Preset>(); Presets.RemoveAll(delegate(Preset p) { return p == null || string.IsNullOrEmpty(p.Name) || p.Name.Length > 40; }); if (Presets.Count > Preset.Most) Presets.RemoveRange(Preset.Most, Presets.Count - Preset.Most); if (Combos == null) Combos = new List<Combo>(); Combos.RemoveAll(delegate(Combo x) { return x == null || string.IsNullOrEmpty(x.Text) || x.Text.Length > 200; }); if (Combos.Count > 12) Combos.RemoveRange(12, Combos.Count - 12); Warmth = Math.Max(0, Math.Min(2, Warmth)); GpuMemory = GpuLimits.Memory(GpuMemory); GpuWatts = GpuLimits.Watts(GpuWatts);
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);

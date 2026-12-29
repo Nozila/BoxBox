@@ -39,21 +39,24 @@ namespace BoxBox
     /// integers from it and limits each one, so nothing written here can make it do anything else.
     sealed class GpuLink : IDisposable
     {
-        public const int HostBeat = 0, WantOffset = 1, WantCap = 2, Order = 3, Game = 4, Leave = 5, WantMemory = 6, WantWatts = 7, MoreError = 19, HelperBeat = 10, Offset = 11, Cap = 12, Done = 13, Error = 14, Fps = 15, Low = 16, Worst = 17, Stutters = 18;
+        public const int HostBeat = 0, WantOffset = 1, WantCap = 2, Order = 3, Game = 4, Leave = 5, WantMemory = 6, WantWatts = 7, MoreError = 19, HelperBeat = 10, Offset = 11, Cap = 12, Done = 13, Error = 14, Fps = 15, Low = 16, Worst = 17, Stutters = 18, CurveCount = 20, CurveError = 21, CurveOn = 22, FanCount = 23, FanError = 24, FanNow = 25, FansAt = 40, CurveAt = 64;
         readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view;
-        public GpuLink(string name, bool create) { map = create ? MemoryMappedFile.CreateOrOpen(name, 256) : MemoryMappedFile.OpenExisting(name); view = map.CreateViewAccessor(0, 256); }
-        public int this[int i] { get { return view.ReadInt32(i * 4); } set { view.Write(i * 4, value); } }
+        public GpuLink(string name, bool create) { map = create ? MemoryMappedFile.CreateOrOpen(name, 4096) : MemoryMappedFile.OpenExisting(name); view = map.CreateViewAccessor(); }
+        public int this[int i] { get { return i * 4 + 4 > view.Capacity ? 0 : view.ReadInt32(i * 4); } set { if (i * 4 + 4 <= view.Capacity) view.Write(i * 4, value); } } // the other side may be of a version with less room
+        /// Pairs of small numbers, a list that both sides cut at the same size.
+        public void Put(int count, int at, IList<int[]> l, int most) { int n = Math.Min(most, l.Count); for (int i = 0; i < n; i++) { this[at + 2 * i] = l[i][0]; this[at + 2 * i + 1] = l[i][1]; } this[count] = n; }
+        public string Text(int count, int at, int most) { int n = Math.Max(0, Math.Min(most, this[count])); StringBuilder b = new StringBuilder(); for (int i = 0; i < n; i++) b.Append(i > 0 ? ";" : "").Append(this[at + 2 * i]).Append(':').Append(this[at + 2 * i + 1]); return b.ToString(); }
         public void Beat(int slot) { this[slot] = Environment.TickCount | 1; }
         public int Age(int slot) { int v = this[slot]; return v == 0 ? int.MaxValue : unchecked(Environment.TickCount - v); }
         public void Dispose() { view.Dispose(); map.Dispose(); }
     }
 
     /// Ordinary side: asks, never touches the chip.
-    public sealed class GpuControl : IGpu, IDisposable
+    public sealed class GpuControl : IGpu, ICurve, IDisposable
     {
         public const string Channel = "BoxBox.Gpu";
         readonly GpuLink link = new GpuLink(Setup.Old ? Before.Gpu : Channel, true); Stopwatch started; bool asked;
-        public GpuControl() { link[GpuLink.Leave] = 1; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = 0; }
+        public GpuControl() { link[GpuLink.Leave] = 1; link[GpuLink.CurveCount] = link[GpuLink.FanCount] = link[GpuLink.WantOffset] = link[GpuLink.WantCap] = link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = 0; }
         public bool Ready { get { return Setup.Current; } }
         public bool Alive { get { int a = link.Age(GpuLink.HelperBeat); return a >= -50 && a < 3000; } }
         public void Want(int offset, int cap, int game)
@@ -64,8 +67,13 @@ namespace BoxBox
             if (!Alive && (started == null || started.ElapsedMilliseconds > 6000)) { started = Stopwatch.StartNew(); Setup.RunTask(Setup.Old ? Before.GpuTask : Setup.GpuTask); }
         }
         public void More(int memory, int watts) { memory = GpuLimits.Memory(memory); watts = GpuLimits.Watts(watts); if (link[GpuLink.WantMemory] == memory && link[GpuLink.WantWatts] == watts) return; link[GpuLink.WantMemory] = memory; link[GpuLink.WantWatts] = watts; link[GpuLink.Order]++; }
+        string curve = "", fans = ""; public bool CurveReady { get { return Setup.Curves; } } public int CurveError { get { return Alive ? link[GpuLink.CurveError] : 0; } } public bool CurveOn { get { return Alive && link[GpuLink.CurveOn] == 1; } }
+        /// The curve drawn by the person; "" takes it away. Kept in force by the same sign of life as everything else.
+        public void Curve(string plan) { plan = VoltPlan.Clean(plan); if (plan == curve) return; curve = plan; List<int[]> l = new List<int[]>(); foreach (KeyValuePair<int, int> x in VoltPlan.Parse(plan)) l.Add(new int[] { x.Key, x.Value }); link.Put(GpuLink.CurveCount, GpuLink.CurveAt, l, VoltPlan.Most); link[GpuLink.Order]++; }
+        public void Fans(string line) { FanLine f = FanLine.Parse(line); if (f.Text == fans) return; fans = f.Text; link.Put(GpuLink.FanCount, GpuLink.FansAt, f.Points, FanLine.Most); link[GpuLink.Order]++; }
+        public int FanNow { get { return Alive ? link[GpuLink.FanNow] : 0; } } public int FanError { get { return Alive ? link[GpuLink.FanError] : 0; } }
         public int MoreError { get { return Alive ? link[GpuLink.MoreError] : 0; } }
-        public void Release() { link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = 0; if (!asked) return; asked = false; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = 0; link[GpuLink.Order]++; link[GpuLink.Leave] = 1; }
+        public void Release() { curve = fans = ""; link[GpuLink.CurveCount] = link[GpuLink.FanCount] = link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = 0; if (!asked) return; asked = false; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = 0; link[GpuLink.Order]++; link[GpuLink.Leave] = 1; }
         /// The helper has carried out the last order.
         public bool Settled { get { return Alive && link[GpuLink.Done] == link[GpuLink.Order]; } }
         public int Offset { get { return Alive ? link[GpuLink.Offset] : 0; } }
@@ -86,7 +94,7 @@ namespace BoxBox
         {
             GpuLink link; try { link = new GpuLink(GpuControl.Channel, false); } catch (FileNotFoundException) { try { link = new GpuLink(Before.Gpu, false); } catch (FileNotFoundException) { return 1; } }
             FrameRing ring = null; try { ring = new FrameRing(FrameRing.Channel, false); } catch (FileNotFoundException) { try { ring = new FrameRing(Before.Frames, false); } catch (FileNotFoundException) { } }
-            Nvidia chip = new Nvidia(); Frames frames = null; int done = link[GpuLink.Order] - 1, game = 0; Stopwatch second = Stopwatch.StartNew();
+            Nvidia chip = new Nvidia(); VoltCurve volts = new VoltCurve(); FanLine line = null; string shape = ""; bool drawn = false; Frames frames = null; int done = link[GpuLink.Order] - 1, game = 0; Stopwatch second = Stopwatch.StartNew(), breath = Stopwatch.StartNew();
             try
             {
                 while (link[GpuLink.Leave] == 0 && link.Age(GpuLink.HostBeat) < 12000)
@@ -95,16 +103,20 @@ namespace BoxBox
                     if (order != done)
                     {
                         int offset = GpuLimits.Offset(link[GpuLink.WantOffset]), cap = GpuLimits.Cap(link[GpuLink.WantCap]);
+                        string plan = VoltPlan.Clean(link.Text(GpuLink.CurveCount, GpuLink.CurveAt, VoltPlan.Most)); if (plan != "") offset = 0; if (drawn) { volts.Restore(); drawn = false; } // one hand at a time on the curve: the drawn one replaces the shifted one
                         int error = chip.Tune(offset, cap); link[GpuLink.Error] = error;
                         if (error != 0) { chip.Tune(0, 0); offset = cap = 0; } link[GpuLink.MoreError] = chip.More(GpuLimits.Memory(link[GpuLink.WantMemory]), GpuLimits.Watts(link[GpuLink.WantWatts]));
+                        if (plan == "") link[GpuLink.CurveError] = 0; else { int bad = error != 0 ? error : volts.Write(VoltPlan.Parse(plan)); link[GpuLink.CurveError] = bad; drawn = bad == 0; } link[GpuLink.CurveOn] = drawn ? 1 : 0; // last, because an order to the memory wipes the curve
+                        string wind = FanLine.Parse(link.Text(GpuLink.FanCount, GpuLink.FansAt, FanLine.Most)).Text; if (wind != shape) { shape = wind; line = wind == "" ? null : FanLine.Parse(wind); link[GpuLink.FanError] = 0; if (line == null) { chip.Calm(); link[GpuLink.FanNow] = 0; } }
                         link[GpuLink.Offset] = offset; link[GpuLink.Cap] = cap; link[GpuLink.Done] = done = order;
                     }
                     if (link[GpuLink.Game] != game) { game = link[GpuLink.Game]; if (game != 0 && frames == null) { frames = new Frames(); if (ring != null) frames.Each = ring.Push; if (!frames.Start()) { frames.Dispose(); frames = null; } } if (frames != null) frames.Follow(game); link[GpuLink.Fps] = link[GpuLink.Low] = 0; }
+                    if (line != null && breath.ElapsedMilliseconds >= 1000) { breath.Restart(); int now = chip.Blow(line); if (now < 0) { chip.Calm(); line = null; link[GpuLink.FanError] = -now; link[GpuLink.FanNow] = 0; } else link[GpuLink.FanNow] = now; }
                     if (frames != null && second.ElapsedMilliseconds >= 1000) { second.Restart(); double fps, low; frames.Read(out fps, out low); link[GpuLink.Fps] = (int)(fps * 10); link[GpuLink.Low] = (int)(low * 10); link[GpuLink.Worst] = (int)(frames.Worst() * 10); link[GpuLink.Stutters] = frames.Stutters; }
                     link.Beat(GpuLink.HelperBeat); Thread.Sleep(200);
                 }
             }
-            finally { chip.Tune(0, 0); chip.More(0, 0); chip.Close(); if (frames != null) frames.Dispose(); if (ring != null) ring.Dispose(); link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
+            finally { chip.Calm(); if (drawn) volts.Restore(); chip.Tune(0, 0); chip.More(0, 0); chip.Close(); if (frames != null) frames.Dispose(); if (ring != null) ring.Dispose(); link[GpuLink.CurveOn] = link[GpuLink.FanNow] = link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
             return 0;
         }
     }
@@ -120,12 +132,12 @@ namespace BoxBox
         public static string Helper { get { return Old ? Before.Helper : Path.Combine(New, "BoxBox.exe"); } }
         static string FileVersion(string file) { try { return FileVersionInfo.GetVersionInfo(file).FileVersion; } catch (IOException) { return null; } }
         /// The oldest helper that still understands this program, and the oldest one that hands over every frame. Only a change in the helper itself asks the user for permission again.
-        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1), Fine = new Version(4, 5); static bool known, every, both, fine; /* the installed helper knows the memory and the energy limit */ public static bool Extras { get { return Current && fine && !Old; } } static Stopwatch looked;
+        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1), Fine = new Version(4, 5), Drawn = new Version(4, 5, 2); static bool known, every, both, fine, drawn; /* drawn: the installed helper knows the curve point by point and the fans */ public static bool Curves { get { return Current && drawn && !Old; } } /* the installed helper knows the memory and the energy limit */ public static bool Extras { get { return Current && fine && !Old; } } static Stopwatch looked;
         /// The installed helper also listens to the graphics kernel.
         public static bool Fresh { get { return Current && both && !Old; } }
         public static bool EveryFrame { get { return Current && every; } }
         internal static bool Enough(string version, Version least) { Version v; return System.Version.TryParse(version ?? "", out v) && v >= least; }
-        public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); string v = File.Exists(Helper) ? FileVersion(Helper) : null; known = Enough(v, Least); every = Enough(v, Frames); both = Enough(v, Both); fine = Enough(v, Fine); } return known; } }
+        public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); string v = File.Exists(Helper) ? FileVersion(Helper) : null; known = Enough(v, Least); every = Enough(v, Frames); both = Enough(v, Both); fine = Enough(v, Fine); drawn = Enough(v, Drawn); } return known; } }
 
         /// Runs elevated, after the single Windows prompt. ts may be null.
         public static int Prepare(string ts)
@@ -356,7 +368,7 @@ namespace BoxBox
     /// Finds how far the voltage curve of this particular chip can be shifted. Every chip is different, so it is measured.
     public sealed class Tuner
     {
-        public sealed class Result { public int Offset; public double Before = -1, After = -1; public string Text; public bool Ok; public int Bad; }
+        public sealed class Result { public int Offset; public double Before = -1, After = -1; public string Text; public bool Ok; public int Bad; public string Curve; /* the drawn curve that was tested, null = the search for the ideal point */ }
         readonly GpuControl gpu; volatile bool cancel; Thread thread; public volatile bool Active; public volatile int Percent; public volatile string Text; public Action<Result> Finished;
         static readonly int[] Steps = { 45, 75, 105, 135, 165, 195 }, Points_ = { 1400, 1800, 2200, 0 }; static int[] Points { get { return Array.ConvertAll<int, int>(Points_, GpuLimits.At); } } public const int Margin = 45;
         public Tuner(GpuControl g) { gpu = g; }
@@ -369,16 +381,17 @@ namespace BoxBox
         public int Bad;
         public void Cancel() { cancel = true; }
         public void Stop() { cancel = true; if (thread != null) thread.Join(8000); }
-        public void Start()
+        /// With a curve, only that one is tested: nothing is searched and nothing is chosen in the place of the person.
+        public void Start(string curve = null)
         {
-            if (Active) return; Active = true; cancel = false; Percent = 0; Text = Lang.T("Preparando");
-            thread = new Thread(delegate() { Result r; try { r = Work(); } catch (Exception e) { r = new Result(); r.Text = Lang.T("O teste parou: ") + e.Message; } gpu.Release(); Text = r.Text; Active = false; if (Finished != null) Finished(r); }); thread.IsBackground = true; thread.Start();
+            if (Active) return; if (curve != null) curve = VoltPlan.Clean(curve); if (curve == "") return; Active = true; cancel = false; Percent = 0; Text = Lang.T("Preparando");
+            thread = new Thread(delegate() { Result r; try { r = Work(curve); } catch (Exception e) { r = new Result(); r.Curve = curve; r.Text = Lang.T("O teste parou: ") + e.Message; } gpu.Release(); Text = r.Text; Active = false; if (Finished != null) Finished(r); }); thread.IsBackground = true; thread.Start();
         }
         static bool OnBattery { get { return System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Online; } }
 
-        Result Work()
+        Result Work(string curve)
         {
-            Result r = new Result(); if (OnBattery) { r.Text = Lang.T("Ligue o carregador para fazer o teste."); return r; }
+            Result r = new Result(); r.Curve = curve; if (OnBattery) { r.Text = Lang.T("Ligue o carregador para fazer o teste."); return r; }
             string name = "BoxBox.Load." + Guid.NewGuid(); Nvidia read = new Nvidia(); Process load = null; DateTime from = DateTime.UtcNow; int good = 0; bool failed = false;
             using (GpuLink l = new GpuLink(name, true)) try
             {
@@ -388,6 +401,7 @@ namespace BoxBox
                 Percent = 3; Text = Lang.T("Conferindo a placa no original"); // a chip that already fails as shipped must not be blamed on the voltage
                 foreach (int cap in new int[] { 0, GpuLimits.At(1800), 0 }) if (!Holds(read, l, load, 0, cap, 8)) { if (cancel) break; r.Text = Lang.T("A placa falhou no original, sem ajuste nenhum. Isso é problema de driver, energia ou da própria placa. Undervolt só pioraria."); return r; }
                 r.Before = Watts(read, l, load, 0); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; }
+                if (curve != null) return Drawn_(r, read, l, load, from);
                 int total = Steps.Length * Points.Length + 12, at = 0;
                 foreach (int offset in Steps)
                 {
@@ -412,7 +426,18 @@ namespace BoxBox
                 if (!Worth(r.Before, again, r.After)) { r.Offset = 0; r.Text = Lang.T("O ajuste passou, mas não baixou o consumo de verdade. A placa fica no original."); return r; } r.Before = (r.Before + again) / 2;
                 r.Ok = true; r.Text = Lang.T("Pronto: +") + r.Offset + Lang.T(" MHz passou no teste, com folga de ") + (good - r.Offset) + " MHz."; return r;
             }
-            finally { gpu.Want(0, 0, 0); l[Load.Leave] = 1; if (load != null) { if (!load.WaitForExit(4000)) load.Kill(); load.Dispose(); } read.Close(); Percent = 100; }
+            finally { gpu.Curve(""); gpu.Want(0, 0, 0); l[Load.Leave] = 1; if (load != null) { if (!load.WaitForExit(4000)) load.Kill(); load.Dispose(); } read.Close(); Percent = 100; }
+        }
+        /// The curve somebody drew: the same work and the same rules of the search, at clocks along the whole curve, and then the jumps between them.
+        Result Drawn_(Result r, Nvidia read, GpuLink l, Process load, DateTime from)
+        {
+            gpu.Curve(r.Curve); int total = Points.Length * 3 + 24, at = 0; string failed = Lang.T("A curva falhou no teste. A placa voltou ao original, e esta curva não será usada."); for (int turn = 0; turn < 3; turn++) foreach (int cap in Points)
+            {
+                Percent = 5 + 85 * at++ / total; Text = Lang.T("Testando a sua curva") + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ") + cap + " MHz"); bool ok = Holds(read, l, load, 0, cap, 8); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (gpu.CurveError != 0 || !gpu.CurveOn) { r.Text = gpu.CurveError != 0 ? VoltCurve.Why(gpu.CurveError) : Lang.T("A curva não entrou em uso. Atualize a parte com permissão."); return r; } if (!ok) { r.Bad = 1; r.Text = failed; return r; }
+            }
+            Text = Lang.T("Mudando a carga de repente"); for (int n = 0; n < 24; n++) { Percent = 5 + 85 * at++ / total; if (!Holds(read, l, load, 0, Points[n * 3 % Points.Length], 1)) { r.Bad = cancel ? 0 : 1; r.Text = cancel ? Lang.T("Teste cancelado. Nada mudou.") : failed; return r; } }
+            r.After = Watts(read, l, load, 0); gpu.Curve(""); double again = Watts(read, l, load, 0); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (DriverErrors(from) > 0) { r.Bad = 1; r.Text = Lang.T("O Windows registrou um erro do driver durante o teste. A placa fica no original."); return r; }
+            if (again > 0 && r.Before > 0) r.Before = (r.Before + again) / 2; r.Ok = true; r.Text = Lang.T("A sua curva passou no teste."); return r;
         }
         static int Next(int good) { foreach (int s in Steps) if (s > good) return s; return good; }
         bool Until(Func<bool> ok, GpuLink l, int ms) { Stopwatch w = Stopwatch.StartNew(); while (w.ElapsedMilliseconds < ms && !cancel) { l.Beat(Load.Beat); gpu.Want(Asked, AskedCap, 0); if (ok()) return true; Thread.Sleep(100); } return false; }

@@ -48,6 +48,41 @@ namespace BoxBox
             finally { Wipe(dir); }
             Curves_();
         }
-        static void Curves_() { }
+        /// A chip that also has a curve and fans to drive.
+        sealed class FakeCurve : IGpu, ICurve
+        {
+            readonly FakeGpu g = new FakeGpu(); public string Drawn = "", Wind = ""; public int Bad, Turn; public bool New = true; public FakeCurve() { g.On = true; }
+            public bool CurveReady { get { return New; } } public void Curve(string p) { Drawn = p; } public int CurveError { get { return Bad; } } public bool CurveOn { get { return Drawn != "" && Bad == 0; } } public void Fans(string l) { Wind = l; } public int FanError { get { return Turn; } } public int FanNow { get { return 0; } }
+            public bool Ready { get { return true; } } public void Want(int o, int c, int x) { g.Want(o, c, x); } public void Release() { Drawn = Wind = ""; g.Release(); } public void More(int m, int w) { g.More(m, w); } public int Offset { get { return g.Offset; } } public int Cap { get { return g.Cap; } } public int Error { get { return 0; } } public bool Alive { get { return true; } } public double Fps { get { return -1; } } public double Low { get { return -1; } } public double Worst { get { return -1; } } public double Stutters { get { return -1; } }
+        }
+        static void Put_(byte[] b, int at, int v) { BitConverter.GetBytes(v).CopyTo(b, at); }
+        /// The three tables of an invented driver: twenty points of the graphics clock and two of the memory.
+        static void Tables(out byte[] info, out byte[] status, out byte[] control)
+        {
+            info = new byte[VoltCurve.InfoSize]; status = new byte[VoltCurve.StatusSize]; control = new byte[VoltCurve.ControlSize]; for (int i = 0; i < 22; i++) { info[4 + i / 8] |= (byte)(1 << i % 8); bool memory = i >= 20; Put_(info, VoltCurve.Head + i * 24 + (memory ? 16 : 20), 1); int shift = i == 5 ? 30000 : 0; Put_(status, VoltCurve.Head + i * 28 + 4, memory ? 7000000 : 1000000 + i * 60000 + shift); Put_(status, VoltCurve.Head + i * 28 + 8, 700000 + i * 25000); Put_(control, VoltCurve.Head + i * 36 + 20, shift); Put_(control, VoltCurve.Head + i * 36 + 4, 1000 + i); }
+        }
+        static void Curves_()
+        {
+            byte[] a, b, c; Tables(out a, out b, out c); List<VoltPoint> l = VoltCurve.Parse(a, b, c); Check("curva lida: só os pontos do chip gráfico, e o original sem o que foi somado", l != null && l.Count == 20 && l[0].Mv == 700 && l[0].Mhz == 1000 && l[5].Mhz == 1300 && l[5].Shift == 30 && l[5].Now == 1330);
+            byte[] wrong = (byte[])b.Clone(); Put_(wrong, VoltCurve.Head + 3 * 28 + 8, 90); Check("curva com voltagem sem sentido é recusada inteira", VoltCurve.Parse(a, wrong, c) == null); wrong = (byte[])b.Clone(); Put_(wrong, VoltCurve.Head + 9 * 28 + 4, 300000); Check("curva que desce é recusada", VoltCurve.Parse(a, wrong, c) == null); Check("tabela vazia é recusada", VoltCurve.Parse(new byte[VoltCurve.InfoSize], b, c) == null);
+            byte[] put = VoltCurve.Lay(c, l, VoltPlan.Parse("750:120")); bool rest = true; for (int i = 0; i < 22; i++) rest &= BitConverter.ToInt32(put, VoltCurve.Head + i * 36 + 4) == 1000 + i; Check("escreve só o pedido, zera o resto do chip e não toca na memória", BitConverter.ToInt32(put, VoltCurve.Head + 2 * 36 + 20) == 120000 && BitConverter.ToInt32(put, VoltCurve.Head + 5 * 36 + 20) == 0 && put[4] == 255 && put[5] == 255 && put[6] == 15 && put[7] == 0 && rest);
+            Check("texto da curva é limpo", VoltPlan.Clean("900:90;850:120;x:3;850;200:50;950:9999;975:-20") == "850:120;900:90;950:" + VoltPlan.Fit(9999) + ";975:-15" && VoltPlan.Fit(9999) <= GpuLimits.MaxOffset && VoltPlan.Clean(null) == ""); VoltPlan.Lay(l, ""); VoltPlan.Move(l, 8, 150); bool up = true; for (int i = 1; i < l.Count; i++) up &= l[i].Now >= l[i - 1].Now; Check("puxar um ponto mantém a curva subindo", up && l[8].Now == l[8].Mhz + 150 && l[7].Shift == 0 && l[9].Now >= l[8].Now); VoltPlan.Move(l, 12, -600); up = true; for (int i = 1; i < l.Count; i++) up &= l[i].Now >= l[i - 1].Now; Check("e baixar também", up);
+            VoltPlan.Lay(l, ""); VoltPlan.Move(l, 8, 150); int top = l[8].Now; VoltPlan.Flat(l, 8); bool flat = true; for (int i = 9; i < l.Count; i++) flat &= l[i].Now <= top && l[i].Now > top - 15; Check("segurar o clock daqui em diante", flat); string text = VoltPlan.Of(l); VoltPlan.Lay(l, ""); VoltPlan.Lay(l, text); Check("a curva volta igual do texto", VoltPlan.Of(l) == text && l[8].Shift == 150);
+
+            FanLine f = FanLine.Parse("50:30;80:60;70:80;80:90"); Check("curva da ventoinha: em ordem, e mais quente nunca é mais lento (" + f.Text + ")", f.Text == "50:30;70:80;80:90"); Check("entre dois pontos vai em linha reta", f.At(60, 20, 87) == 55); Check("esfriar um pouco não muda a rotação, esfriar de verdade muda", f.At(58, 20, 87) == 55 && f.At(50, 20, 87) == 30); Check("perto do limite da placa, tudo", f.At(84, 20, 87) == 100 && f.At(200, 20, 87) == 100); Check("sem temperatura não inventa", f.At(0, 20, 87) == -1 && f.At(-1, 20, 87) == -1 && !FanLine.Parse("").Any); Check("nunca abaixo do mínimo da placa", FanLine.Parse("50:0;80:10").At(40, 30, 87) == 30); f = FanLine.First(30, 83); Check("a primeira curva termina em 100% antes do limite", f.Any && f.Points[4][1] == 100 && f.Points[4][0] < 83 && f.Points[0][1] == 30);
+            using (GpuLink link_ = new GpuLink("BoxBox.Teste." + Guid.NewGuid(), true)) { link_.Put(GpuLink.CurveCount, GpuLink.CurveAt, new List<int[]> { new int[] { 850, 120 }, new int[] { 900, -90 } }, VoltPlan.Most); Check("a curva passa para a parte com permissão", link_.Text(GpuLink.CurveCount, GpuLink.CurveAt, VoltPlan.Most) == "850:120;900:-90"); link_[GpuLink.CurveCount] = 99999; Check("contagem absurda não passa do espaço", VoltPlan.Parse(link_.Text(GpuLink.CurveCount, GpuLink.CurveAt, VoltPlan.Most)).Count <= VoltPlan.Most); link_[GpuLink.FanCount] = 0; Check("sem curva de ventoinha, texto vazio", link_.Text(GpuLink.FanCount, GpuLink.FansAt, FanLine.Most) == ""); }
+
+            Config k = new Config(); k.StartTs = false; k.Calm = false; k.Repair(); Check("sem curva desenhada nada vale", !k.CurveGood()); k.GpuTune = true; k.GpuCurve = "850:120"; Check("curva desenhada sem teste não entra", !k.CurveGood()); k.GpuCurveOk = "850:120"; Check("testada, entra", k.CurveGood()); k = Config.Parse(k.Json()); Check("e volta do disco", k.CurveGood()); Config fell = Config.Parse(k.Json()); fell.CurveFailed(fell.GpuCurve); Check("a que falhou nunca mais entra, nem testada de novo por engano", !fell.CurveGood() && fell.GpuCurveBad.Count == 1); fell.GpuCurveOk = "850:120"; Check("nem com o teste escrito à mão", !fell.CurveGood()); Config other = Config.Parse(Copies.Calm(k.Json())); Check("curva de outro computador não vem junto", !other.CurveGood() && other.GpuCurve == "" && other.GpuFans == "");
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-curva-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            {
+                k.GpuOffset = 90; k.GpuClean = 999999; k.GpuFans = "50:40;80:100"; FakeCurve chip = new FakeCurve(); using (Monitor m = new Monitor(new Board(), chip, null, k, Path.Combine(dir, "partidas.json")))
+                {
+                    m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.Drive(new Stats(), true, 1); Check("no jogo a curva entra no lugar do undervolt simples, com a ventoinha", chip.Drawn == "850:120" && chip.Offset == 0 && chip.Wind == "50:40;80:100"); k.Steady = true; m.Drive(new Stats(), true, 1); Check("modo estabilidade tira a curva", chip.Drawn == ""); k.Steady = false; chip.New = false; m.Drive(new Stats(), true, 1); Check("parte com permissão antiga: fica no undervolt simples", chip.Drawn == "" && chip.Offset == 90 && chip.Wind == ""); chip.New = true; m.Drive(new Stats(), true, 1); m.End(); Check("fechou o jogo, a placa volta", chip.Drawn == "" && chip.Wind == "" && chip.Offset == 0);
+                }
+            }
+            finally { Wipe(dir); }
+            Brands_();
+        }
+        static void Brands_() { }
     }
 }

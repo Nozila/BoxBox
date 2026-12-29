@@ -187,8 +187,8 @@ namespace BoxBox
         }
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetClockOffsets")] static extern int GetOffset(IntPtr d, ref Shift s); [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimitConstraints")] static extern int PowerRange(IntPtr d, out uint least, out uint most); [DllImport("nvml", EntryPoint = "nvmlDeviceSetPowerManagementLimit")] static extern int PowerSet(IntPtr d, uint mw);
         /// How far the memory may go and how many watts the chip takes, 0 when the driver does not let it change.
-        public struct Span { public int Memory, Least, Watts; }
-        public Span Reach() { Span r = new Span(); try { if (!Open()) return r; Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Kind = 2; if (GetOffset(device, ref s) == 0) r.Memory = Math.Max(0, s.Max); uint a, b; if (PowerRange(device, out a, out b) == 0 && b > a) { r.Least = (int)a / 1000; r.Watts = (int)b / 1000; } } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } return r; }
+        public struct Span { public int Memory, Least, Watts, Fans, FanLeast; } // Fans: how many this card lets a program drive; none in most notebooks
+        public Span Reach() { Span r = new Span(); try { if (!Open()) return r; Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Kind = 2; if (GetOffset(device, ref s) == 0) r.Memory = Math.Max(0, s.Max); uint a, b; if (PowerRange(device, out a, out b) == 0 && b > a) { r.Least = (int)a / 1000; r.Watts = (int)b / 1000; } uint n, low, high; if (FanCount(device, out n) == 0 && n > 0 && FanRange(device, out low, out high) == 0 && high > low) { r.Fans = (int)n; r.FanLeast = (int)low; } } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } return r; }
         /// Only the elevated helper may. watts: share of the most this chip takes; 0 leaves it the way it came. What was never changed is never written.
         public int More(int memory, int watts)
         {
@@ -216,6 +216,20 @@ namespace BoxBox
             catch (DllNotFoundException) { broken = true; }
             catch (EntryPointNotFoundException) { broken = true; }
         }
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetNumFans")] static extern int FanCount(IntPtr d, out uint n); [DllImport("nvml", EntryPoint = "nvmlDeviceGetMinMaxFanSpeed")] static extern int FanRange(IntPtr d, out uint least, out uint most); [DllImport("nvml", EntryPoint = "nvmlDeviceSetFanSpeed_v2")] static extern int FanSet(IntPtr d, uint fan, uint percent); [DllImport("nvml", EntryPoint = "nvmlDeviceSetDefaultFanSpeed_v2")] static extern int FanFree(IntPtr d, uint fan);
+        uint blowing; int blown = -1;
+        /// Only the elevated helper may. NVIDIA warns that from the first order on the temperature is ours to watch, so any doubt gives the fans back to the card. Percent, or the error with the sign changed.
+        public int Blow(FanLine line)
+        {
+            try
+            {
+                if (!Open()) return -999; uint n, least, most, t; int r = FanCount(device, out n); if (r != 0 || n == 0) return -(r == 0 ? 3 : r); if (FanRange(device, out least, out most) != 0) { least = 30; most = 100; } r = Temperature(device, 0, out t); if (r != 0) return -r; int v = line.At(t, (int)least, Usage.Limit); if (v < 0) return -2; v = Math.Min(v, (int)most); if (v == blown) return v;
+                blowing = n; for (uint i = 0; i < n; i++) if ((r = FanSet(device, i, (uint)v)) != 0) return -r; return blown = v;
+            }
+            catch (DllNotFoundException) { return -998; } catch (EntryPointNotFoundException) { return -997; }
+        }
+        /// The fans go back to the card itself.
+        public void Calm() { blown = -1; if (blowing == 0) return; try { if (Open()) for (uint i = 0; i < blowing; i++) FanFree(device, i); } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } blowing = 0; }
         /// Older drivers do not have it; then the rest goes on without it.
         void Left(Stats s)
         {
@@ -478,7 +492,7 @@ namespace BoxBox
             if (gameId != 0) Choose(); if (gameId == 0 || Tuning != null && Tuning()) return; if (again) { again = false; learner.Again(found.Key); }
             if (swept == null || swept.ElapsedMilliseconds > 45000) { swept = Stopwatch.StartNew(); background.Apply(config.GameMode && config.Calm, gameId, heavy); if (!config.GameMode || !config.Calm) background.Undo(); }
             bool steady = config.Steady; if (!config.GameMode && !steady || !control.Ready) { balance.Reset(); control.Release(); Mark(false); return; }
-            GameProfile p = config.Game(found.Key); string focus = p == null ? "auto" : p.Focus; int hold = steady ? GpuLimits.Steady : p == null ? 0 : p.MaxClock, offset = !steady && config.GpuTune && focus != "original" ? Tuner.Probation(config.GpuOffset, config.GpuClean) : 0;
+            GameProfile p = config.Game(found.Key); string focus = p == null ? "auto" : p.Focus; int hold = steady ? GpuLimits.Steady : p == null ? 0 : p.MaxClock, offset = !steady && config.GpuTune && focus != "original" ? Tuner.Probation(config.GpuOffset, config.GpuClean) : 0; ICurve pen = control as ICurve; bool drawn = !steady && config.GpuTune && focus != "original" && pen != null && pen.CurveReady && config.CurveGood(); if (drawn) offset = 0; // the drawn curve takes the place of the plain one
             if (steady || focus == "original") balance.Reset();
             else if (front)
             {
@@ -486,7 +500,7 @@ namespace BoxBox
                 if (!allowed) balance.Pause(); else { balance.Step(s, focus, seconds); if (balance.Lost < 0 && focus == "auto" && hold == 0) learner.Note(found.Key, balance.Lost); balance.Lost = 0; }
             }
             int cap = balance.Cap; if (hold > 0 && (cap == 0 || hold <= cap)) { cap = hold; if (s.Cap == hold) s.Held = hold; } over = s.Cap > 0 && s.Cap == cap && s.GpuMhz > s.Cap + 45 ? over + seconds : 0; if (over > 15) problem = Lang.T("A placa passou do clock pedido. O driver não está obedecendo ao limite.");
-            bool faster = !steady && focus != "original" && config.GpuMemory > 0 && Setup.Extras; if (offset > 0 || faster) Mark(true); control.More(steady || focus == "original" ? 0 : config.GpuMemory, steady || focus == "original" ? 0 : config.GpuWatts); control.Want(offset, cap, gameId); s.Dark = lamp.Add(front && s.GpuUse >= 20, s.Fps, seconds); if (offset == 0 && !faster) Mark(false); Learner.Notes n = learner.Of(found.Key); s.LearnPairs = n.Pairs.Count; s.LearnVerdict = n.Verdict; s.LearnGain = n.Gain;
+            bool faster = !steady && focus != "original" && config.GpuMemory > 0 && Setup.Extras; if (offset > 0 || faster || drawn) Mark(true); if (pen != null) { pen.Curve(drawn ? config.GpuCurve : ""); pen.Fans(pen.CurveReady ? config.GpuFans : ""); if (drawn && pen.CurveError != 0) problem = VoltCurve.Why(pen.CurveError); else if (config.GpuFans != "" && pen.FanError != 0) problem = Lang.T("A placa não aceitou a curva das ventoinhas (código ") + pen.FanError + Lang.T("). Ela voltou a cuidar sozinha."); } control.More(steady || focus == "original" ? 0 : config.GpuMemory, steady || focus == "original" ? 0 : config.GpuWatts); control.Want(offset, cap, gameId); s.Dark = lamp.Add(front && s.GpuUse >= 20, s.Fps, seconds); if (offset == 0 && !faster && !drawn) Mark(false); Learner.Notes n = learner.Of(found.Key); s.LearnPairs = n.Pairs.Count; s.LearnVerdict = n.Verdict; s.LearnGain = n.Gain;
             if (control.Error != 0) problem = Lang.T("O driver da NVIDIA recusou o ajuste (código ") + control.Error + Lang.T("). A placa está no original.");
         }
         void Trace(Stats s) { if (s.Fps <= 0) return; usual.Add((int)(10000 / s.Fps)); peaks.Add((int)(10 * Math.Max(1000 / s.Fps, s.Worst))); if (usual.Count > 120) { usual.RemoveAt(0); peaks.RemoveAt(0); } }
