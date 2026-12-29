@@ -211,5 +211,8 @@ if platform.system() in ("Linux", "Darwin"):
     print(json.dumps(r, ensure_ascii=False))
     check("neste computador: processador, uso e memória", bool(r["cpu"]["name"]) and r["cpu"]["use"] is not None and (r["ram"]["total"] or 0) > 0.5 and 0 < r["ram"]["used"] < r["ram"]["total"], r)
 
+import subprocess
+sys.stdout.flush()
+check("o agente (teste_agente.py)", subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_agente.py")], check=False).returncode == 0)
 print("TUDO OK" if not bad else "%d FALHA(S)" % bad)
 sys.exit(bad > 0)

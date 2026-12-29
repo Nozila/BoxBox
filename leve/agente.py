@@ -161,6 +161,7 @@ class Agent:
             if not self.busy:
                 return False
             self.hands.stop()
+            self.asked = None
             self.turn.notify_all()
             return True
 
@@ -684,7 +685,7 @@ class Mission:
         if why:
             self.tried += 1
             if self.tried > 2:
-                raise Wrong(t("A IA disse que terminou, mas eu não vi a prova disso na tela.", "The AI said it finished, but I saw no proof of it on the screen."))
+                raise Give(t("A IA disse que terminou, mas eu não vi a prova disso na tela.", "The AI said it finished, but I saw no proof of it on the screen."))
             self.told.append("pronto recusado: %s. Leia a janela e confira" % why)
             return None
         says = masked(says).strip(" |") or t("Feito.", "Done.")
