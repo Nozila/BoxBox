@@ -5106,3 +5106,7 @@ Ver a de 	See the one of
 Parar de mostrar	Stop showing
 Abrir a página na loja	Open the page in the store
 Abrir na Epic	Open in Epic
+Não consegui apagar tudo: 	I could not delete everything: 
+Cancelado, e o que tinha vindo saiu do disco.	Cancelled, and what had arrived left the disk.
+Cancelado. Toque em Conferir arquivos em 	Cancelled. Press Check files on 
+, para a Steam deixar o jogo inteiro.	, so that Steam makes the game whole.
