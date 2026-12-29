@@ -6326,8 +6326,8 @@ Não dá para comparar os números	The numbers cannot be compared
 Colar a lista	Paste the list
 Comparar com a página do fabricante	Compare with the maker's page
 Abra a página, selecione tudo (Ctrl+A), copie (Ctrl+C) e clique em Colar a lista. O texto é lido só aqui: nada é baixado nem instalado.	Open the page, select all (Ctrl+A), copy (Ctrl+C) and click Paste the list. The text is read only here: nothing is downloaded or installed.
-Não consegui comparar nenhuma peça desta lista com as daqui. Veja o motivo em cada linha.	I could not compare any part on this list with the ones here. See why on each line.
-Nada mais novo na página.	Nothing newer on the page.
+Não consegui comparar nenhuma peça desta lista com as daqui. Veja o motivo em cada linha.	I could not compare any part on this list with the ones here. See why on each line.
+Nada mais novo na página.	Nothing newer on the page.
 Nada mais novo na página para as peças que consegui comparar.	Nothing newer on the page for the parts I could compare.
 1 item mais novo na página. Se nada está dando problema, não há pressa.	1 newer item on the page. If nothing is giving trouble, there is no hurry.
  itens mais novos na página. Se nada está dando problema, não há pressa.	 newer items on the page. If nothing is giving trouble, there is no hurry.
@@ -7637,6 +7637,19 @@ Falta terminar na loja	To be finished in the store
  parte	 part
  partes	 parts
  não terminou de baixar	 has not finished downloading
+Modelos escolhidos para agentes, cobrados por uso.	Models chosen for agents, paid by use.
+Assinatura do OpenCode, com limite de uso por período.	The OpenCode subscription, with a limit of use per period.
+em {0} dias	in {0} days
+de {0} partes ligadas	of {0} parts on
+de {0} GB	of {0} GB
+Ver na Biblioteca	See in the Library
+Você também tem este jogo	You have this game too
+Copia o progresso como está neste momento	Copies your progress as it is at this moment
+Para achar onde mais jogos guardam o progresso	To find where more games keep their progress
+Cerca de 3 MB, uma vez	About 3 MB, once
+bateria 	battery 
+Bateria 	Battery 
+Mostrar o outro	Show the other one
 Núcleo por núcleo	Core by core
  núcleos iguais	 equal cores
  rápido e 	 fast and 

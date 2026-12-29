@@ -96,13 +96,15 @@ namespace BoxBox
             Get<TextBox>("HoursText").KeyDown += delegate(object o, System.Windows.Input.KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; int m = GameInfo.Clock(Get<TextBox>("HoursText").Text); if (m > 0) SetHours(m); else Say("HoursNote", Lang.T("Não entendi esse número. Escreva como 38, 37,5 ou 37 h 50 min.")); } };
         }
         /// Cards side by side, each with what it is and one sentence. Used to explain a page that has nothing to show yet.
-        void Tiles(Panel to, params string[] parts)
+        void Tiles(Panel to, bool card, params string[] parts)
         {
-            to.Children.Clear(); for (int i = 0; i + 2 < parts.Length; i += 3)
+            to.Children.Clear(); Grid all = new Grid(); int n = parts.Length / 3; for (int i = 0; i < n; i++)
             {
-                Border b = new Border(); b.Style = Get<Border>("OptionBox").Style; b.Padding = new Thickness(24, 20, 24, 22); b.Margin = new Thickness(0, 0, 14, 14); StackPanel s = new StackPanel(); TextBlock g = new TextBlock(); g.Text = parts[i]; g.Style = (Style)Window.Resources["Glyph"]; g.FontSize = 22; g.HorizontalAlignment = HorizontalAlignment.Left; g.SetResourceReference(TextBlock.ForegroundProperty, "Accent"); g.Margin = new Thickness(0, 0, 0, 12); s.Children.Add(g);
-                TextBlock t = new TextBlock(); t.Text = Tied(parts[i + 1]); t.FontWeight = FontWeights.SemiBold; t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); TextBlock m = Small(parts[i + 2]); m.LineHeight = 19; m.Margin = new Thickness(0, 4, 0, 0); s.Children.Add(m); b.Child = s; to.Children.Add(b);
+                all.ColumnDefinitions.Add(new ColumnDefinition()); if (card && i > 0) { Border line = new Border(); line.Width = 1; line.HorizontalAlignment = HorizontalAlignment.Left; line.SetResourceReference(Border.BackgroundProperty, "CardEdge"); Grid.SetColumn(line, i); all.Children.Add(line); }
+                DockPanel d = new DockPanel(); d.Margin = card ? new Thickness(i == 0 ? 0 : 22, 2, 18, 2) : new Thickness(0, 0, 22, 0); TextBlock g = new TextBlock(); g.Text = parts[3 * i]; g.Style = (Style)Window.Resources["Glyph"]; g.FontSize = card ? 22 : 17; g.HorizontalAlignment = HorizontalAlignment.Left; g.VerticalAlignment = VerticalAlignment.Top; g.SetResourceReference(TextBlock.ForegroundProperty, card ? "Accent" : "SoftText"); g.Margin = card ? new Thickness(0, 0, 0, 12) : new Thickness(0, 1, 12, 0); DockPanel.SetDock(g, card ? Dock.Top : Dock.Left); d.Children.Add(g);
+                StackPanel s = new StackPanel(); TextBlock t = new TextBlock(); t.Text = Tied(parts[3 * i + 1]); t.FontWeight = FontWeights.SemiBold; t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); TextBlock m = Small(parts[3 * i + 2]); m.LineHeight = 19; m.Margin = new Thickness(0, 4, 0, 0); s.Children.Add(m); d.Children.Add(s); Grid.SetColumn(d, i); all.Children.Add(d);
             }
+            if (!card) { to.Children.Add(all); return; } Border b = new Border(); b.Style = Get<Border>("OptionBox").Style; b.Padding = new Thickness(24, 20, 6, 22); b.Child = all; to.Children.Add(b);
         }
         /// Inside a card: a symbol, what is missing and how it gets here. Better than a lonely line of text.
         FrameworkElement Nothing(string glyph, string title, string text)
@@ -112,9 +114,9 @@ namespace BoxBox
         void Blanks()
         {
             Face f = new Face(); f.Width = f.Height = 84; f.HorizontalAlignment = HorizontalAlignment.Left; f.Dress(Form.Get(config.Shape), Palette.Get(config.Palette).For(dark)); Get<Border>("GamesBlankFace").Child = f;
-            Tiles(Get<UniformGrid>("GamesBlankTiles"), "\uE7FC", Lang.T("Abra qualquer jogo"), Lang.T("Ele entra aqui sozinho, mesmo sem loja e em disco externo."), "\uE9D9", Lang.T("Jogue uns minutos"), Lang.T("Eu meço cada quadro, o calor e quem está segurando o FPS."), "\uE713", Lang.T("Ajuste com base nisso"), Lang.T("Gráficos, driver e placa de cada jogo, com o que mudou de verdade."));
-            string key = Hud.Say(config.Hud.KeyTest); Tiles(Get<UniformGrid>("TestEmptyTiles"), "\uE768", Lang.T("1. Grave um trecho"), Lang.T("Com o jogo aberto, toque em Gravar teste") + (key == "" ? "." : Lang.T(" ou aperte ") + key + Lang.T(" sem sair dele.")), "\uE713", Lang.T("2. Mude uma coisa só"), Lang.T("Um ajuste do jogo, do driver ou do computador. Duas ao mesmo tempo confundem o resultado."), "\uE9D2", Lang.T("3. Grave de novo"), Lang.T("No mesmo lugar do jogo. A comparação aparece aqui sozinha."));
-            Tiles(Get<UniformGrid>("TestEmptyShows"), "\uEC4A", Lang.T("Fluidez"), Lang.T("Média, 1% e 0,1% mais lentos, engasgos e o tempo de cada quadro."), "\uE9CA", Lang.T("O que acontecia"), Lang.T("Temperatura, clock, consumo e uso do processador e da placa."), "\uE73E", Lang.T("Diferença de verdade"), Lang.T("Digo se o ganho passa do sobe e desce normal ou se foi acaso."));
+            Tiles(Get<Panel>("GamesBlankTiles"), true, "\uE7FC", Lang.T("Abra qualquer jogo"), Lang.T("Ele entra aqui sozinho, mesmo sem loja e em disco externo."), "\uE9D9", Lang.T("Jogue uns minutos"), Lang.T("Eu meço cada quadro, o calor e quem está segurando o FPS."), "\uE713", Lang.T("Ajuste com base nisso"), Lang.T("Gráficos, driver e placa de cada jogo, com o que mudou de verdade."));
+            string key = Hud.Say(config.Hud.KeyTest); Tiles(Get<Panel>("TestEmptyTiles"), true, "\uE768", Lang.T("1. Grave um trecho"), Lang.T("Com o jogo aberto, toque em Gravar teste") + (key == "" ? "." : Lang.T(" ou aperte ") + key + Lang.T(" sem sair dele.")), "\uE713", Lang.T("2. Mude uma coisa só"), Lang.T("Um ajuste do jogo, do driver ou do computador. Duas ao mesmo tempo confundem o resultado."), "\uE9D2", Lang.T("3. Grave de novo"), Lang.T("No mesmo lugar do jogo. A comparação aparece aqui sozinha."));
+            Tiles(Get<Panel>("TestEmptyShows"), false, "\uEC4A", Lang.T("Fluidez"), Lang.T("Média, 1% e 0,1% mais lentos, engasgos e o tempo de cada quadro."), "\uE9CA", Lang.T("O que acontecia"), Lang.T("Temperatura, clock, consumo e uso do processador e da placa."), "\uE73E", Lang.T("Diferença de verdade"), Lang.T("Digo se o ganho passa do sobe e desce normal ou se foi acaso."));
         }
         /// Something that failed before and the person should know about. One at a time, the most important first.
         void Trouble()

@@ -48,6 +48,7 @@ namespace BoxBox
         internal static string News(Sight a, Sight b)
         {
             if (a == null || b == null || a.Shut != null || b.Shut != null) return ""; string s = a.Title != b.Title ? "a janela da frente era “" + Spot.Short(a.Title, 60) + "” e agora é “" + Spot.Short(b.Title, 60) + "”" : ""; HashSet<string> x = Words(a), y = Words(b); List<string> came = new List<string>(), gone = new List<string>(); foreach (string n in y) if (!x.Contains(n)) came.Add(n); foreach (string n in x) if (!y.Contains(n)) gone.Add(n); foreach (string g in gone) foreach (string c in came) if (Flipped(g, c)) s = "“" + Spot.Short(g, 40) + "” foi feito: agora o botão oferece o contrário, “" + Spot.Short(c, 40) + "”" + (s == "" ? "" : "; ") + s;
+            string turned = Turned_(a, b); if (turned != "") s += (s == "" ? "" : "; ") + turned; /* told that nothing changed, any AI chooses the same option again and again */
             if (came.Count > 0) s += (s == "" ? "" : "; ") + "apareceu: " + Some(came); if (gone.Count > 0 && a.Title == b.Title && a.Window != b.Window) s += (s == "" ? "" : "; ") + "outra janela ficou na frente, e a de antes está atrás dela"; if (gone.Count > 0 && a.Title == b.Title && a.Window == b.Window) s += (s == "" ? "" : "; ") + "sumiu: " + Some(gone); return s == "" ? "nada mudou na tela" : s;
         }
         static readonly string[][] sides = { new string[] { "ativar", "desativar" }, new string[] { "ligar", "desligar" }, new string[] { "habilitar", "desabilitar" }, new string[] { "fixar", "desafixar" }, new string[] { "bloquear", "desbloquear" }, new string[] { "mostrar", "ocultar" }, new string[] { "exibir", "ocultar" }, new string[] { "reproduzir", "pausar" }, new string[] { "tocar", "pausar" }, new string[] { "curtir", "descurtir" }, new string[] { "seguir", "deixar de seguir" }, new string[] { "silenciar", "reativar" }, new string[] { "enable", "disable" }, new string[] { "turn on", "turn off" }, new string[] { "mute", "unmute" }, new string[] { "show", "hide" }, new string[] { "play", "pause" }, new string[] { "pin", "unpin" }, new string[] { "lock", "unlock" }, new string[] { "follow", "unfollow" }, new string[] { "like", "unlike" } };
@@ -55,6 +56,13 @@ namespace BoxBox
         internal static bool Flipped(string was, string now)
         {
             string a = Talk.Plain(was).Trim(), b = Talk.Plain(now).Trim(); foreach (string[] p in sides) for (int i = 0; i < 2; i++) if ((a + " ").StartsWith(p[i] + " ") && (b + " ").StartsWith(p[1 - i] + " ") && a.Substring(p[i].Length).Trim() == b.Substring(p[1 - i].Length).Trim()) return true; return false;
+        }
+        static bool On_(Spot s) { return Regex.IsMatch(s.Mark ?? "", "^(?:marcad|selecionad|ligad|abert)"); }
+        /// What was chosen, checked or turned on between the two looks. What was turned off is only told when nothing was turned on: choosing one option lets go of the other.
+        static string Turned_(Sight a, Sight b)
+        {
+            List<string> on = new List<string>(), off = new List<string>(); foreach (Spot s in b.Spots) { if (string.IsNullOrEmpty(s.Name)) continue; Spot now = s; List<Spot> o = a.Spots.FindAll(delegate(Spot x) { return x.Kind == now.Kind && x.Name == now.Name; }); if (o.Count != 1 || On_(o[0]) == On_(s) || b.Spots.FindAll(delegate(Spot x) { return x.Kind == now.Kind && x.Name == now.Name; }).Count != 1) continue; string n = "“" + Spot.Short(s.Name, 40) + "” "; if (On_(s)) on.Add(n + "agora está " + s.Mark); else off.Add(n + (string.IsNullOrEmpty(s.Mark) ? "não está mais " + o[0].Mark : "agora está " + s.Mark)); }
+            List<string> l = on.Count > 0 ? on : off; if (l.Count > 4) l = l.GetRange(0, 4); return string.Join("; ", l.ToArray());
         }
         static string Some(List<string> l) { int n = l.Count; if (n > 8) l = l.GetRange(0, 8); return "“" + string.Join("”, “", l.ConvertAll<string>(delegate(string t) { return Spot.Short(t, 40); }).ToArray()) + "”" + (n > 8 ? " e mais " + (n - 8) : ""); }
         static HashSet<string> Words(Sight s) { HashSet<string> h = new HashSet<string>(); foreach (Spot p in s.Spots) { string n = (p.Name + (p.Secret || string.IsNullOrEmpty(p.Value) || p.Value == p.Name ? "" : " = " + p.Value)).Trim(); if (n.Length > 1) h.Add(n); } return h; }

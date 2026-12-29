@@ -79,11 +79,13 @@ namespace BoxBox
         public double Inset { get { return (double)GetValue(InsetProperty); } set { SetValue(InsetProperty, value); } }
         /// 0: the mark is as tall as the row. Otherwise, a line this thick along the bottom.
         public double Line { get { return (double)GetValue(LineProperty); } set { SetValue(LineProperty, value); } }
+        /// Every choice as wide as the others, filling the width there is.
+        public bool Even { get; set; }
         UIElement chosen;
         public Rail() { AddHandler(Selector.SelectedEvent, new RoutedEventHandler(delegate { InvalidateArrange(); })); AddHandler(Selector.UnselectedEvent, new RoutedEventHandler(delegate { InvalidateArrange(); })); }
         protected override Size ArrangeOverride(Size size)
         {
-            Size r = base.ArrangeOverride(size); UIElement now = null; double x = 0, from = 0, to = 0; foreach (UIElement e in InternalChildren) { double w = Orientation == Orientation.Vertical ? e.DesiredSize.Height : e.DesiredSize.Width; if (now == null && Selector.GetIsSelected(e)) { now = e; from = x + Inset; to = x + w - Inset; } x += w; }
+            Size r = base.ArrangeOverride(size); UIElement now = null; double x = 0, from = 0, to = 0, each = Even && InternalChildren.Count > 0 ? size.Width / InternalChildren.Count : 0; if (each > 0) { r = size; for (int i = 0; i < InternalChildren.Count; i++) InternalChildren[i].Arrange(new Rect(i * each, 0, each, size.Height)); } foreach (UIElement e in InternalChildren) { double w = each > 0 ? each : Orientation == Orientation.Vertical ? e.DesiredSize.Height : e.DesiredSize.Width; if (now == null && Selector.GetIsSelected(e)) { now = e; from = x + Inset; to = x + w - Inset; } x += w; }
             bool glide = now != null && chosen != null && now != chosen && InternalChildren.Contains(chosen); if (now == null) from = to = 0; Edge(FromProperty, from, glide, to < (double)GetValue(UpToProperty)); Edge(UpToProperty, to, glide, to > (double)GetValue(UpToProperty)); chosen = now; return r;
         }
         void Edge(DependencyProperty p, double to, bool glide, bool front)
