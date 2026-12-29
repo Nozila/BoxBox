@@ -200,6 +200,26 @@ fn what_can_be_read_is_checked_before_the_end() {
     assert!(heard[1].0.contains("Note from the program: quis terminar -> ainda não está pronto"), "{}", heard[1].0);
 }
 
+/// The switch is as it was asked, and a "Salvar" is waiting: it is told what changed, and only then it ends.
+#[test]
+fn a_switch_waits_for_the_button_that_saves() {
+    let sound = |mark: &str, more: (&str, &str)| {
+        let mut w = window("Avisos", &[("opção", "Som de mensagem"), more]);
+        w.spots[0].mark = Some(mark.to_owned());
+        w
+    };
+    let save = ("botão", "Salvar");
+    let windows = vec![sound("desligado", save), sound("ligado", save), sound("ligado", ("texto", "Tudo certo"))];
+    let mut screen = Fake::new(windows).on(0, "clicar Som de mensagem", 1).on(1, "clicar Salvar", 2);
+    screen.picture = Some(vec![1, 2, 3]);
+    let says = vec![click("Som de mensagem"), click("Salvar"), ends("success", "The sound is on.")];
+    let (mind, mut person) = (Eyes::new(says), Someone::default());
+    let end = run("liga o som das mensagens", &mut screen, &mind, &mut person);
+    assert_eq!(screen.done, ["clicar Som de mensagem", "clicar Salvar"], "{}", end.says);
+    let heard = mind.heard.into_inner();
+    assert!(heard.len() > 1 && heard[1].0.contains("Your last action worked: \"Som de mensagem\" is now on."), "{heard:?}");
+}
+
 /// A question ends with its answer, and that one does reach the person.
 #[test]
 fn a_question_ends_with_the_answer() {

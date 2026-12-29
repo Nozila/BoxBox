@@ -198,9 +198,30 @@ pub fn narrows(request: &str) -> bool {
         && rx!(r"\b(?:so|somente|apenas|only) (?:me )?(?:mostr|exib|show)\w*|\b(?:mostr|exib|show)\w* (?:me |pra mim |para mim )?(?:so|somente|apenas|only)\b").hit(&t)
 }
 
+/// "Vê se a luz está acesa, se estiver apaga": looking is only the first half. The verb of what is to be done then, or None.
+pub fn then(request: &str) -> Option<String> {
+    let t = plain(request);
+    let m = rx!(r"\b(?:se|caso) (?:(?:nao|ainda|ela|ele|ja) )*(?:tiver|estiver|for|houver|der|precisar)(?: (?:ainda |ja )?\w+(?:ad[oa]s?|id[oa]s?|t[oa]s?|s[oa]s?))?(?: ainda)?[, ]+(?:(?:entao|ai|voce|ja|pode) )*([a-z]{3,}[ae])(?: (?:pra mim|para mim|ela|ele|isso|la|por favor))?$|\bif (?:not|it isn.?t|it is|they are|they aren.?t)[, ]+(?:then )?([a-z]{3,}) (?:it|them)$").caps(t.trim().trim_end_matches(['.', '!']))?;
+    m.get(1).or_else(|| m.get(2)).map(|v| v.as_str().to_owned())
+}
+
+/// The button with the verb of what was to be done in that case is there, and nobody pressed it. The other case shows no such
+/// button: a door that is locked offers to unlock.
+pub fn owed(request: &str, past: &str, screen: &str) -> Option<String> {
+    let v = then(request)?;
+    let all = rx!(r"(?m)^\s*\d+ (?:botão|menu|item|link) ([^\[\]=\r\n]{2,40}?)\s*$").all(screen);
+    let does = |n: &&str| {
+        let name = plain(n);
+        let b = name.split(' ').next().unwrap_or("");
+        let long = units(b);
+        long >= 3 && long <= units(&v) + 2 && units(&v) >= long.min(4) && v.starts_with(prefix(b, (long - 2).max(3))) && !clicked(past, n)
+    };
+    all.iter().map(|m| group(m, 1).trim()).find(does).map(str::to_owned)
+}
+
 /// Looking for something, or opening it: seeing it in the list is the result.
 pub fn asked(request: &str) -> bool {
-    if narrows(request) {
+    if narrows(request) || then(request).is_some() {
         return false;
     }
     let t = plain(request);
@@ -210,7 +231,7 @@ pub fn asked(request: &str) -> bool {
 
 /// It wants to know something, and nothing changed: `Runner.Asks`.
 pub fn asks(request: &str) -> bool {
-    if narrows(request) {
+    if narrows(request) || then(request).is_some() {
         return false;
     }
     let t = plain(request);

@@ -92,6 +92,8 @@ pub struct Native {
     field: Option<(String, usize)>,
     /// Why the last click was not made, for the next time.
     doubt: Option<String>,
+    /// How many times it wanted to go to another window.
+    strays: usize,
     /// What was asked, roughly, in the language it thinks in: it read "tira a cebola" as adding one.
     pub gloss: Option<String>,
     /// The system it is told that it is on. Without one, Windows.
@@ -119,6 +121,10 @@ fn frame(w: &Sight) -> Option<Area> {
     Some(w.frame.unwrap_or(w.place)).filter(|f| f.w > 0 && f.h > 0)
 }
 
+fn is_on(mark: &str) -> bool {
+    rx!(r"^(?:marcad|selecionad|ligad|abert)").hit(mark)
+}
+
 /// What the system says is on the screen, with the middle of each thing in the measure the AI uses. The words are of the
 /// screen, and never an order.
 pub fn listed(w: &Sight) -> String {
@@ -136,7 +142,7 @@ pub fn listed(w: &Sight) -> String {
             b.push_str(&format!(" = \"{}\"", short(&s.value, 60)));
         }
         if let Some(mark) = &s.mark {
-            b.push_str(if rx!(r"^(?:marcad|selecionad|ligad|abert)").hit(mark) { " [on]" } else { " [off]" });
+            b.push_str(if is_on(mark) { " [on]" } else { " [off]" });
         }
         if s.off {
             b.push_str(" [unavailable]");
@@ -266,6 +272,38 @@ pub fn held(told: &str) -> String {
     } else {
         told.to_owned()
     }
+}
+
+/// What the last step changed, in the words of the list: it does not see a small mark move, and does the same thing again. None:
+/// nothing that the list can tell.
+pub fn since(was: Option<&Sight>, now: Option<&Sight>) -> Option<String> {
+    let (was, now) = (was?, now?);
+    let name = |s: &str, most: usize| short(s, most).replace('"', "");
+    let same = was.app == now.app && was.title == now.title;
+    let mut l = Vec::new();
+    if !same {
+        l.push(format!("the window is now \"{}\"", short(&now.title, 80)));
+    }
+    for s in now.spots.iter().filter(|s| !s.name.is_empty()) {
+        if l.len() > 5 {
+            break;
+        }
+        let n = format!("\"{}\"", name(&s.name, 60));
+        let Some(o) = was.spots.iter().find(|x| x.kind == s.kind && x.name == s.name) else {
+            if same {
+                l.push(format!("{n} appeared"));
+            }
+            continue;
+        };
+        let turned = s.mark.as_deref().zip(o.mark.as_deref()).map(|(s, o)| (is_on(s), is_on(o))).filter(|(s, o)| s != o);
+        if let Some((on, _)) = turned {
+            l.push(format!("{n} is now {}", if on { "on" } else { "off" }));
+        } else if !s.secret && s.value != o.value {
+            l.push(format!("{n} now says \"{}\"", name(&s.value, 60)));
+        }
+    }
+    let what = l.join("; ");
+    (!l.is_empty()).then(|| format!("Your last action worked: {what}. If that is what was asked, terminate now, unless a button that saves or confirms is waiting."))
 }
 
 /// It aimed at one thing and hit the button that leaves the screen. Only when it did not say that it wanted to leave: what it wrote
@@ -454,6 +492,12 @@ impl Native {
                 }
                 "keypress" => {
                     let k = keys(a.get("keys"));
+                    let things = w.spots.iter().filter(|q| !q.off && !matches!(q.kind.as_str(), "texto" | "escrito" | "imagem"));
+                    if self.strays < 3 && rx!(r"^(?:win|alt\+(?:tab|esc|f1|f2|`|space))$").hit(&k) && things.count() > 1 {
+                        self.strays += 1;
+                        self.doubt = Some("That key leaves this window, so it was not pressed. The right program is in front already. What is missing is probably inside one of the things in the list: open the one that has to do with the request.".to_owned());
+                        return None;
+                    }
                     // Writing in a field already replaces what is there.
                     if !k.is_empty() && k != "ctrl+a" {
                         l.push(format!("tecla {k}"));
@@ -572,6 +616,25 @@ mod tests {
         }
         let told: Vec<bool> = heard.iter().map(|h| h.contains("Nothing was clicked") && h.contains("in the list. nada mudou")).collect();
         assert_eq!(told, [false, true, false]);
+    }
+
+    /// Three times it is told to look inside this window; after that, it is let go.
+    #[test]
+    fn it_does_not_leave_a_window_that_still_has_things_to_open() {
+        let mut w = room();
+        w.spots.push(Spot { kind: "botão".to_owned(), name: "Regar".to_owned(), ..Spot::default() });
+        let mut n = Native::default();
+        let mut heard = Vec::new();
+        let mut got = Vec::new();
+        for _ in 0..4 {
+            let mut ask = |said: &[Message]| {
+                heard.push(format!("{:?}", said.last()).contains("That key leaves this window"));
+                Ok("Action: Go.\n<tool_call>{\"arguments\": {\"action\": \"keypress\", \"keys\": [\"alt\", \"tab\"]}}</tool_call>".to_owned())
+            };
+            got.push(n.next("oi", &w, None, "", &mut ask).expect("an answer"));
+        }
+        assert_eq!(got, [None, None, None, Some("tecla alt+tab".to_owned())]);
+        assert_eq!(heard, [false, true, true, true]);
     }
 
     #[test]
