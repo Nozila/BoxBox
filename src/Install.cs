@@ -48,6 +48,8 @@ namespace BoxBox
         static int Others(string folder) { int n = 0, me = Process.GetCurrentProcess().Id; foreach (string name in new string[] { "BoxBox", Before.Name }) foreach (Process p in Process.GetProcessesByName(name)) using (p) if (p.Id != me) { string f = ThrottleStop.PathOf(p.Id); if (f != null && string.Equals(Path.GetDirectoryName(f), folder, StringComparison.OrdinalIgnoreCase)) n++; } return n; }
         static string Print(string file) { using (SHA256 h = SHA256.Create()) using (FileStream f = File.OpenRead(file)) return BitConverter.ToString(h.ComputeHash(f)); }
 
+        /// Right after the program closes, an antivirus or a part of it that is still ending can hold the file for some seconds. That is not a reason to give up: it tries again for a while.
+        internal static void Over(string from, string to, int patience) { for (Stopwatch t = Stopwatch.StartNew(); ; Thread.Sleep(250)) try { File.Copy(from, to, true); return; } catch (IOException) { if (t.ElapsedMilliseconds > patience || !File.Exists(from)) throw; } }
         /// Copies the program and its choices. The version that was there is kept beside it with its data. Returns what went wrong, or null.
         public static string Put(string from, string folder, Action<Config> choose)
         {
@@ -57,7 +59,7 @@ namespace BoxBox
                 {
                     string old = Path.Combine(folder, "versao-" + Number(exe)); Directory.CreateDirectory(old); File.Copy(exe, Path.Combine(old, "BoxBox.exe"), true); foreach (string f in Directory.GetFiles(folder, "*.json")) File.Copy(f, Path.Combine(old, Path.GetFileName(f)), true);
                 }
-                if (!string.Equals(from, exe, StringComparison.OrdinalIgnoreCase)) { File.Copy(from, exe, true); if (Print(exe) != Print(from)) return Lang.T("A cópia não ficou igual ao original. Tente de novo."); }
+                if (!string.Equals(from, exe, StringComparison.OrdinalIgnoreCase)) { Over(from, exe, 10000); if (Print(exe) != Print(from)) return Lang.T("A cópia não ficou igual ao original. Tente de novo."); }
                 string file = Path.Combine(folder, "boxbox.json"); Config c = Config.Load(file); choose(c); c.Repair(); if (!Store.Write(file, c.Json(), true)) return Lang.T("Não consegui gravar: ") + file; return null;
             }
             catch (UnauthorizedAccessException) { return Lang.T("O Windows ou o antivírus não deixou gravar em ") + folder + "."; } catch (IOException e) { return Lang.T("Não consegui gravar: ") + e.Message; }
