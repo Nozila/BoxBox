@@ -7216,3 +7216,14 @@ Um disco pede atenção	One disk needs attention
  discos pedem atenção	 disks need attention
 Disco saudável	Healthy disk
  discos saudáveis	 healthy disks
+Depois dela	After that one
+Depois dela, nesta ordem	After that one, in this order
+Quem segura os seus jogos	What holds your games back
+Do tempo jogando	Of the time playing
+Medido em	Measured over
+Tudo o que o próprio Box Box consegue ajustar.	Everything Box Box itself can adjust.
+Existe, mas quem muda é a BIOS ou o programa do fabricante.	It exists, but the BIOS or the maker's program changes it.
+O que esta placa ou este modelo não deixam mudar.	What this card or this model does not let anyone change.
+O que dá para mudar neste computador	What can be changed on this computer
+ajuste	setting
+ajustes	settings
