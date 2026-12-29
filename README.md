@@ -18,6 +18,8 @@ Gratuito, de código aberto, em português e em inglês.</p>
 
 ![Tela Ao vivo: 187 FPS, tempo de cada quadro, e a frase "A placa de vídeo é o limite agora"](docs/telas/jogo.png)
 
+![Menu de Jogos aberto, com as páginas da área](docs/telas/menu.png)
+
 <p align="center"><sub>As telas são do programa de verdade, com dados de exemplo. O que aparece no seu depende do computador.</sub></p>
 
 > **Versão de teste.** As partes de jogos e de computador foram usadas de verdade em um único modelo, o Gigabyte G5 MF. O que ainda não foi conferido está dito em [Situação](#situação).
@@ -62,6 +64,11 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Lê o seu e-mail, se você ligar.** Conta os não lidos, avisa quando chega o de alguém e responde sobre eles. Só lê: não marca, não apaga e não envia.
 - **Cuida da casa.** "Apaga a luz da sala", pelo seu [Home Assistant](https://www.home-assistant.io) ou direto em lâmpadas e tomadas de algumas marcas. Fechaduras, alarmes e portões ficam de fora.
 - **Rede e câmeras.** Mostra quem está no seu Wi-Fi e as portas abertas no roteador, abre as câmeras da casa e avisa quando algo se mexe. Controla o volume e a pausa de TVs e caixas de som. Só olha a rede quando você pede, e as imagens ficam no seu computador, a não ser que você ligue o envio. Abre porta no roteador para um aparelho da casa, com hora para fechar, e manda um vídeo ou uma foto para a TV, sempre depois do seu sim.
+
+  ![Rede de casa: os aparelhos no Wi-Fi e as portas abertas no roteador](docs/telas/rede.png)
+
+  ![Câmeras: as imagens da casa lado a lado](docs/telas/cameras.png)
+
 - **Terminal e compras, se você ligar.** Os dois nascem desligados. Cada comando aparece inteiro na tela e só roda com o seu sim. Na compra, ele mostra o total e espera a sua resposta.
 - **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io).
 
@@ -74,6 +81,9 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, som só do jogo e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
 - **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. A prévia repete a sua última partida medida, segundo a segundo. É uma janela por cima: nada é colocado dentro do jogo.
 - **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa ("passa esse jogo para o D"), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
+
+  ![Downloads: o que cada loja está baixando, com o que falta](docs/telas/downloads.png)
+
 - **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
 - **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
 - **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda os ajustes do driver da NVIDIA, e a cor, a taxa e a escala da tela em cada jogo, com volta ao original ao sair.
@@ -86,6 +96,9 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Tela e som.** Brilho, taxa de atualização, tom mais quente à noite, volume, Wi-Fi e Bluetooth.
 - **Suas teclas.** Escolha uma tecla e o que ela pede, como "abre o Discord, volume em 20".
 - **Sua mesa.** Mouse, teclado e microfone em uma aba: botões, macros, sensibilidade e perfis por programa em mouses Logitech, a luz do teclado e os controles do Blue Yeti X.
+
+  ![Sua mesa: teclado, mouse e microfone desenhados, para escolher qual ajustar](docs/telas/mesa.png)
+
 - **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
 - **Driver com motivo.** Lê as notas da NVIDIA, cruza com os seus jogos e quedas, e diz se vale trocar. Quem instala é você. Do fabricante do computador, abre a página oficial e compara a lista de drivers e BIOS que você copiar de lá.
 - **Ajuste da placa com prova.** Põe lado a lado as partidas no original e com o ajuste: FPS, calor, energia e clock. Só conclui com 3 de cada lado.

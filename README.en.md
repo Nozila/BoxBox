@@ -10,6 +10,8 @@ Free and open source, in English and Portuguese.</p>
 
 ![Live screen: 187 FPS, the time of each frame and what is limiting the game](docs/telas/en/jogo.png)
 
+![The Games menu open, with the pages of that area](docs/telas/en/menu.png)
+
 <p align="center"><sub>The screens are from the real program, with sample data. What shows up on yours depends on the computer.</sub></p>
 
 > **Test version.** The game and computer parts were used for real on a single model, the Gigabyte G5 MF. What has not been checked yet is listed in [Status](#status).
@@ -53,6 +55,14 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 ![Advice: what was measured, the gain, the risk and how to undo it](docs/telas/en/conselhos.png)
 
 ![Performance: the processor temperature on a gauge, with power and fans picked from tiles](docs/telas/en/desempenho.png)
+
+![Your desk: keyboard, mouse and microphone drawn, to pick which one to adjust](docs/telas/en/mesa.png)
+
+![Downloads: what each store is downloading and what is left](docs/telas/en/downloads.png)
+
+![Home network: the devices on the Wi-Fi and the open ports on the router](docs/telas/en/rede.png)
+
+![Cameras: the pictures of the house side by side](docs/telas/en/cameras.png)
 
 - **Profiles and keys.** Power, fans, graphics card, overlay and light together, with a shortcut for each one, plus brightness, refresh rate, volume and keys that run your requests.
 - **Quick menu.** Right-click the icon near the clock to change power, fans and overlay. Each option says in one line what it does.
