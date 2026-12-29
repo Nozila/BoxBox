@@ -7,12 +7,13 @@ namespace BoxBox
     static partial class Tests
     {
         /// What the person can follow while the agent works, and read again afterwards.
-        static void Steps_()
+        static void Steps_() { Func<List<string[]>> had = Apps.Source; Apps.Source = delegate { return new List<string[]> { new string[] { "Bloco de Notas", "notepad" } }; }; Apps.Forget(); try { Walked(); } finally { Apps.Source = had; Apps.Forget(); } }
+        static void Walked()
         {
             Func<Journey, string> tell = delegate(Journey j) { return string.Join(";", j.Steps.ConvertAll<string>(delegate(Stride s) { return s.Say + "=" + s.State + (s.Times > 1 ? "x" + s.Times : ""); }).ToArray()); };
             // what becomes a step
             {
-                bool good; Screen_ h = new Screen_(); h.Now = Screen_.Of("notepad.exe", "Bloco"); string pad = Apps.Find("bloco de notas") != null ? "bloco de notas" : "notepad", asks = "abre o " + pad + " e escreve oi"; Runner r = new Runner(h, asks, null, new List<string>()); r.Run(out good); Journey w = r.Walk;
+                bool good; Screen_ h = new Screen_(); h.Now = Screen_.Of("notepad.exe", "Bloco"); string pad = "bloco de notas", asks = "abre o bloco de notas e escreve oi"; Runner r = new Runner(h, asks, null, new List<string>()); r.Run(out good); Journey w = r.Walk;
                 Check("cada passo fica anotado: " + tell(w), good && w.Steps.Count == 2 && w.Steps.TrueForAll(delegate(Stride s) { return s.State == "ok" && s.Rule && !string.IsNullOrEmpty(s.Why); }) && w.Steps[1].Act.Contains("oi") && w.End == "ok" && w.Now == null && w.Ahead == null && w.Request == asks);
                 h = new Screen_(); h.Now = Screen_.Of("chrome.exe", "Loja", "botão:Outro"); r = new Runner(h, "clica em salvar", null, new List<string>()); r.Patience = 60; r.Smart = false; string end = r.Run(out good); Check("passo que falhou aparece como falha, com o porquê: " + tell(r.Walk), !good && r.Walk.End == "fail" && r.Walk.Steps.Count == 1 && r.Walk.Steps[0].State == "fail" && r.Walk.Steps[0].Got.Contains("Não achei") && r.Walk.Said == end && r.Walk.Proof == null && r.Walk.Bad == 1);
                 h = new Screen_(); h.Now = Screen_.Of("chrome.exe", "Correio", "botão:Enviar"); r = new Runner(h, "clica em enviar", null, new List<string>()); r.Smart = false; string open = null; Runner q = r; r.Ask = delegate { open = q.Walk.Wait + "|" + q.Walk.Steps[0].State; return false; }; r.Run(out good); Check("o que espera a pessoa aparece enquanto espera: " + open, open != null && open.EndsWith("|wait") && open.Length > 6 && r.Walk.Wait == null && r.Walk.Steps[0].Asked.Contains(Lang.T(" Fiquei sem o seu ok.").Trim()) && r.Walk.Steps[0].State == "fail");
