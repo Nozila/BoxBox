@@ -80,7 +80,7 @@ namespace BoxBox
             StackPanel goods = new StackPanel(); assistShow.Add(delegate { GoodRows(goods); }); Box(Lang.T("O que você vende"), Word(delegate { return Lang.T("Com o negociador ligado, ele escreve dicas na tela enquanto você conversa com o cliente. Precisa do microfone e da chave."); }, null), goods); 
         }
         static void null_() { }
-        bool first; string voiceTest; static void Open(string where) { try { Process.Start(new ProcessStartInfo(where) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { } }
+        bool first; string voiceTest;
         void TestKey() { testing = true; keyNote = Lang.T("Testando…"); ShowAssist(); ThreadPool.QueueUserWorkItem(delegate { string bad = Ai.Test(); Window.Dispatcher.BeginInvoke(new Action(delegate { testing = false; keyNote = bad ?? Lang.T("Funcionando."); ShowAssist(); })); }); }
 
         /// Downloads one or more pieces in a row; clicking again gives up. The voice then starts to work without restarting anything.
@@ -178,7 +178,7 @@ namespace BoxBox
         /// The button beside the text: speaks one request without needing the name, or takes the user to where the voice is downloaded.
         void Speak_()
         {
-            if (example) return; if (!Parcel.Ear) { Part("assist"); Page("settings"); return; } if (Mic.Denied) { Mic.Settings(); return; } if (Hearing) { pulse.Call = true; return; } try { using (Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--voice once") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { }
+            if (example) return; if (!Parcel.Ear) { Part("assist"); Page("settings"); return; } if (Mic.Denied) { Settings_("ms-settings:privacy-microphone"); return; } if (Hearing) { pulse.Call = true; return; } try { using (Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--voice once") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não deixou abrir a escuta. Tente de novo.")); }
         }
         string micSeen, sampleHeard;
         void MicLook()

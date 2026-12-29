@@ -154,7 +154,13 @@ namespace BoxBox
 
     sealed partial class Ui
     {
-        List<Dial_> cardDials; bool cardAsked, cardFans, cardWaiver, cardWired; string cardSeen; Action cardShow = delegate { };
+        List<Dial_> cardDials; bool cardAsked, cardFans, cardWaiver, cardWired; string cardSeen, cardLost; Action cardShow = delegate { }; FrameworkElement cardSay; string cardSaid;
+        /// Where the settings of the card will be: still asking, nothing to offer, or the driver did not answer.
+        void CardSay_()
+        {
+            string now = !noNvidia || example && staged_ == "" ? "" : Fails_ || cardLost != null ? "bad" : Waits_ || !example && cardDials == null ? "read" : example || cardDials.Count == 0 ? "none" : ""; if (now == cardSaid) return; cardSaid = now; StackPanel area = Get<StackPanel>("CurveArea"); if (cardSay != null) area.Children.Remove(cardSay); cardSay = null; if (now == "") return;
+            StackPanel p = new StackPanel(); TextBlock head = new TextBlock(); head.Text = Lang.T("Ajuste da placa"); head.Style = (Style)Window.Resources["CardHead"]; p.Children.Add(head); p.Children.Add(now == "bad" ? Failed_(Lang.T("Não consegui perguntar ao driver da placa"), (cardLost ?? Lang.T("O trabalho parou com um erro: ") + "COMException.") + Lang.T(" Nada foi mudado na placa."), Retry_(delegate { cardLost = null; cardAsked = false; CardSee(last); })) : now == "read" ? Reading_(Lang.T("Perguntando ao driver da placa"), Lang.T("Leva alguns segundos.")) : Nothing("\uE950", Lang.T("Nada para ajustar nesta placa"), Lang.T("O driver desta placa não oferece estes ajustes."))); Border b = Card_(p); b.Margin = new Thickness(0, 14, 0, 0); area.Children.Insert(0, b); cardSay = b;
+        }
         internal static string DialName(string id) { return id == "power" ? Lang.T("Limite de energia") : id == "clock" ? Lang.T("Clock máximo") : id == "volts" ? Lang.T("Voltagem") : id == "memory" ? Lang.T("Memória da placa") : id == "offset" ? Lang.T("Clock a mais ou a menos") : Lang.T("Limite de temperatura"); }
         static string DialSays(string id) { return id == "power" ? Lang.T("Menos watts, menos calor e um pouco menos de FPS.") : id == "volts" ? Lang.T("Mais baixa esquenta menos, até o ponto em que a placa falha.") : id == "temp" ? Lang.T("Acima disso a placa baixa o clock sozinha.") : id == "memory" ? Lang.T("Sobe o clock da memória. Riscos ou cores erradas no jogo querem dizer que passou do ponto.") : Lang.T("Mais clock sem voltagem para ele é o que faz a placa falhar."); }
         /// The newest cards of AMD count from what the chip decides by itself, so the same choice is a difference and not a value.
@@ -162,7 +168,7 @@ namespace BoxBox
         /// Only with a card of AMD or of Intel and none of NVIDIA. The driver is asked once.
         void CardSee(Stats s)
         {
-            if (!noNvidia || example) return; if (!cardAsked) { cardAsked = true; System.Threading.ThreadPool.QueueUserWorkItem(delegate { List<Dial_> l = null; bool wind = false, waiver = false; string who; using (Adapter a = new Adapter()) { a.Read(new Stats()); who = Cards.Maker(a.Name); } using (ICardTune t = CardKeeper.For(who)) if (t != null) { l = t.Dials(); wind = l != null && t.Fans; waiver = t.Waiver; } Window.Dispatcher.BeginInvoke(new Action(delegate { cardDials = l ?? new List<Dial_>(); cardFans = wind; cardWaiver = waiver; if (wind) FanSee(); CardSee(last); })); }); }
+            CardSay_(); if (!noNvidia || example) return; if (!cardAsked) { cardAsked = true; Behind_(delegate { List<Dial_> l = null; bool wind = false, waiver = false; string who; using (Adapter a = new Adapter()) { a.Read(new Stats()); who = Cards.Maker(a.Name); } using (ICardTune t = CardKeeper.For(who)) if (t != null) { l = t.Dials(); wind = l != null && t.Fans; waiver = t.Waiver; } Window.Dispatcher.BeginInvoke(new Action(delegate { cardDials = l ?? new List<Dial_>(); cardFans = wind; cardWaiver = waiver; if (wind) FanSee(); CardSee(last); })); }, delegate(string say) { cardLost = say; cardDials = null; CardSay_(); }); }
             if (cardDials == null || cardDials.Count == 0) return; if (!cardWired) WireCard(); string key = CardKeeper.Sign(config.CardSet, "") + config.CardAccepted; if (key == cardSeen) return; cardSeen = key; cardShow();
         }
         void WireCard()

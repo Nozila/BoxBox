@@ -127,7 +127,7 @@ namespace BoxBox
         {
             int way = Way(request); if (way == 0 || rows.Count < 2) return null; List<Dictionary<string, double>> all = rows.ConvertAll(delegate(string[] x) { return Figures(x[1]); }); List<string> keys = new List<string>(all[0].Keys); keys.RemoveAll(delegate(string k) { return all.Exists(delegate(Dictionary<string, double> x) { return !x.ContainsKey(k); }); }); string t = Talk.Plain(request);
             string of = Measure(request); if (of != null) { if (!keys.Contains(of)) return null; keys = new List<string> { of }; } if (keys.Count > 1) { string want = keys.Find(delegate(string k) { return k.Length > 2 && t.Contains(k.Substring(0, Math.Min(4, k.Length))); }); if (want == null) return null; keys = new List<string> { want }; }
-            if (keys.Count != 1) return null; string key = keys[0]; int best = 0; bool tie = false; for (int i = 1; i < all.Count; i++) { double d = (all[i][key] - all[best][key]) * way; if (d > 0) { best = i; tie = false; } else if (d == 0) tie = true; } return tie ? null : rows[best][0] + ": " + rows[best][1];
+            if (keys.Count != 1) return null; string key = keys[0]; int best = 0; bool tie = false; for (int i = 1; i < all.Count; i++) { double d = (all[i][key] - all[best][key]) * way; if (d > 0) { best = i; tie = false; } else if (d == 0) tie = true; } return tie ? null : rows[best][1].StartsWith(rows[best][0], StringComparison.Ordinal) ? rows[best][1] : rows[best][0] + ": " + rows[best][1];
         }
         /// "botão Exportar" is the thing called "Exportar": the kind written before the name is not part of it.
         static string Plain_(string at, Spot spot, Sight seen)
@@ -394,6 +394,11 @@ namespace BoxBox
         internal static bool Closed(string request) { string t = Talk.Plain(request ?? "").Trim(); return t.Contains("?") && Runner.Asks(request) && !Regex.IsMatch(t, @"\b(?:qual|quais|quem|quant\w+|que|onde|quando|como|por ?que|pq|oq|what|which|who|how|where|when|why| ou )\b"); }
         /// "Próxima turma em agosto" does not answer "tem vaga?". The answer with the yes or the no in front and the line that decides it, the same answer when it already has it, or null when the screen does not say.
         internal static string Settle(string request, string says, string screen)
+        {
+            string got = Settle_(request, says, screen); if (got != null || !Closed(request)) return got; string own = Regex.Replace((says ?? "").Trim(), @"[.\s]+$", ""); /* it had already found the line that speaks of this, and then looked at another one: the question is asked again with only that line */
+            string line = own.Length < 6 ? null : Array.Find((screen ?? "").Split('\n'), delegate(string l) { return !l.StartsWith("Janela: ") && Talk.Plain(l).Contains(Talk.Plain(own)); }); return line == null ? null : Settle_(request, says, screen.Split('\n')[0] + "\n" + line.Trim());
+        }
+        static string Settle_(string request, string says, string screen)
         {
             if (!Closed(request) || Regex.IsMatch(Talk.Plain(says ?? "").Trim(), @"^(?:sim|nao|yes|no|ainda nao|nenhum\w*)\b")) return says; try { Dictionary<string, object> r = Ai.Json(Inquiry.Think(Yes_, "Pergunta: " + Spot.Short(request, 400) + "\n\nTela:\n" + screen, "linha:string:140,resposta:string:8")); string a = Talk.Plain(Ai.Str(r, "resposta")).Trim(), l = Regex.Replace(Ai.Str(r, "linha").Trim(), @"^(?:\d+ )?(?:texto|item|botão|menu|opção|link) ", "").Trim(); if (l.Length < 2 || !Talk.Plain(screen).Contains(Talk.Plain(l))) return null; return a.StartsWith("sim") ? Lang.T("Sim. ") + l + "." : a.StartsWith("nao") ? Lang.T("Não. ") + l + "." : null; } catch (AiError) { return says; }
         }

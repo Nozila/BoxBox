@@ -36,7 +36,7 @@ namespace BoxBox
             if (example && staged_ == "falha") return "bad"; if (example && staged_ == "lendo") return "read"; if (example && staged_ == "vazio") return "none"; switch (id)
             {
                 case "loads": return loadsLost ? "bad" : loads == null ? "read" : "none"; case "games": return searching ? "read" : "none"; case "friends": return palNote != null ? "bad" : palAccount != null && palBusy ? "read" : "none"; case "free": return gifts != null && gifts.Silent.Count > 0 ? "bad" : "none"; case "reels": return reelLost ? "bad" : reels == null ? "read" : "none";
-                case "controls": return lightNow == -2 && volumeNow == -2 ? "read" : "bad"; case "advice": return checksLost && !looking ? "bad" : rig == null || checks == null || checks.Count == 0 ? "read" : "none"; case "machine": return last.Ready ? "bad" : "read"; case "talk": return Ai.Ready || example ? "none" : "bad"; case "net": case "cams": return leafLost ? "bad" : !peekDone && !example ? "read" : "none"; default: return "none";
+                case "controls": return lightNow == -2 && volumeNow == -2 ? senseLost ? "bad" : "read" : "none"; case "advice": return checksLost && !looking ? "bad" : rig == null || checks == null || checks.Count == 0 ? "read" : "none"; case "machine": return last.Ready ? "bad" : "read"; case "talk": return Ai.Ready || example ? "none" : "bad"; case "net": case "cams": return leafLost ? "bad" : !peekDone && !example ? "read" : "none"; default: return "none";
             }
         }
         FrameworkElement Void_(Leaf_ x, string mood, out string tell)

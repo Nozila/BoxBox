@@ -107,7 +107,7 @@ namespace BoxBox
         /// What the phone shows. null while the person has not let the phone see.
         internal static Dictionary<string, object> State(DateTime now)
         {
-            Cams c = Cams.Now; if (!c.Afar) return null; List<object> l = new List<object>(), seen = new List<object>(); foreach (Cam x in c.All) l.Add(Ai.Map("id", x.Id, "name", x.Name, "guard", x.Guard.On)); foreach (Incident x in Incidents.All) { if (seen.Count == 30) break; if (x.Match != "no") seen.Add(Ai.Map("id", x.Id, "name", x.Name, "say", x.Say ?? Lang.T("Movimento"), "when", Clock.When(Store.Time(x.At), now))); } return Ai.Map("cams", l.ToArray(), "seen", seen.ToArray());
+            Cams c = Cams.Now; if (!c.Afar) return null; List<object> l = new List<object>(), seen = new List<object>(); foreach (Cam x in c.All) l.Add(Ai.Map("id", x.Id, "name", x.Name, "guard", x.Guard.On)); foreach (Incident x in Incidents.All) { if (seen.Count == 30) break; if (x.Match != "no") seen.Add(Ai.Map("id", x.Id, "name", x.Name, "say", x.Say ?? Lang.T("Movimento"), "when", Clock.When(Store.Time(x.At), now))); } return Ai.Map("cams", l.ToArray(), "seen", seen.ToArray(), "lost", Incidents.Lost);
         }
     }
 }
