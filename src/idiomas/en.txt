@@ -4861,3 +4861,4 @@ O Windows Update não tem nada mais novo para estas peças. O site do fabricante
 O Windows Update tem versão mais nova. Se nada está dando problema, não há pressa.	Windows Update has a newer version. If nothing is going wrong, there is no hurry.
 Há a 	There is 
 O seu é mais novo que o do Windows	Yours is newer than the one from Windows
+Passar o mouse não mostrou nada, então abri o item.	Hovering showed nothing, so I opened the item.
