@@ -1,6 +1,6 @@
 //! "Done" needs a proof on the screen: the order in which `Wits.Done` and `Wits.Settle` of src/Wits.cs go over the checks. The
 //! AI is asked by whoever calls, and only when the program could not tell by itself.
-use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, pending, settled, shut, swapped, took, unmarked, unmoved, untaken, value, waiting, wider};
+use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, pending, settled, shut, sure, swapped, took, unmarked, unmoved, untaken, value, waiting, wider};
 use crate::hope;
 use crate::proofs::{echo, gone, idle, named, opened, real, turned, unturned};
 use crate::rx::{escape, group, rx, Rx};
@@ -92,7 +92,7 @@ impl Case<'_> {
             if let Some(other) = contrary(request, screen) {
                 return not_yet(other);
             }
-            let left = waiting(request, past, screen).or_else(|| again(past, screen)).or_else(|| value(request, past, screen));
+            let left = waiting(request, past, screen).or_else(|| again(past, screen)).or_else(|| sure(request, past, start, screen)).or_else(|| value(request, past, screen));
             if let Some(left) = left.or_else(|| shut(request, past, proof, screen)) {
                 return not_yet(format!("falta clicar em {left}"));
             }
