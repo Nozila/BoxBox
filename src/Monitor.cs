@@ -10,6 +10,15 @@ using System.Web.Script.Serialization;
 
 namespace BoxBox
 {
+    /// The fans of some computers only know automatic and maximum. This does the useful part of a curve with those two: full speed near the limit of any of the two chips, and automatic again only when both have cooled well below it, so that the noise does not come and go.
+    sealed class Breeze
+    {
+        double up, down; public bool On { get; private set; }
+        public void See(double cpu, double cpuTop, double gpu, double gpuTop, double passed)
+        {
+            bool near = cpu > 0 && cpu >= cpuTop - 6 || gpu > 0 && gpu >= gpuTop - 4, far = (cpu <= 0 || cpu < cpuTop - 15) && (gpu <= 0 || gpu < gpuTop - 12) && (cpu > 0 || gpu > 0); up = near ? up + passed : 0; down = far ? down + passed : 0; if (!On && up >= 5) On = true; else if (On && down >= 45) On = false;
+        }
+    }
     /// Notices that a game is drawing and no frame is being counted, so that the screens say it instead of promising a number that is not coming.
     sealed class Lamp
     {
@@ -370,8 +379,9 @@ namespace BoxBox
         public Action<Config, Stats> Glance; public Action<Config, Stats, bool, double> Testing; readonly Watcher watcher = new Watcher(); int hz; Stopwatch hzAge; public int GameId { get { return gameId != 0 ? gameId : near; } } volatile int near; // near: a game in front while the part for games is off, which only matters to keep the agent away from it
         volatile bool seen, resend; int real = -1, modeSaved = -2, fansSaved = -2, charge = -1, chargeAsked = -1, fanWanted = -1; bool fansMax; Stopwatch chargeAge;
         bool Send(int mode) { if (!firmware.SetMode(mode)) return false; real = mode; Cool(true); return true; }
+        readonly Breeze breeze = new Breeze(); double chipHeat = -1;
         /// Sent only when something changes, so another program that sets the fans afterwards is respected.
-        void Cool(bool again) { bool max = config.FanMode == 2 || config.FanMode == 1 && gameId != 0; if (max == fansMax && !(again && max)) return; if (firmware.SetFans(max)) fansMax = max; else problem = Lang.T("O firmware não aceitou o comando das ventoinhas."); }
+        void Cool(bool again) { bool max = config.FanMode == 2 || config.FanMode == 1 && gameId != 0 || config.FanMode == 3 && breeze.On; if (max == fansMax && !(again && max)) return; if (firmware.SetFans(max)) fansMax = max; else problem = Lang.T("O firmware não aceitou o comando das ventoinhas."); }
         /// What is really in force: the last thing sent from here, unless the Fn keys or the vendor's app changed it later.
         void Panel(Stats s)
         {
@@ -404,11 +414,12 @@ namespace BoxBox
                     if (scanIn > 0 && (scanIn -= passed) <= 0) Scan();
                     if (watching || gameId != 0 || warm)
                     {
-                        Stats s = Read(); signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Drive(s, front, passed);
+                        Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Drive(s, front, passed);
                         if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); forecast.Add(s, passed); s.Ahead = forecast.Next; Trace(s); s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); } else { recorder.Skip(passed); forecast.Break(); } }
                         s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); watcher.Add(s); if (Testing != null) Testing(config, s, front, passed); if (Report != null && watching) Report(s); if (Glance != null) Glance(config, s);
                     }
-                    else { signs.See(null, passed, DateTime.Now); gpu.Close(); if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
+                    else { chipHeat = -1; signs.See(null, passed, DateTime.Now); gpu.Close(); if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
+                    breeze.See(temperature, config.Ceiling, chipHeat, Usage.Limit, passed); if (config.FanMode == 3) Cool(false);
                     bool hot = thermostat != null && config.Thermostat && (thermostat.Limit > 0 || temperature >= config.Ceiling - 6); cool = hot ? 0 : cool + passed; warm = Stays(warm, hot, cool); // near the limit it would open and close the graphics chip again and again
                 }
                 catch (Exception e) { problem = e.Message; }

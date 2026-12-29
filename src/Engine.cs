@@ -276,7 +276,7 @@ namespace BoxBox
         public bool Thermostat { get; set; }    // hold the processor at Ceiling without ThrottleStop
         public int Ceiling { get; set; }        // °C
         public int PowerMode { get; set; }      // -1 = whatever the firmware has saved
-        public int FanMode { get; set; }        // 0 = automatic, 1 = maximum while a game is open, 2 = maximum
+        public int FanMode { get; set; }        // 0 = automatic, 1 = maximum while a game is open, 2 = maximum, 3 = maximum only while it is hot
         public int Charge { get; set; }         // stop charging at this percentage, 0 = no limit, -1 = leave as it is
         public string Language { get; set; }    // "pt", "en" or "auto" for the one of Windows; null in files from before there was a choice, which are in Portuguese
         public bool Strip { get; set; }         // readout on the taskbar
@@ -333,7 +333,7 @@ namespace BoxBox
             if (Agent == null) Agent = new AgentSetup(); Agent.Repair(); if (Areas != null) { Areas.RemoveAll(delegate(string a) { return BoxBox.Area.Get(a) == null; }); Areas = new List<string>(new HashSet<string>(Areas)); if (Areas.Count == 0 || Areas.Count == BoxBox.Area.All.Length) Areas = null; }
             if (Language != "en" && Language != "auto" && Language != "pt") Language = null; if (Refused == null) Refused = new List<string>(); if (Ceiling < 90 || Ceiling > 97) Ceiling = 95;
             if (PowerMode < -1 || PowerMode > 3) PowerMode = -1;
-            if (FanMode < 0 || FanMode > 2) FanMode = 0; if (Charge != 0 && Charge != 60 && Charge != 70 && Charge != 80 && Charge != 90) Charge = -1;
+            if (FanMode < 0 || FanMode > 3) FanMode = 0; if (Charge != 0 && Charge != 60 && Charge != 70 && Charge != 80 && Charge != 90) Charge = -1;
             if (Layout < 3)
             {
                 // Before, each program had its own entry and ThrottleStop did the job of the thermostat.
