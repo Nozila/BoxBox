@@ -7227,3 +7227,27 @@ O que esta placa ou este modelo não deixam mudar.	What this card or this model 
 O que dá para mudar neste computador	What can be changed on this computer
 ajuste	setting
 ajustes	settings
+O que pede atenção	What needs attention
+Nada pede atenção	Nothing needs attention
+Conferi 	I checked 
+. A lista está logo abaixo.	. The list is right below.
+Para achar a causa	To find the cause
+O que aparece nas quedas mais do que o acaso explica.	What shows up in the failures more than chance explains.
+Nada se destaca	Nothing stands out
+suspeita	suspect
+suspeitas	suspects
+O ritmo das quedas antes e depois de cada mudança no computador.	The pace of the failures before and after each change on the computer.
+período	period
+períodos	periods
+Uma por uma, com o dia, a hora e o que o Windows registrou.	One by one, with the day, the time and what Windows recorded.
+Preciso da sua resposta	I need your answer
+O resto do computador	The rest of the computer
+Tela, memória, discos, bateria e Windows, como estão agora.	Screen, memory, disks, battery and Windows, as they are now.
+Versão e data de cada um, e se o Windows tem mais novo.	Version and date of each one, and whether Windows has a newer one.
+mais novo	newer
+mais novos	newer
+instalado	installed
+instalados	installed
+A página oficial do modelo, para comparar a BIOS e os drivers.	The official page of the model, to compare the BIOS and the drivers.
+Todas as quedas	All failures
+O que está em ordem	What is fine

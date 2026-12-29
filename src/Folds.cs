@@ -23,7 +23,13 @@ namespace BoxBox
             new string[] { "controls", "health", Lang.T("Saúde do computador"), "teste processador discos ssd planilhas historico csv strain disks sheets" },
             new string[] { "advice", "reach-ready", Lang.T("Dá para mudar aqui"), "ajustes lista undervolt settings list" },
             new string[] { "advice", "reach-other", Lang.T("Fora do Box Box"), "bios xmp expo bar" },
-            new string[] { "advice", "reach-no", Lang.T("Não dá neste computador"), "bloqueado locked" } };
+            new string[] { "advice", "reach-no", Lang.T("Não dá neste computador"), "bloqueado locked" },
+            new string[] { "memory", "weighed", Lang.T("O que estava presente nas quedas"), "causa suspeita cause suspect" },
+            new string[] { "memory", "periods", Lang.T("Antes e depois de cada mudança"), "ritmo rhythm" },
+            new string[] { "memory", "history", Lang.T("Todas as quedas"), "historico lista registro tela preta history black" },
+            new string[] { "memory", "checks", Lang.T("O que está em ordem"), "raio x bateria tela windows iniciar startup checks" },
+            new string[] { "memory", "drivers", Lang.T("Drivers das peças"), "driver versao audio rede version" },
+            new string[] { "memory", "maker", Lang.T("Fabricante e BIOS"), "modelo suporte serial model support" } };
 
         /// The one on this page that answers for what was typed: every word has to begin a word of it. null when none does.
         internal static string Find(string page, string said)
@@ -88,7 +94,7 @@ namespace BoxBox
         }
         void Reveal_(string id)
         {
-            Tucked x = tucked.Find(delegate(Tucked y) { return y.Id == id; }); if (x == null || x.Row.Visibility != Visibility.Visible) return; Open_(x, true, true); x.Row.UpdateLayout(); DependencyObject o = x.Row; while (o != null && !(o is ScrollViewer)) o = VisualTreeHelper.GetParent(o); ScrollViewer v = o as ScrollViewer; if (v == null) return; try { v.ScrollToVerticalOffset(x.Row.TransformToAncestor((Visual)v.Content).Transform(new Point()).Y - 100); } catch (InvalidOperationException) { } x.Head.Focus();
+            Tucked x = tucked.Find(delegate(Tucked y) { return y.Id == id; }); if (x == null || x.Row.Visibility != Visibility.Visible) return; if (page == "memory") MemoryPart(Array.IndexOf(OfParts, id) >= 0 ? "pc" : "falls"); Open_(x, true, true); x.Row.UpdateLayout(); DependencyObject o = x.Row; while (o != null && !(o is ScrollViewer)) o = VisualTreeHelper.GetParent(o); ScrollViewer v = o as ScrollViewer; if (v == null) return; try { v.ScrollToVerticalOffset(x.Row.TransformToAncestor((Visual)v.Content).Transform(new Point()).Y - 100); } catch (InvalidOperationException) { } x.Head.Focus();
         }
 
         // ---- two columns that end together
