@@ -6085,3 +6085,10 @@ As cópias ficam em Documentos, Box Box, Salvos, e nunca são apagadas por mim.	
 Quem remove é o desinstalador da própria loja. Antes, guardo uma cópia dos salvos que eu achar. Confira também se o seu progresso está na nuvem.	The uninstaller of the store itself removes it. Before that, I keep a copy of the saves I find. Also check that your progress is in the cloud.
 Guardando os salvos de 	Keeping the saves of 
 Guardando os salvos…	Keeping the saves…
+Conversa sem fim marcado	Open-ended conversation
+Ele continua ouvindo depois de cada resposta, até você dizer “era só isso” ou ficar em silêncio.	It keeps listening after each answer, until you say “that is all” or stay silent.
+Parar de falar quando você fala	Stop speaking when you speak
+Fale por cima e ele se cala na hora e ouve. Desligado, só “	Speak over it and it goes silent at once and listens. When off, only “
+, para” o interrompe.	, stop” interrupts it.
+Até mais.	See you.
+Certo, deixei para lá.	All right, I left it.

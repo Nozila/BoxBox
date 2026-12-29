@@ -48,12 +48,12 @@ namespace BoxBox
         /// False when it could not say anything: whoever asked uses another voice.
         public static bool Say(string text, Habits h)
         {
-            Trouble = null; if (!Here) { Trouble = Lang.T("Falta baixar a voz."); return false; } if (Motor.Playing()) { Trouble = Lang.T("Com um jogo aberto, a placa fica com o jogo."); return false; } Speaker_ o = null; bool said = false; try
+            Trouble = null; if (!Here) { Trouble = Lang.T("Falta baixar a voz."); return false; } if (Motor.Playing()) { Trouble = Lang.T("Com um jogo aberto, a placa fica com o jogo."); return false; } Speaker_ o = null; bool said = false, over = false; Thread hush = new Thread(delegate() { while (!over) { if (Speech.Stop) { Speaker_ x = o; if (x != null) { x.Hush(); return; } } Thread.Sleep(20); } }); hush.IsBackground = true; hush.Start(); /* the next piece of sound may take a while to arrive, and silence cannot wait for it */ try
             {
-                Seat.Ready(Id, delegate { return Here; }); foreach (string p in Pieces(text)) { if (Speech.Stop) break; int up = int.Parse(Voice(h.Actor)[3]) * h.Volume / 100; Ask(p, Voice(h.Actor), delegate(byte[] b, int n, int rate) { if (o == null) o = new Speaker_(rate, up); if (n > 0) said = true; o.Write(b, n); while (o.Waiting > 6000 && !Speech.Stop) Thread.Sleep(40); return !Speech.Stop; }, null); Seat.Touch(); }
+                Seat.Ready(Id, delegate { return Here; }); foreach (string p in Pieces(text)) { if (Speech.Stop) break; int up = int.Parse(Voice(h.Actor)[3]) * h.Volume / 100; Ask(p, Voice(h.Actor), delegate(byte[] b, int n, int rate) { if (Speech.Stop) return false; if (o == null) o = new Speaker_(rate, up); if (n > 0) said = true; o.Write(b, n); while (o.Waiting > 6000 && !Speech.Stop) Thread.Sleep(40); return !Speech.Stop; }, null); Seat.Touch(); }
             }
             catch (AiError) { Trouble = Seat.Trouble; if (string.IsNullOrEmpty(Trouble)) Trouble = Lang.T("A voz não abriu."); } catch (WebException) { Trouble = Lang.T("A voz parou no meio."); } catch (IOException e) { Trouble = e.Message; }
-            finally { if (o != null) { while (o.Waiting > 0 && !Speech.Stop) Thread.Sleep(30); o.Dispose(); } if (said) Seat.Touch(); } return said;
+            finally { over = true; if (o != null) { while (o.Waiting > 0 && !Speech.Stop) Thread.Sleep(30); o.Dispose(); } if (said) Seat.Touch(); } return said;
         }
         /// One passage. take gets the sound as it is made, 16 bits and one channel, and answers false to give up.
         internal static bool Ask(string text, string[] voice, Func<byte[], int, int, bool> take, string address)
@@ -116,19 +116,27 @@ namespace BoxBox
     {
         [StructLayout(LayoutKind.Sequential, Pack = 2)] struct Format { public ushort Tag, Channels; public uint Rate, Bytes; public ushort Align, Bits, Extra; }
         [DllImport("winmm")] static extern int waveOutOpen(out IntPtr h, uint device, ref Format f, IntPtr call, IntPtr data, uint flags); [DllImport("winmm")] static extern int waveOutPrepareHeader(IntPtr h, IntPtr header, int size); [DllImport("winmm")] static extern int waveOutUnprepareHeader(IntPtr h, IntPtr header, int size); [DllImport("winmm")] static extern int waveOutWrite(IntPtr h, IntPtr header, int size); [DllImport("winmm")] static extern int waveOutReset(IntPtr h); [DllImport("winmm")] static extern int waveOutClose(IntPtr h); [DllImport("winmm")] static extern int waveOutPause(IntPtr h); [DllImport("winmm")] static extern int waveOutRestart(IntPtr h);
-        const int Head = 48; IntPtr h; readonly int rate, volume; readonly Queue<IntPtr> line = new Queue<IntPtr>(); int waiting, early; bool held = true;
+        const int Head = 48; IntPtr h; readonly int rate, volume; readonly Queue<IntPtr> line = new Queue<IntPtr>(); int waiting, early; bool held = true; readonly object door = new object();
         public Speaker_(int hz, int loud) { rate = hz; volume = loud; Format f = new Format(); f.Tag = f.Channels = 1; f.Rate = (uint)hz; f.Bits = 16; f.Align = 2; f.Bytes = f.Rate * 2; if (waveOutOpen(out h, uint.MaxValue, ref f, IntPtr.Zero, IntPtr.Zero, 0) != 0) throw new IOException(Lang.T("Sem saída de som.")); waveOutPause(h); }
         /// Milliseconds of sound still to be played.
-        public int Waiting { get { if (held && waiting > 0) Go(); while (line.Count > 0 && (Marshal.ReadInt32(line.Peek(), 24) & 1) != 0) { IntPtr p = line.Dequeue(); waiting -= Marshal.ReadInt32(p, 8); waveOutUnprepareHeader(h, p, Head); Marshal.FreeHGlobal(p); } return (int)(waiting * 1000L / 2 / rate); } }
+        public int Waiting { get { lock (door) return Left(); } }
+        /// Silence at once, from any thread.
+        public void Hush() { lock (door) if (h != IntPtr.Zero) waveOutReset(h); }
+        int Left() { if (held && waiting > 0) Go(); while (line.Count > 0 && (Marshal.ReadInt32(line.Peek(), 24) & 1) != 0) { IntPtr p = line.Dequeue(); waiting -= Marshal.ReadInt32(p, 8); waveOutUnprepareHeader(h, p, Head); Marshal.FreeHGlobal(p); } return (int)(waiting * 1000L / 2 / rate); }
         void Go() { held = false; waveOutRestart(h); }
         /// The first quarter of a second is kept until it is whole, so that the start does not stutter.
         public void Write(byte[] b, int n)
         {
-            if (n < 2) return; IntPtr p = Marshal.AllocHGlobal(Head + n); for (int i = 0; i < Head; i += 8) Marshal.WriteInt64(p, i, 0); if (volume != 100) for (int i = 0; i + 1 < n; i += 2) { short x = Gain(BitConverter.ToInt16(b, i), volume); b[i] = (byte)x; b[i + 1] = (byte)(x >> 8); } Marshal.Copy(b, 0, new IntPtr(p.ToInt64() + Head), n); Marshal.WriteIntPtr(p, 0, new IntPtr(p.ToInt64() + Head)); Marshal.WriteInt32(p, 8, n);
+            if (n >= 2) lock (door) Put(b, n);
+        }
+        void Put(byte[] b, int n)
+        {
+            IntPtr p = Marshal.AllocHGlobal(Head + n); for (int i = 0; i < Head; i += 8) Marshal.WriteInt64(p, i, 0); if (volume != 100) for (int i = 0; i + 1 < n; i += 2) { short x = Gain(BitConverter.ToInt16(b, i), volume); b[i] = (byte)x; b[i + 1] = (byte)(x >> 8); } Marshal.Copy(b, 0, new IntPtr(p.ToInt64() + Head), n); Marshal.WriteIntPtr(p, 0, new IntPtr(p.ToInt64() + Head)); Marshal.WriteInt32(p, 8, n);
             if (waveOutPrepareHeader(h, p, Head) != 0 || waveOutWrite(h, p, Head) != 0) { Marshal.FreeHGlobal(p); throw new IOException(Lang.T("Sem saída de som.")); } line.Enqueue(p); waiting += n; early += n; if (held && early > rate / 2) Go();
         }
         /// Louder without breaking: near the top the sound bends instead of being cut.
         internal static short Gain(short x, int percent) { double v = x * percent / 100.0, a = Math.Abs(v); if (a > 24000) a = 24000 + 8000 * Math.Tanh((a - 24000) / 8000); return (short)(v < 0 ? -a : a); }
-        public void Dispose() { if (h == IntPtr.Zero) return; waveOutReset(h); foreach (IntPtr p in line) { waveOutUnprepareHeader(h, p, Head); Marshal.FreeHGlobal(p); } line.Clear(); waveOutClose(h); h = IntPtr.Zero; }
+        public void Dispose() { lock (door) Close(); }
+        void Close() { if (h == IntPtr.Zero) return; waveOutReset(h); foreach (IntPtr p in line) { waveOutUnprepareHeader(h, p, Head); Marshal.FreeHGlobal(p); } line.Clear(); waveOutClose(h); h = IntPtr.Zero; }
     }
 }
