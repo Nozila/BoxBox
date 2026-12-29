@@ -51,3 +51,4 @@ Ask	tecla	ctrl+return							faz isso
 Ask	tecla	enter tab				Discord.exe	Leo - Discord		faz isso
 Ask	tecla	ctrl+a delete				explorer.exe	Fotos		faz isso
 Go	tecla	delete				WINWORD.EXE	carta.docx		faz isso
+No	abrir	https://google.com\\@exemplo.com							faz isso
