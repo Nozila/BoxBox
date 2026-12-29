@@ -59,6 +59,11 @@ impl Moment {
         (yoe + era * 400 + i64::from(month <= 2), month, doy - (153 * mp + 2) / 5 + 1)
     }
 
+    /// So many seconds after the first day of 1970.
+    pub fn since(seconds: i64) -> Moment {
+        Moment(seconds)
+    }
+
     pub fn seconds_of_day(self) -> i64 {
         self.0.rem_euclid(DAY)
     }
