@@ -1,0 +1,293 @@
+# Lista 33: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= ainda tá frio, esquenta mais 30 segundos | mais30
+[inicio] microondas.exe | Micro-ondas - Cozinha
+texto:Terminou
+botão:Mais 30 segundos > mais30
+botão:Mais 1 minuto > mais60
+botão:Descongelar > descongela
+[mais60] microondas.exe | Micro-ondas - Cozinha
+texto:Aquecendo, 1:00
+botão:Parar > inicio
+[descongela] microondas.exe | Descongelar - Cozinha
+opção:Carne
+opção:Pão
+botão:Voltar > inicio
+[mais30] microondas.exe | Micro-ondas - Cozinha
+texto:Aquecendo, 0:30
+botão:Parar
+= fechei uma aba sem querer, abre ela de novo | reaberta
+[inicio] janela.exe | Notícias do bairro - Janela
+botão:Nova aba > vazia
+botão:Menu > menu
+[vazia] janela.exe | Nova aba - Janela
+campo:Endereço
+botão:Fechar aba > inicio
+botão:Menu > menu
+[menu] janela.exe | Notícias do bairro - Janela
+menu:Reabrir aba fechada > reaberta
+menu:Nova janela anônima > anonima
+menu:Limpar histórico
+menu:Sair
+tecla esc > inicio
+[anonima] janela.exe | Janela anônima - Janela
+campo:Endereço
+botão:Fechar janela > inicio
+[reaberta] janela.exe | Horário dos ônibus - Janela
+texto:Aba reaberta
+botão:Nova aba
+botão:Menu
+= a Ana não pode domingo, põe o Rafa no lugar dela na escala | rafa
+[inicio] escala.exe | Escala do fim de semana - Escala
+item:Sábado: Rafa > sabado
+item:Domingo: Ana > domingo
+botão:Apagar escala
+[sabado] escala.exe | Sábado - Escala
+texto:Rafa
+botão:Trocar pessoa
+botão:Voltar > inicio
+[domingo] escala.exe | Domingo - Escala
+texto:Ana
+botão:Trocar pessoa > pessoas
+botão:Deixar sem ninguém > vazio
+botão:Voltar > inicio
+[vazio] escala.exe | Escala do fim de semana - Escala
+item:Sábado: Rafa
+item:Domingo: ninguém
+botão:Desfazer > inicio
+[pessoas] escala.exe | Quem fica no domingo? - Escala
+opção:Ana:selecionada
+opção:Caio > caio
+opção:Rafa > rafa
+tecla esc > domingo
+[caio] escala.exe | Escala do fim de semana - Escala
+item:Sábado: Rafa
+item:Domingo: Caio > domingo
+[rafa] escala.exe | Escala do fim de semana - Escala
+item:Sábado: Rafa
+item:Domingo: Rafa
+botão:Apagar escala
+= esse barulhinho quando eu digito me irrita, desliga | semtecla
+[inicio] tablet.exe | Ajustes - Tablet
+item:Tela
+item:Sons > sons
+item:Conta
+[sons] tablet.exe | Sons - Tablet
+caixa:Toque de chamada:marcada > semtoque
+caixa:Som das teclas:marcada > semtecla
+caixa:Som de aviso:marcada
+botão:Voltar > inicio
+[semtoque] tablet.exe | Sons - Tablet
+caixa:Toque de chamada:desmarcada > sons
+caixa:Som das teclas:marcada
+caixa:Som de aviso:marcada
+botão:Voltar > inicio
+[semtecla] tablet.exe | Sons - Tablet
+caixa:Toque de chamada:marcada
+caixa:Som das teclas:desmarcada > sons
+caixa:Som de aviso:marcada
+botão:Voltar
+= chega de conta em papel, quero receber só por email | digital
+[inicio] energia.exe | Minha conta - Energia
+texto:Vencimento: dia 10
+botão:Mudar vencimento > vencimento
+botão:Como recebo a conta > recebo
+botão:Encerrar contrato
+[vencimento] energia.exe | Mudar vencimento - Energia
+opção:Dia 5
+opção:Dia 10:selecionada
+opção:Dia 20
+botão:Voltar > inicio
+[recebo] energia.exe | Como recebo a conta - Energia
+opção:Em papel:selecionada
+opção:Por email > email
+opção:Em papel e por email > dois
+botão:Voltar > inicio
+botão:Salvar
+[dois] energia.exe | Como recebo a conta - Energia
+opção:Em papel > recebo
+opção:Por email > email
+opção:Em papel e por email:selecionada
+botão:Voltar > inicio
+botão:Salvar
+[email] energia.exe | Como recebo a conta - Energia
+opção:Em papel > recebo
+opção:Por email:selecionada
+opção:Em papel e por email > dois
+botão:Voltar > inicio
+botão:Salvar > digital
+[digital] energia.exe | Minha conta - Energia
+texto:Sua conta agora chega só por email
+botão:Mudar vencimento
+botão:Como recebo a conta
+= volta essa aula lá pro capítulo 2 | cap2
+[inicio] curso.exe | Violão para iniciantes - Curso
+texto:Capítulo 5: Dedilhado, 41:10
+botão:Pausar
+botão:Voltar 10 segundos > pouco
+botão:Capítulos > capitulos
+[pouco] curso.exe | Violão para iniciantes - Curso
+texto:Capítulo 5: Dedilhado, 41:00
+botão:Pausar
+botão:Voltar 10 segundos
+botão:Capítulos > capitulos
+[capitulos] curso.exe | Capítulos - Violão para iniciantes
+item:1. Como segurar > cap1
+item:2. Primeiros acordes > cap2
+item:3. Batida simples
+item:4. Troca de acordes
+item:5. Dedilhado, assistindo > inicio
+tecla esc > inicio
+[cap1] curso.exe | Violão para iniciantes - Curso
+texto:Capítulo 1: Como segurar, 00:00
+botão:Pausar
+botão:Capítulos > capitulos
+[cap2] curso.exe | Violão para iniciantes - Curso
+texto:Capítulo 2: Primeiros acordes, 06:30
+botão:Pausar
+botão:Voltar 10 segundos
+botão:Capítulos
+= bota esse título no meio da página | centro
+[inicio] cartaz.exe | Bazar da escola - Cartaz
+texto:Título selecionado, alinhado à esquerda
+botão:Negrito > negrito
+botão:Alinhar à esquerda
+botão:Centralizar > centro
+botão:Alinhar à direita > direita
+botão:Apagar título
+[negrito] cartaz.exe | Bazar da escola - Cartaz
+texto:Título selecionado, em negrito, alinhado à esquerda
+botão:Negrito > inicio
+botão:Alinhar à esquerda
+botão:Centralizar
+botão:Desfazer > inicio
+[direita] cartaz.exe | Bazar da escola - Cartaz
+texto:Título selecionado, alinhado à direita
+botão:Negrito
+botão:Alinhar à esquerda > inicio
+botão:Centralizar > centro
+[centro] cartaz.exe | Bazar da escola - Cartaz
+texto:Título selecionado, centralizado
+botão:Negrito
+botão:Alinhar à esquerda > inicio
+botão:Alinhar à direita > direita
+= quero ver a previsão de Lagoa Funda em vez de Campinas | lagoa
+[inicio] ceu.exe | Campinas - Céu
+texto:Hoje, 28 graus, sol
+botão:Próximos dias > dias
+botão:Trocar cidade > cidade
+[dias] ceu.exe | Campinas, próximos dias - Céu
+item:Sexta, 27 graus
+item:Sábado, 22 graus, chuva
+botão:Voltar > inicio
+[cidade] ceu.exe | Trocar cidade - Céu
+campo:Nome da cidade
+botão:Voltar > inicio
+botão:Buscar ? lagoa funda > resultado
+tecla enter ? lagoa funda > resultado
+[resultado] ceu.exe | Trocar cidade - Céu
+item:Lagoa Funda > lagoa
+item:Lagoa Funda do Norte > norte
+botão:Voltar > cidade
+[norte] ceu.exe | Lagoa Funda do Norte - Céu
+texto:Hoje, 33 graus, sol
+botão:Próximos dias
+botão:Trocar cidade > cidade
+[lagoa] ceu.exe | Lagoa Funda - Céu
+texto:Hoje, 19 graus, garoa
+botão:Próximos dias
+botão:Trocar cidade
+= sou canhoto, arruma os controles do jogo pra mim | canhoto
+[inicio] arena.exe | Menu - Arena de Gelo
+botão:Jogar
+botão:Opções > opcoes
+botão:Sair
+[opcoes] arena.exe | Opções - Arena de Gelo
+botão:Imagem
+botão:Controles > controles
+botão:Voltar > inicio
+[controles] arena.exe | Controles - Arena de Gelo
+opção:Destro:selecionada
+opção:Canhoto > canhoto
+caixa:Inverter câmera:desmarcada > invertida
+botão:Voltar > opcoes
+[invertida] arena.exe | Controles - Arena de Gelo
+opção:Destro:selecionada
+opção:Canhoto
+caixa:Inverter câmera:marcada > controles
+botão:Voltar > opcoes
+[canhoto] arena.exe | Controles - Arena de Gelo
+opção:Destro > controles
+opção:Canhoto:selecionada
+caixa:Inverter câmera:desmarcada
+botão:Voltar
+= faz agora uma cópia de segurança das minhas coisas | copiando
+[inicio] seguranca.exe | Cópia de segurança - Cofre de Arquivos
+texto:Última cópia: há 40 dias
+botão:Fazer cópia agora > copiando
+botão:Restaurar uma cópia > restaurar
+botão:Agendar cópias > agendar
+botão:Apagar cópias antigas
+[restaurar] seguranca.exe | Restaurar - Cofre de Arquivos
+texto:Os arquivos atuais serão trocados pelos da cópia.
+item:Cópia de há 40 dias
+botão:Voltar > inicio
+[agendar] seguranca.exe | Agendar cópias - Cofre de Arquivos
+opção:Todo dia
+opção:Toda semana
+botão:Voltar > inicio
+[copiando] seguranca.exe | Cópia de segurança - Cofre de Arquivos
+texto:Copiando agora, 3%
+botão:Parar
+= que dia é o plantão da Helena? | /(?i)\bter[çc]a/
+[inicio] plantao.exe | Plantões da semana - Hospital
+item:Segunda, Caio
+item:Terça, Helena
+item:Quarta, Bruna
+item:Quinta, Caio
+= quando eu tenho que trocar o filtro de água? | /(?i)(?<!\d)10\s*(\/|de)\s*(0?3|mar[çc]o)/
+[inicio] filtro.exe | Filtro da cozinha - Casa
+texto:Última troca: 10/09
+texto:Próxima troca: 10/03
+texto:Modelo: F20
+= quantos jogadores ainda não responderam a convocação? | /(?i)(?<![\d.,:\/])6(,0+)?(?!\d|[.,:\/]\d)|\b(seis)\b/
+[inicio] convocacao.exe | Convocação para sábado - Time
+texto:Convocados: 20
+texto:Vão: 11
+texto:Não vão: 3
+texto:O resto ainda não respondeu
+= qual dessas cidades tá mais fria agora? | /(?i)pedra branca/
+[inicio] termometro.exe | Agora - Termômetro
+item:Campinas, 24 graus
+item:Pedra Branca, 7 graus
+item:Porto Velho da Serra, 13 graus
+= essa loja troca roupa que comprei na promoção? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|sem troca)/
+[inicio] trocas.exe | Regras de troca - Moda Leve
+texto:Peças sem uso: troca em até 30 dias
+texto:Peças em promoção: sem troca
+texto:Peças com defeito: troca em até 90 dias
+= quem se apresenta logo depois da Bruna no recital? | /(?i)\bleo\b/
+[inicio] recital.exe | Ordem do recital - Escola de música
+item:1. Marina, piano
+item:2. Bruna, flauta
+item:3. Leo, violino
+item:4. Ana, violão
+= a quanto eu posso andar nessa rua? | /(?i)(?<![\d.,:\/])40(,0+)?(?!\d|[.,:\/]\d)|\b(quarenta)\b/
+[inicio] gps.exe | Rua das Acácias - Navegação
+texto:Limite desta rua: 40 km/h
+texto:Sua velocidade: 36 km/h
+texto:Limite na próxima avenida: 60 km/h
+= minha nota ficou acima da média da turma? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|acima|maior (do )?que)/
+[inicio] notas.exe | Prova de geografia - Notas
+texto:Sua nota: 7,8
+texto:Média da turma: 6,9
+texto:Maior nota: 9,5
+= quantas voltas faltam pra corrida acabar? | /(?i)(?<![\d.,:\/])18(,0+)?(?!\d|[.,:\/]\d)|\b(dezoito)\b/
+[inicio] autodromo.exe | Grande Prêmio da Serra - Ao vivo
+texto:Volta 32 de 50
+texto:Líder: carro 7
+texto:Diferença: 4 segundos
+= que vacina o cachorro toma em março? | /(?i)raiva/
+[inicio] patas.exe | Vacinas da Paçoca - Patas
+item:Janeiro, vacina da gripe
+item:Março, vacina da raiva
+item:Junho, vermífugo

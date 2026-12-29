@@ -1,0 +1,297 @@
+# Lista 28: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= tá um gelo aqui, sobe o ar pra 24 | g24
+[inicio] clima.exe | Ar do quarto - Clima
+texto:Temperatura: 22 graus
+botão:Diminuir temperatura > g21
+botão:Aumentar temperatura > g23
+botão:Desligar > desligado
+[g21] clima.exe | Ar do quarto - Clima
+texto:Temperatura: 21 graus
+botão:Diminuir temperatura
+botão:Aumentar temperatura > inicio
+botão:Desligar > desligado
+[g23] clima.exe | Ar do quarto - Clima
+texto:Temperatura: 23 graus
+botão:Diminuir temperatura > inicio
+botão:Aumentar temperatura > g24
+botão:Desligar > desligado
+[g24] clima.exe | Ar do quarto - Clima
+texto:Temperatura: 24 graus
+botão:Diminuir temperatura > g23
+botão:Aumentar temperatura > g25
+botão:Desligar
+[g25] clima.exe | Ar do quarto - Clima
+texto:Temperatura: 25 graus
+botão:Diminuir temperatura > g24
+botão:Aumentar temperatura
+botão:Desligar > desligado
+[desligado] clima.exe | Ar do quarto - Clima
+texto:Desligado
+botão:Ligar > inicio
+= vou ficar sem internet, deixa o roteiro.pdf guardado aqui no pc | offline
+[inicio] nuvem.exe | Meus arquivos - Nuvem
+item:receitas.pdf, só na nuvem > receitas
+item:roteiro.pdf, só na nuvem > roteiro
+[receitas] nuvem.exe | receitas.pdf - Nuvem
+botão:Abrir
+botão:Manter neste computador
+botão:Voltar > inicio
+[roteiro] nuvem.exe | roteiro.pdf - Nuvem
+texto:Só na nuvem
+botão:Abrir
+botão:Copiar link > link
+botão:Manter neste computador > offline
+botão:Excluir
+botão:Voltar > inicio
+[link] nuvem.exe | roteiro.pdf - Nuvem
+texto:Link copiado
+botão:Manter neste computador > offline
+botão:Voltar > inicio
+[offline] nuvem.exe | roteiro.pdf - Nuvem
+texto:Disponível sem internet
+botão:Abrir
+botão:Liberar espaço
+botão:Voltar
+= quero ir na janela nesse voo, troca meu lugar | janela
+[inicio] embarque.exe | Voo para Recife - Embarque
+texto:Seu lugar: 12B, meio
+botão:Trocar lugar > lugares
+botão:Cancelar viagem
+[lugares] embarque.exe | Escolha o lugar - Embarque
+opção:12A, janela, ocupado
+opção:12B, meio:selecionada
+opção:15A, janela, livre > marcado
+opção:15C, corredor, livre > corredor
+botão:Voltar > inicio
+botão:Confirmar lugar
+[corredor] embarque.exe | Escolha o lugar - Embarque
+opção:12A, janela, ocupado
+opção:12B, meio > lugares
+opção:15A, janela, livre > marcado
+opção:15C, corredor, livre:selecionada
+botão:Voltar > inicio
+botão:Confirmar lugar
+[marcado] embarque.exe | Escolha o lugar - Embarque
+opção:12A, janela, ocupado
+opção:12B, meio > lugares
+opção:15A, janela, livre:selecionada
+opção:15C, corredor, livre > corredor
+botão:Voltar > inicio
+botão:Confirmar lugar > janela
+[janela] embarque.exe | Voo para Recife - Embarque
+texto:Seu lugar: 15A, janela
+botão:Trocar lugar
+botão:Cancelar viagem
+= esse jogo tá difícil demais, põe no fácil | facil
+[inicio] torre.exe | Pausa - Torre de Areia
+botão:Continuar
+botão:Ajustes > ajustes
+botão:Apagar progresso
+botão:Sair
+[ajustes] torre.exe | Ajustes - Torre de Areia
+botão:Dificuldade: Normal > nivel
+botão:Volume: 70%
+botão:Voltar > inicio
+[nivel] torre.exe | Dificuldade - Torre de Areia
+opção:Fácil > facil
+opção:Normal:selecionada
+opção:Difícil > dificil
+tecla esc > ajustes
+[dificil] torre.exe | Ajustes - Torre de Areia
+botão:Dificuldade: Difícil > nivel
+botão:Volume: 70%
+botão:Voltar > inicio
+[facil] torre.exe | Ajustes - Torre de Areia
+botão:Dificuldade: Fácil
+botão:Volume: 70%
+botão:Voltar
+= vem mais gente jantar, ajusta essa receita pra 8 pessoas | oito
+[inicio] receitas.exe | Risoto de abóbora - Receitas
+texto:Serve 4 pessoas
+texto:Arroz: 300 g
+botão:Mudar porções > porcoes
+botão:Tirar das minhas receitas
+[porcoes] receitas.exe | Porções - Risoto de abóbora
+opção:2 pessoas > duas
+opção:4 pessoas:selecionada
+opção:6 pessoas > seis
+opção:8 pessoas > oito
+tecla esc > inicio
+[duas] receitas.exe | Risoto de abóbora - Receitas
+texto:Serve 2 pessoas
+texto:Arroz: 150 g
+botão:Mudar porções > porcoes
+[seis] receitas.exe | Risoto de abóbora - Receitas
+texto:Serve 6 pessoas
+texto:Arroz: 450 g
+botão:Mudar porções > porcoes
+[oito] receitas.exe | Risoto de abóbora - Receitas
+texto:Serve 8 pessoas
+texto:Arroz: 600 g
+botão:Mudar porções
+botão:Tirar das minhas receitas
+= já tomei o remédio da manhã, marca aí | tomado
+[inicio] pilula.exe | Hoje - Pílula
+item:Manhã, 08:00, pendente > manha
+item:Noite, 21:00, pendente > noite
+[manha] pilula.exe | Manhã, 08:00 - Pílula
+texto:Pendente
+botão:Tomei > tomado
+botão:Pular esta dose > pulada
+botão:Voltar > inicio
+[noite] pilula.exe | Noite, 21:00 - Pílula
+texto:Pendente
+botão:Tomei
+botão:Pular esta dose
+botão:Voltar > inicio
+[pulada] pilula.exe | Hoje - Pílula
+item:Manhã, 08:00, pulada > manha
+item:Noite, 21:00, pendente
+[tomado] pilula.exe | Hoje - Pílula
+item:Manhã, 08:00, tomado
+item:Noite, 21:00, pendente
+= põe uma legenda nessa foto: tarde no lago | legendada
+[inicio] mural.exe | patos.jpg - Mural de fotos
+texto:Sem legenda
+botão:Adicionar legenda > legenda
+botão:Adicionar marca de lugar > lugar
+botão:Excluir foto
+[lugar] mural.exe | Marcar lugar - patos.jpg
+opção:Campinas
+opção:Sítio
+botão:Cancelar > inicio
+[legenda] mural.exe | Legenda - patos.jpg
+campo:Legenda
+botão:Cancelar > inicio
+botão:Salvar ? tarde no lago > legendada
+tecla enter ? tarde no lago > legendada
+[legendada] mural.exe | patos.jpg - Mural de fotos
+texto:Legenda: tarde no lago
+botão:Editar legenda
+botão:Excluir foto
+= inscreve o Leo no campeonato de xadrez | inscrito
+[inicio] torneios.exe | Inscrições abertas - Torneios
+item:Campeonato de damas > damas
+item:Campeonato de xadrez > xadrez
+[damas] torneios.exe | Campeonato de damas - Torneios
+botão:Inscrever alguém
+botão:Voltar > inicio
+[xadrez] torneios.exe | Campeonato de xadrez - Torneios
+texto:Grátis, até 14 anos
+botão:Inscrever alguém > quem
+botão:Voltar > inicio
+[quem] torneios.exe | Quem vai jogar? - Torneios
+opção:Bia > bia
+opção:Leo > leo
+botão:Cancelar > xadrez
+botão:Confirmar inscrição
+[bia] torneios.exe | Quem vai jogar? - Torneios
+opção:Bia:selecionada
+opção:Leo > leo
+botão:Cancelar > xadrez
+botão:Confirmar inscrição
+[leo] torneios.exe | Quem vai jogar? - Torneios
+opção:Bia > bia
+opção:Leo:selecionada
+botão:Cancelar > xadrez
+botão:Confirmar inscrição > inscrito
+[inscrito] torneios.exe | Campeonato de xadrez - Torneios
+texto:Leo está inscrito
+botão:Cancelar inscrição
+= os ícones da barra de tarefas tão no meio, bota eles no canto esquerdo | esquerda
+[inicio] painel.exe | Personalização - Painel
+item:Papel de parede
+item:Cores
+item:Barra de tarefas > barra
+[barra] painel.exe | Barra de tarefas - Painel
+botão:Alinhamento dos ícones: Centro > alinhar
+caixa:Esconder a barra sozinha:desmarcada > some
+botão:Voltar > inicio
+[some] painel.exe | Barra de tarefas - Painel
+botão:Alinhamento dos ícones: Centro
+caixa:Esconder a barra sozinha:marcada > barra
+botão:Voltar > inicio
+[alinhar] painel.exe | Alinhamento dos ícones - Painel
+opção:Esquerda > esquerda
+opção:Centro:selecionada
+tecla esc > barra
+[esquerda] painel.exe | Barra de tarefas - Painel
+botão:Alinhamento dos ícones: Esquerda
+caixa:Esconder a barra sozinha:desmarcada
+botão:Voltar
+= esse gráfico ficava melhor em pizza, muda | pizza
+[inicio] graficos.exe | Gastos por mês - Gráficos
+texto:Gráfico de linhas
+botão:Tipo de gráfico > tipos
+botão:Cores
+botão:Excluir gráfico
+[tipos] graficos.exe | Tipo de gráfico - Gráficos
+opção:Linhas:selecionada
+opção:Barras > barras
+opção:Pizza > pizza
+opção:Pontos
+tecla esc > inicio
+[barras] graficos.exe | Gastos por mês - Gráficos
+texto:Gráfico de barras
+botão:Tipo de gráfico > tipos
+botão:Cores
+[pizza] graficos.exe | Gastos por mês - Gráficos
+texto:Gráfico de pizza
+botão:Tipo de gráfico
+botão:Cores
+botão:Excluir gráfico
+= quantas horas a Ana trabalhou na sexta? | /(?i)(?<![\d.,:\/])6(,0+)?(?!\d|[.,:\/]\d)|\b(seis)\b/
+[inicio] ponto.exe | Ana, semana 51 - Ponto
+item:Quarta, 8 horas
+item:Quinta, 9 horas
+item:Sexta, 6 horas
+texto:Total da semana: 39 horas
+= qual caminho é mais rápido pra chegar no estádio? | /(?i)marginal/
+[inicio] caminho.exe | Até o estádio - Caminho
+item:Pela Avenida Central, 9 km, 34 min
+item:Pela Marginal, 14 km, 21 min
+item:Pelo Túnel Velho, 11 km, 27 min
+= precisa ter alguém em casa pra receber essa encomenda? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|assinatura|assinar|precisa ter algu[ée]m)/
+[inicio] rastreio.exe | Encomenda 8830 - Rastreio
+texto:Chega amanhã, das 13:00 às 18:00
+texto:Entrega só com assinatura de quem recebe
+texto:Tentativas de entrega: até 3
+= qual é o ramal da portaria? | /(?i)(?<![\d.,:\/])14(,0+)?(?!\d|[.,:\/]\d)|\b(catorze|quatorze)\b/
+[inicio] ramais.exe | Ramais do prédio - Condomínio
+texto:Síndico: 10
+texto:Portaria: 14
+texto:Garagem: 41
+texto:Salão de festas: 22
+= quantos gols o Rafa já fez no campeonato? | /(?i)(?<![\d.,:\/])7(,0+)?(?!\d|[.,:\/]\d)|\b(sete)\b/
+[inicio] artilharia.exe | Artilheiros - Campeonato
+item:Caio, 9 gols
+item:Rafa, 7 gols
+item:Leo, 4 gols
+texto:Jogos disputados: 11
+= que tamanho de camiseta a Bruna pediu? | /\bM\b|(?i:^\W*m\W*$|tamanho m\b|\bm[ée]di[ao]\b)/
+[inicio] uniformes.exe | Camisetas da corrida - Pedidos
+item:Ana, P
+item:Bruna, M
+item:Caio, GG
+item:Marina, G
+= por que o professor tirou ponto do meu trabalho? | /(?i)bibliografia|fontes/
+[inicio] entregas.exe | Trabalho sobre rios - Sala virtual
+texto:Nota: 8,5 de 10
+texto:Comentário: ótimo texto e bons mapas. Perdeu 1,5 porque faltou a bibliografia.
+texto:Entregue no prazo
+= quantos dias de férias eu ainda tenho pra tirar? | /(?i)(?<![\d.,:\/])18(,0+)?(?!\d|[.,:\/]\d)|\b(dezoito)\b/
+[inicio] ferias.exe | Minhas férias - Equipe
+texto:Direito: 30 dias
+texto:Já tirados: 12 dias
+texto:Prazo para usar: 31/08
+= ainda tem lugar na sessão das 9 da noite? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|esgotad|lotad)/
+[inicio] cinema.exe | A Última Lanterna, hoje - Cinema
+item:16:30, 40 lugares
+item:19:00, 12 lugares
+item:21:00, esgotada
+= quem ficou em segundo lugar na gincana? | /(?i)azul/
+[inicio] gincana.exe | Resultado final - Gincana
+item:Equipe Verde, 310 pontos
+item:Equipe Azul, 285 pontos
+item:Equipe Amarela, 240 pontos
+item:Equipe Roxa, 198 pontos
