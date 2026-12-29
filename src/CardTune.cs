@@ -24,7 +24,7 @@ namespace BoxBox
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Full(out ulong v); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Begin(ulong v, out IntPtr system); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int End();
         delegate int Out(IntPtr me, out IntPtr o); delegate int With(IntPtr me, IntPtr gpu, out IntPtr o); delegate int Can(IntPtr me, IntPtr gpu, out byte yes); delegate int Ask(IntPtr me, [MarshalAs(UnmanagedType.LPWStr)] string id, out IntPtr o); delegate int Number(IntPtr me, out int v); delegate int Put(IntPtr me, int v); delegate int Range(IntPtr me, out Span s); delegate int Ranges(IntPtr me, out Span speed, out Span temp); delegate uint Many(IntPtr me); delegate int One(IntPtr me, uint i, out IntPtr o); delegate int Give(IntPtr me, IntPtr o); delegate int Judge(IntPtr me, IntPtr o, out int bad); delegate int Leave(IntPtr me);
         [StructLayout(LayoutKind.Sequential)] struct Span { public int Min, Max, Step; }
-        IntPtr library, system, tuning, gpu, clock, power, fan; End end; bool looked; readonly List<IntPtr> held = new List<IntPtr>();
+        IntPtr library, system, tuning, gpu, clock, power, fan, memory, steps, memorySteps; End end; bool looked; readonly List<IntPtr> held = new List<IntPtr>();
         static T At<T>(IntPtr o, int slot) where T : class { return (T)(object)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(o), slot * IntPtr.Size), typeof(T)); }
         static bool Good(int r) { return r >= 0 && r <= 2; } // done, already on, already initialized
         IntPtr Keep(IntPtr p) { if (p != IntPtr.Zero) held.Add(p); return p; }
@@ -32,13 +32,28 @@ namespace BoxBox
         {
             if (looked) return; looked = true; library = Cards.Load("amdadlx64.dll"); if (library == IntPtr.Zero) return; Full full = Cards.Call<Full>(library, "ADLXQueryFullVersion"); Begin begin = Cards.Call<Begin>(library, "ADLXInitialize"); end = Cards.Call<End>(library, "ADLXTerminate"); ulong v; if (full == null || begin == null || end == null || !Good(full(out v)) || !Good(begin(v, out system)) || system == IntPtr.Zero) { system = IntPtr.Zero; return; }
             IntPtr list; if (!Good(At<Out>(system, 1)(system, out list)) || Keep(list) == IntPtr.Zero || !Good(At<Out>(system, 8)(system, out tuning)) || Keep(tuning) == IntPtr.Zero) { tuning = IntPtr.Zero; return; } uint n = At<Many>(list, 3)(list); for (uint i = 0; i < Math.Min(n, 8); i++) { IntPtr g; if (!Good(At<One>(list, 11)(list, i, out g)) || Keep(g) == IntPtr.Zero) continue; int kind; if (gpu == IntPtr.Zero || Good(At<Number>(g, 5)(g, out kind)) && kind == 2) gpu = g; } if (gpu == IntPtr.Zero) return;
-            clock = Part(8, 14, "IADLXManualGraphicsTuning2"); power = Part(11, 17, "IADLXManualPowerTuning"); fan = Part(10, 16, "IADLXManualFanTuning");
+            clock = Part(8, 14, "IADLXManualGraphicsTuning2"); power = Part(11, 17, "IADLXManualPowerTuning"); fan = Part(10, 16, "IADLXManualFanTuning"); memory = Part(9, 15, "IADLXManualVRAMTuning2");
+            if (clock == IntPtr.Zero) steps = Part(8, 14, "IADLXManualGraphicsTuning1"); if (memory == IntPtr.Zero) memorySteps = Part(9, 15, "IADLXManualVRAMTuning1");
         }
-        IntPtr Part(int can, int get, string id) { byte yes; IntPtr any, o; if (!Good(At<Can>(tuning, can)(tuning, gpu, out yes)) || yes == 0 || !Good(At<With>(tuning, get)(tuning, gpu, out any)) || Keep(any) == IntPtr.Zero) return IntPtr.Zero; return Good(At<Ask>(any, 2)(any, id, out o)) ? Keep(o) : IntPtr.Zero; } // a card older than the RX 6000 has another kind of clock tuning, and this one answers nothing
-        IntPtr Where(string id, out int range) { range = id == "clock" ? 6 : id == "volts" ? 9 : 3; return id == "power" ? power : id == "clock" || id == "volts" ? clock : IntPtr.Zero; }
-        public List<Dial_> Dials() { Open(); if (gpu == IntPtr.Zero) return null; List<Dial_> l = new List<Dial_>(); foreach (string id in new string[] { "power", "clock", "volts" }) { int r; IntPtr o = Where(id, out r); Span s; int? now; if (o == IntPtr.Zero || !Good(At<Range>(o, r)(o, out s)) || s.Max <= s.Min || (now = Get(id)) == null) continue; l.Add(new Dial_ { Id = id, Min = s.Min, Max = s.Max, Step = Math.Max(1, s.Step), Now = now.Value, Unit = id == "power" ? "%" : id == "clock" ? " MHz" : " mV" }); } return l.Count == 0 && !Fans ? null : l; }
-        public int? Get(string id) { int r, v; IntPtr o = Where(id, out r); return o != IntPtr.Zero && Good(At<Number>(o, r + 1)(o, out v)) ? v : (int?)null; }
-        public int Set(string id, int value) { int r; IntPtr o = Where(id, out r); if (o == IntPtr.Zero) return -1; int e = At<Put>(o, r + 2)(o, value); return Good(e) ? 0 : e; }
+        IntPtr Part(int can, int get, string id) { byte yes; IntPtr any, o; if (!Good(At<Can>(tuning, can)(tuning, gpu, out yes)) || yes == 0 || !Good(At<With>(tuning, get)(tuning, gpu, out any)) || Keep(any) == IntPtr.Zero) return IntPtr.Zero; return Good(At<Ask>(any, 2)(any, id, out o)) ? Keep(o) : IntPtr.Zero; }
+        IntPtr Where(string id, out int range) { range = id == "clock" ? 6 : id == "volts" ? 9 : id == "memory" ? 7 : 3; return id == "power" ? power : id == "memory" ? memory : id == "clock" || id == "volts" ? clock : IntPtr.Zero; }
+        /// A card older than the RX 6000 keeps a list of clocks, each with its voltage. Only the last one, the top, is offered here: the others stay as the card has them. ranges: where its functions start in the table; the memory has four others before them.
+        IntPtr Stairs(string id, out int ranges) { ranges = id == "memory" ? 7 : 3; return id == "memory" ? memorySteps : id == "clock" || id == "volts" ? steps : IntPtr.Zero; }
+        List<int[]> Climb(IntPtr o, int ranges)
+        {
+            IntPtr l; if (!Good(At<Out>(o, ranges + 1)(o, out l)) || l == IntPtr.Zero) return null; try { uint n = At<Many>(l, 3)(l); if (n == 0 || n > 16) return null; List<int[]> r = new List<int[]>(); for (uint i = 0; i < n; i++) { IntPtr p; if (!Good(At<One>(l, 11)(l, i, out p)) || p == IntPtr.Zero) return null; int mhz, mv; bool ok = Good(At<Number>(p, 3)(p, out mhz)) & Good(At<Number>(p, 5)(p, out mv)); At<Leave>(p, 1)(p); if (!ok) return null; r.Add(new int[] { mhz, mv }); } return r; } finally { At<Leave>(l, 1)(l); }
+        }
+        /// The top step with its limits. It never goes below the step before it, which the driver would refuse. null when there is nothing to choose.
+        internal static Dial_ Top(string id, List<int[]> now, int min, int max, int step) { if (now == null || now.Count == 0) return null; int k = id == "volts" ? 1 : 0, at = now[now.Count - 1][k]; if (now.Count > 1) min = Math.Max(min, now[now.Count - 2][k]); if (at <= 0 || max <= min || at < min || at > max) return null; return new Dial_ { Id = id, Min = min, Max = max, Step = Math.Max(1, step), Now = at, Unit = id == "volts" ? " mV" : " MHz" }; }
+        Dial_ Step_(string id) { int r; IntPtr o = Stairs(id, out r); Span mhz, mv; if (o == IntPtr.Zero || !Good(At<Ranges>(o, r)(o, out mhz, out mv))) return null; Span s = id == "volts" ? mv : mhz; return Top(id, Climb(o, r), s.Min, s.Max, s.Step); }
+        int Climb(string id, int value)
+        {
+            int r; IntPtr o = Stairs(id, out r), l; if (o == IntPtr.Zero) return -1; List<int[]> now = Climb(o, r); if (now == null || !Good(At<Out>(o, r + 2)(o, out l)) || l == IntPtr.Zero) return -1; now[now.Count - 1][id == "volts" ? 1 : 0] = value;
+            try { if (At<Many>(l, 3)(l) != now.Count) return -2; for (int i = 0; i < now.Count; i++) { IntPtr p; if (!Good(At<One>(l, 11)(l, (uint)i, out p)) || p == IntPtr.Zero) return -3; int a = At<Put>(p, 4)(p, now[i][0]), b = At<Put>(p, 6)(p, now[i][1]); At<Leave>(p, 1)(p); if (!Good(a) || !Good(b)) return -4; } int bad, e = At<Judge>(o, r + 3)(o, l, out bad); if (!Good(e)) return e; e = At<Give>(o, r + 4)(o, l); return Good(e) ? 0 : e; } finally { At<Leave>(l, 1)(l); }
+        }
+        public List<Dial_> Dials() { Open(); if (gpu == IntPtr.Zero) return null; List<Dial_> l = new List<Dial_>(); foreach (string id in new string[] { "power", "clock", "volts", "memory" }) { int r; IntPtr o = Where(id, out r); if (o == IntPtr.Zero) { Dial_ old = Step_(id); if (old != null) l.Add(old); continue; } Span s; int? now; if (!Good(At<Range>(o, r)(o, out s)) || s.Max <= s.Min || (now = Get(id)) == null) continue; l.Add(new Dial_ { Id = id, Min = s.Min, Max = s.Max, Step = Math.Max(1, s.Step), Now = now.Value, Unit = id == "power" ? "%" : id == "volts" ? " mV" : " MHz" }); } return l.Count == 0 && !Fans ? null : l; }
+        public int? Get(string id) { int r, v; IntPtr o = Where(id, out r); if (o == IntPtr.Zero) { o = Stairs(id, out r); List<int[]> now = o == IntPtr.Zero ? null : Climb(o, r); return now == null ? (int?)null : now[now.Count - 1][id == "volts" ? 1 : 0]; } return Good(At<Number>(o, r + 1)(o, out v)) ? v : (int?)null; }
+        public int Set(string id, int value) { int r; IntPtr o = Where(id, out r); if (o == IntPtr.Zero) return Climb(id, value); int e = At<Put>(o, r + 2)(o, value); return Good(e) ? 0 : e; }
         public bool Waiver { get { return false; } } public void Accept() { } public bool Fans { get { return fan != IntPtr.Zero; } }
         public string FanNow()
         {
@@ -53,7 +68,7 @@ namespace BoxBox
         }
         /// The curve of the person seen through the points and the limits of this card.
         List<int[]> Shape(FanLine line) { Span speed, temp; IntPtr l; if (fan == IntPtr.Zero || !Good(At<Ranges>(fan, 3)(fan, out speed, out temp)) || !Good(At<Out>(fan, 5)(fan, out l)) || l == IntPtr.Zero) return null; int n = (int)Math.Min(16, At<Many>(l, 3)(l)); At<Leave>(l, 1)(l); return CardKeeper.Spread(line, n, temp.Min, temp.Max, speed.Min, speed.Max); }
-        public void Dispose() { for (int i = held.Count - 1; i >= 0; i--) At<Leave>(held[i], 1)(held[i]); held.Clear(); if (system != IntPtr.Zero && end != null) end(); Cards.Free(library); library = system = tuning = gpu = clock = power = fan = IntPtr.Zero; looked = false; }
+        public void Dispose() { for (int i = held.Count - 1; i >= 0; i--) At<Leave>(held[i], 1)(held[i]); held.Clear(); if (system != IntPtr.Zero && end != null) end(); Cards.Free(library); library = system = tuning = gpu = clock = power = fan = memory = steps = memorySteps = IntPtr.Zero; looked = false; }
     }
 
     /// Arc and the chips inside Intel's processors, through the graphics control library (IGCL).
@@ -140,8 +155,10 @@ namespace BoxBox
     sealed partial class Ui
     {
         List<Dial_> cardDials; bool cardAsked, cardFans, cardWaiver, cardWired; string cardSeen; Action cardShow = delegate { };
-        static string DialName(string id) { return id == "power" ? Lang.T("Limite de energia") : id == "clock" ? Lang.T("Clock máximo") : id == "volts" ? Lang.T("Voltagem") : id == "offset" ? Lang.T("Clock a mais ou a menos") : Lang.T("Limite de temperatura"); }
-        static string DialSays(string id) { return id == "power" ? Lang.T("Menos watts, menos calor e um pouco menos de FPS.") : id == "volts" ? Lang.T("Mais baixa esquenta menos, até o ponto em que a placa falha.") : id == "temp" ? Lang.T("Acima disso a placa baixa o clock sozinha.") : Lang.T("Mais clock sem voltagem para ele é o que faz a placa falhar."); }
+        internal static string DialName(string id) { return id == "power" ? Lang.T("Limite de energia") : id == "clock" ? Lang.T("Clock máximo") : id == "volts" ? Lang.T("Voltagem") : id == "memory" ? Lang.T("Memória da placa") : id == "offset" ? Lang.T("Clock a mais ou a menos") : Lang.T("Limite de temperatura"); }
+        static string DialSays(string id) { return id == "power" ? Lang.T("Menos watts, menos calor e um pouco menos de FPS.") : id == "volts" ? Lang.T("Mais baixa esquenta menos, até o ponto em que a placa falha.") : id == "temp" ? Lang.T("Acima disso a placa baixa o clock sozinha.") : id == "memory" ? Lang.T("Sobe o clock da memória. Riscos ou cores erradas no jogo querem dizer que passou do ponto.") : Lang.T("Mais clock sem voltagem para ele é o que faz a placa falhar."); }
+        /// The newest cards of AMD count from what the chip decides by itself, so the same choice is a difference and not a value.
+        static string DialName(Dial_ d) { return d.Min < 0 && d.Id == "clock" ? DialName("offset") : d.Min < 0 && d.Id == "volts" ? Lang.T("Voltagem a mais ou a menos") : DialName(d.Id); }
         /// Only with a card of AMD or of Intel and none of NVIDIA. The driver is asked once.
         void CardSee(Stats s)
         {
@@ -152,7 +169,7 @@ namespace BoxBox
         {
             cardWired = true; board = Get<StackPanel>("CurveArea"); rows = new List<Action>(); List<Action> mine = rows; first = true; after = delegate(bool all) { Changed(false); cardSeen = null; CardSee(last); }; List<UIElement> l = new List<UIElement>(); Func<bool> open = delegate { return !cardWaiver || config.CardAccepted; };
             if (cardWaiver) l.Add(Switch(Lang.T("Aceito o aviso da Intel"), Lang.T("A Intel exige: mudar clock, energia e temperatura pode deixar o computador instável e afetar a garantia."), delegate { return config.CardAccepted; }, delegate(bool v) { config.CardAccepted = v; if (!v) config.CardSet.Clear(); }));
-            foreach (Dial_ x in cardDials) { Dial_ d = x; FrameworkElement line = Line(DialName(d.Id), DialSays(d.Id), Slide(d.Min, d.Max, d.Step, d.Unit, delegate { int v; return config.CardSet.TryGetValue(d.Id, out v) ? v : d.Now; }, delegate(int v) { if (v == d.Now) config.CardSet.Remove(d.Id); else config.CardSet[d.Id] = v; })); mine.Add(delegate { line.IsEnabled = open(); line.Opacity = open() ? 1 : .5; }); l.Add(line); }
+            foreach (Dial_ x in cardDials) { Dial_ d = x; FrameworkElement line = Line(DialName(d), DialSays(d.Id), Slide(d.Min, d.Max, d.Step, d.Unit, delegate { int v; return config.CardSet.TryGetValue(d.Id, out v) ? v : d.Now; }, delegate(int v) { if (v == d.Now) config.CardSet.Remove(d.Id); else config.CardSet[d.Id] = v; })); mine.Add(delegate { line.IsEnabled = open(); line.Opacity = open() ? 1 : .5; }); l.Add(line); }
             TextBlock note = Small(Lang.T("Só nos jogos, pela biblioteca oficial do driver. Nesta marca não há teste automático: mude pouco de cada vez. Se o computador cair com isto ligado, volto ao original e não uso mais.")); note.Margin = new Thickness(0, 11, 0, 11); l.Add(note); Box(Lang.T("Ajuste da placa"), l.ToArray()); cardShow = delegate { bool was = loading; loading = true; try { foreach (Action a in mine) a(); } finally { loading = was; } };
         }
     }

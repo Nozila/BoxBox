@@ -83,7 +83,8 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Suas teclas.** Escolha uma tecla e o que ela pede, como "abre o Discord, volume em 20".
 - **Sua mesa.** Mouse, teclado e microfone em uma aba: botões, macros, sensibilidade e perfis por programa em mouses Logitech, a luz do teclado e os controles do Blue Yeti X.
 - **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
-- **Driver com motivo.** Lê as notas da NVIDIA, cruza com os seus jogos e quedas, e diz se vale trocar. Quem instala é você.
+- **Driver com motivo.** Lê as notas da NVIDIA, cruza com os seus jogos e quedas, e diz se vale trocar. Quem instala é você. Do fabricante do computador, abre a página oficial e compara a lista de drivers e BIOS que você copiar de lá.
+- **Ajuste da placa com prova.** Põe lado a lado as partidas no original e com o ajuste: FPS, calor, energia e clock. Só conclui com 3 de cada lado.
 - **Teste do processador.** Um minuto de carga máxima, sem jogo aberto, para ver quanto clock a refrigeração aguenta.
 - **Menu rápido.** Com o botão direito no ícone perto do relógio, você troca energia, ventoinhas e overlay. Cada opção diz em uma linha o que faz.
 - **No jogo.** Foto, gravação e os últimos momentos por atalho, com o gravador do Windows ou o do Box Box, e a tecla Windows travada enquanto você joga.
