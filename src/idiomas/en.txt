@@ -5621,3 +5621,10 @@ O Windows não me deixou guardar a cópia do que estava no mouse, então nada fo
 Não reconheci a memória deste mouse, então nada foi gravado.	I did not recognize the memory of this mouse, so nothing was saved.
 O mouse não guardou a macro. Devolvi o que ele tinha.	The mouse did not keep the macro. I gave back what it had.
 O mouse não guardou as escolhas. Devolvi o que ele tinha.	The mouse did not keep the choices. I gave back what it had.
+Recortando o desenho…	Cutting out the drawing…
+Esse desenho ocupa a folha inteira, então não sobrou fundo branco para tirar.	That drawing fills the whole sheet, so there is no white background left to remove.
+Desenho	Drawing
+ sem fundo	 without background
+Pronto, tirei o fundo branco do último desenho. A imagem está em Imagens, Box Box. No Paint ele continua como estava.	Done, I removed the white background from the last drawing. The picture is in Pictures, Box Box. In Paint it stays as it was.
+Não consegui guardar a imagem.	I could not save the picture.
+O desenho guardado não abriu.	The saved drawing did not open.
