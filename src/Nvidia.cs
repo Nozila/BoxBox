@@ -14,8 +14,8 @@ namespace BoxBox
     /// the chip and the version of Windows, nothing else. Box Box never downloads or installs a driver by itself.
     public sealed class DriverNews
     {
-        public string Version, Date, Size, Page, Problem;
-        const string Service = "https://gfwsl.geforce.com/services_toolkit/services/com/nvidia/services/AjaxDriverService.php?func=DriverManualLookup&osID=135&languageCode=1046&beta=0&isWHQL=1&dltype=-1&dch=1&upCRD=0&qnf=0&sort1=0&numberOfResults=1&pfid=";
+        public string Version, Date, Size, Page, Problem; public List<DriverRelease> All = new List<DriverRelease>(); // the last ones, the newest first
+        const string Service = "https://gfwsl.geforce.com/services_toolkit/services/com/nvidia/services/AjaxDriverService.php?func=DriverManualLookup&osID=135&languageCode=1046&beta=0&isWHQL=1&dltype=-1&dch=1&upCRD=0&qnf=0&sort1=0&numberOfResults=10&pfid=";
         /// The codes NVIDIA's own site uses. Every chip of a family gets the same package, so one code per family is enough.
         internal static int Code(string chip) { bool laptop = chip.Contains("Laptop"); Match m = Regex.Match(chip, @"RTX (\d)0\d0"); if (!m.Success) return 0; int family = m.Groups[1].Value[0] - '0'; return family == 4 ? laptop ? 1008 : 1023 : family == 5 && laptop ? 1079 : 0; }
         /// Any other chip is looked up in the list of products of NVIDIA itself, by name.
@@ -36,7 +36,16 @@ namespace BoxBox
                 if (d != null) { n.Version = d["Version"] as string; n.Date = d["ReleaseDateTime"] as string; n.Size = d["DownloadURLFileSize"] as string; n.Page = d["DetailsURL"] as string; } Uri u; if (n.Page != null && !(Uri.TryCreate(n.Page, UriKind.Absolute, out u) && u.Scheme == "https" && u.Host == "www.nvidia.com")) n.Page = null; double v; if (n.Version == null || !double.TryParse(n.Version, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) n.Version = null;
             }
             catch (ArgumentException) { } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (KeyNotFoundException) { }
-            if (n.Version == null) n.Problem = Lang.T("A NVIDIA respondeu de um jeito que não entendi."); return n;
+            if (n.Version != null) n.Every(json); if (n.Version == null) n.Problem = Lang.T("A NVIDIA respondeu de um jeito que não entendi."); return n;
+        }
+        /// Every version of the answer with its notes. One that cannot be read is left out, and the others stay.
+        void Every(string json)
+        {
+            object ids; Dictionary<string, object> all = new JavaScriptSerializer { MaxJsonLength = 20000000 }.Deserialize<Dictionary<string, object>>(json); if (!all.TryGetValue("IDS", out ids)) return; foreach (object o in (System.Collections.IEnumerable)ids)
+            {
+                Dictionary<string, object> x = o as Dictionary<string, object>, d; object v; if (x == null || !x.TryGetValue("downloadInfo", out v) || (d = v as Dictionary<string, object>) == null) continue; Func<string, string> get = delegate(string k) { object w; return d.TryGetValue(k, out w) ? w as string : null; }; DriverRelease r = new DriverRelease { Version = get("Version"), Date = get("ReleaseDateTime"), Size = get("DownloadURLFileSize") }; if (r.Version == null || !Regex.IsMatch(r.Version, @"^\d{3}\.\d{2}$") || All.Exists(delegate(DriverRelease y) { return y.Version == r.Version; })) continue; r.Read(get("ReleaseNotes")); All.Add(r);
+            }
+            All.Sort(delegate(DriverRelease a, DriverRelease b) { return string.CompareOrdinal(b.Version, a.Version); });
         }
         public static bool Newer(string there, string here) { double a, b; return double.TryParse(there, NumberStyles.Float, CultureInfo.InvariantCulture, out a) && double.TryParse(here, NumberStyles.Float, CultureInfo.InvariantCulture, out b) && a > b + .001; }
         public static string Chip() { try { using (Microsoft.Win32.RegistryKey c = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}")) if (c != null) foreach (string n in c.GetSubKeyNames()) if (n.Length == 4) using (Microsoft.Win32.RegistryKey k = c.OpenSubKey(n)) { string d = k == null ? null : k.GetValue("DriverDesc") as string; if (d != null && d.StartsWith("NVIDIA")) return d; } } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } return null; }

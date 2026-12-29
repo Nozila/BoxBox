@@ -5046,3 +5046,27 @@ Espaço dos shaders	Shader cache size
 Quanto do disco o driver usa para não montar tudo de novo.	How much disk the driver uses to avoid building everything again.
 Outro número	Another number
 De 20 a 1000. Enter confirma.	From 20 to 1000. Enter confirms.
+ Veja em Computador, Desempenho.	 See it in Computer, Performance.
+Não troque por causa das quedas	Don't switch because of the failures
+A placa já caiu com 	The card has already failed with 
+ versões do driver, então mais uma troca dificilmente resolve.	 versions of the driver, so one more change will hardly solve it.
+ Só há motivo se você tem o problema corrigido em 	 There is a reason only if you have the problem fixed in 
+Vale trocar	Worth switching
+Corrige um problema em 	It fixes a problem in 
+. Se você nunca viu o problema, não há pressa.	. If you never saw the problem, there is no hurry.
+A placa caiu nos últimos dias. As notas não falam do seu caso, então é um teste, não uma promessa.	The card failed in the last few days. The notes do not mention your case, so it is a test, not a promise.
+Vale trocar antes de jogar	Worth switching before you play
+A NVIDIA preparou esta versão para 	NVIDIA prepared this version for 
+Vale atualizar quando der	Worth updating when you can
+O seu está instalado há 	Yours has been installed for 
+ meses. Correções de segurança só chegam em driver novo.	 months. Security fixes only come in a new driver.
+Pode ficar com o seu	You can keep yours
+Não consegui ler as notas, e nada aqui pede a troca.	I could not read the notes, and nothing here calls for the change.
+Nada para os seus jogos. Há correção para notebooks: troque só se for o seu problema.	Nothing for your games. There is a fix for laptops: switch only if it is your problem.
+As notas não citam nenhum jogo seu.	The notes do not mention any game of yours.
+Fechar as notas	Close the notes
+Ver o que mudou em 	See what changed in 
+ versões	 versions
+Ver o que mudou	See what changed
+Notas da NVIDIA, como ela escreveu, em inglês.	NVIDIA's notes, as it wrote them.
+Preparado para: 	Prepared for: 

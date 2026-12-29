@@ -83,9 +83,9 @@ namespace BoxBox
         DriverNews news; bool asking;
         void DriverText()
         {
-            DateTime since; string mine = example ? "621.47" : Changes.Driver(out since); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null && !noNvidia); Elsewhere(); if (mine == null) return; Say("DriverTitle", Lang.T("Driver da NVIDIA ") + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
-            Say("DriverText", asking ? Lang.T("Perguntando para a NVIDIA.") : news == null ? Lang.T("Procuro no site da NVIDIA só quando você pede, sem mandar nada seu.") : news.Problem != null ? news.Problem : newer ? Lang.T("Saiu o ") + news.Version + (news.Date == null ? "" : Lang.T(", de ") + news.Date) + (news.Size == null ? "" : ", " + news.Size) + ". " + (falls > 0 ? Lang.T("Vale testar, já que a placa caiu nos últimos dias.") : Lang.T("Se está tudo bem, não precisa ter pressa.")) : Lang.T("É o mais novo para esta placa.") + (falls > 0 ? Lang.T(" Mesmo assim a placa caiu nos últimos dias, então a causa pode ser outra.") : ""));
-            Button b = Get<Button>("DriverGo"); b.IsEnabled = !asking; b.Content = newer && news.Page != null ? Lang.T("Abrir na NVIDIA") : Lang.T("Procurar atualização");
+            DateTime since = DateTime.MinValue; string mine = example ? "621.47" : Changes.Driver(out since); if (example && news == null) news = SampleNews(); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null && !noNvidia); Elsewhere(); if (mine == null) return; Say("DriverTitle", Lang.T("Driver da NVIDIA ") + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
+            Say("DriverText", asking ? Lang.T("Perguntando para a NVIDIA.") : news == null ? Lang.T("Procuro no site da NVIDIA só quando você pede, sem mandar nada seu.") : news.Problem != null ? news.Problem : newer ? Lang.T("Saiu o ") + news.Version + (news.Date == null ? "" : Lang.T(", de ") + news.Date) + (news.Size == null ? "" : ", " + news.Size) + "." : Lang.T("É o mais novo para esta placa.") + (falls > 0 ? Lang.T(" Mesmo assim a placa caiu nos últimos dias, então a causa pode ser outra.") : ""));
+            DriverCase_(newer && !asking ? Case_(mine, since) : null); Button b = Get<Button>("DriverGo"); b.IsEnabled = !asking; b.Content = newer && news.Page != null ? Lang.T("Abrir na NVIDIA") : Lang.T("Procurar atualização");
         }
         void DriverClick()
         {
