@@ -4829,3 +4829,12 @@ Reler a frase inteira	Hear the whole sentence again
 Pronto. Quando você termina de falar, a frase é ouvida de novo por inteiro, com os nomes dos seus programas.	Ready. When you finish speaking, the whole sentence is heard again, with the names of your programs.
 Conserta palavras curtas e nomes de programas. Funciona sem internet e usa uns 700 MB de memória só enquanto você fala.	Fixes short words and program names. It works offline and uses about 700 MB of memory only while you speak.
 Clique e fale	Click and talk
+clicar, escrever e navegar	clicking, typing and browsing
+tarefas longas, em que o tempo acaba	long tasks, where time runs out
+conversar e fazer pedidos curtos	talking and short requests
+saber se terminou: às vezes diz que fez sem ter feito	knowing if it finished: it sometimes says it is done when it is not
+Ainda não testado usando o computador.	Not tested using the computer yet.
+ Não entende imagens, então não enxerga programas que só mostram desenho.	 It does not understand images, so it cannot see programs that only show a drawing.
+Usando o computador, terminou 	Using the computer, it finished 
+ pedidos no nosso teste. Bom em 	 requests in our test. Good at 
+. Nem tão bom em 	. Not as good at 

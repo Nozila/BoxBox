@@ -41,6 +41,19 @@ namespace BoxBox
             Make("gemma4-12b", "Gemma 4 12B", "Google", Lang.T("Para placas de 10 GB ou mais. Entende imagens."), "google/gemma-4-12B-it-qat-q4_0-gguf", "29d097773436b69ff9feafd636ab4cf873786537", "gemma-4-12b-it-qat-q4_0.gguf", 6975879296L, "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b", "mmproj-gemma-4-12b-it-qat-q4_0.gguf", 175115616L, "cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7"),
             Make("gpt-oss-20b", "gpt-oss 20B", "OpenAI", Lang.T("O modelo aberto da OpenAI. Para placas de 16 GB."), "ggml-org/gpt-oss-20b-GGUF", "41e8a94d15d62070b36cf4553a0250717ecf46b8", "gpt-oss-20b-MXFP4.gguf", 12109566624L, "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901", null, 0, null)
         };
+        /// What each one is for, from requests nobody had seen, done by the agent on a real screen: how many it finished, of how many, and what was seen in the ones it did not. Only what was measured is here; the others say that they were not.
+        sealed class Trial { public int Done, Of; public string Good, Bad; }
+        static readonly Dictionary<string, Trial> Trials = new Dictionary<string, Trial> {
+            { "fara-4b", new Trial { Done = 13, Of = 20, Good = Lang.T("clicar, escrever e navegar"), Bad = Lang.T("tarefas longas, em que o tempo acaba") } },
+            { "qwen3.5-4b", new Trial { Done = 9, Of = 20, Good = Lang.T("conversar e fazer pedidos curtos"), Bad = Lang.T("saber se terminou: às vezes diz que fez sem ter feito") } } };
+        [ScriptIgnore] public string Worth
+        {
+            get
+            {
+                Trial t; if (!Trials.TryGetValue(Id ?? "", out t)) return Lang.T("Ainda não testado usando o computador.") + (Sees ? "" : Lang.T(" Não entende imagens, então não enxerga programas que só mostram desenho."));
+                return Lang.T("Usando o computador, terminou ") + t.Done + Lang.T(" de ") + t.Of + Lang.T(" pedidos no nosso teste. Bom em ") + t.Good + Lang.T(". Nem tão bom em ") + t.Bad + ".";
+            }
+        }
         /// A small model that guesses the next words for the big one, which only checks them: the same answers, sooner. Optional, and apart from the rest: without it nothing changes.
         static readonly Slab Qwen_ = new Slab { Name = "mtp-Qwen3.5-4B-Q4_0.gguf", Bytes = 436417984L, Print = "ed8be990c89a87df4bfa09201707802fb0a59308ce10cda664a820ee352e71df" };
         [ScriptIgnore] public Slab Boost { get { return Id == "qwen3.5-4b" && Rev == "8d43d974efc48399cb58957ad49c8b26bf5a109c" ? Qwen_ : null; } }
