@@ -60,8 +60,8 @@ jobs:
             $run = foreach ($t in $all[$i..([Math]::Min($i + 4, $all.Count - 1))]) { $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"telas\$($t -replace ':', '-').png",$t,'0' -PassThru; $null = $p.Handle; $p }
             foreach ($p in $run) { if (-not $p.WaitForExit(90000)) { $p.Kill() } }
           }
-          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','telas\games-rolado.png','games','260' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }
-          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','telas\drivers.png','memory:xray','900' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','telas\games-rolado.png','games:s260','2' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','telas\drivers.png','memory:xray:s900','2' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }
           New-Item telas\readme, telas\readme\en -ItemType Directory | Out-Null; $names = @{ jogo = 'now:gta:pro:x2'; conversa = 'talk:clip:pro:x2'; tarefas = 'tasks:pro:x2'; benchmark = 'bench:pro:x2'; conselhos = 'advice:pro:x2'; avisos = 'alerts:pro:x2'; dia = 'day:pro:x2'; voz = 'settings:assist:mouth:bill:pro:x2:s1050'; claro = 'now:gta:pro:light:x2'; uso = 'settings:assist:mouth:bill:pro:x2:s664'; desempenho = 'machine:pro:x2'; controles = 'controls:pro:x2' }
           foreach ($to in '', 'en\') {
             $env:BOXBOX_TESTE_IDIOMA = $(if ($to) { 'en' } else { 'pt' }); $keys = @($names.Keys)

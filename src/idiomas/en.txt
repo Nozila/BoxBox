@@ -4862,3 +4862,5 @@ O Windows Update tem versão mais nova. Se nada está dando problema, não há p
 Há a 	There is 
 O seu é mais novo que o do Windows	Yours is newer than the one from Windows
 Passar o mouse não mostrou nada, então abri o item.	Hovering showed nothing, so I opened the item.
+ o Windows anotou que a placa deixou de existir de repente. Já aconteceu com mais de um driver, então trocar de novo não deve resolver. Falta desligar por completo, fora da tomada, e conferir a BIOS. Se já fez isso, é caso de assistência.	 Windows recorded that the card suddenly stopped existing. It already happened with more than one driver, so changing it again should not help. What is left is a full shutdown with the charger unplugged, and checking the BIOS. If you already did that, it is a case for a repair service.
+% de CPU	% CPU
