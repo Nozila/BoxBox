@@ -4412,3 +4412,5 @@ Treinado para usar telas: clicar, escrever e navegar. Entende imagens. Reduzido 
 Trocar o driver da NVIDIA não resolveu	Changing the NVIDIA driver did not solve it
 A placa caiu com versões diferentes: 	The graphics card failed with different versions: 
 . O que ainda pode ser: o driver da placa integrada, em notebooks, a BIOS, a energia ou a própria placa. Se já atualizou os dois primeiros, é hora da assistência.	. What it can still be: the driver of the integrated graphics, on laptops, the BIOS, the power or the card itself. If the first two are already up to date, it is time for a repair service.
+ Não é uma versão do driver da NVIDIA: a placa já caiu com 	 It is not one version of the NVIDIA driver: the card has already failed with 
+ e com 	 and with 
