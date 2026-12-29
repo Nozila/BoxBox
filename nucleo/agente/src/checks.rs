@@ -190,10 +190,11 @@ pub fn single(request: &str) -> bool {
         && !rx!(r"\b(?:e|and)\b").hit(&rx!(r"^(?:abre|abra|abrir|open)\b.{2,30}?\b(?:e|and)\b").swap(&t, ""))
 }
 
-/// "Só me mostra os de 2 quartos": that is a filter to be put, and not something to be read.
+/// "Só me mostra os de 2 quartos": that is a filter to be put, and not something to be read. "Me mostra só quais faltam" is.
 pub fn narrows(request: &str) -> bool {
     let t = plain(request);
     !t.contains('?')
+        && !rx!(r"\b(?:qual|quais|quem|quant[oa]s?|quando|onde|o que|which|what|who|how|when|where)\b").hit(&t)
         && rx!(r"\b(?:so|somente|apenas|only) (?:me )?(?:mostr|exib|show)\w*|\b(?:mostr|exib|show)\w* (?:me |pra mim |para mim )?(?:so|somente|apenas|only)\b").hit(&t)
 }
 
@@ -1060,7 +1061,8 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
     let (t, b) = (plain(request), whole(label));
     let ask = words(&t);
     let first = rx!(r"^[a-z]{4,}").caps(&b).map_or("", |m| group(&m, 0));
-    for m in rx!(r"\b(?:nao|nunca|don'?t|do not) (?:(?:e pra|e para|precisa(?:va)?(?: mais)?|quero(?: que)?|deve|pode|deixa|need to|want to) )?([a-z]{4,})\b").all(&t) {
+    // "Se não salvar, ..." only says when. Each look behind has one length, which is what this engine takes for sure.
+    for m in rx!(r"(?<!\b(?:se|if) )(?<!\b(?:se|if) (?:ele|ela|you) )(?<!\b(?:se|if) isso )(?<!\b(?:se|if) it )\b(?:nao|nunca|don'?t|do not) (?:(?:e pra|e para|precisa(?:va)?(?: mais)?|quero(?: que)?|deve|pode|deixa|need to|want to) )?([a-z]{4,})\b").all(&t) {
         let (verb, v) = (group(&m, 1), root(group(&m, 1)));
         let does = units(&v) > 2 && root(first) == v && (first == verb || rx!(r"(?:ar|er|ir)$").hit(first));
         // "Se não salvar, salva de novo" also asks for it.
@@ -1069,7 +1071,7 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
         }
     }
     let without = rx!(r"\b(?:sem|without|nao|don'?t) ([a-z]{4,})\b").caps(&b)?;
-    if rx!(r"\b(?:sem|nao|nunca|without|don'?t|not)\b").hit(&t) {
+    if rx!(r"\b(?:sem|nao|nunca|without|don'?t|not|tir\w*|remov\w*|retir\w*|exclu\w*|apag\w*|delete|desativ\w*|deslig\w*|cancel\w*)\b").hit(&t) {
         return None;
     }
     let v = root(group(&without, 1));
@@ -1078,7 +1080,7 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
 }
 
 /// "Escolher contato" was pressed and the list came: until one of them is pressed nothing was chosen. The one that the request
-/// names, or None.
+/// names, or None when it was already clicked.
 pub fn unpicked(request: &str, past: &str, screen: &str) -> Option<String> {
     if against(request) {
         return None;
@@ -1099,7 +1101,7 @@ pub fn unpicked(request: &str, past: &str, screen: &str) -> Option<String> {
         }
         (tie, most, best) = (n == most, n, Some(name));
     }
-    best.filter(|_| !tie).map(str::to_owned)
+    best.filter(|b| !tie && !clicked(past, b)).map(str::to_owned)
 }
 
 /// The names of everything that was clicked and went through, in order.

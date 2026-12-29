@@ -216,7 +216,7 @@ pub fn payload(request: &str, text: &str) -> String {
 /// "digitar Trovador no campo Novo nome": the field gets only what is between the verb and the place, when the request has those
 /// words.
 pub fn bare(request: &str, text: &str) -> String {
-    let order = rx!(r#"(?i)^\s*(?:digit(?:ar|e|a)|escrev(?:er|a|e)|preench(?:er|a|e)|coloc(?:ar|a|que)|type|write|enter)\s+(?:o (?:nome|texto|valor) |a (?:palavra|frase) |com |the (?:name|text) )?["“'‘]?(.{1,120}?)["”'’]?\s+(?:n[oa]|em|in|into)\s+(?:o |a |the )?(?:campo|caixa|barra|field|box)\b"#);
+    let order = rx!(r#"(?i)^\s*(?:digit(?:ar|e|a)|escrev(?:er|a|e)|preench(?:er|a|e)|colo(?:car|ca|que)|type|write|enter)\s+(?:o (?:nome|texto|valor) |a (?:palavra|frase) |com |the (?:name|text) )?["“'‘]?(.{1,120}?)["”'’]?\s+(?:n[oa]|em|in|into)\s+(?:o |a |the )?(?:campo|caixa|barra|field|box)\b"#);
     let Some(m) = order.caps(text) else { return text.to_owned() };
     let (want, ask) = (group(&m, 1).trim(), plain(request));
     // Not `hit`: a name may have an emoji, and `seen` would change it on one side only.
