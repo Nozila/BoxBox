@@ -4905,3 +4905,40 @@ Downloads	Downloads
 A IA hesitou, então perguntei a ela qual destes itens leva até lá.	The AI hesitated, so I asked it which of these items leads there.
 A opção já estava escolhida, e faltava salvar.	The option was already chosen, and it still had to be saved.
 O campo já estava clicado, e faltava escrever nele.	The field was already clicked, and it still needed text.
+O programa baixado não tem a assinatura da Valve. Apaguei sem abrir.	The downloaded program is not signed by Valve. I deleted it without opening it.
+A Steam pediu para esperar, porque houve muitas entradas seguidas. Tente daqui a meia hora.	Steam asked to wait, because there were many sign-ins in a row. Try again in half an hour.
+A conta escolhida não tem este jogo.	The chosen account does not own this game.
+Falta espaço no disco.	Not enough disk space.
+A Steam não respondeu. Veja a internet e tente de novo.	Steam did not answer. Check the internet and try again.
+A Steam disse: 	Steam said: 
+Parou antes do fim. Dá para continuar de onde estava.	It stopped before the end. It can go on from where it was.
+A entrada na Steam venceu ou ainda não foi feita. Toque em Entrar.	The Steam sign-in expired or was never made. Press Sign in.
+O SteamCMD deste computador não tem mais a assinatura da Valve. Não vou abrir. Apague e baixe de novo.	The SteamCMD on this computer is no longer signed by Valve. I will not open it. Delete it and download it again.
+O SteamCMD já está trabalhando. Espere terminar.	SteamCMD is already working. Wait for it to finish.
+Feche a Steam primeiro. Com as duas abertas, uma apaga o trabalho da outra.	Close Steam first. With both open, one erases the work of the other.
+Não achei a pasta da Steam nesse disco.	I did not find the Steam folder on that disk.
+Termine antes o que já começou: 	First finish what was already started: 
+O Windows não deixou gravar na pasta da Steam.	Windows did not allow writing to the Steam folder.
+O Windows não deixou abrir o SteamCMD.	Windows did not allow SteamCMD to open.
+Está tudo no disco. Feche a Steam e toque em Terminar, para ela reconhecer.	Everything is on the disk. Close Steam and press Finish, so that it recognizes the game.
+Sem abrir a Steam	Without opening Steam
+Baixando o SteamCMD da Valve.	Downloading SteamCMD from Valve.
+Perguntando à Steam a versão de cada jogo. A primeira vez demora mais, porque o SteamCMD se atualiza.	Asking Steam for the version of each game. The first time takes longer, because SteamCMD updates itself.
+Entre na janela do SteamCMD. A senha vai do teclado para a Valve: o Box Box não lê aquela janela.	Sign in using the SteamCMD window. The password goes from the keyboard to Valve: Box Box does not read that window.
+O SteamCMD é o programa da própria Valve para baixar jogos sem a loja. Com ele o Box Box procura, baixa, pausa e continua daqui. São menos de 1 MB da Valve, e depois ele mesmo se completa.	SteamCMD is Valve's own program for downloading games without the store. With it, Box Box checks, downloads, pauses and resumes from here. It is less than 1 MB from Valve, and then it completes itself.
+Procurar atualizações já funciona. Para baixar, escolha a conta e digite a senha na janela do SteamCMD.	Checking for updates already works. To download, choose the account and type the password in the SteamCMD window.
+Baixo com a Steam fechada. Para jogar, muitos jogos ainda pedem que ela esteja aberta por trás.	I download with Steam closed. To play, many games still need it open in the background.
+Baixar o SteamCMD	Download SteamCMD
+Procurar atualizações	Check for updates
+ jogo conferido.	 game checked.
+ jogos conferidos.	 games checked.
+Entrar como 	Sign in as 
+Entrada feita. O SteamCMD guarda a sessão, sem a senha.	Signed in. SteamCMD keeps the session, not the password.
+A entrada não terminou. Confira a senha e o código do Steam Guard e tente de novo.	The sign-in did not finish. Check the password and the Steam Guard code and try again.
+Trocar de conta	Change account
+Nenhuma conta entrou na Steam neste computador ainda.	No account has signed in to Steam on this computer yet.
+Remover o SteamCMD	Remove SteamCMD
+Removido, com a sessão guardada nele. Os jogos ficaram.	Removed, along with the session kept in it. The games stayed.
+Ele está em uso. Pause o download e tente de novo.	It is in use. Pause the download and try again.
+Conferido 	Checked 
+Pausar	Pause
