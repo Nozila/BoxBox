@@ -90,7 +90,7 @@ namespace BoxBox
         }
         public static List<Title> All(out int unnamed)
         {
-            List<Title> l = Steam(Library.SteamFolder(), out unnamed); string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Catalog\catcache.bin"); Try(delegate { if (File.Exists(f)) l.AddRange(Epic(File.ReadAllText(f))); }); return l;
+            List<Title> l = Steam(Library.SteamFolder(), out unnamed); string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Catalog\catcache.bin"); Try(delegate { if (File.Exists(f)) l.AddRange(Epic(File.ReadAllText(f))); }); HashSet<string> known = new HashSet<string>(); foreach (Title t in l) known.Add(t.Source); Try(delegate { l.AddRange(Galaxy.Read(Galaxy.Where, known)); }); return l;
         }
     }
 

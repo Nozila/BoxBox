@@ -68,7 +68,7 @@ namespace BoxBox
         UIElement Pair_(string name, string text) { DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 4, 0, 0); TextBlock a = Small(name); a.Width = 78; DockPanel.SetDock(a, Dock.Left); d.Children.Add(a); TextBlock v = new TextBlock(); v.Text = Tied(text); v.FontSize = 13; v.TextWrapping = TextWrapping.Wrap; d.Children.Add(v); return d; }
 
         // ---- the ones that ended
-        static string Sum_(Journey j) { int n = j.Cut; foreach (Stride x in j.Steps) n += x.Times; int bad = j.Bad; return (n == 1 ? Lang.T("1 passo") : n + Lang.T(" passos")) + Lang.T(" em ") + Journey.Lasted(j.Ms) + (bad == 0 ? "" : bad == 1 ? Lang.T(", 1 não deu certo") : ", " + bad + Lang.T(" não deram certo")); }
+        static string Sum_(Journey j) { int n = j.Cut; foreach (Stride x in j.Steps) n += x.Times; int bad = j.Bad; return (n == 1 ? Lang.T("1 passo") : n + Lang.T(" passos")) + Lang.T(" ao longo de ") + Journey.Lasted(j.Ms) + (bad == 0 ? "" : bad == 1 ? Lang.T(", 1 não deu certo") : ", " + bad + Lang.T(" não deram certo")); }
         FrameworkElement Walk_(Journey j)
         {
             StackPanel all = new StackPanel(); Border plate = Plate_(all); Fill_(all, j); return plate;
