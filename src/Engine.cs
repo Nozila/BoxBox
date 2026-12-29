@@ -493,7 +493,7 @@ namespace BoxBox
     {
         readonly ILights lights; readonly Sensors sensors; readonly Thread thread; readonly object gate = new object(); readonly int zones;
         readonly AutoResetEvent wake = new AutoResetEvent(false); volatile bool stopping, locked, refresh; public volatile bool Gentle; Config config; double dim = 1;
-        public volatile string Failure; public Action<Rgb[], string> Report; public Func<double> Idle = delegate { return Sensors.IdleSeconds(); };
+        public volatile string Failure; public Action<Rgb[], string> Report; public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; internal Func<bool> Dark = delegate { return Eyes.Dark; };
         Rgb[] shown = { new Rgb(), new Rgb(), new Rgb() };
         public Engine(ILights l, Sensors s, Config c) { lights = l; sensors = s; config = c.Clone(); zones = l.KeyboardType == 2 ? 3 : 1; thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; }
         public void Start() { thread.Start(); }
@@ -510,8 +510,13 @@ namespace BoxBox
             return d;
         }
 
+        [DllImport("kernel32")] static extern IntPtr GetCurrentThread(); [DllImport("kernel32")] static extern bool GetThreadTimes(IntPtr t, out long born, out long gone, out long kernel, out long user);
+        /// Processor time of this thread so far, in milliseconds.
+        static double Spent() { long a, b, k, u; return GetThreadTimes(GetCurrentThread(), out a, out b, out k, out u) ? (k + u) / 10000.0 : 0; }
+
         void Run()
         {
+            Config done = null; double cost = 0, spent = Spent(); int turns = 0; // done: the settings of the last colour sent; cost: what each colour costs on this computer
             Renderer renderer = new Renderer(Environment.TickCount); string last = null; uint[] sent = new uint[3], previous = new uint[3]; int level = 0, failures = 0;
             System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew(); double before = 0, resend = 0, still = 0;
             while (!stopping)
@@ -522,6 +527,8 @@ namespace BoxBox
                 if (!c.Has("keys")) { last = null; wake.WaitOne(); before = clock.Elapsed.TotalSeconds; continue; } // left out: the light is not touched
                 EffectSettings s = c.For(c.Effect);
                 bool visible = c.On && !locked && (c.IdleMinutes == 0 || Idle() < c.IdleMinutes * 60);
+                if (c == done && !refresh && failures == 0 && Repose.Holds(c.Effect, Dark(), visible && dim == 1)) { wake.WaitOne(5000); before = clock.Elapsed.TotalSeconds; continue; } // the screen coming back, or a new setting, wakes it at once
+                done = c; if (++turns >= 150) { double all_ = Spent(); cost = (all_ - spent) / turns; spent = all_; turns = 0; } // the clock of Windows for this counts in steps of 16 ms, so it takes many colours to know
                 dim = Rgb.Clamp(dim + (visible ? dt : -dt) * 2.5);
                 Rgb[] frame = dim > 0 ? renderer.Frame(c.Effect, s, sensors.Read(c.Effect, dt, Renderer.Rate(s.Speed)), dt, zones) : new Rgb[zones];
                 for (int z = 0; z < zones; z++) frame[z] = frame[z].Scale(dim);
@@ -545,8 +552,8 @@ namespace BoxBox
                 lock (gate) shown = all;
                 if (Report != null) Report(all, Failure);
 
-                double alone = Idle(); bool away = alone > 120; // each color costs about 2 ms inside the maker's driver, so nobody at the computer means fewer of them
-                double wait = 1.0 / (alone > 600 ? Math.Min(3, c.Fps) : Gentle || away ? Math.Min(6, c.Fps) : c.Fps) - (clock.Elapsed.TotalSeconds - now);
+                double alone = Idle(); // each color costs about 2 ms inside the maker's driver, so nobody at the computer means fewer of them
+                double wait = 1.0 / Repose.Light(c.Fps, Gentle, alone, c.Effect, s.Speed, s.Colors.Count, cost) - (clock.Elapsed.TotalSeconds - now);
                 if (failures >= 10) wait = 2; // do not hammer a firmware that is saying no
                 else if (still > .5)
                 {

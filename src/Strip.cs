@@ -115,7 +115,7 @@ namespace BoxBox
             watch = delegate { Check(); if (Switched != null) Switched(); }; move.Tick += delegate { Frame(); }; Power(); hook = SetWinEventHook(3, 3, IntPtr.Zero, watch, 0, 0, 0); // another window came to the front
         }
         /// Called by the monitor after each reading, on its own thread. Costs a few microseconds when nothing changed.
-        public void Tick(Config c, Stats s) { lock (gate) { config = c; stats = s; Trend(s); } wanted = c.Strip; string key; Rectangle at; bool on = Find(out at); key = on ? Key(at) : null; if (key != shown || on && Below()) ui.Post(delegate { Check(); }, null); }
+        public void Tick(Config c, Stats s) { lock (gate) { config = c; stats = s; Trend(s); } wanted = c.Strip; if (Eyes.Dark) return; /* nobody can see it; it is drawn again when the screen comes back */ string key; Rectangle at; bool on = Find(out at); key = on ? Key(at) : null; if (key != shown || on && Below()) ui.Post(delegate { Check(); }, null); }
         /// Compares with half a minute ago, so that a second of noise is not a direction.
         void Trend(Stats s) { int now = Environment.TickCount; past.Enqueue(new double[] { now, s.CpuTemp, s.GpuTemp }); while (past.Count > 1 && unchecked(now - (int)past.Peek()[0]) > 32000) past.Dequeue(); double[] p = past.Peek(); bool old = unchecked(now - (int)p[0]) > 20000; rise[0] = old ? Way(p[1], s.CpuTemp) : 0; rise[1] = old ? Way(p[2], s.GpuTemp) : 0; }
         internal static int Way(double was, double now) { return was <= 0 || now <= 0 || Math.Abs(now - was) < 4 ? 0 : now > was ? 1 : -1; }
@@ -162,7 +162,7 @@ namespace BoxBox
         void Next() { bool busy = go < 1 || blink.IsRunning || pressed.IsRunning || Math.Abs(look - (over ? 1 : 0)) > .02; if (busy) { move.Interval = 33; move.Start(); return; } move.Stop(); if (!idle || !plugged || !Moves) return; move.Interval = 4500 + luck.Next(5500); move.Start(); }
         void Frame()
         {
-            if (disposed || !visible || list == null) { move.Stop(); return; } if (move.Interval > 100) { Power(); if (!plugged) { move.Stop(); return; } blink.Restart(); } bool text = go < 1; if (text) { go = Math.Min(1, since.ElapsedMilliseconds / (double)Slide); if (go >= 1) was = null; still = Free(still); }
+            if (disposed || !visible || list == null) { move.Stop(); return; } if (move.Interval > 100) { if (!Repose.Blinks(Sensors.IdleSeconds(), Eyes.Dark)) { move.Interval = 5000; return; } Power(); if (!plugged) { move.Stop(); return; } blink.Restart(); } bool text = go < 1; if (text) { go = Math.Min(1, since.ElapsedMilliseconds / (double)Slide); if (go >= 1) was = null; still = Free(still); }
             if (blink.ElapsedMilliseconds > Lids) blink.Reset(); if (pressed.ElapsedMilliseconds > Down) pressed.Reset(); double to = over ? 1 : 0; look = Math.Abs(to - look) < .03 || !Moves ? to : look + (to - look) * .4; Paint(); Next();
         }
         void Power() { PowerStatus p = SystemInformation.PowerStatus; battery = (p.BatteryChargeStatus & BatteryChargeStatus.NoSystemBattery) != 0 || p.BatteryLifePercent > 1 ? -1 : (int)Math.Round(p.BatteryLifePercent * 100); plugged = p.PowerLineStatus != PowerLineStatus.Offline; }

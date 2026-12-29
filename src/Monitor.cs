@@ -397,6 +397,8 @@ namespace BoxBox
         public double Temperature { get { return Interlocked.CompareExchange(ref temperature, 0, 0); } }
         /// The readout on the taskbar is on screen, so the numbers have to be fresh even with nothing going on.
         public bool Seen { set { if (seen != value) { seen = value; if (value) wake.Set(); } } }
+        /// The window is open, even if nobody can see it: the complete reading rests, but heat and the clock limit are looked at as often as before.
+        public bool Opened { set { if (openedWindow != value) { openedWindow = value; if (value) wake.Set(); } } } volatile bool openedWindow;
         /// After sleep the board goes back to its own choices.
         public void Resend() { resend = true; wake.Set(); }
         public Action<Config, Stats> Glance; public Action<Config, Stats, bool, double> Testing; readonly Watcher watcher = new Watcher(); int hz; Stopwatch hzAge; public int GameId { get { return gameId != 0 ? gameId : near; } } volatile int near; // near: a game in front while the part for games is off, which only matters to keep the agent away from it
@@ -408,7 +410,7 @@ namespace BoxBox
         /// What is really in force: the last thing sent from here, unless the Fn keys or the vendor's app changed it later.
         void Panel(Stats s)
         {
-            if (watching || gameId != 0 || panelAge == null || panelAge.ElapsedMilliseconds >= (seen ? 2000 : 5000)) { panelAge = Stopwatch.StartNew(); Panel_(); } // only the Fn keys or the app of the maker change these two, so with nobody looking there is no hurry
+            if (panelAge == null || panelAge.ElapsedMilliseconds >= Repose.Panel(watching || gameId != 0, seen, seen ? Sensors.IdleSeconds() : 0, Eyes.Dark)) { panelAge = Stopwatch.StartNew(); Panel_(); } // only the Fn keys or the app of the maker change these two, so with nobody looking there is no hurry
             if (chargeAge == null || chargeAge.ElapsedMilliseconds > 30000) { chargeAge = Stopwatch.StartNew(); charge = firmware.Charge; } int[] rpm = firmware.Fans; if (rpm != null) { s.FanCpu = rpm[0]; s.FanGpu = rpm[1]; } s.Mode = real; s.Fans = fansMax ? 1 : 0; s.Charge = charge; s.Steady = config.Steady; s.CpuTemp = temperature;
         }
         Stopwatch panelAge;
@@ -451,7 +453,7 @@ namespace BoxBox
                     bool hot = thermostat != null && config.Thermostat && (thermostat.Limit > 0 || temperature >= config.Ceiling - 6); cool = hot ? 0 : cool + passed; warm = Stays(warm, hot, cool); // near the limit it would open and close the graphics chip again and again
                 }
                 catch (Exception e) { problem = e.Message; }
-                wake.WaitOne(Pace(watching, gameId != 0, warm, seen, seen ? Sensors.IdleSeconds() : 0));
+                wake.WaitOne(Pace(watching || openedWindow, gameId != 0, warm, seen, seen ? Sensors.IdleSeconds() : 0));
             }
             Trail.End(DateTime.Now); End(); if (Choices != null) Choices.Restore(); if (Card != null) { Card.Dispose(); Card = null; } if (thermostat != null) thermostat.Off(); if (fansMax) firmware.SetFans(false); gpu.Close(); other.Dispose(); busy.Dispose();
         }
