@@ -69,6 +69,9 @@ namespace BoxBox
         {
             byte[] b = (byte[])control.Clone(); Array.Clear(b, 4, 32); foreach (VoltPoint p in l) { int s; if (!want.TryGetValue(p.Mv, out s)) s = 0; b[4 + p.Index / 8] |= (byte)(1 << p.Index % 8); BitConverter.GetBytes(VoltPlan.Fit(s) * 1000).CopyTo(b, Head + p.Index * ControlStep + ShiftAt); } return b;
         }
+        /// The curve is still the one asked for: an order that only changes the clock limit must not write it all again.
+        public bool Holds(IDictionary<int, int> want) { int code; List<VoltPoint> l = Read(out code); return l != null && Fits(l, want); }
+        internal static bool Fits(List<VoltPoint> l, IDictionary<int, int> want) { foreach (VoltPoint p in l) { int s; want.TryGetValue(p.Mv, out s); if (Math.Abs(p.Shift - VoltPlan.Fit(s)) > VoltPlan.Step) return false; } return true; }
         /// Only the elevated helper may. What the driver kept is read back, and a difference takes everything away again.
         public int Write(IDictionary<int, int> want)
         {
@@ -76,7 +79,7 @@ namespace BoxBox
             {
                 byte[] a, b, c; int r = Take(out a, out b, out c); if (r != 0) return r; List<VoltPoint> l = Parse(a, b, c); if (l == null) return -996; int known = 0; foreach (int mv in want.Keys) if (l.Exists(delegate(VoltPoint p) { return p.Mv == mv; })) known++; if (known < want.Count) return -995; // drawn on another chip, or on a curve that changed with the driver
                 if (original == null) original = c; byte[] put = Lay(c, l, want); r = Call<Pass>(0x0733E009)(chip, put); if (r != 0) { Restore(); return r; } int code; List<VoltPoint> back = Read(out code); if (back == null) { Restore(); return code; }
-                foreach (VoltPoint p in back) { int s; want.TryGetValue(p.Mv, out s); if (Math.Abs(p.Shift - VoltPlan.Fit(s)) > VoltPlan.Step) { Restore(); return -997; } } return 0;
+                if (!Fits(back, want)) { Restore(); return -997; } return 0;
             }
             catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }
         }

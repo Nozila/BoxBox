@@ -94,7 +94,7 @@ namespace BoxBox
         {
             GpuLink link; try { link = new GpuLink(GpuControl.Channel, false); } catch (FileNotFoundException) { try { link = new GpuLink(Before.Gpu, false); } catch (FileNotFoundException) { return 1; } }
             FrameRing ring = null; try { ring = new FrameRing(FrameRing.Channel, false); } catch (FileNotFoundException) { try { ring = new FrameRing(Before.Frames, false); } catch (FileNotFoundException) { } }
-            Nvidia chip = new Nvidia(); VoltCurve volts = new VoltCurve(); FanLine line = null; string shape = ""; bool drawn = false; Frames frames = null; int done = link[GpuLink.Order] - 1, game = 0; Stopwatch second = Stopwatch.StartNew(), breath = Stopwatch.StartNew();
+            Nvidia chip = new Nvidia(); VoltCurve volts = new VoltCurve(); FanLine line = null; string shape = "", kept = ""; bool drawn = false; Frames frames = null; int done = link[GpuLink.Order] - 1, game = 0; Stopwatch second = Stopwatch.StartNew(), breath = Stopwatch.StartNew();
             try
             {
                 while (link[GpuLink.Leave] == 0 && link.Age(GpuLink.HostBeat) < 12000)
@@ -103,10 +103,10 @@ namespace BoxBox
                     if (order != done)
                     {
                         int offset = GpuLimits.Offset(link[GpuLink.WantOffset]), cap = GpuLimits.Cap(link[GpuLink.WantCap]);
-                        string plan = VoltPlan.Clean(link.Text(GpuLink.CurveCount, GpuLink.CurveAt, VoltPlan.Most)); if (plan != "") offset = 0; if (drawn) { volts.Restore(); drawn = false; } // one hand at a time on the curve: the drawn one replaces the shifted one
+                        string plan = VoltPlan.Clean(link.Text(GpuLink.CurveCount, GpuLink.CurveAt, VoltPlan.Most)); if (plan != "") offset = 0; if (drawn && plan != kept) { volts.Restore(); drawn = false; } // one hand at a time on the curve: the drawn one replaces the shifted one
                         int error = chip.Tune(offset, cap); link[GpuLink.Error] = error;
                         if (error != 0) { chip.Tune(0, 0); offset = cap = 0; } link[GpuLink.MoreError] = chip.More(GpuLimits.Memory(link[GpuLink.WantMemory]), GpuLimits.Watts(link[GpuLink.WantWatts]));
-                        if (plan == "") link[GpuLink.CurveError] = 0; else { int bad = error != 0 ? error : volts.Write(VoltPlan.Parse(plan)); link[GpuLink.CurveError] = bad; drawn = bad == 0; } link[GpuLink.CurveOn] = drawn ? 1 : 0; // last, because an order to the memory wipes the curve
+                        if (plan == "") link[GpuLink.CurveError] = 0; else { int bad = error != 0 ? error : drawn && volts.Holds(VoltPlan.Parse(plan)) ? 0 : volts.Write(VoltPlan.Parse(plan)); link[GpuLink.CurveError] = bad; drawn = bad == 0; kept = plan; } link[GpuLink.CurveOn] = drawn ? 1 : 0; // last, because an order to the memory wipes the curve
                         string wind = FanLine.Parse(link.Text(GpuLink.FanCount, GpuLink.FansAt, FanLine.Most)).Text; if (wind != shape) { shape = wind; line = wind == "" ? null : FanLine.Parse(wind); link[GpuLink.FanError] = 0; if (line == null) { chip.Calm(); link[GpuLink.FanNow] = 0; } }
                         link[GpuLink.Offset] = offset; link[GpuLink.Cap] = cap; link[GpuLink.Done] = done = order;
                     }
