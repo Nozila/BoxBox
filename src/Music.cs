@@ -43,7 +43,7 @@ namespace BoxBox
         public object Raw; public string Id = "", Title = "", Who = "", Album = ""; public bool On, Current, Video;
         public Jukebox App { get { return Jukebox.Of(Id); } }
         public string Player { get { Jukebox j = App; if (j != null) return j.Name; string s = Id.Substring(Id.LastIndexOf('!') + 1); if (s == "" || s == "App") s = Id.Split('_', '!')[0]; return s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? s.Substring(0, s.Length - 4) : s; } }
-        public string Say { get { return "“" + Title + "”" + (Who == "" ? "" : Lang.T(", de ") + Who); } }
+        public string Say { get { return "“" + Title + (Who == "" ? "”" : Lang.T("”, de ") + Who); } }
         public bool Same(Track t) { return t != null && t.Title == Title && t.Who == Who; }
     }
 
@@ -61,7 +61,7 @@ namespace BoxBox
         const string Loud_ = "aumenta|aumente|aumentar|sobe|suba|subir|levanta", Low_ = "abaixa|abaixe|abaixar|baixa|baixe|baixar|diminui|diminua|diminuir|reduz|reduza", Set_ = "volume|coloca|coloque|poe|ponha|bota|bote|deixa|deixe|muda|mude|ajusta|qual|quanto|musica|som", Hush = "muta|mute|silencia|silencie|emudece";
         const string Strong = "toca|toque|tocar|play", Weak = "poe|ponha|por|coloca|coloque|colocar|bota|bote|botar|solta|solte|roda|rode|ouvir|escutar|ouve|escuta|liga";
         /// The names that follow "toca" in Portuguese and are not music: things that ring, instruments, files and places to touch.
-        const string Other = "alarme|alarmes|despertador|timer|cronometro|sino|campainha|buzina|sirene|interfone|telefone|celular|aviso|avisos|lembrete|lembretes|notificacao|video|videos|filme|serie|arquivo|audio|audios|gravacao|violao|guitarra|piano|bateria|flauta|baixo|teclado|violino|instrumento|projeto|barco|assunto|ponto|tela|botao|campo|icone|jogo";
+        const string Other = "alarme|alarmes|despertador|timer|cronometro|sino|campainha|buzina|sirene|interfone|telefone|celular|aviso|avisos|lembrete|lembretes|notificacao|video|videos|filme|serie|arquivo|audio|audios|gravacao|violao|guitarra|piano|bateria|flauta|baixo|teclado|violino|instrumento|projeto|barco|assunto|ponto|tela|botao|campo|icone|jogo|alarm|game|games|movie|chess";
         static bool Closed(string rest, string more) { foreach (string w in rest.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)) if (Small.IndexOf(" " + w + " ") < 0 && !Regex.IsMatch(w, "^(?:" + more + ")$")) return false; return true; }
         static bool Any(string s, string words) { return Regex.IsMatch(s, " (?:" + words + ") "); }
 
@@ -181,7 +181,7 @@ namespace BoxBox
         static string Level(Tune_ o, Track t)
         {
             Jukebox j = t != null && t.App != null ? t.App : o.App; if (j == null && t == null) return Missing(null); string exe = j != null ? j.Exe : "^" + Regex.Escape(t.Player) + "$", name = j != null ? j.Name : t.Player; int now = Mix(exe, -1); if (now < 0) return name + Lang.T(" não está com som aberto no Windows agora. O volume geral eu mudo se você disser “abaixa o volume”.");
-            string says = Lang.T("Volume do ") + name + Lang.T(" em "); if (o.To < 0 && o.By == 0) return says + now + "%."; int to = Math.Max(o.To < 0 ? 1 : 0, Math.Min(100, o.To >= 0 ? o.To : now + o.By)), got = Mix(exe, to); return got < 0 || Math.Abs(got - to) > 1 ? Lang.T("O Windows não deixou mudar isso.") : says + got + "%." + (j != null && j.Browser ? Lang.T(" Vale para todas as abas dele.") : "");
+            string says = Lang.T("Volume do ") + name + Lang.T(" agora em "); if (o.To < 0 && o.By == 0) return says + now + "%."; int to = Math.Max(o.To < 0 ? 1 : 0, Math.Min(100, o.To >= 0 ? o.To : now + o.By)), got = Mix(exe, to); return got < 0 || Math.Abs(got - to) > 1 ? Lang.T("O Windows não deixou mudar isso.") : says + got + "%." + (j != null && j.Browser ? Lang.T(" Vale para todas as abas dele.") : "");
         }
 
         /// Plays by name with the linked account.
@@ -189,7 +189,7 @@ namespace BoxBox
         {
             try
             {
-                Hit h = Look_(o); string say = "“" + h.Title + "”" + (h.By == "" ? "" : Lang.T(", de ") + h.By); if (h.Uri == null) return Lang.T("Não achei “") + o.Name + Lang.T("” no Spotify."); if (!h.Sure) return Lang.T("Não achei “") + o.Name + Lang.T("” no Spotify, então não toquei nada. O mais parecido foi ") + say + ".";
+                Hit h = Look_(o); string say = "“" + h.Title + (h.By == "" ? "”" : Lang.T("”, de ") + h.By); if (h.Uri == null) return Lang.T("Não achei “") + o.Name + Lang.T("” no Spotify."); if (!h.Sure) return Lang.T("Não achei “") + o.Name + Lang.T("” no Spotify, então não toquei nada. O mais parecido foi ") + say + ".";
                 string device = Device(); if (device == null) { if (Apps.Find("spotify") == null) return Lang.T("Não achei o Spotify aberto nem instalado neste computador."); Go("spotify:"); for (int i = 0; device == null && i < 12; i++) { Nap(1000); device = Device(); } if (device == null) return Lang.T("Abri o Spotify, mas ele ainda não apareceu na sua conta como aparelho. Peça de novo em instantes."); }
                 List<Track> was = See(); Track before = was == null ? null : Pick(was, Jukebox.Spotify, "now"); Call("PUT", "/me/player/play?device_id=" + Uri.EscapeDataString(device), Ai.Js().Serialize(h.Kind == "track" ? Ai.Map("uris", new object[] { h.Uri }) : Ai.Map("context_uri", h.Uri)));
                 // the answer of the service only says that it accepted; what is playing is told by Windows
