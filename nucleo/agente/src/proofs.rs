@@ -62,6 +62,11 @@ pub fn gone(request: &str, past: &str, start: Option<&str>, screen: &str) -> Opt
     (by_name || by_hour()).then(|| one.clone())
 }
 
+/// The line shows the time that the request speaks of.
+pub fn same_hour(request: &str, line: &str) -> bool {
+    hour(request).is_some_and(|h| h.hit(line))
+}
+
 /// The time the request speaks of, the way a clock would show it: "das 6 e meia" is 06:30, or 18:30 when nothing says which.
 /// None without one.
 fn hour(request: &str) -> Option<Rx> {

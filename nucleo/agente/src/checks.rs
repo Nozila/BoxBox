@@ -311,8 +311,11 @@ fn family<'a>(all: &[&'a str], verb: &str) -> Option<Vec<&'a str>> {
     all.iter().find(of).map(|f| f.split('|').collect())
 }
 
-/// `^stem[a-z]*$`.
+/// `^stem[a-z]*$`. A stem that ends in "$" is the whole word: "para" is to stop, and "parabéns" is not.
 fn begins(word: &str, stem: &str) -> bool {
+    if let Some(all) = stem.strip_suffix('$') {
+        return word == all;
+    }
     word.strip_prefix(stem).is_some_and(|r| r.bytes().all(|b| b.is_ascii_lowercase()))
 }
 
@@ -603,7 +606,7 @@ pub fn shut(request: &str, past: &str, proof: &str, screen: &str) -> Option<Stri
 /// Asked to remove, to block, to send: while the button that does it is there and nobody pressed it, nothing was done,
 /// whatever is said about the screen. A key may have done it, so then this does not know. The name of the button, or None.
 pub fn waiting(request: &str, past: &str, screen: &str) -> Option<String> {
-    const ACTS: [&str; 7] = [
+    const ACTS: [&str; 10] = [
         "tir|remov|apag|exclu|delet|remove|delete|erase",
         "bloque|block",
         "silenc|mut",
@@ -611,6 +614,9 @@ pub fn waiting(request: &str, past: &str, screen: &str) -> Option<String> {
         "imprim|print",
         "public|post",
         "envi|mand|send",
+        "para$|pare$|parar$|parer$|stop",
+        "aceit|accept",
+        "recus|declin|reject",
     ];
     let t = whole(request);
     if asked(request) || rx!(r"(?m)^(?:tecla|ponto|arrastar) ").hit(past) || rx!(r"\b(?:foto|print|captura|screenshot|selfie)\b").hit(&t) {

@@ -129,6 +129,11 @@ impl Form {
     pub fn line(&self, seen: &Sight) -> Option<String> {
         let (mut verb, mut id) = (self.verb.trim().to_lowercase(), self.number);
         let mut at = self.target.trim().trim_matches(['"', ' ']).to_owned();
+        // "Botão 1: Vídeo" is the line "1 botão Vídeo".
+        let counted = rx!(r"(?i)^(?:bot[ãa]o|item|menu|op[çc][ãa]o|link|linha|button)\s+(\d+)\s*[:=.)-]*\s+(\S.*)$").caps(&at);
+        if let Some(line) = counted.map(|m| format!("{} {}", group(&m, 1), group(&m, 2))) {
+            at = line;
+        }
         let mut text = self.text.trim().to_owned();
         let known = |v: &str| VERBS.contains(&v);
         let odd = verb == "ponto" && !rx!(r"\d+\D+\d+").hit(&text) || !verb.is_empty() && !known(&verb);
