@@ -4768,3 +4768,30 @@ Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou
 Sua mesa	Your desk
 Aparelhos da mesa	Devices on the desk
 Entrada em 	Input at 
+Não consegui falar com o GitHub. Confira a internet e tente de novo.	Could not reach GitHub. Check the internet and try again.
+A resposta do GitHub veio cortada. Tente de novo.	The answer from GitHub was cut short. Try again.
+Nenhuma versão nova para baixar.	No new version to download.
+O endereço do arquivo não é o do Box Box.	The address of the file is not the one of Box Box.
+O arquivo veio maior do que devia.	The file came larger than it should.
+O download da versão nova parou no meio. Tente de novo.	The download of the new version stopped halfway. Try again.
+O arquivo baixado não é igual ao publicado. Joguei fora e não instalei nada.	The downloaded file is not the same as the published one. I threw it away and installed nothing.
+Atualizado da 	Updated from 
+ para a 	 to 
+ não abriu neste computador. Voltei para a 	 did not open on this computer. I went back to 
+ e nada seu mudou.	 and nothing of yours changed.
+Saiu a 	Version 
+. Você usa a 	 is out. You use 
+Você usa a 	You use 
+. Ainda não procurei versão nova.	. I have not looked for a new version yet.
+, a mais nova. Conferido 	, the newest one. Checked 
+hoje às 	today at 
+Versão	Version
+Procura uma vez por dia no GitHub. Sozinho, troca com o computador parado e nenhum jogo aberto, e volta atrás se a versão nova não abrir.	Looks once a day on GitHub. By itself, it switches with the computer idle and no game open, and goes back if the new version does not open.
+Sozinho	By itself
+Só avisar	Only tell me
+Atualizar agora	Update now
+Procurando no GitHub…	Looking on GitHub…
+Há um jogo aberto. Tente de novo quando ele fechar.	A game is open. Try again once it is closed.
+Baixei a versão nova, mas o Windows ou o antivírus não deixou abrir.	I downloaded the new version, but Windows or the antivirus did not let it open.
+Saiu o Box Box 	Box Box 
+. Para atualizar, abra Ajustes, Sobre.	 is out. To update, open Settings, About.

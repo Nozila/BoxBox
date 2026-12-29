@@ -1,0 +1,120 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+
+namespace BoxBox
+{
+    /// What is known about the next version. It stays in atualizacao.json, so that the window and the program near the clock say the same thing.
+    public sealed class Renewal { public string Looked { get; set; } public string Version { get; set; } public string Url { get; set; } public string Hash { get; set; } public long Size { get; set; } public bool Ready { get; set; } public string Refused { get; set; } /* did not open here: never put by itself again */ public string From { get; set; } public string Said { get; set; } }
+
+    /// Finds a newer version in the page of releases, checks the file against the fingerprint that page gives, swaps it with everything closed
+    /// and goes back to the version before when the new one does not open.
+    public static class Renew
+    {
+        public const string Name = "atualizacao.json", Folder = "atualizacao"; const string List = "https://api.github.com/repos/Nozila/BoxBox/releases?per_page=10", Files = "https://github.com/Nozila/BoxBox/releases/download/";
+        static readonly object gate = new object();
+        public static string Mine { get { return Install.Number(Install.Self); } }
+        static string At(string home) { return Path.Combine(home, Folder, "BoxBox.exe"); }
+        public static Renewal Read(string home) { string f = Path.Combine(home, Name); try { if (File.Exists(f)) return Ai.Js().Deserialize<Renewal>(Store.Text(f)) ?? new Renewal(); } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } return new Renewal(); }
+        internal static void Keep(string home, Renewal r) { Store.Write(Path.Combine(home, Name), Ai.Js().Serialize(r)); }
+        internal static Version Of(string tag) { Version v; string t = (tag ?? "").TrimStart('v', 'V'); return System.Version.TryParse(t, out v) ? new Version(v.Major, v.Minor, Math.Max(0, v.Build)) : null; }
+        public static bool Newer(string a, string b) { Version x = Of(a), y = Of(b); return x != null && y != null && x > y; }
+
+        /// The newest one that is out, or null when nothing there is newer than mine. Only the file of this project counts, and only with a fingerprint.
+        internal static Renewal Parse(string json, string mine)
+        {
+            Renewal best = null; try
+            {
+                foreach (object o in Ai.List(Ai.Js().DeserializeObject(json)))
+                {
+                    string tag = Ai.Get(o, "tag_name") as string; if (Ai.Get(o, "draft") is bool && (bool)Ai.Get(o, "draft") || !Newer(tag, best == null ? mine : best.Version)) continue;
+                    foreach (object a in Ai.List(Ai.Get(o, "assets"))) { string url = Ai.Get(a, "browser_download_url") as string, print = Ai.Get(a, "digest") as string; if (Ai.Get(a, "name") as string != "BoxBox.exe" || url == null || !url.StartsWith(Files, StringComparison.Ordinal) || print == null || !print.StartsWith("sha256:", StringComparison.Ordinal) || print.Length != 71) continue; best = new Renewal { Version = tag.TrimStart('v', 'V'), Url = url, Hash = print.Substring(7).ToLowerInvariant(), Size = Convert.ToInt64(Ai.Get(a, "size") ?? 0L) }; }
+                }
+            }
+            catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } return best;
+        }
+        static HttpWebRequest Call(string url) { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Timeout = q.ReadWriteTimeout = 20000; q.UserAgent = "Mozilla/5.0"; return q; }
+
+        /// Asks once. Null when it worked; what went wrong otherwise. What was already known stays when the answer did not come.
+        public static string Look(string home)
+        {
+            lock (gate) try
+            {
+                string text; using (WebResponse r = Call(List).GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) text = t.ReadToEnd();
+                Renewal was = Read(home), now = Parse(text, Mine) ?? new Renewal(); now.Looked = Store.Stamp(DateTime.Now); now.Refused = was.Refused; now.From = was.From; now.Said = was.Said; now.Ready = was.Ready && was.Hash == now.Hash && File.Exists(At(home)); Keep(home, now); return null;
+            }
+            catch (WebException) { return Lang.T("Não consegui falar com o GitHub. Confira a internet e tente de novo."); } catch (IOException) { return Lang.T("A resposta do GitHub veio cortada. Tente de novo."); }
+        }
+        internal static string Print(string file) { using (SHA256 h = SHA256.Create()) using (FileStream f = File.OpenRead(file)) return BitConverter.ToString(h.ComputeHash(f)).Replace("-", "").ToLowerInvariant(); }
+
+        /// Brings the file beside the program. It only gets its real name after the fingerprint matches.
+        public static string Fetch(string home, Action<double> went)
+        {
+            lock (gate)
+            {
+                Renewal r = Read(home); if (r.Version == null || r.Url == null) return Lang.T("Nenhuma versão nova para baixar."); string to = At(home), part = to + ".parte"; if (r.Ready && File.Exists(to) && Print(to) == r.Hash) return null; try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(to)); if (!r.Url.StartsWith(Files, StringComparison.Ordinal)) return Lang.T("O endereço do arquivo não é o do Box Box."); using (WebResponse a = Call(r.Url).GetResponse()) using (Stream s = a.GetResponseStream()) using (FileStream f = File.Create(part)) { byte[] b = new byte[81920]; long all = 0; int n; while ((n = s.Read(b, 0, b.Length)) > 0) { f.Write(b, 0, n); all += n; if (all > 400L * 1048576) return Lang.T("O arquivo veio maior do que devia."); if (went != null && r.Size > 0) went(Math.Min(1, all / (double)r.Size)); } }
+                    string bad = Accept(part, to, r.Hash); r = Read(home); r.Ready = bad == null; Keep(home, r); return bad;
+                }
+                catch (WebException) { return Lang.T("O download da versão nova parou no meio. Tente de novo."); } catch (IOException e) { return Lang.T("Não consegui gravar: ") + e.Message; } catch (UnauthorizedAccessException) { return Lang.T("O Windows ou o antivírus não deixou gravar em ") + home + "."; }
+            }
+        }
+        internal static string Accept(string part, string to, string hash) { if (Print(part) != hash) { File.Delete(part); return Lang.T("O arquivo baixado não é igual ao publicado. Joguei fora e não instalei nada."); } if (File.Exists(to)) File.Delete(to); File.Move(part, to); return null; }
+
+        /// Opens the new copy, which closes this one and takes its place. window: whether the window comes back by itself.
+        public static bool Go(string home, bool window) { Renewal r = Read(home); string f = At(home); if (!r.Ready || !File.Exists(f) || Print(f) != r.Hash) return false; try { using (Process.Start(new ProcessStartInfo(f, "--renew " + (window ? "window" : "quiet")) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(f) })) return true; } catch (System.ComponentModel.Win32Exception) { return false; } }
+
+        /// Runs inside the new copy.
+        public static int Run(bool window)
+        {
+            string me = Path.GetDirectoryName(Install.Self), home = Path.GetDirectoryName(me); if (!string.Equals(Path.GetFileName(me), Folder, StringComparison.OrdinalIgnoreCase) || !File.Exists(Path.Combine(home, "BoxBox.exe"))) return 1; if (!Install.Quit(home)) return 2;
+            return Swap(home, Install.Self, delegate { using (Open(home, window ? "" : "--tray")) { } return Lives(); }, delegate { Install.Quit(home); }, delegate { using (Open(home, window ? "" : "--tray")) { } }) ? 0 : 3;
+        }
+        static Process Open(string home, string how) { try { return Process.Start(new ProcessStartInfo(Path.Combine(home, "BoxBox.exe"), how) { UseShellExecute = false, WorkingDirectory = home }); } catch (System.ComponentModel.Win32Exception) { return null; } }
+        /// It is alive when the program near the clock answers, and still does eight seconds later.
+        static bool Lives() { for (int i = 0; i < 90; i++) { Thread.Sleep(500); if (!Beats()) continue; Thread.Sleep(8000); return Beats(); } return false; }
+        static bool Beats() { EventWaitHandle e; try { if (!EventWaitHandle.TryOpenExisting("BoxBox.Quit", out e)) return false; e.Dispose(); return true; } catch (UnauthorizedAccessException) { return false; } }
+        /// Puts the new one, sees if it opens and, when it does not, brings back the one that was there. The choices and the matches are never touched.
+        internal static bool Swap(string home, string from, Func<bool> opens, Action close, Action again)
+        {
+            string exe = Path.Combine(home, "BoxBox.exe"), old = Install.Number(exe), kept = Path.Combine(home, Folder, "BoxBox-antes.exe"), now = Install.Number(from); try { File.Copy(exe, kept, true); } catch (IOException) { again(); return false; } catch (UnauthorizedAccessException) { again(); return false; }
+            bool ok = Install.Put(from, home, delegate { }) == null && opens(); if (!ok) { close(); for (int i = 0; i < 20; i++) try { File.Copy(kept, exe, true); break; } catch (IOException) { Thread.Sleep(300); } catch (UnauthorizedAccessException) { Thread.Sleep(300); } }
+            Renewal r = Read(home); r.Ready = false; r.From = old; r.Said = ok ? "new" : "back"; if (!ok) r.Refused = r.Version ?? now; Keep(home, r); if (!ok) again(); return ok;
+        }
+        /// Told once, after the change. Null when there is nothing to tell.
+        public static string Told(string home) { Renewal r = Read(home); if (r.Said == null) return null; string s = r.Said; r.Said = null; Keep(home, r); return s == "new" ? Lang.T("Atualizado da ") + r.From + Lang.T(" para a ") + Mine + "." : Lang.T("A versão ") + r.Refused + Lang.T(" não abriu neste computador. Voltei para a ") + Mine + Lang.T(" e nada seu mudou."); }
+        /// Time to ask again: once a day.
+        internal static bool Due(Renewal r, DateTime now) { DateTime t = Store.Time(r.Looked); return t == DateTime.MinValue || t > now || (now - t).TotalHours >= 24; }
+        /// It only goes in by itself with nobody at the computer and nothing going on.
+        internal static bool Calm(bool game, bool window, bool busy, double idle) { return !game && !window && !busy && idle >= 300; }
+        /// One line about where it stands.
+        internal static string Story(Renewal r, string mine, DateTime now) { if (r.Version != null && Newer(r.Version, mine)) return Lang.T("Saiu a ") + r.Version + Lang.T(". Você usa a ") + mine + "."; DateTime t = Store.Time(r.Looked); return Lang.T("Você usa a ") + mine + (t == DateTime.MinValue ? Lang.T(". Ainda não procurei versão nova.") : Lang.T(", a mais nova. Conferido ") + (t.Date == now.Date ? Lang.T("hoje às ") : Lang.T("em ") + t.ToString("dd/MM") + Lang.T(" às ")) + t.ToString("HH:mm") + "."); }
+    }
+
+    sealed partial class Ui
+    {
+        readonly List<Action> renewShow = new List<Action>(); bool renewing; string renewNote; double renewAt = -1;
+        void RenewFill() { bool was = loading; loading = true; try { foreach (Action a in renewShow) a(); } finally { loading = was; } }
+        /// In the settings: which version this is, whether there is another, and who puts it in.
+        void WireRenew()
+        {
+            StackPanel to = Get<StackPanel>("RenewPart"); rows = renewShow; after = delegate { Changed(false); RenewFill(); }; Button go = Act(Lang.T("Procurar"), RenewGo); go.VerticalAlignment = VerticalAlignment.Center; go.Margin = new Thickness(24, 0, 0, 0); DockPanel.SetDock(go, Dock.Right); DockPanel d = new DockPanel(); d.Children.Add(go); StackPanel w = new StackPanel(); TextBlock name = new TextBlock(), said = Small(""); name.Text = Lang.T("Versão"); said.Margin = new Thickness(0, 2, 0, 0); AutomationProperties.SetLiveSetting(said, AutomationLiveSetting.Polite); w.Children.Add(name); w.Children.Add(said); d.Children.Add(w); to.Children.Add(d);
+            FrameworkElement how = Line(Lang.T("Atualizar"), Lang.T("Procura uma vez por dia no GitHub. Sozinho, troca com o computador parado e nenhum jogo aberto, e volta atrás se a versão nova não abrir."), Segments(new string[] { Lang.T("Sozinho"), Lang.T("Só avisar"), Lang.T("Nunca") }, delegate { return config.Updates; }, delegate(int v) { config.Updates = v; })); to.Children.Add(how); Border line = Rule(); line.Margin = new Thickness(0, 6, 0, 14); to.Children.Add(line);
+            renewShow.Add(delegate { Renewal r = example ? new Renewal() : Renew.Read(Folder); bool some = r.Version != null && Renew.Newer(r.Version, Renew.Mine); go.IsEnabled = !renewing; go.Content = some ? Lang.T("Atualizar agora") : Lang.T("Procurar"); said.Text = Tied(renewing ? renewAt >= 0 ? Lang.T("Baixando: ") + (int)(renewAt * 100) + "%" : Lang.T("Procurando no GitHub…") : renewNote ?? Renew.Story(r, Renew.Mine, DateTime.Now)); });
+        }
+        void RenewGo()
+        {
+            if (example || renewing) return; string home = Folder; Renewal r = Renew.Read(home); bool put = r.Version != null && Renew.Newer(r.Version, Renew.Mine); if (put && link.Stats.Game != null) { renewNote = Lang.T("Há um jogo aberto. Tente de novo quando ele fechar."); RenewFill(); return; } renewing = true; renewNote = null; renewAt = put ? 0 : -1; RenewFill(); int shown = -1;
+            ThreadPool.QueueUserWorkItem(delegate { string bad; try { bad = put ? Renew.Fetch(home, delegate(double v) { int p = (int)(v * 100); if (p == shown) return; shown = p; Window.Dispatcher.BeginInvoke(new Action(delegate { renewAt = v; RenewFill(); })); }) : Renew.Look(home); if (put && bad == null && !Renew.Go(home, true)) bad = Lang.T("Baixei a versão nova, mas o Windows ou o antivírus não deixou abrir."); } catch (UnauthorizedAccessException) { bad = Lang.T("O Windows ou o antivírus não deixou gravar em ") + home + "."; } catch (IOException e) { bad = Lang.T("Não consegui gravar: ") + e.Message; } Window.Dispatcher.BeginInvoke(new Action(delegate { renewing = false; renewAt = -1; renewNote = bad; RenewFill(); })); });
+        }
+    }
+}

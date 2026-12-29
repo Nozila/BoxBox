@@ -291,7 +291,7 @@ namespace BoxBox
         public bool Steady { get; set; }        // while the falls are not explained: no undervolt and a low clock
         public int Dictate { get; set; } public bool DictateNeat { get; set; } // the key that starts and ends the dictation, 0 for none; Neat: written at the end, with the signs put by the AI
         public bool GpuTune { get; set; }       // use the undervolt in games
-        public int GpuMemory { get; set; } public int GpuWatts { get; set; } public bool DriverWatch { get; set; } // MHz more on the memory of the chip; share of its energy limit, 0 = all; ask once a week for a newer driver
+        public int GpuMemory { get; set; } public int GpuWatts { get; set; } public bool DriverWatch { get; set; } public int Updates { get; set; } /* a new version of this program: 0 puts it in by itself, 1 only tells, 2 never asks */ // MHz more on the memory of the chip; share of its energy limit, 0 = all; ask once a week for a newer driver
         public List<Preset> Presets { get; set; } public string OnBattery { get; set; } public Preset Before { get; set; } public List<Combo> Combos { get; set; } // Before: how things were before the plug was pulled
         public int Warmth { get; set; } public bool WarmNight { get; set; } public bool WinLock { get; set; } // tone of the screen, 0 neutral to 2
         public int GpuOffset { get; set; }      // MHz added to the voltage curve, 0 = as shipped
@@ -326,7 +326,7 @@ namespace BoxBox
 
         public void Repair()
         {
-            if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
+            Updates = Math.Max(0, Math.Min(2, Updates)); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
             if (Games == null) Games = new List<string>(); if (Presets == null) Presets = new List<Preset>(); Presets.RemoveAll(delegate(Preset p) { return p == null || string.IsNullOrEmpty(p.Name) || p.Name.Length > 40; }); if (Presets.Count > Preset.Most) Presets.RemoveRange(Preset.Most, Presets.Count - Preset.Most); if (Combos == null) Combos = new List<Combo>(); Combos.RemoveAll(delegate(Combo x) { return x == null || string.IsNullOrEmpty(x.Text) || x.Text.Length > 200; }); if (Combos.Count > 12) Combos.RemoveRange(12, Combos.Count - 12); Warmth = Math.Max(0, Math.Min(2, Warmth)); GpuMemory = GpuLimits.Memory(GpuMemory); GpuWatts = GpuLimits.Watts(GpuWatts);
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);
