@@ -30,7 +30,7 @@ namespace BoxBox
     /// they are tied to this account of Windows and would be of no use outside.
     public static class Copies
     {
-        static readonly string[] Files = { "boxbox.json", "conversa.json", "conversas-antigas.txt", "rotinas.json", "partidas.json", "jogos.json", "falhas.json", "mudancas.json", "uso.json", "aprendido.json", "avisos.json", "consumo.json", "ia.json", "email.json", "jogadas.json" }; const string Sign = "boxbox-dados.txt"; const long Room = 600L << 20;
+        static readonly string[] Files = { "boxbox.json", "conversa.json", "conversas-antigas.txt", "rotinas.json", "partidas.json", "jogos.json", "falhas.json", "mudancas.json", "registros.json", "provas.json", "uso.json", "aprendido.json", "avisos.json", "consumo.json", "ia.json", "email.json", "jogadas.json" }; const string Sign = "boxbox-dados.txt"; const long Room = 600L << 20;
         /// null when it went well, or what went wrong.
         public static string Save(string folder, string to)
         {

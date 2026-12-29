@@ -6514,3 +6514,251 @@ Cada parte em uma palavra	Each part in one word
 Meus	Mine
 Procurar uma página ou um ajuste	Search for a page or a setting
 Procurar uma página ou um ajuste (Ctrl + K)	Search for a page or a setting (Ctrl + K)
+ h ligado. Depois: 	 h turned on. After: 
+Resumo das quedas deste computador	Summary of the crashes of this computer
+Feito pelo Box Box em 	Made by Box Box on 
+, com o que o Windows registrou e o que foi medido aqui.	, from what Windows recorded and what was measured here.
+O computador	The computer
+Quedas em 60 dias: 	Crashes in 60 days: 
+Nenhuma registrada.	None recorded.
+, detalhe 	, detail 
+ antes dessas.	 before these.
+ delas o Windows anotou que a placa de vídeo deixou de existir de repente.	 of them Windows wrote down that the graphics card suddenly stopped existing.
+ momentos separados em 	 separate moments in 
+ h de uso pesado. 	 h of heavy use. 
+ h ligado. 	 h turned on. 
+Maior tempo sem cair: 	Longest time without crashing: 
+O disco externo foi tirado pela própria pessoa em outras ocasiões. Isso não é defeito e não está nesta conta.	The external drive was unplugged by the owner on other occasions. That is not a fault and is not counted here.
+Saídas de disco externo sem saber quem tirou, fora da conta: 	External drive removals with nobody saying who did it, not counted: 
+O que mudou no computador	What changed in the computer
+Outros sinais do Windows	Other signs from Windows
+- Erros de hardware que o próprio computador corrigiu (WHEA): 	- Hardware errors the computer corrected by itself (WHEA): 
+- Vezes em que uma peça da NVIDIA sumiu do barramento sem tela azul: 	- Times an NVIDIA part vanished from the bus without a blue screen: 
+ h sem queda	 h without a crash
+Versões do driver da NVIDIA em que a placa já caiu: 	NVIDIA driver versions the card has already crashed with: 
+O que já foi testado	What was already tested
+Nada ainda.	Nothing yet.
+O que os registros apontam, sem ser prova	What the records point at, without being proof
+O que os registros descartam	What the records rule out
+O que isto não prova	What this does not prove
+Os registros mostram o que aconteceu junto, e não o defeito. Energia, solda e placa só se conferem com a máquina aberta.	The records show what happened together, not the fault itself. Power, solder joints and the card can only be checked with the machine open.
+Driver 	Driver 
+: presente em 	: present in 
+(pasta da pessoa)	(personal folder)
+(tirado)	(removed)
+(nome)	(name)
+Descobrir a causa	Finding the cause
+Ainda não dá para concluir	It is too soon to conclude
+Um teste compara o ritmo das quedas antes e depois dele. Preciso de pelo menos 2 momentos separados do mesmo tipo de queda para ter esse ritmo.	A test compares how often it crashed before and after it. I need at least 2 separate moments of the same kind of crash to know that.
+Um teste de cada vez	One test at a time
+Acabaram os testes que dá para fazer sem abrir o computador	There are no tests left that can be done without opening the computer
+Se continua caindo, é caso de assistência. Leve o resumo abaixo: ele diz o que já foi testado e o que ficou descartado.	If it keeps crashing, it needs a repair shop. Take the summary below: it says what was tested and what was ruled out.
+ h sem queda.	 h without a crash.
+ Pode voltar ao que era: 	 You can put it back: 
+Sugestão	Suggestion
+O que responde: 	What it answers: 
+Para desfazer: 	To undo: 
+Por que este primeiro: 	Why this one first: 
+Comecei o teste	I started the test
+Já fiz isso, e caiu depois	I already did this, and it crashed after
+Outro teste	Another test
+Esperando	Waiting
+Andamento do teste	Progress of the test
+Parar este teste	Stop this test
+O que estava presente nas quedas	What was present in the crashes
+Nada se destaca por enquanto	Nothing stands out for now
+Comparei as quedas com 	I compared the crashes with 
+ coisas que o Windows e o Box Box anotaram. Nenhuma aparece nelas mais do que o acaso explica.	 things that Windows and Box Box wrote down. None shows up in them more than chance explains.
+Não dá para saber	Cannot tell yet
+Ver tudo o que foi comparado	See everything that was compared
+Resumo para a assistência	Summary for the repair shop
+Datas, códigos, versões, o que já foi testado e o que ficou descartado. Vai sem número de série, sem o nome do computador e sem o seu nome.	Dates, codes, versions, what was tested and what was ruled out. It has no serial number, no computer name and not your name.
+Copiar o resumo	Copy the summary
+Copiado.	Copied.
+O Windows não deixou copiar agora. Tente de novo.	Windows did not allow copying just now. Try again.
+Salvar em arquivo	Save to a file
+Salvar o resumo das quedas	Save the crash summary
+Resumo das quedas	Crash summary
+Salvo.	Saved.
+Driver	Driver
+Driver de 	Driver for 
+Atualização do Windows 	Windows update 
+outro aparelho	another device
+Bluetooth	Bluetooth
+USB	USB
+Monitor	Monitor
+Teclado e mouse	Keyboard and mouse
+Serviço do sistema	System service
+As quedas pararam	The crashes stopped
+Confirmado: era isso	Confirmed: that was it
+Parou por um tempo e voltou a cair	It stopped for a while and crashed again
+Continuou caindo: não era só isso	It kept crashing: it was not only that
+O teste achou erros na memória	The test found memory errors
+O teste não achou erros na memória	The test found no memory errors
+Feito antes, e caiu de novo depois	Done before, and it crashed again after
+Parado antes de responder	Stopped before it could answer
+Voltar a placa de vídeo ao original	Put the graphics card back to stock
+Desligue o undervolt em Desempenho e siga usando como sempre.	Turn off the undervolt in Performance and keep using it as always.
+Se as quedas vêm do ajuste ou de antes dele.	Whether the crashes come from the tweak or from before it.
+Ligar de novo a mesma chave.	Turn the same switch on again.
+Desligue o computador, tire da tomada e segure o botão de ligar por 40 segundos. Depois ligue normalmente.	Shut the computer down, unplug the charger and hold the power button for 40 seconds. Then turn it on as usual.
+Desligue o computador, tire o cabo da tomada e segure o botão de ligar por 40 segundos. Depois ligue normalmente.	Shut the computer down, pull the cable out of the wall and hold the power button for 40 seconds. Then turn it on as usual.
+Ligue o carregador direto na parede, em outra tomada, sem régua, extensão nem adaptador.	Plug the charger straight into another wall outlet, with no power strip, extension cord or adapter.
+Ligue o computador direto na parede, em outra tomada, sem régua, extensão nem nobreak.	Plug the computer straight into another wall outlet, with no power strip, extension cord or UPS.
+Descarregar a energia que sobra nas peças	Drain the power left in the parts
+Se uma peça ficou presa em um estado ruim, que reiniciar não limpa.	Whether a part got stuck in a bad state that a restart does not clear.
+Não há o que desfazer: nada é mudado.	Nothing to undo: nothing is changed.
+Usar outra tomada	Use another outlet
+Se a energia que chega ao computador participa das quedas.	Whether the power reaching the computer plays a part in the crashes.
+Voltar para a tomada de antes.	Go back to the previous outlet.
+Outra versão do driver da placa de vídeo	Another version of the graphics driver
+Baixe uma versão mais antiga no site do fabricante da placa e escolha a instalação limpa. O Box Box não troca o driver por você.	Download an older version from the card maker's website and choose the clean installation. Box Box does not change the driver for you.
+Se a culpa é da versão instalada. Caindo com duas versões, o driver sozinho sai da lista.	Whether the installed version is to blame. If it crashes with two versions, the driver alone is off the list.
+Instalar de novo a versão de hoje.	Install today's version again.
+Instalar de novo a de hoje: 	Install today's again: 
+Usar o modo estabilidade	Use stability mode
+Ligue a chave Modo estabilidade, nesta página. Ele só segura o clock da placa de vídeo, dentro do normal dela. O processador fica livre.	Turn on the Stability mode switch on this page. It only holds the graphics card clock, within its normal range. The processor stays free.
+Se a placa cai até sem esforço. Caindo assim, sobra a própria placa ou a energia dela.	Whether the card crashes even without effort. If it does, what is left is the card itself or its power.
+Desligar a mesma chave.	Turn the same switch off.
+O teste de memória do Windows	The Windows memory test
+Salve tudo, procure Diagnóstico de Memória do Windows no menu Iniciar e escolha reiniciar agora. Leva uns 20 minutos, e eu leio o resultado depois.	Save everything, look for Windows Memory Diagnostic in the Start menu and choose to restart now. It takes about 20 minutes, and I read the result afterwards.
+Se a memória do computador tem erros.	Whether the computer's memory has errors.
+Trocar o cabo do disco	Change the drive's cable
+Copie antes o que for importante. Depois use outro cabo, no mesmo lugar.	Copy what matters first. Then use another cable, in the same place.
+Se o cabo é que falha.	Whether the cable is what fails.
+Voltar o cabo de antes.	Put the previous cable back.
+Usar outra porta USB	Use another USB port
+Ligue o disco em outra porta, direto no computador, sem hub.	Plug the drive into another port, straight into the computer, with no hub.
+Se a porta ou o hub é que falha.	Whether the port or the hub is what fails.
+Voltar para a porta de antes.	Go back to the previous port.
+Conferir os arquivos do jogo	Check the game files
+Na loja em que o jogo foi instalado, use a opção de verificar ou reparar os arquivos.	In the store the game was installed from, use the option to verify or repair the files.
+Se algum arquivo do jogo está estragado.	Whether a game file is damaged.
+Não há o que desfazer: a loja só repõe o que falta.	Nothing to undo: the store only replaces what is missing.
+Jogar sem nada desenhando sobre o jogo	Play with nothing drawing over the game
+Desligue as sobreposições da loja, do programa de voz e do Box Box.	Turn off the overlays of the store, the voice program and Box Box.
+Se um programa que desenha sobre o jogo é que o derruba.	Whether a program that draws over the game is what brings it down.
+Ligar de novo cada uma.	Turn each one on again.
+Dar mais ar ao computador	Give the computer more air
+Com ele desligado, limpe as saídas de ar. Depois use em superfície dura, com a traseira levantada e nada tapando a ventilação.	With it off, clean the air vents. Then use it on a hard surface, with the back raised and nothing blocking the airflow.
+Se o calor participa das quedas.	Whether heat plays a part in the crashes.
+Se as quedas param quando isso não está presente.	Whether the crashes stop when this is not present.
+Voltar a usar como antes.	Go back to using it as before.
+Deixar a IA local fora da placa de vídeo	Keep the local AI off the graphics card
+Em Ajustes, Voz e IA, passe o modelo para o processador ou deixe a IA desligada por uns dias.	In Settings, Voice and AI, move the model to the processor or leave the AI off for a few days.
+Voltar a mesma opção.	Put the same option back.
+Usar a placa com o Box Box fechado	Use the card with Box Box closed
+Feche o Box Box, no ícone perto do relógio, antes de jogar. As quedas continuam sendo anotadas pelo Windows, e eu leio quando você abrir de novo.	Close Box Box, from the icon near the clock, before playing. Windows keeps writing the crashes down, and I read them when you open it again.
+Se a leitura da placa pelo Box Box participa das quedas.	Whether Box Box reading the card plays a part in the crashes.
+Abrir o Box Box.	Open Box Box.
+Desligar em vez de suspender	Shut down instead of sleeping
+Por uns dias, desligue o computador quando parar de usar, e não feche a tampa com ele ligado.	For a few days, shut the computer down when you stop using it, and do not close the lid while it is on.
+Se as quedas vêm de como ele acorda.	Whether the crashes come from how it wakes up.
+Voltar a suspender.	Go back to sleep mode.
+Reiniciar uma vez por dia	Restart once a day
+Use Reiniciar, no menu Iniciar. Desligar nem sempre recomeça o Windows do zero.	Use Restart, in the Start menu. Shutting down does not always start Windows from scratch.
+Se as quedas vêm de muito tempo ligado.	Whether the crashes come from being on for too long.
+Usar só na tomada	Use it only plugged in
+Por uns dias, não use o computador na bateria.	For a few days, do not use the computer on battery.
+Se as quedas vêm da bateria.	Whether the crashes come from the battery.
+Não mexer no carregador com ele ligado	Leave the charger alone while it is on
+Ligue ou tire o carregador só com o computador desligado.	Plug or unplug the charger only with the computer off.
+Se as quedas vêm da troca entre tomada e bateria.	Whether the crashes come from switching between charger and battery.
+Voltar o driver de 	Roll back the driver for 
+No Gerenciador de Dispositivos, abra o aparelho, escolha Driver e Reverter Driver. Se a opção estiver apagada, o fabricante do computador tem a versão antiga.	In Device Manager, open the device, choose Driver and Roll Back Driver. If the option is greyed out, the computer maker has the old version.
+Se a culpa é da versão que entrou antes das quedas.	Whether the version that came in before the crashes is to blame.
+Atualizar o mesmo driver de novo.	Update the same driver again.
+Deixar um aparelho USB desligado	Leave a USB device unplugged
+. Tire pelo ícone de remover com segurança e use sem ele por uns dias.	. Take it out with the safely remove icon and go without it for a few days.
+Ligar o aparelho de novo.	Plug the device in again.
+Usar só os aparelhos USB que precisa	Use only the USB devices you need
+Tire hubs, adaptadores e o que não estiver usando, com o computador desligado.	Take out hubs, adapters and whatever you are not using, with the computer off.
+Se um aparelho USB participa das quedas.	Whether a USB device plays a part in the crashes.
+Ligar os aparelhos de novo, um por vez.	Plug the devices in again, one at a time.
+Ficar sem um programa: 	Go without a program: 
+Não abra esse programa por uns dias. Não precisa desinstalar.	Do not open this program for a few days. There is no need to uninstall it.
+Abrir o programa de novo.	Open the program again.
+Dar um descanso a um jogo: 	Give a game a rest: 
+Jogue outros por uns dias, pelo mesmo tempo de sempre.	Play others for a few days, for as long as usual.
+Se as quedas são desse jogo ou de qualquer um.	Whether the crashes belong to this game or to any game.
+Jogar de novo.	Play it again.
+Deixar mais memória livre	Leave more memory free
+Antes de jogar, feche o navegador e os programas que não vai usar.	Before playing, close the browser and the programs you will not use.
+Se as quedas vêm da memória cheia.	Whether the crashes come from full memory.
+Abrir os programas de novo.	Open the programs again.
+Baixar a qualidade das texturas	Lower the texture quality
+Nas opções do jogo, desça as texturas um nível, até a memória da placa não encher.	In the game options, lower the textures one level at a time, until the card's memory no longer fills up.
+Se as quedas vêm da memória da placa cheia.	Whether the crashes come from the card's memory being full.
+Voltar as texturas ao nível de antes.	Put the textures back to the previous level.
+Ainda não vi o resultado do teste. Ele aparece sozinho aqui depois que o Windows reiniciar.	I have not seen the test result yet. It shows up here by itself after Windows restarts.
+O Windows testou a memória e não achou erros. Isso não descarta tudo, mas tira ela da frente.	Windows tested the memory and found no errors. That does not rule everything out, but it moves memory out of the way.
+O Windows achou erros na memória. Leve isto à assistência.	Windows found errors in the memory. Take this to the repair shop.
+Ainda não vi essa mudança neste computador. A conta começa quando ela aparecer.	I have not seen this change on this computer yet. The count starts when it shows up.
+Não há quedas suficientes de antes para comparar.	There are not enough earlier crashes to compare with.
+ de uso pesado	 of heavy use
+Antes eram 	Before, there were 
+ momentos de queda em 	 crash moments in 
+Caiu de novo em 	It crashed again on 
+, com o teste valendo. Isso não explica as quedas sozinho. 	, with the test in effect. This alone does not explain the crashes. 
+ não entraram na conta, porque aquilo ainda estava presente.	 were left out, because that was still present.
+ Caiu com aquilo presente, e isso não conta contra o teste.	 It crashed with that present, which does not count against the test.
+ Durante o teste também mudou: 	 This also changed during the test: 
+Já dá para concluir: 	It can be concluded now: 
+ sem queda. 	 without a crash. 
+ A chance de ser só sorte é de menos de 	 The chance of it being just luck is under 
+Sem queda até aqui: 	No crash so far: 
+ que preciso para concluir. 	 that I need to conclude. 
+ Já houve 	 There were already 
+ seguidas sem cair antes do teste, então ele precisa passar disso.	 in a row without a crash before the test, so it has to go past that.
+O teste “	The test “
+” já tem resposta. 	” has its answer. 
+ O próximo passo está em Diagnóstico.	 The next step is in Diagnostics.
+1 dia com queda	1 day with a crash
+1 momento de queda	1 crash moment
+ dias com queda	 days with a crash
+ momentos de queda	 crash moments
+Presente em 	Present in 
+. Também esteve presente em 	. It was also present for 
+ sem queda nenhuma, 	 with no crash at all, 
+ do tempo de jogo medido. 	 of the measured play time. 
+ do tempo medido. 	 of the measured time. 
+Por acaso isso quase não acontece. 	By chance this almost never happens. 
+Ainda pode ser coincidência. 	It can still be a coincidence. 
+ Aparece nas mesmas quedas que: 	 It shows up in the same crashes as: 
+. Só um teste separa um do outro.	. Only a test tells them apart.
+Os 15 minutos depois de acordar da suspensão	The 15 minutes after waking from sleep
+Os 15 minutos depois de ligar	The 15 minutes after turning on
+Mais de 	More than 
+ h desde que o Windows foi iniciado	 h since Windows was started
+A hora seguinte a um erro de hardware que o próprio computador corrigiu	The hour after a hardware error the computer corrected by itself
+O dia seguinte à troca de um driver de 	The day after changing a driver for 
+O dia seguinte a uma atualização do Windows	The day after a Windows update
+Os 10 minutos depois de um aparelho USB se desconectar	The 10 minutes after a USB device disconnects
+A hora seguinte a um aparelho USB que o Windows desistiu de usar	The hour after a USB device Windows gave up on
+O aparelho USB ligado: 	The USB device plugged in: 
+Usar o programa 	Using the program 
+Os 5 minutos depois de ligar ou tirar o carregador	The 5 minutes after plugging or unplugging the charger
+O disco externo ligado: 	The external drive plugged in: 
+ não dá para concluir nada: preciso de pelo menos 	 nothing can be concluded: I need at least 
+Só acompanhei isso por pouco tempo. Preciso de pelo menos 	I have only followed this for a short time. I need at least 
+ horas.	 hours.
+Não estava presente em nenhuma, então não explica essas quedas.	It was not present in any, so it does not explain these crashes.
+Está presente quase o tempo todo, e por isso os registros não respondem. Só um tempo sem isso diria.	It is present almost all the time, so the records cannot answer. Only some time without it would tell.
+Já caiu 	It crashed 
+ vezes sem isso, e com isso não cai mais que o normal.	 times without it, and with it crashes are no more frequent than usual.
+Falta pouco: mais uma queda com isso presente já seria difícil de ser acaso.	Almost there: one more crash with this present would be hard to put down to chance.
+Falta saber: só outras 	Still unknown: only another 
+ quedas, todas com isso presente, deixariam de parecer acaso.	 crashes, all with this present, would stop looking like chance.
+Os registros não vão bastar para responder. Só um teste sem isso.	The records will not be enough to answer. Only a test without it.
+A placa a 	The card at 
+ °C ou mais	 °C or more
+A placa gastando 	The card drawing 
+ W ou mais	 W or more
+O clock da placa em 	The card clock at 
+ MHz ou mais	 MHz or more
+O clock da placa pulando 	The card clock jumping 
+ MHz ou mais em 3 minutos	 MHz or more within 3 minutes
+O processador a 	The processor at 
+O processador gastando 	The processor drawing 
+Menos de 	Less than 
+ GB de memória livre	 GB of free memory

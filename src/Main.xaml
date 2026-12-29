@@ -269,12 +269,14 @@
         <ListBox x:Name="MemoryPart" Style="{StaticResource Segments}" HorizontalAlignment="Left" Margin="0,0,0,18" AutomationProperties.Name="Parte do diagnóstico"><ListBoxItem Content="Quedas e calor" Tag="falls" IsSelected="True"/><ListBoxItem Content="Raio-x" Tag="pc"/><ListBoxItem Content="Aprendizado" Tag="learn"/></ListBox>
         <StackPanel x:Name="MemFalls">
         <Border Style="{StaticResource Card}" Padding="22,18,22,16" Margin="0,0,0,14"><StackPanel><UniformGrid x:Name="FallCounts" Rows="1" Margin="0,0,0,16"/><c:Falls x:Name="FallDays" Height="104" AutomationProperties.Name="Quedas nos últimos 30 dias"/></StackPanel></Border>
+        <StackPanel x:Name="FallTestArea"/>
         <Border Style="{StaticResource Card}" Padding="24,18,24,6"><StackPanel>
           <DockPanel><TextBlock x:Name="MarginText" DockPanel.Dock="Right" Style="{StaticResource Soft}" VerticalAlignment="Center"/><TextBlock Text="Folga de calor da placa" FontWeight="SemiBold"/></DockPanel>
           <c:Thermal x:Name="HeatScale" Height="58" Margin="0,14,0,12"/><Border Style="{StaticResource Rule}"/>
           <CheckBox x:Name="Steady" Margin="0,14" AutomationProperties.Name="Modo estabilidade"><StackPanel><TextBlock Text="Modo estabilidade"/><TextBlock x:Name="SteadyText" Style="{StaticResource Soft}" Margin="0,2,0,0"/></StackPanel></CheckBox>
         </StackPanel></Border>
         <StackPanel x:Name="ClueArea"><TextBlock Text="O que os registros dizem" Style="{StaticResource Head}"/><Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="ClueList"/></Border></StackPanel>
+        <StackPanel x:Name="WeighedArea"/>
         <StackPanel x:Name="PeriodArea"><TextBlock Text="Antes e depois de cada mudança" Style="{StaticResource Head}"/><Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="PeriodList"/></Border></StackPanel>
         <DockPanel><ListBox x:Name="FailureKind" DockPanel.Dock="Right" Style="{StaticResource Segments}" VerticalAlignment="Bottom" Margin="0,0,0,8" AutomationProperties.Name="Tipo de queda"><ListBoxItem Content="Tudo" Tag="0"/><ListBoxItem x:Name="FailureMine" Content="Notebook" Tag="1"/><ListBoxItem Content="Disco" Tag="2"/><ListBoxItem Content="Jogos" Tag="3"/></ListBox><TextBlock Text="Quedas" Style="{StaticResource Head}"/></DockPanel>
         <Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="FailureList"/></Border>
