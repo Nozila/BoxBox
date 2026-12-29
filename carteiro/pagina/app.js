@@ -186,7 +186,7 @@ function game(g) {
 function computer() {
   const s = state.pc; page_('pc', [s.tiles, state.can, s.cpuTemp > 0, s.gpuTemp > 0], () => {
     const t = el('div', 'tiles'); for (const x of s.tiles) { const b = el('button', 'tile' + (x.on ? ' on' : '')); b.disabled = !x.can; const w = el('span'); w.append(el('b', '', x.name), el('em', '', x.state)); b.append(icon(DRAW[x.glyph] || DRAW.e945), w); b.onclick = () => x.page ? open(x) : act('/api/press', { page: 'main', name: x.name }); t.append(b); }
-    if (state.can.see) { const b = el('button', 'tile wide'), w = el('span'); w.append(el('b', '', L('Ver a tela')), el('em', '', L('Uma foto de agora'))); b.append(icon(DRAW.e7f4), w); b.onclick = photo; t.append(b); }
+    if (state.can.see) { const b = el('button', 'tile wide'), w = el('span'); w.append(el('b', '', L('Ver a tela')), el('em', '', L('Uma foto de agora'))); b.append(icon(DRAW.e7f4), w); b.onclick = photo; t.append(b); } if (state.can.live) t.append(Tela.tile());
     return [t, card(head(L('Peça ao computador')), ideas([L('Abaixa o volume para 30'), L('O que está pesando no computador?'), L('Coloca o computador para dormir')]))];
   });
 }
