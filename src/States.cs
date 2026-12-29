@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+
+namespace BoxBox
+{
+    /// Why a file of the program did not open. Many readers answer with an empty list when that happens, and an empty list alone would be told as "nothing here yet".
+    static class Unread
+    {
+        /// null when it opens the way the readers open it, or when it does not exist. Only what Windows answered is said, never a guess.
+        internal static string Why(string file)
+        {
+            if (file == null) return null; string name = Path.GetFileName(file); for (int i = 0; ; i++) try { using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read)) { } return null; }
+            catch (FileNotFoundException) { return null; } catch (DirectoryNotFoundException) { return null; } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou abrir o arquivo ") + name + "."; }
+            catch (IOException e) { if (i < 4) { System.Threading.Thread.Sleep(20); continue; } int code = Marshal.GetHRForException(e) & 0xFFFF; return (code == 32 || code == 33 ? Lang.T("Outro programa está usando o arquivo ") : Lang.T("Não consegui ler o arquivo ")) + name + "."; }
+        }
+        /// The first of them that does not open.
+        internal static string Among(string folder, params string[] names) { foreach (string n in names) { string why = folder == null ? null : Why(Path.Combine(folder, n)); if (why != null) return why; } return null; }
+    }
+
+    /// The three things a card says when it has nothing to show: it is empty, it is still reading, or it failed. Each card that reads something uses these.
+    sealed partial class Ui
+    {
+        /// Inside a card: what happened and the way out.
+        FrameworkElement Failed_(string title, string text, params Button[] ways)
+        {
+            DockPanel d = new DockPanel(); d.Tag = "failed"; d.Margin = new Thickness(0, 16, 0, 16); d.Children.Add(Symbol("\uE783", "Hot")); StackPanel s = new StackPanel(); TextBlock t = new TextBlock(); t.Text = Tied(title); t.TextWrapping = TextWrapping.Wrap; t.FontWeight = FontWeights.SemiBold; AutomationProperties.SetLiveSetting(t, AutomationLiveSetting.Polite); s.Children.Add(t);
+            if (!string.IsNullOrEmpty(text)) { TextBlock m = Small(text); m.Margin = new Thickness(0, 3, 0, 0); m.LineHeight = 19; m.MaxWidth = 760; m.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(m); } WrapPanel row = new WrapPanel(); foreach (Button b in ways) if (b != null) { b.Margin = new Thickness(0, 10, 8, 0); row.Children.Add(b); } if (row.Children.Count > 0) s.Children.Add(row); d.Children.Add(s); return d;
+        }
+        FrameworkElement Reading_(string title, string text) { FrameworkElement f = Nothing("\uE9D9", title, text); f.Tag = "reading"; return f; }
+        Button Retry_(Action again) { return Act(Lang.T("Tentar de novo"), delegate { if (!example) again(); }); }
+        bool Fails_ { get { return example && staged_ == "falha"; } } bool Waits_ { get { return example && staged_ == "lendo"; } }
+
+        // ---- the history: matches, falls, games and tests, all read together
+        string bookLost; bool bookSeen;
+        /// null when the history was read. Otherwise the card says that, instead of saying that there is nothing.
+        FrameworkElement Gap_()
+        {
+            string why = Fails_ ? Lang.T("Outro programa está usando o arquivo ") + "partidas.json." : example ? null : bookLost; if (why != null) return Failed_(Lang.T("Não consegui ler o histórico"), why + Lang.T(" Nada foi apagado, e eu tento de novo sozinho."), Retry_(delegate { bookStamp = -1; Read(); }));
+            return Waits_ || !example && !bookSeen ? Reading_(Lang.T("Lendo o histórico"), Lang.T("Leva alguns segundos.")) : null;
+        }
+        FrameworkElement Past_(string glyph, string title, string text) { return Gap_() ?? Nothing(glyph, title, text); }
+        /// There is something to show, but it is from before the failure.
+        void Older_(StackPanel to) { if (!example && bookLost != null) to.Children.Add(Note_(bookLost + Lang.T(" O que aparece aqui é da última leitura que deu certo."), "Hot")); }
+
+        DateTime lostTry; /// A file that did not open is tried again every five seconds, not at every tick of the page.
+        bool Turn_() { if ((DateTime.Now - lostTry).TotalSeconds < 5) return false; lostTry = DateTime.Now; return true; }
+
+        // ---- something that was asked for and did not happen
+        string failNote; DateTime failUntil;
+        /// Says it at the foot of the window for a while, wherever the person is.
+        void Fail_(string say) { failNote = say; failUntil = DateTime.Now.AddSeconds(12); Notice_(say); }
+        string Failing { get { return failNote != null && DateTime.Now < failUntil ? failNote : null; } }
+        void Notice_(string problem) { Say("NoticeText", problem ?? ""); Get<Border>("Notice").Visibility = If(problem != null); if (problem != null && problem != noticed) Glide.Come(Get<Border>("Notice"), 0, 26, 0, 320); noticed = problem; }
+        /// For what is written to the disk: false means that it was not kept.
+        bool Saved_(bool saved) { if (!saved) Fail_(Lang.T("Não consegui gravar. Veja se o disco está cheio ou se a pasta do Box Box permite gravar.")); return saved; }
+        /// Opens a page of Windows, or says that it did not open.
+        void Settings_(string page) { if (example) return; try { using (System.Diagnostics.Process.Start(page)) { } } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu essa página. Procure por ela nas configurações do Windows.")); } }
+    }
+}

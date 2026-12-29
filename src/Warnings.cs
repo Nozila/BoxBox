@@ -23,7 +23,7 @@ namespace BoxBox
     /// The history of warnings. One file, written by the program near the clock and by the window, never by both at once.
     public sealed class Ledger
     {
-        public const string Name = "avisos.json"; const int Most = 200; public List<Seen> List { get; set; } public List<string> Quiet { get; set; } [ScriptIgnore] public bool Dirty; // Quiet: what the user asked not to see again
+        public const string Name = "avisos.json"; const int Most = 200; public List<Seen> List { get; set; } public List<string> Quiet { get; set; } [ScriptIgnore] public bool Dirty, Unsaved; // Quiet: what the user asked not to see again
         public Ledger() { List = new List<Seen>(); Quiet = new List<string>(); }
         static Ledger Load(string file)
         {
@@ -32,7 +32,7 @@ namespace BoxBox
         public static Ledger Read(string folder) { try { return Load(Path.Combine(folder, Name)); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
         public static Ledger Edit(string folder, Action<Ledger> change)
         {
-            string file = Path.Combine(folder, Name); using (Mutex m = new Mutex(false, "BoxBox.Avisos")) { try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Ledger l = Load(file); change(l); if (l.Dirty) { if (l.List.Count > Most) l.List.RemoveRange(0, l.List.Count - Most); Store.Write(file, new JavaScriptSerializer().Serialize(l)); l.Dirty = false; } return l; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } finally { m.ReleaseMutex(); } }
+            string file = Path.Combine(folder, Name); using (Mutex m = new Mutex(false, "BoxBox.Avisos")) { try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Ledger l = Load(file); change(l); if (l.Dirty) { if (l.List.Count > Most) l.List.RemoveRange(0, l.List.Count - Most); l.Unsaved = !Store.Write(file, new JavaScriptSerializer().Serialize(l)); l.Dirty = false; } return l; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } finally { m.ReleaseMutex(); } }
         }
         Seen Going(string id, string key) { return List.FindLast(delegate(Seen s) { return s.Open && s.Id == id && s.Key == key; }); }
 

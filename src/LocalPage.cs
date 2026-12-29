@@ -112,7 +112,7 @@ namespace BoxBox
         // ---- others
         void LookUp(string words)
         {
-            if (seeking || example) return; seeking = true; lookNote = null; found = null; ShowAssist(); ThreadPool.QueueUserWorkItem(delegate { List<Gguf> l = null; string bad = null; try { l = Gguf.Look(words); } catch (InvalidOperationException e) { bad = e.Message; } Window.Dispatcher.BeginInvoke(new Action(delegate { seeking = false; found = l; lookNote = bad ?? (l.Count == 0 ? Lang.T("Nenhum fabricante tem um modelo de conversa com esse nome.") : l.Count == 1 ? Lang.T("1 modelo encontrado.") : l.Count + Lang.T(" modelos, do mais baixado ao menos.")); ShowAssist(); })); });
+            if (seeking || example) return; seeking = true; lookNote = null; found = null; ShowAssist(); ThreadPool.QueueUserWorkItem(delegate { List<Gguf> l = null; string bad = null; try { l = Gguf.Look(words); } catch (InvalidOperationException e) { bad = e.Message; } catch (Exception) { bad = Lang.T("A procura falhou. Confira a internet e tente de novo."); } Window.Dispatcher.BeginInvoke(new Action(delegate { seeking = false; found = l; lookNote = bad ?? (l.Count == 0 ? Lang.T("Nenhum fabricante tem um modelo de conversa com esse nome.") : l.Count == 1 ? Lang.T("1 modelo encontrado.") : l.Count + Lang.T(" modelos, do mais baixado ao menos.")); ShowAssist(); })); });
         }
         void FoundRows(StackPanel to)
         {
