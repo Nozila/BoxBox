@@ -4902,3 +4902,102 @@ jogos ocupam	games take
 sem dado	no data
 Conferir arquivos	Check files
 Downloads	Downloads
+Galeria	Gallery
+A placa de vídeo caiu nos últimos dias, então não gravo com ela. Dá para mudar isso em Jogos, Galeria.	The graphics card failed in the last few days, so I don't record with it. You can change this in Games, Gallery.
+O Windows não deixou gravar. 	Windows did not allow recording. 
+A repetição está desligada. Ligue em Jogos, Galeria, e ela passa a guardar os últimos instantes.	Instant replay is off. Turn it on in Games, Gallery, and it will keep the last moments.
+A repetição ainda não começou. Ela começa com o jogo na frente.	Instant replay has not started yet. It starts with the game in front.
+Ainda não há nada guardado.	There is nothing kept yet.
+Salvei os últimos 	I saved the last 
+Não havia nada para guardar.	There was nothing to keep.
+Não consegui escrever na pasta das gravações: 	I could not write to the recordings folder: 
+O Windows não deixou escrever na pasta das gravações.	Windows did not allow writing to the recordings folder.
+O Windows não conseguiu guardar a imagem.	Windows could not save the image.
+O jogo não está na frente, então não tirei a foto.	The game is not in front, so I did not take the photo.
+A tela não mandou nenhuma imagem.	The screen did not send any image.
+Box Box gravando	Box Box recording
+Recuperei a gravação que estava aberta quando o computador desligou: 	I recovered the recording that was open when the computer went off: 
+Não encontrei a placa que desenha a tela deste jogo.	I could not find the graphics card that draws this game's screen.
+Esta tela está girada, e ainda não sei gravar assim.	This screen is rotated, and I cannot record it that way yet.
+O Windows não deixa copiar esta tela por esta placa. Em notebooks com duas placas, escolha a placa econômica para o Box Box em Configurações do Windows, Tela, Elementos gráficos.	Windows does not allow copying this screen through this graphics card. On laptops with two, choose the power saving one for Box Box in Windows Settings, Display, Graphics.
+Já há programas demais copiando esta tela. Feche outro gravador e tente de novo.	Too many programs are already copying this screen. Close another recorder and try again.
+O Windows não deixou copiar a tela agora	Windows did not allow copying the screen now
+A placa de vídeo parou de responder e voltou, então a gravação terminou.	The graphics card stopped responding and came back, so the recording ended.
+A tela deixou de ser copiada por mais de 20 segundos, então a gravação terminou.	The screen could not be copied for more than 20 seconds, so the recording ended.
+Esta tela está em um formato de cor que ainda não sei gravar. Desligue o HDR para gravar.	This screen uses a color format I cannot record yet. Turn HDR off to record.
+Este Windows não separa o som do jogo, então o vídeo fica sem som. Dá para escolher Tudo que toca.	This Windows cannot separate the game's sound, so the video has no sound. You can choose Everything that plays.
+Não encontrei um microfone.	I could not find a microphone.
+O Windows não deixou ouvir.	Windows did not allow listening.
+O Windows não deixou usar o microfone. Veja em Configurações do Windows, Privacidade.	Windows did not allow the microphone. Check Windows Settings, Privacy.
+O aparelho de som mudou no meio da gravação, então o resto fica sem som.	The sound device changed during the recording, so the rest has no sound.
+Gravador	Recorder
+Usar o gravador do Box Box	Use the Box Box recorder
+Copia a tela pelo próprio Windows, sem entrar no jogo, e só com o jogo na frente. Uma luz no canto mostra quando está gravando, e ela não sai no vídeo. Desligado, os atalhos usam o gravador do Windows.	Copies the screen through Windows itself, without entering the game, and only with the game in front. A light in the corner shows when it is recording, and it does not appear in the video. When off, the shortcuts use the Windows recorder.
+Repetição instantânea	Instant replay
+Com o jogo aberto, guarda sempre os últimos instantes e joga fora o que passou. Só vira vídeo quando você pede.	With the game open, it always keeps the last moments and throws away what is older. It only becomes a video when you ask.
+Duração da repetição	Replay length
+Luz de gravação	Recording light
+Gravar mesmo com a placa caindo	Record even with the card failing
+Quando a placa NVIDIA caiu nos últimos 7 dias, eu não gravo com ela, para não piorar.	When the NVIDIA card failed in the last 7 days, I don't record with it, so as not to make it worse.
+Atalhos	Shortcuts
+A da tela	Same as the screen
+Quadros por segundo	Frames per second
+Leve	Light
+Boa	Good
+Alta	High
+Ocupa cerca de um terço a menos. O Windows pode pedir uma extensão paga para abrir, e nem todo site aceita.	Takes about a third less space. Windows may ask for a paid extension to open it, and not every site accepts it.
+O que gravar	What to record
+Só o jogo deixa de fora a conversa do Discord e a música.	Game only leaves out the Discord chat and your music.
+Só o jogo	Game only
+Tudo que toca	Everything that plays
+Gravar o microfone	Record the microphone
+Sua voz entra no vídeo, junto com o som.	Your voice goes into the video, together with the sound.
+Pasta das gravações	Recordings folder
+Onde ficam	Where they go
+Cada jogo ganha a sua. Vazio volta para a pasta Vídeos.	Each game gets its own. Empty goes back to the Videos folder.
+Espaço para as gravações	Space for recordings
+Ao chegar no limite, paro de gravar e aviso. Nunca apago um vídeo seu.	At the limit, I stop recording and tell you. I never delete a video of yours.
+A diferença é menor que a variação normal do jogo.	The difference is smaller than the game's normal variation.
+O gravador está desligado	The recorder is off
+Ligue abaixo, em Gravador. Nada é gravado antes disso.	Turn it on below, in Recorder. Nothing is recorded before that.
+Gravando há 	Recording for 
+Guardando os últimos 	Keeping the last 
+Usando o gravador do Windows	Using the Windows recorder
+Pronto para gravar	Ready to record
+Esperando um jogo	Waiting for a game
+Em pausa: o jogo não está na frente.	Paused: the game is not in front.
+Abra um jogo e use os atalhos.	Open a game and use the shortcuts.
+Gravar	Record
+Salvar o que passou	Save what just happened
+Foto	Photo
+Quem comprime	Encoder
+Processador, imagem reduzida	Processor, smaller picture
+Tempo por imagem	Time per frame
+Processador do Box Box	Box Box CPU use
+Imagens perdidas	Dropped frames
+Custo neste jogo: 	Cost in this game: 
+Volte para o jogo: só gravo com ele na frente.	Go back to the game: I only record with it in front.
+Nenhuma gravação ainda.	No recordings yet.
+arquivos	files
+Vídeos e fotos	Videos and photos
+O que você gravar ou fotografar em um jogo aparece aqui, separado por jogo.	What you record or photograph in a game appears here, separated by game.
+Foto de 	Photo of 
+Mostrar na pasta: 	Show in folder: 
+Mostrar na pasta	Show in folder
+Mandar para a Lixeira?	Send to the Recycle Bin?
+Ficar	Keep
+Mandei para a Lixeira: 	Sent to the Recycle Bin: 
+Não consegui apagar. O arquivo pode estar aberto em outro programa.	I could not delete it. The file may be open in another program.
+Usa o gravador do Windows, ou o do Box Box quando ele está ligado em Galeria.	Uses the Windows recorder, or the Box Box one when it is on in Gallery.
+Não consegui criar o vídeo: 	I could not create the video: 
+O vídeo não fechou	The video did not close
+A gravação parou: 	The recording stopped: 
+O que já estava gravado foi guardado.	What was already recorded was kept.
+O disco está quase cheio, então parei de gravar. Apague algum vídeo na Galeria ou troque a pasta.	The disk is almost full, so I stopped recording. Delete a video in the Gallery or change the folder.
+As gravações chegaram ao limite de 	The recordings reached the limit of 
+ GB que você escolheu, então parei. Nada foi apagado.	 GB you chose, so I stopped. Nothing was deleted.
+Ainda medindo: preciso de um minuto e meio de jogo com a gravação e outro sem.	Still measuring: I need a minute and a half of play with recording and the same without it.
+ FPS sem gravar, 	 FPS without recording, 
+ gravando. 	 while recording. 
+Custou cerca de 	It cost about 
+Não houve perda.	There was no loss.

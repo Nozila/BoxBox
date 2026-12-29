@@ -293,6 +293,7 @@ namespace BoxBox
         public bool GpuTune { get; set; }       // use the undervolt in games
         public int GpuMemory { get; set; } public int GpuWatts { get; set; } public bool DriverWatch { get; set; } public int Updates { get; set; } /* a new version of this program: 0 puts it in by itself, 1 only tells, 2 never asks */ // MHz more on the memory of the chip; share of its energy limit, 0 = all; ask once a week for a newer driver
         public List<Preset> Presets { get; set; } public string OnBattery { get; set; } public Preset Before { get; set; } public List<Combo> Combos { get; set; } // Before: how things were before the plug was pulled
+        public TapeSetup Tape { get; set; } // recording of the games
         public int Warmth { get; set; } public bool WarmNight { get; set; } public bool WinLock { get; set; } // tone of the screen, 0 neutral to 2
         public int GpuOffset { get; set; }      // MHz added to the voltage curve, 0 = as shipped
         public double GpuBefore { get; set; } public double GpuAfter { get; set; } // watts at 1800 MHz, measured by the test
@@ -304,7 +305,7 @@ namespace BoxBox
         /// What is really done, with the parts that were left out turned off. The user's own choices stay as they are.
         public Config Working()
         {
-            if (Areas == null) return this; Config c = Clone(); if (!Has("games")) { c.Overlay = 0; c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
+            if (Areas == null) return this; Config c = Clone(); if (!Has("games")) { c.Overlay = 0; c.Tape = new TapeSetup(); c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
         }
         public Config() { Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; Presets = new List<Preset>(); Combos = new List<Combo>(); GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
 
@@ -326,7 +327,7 @@ namespace BoxBox
 
         public void Repair()
         {
-            Updates = Math.Max(0, Math.Min(2, Updates)); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
+            Updates = Math.Max(0, Math.Min(2, Updates)); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Tape == null) Tape = new TapeSetup(); Tape.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
             if (Games == null) Games = new List<string>(); if (Presets == null) Presets = new List<Preset>(); Presets.RemoveAll(delegate(Preset p) { return p == null || string.IsNullOrEmpty(p.Name) || p.Name.Length > 40; }); if (Presets.Count > Preset.Most) Presets.RemoveRange(Preset.Most, Presets.Count - Preset.Most); if (Combos == null) Combos = new List<Combo>(); Combos.RemoveAll(delegate(Combo x) { return x == null || string.IsNullOrEmpty(x.Text) || x.Text.Length > 200; }); if (Combos.Count > 12) Combos.RemoveRange(12, Combos.Count - 12); Warmth = Math.Max(0, Math.Min(2, Warmth)); GpuMemory = GpuLimits.Memory(GpuMemory); GpuWatts = GpuLimits.Watts(GpuWatts);
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);

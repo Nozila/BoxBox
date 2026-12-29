@@ -68,6 +68,7 @@ namespace BoxBox
         public int[][] Past { get; set; } [System.Web.Script.Serialization.ScriptIgnore] public string Spoken { get; set; } /* what the assistant is saying over the game; not part of the readings */ public Stats Aside(string text) { Stats s = (Stats)MemberwiseClone(); s.Spoken = text; return s; } public string Say { get; set; } public string SayMore { get; set; } public int SayKind { get; set; } public List<Warn> Warns { get; set; } public int Turn { get; set; } // filled by Watcher: Warns is everything wrong now, Turn the one being shown
         public int Test { get; set; } public int TestLeft { get; set; } public string TestText { get; set; } // benchmark: 0 nothing, 1 waiting, 2 recording, 3 result
         public int Charge { get; set; }          // battery limit in force, 0 = none, -1 = not available
+        public TapeState Tape { get; set; } // the recorder, null while it is not in use
         public Stats() { Core = Ahead = VideoUsed = -1; MouseLeft = FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
 
         public const double LowMemory = 1.5;
