@@ -90,6 +90,7 @@ nav button svg{width:23px;height:23px}
 .item.done>.tick{background:var(--key);border-color:var(--key);color:var(--on)}
 .item.done>span{color:var(--soft);text-decoration:line-through}
 .item>.sign{width:22px;height:22px;color:var(--c,var(--soft));align-self:flex-start;margin-top:1px}
+.filehead{align-items:center}.filehead .mini{width:44px;height:44px;margin:-10px -10px -10px 0;display:grid;place-items:center;color:var(--soft)}.filehead .mini svg{width:20px;height:20px}
 .item>.go{width:18px;height:18px;color:var(--soft)}
 .item .mini{width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;display:grid;place-items:center;color:var(--soft)}.item .mini svg{width:20px;height:20px}
 .pic{width:44px;height:44px;border-radius:13px;background:var(--fill);display:grid;place-items:center;font-weight:650;font-size:15px;flex:none}

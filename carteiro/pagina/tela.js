@@ -190,3 +190,57 @@ globalThis.Tela = (() => {
   function tile() { const b = el('button', 'tile wide on'), w = el('span'); w.append(el('b', '', L('Usar o computador daqui')), el('em', '', L('Tela ao vivo, mouse e teclado'))); b.append(icon(PIC.pad), w); b.onclick = open; return b; }
   return { tile, open, toDesk, toView, matrix, settle, slide, zoom, follow, whole, Fingers, typed, join, parse, Order, Clock, Slow, codec };
 })();
+// Files between this phone and one folder of the computer. The other side is src/Satchel.cs. They go in pieces that grow or shrink with the connection, so that the live screen never waits long behind one of them.
+globalThis.Arquivos = (() => {
+  const LEAST = 32768, MOST = 1 << 20, IOS = /iPhone|iPad/.test(globalThis.navigator && navigator.userAgent || '');
+  /** Each piece should take about a quarter of a second. */
+  const next = (n, ms) => ms < 130 ? Math.min(MOST, n * 2) : ms > 450 ? Math.max(LEAST, n >> 1) : n;
+  const size = n => n < 1000 ? n + ' B' : (n < 1e6 ? [n / 1024, ' KB'] : n < 1e9 ? [n / 1048576, ' MB'] : [n / 1073741824, ' GB']).map((x, i) => i ? x : x.toLocaleString(LOC(), { maximumFractionDigits: x < 10 ? 1 : 0 })).join('');
+  const text = b => { let s = ''; for (let i = 0; i < b.length; i += 32766) s += btoa(String.fromCharCode.apply(null, b.subarray(i, i + 32766))); return s; };
+  const post = (what, body) => send('/api/files/' + what, body || {}), rest = ms => new Promise(g => setTimeout(g, ms));
+  let key = null, state = 'off', why = '', folder = null, moves = [], busy = false, turn = 0, back = null;
+  const redraw = () => { if (typeof page !== 'undefined' && page === 'files') files(); if (back) back(); };
+  const WHY = { off: () => L('Isso está desligado no computador. Ligue em Ajustes, Conexões, Trocar arquivos com o celular.'), no: () => L('Não foi permitido no computador. Espere um minuto para pedir de novo.'), stop: () => L('Alguém tocou em Parar no computador.'), late: () => L('Ninguém respondeu no computador em 30 segundos.'), idle: () => L('Encerrei depois de 10 minutos sem uso.'), shut: () => L('O computador está bloqueado.'), busy: () => L('Outro aparelho está trocando arquivos agora.'), gone: () => L('A conexão com o computador acabou.') };
+  const BAD = { big: () => L('Passa do tamanho que o computador aceita.'), full: () => L('Falta espaço no disco do computador.'), many: () => L('Já foram 200 arquivos de uma vez. Peça de novo para continuar.'), changed: () => L('O arquivo mudou no computador. Atualize a lista.'), disk: () => L('O computador não conseguiu usar a pasta.'), lost: () => L('O envio foi interrompido.') };
+  function ended(w) { key = null; state = 'off'; why = w && w !== 'phone' ? w : ''; folder = null; for (const m of moves) if (m.state === 'wait' || m.state === 'go') { m.state = 'bad'; m.why = L('O envio foi interrompido.'); } redraw(); }
+  async function ask() {
+    const mine = ++turn; state = 'asking'; why = ''; redraw(); try { for (let r = await (await post('ask')).json(); mine === turn; r = await (await post('how')).json()) { if (r.state === 'on') { key = r.key; state = 'on'; await list(); run(); return; } if (r.state !== 'asking') { ended(r.why || 'gone'); return; } await rest(700); } } catch (e) { if (mine === turn && e.message !== 'pair') ended('gone'); }
+  }
+  function end() { turn++; const k = key; ended(''); post('end', { key: k }).catch(() => { }); }
+  /** A request of this exchange. When the computer has ended it, that is where the page finds out. */
+  async function call(what, body) { const r = await post(what, { key, ...body }); if (r.status === 409) { const o = await r.json(); if (o.state) { ended(o.why || 'gone'); throw new Error('over'); } throw Object.assign(new Error('no'), { why: o.why }); } if (!r.ok) throw Object.assign(new Error('no'), { why: 'lost' }); return r; }
+  async function list() { try { folder = await (await call('list', {})).json(); } catch (e) { } redraw(); }
+  /** The connection may fall in the middle: it goes on from where the computer says that it stopped. */
+  async function tough(f) { for (let n = 0; ; n++) try { return await f(); } catch (e) { if (e.message === 'over' || e.message === 'no' || e.message === 'pair' || n > 7) throw e; await rest(Math.min(8000, 500 * 2 ** n)); } }
+  async function up(m) {
+    if (folder && m.file.size > folder.most) throw Object.assign(new Error('no'), { why: 'big' }); let o = await (await call('new', { name: m.file.name, size: m.file.size })).json(), at = 0, n = 65536; const id = o.id;
+    while (!o.done) { if (m.stop) { await call('drop', {}); throw new Error('stop'); } const t = performance.now(), data = text(new Uint8Array(await m.file.slice(at, at + n).arrayBuffer())); o = await tough(async () => (await call('put', { id, at, data })).json()); at = o.have; n = next(n, performance.now() - t); m.done = at; paint(m); } m.name = o.name;
+  }
+  async function down(m) {
+    let at = 0, n = 65536, parts = []; while (at < m.size) { if (m.stop) throw new Error('stop'); const t = performance.now(), b = await tough(async () => (await call('get', { name: m.name, size: m.size, at, want: n })).arrayBuffer()); if (!b.byteLength) throw Object.assign(new Error('no'), { why: 'changed' }); parts.push(new Blob([b])); at += b.byteLength; n = next(n, performance.now() - t); m.done = at; paint(m); if (parts.length > 64) parts = [new Blob(parts)]; }
+    m.blob = new File(parts, m.name, { type: KIND[m.name.split('.').pop().toLowerCase()] || 'application/octet-stream' }); if (!IOS) keep_(m);
+  }
+  const KIND = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic', mp4: 'video/mp4', mov: 'video/quicktime', mp3: 'audio/mpeg', m4a: 'audio/mp4', pdf: 'application/pdf', txt: 'text/plain', zip: 'application/zip' };
+  /** The iPhone only lets a file out by its own sheet, and only right after a touch. */
+  async function keep_(m) { if (IOS && navigator.canShare && navigator.canShare({ files: [m.blob] })) try { await navigator.share({ files: [m.blob] }); return; } catch (e) { if (e.name === 'AbortError') return; } const u = URL.createObjectURL(m.blob), a = el('a'); a.href = u; a.download = m.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+  /** One at a time, so that each goes as fast as it can. */
+  async function run() { if (busy || state !== 'on') return; busy = true; try { for (let m; m = moves.find(x => x.state === 'wait');) { m.state = 'go'; redraw(); try { await (m.file ? up(m) : down(m)); m.state = 'done'; if (m.file) { m.file = { size: m.file.size }; list(); } } catch (e) { if (e.message === 'over') return; m.state = 'bad'; m.why = e.message === 'stop' ? L('Cancelado.') : (BAD[e.why] || BAD.lost)(); } redraw(); } } finally { busy = false; } }
+  function add(l) { for (const f of l) moves.unshift({ id: ++turnId, file: f, name: f.name, size: f.size, done: 0, state: 'wait' }); trim(); redraw(); run(); } let turnId = 0;
+  function trim() { const open = moves.filter(m => m.state === 'wait' || m.state === 'go'); moves = [...open, ...moves.filter(m => !open.includes(m)).slice(0, 20)]; }
+  const lines = new Map(); function paint(m) { const x = lines.get(m.id); if (!x) return; const p = m.size ? m.done / m.size : 1; x[0].style.transform = 'scaleX(' + p + ')'; x[1].textContent = Math.floor(p * 100) + '%, ' + size(m.done) + L(' de ') + size(m.size); }
+  function row(m) {
+    const r = el('div', 'item'), w = el('span', '', m.name), u = el('small'); r.append(w); w.append(u); if (m.state === 'go') { const b = el('div', 'bar'), i = el('i'); i.style.background = 'var(--key)'; i.style.transition = 'none'; b.append(i); w.append(b); lines.set(m.id, [i, u]); paint(m); } else u.textContent = m.state === 'wait' ? L('Na fila, ') + size(m.size) : m.state === 'bad' ? m.why : (m.blob ? L('Chegou neste aparelho, ') : L('Chegou no computador, ')) + size(m.size);
+    if (m.state === 'go' || m.state === 'wait') r.append(mini(DRAW.cross, L('Cancelar: ') + m.name, () => { m.stop = true; if (m.state === 'wait') { m.state = 'bad'; m.why = L('Cancelado.'); redraw(); } })); else if (m.blob) { const b = el('button', 'act', L('Guardar')); b.onclick = () => keep_(m); r.append(b); } return r;
+  }
+  function pick() { const i = el('input'); i.type = 'file'; i.multiple = true; i.onchange = () => add(i.files); i.click(); }
+  /** What to show, on the page of the files or over the live screen. */
+  function view() {
+    lines.clear(); if (state === 'asking') { const b = el('button', 'act', L('Cancelar')), c = card(head(L('Confirme no computador')), el('p', 'sub', L('Toque em Permitir na tela dele. O pedido vale por 30 segundos.'))), d = el('div', 'row'); b.onclick = end; d.append(b); c.append(d); return [c]; }
+    if (state !== 'on') { const b = el('button', 'act main', L('Pedir para trocar arquivos')), d = el('div', 'row'), c = card(head(L('Do celular para o computador, e de volta')), el('p', 'sub', L('Tudo passa por uma única pasta do computador, escolhida lá. Alguém precisa permitir na tela dele.'))); if (why) c.append(el('p', 'sub note', (WHY[why] || WHY.gone)())); b.onclick = ask; d.append(b); c.append(d); return moves.length ? [c, card(head(L('Desta vez')), list_(moves.map(row)))] : [c]; }
+    const go = el('button', 'act main', L('Escolher arquivos')), stop = el('button', 'act', L('Encerrar')), d = el('div', 'row'); go.onclick = pick; stop.onclick = end; d.append(go, stop); const c = card(head(L('Mandar para o computador'), folder ? L('até ') + size(folder.most) : ''), el('p', 'sub', L('Caem na pasta ') + (folder ? folder.folder : '…') + L('. Nada é aberto sozinho.')), d), all = [c]; if (moves.length) all.push(card(head(L('Desta vez')), list_(moves.map(row))));
+    const again = mini('M20 12a8 8 0 1 1-2.500-5.800M20 4v4h-4', L('Atualizar a lista'), list), h = head(L('Pegar do computador')); h.append(again); h.classList.add('filehead'); all.push(card(h, !folder ? el('p', 'sub', L('Lendo a pasta…')) : folder.files.length ? list_(folder.files.map(f => { const r = el('button', 'item'), i = icon('M12 4v11m-5-5 5 5 5-5M5 20h14'); i.setAttribute('class', 'sign'); const w = el('span', '', f[0]); w.append(el('small', '', size(f[1]) + ', ' + day(f[2]))); r.append(w, i); r.onclick = () => { if (!moves.some(m => !m.file && m.name === f[0] && (m.state === 'wait' || m.state === 'go'))) Arquivos.get(f); }; return r; })) : el('p', 'sub', L('A pasta está vazia. No computador, coloque nela o que você quer pegar aqui.')))); return all;
+  }
+  const list_ = rows => { const l = el('div', 'list'); l.append(...rows); return l; };
+  function files() { page_('files', [state, why, folder, moves.map(m => [m.id, m.state, m.why]), LOC()], view); }
+  return { files, view, over(f) { back = f; }, next, text, size, ask, end, add, get(f) { moves.unshift({ id: ++turnId, name: f[0], size: f[1], done: 0, state: 'wait' }); trim(); redraw(); run(); }, get moves() { return moves; }, get folder() { return folder; }, get on() { return state === 'on'; } };
+})();

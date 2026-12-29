@@ -25,7 +25,7 @@ namespace BoxBox
         }
         sealed class FakeSill : ISill
         {
-            internal int Asked, Shown, Hidden; internal bool Broken; internal Action<bool> Answer; internal Action Stop, Taken; internal string Clip = "texto daqui"; public bool Ask(string w, int s, Action<bool> a) { Asked++; Answer = a; return true; } public bool Show(string w, Action s, Action t) { if (Broken) return false; Shown++; Stop = s; Taken = t; return true; } public void Hide() { Hidden++; } public string Read() { return Clip; } public bool Write(string t) { Clip = t; return true; } public void Dispose() { }
+            internal int Asked, Shown, Hidden; internal bool Broken; internal Action<bool> Answer; internal Action Stop, Taken; internal string Clip = "texto daqui"; public bool Ask(string t, string w, string x, int s, Action<bool> a) { Asked++; Answer = a; return true; } public bool Tell(string x, Action s) { if (Broken) return false; Shown++; Stop = s; return true; } public bool Show(string w, Action s, Action t) { if (Broken) return false; Shown++; Stop = s; Taken = t; return true; } public void Hide() { Hidden++; } public string Read() { return Clip; } public bool Write(string t) { Clip = t; return true; } public void Dispose() { }
         }
         static byte[] Pixels_(int w, int h) { return new byte[w * h * 4]; }
         static List<Rectangle> Quilted_(int cols, int rows, params int[] on) { bool[] d = new bool[cols * rows]; foreach (int i in on) d[i] = true; return Quilt.Join(d, cols, rows, cols * 64, rows * 64, 24); }

@@ -4902,3 +4902,17 @@ jogos ocupam	games take
 sem dado	no data
 Conferir arquivos	Check files
 Downloads	Downloads
+Esse aparelho verá tudo que aparecer aqui e poderá usar o mouse e o teclado, até você parar.	That device will see everything shown here and can use the mouse and keyboard until you stop it.
+Trocar arquivos com este aparelho?	Exchange files with this device?
+Ele poderá pegar o que está na pasta 	It will be able to take what is in the folder 
+ e mandar arquivos para ela. Nada do que chega é aberto sozinho.	 and send files to it. Nothing that arrives opens by itself.
+ está trocando arquivos com este computador	 is exchanging files with this computer
+ mandou 	 sent 
+Trocar arquivos com o celular	Exchange files with the phone
+Manda e recebe arquivos por uma única pasta. A pergunta aparece aqui, e nada do que chega é aberto sozinho.	Sends and receives files through a single folder. The question shows up here, and nothing that arrives opens by itself.
+Escolher	Choose
+A pasta que o celular pode ver e onde caem os arquivos que ele manda.	The folder the phone can see and where the files it sends land.
+Pasta do celular	Phone folder
+. Coloque aqui o que quer pegar no celular.	. Put here what you want to get on the phone.
+Maior arquivo que o celular pode mandar	Largest file the phone can send
+Também para sozinho se faltar espaço no disco.	It also stops by itself if the disk runs short of space.

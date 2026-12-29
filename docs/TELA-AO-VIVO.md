@@ -30,6 +30,21 @@ A tela, o que é digitado e o controle do computador. O caminho é o mesmo do pa
 - **Não briga com quem está no computador.** Mexeu no mouse ou digitou, o celular para por um segundo e meio.
 - **Não lê o que você copia.** O texto copiado só passa quando você toca no botão, e o que um gerenciador de senhas marca como privado não vai.
 
+## Arquivos
+
+Vem desligado. Liga em Ajustes, Conexões, "Trocar arquivos com o celular". O código está em [`src/Satchel.cs`](../src/Satchel.cs).
+
+| O que poderia dar errado | O que impede |
+|---|---|
+| O celular olhar o disco | Só existe uma pasta, escolhida no computador. O pedido leva um nome, comparado inteiro com os da pasta: caminho, `..`, atalho, arquivo oculto e fluxo escondido (`a.txt:b`) não levam a lugar nenhum |
+| Um arquivo cair em outro lugar, ou por cima de outro | O nome é refeito: sem caminho, sem letras que o Windows recusa, sem nome reservado (`CON`), sem a marca que inverte o texto e esconde um `.exe`. Se já existe, ganha um número |
+| O que chegou ser aberto | Nada é aberto sozinho, e ele fica marcado como vindo da internet, então o Windows avisa antes |
+| Encher o disco | Limite por arquivo (500 MB de início), até 200 arquivos por vez, e para com menos de 512 MB livres |
+| Pedaço repetido, adiantado ou a mais | Cada pedaço diz onde entra. Repetido não é escrito, adiantado volta ao lugar, e o que passa do tamanho dito é recusado |
+| Alguém trocar arquivos sem você saber | Pergunta no computador a cada vez e aviso com o botão Parar. Acaba com 10 minutos sem uso ou ao bloquear |
+
+"Entrar sem perguntar" vale também para os arquivos.
+
 ## Como a imagem viaja
 
 A tela é copiada pelo caminho comum do Windows (GDI) e comparada em quadrados de 64 pontos. Só vai o que mudou, de dois jeitos:
@@ -45,4 +60,4 @@ O celular mantém até três pedidos abertos e cada um volta com a imagem mais n
 
 O número no alto da página vai da cópia da tela até a imagem pintada no celular. Em Mais, ele aparece aberto: copiar, fechar a imagem, caminho pela rede e desenhar, com o que mais pesa em destaque, e o tempo do toque até a tela mudar. Cada quadro leva as horas do relógio do computador, e a página acerta a diferença entre os dois relógios pela resposta mais rápida que já viu, como faz o NTP. Falta nessa conta só o que a página não consegue ver: o tempo do vidro do celular.
 
-Medido em um notebook com Windows 11, com imagens inventadas em 1920x1080, sem rede: uma tela inteira em JPEG levava de 13 a 21 ms em um núcleo e passou a 4 ms em quatro; em vídeo leva 7 ms e pesa 25 vezes menos (28 KB em vez de 700 KB).
+Medido em um notebook com Windows 11, com imagens inventadas em 1920x1080, sem rede: uma tela inteira em JPEG levava de 13 a 21 ms em um núcleo e passou a 4 ms em quatro; em vídeo leva 7 ms. A mesma imagem em movimento pesou 22 KB em vídeo e 123 KB em JPEG.

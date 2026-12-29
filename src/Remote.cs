@@ -74,7 +74,7 @@ namespace BoxBox
     }
 
     /// The window at the computer: the question, and then the notice that stays while somebody watches.
-    interface ISill : IDisposable { bool Ask(string who, int seconds, Action<bool> answer); bool Show(string who, Action stop, Action taken); void Hide(); string Read(); bool Write(string text); }
+    interface ISill : IDisposable { bool Ask(string title, string who, string text, int seconds, Action<bool> answer); /* a notice without a mouse to listen to */ bool Tell(string text, Action stop); bool Show(string who, Action stop, Action taken); void Hide(); string Read(); bool Write(string text); }
 
     /// A phone that watches and uses this computer. One at a time, only while it is allowed, and nothing of it is written anywhere.
     sealed class Live : IDisposable
@@ -116,7 +116,7 @@ namespace BoxBox
                 if (refused.TryGetValue(g.Print, out at) && t - at < Quiet) { code = 429; return Ai.Map("state", "off", "why", "no", "wait", (Quiet - (t - at) + 999) / 1000); }
                 state = "asking"; why = null; print = g.Print; who = name; since = t; mine = ++turn; if (beat == null) beat = new Timer(delegate { Tick(); }, null, 1000, 1000);
             }
-            if (g.Trust) Begin(mine); else if (!sill.Ask(name, Prompt / 1000, delegate(bool yes) { Answer(mine, yes); })) Answer(mine, false); return How(g);
+            if (g.Trust) Begin(mine); else if (!sill.Ask(Lang.T("Deixar ver e usar esta tela?"), name, Lang.T("Esse aparelho verá tudo que aparecer aqui e poderá usar o mouse e o teclado, até você parar."), Prompt / 1000, delegate(bool yes) { Answer(mine, yes); })) Answer(mine, false); return How(g);
         }
         void Answer(int mine, bool yes) { lock (gate) { if (state != "asking" || turn != mine) return; if (!yes) { refused[print] = now(); Off_("no"); } } if (yes) Begin(mine); else sill.Hide(); }
         /// Nobody watches before the notice is on the screen: without it, there is no session.
