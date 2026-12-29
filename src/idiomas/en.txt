@@ -5409,7 +5409,6 @@ Gama	Gamma
 Clareia ou escurece os tons do meio. O preto continua preto.	Lightens or darkens the middle tones. Black stays black.
 Contraste	Contrast
 Luz da imagem	Picture light
-Mexe só na tela, com o jogo na frente, e volta sozinho ao sair, mesmo depois de uma queda de energia. Não há vibração de cor (Digital Vibrance): a NVIDIA não publica essa função, então ela só existe no painel dela.	Changes only the screen, with the game in front, and goes back by itself when you leave, even after a power cut. There is no Digital Vibrance: NVIDIA does not publish that function, so it only exists in its own panel.
 Liga ou desliga pelo Windows ao abrir. A tela pisca na troca.	Turned on or off through Windows when the game opens. The screen blinks during the change.
 O que acontece quando o jogo usa uma resolução menor que a da tela.	What happens when the game uses a resolution lower than the screen's.
 Manter a proporção	Keep the aspect ratio
@@ -6275,3 +6274,77 @@ Quem pensa, como responde e como ouve você.	Who thinks, how it answers and how 
 O celular, a casa e os programas que falam com o Box Box.	Your phone, your home and the programs that talk to Box Box.
 As partes que você usa. O que fica desligado some do menu.	The parts you use. What is off leaves the menu.
 Overlay	Overlay
+curva desenhada	drawn curve
+memória +	memory +
+% dos watts	% of the watts
+ventoinhas com curva própria	fans with their own curve
+FPS médio	Average FPS
+Ainda sem comparação neste jogo	No comparison in this game yet
+% mais FPS	% more FPS
+% menos FPS	% less FPS
+% a mais nos quadros mais lentos	% higher in the slowest frames
+% a menos nos quadros mais lentos	% lower in the slowest frames
+ a mais	 more
+ a menos	 less
+Nenhuma diferença clara com este ajuste	No clear difference with these settings
+Melhorou: 	Better: 
+Piorou: 	Worse: 
+. Em troca: 	. In exchange: 
+ com o ajuste	 with the settings
+ no original	 on original
+, de 10 minutos ou mais.	, 10 minutes or longer.
+Para jogar no original, desligue o ajuste acima e ligue de novo depois.	To play on original, turn the settings above off and on again later.
+Valor do meio de 	Middle value of 
+ partidas no original e 	 matches on original and 
+ com o ajuste.	 with the settings.
+O jogo ficou preso em 	The game was held at 
+ FPS dos dois lados, então o ganho aparece no calor e na energia.	 FPS on both sides, so the gain shows in heat and energy.
+Se você mudou os gráficos do jogo entre elas, a comparação não vale.	If you changed the game's graphics between them, the comparison does not hold.
+1 partida	1 match
+Jogo da comparação	Game to compare
+Antes e depois do ajuste da placa	Before and after the card settings
+Nenhuma partida com ajuste da placa ainda	No match with card settings yet
+Jogue 3 partidas de 10 minutos com o ajuste e 3 no original, no mesmo jogo. Aqui aparece o que mudou em FPS, calor e energia, medido no seu computador.	Play 3 matches of 10 minutes with the settings and 3 on original, in the same game. What changed in FPS, heat and energy shows here, measured on your computer.
+Com o ajuste	With settings
+igual	same
+memória da placa	card memory
+limite de energia	power limit
+sai a curva de voltagem	the voltage curve goes away
+outra curva de voltagem	another voltage curve
+ventoinhas da placa no automático	card fans on automatic
+outra curva nas ventoinhas da placa	another curve on the card fans
+modo de energia	power mode
+ventoinhas	fans
+temperatura máxima	maximum temperature
+processador nos jogos	processor in games
+luz do teclado	keyboard light
+O que o perfil guarda	What the profile keeps
+Só a placa: undervolt, curva, memória, watts e ventoinhas dela. O resto não muda ao usar.	Only the card: its undervolt, curve, memory, watts and fans. The rest stays as it is when you use it.
+Só a placa	Only the card
+Só a placa. 	Only the card. 
+É como está agora.	It is how things are now.
+Não muda nada agora.	Changes nothing now.
+Muda: 	Changes: 
+Voltagem a mais ou a menos	Voltage up or down
+Há versão mais nova na página	The page has a newer version
+Igual ao instalado	Same as installed
+O seu é mais novo que o da página	Yours is newer than the page's
+Não achei esta peça aqui	This part was not found here
+Não dá para comparar os números	The numbers cannot be compared
+Colar a lista	Paste the list
+Comparar com a página do fabricante	Compare with the maker's page
+Abra a página, selecione tudo (Ctrl+A), copie (Ctrl+C) e clique em Colar a lista. O texto é lido só aqui: nada é baixado nem instalado.	Open the page, select all (Ctrl+A), copy (Ctrl+C) and click Paste the list. The text is read only here: nothing is downloaded or installed.
+Nada mais novo na página para as peças que consegui comparar.	Nothing newer on the page for the parts I could compare.
+1 item mais novo na página. Se nada está dando problema, não há pressa.	1 newer item on the page. If nothing is giving trouble, there is no hurry.
+ itens mais novos na página. Se nada está dando problema, não há pressa.	 newer items on the page. If nothing is giving trouble, there is no hurry.
+Página: 	Page: 
+Outro programa está usando a área de transferência. Tente de novo.	Another program is using the clipboard. Try again.
+Não há texto copiado. Copie a página do fabricante e tente de novo.	There is no copied text. Copy the maker's page and try again.
+Não achei nome e versão de driver no texto copiado. Abra a parte de downloads da página, espere a lista aparecer e copie de novo.	I found no driver name and version in the copied text. Open the downloads part of the page, wait for the list to show and copy again.
+clock escolhido pelo processador	clock chosen by the processor
+clock pedido pelo Windows	clock asked by Windows
+Quem escolhe o clock. O processador reage antes do Windows. Se o seu só aceita um dos jeitos, o Windows ignora esta escolha.	Who chooses the clock. The processor reacts sooner than Windows. If yours only accepts one of the ways, Windows ignores this choice.
+O Windows não deixou mudar a força das cores. O filtro de cor do Windows ou a Lupa podem estar ligados.	Windows did not allow changing the color strength. The Windows color filter or Magnifier may be on.
+Força das cores	Color strength
+Mais viva ou mais apagada. Vale em todas as telas enquanto o jogo está na frente. Em tela cheia exclusiva pode não aparecer; use janela sem bordas.	Stronger or weaker. Applies to every screen while the game is in front. In exclusive full screen it may not show; use borderless window.
+Mexe só na tela, com o jogo na frente, e volta sozinho ao sair, mesmo depois de uma queda de energia. A força das cores usa o recurso do próprio Windows, não o Digital Vibrance da NVIDIA. Se o jogo perder fluidez, volte ela para Original.	Changes only the screen, with the game in front, and goes back by itself on leaving, even after a power cut. Color strength uses a feature of Windows itself, not NVIDIA's Digital Vibrance. If the game loses smoothness, set it back to Original.
