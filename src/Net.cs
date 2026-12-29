@@ -157,19 +157,32 @@ namespace BoxBox
         /// Introductions cost work, so strangers get a few a minute between them all.
         bool Room() { int m = Environment.TickCount / 60000; if (m != minute) { minute = m; calls = 0; } return ++calls <= 60; }
         /// Whoever was taken out in Ajustes leaves at once.
-        internal void Look() { List<Caller> gone = new List<Caller>(); lock (on) foreach (Caller c in on.Values) if (c.Who != null && Known(c.Who.Print) == null) gone.Add(c); foreach (Caller c in gone) c.Leave(1); }
+        internal void Look() { List<Caller> gone = new List<Caller>(); lock (on) foreach (Caller c in on.Values) if (c.Who != null && Known(c.Who.Print) == null) gone.Add(c); foreach (Caller c in gone) c.Leave(1); Part_(false); }
         static Guest Known(string print) { return Phones.Box.Now.Door.Guests.Find(delegate(Guest g) { return g.Net && g.Print == print; }); }
         internal int Callers { get { lock (on) return on.Count; } }
-        public void Dispose() { off.Set(); System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= Moved; if (beat != null) beat.Dispose(); Hang(); }
+        // ---- without the relay in the middle
+        const int Lines = 4; readonly List<Caller> close = new List<Caller>();
+        /// A phone that is already inside asks for a straight line. What it opens is a second conversation, with its own introduction, and only that same phone may speak in it. null: not allowed here, or the request is not one.
+        internal Dictionary<string, object> Near(Guest g, object body)
+        {
+            if (!Phones.Box.Now.Door.Straight || off.WaitOne(0)) return null; Dictionary<string, object> answer; Straight s = Straight.Make(body, out answer); if (s == null) return null; Caller c = new Caller(this, s, g.Print); s.Heard = c.Got; s.Ended = delegate { lock (close) close.Remove(c); c.Dispose(); };
+            List<Caller> old = new List<Caller>(); lock (close) { foreach (Caller x in close) if (x.For == g.Print) old.Add(x); foreach (Caller x in old) close.Remove(x); while (close.Count >= Lines) { old.Add(close[0]); close.RemoveAt(0); } close.Add(c); } foreach (Caller x in old) x.Dispose(); if (off.WaitOne(0)) { c.Dispose(); return null; } return answer;
+        }
+        /// all: the line with the relay itself is ending. Otherwise only who is no longer invited, or everybody when the switch went off.
+        void Part_(bool all) { List<Caller> gone = new List<Caller>(); bool may = Phones.Box.Now.Door.Straight; lock (close) { foreach (Caller c in close) if (all || !may || Known(c.For) == null) gone.Add(c); foreach (Caller c in gone) close.Remove(c); } foreach (Caller c in gone) c.Dispose(); }
+        public void Dispose() { off.Set(); Part_(true); System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= Moved; if (beat != null) beat.Dispose(); Hang(); }
 
         /// One phone on the line.
         sealed class Caller : IDisposable
         {
             readonly Cable cable; readonly uint id; Tunnel tunnel; bool first, sure; string print; internal volatile Guest Who; volatile bool over; readonly object pen = new object(); int busy; readonly Dictionary<uint, MemoryStream> coming = new Dictionary<uint, MemoryStream>(); readonly Dictionary<uint, Semaphore> room = new Dictionary<uint, Semaphore>(); long held;
             public Caller(Cable w, uint i) { cable = w; id = i; }
-            public void Dispose() { over = true; lock (pen) if (tunnel != null) tunnel.Dispose(); lock (room) foreach (Semaphore s in room.Values) try { s.Release(); } catch (SemaphoreFullException) { } catch (ObjectDisposedException) { } }
+            readonly Straight near; internal readonly string For; public Caller(Cable w, Straight s, string print_) { cable = w; near = s; For = print_; }
+            /// By the straight line, or by the relay.
+            void Put(byte[] m) { if (near == null) cable.Pack(id, 2, m); else if (!near.Say(m)) throw new InvalidOperationException(); }
+            public void Dispose() { over = true; if (near != null) near.Dispose(); lock (pen) if (tunnel != null) tunnel.Dispose(); lock (room) foreach (Semaphore s in room.Values) try { s.Release(); } catch (SemaphoreFullException) { } catch (ObjectDisposedException) { } }
             /// why: 1 not known here, 2 the invitation is over, 3 something did not match.
-            internal void Leave(byte why) { lock (cable.on) cable.on.Remove(id); Dispose(); try { cable.Pack(id, 3, new byte[] { why }); } catch (AggregateException) { } catch (InvalidOperationException) { } catch (WebSocketException) { } }
+            internal void Leave(byte why) { if (near != null) { lock (cable.close) cable.close.Remove(this); Dispose(); return; } lock (cable.on) cable.on.Remove(id); Dispose(); try { cable.Pack(id, 3, new byte[] { why }); } catch (AggregateException) { } catch (InvalidOperationException) { } catch (WebSocketException) { } }
             internal void Got(byte[] m)
             {
                 try { if (over) return; if (tunnel == null) { Greet(m); return; } byte[] t; t = tunnel.Open(m); if (!sure) { Sure(t); return; } Part(t); }
@@ -177,8 +190,8 @@ namespace BoxBox
             }
             void Greet(byte[] m)
             {
-                if (m.Length < 1 || m.Length > 2048 || !cable.Room()) { Leave(3); return; } first = m[0] == 1; Door d = Phones.Box.Now.Door; if (!first && m[0] != 2) { Leave(3); return; } if (first && !d.Invites(DateTime.Now)) { Leave(2); return; }
-                using (Greeting g = new Greeting(false, cable.self.Key, null, first ? Self.Long(d.Secret) : null, Self.About(cable.self.Box))) { byte[] b = new byte[m.Length - 1]; Buffer.BlockCopy(m, 1, b, 0, b.Length); g.Hear(b); print = Self.Short(g.Caller); if (!first && Known(print) == null) { Leave(1); return; } byte[] r = g.Reply(new byte[0]); tunnel = g.Done(); cable.Pack(id, 2, r); }
+                if (m.Length < 1 || m.Length > 2048 || !cable.Room()) { Leave(3); return; } first = m[0] == 1; if (near != null && first) { Leave(3); return; } Door d = Phones.Box.Now.Door; if (!first && m[0] != 2) { Leave(3); return; } if (first && !d.Invites(DateTime.Now)) { Leave(2); return; }
+                using (Greeting g = new Greeting(false, cable.self.Key, null, first ? Self.Long(d.Secret) : null, Self.About(cable.self.Box))) { byte[] b = new byte[m.Length - 1]; Buffer.BlockCopy(m, 1, b, 0, b.Length); g.Hear(b); print = Self.Short(g.Caller); if (!first && Known(print) == null || near != null && print != For) { Leave(1); return; } byte[] r = g.Reply(new byte[0]); tunnel = g.Done(); Put(r); }
             }
             /// The first message proves that this is not a copy of an old call. Only now a new device is written down.
             void Sure(byte[] t)
@@ -199,7 +212,7 @@ namespace BoxBox
                 using (Semaphore s = new Semaphore(Ahead, Ahead)) { lock (room) room[n] = s; try { int at = 0; do { if (!s.WaitOne(45000) || over) return; int k = Math.Min(Piece, size - at); Tell(n, (byte)(at + k >= size ? 1 : 0), b, at, k); at += k; } while (at < size); } finally { lock (room) room.Remove(n); } }
             }
             /// The number of the message and its place in the line have to agree, so both happen under the same lock.
-            void Tell(uint n, byte last, byte[] b, int at, int size) { byte[] t = new byte[5 + size]; Buffer.BlockCopy(BitConverter.GetBytes(n), 0, t, 0, 4); t[4] = last; Buffer.BlockCopy(b, at, t, 5, size); lock (pen) { if (over) return; cable.Pack(id, 2, tunnel.Shut(t)); } }
+            void Tell(uint n, byte last, byte[] b, int at, int size) { byte[] t = new byte[5 + size]; Buffer.BlockCopy(BitConverter.GetBytes(n), 0, t, 0, 4); t[4] = last; Buffer.BlockCopy(b, at, t, 5, size); lock (pen) { if (over) return; Put(tunnel.Shut(t)); } }
         }
     }
 }

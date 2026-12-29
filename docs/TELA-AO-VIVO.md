@@ -30,8 +30,50 @@ A tela, o que é digitado e o controle do computador. O caminho é o mesmo do pa
 - **Não briga com quem está no computador.** Mexeu no mouse ou digitou, o celular para por um segundo e meio.
 - **Não lê o que você copia.** O texto copiado só passa quando você toca no botão, e o que um gerenciador de senhas marca como privado não vai.
 
+## Arquivos
+
+Vem desligado. Liga em Ajustes, Conexões, "Trocar arquivos com o celular". O código está em [`src/Satchel.cs`](../src/Satchel.cs).
+
+| O que poderia dar errado | O que impede |
+|---|---|
+| O celular olhar o disco | Só existe uma pasta, escolhida no computador. O pedido leva um nome, comparado inteiro com os da pasta: caminho, `..`, atalho, arquivo oculto e fluxo escondido (`a.txt:b`) não levam a lugar nenhum |
+| Um arquivo cair em outro lugar, ou por cima de outro | O nome é refeito: sem caminho, sem letras que o Windows recusa, sem nome reservado (`CON`), sem a marca que inverte o texto e esconde um `.exe`. Se já existe, ganha um número |
+| O que chegou ser aberto | Nada é aberto sozinho, e ele fica marcado como vindo da internet, então o Windows avisa antes |
+| Encher o disco | Limite por arquivo (500 MB de início), até 200 arquivos por vez, e para com menos de 512 MB livres |
+| Pedaço repetido, adiantado ou a mais | Cada pedaço diz onde entra. Repetido não é escrito, adiantado volta ao lugar, e o que passa do tamanho dito é recusado |
+| Alguém trocar arquivos sem você saber | Pergunta no computador a cada vez e aviso com o botão Parar. Acaba com 10 minutos sem uso ou ao bloquear |
+
+"Entrar sem perguntar" vale também para os arquivos.
+
+## Dedos, teclas e jogo
+
+Um dedo move o mouse (ou a imagem, no modo Toque). Dois rolam, com embalo, ou fazem pinça. Três trocam de janela, mostram todas ou a área de trabalho. O modo Jogo põe uma alavanca que vira W, A, S e D, uma área para mirar e até 14 teclas à escolha, por cima da imagem com o celular deitado e embaixo dela com ele em pé. As teclas ficam presas enquanto o dedo está nelas. Se o celular some, elas são soltas em 3 segundos; se alguém mexe no computador, na hora. Em jogo com anti-cheat nada disso funciona, de propósito.
+
+Um controle de videogame ligado no celular não vira controle no computador: o Windows só aceita um controle inventado por meio de um [driver próprio](https://learn.microsoft.com/windows-hardware/drivers/hid/virtual-hid-framework--vhf-), e o Box Box não instala driver.
+
+## De um computador para outro
+
+O outro computador é um aparelho convidado como qualquer celular: mesma chave própria, mesma pergunta, mesmas permissões, mesmo botão Parar. Em Ajustes, Conexões, "Usar outro computador daqui", cole o convite que o Box Box de lá mostra. Ele abre no navegador, onde o mouse, a roda, os botões e o teclado de verdade vão direto. O navegador só recebe um endereço `https` com as três partes de um convite; qualquer outro texto é recusado. Em tela cheia, no Chrome e no Edge, até Alt Tab e a tecla do Windows vão para o outro lado ([Keyboard Lock](https://developer.mozilla.org/docs/Web/API/Keyboard/lock)).
+
+O mesmo aparelho guarda vários computadores, cada um com a sua chave, e abre um por vez. Desconectar um não esquece os outros.
+
+## Som
+
+Vem desligado no computador e, mesmo ligado lá, só começa quando alguém toca em Som no celular. É o que o Windows toca (WASAPI, em modo de escuta da saída), nunca o microfone. **Inclui a voz de quem fala com você em uma chamada**, e quem está do outro lado da chamada não fica sabendo. Só existe dentro da tela ao vivo: acaba com ela, três segundos depois que o celular para de pedir, ou na hora em que você desliga em Ajustes. A pergunta no computador diz que o som vai junto. Vai em quatro bits por amostra (IMA ADPCM), cerca de 390 kbit/s, e nada é gravado. O código está em [`src/Echo.cs`](../src/Echo.cs).
+
 ## Como a imagem viaja
 
-A tela é copiada pelo caminho comum do Windows (GDI) e comparada em quadrados de 64 pontos. Só vai o que mudou, em JPEG feito pelo processador. O celular mantém até três pedidos abertos e cada um volta com a imagem mais nova, então não existe fila para atrasar. O número no alto da página é medido: da cópia da tela até o celular confirmar que pintou. Quando ele sobe, a qualidade e o ritmo caem; com a tela parada, o que foi borrado volta nítido.
+A tela é copiada pelo caminho comum do Windows (GDI) e comparada em quadrados de 64 pontos. Só vai o que mudou, de dois jeitos:
 
-**Por que não vídeo (H.264), por enquanto.** Em tela com muito movimento, o vídeo gastaria bem menos internet. Mas ele borra letra pequena, depende de cada quadro anterior, falta nas edições N do Windows e, no Windows, o codificador rápido pode ir parar na placa de vídeo, que não queremos ocupar. O codificador fica atrás de `IPacker` e a captura atrás de `IEye`, para trocar sem refazer o resto.
+- **Mudou pouco** (uma letra, um menu): imagens JPEG dos pedaços, nítidas, feitas por até quatro núcleos ao mesmo tempo.
+- **A tela inteira se move** (jogo, filme, rolagem): vídeo H.264, feito pelo [codificador do próprio Windows](https://learn.microsoft.com/windows/win32/medfound/h-264-video-encoder) e aberto pelo [WebCodecs](https://caniuse.com/webcodecs) do navegador. Parou de mexer, o que ficou borrado volta nítido em imagem.
+
+O codificador é chamado pelo nome do que trabalha no processador. A placa de vídeo do jogo nunca é usada. Navegador sem WebCodecs, Windows N sem o pacote de mídia, ou um decodificador que segura os quadros: tudo continua em imagens, sem a pessoa fazer nada.
+
+O celular mantém até três pedidos abertos e cada um volta com a imagem mais nova, então não existe fila para atrasar. Quando o atraso sobe, a qualidade e o ritmo caem.
+
+### O atraso, medido
+
+O número no alto da página vai da cópia da tela até a imagem pintada no celular. Em Mais, ele aparece aberto: copiar, fechar a imagem, caminho pela rede e desenhar, com o que mais pesa em destaque, e o tempo do toque até a tela mudar. Cada quadro leva as horas do relógio do computador, e a página acerta a diferença entre os dois relógios pela resposta mais rápida que já viu, como faz o NTP. Falta nessa conta só o que a página não consegue ver: o tempo do vidro do celular.
+
+Medido em um notebook com Windows 11, com imagens inventadas em 1920x1080, sem rede: uma tela inteira em JPEG levava de 13 a 21 ms em um núcleo e passou a 4 ms em quatro; em vídeo leva 7 ms. A mesma imagem em movimento pesou 22 KB em vídeo e 123 KB em JPEG.

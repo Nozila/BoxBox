@@ -10,7 +10,7 @@ namespace BoxBox
     /// Where the picture of the screen comes from. Behind an interface so that DXGI can take its place, and so that the tests need no screen.
     interface IEye : IDisposable { Rectangle Where { get; } IntPtr Bits { get; } int Stride { get; } bool Take(); bool Cursor(out int x, out int y); }
 
-    /// Turns a piece of the screen into bytes. Kind goes with every frame, so that the page knows what it got: 1 is JPEG; another one can be a video.
+    /// Turns a piece of the screen into bytes. Kind goes with every frame, so that the page knows what it got: 1 is JPEG, 2 is H.264 and comes from Moving.cs.
     interface IPacker { byte Kind { get; } byte[] Pack(IntPtr bits, int stride, Rectangle r, int quality, int scale); }
 
     /// One monitor, copied by GDI, the same way of every screenshot. It creates no Direct3D device, so it never wakes a graphics card for this. 32 bits a pixel, first line on top.
@@ -73,6 +73,8 @@ namespace BoxBox
         }
         /// With the screen still, what went blurred goes again sharp, a part at a time so that a change never waits long behind it.
         public List<Rectangle> Blurred(int most) { bool[] dirty = new bool[fine.Length]; int n = 0; for (int i = 0; i < fine.Length && n < most; i++) if (fine[i] < Best) { dirty[i] = true; n++; } return n == 0 ? new List<Rectangle>() : Join(dirty, cols, rows, wide, high, Most); }
+        /// Big pieces are cut, so that a few hands can close them at the same time here and the phone can open them at the same time there.
+        internal static List<Rectangle> Cells(List<Rectangle> l) { List<Rectangle> r = new List<Rectangle>(); foreach (Rectangle o in l) { int nx = (o.Width + 511) / 512, ny = (o.Height + 255) / 256; for (int y = 0; y < ny; y++) for (int x = 0; x < nx; x++) r.Add(new Rectangle(o.X + x * 512, o.Y + y * 256, Math.Min(512, o.Width - x * 512), Math.Min(256, o.Height - y * 256))); } return r; }
         /// Writes down that this piece went, exactly as it was when it was looked at.
         public void Sent(IntPtr now, Rectangle r, int quality) { for (int y = r.Top; y < r.Bottom; y++) { long at = (long)y * stride + r.X * 4; Copy(At(kept, at), At(now, at), new UIntPtr((uint)(r.Width * 4))); } for (int y = r.Top / Side; y * Side < r.Bottom; y++) for (int x = r.Left / Side; x * Side < r.Right; x++) fine[y * cols + x] = (byte)quality; }
         /// Squares side by side become one piece, because each JPEG carries 600 bytes of its own. Too many pieces: gaps are swallowed, and in the last case one piece covers them all.
@@ -97,9 +99,9 @@ namespace BoxBox
     sealed class Rhythm
     {
         /// Quality of the JPEG, size of the picture (whole, or half each way), and milliseconds between two of them.
-        static readonly int[][] steps = { new int[] { 85, 100, 33 }, new int[] { 72, 100, 33 }, new int[] { 58, 100, 40 }, new int[] { 42, 100, 50 }, new int[] { 50, 50, 66 }, new int[] { 32, 50, 100 } };
-        double ms = -1, floor = -1; int calm, rough; public int Level { get; private set; } public Rhythm() { Level = 2; }
-        public int Quality { get { return steps[Level][0]; } } public int Scale { get { return steps[Level][1]; } } public int Every { get { return steps[Level][2]; } } public int Delay { get { return ms < 0 ? 0 : (int)Math.Min(65000, ms); } }
+        static readonly int[][] steps = { new int[] { 85, 100, 16 }, new int[] { 72, 100, 20 }, new int[] { 58, 100, 33 }, new int[] { 42, 100, 50 }, new int[] { 50, 50, 66 }, new int[] { 32, 50, 100 } };
+        static readonly int[] film = { 12000000, 8000000, 5000000, 3000000, 1500000, 700000 }; double ms = -1, floor = -1, cost; int calm, rough; public int Level { get; private set; } public Rhythm() { Level = 2; }
+        public int Quality { get { return steps[Level][0]; } } public int Scale { get { return steps[Level][1]; } } /* a picture takes at most two fifths of the time of one core until 30 a second, so a slow computer is asked less and a fast one gives more */ public int Every { get { int n = steps[Level][2]; return n >= 33 ? n : Math.Max(n, (int)Math.Min(33, cost * 2.5)); } } public int Bits { get { return film[Level]; } } public void Worked(double d) { cost = cost <= 0 ? d : cost * .85 + d * .15; } public int Delay { get { return ms < 0 ? 0 : (int)Math.Min(65000, ms); } }
         /// How many requests the phone keeps open. Each one is answered with the newest picture, so this is also the most that can ever be on the way.
         public int Ahead { get { return ms < 0 ? 2 : Level > 3 ? 1 : Math.Max(1, Math.Min(Live.Ahead, (int)Math.Ceiling(ms / Every))); } }
         /// A far phone is slow by nature and does not lose quality for it: what counts is how much worse it is than the best this connection has shown.
@@ -110,13 +112,16 @@ namespace BoxBox
         }
     }
 
-    /// One answer to the page: 28 bytes that say what it is, and then the pieces, each with its place.
+    /// Where the time of one picture went, in tenths of a millisecond of the clock of this computer: when the request came, when the screen was copied, and how long copying, comparing and packing took. With it the page knows what each part of the way cost.
+    sealed class Times { public uint Came, Shot; public int Copy, Compare, Pack; public Func<uint> Now; internal static ushort Small(int n) { return (ushort)Math.Max(0, Math.Min(65535, n)); } }
+
+    /// One answer to the page: 28 bytes that say what it is, 20 more about the time for a page that asks for them, and then the pieces, each with its place.
     static class Frame_
     {
-        internal const int Head = 28; internal const byte Yields = 1, Dark = 2; // Yields: who is at the computer is using the mouse; Dark: the screen cannot be shown now
-        internal static byte[] Build(byte flags, int epoch, int turn, int wide, int high, int x, int y, Rhythm pace, byte kind, int monitors, List<Rectangle> where, List<byte[]> what)
+        internal const int Head = 28, Long = 48; internal const byte Yields = 1, Dark = 2, Whole = 4; // Yields: who is at the computer is using the mouse; Dark: the screen cannot be shown now; Whole: a video begins here
+        internal static byte[] Build(byte flags, int epoch, int turn, int wide, int high, int x, int y, Rhythm pace, byte kind, int monitors, List<Rectangle> where, IList<byte[]> what, Times t)
         {
-            using (MemoryStream m = new MemoryStream()) using (BinaryWriter w = new BinaryWriter(m)) { w.Write((byte)1); w.Write(flags); w.Write((ushort)where.Count); w.Write(epoch); w.Write(turn); w.Write((ushort)wide); w.Write((ushort)high); w.Write((short)x); w.Write((short)y); w.Write((ushort)pace.Delay); w.Write((byte)pace.Level); w.Write((byte)pace.Ahead); w.Write(kind); w.Write((byte)Math.Min(255, monitors)); w.Write((ushort)0); for (int i = 0; i < where.Count; i++) { w.Write((ushort)where[i].X); w.Write((ushort)where[i].Y); w.Write((ushort)where[i].Width); w.Write((ushort)where[i].Height); w.Write(what[i].Length); w.Write(what[i]); } w.Flush(); return m.ToArray(); }
+            using (MemoryStream m = new MemoryStream()) using (BinaryWriter w = new BinaryWriter(m)) { w.Write((byte)(t == null ? 1 : 2)); w.Write(flags); w.Write((ushort)where.Count); w.Write(epoch); w.Write(turn); w.Write((ushort)wide); w.Write((ushort)high); w.Write((short)x); w.Write((short)y); w.Write((ushort)pace.Delay); w.Write((byte)pace.Level); w.Write((byte)pace.Ahead); w.Write(kind); w.Write((byte)Math.Min(255, monitors)); w.Write((ushort)0); if (t != null) { w.Write(t.Came); w.Write(t.Shot); w.Write(Times.Small(t.Copy)); w.Write(Times.Small(t.Compare)); w.Write(Times.Small(t.Pack)); w.Write((ushort)0); w.Write(t.Now()); } for (int i = 0; i < where.Count; i++) { w.Write((ushort)where[i].X); w.Write((ushort)where[i].Y); w.Write((ushort)where[i].Width); w.Write((ushort)where[i].Height); w.Write(what[i].Length); w.Write(what[i]); } w.Flush(); return m.ToArray(); }
         }
     }
 }

@@ -239,7 +239,7 @@ namespace BoxBox
     }
 
     /// What the computer is playing, for the captions. The sound still goes to the speakers as always.
-    public sealed class Loop : ISource
+    public sealed class Loop : ISource, IPlaying
     {
         [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Devices { }
         [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IDevices { [PreserveSig] int Enum(int flow, int state, out IntPtr list); [PreserveSig] int Default(int flow, int role, out IDevice device); }
@@ -260,6 +260,12 @@ namespace BoxBox
                 for (int i = 0; i < n; i++) { double v = 0; if ((flags & 2) == 0) for (int c = 0; c < channels; c++) v += bits == 32 ? raw[i * channels + c] : raw16[i * channels + c] / 32768.0; Push(v / channels); } capture.Release(n);
             }
             for (int i = 0; i < b.Length; i++) b[i] = ready.Count > 0 ? ready.Dequeue() : (short)0; return !bad;
+        }
+        int IPlaying.Hertz { get { return rate; } }
+        /// Everything that is waiting, in two channels and at its own speed, for who listens from far.
+        bool IPlaying.Drain(List<short> to)
+        {
+            uint n; while (!bad) { if (capture.Next(out n) != 0) { bad = true; break; } if (n == 0) break; IntPtr p; uint flags; ulong x, y; if (capture.Buffer(out p, out n, out flags, out x, out y) != 0) { bad = true; break; } int all = (int)n * channels, right = channels > 1 ? 1 : 0; if (bits == 32) { if (raw.Length < all) raw = new float[all]; Marshal.Copy(p, raw, 0, all); } else { if (raw16.Length < all) raw16 = new short[all]; Marshal.Copy(p, raw16, 0, all); } bool mute = (flags & 2) != 0; for (int i = 0; i < n; i++) for (int c = 0; c < 2; c++) { int at = i * channels + c * right; to.Add(mute ? (short)0 : bits == 32 ? (short)Math.Max(-32768, Math.Min(32767, raw[at] * 32767)) : raw16[at]); } capture.Release(n); } return !bad;
         }
         /// Averages the samples that fall in each sixteen-thousandth of a second.
         void Push(double v) { sum += v; count++; at += Hearer.Rate; if (at < rate) return; at -= rate; if (ready.Count < Hearer.Rate * 5) ready.Enqueue((short)Math.Max(-32768, Math.Min(32767, sum / count * 32767))); sum = 0; count = 0; }
