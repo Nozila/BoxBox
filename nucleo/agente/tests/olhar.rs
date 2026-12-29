@@ -206,17 +206,38 @@ fn a_question_ends_with_the_answer() {
     assert!(end.good && end.says.contains("18/03"), "{}", end.says);
 }
 
-/// Here nothing is clicked by a point of the picture: it is told that, with a picture and without one.
+/// What has no name is clicked where the picture shows it, with the same question before what matters.
 #[test]
-fn a_point_of_the_picture_is_not_clicked() {
-    for picture in [Some(vec![1, 2, 3]), None] {
-        let mut screen = Fake::new(vec![window("Desenho", &[("botão", "Novo")])]);
+fn what_only_the_picture_shows_is_clicked_by_its_point() {
+    let go = |act: &str, at: &str, yes: bool| {
+        let windows = vec![window("Desenho", &[("botão", "Novo")]), window("Desenho", &[("texto", "Árvore escolhida")])];
+        let mut screen = Fake::new(windows).on(0, "ponto 800 900", 1);
+        screen.picture = Some(vec![1, 2, 3]);
+        let point = does(act, &format!(r#""action": "click", "coordinate": {at}"#));
+        let (mind, mut person) = (Eyes::new(vec![point, ends("failure", "Não deu.")]), Someone { yes, ..Someone::default() });
+        run("clica na árvore do desenho", &mut screen, &mind, &mut person);
+        (screen.done.concat(), person.questions.len())
+    };
+    assert_eq!(go("Click the tree.", "[800, 900]", false), ("ponto 800 900".to_owned(), 0));
+    assert_eq!(go("Click the button to delete everything.", "[800, 900]", false), (String::new(), 1));
+    assert_eq!(go("Click the button to delete everything.", "[800, 900]", true), ("ponto 800 900".to_owned(), 1));
+    // At that point there is something with a name: it is that thing that is clicked.
+    assert_eq!(go("Click the tree.", "[150, 110]", false), ("clicar Novo".to_owned(), 0));
+}
+
+/// Where it is not known what the picture covers, or there is none, no point is clicked, and it is told so.
+#[test]
+fn a_point_of_nowhere_is_not_clicked() {
+    for (picture, why) in [(Some(vec![1, 2, 3]), "não clico por um ponto da imagem"), (None, "ponto só vale quando você recebe a imagem. Use o número")] {
+        let mut w = window("Desenho", &[("botão", "Novo")]);
+        (w.place, w.spots[0].place) = (Area::default(), Area::default());
+        let mut screen = Fake::new(vec![w]);
         screen.picture = picture;
         let point = does("Click the tree.", r#""action": "click", "coordinate": [800, 900]"#);
         let (mind, mut person) = (Eyes::new(vec![point, ends("failure", "Não deu.")]), Someone::default());
         let end = run("clica na árvore do desenho", &mut screen, &mind, &mut person);
         assert!(!end.good && screen.done.is_empty(), "{} {:?}", end.says, screen.done);
         let heard = mind.heard.into_inner();
-        assert!(heard[1].0.contains("não clico por um ponto da imagem"), "{}", heard[1].0);
+        assert!(heard[1].0.contains(why), "{}", heard[1].0);
     }
 }

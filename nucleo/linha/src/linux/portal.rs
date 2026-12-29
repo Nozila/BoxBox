@@ -29,6 +29,7 @@ const WINDOW: u64 = 2;
 const FRONT: u64 = 8;
 /// The button that chooses, in linux/input-event-codes.h.
 const LEFT: i64 = 0x110;
+const RIGHT: i64 = 0x111;
 
 /// How long the person has to answer the system, and how often it is looked at whether they gave up.
 const PATIENCE: Duration = Duration::from_secs(120);
@@ -371,6 +372,11 @@ impl Portal {
 
     pub(crate) fn button(&mut self, down: bool) -> Said<()> {
         self.notify(What::Mouse, "NotifyPointerButton", "iu", vec![V::Int(LEFT), V::Word(down.into())])
+    }
+
+    /// The same with the button that opens the menu.
+    pub(crate) fn menu(&mut self, down: bool) -> Said<()> {
+        self.notify(What::Mouse, "NotifyPointerButton", "iu", vec![V::Int(RIGHT), V::Word(down.into())])
     }
 
     /// Gives the mouse back. The system lets go of what was down.

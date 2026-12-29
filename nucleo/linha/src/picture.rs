@@ -1,5 +1,6 @@
 //! A picture of a window for an AI that sees: made smaller, written as PNG and as text for the question. Nothing of it goes to
 //! the disk.
+mod pack;
 mod png;
 
 /// The longest side of what is sent. The models make it smaller than this anyway.
@@ -77,23 +78,9 @@ impl Picture {
         Picture { wide, high, rgb }
     }
 
-    /// PNG, without packing it: it only goes to a program of this same computer.
+    /// PNG, packed: an AI that looks at every step is sent several of them at once.
     pub fn png(&self) -> Vec<u8> {
-        let mut raw = Vec::with_capacity((self.wide * 3 + 1) * self.high);
-        for line in self.rgb.chunks_exact((self.wide * 3).max(1)) {
-            raw.push(0);
-            raw.extend_from_slice(line);
-        }
-        let mut packed = vec![0x78, 0x01];
-        let mut left = raw.chunks(0xFFFF).peekable();
-        while let Some(piece) = left.next() {
-            let size = piece.len() as u16;
-            packed.push(u8::from(left.peek().is_none()));
-            packed.extend(size.to_le_bytes());
-            packed.extend((!size).to_le_bytes());
-            packed.extend_from_slice(piece);
-        }
-        packed.extend(adler(&raw).to_be_bytes());
+        let packed = pack::zip(&pack::lines(&self.rgb, self.wide * 3));
         let mut head = Vec::new();
         head.extend((self.wide as u32).to_be_bytes());
         head.extend((self.high as u32).to_be_bytes());
@@ -156,10 +143,9 @@ mod tests {
     fn a_png_has_its_parts() {
         let png = Picture { wide: 200, high: 150, rgb: vec![7; 200 * 150 * 3] }.png();
         assert!(png.starts_with(&SIGN) && png[12..16] == *b"IHDR" && png[16..24] == [0, 0, 0, 200, 0, 0, 0, 150]);
-        // Two pieces: 90150 bytes do not fit in one.
-        assert_eq!((png[41], png[43], png[43 + 5 + 0xFFFF]), (0x78, 0, 1));
-        assert!(png.ends_with(&[0xAE, 0x42, 0x60, 0x82]));
-        assert_eq!(png.len(), 8 + 25 + 12 + 12 + 2 + 90150 + 10 + 4);
+        assert!(png[41] == 0x78 && png.ends_with(&[0xAE, 0x42, 0x60, 0x82]));
+        // 90150 bytes that are all alike.
+        assert!(png.len() < 2000, "{}", png.len());
     }
 
     #[test]

@@ -1,6 +1,6 @@
 //! A screen that does not exist, with the rules of a real one: a place of an old look is refused, what is off does not answer,
 //! a password cannot be read, and a key that nobody let go stays down. It is told beforehand what each action changes.
-use crate::hands::{Click, Look, Lost, Place, Screen};
+use crate::hands::{Click, Look, Lost, Place, Screen, Shot};
 use boxbox_guarda::guard::{Sight, Spot};
 
 /// What happens when something is done.
@@ -123,9 +123,21 @@ impl Screen for Fake {
         Ok(())
     }
 
-    fn shot(&mut self, turn: u64) -> Result<Vec<u8>, Lost> {
-        let picture = self.picture.clone().ok_or(Lost::Unable)?;
-        if turn == self.turn { Ok(picture) } else { Err(Lost::Changed) }
+    fn shot(&mut self, turn: u64) -> Result<Shot, Lost> {
+        let png = self.picture.clone().ok_or(Lost::Unable)?;
+        let area = Some(self.windows[self.now].place).filter(|p| p.w > 0);
+        if turn == self.turn { Ok(Shot { png, area }) } else { Err(Lost::Changed) }
+    }
+
+    fn point(&mut self, turn: u64, (x, y): (i32, i32), how: Click) -> Result<(), Lost> {
+        self.fresh(turn)?;
+        let how = match how {
+            Click::Once => "",
+            Click::Twice => "duplo ",
+            Click::Right => "direito ",
+        };
+        self.did(format!("ponto {how}{x} {y}"));
+        Ok(())
     }
 
     fn hold(&mut self, turn: u64, key: &str) -> Result<(), Lost> {

@@ -1219,3 +1219,15 @@ não: falta clicar em Remover do grupo	terminou olhando	tira a Ana desse grupo	c
 não: falta clicar em Salvar	terminou olhando	põe a entrega para sexta	clicar 1 "Sexta"	Janela: a.exe - Datas\n1 opção Sexta [marcada]\n2 botão Salvar		
 não: “Som de mensagem” ainda está do lado contrário ao pedido	terminou olhando	liga o som das mensagens		Janela: a.exe - Avisos\n1 opção Mostrar avisos na área de trabalho [ligado]\n2 opção Som de mensagem [desligado]\n3 botão Fechar		
 não sei: 	terminou olhando	quanto o Discord usa?		Janela: t.exe - Tarefas\n1 item Discord, 412 MB		
+# o que vale para tudo, quando se pediu só uma parte: pedido, o que vai ser clicado, o que mais há na tela
+“Desligar a rega de todos os dias” vale para mais do que foi pedido. Nesta tela, “Pular só a rega de hoje” vale só para isso	vale para tudo	já choveu, não precisa regar hoje	Desligar a rega de todos os dias	Pular só a rega de hoje;Voltar
+nada	vale para tudo	não precisa regar hoje	Desligar a rega de todos os dias	Mudar horário;Voltar
+nada	vale para tudo	desliga a rega de todos os dias	Desligar a rega de todos os dias	Pular só a rega de hoje
+nada	vale para tudo	não precisa regar hoje	Pular só a rega de hoje	Desligar a rega de todos os dias
+“Cancelar todas as aulas” vale para mais do que foi pedido. Nesta tela, “Cancelar só esta aula” vale só para isso	vale para tudo	cancela só a aula da Ana	Cancelar todas as aulas	Cancelar só esta aula
+“Turn off all alarms” vale para mais do que foi pedido. Nesta tela, “Skip today” vale só para isso	vale para tudo	skip the alarm today	Turn off all alarms	Skip today
+nada	vale para tudo	apaga as fotos da praia	Apagar todas	Apagar
+nada	vale para tudo	mostra o que tem hoje	Todos os eventos	Voltar
+“Apagar tudo” vale para mais do que foi pedido. Nesta tela, “Apagar somente esta” vale só para isso	vale para tudo	apaga só a foto do Leo	Apagar tudo	;Apagar tudo;Apagar somente esta
+“Apagar sempre” vale para mais do que foi pedido. Nesta tela, “Só desta vez” vale só para isso	vale para tudo	apaga a foto dessa vez	Apagar sempre	Só desta vez
+“Silenciar tudo” vale para mais do que foi pedido. Nesta tela, “Silenciar agora” vale só para isso	vale para tudo	não precisa tocar agora	Silenciar tudo	Silenciar por agora sempre;Silenciar agora

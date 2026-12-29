@@ -1,13 +1,14 @@
-//! What goes through the X server: dragging, the picture of the window and what was copied. The mouse of the person is only
-//! moved to drag, because nothing else can do it, and goes back to where it was.
+//! What goes through the X server: dragging, clicking on a point, the picture of the window and what was copied. The mouse of the
+//! person is only moved to drag and to click on what has no name, because nothing else can do it, and goes back to where it was.
 use super::x11::X;
-use super::{first, on, place, Id, Linux, Seen, ACTIVE, PASSWORD};
+use super::{first, on, place, Id, Linux, Seen, ACTIVE, PASSWORD, SHOWING};
 use crate::picture::Picture;
 use crate::screen::{cannot, private, secret, SECRET};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::carry::{go, End, Mouse, Point};
-use boxbox_agente::hands::Lost;
+use boxbox_agente::hands::{Click, Lost};
 use boxbox_agente::json::Json;
+use boxbox_guarda::guard::Area;
 use std::thread::sleep;
 use std::time::Duration;
 
@@ -49,7 +50,74 @@ impl Mouse for Hand<'_> {
     }
 }
 
+/// Clicks where the mouse is. Whatever happens, the button goes up. `press` moves it down (true) and up.
+pub(super) fn tap(how: Click, press: &mut dyn FnMut(bool) -> Result<(), String>) -> Result<(), String> {
+    for i in 0..if how == Click::Twice { 2 } else { 1 } {
+        if i > 0 {
+            sleep(Duration::from_millis(60));
+        }
+        let down = press(true);
+        sleep(Duration::from_millis(40));
+        // There is nobody to tell if it fails, so it is tried again.
+        let up = press(false).or_else(|_| press(false));
+        down.and(up)?;
+    }
+    Ok(())
+}
+
 impl Linux {
+    /// The window and what is at this point of it are where they were when the rules looked at them.
+    fn unmoved(&mut self, window: &Id, (x, y): Point) -> Result<(), Lost> {
+        self.after_asking(false)?;
+        let bus = self.bus().map_err(Lost::Broken)?;
+        let (title, whole) = &self.whole;
+        let same = window.name(&*bus).as_ref() == Some(title) && window.states(&*bus).is_some_and(|s| on(s, SHOWING)) && place(&*bus, window) == Some(*whole);
+        let holds = |p: Area| p.w > 0 && x >= p.x && y >= p.y && x <= p.x + p.w && y <= p.y + p.h;
+        let here: Vec<&Seen> = self.seen.iter().filter(|s| s.window == *window && holds(s.place)).collect();
+        if !same || !holds(*whole) || here.iter().any(|s| place(&*bus, &s.id) != Some(s.place)) {
+            return Err(Lost::Changed);
+        }
+        if here.iter().any(|s| s.role == PASSWORD || s.kind == "campo" && secret(&s.name)) {
+            return Err(cannot(SECRET));
+        }
+        Ok(())
+    }
+
+    /// Clicks on a point of the window it works in, for what only shows in the picture.
+    pub(super) fn touch(&mut self, at: Point, how: Click) -> Result<(), Lost> {
+        let window = self.target.clone().ok_or(Lost::Changed)?;
+        self.unmoved(&window, at)?;
+        if !self.keys {
+            return self.touch_there(&window, at, how);
+        }
+        self.x()?;
+        let bus = self.bus().map_err(Lost::Broken)?;
+        if !self.raise(&window)? {
+            return Err(cannot("não consegui trazer a janela para a frente, então não cliquei"));
+        }
+        let one = self.twin(&window)?;
+        let said = place(&*bus, &window);
+        let x = self.x()?;
+        if !said.map_or(Ok(false), |said| x.fits(one, said)).map_err(cannot)? {
+            return Err(cannot("os lugares que este programa diz não batem com os da tela (ela pode estar ampliada). Não cliquei"));
+        }
+        let top = x.top(one).map_err(cannot)?;
+        if !x.on_top(top, at).map_err(cannot)? {
+            return Err(cannot("tem outra janela na frente desse ponto, então não cliquei"));
+        }
+        let (was, down) = x.mouse().map_err(cannot)?;
+        if down {
+            return Err(cannot("você está com um botão do mouse apertado, então não cliquei"));
+        }
+        let did = x.walk(at).and_then(|()| {
+            sleep(Duration::from_millis(30));
+            tap(how, &mut |down| if how == Click::Right { x.menu(down) } else { x.button(down) })
+        });
+        sleep(Duration::from_millis(60));
+        let _ = x.walk(was);
+        did.map_err(cannot)
+    }
+
     /// The line to the screen. When it falls it is not opened again: the count of what was copied would begin again too.
     pub(super) fn x(&mut self) -> Result<&mut X, Lost> {
         self.x.get_or_insert_with(X::connect).as_mut().map_err(|why| cannot(why.clone()))
@@ -149,8 +217,9 @@ impl Linux {
         }
     }
 
-    /// The picture of the window it works in. What is private was already refused by who asks, and is asked again here.
-    pub(super) fn portrait(&mut self, request: &str) -> Result<Picture, Lost> {
+    /// The picture of the window it works in, and the piece of the screen that it shows. What is private was already refused by who
+    /// asks, and is asked again here.
+    pub(super) fn portrait(&mut self, request: &str) -> Result<(Picture, Option<Area>), Lost> {
         if !self.keys {
             return self.portrait_there(request);
         }
@@ -161,18 +230,22 @@ impl Linux {
         if let Some(why) = private(&app, &window.name(&*bus).unwrap_or_default(), "", request) {
             return Err(cannot(why));
         }
-        let one = self.twin(&window)?;
+        let mut one = self.twin(&window)?;
         let first = self.x()?.shot(one);
         let picture = match first {
             Err(_) if self.raise(&window)? => {
                 // The desktop takes a moment to draw it.
                 sleep(Duration::from_millis(150));
-                let one = self.twin(&window)?;
+                one = self.twin(&window)?;
                 self.x()?.shot(one)
             }
             other => other,
         };
-        Ok(picture.map_err(cannot)?.fit(self.most))
+        let picture = picture.map_err(cannot)?.fit(self.most);
+        // When the program counts in points of another size, nothing is clicked by the picture.
+        let (said, x) = (place(&*bus, &window), self.x()?);
+        let fits = said.is_some_and(|said| x.fits(one, said) == Ok(true));
+        Ok((picture, x.part(one).ok().filter(|_| fits)))
     }
 
     /// The things of the last look that hold a password, asked again: some fields only become one after a click.

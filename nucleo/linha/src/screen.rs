@@ -1,7 +1,7 @@
 //! The screen of this system, for the agent. Everything is asked of the programs themselves, the way a screen reader does: the
 //! mouse of the person is never moved, and what a program does not offer is said to be impossible, with the reason.
 use boxbox_agente::agent::Stop;
-use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
+use boxbox_agente::hands::{Click, Look, Lost, Place, Screen, Shot};
 use boxbox_agente::sight::mark;
 use boxbox_guarda::guard::{shut, Sight, Spot};
 use boxbox_guarda::text::{plain, short};
@@ -142,9 +142,13 @@ pub trait Hands {
     fn drag(&mut self, _from: usize, _to: usize) -> Result<(), Lost> {
         Err(cannot("arrastar eu ainda não sei neste sistema"))
     }
-    /// The picture of the window of the last look, as PNG. Only for what [`hidden`] already let go.
-    fn shot(&mut self, _request: &str) -> Result<Vec<u8>, Lost> {
+    /// The picture of the window of the last look. Only for what [`hidden`] already let go.
+    fn shot(&mut self, _request: &str) -> Result<Shot, Lost> {
         Err(cannot("ver a imagem de uma janela eu ainda não sei neste sistema"))
+    }
+    /// Clicks on a point of the screen, that has to be of the window of the last look and of no other.
+    fn point(&mut self, _at: (i32, i32), _how: Click) -> Result<(), Lost> {
+        Err(cannot("clicar por um ponto da imagem eu ainda não sei neste sistema"))
     }
     /// How long the longest side of the pictures should be, for an AI that wants them larger than the others do.
     fn wide(&mut self, _most: usize) {}
@@ -246,7 +250,7 @@ impl Screen for Reader {
 
     /// Nothing private is pictured: the window is asked about before, and again after, because it may change in between. A
     /// picture of what became private is thrown away.
-    fn shot(&mut self, turn: u64) -> Result<Vec<u8>, Lost> {
+    fn shot(&mut self, turn: u64) -> Result<Shot, Lost> {
         let (request, why) = (self.request.clone(), hidden(&self.seen));
         let hands = self.fresh(turn)?;
         if let Some(why) = why {
@@ -259,7 +263,7 @@ impl Screen for Reader {
             return Err(cannot(why));
         }
         // Looking again changed the turn, unless everything is where it was.
-        if was.window != now.window || was.spots.len() != now.spots.len() || mark(&was) != mark(&now) {
+        if was.window != now.window || was.place != now.place || was.spots.len() != now.spots.len() || mark(&was) != mark(&now) {
             return Err(Lost::Changed);
         }
         self.turn = turn;
@@ -275,6 +279,16 @@ impl Screen for Reader {
 
     fn click(&mut self, at: Place, how: Click) -> Result<(), Lost> {
         self.fresh(at.turn)?.click(at.index, how)
+    }
+
+    /// Where there is no picture there is no point either: a window with a password is only used by the names of its things.
+    fn point(&mut self, turn: u64, at: (i32, i32), how: Click) -> Result<(), Lost> {
+        let why = hidden(&self.seen);
+        let hands = self.fresh(turn)?;
+        match why {
+            Some(why) => Err(cannot(why)),
+            None => hands.point(at, how),
+        }
     }
 
     fn write(&mut self, at: Place, text: &str) -> Result<(), Lost> {
@@ -372,9 +386,12 @@ mod tests {
         fn write(&mut self, _: usize, _: &str) -> Result<(), Lost> {
             Err(Lost::Unable)
         }
-        fn shot(&mut self, _: &str) -> Result<Vec<u8>, Lost> {
+        fn shot(&mut self, _: &str) -> Result<Shot, Lost> {
             self.1.set(self.1.get() + 1);
-            Ok(vec![1])
+            Ok(Shot { png: vec![1], area: None })
+        }
+        fn point(&mut self, _: (i32, i32), _: Click) -> Result<(), Lost> {
+            Ok(())
         }
         fn tap(&mut self, _: &[&str]) -> Result<(), Lost> {
             Err(Lost::Unable)
@@ -405,11 +422,21 @@ mod tests {
         };
         let plain = || field("Nome", false);
         let no = |why: &str| Err(Lost::Broken(why.to_owned()));
-        assert_eq!(go(vec![plain()]), (Ok(vec![1]), 1, true));
+        assert_eq!(go(vec![plain()]), (Ok(Shot { png: vec![1], area: None }), 1, true));
         assert_eq!(go(vec![field("Nome", true)]), (no(HIDDEN), 0, true));
         assert_eq!(go(vec![closed(YOURS.to_owned())]), (no(YOURS), 0, true));
         assert_eq!(go(vec![plain(), closed(YOURS.to_owned())]), (no(YOURS), 1, false));
         assert_eq!(go(vec![plain(), field("Outro", false)]), (Err(Lost::Changed), 1, false));
+        let moved = Sight { place: boxbox_guarda::guard::Area { x: 5, y: 0, w: 90, h: 90 }, ..plain() };
+        assert_eq!(go(vec![plain(), moved]), (Err(Lost::Changed), 1, false));
+        // A point is of the last look, and of a window that could be pictured.
+        let click = |s: Sight, old: u64| {
+            let system: Box<dyn Hands> = Box::new(Album(vec![s], std::rc::Rc::default()));
+            let mut r = Reader { system: Some(system), request: String::new(), turn: 0, seen: Sight::default(), acts: true };
+            let turn = r.look().expect("a look").turn;
+            r.point(turn - old, (1, 1), Click::Once)
+        };
+        assert_eq!((click(plain(), 0), click(plain(), 1), click(field("Nome", true), 0)), (Ok(()), Err(Lost::Changed), Err(Lost::Broken(HIDDEN.to_owned()))));
     }
 
     /// Hands that write down what they were told.

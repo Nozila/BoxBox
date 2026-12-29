@@ -3,7 +3,7 @@ use boxbox_agente::checks;
 use boxbox_agente::fake::Fake;
 use boxbox_agente::hands::{act, Click, Did, Look, Lost, Place, Rules, Screen};
 use boxbox_agente::steps::Line;
-use boxbox_guarda::guard::{Sight, Spot, Step};
+use boxbox_guarda::guard::{Area, Sight, Spot, Step};
 
 fn spot(kind: &str, name: &str) -> Spot {
     Spot { kind: kind.to_owned(), name: name.to_owned(), ..Spot::default() }
@@ -219,6 +219,46 @@ fn the_windows_beside_can_be_used() {
     assert!(matches!(step(&mut screen, "faz isso", "clicar \"Excluir tudo\"", false), Ok(Did::Ask(_))));
     assert_eq!(step(&mut screen, "faz isso", "clicar 5", false), Ok(Did::Missing));
     assert_eq!(screen.done, ["clicar Agora não", "clicar Agora não"]);
+}
+
+/// A point of the picture has the same rules as a name: what is there is looked at first, and then what the AI says that it is.
+#[test]
+fn a_point_is_what_is_there() {
+    let at = |x: i32, w: i32| Area { x, y: 100, w, h: 40 };
+    let thing = |kind: &str, name: &str, place: Area| Spot { place, ..spot(kind, name) };
+    let spots = vec![
+        thing("botão", "Excluir conversa", at(100, 200)),
+        thing("texto", "Excluir", at(150, 50)),
+        thing("botão", "Finalizar compra", at(400, 200)),
+        thing("botão", "Detalhes", at(700, 200)),
+    ];
+    // Each thousandth of its width is two points of the screen.
+    let frame = Area { x: 0, y: 0, w: 2000, h: 1000 };
+    let whole = Sight { spots, place: frame, ..window("Loja", &[]) };
+    let go = |w: &Sight, what: &str, yes: bool| {
+        let mut screen = Fake::new(vec![w.clone()]);
+        let mut seen = see(&mut screen);
+        seen.sight.frame = (w.place.w > 0).then_some(frame);
+        (act(&mut screen, &seen, &line(what), &Rules::of("faz isso"), yes), screen.done.concat())
+    };
+    let done = |what: &str| (Ok(Did::Done), what.to_owned());
+    assert_eq!(go(&whole, "ponto 375 120 | a engrenagem", false), done("ponto 750 120"));
+    assert_eq!(go(&whole, "ponto duplo 900 900 | a foto", false), done("ponto duplo 1800 900"));
+    assert_eq!(go(&whole, "ponto direito 1000 1000 | o canto", false), done("ponto direito 1999 999"));
+    // The text over the button does not hide it, and the name that the AI gives does not either.
+    for what in ["ponto 80 120 | a foto", "ponto 55 120 | a foto", "ponto 900 900 | excluir tudo", "ponto 900 900"] {
+        let (did, acts) = go(&whole, what, false);
+        assert!(matches!(did, Ok(Did::Ask(_))) && acts.is_empty(), "{what}: {did:?}");
+    }
+    assert_eq!(go(&whole, "ponto 80 120 | a foto", true), done("ponto 160 120"));
+    assert!(matches!(go(&whole, "ponto 220 120 | a foto", true).0, Ok(Did::No(_))));
+    // Something does not say where it is, and it may be there.
+    let mut lost = whole.clone();
+    lost.spots[0].place = Area::default();
+    assert!(matches!(go(&lost, "ponto 900 900 | a foto", false).0, Ok(Did::Ask(_))));
+    // It is not known what the picture covers, or the point is outside of it.
+    assert_eq!(go(&Sight { place: Area::default(), ..whole.clone() }, "ponto 10 10 | a foto", true).0, Ok(Did::Unknown));
+    assert_eq!(go(&whole, "ponto 1001 10 | a foto", true).0, Ok(Did::Unknown));
 }
 
 /// The name in another language, only the beginning of it, or the kind of thing that the text is for.

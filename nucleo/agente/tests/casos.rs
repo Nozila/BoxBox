@@ -286,6 +286,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "nome no campo" => Some(proofs::bare(s(0), s(1))),
         "só uma parte" => yes(checks::narrows(s(0))),
         "faz o contrário" => checks::opposes(s(0), s(1)),
+        "vale para tudo" => checks::widens(s(0), s(1), &s(2).split(';').collect::<Vec<_>>()),
         "falta escolher" => checks::unpicked(s(0), s(1), s(2)),
         "cresceu" => proofs::grown(s(0), s(1), s(2), s(3)),
         "o que foi mostrado" => proofs::shown(s(0), start(s(1)), s(2)),

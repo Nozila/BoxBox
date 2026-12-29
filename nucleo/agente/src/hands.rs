@@ -1,11 +1,11 @@
 //! What the agent needs from a screen, and one step carried out on it. Each system has its own screen behind [`Screen`], and
 //! the tests have the one of [`crate::fake`]. The same tests are for all of them.
 use crate::runner::alike;
-use crate::rx::rx;
+use crate::rx::{group, rx};
 use crate::sight::{self, get, number, numbered, windows};
 use crate::steps::Line;
 use crate::strokes;
-use boxbox_guarda::guard::{self, judge, Answer, Question, Sight, Spot, Step, Verdict};
+use boxbox_guarda::guard::{self, judge, Answer, Area, Question, Sight, Spot, Step, Verdict};
 use boxbox_guarda::text::plain;
 use std::time::Duration;
 
@@ -40,6 +40,14 @@ pub enum Lost {
     Unable,
 }
 
+/// The picture of a window as PNG, and the piece of the screen that it covers, in the same measure as the places of the things.
+/// None when the system does not tell the two apart well enough to click by it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Shot {
+    pub png: Vec<u8>,
+    pub area: Option<Area>,
+}
+
 /// See, read, click, write and let go. A look brings what is read: the names, the values, what is off, what has the focus and
 /// the windows beside. What a system still does not know how to do is left out, and answers [`Lost::Unable`].
 pub trait Screen {
@@ -68,8 +76,13 @@ pub trait Screen {
     fn drag(&mut self, _from: Place, _to: Place) -> Result<(), Lost> {
         Err(Lost::Unable)
     }
-    /// The picture of the window of this look, as PNG. Whoever implements it lets the rules decide before there is a picture.
-    fn shot(&mut self, _turn: u64) -> Result<Vec<u8>, Lost> {
+    /// The picture of the window of this look. Whoever implements it lets the rules decide before there is a picture.
+    fn shot(&mut self, _turn: u64) -> Result<Shot, Lost> {
+        Err(Lost::Unable)
+    }
+    /// Clicks on a point of the screen inside the window of this look, for what only shows in the picture. Whoever implements it
+    /// makes sure that the point still belongs to that window.
+    fn point(&mut self, _turn: u64, _at: (i32, i32), _how: Click) -> Result<(), Lost> {
         Err(Lost::Unable)
     }
     /// Only the mouse over it, to read hints.
@@ -146,6 +159,51 @@ pub fn aim(sight: &Sight, line: &Line) -> Option<usize> {
     sight::find(sight, &line.target, &line.verb).and_then(|s| number(sight, s)).map(|id| id - 1)
 }
 
+/// Where a point of the picture, "duplo 800 900" in thousandths of it, is on the screen, and which click it is. None when it is not
+/// known what the picture covers.
+pub(crate) fn spotted(sight: &Sight, line: &Line) -> Option<((i32, i32), Click)> {
+    let m = rx!(r"^(?:(duplo|direito) +)?(\d{1,4})[ ,]+(\d{1,4})$").caps(&line.target).filter(|_| line.verb == "ponto")?;
+    let f = sight.frame.filter(|f| f.w > 0 && f.h > 0)?;
+    let at = |i: usize, from: i32, size: i32| {
+        let n: i64 = group(&m, i).parse().ok().filter(|n| *n <= 1000)?;
+        i32::try_from(i64::from(from) + (n * i64::from(size) / 1000).min(i64::from(size) - 1)).ok()
+    };
+    let how = match group(&m, 1) {
+        "duplo" => Click::Twice,
+        "direito" => Click::Right,
+        _ => Click::Once,
+    };
+    Some(((at(2, f.x, f.w)?, at(3, f.y, f.h)?), how))
+}
+
+/// What is at a point of the window: the smallest thing around it. The text written over a button is not what gets the click, so it
+/// only counts when there is nothing else, and what did not fit in the list counts too.
+pub(crate) fn there(sight: &Sight, (x, y): (i32, i32)) -> Option<&Spot> {
+    let holds = |s: &&Spot| {
+        let (p, near) = (s.place, if s.kind == "escrito" { 14 } else { 0 });
+        p.w > 0 && x >= p.x - near && y >= p.y - near && x <= p.x + p.w + near && y <= p.y + p.h + near
+    };
+    let size = |s: &&Spot| (s.kind == "texto", i64::from(s.place.w) * i64::from(s.place.h));
+    sight.spots.iter().chain(&sight.rest).filter(holds).min_by_key(size)
+}
+
+/// What the rules say about a click on a point: about what is there, and about what the AI says that is there.
+fn weigh_point(seen: &Look, line: &Line, rules: &Rules) -> Result<Weighed, Did> {
+    let point = spotted(&seen.sight, line).ok_or(Did::Unknown)?;
+    let at = there(&seen.sight, point.0);
+    let ask = |text: Option<String>| {
+        let step = Step { verb: line.verb.clone(), target: line.target.clone(), text, ..Step::default() };
+        judge(&Question { step: &step, at, window: Some(&seen.sight), request: rules.request, last_box: rules.last, never: rules.never, buys: false })
+    };
+    let mut answer = ask(line.text.clone());
+    // Something of the window did not say where it is, and it may be here: only the person knows.
+    let lost = |s: &Spot| s.place.w <= 0 && !s.off && !matches!(s.kind.as_str(), "texto" | "escrito" | "campo" | "imagem");
+    if answer.verdict == Verdict::Go && at.is_none() && seen.sight.spots.iter().chain(&seen.sight.rest).any(lost) {
+        answer = ask(None);
+    }
+    Ok(Weighed { index: None, to: None, point: Some(point), answer, code: false })
+}
+
 /// The window that has this thing.
 pub fn window_of(sight: &Sight, index: usize) -> &Sight {
     let mut first = 0;
@@ -163,6 +221,8 @@ pub struct Weighed {
     pub index: Option<usize>,
     /// Where it is dropped.
     pub to: Option<usize>,
+    /// The point of the screen where it is done, when it is not on a thing.
+    pub point: Option<((i32, i32), Click)>,
     pub answer: Answer,
     /// It writes a code that the person gave. It is never kept.
     pub code: bool,
@@ -181,6 +241,9 @@ pub(crate) fn goal(line: &Line) -> Option<Line> {
 /// The same when it is already known which thing it is.
 pub(crate) fn weigh_at(seen: &Look, line: &Line, index: Option<usize>, to: Option<usize>, rules: &Rules) -> Result<Weighed, Did> {
     let verb = line.verb.as_str();
+    if verb == "ponto" {
+        return weigh_point(seen, line, rules);
+    }
     let index = match verb {
         "tecla" | "rolar" | "abrir" | "janela" => None,
         "clicar" | "duplo" | "direito" | "passar" | "escrever" | "arrastar" if index.is_some() => index,
@@ -207,7 +270,7 @@ pub(crate) fn weigh_at(seen: &Look, line: &Line, index: Option<usize>, to: Optio
     let focus = seen.sight.focus.as_ref().filter(|s| s.kind == "campo").map_or("", |s| s.name.as_str());
     let last_box = format!("{focus} {}", rules.last);
     let question = Question { step: &step, at, window: Some(window), request: rules.request, last_box: last_box.trim(), never: rules.never, buys: false };
-    Ok(Weighed { index, to, answer: judge(&question), code })
+    Ok(Weighed { index, to, point: None, answer: judge(&question), code })
 }
 
 /// Where the text goes when the AI did not say: the field with the focus, the last one that was used, or the only one there is.
@@ -229,7 +292,7 @@ pub fn act(screen: &mut dyn Screen, seen: &Look, line: &Line, rules: &Rules, yes
     match w.answer.verdict {
         Verdict::No => Ok(Did::No(w.answer.why.unwrap_or_default())),
         Verdict::Ask if !yes => Ok(Did::Ask(w.answer.why.unwrap_or_default())),
-        _ => perform(screen, seen.turn, line, (w.index, w.to), &mut |ms| {
+        _ => perform(screen, seen.turn, line, &w, &mut |ms| {
             std::thread::sleep(Duration::from_millis(ms));
             true
         }),
@@ -240,7 +303,11 @@ pub fn act(screen: &mut dyn Screen, seen: &Look, line: &Line, rules: &Rules, yes
 pub(crate) type Wait<'a> = &'a mut dyn FnMut(u64) -> bool;
 
 /// The step itself. Only for what the rules already let go.
-pub(crate) fn perform(screen: &mut dyn Screen, turn: u64, line: &Line, (index, to): (Option<usize>, Option<usize>), wait: Wait) -> Result<Did, Lost> {
+pub(crate) fn perform(screen: &mut dyn Screen, turn: u64, line: &Line, w: &Weighed, wait: Wait) -> Result<Did, Lost> {
+    let (index, to) = (w.index, w.to);
+    if let Some((at, how)) = w.point {
+        return screen.point(turn, at, how).map(|()| Did::Done);
+    }
     if let Some(index) = index {
         let place = Place { turn, index };
         match line.verb.as_str() {

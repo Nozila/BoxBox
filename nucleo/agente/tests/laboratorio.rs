@@ -2,7 +2,7 @@
 //! ones the C# is measured with, up to the 25th; the ones after it are kept unseen on purpose.
 use boxbox_agente::agent::{Agent, End, Pace, Person, Stop, MOST};
 use boxbox_agente::clock::Moment;
-use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
+use boxbox_agente::hands::{Click, Look, Lost, Place, Screen, Shot};
 use boxbox_agente::json::quoted;
 use boxbox_agente::lab::{Score, World};
 use boxbox_agente::mind::{Fault, Mind, Query};
@@ -478,8 +478,9 @@ impl Screen for Pictured {
     fn release(&mut self) {
         self.0.release();
     }
-    fn shot(&mut self, _turn: u64) -> Result<Vec<u8>, Lost> {
-        self.1.clone()
+    /// It does not tell what the picture covers, so nothing is clicked by it.
+    fn shot(&mut self, _turn: u64) -> Result<Shot, Lost> {
+        self.1.clone().map(|png| Shot { png, area: None })
     }
 }
 

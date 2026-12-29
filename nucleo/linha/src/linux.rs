@@ -2,7 +2,7 @@
 //! with systemd, so no library is needed. Numbers of roles and states: at-spi2-core, atspi/atspi-constants.h.
 use crate::screen::{add, closed, private, secret, tool, Hands, Trouble, HIDDEN, MOST, YOURS};
 use boxbox_agente::agent::Stop;
-use boxbox_agente::hands::{Click, Lost};
+use boxbox_agente::hands::{Click, Lost, Shot};
 use boxbox_agente::json::Json;
 use boxbox_guarda::guard::{Area, Sight, Spot};
 use boxbox_guarda::text::short;
@@ -359,6 +359,7 @@ fn contents(walk: &mut Walk, app: &str, window: &Node, nodes: &[Node], request: 
     for ((spot, seen), place) in r.sight.spots.iter_mut().zip(&mut r.seen).zip(places) {
         (spot.place, seen.place) = (place, place);
     }
+    r.sight.place = place(bus, &window.id).unwrap_or_default();
     r.sight.focus = r.focus.map(|i| r.sight.spots[i].clone());
     r
 }
@@ -431,13 +432,15 @@ pub struct Linux {
     asked: bool,
     /// The longest side of the pictures.
     most: usize,
+    /// The title of the window of the last look, and where it was.
+    whole: (String, Area),
 }
 
 impl Linux {
     pub fn new(stop: &Stop) -> Linux {
         let says = |name: &str| std::env::var(name).unwrap_or_default();
         let keys = !says("DISPLAY").is_empty() && says("WAYLAND_DISPLAY").is_empty() && says("XDG_SESSION_TYPE") != "wayland";
-        Linux { bus: None, stop: stop.clone(), seen: Vec::new(), focus: None, bars: Vec::new(), target: None, pinned: false, held: Vec::new(), keys, x: None, portal: None, asked: false, most: crate::picture::SIDE }
+        Linux { bus: None, stop: stop.clone(), seen: Vec::new(), focus: None, bars: Vec::new(), target: None, pinned: false, held: Vec::new(), keys, x: None, portal: None, asked: false, most: crate::picture::SIDE, whole: Default::default() }
     }
 
     fn bus(&mut self) -> Result<Arc<Ask<'static>>, String> {
@@ -502,6 +505,7 @@ impl Hands for Linux {
             }
         }
         main.sight.others = others;
+        self.whole = (one.name.clone(), main.sight.place);
         (self.seen, self.focus, self.bars) = (main.seen, main.focus, main.bars);
         Ok(main.sight)
     }
@@ -518,11 +522,16 @@ impl Hands for Linux {
         self.carry(from, to)
     }
 
-    fn shot(&mut self, request: &str) -> Result<Vec<u8>, Lost> {
+    fn point(&mut self, at: (i32, i32), how: Click) -> Result<(), Lost> {
+        self.touch(at, how)
+    }
+
+    fn shot(&mut self, request: &str) -> Result<Shot, Lost> {
         if self.guarded()? {
             return Err(crate::screen::cannot(HIDDEN));
         }
-        Ok(self.portrait(request)?.png())
+        let (picture, area) = self.portrait(request)?;
+        Ok(Shot { png: picture.png(), area })
     }
 
     fn wide(&mut self, most: usize) {

@@ -384,17 +384,21 @@ impl X {
         Ok(false)
     }
 
+    /// The part of a window that is inside the screen: what a picture of it shows.
+    pub(crate) fn part(&mut self, window: u32) -> Said<Area> {
+        let a = self.area(window)?;
+        let (x, y) = (a.x.max(0), a.y.max(0));
+        let (w, h) = ((a.x + a.w).min(self.room.0) - x, (a.y + a.h).min(self.room.1) - y);
+        if w < 8 || h < 8 { Err("a janela está fora da tela".to_owned()) } else { Ok(Area { x, y, w, h }) }
+    }
+
     /// Only this window, and only when nothing of another one would come with it.
     pub(crate) fn shot(&mut self, window: u32) -> Said<Picture> {
         if self.covered(window)? {
             return Err("há outra janela por cima, e ela sairia na imagem".to_owned());
         }
         let a = self.area(window)?;
-        let (left, top) = (a.x.max(0), a.y.max(0));
-        let (w, h) = ((a.x + a.w).min(self.room.0) - left, (a.y + a.h).min(self.room.1) - top);
-        if w < 8 || h < 8 {
-            return Err("a janela está fora da tela".to_owned());
-        }
+        let Area { x: left, y: top, w, h } = self.part(window)?;
         let body = [words(&[window]), short(left - a.x).to_vec(), short(top - a.y).to_vec(), short(w).to_vec(), short(h).to_vec(), words(&[!0])];
         let r = self.ask(73, 2, &body.concat())?;
         let bits = self.formats.iter().find(|f| f.0 == r[1]).map(|f| f.1);
@@ -435,10 +439,19 @@ impl X {
 
     /// The button that chooses goes down or up: the first one, or another when the person changed them.
     pub(crate) fn button(&mut self, down: bool) -> Said<()> {
+        self.press(1, down)
+    }
+
+    /// The same with the button that opens the menu.
+    pub(crate) fn menu(&mut self, down: bool) -> Said<()> {
+        self.press(3, down)
+    }
+
+    fn press(&mut self, what: u8, down: bool) -> Said<()> {
         let r = self.ask(117, 0, &[])?;
         let map = r.get(32..32 + usize::from(r[1])).unwrap_or_default();
-        let first = map.iter().position(|b| *b == 1).map_or(1, |i| i as u8 + 1);
-        self.fake(if down { PRESS } else { RELEASE }, first, (0, 0))
+        let which = map.iter().position(|b| *b == what).map_or(what, |i| i as u8 + 1);
+        self.fake(if down { PRESS } else { RELEASE }, which, (0, 0))
     }
 
     /// Esc, by its place in the keyboard.
@@ -844,6 +857,7 @@ pub(crate) mod tests {
         assert_eq!(x.mouse(), Ok(((7, 8), false)));
         assert_eq!((x.walk((50, 60)), x.button(true), x.mouse()), (Ok(()), Ok(()), Ok(((50, 60), true))));
         assert_eq!((x.button(false), x.escape()), (Ok(()), Ok(())));
+        assert_eq!((x.menu(true), x.menu(false), see(&paint).did.split_off(4)), (Ok(()), Ok(()), vec!["botão 1 desce em 50,60".to_owned(), "botão 1 sobe em 50,60".to_owned()]));
         assert_eq!(see(&paint).did, ["botão 3 desce em 50,60", "botão 3 sobe em 50,60", "tecla 9 desce", "tecla 9 sobe"]);
     }
 

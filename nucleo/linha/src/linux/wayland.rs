@@ -1,12 +1,13 @@
 //! The same as mouse.rs where there is no X server to ask: everything goes through the portals, that ask the person first. What
 //! a portal does not tell is asked of the accessibility, and what neither of them tells is refused.
+use super::mouse::tap;
 use super::portal::{collect, Portal};
 use super::{on, place, place_by, Ask, Id, Linux, Seen, ACTIVE, ROOT, SHOWING};
 use crate::picture::Picture;
 use crate::screen::{cannot, private};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::carry::{go, End, Mouse, Point};
-use boxbox_agente::hands::Lost;
+use boxbox_agente::hands::{Click, Lost};
 use boxbox_guarda::guard::Area;
 use std::thread::sleep;
 use std::time::{Duration, SystemTime};
@@ -79,7 +80,65 @@ fn alike(picture: &Picture, window: Area) -> bool {
     (w / h - 1.0).abs() <= 0.15 && w > 0.7 && w < 4.5
 }
 
+/// The picture is the whole window, with nothing cut around it: only then a point of one is the same point of the other. It may be
+/// enlarged, by quarters as the desktops do.
+fn whole(picture: &Picture, window: Area) -> bool {
+    let of = |a: usize, b: i32| a as f64 / f64::from(b.max(1));
+    let (w, h) = (of(picture.wide, window.w), of(picture.high, window.h));
+    let near = |long: i32| 1.5 / f64::from(long.max(1));
+    let scale = (w * 4.0).round() / 4.0;
+    scale >= 1.0 && (w - scale).abs() <= near(window.w) && (h - scale).abs() <= near(window.h)
+}
+
 impl Linux {
+    /// Clicks on a point of the window. Whoever calls already made sure that nothing there moved.
+    pub(super) fn touch_there(&mut self, window: &Id, at: Point, how: Click) -> Result<(), Lost> {
+        let bus = self.bus().map_err(Lost::Broken)?;
+        if !self.in_front(window)? {
+            return Err(cannot(BEHIND));
+        }
+        let lost = || cannot("este programa não diz onde as coisas estão dentro da janela dele. Não cliquei");
+        let (all, own) = (place_by(&*bus, window, "1").ok_or_else(lost)?, self.whole.1);
+        let from = |a: Area, corner: Area| (a.x - corner.x, a.y - corner.y);
+        // The two ways of counting have to agree on something that is known.
+        let agree = self.seen.iter().find(|s| s.window == *window && s.place.w > 0).is_none_or(|s| {
+            place_by(&*bus, &s.id, "1").is_some_and(|p| from(p, all) == from(s.place, own))
+        });
+        let point = (at.0 - own.x, at.1 - own.y);
+        if !agree || (all.w, all.h) != (own.w, own.h) || point.0 < 0 || point.1 < 0 || point.0 >= all.w || point.1 >= all.h {
+            return Err(lost());
+        }
+        if rivals(&*bus, window, (all.w, all.h)) {
+            return Err(cannot("há outra janela do mesmo tamanho, e eu não saberia em qual delas o mouse está. Não cliquei"));
+        }
+        let title = self.whole.0.clone();
+        let asked = self.portal()?.mouse(&format!("{}{}", window.own, window.path), &title).map_err(cannot)?;
+        self.asked |= asked;
+        if !self.portal()?.room().is_some_and(|room| near(room, (all.w, all.h))) {
+            self.portal()?.leave_mouse();
+            return Err(cannot("a janela escolhida no pedido do sistema não tem o tamanho desta. Não cliquei"));
+        }
+        self.after_asking(false)?;
+        let portal = self.portal()?;
+        let did = portal.walk(point).and_then(|()| {
+            sleep(Duration::from_millis(30));
+            tap(how, &mut |down| {
+                if how == Click::Right { portal.menu(down)? } else { portal.button(down)? }
+                if !down {
+                    return Ok(());
+                }
+                // If the button went down in another window, that one is in front now.
+                sleep(Duration::from_millis(60));
+                let here = window.states(&*bus).is_some_and(|s| on(s, ACTIVE));
+                here.then_some(()).ok_or_else(|| "o clique saiu, mas a janela certa deixou de estar na frente: olhe a tela antes de seguir".to_owned())
+            })
+        });
+        if did.is_err() {
+            portal.leave_mouse();
+        }
+        did.map_err(cannot)
+    }
+
     /// The line to the portals. When it falls it is not opened again: what the person allowed fell with it.
     pub(super) fn portal(&mut self) -> Result<&mut Portal, Lost> {
         let stop = self.stop.clone();
@@ -175,7 +234,7 @@ impl Linux {
     }
 
     /// The picture of the window it works in, that has to be the one in front before and after it is taken.
-    pub(super) fn portrait_there(&mut self, request: &str) -> Result<Picture, Lost> {
+    pub(super) fn portrait_there(&mut self, request: &str) -> Result<(Picture, Option<Area>), Lost> {
         let window = self.target.clone().ok_or(Lost::Changed)?;
         let bus = self.bus().map_err(Lost::Broken)?;
         let title = self.let_in(&window, request)?;
@@ -191,10 +250,9 @@ impl Linux {
             return Err(cannot(UNSURE));
         }
         let picture = data.and_then(|d| Picture::read(&d)).ok_or_else(|| cannot("não consegui ler a imagem que o portal do sistema tirou"))?;
-        if !place_by(&*bus, &window, "1").is_some_and(|a| alike(&picture, a)) {
-            return Err(cannot(UNSURE));
-        }
-        Ok(picture.fit(self.most))
+        let all = place_by(&*bus, &window, "1").filter(|a| alike(&picture, *a)).ok_or_else(|| cannot(UNSURE))?;
+        let area = place(&*bus, &window).filter(|_| whole(&picture, all));
+        Ok((picture.fit(self.most), area))
     }
 
     /// Only asked just before a step that copies, and never over a window that is not read.
@@ -220,5 +278,9 @@ mod tests {
         assert!(of(652, 492) && of(600, 440) && of(1304, 984) && of(1200, 880));
         // The whole screen, a tall window and a small one.
         assert!(!of(1920, 1080) && !of(500, 900) && !of(300, 226) && !of(652, 0));
+        // It is only clicked by one that has all of the window, also when the shadow that is missing has the form of it.
+        let of = |wide, high, w, h| whole(&Picture { wide, high, rgb: Vec::new() }, Area { w, h, ..window });
+        assert!(of(652, 492, 652, 492) && of(1304, 984, 652, 492) && of(815, 615, 652, 492) && of(653, 493, 652, 492));
+        assert!(!of(600, 440, 652, 492) && !of(1200, 880, 652, 492) && !of(600, 600, 652, 652) && !of(1200, 1200, 652, 652) && !of(600, 440, 0, 0));
     }
 }

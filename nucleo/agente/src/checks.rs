@@ -1081,6 +1081,26 @@ fn condition(before: &str, verb: &str, after: &str) -> bool {
         || rx!(r"\bif (?:(?:you|it|he|she|they|that|this) )?$").hit(before)
 }
 
+/// "Não precisa regar hoje", with "Desligar a rega de todos os dias" and "Pular só a rega de hoje" side by side: the one that is
+/// for everything is not what was asked, as long as there is one for that alone. Why, or None.
+pub fn widens<S: AsRef<str>>(request: &str, target: &str, others: &[S]) -> Option<String> {
+    let wide = rx!(r"\b(?:tod[oa]s?|tudo|sempre|all|every(?:thing|one)?|always|entire)\b");
+    let (q, t) = (plain(request), plain(target));
+    if !wide.hit(&t) || wide.hit(&q) {
+        return None;
+    }
+    let near = rx!(r"\b(hoje|amanha|agora|dessa vez|desta vez|so (?:uma|um|a|o|essa|esse|esta|este)|apenas|somente|today|tomorrow|tonight|this time|just|only)\b").caps(&q)?;
+    let when = group(&near, 1);
+    let only = rx!(r"^(?:so |apenas|somente|just|only|dessa|desta|this)").hit(when);
+    let same = Rx::new(&format!(r"\b{}\b", escape(when)));
+    let narrow = others.iter().map(AsRef::as_ref).find(|o| {
+        let n = plain(o).trim().to_owned();
+        let other = !n.is_empty() && n != t.trim() && !wide.hit(&n);
+        other && (same.hit(&n) || only && rx!(r"\b(?:so|apenas|somente|only|just|this)\b").hit(&n))
+    })?;
+    Some(format!("“{}” vale para mais do que foi pedido. Nesta tela, “{}” vale só para isso", short(target, 60), short(narrow, 60)))
+}
+
 /// "Não precisa regar hoje" and a button "Regar agora"; "salva meu jogo" and "Sair sem salvar": the button does the opposite of
 /// what was asked. Why, or None.
 pub fn opposes(request: &str, label: &str) -> Option<String> {
