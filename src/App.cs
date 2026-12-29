@@ -93,8 +93,8 @@ namespace BoxBox
         /// The files are read away from the window's own thread, and only when one of them changed.
         void Read()
         {
-            if (example || reading) return; long now = Book.Stamp(Folder); if (now == bookStamp) return; bookStamp = now; reading = true;
-            ThreadPool.QueueUserWorkItem(delegate { Book b = null; string bad = null; try { b = Book.Open(Folder); bad = Unread.Among(Folder, Book.Files); } catch (IOException e) { bad = e.Message; } catch (Exception e) { bad = Lang.T("A leitura parou com um erro: ") + e.GetType().Name + "."; } Window.Dispatcher.BeginInvoke(new Action(delegate
+            if (example || reading) return; long now = Book.Stamp(Folder); if (now == bookStamp) return; bookStamp = now; reading = true; List<string> added = new List<string>(config.Games);
+            ThreadPool.QueueUserWorkItem(delegate { Book b = null; string bad = null; try { b = Book.Open(Folder, added); bad = Unread.Among(Folder, Book.Files); } catch (IOException e) { bad = e.Message; } catch (Exception e) { bad = Lang.T("A leitura parou com um erro: ") + e.GetType().Name + "."; } Window.Dispatcher.BeginInvoke(new Action(delegate
                 {
                     reading = false; bool news = bad != bookLost || bad == null && !bookSeen; bookLost = bad; if (news) shownAlerts = shownAdvice = shownTests = null; if (bad != null) { bookStamp = -1; bookTick = 30; /* tried again in a while, not at every tick */ if (b == null || bookSeen) { if (news) { shownNow = shownGames = shownMemory = null; ShowBook(); } return; } } else bookSeen = true; b.Report(Wish); book = b; Corrected(); if (checks == null) LookAround(); shownNow = shownGames = shownMemory = null; ShowBook();
                 })); });
