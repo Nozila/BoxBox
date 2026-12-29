@@ -4867,3 +4867,38 @@ Passar o mouse não mostrou nada, então abri o item.	Hovering showed nothing, s
 , enquanto a IA trabalha	, while the AI works
  Como ela já caiu neste computador, trabalha em até 	 Since it has already crashed on this computer, it runs at up to 
  MHz com a IA. Depois de 30 dias sem cair, volta ao clock inteiro.	 MHz with the AI. After 30 days without a crash, it goes back to full clock.
+menos de 1 min	less than 1 min
+Lendo as lojas deste computador.	Reading the stores on this computer.
+Nenhum jogo da Steam ou da Epic neste computador.	No Steam or Epic games on this computer.
+Tudo em dia. A loja só sabe de uma atualização nova quando está aberta.	Everything is up to date. The store only knows about a new update while it is open.
+Na espera	Waiting
+Para atualizar	To update
+Nada instalado ainda	Nothing installed yet
+Em Biblioteca, escolha Todos, toque em um jogo das suas contas e depois em Instalar. O andamento aparece aqui.	In Library, choose All, tap a game from your accounts and then Install. Its progress shows up here.
+Espaço nos discos	Disk space
+Quem ocupa mais	What takes the most room
+ em andamento	 in progress
+ na espera	 waiting
+ para atualizar	 to update
+O Windows não conseguiu abrir a loja: 	Windows could not open the store: 
+Consertar	Repair
+Continuar	Continue
+Continuar na loja	Continue in the store
+Pausar na loja	Pause in the store
+Baixando	Downloading
+Montando os arquivos	Putting the files together
+Conferindo os arquivos	Checking the files
+Desinstalando	Uninstalling
+Parado	Stopped
+Esperando a vez	Waiting its turn
+Faltam arquivos. Consertar baixa só o que está faltando.	Files are missing. Repair downloads only what is missing.
+Atualização de 	Update of 
+Há uma versão mais nova. A loja confere os arquivos e baixa só a diferença.	There is a newer version. The store checks the files and downloads only the difference.
+, faltam 	, left: 
+ livres de 	 free of 
+jogo ocupa	game takes
+jogos ocupam	games take
+. Este disco está quase cheio.	. This disk is almost full.
+sem dado	no data
+Conferir arquivos	Check files
+Downloads	Downloads
