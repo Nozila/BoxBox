@@ -251,6 +251,12 @@ fn painted(desk: &Arc<Desk>, paint: Paint) -> (Linux, Arc<Mutex<Paint>>) {
     (Linux { x: Some(Ok(x)), ..hands(desk) }, paint)
 }
 
+/// What was done and where the mouse stayed. The screen is held once: asking for it twice in one line waits for itself forever.
+fn left(paint: &Arc<Mutex<Paint>>) -> (Vec<String>, (i32, i32)) {
+    let now = see(paint);
+    (now.did.clone(), now.mouse)
+}
+
 fn pane(title: &str, class: &str) -> Pane {
     Pane { id: 12, parent: ROOT_WINDOW, place: Area { x: 0, y: 0, w: 600, h: 440 }, title: title.to_owned(), class: class.to_owned(), ..Pane::default() }
 }
@@ -346,7 +352,7 @@ fn clicks_on_a_point_of_the_window_and_of_no_other() {
         let (mut h, seen) = painted(&desk, paint());
         h.look("").expect("a window");
         assert_eq!(h.point((300, 20), how), Ok(()));
-        assert_eq!((see(&seen).did.clone(), see(&seen).mouse), (did.into_iter().map(str::to_owned).collect::<Vec<_>>(), (500, 400)));
+        assert_eq!(left(&seen), (did.into_iter().map(str::to_owned).collect::<Vec<_>>(), (500, 400)));
     }
     let refused = |paint: Paint, at: (i32, i32), word: &str| {
         let (mut h, seen) = painted(&desk, paint);
@@ -382,7 +388,7 @@ fn holds_the_button_along_a_line() {
     let (mut h, seen) = painted(&desk, paint());
     h.look("").expect("a window");
     assert_eq!(h.stroke(&line), Ok(()));
-    assert_eq!((see(&seen).did.clone(), see(&seen).mouse), (vec!["botão 3 desce em 300,20".to_owned(), "botão 3 sobe em 445,20".to_owned()], (500, 400)));
+    assert_eq!(left(&seen), (vec!["botão 3 desce em 300,20".to_owned(), "botão 3 sobe em 445,20".to_owned()], (500, 400)));
 
     // Another window came over it: what was taken goes back.
     let (mut h, seen) = painted(&desk, Paint { covers_in: Some(6), ..paint() });
