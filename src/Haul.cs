@@ -105,7 +105,7 @@ namespace BoxBox
             });
         }
         Button Moves_(Loads.Load x) { Button b = Act(Lang.T("Mudar de disco"), delegate { Shift_(x); }); b.Margin = new Thickness(8, 0, 0, 0); b.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(b, Lang.T("Mudar de disco: ") + x.Name); return b; }
-        void Shift_(Loads.Load x) { moving = x; moveNote = null; if (example || x.Source != "Steam") movePlaces = new List<string> { @"C:\Steam", @"D:\Steam" }; else { string s = Library.SteamFolder(); try { movePlaces = s == null ? new List<string>() : Installed.Libraries(s); } catch (IOException) { movePlaces = new List<string>(); } catch (UnauthorizedAccessException) { movePlaces = new List<string>(); } } shownLoads = null; Loads_(); ScrollViewer v = Get<ScrollViewer>("LoadsPage"); v.ScrollToTop(); }
+        void Shift_(Loads.Load x) { moving = x; moveNote = null; if (example || x.Source != "Steam") movePlaces = new List<string> { @"C:\Steam", @"D:\Steam" }; else { string s = Library.SteamFolder(); try { movePlaces = s == null ? new List<string>() : Installed.Libraries(s); } catch (IOException) { movePlaces = new List<string>(); } catch (UnauthorizedAccessException) { movePlaces = new List<string>(); } } loadMoved = "ask"; shownLoads = null; Loads_(); ScrollViewer v = Get<ScrollViewer>("LoadsPage"); v.ScrollToTop(); }
         /// The games of the other stores: their folder stays as a link, so the store finds them.
         void Ship_(StackPanel to, Loads.Load x)
         {
