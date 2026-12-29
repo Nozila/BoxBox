@@ -104,7 +104,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
 - **Driver com motivo.** Lê as notas da NVIDIA, cruza com os seus jogos e quedas, e diz se vale trocar. Quem instala é você. Do fabricante do computador, abre a página oficial e compara a lista de drivers e BIOS que você copiar de lá.
 - **Ajuste da placa com prova.** Põe lado a lado as partidas no original e com o ajuste: FPS, calor, energia e clock. Só conclui com 3 de cada lado.
-- **Placas AMD e Intel.** Ajustes pelo driver de cada marca, com os limites que ele informa. Ainda não foram testados em uma placa de verdade.
+- **Placas AMD e Intel.** Energia, clock, voltagem, ventoinhas e as opções de imagem e resposta do driver, por jogo, com os limites que ele informa. Ainda não foram testados em uma placa de verdade.
 - **O que abre com o Windows.** A lista completa em Diagnóstico, para ligar e desligar por ali.
 - **Teste do processador.** Um minuto de carga máxima, sem jogo aberto, para ver quanto clock a refrigeração aguenta.
 - **Menu rápido.** Com o botão direito no ícone perto do relógio, você troca energia, ventoinhas e overlay. Cada opção diz em uma linha o que faz.
@@ -235,7 +235,7 @@ Comando de firmware só vai para modelo testado, porque o mesmo número pode sig
 
 O que ainda não foi conferido em uso real:
 
-- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em 40 pedidos inéditos, uma versão anterior cumpriu 31 com o Gemini e disse 4 vezes que estava pronto sem estar. Com o modelo local menor, em 37 pedidos inéditos medidos em 29 de dezembro de 2026, ele cumpriu 25 e errou assim em 7.
+- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em duas listas de 20 pedidos inéditos, medidas em 29 de dezembro de 2026, ele cumpriu com o Gemini 17 dos 17 que o serviço respondeu e 19 de 20, sem dizer que estava pronto sem estar. Com o modelo local menor, em 37 pedidos inéditos do mesmo dia, ele cumpriu 25 e errou assim em 7.
 - A gravação de vídeo dentro de um jogo. Foi conferida em uma janela comum.
 - A rede da casa, as câmeras, as TVs e as lâmpadas com aparelhos de verdade. Foram testadas com aparelhos imitados.
 - Mudar um jogo de disco, os downloads pelo SteamCMD e a volta dos salvos com jogos de verdade.

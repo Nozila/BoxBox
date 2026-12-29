@@ -43,7 +43,7 @@ namespace BoxBox
         /// From the table to the readings. A number out of any reason is left out.
         internal static bool Take(int[] v, Stats s)
         {
-            double clock = Of(v, 1), edge = Of(v, 8), hot = Of(v, 27), watts = Math.Max(Of(v, 23), Of(v, 73)), use = Of(v, 19), fan = Of(v, 14), why = Of(v, 35); if (Cards.Fits(clock, 1, 4500)) s.GpuMhz = clock; if (Cards.Fits(edge, 5, 125)) s.GpuTemp = edge; else if (Cards.Fits(hot, 5, 130)) s.GpuTemp = hot; if (Cards.Fits(watts, 1, 900)) s.GpuWatts = watts; if (Cards.Fits(use, 0, 100)) s.GpuUse = use; if (Cards.Fits(fan, 1, 20000)) s.FanGpu = (int)fan;
+            double clock = Of(v, 1), edge = Of(v, 8), hot = Of(v, 27), watts = Math.Max(Of(v, 23), Of(v, 73)), use = Of(v, 19), fan = Of(v, 14), why = Of(v, 35); if (Cards.Fits(clock, 1, 4500)) s.GpuMhz = clock; if (Cards.Fits(Of(v, 2), 1, 6000)) s.VideoMhz = Of(v, 2); if (Cards.Fits(edge, 5, 125)) s.GpuTemp = edge; else if (Cards.Fits(hot, 5, 130)) s.GpuTemp = hot; if (Cards.Fits(watts, 1, 900)) s.GpuWatts = watts; if (Cards.Fits(use, 0, 100)) s.GpuUse = use; if (Cards.Fits(fan, 1, 20000)) s.FanGpu = (int)fan;
             if (why >= 0) { s.GpuPower = ((int)why & 1) != 0; s.GpuHot = ((int)why & 2) != 0; } return clock > 0 || watts > 0;
         }
         public bool Read(Stats s) { if (!looked) Open(); if (at < 0) return false; int[] v = Ask(at); return v != null && Take(v, s); }

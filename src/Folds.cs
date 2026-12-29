@@ -13,10 +13,11 @@ namespace BoxBox
     {
         /// Page, name, title and the words people use for it. The order here is the order on the screen.
         internal static readonly string[][] All = {
-            new string[] { "machine", "fine", Lang.T("Ajuste fino, só nos jogos"), "memoria watts limite aviso driver novo memory limit" },
+            new string[] { "machine", "fine", Lang.T("Ajuste fino, só nos jogos"), "memoria watts limite temperatura aviso driver novo memory limit temperature" },
             new string[] { "machine", "curve", Lang.T("Voltagem e clock, ponto a ponto"), "curva undervolt mv volts curve voltage" },
             new string[] { "machine", "fans", Lang.T("Ventoinhas da placa"), "curva ventoinha fans" },
             new string[] { "machine", "cpu", Lang.T("Processador nos jogos"), "turbo epp speed shift nucleos plano cores plan" },
+            new string[] { "machine", "cores", Lang.T("Núcleo por núcleo"), "cada nucleo rapidos pequenos clock ghz performance efficiency each core" },
             new string[] { "machine", "proof", Lang.T("Antes e depois do ajuste da placa"), "comparar ganho resultado compare gain" },
             new string[] { "machine", "volts", Lang.T("Limite de energia e voltagem do processador"), "pl1 pl2 throttlestop" },
             new string[] { "controls", "presets", Lang.T("Opções dos perfis"), "tomada bateria viagem plug" },

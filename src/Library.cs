@@ -76,7 +76,7 @@ namespace BoxBox
         {
             if (string.IsNullOrEmpty(path)) return null; path = Haul.Home(path); string exe = Path.GetFileName(path); if (Has(refused, exe)) return null; Found f; lock (cache) if (cache.TryGetValue(path, out f)) return f;
             string name; if (Known.TryGetValue(exe, out name)) f = new Found(name, "Vodka");
-            else if (Helper(exe) || Tool(path)) return null;
+            else if (Helper(exe) || Tool(path) || !Has(added, exe) && Beside(path)) return null;
             else
             {
                 f = FromSteam(path) ?? FromEpic(path) ?? FromFolder(path);
@@ -84,6 +84,13 @@ namespace BoxBox
             }
             if (f != null) { f.Part = PartOf(path); lock (cache) cache[path] = f; } return f;
         }
+        static readonly Dictionary<string, bool> beside = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        /// A program that came from Steam and that Steam itself does not call a game, like one that sets up a controller: taken for a game, it kept the AI of this computer waiting for it to close.
+        static bool Beside(string path)
+        {
+            if (path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) < 0) return false; bool other; lock (cache) if (beside.TryGetValue(path, out other)) return other; Found f = FromSteam(path); other = f != null && Other_(Owned.Kind(SteamFolder(), f.App)); lock (cache) beside[path] = other; return other;
+        }
+        internal static bool Other_(string kind) { return kind == "tool" || kind == "application" || kind == "config" || kind == "video" || kind == "music"; }
         /// Things Steam installs beside games.
         static bool Tool(string path) { string p = path.ToLowerInvariant(); return p.Contains(@"\common\wallpaper_engine\") || p.Contains(@"\common\steamworks shared\") || p.Contains(@"\common\steamvr\") || p.Contains(@"\common\proton"); }
         static bool Has(IList<string> l, string exe) { if (l != null) foreach (string e in l) if (string.Equals(e, exe, StringComparison.OrdinalIgnoreCase)) return true; return false; }
