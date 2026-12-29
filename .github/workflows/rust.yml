@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-wayland, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-wayland, idiomas, main]
     paths: ['nucleo/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read
@@ -37,6 +37,11 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
             openbox & sleep 1
             cargo test --locked -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1 --nocapture'
+      # The machines of GitHub already let bash and osascript read, use and picture the windows.
+      - name: A tela de verdade do Mac
+        if: matrix.os == 'macos-latest'
+        timeout-minutes: 10
+        run: cargo test --locked -p boxbox-linha --test mac_de_verdade -- --ignored --test-threads=1 --nocapture
       # The bus and the xdg-desktop-portal are the real ones. What GNOME or KDE put behind them is portal.py: theirs need a
       # whole desktop and a person to answer the question. So this proves how we speak, and not that a key is really pressed.
       - name: O portal de verdade do Linux, com um ambiente gráfico de mentira atrás dele
