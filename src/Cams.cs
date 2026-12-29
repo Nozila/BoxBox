@@ -29,7 +29,7 @@ namespace BoxBox
     }
     public sealed class Cams
     {
-        public const string File_ = "cameras.json", Slot = "cameras"; public List<Cam> All { get; set; } public int Days { get; set; } public double Room { get; set; } public bool Outside { get; set; } // Days and Room, in GB: how long the events are kept; Outside: the person let the pictures go to an AI on the internet
+        public const string File_ = "cameras.json", Slot = "cameras"; public List<Cam> All { get; set; } public int Days { get; set; } public double Room { get; set; } public bool Outside { get; set; } public bool Afar { get; set; } // Afar: the phone may see them; Days and Room, in GB: how long the events are kept; Outside: the person let the pictures go to an AI on the internet
         public Cams() { All = new List<Cam>(); Days = 14; Room = 2; }
         static readonly object gate = new object(); static string At { get { return Lan.Folder == null ? null : Path.Combine(Lan.Folder, File_); } }
         public static long Stamp { get { string f = At; return f == null || !File.Exists(f) ? 0 : File.GetLastWriteTimeUtc(f).Ticks; } }
