@@ -13,6 +13,16 @@ mod system;
 #[path = "machine/windows.rs"]
 mod system;
 
+#[cfg(any(target_os = "linux", test))]
+#[path = "machine/folders.rs"]
+mod folders;
+#[cfg(any(target_os = "linux", windows, test))]
+#[path = "machine/nvml.rs"]
+mod nvml;
+#[cfg(any(target_os = "macos", test))]
+#[path = "machine/words.rs"]
+mod words;
+
 /// Bytes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Room {
@@ -39,6 +49,108 @@ impl Ticks {
         let idle = self.idle.checked_sub(before.idle)?;
         Some((1.0 - idle as f64 / all as f64).clamp(0.0, 1.0))
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Fan {
+    pub name: String,
+    pub rpm: u32,
+}
+
+/// A graphics chip. None is what nobody told, and is never the same as zero.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Card {
+    pub name: String,
+    /// From 0 to 1.
+    pub busy: Option<f64>,
+    pub celsius: Option<f64>,
+    /// Only the memory that is its own.
+    pub memory: Option<Room>,
+    pub watts: Option<f64>,
+    pub mhz: Option<f64>,
+    pub rpm: Option<u32>,
+    /// How much of what the fans can do, in percent.
+    pub fan: Option<u32>,
+    /// The system turned it off to save energy, and it was left like that.
+    pub asleep: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum State {
+    Draining,
+    Charging,
+    /// In the plug and not charging, full or not.
+    Plugged,
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Battery {
+    /// The system does not say if there is one.
+    Unknown,
+    Absent,
+    Here { percent: Option<u8>, state: State },
+}
+
+/// The computer now.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Reading {
+    /// The processor, from 0 to 1, since the reading before.
+    pub busy: Option<f64>,
+    /// The clock of its fastest core now.
+    pub mhz: Option<f64>,
+    pub celsius: Option<f64>,
+    /// Empty when nobody tells.
+    pub fans: Vec<Fan>,
+    pub cards: Vec<Card>,
+    pub battery: Battery,
+}
+
+/// Several numbers are the difference between two moments, so there is something open between one reading and the next. Nothing runs
+/// in between, and whoever stops looking lets go of it.
+pub struct Meter(system::Meter);
+
+impl Meter {
+    /// The first moment.
+    pub fn open() -> Meter {
+        Meter(system::Meter::open())
+    }
+
+    pub fn read(&mut self) -> Reading {
+        self.0.read()
+    }
+}
+
+/// What the library of NVIDIA tells goes to the cards of NVIDIA that Windows knows, by the name and then in order.
+#[cfg(any(windows, test))]
+fn joined(cards: &mut [Card], mut more: Vec<Card>) {
+    for c in cards.iter_mut().filter(|c| c.name.contains("NVIDIA")) {
+        let at = more.iter().position(|m| m.name == c.name || m.name == c.name.trim_start_matches("NVIDIA ")).unwrap_or(0);
+        if at >= more.len() {
+            return;
+        }
+        let m = more.remove(at);
+        let name = std::mem::take(&mut c.name);
+        *c = Card { name, busy: m.busy.or(c.busy), celsius: m.celsius.or(c.celsius), memory: m.memory.or(c.memory), rpm: c.rpm, ..m };
+    }
+}
+
+/// The three numbers of SYSTEM_POWER_STATUS: the plug, the marks of the battery and how full it is. 255 is not knowing.
+#[cfg(any(windows, test))]
+fn powered(plug: u8, marks: u8, percent: u8) -> Battery {
+    if marks == 255 {
+        return Battery::Unknown;
+    }
+    if marks & 128 != 0 {
+        return Battery::Absent;
+    }
+    let state = match plug {
+        _ if marks & 8 != 0 => State::Charging,
+        0 => State::Draining,
+        1 => State::Plugged,
+        _ => State::Unknown,
+    };
+    Battery::Here { percent: Some(percent).filter(|p| *p <= 100), state }
 }
 
 /// The memory of the computer. Free is what a program can still have, also when it holds copies of files now.
@@ -101,6 +213,26 @@ mod tests {
         assert_eq!((t(100, 200).since(t(100, 200)), t(5, 10).since(t(100, 200)), t(50, 300).since(t(100, 200))), (None, None, None));
         // The two numbers are not counted at the same instant.
         assert_eq!(t(111, 210).since(t(100, 200)), Some(0.0));
+    }
+
+    #[test]
+    fn the_battery_of_windows() {
+        let here = |percent, state| Battery::Here { percent, state };
+        assert_eq!((powered(1, 128, 255), powered(255, 255, 255)), (Battery::Absent, Battery::Unknown));
+        assert_eq!((powered(0, 1, 90), powered(1, 9, 90)), (here(Some(90), State::Draining), here(Some(90), State::Charging)));
+        assert_eq!((powered(1, 0, 255), powered(255, 0, 5)), (here(None, State::Plugged), here(Some(5), State::Unknown)));
+    }
+
+    #[test]
+    fn the_library_of_nvidia_completes_its_own_cards() {
+        let card = |name: &str| Card { name: name.to_owned(), ..Card::default() };
+        let mut all = vec![Card { busy: Some(0.5), ..card("Intel(R) UHD") }, Card { rpm: Some(900), celsius: Some(40.0), ..card("NVIDIA Placa B") }, card("NVIDIA Placa A")];
+        joined(&mut all, vec![Card { watts: Some(9.0), ..card("NVIDIA Placa A") }, Card { watts: Some(30.0), ..card("Placa B") }]);
+        assert_eq!(all[0], Card { busy: Some(0.5), ..card("Intel(R) UHD") });
+        assert_eq!(all[1], Card { rpm: Some(900), celsius: Some(40.0), watts: Some(30.0), ..card("NVIDIA Placa B") });
+        assert_eq!(all[2], Card { watts: Some(9.0), ..card("NVIDIA Placa A") });
+        joined(&mut all, Vec::new());
+        assert_eq!(all[2].watts, Some(9.0));
     }
 
     #[test]

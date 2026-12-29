@@ -4,7 +4,7 @@ Faz um pedido no computador, pelos botões e campos que os próprios programas d
 Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não usa.
 
   boxbox-linha --help                      o que ele sabe fazer
-  boxbox-linha computador                  processador, memória e disco agora
+  boxbox-linha computador                  processador, placa de vídeo, memória, disco e bateria agora
   boxbox-linha tela                        lê a janela da frente, sem tocar em nada
   boxbox-linha faz --so-plano <pedido>     só diz o que faria
   boxbox-linha faz <pedido>                faz
@@ -30,7 +30,7 @@ Does a request on the computer, through the buttons and fields that the programs
 It asks before what matters. It does not read or use terminals, passwords and banks. It speaks Portuguese for now.
 
   boxbox-linha --help                      what it can do
-  boxbox-linha computador                  processor, memory and disk now
+  boxbox-linha computador                  processor, graphics chip, memory, disk and battery now
   boxbox-linha tela                        reads the window in front and touches nothing
   boxbox-linha faz --so-plano <request>    only says what it would do
   boxbox-linha faz <request>               does it

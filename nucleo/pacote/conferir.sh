@@ -10,6 +10,7 @@ grep -q 'Rolar a tela' <<< "$plan"
 grep -q 'Não fiz nada disso' <<< "$plan"
 now=$("$1" computador)
 echo "$now"
+grep -q '^Bateria: ' <<< "$now"
 grep -Eq '^Processador: [0-9]+% em uso$' <<< "$now"
-test "$(grep -Ec ': [0-9]+,[0-9] GB livres de [0-9]+,[0-9] GB$' <<< "$now")" = 2
+test "$(grep -Ec '^(Memória|Disco da sua pasta): [0-9]+,[0-9] GB livres de [0-9]+,[0-9] GB$' <<< "$now")" = 2
 if "$1" qualquer-coisa 2> /dev/null; then echo "aceitou o que não existe"; exit 1; fi

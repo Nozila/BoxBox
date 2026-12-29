@@ -1,8 +1,11 @@
 //! The counters of the kernel of a Mac, the same ones the Activity Monitor uses.
-use super::{Room, Ticks};
+use super::{words, Reading, Room, Ticks};
+use crate::process::{run, End, Order};
 use std::io;
 use std::mem::{size_of, zeroed};
+use std::sync::atomic::AtomicBool;
 use std::sync::OnceLock;
+use std::time::Duration;
 
 /// The number to ask things of this computer. Each question for it makes one more, so it is asked once.
 fn host() -> libc::mach_port_t {
@@ -45,4 +48,37 @@ pub(super) fn memory() -> io::Result<Room> {
     let programs = u64::from(s.internal_page_count).saturating_sub(u64::from(s.purgeable_count));
     let used = (programs + u64::from(s.wire_count) + u64::from(s.compressor_page_count)).saturating_mul(page);
     Ok(Room { total, free: total.saturating_sub(used) })
+}
+
+/// What a tool of the system wrote, or nothing.
+fn said(program: &str, args: &[&str]) -> String {
+    let mut order = args.iter().fold(Order::new(program), |o, a| o.arg(*a));
+    order.time = Duration::from_secs(8);
+    let told = run(&order, &AtomicBool::new(false)).ok().filter(|t| t.end == End::Itself(Some(0)));
+    told.map(|t| String::from_utf8_lossy(&t.out).into_owned()).unwrap_or_default()
+}
+
+/// Only a Mac of Intel tells it. In the others the name does not exist.
+fn clock() -> Option<f64> {
+    let (mut hertz, mut size) = (0u64, size_of::<u64>());
+    // SAFETY: the name ends in zero, `hertz` has the size that `size` says, and nothing is changed in the system.
+    let code = unsafe { libc::sysctlbyname(c"hw.cpufrequency".as_ptr(), (&raw mut hertz).cast(), &mut size, std::ptr::null_mut(), 0) };
+    (code == 0 && hertz > 0).then(|| hertz as f64 / 1e6)
+}
+
+pub(super) struct Meter {
+    before: Option<Ticks>,
+}
+
+impl Meter {
+    pub(super) fn open() -> Meter {
+        Meter { before: ticks().ok() }
+    }
+
+    pub(super) fn read(&mut self) -> Reading {
+        let now = ticks().ok();
+        let busy = now.zip(std::mem::replace(&mut self.before, now)).and_then(|(now, before)| now.since(before));
+        let cards = words::cards(&said("/usr/sbin/ioreg", &["-r", "-d", "1", "-w", "0", "-c", "IOAccelerator"]));
+        Reading { busy, mhz: clock(), celsius: None, fans: Vec::new(), cards, battery: words::battery(&said("/usr/bin/pmset", &["-g", "batt"])) }
+    }
 }

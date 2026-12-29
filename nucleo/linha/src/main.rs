@@ -12,7 +12,7 @@ use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
 use boxbox_linha::screen::Reader;
-use boxbox_sistema::machine::{disk, memory, Room, Ticks};
+use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -22,7 +22,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
-  boxbox-linha computador                quanto do processador, da memória e do disco está em uso agora
+  boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora
   boxbox-linha --versao                  a versão dele
 
 Enquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.
@@ -156,17 +156,56 @@ fn room(r: Room) -> String {
     format!("{} GB livres de {} GB", giga(r.free), giga(r.total))
 }
 
+const UNTOLD: &str = "não informado";
+
+/// Only what was told, or that nothing was.
+fn told(l: Vec<Option<String>>) -> String {
+    let l: Vec<String> = l.into_iter().flatten().collect();
+    if l.is_empty() { UNTOLD.to_owned() } else { l.join(", ") }
+}
+
+/// One line for each part of the computer.
+fn parts(r: &Reading) -> Vec<String> {
+    let used = |b: Option<f64>| b.map(|b| format!("{:.0}% em uso", b * 100.0));
+    let warm = |t: Option<f64>| t.map(|t| format!("{t:.0} °C"));
+    let mhz = |m: Option<f64>| m.map(|m| format!("{m:.0} MHz"));
+    let mut l = vec![format!("Processador: {}", told(vec![used(r.busy)])), format!("Relógio do processador: {}", told(vec![mhz(r.mhz)])), format!("Temperatura do processador: {}", told(vec![warm(r.celsius)]))];
+    for c in &r.cards {
+        let fan = c.rpm.map(|n| format!("ventoinha a {n} rpm")).or(c.fan.map(|n| format!("ventoinha a {n}%")));
+        let own = c.memory.map(|m| format!("memória com {}", room(m)));
+        let what = if c.asleep { "desligada pelo sistema para economizar".to_owned() } else { told(vec![used(c.busy), warm(c.celsius), mhz(c.mhz), c.watts.map(|w| format!("{w:.0} W")), fan, own]) };
+        l.push(format!("Placa de vídeo {}: {what}", c.name));
+    }
+    if r.cards.is_empty() {
+        l.push(format!("Placa de vídeo: {UNTOLD}"));
+    }
+    let fans = r.fans.iter().map(|f| Some(if f.rpm == 0 { format!("{} parada", f.name) } else { format!("{} a {} rpm", f.name, f.rpm) }));
+    l.push(format!("Ventoinhas: {}", told(fans.collect())));
+    l.push(format!("Bateria: {}", match r.battery {
+        Battery::Unknown => UNTOLD.to_owned(),
+        Battery::Absent => "este computador não tem".to_owned(),
+        Battery::Here { percent, state } => {
+            let state = match state {
+                State::Draining => Some("gastando"),
+                State::Charging => Some("carregando"),
+                State::Plugged => Some("na tomada"),
+                State::Unknown => None,
+            };
+            told(vec![percent.map(|p| format!("{p}%")), state.map(str::to_owned)])
+        }
+    }));
+    l
+}
+
 /// Read once, when it is asked. What the system does not tell is said, and the rest is still shown.
 fn computer() -> End {
-    let before = Ticks::now();
+    let mut meter = Meter::open();
     std::thread::sleep(Duration::from_millis(700));
-    let busy = before.and_then(|b| Ok(Ticks::now()?.since(b)));
-    let busy = busy.ok().flatten().map(|b| format!("{:.0}% em uso", b * 100.0));
+    let mut lines = parts(&meter.read());
     let home = std::env::home_dir().or_else(|| std::env::current_dir().ok()).and_then(|h| disk(&h).ok());
-    let all = [("Processador", busy), ("Memória", memory().ok().map(room)), ("Disco da sua pasta", home.map(room))];
-    let good = all.iter().any(|(_, r)| r.is_some());
-    let lines: Vec<String> = all.into_iter().map(|(n, r)| format!("{n}: {}", r.unwrap_or_else(|| "o sistema não disse".to_owned()))).collect();
-    End { good, says: lines.join("\n"), open: None }
+    lines.push(format!("Memória: {}", told(vec![memory().ok().map(room)])));
+    lines.push(format!("Disco da sua pasta: {}", told(vec![home.map(room)])));
+    End { good: true, says: lines.join("\n"), open: None }
 }
 
 fn main() -> ExitCode {
@@ -193,5 +232,31 @@ fn main() -> ExitCode {
     } else {
         eprintln!("{}", shown(&end.says));
         ExitCode::FAILURE
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use boxbox_sistema::machine::{Card, Fan};
+
+    #[test]
+    fn what_nobody_told_is_never_a_zero() {
+        let none = Reading { busy: None, mhz: None, celsius: None, fans: Vec::new(), cards: Vec::new(), battery: Battery::Unknown };
+        let l = parts(&none);
+        assert!(l.len() == 6 && l.iter().all(|x| x.ends_with(": não informado")), "{l:?}");
+        let card = Card { name: "Inventada".to_owned(), busy: Some(0.0), rpm: Some(0), celsius: Some(41.6), ..Card::default() };
+        let asleep = Card { name: "Outra".to_owned(), asleep: true, ..Card::default() };
+        let fans = vec![Fan { name: "CPU".to_owned(), rpm: 0 }, Fan { name: "Caixa".to_owned(), rpm: 900 }];
+        let l = parts(&Reading { busy: Some(0.256), fans, cards: vec![card, asleep], battery: Battery::Here { percent: Some(80), state: State::Plugged }, ..none });
+        assert_eq!(l, [
+            "Processador: 26% em uso",
+            "Relógio do processador: não informado",
+            "Temperatura do processador: não informado",
+            "Placa de vídeo Inventada: 0% em uso, 42 °C, ventoinha a 0 rpm",
+            "Placa de vídeo Outra: desligada pelo sistema para economizar",
+            "Ventoinhas: CPU parada, Caixa a 900 rpm",
+            "Bateria: 80%, na tomada",
+        ]);
     }
 }
