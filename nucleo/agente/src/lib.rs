@@ -16,6 +16,7 @@ pub mod preview;
 pub mod proofs;
 pub mod ranks;
 pub mod recall;
+pub mod runner;
 pub mod sight;
 pub mod steps;
 pub mod sums;

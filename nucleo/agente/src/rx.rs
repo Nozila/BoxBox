@@ -106,6 +106,7 @@ mod tests {
             include_str!("proofs.rs"),
             include_str!("ranks.rs"),
             include_str!("recall.rs"),
+            include_str!("runner.rs"),
             include_str!("sight.rs"),
             include_str!("steps.rs"),
             include_str!("sums.rs"),
