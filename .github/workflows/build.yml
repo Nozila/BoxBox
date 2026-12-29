@@ -29,6 +29,7 @@ jobs:
         shell: powershell
         run: |
           $p = Start-Process .\BoxBox.exe -ArgumentList '--test','relatorio.txt' -PassThru -Wait
+          $code = $p.ExitCode; if (-not (Test-Path relatorio.txt)) { "FALHA caiu sem escrever o relatorio, codigo $code"; Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 6 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }; exit 1 }
           Get-Content relatorio.txt -Encoding UTF8 | Where-Object { $_ -match '^FALHA' }
           Get-Content relatorio.txt -Encoding UTF8 -Tail 1
           "Tudo junto: saiu com $($p.ExitCode)"
