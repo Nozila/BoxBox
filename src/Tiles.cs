@@ -27,7 +27,7 @@ namespace BoxBox
     {
         // ---- pieces
         /// The same element as the last time, so that what changed moves from where it was.
-        T Held_<T>(Leaf_ x, string name) where T : FrameworkElement, new() { FrameworkElement e; if (x.Kept.TryGetValue(name, out e) && e is T) { Panel p = e.Parent as Panel; if (p != null) p.Children.Remove(e); return (T)e; } T made = new T(); x.Kept[name] = made; return made; }
+        T Held_<T>(Leaf_ x, string name) where T : FrameworkElement, new() { FrameworkElement e; if (x.Kept.TryGetValue(name, out e) && e is T) { Panel p = e.Parent as Panel; if (p != null) { x.Lent.Add(new Lent_ { What = e, From = p, At = p.Children.IndexOf(e) }); p.Children.Remove(e); } return (T)e; } T made = new T(); x.Kept[name] = made; return made; }
         Count_ Many_(Leaf_ x, string name, double v, string form, string unit, double size) { Count_ c = Held_<Count_>(x, name); c.FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI"); c.FontWeight = FontWeights.SemiBold; c.FontSize = size; c.LineHeight = Math.Round(size * 1.08); c.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; c.Set(v, form, unit); return c; }
         /// A number and, at its foot, what it counts.
         FrameworkElement Said_(FrameworkElement number, string unit) { StackPanel s = new StackPanel(); s.Orientation = Orientation.Horizontal; s.Children.Add(number); TextBlock u = Brief_(unit); u.VerticalAlignment = VerticalAlignment.Bottom; u.Margin = new Thickness(7, 0, 0, 3); s.Children.Add(u); return s; }
