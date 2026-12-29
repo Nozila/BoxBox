@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+
+namespace BoxBox
+{
+    /// Every game of every account that already used a store on this computer, installed or not. It only reads what the stores left on the
+    /// disk: no password, nothing from the internet, and the name of an account never leaves the window.
+    public static class Owned
+    {
+        public sealed class Share { public string Account; public int Minutes; public DateTime Last; }
+        public sealed class Title { public string Name, Source, App, Install; public readonly List<Share> By = new List<Share>(); public int Minutes { get { int n = 0; foreach (Share s in By) n += s.Minutes; return n; } } public DateTime Last { get { DateTime d = DateTime.MinValue; foreach (Share s in By) if (s.Last > d) d = s.Last; return d; } } }
+        static void Try(Action a) { try { a(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (FormatException) { } catch (System.Security.SecurityException) { } }
+
+        /// Walks a text of Steam: the block, the name and the value of each pair.
+        internal static void Walk(string text, Action<List<string>, string, string> tell)
+        {
+            List<string> open = new List<string>(); string key = null; for (Match m = Regex.Match(text ?? "", "\"((?:[^\"\\\\]|\\\\.)*)\"|[{}]"); m.Success; m = m.NextMatch())
+            {
+                if (m.Value == "{") { open.Add(key ?? ""); key = null; } else if (m.Value == "}") { if (open.Count > 0) open.RemoveAt(open.Count - 1); key = null; } else if (key == null) key = m.Groups[1].Value; else { tell(open, key, m.Groups[1].Value); key = null; }
+            }
+        }
+        /// The name each person chose, by the number of the account.
+        internal static Dictionary<string, string> People(string text)
+        {
+            Dictionary<string, string> l = new Dictionary<string, string>(); Walk(text, delegate(List<string> open, string k, string v) { ulong id; if (open.Count == 2 && k == "PersonaName" && ulong.TryParse(open[1], out id) && id > 76561197960265728UL) l[(id - 76561197960265728UL).ToString()] = Regex.Unescape(v); }); return l;
+        }
+        internal static Dictionary<string, Share> Hours(string text, string who)
+        {
+            Dictionary<string, Share> l = new Dictionary<string, Share>(); Walk(text, delegate(List<string> open, string k, string v)
+            {
+                long n; if (open.Count == 0 || k != "Playtime" && k != "LastPlayed" || !Regex.IsMatch(open[open.Count - 1], @"^\d{1,10}$") || !long.TryParse(v, out n) || n <= 0) return; Share s; string app = open[open.Count - 1]; if (!l.TryGetValue(app, out s)) l[app] = s = new Share { Account = who };
+                if (k == "Playtime") s.Minutes = (int)Math.Min(n, 60000000); else if (n < 4102444800L) s.Last = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(n).ToLocalTime();
+            }); return l;
+        }
+
+        // ---- the sheet of each game that Steam keeps: name and kind
+        static uint U(byte[] b, int at) { return BitConverter.ToUInt32(b, at); }
+        /// One sheet: pairs with a kind byte, a name (a number in the table, or written out in the older files) and a value.
+        internal static string[] Sheet(byte[] b, int at, int end, string[] table)
+        {
+            string name = null, kind = null; List<string> path = new List<string>(); while (at < end)
+            {
+                byte t = b[at++]; if (t == 8 || t == 11) { if (path.Count == 0) break; path.RemoveAt(path.Count - 1); continue; } string k; if (table == null) k = Word(b, ref at, end); else { if (at + 4 > end) break; uint n = U(b, at); at += 4; if (n >= table.Length) break; k = table[n]; }
+                if (t == 0) { path.Add(k); if (path.Count > 60) break; } else if (t == 1) { string v = Word(b, ref at, end); if (path.Count == 2 && path[1] == "common") { if (k == "name") name = v; else if (k == "type") kind = v.ToLowerInvariant(); } } else if (t == 7 || t == 10) at += 8; else if (t == 2 || t == 3 || t == 4 || t == 6) at += 4; else break; if (name != null && kind != null) break;
+            }
+            return name == null ? null : new string[] { name, kind ?? "" };
+        }
+        static string Word(byte[] b, ref int at, int end) { int from = at; while (at < end && b[at] != 0) at++; string s = Encoding.UTF8.GetString(b, from, at - from); at++; return s; }
+        static string[] Table(byte[] b, int at, int size) { return Encoding.UTF8.GetString(b, at, size).Split('\0'); }
+        /// The files of today are 256 small ones; before, it was one big one, with the names inside or in a table at its end.
+        internal static void Sheets(byte[] b, Dictionary<string, string[]> to)
+        {
+            if (b.Length < 44) return; uint mark = U(b, 0); if (mark == 0x0756442A)
+            {
+                int n = (int)U(b, 16), side = (int)U(b, 20), words = (int)U(b, 28), start = 44 + side; if (n < 0 || n > 100000 || side != n * 80 || words < 0 || (long)start + words > b.Length) return; string[] table = Table(b, start, words); start += words;
+                for (int i = 0; i < n; i++) { int e = 44 + i * 80; long from = (long)start + U(b, e + 4), long_ = U(b, e + 8); if (long_ < 24 || from + long_ > b.Length) continue; string[] s = Sheet(b, (int)from + 20, (int)(from + long_), table); if (s != null) to[U(b, e).ToString()] = s; } return;
+            }
+            if (mark != 0x07564427 && mark != 0x07564428 && mark != 0x07564429) return; string[] words_ = null; int at = 8; long stop = b.Length; if (mark == 0x07564429) { long t = BitConverter.ToInt64(b, 8); at = 16; if (t < 16 || t + 4 > b.Length) return; stop = t; words_ = Table(b, (int)t + 4, b.Length - (int)t - 4); } int head = mark == 0x07564427 ? 40 : 60;
+            while (at + 8 <= stop) { uint app = U(b, at); if (app == 0) break; long size = U(b, at + 4), end = at + 8 + size; if (size < head || end > stop) break; string[] s = Sheet(b, at + 8 + head, (int)end, words_); if (s != null) to[app.ToString()] = s; at = (int)end; }
+        }
+        internal static Dictionary<string, string[]> Names(string steam)
+        {
+            Dictionary<string, string[]> l = new Dictionary<string, string[]>(); string many = Path.Combine(steam, @"appcache\appinfo"), one = Path.Combine(steam, @"appcache\appinfo.vdf"); if (Directory.Exists(many)) foreach (string f in Directory.GetFiles(many, "appinfo_*.vdf")) { string x = f; Try(delegate { Sheets(File.ReadAllBytes(x), l); }); } if (l.Count == 0 && File.Exists(one)) Try(delegate { Sheets(File.ReadAllBytes(one), l); }); return l;
+        }
+        internal static List<Title> Steam(string steam, out int unnamed)
+        {
+            int no = 0; Dictionary<string, Title> l = new Dictionary<string, Title>(); if (steam != null) Try(delegate
+            {
+                string users = Path.Combine(steam, "userdata"), logins = Path.Combine(steam, @"config\loginusers.vdf"); if (!Directory.Exists(users)) return; Dictionary<string, string> people = new Dictionary<string, string>(); Try(delegate { if (File.Exists(logins)) people = People(File.ReadAllText(logins)); }); Dictionary<string, string[]> names = Names(steam); HashSet<string> lost = new HashSet<string>();
+                foreach (string u in Directory.GetDirectories(users)) { string id = Path.GetFileName(u), f = Path.Combine(u, @"config\localconfig.vdf"), who; if (id == "0" || !File.Exists(f)) continue; if (!people.TryGetValue(id, out who)) who = Lang.T("Conta ") + id; Dictionary<string, Share> h = null; Try(delegate { h = Hours(File.ReadAllText(f), who); }); if (h == null) continue; foreach (KeyValuePair<string, Share> s in h) { string[] n; if (!names.TryGetValue(s.Key, out n)) { lost.Add(s.Key); continue; } if (n[1] != "game") continue; Title t; if (!l.TryGetValue(s.Key, out t)) l[s.Key] = t = new Title { Name = Library.Clean(n[0]), Source = "Steam", App = s.Key, Install = "steam://install/" + s.Key }; t.By.Add(s.Value); } } no = lost.Count;
+            }); unnamed = no; return new List<Title>(l.Values);
+        }
+        /// The launcher of Epic keeps the games of the account in one file, written in base 64.
+        internal static List<Title> Epic(string text)
+        {
+            List<Title> l = new List<Title>(); Try(delegate
+            {
+                foreach (object o in Ai.List(Ai.Js().DeserializeObject(Encoding.UTF8.GetString(Convert.FromBase64String((text ?? "").Trim())))))
+                {
+                    bool game = false; foreach (object c in Ai.List(Ai.Get(o, "categories"))) { string p = Ai.Get(c, "path") as string; if (p == "games") game = true; if (p == "addons" || p == "digitalextras" || p == "engines") { game = false; break; } } string name = Ai.Get(o, "title") as string, space = Ai.Get(o, "namespace") as string, id = Ai.Get(o, "id") as string, app = null; foreach (object r in Ai.List(Ai.Get(o, "releaseInfo"))) if (app == null) app = Ai.Get(r, "appId") as string; if (!game || string.IsNullOrEmpty(name) || app == null || !Regex.IsMatch(space + id + app, @"^[\w-]+$")) continue;
+                    Title t = new Title { Name = Library.Clean(name), Source = "Epic", Install = "com.epicgames.launcher://apps/" + space + "%3A" + id + "%3A" + app + "?action=install" }; t.By.Add(new Share { Account = "Epic" }); l.Add(t);
+                }
+            }); return l;
+        }
+        public static List<Title> All(out int unnamed)
+        {
+            List<Title> l = Steam(Library.SteamFolder(), out unnamed); string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Catalog\catcache.bin"); Try(delegate { if (File.Exists(f)) l.AddRange(Epic(File.ReadAllText(f))); }); return l;
+        }
+    }
+
+    sealed partial class Ui
+    {
+        const int PerPage = 60; readonly Dictionary<string, Owned.Title> mine_ = new Dictionary<string, Owned.Title>(); bool wholeShelf; string shelfFind = ""; int shelfMost = PerPage, unnamed_; List<Owned.Title> titles = new List<Owned.Title>();
+        /// The same game may already be here with another key, so the number of the store comes first.
+        void Shelve(List<Owned.Title> l, int no)
+        {
+            titles = l; unnamed_ = no; mine_.Clear(); Dictionary<string, string> apps = new Dictionary<string, string>(); foreach (KeyValuePair<string, GameInfo> g in book.Games) if (g.Value != null && g.Value.App != null) apps[g.Value.App] = g.Key; foreach (KeyValuePair<string, Installed.Entry> g in onDisk) if (g.Value.Game.App != null && !apps.ContainsKey(g.Value.Game.App)) apps[g.Value.Game.App] = g.Key;
+            foreach (Owned.Title t in l) { string k; if (t.App == null || !apps.TryGetValue(t.App, out k)) k = Library.Slug(t.Name); Owned.Title had; if (string.IsNullOrEmpty(k)) continue; if (mine_.TryGetValue(k, out had)) { if (had != t) had.By.AddRange(t.By); } else { Owned.Title copy = new Owned.Title { Name = t.Name, Source = t.Source, App = t.App, Install = t.Install }; copy.By.AddRange(t.By); mine_[k] = copy; } }
+        }
+        bool OnDisk_(string k) { if (example) return book.Games.ContainsKey(k); if (k == last.Key || onDisk.ContainsKey(k)) return true; GameInfo g; if (!book.Games.TryGetValue(k, out g) || g == null || string.IsNullOrEmpty(g.Path)) return false; return File.Exists(g.Path) || g.External && g.Path.Length > 3 && !Directory.Exists(g.Path.Substring(0, 3)); }
+        /// What the list shows, after the two filters.
+        List<string> Shelved(List<string> keys)
+        {
+            List<string> l = new List<string>(keys); if (wholeShelf) { foreach (string k in mine_.Keys) if (!l.Contains(k)) l.Add(k); } else l.RemoveAll(delegate(string k) { return !OnDisk_(k); }); string want = Talk.Plain(shelfFind).Trim(); if (want != "") l.RemoveAll(delegate(string k) { return !Talk.Plain(Of(k).Name ?? k).Contains(want); }); return l;
+        }
+        void ShelfTop(int all, int shown)
+        {
+            Get<Button>("ShelfMore").Visibility = If(all > shown); Get<Button>("ShelfMore").Content = Lang.T("Mostrar mais ") + Math.Min(PerPage, all - shown); int minutes = 0; HashSet<string> who = new HashSet<string>(); foreach (Owned.Title t in mine_.Values) { minutes += t.Minutes; foreach (Owned.Share s in t.By) who.Add(s.Account); }
+            string note = all == 0 && shelfFind != "" ? Lang.T("Nenhum jogo com esse nome.") : all == 0 ? Lang.T("Nenhum jogo instalado encontrado. Em Todos aparecem os das suas contas.") : !wholeShelf || who.Count == 0 ? null : all + Lang.T(" jogos, ") + (minutes / 60).ToString("#,##0", Lang.Culture) + Lang.T(" h em ") + Count(who.Count, Lang.T("conta"), Lang.T("contas")) + "."; Say("ShelfNote", note ?? ""); Get<TextBlock>("ShelfNote").Visibility = If(note != null); Get<TextBlock>("ShelfNote").ToolTip = wholeShelf && unnamed_ > 0 ? unnamed_ + Lang.T(" jogos ficaram de fora porque a Steam não guarda o nome deles neste computador.") : null;
+        }
+        /// Who played it and how much, and what to do with one that is not installed.
+        void Owners()
+        {
+            Owned.Title t; bool some = mine_.TryGetValue(game, out t), here = OnDisk_(game), bare = !here && !book.Games.ContainsKey(game); Get<ListBox>("GamePart").Visibility = If(!bare); if (bare) foreach (string n in new string[] { "GameNow", "GameTune", "GameLog" }) Get<FrameworkElement>(n).Visibility = Visibility.Collapsed; else GamePart(gamePart);
+            Get<Button>("PlayGame").Content = here ? Lang.T("Jogar") : Lang.T("Instalar"); bool steam = some && t.App != null; Get<MenuItem>("StoreOpen").Visibility = If(steam); Get<MenuItem>("StoreRemove").Visibility = If(steam && here); Get<MenuItem>("NotGame").Visibility = If(!bare); if (some && !here) { DateTime when = t.Last; Say("GameLine", (t.Minutes > 0 ? Long(t.Minutes * 60) + Lang.T(" de jogo, pela ") + t.Source + "." : Lang.T("Na sua conta da ") + t.Source + ".") + (when > DateTime.MinValue ? Lang.T(" Última vez em ") + when.ToString(Lang.F("d 'de' MMMM 'de' yyyy"), Lang.Culture) + "." : "") + Lang.T(" Não está instalado.")); }
+            Border box = Get<Border>("GameOwners"); StackPanel to = Get<StackPanel>("OwnerList"); to.Children.Clear(); box.Visibility = If(some && t.Minutes > 0); if (!some || t.Minutes == 0) return; List<Owned.Share> by = new List<Owned.Share>(t.By); by.Sort(delegate(Owned.Share a, Owned.Share b) { return b.Minutes.CompareTo(a.Minutes); }); foreach (Owned.Share s in by)
+            {
+                DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 9, 0, 9); TextBlock n = new TextBlock(); n.Text = s.Minutes > 0 ? Long(s.Minutes * 60) : Lang.T("Sem horas"); n.FontWeight = FontWeights.SemiBold; DockPanel.SetDock(n, Dock.Right); d.Children.Add(n); TextBlock w = new TextBlock(); w.Text = s.Account; w.TextTrimming = TextTrimming.CharacterEllipsis; TextBlock m = Small(s.Last > DateTime.MinValue ? Lang.T("Última vez em ") + s.Last.ToString("dd/MM/yyyy") : ""); StackPanel p = new StackPanel(); p.Children.Add(w); if (m.Text != "") p.Children.Add(m); d.Children.Add(p); if (to.Children.Count > 0) to.Children.Add(Rule()); to.Children.Add(d);
+            }
+            if (by.Count > 1) { to.Children.Add(Rule()); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 9, 0, 9); TextBlock n = new TextBlock(); n.Text = Long(t.Minutes * 60); n.FontWeight = FontWeights.SemiBold; n.SetResourceReference(TextBlock.ForegroundProperty, dark ? "Accent" : "Text"); DockPanel.SetDock(n, Dock.Right); d.Children.Add(n); TextBlock w = new TextBlock(); w.Text = Lang.T("Somando as contas"); d.Children.Add(w); to.Children.Add(d); }
+        }
+        void Visit(string how) { Owned.Title t; if (example || game == null || !mine_.TryGetValue(game, out t) || t.App == null) return; try { System.Diagnostics.Process.Start("steam://" + how + "/" + t.App); } catch (System.ComponentModel.Win32Exception) { Say("PickNote", Lang.T("O Windows não conseguiu abrir a Steam.")); } }
+        void WireShelf()
+        {
+            ListBox kind = Get<ListBox>("ShelfKind"); kind.SelectionChanged += delegate { ListBoxItem i = kind.SelectedItem as ListBoxItem; if (loading || i == null) return; wholeShelf = (string)i.Tag == "all"; shelfMost = PerPage; shownGames = null; ShowGames(); }; TextBox box = Get<TextBox>("ShelfFind"); TextBlock hint = Get<TextBlock>("ShelfHint"); box.TextChanged += delegate { hint.Visibility = If(box.Text == ""); shelfFind = box.Text; shelfMost = PerPage; shownGames = null; ShowGames(); };
+            Get<Button>("ShelfMore").Click += delegate { shelfMost += PerPage; shownGames = null; ShowGames(); }; Get<MenuItem>("StoreOpen").Click += delegate { Visit("nav/games/details"); }; Get<MenuItem>("StoreRemove").Click += delegate { Visit("uninstall"); };
+        }
+        static List<Owned.Title> SampleOwned()
+        {
+            Only(); List<Owned.Title> l = new List<Owned.Title>(); foreach (object[] v in new object[][] { new object[] { "Overwatch", "2357570", 2140, 1520 }, new object[] { "Days Gone", "1259420", 250, 0 }, new object[] { "Portal 2", "620", 640, 380 }, new object[] { "Hades", "1145360", 3120, 0 }, new object[] { "Stardew Valley", "413150", 0, 5460 }, new object[] { "Lua Torta", "9999991", 90, 35 } }) { Owned.Title t = new Owned.Title { Name = (string)v[0], App = (string)v[1], Source = "Steam", Install = "steam://install/" + v[1] }; int n = l.Count; if ((int)v[2] > 0) t.By.Add(new Owned.Share { Account = "Ana", Minutes = (int)v[2], Last = new DateTime(2026, 11, 20 - n) }); if ((int)v[3] > 0) t.By.Add(new Owned.Share { Account = "Leo", Minutes = (int)v[3], Last = new DateTime(2026, 8, 3 + n) }); l.Add(t); } return l;
+        }
+    }
+}

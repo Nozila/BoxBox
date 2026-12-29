@@ -58,12 +58,12 @@ namespace BoxBox
         void Search()
         {
             if (example || searching) return; searching = searched = true; Say("GamesBlankNote", Lang.T("Procurando nos discos.")); List<string> added = new List<string>(config.Games), refused = new List<string>(config.Refused);
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate { Dictionary<string, Installed.Entry> l; try { l = Installed.All(added, refused); } catch (Exception) { l = new Dictionary<string, Installed.Entry>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { searching = false; onDisk = l; Say("GamesBlankNote", l.Count == 0 ? Lang.T("Procurei na Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft e Battle.net e não achei nenhum.") : ""); shownGames = null; if (page == "games") ShowGames(); })); });
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate { Dictionary<string, Installed.Entry> l; try { l = Installed.All(added, refused); } catch (Exception) { l = new Dictionary<string, Installed.Entry>(); } List<Owned.Title> own; int no = 0; try { own = Owned.All(out no); } catch (Exception) { own = new List<Owned.Title>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { searching = false; onDisk = l; Shelve(own, no); Say("GamesBlankNote", l.Count == 0 ? Lang.T("Procurei na Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft e Battle.net e não achei nenhum.") : ""); shownGames = null; if (page == "games") ShowGames(); })); });
         }
         /// How to start a game: by its store when it has one, otherwise by its own program. null when its disk is away.
         string Starter(string key, GameInfo g)
         {
-            Installed.Entry e; if (onDisk.TryGetValue(key, out e) && e.Open != null) return e.Open; if (example) return g.Path; return g.Path != null && File.Exists(g.Path) ? g.Source == "Steam" && g.App != null ? "steam://rungameid/" + g.App : g.Path : null;
+            Installed.Entry e; if (onDisk.TryGetValue(key, out e) && e.Open != null) return e.Open; if (example) return g.Path ?? "x"; Owned.Title own; if (!OnDisk_(key) && mine_.TryGetValue(key, out own)) return own.Install; return g.Path != null && File.Exists(g.Path) ? g.Source == "Steam" && g.App != null ? "steam://rungameid/" + g.App : g.Path : null;
         }
         void Start(string key)
         {

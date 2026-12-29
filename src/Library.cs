@@ -66,7 +66,7 @@ namespace BoxBox
             StringBuilder b = new StringBuilder(); foreach (char c in name.Normalize(NormalizationForm.FormD)) if (c < 128 && char.IsLetterOrDigit(c)) b.Append(char.ToLowerInvariant(c)); else if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark && b.Length > 0 && b[b.Length - 1] != '-' && c != '\'' && c != '’' && c != '™' && c != '®') b.Append('-');
             string s = b.ToString().Trim('-'); return s.Length == 0 ? "jogo" : s;
         }
-        static string Clean(string name) { return Regex.Replace(name.Replace("™", "").Replace("®", "").Replace("©", ""), @"\s+", " ").Trim().TrimEnd('.'); }
+        internal static string Clean(string name) { return Regex.Replace(name.Replace("™", "").Replace("®", "").Replace("©", ""), @"\s+", " ").Trim().TrimEnd('.'); }
         static bool Helper(string exe) { string n = exe.ToLowerInvariant(); foreach (string h in Helpers) if (n.Contains(h)) return true; return false; }
         public static bool Suspect(string path) { return !string.IsNullOrEmpty(path) && !Helper(Path.GetFileName(path)) && !Never.Contains(Path.GetFileNameWithoutExtension(path)) && path.IndexOf(@"\windows\", StringComparison.OrdinalIgnoreCase) < 0; }
 

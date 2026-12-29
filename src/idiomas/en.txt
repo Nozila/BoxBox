@@ -4800,3 +4800,25 @@ O desenho é grande e a resposta veio em partes. Já são 	The drawing is large 
  formas, pedindo o resto	 shapes, asking for the rest
 Conferindo se dá para reconhecer	Checking whether it can be recognized
 Mas olhei o resultado sem saber o pedido e não reconheci o que era: não ficou bom. Diga o que mudar que eu mexo nele, ou peça de novo com mais detalhes.	But I looked at the result without knowing the request and could not tell what it was: it did not come out well. Tell me what to change and I will work on it, or ask again with more detail.
+Na sua conta	In your account
+Conta 	Account 
+Mostrar mais 	Show more: 
+Nenhum jogo com esse nome.	No game with that name.
+Nenhum jogo instalado encontrado. Em Todos aparecem os das suas contas.	No installed game found. All shows the ones in your accounts.
+ jogos, 	 games, 
+conta	account
+contas	accounts
+ jogos ficaram de fora porque a Steam não guarda o nome deles neste computador.	 games were left out because Steam does not keep their names on this computer.
+ de jogo, pela 	 of play, by 
+Na sua conta da 	In your account on 
+ Não está instalado.	 It is not installed.
+Sem horas	No hours
+Última vez em 	Last time on 
+Somando as contas	All accounts together
+O Windows não conseguiu abrir a Steam.	Windows could not open Steam.
+Quais jogos mostrar	Which games to show
+Instalados	Installed
+Todos	All
+Procurar um jogo	Find a game
+Abrir na Steam	Open in Steam
+Desinstalar pela Steam	Uninstall through Steam
