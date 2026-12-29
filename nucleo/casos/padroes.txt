@@ -1,0 +1,65 @@
+# As palavras das travas, iguais em src/Agent.cs (Guard e Apps) e em nucleo/guarda/src/patterns.rs.
+# nome = expressão, sem nenhuma troca de caracteres.
+Peeks = ^(?:ver |mostrar |exibir |abrir |view |show |see )?(?:os |o |a |as |the )?(?:detalhes?|historico|resumo|informacoes|comprovantes?|recibos?|details?|history|summary|receipts?) (?:(?:do|da|de|dos|of|the) )*(?:pagamentos?|purchases?|orders?)$|^(?:payment|purchase|order) (?:details?|history|summary|receipts?)$
+Money = \b(?:comprar|compre|pagar|pague|pagamento|finalizar (?:compra|pedido|pagamento)|fechar (?:pedido|compra)|fazer (?:o )?pedido|concluir (?:compra|pedido)|confirmar (?:compra|pedido|pagamento|transferencia|pix)|transferir|enviar pix|fazer pix|investir|apostar|depositar|sacar|buy|pay|checkout|place (?:your )?order|purchase|transfer|trade|bet)\b
+Cash = \b(?:transferir|transferencia|pix|investir|apostar|depositar|sacar|transfer|trade|bet)\b
+Goods = \b(?:comprar|compre|finalizar|fechar|fazer (?:o )?pedido|concluir|confirmar (?:compra|pedido)|pagar|pague|buy|pay|checkout|place (?:your )?order|purchase)\b
+Ending = \b(?:finalizar|fechar|concluir|confirmar|pagar|pague|pay|fazer (?:o )?pedido|place (?:your )?order)\b
+Risky = \b(?:enviar|envie|envia|send|publicar|publica|postar|publish|post|tweetar|twittar|responder a todos|reply all|excluir|exclui|apagar|deletar|delete|remover|remove|descartar|discard|esvaziar|empty|formatar|format|redefinir|restaurar|reset|desinstalar|uninstall|instalar|install|executar|run|permitir|allow|autorizar|authorize|conceder|grant|aceitar|aceito|accept|concordar|concordo|agree|assinar|subscribe|inscrever|cadastrar|criar conta|sign up|register|sair da conta|encerrar sessao|sign out|log ?out|bloquear|block|denunciar|report|compartilhar|share|ligar para|chamar|call|desligar|reiniciar|shut ?down|restart|salvar senha|confirmar|confirm|submit|unfollow|deixar de seguir|entrar com|continuar com|sign in with|continue with)\b
+Vault = \b(?:bitwarden|1password|keepass|keepassxc|lastpass|dashlane|nordpass|kaspersky|seguranca do windows|windows security|gerenciador de credenciais|credential manager|editor do registro|registry editor|regedit|prompt de comando|command prompt|powershell|windows terminal|terminal|gerenciamento do computador|computer management|politica de (?:seguranca|grupo)|group policy|controle de conta de usuario|user account control|autenticador|authenticator)\b
+Bank = (?:itau|bradesco|santander|nubank|caixa\.gov|bb\.com\.br|bancodobrasil|bancointer|inter\.co|c6bank|btgpactual|sicredi|sicoob|original\.com|safra\.com|neon\.com|agibank|pagbank|pagseguro|picpay|mercadopago|paypal|stripe|wise\.com|xpi\.com|rico\.com|clear\.com|avenue\.us|toroinvestimentos|binance|coinbase|kraken|bybit|mercadobitcoin|foxbit|metamask|bet365|betano|blaze|accounts\.google|login\.microsoftonline|appleid\.apple|gov\.br)
+BankTitle = \b(?:itau|bradesco|santander|nubank|banco do brasil|banco inter|c6 bank|sicredi|sicoob|picpay|mercado pago|paypal|binance|coinbase|internet banking|bet365|betano|metamask)\b
+Talks = \b(?:whatsapp|telegram|discord|teams|slack|messenger|instagram|gmail|outlook|signal|skype|mensagens|direct|chat|e-?mail|linkedin|facebook|twitter)\b
+TalkBox = \b(?:mensagem|message|comentario|comment|resposta|responder|reply|assunto|corpo|status|publicacao|no que voce esta pensando|what's happening|escreva algo)\b
+Script = \.(?:exe|msi|bat|cmd|ps1|vbs|js|jse|wsf|scr|reg|lnk|com|hta|jar|dll|cpl|msc)\b
+Private = \b(?:senha|password|passcode|pin|cvv|cvc|codigo de seguranca|numero do cartao|card number|cartao de credito|token|codigo de verificacao|verification code|cpf|rg|chave pix)\b
+Shop = steam://openurl/https://store.steampowered.com/search/?term=
+Places = steam://open/friends
+Places = steam://open/games
+Places = steam://open/downloads
+Places = steam://store
+Places = steam://open/settings
+Places = steam://openurl/https://store.steampowered.com/search/?filter=topsellers
+Places = steam://openurl/https://store.steampowered.com/search/?specials=1&filter=topsellers
+Places = steam://openurl/https://store.steampowered.com/search/?specials=1
+Places = steam://openurl/https://store.steampowered.com/search/?filter=popularnew
+Places = steam://openurl/https://store.steampowered.com/search/?filter=popularcomingsoon
+Places = steam://openurl/https://store.steampowered.com/search/?maxprice=free&filter=topsellers
+Places = spotify:collection
+Places = spotify:collection:tracks
+Places = discord://-/channels/@me
+Panels = ms-settings:system
+Panels = ms-settings:bluetooth
+Panels = ms-settings:network-wifi
+Panels = ms-settings:network
+Panels = ms-settings:sound
+Panels = ms-settings:display
+Panels = ms-settings:powersleep
+Panels = ms-settings:storagesense
+Panels = ms-settings:appsfeatures
+Panels = ms-settings:notifications
+Panels = ms-settings:personalization-background
+Panels = ms-settings:themes
+Panels = ms-settings:mousetouchpad
+Panels = ms-settings:typing
+Panels = ms-settings:speech
+Panels = ms-settings:printers
+Panels = ms-settings:dateandtime
+Panels = ms-settings:windowsupdate
+Panels = ms-settings:about
+Panels = ms-settings:yourinfo
+Panels = ms-settings:startupapps
+Panels = ms-settings:gaming-gamebar
+Panels = ms-settings:nightlight
+Panels = ms-settings:quiethours
+Panels = ms-settings:network-airplanemode
+Panels = ms-settings:clipboard
+Panels = ms-settings:multitasking
+Panels = ms-settings:taskbar
+Panels = ms-settings:lockscreen
+Panels = ms-settings:regionlanguage
+Panels = ms-settings:defaultapps
+Panels = ms-settings:easeofaccess
+Panels = ms-settings:videoplayback
+Panels = ms-settings:pen
+Panels = ms-settings:easeofaccess-magnifier
