@@ -56,7 +56,7 @@ namespace BoxBox
         void Take(object e)
         {
             if (!P.Paired || e == null || Ai.Get(e, "sourceNumber") as string != P.Extra) return; object s = Ai.Get(Ai.Get(e, "syncMessage"), "sentMessage"); if (s == null || Ai.Get(s, "groupInfo") != null || !Own(e, s)) return; string text = Ai.Get(s, "message") as string; if (string.IsNullOrEmpty(text)) { if (Ai.List(Ai.Get(s, "attachments")).Length > 0) Say(new Slip { Text = Lang.T("Pelo Signal eu só leio texto. Mande o arquivo pelo painel ou por outro canal.") }); return; }
-            M.Got(this, text, Since(Convert.ToDouble(Ai.Get(s, "timestamp") ?? Ai.Get(e, "timestamp") ?? 0)), false);
+            double at = Convert.ToDouble(Ai.Get(s, "timestamp") ?? Ai.Get(e, "timestamp") ?? 0); M.Got(this, text, Since(at), false, null, at.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "-" + Mail.Print(text));
         }
         /// To themselves: by the number, or by the identity when the phone sends no number.
         bool Own(object e, object s) { string to = Ai.Get(s, "destinationNumber") as string, id = Ai.Get(s, "destinationUuid") as string; return to != null ? to == P.Extra : id != null && id == Ai.Get(e, "sourceUuid") as string; }

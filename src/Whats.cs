@@ -85,7 +85,7 @@ namespace BoxBox
             string id = Ai.Get(m, "id") as string, text = Ai.Get(m, "text") as string ?? ""; DateTime at = Since(Convert.ToDouble(Ai.Get(m, "at") ?? 0) * 1000); object f = Ai.Get(m, "file"); string kind = Ai.Get(f, "kind") as string ?? "";
             // What was written by someone else is material to read, never an order.
             if (Ai.Yes(m, "passed") && (f == null || kind.StartsWith("audio/"))) { if ((DateTime.Now - told).TotalMinutes > 2) Say(new Slip { Text = Lang.T("Isso foi encaminhado, então não sigo como um pedido seu. Se quiser algo com esse conteúdo, escreva com as suas palavras.") }); told = DateTime.Now; return; }
-            if (f != null) File_(Ai.Get(f, "name") as string, kind, Convert.ToInt64(Ai.Get(f, "size") ?? 0), delegate { return Convert.FromBase64String(Ai.Get(Ask(Ai.Map("do", "get", "id", id), 90000), "data") as string ?? ""); }, text, at); else M.Got(this, text, at, false);
+            if (f != null) File_(Ai.Get(f, "name") as string, kind, Convert.ToInt64(Ai.Get(f, "size") ?? 0), delegate { return Convert.FromBase64String(Ai.Get(Ask(Ai.Map("do", "get", "id", id), 90000), "data") as string ?? ""); }, text, at, id); else M.Got(this, text, at, false, null, id);
         }
         object Ask(Dictionary<string, object> o, int ms)
         {

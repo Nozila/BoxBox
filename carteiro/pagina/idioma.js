@@ -545,7 +545,18 @@ const EN = {
   "a imagem parou": "the picture stopped",
   "Deslize aqui para mover o mouse. Toque para clicar. Dois dedos rolam.": "Slide here to move the mouse. Tap to click. Two fingers scroll.",
   "Toque na imagem, bem onde quer clicar. Aqui embaixo, dois dedos rolam.": "Tap the picture, right where you want to click. Down here, two fingers scroll.",
-  "Mandar e pegar, sem sair daqui": "Send and get, without leaving here"
+  "Mandar e pegar, sem sair daqui": "Send and get, without leaving here",
+  "Não sei se foi feito, e não repito sozinho. ": "I don't know whether it was done, and I won't repeat it by myself. ",
+  "Veja se o pedido aparece na conversa.": "See if the request shows up in the conversation.",
+  "Veja a conversa em Sessões.": "Check the conversation in Sessions.",
+  "Veja em Controles como ficou.": "Check Controls to see how it ended up.",
+  "Olhe a tela do computador.": "Look at the computer's screen.",
+  "Veja na conversa o que o computador diz.": "See in the conversation what the computer says.",
+  "Confira a lista antes de tentar de novo.": "Check the list before trying again.",
+  "O computador recebeu o pedido que ficou no meio.": "The computer got the request that was cut off.",
+  "O último pedido não chegou ao computador, e nada foi feito. Se ainda quiser, mande de novo.": "The last request didn't reach the computer, and nothing was done. If you still want it, send it again.",
+  "Entendi": "Got it",
+  "Antes, mais ": "Before that, "
 };
 let now = null; try { now = localStorage.lingua; } catch (e) { } if (now !== 'pt' && now !== 'en') now = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 const L = s => now === 'en' && Object.hasOwn(EN, s) ? EN[s] : s, LOC = () => now === 'en' ? 'en-US' : 'pt-BR';
