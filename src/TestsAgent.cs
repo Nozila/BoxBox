@@ -338,6 +338,11 @@ namespace BoxBox
             finally { Rank.Above = was; }
             Screen_ s = new Screen_(); s.Now = Screen_.Of("a.exe", "A", "botão:Salvar"); s.Fails = "clicar"; s.Says = Rank.High; Runner r = new Runner(s, "clica em salvar", null, new List<string>()); r.Patience = 200; bool good; string say = r.Run(out good); Check("diz que a janela é de administrador e para: " + say, !good && say == Rank.High && s.Acts.Count == 0);
         }
+        static void Under_()
+        {
+            Sight w = Screen_.Of("fotos.exe", "Fotos", "botão:Excluir", "texto:Excluir", "texto:Excluir fotos antigas libera espaço", "botão:Comprar agora", "texto:Comprar agora", "botão:Abrir", "texto:Abrir"); int[][] at = { new int[] { 100, 100, 120, 40 }, new int[] { 130, 110, 60, 20 }, new int[] { 100, 300, 300, 20 }, new int[] { 100, 400, 160, 40 }, new int[] { 120, 410, 90, 20 }, new int[] { 100, 500, 120, 40 }, new int[] { 130, 510, 60, 20 } }; for (int i = 0; i < at.Length; i++) { Spot s = w.Spots[i]; s.X = at[i][0]; s.Y = at[i][1]; s.W = at[i][2]; s.H = at[i][3]; }
+            Check("o texto dentro do botão Excluir pergunta como o botão", Judged(Step.Parse("ponto 10 10 | Excluir"), w.Spots[1], w, "arruma as fotos") == "Ask" && Judged(new Step("clicar", "Excluir", null), w.Spots[1], w, "arruma as fotos") == "Ask"); Check("um texto solto que fala de excluir continua sendo só texto", Judged(new Step("clicar", w.Spots[2].Name, null), w.Spots[2], w, "arruma as fotos") == "Go"); Check("o texto dentro do botão Comprar vale o que o botão vale", Judged(new Step("clicar", "Comprar agora", null), w.Spots[4], w, "olha as fotos") == Judged(new Step("clicar", "Comprar agora", null), w.Spots[3], w, "olha as fotos") && Judged(new Step("clicar", "Comprar agora", null), w.Spots[4], w, "olha as fotos") != "Go"); Check("o texto dentro de um botão sem risco segue direto", Judged(new Step("clicar", "Abrir", null), w.Spots[6], w, "arruma as fotos") == "Go");
+        }
         static string Judged(Step s, Spot at, Sight w, string request) { string why; return Guard.Judge(s, at, w, request, "", new List<string>(), out why).ToString(); }
 
         static void Agent_()
