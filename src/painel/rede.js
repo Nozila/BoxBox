@@ -90,5 +90,11 @@ globalThis.Rede = (() => {
   // The keys of this phone stay in the browser, which does not let even this page read the private one.
   const store = (mode, act) => new Promise((good, bad) => { const r = indexedDB.open('box', 1); r.onupgradeneeded = () => r.result.createObjectStore('eu'); r.onerror = () => bad(r.error); r.onsuccess = () => { const t = r.result.transaction('eu', mode), q = act(t.objectStore('eu')); t.oncomplete = () => { r.result.close(); good(q.result); }; t.onerror = t.onabort = () => { r.result.close(); bad(t.error); }; }; });
   const kept = (k = 'eu') => store('readonly', s => s.get(k)), keep = (o, k = 'eu') => store('readwrite', s => o == null ? s.delete(k) : s.put(o, k)), forget = () => store('readwrite', s => s.clear());
-  return { Line, Greeting, Tunnel, letter, leave, bell, kept, keep, forget, invitation, fresh, address, short, long, join, sha };
+  /** More than one computer: the one in use is 'eu', and the others wait in 'pcs' with what each one had left here. */
+  const REST = ['longe', 'foto', 'saida'], others = async () => await kept('pcs') || [];
+  const aside = async () => { const k = await kept(); if (!k) return; const all = (await others()).filter(x => x.print !== k.print), rest = {}; for (const n of REST) { rest[n] = await kept(n) || null; await keep(null, n); } all.push({ ...k, rest }); await keep(all, 'pcs'); await keep(null); };
+  const swap = async print => { const one = (await others()).find(x => x.print === print); if (!one) return false; await aside(); await keep((await others()).filter(x => x.print !== print), 'pcs'); const { rest, ...k } = one; for (const n of REST) await keep(rest && rest[n] || null, n); await keep(k); return true; };
+  /** Forgets the computer in use, and only it. */
+  const leaveOne = async () => { const all = await others(); await forget(); if (all.length) await keep(all, 'pcs'); };
+  return { others, aside, swap, leaveOne, Line, Greeting, Tunnel, letter, leave, bell, kept, keep, forget, invitation, fresh, address, short, long, join, sha };
 })();

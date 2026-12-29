@@ -436,6 +436,16 @@ const EN = {
   "Três dedos para o lado": "Three fingers sideways",
   "Toque de três dedos": "Three-finger tap",
   "Botão do meio": "Middle button",
+  "Modo jogo. Esc devolve o mouse.": "Game mode. Esc gives the mouse back.",
+  "Este navegador não prendeu o mouse.": "This browser didn't capture the mouse.",
+  "Tela cheia": "Full screen",
+  "Computador ": "Computer ",
+  "Adicionar outro computador": "Add another computer",
+  "No outro computador, abra Ajustes, Conexões e crie um convite.": "On the other computer, open Settings, Connections and create an invitation.",
+  "Aberto agora": "Open now",
+  "Também conectado a este aparelho": "Also connected to this device",
+  "Abrir": "Open",
+  "Voltar": "Back",
   "Usar o computador daqui": "Use the computer from here",
   "Tela ao vivo, mouse e teclado": "Live screen, mouse and keyboard"
 };

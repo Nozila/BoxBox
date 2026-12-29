@@ -17,6 +17,15 @@ namespace BoxBox
                 Door d = Phones_.Door; main.IsChecked = d.Live; loud.IsChecked = d.Sound; hear.Visibility = If(d.Live); all.Visibility = If(d.On && d.Guests.Count > 0); rows_.Children.Clear(); if (!d.Live && !d.Files) return; foreach (Guest g in d.Guests) { string print = g.Print; bool on = g.Trust; rows_.Children.Add(Item(Lang.T("Entrar sem perguntar: ") + g.Who, "", on ? Lang.T("Quem estiver com esse celular desbloqueado entra direto. O aviso na tela continua.") : Lang.T("Só pode ser ligado com a tela ao vivo encerrada."), null, Switch_(Lang.T("Entrar sem perguntar: ") + g.Who, on, delegate { LiveSet(!on, delegate(Phones x) { foreach (Guest y in x.Door.Guests) if (y.Print == print) y.Trust = !on; }); }))); }
             }); all.Children.Add(FilesBox()); return all;
         }
+        /// The invitation that another Box Box shows, when it can be opened here: a protected page and the three parts of the code. Nothing else is ever handed to the browser.
+        internal static string Invited(string s) { System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match((s ?? "").Trim(), @"^https://[A-Za-z0-9.-]{3,200}(?::\d{1,5})?(?:/[\w./-]{0,100})?#n=[\w-]{43}\.[\w-]{22}\.[\w.:/-]{3,200}$"); return m.Success ? m.Value : null; }
+        /// From here to another computer. The page does everything, with the same questions and the same locks that a phone finds there.
+        FrameworkElement OtherBox()
+        {
+            TextBox link_ = new TextBox(); link_.MaxLength = 600; link_.MinWidth = 260; System.Windows.Automation.AutomationProperties.SetName(link_, Lang.T("Convite do outro computador")); TextBlock said = Word(delegate { return otherNote; }, null); Button go = Act(Lang.T("Abrir"), delegate { if (example) return; string to = Invited(link_.Text); otherNote = to == null ? Lang.T("Esse convite não serve. No outro computador, abra Ajustes, Conexões e copie o convite inteiro, que começa com https.") : Lang.T("Abri no navegador. Confirme no outro computador."); if (to != null) { try { using (System.Diagnostics.Process.Start(to)) { } link_.Text = ""; } catch (System.ComponentModel.Win32Exception) { otherNote = Lang.T("O Windows não abriu o navegador."); } } ShowAssist(); }); go.Margin = new Thickness(8, 0, 0, 0);
+            DockPanel row = new DockPanel(); DockPanel.SetDock(go, Dock.Right); row.Children.Add(go); row.Children.Add(link_); StackPanel all = new StackPanel(); all.Children.Add(Line(Lang.T("Usar outro computador daqui"), Lang.T("Cole o convite que o Box Box de lá mostra. A tela, os arquivos e o som abrem no navegador, com as permissões de lá."), new StackPanel())); all.Children.Add(row); all.Children.Add(said); return all;
+        }
+        string otherNote;
         /// The one folder that a phone can reach, and how big a file may be.
         FrameworkElement FilesBox()
         {

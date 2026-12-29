@@ -4919,3 +4919,9 @@ Também para sozinho se faltar espaço no disco.	It also stops by itself if the 
 Ouvir o som do computador pelo celular	Hear the computer's sound on the phone
 Só durante a tela ao vivo, e só depois que tocarem em Som no celular. Inclui a voz de quem fala com você em chamadas. O microfone nunca vai.	Only during the live screen, and only after Sound is pressed on the phone. It includes the voices of people talking to you in calls. The microphone never goes.
 Esse aparelho verá esta tela, ouvirá o som do computador e poderá usar o mouse e o teclado, até você parar.	That device will see this screen, hear the computer's sound and can use the mouse and keyboard until you stop it.
+Convite do outro computador	Invitation from the other computer
+Esse convite não serve. No outro computador, abra Ajustes, Conexões e copie o convite inteiro, que começa com https.	That invitation doesn't work. On the other computer, open Settings, Connections and copy the whole invitation, which starts with https.
+Abri no navegador. Confirme no outro computador.	Opened in the browser. Confirm on the other computer.
+O Windows não abriu o navegador.	Windows didn't open the browser.
+Usar outro computador daqui	Use another computer from here
+Cole o convite que o Box Box de lá mostra. A tela, os arquivos e o som abrem no navegador, com as permissões de lá.	Paste the invitation shown by the Box Box over there. The screen, files and sound open in the browser, with that computer's permissions.

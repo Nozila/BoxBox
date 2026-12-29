@@ -77,6 +77,10 @@ namespace BoxBox
             }
             Echo wide = new Echo(delegate { return new FakePlaying { Speed = 192000, Have = 19200 }; }, delegate { return 0u; }); byte[] w = wide.Next(delegate { return true; }); Check("placa de 192 mil por segundo vira 48 mil", BitConverter.ToInt32(w, 4) == 48000 && w.Length == Echo.Head + 4800); wide.End(); Echo none = new Echo(delegate { throw new IOException("x"); }, delegate { return 0u; }); Check("sem saída de som, diz que não tem", none.Next(delegate { return true; }) == null);
         }
+        static void Invited_()
+        {
+            string a = new string('A', 43), b = new string('b', 22); Check("convite de outro computador é aceito", Ui.Invited("  https://recados.exemplo.dev/#n=" + a + "." + b + ".recados.exemplo.dev ") != null && Ui.Invited("https://exemplo.dev:8443/box/#n=" + a + "." + b + ".exemplo.dev:8443") != null); foreach (string bad in new string[] { null, "", "https://exemplo.dev/", "http://exemplo.dev/#n=" + a + "." + b + ".exemplo.dev", "file:///c:/x.exe#n=" + a + "." + b + ".x.y", "calc.exe", "https://eu@exemplo.dev/#n=" + a + "." + b + ".exemplo.dev", "https://exemplo.dev/?x=1#n=" + a + "." + b + ".exemplo.dev", "https://exemplo.dev/#n=" + a + "." + b + ".exemplo.dev\" --flag" }) Check("e isto não vai para o navegador: " + (bad ?? "nada"), Ui.Invited(bad) == null);
+        }
         /// Playing from the phone: keys that stay down, and the mouse that moves from where it is.
         static void Playing_()
         {

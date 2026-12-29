@@ -51,6 +51,12 @@ Um dedo move o mouse (ou a imagem, no modo Toque). Dois rolam, com embalo, ou fa
 
 Um controle de videogame ligado no celular não vira controle no computador: o Windows só aceita um controle inventado por meio de um [driver próprio](https://learn.microsoft.com/windows-hardware/drivers/hid/virtual-hid-framework--vhf-), e o Box Box não instala driver.
 
+## De um computador para outro
+
+O outro computador é um aparelho convidado como qualquer celular: mesma chave própria, mesma pergunta, mesmas permissões, mesmo botão Parar. Em Ajustes, Conexões, "Usar outro computador daqui", cole o convite que o Box Box de lá mostra. Ele abre no navegador, onde o mouse, a roda, os botões e o teclado de verdade vão direto. O navegador só recebe um endereço `https` com as três partes de um convite; qualquer outro texto é recusado. Em tela cheia, no Chrome e no Edge, até Alt Tab e a tecla do Windows vão para o outro lado ([Keyboard Lock](https://developer.mozilla.org/docs/Web/API/Keyboard/lock)).
+
+O mesmo aparelho guarda vários computadores, cada um com a sua chave, e abre um por vez. Desconectar um não esquece os outros.
+
 ## Som
 
 Vem desligado no computador e, mesmo ligado lá, só começa quando alguém toca em Som no celular. É o que o Windows toca (WASAPI, em modo de escuta da saída), nunca o microfone. **Inclui a voz de quem fala com você em uma chamada**, e quem está do outro lado da chamada não fica sabendo. Só existe dentro da tela ao vivo: acaba com ela, três segundos depois que o celular para de pedir, ou na hora em que você desliga em Ajustes. A pergunta no computador diz que o som vai junto. Vai em quatro bits por amostra (IMA ADPCM), cerca de 390 kbit/s, e nada é gravado. O código está em [`src/Echo.cs`](../src/Echo.cs).
