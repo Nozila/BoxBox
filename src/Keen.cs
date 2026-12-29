@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -8,9 +9,29 @@ using System.Threading;
 
 namespace BoxBox
 {
+    /// How fast the better ear is on one computer: the parts of the processor it uses at the same time and the seconds of work for each second of sound.
+    internal sealed class Pace
+    {
+        internal const double Good = .4, Most = .7; /* Good: fast enough to stop looking. Most: above this the words would fall behind whoever speaks */ internal const int Late = 25; // tenths of a second of sound waiting: it is not keeping up
+        internal readonly int Threads; internal readonly double Ratio; internal Pace(int threads, double ratio) { Threads = threads; Ratio = ratio; }
+        /// How many to use, after what was measured: a number not in the list has to be tried, one in the list is the choice, and 0 means that this computer does not keep up.
+        internal static int Next(List<Pace> tried, int cores)
+        {
+            Pace best = null, last = null, prior = null; foreach (Pace p in tried) { if (p.Ratio <= Good) return p.Threads; if (best == null || p.Ratio < best.Ratio) best = p; if (last == null || p.Threads > last.Threads) { prior = last; last = p; } } if (last == null) return 1;
+            int more = last.Threads * 2; if (more <= 8 && more <= cores / 2 && (prior == null || last.Ratio < prior.Ratio * .9)) return more; return best.Ratio <= Most ? best.Threads : 0;
+        }
+        internal static string Machine { get { return (Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER") ?? "").Replace('|', ' ') + " x" + Environment.ProcessorCount; } }
+        internal string Line(string machine, DateTime now) { return machine + "|" + Threads + "|" + Ratio.ToString("0.###", CultureInfo.InvariantCulture) + "|" + now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture); }
+        /// null when it is of another processor or old: a week, or a day when it did not keep up, because the computer may have been busy.
+        internal static Pace Read(string line, string machine, DateTime now)
+        {
+            string[] p = (line ?? "").Trim().Split('|'); int n; double r; DateTime t; if (p.Length != 4 || p[0] != machine || !int.TryParse(p[1], out n) || n < 0 || n > 8 || !double.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out r) || !DateTime.TryParseExact(p[3], "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) return null; double days = (now - t).TotalDays; return days < -1 || days > (n == 0 ? 1 : 7) ? null : new Pace(n, r);
+        }
+    }
+
     /// The ear that understands better: a small detector waits for a voice, whatever the hiss, and only then a large model
     /// writes down what is said, while it is being said. All of it on the processor of this computer, through sherpa-onnx.
-    internal sealed class Keen : IDisposable
+    internal sealed class Keen : IFine
     {
         // ---- the pieces
         internal const string Id = "atento"; const string From = "https://huggingface.co/csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-320ms-int8-2026-06-11/resolve/424ce58898995b713f84341f2e1492f9207a26aa/";
@@ -58,16 +79,38 @@ namespace BoxBox
         internal static string Shape { get { return Marshal.SizeOf(typeof(Setup)) + " " + Marshal.SizeOf(typeof(Watch)) + " " + Marshal.OffsetOf(typeof(Setup), "HotBuffer") + " " + Marshal.OffsetOf(typeof(Watch), "Ten"); } }
         const float Pause = .5f; const int Window = 512, Tail = 9600, Longest = 25; // samples the detector looks at each time, silence that pushes the last word out, and seconds of one sentence
         IntPtr rec, ear, stream; readonly string language; readonly List<IntPtr> texts = new List<IntPtr>(); readonly Queue<float[]> before = new Queue<float[]>(); readonly List<float> rest = new List<float>(); double quiet, said; string last = "";
-        public Action<string> Final, Partial; public Func<string, int> Enough; public bool Talking { get; private set; }
+        public Action<string> Final { get; set; } public Action<string> Partial { get; set; } public Func<string, int> Enough { get; set; } public bool Talking { get; private set; }
         IntPtr Text(string s) { IntPtr p = Marshal.StringToHGlobalAnsi(s); texts.Add(p); return p; }
         /// Throws InvalidOperationException when the pieces are not good. The files are opened by their short names: the folder may have accents.
-        public Keen(string tongue)
+        public Keen(string tongue, int threads)
         {
             language = tongue; string native = Path.Combine(Path.Combine(Parcel.Home, Engine.Id), Native); if (LoadLibraryEx(native + "onnxruntime.dll", IntPtr.Zero, 8) == IntPtr.Zero || LoadLibraryEx(native + "sherpa-onnx-c-api.dll", IntPtr.Zero, 8) == IntPtr.Zero) throw new InvalidOperationException("sherpa-onnx");
-            Setup s = new Setup(); s.Rate = Hearer.Rate; s.Features = 80; s.Model.Transducer.A = Text("encoder.int8.onnx"); s.Model.Transducer.B = Text("decoder.int8.onnx"); s.Model.Transducer.C = Text("joiner.int8.onnx"); s.Model.Tokens = Text("tokens.txt"); s.Model.Threads = Math.Max(1, Math.Min(4, Environment.ProcessorCount / 2)); s.Model.Provider = Text("cpu"); s.Method = Text("greedy_search"); s.Paths = 4;
+            Setup s = new Setup(); s.Rate = Hearer.Rate; s.Features = 80; s.Model.Transducer.A = Text("encoder.int8.onnx"); s.Model.Transducer.B = Text("decoder.int8.onnx"); s.Model.Transducer.C = Text("joiner.int8.onnx"); s.Model.Tokens = Text("tokens.txt"); s.Model.Threads = threads; s.Model.Provider = Text("cpu"); s.Method = Text("greedy_search"); s.Paths = 4;
             Watch w = new Watch(); w.Silero.Model = Text("silero_vad_v5.onnx"); w.Silero.Threshold = .3f; w.Silero.Silence = Pause; /* measured with hiss from 600 to 2200: this finds nine tenths of the speech, the usual .5 and .25 found eight */ w.Silero.Speech = .1f; w.Silero.Window = Window; w.Silero.Longest = 60; w.Rate = Hearer.Rate; w.Threads = 1; w.Provider = Text("cpu"); string was = Directory.GetCurrentDirectory();
             try { Directory.SetCurrentDirectory(Folder); rec = SherpaOnnxCreateOnlineRecognizer(ref s); ear = SherpaOnnxCreateVoiceActivityDetector(ref w, 30); } finally { Directory.SetCurrentDirectory(was); } if (rec == IntPtr.Zero || ear == IntPtr.Zero) { Dispose(); throw new InvalidOperationException("sherpa-onnx"); }
         }
+        static string Notes { get { return Path.Combine(Folder, "ritmo.txt"); } }
+        /// How fast it was the last time it opened on this computer; null when that is not known.
+        internal static Pace Known { get { try { return File.Exists(Notes) ? Pace.Read(File.ReadAllText(Notes), Pace.Machine, DateTime.Now) : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } } }
+        static void Keep(int threads, double ratio) { try { File.WriteAllText(Notes, new Pace(threads, ratio).Line(Pace.Machine, DateTime.Now)); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        /// One that keeps up with somebody speaking on this computer, taking as little of the processor as that needs. null when none does, or when stop answers true. Nothing is guessed from the name of the processor: it works on silence, which costs the same as speech, and looks at the clock.
+        internal static IFine Suited(string tongue, Func<bool> stop)
+        {
+            Pace known = Known; if (known != null && known.Threads == 0) return null; List<Pace> tried = new List<Pace>(); int n = known == null ? 1 : known.Threads; while (!stop())
+            {
+                Keen k = new Keen(tongue, n); Pace was = tried.Find(delegate(Pace p) { return p.Threads == n; }); if (was != null) { Keep(n, was.Ratio); return k; } /* measured before the last one, and it was the better of them */ double r = k.Trial();
+                if (known != null) { if (r <= Pace.Most) return k; known = null; if (n > 1) { k.Dispose(); n = 1; continue; } } /* what was noted does not hold any more: from the beginning */
+                tried.Add(new Pace(n, r)); int next = Pace.Next(tried, Environment.ProcessorCount); if (next == n) { Keep(n, r); return k; } k.Dispose(); if (next == 0) { Keep(0, r); return null; } n = next;
+            }
+            return null;
+        }
+        /// Seconds of work for each second of sound. Another program may get in the way of one try, so a bad one is repeated.
+        double Trial() { double r = Once(); return r <= Pace.Good ? r : Math.Min(r, Once()); }
+        double Once()
+        {
+            stream = Begin(); try { System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); float[] none = new float[Hearer.Rate / 2]; int halves = 0; while (halves < 6 && t.Elapsed.TotalSeconds < 4) { SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, none, none.Length); Think(); halves++; } return t.Elapsed.TotalSeconds / (halves * .5); } finally { SherpaOnnxDestroyOnlineStream(stream); stream = IntPtr.Zero; }
+        }
+        IntPtr Begin() { IntPtr s = SherpaOnnxCreateOnlineStream(rec); SherpaOnnxOnlineStreamSetOption(s, Encoding.ASCII.GetBytes("language\0"), Encoding.ASCII.GetBytes(language + "\0")); return s; }
         /// A piece of sound of any size, from -32768 to 32767.
         public void Feed(short[] b)
         {
@@ -78,7 +121,7 @@ namespace BoxBox
             SherpaOnnxVoiceActivityDetectorAcceptWaveform(ear, f, f.Length); bool voice = SherpaOnnxVoiceActivityDetectorDetected(ear) != 0; const double each = (double)Window / Hearer.Rate;
             if (!Talking)
             {
-                if (!voice) { before.Enqueue(f); if (before.Count > 16) before.Dequeue(); return; } Talking = true; quiet = said = 0; last = ""; stream = SherpaOnnxCreateOnlineStream(rec); SherpaOnnxOnlineStreamSetOption(stream, Encoding.ASCII.GetBytes("language\0"), Encoding.ASCII.GetBytes(language + "\0")); while (before.Count > 0) { float[] old = before.Dequeue(); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, old, old.Length); }
+                if (!voice) { before.Enqueue(f); if (before.Count > 16) before.Dequeue(); return; } Talking = true; quiet = said = 0; last = ""; stream = Begin(); while (before.Count > 0) { float[] old = before.Dequeue(); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, old, old.Length); }
             }
             SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, f, f.Length); Think(); said += each; quiet = voice ? 0 : quiet == 0 ? Pause : quiet + each; string t = Now(); if (t != last) { last = t; if (Partial != null) Partial(t); }
             if (quiet == 0 && said < Longest || quiet > 0 && said < Longest && quiet < (last == "" ? 10 : Enough == null ? 7 : Enough(last)) / 10.0) return; /* nothing written yet: the first word may still be on its way */ End();

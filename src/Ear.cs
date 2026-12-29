@@ -41,13 +41,20 @@ namespace BoxBox
         readonly string target; readonly HashSet<string> known = new HashSet<string>();
         public Wake(string name, IEnumerable<string> learned) { target = Key(name); if (target == "") target = "boxbox"; known.Add(target); if (target == "boxbox") foreach (string v in new string[] { "boxeboxe", "boxebox", "voxvox", "bocsbocs", "boksboks", "voxb", "avoxb", "boxb", "xoxbox", "xobox" }) known.Add(v); if (learned != null) foreach (string s in learned) { string k = Key(s); if (k.Length >= 3) known.Add(k); } }
         public static string Key(string s) { StringBuilder b = new StringBuilder(); foreach (char c in Talk.Plain(s)) if (char.IsLetter(c)) b.Append(c); return b.ToString(); }
-        bool Is(string k) { return known.Contains(k) || target.Length >= 6 && k.Length >= 5 && Talk.Distance(k, target) <= 1; }
+        /// Written by ear, the name is twice the same short sound. Heard through hiss, sometimes only one of them is left.
+        const string Half = "[bvx]o(?:x|cs|ks|cks|ss|s|z)e?"; static readonly Regex Twice = new Regex("^(?:a|e|ei|he|hey|oi|o)?" + Half + Half + "$"), Crisp = new Regex("x|cs|ks|cks"), Left = new Regex("^(?:" + Half + "|vou?|vock?)$");
+        /// What only somebody talking to a computer says right after calling it. Used when the name is in doubt, so it is short on purpose.
+        static readonly Regex Asks = new Regex(@"^(?:que horas? (?:sao|estao|e|tem)\b|que dia e hoje\b|como (?:esta|ta|anda) (?:o|a|meu|minha) (?:computador|pc|notebook|processador|placa|temperatura|jogo)\b|qual (?:e )?a (?:temperatura|hora|previsao)\b|quanto (?:e|sao|da) \d|(?:coloca|coloque|bota|aumenta|aumente|abaixa|abaixe|diminui|sobe|baixa|poe) (?:o |a |um )?(?:volume|brilho|som)\b|(?:anota|me lembra|lembra de|me avisa|pausa) )");
+        static bool Called(string rest) { string first = Regex.Match(Talk.Plain(rest), @"\p{L}+").Value; return Asks.IsMatch(string.Join(" ", Talk.Words(rest).ToArray()) + " ") || !first.EndsWith("r") /* "vou abrir" is somebody saying what they will do */ && !Talk.In(first, "agora ai entao por favor pode voce poderia consegue quero que me ei oi") && Reflex.Acts(rest); }
+        bool Is(string k, bool noisy) { return known.Contains(k) || target == "boxbox" && Twice.IsMatch(k) && (noisy || Crisp.IsMatch(k)) || target.Length >= 6 && k.Length >= 5 && Talk.Distance(k, target) <= 1; }
         /// What came after the name; null when the name was not said.
-        public string Match(string text)
+        public string Match(string text) { return Match(text, false); }
+        /// noisy: the microphone hisses, and what is left of the name is enough when an order for the computer comes right after it.
+        public string Match(string text, bool noisy)
         {
             string[] w = (text ?? "").Split(new char[] { ' ', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries); for (int i = 0; i < w.Length; i++)
             {
-                string k = Key(w[i]); int used = Is(k) ? 1 : i + 1 < w.Length && k.Length > 0 && k.Length <= 4 && Is(k + Key(w[i + 1])) ? 2 : 0; if (used == 0 && target == "boxbox" && i <= 1 && (k == "box" || k == "boxe") && ",!".IndexOf(w[i][w[i].Length - 1]) >= 0 && (i == 0 || Talk.In(Key(w[0]), "ei oi ok ola"))) used = 1; /* who writes down what was said sometimes drops the repeated word */ if (used == 0 && target == "boxbox" && i == 0 && w.Length > 2 && Talk.In(k, "vox vos vo voc vock vocs voks box boxe bocs boks bos boss") && Reflex.Acts(string.Join(" ", w, 1, w.Length - 1))) used = 1; /* with noise only half of the name is left, but what follows is an order */ if (used == 0) continue; int next = i + used;
+                string k = Key(w[i]); int used = Is(k, noisy) ? 1 : i + 1 < w.Length && k.Length > 0 && k.Length <= 4 && Is(k + Key(w[i + 1]), noisy) ? 2 : 0; if (used == 0 && target == "boxbox" && i <= 1 && (k == "box" || k == "boxe") && ",!".IndexOf(w[i][w[i].Length - 1]) >= 0 && (i == 0 || Talk.In(Key(w[0]), "ei oi ok ola"))) used = 1; /* who writes down what was said sometimes drops the repeated word */ if (used == 0 && target == "boxbox" && i == 0 && w.Length > 2 && Talk.In(k, "vox vos voc vock vocs voks box boxe bocs boks bos boss") && Reflex.Acts(string.Join(" ", w, 1, w.Length - 1))) used = 1; /* with noise only half of the name is left, but what follows is an order */ if (used == 0 && noisy && target == "boxbox" && (i == 0 || i == 1 && Talk.In(Key(w[0]), "e ei ai oi ok he hey")) && i + 1 < w.Length && Left.IsMatch(k) && Called(string.Join(" ", w, i + 1, w.Length - i - 1))) used = 1; if (used == 0) continue; int next = i + used;
                 return string.Join(" ", w, next, w.Length - next).Trim(' ', ',', '.', ':', '!', ';');
             }
             return null;
@@ -90,7 +97,7 @@ namespace BoxBox
         {
             string s = " " + (text ?? "") + " "; foreach (string[] m in Fixes) s = Regex.Replace(s, m[0], m[1], RegexOptions.IgnoreCase); return s.Trim();
         }
-        static readonly string[][] Fixes = { new string[] { @"^( (?:(?:ei|oi|ok) )?(?:box box |boxe boxe ))a nota(?= )", "$1anota" }, new string[] { @"^( (?:(?:ei|oi|ok) )?(?:box box |boxe boxe ))abril(?= \p{L})(?! (?:de|do|da|e|foi|tem|vai|é) )", "$1abre o" }, new string[] { @"(?<= )(?:gemeu|dia meu|hoje meu|ge meio|gê meio|gi meio)(?= $)", "gmail" }, new string[] { @"(?<=^ | )(?:taimer|tainer|time|tá em)(?= (?:de|da|do|pra|para|por|com|\p{L}+ (?:minuto|segundo|hora)))", "timer" }, new string[] { @"(?<= )(?:over ?lei|over ?lay|óver ?lei|ouvir lei)(?= )", "overlay" }, new string[] { @"(?<= )(?:efe|f) ?(?:pê|p|pe) ?(?:esse|s|ésse)(?= )", "fps" }, new string[] { @"(?<= )(?:gê|g|jê) ?(?:tê|t|te) ?(?:á|a|ah)(?= |$)", "gta" }, new string[] { @"(?<= )(?:bench ?mark|bem marque|bente marque)(?= )", "benchmark" }, new string[] { @"(?<= )(?:rã|r a m)(?= )", "ram" } };
+        static readonly string[][] Fixes = { new string[] { @"(?<= )(?![bvx]o)(\p{L}{1,3})(?: \1)+ (?=\1\p{L})", "" }, /* "co co co coloca": what hiss does to the beginning of a word */ new string[] { @"^( (?:(?:ei|oi|ok) )?(?:box box |boxe boxe ))a nota(?= )", "$1anota" }, new string[] { @"^( (?:(?:ei|oi|ok) )?(?:box box |boxe boxe ))abril(?= \p{L})(?! (?:de|do|da|e|foi|tem|vai|é) )", "$1abre o" }, new string[] { @"(?<= )(?:gemeu|dia meu|hoje meu|ge meio|gê meio|gi meio)(?= $)", "gmail" }, new string[] { @"(?<=^ | )(?:taimer|tainer|time|tá em)(?= (?:de|da|do|pra|para|por|com|\p{L}+ (?:minuto|segundo|hora)))", "timer" }, new string[] { @"(?<= )(?:over ?lei|over ?lay|óver ?lei|ouvir lei)(?= )", "overlay" }, new string[] { @"(?<= )(?:efe|f) ?(?:pê|p|pe) ?(?:esse|s|ésse)(?= )", "fps" }, new string[] { @"(?<= )(?:gê|g|jê) ?(?:tê|t|te) ?(?:á|a|ah)(?= |$)", "gta" }, new string[] { @"(?<= )(?:bench ?mark|bem marque|bente marque)(?= )", "benchmark" }, new string[] { @"(?<= )(?:rã|r a m)(?= )", "ram" } };
     }
 
     /// What to do about something that was heard. Kind: command, call (only the name), stop, note or rule.
@@ -120,9 +127,9 @@ namespace BoxBox
         {
             if (part != null && (now - held).TotalSeconds >= 1.25) { string p = part; part = null; return new Hint("command", p); } if (noting != DateTime.MinValue && now >= noting) { noting = DateTime.MinValue; string n = note; note = null; return new Hint("note", (n ?? "").Trim()); } return null;
         }
-        public Hint Hear(string text, DateTime now, Diary d, Wake wake)
+        public Hint Hear(string text, DateTime now, Diary d, Wake wake, bool noisy = false)
         {
-            text = Cues.Mend(text); if (text == "") return null; int keep = string.IsNullOrEmpty(d.Setup.Selling) ? 120 : 7200; past.RemoveAll(delegate(Said x) { return (now - x.At).TotalSeconds > keep; }); string tail = wake.Match(text);
+            text = Cues.Mend(text); if (text == "") return null; int keep = string.IsNullOrEmpty(d.Setup.Selling) ? 120 : 7200; past.RemoveAll(delegate(Said x) { return (now - x.At).TotalSeconds > keep; }); string tail = wake.Match(text, noisy);
             if (part != null && (now - held).TotalSeconds < 4 && tail == null) { tail = part + " " + text; part = null; }
             if (now < noting) { if (tail != null && Cues.Stop(tail) || Cues.Stop(text)) { noting = now; return Tick(now); } note += (note == "" ? "" : " ") + text; return null; }
             if (tail != null)
