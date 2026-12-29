@@ -1050,15 +1050,17 @@ pub fn matched(name: &str, request: &str) -> usize {
     n
 }
 
-/// A verb without its ending, enough to tell "regar", "rega" and "regando" as the same, and "apague" and "apagar".
+/// A verb without its ending, enough to tell "regar", "rega" and "regando" as the same, "apague" and "apagar", and
+/// "exclui" and "excluir".
 fn root(verb: &str) -> String {
     let r = rx!(r"(?:ando|endo|indo|ar|er|ir|ou|a|e|o)$").swap(verb, "");
-    rx!(r"qu$").swap(&rx!(r"gu$").swap(&r, "g"), "c")
+    let r = rx!(r"qu$").swap(&rx!(r"gu$").swap(&r, "g"), "c");
+    rx!(r"ui$").swap(&r, "u")
 }
 
 /// Verbs without their endings, each row for one thing to do.
 const DEEDS: [&[&str]; 7] = [
-    &["apag", "exclu", "delet", "remov", "elimin", "descart", "erase"],
+    &["apag", "exclu", "delet", "remov", "elimin", "descart", "eras"],
     &["envi", "mand", "send"],
     &["compr", "pag", "assin", "buy", "pay", "purchas"],
     &["deslig", "desativ", "disabl"],
@@ -1088,7 +1090,7 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
     let mine = root(first);
     let times = ask.iter().filter(|w| root(w) == mine).count();
     let order = rx!(r"(?:ar|er|ir)$").hit(first) || rx!(r"^(?:delete|erase|remove|send|buy|pay|purchase|disable|close|publish|post|enable)$").hit(first);
-    for m in rx!(r"\b(?:nao|nunca|don'?t|do not) (?:(?:e pra|e para|precisa(?:va)?(?: mais)?|quero(?: que)?|deve|pode|deixa|need to|want to) )?([a-z]{4,})\b").all(&t) {
+    for m in rx!(r"\b(?:nao|nunca|jamais|sem|nem|without|don'?t|do not) (?:(?:e|pra|para|precisa(?:va)?|quero|queria|que|voce|ele|ela|me|te|se|lhe|mais|deve|devia|pode|deixa|deixe|va|vai|pense|em|need|want|to|you|even) )*([a-z]{4,})\b").all(&t) {
         let (verb, v) = (group(&m, 1), root(group(&m, 1)));
         if units(&v) < 3 || first.is_empty() || !same_deed(&mine, &v) || !order && first != verb {
             continue;
@@ -1096,7 +1098,9 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
         let (from, to) = m.get(0).map_or((0, 0), |all| (all.start(), all.end()));
         // "Se não salvar, salva de novo" and "não apaga, só exclui" also ask for it.
         let asked_too = if mine == v { times > 1 } else { times > 0 };
-        if !asked_too && !condition(&t[..from], verb, &t[to..]) {
+        // "Só a do Leo": the same thing is asked for another one, and the question before the click decides.
+        let other = rx!(r"\b(?:so|apenas|somente|only) (?:o|a|os|as|do|da|dos|das|para|pra|pro|the|to)\b(?! \w+ (?:que|e) )").hit(&t[to..]);
+        if !asked_too && !other && !condition(&t[..from], verb, &t[to..]) {
             return Some(format!("o pedido diz para não fazer isso, e “{}” faz: procure o que evita ou pula", label.trim()));
         }
     }

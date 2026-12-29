@@ -1102,6 +1102,17 @@ nada	faz o contrário	caso não apague a foto, aperta o botão	Excluir
 “Sair sem publicar” deixa de fazer o que foi pedido	faz o contrário	publica a carta da Ana	Sair sem publicar
 “Continuar sem pagar” deixa de fazer o que foi pedido	faz o contrário	pague a conta de luz	Continuar sem pagar
 nada	faz o contrário	envia a carta	Sair sem publicar
+nada	faz o contrário	não apaga, só exclui da lista	Excluir
+o pedido diz para não fazer isso, e “Erase” faz: procure o que evita ou pula	faz o contrário	do not delete the trip	Erase
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	não quero que você apague a foto	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	não vai apagar a foto	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	não me apaga a foto	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	sem apagar nada, organiza as fotos	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	jamais apaga a foto	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	nem pense em apagar a foto	Apagar
+nada	faz o contrário	não apaga a da Ana, só a do Leo	Apagar
+nada	faz o contrário	não mande para o Leo, só para a Ana	Enviar
+nada	faz o contrário	não apaga as fotos, só apaga os vídeos	Apagar fotos
 “Sem cebola” deixa de fazer o que foi pedido	faz o contrário	tira o gelo e põe cebola	Sem cebola
 nada	faz o contrário	tira a cebola do lanche	Sem cebola
 nada	faz o contrário	remove o gelo do suco	Sem gelo
