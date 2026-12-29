@@ -6,6 +6,8 @@ pub mod checks;
 pub mod clock;
 pub mod lists;
 pub mod money;
+pub mod recall;
+pub mod steps;
 pub mod sums;
 pub mod talk;
 mod rx;
