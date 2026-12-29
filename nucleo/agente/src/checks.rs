@@ -3,7 +3,7 @@
 use crate::clock::Moment;
 use crate::rx::{escape, group, rx, Rx};
 use crate::sight::mark;
-use crate::talk::{is_in, prefix};
+use crate::talk::{is_in, lower, prefix};
 use boxbox_guarda::guard::{Sight, Spot, Step};
 use boxbox_guarda::patterns::RISKY;
 use boxbox_guarda::text::{plain, short, units, words};
@@ -193,13 +193,17 @@ pub fn single(request: &str) -> bool {
 /// Looking for something, or opening it: seeing it in the list is the result.
 pub fn asked(request: &str) -> bool {
     let t = plain(request);
-    rx!(r"\b(?:procur|ach|encontr|pesquis|busc|mostr|abr|v[ae]|list|find|search|look|show|open)\w*\b").hit(&t)
+    rx!(r"\b(?:(?:procur|encontr|pesquis|busc|mostr|find|search|look|show|open)\w*|ach(?:a|e|ar|ei|ou)|abr(?:a|e|ir|indo|iu)|v(?:a|e|ai|er|eja|endo)|list(?:a|e|ar) (?:os|as|o|a|meus|minhas|todos|todas)|list (?:the|my|all))\b").hit(&t)
         && !rx!(r"\be (?:ja )?(?:deix|bot|bota|poe|coloc|toc|rod|assist|clic|play|leave|start)\w*\b|\b(?:tocando|rodando|playing)\b").hit(&t)
 }
 
 /// It wants to know something, and nothing changed: `Runner.Asks`.
 pub fn asks(request: &str) -> bool {
     let t = plain(request);
+    // "a que horas é a maré baixa?": a question from its first word, whatever verbs come later
+    if rx!(r"^\W*(?:[a-z]{1,4} )?(?:que horas|que dia|quant[oa]s?|qual|quais|what time|how (?:many|much)|which)\b(?!.*(?:[,;]| e| and) (?:me )?(?:mand|envi|escrev|cri|salv|apag|compr|marc|send|delete|save|buy))[^?]*\?\s*$").hit(&t) {
+        return true;
+    }
     // Whether something is so, even when the sentence has a verb of doing in it: "tem alguma reunião marcada?"
     if rx!(r"^\W*(?:(?:tem|ha|existe|teve|vai ter) (?:algum|alguma|alguem|algo|mais|um|uma)\b|(?:ja|ainda) (?:da|posso|consigo|esta|ta|foi|chegou|saiu)\b|(?:is|are) there\b|(?:did|has|have|does|do) (?!you\b)).*\?\s*$").hit(&t) {
         return true;
@@ -516,6 +520,46 @@ pub fn again(past: &str, screen: &str) -> Option<String> {
     let name = screen.split('\n').next().unwrap_or("");
     let there = || Rx::new(&format!(r"(?m)^\s*\d+ botão {}\s*$", escape(x))).hit(screen);
     (name.starts_with("Janela: ") && plain(name).contains(plain(x).as_str()) && there()).then(|| x.to_owned())
+}
+
+/// "Confirmar pedido" came up along the way and nobody pressed it: what the page tells is what will happen, and not what
+/// happened. The name of the button, or None.
+pub fn sure(request: &str, past: &str, start: Option<&str>, screen: &str) -> Option<String> {
+    if asked(request) || pressed(past).is_empty() || rx!(r"\b(?:nao|sem|not|without|don't) (?:\w+ )?confirm").hit(&plain(request)) {
+        return None;
+    }
+    let all = rx!(r"(?m)^\s*\d+ botão ((?:Confirmar|Confirm)\b[^\[\]\r\n]{0,40}?)\s*$").all(screen);
+    let first = |n: &str| Rx::new(&format!(r"(?m)^\s*\d+ botão {}\s*$", escape(n))).hit(start.unwrap_or(""));
+    all.iter().map(|m| group(m, 1).trim()).find(|n| !clicked(past, n) && !first(n)).map(str::to_owned)
+}
+
+/// "Quantos alunos faltaram?", with "Matriculados: 28" and "Presentes hoje: 25" on the screen: who is missing is the
+/// difference, and a small AI takes the number of another line. The answer, or None when the screen says it by itself or
+/// there is more than one way to count.
+pub fn absent(request: &str, screen: &str) -> Option<String> {
+    let t = plain(request);
+    let missing = rx!(r"\b(?:quant[oa]s?|how many)\b.*\b(?:falt(?:ou|aram|am|a)|nao (?:veio|vieram|foi|foram|apareceu|apareceram)|ausentes?|absent|missing|did(?:n't| not) (?:come|show up))\b");
+    if !missing.hit(&t) || rx!(r"\b(?:dias?|horas?|minutos?|semanas?|meses|para|pra|days?|hours?|minutes?)\b").hit(&t) {
+        return None;
+    }
+    let (mut all, mut came) = (None, None);
+    for m in rx!(r"(?m)^\s*(?:\d+ )?(?:texto|item) (\p{L}[\p{L} ]*?): (\d{1,6})\s*$").all(screen) {
+        let (n, v) = (plain(group(&m, 1)), group(&m, 2).parse::<u32>().ok()?);
+        let side = if rx!(r"\b(?:falt|ausen|absen|missing)").hit(&n) {
+            return None;
+        } else if rx!(r"\b(?:matriculad|inscrit|convidad|esperad|total|enrolled|registered|invited|expected)").hit(&n) {
+            &mut all
+        } else if rx!(r"\b(?:present|compareceram|vieram|chegaram|attended|came)").hit(&n) {
+            &mut came
+        } else {
+            continue;
+        };
+        if side.replace((group(&m, 1).to_owned(), v)).is_some() {
+            return None;
+        }
+    }
+    let ((all, a), (came, c)) = (all?, came?);
+    (c <= a).then(|| format!("{}: {} {a}, {} {c}", a - c, lower(&all), lower(&came)))
 }
 
 /// "Vegetariano" was chosen, and "Comida: Sem restrição" is now "Comida: Vegetariano". When it judged the request done and
