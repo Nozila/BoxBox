@@ -1555,7 +1555,7 @@ Exemplo da Epic	Epic example
 Exemplo da Steam	Steam example
 Exportar	Export
 FPS alcançado por parte dos quadros	FPS reached by share of frames
-FPS em média	average FPS
+FPS em média	Average FPS
 FPS muda de cor abaixo de	FPS changes color below
 FPS por watt	FPS per watt
 FPS que cada parte dos quadros alcança. Quanto mais reta a linha, mais constante o jogo.	FPS reached by each share of the frames. The straighter the line, the steadier the game.
@@ -3398,29 +3398,29 @@ com tela azul	with a blue screen
 comparação feita	comparison done
 comparações feitas	comparisons done
 configurações de som	sound settings
-consultas hoje	queries today
+Consultas hoje	Queries today
 cor do programa	program color
-cálculos do jogo	game calculations
+Cálculos do jogo	Game calculations
 céu limpo	clear sky
 da CPU	of the CPU
-da força da placa	of the card's power
+Da força da placa	Of the card's power
 de calor	of heat
-de calor agora	of heat right now
+De calor agora	Of heat right now
 de podcast, tranquila	podcast style, relaxed
-desenho da imagem	drawing the image
+Desenho da imagem	Drawing the image
 desligado	off
 desligado.	off.
 desligar	turn off
 deste jogo	this game
 do próprio jogo online	the online game's own
-do tempo na meta	of the time on target
+Do tempo na meta	Of the time on target
 e o limite é 	and the limit is 
 elegante e calma	elegant and calm
 em 	in 
-em 30 dias	in 30 days
-em repouso	idle
+Em 30 dias	In 30 days
+Em repouso	Idle
 encoberto	overcast
-engasgos por minuto	stutters per minute
+Engasgos por minuto	Stutters per minute
 esperar	wait
 esperar 1	wait 1
 esse serviço	this service
@@ -3443,7 +3443,7 @@ garoa	drizzle
 gastei 249,90 na steam	I spent 249.90 on Steam
 gastei 320 no mercado	I spent 320 on groceries
 gastei 40 no iFood	I spent 40 on Uber Eats
-gastei 40 no iFood, põe café na lista, dentista segunda às 15h	spent 40 on food, add coffee to the list, dentist Monday at 3pm
+Gastei 40 no iFood, põe café na lista, dentista segunda às 15h	Spent 40 on food, add coffee to the list, dentist Monday at 3pm
 gastei 40 no uber	I spent 40 on Uber
 gastei 86 no ifood	I spent 86 on food delivery
 ggml-org, do motor	ggml-org, from the engine
@@ -3479,7 +3479,7 @@ me lembra de pausar em 40 minutos	remind me to take a break in 40 minutes
 melhorou 	improved 
 menos de 	less than 
 menos de 1 minuto	less than 1 minute
-menos de 1%	less than 1%
+Menos de 1%	Less than 1%
 mensagem de voz	voice message
 meta:	goal:
 meta: comparar três monitores de até 1.500 reais e escolher um	goal: compare three monitors up to 1,500 and pick one
@@ -3530,7 +3530,7 @@ o quilo	per kilo
 o som do computador	the sound of the computer
 organiza os downloads por data	organize downloads by date
 original	stock
-os serviços não informaram	the services did not report it
+Os serviços não informaram	The services did not report it
 outros	others
 pancadas de chuva	rain showers
 par de benchmarks com um ajuste diferente	pair of benchmarks with one setting different
@@ -3548,7 +3548,7 @@ placa até 	GPU up to
 ponto pede atenção	item needs attention
 pontos pedem atenção	items need attention
 português do Brasil	English
-prazo, multa	deadline, fine
+Prazo, multa	Deadline, fine
 processador	processor
 programa do fabricante	the maker's program
 próximos 7 dias	next 7 days
@@ -3560,7 +3560,7 @@ quanto é 15% de 340	what is 15% of 340
 quase sem nuvens	almost no clouds
 queda grave	serious crash
 quedas graves	serious crashes
-respondido sem IA	answered without AI
+Respondido sem IA	Answered without AI
 rouca e próxima	husky and close
 sem diferença que dê para separar do acaso.	no difference that can be told apart from chance.
 sem explicação	no explanation
@@ -3583,8 +3583,8 @@ todo dia	every day
 todo dia 	every day 
 todo dia 5 às 9h me lembra de pagar o aluguel	every day 5 at 9 am remind me to pay the rent
 todo dia às 8h me diz o tempo	every day at 8 am tell me the weather
-todo dia às 8h me diz o tempo, me avisa quando o dólar passar de 6	every day at 8am tell me the weather, tell me when the dollar goes over 6
-tokens em 30 dias	tokens in 30 days
+Todo dia às 8h me diz o tempo, me avisa quando o dólar passar de 6	Every day at 8am tell me the weather, tell me when the dollar goes over 6
+Tokens em 30 dias	Tokens in 30 days
 tomada	plugged in
 treinar no saco de pancada	train on the punching bag
 trocando de tela a cada segundo, com movimento	switching screens every second, with motion
@@ -3679,6 +3679,7 @@ Automático, pelo Windows	Automatic, from Windows
 silenciado	muted
 silenciados	muted
 engasgo	stutter
+Engasgo	Stutter
 engasgos	stutters
 vez	time
 vezes	times
@@ -3816,7 +3817,7 @@ Só à noite	Only at night
 Aplica o tom das 19h às 6h.	Applies the tone from 7 PM to 6 AM.
 Som e sem fio	Sound and wireless
 O que a tecla pede	What the key asks for
-abre o Discord, volume em 20…	open Discord, volume at 20…
+Abre o Discord, volume em 20…	Open Discord, volume at 20…
 Escreva um pedido e escolha a tecla. Ele roda como se você tivesse falado.	Write a request and choose the key. It runs as if you had said it.
 Suas teclas	Your keys
 Arrumar a pontuação com a IA	Fix the punctuation with AI
@@ -3911,7 +3912,6 @@ A conexão com o seu e-mail não era segura, então parei.	The connection to you
 O e-mail não aceitou a senha. No Gmail, no Yahoo e no iCloud precisa ser uma senha de app.	The email did not accept the password. Gmail, Yahoo and iCloud need an app password.
 Não consegui abrir a caixa de entrada.	I couldn't open the inbox.
 O servidor não quis procurar.	The server refused to search.
-sem assunto	no subject
 Nenhum e-mail novo	No new email
  e-mail não lido, de 	 unread email, from 
  e-mails não lidos, de 	 unread emails, from 
@@ -4064,8 +4064,8 @@ Trabalho	Work
 Viagem	Travel
 como está o computador?	how is the computer?
 timer de 10 minutos	10 minute timer
-do tempo no limite do processador	of the time limited by the processor
-do tempo no limite da placa	of the time limited by the graphics card
+Do tempo no limite do processador	Of the time limited by the processor
+Do tempo no limite da placa	Of the time limited by the graphics card
 sem leitura	no reading
 Explicar: 	Explain: 
 Menos	Less
@@ -4479,8 +4479,8 @@ Ação	Action
 Perguntei	I asked
 Deu em	Result
 Nada além disto foi anotado neste passo.	Nothing else was written down for this step.
-aberto	open
-fechado	closed
+Aberto	Open
+Fechado	Closed
 , 1 não deu certo	, 1 did not work
  não deram certo	 did not work
 O que eu fiz: 	What I did: 
@@ -4897,7 +4897,6 @@ Há uma versão mais nova. A loja confere os arquivos e baixa só a diferença.	
 jogo ocupa	game takes
 jogos ocupam	games take
 . Este disco está quase cheio.	. This disk is almost full.
-sem dado	no data
 Conferir arquivos	Check files
 Downloads	Downloads
 Esse aparelho verá tudo que aparecer aqui e poderá usar o mouse e o teclado, até você parar.	That device will see everything shown here and can use the mouse and keyboard until you stop it.
@@ -5271,7 +5270,7 @@ Só nos jogos, pela biblioteca oficial do driver. Nesta marca não há teste aut
 Ajuste da placa	Card settings
 O computador desligou com o ajuste da placa ligado. Voltei tudo ao original.	The computer went down with the card settings on. I put everything back to stock.
 O driver da placa falhou com o seu ajuste ligado. Voltei tudo ao original.	The card's driver failed with your settings on. I put everything back to stock.
-peça sem nome	unnamed part
+Peça sem nome	Unnamed part
 O Windows não informou a versão da BIOS.	Windows did not report the BIOS version.
  (há 	 (
  meses)	 months ago)
@@ -5498,7 +5497,7 @@ O Windows não deixou guardar. Tente de novo.	Windows did not allow saving. Try 
 Botão de gestos	Gesture button
 Botão da roda	Wheel button
 Botão de sensibilidade	Sensitivity button
-escolhido	chosen
+Escolhido	Chosen
 Programas	Programs
  · em uso	 · in use
 Em todos os programas	In every program
@@ -5919,7 +5918,7 @@ Número da porta	Port number
 A porta é um número de 1 a 65535.	The port is a number from 1 to 65535.
 Tipo	Type
 Por quanto tempo	For how long
-até eu fechar	until I close it
+Até eu fechar	Until I close it
 havia muitos avisos ao mesmo tempo	there were too many warnings at the same time
 não há IA escolhida	there is no AI chosen
 a IA escolhida não vê imagens	the chosen AI can't see pictures
@@ -6302,7 +6301,6 @@ Antes e depois do ajuste da placa	Before and after the card settings
 Nenhuma partida com ajuste da placa ainda	No match with card settings yet
 Jogue 3 partidas de 10 minutos com o ajuste e 3 no original, no mesmo jogo. Aqui aparece o que mudou em FPS, calor e energia, medido no seu computador.	Play 3 matches of 10 minutes with the settings and 3 on original, in the same game. What changed in FPS, heat and energy shows here, measured on your computer.
 Com o ajuste	With settings
-igual	same
 memória da placa	card memory
 limite de energia	power limit
 sai a curva de voltagem	the voltage curve goes away
@@ -6479,6 +6477,7 @@ Quem pensa, a voz e o microfone.	Who thinks, the voice and the microphone.
 Celular, casa e mais.	Phone, home and more.
 Ligue só as partes que você usa.	Turn on only the parts you use.
 selecionada	selected
+Selecionada	Selected
 Mais um favorito	One more favorite
 Toque na estrela do que você mais usa.	Tap the star on what you use most.
 Nada com esse nome. Tente outra palavra, ou peça ao agente do seu jeito.	Nothing by that name. Try another word, or ask the agent in your own way.
@@ -6826,7 +6825,7 @@ Livres em 	Free on
 Quase cheio, 	Almost full, 
 Ver os jogos de todos os discos	See the games of every disk
 Ver só os jogos deste disco	See only the games of this disk
-selecionado	selected
+Selecionado	Selected
 Atualizado 	Updated 
 Copia, confere e depois apaga daqui.	Copies, checks, then deletes it from here.
 A conferência é feita na loja dela.	The check is done in its own store.
@@ -6870,15 +6869,15 @@ Ligar o gravador	Turn the recorder on
 Usar o do Box Box	Use the one in Box Box
 Copia a tela pelo próprio Windows, sem entrar no jogo, e só com o jogo na frente. Nada é gravado antes de você ligar.	It copies the screen through Windows itself, without going inside the game, and only with the game in front. Nothing is recorded before you turn it on.
 Gravando agora	Recording now
-guardados, prontos para salvar	kept, ready to save
+Guardados, prontos para salvar	Kept, ready to save
 Fecha o vídeo e guarda na pasta.	Closes the video and keeps it in the folder.
 Começa quando o jogo volta para a frente.	Starts when the game is in front again.
 Ligue a repetição em Ajustar o gravador.	Turn on the replay in Set up the recorder.
 Vira vídeo o que acabou de acontecer.	Turns what just happened into a video.
 Guarda a imagem do jogo.	Keeps the picture of the game.
-por imagem	per frame
-do processador	of the processor
-perdidas	lost
+Por imagem	Per frame
+Do processador	Of the processor
+Perdidas	Lost
 Quem comprime: 	Compressed by: 
 Lendo a pasta das gravações.	Reading the folder of the recordings.
 O disco das gravações não está ligado.	The disk of the recordings is not connected.
@@ -6889,7 +6888,6 @@ Suas gravações ficam em 	Your recordings are kept in
 Escolher outra pasta	Choose another folder
 As outras gravações	The other recordings
 Espaço das gravações	Room for the recordings
-sem limite	no limit
 foto	photo
 vídeo	video
 vídeos	videos

@@ -34,7 +34,7 @@ namespace BoxBox
             List<Active> l = List(c, s); foreach (Active a in l)
             {
                 double watts = Math.Max(0, s.CpuWatts) + Math.Max(0, s.GpuWatts); int rpm = Math.Max(s.FanCpu, s.FanGpu);
-                if (a.Id == "power" && s.Fps > 0) { a.Top = s.Fps.ToString("0") + " FPS"; a.Below = s.Low > 0 ? Lang.T("1% lentos: ") + s.Low.ToString("0") : s.Name; } else if (a.Id == "power" && watts > 0) { a.Top = watts.ToString("0") + " W"; a.Below = Lang.T("de calor agora"); }
+                if (a.Id == "power" && s.Fps > 0) { a.Top = s.Fps.ToString("0") + " FPS"; a.Below = s.Low > 0 ? Lang.T("1% lentos: ") + s.Low.ToString("0") : s.Name; } else if (a.Id == "power" && watts > 0) { a.Top = watts.ToString("0") + " W"; a.Below = Lang.T("De calor agora"); }
                 else if (a.Id == "cpu" && s.CpuMhz > 0) { a.Top = (s.CpuMhz / 1000).ToString("0.00", Br) + " GHz"; if (s.CpuUse >= 0) a.Below = s.CpuUse.ToString("0") + Lang.T("% de uso"); } else if (a.Id == "gpu" && s.GpuTemp > 0 && s.GpuMhz > 0) { a.Top = (s.GpuMhz / 1000).ToString("0.00", Br) + " GHz"; if (s.GpuUse >= 0) a.Below = s.GpuUse.ToString("0") + Lang.T("% de uso"); }
                 else if (a.Id == "fans" && rpm > 0) a.Top = rpm.ToString("#,0", Br) + " rpm"; else if (a.Id == "battery" && battery >= 0) { a.Top = battery + "%"; a.Below = plugged ? Lang.T("Na tomada") : Lang.T("Na bateria"); }
             }
