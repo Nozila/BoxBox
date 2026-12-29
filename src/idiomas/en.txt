@@ -6941,3 +6941,5 @@ nunca	never
 Último botão de uma compra	Last button of a purchase
 , falta ligar	, not set up
 Ouvir o microfone	Listen to the microphone
+Procurar entre as 	Search the 
+ páginas e os ajustes	 pages and the settings

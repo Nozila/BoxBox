@@ -104,8 +104,10 @@ namespace BoxBox
         {
             Border c = p.Card; if (!c.IsVisible && !force || c.ActualWidth < 1 || p.Root == null) return; if (Scene.Plate == null) { if (p.Brush != null) { p.Brush = null; c.ClearValue(Border.BackgroundProperty); } return; }
             Rect now; try { now = c.TransformToAncestor(p.Root).TransformBounds(new Rect(0, 0, c.ActualWidth, c.ActualHeight)); } catch (InvalidOperationException) { return; } if (!force && now == p.At && p.From == Scene.Plate) return; p.At = now;
-            Rect w = Scene.Window; double x = w.Width / Scene.Pixels.Width, y = w.Height / Scene.Pixels.Height; Rect piece = new Rect(w.X + now.X * x, w.Y + now.Y * y, now.Width * x, now.Height * y); if (p.Brush == null || p.From != Scene.Plate) { p.From = Scene.Plate; ImageBrush b = new ImageBrush(p.From); b.Stretch = Stretch.Fill; b.TileMode = TileMode.FlipXY; b.Viewbox = piece; p.Brush = b; c.Background = b; } else p.Brush.Viewbox = piece;
+            Rect w = Scene.Window; double x = w.Width / Scene.Pixels.Width, y = w.Height / Scene.Pixels.Height; Rect piece = new Rect(w.X + now.X * x, w.Y + now.Y * y, now.Width * x, now.Height * y); if (p.Brush == null || p.From != Scene.Plate) { p.From = Scene.Plate; ImageBrush b = new ImageBrush(p.From); b.Stretch = Stretch.Fill; b.TileMode = TileMode.FlipXY; b.Viewport = Spread(piece); p.Brush = b; c.Background = b; } else p.Brush.Viewport = Spread(piece);
         }
+        /// Where the whole sheet falls, measured in cards. Asking for a piece that goes past the edge of the sheet leaves a hole in the glass, darker than the rest; laid whole, it goes on mirrored and there is glass everywhere.
+        internal static Rect Spread(Rect piece) { return new Rect(-piece.X / piece.Width, -piece.Y / piece.Height, 1 / piece.Width, 1 / piece.Height); }
         static FrameworkElement Top(DependencyObject o) { DependencyObject top = null; while (o != null) { FrameworkElement f = o as FrameworkElement; if (f != null && f.Name == "Root") return f; top = o; o = VisualTreeHelper.GetParent(o); } return top as FrameworkElement; }
     }
 
