@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace BoxBox
 {
     /// Something that was measured and may be worth calling the user for, without being asked.
-    public sealed class Nudge { public string Key, Text; /* grave: worth saying even when the AI has nothing to add */ public bool Grave; }
+    public sealed class Nudge { public string Key, Text; public int Rank = 1; /* 3: cannot wait; 2: soon; 1: whenever there is room; grave: worth saying even when the AI has nothing to add */ public bool Grave; }
 
     /// What makes it speak first. It looks at what is already written down, never at the screen, and only between matches.
     /// The facts come from here; an AI that runs in this computer decides whether they are worth an interruption and says it
@@ -25,7 +25,7 @@ namespace BoxBox
             {
                 int n = 0; foreach (Failure x in falls) { double days = (now - Store.Time(x.Time)).TotalDays; if (x.Kind == f.Kind && days >= 0 && days < 7) n++; } string game = f.Name ?? f.Game; Suspect first_ = suspects == null ? null : suspects.Find(delegate(Suspect x) { return x.Likely; }); DateTime since; string driver = first_ == null ? null : Changes.Driver(out since);
                 List<Failure> card = falls.FindAll(delegate(Failure x) { return x.Graphics && x.When <= now && (now - x.When).TotalDays < 60; }); List<KeyValuePair<string, int>> tried = !f.Graphics || changes == null ? new List<KeyValuePair<string, int>>() : Diagnosis.Under(card, changes);
-                l.Add(new Nudge { Key = "queda " + f.Time + f.Kind, Grave = true, Text = (f.Title ?? "").TrimEnd('.') + ", " + Clock_(Store.Time(f.Time)) + (string.IsNullOrEmpty(game) ? "" : ", " + game) + ". " + (n > 1 ? Lang.T("Já são ") + n + Lang.T(" em 7 dias. ") : "") + (first_ == null ? Lang.T("O que havia logo antes está em Computador, Diagnóstico.") : Lang.T("Principal suspeito: ") + first_.Title + ". " + first_.Text + (first_.Kind == "ia" && first_.Value.StartsWith("placa") ? Lang.T(" Por isso a IA passou para o processador. Dá para voltar em Ajustes, Voz e IA.") : "")) + (tried.Count < 2 ? "" : Lang.T(" Não é uma versão do driver da NVIDIA: a placa já caiu com ") + string.Join(Lang.T(" e com "), tried.ConvertAll(delegate(KeyValuePair<string, int> x) { return x.Key; }).ToArray()) + ".") });
+                l.Add(new Nudge { Key = "queda " + f.Time + f.Kind, Rank = 2, Grave = true, Text = (f.Title ?? "").TrimEnd('.') + ", " + Clock_(Store.Time(f.Time)) + (string.IsNullOrEmpty(game) ? "" : ", " + game) + ". " + (n > 1 ? Lang.T("Já são ") + n + Lang.T(" em 7 dias. ") : "") + (first_ == null ? Lang.T("O que havia logo antes está em Computador, Diagnóstico.") : Lang.T("Principal suspeito: ") + first_.Title + ". " + first_.Text + (first_.Kind == "ia" && first_.Value.StartsWith("placa") ? Lang.T(" Por isso a IA passou para o processador. Dá para voltar em Ajustes, Voz e IA.") : "")) + (tried.Count < 2 ? "" : Lang.T(" Não é uma versão do driver da NVIDIA: a placa já caiu com ") + string.Join(Lang.T(" e com "), tried.ConvertAll(delegate(KeyValuePair<string, int> x) { return x.Key; }).ToArray()) + ".") });
             }
             Session s = null; foreach (Session x in played) if (x.When != null && x.Seconds >= 900 && x.Fps > 0 && (s == null || Store.Time(x.When) > Store.Time(s.When))) s = x;
             if (s != null)
@@ -37,7 +37,7 @@ namespace BoxBox
                 }
             }
             foreach (Chore c in chores) if (!c.On && c.Fails >= 3 && c.Last != null && (now - Store.Time(c.Last)).TotalDays < 2) l.Add(new Nudge { Key = "tarefa " + c.Id + c.Last, Grave = true, Text = Lang.T("Parei a tarefa “") + Spot.Short(c.Text, 80) + Lang.T("” depois de ") + c.Fails + Lang.T(" falhas. ") + (string.IsNullOrEmpty(c.Result) ? "" : c.Result.TrimEnd('.') + ". ") + Lang.T("Dá para ligar de novo em Agente, Tarefas.") });
-            if (deed != null && !string.IsNullOrEmpty(deed.Question) && deed.Fresh(now) && (now - Store.Time(deed.Time)).TotalMinutes > 4) l.Add(new Nudge { Key = "parado " + deed.Time, Grave = true, Text = Lang.T("Ainda estou esperando a sua resposta para continuar “") + Spot.Short(Deed.First(deed.Request), 80) + "”: " + Spot.Short(deed.Question, 120) });
+            if (deed != null && !string.IsNullOrEmpty(deed.Question) && deed.Fresh(now) && (now - Store.Time(deed.Time)).TotalMinutes > 4) l.Add(new Nudge { Key = "parado " + deed.Time, Rank = 2, Grave = true, Text = Lang.T("Ainda estou esperando a sua resposta para continuar “") + Spot.Short(Deed.First(deed.Request), 80) + "”: " + Spot.Short(deed.Question, 120) });
             if (free >= 0 && free < 12) l.Add(new Nudge { Key = "disco " + now.Year + "-" + now.DayOfYear / 7, Grave = true, Text = Lang.T("O disco do Windows está com ") + free.ToString("0.0", Lang.Culture) + Lang.T(" GB livres. Atualização e jogo novo podem falhar por falta de espaço.") });
             return l;
         }

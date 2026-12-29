@@ -6092,3 +6092,34 @@ Fale por cima e ele se cala na hora e ouve. Desligado, só “	Speak over it and
 , para” o interrompe.	, stop” interrupts it.
 Até mais.	See you.
 Certo, deixei para lá.	All right, I left it.
+O computador ou um jogo caiu	The computer or a game crashed
+Uma partida fora do normal	A match out of the ordinary
+A bateria está acabando	The battery is running out
+Compromisso da sua agenda chegando	Something in your calendar is coming up
+Combinado que venceu	A promise past its date
+Estou esperando a sua resposta	I am waiting for your answer
+Um pedido que ficou pelo caminho	A request that stopped on the way
+Uma conversa que ficou aberta	A conversation left open
+Uma tarefa que falhou	A task that failed
+Um download demorado terminou	A long download finished
+O disco está enchendo	The disk is filling up
+Daqui a 	In 
+ minutos: 	 minutes: 
+, e o prazo passou: 	, and the time for it has passed: 
+. Já fez, ou quer outro dia?	. Is it done, or do you want another day?
+Terminou de baixar: 	Finished downloading: 
+. Levou uns 	. It took about 
+O pedido “	The request “
+” ficou pelo caminho: 	” stopped on the way: 
+. Quer que eu tente de novo?	. Do you want me to try again?
+Ficou uma pergunta minha sem resposta: “	A question of mine was left without an answer: “
+Porque foi isto que eu medi ou você me contou: 	Because this is what I measured or you told me: 
+Combinado, não chamo mais você por isso. Dá para ligar de novo em Ajustes, Voz e IA.	Agreed, I will not call you about that again. You can turn it back on in Settings, Voice and AI.
+Certo. Sobre isso, fico quieto até 	All right. I will stay quiet about that until 
+Você pediu para deixar para depois. Volto em 	You asked me to leave it for later. I will be back on 
+Você respondeu 	You answered 
+. Por isso chamo cada vez menos.	. That is why I call less and less.
+%. No ritmo dos últimos 	%. At the pace of the last 
+ minutos, acaba em uns 	 minutes, it runs out in about 
+%, e fora da tomada.	%, and not plugged in.
+Ele chama você quando algo medido aqui, ou contado por você, pede atenção. Fica quieto em jogo, tela cheia, chamada e compromisso, e aprende com o que você ignora ou recusa. Só a IA deste computador participa; nada vai para a internet.	It calls you when something measured here, or told by you, needs attention. It stays quiet during a game, a full screen, a call or an appointment, and learns from what you ignore or refuse. Only the AI of this computer takes part; nothing goes to the internet.
