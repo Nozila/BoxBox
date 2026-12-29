@@ -4,6 +4,7 @@ use crate::picture::base64;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::json::{quoted, Json};
 use boxbox_agente::mind::{schema, Fault, Mind, Query};
+use boxbox_agente::native::{self, Message, TRAINED};
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::time::{Duration, Instant};
@@ -60,11 +61,7 @@ impl Engine {
             }
             _ => (code, got),
         };
-        match code {
-            200 => {}
-            401 | 403 => return Err(fault("A IA deste computador recusou a chave.")),
-            _ => return Err(Fault(format!("A IA deste computador respondeu com o erro {code}."))),
-        }
+        taken(code)?;
         let said = Json::read(&got).ok_or_else(|| fault(ODD))?;
         let first = said.get("choices").and_then(|c| c.list().first());
         let text = first.and_then(|c| c.get("message")).and_then(|m| m.get("content")).and_then(Json::str);
@@ -132,6 +129,15 @@ impl Engine {
     }
 }
 
+/// The number of the answer says that there is one.
+fn taken(code: u16) -> Result<(), Fault> {
+    match code {
+        200 => Ok(()),
+        401 | 403 => Err(fault("A IA deste computador recusou a chave.")),
+        _ => Err(Fault(format!("A IA deste computador respondeu com o erro {code}."))),
+    }
+}
+
 fn split(raw: &[u8]) -> Option<(String, &[u8])> {
     let end = raw.windows(4).position(|w| w == b"\r\n\r\n")?;
     Some((String::from_utf8_lossy(&raw[..end]).to_ascii_lowercase(), &raw[end + 4..]))
@@ -185,6 +191,16 @@ impl Mind for Engine {
 
     fn sees(&self) -> bool {
         self.sees
+    }
+
+    fn native(&self) -> bool {
+        TRAINED.contains(&self.model.trim())
+    }
+
+    fn talk(&self, said: &[Message]) -> Result<String, Fault> {
+        let (code, got) = self.post(&native::body(&self.model, said, &|p| format!("data:image/png;base64,{}", base64(p))))?;
+        taken(code)?;
+        native::answer(&got).ok_or_else(|| fault(ODD))
     }
 
     fn fill_seeing(&self, q: &Query, picture: &[u8]) -> Result<String, Fault> {
@@ -273,6 +289,24 @@ mod tests {
                 assert!(user.str() == Some("a \"tela\"") && !asked[0].contains("base64"));
             }
         }
+    }
+
+    /// One that was trained to look gets the conversation of its training, and what it thought comes back in front.
+    #[test]
+    fn one_that_works_by_looking_is_spoken_to_its_way() {
+        let new = |port, model| Engine::new(port, "", model).expect("an engine");
+        assert!(new(1, " mage-4b").native() && !new(1, "outro").native() && !new(1, "").native());
+        let got = r#"{"choices":[{"message":{"content":"Action: Look.","reasoning_content":"hm"}}]}"#;
+        let no = "HTTP/1.1 500 Oops\r\nContent-Length: 2\r\n\r\n{}".to_owned();
+        let (port, work) = engine(vec![format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{got}", got.len()), no]);
+        let said = [Message { role: "user", parts: vec![native::Part::Picture(b"foo"), native::Part::Text("oi".to_owned())] }];
+        let e = new(port, "mage-4b");
+        assert_eq!(e.talk(&said), Ok("<think>hm</think>\nAction: Look.".to_owned()));
+        assert_eq!(e.talk(&said), Err(fault("A IA deste computador respondeu com o erro 500.")));
+        let asked = work.join().expect("the engine");
+        let body = Json::read(asked[0].split_once("\r\n\r\n").expect("a body").1).expect("JSON");
+        let user = body.get("messages").and_then(|m| m.list().last()).and_then(|m| m.get("content")).cloned().expect("a message");
+        assert_eq!(user.list()[0].get("image_url").map(|u| u.text("url")).as_deref(), Some("data:image/png;base64,Zm9v"));
     }
 
     #[test]

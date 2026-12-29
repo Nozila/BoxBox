@@ -2,8 +2,10 @@
 //! be done, and `tela` says what is on the screen. The last two never click, write or open anything.
 #![forbid(unsafe_code)]
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
+use boxbox_agente::apps;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::mind::Mind;
+use boxbox_agente::native::WIDE;
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::sight::list;
 use boxbox_linha::console::{shown, Console};
@@ -27,8 +29,8 @@ Terminais, senhas e bancos ele não lê e não usa.
 O que não é um caminho pronto usa a IA que roda neste computador, em 127.0.0.1:
   BOXBOX_MOTOR_PORTA     a porta dela
   BOXBOX_MOTOR_CHAVE     a chave, se ela pedir uma
-  BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um
-  BOXBOX_MOTOR_VE        sim, se o modelo entende imagens: só então ele recebe a da janela, quando pede";
+  BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um. O mage-4b trabalha olhando a janela a cada passo
+  BOXBOX_MOTOR_VE        sim, se o modelo entende imagens: só então ele recebe a da janela";
 
 const NO_MIND: &str = "Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA.";
 
@@ -90,9 +92,15 @@ fn engine(stop: &Stop) -> Option<Engine> {
 /// Does the request, or only says how it would be done.
 fn does(request: &str, only_plan: bool) -> End {
     let stop = Stop::default();
-    let (engine, reader, mut clock) = (engine(&stop), Reader::new(request, &stop), Clock::default());
+    let (engine, mut reader, mut clock) = (engine(&stop), Reader::new(request, &stop), Clock::default());
     let mind = engine.as_ref().map(|e| e as &dyn Mind);
     let (apps, browser) = reader.installed();
+    // The voice wrote what it heard: from here on the request has the name that the program really has.
+    let request = &apps::heard(request, &apps, browser.as_deref());
+    reader = reader.about(request);
+    if mind.is_some_and(Mind::native) {
+        reader = reader.wide(WIDE as usize);
+    }
     let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: false, point: home::point() };
     let plans = |text: &str, some: bool| reflex::plan(text, &home, some);
     if mind.is_none() {

@@ -47,6 +47,36 @@ impl Picture {
         Picture { wide, high, rgb }
     }
 
+    /// As large as it is wanted. For more than [`SIDE`], a small one is made larger too, two and a half times at most: whoever
+    /// was trained with wide pictures points at the wrong place in the others.
+    pub fn fit(self, most: usize) -> Picture {
+        let p = self.shrunk(most);
+        let long = p.wide.max(p.high);
+        if most <= SIDE || long >= most || p.wide.min(p.high) == 0 {
+            return p;
+        }
+        let size = |was: usize| (was * most / long).min(was * 5 / 2).max(was);
+        let (wide, high) = (size(p.wide), size(p.high));
+        // The two points around this one, and how far it is from the first, in 256 parts.
+        let part = |i: usize, was: usize, is: usize| {
+            let at = ((2 * i + 1) * was * 128 / is).saturating_sub(128).min((was - 1) * 256);
+            (at / 256, (at / 256 + 1).min(was - 1), at % 256)
+        };
+        let across: Vec<(usize, usize, usize)> = (0..wide).map(|x| part(x, p.wide, wide)).collect();
+        let mut rgb = Vec::with_capacity(wide * high * 3);
+        for y in 0..high {
+            let (top, low, down) = part(y, p.high, high);
+            for &(left, right, along) in &across {
+                for c in 0..3 {
+                    let of = |x: usize, y: usize| usize::from(p.rgb[(y * p.wide + x) * 3 + c]);
+                    let row = |y: usize| of(left, y) * (256 - along) + of(right, y) * along;
+                    rgb.push(((row(top) * (256 - down) + row(low) * down) >> 16) as u8);
+                }
+            }
+        }
+        Picture { wide, high, rgb }
+    }
+
     /// PNG, without packing it: it only goes to a program of this same computer.
     pub fn png(&self) -> Vec<u8> {
         let mut raw = Vec::with_capacity((self.wide * 3 + 1) * self.high);
@@ -140,5 +170,20 @@ mod tests {
         assert_eq!(p.shrunk(2), Picture { wide: 2, high: 1, rgb: vec![50, 25, 0, 9, 9, 9] });
         let thin = Picture { wide: 3, high: 5000, rgb: vec![1; 45_000] }.shrunk(1000);
         assert_eq!((thin.wide, thin.high, thin.rgb.len()), (1, 1000, 3000));
+    }
+
+    #[test]
+    fn a_small_one_is_made_larger_only_when_a_wide_one_is_wanted() {
+        let p = |wide: usize, high: usize| Picture { wide, high, rgb: vec![7; wide * high * 3] };
+        let size = |p: Picture| (p.wide, p.high, p.rgb.iter().all(|c| *c == 7) && p.rgb.len() == p.wide * p.high * 3);
+        assert_eq!(size(p(600, 440).fit(SIDE)), (600, 440, true));
+        assert_eq!(size(p(600, 440).fit(1920)), (1500, 1100, true));
+        assert_eq!(size(p(1200, 600).fit(1920)), (1920, 960, true));
+        assert_eq!(size(p(3840, 20).fit(1920)), (1920, 10, true));
+        assert_eq!(size(p(0, 0).fit(1920)), (0, 0, true));
+        // Between a black point and a white one, it goes up little by little.
+        let two = Picture { wide: 2, high: 1, rgb: vec![0, 0, 0, 255, 255, 255] }.fit(1920);
+        let line: Vec<u8> = two.rgb.iter().step_by(3).take(two.wide).copied().collect();
+        assert!((two.wide, two.high) == (5, 2) && line.is_sorted() && line[0] == 0 && line[4] == 255 && line[2] > 90 && line[2] < 160, "{line:?}");
     }
 }

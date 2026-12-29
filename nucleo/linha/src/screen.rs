@@ -146,6 +146,8 @@ pub trait Hands {
     fn shot(&mut self, _request: &str) -> Result<Vec<u8>, Lost> {
         Err(cannot("ver a imagem de uma janela eu ainda não sei neste sistema"))
     }
+    /// How long the longest side of the pictures should be, for an AI that wants them larger than the others do.
+    fn wide(&mut self, _most: usize) {}
     /// A whole shortcut.
     fn tap(&mut self, keys: &[&str]) -> Result<(), Lost>;
     fn hold(&mut self, _key: &str) -> Result<(), Lost> {
@@ -197,6 +199,19 @@ impl Reader {
     /// The same, that also acts.
     pub fn acting(self) -> Reader {
         Reader { acts: true, ..self }
+    }
+
+    /// The same, for this request.
+    pub fn about(self, request: &str) -> Reader {
+        Reader { request: request.to_owned(), ..self }
+    }
+
+    /// The same, with pictures of this size.
+    pub fn wide(mut self, most: usize) -> Reader {
+        if let Some(system) = self.system.as_mut() {
+            system.wide(most);
+        }
+        self
     }
 
     pub fn installed(&self) -> (Vec<String>, Option<String>) {

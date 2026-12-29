@@ -4,6 +4,7 @@ use crate::checks::{asks, borrowed, doors, fits, swapped};
 use crate::clock::Moment;
 use crate::done::{settle, Proof, YesNo};
 use crate::json::{quoted, Json};
+use crate::native::Message;
 use crate::prompts::{DOOR, LEADS, PROOF, TOLD, WORDS, YES_NO};
 use crate::proofs::{astray, backed, elsewhen, tidy};
 use crate::runner::{top, weighed};
@@ -48,6 +49,14 @@ pub trait Mind {
     fn write_seeing(&self, system: &str, user: &str, _picture: &[u8]) -> Result<Vec<String>, Fault> {
         self.write(system, user)
     }
+    /// It was trained to use a computer by looking at it, and is spoken to the way it was trained: see [`crate::native`].
+    fn native(&self) -> bool {
+        false
+    }
+    /// What it answers to that conversation. Only for one that is [`Mind::native`].
+    fn talk(&self, _said: &[Message]) -> Result<String, Fault> {
+        Err(Fault("Esta IA não conversa desse jeito.".to_owned()))
+    }
     /// What the internet says about how something is done. None when it does not search.
     fn search(&self, _question: &str) -> Option<String> {
         None
@@ -74,7 +83,16 @@ pub fn schema(shape: &str) -> String {
     format!("{{\"type\":\"object\",\"properties\":{{{}}},\"required\":[{}]}}", fields.join(","), names.join(","))
 }
 
+/// One that works by looking, instead of filling a form.
+pub(crate) fn looks(mind: &dyn Mind) -> bool {
+    mind.small() && mind.native()
+}
+
+/// One that works by looking was not trained for these questions: it is the same as if it did not answer.
 fn ask(mind: &dyn Mind, system: &str, user: &str, shape: &str) -> Option<Json> {
+    if looks(mind) {
+        return None;
+    }
     let said = mind.fill(&Query { system, user, shape, deep: false, most: 400 }).ok()?;
     Json::said(&said)
 }

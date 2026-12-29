@@ -24,6 +24,8 @@ pub struct Fake {
     pub done: Vec<String>,
     /// How many more actions work before one is refused by the system.
     pub breaks_in: Option<usize>,
+    /// The picture of whatever is in front. Without one, this screen cannot be pictured.
+    pub picture: Option<Vec<u8>>,
 }
 
 impl Fake {
@@ -119,6 +121,11 @@ impl Screen for Fake {
         let what = format!("arrastar {} | {goal}", self.at(from)?.name);
         self.did(what);
         Ok(())
+    }
+
+    fn shot(&mut self, turn: u64) -> Result<Vec<u8>, Lost> {
+        let picture = self.picture.clone().ok_or(Lost::Unable)?;
+        if turn == self.turn { Ok(picture) } else { Err(Lost::Changed) }
     }
 
     fn hold(&mut self, turn: u64, key: &str) -> Result<(), Lost> {
