@@ -194,10 +194,10 @@ namespace BoxBox
         }
 
         // ---- the agenda, read apart because it may be on the internet
-        List<Event> events; DateTime eventsAt = DateTime.MinValue; bool eventsBusy;
+        List<Event> events; DateTime eventsAt = DateTime.MinValue; bool eventsBusy, eventsLost;
         void Soon()
         {
-            if (example || eventsBusy || events != null && (DateTime.Now - eventsAt).TotalMinutes < 10 && !eventsOld) return; eventsBusy = true; eventsOld = false; Diary d = diary; ThreadPool.QueueUserWorkItem(delegate { List<Event> l; try { DateTime n = DateTime.Now; l = Agenda.Between(d, n, n.Date.AddDays(7)); } catch (Exception) { l = new List<Event>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { events = l; eventsAt = DateTime.Now; eventsBusy = false; shownTalk = null; TalkPage_(); })); });
+            if (example || eventsBusy || events != null && (DateTime.Now - eventsAt).TotalMinutes < 10 && !eventsOld) return; eventsBusy = true; eventsOld = false; Diary d = diary; ThreadPool.QueueUserWorkItem(delegate { List<Event> l; bool lost = false; try { DateTime n = DateTime.Now; l = Agenda.Between(d, n, n.Date.AddDays(7)); } catch (Exception) { lost = true; l = new List<Event>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { events = l; eventsLost = lost; eventsAt = DateTime.Now; eventsBusy = false; shownTalk = null; TalkPage_(); })); });
         }
         bool eventsOld; int eventsSeen;
 
@@ -214,7 +214,7 @@ namespace BoxBox
         }
         void Agenda_(StackPanel to, DateTime now)
         {
-            if (diary.Events.Count != eventsSeen) { eventsSeen = diary.Events.Count; eventsOld = true; } List<Event> l = example ? Agenda.Between(diary, now, now.Date.AddDays(7)) : events ?? new List<Event>(); if (l.Count == 0) return; Part_(to, Lang.T("Agenda"), Lang.T("próximos 7 dias"), delegate(StackPanel s) { for (int i = 0; i < l.Count && i < 5; i++) { Event e = l[i]; bool own = diary.Events.Exists(delegate(Event y) { return y.At == e.At && y.Title == e.Title; }); string when = Agenda.When(e, now); if (own) Entry(s, e.Title, when, Lang.T("Apagar"), delegate { Keep(delegate(Diary d) { d.Events.RemoveAll(delegate(Event y) { return y.At == e.At && y.Title == e.Title; }); d.Dirty = true; }); }); else { TextBlock t = new TextBlock(); t.Text = e.Title; t.TextWrapping = TextWrapping.Wrap; t.Margin = new Thickness(0, 5, 0, 0); s.Children.Add(t); TextBlock m = Small(when); m.FontSize = 12.5; s.Children.Add(m); } } if (l.Count > 5) { TextBlock m = Small(Lang.T("E mais ") + (l.Count - 5) + "."); m.Margin = new Thickness(0, 6, 0, 0); s.Children.Add(m); } });
+            if (diary.Events.Count != eventsSeen) { eventsSeen = diary.Events.Count; eventsOld = true; } List<Event> l = example ? Agenda.Between(diary, now, now.Date.AddDays(7)) : events ?? new List<Event>(); if (!example && (eventsLost || Agenda.Trouble != null)) Part_(to, Lang.T("Agenda"), null, delegate(StackPanel s) { s.Children.Add(Failed_(Lang.T("Não consegui ler a sua agenda"), Agenda.Trouble ?? Lang.T("A leitura parou no meio. O que você marcou aqui continua guardado."), Retry_(delegate { eventsAt = DateTime.MinValue; Soon(); }))); }); if (l.Count == 0) return; Part_(to, Lang.T("Agenda"), Lang.T("próximos 7 dias"), delegate(StackPanel s) { for (int i = 0; i < l.Count && i < 5; i++) { Event e = l[i]; bool own = diary.Events.Exists(delegate(Event y) { return y.At == e.At && y.Title == e.Title; }); string when = Agenda.When(e, now); if (own) Entry(s, e.Title, when, Lang.T("Apagar"), delegate { Keep(delegate(Diary d) { d.Events.RemoveAll(delegate(Event y) { return y.At == e.At && y.Title == e.Title; }); d.Dirty = true; }); }); else { TextBlock t = new TextBlock(); t.Text = e.Title; t.TextWrapping = TextWrapping.Wrap; t.Margin = new Thickness(0, 5, 0, 0); s.Children.Add(t); TextBlock m = Small(when); m.FontSize = 12.5; s.Children.Add(m); } } if (l.Count > 5) { TextBlock m = Small(Lang.T("E mais ") + (l.Count - 5) + "."); m.Margin = new Thickness(0, 6, 0, 0); s.Children.Add(m); } });
         }
         void Doubts(StackPanel to)
         {

@@ -7026,3 +7026,13 @@ Não consegui abrir as tarefas	I could not open the tasks
 As que já estavam marcadas continuam no disco.	The ones already scheduled are still on the disk.
 A lista desta conta está vazia	This account's list is empty
 Coloque um jogo na lista de desejos da Steam e ele aparece aqui com o preço.	Put a game on your Steam wishlist and it appears here with its price.
+O Windows não deixou ler a pasta das gravações.	Windows did not allow reading the recordings folder.
+Não consegui ler a pasta das gravações.	I could not read the recordings folder.
+A pasta das gravações não abriu	The recordings folder did not open
+ Nada foi apagado. Veja a permissão da pasta ou escolha outra.	 Nothing was deleted. Check the folder's permission or choose another one.
+Perguntando ao aparelho.	Asking the device.
+Ele respondeu sem nenhuma lâmpada ou tomada para ligar. Se você colocou uma agora, feche e abra esta linha.	It answered with no light or plug to turn on. If you just added one, close and open this row.
+A procura falhou. Confira a internet e tente de novo.	The search failed. Check the internet and try again.
+Não consegui ler o que já foi organizado, então não dá para desfazer agora. 	I could not read what was already organized, so it cannot be undone right now. 
+Não consegui ler a sua agenda	I could not read your calendar
+A leitura parou no meio. O que você marcou aqui continua guardado.	The reading stopped halfway. What you scheduled here is still saved.

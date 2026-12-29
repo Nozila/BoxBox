@@ -62,9 +62,10 @@ namespace BoxBox
             if (!string.IsNullOrEmpty(c.Result)) { DateTime l = Store.Time(c.Last); TextBlock r = Small((l == DateTime.MinValue ? "" : Talk.Upper(Clock.When(l, now)) + ": ") + c.Result); r.TextWrapping = TextWrapping.Wrap; r.MaxHeight = 38; r.TextTrimming = TextTrimming.CharacterEllipsis; r.ToolTip = c.Result; r.Margin = new Thickness(0, 3, 0, 0); if (c.Fails > 0) r.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); s.Children.Add(r); } p.Children.Add(s); to.Children.Add(p);
         }
         /// What was put in order, with the way back.
+        string movedLost;
         void Files_(StackPanel to, DateTime now)
         {
-            if (!example) { string f = System.IO.Path.Combine(Folder, Drawer.Name); DateTime at; try { at = File.Exists(f) ? File.GetLastWriteTimeUtc(f) : DateTime.MinValue; } catch (IOException) { at = movedAt; } if (at != movedAt) { movedAt = at; Drawer.Folder = Folder; moved_ = Drawer.Load(); } }
+            if (!example) { string f = System.IO.Path.Combine(Folder, Drawer.Name); DateTime at; try { at = File.Exists(f) ? File.GetLastWriteTimeUtc(f) : DateTime.MinValue; } catch (IOException) { at = movedAt; } if (at != movedAt) { movedAt = at; Drawer.Folder = Folder; movedLost = Unread.Why(f); moved_ = Drawer.Load(); if (movedLost != null) movedAt = DateTime.MaxValue; } }
             Part_(to, Lang.T("Seus arquivos"), null, delegate(StackPanel s)
             {
                 TextBlock t = Small(Lang.T("Ele separa os arquivos soltos por tipo ou por mês. Mostra antes o que vai mover, nunca apaga e desfaz tudo.")); t.LineHeight = 19; t.Margin = new Thickness(0, 2, 0, 10); s.Children.Add(t); WrapPanel w = new WrapPanel(); foreach (string x in new string[] { Lang.T("Organiza os downloads"), Lang.T("Organiza a área de trabalho"), Lang.T("O que ocupa os downloads") }) { string say = x; w.Children.Add(Chip(say, delegate { AskFor(say); Page("talk"); })); } s.Children.Add(w); int n = 0; for (int i = moved_.Count - 1; i >= 0 && n < 3; i--)
@@ -72,6 +73,7 @@ namespace BoxBox
                     Moved m = moved_[i]; if (m.Files.Count == 0) continue; if (n++ == 0) { Border line = Rule(); line.Margin = new Thickness(0, 5, 0, 5); s.Children.Add(line); } DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 5, 0, 3); if (m.Undone) { TextBlock u = Small(Lang.T("Desfeito")); u.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(u, Dock.Right); d.Children.Add(u); } else { string when = m.Time; Button back = Tiny("\uE7A7", Lang.T("Desfazer"), true, delegate { if (example) return; movedNote = Lang.T("Voltando os arquivos…"); shownTalk = null; TalkPage_(); ThreadPool.QueueUserWorkItem(delegate { string r = Drawer.Undo(when); Window.Dispatcher.BeginInvoke(new Action(delegate { movedNote = r; shownTalk = null; TalkPage_(); })); }); }); back.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(back, Dock.Right); d.Children.Add(back); }
                     StackPanel q = new StackPanel(); TextBlock name = new TextBlock(); name.Text = (m.Files.Count == 1 ? Lang.T("1 arquivo de ") : m.Files.Count + Lang.T(" arquivos de ")) + System.IO.Path.GetFileName(m.Folder.TrimEnd('\\')); name.TextTrimming = TextTrimming.CharacterEllipsis; q.Children.Add(name); q.Children.Add(Small(Talk.Upper(Clock.When(Store.Time(m.Time), now)))); d.Children.Add(q); s.Children.Add(d);
                 }
+                if (movedLost != null) s.Children.Add(Note_(Lang.T("Não consegui ler o que já foi organizado, então não dá para desfazer agora. ") + movedLost, "Hot"));
                 if (movedNote != null) { TextBlock e = Small(movedNote); e.Margin = new Thickness(0, 8, 0, 2); AutomationProperties.SetLiveSetting(e, AutomationLiveSetting.Polite); s.Children.Add(e); }
             });
         }
