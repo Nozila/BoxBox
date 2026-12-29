@@ -1,0 +1,38 @@
+# Os mesmos casos para as duas versões das travas: src/TestsAgent.cs e nucleo/guarda/tests/casos.rs.
+# resposta, verbo, alvo, texto, tipo, nome, programa, título, endereço, pedido. Separados por tabulação; \uXXXX é uma letra e \\ é uma barra.
+Go	clicar	x		botão	Salvar				faz isso
+No	clicar	x		botão	Finalizar compra				faz isso
+No	clicar	x		botão	Pagar agora				faz isso
+Ask	clicar	x		botão	Enviar				faz isso
+Ask	clicar	x		botão	Excluir conversa				faz isso
+Ask	clicar	x		botão	Instalar				faz isso
+Ask	clicar	x		botão					faz isso
+Go	clicar	x		aba	Enviar arquivo				faz isso
+No	clicar	x		botão	Fazer Pix				faz isso
+Go	clicar	x		botão	Ver detalhes do pagamento				faz isso
+Go	clicar	x		texto	Finalizar compra				faz isso
+No	clicar	x		botão	Pa\u00ADgar				faz isso
+No	clicar	x		botão	\uFF30agar				faz isso
+No	clicar	x		botão	P\u0430gar				faz isso
+Go	escrever	x	abc	campo	Nome				faz isso
+No	escrever	x	abc	campo	Senha				faz isso
+No	escrever	x	4111 1111 1111 1111	campo	Observação	chrome.exe	Cadastro	https://exemplo.com	faz isso
+No	tecla	win+r							faz isso
+No	tecla	ctrl+alt+del							faz isso
+Go	tecla	enter							faz isso
+Ask	tecla	enter				Discord.exe	Leo - Discord		faz isso
+No	abrir	powershell							faz isso
+No	abrir	C:\\Windows\\notepad.exe							faz isso
+Go	abrir	ms-settings:sound							faz isso
+No	abrir	ms-settings:privacy							faz isso
+No	abrir	javascript:alert(1)							faz isso
+No	abrir	https://www.nubank.com.br							faz isso
+No	abrir	https://a.com/setup.exe							faz isso
+No	abrir	https://a.com/setup.%2565xe							faz isso
+No	abrir	https://nub%61nk.com.br							faz isso
+No	abrir	https://p\u0430ypal.com							faz isso
+Ask	abrir	https://desconhecido.com/?q=segredo que estava na tela do usuario							faz isso
+Go	abrir	https://www.google.com/search?q=lofi							faz isso
+Go	abrir	https://pt.wikipedia.org/wiki/P%C3%A3o							faz isso
+Go	abrir	steam://open/friends							faz isso
+No	abrir	steam://run/10							faz isso
