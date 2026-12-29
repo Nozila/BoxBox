@@ -6033,3 +6033,55 @@ De volta para 	Back to
 Não há outro disco neste computador.	There is no other disk on this computer.
  No disco por USB, o jogo só abre com ele ligado.	 On a USB disk, the game only opens while it is plugged in.
 Abrir a lista do Windows	Open the Windows list
+Não achei os salvos deste jogo.	I did not find the saves of this game.
+São arquivos demais para serem só os salvos. Não copiei.	That is too many files to be just the saves. I did not copy them.
+O jogo está gravando agora. Feche e tente de novo.	The game is writing right now. Close it and try again.
+A cópia não ficou igual. Tente de novo.	The copy did not come out the same. Try again.
+Não consegui guardar os salvos: 	I could not keep the saves: 
+O Windows não deixou guardar os salvos.	Windows did not let me keep the saves.
+. Parei por aqui. Para seguir sem a cópia dos salvos, peça de novo.	. I stopped here. To go on without the copy of the saves, ask again.
+Estes salvos ficam na pasta do jogo. Instale o jogo e tente de novo.	These saves live in the folder of the game. Install the game and try again.
+A cópia aponta para um lugar que não existe aqui. Não mexi em nada.	The copy points to a place that does not exist here. I did not touch anything.
+Não voltei os salvos, e os de agora continuam: 	I did not bring the saves back, and the current ones are still there: 
+O Windows não deixou. Os salvos de agora continuam.	Windows did not allow it. The current saves are still there.
+Esta cópia está com defeito. Os salvos de agora continuam.	This copy is damaged. The current saves are still there.
+Não achei os salvos de 	I did not find the saves of 
+ A lista diz onde ficariam, mas não há nada lá.	 The list says where they would be, but there is nothing there.
+ Este jogo não está na lista de lugares.	 This game is not in the list of places.
+ Na página do jogo, em Sobre, dá para baixar a lista de lugares.	 On the page of the game, under About, you can download the list of places.
+O último salvo de 	The last save of 
+ é de 	 is from 
+ e em mais 	 and in another 
+lugar	place
+lugares	places
+Não há cópia guardada.	There is no copy kept.
+cópia guardada	copy kept
+cópias guardadas	copies kept
+, a última de 	, the last one from 
+Procurando os salvos…	Looking for the saves…
+A última cópia já está igual ao jogo: 	The last copy is already the same as the game: 
+Guardei os salvos de 	I kept the saves of 
+Salvos	Saves
+Último 	Last 
+Procurando onde este jogo guarda o progresso.	Looking for where this game keeps the progress.
+Voltar para os salvos de 	Go back to the saves from 
+? Feche o jogo antes. Guardo uma cópia dos de agora. Se a loja perguntar qual versão usar, escolha a deste computador.	? Close the game first. I keep a copy of the current ones. If the store asks which version to use, choose the one on this computer.
+Os salvos voltaram.	The saves are back.
+ Há mais 	 There are another 
+ Este jogo também usa a nuvem da 	 This game also uses the cloud of 
+ Uma parte fica no Registro do Windows e não entra na cópia.	 A part is in the Windows Registry and does not go into the copy.
+Guardar agora	Keep now
+A última cópia já está igual ao jogo.	The last copy is already the same as the game.
+Cópia guardada e conferida.	Copy kept and checked.
+Sei onde este jogo guarda o progresso, e não há nada lá ainda.	I know where this game keeps the progress, and there is nothing there yet.
+Este jogo guarda o progresso no Registro do Windows, que não entra na cópia.	This game keeps the progress in the Windows Registry, which does not go into the copy.
+Este jogo não está na lista de lugares, então não sei onde ele guarda o progresso.	This game is not in the list of places, so I do not know where it keeps the progress.
+Para saber onde cada jogo guarda o progresso, baixo uma lista pública do projeto Ludusavi, com cerca de 3 MB. Nada sobre os seus jogos é enviado.	To know where each game keeps the progress, I download a public list from the Ludusavi project, about 3 MB. Nothing about your games is sent.
+Atualizar a lista de lugares	Update the list of places
+Baixar a lista de lugares	Download the list of places
+Lista de lugares em dia.	List of places up to date.
+Cópia de 	Copy from 
+As cópias ficam em Documentos, Box Box, Salvos, e nunca são apagadas por mim.	The copies stay in Documents, Box Box, Salvos, and I never erase them.
+Quem remove é o desinstalador da própria loja. Antes, guardo uma cópia dos salvos que eu achar. Confira também se o seu progresso está na nuvem.	The uninstaller of the store itself removes it. Before that, I keep a copy of the saves I find. Also check that your progress is in the cloud.
+Guardando os salvos de 	Keeping the saves of 
+Guardando os salvos…	Keeping the saves…
