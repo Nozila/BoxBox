@@ -26,7 +26,9 @@ namespace BoxBox
             }
             return r;
         }
-        Rect[] Places(Size s) { double[] w = new double[InternalChildren.Count]; for (int i = 0; i < w.Length; i++) w[i] = GetWeight(InternalChildren[i]); Rect[] r = Lay(w, s.Width + Seam, s.Height + Seam); for (int i = 0; i < r.Length; i++) r[i] = new Rect(r[i].X, r[i].Y, Math.Max(0, r[i].Width - Seam), Math.Max(0, r[i].Height - Seam)); return r; }
+        /// The lightest ones still get room to be read and clicked: under this share they would be a sliver at the edge.
+        internal static double[] Seen_(double[] w) { double sum = 0; foreach (double v in w) sum += v; double[] r = new double[w.Length]; for (int i = 0; i < w.Length; i++) r[i] = Math.Max(w[i], sum * Math.Min(.04, .5 / Math.Max(1, w.Length))); return r; }
+        Rect[] Places(Size s) { double[] w = new double[InternalChildren.Count]; for (int i = 0; i < w.Length; i++) w[i] = GetWeight(InternalChildren[i]); w = Seen_(w); Rect[] r = Lay(w, s.Width + Seam, s.Height + Seam); for (int i = 0; i < r.Length; i++) r[i] = new Rect(r[i].X, r[i].Y, Math.Max(0, r[i].Width - Seam), Math.Max(0, r[i].Height - Seam)); return r; }
         protected override Size MeasureOverride(Size s) { Size room = new Size(double.IsInfinity(s.Width) ? 0 : s.Width, double.IsInfinity(s.Height) ? 0 : s.Height); Rect[] r = Places(room); for (int i = 0; i < r.Length; i++) InternalChildren[i].Measure(r[i].Size); return room; }
         protected override Size ArrangeOverride(Size s) { Rect[] r = Places(s); for (int i = 0; i < r.Length; i++) InternalChildren[i].Arrange(r[i]); return s; }
     }
