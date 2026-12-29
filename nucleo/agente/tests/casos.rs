@@ -412,6 +412,10 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let j = case.done(&|| Some(p.clone()).filter(|p| p.state != "erro"));
             Some(format!("{}: {}", tells(j.done), j.says))
         }
+        "terminou olhando" => {
+            let j = Case { request: s(0), past: s(1), screen: s(2), claim: start(s(3)), start: start(s(4)) }.looked();
+            Some(format!("{}: {}", tells(j.done), j.says))
+        }
         "linhas" => {
             let w = screen(0);
             let rows: Vec<usize> = (0..w.spots.len()).filter(|i| w.spots[*i].kind == s(1)).collect();

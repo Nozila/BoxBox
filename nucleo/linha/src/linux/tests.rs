@@ -319,6 +319,10 @@ fn pictures_only_the_window_that_was_seen() {
     desk.change(5, |t| t.role = 43);
     let png = go(paint("Lista", "")).expect("a picture");
     assert!(png.starts_with(&crate::picture::SIGN) && png[16..24] == [0, 0, 2, 88, 0, 0, 1, 184]);
+    let (mut h, _seen) = painted(&desk, paint("Lista", ""));
+    h.wide(1920);
+    h.look("").expect("a window");
+    assert!(h.shot("").is_ok_and(|png| png[16..24] == [0, 0, 5, 220, 0, 0, 4, 76]));
     assert!(go(paint("Outra", "")).is_err() && go(paint("Lista", "keepassxc\0")).is_err());
     let over = Pane { id: 20, ..pane("Aviso", "") };
     assert!(matches!(go(Paint { panes: vec![pane("Lista", ""), over], ..paint("", "") }), Err(Lost::Broken(why)) if why.contains("por cima")));

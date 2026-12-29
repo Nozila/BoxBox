@@ -429,13 +429,15 @@ pub struct Linux {
     portal: Option<Result<portal::Portal, String>>,
     /// The system asked the person something since the last look, so the screen may be another one.
     asked: bool,
+    /// The longest side of the pictures.
+    most: usize,
 }
 
 impl Linux {
     pub fn new(stop: &Stop) -> Linux {
         let says = |name: &str| std::env::var(name).unwrap_or_default();
         let keys = !says("DISPLAY").is_empty() && says("WAYLAND_DISPLAY").is_empty() && says("XDG_SESSION_TYPE") != "wayland";
-        Linux { bus: None, stop: stop.clone(), seen: Vec::new(), focus: None, bars: Vec::new(), target: None, pinned: false, held: Vec::new(), keys, x: None, portal: None, asked: false }
+        Linux { bus: None, stop: stop.clone(), seen: Vec::new(), focus: None, bars: Vec::new(), target: None, pinned: false, held: Vec::new(), keys, x: None, portal: None, asked: false, most: crate::picture::SIDE }
     }
 
     fn bus(&mut self) -> Result<Arc<Ask<'static>>, String> {
@@ -521,6 +523,10 @@ impl Hands for Linux {
             return Err(crate::screen::cannot(HIDDEN));
         }
         Ok(self.portrait(request)?.png())
+    }
+
+    fn wide(&mut self, most: usize) {
+        self.most = most;
     }
 
     fn clips(&mut self) -> Option<u64> {

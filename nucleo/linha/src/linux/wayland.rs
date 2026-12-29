@@ -2,7 +2,7 @@
 //! a portal does not tell is asked of the accessibility, and what neither of them tells is refused.
 use super::portal::{collect, Portal};
 use super::{on, place, place_by, Ask, Id, Linux, Seen, ACTIVE, ROOT, SHOWING};
-use crate::picture::{Picture, SIDE};
+use crate::picture::Picture;
 use crate::screen::{cannot, private};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::carry::{go, End, Mouse, Point};
@@ -194,7 +194,7 @@ impl Linux {
         if !place_by(&*bus, &window, "1").is_some_and(|a| alike(&picture, a)) {
             return Err(cannot(UNSURE));
         }
-        Ok(picture.shrunk(SIDE))
+        Ok(picture.fit(self.most))
     }
 
     /// Only asked just before a step that copies, and never over a window that is not read.

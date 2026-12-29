@@ -2,7 +2,7 @@
 //! moved to drag, because nothing else can do it, and goes back to where it was.
 use super::x11::X;
 use super::{first, on, place, Id, Linux, Seen, ACTIVE, PASSWORD};
-use crate::picture::{Picture, SIDE};
+use crate::picture::Picture;
 use crate::screen::{cannot, private, secret, SECRET};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::carry::{go, End, Mouse, Point};
@@ -172,7 +172,7 @@ impl Linux {
             }
             other => other,
         };
-        Ok(picture.map_err(cannot)?.shrunk(SIDE))
+        Ok(picture.map_err(cannot)?.fit(self.most))
     }
 
     /// The things of the last look that hold a password, asked again: some fields only become one after a click.

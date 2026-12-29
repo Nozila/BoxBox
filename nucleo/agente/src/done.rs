@@ -78,6 +78,24 @@ impl Case<'_> {
         self.proved(&p, state)
     }
 
+    /// For an AI that looked at the picture before it said that it is done: what can be read is checked here, and the rest is its
+    /// word.
+    pub fn looked(&self) -> Judged {
+        let against = || {
+            if asks(self.request) {
+                return None;
+            }
+            contrary(self.request, self.screen).or_else(|| self.left().map(|left| format!("falta clicar em {left}"))).map(not_yet)
+        };
+        self.alone().or_else(against).unwrap_or_default()
+    }
+
+    /// What still has to be clicked.
+    fn left(&self) -> Option<String> {
+        let Case { request, past, screen, start, .. } = *self;
+        waiting(request, past, screen).or_else(|| again(past, screen)).or_else(|| sure(request, past, start, screen)).or_else(|| value(request, past, screen))
+    }
+
     /// What needs no AI: what was opened is there, what is still waiting to be clicked proves nothing.
     fn alone(&self) -> Option<Judged> {
         let Case { request, past, screen, claim, start } = *self;
@@ -103,8 +121,7 @@ impl Case<'_> {
             if let Some(other) = contrary(request, screen) {
                 return not_yet(other);
             }
-            let left = waiting(request, past, screen).or_else(|| again(past, screen)).or_else(|| sure(request, past, start, screen)).or_else(|| value(request, past, screen));
-            if let Some(left) = left.or_else(|| shut(request, past, proof, screen)) {
+            if let Some(left) = self.left().or_else(|| shut(request, past, proof, screen)) {
                 return not_yet(format!("falta clicar em {left}"));
             }
             if let Some(why) = self.wide() {
