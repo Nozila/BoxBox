@@ -1,7 +1,7 @@
 // The live screen on the phone, without a phone: where a touch falls, what the fingers mean, what the keyboard changed and the order of the pictures.
 import { readFileSync } from 'node:fs'; import vm from 'node:vm';
 let bad = 0; const ok = (what, yes) => { if (!yes) { bad++; console.log('FALHA ' + what); } }, near = (a, b, d = 1e-6) => a.every((x, i) => Math.abs(x - b[i]) < d);
-const box = vm.createContext({ document: { addEventListener() { } }, DataView, Uint8Array, Map, Math, localStorage: {} }); vm.runInContext(readFileSync(new URL('../src/painel/tela.js', import.meta.url), 'utf8'), box); const { toDesk, toView, matrix, settle, slide, zoom, follow, whole, Fingers, typed, join, parse, Order, Clock, Slow, codec, heard, Beat, stick, named, struck } = box.Tela;
+const box = vm.createContext({ document: { addEventListener() { } }, DataView, Uint8Array, Map, Math, localStorage: {} }); vm.runInContext(readFileSync(new URL('../src/painel/tela.js', import.meta.url), 'utf8'), box); const { on, toDesk, toView, matrix, settle, slide, zoom, follow, whole, Fingers, typed, join, parse, Order, Clock, Slow, codec, heard, Beat, stick, named, struck } = box.Tela;
 const view = (o = {}) => settle({ fx: 960, fy: 540, k: 0, rot: 0, w: 1920, h: 1080, vw: 400, vh: 800, ...o });
 
 // ---- where
@@ -10,6 +10,8 @@ v = view({ rot: 90 }); ok('girada, aproveita a altura do celular', near([v.k], [
 for (const rot of [0, 90]) for (const k of [.3, 1, 2.7]) { const w = view({ rot, k, fx: 700, fy: 300 }), m = matrix(w); for (const p of [[0, 0], [1919, 1079], [333, 777]]) { const s = toView(w, ...p); ok('ida e volta com zoom ' + k + ' e giro ' + rot, near(toDesk(w, ...s), p, 1e-6)); ok('a imagem é desenhada no mesmo lugar do toque', near([m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]], s)); } }
 for (const rot of [0, 90]) { const w = view({ rot, k: 1 }), at = [150, 420], was = toDesk(w, ...at); zoom(w, 1.5, ...at); ok('o zoom não tira do lugar o que está debaixo dos dedos, giro ' + rot, near(toDesk(w, ...at), was, 1e-6) && near([w.k], [1.5])); }
 v = view(); zoom(v, .01, 200, 400); ok('nunca fica menor que a tela inteira', near([v.k], [whole(v)])); zoom(v, 1000, 200, 400); ok('nem aumenta sem fim', v.k <= 3); v = view({ k: 1 }); slide(v, 99999, 99999); ok('não passa da borda', near(toDesk(v, 0, 0), [0, 0])); v = view({ k: 1 }); follow(v, 10, 10); let p = toView(v, 10, 10); ok('a imagem vai atrás do mouse', p[0] >= 0 && p[1] >= 0 && p[0] < 400 && p[1] < 800);
+
+v = view({ vh: 400 }); ok('toque na imagem vale, e bem na borda também', on(v, 200, 200, 330) && on(v, 5, 200 - 540 * v.k - 15, 330)); ok('toque fora dela não vira clique na barra do Windows', !on(v, 200, 200 + 540 * v.k + 60, 330) && !on(v, 200, 380, 330));
 
 // ---- fingers
 const play = list => { const out = [], f = new Fingers((...a) => out.push(a)); for (const [what, ...a] of list) f[what](...a); return out; }, names = l => l.map(x => x[0]).join(' ');
