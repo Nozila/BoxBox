@@ -186,19 +186,19 @@ namespace BoxBox
         /// Reads, away from the window, what only its own page used to read: opening the capsule must not wait for any of it.
         List<Tip> tips = new List<Tip>(); string tipsAt;
         /// The first pictures of the gallery, small.
-        void Frames_() { for (int i = 0; reels != null && i < reels.Count && i < 2; i++) { string f = reels[i].File; if (reelPics.ContainsKey(f)) continue; ThreadPool.QueueUserWorkItem(delegate { System.Windows.Media.Imaging.BitmapSource b = Thumb_.Of(f, 428, 240); if (b != null) Window.Dispatcher.BeginInvoke(new Action(delegate { reelPics[f] = b; })); }); } }
+        void Frames_() { for (int i = 0; reels != null && i < reels.Count && i < 2; i++) { string f = reels[i].File; if (reelPics.ContainsKey(f)) continue; Behind_(delegate { System.Windows.Media.Imaging.BitmapSource b = Thumb_.Of(f, 428, 240); if (b != null) Window.Dispatcher.BeginInvoke(new Action(delegate { reelPics[f] = b; })); }, delegate(string say) { /* the reel shows without its picture */ }); } }
         void Peek_()
         {
             Sense(); if (example) { if (loadRate <= 0) loadRate = 11.6e6; if (reels == null) reels = SampleReels(); if (rig == null) rig = SampleRig(); if (checks == null) checks = new List<Check>(); }
             else
             {
-                if (palAccount == null) palAccount = Pals.Chosen(Folder); if (pals == null) ReadPals(); if (checks == null) LookAround(); if (reels != null) Frames_(); else if (!readingReels) { readingReels = true; string home = T.Home; ThreadPool.QueueUserWorkItem(delegate { List<Reel_> l = Reels.All(home); Window.Dispatcher.BeginInvoke(new Action(delegate { readingReels = false; reels = l; Frames_(); })); }); }
-                if (rig == null && !rigged) { rigged = true; ThreadPool.QueueUserWorkItem(delegate { BoxBox.Rig found; try { found = BoxBox.Rig.Here(); } catch (Exception) { found = new BoxBox.Rig(); } Window.Dispatcher.BeginInvoke(new Action(delegate { rig = found; shownAdvice = null; if (page == "advice") Advice_(); })); }); }
+                if (palAccount == null) palAccount = Pals.Chosen(Folder); if (pals == null) ReadPals(); if (checks == null) LookAround(); if (reels != null) Frames_(); else if (!readingReels) { readingReels = true; string home = T.Home; Behind_(delegate { List<Reel_> l = Reels.All(home); Window.Dispatcher.BeginInvoke(new Action(delegate { readingReels = false; reels = l; Frames_(); })); }, delegate(string say) { readingReels = false; if (reels == null) reels = new List<Reel_>(); if (reels.Count == 0) reelShut = say; }); }
+                if (rig == null && !rigged) { rigged = true; Behind_(delegate { BoxBox.Rig found; try { found = BoxBox.Rig.Here(); } catch (Exception) { found = new BoxBox.Rig(); } Window.Dispatcher.BeginInvoke(new Action(delegate { rig = found; shownAdvice = null; if (page == "advice") Advice_(); })); }, delegate(string say) { rig = new BoxBox.Rig(); shownAdvice = null; if (page == "advice") Advice_(); }); }
             }
-            if (example) { if (loads == null) loads = SampleLoads(); if (pals == null) pals = SamplePals(); return; } bool stores = loads == null && !peeked; peeked = true; ThreadPool.QueueUserWorkItem(delegate
+            if (example) { if (loads == null) loads = SampleLoads(); if (pals == null) pals = SamplePals(); return; } bool stores = loads == null && !peeked; peeked = true; Behind_(delegate
             {
                 bool lost = false; List<Loads.Load> l = null; Lan w = null; Cams c = null; try { if (stores) { double r; l = Loads.All(out r, false); } w = Lan.Now; c = Cams.Now; } catch (System.IO.IOException) { lost = true; } catch (UnauthorizedAccessException) { lost = true; } catch (InvalidOperationException) { lost = true; } Window.Dispatcher.BeginInvoke(new Action(delegate { leafLost = lost; peekDone = true; if (stores && loads == null) loadsLost = l == null; if (l != null && loads == null) loads = l; leafLan = w; leafCams = c; if (part_ != null && !finding) foreach (Leaf_ x in leaves) Tell_(x); }));
-            });
+            }, delegate(string say) { leafLost = peekDone = true; if (stores && loads == null) loadsLost = true; if (part_ != null && !finding) foreach (Leaf_ x in leaves) Tell_(x); });
         }
         void Renew_(bool on) { if (example) return; if (renew == null) renew = new DispatcherTimerSlim(1000, delegate { if (part_ == null || finding || !Window.IsVisible || Window.WindowState == WindowState.Minimized) return; foreach (Leaf_ x in leaves) Tell_(x); }); renew.Run(on); }
         sealed class DispatcherTimerSlim { readonly System.Windows.Threading.DispatcherTimer t = new System.Windows.Threading.DispatcherTimer(); public DispatcherTimerSlim(int ms, Action a) { t.Interval = TimeSpan.FromMilliseconds(ms); t.Tick += delegate { a(); }; } public void Run(bool on) { if (on) t.Start(); else t.Stop(); } }
