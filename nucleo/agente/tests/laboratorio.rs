@@ -526,6 +526,18 @@ fn what_was_said_to_be_over_is_checked_right_after_the_step() {
     assert_eq!((mind.at.get(), w.acts), (2, vec!["clicar Imagem".to_owned(), "clicar Imagem de cinema".to_owned()]));
 }
 
+/// It got there and did not see it: a step that changes nothing makes it check the screen, once for each one.
+#[test]
+fn a_step_that_changes_nothing_checks_the_screen_once() {
+    const THERE: &str = r#"{"prova":"1 texto Capítulo 3: troca de pilha","pediu":"a parte da pilha","mostra":"Capítulo 3: troca de pilha","estado":"Está na parte da troca de pilha.","passo":true,"falta":"nada","cumprido":true}"#;
+    let room = "= acha a parte que fala de pilha nesse manual | achada\n[inicio] ler.exe | Manual, página 1\nbotão:Procurar no texto > achada\nbotão:Imprimir\ntexto:a\ntexto:b\n[achada] ler.exe | Manual, página 8\ntexto:Capítulo 3: troca de pilha\nbotão:Imprimir\ntexto:a\ntexto:b";
+    let again: &[&str] = &["duplo \"Capítulo 3: troca de pilha\"", "ler"];
+    let mind = Script::large(&[&["clicar \"Procurar no texto\"", "ler"], again, again, again]).knowing("Capítulo 3: troca de pilha", THERE);
+    let mut w = made(room);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert!(end.good && end.says == "Está na parte da troca de pilha." && mind.at.get() <= 3, "{end:?} {}", mind.at.get());
+}
+
 #[test]
 fn a_picture_only_goes_to_who_sees_and_when_it_was_asked_for() {
     let room = "= abre a paisagem | aberta\n[inicio] fotos.exe | Fotos\nbotão:Paisagem > aberta\nbotão:Retrato\nbotão:Praia\nbotão:Serra\n[aberta] fotos.exe | Paisagem\ntexto:Paisagem aberta";

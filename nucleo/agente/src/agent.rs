@@ -228,6 +228,8 @@ struct Thinking {
     peered: (Option<String>, usize),
     /// The screens whose picture it already had.
     viewed: HashSet<String>,
+    /// The screens that were already checked because a step changed nothing.
+    judged: HashSet<String>,
     blanks: usize,
     /// It asked for the picture of the window, and whether this round has one.
     eyes: bool,
@@ -1089,10 +1091,14 @@ impl<'a> Agent<'a> {
                 return Ok(Some(end));
             }
         }
-        if let Some(claim) = t.claimed.take().filter(|_| t.choice.is_none() && !typed && !asking && t.did_last > 0) {
-            if let Some(end) = self.over(mind, t, &claim)? {
-                return Ok(Some(end));
-            }
+        let (claim, calm) = (t.claimed.take(), t.choice.is_none() && !typed && !asking);
+        let end = match claim {
+            Some(claim) if calm && t.did_last > 0 => self.over(mind, t, &claim)?,
+            None if calm && !t.small && t.stuck > 0 => self.arrived(mind, t)?,
+            _ => None,
+        };
+        if end.is_some() {
+            return Ok(end);
         }
         let picture = match (t.own.is_some(), std::mem::take(&mut t.eyes)) {
             (true, _) => self.view(mind, t)?,
@@ -1264,6 +1270,21 @@ impl<'a> Agent<'a> {
             self.told.push(format!("quis terminar -> ainda não está pronto: {}", short(&judged.says, 120)));
         }
         Ok(None)
+    }
+
+    /// It may be where it was asked to be and not see it: instead of trying one thing after the other, the screen is checked, once.
+    fn arrived(&mut self, mind: &dyn Mind, t: &mut Thinking) -> Result<Option<End>, Halt> {
+        let seen = &self.look.sight;
+        if self.done.is_empty() || !open_window(seen) || !t.judged.insert(mark(seen)) {
+            return Ok(None);
+        }
+        let judged = self.judged(mind, &self.past(t.small), &list(seen, 9000), None);
+        self.check()?;
+        if judged.done != Some(true) {
+            return Ok(None);
+        }
+        let says = judged.says.trim_end_matches('.');
+        Ok(Some(good(if says.is_empty() { "Pronto.".to_owned() } else { format!("{}.", upper(says)) })))
     }
 
     fn judged(&self, mind: &dyn Mind, past: &str, screen: &str, claim: Option<&str>) -> Judged {
