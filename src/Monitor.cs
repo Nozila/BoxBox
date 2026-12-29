@@ -372,7 +372,7 @@ namespace BoxBox
         readonly IPower firmware; readonly IGpu control; readonly IClockLimit plan; internal CpuPlan Choices; internal CardKeeper Card; readonly Thermostat thermostat; readonly Tamer tamer; readonly Thermometer meter; double temperature = -1; readonly string folder, file; readonly Thread thread; readonly AutoResetEvent wake = new AutoResetEvent(false);
         readonly Forecast forecast; readonly Nvidia gpu = new Nvidia(); readonly Adapter other = new Adapter(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
         readonly List<Session> sessions = new List<Session>(); readonly List<string> heavy = new List<string>(); readonly List<int> usual = new List<int>(), peaks = new List<int>();
-        volatile bool stopping, watching, again; volatile Config config; volatile int gameId; Found found; Session session; string game, candidate, problem, ts, ceilingOf, thermo = "off"; DateTime opened; bool shifted, allowed = true, refusal; int before = -1, chosen = -1; double ceiling = 100, suspicion, scanIn = 12, over; bool learnt;
+        bool held_; volatile bool stopping, watching, again; volatile Config config; volatile int gameId; Found found; Session session; string game, candidate, problem, ts, ceilingOf, thermo = "off"; DateTime opened; bool shifted, allowed = true, refusal; int before = -1, chosen = -1; double ceiling = 100, suspicion, scanIn = 12, over; bool learnt;
         readonly Written written = new Written(); Lamp lamp = new Lamp(); string path; Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
         public Action<Stats> Report; public Action<string, string> Met; public Action<string> Learned; public Action<int, string> Lowered; public Action<int> Clean; public Action<Failure> Broke; public Action<int> Scorched; public Func<bool> Tuning; public Action<bool> Playing; public Action<Stats> Extra;
         internal Session Current { get { return session; } } public bool InGame { get { return gameId != 0; } }
@@ -440,20 +440,20 @@ namespace BoxBox
                 try
                 {
                     double now = clock.Elapsed.TotalSeconds, passed = Math.Min(10, now - last); last = now; Interlocked.Exchange(ref temperature, meter.Read(passed, config.Ceiling)); if (now - look >= 2.9) { Look(now - look); signs.Front(Ahead(), now - look); look = now; } if (now - ports >= 60) { ports = now; Ports.Tell(Ports.Now(), Trail.Set); }
-                    Trail.Beat(DateTime.Now); Trail.Set("jogo", gameId == 0 ? "" : game); Trail.Set("energia", Plugged ? "tomada" : "bateria"); Trail.Set("leitura", !gpu.Missing && (watching || gameId != 0 || warm) ? "placa" : ""); meter.Often = watching; Board(); if (chosen != config.PowerMode) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
-                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); if ((unread += passed) > 21600 && gameId == 0) { unread = 0; Scan(); } /* a computer that stays on for days still has to be read */ Brake(Motor.OnCard(), DateTime.Now);
-                    if (watching || gameId != 0 || warm)
+                    Trail.Beat(DateTime.Now); Trail.Set("jogo", gameId == 0 ? "" : game); Trail.Set("energia", Plugged ? "tomada" : "bateria"); bool card = Motor.OnCard(); /* the AI of this computer keeps the chip awake, and rests by the temperature it is told */ Trail.Set("leitura", !gpu.Missing && (watching || gameId != 0 || warm || card) ? "placa" : ""); meter.Often = watching; Board(); if (chosen != config.PowerMode) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
+                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); if ((unread += passed) > 21600 && gameId == 0) { unread = 0; Scan(); } /* a computer that stays on for days still has to be read */ Brake(card, DateTime.Now); held_ = card;
+                    if (watching || gameId != 0 || warm || card)
                     {
                         Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); counters.Rein.Judge(s, passed); Drive(s, front, passed); if (careful) { s.Careful = true; if (s.Cap > 0) s.Held = s.Cap; }
                         if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); forecast.Add(s, passed); s.Ahead = forecast.Next; Trace(s); s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); } else { recorder.Skip(passed); forecast.Break(); } }
-                        s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); watcher.Add(s); if (Testing != null) Testing(config, s, front, passed); if (Report != null && watching) Report(s); if (Glance != null) Glance(config, s);
+                        s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); watcher.Add(s); if (Testing != null) Testing(config, s, front, passed); if (Report != null) Report(s); if (Glance != null) Glance(config, s);
                     }
-                    else { chipHeat = -1; signs.See(null, passed, DateTime.Now); gpu.Close(); if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
+                    else { chipHeat = -1; signs.See(null, passed, DateTime.Now); gpu.Close(); if (Report != null) Report(new Stats { CpuTemp = temperature }); /* the last reading does not stay there as if it were of now: a card that had cooled went on being told as hot */ if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
                     breeze.See(temperature, config.Ceiling, chipHeat, Usage.Limit, passed); if (config.FanMode == 3) Cool(false);
                     bool hot = thermostat != null && config.Thermostat && (thermostat.Limit > 0 || temperature >= config.Ceiling - 6); cool = hot ? 0 : cool + passed; warm = Stays(warm, hot, cool); // near the limit it would open and close the graphics chip again and again
                 }
                 catch (Exception e) { problem = e.Message; }
-                wake.WaitOne(Pace(watching || openedWindow, gameId != 0, warm, seen, seen ? Sensors.IdleSeconds() : 0));
+                wake.WaitOne(Pace(watching || openedWindow, gameId != 0, warm || held_, seen, seen ? Sensors.IdleSeconds() : 0));
             }
             Trail.End(DateTime.Now); End(); if (Choices != null) Choices.Restore(); if (Card != null) { Card.Dispose(); Card = null; } if (thermostat != null) thermostat.Off(); if (fansMax) firmware.SetFans(false); gpu.Close(); other.Dispose(); busy.Dispose();
         }
