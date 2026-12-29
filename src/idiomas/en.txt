@@ -7639,3 +7639,4 @@ Falta terminar na loja	To be finished in the store
  não terminou de baixar	 has not finished downloading
 em {0} dias	in {0} days
 de {0} partes ligadas	of {0} parts on
+de {0} GB	of {0} GB

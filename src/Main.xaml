@@ -265,7 +265,7 @@
             <TextBlock Text="Todos os números" Style="{StaticResource Head}"/><Border Style="{StaticResource Card}" Padding="24,6"><StackPanel x:Name="TestTable"/></Border>
           </StackPanel></StackPanel></ScrollViewer></Grid>
       <ScrollViewer x:Name="MemoryPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,40">
-        <TextBlock x:Name="MemoryTitle" Style="{StaticResource Title}" Margin="4,0,0,0"/><TextBlock x:Name="MemoryDetail" Style="{StaticResource Soft}" FontSize="14.5" LineHeight="22" Margin="4,6,0,16" MaxWidth="820" HorizontalAlignment="Left"/>
+        <TextBlock x:Name="MemoryTitle" Style="{StaticResource Title}" Margin="4,0,0,0"/><TextBlock x:Name="MemoryDetail" Style="{StaticResource Soft}" FontSize="14.5" LineHeight="22" Margin="4,6,0,16" MaxWidth="980" HorizontalAlignment="Left"/>
         <ListBox x:Name="MemoryPart" Style="{StaticResource Segments}" HorizontalAlignment="Left" Margin="0,0,0,18" AutomationProperties.Name="Parte do diagnóstico"><ListBoxItem Content="Quedas e calor" Tag="falls" IsSelected="True"/><ListBoxItem Content="Raio-x" Tag="pc"/><ListBoxItem Content="Aprendizado" Tag="learn"/></ListBox>
         <StackPanel x:Name="MemFalls">
         <Grid Margin="0,0,0,14"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="372"/></Grid.ColumnDefinitions>
