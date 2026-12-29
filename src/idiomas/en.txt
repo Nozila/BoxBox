@@ -6767,3 +6767,5 @@ Outra janela entrou no caminho, então devolvi ao lugar o que eu estava arrastan
 O desenho passa por cima de “	The drawing goes over “
 Não sei dizer o que este passo faz: 	I can't tell what this step does: 
 . Faço?	. Shall I?
+em 7 dias	in 7 days
+Ctrl	Ctrl
