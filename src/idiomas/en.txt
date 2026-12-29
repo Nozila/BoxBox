@@ -6123,3 +6123,81 @@ Você respondeu 	You answered
  minutos, acaba em uns 	 minutes, it runs out in about 
 %, e fora da tomada.	%, and not plugged in.
 Ele chama você quando algo medido aqui, ou contado por você, pede atenção. Fica quieto em jogo, tela cheia, chamada e compromisso, e aprende com o que você ignora ou recusa. Só a IA deste computador participa; nada vai para a internet.	It calls you when something measured here, or told by you, needs attention. It stays quiet during a game, a full screen, a call or an appointment, and learns from what you ignore or refuse. Only the AI of this computer takes part; nothing goes to the internet.
+O celular encerrou a conversa.	The phone ended the conversation.
+O celular respondeu algo que não entendi.	The phone answered something I did not understand.
+Falta escolher o celular. Pareie ele com este computador pelo Bluetooth e ligue SMS em Ajustes, Conexões.	No phone chosen yet. Pair it with this computer over Bluetooth and turn on SMS in Settings, Connections.
+ não me deixou ler as mensagens. No celular, nos detalhes deste computador em Bluetooth, permita o acesso às mensagens.	 did not let me read the messages. On the phone, in the Bluetooth details of this computer, allow access to messages.
+Não achei as mensagens nesse celular.	I could not find the messages on that phone.
+Não consegui falar com 	I could not reach 
+. Veja se o Bluetooth dos dois está ligado, se ele está por perto e se o acesso às mensagens está permitido. O Vincular ao Celular, aberto, pode estar usando a mesma ligação.	. Check that Bluetooth is on for both, that it is nearby and that access to messages is allowed. Phone Link, when open, may be using the same connection.
+A ligação com 	The connection with 
+ caiu no meio.	 dropped halfway.
+Escolha o celular de novo, em Ajustes, Conexões.	Choose the phone again, in Settings, Connections.
+O celular atendeu, mas não mostrou as mensagens.	The phone answered but did not show the messages.
+Tudo certo: o celular atendeu e mostrou as mensagens.	All good: the phone answered and showed the messages.
+SMS só sai com você aqui para confirmar.	A text only goes out with you here to confirm.
+Para mandar SMS eu uso o seu celular, pelo Bluetooth. Pareie ele com este computador e ligue SMS em Ajustes, Conexões.	To send texts I use your phone, over Bluetooth. Pair it with this computer and turn on SMS in Settings, Connections.
+O que eu escrevo para 	What should I write to 
+? Diga tudo junto: manda um SMS para 	? Say it all together: send a text to 
+: chego em dez minutos.	: I'll be there in ten minutes.
+Isso é comprido demais para um SMS. Use até 1.000 letras.	That is too long for a text. Use up to 1,000 letters.
+Procurando 	Looking for 
+ nas mensagens do celular…	 in the phone's messages…
+ nas mensagens recentes do celular. Diga o número com DDD.	 in the phone's recent messages. Say the number with the area code.
+Achei mais de um número. Repita o pedido com o número certo:	I found more than one number. Ask again with the right number:
+Para ler SMS eu uso o seu celular, pelo Bluetooth. Pareie ele com este computador e ligue SMS em Ajustes, Conexões.	To read texts I use your phone, over Bluetooth. Pair it with this computer and turn on SMS in Settings, Connections.
+Olhando as mensagens do celular…	Looking at the phone's messages…
+Nenhum SMS no celular.	No texts on the phone.
+Nenhum SMS recente de 	No recent texts from 
+Os últimos SMS:	The latest texts:
+, não lido	, unread
+sem texto	no text
+Este SMS sai do seu celular, 	This text goes out from your phone, 
+, e a operadora pode cobrar:\n• Para: 	, and the carrier may charge for it:\n• To: 
+\n• Texto: “	\n• Text: “
+”\nPara mandar, diga “pode fazer”.	”\nTo send it, say “go ahead”.
+Esse pedido veio incompleto. Peça de novo.	That request came incomplete. Ask again.
+Mandando…	Sending…
+O celular aceitou a mensagem para 	The phone accepted the message to 
+, mas não disse se já saiu. Confira nele.	, but did not say whether it has gone out. Check on it.
+O celular recusou o envio, e nada foi mandado. Nem todo modelo deixa mandar por aqui.	The phone refused, and nothing was sent. Not every model allows sending from here.
+SMS enviado para 	Text sent to 
+ Não sei se o SMS saiu: confira no celular antes de mandar de novo.	 I do not know whether the text went out: check on the phone before sending it again.
+Pronto. Este é o seu Box Box, na sua conversa Recado para mim. O que você escrever aqui chega a mim: peça um lembrete, pergunte como está a placa de vídeo ou o que tem para hoje. Não leio nenhuma outra conversa. O Signal não toca para estas mensagens; para avisos, prefira o painel, o Telegram ou o ntfy.	Done. This is your Box Box, in your Note to Self. What you write here reaches me: ask for a reminder, ask how the graphics card is doing or what is on for today. I read no other conversation. Signal does not ring for these messages; for alerts, prefer the panel, Telegram or ntfy.
+Sem conexão com o Signal. Continuo tentando.	No connection with Signal. I keep trying.
+O número vai com o país e o DDD, como +55 11 91234-5678.	The number goes with the country and area codes, like +55 11 91234-5678.
+Cole o caminho inteiro do signal-cli.bat, que fica na pasta bin.	Paste the whole path of signal-cli.bat, which is in the bin folder.
+Não achei o signal-cli nesse lugar.	I did not find signal-cli in that place.
+O Windows não deixou abrir o signal-cli: 	Windows did not allow opening signal-cli: 
+O signal-cli não abriu. Ele precisa do Java 25 ou mais novo instalado.	signal-cli did not open. It needs Java 25 or newer installed.
+Abrindo o signal-cli…	Opening signal-cli…
+O Signal não concluiu a ligação. Peça outro código.	Signal did not finish the link. Ask for another code.
+O signal-cli respondeu: 	signal-cli answered: 
+Pedindo o código ao Signal…	Asking Signal for the code…
+O Signal não mandou o código. Tento de novo.	Signal did not send the code. I will try again.
+O celular que leu o código é de outro número. Confira o número e ligue de novo.	The phone that read the code has another number. Check the number and link again.
+Ligado. Abrindo a conversa…	Linked. Opening the conversation…
+A ligação com o Signal caiu. Continuo tentando.	The connection with Signal dropped. I keep trying.
+O signal-cli fechou antes de ligar. Veja se o Java 25 está instalado e se o signal-cli é recente: versões com mais de dois meses podem parar.	signal-cli closed before linking. Check that Java 25 is installed and that signal-cli is recent: versions older than two months may stop working.
+O Signal desconectou o Box Box. Você pode ligar de novo.	Signal disconnected Box Box. You can link it again.
+Pelo Signal eu só leio texto. Mande o arquivo pelo painel ou por outro canal.	On Signal I only read text. Send the file through the panel or another channel.
+O Signal não aceitou a mensagem.	Signal did not accept the message.
+Na sua conversa Recado para mim, por um programa livre que você instala. Não oficial.	In your Note to Self, through a free program you install. Not official.
+Abrir o signal-cli	Open signal-cli
+O Signal não tem entrada para outros programas. Baixe o signal-cli, que pede o Java 25, e abra o zip em uma pasta sua. Ele guarda a chave da ligação na pasta dele, sem cifra: quem tiver acesso a este computador pode ler.	Signal has no way in for other programs. Download signal-cli, which needs Java 25, and open the zip in a folder of yours. It keeps the key of the link in its own folder, not encrypted: whoever has access to this computer can read it.
+Onde está o signal-cli.bat, na pasta bin.	Where signal-cli.bat is, in the bin folder.
+O número da sua conta do Signal.	The number of your Signal account.
+Ligado. Escreva em Recado para mim.	On. Write in Note to Self.
+No celular, abra o Signal, toque na sua foto e entre em Dispositivos vinculados.	On the phone, open Signal, tap your picture and go to Linked devices.
+Toque em Vincular novo dispositivo e aponte a câmera para o código.	Tap Link new device and point the camera at the code.
+Pronto. Eu escrevo em Recado para mim, e só leio essa conversa.	Done. I write in Note to Self, and that is the only conversation I read.
+Pelo 	Through 
+. Diga: manda um SMS para… Eu sempre mostro para quem e o texto antes.	. Say: send a text to… I always show who it goes to and the text first.
+Lê e manda pelo seu celular, por Bluetooth. Sem app, sem conta e sem internet.	Reads and sends through your phone, over Bluetooth. No app, no account and no internet.
+Celular da Ana	Ana's phone
+Nenhum celular pareado. Em Bluetooth, no Windows, adicione o seu celular.	No phone paired. In Bluetooth, in Windows, add your phone.
+O celular precisa estar pareado em Bluetooth, no Windows.	The phone has to be paired in Bluetooth, in Windows.
+Abrir o Bluetooth	Open Bluetooth
+No celular, nos detalhes deste computador em Bluetooth, permita o acesso às mensagens.	On the phone, in the Bluetooth details of this computer, allow access to messages.
+Escolha qual é o seu.	Choose which one is yours.
+|Mandei. Veja no Signal.	|Sent. See it on Signal.

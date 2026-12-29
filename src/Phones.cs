@@ -17,15 +17,15 @@ namespace BoxBox
         public bool Paired { get { return !string.IsNullOrEmpty(To); } } public string Name { get { return Id == "whatsapp" ? "WhatsApp" : Id == "telegram" ? "Telegram" : Id == "discord" ? "Discord" : Id == "ntfy" ? "ntfy" : Way.Get(Id) == null ? Id : Way.Get(Id).Title; } }
         /// The address that opens the conversation on the phone, with the code already inside where the service allows it.
         public string Link { get { return Id == "telegram" ? "https://t.me/" + Bot + (Paired || Code == null ? "" : "?start=" + Code) : Id == "discord" ? "https://discord.com/oauth2/authorize?client_id=" + BotId + "&scope=bot&permissions=0" : Id == "ntfy" ? "https://ntfy.sh/" + To : null; } }
-        internal string Mark { get { return Id == "whatsapp" ? On + "/" + Token + "/" + Extra : On + "/" + Token + "/" + To + "/" + User + "/" + Code + "/" + Home + "/" + Extra; } }
+        internal string Mark { get { return Id == "whatsapp" || Id == "signal" ? On + "/" + Token + "/" + Extra : On + "/" + Token + "/" + To + "/" + User + "/" + Code + "/" + Home + "/" + Extra; } }
         public bool Waits(DateTime now) { return !Paired && Code != null && (now - Store.Time(CodeTime)).TotalMinutes < 15; }
         /// A code that nobody guesses, for the first message to prove that it comes from who is in front of this computer.
         internal static string Secret(int n) { const string a = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"; char[] c = new char[n]; byte[] b = new byte[1]; using (RandomNumberGenerator r = RandomNumberGenerator.Create()) for (int i = 0; i < n; ) { r.GetBytes(b); if (b[0] < 256 / a.Length * a.Length) c[i++] = a[b[0] % a.Length]; } return new string(c); }
-        public void Fresh(DateTime now) { Code = Secret(10); CodeTime = Store.Stamp(now); To = User = Who = null; if (Id == "whatsapp") { Show = Step = null; Extra = Secret(8); } }
+        public void Fresh(DateTime now) { Code = Secret(10); CodeTime = Store.Stamp(now); To = User = Who = null; if (Id == "whatsapp") { Show = Step = null; Extra = Secret(8); } if (Id == "signal") { Show = Step = null; Token = Secret(8); } }
     }
     public sealed class Phones
     {
-        public List<Phone> All { get; set; } public string Push { get; set; } public bool Act { get; set; } public bool Hear { get; set; } public Door Door { get; set; } // Push: away, always, never; Act: may use the screen when asked from the phone; Hear: voice messages may go to Google to become text
+        public List<Phone> All { get; set; } public string Push { get; set; } public bool Act { get; set; } public bool Hear { get; set; } public string Cell { get; set; } public string CellName { get; set; } /* the phone whose text messages may be read and sent, by Bluetooth */ public Door Door { get; set; } // Push: away, always, never; Act: may use the screen when asked from the phone; Hear: voice messages may go to Google to become text
         public Phones() { All = new List<Phone>(); Push = "away"; Door = new Door(); } internal static readonly Vault<Phones> Box = new Vault<Phones>("canais.dat", "BoxBox.Canais");
         public Phone Get(string id) { return All.Find(delegate(Phone p) { return p.Id == id; }); }
         internal static bool Set(string id, Action<Phone> change) { return Box.Edit(delegate(Phones x) { Phone p = x.Get(id); if (p != null) change(p); }); }
@@ -47,7 +47,7 @@ namespace BoxBox
     {
         protected readonly Phone P; protected readonly Mail M; protected readonly ManualResetEvent Off = new ManualResetEvent(false); internal readonly string Mark; volatile HttpWebRequest live; readonly Queue<Slip> box = new Queue<Slip>(); bool going;
         protected Courier(Phone p, Mail m) { P = p; M = m; Mark = p.Mark; } internal Phone Phone { get { return P; } } protected bool Over { get { return Off.WaitOne(0); } }
-        internal static Courier For(Phone p, Mail m) { return p.Id == "whatsapp" ? new Whats_(p, m) : p.Id == "telegram" ? (Courier)new Telegram_(p, m) : p.Id == "discord" ? (Courier)new Discord_(p, m) : p.Id == "slack" ? new Slack_(p, m) : p.Id == "teams" ? new Teams_(p, m) : p.Id == "matrix" ? new Matrix_(p, m) : p.Id == "mattermost" ? new Mattermost_(p, m) : p.Id == "zulip" ? new Zulip_(p, m) : p.Id == "mail" ? new Mail_(p, m) : (Courier)new Ntfy_(p, m); }
+        internal static Courier For(Phone p, Mail m) { return p.Id == "whatsapp" ? new Whats_(p, m) : p.Id == "signal" ? new Signal_(p, m) : p.Id == "telegram" ? (Courier)new Telegram_(p, m) : p.Id == "discord" ? (Courier)new Discord_(p, m) : p.Id == "slack" ? new Slack_(p, m) : p.Id == "teams" ? new Teams_(p, m) : p.Id == "matrix" ? new Matrix_(p, m) : p.Id == "mattermost" ? new Mattermost_(p, m) : p.Id == "zulip" ? new Zulip_(p, m) : p.Id == "mail" ? new Mail_(p, m) : (Courier)new Ntfy_(p, m); }
         /// Listens until it is told to stop.
         protected abstract void Run(); protected abstract void Post(Slip s); public virtual void Typing() { } internal virtual string Welcome(string who) { return Lang.T("Pronto, ") + who + Lang.T(". Este é o seu Box Box. Escreva como se falasse comigo no computador: peça um lembrete, pergunte como está a placa de vídeo ou o que tem para hoje. Só respondo a você."); } protected virtual bool Listens { get { return true; } }
         public void Start()
