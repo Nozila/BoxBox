@@ -126,6 +126,7 @@ impl Line {
             "ver" => "Olhando a imagem da janela".to_owned(),
             "escrever" if n.is_empty() => "Escrevendo".to_owned(),
             "escrever" => format!("Escrevendo em {n}"),
+            "tracar" => "Segurando o clique".to_owned(),
             "tecla" => format!("Apertando {}", self.target),
             "rolar" => "Rolando a tela".to_owned(),
             "esperar" => format!("Esperando {n}"),

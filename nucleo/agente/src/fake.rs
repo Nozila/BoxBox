@@ -1,7 +1,7 @@
 //! A screen that does not exist, with the rules of a real one: a place of an old look is refused, what is off does not answer,
 //! a password cannot be read, and a key that nobody let go stays down. It is told beforehand what each action changes.
-use crate::hands::{Click, Look, Lost, Place, Screen, Shot};
-use boxbox_guarda::guard::{Sight, Spot};
+use crate::hands::{Click, Look, Lost, Pieces, Place, Screen, Shot};
+use boxbox_guarda::guard::{Area, Sight, Spot};
 
 /// What happens when something is done.
 #[derive(Debug, Clone)]
@@ -127,6 +127,19 @@ impl Screen for Fake {
         let png = self.picture.clone().ok_or(Lost::Unable)?;
         let area = Some(self.windows[self.now].place).filter(|p| p.w > 0);
         if turn == self.turn { Ok(Shot { png, area }) } else { Err(Lost::Changed) }
+    }
+
+    /// Each piece is only its number, from 1.
+    fn close(&mut self, turn: u64, tiles: &[Area]) -> Result<Pieces, Lost> {
+        let area = self.shot(turn)?.area;
+        Ok(Pieces { pngs: (1..).take(tiles.len()).map(|n| Some(vec![n])).collect(), area })
+    }
+
+    fn stroke(&mut self, turn: u64, line: &[(i32, i32)]) -> Result<(), Lost> {
+        self.fresh(turn)?;
+        let ((x, y), (a, b)) = line.first().zip(line.last()).ok_or(Lost::Unable)?;
+        self.did(format!("tracar {x} {y} {a} {b}"));
+        Ok(())
     }
 
     fn point(&mut self, turn: u64, (x, y): (i32, i32), how: Click) -> Result<(), Lost> {

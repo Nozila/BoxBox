@@ -1,5 +1,8 @@
 //! A picture of a window for an AI that sees: made smaller, written as PNG and as text for the question. Nothing of it goes to
 //! the disk.
+use boxbox_agente::near::part;
+use boxbox_guarda::guard::Area;
+
 mod pack;
 mod png;
 
@@ -58,6 +61,30 @@ impl Picture {
         }
         let size = |was: usize| (was * most / long).min(was * 5 / 2).max(was);
         let (wide, high) = (size(p.wide), size(p.high));
+        p.larger(wide, high)
+    }
+
+    /// One piece of it, in thousandths, as large as [`SIDE`] but not more than twice what it is. None when it is too small to show
+    /// anything. `Hands.Close`.
+    pub fn closer(&self, tile: Area) -> Option<Picture> {
+        let p = part(tile, i32::try_from(self.wide).ok()?, i32::try_from(self.high).ok()?);
+        if p.w < 20 || p.h < 20 {
+            return None;
+        }
+        let (x, y, wide, high) = (p.x as usize, p.y as usize, p.w as usize, p.h as usize);
+        let line = |row: usize| &self.rgb[(row * self.wide + x) * 3..(row * self.wide + x + wide) * 3];
+        let piece = Picture { wide, high, rgb: (y..y + high).flat_map(line).copied().collect() };
+        let long = wide.max(high);
+        if long >= SIDE {
+            return Some(piece.shrunk(SIDE));
+        }
+        let size = |was: usize| (was * SIDE / long).min(was * 2);
+        Some(piece.larger(size(wide), size(high)))
+    }
+
+    /// Stretched to this size, that is not smaller than its own.
+    fn larger(self, wide: usize, high: usize) -> Picture {
+        let p = self;
         // The two points around this one, and how far it is from the first, in 256 parts.
         let part = |i: usize, was: usize, is: usize| {
             let at = ((2 * i + 1) * was * 128 / is).saturating_sub(128).min((was - 1) * 256);
@@ -156,6 +183,20 @@ mod tests {
         assert_eq!(p.shrunk(2), Picture { wide: 2, high: 1, rgb: vec![50, 25, 0, 9, 9, 9] });
         let thin = Picture { wide: 3, high: 5000, rgb: vec![1; 45_000] }.shrunk(1000);
         assert_eq!((thin.wide, thin.high, thin.rgb.len()), (1, 1000, 3000));
+    }
+
+    #[test]
+    fn a_piece_is_seen_from_near() {
+        let tile = |x, y| Area { x, y, w: 560, h: 560 };
+        // Only the corner at the bottom right is white.
+        let (wide, high) = (200, 100);
+        let rgb = (0..high).flat_map(|y| (0..wide).flat_map(move |x| [if x >= 150 && y >= 75 { 255 } else { 0 }; 3])).collect();
+        let p = Picture { wide, high, rgb };
+        let (first, last) = (p.closer(tile(0, 0)).expect("a piece"), p.closer(tile(440, 440)).expect("a piece"));
+        assert_eq!((first.wide, first.high, last.wide, last.high, last.rgb.len()), (224, 112, 224, 112, 224 * 112 * 3));
+        assert!(first.rgb.iter().all(|c| *c == 0) && last.rgb[0] == 0 && last.rgb.last() == Some(&255));
+        let size = |wide: usize, high: usize| Picture { wide, high, rgb: vec![7; wide * high * 3] }.closer(tile(0, 440)).map(|p| (p.wide, p.high));
+        assert_eq!((size(1600, 1000), size(3000, 1000), size(300, 30)), (Some((1280, 800)), Some((1280, 426)), None));
     }
 
     #[test]

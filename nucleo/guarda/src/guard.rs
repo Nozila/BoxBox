@@ -418,10 +418,24 @@ fn pays(name: &str) -> bool {
     hit(&MONEY, name) && !hit(&PEEKS, name.trim())
 }
 
-/// What is under a point: the smallest thing around it, or the nearest letters.
+/// The words of a button are often a text of their own, listed over it, and a click on them presses the button: the smallest thing
+/// that can be pressed under the middle of a text. None for anything else. `Guard.Under`.
+fn pressed<'a>(at: &Spot, w: &'a Sight) -> Option<&'a Spot> {
+    let p = at.place;
+    if at.kind != "texto" || p.w <= 0 || p.h <= 0 {
+        return None;
+    }
+    let (x, y) = (i64::from(p.x) + i64::from(p.w / 2), i64::from(p.y) + i64::from(p.h / 2));
+    let can = |s: &&Spot| matches!(s.kind.as_str(), "botão" | "link" | "menu" | "item" | "opção" | "caixa") && s.place.w > 0 && s.place.h > 0;
+    let around = w.spots.iter().chain(&w.rest).filter(can).filter(|s| s.place.holds(x, y, 0));
+    around.min_by_key(|s| i64::from(s.place.w) * i64::from(s.place.h))
+}
+
+/// What is under a point: the smallest thing around it, or the nearest letters. The words of a button are the button.
 fn under(w: &Sight, x: i64, y: i64) -> Option<&Spot> {
-    let around = w.spots.iter().filter(|s| s.place.holds(x, y, if s.kind == "escrito" { 14 } else { 0 }));
-    around.min_by_key(|s| i64::from(s.place.w.max(1)) * i64::from(s.place.h.max(1)))
+    let around = w.spots.iter().chain(&w.rest).filter(|s| s.place.holds(x, y, if s.kind == "escrito" { 14 } else { 0 }));
+    let there = around.min_by_key(|s| i64::from(s.place.w.max(1)) * i64::from(s.place.h.max(1)))?;
+    pressed(there, w).or(Some(there))
 }
 
 /// What is under the two ends of a stroke: a short one is a click, and a long one drops there what it took.
@@ -636,33 +650,36 @@ fn passes(q: &Question) -> Answer {
 fn click(q: &Question) -> Answer {
     let (s, point) = (q.step, q.step.verb == "ponto");
     let text = s.text.as_deref();
-    let label = q.at.map_or("", |a| a.name.as_str());
+    let button = q.at.zip(q.window).and_then(|(a, w)| pressed(a, w));
+    // With the words of a button, what counts is the button, and what they say counts too.
+    let (words, at) = (q.at.filter(|_| button.is_some()).map_or("", |a| a.name.as_str()), button.or(q.at));
+    let label = at.map_or("", |a| a.name.as_str());
     let said = if point { text.unwrap_or("") } else { s.target.as_str() };
-    let (name, own_name) = (plain(&format!("{label} {said}")), plain(label));
+    let (name, own_name) = (plain(&format!("{label} {words} {said}")), plain(label));
     // What the person reads in the question: the name on the screen or, without one, what the AI says it is.
     let or_said = |hide: bool| if hide || label.is_empty() { text.unwrap_or(&s.target) } else { label };
     // A long name is the title of something, but a button is always a button.
     let acts = |a: &Spot| a.kind != "campo" && a.kind != "texto" && (units(&a.name) < 90 || a.kind == "botão");
-    let act = q.at.is_none_or(acts);
-    let peeks = q.at.is_some() && !point && hit(&PEEKS, own_name.trim());
+    let act = at.is_none_or(acts);
+    let peeks = at.is_some() && !point && hit(&PEEKS, own_name.trim());
     if act && hit(&MONEY, &name) && !peeks {
         return spend(&name, or_said(false), q);
     }
-    if q.at.is_some_and(|a| a.kind == "aba") {
+    if at.is_some_and(|a| a.kind == "aba") {
         return go();
     }
     if act && hit(&RISKY, &name) {
         let hide = point && !hit(&RISKY, &own_name);
         return ask(format!("Clicar em “{}”?", short(or_said(hide), 60)));
     }
-    if point && q.at.is_none() && text.unwrap_or("").is_empty() {
+    if point && at.is_none() && text.unwrap_or("").is_empty() {
         return ask("Não sei o que há nesse ponto da tela. Clico?");
     }
     if (s.verb == "duplo" || visible(&s.target).starts_with("duplo")) && hit(&SMALL_SCRIPT, &name) {
-        let what = q.at.map_or(s.target.as_str(), |a| a.name.as_str());
+        let what = at.map_or(s.target.as_str(), |a| a.name.as_str());
         return ask(format!("Isso abriria um programa baixado: {}. Abro?", short(what, 60)));
     }
-    match q.at {
+    match at {
         Some(a) if a.name.is_empty() && a.kind == "imagem" && !point => ask("Essa imagem não diz o que é. Clico?"),
         Some(a) if a.name.is_empty() && a.kind == "botão" && !point => {
             ask("Esse botão não diz para que serve. Clico?")
@@ -776,6 +793,14 @@ mod tests {
         assert_eq!(go(&w, "500 500 20 20"), Verdict::Ask);
         assert_eq!(go(&w, "220 20 500 500"), Verdict::No);
         assert_eq!(go(&w, "500 500 20 20 600 700"), Verdict::Go);
+        // The words over the button do not hide it, nor does not having fitted in the list.
+        w.spots.push(Spot { place: Area { x: 10, y: 10, w: 20, h: 20 }, ..spot("texto", "Excluir", 0) });
+        assert_eq!(go(&w, "20 20 21 21"), Verdict::Ask);
+        let far = Spot { place: Area { x: 800, y: 800, w: 50, h: 50 }, ..spot("botão", "Excluir", 0) };
+        w.rest.push(far);
+        assert_eq!(go(&w, "500 500 820 820"), Verdict::Ask);
+        w.rest.clear();
+        w.spots.pop();
         w.frame = Some(Area { x: 0, y: 0, w: 100, h: 100 });
         assert_eq!(go(&w, "200 200 210 210"), Verdict::Ask);
         assert_eq!(go(&w, "900 900 910 910"), Verdict::Go);

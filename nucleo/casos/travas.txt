@@ -63,3 +63,16 @@ Go	ate	x		item	Foto 5				faz isso
 Go	somar	x		item	Foto 5				faz isso
 No	clicar	x		botão	Pagar xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx				faz isso
 Go	clicar	x		link	Como pagar menos imposto e xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx				faz isso
+# Com mais uma coluna, o que se usa está em 130 110 60 20 e ela diz o que mais há na janela: tipo:nome x y largura altura; ...
+Ask	clicar	Excluir		texto	Excluir	fotos.exe	Fotos		arruma as fotos	botão:Excluir 100 100 120 40
+Ask	ponto	10 10	Excluir	texto	Excluir	fotos.exe	Fotos		arruma as fotos	botão:Excluir 100 100 120 40
+Ask	duplo	Excluir		texto	Excluir	fotos.exe	Fotos		arruma as fotos	botão:Excluir 100 100 120 40
+Ask	direito	Excluir		texto	Excluir	fotos.exe	Fotos		arruma as fotos	botão:Excluir 100 100 120 40
+Ask	clicar	Sim		texto	Sim	fotos.exe	Fotos		arruma as fotos	botão:Excluir 100 100 120 40
+Ask	clicar	Excluir		texto	Excluir	fotos.exe	Fotos		arruma as fotos	item:Foto da Bia 100 100 120 40
+Ask	clicar	Sim		texto	Sim	fotos.exe	Fotos		arruma as fotos	item:Foto da Bia 0 0 600 400;botão:Excluir 100 100 120 40
+Ask	clicar	Detalhes		texto	Detalhes	fotos.exe	Fotos		arruma as fotos	botão: 100 100 120 40
+Go	clicar	Excluir		texto	Excluir	fotos.exe	Fotos		arruma as fotos	aba:Excluir 100 100 120 40
+Go	clicar	x		texto	Excluir fotos antigas libera espaço	fotos.exe	Fotos		arruma as fotos	botão:Excluir 100 300 120 40
+Go	clicar	Abrir		texto	Abrir	fotos.exe	Fotos		arruma as fotos	botão:Abrir 100 100 120 40
+No	clicar	x		texto	Finalizar compra	loja.exe	Pedido		arruma as fotos	botão:Finalizar compra 100 100 160 40

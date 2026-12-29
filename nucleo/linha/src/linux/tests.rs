@@ -1,4 +1,5 @@
 //! A desktop that does not exist, that answers like AT-SPI does.
+use crate::screen::HIDDEN;
 use super::x11::tests::{screen, see, Paint, Pane, ROOT as ROOT_WINDOW};
 use super::*;
 use boxbox_agente::hands::Click;
@@ -324,6 +325,9 @@ fn pictures_only_the_window_that_was_seen() {
     h.wide(1920);
     h.look("").expect("a window");
     assert!(h.shot("").is_ok_and(|s| s.png[16..24] == [0, 0, 5, 220, 0, 0, 4, 76]));
+    // From near, a piece is twice as large as on the screen, whatever the size of the others.
+    let near = h.close("", &boxbox_agente::near::TILES).expect("the pieces");
+    assert!(near.area == area && near.pngs.len() == 4 && near.pngs.iter().flatten().all(|p| p[16..24] == [0, 0, 2, 160, 0, 0, 1, 238]));
     assert!(go(paint("Outra", "")).is_err() && go(paint("Lista", "keepassxc\0")).is_err());
     let over = Pane { id: 20, ..pane("Aviso", "") };
     assert!(matches!(go(Paint { panes: vec![pane("Lista", ""), over], ..paint("", "") }), Err(Lost::Broken(why)) if why.contains("por cima")));
@@ -367,6 +371,37 @@ fn clicks_on_a_point_of_the_window_and_of_no_other() {
     h.whole.1.x += 1;
     assert_eq!(h.point((300, 20), Click::Once), Err(Lost::Changed));
     assert!(see(&seen).did.is_empty());
+}
+
+/// A line of the picture: the button goes down at the beginning and up at the end, and both have to be of the window.
+#[test]
+fn holds_the_button_along_a_line() {
+    let desk = Desk::new("Lista", true);
+    let paint = || Paint { panes: vec![pane("Lista", "")], active: 12, mouse: (500, 400), ..Paint::default() };
+    let line: Vec<(i32, i32)> = (0..30).map(|i| (300 + 5 * i, 20)).collect();
+    let (mut h, seen) = painted(&desk, paint());
+    h.look("").expect("a window");
+    assert_eq!(h.stroke(&line), Ok(()));
+    assert_eq!((see(&seen).did.clone(), see(&seen).mouse), (vec!["botão 3 desce em 300,20".to_owned(), "botão 3 sobe em 445,20".to_owned()], (500, 400)));
+
+    // Another window came over it: what was taken goes back.
+    let (mut h, seen) = painted(&desk, Paint { covers_in: Some(6), ..paint() });
+    h.look("").expect("a window");
+    assert!(matches!(h.stroke(&line), Err(Lost::Broken(why)) if why.contains("devolvi")));
+    assert_eq!(see(&seen).did.last().map(String::as_str), Some("botão 3 sobe em 300,20"));
+
+    let refused = |paint: Paint, line: &[(i32, i32)]| {
+        let (mut h, seen) = painted(&desk, paint);
+        h.look("").expect("a window");
+        let r = h.stroke(line);
+        assert!(r.is_err() && see(&seen).did.is_empty(), "{r:?}");
+        format!("{r:?}")
+    };
+    assert!(refused(Paint { down: true, ..paint() }, &line).contains("apertado"));
+    let over = Pane { id: 20, ..pane("Aviso", "") };
+    assert!(refused(Paint { panes: vec![pane("Lista", ""), over], ..paint() }, &line).contains("outra janela na frente"));
+    assert!(refused(paint(), &[(300, 20), (20, 155)]).contains("Senha"));
+    assert!(refused(paint(), &[(300, 20), (620, 20)]).contains("Changed") && refused(paint(), &[]).contains("Changed"));
 }
 
 /// Between the look and the hand the program changed: what is there now is not what the yes was for.
@@ -577,6 +612,27 @@ mod wayland {
         assert!(did(&paper).is_empty());
     }
 
+    #[test]
+    fn holds_the_button_along_a_line_of_the_window_that_was_chosen() {
+        let desk = Desk::new("Lista", true);
+        let (mut h, paper) = there(&desk, Paper::default());
+        let line = [(300, 20), (309, 20), (318, 20)];
+        h.look("").expect("a window");
+        assert_eq!(h.stroke(&line), Err(Lost::Changed));
+        see(&paper).did.clear();
+        h.look("").expect("a window");
+        assert_eq!(h.stroke(&line), Ok(()));
+        let all = did(&paper);
+        assert_eq!(all[..2], ["NotifyPointerMotionAbsolute 58 300 20", "NotifyPointerButton 272 1"]);
+        assert_eq!(all[all.len() - 2..], ["NotifyPointerMotionAbsolute 58 318 20", "NotifyPointerButton 272 0"]);
+        assert_eq!(all.iter().filter(|d| d.contains("Button")).count(), 2);
+        // Another one was chosen, by its size.
+        let (mut h, paper) = there(&desk, Paper { shares: (2, 500, 440), ..Paper::default() });
+        h.look("").expect("a window");
+        broken(h.stroke(&line), "tamanho");
+        assert!(!did(&paper).iter().any(|d| d.starts_with("Notify")));
+    }
+
     fn photo(wide: usize, high: usize) -> (std::path::PathBuf, Vec<u8>) {
         (place("foto"), Picture { wide, high, rgb: vec![9; wide * high * 3] }.png())
     }
@@ -599,6 +655,11 @@ mod wayland {
         let (r, asked) = go(Paper { picture: picture.clone(), ..Paper::default() });
         assert!(r.is_ok_and(|s| s == Shot { png: picture.1.clone(), area: Some(Area { x: 0, y: 0, w: 600, h: 440 }) }));
         assert_eq!(asked, ["Screenshot target=8 interactive=false"]);
+        // Four pieces from near are one picture, that is asked for once.
+        let (mut h, paper) = there(&desk, Paper { picture: photo(600, 440), ..Paper::default() });
+        h.look("").expect("a window");
+        assert!(h.close("", &boxbox_agente::near::TILES).is_ok_and(|p| p.pngs.iter().flatten().count() == 4 && p.area.is_some()));
+        assert_eq!(did(&paper), ["Screenshot target=8 interactive=false"]);
         // The whole screen came instead, or the portal only knows how to take that.
         broken(go(Paper { picture: photo(1920, 1080), ..Paper::default() }).0, "joguei fora");
         let (r, asked) = go(Paper { targets: 7, ..Paper::default() });

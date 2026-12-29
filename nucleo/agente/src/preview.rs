@@ -102,6 +102,8 @@ pub fn exact(s: &Line, name: &str) -> String {
         "direito" => format!("Clicar com o botão direito em {at}"),
         "escrever" => format!("Escrever “{text}” em {at}"),
         "tecla" => format!("Apertar {}", s.target),
+        "tracar" if text.is_empty() => "Segurar o clique e arrastar".to_owned(),
+        "tracar" => format!("Segurar o clique e arrastar: {text}"),
         _ => s.to_string(),
     }
 }

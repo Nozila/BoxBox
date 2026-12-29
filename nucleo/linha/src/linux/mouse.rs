@@ -3,9 +3,9 @@
 use super::x11::X;
 use super::{first, on, place, Id, Linux, Seen, ACTIVE, PASSWORD, SHOWING};
 use crate::picture::Picture;
-use crate::screen::{cannot, private, secret, SECRET};
+use crate::screen::{cannot, private, secret, HIDDEN, SECRET};
 use boxbox_agente::agent::Stop;
-use boxbox_agente::carry::{go, End, Mouse, Point};
+use boxbox_agente::carry::{along, go, End, Mouse, Point};
 use boxbox_agente::hands::{Click, Lost};
 use boxbox_agente::json::Json;
 use boxbox_guarda::guard::Area;
@@ -50,6 +50,29 @@ impl Mouse for Hand<'_> {
     }
 }
 
+/// The button goes down at the first point, `how` takes it to the end, and the mouse goes back to where the person had it.
+fn hold(mut hand: Hand, was: Point, how: &mut dyn FnMut(&mut Hand) -> End) -> Result<(), Lost> {
+    let begun = hand.x.walk(hand.from).and_then(|()| {
+        sleep(Duration::from_millis(30));
+        hand.x.button(true)
+    });
+    let end = match begun {
+        Ok(()) => how(&mut hand),
+        Err(_) => {
+            hand.drop();
+            End::Broken
+        }
+    };
+    sleep(Duration::from_millis(60));
+    let _ = hand.x.walk(was);
+    match end {
+        // Who asked to stop is told so by the loop.
+        End::Dropped | End::Halted => Ok(()),
+        End::Covered => Err(cannot("outra janela entrou no caminho, então devolvi ao lugar o que eu estava arrastando")),
+        End::Broken => Err(cannot("a tela parou de obedecer no meio, e soltei o que eu estava arrastando")),
+    }
+}
+
 /// Clicks where the mouse is. Whatever happens, the button goes up. `press` moves it down (true) and up.
 pub(super) fn tap(how: Click, press: &mut dyn FnMut(bool) -> Result<(), String>) -> Result<(), String> {
     for i in 0..if how == Click::Twice { 2 } else { 1 } {
@@ -90,25 +113,8 @@ impl Linux {
         if !self.keys {
             return self.touch_there(&window, at, how);
         }
-        self.x()?;
-        let bus = self.bus().map_err(Lost::Broken)?;
-        if !self.raise(&window)? {
-            return Err(cannot("não consegui trazer a janela para a frente, então não cliquei"));
-        }
-        let one = self.twin(&window)?;
-        let said = place(&*bus, &window);
+        let (_, was) = self.ready(&window, &[at], "não cliquei")?;
         let x = self.x()?;
-        if !said.map_or(Ok(false), |said| x.fits(one, said)).map_err(cannot)? {
-            return Err(cannot("os lugares que este programa diz não batem com os da tela (ela pode estar ampliada). Não cliquei"));
-        }
-        let top = x.top(one).map_err(cannot)?;
-        if !x.on_top(top, at).map_err(cannot)? {
-            return Err(cannot("tem outra janela na frente desse ponto, então não cliquei"));
-        }
-        let (was, down) = x.mouse().map_err(cannot)?;
-        if down {
-            return Err(cannot("você está com um botão do mouse apertado, então não cliquei"));
-        }
         let did = x.walk(at).and_then(|()| {
             sleep(Duration::from_millis(30));
             tap(how, &mut |down| if how == Click::Right { x.menu(down) } else { x.button(down) })
@@ -116,6 +122,49 @@ impl Linux {
         sleep(Duration::from_millis(60));
         let _ = x.walk(was);
         did.map_err(cannot)
+    }
+
+    /// Goes through these points with the button down, for what is chosen, cut or moved by the picture.
+    pub(super) fn trace(&mut self, line: &[Point]) -> Result<(), Lost> {
+        let window = self.target.clone().ok_or(Lost::Changed)?;
+        let (from, to) = line.first().copied().zip(line.last().copied()).ok_or(Lost::Changed)?;
+        for end in [from, to] {
+            self.unmoved(&window, end)?;
+        }
+        if !self.keys {
+            return self.trace_there(&window, line);
+        }
+        let (top, was) = self.ready(&window, &[from, to], "não segurei o clique")?;
+        let stop = self.stop.clone();
+        hold(Hand { x: self.x()?, top, from, to, stop }, was, &mut |hand| along(hand, line))
+    }
+
+    /// The window is in front and nothing is over these points of it. What holds it in the X server, and where the mouse of the
+    /// person is. `so` is what was not done when it is not.
+    fn ready(&mut self, window: &Id, points: &[Point], so: &str) -> Result<(u32, Point), Lost> {
+        self.x()?;
+        let bus = self.bus().map_err(Lost::Broken)?;
+        if !self.raise(window)? {
+            return Err(cannot(format!("não consegui trazer a janela para a frente, então {so}")));
+        }
+        let one = self.twin(window)?;
+        let said = place(&*bus, window);
+        let x = self.x()?;
+        // On an enlarged screen some programs count in points of another size, and the mouse would go somewhere else.
+        if !said.map_or(Ok(false), |said| x.fits(one, said)).map_err(cannot)? {
+            return Err(cannot(format!("os lugares que este programa diz não batem com os da tela (ela pode estar ampliada), então {so}")));
+        }
+        let top = x.top(one).map_err(cannot)?;
+        for point in points {
+            if !x.on_top(top, *point).map_err(cannot)? {
+                return Err(cannot(format!("tem outra janela na frente desse ponto, então {so}")));
+            }
+        }
+        let (was, down) = x.mouse().map_err(cannot)?;
+        if down {
+            return Err(cannot(format!("você está com um botão do mouse apertado, então {so}")));
+        }
+        Ok((top, was))
     }
 
     /// The line to the screen. When it falls it is not opened again: the count of what was copied would begin again too.
@@ -177,49 +226,17 @@ impl Linux {
             place(&*bus, &s.id).filter(|now| *now == s.place).and_then(|p| p.middle()).ok_or(Lost::Changed)
         };
         let (from, to) = (point(&a)?, point(&b)?);
-        let one = self.twin(&a.window)?;
-        let said = place(&*bus, &a.window);
+        let (top, was) = self.ready(&a.window, &[from, to], "não arrastei nada")?;
         let stop = self.stop.clone();
-        let x = self.x()?;
-        // On an enlarged screen some programs count in points of another size, and the mouse would go somewhere else.
-        if !said.map_or(Ok(false), |said| x.fits(one, said)).map_err(cannot)? {
-            return Err(cannot("os lugares que este programa diz não batem com os da tela (ela pode estar ampliada). Não arrastei nada"));
-        }
-        let top = x.top(one).map_err(cannot)?;
-        for end in [from, to] {
-            if !x.on_top(top, end).map_err(cannot)? {
-                return Err(cannot("tem outra janela na frente"));
-            }
-        }
-        let (was, down) = x.mouse().map_err(cannot)?;
-        if down {
-            return Err(cannot("você está com um botão do mouse apertado, então não arrastei nada"));
-        }
-        let mut hand = Hand { x, top, from, to, stop };
-        let begun = hand.x.walk(from).and_then(|()| {
-            sleep(Duration::from_millis(30));
-            hand.x.button(true)
-        });
-        let end = match begun {
-            Ok(()) => go(&mut hand, from, to),
-            Err(_) => {
-                hand.drop();
-                End::Broken
-            }
-        };
-        sleep(Duration::from_millis(60));
-        let _ = hand.x.walk(was);
-        match end {
-            // Who asked to stop is told so by the loop.
-            End::Dropped | End::Halted => Ok(()),
-            End::Covered => Err(cannot("outra janela entrou no caminho, então devolvi ao lugar o que eu estava arrastando")),
-            End::Broken => Err(cannot("a tela parou de obedecer no meio, e soltei o que eu estava arrastando")),
-        }
+        hold(Hand { x: self.x()?, top, from, to, stop }, was, &mut |hand| go(hand, from, to))
     }
 
-    /// The picture of the window it works in, and the piece of the screen that it shows. What is private was already refused by who
+    /// The picture of the window it works in, as large as the screen has it, and the piece of the screen that it shows. What is private was already refused by who
     /// asks, and is asked again here.
     pub(super) fn portrait(&mut self, request: &str) -> Result<(Picture, Option<Area>), Lost> {
+        if self.guarded()? {
+            return Err(cannot(HIDDEN));
+        }
         if !self.keys {
             return self.portrait_there(request);
         }
@@ -241,7 +258,7 @@ impl Linux {
             }
             other => other,
         };
-        let picture = picture.map_err(cannot)?.fit(self.most);
+        let picture = picture.map_err(cannot)?;
         // When the program counts in points of another size, nothing is clicked by the picture.
         let (said, x) = (place(&*bus, &window), self.x()?);
         let fits = said.is_some_and(|said| x.fits(one, said) == Ok(true));
@@ -249,7 +266,7 @@ impl Linux {
     }
 
     /// The things of the last look that hold a password, asked again: some fields only become one after a click.
-    pub(super) fn guarded(&mut self) -> Result<bool, Lost> {
+    fn guarded(&mut self) -> Result<bool, Lost> {
         let bus = self.bus().map_err(Lost::Broken)?;
         let fields: Vec<Id> = self.seen.iter().filter(|s| s.kind == "campo").map(|s| s.id.clone()).collect();
         let role = |id: &Id| id.call(&*bus, "Accessible.GetRole", &[]).ok().as_ref().and_then(first).and_then(Json::number);
