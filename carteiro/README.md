@@ -44,6 +44,7 @@ O endereço IP dos dois lados, os horários e o tamanho dos pacotes, arredondado
 node teste-nuvem.mjs
 node teste-pedido.mjs
 node teste-rede.mjs ..\BoxBox.exe
+node telas-celular.mjs
 ```
 
-O primeiro confere a lógica da versão da Cloudflare com uma imitação do serviço. O segundo confere que um pedido cortado no meio nunca é mandado outra vez sozinho. O terceiro liga o Box Box, o carteiro e um celular de verdade em código, com alguém no meio que grava e altera o que passa.
+O primeiro confere a lógica da versão da Cloudflare com uma imitação do serviço. O segundo confere que um pedido cortado no meio nunca é mandado outra vez sozinho. O terceiro liga o Box Box, o carteiro e um celular de verdade em código, com alguém no meio que grava e altera o que passa. O último serve a página do celular em `127.0.0.1` com um computador inventado, em cada estado: cheio, vazio, lendo, falhou, desligado, recusado e sem conexão. Com `fotos <pasta>`, ele tira as imagens em um navegador sem janela e mede botões pequenos, textos cortados, contraste e o que pula na tela.
