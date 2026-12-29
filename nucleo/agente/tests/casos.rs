@@ -297,6 +297,9 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             native::Native::default().lines(&reply, s(0), &pictured(screen(2), s(3)))
         }
         "quem olha sabe" => Some(native::held(s(0))),
+        "faz se não estiver" => checks::then(s(0)),
+        "falta fazer" => checks::owed(s(0), s(1), s(2)),
+        "o último passo mudou" => native::since(window(s(0)).as_ref(), window(s(1)).as_ref()),
         "quem olha mira" => Some(native::aims(s(0), &s(1).split(';').map(str::to_owned).collect::<Vec<_>>()).join("/")),
         "pedido em inglês" => native::fair(s(0), s(1), s(2)),
         "resposta é uma linha" => yes(runner::plainly(s(0))),

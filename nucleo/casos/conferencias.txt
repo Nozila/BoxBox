@@ -1288,3 +1288,34 @@ nada	desfaz a caixa	2	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|bot�
 nada	desfaz a caixa	1	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho#OutroLanches|caixa:Tomate [desmarcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho
 nada	desfaz a caixa	3	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho#Lanches|caixa:Tomate [desmarcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho
 nada	desfaz a caixa	4	Lanches|caixa:Tomate [marcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho#Lanches|caixa:Tomate [desmarcada]|caixa:Alface [marcada]|botão:Salvar|caixa:Molho
+# olhar é só a primeira metade: o que fazer se não estiver como devia, e o botão disso que ainda não foi apertado
+fecha	faz se não estiver	vê se a janela tá fechada, se não tiver fecha
+apaga	faz se não estiver	olha se a luz da sala ficou acesa, se estiver acesa apaga
+tranca	faz se não estiver	confere a porta, caso não esteja... se não estiver trancada, tranca ela!
+lock	faz se não estiver	check the door, if not, lock it
+nada	faz se não estiver	vê se tem leite na lista
+nada	faz se não estiver	me diz se for barato
+nada	faz se não estiver	vê se o portão tá aberto
+nada	faz se não estiver	se não tiver fechada, você fecha?
+não	pergunta	vê se a janela tá fechada, se não tiver fecha
+não	procura	vê se a janela tá fechada, se não tiver fecha
+sim	procura	vê se tem leite na lista
+Fechar	falta fazer	vê se a janela tá fechada, se não tiver fecha		Janela: casa.exe - Janela\n1 texto Aberta\n2 botão Fechar\n3 botão Voltar
+nada	falta fazer	vê se a janela tá fechada, se não tiver fecha	clicar 2 "Fechar"	Janela: casa.exe - Janela\n1 texto Aberta\n2 botão Fechar\n3 botão Voltar
+Fechar	falta fazer	vê se a janela tá fechada, se não tiver fecha	clicar 2 "Fechar" -> falhou: não respondeu	Janela: casa.exe - Janela\n1 texto Aberta\n2 botão Fechar\n3 botão Voltar
+nada	falta fazer	vê se a janela tá fechada, se não tiver fecha		Janela: casa.exe - Janela\n1 texto Fechada\n2 botão Abrir
+nada	falta fazer	fecha a janela		Janela: casa.exe - Janela\n1 texto Aberta\n2 botão Fechar\n3 botão Voltar
+não: falta clicar em Fechar	terminou olhando	vê se a janela tá fechada, se não tiver fecha		Janela: casa.exe - Janela\n1 texto Aberta\n2 botão Fechar\n3 botão Voltar		
+# trocar de janela não é o caminho enquanto há o que abrir nesta
+nada	quem olha faz	Press Alt+Tab.	"action":"keypress","keys":["alt","tab"]	Jogo|botão:Salvar|botão:Avisar	
+nada	quem olha faz	Open the menu.	"action":"keypress","keys":["super"]	Jogo|botão:Salvar|botão:Avisar	
+nada	quem olha faz	Run it.	"action":"keypress","keys":"alt+f2"	Jogo|botão:Salvar|botão:Avisar	
+tecla alt+tab	quem olha faz	Press Alt+Tab.	"action":"keypress","keys":["alt","tab"]	Jogo|botão:Salvar|texto:Fim|imagem:Foto|botão:Avisar (não dá)	
+tecla alt+f4	quem olha faz	Close it.	"action":"keypress","keys":["alt","f4"]	Jogo|botão:Salvar|botão:Avisar	
+tecla win+down	quem olha faz	Shrink it.	"action":"keypress","keys":["win","down"]	Jogo|botão:Salvar|botão:Avisar	
+# o que o último passo mudou, dito para quem olha
+Your last action worked: "Baixo" is now off; "Alto" is now on. If that is what was asked, terminate now, unless a button that saves or confirms is waiting.	o último passo mudou	Som|opção:Baixo [selecionada]|opção:Alto [desmarcada]|botão:Salvar	Som|opção:Baixo [desmarcada]|opção:Alto [selecionada]|botão:Salvar
+Your last action worked: "Nome" now says "Ana"; "Pronto" appeared. If that is what was asked, terminate now, unless a button that saves or confirms is waiting.	o último passo mudou	Som|campo:Nome	Som|campo:Nome = Ana|texto:Pronto
+Your last action worked: the window is now "Luz". If that is what was asked, terminate now, unless a button that saves or confirms is waiting.	o último passo mudou	Som|botão:Salvar	Luz|botão:Apagar
+nada	o último passo mudou	Som|botão:Salvar	Som|botão:Salvar
+nada	o último passo mudou		Som|botão:Salvar

@@ -3,7 +3,7 @@
 //! or a limit is reached. The screen, the AI, the person and the time come from outside, so all of it runs without any of them.
 //!
 //! What stays only in the C# for now: research on the internet, drawings and choosing an account by its picture.
-use crate::checks::{about, agrees, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, reached, seeks, settings, single, stepped, switched, toward, undone, whole, widens};
+use crate::checks::{about, agrees, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, pending, reached, seeks, settings, single, stepped, switched, toward, undone, whole, widens};
 use crate::clock::Moment;
 use crate::done::{settle, Case, Judged};
 use crate::form::Form;
@@ -11,7 +11,7 @@ use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost,
 use crate::hope;
 use crate::json::Json;
 use crate::mind::{door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
-use crate::native::{held, Native};
+use crate::native::{held, since, Native};
 use crate::near;
 use crate::news::{all, news};
 use crate::apps::named;
@@ -1203,7 +1203,9 @@ impl<'a> Agent<'a> {
                 }
             }
         }
-        if let Some(on) = switched(before, seen, &request) {
+        // The box is as asked, and "Salvar" is still waiting: not yet.
+        let waits = || pending(&request, &self.past(t.small), &list(&now, 4500)).is_some();
+        if let Some(on) = switched(before, seen, &request).filter(|_| !waits()) {
             self.caused(&format!("deu certo: “{}” ficou como foi pedido", short(&on, 50)));
             if one {
                 self.keep(before, &now)?;
@@ -1328,7 +1330,8 @@ impl<'a> Agent<'a> {
             self.caused(&short(&new, 200));
         }
         if t.own.is_some() {
-            let last = self.told.last().filter(|_| t.bad.is_some()).map_or_else(|| new.clone(), |l| held(l));
+            let changed = || since(t.was.as_ref().filter(|_| t.did_last > 0), Some(&page.seen)).unwrap_or_else(|| new.clone());
+            let last = self.told.last().filter(|_| t.bad.is_some()).map_or_else(changed, |l| held(l));
             t.note = [last.as_str(), hint(t.stuck)].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(". ");
         }
         let part = |title: &str, text: &str| if text.is_empty() { String::new() } else { format!("\n\n{title}{text}") };
