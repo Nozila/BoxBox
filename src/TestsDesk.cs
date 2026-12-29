@@ -77,7 +77,7 @@ namespace BoxBox
                 Inside(dir);
             }
             finally { Directory.Delete(dir, true); }
-            Speakers();
+            Speakers(); Imported();
         }
 
         /// The memory of the mouse.
@@ -124,6 +124,16 @@ namespace BoxBox
                 Func<string, Hid.Port> at = delegate(string id) { return new Hid.Port { Path = "hid#vid_" + id.Substring(0, 4) + "&pid_" + id.Substring(5) + "&mi_01", Page = 0xFF1C, Usage = 0x92, Out = 64 }; }; Check("a família é reconhecida e cada modelo tem a sua cópia", Sonix.Mine(at("320F:5000")) && Sonix.Mine(at("0C45:652F")) && Sonix.Newer(at("320F:5055")) && !Sonix.Newer(at("0C45:5004")) && Sonix.NoteFor(at("0C45:5004")) == Sonix.Note && Sonix.NoteFor(at("320F:5000")) != Sonix.Note);
             }
             finally { File.Delete(file); }
+        }
+        /// What another program left on the disk, with an invented file of the same form.
+        static void Imported()
+        {
+            string text = "{'applications':{'applications':[{'applicationId':'d','name':'APPLICATION_NAME_DESKTOP'},{'applicationId':'l','name':'Lua Torta','applicationPath':'C:\\\\Jogos\\\\Lua Torta\\\\Lua.exe'},{'applicationId':'n','name':'Sem Caminho'}]},"
+                + "'cards':{'cards':[{'id':'s','attribute':'MOUSE_SETTINGS','mouseSettings':{'dpiTable':{'activeDpi':800,'defaultDpi':800,'levels':[400,800,1600],'shiftDpi':400},'reportRate':{'value':500}}},{'id':'k','name':'Copiar','attribute':'MACRO_PLAYBACK','macro':{'type':'KEYSTROKE','keystroke':{'code':6,'modifiers':[224]}}},{'id':'m','name':'Segurar','attribute':'MACRO_PLAYBACK','macro':{'type':'SEQUENCE','sequence':{'heldSequence':{'components':[{'mouse':{'button':{'hidUsage':1,'isDown':true}}},{'delay':{'durationMs':50}},{'mouse':{'button':{'hidUsage':1}}}]}}}},{'id':'a','name':'Volume','attribute':'MACRO_PLAYBACK','macro':{'type':'AUDIO_VOLUME'}},{'id':'c','attribute':'FIRMWARE_LIGHTING_SETTINGS','firmwareLightingSettings':{'effects':[{'id':'FIXED','fixedParams':{'color':{'rgba':{'alpha':1,'red':1,'green':0.5}}}}]}}]},"
+                + "'profiles':{'profiles':[{'applicationId':'d','assignments':[{'slotId':'gx_mouse_settings','cardId':'s'},{'slotId':'gx_lighting_setting_firmware','cardId':'c'},{'slotId':'gx_g4_m1','cardId':'k'},{'slotId':'gx_g5_m1','cardId':'m'},{'slotId':'gx_g6_m1','cardId':'a'},{'slotId':'gx_g4_m1_shifted','cardId':'a'},{'slotId':'gx_g7_m1','cardId':'0f82f693-5b78-4cf5-867e-020400000000'}]},{'applicationId':'l','assignments':[{'slotId':'gx_mouse_settings','cardId':'s'}]},{'applicationId':'n','assignments':[]}]}}";
+            HubFile h = new HubFile(); h.Take(Ai.Js().DeserializeObject(text.Replace('\'', '"'))); MouseSheet s = h.Common; Check("G HUB: sensibilidades, mira, taxa e luz", s != null && s.Levels.Count == 3 && s.Dpi == 800 && s.Aim == 400 && s.Rate == 2 && s.Light.Mode == "fixed" && s.Light.Color.ToUpperInvariant() == "#FF8000"); if (s == null) return;
+            Check("G HUB: tecla com Ctrl, clique e macro com o tempo dela", s.Duties["4"].Kind == "key" && s.Duties["4"].Key >> 8 == 2 && s.Duties["7"].Kind == "click" && s.Duties["7"].Key == 4 && s.Duties["5"].Kind == "macro" && s.Duties["5"].Mode == 1 && h.Macros.Count == 1 && h.Macros[0].Beats.Count == 2 && h.Macros[0].Beats[1].At == 50); Check("G HUB: o programa entra pelo arquivo dele, e o que ficou de fora é dito", h.Sheets.Count == 1 && h.Sheets[0].App == "lua.exe" && !s.Duties.ContainsKey("6") && h.Missed.Count == 2 && h.Say().Contains("Volume") && h.Say().Contains("Sem Caminho"));
+            HubFile none = new HubFile(); none.Take(Ai.Js().DeserializeObject("{\"profiles\":[]}")); Check("G HUB: arquivo de outro formato não inventa nada", none.Common == null && none.Sheets.Count == 0); Check("G HUB: arquivo que não abre é dito", HubFile.Read(Path.Combine(Path.GetTempPath(), "não-existe-" + Guid.NewGuid())).Problem != null);
         }
     }
 }

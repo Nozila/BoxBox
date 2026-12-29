@@ -152,6 +152,8 @@ namespace BoxBox
         {
             uint s = MapVirtualKey((uint)vk, 4); int code = (int)(s & 0xFF); bool far = s >> 8 == 0xE0 || vk >= 0x21 && vk <= 0x28 || vk == 0x2D || vk == 0x2E || vk == 0x5B || vk == 0x5C || vk == 0x5D || vk == 0xA3 || vk == 0xA5 || vk == 0x6F; return code == 0 || code > 0x7F || vk >= 0xA6 && vk <= 0xB7 ? 0x1000 | vk : code | (far ? 0x100 : 0);
         }
+        /// The key of Windows that a scan code is, on the keyboard in use; 0 when it is none.
+        internal static int Key(int scan) { uint v = MapVirtualKey((uint)((scan & 0xFF) | ((scan & 0x100) != 0 ? 0xE000 : 0)), 3); return v == 0xA0 || v == 0xA1 ? 16 : v == 0xA2 || v == 0xA3 ? 17 : v == 0xA4 || v == 0xA5 ? 18 : (int)v; }
         static void Type_(string text)
         {
             foreach (char c in text.Replace("\r\n", "\n")) { Input[] i = new Input[2]; for (int k = 0; k < 2; k++) { i[k].Kind = 1; i[k].Mark = Takeover.Stamp; if (c == '\n') { i[k].Key = 13; i[k].Flags = k == 0 ? 0u : 2u; } else { i[k].Scan = c; i[k].Flags = k == 0 ? 4u : 6u; } } SendInput(2, i, 40); Thread.Sleep(4); }
