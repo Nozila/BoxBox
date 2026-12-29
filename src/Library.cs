@@ -68,7 +68,7 @@ namespace BoxBox
         }
         internal static string Clean(string name) { return Regex.Replace(name.Replace("™", "").Replace("®", "").Replace("©", ""), @"\s+", " ").Trim().TrimEnd('.'); }
         static bool Helper(string exe) { string n = exe.ToLowerInvariant(); foreach (string h in Helpers) if (n.Contains(h)) return true; return false; }
-        public static bool Suspect(string path) { return !string.IsNullOrEmpty(path) && !Helper(Path.GetFileName(path)) && !Never.Contains(Path.GetFileNameWithoutExtension(path)) && path.IndexOf(@"\windows\", StringComparison.OrdinalIgnoreCase) < 0; }
+        public static bool Suspect(string path) { return !string.IsNullOrEmpty(path) && !Helper(Path.GetFileName(path)) && !Never.Contains(Path.GetFileNameWithoutExtension(path)) && path.IndexOf(@"\windows\", StringComparison.OrdinalIgnoreCase) < 0 && !Program(path); }
 
         static readonly Dictionary<string, Found> cache = new Dictionary<string, Found>(StringComparer.OrdinalIgnoreCase);
         /// null when it is not a game, as far as anyone knows.
@@ -76,21 +76,24 @@ namespace BoxBox
         {
             if (string.IsNullOrEmpty(path)) return null; path = Haul.Home(path); string exe = Path.GetFileName(path); if (Has(refused, exe)) return null; Found f; lock (cache) if (cache.TryGetValue(path, out f)) return f;
             string name; if (Known.TryGetValue(exe, out name)) f = new Found(name, "Vodka");
-            else if (Helper(exe) || Tool(path) || !Has(added, exe) && Beside(path)) return null;
+            else if (Helper(exe) || Tool(path) || !Has(added, exe) && (Program(path) || Never.Contains(Path.GetFileNameWithoutExtension(path)) && path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) < 0)) return null;
             else
             {
                 f = FromSteam(path) ?? FromEpic(path) ?? FromFolder(path);
-                if (f == null && (Has(added, exe) || Windows(path))) f = Guess(path);
+                if (f == null && (Has(added, exe) || Windows(path))) f = Guess(path); string own; if (f == null && path.IndexOf(@"\windows\", StringComparison.OrdinalIgnoreCase) < 0 && Arbiter.Gog(path, out own) > 0 && own != null) f = new Found(Clean(own), "GOG"); // these come last: a game that already has a history keeps its name
             }
-            if (f != null) { f.Part = PartOf(path); lock (cache) cache[path] = f; } return f;
+            if (f != null) { f.Part = PartOf(path); if (File.Exists(path)) lock (cache) cache[path] = f; /* a disk that is away may come back with something else to say */ } return f;
         }
         static readonly Dictionary<string, bool> beside = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-        /// A program that came from Steam and that Steam itself does not call a game, like one that sets up a controller: taken for a game, it kept the AI of this computer waiting for it to close.
-        static bool Beside(string path)
+        /// A program that came from a store and that the store itself does not call a game, like one that sets up a controller: taken for a game, it kept the AI of this computer waiting for it to close.
+        internal static bool Program(string path)
         {
-            if (path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) < 0) return false; bool other; lock (cache) if (beside.TryGetValue(path, out other)) return other; Found f = FromSteam(path); other = f != null && Other_(Owned.Kind(SteamFolder(), f.App)); lock (cache) beside[path] = other; return other;
+            if (string.IsNullOrEmpty(path)) return false; path = Haul.Home(path); bool other; lock (cache) if (beside.TryGetValue(path, out other)) return other; if (path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0) { Found f = FromSteam(path); other = f != null && Other_(Kind(f.App)); } else { EpicHall.One x = EpicHall.Of(path, EpicHall.All()); string own; other = x != null ? x.Kind < 0 : Regex.IsMatch(path, @"\\Epic Games\\(?:UE_[\d.]+|Launcher|DirectXRedist)\\", RegexOptions.IgnoreCase) || Arbiter.Gog(path, out own) < 0; } lock (cache) beside[path] = other; return other;
         }
-        internal static bool Other_(string kind) { return kind == "tool" || kind == "application" || kind == "config" || kind == "video" || kind == "music"; }
+        static readonly Dictionary<string, string> kinds = new Dictionary<string, string>();
+        /// What Steam says that a number is. Its files are big, so each answer is kept.
+        internal static string Kind(string app) { if (app == null) return null; string k; lock (cache) if (kinds.TryGetValue(app, out k)) return k; k = Owned.Kind(SteamFolder(), app); lock (cache) kinds[app] = k; return k; }
+        internal static bool Other_(string kind) { return kind == "tool" || kind == "application" || kind == "config" || kind == "video" || kind == "music" || kind == "driver" || kind == "hardware" || kind == "series" || kind == "episode" || kind == "guide"; }
         /// Things Steam installs beside games.
         static bool Tool(string path) { string p = path.ToLowerInvariant(); return p.Contains(@"\common\wallpaper_engine\") || p.Contains(@"\common\steamworks shared\") || p.Contains(@"\common\steamvr\") || p.Contains(@"\common\proton"); }
         static bool Has(IList<string> l, string exe) { if (l != null) foreach (string e in l) if (string.Equals(e, exe, StringComparison.OrdinalIgnoreCase)) return true; return false; }
@@ -127,13 +130,11 @@ namespace BoxBox
         internal static string Field(string text, string name) { Match m = Regex.Match(text, "\"" + name + "\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase); return m.Success ? m.Groups[1].Value : null; }
         static Found FromEpic(string path)
         {
-            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"); if (!Directory.Exists(dir)) return null;
-            try { foreach (string m in Directory.GetFiles(dir, "*.item")) { Dictionary<string, object> j = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(m)); object where, name; if (j != null && j.TryGetValue("InstallLocation", out where) && j.TryGetValue("DisplayName", out name) && where is string && name is string && ((string)where).Length > 3 && path.StartsWith(((string)where).Replace('/', '\\').TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return new Found(Clean((string)name), "Epic"); } }
-            catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return null;
+            EpicHall.One x = EpicHall.Of(path, EpicHall.All()); return x == null || x.Kind < 0 ? null : new Found(x.Name, "Epic");
         }
         static Found FromFolder(string path)
         {
-            string p = path.ToLowerInvariant(); foreach (string f in Folders) { int at = p.IndexOf(f); if (at < 0) continue; string n = NvCatalog.Name(path); if (n != null) return new Found(Clean(n), "NVIDIA"); string rest = path.Substring(at + f.Length); int cut = rest.IndexOf('\\'); return cut > 0 ? new Found(Clean(rest.Substring(0, cut)), "pasta") : Guess(path); } return null;
+            string p = path.ToLowerInvariant(); foreach (string f in Folders) { int at = p.IndexOf(f); if (at < 0) continue; if (f == @"\games\" || f == @"\jogos\") { int end = path.IndexOf('\\', at + f.Length); if (!Arbiter.Plays(path, end < 0 ? null : path.Substring(0, end))) return null; } /* anybody makes a folder with this name, and puts anything there */ else if (f == @"\xboxgames\") { int end = p.IndexOf(@"\content\", at); if (end > 0 && Directory.Exists(path.Substring(0, end)) && !File.Exists(path.Substring(0, end) + @"\Content\MicrosoftGame.config")) return null; } string n = NvCatalog.Name(path); if (n != null) return new Found(Clean(n), "NVIDIA"); string rest = path.Substring(at + f.Length); int cut = rest.IndexOf('\\'); return cut > 0 ? new Found(Clean(rest.Substring(0, cut)), "pasta") : Guess(path); } return null;
         }
         /// The list Windows keeps for its own game mode. The drive letter is left out: an external disk may come back with another one.
         static bool Windows(string path)
@@ -142,7 +143,7 @@ namespace BoxBox
             using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"System\GameConfigStore\Children")) if (k != null) foreach (string c in k.GetSubKeyNames()) using (Microsoft.Win32.RegistryKey g = k.OpenSubKey(c)) { string w = g == null ? null : g.GetValue("MatchedExeFullPath") as string; if (w != null && w.Length > 3 && w.Substring(2).Equals(tail, StringComparison.OrdinalIgnoreCase)) return true; }
             return false;
         }
-        internal static void Forget() { lock (cache) cache.Clear(); }
+        internal static void Forget() { lock (cache) { cache.Clear(); beside.Clear(); kinds.Clear(); } Arbiter.Forget(); }
 
         // ---- time already played, before this program existed
         /// Minutes by Steam's own count, by application number. Several accounts on the same machine add up.

@@ -7768,3 +7768,9 @@ Um programa escondido ocupa o processador	A hidden program keeps the processor b
 O Windows espera reiniciar há dias	Windows has been waiting days for a restart
 O resultado de um teste das quedas	The result of a crash test
  Para calar por um tempo, diga “fica quieto hoje” ou “não me chama por duas horas”.	 To silence it for a while, say “be quiet today” or “do not disturb me for two hours”.
+Comecei, e ainda está em andamento: 	I started it, and it is still going: 
+A lista desta loja não abriu, então podem faltar jogos: 	The list of this store did not open, so games may be missing: 
+Leio os instalados e o que ficou pela metade. Do programa novo dela eu ainda não leio a lista da conta, e ele não escreve as horas no disco.	I read the installed ones and what stopped halfway. I do not read the account list of its new launcher yet, and it does not write the hours to the disk.
+Leio os instalados, a versão, quanto falta de cada download e o último dia de cada jogo. A lista da conta e as horas não estão no disco.	I read the installed ones, the version, how much is left of each download and the last day of each game. The account list and the hours are not on the disk.
+Leio os jogos de cada conta que eu vi em uso aqui, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.	I read the games of each account I saw in use here, the installed ones and what stopped halfway. It does not write the hours to the disk.
+Leio os jogos de cada conta que entrou aqui, os instalados e o que ficou pela metade. As horas não estão no disco.	I read the games of each account that signed in here, the installed ones and what stopped halfway. The hours are not on the disk.
