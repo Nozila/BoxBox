@@ -6896,3 +6896,41 @@ vídeos	videos
 E outros 	And others: 
 Só falta 	Time left: 
 Outras de 	Others from 
+Pedir ao agente: 	Ask the agent: 
+Abra um jogo e eu começo a medir.	Open a game and I start measuring.
+O processador segura o jogo	The processor holds the game back
+A placa está dando tudo	The graphics card is giving all it has
+placa 	graphics 
+Tudo em dia	All up to date
+Nada baixando e nada para atualizar.	Nothing downloading and nothing to update.
+ na fila	 in line
+Ninguém online	Nobody online
+jogando	playing
+ para resgatar	 to claim
+acaba em 	ends in 
+Resgatar	Claim
+Nada precisa de conserto agora.	Nothing needs fixing now.
+FPS no último	FPS in the last one
+Nenhuma gravação ainda	No recordings yet
+Grave o jogo e o que você gravou aparece aqui.	Record the game and it shows up here.
+Mouse com 	Mouse at 
+% de bateria	% battery
+última 	last 
+hoje, 	today, 
+ em casa	 at home
+novo na rede	new on the network
+porta aberta	open port
+portas abertas	open ports
+Ninguém agora	Nobody now
+vigiando	watching
+sem vigia	not watching
+ partes ligadas	 parts on
+O agente responde ou faz.	The agent answers or does it.
+amanhã, 	tomorrow, 
+Peça ao agente	Ask the agent
+Peça qualquer coisa	Ask for anything
+Ele abre programas, organiza arquivos, desenha e responde.	It opens programs, sorts files, draws and answers.
+item para comprar	item to buy
+itens para comprar	items to buy
+restam do orçamento	left of the budget
+gastos no mês	spent this month
