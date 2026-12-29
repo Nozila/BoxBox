@@ -1,0 +1,19 @@
+[package]
+name = "boxbox-agente"
+description = "What the agent of Box Box understands and checks without any AI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+boxbox-guarda = { path = "../guarda" }
+# The regular expressions of the C# look ahead and behind; the regex crate does not.
+fancy-regex = "=0.22.0"
+# Money is counted in decimal, with the same 28 digits as in the C#.
+rust_decimal = { version = "=1.43.0", default-features = false, features = ["std"] }
+
+[lints.rust]
+unsafe_code = "forbid"

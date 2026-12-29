@@ -4,7 +4,7 @@
 
 ## O que vai dentro do programa
 
-Só código deste repositório, mais os desenhos de lojas listados aqui. Não há biblioteca, fonte ou imagem de terceiros no executável.
+No `BoxBox.exe` de hoje, feito em C#, só código deste repositório e os desenhos de lojas listados aqui, sem biblioteca nem fonte de terceiros. A parte em Rust ainda não é distribuída e, quando for, leva as bibliotecas da lista mais abaixo.
 
 | Item | Para quê | De onde |
 |---|---|---|
@@ -15,6 +15,35 @@ A licença vale para o desenho, não para a marca: os logotipos pertencem aos do
 As seis amostras de voz em `src/vozes` foram geradas por computador para este projeto, a partir de descrições escritas, sem gravar nem imitar uma pessoa, e seguem a mesma licença do código. A rede própria é uma implementação do padrão público [Noise](https://noiseprotocol.org/noise.html), escrita aqui.
 
 A versão leve usa só o Python e o que ele já traz.
+
+### No executável que tiver Rust
+
+O código em `nucleo` usa estas bibliotecas, e elas passam a fazer parte de qualquer executável feito com ele. As versões vêm do `nucleo/Cargo.lock` e as licenças são as que cada projeto declara no crates.io. O teste automático falha se esta lista ficar diferente do que é usado.
+
+<!-- cargo -->
+| Biblioteca | Licença | Para quê |
+|---|---|---|
+| aho-corasick 1.1.5 | Unlicense OR MIT | Parte do regex |
+| arrayvec 0.7.9 | MIT OR Apache-2.0 | Parte do rust_decimal |
+| bit-set 0.8.0 | Apache-2.0 OR MIT | Parte do fancy-regex |
+| bit-vec 0.8.0 | Apache-2.0 OR MIT | Parte do fancy-regex |
+| fancy-regex 0.22.0 | MIT | Entender pedidos com as mesmas expressões do C# |
+| libc 0.2.192 | MIT OR Apache-2.0 | Falar com o sistema no Linux e no Mac |
+| memchr 2.8.4 | Unlicense OR MIT | Parte do regex |
+| num-traits 0.2.19 | MIT OR Apache-2.0 | Parte do rust_decimal |
+| regex 1.13.2 | MIT OR Apache-2.0 | Travas do agente |
+| regex-automata 0.4.19 | MIT OR Apache-2.0 | Parte do regex |
+| regex-syntax 0.8.12 | MIT OR Apache-2.0 | Parte do regex |
+| rust_decimal 1.43.0 | MIT | Contas de dinheiro |
+| tinyvec 1.13.3 | Zlib OR Apache-2.0 OR MIT | Parte do unicode-normalization |
+| unicode-normalization 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | Comparar texto com e sem acento |
+| windows-link 0.2.1 | MIT OR Apache-2.0 | Parte do windows-sys |
+| windows-sys 0.61.2 | MIT OR Apache-2.0 | Falar com o Windows |
+<!-- fim -->
+
+Onde há escolha, vale a MIT. Entra também a biblioteca padrão do [Rust](https://github.com/rust-lang/rust) (MIT ou Apache 2.0). O `Cargo.lock` cita outros pacotes que servem só para compilar ou para partes que o Box Box não liga; eles não vão no executável.
+
+Essas licenças pedem que o texto e os avisos de autoria acompanhem o programa. O teste automático junta os arquivos de licença de cada biblioteca em `licencas`, e eles precisam ir com o primeiro executável em Rust que for distribuído.
 
 ## O que ele usa quando já existe no computador
 

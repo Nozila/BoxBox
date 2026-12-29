@@ -1,0 +1,205 @@
+# O que se entende de um pedido sem IA: números, contas, horas, lembretes, compras e gastos.
+# Os mesmos casos para as duas versões: src/TestsAgent.cs e nucleo/agente/tests/casos.rs.
+# resposta, o que é perguntado e com o quê. Separados por tabulação; \n é outra linha, \\ é uma barra e nada é não responder.
+# números: o valor e quantas palavras ele tomou
+320 3	número	trezentos e vinte
+1200 3	número	mil e duzentos
+2500 4	número	dois mil e quinhentos
+1000000.5 4	número	um milhão e meio
+2000000 2	número	2 milhões
+1500 1	número	1.500
+2.5 1	número	2,5
+2500.5 1	número	2.500,50
+2.05 4	número	dois vírgula zero cinco
+3.25 3	número	três vírgula 25
+6 2	número	meia dúzia
+24 2	número	duas dúzias
+10 1	número	dez e cinco
+25 3	número	vinte e cinco
+115.5 5	número	cento e quinze e meia
+5 1	número	cinco vinte
+3000 2	número	3 mil
+1000 1	número	mil
+nada	número	café
+nada	número	
+R$ 35,90 0 2	dinheiro	R$ 35,90 no mercado
+R$ 40,00 1 3	dinheiro	paguei 40 reais
+R$ 35,90 0 5	dinheiro	35 reais e 90 centavos
+nada	dinheiro	um café
+R$ 1,00 0 2	dinheiro	um real
+R$ 1.234.567,89 0 1	dinheiro	1234567,891
+R$ 2.000,00 0 3	dinheiro	dois mil contos
+# contas
+320 × 12 = 3.840	conta	trezentos e vinte vezes doze
+2 + 3 × 4 = 14	conta	dois mais três vezes quatro
+10% de 2.500 = 250	conta	dez por cento de dois mil e quinhentos
+2.500 − 10% = 2.250	conta	dois mil e quinhentos com dez por cento de desconto
+1.200 ÷ 10 = 120 por parcela	conta	mil e duzentos em dez vezes
+2 × 40 = 80	conta	o dobro de quarenta
+6 × 4 = 24	conta	meia dúzia vezes quatro
+25² = 625	conta	vinte e cinco ao quadrado
+100 ÷ 3 = 33,33	conta	cem dividido por três
+1.500 − 1,5 = 1.498,5	conta	1.500 menos 1,5
+nada	conta	dez dividido por zero
+nada	conta	o jogo foi dois a um
+nada	conta	três mais
+320 × 12 = 3.840	conta	320 × 12
+320 × 12 = 3.840	conta	320*12
+2.500 − 10% = 2.250	conta	10% de desconto em 2.500
+100 + 10% = 110	conta	cem mais dez por cento
+1 × 1/2 × 100 = 50	conta	metade de cem
+1 × 1/3 × 90 = 30	conta	um terço de noventa
+√144 = 12	conta	raiz de cento e quarenta e quatro
+√2 = 1,41	conta	raiz de dois
+3³ = 27	conta	três ao cubo
+1.000.000 − 1 = 999.999	conta	um milhão menos um
+1.000 − 1,5 = R$ 998,50	conta	R$ 1.000 menos R$ 1,50
+nada	conta	2,40 por 60
+√(144) + 2 ^ 3 = 20	conta	raiz(144) + 2^3
+(3 + 4) × 2 = 14	conta	(3+4)*2
+− 5 + 8 = 3	conta	-5 + 8
+2 ^ 3 ^ 2 = 512	conta	2^3^2
+2 + 2 = 4 (errado)	conta	dois mais dois é cinco
+2 + 2 = 4 (certo)	conta	dois mais dois é quatro
+0,13 × 1 × 1 = 0,13	conta	0,125 vezes 1 vezes 1
+2 − 5 = -3	conta	2 menos 5
+nada	conta	raiz de menos 4
+nada	conta	99999999999999999999999999 vezes 99999999
+500 − 20% = 400	conta	500 com desconto de 20%
+nada	conta	((2+3)
+nada	conta	2 elevado a 3
+100 °C = 212 °F	unidade	100 graus celsius em fahrenheit
+10 km = 6,21 milhas	unidade	10 km em milhas
+2 GB = 2.048 MB	unidade	quantos mb tem 2 gb
+nada	unidade	2 kg em metros
+2 lb = 907,18 g	unidade	quantos gramas tem 2 libras
+1 g = 0,000001 t	unidade	1 g em toneladas
+100 km/h = 62,14 mph	unidade	100 km/h em mph
+0 K = -273,15 °C	unidade	0 kelvin em celsius
+2 xícaras = 480 ml	unidade	duas xícaras em ml
+nada	unidade	10 km
+# timers e alarmes
+alarm 6:30	timer	me acorda às 6 e meia
+alarm 6:30	timer	me acorda às seis e meia
+alarm 7:15 +	timer	alarme amanhã às 7:15
+alarm 7:30	timer	alarme às 7h30
+alarm 20:0	timer	alarme às 8 da noite
+alarm 6:0 Academia	timer	alarme pra academia às 6
+cancel-timer	timer	cancela o timer
+cancel-alarm	timer	desliga os alarmes
+status	timer	quanto falta no timer
+nada	timer	quanto falta pro natal
+nada	timer	quanto é 10 vezes 5
+nada	timer	me lembra de ligar pro dentista em 10 minutos
+nada	timer	coloca um alarme
+nada	timer	conta uma piada
+nada	timer	timer de 2 dias
+alarm 6:0 Trabalho	timer	alarme às 6 da manhã do trabalho
+alarm 12:0	timer	alarme meio-dia
+alarm 0:0	timer	alarme às 12 da madrugada
+alarm 19:0	timer	me acorda 7 p.m.
+cancel-timer	timer	para o timer
+cancel-alarm	timer	pode desligar o alarme
+status	timer	quanto tempo falta
+nada	timer	alarme às 25
+1 hora e 30 minutos	duração	5400
+45 segundos	duração	45
+0 segundos	duração	0
+1 dia, 1 hora, 1 minuto e 1 segundo	duração	90061
+2 dias	duração	172800
+# lembretes e datas; 28/10/2026 é uma quarta e 29/12/2026 é uma terça
+Lembro você hoje às 10:40: pausar.	lembrete	me lembra de pausar em 40 minutos	2026-10-28 10:00
+Lembro você amanhã às 9:00: ligar para a Ana.	lembrete	me lembra de ligar para a Ana amanhã às 9	2026-10-28 10:00
+Lembro você amanhã às 9:00: comprar pão. Você não disse quando, então escolhi amanhã cedo.	lembrete	me lembra de comprar pão	2026-10-28 10:00
+Lembro você sexta às 9:00: pagar a luz.	lembrete	lembra de pagar a luz sexta	2026-10-28 10:00
+Lembro você 05/11 às 14:30: a prova.	lembrete	me avisa sobre a prova dia 5 às 14h30	2026-10-28 10:00
+Lembrar de quê? Escreva tudo junto: me lembra de pausar em 40 minutos.	lembrete	me lembra de	2026-10-28 10:00
+Lembro você hoje às 20:00: jogo.	lembrete	me lembra do jogo hoje às 8	2026-10-28 10:00
+Lembro você amanhã às 7:00: jogo.	lembrete	me lembra do jogo às 7	2026-12-29 20:00
+Lembro você quinta às 9:00: regar as plantas.	lembrete	me lembra de regar as plantas depois de amanhã	2026-12-29 20:00
+Lembro você sexta às 9:00: ano novo.	lembrete	me lembra do ano novo dia 1	2026-12-29 20:00
+2026-10-29 09:00	combinado		não	2026-10-28 10:00
+2026-10-28 14:00	combinado	2026-10-28 15:00	sim	2026-10-28 10:00
+2026-10-30 09:00	combinado	2026-10-30 00:00	não	2026-10-28 10:00
+2026-10-28 10:15	combinado	2026-10-28 10:20	sim	2026-10-28 10:00
+2026-10-28 10:15	combinado	2026-10-28 00:00	não	2026-10-28 10:00
+hoje às 15:00	quando	2026-10-28 15:00	2026-10-28 10:00
+amanhã às 9:00	quando	2026-10-29 09:00	2026-10-28 10:00
+ontem às 9:05	quando	2026-10-27 09:05	2026-10-28 10:00
+sábado às 8:00	quando	2026-10-31 08:00	2026-10-28 10:00
+04/11 às 8:00	quando	2026-11-04 08:00	2026-10-28 10:00
+20/10 às 8:00	quando	2026-10-20 08:00	2026-10-28 10:00
+2026-10-29 15:00 com hora [reunião com o Leo]	tira a data	reunião com o Leo quinta às 15h	2026-10-28 10:00
+2026-11-04 00:00 sem hora [prova]	tira a data	prova na quarta	2026-10-28 10:00
+nada sem hora [toda quarta tem aula]	tira a data	toda quarta tem aula	2026-10-28 10:00
+2026-12-31 00:00 sem hora [entrega]	tira a data	entrega 31/12	2026-12-29 20:00
+2027-01-05 00:00 sem hora [entrega]	tira a data	entrega 5/1	2026-12-29 20:00
+2026-10-30 00:00 sem hora [de noite]	tira a data	dia 30 de noite	2026-10-28 10:00
+2026-10-31 00:00 sem hora [dentista]	tira a data	dentista daqui a 3 dias	2026-10-28 10:00
+2026-10-28 20:00 com hora [jantar]	tira a data	jantar às 8 da noite	2026-10-28 10:00
+2028-02-29 00:00 sem hora [festa]	tira a data	festa dia 29/2	2026-10-28 10:00
+nada sem hora [festa dia 45]	tira a data	festa dia 45	2026-10-28 10:00
+2026-10-29 12:00 com hora [ver a Ana]	tira a data	ver a Ana amanhã meio-dia	2026-10-28 10:00
+2026-11-02 07:30 com hora [ligar]	tira a data	ligar segunda-feira às 7 e meia	2026-10-28 10:00
+# lista de compras
+nada	compras	acabou o mercado
+nada	compras	falta 5 minutos
+nada	compras	anota comprar pilha
+nada	compras	quanto é 10 vezes 5
+add Arroz,Feijão,Pacote de macarrão	compras	por favor põe na lista arroz, feijão e um pacote de macarrão
+remove Leite	compras	risca o leite da lista
+add Manteiga	compras	faltou manteiga também
+read	compras	minha lista
+nada	compras	poe 5 minutos na lista
+ovo	mesma coisa	Ovos
+pae	mesma coisa	os pães
+pao forma	mesma coisa	Pão de forma
+gas	mesma coisa	gás
+	mesma coisa	
+# gastos
+sum today	gasto	quanto gastei hoje
+sum month	gasto	quanto gastei esse mês
+sum week Transporte	gasto	quanto gastei com uber essa semana
+sum lastMonth	gasto	quanto gastei mês passado
+undo	gasto	apaga o último gasto
+budget 2000	gasto	meu orçamento é 2 mil
+nada	gasto	gastei muito tempo
+nada	gasto	passei 3 horas jogando
+nada	gasto	timer de 10 minutos
+nada	gasto	quanto é 10 vezes 5
+spend 50 Mercado livre Compras	gasto	gastei 50 no mercado livre
+spend 300 Plano de saúde Saúde	gasto	paguei 300 no plano de saúde
+spend 15 Outros Outros	gasto	gastei 15
+earn 100 Entrada Entrada	gasto	ganhei 100
+sum yesterday Jogos	gasto	quanto gastei ontem com jogos
+sum month	gasto	total de gastos
+nada	gasto	gastei zero reais
+nada	gasto	paguei 99999999 no carro
+spend 45 Livro Educação	gasto	comprei um livro de 45 reais
+2026-10-28 00:00 2026-10-29 00:00	período	today	2026-10-28 10:00
+2026-10-27 00:00 2026-10-28 00:00	período	yesterday	2026-10-28 10:00
+2026-10-25 00:00 2026-11-01 00:00	período	week	2026-10-28 10:00
+2026-12-01 00:00 2027-01-01 00:00	período	month	2026-12-29 20:00
+2025-12-01 00:00 2026-01-01 00:00	período	lastMonth	2026-01-15 08:00
+# o pedido de que a pessoa desistiu na mesma frase
+sim	desistiu	abre o Word, esquece
+sim	desistiu	abre o Word, não, deixa pra lá
+sim	desistiu	pesquisa voos para Lisboa esquece isso
+sim	desistiu	abre o Word, não
+não	desistiu	abre a loja e cancela
+não	desistiu	manda pra Ana deixa pra lá
+não	desistiu	esquece isso
+não	desistiu	ele vem ou não
+sim	desistiu	abre o Word não
+não	desistiu	abre o Programa que não existe aqui não
+sim	desistiu	abre o Farolete não
+não	desistiu	abre o Word ou não
+não	desistiu	toca Eu Que Não
+não	desistiu	toca Talvez Não
+não	desistiu	manda pra Ana que não
+sim	desistiu	abre o Word não.
+não	desistiu	abre o Word, não?
+sim	desistiu	Open the Farolete não
+sim	desistiu	pausa Farolete nao
+não	desistiu	abre o Word
+sim	desistiu	open the garage, never mind

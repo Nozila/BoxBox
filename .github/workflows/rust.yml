@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-1, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, idiomas, main]
     paths: ['nucleo/**', '.github/workflows/rust.yml']
 permissions:
   contents: read
@@ -22,10 +22,42 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --component clippy
-      - run: cargo test --workspace --no-fail-fast
-      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace --locked --no-fail-fast
+      - run: cargo clippy --workspace --locked --all-targets -- -D warnings
+      - name: Toda biblioteca usada está em TERCEIROS.md, com a licença certa
+        if: always() && matrix.os == 'ubuntu-latest'
+        run: |
+          for t in x86_64-pc-windows-msvc x86_64-unknown-linux-gnu aarch64-apple-darwin; do
+            cargo tree --workspace --locked -e normal --target $t --prefix none -f '| {p} | {l} |'
+          done | sed -E 's/ \(\*\)$//' | grep '^| ' | grep -v '^| boxbox-' | sed -E 's/^\| ([^ ]+) v([^ ]+)[^|]*\|/| \1 \2 |/' | sort -u > usadas.txt
+          sed -n '/<!-- cargo -->/,/<!-- fim -->/p' ../TERCEIROS.md | grep -E '^\| [a-z]' | sed -E 's/^(\| [^|]+ \| [^|]+ \|).*/\1/' | sort -u > escritas.txt
+          cat usadas.txt
+          test -s usadas.txt && diff usadas.txt escritas.txt
+          mkdir -p licencas
+          while read -r _ name version _; do
+            for f in ~/.cargo/registry/src/*/"$name-$version"/{LICENSE,LICENCE,COPYING,UNLICENSE,NOTICE,license}*; do
+              if [ -f "$f" ]; then cp "$f" "licencas/$name-$version-$(basename "$f")"; fi
+            done
+            ls licencas | grep -q "^$name-$version-" || echo "sem texto de licença no pacote: $name $version"
+          done < usadas.txt
+          ls licencas
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.os == 'ubuntu-latest'
+        with:
+          name: licencas
+          path: nucleo/licencas
       - uses: actions/upload-artifact@v7
         if: always() && matrix.os == 'ubuntu-latest'
         with:
           name: Cargo.lock
           path: nucleo/Cargo.lock
+      - name: O C# responde igual aos mesmos casos
+        if: always() && matrix.os == 'windows-latest' && startsWith(github.ref, 'refs/heads/rust-')
+        working-directory: .
+        shell: powershell
+        run: |
+          .\build.ps1
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','nucleo.txt','2' -PassThru -Wait
+          $all = Get-Content nucleo.txt -Encoding UTF8; $all | Select-Object -Last 1; $text = $all -join [char]10
+          $mine = [regex]::Matches($text, '(?m)^(ok    |FALHA )(responde igual ao n|as travas respondem igual|e procuram as mesmas)[^\n]*(\n  [^\n]*)*'); $mine | ForEach-Object { $_.Value }; $all | Where-Object { $_ -match "^FALHA" }
+          if ($mine.Count -ne 5 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }

@@ -1,0 +1,63 @@
+# Os passos que a IA escreve (Step.Parse) e achar uma conversa pelo assunto (Recall e Topic).
+# Os mesmos casos para as duas versões: src/TestsAgent.cs e nucleo/agente/tests/casos.rs.
+# resposta, o que é perguntado e com o quê. Separados por tabulação; \n é outra linha, \\ é uma barra e nada é não responder.
+# passos, como são guardados
+clicar 12 "Salvar como"	passo	clicar 12 "Salvar como"
+clicar "Salvar"	passo	- clicar "Salvar"
+tecla ctrl+l	passo	2. tecla ctrl+l
+abrir https://a.com/x	passo	`abrir https://a.com/x`
+nada	passo	Claro! Vou clicar agora
+nada	passo	escrever 3
+nada	passo	perguntar
+nada	passo	apagar tudo
+escrever 4 "Nome" | Ana | Souza\\nfim	passo	escrever 4 "Nome" | Ana | Souza\\nfim
+clicar 3 "Fechar"	passo	CLICAR #3 Fechar
+escrever - | oi	passo	escrever - | oi
+escrever - | oi	passo	escrever | oi
+ponto 10 20 | Fechar	passo	ponto 10 20 | Fechar
+nada	passo	ponto aqui
+ponto duplo 10, 20	passo	ponto duplo 10, 20
+arrastar 1 "a" | 2 "b"	passo	arrastar 1 "a" | 2 "b"
+nada	passo	arrastar 1 "a"
+foto "janela"	passo	foto da janela
+foto "tela"	passo	foto
+ler	passo	ler
+pronto | 	passo	pronto
+pronto | Feito	passo	pronto | "Feito"
+nada	passo	buscar
+desenhar | um gato	passo	desenhar 3 | um gato
+tracar "1 1 2 2" | azul	passo	tracar 1 1 2 2 | azul
+nada	passo	tracar 1 1
+esperar "Instalando"	passo	esperar sumir Instalando
+abrir a|b	passo	abrir a|b
+nada	passo	clicar 99999999999 x
+clicar "Olá"	passo	clicar “Olá”
+rolar baixo 5	passo	• rolar baixo 5
+janela "2"	passo	janela 2
+nada	passo	clicar
+nada	passo	
+# raízes e assuntos parecidos
+receit bol cenour	raízes	receitas de bolo de cenoura
+procur arquiv baixad	raízes	procurando os arquivos baixados
+	raízes	que com uma
+pae caf	raízes	pães e cafés
+instal jog	raízes	instalação do jogo
+1	parecida	bolo de cenoura	bolos de cenouras
+0.333	parecida	bolo de cenoura	bolo de milho
+0	parecida	bolo	carro
+0	parecida		bolo
+1 2	acha	receita de bolo	vi um filme|receita de bolo de cenoura|bolo
+0 1	acha	cenouras	cenoura|cenora|nada
+nada	acha	de com	a|b
+nada	acha	carro	bolo|pão
+sim	sozinha	tem algum circo na minha cidade no momento?
+não	sozinha	qual a capital da austrália e a população dela?
+não	sozinha	quanto isso custa em dólar hoje?
+não	sozinha	como assim?
+sim	sozinha	qual é a melhor receita de pão caseiro
+Planejar uma viagem para Ouro Preto	título	me ajuda a planejar uma viagem para Ouro Preto
+Oi	título	oi
+Conversa	título	
+Receita de bolo de cenoura	título	quero uma receita de bolo de cenoura. Pode ser simples?
+Editor de fotos	título	abre o editor de fotos
+Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…	título	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

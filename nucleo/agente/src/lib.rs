@@ -1,0 +1,16 @@
+//! What the agent understands and checks without any AI. The same answers as the C#, checked against the same cases in
+//! `nucleo/casos`. No window, no file, no network and no clock: the time comes in the call.
+#![forbid(unsafe_code)]
+
+pub mod checks;
+pub mod clock;
+pub mod course;
+pub mod fake;
+pub mod hands;
+pub mod lists;
+pub mod money;
+pub mod recall;
+pub mod steps;
+pub mod sums;
+pub mod talk;
+mod rx;
