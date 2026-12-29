@@ -7346,3 +7346,5 @@ Desligado. Fora do menu: 	Off. Out of the menu:
 Não encontrei esse teclado neste computador.	I did not find that keyboard on this computer.
 Passar para outra pessoa o que você ensinou, ou usar o que ela ensinou.	Give somebody what you taught, or use what they taught.
 Nada sai antes de você confirmar.	Nothing leaves before you confirm.
+Os caminhos que ele guardou, e como mostrar um novo.	The ways it kept, and how to show it a new one.
+O que você ensinou em jogo offline, para ele repetir.	What you taught in an offline game, for it to repeat.
