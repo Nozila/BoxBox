@@ -31,7 +31,7 @@ namespace BoxBox
     public sealed class Stats
     {
         public double CpuTemp { get; set; } public double CpuMhz { get; set; } public double CpuWatts { get; set; } public double CpuUse { get; set; }
-        public double GpuTemp { get; set; } public double GpuMhz { get; set; } public double GpuWatts { get; set; } public double GpuUse { get; set; }
+        public double GpuTemp { get; set; } public double GpuMhz { get; set; } public double GpuWatts { get; set; } public double GpuUse { get; set; } public double VideoMhz { get; set; } public int FanShare { get; set; } public double Lag { get; set; } // clock of its memory; its fans in percent; milliseconds from a command to the frame leaving the game; -1 = not known
         public double FreeGb { get; set; } public double TotalGb { get; set; }
         public double Ceiling { get; set; } public bool CpuHot { get; set; } public bool GpuHot { get; set; } public bool GpuPower { get; set; }
         public bool GpuSpare { get; set; }       // the driver lowered the clock for lack of work
@@ -61,6 +61,7 @@ namespace BoxBox
         public bool Careful { get; set; } /* held because the AI is working on a chip that already fell */ public bool Steady { get; set; } public double Ahead { get; set; } // temperature of the graphics chip expected in a minute, -1 while the forecast is on trial
         public int Fans { get; set; } public int FanCpu { get; set; } public int FanGpu { get; set; } // 1 = told to run at maximum; rpm, -1 = not known
         public double Core { get; set; } public int[] Cores { get; set; } // busiest logical processor and all of them, percent
+        public int[] Clocks { get; set; } public int[] Away { get; set; } public double Share { get; set; } public string ShareBy { get; set; } [ScriptIgnore] public double[] Tops; // of each logical processor: MHz now, and 1 when Windows put it away; how far the small cores go against the fast ones and where that came from (Ratio); the highest of each kind in this reading, percent
         public int Locked { get; set; }          // the frame rate the game is being held at, 0 = none
         public string Dlss { get; set; } public string Made { get; set; } public string Reflex { get; set; } // what the game has written in its own file, null = not known
         [ScriptIgnore] public string Exe;        // full path of the game
@@ -72,7 +73,7 @@ namespace BoxBox
         public double Rest1 { get; set; } public double Rest2 { get; set; } public double Rest3 { get; set; } public double Idle { get; set; } public int Parked { get; set; } // share of the time in each level of rest, percent; cores put away by Windows
         public int Charge { get; set; }          // battery limit in force, 0 = none, -1 = not available
         public TapeState Tape { get; set; } // the recorder, null while it is not in use
-        public Stats() { CpuHold = ""; CpuPromise = Rest1 = Rest2 = Rest3 = Idle = -1; CpuMarks = Parked = -1; Core = Ahead = VideoUsed = -1; MouseLeft = FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
+        public Stats() { CpuHold = ""; CpuPromise = Rest1 = Rest2 = Rest3 = Idle = -1; CpuMarks = Parked = -1; Core = Ahead = VideoUsed = VideoMhz = Lag = FanShare = -1; MouseLeft = FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
 
         public const double LowMemory = 1.5;
         /// Why there is no frame rate, in the words of the screens. fresh: the part with permission already listens to both sources.
@@ -149,7 +150,7 @@ namespace BoxBox
     }
 
     /// NVIDIA's own library. Asking it anything keeps the graphics chip awake, so it is only used on demand.
-    sealed class Nvidia
+    sealed partial class Nvidia
     {
         [StructLayout(LayoutKind.Sequential)] struct Use { public uint Gpu, Memory; }
         [DllImport("nvml", EntryPoint = "nvmlInit_v2")] static extern int Init();
@@ -189,8 +190,8 @@ namespace BoxBox
         }
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetClockOffsets")] static extern int GetOffset(IntPtr d, ref Shift s); [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimitConstraints")] static extern int PowerRange(IntPtr d, out uint least, out uint most); [DllImport("nvml", EntryPoint = "nvmlDeviceSetPowerManagementLimit")] static extern int PowerSet(IntPtr d, uint mw);
         /// How far the memory may go and how many watts the chip takes, 0 when the driver does not let it change.
-        public struct Span { public int Memory, Least, Watts, Fans, FanLeast; } // Fans: how many this card lets a program drive; none in most notebooks
-        public Span Reach() { Span r = new Span(); try { if (!Open()) return r; Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Kind = 2; if (GetOffset(device, ref s) == 0) r.Memory = Math.Max(0, s.Max); uint a, b; if (PowerRange(device, out a, out b) == 0 && b > a) { r.Least = (int)a / 1000; r.Watts = (int)b / 1000; } uint n, low, high; if (FanCount(device, out n) == 0 && n > 0 && FanRange(device, out low, out high) == 0 && high > low) { r.Fans = (int)n; r.FanLeast = (int)low; } } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } return r; }
+        public struct Span { public int Memory, Least, Watts, Fans, FanLeast, WarmLeast, WarmMost, WarmNow; } // Fans: how many this card lets a program drive; none in most notebooks
+        public Span Reach() { Span r = new Span(); try { if (!Open()) return r; Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Kind = 2; if (GetOffset(device, ref s) == 0) r.Memory = Math.Max(0, s.Max); uint a, b; if (PowerRange(device, out a, out b) == 0 && b > a) { r.Least = (int)a / 1000; r.Watts = (int)b / 1000; } uint n, low, high; if (FanCount(device, out n) == 0 && n > 0 && FanRange(device, out low, out high) == 0 && high > low) { r.Fans = (int)n; r.FanLeast = (int)low; } int[] w = WarmRange(); r.WarmLeast = w[0]; r.WarmMost = w[1]; r.WarmNow = w[2]; } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } return r; }
         /// Only the elevated helper may. watts: share of the most this chip takes; 0 leaves it the way it came. What was never changed is never written.
         public int More(int memory, int watts)
         {
@@ -212,7 +213,7 @@ namespace BoxBox
                 if (first == 0) s.GpuUse = u.Gpu;
                 if (Temperature(device, 0, out v) == 0) s.GpuTemp = v;
                 Left(s); Space m; if (MemoryOf(device, out m) == 0) { s.VideoUsed = m.Used / 1073741824.0; s.VideoTotal = m.Total / 1073741824.0; } if (Power(device, out v) == 0) s.GpuWatts = v / 1000.0;
-                if (Clock(device, 0, out v) == 0) s.GpuMhz = v;
+                if (Clock(device, 0, out v) == 0) s.GpuMhz = v; Aside(s);
                 if (Reasons(device, out r) == 0) { s.GpuHot = (r & 0x60) != 0; s.GpuPower = (r & 0x84) != 0; s.GpuSpare = (r & 1) != 0; }
             }
             catch (DllNotFoundException) { broken = true; }
@@ -254,14 +255,14 @@ namespace BoxBox
         [DllImport("pdh")] static extern uint PdhCollectQueryData(IntPtr query);
         [DllImport("pdh")] static extern uint PdhGetFormattedCounterValue(IntPtr counter, uint format, IntPtr type, out Value v);
         [DllImport("pdh")] static extern uint PdhCloseQuery(IntPtr query);
-        IntPtr query, zones; readonly IntPtr packages; readonly IntPtr zone, watts, use, nominal, promise, marks, parked, rest1, rest2, rest3, idle; readonly Zones unknown = new Zones(); readonly IntPtr[] speed = new IntPtr[4], cores = new IntPtr[Math.Min(64, Environment.ProcessorCount)]; Stopwatch age;
+        IntPtr query, zones; readonly IntPtr packages; readonly IntPtr zone, watts, use, nominal, pace, promise, marks, parked, rest1, rest2, rest3, idle; readonly Zones unknown = new Zones(); readonly IntPtr[] cores = new IntPtr[Math.Min(64, Environment.ProcessorCount)]; Stopwatch age;
         public Counters()
         {
             if (PdhOpenQuery(null, IntPtr.Zero, out zones) != 0 || PdhAddEnglishCounter(zones, Machine.Known ? @"\Thermal Zone Information(\_TZ.TZ0)\High Precision Temperature" : @"\Thermal Zone Information(*)\High Precision Temperature", IntPtr.Zero, out zone) != 0) zone = IntPtr.Zero;
             if (PdhOpenQuery(null, IntPtr.Zero, out query) != 0) { query = IntPtr.Zero; return; }
             watts = Add(@"\Energy Meter(RAPL_Package0_PKG)\Power"); if (watts == IntPtr.Zero) packages = Add(@"\Energy Meter(*)\Power"); use = Add(@"\Processor Information(_Total)\% Processor Time"); nominal = Add(@"\Processor Information(0,0)\Processor Frequency");
             for (int i = 0; i < cores.Length; i++) cores[i] = Add(@"\Processor Information(0," + i + @")\% Processor Time");
-            for (int i = 0; i < 4; i++) speed[i] = Add(@"\Processor Information(0," + i * 2 + @")\% Processor Performance"); // one thread of each performance core
+            pace = Add(@"\Processor Information(*)\% Processor Performance"); // of the speed without boost, even while Windows shows another number as the frequency
             promise = Add(@"\Processor Information(*)\% Performance Limit"); marks = Add(@"\Processor Information(*)\Performance Limit Flags"); parked = Add(@"\Processor Information(*)\Parking Status"); rest1 = Add(@"\Processor Information(_Total)\% C1 Time"); rest2 = Add(@"\Processor Information(_Total)\% C2 Time"); rest3 = Add(@"\Processor Information(_Total)\% C3 Time"); idle = Add(@"\Processor Information(_Total)\% Idle Time");
         }
         internal readonly Rein Rein = new Rein(); static List<KeyValuePair<string, double>> Every(IntPtr c) { List<KeyValuePair<string, double>> l = new List<KeyValuePair<string, double>>(); Adapter.Each(c, delegate(string n, double v) { l.Add(new KeyValuePair<string, double>(n, v)); }); return l; }
@@ -273,10 +274,10 @@ namespace BoxBox
         {
             if (query == IntPtr.Zero || PdhCollectQueryData(query) != 0) return;
             bool first = age == null || age.ElapsedMilliseconds > 10000; age = Stopwatch.StartNew(); if (first) return; // every value is a difference between two readings
-            double w = packages == IntPtr.Zero ? Get(watts) : Package(packages), mhz = Get(nominal), sum = 0; int n = 0; if (w >= 0) s.CpuWatts = w / 1000; s.CpuUse = Get(use); s.Cores = new int[cores.Length]; for (int i = 0; i < cores.Length; i++) { double c = Math.Max(0, Math.Min(100, Get(cores[i]))); s.Cores[i] = (int)Math.Round(c); s.Core = Math.Max(s.Core, c); }
-            Rein.Cores(s, Every(promise), Every(marks)); s.Rest1 = Get(rest1); s.Rest2 = Get(rest2); s.Rest3 = Get(rest3); s.Idle = Get(idle); if (parked != IntPtr.Zero) { s.Parked = 0; foreach (KeyValuePair<string, double> p in Every(parked)) if (p.Key.IndexOf("_Total", StringComparison.OrdinalIgnoreCase) < 0 && p.Value > 0) s.Parked++; }
-            foreach (IntPtr c in speed) { double p = Get(c); if (p > 0) { sum += p; n++; } }
-            if (n > 0 && mhz > 0) s.CpuMhz = sum / n * mhz / 100;
+            double w = packages == IntPtr.Zero ? Get(watts) : Package(packages), mhz = Get(nominal); if (w >= 0) s.CpuWatts = w / 1000; s.CpuUse = Get(use); s.Cores = new int[cores.Length]; for (int i = 0; i < cores.Length; i++) { double c = Math.Max(0, Math.Min(100, Get(cores[i]))); s.Cores[i] = (int)Math.Round(c); s.Core = Math.Max(s.Core, c); }
+            Rein.Cores(s, Every(promise), Every(marks)); s.Rest1 = Get(rest1); s.Rest2 = Get(rest2); s.Rest3 = Get(rest3); s.Idle = Get(idle); if (parked != IntPtr.Zero) { s.Parked = 0; s.Away = new int[cores.Length]; foreach (KeyValuePair<string, double> p in Every(parked)) if (p.Key.IndexOf("_Total", StringComparison.OrdinalIgnoreCase) < 0 && p.Value > 0) { s.Parked++; int at = Rein.First(p.Key); if (at >= 0 && at < cores.Length) s.Away[at] = 1; } }
+            Dictionary<string, double> now = new Dictionary<string, double>(); foreach (KeyValuePair<string, double> p in Every(pace)) if (p.Value > 0) now[p.Key] = p.Value; double full = Chip.Promise > 0 ? Chip.Promise : mhz; if (now.Count == 0 || full <= 0) return; // the "frequency" of a thread drops now and then to that of a slower state, and multiplying by it told less clock than there was
+            s.Clocks = new int[cores.Length]; for (int i = 0; i < cores.Length; i++) { double v; if (now.TryGetValue("0," + i, out v)) s.Clocks[i] = (int)Math.Round(v * full / 100); } double fast = Heart.Fast(Heart.Here, now); if (fast < 0) { double sum = 0; int n = 0; foreach (KeyValuePair<string, double> p in now) if (Rein.First(p.Key) >= 0) { sum += p.Value; n++; } fast = n == 0 ? -1 : sum / n; } if (fast > 0) s.CpuMhz = fast * full / 100; s.Tops = Heart.Peaks(Heart.Here, now);
         }
         /// The meter of the whole processor on boards that give it another name.
         static double Package(IntPtr c) { double best = -1; Adapter.Each(c, delegate(string n, double v) { string u = (n ?? "").ToUpperInvariant(); if (u.Contains("PKG") || u.Contains("PACKAGE") || u.Contains("SOCKET")) best = Math.Max(best, v); }); return best; }
@@ -370,7 +371,7 @@ namespace BoxBox
         [StructLayout(LayoutKind.Sequential)] sealed class MemoryInfo { public uint Size = 64, Load; public ulong Total, Free, TotalPage, FreePage, TotalVirtual, FreeVirtual, Extended; }
         [DllImport("kernel32")] static extern bool GlobalMemoryStatusEx([In, Out] MemoryInfo m);
         readonly IPower firmware; readonly IGpu control; readonly IClockLimit plan; internal CpuPlan Choices; internal CardKeeper Card; readonly Thermostat thermostat; readonly Tamer tamer; readonly Thermometer meter; double temperature = -1; readonly string folder, file; readonly Thread thread; readonly AutoResetEvent wake = new AutoResetEvent(false);
-        readonly Forecast forecast; readonly Nvidia gpu = new Nvidia(); readonly Adapter other = new Adapter(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
+        readonly Ratio ratio; readonly Forecast forecast; readonly Nvidia gpu = new Nvidia(); readonly Adapter other = new Adapter(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
         readonly List<Session> sessions = new List<Session>(); readonly List<string> heavy = new List<string>(); readonly List<int> usual = new List<int>(), peaks = new List<int>();
         bool held_; volatile bool stopping, watching, again; volatile Config config; volatile int gameId; Found found; Session session; string game, candidate, problem, ts, ceilingOf, thermo = "off"; DateTime opened; bool shifted, allowed = true, refusal; int before = -1, chosen = -1; double ceiling = 100, suspicion, scanIn = 12, over; bool learnt;
         readonly Written written = new Written(); Lamp lamp = new Lamp(); string path; Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
@@ -387,7 +388,7 @@ namespace BoxBox
         public Monitor(IPower p, IGpu g, IClockLimit limit, Config c, string sessionFile)
         {
             if (limit is PowerPlan) Choices = new CpuPlan(Path.Combine(Path.GetDirectoryName(sessionFile), "energia-original.json"), new WindowsPlans()); if (limit is PowerPlan) cardFile = Path.Combine(Path.GetDirectoryName(sessionFile), "placa-original.json"); firmware = p; control = g; plan = limit; thermostat = limit == null ? null : new Thermostat(limit); config = c.Clone(); tamer = new Tamer(Path.Combine(Path.GetDirectoryName(sessionFile), "termostato.json"), Chip.Name); if (thermostat != null) thermostat.Use(tamer.Use); chosen = config.PowerMode; meter = new Thermometer(delegate { return firmware.CpuTemperature; }, counters.Temperature); /* elsewhere that sensor may be some other part of the board */ file = sessionFile; folder = Path.GetDirectoryName(file);
-            recorder = new Recorder(History); learner = new Learner(Path.Combine(folder, "aprendido.json")); forecast = new Forecast(Path.Combine(folder, "previsao.json")); shelf = new Shelf(Path.Combine(folder, "jogos.json"));
+            recorder = new Recorder(History); learner = new Learner(Path.Combine(folder, "aprendido.json")); forecast = new Forecast(Path.Combine(folder, "previsao.json")); ratio = new Ratio(Path.Combine(folder, "nucleos.json"), Chip.Name, Chip.Mixed); if (limit is PowerPlan) Chip.Share = ratio.Share; shelf = new Shelf(Path.Combine(folder, "jogos.json"));
             thread = new Thread(Run, 512 * 1024); thread.IsBackground = true; thread.Priority = ThreadPriority.AboveNormal; // it holds the temperature, so a full processor must not starve it
             sessions.AddRange(Session.Load(file));
         }
@@ -434,6 +435,7 @@ namespace BoxBox
         {
             if (plan != null) plan.Restore(); if (Choices != null) Choices.Restore(); FindCard(); if (Card != null && Card.Left) Card.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
             Ledger.Edit(folder, delegate(Ledger l) { l.Begun(DateTime.Now); }); watcher.Turns.Began = delegate(Warn w, Stats s) { Ledger.Edit(folder, delegate(Ledger l) { l.Begin(w, s.Key ?? s.Game, s.Name ?? s.Game, Watcher.Measure(w.Id, s), DateTime.Now); }); }; watcher.Turns.Ended = delegate(string id, Stats s, int seconds, bool left) { Ledger.Edit(folder, delegate(Ledger l) { l.End(id, s.Key ?? s.Game, Watcher.Measure(id, s), seconds, left, DateTime.Now); }); };
+            if (Chip.Mixed) ThreadPool.QueueUserWorkItem(delegate { try { told = (int)(Ratio.Ask(Heart.Here, Chip.Told ? Chip.Top : 0) * 10000); } catch (Exception) { } }); // without it, only the measuring is left
             Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3, cool = 0, ports = -60, unread = 0; bool warm = false; Signs signs = new Signs();
             while (!stopping)
             {
@@ -444,7 +446,7 @@ namespace BoxBox
                     if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); if ((unread += passed) > 21600 && gameId == 0) { unread = 0; Scan(); } /* a computer that stays on for days still has to be read */ Brake(card, DateTime.Now); held_ = card;
                     if (watching || gameId != 0 || warm || card)
                     {
-                        Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); counters.Rein.Judge(s, passed); Drive(s, front, passed); if (careful) { s.Careful = true; if (s.Cap > 0) s.Held = s.Cap; }
+                        Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Ratio_(s, passed); counters.Rein.Judge(s, passed); Drive(s, front, passed); if (careful) { s.Careful = true; if (s.Cap > 0) s.Held = s.Cap; }
                         if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); forecast.Add(s, passed); s.Ahead = forecast.Next; Trace(s); s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); } else { recorder.Skip(passed); forecast.Break(); } }
                         s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); watcher.Add(s); if (Testing != null) Testing(config, s, front, passed); if (Report != null) Report(s); if (Glance != null) Glance(config, s);
                     }
@@ -486,6 +488,12 @@ namespace BoxBox
             }
             s.ClockLimit = thermostat.Limit; s.Thermo = thermo;
         }
+        volatile int told; int heard;
+        /// How far the small cores go is only learned with nothing holding the processor: a limit, heat, the battery or a choice of the person would teach a wrong proportion.
+        void Ratio_(Stats s, double passed)
+        {
+            bool turned = false; if (told != heard) { heard = told; ratio.Told(told / 10000.0); turned = true; } bool free = s.ClockLimit == 0 && !s.Unplugged && !s.CpuHot && (s.CpuPromise < 0 || s.CpuPromise > 97) && (Choices == null || Choices.InForce == ""); if (free && s.Tops != null) turned |= ratio.Add(s.Tops[0], s.Tops[1], passed); if (turned && plan is PowerPlan) Chip.Share = ratio.Share; s.Share = ratio.Share; s.ShareBy = ratio.By;
+        }
         /// Everything that is adjusted while a game runs, besides the power mode and the temperature.
         /// Reading the graphics chip wakes it, so it stops only after two minutes far from the limit.
         internal static bool Stays(bool was, bool hot, double cool) { return hot || was && cool < 120; }
@@ -502,10 +510,9 @@ namespace BoxBox
         string cardFile;
         /// Radeon and Arc only, and only where there is no NVIDIA: that one has its own way here.
         void FindCard() { if (cardFile == null || Card != null || DriverProfile.Present) return; string who; using (Adapter a = new Adapter()) { a.Read(new Stats()); who = Cards.Maker(a.Name); } if (who == "amd" || who == "intel") Card = new CardKeeper(cardFile, who, CardKeeper.For); }
-        bool CardAsked { get { return config.CardSet.Count > 0 || config.GpuFans != ""; } }
         void Tune_()
         {
-            if (Card == null) return; GameProfile p = found == null ? null : config.Game(found.Key); bool on = config.GameMode && !config.Steady && CardAsked && (p == null || p.Focus != "original"); Card.Set(on ? config.CardSet : null, on ? config.GpuFans : "", config.CardAccepted); if (on && Card.Error != 0) problem = CardKeeper.Why(Card.Error); if (config.GameMode) Signed(on && Card.Error != 0 ? CardProof.Mixed : on ? CardProof.Sign(0, "", 0, 0, 0, config.GpuFans, config.CardSet) : ""); if (Card.On && Card.Error == 0) { tuned = true; Mark(true); } else if (tuned) { tuned = false; Mark(false); }
+            if (Card == null) return; GameProfile p = found == null ? null : config.Game(found.Key); Dictionary<string, int> set = config.CardFor(found == null ? null : found.Key); bool on = config.GameMode && !config.Steady && (set.Count > 0 || config.GpuFans != "") && (p == null || p.Focus != "original"); Card.Set(on ? set : null, on ? config.GpuFans : "", config.CardAccepted); if (on && Card.Error != 0) problem = CardKeeper.Why(Card.Error); else if (on && Card.Clash != null) problem = Lang.T("O driver não deixou ligado, porque não funciona junto com outra escolha: ") + Card.Clash + "."; if (config.GameMode) Signed(on && Card.Error != 0 ? CardProof.Mixed : on ? CardProof.Sign(0, "", 0, 0, 0, config.GpuFans, set) : ""); if (Card.On && Card.Error == 0 && (CardKeeper.Deep(set) || config.GpuFans != "")) { tuned = true; Mark(true); } /* what only changes the picture does not take the blame for a fall */ else if (tuned) { tuned = false; Mark(false); }
         }
         bool tuned;
         /// Written with the match, so that later the ones with these choices can be compared with the ones without.
@@ -524,7 +531,7 @@ namespace BoxBox
                 if (!allowed) balance.Pause(); else { balance.Step(s, focus, seconds); if (balance.Lost < 0 && focus == "auto" && hold == 0) learner.Note(found.Key, balance.Lost); balance.Lost = 0; }
             }
             int cap = balance.Cap; if (hold > 0 && (cap == 0 || hold <= cap)) { cap = hold; if (s.Cap == hold) s.Held = hold; } over = s.Cap > 0 && s.Cap == cap && s.GpuMhz > s.Cap + 45 ? over + seconds : 0; if (over > 15) problem = Lang.T("A placa passou do clock pedido. O driver não está obedecendo ao limite.");
-            bool faster = !steady && focus != "original" && config.GpuMemory > 0 && Setup.Extras; if (offset > 0 || faster || drawn) Mark(true); if (pen != null) { pen.Curve(drawn ? config.GpuCurve : ""); pen.Fans(pen.CurveReady ? config.GpuFans : ""); if (drawn && pen.CurveError != 0) problem = VoltCurve.Why(pen.CurveError); else if (config.GpuFans != "" && pen.FanError != 0) problem = Lang.T("A placa não aceitou a curva das ventoinhas (código ") + pen.FanError + Lang.T("). Ela voltou a cuidar sozinha."); } control.More(steady || focus == "original" ? 0 : config.GpuMemory, steady || focus == "original" ? 0 : p != null && p.Watts > 0 ? p.Watts : config.GpuWatts); control.Want(offset, cap, gameId); s.Dark = lamp.Add(front && s.GpuUse >= 20, s.Fps, seconds); if (offset == 0 && !faster && !drawn) Mark(false); bool plain = steady || focus == "original"; Signed(control.Error != 0 || drawn && pen.CurveError != 0 ? CardProof.Mixed : CardProof.Sign(offset, drawn ? config.GpuCurve : "", faster ? config.GpuMemory : 0, plain || !Setup.Extras ? 0 : p != null && p.Watts > 0 ? p.Watts : config.GpuWatts, hold, pen != null && pen.CurveReady && pen.FanError == 0 ? config.GpuFans : "", null)); Learner.Notes n = learner.Of(found.Key); s.LearnPairs = n.Pairs.Count; s.LearnVerdict = n.Verdict; s.LearnGain = n.Gain;
+            bool faster = !steady && focus != "original" && config.GpuMemory > 0 && Setup.Extras; if (offset > 0 || faster || drawn) Mark(true); if (pen != null) { pen.Curve(drawn ? config.GpuCurve : ""); pen.Fans(pen.CurveReady ? config.GpuFans : ""); if (drawn && pen.CurveError != 0) problem = VoltCurve.Why(pen.CurveError); else if (config.GpuFans != "" && pen.FanError != 0) problem = Lang.T("A placa não aceitou a curva das ventoinhas (código ") + pen.FanError + Lang.T("). Ela voltou a cuidar sozinha."); } control.More(steady || focus == "original" ? 0 : config.GpuMemory, steady || focus == "original" ? 0 : p != null && p.Watts > 0 ? p.Watts : config.GpuWatts); IWarm heat = control as IWarm; int warm = steady || focus == "original" || heat == null || !heat.WarmReady ? 0 : config.GpuWarm; if (heat != null) { heat.Extra(warm, config.Hud != null && config.Hud.Pieces != null && config.Hud.Pieces.Contains("lag")); if (warm > 0 && heat.WarmError != 0) problem = Lang.T("A placa não aceitou o limite de temperatura (código ") + heat.WarmError + Lang.T("). Ela segue com o original."); } control.Want(offset, cap, gameId); s.Dark = lamp.Add(front && s.GpuUse >= 20, s.Fps, seconds); if (offset == 0 && !faster && !drawn) Mark(false); bool plain = steady || focus == "original"; Signed(control.Error != 0 || drawn && pen.CurveError != 0 ? CardProof.Mixed : CardProof.Sign(offset, drawn ? config.GpuCurve : "", faster ? config.GpuMemory : 0, plain || !Setup.Extras ? 0 : p != null && p.Watts > 0 ? p.Watts : config.GpuWatts, hold, pen != null && pen.CurveReady && pen.FanError == 0 ? config.GpuFans : "", null, warm > 0 && heat.WarmError == 0 ? warm : 0)); Learner.Notes n = learner.Of(found.Key); s.LearnPairs = n.Pairs.Count; s.LearnVerdict = n.Verdict; s.LearnGain = n.Gain;
             if (control.Error != 0) problem = Lang.T("O driver da NVIDIA recusou o ajuste (código ") + control.Error + Lang.T("). A placa está no original.");
         }
         void Trace(Stats s) { if (s.Fps <= 0) return; usual.Add((int)(10000 / s.Fps)); peaks.Add((int)(10 * Math.Max(1000 / s.Fps, s.Worst))); if (usual.Count > 120) { usual.RemoveAt(0); peaks.RemoveAt(0); } }
@@ -588,7 +595,7 @@ namespace BoxBox
             Stats s = new Stats(); MemoryInfo m = new MemoryInfo(); if (GlobalMemoryStatusEx(m)) { s.FreeGb = m.Free / 1073741824.0; s.TotalGb = m.Total / 1073741824.0; }
             FindTs(15000); s.Ts = ts != null; if (ts != ceilingOf || ceilingAge.ElapsedMilliseconds > 30000) { ceilingOf = ts; ceiling = string.IsNullOrEmpty(ts) ? 100 : ThrottleStop.Ceiling(ts); ceilingAge.Restart(); }
             counters.Read(s); Panel(s); s.Ceiling = !s.Ts && thermostat != null && config.Thermostat && thermostat.Obeyed ? config.Ceiling : ceiling; s.CpuHot = s.CpuTemp >= s.Ceiling - 2; gpu.Read(s); if (gpu.Missing) other.Read(s); s.Unplugged = !Plugged; if (hzAge == null || hzAge.ElapsedMilliseconds > 60000) { hzAge = Stopwatch.StartNew(); hz = Watcher.Fastest(); } s.Hz = hz;
-            s.Game = game; if (game != null) { s.Name = found.Name; s.Key = found.Key; s.Part = found.Part; written.Fill(s, path, found.Part); s.Played = (int)(DateTime.UtcNow - opened).TotalSeconds; } s.Fps = control.Fps; s.Low = control.Low; s.Worst = control.Worst; s.Stutters = control.Stutters; s.Offset = control.Offset; s.Cap = control.Cap; s.Ready = control.Ready;
+            s.Game = game; if (game != null) { s.Name = found.Name; s.Key = found.Key; s.Part = found.Part; written.Fill(s, path, found.Part); s.Played = (int)(DateTime.UtcNow - opened).TotalSeconds; } s.Fps = control.Fps; s.Low = control.Low; s.Worst = control.Worst; s.Stutters = control.Stutters; IWarm extra = control as IWarm; if (extra != null) s.Lag = extra.Lag; s.Offset = control.Offset; s.Cap = control.Cap; s.Ready = control.Ready;
             Blame.Watch(s); s.Heavy.AddRange(heavy); if (Extra != null) Extra(s); s.Candidate = candidate; if (problem != null) s.Problem = problem; return s;
         }
         public void Dispose() { stopping = true; wake.Set(); if (thread.IsAlive) thread.Join(5000); else { gpu.Close(); busy.Dispose(); } counters.Dispose(); }

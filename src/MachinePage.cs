@@ -23,11 +23,23 @@ namespace BoxBox
         }
         void Hold_(Stats s)
         {
-            if (example && s.CpuHold == "") { s.CpuHold = s.CpuTemp > 0 && s.CpuTemp < 88 ? "free" : "hot"; s.CpuPromise = 100; s.Rest1 = 9; s.Rest2 = 6; s.Rest3 = 21; s.Idle = 36; s.CpuUse = 64; s.Parked = 0; if (s.CpuTemp <= 0) s.CpuTemp = 94; if (s.Ceiling <= 0) s.Ceiling = 95; }
+            if (example && !Fails_ && !Waits_ && s.CpuHold == "") { s.CpuHold = s.CpuTemp > 0 && s.CpuTemp < 88 ? "free" : "hot"; s.CpuPromise = 100; s.Rest1 = 9; s.Rest2 = 6; s.Rest3 = 21; s.Idle = 36; s.CpuUse = 64; s.Parked = 0; if (s.CpuTemp <= 0) s.CpuTemp = 94; if (s.Ceiling <= 0) s.Ceiling = 95; }
             WireHold(); holdTitle.Text = Rein.Title(s); holdText.Text = Tied(Rein.Text(s)); holdDot.SetResourceReference(Border.BackgroundProperty, s.CpuHold == "" ? "Track" : Rein.Hot(s.CpuHold) ? "Hot" : Rein.Held(s.CpuHold) || s.CpuHold == "watts" ? "Gpu" : "Good");
             Session q = book.Sessions.Find(delegate(Session x) { return x.CpuSeen >= 60; }); string past = Rein.Past(q); holdPast.Text = past == null ? "" : Lang.T("Na última partida medida, ") + q.Title() + ": " + past + "."; holdPast.Visibility = If(past != null);
             int all = Environment.ProcessorCount; double light = s.Rest1 < 0 && s.Rest2 < 0 ? -1 : Math.Max(0, s.Rest1) + Math.Max(0, s.Rest2); double[] v = { s.CpuPromise, s.CpuUse, light, s.Rest3, s.Parked < 0 ? -1 : 100.0 * s.Parked / all }; for (int i = 0; i < v.Length; i++) { holdBars[i].Set(Math.Max(0, v[i]) / 100, i == 0 && v[i] >= 0 && v[i] <= 97 ? "Hot" : i == 1 ? "Cpu" : "Text"); holdValues[i].Text = v[i] < 0 ? Lang.T("Sem leitura") : i == 4 ? s.Parked + Lang.T(" de ") + all : Num(Math.Min(100, v[i]), "0") + "%"; }
         }
+
+        // ---- nothing was read: still asking, or nobody answered
+        DateTime muteSince, muteLook, chipSince, chipLook; string chipState;
+        /// "" with something read, "read" in the first seconds without it, "bad" after them. Coming back to the page starts the count again.
+        internal static string Silent(bool none, DateTime now, ref DateTime since, ref DateTime look) { if (!none || (now - look).TotalSeconds > 5) since = now; look = now; return !none ? "" : (now - since).TotalSeconds > 12 ? "bad" : "read"; }
+        /// The card of NVIDIA: without an answer from the driver, its settings give way to what happened.
+        void ChipSay_()
+        {
+            string state = Fails_ ? "bad" : Waits_ ? "read" : example ? "" : Silent(last.GpuTemp <= 0 && last.GpuUse < 0, DateTime.Now, ref chipSince, ref chipLook); Border b = Get<Border>("OtherGpu"); b.Visibility = If(state != ""); Get<Border>("TuneCard").Visibility = If(state == ""); if (state == chipState) return; chipState = state;
+            b.Child = state == "bad" ? Failed_(Lang.T("O driver da NVIDIA não respondeu"), Lang.T("Sem ele não há temperatura, clock nem ajuste da placa. Nada foi mudado nela. Se continuar assim, reinicie o computador ou reinstale o driver."), Retry_(delegate { chipSince = DateTime.Now; chipState = null; Elsewhere(); })) : state == "read" ? (UIElement)Reading_(Lang.T("Lendo a placa de vídeo"), Lang.T("Leva alguns segundos.")) : null;
+        }
+        string MuteSay_(Stats s) { string state = Fails_ ? "bad" : Waits_ ? "read" : example ? "" : Silent(s.CpuTemp < 0 && s.CpuUse < 0 && s.GpuTemp <= 0, DateTime.Now, ref muteSince, ref muteLook); return state == "bad" ? Lang.T("Os sensores não responderam. Tento de novo sozinho.") : state == "read" ? Lang.T("Lendo os sensores.") : null; }
 
         // ---- the processor while a game is open: only what Windows itself offers
         StackPanel fineRack; StackPanel FineRack { get { return fineRack ?? (fineRack = Rack_(Get<StackPanel>("FineArea"), Lang.T("Para quem gosta de ajustar"), Lang.T("Opcional. À direita, como cada coisa está agora."))); } }
@@ -57,7 +69,7 @@ namespace BoxBox
         void CpuSee() { if (cpuShown != CpuKey) Cpu_(); }
         void Cpu_()
         {
-            cpuShown = CpuKey; WireCpu(); if (!cpuAsked) { cpuAsked = true; if (example) cpuNow = new CpuSetup { Epp = 33, Boost = 2, Awake = 10, Min = 5, Max = 100, Auto = 1 }; else System.Threading.ThreadPool.QueueUserWorkItem(delegate { CpuSetup c; try { c = CpuPlan.Look(new WindowsPlans()); } catch (Exception) { c = new CpuSetup(); } Window.Dispatcher.BeginInvoke(new Action(delegate { cpuNow = c; Cpu_(); })); }); }
+            cpuShown = CpuKey; WireCpu(); if (!cpuAsked) { cpuAsked = true; if (example && Fails_) cpuNow = new CpuSetup(); else if (example && Waits_) cpuNow = null; else if (example) cpuNow = new CpuSetup { Epp = 33, Boost = 2, Awake = 10, Min = 5, Max = 100, Auto = 1 }; else System.Threading.ThreadPool.QueueUserWorkItem(delegate { CpuSetup c; try { c = CpuPlan.Look(new WindowsPlans()); } catch (Exception) { c = new CpuSetup(); } Window.Dispatcher.BeginInvoke(new Action(delegate { cpuNow = c; Cpu_(); })); }); }
             CpuSetup here = CpuHere; if (cpuSaid == null && here.Any) { string g = cpuGame ?? Latest; double? w = g == null ? null : CpuPlan.Worth(book.Sessions, g, here.Sign()); string name = g == null ? "" : Of(g).Name; cpuSaid = w == null ? Lang.T("Ainda sem comparação. Preciso de 3 partidas de 10 minutos com isto e 3 sem, no mesmo jogo.") : w == 0 ? Lang.T("Medido em ") + name + Lang.T(": nenhuma diferença clara de FPS.") : Lang.T("Medido em ") + name + ": " + (w > 0 ? "+" : "−") + Num(Math.Abs(w.Value) * 100, "0.#") + Lang.T("% de FPS com isto."); }
             bool was = loading; loading = true; try { List<KeyValuePair<string, GameInfo>> l = new List<KeyValuePair<string, GameInfo>>(); foreach (KeyValuePair<string, GameInfo> g in book.Games) if (g.Value != null && g.Value.Seconds > 0) l.Add(g); if (cpuScope.Items.Count != l.Count + 1) { l.Sort(delegate(KeyValuePair<string, GameInfo> a, KeyValuePair<string, GameInfo> b) { return b.Value.Seconds.CompareTo(a.Value.Seconds); }); cpuScope.Items.Clear(); cpuScope.Items.Add(new ComboBoxItem { Content = Lang.T("Todos os jogos") }); foreach (KeyValuePair<string, GameInfo> g in l) cpuScope.Items.Add(new ComboBoxItem { Content = g.Value.Name, Tag = g.Key }); } foreach (ComboBoxItem i in cpuScope.Items) if ((string)i.Tag == cpuGame) cpuScope.SelectedItem = i; foreach (Action a in cpuRows) a(); } finally { loading = was; }
         }
