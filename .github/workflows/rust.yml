@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-wayland, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-wayland, idiomas, main]
     paths: ['nucleo/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read

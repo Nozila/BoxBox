@@ -1071,11 +1071,19 @@ nada	faz o contrário	remove cebola do lanche	Sem cebola
 nada	faz o contrário	delete the music	Without music
 nada	faz o contrário	se você não salvar, aperta o botão	Salvar
 nada	faz o contrário	caso não apague sozinho, apaga	Apagar
-nada	faz o contrário	se a foto da Ana não abrir, aperta o botão	Abrir
+o pedido diz para não fazer isso, e “Abrir” faz: procure o que evita ou pula	faz o contrário	se a foto da Ana não abrir, aperta o botão	Abrir
 nada	faz o contrário	caso o Leo não envie, aperta o botão	Enviar
 o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	se chover, não apaga a luz	Apagar
 o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	se der. não apaga a luz	Apagar
 o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	se a luz da varanda do sítio da Ana lá na serra estiver acesa não apaga	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	vê se tem espaço e não apaga nada	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	vê se chegou e não apaga	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	vê se chegou mas não apaga	Apagar
+o pedido diz para não fazer isso, e “Delete” faz: procure o que evita ou pula	faz o contrário	if it rains do not delete the trip	Delete
+nada	faz o contrário	se o Leo não enviar, aperta o botão	Enviar
+nada	faz o contrário	tira essa cebola do lanche	Sem cebola
+nada	faz o contrário	tira toda a cebola do lanche	Sem cebola
+“Sem cebola” deixa de fazer o que foi pedido	faz o contrário	tira o gelo e põe cebola	Sem cebola
 nada	faz o contrário	tira a cebola do lanche	Sem cebola
 nada	faz o contrário	remove o gelo do suco	Sem gelo
 nada	faz o contrário	desliga a música	Sem música

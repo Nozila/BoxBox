@@ -1061,8 +1061,8 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
     let (t, b) = (plain(request), whole(label));
     let ask = words(&t);
     let first = rx!(r"^[a-z]{4,}").caps(&b).map_or("", |m| group(&m, 0));
-    // "Se você não salvar, ..." only says when. In the C# this is a look behind without a fixed length.
-    let only_if = |at: usize| rx!(r"\b(?:se|caso|if)\b[^,.;]{0,40}\z").hit(&t[..at]);
+    // "Se você não salvar, ..." only says when; "vê se chegou e não apaga" forbids. In the C# this is a look behind without a fixed length.
+    let only_if = |at: usize| rx!(r"\b(?:se|caso)(?: (?!e |mas )\w+){0,2} \z|\bif(?: (?!and |but )\w+)? \z").hit(&t[..at]);
     for m in rx!(r"\b(?:nao|nunca|don'?t|do not) (?:(?:e pra|e para|precisa(?:va)?(?: mais)?|quero(?: que)?|deve|pode|deixa|need to|want to) )?([a-z]{4,})\b").all(&t) {
         let (verb, v) = (group(&m, 1), root(group(&m, 1)));
         let does = units(&v) > 2 && root(first) == v && (first == verb || rx!(r"(?:ar|er|ir)$").hit(first));
@@ -1077,7 +1077,7 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
     }
     let what = group(&without, 1);
     // "Tira a cebola" is "Sem cebola"; "tira o fundo e salva" is not "Sair sem salvar".
-    let takes = format!(r"\b(?:tir|remov|retir|exclu|apag|delet|desativ|deslig|cancel)\w* (?:(?:o|a|os|as|the|meu|minha) )?{}\b", escape(what));
+    let takes = format!(r"\b(?:tir|remov|retir|exclu|apag|delet|desativ|deslig|cancel)\w* (?:(?:o|a|os|as|the|meu|minha|ess[ae]|est[ae]|tod[ao]|this|that) ){{0,2}}{}\b", escape(what));
     if Rx::new(&takes).hit(&t) {
         return None;
     }
