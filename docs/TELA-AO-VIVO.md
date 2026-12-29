@@ -32,6 +32,17 @@ A tela, o que é digitado e o controle do computador. O caminho é o mesmo do pa
 
 ## Como a imagem viaja
 
-A tela é copiada pelo caminho comum do Windows (GDI) e comparada em quadrados de 64 pontos. Só vai o que mudou, em JPEG feito pelo processador. O celular mantém até três pedidos abertos e cada um volta com a imagem mais nova, então não existe fila para atrasar. O número no alto da página é medido: da cópia da tela até o celular confirmar que pintou. Quando ele sobe, a qualidade e o ritmo caem; com a tela parada, o que foi borrado volta nítido.
+A tela é copiada pelo caminho comum do Windows (GDI) e comparada em quadrados de 64 pontos. Só vai o que mudou, de dois jeitos:
 
-**Por que não vídeo (H.264), por enquanto.** Em tela com muito movimento, o vídeo gastaria bem menos internet. Mas ele borra letra pequena, depende de cada quadro anterior, falta nas edições N do Windows e, no Windows, o codificador rápido pode ir parar na placa de vídeo, que não queremos ocupar. O codificador fica atrás de `IPacker` e a captura atrás de `IEye`, para trocar sem refazer o resto.
+- **Mudou pouco** (uma letra, um menu): imagens JPEG dos pedaços, nítidas, feitas por até quatro núcleos ao mesmo tempo.
+- **A tela inteira se move** (jogo, filme, rolagem): vídeo H.264, feito pelo [codificador do próprio Windows](https://learn.microsoft.com/windows/win32/medfound/h-264-video-encoder) e aberto pelo [WebCodecs](https://caniuse.com/webcodecs) do navegador. Parou de mexer, o que ficou borrado volta nítido em imagem.
+
+O codificador é chamado pelo nome do que trabalha no processador. A placa de vídeo do jogo nunca é usada. Navegador sem WebCodecs, Windows N sem o pacote de mídia, ou um decodificador que segura os quadros: tudo continua em imagens, sem a pessoa fazer nada.
+
+O celular mantém até três pedidos abertos e cada um volta com a imagem mais nova, então não existe fila para atrasar. Quando o atraso sobe, a qualidade e o ritmo caem.
+
+### O atraso, medido
+
+O número no alto da página vai da cópia da tela até a imagem pintada no celular. Em Mais, ele aparece aberto: copiar, fechar a imagem, caminho pela rede e desenhar, com o que mais pesa em destaque, e o tempo do toque até a tela mudar. Cada quadro leva as horas do relógio do computador, e a página acerta a diferença entre os dois relógios pela resposta mais rápida que já viu, como faz o NTP. Falta nessa conta só o que a página não consegue ver: o tempo do vidro do celular.
+
+Medido em um notebook com Windows 11, com imagens inventadas em 1920x1080, sem rede: uma tela inteira em JPEG levava de 13 a 21 ms em um núcleo e passou a 4 ms em quatro; em vídeo leva 7 ms e pesa 25 vezes menos (28 KB em vez de 700 KB).

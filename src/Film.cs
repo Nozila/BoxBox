@@ -10,7 +10,7 @@ using System.Threading;
 namespace BoxBox
 {
     /// The part of Windows that writes and reads videos. Only what is used here has a name; the rest keeps its place in the list.
-    static class Media_
+    static partial class Media_
     {
         [ComImport, Guid("2cd2d921-c447-44a7-a13c-4adabfc247e3"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] public interface IAttributes { void a0(); void a1(); void a2(); void a3(); void GetUINT32(ref Guid k, out int v); void GetUINT64(ref Guid k, out long v); void a6(); void a7(); void a8(); void a9(); void a10(); void a11(); void a12(); void a13(); void a14(); void a15(); void a16(); void a17(); void SetUINT32(ref Guid k, int v); void SetUINT64(ref Guid k, long v); void a20(); void SetGUID(ref Guid k, ref Guid v); void a22(); void a23(); void a24(); void a25(); void a26(); void a27(); void a28(); void a29(); }
         [ComImport, Guid("44ae0fa8-ea31-4109-8d2e-4cae4997c555"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] public interface IType { void a0(); void a1(); void a2(); void a3(); void GetUINT32(ref Guid k, out int v); void GetUINT64(ref Guid k, out long v); void a6(); void a7(); void a8(); void a9(); void a10(); void a11(); void a12(); void a13(); void a14(); void a15(); void a16(); void a17(); void SetUINT32(ref Guid k, int v); void SetUINT64(ref Guid k, long v); void a20(); void SetGUID(ref Guid k, ref Guid v); void a22(); void a23(); void a24(); void a25(); void a26(); void a27(); void a28(); void a29(); }

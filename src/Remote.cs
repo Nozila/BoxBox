@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using Uia;
 
 namespace BoxBox
@@ -83,7 +84,7 @@ namespace BoxBox
         string state = "off", print, key, who, why; int turn, held; long since, touched, used, pressed, yield = -1; List<string> trusted; readonly Dictionary<string, long> refused = new Dictionary<string, long>(); Timer beat;
         public Live(Func<Door> door, Action<Action<Phones>> edit, Func<bool> locked, Func<long> now, ISill sill, Func<Rectangle[]> monitors, Func<Rectangle, IEye> open, IWrist wrist, IPacker packer) { this.door = door; this.edit = edit; this.locked = locked; this.now = now; this.sill = sill; this.monitors = monitors; this.open = open; this.wrist = wrist; this.packer = packer; }
         /// The real one.
-        internal static Live Make(Config config, Func<bool> locked) { Stopwatch w = Stopwatch.StartNew(); Wrist h = new Wrist(); return new Live(delegate { return Phones.Box.Now.Door; }, delegate(Action<Phones> a) { Phones.Box.Edit(a); }, locked, delegate { return w.ElapsedMilliseconds; }, new Sill(config, h), Eye.All, delegate(Rectangle r) { return new Eye(r); }, h, new Jpeg()); }
+        internal static Live Make(Config config, Func<bool> locked) { Stopwatch w = Stopwatch.StartNew(); Wrist h = new Wrist(); return new Live(delegate { return Phones.Box.Now.Door; }, delegate(Action<Phones> a) { Phones.Box.Edit(a); }, locked, delegate { return w.ElapsedMilliseconds; }, new Sill(config, h), Eye.All, delegate(Rectangle r) { return new Eye(r); }, h, new Jpeg()) { Moves = delegate(int x, int y, int bits) { return Media_.Mover.Make(x, y, bits); } }; }
         internal string State { get { lock (gate) return state; } } internal bool Watched { get { lock (gate) return state == "on"; } }
 
         /// Everything the page can ask. code: the answer of the panel; raw: a frame, when that is what was asked.
@@ -94,7 +95,7 @@ namespace BoxBox
             switch (what)
             {
                 case "look": raw = Look(body, k); if (raw == null) code = Mine(g, k) ? 429 : 409; return How(g);
-                case "touch": return Touch(body, k, out code);
+                case "touch": { Dictionary<string, object> r = Touch(body, k, out code); r["at"] = (long)Tenths(); return r; } // the clock of this computer, so that the page can tell how long a touch takes to show
                 case "end": End("phone"); return Ai.Map("state", "off", "why", "phone");
                 case "clip": { if (locked() || !wrist.Here()) { code = 423; return Ai.Map(); } lock (gate) used = now(); string t = Ai.Get(body, "text") as string; if (t == null) { t = sill.Read(); if (t == null) code = 404; return Ai.Map("text", t); } if (t.Length > 20000 || !sill.Write(t)) code = 400; return Ai.Map(); }
                 case "lock": End("shut"); wrist.Lock(); return Ai.Map("state", "off", "why", "shut");
@@ -147,7 +148,7 @@ namespace BoxBox
         void Release() { int h; lock (gate) { h = held; held = 0; } for (int i = 0; i < 3; i++) if ((h & 1 << i) != 0) wrist.Button(i, false); }
         readonly object line = new object(); string lineOf; int next; bool secret; long lookedAt = -9999;
         /// Requests can overtake each other on the way, so each one has its place. One that does not come in a third of a second is given up, and if it comes later it is thrown away.
-        object Touch(object body, string k, out int code)
+        Dictionary<string, object> Touch(object body, string k, out int code)
         {
             code = 200; List<Act_> l = Act_.Read(Ai.Get(body, "do")); object n_ = Ai.Get(body, "n"); if (l == null || !(n_ is int)) { code = 400; return Ai.Map(); } int n = (int)n_; string no = null; lock (line)
             {
@@ -177,25 +178,36 @@ namespace BoxBox
         // ---- the eye of the phone
         readonly object eyes = new object(), marks = new object(); readonly AutoResetEvent nudge = new AutoResetEvent(false); int looking; IEye eye; Quilt quilt; Rhythm pace = new Rhythm(); readonly long[] took = new long[32]; readonly int[] weight = new int[32]; int number, acked, epoch = -1; long last = -9999, changed; Rectangle seen; int[] shown; Rectangle[] walls = new Rectangle[0]; long walled = -9999;
         void Fresh() { lock (marks) { pace = new Rhythm(); number = acked = 0; } epoch = -1; shown = null; }
-        void Blind() { if (eye != null) eye.Dispose(); if (quilt != null) quilt.Dispose(); eye = null; quilt = null; seen = new Rectangle(); }
+        internal Func<int, int, int, IMover> Moves; IMover mover; long filmed = -9999; readonly ParallelOptions hands = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Math.Min(4, Environment.ProcessorCount / 2)) }; uint Tenths() { return unchecked((uint)(watch.ElapsedTicks * 10000 / Stopwatch.Frequency)); }
+        /// A game, a film or a page that rolls is worth a video. Letters being written are not: as pictures they stay sharp and weigh less.
+        bool Much(List<Rectangle> l, long at) { if (Moves == null) return false; long n = 0; foreach (Rectangle r in l) n += (long)r.Width * r.Height; double part = (double)n / Math.Max(1, (long)seen.Width * seen.Height); if (part < (at - filmed < 600 ? .03 : .12)) return false; filmed = at; return true; }
+        /// The whole screen as the next picture of the video. null when this Windows cannot: then it never asks again and everything goes as pictures.
+        byte[] Film(out bool first, out Rectangle all)
+        {
+            first = false; int cut = pace.Level > 3 || seen.Width > 2560 ? 2 : 1, w = seen.Width / cut & ~1, h = seen.Height / cut & ~1; all = new Rectangle(0, 0, w * cut, h * cut); try { if (mover == null || mover.Wide != w || mover.High != h) { if (mover != null) mover.Dispose(); mover = Moves(w, h, pace.Bits); if (mover == null) { Moves = null; return null; } } mover.Rate(pace.Bits); return mover.Next(eye.Bits, eye.Stride, seen.Width, seen.Height, out first); } catch (COMException) { Moves = null; if (mover != null) mover.Dispose(); mover = null; return null; }
+        }
+        void Blind() { if (mover != null) mover.Dispose(); mover = null; if (eye != null) eye.Dispose(); if (quilt != null) quilt.Dispose(); eye = null; quilt = null; seen = new Rectangle(); }
         /// The page says what it painted. The time since that picture was taken is the real delay, there and back.
         void Heard(int round, int painted) { lock (marks) { if (round != epoch || painted <= acked || painted > number || number - painted >= took.Length) return; acked = painted; pace.Heard(watch.ElapsedMilliseconds - took[painted % took.Length], weight[painted % took.Length]); } }
         static int Int(object body, string name) { object o = Ai.Get(body, name); return o is int ? (int)o : 0; }
         /// The picture is taken when there is somebody to take it to: there is no queue, and what leaves is always the newest. null: the session is over, or too many requests at once.
         internal byte[] Look(object body, string k)
         {
-            int round = Int(body, "k"), which = Int(body, "m"); Heard(round, Int(body, "a")); if (Interlocked.Increment(ref looking) > Ahead) { Interlocked.Decrement(ref looking); return null; } try
+            Times time = Int(body, "v") < 2 ? null : new Times { Came = Tenths(), Now = Tenths }; bool film = time != null && Int(body, "h") == 1; int round = Int(body, "k"), which = Int(body, "m"); Heard(round, Int(body, "a")); if (Interlocked.Increment(ref looking) > Ahead) { Interlocked.Decrement(ref looking); return null; } try
             {
                 lock (eyes)
                 {
-                    long until = watch.ElapsedMilliseconds + Wait; if (round < epoch) return null; if (round != epoch) { lock (marks) { epoch = round; number = acked = 0; } shown = null; if (quilt != null) quilt.Forget(); } while (true)
+                    long until = watch.ElapsedMilliseconds + Wait; if (round < epoch) return null; if (round != epoch) { lock (marks) { epoch = round; number = acked = 0; } shown = null; if (quilt != null) quilt.Forget(); if (mover != null) mover.Fresh(); } while (true)
                     {
                         lock (gate) if (state != "on" || key != k) return null; long rest = pace.Every - (watch.ElapsedMilliseconds - last); if (rest > 0) Thread.Sleep((int)Math.Min(200, rest)); byte flags = Yielding ? Frame_.Yields : (byte)0; long at = watch.ElapsedMilliseconds; bool dark = locked() || !wrist.Here(); if (!dark && at - walled > 1000) { walls = monitors(); walled = at; }
                         if (!dark) { Rectangle want = walls.Length == 0 ? new Rectangle() : walls[which < 0 || which >= walls.Length ? 0 : which]; if (want.Width < 1) dark = true; else if (eye == null || eye.Where != want) { Blind(); try { eye = open(want); quilt = new Quilt(want.Width, want.Height); seen = want; } catch (InvalidOperationException) { dark = true; } } }
-                        if (!dark) dark = !eye.Take(); if (dark) flags |= Frame_.Dark; int x = -1, y = -1; List<Rectangle> l = new List<Rectangle>(); int quality = pace.Quality, scale = pace.Scale; if (!dark) { eye.Cursor(out x, out y); l = quilt.Changed(eye.Bits); if (l.Count > 0) changed = at; else if (at - changed > (pace.Level > 3 ? 1500 : 400)) { quality = 85; scale = 100; l = quilt.Blurred(80); } }
+                        double t0 = watch.Elapsed.TotalMilliseconds, t1 = t0, t2 = t0; uint shot = Tenths(); if (!dark) dark = !eye.Take(); t1 = watch.Elapsed.TotalMilliseconds; if (dark) flags |= Frame_.Dark; int x = -1, y = -1; List<Rectangle> l = new List<Rectangle>(); byte[] moved = null; bool first = false; Rectangle all = new Rectangle(); int quality = pace.Quality, scale = pace.Scale; if (!dark) { eye.Cursor(out x, out y); l = quilt.Changed(eye.Bits); t2 = watch.Elapsed.TotalMilliseconds; if (l.Count > 0) { changed = at; if (film && Much(l, at)) moved = Film(out first, out all); } else if (at - changed > (pace.Level > 3 ? 1500 : 400)) { quality = 85; scale = 100; l = quilt.Blurred(80); } }
                         int[] now_ = { x, y, flags }; bool other = shown == null || shown[0] != x || shown[1] != y || shown[2] != flags; if (l.Count > 0 || other || at > until)
                         {
-                            List<byte[]> parts = new List<byte[]>(); int size = 0; foreach (Rectangle r in l) { byte[] p = packer.Pack(eye.Bits, eye.Stride, r, quality, scale); parts.Add(p); size += p.Length; quilt.Sent(eye.Bits, r, scale < 100 ? Math.Min(quality, 50) : quality); } shown = now_; last = at; int mine; lock (marks) { mine = ++number; took[mine % took.Length] = at; weight[mine % took.Length] = size; } return Frame_.Build(flags, round, mine, seen.Width, seen.Height, x, y, pace, packer.Kind, walls.Length, l, parts);
+                            byte[][] parts; int size = 0; if (moved != null) { l = new List<Rectangle> { all }; parts = new byte[][] { moved }; quilt.Sent(eye.Bits, new Rectangle(0, 0, seen.Width, seen.Height), 40); if (first) flags |= Frame_.Whole; }
+                            else { l = Quilt.Cells(l); parts = new byte[l.Count][]; if (l.Count == 1) parts[0] = packer.Pack(eye.Bits, eye.Stride, l[0], quality, scale); else if (l.Count > 1) Parallel.For(0, l.Count, hands, delegate(int i) { parts[i] = packer.Pack(eye.Bits, eye.Stride, l[i], quality, scale); }); foreach (Rectangle r in l) quilt.Sent(eye.Bits, r, scale < 100 ? Math.Min(quality, 50) : quality); }
+                            foreach (byte[] p in parts) size += p.Length; double t3 = watch.Elapsed.TotalMilliseconds; if (size > 0) pace.Worked(t3 - t0); if (time != null) { time.Shot = shot; time.Copy = (int)((t1 - t0) * 10); time.Compare = (int)((t2 - t1) * 10); time.Pack = (int)((t3 - t2) * 10); }
+                            shown = now_; last = at; int mine; lock (marks) { mine = ++number; took[mine % took.Length] = at; weight[mine % took.Length] = size; } return Frame_.Build(flags, round, mine, seen.Width, seen.Height, x, y, pace, moved != null ? (byte)2 : packer.Kind, walls.Length, l, parts, time);
                         }
                         long still = at - changed; nudge.WaitOne(dark ? 300 : still < 1000 ? pace.Every : still < 5000 ? 80 : 160); // a still screen is looked at less often, and a touch wakes it at once
                     }

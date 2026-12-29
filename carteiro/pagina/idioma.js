@@ -352,6 +352,16 @@ const EN = {
   "Não há texto copiado neste celular.": "There is no copied text on this phone.",
   "Pronto. Use Colar no computador.": "Done. Use Paste on the computer.",
   "O computador não aceitou esse texto.": "The computer didn't accept that text.",
+  "O atraso, medido agora": "The delay, measured now",
+  "Copiar a tela": "Copying the screen",
+  "Fechar a imagem": "Packing the picture",
+  "Caminho pela rede": "The way through the network",
+  "Desenhar no celular": "Drawing on the phone",
+  "Da tela até aqui": "From the screen to here",
+  "da tela até aqui": "from the screen to here",
+  "Do seu toque até a imagem mudar": "From your touch until the picture changes",
+  "Vídeo quando a tela inteira se move, imagens nítidas quando ela para.": "Video while the whole screen moves, sharp pictures when it stops.",
+  "Este navegador não abre vídeo na hora, então tudo vem em imagens.": "This browser can't open video at once, so everything comes as pictures.",
   "Usar o computador daqui": "Use the computer from here",
   "Tela ao vivo, mouse e teclado": "Live screen, mouse and keyboard"
 };
