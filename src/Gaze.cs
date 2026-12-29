@@ -33,6 +33,9 @@ namespace BoxBox
         internal Func<bool> Rest = delegate { return false; };
         void Run()
         {
+            using (Pixels.Real()) Run_(); } /* the whole of every screen, whatever the scale of each */
+        void Run_()
+        {
             IntPtr s = GetDC(IntPtr.Zero); try { dc = CreateCompatibleDC(s); Info i = new Info(); i.Size = 40; i.W = W; i.H = -H; i.Planes = 1; i.Bits = 32; map = CreateDIBSection(dc, ref i, 0, out bits, IntPtr.Zero, 0); if (map == IntPtr.Zero) return; old = SelectObject(dc, map); SetStretchBltMode(dc, 3); bool first = true; while (!over) { if (Rest()) { Thread.Sleep(2000); continue; } if (Take(s)) { if (!first && Changed(was, now)) { Interlocked.Exchange(ref moved, time.ElapsedMilliseconds); Interlocked.Increment(ref count); } first = false; Buffer.BlockCopy(now, 0, was, 0, was.Length); } Thread.Sleep(Beat); } }
             finally { if (old != IntPtr.Zero) SelectObject(dc, old); if (map != IntPtr.Zero) DeleteObject(map); if (dc != IntPtr.Zero) DeleteDC(dc); ReleaseDC(IntPtr.Zero, s); }
         }

@@ -55,7 +55,7 @@ namespace BoxBox
             if (at == null || at.W < 2 || at.H < 2 || at.X < -30000 || s.Verb == "esperar") return false; x = at.X + (at.Kind == "campo" && at.W > 160 ? Math.Min(60, at.W / 4) : at.W / 2); y = at.Y + Math.Min(at.H / 2, at.Kind == "campo" ? 24 : 4000); return true;
         }
         /// Is that point of the window really on the screen, and not under another window?
-        internal static bool Shows(int x, int y, Sight w) { if (w == null || w.Window == IntPtr.Zero) return false; At p = new At(); p.X = x; p.Y = y; int id, own; GetWindowThreadProcessId(Root(WindowFromPoint(p)), out id); GetWindowThreadProcessId(w.Window, out own); return id == own || id != 0 && Name(id) == "BoxBox"; }
+        internal static bool Shows(int x, int y, Sight w) { if (w == null || w.Window == IntPtr.Zero) return false; At p = new At(); p.X = x; p.Y = y; int id, own; IntPtr there; using (Pixels.Real()) there = WindowFromPoint(p); GetWindowThreadProcessId(Root(there), out id); GetWindowThreadProcessId(w.Window, out own); return id == own || id != 0 && Name(id) == "BoxBox"; }
 
         // ---- windows
         static string Title(IntPtr h) { StringBuilder b = new StringBuilder(300); GetWindowText(h, b, 300); return b.ToString(); }
@@ -85,7 +85,7 @@ namespace BoxBox
         /// The way of using a thing, or null when it does not have it.
         static T Way<T>(IUIAutomationElement e, int id) where T : class { try { return e.GetCachedPattern(id) as T; } catch (COMException) { return null; } catch (ArgumentException) { return null; } }
         /// Runs away from this thread, because another program can take forever to answer. default(T) when it did.
-        static T Try<T>(Func<T> f, int ms) where T : class { T r = null; Thread t = new Thread(delegate() { try { r = f(); } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (COMException) { } catch (ArgumentException) { } catch (TimeoutException) { } catch (UnauthorizedAccessException) { } }); t.IsBackground = true; t.SetApartmentState(ApartmentState.MTA); t.Start(); return t.Join(ms) ? r : null; }
+        static T Try<T>(Func<T> f, int ms) where T : class { T r = null; Thread t = new Thread(delegate() { try { using (Pixels.Real()) r = f(); } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (COMException) { } catch (ArgumentException) { } catch (TimeoutException) { } catch (UnauthorizedAccessException) { } }); t.IsBackground = true; t.SetApartmentState(ApartmentState.MTA); t.Start(); return t.Join(ms) ? r : null; }
         readonly HashSet<IntPtr> met = new HashSet<IntPtr>(); // the windows it already knows
         HashSet<IntPtr> old; // the ones that were open before the request, other than the one in front: they are the person's
         /// Of the same program, even when it works with more than one process: steam and steamwebhelper.
@@ -112,15 +112,17 @@ namespace BoxBox
                 {
                     try
                     {
-                        Begin(); List<Spot> found = new List<Spot>(); IUIAutomationElementArray a = ui.ElementFromHandle(x.Window).FindAllBuildCache(TreeScope.TreeScope_Descendants, wanted, ask); int many = Math.Min(900, a.Length); for (int i = 0; i < many; i++) { Spot q = Read(a.GetElement(i)); if (q == null) continue; if (q.Kind == "campo" && made.Address == "" && Guard.Browser(x.App) && !string.IsNullOrEmpty(q.Value) && Regex.IsMatch(Talk.Plain(q.Name), @"\b(?:enderec\w*|address|url|location)\b")) made.Address = q.Value; if (!q.Away && q.W > 1 && q.H > 1 && found.Count < 160) found.Add(q); }
-                        if (eyes && found.FindAll(delegate(Spot q) { return q.Name != "" && q.W < x.Width * .9; }).Count < 6) using (Bitmap b = Shot(x.Window, x.Width, x.Height)) if (b != null) foreach (Spot q in Printed(b, x.Left, x.Top)) if (found.Count < 260) found.Add(q); made.Spots = found; lock (memo) memo[x.Window] = made;
+                        using (Pixels.Real()) { Begin(); List<Spot> found = new List<Spot>(); IUIAutomationElementArray a = ui.ElementFromHandle(x.Window).FindAllBuildCache(TreeScope.TreeScope_Descendants, wanted, ask); int many = Math.Min(900, a.Length); for (int i = 0; i < many; i++) { Spot q = Read(a.GetElement(i)); if (q == null) continue; if (q.Kind == "campo" && made.Address == "" && Guard.Browser(x.App) && !string.IsNullOrEmpty(q.Value) && Regex.IsMatch(Talk.Plain(q.Name), @"\b(?:enderec\w*|address|url|location)\b")) made.Address = q.Value; if (!q.Away && q.W > 1 && q.H > 1 && found.Count < 160) found.Add(q); }
+                        if (eyes && found.FindAll(delegate(Spot q) { return q.Name != "" && q.W < x.Width * .9; }).Count < 6) using (Bitmap b = Shot(x.Window, x.Width, x.Height)) if (b != null) foreach (Spot q in Printed(b, x.Left, x.Top)) if (found.Count < 260) found.Add(q); made.Spots = found; lock (memo) memo[x.Window] = made; }
                     }
                     catch (COMException) { } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (ArgumentException) { } catch (IOException) { }
                 }); t.IsBackground = true; t.SetApartmentState(ApartmentState.MTA); t.Start(); run.Add(t);
             }
             Stopwatch c = Stopwatch.StartNew(); foreach (Thread t in run) t.Join((int)Math.Max(1, 700 - c.ElapsedMilliseconds)); foreach (KeyValuePair<Win, Sight> p in l) { Sight x = p.Value; Memo m; lock (memo) if (!memo.TryGetValue(x.Window, out m)) m = null; if (m != null && Guard.Shut(x.App, x.Title, m.Address, never) != null) continue; if (m != null) foreach (Spot q in m.Spots) { q.Id = ++n; q.Of = x.Window; x.Spots.Add(q); } s.Sides.Add(x); }
         }
-        public Sight Look()
+        /// Everything about places happens in real pixels, also with a different scale on each screen.
+        public Sight Look() { using (Pixels.Real()) return Look_(); }
+        Sight Look_()
         {
             if (looks == 0) Wake(); Arrive(); Sight s = new Sight(); if (Locked()) { looks++; s.Shut = Lang.T("A tela está bloqueada, e assim eu não vejo nem mexo em nada. Desbloqueie o computador e me peça de novo."); s.Title = ""; return s; } if (looks++ > 0 && back) { back = false; SetCursorPos(hover.X, hover.Y); Close_(hovered); hovered = new List<KeyValuePair<IntPtr, int>>(); } List<Win> all = Windows(); /* Windows hides the window of an app of the Store for a moment while it changes to it */ for (int i = 0; i < 15 && target != IntPtr.Zero && IsWindow(target) && !IsIconic(target) && !all.Exists(delegate(Win x) { return x.H == target; }); i++) { Thread.Sleep(100); all = Windows(); } Win born = target == IntPtr.Zero || met.Count == 0 ? null : all.Find(delegate(Win x) { return !met.Contains(x.H) && x.H != target && !IsIconic(x.H) && Kin(x.App, app); }); foreach (Win x in all) met.Add(x.H); if (born != null) target = born.H; IntPtr front = Root(GetForegroundWindow()); Win w = all.Find(delegate(Win x) { return x.H == front; }); if (w == null || target != IntPtr.Zero && w.H != target) { Win t = target == IntPtr.Zero ? null : all.Find(delegate(Win x) { return x.H == target; }); w = w != null && t != null && w.Id == t.Id && !Frame_(w.App) ? w : t ?? w; if (w != null && w == t && !Frame_(t.App)) { IntPtr pop = GetLastActivePopup(t.H); w = all.Find(delegate(Win x) { return x.H == pop; }) ?? t; } } if (w == null) w = all.Find(delegate(Win x) { return !IsIconic(x.H); }); if (w == null) { s.App = "Windows"; s.Title = Lang.T("Área de trabalho"); return s; }
             if (old == null) { old = new HashSet<IntPtr>(); foreach (Win x in all) if (x.H != w.H) old.Add(x.H); }
@@ -175,7 +177,8 @@ namespace BoxBox
         /// The window in front in few words. Shell: the taskbar or the Start menu; Mine: the bar of the agent; Name: how the Start menu calls the program.
         internal sealed class Glance { public IntPtr Window; public string App, Title, Shut, Name; public bool Shell, Mine, Browser; public int Left, Top, Width, Height; }
         readonly Dictionary<string, string> called = new Dictionary<string, string>();
-        internal Glance Peek()
+        internal Glance Peek() { using (Pixels.Real()) return Peek_(); }
+        Glance Peek_()
         {
             IntPtr h = Root(GetForegroundWindow()); if (h == IntPtr.Zero) return null; int id; GetWindowThreadProcessId(h, out id); Glance g = new Glance(); g.Window = h; if (id == mine) { g.Mine = true; return g; } g.App = Name(id); g.Title = Title(h); if (g.App == "BoxBox") { g.Mine = true; return g; } if (Regex.IsMatch(g.App, "^(?:StartMenuExperienceHost|SearchHost|SearchApp|ShellExperienceHost|ShellHost|TextInputHost|LockApp)$") || g.App == "explorer" && (g.Title == "" || g.Title == "Program Manager")) { g.Shell = true; return g; }
             int play = game == null ? 0 : game(); g.Shut = play != 0 && play == id ? Lang.T("o jogo") : Guard.Shut(g.App, g.Title, null, never) != null ? Lang.T("uma janela de banco, senha ou segurança") : null; if (g.Shut != null) return g; g.Browser = Guard.Browser(g.App); Box b; if (GetWindowRect(h, out b)) { g.Left = b.L; g.Top = b.T; g.Width = b.R - b.L; g.Height = b.B - b.T; }
@@ -184,7 +187,8 @@ namespace BoxBox
         static string[] Exact(string name) { string[] a = Apps.Find(name); return a != null && Talk.Plain(a[0]).Contains(Talk.Plain(name).Trim()) ? a : null; }
         internal bool Closed(Glance g, string address) { return Guard.Shut(g.App, g.Title, address, never) != null; }
         /// What is under the mouse, or the button that holds it: a page answers with the text inside of it.
-        internal Spot Under(int x, int y)
+        internal Spot Under(int x, int y) { using (Pixels.Real()) return Under_(x, y); }
+        Spot Under_(int x, int y)
         {
             At p = new At(); p.X = x; p.Y = y; int id; IntPtr h = Root(WindowFromPoint(p)); GetWindowThreadProcessId(h, out id); string owner = Name(id); if (id == mine || owner == "BoxBox" || owner == "explorer" && Title(h) == "" || owner == "StartMenuExperienceHost" || owner == "SearchHost") { Spot s = new Spot(); s.Shell = true; return s; }
             return Try<Spot>(delegate { Begin(); tagPOINT q = new tagPOINT(); q.x = x; q.y = y; IUIAutomationElement e = ui.ElementFromPointBuildCache(q, ask); Spot text = null; for (int i = 0; i < 6 && e != null; i++) { Spot s = Read(e); if (s != null && s.Kind != "texto" && (s.Name != "" || s.Secret)) return s; if (s != null && text == null && s.Name != "" && s.Name.Length < 90) text = s; e = ui.ControlViewWalker.GetParentElementBuildCache(e, ask); } return text; }, 700);
@@ -232,32 +236,35 @@ namespace BoxBox
             try { if (own.Count > 0) Thread.Sleep(90); return Grab(r); } finally { foreach (IntPtr h in own) SetWindowDisplayAffinity(h, 0); }
         }
         /// The sheet as it is now, for who draws to look at before touching it. null when it cannot be seen.
-        internal Bitmap Page(Sight w, Rectangle r) { if (r.Width < 40 || r.Height < 40 || w == null || !Front(w.Window)) return null; Thread.Sleep(150); return Clean_(r); }
-        public string Snap(Sight w, bool whole)
+        internal Bitmap Page(Sight w, Rectangle r) { if (r.Width < 40 || r.Height < 40 || w == null || !Front(w.Window)) return null; Thread.Sleep(150); using (Pixels.Real()) return Clean_(r); }
+        public string Snap(Sight w, bool whole) { using (Pixels.Real()) return Snap_(w, whole); }
+        string Snap_(Sight w, bool whole)
         {
             try
             {
-                IntPtr h = w == null ? IntPtr.Zero : w.Window; using (Bitmap b = (whole ? null : Shot(h, w.Width, w.Height)) ?? Clean_(whole || w == null || w.Width < 50 ? (h == IntPtr.Zero ? System.Windows.Forms.Screen.PrimaryScreen : System.Windows.Forms.Screen.FromHandle(h)).Bounds : new Rectangle(w.Left, w.Top, w.Width, w.Height))) { if (b == null) return null; string f = BoxBox.Snap.Next(DateTime.Now); b.Save(f, ImageFormat.Png); return f; }
+                IntPtr h = w == null ? IntPtr.Zero : w.Window; using (Bitmap b = (whole ? null : Shot(h, w.Width, w.Height)) ?? Clean_(whole || w == null || w.Width < 50 ? (h == IntPtr.Zero ? Pixels.Screen(0, 0, false) : System.Windows.Forms.Screen.FromHandle(h).Bounds) : new Rectangle(w.Left, w.Top, w.Width, w.Height))) { if (b == null) return null; string f = BoxBox.Snap.Next(DateTime.Now); b.Save(f, ImageFormat.Png); return f; }
             }
             catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (ExternalException) { return null; }
         }
         /// The window as an image, only asked for when it describes nothing and the user allowed it.
-        public byte[] Picture(Sight w)
-        {
-            w.Frame = null; if (w.Shut != null) return null; if (w.Sides.Count > 0) { byte[] whole = Scene(w); if (whole != null) return whole; } using (Bitmap b = Shot(w.Window, w.Width, w.Height)) { if (b == null) return null; double k = Math.Min(1, 1280.0 / Math.Max(w.Width, w.Height)); using (Bitmap s = new Bitmap((int)(w.Width * k), (int)(w.Height * k), PixelFormat.Format24bppRgb)) using (Graphics g = Graphics.FromImage(s)) using (MemoryStream m = new MemoryStream()) { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.DrawImage(b, 0, 0, s.Width, s.Height); s.Save(m, ImageFormat.Jpeg); return m.ToArray(); } }
-        }
+        public byte[] Picture(Sight w) { using (Pixels.Real()) using (Bitmap b = Whole(w)) return b == null ? null : Jpeg(b, new Rectangle(0, 0, b.Width, b.Height), Math.Min(1, 1280.0 / Math.Max(b.Width, b.Height))); }
+        /// A piece of that same picture, as large as it can be seen. tile: in thousandths of it.
+        internal byte[] Close(Sight w, Rectangle tile) { using (Pixels.Real()) using (Bitmap b = Whole(w)) { if (b == null) return null; Rectangle part = Near.Part(tile, b.Width, b.Height); return part.Width < 20 || part.Height < 20 ? null : Jpeg(b, part, Math.Min(2, 1280.0 / Math.Max(part.Width, part.Height))); } }
+        static Bitmap Whole(Sight w) { w.Frame = null; if (w.Shut != null) return null; return (w.Sides.Count > 0 ? Scene(w) : null) ?? Shot(w.Window, w.Width, w.Height); }
+        static byte[] Jpeg(Bitmap b, Rectangle part, double k) { using (Bitmap s = new Bitmap(Math.Max(1, (int)(part.Width * k)), Math.Max(1, (int)(part.Height * k)), PixelFormat.Format24bppRgb)) using (Graphics g = Graphics.FromImage(s)) using (MemoryStream m = new MemoryStream()) { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.DrawImage(b, new Rectangle(0, 0, s.Width, s.Height), part, GraphicsUnit.Pixel); s.Save(m, ImageFormat.Jpeg); return m.ToArray(); } }
 
         /// The screen with only the windows it may see: each one is drawn on its own, so a private one never gets in, and its place stays black.
-        static byte[] Scene(Sight w)
+        static Bitmap Scene(Sight w)
         {
             List<Sight> all = new List<Sight>(w.Sides); all.Add(w); all.Sort(delegate(Sight a, Sight b) { return b.Deep.CompareTo(a.Deep); }); Rectangle r = Rectangle.Empty; foreach (Sight s in all) { Rectangle q = new Rectangle(s.Left, s.Top, s.Width, s.Height); r = r.IsEmpty ? q : Rectangle.Union(r, q); } r.Intersect(System.Windows.Forms.SystemInformation.VirtualScreen); if (r.Width < 60 || r.Height < 60) return null;
-            using (Bitmap b = new Bitmap(r.Width, r.Height, PixelFormat.Format24bppRgb)) { bool main = false; using (Graphics g = Graphics.FromImage(b)) foreach (Sight s in all) using (Bitmap one = Shot(s.Window, s.Width, s.Height)) { if (one == null) { using (SolidBrush no = new SolidBrush(Color.Black)) g.FillRectangle(no, s.Left - r.X, s.Top - r.Y, s.Width, s.Height); continue; } main |= s == w; g.DrawImageUnscaled(one, s.Left - r.X, s.Top - r.Y); } if (!main) return null; double k = Math.Min(1, 1280.0 / Math.Max(r.Width, r.Height)); using (Bitmap z = new Bitmap((int)(r.Width * k), (int)(r.Height * k), PixelFormat.Format24bppRgb)) using (Graphics g = Graphics.FromImage(z)) using (MemoryStream m = new MemoryStream()) { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.DrawImage(b, 0, 0, z.Width, z.Height); z.Save(m, ImageFormat.Jpeg); w.Frame = new int[] { r.X, r.Y, r.Width, r.Height }; return m.ToArray(); } }
+            Bitmap whole = new Bitmap(r.Width, r.Height, PixelFormat.Format24bppRgb); bool main = false; using (Graphics g = Graphics.FromImage(whole)) foreach (Sight s in all) using (Bitmap one = Shot(s.Window, s.Width, s.Height)) { if (one == null) { using (SolidBrush no = new SolidBrush(Color.Black)) g.FillRectangle(no, s.Left - r.X, s.Top - r.Y, s.Width, s.Height); continue; } main |= s == w; g.DrawImageUnscaled(one, s.Left - r.X, s.Top - r.Y); } if (!main) { whole.Dispose(); return null; } w.Frame = new int[] { r.X, r.Y, r.Width, r.Height }; return whole;
         }
 
         // ---- doing
         static readonly string Refused = Lang.T("O Windows não deixou: essa janela foi aberta como administrador.");
         /// Does one step. When the user is working in another window, it gets their attention back right after.
-        public string Act(Step s, Spot at, Sight w)
+        public string Act(Step s, Spot at, Sight w) { using (Pixels.Real()) return Act_(s, at, w); }
+        string Act_(Step s, Spot at, Sight w)
         {
             if (pending != null && s.Verb != "abrir" && s.Verb != "janela" && s.Verb != "passar" && s.Verb != "rolar") return Lang.T("A janela do que eu abri ainda não apareceu, então não mexi em outra no lugar dela."); if (w != null && s.Verb != "abrir" && s.Verb != "janela" && Rank.Above(w.Window)) return Rank.High; if (w != null && w.Window != IntPtr.Zero && w.Window != target && s.Verb != "abrir" && s.Verb != "janela") { target = w.Window; app = w.App; } IntPtr front = Root(GetForegroundWindow()); int id, own; GetWindowThreadProcessId(front, out id); GetWindowThreadProcessId(target, out own); bool theirs = w != null && target != IntPtr.Zero && front != IntPtr.Zero && id != own && id != mine && s.Verb != "abrir" && s.Verb != "janela"; Before(s, at, w); string r = Do(s, at, w); if (theirs && Root(GetForegroundWindow()) == Root(target)) { Thread.Sleep(60); Front(front); } return r;
         }
@@ -270,7 +277,7 @@ namespace BoxBox
             r.Inflate(Math.Max(30, (260 - r.Width) / 2), Math.Max(30, (180 - r.Height) / 2)); r.Intersect(new Rectangle(w.Left, w.Top, w.Width, w.Height)); r.Intersect(new Rectangle(GetSystemMetrics(76), GetSystemMetrics(77), GetSystemMetrics(78), GetSystemMetrics(79))); if (r.Width < 20 || r.Height < 20) return; spot = r; around = Grab(r);
         }
         /// Did anything change there, as eyes would see it? null: there is nothing to compare with.
-        internal bool? Stirred() { if (around == null) return null; using (Bitmap now = Grab(spot)) return now == null ? (bool?)null : Differs(around, now); }
+        internal bool? Stirred() { if (around == null) return null; using (Pixels.Real()) using (Bitmap now = Grab(spot)) return now == null ? (bool?)null : Differs(around, now); }
         /// A caret or a thin frame of focus is not a change; a tick, a color or a text is.
         internal static bool Differs(Bitmap a, Bitmap b) { int n = 0, all = 0; for (int y = 0; y < a.Height; y += 2) for (int x = 0; x < a.Width; x += 2) { Color p = a.GetPixel(x, y), q = b.GetPixel(x, y); all++; if (Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B) > 60) n++; } return n > Math.Max(12, all / 200); }
         string Do(Step s, Spot at, Sight w)

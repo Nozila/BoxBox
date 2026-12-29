@@ -7018,3 +7018,24 @@ Não consegui ler a escolha da IA	I could not read the choice of AI
 Abra para escolher de novo.	Open to choose again.
 Não consegui ler as conexões	I could not read the connections
 Não consegui ler os setores	I could not read the sectors
+o último passo não deu o resultado esperado	the last step did not give the expected result
+falta 	still missing: 
+Olhando de perto	Looking closer
+” na imagem da tela.	” in the picture of the screen.
+Ir para a janela 	Go to the window 
+Clicar em 	Click 
+Dar dois cliques em 	Double-click 
+Clicar com o botão direito em 	Right-click 
+Escrever “	Type “
+Apertar 	Press 
+Rolar a tela	Scroll the screen
+Esperar aparecer 	Wait for 
+Tirar um print	Take a screenshot
+Desenhar 	Draw 
+Escolher a conta 	Choose the account 
+O que eu faria:	What I would do:
+Não fiz nada disso. Para eu fazer, peça: 	I did none of this. To have me do it, ask: 
+Montando o plano	Putting the plan together
+Montando o plano. Não vou mexer em nada.	Putting the plan together. I will not touch anything.
+Para montar esse plano eu preciso de uma inteligência artificial ligada. Não fiz nada.	To put this plan together I need an artificial intelligence turned on. I did nothing.
+Não consegui montar o plano agora. Não fiz nada.	I could not put the plan together now. I did nothing.
