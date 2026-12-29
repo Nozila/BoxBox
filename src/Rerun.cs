@@ -79,6 +79,11 @@ namespace BoxBox
             chosen = false; try { string s = File.ReadAllText(Path.Combine(folder, Choice)).Trim(); if (s != "" && Path.IsPathRooted(s)) { chosen = true; return s; } } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } return Path.Combine(folder, Home);
         }
         public static bool Choose(string folder, string where) { try { File.WriteAllText(Path.Combine(folder, Choice), where, new UTF8Encoding(false)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        /// One cheap look, without opening any file: is there something to watch, or was a folder chosen? A folder that is there and does not open counts, so that the page can say why.
+        public static bool Any(string folder)
+        {
+            bool chosen; string at = Where(folder, out chosen); if (chosen) return true; if (!Directory.Exists(at)) return false; try { foreach (string f in Directory.EnumerateFiles(at, Pattern)) return true; return false; } catch (DirectoryNotFoundException) { return false; } catch (UnauthorizedAccessException) { return true; } catch (IOException) { return true; }
+        }
         /// The newest first, forty at most. had: the ones already read, used again when the file is the same. open: the one on the screen, which keeps being read there and is not touched here. shut: why the folder does not open.
         public static List<Rerun> All(string folder, List<Rerun> had, Rerun open, out string shut)
         {
