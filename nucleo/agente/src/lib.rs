@@ -13,6 +13,7 @@ pub mod money;
 pub mod proofs;
 pub mod ranks;
 pub mod recall;
+pub mod sight;
 pub mod steps;
 pub mod sums;
 pub mod talk;
