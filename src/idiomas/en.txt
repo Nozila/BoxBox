@@ -4751,3 +4751,8 @@ Essa chave não parece ser daqui: as de 	This key does not look like it belongs 
 o Gemini	Gemini
 o modelo deste computador, 	the model of this computer, 
 A pessoa mandou parar essa tarefa e não pediu para voltar a ela. Não recomece: só responda ao que ela disse agora.	The person told you to stop this task and did not ask to go back to it. Do not start again: only answer what they said now.
+Certo, mudando o pedido.	Right, changing the request.
+Certo, mudei o pedido. Continuo com ele.	Right, I changed the request. Going on with it.
+Entendendo o que você disse…	Working out what you said…
+A resposta não chegou. Tente de novo.	The answer did not arrive. Try again.
+  ·  ouvindo você	  ·  listening to you
