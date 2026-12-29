@@ -206,6 +206,9 @@ fn run(program: &Path, args: &[OsString], what: &str) -> Result<(), Lost> {
     match launch(program, args, "BOXBOX_", Duration::from_millis(700)) {
         Ok(Some(over)) if !over.success() => Err(cannot(format!("{} não abriu: terminou com erro", short(what, 60)))),
         Ok(_) => Ok(()),
+        Err(_) if program == Path::new(OPENER) && !program.exists() => {
+            Err(cannot(format!("{} não abriu: falta o programa que abre endereços e pastas. Instale o pacote xdg-utils", short(what, 60))))
+        }
         Err(e) => Err(cannot(format!("{} não abriu: {e}", short(what, 60)))),
     }
 }
