@@ -5656,3 +5656,28 @@ O desenho guardado não abriu.	The saved drawing did not open.
 Quando você joga	When you play
  do tempo foi entre 	 of the time was between 
 Não. 	No. 
+Usar o computador	Use the computer
+Desenhar	Draw
+Pesquisar	Research
+Escrever textos	Write texts
+Comunidade: 	Community: 
+ de 5, 	 of 5, 
+ pessoas.	 people.
+IA: 	AI: 
+Nota: 	Rating: 
+ de 5	 of 5
+Usei para: 	I used it for: 
+não disse	did not say
+Avaliação: 	Review: 
+Avaliar	Rate
+A comunidade ainda não avaliou esta IA.	The community has not rated this AI yet.
+Dá para avaliar depois de 	It can be rated after 
+ minutos de trabalho dela. Faltam 	 minutes of its work. Still missing: 
+Abrir no GitHub	Open on GitHub
+Escolha uma nota para ver o texto.	Choose a rating to see the text.
+Como ela foi para você?	How was it for you?
+Nota 	Rating 
+Para que você usou? Só se quiser dizer.	What did you use it for? Only if you want to say.
+O que foi bom ou ruim, se quiser contar	What was good or bad, if you want to tell
+É só isto que vai aparecer. O GitHub é público e pede uma conta sua; você ainda revisa e envia lá.	This is all that will appear. GitHub is public and asks for an account of yours; you still review and send it there.
+Exemplo de avaliação.	Example of a review.
