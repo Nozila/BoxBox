@@ -20,7 +20,7 @@ jobs:
           foreach ($n in 1, 2, 3, 4, 5, 6, 9, 11, 13) { $run[$n] = Start-Process .\BoxBox.exe -ArgumentList '--test',"relatorio-$n.txt",$n -PassThru; $null = $run[$n].Handle }
           foreach ($n in 1, 2, 3, 4, 5, 6, 9, 11, 13) {
             $p = $run[$n]; $p.WaitForExit()
-            Get-Content "relatorio-$n.txt" -Encoding UTF8
+            if (Test-Path "relatorio-$n.txt") { Get-Content "relatorio-$n.txt" -Encoding UTF8 } else { "FALHA parte ${n} caiu sem escrever o relatorio"; $bad++ }
             "Parte ${n}: saiu com $($p.ExitCode)"
             if ($p.ExitCode) { $bad++ }
           }

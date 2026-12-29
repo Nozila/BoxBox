@@ -5655,3 +5655,4 @@ Não consegui guardar a imagem.	I could not save the picture.
 O desenho guardado não abriu.	The saved drawing did not open.
 Quando você joga	When you play
  do tempo foi entre 	 of the time was between 
+Não. 	No. 
