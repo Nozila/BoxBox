@@ -87,12 +87,19 @@ namespace BoxBox
         public string Name { get; private set; } public double Gap { get { return .2; } }
         Logi(IWire w, byte id, byte f, byte c, byte e, byte[] effects) { wire = w; who = id; feature = f; control = c; events = e; still = effects; Name = "Logitech"; }
         /// The payload of the answer, or null when there is none or it is a refusal.
-        static byte[] Ask(IWire w, byte who, byte feature, int fn, params byte[] a)
+        internal static byte[] Ask(IWire w, byte who, byte feature, int fn, params byte[] a) { return Put(w, who, feature, fn, false, a); }
+        /// One question at a time on each port, whoever asks: the light, the settings of the mouse and the battery share the same receiver.
+        /// late: this thing only hands over an answer when the next question arrives, so a harmless one (a ping) goes after it.
+        internal static byte[] Put(IWire w, byte who, byte feature, int fn, bool late, byte[] a)
+        {
+            Hid.Wire shared = w as Hid.Wire; lock (shared == null ? (object)w : shared.Gate) return Talk(w, who, feature, fn, late, a);
+        }
+        static byte[] Talk(IWire w, byte who, byte feature, int fn, bool late, byte[] a)
         {
             byte[] b = new byte[20]; b[0] = 0x11; b[1] = who; b[2] = feature; b[3] = (byte)(fn << 4 | Mine); Array.Copy(a, 0, b, 4, a.Length);
-            try { w.Send(b); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 400) { byte[] r = w.Hear(400 - (int)Math.Min(400, t.ElapsedMilliseconds)); if (r == null) return null; if (r.Length < 7 || r[1] != who) continue; if (r[2] == 0xFF && r[3] == feature && r[4] == b[3]) return null; if (r[2] == feature && r[3] == b[3]) { byte[] p = new byte[16]; Array.Copy(r, 4, p, 0, Math.Min(16, r.Length - 4)); return p; } } } catch (IOException) { } catch (ObjectDisposedException) { } return null;
+            try { for (int i = 0; i < 16 && w.Hear(0) != null; i++) { } /* an answer that came after its question was given up must not pass for this one */ w.Send(b); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 400) { int left = 400 - (int)Math.Min(400, t.ElapsedMilliseconds); byte[] r = w.Hear(late ? Math.Min(60, left) : left); if (r == null && late) { late = false; byte[] ping = new byte[20]; ping[0] = 0x11; ping[1] = who; ping[3] = 0x10 | 0x0E; ping[6] = 0x5A; w.Send(ping); continue; } if (r == null) return null; if (r.Length < 7 || r[1] != who) continue; if (r[2] == 0xFF && r[3] == feature && r[4] == b[3]) return null; if (r[2] == feature && r[3] == b[3]) { byte[] p = new byte[16]; Array.Copy(r, 4, p, 0, Math.Min(16, r.Length - 4)); return p; } } } catch (IOException) { } catch (ObjectDisposedException) { } return null;
         }
-        static byte Index(IWire w, byte who, int f) { byte[] r = Ask(w, who, 0, 0, (byte)(f >> 8), (byte)f); return r == null ? (byte)0 : r[0]; }
+        internal static byte Index(IWire w, byte who, int f) { byte[] r = Ask(w, who, 0, 0, (byte)(f >> 8), (byte)f); return r == null ? (byte)0 : r[0]; }
         internal static List<Logi> All(IWire w)
         {
             List<Logi> l = new List<Logi>(); foreach (byte id in new byte[] { 1, 2, 3, 4, 5, 6, 0xFF })
@@ -103,7 +110,9 @@ namespace BoxBox
             }
             return l;
         }
-        void Called() { byte f = Index(wire, who, 5); if (f == 0) return; byte[] n = Ask(wire, who, f, 0); if (n == null) return; StringBuilder s = new StringBuilder(); while (s.Length < n[0]) { byte[] p = Ask(wire, who, f, 1, (byte)s.Length); if (p == null) return; int had = s.Length; foreach (byte c in p) if (s.Length < n[0] && c >= 32 && c < 127) s.Append((char)c); if (s.Length == had) return; } if (s.Length > 0) Name = s.ToString(); }
+        void Called() { string s = Called(wire, who); if (s != null) Name = s; }
+        /// The name the thing gives itself, or null.
+        internal static string Called(IWire wire, byte who) { byte f = Index(wire, who, 5); if (f == 0) return null; byte[] n = Ask(wire, who, f, 0); if (n == null) return null; StringBuilder s = new StringBuilder(); while (s.Length < n[0]) { byte[] p = Ask(wire, who, f, 1, (byte)s.Length); if (p == null) return null; int had = s.Length; foreach (byte c in p) if (s.Length < n[0] && c >= 32 && c < 127) s.Append((char)c); if (s.Length == had) return null; } return s.Length > 0 ? s.ToString() : null; }
         public bool Set(Rgb[] f)
         {
             // Asked again each time the whole colour is repeated: a mouse that slept forgets who was in charge.
@@ -155,7 +164,7 @@ namespace BoxBox
                     {
                         IntPtr p; if (h.IsInvalid || !HidD_GetPreparsedData(h, out p)) continue; try
                         {
-                            Caps c; HidP_GetCaps(p, out c); if (c.Page != 0x59 && c.Page != 0xFF00) continue; Port q = new Port { Path = path, Page = c.Page, Usage = c.Usage, Out = c.Out, Feature = c.Feature }; StringBuilder n = new StringBuilder(127); q.Name = HidD_GetProductString(h, n, 252) ? n.ToString().Trim() : "";
+                            Caps c; HidP_GetCaps(p, out c); if (c.Page != 0x59 && c.Page != 0xFF00 && c.Page != 0xFF43) continue; Port q = new Port { Path = path, Page = c.Page, Usage = c.Usage, Out = c.Out, Feature = c.Feature }; StringBuilder n = new StringBuilder(127); q.Name = HidD_GetProductString(h, n, 252) ? n.ToString().Trim() : "";
                             if (c.Page == 0x59 && c.FeatureValues > 0) { ushort many = c.FeatureValues; byte[] v = new byte[72 * many]; HidP_GetValueCaps(2, v, ref many, p); for (int k = 0; k < many; k++) q.Reports[BitConverter.ToUInt16(v, 72 * k + 56)] = v[72 * k + 2]; } l.Add(q);
                         }
                         finally { HidD_FreePreparsedData(p); }
@@ -164,14 +173,21 @@ namespace BoxBox
             }
             finally { SetupDiDestroyDeviceInfoList(s); } return l;
         }
+        /// A port, opened once however many parts of the program use it. The last one to leave closes it; one that broke is never handed out again.
         internal sealed class Wire : Logi.IWire
         {
-            readonly FileStream s; IAsyncResult waiting; byte[] into; Wire(SafeFileHandle h) { s = new FileStream(h, FileAccess.ReadWrite, 20, true); }
-            internal static Wire Open(string path) { SafeFileHandle h = Hid.Open(path, true); if (h == null) return null; try { return new Wire(h); } catch (IOException) { h.Dispose(); return null; } }
-            public void Send(byte[] b) { s.Write(b, 0, b.Length); s.Flush(); }
+            sealed class Port_ { public FileStream S; public IAsyncResult Waiting; public byte[] Into; public int Users; public volatile bool Dead; }
+            static readonly Dictionary<string, Port_> all = new Dictionary<string, Port_>(StringComparer.OrdinalIgnoreCase); readonly Port_ p; readonly string path; volatile bool closed; Wire(string at, Port_ port) { path = at; p = port; }
+            internal object Gate { get { return p; } }
+            internal static Wire Open(string path)
+            {
+                lock (all) { Port_ p; if (!all.TryGetValue(path, out p) || p.Dead) { SafeFileHandle h = Hid.Open(path, true); if (h == null) return null; p = new Port_(); try { p.S = new FileStream(h, FileAccess.ReadWrite, 20, true); } catch (IOException) { h.Dispose(); return null; } all[path] = p; } p.Users++; return new Wire(path, p); }
+            }
+            void Here() { if (closed || p.Dead) throw new ObjectDisposedException("Wire"); }
+            public void Send(byte[] b) { Here(); try { p.S.Write(b, 0, b.Length); p.S.Flush(); } catch (IOException) { p.Dead = true; throw; } }
             /// A read that got nothing stays open and serves the next question, or it would swallow that answer.
-            public byte[] Hear(int ms) { if (waiting == null) { into = new byte[20]; waiting = s.BeginRead(into, 0, 20, null, null); } if (!waiting.AsyncWaitHandle.WaitOne(Math.Max(1, ms))) return null; IAsyncResult w = waiting; waiting = null; int n = s.EndRead(w); byte[] r = new byte[n]; Array.Copy(into, r, n); return r; }
-            public void Close() { try { s.Dispose(); } catch (IOException) { } }
+            public byte[] Hear(int ms) { Here(); try { if (p.Waiting == null) { p.Into = new byte[20]; p.Waiting = p.S.BeginRead(p.Into, 0, 20, null, null); } if (!p.Waiting.AsyncWaitHandle.WaitOne(Math.Max(1, ms))) return null; IAsyncResult w = p.Waiting; p.Waiting = null; int n = p.S.EndRead(w); byte[] r = new byte[n]; Array.Copy(p.Into, r, n); return r; } catch (IOException) { p.Dead = true; throw; } }
+            public void Close() { lock (all) { if (closed) return; closed = true; if (--p.Users > 0) return; Port_ now; if (all.TryGetValue(path, out now) && now == p) all.Remove(path); } lock (p) try { p.S.Dispose(); } catch (IOException) { } }
         }
     }
 }
