@@ -381,8 +381,10 @@ namespace BoxBox
         internal static void Rub(int n) { for (int i = 0; i < n && i < 600; i++) { if (!Down(new int[] { 8 })) return; if (i % 20 == 19) Thread.Sleep(15); } }
         bool Letters(string text, int many, int rest)
         {
-            foreach (string part in Regex.Split(text.Replace("\r", ""), "(\n)")) { if (part == "") continue; if (part == "\n") { if (!Down(new int[] { 16, 13 })) return false; continue; } for (int from = 0; from < part.Length; from += many) { Yield(); if (!Front(target)) return false; string p = part.Substring(from, Math.Min(many, part.Length - from)); Input[] l = new Input[p.Length * 2]; for (int i = 0; i < p.Length; i++) { l[2 * i].Kind = l[2 * i + 1].Kind = 1; l[2 * i].Scan = l[2 * i + 1].Scan = p[i]; l[2 * i].KeyFlags = 4; l[2 * i + 1].KeyFlags = 6; } if (!Send(l)) return false; Thread.Sleep(rest); } } return true;
+            foreach (string part in Regex.Split(text.Replace("\r", ""), "(\n)")) { if (part == "") continue; if (part == "\n") { if (!Down(new int[] { 16, 13 })) return false; continue; } for (int from = 0; from < part.Length; from += many) { if (Halt()) return false; Yield(); if (!Front(target)) return false; string p = part.Substring(from, Math.Min(many, part.Length - from)); Input[] l = new Input[p.Length * 2]; for (int i = 0; i < p.Length; i++) { l[2 * i].Kind = l[2 * i + 1].Kind = 1; l[2 * i].Scan = l[2 * i + 1].Scan = p[i]; l[2 * i].KeyFlags = 4; l[2 * i + 1].KeyFlags = 6; } if (!Send(l)) return false; Thread.Sleep(rest); } } return true;
         }
+        /// The button, link or choice that Enter or Space would press now. null when what has the focus is not one.
+        internal Spot Pressed() { return Try<Spot>(delegate { Begin(); IUIAutomationElement e = ui.GetFocusedElementBuildCache(ask); if (e == null) return null; int k = e.CachedControlType; return k == 50000 || k == 50005 || k == 50011 || k == 50031 || k == 50007 ? Read(e) : null; }, 600); }
         /// One more in the selection, with the others kept: by the way the program offers, or with Ctrl held; with Shift, everything from the last one to here.
         string More(Spot at, int key)
         {

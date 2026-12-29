@@ -6450,3 +6450,8 @@ Comecei a mudar 	I started moving
 Ler e mandar SMS a pedido de outro aparelho está desligado. É a mesma chave de mexer na tela, em Ajustes, Conexões.	Reading and sending SMS at the request of another device is off. It is the same switch as acting on the screen, in Settings, Connections.
  As falas, só em texto, vão para a IA que você escolheu, pela internet. O vídeo fica aqui.	 The speech, only as text, goes over the internet to the AI you chose. The video stays here.
  minutos: um compromisso da sua agenda. Os detalhes estão na conversa.	 minutes: an event from your calendar. The details are in the conversation.
+Não consegui confirmar na tela que ficou pronto: 	I could not confirm on the screen that it is done: 
+Segurar e arrastar passa por “	Holding and dragging goes over “
+”. Faço?	”. Shall I?
+Isso aperta um botão que eu ainda não vi qual é. Faço?	This presses a button I have not seen yet. Shall I?
+a tela mudou enquanto a pergunta esperava, então não fiz nada nela. Olhe de novo	the screen changed while the question was waiting, so I did nothing on it. Look again
