@@ -77,7 +77,7 @@ namespace BoxBox
                 Inside(dir);
             }
             finally { Directory.Delete(dir, true); }
-            Speakers(); Imported();
+            Speakers(); Imported(); Chosen();
         }
 
         /// The memory of the mouse.
@@ -134,6 +134,14 @@ namespace BoxBox
             HubFile h = new HubFile(); h.Take(Ai.Js().DeserializeObject(text.Replace('\'', '"'))); MouseSheet s = h.Common; Check("G HUB: sensibilidades, mira, taxa e luz", s != null && s.Levels.Count == 3 && s.Dpi == 800 && s.Aim == 400 && s.Rate == 2 && s.Light.Mode == "fixed" && s.Light.Color.ToUpperInvariant() == "#FF8000"); if (s == null) return;
             Check("G HUB: tecla com Ctrl, clique e macro com o tempo dela", s.Duties["4"].Kind == "key" && s.Duties["4"].Key >> 8 == 2 && s.Duties["7"].Kind == "click" && s.Duties["7"].Key == 4 && s.Duties["5"].Kind == "macro" && s.Duties["5"].Mode == 1 && h.Macros.Count == 1 && h.Macros[0].Beats.Count == 2 && h.Macros[0].Beats[1].At == 50); Check("G HUB: o programa entra pelo arquivo dele, e o que ficou de fora é dito", h.Sheets.Count == 1 && h.Sheets[0].App == "lua.exe" && !s.Duties.ContainsKey("6") && h.Missed.Count == 2 && h.Say().Contains("Volume") && h.Say().Contains("Sem Caminho"));
             HubFile none = new HubFile(); none.Take(Ai.Js().DeserializeObject("{\"profiles\":[]}")); Check("G HUB: arquivo de outro formato não inventa nada", none.Common == null && none.Sheets.Count == 0); Check("G HUB: arquivo que não abre é dito", HubFile.Read(Path.Combine(Path.GetTempPath(), "não-existe-" + Guid.NewGuid())).Problem != null);
+        }
+        /// What the page writes when a work is put on a button.
+        static void Chosen()
+        {
+            MouseSheet s = new MouseSheet(); Check("clique simples fica no mapa do mouse, sem precisar do programa", Ui.Assign(s, 6, "click", Work("click", 2), 8) && s.Duties.Count == 0 && s.Buttons != null && s.Buttons[5] == 2 && Ui.DutyOf(s, 6) == Lang.T("Clique direito")); Check("voltar ao de fábrica limpa o mapa", Ui.Assign(s, 6, "", null, 8) && s.Buttons == null && Ui.DutyOf(s, 6) == Lang.T("De fábrica") && Ui.DutyOf(s, 4) == Lang.T("Voltar"));
+            Check("tecla vira trabalho do programa", Ui.Assign(s, 4, "key", Work("key", 0x243), 8) && s.For(4).Key == 0x243 && Ui.DutyOf(s, 4) == "Ctrl + C"); Check("e nada desliga o botão", Ui.Assign(s, 4, "none", null, 8) && s.For(4) == null && Ui.DutyOf(s, 4) == Lang.T("Nada")); string before = s.Written; Check("o clique esquerdo não some", !Ui.Assign(s, 1, "key", Work("key", 0x243), 8) && !Ui.Assign(s, 1, "none", null, 8) && s.Written == before); Check("macro sem nome não entra", !Ui.Assign(s, 5, "macro", Work("macro"), 8) && s.Written == before);
+            MouseSheet named = new MouseSheet(); Check("botão com nome guarda até o clique como trabalho", Ui.Assign(named, 0x53, "click", Work("click", 3), 0) && named.For(0x53).Key == 3 && named.Buttons == null); Check("sensibilidade escrita com ponto", Ui.Dots(" 1.600 ") == 1600 && Ui.Dots("abc") == 0 && Ui.Dots("-5") == 0);
+            HubFile h = new HubFile(); h.Common = new MouseSheet { Dpi = 800, Levels = new List<int> { 800 } }; h.Common.Duties["5"] = Work("macro", 0, "Pulo", 2); h.Sheets.Add(new MouseSheet { Name = "Lua Torta", App = "lua.exe" }); Tape t = new Tape { Name = "Pulo", Key = "mesa", Beats = new List<Beat> { new Beat(0, Beat.Down, 0x39, 0), new Beat(20, Beat.Up, 0x39, 0) } }; h.Macros.Add(t); MouseSetup mine = new MouseSetup { LowAt = 20 }; DeskBook b = new DeskBook(); b.Sheets.Add(new MouseSheet { Name = "Velho", App = "lua.exe" }); b.Sheets.Add(new MouseSheet { Name = "Outro", App = "outro.exe" }); Ui.Bring(h, mine, b); Check("o que veio do G HUB entra sem apagar os outros perfis nem os avisos", mine.On && mine.Dpi == 800 && mine.For(5).Text == "Pulo" && mine.LowAt == 20 && b.Sheets.Count == 2 && b.Of("lua.exe").Name == "Lua Torta" && b.Macros.Count == 1);
         }
     }
 }

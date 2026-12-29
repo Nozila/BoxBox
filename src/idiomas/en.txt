@@ -4902,3 +4902,186 @@ jogos ocupam	games take
 sem dado	no data
 Conferir arquivos	Check files
 Downloads	Downloads
+, preso até o próximo toque	, held until the next press
+Escreve: 	Types: 
+Abre 	Opens 
+Macro: 	Macro: 
+Sobe a sensibilidade	Raises the sensitivity
+Desce a sensibilidade	Lowers the sensitivity
+Próxima sensibilidade	Next sensitivity
+Mira enquanto segura	Aim while held
+A macro 	The macro 
+ não existe mais.	 no longer exists.
+Escrever por um botão não funciona dentro do jogo.	Typing with a button does not work inside a game.
+Para usar macro em 	To use macros in 
+, aceite antes o termo em Sua mesa, Macros.	, accept the terms first in Your desk, Macros.
+O mouse está carregado. Pode tirar o cabo.	The mouse is charged. You can unplug it.
+ sensibilidades	 sensitivities
+1 botão	1 button
+ botões	 buttons
+1 programa	1 program
+ programas	 programs
+1 macro	1 macro
+ macros	 macros
+Não achei nenhuma escolha do mouse nesse arquivo.	I found no mouse choices in that file.
+Não consegui ler as escolhas do G HUB.	I could not read the choices of G HUB.
+o perfil de 	the profile of 
+um programa	a program
+, sem o caminho do programa	, without the path of the program
+o botão 	button 
+o trabalho dos botões	the work of the buttons
+O mouse não está respondendo. Mexa nele e tente de novo.	The mouse is not answering. Move it and try again.
+O mouse voltou a ter o que tinha antes.	The mouse has again what it had before.
+O mouse não aceitou tudo de volta. A cópia continua guardada. Tente de novo.	The mouse did not take everything back. The copy is still kept. Try again.
+Gravado no mouse e conferido.	Saved in the mouse and checked.
+ Só com o Box Box aberto: 	 Only with Box Box open: 
+O Windows não deixou guardar. Tente de novo.	Windows did not allow saving. Try again.
+Botão de gestos	Gesture button
+Botão da roda	Wheel button
+Botão de sensibilidade	Sensitivity button
+escolhido	chosen
+Programas	Programs
+ · em uso	 · in use
+Em todos os programas	In every program
++ Perfil	+ Profile
+Perfil para qual programa?	Profile for which program?
+Começa igual ao de todos os programas e entra sozinho quando ele estiver na frente.	Starts equal to the one for every program and comes in by itself when that program is in front.
+Vale só com 	Only counts with 
+ na frente. Ao sair dele, volta o de todos os programas.	 in front. When you leave it, the one for every program comes back.
+Vale enquanto o Box Box estiver aberto; ao fechar, o mouse volta ao que era.	Counts while Box Box is open; when it closes, the mouse goes back to what it was.
+Adicionar	Add
+ valores.	 values.
+Já são cinco. Tire uma para pôr outra. 	There are already five. Remove one to add another. 
+Até cinco. 	Up to five. 
+Começar por esta	Start with this one
+Para trocar com a mão no mouse, dê a um botão o trabalho Próxima sensibilidade.	To change it with your hand on the mouse, give a button the work Next sensitivity.
+Mira	Aim
+Outra sensibilidade só enquanto um botão estiver preso. Vazio desliga.	Another sensitivity only while a button is held. Empty turns it off.
+Enquanto segura: 	While holding: 
+Falta dar a um botão o trabalho Mira enquanto segura.	A button still needs the work Aim while held.
+Sensibilidade, taxa, botões e luz deste perfil voltam ao que o mouse tinha.	Sensitivity, rate, buttons and light of this profile go back to what the mouse had.
+Movimento	Movement
+A do mouse	The mouse's own
+Cor parada	Steady color
+Respirando	Breathing
+Passando pelas cores	Going through the colors
+Apagada	Off
+Luz do mouse	Mouse light
+Fica acesa pelo próprio mouse, sem gravar na memória dele.	Kept lit by the mouse itself, without saving in its memory.
+Cor	Color
+Tempo de uma volta	Time of one turn
+Poupa a bateria. O tempo do mouse até dormir é dele, e só muda gravando na memória.	Saves battery. The time until the mouse sleeps is its own, and only changes by saving in its memory.
+O mouse decide	The mouse decides
+Em 1 minuto	After 1 minute
+Em 5 minutos	After 5 minutes
+Em 10 minutos	After 10 minutes
+Em 30 minutos	After 30 minutes
+Agora o mouse segue a cor do teclado. Desligue Mouse e teclado na mesma cor, em Teclado, para usar esta luz.	Right now the mouse follows the color of the keyboard. Turn off Mouse and keyboard in the same color, in Keyboard, to use this light.
+Uma vez no nível escolhido e outra em 5%. No jogo, aparece junto dos outros avisos.	Once at the chosen level and again at 5%. In a game, it appears with the other warnings.
+Avisar quando carregar	Tell me when it is charged
+Nível do aviso	Warning level
+Aperte um botão do mouse e a linha dele acende. O que não é clique é feito pelo Box Box, enquanto ele estiver aberto.	Press a button of the mouse and its row lights up. What is not a click is done by Box Box, while it is open.
+Botões	Buttons
+Trocar	Change
+Clique	Click
+Tecla ou atalho	Key or shortcut
+Escrever um texto	Type a text
+Abrir um programa	Open a program
+Subir a sensibilidade	Raise the sensitivity
+Descer a sensibilidade	Lower the sensitivity
+Trabalho do botão	Work of the button
+Não funciona em jogo com anti-cheat. Nos outros, só depois do termo, em Macros.	Does not work in games with anti-cheat. In the others, only after the terms, in Macros.
+Volume +	Volume +
+Volume −	Volume −
+Tocar e pausar	Play and pause
+Próxima faixa	Next track
+Faixa anterior	Previous track
+Nenhuma macro ainda. Grave uma em Macros, logo abaixo, e volte aqui.	No macros yet. Record one in Macros, just below, and come back here.
+Uma vez	Once
+Enquanto segura	While held
+Liga e desliga	On and off
+Texto	Text
+Escrito onde estiver o cursor, sem senhas: fica guardado como texto neste computador. Dentro de jogo não funciona.	Typed wherever the cursor is, no passwords: it is kept as plain text on this computer. Does not work inside a game.
+Nenhum escolhido.	None chosen.
+Escolha também a sensibilidade da mira, em Movimento.	Also choose the aim sensitivity, in Movement.
+Ponha pelo menos duas sensibilidades, em Movimento.	Add at least two sensitivities, in Movement.
+Escolha a tecla antes de guardar.	Choose the key before saving.
+Escreva o texto antes de guardar.	Write the text before saving.
+Grave uma macro antes.	Record a macro first.
+Escolha o programa antes de guardar.	Choose the program before saving.
+Fica preso até o próximo toque	Stays held until the next press
+Escolher a tecla	Choose the key
+Aperte a tecla	Press the key
+clique esquerdo	left click
+clique direito	right click
+clique do meio	middle click
+voltar	back
+avançar	forward
+Aperta 	Press 
+Solta 	Release 
+Roda para cima	Wheel up
+Roda para baixo	Wheel down
+Nada foi gravado. Clique em Gravar e aperte as teclas.	Nothing was recorded. Click Record and press the keys.
+Gravando. Aperte as teclas e os botões, com o tempo que quiser.	Recording. Press the keys and the buttons, with the timing you want.
+Só enquanto esta janela estiver na frente. Não digite senhas.	Only while this window is in front. Do not type passwords.
+Nenhuma macro ainda	No macros yet
+Grave uma sequência de teclas e cliques e ponha num botão do mouse. Os tempos ficam como você fez, e dá para mudar cada um.	Record a sequence of keys and clicks and put it on a button of the mouse. The timing stays as you did it, and each wait can be changed.
+Apagar a macro 	Delete the macro 
+ passos, 	 steps, 
+Gravar uma macro	Record a macro
+Liberar um jogo	Allow a game
+Macros dentro de jogos	Macros inside games
+Nenhum jogo liberado. Com anti-cheat, nunca.	No game allowed. With anti-cheat, never.
+Só offline em 	Only offline in 
+. Com anti-cheat, nunca.	. With anti-cheat, never.
+Nenhum jogo conhecido ainda. Abra o jogo uma vez com o Box Box ligado.	No known game yet. Open the game once with Box Box running.
+Escolha o jogo.	Choose the game.
+Nome da macro	Name of the macro
+Mesma espera em todos	Same wait for all
+Em milésimos de segundo. Vazio deixa como você gravou.	In thousandths of a second. Empty leaves it as you recorded.
+Tirar: 	Remove: 
+Espera antes de: 	Wait before: 
+Mais 	Another 
+ passos, guardados do jeito que você gravou.	 steps, kept the way you recorded them.
+Dê um nome para a macro.	Give the macro a name.
+Já existe uma macro com esse nome.	There is already a macro with that name.
+Passou do limite de um minuto ou 600 passos. Tire alguns passos ou diminua as esperas.	Over the limit of one minute or 600 steps. Remove some steps or shorten the waits.
+Descartar	Discard
+Gravar no mouse	Save in the mouse
+As escolhas de todos os programas passam a valer em qualquer computador, mesmo sem o Box Box. Antes, guardo uma cópia do que o mouse tem.	The choices for every program start to count on any computer, even without Box Box. Before that, I keep a copy of what the mouse has.
+Gravar	Save
+Levar as macros	Take the macros along
+Gravada no mouse, a macro roda em qualquer jogo e o Box Box não consegue impedir. Em partida online isso é trapaça e pode banir a sua conta. Ligar é concordar em usar só offline.	Saved in the mouse, the macro runs in any game and Box Box cannot prevent it. In an online match that is cheating and can get your account banned. Turning this on means agreeing to use it offline only.
+Não desligue o mouse	Do not turn the mouse off
+Leva alguns segundos. Texto, abrir programa e os perfis de cada programa continuam só com o Box Box aberto.	Takes a few seconds. Text, opening programs and the profiles of each program still need Box Box open.
+Deixar	Leave it
+Devolver o que o mouse tinha	Give back what the mouse had
+Volta cada parte da memória ao que era antes da primeira gravação.	Puts each part of the memory back to what it was before the first save.
+Devolver	Give back
+Falando com o mouse…	Talking to the mouse…
+Trazer do G HUB	Bring from G HUB
+Sensibilidades, botões, macros e luz que você já tinha. O arquivo dele só é lido.	Sensitivities, buttons, macros and light you already had. Its file is only read.
+Usar estas escolhas	Use these choices
+Controle remoto	Remote control
+Teclado numérico	Number pad
+Apresentador	Presenter
+Receptor	Receiver
+Fone com microfone	Headset
+Aparelho	Device
+Outros aparelhos Logitech	Other Logitech devices
+. Acompanha a cor do teclado	. Follows the color of the keyboard
+, carregando	, charging
+Ligue o receptor ou o cabo na USB. Por Bluetooth, só aparecem os que falam a língua da marca por ele.	Plug the receiver or the cable into USB. Over Bluetooth, only the ones that speak the maker's language there show up.
+Valem na hora, como girar o botão do aparelho. Os efeitos de voz ficam de fora: para outro programa ouvir a voz mudada, o Windows precisa de um microfone virtual, que é um driver, e o Box Box não instala nenhum.	They count right away, like turning the knob of the device. Voice effects stay out: for another program to hear the changed voice, Windows needs a virtual microphone, which is a driver, and Box Box does not install any.
+Cor das luzes	Color of the lights
+Em teste, com um só projeto aberto como fonte. Só muda se você escolher, e volta ao que era ao tirar o cabo da USB. O vermelho do mudo pode mudar também.	Being tested, with a single open project as the source. It only changes if you choose, and goes back when you pull the USB cable. The red of the mute may change too.
+Teclado de exemplo sem fio	Example wireless keyboard
+Pulo com giro	Jump with a turn
+a sensibilidade de mira	the aim sensitivity
+o tempo até apagar	the time until it goes dark
+a luz	the light
+O mouse parou de responder. Mexa nele e tente de novo.	The mouse stopped answering. Move it and try again.
+O Windows não me deixou guardar a cópia do que estava no mouse, então nada foi gravado.	Windows did not let me keep the copy of what was in the mouse, so nothing was saved.
+Não reconheci a memória deste mouse, então nada foi gravado.	I did not recognize the memory of this mouse, so nothing was saved.
+O mouse não guardou a macro. Devolvi o que ele tinha.	The mouse did not keep the macro. I gave back what it had.
+O mouse não guardou as escolhas. Devolvi o que ele tinha.	The mouse did not keep the choices. I gave back what it had.
