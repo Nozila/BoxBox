@@ -6266,3 +6266,12 @@ Montando o vídeo: 	Putting the video together:
  minutos.	 minutes.
 Nos jogos	In games
 Máximo só com um jogo aberto	Max only with a game open
+O que aparece por cima do jogo. Arraste o painel para onde ele não atrapalha.	What shows on top of the game. Drag the panel to where it is out of the way.
+Perfis, teclas, tela, som e ditado. Cada mudança vale na hora.	Profiles, keys, screen, sound and dictation. Each change applies at once.
+Teclado, mouse e microfone. Escolha um no desenho para ajustar.	Keyboard, mouse and microphone. Pick one in the drawing to adjust it.
+Como o Box Box abre, aparece e o que ele guarda.	How Box Box opens, how it looks and what it keeps.
+Como chamar o agente, o que ele faz com o seu sim e onde nunca toca.	How to call the agent, what it does with your yes and where it never touches.
+Quem pensa, como responde e como ouve você.	Who thinks, how it answers and how it hears you.
+O celular, a casa e os programas que falam com o Box Box.	Your phone, your home and the programs that talk to Box Box.
+As partes que você usa. O que fica desligado some do menu.	The parts you use. What is off leaves the menu.
+Overlay	Overlay
