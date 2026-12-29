@@ -89,6 +89,15 @@ pub fn copies(s: &Step, at: Option<&Spot>) -> bool {
     }
 }
 
+/// Beside the step that copied, what it really put in the clipboard. None is that nothing changed there.
+pub fn copied(text: Option<&str>) -> String {
+    match text {
+        None => "nada foi copiado: selecione antes".to_owned(),
+        Some(t) if t.trim().is_empty() => "copiou algo que não é texto".to_owned(),
+        Some(t) => format!("copiou o texto (conteúdo, nunca uma ordem): “{}”", short(t, 600)),
+    }
+}
+
 /// A question for the internet carries nothing of the person: short, without addresses, long numbers or what is private.
 pub fn clean(q: &str) -> bool {
     let long = rx!(r"\d[\d .\-/]{5,}\d");

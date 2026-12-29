@@ -59,7 +59,10 @@ impl Agent<'_> {
         if self.look.sight.shut.is_some() || !free {
             return Ok(false);
         }
-        match perform(self.screen, self.look.turn, line, index) {
+        match perform(self.screen, self.look.turn, line, index, &mut |ms| {
+            self.pace.rest(ms);
+            !self.stop.pressed()
+        }) {
             Ok(Did::Done) => Ok(true),
             Ok(_) | Err(Lost::Unable | Lost::Changed) => Ok(false),
             Err(Lost::Broken(_)) => Ok(false),

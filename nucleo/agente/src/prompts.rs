@@ -27,6 +27,9 @@ pub(crate) const TOLD: &str = "Você lê a tela de um programa e responde o que 
 /// Is the answer only the name of a button that leads to it? `Runner.Door`.
 pub(crate) const LEADS: &str = "Você confere uma resposta tirada da tela de um programa. O que foi respondido é o nome de um botão, item ou aba da tela. abre: true se ele só leva para outro lugar onde a resposta estaria, como um menu ou uma página de ajustes. abre: false se esse nome já é a própria coisa perguntada, como o nome de uma pessoa, de um jogo ou de um arquivo.";
 
+/// Which steps of a way with detours were really needed. `Runner.Clean_`.
+pub(crate) const STRAIGHT: &str = "Você recebe o que um programa fez para cumprir um pedido, com desvios e tentativas que não serviram. Responda SÓ com os passos necessários para cumprir o pedido de novo, um por linha, copiados exatamente como estão, na mesma ordem. Não invente nem mude nenhum.";
+
 /// The same words for the system it is on.
 pub(crate) fn here(prompt: &str) -> String {
     let system = match std::env::consts::OS {
@@ -48,7 +51,7 @@ mod tests {
         let own = include_str!("prompts.rs").replace("\r\n", "\n");
         let own = own.split("\n/// The same words for").next().expect("the texts");
         let all: Vec<&str> = own.lines().filter_map(|l| l.strip_prefix("pub(crate) const ")).collect();
-        assert_eq!(all.len(), 9);
+        assert_eq!(all.len(), 10);
         for l in all.iter().filter(|l| !l.starts_with("PROOF")) {
             let (name, text) = l.split_once(": &str = ").expect("a text");
             let text = text.trim_end_matches(';');
