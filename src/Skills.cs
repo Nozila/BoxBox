@@ -97,12 +97,6 @@ namespace BoxBox
             d.Setup.Listen = t.Id; d.Captions.Clear(); d.Dirty = true; return new Reply(Lang.T("Legenda ligada: ouço ") + (d.Setup.Room ? Lang.T("o microfone") : Lang.T("o som do computador")) + Lang.T(" em ") + t.Name + (t.Id == Parcel.Own ? Lang.T(" e escrevo o que é dito.") : Ai.Ready ? Lang.T(" e traduzo para português.") : Lang.T(". Sem uma IA eu mostro só o original.")) + Lang.T(" Diga \"para a legenda\" para desligar."));
         }
 
-        // ---- music
-        static Reply Music(string all)
-        {
-            if (Regex.IsMatch(all, "^ (?:que musica (?:e )?(?:essa|esta|e essa|ta tocando|esta tocando|toca|tocando)(?: agora| ai)?|qual (?:e )?(?:o nome (?:dessa|da) musica|essa musica|a musica)(?: que ta tocando)?|nome da musica|o que (?:ta|esta) tocando|quem canta(?: isso| essa)?) $")) return Slow(Lang.T("Vendo o que está tocando…"), Media.Now); string act = Regex.IsMatch(all, "^ (?:pausa|pausar|pause|para|parar) a musica $") ? "TryPauseAsync" : Regex.IsMatch(all, "^ (?:continua|volta a tocar|toca|play|da play|solta) (?:a |n?a )?(?:musica|som) $") ? "TryPlayAsync" : Regex.IsMatch(all, "^ (?:proxima musica|pula (?:a |essa )?musica|passa (?:a |essa )?musica) $") ? "TrySkipNextAsync" : Regex.IsMatch(all, "^ (?:musica anterior|volta a musica|volta uma musica) $") ? "TrySkipPreviousAsync" : null; return act == null ? null : Slow(Lang.T("Certo…"), delegate { return Media.Do(act); });
-        }
-
         // ---- how the assistant behaves
         static Reply Habit(string text, string all, Diary d, Around a)
         {
