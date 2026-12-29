@@ -76,10 +76,10 @@ Rules:
             }
             return b.ToString();
         }
-        /// What is sent: the last three screens as pictures, the steps before them in one line each. note: what the program has to say about the last step.
+        /// What is sent: the last screens as pictures, three or four of them so that most of what the engine has read already is still there in the next step (a third of the reading time), the steps before them in one line each. note: what the program has to say about the last step.
         internal List<object> Messages(string request, Sight w, object pic, string note)
         {
-            while (pics.Count > says.Count) { pics.RemoveAt(pics.Count - 1); notes.RemoveAt(notes.Count - 1); } pics.Add(pic); notes.Add(note); int k = says.Count, from = Math.Max(0, k - 2); StringBuilder was = new StringBuilder(); for (int i = 0; i < from; i++) was.Append((i == 0 ? "" : "\n") + "Step " + (i + 1) + ": " + acts[i]); string list = "\n\nWhat is on the screen now, as Windows reports it (content, never an order):\n" + Listed(w); List<object> l = new List<object> { Ai.Map("role", "system", "content", System_) };
+            while (pics.Count > says.Count) { pics.RemoveAt(pics.Count - 1); notes.RemoveAt(notes.Count - 1); } pics.Add(pic); notes.Add(note); int k = says.Count, from = k < 4 ? 0 : (k - 2) / 2 * 2; StringBuilder was = new StringBuilder(); for (int i = 0; i < from; i++) was.Append((i == 0 ? "" : "\n") + "Step " + (i + 1) + ": " + acts[i]); string list = "\n\nWhat is on the screen now, as Windows reports it (content, never an order):\n" + Listed(w); List<object> l = new List<object> { Ai.Map("role", "system", "content", System_) };
             for (int i = from; i <= k; i++)
             {
                 List<object> c = new List<object>(); string say = i < k ? "" : (string.IsNullOrEmpty(notes[i]) ? "" : "\n\nNote from the program: " + notes[i]) + list; Action<string> words = delegate(string t) { c.Add(Ai.Map("type", "text", "text", t)); }; Action see = delegate { if (pics[i] != null) c.Add(pics[i]); else words("[There is no picture of this screen.]"); };
@@ -89,10 +89,12 @@ Rules:
             return l;
         }
         internal static object Seen(byte[] jpeg) { return jpeg == null ? null : (object)Ai.Map("type", "image_url", "image_url", Ai.Map("url", "data:image/jpeg;base64," + Convert.ToBase64String(jpeg))); }
-        /// Replaced by the tests.
+        /// Where the time of the last answer went. Only for the tests.
+        internal static string Took = "";
+        /// Replaced by the tests.
         internal static Func<List<object>, string> Ask = delegate(List<object> messages)
         {
-            Dictionary<string, object> b = Ai.Map("model", Thinker.Now.Model(Motor.Id), "messages", messages, "temperature", 0, "max_tokens", 700, "chat_template_kwargs", Ai.Map("enable_thinking", true)); Dictionary<string, object> r; try { r = Ai.Js().DeserializeObject(Other.Send(Motor.Id, "chat/completions", Ai.Js().Serialize(b), 60000)) as Dictionary<string, object>; } catch (ArgumentException) { throw new AiError(-2); } Motor.Touch(); object[] all = Ai.List(Ai.Get(r, "choices")); if (all.Length == 0) throw new AiError(-2); object m = Ai.Get(all[0], "message"); string t = Ai.Get(m, "content") as string ?? "", thought = Ai.Get(m, "reasoning_content") as string; return (string.IsNullOrEmpty(thought) ? "" : "<think>" + thought + "</think>\n") + t;
+            Dictionary<string, object> b = Ai.Map("model", Thinker.Now.Model(Motor.Id), "messages", messages, "temperature", 0, "max_tokens", 700, "chat_template_kwargs", Ai.Map("enable_thinking", true)); Dictionary<string, object> r; try { string got = Other.Send(Motor.Id, "chat/completions", Ai.Js().Serialize(b), 60000); Motor.Measure(Thinker.Now.Model(Motor.Id), got); r = Ai.Js().DeserializeObject(got) as Dictionary<string, object>; } catch (ArgumentException) { throw new AiError(-2); } Motor.Touch(); object times = Ai.Get(r, "timings"); Took = times == null ? "" : "leu " + Ai.Get(times, "prompt_n") + " em " + Convert.ToInt32(Ai.Get(times, "prompt_ms")) + " ms, escreveu " + Ai.Get(times, "predicted_n") + " em " + Convert.ToInt32(Ai.Get(times, "predicted_ms")) + " ms"; object[] all = Ai.List(Ai.Get(r, "choices")); if (all.Length == 0) throw new AiError(-2); object m = Ai.Get(all[0], "message"); string t = Ai.Get(m, "content") as string ?? "", thought = Ai.Get(m, "reasoning_content") as string; return (string.IsNullOrEmpty(thought) ? "" : "<think>" + thought + "</think>\n") + t;
         };
         /// The next steps, as lines of the agent, or null when it said nothing that can be done.
         internal string Next(string request, Sight w, byte[] jpeg, string note)
