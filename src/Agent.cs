@@ -639,13 +639,27 @@ namespace BoxBox
         internal Func<Sight, System.Drawing.Rectangle, System.Drawing.Bitmap> Page;
         /// Nothing on the sheet, or nobody can tell.
         bool Bare(Sight s) { System.Drawing.Rectangle r = Page == null ? System.Drawing.Rectangle.Empty : Sketch.Room(s); if (r.IsEmpty) return true; using (System.Drawing.Bitmap b = Page(s, r)) return b == null || Artist.Bare(b); }
+        /// A drawing that was stopped in the middle, for "continua": the same plan goes on from the same coat, when the sheet is still the one that was left.
+        internal sealed class Left
+        {
+            public string What; public Easel Plan; public int Next; public System.Drawing.RectangleF Part; public bool Touched; public DateTime When; byte[] face;
+            static byte[] Face(System.Drawing.Bitmap b) { using (System.Drawing.Bitmap s = new System.Drawing.Bitmap(48, 32)) { using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(s)) { g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear; g.DrawImage(b, 0, 0, 48, 32); } byte[] f = new byte[48 * 32 * 3]; for (int i = 0; i < 48 * 32; i++) { System.Drawing.Color c = s.GetPixel(i % 48, i / 48); f[i * 3] = c.R; f[i * 3 + 1] = c.G; f[i * 3 + 2] = c.B; } return f; } }
+            public void See(System.Drawing.Bitmap sheet) { face = sheet == null ? null : Face(sheet); When = DateTime.Now; }
+            public bool Is(string what, System.Drawing.Bitmap sheet, DateTime now)
+            {
+                if (face == null || what != What || (now - When).TotalMinutes > 60) return false; byte[] f = Face(sheet); int other = 0; for (int i = 0; i < f.Length; i += 3) if (Math.Abs(f[i] - face[i]) + Math.Abs(f[i + 1] - face[i + 1]) + Math.Abs(f[i + 2] - face[i + 2]) > 90) other++; return other < 48 * 32 * .04;
+            }
+        }
+        internal static Left Unfinished;
+        void Leave(System.Drawing.Rectangle room) { Left l = Unfinished; if (l == null) return; try { using (System.Drawing.Bitmap b = Page == null ? null : Page(sight, room)) l.See(b); } catch (Exception) { Unfinished = null; } }
         /// With color, light and shade: the AI draws it with its own head, and it is taken apart into lines and painted one color at a time. null when it is done, "" when only the outline can be done.
         string Colored(Step s, System.Drawing.Rectangle room)
         {
             if (Hands.Mixer(sight) == null || !Artist.Ready()) return ""; clock.Stop(); try
             {
-                if (Artist.Offer(Thinker.Now)) { bool yes = Ask(Artist.Question); Check_(); Thinker.Edit(delegate(Thinker t) { t.Draws = yes ? "gemini" : t.Use; }); } Easel plan; System.Drawing.Size sheet = new System.Drawing.Size(1000, 800); bool covered = false; System.Drawing.RectangleF part = System.Drawing.RectangleF.Empty; using (System.Drawing.Bitmap under = Page == null ? null : Page(sight, room)) if (under != null && !Artist.Bare(under))
+                int from = 0; if (Artist.Offer(Thinker.Now)) { bool yes = Ask(Artist.Question); Check_(); Thinker.Edit(delegate(Thinker t) { t.Draws = yes ? "gemini" : t.Use; }); } Easel plan; System.Drawing.Size sheet = new System.Drawing.Size(1000, 800); bool covered = false; System.Drawing.RectangleF part = System.Drawing.RectangleF.Empty; using (System.Drawing.Bitmap under = Page == null ? null : Page(sight, room)) if (under != null && !Artist.Bare(under))
                 {
+                    Left rest = Unfinished; if (rest != null && rest.Is(Deed.First(request), under, DateTime.Now)) { plan = rest.Plan; part = rest.Part; from = rest.Next; touched = rest.Touched; goto paint; }
                     if (Artist.Who(Thinker.Now) == Motor.Id) { refused = true; return Lang.T("Já tem um desenho na folha, e mexer nele pede uma IA maior do que a deste computador. Não mexi em nada. Com o Gemini, em Ajustes, Voz e IA, eu consigo."); }
                     Artist.Touch t = Artist.Amend(Deed.First(request), under, 2, delegate(string x) { Step_(x, null); }, delegate { return stopped; }); Check_(); if (t.Picture == null && !t.Fresh) { refused = true; return t.Why ?? Lang.T("Olhei o desenho, mas não consegui montar essa mudança. Não mexi em nada."); }
                     if (t.Fresh) { if (!Ask(Lang.T("Já tem um desenho na folha. Pinto o novo por cima dele?"))) { refused = denied = true; return Lang.T("Tudo bem, não pintei por cima. Abra uma folha nova e me peça de novo."); } Check_(); covered = true; } else { using (t.Picture) plan = Easel.Plan(t.Picture, t.Key, false); part = t.At; touched = true; if (plan.Coats.Count == 0) { refused = true; return Lang.T("Olhei o desenho, mas não consegui montar essa mudança. Não mexi em nada."); } goto paint; }
@@ -653,11 +667,11 @@ namespace BoxBox
                 KeyValuePair<System.Drawing.Bitmap, string> got = Artist.Make(s.Text, sheet, Artist.Who(Thinker.Now) == Motor.Id ? 1 : 2, delegate(string x) { Step_(x, null); }, delegate { return stopped; }); Check_(); if (got.Key == null) { pale = got.Value; return ""; } if (got.Value != null) pale = got.Value; using (got.Key) if (!covered) plan = Easel.Plan(got.Key); else using (System.Drawing.Bitmap whole = Artist.Pad(got.Key, room.Width - 48, room.Height - 40)) plan = Easel.Plan(whole, System.Drawing.Color.Empty, true); Check_(); if (plan.Coats.Count == 0) { pale = Lang.T("A imagem saiu em branco, então fiz só o contorno."); return ""; }
                 paint: Spot brush = Hands.Brush(sight); if (brush != null && brush.Mark != "selecionado" && brush.Mark != "marcada") { hands.Act(new Step("clicar", brush.Name, null), brush, sight); Pause(300); sight = hands.Look(); if (sight.Shut != null) { refused = true; return sight.Shut; } System.Drawing.Rectangle now = Sketch.Room(sight); if (!now.IsEmpty) room = now; }
                 double k = Math.Min((room.Width - 48) / (double)plan.Wide, (room.Height - 40) / (double)plan.High); if (k < .2) return ""; int w = (int)(plan.Wide * k), h = (int)(plan.High * k); System.Drawing.Rectangle at = new System.Drawing.Rectangle(room.X + (room.Width - w) / 2, room.Y + (room.Height - h) / 2, w, h); if (!part.IsEmpty) at = new System.Drawing.Rectangle(room.X + (int)Math.Round(part.X * room.Width), room.Y + (int)Math.Round(part.Y * room.Height), Math.Max(8, (int)Math.Round(part.Width * room.Width)), Math.Max(8, (int)Math.Round(part.Height * room.Height))); double zoom = Hands.Zoom(sight);
-                for (int i = 0; i < plan.Coats.Count; i++)
+                Left mine = Unfinished = new Left { What = Deed.First(request), Plan = plan, Part = part, Touched = touched }; bool over = false; try { for (int i = from; i < plan.Coats.Count; i++)
                 {
-                    string bad = null; for (int t = 0; t < 4; t++) { Check_(); Step_(Lang.T("Pintando, camada ") + (i + 1) + Lang.T(" de ") + plan.Coats.Count, null); Step one = new Step("pintar", "", s.Text); one.Coat = plan.Coats[i]; one.Plan = plan; one.Room = at; one.Zoom = zoom; one.Last = i == plan.Coats.Count - 1; bad = hands.Act(one, null, sight); Check_(); if (bad == null || one.Last) break; Pause(500 * (t + 1)); }
+                    mine.Next = i; string bad = null; for (int t = 0; t < 4; t++) { Check_(); Step_(Lang.T("Pintando, camada ") + (i + 1) + Lang.T(" de ") + plan.Coats.Count, null); Step one = new Step("pintar", "", s.Text); one.Coat = plan.Coats[i]; one.Plan = plan; one.Room = at; one.Zoom = zoom; one.Last = i == plan.Coats.Count - 1; bad = hands.Act(one, null, sight); Check_(); if (bad == null || one.Last) break; Pause(500 * (t + 1)); }
                     if (bad == null) continue; if (i == 0) { pale = Lang.T("Não consegui escolher as cores neste programa, então fiz só o contorno."); return ""; } if (i == plan.Coats.Count - 1) { pale = bad; break; } refused = true; return Lang.T("Parei no meio do desenho: ") + bad;
-                }
+                } over = true; } finally { if (over) Unfinished = null; else Leave(room); }
                 done.Add(new Step("desenhar", "", s.Text)); told.Add(s + " => deu certo: pintei com cores na tela, " + plan.Count + " riscos"); drew = true; return null;
             }
             finally { clock.Start(); }
