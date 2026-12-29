@@ -6275,3 +6275,11 @@ Quem pensa, como responde e como ouve você.	Who thinks, how it answers and how 
 O celular, a casa e os programas que falam com o Box Box.	Your phone, your home and the programs that talk to Box Box.
 As partes que você usa. O que fica desligado some do menu.	The parts you use. What is off leaves the menu.
 Overlay	Overlay
+Esta câmera manda vídeo H.265, e este Windows está sem o decodificador dele.	This camera sends H.265 video, and this Windows lacks the decoder for it.
+Esta câmera manda vídeo de 10 bits, que ainda não abro. No aplicativo dela, troque para 8 bits.	This camera sends 10-bit video, which I can't open yet. In its app, change it to 8 bits.
+fotos, falta o H.265 no Windows	photos, Windows lacks H.265
+Falta o H.265 no Windows	Windows lacks H.265
+Uma câmera manda vídeo H.265, e este Windows não tem o decodificador. Há dois jeitos: no aplicativo da câmera, trocar o segundo vídeo para H.264, que não custa nada; ou instalar as Extensões de Vídeo HEVC, da Microsoft, que costumam ser pagas.	A camera sends H.265 video, and this Windows doesn't have the decoder. There are two ways: in the camera's app, change the second stream to H.264, which costs nothing; or install Microsoft's HEVC Video Extensions, which are usually paid.
+Ver na Microsoft Store	See in the Microsoft Store
+O Windows não abriu a loja.	Windows did not open the store.
+Só abre a página. Depois de instalado, o vídeo começa sozinho.	It only opens the page. Once installed, the video starts by itself.
