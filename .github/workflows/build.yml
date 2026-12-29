@@ -55,12 +55,13 @@ jobs:
         continue-on-error: true
         run: |
           $env:BOXBOX_TESTE_IDIOMA = 'en'; New-Item telas -ItemType Directory | Out-Null
-          $all = 'now', 'now:gta', 'games', 'games:all', 'games:all:lone', 'games:gtasel', 'bench', 'memory', 'machine', 'desk:mouse', 'desk:mic', 'desk:desktop:generic:radeon:new:empty', 'talk', 'talk:new', 'talk:chat', 'talk:hear', 'mind', 'tasks', 'hud', 'day', 'alerts', 'free', 'advice', 'controls', 'settings', 'settings:assist', 'settings:agent', 'settings:areas', 'settings:links:plugs', 'settings:assist:mouth', 'settings:links:phone', 'talk:bill', 'talk:steps', 'talk:doing', 'desk', 'desk:light', 'free:light', 'now:new', 'now:gta:cafe', 'now:cafe:light', 'tasks:empty', 'install', 'install:update', 'install:remove', 'menu', 'overlay', 'oops', 'now:gta:pro:x2', 'talk:clip:pro:x2', 'bench:pro:x2', 'advice:pro:x2'
+          $all = 'now', 'now:gta', 'games', 'games:all', 'games:all:lone', 'games:gtasel', 'bench', 'memory', 'memory:xray', 'machine', 'desk:mouse', 'desk:mic', 'desk:desktop:generic:radeon:new:empty', 'talk', 'talk:new', 'talk:chat', 'talk:hear', 'mind', 'tasks', 'hud', 'day', 'alerts', 'free', 'advice', 'controls', 'settings', 'settings:assist', 'settings:agent', 'settings:areas', 'settings:links:plugs', 'settings:assist:mouth', 'settings:links:phone', 'talk:bill', 'talk:steps', 'talk:doing', 'desk', 'desk:light', 'free:light', 'now:new', 'now:gta:cafe', 'now:cafe:light', 'tasks:empty', 'install', 'install:update', 'install:remove', 'menu', 'overlay', 'oops', 'now:gta:pro:x2', 'talk:clip:pro:x2', 'bench:pro:x2', 'advice:pro:x2'
           for ($i = 0; $i -lt $all.Count; $i += 5) {
             $run = foreach ($t in $all[$i..([Math]::Min($i + 4, $all.Count - 1))]) { $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"telas\$($t -replace ':', '-').png",$t,'0' -PassThru; $null = $p.Handle; $p }
             foreach ($p in $run) { if (-not $p.WaitForExit(90000)) { $p.Kill() } }
           }
           $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','telas\games-rolado.png','games','260' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','telas\drivers.png','memory:xray','900' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }
           New-Item telas\readme, telas\readme\en -ItemType Directory | Out-Null; $names = @{ jogo = 'now:gta:pro:x2'; conversa = 'talk:clip:pro:x2'; tarefas = 'tasks:pro:x2'; benchmark = 'bench:pro:x2'; conselhos = 'advice:pro:x2'; avisos = 'alerts:pro:x2'; dia = 'day:pro:x2'; voz = 'settings:assist:mouth:bill:pro:x2:s1050'; claro = 'now:gta:pro:light:x2'; uso = 'settings:assist:mouth:bill:pro:x2:s664'; desempenho = 'machine:pro:x2'; controles = 'controls:pro:x2' }
           foreach ($to in '', 'en\') {
             $env:BOXBOX_TESTE_IDIOMA = $(if ($to) { 'en' } else { 'pt' }); $keys = @($names.Keys)
