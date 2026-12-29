@@ -247,3 +247,20 @@ fn what_a_screen_cannot_do_is_said() {
     assert!(matches!(step(&mut screen, "abre", "abrir https://nubank.com.br", true), Ok(Did::No(_))));
     assert_eq!(step(&mut screen, "risca", "tracar 1 2 3 4", false), Ok(Did::Unknown));
 }
+
+/// The destination is asked about, a number alone or a name are enough, and a thing is never dropped on itself.
+#[test]
+fn drags_one_thing_to_another() {
+    let layers = window("Desenho", &[("item", "Camada 1"), ("item", "Camada 2"), ("item", "Lixeira"), ("botão", "Pagar")]);
+    let mut screen = Fake::new(vec![layers, window("Desenho", &[("item", "Camada 2")])]).on(0, "arrastar Camada 1 | Lixeira", 1);
+    let mut go = |what: &str, yes| step(&mut screen, "arruma as camadas", what, yes);
+    assert_eq!(go("arrastar 1 \"Camada 1\" | 2 \"Camada 2\"", false), Ok(Did::Done));
+    assert_eq!(go("arrastar \"Camada 2\" | 1", false), Ok(Did::Done));
+    assert_eq!(go("arrastar 1 | 1", true), Ok(Did::Missing));
+    assert_eq!(go("arrastar 1 | \"Camada 9\"", true), Ok(Did::Missing));
+    assert!(matches!(go("arrastar 1 | \"Pagar\"", true), Ok(Did::No(_))));
+    assert!(matches!(go("arrastar 1 | 3", false), Ok(Did::Ask(why)) if why.contains("Lixeira")));
+    assert_eq!(go("arrastar 1 | 3", true), Ok(Did::Done));
+    assert_eq!(screen.done, ["arrastar Camada 1 | Camada 2", "arrastar Camada 2 | Camada 1", "arrastar Camada 1 | Lixeira"]);
+    assert_eq!(line("arrastar 1 \"Camada 1\" | 2 \"Camada 2\"").doing("Camada 1"), "Arrastando Camada 1 para Camada 2");
+}

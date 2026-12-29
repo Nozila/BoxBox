@@ -19,6 +19,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
+  boxbox-linha --versao                  a versão dele
 
 Enquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.
 Terminais, senhas e bancos ele não lê e não usa.
@@ -26,7 +27,8 @@ Terminais, senhas e bancos ele não lê e não usa.
 O que não é um caminho pronto usa a IA que roda neste computador, em 127.0.0.1:
   BOXBOX_MOTOR_PORTA     a porta dela
   BOXBOX_MOTOR_CHAVE     a chave, se ela pedir uma
-  BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um";
+  BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um
+  BOXBOX_MOTOR_VE        sim, se o modelo entende imagens: só então ele recebe a da janela, quando pede";
 
 const NO_MIND: &str = "Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA.";
 
@@ -82,7 +84,7 @@ fn no(why: &str) -> End {
 fn engine(stop: &Stop) -> Option<Engine> {
     let says = |name: &str| std::env::var(name).unwrap_or_default();
     let port = says("BOXBOX_MOTOR_PORTA").trim().parse().ok()?;
-    Some(Engine::new(port, says("BOXBOX_MOTOR_CHAVE").trim(), &says("BOXBOX_MOTOR_MODELO"))?.until(stop))
+    Some(Engine::new(port, says("BOXBOX_MOTOR_CHAVE").trim(), &says("BOXBOX_MOTOR_MODELO"))?.seeing(says("BOXBOX_MOTOR_VE").trim().eq_ignore_ascii_case("sim")).until(stop))
 }
 
 /// Does the request, or only says how it would be done.
@@ -141,6 +143,8 @@ fn screen(seconds: u64) -> End {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let end = match args.split_first() {
+        Some((what, [])) if matches!(what.as_str(), "--help" | "-h" | "--ajuda" | "ajuda") => End { good: true, ..no(HELP) },
+        Some((what, [])) if matches!(what.as_str(), "--version" | "--versao") => End { good: true, ..no(concat!("boxbox-linha ", env!("CARGO_PKG_VERSION"))) },
         Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true),
         Some((what, rest)) if what == "faz" => {
             let words: Vec<&str> = rest.iter().map(String::as_str).filter(|w| *w != "--so-plano").collect();

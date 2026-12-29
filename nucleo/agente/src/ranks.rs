@@ -1,7 +1,7 @@
 //! "Which one arrives earliest", "the cheapest", "the heaviest": comparing the lines of a list is arithmetic, not reading.
 //! `Wits.Ranked` of src/Wits.cs.
 use crate::rx::{escape, group, rx, Captures, Rx};
-use crate::talk::prefix;
+use crate::talk::{lower, prefix};
 use boxbox_guarda::text::{plain, units, words};
 
 /// One value of a line, with the word before it, that says what it is: "chega 10:25".
@@ -105,4 +105,36 @@ pub fn ranked(request: &str, says: &str, screen: &str) -> Option<String> {
         }
     }
     (!tie).then(|| lines[best].to_owned())
+}
+
+/// "Quantos dias de férias eu ainda tenho?", with "Direito: 30 dias" and "Já tirados: 12 dias" on the screen: what is left is the
+/// difference, and a small AI says the whole. None when the screen says it by itself or there is more than one way to count.
+pub fn left(request: &str, screen: &str) -> Option<String> {
+    let asks = rx!(r"\b(?:quant[oa]s?|how (?:many|much))\b.*\b(?:ainda|rest(?:a|am|ou|aram)|sobr(?:a|am|ou|aram)|still|left|remain(?:s|ing)?)\b");
+    if !asks.hit(&plain(request)) {
+        return None;
+    }
+    let (mut all, mut gone, mut unit) = (None::<(String, u32)>, None::<(String, u32)>, None::<String>);
+    for m in rx!(r"(?m)^\s*(?:\d+ )?(?:texto|item) (\p{L}[\p{L} ]*?): ([0-9]{1,6})(?: (\p{L}{1,12}))?\s*$").all(screen) {
+        let (name, own) = (group(&m, 1), plain(m.get(3).map_or("", |g| g.as_str())));
+        let n = plain(name);
+        if rx!(r"\b(?:rest|sobr|saldo|dispon|falta|left|remain|available|balance)").hit(&n) {
+            return None;
+        }
+        let side = if rx!(r"\b(?:direito|total|franquia|limite|pacote|contratad|entitle|allowance|limit)").hit(&n) {
+            &mut all
+        } else if rx!(r"\b(?:tirad|usad|gast|utilizad|consumid|used|taken|spent)").hit(&n) {
+            &mut gone
+        } else {
+            continue;
+        };
+        if side.replace((lower(name), group(&m, 2).parse().ok()?)).is_some() || unit.as_ref().is_some_and(|u| *u != own) {
+            return None;
+        }
+        unit = Some(own);
+    }
+    let ((all, total), (gone, used)) = (all?, gone?);
+    let rest = total.checked_sub(used)?;
+    let unit = unit.filter(|u| !u.is_empty()).map_or_else(String::new, |u| format!(" {u}"));
+    Some(format!("{rest}{unit}: {all} {total}, {gone} {used}"))
 }

@@ -1,4 +1,6 @@
 //! What Box Box asks of the system it runs on. This is the only box of the core where `unsafe` is allowed, each time with the
 //! reason why it is fine; the others forbid it.
+#[cfg(unix)]
+pub mod line;
 pub mod process;
 pub mod signal;

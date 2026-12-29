@@ -4,6 +4,7 @@
 
 pub mod agent;
 pub mod apps;
+pub mod carry;
 pub mod checks;
 pub mod clock;
 pub mod course;

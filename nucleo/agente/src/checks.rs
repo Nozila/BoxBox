@@ -190,8 +190,19 @@ pub fn single(request: &str) -> bool {
         && !rx!(r"\b(?:e|and)\b").hit(&rx!(r"^(?:abre|abra|abrir|open)\b.{2,30}?\b(?:e|and)\b").swap(&t, ""))
 }
 
+/// "Só me mostra os de 2 quartos": that is a filter to be put, and not something to be read. "Me mostra só quais faltam" is.
+pub fn narrows(request: &str) -> bool {
+    let t = plain(request);
+    !t.contains('?')
+        && !rx!(r"\b(?:qual|quais|quem|quant[oa]s?|quando|onde|o que|which|what|who|how|when|where)\b").hit(&t)
+        && rx!(r"\b(?:so|somente|apenas|only) (?:me )?(?:mostr|exib|show)\w*|\b(?:mostr|exib|show)\w* (?:me |pra mim |para mim )?(?:so|somente|apenas|only)\b").hit(&t)
+}
+
 /// Looking for something, or opening it: seeing it in the list is the result.
 pub fn asked(request: &str) -> bool {
+    if narrows(request) {
+        return false;
+    }
     let t = plain(request);
     rx!(r"\b(?:(?:procur|encontr|pesquis|busc|mostr|find|search|look|show|open)\w*|ach(?:a|e|ar|ei|ou)|abr(?:a|e|ir|indo|iu)|v(?:a|e|ai|er|eja|endo)|list(?:a|e|ar) (?:os|as|o|a|meus|minhas|todos|todas)|list (?:the|my|all))\b").hit(&t)
         && !rx!(r"\be (?:ja )?(?:deix|bot|bota|poe|coloc|toc|rod|assist|clic|play|leave|start)\w*\b|\b(?:tocando|rodando|playing)\b").hit(&t)
@@ -199,6 +210,9 @@ pub fn asked(request: &str) -> bool {
 
 /// It wants to know something, and nothing changed: `Runner.Asks`.
 pub fn asks(request: &str) -> bool {
+    if narrows(request) {
+        return false;
+    }
     let t = plain(request);
     // "a que horas é a maré baixa?": a question from its first word, whatever verbs come later
     if rx!(r"^\W*(?:[a-z]{1,4} )?(?:que horas|que dia|quant[oa]s?|qual|quais|what time|how (?:many|much)|which)\b(?!.*(?:[,;]| e| and) (?:me )?(?:mand|envi|escrev|cri|salv|apag|compr|marc|send|delete|save|buy))[^?]*\?\s*$").hit(&t) {
@@ -1034,6 +1048,100 @@ pub fn matched(name: &str, request: &str) -> usize {
         n += 1;
     }
     n
+}
+
+/// A verb without its ending, enough to tell "regar", "rega" and "regando" as the same, "apague" and "apagar", and
+/// "exclui" and "excluir".
+fn root(verb: &str) -> String {
+    let r = rx!(r"(?:ando|endo|indo|ar|er|ir|ou|a|e|o)$").swap(verb, "");
+    let r = rx!(r"qu$").swap(&rx!(r"gu$").swap(&r, "g"), "c");
+    rx!(r"ui$").swap(&r, "u")
+}
+
+/// Verbs without their endings, each row for one thing to do.
+const DEEDS: [&[&str]; 7] = [
+    &["apag", "exclu", "delet", "remov", "elimin", "descart", "eras"],
+    &["envi", "mand", "send"],
+    &["compr", "pag", "assin", "buy", "pay", "purchas"],
+    &["deslig", "desativ", "disabl"],
+    &["fech", "encerr", "clos"],
+    &["public", "post", "publish"],
+    &["lig", "ativ", "enabl"],
+];
+
+/// Two verbs for the same thing to do: what is asked not to be erased is not to be excluded either.
+fn same_deed(a: &str, b: &str) -> bool {
+    a == b || DEEDS.iter().any(|l| l.contains(&a) && l.contains(&b))
+}
+
+/// "Se não salvar, aperta": the negation is a condition, and forbids nothing. "Se puder não apaga" does.
+fn condition(before: &str, verb: &str, after: &str) -> bool {
+    verb.ends_with('r') && rx!(r"\bse(?: (?!(?:e|mas|pra|para|de|entao|and|but) )\w+){0,2} $").hit(before)
+        || rx!(r"^[^,.;]*,\s*\w").hit(after) && rx!(r"\bcaso(?: (?!(?:e|mas|pra|para|de|entao|and|but) )\w+){0,2} $").hit(before)
+        || rx!(r"\bif (?:(?:you|it|he|she|they|that|this) )?$").hit(before)
+}
+
+/// "Não precisa regar hoje" and a button "Regar agora"; "salva meu jogo" and "Sair sem salvar": the button does the opposite of
+/// what was asked. Why, or None.
+pub fn opposes(request: &str, label: &str) -> Option<String> {
+    let (t, b) = (plain(request), whole(label));
+    let ask = words(&t);
+    let first = rx!(r"^[a-z]{4,}").caps(&b).map_or("", |m| group(&m, 0));
+    let mine = root(first);
+    let times = ask.iter().filter(|w| root(w) == mine).count();
+    let order = rx!(r"(?:ar|er|ir)$").hit(first) || rx!(r"^(?:delete|erase|remove|send|buy|pay|purchase|disable|close|publish|post|enable)$").hit(first);
+    for m in rx!(r"\b(?:nao|nunca|jamais|sem|nem|without|don'?t|do not) (?:(?:e|pra|para|precisa(?:va)?|quero|queria|que|voce|ele|ela|me|te|se|lhe|mais|deve|devia|pode|deixa|deixe|va|vai|pense|em|need|want|to|you|even) )*([a-z]{4,})\b").all(&t) {
+        let (verb, v) = (group(&m, 1), root(group(&m, 1)));
+        if units(&v) < 3 || first.is_empty() || !same_deed(&mine, &v) || !order && first != verb {
+            continue;
+        }
+        let (from, to) = m.get(0).map_or((0, 0), |all| (all.start(), all.end()));
+        // "Se não salvar, salva de novo" and "não apaga, só exclui" also ask for it.
+        let asked_too = if mine == v { times > 1 } else { times > 0 };
+        // "Só a do Leo": the same thing is asked for another one, and the question before the click decides.
+        let other = rx!(r"\b(?:so|apenas|somente|only) (?:o|a|os|as|do|da|dos|das|para|pra|pro|the|to)\b(?! \w+ (?:que|e) )").hit(&t[to..]);
+        if !asked_too && !other && !condition(&t[..from], verb, &t[to..]) {
+            return Some(format!("o pedido diz para não fazer isso, e “{}” faz: procure o que evita ou pula", label.trim()));
+        }
+    }
+    let without = rx!(r"\b(?:sem|without|nao|don'?t) ([a-z]{4,})\b").caps(&b)?;
+    if rx!(r"\b(?:sem|nao|nunca|without|don'?t|not)\b").hit(&t) {
+        return None;
+    }
+    let what = group(&without, 1);
+    // "Tira a cebola" is "Sem cebola"; "tira o fundo e salva" is not "Sair sem salvar".
+    let takes = format!(r"\b(?:tir|remov|retir|exclu|apag|delet|desativ|deslig|cancel)\w* (?:(?:o|a|os|as|the|meu|minha|ess[ae]|est[ae]|tod[ao]|this|that) ){{0,2}}{}\b", escape(what));
+    if Rx::new(&takes).hit(&t) {
+        return None;
+    }
+    let v = root(what);
+    let wanted = units(&v) > 2 && ask.iter().any(|w| units(w) > 3 && root(w) == v);
+    wanted.then(|| format!("“{}” deixa de fazer o que foi pedido", label.trim()))
+}
+
+/// "Escolher contato" was pressed and the list came: until one of them is pressed nothing was chosen. The one that the request
+/// names, or None when it was already clicked.
+pub fn unpicked(request: &str, past: &str, screen: &str) -> Option<String> {
+    if against(request) {
+        return None;
+    }
+    let last = pressed(past.trim_end().rsplit('\n').next()?).first().copied()?;
+    if !rx!(r"^(?:escolh|selecion|troc|mud|alter|adicion|defin|choose|select|pick|change|add|set)\w*\b").hit(&whole(last)) {
+        return None;
+    }
+    let (mut best, mut most, mut tie) = (None, 0, false);
+    for m in rx!(r"(?m)^\s*\d+ (?:item|opção) ([^\[\]=\r\n]{2,60}?)\s*(\[[^\]]*\])?\s*$").all(screen) {
+        let (name, mark) = (group(&m, 1).trim(), group(&m, 2));
+        let n = matched(name, request);
+        if n == 0 || n < most {
+            continue;
+        }
+        if mark.starts_with("[selecionad") || mark.starts_with("[marcad") {
+            return None;
+        }
+        (tie, most, best) = (n == most, n, Some(name));
+    }
+    best.filter(|b| !tie && !clicked(past, b)).map(str::to_owned)
 }
 
 /// The names of everything that was clicked and went through, in order.

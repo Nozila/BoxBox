@@ -1,13 +1,20 @@
 //! The real screen of Linux: a small GTK window inside a virtual display. It runs only where that display was made for it, as
 //! in rust.yml: `cargo test -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1`.
 #![cfg(target_os = "linux")]
-use boxbox_agente::agent::Stop;
+use boxbox_agente::agent::{Agent, Clock, Person, Stop};
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
+use boxbox_agente::json::{quoted, Json};
 use boxbox_agente::sight::list;
-use boxbox_linha::screen::{Reader, SECRET};
+use boxbox_linha::engine::Engine;
+use boxbox_linha::home;
+use boxbox_linha::picture::SIGN;
+use boxbox_linha::screen::{Reader, HIDDEN, SECRET};
 use std::fs::{create_dir_all, read_to_string, remove_file, write};
+use std::io::{Read, Write};
+use std::net::{Ipv4Addr, TcpListener};
 use std::path::PathBuf;
 use std::process::{Child, Command};
+use std::sync::{Arc, Mutex};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
@@ -36,8 +43,13 @@ impl Window {
     }
 
     fn open(title: &str) -> Window {
+        Window::like(title, "")
+    }
+
+    /// One of the other windows of `caderno.py`.
+    fn like(title: &str, kind: &str) -> Window {
         let log = Window::log(&title.replace(' ', "-"));
-        let child = Command::new(PYTHON).args([PROGRAM, title]).arg(&log).spawn().expect("the window opens");
+        let child = Command::new(PYTHON).args([PROGRAM, title]).arg(&log).arg(kind).spawn().expect("the window opens");
         Window { child: Some(child), log }
     }
 
@@ -163,4 +175,198 @@ fn opens_a_program_of_the_menu() {
     assert_eq!(screen.click(at(&seen, "Salvar"), Click::Once), Ok(()));
     window.says("salvou");
     let _ = Command::new("/usr/bin/pkill").args(["-f", PROGRAM]).status();
+}
+
+/// The program itself says that it received what was dropped, and that the drag is over.
+#[test]
+#[ignore = "needs a virtual display"]
+fn drags_from_one_place_to_another() {
+    let window = Window::like("Mesa do Leo", "aberto");
+    let mut screen = reader();
+    let seen = look(&mut screen, "Mesa do Leo");
+    assert_eq!(screen.drag(at(&seen, "Bilhete"), at(&seen, "Caixa")), Ok(()));
+    window.says("bilhete saiu");
+    window.says("caixa recebeu bilhete");
+    window.says("arrasto acabou");
+    // The button went up: a click by the accessibility still works, and nothing else is dragged.
+    let now = look(&mut screen, "Mesa do Leo");
+    assert_eq!(screen.click(at(&now, "Copiar"), Click::Once), Ok(()));
+    let drags = read_to_string(&window.log).unwrap_or_default().lines().filter(|l| *l == "bilhete saiu").count();
+    assert_eq!(drags, 1);
+}
+
+/// The colors of one of our own pictures, that are not packed.
+fn points(png: &[u8]) -> (usize, usize, Vec<[u8; 3]>) {
+    assert!(png.starts_with(&SIGN));
+    let four = |at: usize| u32::from_be_bytes([png[at], png[at + 1], png[at + 2], png[at + 3]]) as usize;
+    let (wide, high) = (four(16), four(20));
+    // After the two bytes that begin it, pieces of at most 65535 bytes, each one after 5 others.
+    let (mut at, mut raw) = (43, Vec::new());
+    loop {
+        let (last, size) = (png[at] == 1, usize::from(u16::from_le_bytes([png[at + 1], png[at + 2]])));
+        raw.extend_from_slice(&png[at + 5..at + 5 + size]);
+        at += 5 + size;
+        if last {
+            break;
+        }
+    }
+    assert_eq!(raw.len(), (wide * 3 + 1) * high);
+    let line = |l: &[u8]| l[1..].chunks(3).map(|p| [p[0], p[1], p[2]]).collect::<Vec<_>>();
+    (wide, high, raw.chunks(wide * 3 + 1).flat_map(line).collect())
+}
+
+#[test]
+#[ignore = "needs a virtual display"]
+fn pictures_the_window_and_nothing_private() {
+    let _window = Window::like("Mesa da Bia", "aberto");
+    let mut screen = reader();
+    let seen = look(&mut screen, "Mesa da Bia");
+    let png = screen.shot(seen.turn).expect("a picture");
+    let (wide, high, all) = points(&png);
+    println!("a imagem tem {wide} por {high}");
+    let red = all.iter().filter(|p| **p == [255, 0, 0]).count();
+    assert!(wide >= 200 && high >= 200 && red >= 200 * 50 && red < all.len(), "{wide} {high} {red}");
+    // The turn is still the same one: nothing changed.
+    assert_eq!(screen.click(at(&seen, "Copiar"), Click::Once), Ok(()));
+
+    // One with a password has no picture.
+    let _secret = Window::open("Caderno do Rui");
+    let mut screen = reader();
+    let seen = look(&mut screen, "Caderno do Rui");
+    assert_eq!(screen.shot(seen.turn), Err(Lost::Broken(HIDDEN.to_owned())));
+}
+
+/// Alone on the screen, a terminal is not read, and has no picture.
+#[test]
+#[ignore = "needs a virtual display"]
+fn a_terminal_is_never_pictured() {
+    let window = Window::like("Comandos do Caio", "terminal");
+    window.says("apareceu");
+    sleep(Duration::from_secs(2));
+    let mut screen = reader();
+    let seen = screen.look().expect("a look");
+    assert!(seen.sight.shut.is_some() && !format!("{seen:?}").contains("Comandos do Caio"), "{seen:?}");
+    assert!(matches!(screen.shot(seen.turn), Err(Lost::Broken(_))));
+}
+
+#[test]
+#[ignore = "needs a virtual display"]
+fn reads_what_was_copied() {
+    let _window = Window::like("Mesa da Helena", "aberto");
+    let mut screen = reader();
+    let seen = look(&mut screen, "Mesa da Helena");
+    let much = "pão de queijo\n".repeat(30_000);
+    for (name, text) in [("Copiar", "bolo da Helena"), ("Copiar tudo", much.as_str())] {
+        let was = screen.clips().expect("this screen tells when something is copied");
+        assert_eq!(screen.click(at(&seen, name), Click::Once), Ok(()));
+        let from = Instant::now();
+        while screen.clips() == Some(was) {
+            assert!(from.elapsed() < Duration::from_secs(5), "“{name}” copied nothing");
+            sleep(Duration::from_millis(50));
+        }
+        let clip = screen.clip().expect("a text");
+        assert!(clip == text, "“{name}”: {} bytes instead of {}", clip.len(), text.len());
+    }
+}
+
+/// Says yes to everything, and keeps what it was asked.
+#[derive(Default)]
+struct Agrees(Vec<String>);
+
+impl Person for Agrees {
+    fn shows(&mut self, what: &str) {
+        println!("{what}...");
+    }
+    fn allows(&mut self, question: &str) -> bool {
+        println!("{question} Sim.");
+        self.0.push(question.to_owned());
+        true
+    }
+    fn answers(&mut self, _: &str) -> Option<String> {
+        None
+    }
+}
+
+/// An AI that was invented, behind a real door of this computer. It looks at the picture, writes, sends and says that it is
+/// done, going by what it is told that was already done. Gives back the pictures that it got.
+fn invented() -> (u16, Arc<Mutex<Vec<String>>>) {
+    let door = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a door");
+    let (port, got) = (door.local_addr().expect("an address").port(), Arc::new(Mutex::new(Vec::new())));
+    let pictures = Arc::clone(&got);
+    std::thread::spawn(move || {
+        for line in door.incoming() {
+            let mut line = line.expect("a question");
+            let (mut raw, mut piece) = (Vec::new(), [0; 64 * 1024]);
+            let body = loop {
+                let n = line.read(&mut piece).expect("the question");
+                assert!(n > 0, "half a question");
+                raw.extend_from_slice(&piece[..n]);
+                let Some(end) = raw.windows(4).position(|w| w == b"\r\n\r\n") else { continue };
+                let head = String::from_utf8_lossy(&raw[..end]).to_lowercase();
+                let size: usize = head.lines().find_map(|l| l.strip_prefix("content-length: ")).and_then(|n| n.parse().ok()).expect("a size");
+                if raw.len() >= end + 4 + size {
+                    break String::from_utf8(raw[end + 4..].to_vec()).expect("text");
+                }
+            };
+            let body = Json::read(&body).expect("JSON");
+            let says = body.get("messages").and_then(|m| m.list().last()).and_then(|m| m.get("content")).cloned().expect("a message");
+            let user = says.str().map_or_else(|| says.list().first().map(|p| p.text("text")).unwrap_or_default(), str::to_owned);
+            if let Some(url) = says.list().get(1).and_then(|p| p.get("image_url")).map(|u| u.text("url")) {
+                pictures.lock().expect("the pictures").push(url);
+            }
+            let fields = body.get("response_format").and_then(|f| f.get("json_schema")).and_then(|s| s.get("schema")).and_then(|s| s.get("properties"));
+            let has = |name: &str| fields.is_some_and(|f| f.get(name).is_some());
+            let answer = if has("acao") {
+                let none = pictures.lock().expect("the pictures").is_empty();
+                next(&user, none)
+            } else if has("cumprido") {
+                let line = user.lines().map(str::trim).find(|l| l.ends_with("texto Enviada agora"));
+                let (proof, state) = line.map_or(("nenhuma", "ainda falta"), |l| (l, "mensagem enviada para a Ana"));
+                format!("{{\"prova\":{},\"pediu\":\"\",\"mostra\":\"\",\"estado\":{},\"passo\":true,\"falta\":\"\",\"cumprido\":{}}}", quoted(proof), quoted(state), line.is_some())
+            } else {
+                "{\"numero\":0,\"achou\":false,\"resposta\":\"\",\"texto\":\"\"}".to_owned()
+            };
+            println!("a IA inventada respondeu: {answer}");
+            let body = format!("{{\"choices\":[{{\"message\":{{\"content\":{}}}}}]}}", quoted(&answer));
+            let _ = write!(line, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}", body.len());
+        }
+    });
+    (port, got)
+}
+
+fn next(user: &str, blind: bool) -> String {
+    let (verb, target, text) = if blind {
+        ("ver", "", "")
+    } else if !user.contains("escrever \"Mensagem\"") {
+        ("escrever", "Mensagem", "chego já")
+    } else if !user.contains("clicar \"Enviar\"") {
+        ("clicar", "Enviar", "")
+    } else {
+        ("pronto", "", "Mensagem enviada para a Ana")
+    };
+    format!("{{\"tela\":\"\",\"agora\":\"\",\"falta\":\"\",\"ideia\":\"\",\"acao\":{},\"alvo\":{},\"numero\":0,\"espera\":\"\",\"texto\":{}}}", quoted(verb), quoted(target), quoted(text))
+}
+
+/// From what the person asked to the proof on the screen: the real window, the real line to the AI of this computer, the
+/// picture that it asked for, and the question before something is sent.
+#[test]
+#[ignore = "needs a virtual display"]
+fn a_whole_request_with_an_ai_of_this_computer() {
+    let window = Window::like("Conversa com a Ana", "conversa");
+    look(&mut reader(), "Conversa com a Ana");
+    let (port, pictures) = invented();
+    let (request, stop) = ("manda \"chego já\" para a Ana", Stop::default());
+    let engine = Engine::new(port, "", "").expect("an engine").seeing(true).until(&stop);
+    let mut screen = Reader::new(request, &stop).acting();
+    let (mut person, mut clock) = (Agrees::default(), Clock::default());
+    let mut agent = Agent::new(request, home::now(), &mut screen, Some(&engine), &mut person, &mut clock);
+    agent.stop = stop;
+    let end = agent.run();
+    let trail = agent.trail().join("\n");
+    println!("{trail}\n{}", end.says);
+    window.says("enviou chego já");
+    assert!(end.good && end.says.to_lowercase().contains("enviada"), "{end:?}\n{trail}");
+    assert!(person.0.len() == 1 && person.0[0].contains("Enviar"), "{:?}", person.0);
+    let pictures = pictures.lock().expect("the pictures");
+    assert!(pictures.len() == 1 && pictures[0].starts_with("data:image/png;base64,iVBORw0KGgo"), "{}", pictures.len());
 }

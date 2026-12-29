@@ -256,6 +256,19 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let q = Question { step: &step, at, window: Some(&w), request: "arruma isso", last_box: "", never: &[], buys: false };
             Some(format!("{:?}", judge(&q).verdict))
         }
+        "quanto resta" => ranks::left(s(0), s(1)),
+        "mudou o valor" => proofs::became(s(0), s(1), s(2), s(3)),
+        "prova são botões" => yes(proofs::buttons(s(0), s(1), s(2))),
+        "resposta vazia" => yes(proofs::hollow(s(0))),
+        "texto do campo" => Some(proofs::payload(s(0), s(1))),
+        "nome no campo" => Some(proofs::bare(s(0), s(1))),
+        "só uma parte" => yes(checks::narrows(s(0))),
+        "faz o contrário" => checks::opposes(s(0), s(1)),
+        "falta escolher" => checks::unpicked(s(0), s(1), s(2)),
+        "cresceu" => proofs::grown(s(0), s(1), s(2), s(3)),
+        "o que foi mostrado" => proofs::shown(s(0), start(s(1)), s(2)),
+        "da hora pedida" => proofs::elsewhen(s(0), s(1), s(2)),
+        "sim com a linha" => proofs::backed(s(0), s(1), s(2), s(3)),
         "ganha da lista" => ranks::ranked(s(0), s(1), s(2)),
         "sumiu" => proofs::gone(s(0), s(1), start(s(2)), s(3)),
         "virou" => proofs::turned(s(0), s(1), start(s(2)), s(3)),
@@ -360,6 +373,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
                 done: maybe(s(7)),
                 worked: maybe(s(8)),
                 missing: s(9).to_owned(),
+                shows: s(10).to_owned(),
             };
             let j = case.done(&|| Some(p.clone()).filter(|p| p.state != "erro"));
             Some(format!("{}: {}", tells(j.done), j.says))

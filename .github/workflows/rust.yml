@@ -1,8 +1,8 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, idiomas, main]
-    paths: ['nucleo/**', '.github/workflows/rust.yml']
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-wayland, idiomas, main]
+    paths: ['nucleo/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read
 concurrency:
@@ -15,7 +15,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: nucleo
@@ -28,7 +28,7 @@ jobs:
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
       - name: A tela de verdade do Linux, em um monitor de mentira
         if: matrix.os == 'ubuntu-latest'
-        timeout-minutes: 8
+        timeout-minutes: 10
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox dbus at-spi2-core python3-gi gir1.2-gtk-3.0
@@ -37,6 +37,24 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
             openbox & sleep 1
             cargo test --locked -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1 --nocapture'
+      # The bus and the xdg-desktop-portal are the real ones. What GNOME or KDE put behind them is portal.py: theirs need a
+      # whole desktop and a person to answer the question. So this proves how we speak, and not that a key is really pressed.
+      - name: O portal de verdade do Linux, com um ambiente gráfico de mentira atrás dele
+        if: matrix.os == 'ubuntu-latest'
+        timeout-minutes: 10
+        run: |
+          sudo apt-get install -y -q --no-install-recommends xdg-desktop-portal
+          export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)" XDG_CONFIG_HOME="$(mktemp -d)" GTK_THEME=Adwaita
+          export BOXBOX_PORTAL="$(mktemp -d)" XDG_DESKTOP_PORTAL_DIR="$(mktemp -d)" XDG_CURRENT_DESKTOP=boxboxteste
+          export XDG_SESSION_TYPE=wayland GDK_BACKEND=x11
+          unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
+          impl=org.freedesktop.impl.portal
+          printf '[portal]\nDBusName=%s\nInterfaces=%s\n' "$impl.desktop.boxboxteste" "$impl.RemoteDesktop;$impl.ScreenCast;$impl.Clipboard" > "$XDG_DESKTOP_PORTAL_DIR/boxboxteste.portal"
+          printf '[preferred]\ndefault=boxboxteste\n' > "$XDG_DESKTOP_PORTAL_DIR/portals.conf"
+          xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
+            openbox & /usr/bin/python3 linha/tests/portal.py &
+            for i in $(seq 50); do test -s "$BOXBOX_PORTAL/diz" && break; sleep 0.2; done
+            cargo test --locked -p boxbox-linha --test portal_de_verdade -- --ignored --test-threads=1 --nocapture'
       - name: Toda biblioteca usada está em TERCEIROS.md, com a licença certa
         if: always() && matrix.os == 'ubuntu-latest'
         run: |
@@ -74,3 +92,48 @@ jobs:
           $all = Get-Content nucleo.txt -Encoding UTF8; $all | Select-Object -Last 1; $text = $all -join [char]10
           $mine = [regex]::Matches($text, '(?m)^(ok    |FALHA )(responde igual ao n|as travas respondem igual|e procuram as mesmas)[^\n]*(\n  [^\n]*)*'); $mine | ForEach-Object { $_.Value }; $all | Where-Object { $_ -match "^FALHA" }
           if ($mine.Count -ne 6 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }
+  # Only kept with this run, for who wants to try it: nothing is released or published.
+  pacotes:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, name: linux-x86_64 }
+          - { os: macos-latest, name: mac-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - run: bash nucleo/pacote/montar.sh
+      - name: O programa de dentro do .tar.gz responde
+        run: |
+          here="$(mktemp -d)"
+          tar -xzf nucleo/pacotes/*.tar.gz -C "$here"
+          for f in LICENSE TERCEIROS.md LEIA-ME.txt licencas; do test -e "$here"/*/"$f"; done
+          bash nucleo/pacote/conferir.sh "$here"/*/boxbox-linha
+      - uses: actions/upload-artifact@v7
+        with:
+          name: boxbox-linha-${{ matrix.name }}
+          path: nucleo/pacotes
+          if-no-files-found: error
+  instala:
+    needs: pacotes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: boxbox-linha-linux-x86_64
+          path: pacotes
+      - name: Instala o .deb, usa e tira
+        run: |
+          (cd pacotes && sha256sum -c SHA256SUMS)
+          sudo apt-get update -q
+          sudo apt-get install -y -q ./pacotes/*.deb
+          test "$(command -v boxbox-linha)" = /usr/bin/boxbox-linha
+          test -s /usr/share/doc/boxbox-linha/LICENSE
+          bash nucleo/pacote/conferir.sh boxbox-linha
+          sudo apt-get remove -y -q boxbox-linha
+          test ! -e /usr/bin/boxbox-linha && test ! -e /usr/share/doc/boxbox-linha

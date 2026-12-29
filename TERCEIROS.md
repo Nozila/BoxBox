@@ -4,7 +4,7 @@
 
 ## O que vai dentro do programa
 
-No `BoxBox.exe` de hoje, feito em C#, só código deste repositório e os desenhos de lojas listados aqui, sem biblioteca nem fonte de terceiros. A parte em Rust ainda não é distribuída e, quando for, leva as bibliotecas da lista mais abaixo.
+No `BoxBox.exe` de hoje, feito em C#, só código deste repositório e os desenhos de lojas listados aqui, sem biblioteca nem fonte de terceiros. A linha de comando em Rust, para Linux e Mac, é montada pelos testes automáticos e ainda não é publicada. Ela leva as bibliotecas da lista mais abaixo.
 
 | Item | Para quê | De onde |
 |---|---|---|
@@ -43,7 +43,7 @@ O código em `nucleo` usa estas bibliotecas, e elas passam a fazer parte de qual
 
 Onde há escolha, vale a MIT. Entra também a biblioteca padrão do [Rust](https://github.com/rust-lang/rust) (MIT ou Apache 2.0). O `Cargo.lock` cita outros pacotes que servem só para compilar ou para partes que o Box Box não liga; eles não vão no executável.
 
-Essas licenças pedem que o texto e os avisos de autoria acompanhem o programa. O teste automático junta os arquivos de licença de cada biblioteca em `licencas`, e eles precisam ir com o primeiro executável em Rust que for distribuído.
+Essas licenças pedem que o texto e os avisos de autoria acompanhem o programa. O teste automático junta os arquivos de licença de cada biblioteca em `licencas`, e o pacote da linha de comando leva os textos na pasta `licencas`.
 
 ## O que ele usa quando já existe no computador
 
@@ -57,6 +57,7 @@ Nada disto é copiado nem distribuído por este projeto. Cada item segue a licen
 | Biblioteca `InsydeDCHU.dll`, do Control Center | Teclado, ventoinhas e energia, só no Gigabyte G5 MF |
 | Ícones e capas que a Steam e os jogos já guardaram | Mostrar os seus jogos na tela |
 | Arquivos de configuração dos jogos | Mostrar os ajustes gráficos |
+| No Linux: systemd (`busctl`), at-spi2-core, xdg-utils e o servidor X11 | Ler as janelas, abrir endereços e pastas, arrastar, ver a imagem de uma janela e ler o que foi copiado, só na linha de comando em Rust |
 
 ## O que o Box Box baixa, só quando você clica
 
