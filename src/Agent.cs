@@ -270,10 +270,16 @@ namespace BoxBox
         {
             Uri u; if (!Uri.TryCreate(url, UriKind.Absolute, out u) || !u.Scheme.StartsWith("http") || u.Query.Length > 1 || Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:sites?|paginas?|navegador|internet|web|chrome|edge|firefox|baix\w*|instal\w*)\b")) return null; string h = Talk.Plain(u.Host).Replace("-", ""); return Named(request).Find(delegate(string n) { return h.Contains(Talk.Plain(n).Replace(" ", "")); });
         }
+        /// The browser that Windows opens links in, by its name: "abre o navegador" is that one, and not the first that is found.
+        internal static string Browser()
+        {
+            try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice")) { string id = k == null ? null : k.GetValue("ProgId") as string; if (string.IsNullOrEmpty(id)) return null; using (Microsoft.Win32.RegistryKey a = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(id + @"\Application")) { string n = a == null ? null : a.GetValue("ApplicationName") as string; if (!string.IsNullOrEmpty(n) && !n.StartsWith("@")) return n; } return id.StartsWith("MSEdge") ? "Microsoft Edge" : id.StartsWith("Chrome") ? "Google Chrome" : id.StartsWith("Firefox") ? "Firefox" : null; } }
+            catch (System.Security.SecurityException) { return null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; }
+        }
         /// name and address of the installed program, or null.
         public static string[] Find(string name)
         {
-            string w = Talk.Plain(name).Trim(), bare = Bare(w); if (w.Length < 2) return null; List<string> tries = new List<string> { w }; if (bare != w && bare.Length > 1) tries.Add(bare); foreach (string[] n in Nick) if (n[0] == w || n[0] == bare) for (int i = 1; i < n.Length; i++) tries.Add(n[i]); string[] best = null; int top = 0; foreach (string t in tries) foreach (string[] a in All)
+            string w = Talk.Plain(name).Trim(), bare = Bare(w); if (w.Length < 2) return null; List<string> tries = new List<string> { w }; if (bare != w && bare.Length > 1) tries.Add(bare); if (bare == "navegador" || bare == "browser" || bare == "navegador de internet") { string own = Talk.Plain(Browser() ?? "").Trim(); string[] mine = own == "" ? null : All.Find(delegate(string[] a) { string n = Talk.Plain(a[0]).Trim(); return n == own || n == own + " browser"; }); if (mine != null) return mine; } foreach (string[] n in Nick) if (n[0] == w || n[0] == bare) for (int i = 1; i < n.Length; i++) tries.Add(n[i]); string[] best = null; int top = 0; foreach (string t in tries) foreach (string[] a in All)
                 {
                     string n = Talk.Plain(a[0]).Trim(); if (Regex.IsMatch(n, @"\b(?:uninstall|desinstalar|readme|help|ajuda|manual|website|documentation)\b") && n != t) continue; int v = n == t ? 100 : n.StartsWith(t + " ") ? 80 - Math.Min(20, n.Length - t.Length) : t.Length >= 4 && (" " + n + " ").Contains(" " + t + " ") ? 55 - Math.Min(20, (n.Length - t.Length) / 2) : t.Length >= 5 && n.Replace(" ", "") == t.Replace(" ", "") ? 90 : t.Length >= 6 && Talk.Distance(n, t) <= 1 ? 60 : 0; if (v > top) { top = v; best = a; }
                 }
@@ -324,6 +330,7 @@ namespace BoxBox
             {
                 List<Step> l = null; if (all.Count > 0 && (app == "calculadora" || app == "calculator")) { string sum = After(part.Trim(), "(?:me )?(?:calcul(?:a|e|ar)|diz|fala|mostra)(?: ai| aqui)?(?: quanto (?:e|da))?"); sum = string.IsNullOrEmpty(sum) ? null : Sum(sum); if (sum != null) l = L("escrever", "", sum.Replace(',', Comma()) + "="); } l = l ?? In(part.Trim(), app) ?? One(part.Trim(), ref site); if (l == null) { if (!some) return null; List<string> named = all.Count > 0 || !Regex.IsMatch(Talk.Plain(part).Trim(), "^(?:abr(?:e|a|ir)|entr(?:a|e|ar)|v(?:ai|a|e)|mostr(?:a|e|ar)) ") || Regex.IsMatch(Talk.Plain(part), @"\b(?:sites?|paginas?|navegador|arquivos?|pastas?)\b") ? null : Apps.Named(part); if (named != null && named.Count == 1) all.Add(new Step("abrir", named[0], null)); if (all.Count == 0) return null; break; } if (l[0].Verb == "abrir") { string[] f = l[0].Target.Contains(":") ? null : Apps.Find(l[0].Target); app = f == null ? app : Talk.Plain(f[0]); } if (all.Count > 0 && l.Count > 0 && l[0].Verb == "abrir" && l[0].Text == "troca" && all[all.Count - 1].Verb == "abrir") { all.RemoveAt(all.Count - 1); } foreach (Step s in l) if (s.Verb == "abrir") s.Text = null; all.AddRange(l);
             }
+            for (int i = all.Count - 2; i >= 0; i--) if (all[i].Verb == "abrir" && all[i + 1].Verb == "abrir" && Regex.IsMatch(Talk.Plain(all[i].Target ?? "").Trim(), "^(?:o |meu )?(?:navegador|browser)$") && (all[i + 1].Target ?? "").StartsWith("http")) all.RemoveAt(i); /* the address already opens it */
             return all.Count == 0 || all.Count > 8 ? null : all;
         }
         /// "abre a steam e na minha lista de amigos acha o Leo e abre o perfil dele", "abre a loja da steam no jogo red dead 2".
