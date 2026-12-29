@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Agente, jogos e controle do computador")]
 [assembly: AssemblyProduct("Box Box")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("4.6.0.0")]
+[assembly: AssemblyVersion("4.7.0.0")]
 
 namespace BoxBox
 {
