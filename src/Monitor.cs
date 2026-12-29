@@ -44,6 +44,7 @@ namespace BoxBox
         public List<string> Heavy { get; set; }  // helper programs holding the most memory
         public string Candidate { get; set; }    // last full screen program that is not known as a game
         public string Lamps { get; set; } // the other things that follow the light of the keyboard, said to the person
+        public int MouseLeft { get; set; } // battery of the wireless mouse, only when it is low; -1 = fine or not known
         public string Problem { get; set; } public bool Dark { get; set; } // Dark: the game has been drawing for a while and no frame was counted
         public const int NoMargin = 99;          // degrees left until NVIDIA's own limit for normal use; negative means past it
         public int Margin { get; set; } public int ShutAt { get; set; } public int Held { get; set; } // Held: the clock was chosen by the user or by the stability mode
@@ -58,7 +59,7 @@ namespace BoxBox
         public int[][] Past { get; set; } [System.Web.Script.Serialization.ScriptIgnore] public string Spoken { get; set; } /* what the assistant is saying over the game; not part of the readings */ public Stats Aside(string text) { Stats s = (Stats)MemberwiseClone(); s.Spoken = text; return s; } public string Say { get; set; } public string SayMore { get; set; } public int SayKind { get; set; } public List<Warn> Warns { get; set; } public int Turn { get; set; } // filled by Watcher: Warns is everything wrong now, Turn the one being shown
         public int Test { get; set; } public int TestLeft { get; set; } public string TestText { get; set; } // benchmark: 0 nothing, 1 waiting, 2 recording, 3 result
         public int Charge { get; set; }          // battery limit in force, 0 = none, -1 = not available
-        public Stats() { Core = Ahead = VideoUsed = -1; FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
+        public Stats() { Core = Ahead = VideoUsed = -1; MouseLeft = FanCpu = FanGpu = Charge = -1; Margin = NoMargin; ShutAt = -5; Worst = Stutters = -1; Thermo = "off"; Usual = Peaks = new int[0]; CpuTemp = CpuMhz = CpuWatts = CpuUse = GpuTemp = GpuMhz = GpuWatts = GpuUse = FreeGb = TotalGb = Fps = Low = Mode = -1; Heavy = new List<string>(); }
 
         public const double LowMemory = 1.5;
         /// Why there is no frame rate, in the words of the screens. fresh: the part with permission already listens to both sources.

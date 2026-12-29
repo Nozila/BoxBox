@@ -178,7 +178,7 @@ namespace BoxBox
         {
             sealed class Port_ { public FileStream S; public IAsyncResult Waiting; public byte[] Into; public int Users; public volatile bool Dead; }
             static readonly Dictionary<string, Port_> all = new Dictionary<string, Port_>(StringComparer.OrdinalIgnoreCase); readonly Port_ p; readonly string path; volatile bool closed; Wire(string at, Port_ port) { path = at; p = port; }
-            internal object Gate { get { return p; } }
+            internal object Gate { get { return p; } } internal bool Broken { get { return closed || p.Dead; } }
             internal static Wire Open(string path)
             {
                 lock (all) { Port_ p; if (!all.TryGetValue(path, out p) || p.Dead) { SafeFileHandle h = Hid.Open(path, true); if (h == null) return null; p = new Port_(); try { p.S = new FileStream(h, FileAccess.ReadWrite, 20, true); } catch (IOException) { h.Dispose(); return null; } all[path] = p; } p.Users++; return new Wire(path, p); }

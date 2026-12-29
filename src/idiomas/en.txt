@@ -4520,3 +4520,106 @@ Nenhum aparelho que aceite cor foi encontrado. Alguns teclados não aceitam cor 
 aparelho com luz	device with lights
 Mouse e teclado na mesma cor	Mouse and keyboard in the same colour
 Aparelhos com luz da Logitech e os que aceitam a luz dinâmica do Windows seguem a cor deste teclado. Nada é gravado neles.	Logitech devices with lights, and those that accept Windows dynamic lighting, follow the colour of this keyboard. Nothing is saved on them.
+O mouse não aceitou passar o comando ao computador. Nada foi mudado.	The mouse refused to hand control over to the computer. Nothing was changed.
+a sensibilidade	the sensitivity
+a taxa de resposta	the report rate
+os botões	the buttons
+O mouse não aceitou mudar 	The mouse refused to change 
+Funções: não respondeu	Functions: no answer
+Funções: 	Functions: 
+Mudo	Mute
+Fone	Headphones
+Mistura	Blend
+Padrão de captação	Pickup pattern
+não tem	not present
+não respondeu	no answer
+O microfone não confirmou a mudança. O valor volta ao que ele disser.	The microphone did not confirm the change. The value goes back to whatever it reports.
+O Logitech G HUB está aberto	Logitech G HUB is open
+É ele que manda no mouse agora. Feche o G HUB, também perto do relógio, e o Box Box assume.	It controls the mouse right now. Close G HUB, also near the clock, and Box Box takes over.
+Nenhum mouse da Logitech encontrado	No Logitech mouse found
+Ligue o receptor ou o cabo na USB. Por Bluetooth o mouse ainda não aparece aqui.	Plug the receiver or the cable into USB. Over Bluetooth the mouse does not show up here yet.
+O mouse está dormindo ou desligado	The mouse is asleep or switched off
+O receptor respondeu, o mouse não. Mexa nele ou confira a chave embaixo.	The receiver is there, but the mouse did not answer. Move it or check the switch underneath.
+O Box Box perto do relógio não respondeu	The Box Box near the clock did not answer
+É ele que conversa com o mouse. Feche o Box Box por lá e abra de novo.	It is the part that talks to the mouse. Close Box Box from there and open it again.
+Procurando o mouse	Looking for the mouse
+Carregando	Charging
+No cabo	Plugged in
+Carga completa	Fully charged
+O mouse não informa a bateria	The mouse does not report its battery
+. A porcentagem volta fora do cabo	. The percentage returns once unplugged
+Informado pelo mouse	Reported by the mouse
+Estimado pela tensão, 	Estimated from the voltage, 
+Sensibilidade	Sensitivity
+Taxa de resposta	Report rate
+Quem manda	In charge
+Dormindo ou desligado. Estes são os últimos valores lidos.	Asleep or switched off. These are the last values read.
+Seguindo as suas escolhas.	Following your choices.
+Só acompanhando, sem mudar nada.	Only watching, changing nothing.
+Memória do mouse	Mouse memory
+Outro programa	Another program
+O próprio mouse	The mouse itself
+Box Box no comando do mouse	Box Box in charge of the mouse
+Vale enquanto o Box Box estiver aberto; ao fechar, o mouse volta ao que era. Enquanto isso, os botões de DPI do mouse deixam de trocar a sensibilidade.	Lasts while Box Box is open; when it closes, the mouse goes back to how it was. Meanwhile, the DPI buttons on the mouse stop changing the sensitivity.
+Sensibilidade em DPI	Sensitivity in DPI
+Este mouse tem 	This mouse has 
+ valores. Uso o mais perto do que você escrever.	 values. The closest to what you type is used.
+ DPI, em passos de 	 DPI, in steps of 
+Quantas vezes por segundo o mouse avisa onde está. Mais alta responde melhor e gasta mais bateria.	How many times a second the mouse says where it is. Higher responds better and uses more battery.
+Desfazer as escolhas	Undo the choices
+Sensibilidade, taxa e botões voltam ao que o mouse tinha.	Sensitivity, rate and buttons go back to what the mouse had.
+Avisar com pouca bateria	Warn when the battery is low
+Abaixo de 15%, uma vez por carga. No jogo, aparece junto dos outros avisos.	At 15% or less, once per charge. In a game, it shows with the other warnings.
+Ajustes do mouse	Mouse settings
+De fábrica	Factory
+Clique esquerdo	Left click
+Clique direito	Right click
+Clique do meio	Middle click
+Avançar	Forward
+Nada	Nothing
+Nada é gravado no mouse. Macros, teclas do teclado em botões e a edição dos perfis só existem na memória dele, por isso ficam de fora.	Nothing is saved on the mouse. Macros, keyboard keys on buttons and profile editing only exist in its memory, so they are left out.
+Botões do mouse	Mouse buttons
+Algum botão precisa continuar sendo o clique esquerdo, e outro o direito. Passe o clique para outro botão antes.	One button has to remain the left click, and another the right click. Move the click to another button first.
+Botão 	Button 
+De fábrica: 	Factory: 
+Mostrar os outros 	Show the other 
+Nível do microfone	Microphone level
+Volume de entrada	Input volume
+O mesmo do Windows, para qualquer programa.	The same one Windows uses, for every program.
+Mudo no Windows	Mute in Windows
+Nenhum programa recebe som enquanto estiver ligado.	No program receives sound while this is on.
+Mudo no Windows.	Muted in Windows.
+Chegando som agora.	Sound is coming in now.
+Sem som agora. O medidor só anda quando outro programa usa o microfone: o Box Box não liga ele para medir.	No sound right now. The meter only moves when another program is using the microphone: Box Box does not turn it on to measure.
+Ligue um microfone na USB ou na entrada de áudio. Ele aparece aqui sozinho.	Plug a microphone into USB or the audio jack. It shows up here by itself.
+Nenhum microfone ligado	No microphone plugged in
+Procurando o microfone	Looking for the microphone
+Pega a frente e corta o resto. Bom para uma pessoa só.	Picks up the front and cuts the rest. Good for one person.
+Pega a sala inteira.	Picks up the whole room.
+Pega a frente e as costas. Bom para entrevista.	Picks up front and back. Good for an interview.
+Separa esquerda e direita. Bom para instrumento.	Separates left and right. Good for an instrument.
+Mudo no aparelho	Mute on the device
+O mesmo que apertar o botão da frente: a luz dele fica vermelha.	The same as pressing the front knob: its light turns red.
+Cardioide	Cardioid
+Dois lados	Two sides
+Estéreo	Stereo
+Quanto o microfone aumenta a voz antes de mandar ao computador.	How much the microphone raises your voice before sending it to the computer.
+Volume do fone	Headphone volume
+Do fone ligado no próprio microfone.	For headphones plugged into the microphone itself.
+Ouvir a própria voz	Hear your own voice
+No fone do microfone: 0% é só a sua voz, 100% é só o computador.	In the microphone's headphones: 0% is only your voice, 100% is only the computer.
+Ler	Read
+O microfone não respondeu.	The microphone did not answer.
+Conferir o microfone	Check the microphone
+Só lê: mostra o que ele respondeu e copia o texto. Não liga o microfone nem muda nada.	Read only: shows what it answered and copies the text. It does not turn the microphone on or change anything.
+Valem na hora, como girar o botão do aparelho. A cor das luzes e os efeitos de voz do G HUB ficam de fora: os efeitos rodam dentro do G HUB, e a cor de uma das luzes é a que avisa que está mudo.	They apply at once, like turning the knob on the device. The colour of the lights and the voice effects of G HUB are left out: the effects run inside G HUB, and the colour of one of the lights is what tells you it is muted.
+Padrão de captação, ganho, fone e mudo do aparelho aparecem aqui quando um Blue Yeti X estiver ligado na USB.	Pickup pattern, gain, headphones and the device's own mute show up here when a Blue Yeti X is plugged into USB.
+Controles do Blue Yeti X	Blue Yeti X controls
+Mouse de exemplo sem fio	Sample wireless mouse
+Microfone de exemplo	Sample microphone
+Bateria do mouse em cerca de 	Mouse battery at about 
+%. Ligue o cabo quando puder.	%. Plug in the cable when you can.
+Mouse com pouca bateria	Mouse battery is low
+Está com cerca de 	It is at about 
+Ligue o cabo do mouse. Dá para jogar enquanto ele carrega.	Plug in the mouse cable. You can play while it charges.
+Mouse e microfone	Mouse and microphone

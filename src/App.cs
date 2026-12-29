@@ -20,7 +20,7 @@ namespace BoxBox
 {
     sealed partial class Ui
     {
-        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run"; static readonly string[] Names = { "now", "games", "bench", "memory", "machine", "keys", "talk", "tasks", "hud", "day", "alerts", "free", "advice", "controls", "mind", "settings" };
+        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run"; static readonly string[] Names = { "now", "games", "bench", "memory", "machine", "keys", "talk", "tasks", "hud", "day", "alerts", "free", "advice", "controls", "desk", "mind", "settings" };
         static readonly string[][] Presets =
         {
             new string[] { Lang.T("Pôr do sol"), "#FF2E00", "#FF0080", "#5A00FF" }, new string[] { Lang.T("Oceano"), "#0030FF", "#00C8FF", "#00FFB0" },
@@ -178,7 +178,7 @@ namespace BoxBox
             box.SelectionChanged += delegate { ListBoxItem i = box.SelectedItem as ListBoxItem; if (!loading && i != null) { set(int.Parse((string)i.Tag)); Changed(true); } };
         }
         static Visibility If(bool v) { return v ? Visibility.Visible : Visibility.Collapsed; }
-        static bool Live(string p) { return p != "keys" && p != "settings" && p != "hud" && p != "free" && p != "advice" && p != "controls"; }
+        static bool Live(string p) { return p != "keys" && p != "settings" && p != "hud" && p != "free" && p != "advice" && p != "controls" && p != "desk"; }
         FrameworkElement Named(string p) { return Get<FrameworkElement>(char.ToUpperInvariant(p[0]) + p.Substring(1) + "Page"); }
         static bool Moves { get { return Glide.On; } }
         string noticed;
@@ -349,7 +349,7 @@ namespace BoxBox
         }
 
         // ---- memory
-        void ShowBook() { if (page == "now") { Best(); Scenery(false); } else if (page == "alerts") { Compare_(); Alerts_(); } else if (page == "free") Gifts_(); else if (page == "advice") Advice_(); else if (page == "controls") Controls_(); else if (page == "games") ShowGames(); else if (page == "memory") Memory(); else if (page == "bench") ShowTests(); else if (page == "talk" || page == "day" || page == "tasks" || page == "mind") TalkTick(); else if (page == "settings") ShowParts(); }
+        void ShowBook() { if (page == "now") { Best(); Scenery(false); } else if (page == "alerts") { Compare_(); Alerts_(); } else if (page == "free") Gifts_(); else if (page == "advice") Advice_(); else if (page == "controls") Controls_(); else if (page == "desk") Desk_(); else if (page == "games") ShowGames(); else if (page == "memory") Memory(); else if (page == "bench") ShowTests(); else if (page == "talk" || page == "day" || page == "tasks" || page == "mind") TalkTick(); else if (page == "settings") ShowParts(); }
         void Memory()
         {
             if (checks == null) LookAround(); Checks(); if (eaters == null) Weigh(); else Eaters(); if (shownMemory != null) return; shownMemory = "x"; List<Failure> month = book.Failures.FindAll(delegate(Failure f) { return (Today - f.When).TotalDays <= 30; }); int down = month.FindAll(delegate(Failure f) { return f.Kind == "blue" || f.Kind == "black"; }).Count, driver = month.FindAll(delegate(Failure f) { return f.Kind == "driver"; }).Count, disk = month.FindAll(delegate(Failure f) { return f.Kind == "disk"; }).Count, games = month.FindAll(delegate(Failure f) { return f.Kind == "game"; }).Count;
