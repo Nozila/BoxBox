@@ -4944,3 +4944,40 @@ Estados C1 e C2: volta ao trabalho na hora.	States C1 and C2: back to work at on
 Estado C3: gasta o mínimo. Mais disso, menos calor parado.	State C3: spends the least. More of it, less heat when idle.
 Núcleos que o Windows deixou de lado para poupar energia.	Cores Windows set aside to save energy.
 Na última partida medida, 	In the last measured match, 
+Agressivo	Aggressive
+Econômico	Efficient
+Econômico e agressivo	Efficient and aggressive
+Agressivo até o garantido	Aggressive up to the guaranteed clock
+Econômico até o garantido	Efficient up to the guaranteed clock
+Não informado	Not reported
+preferência 	preference 
+ (velocidade)	 (speed)
+ (economia)	 (saving)
+ (meio-termo)	 (in between)
+% dos núcleos sempre acordados	% of the cores always awake
+de 	from 
+% a 	% to 
+% de desempenho	% of performance
+O Windows não informou os valores deste plano.	Windows did not report the values of this plan.
+Como está	As it is
+Pronto para jogar	Ready to play
+Do meu jeito	My way
+Lendo o plano de energia do Windows.	Reading the Windows power plan.
+No Windows agora: 	In Windows now: 
+Preferência de energia	Energy preference
+0 pede clock na hora. 100 poupa energia.	0 asks for clock at once. 100 saves energy.
+O clock acima do básico, quando há calor e energia sobrando.	The clock above the base one, when there is heat and power to spare.
+Núcleos sempre acordados	Cores always awake
+100% não deixa o Windows guardar nenhum núcleo.	100% stops Windows from parking any core.
+Mínimo	Minimum
+Mais alto esquenta parado e raramente dá FPS.	Higher runs hotter when idle and rarely gives FPS.
+Abaixo de 100% o turbo costuma parar.	Below 100% turbo usually stops.
+Parado: ligue o Modo Jogo, acima, para isto valer.	On hold: turn on Game Mode, above, for this to apply.
+Isto deixa o processador mais fraco nos jogos. O FPS pode cair.	This makes the processor weaker in games. FPS may drop.
+Processador nos jogos	Processor in games
+Vale para	Applies to
+Entra quando o jogo abre e volta ao que era quando fecha, ou no próximo início se o computador cair.	Starts when the game opens and goes back when it closes, or at the next start if the computer goes down.
+Ainda sem comparação. Preciso de 3 partidas de 10 minutos com isto e 3 sem, no mesmo jogo.	No comparison yet. I need 3 matches of 10 minutes with this and 3 without, in the same game.
+: nenhuma diferença clara de FPS.	: no clear difference in FPS.
+% de FPS com isto.	% FPS with this.
+O Windows não aceitou os ajustes do processador. Ficou tudo como estava.	Windows did not accept the processor settings. Everything stayed as it was.

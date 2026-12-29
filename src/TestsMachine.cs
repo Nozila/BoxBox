@@ -23,6 +23,31 @@ namespace BoxBox
             using (Counters c = new Counters()) { s = new Stats(); c.Read(s); System.Threading.Thread.Sleep(600); c.Read(s); if (s.CpuUse < 0) log.Add("PULADO contadores do processador: este Windows não respondeu"); else Check("contadores do Windows: garantia " + s.CpuPromise + ", marcas " + s.CpuMarks + ", descanso " + s.Rest1.ToString("0") + "/" + s.Rest2.ToString("0") + "/" + s.Rest3.ToString("0") + ", guardados " + s.Parked, s.CpuPromise <= 100 && s.Rest3 <= 100.5 && s.Parked <= Environment.ProcessorCount); }
             Machines_();
         }
-        static void Machines_() { }
+        /// The power plans of a made-up Windows.
+        sealed class FakePlans : IPlans
+        {
+            public Guid Plan = Guid.NewGuid(), Mode = Guid.Empty; public Dictionary<string, int> All = new Dictionary<string, int>(); public int Commits; public bool Deaf;
+            public FakePlans() { foreach (Guid[] g in CpuPlan.Settings) foreach (Guid s in g) All[Plan + "|" + s] = 40; }
+            public bool Active(out Guid g) { g = Plan; return true; } public bool Overlay(out Guid g) { g = Mode; return Mode != Guid.Empty; } public int Read(Guid p, Guid s) { int v; return All.TryGetValue(p + "|" + s, out v) ? v : -1; } public bool Write(Guid p, Guid s, int v) { if (Deaf) return false; All[p + "|" + s] = v; return true; } public bool Commit() { Commits++; return true; }
+            public int Of(int i) { return Read(Plan, CpuPlan.Settings[i][0]); }
+        }
+        static void Machines_()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-planos-" + Guid.NewGuid()), kept = Path.Combine(dir, "energia-original.json"); Directory.CreateDirectory(dir); try
+            {
+                FakePlans w = new FakePlans(); CpuPlan p = new CpuPlan(kept, w); Check("sem escolha nada é escrito", p.Set(new CpuSetup()) && w.Commits == 0 && !File.Exists(kept)); Check("o padrão do programa não mexe no processador", !new Config().Cpu.Any && !Config.Parse("{}").CpuFor("x").Any);
+                Check("pronto para jogar entra nos dois tipos de núcleo", p.Set(CpuSetup.Quick()) && w.Of(0) == 0 && w.Read(w.Plan, CpuPlan.Settings[0][1]) == 0 && w.Of(1) == 2 && w.Of(2) == 100 && w.Of(4) == 40 && File.Exists(kept)); int n = w.Commits; p.Set(CpuSetup.Quick()); Check("não repete o que já está em uso", w.Commits == n); p.Restore(); Check("fechou o jogo, tudo volta", w.Of(0) == 40 && w.Of(1) == 40 && w.Of(2) == 40 && !File.Exists(kept));
+                p.Set(CpuSetup.Quick()); new CpuPlan(kept, w).Restore(); Check("depois de uma queda, o próximo início devolve", w.Of(0) == 40 && w.Of(2) == 40 && !File.Exists(kept)); p = new CpuPlan(kept, w); p.Set(CpuSetup.Quick()); w.All[w.Plan + "|" + CpuPlan.Settings[0][0]] = 77; p.Restore(); Check("o que a pessoa mudou no meio fica", w.Of(0) == 77 && w.Of(1) == 40);
+                p.Set(CpuSetup.Quick()); CpuSetup half = new CpuSetup(); half.Epp = 25; p.Set(half); Check("trocar de escolha não perde o original", w.Of(0) == 25 && w.Of(1) == 40); p.Restore(); Check("e volta ao primeiro valor", w.Of(0) == 77); w.Deaf = true; Check("Windows que recusa é dito, e nada fica pela metade", !p.Set(CpuSetup.Quick()) && p.Refused && w.Of(0) == 77 && w.Of(1) == 40); w.Deaf = false;
+                w.Mode = Guid.NewGuid(); w.All[w.Mode + "|" + CpuPlan.Settings[0][0]] = 60; p.Restore(); p.Set(half); Check("o modo do Windows, que manda no plano, também muda", w.Read(w.Mode, CpuPlan.Settings[0][0]) == 25 && w.Read(w.Mode, CpuPlan.Settings[1][0]) == -1); p.Restore(); Check("e também volta", w.Read(w.Mode, CpuPlan.Settings[0][0]) == 60 && w.Of(0) == 77 && CpuPlan.Look(w).Epp == 60);
+                Config c = new Config(); c.Repair(); c.Cpu = CpuSetup.Quick(); c.Remember("x", "X"); Check("jogo sem escolha própria usa a geral", c.CpuFor("x").Epp == 0); c.Game("x").Cpu = new CpuSetup(); c = Config.Parse(c.Json()); Check("jogo pode ficar de fora, e isso volta do disco", !c.CpuFor("x").Any && c.CpuFor("y").Awake == 100); c = Config.Parse("{\"Cpu\":{\"Epp\":900,\"Boost\":40,\"Awake\":-7,\"Min\":90,\"Max\":3}}"); Check("valores absurdos corrigidos", c.Cpu.Epp == 100 && c.Cpu.Boost == -1 && c.Cpu.Awake == -1 && c.Cpu.Max == 50 && c.Cpu.Min == 50); Check("o que enfraquece é avisado", c.Cpu.Weaker && !CpuSetup.Quick().Weaker);
+                c = new Config(); c.Repair(); c.Cpu = CpuSetup.Quick(); Preset one = Preset.Of(c, "Ranqueada"); c.Cpu = new CpuSetup(); Check("perfil sabe que o processador mudou", !one.Same(c)); one.Use(c); Check("e traz a escolha de volta", c.Cpu.Same(CpuSetup.Quick()) && one.Same(c)); one.Cpu = null; c.Cpu = half; one.Use(c); Check("perfil antigo não apaga a escolha do processador", c.Cpu.Same(half));
+                FakePlans live = new FakePlans(); c = new Config(); c.StartTs = false; c.Calm = false; c.Repair(); c.Cpu = CpuSetup.Quick(); using (Monitor m = new Monitor(new Board(), new FakeGpu(), null, c, Path.Combine(dir, "partidas.json"))) { m.Choices = new CpuPlan(kept, live); m.Begin(1, @"Z:\x.exe", new Found("X", "teste")); m.Drive(new Stats(), true, 1); bool on = live.Of(0) == 0 && m.Current.CpuSign == CpuSetup.Quick().Sign(); m.End(); Check("jogo aberto liga a escolha, e fechado desliga", on && live.Of(0) == 40 && !File.Exists(kept)); }
+                string sign = CpuSetup.Quick().Sign(); Func<double, double, double?> worth = delegate(double a, double b) { List<Session> l = new List<Session>(); for (int i = 0; i < 4; i++) { l.Add(new Session { Id = "x", Seconds = 900, Fps = a + i % 2, CpuSign = sign }); l.Add(new Session { Id = "x", Seconds = 900, Fps = b + i % 2 }); } l.Add(new Session { Id = "x", Seconds = 60, Fps = 999, CpuSign = sign }); return CpuPlan.Worth(l, "x", sign); }; Check("ganho medido nas partidas", worth(110, 100) > .08 && worth(100.5, 100) == 0 && worth(90, 100) < 0 && CpuPlan.Worth(new List<Session>(), "x", sign) == null);
+            }
+            finally { Wipe(dir); }
+            Curves_();
+        }
+        static void Curves_() { }
     }
 }
