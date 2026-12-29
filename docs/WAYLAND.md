@@ -1,22 +1,48 @@
-# Wayland: o que falta e o plano
+# Wayland: como funciona e o que falta
 
-A linha de comando em Rust lê janelas e aperta botões no Wayland pela acessibilidade, como no X11. Apertar teclas, arrastar, ver a imagem de uma janela e saber o que foi copiado ela **recusa e diz por quê**. No Wayland um programa não alcança o outro sem passar pelos portais do sistema (xdg-desktop-portal), que perguntam para a pessoa em uma janela deles.
+No Wayland um programa não alcança o outro sem passar pelos portais do sistema (xdg-desktop-portal), que perguntam para a pessoa em uma janela deles. A linha de comando em Rust lê janelas e aperta botões pela acessibilidade, como no X11, e usa os portais para o resto.
 
-## Por que ainda não está feito
+**Ainda não foi usado em um GNOME ou KDE de verdade.** O que está provado e o que não está vem no fim.
 
-- A permissão vale enquanto a conexão D-Bus que a pediu estiver aberta. O `busctl`, usado hoje para a acessibilidade, abre uma conexão a cada chamada e a permissão morreria na hora. É preciso um cliente D-Bus próprio, que fique aberto.
-- Os testes automáticos não têm um ambiente Wayland com portal e alguém para aceitar a janela. O que fosse escrito iria para a pessoa sem nunca ter rodado.
+## O que cada coisa usa
 
-## Plano, nesta ordem
+| O que faz | Portal | O que a pessoa vê |
+|---|---|---|
+| Apertar teclas | RemoteDesktop, só teclado | Uma pergunta do sistema, uma vez por pedido |
+| Ler o que foi copiado | Clipboard, na mesma sessão das teclas | A mesma pergunta |
+| Arrastar | RemoteDesktop, só mouse, e ScreenCast de uma janela | Outra pergunta, em que ela escolhe a janela |
+| Imagem da janela | Screenshot versão 3, alvo "janela da frente" | A pergunta do sistema na primeira vez |
 
-1. **Cliente D-Bus pequeno**, no mesmo estilo do cliente X11 (`nucleo/linha/src/linux/x11.rs`), sem biblioteca nova: autenticação EXTERNAL, chamada, resposta e sinal. Testado contra o `dbus-daemon`, que os testes já instalam.
-2. **Teclas e mouse** pelo portal RemoteDesktop: `CreateSession`, `SelectDevices`, `Start`, e então `NotifyKeyboardKeysym` e `NotifyPointer...`. Cada chamada responde no sinal `Response`: 0 aceito, 1 recusado, 2 outro fim. Recusado é recusado: o agente não pede de novo no mesmo pedido.
-3. **Imagem** pelo portal Screenshot. A versão 3 aceita só a janela da frente. Nas anteriores a imagem é da tela inteira e pode mostrar uma janela particular: nelas o Box Box continua recusando.
-4. **Arrastar** precisa da posição na tela inteira, e no Wayland a acessibilidade só diz a posição dentro da janela. Exige o portal ScreenCast, que entrega a imagem pelo PipeWire. Fica por último, e talvez não valha a dependência.
-5. **O que foi copiado** pelo portal Clipboard, dentro da mesma sessão do item 2.
+- A conexão D-Bus é própria e fica aberta (`nucleo/linha/src/linux/dbus.rs`), porque a permissão morre com ela. Nenhuma biblioteca nova.
+- O arquivo aberto que traz o texto copiado chega pelo socket. A biblioteca padrão do Rust ainda não recebe isso, então essa parte fica em `nucleo/sistema/src/line.rs`, a única caixa onde `unsafe` é permitido.
+- Nunca é pedido que o sistema lembre a permissão (`persist_mode` e `restore_token` não são usados). Se um dia houver essa escolha, ela é da pessoa.
+- Recusado, encerrado ou sem resposta em 2 minutos: não pergunta de novo no mesmo pedido. Parar tira a pergunta da tela.
 
-As travas não mudam: decidem antes de qualquer pedido ao portal. O consentimento do sistema se soma à pergunta do Box Box e não a substitui.
+## As travas
 
-Para testar: um portal inventado, em um `dbus-daemon` próprio do teste, que aceita, recusa e fecha a sessão no meio. Depois, uso de verdade no GNOME e no KDE antes de tirar a recusa.
+São as mesmas do X11 e decidem antes de qualquer pedido ao portal: terminal, banco, senha e janela particular são recusados. Além delas:
 
-Referência: [RemoteDesktop](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html), [Screenshot](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Screenshot.html), [Request](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Request.html).
+- Depois de uma pergunta do sistema a tela é lida de novo e as regras decidem de novo.
+- Tecla, arrasto e imagem só acontecem com a janela certa na frente, dita pela acessibilidade. Se ela não está, ou não dá para saber, recusa. No Wayland só a pessoa traz uma janela para a frente.
+- Imagem da tela inteira é recusada, porque poderia mostrar algo particular. A imagem é jogada fora se a janela deixou de ser a da frente ou se a forma não bate. O arquivo que o portal cria é apagado logo depois.
+- Arrastar exige que a janela escolhida tenha o tamanho da que foi lida, e que não haja outra aberta do mesmo tamanho. Se ao apertar o botão a janela deixa de ser a da frente, solta na hora.
+- Só vale resposta que venha do próprio portal: outro programa da sessão não consegue dizer "sim" no lugar dele.
+
+## Limites conhecidos
+
+- **Imagem:** o alvo "janela da frente" é novo no portal. Na data deste texto o código do portal do KDE não tem essa opção, e a do GNOME não foi conferida. Onde não existe, ele recusa. O outro caminho é receber a imagem pelo PipeWire (ScreenCast), que exige memória compartilhada e um protocolo inteiro a mais: não foi feito.
+- **Arrastar no KDE:** o portal dele só oferece a tela inteira nesse tipo de sessão, então é recusado. O que foi copiado também não é oferecido ali.
+- **Arrastar no GNOME:** se o tamanho que o sistema diz contar a sombra da janela e o do programa não, ele recusa.
+- Uma janela que não se descreve para a acessibilidade não entra na conta das que têm o mesmo tamanho. Se a pessoa escolher uma delas, o botão pode descer e subir ali uma vez antes de ser percebido.
+- O mouse fica onde o arrasto acabou: o portal não diz onde ele estava.
+- O portal responde antes de o ambiente gráfico obedecer. Uma tecla que o ambiente ignora não vira erro; quem percebe é a leitura seguinte da tela.
+
+## O que os testes provam
+
+- Os bytes do D-Bus, contra mensagens escritas por outro programa, e que mensagens hostis são recusadas (tamanhos falsos, listas enormes, uma coisa dentro da outra sem fim).
+- O caminho todo com um portal inventado em um socket de verdade: aceito, recusado, encerrado no meio, demorado, sem resposta, conexão que cai e resposta falsa de outro programa.
+- No Ubuntu dos testes, o `dbus-daemon` e o `xdg-desktop-portal` de verdade, com um ambiente gráfico de mentira atrás (`nucleo/linha/tests/portal.py`): teclas, copiado, recusa e janela errada. A imagem não entra ali, porque a versão do Ubuntu 24.04 é anterior ao alvo "janela da frente".
+
+Não há teste com um ambiente Wayland de verdade: os portais do GNOME e do KDE precisam da área de trabalho inteira e de alguém que responda à pergunta. **Falta uma pessoa usar no GNOME e no KDE** antes de chamar isso de pronto.
+
+Referência: [RemoteDesktop](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html), [ScreenCast](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html), [Screenshot](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Screenshot.html), [Clipboard](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Clipboard.html), [Request](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Request.html), [D-Bus](https://dbus.freedesktop.org/doc/dbus-specification.html).

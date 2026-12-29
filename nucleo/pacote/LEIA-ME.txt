@@ -8,8 +8,10 @@ Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não us
   boxbox-linha faz --so-plano <pedido>     só diz o que faria
   boxbox-linha faz <pedido>                faz
 
-Linux: precisa do systemd (busctl) e do at-spi2-core. O xdg-utils abre endereços e pastas. Apertar teclas, arrastar, ver a
-imagem de uma janela e ler o que foi copiado só funcionam em uma sessão X11. No Wayland ele diz que não consegue.
+Linux: precisa do systemd (busctl) e do at-spi2-core. O xdg-utils abre endereços e pastas. No Wayland, apertar
+teclas, arrastar, ver a imagem de uma janela e ler o que foi copiado passam pelo xdg-desktop-portal: o sistema pergunta em uma
+janela dele, e a permissão acaba junto com o pedido. O que o seu ambiente gráfico não oferece ele diz que não consegue. Essa
+parte ainda não foi usada em um GNOME ou KDE de verdade.
 Instalar: sudo apt install ./boxbox-linha_*.deb    Tirar: sudo apt remove boxbox-linha
 Ou abra o .tar.gz e use o programa de dentro dele.
 Mac (processador da Apple): abra o .tar.gz. O programa não é assinado, e o sistema avisa disso. Ele pede a permissão de
@@ -31,8 +33,10 @@ It asks before what matters. It does not read or use terminals, passwords and ba
   boxbox-linha faz --so-plano <request>    only says what it would do
   boxbox-linha faz <request>               does it
 
-Linux: it needs systemd (busctl) and at-spi2-core. xdg-utils opens addresses and folders. Pressing keys, dragging, seeing the
-picture of a window and reading what was copied only work in an X11 session. On Wayland it says that it cannot.
+Linux: it needs systemd (busctl) and at-spi2-core. xdg-utils opens addresses and folders. On Wayland,
+pressing keys, dragging, seeing the picture of a window and reading what was copied go through xdg-desktop-portal: the system
+asks in a window of its own, and the permission ends with the request. What your desktop does not offer, it says that it
+cannot do. This part was not used on a real GNOME or KDE yet.
 Install: sudo apt install ./boxbox-linha_*.deb    Remove: sudo apt remove boxbox-linha
 Or open the .tar.gz and use the program inside it.
 Mac (Apple processor): open the .tar.gz. The program is not signed, and the system says so. It asks for the Accessibility
