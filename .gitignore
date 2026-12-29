@@ -49,3 +49,6 @@ comandos.txt
 gratis.json
 jogadas.json
 nucleo/target/
+mesa.json
+mouse-antes-*.txt
+teclado-antes*.txt

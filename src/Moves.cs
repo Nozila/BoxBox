@@ -93,13 +93,13 @@ namespace BoxBox
     {
         [StructLayout(LayoutKind.Explicit, Size = 40)] struct Input { [FieldOffset(0)] public int Kind; [FieldOffset(8)] public int X; [FieldOffset(12)] public int Y; [FieldOffset(16)] public int Data; [FieldOffset(20)] public uint MouseFlags; [FieldOffset(8)] public ushort Key; [FieldOffset(10)] public ushort Scan; [FieldOffset(12)] public uint KeyFlags; [FieldOffset(24)] public long KeyMark; [FieldOffset(32)] public long MouseMark; }
         [DllImport("user32", SetLastError = true)] static extern uint SendInput(uint n, Input[] i, int size); [DllImport("winmm")] static extern uint timeBeginPeriod(uint ms); [DllImport("winmm")] static extern uint timeEndPeriod(uint ms);
-        readonly List<Beat> beats; readonly int times; readonly Func<bool> front, touched; volatile bool stopped; public Action<int> Round = delegate { }; internal Action<Beat> Send = Real; internal Action<int, int> Put = delegate { }; public const int Gap = 350, Hour = 3600000;
+        readonly List<Beat> beats; readonly int times; readonly Func<bool> front, touched; volatile bool stopped; internal volatile bool Over; internal int Rest = Gap; /* ms between two times */ public Action<int> Round = delegate { }; internal Action<Beat> Send = Real; internal Action<int, int> Put = delegate { }; public const int Gap = 350, Hour = 3600000;
         /// front: is the game in front? touched: did the user press a key?
         public Player(Tape t, int times, Func<bool> front, Func<bool> touched) { beats = t.Beats; this.times = times; this.front = front; this.touched = touched; }
         public void Stop() { stopped = true; }
-        static void Real(Beat b)
+        internal static void Real(Beat b)
         {
-            Input i = new Input(); if (b.Kind == Beat.Down || b.Kind == Beat.Up) { i.Kind = 1; i.Scan = (ushort)(b.A & 0xFF); i.KeyFlags = 8u | ((b.A & 0x100) != 0 ? 1u : 0) | (b.Kind == Beat.Up ? 2u : 0); i.KeyMark = Takeover.Stamp; } else { i.MouseMark = Takeover.Stamp; if (b.Kind == Beat.Move) { i.X = b.A; i.Y = b.B; i.MouseFlags = 1; } else if (b.Kind == Beat.Wheel) { i.Data = b.A; i.MouseFlags = 0x800; } else { bool up = b.Kind == Beat.Loose; i.MouseFlags = b.A == 0 ? up ? 4u : 2u : b.A == 1 ? up ? 0x10u : 8u : b.A == 2 ? up ? 0x40u : 0x20u : up ? 0x100u : 0x80u; if (b.A > 2) i.Data = b.A - 2; } } SendInput(1, new Input[] { i }, 40);
+            Input i = new Input(); if (b.Kind == Beat.Down || b.Kind == Beat.Up) { i.Kind = 1; if ((b.A & 0x1000) != 0) { i.Key = (ushort)(b.A & 0xFF); i.KeyFlags = 1u | (b.Kind == Beat.Up ? 2u : 0); } /* volume, music: keys without a place on every keyboard */ else { i.Scan = (ushort)(b.A & 0xFF); i.KeyFlags = 8u | ((b.A & 0x100) != 0 ? 1u : 0) | (b.Kind == Beat.Up ? 2u : 0); } i.KeyMark = Takeover.Stamp; } else { i.MouseMark = Takeover.Stamp; if (b.Kind == Beat.Move) { i.X = b.A; i.Y = b.B; i.MouseFlags = 1; } else if (b.Kind == Beat.Wheel) { i.Data = b.A; i.MouseFlags = 0x800; } else { bool up = b.Kind == Beat.Loose; i.MouseFlags = b.A == 0 ? up ? 4u : 2u : b.A == 1 ? up ? 0x10u : 8u : b.A == 2 ? up ? 0x40u : 0x20u : up ? 0x100u : 0x80u; if (b.A > 2) i.Data = b.A - 2; } } SendInput(1, new Input[] { i }, 40);
         }
         /// Why it ended: "done", "stop", "touch", "left" or "time". done: how many whole times.
         public string Run(out int done)
@@ -113,11 +113,11 @@ namespace BoxBox
                         while (true) { string why = Why(whole); if (why != null) return why; long left = b.At - w.ElapsedMilliseconds; if (left <= 0) break; Thread.Sleep((int)Math.Min(left, 20)); }
                         if (b.Kind == Beat.Place) { Put(b.A, b.B); continue; } if (b.Kind == Beat.Down) keys.Add(b.A); else if (b.Kind == Beat.Up) keys.Remove(b.A); else if (b.Kind == Beat.Press) buttons.Add(b.A); else if (b.Kind == Beat.Loose) buttons.Remove(b.A); Send(b);
                     }
-                    done++; if (times != 0 && done >= times) break; w.Restart(); while (w.ElapsedMilliseconds < Gap) { string why = Why(whole); if (why != null) return why; Thread.Sleep(20); }
+                    done++; if (times != 0 && done >= times) break; w.Restart(); while (w.ElapsedMilliseconds < Rest) { string why = Why(whole); if (why != null) return why; Thread.Sleep(20); }
                 }
                 return "done";
             }
-            finally { foreach (int k in keys) Send(new Beat(0, Beat.Up, k, 0)); foreach (int k in buttons) Send(new Beat(0, Beat.Loose, k, 0)); timeEndPeriod(1); }
+            finally { foreach (int k in keys) Send(new Beat(0, Beat.Up, k, 0)); foreach (int k in buttons) Send(new Beat(0, Beat.Loose, k, 0)); timeEndPeriod(1); Over = true; }
         }
         string Why(Stopwatch whole) { return stopped ? "stop" : touched() ? "touch" : !front() ? "left" : whole.ElapsedMilliseconds > Hour ? "time" : null; }
     }
