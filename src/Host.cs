@@ -45,7 +45,7 @@ namespace BoxBox
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -144,7 +144,7 @@ namespace BoxBox
         /// Gives back to Windows the memory that is not being used.
         internal static void Rest() { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); SetProcessWorkingSetSize(new IntPtr(-1), new IntPtr(-1), new IntPtr(-1)); }
 
-        readonly Lamps lamps = new Lamps();
+        readonly Lamps lamps = new Lamps(); readonly Mice mice = new Mice(new MiceBoard("BoxBox", true));
         public Host(string path, bool open, EventWaitHandle show, EventWaitHandle leave)
         {
             file = path; config = Config.Load(file); ui = SynchronizationContext.Current;
@@ -155,13 +155,14 @@ namespace BoxBox
             tuner = new Tuner(gpu); tuner.Finished = delegate(Tuner.Result r) { ui.Post(delegate { note = r.Ok ? null : r.Text; if (r.Bad > 0) { config = link.Read(); config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); if (!r.Ok) Mine(); } if (r.Ok) { config = link.Read(); if (r.Bad > 0) config.GpuBad = config.GpuBad == 0 ? r.Bad : Math.Min(config.GpuBad, r.Bad); config.GpuClean = 0; config.GpuOffset = r.Offset; config.GpuBefore = r.Before; config.GpuAfter = r.After; config.GpuTune = true; Mine(); } }, null); };
             monitor = new Monitor(lights, gpu, new PowerPlan(Path.Combine(Path.GetDirectoryName(file), "processador-original.json")), config, Path.Combine(Path.GetDirectoryName(file), "partidas.json")); link.Watching = false; monitor.Report = delegate(Stats s) { link.Stats = s; };
             bench = new Bench(ring, Path.Combine(Path.GetDirectoryName(file), "testes")); monitor.Testing = bench.Tick; monitor.Playing = delegate(bool on) { ui.Post(delegate { playing = on; Keys_(); Extras_(config.Working()); }, null); engine.Gentle = on && config.GameMode && config.Calm; };
-            monitor.Tuning = delegate { return tuner.Active; }; monitor.Extra = delegate(Stats s) { s.Tuning = tuner.Active; s.TunePercent = tuner.Percent; s.TuneText = tuner.Text; s.Lamps = lamps.Story; if (s.Problem == null) s.Problem = note; };
+            monitor.Tuning = delegate { return tuner.Active; }; monitor.Extra = delegate(Stats s) { s.Tuning = tuner.Active; s.TunePercent = tuner.Percent; s.TuneText = tuner.Text; s.Lamps = lamps.Story; s.MouseLeft = mice.Left; if (s.Problem == null) s.Problem = note; };
             monitor.Met = delegate(string key, string name) { tuner.Cancel(); ui.Post(delegate { config = link.Read(); if (config.Remember(key, name)) Mine(); }, null); };
             monitor.Learned = delegate(string exe) { ui.Post(delegate { config = link.Read(); if (!config.Games.Contains(exe)) { config.Games.Add(exe); Mine(); } }, null); };
             monitor.Clean = delegate(int seconds) { ui.Post(delegate { config = link.Read(); config.GpuClean += seconds; Mine(); }, null); };
             monitor.Broke = delegate(Failure f) { ui.Post(delegate { if (!monitor.InGame) Tell(f.Title + ". " + f.Text); }, null); };
             monitor.Lowered = delegate(int by, string why) { ui.Post(delegate { Lower(by, why); }, null); };
             if (monitor.Interrupted) { monitor.ForgetInterruption(); if (config.GpuMemory > 0) { config.GpuMemory = 0; note = Lang.T("O computador desligou com a memória da placa acelerada. Voltei a memória ao original."); link.Write(config, false); } if (config.GpuOffset > 0) { config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - 30); note = Lang.T("O computador desligou com o ajuste da placa ligado. Por segurança, baixei em 30 MHz."); link.Write(config, false); } }
+            mice.Weak = delegate(MouseState m) { ui.Post(delegate { if (!quitting && !monitor.InGame) Tell(Lang.T("Bateria do mouse em cerca de ") + m.Percent + Lang.T("%. Ligue o cabo quando puder.")); }, null); };
             summon = new Summon(delegate { Reach.Call(Reach.Show, null, false); }); sensors.Wake = engine.Wake; keys = new KeyWatcher(sensors.KeyPressed);
 
             Dress(); tray.Text = "Box Box"; tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
@@ -181,7 +182,7 @@ namespace BoxBox
                 if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) { shut = false; engine.Locked(false); }
             };
             Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
-            Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); Save(); monitor.ForgetInterruption(); };
+            Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); Save(); mice.Rest(); monitor.ForgetInterruption(); };
             Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = 600000; rounds.Tick += delegate { Rounds(); }; rounds.Start(); Rounds(); if (open) Open();
         }
         void On(WaitHandle h, Action a) { ThreadPool.RegisterWaitForSingleObject(h, delegate { ui.Post(delegate { if (!quitting) a(); }, null); }, null, -1, false); }
@@ -218,7 +219,7 @@ namespace BoxBox
         readonly System.Windows.Forms.Timer rounds = new System.Windows.Forms.Timer();
         /// The icon near the clock and the shortcuts follow the shape and the colors. The strip, the menu and the overlay read them at each drawing.
         void Dress() { string now = config.Shape + config.Palette; if (now == worn) return; worn = now; Icons.Wear(tray, config.Shape, config.Palette); Icons.Fresh(Path.GetDirectoryName(file), config.Shape, config.Palette); }
-        void Use() { Config c = config.Working(); Dress(); Keys_(); Extras_(c); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); lamps.Enable(c.Has("keys") && c.Match); monitor.Apply(c); save.Stop(); save.Start(); }
+        void Use() { Config c = config.Working(); Dress(); Keys_(); Extras_(c); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); lamps.Enable(c.Has("keys") && c.Match); mice.Apply(c.Mouse); monitor.Apply(c); save.Stop(); save.Start(); }
         void Save()
         {
             if (!Store.Write(file, config.Json(), true)) Tell(Lang.T("Não consegui salvar as preferências. Veja se o disco está cheio ou se a pasta do Box Box está protegida."));
@@ -353,7 +354,7 @@ namespace BoxBox
         }
         void Quit()
         {
-            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); quick.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); lamps.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); quick.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
         }
     }
 

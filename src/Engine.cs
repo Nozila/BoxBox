@@ -269,6 +269,7 @@ namespace BoxBox
         public int Level { get; set; }          // overall backlight, 1..4
         public int IdleMinutes { get; set; }    // 0 = never
         public bool Match { get; set; }         // other things with lights follow the keyboard; off until the person asks, because they may have their own colours
+        public MouseSetup Mouse { get; set; }   // what was chosen for the mouse; nothing is in force until the person turns it on
         public bool GameMode { get; set; }      // performance mode while a game is open
         public bool StartTs { get; set; }       // open the prepared ThrottleStop together with the game
         public bool Calm { get; set; }          // helper programs run in Windows' efficient mode while a game is open
@@ -303,7 +304,7 @@ namespace BoxBox
         /// What is really done, with the parts that were left out turned off. The user's own choices stay as they are.
         public Config Working()
         {
-            if (Areas == null) return this; Config c = Clone(); if (!Has("games")) { c.Overlay = 0; c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; } return c;
+            if (Areas == null) return this; Config c = Clone(); if (!Has("games")) { c.Overlay = 0; c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
         }
         public Config() { Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; Presets = new List<Preset>(); Combos = new List<Combo>(); GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
 
@@ -325,7 +326,7 @@ namespace BoxBox
 
         public void Repair()
         {
-            if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
+            if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
             if (Games == null) Games = new List<string>(); if (Presets == null) Presets = new List<Preset>(); Presets.RemoveAll(delegate(Preset p) { return p == null || string.IsNullOrEmpty(p.Name) || p.Name.Length > 40; }); if (Presets.Count > Preset.Most) Presets.RemoveRange(Preset.Most, Presets.Count - Preset.Most); if (Combos == null) Combos = new List<Combo>(); Combos.RemoveAll(delegate(Combo x) { return x == null || string.IsNullOrEmpty(x.Text) || x.Text.Length > 200; }); if (Combos.Count > 12) Combos.RemoveRange(12, Combos.Count - 12); Warmth = Math.Max(0, Math.Min(2, Warmth)); GpuMemory = GpuLimits.Memory(GpuMemory); GpuWatts = GpuLimits.Watts(GpuWatts);
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);

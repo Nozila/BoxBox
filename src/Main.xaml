@@ -370,6 +370,9 @@
       <ScrollViewer x:Name="ControlsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="40,96,40,26">
         <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel x:Name="ControlLeft"/><StackPanel x:Name="ControlRight" Grid.Column="2"/></Grid>
       </StackPanel></ScrollViewer>
+      <ScrollViewer x:Name="DeskPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="40,96,40,26">
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel x:Name="DeskLeft"/><StackPanel x:Name="DeskRight" Grid.Column="2"/></Grid>
+      </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="AdvicePage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="40,96,40,26">
         <TextBlock x:Name="AdviceTitle" Text="Conselhos" Style="{StaticResource Title}" Margin="4,0,0,0"/><TextBlock x:Name="AdviceText" Style="{StaticResource Soft}" FontSize="14.5" Margin="4,6,0,18"/>
         <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions><StackPanel x:Name="AdviceLeft"/><StackPanel x:Name="AdviceRight" Grid.Column="2"/></Grid>
