@@ -26,11 +26,16 @@ namespace BoxBox
         public string Read() { return On<string>(delegate { IDataObject d = Clipboard.GetDataObject(); if (d == null || d.GetDataPresent("ExcludeClipboardContentFromMonitorProcessing") || d.GetDataPresent("Clipboard Viewer Ignore")) return null; string s = d.GetData(DataFormats.UnicodeText) as string; return s == null ? null : s.Length > 20000 ? s.Substring(0, 20000) : s; }, null); }
         public bool Write(string text) { return On<bool>(delegate { if (text == "") return false; Clipboard.SetText(text, TextDataFormat.UnicodeText); return true; }, false); }
         public void Dispose() { Hide(); }
+        [StructLayout(LayoutKind.Sequential)] struct Source { public int Device, Origin; } [DllImport("user32")] static extern bool GetCurrentInputMessageSource(out Source s);
+        /// Who made the click or the key being handled now: 1 a real device, 2 a program, 0 Windows does not say.
+        static int Origin() { Source s; try { return GetCurrentInputMessageSource(out s) ? s.Origin : 0; } catch (EntryPointNotFoundException) { return 0; } }
+        /// For the switches of the settings: the agent, which can be asked from the phone, must not open this door for the phone.
+        internal static bool Hand() { return Hand(Origin(), Reach.Busy); } internal static bool Hand(int origin, bool agent) { return origin == 1 || origin == 0 && !agent; }
 
         /// A small window over everything that never takes the keyboard, so that a key pressed in another program answers nothing here.
         abstract class Plate : System.Windows.Forms.Form
         {
-            [DllImport("user32")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint how); [StructLayout(LayoutKind.Sequential)] struct Source { public int Device, Origin; } [DllImport("user32")] static extern bool GetCurrentInputMessageSource(out Source s);
+            [DllImport("user32")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint how);
             protected readonly Skin K; protected readonly float Z; bool leaving; protected readonly System.Windows.Forms.Timer Clock_ = new System.Windows.Forms.Timer(); protected int Beats;
             protected Plate(Config c) { K = Palette.Get(c.Palette).Dark; using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) Z = g.DpiX / 96f; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; TopMost = true; AutoScaleMode = AutoScaleMode.None; BackColor = Ink(K.Card); ForeColor = Color.White; Font = new Font("Segoe UI", 15 * Z, FontStyle.Regular, GraphicsUnit.Pixel); Text = "Box Box"; DoubleBuffered = true; Clock_.Interval = 100; Clock_.Tick += delegate { Beats++; if (Beats % 10 == 0) Over(); Beat(); }; }
             protected static Color Ink(uint c) { return Color.FromArgb(unchecked((int)(0xFF000000 | c))); } protected int S(int n) { return (int)Math.Round(n * Z); }
@@ -41,7 +46,7 @@ namespace BoxBox
             public void Done() { try { BeginInvoke(new Action(delegate { leaving = true; Close(); })); } catch (InvalidOperationException) { } }
             protected override void OnFormClosed(FormClosedEventArgs e) { base.OnFormClosed(e); Clock_.Dispose(); if (!leaving) Closed_(); }
             /// A click made by a program, ours or another one, does not open the door: only a real mouse, keyboard or finger.
-            protected static bool Real() { Source s; try { return GetCurrentInputMessageSource(out s) && s.Origin == 1; } catch (EntryPointNotFoundException) { return false; } }
+            protected static bool Real() { return Origin() == 1; }
             protected void Round(int r) { using (GraphicsPath p = new GraphicsPath()) { int d = 2 * r; p.AddArc(0, 0, d, d, 180, 90); p.AddArc(Width - d, 0, d, d, 270, 90); p.AddArc(Width - d, Height - d, d, d, 0, 90); p.AddArc(0, Height - d, d, d, 90, 90); p.CloseFigure(); Region = new Region(p); } }
             protected Button Push(string text, bool main, Rectangle where, Action does) { Button b = new Button(); b.Text = text; b.UseMnemonic = false; b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderSize = 0; b.BackColor = main ? Ink(K.Accent) : Color.FromArgb(58, 61, 69); b.ForeColor = main ? Color.FromArgb(23, 24, 27) : Color.White; b.Font = new Font(Font, FontStyle.Bold); b.Bounds = where; b.Click += delegate { does(); }; Controls.Add(b); return b; }
             protected Label Say(string text, float size, bool bold, Rectangle where) { Label l = new Label(); l.Text = text; l.UseMnemonic = false; l.Font = new Font("Segoe UI", size * Z, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel); l.Bounds = where; l.AutoEllipsis = true; l.BackColor = Color.Transparent; l.TextAlign = ContentAlignment.MiddleLeft; Controls.Add(l); return l; }

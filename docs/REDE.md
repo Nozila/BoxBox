@@ -23,6 +23,8 @@ O Tailscale continua como opção.
 3. O carteiro entrega ao celular as chaves públicas do computador. O celular só continua se elas baterem com a impressão digital do código.
 4. Daí em diante tudo viaja cifrado de ponta a ponta. O carteiro entrega pacotes que não consegue abrir.
 
+Pelo mesmo caminho passa a [tela ao vivo](TELA-AO-VIVO.md), que vem desligada e tem as próprias travas.
+
 ## Com o computador desligado
 
 É opcional, em Ajustes, Conexões.

@@ -4457,3 +4457,4 @@ Tela ao vivo, mouse e teclado. Cada vez que um celular pede, a pergunta aparece 
 Entrar sem perguntar: 	Enter without asking: 
 Quem estiver com esse celular desbloqueado entra direto. O aviso na tela continua.	Whoever has that phone unlocked gets straight in. The notice on the screen remains.
 Só pode ser ligado com a tela ao vivo encerrada.	It can only be turned on while the live screen is ended.
+Isso só se liga com o mouse ou o teclado deste computador.	This can only be turned on with this computer's own mouse or keyboard.

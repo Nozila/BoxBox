@@ -15,6 +15,7 @@ A tela, o que é digitado e o controle do computador. O caminho é o mesmo do pa
 | Outro celular já conectado | Cada sessão tem uma chave própria, ligada ao aparelho. Só um por vez | Ele pode pedir, e a pergunta mostra o nome dele |
 | Alguém que insiste | Depois de um não, ou de 30 segundos sem resposta, espera um minuto | |
 | Um programa, ou o próprio celular, clicando em Permitir | O sim só vale vindo de mouse ou tela de verdade, e o botão acorda depois de um segundo | Um programa que já manda no Windows pode mais do que isto |
+| O agente, a pedido do celular, ligando isto em Ajustes | Ligar e marcar "Entrar sem perguntar" só vale com o mouse ou o teclado do computador | |
 | Uma sessão aberta e esquecida | Acaba com 20 segundos sem o celular, 10 minutos sem toque, ou ao bloquear o computador | |
 | Uso escondido | Sem o aviso na tela não há sessão. Ele fica por cima de tudo, com o botão Parar | Um jogo em tela cheia exclusiva pode cobrir o aviso |
 | Quem recebeu a sessão querer ficar | Ninguém vira "de confiança" durante uma sessão | Quem controla o computador pode mudar outras coisas nele. Só permita quem você deixaria sentar na sua cadeira |
