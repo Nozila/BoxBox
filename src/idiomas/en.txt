@@ -7747,3 +7747,24 @@ Sem ele não há temperatura, clock nem ajuste da placa. Nada foi mudado nela. S
 Lendo a placa de vídeo	Reading the graphics card
 Os sensores não responderam. Tento de novo sozinho.	The sensors did not respond. I will try again by myself.
 Lendo os sensores.	Reading the sensors.
+Entendi “	I understood “
+”. É isso?	”. Is that it?
+ diz que está com defeito.	 says it is failing.
+ diz que pode falhar.	 says it may fail.
+ Copie o que for importante para outro lugar antes de qualquer outra coisa.	 Copy what matters somewhere else before anything else.
+A memória está quase cheia há 	Memory has been almost full for 
+ Quem mais usa é 	 Using the most: 
+ está sem janela aberta e ocupa 	 has no window open and is taking 
+% do processador há 	% of the processor for 
+ minutos. Isso esquenta e gasta energia. Se você não sabe por quê, reiniciar esse programa costuma resolver.	 minutes. That makes heat and uses power. If you do not know why, restarting that program usually fixes it.
+O Windows espera reiniciar para terminar uma atualização, e está ligado há 	Windows is waiting for a restart to finish an update, and has been on for 
+ dias. Se você reiniciar quando for bom, ele não escolhe a hora por você.	 days. If you restart when it suits you, it will not pick the time for you.
+Certo, volto a chamar você quando algo pedir atenção.	Alright, I will call you again when something needs attention.
+Certo, não chamo você por nada até 	Alright, I will not call you for anything until 
+. O que você marcou, como alarme e lembrete, continua tocando.	. What you set, like alarms and reminders, still rings.
+Um disco avisa que pode falhar	A disk warns that it may fail
+A memória fica quase cheia	Memory stays almost full
+Um programa escondido ocupa o processador	A hidden program keeps the processor busy
+O Windows espera reiniciar há dias	Windows has been waiting days for a restart
+O resultado de um teste das quedas	The result of a crash test
+ Para calar por um tempo, diga “fica quieto hoje” ou “não me chama por duas horas”.	 To silence it for a while, say “be quiet today” or “do not disturb me for two hours”.

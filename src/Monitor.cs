@@ -588,6 +588,7 @@ namespace BoxBox
             }, 1024 * 1024); scan.IsBackground = true; scan.Priority = ThreadPriority.Lowest; scan.Start();
         }
         /// All the memory of this computer, in GB. -1 when Windows does not say.
+        internal static double Free(out double whole) { MemoryInfo m = new MemoryInfo(); whole = 0; if (!GlobalMemoryStatusEx(m)) return 99; whole = m.Total / 1073741824.0; return m.Free / 1073741824.0; }
         internal static double Free() { MemoryInfo m = new MemoryInfo(); return GlobalMemoryStatusEx(m) ? m.Free / 1073741824.0 : 99; }
         internal static double Ram() { MemoryInfo m = new MemoryInfo(); return GlobalMemoryStatusEx(m) ? m.Total / 1073741824.0 : -1; }
         public Stats Read()
