@@ -74,7 +74,7 @@ namespace BoxBox
         static AiError Wrong(WebException e) { HttpWebResponse r = e.Response as HttpWebResponse; if (r == null) return new AiError(e.Status == WebExceptionStatus.Timeout ? -3 : 0); int c = (int)r.StatusCode; if (Timed != null) try { using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) Timed("recusou: " + Spot.Short(t.ReadToEnd(), 900)); } catch (IOException) { } r.Close(); return new AiError(c); }
         /// Told of each request of this thread, so that whoever is waiting can give up on it.
         [ThreadStatic] internal static Action<HttpWebRequest> Flying;
-        static string Send(string id, string path, string body, int ms)
+        internal static string Send(string id, string path, string body, int ms)
         {
             if (Flight.Shut) throw new AiError(-9); HttpWebRequest q = Open(id, path, ms); if (Flying != null) Flying(q); Flight.Out(q); try { if (body != null) { q.Method = "POST"; q.ContentType = "application/json"; byte[] b = Encoding.UTF8.GetBytes(body); q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return t.ReadToEnd(); } catch (WebException e) { throw Wrong(e); } catch (IOException) { throw new AiError(0); } finally { Flight.In(q); }
         }

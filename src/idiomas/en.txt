@@ -7514,3 +7514,4 @@ Espera você	Waiting for you
 Nenhuma conversa	No conversations
 conversa	conversation
 conversas	conversations
+Treinado para usar o computador olhando a tela. Pensa antes de cada passo.	Trained to use the computer by looking at the screen. It thinks before each step.

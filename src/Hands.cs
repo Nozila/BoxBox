@@ -247,7 +247,7 @@ namespace BoxBox
             catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (ExternalException) { return null; }
         }
         /// The window as an image, only asked for when it describes nothing and the user allowed it.
-        public byte[] Picture(Sight w) { using (Pixels.Real()) using (Bitmap b = Whole(w)) return b == null ? null : Jpeg(b, new Rectangle(0, 0, b.Width, b.Height), Math.Min(1, 1280.0 / Math.Max(b.Width, b.Height))); }
+        public byte[] Picture(Sight w) { using (Pixels.Real()) using (Bitmap b = Whole(w)) return b == null ? null : Jpeg(b, new Rectangle(0, 0, b.Width, b.Height), Native.Now ? Math.Min(2.5, (double)Native.Wide / Math.Max(b.Width, b.Height)) : Math.Min(1, 1280.0 / Math.Max(b.Width, b.Height))); }
         /// A piece of that same picture, as large as it can be seen. tile: in thousandths of it.
         internal byte[] Close(Sight w, Rectangle tile) { using (Pixels.Real()) using (Bitmap b = Whole(w)) { if (b == null) return null; Rectangle part = Near.Part(tile, b.Width, b.Height); return part.Width < 20 || part.Height < 20 ? null : Jpeg(b, part, Math.Min(2, 1280.0 / Math.Max(part.Width, part.Height))); } }
         static Bitmap Whole(Sight w) { w.Frame = null; if (w.Shut != null) return null; return (w.Sides.Count > 0 ? Scene(w) : null) ?? Shot(w.Window, w.Width, w.Height); }
