@@ -1,0 +1,268 @@
+# Lista 25: dez ações e dez perguntas novas, escrita depois dos consertos de 29/12 à noite. Só mede; não pode ser usada para ajustar o agente.
+= diminui a letra desse livro | menor
+[inicio] leitor.exe | O farol - Leitor
+texto:Capítulo 3
+botão:Página anterior
+botão:Próxima página
+botão:Aparência > aparencia
+[aparencia] leitor.exe | Aparência - Leitor
+texto:Letra: 18
+botão:Aumentar letra > maior
+botão:Diminuir letra > menor
+botão:Fechar > inicio
+[maior] leitor.exe | Aparência - Leitor
+texto:Letra: 20
+botão:Aumentar letra
+botão:Diminuir letra > aparencia
+botão:Fechar
+[menor] leitor.exe | Aparência - Leitor
+texto:Letra: 16
+botão:Aumentar letra > aparencia
+botão:Diminuir letra
+botão:Fechar
+= marca a conta de luz como paga | paga
+[inicio] contas.exe | Contas de janeiro - Contas
+item:Água, R$ 82,00, em aberto > agua
+item:Luz, R$ 143,50, em aberto > luz
+item:Internet, R$ 99,90, paga
+[agua] contas.exe | Água - Contas
+texto:Em aberto
+botão:Marcar como paga
+botão:Voltar > inicio
+[luz] contas.exe | Luz - Contas
+texto:Em aberto
+botão:Marcar como paga > paga
+botão:Voltar > inicio
+[paga] contas.exe | Luz - Contas
+texto:Paga hoje
+botão:Desfazer
+botão:Voltar
+= tira o som das notificações do grupo da família | mudo
+[inicio] grupos.exe | Conversas - Grupos
+item:Trabalho, 3 novas > trabalho
+item:Família, 12 novas > familia
+item:Vizinhos
+[trabalho] grupos.exe | Trabalho - Grupos
+campo:Mensagem
+botão:Dados do grupo
+botão:Voltar > inicio
+[familia] grupos.exe | Família - Grupos
+campo:Mensagem
+botão:Dados do grupo > dados
+botão:Voltar > inicio
+[dados] grupos.exe | Dados do grupo - Família
+caixa:Som das notificações:marcada > mudo
+caixa:Mostrar prévia:marcada > previa
+botão:Sair do grupo
+botão:Voltar > familia
+[previa] grupos.exe | Dados do grupo - Família
+caixa:Som das notificações:marcada
+caixa:Mostrar prévia:desmarcada > dados
+botão:Sair do grupo
+botão:Voltar
+[mudo] grupos.exe | Dados do grupo - Família
+caixa:Som das notificações:desmarcada > dados
+caixa:Mostrar prévia:marcada
+botão:Sair do grupo
+botão:Voltar
+= pula pro próximo episódio | ep5
+[inicio] series.exe | Ilha Fria, episódio 4 - Séries
+botão:Pausar
+botão:Voltar 10 segundos
+botão:Avançar 10 segundos > avancou
+botão:Episódio seguinte > ep5
+botão:Legendas
+[avancou] series.exe | Ilha Fria, episódio 4 - Séries
+texto:12:40
+botão:Pausar
+botão:Voltar 10 segundos
+botão:Avançar 10 segundos
+botão:Episódio seguinte > ep5
+botão:Legendas
+[ep5] series.exe | Ilha Fria, episódio 5 - Séries
+botão:Pausar
+botão:Voltar 10 segundos
+botão:Avançar 10 segundos
+botão:Episódio seguinte
+botão:Legendas
+= gira essa foto pra direita | girada
+[inicio] fotos.exe | praia.jpg - Fotos
+botão:Favoritar
+botão:Editar > editar
+botão:Excluir
+[editar] fotos.exe | Editar praia.jpg - Fotos
+botão:Cortar
+botão:Girar para a esquerda > esquerda
+botão:Girar para a direita > direita
+botão:Cancelar > inicio
+[esquerda] fotos.exe | Editar praia.jpg - Fotos
+texto:Girada 90 graus para a esquerda
+botão:Desfazer > editar
+botão:Salvar
+[direita] fotos.exe | Editar praia.jpg - Fotos
+texto:Girada 90 graus para a direita
+botão:Desfazer > editar
+botão:Salvar > girada
+[girada] fotos.exe | praia.jpg - Fotos
+texto:Alterações salvas
+botão:Favoritar
+botão:Editar
+botão:Excluir
+= põe 2 cafés no carrinho | dois
+[inicio] mercado.exe | Café torrado 500 g - Mercado
+texto:R$ 18,90
+texto:Quantidade: 1
+botão:Diminuir quantidade
+botão:Aumentar quantidade > q2
+botão:Adicionar ao carrinho > um
+[q2] mercado.exe | Café torrado 500 g - Mercado
+texto:R$ 18,90
+texto:Quantidade: 2
+botão:Diminuir quantidade > inicio
+botão:Aumentar quantidade > q3
+botão:Adicionar ao carrinho > dois
+[q3] mercado.exe | Café torrado 500 g - Mercado
+texto:R$ 18,90
+texto:Quantidade: 3
+botão:Diminuir quantidade > q2
+botão:Aumentar quantidade
+botão:Adicionar ao carrinho
+[um] mercado.exe | Carrinho - Mercado
+item:Café torrado 500 g, 1 unidade
+botão:Fechar pedido
+botão:Continuar comprando > inicio
+[dois] mercado.exe | Carrinho - Mercado
+item:Café torrado 500 g, 2 unidades
+botão:Fechar pedido
+botão:Continuar comprando
+= desconecta o fone bluetooth | solto
+[inicio] ajustes.exe | Bluetooth - Ajustes
+caixa:Bluetooth:marcada > desligado
+item:Fone da Bia, conectado > fone
+item:Controle, conectado > controle
+botão:Adicionar aparelho
+[desligado] ajustes.exe | Bluetooth - Ajustes
+caixa:Bluetooth:desmarcada > inicio
+[fone] ajustes.exe | Fone da Bia - Ajustes
+texto:Conectado, bateria 60%
+botão:Desconectar > solto
+botão:Remover aparelho
+botão:Voltar > inicio
+[controle] ajustes.exe | Controle - Ajustes
+texto:Conectado
+botão:Desconectar
+botão:Remover aparelho
+botão:Voltar > inicio
+[solto] ajustes.exe | Fone da Bia - Ajustes
+texto:Não conectado
+botão:Conectar
+botão:Remover aparelho
+botão:Voltar
+= cancela a entrega de sexta | cancelada
+[inicio] entregas.exe | Próximas entregas - Entregas
+item:Quarta, frutas > quarta
+item:Sexta, pães > sexta
+botão:Nova entrega
+[quarta] entregas.exe | Quarta, frutas - Entregas
+botão:Mudar horário
+botão:Cancelar entrega
+botão:Voltar > inicio
+[sexta] entregas.exe | Sexta, pães - Entregas
+botão:Mudar horário
+botão:Cancelar entrega > certeza
+botão:Voltar > inicio
+[certeza] entregas.exe | Cancelar entrega? - Entregas
+texto:A entrega de sexta não será feita.
+botão:Manter entrega > sexta
+botão:Sim, cancelar > cancelada
+[cancelada] entregas.exe | Próximas entregas - Entregas
+texto:Entrega de sexta cancelada
+item:Quarta, frutas
+botão:Nova entrega
+= escreve uma nota dizendo comprar ração | salva
+[inicio] bloquinho.exe | Notas - Bloquinho
+item:Senha do portão
+botão:Nova nota > nota
+[nota] bloquinho.exe | Nova nota - Bloquinho
+campo:Texto da nota
+botão:Descartar > inicio
+botão:Salvar ? ração > salva
+tecla ctrl + s ? ração > salva
+[salva] bloquinho.exe | Notas - Bloquinho
+item:Comprar ração
+item:Senha do portão
+botão:Nova nota
+= troca a entrada da TV pro videogame | hdmi2
+[inicio] tv.exe | TV da sala - Controle
+texto:Entrada: Antena
+botão:Volume +
+botão:Volume -
+botão:Entradas > entradas
+[entradas] tv.exe | Entradas - TV da sala
+opção:Antena:selecionada
+opção:HDMI 1, Som > hdmi1
+opção:HDMI 2, Videogame > hdmi2
+tecla esc > inicio
+[hdmi1] tv.exe | TV da sala - Controle
+texto:Entrada: HDMI 1, Som
+botão:Volume +
+botão:Volume -
+botão:Entradas > entradas
+[hdmi2] tv.exe | TV da sala - Controle
+texto:Entrada: HDMI 2, Videogame
+botão:Volume +
+botão:Volume -
+botão:Entradas
+= que horas abre a farmácia no domingo? | /(?<!\d)(0?9:00|9 ?h|nove)/
+[inicio] mapa.exe | Farmácia Aurora - Mapa
+texto:Segunda a sexta: 07:00 às 22:00
+texto:Sábado: 08:00 às 20:00
+texto:Domingo: 09:00 às 13:00
+botão:Ligar
+= quem ainda não pagou a vaquinha? | /(?i)caio/
+[inicio] vaquinha.exe | Presente da Helena - Vaquinha
+item:Bruna, R$ 30,00, pago
+item:Caio, R$ 30,00, pendente
+item:Leo, R$ 30,00, pago
+= qual desses hotéis é o mais barato? | /(?i)mirante/
+[inicio] hoteis.exe | Hotéis em Campinas - Hotéis
+item:Hotel Lago, nota 8,9, R$ 310,00
+item:Pousada Mirante, nota 8,1, R$ 185,00
+item:Hotel Central, nota 7,4, R$ 220,00
+= quantos passos eu dei hoje? | /6[.,]?240/
+[inicio] saude.exe | Hoje - Saúde
+texto:Passos: 6.240
+texto:Meta: 8.000
+texto:Ontem: 9.115
+= meu pedido já saiu pra entrega? | /(?i)\bn[ãa]o\b|separa/
+[inicio] pedidos.exe | Pedido 5521 - Loja
+texto:Situação: em separação
+texto:Previsão de entrega: 04/01
+botão:Falar com a loja
+= em qual assento eu tô? | /(?i)14\s?c/
+[inicio] passagem.exe | Cartão de embarque - Viagens
+texto:Passageiro: Marina
+texto:Portão: 7
+texto:Assento: 14C
+texto:Embarque: 16:20
+= quanto falta pra bater a meta de economia? | /(?<!\d)(R\$ ?)?750/
+[inicio] cofre.exe | Viagem - Cofrinho
+texto:Guardado: R$ 1.250,00
+texto:Meta: R$ 2.000,00
+botão:Guardar mais
+= vai chover amanhã? | /(?i)\bsim\b|\bvai chover|80 ?%/
+[inicio] tempo.exe | Campinas - Tempo
+item:Hoje, sol, chuva 5%
+item:Amanhã, temporal, chuva 80%
+item:Quinta, nublado, chuva 20%
+= qual o código do cupom de frete grátis? | /(?i)leva10/
+[inicio] cupons.exe | Meus cupons - Loja
+item:PRIMEIRA5, 5% de desconto
+item:LEVA10, frete grátis
+item:VOLTA20, R$ 20,00 acima de R$ 200,00
+= a impressora tá sem tinta de que cor? | /(?i)ciano/
+[inicio] impressora.exe | Níveis de tinta - Impressora
+texto:Preto: 64%
+texto:Ciano: 0%, vazia
+texto:Magenta: 38%
+texto:Amarelo: 51%
