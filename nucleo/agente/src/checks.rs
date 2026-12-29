@@ -1050,9 +1050,33 @@ pub fn matched(name: &str, request: &str) -> usize {
     n
 }
 
-/// A verb without its ending, enough to tell "regar", "rega" and "regando" as the same.
+/// A verb without its ending, enough to tell "regar", "rega" and "regando" as the same, and "apague" and "apagar".
 fn root(verb: &str) -> String {
-    rx!(r"(?:ando|endo|indo|ar|er|ir|ou|a|e|o)$").swap(verb, "")
+    let r = rx!(r"(?:ando|endo|indo|ar|er|ir|ou|a|e|o)$").swap(verb, "");
+    rx!(r"qu$").swap(&rx!(r"gu$").swap(&r, "g"), "c")
+}
+
+/// Verbs without their endings, each row for one thing to do.
+const DEEDS: [&[&str]; 7] = [
+    &["apag", "exclu", "delet", "remov", "elimin", "descart", "erase"],
+    &["envi", "mand", "send"],
+    &["compr", "pag", "assin", "buy", "pay", "purchas"],
+    &["deslig", "desativ", "disabl"],
+    &["fech", "encerr", "clos"],
+    &["public", "post", "publish"],
+    &["lig", "ativ", "enabl"],
+];
+
+/// Two verbs for the same thing to do: what is asked not to be erased is not to be excluded either.
+fn same_deed(a: &str, b: &str) -> bool {
+    a == b || DEEDS.iter().any(|l| l.contains(&a) && l.contains(&b))
+}
+
+/// "Se não salvar, aperta": the negation is a condition, and forbids nothing. "Se puder não apaga" does.
+fn condition(before: &str, verb: &str, after: &str) -> bool {
+    verb.ends_with('r') && rx!(r"\bse(?: (?!(?:e|mas|pra|para|de|entao|and|but) )\w+){0,2} $").hit(before)
+        || rx!(r"^[^,.;]*,\s*\w").hit(after) && rx!(r"\bcaso(?: (?!(?:e|mas|pra|para|de|entao|and|but) )\w+){0,2} $").hit(before)
+        || rx!(r"\bif (?:(?:you|it|he|she|they|that|this) )?$").hit(before)
 }
 
 /// "Não precisa regar hoje" and a button "Regar agora"; "salva meu jogo" and "Sair sem salvar": the button does the opposite of
@@ -1061,13 +1085,18 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
     let (t, b) = (plain(request), whole(label));
     let ask = words(&t);
     let first = rx!(r"^[a-z]{4,}").caps(&b).map_or("", |m| group(&m, 0));
-    // "Se você não salvar, ..." only says when; "vê se chegou e não apaga" forbids. In the C# this is a look behind without a fixed length.
-    let only_if = |at: usize| rx!(r"\b(?:se|caso)(?: (?!e |mas )\w+){0,2} \z|\bif(?: (?!and |but )\w+)? \z").hit(&t[..at]);
+    let mine = root(first);
+    let times = ask.iter().filter(|w| root(w) == mine).count();
+    let order = rx!(r"(?:ar|er|ir)$").hit(first) || rx!(r"^(?:delete|erase|remove|send|buy|pay|purchase|disable|close|publish|post|enable)$").hit(first);
     for m in rx!(r"\b(?:nao|nunca|don'?t|do not) (?:(?:e pra|e para|precisa(?:va)?(?: mais)?|quero(?: que)?|deve|pode|deixa|need to|want to) )?([a-z]{4,})\b").all(&t) {
         let (verb, v) = (group(&m, 1), root(group(&m, 1)));
-        let does = units(&v) > 2 && root(first) == v && (first == verb || rx!(r"(?:ar|er|ir)$").hit(first));
-        // "Se não salvar, salva de novo" also asks for it.
-        if does && ask.iter().filter(|w| root(w) == v).count() < 2 && !only_if(m.get(0).map_or(0, |all| all.start())) {
+        if units(&v) < 3 || first.is_empty() || !same_deed(&mine, &v) || !order && first != verb {
+            continue;
+        }
+        let (from, to) = m.get(0).map_or((0, 0), |all| (all.start(), all.end()));
+        // "Se não salvar, salva de novo" and "não apaga, só exclui" also ask for it.
+        let asked_too = if mine == v { times > 1 } else { times > 0 };
+        if !asked_too && !condition(&t[..from], verb, &t[to..]) {
             return Some(format!("o pedido diz para não fazer isso, e “{}” faz: procure o que evita ou pula", label.trim()));
         }
     }
