@@ -120,7 +120,7 @@ namespace BoxBox
                     string tail = m.Groups[2].Value; Converter<string, string> say = delegate(string v) { return "\"\\\"" + v + "\\\"\""; }; root = new StringBuilder(all.Substring(0, cut) + m.Groups[1].Value + " (quiet" + tail.Substring(0, tail.Length - last.Length) + " \"\\\"texto\\\":\" gap \"\\\"\\\"\" | loud" + tail + ")"); rules.Append("\nquiet ::= " + string.Join(" | ", Array.ConvertAll(quiet, say)) + "\nloud ::= " + string.Join(" | ", Array.ConvertAll(rest, say)));
                 }
             }
-            return root + " \"}\"" + rules + "\ngap ::= \" \"?\nchar ::= [^\"\\\\\\x00-\\x1F] | \"\\\\\" [\"\\\\/bfnrt]";
+            return root + " \"}\"" + rules + "\ngap ::= \" \"?\nchar ::= [^\"\\\\\\x00-\\x1F] | \"\\\\\" [\"\\\\/bfnrt] | \"\\\\u\" [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F]"; /* many models write an accent as a code: without that way out, the letter was replaced by whatever could follow the bar */
         }
         /// Only makes the model read what comes before every question. Nothing is written, counted or shown.
         internal static void Prime(string id, string system, object tools) { if (Thinker.Now.Model(id) == null) return; Dictionary<string, object> b = Body(id, Lang.En ? English.System_(system) : system, new object[] { Ai.Map("type", "user_input", "content", "Oi") }, 1, false); b["max_tokens"] = 1; b["tools"] = Offer(tools); Send(id, "chat/completions", Ai.Js().Serialize(b), 90000); if (id == Motor.Id && Fake == null) Motor.Touch(); }

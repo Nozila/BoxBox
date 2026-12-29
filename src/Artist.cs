@@ -209,9 +209,11 @@ namespace BoxBox
         /// Enough to be a drawing, and not a sheet with nothing on it.
         internal static bool Worth(List<Shape> l, Bitmap b) { if (l.Count < 3) return false; HashSet<int> seen = new HashSet<int>(); int white = 0, all = 0; for (int y = 2; y < b.Height; y += Math.Max(1, b.Height / 40)) for (int x = 2; x < b.Width; x += Math.Max(1, b.Width / 40)) { Color c = b.GetPixel(x, y); all++; if (c.R > 245 && c.G > 245 && c.B > 245) white++; seen.Add(c.ToArgb()); } return seen.Count > 1 && white < all * .985; }
         /// Somebody who was not told what it is looks at it. Without the request in the question, an AI that draws badly does not fool itself.
-        internal static bool Known(string what, Bitmap b)
+        static string Sight_; // what was seen the last time
+        internal static bool Known(string what, Bitmap b) { return Known(what, b, false); }
+        internal static bool Known(string what, Bitmap b, bool all)
         {
-            string seen = Ask("Diga só o que você vê de verdade, sem supor.", "O que este desenho mostra? Responda em uma frase curta.", b, 80); return Regex.IsMatch(Ask("Você confere se uma descrição fala da mesma coisa que um pedido. Responda só sim ou não.", "Pedido: " + what + "\nQuem viu o desenho, sem saber o pedido, disse: " + Spot.Short(seen ?? "", 300) + "\nA pessoa reconheceu a coisa principal do pedido?", null, 10) ?? "", @"^\W*sim\b", RegexOptions.IgnoreCase);
+            string seen = Ask("Diga só o que você vê de verdade, sem supor.", all ? "O que este desenho mostra? Cite cada coisa que aparece, com a cor e onde está, em até 40 palavras." : "O que este desenho mostra? Responda em uma frase curta.", b, all ? 160 : 80); return Regex.IsMatch(Ask("Você confere se uma descrição fala da mesma coisa que um pedido. Responda só sim ou não.", "Pedido: " + what + "\nQuem viu o desenho, sem saber o pedido, disse: " + Spot.Short(Sight_ = seen ?? "", 300) + (all ? "\nA pessoa reconheceu todos os seres e objetos que o pedido cita? Detalhe de estilo não conta." : "\nA pessoa reconheceu a coisa principal do pedido?"), null, 10) ?? "", @"^\W*sim\b", RegexOptions.IgnoreCase);
         }
         static bool Better(string what, Bitmap a, Bitmap b)
         {
@@ -230,9 +232,42 @@ namespace BoxBox
                     }
                     catch (AiError) { break; } // what it already has is good enough to paint
                 if (small && !stop() && !Known(what, best)) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, Lang.T("Com a IA deste computador, o desenho com cor saiu irreconhecível, então fiz só o contorno. Com o Gemini, em Ajustes, Voz e IA, sai bem melhor.")); }
-                string note = null; if (!small && looks > 0 && !stop()) try { say(Lang.T("Conferindo se dá para reconhecer")); if (!Known(what, best)) note = Lang.T("Mas olhei o resultado sem saber o pedido e não reconheci o que era: não ficou bom. Diga o que mudar que eu mexo nele, ou peça de novo com mais detalhes."); } catch (AiError) { } if (stop()) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, null); } best.Dispose(); return new KeyValuePair<Bitmap, string>(Clean(kept, page), note);
+                string note = null; if (!small && looks > 0 && !stop()) try { say(Lang.T("Conferindo se dá para reconhecer")); bool sure = Known(what, best, true); if (!sure && !stop()) // one more try, with what somebody else saw in it
+                    {
+                        string said = Ask(System_, "O pedido: " + what + "\n\nQuem olhou o seu desenho sem saber o pedido viu só isto: " + Spot.Short(Sight_ ?? "", 300) + "\nRefaça o que não foi reconhecido e ponha o que faltou, com tamanho e contraste para se ver na hora.\n\nO seu desenho até aqui, uma forma por linha, com o número dela:\n" + Numbered(svg) + Again, best, 5000), next = Patch(svg, said); if (next != null && !stop()) { SizeF sheet; List<Shape> l = Read(next, out sheet); Bitmap b = Show(l, sheet, to); if (Worth(l, b) && Known(what, b, true)) { best.Dispose(); best = b; kept = l; page = sheet; svg = next; sure = true; } else b.Dispose(); }
+                    }
+                    if (!sure) note = Lang.T("Mas olhei o resultado sem saber o pedido e não reconheci o que era: não ficou bom. Diga o que mudar que eu mexo nele, ou peça de novo com mais detalhes."); } catch (AiError) { } if (stop()) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, null); } best.Dispose(); return new KeyValuePair<Bitmap, string>(Clean(kept, page), note);
             }
             catch (AiError e) { if (best != null) best.Dispose(); return new KeyValuePair<Bitmap, string>(null, e.Say); }
         };
+    }
+    /// The last drawing, as it was left on the sheet, kept so that it can be asked for without its white background.
+    internal static class Cutout
+    {
+        internal const string Name = "ultimo-desenho.png";
+        internal static void Keep(string folder, Bitmap sheet, string what) { if (folder == null || sheet == null) return; sheet.Save(Path.Combine(folder, Name), System.Drawing.Imaging.ImageFormat.Png); File.WriteAllText(Path.Combine(folder, Name + ".txt"), what ?? ""); }
+        /// Is the sheet still the drawing that I left there?
+        internal static bool Same(string folder, Bitmap sheet)
+        {
+            if (folder == null || sheet == null) return false; string p = Path.Combine(folder, Name); if (!File.Exists(p) || (DateTime.Now - File.GetLastWriteTime(p)).TotalHours > 2) return false; try { using (Bitmap b = new Bitmap(p)) { Runner.Left l = new Runner.Left { What = "x" }; l.See(b); return l.Is("x", sheet, DateTime.Now); } } catch (ArgumentException) { return false; }
+        }
+        internal static bool Wanted(string text) { string p = Talk.Plain(text ?? ""); return Sketch.Wanted(text) == null && Talk.Words(p).Count <= 16 && Regex.IsMatch(p, @"\b(?:fundo (?:transparente|invisivel)|sem (?:o )?fundo|(?:tir|remov|apag|recort)\w* (?:o |esse |todo o )?fundo|transparent background|(?:without|remove) (?:the )?background)\b") && !Regex.IsMatch(p, @"\b(?:foto|video|print|musica|som|logo|site|como|photo|how)\b"); }
+        internal static Reply Answer(string text, string folder, Around a)
+        {
+            if (folder == null || a.Files.Count > 0 || !Wanted(text)) return null; string p = Path.Combine(folder, Name); if (!File.Exists(p) || (a.Now - File.GetLastWriteTime(p)).TotalHours > 48) return null; Reply r = new Reply(Lang.T("Recortando o desenho…")); r.Mood = Mood.Thinking; r.Later = delegate
+            {
+                try { string what = File.Exists(p + ".txt") ? File.ReadAllText(p + ".txt") : ""; double gone; using (Bitmap b = new Bitmap(p)) using (Bitmap o = Clear(b, out gone)) { if (o == null || gone < .04) return Lang.T("Esse desenho ocupa a folha inteira, então não sobrou fundo branco para tirar."); string to = Papers.Free(true, Talk.Upper(what == "" ? Lang.T("Desenho") : what) + Lang.T(" sem fundo"), "png"); o.Save(to, System.Drawing.Imaging.ImageFormat.Png); lock (a.Made) a.Made.Add(to); return Lang.T("Pronto, tirei o fundo branco do último desenho. A imagem está em Imagens, Box Box. No Paint ele continua como estava."); } }
+                catch (IOException) { return Lang.T("Não consegui guardar a imagem."); } catch (UnauthorizedAccessException) { return Lang.T("Não consegui guardar a imagem."); } catch (ArgumentException) { return Lang.T("O desenho guardado não abriu."); } catch (System.Runtime.InteropServices.ExternalException) { return Lang.T("Não consegui guardar a imagem."); }
+            }; return r;
+        }
+        /// Takes out the white that touches the edge. White inside the drawing, like the shine of a drop, stays. gone: how much of the sheet was background.
+        internal static Bitmap Clear(Bitmap from, out double gone)
+        {
+            int w = from.Width, h = from.Height; gone = 0; if (w < 8 || h < 8) return null; int[] c = new int[w * h]; Rectangle all = new Rectangle(0, 0, w, h); System.Drawing.Imaging.PixelFormat f = System.Drawing.Imaging.PixelFormat.Format32bppArgb; System.Drawing.Imaging.BitmapData d = from.LockBits(all, System.Drawing.Imaging.ImageLockMode.ReadOnly, f); try { System.Runtime.InteropServices.Marshal.Copy(d.Scan0, c, 0, c.Length); } finally { from.UnlockBits(d); }
+            Func<int, int> low = delegate(int v) { return Math.Min(v >> 16 & 255, Math.Min(v >> 8 & 255, v & 255)); }; bool[] off = new bool[c.Length]; Queue<int> next = new Queue<int>(); Action<int> see = delegate(int i) { if (!off[i] && low(c[i]) >= 246) { off[i] = true; next.Enqueue(i); } }; for (int x = 0; x < w; x++) { see(x); see((h - 1) * w + x); } for (int y = 0; y < h; y++) { see(y * w); see(y * w + w - 1); }
+            int n = 0; while (next.Count > 0) { int i = next.Dequeue(), x = i % w; n++; if (x > 0) see(i - 1); if (x < w - 1) see(i + 1); if (i >= w) see(i - w); if (i < c.Length - w) see(i + w); } gone = (double)n / c.Length; int x0 = w, y0 = h, x1 = -1, y1 = -1; int[] o = new int[c.Length];
+            for (int i = 0; i < c.Length; i++) { if (off[i]) continue; int x = i % w, y = i / w; x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); bool edge = x > 0 && off[i - 1] || x < w - 1 && off[i + 1] || y > 0 && off[i - w] || y < h - 1 && off[i + w]; int v = c[i], a = edge ? Math.Max(1, 255 - low(v)) : 255; if (!edge) { o[i] = v | unchecked((int)0xFF000000); continue; } int t = a << 24; for (int s = 0; s <= 16; s += 8) t |= Math.Max(0, Math.Min(255, ((v >> s & 255) - (255 - a)) * 255 / a)) << s; o[i] = t; }
+            if (x1 < 0) return null; Bitmap r = new Bitmap(w, h, f); d = r.LockBits(all, System.Drawing.Imaging.ImageLockMode.WriteOnly, f); try { System.Runtime.InteropServices.Marshal.Copy(o, 0, d.Scan0, o.Length); } finally { r.UnlockBits(d); } x0 = Math.Max(0, x0 - 8); y0 = Math.Max(0, y0 - 8); x1 = Math.Min(w - 1, x1 + 8); y1 = Math.Min(h - 1, y1 + 8); using (r) return r.Clone(new Rectangle(x0, y0, x1 - x0 + 1, y1 - y0 + 1), f);
+        }
     }
 }

@@ -4927,3 +4927,729 @@ Usar outro computador daqui	Use another computer from here
 Cole o convite que o Box Box de lá mostra. A tela, os arquivos e o som abrem no navegador, com as permissões de lá.	Paste the invitation shown by the Box Box over there. The screen, files and sound open in the browser, with that computer's permissions.
 Falar direto com o celular	Talk straight to the phone
 Quando a rede deixa, tudo passa a ir de um para o outro sem o carteiro no meio: menos atraso. Quando não deixa, continua pelo carteiro. Para se acharem, os dois perguntam o próprio endereço na internet a um serviço gratuito da Cloudflare, que não recebe mais nada.	When the network allows it, everything goes from one to the other without the relay in the middle: less delay. When it doesn't, the relay is still used. To find each other, both ask a free Cloudflare service for their own internet address, and it receives nothing else.
+A IA hesitou, então perguntei a ela qual destes itens leva até lá.	The AI hesitated, so I asked it which of these items leads there.
+A opção já estava escolhida, e faltava salvar.	The option was already chosen, and it still had to be saved.
+O campo já estava clicado, e faltava escrever nele.	The field was already clicked, and it still needed text.
+O programa baixado não tem a assinatura da Valve. Apaguei sem abrir.	The downloaded program is not signed by Valve. I deleted it without opening it.
+A Steam pediu para esperar, porque houve muitas entradas seguidas. Tente daqui a meia hora.	Steam asked to wait, because there were many sign-ins in a row. Try again in half an hour.
+A conta escolhida não tem este jogo.	The chosen account does not own this game.
+Falta espaço no disco.	Not enough disk space.
+A Steam não respondeu. Veja a internet e tente de novo.	Steam did not answer. Check the internet and try again.
+A Steam disse: 	Steam said: 
+Parou antes do fim. Dá para continuar de onde estava.	It stopped before the end. It can go on from where it was.
+A entrada na Steam venceu ou ainda não foi feita. Toque em Entrar.	The Steam sign-in expired or was never made. Press Sign in.
+O SteamCMD deste computador não tem mais a assinatura da Valve. Não vou abrir. Apague e baixe de novo.	The SteamCMD on this computer is no longer signed by Valve. I will not open it. Delete it and download it again.
+O SteamCMD já está trabalhando. Espere terminar.	SteamCMD is already working. Wait for it to finish.
+Feche a Steam primeiro. Com as duas abertas, uma apaga o trabalho da outra.	Close Steam first. With both open, one erases the work of the other.
+Não achei a pasta da Steam nesse disco.	I did not find the Steam folder on that disk.
+Termine antes o que já começou: 	First finish what was already started: 
+O Windows não deixou gravar na pasta da Steam.	Windows did not allow writing to the Steam folder.
+O Windows não deixou abrir o SteamCMD.	Windows did not allow SteamCMD to open.
+Está tudo no disco. Feche a Steam e toque em Terminar, para ela reconhecer.	Everything is on the disk. Close Steam and press Finish, so that it recognizes the game.
+Sem abrir a Steam	Without opening Steam
+Baixando o SteamCMD da Valve.	Downloading SteamCMD from Valve.
+Perguntando à Steam a versão de cada jogo. A primeira vez demora mais, porque o SteamCMD se atualiza.	Asking Steam for the version of each game. The first time takes longer, because SteamCMD updates itself.
+Entre na janela do SteamCMD. A senha vai do teclado para a Valve: o Box Box não lê aquela janela.	Sign in using the SteamCMD window. The password goes from the keyboard to Valve: Box Box does not read that window.
+O SteamCMD é o programa da própria Valve para baixar jogos sem a loja. Com ele o Box Box procura, baixa, pausa e continua daqui. São menos de 1 MB da Valve, e depois ele mesmo se completa.	SteamCMD is Valve's own program for downloading games without the store. With it, Box Box checks, downloads, pauses and resumes from here. It is less than 1 MB from Valve, and then it completes itself.
+Procurar atualizações já funciona. Para baixar, escolha a conta e digite a senha na janela do SteamCMD.	Checking for updates already works. To download, choose the account and type the password in the SteamCMD window.
+Baixo com a Steam fechada. Para jogar, muitos jogos ainda pedem que ela esteja aberta por trás.	I download with Steam closed. To play, many games still need it open in the background.
+Baixar o SteamCMD	Download SteamCMD
+Procurar atualizações	Check for updates
+ jogo conferido.	 game checked.
+ jogos conferidos.	 games checked.
+Entrar como 	Sign in as 
+Entrada feita. O SteamCMD guarda a sessão, sem a senha.	Signed in. SteamCMD keeps the session, not the password.
+A entrada não terminou. Confira a senha e o código do Steam Guard e tente de novo.	The sign-in did not finish. Check the password and the Steam Guard code and try again.
+Trocar de conta	Change account
+Nenhuma conta entrou na Steam neste computador ainda.	No account has signed in to Steam on this computer yet.
+Remover o SteamCMD	Remove SteamCMD
+Removido, com a sessão guardada nele. Os jogos ficaram.	Removed, along with the session kept in it. The games stayed.
+Ele está em uso. Pause o download e tente de novo.	It is in use. Pause the download and try again.
+Conferido 	Checked 
+Pausar	Pause
+A pasta do jogo tem um atalho para outro lugar. Mude este pela própria Steam.	The game folder has a shortcut to somewhere else. Move this one from Steam itself.
+Feche a Steam primeiro. Com ela aberta, ela escreve por cima da mudança.	Close Steam first. While open, it writes over the change.
+Não achei os arquivos deste jogo.	I did not find the files of this game.
+Falta espaço nesse disco: o jogo precisa de 	Not enough space on that disk: the game needs 
+ e há 	 and there are 
+Esse disco está em FAT32, que não aceita arquivos de 4 GB ou mais.	That disk is FAT32, which does not take files of 4 GB or more.
+Já estou mudando um jogo de disco. Espere terminar.	I am already moving a game. Wait for it to finish.
+Já existe uma pasta deste jogo no outro disco. Não vou escrever por cima.	There is already a folder of this game on the other disk. I will not write over it.
+O jogo está aberto. Feche e tente de novo.	The game is open. Close it and try again.
+um arquivo chegou diferente no outro disco	a file arrived different on the other disk
+a Steam foi aberta no meio	Steam was opened halfway
+Parei. O jogo continua onde estava.	Stopped. The game is still where it was.
+Há um arquivo com o caminho comprido demais. Mude este pela própria Steam.	There is a file with a path that is too long. Move this one from Steam itself.
+Não mudei, e o jogo continua onde estava: 	Not moved, and the game is still where it was: 
+O Windows não deixou. O jogo continua onde estava.	Windows did not allow it. The game is still where it was.
+ Sobrou uma cópia pela metade no outro disco, que eu apago na próxima vez.	 A half copy was left on the other disk, and I will delete it next time.
+Não achei o jogo no lugar novo, então não apaguei nada do antigo.	I did not find the game in the new place, so I deleted nothing from the old one.
+O jogo já está no outro disco. Uma parte da pasta antiga está em uso, e eu apago na próxima vez.	The game is already on the other disk. Part of the old folder is in use, and I will delete it next time.
+Uma mudança de disco ficou no meio. Feche a Steam para eu terminar.	A disk change stopped halfway. Close Steam so that I can finish it.
+Mudando de disco	Moving to another disk
+Copiando. O jogo antigo só sai depois que a cópia for conferida.	Copying. The old game only goes away after the copy is checked.
+Conferindo cada arquivo da cópia.	Checking every file of the copy.
+Medindo o jogo e o espaço.	Measuring the game and the space.
+Trocando de lugar.	Changing places.
+Mudar de disco: 	Move to another disk: 
+A Steam só tem pasta neste disco. Crie uma no outro, em Armazenamento da Steam, e volte aqui.	Steam only has a folder on this disk. Create one on the other, in Steam's Storage, and come back here.
+Feche a Steam primeiro, ou mude pela tela de armazenamento dela.	Close Steam first, or move it from its own storage screen.
+Copio, confiro arquivo por arquivo e só então apago o antigo. Se algo falhar, ele fica onde está.	I copy, check file by file and only then delete the old one. If something fails, it stays where it is.
+Para 	To 
+ livres	 free
+O jogo não cabe.	The game does not fit.
+Abrir o armazenamento da Steam	Open Steam's storage
+Deixar onde está	Leave it where it is
+Mudar de disco	Move to another disk
+ agora está em 	 is now on 
+Sem ficha deste jogo	No sheet for this game
+Descrição, conquistas e notícias vêm da Steam. As outras lojas não deixam uma lista pública sem entrar na conta.	Description, achievements and news come from Steam. The other stores do not offer a public list without signing in.
+Atualizando	Updating
+Visto 	Seen 
+Sai em	Comes out on
+Saiu em	Came out on
+Estúdio	Studio
+Editora	Publisher
+Gênero	Genre
+Avaliações na Steam	Steam reviews
+% positivas	% positive
+Última atualização	Last update
+Preço agora	Price now
+% a menos que 	% less than 
+Gratuito	Free
+Lendo o que a Steam publica sobre este jogo.	Reading what Steam publishes about this game.
+A Steam não respondeu e não havia cópia guardada.	Steam did not answer and there was no saved copy.
+A Steam não respondeu agora. Isto é da última vez.	Steam did not answer now. This is from last time.
+Conquistas: a Steam só as guarda neste disco depois que a página do jogo é aberta nela uma vez.	Achievements: Steam only keeps them on this disk after the page of the game is opened in it once.
+Notícias e atualizações	News and updates
+Atualização	Update
+Conquistas	Achievements
+As últimas	The latest
+As mais comuns que faltam	The most common ones missing
+% dos jogadores têm	% of players have it
+Para instalar	To install
+Ocupa cerca de 	Takes about 
+ e baixa 	 and downloads 
+Escolha o disco para baixar por aqui.	Choose the disk to download from here.
+Com o SteamCMD, em Downloads, e a Steam fechada, baixo por aqui e você escolhe o disco.	With SteamCMD, in Downloads, and Steam closed, I download from here and you choose the disk.
+Baixar em 	Download to 
+Ver em Downloads	See in Downloads
+Uma lua que não para no lugar, uma cidade que gira com ela e alguém que precisa consertar as duas antes do amanhecer.	A moon that will not stay put, a city that turns with it and someone who has to fix both before dawn.
+Aventura	Adventure
+Versão 1.4: o bairro das marés	Version 1.4: the tide district
+Uma região nova, menos espera ao carregar e o conserto do elevador que parava.	A new region, shorter loading and a fix for the lift that got stuck.
+Trilha sonora já disponível	Soundtrack now available
+Primeira volta	First lap
+Maré alta	High tide
+Sem perder o chão	Without losing the ground
+Relojoeiro	Clockmaker
+ não deixou o desinstalador deste jogo. Remova por ela mesma.	 did not leave an uninstaller for this game. Remove it from there.
+ Horas e jogos da conta aparecem se você ligar esta loja no GOG Galaxy.	 Hours and account games appear if you connect this store in GOG Galaxy.
+Leio os jogos da conta, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.	I read the account's games, the installed ones and what stopped halfway. It does not write the hours to the disk.
+Leio os instalados. A conta, as horas e os downloads ficam em arquivos que só ela lê.	I read the installed ones. The account, the hours and the downloads are in files only it can read.
+Leio os instalados e a versão. A lista da conta fica cifrada, e as horas não estão no disco.	I read the installed ones and the version. The account list is encrypted, and the hours are not on the disk.
+Leio os instalados e a versão de cada um. A conta e as horas não estão no disco.	I read the installed ones and the version of each. The account and the hours are not on the disk.
+Leio os jogos, as horas e as lojas ligadas no GOG Galaxy.	I read the games, the hours and the stores connected in GOG Galaxy.
+Leio os instalados. As horas não estão no disco.	I read the installed ones. The hours are not on the disk.
+Leio os instalados e a versão. O Windows guarda a conta e os downloads para a própria loja.	I read the installed ones and the version. Windows keeps the account and the downloads for the store itself.
+As outras lojas	The other stores
+jogo instalado	game installed
+jogos instalados	games installed
+Desinstalar 	Uninstall 
+Libera 	Frees 
+ no disco 	 on disk 
+Abro a lista do Windows, e você escolhe o jogo nela.	I open the list of Windows, and you choose the game there.
+Quem remove é o desinstalador da própria loja. Confira se o seu progresso está na nuvem.	The store's own uninstaller removes it. Check that your progress is in the cloud.
+Deixar como está	Leave it as it is
+Neste computador	On this computer
+Nenhum jogo instalado neste computador.	No games installed on this computer.
+ está parado	 is stopped
+ espera a vez	 is waiting its turn
+ espera a Steam fechar	 is waiting for Steam to close
+ está sendo conferido	 is being checked
+ está sendo montado	 is being put together
+ está saindo	 is being removed
+ está baixando	 is downloading
+Nada baixando agora.	Nothing downloading now.
+Pede atualização: 	Needs an update: 
+Pedem atualização: 	Need an update: 
+Não achei jogos instalados com o tamanho anotado.	I did not find installed games with a known size.
+. Os maiores: 	. The biggest: 
+Comecei a atualizar, sem abrir a Steam: 	I started updating, without opening Steam: 
+. Acompanhe em Downloads.	. Follow it in Downloads.
+Abri a Steam: ela só sabe de uma versão nova quando está aberta, e então baixa sozinha.	I opened Steam: it only learns of a new version while open, and then downloads it by itself.
+Abri a Steam para atualizar: 	I opened Steam to update: 
+Os jogos da Steam estão em dia.	The Steam games are up to date.
+ As outras lojas só dizem isso na janela delas.	 The other stores only say that in their own window.
+Pedi à Steam para atualizar: 	I asked Steam to update: 
+Abri o desinstalador de 	I opened the uninstaller of 
+. Termine na janela dele.	. Finish in its window.
+Pedi à Steam para desinstalar 	I asked Steam to uninstall 
+. Ela pode pedir mais um sim na janela dela.	. It may ask for one more yes in its window.
+Abri a biblioteca da Epic. Desinstale 	I opened the Epic library. Uninstall 
+ por lá: ela não aceita esse pedido de fora.	 there: it does not take that request from outside.
+Certo, 	All right, 
+ fica.	 stays.
+Qual deles? 	Which one? 
+Desinstalar eu só faço com você aqui para confirmar.	I only uninstall with you here to confirm.
+ Libera 	 Frees 
+ Confira se o seu progresso está na nuvem. Responda sim ou não.	 Check that your progress is in the cloud. Answer yes or no.
+Olhando as lojas…	Looking at the stores…
+Com 	With 
+ aberto, baixar pode pesar. Peça de novo quando fechar, ou diga "atualiza meus jogos agora".	 open, downloading may slow it down. Ask again when you close it, or say "update my games now".
+ é da 	 is from 
+, que só atualiza pela janela dela.	, which only updates in its own window.
+ já está em dia.	 is already up to date.
+ parece em dia. Com a Steam fechada, confira em Downloads, em Procurar atualizações.	 seems up to date. With Steam closed, check it in Downloads, with Check for updates.
+Pausei. O que veio fica no disco.	Paused. What was downloaded stays on the disk.
+Continuando: 	Continuing: 
+A Steam não deixa outro programa pausar o que ela baixa. Abri a tela de downloads dela.	Steam does not let another program pause what it downloads. I opened its downloads screen.
+Medindo os jogos…	Measuring the games…
+: a loja não anotou o tamanho.	: the store did not write down the size.
+A Steam ainda não guardou as conquistas de 	Steam has not kept the achievements of 
+ neste disco. Ela guarda quando a página do jogo é aberta nela.	 on this disk yet. It keeps them when the page of the game is opened in it.
+Perguntando à Steam…	Asking Steam…
+Olhando a sua lista…	Looking at your list…
+Ainda não sei qual lista olhar. Em Jogos, Grátis, em Lista de desejos da Steam, escolha a conta.	I do not know which list to look at yet. In Games, Free, under Steam wish list, choose the account.
+Nenhum dos 	None of the 
+ jogos da sua lista está com desconto.	 games on your list is discounted.
+Um jogo da sua lista está com desconto: 	One game on your list is discounted: 
+ jogos da sua lista estão com desconto: 	 games on your list are discounted: 
+ A Steam não respondeu agora. Isto é da última vez.	 Steam did not answer now. This is from last time.
+Não achei essa conta.	I did not find that account.
+A Steam não mostrou nenhum jogo. A lista está vazia ou o perfil é privado. Em Privacidade, na Steam, os detalhes dos jogos precisam estar públicos.	Steam showed no games. The list is empty or the profile is private. In Steam's Privacy settings, the game details have to be public.
+Sai em 	Comes out on 
+Sem preço na loja	No price in the store
+Não achei esse jogo na Steam: 	I did not find that game on Steam: 
+, na Steam: 	, on Steam: 
+Lista de desejos da Steam	Steam wish list
+nada com desconto	nothing discounted
+ com desconto	 discounted
+Mostro o preço e o desconto de cada jogo dela. Vai para a Steam só o número da conta, sem senha, e funciona se os detalhes dos jogos do seu perfil forem públicos.	I show the price and the discount of each game on it. Only the account number goes to Steam, with no password, and it works if the game details of your profile are public.
+Perguntando à Steam.	Asking Steam.
+Ver a de 	See the one of 
+Parar de mostrar	Stop showing
+Abrir a página na loja	Open the page in the store
+Abrir na Epic	Open in Epic
+Não consegui apagar tudo: 	I could not delete everything: 
+Cancelado, e o que tinha vindo saiu do disco.	Cancelled, and what had arrived left the disk.
+Cancelado. Toque em Conferir arquivos em 	Cancelled. Press Check files on 
+, para a Steam deixar o jogo inteiro.	, so that Steam makes the game whole.
+O termostato está segurando o clock	The thermostat is holding the clock
+No teto de temperatura	At the temperature ceiling
+O computador baixou o clock garantido por calor	The computer lowered the guaranteed clock because of heat
+O computador baixou o clock garantido por energia	The computer lowered the guaranteed clock because of power
+Preso ao clock de outra peça	Tied to the clock of another part
+O clock garantido caiu, sem motivo conhecido	The guaranteed clock dropped, for no known reason
+Parece o limite de energia	This looks like the power limit
+Nada segura: há pouco trabalho	Nothing is holding it: there is little work
+Nada segura o processador	Nothing is holding the processor
+ Marca do Windows: 	 Windows flag: 
+O Box Box baixou o clock para até 	Box Box lowered the clock to at most 
+ MHz para ficar na temperatura que você escolheu.	 MHz to stay at the temperature you chose.
+ °C, perto do máximo de 	 °C, close to the maximum of 
+ °C. A partir daqui, só refrigeração dá mais clock.	 °C. From here on, only better cooling gives more clock.
+O Windows recebeu a ordem de garantir só 	Windows was told to guarantee only 
+ do normal, com calor como motivo.	 of the usual, with heat as the reason.
+ do normal, com energia como motivo.	 of the usual, with power as the reason.
+O Windows garante só 	Windows guarantees only 
+ do normal, porque o clock ou a voltagem está ligado a outra peça.	 of the usual, because the clock or the voltage is tied to another part.
+ do normal.	 of the usual.
+ Ele não disse o motivo.	 It did not say why.
+ Esse número não está na documentação, então não concluo nada.	 That number is not in the documentation, so I draw no conclusion.
+Cheio de trabalho e sem calor, mas os watts pararam em 	Full of work and cool, but the watts stopped at 
+. Costuma ser o limite de energia do fabricante. É uma dedução, não uma leitura.	. That is usually the maker's power limit. It is a deduction, not a reading.
+Ele descansa entre uma tarefa e outra, então o clock e os watts caem.	It rests between tasks, so the clock and the watts drop.
+Sem teto de temperatura e sem aviso de limite do Windows.	No temperature ceiling and no limit reported by Windows.
+O Windows não informou os contadores do processador.	Windows did not report the processor counters.
+nada segurou o processador	nothing held the processor
+calor em 	heat for 
+ do tempo e energia em 	 of the time and power for 
+energia em 	power for 
+O que segura o processador	What holds the processor back
+Clock garantido	Guaranteed clock
+Descanso leve	Light rest
+Descanso profundo	Deep rest
+Núcleos guardados	Parked cores
+O que o Windows garante hoje, comparado com o melhor que cada núcleo já garantiu neste computador.	What Windows guarantees now, compared with the best each core has guaranteed on this computer.
+Parte do tempo em que os núcleos tinham o que fazer.	Share of the time in which the cores had something to do.
+Estados C1 e C2: volta ao trabalho na hora.	States C1 and C2: back to work at once.
+Estado C3: gasta o mínimo. Mais disso, menos calor parado.	State C3: spends the least. More of it, less heat when idle.
+Núcleos que o Windows deixou de lado para poupar energia.	Cores Windows set aside to save energy.
+Na última partida medida, 	In the last measured match, 
+Agressivo	Aggressive
+Econômico	Efficient
+Econômico e agressivo	Efficient and aggressive
+Agressivo até o garantido	Aggressive up to the guaranteed clock
+Econômico até o garantido	Efficient up to the guaranteed clock
+Não informado	Not reported
+preferência 	preference 
+ (velocidade)	 (speed)
+ (economia)	 (saving)
+ (meio-termo)	 (in between)
+% dos núcleos sempre acordados	% of the cores always awake
+de 	from 
+% a 	% to 
+% de desempenho	% of performance
+O Windows não informou os valores deste plano.	Windows did not report the values of this plan.
+Como está	As it is
+Pronto para jogar	Ready to play
+Do meu jeito	My way
+Lendo o plano de energia do Windows.	Reading the Windows power plan.
+No Windows agora: 	In Windows now: 
+Preferência de energia	Energy preference
+0 pede clock na hora. 100 poupa energia.	0 asks for clock at once. 100 saves energy.
+O clock acima do básico, quando há calor e energia sobrando.	The clock above the base one, when there is heat and power to spare.
+Núcleos sempre acordados	Cores always awake
+100% não deixa o Windows guardar nenhum núcleo.	100% stops Windows from parking any core.
+Mínimo	Minimum
+Mais alto esquenta parado e raramente dá FPS.	Higher runs hotter when idle and rarely gives FPS.
+Abaixo de 100% o turbo costuma parar.	Below 100% turbo usually stops.
+Parado: ligue o Modo Jogo, acima, para isto valer.	On hold: turn on Game Mode, above, for this to apply.
+Isto deixa o processador mais fraco nos jogos. O FPS pode cair.	This makes the processor weaker in games. FPS may drop.
+Processador nos jogos	Processor in games
+Vale para	Applies to
+Entra quando o jogo abre e volta ao que era quando fecha, ou no próximo início se o computador cair.	Starts when the game opens and goes back when it closes, or at the next start if the computer goes down.
+Ainda sem comparação. Preciso de 3 partidas de 10 minutos com isto e 3 sem, no mesmo jogo.	No comparison yet. I need 3 matches of 10 minutes with this and 3 without, in the same game.
+: nenhuma diferença clara de FPS.	: no clear difference in FPS.
+% de FPS com isto.	% FPS with this.
+O Windows não aceitou os ajustes do processador. Ficou tudo como estava.	Windows did not accept the processor settings. Everything stayed as it was.
+A curva falhou no teste. A placa voltou ao original, e esta curva não será usada.	The curve failed the test. The card is back to stock, and this curve will not be used.
+Testando a sua curva	Testing your curve
+A curva não entrou em uso. Atualize a parte com permissão.	The curve did not take effect. Update the part with permission.
+A sua curva passou no teste.	Your curve passed the test.
+O computador desligou com a sua curva ligada. Ela não será mais usada.	The computer went down with your curve on. It will not be used again.
+O driver da placa falhou com a sua curva ligada. Ela não será mais usada.	The card's driver failed with your curve on. It will not be used again.
+Ler a curva	Read the curve
+Voltagem e clock, ponto a ponto	Voltage and clock, point by point
+Curva de voltagem e clock. Setas para os lados escolhem o ponto, para cima e para baixo mudam o clock.	Voltage and clock curve. Left and right arrows choose the point, up and down change the clock.
+Segurar o clock daqui em diante	Hold the clock from here on
+O undervolt clássico: acima desta voltagem o clock não sobe mais, então a placa não pede mais voltagem.	The classic undervolt: above this voltage the clock stops rising, so the card does not ask for more voltage.
+Testar a curva	Test the curve
+, original	, stock
+Ler de novo	Read again
+Lendo	Reading
+Quanto clock a placa faz em cada voltagem	How much clock the card reaches at each voltage
+A curva está como veio de fábrica	The curve is as it came from the factory
+Esta curva já falhou. Desenhe outra.	This curve has already failed. Draw another one.
+Curva testada, em uso nos jogos	Curve tested, in use in games
+Curva desenhada, ainda sem teste	Curve drawn, not tested yet
+Só leio quando você pede. Ler não muda nada.	I only read it when you ask. Reading changes nothing.
+Enquanto o modo estabilidade estiver ligado, a curva fica parada.	While stability mode is on, the curve is on hold.
+Para testar e usar, atualize a parte com permissão em Ao vivo.	To test and use it, update the part with permission in Live.
+O undervolt está desligado acima, então a curva também não entra.	Undervolt is off above, so the curve is not used either.
+Tracejado: a curva original. Arraste um ponto para desenhar a sua. Ela só vale depois de passar no teste.	Dashed: the stock curve. Drag a point to draw yours. It only counts after passing the test.
+Ela substitui o undervolt simples. Se a placa falhar com ela, deixo de usar e aviso.	It replaces the plain undervolt. If the card fails with it, I stop using it and tell you.
+Mais clock na mesma voltagem é o que faz falhar. Baixe os pontos alterados.	More clock at the same voltage is what makes it fail. Lower the changed points.
+Nos jogos ela só entra depois do teste, que leva uns 6 minutos e volta ao original se falhar.	In games it is only used after the test, which takes about 6 minutes and goes back to stock if it fails.
+Curva própria das ventoinhas	Own fan curve
+Só nos jogos. Fora deles, ou se algo falhar, a placa volta a cuidar sozinha.	Only in games. Outside them, or if anything fails, the card takes over again.
+Velocidade a partir dessa temperatura.	Speed from this temperature on.
+Ventoinhas da placa	Card fans
+A placa não aceitou a curva das ventoinhas (código 	The card did not accept the fan curve (code 
+). Ela voltou a cuidar sozinha.	). It is back in charge of them.
+O driver da NVIDIA não está neste computador.	The NVIDIA driver is not on this computer.
+Este driver não oferece a curva ponto a ponto.	This driver does not offer the curve point by point.
+A curva veio num formato que não reconheço, então prefiro não mexer.	The curve came in a format I do not recognize, so I would rather not touch it.
+A curva da placa mudou desde o desenho, talvez com o driver. Leia de novo.	The card's curve changed since it was drawn, perhaps with the driver. Read it again.
+O driver não guardou a curva pedida. Voltei ao original.	The driver did not keep the requested curve. I went back to stock.
+O driver pediu a parte com permissão.	The driver asked for the part with permission.
+O driver da NVIDIA recusou a curva (código 	The NVIDIA driver refused the curve (code 
+O driver desta placa não oferece estes ajustes.	This card's driver does not offer these settings.
+Falta aceitar o aviso da Intel, em Desempenho.	Intel's warning still has to be accepted, in Performance.
+A placa não guardou o valor pedido. Voltei ao original.	The card did not keep the requested value. I went back to stock.
+O driver recusou o ajuste da placa (código 	The driver refused the card setting (code 
+). Voltei ao original.	). I went back to stock.
+Clock máximo	Maximum clock
+Voltagem	Voltage
+Clock a mais ou a menos	Clock added or removed
+Limite de temperatura	Temperature limit
+Mais baixa esquenta menos, até o ponto em que a placa falha.	Lower runs cooler, up to the point where the card fails.
+Acima disso a placa baixa o clock sozinha.	Above this the card lowers its clock by itself.
+Mais clock sem voltagem para ele é o que faz a placa falhar.	More clock without the voltage for it is what makes the card fail.
+Aceito o aviso da Intel	I accept Intel's warning
+A Intel exige: mudar clock, energia e temperatura pode deixar o computador instável e afetar a garantia.	Intel requires it: changing clock, power and temperature can make the computer unstable and affect the warranty.
+Só nos jogos, pela biblioteca oficial do driver. Nesta marca não há teste automático: mude pouco de cada vez. Se o computador cair com isto ligado, volto ao original e não uso mais.	Only in games, through the driver's official library. There is no automatic test for this brand: change a little at a time. If the computer goes down with this on, I go back to stock and stop using it.
+Ajuste da placa	Card settings
+O computador desligou com o ajuste da placa ligado. Voltei tudo ao original.	The computer went down with the card settings on. I put everything back to stock.
+O driver da placa falhou com o seu ajuste ligado. Voltei tudo ao original.	The card's driver failed with your settings on. I put everything back to stock.
+peça sem nome	unnamed part
+O Windows não informou a versão da BIOS.	Windows did not report the BIOS version.
+ (há 	 (
+ meses)	 months ago)
+ anos)	 years ago)
+Abrir a página do fabricante	Open the maker's page
+Fabricante e BIOS	Maker and BIOS
+Lendo o modelo deste computador.	Reading the model of this computer.
+Fabricante não informado	Maker not reported
+Placa-mãe 	Motherboard 
+Não conheço a página oficial deste fabricante. Procure pelo modelo no site dele.	I do not know this maker's official page. Look for the model on its site.
+A página oficial deste modelo tem os drivers, a BIOS e o Control Center. Compare a versão antes de baixar.	The official page of this model has the drivers, the BIOS and Control Center. Compare the version before downloading.
+Na página oficial, procure por este modelo e compare a versão.	On the official page, look for this model and compare the version.
+BIOS só vale trocar se a nova corrige algo que você sente, sempre na tomada.	A BIOS is only worth changing if the new one fixes something you notice, always plugged in.
+Sem driver instalado: 	No driver installed: 
+O fabricante mandou firmware pelo Windows Update: 	The maker sent firmware through Windows Update: 
+PL1, PL2 e voltagem moram em registros que só um driver no núcleo do Windows alcança, e o Windows não oferece outro caminho. O WinRing0, que muitos programas usam, tem falha conhecida e é barrado pelo antivírus. Um driver assim também pode ser recusado por anti-cheat. Por isso o Box Box não instala nenhum.	PL1, PL2 and voltage live in registers only a driver in the Windows kernel can reach, and Windows offers no other way. WinRing0, which many programs use, has a known flaw and is blocked by antivirus. A driver like that may also be refused by anti-cheat. That is why Box Box installs none.
+A voltagem ainda pode estar travada pela BIOS, proteção criada depois da falha Plundervolt. O caminho seguro é a BIOS, quando ela oferece a opção.	Voltage may also be locked by the BIOS, a protection created after the Plundervolt flaw. The safe way is the BIOS, when it offers the option.
+Limite de energia e voltagem do processador	Processor power limit and voltage
+Turbo e preferência de energia	Turbo and energy preference
+Por jogo, em Desempenho, e volta ao original quando ele fecha.	Per game, in Performance, and back to the original when it closes.
+Curva de voltagem da placa	Card voltage curve
+Ponto a ponto, em Desempenho. Só vale depois de passar no teste.	Point by point, in Performance. It only counts after passing the test.
+ Em Desempenho mostro o que o driver deixar mudar. Ainda não testei nesta marca.	 In Performance I show what the driver allows to change. Not tested on this brand yet.
+Galeria	Gallery
+A placa de vídeo caiu nos últimos dias, então não gravo com ela. Dá para mudar isso em Jogos, Galeria.	The graphics card failed in the last few days, so I don't record with it. You can change this in Games, Gallery.
+O Windows não deixou gravar. 	Windows did not allow recording. 
+A repetição está desligada. Ligue em Jogos, Galeria, e ela passa a guardar os últimos instantes.	Instant replay is off. Turn it on in Games, Gallery, and it will keep the last moments.
+A repetição ainda não começou. Ela começa com o jogo na frente.	Instant replay has not started yet. It starts with the game in front.
+Ainda não há nada guardado.	There is nothing kept yet.
+Salvei os últimos 	I saved the last 
+Não havia nada para guardar.	There was nothing to keep.
+Não consegui escrever na pasta das gravações: 	I could not write to the recordings folder: 
+O Windows não deixou escrever na pasta das gravações.	Windows did not allow writing to the recordings folder.
+O Windows não conseguiu guardar a imagem.	Windows could not save the image.
+O jogo não está na frente, então não tirei a foto.	The game is not in front, so I did not take the photo.
+A tela não mandou nenhuma imagem.	The screen did not send any image.
+Box Box gravando	Box Box recording
+Recuperei a gravação que estava aberta quando o computador desligou: 	I recovered the recording that was open when the computer went off: 
+Não encontrei a placa que desenha a tela deste jogo.	I could not find the graphics card that draws this game's screen.
+Esta tela está girada, e ainda não sei gravar assim.	This screen is rotated, and I cannot record it that way yet.
+O Windows não deixa copiar esta tela por esta placa. Em notebooks com duas placas, escolha a placa econômica para o Box Box em Configurações do Windows, Tela, Elementos gráficos.	Windows does not allow copying this screen through this graphics card. On laptops with two, choose the power saving one for Box Box in Windows Settings, Display, Graphics.
+Já há programas demais copiando esta tela. Feche outro gravador e tente de novo.	Too many programs are already copying this screen. Close another recorder and try again.
+O Windows não deixou copiar a tela agora	Windows did not allow copying the screen now
+A placa de vídeo parou de responder e voltou, então a gravação terminou.	The graphics card stopped responding and came back, so the recording ended.
+A tela deixou de ser copiada por mais de 20 segundos, então a gravação terminou.	The screen could not be copied for more than 20 seconds, so the recording ended.
+Esta tela está em um formato de cor que ainda não sei gravar. Desligue o HDR para gravar.	This screen uses a color format I cannot record yet. Turn HDR off to record.
+Este Windows não separa o som do jogo, então o vídeo fica sem som. Dá para escolher Tudo que toca.	This Windows cannot separate the game's sound, so the video has no sound. You can choose Everything that plays.
+Não encontrei um microfone.	I could not find a microphone.
+O Windows não deixou ouvir.	Windows did not allow listening.
+O Windows não deixou usar o microfone. Veja em Configurações do Windows, Privacidade.	Windows did not allow the microphone. Check Windows Settings, Privacy.
+O aparelho de som mudou no meio da gravação, então o resto fica sem som.	The sound device changed during the recording, so the rest has no sound.
+Gravador	Recorder
+Usar o gravador do Box Box	Use the Box Box recorder
+Copia a tela pelo próprio Windows, sem entrar no jogo, e só com o jogo na frente. Uma luz no canto mostra quando está gravando, e ela não sai no vídeo. Desligado, os atalhos usam o gravador do Windows.	Copies the screen through Windows itself, without entering the game, and only with the game in front. A light in the corner shows when it is recording, and it does not appear in the video. When off, the shortcuts use the Windows recorder.
+Repetição instantânea	Instant replay
+Com o jogo aberto, guarda sempre os últimos instantes e joga fora o que passou. Só vira vídeo quando você pede.	With the game open, it always keeps the last moments and throws away what is older. It only becomes a video when you ask.
+Duração da repetição	Replay length
+Luz de gravação	Recording light
+Gravar mesmo com a placa caindo	Record even with the card failing
+Quando a placa NVIDIA caiu nos últimos 7 dias, eu não gravo com ela, para não piorar.	When the NVIDIA card failed in the last 7 days, I don't record with it, so as not to make it worse.
+Atalhos	Shortcuts
+A da tela	Same as the screen
+Quadros por segundo	Frames per second
+Leve	Light
+Boa	Good
+Alta	High
+Ocupa cerca de um terço a menos. O Windows pode pedir uma extensão paga para abrir, e nem todo site aceita.	Takes about a third less space. Windows may ask for a paid extension to open it, and not every site accepts it.
+O que gravar	What to record
+Só o jogo deixa de fora a conversa do Discord e a música.	Game only leaves out the Discord chat and your music.
+Só o jogo	Game only
+Tudo que toca	Everything that plays
+Gravar o microfone	Record the microphone
+Sua voz entra no vídeo, junto com o som.	Your voice goes into the video, together with the sound.
+Pasta das gravações	Recordings folder
+Onde ficam	Where they go
+Cada jogo ganha a sua. Vazio volta para a pasta Vídeos.	Each game gets its own. Empty goes back to the Videos folder.
+Espaço para as gravações	Space for recordings
+Ao chegar no limite, paro de gravar e aviso. Nunca apago um vídeo seu.	At the limit, I stop recording and tell you. I never delete a video of yours.
+A diferença é menor que a variação normal do jogo.	The difference is smaller than the game's normal variation.
+O gravador está desligado	The recorder is off
+Ligue abaixo, em Gravador. Nada é gravado antes disso.	Turn it on below, in Recorder. Nothing is recorded before that.
+Gravando há 	Recording for 
+Guardando os últimos 	Keeping the last 
+Usando o gravador do Windows	Using the Windows recorder
+Pronto para gravar	Ready to record
+Esperando um jogo	Waiting for a game
+Em pausa: o jogo não está na frente.	Paused: the game is not in front.
+Abra um jogo e use os atalhos.	Open a game and use the shortcuts.
+Gravar	Record
+Salvar o que passou	Save what just happened
+Foto	Photo
+Quem comprime	Encoder
+Processador, imagem reduzida	Processor, smaller picture
+Tempo por imagem	Time per frame
+Processador do Box Box	Box Box CPU use
+Imagens perdidas	Dropped frames
+Custo neste jogo: 	Cost in this game: 
+Volte para o jogo: só gravo com ele na frente.	Go back to the game: I only record with it in front.
+Nenhuma gravação ainda.	No recordings yet.
+arquivos	files
+Vídeos e fotos	Videos and photos
+O que você gravar ou fotografar em um jogo aparece aqui, separado por jogo.	What you record or photograph in a game appears here, separated by game.
+Foto de 	Photo of 
+Mostrar na pasta: 	Show in folder: 
+Mostrar na pasta	Show in folder
+Mandar para a Lixeira?	Send to the Recycle Bin?
+Ficar	Keep
+Mandei para a Lixeira: 	Sent to the Recycle Bin: 
+Não consegui apagar. O arquivo pode estar aberto em outro programa.	I could not delete it. The file may be open in another program.
+Usa o gravador do Windows, ou o do Box Box quando ele está ligado em Galeria.	Uses the Windows recorder, or the Box Box one when it is on in Gallery.
+Não consegui criar o vídeo: 	I could not create the video: 
+O vídeo não fechou	The video did not close
+A gravação parou: 	The recording stopped: 
+O que já estava gravado foi guardado.	What was already recorded was kept.
+O disco está quase cheio, então parei de gravar. Apague algum vídeo na Galeria ou troque a pasta.	The disk is almost full, so I stopped recording. Delete a video in the Gallery or change the folder.
+As gravações chegaram ao limite de 	The recordings reached the limit of 
+ GB que você escolheu, então parei. Nada foi apagado.	 GB you chose, so I stopped. Nothing was deleted.
+Ainda medindo: preciso de um minuto e meio de jogo com a gravação e outro sem.	Still measuring: I need a minute and a half of play with recording and the same without it.
+ FPS sem gravar, 	 FPS without recording, 
+ gravando. 	 while recording. 
+Custou cerca de 	It cost about 
+Não houve perda.	There was no loss.
+A tela tinha ficado com os ajustes de um jogo. Voltei ao que era antes.	The screen was left with a game's settings. I put it back the way it was.
+Com o HDR ligado o Windows não garante cor e brilho, então deixei como estava.	With HDR on, Windows does not guarantee color and brightness, so I left them as they were.
+Não consegui guardar como a tela estava, então não mudei nada.	I could not save how the screen was, so I changed nothing.
+Esta tela não tem HDR.	This screen has no HDR.
+O Windows não deixou mudar o HDR.	Windows did not allow changing HDR.
+A tela não aceitou 	The screen did not accept 
+O driver não aceitou mudar a escala da tela.	The driver did not accept changing the screen scaling.
+Tela e energia neste jogo	Screen and power in this game
+Cor e brilho	Color and brightness
+Gama	Gamma
+Clareia ou escurece os tons do meio. O preto continua preto.	Lightens or darkens the middle tones. Black stays black.
+Contraste	Contrast
+Luz da imagem	Picture light
+Mexe só na tela, com o jogo na frente, e volta sozinho ao sair, mesmo depois de uma queda de energia. Não há vibração de cor (Digital Vibrance): a NVIDIA não publica essa função, então ela só existe no painel dela.	Changes only the screen, with the game in front, and goes back by itself when you leave, even after a power cut. There is no Digital Vibrance: NVIDIA does not publish that function, so it only exists in its own panel.
+Liga ou desliga pelo Windows ao abrir. A tela pisca na troca.	Turned on or off through Windows when the game opens. The screen blinks during the change.
+O que acontece quando o jogo usa uma resolução menor que a da tela.	What happens when the game uses a resolution lower than the screen's.
+Manter a proporção	Keep the aspect ratio
+Encher a tela	Fill the screen
+No meio, sem escala	Centered, no scaling
+Em Original vale o limite geral, de Computador, Desempenho.	At Original, the general limit from Computer, Performance applies.
+Um terço da tela	A third of the screen
+Um quarto da tela	A quarter of the screen
+Escala com nitidez	Sharpened scaling
+Escolha no jogo uma resolução menor: o driver aumenta a imagem até a da tela.	Choose a lower resolution in the game: the driver enlarges the picture to the screen's.
+Qualidade do DLSS	DLSS quality
+Vale no lugar da opção do jogo, e com raios também.	Used instead of the game's option, and with rays too.
+Ultra desempenho	Ultra performance
+Quadros criados	Generated frames
+Quantos a placa cria em cada jogo com geração de quadros. A resposta não melhora.	How many the card creates in games with frame generation. Response does not improve.
+Limite sem você mexer	Limit while you are idle
+Baixa o FPS quando você para de jogar por um tempo.	Lowers the FPS when you stop playing for a while.
+Limite na bateria	Limit on battery
+Vale fora da tomada, com o Battery Boost do driver.	Applies when unplugged, with the driver's Battery Boost.
+Sombra de contato	Ambient occlusion
+Só em jogos antigos que a NVIDIA preparou. Pesa bastante.	Only in older games NVIDIA prepared. It is quite heavy.
+Baixa	Low
+Média	Medium
+Bordas lisas pela metade do custo, só com MSAA ligado no jogo.	Smooth edges at half the cost, only with MSAA on in the game.
+Textura sem cintilar	Textures without shimmer
+Impede o jogo de forçar textura mais afiada do que deve.	Stops the game from forcing textures sharper than they should be.
+Espaço dos shaders	Shader cache size
+Quanto do disco o driver usa para não montar tudo de novo.	How much disk the driver uses to avoid building everything again.
+Outro número	Another number
+De 20 a 1000. Enter confirma.	From 20 to 1000. Enter confirms.
+ Veja em Computador, Desempenho.	 See it in Computer, Performance.
+Não troque por causa das quedas	Don't switch because of the failures
+A placa já caiu com 	The card has already failed with 
+ versões do driver, então mais uma troca dificilmente resolve.	 versions of the driver, so one more change will hardly solve it.
+ Só há motivo se você tem o problema corrigido em 	 There is a reason only if you have the problem fixed in 
+Vale trocar	Worth switching
+Corrige um problema em 	It fixes a problem in 
+. Se você nunca viu o problema, não há pressa.	. If you never saw the problem, there is no hurry.
+A placa caiu nos últimos dias. As notas não falam do seu caso, então é um teste, não uma promessa.	The card failed in the last few days. The notes do not mention your case, so it is a test, not a promise.
+Vale trocar antes de jogar	Worth switching before you play
+A NVIDIA preparou esta versão para 	NVIDIA prepared this version for 
+Vale atualizar quando der	Worth updating when you can
+O seu está instalado há 	Yours has been installed for 
+ meses. Correções de segurança só chegam em driver novo.	 months. Security fixes only come in a new driver.
+Pode ficar com o seu	You can keep yours
+Não consegui ler as notas, e nada aqui pede a troca.	I could not read the notes, and nothing here calls for the change.
+Nada para os seus jogos. Há correção para notebooks: troque só se for o seu problema.	Nothing for your games. There is a fix for laptops: switch only if it is your problem.
+As notas não citam nenhum jogo seu.	The notes do not mention any game of yours.
+Fechar as notas	Close the notes
+Ver o que mudou em 	See what changed in 
+ versões	 versions
+Ver o que mudou	See what changed
+Notas da NVIDIA, como ela escreveu, em inglês.	NVIDIA's notes, as it wrote them.
+Preparado para: 	Prepared for: 
+, preso até o próximo toque	, held until the next press
+Escreve: 	Types: 
+Abre 	Opens 
+Macro: 	Macro: 
+Sobe a sensibilidade	Raises the sensitivity
+Desce a sensibilidade	Lowers the sensitivity
+Próxima sensibilidade	Next sensitivity
+Mira enquanto segura	Aim while held
+A macro 	The macro 
+ não existe mais.	 no longer exists.
+Escrever por um botão não funciona dentro do jogo.	Typing with a button does not work inside a game.
+Para usar macro em 	To use macros in 
+, aceite antes o termo em Sua mesa, Macros.	, accept the terms first in Your desk, Macros.
+O mouse está carregado. Pode tirar o cabo.	The mouse is charged. You can unplug it.
+ sensibilidades	 sensitivities
+1 botão	1 button
+ botões	 buttons
+1 programa	1 program
+ programas	 programs
+1 macro	1 macro
+ macros	 macros
+Não achei nenhuma escolha do mouse nesse arquivo.	I found no mouse choices in that file.
+Não consegui ler as escolhas do G HUB.	I could not read the choices of G HUB.
+o perfil de 	the profile of 
+um programa	a program
+, sem o caminho do programa	, without the path of the program
+o botão 	button 
+o trabalho dos botões	the work of the buttons
+O mouse não está respondendo. Mexa nele e tente de novo.	The mouse is not answering. Move it and try again.
+O mouse voltou a ter o que tinha antes.	The mouse has again what it had before.
+O mouse não aceitou tudo de volta. A cópia continua guardada. Tente de novo.	The mouse did not take everything back. The copy is still kept. Try again.
+Gravado no mouse e conferido.	Saved in the mouse and checked.
+ Só com o Box Box aberto: 	 Only with Box Box open: 
+O Windows não deixou guardar. Tente de novo.	Windows did not allow saving. Try again.
+Botão de gestos	Gesture button
+Botão da roda	Wheel button
+Botão de sensibilidade	Sensitivity button
+escolhido	chosen
+Programas	Programs
+ · em uso	 · in use
+Em todos os programas	In every program
++ Perfil	+ Profile
+Perfil para qual programa?	Profile for which program?
+Começa igual ao de todos os programas e entra sozinho quando ele estiver na frente.	Starts equal to the one for every program and comes in by itself when that program is in front.
+Vale só com 	Only counts with 
+ na frente. Ao sair dele, volta o de todos os programas.	 in front. When you leave it, the one for every program comes back.
+Vale enquanto o Box Box estiver aberto; ao fechar, o mouse volta ao que era.	Counts while Box Box is open; when it closes, the mouse goes back to what it was.
+Adicionar	Add
+ valores.	 values.
+Já são cinco. Tire uma para pôr outra. 	There are already five. Remove one to add another. 
+Até cinco. 	Up to five. 
+Começar por esta	Start with this one
+Para trocar com a mão no mouse, dê a um botão o trabalho Próxima sensibilidade.	To change it with your hand on the mouse, give a button the work Next sensitivity.
+Mira	Aim
+Outra sensibilidade só enquanto um botão estiver preso. Vazio desliga.	Another sensitivity only while a button is held. Empty turns it off.
+Enquanto segura: 	While holding: 
+Falta dar a um botão o trabalho Mira enquanto segura.	A button still needs the work Aim while held.
+Sensibilidade, taxa, botões e luz deste perfil voltam ao que o mouse tinha.	Sensitivity, rate, buttons and light of this profile go back to what the mouse had.
+Movimento	Movement
+A do mouse	The mouse's own
+Cor parada	Steady color
+Respirando	Breathing
+Passando pelas cores	Going through the colors
+Apagada	Off
+Luz do mouse	Mouse light
+Fica acesa pelo próprio mouse, sem gravar na memória dele.	Kept lit by the mouse itself, without saving in its memory.
+Cor	Color
+Tempo de uma volta	Time of one turn
+Poupa a bateria. O tempo do mouse até dormir é dele, e só muda gravando na memória.	Saves battery. The time until the mouse sleeps is its own, and only changes by saving in its memory.
+O mouse decide	The mouse decides
+Em 1 minuto	After 1 minute
+Em 5 minutos	After 5 minutes
+Em 10 minutos	After 10 minutes
+Em 30 minutos	After 30 minutes
+Agora o mouse segue a cor do teclado. Desligue Mouse e teclado na mesma cor, em Teclado, para usar esta luz.	Right now the mouse follows the color of the keyboard. Turn off Mouse and keyboard in the same color, in Keyboard, to use this light.
+Uma vez no nível escolhido e outra em 5%. No jogo, aparece junto dos outros avisos.	Once at the chosen level and again at 5%. In a game, it appears with the other warnings.
+Avisar quando carregar	Tell me when it is charged
+Nível do aviso	Warning level
+Aperte um botão do mouse e a linha dele acende. O que não é clique é feito pelo Box Box, enquanto ele estiver aberto.	Press a button of the mouse and its row lights up. What is not a click is done by Box Box, while it is open.
+Botões	Buttons
+Trocar	Change
+Clique	Click
+Tecla ou atalho	Key or shortcut
+Escrever um texto	Type a text
+Abrir um programa	Open a program
+Subir a sensibilidade	Raise the sensitivity
+Descer a sensibilidade	Lower the sensitivity
+Trabalho do botão	Work of the button
+Não funciona em jogo com anti-cheat. Nos outros, só depois do termo, em Macros.	Does not work in games with anti-cheat. In the others, only after the terms, in Macros.
+Volume +	Volume +
+Volume −	Volume −
+Tocar e pausar	Play and pause
+Próxima faixa	Next track
+Faixa anterior	Previous track
+Nenhuma macro ainda. Grave uma em Macros, logo abaixo, e volte aqui.	No macros yet. Record one in Macros, just below, and come back here.
+Uma vez	Once
+Enquanto segura	While held
+Liga e desliga	On and off
+Texto	Text
+Escrito onde estiver o cursor, sem senhas: fica guardado como texto neste computador. Dentro de jogo não funciona.	Typed wherever the cursor is, no passwords: it is kept as plain text on this computer. Does not work inside a game.
+Nenhum escolhido.	None chosen.
+Escolha também a sensibilidade da mira, em Movimento.	Also choose the aim sensitivity, in Movement.
+Ponha pelo menos duas sensibilidades, em Movimento.	Add at least two sensitivities, in Movement.
+Escolha a tecla antes de guardar.	Choose the key before saving.
+Escreva o texto antes de guardar.	Write the text before saving.
+Grave uma macro antes.	Record a macro first.
+Escolha o programa antes de guardar.	Choose the program before saving.
+Fica preso até o próximo toque	Stays held until the next press
+Escolher a tecla	Choose the key
+Aperte a tecla	Press the key
+clique esquerdo	left click
+clique direito	right click
+clique do meio	middle click
+voltar	back
+avançar	forward
+Aperta 	Press 
+Solta 	Release 
+Roda para cima	Wheel up
+Roda para baixo	Wheel down
+Nada foi gravado. Clique em Gravar e aperte as teclas.	Nothing was recorded. Click Record and press the keys.
+Gravando. Aperte as teclas e os botões, com o tempo que quiser.	Recording. Press the keys and the buttons, with the timing you want.
+Só enquanto esta janela estiver na frente. Não digite senhas.	Only while this window is in front. Do not type passwords.
+Nenhuma macro ainda	No macros yet
+Grave uma sequência de teclas e cliques e ponha num botão do mouse. Os tempos ficam como você fez, e dá para mudar cada um.	Record a sequence of keys and clicks and put it on a button of the mouse. The timing stays as you did it, and each wait can be changed.
+Apagar a macro 	Delete the macro 
+ passos, 	 steps, 
+Gravar uma macro	Record a macro
+Liberar um jogo	Allow a game
+Macros dentro de jogos	Macros inside games
+Nenhum jogo liberado. Com anti-cheat, nunca.	No game allowed. With anti-cheat, never.
+Só offline em 	Only offline in 
+. Com anti-cheat, nunca.	. With anti-cheat, never.
+Nenhum jogo conhecido ainda. Abra o jogo uma vez com o Box Box ligado.	No known game yet. Open the game once with Box Box running.
+Escolha o jogo.	Choose the game.
+Nome da macro	Name of the macro
+Mesma espera em todos	Same wait for all
+Em milésimos de segundo. Vazio deixa como você gravou.	In thousandths of a second. Empty leaves it as you recorded.
+Tirar: 	Remove: 
+Espera antes de: 	Wait before: 
+Mais 	Another 
+ passos, guardados do jeito que você gravou.	 steps, kept the way you recorded them.
+Dê um nome para a macro.	Give the macro a name.
+Já existe uma macro com esse nome.	There is already a macro with that name.
+Passou do limite de um minuto ou 600 passos. Tire alguns passos ou diminua as esperas.	Over the limit of one minute or 600 steps. Remove some steps or shorten the waits.
+Descartar	Discard
+Gravar no mouse	Save in the mouse
+As escolhas de todos os programas passam a valer em qualquer computador, mesmo sem o Box Box. Antes, guardo uma cópia do que o mouse tem.	The choices for every program start to count on any computer, even without Box Box. Before that, I keep a copy of what the mouse has.
+Levar as macros	Take the macros along
+Gravada no mouse, a macro roda em qualquer jogo e o Box Box não consegue impedir. Em partida online isso é trapaça e pode banir a sua conta. Ligar é concordar em usar só offline.	Saved in the mouse, the macro runs in any game and Box Box cannot prevent it. In an online match that is cheating and can get your account banned. Turning this on means agreeing to use it offline only.
+Não desligue o mouse	Do not turn the mouse off
+Leva alguns segundos. Texto, abrir programa e os perfis de cada programa continuam só com o Box Box aberto.	Takes a few seconds. Text, opening programs and the profiles of each program still need Box Box open.
+Deixar	Leave it
+Devolver o que o mouse tinha	Give back what the mouse had
+Volta cada parte da memória ao que era antes da primeira gravação.	Puts each part of the memory back to what it was before the first save.
+Devolver	Give back
+Falando com o mouse…	Talking to the mouse…
+Trazer do G HUB	Bring from G HUB
+Sensibilidades, botões, macros e luz que você já tinha. O arquivo dele só é lido.	Sensitivities, buttons, macros and light you already had. Its file is only read.
+Usar estas escolhas	Use these choices
+Controle remoto	Remote control
+Teclado numérico	Number pad
+Apresentador	Presenter
+Receptor	Receiver
+Fone com microfone	Headset
+Aparelho	Device
+Outros aparelhos Logitech	Other Logitech devices
+. Acompanha a cor do teclado	. Follows the color of the keyboard
+, carregando	, charging
+Ligue o receptor ou o cabo na USB. Por Bluetooth, só aparecem os que falam a língua da marca por ele.	Plug the receiver or the cable into USB. Over Bluetooth, only the ones that speak the maker's language there show up.
+Valem na hora, como girar o botão do aparelho. Os efeitos de voz ficam de fora: para outro programa ouvir a voz mudada, o Windows precisa de um microfone virtual, que é um driver, e o Box Box não instala nenhum.	They count right away, like turning the knob of the device. Voice effects stay out: for another program to hear the changed voice, Windows needs a virtual microphone, which is a driver, and Box Box does not install any.
+Cor das luzes	Color of the lights
+Em teste, com um só projeto aberto como fonte. Só muda se você escolher, e volta ao que era ao tirar o cabo da USB. O vermelho do mudo pode mudar também.	Being tested, with a single open project as the source. It only changes if you choose, and goes back when you pull the USB cable. The red of the mute may change too.
+Teclado de exemplo sem fio	Example wireless keyboard
+Pulo com giro	Jump with a turn
+a sensibilidade de mira	the aim sensitivity
+o tempo até apagar	the time until it goes dark
+a luz	the light
+O mouse parou de responder. Mexa nele e tente de novo.	The mouse stopped answering. Move it and try again.
+O Windows não me deixou guardar a cópia do que estava no mouse, então nada foi gravado.	Windows did not let me keep the copy of what was in the mouse, so nothing was saved.
+Não reconheci a memória deste mouse, então nada foi gravado.	I did not recognize the memory of this mouse, so nothing was saved.
+O mouse não guardou a macro. Devolvi o que ele tinha.	The mouse did not keep the macro. I gave back what it had.
+O mouse não guardou as escolhas. Devolvi o que ele tinha.	The mouse did not keep the choices. I gave back what it had.
+Recortando o desenho…	Cutting out the drawing…
+Esse desenho ocupa a folha inteira, então não sobrou fundo branco para tirar.	That drawing fills the whole sheet, so there is no white background left to remove.
+Desenho	Drawing
+ sem fundo	 without background
+Pronto, tirei o fundo branco do último desenho. A imagem está em Imagens, Box Box. No Paint ele continua como estava.	Done, I removed the white background from the last drawing. The picture is in Pictures, Box Box. In Paint it stays as it was.
+Não consegui guardar a imagem.	I could not save the picture.
+O desenho guardado não abriu.	The saved drawing did not open.

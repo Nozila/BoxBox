@@ -39,7 +39,7 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 ![Benchmark: 185 FPS on average and the time of each frame](docs/telas/en/benchmark.png)
 
 - **Says what holds back the game**, with the numbers it measured. If there isn't enough data, it says what is missing.
-- **Records a video of the game** with the recorder that comes with Windows: say "record the game" and "stop recording the game".
+- **Records a video of the game** with the recorder that comes with Windows, or with its own: instant replay, game sound only and a disk limit, without entering the game. Its own recorder is new and still needs testing in real games. Say "record the game" and "stop recording the game".
 - **Benchmark, overlay, library, free games to claim** and graphics settings with a copy made before each change. The overlay preview replays your last measured match, second by second.
 - **Gives hardware advice and never applies it alone.** Undervolt, overclock, memory or just cleaning: each piece of advice brings what was measured, the gain, the risk and how to undo it.
 

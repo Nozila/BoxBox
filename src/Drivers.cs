@@ -50,11 +50,13 @@ namespace BoxBox
             object session = null; try
             {
                 Type t = Type.GetTypeFromProgID("Microsoft.Update.Session"); if (t == null) return Lang.T("O Windows Update não está disponível neste computador."); session = Activator.CreateInstance(t); object found = Call(Call(session, "CreateUpdateSearcher"), "Search", "IsInstalled=0 and Type='Driver'"), list = Get(found, "Updates"); int n = Convert.ToInt32(Get(list, "Count")); List<string[]> offers = new List<string[]>();
-                for (int i = 0; i < n; i++) { object u = list.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, list, new object[] { i }); offers.Add(new string[] { Get(u, "Title") as string, Get(u, "DriverModel") as string, Convert.ToDateTime(Get(u, "DriverVerDate")).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) }); } Match_(mine, offers); return null;
+                for (int i = 0; i < n; i++) { object u = list.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, list, new object[] { i }); offers.Add(new string[] { Get(u, "Title") as string, Get(u, "DriverModel") as string, Convert.ToDateTime(Get(u, "DriverVerDate")).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Get(u, "DriverClass") as string }); } Match_(mine, offers); Firmware = Firm(offers); return null;
             }
             catch (TargetInvocationException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (COMException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (MissingMemberException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (InvalidCastException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou consultar as atualizações."); }
             finally { if (session != null && Marshal.IsComObject(session)) Marshal.ReleaseComObject(session); }
         }
+        /// Firmware of the computer, the BIOS included, that the maker sends through Windows itself.
+        internal static List<string> Firmware = new List<string>(); internal static List<string> Firm(List<string[]> offers) { List<string> l = new List<string>(); foreach (string[] o in offers) if (o.Length > 3 && "Firmware".Equals(o[3], StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(o[0])) l.Add(Clean(o[0])); return l; }
         /// offers: title, model and date, as Windows Update writes them. The version is only in the title.
         internal static void Match_(List<Drive_> mine, List<string[]> offers)
         {
