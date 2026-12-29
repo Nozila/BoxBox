@@ -12,12 +12,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 mod act;
-#[allow(dead_code)]
 mod dbus;
 mod mouse;
-#[allow(dead_code)]
 mod portal;
 pub mod programs;
+mod wayland;
 mod wire;
 mod x11;
 
@@ -396,7 +395,12 @@ fn places(bus: &Ask, seen: &[Seen]) -> Vec<Area> {
 }
 
 fn place(bus: &Ask, id: &Id) -> Option<Area> {
-    let r = id.call(bus, "Component.GetExtents", &["u", "0"]).ok()?;
+    place_by(bus, id, "0")
+}
+
+/// The same, counted from the corner of the screen ("0") or of the window ("1"): `AtspiCoordType`.
+fn place_by(bus: &Ask, id: &Id, from: &str) -> Option<Area> {
+    let r = id.call(bus, "Component.GetExtents", &["u", from]).ok()?;
     let n: Vec<i32> = first(&r)?.list().iter().filter_map(Json::number).map(|n| n as i32).collect();
     // What is not drawn says that it has no size, or a place that does not exist.
     let &[x, y, w, h] = n.as_slice() else { return None };
@@ -417,17 +421,21 @@ pub struct Linux {
     pinned: bool,
     /// The keys that are down.
     held: Vec<u32>,
-    /// This desktop lets one program press keys in another.
+    /// This desktop lets one program press keys in another by itself. Without it, the portals ask the person.
     keys: bool,
     /// The line to the X server, or why there is none. It is opened the first time it is needed.
     x: Option<Result<x11::X, String>>,
+    /// The line to the portals, the same way.
+    portal: Option<Result<portal::Portal, String>>,
+    /// The system asked the person something since the last look, so the screen may be another one.
+    asked: bool,
 }
 
 impl Linux {
     pub fn new(stop: &Stop) -> Linux {
         let says = |name: &str| std::env::var(name).unwrap_or_default();
         let keys = !says("DISPLAY").is_empty() && says("WAYLAND_DISPLAY").is_empty() && says("XDG_SESSION_TYPE") != "wayland";
-        Linux { bus: None, stop: stop.clone(), seen: Vec::new(), focus: None, bars: Vec::new(), target: None, pinned: false, held: Vec::new(), keys, x: None }
+        Linux { bus: None, stop: stop.clone(), seen: Vec::new(), focus: None, bars: Vec::new(), target: None, pinned: false, held: Vec::new(), keys, x: None, portal: None, asked: false }
     }
 
     fn bus(&mut self) -> Result<Arc<Ask<'static>>, String> {
@@ -453,7 +461,7 @@ impl Linux {
 
 impl Hands for Linux {
     fn look(&mut self, request: &str) -> Result<Sight, String> {
-        (self.seen, self.focus, self.bars) = (Vec::new(), None, Vec::new());
+        (self.seen, self.focus, self.bars, self.asked) = (Vec::new(), None, Vec::new(), false);
         let bus = self.bus()?;
         let bus = &*bus;
         let all = programs(bus, request);
@@ -516,11 +524,11 @@ impl Hands for Linux {
     }
 
     fn clips(&mut self) -> Option<u64> {
-        self.x().ok()?.clips().ok()
+        if self.keys { self.x().ok()?.clips().ok() } else { self.clips_there() }
     }
 
     fn clip(&mut self) -> Option<String> {
-        self.x().ok()?.clip().ok()?
+        if self.keys { self.x().ok()?.clip().ok()? } else { self.portal().ok()?.clip() }
     }
 
     fn tap(&mut self, keys: &[&str]) -> Result<(), Lost> {

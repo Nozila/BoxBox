@@ -11,7 +11,6 @@ use boxbox_agente::json::Json;
 use std::thread::sleep;
 use std::time::Duration;
 
-const NO_SCREEN: &str = "neste ambiente gráfico (Wayland) um programa não pode mover o mouse nem ver a imagem de outra janela";
 const UNSURE: &str = "não consegui confirmar na tela qual é a janela certa, então não fiz nada";
 
 /// The mouse with the button down, over one window.
@@ -53,9 +52,6 @@ impl Mouse for Hand<'_> {
 impl Linux {
     /// The line to the screen. When it falls it is not opened again: the count of what was copied would begin again too.
     pub(super) fn x(&mut self) -> Result<&mut X, Lost> {
-        if !self.keys {
-            return Err(cannot(NO_SCREEN));
-        }
         self.x.get_or_insert_with(X::connect).as_mut().map_err(|why| cannot(why.clone()))
     }
 
@@ -98,6 +94,9 @@ impl Linux {
         }
         if a.window != b.window {
             return Err(cannot("só sei arrastar dentro da mesma janela. Não fiz nada"));
+        }
+        if !self.keys {
+            return self.carry_there(&a, &b);
         }
         self.x()?;
         let bus = self.bus().map_err(Lost::Broken)?;
@@ -152,6 +151,9 @@ impl Linux {
 
     /// The picture of the window it works in. What is private was already refused by who asks, and is asked again here.
     pub(super) fn portrait(&mut self, request: &str) -> Result<Picture, Lost> {
+        if !self.keys {
+            return self.portrait_there(request);
+        }
         self.x()?;
         let window = self.target.clone().ok_or(Lost::Changed)?;
         let bus = self.bus().map_err(Lost::Broken)?;

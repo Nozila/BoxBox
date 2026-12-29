@@ -129,10 +129,6 @@ impl V {
         if let V::Word(n) = self { Some(*n) } else { None }
     }
 
-    pub(crate) fn int(&self) -> Option<i64> {
-        if let V::Int(n) = self { Some(*n) } else { None }
-    }
-
     pub(crate) fn flag(&self) -> Option<bool> {
         if let V::Flag(b) = self { Some(*b) } else { None }
     }
@@ -706,8 +702,7 @@ mod tests {
             assert_eq!((code.word(), results.get("devices").and_then(V::word)), (Some(0), Some(3)));
             let stream = &results.get("streams").expect("streams").list()[0];
             assert_eq!(stream.list()[0].word(), Some(58));
-            let size: Vec<_> = stream.list()[1].get("size").expect("a size").list().iter().map(V::int).collect();
-            assert_eq!(size, [Some(600), Some(-440)]);
+            assert_eq!(stream.list()[1].get("size").expect("a size").list(), [V::Int(600), V::Int(-440)]);
             assert_eq!((results.get("ligado").and_then(V::flag), results.get("nada").is_none()), (Some(true), true));
         }
     }

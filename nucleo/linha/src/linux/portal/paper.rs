@@ -45,7 +45,7 @@ pub(crate) struct Paper {
     /// What is copied and not told yet: its forms, and whether it was Box Box itself.
     pub news: Vec<(Vec<&'static str>, bool)>,
     pub text: Vec<u8>,
-    session: String,
+    pub session: String,
 }
 
 impl Default for Paper {
@@ -277,6 +277,9 @@ impl Server {
     fn gives(&self, picture: bool) -> Vec<V> {
         let paper = see(&self.paper);
         if picture {
+            if !matches!(paper.says, Says::Yes | Says::Late(_)) {
+                return Vec::new();
+            }
             std::fs::write(&paper.picture.0, &paper.picture.1).expect("the picture");
             return vec![V::option("uri", "s", V::Text(format!("file://{}", paper.picture.0.display())))];
         }

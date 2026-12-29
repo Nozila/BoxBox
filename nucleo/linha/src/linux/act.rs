@@ -1,5 +1,6 @@
 //! Touching the things of a window of Linux through their own accessibility actions. Before each one the thing is asked again
 //! who it is: what changed since it was looked at is not touched.
+use super::wayland::BEHIND;
 use super::{first, on, programs, Id, Linux, Seen, ACTIVE, ENABLED, PASSWORD, SENSITIVE, SHOWING};
 use crate::screen::{cannot, deaf, private, Trouble, SECRET};
 use boxbox_agente::apps;
@@ -16,7 +17,6 @@ const KEYBOARD: [&str; 4] =
 const DOWN: &str = "0";
 const UP: &str = "1";
 const SYMBOL: &str = "3";
-const NO_KEYS: &str = "neste ambiente gráfico (Wayland) um programa não pode apertar teclas em outro. Use os botões e menus da janela";
 /// The longest text that goes in one call.
 const LONGEST: usize = 100_000;
 
@@ -87,6 +87,7 @@ impl Linux {
 
     /// The same thing, with the same name, that can be used, in the same window.
     pub(super) fn still(&mut self, s: &Seen) -> Result<(), Lost> {
+        self.after_asking(false)?;
         let bus = self.bus().map_err(Lost::Broken)?;
         let window = s.window.name(&*bus).as_deref() == Some(&s.title);
         let shows = window && s.window.states(&*bus).is_some_and(|w| on(w, SHOWING));
@@ -178,16 +179,20 @@ impl Linux {
         if secret && !matches!(keys, ["esc" | "tab"]) {
             return Err(cannot(SECRET));
         }
-        if !self.keys {
-            return Err(cannot(NO_KEYS));
-        }
+        self.after_asking(false)?;
         let title = self.seen.first().map(|s| s.title.clone());
         let bus = self.bus().map_err(Lost::Broken)?;
         if title.is_some() && window.name(&*bus) != title {
             return Err(Lost::Changed);
         }
-        if !self.raise(&window)? {
-            return Err(cannot("não consegui trazer a janela para a frente, e a tecla iria para outra. Não apertei nada"));
+        if !self.keys {
+            self.let_in(&window, "")?;
+            let asked = self.portal()?.keys().map_err(cannot)?;
+            self.after_asking(asked)?;
+        }
+        if !self.in_front(&window)? {
+            let why = if self.keys { "não consegui trazer a janela para a frente, e a tecla iria para outra. Não apertei nada" } else { BEHIND };
+            return Err(cannot(why));
         }
         Ok(())
     }
@@ -211,6 +216,22 @@ impl Linux {
     }
 
     fn key(&mut self, code: u32, how: &str) -> Result<(), Lost> {
+        if !self.keys {
+            let portal = self.portal()?;
+            return match how {
+                SYMBOL => {
+                    let r = portal.symbol(code, true);
+                    // It goes up also when nobody knows whether it went down.
+                    if portal.symbol(code, false).is_err() && portal.symbol(code, false).is_err() {
+                        portal.leave_keys();
+                    }
+                    r
+                }
+                // X counts the places of the keys from 8 on, and the kernel from 0.
+                _ => portal.place(code - 8, how == DOWN),
+            }
+            .map_err(cannot);
+        }
         let bus = self.bus().map_err(Lost::Broken)?;
         let code = code.to_string();
         let words: Vec<&str> = KEYBOARD.iter().copied().chain(["GenerateKeyboardEvent", "isu", &code, "", how]).collect();
@@ -260,8 +281,11 @@ impl Linux {
     /// Lets go of everything, the last one first. There is nobody to tell if it fails, so each one is tried twice.
     pub(super) fn up(&mut self) {
         while let Some(code) = self.held.pop() {
-            if self.key(code, UP).is_err() {
-                let _ = self.key(code, UP);
+            if self.key(code, UP).is_err() && self.key(code, UP).is_err() && !self.keys {
+                // The system lets go of everything when the permission is given back.
+                if let Ok(portal) = self.portal() {
+                    portal.leave_keys();
+                }
             }
         }
     }
@@ -283,9 +307,6 @@ impl Linux {
         let Some((_, bar, now, low, high)) = best else {
             // The key does the same where there is no bar to move.
             let page = if down { "pagedown" } else { "pageup" };
-            if !self.keys {
-                return Err(cannot("esta janela não tem barra de rolagem que eu alcance, e neste ambiente gráfico eu não aperto teclas"));
-            }
             return (0..times.div_ceil(3)).try_for_each(|_| self.shortcut(&[page]));
         };
         // Three lines each time, as the wheel does, or a piece of the way when it is not counted in points.
