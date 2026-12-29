@@ -15,7 +15,7 @@ namespace BoxBox
         {
             internal static Func<bool, List<Loads.Load>> Games = delegate(bool weigh) { double r; List<Loads.Load> l = Loads.All(out r, weigh); Speed = r; return l; }; internal static double Speed = -1; internal static Func<bool> Open = delegate { return Loads.Open; }, Direct = delegate { return Depot.Here && Depot.Read().Proven != null; };
             internal static Func<string, bool> Go = delegate(string door) { try { System.Diagnostics.Process.Start(door); return true; } catch (System.ComponentModel.Win32Exception) { return false; } catch (IOException) { return false; } }; internal static Func<Loads.Load, string> Leave = Rivals.Leave; internal static Action<List<Loads.Load>> Bring = Line;
-            internal static Loads.Load Asked; internal static DateTime Until;
+            internal static Func<Loads.Load, string> Guard = delegate(Loads.Load x) { return Saves.Ask(Drawer.Folder, x, DateTime.Now); }; internal static Loads.Load Asked; internal static DateTime Until;
             /// One after the other, because SteamCMD does one thing at a time.
             static void Line(List<Loads.Load> l) { ThreadPool.QueueUserWorkItem(delegate { foreach (Loads.Load x in l) { if (x.Folder == null || Depot.Read().State != "") return; if (Depot.Bring(x.App, x.Name, Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(x.Folder))), Path.GetFileName(x.Folder), false, x.State == "broken") != null) return; } }); }
         }
@@ -41,6 +41,7 @@ namespace BoxBox
         }
         static string Off(Loads.Load x)
         {
+            string bad = Shelf_.Guard(x); if (bad != null) return bad;
             if (x.Source != "Steam" && x.Source != "Epic") return Shelf_.Leave(x) ?? Lang.T("Abri o desinstalador de ") + x.Name + Lang.T(". Termine na janela dele."); string door = Loads.Door(x, "leave"); if (door == null || !Shelf_.Go(door)) return Lang.T("O Windows não conseguiu abrir a loja: ") + x.Source + "."; return x.Source == "Steam" ? Lang.T("Pedi à Steam para desinstalar ") + x.Name + Lang.T(". Ela pode pedir mais um sim na janela dela.") : Lang.T("Abri a biblioteca da Epic. Desinstale ") + x.Name + Lang.T(" por lá: ela não aceita esse pedido de fora.");
         }
         static readonly Regex Yes_ = new Regex("^ (?:sim|pode|pode sim|sim pode|isso|isso mesmo|confirmo|pode desinstalar|desinstala|quero|ok) $"), No_ = new Regex("^ (?:nao|nao pode|nao quero|cancela|deixa|deixa quieto|melhor nao) $");
@@ -49,9 +50,9 @@ namespace BoxBox
         /// The sentence about a store. null when it is about something else.
         internal static Reply Stores(string text, string all, Diary d, Around a)
         {
-            Loads.Load asked = Shelf_.Asked; if (asked != null && (Yes_.IsMatch(all) || No_.IsMatch(all)))
+            Reply pals = Friends(text, all, a) ?? Saved(text, all, a); if (pals != null) return pals; Loads.Load asked = Shelf_.Asked; if (asked != null && (Yes_.IsMatch(all) || No_.IsMatch(all)))
             {
-                Line last = d.Talk.FindLast(delegate(Line x) { return !x.Mine; }); if (a.Now <= Shelf_.Until && !a.Alone && last != null && last.Text != null && last.Text.Contains(asked.Name)) { Shelf_.Asked = null; return new Reply(Yes_.IsMatch(all) ? Off(asked) : Lang.T("Certo, ") + asked.Name + Lang.T(" fica.")); } Shelf_.Asked = null;
+                Line last = d.Talk.FindLast(delegate(Line x) { return !x.Mine; }); if (a.Now <= Shelf_.Until && !a.Alone && last != null && last.Text != null && last.Text.Contains(asked.Name)) { Shelf_.Asked = null; return Yes_.IsMatch(all) ? Slow(Lang.T("Guardando os salvos…"), delegate { return Off(asked); }) : new Reply(Lang.T("Certo, ") + asked.Name + Lang.T(" fica.")); } Shelf_.Asked = null;
             }
             string s = After(text, Please + "(?:desinstala|desinstale|desinstalar)") ?? After(text, Please + "(?:remove|remova|remover|apaga|apague|apagar|exclui|exclua|excluir|tira|tire) (?:o |meu )?jogo"); if (!string.IsNullOrEmpty(s))
             {

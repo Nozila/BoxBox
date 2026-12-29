@@ -74,7 +74,7 @@ namespace BoxBox
         /// null when it is not a game, as far as anyone knows.
         public static Found Identify(string path, IList<string> added, IList<string> refused)
         {
-            if (string.IsNullOrEmpty(path)) return null; string exe = Path.GetFileName(path); if (Has(refused, exe)) return null; Found f; lock (cache) if (cache.TryGetValue(path, out f)) return f;
+            if (string.IsNullOrEmpty(path)) return null; path = Haul.Home(path); string exe = Path.GetFileName(path); if (Has(refused, exe)) return null; Found f; lock (cache) if (cache.TryGetValue(path, out f)) return f;
             string name; if (Known.TryGetValue(exe, out name)) f = new Found(name, "Vodka");
             else if (Helper(exe) || Tool(path)) return null;
             else
