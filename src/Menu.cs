@@ -91,7 +91,7 @@ namespace BoxBox
                     if (fps) using (Font huge = new Font(Strip.Strong, 25f * k, GraphicsUnit.Pixel)) { g.DrawString(s.Fps.ToString("0"), huge, ink, new RectangleF(250 * k, 14 * k, 94 * k, 30 * k), far); g.DrawString("FPS", small, pale, new RectangleF(250 * k, 41 * k, 94 * k, 14 * k), far); }
                     int side = 0; foreach (object[] m in new object[][] { new object[] { "CPU", (double)s.CpuTemp, skin.Cpu, s.CpuHot }, new object[] { Lang.T("Placa"), (double)s.GpuTemp, skin.Gpu, s.Near || s.GpuHot } })
                     {
-                        float x = (Pad + side++ * 170) * k, w = 158 * k; double t = (double)m[1]; Color own = Of((bool)m[3] ? skin.Hot : (uint)m[2]); g.DrawString((string)m[0], small, pale, new RectangleF(x, 72 * k, 80 * k, 18 * k), f); g.DrawString(t > 0 ? t.ToString("0") + " °C" : Lang.T("em repouso"), t > 0 ? mid : small, t > 0 ? ink : pale, new RectangleF(x + 60 * k, 70 * k, w - 60 * k, 18 * k), far);
+                        float x = (Pad + side++ * 170) * k, w = 158 * k; double t = (double)m[1]; Color own = Of((bool)m[3] ? skin.Hot : (uint)m[2]); g.DrawString((string)m[0], small, pale, new RectangleF(x, 72 * k, 80 * k, 18 * k), f); g.DrawString(t > 0 ? t.ToString("0") + " °C" : Lang.T("Em repouso"), t > 0 ? mid : small, t > 0 ? ink : pale, new RectangleF(x + 60 * k, 70 * k, w - 60 * k, 18 * k), far);
                         int n = 20; float step = (w + 2 * k) / n; double lit = t <= 0 ? 0 : Math.Max(1, Math.Min(1, t / 100) * n); for (int i = 0; i < n; i++) Fill_(g, new RectangleF(x + i * step, 93 * k, step - 2 * k, 10 * k), 1.6f * k, i < Math.Round(lit) ? own : over);
                     }
                 }

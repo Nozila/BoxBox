@@ -91,7 +91,7 @@ namespace BoxBox
             {
                 DateTime day = end.AddDays(i - Days + 1); double x = i * step + (step - wide) / 2; List<Failure> l = all.FindAll(delegate(Failure f) { return f.When.Date == day; }); l.Sort(delegate(Failure a, Failure b) { return string.CompareOrdinal(Ink(a.Kind), Ink(b.Kind)); }); if (i == at) here = l.Count; d.DrawRoundedRectangle(TryFindResource(i == at ? "Chosen" : "Fill") as Brush, null, new Rect(x, 0, wide, h), 5, 5);
                 int most = Math.Max(1, (int)(h / 11)), n = Math.Min(most, l.Count); for (int k = 0; k < n; k++) d.DrawRoundedRectangle(TryFindResource(Ink(l[k].Kind)) as Brush, null, new Rect(x + 3, h - 3 - (k + 1) * 10 + 2, wide - 6, 8), 2.5, 2.5);
-                if (at < 0 && (i == 0 || i == Days / 2 || i == Days - 1)) { FormattedText t = Words(i == Days - 1 ? Lang.T("hoje") : day.ToString(Lang.F("d 'de' MMM"), Lang.Culture).TrimEnd('.'), "SoftText"); d.DrawText(t, new Point(Math.Max(0, Math.Min(w - t.Width, x + wide / 2 - t.Width / 2)), h + 6)); }
+                if (at < 0 && (i == 0 || i == Days / 2 || i == Days - 1)) { FormattedText t = Words(i == Days - 1 ? Lang.T("Hoje") : day.ToString(Lang.F("d 'de' MMM"), Lang.Culture).TrimEnd('.'), "SoftText"); d.DrawText(t, new Point(Math.Max(0, Math.Min(w - t.Width, x + wide / 2 - t.Width / 2)), h + 6)); }
             }
             if (at >= 0 && at < Days) { FormattedText t = Words(end.AddDays(at - Days + 1).ToString(Lang.F("d 'de' MMM"), Lang.Culture).TrimEnd('.') + ": " + here, "Text"); d.DrawText(t, new Point(Math.Max(0, Math.Min(w - t.Width, (at + .5) * step - t.Width / 2)), h + 6)); }
         }
@@ -136,7 +136,7 @@ namespace BoxBox
         ListBox Blocks_(string[] names, string[] notes, string[] glyphs, Func<int> now, Action<int> set) { Action<bool> done = after; ListBox l = new ListBox(); l.Style = (Style)Window.Resources["Tiles"]; for (int i = 0; i < names.Length; i++) { ListBoxItem x = new ListBoxItem(); x.Content = names[i]; BoxBox.Tile.SetGlyph(x, glyphs[i]); BoxBox.Tile.SetNote(x, notes[i]); AutomationProperties.SetName(x, names[i]); AutomationProperties.SetHelpText(x, notes[i]); l.Items.Add(x); } rows.Add(delegate { l.SelectedIndex = now(); }); l.SelectionChanged += delegate { if (loading || l.SelectedIndex < 0) return; set(l.SelectedIndex); done(true); }; return l; }
 
         /// Ready answers under a field: one touch instead of typing.
-        WrapPanel Ideas_(Action<string> use, params string[] all) { WrapPanel w = new WrapPanel(); w.Margin = new Thickness(0, 2, 0, 6); foreach (string x in all) { string t = x; w.Children.Add(Chip(t, delegate { use(t); })); } return w; }
+        WrapPanel Ideas_(Action<string> use, params string[] all) { WrapPanel w = new WrapPanel(); w.Margin = new Thickness(0, 2, 0, 6); foreach (string x in all) { string t = x; w.Children.Add(Chip(Up_(t), delegate { use(t); })); } return w; }
 
         // ---- long words: the first sentence, and the rest when asked for
         internal static int Cut(string s)

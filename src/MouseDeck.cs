@@ -41,7 +41,7 @@ namespace BoxBox
             return true;
         }
 
-        void Pill(Button b, bool on) { if (on) b.SetResourceReference(Control.BackgroundProperty, "Chosen"); AutomationProperties.SetItemStatus(b, on ? Lang.T("escolhido") : ""); }
+        void Pill(Button b, bool on) { if (on) b.SetResourceReference(Control.BackgroundProperty, "Chosen"); AutomationProperties.SetItemStatus(b, on ? Lang.T("Escolhido") : ""); }
         FrameworkElement Under_(TextBlock t) { t.LineHeight = 19; t.TextWrapping = TextWrapping.Wrap; t.Margin = new Thickness(0, 8, 0, 8); return t; }
         static string Exe_(string path) { try { return Path.GetFileName(path).ToLowerInvariant(); } catch (ArgumentException) { return ""; } }
         string Browse() { Microsoft.Win32.OpenFileDialog f = new Microsoft.Win32.OpenFileDialog(); f.Filter = Lang.T("Programas") + "|*.exe"; return f.ShowDialog(Window) == true ? f.FileName : null; }

@@ -35,7 +35,7 @@ namespace BoxBox
         /// Parts that Windows sees and has no driver for (code 28 of the Device Manager).
         static List<string> Missing()
         {
-            List<string> l = new List<string>(); try { using (ManagementObjectSearcher s = new ManagementObjectSearcher("SELECT Name, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode = 28")) using (ManagementObjectCollection all = s.Get()) foreach (ManagementBaseObject o in all) using (o) l.Add(Drivers.Clean(o["Name"] as string ?? Lang.T("peça sem nome"))); } catch (ManagementException) { } catch (COMException) { } catch (UnauthorizedAccessException) { } return l;
+            List<string> l = new List<string>(); try { using (ManagementObjectSearcher s = new ManagementObjectSearcher("SELECT Name, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode = 28")) using (ManagementObjectCollection all = s.Get()) foreach (ManagementBaseObject o in all) using (o) l.Add(Drivers.Clean(o["Name"] as string ?? Lang.T("Peça sem nome"))); } catch (ManagementException) { } catch (COMException) { } catch (UnauthorizedAccessException) { } return l;
         }
         /// In plain words. The age is told, and never as a reason to change: a BIOS that works is not a problem.
         internal static string Words(Paper p, DateTime now)
