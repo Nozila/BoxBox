@@ -155,6 +155,11 @@ namespace BoxBox
         {
             const string few = @"(?: (?!(?:e|mas|pra|para|de|entao|and|but) )\w+){0,2} $"; return verb.EndsWith("r") && Regex.IsMatch(before, @"\bse" + few) || Regex.IsMatch(after, @"^[^,.;]*,\s*\w") && Regex.IsMatch(before, @"\bcaso" + few) || Regex.IsMatch(before, @"\bif (?:(?:you|it|he|she|they|that|this) )?$");
         }
+        /// "Não precisa regar hoje", with "Desligar a rega de todos os dias" and "Pular só a rega de hoje" side by side: the one that is for everything is not what was asked, as long as there is one for that alone. Why, or null.
+        internal static string Widens(string request, string target, IEnumerable<string> others)
+        {
+            const string wide = @"\b(?:tod[oa]s?|tudo|sempre|all|every(?:thing|one)?|always|entire)\b"; string q = Talk.Plain(request ?? ""), t = Talk.Plain(target ?? ""); if (!Regex.IsMatch(t, wide) || Regex.IsMatch(q, wide)) return null; Match near = Regex.Match(q, @"\b(hoje|amanha|agora|dessa vez|desta vez|so (?:uma|um|a|o|essa|esse|esta|este)|apenas|somente|today|tomorrow|tonight|this time|just|only)\b"); if (!near.Success) return null; string when = near.Groups[1].Value; bool only = Regex.IsMatch(when, "^(?:so |apenas|somente|just|only|dessa|desta|this)"); foreach (string o in others) { string n = Talk.Plain(o ?? "").Trim(); if (n == "" || n == t.Trim() || Regex.IsMatch(n, wide)) continue; if (Regex.IsMatch(n, @"\b" + Regex.Escape(when) + @"\b") || only && Regex.IsMatch(n, @"\b(?:so|apenas|somente|only|just|this)\b")) return "“" + Spot.Short(target, 60) + "” vale para mais do que foi pedido. Nesta tela, “" + Spot.Short(o, 60) + "” vale só para isso"; } return null;
+        }
         /// "Não precisa regar hoje" and a button "Regar agora"; "salva meu jogo" and "Sair sem salvar": the button does the opposite of what was asked. Why, or null.
         internal static string Opposes(string request, string label)
         {

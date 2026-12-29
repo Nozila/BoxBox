@@ -13,7 +13,7 @@ namespace BoxBox
     /// What the phone asked the mouse and the keyboard to do, already checked. Kind: m move, d and u button, w wheel, t text, k key, h key that stays down until it is let go, r mouse moved by so much, p the fingers are still there.
     sealed class Act_
     {
-        public char Kind; public int X, Y, Key, With; public string Text; internal const int Most = 64, Longest = 500;
+        public char Kind; public int X, Y, Key, With, Wall = -1; /* the monitor it was aimed at, by its place in the list; -1: the one being shown */ public string Text; internal const int Most = 64, Longest = 500;
         static readonly Dictionary<string, int> keys = new Dictionary<string, int> { { "esc", 27 }, { "tab", 9 }, { "enter", 13 }, { "back", 8 }, { "del", 46 }, { "ins", 45 }, { "home", 36 }, { "end", 35 }, { "pgup", 33 }, { "pgdn", 34 }, { "left", 37 }, { "up", 38 }, { "right", 39 }, { "down", 40 }, { "space", 32 }, { "win", 91 }, { "print", 44 }, { "plus", 0xBB }, { "minus", 0xBD }, { "shift", 16 }, { "ctrl", 17 }, { "alt", 18 }, { "volup", 0xAF }, { "voldn", 0xAE }, { "mute", 0xAD }, { "play", 0xB3 }, { "next", 0xB0 }, { "prev", 0xB1 } };
         /// Only the keys of this list exist for the phone. 0: no such key.
         internal static int Code(string s) { int k; if (string.IsNullOrEmpty(s)) return 0; if (keys.TryGetValue(s, out k)) return k; if (s.Length == 1 && (s[0] >= 'a' && s[0] <= 'z' || s[0] >= '0' && s[0] <= '9')) return char.ToUpperInvariant(s[0]); return s.Length < 4 && s[0] == 'f' && int.TryParse(s.Substring(1), out k) && k >= 1 && k <= 12 ? 111 + k : 0; }
@@ -24,7 +24,7 @@ namespace BoxBox
             {
                 object[] a = o as object[]; string kind = a == null || a.Length < 2 ? null : a[0] as string; if (kind == null || kind.Length != 1) return null; Act_ x = new Act_(); x.Kind = kind[0]; switch (x.Kind)
                 {
-                    case 'm': if (a.Length != 3 || !(a[1] is int) || !(a[2] is int)) return null; x.X = (int)a[1]; x.Y = (int)a[2]; break;
+                    case 'm': if (a.Length != 3 && a.Length != 4 || !(a[1] is int) || !(a[2] is int) || a.Length == 4 && (!(a[3] is int) || (int)a[3] < 0 || (int)a[3] > 254)) return null; x.X = (int)a[1]; x.Y = (int)a[2]; if (a.Length == 4) x.Wall = (int)a[3]; break;
                     case 'r': if (a.Length != 3 || !(a[1] is int) || !(a[2] is int)) return null; x.X = Math.Max(-600, Math.Min(600, (int)a[1])); x.Y = Math.Max(-600, Math.Min(600, (int)a[2])); break;
                     case 'h': x.Key = Code(a[1] as string); if (a.Length != 3 || x.Key == 0 || x.Key == 91 || !(a[2] is int) || (int)a[2] < 0 || (int)a[2] > 1) return null; x.With = (int)a[2]; break;
                     case 'p': if (a.Length != 2) return null; break;
@@ -42,6 +42,42 @@ namespace BoxBox
         internal static Point Place(Rectangle monitor, int x, int y) { return new Point(monitor.X + Math.Max(0, Math.Min(monitor.Width - 1, x)), monitor.Y + Math.Max(0, Math.Min(monitor.Height - 1, y))); }
     }
 
+    /// One monitor, in real pixels. Id says which one it is for Windows; it stays here, the phone only gets a number.
+    sealed class Wall { internal string Id; internal Rectangle Area; internal bool Main; internal static Wall Of(string id, int x, int y, int w, int h) { return new Wall { Id = id, Area = new Rectangle(x, y, w, h), Main = x == 0 && y == 0 }; } }
+
+    /// The monitors as they are now, the main one first and then from left to right. Nothing here asks Windows, so every arrangement can be invented in a test. Set changes whenever they do, from 1 to 255: a touch aimed at another arrangement is recognized by it.
+    sealed class Walls
+    {
+        internal readonly Wall[] All; internal readonly int Set; readonly List<string> known; Walls(Wall[] all, int set, List<string> known) { All = all; Set = set; this.known = known; } internal static readonly Walls None = new Walls(new Wall[0], 0, new List<string>());
+        /// The same object when nothing changed. A monitor keeps its number after others leave, and gets it back when it returns.
+        internal Walls Next(Wall[] found)
+        {
+            List<Wall> l = new List<Wall>(); foreach (Wall w in found) if (w.Area.Width > 0 && w.Area.Height > 0) l.Add(w); l.Sort(delegate(Wall a, Wall b) { return a.Main != b.Main ? a.Main ? -1 : 1 : a.Area.X != b.Area.X ? a.Area.X.CompareTo(b.Area.X) : a.Area.Y.CompareTo(b.Area.Y); }); if (l.Count > 255) l.RemoveRange(255, l.Count - 255);
+            bool same = Set != 0 && l.Count == All.Length; for (int i = 0; same && i < l.Count; i++) same = l[i].Id == All[i].Id && l[i].Area == All[i].Area && l[i].Main == All[i].Main; if (same) return this; List<string> k = new List<string>(known); foreach (Wall w in l) if (!k.Contains(w.Id)) k.Add(w.Id); return new Walls(l.ToArray(), Set % 255 + 1, k);
+        }
+        internal int Number(int i) { return known.IndexOf(All[i].Id) + 1; } internal int Find(int number) { for (int i = 0; i < All.Length; i++) if (Number(i) == number) return i; return -1; }
+        /// Which monitor to show. asked: the place in the list that the page knows, of the arrangement set (0: a page that knows none). When the monitors changed since then, it stays on the one it was showing, and goes to the main one if that is gone. -1: there is no monitor.
+        internal int Pick(int asked, int set, string watched) { if (All.Length == 0) return -1; if (set == 0 || set == Set) return asked >= 0 && asked < All.Length ? asked : 0; int i = Array.FindIndex(All, delegate(Wall w) { return w.Id == watched; }); return i < 0 ? 0 : i; }
+        /// For the page: number, place, size and whether it is the main one.
+        internal object[] Tell() { object[] r = new object[All.Length]; for (int i = 0; i < r.Length; i++) { Rectangle a = All[i].Area; r[i] = new object[] { Number(i), a.X, a.Y, a.Width, a.Height, All[i].Main ? 1 : 0 }; } return r; }
+
+        [StructLayout(LayoutKind.Sequential)] struct Box { public int L, T, R, B; } [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Info { public int Size; public Box Whole, Work; public uint Flags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Name; }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Device { public int Size; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Name; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Text; public uint Flags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Id; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Key; }
+        delegate bool Each(IntPtr monitor, IntPtr dc, IntPtr box, IntPtr mine); [DllImport("user32")] static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, Each each, IntPtr mine); [DllImport("user32", CharSet = CharSet.Unicode)] static extern bool GetMonitorInfo(IntPtr monitor, ref Info i); [DllImport("user32", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevices(string name, uint n, ref Device d, uint how);
+        static readonly object asking = new object(); static Wall[] last = new Wall[0]; static string lastOf;
+        /// What Windows says now, in real pixels whatever the scale of each one. The list of the framework is not used: it is kept from the first time, with the invented positions of a program that believes in one scale.
+        internal static Wall[] Ask()
+        {
+            lock (asking) using (Pixels.Real())
+            {
+                List<Info> l = new List<Info>(); StringBuilder all = new StringBuilder(); Each each = delegate(IntPtr m, IntPtr dc, IntPtr box, IntPtr mine) { Info i = new Info(); i.Size = Marshal.SizeOf(typeof(Info)); if (GetMonitorInfo(m, ref i)) { l.Add(i); all.Append(i.Name).Append(' ').Append(i.Whole.L).Append(' ').Append(i.Whole.T).Append(' ').Append(i.Whole.R).Append(' ').Append(i.Whole.B).Append(' ').Append(i.Flags & 1).Append('|'); } return true; };
+                if (!EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, each, IntPtr.Zero)) return last; GC.KeepAlive(each); string now = all.ToString(); if (now == lastOf) return last; List<Wall> r = new List<Wall>(); foreach (Info i in l) { string id = Which(i.Name); if (r.Exists(delegate(Wall w) { return w.Id == id; })) id += i.Name; r.Add(new Wall { Id = id, Area = Rectangle.FromLTRB(i.Whole.L, i.Whole.T, i.Whole.R, i.Whole.B), Main = (i.Flags & 1) != 0 }); } lastOf = now; return last = r.ToArray();
+            }
+        }
+        /// The monitor behind a place of the desktop. The name of the place, DISPLAY1, passes to another monitor when one leaves, so it is only used when there is nothing better.
+        static string Which(string place) { Device d = new Device(); for (uint n = 0; n < 16; n++) { d.Size = Marshal.SizeOf(typeof(Device)); if (!EnumDisplayDevices(place, n, ref d, 1)) break; if ((d.Flags & 1) != 0 && !string.IsNullOrEmpty(d.Id)) return d.Id; } return place; }
+    }
+
     /// The mouse and the keyboard of this computer.
     interface IWrist { void Move(Point p); /* from where it is, as games read it */ void Slide(int x, int y); void Hold(int key, bool down); void Button(int which, bool down); void Wheel(int down, int right); void Key(int key, int with); void Text(string s); /* a password is being asked for */ bool Secret(); /* the desktop of the user is on the screen, not the one of Windows */ bool Here(); /* why nothing can be done in the program in front, or null */ string Barred(); void Lock(); }
 
@@ -55,7 +91,8 @@ namespace BoxBox
         /// Everything carries the mark that the other parts of the program already know as not being the user.
         void Send(params Input[] l) { for (int i = 0; i < l.Length; i++) if (l[i].Kind == 1) l[i].KeyMark = Takeover.Stamp; else l[i].MouseMark = Takeover.Stamp; Thread.VolatileWrite(ref last, Environment.TickCount); SendInput((uint)l.Length, l, 40); Thread.VolatileWrite(ref last, Environment.TickCount); }
         static Input Mouse(uint how, int data) { Input i = new Input(); i.MouseFlags = how; i.Data = data; return i; }
-        public void Move(Point p) { Input i = Mouse(0xC001, 0); i.X = Hands.Scale(p.X, GetSystemMetrics(76), GetSystemMetrics(78)); i.Y = Hands.Scale(p.Y, GetSystemMetrics(77), GetSystemMetrics(79)); Send(i); }
+        /// The whole desktop is measured in real pixels too, or the click falls beside the place on a computer with two scales.
+        public void Move(Point p) { using (Pixels.Real()) { Input i = Mouse(0xC001, 0); i.X = Hands.Scale(p.X, GetSystemMetrics(76), GetSystemMetrics(78)); i.Y = Hands.Scale(p.Y, GetSystemMetrics(77), GetSystemMetrics(79)); Send(i); } }
         public void Slide(int x, int y) { Input i = Mouse(1, 0); i.X = x; i.Y = y; Send(i); } public void Hold(int key, bool down) { Send(Press(key, down)); }
         public void Button(int which, bool down) { Send(Mouse(which < 2 ? Fingers.Flag(which == 1, !down, GetSystemMetrics(23) != 0) : down ? 32u : 64u, 0)); }
         public void Wheel(int down, int right) { if (down != 0) Send(Mouse(0x800, -down)); if (right != 0) Send(Mouse(0x1000, right)); }
@@ -84,11 +121,11 @@ namespace BoxBox
     sealed class Live : IDisposable
     {
         internal const int Prompt = 30000, Gone = 20000, Idle = 600000, Quiet = 60000, Yields = 1500, Loose = 3000, Ahead = 3, Wait = 4000;
-        readonly Func<Door> door; readonly Action<Action<Phones>> edit; readonly Func<bool> locked; readonly Func<long> now; readonly ISill sill; readonly Func<Rectangle[]> monitors; readonly Func<Rectangle, IEye> open; readonly IWrist wrist; readonly IPacker packer; readonly Stopwatch watch = Stopwatch.StartNew(); readonly object gate = new object();
+        readonly Func<Door> door; readonly Action<Action<Phones>> edit; readonly Func<bool> locked; readonly Func<long> now; readonly ISill sill; readonly Func<Wall[]> monitors; readonly Func<Rectangle, IEye> open; readonly IWrist wrist; readonly IPacker packer; readonly Stopwatch watch = Stopwatch.StartNew(); readonly object gate = new object();
         string state = "off", print, key, who, why; int turn, held; long since, touched, used, pressed, yield = -1; List<string> trusted; readonly Dictionary<string, long> refused = new Dictionary<string, long>(); Timer beat;
-        public Live(Func<Door> door, Action<Action<Phones>> edit, Func<bool> locked, Func<long> now, ISill sill, Func<Rectangle[]> monitors, Func<Rectangle, IEye> open, IWrist wrist, IPacker packer) { this.door = door; this.edit = edit; this.locked = locked; this.now = now; this.sill = sill; this.monitors = monitors; this.open = open; this.wrist = wrist; this.packer = packer; }
+        public Live(Func<Door> door, Action<Action<Phones>> edit, Func<bool> locked, Func<long> now, ISill sill, Func<Wall[]> monitors, Func<Rectangle, IEye> open, IWrist wrist, IPacker packer) { this.door = door; this.edit = edit; this.locked = locked; this.now = now; this.sill = sill; this.monitors = monitors; this.open = open; this.wrist = wrist; this.packer = packer; }
         /// The real one.
-        internal static Live Make(Config config, Func<bool> locked) { Stopwatch w = Stopwatch.StartNew(); Wrist h = new Wrist(); return new Live(delegate { return Phones.Box.Now.Door; }, delegate(Action<Phones> a) { Phones.Box.Edit(a); }, locked, delegate { return w.ElapsedMilliseconds; }, new Sill(config, h), Eye.All, delegate(Rectangle r) { return new Eye(r); }, h, new Jpeg()) { Moves = delegate(int x, int y, int bits) { return Media_.Mover.Make(x, y, bits); }, Plays = delegate { return new Loop(); } }; }
+        internal static Live Make(Config config, Func<bool> locked) { Stopwatch w = Stopwatch.StartNew(); Wrist h = new Wrist(); return new Live(delegate { return Phones.Box.Now.Door; }, delegate(Action<Phones> a) { Phones.Box.Edit(a); }, locked, delegate { return w.ElapsedMilliseconds; }, new Sill(config, h), Walls.Ask, delegate(Rectangle r) { return new Eye(r); }, h, new Jpeg()) { Moves = delegate(int x, int y, int bits) { return Media_.Mover.Make(x, y, bits); }, Plays = delegate { return new Loop(); } }; }
         internal string State { get { lock (gate) return state; } } internal bool Watched { get { lock (gate) return state == "on"; } }
 
         /// Everything the page can ask. code: the answer of the panel; raw: a frame, when that is what was asked.
@@ -101,6 +138,7 @@ namespace BoxBox
                 case "look": raw = Look(body, k); if (raw == null) code = Mine(g, k) ? 429 : 409; return How(g);
                 case "touch": { Dictionary<string, object> r = Touch(body, k, out code); r["at"] = (long)Tenths(); return r; } // the clock of this computer, so that the page can tell how long a touch takes to show
                 case "sound": { if (!d.Sound || Plays == null) { code = 403; return Ai.Map(); } Echo e; lock (gate) e = echo ?? (echo = new Echo(Plays, Tenths)); raw = e.Next(delegate { return Now(k) && !locked(); }); if (raw == null) code = Now(k) ? 429 : 409; return How(g); }
+                case "walls": { Walls w = Survey(0); return Ai.Map("state", "on", "set", w.Set, "walls", w.Tell()); }
                 case "end": End("phone"); return Ai.Map("state", "off", "why", "phone");
                 case "clip": { if (locked() || !wrist.Here()) { code = 423; return Ai.Map(); } lock (gate) used = now(); string t = Ai.Get(body, "text") as string; if (t == null) { t = sill.Read(); if (t == null) code = 404; return Ai.Map("text", t); } if (t.Length > 20000 || !sill.Write(t)) code = 400; return Ai.Map(); }
                 case "lock": End("shut"); wrist.Lock(); return Ai.Map("state", "off", "why", "shut");
@@ -163,6 +201,8 @@ namespace BoxBox
                 long late = watch.ElapsedMilliseconds + 300; while (n > next) { long left = late - watch.ElapsedMilliseconds; if (left <= 0 || !System.Threading.Monitor.Wait(line, (int)left)) break; } if (n < next) return Ai.Map("old", true); next = n + 1; try
                 {
                     lock (gate) { if (state != "on" || key != k) { code = 409; return Ai.Map(); } if (l.Count > 0) used = now(); } if (l.Count == 0) return Ai.Map(); if (locked() || !wrist.Here()) return Ai.Map("no", "dark"); no = wrist.Barred(); if (no != null) { Release(); return Ai.Map("no", "game", "say", no); }
+                    // The monitors changed since the phone saw them: a click aimed at the old arrangement would land on something else.
+                    if (l.Exists(delegate(Act_ a) { return "mdwr".IndexOf(a.Kind) >= 0; })) { Walls w = Survey(100); int set = Int(body, "s"); if (w.All.Length == 0 || set != 0 && set != w.Set || l.Exists(delegate(Act_ a) { return a.Wall >= w.All.Length; })) { Release(); return Ai.Map("no", w.All.Length == 0 ? "none" : "moved"); } }
                     foreach (Act_ a in l) { if (Yielding) { no = "yield"; break; } if (!Watched) break; if ((a.Kind == 't' || a.Kind == 'k' || a.Kind == 'h' && a.With == 1) && Hidden()) { no = "secret"; continue; } One(a); }
                 }
                 finally { System.Threading.Monitor.PulseAll(line); }
@@ -175,7 +215,7 @@ namespace BoxBox
         {
             switch (a.Kind)
             {
-                case 'm': { Rectangle r = seen; if (r.Width > 0) wrist.Move(Act_.Place(r, a.X, a.Y)); lock (gate) pressed = now(); break; }
+                case 'm': { Walls w = land; Rectangle r = a.Wall < 0 ? seen : a.Wall < w.All.Length ? w.All[a.Wall].Area : new Rectangle(); if (r.Width > 0) wrist.Move(Act_.Place(r, a.X, a.Y)); lock (gate) pressed = now(); break; }
                 case 'd': lock (gate) { held |= 1 << a.Key; pressed = now(); } wrist.Button(a.Key, true); lookedAt = -9999; break;
                 case 'u': { bool was; lock (gate) { was = (held & 1 << a.Key) != 0; held &= ~(1 << a.Key); } if (was) wrist.Button(a.Key, false); lookedAt = -9999; break; }
                 case 'r': wrist.Slide(a.X, a.Y); lock (gate) pressed = now(); break; case 'p': lock (gate) pressed = now(); break;
@@ -185,7 +225,10 @@ namespace BoxBox
         }
 
         // ---- the eye of the phone
-        readonly object eyes = new object(), marks = new object(); readonly AutoResetEvent nudge = new AutoResetEvent(false); int looking; IEye eye; Quilt quilt; Rhythm pace = new Rhythm(); readonly long[] took = new long[32]; readonly int[] weight = new int[32]; readonly bool[] mends = new bool[32]; int number, acked, epoch = -1; long last = -9999, changed; Rectangle seen; int[] shown; Rectangle[] walls = new Rectangle[0]; long walled = -9999;
+        readonly object eyes = new object(), marks = new object(); readonly AutoResetEvent nudge = new AutoResetEvent(false); int looking; IEye eye; Quilt quilt; Rhythm pace = new Rhythm(); readonly long[] took = new long[32]; readonly int[] weight = new int[32]; readonly bool[] mends = new bool[32]; int number, acked, epoch = -1; long last = -9999, changed; Rectangle seen; int[] shown; string watched; int showing;
+        readonly object surveying = new object(); volatile Walls land = Walls.None; long walled = -9999;
+        /// The monitors, asked again when the answer is older than so many milliseconds. When they changed, nothing stays pressed.
+        internal Walls Survey(int age) { bool other = false; Walls r; lock (surveying) { long at = watch.ElapsedMilliseconds; if (at - walled > age || age == 0) { r = land.Next(monitors()); walled = at; other = r != land && land.Set != 0; land = r; } r = land; } if (other) Release(); return r; }
         void Fresh() { lock (marks) { pace = new Rhythm(); number = acked = 0; } epoch = -1; shown = null; }
         internal Func<int, int, int, IMover> Moves; IMover mover; long filmed = -9999; readonly ParallelOptions hands = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Math.Min(4, Environment.ProcessorCount / 2)) }; uint Tenths() { return unchecked((uint)(watch.ElapsedTicks * 10000 / Stopwatch.Frequency)); }
         /// A game, a film or a page that rolls is worth a video. Letters being written are not: as pictures they stay sharp and weigh less.
@@ -206,19 +249,19 @@ namespace BoxBox
         {
             Times time = Int(body, "v") < 2 ? null : new Times { Came = Tenths(), Now = Tenths }; bool film = time != null && Int(body, "h") == 1; int round = Int(body, "k"), which = Int(body, "m"); Heard(round, Int(body, "a")); if (Interlocked.Increment(ref looking) > Ahead) { Interlocked.Decrement(ref looking); return null; } try
             {
-                lock (eyes)
+                using (Pixels.Real()) lock (eyes)
                 {
                     long until = watch.ElapsedMilliseconds + Wait; if (round < epoch) return null; if (round != epoch) { lock (marks) { epoch = round; number = acked = 0; } shown = null; if (quilt != null) quilt.Forget(); if (mover != null) mover.Fresh(); } while (true)
                     {
-                        lock (gate) if (state != "on" || key != k) return null; long rest = Rest(watch.ElapsedMilliseconds); if (rest > 0) { Thread.Sleep((int)Math.Min(25, rest)); if (rest > 25) continue; } byte flags = Yielding ? Frame_.Yields : (byte)0; long at = watch.ElapsedMilliseconds; bool dark = locked() || !wrist.Here(); if (!dark && at - walled > 1000) { walls = monitors(); walled = at; }
-                        if (!dark) { Rectangle want = walls.Length == 0 ? new Rectangle() : walls[which < 0 || which >= walls.Length ? 0 : which]; if (want.Width < 1) dark = true; else if (eye == null || eye.Where != want) { Blind(); try { eye = open(want); quilt = new Quilt(want.Width, want.Height); seen = want; } catch (InvalidOperationException) { dark = true; } } }
+                        lock (gate) if (state != "on" || key != k) return null; long rest = Rest(watch.ElapsedMilliseconds); if (rest > 0) { Thread.Sleep((int)Math.Min(25, rest)); if (rest > 25) continue; } byte flags = Yielding ? Frame_.Yields : (byte)0; long at = watch.ElapsedMilliseconds; bool dark = locked() || !wrist.Here(); Walls here = Survey(250);
+                        if (!dark) { int i = here.Pick(which, Int(body, "s"), watched); Rectangle want = i < 0 ? new Rectangle() : here.All[i].Area; if (i >= 0) { watched = here.All[i].Id; showing = i; } if (i < 0) dark = true; else if (eye == null || eye.Where != want) { Blind(); try { eye = open(want); quilt = new Quilt(want.Width, want.Height); seen = want; } catch (InvalidOperationException) { dark = true; } } }
                         double t0 = watch.Elapsed.TotalMilliseconds, t1 = t0, t2 = t0; uint shot = Tenths(); if (!dark) dark = !eye.Take(); t1 = watch.Elapsed.TotalMilliseconds; if (dark) flags |= Frame_.Dark; int x = -1, y = -1; List<Rectangle> l = new List<Rectangle>(); byte[] moved = null; bool first = false; Rectangle all = new Rectangle(); bool mend = false; int quality = pace.Quality, scale = pace.Scale; if (!dark) { eye.Cursor(out x, out y); l = quilt.Changed(eye.Bits); t2 = watch.Elapsed.TotalMilliseconds; if (l.Count > 0) { changed = at; if (film && Much(l, at)) moved = Film(out first, out all); } else if (at - changed > (pace.Level > 3 ? 1500 : 400)) { quality = 85; scale = 100; l = quilt.Blurred(pace.Mend); mend = l.Count > 0; } }
-                        int[] now_ = { x, y, flags }; bool other = shown == null || shown[0] != x || shown[1] != y || shown[2] != flags; if (l.Count > 0 || other || at > until)
+                        int[] now_ = { x, y, flags, here.Set, showing }; bool other = shown == null; for (int i = 0; !other && i < now_.Length; i++) other = shown[i] != now_[i]; if (l.Count > 0 || other || at > until)
                         {
                             byte[][] parts; int size = 0; if (moved != null) { l = new List<Rectangle> { all }; parts = new byte[][] { moved }; quilt.Sent(eye.Bits, new Rectangle(0, 0, seen.Width, seen.Height), 40); if (first) flags |= Frame_.Whole; }
                             else { l = Quilt.Cells(l); parts = new byte[l.Count][]; if (l.Count == 1) parts[0] = packer.Pack(eye.Bits, eye.Stride, l[0], quality, scale); else if (l.Count > 1) Parallel.For(0, l.Count, hands, delegate(int i) { parts[i] = packer.Pack(eye.Bits, eye.Stride, l[i], quality, scale); }); foreach (Rectangle r in l) quilt.Sent(eye.Bits, r, scale < 100 ? Math.Min(quality, 50) : quality); }
                             foreach (byte[] p in parts) size += p.Length; double t3 = watch.Elapsed.TotalMilliseconds; if (size > 0) pace.Worked(t3 - t0); if (time != null) { time.Shot = shot; time.Copy = (int)((t1 - t0) * 10); time.Compare = (int)((t2 - t1) * 10); time.Pack = (int)((t3 - t2) * 10); }
-                            shown = now_; last = at; int mine; lock (marks) { mine = ++number; took[mine % took.Length] = at; weight[mine % took.Length] = size; mends[mine % took.Length] = mend; } if (!Now(k)) return null; /* stopped while it was being made */ return Frame_.Build(flags, round, mine, seen.Width, seen.Height, x, y, pace, moved != null ? (byte)2 : packer.Kind, walls.Length, l, parts, time);
+                            shown = now_; last = at; int mine; lock (marks) { mine = ++number; took[mine % took.Length] = at; weight[mine % took.Length] = size; mends[mine % took.Length] = mend; } if (!Now(k)) return null; /* stopped while it was being made */ byte[] done = Frame_.Build(flags, round, mine, seen.Width, seen.Height, x, y, pace, moved != null ? (byte)2 : packer.Kind, here.All.Length, l, parts, time); done[26] = (byte)showing; done[27] = (byte)here.Set; return done; // the two last bytes of the head: which monitor this is, and of which arrangement
                         }
                         long still = at - changed; nudge.WaitOne(dark ? 300 : still < 1000 ? pace.Every : still < 5000 ? 80 : 160); // a still screen is looked at less often, and a touch wakes it at once
                     }

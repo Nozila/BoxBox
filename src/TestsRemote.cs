@@ -19,8 +19,8 @@ namespace BoxBox
         /// A whole live session of invention: one phone, already let in.
         sealed class Seat_ : IDisposable
         {
-            internal readonly long[] Clock = { 100000 }; internal readonly Phones Box = new Phones(); internal readonly Guest Leo = new Guest { Print = "p1", Who = "Leo" }; internal readonly FakeSill Sill = new FakeSill(); internal readonly FakeWrist Hand = new FakeWrist(); internal readonly Live Live; internal string Key; internal int Code; internal byte[] Raw;
-            public Seat_(Rectangle wall) { Door d = Box.Door; d.On = d.Live = true; d.Guests.Add(Leo); Live = new Live(delegate { return Box.Door; }, delegate(Action<Phones> a) { a(Box); }, delegate { return false; }, delegate { return Clock[0]; }, Sill, delegate { return new Rectangle[] { wall }; }, delegate(Rectangle r) { return new FakeEye(r); }, Hand, new Jpeg()); }
+            internal readonly long[] Clock = { 100000 }; internal readonly Phones Box = new Phones(); internal readonly Guest Leo = new Guest { Print = "p1", Who = "Leo" }; internal readonly FakeSill Sill = new FakeSill(); internal readonly FakeWrist Hand = new FakeWrist(); internal readonly Live Live; internal Wall[] Walls; internal string Key; internal int Code; internal byte[] Raw;
+            public Seat_(Rectangle wall) : this(new Wall[] { Wall.Of("a", wall.X, wall.Y, wall.Width, wall.Height) }) { } public Seat_(Wall[] walls) { Walls = walls; Door d = Box.Door; d.On = d.Live = true; d.Guests.Add(Leo); Live = new Live(delegate { return Box.Door; }, delegate(Action<Phones> a) { a(Box); }, delegate { return false; }, delegate { return Clock[0]; }, Sill, delegate { return Walls; }, delegate(Rectangle r) { return new FakeEye(r); }, Hand, new Jpeg()); }
             internal object Go(string what, string body) { return Live.Do(what, Ai.Js().DeserializeObject(body), Leo, out Code, out Raw); }
             internal void Enter() { Go("ask", "{}"); Sill.Answer(true); Key = Ai.Get(Go("how", "{}"), "key") as string; }
             internal object Say(string what, string rest) { return Go(what, "{\"key\":\"" + Key + "\"" + (rest == "" ? "" : "," + rest) + "}"); }

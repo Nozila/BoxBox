@@ -61,7 +61,7 @@ namespace BoxBox
 
             // ---- who
             long[] clock = { 100000 }; bool locked = false; Phones box = new Phones(); Door d = box.Door; d.On = true; Guest marina = new Guest { Print = "p1", Who = "marina" }, rafa = new Guest { Print = "p2", Who = "rafa" }; d.Guests.Add(marina); d.Guests.Add(rafa); FakeSill sill = new FakeSill(); FakeWrist hand = new FakeWrist(); Rectangle wall = new Rectangle(0, 0, 320, 200); FakeEye.Takes = 0;
-            using (Live v = new Live(delegate { return d; }, delegate(Action<Phones> a) { a(box); }, delegate { return locked; }, delegate { return clock[0]; }, sill, delegate { return new Rectangle[] { wall }; }, delegate(Rectangle r) { return new FakeEye(r); }, hand, new Jpeg()))
+            using (Live v = new Live(delegate { return d; }, delegate(Action<Phones> a) { a(box); }, delegate { return locked; }, delegate { return clock[0]; }, sill, delegate { return new Wall[] { Wall.Of("a", wall.X, wall.Y, wall.Width, wall.Height) }; }, delegate(Rectangle r) { return new FakeEye(r); }, hand, new Jpeg()))
             {
                 int code = 0; byte[] raw = null; Func<Guest, string, string, object> go = delegate(Guest g, string what, string body) { return v.Do(what, Ai.Js().DeserializeObject(body), g, out code, out raw); }; Func<object, string> key = delegate(object o) { return Ai.Get(o, "key") as string; }, state = delegate(object o) { return Ai.Get(o, "state") as string; };
                 go(marina, "ask", "{}"); Check("desligado, ninguém entra nem pergunta", code == 403 && sill.Asked == 0); go(marina, "look", "{\"key\":\"x\",\"k\":1}"); Check("desligado, a tela nem é olhada", code == 403 && raw == null && FakeEye.Takes == 0 && FakeEye.Open == 0); d.Live = true;
