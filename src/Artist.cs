@@ -192,6 +192,18 @@ namespace BoxBox
             if (!any) return null; StringBuilder b = new StringBuilder(Regex.Match(svg, @"^<svg[^>]*>", RegexOptions.IgnoreCase).Value); for (int i = 0; i <= l.Count; i++) { if (i > 0) b.Append(l[i - 1]); if (after[i] != null) foreach (string x in after[i]) b.Append(x); } return b.Append("</svg>").ToString();
         }
         static string Svg(string said) { int i = (said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase); if (i < 0) return ""; string s = said.Substring(i); int j = s.IndexOf("</svg>", StringComparison.OrdinalIgnoreCase); if (j > 0) return s.Substring(0, j + 6); j = s.LastIndexOf("/>", StringComparison.Ordinal); return j < 0 ? "" : s.Substring(0, j + 2) + "</svg>"; }
+        /// The answer ended before the drawing did: the service has a limit of size, and says nothing when it is reached.
+        internal static bool Cut(string said) { return (said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase) >= 0 && said.IndexOf("</svg>", StringComparison.OrdinalIgnoreCase) < 0 && Tags(Svg(said)).Count > 0; }
+        /// Asks for the rest of a drawing that was cut, as many times as it takes to close it, up to three. What was already drawn is never lost.
+        static string Rest(string what, string said, Action<string> say, Func<bool> stop)
+        {
+            if (!Cut(said)) return said; string svg = Svg(said); bool open = true; for (int i = 0; i < 3 && open && !stop(); i++)
+            {
+                int had = Tags(svg).Count; say(Lang.T("O desenho é grande e a resposta veio em partes. Já são ") + had + Lang.T(" formas, pedindo o resto")); string more; try { more = Ask(System_, "Desenhe: " + what + "\n\nVocê já escreveu estas formas, e a sua resposta foi cortada pelo tamanho:\n" + Numbered(svg) + "\nContinue de onde parou: escreva só as formas que faltam, na ordem, sem repetir nenhuma e sem estudar de novo. Quando o desenho estiver completo, termine com </svg>.", null, 9000) ?? ""; } catch (AiError) { break; }
+                open = more.IndexOf("</svg>", StringComparison.OrdinalIgnoreCase) < 0; List<string> l = Tags(more), old = Tags(svg); l.RemoveAll(delegate(string x) { return old.Contains(x); }); if (l.Count == 0) break; svg = svg.Substring(0, svg.LastIndexOf("</svg>", StringComparison.OrdinalIgnoreCase)) + string.Concat(l.ToArray()) + "</svg>";
+            }
+            return said.Substring(0, said.IndexOf("<svg", StringComparison.OrdinalIgnoreCase)) + svg;
+        }
         /// What it said before drawing, in one short line, for the person to follow the thinking.
         internal static string Thought(string said, string mark) { int end = (said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase); string s = end < 0 ? said ?? "" : said.Substring(0, end); s = Regex.Replace(s, "```\\w*|[*#]+", ""); int i = s.IndexOf(mark, StringComparison.OrdinalIgnoreCase); if (i >= 0) s = s.Substring(i + mark.Length); s = Regex.Replace(s, @"\s+", " ").Trim(' ', ':'); Match m = Regex.Match(s, @"^.{20,}?[.;!?](?=\s|$)"); return Spot.Short(m.Success ? m.Value : s, 140); }
         /// Enough to be a drawing, and not a sheet with nothing on it.
@@ -210,7 +222,7 @@ namespace BoxBox
         {
             bool small = Who(Thinker.Now) == Motor.Id; /* it goes on writing numbers until it is told to stop */ Bitmap best = null; string svg = null, study = ""; List<Shape> kept = null; SizeF page = SizeF.Empty; what = Spot.Short(Regex.Replace(what ?? "", @"\s+", " ").Trim(), 300); try
             {
-                for (int i = 0; i < (small ? 1 : 2) && best == null; i++) { say(Lang.T("Estudando como desenhar ") + what); string said = Ask(System_, "Desenhe: " + what + (study == "" ? "" : "\n\nO seu estudo já está pronto:\n" + study + "\n\nNão estude de novo. Escreva agora o bloco <svg> inteiro."), null, small ? 3000 : 9000); if (stop()) return new KeyValuePair<Bitmap, string>(null, null); SizeF sheet; List<Shape> l = Read(said, out sheet); Bitmap b = Show(l, sheet, to); if (Worth(l, b)) { best = b; kept = l; page = sheet; svg = Svg(said); say(Thought(said, "ESTUDO")); } else { b.Dispose(); if ((said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase) < 0) study = Spot.Short((said ?? "").Trim(), 1500); } } // a light one sometimes stops after the study
+                for (int i = 0; i < (small ? 1 : 2) && best == null; i++) { say(Lang.T("Estudando como desenhar ") + what); string said = Ask(System_, "Desenhe: " + what + (study == "" ? "" : "\n\nO seu estudo já está pronto:\n" + study + "\n\nNão estude de novo. Escreva agora o bloco <svg> inteiro."), null, small ? 3000 : 9000); if (stop()) return new KeyValuePair<Bitmap, string>(null, null); if (!small) said = Rest(what, said, say, stop); if (stop()) return new KeyValuePair<Bitmap, string>(null, null); SizeF sheet; List<Shape> l = Read(said, out sheet); Bitmap b = Show(l, sheet, to); if (Worth(l, b)) { best = b; kept = l; page = sheet; svg = Svg(said); say(Thought(said, "ESTUDO")); } else { b.Dispose(); if ((said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase) < 0) study = Spot.Short((said ?? "").Trim(), 1500); } } // a light one sometimes stops after the study
                 if (best == null) return new KeyValuePair<Bitmap, string>(null, Lang.T("A inteligência artificial em uso não conseguiu montar esse desenho com cor."));
                 for (int i = 0; i < looks; i++) try
                     {
@@ -218,7 +230,7 @@ namespace BoxBox
                     }
                     catch (AiError) { break; } // what it already has is good enough to paint
                 if (small && !stop() && !Known(what, best)) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, Lang.T("Com a IA deste computador, o desenho com cor saiu irreconhecível, então fiz só o contorno. Com o Gemini, em Ajustes, Voz e IA, sai bem melhor.")); }
-                if (stop()) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, null); } best.Dispose(); return new KeyValuePair<Bitmap, string>(Clean(kept, page), null);
+                string note = null; if (!small && looks > 0 && !stop()) try { say(Lang.T("Conferindo se dá para reconhecer")); if (!Known(what, best)) note = Lang.T("Mas olhei o resultado sem saber o pedido e não reconheci o que era: não ficou bom. Diga o que mudar que eu mexo nele, ou peça de novo com mais detalhes."); } catch (AiError) { } if (stop()) { best.Dispose(); return new KeyValuePair<Bitmap, string>(null, null); } best.Dispose(); return new KeyValuePair<Bitmap, string>(Clean(kept, page), note);
             }
             catch (AiError e) { if (best != null) best.Dispose(); return new KeyValuePair<Bitmap, string>(null, e.Say); }
         };

@@ -4796,3 +4796,7 @@ Baixei a versão nova, mas o Windows ou o antivírus não deixou abrir.	I downlo
 Saiu o Box Box 	Box Box 
 . Para atualizar, abra Ajustes, Sobre.	 is out. To update, open Settings, About.
 Vale para todos os efeitos	Applies to every effect
+O desenho é grande e a resposta veio em partes. Já são 	The drawing is large and the answer came in parts. So far 
+ formas, pedindo o resto	 shapes, asking for the rest
+Conferindo se dá para reconhecer	Checking whether it can be recognized
+Mas olhei o resultado sem saber o pedido e não reconheci o que era: não ficou bom. Diga o que mudar que eu mexo nele, ou peça de novo com mais detalhes.	But I looked at the result without knowing the request and could not tell what it was: it did not come out well. Tell me what to change and I will work on it, or ask again with more detail.
