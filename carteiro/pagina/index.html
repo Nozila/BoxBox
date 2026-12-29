@@ -6,8 +6,8 @@
 <title>Box Box</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://generativelanguage.googleapis.com wss: ws://127.0.0.1:* ws://localhost:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="box" content="rede">
-<meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F4F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0C0E" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECECE7" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Box Box">
@@ -17,14 +17,15 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="sky" aria-hidden="true"></div>
 <div id="app" hidden>
   <header>
-    <div id="top"><img src="icon-192.png" alt="" width="36" height="36"><button id="name" disabled><h1 id="title">Conversa</h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><p id="link" role="status"></p><button id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
+    <div id="top"><img src="icon-192.png" alt="" width="34" height="34"><button id="name" disabled><h1 id="title">Conversa</h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><p id="link" role="status"></p><button id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
     <div id="subs" role="tablist"></div>
+    <p id="cut" role="status" hidden></p>
   </header>
   <main>
     <section id="talk" class="page">
+      <aside id="side" aria-label="Conversas"></aside>
       <div id="lines" aria-live="polite"></div>
       <div id="foot"><div id="ask" hidden></div>
       <div id="clip" hidden></div>
@@ -50,7 +51,7 @@
     <button data-to="life"><svg viewBox="0 0 24 24"><path d="M5 5.500h14A1.500 1.500 0 0 1 20.500 7v11.500A1.500 1.500 0 0 1 19 20H5a1.500 1.500 0 0 1-1.500-1.500V7A1.500 1.500 0 0 1 5 5.500ZM3.500 10h17M8 3v4M16 3v4"/></svg>Dia a dia</button>
   </nav>
 </div>
-<div id="stand" role="dialog" aria-modal="true" aria-label="Modo tripé" hidden>
+<div id="stand" tabindex="-1" role="dialog" aria-modal="true" aria-label="Modo tripé" hidden>
   <div id="sinfo"></div>
   <div id="sgauge"></div>
   <div id="skeys"></div>

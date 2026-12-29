@@ -47,6 +47,8 @@ Vem desligado. Liga em Ajustes, Conexões, "Trocar arquivos com o celular". O c�
 
 ## Dedos, teclas e jogo
 
+Com o celular em pé, a imagem fica em cima e, embaixo dela, há uma área para o dedo com Clicar e Outro botão, que também seguram para arrastar. Deitado, os botões ficam ao lado da imagem, sem cobrir nada. No modo Toque, um toque fora da imagem não vira clique. Se a rede cai, a imagem parada fica apagada e o topo diz Reconectando.
+
 Um dedo move o mouse (ou a imagem, no modo Toque). Dois rolam, com embalo, ou fazem pinça. Três trocam de janela, mostram todas ou a área de trabalho. O modo Jogo põe uma alavanca que vira W, A, S e D, uma área para mirar e até 14 teclas à escolha, por cima da imagem com o celular deitado e embaixo dela com ele em pé. As teclas ficam presas enquanto o dedo está nelas. Se o celular some, elas são soltas em 3 segundos; se alguém mexe no computador, na hora. Em jogo com anti-cheat nada disso funciona, de propósito.
 
 Um controle de videogame ligado no celular não vira controle no computador: o Windows só aceita um controle inventado por meio de um [driver próprio](https://learn.microsoft.com/windows-hardware/drivers/hid/virtual-hid-framework--vhf-), e o Box Box não instala driver.
