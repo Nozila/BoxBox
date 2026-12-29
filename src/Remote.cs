@@ -15,7 +15,7 @@ namespace BoxBox
         public char Kind; public int X, Y, Key, With; public string Text; internal const int Most = 64, Longest = 500;
         static readonly Dictionary<string, int> keys = new Dictionary<string, int> { { "esc", 27 }, { "tab", 9 }, { "enter", 13 }, { "back", 8 }, { "del", 46 }, { "ins", 45 }, { "home", 36 }, { "end", 35 }, { "pgup", 33 }, { "pgdn", 34 }, { "left", 37 }, { "up", 38 }, { "right", 39 }, { "down", 40 }, { "space", 32 }, { "win", 91 }, { "print", 44 }, { "plus", 0xBB }, { "minus", 0xBD } };
         /// Only the keys of this list exist for the phone. 0: no such key.
-        internal static int Code(string s) { int k; if (s == null) return 0; if (keys.TryGetValue(s, out k)) return k; if (s.Length == 1 && (s[0] >= 'a' && s[0] <= 'z' || s[0] >= '0' && s[0] <= '9')) return char.ToUpperInvariant(s[0]); return s.Length < 4 && s[0] == 'f' && int.TryParse(s.Substring(1), out k) && k >= 1 && k <= 12 ? 111 + k : 0; }
+        internal static int Code(string s) { int k; if (string.IsNullOrEmpty(s)) return 0; if (keys.TryGetValue(s, out k)) return k; if (s.Length == 1 && (s[0] >= 'a' && s[0] <= 'z' || s[0] >= '0' && s[0] <= '9')) return char.ToUpperInvariant(s[0]); return s.Length < 4 && s[0] == 'f' && int.TryParse(s.Substring(1), out k) && k >= 1 && k <= 12 ? 111 + k : 0; }
         /// null when a single one is out of form: a page that sends that is not ours, so nothing of it is done.
         internal static List<Act_> Read(object list)
         {
@@ -90,7 +90,7 @@ namespace BoxBox
         public object Do(string what, object body, Guest g, out int code, out byte[] raw)
         {
             raw = null; code = 200; if (body == null) { code = 400; return Ai.Map(); } Door d = door(); if (!d.On || !d.Live) { End("off"); code = 403; return Ai.Map("state", "off", "why", "off"); }
-            if (what == "ask") return Ask(g, out code); if (what == "how") return How(g); string k = Ai.Get(body, "key") as string; if (!Mine(g, k)) { code = 409; return How(g); }
+            if (what == "ask") return Ask(g, out code); if (what == "how") return How(g); if (what == "end") { bool asks; lock (gate) asks = state == "asking" && print == g.Print; if (asks) { End("phone"); return How(g); } } string k = Ai.Get(body, "key") as string; if (!Mine(g, k)) { code = 409; return How(g); }
             switch (what)
             {
                 case "look": raw = Look(body, k); if (raw == null) code = Mine(g, k) ? 429 : 409; return How(g);

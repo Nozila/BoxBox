@@ -106,7 +106,7 @@ namespace BoxBox
         public void Heard(double d, int bytes)
         {
             if (d < 0 || d > 60000) return; ms = ms < 0 ? d : d > ms ? ms * .5 + d * .5 : ms * .8 + d * .2; floor = floor < 0 || d < floor ? d : floor + Math.Min(.5, floor * .002); double good = Math.Max(90, floor * 1.6 + 50);
-            if (d > good * 1.8 || ms > good * 1.3) { calm = 0; if (++rough < 2 && d < good * 3) return; rough = 0; if (Level < steps.Length - 1) { Level++; ms = Math.Min(ms, good * 1.2); } } else if (bytes > 4000 && ms < good) { rough = 0; if (++calm < 10) return; calm = 0; if (Level > 0) Level--; }
+            if (d > good * 1.8 || ms > good * 1.3) { calm = 0; if (++rough < 2 && d < good * 6) return; rough = 0; if (Level < steps.Length - 1) { Level++; ms = Math.Min(ms, good * 1.2); } } else if (bytes > 4000 && ms < good) { rough = 0; if (++calm < 10) return; calm = 0; if (Level > 0) Level--; }
         }
     }
 

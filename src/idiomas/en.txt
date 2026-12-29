@@ -4447,3 +4447,13 @@ Nada grátis na 	Nothing free on
  agora	 right now
 Ver todas as lojas	See all stores
 A escolha fica guardada. Quando aparecer algo lá, você vê aqui.	Your choice is kept. When something shows up there, you will see it here.
+Deixar ver e usar esta tela?	Let them see and use this screen?
+Esse celular verá tudo que aparecer aqui e poderá usar o mouse e o teclado, até você parar.	That phone will see everything shown here and can use the mouse and keyboard until you stop it.
+Permitir	Allow
+Recusar	Decline
+ está vendo e usando esta tela	 is seeing and using this screen
+Usar este computador pelo celular	Use this computer from the phone
+Tela ao vivo, mouse e teclado. Cada vez que um celular pede, a pergunta aparece aqui, e um aviso fica na tela enquanto alguém estiver vendo.	Live screen, mouse and keyboard. Each time a phone asks, the question appears here, and a notice stays on the screen while someone is watching.
+Entrar sem perguntar: 	Enter without asking: 
+Quem estiver com esse celular desbloqueado entra direto. O aviso na tela continua.	Whoever has that phone unlocked gets straight in. The notice on the screen remains.
+Só pode ser ligado com a tela ao vivo encerrada.	It can only be turned on while the live screen is ended.
