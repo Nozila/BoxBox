@@ -4,8 +4,10 @@ use boxbox_agente::clock::{self, Moment, Remind};
 use boxbox_agente::done::{self, Case, Proof, YesNo};
 use boxbox_agente::form::{self, Form};
 use boxbox_agente::places::{self, Place};
-use boxbox_agente::{checks, course, hope, lists, money, near, preview, proofs, ranks, recall, runner, sight, steps, sums, talk};
-use boxbox_guarda::guard::{judge, Area, Question, Sight, Spot, Step};
+use boxbox_agente::reflex::{self, Home};
+use boxbox_agente::routine::{self, Routine};
+use boxbox_agente::{agent, apps, checks, course, hope, lists, money, near, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
 fn unescaped(s: &str) -> String {
@@ -175,6 +177,20 @@ fn taken(text: &str, now: Moment) -> String {
     format!("{when} {} [{}]", if timed { "com hora" } else { "sem hora" }, talk::join(&t, 0, t.len()))
 }
 
+/// The invented computer of rotinas.txt. The C# has the same one.
+fn home(mind: bool) -> Home {
+    let apps = ["Steam", "Discord", "Calculator", "Notepad", "Settings", "Google Chrome"].map(str::to_owned).to_vec();
+    Home { apps, mind, windows: true, ..Home::default() }
+}
+
+fn way(l: Option<Vec<steps::Line>>) -> Option<String> {
+    l.map(|l| l.iter().map(ToString::to_string).collect::<Vec<_>>().join("; "))
+}
+
+fn parsed(steps: &str) -> Vec<steps::Line> {
+    steps.lines().map(|l| steps::Line::parse(l).expect("a step")).collect()
+}
+
 /// None is "nada" in the files.
 fn answer(what: &str, a: &[String]) -> Option<String> {
     let s = |i: usize| a.get(i).map_or("", String::as_str);
@@ -250,6 +266,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "adiou" => checks::later(window(s(0)).as_ref(), window(s(1)).as_ref(), s(2), s(3)),
         "pede de novo" => checks::again(s(0), s(1)),
         "falta confirmar" => checks::sure(s(0), s(1), start(s(2)), s(3)),
+        "atrás de mais" => checks::more(&screen(1), s(0)).map(|x| x.name.clone()),
         "quantos faltaram" => checks::absent(s(0), s(1)),
         "campo ficou" => checks::took(s(0), start(s(1)), s(2)),
         "leva tudo junto" => checks::wider(s(0), s(1), &s(2).split('|').collect::<Vec<_>>()),
@@ -432,6 +449,39 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             money::range(p, moment(s(1))).map(|(a, b)| format!("{} {}", stamp(a), stamp(b)))
         }
         "passo" => steps::Line::parse(s(0)).map(|l| l.to_string()),
+        "atalho" => strokes::parse(s(0)).map(|l| {
+            let press = |p: &Vec<strokes::Key>| p.iter().map(|k| k.code.to_string()).collect::<Vec<_>>().join("+");
+            l.iter().map(press).collect::<Vec<_>>().join(" ")
+        }),
+        "segura" => Some(strokes::held(s(0)).to_string()),
+        "sem o tempo" => Some(strokes::bare(s(0))),
+        "cada aperto" => Some(presses(s(0)).join(" ")),
+        "tecla pedida" => yes(agent::unasked(s(0), s(1)).is_none()),
+        "só o nome" => Some(apps::bare(s(0))),
+        "programa" => apps::find(s(0), &home(false).apps, None).map(|i| home(false).apps[i].clone()),
+        "programas ditos" => Some(apps::named(s(0), &home(false).apps).join(",")).filter(|l| !l.is_empty()),
+        "site" => apps::site(s(0), Some(s(1)).filter(|q| !q.is_empty())),
+        "pasta" => yes(apps::folder(s(0)).is_some()),
+        "ajuste do Windows" => apps::panel(s(0)),
+        "conta em teclas" => reflex::sum(s(0)),
+        "direto" => way(reflex::plan(s(0), &home(false), false)),
+        "direto com IA" => way(reflex::plan(s(0), &home(true), false)),
+        "começo direto" => way(reflex::plan(s(0), &home(true), true)),
+        "é tarefa" => yes(reflex::purpose(s(0))),
+        "chave" => Some(routine::key(s(0))),
+        "caminho" => {
+            let steps = s(1).lines().map(str::to_owned).collect();
+            let all = [Routine { request: s(0).to_owned(), steps, ..Routine::default() }];
+            let same = routine::find(&all, s(2)).map(|i| all[i].steps.clone());
+            same.or_else(|| routine::fit(&all, s(2)).map(|(_, steps)| steps)).map(|l| l.join("; "))
+        }
+        "vale guardar" => yes(routine::worth(&parsed(s(0)), s(1))),
+        "é desenho" => yes(routine::drawn(s(0))),
+        "caminhos do programa" => {
+            let steps = s(1).lines().map(str::to_owned).collect();
+            let all = [Routine { request: s(0).to_owned(), steps, ..Routine::default() }];
+            Some(routine::near(&all, s(2), &[s(3).to_owned()]))
+        }
         "raízes" => Some(recall::stems(s(0)).join(" ")),
         "parecida" => Some(rounded(recall::alike(s(0), s(1)))),
         "acha" => {
@@ -473,4 +523,9 @@ fn understands_like_the_csharp() {
 #[test]
 fn reads_steps_and_remembers_like_the_csharp() {
     same("memoria.txt", include_str!("../../casos/memoria.txt"), 40);
+}
+
+#[test]
+fn knows_the_ways_like_the_csharp() {
+    same("rotinas.txt", include_str!("../../casos/rotinas.txt"), 110);
 }

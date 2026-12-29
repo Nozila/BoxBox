@@ -88,6 +88,23 @@ pub fn say(s: &Line) -> String {
     }
 }
 
+/// One step whole, for the person to say yes or no to it: nothing of it is cut. `name` is the one on the screen.
+pub fn exact(s: &Line, name: &str) -> String {
+    let at = if name.is_empty() { s.target.as_str() } else { name };
+    let at = if at.is_empty() { "algo sem nome".to_owned() } else { format!("“{at}”") };
+    let text = s.text.as_deref().unwrap_or("");
+    match s.verb.as_str() {
+        "abrir" => format!("Abrir {}", s.target),
+        "janela" => format!("Ir para a janela {at}"),
+        "clicar" => format!("Clicar em {at}"),
+        "duplo" => format!("Dar dois cliques em {at}"),
+        "direito" => format!("Clicar com o botão direito em {at}"),
+        "escrever" => format!("Escrever “{text}” em {at}"),
+        "tecla" => format!("Apertar {}", s.target),
+        _ => s.to_string(),
+    }
+}
+
 /// The whole answer: the steps, and that nothing was done.
 pub fn tell(steps: &[String], task: &str) -> String {
     let (mut s, mut n) = ("O que eu faria:".to_owned(), 0);

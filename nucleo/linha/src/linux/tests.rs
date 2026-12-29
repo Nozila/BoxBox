@@ -1,0 +1,313 @@
+//! A desktop that does not exist, that answers like AT-SPI does.
+use super::*;
+use boxbox_agente::hands::Click;
+use std::collections::BTreeMap;
+
+const ON: [u32; 3] = [ENABLED, SENSITIVE, SHOWING];
+
+#[derive(Debug, Clone, Default)]
+struct Thing {
+    parent: &'static str,
+    role: u32,
+    name: String,
+    states: Vec<u32>,
+    actions: &'static [&'static str],
+    text: String,
+    /// The value of a bar, from 0 to 1000.
+    value: f64,
+}
+
+/// One program, the terminal and whatever was asked of them.
+struct Desk {
+    things: Mutex<BTreeMap<u32, (String, Thing)>>,
+    asked: Mutex<Vec<String>>,
+    /// It keeps the list of its things ready.
+    cache: bool,
+}
+
+fn number(path: &str) -> u32 {
+    path.rsplit('/').next().and_then(|n| n.parse().ok()).unwrap_or(0)
+}
+
+fn path(n: u32) -> String {
+    if n == 0 { ROOT.to_owned() } else { format!("/org/a11y/atspi/accessible/{n}") }
+}
+
+fn said(data: &str) -> Result<Json, Trouble> {
+    Json::read(&format!("{{\"type\":\"x\",\"data\":{data}}}")).ok_or_else(|| Trouble::Said(format!("not JSON: {data}")))
+}
+
+fn words_of(states: &[u32]) -> String {
+    let all = states.iter().fold(0u64, |a, s| a | 1 << s);
+    format!("[{},{}]", all & 0xFFFF_FFFF, all >> 32)
+}
+
+impl Desk {
+    fn new(title: &str, cache: bool) -> Arc<Desk> {
+        let with = |more: &[u32]| [&ON[..], more].concat();
+        let t = |parent: &'static str, role, name: &str, states: Vec<u32>, actions| Thing { parent, role, name: name.to_owned(), states, actions, ..Thing::default() };
+        let all: Vec<(u32, Thing)> = vec![
+            (1, t("0", 23, title, with(&[ACTIVE]), &[])),
+            (2, t("1", 39, "", ON.to_vec(), &[])),
+            (3, t("2", 43, "Salvar", ON.to_vec(), &["click"])),
+            (4, Thing { text: "Compras".to_owned(), ..t("2", 79, "Título", with(&[FOCUSED, EDITABLE]), &["activate"]) }),
+            (5, t("2", PASSWORD, "Chave", ON.to_vec(), &["activate"])),
+            (6, t("2", 7, "Fixar", with(&[CHECKED]), &["click"])),
+            (7, t("2", 43, "Escondido", vec![ENABLED], &["click"])),
+            (8, t("2", 43, "Desfazer", vec![SHOWING], &["click"])),
+            (11, t("2", 32, "Bia", ON.to_vec(), &[])),
+            (12, t("2", 29, "Oi", ON.to_vec(), &[])),
+            (13, t("2", SCROLL_BAR, "", with(&[VERTICAL]), &[])),
+            (9, t("0", 16, "Aviso", ON.to_vec(), &[])),
+            (10, t("9", 43, "Agora não", ON.to_vec(), &["click"])),
+        ];
+        let things = all.into_iter().map(|(n, t)| (n, (path(n), t))).collect();
+        Arc::new(Desk { things: Mutex::new(things), asked: Mutex::default(), cache })
+    }
+
+    fn change(&self, n: u32, how: impl FnOnce(&mut Thing)) {
+        how(&mut self.things.lock().expect("things").get_mut(&n).expect("a thing").1);
+    }
+
+    fn get(&self, n: u32) -> Thing {
+        self.things.lock().expect("things")[&n].1.clone()
+    }
+
+    fn asked(&self) -> Vec<String> {
+        self.asked.lock().expect("asked").clone()
+    }
+
+    /// What was done, and not only asked.
+    fn did(&self) -> Vec<String> {
+        let does = ["DoAction", "SetTextContents", "SelectChild", "GrabFocus", "set-property", "GenerateKeyboardEvent"];
+        self.asked().into_iter().filter(|a| does.iter().any(|d| a.contains(d))).collect()
+    }
+
+    fn answer(&self, words: &[&str]) -> Result<Json, Trouble> {
+        self.asked.lock().expect("asked").push(words.join(" "));
+        let own = |n: u32| format!("[\":1.5\",\"{}\"]", path(n));
+        let mut all = self.things.lock().expect("things");
+        let no = || Err(Trouble::Said("Unknown method".to_owned()));
+        match words {
+            [_, "org.a11y.atspi.Registry", _, _, "GetChildren"] => return said(&format!("[[[\":1.4\",\"{ROOT}\"],[\":1.5\",\"{ROOT}\"]]]")),
+            [_, "org.a11y.atspi.Registry", ..] => return Ok(Json::Null),
+            ["get-property", ":1.4", ..] => return said("\"gnome-terminal-server\""),
+            [_, _, _, _, "GetItems"] if !self.cache => return no(),
+            [_, _, _, _, "GetItems"] => {
+                let item = |(n, (_, t)): (&u32, &(String, Thing))| {
+                    let kids = all.values().filter(|x| number(x.1.parent) == *n).count();
+                    format!("[{},{},{},0,{kids},[\"x\"],\"{}\",{},\"\",{}]", own(*n), own(0), own(number(t.parent)), t.name, t.role, words_of(&t.states))
+                };
+                let root = format!("[{},{},{},0,2,[\"x\"],\"Notas\",{PROGRAM},\"\",[0,0]]", own(0), own(0), own(99));
+                let items: Vec<String> = std::iter::once(root).chain(all.iter().map(item)).collect();
+                return said(&format!("[[{}]]", items.join(",")));
+            }
+            _ => {}
+        }
+        let n = number(words[2]);
+        let (what, rest) = (words[4], &words[5..]);
+        if n == 0 {
+            return match what {
+                "Name" => said("\"Notas\""),
+                "GetChildren" => said(&format!("[[{},{}]]", own(1), own(9))),
+                _ => no(),
+            };
+        }
+        let kids: Vec<u32> = all.iter().filter(|(_, x)| number(x.1.parent) == n).map(|(k, _)| *k).collect();
+        let Some((_, t)) = all.get_mut(&n) else { return no() };
+        match (what, rest) {
+            ("Name", _) => said(&format!("\"{}\"", t.name)),
+            ("GetRole", _) => said(&format!("[{}]", t.role)),
+            ("GetState", _) => said(&format!("[{}]", words_of(&t.states))),
+            ("GetChildren", _) => said(&format!("[[{}]]", kids.into_iter().map(own).collect::<Vec<_>>().join(","))),
+            ("GetIndexInParent", _) => said("[6]"),
+            ("GetText", _) => said(&format!("[\"{}\"]", t.text.replace('"', "\\\""))),
+            ("GetExtents", ["u", "0"]) => said(&format!("[[10,{},80,20]]", n * 30)),
+            ("NActions", _) => said(&t.actions.len().to_string()),
+            ("GetName", ["i", i]) => said(&format!("[\"{}\"]", t.actions[i.parse::<usize>().expect("a number")])),
+            ("DoAction", _) => said("[true]"),
+            ("GrabFocus", _) => {
+                t.states.push(ACTIVE);
+                said("[true]")
+            }
+            ("SetTextContents", ["s", text]) => {
+                (*text).clone_into(&mut t.text);
+                said("[true]")
+            }
+            ("SelectChild", _) => said("[true]"),
+            ("MinimumValue", _) => said("0"),
+            ("MaximumValue", _) => said("1000"),
+            ("CurrentValue", ["d", v]) => {
+                t.value = v.parse().expect("a number");
+                Ok(Json::Null)
+            }
+            ("CurrentValue", _) => said(&t.value.to_string()),
+            _ => no(),
+        }
+    }
+}
+
+fn hands(desk: &Arc<Desk>) -> Linux {
+    let desk = Arc::clone(desk);
+    let bus: Arc<Ask<'static>> = Arc::new(move |words: &[&str]| desk.answer(words));
+    Linux { bus: Some(bus), keys: true, ..Linux::new(&Stop::default()) }
+}
+
+/// The place of a thing in the list the AI reads.
+fn at(s: &Sight, name: &str) -> usize {
+    let all = s.spots.iter().chain(s.sides.iter().flat_map(|w| &w.spots));
+    all.enumerate().find(|(_, x)| x.name == name).map(|(i, _)| i).expect("a thing")
+}
+
+#[test]
+fn reads_the_front_window_and_the_one_beside() {
+    for cache in [true, false] {
+        let desk = Desk::new("Lista da Marina", cache);
+        let s = hands(&desk).look("").expect("a window");
+        let names: Vec<&str> = s.spots.iter().map(|x| x.name.as_str()).collect();
+        assert_eq!((s.app.as_str(), s.title.as_str()), ("Notas", "Lista da Marina"));
+        assert_eq!(names, ["Salvar", "Título", "Chave", "Fixar", "Desfazer", "Bia", "Oi"], "{cache}");
+        assert_eq!((s.spots[1].value.as_str(), s.spots[3].mark.as_deref()), ("Compras", Some("marcada")));
+        assert!(s.spots[2].secret && s.spots[2].value.is_empty() && s.spots[4].off && !s.spots[0].off);
+        assert_eq!(s.spots[0].place, Area { x: 10, y: 90, w: 80, h: 20 });
+        assert_eq!(s.focus.as_ref(), Some(&s.spots[1]));
+        assert_eq!((s.sides[0].title.as_str(), s.sides[0].spots[0].name.as_str(), s.sides[0].kin), ("Aviso", "Agora não", true));
+        // The terminal was asked for its name and nothing else, and nobody asked for the password.
+        let asked = desk.asked();
+        assert_eq!(asked.iter().filter(|a| a.contains(":1.4")).count(), 1);
+        assert!(!asked.iter().any(|a| a.contains("accessible/5 ") && a.contains("GetText")));
+        assert!(desk.did().is_empty());
+    }
+}
+
+#[test]
+fn a_private_window_says_only_why() {
+    let desk = Desk::new("Nubank", true);
+    let s = hands(&desk).look("").expect("a window");
+    assert!(s.shut.is_some() && s.title.is_empty() && s.spots.is_empty() && s.sides.is_empty());
+    // A terminal inside a program closes all of it.
+    let desk = Desk::new("Projeto", true);
+    desk.change(12, |t| t.role = TERMINAL);
+    assert_eq!(hands(&desk).look("").expect("a window").shut.as_deref(), Some(YOURS));
+    let bus: Arc<Ask<'static>> = Arc::new(|_: &[&str]| Err(Trouble::Late));
+    assert_eq!(Linux { bus: Some(bus), ..Linux::new(&Stop::default()) }.look("").expect("nothing").shut.as_deref(), Some(SILENT));
+}
+
+/// Older versions list the children instead of counting them.
+#[test]
+fn the_old_form_is_also_read() {
+    let old = r#"[[":1.5","/a/3"],[":1.5","/a/root"],[":1.5","/a/1"],[[":1.5","/a/4"]],["x"],"Salvar",43,"",[33554688,0]]"#;
+    let n = node(&Json::read(old).expect("JSON")).expect("a thing");
+    assert_eq!((n.name.as_str(), n.role, n.parent.path.as_str(), n.leaf), ("Salvar", 43, "/a/1", false));
+    assert!(n.is(SHOWING) && n.is(ENABLED) && !n.is(FOCUSED));
+    assert!(node(&Json::Null).is_none());
+}
+
+#[test]
+fn clicks_and_writes_without_the_mouse() {
+    let desk = Desk::new("Lista", true);
+    let mut h = hands(&desk);
+    let s = h.look("").expect("a window");
+    assert_eq!(h.click(at(&s, "Salvar"), Click::Once), Ok(()));
+    assert_eq!(h.click(at(&s, "Bia"), Click::Once), Ok(()));
+    assert_eq!(h.click(at(&s, "Agora não"), Click::Once), Ok(()));
+    // Nothing of it goes through a shell, and nothing is an option.
+    let text = "-h; $(ls) \"pão\"";
+    assert_eq!(h.write(at(&s, "Título"), text), Ok(()));
+    assert_eq!(desk.get(4).text, text);
+    let did = desk.did();
+    assert!(did[0].contains("accessible/3 ") && did[0].ends_with("DoAction i 0") && did[1].contains("accessible/2 ") && did[1].ends_with("SelectChild i 6"));
+    assert!(did[2].contains("accessible/10 ") && did.len() == 4, "{did:?}");
+}
+
+#[test]
+fn what_cannot_be_done_is_said_and_not_done() {
+    let desk = Desk::new("Lista", true);
+    let mut h = hands(&desk);
+    let s = h.look("").expect("a window");
+    for (name, how) in [("Oi", Click::Once), ("Salvar", Click::Right), ("Salvar", Click::Twice)] {
+        assert!(matches!(h.click(at(&s, name), how), Err(Lost::Broken(why)) if why.contains(name) && why.contains("Não fiz nada")));
+    }
+    assert_eq!(h.write(at(&s, "Chave"), "x"), Err(Lost::Broken(crate::screen::SECRET.to_owned())));
+    assert!(h.write(at(&s, "Salvar"), "x").is_err() && h.click(99, Click::Once) == Err(Lost::Changed));
+    assert!(desk.did().is_empty(), "{:?}", desk.did());
+}
+
+/// Between the look and the hand the program changed: what is there now is not what the yes was for.
+#[test]
+fn what_changed_is_not_touched() {
+    let changes: [fn(&Desk); 5] = [
+        |d| d.change(3, |t| t.name = "Excluir".to_owned()),
+        |d| d.change(3, |t| t.states = vec![ENABLED]),
+        |d| d.change(3, |t| t.states = vec![SHOWING]),
+        |d| d.change(3, |t| t.role = PASSWORD),
+        |d| d.change(1, |t| t.name = "Outra".to_owned()),
+    ];
+    for change in changes {
+        let desk = Desk::new("Lista", true);
+        let mut h = hands(&desk);
+        let s = h.look("").expect("a window");
+        change(&desk);
+        assert_eq!(h.click(at(&s, "Salvar"), Click::Once), Err(Lost::Changed));
+        assert!(desk.did().is_empty());
+    }
+}
+
+#[test]
+fn keys_go_down_and_up_and_only_to_the_window_that_was_seen() {
+    let desk = Desk::new("Lista", true);
+    let mut h = hands(&desk);
+    h.look("").expect("a window");
+    assert_eq!(h.tap(&["ctrl", "shift", "s"]), Ok(()));
+    let keys: Vec<String> = desk.did().iter().map(|a| a.split("isu ").nth(1).expect("a key").to_owned()).collect();
+    assert_eq!(keys, ["37  0", "50  0", "115  3", "50  1", "37  1"]);
+    assert!(h.tap(&["ctrl"]).is_err() && h.hold("w").is_err() && h.held.is_empty());
+    assert_eq!(h.hold("right"), Ok(()));
+    h.release();
+    assert_eq!(desk.did().len(), 7);
+
+    // It is not in front any more: it is asked to come, and only then the key goes.
+    desk.change(1, |t| t.states = ON.to_vec());
+    assert_eq!(h.tap(&["enter"]), Ok(()));
+    assert!(desk.did()[7].ends_with("GrabFocus") && desk.did().len() == 9);
+
+    // The password has the keyboard.
+    desk.change(4, |t| t.states = ON.to_vec());
+    desk.change(5, |t| t.states.push(FOCUSED));
+    h.look("").expect("a window");
+    assert!(h.tap(&["a"]).is_err() && h.tap(&["enter"]).is_err() && desk.did().len() == 9);
+
+    // Where no key can be pressed, Enter is still the action of what has the focus.
+    let desk = Desk::new("Lista", true);
+    let mut h = Linux { keys: false, ..hands(&desk) };
+    h.look("").expect("a window");
+    assert_eq!((h.tap(&["enter"]), h.tap(&["ctrl", "s"]).is_err()), (Ok(()), true));
+    assert!(desk.did().len() == 1 && desk.did()[0].contains("accessible/4 "));
+}
+
+#[test]
+fn the_window_moves_and_changes() {
+    let desk = Desk::new("Lista", true);
+    let mut h = hands(&desk);
+    h.look("").expect("a window");
+    assert_eq!((h.scroll(true, 3), desk.get(13).value), (Ok(()), 180.0));
+    assert_eq!((h.scroll(false, 10), desk.get(13).value), (Ok(()), 0.0));
+
+    assert!(matches!(h.front("agenda"), Err(Lost::Broken(why)) if why.contains("Lista; Aviso")));
+    assert_eq!(h.front("aviso"), Ok(()));
+    assert_eq!(h.look("").expect("a window").title, "Aviso");
+}
+
+/// The person went to the terminal to answer: the work goes on in the window it was in.
+#[test]
+fn an_answer_in_the_terminal_does_not_change_the_window() {
+    let desk = Desk::new("Lista", true);
+    desk.change(1, |t| t.states = ON.to_vec());
+    let mut h = hands(&desk);
+    assert!(h.look("").expect("nothing in front").shut.is_some());
+    desk.change(1, |t| t.states.push(ACTIVE));
+    let s = h.look("").expect("a window");
+    desk.change(1, |t| t.states = ON.to_vec());
+    assert_eq!(h.look("").expect("the same window").title, "Lista");
+    assert_eq!(h.click(at(&s, "Salvar"), Click::Once), Ok(()));
+}

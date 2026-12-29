@@ -101,6 +101,19 @@ fn no_key_stays_down() {
     assert!(screen.held().is_empty());
 }
 
+/// Several shortcuts in a row, one key held for some time, and a name that no key has.
+#[test]
+fn keys_in_a_row_and_held() {
+    let mut screen = Fake::new(vec![window("Texto", &[("texto", "Oi")])]);
+    assert_eq!(step(&mut screen, "copia tudo", "tecla Ctrl + A ctrl+c", false), Ok(Did::Done));
+    assert_eq!(step(&mut screen, "anda", "tecla w 1s", false), Ok(Did::Done));
+    assert_eq!(screen.done, ["tecla ctrl+a", "tecla ctrl+c", "tecla w"]);
+    for bad in ["tecla fn+a", "tecla a b 2s"] {
+        assert!(matches!(step(&mut screen, "faz isso", bad, false), Err(Lost::Broken(_))), "{bad}");
+    }
+    assert!(screen.held().is_empty() && screen.done.len() == 3);
+}
+
 /// Enter presses the button that has the focus, and sends what is in the box of a message.
 #[test]
 fn enter_answers_for_what_has_the_focus() {

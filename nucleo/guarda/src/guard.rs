@@ -146,6 +146,9 @@ rules! {
     PRIVATE = net(p::PRIVATE);
     CLOSED = net(r"^(?:cmd|powershell|pwsh|windowsterminal|openconsole|conhost|regedit|mmc|taskmgr|consent|avpui|avp|securityhealthhost|securityhealthsystray|keepass|keepassxc|bitwarden|1password|credwiz|wscript|mshta)$");
     BROWSER = net(r"^(?:chrome|msedge|firefox|brave|opera|opera_gx|vivaldi|chromium|arc|zen|librewolf)(?:\.exe)?$");
+    // The same ones as Linux and Mac call them.
+    ELSEWHERE = net(r"^(?:(?:org\.)?(?:google[ -]chrome|microsoft[ -]edge|(?:mozilla )?firefox(?:[ -]esr| developer edition| nightly)?|brave[ -]browser|chromium(?:[ -]browser)?|opera(?: gx)?|vivaldi(?:-stable)?|safari|epiphany|gnome[ .](?:web|epiphany)|falkon|konqueror))$");
+    FILES = net(r"^(?:explorer|(?:org\.gnome\.)?nautilus|(?:org\.kde\.)?dolphin|nemo|thunar|caja|pcmanfm|finder|files|arquivos$)");
     BIN = net(r"\b(?:lixeira|recycle bin|trash|lixo)\b");
     SECRETS = net(r"\b(?:senha|password|cvv|cvc|numero do cartao|card number)\b");
     CARD = net(r"(?:\d[ .-]?){13,19}");
@@ -194,7 +197,8 @@ fn no(why: impl Into<String>) -> Answer {
 
 /// A browser, by the name of its program.
 pub fn browser(app: &str) -> bool {
-    hit(&BROWSER, &plain(app))
+    let app = plain(app);
+    hit(&BROWSER, &app) || hit(&ELSEWHERE, app.trim())
 }
 
 /// The total that is written on the screen, or None.
@@ -367,7 +371,7 @@ fn chatting(w: Option<&Sight>, last_box: &str) -> bool {
 }
 
 fn in_files(w: Option<&Sight>) -> bool {
-    w.is_some_and(|w| visible(&plain(&w.app)).starts_with("explorer"))
+    w.is_some_and(|w| hit(&FILES, &visible(&plain(&w.app))))
 }
 
 /// Goes, asks or is refused.
@@ -671,6 +675,24 @@ mod tests {
         assert!(!closed("chrome.exe", "Receita", "https://exemplo.com", ask));
     }
 
+    /// Browsers and folders have other names outside Windows, and the rules about them are the same.
+    #[test]
+    fn the_programs_of_linux_and_mac() {
+        for app in ["Google Chrome", "Firefox", "firefox-esr", "Brave Browser", "Safari", "org.gnome.Epiphany", "msedge.exe"] {
+            assert!(browser(app), "{app}");
+        }
+        assert!(!browser("Chrome Remote") && !browser("Notas"));
+        assert!(shut("Google Chrome", "ChatGPT - Google Chrome", "", "abre a receita", &[]).is_some());
+        let erase = |app: &str| {
+            let w = Sight { app: app.into(), ..Sight::default() };
+            judged(&Step { verb: "tecla".into(), target: "delete".into(), ..Step::default() }, None, &w)
+        };
+        for app in ["explorer.exe", "org.gnome.Nautilus", "Finder", "Dolphin", "Files"] {
+            assert_eq!(erase(app), Verdict::Ask, "{app}");
+        }
+        assert_eq!(erase("Notas"), Verdict::Go);
+    }
+
     fn spot(kind: &str, name: &str, x: i32) -> Spot {
         let place = Area { x, y: 0, w: 50, h: 50 };
         Spot { kind: kind.into(), name: name.into(), place, ..Spot::default() }
@@ -762,7 +784,7 @@ mod tests {
     fn every_expression_is_built() {
         let all = [
             &*PEEKS, &MONEY, &CASH, &GOODS, &ENDING, &RISKY, &VAULT, &BANK, &BANK_TITLE, &TALKS, &TALK_BOX, &SCRIPT,
-            &SMALL_SCRIPT, &PRIVATE, &CLOSED, &BROWSER, &BIN, &SECRETS, &CARD, &HOTKEY, &HELD, &DELETE, &PUSH, &BARE_SITE,
+            &SMALL_SCRIPT, &PRIVATE, &CLOSED, &BROWSER, &ELSEWHERE, &FILES, &BIN, &SECRETS, &CARD, &HOTKEY, &HELD, &DELETE, &PUSH, &BARE_SITE,
             &SCHEME, &INSIDE, &COMMON, &SEARCH, &BREAKS, &DIGITS, &NOT_A_CODE, &TOTAL, &ITEMS, &AMOUNT, &SPACES, &BARE, &EVERY,
             &MINDS, &MIND_TITLE,
         ];

@@ -4,9 +4,11 @@
 //! What this does not do: it is not a cage. The child reads and writes the same files as the person. On Linux and Mac a
 //! program that leaves the group on purpose (`setsid`) gets away, and nobody ends the children if Box Box itself is killed.
 //! On Windows neither happens, because the system itself ends the job.
+//!
+//! What the person asked to open is the opposite: [`open`] starts it and lets go of it.
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -205,6 +207,31 @@ pub fn run(order: &Order, stop: &AtomicBool) -> io::Result<Told> {
     let over = held.finish()?;
     let cut = if last_words(&news, open) { cut.or(Some(End::Loud)) } else { cut };
     Ok(Told { end: cut.unwrap_or(End::Itself(over.code())), out: taken(&out), err: taken(&err) })
+}
+
+/// Starts a program that the person asked for, and that goes on when Box Box ends. It sees the environment of the person, but
+/// not what is only of Box Box, whose names begin with `own`. Waits for `first` to see if it ends at once: the code it ended
+/// with, or None while it runs.
+pub fn open(program: &Path, args: &[OsString], own: &str, first: Duration) -> io::Result<Option<ExitStatus>> {
+    if !program.is_absolute() {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "the program needs its whole path"));
+    }
+    let mut command = Command::new(program);
+    command.args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    for (name, _) in std::env::vars_os().filter(|(name, _)| name.to_string_lossy().starts_with(own)) {
+        command.env_remove(name);
+    }
+    tree::apart(&mut command);
+    let (mut child, late) = (command.spawn()?, Instant::now() + first);
+    while Instant::now() < late {
+        if let Some(over) = child.try_wait()? {
+            return Ok(Some(over));
+        }
+        thread::sleep(BEAT);
+    }
+    // Somebody has to hear that it ended, or it stays in the list of the system.
+    let _ = thread::Builder::new().name("aberto".to_owned()).spawn(move || child.wait());
+    Ok(None)
 }
 
 /// None when it ended by itself, or why it has to be ended.

@@ -11,6 +11,14 @@ pub(super) fn prepare(command: &mut Command) {
     command.process_group(0);
 }
 
+/// Leaves our terminal and our group: closing the terminal, or Ctrl+C in it, does not reach the program.
+pub(super) fn apart(command: &mut Command) {
+    // SAFETY: it runs between the fork and the exec, and only calls `setsid` and reads `errno`, which may be done there.
+    unsafe {
+        command.pre_exec(|| if libc::setsid() == -1 { Err(io::Error::last_os_error()) } else { Ok(()) });
+    }
+}
+
 impl Tree {
     pub(super) fn hold(child: &Child) -> io::Result<Tree> {
         // The group has the number of its head. 0 and 1 would be ourselves and everybody.

@@ -1,0 +1,128 @@
+# Os pedidos que não precisam de IA (Reflex e Apps), as teclas (Strokes) e os caminhos aprendidos (Routine).
+# Os mesmos casos para as duas versões: src/TestsAgent.cs e nucleo/agente/tests/casos.rs.
+# resposta, o que é perguntado e com o quê. Separados por tabulação; \n é outra linha, \\ é uma barra e nada é não responder.
+# teclas: os números de cada aperto, na ordem em que descem
+17+65 17+67	atalho	ctrl+a ctrl+c
+17+187	atalho	ctrl++
+17+16+27	atalho	Control+Shift+Esc
+123	atalho	f12
+118	atalho	f7
+32	atalho	espaço
+189	atalho	-
+nada	atalho	fn+a
+nada	atalho	
+nada	atalho	ctrl+alt+shift+win+a
+nada	atalho	ctrl + s
+nada	atalho	a b c d e f g h i j k l m
+3	segura	w 3s
+10	segura	w 45s
+0	segura	s
+0	segura	ctrl+s
+2	segura	ctrl+w 2 s
+s	sem o tempo	s 2s
+ctrl+s	sem o tempo	ctrl+s
+w	sem o tempo	w 10s
+ctrl+c win+r ctrl+shift+esc	cada aperto	Control+C  Windows + R, shift+ctrl+escape
+w	cada aperto	w 3s
+# teclas que salvam, fecham ou apagam sem ninguém pedir
+não	tecla pedida	ctrl+s	abre as configurações
+não	tecla pedida	ctrl+w	lê a página
+não	tecla pedida	alt+f4	abre a steam
+não	tecla pedida	alt+tab	abre a steam
+não	tecla pedida	delete	escreve um texto
+sim	tecla pedida	ctrl+s	escreve oi e salva
+sim	tecla pedida	ctrl+w	fecha essa aba
+sim	tecla pedida	delete	apaga a última linha
+sim	tecla pedida	ctrl+l	abre um site
+não	tecla pedida	ctrl+a delete	conta as palavras
+# nomes de programas, sites, pastas e ajustes. Neste computador inventado há Steam, Discord, Calculator, Notepad, Settings e Google Chrome
+steam	só o nome	minha steam software
+spotify	só o nome	o aplicativo do Spotify
+discord	só o nome	Discord no meu pc
+discord	só o nome	meu discord entao
+Calculator	programa	calculadora
+Discord	programa	meu discord
+Steam	programa	stim
+Notepad	programa	bloco de notas
+Google Chrome	programa	chrome
+Google Chrome	programa	goggle chrome
+nada	programa	impressora
+nada	programa	a
+Steam,Discord	programas ditos	abre a steam e o discord
+nada	programas ditos	abre a impressora
+https://www.google.com/maps/search/p%C3%A3o%20de%20queijo	site	Google Maps	pão de queijo
+https://www.youtube.com/	site	youtube	
+nada	site	gmail	boletos
+nada	site	padaria	
+sim	pasta	minhas imagens
+sim	pasta	pasta de downloads
+não	pasta	fotos da praia
+ms-settings:sound	ajuste do Windows	configurações de som
+ms-settings:nightlight	ajuste do Windows	a tela da luz noturna do Windows
+ms-settings:sound	ajuste do Windows	som do windows
+nada	ajuste do Windows	configurações
+nada	ajuste do Windows	a tela do jogo
+# contas na calculadora
+7*8	conta em teclas	7 vezes 8
+7*8	conta em teclas	7x8
+(3+4)*2	conta em teclas	(3 mais 4) vezes 2
+10-2,5	conta em teclas	10 menos 2,5
+12,5/2	conta em teclas	12,5 dividido por 2
+nada	conta em teclas	7
+nada	conta em teclas	sete vezes oito
+# o pedido inteiro em passos
+abrir https://www.youtube.com/results?search_query=lofi	direto	abre o YouTube e pesquisa lofi
+abrir https://www.amazon.com.br/s?k=placa%20de%20v%C3%ADdeo	direto	pesquisa placa de vídeo na amazon
+abrir bloco de notas; escrever - | oi	direto	abre o bloco de notas e escreve oi
+tecla ctrl+w	direto	fecha a aba
+tecla ctrl+s	direto	aperta ctrl e s
+clicar "salvar"	direto	clica em salvar
+abrir ms-settings:sound	direto	abre as configurações de som
+abrir https://github.com	direto	abre github.com
+abrir chrome; abrir https://github.com	direto	abre o chrome e vai para github.com
+nada	direto	abre o arquivo notas.txt
+nada	direto	responde o último email
+nada	direto	escreve um texto sobre gatos
+nada	direto	abre o programa que eu usei ontem
+abrir steam	direto	abre a steam
+abrir minha steam	direto	abre minha steam
+abrir steam pra mim	direto	Box Box, abre a steam pra mim
+abrir da Steam no meu pc	direto	abre o aplicativo da Steam no meu pc
+tecla w 4s	direto	segura a tecla w por 4 segundos
+nada	direto	escreve no caderno, na página da casa, que falta sabão
+rolar baixo 5	direto	rola a tela para baixo
+tecla ctrl+a ctrl+c	direto	copia tudo
+nada	direto com IA	Abre a Steam e busca pelo amigo Leo para verificar seu nível
+nada	direto com IA	pesquisa meu amigo Leo na steam
+abrir https://www.youtube.com/results?search_query=lofi	direto com IA	abre o youtube e pesquisa lofi
+# só o começo, e a IA segue dali
+abrir calculadora; escrever - | 7*8=	começo direto	abre a calculadora e calcula 7 vezes 8
+abrir calculadora; escrever - | 12,5/2=	começo direto	abre a calculadora e me diz quanto é 12,5 dividido por 2
+abrir steam	começo direto	abre a steam e me fala quem está online
+nada	começo direto	calcula 7 vezes 8
+abrir bloco de notas	começo direto	abre o bloco de notas e escreve lista de compras com três itens
+abrir bloco de notas; escrever - | lista de compras com três itens	começo direto	abre o bloco de notas e escreve "lista de compras com três itens"
+# o que é tarefa não vai para a caixa de busca
+sim	é tarefa	meu amigo Leo
+sim	é tarefa	o preço para comparar
+não	é tarefa	receita de bolo
+não	é tarefa	hades
+# caminhos aprendidos: o pedido, os passos um por linha e o pedido de agora
+abre calculadora	chave	Por favor, abre a calculadora pra mim
+abrir https://loja.com/busca?q=bota%20de%20couro&ordem=1; clicar "Menor preço"	caminho	pesquisa tênis branco na loja e ordena por preço	abrir https://loja.com/busca?q=t%C3%AAnis%20branco&ordem=1\nclicar "Menor preço"	pesquisa bota de couro na loja e ordena por preço
+abrir https://loja.com/busca?q=P%C3%A3o%20de%20A%C3%A7%C3%BAcar&ordem=1; clicar "Menor preço"	caminho	pesquisa tênis branco na loja e ordena por preço	abrir https://loja.com/busca?q=t%C3%AAnis%20branco&ordem=1\nclicar "Menor preço"	pesquisa Pão de Açúcar na loja e ordena por preço
+abrir https://loja.com/busca?q=t%C3%AAnis%20branco&ordem=1; clicar "Menor preço"	caminho	pesquisa tênis branco na loja e ordena por preço	abrir https://loja.com/busca?q=t%C3%AAnis%20branco&ordem=1\nclicar "Menor preço"	pesquisa o tênis branco na loja e ordena por preço
+nada	caminho	pesquisa tênis branco na loja e ordena por preço	abrir https://loja.com/busca?q=t%C3%AAnis%20branco&ordem=1\nclicar "Menor preço"	pesquisa tênis branco na loja e compra
+nada	caminho	pesquisa tênis branco na loja e ordena por preço	abrir https://loja.com/busca?q=t%C3%AAnis%20branco&ordem=1\nclicar "Menor preço"	abre a loja
+abrir bloco de notas; escrever "Editor" | bom dia para o Rafa	caminho	manda oi para o Rafa no bloco	abrir bloco de notas\nescrever "Editor" | oi para o Rafa	manda bom dia para o Rafa no bloco
+nada	caminho	clica em salvar na página	clicar "Salvar"	clica em excluir na página
+não	vale guardar	clicar "Nome"\nescrever "Nome" | valor que estava na tela	preenche o nome
+sim	vale guardar	clicar "Nome"\nescrever "Nome" | ana	preenche o nome com ana
+não	vale guardar	clicar "Nome"	clica no nome
+não	vale guardar	abrir notas\nclicar 3	abre as notas
+não	vale guardar	abrir https://loja.com/?q=segredo\nclicar "Buscar"	busca tênis
+sim	vale guardar	abrir https://loja.com/?q=t%C3%AAnis\nclicar "Buscar"	busca tênis
+sim	é desenho	desenhar | um gato
+não	é desenho	clicar "Desenhar"
+“no obs, troca a resolução”: clicar "Configurações" > clicar "Vídeo"	caminhos do programa	no obs, troca a resolução	clicar "Configurações"\nclicar "Vídeo"	no obs, coloca 30 quadros	OBS Studio
+	caminhos do programa	no paint, corta a foto	clicar "Selecionar"\nclicar "Cortar"	no obs, coloca 30 quadros	OBS Studio
