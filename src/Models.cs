@@ -102,12 +102,21 @@ namespace BoxBox
         }
         static List<object> Offer(object tools) { List<object> l = new List<object>(); foreach (object t in Ai.List(tools)) l.Add(Ai.Map("type", "function", "function", Ai.Map("name", Ai.Get(t, "name"), "description", Ai.Get(t, "description"), "parameters", Ai.Get(t, "parameters")))); return l; }
         /// The same form, with no room for spaces and line breaks: left free, a model in this computer spends two words in five on them. null when the form has something this does not know how to write.
+        static readonly string[] Mute = { "clicar", "duplo", "direito", "somar", "ate", "passar" };
         internal static string Tight(object shape)
         {
             IDictionary<string, object> fields = Ai.Get(shape, "properties") as IDictionary<string, object>; if (fields == null || fields.Count == 0) return null; StringBuilder root = new StringBuilder("root ::= \"{\""), rules = new StringBuilder(); int n = 0; foreach (KeyValuePair<string, object> f in fields)
             {
                 if (!Regex.IsMatch(f.Key, "^[a-z_]+$")) return null; string rule = "f" + n, type = Ai.Get(f.Value, "type") as string; object most = Ai.Get(f.Value, "maxLength"); string[] only = Ai.Get(f.Value, "enum") as string[]; root.Append(n++ > 0 ? " \",\" gap" : "").Append(" \"\\\"" + f.Key + "\\\":\" gap " + rule); /* one space is allowed where the model is used to it: without it, it writes a colon inside the text and loses the thread */ rules.Append("\n" + rule + " ::= ");
                 if (only != null) { for (int i = 0; i < only.Length; i++) { if (!Regex.IsMatch(only[i], @"^[\w .-]+$")) return null; rules.Append((i > 0 ? " | " : "") + "\"\\\"" + only[i] + "\\\"\""); } } else if (type == "string") rules.Append("\"\\\"\" char" + (most == null ? "*" : "{0," + most + "}") + " \"\\\"\""); else if (type == "integer") rules.Append("\"0\" | \"-\"? [1-9] [0-9]{0,8}"); else if (type == "boolean") rules.Append("\"true\" | \"false\""); else return null;
+            }
+            string all = root.ToString(); object act = fields.ContainsKey("acao") ? fields["acao"] : null; string[] verbs = act == null ? null : Ai.Get(act, "enum") as string[]; int cut = all.IndexOf(" \"\\\"acao\\\":\" gap f", StringComparison.Ordinal); string last = " \"\\\"texto\\\":\" gap f" + (n - 1);
+            if (verbs != null && cut > 0 && all.EndsWith(last)) /* a click needs no text: small models fill it with an explanation that nobody reads, and that takes longer than the click */
+            {
+                string[] quiet = Array.FindAll(verbs, delegate(string v) { return Array.IndexOf(Mute, v) >= 0; }), rest = Array.FindAll(verbs, delegate(string v) { return Array.IndexOf(Mute, v) < 0; }); Match m = Regex.Match(all.Substring(cut), "^( \"\\\\\"acao\\\\\":\" gap) f\\d+(.*)$"); if (quiet.Length > 0 && rest.Length > 0 && m.Success)
+                {
+                    string tail = m.Groups[2].Value; Converter<string, string> say = delegate(string v) { return "\"\\\"" + v + "\\\"\""; }; root = new StringBuilder(all.Substring(0, cut) + m.Groups[1].Value + " (quiet" + tail.Substring(0, tail.Length - last.Length) + " \"\\\"texto\\\":\" gap \"\\\"\\\"\" | loud" + tail + ")"); rules.Append("\nquiet ::= " + string.Join(" | ", Array.ConvertAll(quiet, say)) + "\nloud ::= " + string.Join(" | ", Array.ConvertAll(rest, say)));
+                }
             }
             return root + " \"}\"" + rules + "\ngap ::= \" \"?\nchar ::= [^\"\\\\\\x00-\\x1F] | \"\\\\\" [\"\\\\/bfnrt]";
         }
