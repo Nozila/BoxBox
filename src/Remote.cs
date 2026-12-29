@@ -1,0 +1,207 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using Uia;
+
+namespace BoxBox
+{
+    /// What the phone asked the mouse and the keyboard to do, already checked. Kind: m move, d and u button, w wheel, t text, k key.
+    sealed class Act_
+    {
+        public char Kind; public int X, Y, Key, With; public string Text; internal const int Most = 64, Longest = 500;
+        static readonly Dictionary<string, int> keys = new Dictionary<string, int> { { "esc", 27 }, { "tab", 9 }, { "enter", 13 }, { "back", 8 }, { "del", 46 }, { "ins", 45 }, { "home", 36 }, { "end", 35 }, { "pgup", 33 }, { "pgdn", 34 }, { "left", 37 }, { "up", 38 }, { "right", 39 }, { "down", 40 }, { "space", 32 }, { "win", 91 }, { "print", 44 }, { "plus", 0xBB }, { "minus", 0xBD } };
+        /// Only the keys of this list exist for the phone. 0: no such key.
+        internal static int Code(string s) { int k; if (s == null) return 0; if (keys.TryGetValue(s, out k)) return k; if (s.Length == 1 && (s[0] >= 'a' && s[0] <= 'z' || s[0] >= '0' && s[0] <= '9')) return char.ToUpperInvariant(s[0]); return s.Length < 4 && s[0] == 'f' && int.TryParse(s.Substring(1), out k) && k >= 1 && k <= 12 ? 111 + k : 0; }
+        /// null when a single one is out of form: a page that sends that is not ours, so nothing of it is done.
+        internal static List<Act_> Read(object list)
+        {
+            object[] all = list as object[]; if (all == null || all.Length > Most) return null; List<Act_> r = new List<Act_>(); foreach (object o in all)
+            {
+                object[] a = o as object[]; string kind = a == null || a.Length < 2 ? null : a[0] as string; if (kind == null || kind.Length != 1) return null; Act_ x = new Act_(); x.Kind = kind[0]; switch (x.Kind)
+                {
+                    case 'm': if (a.Length != 3 || !(a[1] is int) || !(a[2] is int)) return null; x.X = (int)a[1]; x.Y = (int)a[2]; break;
+                    case 'w': if (a.Length != 3 || !(a[1] is int) || !(a[2] is int)) return null; x.X = Math.Max(-2400, Math.Min(2400, (int)a[1])); x.Y = Math.Max(-2400, Math.Min(2400, (int)a[2])); break;
+                    case 'd': case 'u': if (a.Length != 2 || !(a[1] is int) || (int)a[1] < 0 || (int)a[1] > 2) return null; x.Key = (int)a[1]; break;
+                    case 't': x.Text = a[1] as string; if (a.Length != 2 || x.Text == null || x.Text.Length > Longest) return null; break;
+                    case 'k': x.Key = Code(a[1] as string); if (a.Length != 3 || x.Key == 0 || !(a[2] is int) || (int)a[2] < 0 || (int)a[2] > 15) return null; x.With = (int)a[2]; break;
+                    default: return null;
+                }
+                r.Add(x);
+            }
+            return r;
+        }
+        /// A pixel of the monitor the phone is looking at, on the whole desktop. Never leaves that monitor.
+        internal static Point Place(Rectangle monitor, int x, int y) { return new Point(monitor.X + Math.Max(0, Math.Min(monitor.Width - 1, x)), monitor.Y + Math.Max(0, Math.Min(monitor.Height - 1, y))); }
+    }
+
+    /// The mouse and the keyboard of this computer.
+    interface IWrist { void Move(Point p); void Button(int which, bool down); void Wheel(int down, int right); void Key(int key, int with); void Text(string s); /* a password is being asked for */ bool Secret(); /* the desktop of the user is on the screen, not the one of Windows */ bool Here(); /* why nothing can be done in the program in front, or null */ string Barred(); void Lock(); }
+
+    sealed class Wrist : IWrist
+    {
+        [StructLayout(LayoutKind.Explicit, Size = 40)] struct Input { [FieldOffset(0)] public int Kind; [FieldOffset(8)] public int X; [FieldOffset(12)] public int Y; [FieldOffset(16)] public int Data; [FieldOffset(20)] public uint MouseFlags; [FieldOffset(8)] public ushort Key; [FieldOffset(10)] public ushort Scan; [FieldOffset(12)] public uint KeyFlags; [FieldOffset(24)] public long KeyMark; [FieldOffset(32)] public long MouseMark; }
+        [DllImport("user32", SetLastError = true)] static extern uint SendInput(uint n, Input[] i, int size); [DllImport("user32")] static extern bool SetCursorPos(int x, int y); [DllImport("user32")] static extern int GetSystemMetrics(int what); [DllImport("user32")] static extern uint MapVirtualKey(uint key, uint how); [DllImport("user32")] static extern bool LockWorkStation();
+        [DllImport("user32", SetLastError = true)] static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint access); [DllImport("user32")] static extern bool CloseDesktop(IntPtr d); [DllImport("user32", CharSet = CharSet.Unicode)] static extern bool GetUserObjectInformation(IntPtr o, int what, StringBuilder b, int size, out int need);
+        [DllImport("user32")] static extern IntPtr GetForegroundWindow(); [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h, out int p);
+        int last; /* when it last did something, on the clock of Windows */ internal int Last { get { return Thread.VolatileRead(ref last); } }
+        /// Everything carries the mark that the other parts of the program already know as not being the user.
+        void Send(params Input[] l) { for (int i = 0; i < l.Length; i++) if (l[i].Kind == 1) l[i].KeyMark = Takeover.Stamp; else l[i].MouseMark = Takeover.Stamp; Thread.VolatileWrite(ref last, Environment.TickCount); SendInput((uint)l.Length, l, 40); Thread.VolatileWrite(ref last, Environment.TickCount); }
+        static Input Mouse(uint how, int data) { Input i = new Input(); i.MouseFlags = how; i.Data = data; return i; }
+        public void Move(Point p) { Input i = Mouse(0xC001, 0); i.X = Hands.Scale(p.X, GetSystemMetrics(76), GetSystemMetrics(78)); i.Y = Hands.Scale(p.Y, GetSystemMetrics(77), GetSystemMetrics(79)); Send(i); }
+        public void Button(int which, bool down) { Send(Mouse(which == 0 ? down ? 2u : 4u : which == 1 ? down ? 8u : 16u : down ? 32u : 64u, 0)); }
+        public void Wheel(int down, int right) { if (down != 0) Send(Mouse(0x800, -down)); if (right != 0) Send(Mouse(0x1000, right)); }
+        static bool Far(int k) { return k >= 33 && k <= 40 || k == 45 || k == 46 || k == 91 || k == 44; }
+        static Input Press(int k, bool down) { Input i = new Input(); i.Kind = 1; i.Key = (ushort)k; i.Scan = (ushort)MapVirtualKey((uint)k, 0); i.KeyFlags = (Far(k) ? 1u : 0) | (down ? 0u : 2u); return i; }
+        /// Goes down and up in one go, with what is held along: a connection that dies in the middle never leaves Ctrl pressed.
+        public void Key(int key, int with) { List<Input> l = new List<Input>(); int[] mods = { 17, 18, 16, 91 }; for (int i = 0; i < 4; i++) if ((with & 1 << i) != 0) l.Add(Press(mods[i], true)); l.Add(Press(key, true)); l.Add(Press(key, false)); for (int i = 3; i >= 0; i--) if ((with & 1 << i) != 0) l.Add(Press(mods[i], false)); Send(l.ToArray()); }
+        /// Letters go as letters, whatever the keyboard of this computer is, so accents and other alphabets arrive as they were written.
+        public void Text(string s) { List<Input> l = new List<Input>(); foreach (char c in s) { if (c == '\r') continue; if (c == '\n' || c == '\t') { l.Add(Press(c == '\n' ? 13 : 9, true)); l.Add(Press(c == '\n' ? 13 : 9, false)); continue; } if (char.IsControl(c)) continue; for (int up = 0; up < 2; up++) { Input i = new Input(); i.Kind = 1; i.Scan = c; i.KeyFlags = 4u | (up == 1 ? 2u : 0); l.Add(i); } } if (l.Count > 0) Send(l.ToArray()); }
+        public bool Here() { IntPtr d = OpenInputDesktop(0, false, 1); if (d == IntPtr.Zero) return false; try { StringBuilder b = new StringBuilder(64); int need; return GetUserObjectInformation(d, 2, b, 128, out need) && b.ToString() == "Default"; } finally { CloseDesktop(d); } }
+        /// Asks what screen readers ask. A program that does not answer in time cannot be told, and then it is not held.
+        public bool Secret()
+        {
+            bool r = false; Thread t = new Thread(delegate() { try { IUIAutomation u = (IUIAutomation)Activator.CreateInstance(System.Type.GetTypeFromCLSID(new Guid("ff48dba4-60ef-4201-aa87-54103eef594e"))); IUIAutomationElement e = u.GetFocusedElement(); r = e != null && e.CurrentIsPassword != 0; } catch (COMException) { } catch (InvalidCastException) { } catch (InvalidOperationException) { } catch (ArgumentException) { } catch (UnauthorizedAccessException) { } }); t.IsBackground = true; t.SetApartmentState(ApartmentState.MTA); t.Start(); return t.Join(350) && r;
+        }
+        int judged; string verdict;
+        /// Input made by a program can get somebody banned, so a game with anti-cheat is only watched.
+        public string Barred() { int game = Reach.One.Game, front; if (game == 0) return null; GetWindowThreadProcessId(GetForegroundWindow(), out front); if (front != game) return null; if (judged == game) return verdict; string exe = null, name = null; try { using (Process p = Process.GetProcessById(game)) { name = p.ProcessName; exe = p.MainModule.FileName; } } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } catch (System.ComponentModel.Win32Exception) { } verdict = Shield.Why(exe, name); judged = game; return verdict; }
+        public void Lock() { LockWorkStation(); }
+    }
+
+    /// The window at the computer: the question, and then the notice that stays while somebody watches.
+    interface ISill : IDisposable { bool Ask(string who, int seconds, Action<bool> answer); bool Show(string who, Action stop, Action taken); void Hide(); string Read(); bool Write(string text); }
+
+    /// A phone that watches and uses this computer. One at a time, only while it is allowed, and nothing of it is written anywhere.
+    sealed class Live : IDisposable
+    {
+        internal const int Prompt = 30000, Gone = 20000, Idle = 600000, Quiet = 60000, Yields = 1500, Loose = 3000, Ahead = 3, Wait = 4000;
+        readonly Func<Door> door; readonly Action<Action<Phones>> edit; readonly Func<bool> locked; readonly Func<long> now; readonly ISill sill; readonly Func<Rectangle[]> monitors; readonly Func<Rectangle, IEye> open; readonly IWrist wrist; readonly IPacker packer; readonly Stopwatch watch = Stopwatch.StartNew(); readonly object gate = new object();
+        string state = "off", print, key, who, why; int turn, held; long since, touched, used, pressed, yield = -1; List<string> trusted; readonly Dictionary<string, long> refused = new Dictionary<string, long>(); Timer beat;
+        public Live(Func<Door> door, Action<Action<Phones>> edit, Func<bool> locked, Func<long> now, ISill sill, Func<Rectangle[]> monitors, Func<Rectangle, IEye> open, IWrist wrist, IPacker packer) { this.door = door; this.edit = edit; this.locked = locked; this.now = now; this.sill = sill; this.monitors = monitors; this.open = open; this.wrist = wrist; this.packer = packer; }
+        /// The real one.
+        internal static Live Make(Config config, Func<bool> locked) { Stopwatch w = Stopwatch.StartNew(); Wrist h = new Wrist(); return new Live(delegate { return Phones.Box.Now.Door; }, delegate(Action<Phones> a) { Phones.Box.Edit(a); }, locked, delegate { return w.ElapsedMilliseconds; }, new Sill(config, h), Eye.All, delegate(Rectangle r) { return new Eye(r); }, h, new Jpeg()); }
+        internal string State { get { lock (gate) return state; } } internal bool Watched { get { lock (gate) return state == "on"; } }
+
+        /// Everything the page can ask. code: the answer of the panel; raw: a frame, when that is what was asked.
+        public object Do(string what, object body, Guest g, out int code, out byte[] raw)
+        {
+            raw = null; code = 200; if (body == null) { code = 400; return Ai.Map(); } Door d = door(); if (!d.On || !d.Live) { End("off"); code = 403; return Ai.Map("state", "off", "why", "off"); }
+            if (what == "ask") return Ask(g, out code); if (what == "how") return How(g); string k = Ai.Get(body, "key") as string; if (!Mine(g, k)) { code = 409; return How(g); }
+            switch (what)
+            {
+                case "look": raw = Look(body, k); if (raw == null) code = Mine(g, k) ? 429 : 409; return How(g);
+                case "touch": return Touch(body, k, out code);
+                case "end": End("phone"); return Ai.Map("state", "off", "why", "phone");
+                case "clip": { if (locked() || !wrist.Here()) { code = 423; return Ai.Map(); } lock (gate) used = now(); string t = Ai.Get(body, "text") as string; if (t == null) { t = sill.Read(); if (t == null) code = 404; return Ai.Map("text", t); } if (t.Length > 20000 || !sill.Write(t)) code = 400; return Ai.Map(); }
+                case "lock": End("shut"); wrist.Lock(); return Ai.Map("state", "off", "why", "shut");
+                default: code = 404; return Ai.Map();
+            }
+        }
+        bool Now(string k) { lock (gate) return state == "on" && key == k; }
+        bool Mine(Guest g, string k) { lock (gate) { if (state != "on" || g == null || g.Print != print || k == null || k != key) return false; touched = now(); return true; } }
+        Dictionary<string, object> How(Guest g) { lock (gate) { bool me = g != null && g.Print == print; return Ai.Map("state", me ? state : "off", "key", me && state == "on" ? key : null, "why", me && state == "off" ? why : null); } }
+
+        /// A phone that was not trusted here waits for a yes at the computer. After a no, it cannot insist for a minute.
+        object Ask(Guest g, out int code)
+        {
+            code = 200; int mine; string name = g.Who; if (locked() || !wrist.Here()) { code = 423; return Ai.Map("state", "off", "why", "shut"); } lock (gate)
+            {
+                long t = now(), at; if (state != "off" && print != g.Print) { code = 409; return Ai.Map("state", "off", "why", "busy"); } if (state == "asking") return How(g);
+                if (state == "on") { key = Phone.Secret(32); touched = t; Fresh(); return How(g); } /* the page was opened again by the same phone */
+                if (refused.TryGetValue(g.Print, out at) && t - at < Quiet) { code = 429; return Ai.Map("state", "off", "why", "no", "wait", (Quiet - (t - at) + 999) / 1000); }
+                state = "asking"; why = null; print = g.Print; who = name; since = t; mine = ++turn; if (beat == null) beat = new Timer(delegate { Tick(); }, null, 1000, 1000);
+            }
+            if (g.Trust) Begin(mine); else if (!sill.Ask(name, Prompt / 1000, delegate(bool yes) { Answer(mine, yes); })) Answer(mine, false); return How(g);
+        }
+        void Answer(int mine, bool yes) { lock (gate) { if (state != "asking" || turn != mine) return; if (!yes) { refused[print] = now(); Off_("no"); } } if (yes) Begin(mine); else sill.Hide(); }
+        /// Nobody watches before the notice is on the screen: without it, there is no session.
+        void Begin(int mine)
+        {
+            if (!sill.Show(who, delegate { End("stop"); }, Taken)) { lock (gate) if (turn == mine) Off_("no"); return; }
+            List<string> l = new List<string>(); foreach (Guest g in door().Guests) if (g.Trust) l.Add(g.Print); bool late = false; lock (gate) { if (state != "asking" || turn != mine) late = state == "off"; else { state = "on"; key = Phone.Secret(32); touched = used = now(); trusted = l; held = 0; yield = -1; Fresh(); } } if (late) { sill.Hide(); return; } int a, b; ThreadPool.GetMinThreads(out a, out b); if (a < 16) ThreadPool.SetMinThreads(16, b); // requests that wait for the screen to change must not hold back a touch
+        }
+        void Off_(string because) { state = "off"; why = because; key = null; turn++; if (beat != null) beat.Dispose(); beat = null; }
+        /// Ends it for whoever is watching, and lets go of what was being held.
+        internal void End(string because)
+        {
+            lock (gate) { if (state == "off") return; if (because == "stop") refused[print] = now(); Off_(because); } Release(); nudge.Set(); sill.Hide(); ThreadPool.QueueUserWorkItem(delegate { lock (eyes) if (State != "on") Blind(); });
+        }
+        /// Once a second: whoever left, whoever fell asleep, and what changed in the settings.
+        internal void Tick()
+        {
+            string end = null; long t = now(); bool loose; lock (gate) { if (state == "off") return; if (state == "asking") { if (t - since > Prompt) end = "late"; } else if (t - touched > Gone) end = "gone"; else if (t - used > Idle) end = "idle"; loose = held != 0 && t - pressed > Loose; }
+            Door d = door(); if (!d.On || !d.Live) end = "off"; else if (!d.Guests.Exists(delegate(Guest g) { return g.Print == print; })) end = "gone"; else if (locked()) end = "shut"; if (loose) Release(); if (end == "late") { lock (gate) if (print != null) refused[print] = t; } if (end != null) { End(end); return; }
+            // Who is being allowed for a while cannot use the mouse it was lent to make that last forever.
+            List<string> was; lock (gate) was = state == "on" ? trusted : null; if (was != null && d.Guests.Exists(delegate(Guest g) { return g.Trust && !was.Contains(g.Print); })) edit(delegate(Phones x) { foreach (Guest g in x.Door.Guests) if (g.Trust && !was.Contains(g.Print)) g.Trust = false; });
+        }
+        public void Dispose() { End("off"); lock (eyes) Blind(); sill.Dispose(); }
+
+        // ---- the hand of the phone
+        /// The person at the computer moved the real mouse or typed: the phone stops at once, and only comes back when they have stopped for a moment.
+        internal void Taken() { lock (gate) { if (state != "on") return; yield = now() + Yields; } Release(); nudge.Set(); }
+        internal bool Yielding { get { lock (gate) return yield >= 0 && now() < yield; } }
+        void Release() { int h; lock (gate) { h = held; held = 0; } for (int i = 0; i < 3; i++) if ((h & 1 << i) != 0) wrist.Button(i, false); }
+        readonly object line = new object(); string lineOf; int next; bool secret; long lookedAt = -9999;
+        /// Requests can overtake each other on the way, so each one has its place. One that does not come in a third of a second is given up, and if it comes later it is thrown away.
+        object Touch(object body, string k, out int code)
+        {
+            code = 200; List<Act_> l = Act_.Read(Ai.Get(body, "do")); object n_ = Ai.Get(body, "n"); if (l == null || !(n_ is int)) { code = 400; return Ai.Map(); } int n = (int)n_; string no = null; lock (line)
+            {
+                if (lineOf != k) { if (!Now(k)) { code = 409; return Ai.Map(); } lineOf = k; next = 0; } // each session counts from zero
+                long late = watch.ElapsedMilliseconds + 300; while (n > next) { long left = late - watch.ElapsedMilliseconds; if (left <= 0 || !System.Threading.Monitor.Wait(line, (int)left)) break; } if (n < next) return Ai.Map("old", true); next = n + 1; try
+                {
+                    lock (gate) { if (state != "on" || key != k) { code = 409; return Ai.Map(); } if (l.Count > 0) used = now(); } if (l.Count == 0) return Ai.Map(); if (locked() || !wrist.Here()) return Ai.Map("no", "dark"); no = wrist.Barred(); if (no != null) { Release(); return Ai.Map("no", "game", "say", no); }
+                    foreach (Act_ a in l) { if (Yielding) { no = "yield"; break; } if (!Watched) break; if ((a.Kind == 't' || a.Kind == 'k') && Hidden()) { no = "secret"; continue; } One(a); }
+                }
+                finally { System.Threading.Monitor.PulseAll(line); }
+            }
+            nudge.Set(); return no == null ? Ai.Map() : Ai.Map("no", no);
+        }
+        /// Whether a password is being typed. Remembered for a moment, and forgotten when something can have changed the field.
+        bool Hidden() { long t = watch.ElapsedMilliseconds; if (t - lookedAt > 250) { secret = wrist.Secret(); lookedAt = watch.ElapsedMilliseconds; } return secret; }
+        void One(Act_ a)
+        {
+            switch (a.Kind)
+            {
+                case 'm': { Rectangle r = seen; if (r.Width > 0) wrist.Move(Act_.Place(r, a.X, a.Y)); lock (gate) pressed = now(); break; }
+                case 'd': lock (gate) { held |= 1 << a.Key; pressed = now(); } wrist.Button(a.Key, true); lookedAt = -9999; break;
+                case 'u': { bool was; lock (gate) { was = (held & 1 << a.Key) != 0; held &= ~(1 << a.Key); } if (was) wrist.Button(a.Key, false); lookedAt = -9999; break; }
+                case 'w': wrist.Wheel(a.X, a.Y); break; case 't': wrist.Text(a.Text); if (a.Text.IndexOfAny(new char[] { '\t', '\n' }) >= 0) lookedAt = -9999; break; case 'k': wrist.Key(a.Key, a.With); lookedAt = -9999; break;
+            }
+        }
+
+        // ---- the eye of the phone
+        readonly object eyes = new object(), marks = new object(); readonly AutoResetEvent nudge = new AutoResetEvent(false); int looking; IEye eye; Quilt quilt; Rhythm pace = new Rhythm(); readonly long[] took = new long[32]; readonly int[] weight = new int[32]; int number, acked, epoch = -1; long last = -9999, changed; Rectangle seen; int[] shown; Rectangle[] walls = new Rectangle[0]; long walled = -9999;
+        void Fresh() { lock (marks) { pace = new Rhythm(); number = acked = 0; } epoch = -1; shown = null; }
+        void Blind() { if (eye != null) eye.Dispose(); if (quilt != null) quilt.Dispose(); eye = null; quilt = null; seen = new Rectangle(); }
+        /// The page says what it painted. The time since that picture was taken is the real delay, there and back.
+        void Heard(int round, int painted) { lock (marks) { if (round != epoch || painted <= acked || painted > number || number - painted >= took.Length) return; acked = painted; pace.Heard(watch.ElapsedMilliseconds - took[painted % took.Length], weight[painted % took.Length]); } }
+        static int Int(object body, string name) { object o = Ai.Get(body, name); return o is int ? (int)o : 0; }
+        /// The picture is taken when there is somebody to take it to: there is no queue, and what leaves is always the newest. null: the session is over, or too many requests at once.
+        internal byte[] Look(object body, string k)
+        {
+            int round = Int(body, "k"), which = Int(body, "m"); Heard(round, Int(body, "a")); if (Interlocked.Increment(ref looking) > Ahead) { Interlocked.Decrement(ref looking); return null; } try
+            {
+                lock (eyes)
+                {
+                    long until = watch.ElapsedMilliseconds + Wait; if (round < epoch) return null; if (round != epoch) { lock (marks) { epoch = round; number = acked = 0; } shown = null; if (quilt != null) quilt.Forget(); } while (true)
+                    {
+                        lock (gate) if (state != "on" || key != k) return null; long rest = pace.Every - (watch.ElapsedMilliseconds - last); if (rest > 0) Thread.Sleep((int)Math.Min(200, rest)); byte flags = Yielding ? Frame_.Yields : (byte)0; long at = watch.ElapsedMilliseconds; bool dark = locked() || !wrist.Here(); if (!dark && at - walled > 1000) { walls = monitors(); walled = at; }
+                        if (!dark) { Rectangle want = walls.Length == 0 ? new Rectangle() : walls[which < 0 || which >= walls.Length ? 0 : which]; if (want.Width < 1) dark = true; else if (eye == null || eye.Where != want) { Blind(); try { eye = open(want); quilt = new Quilt(want.Width, want.Height); seen = want; } catch (InvalidOperationException) { dark = true; } } }
+                        if (!dark) dark = !eye.Take(); if (dark) flags |= Frame_.Dark; int x = -1, y = -1; List<Rectangle> l = new List<Rectangle>(); int quality = pace.Quality, scale = pace.Scale; if (!dark) { eye.Cursor(out x, out y); l = quilt.Changed(eye.Bits); if (l.Count > 0) changed = at; else if (at - changed > (pace.Level > 3 ? 1500 : 400)) { quality = 85; scale = 100; l = quilt.Blurred(80); } }
+                        int[] now_ = { x, y, flags }; bool other = shown == null || shown[0] != x || shown[1] != y || shown[2] != flags; if (l.Count > 0 || other || at > until)
+                        {
+                            List<byte[]> parts = new List<byte[]>(); int size = 0; foreach (Rectangle r in l) { byte[] p = packer.Pack(eye.Bits, eye.Stride, r, quality, scale); parts.Add(p); size += p.Length; quilt.Sent(eye.Bits, r, scale < 100 ? Math.Min(quality, 50) : quality); } shown = now_; last = at; int mine; lock (marks) { mine = ++number; took[mine % took.Length] = at; weight[mine % took.Length] = size; } return Frame_.Build(flags, round, mine, seen.Width, seen.Height, x, y, pace, packer.Kind, walls.Length, l, parts);
+                        }
+                        long still = at - changed; nudge.WaitOne(dark ? 300 : still < 1000 ? pace.Every : still < 5000 ? 80 : 160); // a still screen is looked at less often, and a touch wakes it at once
+                    }
+                }
+            }
+            finally { Interlocked.Decrement(ref looking); }
+        }
+    }
+}
