@@ -37,5 +37,5 @@ jobs:
           .\build.ps1
           $p = Start-Process .\BoxBox.exe -ArgumentList '--test','nucleo.txt','2' -PassThru -Wait
           $all = Get-Content nucleo.txt -Encoding UTF8; $all | Select-Object -Last 1; $text = $all -join [char]10
-          $mine = [regex]::Matches($text, '(?m)^(ok    |FALHA )(responde igual ao núcleo|as travas respondem igual|e procuram as mesmas)[^\n]*(\n  [^\n]*)*'); $mine | ForEach-Object { $_.Value }
+          $mine = [regex]::Matches($text, '(?m)^(ok    |FALHA )(responde igual ao n|as travas respondem igual|e procuram as mesmas)[^\n]*(\n  [^\n]*)*'); $mine | ForEach-Object { $_.Value }; $all | Where-Object { $_ -match "^FALHA" }
           if ($mine.Count -ne 5 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }

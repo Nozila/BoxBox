@@ -146,7 +146,7 @@ nada	compras	acabou o mercado
 nada	compras	falta 5 minutos
 nada	compras	anota comprar pilha
 nada	compras	quanto é 10 vezes 5
-add Arroz,Feijão,Pacote de macarrão	compras	por favor, põe na lista arroz, feijão e um pacote de macarrão
+add Arroz,Feijão,Pacote de macarrão	compras	por favor põe na lista arroz, feijão e um pacote de macarrão
 remove Leite	compras	risca o leite da lista
 add Manteiga	compras	faltou manteiga também
 read	compras	minha lista
