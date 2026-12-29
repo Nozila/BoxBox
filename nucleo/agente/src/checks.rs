@@ -533,6 +533,23 @@ pub fn sure(request: &str, past: &str, start: Option<&str>, screen: &str) -> Opt
     all.iter().map(|m| group(m, 1).trim()).find(|n| !clicked(past, n) && !first(n)).map(str::to_owned)
 }
 
+/// The button that keeps what is out of sight, when nothing in the window shares a word with the request. None when something
+/// does.
+pub fn more<'a>(seen: &'a Sight, request: &str) -> Option<&'a Spot> {
+    let long = |l: Vec<String>| l.into_iter().filter(|w| units(w) > 4).map(|w| w.chars().take(5).collect::<String>()).collect::<Vec<_>>();
+    let (ask, mut one) = (long(words(request)), None);
+    for x in seen.spots.iter().filter(|x| !x.off && !x.name.is_empty() && matches!(x.kind.as_str(), "botão" | "menu" | "link")) {
+        let p = plain(&x.name);
+        let p = p.trim_matches([' ', '.', '…']);
+        if rx!(r"^(?:(?:mais|outras|ver mais)(?: opcoes| acoes| ferramentas)?|menu|opcoes|ferramentas|(?:more|other)(?: options| actions| tools)?|options|tools)$").hit(p) {
+            one = one.or(Some(x));
+        } else if long(words(p)).iter().any(|w| ask.contains(w)) {
+            return None;
+        }
+    }
+    one
+}
+
 /// "Quantos alunos faltaram?", with "Matriculados: 28" and "Presentes hoje: 25" on the screen: who is missing is the
 /// difference, and a small AI takes the number of another line. The answer, or None when the screen says it by itself or
 /// there is more than one way to count.

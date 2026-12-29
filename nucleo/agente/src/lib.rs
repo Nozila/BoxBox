@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod agent;
+pub mod apps;
 pub mod checks;
 pub mod clock;
 pub mod course;
@@ -23,9 +24,12 @@ pub mod preview;
 pub mod proofs;
 pub mod ranks;
 pub mod recall;
+pub mod reflex;
+pub mod routine;
 pub mod runner;
 pub mod sight;
 pub mod steps;
+pub mod strokes;
 pub mod sums;
 pub mod talk;
 mod peek;

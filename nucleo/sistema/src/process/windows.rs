@@ -14,12 +14,17 @@ use windows_sys::Win32::System::JobObjects::{
     AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation, SetInformationJobObject, TerminateJobObject,
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
 };
-use windows_sys::Win32::System::Threading::{OpenThread, ResumeThread, CREATE_NO_WINDOW, CREATE_SUSPENDED, THREAD_SUSPEND_RESUME};
+use windows_sys::Win32::System::Threading::{OpenThread, ResumeThread, CREATE_NO_WINDOW, CREATE_SUSPENDED, DETACHED_PROCESS, THREAD_SUSPEND_RESUME};
 
 pub(super) struct Tree(OwnedHandle);
 
 pub(super) fn prepare(command: &mut Command) {
     command.creation_flags(CREATE_SUSPENDED | CREATE_NO_WINDOW);
+}
+
+/// Goes on without our console.
+pub(super) fn apart(command: &mut Command) {
+    command.creation_flags(DETACHED_PROCESS);
 }
 
 impl Tree {

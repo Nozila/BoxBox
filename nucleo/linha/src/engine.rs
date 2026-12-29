@@ -1,5 +1,6 @@
 //! The AI that runs in this computer, asked the way every engine understands: `/v1/chat/completions` on 127.0.0.1. The address
 //! is fixed on purpose: nothing of the screen can leave the computer through here.
+use boxbox_agente::agent::Stop;
 use boxbox_agente::json::{quoted, Json};
 use boxbox_agente::mind::{schema, Fault, Mind, Query};
 use std::io::{ErrorKind, Read, Write};
@@ -10,6 +11,9 @@ use std::time::{Duration, Instant};
 const LONGEST: Duration = Duration::from_secs(240);
 const BIGGEST: usize = 4 << 20;
 
+/// How long between one look and another at whether it was asked to stop.
+const BEAT: Duration = Duration::from_millis(200);
+
 const AWAY: &str = "A IA deste computador não respondeu. Veja se ela está aberta.";
 const ODD: &str = "A IA deste computador respondeu de um jeito que eu não entendi.";
 
@@ -17,6 +21,7 @@ pub struct Engine {
     port: u16,
     key: String,
     model: String,
+    stop: Stop,
 }
 
 fn fault(why: &str) -> Fault {
@@ -27,7 +32,12 @@ impl Engine {
     /// None when the key could break the question in two.
     pub fn new(port: u16, key: &str, model: &str) -> Option<Engine> {
         let good = port != 0 && key.bytes().all(|b| b.is_ascii_graphic());
-        good.then(|| Engine { port, key: key.to_owned(), model: model.to_owned() })
+        good.then(|| Engine { port, key: key.to_owned(), model: model.to_owned(), stop: Stop::default() })
+    }
+
+    /// Does not go on waiting for an answer after this is pressed.
+    pub fn until(self, stop: &Stop) -> Engine {
+        Engine { stop: stop.clone(), ..self }
     }
 
     fn ask(&self, system: &str, user: &str, shape: Option<&str>, most: usize) -> Result<String, Fault> {
@@ -87,11 +97,15 @@ impl Engine {
             if left.is_zero() {
                 return Err(ErrorKind::TimedOut.into());
             }
-            line.set_read_timeout(Some(left))?;
+            if self.stop.pressed() {
+                return Err(ErrorKind::ConnectionAborted.into());
+            }
+            line.set_read_timeout(Some(left.min(BEAT)))?;
             match line.read(&mut piece) {
                 Ok(0) => return Ok(got),
                 Ok(n) => got.extend_from_slice(&piece[..n]),
-                Err(e) if e.kind() == ErrorKind::Interrupted => {}
+                // Only the piece of time is over.
+                Err(e) if matches!(e.kind(), ErrorKind::Interrupted | ErrorKind::WouldBlock | ErrorKind::TimedOut) => {}
                 Err(e) => return Err(e),
             }
             if got.len() > BIGGEST {
@@ -236,6 +250,12 @@ mod tests {
         drop(door);
         let e = Engine::new(port, "", "").expect("an engine");
         assert_eq!(e.write("a", "b"), Err(fault(AWAY)));
+        // Nobody waits for the answer after asking to stop.
+        let door = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a door");
+        let (stop, from) = (Stop::default(), Instant::now());
+        stop.press();
+        let e = Engine::new(door.local_addr().expect("an address").port(), "", "").expect("an engine").until(&stop);
+        assert!(e.write("a", "b").is_err() && from.elapsed() < Duration::from_secs(5));
         assert!(Engine::new(1, "a\r\nX: b", "").is_none() && Engine::new(0, "", "").is_none());
     }
 }

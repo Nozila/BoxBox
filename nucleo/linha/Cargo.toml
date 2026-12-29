@@ -1,6 +1,6 @@
 [package]
 name = "boxbox-linha"
-description = "Box Box in the command line: the plan of a request and what is on the screen. It never acts"
+description = "Box Box in the command line: does a request, shows its plan and reads the screen, always asking before what matters"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

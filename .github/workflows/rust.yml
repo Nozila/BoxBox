@@ -26,6 +26,17 @@ jobs:
       - name: O laço nos pedidos do laboratório, com uma IA inventada
         run: cargo test --locked -p boxbox-agente --test laboratorio -- --nocapture --test-threads=1
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
+      - name: A tela de verdade do Linux, em um monitor de mentira
+        if: matrix.os == 'ubuntu-latest'
+        timeout-minutes: 8
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox dbus at-spi2-core python3-gi gir1.2-gtk-3.0
+          export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)" XDG_SESSION_TYPE=x11 GTK_THEME=Adwaita
+          unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
+          xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
+            openbox & sleep 1
+            cargo test --locked -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1 --nocapture'
       - name: Toda biblioteca usada está em TERCEIROS.md, com a licença certa
         if: always() && matrix.os == 'ubuntu-latest'
         run: |
@@ -62,4 +73,4 @@ jobs:
           $p = Start-Process .\BoxBox.exe -ArgumentList '--test','nucleo.txt','2' -PassThru -Wait
           $all = Get-Content nucleo.txt -Encoding UTF8; $all | Select-Object -Last 1; $text = $all -join [char]10
           $mine = [regex]::Matches($text, '(?m)^(ok    |FALHA )(responde igual ao n|as travas respondem igual|e procuram as mesmas)[^\n]*(\n  [^\n]*)*'); $mine | ForEach-Object { $_.Value }; $all | Where-Object { $_ -match "^FALHA" }
-          if ($mine.Count -ne 5 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }
+          if ($mine.Count -ne 6 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }

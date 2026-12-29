@@ -1,10 +1,13 @@
 //! What the agent needs from a screen, and one step carried out on it. Each system has its own screen behind [`Screen`], and
 //! the tests have the one of [`crate::fake`]. The same tests are for all of them.
 use crate::runner::alike;
+use crate::rx::rx;
 use crate::sight::{self, get, number, numbered, windows};
 use crate::steps::Line;
+use crate::strokes;
 use boxbox_guarda::guard::{self, judge, Answer, Question, Sight, Spot, Step, Verdict};
 use boxbox_guarda::text::plain;
+use std::time::Duration;
 
 /// One look at the window in front. `turn` changes when anything on the screen does.
 #[derive(Debug, Clone, Default)]
@@ -49,6 +52,18 @@ pub trait Screen {
     fn hold(&mut self, turn: u64, key: &str) -> Result<(), Lost>;
     /// Lets go of everything that is held. There is nobody to tell if it fails, so it does what it can.
     fn release(&mut self);
+    /// A whole shortcut at once, for the systems that only know that. false when it has to be held and let go.
+    fn tap(&mut self, _turn: u64, _keys: &[&str]) -> Result<bool, Lost> {
+        Ok(false)
+    }
+    /// How many times the clipboard changed. None when this system does not tell.
+    fn clips(&mut self) -> Option<u64> {
+        None
+    }
+    /// The text in the clipboard. Only asked for after a step that copied: what the person had there is theirs.
+    fn clip(&mut self) -> Option<String> {
+        None
+    }
     /// Only the mouse over it, to read hints.
     fn hover(&mut self, _at: Place) -> Result<(), Lost> {
         Err(Lost::Unable)
@@ -139,6 +154,8 @@ pub struct Weighed {
     /// What it is done on. None for a key, an address or a window.
     pub index: Option<usize>,
     pub answer: Answer,
+    /// It writes a code that the person gave. It is never kept.
+    pub code: bool,
 }
 
 /// Looks for the thing and asks the rules. `Err` when there is nothing to carry out.
@@ -169,7 +186,7 @@ pub(crate) fn weigh_at(seen: &Look, line: &Line, index: Option<usize>, rules: &R
     let focus = seen.sight.focus.as_ref().filter(|s| s.kind == "campo").map_or("", |s| s.name.as_str());
     let last_box = format!("{focus} {}", rules.last);
     let question = Question { step: &step, at, window: Some(window), request: rules.request, last_box: last_box.trim(), never: rules.never, buys: false };
-    Ok(Weighed { index, answer: judge(&question) })
+    Ok(Weighed { index, answer: judge(&question), code })
 }
 
 /// Where the text goes when the AI did not say: the field with the focus, the last one that was used, or the only one there is.
@@ -191,12 +208,18 @@ pub fn act(screen: &mut dyn Screen, seen: &Look, line: &Line, rules: &Rules, yes
     match w.answer.verdict {
         Verdict::No => Ok(Did::No(w.answer.why.unwrap_or_default())),
         Verdict::Ask if !yes => Ok(Did::Ask(w.answer.why.unwrap_or_default())),
-        _ => perform(screen, seen.turn, line, w.index),
+        _ => perform(screen, seen.turn, line, w.index, &mut |ms| {
+            std::thread::sleep(Duration::from_millis(ms));
+            true
+        }),
     }
 }
 
+/// Lets so many milliseconds pass. false when the person pressed stop.
+pub(crate) type Wait<'a> = &'a mut dyn FnMut(u64) -> bool;
+
 /// The step itself. Only for what the rules already let go.
-pub(crate) fn perform(screen: &mut dyn Screen, turn: u64, line: &Line, index: Option<usize>) -> Result<Did, Lost> {
+pub(crate) fn perform(screen: &mut dyn Screen, turn: u64, line: &Line, index: Option<usize>, wait: Wait) -> Result<Did, Lost> {
     if let Some(index) = index {
         let place = Place { turn, index };
         match line.verb.as_str() {
@@ -210,7 +233,7 @@ pub(crate) fn perform(screen: &mut dyn Screen, turn: u64, line: &Line, index: Op
         return Ok(Did::Done);
     }
     match line.verb.as_str() {
-        "tecla" => return keys(screen, turn, &line.target),
+        "tecla" => return keys(screen, turn, &line.target, wait),
         "rolar" => {
             let (down, times) = way(&line.target);
             screen.scroll(turn, down, times)?;
@@ -229,16 +252,43 @@ fn way(said: &str) -> (bool, u32) {
     (!t.contains("cima"), digits.parse().unwrap_or(3).clamp(1, 10))
 }
 
-/// One shortcut, like "ctrl+s". Several in a row, or one that is held for some time, still belong to the C#.
-fn keys(screen: &mut dyn Screen, turn: u64, all: &str) -> Result<Did, Lost> {
-    let all = plain(all);
-    let keys: Vec<&str> = all.trim().split('+').map(str::trim).collect();
-    if keys.iter().any(|k| k.is_empty() || k.contains(char::is_whitespace)) {
-        return Ok(Did::Unknown);
+/// "ctrl+s", "ctrl+a ctrl+c", or one that stays down for some time, like "w 3s".
+fn keys(screen: &mut dyn Screen, turn: u64, all: &str, wait: Wait) -> Result<Did, Lost> {
+    let all = rx!(r"\s+\+\s*|\s*\+\s+").swap(plain(all).trim(), "+");
+    let seconds = strokes::held(&all);
+    let Some(presses) = strokes::parse(&strokes::bare(&all)) else {
+        return Err(Lost::Broken(format!("Não conheço a tecla {all}.")));
+    };
+    if seconds > 0 && presses.len() > 1 {
+        return Err(Lost::Broken("Só seguro uma tecla ou um atalho por vez.".to_owned()));
+    }
+    for (i, press) in presses.iter().enumerate() {
+        if i > 0 && !wait(30) {
+            break;
+        }
+        let names: Vec<&str> = press.iter().map(|k| k.name.as_str()).collect();
+        match one(screen, turn, &names, seconds, wait) {
+            // Part of it was already done, so it cannot be done again from the beginning.
+            Err(Lost::Changed) if i > 0 => return Err(Lost::Broken("a tela mudou no meio dos atalhos, então parei neles".to_owned())),
+            other => other?,
+        }
+    }
+    Ok(Did::Done)
+}
+
+fn one(screen: &mut dyn Screen, turn: u64, keys: &[&str], seconds: u32, wait: Wait) -> Result<(), Lost> {
+    if seconds == 0 && screen.tap(turn, keys)? {
+        return Ok(());
     }
     let grip = Grip(screen);
     for key in keys {
         grip.0.hold(turn, key)?;
     }
-    Ok(Did::Done)
+    // In small pieces: stop lets go of the key at once.
+    for _ in 0..seconds * 20 {
+        if !wait(50) {
+            break;
+        }
+    }
+    Ok(())
 }
