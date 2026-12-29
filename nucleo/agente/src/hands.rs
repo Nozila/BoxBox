@@ -1,7 +1,9 @@
 //! What the agent needs from a screen, and one step carried out on it. Each system has its own screen behind [`Screen`], and
 //! the tests have the one of [`crate::fake`]. The same tests are for all of them.
+use crate::runner::alike;
+use crate::sight::{self, get, number, numbered, windows};
 use crate::steps::Line;
-use boxbox_guarda::guard::{judge, Question, Sight, Spot, Step, Verdict};
+use boxbox_guarda::guard::{self, judge, Answer, Question, Sight, Spot, Step, Verdict};
 use boxbox_guarda::text::plain;
 
 /// One look at the window in front. `turn` changes when anything on the screen does.
@@ -11,7 +13,7 @@ pub struct Look {
     pub sight: Sight,
 }
 
-/// One thing of one look: its place in `sight.spots`.
+/// One thing of one look: its place in the list the AI reads, from 0. After the main window come the ones in `sight.sides`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Place {
     pub turn: u64,
@@ -31,9 +33,12 @@ pub enum Lost {
     Changed,
     /// The system refused or the window is gone, with what it said.
     Broken(String),
+    /// This screen does not know how to do that. Nothing was done.
+    Unable,
 }
 
-/// See, read, click, write and let go. A look brings what is read: the names, the values and what is off.
+/// See, read, click, write and let go. A look brings what is read: the names, the values, what is off, what has the focus and
+/// the windows beside. What a system still does not know how to do is left out, and answers [`Lost::Unable`].
 pub trait Screen {
     fn look(&mut self) -> Result<Look, Lost>;
     /// Whoever implements it refuses a place of an old look with [`Lost::Changed`]: a yes is for the screen it was said about.
@@ -44,6 +49,25 @@ pub trait Screen {
     fn hold(&mut self, turn: u64, key: &str) -> Result<(), Lost>;
     /// Lets go of everything that is held. There is nobody to tell if it fails, so it does what it can.
     fn release(&mut self);
+    /// Only the mouse over it, to read hints.
+    fn hover(&mut self, _at: Place) -> Result<(), Lost> {
+        Err(Lost::Unable)
+    }
+    fn scroll(&mut self, _turn: u64, _down: bool, _times: u32) -> Result<(), Lost> {
+        Err(Lost::Unable)
+    }
+    /// A program, a folder or an address.
+    fn open(&mut self, _what: &str) -> Result<(), Lost> {
+        Err(Lost::Unable)
+    }
+    /// Brings another window to the front, by a part of its title.
+    fn front(&mut self, _title: &str) -> Result<(), Lost> {
+        Err(Lost::Unable)
+    }
+    /// Which windows can be seen now. Asked before every step, so it has to be quick; "" when it is not.
+    fn stage(&mut self) -> String {
+        String::new()
+    }
 }
 
 /// Whatever happens in the middle, a panic included, no key stays down.
@@ -69,57 +93,138 @@ pub enum Did {
     Unknown,
 }
 
-/// The number is the one of the list the AI read, from 1. With a name too, both have to be of the same thing: a number alone
-/// can be of another screen.
-fn find(sight: &Sight, line: &Line) -> Option<usize> {
-    let name = plain(&line.target).trim().to_owned();
-    let same = |s: &Spot| plain(&s.name).trim() == name;
-    if let Some(id) = line.id {
-        let index = usize::try_from(id).ok()?.checked_sub(1)?;
-        let s = sight.spots.get(index)?;
-        return (name.is_empty() || same(s)).then_some(index);
+/// What the person said that a rule may depend on.
+#[derive(Debug, Clone, Copy)]
+pub struct Rules<'a> {
+    /// The request, and what the person answered along the way.
+    pub request: &'a str,
+    /// The same with the questions too. Only for knowing that a code was given: the words of a question are of the AI, and
+    /// give no permission.
+    pub heard: &'a str,
+    /// The last thing that was clicked or written in.
+    pub last: &'a str,
+    /// What the person said never to touch.
+    pub never: &'a [String],
+}
+
+impl Rules<'_> {
+    pub fn of(request: &str) -> Rules<'_> {
+        Rules { request, heard: request, last: "", never: &[] }
     }
-    let writes = line.verb == "escrever";
-    let fits = |s: &Spot| !name.is_empty() && same(s) && (s.kind == "campo") == writes;
-    // The text beside a button often has the same name.
-    let real = sight.spots.iter().position(|s| fits(s) && s.kind != "texto");
-    real.or_else(|| sight.spots.iter().position(fits))
+}
+
+/// The thing a step is about: its place in the list the AI reads, that goes on from the main window to the ones beside it. The
+/// number counts when it has no name with it, or when the name is of that same thing; if not, the name is looked for.
+pub fn aim(sight: &Sight, line: &Line) -> Option<usize> {
+    if let Some(id) = line.id {
+        let id = usize::try_from(id).ok()?;
+        let same = get(sight, id).is_some_and(|s| line.target.is_empty() || alike(&s.name, &line.target));
+        if same || line.target.is_empty() {
+            return same.then(|| id - 1);
+        }
+    }
+    // What did not fit in the list has no number, and nobody saw it: it cannot be used.
+    sight::find(sight, &line.target, &line.verb).and_then(|s| number(sight, s)).map(|id| id - 1)
+}
+
+/// The window that has this thing.
+pub fn window_of(sight: &Sight, index: usize) -> &Sight {
+    let mut first = 0;
+    let holds = |w: &&Sight| {
+        first += w.spots.len();
+        index < first
+    };
+    windows(sight).find(holds).unwrap_or(sight)
+}
+
+/// A step that can be carried out, and what the rules say about it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Weighed {
+    /// What it is done on. None for a key, an address or a window.
+    pub index: Option<usize>,
+    pub answer: Answer,
+}
+
+/// Looks for the thing and asks the rules. `Err` when there is nothing to carry out.
+pub fn weigh(seen: &Look, line: &Line, rules: &Rules) -> Result<Weighed, Did> {
+    let verb = line.verb.as_str();
+    let index = match verb {
+        "tecla" | "rolar" | "abrir" | "janela" => None,
+        "escrever" if line.id.is_none() && line.target.is_empty() => Some(cursor(&seen.sight, rules.last).ok_or(Did::Missing)?),
+        "clicar" | "duplo" | "direito" | "passar" | "escrever" => Some(aim(&seen.sight, line).ok_or(Did::Missing)?),
+        _ => return Err(Did::Unknown),
+    };
+    let at = index.and_then(|i| get(&seen.sight, i + 1));
+    let writes = verb == "escrever" && at.is_some_and(|s| s.kind != "campo");
+    if at.is_some_and(|s| s.off) || writes {
+        return Err(Did::Missing);
+    }
+    let window = index.map_or(&seen.sight, |i| window_of(&seen.sight, i));
+    let text = line.text.as_deref().unwrap_or("");
+    let code = verb == "escrever" && guard::code(text, rules.heard, Some(window));
+    let step = Step { verb: line.verb.clone(), target: line.target.clone(), text: line.text.clone(), code, ..Step::default() };
+    // Enter in the box of a message sends it: the one that has the focus, or the last one that was used.
+    let focus = seen.sight.focus.as_ref().filter(|s| s.kind == "campo").map_or("", |s| s.name.as_str());
+    let last_box = format!("{focus} {}", rules.last);
+    let question = Question { step: &step, at, window: Some(window), request: rules.request, last_box: last_box.trim(), never: rules.never, buys: false };
+    Ok(Weighed { index, answer: judge(&question) })
+}
+
+/// Where the text goes when the AI did not say: the field with the focus, the last one that was used, or the only one there is.
+fn cursor(sight: &Sight, last: &str) -> Option<usize> {
+    let fields = || numbered(sight).filter(|(_, s)| s.kind == "campo" && !s.off);
+    let same = |a: &Spot| sight.focus.as_ref().is_some_and(|f| f.kind == a.kind && f.name == a.name && f.place == a.place);
+    let found = fields().find(|(_, s)| same(s)).or_else(|| fields().find(|(_, s)| !last.is_empty() && s.name == last));
+    let only = || fields().next().filter(|_| fields().count() == 1);
+    found.or_else(only).map(|(id, _)| id - 1)
 }
 
 /// Carries out one step on what was seen, if the rules let it. `yes` is the answer of the person to the question of this very
 /// step on this very look.
-pub fn act(screen: &mut dyn Screen, seen: &Look, line: &Line, request: &str, yes: bool) -> Result<Did, Lost> {
-    let verb = line.verb.as_str();
-    let how = match verb {
-        "clicar" => Some(Click::Once),
-        "duplo" => Some(Click::Twice),
-        "direito" => Some(Click::Right),
-        "escrever" | "tecla" => None,
-        _ => return Ok(Did::Unknown),
+pub fn act(screen: &mut dyn Screen, seen: &Look, line: &Line, rules: &Rules, yes: bool) -> Result<Did, Lost> {
+    let w = match weigh(seen, line, rules) {
+        Ok(w) => w,
+        Err(did) => return Ok(did),
     };
-    let index = if verb == "tecla" { None } else { find(&seen.sight, line) };
-    let at = index.map(|i| &seen.sight.spots[i]);
-    if verb != "tecla" && at.is_none_or(|s| s.off) {
-        return Ok(Did::Missing);
+    match w.answer.verdict {
+        Verdict::No => Ok(Did::No(w.answer.why.unwrap_or_default())),
+        Verdict::Ask if !yes => Ok(Did::Ask(w.answer.why.unwrap_or_default())),
+        _ => perform(screen, seen.turn, line, w.index),
     }
-    let step = Step { verb: line.verb.clone(), target: line.target.clone(), text: line.text.clone(), ..Step::default() };
-    let window = Some(&seen.sight);
-    // Enter in the box of a message sends it.
-    let focus = seen.sight.focus.as_ref().filter(|s| s.kind == "campo");
-    let last_box = focus.map_or("", |s| s.name.as_str());
-    let answer = judge(&Question { step: &step, at, window, request, last_box, never: &[], buys: false });
-    match answer.verdict {
-        Verdict::No => return Ok(Did::No(answer.why.unwrap_or_default())),
-        Verdict::Ask if !yes => return Ok(Did::Ask(answer.why.unwrap_or_default())),
-        _ => {}
+}
+
+/// The step itself. Only for what the rules already let go.
+pub(crate) fn perform(screen: &mut dyn Screen, turn: u64, line: &Line, index: Option<usize>) -> Result<Did, Lost> {
+    if let Some(index) = index {
+        let place = Place { turn, index };
+        match line.verb.as_str() {
+            "clicar" => screen.click(place, Click::Once)?,
+            "duplo" => screen.click(place, Click::Twice)?,
+            "direito" => screen.click(place, Click::Right)?,
+            "passar" => screen.hover(place)?,
+            "escrever" => screen.write(place, line.text.as_deref().unwrap_or(""))?,
+            _ => return Ok(Did::Unknown),
+        }
+        return Ok(Did::Done);
     }
-    let Some(index) = index else { return keys(screen, seen.turn, &line.target) };
-    let place = Place { turn: seen.turn, index };
-    match how {
-        Some(how) => screen.click(place, how)?,
-        None => screen.write(place, line.text.as_deref().unwrap_or(""))?,
+    match line.verb.as_str() {
+        "tecla" => return keys(screen, turn, &line.target),
+        "rolar" => {
+            let (down, times) = way(&line.target);
+            screen.scroll(turn, down, times)?;
+        }
+        "abrir" => screen.open(&line.target)?,
+        "janela" => screen.front(&line.target)?,
+        _ => return Ok(Did::Unknown),
     }
     Ok(Did::Done)
+}
+
+/// "baixo 5", "cima": down or up, and how much.
+fn way(said: &str) -> (bool, u32) {
+    let t = plain(said);
+    let digits: String = t.chars().filter(char::is_ascii_digit).take(3).collect();
+    (!t.contains("cima"), digits.parse().unwrap_or(3).clamp(1, 10))
 }
 
 /// One shortcut, like "ctrl+s". Several in a row, or one that is held for some time, still belong to the C#.

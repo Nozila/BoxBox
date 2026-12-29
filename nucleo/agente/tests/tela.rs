@@ -1,7 +1,7 @@
 //! The agent on a screen that does not exist: the steps an AI would write, the rules, and how it knows that it is over.
 use boxbox_agente::checks;
 use boxbox_agente::fake::Fake;
-use boxbox_agente::hands::{act, Click, Did, Look, Lost, Place, Screen};
+use boxbox_agente::hands::{act, Click, Did, Look, Lost, Place, Rules, Screen};
 use boxbox_agente::steps::Line;
 use boxbox_guarda::guard::{Sight, Spot, Step};
 
@@ -25,7 +25,7 @@ fn see(screen: &mut Fake) -> Look {
 /// Looks and carries out one step, with the yes of the person or without it.
 fn step(screen: &mut Fake, request: &str, what: &str, yes: bool) -> Result<Did, Lost> {
     let seen = see(screen);
-    act(screen, &seen, &line(what), request, yes)
+    act(screen, &seen, &line(what), &Rules::of(request), yes)
 }
 
 fn club() -> Fake {
@@ -44,7 +44,7 @@ fn a_request_from_beginning_to_end() {
     let mut over = Vec::new();
     for what in ["clicar \"Sair do clube\"", "clicar 1 \"Sair do clube\""] {
         let before = see(&mut screen);
-        assert_eq!(act(&mut screen, &before, &line(what), request, true), Ok(Did::Done), "{what}");
+        assert_eq!(act(&mut screen, &before, &line(what), &Rules::of(request), true), Ok(Did::Done), "{what}");
         let last = Step { verb: "clicar".to_owned(), target: "Sair do clube".to_owned(), ..Step::default() };
         let now = see(&mut screen);
         over.push(checks::confirmed(request, Some(&last), Some(&before.sight), Some(&now.sight)));
@@ -85,9 +85,9 @@ fn a_yes_is_only_for_the_screen_it_was_said_about() {
     let mut screen = Fake::new(windows);
     let seen = see(&mut screen);
     let what = line("clicar 1");
-    assert!(matches!(act(&mut screen, &seen, &what, "apaga a conversa", false), Ok(Did::Ask(_))));
+    assert!(matches!(act(&mut screen, &seen, &what, &Rules::of("apaga a conversa"), false), Ok(Did::Ask(_))));
     screen.show(1);
-    assert_eq!(act(&mut screen, &seen, &what, "apaga a conversa", true), Err(Lost::Changed));
+    assert_eq!(act(&mut screen, &seen, &what, &Rules::of("apaga a conversa"), true), Err(Lost::Changed));
     assert!(screen.done.is_empty());
 }
 
@@ -173,7 +173,7 @@ impl Screen for Falls {
 fn no_key_stays_down_after_a_panic() {
     let mut screen = Falls(Vec::new());
     let fell = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        act(&mut screen, &Look::default(), &line("tecla ctrl+shift+s"), "salva", false)
+        act(&mut screen, &Look::default(), &line("tecla ctrl+shift+s"), &Rules::of("salva"), false)
     }));
     assert!(fell.is_err() && screen.0.is_empty());
 }
@@ -193,4 +193,44 @@ fn writes_only_in_fields_and_never_a_password() {
     assert_eq!(step(&mut screen, "preenche", "clicar 1 \"Enviar\"", true), Ok(Did::Missing));
     assert_eq!(step(&mut screen, "preenche", "clicar 9", true), Ok(Did::Missing));
     assert_eq!(screen.done, ["escrever Nome"]);
+}
+
+/// A warning beside the window: its button has the next number, the name is found there, and the rules look at it.
+#[test]
+fn the_windows_beside_can_be_used() {
+    let side = Sight { kin: true, window: 2, ..window("Aviso", &[("botão", "Agora não"), ("botão", "Excluir tudo")]) };
+    let main = Sight { sides: vec![side], ..window("Notas", &[("botão", "Nova nota"), ("campo", "Título")]) };
+    let mut screen = Fake::new(vec![main]);
+    assert_eq!(step(&mut screen, "faz isso", "clicar 3", false), Ok(Did::Done));
+    assert_eq!(step(&mut screen, "faz isso", "clicar \"agora nao\"", false), Ok(Did::Done));
+    assert!(matches!(step(&mut screen, "faz isso", "clicar \"Excluir tudo\"", false), Ok(Did::Ask(_))));
+    assert_eq!(step(&mut screen, "faz isso", "clicar 5", false), Ok(Did::Missing));
+    assert_eq!(screen.done, ["clicar Agora não", "clicar Agora não"]);
+}
+
+/// The name in another language, only the beginning of it, or the kind of thing that the text is for.
+#[test]
+fn near_names_are_found() {
+    let spots = [("botão", "Settings"), ("item", "Conversa com a Bruna, 2 novas"), ("texto", "Nome"), ("campo", "Nome completo")];
+    let mut screen = Fake::new(vec![window("Clube", &spots)]);
+    for (what, done) in [
+        ("clicar \"Configurações\"", "clicar Settings"),
+        ("clicar \"conversa com a bruna\"", "clicar Conversa com a Bruna, 2 novas"),
+        ("escrever \"Nome\" | Ana", "escrever Nome completo"),
+        ("escrever - | Ana", "escrever Nome completo"),
+    ] {
+        assert_eq!(step(&mut screen, "faz isso", what, false), Ok(Did::Done), "{what}");
+        assert_eq!(screen.done.last().map(String::as_str), Some(done), "{what}");
+    }
+    assert_eq!(step(&mut screen, "faz isso", "clicar \"Impressora\"", false), Ok(Did::Missing));
+}
+
+/// What a screen cannot do is said, and the rules still come first.
+#[test]
+fn what_a_screen_cannot_do_is_said() {
+    let mut screen = Fake::new(vec![window("Notas", &[("botão", "Nova nota")])]);
+    assert_eq!(step(&mut screen, "abre a agenda", "abrir agenda", false), Err(Lost::Unable));
+    assert_eq!(step(&mut screen, "desce", "rolar baixo 3", false), Err(Lost::Unable));
+    assert!(matches!(step(&mut screen, "abre", "abrir https://nubank.com.br", true), Ok(Did::No(_))));
+    assert_eq!(step(&mut screen, "risca", "tracar 1 2 3 4", false), Ok(Did::Unknown));
 }
