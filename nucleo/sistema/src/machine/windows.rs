@@ -141,6 +141,27 @@ impl Drop for Counters {
     }
 }
 
+/// How much one program draws in three dimensions, in percent: `Busy` of src/Monitor.cs. Something is open while it is looked at.
+pub struct Drawing(Option<(Counters, PDH_HCOUNTER)>);
+
+impl Drawing {
+    pub fn of(process: u32) -> Drawing {
+        let open = || {
+            let all = Counters::open()?;
+            let one = all.add(&format!(r"\GPU Engine(pid_{process}_*engtype_3D)\Utilization Percentage"))?;
+            all.collect();
+            Some((all, one))
+        };
+        Drawing(open())
+    }
+
+    /// Since the last time. 0 when Windows does not tell.
+    pub fn now(&self) -> f64 {
+        let told = self.0.as_ref().filter(|(all, _)| all.collect());
+        told.map_or(0.0, |(all, one)| all.each(*one).iter().map(|(_, v)| v.min(100.0)).sum())
+    }
+}
+
 /// # Safety
 /// It has to end in zero.
 unsafe fn text(from: *const u16) -> String {

@@ -1,7 +1,7 @@
 //! `Hands` of src/Hands.cs, only the part that talks to Windows.
 use super::hand::Hand;
 use super::tree::{Known, Tree};
-use super::{Focus, Place, Thing, Way, Window};
+use super::{clip, picture, shell, Focus, Place, Shortcut, Thing, Way, Window};
 use std::collections::HashMap;
 use std::ffi::c_void;
 use std::mem::{size_of, zeroed};
@@ -9,20 +9,21 @@ use std::ptr::null_mut;
 use std::sync::mpsc::{channel, RecvTimeoutError};
 use std::sync::OnceLock;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, HWND, INVALID_HANDLE_VALUE, LPARAM, POINT, RECT};
 use windows_sys::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
 use windows_sys::Win32::Security::{GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, TokenIntegrityLevel, TOKEN_MANDATORY_LABEL, TOKEN_QUERY};
 use windows_sys::Win32::System::Com::CoIncrementMTAUsage;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
 use windows_sys::Win32::System::StationsAndDesktops::{CloseDesktop, OpenInputDesktop};
-use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetCurrentProcessId, OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION};
+use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetCurrentProcessId, OpenProcess, OpenProcessToken, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows_sys::Win32::UI::HiDpi::{SetThreadDpiAwarenessContext, DPI_AWARENESS_CONTEXT, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
 use windows_sys::Win32::UI::Shell::{SHQueryUserNotificationState, QUNS_RUNNING_D3D_FULL_SCREEN};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetAncestor, GetClassNameW, GetForegroundWindow, GetGUIThreadInfo, GetLastActivePopup, GetWindowLongW, GetWindowRect,
-    GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SendMessageTimeoutW, SetForegroundWindow, ShowWindow, WindowFromPoint,
-    GA_ROOT, GUITHREADINFO, GWL_EXSTYLE, GWL_STYLE, SMTO_ABORTIFHUNG, SW_RESTORE,
+    EnumWindows, GetAncestor, GetClassNameW, GetForegroundWindow, GetGUIThreadInfo, GetLastActivePopup, GetSystemMetrics, GetWindowLongW,
+    GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SendMessageTimeoutW, SetForegroundWindow, ShowWindow,
+    WindowFromPoint, GA_ROOT, GUITHREADINFO, GWL_EXSTYLE, GWL_STYLE, SMTO_ABORTIFHUNG, SM_CXSCREEN, SM_CXVIRTUALSCREEN, SM_CYSCREEN,
+    SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SW_RESTORE,
 };
 
 pub(super) fn rest(ms: u64) {
@@ -323,6 +324,65 @@ impl Desk {
         process(root(unsafe { WindowFromPoint(POINT { x, y }) })).1
     }
 
+    /// The file of a program that is running.
+    pub fn path(&self, process: u32) -> Option<String> {
+        let (mut b, mut n) = ([0u16; 1024], 1024u32);
+        // SAFETY: the first takes numbers, and what comes is closed once. The other writes at most the size that is said, in what is
+        // ours, and says how much it was.
+        let good = unsafe {
+            let p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, process);
+            if p.is_null() {
+                return None;
+            }
+            let good = QueryFullProcessImageNameW(p, 0, b.as_mut_ptr(), &mut n);
+            CloseHandle(p);
+            good
+        };
+        (good != 0).then(|| String::from_utf16_lossy(&b[..(n as usize).min(b.len())]))
+    }
+
+    /// The window takes the whole main screen, with border or without. `Front.Program` of src/Monitor.cs.
+    pub fn whole(&self, id: u64) -> bool {
+        let _real = Real::points();
+        // SAFETY: they only ask for numbers.
+        let (wide, high) = unsafe { (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)) };
+        place(id as HWND).is_some_and(|p| p.x <= 0 && p.y <= 0 && p.x + p.w >= wide && p.y + p.h >= high)
+    }
+
+    /// All the screens together.
+    pub fn screens(&self) -> Place {
+        let _real = Real::points();
+        // SAFETY: they only ask for numbers.
+        unsafe {
+            Place { x: GetSystemMetrics(SM_XVIRTUALSCREEN), y: GetSystemMetrics(SM_YVIRTUALSCREEN), w: GetSystemMetrics(SM_CXVIRTUALSCREEN), h: GetSystemMetrics(SM_CYVIRTUALSCREEN) }
+        }
+    }
+
+    /// What the window draws, also when another one is over it: its size, and three bytes for each point.
+    pub fn picture(&self, id: u64) -> Option<(usize, usize, Vec<u8>)> {
+        // A program that does not answer would hold it.
+        within(4000, move || {
+            let p = place(id as HWND)?;
+            picture::of(id as HWND, p.w, p.h).map(|rgb| (p.w as usize, p.h as usize, rgb))
+        })
+        .got()
+    }
+
+    /// How many times what is copied changed.
+    pub fn clips(&self) -> u64 {
+        clip::count()
+    }
+
+    /// The text that was copied. None when there is none, or when the program that copied it asked for nobody to keep it.
+    pub fn clip(&self) -> Option<String> {
+        clip::text()
+    }
+
+    /// Every program of the Start menu, and the shortcuts of the desktop.
+    pub fn programs(&self) -> Vec<Shortcut> {
+        shell::programs()
+    }
+
     /// Everything in these windows, in order. None when they took too long. The numbers below are places in this list.
     pub fn read(&mut self, windows: &[u64]) -> Option<Vec<Thing>> {
         self.known.clear();
@@ -330,6 +390,32 @@ impl Desk {
         let (known, things) = within(5000, move || Some(tree.read(&windows, 4000))).got()?.into_iter().unzip();
         self.known = known;
         Some(things)
+    }
+
+    /// The windows beside, all at once. What they have goes after what was read before, and each one says how many things it has. The
+    /// one that takes long has none: it is left for the next look.
+    pub fn beside(&mut self, windows: &[u64], most: usize) -> Vec<Vec<Thing>> {
+        let Some(tree) = self.tree() else { return vec![Vec::new(); windows.len()] };
+        let (send, wait) = channel();
+        for (i, id) in windows.iter().copied().enumerate() {
+            let (send, tree) = (send.clone(), tree.clone());
+            let _ = thread::Builder::new().spawn(move || {
+                let _real = Real::points();
+                // Nobody waits any more when it is late.
+                let _ = send.send((i, tree.read(&[id], most)));
+            });
+        }
+        drop(send);
+        let (mut all, late) = (windows.iter().map(|_| Vec::new()).collect::<Vec<_>>(), Instant::now() + Duration::from_millis(700));
+        while let Ok((i, l)) = wait.recv_timeout(late.saturating_duration_since(Instant::now())) {
+            all[i] = l;
+        }
+        let keep = |known: &mut Vec<Known>, l: Vec<(Known, Thing)>| {
+            let (k, t): (Vec<Known>, Vec<Thing>) = l.into_iter().unzip();
+            known.extend(k);
+            t
+        };
+        all.into_iter().map(|l| keep(&mut self.known, l)).collect()
     }
 
     fn with<T: Send + 'static>(&self, at: usize, ms: u64, f: impl FnOnce(&Known) -> Option<T> + Send + 'static) -> Answer<T> {
@@ -420,6 +506,28 @@ impl Desk {
         self.hand.wheel(at, down, times)
     }
 
+    pub fn mouse(&self) -> Option<(i32, i32)> {
+        let _real = Real::points();
+        self.hand.mouse()
+    }
+
+    /// Puts the mouse there at once: only to give it back.
+    pub fn set_mouse(&mut self, at: (i32, i32)) {
+        let _real = Real::points();
+        self.hand.set(at);
+    }
+
+    /// The mouse goes there, and the programs see it go.
+    pub fn walk(&mut self, at: (i32, i32)) -> bool {
+        let _real = Real::points();
+        self.hand.walk(at)
+    }
+
+    /// The main button of the mouse, where it is. What stays down goes up with [`Desk::release`] or when this ends.
+    pub fn button(&mut self, down: bool) -> bool {
+        self.hand.button(down)
+    }
+
     pub fn press(&mut self, keys: &[u8]) -> bool {
         self.hand.press(keys)
     }
@@ -452,7 +560,11 @@ mod tests {
         }
         assert!(programs().values().any(|n| n == "explorer" || n == "svchost"));
         assert!(!d.same(0) && !d.act(0, Way::Press) && d.point(0).is_none());
-        assert_eq!(d.read(&[]), Some(Vec::new()));
+        assert_eq!((d.read(&[]), d.beside(&[0], 9)), (Some(Vec::new()), vec![Vec::new()]));
+        assert!(d.screens().w > 0 && !d.whole(0) && d.picture(0).is_none() && d.mouse().is_none_or(|p| p.0 >= d.screens().x));
+        // SAFETY: it takes nothing.
+        let me = d.path(unsafe { GetCurrentProcessId() }).expect("the file of this program");
+        assert!(me.to_lowercase().ends_with(".exe") && d.path(0).is_none());
         // SAFETY: it gives a number for this same process.
         assert!(level(unsafe { GetCurrentProcess() }).is_some_and(|l| l >= 0x1000));
     }

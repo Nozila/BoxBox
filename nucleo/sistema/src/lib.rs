@@ -7,5 +7,6 @@ pub mod machine;
 pub mod place;
 pub mod process;
 pub mod random;
+pub mod registry;
 pub mod signal;
 pub mod vault;

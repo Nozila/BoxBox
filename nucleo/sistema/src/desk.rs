@@ -1,8 +1,21 @@
 //! The windows of Windows, and what is inside of them as each program describes it to screen readers. Here it is only asked and
 //! done; what may be done is decided by who calls. Every place is in real points of the screen, whatever the scale of each screen.
 #[cfg(windows)]
+#[macro_use]
+#[path = "desk/com.rs"]
+mod com;
+#[cfg(windows)]
+#[path = "desk/clip.rs"]
+mod clip;
+#[cfg(windows)]
 #[path = "desk/hand.rs"]
 mod hand;
+#[cfg(windows)]
+#[path = "desk/picture.rs"]
+mod picture;
+#[cfg(windows)]
+#[path = "desk/shell.rs"]
+mod shell;
 #[cfg(windows)]
 #[path = "desk/tree.rs"]
 mod tree;
@@ -54,6 +67,16 @@ pub struct Thing {
     pub on: Option<bool>,
     pub chosen: Option<bool>,
     pub unfolded: Option<bool>,
+}
+
+/// A program that can be opened, as the Start menu or the desktop shows it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Shortcut {
+    pub name: String,
+    /// What Windows calls it in the Start menu, or the file of the shortcut in the desktop.
+    pub id: String,
+    /// Only for the ones of the desktop: where it leads, "" when it does not say.
+    pub leads: Option<String>,
 }
 
 /// How a thing is used without the mouse.

@@ -106,6 +106,9 @@ pub struct Reading {
     pub battery: Battery,
 }
 
+#[cfg(windows)]
+pub use system::Drawing;
+
 /// Several numbers are the difference between two moments, so there is something open between one reading and the next. Nothing runs
 /// in between, and whoever stops looking lets go of it.
 pub struct Meter(system::Meter);
