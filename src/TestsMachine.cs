@@ -83,6 +83,32 @@ namespace BoxBox
             finally { Wipe(dir); }
             Brands_();
         }
-        static void Brands_() { }
+        /// A card of AMD or of Intel whose library answers like the real one.
+        sealed class FakeCard : ICardTune
+        {
+            public Dictionary<string, int> Now = new Dictionary<string, int> { { "power", 0 }, { "clock", 2500 } }; public bool Ask, Said, Lies, Closed; public string Wind = "own"; public int Writes; public string Refuse;
+            public List<Dial_> Dials() { return Closed ? null : new List<Dial_> { new Dial_ { Id = "power", Min = -10, Max = 15, Now = Now["power"] }, new Dial_ { Id = "clock", Min = 500, Max = 3000, Step = 10, Now = Now["clock"] } }; } public int Set(string id, int v) { Writes++; if (Refuse == id) return 5; if (!Lies) Now[id] = v; return 0; } public int? Get(string id) { return Now[id]; }
+            public bool Waiver { get { return Ask; } } public void Accept() { Said = true; } public bool Fans { get { return true; } } public string FanNow() { return Wind; } public int Blow(FanLine l) { Wind = l.Text; return 0; } public int Calm(string b) { Wind = b; return 0; } public void Dispose() { }
+        }
+        static void Brands_()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-placa-" + Guid.NewGuid()), kept = Path.Combine(dir, "placa-original.json"); Directory.CreateDirectory(dir); try
+            {
+                FakeCard c = new FakeCard(); Func<string, ICardTune> open = delegate { return c; }; CardKeeper k = new CardKeeper(kept, "amd", open); k.Set(new Dictionary<string, int>(), "", false); Check("AMD: sem escolha nada é tocado", c.Writes == 0 && !File.Exists(kept));
+                Dictionary<string, int> want = new Dictionary<string, int> { { "power", -5 }, { "clock", 99999 } }; k.Set(want, "50:30;80:100", false); Check("AMD: entra dentro do limite que o driver deu, com a ventoinha", c.Now["power"] == -5 && c.Now["clock"] == 3000 && c.Wind == "50:30;80:100" && k.Error == 0 && File.Exists(kept)); int n = c.Writes; k.Set(want, "50:30;80:100", false); Check("não repete a ordem", c.Writes == n); k.Set(null, "", false); Check("fechou o jogo, a placa volta inteira", c.Now["power"] == 0 && c.Now["clock"] == 2500 && c.Wind == "own" && !File.Exists(kept));
+                k.Set(want, "", false); new CardKeeper(kept, "amd", open).Restore(); Check("depois de uma queda, volta no próximo início", c.Now["power"] == 0 && c.Now["clock"] == 2500 && !File.Exists(kept)); k = new CardKeeper(kept, "amd", open); k.Set(want, "", false); c.Now["power"] = 7; k.Restore(); Check("o que foi mudado no programa da marca fica", c.Now["power"] == 7 && c.Now["clock"] == 2500); c.Now["power"] = 0;
+                c.Refuse = "clock"; k.Set(want, "", false); Check("um valor recusado desfaz os outros", k.Error == 5 && c.Now["power"] == 0 && !File.Exists(kept)); n = c.Writes; k.Set(want, "", false); Check("e não insiste", c.Writes == n); c.Refuse = null; c.Lies = true; k = new CardKeeper(kept, "amd", open); k.Set(want, "", false); Check("placa que diz sim e não guarda é percebida", k.Error == -4); c.Lies = false;
+                k = new CardKeeper(kept, "intel", open); c.Ask = true; k.Set(want, "", false); Check("Intel: sem aceitar o aviso, nada", k.Error == -2 && c.Now["power"] == 0 && !c.Said); k.Set(want, "", true); Check("Intel: aceitou, entra", k.Error == 0 && c.Said && c.Now["power"] == -5); k.Dispose(); Check("sair do programa devolve", c.Now["power"] == 0); c.Closed = true; k = new CardKeeper(kept, "amd", open); k.Set(want, "", false); Check("driver sem a biblioteca é dito", k.Error == -1);
+                List<int[]> l = CardKeeper.Spread(FanLine.Parse("50:30;80:100"), 5, 25, 100, 20, 90); bool up = l != null && l.Count == 5; for (int i = 1; up && i < 5; i++) up = l[i][0] > l[i - 1][0] && l[i][1] >= l[i - 1][1]; Check("curva da ventoinha nos pontos e nos limites da placa", up && l[0][0] == 50 && l[0][1] == 30 && l[4][1] == 90); Check("sem curva, sem pontos", CardKeeper.Spread(FanLine.Parse(""), 5, 25, 100, 20, 90) == null); Check("Intel: unidades", ArcTune.Whole(10) == 1000 && ArcTune.Whole(4) == 1 && ArcTune.Known("power", 11) && !ArcTune.Known("offset", 11)); Dial_ d = new Dial_ { Min = 5, Max = 100, Step = 10 }; Check("valor cai no passo da placa", d.Fit(27) == 25 && d.Fit(999) == 100 && d.Fit(-3) == 5);
+                Config g = new Config(); g.Repair(); g.CardSet["power"] = -5; g.CardAccepted = true; g = Config.Parse(g.Json()); Check("escolhas voltam do disco", g.CardSet["power"] == -5 && g.CardAccepted); Config other = Config.Parse(Copies.Calm(g.Json())); Check("e não vão para outro computador", other.CardSet.Count == 0 && !other.CardAccepted); Preset p = Preset.Of(g, "X"); g.CardSet.Clear(); Check("perfil guarda o ajuste da placa", !p.Same(g)); p.Use(g); Check("e traz de volta", g.CardSet["power"] == -5 && p.Same(g));
+                using (RadeonTune amd = new RadeonTune()) if (Cards.Load("amdadlx64.dll") == IntPtr.Zero) Check("sem driver da AMD, responde que não há", amd.Dials() == null && !amd.Fans);
+            }
+            finally { Wipe(dir); }
+
+            bool exact; Check("G5 MF abre a página dele", Makers.Page("GIGABYTE", "G5 MF", out exact) == "https://www.aorus.com/laptops/G5--2023/Support" && exact); Check("outro Gigabyte abre a do fabricante", Makers.Page("Gigabyte Technology Co., Ltd.", "B550M", out exact) == "https://www.gigabyte.com/Support" && !exact); Check("máquina virtual não vira Surface", Makers.Page("Microsoft Corporation", "Virtual Machine", out exact) == null && Makers.Page("Microsoft Corporation", "Surface Laptop 5", out exact) != null); Check("HP sem confundir nomes parecidos", Makers.Page("HP", "Victus", out exact) != null && Makers.Page("HPX", "", out exact) == null && Makers.Page("Lua Torta", "Modelo 15", out exact) == null);
+            Makers.Paper q = Makers.From("System manufacturer", "System Product Name", "ASUSTeK COMPUTER INC.", "PRIME B550M", "2803", "07/25/2025"); Check("computador montado: vale a placa-mãe", q.Board && q.Model == "PRIME B550M" && q.Page != null && q.Date == new DateTime(2025, 7, 25)); Check("idade da BIOS (" + Makers.Words(q, new DateTime(2026, 12, 29)) + ")", Makers.Words(q, new DateTime(2026, 12, 29)).Contains("17 meses")); q = Makers.From("Acer", "Nitro", "", "", "", "xx"); Check("sem data nem versão, não inventa", q.Date == null && !Makers.Words(q, DateTime.Now).Contains("há")); Check("firmware vindo pelo Windows", Drivers.Firm(new List<string[]> { new string[] { "Acme System Firmware 1.2", "x", "", "Firmware" }, new string[] { "Som", "y", "", "Sound" } }).Count == 1);
+            Resting_();
+        }
+        static void Resting_() { }
     }
 }

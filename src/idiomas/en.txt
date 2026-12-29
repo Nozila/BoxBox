@@ -5022,3 +5022,37 @@ A curva da placa mudou desde o desenho, talvez com o driver. Leia de novo.	The c
 O driver não guardou a curva pedida. Voltei ao original.	The driver did not keep the requested curve. I went back to stock.
 O driver pediu a parte com permissão.	The driver asked for the part with permission.
 O driver da NVIDIA recusou a curva (código 	The NVIDIA driver refused the curve (code 
+O driver desta placa não oferece estes ajustes.	This card's driver does not offer these settings.
+Falta aceitar o aviso da Intel, em Desempenho.	Intel's warning still has to be accepted, in Performance.
+A placa não guardou o valor pedido. Voltei ao original.	The card did not keep the requested value. I went back to stock.
+O driver recusou o ajuste da placa (código 	The driver refused the card setting (code 
+). Voltei ao original.	). I went back to stock.
+Clock máximo	Maximum clock
+Voltagem	Voltage
+Clock a mais ou a menos	Clock added or removed
+Limite de temperatura	Temperature limit
+Mais baixa esquenta menos, até o ponto em que a placa falha.	Lower runs cooler, up to the point where the card fails.
+Acima disso a placa baixa o clock sozinha.	Above this the card lowers its clock by itself.
+Mais clock sem voltagem para ele é o que faz a placa falhar.	More clock without the voltage for it is what makes the card fail.
+Aceito o aviso da Intel	I accept Intel's warning
+A Intel exige: mudar clock, energia e temperatura pode deixar o computador instável e afetar a garantia.	Intel requires it: changing clock, power and temperature can make the computer unstable and affect the warranty.
+Só nos jogos, pela biblioteca oficial do driver. Nesta marca não há teste automático: mude pouco de cada vez. Se o computador cair com isto ligado, volto ao original e não uso mais.	Only in games, through the driver's official library. There is no automatic test for this brand: change a little at a time. If the computer goes down with this on, I go back to stock and stop using it.
+Ajuste da placa	Card settings
+O computador desligou com o ajuste da placa ligado. Voltei tudo ao original.	The computer went down with the card settings on. I put everything back to stock.
+O driver da placa falhou com o seu ajuste ligado. Voltei tudo ao original.	The card's driver failed with your settings on. I put everything back to stock.
+peça sem nome	unnamed part
+O Windows não informou a versão da BIOS.	Windows did not report the BIOS version.
+ (há 	 (
+ meses)	 months ago)
+ anos)	 years ago)
+Abrir a página do fabricante	Open the maker's page
+Fabricante e BIOS	Maker and BIOS
+Lendo o modelo deste computador.	Reading the model of this computer.
+Fabricante não informado	Maker not reported
+Placa-mãe 	Motherboard 
+Não conheço a página oficial deste fabricante. Procure pelo modelo no site dele.	I do not know this maker's official page. Look for the model on its site.
+A página oficial deste modelo tem os drivers, a BIOS e o Control Center. Compare a versão antes de baixar.	The official page of this model has the drivers, the BIOS and Control Center. Compare the version before downloading.
+Na página oficial, procure por este modelo e compare a versão.	On the official page, look for this model and compare the version.
+BIOS só vale trocar se a nova corrige algo que você sente, sempre na tomada.	A BIOS is only worth changing if the new one fixes something you notice, always plugged in.
+Sem driver instalado: 	No driver installed: 
+O fabricante mandou firmware pelo Windows Update: 	The maker sent firmware through Windows Update: 
