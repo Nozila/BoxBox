@@ -85,7 +85,7 @@ namespace BoxBox
             "tempo_de_jogo|Quantas horas foram jogadas.|jogo:string:nome, vazio para os mais jogados",
             "usar_computador|Abre programas e sites, clica, escreve e navega no computador da pessoa. Use quando o pedido for para fazer algo na tela, não para responder.|tarefa*:string:o pedido completo, com todos os detalhes",
             "terminal|Pede para rodar um comando do Windows PowerShell na conta da pessoa. Ela vê o comando inteiro e decide; o resultado aparece para ela depois. Use só quando nenhuma outra ferramenta resolve. Comando curto, legível, sem apelidos nem truques. Nunca de administrador.|comando*:string:o comando completo;para_que*:string:o que ele faz, em uma frase simples;pasta:string:caminho completo de onde rodar, vazio é a pasta da pessoa",
-            "ajustar_box_box|Muda o próprio Box Box ou o computador.|pedido*:string:uma destas frases: liga o overlay, desliga o overlay, liga o teclado, apaga o teclado, liga o modo estabilidade, desliga o modo estabilidade, ventoinha no máximo, ventoinha no automático, grava um benchmark, modo normal, modo discreto, modo economia, mercado, fecha o mercado, que música é essa, legenda inglês, para a tradução" };
+            "ajustar_box_box|Muda o próprio Box Box ou o computador.|pedido*:string:uma destas frases: liga o overlay, desliga o overlay, liga o teclado, apaga o teclado, liga o modo estabilidade, desliga o modo estabilidade, ventoinha no máximo, ventoinha no automático, grava um benchmark, modo normal, modo discreto, modo economia, mercado, fecha o mercado, que música é essa, toca NOME no Spotify, pausa a música, próxima música, abaixa a música, legenda inglês, para a tradução" };
         static object[] declared;
         /// The list in the form the service expects.
         public static object[] Declared
@@ -119,7 +119,7 @@ namespace BoxBox
         /// The same as typing the sentence. act: something was changed.
         string Say(string sentence, bool act)
         {
-            if (Regex.IsMatch(Talk.Plain(sentence).Trim(), @"^(?:sim|pode)\b")) return "Só a pessoa pode dizer isso."; Reply r = null; a.Edit(delegate(Diary d) { r = Brain.Rules(sentence, d, a); }); if (r == null) return "Não entendi esse pedido."; if (r.Change != null && a.Apply != null) a.Apply(r.Change); if (r.Command > 0 && a.Command != null) a.Command(r.Command); string s = r.Later == null ? r.Text : r.Later(); return act ? Did(s) : s;
+            if (Regex.IsMatch(Talk.Plain(sentence).Trim(), @"^(?:sim|pode)\b")) return "Só a pessoa pode dizer isso."; Reply r = null; a.Edit(delegate(Diary d) { r = Brain.Rules(sentence, d, a); }); if (r == null) return "Não entendi esse pedido."; if (r.Act != null) return "Isso se faz na tela. Use usar_computador com o pedido inteiro."; if (r.Change != null && a.Apply != null) a.Apply(r.Change); if (r.Command > 0 && a.Command != null) a.Command(r.Command); string s = r.Later == null ? r.Text : r.Later(); return act ? Did(s) : s;
         }
         string Edit(Func<Diary, string> change) { string s = ""; a.Edit(delegate(Diary d) { s = change(d); d.Dirty = true; }); return Did(s); }
 

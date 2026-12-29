@@ -263,22 +263,6 @@ namespace BoxBox
         static void Play(byte[] b, int volume) { b = Wav(b, volume); int each = Math.Max(8000, BitConverter.ToInt32(b, 28)); using (MemoryStream m = new MemoryStream(b)) using (System.Media.SoundPlayer p = new System.Media.SoundPlayer(m)) { try { p.Play(); } catch (InvalidOperationException) { return; } Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < (b.Length - 44) * 1000L / each + 150) { if (Stop) { p.Stop(); return; } Thread.Sleep(50); } } }
     }
 
-    /// The song that a program of this computer is playing, asked to Windows itself.
-    public static class Media
-    {
-        static object Wait(object operation, Type result)
-        {
-            Type x = Assembly.Load("System.Runtime.WindowsRuntime, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089").GetType("System.WindowsRuntimeSystemExtensions"); foreach (MethodInfo m in x.GetMethods()) { ParameterInfo[] p = m.GetParameters(); if (m.Name != "AsTask" || p.Length != 1 || p[0].ParameterType.Name != "IAsyncOperation`1") continue; System.Threading.Tasks.Task t = (System.Threading.Tasks.Task)m.MakeGenericMethod(result).Invoke(null, new object[] { operation }); return t.Wait(4000) ? t.GetType().GetProperty("Result").GetValue(t, null) : null; } return null;
-        }
-        static object Session() { Type t = Type.GetType("Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType=WindowsRuntime"); if (t == null) return null; object m = Wait(t.GetMethod("RequestAsync").Invoke(null, null), t); return m == null ? null : t.GetMethod("GetCurrentSession").Invoke(m, null); }
-        static readonly string None = Lang.T("Nada tocando neste computador agora. Música do ambiente eu ainda não reconheço, só a que toca aqui.");
-        public static string Now()
-        {
-            try { object s = Session(); if (s == null) return None; Type p = Type.GetType("Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType=WindowsRuntime"); object o = Wait(s.GetType().GetMethod("TryGetMediaPropertiesAsync").Invoke(s, null), p); if (o == null) return None; Func<string, string> get = delegate(string n) { return ((p.GetProperty(n).GetValue(o, null) as string) ?? "").Trim(); }; string title = get("Title"), who = get("Artist"), album = get("AlbumTitle"); return title == "" ? None : Lang.T("É “") + title + "”" + (who == "" ? "" : Lang.T(", de ") + who) + (album == "" || album == title ? "" : Lang.T(", do álbum ") + album) + "."; } catch (Exception) { return Lang.T("Não consegui perguntar ao Windows o que está tocando."); }
-        }
-        public static string Do(string action) { try { object s = Session(); if (s == null) return None; object ok = Wait(s.GetType().GetMethod(action).Invoke(s, null), typeof(bool)); return ok is bool && (bool)ok ? Lang.T("Feito.") : Lang.T("O programa que está tocando não aceitou."); } catch (Exception) { return Lang.T("O programa que está tocando não aceitou."); } }
-    }
-
     /// What the listening process is doing now, for the window to show. Never written to the disk.
     public sealed class Pulse : IDisposable
     {

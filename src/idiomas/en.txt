@@ -4520,3 +4520,78 @@ Nenhum aparelho que aceite cor foi encontrado. Alguns teclados não aceitam cor 
 aparelho com luz	device with lights
 Mouse e teclado na mesma cor	Mouse and keyboard in the same colour
 Aparelhos com luz da Logitech e os que aceitam a luz dinâmica do Windows seguem a cor deste teclado. Nada é gravado neles.	Logitech devices with lights, and those that accept Windows dynamic lighting, follow the colour of this keyboard. Nothing is saved on them.
+”, de 	”, by 
+ agora em 	 now at 
+ não está tocando nada neste computador agora.	 is not playing anything on this computer right now.
+Nenhum player aberto para continuar. Diga o nome, por exemplo: toca Lua Torta no Spotify.	No player is open to resume. Say the name, for example: play Lua Torta on Spotify.
+ no 	 on 
+ não aceitou o pedido.	 did not accept the request.
+ está tocando, mas não diz o nome da música.	 is playing, but does not say the name of the song.
+ está aberto, mas parado.	 is open, but stopped.
+É 	It's 
+Está em pausa: 	Paused: 
+Pausei	Paused
+Pedi a pausa, mas o Windows ainda mostra tocando	I asked it to pause, but Windows still shows it playing
+Já está tocando	Already playing
+Tocando	Playing
+Pedi para continuar, mas o Windows ainda não mostra nada tocando	I asked it to resume, but Windows does not show anything playing yet
+Agora é 	Now it's 
+Troquei, mas está em pausa: 	I switched, but it is paused: 
+Pedi, mas esse player não diz qual música está tocando	I asked, but this player does not say which song is playing
+Pedi a próxima, mas o Windows ainda mostra 	I asked for the next one, but Windows still shows 
+Pedi a anterior, mas o Windows ainda mostra 	I asked for the previous one, but Windows still shows 
+ Se ela só voltou ao começo, peça de novo.	 If it only went back to the start, ask again.
+ não está com som aberto no Windows agora. O volume geral eu mudo se você disser “abaixa o volume”.	 has no sound open in Windows right now. I can change the overall volume if you say “turn down the volume”.
+Volume do 	Volume of 
+ Vale para todas as abas dele.	 This applies to all of its tabs.
+” no Spotify.	” on Spotify.
+” no Spotify, então não toquei nada. O mais parecido foi 	” on Spotify, so I did not play anything. The closest was 
+Não achei o Spotify aberto nem instalado neste computador.	I could not find Spotify open or installed on this computer.
+Abri o Spotify, mas ele ainda não apareceu na sua conta como aparelho. Peça de novo em instantes.	I opened Spotify, but it has not shown up in your account as a device yet. Ask again in a moment.
+O Spotify aceitou o pedido de 	Spotify accepted the request for 
+, mas o Windows ainda não mostra isso tocando neste computador.	, but Windows does not show it playing on this computer yet.
+Álbum 	Album 
+Artista 	Artist 
+Tocando 	Playing 
+O Windows não conseguiu abrir o Spotify.	Windows could not open Spotify.
+Não achei o Spotify instalado neste computador.	I could not find Spotify installed on this computer.
+Pedi ao 	I asked 
+ a busca por “	 to search for “
+”. Falta você escolher e dar o play.	”. You still have to choose and press play.
+ Para eu tocar direto, ligue sua conta em Ajustes, Conexões.	 For me to play it directly, connect your account in Settings, Connections.
+Qual playlist? Diga o nome, por exemplo: toca a playlist foco.	Which playlist? Say its name, for example: play the focus playlist.
+Qual? Diga o nome junto, por exemplo: toca o álbum Lua Torta.	Which one? Say the name too, for example: play Lua Torta on Spotify.
+Procurando no Spotify…	Searching Spotify…
+ no Spotify	 on Spotify
+Pelo nome eu só procuro no Spotify e no YouTube Music. No 	By name I only search Spotify and YouTube Music. On 
+ eu pauso, continuo, troco de música e mudo o volume do que já está aberto.	 I can pause, resume, skip and change the volume of what is already open.
+Abrindo a busca…	Opening the search…
+O Spotify pediu para você entrar de novo. É em Ajustes, Conexões.	Spotify asked you to sign in again. It is in Settings, Connections.
+Não consegui falar com o Spotify.	I could not reach Spotify.
+O Spotify respondeu algo que eu não entendi.	Spotify answered something I did not understand.
+Não consegui guardar a chave do Spotify neste computador.	I could not save the Spotify key on this computer.
+O Spotify não renovou a entrada agora. Tente de novo em instantes.	Spotify did not renew the sign-in just now. Try again in a moment.
+O Spotify pediu para esperar um pouco. Tente de novo em instantes.	Spotify asked to wait a little. Try again in a moment.
+O Spotify só deixa outro programa escolher a música em contas Premium.	Spotify only lets another program choose the music on Premium accounts.
+O Spotify recusou. Confira se a sua conta está liberada no aplicativo que você criou lá.	Spotify refused. Check that your account is allowed in the app you created there.
+O Spotify não achou onde tocar. Abra o programa dele e peça de novo.	Spotify found nowhere to play. Open its program and ask again.
+O Spotify não conseguiu agora. Tente de novo em instantes.	Spotify could not do it right now. Try again in a moment.
+O Client ID tem 32 letras e números. Copie da página do seu aplicativo no Spotify.	The Client ID has 32 letters and numbers. Copy it from the page of your app at Spotify.
+O Windows não deixou receber a resposta do Spotify.	Windows did not let me receive the answer from Spotify.
+Este endereço não vale. Volte ao Box Box e tente de novo.	This address is not valid. Go back to Box Box and try again.
+Você não liberou o acesso. Pode fechar esta página.	You did not allow access. You can close this page.
+Pronto. Pode fechar esta página e voltar ao Box Box.	Done. You can close this page and go back to Box Box.
+Você não liberou o acesso no Spotify.	You did not allow access at Spotify.
+O Spotify não aceitou a entrada. Confira o Client ID e o endereço de retorno.	Spotify did not accept the sign-in. Check the Client ID and the redirect address.
+O tempo para entrar acabou. Tente de novo.	The time to sign in ran out. Try again.
+O Windows não conseguiu abrir o navegador.	Windows could not open the browser.
+Client ID do Spotify	Spotify Client ID
+Entrar no Spotify	Sign in to Spotify
+Entre na página que abriu no navegador.	Sign in on the page that opened in the browser.
+Copiar endereço	Copy address
+Abrir a página	Open the page
+Como conseguir o Client ID	How to get the Client ID
+Crie um aplicativo na página do Spotify para programadores, marque Web API e cole este endereço de retorno: 	Create an app on the Spotify page for developers, check Web API and paste this redirect address: 
+Tocar pelo nome	Play by name
+Ligado. Peça “toca Lua Torta no Spotify” ou “põe uma playlist de foco”.	Connected. Ask “play Lua Torta on Spotify” or “play a focus playlist”.
+Opcional, e só com conta Premium. Pausar, trocar de música e mudar o volume já funcionam sem isto.	Optional, and only with a Premium account. Pausing, skipping and changing the volume already work without this.
