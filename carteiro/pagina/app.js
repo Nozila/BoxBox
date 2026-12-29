@@ -5,7 +5,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const icon = d => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 const DRAW = { e945: 'M13 3 5 13.5h6L10.5 21 19 10h-6.500L13 3Z', e9ca: 'M12 12c0-5 1-8 4-8s3 5-4 8Zm0 0c5 0 8 1 8 4s-5 3-8-4Zm0 0c0 5-1 8-4 8s-3-5 4-8Zm0 0c-5 0-8-1-8-4s5-3 8 4Z', e7f4: 'M4 5h16v11H4zM9 20h6M7 8h4', e7c8: 'M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15ZM12 13.500V9.500M10 3h4', e765: 'M3 7h18v10H3zM6.5 10.500h.01M10 10.500h.01M14 10.500h.01M17.5 10.500h.01M8 14h8', ea18: 'M12 3v18M4.2 7.500l15.6 9M19.8 7.500l-15.6 9', e83f: 'M3 8h15v8H3zM21 11v2M6 11v2M9 11v2', e90e: 'M3 5h18v14H3zM3 15h18M6 17h4', tick: 'M6 12.500l4 4 8-9', go: 'm9 6 6 6-6 6', cross: 'M7 7l10 10M17 7 7 17', bin: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12', play: 'M8 5.500v13l10.500-6.500Z', plus: 'M12 5v14M5 12h14', warn: 'M12 4 2.800 19.500h18.400ZM12 10v4.500M12 17h.01', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8h.01', good: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8 12.500l3 3 5-6', bell: 'M6 16V11a6 6 0 1 1 12 0v5l1.500 2h-15ZM10 20.500h4', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2', e9e9: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4' };
 // The same four parts of the program, each with its pages.
-const PARTS = { agent: [['talk', 'Conversa'], ['tasks', 'Tarefas'], ['mind', 'Mem\u00f3rias'], ['sessions', 'Sess\u00f5es']], play: [['live_', 'Ao vivo'], ['alerts', 'Avisos'], ['games', 'Biblioteca']], box: [['pc', 'Controles'], ['falls', 'Diagn\u00f3stico']], life: [['day', 'Hoje'], ['money', 'Gastos']] }, PAGES = Object.values(PARTS).flat().map(x => x[0]), partOf = p => Object.keys(PARTS).find(k => PARTS[k].some(x => x[0] === p));
+const PARTS = { agent: [['talk', 'Conversa'], ['tasks', 'Tarefas'], ['mind', 'Mem\u00f3rias'], ['sessions', 'Sess\u00f5es']], play: [['live_', 'Ao vivo'], ['alerts', 'Avisos'], ['games', 'Biblioteca']], box: [['pc', 'Controles'], ['falls', 'Diagn\u00f3stico']], life: [['day', 'Hoje'], ['money', 'Gastos'], ['cams', 'C\u00e2meras']] }, PAGES = Object.values(PARTS).flat().map(x => x[0]), partOf = p => Object.keys(PARTS).find(k => PARTS[k].some(x => x[0] === p));
 let page = 'talk', mark = '', state = null, timer = 0, sheet = null, seen = 0, first = true, wait = 1800, echo = null;
 const past = { cpu: [], gpu: [], fps: [] }; let more = null, moreAt = 0, topic = 'inicio', follow = false; const last_ = {}, built = {};
 // The same page works in two ways: straight from the computer, or by the network of Box Box, when it comes from another place.
@@ -261,16 +261,33 @@ function settings() {
 }
 
 // ---- around
-const VIEW = { sessions, tasks, mind, live_, alerts, games, pc: computer, falls, day: daily, money };
+const VIEW = { sessions, tasks, mind, live_, alerts, games, pc: computer, falls, day: daily, money, cams };
 function draw() {
   if (standing) { standing_(); if (off) return; } subs(); if (page === 'day' && state.day) $('title').textContent = state.day.title; if (off) { if (page === 'day') daily(); else if (page !== 'talk') pause(); return; }
   const s = state.pc; for (const k of ['cpu', 'gpu']) if (s[k + 'Temp'] > 0) keep_(past[k], s[k + 'Temp']); if (s.game && s.fps > 0) keep_(past.fps, s.fps); else past.fps.length = 0; asking(); foot(); if (VIEW[page]) VIEW[page](); if (sheet) picks(); for (const n of state.notes) if (+n[0] > told) { if (told >= 0) toast(n[1]); told = +n[0]; } if (told < 0) told = 0;
   if (asked && page !== 'talk' && !state.think && heard.length && !heard[heard.length - 1].mine) { asked = false; toast(heard[heard.length - 1].text.slice(0, 180)); moreAt = 0; } else if (page === 'talk') asked = false;
 }
 const keep_ = (l, v) => { l.push(v); if (l.length > 60) l.shift(); };
+/** The cameras of the house. Each picture is asked again only while this page is the one being looked at. */
+let camList = null, camAt = 0, camBusy = false, camNext = 0; const camShots = new Map();
+async function camera(id, img) { try { const r = await send('/api/cam?' + id); if (!r.ok) throw new Error(r.status); const u = URL.createObjectURL(await r.blob()); if (camShots.has(id)) URL.revokeObjectURL(camShots.get(id)); camShots.set(id, u); img.src = u; return true; } catch (e) { return false; } }
+async function camsLook() {
+  if (camBusy) return; camBusy = true; try { if (Date.now() - camAt > 8000) { camAt = Date.now(); const r = await send('/api/cams'); if (r.ok) camList = await r.json(); else if (r.status === 403) camList = null; if (page === 'cams') cams(); }
+    if (camList) for (const f of document.querySelectorAll('#cams figure')) { if (page !== 'cams' || document.hidden || off) break; const ok = await camera('id=' + f.dataset.id, f.querySelector('img')); f.querySelector('small').textContent = ok ? L('Agora') : L('Sem imagem'); } } catch (e) { } camBusy = false;
+  clearTimeout(camNext); if (page === 'cams' && !document.hidden && !off) camNext = setTimeout(camsLook, 900);
+}
+function cams() {
+  if (!state.can.cams) { page_('cams', [LOC()], () => [card(head(L('Câmeras')), el('p', 'sub', L('No computador, em Dia a dia, Câmeras, coloque uma câmera e ligue “Ver as câmeras pelo celular”.')))]); return; }
+  if (!camList) { page_('cams', ['espera'], wait_); camsLook(); return; }
+  page_('cams', [camList, LOC()], () => {
+    const all = camList.cams.map(c => { const f = el('figure', 'cam'), i = el('img'), w = el('figcaption', '', c.name); f.dataset.id = c.id; i.alt = L('Imagem de ') + c.name; if (camShots.has('id=' + c.id)) i.src = camShots.get('id=' + c.id); w.append(el('small', '', L('Chamando'))); f.append(i, w); return f; });
+    const s = camList.seen.map(x => { const b = el('button', 'item'), w = el('span', '', x.say); w.append(el('small', '', x.name + ', ' + x.when)); b.append(w); b.onclick = async () => { const v = $('view'), i = v.querySelector('img'); i.alt = x.say; if (await camera('seen=' + x.id, i)) v.hidden = false; else toast(L('A foto não está mais guardada.')); }; return b; });
+    all.push(card(head(L('Ocorrências')), s.length ? list(s) : el('p', 'sub', L('Nada aconteceu.')))); return all;
+  }); if (!camBusy) camsLook();
+}
 /** The pages of the part that is open, with how many warnings there are. */
 function subs() { const n = off || !state ? 0 : state.pc.warns.length, key = page + n + LOC(); if ($('subs').dataset.key === key) return; const part = PARTS[partOf(page)], same = $('subs').dataset.of === partOf(page) + n + LOC(); $('subs').dataset.key = key; if (!same) { $('subs').dataset.of = partOf(page) + n + LOC(); $('subs').replaceChildren(...part.map(x => { const b = el('button', '', L(x[1])); b.dataset.page = x[0]; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', x[0]); if (x[0] === 'alerts' && n) b.append(el('em', '', n)); b.onclick = () => go(x[0]); return b; })); } for (const b of $('subs').children) b.setAttribute('aria-selected', b.dataset.page === page); }
-const TITLE = { tasks: 'Tarefas', mind: 'Mem\u00f3rias', sessions: 'Sess\u00f5es de IA', live_: 'Jogos', alerts: 'Avisos', games: 'Biblioteca', pc: 'Computador', falls: 'Diagn\u00f3stico', money: 'Gastos' };
+const TITLE = { tasks: 'Tarefas', mind: 'Mem\u00f3rias', sessions: 'Sess\u00f5es de IA', live_: 'Jogos', alerts: 'Avisos', games: 'Biblioteca', pc: 'Computador', falls: 'Diagn\u00f3stico', money: 'Gastos', cams: 'C\u00e2meras' };
 let told = -1, gone = 0; function toast(t) { const o = $('toast'); o.textContent = t; o.hidden = false; clearTimeout(gone); gone = setTimeout(() => o.hidden = true, Math.min(9000, 2600 + t.length * 45)); }
 function go(to) { if (to === 'talk' && page !== 'talk' && !off) { home(); if (state) talk(heard); } page = to; document.body.dataset.page = to; const part = partOf(to); last_[part] = to; for (const p of PAGES) $(p).hidden = p !== to; [...document.querySelectorAll('nav button')].forEach((b, i) => { if (b.dataset.to === part) { b.setAttribute('aria-current', 'page'); $('thumb').style.setProperty('--at', i); } else b.removeAttribute('aria-current'); }); $('title').textContent = to === 'talk' ? topicName() : to === 'day' ? state ? state.day.title : L('Dia a dia') : L(TITLE[to]); $('name').disabled = to !== 'talk' || off; if (MORE.includes(to) && Date.now() - moreAt > 5000) fetchMore(); if (state) draw(); else subs(); if (to === 'talk') foot(); try { sessionStorage.page = to; } catch (e) { } }
 /** With the keyboard open the page is what is left above it, and what is only for going around gives its place away. */
