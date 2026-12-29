@@ -156,7 +156,7 @@ namespace BoxBox
         internal static int Key(int scan) { uint v = MapVirtualKey((uint)((scan & 0xFF) | ((scan & 0x100) != 0 ? 0xE000 : 0)), 3); return v == 0xA0 || v == 0xA1 ? 16 : v == 0xA2 || v == 0xA3 ? 17 : v == 0xA4 || v == 0xA5 ? 18 : (int)v; }
         static void Type_(string text)
         {
-            foreach (char c in text.Replace("\r\n", "\n")) { Input[] i = new Input[2]; for (int k = 0; k < 2; k++) { i[k].Kind = 1; i[k].Mark = Takeover.Stamp; if (c == '\n') { i[k].Key = 13; i[k].Flags = k == 0 ? 0u : 2u; } else { i[k].Scan = c; i[k].Flags = k == 0 ? 4u : 6u; } } SendInput(2, i, 40); Thread.Sleep(4); }
+            foreach (string piece in Fingers.Pieces(text.Replace("\r\n", "\n"), 1)) { Input[] i = new Input[2 * piece.Length]; for (int k = 0; k < i.Length; k++) { char c = piece[k / 2]; i[k].Kind = 1; i[k].Mark = Takeover.Stamp; if (c == '\n') { i[k].Key = 13; i[k].Flags = k % 2 == 0 ? 0u : 2u; } else { i[k].Scan = c; i[k].Flags = k % 2 == 0 ? 4u : 6u; } } SendInput((uint)i.Length, i, 40); Thread.Sleep(4); }
         }
         static void Start_(string path) { ProcessStartInfo s = new ProcessStartInfo(path); s.UseShellExecute = true; if (!path.Contains("://")) try { s.WorkingDirectory = Path.GetDirectoryName(path) ?? ""; } catch (ArgumentException) { } using (Process.Start(s)) { } }
         internal void Quiet(int ms) { Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < ms) { lock (queue) if (queue.Count == 0 && !loose) break; Thread.Sleep(2); } Thread.Sleep(20); }

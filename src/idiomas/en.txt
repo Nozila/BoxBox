@@ -6762,3 +6762,8 @@ O processador a 	The processor at
 O processador gastando 	The processor drawing 
 Menos de 	Less than 
  GB de memória livre	 GB of free memory
+Essa janela foi aberta como administrador, e o Windows não deixa o Box Box mexer nela. Não cliquei nem escrevi nada ali. Abra o programa do jeito comum, ou faça essa parte você.	This window was opened as administrator, and Windows does not let Box Box touch it. I did not click or type anything there. Open the program the usual way, or do this part yourself.
+Outra janela entrou no caminho, então devolvi ao lugar o que eu estava arrastando.	Another window got in the way, so I put what I was dragging back where it was.
+O desenho passa por cima de “	The drawing goes over “
+Não sei dizer o que este passo faz: 	I can't tell what this step does: 
+. Faço?	. Shall I?

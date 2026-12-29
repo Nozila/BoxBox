@@ -177,11 +177,11 @@ namespace BoxBox
         static KeyValuePair<int, string> Run_(string exe, string args, string folder, string input, int limit)
         {
             bool script = exe.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase); ProcessStartInfo i = new ProcessStartInfo(script ? Path.Combine(Environment.SystemDirectory, "cmd.exe") : exe, script ? "/d /s /c \"\"" + exe + "\" " + args + "\"" : args); i.WorkingDirectory = folder; i.UseShellExecute = false; i.CreateNoWindow = true; i.RedirectStandardInput = i.RedirectStandardOutput = i.RedirectStandardError = true; i.StandardOutputEncoding = i.StandardErrorEncoding = Encoding.UTF8; StringBuilder said = new StringBuilder(), bad = new StringBuilder();
-            using (Process p = Process.Start(i))
+            using (Leash leash = new Leash()) using (Process p = Process.Start(i))
             {
-                p.OutputDataReceived += delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (said) if (said.Length < 1000000) said.AppendLine(e.Data); }; p.ErrorDataReceived += delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (said) if (bad.Length < 20000) bad.AppendLine(e.Data); }; p.BeginOutputReadLine(); p.BeginErrorReadLine(); byte[] b = Encoding.UTF8.GetBytes(input); try { p.StandardInput.BaseStream.Write(b, 0, b.Length); p.StandardInput.BaseStream.Flush(); p.StandardInput.Close(); } catch (IOException) { } // it may have ended before reading
-                if (p.WaitForExit(limit)) { p.WaitForExit(); lock (said) return new KeyValuePair<int, string>(p.ExitCode, said.ToString().Trim() == "" || p.ExitCode != 0 && bad.Length > 0 ? bad.ToString() : said.ToString()); }
-                ProcessStartInfo k = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "taskkill.exe"), "/T /F /PID " + p.Id); k.UseShellExecute = false; k.CreateNoWindow = true; using (Process q = Process.Start(k)) q.WaitForExit(5000); lock (said) return new KeyValuePair<int, string>(int.MinValue, said.ToString());
+                bool held = leash.Hold(p); p.OutputDataReceived += delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (said) if (said.Length < 1000000) said.AppendLine(e.Data); }; p.ErrorDataReceived += delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (said) if (bad.Length < 20000) bad.AppendLine(e.Data); }; p.BeginOutputReadLine(); p.BeginErrorReadLine(); byte[] b = Encoding.UTF8.GetBytes(input); try { p.StandardInput.BaseStream.Write(b, 0, b.Length); p.StandardInput.BaseStream.Flush(); p.StandardInput.Close(); } catch (IOException) { } // it may have ended before reading
+                if (p.WaitForExit(limit)) { leash.Spare(); p.WaitForExit(); lock (said) return new KeyValuePair<int, string>(p.ExitCode, said.ToString().Trim() == "" || p.ExitCode != 0 && bad.Length > 0 ? bad.ToString() : said.ToString()); }
+                if (!held) Leash.End(p); lock (said) return new KeyValuePair<int, string>(int.MinValue, said.ToString());
             }
         }
     }
