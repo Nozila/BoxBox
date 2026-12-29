@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-wayland, idiomas, main]
     paths: ['nucleo/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read
@@ -37,6 +37,24 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
             openbox & sleep 1
             cargo test --locked -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1 --nocapture'
+      # The bus and the xdg-desktop-portal are the real ones. What GNOME or KDE put behind them is portal.py: theirs need a
+      # whole desktop and a person to answer the question. So this proves how we speak, and not that a key is really pressed.
+      - name: O portal de verdade do Linux, com um ambiente gráfico de mentira atrás dele
+        if: matrix.os == 'ubuntu-latest'
+        timeout-minutes: 10
+        run: |
+          sudo apt-get install -y -q --no-install-recommends xdg-desktop-portal
+          export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)" XDG_CONFIG_HOME="$(mktemp -d)" GTK_THEME=Adwaita
+          export BOXBOX_PORTAL="$(mktemp -d)" XDG_DESKTOP_PORTAL_DIR="$(mktemp -d)" XDG_CURRENT_DESKTOP=boxboxteste
+          export XDG_SESSION_TYPE=wayland GDK_BACKEND=x11
+          unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
+          impl=org.freedesktop.impl.portal
+          printf '[portal]\nDBusName=%s\nInterfaces=%s\n' "$impl.desktop.boxboxteste" "$impl.RemoteDesktop;$impl.ScreenCast;$impl.Clipboard" > "$XDG_DESKTOP_PORTAL_DIR/boxboxteste.portal"
+          printf '[preferred]\ndefault=boxboxteste\n' > "$XDG_DESKTOP_PORTAL_DIR/portals.conf"
+          xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
+            openbox & /usr/bin/python3 linha/tests/portal.py &
+            for i in $(seq 50); do test -s "$BOXBOX_PORTAL/diz" && break; sleep 0.2; done
+            cargo test --locked -p boxbox-linha --test portal_de_verdade -- --ignored --test-threads=1 --nocapture'
       - name: Toda biblioteca usada está em TERCEIROS.md, com a licença certa
         if: always() && matrix.os == 'ubuntu-latest'
         run: |
