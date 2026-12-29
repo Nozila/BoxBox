@@ -65,7 +65,7 @@ namespace BoxBox
         /// How many columns: as many as the window takes with room to read, and among those the one that leaves the fewest holes.
         internal static int Cols_(double window, int cells) { int most = window >= 1000 ? 6 : window >= 620 ? 4 : 2, best = most, least = int.MaxValue; for (int c = most; c >= 2; c -= 2) { if (c < most && (c < 4 || cells < 1)) break; int left = cells % c == 0 ? 0 : c - cells % c; if (left < least) { least = left; best = c; } } return best; }
         /// How wide the open capsule is, and how tall a row, for a window of this size.
-        internal static double Room_(double window) { return Math.Min(window - 40, window >= 1700 ? 1460 : 1180); }
+        internal static double Room_(double window) { return window < Drawn_ ? window - 40 : Math.Min(window - 224, 1400); } /* never half under the buttons of the window */
         internal static double Row_(double window, int rows) { return Math.Max(108, Math.Min(146, Math.Floor((window - 28 - 131) / Math.Max(1, rows)))) - Seam_; }
         Loads.Load Down_ { get { return loads == null ? null : loads.Find(delegate(Loads.Load o) { return o.State == "down" && o.Total > 0; }); } }
         /// The tiles of a row share the empty space at its end, so that no part ends in a hole.
@@ -184,7 +184,7 @@ namespace BoxBox
         void Frames_() { for (int i = 0; reels != null && i < reels.Count && i < 2; i++) { string f = reels[i].File; if (reelPics.ContainsKey(f)) continue; ThreadPool.QueueUserWorkItem(delegate { System.Windows.Media.Imaging.BitmapSource b = Thumb_.Of(f, 428, 240); if (b != null) Window.Dispatcher.BeginInvoke(new Action(delegate { reelPics[f] = b; })); }); } }
         void Peek_()
         {
-            Sense(); if (example) { if (reels == null) reels = SampleReels(); if (rig == null) rig = SampleRig(); if (checks == null) checks = new List<Check>(); }
+            Sense(); if (example) { if (loadRate <= 0) loadRate = 11.6e6; if (reels == null) reels = SampleReels(); if (rig == null) rig = SampleRig(); if (checks == null) checks = new List<Check>(); }
             else
             {
                 if (palAccount == null) palAccount = Pals.Chosen(Folder); if (pals == null) ReadPals(); if (checks == null) LookAround(); if (reels != null) Frames_(); else if (!readingReels) { readingReels = true; string home = T.Home; ThreadPool.QueueUserWorkItem(delegate { List<Reel_> l = Reels.All(home); Window.Dispatcher.BeginInvoke(new Action(delegate { readingReels = false; reels = l; Frames_(); })); }); }
@@ -215,9 +215,10 @@ namespace BoxBox
             if (window < 1) return; double z = Math.Min(1, window / Drawn_); Glass.Zoom = z; Grid veil = Get<Grid>("Veil"); ScaleTransform was = veil.LayoutTransform as ScaleTransform; if (z >= 1) { if (was != null) veil.LayoutTransform = null; } else if (was == null || Math.Abs(was.ScaleX - z) > .001) veil.LayoutTransform = new ScaleTransform(z, z);
             double free = (window - Shut_wide) / 2 - 62; StackPanel state = Get<StackPanel>("StateAt"); state.Visibility = If(free > 70); state.MaxWidth = Math.Max(0, Math.Min(260, free));
         }
+        void Again_() { if (part_ == null) return; pulling = true; try { if (finding) Find_(); else Open_(part_); } finally { pulling = false; } }
         void WireCapsule()
         {
-            Window.SizeChanged += delegate { Zoom_(Get<Grid>("Root").ActualWidth); if (part_ == null) return; pulling = true; try { if (finding) Find_(); else Open_(part_); } finally { pulling = false; } }; Button mine_ = Get<Button>("Mine_"); mine_.Click += delegate { Toggle_("mine"); }; mine_.MouseEnter += delegate { Over_(mine_); }; Get<StackPanel>("Nav").MouseLeave += delegate { Get<Border>("Under_").BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(Moves ? 180 : 0))); }; Get<Border>("Shade").MouseLeftButtonDown += delegate { Close_(); }; TextBox box = Get<TextBox>("Find"); box.MaxLength = 60; box.TextChanged += delegate { Find_(); };
+            Window.SizeChanged += delegate { Zoom_(Get<Grid>("Root").ActualWidth); Again_(); }; Button mine_ = Get<Button>("Mine_"); mine_.Click += delegate { Toggle_("mine"); }; mine_.MouseEnter += delegate { Over_(mine_); }; Get<StackPanel>("Nav").MouseLeave += delegate { Get<Border>("Under_").BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(Moves ? 180 : 0))); }; Get<Border>("Shade").MouseLeftButtonDown += delegate { Close_(); }; TextBox box = Get<TextBox>("Find"); box.MaxLength = 60; box.TextChanged += delegate { Find_(); };
             box.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter && finding && mark_ >= 0 && mark_ < leaves.Count) { e.Handled = true; To_(leaves[mark_].Id); } else if (finding && leaves.Count > 0 && (e.Key == System.Windows.Input.Key.Down || e.Key == System.Windows.Input.Key.Up)) { e.Handled = true; Mark_((mark_ + (e.Key == System.Windows.Input.Key.Down ? 1 : leaves.Count - 1)) % leaves.Count); } };
             Window.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (tour != null) return; if (e.Key == System.Windows.Input.Key.K && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; if (part_ == null) Open_("mine"); box.Focus(); } else if (e.Key == System.Windows.Input.Key.Escape && part_ != null && !legendOpen && !cupOpen) { e.Handled = true; Close_(); } };
         }

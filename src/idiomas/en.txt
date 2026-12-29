@@ -6934,3 +6934,10 @@ item para comprar	item to buy
 itens para comprar	items to buy
 restam do orçamento	left of the budget
 gastos no mês	spent this month
+modo 	mode: 
+Comandos no terminal	Commands in the terminal
+pergunta antes	asks first
+nunca	never
+Último botão de uma compra	Last button of a purchase
+, falta ligar	, not set up
+Ouvir o microfone	Listen to the microphone

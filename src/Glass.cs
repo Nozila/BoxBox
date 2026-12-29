@@ -103,7 +103,7 @@ namespace BoxBox
         static void Lay(Pane p, bool force)
         {
             Border c = p.Card; if (!c.IsVisible && !force || c.ActualWidth < 1 || p.Root == null) return; if (Scene.Plate == null) { if (p.Brush != null) { p.Brush = null; c.ClearValue(Border.BackgroundProperty); } return; }
-            Point at; try { at = c.TransformToAncestor(p.Root).Transform(new Point()); } catch (InvalidOperationException) { return; } Rect now = new Rect(at, new Size(c.ActualWidth, c.ActualHeight)); if (!force && now == p.At && p.From == Scene.Plate) return; p.At = now;
+            Rect now; try { now = c.TransformToAncestor(p.Root).TransformBounds(new Rect(0, 0, c.ActualWidth, c.ActualHeight)); } catch (InvalidOperationException) { return; } if (!force && now == p.At && p.From == Scene.Plate) return; p.At = now;
             Rect w = Scene.Window; double x = w.Width / Scene.Pixels.Width, y = w.Height / Scene.Pixels.Height; Rect piece = new Rect(w.X + now.X * x, w.Y + now.Y * y, now.Width * x, now.Height * y); if (p.Brush == null || p.From != Scene.Plate) { p.From = Scene.Plate; ImageBrush b = new ImageBrush(p.From); b.Stretch = Stretch.Fill; b.TileMode = TileMode.FlipXY; b.Viewbox = piece; p.Brush = b; c.Background = b; } else p.Brush.Viewbox = piece;
         }
         static FrameworkElement Top(DependencyObject o) { DependencyObject top = null; while (o != null) { FrameworkElement f = o as FrameworkElement; if (f != null && f.Name == "Root") return f; top = o; o = VisualTreeHelper.GetParent(o); } return top as FrameworkElement; }
