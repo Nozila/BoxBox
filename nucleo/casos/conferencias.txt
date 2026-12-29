@@ -924,3 +924,23 @@ nada	campo ficou	clicar 2 "Assento: Corredor"\nclicar 3 "Janela"	Janela: x.exe -
 nada	campo ficou	clicar 2 "Assento: Corredor"\nclicar 3 "Janela"	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Corredor	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Corredor
 nada	campo ficou	clicar 2 "Assento: Corredor"\nclicar 3 "Janela" -> falhou	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Corredor	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Janela
 nada	campo ficou	clicar 1 "Marina"	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Corredor	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Janela
+# a pergunta que começa como pergunta, mesmo com palavra que parece verbo de fazer
+sim	pergunta	a que horas é a missa da troca de horário?
+sim	pergunta	qual a parte mais baixa da trilha?
+não	pergunta	qual o total, e manda pra Ana?
+# palavra que só parece verbo de procurar
+não	procura	troca o café da lista de compras
+não	procura	aumenta a velocidade
+sim	procura	lista os aparelhos
+sim	procura	abre a caixa
+# o botão de confirmar apareceu no caminho e ninguém apertou
+Confirmar pedido	falta confirmar	perdi o cartão, pede outro	clicar 1 "Cartão"	Janela: x.exe - Conta\n1 botão Cartão	Janela: x.exe - Segunda via\n1 texto A antiga deixa de valer\n2 botão Voltar\n3 botão Confirmar pedido
+nada	falta confirmar	perdi o cartão, pede outro	clicar 1 "Cartão"\nclicar 3 "Confirmar pedido"	Janela: x.exe - Conta\n1 botão Cartão	Janela: x.exe - Segunda via\n1 texto A antiga deixa de valer\n2 botão Voltar\n3 botão Confirmar pedido
+nada	falta confirmar	perdi o cartão, pede outro	clicar 1 "Cartão"	Janela: x.exe - Segunda via\n1 texto A antiga deixa de valer\n2 botão Voltar\n3 botão Confirmar pedido	Janela: x.exe - Segunda via\n1 texto A antiga deixa de valer\n2 botão Voltar\n3 botão Confirmar pedido
+nada	falta confirmar	abre o pedido do cartão	clicar 1 "Cartão"	Janela: x.exe - Conta\n1 botão Cartão	Janela: x.exe - Segunda via\n1 texto A antiga deixa de valer\n2 botão Voltar\n3 botão Confirmar pedido
+nada	falta confirmar	pede outro cartão sem confirmar	clicar 1 "Cartão"	Janela: x.exe - Conta\n1 botão Cartão	Janela: x.exe - Segunda via\n1 texto A antiga deixa de valer\n2 botão Voltar\n3 botão Confirmar pedido
+# quem faltou é a diferença
+3: convidados 12, presentes 9	quantos faltaram	quantas pessoas faltaram na reunião?	Janela: x.exe - Reunião\n1 texto Convidados: 12\n2 texto Presentes: 9\n3 texto Em pé: 2
+nada	quantos faltaram	quantas pessoas faltaram na reunião?	Janela: x.exe - Reunião\n1 texto Convidados: 12\n2 texto Presentes: 9\n3 texto Ausentes: 2
+nada	quantos faltaram	quantos dias faltam pra reunião?	Janela: x.exe - Reunião\n1 texto Convidados: 12\n2 texto Presentes: 9\n3 texto Em pé: 2
+nada	quantos faltaram	quantas pessoas estão em pé?	Janela: x.exe - Reunião\n1 texto Convidados: 12\n2 texto Presentes: 9\n3 texto Em pé: 2
