@@ -296,6 +296,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let reply = format!("<think>x</think>\nAction: {}\n{calls}", s(0));
             native::Native::default().lines(&reply, s(0), &pictured(screen(2), s(3)))
         }
+        "quem olha sabe" => Some(native::held(s(0))),
         "quem olha recebe" => Some(native::listed(&pictured(screen(0), s(1)))),
         "quem olha ouve" => looked(s(0), &pictured(screen(1), ""), s(2), s(3)).pop().map(|l| l[1..].join("\n")),
         "quem olha lembra" => {

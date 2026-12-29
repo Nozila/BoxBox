@@ -12,7 +12,7 @@ use crate::hands::{goal, perform, spotted, there, weigh_at, window_of, Did, Look
 use crate::hope;
 use crate::json::Json;
 use crate::mind::{door, empty, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
-use crate::native::Native;
+use crate::native::{held, Native};
 use crate::near;
 use crate::news::{all, news};
 use crate::apps::named;
@@ -1315,7 +1315,7 @@ impl<'a> Agent<'a> {
             self.caused(&short(&new, 200));
         }
         if t.own.is_some() {
-            let last = self.told.last().filter(|_| t.bad.is_some()).unwrap_or(&new);
+            let last = self.told.last().filter(|_| t.bad.is_some()).map_or_else(|| new.clone(), |l| held(l));
             t.note = [last.as_str(), hint(t.stuck)].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(". ");
         }
         let part = |title: &str, text: &str| if text.is_empty() { String::new() } else { format!("\n\n{title}{text}") };

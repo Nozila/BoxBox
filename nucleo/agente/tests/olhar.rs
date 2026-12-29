@@ -238,6 +238,6 @@ fn a_point_of_nowhere_is_not_clicked() {
         let end = run("clica na árvore do desenho", &mut screen, &mind, &mut person);
         assert!(!end.good && screen.done.is_empty(), "{} {:?}", end.says, screen.done);
         let heard = mind.heard.into_inner();
-        assert!(heard[1].0.contains(why), "{}", heard[1].0);
+        assert!(heard[1].0.contains(why) && heard[1].0.contains("NOT carried out"), "{}", heard[1].0);
     }
 }

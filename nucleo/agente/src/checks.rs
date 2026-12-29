@@ -215,7 +215,7 @@ pub fn asks(request: &str) -> bool {
     }
     let t = plain(request);
     // "a que horas é a maré baixa?": a question from its first word, whatever verbs come later
-    if rx!(r"^\W*(?:[a-z]{1,4} )?(?:que horas|que dia|quant[oa]s?|qual|quais|what time|how (?:many|much)|which)\b(?!.*(?:[,;]| e| and) (?:me )?(?:mand|envi|escrev|cri|salv|apag|compr|marc|send|delete|save|buy))[^?]*\?\s*$").hit(&t) {
+    if rx!(r"^\W*(?:[a-z]{1,4} )?(?:que horas|que dia|quant[oa]s?|qual|quais|onde|quem|em que|por que|what time|how (?:many|much)|which|where|who|why)\b(?!.*(?:[,;]| e| and) (?:me )?(?:mand|envi|escrev|cri|salv|apag|compr|marc|send|delete|save|buy))[^?]*\?\s*$").hit(&t) {
         return true;
     }
     // Whether something is so, even when the sentence has a verb of doing in it: "tem alguma reunião marcada?"
