@@ -5628,3 +5628,5 @@ Desenho	Drawing
 Pronto, tirei o fundo branco do último desenho. A imagem está em Imagens, Box Box. No Paint ele continua como estava.	Done, I removed the white background from the last drawing. The picture is in Pictures, Box Box. In Paint it stays as it was.
 Não consegui guardar a imagem.	I could not save the picture.
 O desenho guardado não abriu.	The saved drawing did not open.
+Quando você joga	When you play
+ do tempo foi entre 	 of the time was between 

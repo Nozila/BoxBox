@@ -77,6 +77,26 @@ namespace BoxBox
         }
     }
 
+    /// When the playing happens: a line for each day of the week, a square for each hour, stronger where there was more of it.
+    public sealed class Week : FrameworkElement
+    {
+        internal const int Least = 3; const double Left_ = 44, Foot = 20; double[,] v = new double[7, 24]; double most; Point at = new Point(-1, -1); public Week() { Height = 7 * 18 + Foot; Glide.Reveal(this); }
+        /// Minutes of each hour, Monday first. A session that goes past midnight belongs to both days.
+        internal static double[,] Sum(List<Session> l) { double[,] r = new double[7, 24]; foreach (Session s in l) { DateTime t = Store.Time(s.When); if (t.Year < 2000 || s.Seconds <= 0) continue; DateTime end = t.AddSeconds(Math.Min(s.Seconds, 86400)); while (t < end) { DateTime next = t.Date.AddHours(t.Hour + 1); if (next > end) next = end; r[((int)t.DayOfWeek + 6) % 7, t.Hour] += (next - t).TotalMinutes; t = next; } } return r; }
+        /// The three hours in a row that hold the most, and how much of everything they are. null when nothing stands out.
+        internal static string Peak(double[,] m) { double all = 0, best = 0; int when = 0; double[] h = new double[24]; for (int d = 0; d < 7; d++) for (int i = 0; i < 24; i++) { h[i] += m[d, i]; all += m[d, i]; } for (int i = 0; i < 24; i++) { double x = h[i] + h[(i + 1) % 24] + h[(i + 2) % 24]; if (x > best + .001) { best = x; when = i; } } return all < 60 || best < all * .3 ? null : (best / all).ToString("0%", Lang.Culture) + Lang.T(" do tempo foi entre ") + when + " h" + Lang.T(" e ") + (when + 3) % 24 + " h."; }
+        internal void Set(double[,] m) { v = m; most = 0; foreach (double x in m) most = Math.Max(most, x); InvalidateVisual(); }
+        protected override void OnMouseMove(MouseEventArgs e) { at = e.GetPosition(this); InvalidateVisual(); } protected override void OnMouseLeave(MouseEventArgs e) { at = new Point(-1, -1); InvalidateVisual(); }
+        FormattedText Words(string s, string ink) { return new FormattedText(s, Lang.Culture, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 12, TryFindResource(ink) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
+        protected override void OnRender(DrawingContext d)
+        {
+            double w = ActualWidth, h = ActualHeight - Foot; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); if (w < 200 || most <= 0) return; double wide = (w - Left_) / 24, high = h / 7; int col = at.X < Left_ || at.Y < 0 || at.Y >= h ? -1 : Math.Min(23, (int)((at.X - Left_) / wide)), row = col < 0 ? -1 : (int)(at.Y / high); Brush none = TryFindResource("Fill") as Brush, ink = TryFindResource("Accent") as Brush;
+            for (int y = 0; y < 7; y++) { FormattedText n = Words(Day(y, true), "SoftText"); d.DrawText(n, new Point(0, y * high + (high - n.Height) / 2)); for (int x = 0; x < 24; x++) { Rect r = new Rect(Left_ + x * wide + 1.5, y * high + 1.5, wide - 3, high - 3); d.DrawRoundedRectangle(none, x == col && y == row ? new Pen(TryFindResource("Text") as Brush, 1) : null, r, 3, 3); if (v[y, x] <= 0) continue; d.PushOpacity(.25 + .75 * Math.Sqrt(v[y, x] / most)); d.DrawRoundedRectangle(ink, null, r, 3, 3); d.Pop(); } }
+            for (int x = 0; x < 24; x += 3) d.DrawText(Words(x + " h", "SoftText"), new Point(Left_ + x * wide + 1.5, h + 3)); if (col < 0) return; FormattedText t = Words(Day(row, false) + ", " + col + " h: " + (v[row, col] < 1 ? Lang.T("nada") : Clock.Say((int)Math.Round(v[row, col]) * 60)), "Text"); double px = Math.Max(0, Math.Min(w - t.Width - 20, Left_ + (col + .5) * wide - t.Width / 2 - 10)), py = row < 2 ? (row + 1) * high + 4 : row * high - t.Height - 12; d.DrawRoundedRectangle(TryFindResource("Card") as Brush, new Pen(TryFindResource("Line") as Brush, 1), new Rect(px, py, t.Width + 20, t.Height + 8), 8, 8); d.DrawText(t, new Point(px + 10, py + 4));
+        }
+        static string Day(int i, bool brief) { DateTimeFormatInfo f = Lang.Culture.DateTimeFormat; string s = brief ? f.GetAbbreviatedDayName((DayOfWeek)((i + 1) % 7)) : f.GetDayName((DayOfWeek)((i + 1) % 7)); return Talk.Upper(s.TrimEnd('.')); }
+    }
+
     /// The graphs of a benchmark. Those that run over time share one pointer, so a stutter can be read against the heat of that same second.
     public sealed class TestChart : FrameworkElement
     {
