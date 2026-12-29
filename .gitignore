@@ -48,3 +48,4 @@ __pycache__/
 comandos.txt
 gratis.json
 jogadas.json
+nucleo/target/

@@ -1,0 +1,16 @@
+[package]
+name = "boxbox-guarda"
+description = "What the agent of Box Box does, asks about and refuses"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex = "1.13"
+unicode-normalization = "0.1.26"
+
+[lints.rust]
+unsafe_code = "forbid"
