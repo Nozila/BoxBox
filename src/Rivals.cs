@@ -110,6 +110,6 @@ namespace BoxBox
         {
             loadNote = Lang.T("Guardando os salvos de ") + x.Name + "."; string folder = Folder; ThreadPool.QueueUserWorkItem(delegate { string bad = Saves.Ask(folder, x, DateTime.Now); Window.Dispatcher.BeginInvoke(new Action(delegate { loadNote = bad ?? go(); shownLoads = null; if (page == "loads") Loads_(); })); });
         }
-        Button Remove_(Loads.Load x) { Button b = Act(Lang.T("Desinstalar"), delegate { leaving = x; shownLoads = null; Loads_(); Get<ScrollViewer>("LoadsPage").ScrollToTop(); }); b.Margin = new Thickness(8, 0, 0, 0); b.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(b, Lang.T("Desinstalar ") + x.Name); return b; }
+        Button Remove_(Loads.Load x) { Button b = Act(Lang.T("Desinstalar"), delegate { leaving = x; loadMoved = "ask"; shownLoads = null; Loads_(); Get<ScrollViewer>("LoadsPage").ScrollToTop(); }); b.Margin = new Thickness(8, 0, 0, 0); b.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(b, Lang.T("Desinstalar ") + x.Name); return b; }
     }
 }
