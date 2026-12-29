@@ -38,7 +38,8 @@ pub fn unreal(s: &mut Line, seen: &Sight) -> Option<String> {
     Some(format!("não existe item {id} nesta tela: os números vão de 1 a {}. Para descer a página use rolar", seen.spots.len()))
 }
 
-fn alike(a: &str, b: &str) -> bool {
+/// The name on the screen and the one that was said are of the same thing.
+pub(crate) fn alike(a: &str, b: &str) -> bool {
     let (a, b) = (plain(a), plain(b));
     let b = b.trim_end_matches('…');
     a.contains(b) || units(&a) > 2 && b.contains(&a)

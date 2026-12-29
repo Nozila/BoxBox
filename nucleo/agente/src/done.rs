@@ -1,10 +1,10 @@
 //! "Done" needs a proof on the screen: the order in which `Wits.Done` and `Wits.Settle` of src/Wits.cs go over the checks. The
 //! AI is asked by whoever calls, and only when the program could not tell by itself.
-use crate::checks::{asked, asks, clicked, closed, contrary, meant, pending, settled, shut, swapped, unmarked, unmoved, untaken, value, waiting};
+use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, pending, settled, shut, swapped, took, unmarked, unmoved, untaken, value, waiting, wider};
 use crate::hope;
 use crate::proofs::{echo, gone, idle, named, opened, real, turned, unturned};
 use crate::rx::{escape, group, rx, Rx};
-use boxbox_guarda::text::{plain, units};
+use boxbox_guarda::text::{plain, short, units};
 
 /// What the AI answers when it is asked whether the request is done.
 #[derive(Debug, Clone, Default)]
@@ -92,9 +92,12 @@ impl Case<'_> {
             if let Some(other) = contrary(request, screen) {
                 return not_yet(other);
             }
-            let left = waiting(request, past, screen).or_else(|| value(request, past, screen));
+            let left = waiting(request, past, screen).or_else(|| again(past, screen)).or_else(|| value(request, past, screen));
             if let Some(left) = left.or_else(|| shut(request, past, proof, screen)) {
                 return not_yet(format!("falta clicar em {left}"));
+            }
+            if let Some(why) = self.wide() {
+                return not_yet(why);
             }
             let changed = gone(request, past, start, screen).or_else(|| turned(request, past, start, screen));
             if changed.or_else(|| named(request, past, start, screen)).is_some() {
@@ -115,7 +118,10 @@ impl Case<'_> {
         if question {
             all.extend([" ", request]);
         }
-        let Some(real) = real(proof, &all) else { return not_yet(state) };
+        let Some(real) = real(proof, &all) else {
+            let field = if question { None } else { took(past, start, screen) };
+            return field.map_or_else(|| not_yet(state), |line| judged(Some(true), line));
+        };
         if let Some(why) = self.short_of(proof, &real, question) {
             return not_yet(why);
         }
@@ -124,6 +130,19 @@ impl Case<'_> {
         let shown = plain(&real);
         let none = shown.trim().is_empty() || shown.trim().starts_with("nenhum");
         judged((!none).then_some(true), says)
+    }
+
+    /// The box that was just clicked takes the thing of the request with it, and everything else too.
+    fn wide(&self) -> Option<String> {
+        let last = self.past.trim_end().rsplit('\n').next()?;
+        let m = rx!(r#"^\s*clicar(?: \d+)? "([^"]+)""#).caps(last)?;
+        let clicked = group(&m, 1);
+        let is_box = Rx::new(&format!(r"(?m)^\s*\d+ caixa {}\s*\[", escape(clicked)));
+        let start = self.start.filter(|_| is_box.hit(self.screen))?;
+        let rows = rx!(r"(?m)^\s*\d+ (?:item|botão|caixa|opção) (.+?)\s*$").all(start);
+        let names: Vec<&str> = rows.iter().map(|m| group(m, 1)).collect();
+        let wide = short(&wider(clicked, self.request, &names)?, 50);
+        Some(format!("o pedido é sobre “{wide}”, e nada foi feito com ele: desfaça e mexa só nele"))
     }
 
     /// The proof is something that still has to be clicked, or was there all along.
@@ -178,14 +197,27 @@ pub struct YesNo {
 }
 
 /// "Próxima turma em agosto" does not answer "tem vaga?". The answer with the yes or the no in front and the line that decides
-/// it, the same answer when it already has it, or None when the screen does not say. `think` gives back None when the AI did
-/// not answer, and then the answer stays as it was.
-pub fn settle(request: &str, says: &str, screen: &str, think: &dyn Fn() -> Option<YesNo>) -> Option<String> {
+/// it, the same answer when it already has it, or None when the screen does not say. `think` is asked about the screen it gets,
+/// and gives back None when the AI did not answer: then the answer stays as it was.
+pub fn settle(request: &str, says: &str, screen: &str, think: &dyn Fn(&str) -> Option<YesNo>) -> Option<String> {
+    let got = decided(request, says, screen, think);
+    if got.is_some() || !closed(request) {
+        return got;
+    }
+    // It had already found the line that speaks of this, and then looked at another one: asked again with only that line.
+    let own = says.trim().trim_end_matches(|c: char| c == '.' || c.is_whitespace());
+    let has = |l: &&str| !l.starts_with("Janela: ") && plain(l).contains(&plain(own));
+    let line = screen.split('\n').find(has).filter(|_| units(own) > 5)?;
+    let title = screen.split('\n').next().unwrap_or("");
+    decided(request, says, &format!("{title}\n{}", line.trim()), think)
+}
+
+fn decided(request: &str, says: &str, screen: &str, think: &dyn Fn(&str) -> Option<YesNo>) -> Option<String> {
     let ready = rx!(r"^(?:sim|nao|yes|no|ainda nao|nenhum\w*)\b");
     if !closed(request) || ready.hit(plain(says).trim()) {
         return Some(says.to_owned());
     }
-    let Some(r) = think() else { return Some(says.to_owned()) };
+    let Some(r) = think(screen) else { return Some(says.to_owned()) };
     let answer = plain(&r.answer).trim().to_owned();
     let line = rx!(r"^(?:\d+ )?(?:texto|item|botão|menu|opção|link) ").swap(r.line.trim(), "").trim().to_owned();
     if units(&line) < 2 || !plain(screen).contains(&plain(&line)) {

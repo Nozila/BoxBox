@@ -66,7 +66,8 @@ impl Fake {
 
     fn at(&mut self, at: Place) -> Result<&mut Spot, Lost> {
         self.fresh(at.turn)?;
-        let spot = self.windows[self.now].spots.get_mut(at.index);
+        let w = &mut self.windows[self.now];
+        let spot = w.spots.iter_mut().chain(w.sides.iter_mut().flat_map(|s| &mut s.spots)).nth(at.index);
         spot.filter(|s| !s.off).ok_or_else(|| Lost::Broken("isso não responde".to_owned()))
     }
 
@@ -82,7 +83,7 @@ impl Fake {
 impl Screen for Fake {
     fn look(&mut self) -> Result<Look, Lost> {
         let mut sight = self.windows[self.now].clone();
-        for s in sight.spots.iter_mut().filter(|s| s.secret) {
+        for s in sight.spots.iter_mut().chain(sight.sides.iter_mut().flat_map(|w| &mut w.spots)).filter(|s| s.secret) {
             s.value.clear();
         }
         Ok(Look { turn: self.turn, sight })

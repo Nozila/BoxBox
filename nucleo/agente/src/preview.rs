@@ -1,6 +1,7 @@
 //! "só o plano: organiza os meus downloads", "o que você faria para...": the person wants to know the steps, and nothing is to
 //! be done. The part of src/Preview.cs that needs neither an AI nor the list of what the program knows by itself.
 use crate::rx::{rx, Rx};
+use crate::steps::{opened, Line};
 use boxbox_guarda::text::{plain, short, units, words};
 use std::sync::LazyLock;
 
@@ -62,6 +63,29 @@ pub fn only(text: &str) -> Option<String> {
 pub fn clean(raw: &str) -> Option<String> {
     let s = rx!(r"^(?:[-*•]\s*|\d{1,2}\s*[.):-]\s*|#+\s*)+|\*\*|`").swap(raw.trim(), "");
     rx!(r"\p{L}").hit(&s).then(|| short(&s, 160))
+}
+
+/// The most steps that a plan has.
+pub const MOST: usize = 8;
+
+/// A step that is already known, in words of something still to be done: `Preview.Say`.
+pub fn say(s: &Line) -> String {
+    let (at, text) = (short(&s.target, 60), short(s.text.as_deref().unwrap_or(""), 60));
+    match s.verb.as_str() {
+        "abrir" => format!("Abrir {}", opened(&s.target)),
+        "janela" => format!("Ir para a janela {at}"),
+        "clicar" => format!("Clicar em {at}"),
+        "duplo" => format!("Dar dois cliques em {at}"),
+        "direito" => format!("Clicar com o botão direito em {at}"),
+        "escrever" if at.is_empty() => format!("Escrever “{text}”"),
+        "escrever" => format!("Escrever “{text}” em {at}"),
+        "tecla" => format!("Apertar {at}"),
+        "rolar" => "Rolar a tela".to_owned(),
+        "esperar" => format!("Esperar aparecer {at}"),
+        "foto" => "Tirar um print".to_owned(),
+        "desenhar" => format!("Desenhar {text}"),
+        _ => s.doing(""),
+    }
 }
 
 /// The whole answer: the steps, and that nothing was done.

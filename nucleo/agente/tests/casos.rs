@@ -246,6 +246,11 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "passou a chamar" => proofs::named(s(0), s(1), start(s(2)), s(3)),
         "hora dita" => yes(proofs::same_hour(s(0), s(1))),
         "virou o contrário" => checks::flipped(window(s(0)).as_ref(), window(s(1)).as_ref(), s(2)),
+        "andou" => checks::stepped(window(s(0)).as_ref(), window(s(1)).as_ref(), s(2), s(3)),
+        "adiou" => checks::later(window(s(0)).as_ref(), window(s(1)).as_ref(), s(2), s(3)),
+        "pede de novo" => checks::again(s(0), s(1)),
+        "campo ficou" => checks::took(s(0), start(s(1)), s(2)),
+        "leva tudo junto" => checks::wider(s(0), s(1), &s(2).split('|').collect::<Vec<_>>()),
         "não fala do pedido" => proofs::beside(s(0), s(1), s(2)),
         "chegar perto" => proofs::idle(s(0), s(1), s(2), s(3), start(s(4))),
         "sem mexer" => proofs::unturned(s(0), s(1), s(2)),
@@ -326,7 +331,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         }
         "sim ou não na tela" => {
             let r = YesNo { line: s(3).to_owned(), answer: s(4).to_owned() };
-            done::settle(s(0), s(1), s(2), &|| Some(r.clone()).filter(|r| r.answer != "erro"))
+            done::settle(s(0), s(1), s(2), &|_| Some(r.clone()).filter(|r| r.answer != "erro"))
         }
         "terminou" => {
             let case = Case { request: s(0), past: s(1), screen: s(2), claim: start(s(3)), start: start(s(4)) };

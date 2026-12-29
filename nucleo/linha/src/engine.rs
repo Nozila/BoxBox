@@ -1,0 +1,241 @@
+//! The AI that runs in this computer, asked the way every engine understands: `/v1/chat/completions` on 127.0.0.1. The address
+//! is fixed on purpose: nothing of the screen can leave the computer through here.
+use boxbox_agente::json::{quoted, Json};
+use boxbox_agente::mind::{schema, Fault, Mind, Query};
+use std::io::{ErrorKind, Read, Write};
+use std::net::{Ipv4Addr, SocketAddr, TcpStream};
+use std::time::{Duration, Instant};
+
+/// How long one answer may take, and how big it may be.
+const LONGEST: Duration = Duration::from_secs(240);
+const BIGGEST: usize = 4 << 20;
+
+const AWAY: &str = "A IA deste computador não respondeu. Veja se ela está aberta.";
+const ODD: &str = "A IA deste computador respondeu de um jeito que eu não entendi.";
+
+pub struct Engine {
+    port: u16,
+    key: String,
+    model: String,
+}
+
+fn fault(why: &str) -> Fault {
+    Fault(why.to_owned())
+}
+
+impl Engine {
+    /// None when the key could break the question in two.
+    pub fn new(port: u16, key: &str, model: &str) -> Option<Engine> {
+        let good = port != 0 && key.bytes().all(|b| b.is_ascii_graphic());
+        good.then(|| Engine { port, key: key.to_owned(), model: model.to_owned() })
+    }
+
+    fn ask(&self, system: &str, user: &str, shape: Option<&str>, most: usize) -> Result<String, Fault> {
+        let shape = shape.map(schema);
+        let form = shape.as_ref().map(|s| format!(",\"response_format\":{{\"type\":\"json_schema\",\"json_schema\":{{\"name\":\"resposta\",\"schema\":{s}}}}}"));
+        let (code, got) = self.post(&self.body(system, user, form.as_deref().unwrap_or(""), most))?;
+        // Not all of them know how to follow a form: then it is told in words.
+        let (code, got) = match shape {
+            Some(s) if matches!(code, 400 | 422) => {
+                let system = format!("{system}\nResponda só com um objeto JSON que siga este esquema, sem mais nada: {s}");
+                self.post(&self.body(&system, user, "", most))?
+            }
+            _ => (code, got),
+        };
+        match code {
+            200 => {}
+            401 | 403 => return Err(fault("A IA deste computador recusou a chave.")),
+            _ => return Err(Fault(format!("A IA deste computador respondeu com o erro {code}."))),
+        }
+        let said = Json::read(&got).ok_or_else(|| fault(ODD))?;
+        let first = said.get("choices").and_then(|c| c.list().first());
+        let text = first.and_then(|c| c.get("message")).and_then(|m| m.get("content")).and_then(Json::str);
+        let text = text.map(|t| t.rsplit("</think>").next().unwrap_or(t).trim()).filter(|t| !t.is_empty());
+        text.map(str::to_owned).ok_or_else(|| fault(ODD))
+    }
+
+    fn body(&self, system: &str, user: &str, form: &str, most: usize) -> String {
+        format!(
+            "{{\"model\":{},\"messages\":[{{\"role\":\"system\",\"content\":{}}},{{\"role\":\"user\",\"content\":{}}}],\"temperature\":0.2,\"max_tokens\":{most}{form}}}",
+            quoted(&self.model),
+            quoted(system),
+            quoted(user)
+        )
+    }
+
+    /// The number of the answer and what came with it.
+    fn post(&self, body: &str) -> Result<(u16, String), Fault> {
+        let raw = self.send(body).map_err(|_| fault(AWAY))?;
+        answer(&raw).ok_or_else(|| fault(ODD))
+    }
+
+    fn send(&self, body: &str) -> std::io::Result<Vec<u8>> {
+        let until = Instant::now() + LONGEST;
+        let mut line = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, self.port)), Duration::from_secs(5))?;
+        line.set_write_timeout(Some(Duration::from_secs(20)))?;
+        let key = if self.key.is_empty() { String::new() } else { format!("Authorization: Bearer {}\r\n", self.key) };
+        let head = format!(
+            "POST /v1/chat/completions HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n{key}Content-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            self.port,
+            body.len()
+        );
+        line.write_all(head.as_bytes())?;
+        line.write_all(body.as_bytes())?;
+        let (mut got, mut piece) = (Vec::new(), [0; 16 * 1024]);
+        loop {
+            let left = until.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                return Err(ErrorKind::TimedOut.into());
+            }
+            line.set_read_timeout(Some(left))?;
+            match line.read(&mut piece) {
+                Ok(0) => return Ok(got),
+                Ok(n) => got.extend_from_slice(&piece[..n]),
+                Err(e) if e.kind() == ErrorKind::Interrupted => {}
+                Err(e) => return Err(e),
+            }
+            if got.len() > BIGGEST {
+                return Err(ErrorKind::InvalidData.into());
+            }
+            // Some keep the line open after the end.
+            if whole(&got) {
+                return Ok(got);
+            }
+        }
+    }
+}
+
+fn split(raw: &[u8]) -> Option<(String, &[u8])> {
+    let end = raw.windows(4).position(|w| w == b"\r\n\r\n")?;
+    Some((String::from_utf8_lossy(&raw[..end]).to_ascii_lowercase(), &raw[end + 4..]))
+}
+
+/// What the head says of a name, like "content-length".
+fn told<'h>(head: &'h str, name: &str) -> Option<&'h str> {
+    head.lines().skip(1).filter_map(|l| l.split_once(':')).find(|(n, _)| n.trim() == name).map(|(_, v)| v.trim())
+}
+
+fn whole(raw: &[u8]) -> bool {
+    let Some((head, body)) = split(raw) else { return false };
+    match told(&head, "content-length").and_then(|n| n.parse::<usize>().ok()) {
+        Some(n) => body.len() >= n,
+        None => told(&head, "transfer-encoding") == Some("chunked") && body.ends_with(b"0\r\n\r\n") && joined(body).is_some(),
+    }
+}
+
+/// The pieces of an answer that came in pieces. None when one is missing.
+fn joined(mut body: &[u8]) -> Option<Vec<u8>> {
+    let mut all = Vec::new();
+    loop {
+        let end = body.windows(2).position(|w| w == b"\r\n")?;
+        let size = std::str::from_utf8(&body[..end]).ok()?;
+        let size = usize::from_str_radix(size.split(';').next()?.trim(), 16).ok()?;
+        body = &body[end + 2..];
+        if size == 0 {
+            return Some(all);
+        }
+        all.extend_from_slice(body.get(..size)?);
+        body = body.get(size..)?.strip_prefix(b"\r\n")?;
+    }
+}
+
+fn answer(raw: &[u8]) -> Option<(u16, String)> {
+    let (head, body) = split(raw)?;
+    let code = head.strip_prefix("http/1.")?.split(' ').nth(1)?.parse().ok()?;
+    let body = if told(&head, "transfer-encoding") == Some("chunked") { joined(body)? } else { body.to_vec() };
+    Some((code, String::from_utf8(body).ok()?))
+}
+
+impl Mind for Engine {
+    /// What fits in a computer at home.
+    fn small(&self) -> bool {
+        true
+    }
+
+    fn fill(&self, q: &Query) -> Result<String, Fault> {
+        self.ask(q.system, q.user, Some(q.shape), q.most)
+    }
+
+    fn write(&self, system: &str, user: &str) -> Result<Vec<String>, Fault> {
+        Ok(self.ask(system, user, None, 600)?.lines().map(str::to_owned).collect())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::TcpListener;
+    use std::thread::{spawn, JoinHandle};
+
+    /// An engine that gives these answers, in order, and tells what it was asked.
+    fn engine(answers: Vec<String>) -> (u16, JoinHandle<Vec<String>>) {
+        let door = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a door");
+        let port = door.local_addr().expect("an address").port();
+        let work = spawn(move || {
+            let mut asked = Vec::new();
+            for a in answers {
+                let (mut line, _) = door.accept().expect("a question");
+                let (mut got, mut piece) = (Vec::new(), [0; 4096]);
+                while !whole(&got) {
+                    let n = line.read(&mut piece).expect("the question");
+                    assert!(n > 0, "half a question");
+                    got.extend_from_slice(&piece[..n]);
+                }
+                line.write_all(a.as_bytes()).expect("the answer");
+                asked.push(String::from_utf8(got).expect("text"));
+            }
+            asked
+        });
+        (port, work)
+    }
+
+    fn says(text: &str) -> String {
+        let body = format!("{{\"choices\":[{{\"message\":{{\"content\":{}}}}}]}}", quoted(text));
+        format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}", body.len())
+    }
+
+    #[test]
+    fn asks_and_reads_the_answer() {
+        let (port, work) = engine(vec![says("<think>hm</think>\n1. Abrir a agenda\n2. Olhar o dia")]);
+        let e = Engine::new(port, "segredo", "modelo").expect("an engine");
+        assert_eq!(e.write("sistema", "o que \"você\" faria?"), Ok(vec!["1. Abrir a agenda".to_owned(), "2. Olhar o dia".to_owned()]));
+        let asked = work.join().expect("the engine");
+        assert!(asked[0].contains("Authorization: Bearer segredo\r\n"));
+        let body = Json::read(asked[0].split_once("\r\n\r\n").expect("a body").1).expect("JSON");
+        let user = body.get("messages").and_then(|m| m.list().last()).map(|m| m.text("content"));
+        assert_eq!(user.as_deref(), Some("o que \"você\" faria?"));
+    }
+
+    /// One that does not know the form is told about it in words.
+    #[test]
+    fn a_form_that_is_refused_is_asked_in_words() {
+        let no = "HTTP/1.1 400 Bad Request\r\nContent-Length: 2\r\n\r\n{}".to_owned();
+        let (port, work) = engine(vec![no, says("{\"numero\":2}")]);
+        let e = Engine::new(port, "", "").expect("an engine");
+        let q = Query { system: "sistema", user: "tela", shape: "numero:integer", deep: false, most: 50 };
+        assert_eq!(e.fill(&q), Ok("{\"numero\":2}".to_owned()));
+        let asked = work.join().expect("the engine");
+        assert!(asked[0].contains("response_format") && !asked[1].contains("response_format"));
+        assert!(asked[1].contains("siga este esquema") && !asked[1].contains("Authorization"));
+    }
+
+    #[test]
+    fn answers_in_pieces_are_joined() {
+        let raw = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nabcd\r\n2;x=1\r\nef\r\n0\r\n\r\n";
+        assert_eq!(answer(raw), Some((200, "abcdef".to_owned())));
+        assert!(whole(raw) && !whole(&raw[..raw.len() - 8]));
+        for bad in [&b""[..], b"oi", b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\nabc", b"HTTP/1.1 x\r\n\r\n"] {
+            assert_eq!(answer(bad), None);
+        }
+    }
+
+    #[test]
+    fn an_engine_that_is_not_there_is_said() {
+        let door = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a door");
+        let port = door.local_addr().expect("an address").port();
+        drop(door);
+        let e = Engine::new(port, "", "").expect("an engine");
+        assert_eq!(e.write("a", "b"), Err(fault(AWAY)));
+        assert!(Engine::new(1, "a\r\nX: b", "").is_none() && Engine::new(0, "", "").is_none());
+    }
+}
