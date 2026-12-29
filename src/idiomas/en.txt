@@ -6068,12 +6068,10 @@ Voltar para os salvos de 	Go back to the saves from
 Os salvos voltaram.	The saves are back.
  Há mais 	 There are another 
  Este jogo também usa a nuvem da 	 This game also uses the cloud of 
- Uma parte fica no Registro do Windows e não entra na cópia.	 A part is in the Windows Registry and does not go into the copy.
 Guardar agora	Keep now
 A última cópia já está igual ao jogo.	The last copy is already the same as the game.
 Cópia guardada e conferida.	Copy kept and checked.
 Sei onde este jogo guarda o progresso, e não há nada lá ainda.	I know where this game keeps the progress, and there is nothing there yet.
-Este jogo guarda o progresso no Registro do Windows, que não entra na cópia.	This game keeps the progress in the Windows Registry, which does not go into the copy.
 Este jogo não está na lista de lugares, então não sei onde ele guarda o progresso.	This game is not in the list of places, so I do not know where it keeps the progress.
 Para saber onde cada jogo guarda o progresso, baixo uma lista pública do projeto Ludusavi, com cerca de 3 MB. Nada sobre os seus jogos é enviado.	To know where each game keeps the progress, I download a public list from the Ludusavi project, about 3 MB. Nothing about your games is sent.
 Atualizar a lista de lugares	Update the list of places
@@ -6348,3 +6346,107 @@ O Windows não deixou mudar a força das cores. O filtro de cor do Windows ou a 
 Força das cores	Color strength
 Mais viva ou mais apagada. Vale em todas as telas enquanto o jogo está na frente. Em tela cheia exclusiva pode não aparecer; use janela sem bordas.	Stronger or weaker. Applies to every screen while the game is in front. In exclusive full screen it may not show; use borderless window.
 Mexe só na tela, com o jogo na frente, e volta sozinho ao sair, mesmo depois de uma queda de energia. A força das cores usa o recurso do próprio Windows, não o Digital Vibrance da NVIDIA. Se o jogo perder fluidez, volte ela para Original.	Changes only the screen, with the game in front, and goes back by itself on leaving, even after a power cut. Color strength uses a feature of Windows itself, not NVIDIA's Digital Vibrance. If the game loses smoothness, set it back to Original.
+Esta câmera manda vídeo H.265, e este Windows está sem o decodificador dele.	This camera sends H.265 video, and this Windows lacks the decoder for it.
+Esta câmera manda vídeo de 10 bits, que ainda não abro. No aplicativo dela, troque para 8 bits.	This camera sends 10-bit video, which I can't open yet. In its app, change it to 8 bits.
+fotos, falta o H.265 no Windows	photos, Windows lacks H.265
+Falta o H.265 no Windows	Windows lacks H.265
+Uma câmera manda vídeo H.265, e este Windows não tem o decodificador. Há dois jeitos: no aplicativo da câmera, trocar o segundo vídeo para H.264, que não custa nada; ou instalar as Extensões de Vídeo HEVC, da Microsoft, que costumam ser pagas.	A camera sends H.265 video, and this Windows doesn't have the decoder. There are two ways: in the camera's app, change the second stream to H.264, which costs nothing; or install Microsoft's HEVC Video Extensions, which are usually paid.
+Ver na Microsoft Store	See in the Microsoft Store
+O Windows não abriu a loja.	Windows did not open the store.
+Só abre a página. Depois de instalado, o vídeo começa sozinho.	It only opens the page. Once installed, the video starts by itself.
+Este roteador pede a senha aberta pela rede. Não mandei.	This router wants the password sent openly over the network. I did not send it.
+O roteador não aceitou o usuário ou a senha. Apaguei o que você tinha digitado; confira e digite de novo.	The router did not accept the user or the password. I erased what you had typed; check it and type it again.
+Por este caminho eu só leio e fecho. Para abrir, ligue o UPnP no painel dele ou abra por lá.	This way I only read and close. To open, turn on UPnP in its panel or open it there.
+Não abro porta para o próprio roteador.	I don't open a port to the router itself.
+Para outro aparelho, só com hora para fechar, de no máximo um dia.	For another device, only with a time to close, one day at most.
+Este roteador só abre portas sem hora para fechar, e isso eu não faço para outro aparelho. Abra pelo painel dele.	This router only opens ports with no closing time, and I don't do that for another device. Open it in its panel.
+Este roteador só deixa cada aparelho abrir porta para si mesmo. Abra pelo painel dele.	This router only lets each device open a port for itself. Open it in its panel.
+O roteador abriu sem hora para fechar, então fechei de novo. Abra pelo painel dele.	The router opened it with no closing time, so I closed it again. Open it in its panel.
+Wi-Fi sem senha: 	Wi-Fi with no password: 
+Quem estiver perto entra na sua rede. Coloque uma senha no painel do roteador.	Anyone nearby gets into your network. Set a password in the router's panel.
+Nenhuma porta aberta	No open ports
+Contei também as que alguém abre à mão no painel.	This includes the ones opened by hand in the panel.
+ Essa porta costuma servir para 	 This port is usually for 
+ da internet para outro aparelho da casa: 	 from the internet to another device at home: 
+). Qualquer pessoa na internet vai poder tentar entrar nele por ela, 	). Anyone on the internet will be able to try to get into it, 
+. Se ele tiver senha fraca, entra.	. If its password is weak, they get in.
+ Ele é, ou parece, uma câmera: quem entrar vê a sua casa.	 It is, or looks like, a camera: whoever gets in sees your home.
+Versão do sistema dele: 	Its system version: 
+, desligado	, off
+, canal 	, channel 
+Lendo também com a senha do roteador, que está guardada cifrada neste computador.	Also reading with the router's password, which is kept encrypted on this computer.
+Esquecer a senha	Forget the password
+Com o usuário e a senha dele, eu também leio a versão, o Wi-Fi e as portas abertas à mão. Só leio; fechar uma porta continua pedindo o seu sim.	With its user and password, I also read the version, the Wi-Fi and the ports opened by hand. I only read; closing a port still asks for your yes.
+Ler com a senha do roteador	Read with the router's password
+Usuário do roteador	Router user
+Senha do roteador	Router password
+Usuário do roteador, se ele tiver um	Router user, if it has one
+Conferir e ler	Check and read
+É a senha do painel do roteador, não a do Wi-Fi. Fica cifrada neste computador, nunca vai aberta pela rede e é tentada uma vez só: se ele recusar, eu apago.	It is the password of the router's panel, not the Wi-Fi one. It stays encrypted on this computer, never goes openly over the network and is tried only once: if the router refuses it, I erase it.
+Para qual aparelho	For which device
+Por conversa, abro por até um dia. Por quanto tempo?	By conversation, I open it for up to one day. For how long?
+Não sei qual é esse aparelho. Olhe a rede em Rede de casa e diga o nome que aparece lá.	I don't know which device that is. Look at the network in Home network and say the name shown there.
+Esse aparelho mudou de endereço depois da pergunta. Peça de novo.	That device changed address after the question. Ask again.
+Vídeo, música e foto	Video, music and photo
+Esse aparelho não aceita arquivo pela rede.	This device doesn't take files over the network.
+As TVs não abrem esse tipo de arquivo. Servem vídeo mp4, webm ou mkv, música e foto.	TVs don't open this kind of file. Mp4, webm or mkv video, music and photos work.
+Esse arquivo não está mais aqui.	That file is no longer here.
+Mandar “	Send “
+) para 	) to 
+. A TV busca só esse arquivo neste computador, pela rede da casa, sem passar pela internet. Se o Windows perguntar se o Box Box pode receber conexões, aceite apenas em redes privadas.	. The TV fetches only this file from this computer, over the home network, without going through the internet. If Windows asks whether Box Box may receive connections, accept only for private networks.
+O Windows não deixou este computador servir o arquivo.	Windows did not let this computer serve the file.
+A TV aceitou, mas não conseguiu buscar o arquivo. O mais comum é o Firewall do Windows: permita o Box Box em redes privadas e tente de novo.	The TV accepted, but couldn't fetch the file. The usual cause is Windows Firewall: allow Box Box on private networks and try again.
+Mandei “	I sent “
+” para 	” to 
+. O arquivo sai deste computador: deixe o Box Box aberto enquanto toca.	. The file comes from this computer: keep Box Box open while it plays.
+Não vi na rede nenhuma TV que aceite arquivo. Olhe a rede uma vez, em Rede de casa, com a TV ligada.	I saw no TV on the network that takes files. Look at the network once, in Home network, with the TV on.
+Mande um arquivo por vez para a TV.	Send one file at a time to the TV.
+Qual arquivo? Anexe aqui na conversa e peça de novo.	Which file? Attach it here in the conversation and ask again.
+Mandar arquivo para a TV precisa de um sim seu. Peça quando estiver aqui.	Sending a file to the TV needs your yes. Ask when you are here.
+Esse arquivo chegou pelo celular e eu não guardo cópia dele. Mande um que esteja neste computador.	That file came from the phone and I don't keep a copy of it. Send one that is on this computer.
+Para qual? Aceitam arquivo: 	To which one? These take files: 
+Mandando daqui: 	Sending from here: 
+Parar de mandar	Stop sending
+Mandar para a TV	Send to the TV
+Mandar um arquivo	Send a file
+Escolher o que a TV vai tocar	Choose what the TV will play
+Um vídeo, uma música ou uma foto deste computador. Antes de ir, eu mostro o que vai.	A video, a song or a photo from this computer. Before it goes, I show what will go.
+Mandando para a TV…	Sending to the TV…
+o Registro não ficou igual à cópia.	the Registry did not end up equal to the copy.
+Daqui não dá para conferir se a nuvem da 	From here I can't check whether the cloud of 
+ já tem a última versão.	 already has the latest version.
+A nuvem da Steam ainda não tem a última versão: 	Steam's cloud doesn't have the latest version yet: 
+arquivo mudou	file changed
+arquivos mudaram	files changed
+ depois do último envio. Deixe a Steam aberta até ela terminar.	 after the last upload. Leave Steam open until it finishes.
+A nuvem da Steam já tem estes salvos, iguais aos daqui, pelo que ela anotou neste computador.	Steam's cloud already has these saves, equal to the ones here, by what it noted on this computer.
+A nuvem da Steam já tem 	Steam's cloud already has 
+. Dos outros ela não anotou nada aqui.	. It noted nothing here about the others.
+Uma parte desta cópia é do Registro do Windows, e sem a lista de lugares não sei conferir se é deste jogo. Baixe a lista e tente de novo.	Part of this copy is from the Windows Registry, and without the list of places I can't check that it belongs to this game. Download the list and try again.
+uma parte do Registro do Windows	a part of the Windows Registry
+No Registro do Windows	In the Windows Registry
+ e uma parte do Registro do Windows	 and a part of the Windows Registry
+ Uma parte fica em um lugar do Registro do Windows que não é só deste jogo, e não entra na cópia.	 A part is in a place of the Windows Registry that is not only this game's, and does not go into the copy.
+Este jogo guarda o progresso em um lugar do Registro do Windows que não é só dele. Não copio.	This game keeps the progress in a place of the Windows Registry that is not only its own. I don't copy it.
+Qual jogo? Diga o nome dele e o disco.	Which game? Say its name and the disk.
+Mudar jogo de disco eu só faço com você aqui para confirmar.	I only move a game to another disk with you here to confirm.
+O Windows protege a pasta dos jogos do Xbox, e só ele muda estes de disco. Em Configurações, Aplicativos instalados, abra os três pontos do jogo e escolha Mover.	Windows protects the folder of Xbox games, and only it moves these between disks. In Settings, Installed apps, open the game's three dots and choose Move.
+ veio sem passar pela Steam, e este eu não mudo de disco.	 came without going through Steam, and this one I don't move.
+ ainda está baixando ou sendo conferido. Peça de novo quando terminar.	 is still downloading or being checked. Ask again when it finishes.
+ já está em 	 is already on 
+Para qual disco? Tem 	To which disk? There is 
+A Steam não tem pasta em 	Steam has no folder on 
+. Crie uma em Armazenamento, nas configurações dela, e peça de novo.	. Create one under Storage, in its settings, and ask again.
+Não achei o disco 	I didn't find disk 
+Mudar 	Move 
+) de 	) from 
+, que tem 	, which has 
+ livres. Guardo uma cópia dos salvos, copio o jogo, confiro arquivo por arquivo e só então apago o antigo.	 free. I keep a copy of the saves, copy the game, check it file by file and only then erase the old one.
+ No lugar antigo fica uma ligação do Windows, para a loja continuar achando.	 A Windows link stays in the old place, so the store keeps finding it.
+ Antes do sim, feche a loja: 	 Before the yes, close the store: 
+O jogo mudou de lugar depois da pergunta. Peça de novo.	The game changed place after the question. Ask again.
+Comecei a mudar 	I started moving 
+. Acompanhe ou cancele em Jogos, Downloads. Quando terminar, eu digo aqui.	. Follow it or cancel in Games, Downloads. When it finishes, I'll say so here.
+Ler e mandar SMS a pedido de outro aparelho está desligado. É a mesma chave de mexer na tela, em Ajustes, Conexões.	Reading and sending SMS at the request of another device is off. It is the same switch as acting on the screen, in Settings, Connections.
+ As falas, só em texto, vão para a IA que você escolheu, pela internet. O vídeo fica aqui.	 The speech, only as text, goes over the internet to the AI you chose. The video stays here.
+ minutos: um compromisso da sua agenda. Os detalhes estão na conversa.	 minutes: an event from your calendar. The details are in the conversation.

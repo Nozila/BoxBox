@@ -32,7 +32,9 @@ namespace BoxBox
 
         // ---- the sound
         /// Records until told to stop. Opened only by the click of the user.
-        internal static short[] Record(ISource m, Func<bool> stop, Action<double> clock) { List<short> l = new List<short>(); short[] b = new short[Hearer.Slice]; while (!stop() && l.Count < Longest * Hertz && m.Read(b)) { l.AddRange(b); clock(l.Count / (double)Hertz); } return l.ToArray(); }
+        internal static short[] Record(ISource m, Func<bool> stop, Action<double> clock) { return Record(m, stop, delegate { return false; }, clock); }
+        /// quit: they gave up or are no longer looking. Then what was heard is wiped, and null comes back.
+        internal static short[] Record(ISource m, Func<bool> stop, Func<bool> quit, Action<double> clock) { List<short> l = new List<short>(); short[] b = new short[Hearer.Slice]; while (!quit() && !stop() && l.Count < Longest * Hertz && m.Read(b)) { l.AddRange(b); clock(l.Count / (double)Hertz); } if (quit()) { for (int i = 0; i < l.Count; i++) l[i] = 0; return null; } return l.ToArray(); }
         const int Step = Hertz / 50;
         static double[] Levels(short[] s) { double[] l = new double[s.Length / Step]; for (int i = 0; i < l.Length; i++) { double e = 0; for (int k = 0; k < Step; k++) e += (double)s[i * Step + k] * s[i * Step + k]; l[i] = Math.Sqrt(e / Step); } return l; }
         /// How loud the speech is, without counting the silences.

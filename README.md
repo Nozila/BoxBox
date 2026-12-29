@@ -57,7 +57,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Arquivos em ordem.** Organiza pastas por tipo ou por mês, mostra antes o que vai mover, nunca apaga e desfaz tudo.
 - **Lê o seu e-mail, se você ligar.** Conta os não lidos, avisa quando chega o de alguém e responde sobre eles. Só lê: não marca, não apaga e não envia.
 - **Cuida da casa.** "Apaga a luz da sala", pelo seu [Home Assistant](https://www.home-assistant.io) ou direto em lâmpadas e tomadas de algumas marcas. Fechaduras, alarmes e portões ficam de fora.
-- **Rede e câmeras.** Mostra quem está no seu Wi-Fi e as portas abertas no roteador, abre as câmeras da casa e avisa quando algo se mexe. Só olha a rede quando você pede, e as imagens ficam no seu computador.
+- **Rede e câmeras.** Mostra quem está no seu Wi-Fi e as portas abertas no roteador, abre as câmeras da casa e avisa quando algo se mexe. Só olha a rede quando você pede, e as imagens ficam no seu computador. Abre porta no roteador para um aparelho da casa, com hora para fechar, e manda um vídeo ou uma foto para a TV, sempre depois do seu sim.
 - **Terminal e compras, se você ligar.** Os dois nascem desligados. Cada comando aparece inteiro na tela e só roda com o seu sim. Na compra, ele mostra o total e espera a sua resposta.
 - **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io).
 
@@ -69,7 +69,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
 - **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, som só do jogo e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
 - **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. A prévia repete a sua última partida medida, segundo a segundo. É uma janela por cima: nada é colocado dentro do jogo.
-- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco e, com o SteamCMD da Valve, atualiza sem abrir a loja.
+- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa (“passa esse jogo para o D”), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
 - **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
 - **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
 - **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda os ajustes do driver da NVIDIA, e a cor, a taxa e a escala da tela em cada jogo, com volta ao original ao sair.
