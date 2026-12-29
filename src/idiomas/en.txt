@@ -6767,3 +6767,106 @@ Outra janela entrou no caminho, então devolvi ao lugar o que eu estava arrastan
 O desenho passa por cima de “	The drawing goes over “
 Não sei dizer o que este passo faz: 	I can't tell what this step does: 
 . Faço?	. Shall I?
+Não consegui ler as lojas agora.	I could not read the stores just now.
+As lojas não responderam	The stores did not answer
+Os arquivos onde elas guardam os jogos não abriram. Tento de novo a cada 2 segundos enquanto esta página está aberta.	The files where they keep the games did not open. I try again every 2 seconds while this page is open.
+Tentar agora	Try now
+Tudo em dia.	Everything is up to date.
+Escolha um jogo das suas contas na Biblioteca e toque em Instalar. O andamento aparece aqui.	Choose a game from your accounts in the Library and press Install. The progress shows up here.
+Ver os meus jogos	See my games
+Também agora	Also now
+, no disco 	, on disk 
+Montando	Putting it together
+Conferindo	Checking
+Últimas atualizações	Latest updates
+Nada baixando agora	Nothing downloading now
+Atualizar tudo	Update all
+Abrir os downloads da Steam	Open Steam downloads
+Nenhum jogo pede atualização.	No game asks for an update.
+A loja só sabe de uma atualização nova quando está aberta.	The store only knows about a new update while it is open.
+, pelo menos 	, at least 
+Faltam arquivos	Files are missing
+Só a diferença	Only the difference
+Nenhuma destas lojas aceita o pedido de fora. Abra a loja para atualizar.	None of these stores takes the request from outside. Open the store to update.
+Pedido feito para 	Asked for 
+Ver o mapa	See the map
+Ver em lista	See as a list
+O que ocupa os discos	What takes up the disks
+Jogos por tamanho	Games by size
+Ver em lista os outros 	See as a list the other 
+jogo sem tamanho conhecido está só na lista.	game with no known size is only in the list.
+jogos sem tamanho conhecido estão só na lista.	games with no known size are only in the list.
+Livres em 	Free on 
+Quase cheio, 	Almost full, 
+Ver os jogos de todos os discos	See the games of every disk
+Ver só os jogos deste disco	See only the games of this disk
+selecionado	selected
+Atualizado 	Updated 
+Copia, confere e depois apaga daqui.	Copies, checks, then deletes it from here.
+A conferência é feita na loja dela.	The check is done in its own store.
+Baixa de novo só o que faltar.	Downloads again only what is missing.
+Jogo de exemplo 	Sample game 
+A página também se atualiza sozinha, a cada 90 segundos.	The page also updates by itself, every 90 seconds.
+Esquece a conta escolhida. Os nomes nunca foram guardados.	Forgets the chosen account. The names were never kept.
+Sem senha	No password
+Vai para a Steam só o número da conta.	Only the number of the account goes to Steam.
+Nada guardado	Nothing kept
+Os nomes ficam só nesta janela, enquanto ela está aberta.	The names stay in this window only, while it is open.
+Lista pública	Public list
+Só funciona quando o perfil deixa qualquer um ver os amigos.	It only works when the profile lets anybody see the friends.
+De quem são os amigos?	Whose friends?
+Ver os amigos	See the friends
+A lista desta conta está fechada	The list of this account is closed
+A Steam não respondeu	Steam did not answer
+Abrir a privacidade na Steam	Open privacy in Steam
+A lista de amigos desta conta está vazia	The friends list of this account is empty
+Ninguém online agora	Nobody online now
+Quando alguém entrar na Steam, aparece aqui em até 90 segundos.	When somebody signs in to Steam, they show up here within 90 seconds.
+Você também tem	You have it too
+Abrir este jogo na Biblioteca	Open this game in the Library
+A Steam não disse qual	Steam did not say which
+1 amigo jogando	1 friend playing
+ amigos jogando	 friends playing
+Amigo 	Friend 
+Confira a internet e tente de novo.	Check the internet and try again.
+O que aparece aqui delas é da última vez que responderam.	What shows here from them is from the last time they answered.
+Tudo resgatado	All claimed
+Você já pegou os jogos grandes desta vez.	You already have the big games this time.
+Nenhum jogo grande de graça agora	No big game is free now
+Lista pública do GamerPower, que leva à loja.	Public list from GamerPower, which takes you to the store.
+Volta para a lista do que falta resgatar	Goes back to the list of what is left to claim
+Tira da frente. Nada muda na loja.	Moves it out of the way. Nothing changes in the store.
+Exemplo de nome bem comprido número 	Sample of a rather long name number 
+O que ver na Galeria	What to see in the Gallery
+Gravações	Recordings
+Ajustar o gravador	Set up the recorder
+Ligar o gravador	Turn the recorder on
+Usar o do Box Box	Use the one in Box Box
+Copia a tela pelo próprio Windows, sem entrar no jogo, e só com o jogo na frente. Nada é gravado antes de você ligar.	It copies the screen through Windows itself, without going inside the game, and only with the game in front. Nothing is recorded before you turn it on.
+Gravando agora	Recording now
+guardados, prontos para salvar	kept, ready to save
+Fecha o vídeo e guarda na pasta.	Closes the video and keeps it in the folder.
+Começa quando o jogo volta para a frente.	Starts when the game is in front again.
+Ligue a repetição em Ajustar o gravador.	Turn on the replay in Set up the recorder.
+Vira vídeo o que acabou de acontecer.	Turns what just happened into a video.
+Guarda a imagem do jogo.	Keeps the picture of the game.
+por imagem	per frame
+do processador	of the processor
+perdidas	lost
+Quem comprime: 	Compressed by: 
+Lendo a pasta das gravações.	Reading the folder of the recordings.
+O disco das gravações não está ligado.	The disk of the recordings is not connected.
+O disco das gravações não está ligado	The disk of the recordings is not connected
+Filtrar por jogo	Filter by game
+Suas gravações ficam em 	Your recordings are kept in 
+. Ligue o disco e elas voltam sozinhas, ou escolha outra pasta.	. Connect the disk and they come back by themselves, or choose another folder.
+Escolher outra pasta	Choose another folder
+As outras gravações	The other recordings
+Espaço das gravações	Room for the recordings
+sem limite	no limit
+foto	photo
+vídeo	video
+vídeos	videos
+E outros 	And others: 
+Só falta 	Time left: 
+Outras de 	Others from 
