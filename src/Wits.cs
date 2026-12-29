@@ -528,6 +528,11 @@ namespace BoxBox
             foreach (string f in Acts_) { Regex of = new Regex("^(?:" + f + ")[a-z]*$"); if (!of.IsMatch(v.Groups[1].Value)) continue; string one = null; foreach (Match m in Regex.Matches((screen ?? "") + "\n" + (past ?? ""), "(?m)^\\s*(?:\\d+ (?:menu|botão|link) (.+?)\\s*$|(?:clicar|duplo)(?: \\d+)? \"([^\"]+)\")")) { bool was = m.Groups[2].Success; string n = (was ? m.Groups[2].Value : m.Groups[1].Value).Trim(), first = Regex.Match(Talk.Plain(n), "^[a-z]+").Value; if (n.IndexOf('[') >= 0 || !of.IsMatch(first)) continue; if (was) return null; if (one == null && (!f.StartsWith("adicion") || Talk.Words(Talk.Plain(n)).Exists(delegate(string w) { return w.Length > 3 && w != first && Regex.IsMatch(t, "\\b" + Regex.Escape(w) + "\\b"); }))) one = n; } return one; } return null;
         }
         static readonly Regex Against = new Regex(@"\b(?:nao|sem|tir\w*|remov\w*|deslig\w*|desativ\w*|desmarc\w*|par(?:a|e|ar) de|ocult\w*|escond\w*|cancel\w*|without|don't|not|remove|disable|uncheck|hide|turn off|stop)\b");
+        /// "It is unlocked. If you want me to lock it, just say so", to who already said "if it is not locked, lock it": it offers what was asked. The verb is of the request, so an offer of something else is only good manners.
+        internal static bool Offers(string request, string says)
+        {
+            Match m = Regex.Match(Talk.Plain(says ?? ""), @"\b(?:(?:se )?(?:voce )?(?:quiser|quer|prefere|preferir) que eu|posso|want me to|would you like me to|if you want,? i can|i can)\s+(?:(?:ja|a|o|as|os|it|also|tambem)\s+)*([a-z]{4,})"); if (!m.Success) return false; string v = Then(request); List<string> ask = v != null ? new List<string> { v } : Runner.Asks(request) ? new List<string>() : Talk.Words(Talk.Plain(request ?? "")); string to = m.Groups[1].Value, stem = to.Substring(0, to.Length < 6 ? to.Length - 1 : Math.Max(4, to.Length - 3)); return ask.Exists(delegate(string w) { return w.Length >= 4 && w.StartsWith(stem, StringComparison.Ordinal); });
+        }
         /// "Lanche da casa" became "Lanche da casa, sem cebola" after "Salvar": the line is what came out of it, and not something that is still to be opened.
         internal static bool Came(string name, string past, string start)
         {
