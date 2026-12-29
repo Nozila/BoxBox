@@ -4,7 +4,7 @@
 //!
 //! What stays only in the C# for now: research on the internet, drawings, clicking on a point of a picture and choosing an
 //! account by its picture.
-use crate::checks::{about, agrees, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, reached, seeks, settings, single, stepped, switched, toward, undone, whole};
+use crate::checks::{about, agrees, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, reached, seeks, settings, single, stepped, switched, toward, undone, whole};
 use crate::clock::Moment;
 use crate::done::{settle, Case, Judged};
 use crate::form::Form;
@@ -18,7 +18,7 @@ use crate::apps::named;
 use crate::places::{altered, elsewhere, kept, unkept, unsaved, untried, Place};
 use crate::preview;
 use crate::prompts::{here, FORM, LINES, PLAN, STRAIGHT};
-use crate::proofs::{hollow, payload};
+use crate::proofs::{bare, hollow, payload};
 use crate::routine::{self, Routine};
 use crate::runner::{accounts, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
 use crate::rx::rx;
@@ -1387,7 +1387,7 @@ impl<'a> Agent<'a> {
         }
         let Some(mut s) = Line::parse(raw) else { return Ok(Next::Skip) };
         if s.verb == "escrever" {
-            s.text = s.text.map(|t| payload(&self.request, &t));
+            s.text = s.text.map(|t| bare(&self.request, &payload(&self.request, &t)));
         }
         match s.verb.as_str() {
             "pronto" => return self.ready(mind, t, page, s, a),
@@ -1643,7 +1643,9 @@ impl<'a> Agent<'a> {
                 return Ok(Next::Leave);
             }
         }
+        let presses = matches!(s.verb.as_str(), "clicar" | "duplo");
         let bad = unreal(&mut s, &page.seen).or_else(|| self.turning(t, &s));
+        let bad = bad.or_else(|| opposes(&self.request, &s.target).filter(|_| presses));
         if let Some(bad) = bad {
             self.told.push(format!("{s} -> não fiz: {bad}"));
             t.rounds += 1;

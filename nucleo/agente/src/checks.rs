@@ -190,8 +190,18 @@ pub fn single(request: &str) -> bool {
         && !rx!(r"\b(?:e|and)\b").hit(&rx!(r"^(?:abre|abra|abrir|open)\b.{2,30}?\b(?:e|and)\b").swap(&t, ""))
 }
 
+/// "Só me mostra os de 2 quartos": that is a filter to be put, and not something to be read.
+pub fn narrows(request: &str) -> bool {
+    let t = plain(request);
+    !t.contains('?')
+        && rx!(r"\b(?:so|somente|apenas|only) (?:me )?(?:mostr|exib|show)\w*|\b(?:mostr|exib|show)\w* (?:me |pra mim |para mim )?(?:so|somente|apenas|only)\b").hit(&t)
+}
+
 /// Looking for something, or opening it: seeing it in the list is the result.
 pub fn asked(request: &str) -> bool {
+    if narrows(request) {
+        return false;
+    }
     let t = plain(request);
     rx!(r"\b(?:(?:procur|encontr|pesquis|busc|mostr|find|search|look|show|open)\w*|ach(?:a|e|ar|ei|ou)|abr(?:a|e|ir|indo|iu)|v(?:a|e|ai|er|eja|endo)|list(?:a|e|ar) (?:os|as|o|a|meus|minhas|todos|todas)|list (?:the|my|all))\b").hit(&t)
         && !rx!(r"\be (?:ja )?(?:deix|bot|bota|poe|coloc|toc|rod|assist|clic|play|leave|start)\w*\b|\b(?:tocando|rodando|playing)\b").hit(&t)
@@ -199,6 +209,9 @@ pub fn asked(request: &str) -> bool {
 
 /// It wants to know something, and nothing changed: `Runner.Asks`.
 pub fn asks(request: &str) -> bool {
+    if narrows(request) {
+        return false;
+    }
     let t = plain(request);
     // "a que horas é a maré baixa?": a question from its first word, whatever verbs come later
     if rx!(r"^\W*(?:[a-z]{1,4} )?(?:que horas|que dia|quant[oa]s?|qual|quais|what time|how (?:many|much)|which)\b(?!.*(?:[,;]| e| and) (?:me )?(?:mand|envi|escrev|cri|salv|apag|compr|marc|send|delete|save|buy))[^?]*\?\s*$").hit(&t) {
@@ -1034,6 +1047,59 @@ pub fn matched(name: &str, request: &str) -> usize {
         n += 1;
     }
     n
+}
+
+/// A verb without its ending, enough to tell "regar", "rega" and "regando" as the same.
+fn root(verb: &str) -> String {
+    rx!(r"(?:ando|endo|indo|ar|er|ir|ou|a|e|o)$").swap(verb, "")
+}
+
+/// "Não precisa regar hoje" and a button "Regar agora"; "salva meu jogo" and "Sair sem salvar": the button does the opposite of
+/// what was asked. Why, or None.
+pub fn opposes(request: &str, label: &str) -> Option<String> {
+    let (t, b) = (plain(request), whole(label));
+    let ask = words(&t);
+    let first = rx!(r"^[a-z]{4,}").caps(&b).map_or("", |m| group(&m, 0));
+    for m in rx!(r"\b(?:nao|nunca|don'?t|do not) (?:(?:e pra|e para|precisa(?:va)?(?: mais)?|quero(?: que)?|deve|pode|deixa|need to|want to) )?([a-z]{4,})\b").all(&t) {
+        let (verb, v) = (group(&m, 1), root(group(&m, 1)));
+        let does = units(&v) > 2 && root(first) == v && (first == verb || rx!(r"(?:ar|er|ir)$").hit(first));
+        // "Se não salvar, salva de novo" also asks for it.
+        if does && ask.iter().filter(|w| root(w) == v).count() < 2 {
+            return Some(format!("o pedido diz para não fazer isso, e “{}” faz: procure o que evita ou pula", label.trim()));
+        }
+    }
+    let without = rx!(r"\b(?:sem|without|nao|don'?t) ([a-z]{4,})\b").caps(&b)?;
+    if rx!(r"\b(?:sem|nao|nunca|without|don'?t|not)\b").hit(&t) {
+        return None;
+    }
+    let v = root(group(&without, 1));
+    let wanted = units(&v) > 2 && ask.iter().any(|w| units(w) > 3 && root(w) == v);
+    wanted.then(|| format!("“{}” deixa de fazer o que foi pedido", label.trim()))
+}
+
+/// "Escolher contato" was pressed and the list came: until one of them is pressed nothing was chosen. The one that the request
+/// names, or None.
+pub fn unpicked(request: &str, past: &str, screen: &str) -> Option<String> {
+    if against(request) {
+        return None;
+    }
+    let last = pressed(past.trim_end().rsplit('\n').next()?).first().copied()?;
+    if !rx!(r"^(?:escolh|selecion|troc|mud|alter|adicion|defin|choose|select|pick|change|add|set)\w*\b").hit(&whole(last)) {
+        return None;
+    }
+    let (mut best, mut most, mut tie) = (None, 0, false);
+    for m in rx!(r"(?m)^\s*\d+ (?:item|opção) ([^\[\]=\r\n]{2,60}?)\s*(\[[^\]]*\])?\s*$").all(screen) {
+        let (name, mark) = (group(&m, 1).trim(), group(&m, 2));
+        let n = matched(name, request);
+        if n == 0 || n < most {
+            continue;
+        }
+        if mark.starts_with("[selecionad") || mark.starts_with("[marcad") {
+            return None;
+        }
+        (tie, most, best) = (n == most, n, Some(name));
+    }
+    best.filter(|_| !tie).map(str::to_owned)
 }
 
 /// The names of everything that was clicked and went through, in order.

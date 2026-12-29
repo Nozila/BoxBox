@@ -1,8 +1,8 @@
 //! "Done" needs a proof on the screen: the order in which `Wits.Done` and `Wits.Settle` of src/Wits.cs go over the checks. The
 //! AI is asked by whoever calls, and only when the program could not tell by itself.
-use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, pending, settled, shut, sure, swapped, took, unmarked, unmoved, untaken, value, waiting, wider};
+use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, pending, settled, shut, sure, swapped, took, unmarked, unmoved, unpicked, untaken, value, waiting, wider};
 use crate::hope;
-use crate::proofs::{became, buttons, echo, gone, idle, named, opened, real, turned, unturned};
+use crate::proofs::{became, buttons, echo, gone, grown, hollow, idle, named, opened, real, shown, turned, unturned};
 use crate::rx::{escape, group, rx, Rx};
 use boxbox_guarda::text::{plain, short, units};
 
@@ -11,6 +11,8 @@ use boxbox_guarda::text::{plain, short, units};
 pub struct Proof {
     /// "prova": the line of the screen that shows it.
     pub proof: String,
+    /// "mostra": what that line shows.
+    pub shows: String,
     /// "estado": how it is now, to be told to the person.
     pub state: String,
     /// "cumprido". None when it did not say.
@@ -57,11 +59,15 @@ impl Case<'_> {
         if let Some(j) = self.alone() {
             return j;
         }
-        let Some(p) = think() else { return Judged::default() };
+        let Some(mut p) = think() else { return Judged::default() };
         let Some(done) = p.done else { return Judged::default() };
         let state = rx!(r"^[\s:;,.]+").swap(p.state.trim(), "");
         if !done {
             return not_yet(state);
+        }
+        // It left the proof empty and copied it beside.
+        if hollow(&p.proof) {
+            p.proof = shown(&p.shows, self.start, self.screen).unwrap_or_default();
         }
         if !asked(self.request) && !asks(self.request) && buttons(&p.proof, self.past, self.screen) {
             return not_yet("a prova são botões que ninguém apertou, e não o resultado");
@@ -81,11 +87,12 @@ impl Case<'_> {
         if asked(request) || asks(request) {
             return None;
         }
-        if let Some(held) = pending(request, past, screen).or_else(|| unmarked(request, screen)) {
+        if let Some(held) = pending(request, past, screen).or_else(|| unmarked(request, screen)).or_else(|| unpicked(request, past, screen)) {
             return Some(not_yet(format!("falta clicar em {held}")));
         }
         let start = start.unwrap_or("");
-        settled(request, start, screen).or_else(|| became(request, past, start, screen)).map(|now| judged(Some(true), now))
+        let now = settled(request, start, screen).or_else(|| became(request, past, start, screen));
+        now.or_else(|| grown(request, past, start, screen)).map(|now| judged(Some(true), now))
     }
 
     /// The AI says that it is done and shows a line for it.

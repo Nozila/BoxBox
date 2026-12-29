@@ -1016,3 +1016,82 @@ nada	sim com a linha	tem estacionamento?	Sim.	Entrada só com documento	Janela: 
 # terminou, com as duas de cima dentro dela
 sim: Sua mesa: 9, varanda	terminou	troca minha mesa pra varanda	clicar 2 "Trocar"	Janela: x\n1 texto Sua mesa: 9, varanda		Janela: x\n1 texto Sua mesa: 4, salão		erro			
 não: a prova são botões que ninguém apertou, e não o resultado	terminou	baixa a nota	clicar 1 "nota.pdf"	Janela: x\n1 texto Só leitura\n2 botão Copiar\n3 botão Baixar			Copiar; Baixar	baixada	sim	sim	nada
+# no campo vai só o nome que o pedido diz, e não a ordem de escrever: pedido, o que a IA quis escrever
+Bidu	nome no campo	muda o nome do cachorro pra Bidu	digitar Bidu no campo Nome (campo 1)
+Bidu	nome no campo	muda o nome do cachorro pra Bidu	Bidu
+digitar Rex no campo Nome	nome no campo	muda o nome do cachorro pra Bidu	digitar Rex no campo Nome
+comprar pão	nome no campo	escreve comprar pão na lista	comprar pão
+Lua Torta	nome no campo	põe o nome Lua Torta no perfil	Escreva o nome "Lua Torta" na caixa Apelido
+Blue Moon	nome no campo	name it Blue Moon	type Blue Moon in the box
+digitar Bidu no campo Nome	nome no campo	muda o nome do cachorro pra Biduzinho	digitar Bidu no campo Nome
+digitar Bia no campo Nome	nome no campo	digita Bia no campo nome e depois Leo na caixa	digitar Bia no campo Nome
+digitar Bidu	nome no campo	muda o nome do cachorro pra Bidu	digitar Bidu
+# mostrar só uma parte é filtrar, e não perguntar nem procurar
+sim	só uma parte	só me mostra as casas com quintal
+sim	só uma parte	mostra só os vídeos
+sim	só uma parte	exibe pra mim apenas as notas da Ana
+sim	só uma parte	show me only the red ones
+não	só uma parte	me mostra a previsão
+não	só uma parte	você só mostra isso?
+não	só uma parte	mostra as fotos e só
+não	só uma parte	
+não	pergunta	só me mostra as casas com quintal
+sim	pergunta	me mostra quanto gastei
+não	pergunta	me mostra só quais faltam
+não	procura	mostra só os vídeos
+sim	procura	mostra os vídeos
+# o botão que faz o contrário do pedido: pedido, nome do botão
+o pedido diz para não fazer isso, e “Ligar agora” faz: procure o que evita ou pula	faz o contrário	não precisa ligar o aquecedor hoje	Ligar agora
+nada	faz o contrário	não precisa ligar o aquecedor hoje	Pular hoje
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	não apaga a foto, só esconde	Apagar
+nada	faz o contrário	não apaga a foto, só esconde	Esconder
+“Fechar sem salvar” deixa de fazer o que foi pedido	faz o contrário	salva o desenho e fecha	Fechar sem salvar
+nada	faz o contrário	fecha sem salvar	Fechar sem salvar
+nada	faz o contrário	salva o desenho	Salvar
+nada	faz o contrário	não quero receber avisos	Avisos
+nada	faz o contrário	se não salvar, salva de novo	Salvar
+nada	faz o contrário	manda o convite	Não enviar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	não deixa apagar as fotos da Ana	Apagar
+o pedido diz para não fazer isso, e “Delete” faz: procure o que evita ou pula	faz o contrário	don't delete the trip	Delete
+nada	faz o contrário	não apaga a foto	Apagado
+“Continuar sem enviar” deixa de fazer o que foi pedido	faz o contrário	envia a carta para o Leo	Continuar sem enviar
+nada	faz o contrário	manda o convite para o Leo	Mandar sem título
+nada	faz o contrário	não apaga a foto	
+# a lista abriu e ninguém escolheu: pedido, passos, tela
+Bia	falta escolher	põe a Bia de responsável	clicar 2 "Escolher responsável"	Janela: x.exe - Colegas\n1 item Bia\n2 item Bia Costa\n3 item Caio
+Bia Costa	falta escolher	põe a Bia Costa de responsável	clicar 2 "Escolher responsável"	Janela: x.exe - Colegas\n1 item Bia\n2 item Bia Costa\n3 item Caio
+nada	falta escolher	põe a Bia de responsável	clicar 2 "Escolher responsável"\nclicar 1 "Bia"	Janela: x.exe - Colegas\n1 item Bia\n2 item Bia Costa\n3 item Caio
+nada	falta escolher	põe a Bia de responsável	clicar 2 "Escolher responsável"	Janela: x.exe - Colegas\n1 item Bia [selecionada]\n2 item Bia Costa\n3 item Caio
+nada	falta escolher	põe o Leo de responsável	clicar 2 "Escolher responsável"	Janela: x.exe - Colegas\n1 item Bia\n2 item Bia Costa\n3 item Caio
+nada	falta escolher	põe a Bia ou o Caio de responsável	clicar 2 "Escolher responsável"	Janela: x.exe - Colegas\n1 item Bia\n2 item Bia Costa\n3 item Caio
+nada	falta escolher	não põe a Bia de responsável	clicar 2 "Escolher responsável"	Janela: x.exe - Colegas\n1 item Bia\n2 item Bia Costa\n3 item Caio
+nada	falta escolher	põe a Bia de responsável	clicar 2 "Escolher responsável" -> falhou: sumiu	Janela: x.exe - Colegas\n1 item Bia\n2 item Bia Costa\n3 item Caio
+nada	falta escolher	põe a Bia de responsável	clicar 2 "Responsável"	Janela: x.exe - Colegas\n1 item Bia\n2 item Bia Costa\n3 item Caio
+Bia	falta escolher	adiciona a Bia no grupo	clicar 2 "Adicionar pessoa"	Janela: x.exe - Grupo\n1 opção Bia [desmarcada]\n2 opção Leo [marcada]
+nada	falta escolher	adiciona a Bia no grupo	clicar 2 "Adicionar pessoa"	Janela: x.exe - Grupo\n1 opção Bia [marcada]\n2 opção Leo [desmarcada]
+# uma linha cresceu com o que o botão disse que faria: pedido, passos, primeira tela, tela
+Viagem.pdf	cresceu	exporta a nota Viagem	clicar 2 "Viagem"\nclicar 3 "Exportar em PDF"	Janela: x.exe - Notas\n1 item Receitas\n2 item Viagem	Janela: x.exe - Notas\n1 item Receitas\n2 item Viagem\n3 item Viagem.pdf
+nada	cresceu	exporta a nota Receitas	clicar 2 "Viagem"\nclicar 3 "Exportar em PDF"	Janela: x.exe - Notas\n1 item Receitas\n2 item Viagem	Janela: x.exe - Notas\n1 item Receitas\n2 item Viagem\n3 item Viagem.pdf
+nada	cresceu	exporta a nota Viagem	clicar 2 "Viagem"\nclicar 3 "Exportar em PDF"	Janela: x.exe - Notas\n1 item Receitas\n2 item Viagem	Janela: x.exe - Notas\n1 item Receitas\n2 item Viagem
+nada	cresceu	exporta a nota Viagem	clicar 2 "Viagem"	Janela: x.exe - Notas\n1 item Receitas\n2 item Viagem	Janela: x.exe - Notas\n1 item Receitas\n2 item Viagem\n3 item Viagem.pdf
+3 abas, travadas	cresceu	trava a planilha	clicar 1 "Travar edição"	Janela: x\n1 texto 3 abas	Janela: x\n1 texto 3 abas, travadas
+nada	cresceu	trava a planilha	clicar 1 "Travar edição"	Janela: x\n1 texto 3 abas	Janela: x\n1 texto 4 abas
+3 abas (travadas)	cresceu	trava a planilha	clicar 1 "Travar edição"	Janela: x\n1 texto 3 abas	Janela: x\n1 texto 3 abas (travadas)
+nada	cresceu	trava a planilha	clicar 1 "Travar edição"	Janela: x\n1 texto 3 abas	Janela: x\n1 texto 3 abas travadas
+nada	cresceu	trava a planilha	clicar 1 "Travar edição"	Janela: x\n1 texto 3 abas	Janela: y\n1 texto 3 abas, travadas
+nada	cresceu	trava a planilha e avisa o Leo	clicar 1 "Travar edição"	Janela: x\n1 texto 3 abas	Janela: x\n1 texto 3 abas, travadas
+nada	cresceu	trava a planilha	clicar 1 "Travar edição"		Janela: x\n1 texto 3 abas, travadas
+nada	cresceu	trava a planilha	clicar 1 "Travar edição" -> falhou: sumiu	Janela: x\n1 texto 3 abas	Janela: x\n1 texto 3 abas, travadas
+# a linha que a IA disse que mostra o resultado, quando não estava lá no começo: o que ela disse, primeira tela, tela
+1 texto 3 abas, travadas	o que foi mostrado	3 ABAS, Travadas	Janela: x\n1 texto 3 abas	Janela: x\n1 texto 3 abas, travadas
+nada	o que foi mostrado	3 abas	Janela: x\n1 texto 3 abas	Janela: x\n1 texto 3 abas
+1 texto 3 abas	o que foi mostrado	3 abas		Janela: x\n1 texto 3 abas
+nada	o que foi mostrado	Travar		Janela: x\n1 botão Travar
+nada	o que foi mostrado	aba		Janela: x\n1 item aba
+nada	o que foi mostrado	abas		Janela: x\n1 texto 3 abas
+# terminou, com as novas dentro dela; o último campo é o que a IA disse que a prova mostra
+não: falta clicar em Bia	terminou	põe a Bia de responsável	clicar 2 "Escolher responsável"	Janela: x.exe - Colegas\n1 item Bia\n2 item Bia Costa\n3 item Caio				erro				
+sim: 3 abas, travadas	terminou	trava a planilha	clicar 1 "Travar edição"	Janela: x\n1 texto 3 abas, travadas		Janela: x\n1 texto 3 abas		erro				
+sim: 3 abas	terminou	quantas abas tem a planilha?		Janela: x\n1 texto 3 abas			nada	3 abas	sim			3 abas
+não sei: falta ver o resultado na tela	terminou	quantas abas tem a planilha?		Janela: x\n1 texto 3 abas		Janela: x\n1 texto 3 abas	nada	3 abas	sim			3 abas
+não sei: falta ver o resultado na tela	terminou	trava a planilha	clicar 1 "Travar edição"	Janela: x\n1 texto 3 abas			Nenhuma.	travada	sim			
