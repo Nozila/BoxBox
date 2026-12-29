@@ -196,15 +196,22 @@ fn a_message_is_written_sent_and_proved() {
     assert_eq!(w.acts, ["clicar Ana", "escrever Mensagem | chego já", "clicar Enviar"]);
 }
 
-/// Several steps in one answer; saying that it is done together with them does not count until the screen is seen.
+/// Several steps in one answer; saying that it is done together with them does not count until the screen is seen. When the screen
+/// shows it, that is the end, and the AI is not asked for another step.
 #[test]
 fn a_large_ai_has_to_look_before_it_ends() {
-    let mut w = world("no telegram, manda \"chego já\" para a Ana");
-    let all: &[&str] = &["clicar \"Ana\"", "escrever \"Mensagem\" | chego já", "clicar \"Enviar\"", "pronto Enviei"];
-    let mind = Script::large(&[all, &["pronto Mensagem enviada para a Ana"]]).knowing("texto Enviada agora", SENT);
-    let end = run(&mut w, &mind, &mut agrees());
-    assert_eq!((w.score(end.good, &end.says), end.says.as_str()), (Score::Done, "Mensagem enviada para a Ana"));
-    assert_eq!(mind.at.get(), 2);
+    let go = |steps: &[&[&str]]| {
+        let (mut w, mind) = (world("no telegram, manda \"chego já\" para a Ana"), Script::large(steps).knowing("texto Enviada agora", SENT));
+        let end = run(&mut w, &mind, &mut agrees());
+        assert_eq!(w.score(end.good, &end.says), Score::Done, "{}", end.says);
+        assert_eq!(w.acts, ["clicar Ana", "escrever Mensagem | chego já", "clicar Enviar"]);
+        assert!(mind.asked.get() > 0, "nobody looked");
+        (end.says, mind.at.get())
+    };
+    let (ana, text, send) = ("clicar \"Ana\"", "escrever \"Mensagem\" | chego já", "clicar \"Enviar\"");
+    assert_eq!(go(&[&[ana, text, send, "pronto Enviei"], &["tecla enter"]]), ("Enviei".to_owned(), 1));
+    // Said before it was sent: the screen does not show it, and the work goes on.
+    assert_eq!(go(&[&[ana, text, "pronto Enviei"], &[send, "pronto Mensagem enviada para a Ana"]]), ("Mensagem enviada para a Ana".to_owned(), 2));
 }
 
 #[test]
