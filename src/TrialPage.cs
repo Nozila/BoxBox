@@ -77,8 +77,8 @@ namespace BoxBox
                 case "read": return State_("\uE895", Lang.T("Lendo as medições"), Lang.T("Leva alguns segundos."));
                 case "shut": return State_("\uE783", Lang.T("Não consegui ler as medições"), trialsShut + Lang.T(" Nada foi apagado."), again, folder);
                 case "none": return State_("\uE768", Lang.T("Nenhuma medição gravada ainda"), Lang.T("As medições do agente só são gravadas quando quem mede pede. Quando houver uma, ela aparece aqui sozinha. Se já existe em outra pasta, mostre onde."), folder);
-                case "lost": return State_("\uE783", Lang.T("Esta medição não abriu"), trial.Shut + Lang.T(" Eu tento de novo sozinho."), again, folder);
-                case "broken": return State_("\uE783", Lang.T("Este arquivo está danificado"), Lang.T("O começo dele não é o de uma medição em telas inventadas, então não mostro nada. Escolha outra ao lado."), folder);
+                case "lost": return State_("\uE783", Lang.T("Esta medição não abriu"), trial.Shut + Lang.T(" Eu tento de novo sozinho."), again);
+                case "broken": return State_("\uE783", Lang.T("Este arquivo está danificado"), Lang.T("O começo dele não é o de uma medição em telas inventadas, então não mostro nada. Escolha outra ao lado."));
                 case "soon": return State_("\uE895", Lang.T("A medição está começando"), Lang.T("O primeiro pedido aparece aqui assim que for feito."));
                 default: return State_("\uE738", Lang.T("Esta medição não tem nenhum pedido"), Lang.T("Ela parou antes do primeiro. Escolha outra ao lado."));
             }

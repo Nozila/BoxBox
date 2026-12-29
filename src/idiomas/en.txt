@@ -7640,3 +7640,8 @@ Falta terminar na loja	To be finished in the store
 em {0} dias	in {0} days
 de {0} partes ligadas	of {0} parts on
 de {0} GB	of {0} GB
+Ver na Biblioteca	See in the Library
+Você também tem este jogo	You have this game too
+Copia o progresso como está neste momento	Copies your progress as it is at this moment
+Para achar onde mais jogos guardam o progresso	To find where more games keep their progress
+Cerca de 3 MB, uma vez	About 3 MB, once
