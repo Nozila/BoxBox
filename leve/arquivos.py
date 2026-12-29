@@ -48,16 +48,27 @@ class Files:
             raise Wrong(self.t("Qual pasta? Por exemplo: Documentos/Notas.", "Which folder? For example: Documents/Notes."))
         k = next((k for k, v in FOLDERS.items() if re.fullmatch(v[2], plain(parts[0]).strip())), None)
         if k in self.places:
-            p = os.path.join(self.places[k], *parts[1:])
+            p = self.down(self.places[k], parts[1:])
         else:
             hit = [os.path.join(d, x) for d in self.places.values() for x in self.names(d) if plain(x) == plain(parts[0]) and os.path.isdir(os.path.join(d, x))]
             if len(hit) != 1:
                 raise Wrong(self.t("Não achei a pasta “%s”.", "I couldn't find the folder “%s”.") % s)
-            p = os.path.join(hit[0], *parts[1:])
+            p = self.down(hit[0], parts[1:])
         p = self.inside(p)
         if not os.path.isdir(p) and not make:
             raise Wrong(self.t("Não achei a pasta “%s”.", "I couldn't find the folder “%s”.") % s)
         return p
+
+    def down(self, d, parts):
+        """Goes into folders the way they were said. On Linux "contratos" and "Contratos" are two folders, and people don't say capital letters."""
+        for x in parts:
+            if not os.path.isdir(os.path.join(d, x)) and os.path.isdir(self.inside(d)):
+                same = [y for y in self.names(d) if plain(y) == plain(x) and os.path.isdir(os.path.join(d, y))]
+                if len(same) > 1:
+                    raise Wrong(self.t("Há mais de uma pasta com esse nome: %s. Escreva como ela aparece.", "There is more than one folder with that name: %s. Write it as it appears.") % ", ".join(same))
+                x = same[0] if same else x
+            d = os.path.join(d, x)
+        return d
 
     def inside(self, p):
         p = os.path.realpath(p)
