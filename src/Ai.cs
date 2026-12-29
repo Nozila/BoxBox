@@ -123,7 +123,11 @@ namespace BoxBox
         static void Rested(string m, int code, int pause) { if (code == 429) { if (Other.Timed != null) Other.Timed(m + " pediu para esperar " + pause + " s"); lock (rest) rest[m] = DateTime.UtcNow.AddSeconds(pause > 0 ? pause : 60); return; } Rested(m, code); }
         /// How long until the first of these models takes requests again.
         static double Soonest(string[] models) { double best = 0; bool first = true; lock (rest) foreach (string m in models) { DateTime t; double s = rest.TryGetValue(m, out t) ? Math.Max(0, (t - DateTime.UtcNow).TotalSeconds) : 0; if (first || s < best) best = s; first = false; } return best; }
-        static void Rested(string m, int code) { if (Other.Timed != null) Other.Timed(m + " não atendeu: " + code); if (code == 429 || code == 404 || code >= 500 || code == -3) lock (rest) { int n; silent.TryGetValue(m, out n); silent[m] = ++n; rest[m] = DateTime.UtcNow.AddMinutes(Rest_(n)); } }
+        static void Rested(string m, int code) { if (Other.Timed != null) Other.Timed(m + " não atendeu: " + code); if (code == 429 || code == 404 || code >= 500 || code == -3) lock (rest) { int n; silent.TryGetValue(m, out n); silent[m] = ++n; rest[m] = Back_(DateTime.UtcNow, code, n); } }
+        /// Too busy for the first time is a matter of seconds: ten minutes without the best one, for one hiccup, is too much.
+        internal static DateTime Back_(DateTime now, int code, int times) { return code >= 500 && times < 2 ? now.AddSeconds(20) : now.AddMinutes(Rest_(times)); }
+        /// Is it worth waiting for the first of them to come back? Not by the hour, nor past the time there is.
+        internal static bool Worth_(double back, double left) { return back > 0 && back <= 65 && back < left; }
         /// A model that never answers is asked less and less, up to every six hours: each try costs the person more than a minute. One answer and it is as before.
         internal static int Rest_(int times) { return Math.Min(360, 10 << Math.Min(6, Math.Max(0, times - 1))); }
         static readonly Dictionary<string, int> silent = new Dictionary<string, int>();
@@ -133,11 +137,12 @@ namespace BoxBox
         internal static int Slice(int ms, int left, int models) { return ms < 90000 || models < 2 ? left : Math.Min(left, Math.Max(40000, left * 2 / (models + 2))); }
         static Dictionary<string, object> Gemini(string[] models, string system, object input, object tools, object format, string level, int most, int ms)
         {
-            Bill.Gate("gemini"); AiError last = new AiError(-2); bool mid = Got(input); if (List(input).Length > 0) input = Parts(input); string[] turn = Line_(models, mid); System.Diagnostics.Stopwatch all = System.Diagnostics.Stopwatch.StartNew(); for (int at = 0; at < turn.Length; at++)
+            Bill.Gate("gemini"); AiError last = new AiError(-2); bool mid = Got(input); if (List(input).Length > 0) input = Parts(input); bool waited = false; System.Diagnostics.Stopwatch all = System.Diagnostics.Stopwatch.StartNew(); again: string[] turn = Line_(models, mid); for (int at = 0; at < turn.Length; at++)
             {
                 string m = turn[at]; int left = (int)Math.Max(5000, ms - all.ElapsedMilliseconds), wait = Slice(ms, left, turn.Length - at); System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); Dictionary<string, object> b = Map("model", m, "store", false, "input", input); if (system != null) b["system_instruction"] = system; if (tools != null) b["tools"] = tools; if (format != null) b["response_format"] = format; Dictionary<string, object> g = Map(); if (most > 0) g["max_output_tokens"] = most; if (level != null) g["thinking_level"] = level == "minimal" && m == "gemini-3.8-flash" ? "low" : level; b["generation_config"] = g;
                 try { Dictionary<string, object> r = Js().DeserializeObject(Send(Home + "interactions", Js().Serialize(b), wait)) as Dictionary<string, object>; if (r == null) throw new AiError(-2); Bill.Add("gemini", m, Get(r, "usage"), t.ElapsedMilliseconds); held = m; lock (rest) silent.Remove(m); return r; } catch (AiError e) { last = e; Rested(m, e.Code); if (e.Code != -1 && e.Code != 0) Bill.Fail("gemini", m, e.Code); if (e.Code == -3 && wait < left) continue; /* this one went silent: there is still time for the next */ if (e.Code != 404 && e.Code != 400 && e.Code != 429 && e.Code < 500) throw; } catch (ArgumentException) { last = new AiError(-2); } catch (InvalidOperationException) { last = new AiError(-2); }
             }
+            if ((last.Code == 429 || last.Code >= 500) && !waited) { double s = Soonest(turn); if (Worth_(s, (ms - all.ElapsedMilliseconds) / 1000.0 - 3)) { waited = true; for (int i = 0; i < s * 10 && !Flight.Shut; i++) System.Threading.Thread.Sleep(100); if (!Flight.Shut) goto again; } }
             throw last;
         }
         /// The chosen one failed and the spare one did the work: the person is told, and why. Nobody works in the place of another in silence.
@@ -161,7 +166,7 @@ namespace BoxBox
                 catch (WebException e) { if (stop()) return false; HttpWebResponse r = e.Response as HttpWebResponse; int c = r != null ? (int)r.StatusCode : e.Status == WebExceptionStatus.Timeout ? -3 : 0; if (r != null) { if (c == 400 || c == 429) try { using (StreamReader t = new StreamReader(r.GetResponseStream())) { string said = t.ReadToEnd(); if (c == 429) pause = Pause(said, r.Headers["Retry-After"]); else if (said.Contains("API_KEY_INVALID")) c = 401; } } catch (IOException) { } r.Close(); } last = new AiError(c); }
                 catch (IOException) { if (stop()) return false; last = new AiError(0); } catch (AiError e) { last = e; } finally { if (sent != null) Flight.In(sent); } if (Flight.Shut) return false; Rested(m, last.Code, pause); if (last.Code != -1 && last.Code != 0) Bill.Fail("gemini", m, last.Code); if (began) throw last; if (last.Code != 404 && last.Code != 400 && last.Code != 429 && last.Code < 500 && last.Code != -2 && last.Code != -3 && last.Code != 0) throw last;
             }
-            if (last.Code == 429 && !waited) { double s = Soonest(turn); if (s <= 65) { waited = true; System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); while (w.Elapsed.TotalSeconds < s) { if (stop()) return false; System.Threading.Thread.Sleep(100); } goto again; } } /* the limit by the minute goes away by itself */
+            if ((last.Code == 429 || last.Code >= 500 || last.Code == -3 || last.Code == 0) && !waited) { double s = Soonest(turn); if (Worth_(s, 99)) { waited = true; System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); while (w.Elapsed.TotalSeconds < s) { if (stop()) return false; System.Threading.Thread.Sleep(100); } goto again; } } /* the limit by the minute goes away by itself */
             throw last;
         }
         /// Puts the pieces of the stream back into lines.

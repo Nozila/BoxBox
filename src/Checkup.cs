@@ -119,7 +119,7 @@ namespace BoxBox
         }
 
         // ---- who is taking memory and processor right now
-        static readonly List<string> Never = new List<string> { "idle", "system", "registry", "memory compression", "secure system", "dwm", "csrss", "wininit", "winlogon", "services", "lsass", "svchost", "smss", "explorer", "boxbox", "fontdrvhost", "audiodg", "sihost", "ctfmon", "searchhost", "startmenuexperiencehost", "shellexperiencehost", "runtimebroker", "textinputhost", "taskmgr", "msmpeng", "avp", "avpui" };
+        internal static readonly List<string> Never = new List<string> { "idle", "system", "registry", "memory compression", "secure system", "dwm", "csrss", "wininit", "winlogon", "services", "lsass", "svchost", "smss", "explorer", "boxbox", "fontdrvhost", "audiodg", "sihost", "ctfmon", "searchhost", "startmenuexperiencehost", "shellexperiencehost", "runtimebroker", "textinputhost", "taskmgr", "msmpeng", "avp", "avpui" };
         /// The programs that weigh the most, the game left out. Waits one second between two readings.
         public static List<Eater> Heavy(string game)
         {
@@ -129,7 +129,7 @@ namespace BoxBox
             List<Eater> all = new List<Eater>(l.Values); all.Sort(delegate(Eater a, Eater b) { return (b.Gb + b.Cpu / 4).CompareTo(a.Gb + a.Cpu / 4); }); all.RemoveAll(delegate(Eater e) { return e.Gb < .15 && e.Cpu < 1; }); if (all.Count > 6) all.RemoveRange(6, all.Count - 6); foreach (Eater e in all) e.Label = Called(e); return all;
         }
         /// The name its maker gave it, instead of the name of the file.
-        static string Called(Eater e)
+        internal static string Called(Eater e)
         {
             string s = null; try { using (Process p = Process.GetProcessById(e.Ids[0])) s = p.MainModule.FileVersionInfo.FileDescription; } catch (System.ComponentModel.Win32Exception) { } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (FileNotFoundException) { }
             s = (s ?? "").Trim(); return s.Length > 1 && s.Length <= 34 && !s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? s : char.ToUpperInvariant(e.Name[0]) + e.Name.Substring(1);

@@ -87,15 +87,34 @@ namespace BoxBox
         /// The sizes and two places in the middle, to be compared with the ones of the library.
         internal static string Shape { get { return Marshal.SizeOf(typeof(Setup)) + " " + Marshal.SizeOf(typeof(Watch)) + " " + Marshal.OffsetOf(typeof(Setup), "HotBuffer") + " " + Marshal.OffsetOf(typeof(Watch), "Ten"); } }
         const float Pause = .5f; const int Window = 512, Tail = 9600, Longest = 25; // samples the detector looks at each time, silence that pushes the last word out, and seconds of one sentence
-        internal static readonly object Door = new object(); /* one at a time changes the folder of work */ readonly List<float[]> heard = new List<float[]>(); int idle; IntPtr rec, ear, stream; readonly string language; readonly List<IntPtr> texts = new List<IntPtr>(); readonly Queue<float[]> before = new Queue<float[]>(); readonly List<float> rest = new List<float>(); double quiet, said; string last = "";
+        internal static readonly object Door = new object(); /* one at a time changes the folder of work */ readonly List<float[]> heard = new List<float[]>(); IntPtr rec, ear, stream; readonly string language; readonly List<IntPtr> texts = new List<IntPtr>(); readonly Queue<float[]> before = new Queue<float[]>(); readonly List<float> rest = new List<float>(); double quiet, said; string last = "";
         public Action<string> Final { get; set; } public Action<string> Partial { get; set; } public Func<string, int> Enough { get; set; } public bool Talking { get; private set; }
         IntPtr Text(string s) { IntPtr p = Marshal.StringToHGlobalAnsi(s); texts.Add(p); return p; }
+        static bool Loaded() { string native = Path.Combine(Path.Combine(Parcel.Home, Engine.Id), Native); return LoadLibraryEx(native + "onnxruntime.dll", IntPtr.Zero, 8) != IntPtr.Zero && LoadLibraryEx(native + "sherpa-onnx-c-api.dll", IntPtr.Zero, 8) != IntPtr.Zero; }
+        /// How the detector of voices is set. Measured with hiss from 600 to 2200: this finds nine tenths of the speech, the usual .5 and .25 found eight.
+        static Watch Door_(Func<string, IntPtr> text) { Watch w = new Watch(); w.Silero.Model = text("silero_vad_v5.onnx"); w.Silero.Threshold = .3f; w.Silero.Silence = Pause; w.Silero.Speech = .1f; w.Silero.Window = Window; w.Silero.Longest = 60; w.Rate = Hearer.Rate; w.Threads = 1; w.Provider = text("cpu"); return w; }
+        /// The detector alone, for when the large model is away: 22 MB instead of 800, and it is looked at only when the sound changes.
+        internal sealed class Lookout : ILookout
+        {
+            IntPtr eye; bool on; readonly List<float> rest = new List<float>(); Lookout() { }
+            /// null when its pieces are not here or do not open.
+            internal static ILookout Open()
+            {
+                if (!Here) return null; List<IntPtr> texts = new List<IntPtr>(); Lookout l = new Lookout(); try { if (!Loaded()) return null; Watch w = Door_(delegate(string s) { IntPtr p = Marshal.StringToHGlobalAnsi(s); texts.Add(p); return p; }); lock (Door) { string was = Directory.GetCurrentDirectory(); try { Directory.SetCurrentDirectory(Folder); l.eye = SherpaOnnxCreateVoiceActivityDetector(ref w, 30); } finally { Directory.SetCurrentDirectory(was); } } }
+                catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } catch (IOException) { } finally { foreach (IntPtr p in texts) Marshal.FreeHGlobal(p); } return l.eye == IntPtr.Zero ? null : l;
+            }
+            public bool Voice(short[] raw)
+            {
+                bool any = false; foreach (short x in raw) rest.Add(x / 32768f); while (rest.Count >= Window) { float[] f = rest.GetRange(0, Window).ToArray(); rest.RemoveRange(0, Window); SherpaOnnxVoiceActivityDetectorAcceptWaveform(eye, f, f.Length); bool v = SherpaOnnxVoiceActivityDetectorDetected(eye) != 0; if (on && !v) { SherpaOnnxVoiceActivityDetectorClear(eye); SherpaOnnxVoiceActivityDetectorReset(eye); } on = v; any |= v; } return any;
+            }
+            public void Dispose() { if (eye != IntPtr.Zero) SherpaOnnxDestroyVoiceActivityDetector(eye); eye = IntPtr.Zero; }
+        }
         /// Throws InvalidOperationException when the pieces are not good. The files are opened by their short names: the folder may have accents.
         public Keen(string tongue, int threads)
         {
-            language = tongue; string native = Path.Combine(Path.Combine(Parcel.Home, Engine.Id), Native); if (LoadLibraryEx(native + "onnxruntime.dll", IntPtr.Zero, 8) == IntPtr.Zero || LoadLibraryEx(native + "sherpa-onnx-c-api.dll", IntPtr.Zero, 8) == IntPtr.Zero) throw new InvalidOperationException("sherpa-onnx");
+            language = tongue; if (!Loaded()) throw new InvalidOperationException("sherpa-onnx");
             Setup s = new Setup(); s.Rate = Hearer.Rate; s.Features = 80; s.Model.Transducer.A = Text("encoder.int8.onnx"); s.Model.Transducer.B = Text("decoder.int8.onnx"); s.Model.Transducer.C = Text("joiner.int8.onnx"); s.Model.Tokens = Text("tokens.txt"); s.Model.Threads = threads; s.Model.Provider = Text("cpu"); s.Method = Text("greedy_search"); s.Paths = 4;
-            Watch w = new Watch(); w.Silero.Model = Text("silero_vad_v5.onnx"); w.Silero.Threshold = .3f; w.Silero.Silence = Pause; /* measured with hiss from 600 to 2200: this finds nine tenths of the speech, the usual .5 and .25 found eight */ w.Silero.Speech = .1f; w.Silero.Window = Window; w.Silero.Longest = 60; w.Rate = Hearer.Rate; w.Threads = 1; w.Provider = Text("cpu"); string was = Directory.GetCurrentDirectory();
+            Watch w = Door_(Text); string was = Directory.GetCurrentDirectory();
             lock (Door) try { Directory.SetCurrentDirectory(Folder); rec = SherpaOnnxCreateOnlineRecognizer(ref s); ear = SherpaOnnxCreateVoiceActivityDetector(ref w, 30); } finally { Directory.SetCurrentDirectory(was); } if (rec == IntPtr.Zero || ear == IntPtr.Zero) { Dispose(); throw new InvalidOperationException("sherpa-onnx"); }
         }
         static string Notes { get { return Path.Combine(Folder, "ritmo.txt"); } }
@@ -129,7 +148,7 @@ namespace BoxBox
             SherpaOnnxVoiceActivityDetectorAcceptWaveform(ear, f, f.Length); bool voice = SherpaOnnxVoiceActivityDetectorDetected(ear) != 0; const double each = (double)Window / Hearer.Rate;
             if (!Talking)
             {
-                if (!voice) { before.Enqueue(f); if (before.Count > 16) before.Dequeue(); if (++idle % 300 == 0) Again.Tidy(); return; } Again.Warm(""); heard.Clear(); heard.AddRange(before); Talking = true; quiet = said = 0; last = ""; stream = Begin(); while (before.Count > 0) { float[] old = before.Dequeue(); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, old, old.Length); }
+                if (!voice) { before.Enqueue(f); if (before.Count > 16) before.Dequeue(); return; } Again.Warm(""); heard.Clear(); heard.AddRange(before); Talking = true; quiet = said = 0; last = ""; stream = Begin(); while (before.Count > 0) { float[] old = before.Dequeue(); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, old, old.Length); }
             }
             heard.Add(f); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, f, f.Length); Think(); said += each; quiet = voice ? 0 : quiet == 0 ? Pause : quiet + each; string t = Now(); if (t != last) { last = t; if (t != "") Again.Warm(t); if (Partial != null) Partial(t); }
             if (quiet == 0 && said < Longest || quiet > 0 && said < Longest && quiet < (last == "" ? 10 : Enough == null ? 7 : Enough(last)) / 10.0) return; /* nothing written yet: the first word may still be on its way */ End();

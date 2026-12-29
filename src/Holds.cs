@@ -23,6 +23,8 @@ namespace BoxBox
             }
             s.CpuPromise = worst; s.CpuWhy = worst < 0 || worst > 97 ? 0 : why;
         }
+        /// The number of a thread of the first group, from its name in the counters. -1 for the sums and for the other groups.
+        internal static int First(string name) { int n; return name != null && name.StartsWith("0,") && int.TryParse(name.Substring(2), out n) ? n : -1; }
         static bool One(string name) { return name != null && name.IndexOf("_Total", StringComparison.OrdinalIgnoreCase) < 0; }
 
         /// Called with every reading, after the thermostat had its turn. What is known for sure comes before what is only likely.

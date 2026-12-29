@@ -7639,3 +7639,132 @@ Falta terminar na loja	To be finished in the store
  não terminou de baixar	 has not finished downloading
 Modelos escolhidos para agentes, cobrados por uso.	Models chosen for agents, paid by use.
 Assinatura do OpenCode, com limite de uso por período.	The OpenCode subscription, with a limit of use per period.
+em {0} dias	in {0} days
+de {0} partes ligadas	of {0} parts on
+de {0} GB	of {0} GB
+Ver na Biblioteca	See in the Library
+Você também tem este jogo	You have this game too
+Copia o progresso como está neste momento	Copies your progress as it is at this moment
+Para achar onde mais jogos guardam o progresso	To find where more games keep their progress
+Cerca de 3 MB, uma vez	About 3 MB, once
+bateria 	battery 
+Bateria 	Battery 
+Mostrar o outro	Show the other one
+Núcleo por núcleo	Core by core
+ núcleos iguais	 equal cores
+ rápido e 	 fast and 
+ rápidos e 	 fast and 
+ pequeno	 small
+ pequenos	 small
+Os núcleos são todos iguais, então um limite de clock vale igual para todos.	All cores are the same, so a clock limit applies equally to all of them.
+Medido neste computador: os núcleos pequenos chegam a 	Measured on this computer: the small cores reach 
+ do clock dos rápidos. Quando o termostato segura os rápidos, os pequenos baixam na mesma proporção, e nunca mais que isso.	 of the clock of the fast ones. When the thermostat holds the fast ones, the small ones come down in the same proportion, and never more than that.
+O fabricante informou ao Windows que os núcleos pequenos chegam a 	The maker told Windows that the small cores reach 
+ do clock dos rápidos. Uso isso até terminar de medir aqui.	 of the clock of the fast ones. I use that until I finish measuring here.
+Ainda não sei quanto os núcleos pequenos rendem perto dos rápidos. Até medir, não limito os pequenos além do teto dos rápidos.	I do not know yet how far the small cores go next to the fast ones. Until I measure it, I do not limit the small ones beyond the ceiling of the fast ones.
+Clock e uso de cada um, ao vivo, e quem são os rápidos e os pequenos.	Clock and use of each one, live, and which are the fast and the small ones.
+Não consegui ler os núcleos	I could not read the cores
+O Windows não informou os contadores do processador. O resto da página continua valendo.	Windows did not provide the processor counters. The rest of the page still applies.
+Lendo os núcleos	Reading the cores
+Guardado	Parked
+Núcleo 	Core 
+Rápido 	Fast 
+Pequeno 	Small 
+A placa espera menos quadros na fila, e a resposta fica mais rápida.	The card keeps fewer frames waiting, and the response gets faster.
+Baixa o FPS quando nada se mexe na tela. Menos calor e menos ruído.	Lowers the FPS when nothing moves on the screen. Less heat and less noise.
+FPS parado	FPS when still
+O menor que ele usa, com a cena parada.	The lowest it uses, with a still scene.
+FPS em movimento	FPS in motion
+O maior que ele usa, com a cena em movimento.	The highest it uses, with the scene moving.
+Diminui a resolução só enquanto você vira rápido.	Lowers the resolution only while you turn fast.
+Resolução mínima	Lowest resolution
+Até onde ela pode cair no movimento.	How far it may drop during motion.
+Nitidez da imagem	Image sharpening
+Realça o detalhe que o jogo suavizou.	Brings out the detail that the game softened.
+Força da nitidez	Sharpening strength
+Demais deixa contornos claros nas bordas.	Too much leaves bright outlines on the edges.
+Menos corte na imagem que sem V-Sync, e menos atraso que com ele.	Less tearing than without V-Sync, and less delay than with it.
+Sempre desligado	Always off
+Desligado, a não ser que o jogo peça	Off, unless the game asks
+Ligado, a não ser que o jogo recuse	On, unless the game refuses
+Sempre ligado	Always on
+FPS máximo	Highest FPS
+Um pouco abaixo da taxa da tela costuma dar a resposta mais lisa.	A little under the refresh rate of the screen usually gives the smoothest response.
+Suavização da imagem inteira	Smoothing of the whole image
+Alisa as bordas depois do quadro pronto. Também embaça textos.	Smooths the edges after the frame is ready. It also blurs text.
+Força do filtro	Filter strength
+Em jogos novos, prefira a opção do próprio jogo.	In new games, prefer the option of the game itself.
+Detalhe das superfícies	Surface detail
+Quanto o driver divide cada superfície em jogos com tesselação.	How much the driver divides each surface in games with tessellation.
+O driver escolhe	The driver decides
+O jogo escolhe	The game decides
+Eu escolho	I decide
+Máximo de divisões	Most divisions
+Menos divisões, menos trabalho para a placa.	Fewer divisions, less work for the card.
+Escolha no jogo uma resolução menor, em tela cheia: o driver aumenta a imagem até a da tela.	Choose a lower resolution in the game, in full screen: the driver enlarges the image to fit the screen.
+Nitidez da imagem aumentada	Sharpening of the enlarged image
+O driver cria quadros no meio. A imagem fica mais lisa, a resposta não.	The driver creates frames in between. The image gets smoother, the response does not.
+Ventoinhas paradas no frio	Fans stopped when cool
+A placa desliga as ventoinhas com pouco trabalho.	The card turns the fans off when there is little work.
+Diminui a fila de quadros antes da tela.	Shortens the queue of frames before the screen.
+Ligado, com clock alto	On, with a high clock
+Sincronia com a tela	Sync with the screen
+Quem espera quem: o jogo ou a tela.	Who waits for whom: the game or the screen.
+V-Sync desligado	V-Sync off
+V-Sync ligado	V-Sync on
+Corte disfarçado	Softened tearing
+Quadro mais novo	Newest frame
+Até a taxa da tela	Up to the refresh rate
+Ritmo dos quadros	Frame pacing
+Deixa o intervalo entre os quadros mais igual.	Makes the interval between frames more even.
+Ligado, sem suavizar	On, without smoothing
+Mais liso	Smoother
+Para disputa	For competition
+Suavização de bordas	Edge smoothing
+A da Intel, mais leve que o MSAA.	The one from Intel, lighter than MSAA.
+No lugar do MSAA	Instead of MSAA
+Junto com a do jogo	Together with the one of the game
+Só em jogos com geração de quadros da Intel. A resposta não melhora.	Only in games with frame generation from Intel. The response does not improve.
+Mais voltagem aguenta mais clock, esquenta mais e gasta a placa mais cedo.	More voltage holds more clock, runs hotter and wears the card out sooner.
+Usar o mesmo de todos os jogos	Use the same as every game
+São as opções do driver, só com o jogo aberto. Algumas não funcionam juntas: ao ligar uma, a outra desliga.	These are the options of the driver, only while the game is open. Some do not work together: turning one on turns the other off.
+Imagem e resposta nos jogos	Picture and response in games
+O driver não deixou ligado, porque não funciona junto com outra escolha: 	The driver did not keep it on, because it does not work together with another choice: 
+Voltar ao limite original	Back to the original limit
+Do comando à imagem, em jogos com Reflex	From command to picture, in games with Reflex
+Resposta	Response
+Clock da memória da placa	Clock of the card's memory
+A placa não aceitou o limite de temperatura (código 	The card did not accept the temperature limit (code 
+). Ela segue com o original.	). It stays with the original one.
+limite de temperatura	temperature limit
+Em Desempenho, Ajuste da placa: baixe a voltagem de 25 em 25 mV e jogue uma hora a cada passo. No primeiro erro, volte dois passos. Se o driver não oferecer isso aqui, o caminho é o AMD Software.	In Performance, Card settings: lower the voltage 25 mV at a time and play for an hour at each step. At the first error, go back two steps. If the driver does not offer it here, the way is AMD Software.
+Voltar o valor ao original no mesmo lugar.	Set the value back to the original in the same place.
+Em Desempenho, Ajuste da placa, suba	In Performance, Card settings, raise
+Limite da carga	Charge limit
+A placa-mãe decide	The motherboard decides
+O driver da NVIDIA não respondeu	The NVIDIA driver did not respond
+Sem ele não há temperatura, clock nem ajuste da placa. Nada foi mudado nela. Se continuar assim, reinicie o computador ou reinstale o driver.	Without it there is no temperature, clock or tuning of the card. Nothing was changed on it. If it stays like this, restart the computer or reinstall the driver.
+Lendo a placa de vídeo	Reading the graphics card
+Os sensores não responderam. Tento de novo sozinho.	The sensors did not respond. I will try again by myself.
+Lendo os sensores.	Reading the sensors.
+Entendi “	I understood “
+”. É isso?	”. Is that it?
+ diz que está com defeito.	 says it is failing.
+ diz que pode falhar.	 says it may fail.
+ Copie o que for importante para outro lugar antes de qualquer outra coisa.	 Copy what matters somewhere else before anything else.
+A memória está quase cheia há 	Memory has been almost full for 
+ Quem mais usa é 	 Using the most: 
+ está sem janela aberta e ocupa 	 has no window open and is taking 
+% do processador há 	% of the processor for 
+ minutos. Isso esquenta e gasta energia. Se você não sabe por quê, reiniciar esse programa costuma resolver.	 minutes. That makes heat and uses power. If you do not know why, restarting that program usually fixes it.
+O Windows espera reiniciar para terminar uma atualização, e está ligado há 	Windows is waiting for a restart to finish an update, and has been on for 
+ dias. Se você reiniciar quando for bom, ele não escolhe a hora por você.	 days. If you restart when it suits you, it will not pick the time for you.
+Certo, volto a chamar você quando algo pedir atenção.	Alright, I will call you again when something needs attention.
+Certo, não chamo você por nada até 	Alright, I will not call you for anything until 
+. O que você marcou, como alarme e lembrete, continua tocando.	. What you set, like alarms and reminders, still rings.
+Um disco avisa que pode falhar	A disk warns that it may fail
+A memória fica quase cheia	Memory stays almost full
+Um programa escondido ocupa o processador	A hidden program keeps the processor busy
+O Windows espera reiniciar há dias	Windows has been waiting days for a restart
+O resultado de um teste das quedas	The result of a crash test
+ Para calar por um tempo, diga “fica quieto hoje” ou “não me chama por duas horas”.	 To silence it for a while, say “be quiet today” or “do not disturb me for two hours”.

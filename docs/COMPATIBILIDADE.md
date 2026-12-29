@@ -13,6 +13,10 @@ A lista fica em `Machine.Tested`, em `src/Engine.cs`, e compara fabricante e mod
 | Placa NVIDIA: leitura, undervolt, limite de clock e ajustes do driver | Driver da NVIDIA (NVML e NVAPI) | Deve funcionar em outras placas NVIDIA |
 | Placa AMD ou Intel: temperatura, uso e memória | O próprio Windows (WDDM e contadores) | Deve funcionar com driver recente. Vídeo integrado pode não informar a temperatura |
 | Placa AMD ou Intel: clock e consumo | O driver da marca (ADL e IGCL) | Deve funcionar. No vídeo integrado da Intel o consumo fica sem número, porque o medidor é do chip inteiro |
+| Placa AMD ou Intel: energia, clock, voltagem, ventoinhas e as opções de imagem | O driver da marca (ADLX e IGCL) | Só testado com respostas simuladas. Aparece apenas o que o driver diz aceitar, e volta ao original quando o jogo fecha |
+| Limite de temperatura da placa NVIDIA | Driver da NVIDIA (NVML) | Só aparece quando a placa informa a faixa. Muitos notebooks não informam |
+| Resposta do comando à imagem | Registro que jogos com NVIDIA Reflex deixam no Windows | Falta conferir com jogo de verdade. Mede até o quadro sair do jogo, sem contar a tela |
+| Clock de cada núcleo | Contadores do Windows | Deve funcionar. A relação entre núcleos rápidos e pequenos vem do fabricante e é medida em cada computador |
 | Conselhos | O que foi medido no próprio computador | Deve funcionar. Precisa de 1 hora de jogo medida |
 | Jogos instalados | Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e pastas de jogos em qualquer disco | Deve funcionar |
 | Ajustes gráficos de cada jogo | O arquivo do próprio jogo | Deve funcionar nos jogos reconhecidos |
