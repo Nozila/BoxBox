@@ -13,6 +13,10 @@ use std::time::{Duration, Instant};
 
 mod act;
 pub mod programs;
+#[allow(dead_code)]
+mod wire;
+#[allow(dead_code)]
+mod x11;
 
 const ROOT: &str = "/org/a11y/atspi/accessible/root";
 const TOOL: &str = "/usr/bin/busctl";
