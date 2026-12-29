@@ -4414,3 +4414,12 @@ A placa caiu com versões diferentes: 	The graphics card failed with different v
 . O que ainda pode ser: o driver da placa integrada, em notebooks, a BIOS, a energia ou a própria placa. Se já atualizou os dois primeiros, é hora da assistência.	. What it can still be: the driver of the integrated graphics, on laptops, the BIOS, the power or the card itself. If the first two are already up to date, it is time for a repair service.
  Não é uma versão do driver da NVIDIA: a placa já caiu com 	 It is not one version of the NVIDIA driver: the card has already failed with 
  e com 	 and with 
+Todas	All
+Outra loja	Another store
+Filtrar por loja	Filter by store
+, escolhida	, selected
+Nada grátis na 	Nothing free on 
+ nem na 	 or 
+ agora	 right now
+Ver todas as lojas	See all stores
+A escolha fica guardada. Quando aparecer algo lá, você vê aqui.	Your choice is kept. When something shows up there, you will see it here.
