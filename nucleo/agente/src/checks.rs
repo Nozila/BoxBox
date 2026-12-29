@@ -164,7 +164,8 @@ pub fn most(request: &str, rows: &[(String, String)]) -> Option<String> {
             tie = true;
         }
     }
-    (!tie).then(|| format!("{}: {}", rows[best].0, rows[best].1))
+    let (name, more) = &rows[best];
+    (!tie).then(|| if more.starts_with(name.as_str()) { more.clone() } else { format!("{name}: {more}") })
 }
 
 /// 1 for turning on, -1 for turning off, 0 when it is about something else.
@@ -390,16 +391,84 @@ fn switch(s: &Spot) -> (String, i32) {
     (whole(&rx!(r":\s*\w+$").swap(&s.name, "")), state)
 }
 
+/// "Desconecta o fone bluetooth" is about the headset: turning Bluetooth off reaches it too, and everything else with it. Is
+/// there, among the names, one that has the thing the request speaks of first, while the one that was changed does not?
+pub fn wider(changed: &str, request: &str, names: &[&str]) -> Option<String> {
+    let ask = words(request);
+    let off = rx!(r"^(?:deslig|desconect|desativ|desabilit|silenci|paus|desmarc|remov|tir[ae]|solt|disconnect|disabl|turn|mute)");
+    let loose = rx!(r"^(?:meu|minha|meus|minhas|esse|essa|este|esta|dos|das|som|the|off|this|that|aviso|avisos|notificac\w*)$");
+    let at = ask.iter().position(|w| off.hit(w))?;
+    // A word that was already said before the verb is not the thing.
+    let thing = ask.iter().find(|w| ask.iter().position(|x| x == *w) > Some(at) && units(w) > 2 && !loose.hit(w))?;
+    let has = |n: &str| words(n).contains(thing);
+    if has(changed) {
+        return None;
+    }
+    names.iter().find(|n| **n != changed && has(n)).map(|n| (*n).to_owned())
+}
+
+/// Asked for less, clicked on "Diminuir letra", and "Letra: 18" became "Letra: 16": the screen itself shows that it went the
+/// right way. The line as it is now, or None. When the request says how much, only that much counts.
+pub fn stepped(before: Option<&Sight>, now: Option<&Sight>, request: &str, clicked: &str) -> Option<String> {
+    let (before, now) = (before?, now?);
+    if clicked.is_empty() || before.app != now.app || before.title != now.title {
+        return None;
+    }
+    let less = rx!(r"\b(?:diminu|abaix|baix(?:a|ar|e)\b|reduz|encurt|decreas|lower|reduce)\w*");
+    let more = rx!(r"\b(?:aument|sub(?:a|ir)\b|sobe|elev|increas|raise)\w*");
+    let (ask, did) = (plain(request), plain(clicked));
+    let down = less.hit(&ask);
+    let far = rx!(r"\b(?:minimo|maximo|bem|muito|metade|dobro|tudo|min|max|half|double)\b").hit(&ask);
+    if down == more.hit(&ask) || !(if down { less } else { more }).hit(&did) || far {
+        return None;
+    }
+    // The whole line, the name, how much and of what.
+    type Row = (String, String, f64, String);
+    let read = |s: &Sight| -> Vec<Row> {
+        let all = s.texts.iter().chain(s.spots.iter().map(|x| &x.name));
+        let row = |t: &String| {
+            let m = rx!(r"^(\p{L}[\p{L} ]*?)\s*[: ]\s*(\d+(?:[.,]\d+)?)\s?(\p{L}{1,3}|%)?$").caps(t.trim())?;
+            let much = group(&m, 2).replace(',', ".").parse().ok()?;
+            Some((group(&m, 0).to_owned(), whole(group(&m, 1)), much, group(&m, 3).to_owned()))
+        };
+        // A text of the window is also a thing in it: written twice, it is still one line.
+        let mut l: Vec<Row> = Vec::new();
+        for r in all.filter_map(row) {
+            if !l.contains(&r) {
+                l.push(r);
+            }
+        }
+        l
+    };
+    let (old, mut found) = (read(before), None);
+    let asked = rx!(r"\d+(?:[.,]\d+)?").caps(&ask).and_then(|m| group(&m, 0).replace(',', ".").parse::<f64>().ok());
+    for (line, name, b, unit) in read(now) {
+        let mut was = old.iter().filter(|o| o.1 == name && o.3 == unit);
+        let (Some((_, _, a, _)), None) = (was.next(), was.next()) else { continue };
+        if *a == b || !words(&name).iter().any(|w| units(w) > 2 && (did.contains(w.as_str()) || ask.contains(w.as_str()))) {
+            continue;
+        }
+        let back = if down { b > *a } else { b < *a };
+        if back || asked.is_some_and(|much| much != b) || found.is_some() {
+            return None;
+        }
+        found = Some(line);
+    }
+    found
+}
+
 /// A switch that the request names is now the way it was asked to be, and the click is what did it. Its name, or None.
 pub fn switched(before: Option<&Sight>, now: Option<&Sight>, request: &str) -> Option<String> {
     let (before, now, want) = (before?, now?, toward(request));
     if want == 0 || before.app != now.app {
         return None;
     }
+    let names: Vec<&str> = before.spots.iter().map(|b| b.name.as_str()).collect();
     let turned = |s: &&Spot| {
         let (name, state) = switch(s);
         let was = |b: &Spot| b.kind == s.kind && switch(b) == (name.clone(), -want);
-        state == want && units(&name) > 2 && meant(&name, request) && before.spots.iter().any(was)
+        let named = units(&name) > 2 && meant(&name, request);
+        state == want && named && wider(&s.name, request, &names).is_none() && before.spots.iter().any(was)
     };
     now.spots.iter().find(turned).map(|s| rx!(r":\s*\w+$").swap(&s.name, "").trim().to_owned())
 }
@@ -629,7 +698,7 @@ pub fn shut(request: &str, past: &str, proof: &str, screen: &str) -> Option<Stri
 /// Asked to remove, to block, to send: while the button that does it is there and nobody pressed it, nothing was done,
 /// whatever is said about the screen. A key may have done it, so then this does not know. The name of the button, or None.
 pub fn waiting(request: &str, past: &str, screen: &str) -> Option<String> {
-    const ACTS: [&str; 10] = [
+    const ACTS: [&str; 11] = [
         "tir|remov|apag|exclu|delet|remove|delete|erase",
         "bloque|block",
         "silenc|mut",
@@ -638,6 +707,7 @@ pub fn waiting(request: &str, past: &str, screen: &str) -> Option<String> {
         "public|post",
         "envi|mand|send",
         "para$|pare$|parar$|parer$|stop",
+        "adicion|acrescent|inclu|coloc|bota$|botar$|poe$|ponha$|por$|add$|put$",
         "aceit|accept",
         "recus|declin|reject",
     ];
@@ -646,6 +716,7 @@ pub fn waiting(request: &str, past: &str, screen: &str) -> Option<String> {
         return None;
     }
     let of = family(&ACTS, &verb_of(&t)?)?;
+    let asked_of = words(&t);
     let mut one = None;
     let all = format!("{screen}\n{past}");
     for m in rx!(r#"(?m)^\s*(?:\d+ (?:menu|botão|link) (.+?)\s*$|(?:clicar|duplo)(?: \d+)? "([^"]+)")"#).all(&all) {
@@ -657,7 +728,12 @@ pub fn waiting(request: &str, past: &str, screen: &str) -> Option<String> {
         if was {
             return None;
         }
-        one.get_or_insert_with(|| n.to_owned());
+        // To put something somewhere ends only in the button that puts it there, and not in any other that adds.
+        let first = plain(n);
+        let place = || words(n).iter().any(|w| units(w) > 3 && w != first_letters(&first) && asked_of.contains(w));
+        if of[0] != "adicion" || place() {
+            one.get_or_insert_with(|| n.to_owned());
+        }
     }
     one
 }
