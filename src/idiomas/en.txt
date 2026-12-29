@@ -4823,3 +4823,5 @@ Procurar um jogo	Find a game
 Abrir na Steam	Open in Steam
 Desinstalar pela Steam	Uninstall through Steam
  ao longo de 	 in 
+Na sua biblioteca da 	In your library on 
+, nunca aberto.	, never opened.
