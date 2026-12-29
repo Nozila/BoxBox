@@ -1061,20 +1061,27 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
     let (t, b) = (plain(request), whole(label));
     let ask = words(&t);
     let first = rx!(r"^[a-z]{4,}").caps(&b).map_or("", |m| group(&m, 0));
-    // "Se não salvar, ..." only says when. Each look behind has one length, which is what this engine takes for sure.
-    for m in rx!(r"(?<!\b(?:se|if) )(?<!\b(?:se|if) (?:ele|ela|you) )(?<!\b(?:se|if) isso )(?<!\b(?:se|if) it )\b(?:nao|nunca|don'?t|do not) (?:(?:e pra|e para|precisa(?:va)?(?: mais)?|quero(?: que)?|deve|pode|deixa|need to|want to) )?([a-z]{4,})\b").all(&t) {
+    // "Se você não salvar, ..." only says when. In the C# this is a look behind without a fixed length.
+    let only_if = |at: usize| rx!(r"\b(?:se|caso|if)\b[^,.;]{0,40}\z").hit(&t[..at]);
+    for m in rx!(r"\b(?:nao|nunca|don'?t|do not) (?:(?:e pra|e para|precisa(?:va)?(?: mais)?|quero(?: que)?|deve|pode|deixa|need to|want to) )?([a-z]{4,})\b").all(&t) {
         let (verb, v) = (group(&m, 1), root(group(&m, 1)));
         let does = units(&v) > 2 && root(first) == v && (first == verb || rx!(r"(?:ar|er|ir)$").hit(first));
         // "Se não salvar, salva de novo" also asks for it.
-        if does && ask.iter().filter(|w| root(w) == v).count() < 2 {
+        if does && ask.iter().filter(|w| root(w) == v).count() < 2 && !only_if(m.get(0).map_or(0, |all| all.start())) {
             return Some(format!("o pedido diz para não fazer isso, e “{}” faz: procure o que evita ou pula", label.trim()));
         }
     }
     let without = rx!(r"\b(?:sem|without|nao|don'?t) ([a-z]{4,})\b").caps(&b)?;
-    if rx!(r"\b(?:sem|nao|nunca|without|don'?t|not|tir\w*|remov\w*|retir\w*|exclu\w*|apag\w*|delete|desativ\w*|deslig\w*|cancel\w*)\b").hit(&t) {
+    if rx!(r"\b(?:sem|nao|nunca|without|don'?t|not)\b").hit(&t) {
         return None;
     }
-    let v = root(group(&without, 1));
+    let what = group(&without, 1);
+    // "Tira a cebola" is "Sem cebola"; "tira o fundo e salva" is not "Sair sem salvar".
+    let takes = format!(r"\b(?:tir|remov|retir|exclu|apag|delet|desativ|deslig|cancel)\w* (?:(?:o|a|os|as|the|meu|minha) )?{}\b", escape(what));
+    if Rx::new(&takes).hit(&t) {
+        return None;
+    }
+    let v = root(what);
     let wanted = units(&v) > 2 && ask.iter().any(|w| units(w) > 3 && root(w) == v);
     wanted.then(|| format!("“{}” deixa de fazer o que foi pedido", label.trim()))
 }

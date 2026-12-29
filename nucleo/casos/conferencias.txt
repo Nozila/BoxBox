@@ -1064,6 +1064,18 @@ o pedido diz para não fazer isso, e “Delete” faz: procure o que evita ou pu
 nada	faz o contrário	não apaga a foto	Apagado
 “Continuar sem enviar” deixa de fazer o que foi pedido	faz o contrário	envia a carta para o Leo	Continuar sem enviar
 nada	faz o contrário	manda o convite para o Leo	Mandar sem título
+“Sair sem salvar” deixa de fazer o que foi pedido	faz o contrário	tira o fundo e salva	Sair sem salvar
+“Fechar sem enviar” deixa de fazer o que foi pedido	faz o contrário	apaga a linha torta e envia a carta	Fechar sem enviar
+nada	faz o contrário	tira minha foto do convite	Sem foto
+nada	faz o contrário	remove cebola do lanche	Sem cebola
+nada	faz o contrário	delete the music	Without music
+nada	faz o contrário	se você não salvar, aperta o botão	Salvar
+nada	faz o contrário	caso não apague sozinho, apaga	Apagar
+nada	faz o contrário	se a foto da Ana não abrir, aperta o botão	Abrir
+nada	faz o contrário	caso o Leo não envie, aperta o botão	Enviar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	se chover, não apaga a luz	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	se der. não apaga a luz	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	se a luz da varanda do sítio da Ana lá na serra estiver acesa não apaga	Apagar
 nada	faz o contrário	tira a cebola do lanche	Sem cebola
 nada	faz o contrário	remove o gelo do suco	Sem gelo
 nada	faz o contrário	desliga a música	Sem música
