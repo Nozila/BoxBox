@@ -1,5 +1,6 @@
 //! The same cases and the same words as the C#, read from the same files. What passes here and not there, or the other way
 //! round, is a difference between the two.
+use boxbox_guarda::guard::Area;
 use boxbox_guarda::{guard, patterns as p, Question, Sight, Spot, Step, Verdict};
 
 fn plain(s: &str) -> String {
@@ -22,15 +23,29 @@ fn lines(all: &str) -> impl Iterator<Item = &str> {
     all.lines().filter(|l| !l.is_empty() && !l.starts_with('#'))
 }
 
+/// "botão:Excluir 100 100 120 40"
+fn thing(said: &str) -> Spot {
+    let mut p = said.rsplitn(5, ' ');
+    let mut n = || p.next().and_then(|n| n.parse().ok()).expect("a number");
+    let (h, w, y, x) = (n(), n(), n(), n());
+    let (kind, name) = p.next().and_then(|s| s.split_once(':')).expect("kind:name");
+    Spot { kind: kind.to_owned(), name: name.to_owned(), place: Area { x, y, w, h }, ..Spot::default() }
+}
+
 #[test]
 fn answers_like_the_csharp() {
     let (mut seen, mut wrong) = (0, Vec::new());
     for line in lines(include_str!("../../casos/travas.txt")) {
         let f: Vec<String> = line.split('\t').map(plain).collect();
-        assert_eq!(f.len(), 10, "{line}");
+        assert!(f.len() == 10 || f.len() == 11, "{line}");
         let step = Step { verb: f[1].clone(), target: f[2].clone(), text: Some(f[3].clone()).filter(|t| !t.is_empty()), ..Step::default() };
-        let at = Spot { kind: f[4].clone(), name: f[5].clone(), ..Spot::default() };
-        let window = Sight { app: f[6].clone(), title: f[7].clone(), address: f[8].clone(), ..Sight::default() };
+        let mut at = Spot { kind: f[4].clone(), name: f[5].clone(), ..Spot::default() };
+        let mut window = Sight { app: f[6].clone(), title: f[7].clone(), address: f[8].clone(), ..Sight::default() };
+        if let Some(others) = f.get(10) {
+            at.place = Area { x: 130, y: 110, w: 60, h: 20 };
+            window.spots.push(at.clone());
+            window.spots.extend(others.split(';').map(thing));
+        }
         let q = Question {
             step: &step,
             at: Some(&at).filter(|a| !a.kind.is_empty()),
