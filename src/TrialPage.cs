@@ -30,6 +30,12 @@ namespace BoxBox
             }
             if (!trialTimer.IsEnabled) { trialBeat = Environment.TickCount; ReadTrials(); trialTimer.Start(); } TrialFill();
         }
+        bool filming;
+        /// Looks, away from the screen, whether the page has a reason to be in the menu, and puts it there or takes it out at once. It never leaves while the person is on it.
+        void Film_()
+        {
+            if (example || filming) return; filming = true; string folder = Folder; Behind_(delegate { bool any = Rerun.Any(folder); Window.Dispatcher.BeginInvoke(new Action(delegate { filming = false; if (page == "trial") any = true; if (any == Area.Film) return; Area.Film = any; if (any) ReadTrials(); Again_(); })); }, delegate(string say) { filming = false; });
+        }
         void ReadTrials()
         {
             if (example || readingTrials) return; readingTrials = true; List<Rerun> had = trials == null ? null : new List<Rerun>(trials); Rerun open = trial; /* it keeps growing here, and is never read by two at once */ string folder = Folder; Behind_(delegate
