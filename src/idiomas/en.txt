@@ -7251,3 +7251,16 @@ instalados	installed
 A página oficial do modelo, para comparar a BIOS e os drivers.	The official page of the model, to compare the BIOS and the drivers.
 Todas as quedas	All failures
 O que está em ordem	What is fine
+A seguir	Up next
+Conte e eu guardo	Tell me and I keep it
+Lendo a sua agenda	Reading your calendar
+Nada marcado nos próximos 7 dias	Nothing scheduled in the next 7 days
+Escreva ao lado, do seu jeito: dentista segunda às 15h.	Write beside it, your way: dentist Monday at 3 pm.
+Às 	At 
+Gastei 40 no mercado	I spent 40 at the market
+Põe café na lista	Put coffee on the list
+Dentista segunda às 15h	Dentist Monday at 3 pm
+Me lembra de pausar em 40 minutos	Remind me to take a break in 40 minutes
+Nada pendente.	Nothing pending.
+Vai até 	Until 
+Do que está guardado aqui, nada nos próximos 7 dias.	From what is kept here, nothing in the next 7 days.

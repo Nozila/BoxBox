@@ -13,7 +13,13 @@ namespace BoxBox
             Dictionary<string, string> calls = new Dictionary<string, string>(Ui.Calls); Folds.Teach(calls); string once = calls["machine"]; Folds.Teach(calls); Check("dobrados: a busca do menu aprende as palavras uma vez só", once == calls["machine"] && once.Contains("speed shift") && once.StartsWith(Ui.Calls["machine"].Substring(0, 20)));
             int[] at = Folds.Level(new double[] { 300, 320, 240, 90, 130 }); double l = 0, r = 0; double[] high = { 300, 320, 240, 90, 130 }; for (int i = 0; i < 5; i++) if (at[i] == 0) l += high[i]; else r += high[i]; Check("colunas: terminam juntas", at[0] == 0 && Math.Abs(l - r) <= 40);
             at = Folds.Level(new double[] { 200, 200, 200, 200 }); Check("colunas: entre iguais vale a ordem de leitura", at[0] == 0 && at[1] == 1 && at[2] == 0 && at[3] == 1); Check("colunas: um cartão ou nenhum não quebra", Folds.Level(new double[0]).Length == 0 && Folds.Level(new double[] { 50 })[0] == 0);
-            at = Folds.Level(new double[] { 500, 100, 100, 100 }); Check("colunas: um cartão alto fica sozinho", at[0] == 0 && at[1] == 1 && at[2] == 1 && at[3] == 1);
+            at = Folds.Level(new double[] { 500, 100, 100, 100 }); DayNext_(); Check("colunas: um cartão alto fica sozinho", at[0] == 0 && at[1] == 1 && at[2] == 1 && at[3] == 1);
+        }
+        static void DayNext_()
+        {
+            DateTime now = new DateTime(2026, 12, 25, 14, 0, 0); List<Event> ev = new List<Event> { new Event { Title = "Dentista", At = "2026-12-25 15:00:00", Minutes = 60 }, new Event { Title = "Aula", At = "2026-12-25 13:30:00", Minutes = 60 }, new Event { Title = "Café com a Marina", At = "2026-12-25 09:00:00", Minutes = 30 }, new Event { Title = "Feriado", At = "2026-12-25 00:00:00", Minutes = 1440 }, new Event { Title = "Longe", At = "2027-02-01 10:00:00", Minutes = 30 } };
+            List<Alarm> al = new List<Alarm> { new Alarm { Kind = "reminder", Text = "Lembrar do dentista", At = "2026-12-25 14:30:00" }, new Alarm { Kind = "alarm", Text = "", At = "2026-12-26 07:00:00" } }; List<Pact> pacts = new List<Pact> { new Pact { What = "Mandar o contrato para o Rafa", Due = "2026-12-26 00:00:00" }, new Pact { What = "Sem data" } };
+            List<Event> l = Ui.Ahead_(now, 7, ev, al, pacts); string said = string.Join("; ", l.ConvertAll<string>(delegate(Event e) { return e.Title; }).ToArray()); Check("dia: o que vem a seguir, em ordem, sem o que passou e sem repetir: " + said, said == "Aula; Dentista; Feriado; " + Lang.T("Alarme") + "; Mandar o contrato para o Rafa"); Check("dia: sem nada marcado, a lista fica vazia", Ui.Ahead_(now, 7, new List<Event>(), new List<Alarm>(), new List<Pact>()).Count == 0);
         }
     }
 }

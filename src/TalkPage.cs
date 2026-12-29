@@ -56,7 +56,7 @@ namespace BoxBox
 
         void TalkPage_()
         {
-            Learned_(); string key = open_ + mindNote + page + taskNote + movedAt.Ticks + routinesFor + dayReply + config.Agent.Key + HasKey + diary.Json() + (events == null ? 0 : events.Count) + pending + talkTrouble + showGone + worn + dark + Moment_.Day + "." + (diary.Alarms.Count == 0 ? 0 : Moment_.Minute) + (diary.Alarms.Exists(delegate(Alarm x) { return x.Kind == "timer"; }) ? Moment_.Second : 0); if (key == shownTalk) return; shownTalk = key; if (page == "talk") { Conversation(); PastList(); } Kept_(); TextBlock trouble = Get<TextBlock>("TalkTrouble"); trouble.Text = talkTrouble ?? ""; trouble.Visibility = If(talkTrouble != null);
+            Learned_(); string key = open_ + mindNote + page + taskNote + movedAt.Ticks + routinesFor + dayReply + config.Agent.Key + HasKey + diary.Json() + (events == null ? 0 : events.Count) + pending + talkTrouble + showGone + worn + dark + Moment_.Day + "." + (diary.Alarms.Count == 0 && page != "day" ? 0 : Moment_.Minute) + (diary.Alarms.Exists(delegate(Alarm x) { return x.Kind == "timer"; }) ? Moment_.Second : 0); if (key == shownTalk) return; shownTalk = key; if (page == "talk") { Conversation(); PastList(); } Kept_(); TextBlock trouble = Get<TextBlock>("TalkTrouble"); trouble.Text = talkTrouble ?? ""; trouble.Visibility = If(talkTrouble != null);
         }
         void Conversation()
         {
