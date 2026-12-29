@@ -4414,3 +4414,29 @@ A placa caiu com versões diferentes: 	The graphics card failed with different v
 . O que ainda pode ser: o driver da placa integrada, em notebooks, a BIOS, a energia ou a própria placa. Se já atualizou os dois primeiros, é hora da assistência.	. What it can still be: the driver of the integrated graphics, on laptops, the BIOS, the power or the card itself. If the first two are already up to date, it is time for a repair service.
  Não é uma versão do driver da NVIDIA: a placa já caiu com 	 It is not one version of the NVIDIA driver: the card has already failed with 
  e com 	 and with 
+Jogos que fecham sozinhos: 	Games that close by themselves: 
+Disco que some: 	Drive that disappears: 
+Quedas do sistema: 	System crashes: 
+Quedas da placa: 	Graphics card crashes: 
+pioraram depois de 	got worse after 
+melhoraram depois de 	got better after 
+Antes: 	Before: 
+ h de jogo. Depois: 	 h of play. After: 
+ h.	 h.
+ No mesmo dia também mudou: 	 On the same day this also changed: 
+. Não dá para separar um do outro.	. There is no way to tell one from the other.
+Driver de vídeo da 	Graphics driver from 
+atualização de 	update of 
+Os 10 minutos depois de acordar da suspensão	The 10 minutes after waking from sleep
+O processador no limite de calor	The processor at its heat limit
+A placa acima do limite de calor	The graphics card above its heat limit
+A memória do computador quase cheia	The computer memory almost full
+A memória da placa quase cheia	The graphics card memory almost full
+O freio de calor do processador ligado	The processor heat brake on
+Jogar 	Playing 
+O modo de energia 	Power mode 
+ do tempo de jogo. 	 of play time. 
+A placa de vídeo sumiu do computador de repente, como se tivesse sido tirada, e o Windows parou.	The graphics card suddenly disappeared from the computer, as if it had been removed, and Windows stopped.
+ Um driver estava sendo instalado nessa hora: 	 A driver was being installed at that moment: 
+A placa de vídeo some do computador	The graphics card disappears from the computer
+ o Windows anotou que a placa deixou de existir de repente. Pode ser o driver, a BIOS, a energia ou a própria placa. Teste uma coisa por vez: um driver mais antigo em instalação limpa, e desligar por completo, fora da tomada. Se continuar, é caso de assistência.	 Windows recorded that the card suddenly stopped existing. It can be the driver, the BIOS, the power or the card itself. Try one thing at a time: an older driver with a clean installation, and a full shutdown with the charger unplugged. If it goes on, it is a case for a repair service.

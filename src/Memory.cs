@@ -78,6 +78,8 @@ namespace BoxBox
         public int GpuTemp { get; set; }         // just before it, 0 when nobody was looking
         /// Only for a disk. hung: it froze before leaving; blink: it was back in seconds; pulled: somebody took it out; ask: it left with a game open, only the person knows; lost: Windows kept no trace of how; mine, fault: what the person answered.
         public string How { get; set; }
+        public string Sub { get; set; } // only for a blue screen: its first detail, which says which of the many faults of that code it was
+        internal bool Gone { get { return Kind == "blue" && Code == "0x113" && Sub == "0x19"; } } // Windows was told that the graphics chip is no longer in the computer
         internal bool Out { get { return Kind == "disk" && (How == "pulled" || How == "mine"); } }
         public string Id { get { return Kind + "|" + Time; } }
         public DateTime When { get { return Store.Time(Time); } }
@@ -93,6 +95,26 @@ namespace BoxBox
         static readonly Dictionary<string, string> App = new Dictionary<string, string> { { "c0000005", Lang.T("O jogo acessou memória inválida.") }, { "c0000006", Lang.T("O jogo não conseguiu ler um arquivo: o disco parou de responder.") }, { "c0000409", Lang.T("O próprio jogo detectou um erro grave e fechou.") }, { "c0000374", Lang.T("A memória do jogo foi corrompida.") }, { "c000001d", Lang.T("O jogo executou uma instrução inválida.") }, { "e06d7363", Lang.T("O jogo fechou por um erro interno.") }, { "80000003", Lang.T("O jogo parou em um ponto de verificação interno.") }, { "c00000fd", Lang.T("O jogo esgotou uma área de memória interna.") }, { "e0434352", Lang.T("O programa fechou por um erro interno.") }, { "887a0005", Lang.T("O jogo perdeu contato com a placa de vídeo.") }, { "887a0006", Lang.T("A placa de vídeo parou de responder ao jogo.") }, { "887a0007", Lang.T("O Windows reiniciou a placa de vídeo com o jogo aberto.") }, { "887a0020", Lang.T("O driver de vídeo teve um erro interno.") } };
 
         static string Hex(string number) { ulong v; if (number.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) { int e = number.IndexOf(' '); if (!ulong.TryParse(e < 0 ? number.Substring(2) : number.Substring(2, e - 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out v)) return ""; } else if (!ulong.TryParse(number, out v)) return ""; return v == 0 ? "" : "0x" + v.ToString("X"); }
+        /// "0x00000113 (0x19, 0x2, 0x10de, 0x28a1)" has 0x19 as its detail.
+        internal static string Detail(string s) { Match m = Regex.Match(s ?? "", @"\(\s*0x0*([0-9a-fA-F]+)"); return m.Success ? "0x" + m.Groups[1].Value.ToUpperInvariant() : ""; }
+        static Failure Blue_(DateTime t, string code, string detail) { string why; if (!Blue.TryGetValue(code, out why)) why = Lang.T("O Windows parou para não estragar dados."); Failure f = Make(t, "blue", Lang.T("Tela azul"), why, code); f.Sub = detail; if (f.Gone) f.Text = Lang.T("A placa de vídeo sumiu do computador de repente, como se tivesse sido tirada, e o Windows parou."); return f; }
+        /// The driver that Windows was in the middle of installing, from its own record of installations. A part that began and has no end was cut by the fall.
+        internal static string Installing(IEnumerable<string> log, DateTime at)
+        {
+            string what = null, open = null; foreach (string s in log)
+            {
+                if (s.StartsWith(">>>  [")) { what = s; continue; } DateTime t; if (s.StartsWith("<<<  Section end")) { open = null; continue; }
+                if (what == null || !s.StartsWith(">>>  Section start ") || !DateTime.TryParseExact(s.Substring(19).Trim(), "yyyy/MM/dd HH:mm:ss.fff", CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) continue; if (t > at) break; Match m = Regex.Match(what, @"([^\\\s]+\.inf)\]", RegexOptions.IgnoreCase); open = m.Success && (at - t).TotalMinutes < 15 ? m.Groups[1].Value : null; what = null;
+            }
+            return open;
+        }
+        /// Said once, beside the fall.
+        static void During(Failure f) { if (f.Kind != "blue" && f.Kind != "black") return; string s = Installing(Setup(), f.When); if (s != null && !(f.Text ?? "").Contains(s)) f.Text += Lang.T(" Um driver estava sendo instalado nessa hora: ") + s + "."; }
+        static List<string> setup; static DateTime setupAt;
+        static List<string> Setup()
+        {
+            if (setup != null && (DateTime.Now - setupAt).TotalMinutes < 2) return setup; List<string> l = new List<string>(); string p = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "INF", "setupapi.dev.log"); try { if (File.Exists(p)) using (FileStream s = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { if (s.Length > 6000000) s.Seek(-6000000, SeekOrigin.End); using (StreamReader r = new StreamReader(s)) for (string x; (x = r.ReadLine()) != null; ) if (x.StartsWith(">>>") || x.StartsWith("<<<")) l.Add(x); } } catch (IOException) { } catch (UnauthorizedAccessException) { } setup = l; setupAt = DateTime.Now; return l;
+        }
         static Failure Make(DateTime t, string kind, string title, string text, string code) { Failure f = new Failure(); f.Time = Store.Stamp(t); f.Kind = kind; f.Title = title; f.Text = text; f.Code = code; return f; }
 
         /// name turns the file of a program into a game, or null when it is not one.
@@ -102,11 +124,11 @@ namespace BoxBox
             Failure driver = null, disk = null, app = null; DateTime driverLast = DateTime.MinValue, diskLast = DateTime.MinValue, appLast = DateTime.MinValue;
             foreach (Raw r in all)
             {
-                if (r.From == "Microsoft-Windows-WER-SystemErrorReporting") { string c = Hex(r.At(0)), why; if (!Blue.TryGetValue(c, out why)) why = Lang.T("O Windows parou para não estragar dados."); found.Add(Make(r.Time, "blue", Lang.T("Tela azul"), why, c)); }
+                if (r.From == "Microsoft-Windows-WER-SystemErrorReporting") found.Add(Blue_(r.Time, Hex(r.At(0)), Detail(r.At(0))));
                 else if (r.From == "Microsoft-Windows-Kernel-Power")
                 {
                     if (blue.Exists(delegate(Raw b) { return Math.Abs((b.Time - r.Time).TotalMinutes) < 10; })) continue; string c = Hex(r.At(0));
-                    if (c != "") { string why; if (!Blue.TryGetValue(c, out why)) why = Lang.T("O Windows parou para não estragar dados."); found.Add(Make(r.Time, "blue", Lang.T("Tela azul"), why, c)); }
+                    if (c != "") found.Add(Blue_(r.Time, c, Hex(r.At(1))));
                     else found.Add(Make(r.Time, "black", Lang.T("Desligou ou travou sem aviso"), Lang.T("O Windows não teve tempo de registrar o motivo. Pode ser tela preta, falta de energia ou o botão de ligar segurado."), ""));
                 }
                 else if (r.From == "nvlddmkm" || r.From == "Display")
@@ -183,14 +205,14 @@ namespace BoxBox
         }
         static List<Failure> Renew(string file, string history, Func<string, Found> name, List<string> logs)
         {
-            List<Failure> old = All(file), fresh = new List<Failure>(); DateTime since = DateTime.Now.AddDays(-60); bool wide = old.Exists(delegate(Failure f) { return f.Kind == "disk" && f.How == null; }), better = wide; if (!wide) foreach (Failure f in old) if (f.When.AddDays(-1) > since) since = f.When.AddDays(-1);
+            List<Failure> old = All(file), fresh = new List<Failure>(); DateTime since = DateTime.Now.AddDays(-60); bool wide = old.Exists(delegate(Failure f) { return f.Kind == "disk" && f.How == null || f.Kind == "blue" && f.Sub == null; }), better = wide; if (!wide) foreach (Failure f in old) if (f.When.AddDays(-1) > since) since = f.When.AddDays(-1);
             foreach (Failure f in Group(Read(since), name))
             {
                 Failure was = old.Find(delegate(Failure o) { return o.Kind == f.Kind && Math.Abs((o.When - f.When).TotalSeconds) < 5; }); if (f.How == "ask" && old.FindAll(delegate(Failure o) { return o.How == "mine" && o.Code == f.Code; }).Count >= 2 && !old.Exists(delegate(Failure o) { return o.How == "fault" && o.Code == f.Code; })) f.How = "pulled"; // told twice, it is not asked again
-                if (was != null) { if (f.Kind == "disk" && was.How != "mine" && was.How != "fault" && was.How != f.How && (was.How == null || f.How != "lost")) { was.How = f.How; was.Title = f.Title; was.Text = f.Text; better = true; } continue; }
-                 Context(f, history); if (f.Before == null && logs != null && f.Kind != "disk") Older(f, logs); old.Add(f); if (!f.Out) fresh.Add(f); else better = true;
+                if (was != null) { if (f.Kind == "blue" && was.Sub == null) { was.Sub = f.Sub; was.Text = f.Text; During(was); better = true; } if (f.Kind == "disk" && was.How != "mine" && was.How != "fault" && was.How != f.How && (was.How == null || f.How != "lost")) { was.How = f.How; was.Title = f.Title; was.Text = f.Text; better = true; } continue; }
+                During(f); Context(f, history); if (f.Before == null && logs != null && f.Kind != "disk") Older(f, logs); old.Add(f); if (!f.Out) fresh.Add(f); else better = true;
             }
-            foreach (Failure f in old) if (f.Kind == "disk" && f.How == null) f.How = "lost";
+            foreach (Failure f in old) if (f.Kind == "disk" && f.How == null) f.How = "lost"; else if (f.Kind == "blue" && f.Sub == null) f.Sub = "";
             if (fresh.Count > 0 || better || !File.Exists(file)) { old.Sort(delegate(Failure a, Failure b) { return b.When.CompareTo(a.When); }); if (old.Count > 400) old.RemoveRange(400, old.Count - 400); JavaScriptSerializer j = new JavaScriptSerializer(); Store.Write(file, j.Serialize(old)); } return fresh;
         }
         static void Older(Failure f, List<string> logs)
