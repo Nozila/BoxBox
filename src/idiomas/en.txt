@@ -524,7 +524,6 @@
 . Diga "cozinhar 	. Say "cook 
 . Diga "ingredientes" para ouvir a lista ou "próximo" para seguir.\n	. Say "ingredients" to hear the list or "next" to continue.\n
 . Em um minuto: cerca de 	. In a minute: about 
-. Embaixo ficam as páginas de cada uma. Em Ajustes, Setores, você liga ou desliga uma parte inteira.	. Below are the pages of each one. In Settings, Sectors, you turn a whole part on or off.
 . Escolha outro atalho em Ajustes, Agente.	. Choose another shortcut in Settings, Agent.
 . Escolha outro atalho em Jogos, Overlay.	. Choose another shortcut in Games, Overlay.
 . Escrevo dicas na tela quando o cliente falar de preço, prazo ou dúvida.	. I'll write tips on the screen when the customer brings up price, timing or doubts.
@@ -1010,7 +1009,6 @@ Brilho geral	Overall brightness
 Buffer triplo	Triple buffering
 Buscando na web…	Searching the web…
 CPU em vez de Temperatura do processador.	CPU instead of Processor temperature.
-Cada parte na sua aba	Each part in its own tab
 Cada placa-mãe usa comandos próprios, e um comando errado pode desligar uma ventoinha. O Box Box só envia os que já foram testados no seu modelo	Every motherboard uses its own commands, and a wrong one can turn off a fan. Box Box only sends the ones already tested on your model
 Cada tecla empurra o teclado para a próxima cor.	Each key pushes the keyboard to the next color.
 Cada um com a data e se deu certo.	Each one with the date and whether it worked.
@@ -6455,3 +6453,64 @@ Segurar e arrastar passa por “	Holding and dragging goes over “
 ”. Faço?	”. Shall I?
 Isso aperta um botão que eu ainda não vi qual é. Faço?	This presses a button I have not seen yet. Shall I?
 a tela mudou enquanto a pergunta esperava, então não fiz nada nela. Olhe de novo	the screen changed while the question was waiting, so I did nothing on it. Look again
+Peça qualquer coisa por texto ou voz.	Ask for anything by text or voice.
+O que ele faz sozinho, com hora marcada.	What it does by itself, on a schedule.
+O que ele sabe de você. Corrija ou apague.	What it knows about you. Correct it or delete it.
+FPS agora e o que está segurando o jogo.	FPS now and what is holding the game back.
+Os jogos de todas as lojas, com horas e salvos.	The games from every store, with hours and saves.
+O que está baixando e o que falta atualizar.	What is downloading and what needs an update.
+Quem está online e jogando o quê.	Who is online and what they are playing.
+Jogos de graça para resgatar hoje.	Free games to claim today.
+O que precisa de conserto, do mais sério ao menor.	What needs fixing, from the most serious down.
+Meça antes e depois e compare.	Measure before and after, and compare.
+Seus vídeos e fotos de jogo.	Your game videos and pictures.
+O painel que fica por cima do jogo.	The panel that stays over the game.
+Energia, ventoinhas, temperatura e placa.	Power, fans, temperature and graphics card.
+Tela, som, perfis e teclas de atalho.	Screen, sound, profiles and shortcut keys.
+Teclado, mouse e microfone.	Keyboard, mouse and microphone.
+O que melhorar no seu PC, com ganho e risco.	What to improve in your PC, with gain and risk.
+As quedas, o calor e o que causou.	The crashes, the heat and what caused them.
+Agenda, compras, gastos e notas.	Calendar, shopping, spending and notes.
+Quem está no seu Wi-Fi e as portas abertas.	Who is on your Wi-Fi and the open ports.
+Ver as câmeras e receber aviso.	Watch the cameras and get alerts.
+Como o Box Box abre, aparece e o idioma.	How Box Box opens and looks, and the language.
+O que ele pode fazer sozinho e onde nunca toca.	What it may do by itself and what it never touches.
+Quem pensa, a voz e o microfone.	Who thinks, the voice and the microphone.
+Celular, casa e outros programas.	Phone, home and other programs.
+Ligue só as partes que você usa.	Turn on only the parts you use.
+selecionada	selected
+Fixar outra	Pin another
+Toque na estrela do que você mais usa.	Tap the star on what you use most.
+Nada com esse nome. Tente outra palavra, ou peça ao agente do seu jeito.	Nothing by that name. Try another word, or ask the agent in your own way.
+Nada fixado ainda. Abra uma parte e toque na estrela do que você mais usa.	Nothing pinned yet. Open a part and tap the star on what you use most.
+Tirar de Meus	Remove from Mine
+Fixar em Meus	Pin to Mine
+Nenhum jogo aberto. O último foi 	No game open. The last one was 
+Sem leitura de temperatura agora.	No temperature reading right now.
+Em dia	Up to date
+Nenhum jogo instalado.	No game installed.
+para atualizar	to update
+Tudo certo	All good
+aviso para ver	alert to see
+avisos para ver	alerts to see
+online	online
+para resgatar	to claim
+Só o FPS	FPS only
+Nenhuma queda	No crashes
+queda em 7 dias	crash in 7 days
+quedas em 7 dias	crashes in 7 days
+tarefa marcada	scheduled task
+tarefas marcadas	scheduled tasks
+coisa que ele sabe	thing it knows
+coisas que ele sabe	things it knows
+aparelho conhecido	known device
+aparelhos conhecidos	known devices
+Tema escuro	Dark theme
+Tema claro	Light theme
+Nada marcado	Nothing scheduled
+Nada marcado para os próximos dias.	Nothing scheduled for the next few days.
+Cada parte em uma palavra	Each part in one word
+. Toque em uma palavra para ver as páginas dela e o que está acontecendo agora. Em Ajustes, Setores, você liga ou desliga uma parte inteira.	. Tap a word to see its pages and what is going on now. In Settings, Parts, you turn a whole part on or off.
+Meus	Mine
+Procurar uma página ou um ajuste	Search for a page or a setting
+Procurar uma página ou um ajuste (Ctrl + K)	Search for a page or a setting (Ctrl + K)

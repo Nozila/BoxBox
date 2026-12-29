@@ -128,7 +128,7 @@ namespace BoxBox
         public static readonly DependencyProperty DenseProperty = DependencyProperty.Register("Dense", typeof(double), typeof(Glass), new FrameworkPropertyMetadata(1.0));
         public double Radius { get { return (double)GetValue(RadiusProperty); } set { SetValue(RadiusProperty, value); } } public Thickness Padding { get { return (Thickness)GetValue(PaddingProperty); } set { SetValue(PaddingProperty, value); } } public double Dense { get { return (double)GetValue(DenseProperty); } set { SetValue(DenseProperty, value); } }
         /// When set, the glass shows this element, live, instead of only the picture behind everything.
-        public FrameworkElement Beneath; const double Around = 48; Grid under; System.Windows.Shapes.Rectangle scenery, live; VisualBrush pages, blurred;
+        public FrameworkElement Beneath; /* Near: open over a page, which it shows however far that is scrolled */ public bool Near; const double Around = 48; Grid under; System.Windows.Shapes.Rectangle scenery, live; VisualBrush pages, blurred;
         Brush Look(Rect now)
         {
             Rect r = new Rect(now.X - Margin0, now.Y - Margin0, now.Width + 2 * Margin0, now.Height + 2 * Margin0), wide = new Rect(r.X - Around, r.Y - Around, r.Width + 2 * Around, r.Height + 2 * Around);
@@ -159,7 +159,7 @@ namespace BoxBox
         internal void Follow(bool force)
         {
             if (!IsVisible && !force || ActualWidth < 1 || Scene.Frosted == null) return; FrameworkElement root = Root; if (root == null) return; Point at; try { at = TransformToAncestor(root).Transform(new Point()); } catch (InvalidOperationException) { return; }
-            Rect now = new Rect(at, new Size(ActualWidth, ActualHeight)); bool still = Beneath != null && Still(Beneath as Panel); if (!force && now == last && still == calm) return; last = now; if (Beneath != null && (still != calm || force)) Fade_(still); calm = still; bool seen = Beneath != null && !still; Rect w = Scene.Window; double x = w.Width / Scene.Pixels.Width, y = w.Height / Scene.Pixels.Height, r = Math.Min(Radius, Math.Min(now.Width, now.Height) / 2); bool night = Scene.Dark; double d = Dense;
+            Rect now = new Rect(at, new Size(ActualWidth, ActualHeight)); bool still = Beneath != null && !Near && Still(Beneath as Panel); if (!force && now == last && still == calm) return; last = now; if (Beneath != null && !Near && (still != calm || force)) Fade_(still); calm = still; bool seen = Beneath != null && !still; Rect w = Scene.Window; double x = w.Width / Scene.Pixels.Width, y = w.Height / Scene.Pixels.Height, r = Math.Min(Radius, Math.Min(now.Width, now.Height) / 2); bool night = Scene.Dark; double d = Dense;
             lens.SetValue(Lens.Back, seen ? Look(now) : (Brush)Scene.Frosted); lens.SetValue(Lens.Shape, new Point4D(now.Width, now.Height, r, Math.Min(r, 22))); lens.SetValue(Lens.Place, new Point4D(w.X + (now.X - Margin0) * x, w.Y + (now.Y - Margin0) * y, (now.Width + 2 * Margin0) * x, (now.Height + 2 * Margin0) * y)); if (seen) { lens.SetValue(Lens.Place, new Point4D(0, 0, 1, 1)); x = 1 / (now.Width + 2 * Margin0); y = 1 / (now.Height + 2 * Margin0); }
             lens.SetValue(Lens.Tint, night ? Beneath != null ? new Point4D(.13, .135, .155, .58) : new Point4D(.80, .82, .88, .09) : new Point4D(1, 1, 1, Beneath != null ? .66 : .62)); lens.SetValue(Lens.Bend, new Point4D(x, y, Beneath != null ? 26 : 58, night ? 1.25 : 1.2)); lens.SetValue(Lens.Light, night ? new Point4D(.30, .04, .30, Margin0) : new Point4D(.22, .03, .13, Margin0));
         }

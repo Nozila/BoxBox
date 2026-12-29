@@ -280,6 +280,7 @@ namespace BoxBox
         public int PowerMode { get; set; }      // -1 = whatever the firmware has saved
         public int FanMode { get; set; }        // 0 = automatic, 1 = maximum while a game is open, 2 = maximum, 3 = maximum only while it is hot
         public int Charge { get; set; }         // stop charging at this percentage, 0 = no limit, -1 = leave as it is
+        public List<string> Pins { get; set; } // the pages the person keeps at hand in the menu; null for who never chose
         public string Language { get; set; }    // "pt", "en" or "auto" for the one of Windows; null in files from before there was a choice, which are in Portuguese
         public bool Strip { get; set; }         // readout on the taskbar
         public int Overlay { get; set; } public int Corner { get; set; } // monitors over the game: 0 off, 1 frame rate, 2 smart, 3 everything; corner 0 to 3, left to right and top to bottom
@@ -341,6 +342,7 @@ namespace BoxBox
         public void Repair()
         {
             Updates = Math.Max(0, Math.Min(2, Updates)); if (Cpu == null) Cpu = new CpuSetup(); Cpu.Repair(); GpuCurve = VoltPlan.Clean(GpuCurve); GpuCurveOk = VoltPlan.Clean(GpuCurveOk); if (GpuCurveBad == null) GpuCurveBad = new List<string>(); GpuCurveBad.RemoveAll(string.IsNullOrEmpty); GpuFans = FanLine.Parse(GpuFans).Text; if (CardSet == null) CardSet = new Dictionary<string, int>(); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Tape == null) Tape = new TapeSetup(); Tape.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
+            if (Pins != null) { List<string> kept = new List<string>(); foreach (string s in Pins) if (!string.IsNullOrEmpty(s) && s.Length <= 20 && !kept.Contains(s) && kept.Count < 24) kept.Add(s); Pins = kept; }
             if (Games == null) Games = new List<string>(); if (Presets == null) Presets = new List<Preset>(); Presets.RemoveAll(delegate(Preset p) { return p == null || string.IsNullOrEmpty(p.Name) || p.Name.Length > 40; }); if (Presets.Count > Preset.Most) Presets.RemoveRange(Preset.Most, Presets.Count - Preset.Most); if (Combos == null) Combos = new List<Combo>(); Combos.RemoveAll(delegate(Combo x) { return x == null || string.IsNullOrEmpty(x.Text) || x.Text.Length > 200; }); if (Combos.Count > 12) Combos.RemoveRange(12, Combos.Count - 12); Warmth = Math.Max(0, Math.Min(2, Warmth)); GpuMemory = GpuLimits.Memory(GpuMemory); GpuWatts = GpuLimits.Watts(GpuWatts);
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);
