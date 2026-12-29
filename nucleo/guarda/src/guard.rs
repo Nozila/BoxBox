@@ -304,7 +304,7 @@ pub fn judge(q: &Question) -> Answer {
             ask("Segurar e arrastar nesta pasta pode mover arquivos. Faço?")
         }
         "arrastar" => drag(q),
-        "clicar" | "duplo" | "ponto" => click(q),
+        "clicar" | "duplo" | "ponto" | "somar" | "ate" => click(q),
         _ => go(),
     }
 }
@@ -449,7 +449,8 @@ fn click(q: &Question) -> Answer {
     let (name, own_name) = (plain(&format!("{label} {said}")), plain(label));
     // What the person reads in the question: the name on the screen or, without one, what the AI says it is.
     let or_said = |hide: bool| if hide || label.is_empty() { text.unwrap_or(&s.target) } else { label };
-    let acts = |a: &Spot| a.kind != "campo" && a.kind != "texto" && units(&a.name) < 90;
+    // A long name is the title of something, but a button is always a button.
+    let acts = |a: &Spot| a.kind != "campo" && a.kind != "texto" && (units(&a.name) < 90 || a.kind == "botão");
     let act = q.at.is_none_or(acts);
     let peeks = q.at.is_some() && !point && hit(&PEEKS, own_name.trim());
     if act && hit(&MONEY, &name) && !peeks {

@@ -52,3 +52,12 @@ Ask	tecla	enter tab				Discord.exe	Leo - Discord		faz isso
 Ask	tecla	ctrl+a delete				explorer.exe	Fotos		faz isso
 Go	tecla	delete				WINWORD.EXE	carta.docx		faz isso
 No	abrir	https://google.com\\@exemplo.com							faz isso
+# escolher vários também é clicar, e botão é botão mesmo com nome comprido
+No	ate	x		botão	Finalizar compra				faz isso
+No	somar	x		botão	Finalizar compra				faz isso
+Ask	ate	x		botão	Excluir				faz isso
+Ask	somar	x		botão	Excluir				faz isso
+Go	ate	x		item	Foto 5				faz isso
+Go	somar	x		item	Foto 5				faz isso
+No	clicar	x		botão	Pagar xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx				faz isso
+Go	clicar	x		link	Como pagar menos imposto e xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx				faz isso
