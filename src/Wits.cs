@@ -223,6 +223,14 @@ namespace BoxBox
             if (start == null) return null; HashSet<string> was = new HashSet<string>(); foreach (string l in start.Split('\n')) if (l.Trim() != "") was.Add(plain(l)); foreach (string l in cited) { if (!was.Contains(plain(l))) return null; if (Regex.IsMatch(l, @"\[(?:lig|ativ|marc|selec|deslig|desativ|desmarc)\w*\]\s*$") && Meant(Regex.Replace(l, @"^\d+ \S+ |\s*\[[^\]]*\]", ""), request)) return null; /* it may have been the way the person wants from the start */ }
             return "“" + Regex.Replace(cited[0], @"^\d+ \S+ ", "") + "” já estava na tela antes de começar: falta fazer o pedido";
         }
+        /// A small model sometimes leaves a piece of the format at the end of the answer.
+        internal static string Tidy(string says) { return Regex.Replace((says ?? "").Trim(), @"\\[\s\\""{}]*$", "").Trim(); }
+        /// It quoted one line of the screen and answered with a number that is in another: the two do not speak of the same thing. A quote that is not on the screen says nothing here.
+        internal static bool Astray(string request, string says, string line, string screen)
+        {
+            string l = Regex.Replace((line ?? "").Trim(), @"^\d+ (?:item|menu|botão|opção|link|aba|campo|texto|imagem|escrito) ", "").Trim(); if (l.Length < 3 || (screen ?? "").IndexOf(l, StringComparison.OrdinalIgnoreCase) < 0) return false;
+            foreach (Match m in Regex.Matches(says ?? "", @"\d+(?:[.,:]\d+)*")) { string whole = @"(?<![\d])" + Regex.Escape(m.Value) + @"(?!\d)"; if (!Regex.IsMatch(l, whole) && !Regex.IsMatch(request ?? "", whole)) return true; } return false;
+        }
         const string Filler = "^(?:visive(?:l|is)|botao|botoes|texto|opcao|presente|aparece|aparecem|mostra|agora|tela|janela|item|menu|esta|com|visible|button|atual|tambem|indicando|indica|que|qual|foi|ele|ela|uma|por|para|the|and|this|now|screen|window|shows?|text)$";
         /// A small model quotes the line that proves it and then explains it in its own words. What counts are the pieces that are really on the screen. null when none is.
         internal static string Real(string proof, string all)
