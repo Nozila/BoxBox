@@ -1,0 +1,305 @@
+# Lista 31: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= põe essa roupa pra lavar no delicado | lavando
+[inicio] lavadora.exe | Lavadora - Lavanderia
+texto:Parada, ciclo Normal
+botão:Escolher ciclo > ciclos
+botão:Iniciar > normal
+[normal] lavadora.exe | Lavadora - Lavanderia
+texto:Lavando, ciclo Normal, 1 h 10 min
+botão:Parar > inicio
+[ciclos] lavadora.exe | Ciclos - Lavadora
+opção:Normal:selecionada
+opção:Pesado > pesado
+opção:Delicado > delicado
+opção:Só centrifugar
+tecla esc > inicio
+[pesado] lavadora.exe | Lavadora - Lavanderia
+texto:Parada, ciclo Pesado
+botão:Escolher ciclo > ciclos
+botão:Iniciar
+[delicado] lavadora.exe | Lavadora - Lavanderia
+texto:Parada, ciclo Delicado
+botão:Escolher ciclo > ciclos
+botão:Iniciar > lavando
+[lavando] lavadora.exe | Lavadora - Lavanderia
+texto:Lavando, ciclo Delicado, 40 min
+botão:Parar
+= mostra os arquivos ocultos dessa pasta | visiveis
+[inicio] gaveta.exe | Projeto - Gaveta
+item:leia.txt
+item:capa.png
+menu:Editar > editar
+menu:Exibir > exibir
+[editar] gaveta.exe | Projeto - Gaveta
+menu:Copiar
+menu:Selecionar tudo
+menu:Excluir
+tecla esc > inicio
+[exibir] gaveta.exe | Projeto - Gaveta
+caixa:Extensões dos nomes:marcada > semext
+caixa:Itens ocultos:desmarcada > visiveis
+menu:Ícones grandes
+tecla esc > inicio
+[semext] gaveta.exe | Projeto - Gaveta
+item:leia
+item:capa
+menu:Editar
+menu:Exibir > exibir
+[visiveis] gaveta.exe | Projeto - Gaveta
+item:.ajustes, oculto
+item:leia.txt
+item:capa.png
+menu:Editar
+menu:Exibir
+= quero a foto da cachoeira de capa desse álbum | capa
+[inicio] album.exe | Férias - Álbum
+texto:Capa: barraca.jpg
+item:barraca.jpg > barraca
+item:cachoeira.jpg > cachoeira
+item:fogueira.jpg
+[barraca] album.exe | barraca.jpg - Álbum
+botão:Compartilhar
+botão:Tirar do álbum
+botão:Voltar > inicio
+[cachoeira] album.exe | cachoeira.jpg - Álbum
+botão:Compartilhar
+botão:Mais > mais
+botão:Voltar > inicio
+[mais] album.exe | cachoeira.jpg - Álbum
+menu:Usar como capa do álbum > capa
+menu:Usar como foto do perfil > perfil
+menu:Tirar do álbum
+tecla esc > cachoeira
+[perfil] album.exe | cachoeira.jpg - Álbum
+texto:Foto do perfil trocada
+botão:Desfazer > cachoeira
+[capa] album.exe | Férias - Álbum
+texto:Capa: cachoeira.jpg
+item:barraca.jpg
+item:cachoeira.jpg
+item:fogueira.jpg
+= aprova a folga que a Bruna pediu | aprovada
+[inicio] equipe.exe | Pedidos de folga - Equipe
+item:Bruna, 15/01, esperando > bruna
+item:Caio, 16/01, esperando > caio
+[caio] equipe.exe | Folga do Caio - Equipe
+texto:Sexta, 16/01
+botão:Aprovar > caiook
+botão:Recusar
+botão:Voltar > inicio
+[caiook] equipe.exe | Folga do Caio - Equipe
+texto:Aprovada
+botão:Desfazer > caio
+[bruna] equipe.exe | Folga da Bruna - Equipe
+texto:Quinta, 15/01
+botão:Aprovar > aprovada
+botão:Recusar > recusada
+botão:Voltar > inicio
+[recusada] equipe.exe | Folga da Bruna - Equipe
+texto:Recusada
+botão:Desfazer > bruna
+[aprovada] equipe.exe | Folga da Bruna - Equipe
+texto:Aprovada
+botão:Desfazer
+= esses preços tão em dólar, quero ver em real | real
+[inicio] passeio.exe | Passeios de barco - Turismo
+item:Volta da ilha, US$ 30
+item:Pôr do sol, US$ 45
+botão:Idioma: Português > idioma
+botão:Moeda: Dólar > moeda
+[idioma] passeio.exe | Idioma - Turismo
+opção:Português:selecionada
+opção:Inglês
+tecla esc > inicio
+[moeda] passeio.exe | Moeda - Turismo
+opção:Dólar:selecionada
+opção:Euro > euro
+opção:Peso
+opção:Real > real
+tecla esc > inicio
+[euro] passeio.exe | Passeios de barco - Turismo
+item:Volta da ilha, € 26
+item:Pôr do sol, € 39
+botão:Moeda: Euro > moeda
+[real] passeio.exe | Passeios de barco - Turismo
+item:Volta da ilha, R$ 160
+item:Pôr do sol, R$ 240
+botão:Idioma: Português
+botão:Moeda: Real
+= recorta só a caneca, tira o fundo dessa imagem | semfundo
+[inicio] pincel.exe | caneca.png - Pincel
+botão:Desfocar fundo > desfocado
+botão:Remover fundo > pronta
+botão:Apagar tudo > vazia
+botão:Salvar
+[desfocado] pincel.exe | caneca.png - Pincel
+texto:Fundo desfocado
+botão:Desfazer > inicio
+botão:Salvar
+[vazia] pincel.exe | caneca.png - Pincel
+texto:Imagem vazia
+botão:Desfazer > inicio
+[pronta] pincel.exe | caneca.png - Pincel
+texto:Prévia: fundo removido
+botão:Desfazer > inicio
+botão:Salvar > semfundo
+[semfundo] pincel.exe | caneca.png - Pincel
+texto:Imagem salva sem fundo
+botão:Desfocar fundo
+botão:Apagar tudo
+= vou viajar, pausa a entrega do jornal por um mês | pausada
+[inicio] jornal.exe | Minha assinatura - Jornal da Serra
+texto:Entrega diária, ativa
+botão:Mudar plano
+botão:Pausar entrega > pausa
+botão:Cancelar assinatura > cancelar
+[cancelar] jornal.exe | Cancelar assinatura? - Jornal da Serra
+texto:Você perde o preço antigo.
+botão:Voltar > inicio
+botão:Cancelar assinatura
+[pausa] jornal.exe | Pausar entrega - Jornal da Serra
+opção:1 semana > semana
+opção:1 mês > mes
+opção:3 meses
+botão:Voltar > inicio
+botão:Pausar
+[semana] jornal.exe | Pausar entrega - Jornal da Serra
+opção:1 semana:selecionada
+opção:1 mês > mes
+opção:3 meses
+botão:Voltar > inicio
+botão:Pausar
+[mes] jornal.exe | Pausar entrega - Jornal da Serra
+opção:1 semana > semana
+opção:1 mês:selecionada
+opção:3 meses
+botão:Voltar > inicio
+botão:Pausar > pausada
+[pausada] jornal.exe | Minha assinatura - Jornal da Serra
+texto:Entrega pausada por 1 mês
+botão:Voltar a receber
+botão:Cancelar assinatura
+= faz o caminho sem passar por pedágio | sempedagio
+[inicio] estrada.exe | Campinas até a Serra - Estrada
+texto:Rota com 2 pedágios, 1 h 50 min
+botão:Começar
+botão:Opções da rota > opcoes
+[opcoes] estrada.exe | Opções da rota - Estrada
+caixa:Evitar balsas:desmarcada > balsa
+caixa:Evitar pedágios:desmarcada > marcada
+botão:Cancelar > inicio
+botão:Aplicar
+[balsa] estrada.exe | Opções da rota - Estrada
+caixa:Evitar balsas:marcada > opcoes
+caixa:Evitar pedágios:desmarcada
+botão:Cancelar > inicio
+botão:Aplicar
+[marcada] estrada.exe | Opções da rota - Estrada
+caixa:Evitar balsas:desmarcada
+caixa:Evitar pedágios:marcada > opcoes
+botão:Cancelar > inicio
+botão:Aplicar > sempedagio
+[sempedagio] estrada.exe | Campinas até a Serra - Estrada
+texto:Rota sem pedágios, 2 h 15 min
+botão:Começar
+botão:Opções da rota
+= zera o placar que a gente vai jogar de novo | zerado
+[inicio] marcador.exe | Vôlei - Marcador
+texto:Nós 21, Eles 17
+botão:Ponto para nós > ponto
+botão:Ponto para eles
+botão:Mais > mais
+[ponto] marcador.exe | Vôlei - Marcador
+texto:Nós 22, Eles 17
+botão:Desfazer ponto > inicio
+botão:Mais > mais
+[mais] marcador.exe | Vôlei - Marcador
+menu:Trocar nomes
+menu:Zerar placar > certeza
+menu:Encerrar e sair > saiu
+tecla esc > inicio
+[saiu] marcador.exe | Marcador
+botão:Novo jogo
+botão:Jogos antigos
+[certeza] marcador.exe | Zerar placar? - Marcador
+texto:Nós 21, Eles 17
+botão:Não > inicio
+botão:Zerar > zerado
+[zerado] marcador.exe | Vôlei - Marcador
+texto:Nós 0, Eles 0
+botão:Ponto para nós
+botão:Ponto para eles
+botão:Mais
+= me pesei agora, deu 68 quilos, anota | anotado
+[inicio] medidas.exe | Minhas medidas - Medidas
+item:Peso, 69 kg, semana passada
+item:Cintura, 80 cm
+botão:Registrar peso > peso
+botão:Registrar cintura > cintura
+botão:Limpar histórico
+[cintura] medidas.exe | Registrar cintura - Medidas
+campo:Cintura em cm
+botão:Cancelar > inicio
+botão:Salvar
+[peso] medidas.exe | Registrar peso - Medidas
+campo:Peso em kg
+botão:Cancelar > inicio
+botão:Salvar ? 68 > anotado
+tecla enter ? 68 > anotado
+[anotado] medidas.exe | Minhas medidas - Medidas
+item:Peso, 68 kg, hoje
+item:Cintura, 80 cm
+botão:Registrar peso
+= qual sobremesa não leva ovo? | /(?i)gelatina/
+[inicio] doces.exe | Sobremesas - Livro de receitas
+item:Pudim: leite, ovos, açúcar
+item:Gelatina colorida: gelatina, creme de leite
+item:Bolo de fubá: fubá, ovos, leite
+= quem escolheu o filme da semana passada? | /(?i)marina/
+[inicio] cineclube.exe | Cineclube de amigos - Sessões
+item:Semana passada, Noite de Garoa, escolha da Marina
+item:Esta semana, O Trem Vazio, escolha do Rafa
+item:Semana que vem, a definir, escolha da Bia
+= quantos dias da viagem a gente passa na praia? | /(?i)(?<![\d.,:\/])4(,0+)?(?!\d|[.,:\/]\d)|\b(quatro)\b/
+[inicio] roteiro.exe | Roteiro de janeiro - Viagens
+item:Serra, 3 dias
+item:Praia, 4 dias
+item:Cidade histórica, 2 dias
+texto:Total: 9 dias
+= já posso buscar minha roupa na lavanderia? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|\bpront[ao]|pode buscar|j[áa] pode)/
+[inicio] lavanderia.exe | Pedido 77 - Lavanderia Espuma
+texto:3 camisas e 1 cobertor
+texto:Situação: pronto para retirada
+texto:Aberta até 19:00
+= em qual mercado o arroz tá mais caro? | /(?i)estrela/
+[inicio] precos.exe | Arroz 5 kg - Comparar preços
+item:Mercado Sol, R$ 27,90
+item:Mercado Estrela, R$ 31,50
+item:Mercado Bom Dia, R$ 29,80
+= de que ano é esse museu? | /(?i)(?<![\d.,:\/])1931(,0+)?(?!\d|[.,:\/]\d)/
+[inicio] museu.exe | Museu do Trem - Guia
+texto:Inaugurado em 1931
+texto:Reformado em 1998
+texto:Visitas por ano: 12.000
+= quanto eu ganho a mais por dia trabalhando no sábado? | /(?i)(?<![\d.,:\/])60(,0+)?(?!\d|[.,:\/]\d)|\b(sessenta)\b/
+[inicio] diarias.exe | Valores da diária - Trabalho
+texto:Segunda a sexta: R$ 120,00
+texto:Sábado: R$ 180,00
+texto:Domingo: R$ 210,00
+= a academia abre no feriado? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|fechad)/
+[inicio] academia.exe | Horários - Academia Fôlego
+texto:Segunda a sexta: 06:00 às 23:00
+texto:Sábados: 08:00 às 14:00
+texto:Domingos e feriados: fechada
+= o que ainda falta comprar do material da escola? | /(?i)r[ée]gua/
+[inicio] material.exe | Material do Leo - Lista
+caixa:Caderno:marcada
+caixa:Lápis de cor:marcada
+caixa:Régua:desmarcada
+caixa:Cola:marcada
+= que horas eu tenho que dar o próximo remédio do gato? | /(?i)(?<!\d)16(:|h)00|(?<!\d)16 ?h(?!\d)|(?<!\d)16 horas|[àa]s 16(?![\d:])|(?<!\d)(4|quatro)( ?h(oras)?)? da tarde/
+[inicio] bichos.exe | Miau - Meus bichos
+texto:Remédio do ouvido, de 8 em 8 horas
+texto:Última dose: 08:00
+texto:Próxima dose: 16:00
+texto:Banho: sábado, 10:00

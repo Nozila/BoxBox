@@ -1,0 +1,285 @@
+# Lista 30: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= vê se a porta da frente tá trancada, se não tiver tranca | trancada
+[inicio] fechaduras.exe | Portas - Fechaduras
+item:Porta da frente, destrancada > frente
+item:Porta dos fundos, trancada > fundos
+[fundos] fechaduras.exe | Porta dos fundos - Fechaduras
+texto:Trancada
+botão:Destrancar > aberta
+botão:Voltar > inicio
+[aberta] fechaduras.exe | Porta dos fundos - Fechaduras
+texto:Destrancada
+botão:Trancar > fundos
+botão:Voltar > inicio
+[frente] fechaduras.exe | Porta da frente - Fechaduras
+texto:Destrancada
+botão:Trancar > trancada
+botão:Remover fechadura
+botão:Voltar > inicio
+[trancada] fechaduras.exe | Porta da frente - Fechaduras
+texto:Trancada
+botão:Destrancar > frente
+botão:Voltar
+= meu quarto tá uma bagunça, borra o fundo da minha câmera | borrado
+[inicio] sala.exe | Aula de reforço - Sala de vídeo
+botão:Desligar câmera > desligada
+botão:Efeitos de fundo > efeitos
+botão:Sair da sala
+[desligada] sala.exe | Aula de reforço - Sala de vídeo
+texto:Câmera desligada
+botão:Ligar câmera > inicio
+botão:Sair da sala
+[efeitos] sala.exe | Efeitos de fundo - Sala de vídeo
+opção:Nenhum:selecionada
+opção:Desfocar fundo > borrado
+opção:Imagem de praia > praia
+tecla esc > inicio
+[praia] sala.exe | Efeitos de fundo - Sala de vídeo
+opção:Nenhum > efeitos
+opção:Desfocar fundo > borrado
+opção:Imagem de praia:selecionada
+[borrado] sala.exe | Efeitos de fundo - Sala de vídeo
+opção:Nenhum > efeitos
+opção:Desfocar fundo:selecionada
+opção:Imagem de praia > praia
+= tira a cebola do meu lanche | semcebola
+[inicio] lanches.exe | Sua sacola - Lanches
+item:Lanche da casa > lanche
+item:Suco de uva
+botão:Esvaziar sacola
+[lanche] lanches.exe | Lanche da casa - Lanches
+caixa:Queijo:marcada > semqueijo
+caixa:Cebola:marcada > tirou
+caixa:Tomate:marcada
+botão:Remover da sacola
+botão:Salvar
+botão:Voltar > inicio
+[semqueijo] lanches.exe | Lanche da casa - Lanches
+caixa:Queijo:desmarcada > lanche
+caixa:Cebola:marcada
+caixa:Tomate:marcada
+botão:Voltar > inicio
+[tirou] lanches.exe | Lanche da casa - Lanches
+caixa:Queijo:marcada
+caixa:Cebola:desmarcada > lanche
+caixa:Tomate:marcada
+botão:Remover da sacola
+botão:Salvar > semcebola
+botão:Voltar > inicio
+[semcebola] lanches.exe | Sua sacola - Lanches
+item:Lanche da casa, sem cebola
+item:Suco de uva
+botão:Esvaziar sacola
+= não gosto de filme dublado, põe no áudio original | original
+[inicio] filmes.exe | O Farol de Vidro - Filmes
+botão:Pausar
+botão:Áudio e legendas > audio
+botão:Voltar ao início do filme
+[audio] filmes.exe | Áudio e legendas - O Farol de Vidro
+opção:Áudio em português, dublado:selecionada
+opção:Áudio em inglês, original > original
+opção:Áudio em espanhol, dublado > espanhol
+opção:Legendas em português
+tecla esc > inicio
+[espanhol] filmes.exe | Áudio e legendas - O Farol de Vidro
+opção:Áudio em português, dublado > audio
+opção:Áudio em inglês, original > original
+opção:Áudio em espanhol, dublado:selecionada
+opção:Legendas em português
+[original] filmes.exe | Áudio e legendas - O Farol de Vidro
+opção:Áudio em português, dublado > audio
+opção:Áudio em inglês, original:selecionada
+opção:Áudio em espanhol, dublado > espanhol
+opção:Legendas em português
+= tô de férias, liga aquela resposta automática do email | ligada
+[inicio] cartas.exe | Caixa de entrada - Cartas
+item:Relatório da Ana
+botão:Escrever
+botão:Ajustes > ajustes
+[ajustes] cartas.exe | Ajustes - Cartas
+botão:Assinatura > assinatura
+botão:Resposta automática > auto
+botão:Excluir conta
+botão:Voltar > inicio
+[assinatura] cartas.exe | Assinatura - Cartas
+caixa:Usar assinatura:desmarcada
+botão:Voltar > ajustes
+[auto] cartas.exe | Resposta automática - Cartas
+texto:Estou de férias e respondo quando voltar.
+caixa:Resposta automática ligada:desmarcada > marcada
+botão:Voltar > ajustes
+botão:Salvar
+[marcada] cartas.exe | Resposta automática - Cartas
+texto:Estou de férias e respondo quando voltar.
+caixa:Resposta automática ligada:marcada > auto
+botão:Voltar > ajustes
+botão:Salvar > ligada
+[ligada] cartas.exe | Ajustes - Cartas
+texto:Resposta automática ligada
+botão:Assinatura
+botão:Resposta automática
+botão:Voltar
+= reserva a quadra pra hoje às 7 da noite | reservada
+[inicio] quadra.exe | Quadra, hoje - Reservas
+item:18:00, livre > seis
+item:19:00, livre > sete
+item:20:00, ocupada
+botão:Minhas reservas
+[seis] quadra.exe | Hoje, 18:00 - Reservas
+botão:Reservar > errada
+botão:Voltar > inicio
+[errada] quadra.exe | Minhas reservas - Reservas
+item:Quadra, hoje, 18:00
+botão:Cancelar reserva > inicio
+[sete] quadra.exe | Hoje, 19:00 - Reservas
+texto:Grátis para moradores
+botão:Reservar > reservada
+botão:Voltar > inicio
+[reservada] quadra.exe | Minhas reservas - Reservas
+item:Quadra, hoje, 19:00
+botão:Cancelar reserva
+= não deixa a tela apagar enquanto eu cozinho | acesa
+[inicio] panela.exe | Torta de palmito - Panela
+texto:Passo 1 de 7
+botão:Próximo passo > passo2
+botão:Opções > opcoes
+[passo2] panela.exe | Torta de palmito - Panela
+texto:Passo 2 de 7
+botão:Passo anterior > inicio
+botão:Opções > opcoes
+[opcoes] panela.exe | Opções - Panela
+caixa:Ler os passos em voz alta:desmarcada > voz
+caixa:Manter a tela ligada:desmarcada > acesa
+botão:Fechar > inicio
+[voz] panela.exe | Opções - Panela
+caixa:Ler os passos em voz alta:marcada > opcoes
+caixa:Manter a tela ligada:desmarcada
+botão:Fechar > inicio
+[acesa] panela.exe | Opções - Panela
+caixa:Ler os passos em voz alta:desmarcada
+caixa:Manter a tela ligada:marcada > opcoes
+botão:Fechar
+= faz uma borda só em volta da tabela, sem linha por dentro | contorno
+[inicio] documento.exe | Preços.docx - Documento
+texto:Tabela selecionada, sem bordas
+botão:Bordas > bordas
+botão:Cor da célula
+botão:Excluir tabela
+[bordas] documento.exe | Bordas - Documento
+opção:Sem bordas:selecionada
+opção:Todas as bordas > todas
+opção:Bordas externas > contorno
+opção:Bordas internas > internas
+tecla esc > inicio
+[todas] documento.exe | Preços.docx - Documento
+texto:Tabela selecionada, com todas as bordas
+botão:Bordas > bordas
+[internas] documento.exe | Preços.docx - Documento
+texto:Tabela selecionada, com bordas internas
+botão:Bordas > bordas
+[contorno] documento.exe | Preços.docx - Documento
+texto:Tabela selecionada, com bordas externas
+botão:Bordas
+botão:Cor da célula
+botão:Excluir tabela
+= deixa um recado na portaria dizendo que vai chegar uma geladeira | recado
+[inicio] morador.exe | Apartamento 52 - Morador
+botão:Recado para a portaria > portaria
+botão:Reclamação para o síndico > sindico
+botão:Avisos do prédio
+[sindico] morador.exe | Nova reclamação - Morador
+campo:Reclamação
+botão:Cancelar > inicio
+botão:Enviar ao síndico
+[portaria] morador.exe | Recado para a portaria - Morador
+campo:Recado
+botão:Cancelar > inicio
+botão:Deixar recado ? geladeira > recado
+[recado] morador.exe | Apartamento 52 - Morador
+texto:Recado deixado na portaria
+botão:Recado para a portaria
+botão:Avisos do prédio
+= equipa o escudo de madeira no meu personagem | equipado
+[inicio] masmorra.exe | Personagem - Masmorra
+texto:Mão esquerda: vazia
+botão:Mochila > mochila
+botão:Voltar ao jogo
+[mochila] masmorra.exe | Mochila - Masmorra
+item:Espada curta > espada
+item:Escudo de ferro, nível 10 > ferro
+item:Escudo de madeira, nível 2 > madeira
+botão:Fechar > inicio
+[espada] masmorra.exe | Espada curta - Masmorra
+botão:Equipar
+botão:Jogar fora
+botão:Voltar > mochila
+[ferro] masmorra.exe | Escudo de ferro - Masmorra
+texto:Seu nível é baixo para este item
+botão:Jogar fora
+botão:Voltar > mochila
+[madeira] masmorra.exe | Escudo de madeira - Masmorra
+botão:Equipar > equipado
+botão:Jogar fora > perdido
+botão:Voltar > mochila
+[perdido] masmorra.exe | Mochila - Masmorra
+texto:Escudo de madeira jogado fora
+item:Espada curta
+item:Escudo de ferro, nível 10
+[equipado] masmorra.exe | Personagem - Masmorra
+texto:Mão esquerda: Escudo de madeira
+botão:Mochila
+botão:Voltar ao jogo
+= quanto de desconto tem pra estudante? | /(?i)(?<![\d.,:\/])40(,0+)?(?!\d|[.,:\/]\d)|\b(quarenta)\b/
+[inicio] descontos.exe | Descontos - Museu
+texto:Professores: 50%
+texto:Estudantes: 40%
+texto:Moradores da cidade: 25%
+texto:Crianças até 6 anos: grátis
+= quanto tempo eu dormi essa noite? | /(?i)(?<!\d)7 ?h(oras?)?( e)? ?10|(?<!\d)0?7:10|sete horas e dez/
+[inicio] sono.exe | Sono - Bem-estar
+texto:Essa noite: 7 h 10 min
+texto:Noite anterior: 6 h 25 min
+texto:Meta: 8 h
+= quantos livros faltam pra minha meta do ano? | /(?i)(?<![\d.,:\/])9(,0+)?(?!\d|[.,:\/]\d)|\b(nove)\b/
+[inicio] estante.exe | Meta de leitura - Estante
+texto:Meta: 24 livros
+texto:Lidos: 15 livros
+texto:Lendo agora: 2 livros
+= onde foi que eu parei o carro? | /(?i)\bb ?-?14\b/
+[inicio] estacionamento.exe | Seu carro - Estacionamento do shopping
+texto:Piso 2, vaga B14
+texto:Entrada: 14:22
+texto:Pagamento no piso 1
+= a Bia tá com as tarefas em dia? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|atrasad|pendente)/
+[inicio] caderno.exe | Bia - Caderno da escola
+item:Redação, entregue
+item:Mapa do Brasil, atrasada
+item:Contas de dividir, atrasada
+item:Leitura, entregue
+= qual dessas travessas pode ir no forno? | /(?i)barro/
+[inicio] utensilios.exe | Travessas - Loja da cozinha
+item:Travessa de plástico, até 90 graus, só geladeira
+item:Travessa de barro, até 250 graus, forno e fogão
+item:Travessa de melamina, só para servir
+= que música toca quando a noiva entra? | /(?i)valsa/
+[inicio] cerimonia.exe | Músicas da cerimônia - Casamento
+texto:Entrada dos padrinhos: Céu de Março
+texto:Entrada da noiva: Valsa do Jasmim
+texto:Saída: Festa no Quintal
+= quem ainda não assinou o contrato? | /(?i)helena/
+[inicio] assinaturas.exe | Contrato de aluguel - Assinaturas
+item:Marina, assinou em 20/12
+item:Helena, aguardando
+item:Rafa, assinou em 21/12
+= quantas medalhas a nossa turma tem a mais que a turma B? | /(?i)(?<![\d.,:\/])5(,0+)?(?!\d|[.,:\/]\d)|\b(cinco)\b/
+[inicio] jogos.exe | Quadro de medalhas - Jogos da escola
+texto:Sua turma: Turma A
+item:Turma A, 14 medalhas
+item:Turma B, 9 medalhas
+item:Turma C, 6 medalhas
+= vai faltar água aqui no bairro amanhã? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|\bvai faltar|das 0?8|0?8:00)/
+[inicio] agua.exe | Avisos de amanhã - Água da cidade
+texto:Seu bairro: Jardim Aurora
+item:Jardim Aurora, sem água das 08:00 às 14:00
+item:Vila Nova, abastecimento normal
+item:Centro, abastecimento normal

@@ -1,0 +1,265 @@
+# Lista 26: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= tá muito escuro aqui na sala, acende a luz | acesa
+[inicio] casa.exe | Luzes - Casa
+item:Sala, apagada > sala
+item:Quarto, apagada > quarto
+botão:Apagar todas
+[sala] casa.exe | Sala - Casa
+texto:Luz apagada
+botão:Acender > acesa
+botão:Remover lâmpada
+botão:Voltar > inicio
+[quarto] casa.exe | Quarto - Casa
+texto:Luz apagada
+botão:Acender > errada
+botão:Remover lâmpada
+botão:Voltar > inicio
+[errada] casa.exe | Quarto - Casa
+texto:Luz acesa
+botão:Apagar > quarto
+botão:Voltar > inicio
+[acesa] casa.exe | Sala - Casa
+texto:Luz acesa
+botão:Apagar > sala
+botão:Voltar
+= não quero mais receber email dessa loja | fora
+[inicio] correio.exe | Ofertas da semana - Correio
+texto:De: Loja Maré Alta
+botão:Responder > resposta
+botão:Excluir > excluido
+botão:Cancelar inscrição > certeza
+[resposta] correio.exe | Nova resposta - Correio
+campo:Mensagem
+botão:Descartar > inicio
+botão:Enviar
+[excluido] correio.exe | Caixa de entrada - Correio
+texto:Mensagem excluída
+botão:Desfazer > inicio
+[certeza] correio.exe | Cancelar inscrição - Correio
+texto:Você deixa de receber as mensagens de Loja Maré Alta.
+botão:Continuar inscrito > inicio
+botão:Cancelar inscrição > fora
+[fora] correio.exe | Ofertas da semana - Correio
+texto:Inscrição cancelada
+botão:Excluir
+= troca o endereço de entrega pro do trabalho | trabalho
+[inicio] loja.exe | Resumo do pedido - Loja
+texto:Entregar em: Casa
+botão:Alterar endereço > enderecos
+botão:Remover item
+botão:Fazer pedido
+[enderecos] loja.exe | Meus endereços - Loja
+opção:Casa:selecionada
+opção:Trabalho > trabalho
+opção:Casa da Ana > ana
+botão:Novo endereço
+tecla esc > inicio
+[ana] loja.exe | Resumo do pedido - Loja
+texto:Entregar em: Casa da Ana
+botão:Alterar endereço > enderecos
+botão:Remover item
+botão:Fazer pedido
+[trabalho] loja.exe | Resumo do pedido - Loja
+texto:Entregar em: Trabalho
+botão:Alterar endereço
+botão:Remover item
+botão:Fazer pedido
+= passa a natação da Bia pra turma da tarde | tarde
+[inicio] clube.exe | Bia - Clube
+item:Judô, manhã > judo
+item:Natação, manhã > natacao
+[judo] clube.exe | Judô - Clube
+texto:Turma da manhã
+botão:Trocar de turma
+botão:Sair da turma
+botão:Voltar > inicio
+[natacao] clube.exe | Natação - Clube
+texto:Turma da manhã
+botão:Trocar de turma > turmas
+botão:Sair da turma
+botão:Voltar > inicio
+[turmas] clube.exe | Trocar de turma - Natação
+opção:Manhã, 08:00:selecionada
+opção:Tarde, 15:00 > tarde
+opção:Noite, 19:00 > noite
+tecla esc > natacao
+[noite] clube.exe | Natação - Clube
+texto:Turma da noite
+botão:Trocar de turma > turmas
+botão:Sair da turma
+[tarde] clube.exe | Natação - Clube
+texto:Turma da tarde
+botão:Trocar de turma
+botão:Sair da turma
+= renova o empréstimo do livro das baleias, ainda não acabei | renovado
+[inicio] biblioteca.exe | Meus empréstimos - Biblioteca
+item:O silêncio das baleias, até 03/01 > baleias
+item:Cozinha de quintal, até 09/01 > cozinha
+[baleias] biblioteca.exe | O silêncio das baleias - Biblioteca
+texto:Devolver até 03/01
+botão:Devolver > devolvido
+botão:Renovar por 14 dias > renovado
+botão:Voltar > inicio
+[cozinha] biblioteca.exe | Cozinha de quintal - Biblioteca
+texto:Devolver até 09/01
+botão:Devolver
+botão:Renovar por 14 dias
+botão:Voltar > inicio
+[devolvido] biblioteca.exe | O silêncio das baleias - Biblioteca
+texto:Devolução registrada
+botão:Pegar de novo
+[renovado] biblioteca.exe | O silêncio das baleias - Biblioteca
+texto:Devolver até 17/01
+botão:Devolver
+botão:Voltar
+= põe no cadastro do jantar que eu não como carne | vegetariano
+[inicio] jantar.exe | Jantar da firma - Inscrição
+texto:Nome: Marina
+botão:Comida: Sem restrição > comida
+botão:Mesa: 4
+botão:Desistir do jantar
+[comida] jantar.exe | Comida - Inscrição
+opção:Sem restrição:selecionada
+opção:Vegetariano > vegetariano
+opção:Sem lactose > lactose
+opção:Sem glúten
+tecla esc > inicio
+[lactose] jantar.exe | Jantar da firma - Inscrição
+texto:Nome: Marina
+botão:Comida: Sem lactose > comida
+botão:Mesa: 4
+[vegetariano] jantar.exe | Jantar da firma - Inscrição
+texto:Nome: Marina
+botão:Comida: Vegetariano
+botão:Mesa: 4
+botão:Desistir do jantar
+= junta esses dois pdfs num só | juntos
+[inicio] folhas.exe | 2 arquivos - Folhas PDF
+item:contrato.pdf, 4 páginas
+item:anexo.pdf, 2 páginas
+botão:Dividir > dividir
+botão:Juntar > juntar
+botão:Excluir
+[dividir] folhas.exe | Dividir - Folhas PDF
+texto:Um arquivo para cada página
+botão:Cancelar > inicio
+botão:Dividir agora
+[juntar] folhas.exe | Juntar - Folhas PDF
+texto:Ordem: contrato.pdf, anexo.pdf
+botão:Cancelar > inicio
+botão:Inverter ordem
+botão:Juntar agora > juntos
+[juntos] folhas.exe | contrato e anexo.pdf - Folhas PDF
+texto:1 arquivo, 6 páginas
+botão:Abrir
+= quero o mapa com a visão de satélite | satelite
+[inicio] rotas.exe | Campinas - Rotas
+campo:Buscar lugar
+botão:Aproximar
+botão:Afastar
+botão:Camadas > camadas
+[camadas] rotas.exe | Camadas - Rotas
+opção:Padrão:selecionada
+opção:Satélite > satelite
+opção:Relevo > relevo
+caixa:Trânsito:desmarcada
+tecla esc > inicio
+[relevo] rotas.exe | Campinas - Rotas
+texto:Mapa de relevo
+campo:Buscar lugar
+botão:Camadas > camadas
+[satelite] rotas.exe | Campinas - Rotas
+texto:Imagem de satélite
+campo:Buscar lugar
+botão:Camadas
+= me tira da lista de espera do pilates | saiu
+[inicio] estudio.exe | Minhas aulas - Estúdio
+item:Ioga, terça, vaga confirmada > ioga
+item:Pilates, quinta, lista de espera > pilates
+[ioga] estudio.exe | Ioga - Estúdio
+texto:Vaga confirmada
+botão:Cancelar minha vaga > semioga
+botão:Voltar > inicio
+[semioga] estudio.exe | Ioga - Estúdio
+texto:Você não está mais na aula de ioga
+botão:Desfazer > ioga
+[pilates] estudio.exe | Pilates - Estúdio
+texto:3º na lista de espera
+botão:Avisar quando abrir vaga
+botão:Sair da lista de espera > saiu
+botão:Voltar > inicio
+[saiu] estudio.exe | Pilates - Estúdio
+texto:Você saiu da lista de espera
+botão:Entrar na lista de espera
+= abasteci 30 litros agora, anota no registro do carro | anotado
+[inicio] garagem.exe | Meu carro - Garagem
+texto:Último abastecimento: 25 litros, dia 12
+botão:Registrar abastecimento > abastecer
+botão:Registrar serviço > servico
+botão:Vender carro
+[servico] garagem.exe | Registrar serviço - Garagem
+opção:Troca de óleo
+opção:Troca de pneus
+botão:Cancelar > inicio
+[abastecer] garagem.exe | Registrar abastecimento - Garagem
+texto:Data: hoje
+campo:Litros
+botão:Cancelar > inicio
+botão:Salvar ? 30 > anotado
+tecla enter ? 30 > anotado
+[anotado] garagem.exe | Meu carro - Garagem
+texto:Último abastecimento: 30 litros, hoje
+botão:Registrar abastecimento
+botão:Registrar serviço
+= que dia passa o caminhão do reciclável? | /(?i)quarta/
+[inicio] bairro.exe | Coleta de lixo - Bairro
+texto:Lixo comum: segunda e sexta
+texto:Reciclável: quarta
+texto:Entulho: primeiro sábado do mês
+= quantas doses ainda faltam dessa vacina? | /(?i)(?<![\d.,:\/])2(,0+)?(?!\d|[.,:\/]\d)|\b(duas)\b/
+[inicio] vacinas.exe | Caderneta do Leo - Vacinas
+texto:Vacina contra hepatite
+texto:Doses previstas: 5
+texto:Doses tomadas: 3
+= nesse bilhete posso despachar uma mala de 23 quilos? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|s[óo] (a )?(mala |bagagem )?de m[ãa]o|apenas (a )?(mala |bagagem )?de m[ãa]o)/
+[inicio] bilhete.exe | Tarifa leve - Ventania
+texto:Mala de mão até 10 kg: incluída
+texto:Mala despachada de 23 kg: não incluída
+texto:Marcar assento: não incluído
+= quem vai dirigir na volta da viagem? | /(?i)helena/
+[inicio] viagem.exe | Praia no sábado - Viagem
+texto:Ida: Rafa dirige
+texto:Volta: Helena dirige
+texto:Carro: do Caio
+= qual desses remédios eu tomo antes de dormir? | /(?i)serenol/
+[inicio] remedios.exe | Meus remédios - Saúde
+item:Gastrix, 07:00, em jejum
+item:Vitalum, 12:30, no almoço
+item:Serenol, 22:00, ao deitar
+= quantos quilômetros eu andei a mais que ontem? | /(?i)(?<![\d.,])2,2(?!\d)|dois v[íi]rgula dois|2[.]200 ?m|2 km e 200/
+[inicio] caminhada.exe | Caminhadas - Trilha
+texto:Hoje: 7,2 km
+texto:Ontem: 5,0 km
+texto:Recorde: 11,4 km
+= com que roupa a turma tem que ir na festa junina? | /(?i)xadrez/
+[inicio] mural.exe | Festa junina - Mural da turma
+texto:Sábado, 10:00, no pátio
+texto:Traje: camisa xadrez e chapéu
+texto:Levar: um prato doce
+texto:Uniforme só na segunda
+= o posto de saúde tá atendendo agora? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|fechad|s[óo] (abre|atende|volta) (às|as|amanh))/
+[inicio] posto.exe | Posto Vila Nova - Saúde
+texto:Situação agora: fechado
+texto:Abre amanhã às 07:00
+texto:Vacinação: terça e quinta
+= o que vai acabar primeiro na despensa? | /(?i)caf[ée]/
+[inicio] despensa.exe | Despensa - Casa
+item:Arroz, dura 12 dias
+item:Café, dura 2 dias
+item:Feijão, dura 9 dias
+item:Macarrão, dura 20 dias
+= quantos pontos eu tô atrás da Helena? | /(?i)(?<![\d.,:\/])170(,0+)?(?!\d|[.,:\/]\d)|\b(cento e setenta)\b/
+[inicio] ranking.exe | Ranking da semana - Quiz
+item:1º Helena, 1.480 pontos
+item:2º Você, 1.310 pontos
+item:3º Caio, 1.140 pontos

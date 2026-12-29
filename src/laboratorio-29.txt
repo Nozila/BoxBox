@@ -1,0 +1,304 @@
+# Lista 29: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= já choveu, não precisa regar o jardim hoje | pulada
+[inicio] irrigacao.exe | Rega do jardim - Irrigação
+texto:Hoje, 18:00, 15 minutos
+texto:Todos os dias
+botão:Regar agora > regando
+botão:Mudar rega > mudar
+[regando] irrigacao.exe | Rega do jardim - Irrigação
+texto:Regando, faltam 15 minutos
+botão:Parar > inicio
+[mudar] irrigacao.exe | Mudar rega - Irrigação
+botão:Pular só a rega de hoje > pulada
+botão:Desligar a rega de todos os dias > desligada
+botão:Mudar horário
+botão:Voltar > inicio
+[desligada] irrigacao.exe | Rega do jardim - Irrigação
+texto:Rega automática desligada
+botão:Ligar de novo > inicio
+[pulada] irrigacao.exe | Rega do jardim - Irrigação
+texto:Rega de hoje pulada, próxima amanhã às 18:00
+botão:Regar agora
+botão:Mudar rega
+= compacta a pasta Fotos da praia pra eu mandar | zipada
+[inicio] pastas.exe | Documentos - Pastas
+item:Fotos da festa > festa
+item:Fotos da praia > praia
+item:Recibos
+[festa] pastas.exe | Documentos - Pastas
+texto:Selecionada: Fotos da festa
+menu:Abrir
+menu:Compactar em zip > festazip
+menu:Excluir
+tecla esc > inicio
+[festazip] pastas.exe | Documentos - Pastas
+item:Fotos da festa
+item:Fotos da festa.zip
+item:Fotos da praia > praia
+item:Recibos
+[praia] pastas.exe | Documentos - Pastas
+texto:Selecionada: Fotos da praia
+menu:Abrir
+menu:Compactar em zip > zipada
+menu:Excluir
+tecla esc > inicio
+[zipada] pastas.exe | Documentos - Pastas
+item:Fotos da festa
+item:Fotos da praia
+item:Fotos da praia.zip
+item:Recibos
+= põe número nas páginas desse trabalho | numerado
+[inicio] textos.exe | Trabalho de história - Textos
+texto:12 páginas
+menu:Arquivo
+menu:Inserir > inserir
+menu:Revisão
+[inserir] textos.exe | Trabalho de história - Textos
+menu:Imagem
+menu:Número de página > posicao
+menu:Quebra de página > quebra
+menu:Tabela
+tecla esc > inicio
+[quebra] textos.exe | Trabalho de história - Textos
+texto:13 páginas
+botão:Desfazer > inicio
+menu:Inserir
+[posicao] textos.exe | Número de página - Textos
+opção:No alto da página > numerado
+opção:No pé da página > numerado
+botão:Cancelar > inicio
+[numerado] textos.exe | Trabalho de história - Textos
+texto:12 páginas, numeradas
+menu:Arquivo
+menu:Inserir
+menu:Revisão
+= muda o ponto de encontro da carona pra padaria | padaria
+[inicio] carona.exe | Carona de segunda - Carona
+texto:Motorista: Marina, 07:15
+texto:Encontro: Praça
+botão:Mudar ponto de encontro > pontos
+botão:Desistir da carona > desistiu
+[desistiu] carona.exe | Caronas - Carona
+texto:Você saiu da carona de segunda
+botão:Desfazer > inicio
+[pontos] carona.exe | Ponto de encontro - Carona
+opção:Praça:selecionada
+opção:Padaria > padaria
+opção:Farmácia > farmacia
+tecla esc > inicio
+[farmacia] carona.exe | Carona de segunda - Carona
+texto:Motorista: Marina, 07:15
+texto:Encontro: Farmácia
+botão:Mudar ponto de encontro > pontos
+[padaria] carona.exe | Carona de segunda - Carona
+texto:Motorista: Marina, 07:15
+texto:Encontro: Padaria
+botão:Mudar ponto de encontro
+botão:Desistir da carona
+= meu teclado tá em inglês, passa ele pro português daqui do Brasil | abnt
+[inicio] sistema.exe | Idioma e teclado - Sistema
+texto:Teclado: Inglês (Estados Unidos)
+botão:Idioma das telas
+botão:Trocar teclado > teclados
+[teclados] sistema.exe | Trocar teclado - Sistema
+opção:Inglês (Estados Unidos):selecionada
+opção:Português (Portugal) > portugal
+opção:Português (Brasil) > abnt
+opção:Espanhol
+tecla esc > inicio
+[portugal] sistema.exe | Idioma e teclado - Sistema
+texto:Teclado: Português (Portugal)
+botão:Idioma das telas
+botão:Trocar teclado > teclados
+[abnt] sistema.exe | Idioma e teclado - Sistema
+texto:Teclado: Português (Brasil)
+botão:Idioma das telas
+botão:Trocar teclado
+= só me mostra os apartamentos de 2 quartos | dois
+[inicio] imoveis.exe | 148 apartamentos em Campinas - Imóveis
+botão:Ordenar
+botão:Filtros > filtros
+botão:Criar alerta
+[filtros] imoveis.exe | Filtros - Imóveis
+opção:1 quarto > um
+opção:2 quartos > marcado
+opção:3 quartos
+opção:2 banheiros > banheiros
+botão:Fechar > inicio
+botão:Ver resultados
+[um] imoveis.exe | Filtros - Imóveis
+opção:1 quarto:selecionada
+opção:2 quartos > marcado
+opção:3 quartos
+opção:2 banheiros
+botão:Fechar > inicio
+botão:Ver resultados
+[banheiros] imoveis.exe | Filtros - Imóveis
+opção:1 quarto
+opção:2 quartos
+opção:3 quartos
+opção:2 banheiros:selecionada
+botão:Limpar filtros > filtros
+botão:Ver resultados
+[marcado] imoveis.exe | Filtros - Imóveis
+opção:1 quarto > um
+opção:2 quartos:selecionada
+opção:3 quartos
+opção:2 banheiros
+botão:Fechar > inicio
+botão:Ver resultados > dois
+[dois] imoveis.exe | 53 apartamentos em Campinas - Imóveis
+texto:Filtro: 2 quartos
+botão:Ordenar
+botão:Filtros
+= salva meu jogo que eu preciso sair | salvo
+[inicio] reino.exe | Pausa - Reino de Papel
+botão:Continuar
+botão:Salvar jogo > vagas
+botão:Carregar jogo > carregar
+botão:Sair sem salvar > menu
+[menu] reino.exe | Reino de Papel
+botão:Novo jogo
+botão:Carregar jogo
+[carregar] reino.exe | Carregar jogo - Reino de Papel
+texto:O que não foi salvo será perdido.
+item:Vaga 1, fase 3
+botão:Voltar > inicio
+[vagas] reino.exe | Salvar jogo - Reino de Papel
+item:Vaga 1, fase 3, Bia > troca
+item:Vaga 2, vazia > salvo
+botão:Voltar > inicio
+[troca] reino.exe | Salvar por cima? - Reino de Papel
+texto:O jogo da Bia será apagado.
+botão:Não > vagas
+botão:Sim, apagar
+[salvo] reino.exe | Pausa - Reino de Papel
+texto:Jogo salvo na vaga 2
+botão:Continuar
+botão:Sair
+= muda o nome do meu personagem pra Trovador | trovador
+[inicio] aldeia.exe | Ficha do personagem - Aldeia Perdida
+texto:Nome: Viajante, nível 12
+botão:Mudar aparência > aparencia
+botão:Mudar nome > nome
+botão:Apagar personagem
+[aparencia] aldeia.exe | Aparência - Aldeia Perdida
+opção:Cabelo curto
+opção:Cabelo comprido
+botão:Voltar > inicio
+[nome] aldeia.exe | Mudar nome - Aldeia Perdida
+campo:Novo nome
+botão:Cancelar > inicio
+botão:Confirmar ? trovador > trovador
+tecla enter ? trovador > trovador
+[trovador] aldeia.exe | Ficha do personagem - Aldeia Perdida
+texto:Nome: Trovador, nível 12
+botão:Mudar aparência
+botão:Mudar nome
+= avisa a clínica que vou atrasar 10 minutos | avisada
+[inicio] clinica.exe | Consulta de hoje, 14:30 - Clínica
+texto:Com a doutora Helena
+botão:Cheguei
+botão:Vou me atrasar > atraso
+botão:Não vou > confirmar
+[atraso] clinica.exe | Vou me atrasar - Clínica
+opção:10 minutos > dez
+opção:20 minutos > vinte
+opção:30 minutos
+botão:Voltar > inicio
+botão:Avisar
+[dez] clinica.exe | Vou me atrasar - Clínica
+opção:10 minutos:selecionada
+opção:20 minutos > vinte
+opção:30 minutos
+botão:Voltar > inicio
+botão:Avisar > avisada
+[vinte] clinica.exe | Vou me atrasar - Clínica
+opção:10 minutos > dez
+opção:20 minutos:selecionada
+opção:30 minutos
+botão:Voltar > inicio
+botão:Avisar
+[confirmar] clinica.exe | Cancelar a consulta? - Clínica
+botão:Voltar > inicio
+botão:Cancelar consulta
+[avisada] clinica.exe | Consulta de hoje, 14:30 - Clínica
+texto:Clínica avisada: atraso de 10 minutos
+botão:Cheguei
+= põe a Ana como meu contato de emergência | emergencia
+[inicio] cartao.exe | Cartão de saúde - Saúde
+texto:Tipo de sangue: O positivo
+texto:Contato de emergência: nenhum
+botão:Editar cartão > editar
+[editar] cartao.exe | Editar cartão - Saúde
+botão:Alergias
+botão:Escolher contato de emergência > contatos
+botão:Voltar > inicio
+[contatos] cartao.exe | Contatos - Saúde
+item:Ana > emergencia
+item:Ana Trabalho > trabalho
+item:Bruna
+tecla esc > editar
+[trabalho] cartao.exe | Cartão de saúde - Saúde
+texto:Contato de emergência: Ana Trabalho
+botão:Editar cartão > editar
+[emergencia] cartao.exe | Cartão de saúde - Saúde
+texto:Tipo de sangue: O positivo
+texto:Contato de emergência: Ana
+botão:Editar cartão
+= que página é a lição de matemática pra amanhã? | /(?i)(?<![\d.,:\/])48(,0+)?(?!\d|[.,:\/]\d)|\b(quarenta e oito)\b/
+[inicio] tarefas.exe | Lição de casa - Escola
+item:Português, para amanhã, página 31
+item:Matemática, para amanhã, página 48
+item:Matemática, para sexta, página 52
+= quantos quilômetros faltam pra revisão do carro? | /(?i)(?<![\d.,])2[. ]?400(?!\d)|dois mil e quatrocentos|2,4 mil/
+[inicio] revisao.exe | Manutenção - Carro
+texto:Rodados: 37.600 km
+texto:Próxima revisão: 40.000 km
+texto:Última revisão: 30.000 km
+= qual desses cachorros pra adoção é o mais velho? | /(?i)farofa/
+[inicio] adocao.exe | Cães para adoção - Abrigo
+item:Biscoito, 3 anos, porte médio
+item:Farofa, 9 anos, porte pequeno
+item:Trovão, 8 meses, porte grande
+= o elevador já voltou a funcionar? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|parado|em manuten|at[ée] quinta|s[óo] (volta )?(na )?quinta)/
+[inicio] avisos.exe | Avisos do prédio - Condomínio
+texto:Elevador social: parado, conserto até quinta
+texto:Portão da garagem: funcionando
+texto:Água: normal
+= quem fez a capa desse disco? | /(?i)caio/
+[inicio] discos.exe | Quintal Azul - Discos
+texto:Música e letra: Marina
+texto:Produção: Rafa
+texto:Capa: Caio
+texto:Lançamento: 2021
+= quantos convidados são vegetarianos? | /(?i)(?<![\d.,:\/])3(,0+)?(?!\d|[.,:\/]\d)|\b(tr[êe]s)\b/
+[inicio] convidados.exe | Almoço de domingo - Convidados
+item:Ana, vegetariana
+item:Bruna, come de tudo
+item:Caio, vegetariano
+item:Helena, sem glúten
+item:Leo, vegetariano
+item:Rafa, come de tudo
+= onde eu tenho que trocar de metrô? | /(?i)jardim/
+[inicio] metro.exe | De Vila Nova até Aeroporto - Metrô
+texto:1. Linha Verde de Vila Nova até Estação Jardim
+texto:2. Troque para a Linha Azul
+texto:3. Linha Azul até Aeroporto
+texto:Tempo total: 38 min
+= essa lâmpada funciona em 220? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|bivolt|funciona em 220|\b127 (a|e|ou) 220)/
+[inicio] produto.exe | Lâmpada 9 W - Ferragem
+texto:Voltagem: bivolt, 127 a 220 V
+texto:Encaixe: E27
+texto:Não serve em interruptor com regulagem
+= em que mês choveu menos? | /(?i)julho/
+[inicio] chuvas.exe | Chuva por mês - Sítio
+item:Maio, 62 mm
+item:Junho, 41 mm
+item:Julho, 18 mm
+item:Agosto, 27 mm
+= que horas o Leo saiu da escola? | /(?i)(?<!\d)17(:| ?h ?)42|(?<!\d)5(:| ?h ?)42/
+[inicio] catraca.exe | Leo, hoje - Portaria da escola
+texto:Entrada: 13:05
+texto:Saída: 17:42
+texto:Saída de ontem: 17:20

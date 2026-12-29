@@ -1,0 +1,266 @@
+# Lista 34: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= faz um cafezinho curto aí | curto
+[inicio] cafeteira.exe | Cafeteira - Cozinha
+texto:Pronta, água cheia
+botão:Bebidas > bebidas
+botão:Limpar máquina > limpar
+[bebidas] cafeteira.exe | Bebidas - Cafeteira
+botão:Café curto > curto
+botão:Café longo > longo
+botão:Só água quente
+botão:Voltar > inicio
+[limpar] cafeteira.exe | Limpeza - Cafeteira
+texto:Leva 20 minutos
+botão:Voltar > inicio
+botão:Começar limpeza
+[longo] cafeteira.exe | Cafeteira - Cozinha
+texto:Preparando café longo
+botão:Parar > inicio
+[curto] cafeteira.exe | Cafeteira - Cozinha
+texto:Preparando café curto
+botão:Parar
+= cola aqui só o texto, sem a formatação do site | limpo
+[inicio] rascunho.exe | Pesquisa sobre abelhas - Rascunho
+texto:1 trecho copiado
+botão:Editar > editar
+botão:Exportar
+[editar] rascunho.exe | Pesquisa sobre abelhas - Rascunho
+menu:Colar > colorido
+menu:Colar sem formatação > limpo
+menu:Limpar tudo
+tecla esc > inicio
+[colorido] rascunho.exe | Pesquisa sobre abelhas - Rascunho
+texto:As abelhas dançam (letra vermelha, tamanho 30)
+botão:Desfazer > inicio
+botão:Editar
+[limpo] rascunho.exe | Pesquisa sobre abelhas - Rascunho
+texto:As abelhas dançam (letra normal)
+botão:Editar
+botão:Exportar
+= marca um banho pro cachorro sábado de manhã | banho
+[inicio] petshop.exe | Marcar horário - Pet Feliz
+botão:Banho > dias
+botão:Consulta
+botão:Hotel
+[dias] petshop.exe | Banho - Pet Feliz
+item:Sexta, 10:00 > sexta
+item:Sábado, 09:30 > manha
+item:Sábado, 15:00 > tarde
+botão:Voltar > inicio
+[sexta] petshop.exe | Banho, sexta, 10:00 - Pet Feliz
+botão:Voltar > dias
+botão:Confirmar
+[tarde] petshop.exe | Banho, sábado, 15:00 - Pet Feliz
+botão:Voltar > dias
+botão:Confirmar
+[manha] petshop.exe | Banho, sábado, 09:30 - Pet Feliz
+texto:Pagamento no local
+botão:Voltar > dias
+botão:Confirmar > banho
+[banho] petshop.exe | Meus horários - Pet Feliz
+item:Banho, sábado, 09:30, confirmado
+botão:Desmarcar
+= põe uma marca d'água de rascunho nesse documento | marca
+[inicio] editor.exe | Proposta.docx - Editor
+menu:Início
+menu:Design > design
+menu:Imprimir
+[design] editor.exe | Proposta.docx - Editor
+menu:Cor da página
+menu:Marca d'água > marcas
+menu:Bordas da página
+tecla esc > inicio
+[marcas] editor.exe | Marca d'água - Editor
+opção:Nenhuma:selecionada
+opção:CONFIDENCIAL > confidencial
+opção:RASCUNHO > marca
+opção:URGENTE
+tecla esc > design
+[confidencial] editor.exe | Proposta.docx - Editor
+texto:Marca d'água: CONFIDENCIAL
+menu:Início
+menu:Design > design
+[marca] editor.exe | Proposta.docx - Editor
+texto:Marca d'água: RASCUNHO
+menu:Início
+menu:Design
+menu:Imprimir
+= escreve feliz aniversário, Leo no cartão desse presente | cartao
+[inicio] flores.exe | Vaso de girassol - Floricultura
+texto:Cartão: sem mensagem
+botão:Trocar vaso > vasos
+botão:Escrever cartão > escrever
+botão:Cancelar presente
+[vasos] flores.exe | Trocar vaso - Floricultura
+opção:Vaso de barro:selecionada
+opção:Vaso de vidro
+botão:Voltar > inicio
+[escrever] flores.exe | Cartão - Floricultura
+campo:Mensagem do cartão
+botão:Voltar > inicio
+botão:Salvar cartão ? feliz > cartao
+[cartao] flores.exe | Vaso de girassol - Floricultura
+texto:Cartão: feliz aniversário, Leo
+botão:Trocar vaso
+botão:Escrever cartão
+= só aparece propaganda de carro pra mim, tira esse assunto | semcarros
+[inicio] praca.exe | Minha conta - Praça
+botão:Editar perfil
+botão:Anúncios > anuncios
+botão:Apagar conta
+[anuncios] praca.exe | Assuntos dos anúncios - Praça
+caixa:Carros:marcada > semcarros
+caixa:Cozinha:marcada > semcozinha
+caixa:Viagens:marcada
+botão:Voltar > inicio
+[semcozinha] praca.exe | Assuntos dos anúncios - Praça
+caixa:Carros:marcada
+caixa:Cozinha:desmarcada > anuncios
+caixa:Viagens:marcada
+botão:Voltar > inicio
+[semcarros] praca.exe | Assuntos dos anúncios - Praça
+caixa:Carros:desmarcada > anuncios
+caixa:Cozinha:marcada
+caixa:Viagens:marcada
+botão:Voltar
+= as crianças vão assistir agora, muda pro perfil delas | infantil
+[inicio] telinha.exe | Início - Telinha
+texto:Perfil: Marina
+botão:Buscar
+botão:Trocar perfil > perfis
+[perfis] telinha.exe | Quem vai assistir? - Telinha
+item:Marina > inicio
+item:Rafa > rafa
+item:Crianças > infantil
+botão:Gerenciar perfis > gerenciar
+[gerenciar] telinha.exe | Gerenciar perfis - Telinha
+botão:Excluir perfil Crianças
+botão:Excluir perfil Rafa
+botão:Voltar > perfis
+[rafa] telinha.exe | Início - Telinha
+texto:Perfil: Rafa
+botão:Buscar
+botão:Trocar perfil > perfis
+[infantil] telinha.exe | Início - Telinha
+texto:Perfil: Crianças
+botão:Buscar
+botão:Trocar perfil
+= tô sem óculos, lê essa página em voz alta pra mim | lendo
+[inicio] revista.exe | A volta dos bondes - Revista
+texto:Reportagem de 6 minutos
+botão:Página seguinte > seguinte
+botão:Ferramentas > ferramentas
+[seguinte] revista.exe | A volta dos bondes, página 2 - Revista
+botão:Página anterior > inicio
+botão:Ferramentas
+[ferramentas] revista.exe | Ferramentas - Revista
+menu:Ouvir a página > lendo
+menu:Gravar comentário de voz > gravar
+menu:Imprimir
+tecla esc > inicio
+[gravar] revista.exe | Comentário de voz - Revista
+botão:Começar gravação
+botão:Cancelar > inicio
+[lendo] revista.exe | A volta dos bondes - Revista
+texto:Lendo em voz alta
+botão:Pausar leitura
+botão:Ferramentas
+= me avisa quando o ônibus 210 tiver chegando | aviso
+[inicio] onibus.exe | Ponto da Rua das Flores - Ônibus
+item:Linha 201, em 6 min > l201
+item:Linha 210, em 14 min > l210
+botão:Trocar de ponto
+[l201] onibus.exe | Linha 201 - Ônibus
+texto:Chega em 6 min
+botão:Avisar quando estiver chegando > errado
+botão:Voltar > inicio
+[errado] onibus.exe | Linha 201 - Ônibus
+texto:Aviso ligado
+botão:Desligar aviso > l201
+botão:Voltar > inicio
+[l210] onibus.exe | Linha 210 - Ônibus
+texto:Chega em 14 min
+botão:Ver trajeto
+botão:Avisar quando estiver chegando > aviso
+botão:Voltar > inicio
+[aviso] onibus.exe | Linha 210 - Ônibus
+texto:Aviso ligado
+botão:Ver trajeto
+botão:Desligar aviso
+= essa partida já era, começa outra do zero | nova
+[inicio] damas.exe | Você contra o computador - Damas
+texto:Suas peças: 2, dele: 9
+botão:Dica
+botão:Menu > menu
+[menu] damas.exe | Menu - Damas
+menu:Nova partida > certeza
+menu:Desfazer jogada > desfeita
+menu:Propor empate
+menu:Fechar o jogo > fechado
+tecla esc > inicio
+[desfeita] damas.exe | Você contra o computador - Damas
+texto:Suas peças: 3, dele: 9
+botão:Dica
+botão:Menu > menu
+[fechado] damas.exe | Damas
+botão:Continuar partida > inicio
+botão:Ajuda
+[certeza] damas.exe | Começar outra? - Damas
+texto:A partida atual conta como derrota.
+botão:Voltar à partida > inicio
+botão:Começar outra > nova
+[nova] damas.exe | Você contra o computador - Damas
+texto:Suas peças: 12, dele: 12
+botão:Dica
+botão:Menu
+= em que quarto a Ana tá no hotel? | /(?i)(?<![\d.,:\/])305(,0+)?(?!\d|[.,:\/]\d)|\b(trezentos e cinco)\b/
+[inicio] hospedes.exe | Grupo da excursão - Hotel
+item:Ana, quarto 305
+item:Bruna, quarto 307
+item:Caio, quarto 503
+= dá pra nadar nessa praia hoje? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|impr[óo]pria)/
+[inicio] praias.exe | Praia do Coqueiro - Banho de mar
+texto:Situação hoje: imprópria para banho
+texto:Praia vizinha, Areia Fina: própria
+texto:Próxima medição: segunda
+= quanto de açúcar vai na calda? | /(?i)(?<![\d.,:\/])150(,0+)?(?!\d|[.,:\/]\d)|\b(cento e cinquenta)\b/
+[inicio] calda.exe | Pudim de coco - Forno e Fogão
+texto:Massa: 90 g de açúcar, 200 ml de leite de coco
+texto:Calda: 150 g de açúcar, 60 ml de água
+texto:Tempo: 50 min
+= quanto a conta de água subiu esse mês? | /(?i)(?<![\d.,:\/])14(,0+)?(?!\d|[.,:\/]\d)|\b(catorze|quatorze)\b/
+[inicio] historico.exe | Conta de água - Histórico
+texto:Novembro: R$ 82,00
+texto:Dezembro, mês atual: R$ 96,00
+texto:Média do ano: R$ 85,00
+= que cor a gente usou na parede da cozinha? | /(?i)areia/
+[inicio] reforma.exe | Tintas usadas - Reforma
+item:Sala, branco gelo
+item:Cozinha, amarelo areia
+item:Quarto, azul névoa
+= quem ganhou a eleição pra representante da turma? | /(?i)\bbia\b/
+[inicio] urna.exe | Representante do 8º ano - Resultado
+item:Leo, 9 votos
+item:Bia, 13 votos
+item:Caio, 6 votos
+texto:Votos em branco: 2
+= a Marina já chegou em casa? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|chegou|em casa)/
+[inicio] familia.exe | Onde está todo mundo - Família
+item:Marina, em casa desde 18:20
+item:Rafa, a caminho, 12 km
+item:Leo, na escola
+= qual das reuniões de hoje é online? | /(?i)or[çc]amento/
+[inicio] compromissos.exe | Hoje - Compromissos
+item:09:00, Reunião de vendas, sala 3
+item:11:00, Reunião do orçamento, por vídeo
+item:16:00, Reunião com a gráfica, na gráfica
+= qual desses filmes minha filha de 6 anos pode ver? | /(?i)nuvem/
+[inicio] cartaz.exe | Em cartaz - Cinema da Praça
+item:A Casa do Eco, 14 anos
+item:Nuvem de Estimação, livre
+item:Rota do Trovão, 12 anos
+= quantas figurinhas faltam pra completar meu álbum? | /(?i)(?<![\d.,:\/])53(,0+)?(?!\d|[.,:\/]\d)|\b(cinquenta e tr[êe]s)\b/
+[inicio] figurinhas.exe | Álbum da Copa dos Bichos - Figurinhas
+texto:Total do álbum: 640
+texto:Coladas: 587
+texto:Repetidas: 74

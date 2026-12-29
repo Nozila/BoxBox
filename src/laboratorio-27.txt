@@ -1,0 +1,302 @@
+# Lista 27: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= fecha a persiana do quarto | fechada
+[inicio] persianas.exe | Persianas - Casa
+item:Persiana da sala, aberta > sala
+item:Persiana do quarto, aberta > quarto
+[sala] persianas.exe | Persiana da sala - Casa
+texto:Aberta
+botão:Abrir
+botão:Fechar persiana > salafechada
+botão:Voltar > inicio
+[salafechada] persianas.exe | Persiana da sala - Casa
+texto:Fechada
+botão:Abrir > sala
+botão:Voltar > inicio
+[quarto] persianas.exe | Persiana do quarto - Casa
+texto:Aberta
+botão:Abrir
+botão:Fechar persiana > fechada
+botão:Voltar > inicio
+[fechada] persianas.exe | Persiana do quarto - Casa
+texto:Fechada
+botão:Abrir > quarto
+botão:Voltar
+= troca o leite da lista de compras por leite sem lactose | trocado
+[inicio] feira.exe | Lista de compras - Feira
+item:Pão de forma > pao
+item:Leite integral > leite
+item:Banana
+botão:Limpar lista
+[pao] feira.exe | Pão de forma - Feira
+botão:Trocar produto
+botão:Remover da lista
+botão:Voltar > inicio
+[leite] feira.exe | Leite integral - Feira
+botão:Trocar produto > opcoes
+botão:Remover da lista > removido
+botão:Voltar > inicio
+[removido] feira.exe | Lista de compras - Feira
+texto:Leite integral removido
+item:Pão de forma
+item:Banana
+botão:Desfazer > inicio
+[opcoes] feira.exe | Trocar leite integral - Feira
+opção:Leite desnatado > desnatado
+opção:Leite sem lactose > trocado
+opção:Leite em pó
+tecla esc > leite
+[desnatado] feira.exe | Lista de compras - Feira
+item:Pão de forma
+item:Leite desnatado > leite
+item:Banana
+[trocado] feira.exe | Lista de compras - Feira
+item:Pão de forma
+item:Leite sem lactose
+item:Banana
+botão:Limpar lista
+= perdi a carteirinha do clube, pede outra | pedida
+[inicio] socio.exe | Bruna - Área do sócio
+botão:Minha carteirinha > carteirinha
+botão:Reservas
+botão:Deixar de ser sócio
+[carteirinha] socio.exe | Minha carteirinha - Área do sócio
+texto:Válida até 12/2027
+botão:Ver na tela
+botão:Pedir segunda via > motivo
+botão:Voltar > inicio
+[motivo] socio.exe | Segunda via - Área do sócio
+texto:Por que você precisa de outra?
+opção:Perda ou roubo > perda
+opção:Carteirinha quebrada > quebrada
+opção:Mudança de nome
+botão:Cancelar > carteirinha
+[quebrada] socio.exe | Segunda via - Área do sócio
+texto:Leve a carteirinha quebrada até a secretaria.
+botão:Voltar > motivo
+[perda] socio.exe | Segunda via - Área do sócio
+texto:A carteirinha perdida deixa de valer. Sem custo.
+botão:Voltar > motivo
+botão:Confirmar pedido > pedida
+[pedida] socio.exe | Minha carteirinha - Área do sócio
+texto:Segunda via pedida, pronta em 5 dias
+botão:Voltar
+= não vou conseguir ir no dentista, desmarca | desmarcada
+[inicio] consultas.exe | Minhas consultas - Clínica
+item:Dentista, quarta, 09:00 > dentista
+item:Oculista, sexta, 11:00 > oculista
+[oculista] consultas.exe | Oculista - Clínica
+texto:Sexta, 11:00
+botão:Mudar data
+botão:Desmarcar consulta
+botão:Voltar > inicio
+[dentista] consultas.exe | Dentista - Clínica
+texto:Quarta, 09:00
+botão:Mudar data > data
+botão:Desmarcar consulta > confirma
+botão:Voltar > inicio
+[data] consultas.exe | Mudar data - Dentista
+opção:Quinta, 10:00
+opção:Sexta, 14:00
+botão:Cancelar > dentista
+[confirma] consultas.exe | Desmarcar consulta? - Dentista
+texto:O horário de quarta fica livre para outra pessoa.
+botão:Não, manter > dentista
+botão:Sim, desmarcar > desmarcada
+[desmarcada] consultas.exe | Minhas consultas - Clínica
+texto:Consulta com o dentista desmarcada
+item:Oculista, sexta, 11:00
+= mostra a câmera de trás nessa chamada | traseira
+[inicio] conversa.exe | Chamada com a Ana - Conversa
+texto:Câmera da frente
+botão:Desligar câmera > semcamera
+botão:Virar câmera > traseira
+botão:Desligar microfone
+botão:Encerrar chamada > fim
+[semcamera] conversa.exe | Chamada com a Ana - Conversa
+texto:Câmera desligada
+botão:Ligar câmera > inicio
+botão:Desligar microfone
+botão:Encerrar chamada > fim
+[fim] conversa.exe | Conversa
+texto:Chamada encerrada
+botão:Ligar de novo
+[traseira] conversa.exe | Chamada com a Ana - Conversa
+texto:Câmera de trás
+botão:Desligar câmera
+botão:Virar câmera > inicio
+botão:Desligar microfone
+botão:Encerrar chamada
+= deixa essa foto em preto e branco | pb
+[inicio] retrato.exe | familia.jpg - Retrato
+botão:Compartilhar
+botão:Filtros > filtros
+botão:Apagar foto
+[filtros] retrato.exe | Filtros - familia.jpg
+opção:Original:selecionada
+opção:Quente > quente
+opção:Preto e branco > previa
+opção:Antigo
+botão:Cancelar > inicio
+botão:Aplicar
+[quente] retrato.exe | Filtros - familia.jpg
+opção:Original > filtros
+opção:Quente:selecionada
+opção:Preto e branco > previa
+opção:Antigo
+botão:Cancelar > inicio
+botão:Aplicar
+[previa] retrato.exe | Filtros - familia.jpg
+opção:Original > filtros
+opção:Quente > quente
+opção:Preto e branco:selecionada
+opção:Antigo
+botão:Cancelar > inicio
+botão:Aplicar > pb
+[pb] retrato.exe | familia.jpg - Retrato
+texto:Filtro aplicado: Preto e branco
+botão:Compartilhar
+botão:Filtros
+botão:Apagar foto
+= bota o Caio no gol | caio
+[inicio] escalacao.exe | Pelada de quinta - Escalação
+item:Goleiro: Leo > goleiro
+item:Zagueiro: Rafa > zagueiro
+item:Atacante: Bia
+botão:Apagar escalação
+[goleiro] escalacao.exe | Goleiro - Escalação
+opção:Leo:selecionada
+opção:Caio, no banco > caio
+opção:Bruna, no banco > bruna
+tecla esc > inicio
+[zagueiro] escalacao.exe | Zagueiro - Escalação
+opção:Rafa:selecionada
+opção:Caio, no banco > zagcaio
+opção:Bruna, no banco
+tecla esc > inicio
+[zagcaio] escalacao.exe | Pelada de quinta - Escalação
+item:Goleiro: Leo
+item:Zagueiro: Caio > zagueiro
+item:Atacante: Bia
+[bruna] escalacao.exe | Pelada de quinta - Escalação
+item:Goleiro: Bruna > goleiro
+item:Zagueiro: Rafa
+item:Atacante: Bia
+[caio] escalacao.exe | Pelada de quinta - Escalação
+item:Goleiro: Caio
+item:Zagueiro: Rafa
+item:Atacante: Bia
+botão:Apagar escalação
+= não entendo nada desse site em inglês, traduz ele | traduzido
+[inicio] navegador.exe | How to grow tomatoes - Navegador
+texto:Start with good soil.
+botão:Atualizar página
+botão:Mais > mais
+[mais] navegador.exe | How to grow tomatoes - Navegador
+menu:Buscar na página
+menu:Traduzir página > idioma
+menu:Imprimir
+menu:Limpar dados do site
+tecla esc > inicio
+[idioma] navegador.exe | Traduzir página - Navegador
+texto:Página em inglês
+opção:Espanhol > espanhol
+opção:Português > traduzido
+opção:Francês
+tecla esc > inicio
+[espanhol] navegador.exe | Cómo cultivar tomates - Navegador
+texto:Empiece con buena tierra.
+botão:Mostrar original > inicio
+botão:Mais > mais
+[traduzido] navegador.exe | Como plantar tomates - Navegador
+texto:Comece com uma terra boa.
+botão:Mostrar original
+botão:Mais
+= manda o robô aspirador de volta pra base | base
+[inicio] robo.exe | Robô aspirador - Limpeza
+texto:Limpando a cozinha
+botão:Pausar > pausado
+botão:Voltar para a base > base
+botão:Limpar de novo
+botão:Agenda de limpeza
+[pausado] robo.exe | Robô aspirador - Limpeza
+texto:Parado na cozinha
+botão:Continuar > inicio
+botão:Voltar para a base > base
+botão:Agenda de limpeza
+[base] robo.exe | Robô aspirador - Limpeza
+texto:Indo para a base
+botão:Começar limpeza
+botão:Agenda de limpeza
+= procura a receita de nhoque e abre pra mim | nhoque
+[inicio] fogao.exe | 212 receitas - Fogão
+campo:Buscar receita
+tecla enter ? nhoque > achou
+botão:Buscar ? nhoque > achou
+item:Sopa de ervilha > sopa
+item:Torta de frango
+[sopa] fogao.exe | Sopa de ervilha - Fogão
+texto:Rende 6 pratos
+botão:Voltar > inicio
+[achou] fogao.exe | 2 receitas encontradas - Fogão
+item:Nhoque de batata > nhoque
+item:Molho para massas > molho
+botão:Limpar busca > inicio
+[molho] fogao.exe | Molho para massas - Fogão
+texto:Rende 4 pratos
+botão:Voltar > achou
+[nhoque] fogao.exe | Nhoque de batata - Fogão
+texto:Rende 5 pratos
+botão:Voltar
+= qual dessas trilhas é a mais curta? | /(?i)mirante/
+[inicio] trilhas.exe | Trilhas perto de você - Trilhas
+item:Cachoeira do Sino, 6,4 km, fácil
+item:Mirante do Vento, 2,9 km, difícil
+item:Volta do Lago, 3,8 km, fácil
+= em quanto tempo a Ana fez a corrida? | /(?i)(?<!\d)31(:42| ?min|'| e 42)/
+[inicio] corrida.exe | Corrida da Lagoa, 5 km - Resultados
+item:Bia, 29:15
+item:Ana, 31:42
+item:Marina, 34:08
+= posso botar esse casaco na máquina de lavar? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|s[óo] [àa] m[ãa]o|apenas [àa] m[ãa]o)/
+[inicio] etiqueta.exe | Casaco de lã - Meu armário
+texto:Lavar só à mão, água fria
+texto:Não usar máquina
+texto:Secar na sombra
+= a que horas é a maré baixa da tarde? | /(?i)(?<!\d)15(:| ?h ?)12|(?<!\d)3(:| ?h ?)12/
+[inicio] mares.exe | Marés de hoje - Praia
+texto:Alta: 08:47
+texto:Baixa: 02:35
+texto:Alta: 21:20
+texto:Baixa: 15:12
+= quantos alunos faltaram hoje? | /(?i)(?<![\d.,:\/])3(,0+)?(?!\d|[.,:\/]\d)|\b(tr[êe]s)\b/
+[inicio] chamada.exe | 7º ano B - Chamada
+texto:Matriculados: 28
+texto:Presentes hoje: 25
+texto:Atrasados: 2
+= quem fica com o cachorro na quinta? | /(?i)bruna/
+[inicio] passeios.exe | Quem cuida do Pipoca - Semana
+item:Terça, Leo
+item:Quarta, Marina
+item:Quinta, Bruna
+item:Sexta, Leo
+= quanto sobrou do orçamento da festa? | /(?i)(?<![\d.,:\/])180(,0+)?(?!\d|[.,:\/]\d)|\b(cento e oitenta)\b/
+[inicio] orcamento.exe | Festa da Helena - Orçamento
+texto:Orçamento: R$ 800,00
+texto:Gasto até agora: R$ 620,00
+texto:Maior gasto: salgados, R$ 310,00
+= essa pousada dá café da manhã? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|sem caf[ée]|[àa] parte|por fora)/
+[inicio] pousada.exe | Pousada Garoa - Detalhes
+texto:Wi-Fi: incluído
+texto:Estacionamento: incluído
+texto:Café da manhã: não incluído
+texto:Aceita animais: sim
+= em que sala vai ser a prova de inglês? | /(?i)(?<![\d.,:\/])204(,0+)?(?!\d|[.,:\/]\d)|\b(duzentos e quatro)\b/
+[inicio] provas.exe | Calendário de provas - Colégio
+item:Matemática, segunda, sala 118
+item:Inglês, terça, sala 204
+item:Biologia, quinta, sala 214
+= qual planta eu tenho que regar hoje? | /(?i)samambaia/
+[inicio] jardim.exe | Minhas plantas - Jardim
+item:Cacto, regar em 11 dias
+item:Samambaia, regar hoje
+item:Jiboia, regada ontem

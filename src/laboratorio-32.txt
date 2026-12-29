@@ -1,0 +1,276 @@
+# Lista 32: dez ações e dez perguntas novas, escrita às cegas em 29/12. Só mede; não pode ser usada para ajustar o agente.
+= acha a parte que fala de multa nesse contrato | multa
+[inicio] contrato.exe | Contrato da casa, página 1 de 18 - Folheador
+botão:Próxima página > pag2
+botão:Procurar no texto > procurar
+botão:Imprimir
+[pag2] contrato.exe | Contrato da casa, página 2 de 18 - Folheador
+texto:Cláusula 2: prazo do aluguel
+botão:Página anterior > inicio
+botão:Próxima página
+botão:Procurar no texto > procurar
+[procurar] contrato.exe | Procurar no texto - Folheador
+campo:Procurar
+botão:Fechar > inicio
+botão:Procurar ? multa > multa
+tecla enter ? multa > multa
+[multa] contrato.exe | Contrato da casa, página 11 de 18 - Folheador
+texto:Cláusula 9: multa por saída antes do prazo
+botão:Página anterior
+botão:Próxima página
+= a professora corrigiu meu texto, aceita tudo que ela mudou | aceitas
+[inicio] redacao.exe | Minha cidade - Redação
+texto:14 correções da professora
+botão:Revisão > revisao
+botão:Imprimir
+[revisao] redacao.exe | Revisão - Minha cidade
+texto:Correção 1 de 14: vírgula
+botão:Aceitar esta > uma
+botão:Rejeitar esta
+botão:Aceitar todas > aceitas
+botão:Rejeitar todas > rejeitadas
+botão:Voltar > inicio
+[uma] redacao.exe | Revisão - Minha cidade
+texto:Correção 2 de 14: acento
+botão:Aceitar esta
+botão:Rejeitar esta
+botão:Aceitar todas > aceitas
+botão:Rejeitar todas > rejeitadas
+botão:Voltar > inicio
+[rejeitadas] redacao.exe | Minha cidade - Redação
+texto:Correções rejeitadas
+botão:Desfazer > revisao
+[aceitas] redacao.exe | Minha cidade - Redação
+texto:Todas as correções aceitas
+botão:Desfazer
+botão:Imprimir
+= pinta meu carro do jogo de verde | verde
+[inicio] pista.exe | Garagem - Pista Molhada
+texto:Carro: Faísca, vermelho
+botão:Correr
+botão:Oficina > oficina
+botão:Vender carro
+[oficina] pista.exe | Oficina - Pista Molhada
+botão:Motor
+botão:Pintura > pintura
+botão:Rodas
+botão:Voltar > inicio
+[pintura] pista.exe | Pintura - Pista Molhada
+opção:Vermelho:selecionada
+opção:Azul > azul
+opção:Verde > verde
+opção:Preto
+tecla esc > oficina
+[azul] pista.exe | Garagem - Pista Molhada
+texto:Carro: Faísca, azul
+botão:Correr
+botão:Oficina > oficina
+[verde] pista.exe | Garagem - Pista Molhada
+texto:Carro: Faísca, verde
+botão:Correr
+botão:Oficina
+botão:Vender carro
+= não quero ficar digitando no atendimento, pede pra me ligarem | ligacao
+[inicio] ajuda.exe | Ajuda - Internet Rápida
+botão:Perguntas comuns
+botão:Falar com a gente > falar
+botão:Cancelar meu plano
+[falar] ajuda.exe | Falar com a gente - Internet Rápida
+botão:Conversar por texto > texto
+botão:Receber uma ligação > quando
+botão:Voltar > inicio
+[texto] ajuda.exe | Atendimento por texto - Internet Rápida
+texto:Você é o número 8 da fila
+campo:Mensagem
+botão:Sair da fila > falar
+[quando] ajuda.exe | Receber uma ligação - Internet Rápida
+texto:Ligamos em até 15 minutos para o número do cadastro.
+botão:Voltar > falar
+botão:Pedir ligação > ligacao
+[ligacao] ajuda.exe | Receber uma ligação - Internet Rápida
+texto:Ligação pedida. Fique perto do telefone.
+botão:Cancelar pedido
+= é presente, pede pra embrulhar | embrulho
+[inicio] bazar.exe | Carrinho - Bazar
+item:Quebra-cabeça de 500 peças
+botão:Opções do produto > opcoes
+botão:Remover produto
+botão:Fechar pedido
+[opcoes] bazar.exe | Quebra-cabeça de 500 peças - Bazar
+caixa:Garantia extra:desmarcada > garantia
+caixa:Embrulhar para presente, grátis:desmarcada > marcado
+botão:Voltar > inicio
+botão:Salvar
+[garantia] bazar.exe | Quebra-cabeça de 500 peças - Bazar
+caixa:Garantia extra:marcada > opcoes
+caixa:Embrulhar para presente, grátis:desmarcada
+botão:Voltar > inicio
+botão:Salvar
+[marcado] bazar.exe | Quebra-cabeça de 500 peças - Bazar
+caixa:Garantia extra:desmarcada
+caixa:Embrulhar para presente, grátis:marcada > opcoes
+botão:Voltar > inicio
+botão:Salvar > embrulho
+[embrulho] bazar.exe | Carrinho - Bazar
+item:Quebra-cabeça de 500 peças, para presente
+botão:Opções do produto
+botão:Remover produto
+botão:Fechar pedido
+= o programa da aula não consegue usar minha câmera, libera pra ele | liberada
+[inicio] privacidade.exe | Permissões - Privacidade
+item:Câmera > camera
+item:Microfone > microfone
+item:Localização
+[microfone] privacidade.exe | Microfone - Privacidade
+caixa:Aula Viva:marcada
+caixa:Jogo da Cobra:desmarcada
+botão:Voltar > inicio
+[camera] privacidade.exe | Câmera - Privacidade
+caixa:Aula Viva:desmarcada > liberada
+caixa:Jogo da Cobra:desmarcada > cobra
+botão:Voltar > inicio
+[cobra] privacidade.exe | Câmera - Privacidade
+caixa:Aula Viva:desmarcada
+caixa:Jogo da Cobra:marcada > camera
+botão:Voltar > inicio
+[liberada] privacidade.exe | Câmera - Privacidade
+caixa:Aula Viva:marcada > camera
+caixa:Jogo da Cobra:desmarcada
+botão:Voltar
+= quero ver a semana inteira na agenda, não só o dia | semana
+[inicio] calendario.exe | Terça, 6 de janeiro - Calendário
+item:Dentista, 09:00
+botão:Dia anterior
+botão:Próximo dia > quarta
+botão:Exibição: Dia > exibicao
+[quarta] calendario.exe | Quarta, 7 de janeiro - Calendário
+texto:Nada marcado
+botão:Dia anterior > inicio
+botão:Exibição: Dia > exibicao
+[exibicao] calendario.exe | Exibição - Calendário
+opção:Dia:selecionada
+opção:Semana > semana
+opção:Mês > mes
+opção:Ano
+tecla esc > inicio
+[mes] calendario.exe | Janeiro - Calendário
+botão:Exibição: Mês > exibicao
+[semana] calendario.exe | 5 a 11 de janeiro - Calendário
+item:Terça, Dentista, 09:00
+item:Sexta, Feira de livros, 15:00
+botão:Exibição: Semana
+= põe essa música pra tocar no quarto também, não só na sala | ambos
+[inicio] som.exe | Vento Sul - Som da casa
+texto:Tocando em: Sala
+botão:Pausar
+botão:Caixas de som > caixas
+[caixas] som.exe | Caixas de som - Som da casa
+caixa:Sala:marcada > nenhuma
+caixa:Quarto:desmarcada > ambos
+caixa:Varanda:desmarcada > varanda
+botão:Voltar > inicio
+[nenhuma] som.exe | Caixas de som - Som da casa
+texto:Nenhuma caixa tocando
+caixa:Sala:desmarcada > caixas
+caixa:Quarto:desmarcada
+caixa:Varanda:desmarcada
+[varanda] som.exe | Caixas de som - Som da casa
+caixa:Sala:marcada
+caixa:Quarto:desmarcada
+caixa:Varanda:marcada > caixas
+[ambos] som.exe | Caixas de som - Som da casa
+caixa:Sala:marcada
+caixa:Quarto:marcada > caixas
+caixa:Varanda:desmarcada
+botão:Voltar
+= estraguei esse documento, volta a versão de ontem | restaurada
+[inicio] escrita.exe | Relatório da horta - Escrita
+texto:Salvo agora há pouco
+botão:Imprimir
+botão:Histórico de versões > historico
+[historico] escrita.exe | Histórico de versões - Relatório da horta
+item:Hoje, 10:12, atual
+item:Ontem, 18:40 > ontem
+item:Segunda, 09:05 > segunda
+botão:Fechar > inicio
+[segunda] escrita.exe | Versão de segunda, 09:05 - Relatório da horta
+texto:2 páginas
+botão:Restaurar esta versão
+botão:Voltar > historico
+[ontem] escrita.exe | Versão de ontem, 18:40 - Relatório da horta
+texto:5 páginas
+botão:Restaurar esta versão > restaurada
+botão:Apagar esta versão
+botão:Voltar > historico
+[restaurada] escrita.exe | Relatório da horta - Escrita
+texto:Versão de ontem, 18:40, restaurada
+botão:Imprimir
+botão:Histórico de versões
+= entra na reunião mas só com áudio, tô de pijama | soaudio
+[inicio] encontro.exe | Reunião da equipe - Encontro
+texto:Ana e Rafa já entraram
+botão:Entrar com vídeo > video
+botão:Entrar só com áudio > soaudio
+botão:Não vou participar > recusou
+[video] encontro.exe | Reunião da equipe - Encontro
+texto:Você está na reunião, câmera ligada
+botão:Sair > inicio
+[recusou] encontro.exe | Encontro
+texto:Avisamos que você não vai participar
+botão:Mudei de ideia > inicio
+[soaudio] encontro.exe | Reunião da equipe - Encontro
+texto:Você está na reunião, câmera desligada
+botão:Ligar câmera
+botão:Sair
+= qual desses exames precisa de jejum? | /(?i)glicose/
+[inicio] exames.exe | Exames de quinta - Laboratório
+item:Glicose, jejum de 8 horas
+item:Raio X do pé, sem preparo
+item:Exame de vista, levar os óculos
+= quantos lugares sobraram na van? | /(?i)(?<![\d.,:\/])4(,0+)?(?!\d|[.,:\/]\d)|\b(quatro)\b/
+[inicio] van.exe | Van do passeio - Excursão
+texto:Lugares: 15
+texto:Reservados: 11
+texto:Saída: 07:30
+= quem ficou de levar o gelo? | /(?i)rafa/
+[inicio] piquenique.exe | Piquenique de domingo - Quem leva o quê
+item:Pão, Helena
+item:Suco, Caio
+item:Gelo, Rafa
+item:Toalha, Ana
+= vai cair fração na prova de sexta? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|pr[óo]xima prova|em fevereiro)/
+[inicio] materia.exe | Prova de sexta, matemática - Sala de aula
+texto:Conteúdo: porcentagem e ângulos
+texto:Fração fica para a prova de fevereiro
+texto:Pode usar calculadora
+= como chama o gato que tá perdido no aviso? | /(?i)pimenta/
+[inicio] achados.exe | Achados e perdidos - Vizinhança
+item:Perdido: gato cinza Pimenta, falar com a Bia
+item:Encontrado: cachorro Sultão, falar com o Leo
+item:Perdido: chave com fita azul
+= de qual plataforma sai o trem pra Serra? | /(?i)(?<![\d.,:\/])6(,0+)?(?!\d|[.,:\/]\d)|\b(seis)\b/
+[inicio] estacao.exe | Partidas - Estação
+item:09:20, Litoral, plataforma 3
+item:09:35, Serra, plataforma 6
+item:09:50, Capital, plataforma 9
+= o pão já terminou de assar? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|falta(m)?\b|ainda est[áa] assando|assando ainda)/
+[inicio] padeira.exe | Máquina de pão - Cozinha
+texto:Programa: pão integral
+texto:Etapa: assando
+texto:Faltam 25 minutos
+= que time tá em último no campeonato? | /(?i)trovoada/
+[inicio] tabela.exe | Classificação - Liga do Bairro
+item:1º Pedra Alta, 22 pontos
+item:2º Rio Claro, 19 pontos
+item:3º Unidos da Vila, 12 pontos
+item:4º Trovoada, 7 pontos
+= quanto é a meia entrada? | /(?i)(?<![\d.,:\/])22(,0+)?(?!\d|[.,:\/]\d)|\b(vinte e dois)\b/
+[inicio] teatro.exe | O Relógio da Praça - Teatro
+texto:Inteira: R$ 44,00
+texto:Meia: R$ 22,00
+texto:Camarote: R$ 70,00
+= em quantas vezes sem juros dá pra dividir essa geladeira? | /(?i)(?<![\d.,:\/])6(,0+)?(?!\d|[.,:\/]\d)|\b(seis)\b/
+[inicio] eletro.exe | Geladeira Polar - Eletro
+texto:À vista: R$ 2.400,00
+texto:Até 6 vezes sem juros
+texto:Até 12 vezes com juros
