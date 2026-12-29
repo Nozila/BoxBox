@@ -6791,3 +6791,5 @@ Trabalhando na tela	Working on the screen
 Usando o teclado	Using the keyboard
 Voltou ao trabalho	Went back to work
 ”. Não sei se foi feito, e não repito sozinho. Confira no computador e, se ainda quiser, mande de novo.	”. I don't know whether it was done, and I won't repeat it by myself. Check the computer and, if you still want it, send it again.
+vídeo ou foto	video or photo
+vídeos e fotos	videos and photos

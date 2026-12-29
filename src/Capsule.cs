@@ -175,6 +175,23 @@ namespace BoxBox
                 case "free": { Gifts g = gifts ?? (example ? SampleGifts() : gifts = Gifts.Read(Folder)); if (Store.Time(g.Time) == DateTime.MinValue) return null; int left = g.Now(Moment_).FindAll(delegate(Freebie o) { return !g.Took.Contains(o.Id); }).Count; return left == 0 ? Say_(null, Lang.T("Nada novo para resgatar."), null, "") : Say_(left.ToString(), Lang.T("para resgatar"), null, ""); }
                 case "bench": return Bars_();
                 case "hud": return Say_(new string[] { Lang.T("Desligado"), Lang.T("Só o FPS"), Lang.T("Inteligente"), Lang.T("Completo") }[Math.Max(0, Math.Min(3, config.Overlay))], null, null, "");
+                case "controls":
+                    {
+                        if (lightNow < 0 && volumeNow < 0) return Say_(null, null, null, ""); StackPanel two = new StackPanel(); two.Orientation = Orientation.Horizontal; Action<string, int> bar = delegate(string of, int v)
+                        {
+                            if (v < 0) return; StackPanel one = new StackPanel(); one.Width = 160; one.Margin = new Thickness(0, 0, 24, 0); DockPanel head = new DockPanel(); TextBlock pc = new TextBlock(); pc.Text = v + "%"; pc.FontWeight = FontWeights.SemiBold; DockPanel.SetDock(pc, Dock.Right); head.Children.Add(pc); head.Children.Add(Small(of)); one.Children.Add(head); Meter m = new Meter(); m.Height = 6; m.Margin = new Thickness(0, 7, 0, 2); m.Set(v / 100.0, "Text"); one.Children.Add(m); two.Children.Add(one);
+                        }; bar(Lang.T("Brilho"), lightNow); bar("Volume", volumeNow); Tale t = Say_(null, "", two, lightNow + "," + volumeNow); t.Wide = true; return t;
+                    }
+                case "advice":
+                    {
+                        if (rig == null || checks == null) return null; string at = bookStamp + "|" + checks.Count + Moment_.ToString("ddHH"); if (at != tipsAt) { tipsAt = at; tips = Sommelier.Make(rig, book, config, checks, last.Ready, Moment_).Tips.FindAll(delegate(Tip x) { return x.Kind != "good" && x.Kind != "wait"; }); }
+                        if (tips.Count == 0) return Say_(null, Lang.T("Nada para mudar agora"), null, ""); Tale t = Say_(tips.Count.ToString(), tips[0].Title, null, ""); t.Under = true; return t;
+                    }
+                case "reels":
+                    {
+                        if (reels == null) return null; if (reels.Count == 0) return Say_(null, null, null, ""); StackPanel row = new StackPanel(); row.Orientation = Orientation.Horizontal; int n = 0, seen = 0; foreach (Reel_ r in reels) { if (n == 2) break; Border b = new Border(); b.Width = 88; b.Height = 50; b.CornerRadius = new CornerRadius(10); b.Margin = new Thickness(8, 0, 0, 0); System.Windows.Media.Imaging.BitmapSource i; if (reelPics.TryGetValue(r.File, out i)) { ImageBrush u = new ImageBrush(i); u.Stretch = Stretch.UniformToFill; b.Background = u; seen++; } else b.SetResourceReference(Border.BackgroundProperty, "Track"); row.Children.Add(b); n++; }
+                        return Say_(reels.Count.ToString(), reels.Count == 1 ? Lang.T("vídeo ou foto") : Lang.T("vídeos e fotos"), Sized_(row, n * 96, 50, new Thickness(0)), n + "," + seen + reels[0].File);
+                    }
                 case "desk": return plainBoard || !config.Has("keys") ? Say_(null, null, null, "") : Say_(null, null, Keys_(), "");
                 case "memory": { DateTime since = Moment_.AddDays(-7); int fell = book.Failures.FindAll(delegate(Failure f) { return f.When >= since && f.When <= Moment_; }).Count; int[] days = new int[7]; foreach (Failure f in book.Failures) { int d = (Moment_.Date - f.When.Date).Days; if (d >= 0 && d < 7) days[6 - d]++; } return Say_(fell == 0 ? Lang.T("Nenhuma queda") : fell.ToString(), fell == 0 ? Lang.T("em 7 dias") : fell == 1 ? Lang.T("queda em 7 dias") : Lang.T("quedas em 7 dias"), Days_(days), string.Join(",", Array.ConvertAll<int, string>(days, delegate(int d) { return d.ToString(); }))); }
                 case "talk": return Chat_(tall);
@@ -230,8 +247,17 @@ namespace BoxBox
         }
 
         /// Reads, away from the window, what only its own page used to read: opening the capsule must not wait for any of it.
+        List<Tip> tips = new List<Tip>(); string tipsAt;
+        /// The first pictures of the gallery, small.
+        void Frames_() { for (int i = 0; reels != null && i < reels.Count && i < 2; i++) { string f = reels[i].File; if (reelPics.ContainsKey(f)) continue; ThreadPool.QueueUserWorkItem(delegate { System.Windows.Media.Imaging.BitmapSource b = Thumb_.Of(f, 428, 240); if (b != null) Window.Dispatcher.BeginInvoke(new Action(delegate { reelPics[f] = b; })); }); } }
         void Peek_()
         {
+            Sense(); if (example) { if (reels == null) reels = SampleReels(); if (rig == null) rig = SampleRig(); if (checks == null) checks = new List<Check>(); }
+            else
+            {
+                if (checks == null) LookAround(); if (reels != null) Frames_(); else if (!readingReels) { readingReels = true; string home = T.Home; ThreadPool.QueueUserWorkItem(delegate { List<Reel_> l = Reels.All(home); Window.Dispatcher.BeginInvoke(new Action(delegate { readingReels = false; reels = l; Frames_(); })); }); }
+                if (rig == null && !rigged) { rigged = true; ThreadPool.QueueUserWorkItem(delegate { BoxBox.Rig found; try { found = BoxBox.Rig.Here(); } catch (Exception) { found = new BoxBox.Rig(); } Window.Dispatcher.BeginInvoke(new Action(delegate { rig = found; shownAdvice = null; if (page == "advice") Advice_(); })); }); }
+            }
             if (example) { if (loads == null) loads = SampleLoads(); if (pals == null) pals = SamplePals(); return; } bool stores = loads == null && !peeked; peeked = true; ThreadPool.QueueUserWorkItem(delegate
             {
                 List<Loads.Load> l = null; Lan w = null; Cams c = null; try { if (stores) { double r; l = Loads.All(out r, false); } w = Lan.Now; c = Cams.Now; } catch (System.IO.IOException) { } catch (UnauthorizedAccessException) { } catch (InvalidOperationException) { } Window.Dispatcher.BeginInvoke(new Action(delegate { if (l != null && loads == null) loads = l; leafLan = w; leafCams = c; if (part_ != null && !finding) foreach (Leaf_ x in leaves) Tell_(x); }));
