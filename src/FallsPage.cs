@@ -17,7 +17,7 @@ namespace BoxBox
         void Keep_(Action change) { change(); if (!example) Proving.Save(Folder, book.Attempts); shownMemory = null; Memory(); }
         StackPanel Block_(StackPanel to, string title)
         {
-            TextBlock t = new TextBlock(); t.Text = title; t.Style = (Style)Window.Resources["Head"]; to.Children.Add(t); Border b = new Border(); b.Style = (Style)Window.Resources["Card"]; b.Padding = new Thickness(24, 6, 24, 6); b.Margin = new Thickness(0, 0, 0, 14); StackPanel s = new StackPanel(); b.Child = s; to.Children.Add(b); return s;
+            TextBlock t = new TextBlock(); t.Text = title; t.Style = (Style)Window.Resources["Head"]; to.Children.Add(t); Border b = new Border(); b.Style = Get<Border>("NoticedBox").Style; /* "Card" is also the name of a colour */ b.Padding = new Thickness(24, 6, 24, 6); b.Margin = new Thickness(0, 0, 0, 14); StackPanel s = new StackPanel(); b.Child = s; to.Children.Add(b); return s;
         }
         static FrameworkElement Under_(FrameworkElement f) { f.Margin = new Thickness(34, 0, 0, 14); return f; }
 
