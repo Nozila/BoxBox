@@ -7958,3 +7958,8 @@ Olho o que já está neste disco e depois a Wikidata e a Wikipédia.	I look at w
 Conquistas: esta loja não as deixa abertas no disco. Com a conta dela ligada no GOG Galaxy, elas aparecem aqui.	Achievements: this store does not leave them open on the disk. With its account connected in GOG Galaxy, they show up here.
  conquistas. Quais você já fez a Ubisoft não deixa no disco.	 achievements. Ubisoft does not leave on the disk which ones you already have.
 De onde veio	Where it came from
+Jogos menores	Smaller games
+Outros arquivos	Other files
+Livres	Free
+Menos de 1% do disco 	Less than 1% of disk 
+% do disco 	% of disk 
