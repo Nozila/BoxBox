@@ -77,7 +77,7 @@ namespace BoxBox
         /// The request after its own corrections: "abre o Word, não, o Excel" is "abre o Excel". Empty when it was given up; the same text when there is nothing to change or no safe way of doing it.
         public static string Settle(string text)
         {
-            string s = (text ?? "").Trim(), t = s.TrimEnd('.', '!', ' '); if (t == "" || s.EndsWith("?")) return s; Match off = Off.Match(t); if (off.Success && off.Groups["head"].Value.Trim() != "" && (off.Groups["hard"].Success || off.Groups["any"].Success && !Free.IsMatch(Talk.Plain(t)))) return ""; if (Free.IsMatch(Talk.Plain(t))) return s;
+            string s = (text ?? "").Trim(), t = s.TrimEnd('.', '!', ' '); if (t == "" || s.EndsWith("?")) return s; Match off = Off.Match(t); if (off.Success && off.Groups["head"].Value.Trim() != "" && (off.Groups["hard"].Success || off.Groups["any"].Success && !Free.IsMatch(Talk.Plain(t)))) return ""; if (Free.IsMatch(Regex.Replace(Talk.Plain(t), @"(?<!\b(?:que|isso|isto|isso ai|ele|ela|nao|nem) )\bquer dizer\b", " "))) return s; /* "quer dizer" is the correction itself, not a request to say something */
             for (int turn = 0; turn < 4; turn++)
             {
                 Match m = Marker.Match(t); if (!m.Success) break; string head = t.Substring(0, m.Index).Trim(), rest = t.Substring(m.Index + m.Length).Trim(); if (rest == "") break; string better = Merge(head, rest); if (better == null) break;

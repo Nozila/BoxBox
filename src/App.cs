@@ -506,12 +506,12 @@ namespace BoxBox
         {
             TextBlock t = o as TextBlock; string s = t == null ? null : new System.Windows.Documents.TextRange(t.ContentStart, t.ContentEnd).Text; FrameworkElement e = o as FrameworkElement; if (e != null && e.Visibility != Visibility.Visible) return; if (o is TextBox) s = ((TextBox)o).Text; if (!string.IsNullOrEmpty(s) && s.Trim().Length > 1 && !to.Contains(s)) to.Add(s); if (e != null && e.ToolTip is string && !to.Contains((string)e.ToolTip)) to.Add((string)e.ToolTip); s = AutomationProperties.GetName(o); if (!string.IsNullOrEmpty(s) && !to.Contains(s)) to.Add(s); for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) Written(VisualTreeHelper.GetChild(o, i), to);
         }
-        int tall = 780; // the pictures can show a whole page at once
+        int tall = 800; // the pictures can show a whole page at once
         /// Renders the window to a PNG without showing it, used to check the layout.
         internal static double Fine = 1; // points of the picture for each point of the screen
         void Render(string png, string to, double scroll)
         {
-            preview.Stop(); const int w = 1180; int h = tall; FrameworkElement root = Get<Grid>("Root"); Window.Content = null; Border back = new Border(); back.Child = root; back.Resources = Window.Resources; NameScope.SetNameScope(back, NameScope.GetNameScope(Window));
+            preview.Stop(); const int w = 1320; int h = tall; FrameworkElement root = Get<Grid>("Root"); Window.Content = null; Border back = new Border(); back.Child = root; back.Resources = Window.Resources; NameScope.SetNameScope(back, NameScope.GetNameScope(Window));
             System.Windows.Documents.TextElement.SetForeground(back, (Brush)Window.Resources["Text"]); System.Windows.Documents.TextElement.SetFontFamily(back, Window.FontFamily); System.Windows.Documents.TextElement.SetFontSize(back, 14); Page(to); Paint();
             Action settle = delegate { back.Measure(new Size(w, h)); back.Arrange(new Rect(0, 0, w, h)); back.UpdateLayout(); }; settle(); Scene.Place(new Size(w, h)); Backdrop(); Page(to); to = page; /* the keyboard is a part of the desk */ if (speaking) Tell(); settle(); Slide(false); ScrollViewer v = Named(to) as ScrollViewer ?? Get<ScrollViewer>(to == "bench" ? "TestScroll" : "GameDetail"); v.ScrollToVerticalOffset(scroll); settle(); if (touring >= 0) { Tour(touring); settle(); }
             System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 700) { back.Dispatcher.Invoke(new Action(delegate { }), DispatcherPriority.ApplicationIdle); Thread.Sleep(15); } settle(); if (scroll > 0) { v.ScrollToVerticalOffset(scroll); settle(); settle(); } /* choosing the game in the list goes back to the top */ foreach (Glass g in Sheets(back)) g.Follow(true); Frosted.All(back); settle();

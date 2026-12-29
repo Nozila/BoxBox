@@ -6264,3 +6264,5 @@ Dublagem pronta: 	Dub ready:
  Em alguns trechos a fala chega atrasada, até 	 In some parts the speech comes late, by up to 
 Montando o vídeo: 	Putting the video together: 
  minutos.	 minutes.
+Nos jogos	In games
+Máximo só com um jogo aberto	Max only with a game open
