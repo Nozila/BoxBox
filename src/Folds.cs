@@ -18,7 +18,9 @@ namespace BoxBox
             new string[] { "machine", "fans", Lang.T("Ventoinhas da placa"), "curva ventoinha fans" },
             new string[] { "machine", "cpu", Lang.T("Processador nos jogos"), "turbo epp speed shift nucleos plano cores plan" },
             new string[] { "machine", "proof", Lang.T("Antes e depois do ajuste da placa"), "comparar ganho resultado compare gain" },
-            new string[] { "machine", "volts", Lang.T("Limite de energia e voltagem do processador"), "pl1 pl2 throttlestop" } };
+            new string[] { "machine", "volts", Lang.T("Limite de energia e voltagem do processador"), "pl1 pl2 throttlestop" },
+            new string[] { "controls", "presets", Lang.T("Opções dos perfis"), "tomada bateria viagem plug" },
+            new string[] { "controls", "health", Lang.T("Saúde do computador"), "teste processador discos ssd planilhas historico csv strain disks sheets" } };
 
         /// The one on this page that answers for what was typed: every word has to begin a word of it. null when none does.
         internal static string Find(string page, string said)

@@ -7202,3 +7202,17 @@ Melhor com o ajuste	Better with the setting
 Pior com o ajuste	Worse with the setting
 Sem diferença clara	No clear difference
 Clock da memória, limite de watts e o aviso de driver novo.	Memory clock, watt limit and the notice about a new driver.
+Troque de perfil, mexa na tela e no som, e dê uma tecla ao que você mais pede. Tudo vale na hora.	Switch profiles, adjust the screen and the sound, and give a key to what you ask for most. Everything applies at once.
+De vez em quando	Now and then
+Opções dos perfis	Profile options
+O que cada perfil guarda, e qual entra quando você sai da tomada.	What each profile keeps, and which one comes in when you unplug.
+Na bateria: 	On battery: 
+não muda	no change
+Saúde do computador	Computer health
+Teste do processador, estado dos discos e as planilhas das partidas.	Processor test, state of the disks and the spreadsheets of the matches.
+Testando	Testing
+Sem leitura dos discos	No reading of the disks
+Um disco pede atenção	One disk needs attention
+ discos pedem atenção	 disks need attention
+Disco saudável	Healthy disk
+ discos saudáveis	 healthy disks
