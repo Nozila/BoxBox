@@ -4,5 +4,8 @@
 
 pub mod checks;
 pub mod clock;
+pub mod lists;
+pub mod money;
+pub mod sums;
 pub mod talk;
 mod rx;
