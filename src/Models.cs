@@ -32,8 +32,8 @@ namespace BoxBox
         public const string File_ = "ia.json"; public string Use { get; set; } public string Spare { get; set; } public string Draws { get; set; } /* who draws, once the person has said it */ public string Address { get; set; } public Dictionary<string, string> Models { get; set; } public string Shelf { get; set; } public bool InGame { get; set; } // Shelf: another folder for the models of this computer; InGame: answer with them even with a game open
         public Thinker() { Repair(); }
         void Repair() { Use = Maker.Get(Use).Id; if (Spare != null && (Spare == Use || Maker.Get(Spare).Id != Spare)) Spare = null; if (Models == null) Models = new Dictionary<string, string>(); }
-        /// Who takes over when the chosen one fails: the one the user picked or, for a service on the internet, the model that is already on this computer.
-        [System.Web.Script.Serialization.ScriptIgnore] public string Second { get { return Spare ?? (Use != Motor.Id && !Maker.Get(Use).Local && Model(Motor.Id) != null && Able(Motor.Id) ? Motor.Id : null); } }
+        /// Who takes over when the chosen one fails: only the one the user picked. "Nenhuma" is nobody: a small model working in silence in the place of the chosen one is worse than an error.
+        [System.Web.Script.Serialization.ScriptIgnore] public string Second { get { return Spare; } }
         public string Model(string id) { string m; return Models.TryGetValue(id, out m) && !string.IsNullOrEmpty(m) ? m : null; }
         static string folder; static Thinker now; static DateTime stamp; static readonly object gate = new object();
         public static void Look(string where) { lock (gate) { folder = where; now = null; } }
@@ -44,6 +44,8 @@ namespace BoxBox
         public static bool Edit(Action<Thinker> change) { Thinker c = new JavaScriptSerializer().Deserialize<Thinker>(new JavaScriptSerializer().Serialize(Now)); change(c); c.Repair(); lock (gate) { if (folder == null) { now = c; return true; } bool ok = Store.Write(Path.Combine(folder, File_), new JavaScriptSerializer().Serialize(c)); now = null; return ok; } }
 
         // ---- the keys of the others; the one of Gemini is with Ai
+        /// Each service writes its keys in its own way: the key of one pasted in the place of another is seen at once. null when it looks right.
+        internal static string Odd(string id, string key) { key = (key ?? "").Trim(); string from = id == "openrouter" ? "sk-or-" : id == "groq" ? "gsk_" : id == "openai" ? "sk-" : null; return from == null || key.StartsWith(from) && !(id == "openai" && key.StartsWith("sk-or-")) ? null : Lang.T("Essa chave não parece ser daqui: as de ") + Maker.Get(id).Name.Split(',')[0] + Lang.T(" começam com ") + from + Lang.T(". Confira se copiou a certa."); }
         static string KeyFile(string id) { return folder == null ? null : Path.Combine(folder, "chave-" + id + ".dat"); }
         public static string Key(string id) { string f = KeyFile(id); if (f == null) return null; try { return File.Exists(f) ? Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(f), null, DataProtectionScope.CurrentUser)) : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (CryptographicException) { return null; } }
         public static bool Keep(string id, string value) { if (id == "gemini") return Ai.Keep(value); string f = KeyFile(id); if (f == null) return false; try { value = (value ?? "").Trim(); if (value == "") File.Delete(f); else File.WriteAllBytes(f, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
@@ -74,12 +76,12 @@ namespace BoxBox
         [ThreadStatic] internal static Action<HttpWebRequest> Flying;
         static string Send(string id, string path, string body, int ms)
         {
-            HttpWebRequest q = Open(id, path, ms); if (Flying != null) Flying(q); try { if (body != null) { q.Method = "POST"; q.ContentType = "application/json"; byte[] b = Encoding.UTF8.GetBytes(body); q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return t.ReadToEnd(); } catch (WebException e) { throw Wrong(e); } catch (IOException) { throw new AiError(0); }
+            if (Flight.Shut) throw new AiError(-9); HttpWebRequest q = Open(id, path, ms); if (Flying != null) Flying(q); Flight.Out(q); try { if (body != null) { q.Method = "POST"; q.ContentType = "application/json"; byte[] b = Encoding.UTF8.GetBytes(body); q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return t.ReadToEnd(); } catch (WebException e) { throw Wrong(e); } catch (IOException) { throw new AiError(0); } finally { Flight.In(q); }
         }
         /// The models this one offers, as it lists them. Nothing here is written by hand, so a new model appears by itself.
         public static List<string> Offered(string id, int ms)
         {
-            List<string> l = new List<string>(); if (id == Motor.Id) { foreach (Gguf g in Gguf.Installed()) l.Add(g.Id); return l; } Dictionary<string, object> r; try { r = Ai.Js().DeserializeObject(Send(id, "models", null, ms)) as Dictionary<string, object>; } catch (ArgumentException) { throw new AiError(-2); } catch (InvalidOperationException) { throw new AiError(-2); } foreach (object m in Ai.List(Ai.Get(r, "data"))) { string n = Ai.Get(m, "id") as string; if (n != null && !Regex.IsMatch(n, "embed|whisper|tts|dall-e|image|moderation|rerank|transcribe|realtime|guard", RegexOptions.IgnoreCase)) l.Add(n); } l.Sort(StringComparer.OrdinalIgnoreCase); return l;
+            List<string> l = new List<string>(); if (id == Motor.Id) { foreach (Gguf g in Gguf.Installed()) l.Add(g.Id); return l; } if (id == "openrouter") Send(id, "key", null, ms); /* its list is public: it comes even with a wrong key */ Dictionary<string, object> r; try { r = Ai.Js().DeserializeObject(Send(id, "models", null, ms)) as Dictionary<string, object>; } catch (ArgumentException) { throw new AiError(-2); } catch (InvalidOperationException) { throw new AiError(-2); } foreach (object m in Ai.List(Ai.Get(r, "data"))) { string n = Ai.Get(m, "id") as string; if (n != null && !Regex.IsMatch(n, "embed|whisper|tts|dall-e|image|moderation|rerank|transcribe|realtime|guard", RegexOptions.IgnoreCase)) l.Add(n); } l.Sort(StringComparer.OrdinalIgnoreCase); return l;
         }
 
         // ---- from the form of the program to theirs
@@ -142,12 +144,12 @@ namespace BoxBox
         internal static Action<string> Timed; // only for the tests: where the time of an answer goes
         public static bool Stream(string id, string system, List<object> input, Action<string> line, Func<bool> stop)
         {
-            string which = Thinker.Now.Model(id); if (which == null) throw new AiError(-5); Bill.Gate(id); System.Diagnostics.Stopwatch t_ = System.Diagnostics.Stopwatch.StartNew(); object usage = null; HttpWebRequest q = Open(id, "chat/completions", Maker.Get(id).Local ? 90000 : 20000); try
+            string which = Thinker.Now.Model(id); if (which == null) throw new AiError(-5); Bill.Gate(id); System.Diagnostics.Stopwatch t_ = System.Diagnostics.Stopwatch.StartNew(); object usage = null; if (Flight.Shut) return false; HttpWebRequest q = Open(id, "chat/completions", Maker.Get(id).Local ? 90000 : 20000); Flight.Out(q); try
             {
                 q.Method = "POST"; q.ContentType = "application/json"; byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(Body(id, system, input.ToArray(), id == Motor.Id ? 400 : 1500, true))); q.ContentLength = b.Length; long open = t_.ElapsedMilliseconds; using (Stream w = q.GetRequestStream()) w.Write(b, 0, b.Length); long sent = t_.ElapsedMilliseconds;
                 using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { if (Timed != null) Timed("preparo " + open + " ms, envio " + sent + ", resposta " + t_.ElapsedMilliseconds); bool deep = false; Ai.Lines l = new Ai.Lines(delegate(string x) { if (x.Contains("<think>")) deep = true; if (!deep) line(x); if (x.Contains("</think>")) { deep = false; x = x.Substring(x.IndexOf("</think>") + 8).Trim(); if (x != "") line(x); } }); string s; while ((s = t.ReadLine()) != null) { if (stop()) { q.Abort(); Bill.Add(id, which, usage, t_.ElapsedMilliseconds); return false; } if (!s.StartsWith("data:")) continue; s = s.Substring(5).Trim(); if (s == "[DONE]") break; if (Timed != null && s.IndexOf("\"timings\"") > 0) Timed(s.Substring(s.IndexOf("\"timings\""))); object d; try { d = Ai.Js().DeserializeObject(s); } catch (ArgumentException) { continue; } catch (InvalidOperationException) { continue; } usage = Ai.Get(d, "usage") ?? usage; if (Ai.Get(d, "error") != null) throw new AiError(500); object[] c = Ai.List(Ai.Get(d, "choices")); if (c.Length > 0) l.Put(Ai.Get(Ai.Get(c[0], "delta"), "content") as string); } l.End(); Bill.Add(id, which, usage, t_.ElapsedMilliseconds); return true; }
             }
-            catch (WebException e) { if (stop()) return false; AiError no_ = Wrong(e); Bill.Fail(id, which, no_.Code); throw no_; } catch (IOException) { if (stop()) return false; throw new AiError(0); }
+            catch (WebException e) { if (stop()) return false; AiError no_ = Wrong(e); Bill.Fail(id, which, no_.Code); throw no_; } catch (IOException) { if (stop()) return false; throw new AiError(0); } finally { Flight.In(q); }
         }
     }
 }

@@ -284,6 +284,9 @@ namespace BoxBox
         /// Where a pixel is in the scale of 65536 Windows uses for all the screens together, rounded so that it comes back to the same pixel.
         internal static int Scale(int v, int start, int size) { return (int)Math.Ceiling((v - start) * 65536.0 / Math.Max(1, size)); }
         /// Moves the mouse the way a hand does. With the button held, programs of today only follow this: a cursor merely put in place gave them the start and the end, and a drop came out as one dot (seen in Paint on 2026-12-28).
+        /// Lets go of the button of the mouse, in case it was in the middle of a line.
+        [DllImport("user32")] static extern short GetAsyncKeyState(int key);
+        internal static void Release() { if ((GetAsyncKeyState(1) & 0x8000) == 0) return; Input up = new Input(); up.MouseFlags = 4; Send(new Input[] { up }); }
         static void Glide(int x, int y) { Input i = new Input(); i.MouseFlags = 0xC001; i.X = Scale(x, GetSystemMetrics(76), GetSystemMetrics(78)); i.Y = Scale(y, GetSystemMetrics(77), GetSystemMetrics(79)); if (!Send(new Input[] { i })) SetCursorPos(x, y); }
         static Input Moved() { Input i = new Input(); i.MouseFlags = 1; return i; }
         At hover; bool back; // where the mouse of the user was before something was hovered: it goes back after the next look

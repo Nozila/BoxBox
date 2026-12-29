@@ -15,9 +15,17 @@ namespace BoxBox
         public static CultureInfo Br { get { return Lang.Culture; } }
         static readonly Regex Cut = new Regex(@"r\$|\d+(?:[.,]\d+)*|\p{L}+(?:-\p{L}+)*|[+\-*/×÷^()%=,?]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+        const string Twin = "\u0430a\u0435e\u043Eo\u0440p\u0441c\u0445x\u0443y\u0456i\u0455s\u0458j\u0501d\u04BBh\u043Ak\u0442t\u043Cm\u03BFo\u03B1a\u03BDv\u03C1p\u03B9i\u03BAk\u03C5u\u0410A\u0412B\u0415E\u041AK\u041CM\u041DH\u041EO\u0420P\u0421C\u0422T\u0425X\u0406I\u0391A\u0392B\u0395E\u0399I\u039AK\u039CM\u039DN\u039FO\u03A1P\u03A4T\u03A7X";
+        /// What the eye reads: without the characters nobody sees, with the wide and fancy letters made plain and, in the middle of a word, the letter of another alphabet taken for the one it imitates. A name written to look like another one is that other one.
+        internal static string Clear(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return s; bool odd = false; foreach (char c in s) if (c >= 0x2000 || c == 0xAD || c >= 0x34F && c < 0x530 || c == 0x115F || c == 0x1160 || c == 0x180E) { odd = true; break; } if (!odd) return s;
+            StringBuilder b = new StringBuilder(); for (int i = 0; i < s.Length; i++) { char c = s[i]; if (c == 0x3002) { b.Append('.'); continue; } if (c == 0x34F || c == 0x115F || c == 0x1160 || c == 0x180E || c == 0x3164 || c == 0xFFA0 || CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.Format) continue; if (c == 0xD835 && i + 1 < s.Length) { b.Append(Form(s.Substring(i++, 2), NormalizationForm.FormKC)); continue; } if (c >= 0xFF01 && c <= 0xFF61 || c >= 0x24B6 && c <= 0x24E9) { string k = Form(c.ToString(), NormalizationForm.FormKC); b.Append(k == "\u3002" ? "." : k); continue; } b.Append(c); }
+            return Regex.Replace(b.ToString(), @"\w+", delegate(Match m) { string w = m.Value; if (!Regex.IsMatch(w, "[A-Za-z]") || !Regex.IsMatch(w, "[\u0370-\u052F]")) return w; StringBuilder o = new StringBuilder(); foreach (char c in w) { int at = -1; for (int i = 0; i < Twin.Length; i += 2) if (Twin[i] == c) at = i; o.Append(at < 0 ? c : Twin[at + 1]); } return o.ToString(); });
+        }
         public static string Plain(string s)
         {
-            StringBuilder b = new StringBuilder(); foreach (char c in Form(s, NormalizationForm.FormD)) if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) b.Append(char.ToLowerInvariant(c)); return Form(b.ToString(), NormalizationForm.FormC);
+            s = Clear(s); StringBuilder b = new StringBuilder(); foreach (char c in Form(s, NormalizationForm.FormD)) if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) b.Append(char.ToLowerInvariant(c)); return Form(b.ToString(), NormalizationForm.FormC);
         }
         /// Half an emoji, or a character that does not exist, makes Windows refuse the whole text.
         static string Form(string s, NormalizationForm f) { s = s ?? ""; try { return s.Normalize(f); } catch (ArgumentException) { StringBuilder b = new StringBuilder(); foreach (char c in s) if (!char.IsSurrogate(c) && c < 0xFFF0) b.Append(c); try { return b.ToString().Normalize(f); } catch (ArgumentException) { return ""; } } }

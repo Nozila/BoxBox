@@ -164,7 +164,7 @@ namespace BoxBox
         {
             using (Mutex m = new Mutex(false, Channel + ".Gate"))
             {
-                bool mine = false; try { try { mine = m.WaitOne(170000); } catch (AbandonedMutexException) { mine = true; } if (!mine) throw new AiError(-3); if (Model == model) { Touch(); return; } if (!has()) throw new AiError(-5); Stop(); Text(224, 700, ""); V.Write(16, Loading); Touch(); using (Process p = Start(model)) { if (p == null) throw new AiError(-8); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 160000) { int s = V.ReadInt32(16); if (s == Working) { Touch(); return; } if (s == Failed || p.HasExited) throw new AiError(-8); Thread.Sleep(80); } } Stop(); throw new AiError(-3); } finally { if (mine) m.ReleaseMutex(); }
+                bool mine = false; try { try { mine = m.WaitOne(170000); } catch (AbandonedMutexException) { mine = true; } if (!mine) throw new AiError(-3); if (Model == model) { Touch(); return; } if (!has()) throw new AiError(-5); Stop(); Text(224, 700, ""); V.Write(16, Loading); Touch(); using (Process p = Start(model)) { if (p == null) throw new AiError(-8); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 160000) { int s = V.ReadInt32(16); if (s == Working) { Touch(); return; } if (s == Failed || p.HasExited) throw new AiError(-8); if (Flight.Shut) throw new AiError(-9); Thread.Sleep(80); } } Stop(); throw new AiError(-3); } finally { if (mine) m.ReleaseMutex(); }
             }
         }
         static Process Start(string model) { try { return Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--motor " + model) { UseShellExecute = false, CreateNoWindow = true }); } catch (System.ComponentModel.Win32Exception) { return null; } }
@@ -278,7 +278,7 @@ namespace BoxBox
         internal static double Scale(double temp, double margin) { return temp > 0 && margin < Stats.NoMargin ? 87 - margin : temp; }
         internal const double Hot = 85, Fresh = 79; internal static int Breath = 250;
         /// One long task after another keeps the card of a laptop near the temperature where it turns itself off. It rests a few seconds between answers, and only when it is that hot.
-        internal static int Cool() { if (Heat() < Hot) return 0; int n = 0; while (n < 40 && Heat() >= Fresh) { Thread.Sleep(Breath); n++; } return n; }
+        internal static int Cool() { if (Heat() < Hot) return 0; int n = 0; while (n < 40 && !Flight.Shut && Heat() >= Fresh) { Thread.Sleep(Breath); n++; } return n; }
 
         internal static string Arguments(Gguf g, int port)
         {

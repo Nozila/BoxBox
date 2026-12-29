@@ -134,10 +134,19 @@ namespace BoxBox
         const string Script = @"\.(?:exe|msi|bat|cmd|ps1|vbs|js|jse|wsf|scr|reg|lnk|com|hta|jar|dll|cpl|msc)\b";
 
         const string Private = @"\b(?:senha|password|passcode|pin|cvv|cvc|codigo de seguranca|numero do cartao|card number|cartao de credito|token|codigo de verificacao|verification code|cpf|rg|chave pix)\b";
+        /// What the person asked for in the task that is going on.
+        internal static volatile string Asked = "";
+        const string Minds = "claude|chatgpt|codex|copilot|cursor|windsurf|antigravity|perplexity|grok|opencode|lm studio|jan|poe|gemini|deepseek|manus";
+        /// Another assistant: a click there gives an order to somebody else, in the name of the person. Only when they said its name.
+        internal static string Mind(string app, string title, string host)
+        {
+            string a = Talk.Plain(app ?? "").Replace(".exe", "").Trim(), who = null; Match m = Regex.Match(a, "^(?:" + Minds + ")(?: desktop)?$"); if (m.Success) who = m.Value; else if (Browser(app)) { m = Regex.Match(host ?? "", @"(?:^|\.)(?:(claude)\.ai|(chatgpt)\.com|chat\.(openai)\.com|(gemini)\.google\.com|(copilot)\.microsoft\.com|(perplexity)\.ai|(grok)\.com|chat\.(deepseek)\.com|(poe)\.com|(manus)\.im)$"); if (m.Success) for (int i = 1; i < m.Groups.Count; i++) if (m.Groups[i].Success) who = m.Groups[i].Value; if (who == null && string.IsNullOrEmpty(host)) { m = Regex.Match(Talk.Plain(title ?? ""), "(?:^| [-|–] )(claude|chatgpt|google gemini|perplexity|grok|deepseek)(?:$| [-|–] )"); if (m.Success) who = m.Groups[1].Value; } }
+            if (who == null) return null; who = who.Replace(" desktop", ""); return Regex.IsMatch(Talk.Plain(Asked ?? ""), @"\b" + Regex.Escape(who == "openai" ? "chatgpt" : who.Replace("google ", "")) + @"\b") ? null : Lang.T("Esta janela é de outro assistente (") + Talk.Upper(who) + Lang.T("). Só mexo nela quando o pedido diz o nome dele.");
+        }
         /// Why this window is not looked at nor touched; null when it is fine.
         public static string Shut(string app, string title, string address, ICollection<string> never)
         {
-            string t = Talk.Plain(title ?? ""), a = Talk.Plain(app ?? "").Replace(".exe", ""), u = (address ?? "").ToLowerInvariant(); string host = Host(u); if (Regex.IsMatch(a, @"^(?:cmd|powershell|pwsh|windowsterminal|openconsole|conhost|regedit|mmc|taskmgr|consent|avpui|avp|securityhealthhost|securityhealthsystray|keepass|keepassxc|bitwarden|1password|credwiz|wscript|mshta)$") || Regex.IsMatch(t, Vault) && !Browser(app)) return Lang.T("Terminal, senhas e segurança do Windows ficam só com você.");
+            string t = Talk.Plain(title ?? ""), a = Talk.Plain(app ?? "").Replace(".exe", ""), u = (address ?? "").ToLowerInvariant(); string host = Host(u); if (Regex.IsMatch(a, @"^(?:cmd|powershell|pwsh|windowsterminal|openconsole|conhost|regedit|mmc|taskmgr|consent|avpui|avp|securityhealthhost|securityhealthsystray|keepass|keepassxc|bitwarden|1password|credwiz|wscript|mshta)$") || Regex.IsMatch(t, Vault) && !Browser(app)) return Lang.T("Terminal, senhas e segurança do Windows ficam só com você."); string mind = Mind(app, title, host); if (mind != null) return mind;
             if (host != "" && Regex.IsMatch(host, Bank) || Regex.IsMatch(t, BankTitle)) return Lang.T("Banco, pagamento, aposta e tela de login ficam só com você. Eu não leio nem mexo."); if (never != null) foreach (string n in never) { string x = Talk.Plain(n).Trim(); if (x.Length > 1 && (Regex.IsMatch(t, @"\b" + Regex.Escape(x) + @"\b") || a == x || host.Contains(x))) return Lang.T("Você pediu para eu não mexer em ") + n + "."; } return null;
         }
         /// A short code of a program, like the one of the family view, that the user wrote in the request itself. Never in a browser, never a password.
@@ -145,7 +154,11 @@ namespace BoxBox
         /// An inside address of a program that the AI made up. It is not opened, and it is not a reason to stop either.
         internal static bool Made(string u) { return Regex.IsMatch(u ?? "", @"^[a-z][a-z0-9+.-]{2,}://", RegexOptions.IgnoreCase) && !Regex.IsMatch(u, "^(?:https?|file|ftp|ms-[a-z-]+|shell|javascript|vbscript|data):", RegexOptions.IgnoreCase) && !Regex.IsMatch(Talk.Plain(u), Vault); }
         internal static bool Browser(string app) { return Regex.IsMatch(Talk.Plain(app ?? ""), @"^(?:chrome|msedge|firefox|brave|opera|opera_gx|vivaldi|chromium|arc|zen|librewolf)(?:\.exe)?$"); }
-        internal static string Host(string u) { Uri x; if (string.IsNullOrEmpty(u)) return ""; if (!Regex.IsMatch(u, "^[a-z]+://", RegexOptions.IgnoreCase)) u = "https://" + u; return Uri.TryCreate(u, UriKind.Absolute, out x) ? x.Host.ToLowerInvariant() : ""; }
+        /// The address the browser would go to: no letters nobody sees, no wide ones, no code in the name of the site.
+        internal static string Real(string u) { u = Talk.Clear((u ?? "").Trim()); Match m = Regex.Match(u, @"^([a-z][a-z0-9+.-]*://)?([^/?#\\]+)", RegexOptions.IgnoreCase); if (!m.Success) return u; string h = m.Groups[2].Value; for (int i = 0; i < 3 && h.IndexOf('%') >= 0; i++) h = Uri.UnescapeDataString(h); h = Talk.Clear(h); if (h.IndexOf("xn--", StringComparison.OrdinalIgnoreCase) >= 0) try { h = Talk.Clear(new System.Globalization.IdnMapping().GetUnicode(h)); } catch (ArgumentException) { } return m.Groups[1].Value + h + u.Substring(m.Length); }
+        /// The name of a file with the codes undone, as many times as somebody may have hidden it.
+        static string Bare_(string path) { for (int i = 0; i < 3 && path.IndexOf('%') >= 0; i++) path = Uri.UnescapeDataString(path); return Talk.Clear(path); }
+        internal static string Host(string u) { Uri x; if (string.IsNullOrEmpty(u)) return ""; u = Real(u); if (!Regex.IsMatch(u, "^[a-z]+://", RegexOptions.IgnoreCase)) u = "https://" + u; return Uri.TryCreate(u, UriKind.Absolute, out x) ? x.Host.ToLowerInvariant() : ""; }
         static bool Chatting(Sight w, string box) { return w != null && (Regex.IsMatch(Talk.Plain(w.Title + " " + w.App + " " + Host(w.Address).Replace('.', ' ')), Talks)) || Regex.IsMatch(Talk.Plain(box ?? ""), TalkBox); }
 
         /// request: what the user asked; box: where the last text went.
@@ -154,9 +167,9 @@ namespace BoxBox
             why = null; string name = Talk.Plain((at == null ? "" : at.Name) + " " + (s.Verb == "ponto" ? s.Text : s.Target)); if (w != null && w.Shut != null && s.Verb != "abrir" && s.Verb != "janela") { why = w.Shut; return Verdict.No; }
             if (s.Verb == "abrir")
             {
-                string u = s.Target.Trim(); if (Regex.IsMatch(u, @"^(?:https?://|www\.)", RegexOptions.IgnoreCase) || Regex.IsMatch(u, @"^[\w-]+(?:\.[\w-]+)+(?:/|$)") && !Regex.IsMatch(u, Script, RegexOptions.IgnoreCase))
+                string u = Real(s.Target); if (Regex.IsMatch(u, @"^(?:https?://|www\.)", RegexOptions.IgnoreCase) || Regex.IsMatch(u, @"^[\w-]+(?:\.[\w-]+)+(?:/|$)") && !Regex.IsMatch(u, Script, RegexOptions.IgnoreCase))
                 {
-                    string shut = Shut("", "", u, never); if (shut != null) { why = shut; return Verdict.No; } Uri x; string h = Host(u), site = Site(h); if (!Uri.TryCreate(Regex.IsMatch(u, "^https?:", RegexOptions.IgnoreCase) ? u : "https://" + u, UriKind.Absolute, out x)) { why = Lang.T("Esse endereço não faz sentido."); return Verdict.No; } if (Regex.IsMatch(x.AbsolutePath, Script, RegexOptions.IgnoreCase)) { why = Lang.T("Isso baixaria um programa. Se confiar na página, baixe você."); return Verdict.No; }
+                    string shut = Shut("", "", u, never); if (shut != null) { why = shut; return Verdict.No; } Uri x; string h = Host(u), site = Site(h); if (!Uri.TryCreate(Regex.IsMatch(u, "^https?:", RegexOptions.IgnoreCase) ? u : "https://" + u, UriKind.Absolute, out x)) { why = Lang.T("Esse endereço não faz sentido."); return Verdict.No; } if (Regex.IsMatch(Bare_(x.AbsolutePath), Script, RegexOptions.IgnoreCase)) { why = Lang.T("Isso baixaria um programa. Se confiar na página, baixe você."); return Verdict.No; }
                     // An address can carry away what was read on the screen. Long ones only go to places the user named or everybody searches in.
                     string sent = Uri.UnescapeDataString(x.PathAndQuery); if (!Known(site) && !Talk.Plain(request).Contains(site.Split('.')[0]) && (x.Query.Length > 60 || !Mine(Regex.Replace(sent, @"[^\p{L}\p{Nd}]+", " "), request) && x.Query.Length > 1)) { why = Lang.T("Abrir ") + h + Lang.T(" e mandar para lá: ") + Spot.Short(sent, 120) + "?"; return Verdict.Ask; } return Verdict.Go;
                 }
@@ -480,8 +493,8 @@ namespace BoxBox
         string Pick(string who) { Stride n = Open_(Lang.T("Escolhendo a conta")); bool over = false; try { string bad = Pick_(who); over = true; Walk.Ended(n, bad, null); return bad; } finally { if (!over) Walk.Halt(n); } }
         public string Run(out bool good)
         {
-            Walk.Clock = delegate { return clock.ElapsedMilliseconds; }; Walk.Asks(request); string say = null; good = false; bool over = false; try { say = Run_(out good); over = true; return say; }
-            finally { Caused_(); string[] t = thought; Walk.Finish(!over ? "fail" : stopped ? "stop" : good ? "ok" : Open != null ? "ask" : "fail", say, t == null || t[1] == null ? null : Lang.T("Está na tela: ") + t[1]); }
+            Walk.Clock = delegate { return clock.ElapsedMilliseconds; }; Walk.Asks(request); string say = null; good = false; bool over = false; Guard.Asked = request; Ai.Stood = null; going = true; try { say = Run_(out good); if (Ai.Stood != null && !stopped) say += " " + Ai.Stood; over = true; return say; }
+            finally { going = false; Flight.Open(); Caused_(); string[] t = thought; Walk.Finish(!over ? "fail" : stopped ? "stop" : good ? "ok" : Open != null ? "ask" : "fail", say, t == null || t[1] == null ? null : Lang.T("Está na tela: ") + t[1]); }
         }
         /// "motivo ..." is not a step: it is why the next ones were chosen.
         internal static string Motive(string line) { Match m = Regex.Match((line ?? "").Trim(), @"^[-*•`\s]*motivo\s*:?\s+(\S.*)$", RegexOptions.IgnoreCase); return m.Success ? m.Groups[1].Value.Trim('`', ' ') : null; }
@@ -492,7 +505,7 @@ namespace BoxBox
             string a = Given; Given = null; if (a == null) { clock.Stop(); try { a = Question(q); } finally { clock.Start(); } Check(); } a = (a ?? "").Trim(); Open = a == "" ? q : null; if (a == "") return null; extra += " " + a; heard += " " + q + " " + a; /* the words of the question are of the AI, and give no permission */ if (Which.Secret(q, a)) { coded = true; Walk.Secret(a); } told.Add("perguntei: " + q + " Resposta: " + a); return a;
         }
         bool denied; /* the user said no */ readonly HashSet<string> pages = new HashSet<string>(); bool chose; // opened by the AI in this task. chose: the question about the account was already dealt with
-        public void Stop() { stopped = true; System.Net.WebRequest q = flying; if (q != null) q.Abort(); /* the model does not go on thinking about what nobody wants any more */ } volatile System.Net.WebRequest flying; /* the time of the user does not count as time of the work */ internal void Rest(bool on) { if (on) clock.Stop(); else clock.Start(); } public bool Stopped { get { return stopped; } }
+        volatile bool going; public void Stop() { stopped = true; if (going) Flight.Cut(); System.Net.WebRequest q = flying; if (q != null) q.Abort(); /* the model does not go on thinking about what nobody wants any more */ } volatile System.Net.WebRequest flying; /* the time of the user does not count as time of the work */ internal void Rest(bool on) { if (on) clock.Stop(); else clock.Start(); } public bool Stopped { get { return stopped; } }
         static readonly string Halt = Lang.T("Parei. Nada mais vai ser feito.");
 
         /// "no Google Fotos, qual álbum...": what is named is already open in front, so the answer is there and not in a search.

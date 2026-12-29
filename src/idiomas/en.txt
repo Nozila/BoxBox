@@ -4738,3 +4738,12 @@ Só ouvi o chiado do microfone. Fale mais perto dele, ou abaixe o reforço do mi
 Ouvi uma voz, mas não entendi as palavras. Fale de novo, um pouco mais perto do microfone.	I heard a voice, but did not understand the words. Say it again, a little closer to the microphone.
 O ouvido ainda estava abrindo. Fale de novo: agora ele abre mais rápido.	The ear was still opening. Say it again: now it opens faster.
 O microfone funcionou, mas não ouvi ninguém falar.	The microphone worked, but I did not hear anybody speak.
+Esta janela é de outro assistente (	This window belongs to another assistant (
+). Só mexo nela quando o pedido diz o nome dele.	). I only touch it when the request says its name.
+ Quem trabalhou foi a reserva: 	 The spare one did the work: 
+Parando…	Stopping…
+Mandei parar, mas o agente ainda não confirmou. Use o botão Parar na tela.	I told it to stop, but the agent has not confirmed yet. Use the Stop button on the screen.
+Não tem nada rodando agora.	Nothing is running now.
+Essa chave não parece ser daqui: as de 	This key does not look like it belongs here: the ones of 
+ começam com 	 start with 
+. Confira se copiou a certa.	. Check that you copied the right one.
