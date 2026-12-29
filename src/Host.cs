@@ -45,7 +45,7 @@ namespace BoxBox
         public int Command { get { int c = view.ReadByte(26); if (c != 0) view.Write(26, (byte)0); return c; } set { view.Write(26, (byte)value); changed.Set(); } }
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk", "loads", "reels" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk", "loads", "reels", "net", "cams" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -186,8 +186,12 @@ namespace BoxBox
             };
             Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
             Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); easel.Back(); Save(); mice.Rest(); monitor.ForgetInterruption(); };
+            sentry = new Sentry(delegate { return monitor.InGame; }, delegate(string say, bool phone) { ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (phone) Away_(say); }, null); }); if (config.Has("day")) sentry.Start();
             Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = 600000; rounds.Tick += delegate { Rounds(); }; rounds.Start(); Rounds(); if (open) Open();
         }
+        readonly Sentry sentry;
+        /// The network of the house, by itself, only when the person asked for that. Somebody that had never been there is told once.
+        void House_() { if (!config.Has("day") || monitor.InGame) return; ThreadPool.QueueUserWorkItem(delegate { List<Thing> l; try { l = Lan.Round(delegate { return quitting || monitor.InGame; }); } catch (Exception) { return; } if (l == null || l.Count == 0) return; string say = l.Count == 1 ? Lang.T("Aparelho novo na sua rede: ") + l[0].Title + " (" + l[0].Ip + "). " + l[0].Proof : l.Count + Lang.T(" aparelhos novos na sua rede. Veja em Dia a dia, Rede de casa."); ui.Post(delegate { if (quitting) return; if (!monitor.InGame) Tell(Short(say)); Away_(say); }, null); }); }
         void On(WaitHandle h, Action a) { ThreadPool.RegisterWaitForSingleObject(h, delegate { ui.Post(delegate { if (!quitting) a(); }, null); }, null, -1, false); }
         void Lower(int by, string why) { config = link.Read(); if (config.CurveGood()) { config.CurveFailed(config.GpuCurve); note = Lang.T("O driver da placa falhou com a sua curva ligada. Ela não será mais usada."); Mine(); return; } if (config.CardSet.Count > 0) { config.CardSet.Clear(); note = Lang.T("O driver da placa falhou com o seu ajuste ligado. Voltei tudo ao original."); Mine(); return; } config.GpuBad = config.GpuBad == 0 ? config.GpuOffset : Math.Min(config.GpuBad, config.GpuOffset); config.GpuClean = 0; config.GpuOffset = Math.Max(0, config.GpuOffset - by); note = why; Mine(); }
         void Mine() { link.Write(config, false); Use(); }
@@ -214,7 +218,7 @@ namespace BoxBox
         /// Called now and then: the plug, the hour and, once a week when asked for, the driver.
         void Rounds()
         {
-            if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); Renew_(); if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
+            if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); Renew_(); House_(); if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
             {
                 try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; string chip = DriverNews.Chip(); DriverNews n = DriverNews.Ask(chip); if (n.Problem != null) return; DriverCase why = n.Version == seen ? null : DriverCase.Of(mine, since, n, Path.GetDirectoryName(file), chip, DateTime.Now); bool worth = why != null && why.Worth; File.WriteAllText(stamp, worth ? n.Version : seen); if (worth) /* a version with nothing for this person is not news */ ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + ". " + why.Text + Lang.T(" Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             });
@@ -372,7 +376,7 @@ namespace BoxBox
         }
         void Quit()
         {
-            if (quitting) return; quitting = true; link.Closing = true; save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; link.Closing = true; sentry.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
         }
     }
 

@@ -448,7 +448,16 @@ const EN = {
   "Voltar": "Back",
   "Direto entre os dois, cifrada de ponta a ponta.": "Straight between the two, encrypted end to end.",
   "Usar o computador daqui": "Use the computer from here",
-  "Tela ao vivo, mouse e teclado": "Live screen, mouse and keyboard"
+  "Tela ao vivo, mouse e teclado": "Live screen, mouse and keyboard",
+  "Câmeras": "Cameras",
+  "No computador, em Dia a dia, Câmeras, coloque uma câmera e ligue “Ver as câmeras pelo celular”.": "On the computer, in Day to day, Cameras, add a camera and turn on “See the cameras on the phone”.",
+  "Imagem de ": "Picture from ",
+  "Chamando": "Calling",
+  "Agora": "Now",
+  "Sem imagem": "No picture",
+  "Ocorrências": "Events",
+  "Nada aconteceu.": "Nothing happened.",
+  "A foto não está mais guardada.": "That photo is no longer kept."
 };
 let now = null; try { now = localStorage.lingua; } catch (e) { } if (now !== 'pt' && now !== 'en') now = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 const L = s => now === 'en' && Object.hasOwn(EN, s) ? EN[s] : s, LOC = () => now === 'en' ? 'en-US' : 'pt-BR';

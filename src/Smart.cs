@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace BoxBox
+{
+    /// One light, plug or relay. Bright: from 1 to 100, or -1 when it only goes on and off.
+    sealed class Switch_ { public string Id, Name; public bool On; public int Bright = -1; }
+
+    /// Accessories that answer to anybody in the house, by the way their makers document. The ones that only answer to the account of the maker stay out.
+    static class Smart
+    {
+        internal const string Hue = "hue"; internal static readonly string[] Ways = { "hue", "shelly", "wled", "tasmota", "yeelight", "kasa" };
+        internal static string Way(Thing t) { return Array.Find(Ways, delegate(string k) { return t.Door(k) != null; }); }
+        /// A Hue bridge only opens to who pressed its button.
+        internal static bool Waits(Thing t) { return Way(t) == "hue" && Pockets.Get(Hue, t.Id) == null; }
+        static HomeTrouble Silent { get { return new HomeTrouble(Lang.T("O aparelho não respondeu. Ele está ligado?")); } }
+        internal static string Port = ""; // the tests put the one of their invented devices
+        static object Ask(Thing t, string method, string path, object body)
+        {
+            string s = body == null ? null : Ai.Js().Serialize(body); Back b = Yard.Ask(new Uri("http://" + t.Ip + Port + path), method, s == null ? null : Encoding.UTF8.GetBytes(s), s == null ? null : "application/json", null, null, 1 << 20, 4000); if (b == null) throw Silent; if (b.Code == 401) throw new HomeTrouble(Lang.T("Esse aparelho tem senha. Controle ele pelo Home Assistant ou pelo aplicativo da marca.")); if (b.Code >= 300) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); try { return Ai.Js().DeserializeObject(b.Text); } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; }
+        }
+        static int Number(object o) { try { return o == null ? 0 : (int)Math.Round(Convert.ToDouble(o, CultureInfo.InvariantCulture)); } catch (InvalidCastException) { return 0; } catch (FormatException) { return 0; } catch (OverflowException) { return 0; } }
+        static int Part(object o, int of) { return Math.Max(1, Math.Min(100, (int)Math.Round(Number(o) * 100.0 / of))); }
+
+        /// After the button of the bridge is pressed. null when it worked.
+        internal static string Pair(Thing t)
+        {
+            object[] l = Ai.List(Ask(t, "POST", "/api", Ai.Map("devicetype", "boxbox#pc"))); object o = l.Length == 0 ? null : l[0]; string key = Ai.Get(Ai.Get(o, "success"), "username") as string; if (key != null && Regex.IsMatch(key, @"^[\w-]{10,100}$")) return Pockets.Put(Hue, t.Id, key) ? null : Lang.T("Não consegui gravar. Tente de novo."); return Number(Ai.Get(Ai.Get(o, "error"), "type")) == 101 ? Lang.T("Aperte o botão redondo da ponte Hue e, em até 30 segundos, toque em Ligar de novo.") : Lang.T("A ponte Hue recusou o pedido.");
+        }
+        internal static List<Switch_> List(Thing t)
+        {
+            List<Switch_> l = new List<Switch_>(); string w = Way(t); if (w == null || Waits(t)) return l; if (w == "hue") { Dictionary<string, object> d = Ask(t, "GET", "/api/" + Pockets.Get(Hue, t.Id) + "/lights", null) as Dictionary<string, object>; if (d == null) { Pockets.Put(Hue, t.Id, null); throw new HomeTrouble(Lang.T("A ponte Hue esqueceu este computador. Ligue de novo.")); } foreach (KeyValuePair<string, object> x in d) { if (!Regex.IsMatch(x.Key, @"^\d{1,4}$") || l.Count >= 100) continue; object s = Ai.Get(x.Value, "state"); l.Add(new Switch_ { Id = x.Key, Name = Yard.Clean(Ai.Get(x.Value, "name") as string) ?? x.Key, On = Ai.Yes(s, "on"), Bright = Ai.Get(s, "bri") == null ? -1 : Part(Ai.Get(s, "bri"), 254) }); } Learn(t, l); return l; }
+            Switch_ one = new Switch_ { Id = "0", Name = t.Title }; if (w == "wled") { object o = Ask(t, "GET", "/json/state", null); if (o == null) throw Silent; one.On = Ai.Yes(o, "on"); one.Bright = Part(Ai.Get(o, "bri"), 255); }
+            else if (w == "shelly") { if (t.Door("shelly") == "1") { object o = Ask(t, "GET", "/status", null); object[] r = Ai.List(Ai.Get(o, "relays")), g = Ai.List(Ai.Get(o, "lights")); if (r.Length == 0 && g.Length == 0) return l; for (int i = 0; i < r.Length && i < 8; i++) l.Add(new Switch_ { Id = i.ToString(), Name = t.Title + (r.Length > 1 ? " " + (i + 1) : ""), On = Ai.Yes(r[i], "ison") }); if (r.Length == 0) l.Add(new Switch_ { Id = "light", Name = t.Title, On = Ai.Yes(g[0], "ison"), Bright = Ai.Get(g[0], "brightness") == null ? -1 : Part(Ai.Get(g[0], "brightness"), 100) }); return l; } Dictionary<string, object> all = Ask(t, "GET", "/rpc/Shelly.GetStatus", null) as Dictionary<string, object>; if (all == null) throw Silent; foreach (KeyValuePair<string, object> x in all) { Match m = Regex.Match(x.Key, @"^(switch|light):(\d)$"); if (m.Success) l.Add(new Switch_ { Id = x.Key, Name = t.Title, On = Ai.Yes(x.Value, "output"), Bright = m.Groups[1].Value == "light" ? Part(Ai.Get(x.Value, "brightness"), 100) : -1 }); } if (l.Count > 1) for (int i = 0; i < l.Count; i++) l[i].Name += " " + (i + 1); return l; }
+            else if (w == "tasmota") one.On = (Ai.Get(Ask(t, "GET", "/cm?cmnd=Power", null), "POWER") as string ?? Ai.Get(Ask(t, "GET", "/cm?cmnd=Power1", null), "POWER1") as string) == "ON";
+            else if (w == "yeelight") { object[] r = Ai.List(Ai.Get(Bulb(t, "get_prop", "power", "bright"), "result")); if (r.Length < 2) throw Silent; one.On = r[0] as string == "on"; one.Bright = Part(int.Parse(Regex.Match(r[1] as string ?? "", @"^\d{1,3}|$").Value.PadLeft(1, '0')), 100); }
+            else { object s = Ai.Get(Ai.Get(Kasa(t, "{\"system\":{\"get_sysinfo\":{}}}"), "system"), "get_sysinfo"); if (s == null) throw Silent; one.On = Number(Ai.Get(s, "relay_state")) == 1; } l.Add(one); return l;
+        }
+        /// The names of the lamps stay with the bridge, so that a sentence can be understood without asking it again.
+        static void Learn(Thing t, List<Switch_> l) { if (l.TrueForAll(delegate(Switch_ x) { return t.Door("lamp " + x.Id) == x.Name; })) return; Lan.Edit(delegate(Lan w) { Thing y = w.Find(t.Id); if (y != null) foreach (Switch_ x in l) y.Doors["lamp " + x.Id] = x.Name; }); }
+        /// bright: -1 leaves it as it is.
+        internal static void Set(Thing t, string id, bool on, int bright)
+        {
+            string w = Way(t), word = on ? "on" : "off"; if (w == null || !Regex.IsMatch(id ?? "", @"^(?:\d{1,4}|light|(?:switch|light):\d)$")) throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede.")); if (bright > 100) bright = 100; if (bright == 0) { on = false; word = "off"; bright = -1; }
+            if (w == "hue") { string key = Pockets.Get(Hue, t.Id); if (key == null) throw new HomeTrouble(Lang.T("Ligue a ponte Hue antes, em Rede de casa.")); Dictionary<string, object> s = Ai.Map("on", on); if (on && bright > 0) s["bri"] = Math.Max(1, bright * 254 / 100); object[] r = Ai.List(Ask(t, "PUT", "/api/" + key + "/lights/" + id + "/state", s)); if (r.Length > 0 && Ai.Get(r[0], "error") != null) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); }
+            else if (w == "wled") { Dictionary<string, object> s = Ai.Map("on", on); if (on && bright > 0) s["bri"] = Math.Max(1, bright * 255 / 100); Ask(t, "POST", "/json/state", s); }
+            else if (w == "shelly") { Match m = Regex.Match(id, @"^(switch|light):(\d)$"); if (m.Success) Ask(t, "GET", "/rpc/" + (m.Groups[1].Value == "light" ? "Light" : "Switch") + ".Set?id=" + m.Groups[2].Value + "&on=" + (on ? "true" : "false") + (on && bright > 0 && m.Groups[1].Value == "light" ? "&brightness=" + bright : ""), null); else if (id == "light") Ask(t, "GET", "/light/0?turn=" + word + (on && bright > 0 ? "&brightness=" + bright : ""), null); else Ask(t, "GET", "/relay/" + id + "?turn=" + word, null); }
+            else if (w == "tasmota") Ask(t, "GET", "/cm?cmnd=Power%20" + word, null);
+            else if (w == "yeelight") { object r = Bulb(t, "set_power", word, "smooth", 400); if (Ai.Get(r, "error") != null) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); if (on && bright > 0) Bulb(t, "set_bright", bright, "smooth", 400); }
+            else if (Number(Ai.Get(Ai.Get(Ai.Get(Kasa(t, "{\"system\":{\"set_relay_state\":{\"state\":" + (on ? 1 : 0) + "}}}"), "system"), "set_relay_state"), "err_code") ?? 1) != 0) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido."));
+        }
+        /// One line of text there and one back. https://www.yeelight.com/download/Yeelight_Inter-Operation_Spec.pdf
+        static object Bulb(Thing t, string what, params object[] with)
+        {
+            int port; if (!int.TryParse(t.Door("yeelight"), out port)) port = 55443; try { using (TcpClient c = new TcpClient()) using (Stream s = Line_.Dial(c, t.Ip, port, false, 4000)) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(Ai.Map("id", 1, "method", what, "params", with)) + "\r\n"); s.Write(b, 0, b.Length); for (int n = 0; n < 6; n++) { StringBuilder l = new StringBuilder(); int x; while ((x = s.ReadByte()) != 10) { if (x < 0 || l.Length > 8192) throw Silent; l.Append((char)x); } object o = Ai.Js().DeserializeObject(l.ToString()); if (Number(Ai.Get(o, "id")) == 1) return o; } throw Silent; } }
+            catch (IOException) { throw Silent; } catch (ArgumentException) { throw Silent; } catch (InvalidOperationException) { throw Silent; }
+        }
+        /// The old plugs of TP-Link hide the text with each letter of the one before.
+        internal static byte[] Hide(string text) { byte[] b = Encoding.UTF8.GetBytes(text), r = new byte[b.Length + 4]; r[0] = (byte)(b.Length >> 24); r[1] = (byte)(b.Length >> 16); r[2] = (byte)(b.Length >> 8); r[3] = (byte)b.Length; byte k = 171; for (int i = 0; i < b.Length; i++) r[4 + i] = k = (byte)(b[i] ^ k); return r; }
+        internal static string Bare(byte[] b) { byte[] r = new byte[b.Length]; byte k = 171; for (int i = 0; i < b.Length; i++) { r[i] = (byte)(b[i] ^ k); k = b[i]; } return Encoding.UTF8.GetString(r); }
+        internal static object Kasa(Thing t, string what)
+        {
+            int port; if (!int.TryParse(t.Door("kasa"), out port)) port = 9999; try { using (TcpClient c = new TcpClient()) using (Stream s = Line_.Dial(c, t.Ip, port, false, 4000)) { byte[] b = Hide(what), h = new byte[4]; s.Write(b, 0, b.Length); int have = 0; while (have < 4) { int k = s.Read(h, have, 4 - have); if (k <= 0) throw Silent; have += k; } int n = h[0] << 24 | h[1] << 16 | h[2] << 8 | h[3]; if (n < 2 || n > 65536) throw Silent; byte[] all = new byte[n]; have = 0; while (have < n) { int k = s.Read(all, have, n - have); if (k <= 0) throw Silent; have += k; } return Ai.Js().DeserializeObject(Bare(all)); } }
+            catch (IOException) { throw Silent; } catch (ArgumentException) { throw Silent; } catch (InvalidOperationException) { throw Silent; }
+        }
+    }
+}

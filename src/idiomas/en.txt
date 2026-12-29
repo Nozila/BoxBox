@@ -5686,3 +5686,305 @@ Medindo a partida	Measuring the session
 Tudo calmo por aqui	All calm here
 Início	Home
 No jogo	In game
+Esse endereço não é da sua rede.	That address is not on your network.
+Aparelho 	Device 
+Não identificado	Not identified
+Anunciou o serviço 	Announced the service 
+É por ele que esta casa sai para a internet.	This is how the house reaches the internet.
+É este computador.	It is this computer.
+Respondeu como câmera pelo ONVIF.	Answered as an ONVIF camera.
+Respondeu como Roku pelo SSDP.	Answered as a Roku over SSDP.
+Anunciou AirPlay como HomePod.	Announced AirPlay as a HomePod.
+Anunciou AirPlay como Apple TV.	Announced AirPlay as an Apple TV.
+Anunciou AirPlay como Mac.	Announced AirPlay as a Mac.
+Anunciou AirPlay: 	Announced AirPlay: 
+Respondeu como TV da LG pelo SSDP.	Answered as an LG TV over SSDP.
+Respondeu como lâmpada Yeelight.	Answered as a Yeelight lamp.
+Respondeu como tomada da TP-Link.	Answered as a TP-Link plug.
+A página dele diz que usa Tasmota.	Its own page says it runs Tasmota.
+de impressão.	for printing.
+Respondeu pelo SSDP como aparelho que toca vídeo ou som.	Answered over SSDP as a device that plays video or sound.
+Respondeu como impressora pelo SSDP.	Answered as a printer over SSDP.
+Respondeu como roteador pelo SSDP.	Answered as a router over SSDP.
+Anunciou ser acessório do Apple Casa.	Announced itself as an Apple Home accessory.
+Anunciou ser aparelho Matter.	Announced itself as a Matter device.
+Tem aberta a porta 	Has port 
+, usada por câmeras. Pode ser uma.	 open, used by cameras. It may be one.
+Respondeu com nome de rede do Windows.	Answered with a Windows network name.
+de arquivos.	for files.
+dos aparelhos da Apple.	of Apple devices.
+O endereço físico é da Amazon: Echo, Fire TV ou Kindle.	The physical address belongs to Amazon: Echo, Fire TV or Kindle.
+Só se sabe a marca, pelo começo do endereço físico.	Only the brand is known, from the start of the physical address.
+Usa um endereço inventado, como fazem celulares e notebooks novos. Não disse mais nada.	Uses a made-up address, as new phones and laptops do. It said nothing else.
+Está na rede, mas não disse o que é.	It is on the network, but did not say what it is.
+Já estou olhando a rede.	I am already looking at the network.
+Com um jogo aberto eu não olho a rede. Tente quando fechar.	I don't look at the network while a game is open. Try again when you close it.
+Não achei uma rede de casa: confira o cabo ou o Wi-Fi.	I didn't find a home network: check the cable or the Wi-Fi.
+Parei porque um jogo abriu.	I stopped because a game opened.
+Parei no meio, como você pediu.	I stopped halfway, as you asked.
+O Windows marca esta rede como pública. Só olho se ela for sua e você confirmar.	Windows marks this network as public. I only look if it is yours and you confirm it.
+Roteador	Router
+Talvez câmera	Maybe a camera
+TV ou caixa de TV	TV or TV box
+Caixa de som	Speaker
+Impressora	Printer
+Central da casa	Home hub
+Tomada ou relé	Plug or relay
+Acessório	Accessory
+fotos	photos
+A câmera não respondeu.	The camera did not answer.
+A câmera não aceitou o usuário ou a senha.	The camera did not accept the user or the password.
+A câmera recusou o pedido.	The camera refused the request.
+A câmera não ofereceu vídeo.	The camera did not offer any video.
+A câmera só manda vídeo H.265, que ainda não abro. No aplicativo dela, troque o segundo vídeo para H.264.	The camera only sends H.265 video, which I can't open yet. In its app, change the second stream to H.264.
+Use o número da câmera na sua rede, como 192.168.0.21, ou o endereço inteiro que começa com rtsp ou http.	Use the camera's number on your network, like 192.168.0.21, or the whole address starting with rtsp or http.
+Esse endereço respondeu, mas não com imagem.	That address answered, but not with a picture.
+O vídeo parou de chegar.	The video stopped arriving.
+A câmera mandou algo que não é vídeo.	The camera sent something that is not video.
+Esta câmera ficou sem endereço de vídeo. Tire e coloque de novo.	This camera has no video address. Remove it and add it again.
+O Windows não conseguiu abrir o vídeo desta câmera.	Windows could not open this camera's video.
+A câmera não tem vídeo nesse endereço.	The camera has no video at that address.
+Esta câmera manda um tipo de vídeo que ainda não abro: 	This camera sends a kind of video I can't open yet: 
+Veja quem está no seu Wi-Fi e no cabo. Nada foi olhado ainda.	See who is on your Wi-Fi and cable. Nothing has been looked at yet.
+ aparelhos na última olhada, 	 devices in the last look, 
+Aparelhos	Devices
+Ninguém foi procurado	Nobody has been looked for
+O Box Box chama cada endereço da sua rede e escuta quem responde. Só a sua rede, sem senha nenhuma, e nada sai do computador.	Box Box calls each address of your network and listens for answers. Only your network, with no passwords, and nothing leaves the computer.
+Olhando…	Looking…
+Olhar a minha rede	Look at my network
+Na rede	On the network
+Já estiveram aqui	Have been here
+Mostrar	Show
+Olhar a rede	Look at the network
+É a minha rede, pode olhar	It is my network, go ahead
+Olhar agora	Look now
+Demora de um a dois minutos. Para se um jogo abrir.	Takes one to two minutes. Stops if a game opens.
+Repetir sozinho e avisar aparelho novo	Repeat by itself and warn about new devices
+Repetir sozinho	Repeat by itself
+Só nesta rede, e nunca com jogo aberto.	Only on this network, and never with a game open.
+Novo	New
+Apelido	Nickname
+Apelido, como “TV da sala”	Nickname, like “Living room TV”
+Marca: 	Brand: 
+Modelo: 	Model: 
+Endereço físico: 	Physical address: 
+Portas que atendem: 	Ports that answer: 
+Visto pela primeira vez: 	First seen: 
+Visto por último: 	Last seen: 
+Tirar da lista	Remove from the list
+Como cada um é reconhecido	How each one is recognized
+Só pelo que o próprio aparelho responde: anúncios de rede, nome, portas abertas e o começo do endereço físico. Sem prova, fica como não identificado. Aparelho com Wi-Fi dormindo pode não aparecer.	Only by what the device itself answers: network announcements, name, open ports and the start of the physical address. Without proof, it stays as not identified. A device with its Wi-Fi asleep may not show up.
+Roteador da casa	Home router
+Câmera do portão	Gate camera
+TV da sala	Living room TV
+Cozinha	Kitchen
+Fita de LED da mesa	Desk LED strip
+O aparelho não respondeu. Ele está ligado?	The device did not answer. Is it on?
+Ver esta câmera	See this camera
+A Amazon não dá a um programa de computador um jeito oficial de mandar no Echo. Aqui eu mostro se ele está na rede; para controlar, ligue ao Home Assistant e depois a ele em Ajustes, Conexões.	Amazon gives computer programs no official way to control an Echo. Here I show whether it is on the network; to control it, connect it to Home Assistant and then connect that in Settings, Connections.
+O HomePod só aceita comandos dos aparelhos da Apple. Aqui eu mostro se ele está na rede.	A HomePod only takes commands from Apple devices. Here I show whether it is on the network.
+Ele já pertence a uma central, como o Apple Casa ou o Google Home, e só obedece a ela. Pelo Home Assistant, o Box Box também controla.	It already belongs to a hub, like Apple Home or Google Home, and only obeys it. Through Home Assistant, Box Box controls it too.
+O aparelho não disse em que volume está.	The device did not say what its volume is.
+No primeiro toque, a TV pergunta na tela dela se este computador pode. Aceite por lá.	On the first tap, the TV asks on its own screen whether this computer may. Accept it there.
+Aperte o botão redondo da ponte Hue e, em até 30 segundos, toque em Ligar.	Press the round button on the Hue bridge and, within 30 seconds, tap Turn on.
+ligado em 	on at 
+Chamando a câmera…	Calling the camera…
+Sem imagem nova	No new picture
+Ao vivo, 	Live, 
+Veja as câmeras da casa e receba aviso do que importa.	See the cameras of the house and get warned about what matters.
+ vigiando	 watching
+Câmeras	Cameras
+Nenhuma câmera ainda	No cameras yet
+Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Any camera on your Wi-Fi or cable that accepts ONVIF, RTSP or photos over the network works: Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
+Colocar uma câmera	Add a camera
+Procurar na rede	Search the network
+Suas câmeras	Your cameras
+Vigiar	Watch
+Avisa qualquer movimento	Warns about any movement
+Avisa: 	Warns: 
+Imagem de 	Picture from 
+Girar para a esquerda	Turn left
+Girar para a direita	Turn right
+Girar para cima	Turn up
+Girar para baixo	Turn down
+Aproximar	Zoom in
+Afastar	Zoom out
+Voltar às outras	Back to the others
+Ver grande	See it large
+Endereço da câmera	Camera address
+Nome da câmera	Camera name
+Usuário da câmera	Camera user
+Senha da câmera	Camera password
+Nome, como “Portão”	Name, like “Gate”
+Falta o endereço da câmera.	The camera address is missing.
+Câmera 	Camera 
+Conferir e colocar	Check and add
+O usuário e a senha são os da câmera, escolhidos no aplicativo dela. Ficam cifrados neste computador. Eu não tento senha nenhuma por conta própria. Em algumas, é preciso ligar o ONVIF ou o RTSP no aplicativo.	The user and password are the camera's own, chosen in its app. They stay encrypted on this computer. I never try any password on my own. On some cameras, ONVIF or RTSP has to be turned on in the app.
+Vigiar: 	Watch: 
+Não vigiar	Don't watch
+Avisar quando	Warn when
+Avisar quando, como “gente no portão”	Warn when, like “someone at the gate”
+Vazio, avisa qualquer movimento.	Empty, it warns about any movement.
+Sensibilidade ao movimento	Sensitivity to movement
+Pouca	Low
+Muita	High
+Horário	Hours
+22 h às 6 h	10 pm to 6 am
+8 h às 18 h	8 am to 6 pm
+Aviso	Warning
+Só aqui	Only here
+Aqui e no celular	Here and on the phone
+No celular chega o texto, nunca a foto.	The phone gets the text, never the photo.
+Tirar esta câmera daqui? A senha guardada é apagada. As ocorrências ficam.	Remove this camera from here? The saved password is erased. The events stay.
+Tirar a câmera	Remove the camera
+Quando algo se mexe, a IA deste computador olha a foto e confere.	When something moves, the AI on this computer looks at the photo and checks.
+Sem uma IA escolhida em Ajustes, Voz e IA, eu aviso todo movimento.	Without an AI chosen in Settings, Voice and AI, I warn about every movement.
+A IA escolhida não vê imagens, então eu aviso todo movimento.	The chosen AI can't see pictures, so I warn about every movement.
+Quando algo se mexe, a foto vai para a IA que você escolheu, na internet.	When something moves, the photo goes to the AI you chose, on the internet.
+A IA escolhida é da internet. Enquanto você não deixar as fotos saírem, eu aviso todo movimento.	The chosen AI is on the internet. Until you let the photos out, I warn about every movement.
+Guarda e privacidade	Storage and privacy
+Guardar ocorrências por	Keep events for
+3 dias	3 days
+14 dias	14 days
+60 dias	60 days
+Espaço no disco, no máximo	Disk space, at most
+Fotos para uma IA da internet	Photos to an AI on the internet
+Ver as câmeras pelo celular	See the cameras on the phone
+Sim	Yes
+Só nos aparelhos que você já ligou em Ajustes, Conexões. Desligado, nenhuma imagem sai deste computador.	Only on the devices you already connected in Settings, Connections. When off, no picture leaves this computer.
+Ocorrências	Events
+De qual câmera	From which camera
+Ocorrências das últimas 24 horas	Events of the last 24 hours
+Nada aconteceu	Nothing happened
+Quando algo se mexer, a foto e a hora ficam aqui.	When something moves, the photo and the time stay here.
+Toque em Vigiar em uma câmera para o Box Box ficar de olho, mesmo com esta janela fechada.	Tap Watch on a camera and Box Box keeps an eye on it, even with this window closed.
+Ver todas	See all
+, não era o que você pediu	, not what you asked for
+, sem conferir: 	, not checked: 
+A foto desta ocorrência já foi apagada.	The photo of this event was already erased.
+Apagar esta	Erase this one
+Portão	Gate
+gente no portão	someone at the gate
+Quintal	Backyard
+Uma pessoa com uma caixa parada no portão.	A person with a box standing at the gate.
+Um carro passando na rua.	A car passing in the street.
+O roteador não respondeu.	The router did not answer.
+O roteador não deixa os programas da casa verem as portas dele. O UPnP está desligado, ou ele não tem.	The router does not let the programs of the house see its ports. UPnP is off, or it has none.
+Essa porta já está aberta para outro aparelho.	That port is already open for another device.
+Este roteador só abre portas sem hora para fechar. Escolha “até eu fechar”.	This router only opens ports with no closing time. Choose “until I close it”.
+O roteador não deixa programas mudarem isso. Só pelo painel dele.	The router does not let programs change this. Only its own panel does.
+O roteador recusou o pedido	The router refused the request
+Essa porta não existe.	That port does not exist.
+comandos a distância	remote commands
+comandos a distância, sem proteção	remote commands, with no protection
+a página de um aparelho	the page of a device
+arquivos do Windows	Windows files
+a tela do Windows	the Windows screen
+a tela do computador	the computer screen
+vídeo de câmera	camera video
+câmera ou gravador	a camera or recorder
+Câmera aberta para a internet: 	Camera open to the internet: 
+Porta de risco aberta: 	Risky port open: 
+Qualquer pessoa na internet alcança essa câmera pela porta 	Anyone on the internet can reach this camera through port 
+. Se a senha for fraca, ela vê a sua casa.	. If the password is weak, they see your house.
+Ela dá em 	It leads to 
+ e serve para 	 and is used for 
+ Feche se você não abriu de propósito.	 Close it if you did not open it on purpose.
+O provedor divide o seu endereço	Your provider shares your address
+O endereço de fora do roteador (	The router's outside address (
+) não é da internet. Abrir porta aqui não basta para alguém de fora entrar: peça um IP público ao provedor.	) is not on the internet. Opening a port here is not enough for someone outside to get in: ask your provider for a public IP.
+O UPnP está ligado	UPnP is on
+Com ele, qualquer programa da sua rede abre portas sem perguntar. Jogos usam isso. Se você não precisa, desligue no painel do roteador.	With it, any program on your network opens ports without asking. Games use it. If you don't need it, turn it off in the router's panel.
+Nenhuma porta aberta por UPnP	No ports open through UPnP
+As que foram abertas à mão no painel do roteador podem não aparecer aqui.	The ones opened by hand in the router's panel may not show up here.
+ dia	 day
+Abrir a porta 	Open port 
+ da internet para este computador (	 from the internet to this computer (
+). Qualquer pessoa na internet vai poder tentar entrar por ela, 	). Anyone on the internet will be able to try to get in through it, 
+até você fechar.	until you close it.
+por 	for 
+Endereço na internet: 	Address on the internet: 
+Conectado há 	Connected for 
+Ele não respondeu por UPnP, então as portas só aparecem no painel dele.	It did not answer over UPnP, so the ports only show in its own panel.
+Abrir o painel	Open the panel
+A senha do painel é digitada por você, na página dele. O resto dos ajustes depende do modelo: entre e peça ao agente o que quer mudar.	You type the panel's password yourself, on its page. The other settings depend on the model: sign in and ask the agent for what you want to change.
+Portas abertas	Open ports
+Nenhuma aberta por programas da casa.	None opened by programs of the house.
+Abrir uma porta	Open a port
+Segurança	Security
+Fechar a porta 	Close port 
+, desligada	, off
+, fecha em 	, closes in 
+Fechar esta porta? O programa que a abriu pode parar de receber conexões de fora.	Close this port? The program that opened it may stop receiving connections from outside.
+Fechar a porta	Close the port
+Abrir a porta	Open the port
+Número da porta	Port number
+A porta é um número de 1 a 65535.	The port is a number from 1 to 65535.
+Tipo	Type
+Por quanto tempo	For how long
+até eu fechar	until I close it
+havia muitos avisos ao mesmo tempo	there were too many warnings at the same time
+não há IA escolhida	there is no AI chosen
+a IA escolhida não vê imagens	the chosen AI can't see pictures
+a IA escolhida é da internet, e você não ligou o envio de imagens	the chosen AI is on the internet, and you did not turn on sending pictures
+há um jogo aberto, e a IA daqui dividiria a placa com ele	a game is open, and the AI here would share the graphics card with it
+a IA não se decidiu	the AI could not decide
+houve movimento.	something moved.
+apareceu o que você pediu para vigiar.	what you asked me to watch for showed up.
+houve movimento. Não conferi se é o que você pediu: 	something moved. I did not check if it is what you asked for: 
+O aparelho recusou a conversa.	The device refused the conversation.
+Tocar	Play
+Ligar pela rede	Turn on over the network
+Volume	Volume
+Esse aparelho não aceita isso pela rede.	That device does not accept this over the network.
+Chamei. Ela só liga se “ligar pela rede” estiver ativado nos ajustes dela.	I called it. It only turns on if “turn on over the network” is enabled in its settings.
+O aparelho parou de responder.	The device stopped answering.
+Não consegui chamar o aparelho pela rede.	I could not call the device over the network.
+O Roku está com o controle pela rede desligado. Ligue em Configurações, Sistema, Configurações avançadas.	The Roku has control over the network turned off. Turn it on in Settings, System, Advanced system settings.
+O aparelho recusou o pedido.	The device refused the request.
+Nada está tocando nele agora.	Nothing is playing on it now.
+A TV não deixou. Aceite o pedido que aparece na tela dela e tente de novo.	The TV did not allow it. Accept the request that shows on its screen and try again.
+Esse aparelho tem senha. Controle ele pelo Home Assistant ou pelo aplicativo da marca.	That device has a password. Control it through Home Assistant or the maker's app.
+Aperte o botão redondo da ponte Hue e, em até 30 segundos, toque em Ligar de novo.	Press the round button on the Hue bridge and, within 30 seconds, tap Turn on again.
+A ponte Hue recusou o pedido.	The Hue bridge refused the request.
+A ponte Hue esqueceu este computador. Ligue de novo.	The Hue bridge forgot this computer. Connect it again.
+Ligue a ponte Hue antes, em Rede de casa.	Connect the Hue bridge first, in Home network.
+e mais 	and more: 
+Ainda não olhei a sua rede. Abri a página: toque em Olhar a minha rede e eu mostro quem está nela.	I haven't looked at your network yet. I opened the page: tap Look at my network and I'll show who is on it.
+Olhei 	I looked 
+Nenhum aparelho novo.	No new devices.
+Não vi nenhum.	I didn't see any.
+ aparelho: 	 device: 
+ aparelhos: 	 devices: 
+Você ainda não colocou nenhuma câmera. Abri a página para colocar.	You haven't added a camera yet. I opened the page where you add one.
+Nada nas últimas 24 horas.	Nothing in the last 24 hours.
+ ocorrência nas últimas 24 horas:	 event in the last 24 hours:
+ ocorrências nas últimas 24 horas:	 events in the last 24 hours:
+Nenhuma estava vigiando.	None was watching.
+Parei de vigiar: 	I stopped watching: 
+Parei de vigiar todas as câmeras.	I stopped watching all the cameras.
+Vigiando: 	Watching: 
+Aviso qualquer movimento.	I'll warn about any movement.
+Aviso quando: 	I'll warn when: 
+ Sem uma IA que possa olhar as fotos, aviso todo movimento. Veja em Câmeras.	 Without an AI that can look at the photos, I warn about every movement. See Cameras.
+Abrindo as câmeras.	Opening the cameras.
+Abrindo: 	Opening: 
+Qual câmera? Tem 	Which camera? There is 
+Nenhuma aberta por programas da casa. As abertas à mão no painel podem não aparecer.	None opened by programs of the house. The ones opened by hand in the panel may not show up.
+Abertas: 	Open: 
+Abrir ou fechar porta precisa de um sim seu. Peça quando estiver aqui.	Opening or closing a port needs a yes from you. Ask when you are here.
+Ainda não conversei com o seu roteador. Olhe a rede uma vez, em Rede de casa.	I haven't talked to your router yet. Look at the network once, in Home network.
+ do roteador. O programa que a usa pode parar de receber conexões de fora.	 of the router. The program using it may stop receiving connections from outside.
+Porta aberta: 	Port open: 
+O roteador aceitou, mas a porta não aparece na lista dele: 	The router accepted, but the port does not show in its list: 
+ O seu provedor divide o endereço, então quem está fora ainda pode não conseguir entrar.	 Your provider shares the address, so people outside may still not be able to get in.
+Essa porta não estava aberta por UPnP.	That port was not open through UPnP.
+Porta fechada: 	Port closed: 
+: volume em 	: volume at 
+: ligado em 	: on at 
+Rede de casa	Home network
+Aparelho novo na sua rede: 	New device on your network: 
+ aparelhos novos na sua rede. Veja em Dia a dia, Rede de casa.	 new devices on your network. See Day to day, Home network.
+Falando com o roteador…	Talking to the router…
+câmera	camera
+câmeras	cameras
