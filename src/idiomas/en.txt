@@ -7637,3 +7637,23 @@ Falta terminar na loja	To be finished in the store
  parte	 part
  partes	 parts
  não terminou de baixar	 has not finished downloading
+Núcleo por núcleo	Core by core
+ núcleos iguais	 equal cores
+ rápido e 	 fast and 
+ rápidos e 	 fast and 
+ pequeno	 small
+ pequenos	 small
+Os núcleos são todos iguais, então um limite de clock vale igual para todos.	All cores are the same, so a clock limit applies equally to all of them.
+Medido neste computador: os núcleos pequenos chegam a 	Measured on this computer: the small cores reach 
+ do clock dos rápidos. Quando o termostato segura os rápidos, os pequenos baixam na mesma proporção, e nunca mais que isso.	 of the clock of the fast ones. When the thermostat holds the fast ones, the small ones come down in the same proportion, and never more than that.
+O fabricante informou ao Windows que os núcleos pequenos chegam a 	The maker told Windows that the small cores reach 
+ do clock dos rápidos. Uso isso até terminar de medir aqui.	 of the clock of the fast ones. I use that until I finish measuring here.
+Ainda não sei quanto os núcleos pequenos rendem perto dos rápidos. Até medir, não limito os pequenos além do teto dos rápidos.	I do not know yet how far the small cores go next to the fast ones. Until I measure it, I do not limit the small ones beyond the ceiling of the fast ones.
+Clock e uso de cada um, ao vivo, e quem são os rápidos e os pequenos.	Clock and use of each one, live, and which are the fast and the small ones.
+Não consegui ler os núcleos	I could not read the cores
+O Windows não informou os contadores do processador. O resto da página continua valendo.	Windows did not provide the processor counters. The rest of the page still applies.
+Lendo os núcleos	Reading the cores
+Guardado	Parked
+Núcleo 	Core 
+Rápido 	Fast 
+Pequeno 	Small 

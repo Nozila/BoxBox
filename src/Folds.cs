@@ -17,6 +17,7 @@ namespace BoxBox
             new string[] { "machine", "curve", Lang.T("Voltagem e clock, ponto a ponto"), "curva undervolt mv volts curve voltage" },
             new string[] { "machine", "fans", Lang.T("Ventoinhas da placa"), "curva ventoinha fans" },
             new string[] { "machine", "cpu", Lang.T("Processador nos jogos"), "turbo epp speed shift nucleos plano cores plan" },
+            new string[] { "machine", "cores", Lang.T("Núcleo por núcleo"), "cada nucleo rapidos pequenos clock ghz performance efficiency each core" },
             new string[] { "machine", "proof", Lang.T("Antes e depois do ajuste da placa"), "comparar ganho resultado compare gain" },
             new string[] { "machine", "volts", Lang.T("Limite de energia e voltagem do processador"), "pl1 pl2 throttlestop" },
             new string[] { "controls", "presets", Lang.T("Opções dos perfis"), "tomada bateria viagem plug" },
