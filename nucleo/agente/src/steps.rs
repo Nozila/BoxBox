@@ -1,5 +1,7 @@
 //! The lines the AI writes, "clicar 12 "Salvar como"", as things to do: `Step.Parse` of src/Agent.cs.
 use crate::rx::{group, rx};
+use boxbox_guarda::address::host;
+use boxbox_guarda::text::{short, units};
 use std::fmt;
 
 const VERBS: [&str; 23] = [
@@ -85,6 +87,41 @@ impl Line {
         let nothing = is(&["arrastar"]) && self.text.as_deref().unwrap_or("").is_empty();
         let blank = !is(&["ler", "ver", "escrever"]) && self.id.is_none() && self.target.is_empty();
         (!nowhere && !nothing && !blank).then_some(self)
+    }
+}
+
+/// A name that fits in one line of what the person sees.
+pub(crate) fn cut(s: &str) -> String {
+    let s = s.replace('\n', " ");
+    if units(&s) > 46 { short(&s, 46) } else { s }
+}
+
+/// "https://www.exemplo.com/x" is "exemplo.com", and a program is its own name.
+pub(crate) fn opened(target: &str) -> String {
+    let web = rx!(r"(?i)^https?://").hit(target);
+    if web { host(target).replace("www.", "") } else { cut(target) }
+}
+
+impl Line {
+    /// What the person sees while it happens. `name` is the one on the screen, "" when there is none.
+    pub fn doing(&self, name: &str) -> String {
+        let n = cut(if name.is_empty() { &self.target } else { name });
+        let text = self.text.as_deref().unwrap_or("");
+        match self.verb.as_str() {
+            "abrir" => format!("Abrindo {}", opened(&self.target)),
+            "janela" => format!("Indo para {n}"),
+            "clicar" => format!("Clicando em {n}"),
+            "duplo" => format!("Abrindo {n}"),
+            "direito" => format!("Botão direito em {n}"),
+            "passar" => format!("Olhando {n}"),
+            "escrever" if n.is_empty() => "Escrevendo".to_owned(),
+            "escrever" => format!("Escrevendo em {n}"),
+            "tecla" => format!("Apertando {}", self.target),
+            "rolar" => "Rolando a tela".to_owned(),
+            "esperar" => format!("Esperando {n}"),
+            "ler" => "Olhando a tela".to_owned(),
+            _ => text.to_owned(),
+        }
     }
 }
 

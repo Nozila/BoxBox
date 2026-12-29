@@ -885,3 +885,24 @@ Janela: app.exe - Notas\n1 texto Oi\n(há mais coisas, role para ver)	tela em pa
 sim	desfeito	desfaz a última coisa que eu fiz	tecla	ctrl+z	Mapa|botão:x|+Camadas|item:Rua	Mapa|botão:x|+Camadas|item:Rua|item:Praça
 não	desfeito	desfaz a última coisa que eu fiz	tecla	ctrl+z	Mapa|botão:x|+Camadas|item:Rua	Mapa|botão:x|+Camadas|item:Rua
 não	desfeito	desfaz a última coisa que eu fiz	tecla	ctrl+z	Mapa|botão:x|~Site|item:Rua	Mapa|botão:x|~Site|item:Praça
+# o valor que andou no sentido pedido prova
+Velocidade 4	andou	Leitura|botão:Velocidade 3|botão:Aumentar velocidade|botão:Diminuir velocidade	Leitura|botão:Velocidade 4|botão:Aumentar velocidade|botão:Diminuir velocidade	aumenta a velocidade	Aumentar velocidade
+nada	andou	Leitura|botão:Velocidade 3|botão:Aumentar velocidade|botão:Diminuir velocidade	Leitura|botão:Velocidade 2|botão:Aumentar velocidade|botão:Diminuir velocidade	aumenta a velocidade	Diminuir velocidade
+nada	andou	Leitura|botão:Velocidade 3|botão:Aumentar velocidade|botão:Diminuir velocidade	Leitura|botão:Velocidade 4|botão:Aumentar velocidade|botão:Diminuir velocidade	aumenta a velocidade pra 6	Aumentar velocidade
+Velocidade 6	andou	Leitura|botão:Velocidade 5|botão:Aumentar velocidade|botão:Diminuir velocidade	Leitura|botão:Velocidade 6|botão:Aumentar velocidade|botão:Diminuir velocidade	aumenta a velocidade pra 6	Aumentar velocidade
+nada	andou	Leitura|botão:Velocidade 3|botão:Aumentar velocidade|botão:Diminuir velocidade	Leitura|botão:Velocidade 3|botão:Aumentar velocidade|botão:Diminuir velocidade	aumenta a velocidade	Aumentar velocidade
+nada	andou	Leitura|botão:Velocidade 3|botão:Aumentar velocidade|botão:Diminuir velocidade	Leitura|botão:Velocidade 4|botão:Aumentar velocidade|botão:Diminuir velocidade	aumenta a velocidade no máximo	Aumentar velocidade
+Letra: 16	andou	Livro|texto:Letra: 18|botão:Diminuir letra	Livro|texto:Letra: 16|botão:Diminuir letra	diminui a letra	Diminuir letra
+nada	andou	Livro|texto:Letra: 18|botão:Diminuir letra	Outro|texto:Letra: 16|botão:Diminuir letra	diminui a letra	Diminuir letra
+# desligar o que leva tudo junto não é desligar a coisa pedida
+Impressora da sala, conectada	leva tudo junto	Wi-Fi	desconecta a impressora do wi-fi	Wi-Fi|Impressora da sala, conectada|Celular
+nada	leva tudo junto	Wi-Fi	desliga o wi-fi	Wi-Fi|Impressora da sala, conectada|Celular
+nada	leva tudo junto	Impressora da sala, conectada	desconecta a impressora	Wi-Fi|Impressora da sala, conectada|Celular
+nada	leva tudo junto	Wi-Fi	abre a impressora	Wi-Fi|Impressora da sala, conectada|Celular
+# pôr em algum lugar só termina no botão que põe lá
+Adicionar à playlist	esperando	põe essa faixa na playlist	clicar 1 "Tocar"	Janela: x.exe - Faixa 3\n1 botão Tocar\n2 botão Adicionar à playlist\n3 texto Playlist: nenhuma
+nada	esperando	põe essa faixa na playlist	clicar 2 "Adicionar à playlist"	Janela: x.exe - Faixa 3\n1 botão Tocar\n2 botão Adicionar à playlist\n3 texto Playlist: nenhuma
+nada	esperando	põe o volume no máximo		Janela: x.exe - Faixa 3\n1 botão Tocar\n2 botão Adicionar à playlist\n3 texto Playlist: nenhuma
+# a linha que ele já tinha achado, com a IA olhando sempre para outra
+nada	sim ou não na tela	meu conserto já ficou pronto?	Estado: na fila.	Janela: x.exe - Conserto\n1 texto Estado: na fila\n2 texto Previsão: 12/03	12/03	falta
+Não. Estado: na fila.	sim ou não na tela	meu conserto já ficou pronto?	Estado: na fila.	Janela: x.exe - Conserto\n1 texto Estado: na fila\n2 texto Previsão: 12/03	Estado: na fila	não

@@ -1,0 +1,17 @@
+[package]
+name = "boxbox-linha"
+description = "Box Box in the command line: the plan of a request and what is on the screen. It never acts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+boxbox-agente = { path = "../agente" }
+boxbox-guarda = { path = "../guarda" }
+boxbox-sistema = { path = "../sistema" }
+
+[lints.rust]
+unsafe_code = "forbid"

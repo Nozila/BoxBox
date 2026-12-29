@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --component clippy
       - run: cargo test --workspace --locked --no-fail-fast
+      - name: O laço nos pedidos do laboratório, com uma IA inventada
+        run: cargo test --locked -p boxbox-agente --test laboratorio -- --nocapture --test-threads=1
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
       - name: Toda biblioteca usada está em TERCEIROS.md, com a licença certa
         if: always() && matrix.os == 'ubuntu-latest'
