@@ -76,7 +76,9 @@ namespace BoxBox
             Shortage(r, m, facts, say); Heat(r, m, kept, facts, say); r.Findings.Sort(delegate(Finding a, Finding b) { return b.Weight.CompareTo(a.Weight); }); Pull(r, facts); List<Moment> loose = Loose(kept); Wants(r, loose.Count, m.Count); return r;
         }
         /// 60 for stories, the rate of the screen for games where reaction decides.
-        public static int Goal(string key, int hz) { foreach (string k in Fast) if ((key ?? "").Contains(k)) return Math.Max(60, hz); return 60; }
+        public static int Goal(string key, int hz) { return Quick(key) ? Math.Max(60, hz) : 60; }
+        /// Known by name as a game where reaction decides.
+        public static bool Quick(string key) { foreach (string k in Fast) if ((key ?? "").Contains(k)) return true; return false; }
         static readonly string[] Fast = { "battlefield", "overwatch", "counter", "valorant", "league", "fortnite", "apex", "rainbow", "call-of-duty", "warzone", "rocket", "dota", "the-finals", "marvel-rivals", "deadlock", "pubg" }; // only the starting point: the goal can be changed on each game
         static void Bars(Report r, List<Moment> m)
         {

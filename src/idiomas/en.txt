@@ -4349,3 +4349,59 @@ Mandei 	I sent
  para a Lixeira	 to the Recycle Bin
  ficaram de fora: em uso ou já não estavam lá.	 left out: in use or no longer there.
  Dá para restaurar por lá.	 You can restore from there.
+Deixa a tela acompanhar o jogo, quando ela tem G-SYNC. Taxa fixa desliga isso.	Lets the screen follow the game, when it has G-SYNC. Fixed rate turns that off.
+Taxa fixa	Fixed rate
+DLSS escolhido no jogo	DLSS chosen in the game
+Geração de quadros no jogo	Frame generation in the game
+Geração	Frame gen
+Reflex escolhido no jogo	Reflex chosen in the game
+O tipo de jogo foi escolhido por você.	You chose the kind of game.
+Trato como jogo de história, porque a última parte jogada foi a campanha.	I treat it as a story game, because the last part played was the campaign.
+Trato como jogo de disputa, pelo nome dele.	I treat it as a competitive game, going by its name.
+Trato como jogo de disputa, porque a última parte jogada foi a online.	I treat it as a competitive game, because the last part played was the online one.
+Trato como jogo de disputa, porque ele vem com anti-cheat ({0}).	I treat it as a competitive game, because it comes with an anti-cheat ({0}).
+Trato como jogo de história, porque não achei anti-cheat na pasta dele.	I treat it as a story game, because I found no anti-cheat in its folder.
+Não sei dizer o tipo deste jogo. Escolha ao lado para eu considerar isso também.	I can't tell what kind of game this is. Choose it on the side so that I can take it into account.
+Ainda não medi este jogo neste computador. Jogue 5 minutos com ele na frente e eu digo o que mudar e por quê.	I haven't measured this game on this computer yet. Play it for 5 minutes in front and I'll say what to change and why.
+Medi {0} de 5 minutos deste jogo. Ainda é pouco para recomendar.	I have measured {0} of 5 minutes of this game. That is still too little to recommend anything.
+a placa segura o jogo em {0} do tempo	the graphics card holds the game back {0} of the time
+o processador segura o jogo em {0} do tempo	the processor holds the game back {0} of the time
+um limite prende o jogo em {0} FPS	a limit holds the game at {0} FPS
+nada segura o jogo a maior parte do tempo	nothing holds the game back most of the time
+Em {0} min medidos aqui: {1} FPS em média, e {2}.	In {0} min measured here: {1} FPS on average, and {2}.
+A memória de vídeo chegou a {0} de {1} GB.	Video memory reached {0} of {1} GB.
+A tela vai a {0} Hz.	The screen goes up to {0} Hz.
+O FPS ficou preso em {0} em {1} do tempo	The frame rate was held at {0} for {1} of the time
+, e é o driver que está em {0}. A sua tela mostra até {1}.	, and it is the driver that is set to {0}. Your screen shows up to {1}.
+, o mesmo número do limite do jogo. A meta aqui é {0}.	, the same number as the limit in the game. The goal here is {0}.
+, a taxa que o jogo pede à tela. Ela vai a {0} Hz.	, the rate the game asks the screen for. It goes up to {0} Hz.
+, e o V-Sync do jogo está ligado. É a causa mais provável.	, and V-Sync is on in the game. That is the most likely cause.
+O FPS encosta nos {0} Hz da tela em {1} do tempo, e com V-Sync cada quadro pronto espera a vez. Em jogo de disputa isso atrasa a resposta. Sem ele a imagem pode aparecer cortada.	The frame rate sits at the screen's {0} Hz for {1} of the time, and with V-Sync each finished frame waits its turn. In a competitive game that delays the response. Without it the image may tear.
+A placa segura o jogo em {0} do tempo, e é aí que os quadros fazem fila. Menos fila é resposta mais rápida.	The graphics card holds the game back {0} of the time, and that is when frames queue up. A shorter queue means a faster response.
+ Se o jogo tiver Reflex, prefira ele.	 If the game has Reflex, prefer that.
+Quadro criado pela placa não responde ao mouse. O FPS contado vai cair, porque parte dele é criada, mas a resposta melhora.	A frame created by the graphics card does not respond to the mouse. The FPS shown will drop, because part of it is created, but the response gets better.
+A memória de vídeo chegou a {0} de {1} GB, e textura é o que mais ocupa.	Video memory reached {0} of {1} GB, and textures take the most of it.
+Os seus benchmarks deram {0} de FPS com essa troca.	Your benchmarks showed {0} FPS with this change.
+A placa segura o jogo em {0} do tempo, com {1} FPS para uma meta de {2}. 	The graphics card holds the game back {0} of the time, with {1} FPS for a goal of {2}. 
+O DLSS desenha menos pontos e completa a imagem.	DLSS draws fewer pixels and fills in the image.
+Este modo desenha menos pontos por quadro.	This mode draws fewer pixels per frame.
+O processador segura o jogo em {0} do tempo, então baixar os gráficos quase não ajuda. Quadros criados pela placa não dependem dele. A imagem fica mais fluida, a resposta não.	The processor holds the game back {0} of the time, so lowering the graphics hardly helps. Frames created by the graphics card do not depend on it. The image gets smoother, the response does not.
+ Se o jogo tiver geração de quadros própria, prefira ela.	 If the game has its own frame generation, prefer that.
+Em {0} do tempo o FPS passou dos {1} Hz da tela, e esses quadros a mais não aparecem. O limite poupa calor.	For {0} of the time the frame rate went past the screen's {1} Hz, and those extra frames are never shown. The limit saves heat.
+O FPS balança: {0} em média e {1} nos momentos mais lentos. Ele fica em {2} ou mais em {3} do tempo, e um ritmo constante parece mais fluido que uma média maior.	The frame rate swings: {0} on average and {1} at the slowest moments. It stays at {2} or more for {3} of the time, and an even pace looks smoother than a higher average.
+A placa usou {0} da força que já mostrou neste computador. 	The graphics card used {0} of the power it has already shown on this computer. 
+Sobra para deixar o chão nítido ao longe.	There is room to keep the ground sharp in the distance.
+Energia no máximo aqui só esquenta.	Maximum power here only adds heat.
+Muda no arquivo do jogo.	Changes the game's own file.
+Muda no driver da NVIDIA, só para este jogo.	Changes the NVIDIA driver, for this game only.
+Pelo que medi, não há nada para mudar aqui.	Going by what I measured, there is nothing to change here.
+Nada muda sem o seu clique, e o valor de antes fica guardado.	Nothing changes without your click, and the previous value is kept.
+. Gravado e conferido. Para voltar, use Desfazer o que mudei, nos ajustes do jogo.	. Saved and checked. To go back, use Undo what I changed, in the game settings.
+. Guardado no driver e conferido. Para voltar, use Desfazer o que mudei, nos ajustes do driver.	. Saved in the driver and checked. To go back, use Undo what I changed, in the driver settings.
+O driver voltou ao que era antes do Box Box.	The driver is back to what it was before Box Box.
+Tipo de jogo	Kind of game
+Disputa	Competitive
+História	Story
+Recomendado para este jogo	Recommended for this game
+Filtro de textura	Texture filtering
+Aplicar	Apply

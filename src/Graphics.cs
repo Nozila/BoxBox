@@ -73,8 +73,12 @@ namespace BoxBox
 
         // ---- finding the file
         /// part: "Campanha" or "Online" for games that keep one file for each.
-        public static GameFile Read(string exe, string part) { string kind, f = Where(exe, part, out kind); try { return f == null ? null : Parse(f, kind, Text(File.ReadAllBytes(f)).Split('\n')); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
-        public static GameFile Again(GameFile g) { try { return Parse(g.Path, g.Kind, Text(File.ReadAllBytes(g.Path)).Split('\n')); } catch (IOException) { return g; } catch (UnauthorizedAccessException) { return g; } }
+        public static GameFile Read(string exe, string part) { string kind, f = Where(exe, part, out kind); try { return f == null ? null : Parse(f, kind, Text(Look(f)).Split('\n')); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
+        public static GameFile Again(GameFile g) { try { return Parse(g.Path, g.Kind, Text(Look(g.Path)).Split('\n')); } catch (IOException) { return g; } catch (UnauthorizedAccessException) { return g; } }
+        /// Reads without standing in the way of the game, that may be saving at this very moment.
+        static byte[] Look(string path) { using (FileStream s = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (MemoryStream m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); } }
+        /// Where this game keeps its settings, or null.
+        internal static string At(string exe, string part) { string kind; return Where(exe, part, out kind); }
         static string Newest(string best, string f) { return File.Exists(f) && (best == null || File.GetLastWriteTime(f) > File.GetLastWriteTime(best)) ? f : best; }
         static string Where(string exe, string part, out string kind)
         {

@@ -50,6 +50,7 @@ namespace BoxBox
         public int Fans { get; set; } public int FanCpu { get; set; } public int FanGpu { get; set; } // 1 = told to run at maximum; rpm, -1 = not known
         public double Core { get; set; } public int[] Cores { get; set; } // busiest logical processor and all of them, percent
         public int Locked { get; set; }          // the frame rate the game is being held at, 0 = none
+        public string Dlss { get; set; } public string Made { get; set; } public string Reflex { get; set; } // what the game has written in its own file, null = not known
         [ScriptIgnore] public string Exe;        // full path of the game
         public double VideoUsed { get; set; } public double VideoTotal { get; set; } // memory of the graphics chip, GB
         public int Hz { get; set; } public bool Unplugged { get; set; } public double Lately { get; set; } // fastest rate of the screen; stutters in the last seconds
@@ -338,7 +339,7 @@ namespace BoxBox
         readonly Forecast forecast; readonly Nvidia gpu = new Nvidia(); readonly Adapter other = new Adapter(); readonly Counters counters = new Counters(); readonly Busy busy = new Busy(); readonly Balancer balance = new Balancer(); readonly Background background = new Background(); readonly Recorder recorder; readonly Learner learner; readonly Shelf shelf;
         readonly List<Session> sessions = new List<Session>(); readonly List<string> heavy = new List<string>(); readonly List<int> usual = new List<int>(), peaks = new List<int>();
         volatile bool stopping, watching, again; volatile Config config; volatile int gameId; Found found; Session session; string game, candidate, problem, ts, ceilingOf, thermo = "off"; DateTime opened; bool shifted, allowed = true, refusal; int before = -1, chosen = -1; double ceiling = 100, suspicion, scanIn = 12, over; bool learnt;
-        Lamp lamp = new Lamp(); string path; Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
+        readonly Written written = new Written(); Lamp lamp = new Lamp(); string path; Stopwatch swept, tsAge; readonly Stopwatch ceilingAge = Stopwatch.StartNew(); Thread scan;
         public Action<Stats> Report; public Action<string, string> Met; public Action<string> Learned; public Action<int, string> Lowered; public Action<int> Clean; public Action<Failure> Broke; public Action<int> Scorched; public Func<bool> Tuning; public Action<bool> Playing; public Action<Stats> Extra;
         internal Session Current { get { return session; } } public bool InGame { get { return gameId != 0; } }
         public string FailureFile { get { return Path.Combine(folder, "falhas.json"); } } public string History { get { return Path.Combine(folder, "historico"); } }
@@ -517,7 +518,7 @@ namespace BoxBox
             Stats s = new Stats(); MemoryInfo m = new MemoryInfo(); if (GlobalMemoryStatusEx(m)) { s.FreeGb = m.Free / 1073741824.0; s.TotalGb = m.Total / 1073741824.0; }
             FindTs(15000); s.Ts = ts != null; if (ts != ceilingOf || ceilingAge.ElapsedMilliseconds > 30000) { ceilingOf = ts; ceiling = string.IsNullOrEmpty(ts) ? 100 : ThrottleStop.Ceiling(ts); ceilingAge.Restart(); }
             counters.Read(s); Panel(s); s.Ceiling = !s.Ts && thermostat != null && config.Thermostat && thermostat.Obeyed ? config.Ceiling : ceiling; s.CpuHot = s.CpuTemp >= s.Ceiling - 2; gpu.Read(s); if (gpu.Missing) other.Read(s); s.Unplugged = !Plugged; if (hzAge == null || hzAge.ElapsedMilliseconds > 60000) { hzAge = Stopwatch.StartNew(); hz = Watcher.Fastest(); } s.Hz = hz;
-            s.Game = game; if (game != null) { s.Name = found.Name; s.Key = found.Key; s.Part = found.Part; s.Played = (int)(DateTime.UtcNow - opened).TotalSeconds; } s.Fps = control.Fps; s.Low = control.Low; s.Worst = control.Worst; s.Stutters = control.Stutters; s.Offset = control.Offset; s.Cap = control.Cap; s.Ready = control.Ready;
+            s.Game = game; if (game != null) { s.Name = found.Name; s.Key = found.Key; s.Part = found.Part; written.Fill(s, path, found.Part); s.Played = (int)(DateTime.UtcNow - opened).TotalSeconds; } s.Fps = control.Fps; s.Low = control.Low; s.Worst = control.Worst; s.Stutters = control.Stutters; s.Offset = control.Offset; s.Cap = control.Cap; s.Ready = control.Ready;
             Blame.Watch(s); s.Heavy.AddRange(heavy); if (Extra != null) Extra(s); s.Candidate = candidate; if (problem != null) s.Problem = problem; return s;
         }
         public void Dispose() { stopping = true; wake.Set(); if (thread.IsAlive) thread.Join(5000); else { gpu.Close(); busy.Dispose(); } counters.Dispose(); }
