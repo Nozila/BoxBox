@@ -128,7 +128,7 @@ namespace BoxBox
         readonly Dictionary<string, string> guards = new Dictionary<string, string>();
         void Guarded(string key, GameInfo g)
         {
-            string say; TextBlock t = Get<TextBlock>("GameGuard"); if (example) { say = key == "battlefield-6" ? Lang.T("Anti-cheat: EA Javelin. O Box Box só mede por fora.") : null; } else if (!guards.TryGetValue(key, out say)) { guards[key] = null; string exe = g.Path, name = g.Name; ThreadPool.QueueUserWorkItem(delegate { Shield.Found f = Shield.Of(exe, name); if (f.Name == null) return; Window.Dispatcher.BeginInvoke(new Action(delegate { guards[key] = "Anti-cheat: " + f.Name + Lang.T(". O Box Box só mede por fora."); if (game == key) { t.Text = guards[key]; t.Visibility = Visibility.Visible; } })); }); }
+            string say; TextBlock t = Get<TextBlock>("GameGuard"); if (example) { say = key == "battlefield-6" ? Lang.T("Anti-cheat: EA Javelin. O Box Box só mede por fora.") : null; } else if (!guards.TryGetValue(key, out say)) { guards[key] = null; string exe = g.Path, name = g.Name; Behind_(delegate { Shield.Found f = Shield.Of(exe, name); if (f.Name == null) return; Window.Dispatcher.BeginInvoke(new Action(delegate { guards[key] = "Anti-cheat: " + f.Name + Lang.T(". O Box Box só mede por fora."); if (game == key) { t.Text = guards[key]; t.Visibility = Visibility.Visible; } })); }, delegate(string bad) { guards[key] = Lang.T("Não consegui ver se este jogo tem anti-cheat."); if (game == key) { t.Text = guards[key]; t.Visibility = Visibility.Visible; } }); }
             t.Text = say ?? ""; t.Visibility = If(say != null);
         }
         // ---- settings: what was taught inside games

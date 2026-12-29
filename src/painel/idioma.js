@@ -1,6 +1,15 @@
 'use strict';
 // The page in two languages. It is written in Portuguese; this is the English of each text. The computer says which one the person uses, and until then the phone's own language decides.
 const EN = {
+  "Lendo no computador": "Reading on the computer",
+  "Leva alguns segundos.": "It takes a few seconds.",
+  "Conectando": "Connecting",
+  "Procurando o computador": "Looking for the computer",
+  "Desligado agora": "Off now",
+  "Depois de algumas partidas medidas, o que se repete nelas aparece aqui.": "After a few measured matches, what repeats in them shows up here.",
+  "Não consegui ler esta conversa": "I couldn't read this conversation",
+  "Caem na pasta escolhida no computador.": "They land in the folder chosen on the computer.",
+  " Nada é aberto sozinho.": " Nothing is opened by itself.",
   "O computador respondeu com um erro.": "The computer answered with an error.",
   "Isso já não estava mais no computador.": "That was no longer on the computer.",
   "O computador não permitiu isso.": "The computer did not allow that.",

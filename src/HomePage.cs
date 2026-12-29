@@ -16,10 +16,10 @@ namespace BoxBox
         void Net_()
         {
             if (example) { if (lan == null) lan = netBlank ? new Lan() : SampleLan(); NetFill(); return; }
-            if (netTimer == null) { netTimer = new DispatcherTimer(); netTimer.Interval = TimeSpan.FromMilliseconds(700); netTimer.Tick += delegate { if (page != "net") { netTimer.Stop(); shownNet = null; if (netFresh.Count > 0) { List<string> seen = new List<string>(netFresh); netFresh.Clear(); ThreadPool.QueueUserWorkItem(delegate { Lan.Edit(delegate(Lan w) { foreach (Thing t in w.All) if (seen.Contains(t.Id)) t.New = false; }); }); } return; } if (Window.IsVisible && Window.WindowState != WindowState.Minimized) NetFill(); }; }
+            if (netTimer == null) { netTimer = new DispatcherTimer(); netTimer.Interval = TimeSpan.FromMilliseconds(700); netTimer.Tick += delegate { if (page != "net") { netTimer.Stop(); shownNet = null; if (netFresh.Count > 0) { List<string> seen = new List<string>(netFresh); netFresh.Clear(); Behind_(delegate { Lan.Edit(delegate(Lan w) { foreach (Thing t in w.All) if (seen.Contains(t.Id)) t.New = false; }); }, delegate(string say) { foreach (string x in seen) netFresh.Add(x); }); } return; } if (Window.IsVisible && Window.WindowState != WindowState.Minimized) NetFill(); }; }
             if (!netTimer.IsEnabled) { netTimer.Start(); GateLook(); } NetFill();
         }
-        void LookAt_(bool open) { if (example || Lan.Busy) return; netAsk = false; netNote = null; ThreadPool.QueueUserWorkItem(delegate { List<Thing> news; string bad = Lan.Run(delegate { return link.Stats.Game != null; }, open, out news); Window.Dispatcher.BeginInvoke(new Action(delegate { netAsk = bad == Lan.Public; netNote = netAsk ? null : bad; NetFill(); })); }); NetFill(); }
+        void LookAt_(bool open) { if (example || Lan.Busy) return; netAsk = false; netNote = null; Behind_(delegate { List<Thing> news; string bad = Lan.Run(delegate { return link.Stats.Game != null; }, open, out news); Window.Dispatcher.BeginInvoke(new Action(delegate { netAsk = bad == Lan.Public; netNote = netAsk ? null : bad; NetFill(); })); }, delegate(string say) { netAsk = false; netNote = say; NetFill(); }); NetFill(); }
         void NetFill()
         {
             if (page != "net") return; if (!example) { long now = Lan.Stamp; if (lan == null || now != lanStamp || lanLost != null && Turn_()) { lanLost = Lan.Lost; lanStamp = now; lan = Lan.Now; foreach (Thing t in lan.All) if (t.New) netFresh.Add(t.Id); } }

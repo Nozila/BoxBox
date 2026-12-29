@@ -617,7 +617,6 @@
 6 de 	6 of 
 99% dos quadros em até	99% of frames within
 : faltam 	: time left 
-: lida pelo Windows, sem ajuste de driver	: read by Windows, no driver tuning
 : processador a 	: processor at 
 ? Diga "começa o timer".	? Say "start the timer".
 ? Escreva tudo junto: todo dia às 8h me diz o tempo.	? Write it all together: every day at 8 am tell me the weather.
@@ -3090,7 +3089,6 @@ Temperatura máxima	Maximum temperature
 Temperatura não informada	Temperature not reported
 Temperatura, clock, consumo e uso do processador e da placa.	Temperature, clock, power and usage of the processor and the card.
 Temperatura, memória e limites estão dentro do esperado. Se algo mudar, aparece aqui.	Temperature, memory and limits are as expected. If anything changes, it shows up here.
-Temperatura, uso e memória vêm do próprio Windows. Undervolt e ajustes do driver só funcionam em placas da NVIDIA. O resto do Box Box é igual: FPS, overlay, benchmark e os gráficos de cada jogo.	Temperature, usage and memory come from Windows itself. Undervolt and driver settings only work on NVIDIA cards. The rest of Box Box is the same: FPS, overlay, benchmark and graphics for each game.
 Temperaturas, energia, ventoinhas e quedas	Temperatures, power, fans and crashes
 Tempestade	Storm
 Tempo de cada quadro	Time of each frame
@@ -7132,12 +7130,9 @@ A conversa com os aparelhos com luz falhou. Tento de novo sozinho.	Talking to th
 Procurando os aparelhos com luz.	Looking for the devices with lights.
 O Windows não deixou abrir a escuta. Tente de novo.	Windows did not let me open the listening window. Try again.
 O gravador parou com um erro: 	The recorder stopped with an error: 
-Não consegui perguntar ao driver da placa	I could not ask the driver of the card
 Um erro que eu não esperava parou o trabalho	An error I did not expect stopped the work
 #XThe work stopped with an error: 
  Nada foi mudado na placa.	 Nothing was changed on the card.
-Perguntando ao driver da placa	Asking the driver of the card
-Nada para ajustar nesta placa	Nothing to tune on this card
 Pelo menos 	At least 
 Não consegui ler o microfone	I could not read the microphone
 Não consegui criar a pasta dos arquivos.	I could not create the folder of the files.
@@ -7172,3 +7167,17 @@ O Windows não abriu a janela de desinstalar. Tente de novo.	Windows did not ope
 O Windows não deixou colar agora. Tente de novo.	Windows did not allow pasting now. Try again.
 Não consegui guardar a imagem colada.	I could not save the pasted image.
 O arquivo da conversa não abriu.	The file of the conversation did not open.
+Ainda não conferi o Tailscale neste computador.	I haven't checked Tailscale on this computer yet.
+Conferir	Check
+ O painel está desligado aqui, mas o Tailscale pode continuar com o endereço dele.	 The panel is off here, but Tailscale may still keep its address.
+ Não consegui conferir o Tailscale. Tente de novo.	 I couldn't check Tailscale. Try again.
+ Não consegui ler o que a tela aceita. Tento de novo ao abrir outro jogo.	 I couldn't read what the screen accepts. I try again when another game is opened.
+ Não consegui ler o driver. Tento de novo quando você voltar a este jogo.	 I couldn't read the driver. I try again when you come back to this game.
+Não consegui ver se este jogo tem anti-cheat.	I couldn't see whether this game has anti-cheat.
+ Temperatura, uso e memória vêm do próprio Windows. O resto do Box Box é igual: FPS, overlay, benchmark e os gráficos de cada jogo.	 Temperature, usage and memory come from Windows itself. The rest of Box Box is the same: FPS, overlay, benchmark and the charts of each game.
+: o driver não respondeu	: the driver did not answer
+: perguntando ao driver	: asking the driver
+: nada para ajustar	: nothing to adjust
+: dá para ajustar	: can be adjusted
+O driver desta placa não oferece ajustes.	The driver of this card offers no settings.
+Os ajustes estão mais abaixo, em Ajuste da placa.	The settings are further down, under Card settings.

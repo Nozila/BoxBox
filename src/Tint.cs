@@ -135,7 +135,7 @@ namespace BoxBox
         /// With the game chosen on the page. What the screen accepts is read once, away from the window.
         void LookShow(GameInfo g)
         {
-            Get<StackPanel>("LookArea").Visibility = If(g.Path != null || example); if (example) lookHz = new List<int> { 60, 144 }; else if (!lookRead) { lookRead = true; ThreadPool.QueueUserWorkItem(delegate { Screens_ s = new Screens_(); string at = s.At(IntPtr.Zero); int h = at == null ? -1 : s.Hdr(at); List<int> l = at == null ? new List<int>() : Screens_.Rates(at); Window.Dispatcher.BeginInvoke(new Action(delegate { lookHdr = h; lookHz = l; Look__(); })); }); GpuMore_(); } Look__();
+            Get<StackPanel>("LookArea").Visibility = If(g.Path != null || example); if (example) lookHz = new List<int> { 60, 144 }; else if (!lookRead) { lookRead = true; Behind_(delegate { Screens_ s = new Screens_(); string at = s.At(IntPtr.Zero); int h = at == null ? -1 : s.Hdr(at); List<int> l = at == null ? new List<int>() : Screens_.Rates(at); Window.Dispatcher.BeginInvoke(new Action(delegate { lookHdr = h; lookHz = l; Look__(); })); }, delegate(string say) { lookRead = false; Fail_(say + Lang.T(" Não consegui ler o que a tela aceita. Tento de novo ao abrir outro jogo.")); }); GpuMore_(); } Look__();
         }
     }
 }
