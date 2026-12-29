@@ -270,6 +270,13 @@ namespace BoxBox
         {
             Uri u; if (!Uri.TryCreate(url, UriKind.Absolute, out u) || !u.Scheme.StartsWith("http") || u.Query.Length > 1 || Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:sites?|paginas?|navegador|internet|web|chrome|edge|firefox|baix\w*|instal\w*)\b")) return null; string h = Talk.Plain(u.Host).Replace("-", ""); return Named(request).Find(delegate(string n) { return h.Contains(Talk.Plain(n).Replace(" ", "")); });
         }
+        /// The file of a browser by its name, or null when it is not one. "abre o chrome e pesquisa receita" is in Chrome, even when links open in another one.
+        internal static string BrowserFile(string name) { Match m = Regex.Match(Talk.Plain(name ?? "").Trim(), "^(?:google |microsoft |mozilla )?(chrome|edge|firefox|brave|opera|vivaldi)(?: browser| gx browser| gx)?$"); return !m.Success ? null : m.Groups[1].Value == "edge" ? "msedge.exe" : m.Groups[1].Value + ".exe"; }
+        /// Where it is installed, as Windows itself knows it.
+        internal static string BrowserPath(string name)
+        {
+            string f = BrowserFile(name); if (f == null) return null; try { foreach (Microsoft.Win32.RegistryKey r in new Microsoft.Win32.RegistryKey[] { Microsoft.Win32.Registry.CurrentUser, Microsoft.Win32.Registry.LocalMachine }) using (Microsoft.Win32.RegistryKey k = r.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\" + f)) { string p = k == null ? null : k.GetValue("") as string; if (p == null) continue; p = p.Trim('"'); if (p.EndsWith(f, StringComparison.OrdinalIgnoreCase) && File.Exists(p)) return p; } } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } catch (IOException) { } return null;
+        }
         /// The browser that Windows opens links in, by its name: "abre o navegador" is that one, and not the first that is found.
         internal static string Browser()
         {
