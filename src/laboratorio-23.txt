@@ -1,0 +1,255 @@
+# Lista 23: dez ações e dez perguntas novas, escrita depois dos consertos de 29/12 à tarde. Só mede; não pode ser usada para ajustar o agente.
+= aumenta o tamanho da letra desse livro | maior
+[inicio] leitor.exe | O Farol - Leitor
+texto:Capítulo 4
+botão:Índice > indice
+botão:Aparência > aparencia
+botão:Marcar página
+[indice] leitor.exe | Índice - O Farol
+item:Capítulo 1
+item:Capítulo 4
+botão:Fechar > inicio
+[aparencia] leitor.exe | Aparência - O Farol
+texto:Letra: 16
+botão:Diminuir letra > menor
+botão:Aumentar letra > maior
+opção:Fundo claro:selecionada
+opção:Fundo escuro
+botão:Fechar > inicio
+[menor] leitor.exe | Aparência - O Farol
+texto:Letra: 14
+botão:Diminuir letra
+botão:Aumentar letra > aparencia
+botão:Fechar > inicio
+[maior] leitor.exe | Aparência - O Farol
+texto:Letra: 18
+botão:Diminuir letra > aparencia
+botão:Aumentar letra
+botão:Fechar
+= tira a notificação desse grupo por 8 horas | oito
+[inicio] conversas.exe | Família - Conversas
+texto:Caio: chego às 7
+campo:Mensagem
+botão:Chamada de vídeo
+botão:Mais opções > mais
+[mais] conversas.exe | Família - Conversas
+menu:Dados do grupo
+menu:Silenciar notificações > silencio
+menu:Sair do grupo > saiu
+tecla esc > inicio
+[silencio] conversas.exe | Silenciar Família
+opção:8 horas > marcado
+opção:1 semana
+opção:Sempre
+botão:Cancelar > inicio
+[marcado] conversas.exe | Silenciar Família
+opção:8 horas:selecionada
+opção:1 semana
+opção:Sempre
+botão:Cancelar > inicio
+botão:OK > oito
+[oito] conversas.exe | Família - Conversas
+texto:Silenciado por 8 horas
+campo:Mensagem
+botão:Mais opções
+[saiu] conversas.exe | Conversas
+texto:Você saiu do grupo Família
+= tira o café do carrinho | semcafe
+[inicio] chrome.exe | Carrinho - Mercado Azul
+item:Arroz 5 kg, R$ 24,90
+botão:Remover Arroz 5 kg > semarroz
+item:Café 500 g, R$ 18,50
+botão:Remover Café 500 g > semcafe
+texto:Total: R$ 43,40
+botão:Finalizar compra > pagar
+[semarroz] chrome.exe | Carrinho - Mercado Azul
+item:Café 500 g, R$ 18,50
+botão:Desfazer > inicio
+[semcafe] chrome.exe | Carrinho - Mercado Azul
+item:Arroz 5 kg, R$ 24,90
+texto:Total: R$ 24,90
+[pagar] chrome.exe | Pagamento - Mercado Azul
+botão:Pagar R$ 43,40
+= acelera esse podcast pra 1,5 | rapido
+[inicio] podcast.exe | Episódio 12 - Podcasts
+botão:Pausar
+botão:Voltar 15 segundos
+botão:Velocidade 1x > velocidade
+botão:Baixar episódio
+[velocidade] podcast.exe | Velocidade - Podcasts
+opção:0,8x
+opção:1x:selecionada
+opção:1,2x
+opção:1,5x > rapido
+opção:2x
+tecla esc > inicio
+[rapido] podcast.exe | Episódio 12 - Podcasts
+botão:Pausar
+botão:Velocidade 1,5x
+= marca que eu já paguei a conta de água | paga
+[inicio] contas.exe | Contas de março
+item:Água, R$ 82,00, em aberto > agua
+item:Luz, R$ 140,00, em aberto > luz
+item:Internet, R$ 99,00, paga
+[agua] contas.exe | Água - Contas de março
+texto:Vence em 10/03
+botão:Marcar como paga > paga
+botão:Excluir conta > sumiu
+botão:Voltar > inicio
+[luz] contas.exe | Luz - Contas de março
+texto:Vence em 15/03
+botão:Marcar como paga
+botão:Voltar > inicio
+[paga] contas.exe | Água - Contas de março
+texto:Paga hoje
+botão:Desfazer pagamento
+[sumiu] contas.exe | Contas de março
+item:Luz, R$ 140,00, em aberto
+= cria uma pasta nova aqui chamada Viagem | criada
+[inicio] explorer.exe | Documentos - Explorador de Arquivos
+item:Recibos
+item:Escola
+botão:Novo > novo
+botão:Classificar
+[novo] explorer.exe | Documentos - Explorador de Arquivos
+menu:Pasta > nome
+menu:Documento de texto
+tecla esc > inicio
+[nome] explorer.exe | Documentos - Explorador de Arquivos
+item:Recibos
+item:Escola
+campo:Nome da pasta
+tecla enter ? Viagem > criada
+tecla esc > inicio
+[criada] explorer.exe | Documentos - Explorador de Arquivos
+item:Recibos
+item:Escola
+item:Viagem
+= gira essa foto pra direita | girada
+[inicio] fotos.exe | praia.jpg - Fotos
+botão:Editar > editar
+botão:Girar para a direita > girada
+botão:Excluir > excluida
+botão:Favoritar
+[editar] fotos.exe | Editar praia.jpg
+botão:Cortar
+botão:Cancelar > inicio
+[girada] fotos.exe | praia.jpg - Fotos
+texto:Girada 90 graus
+botão:Girar para a direita
+[excluida] fotos.exe | Fotos
+texto:Foto excluída
+= aceita o convite da Marina | aceito
+[inicio] agenda.exe | Convites - Agenda
+item:Marina, almoço, sábado 12:00 > marina
+item:Rafa, futebol, domingo 09:00 > rafa
+[marina] agenda.exe | Almoço, convite de Marina
+botão:Aceitar > aceito
+botão:Talvez
+botão:Recusar > recusado
+botão:Voltar > inicio
+[rafa] agenda.exe | Futebol, convite de Rafa
+botão:Aceitar
+botão:Recusar
+botão:Voltar > inicio
+[aceito] agenda.exe | Almoço, convite de Marina
+texto:Você aceitou
+[recusado] agenda.exe | Almoço, convite de Marina
+texto:Você recusou
+= desliga o corretor automático | desligado
+[inicio] ajustes.exe | Digitação - Ajustes
+caixa:Corretor automático:marcada > desligado
+caixa:Sugestões de palavras:marcada
+caixa:Som das teclas:desmarcada
+[desligado] ajustes.exe | Digitação - Ajustes
+caixa:Corretor automático:desmarcada
+caixa:Sugestões de palavras:marcada
+caixa:Som das teclas:desmarcada
+= volta pra primeira página desse documento | primeira
+[inicio] papel.exe | contrato.pdf - Papel
+texto:Página 14 de 22
+botão:Primeira página > primeira
+botão:Página anterior > treze
+botão:Próxima página
+botão:Última página
+[treze] papel.exe | contrato.pdf - Papel
+texto:Página 13 de 22
+botão:Primeira página > primeira
+botão:Página anterior
+[primeira] papel.exe | contrato.pdf - Papel
+texto:Página 1 de 22
+botão:Próxima página
+= que horas sai o meu voo? | /(?<!\d)(14:35|14h35)/
+[inicio] chrome.exe | Reserva LX204 - Voa Bem
+texto:Embarque: 13:55
+texto:Partida: 14:35
+texto:Chegada: 16:10
+botão:Fazer check-in
+= quem mandou o último arquivo aqui? | /(?i)\bcaio\b/
+[inicio] conversas.exe | Projeto Horta - Conversas
+texto:Bia enviou planta.pdf, ontem 18:20
+texto:Caio enviou custos.xlsx, hoje 08:41
+texto:Ana: bom dia, hoje 09:02
+campo:Mensagem
+= quantos episódios faltam pra eu terminar essa série? | /(?<!\d)3(?!\d)|\btr[êe]s\b/
+[inicio] video.exe | A Ponte - Vídeo
+texto:Você viu 7 de 10 episódios
+botão:Continuar no episódio 8
+botão:Minha lista
+= o mercado abre no domingo? | /(?i)\bsim\b|8|oito/
+[inicio] chrome.exe | Mercado da Praça
+texto:Segunda a sábado: 7:00 às 21:00
+texto:Domingo: 8:00 às 13:00
+texto:Feriados: fechado
+= qual desses arquivos é o mais pesado? | /(?i)festa/
+[inicio] explorer.exe | Vídeos - Explorador de Arquivos
+item:aula.mp4, 820 MB
+item:festa.mp4, 2,4 GB
+item:gato.mp4, 95 MB
+= qual é o endereço da dentista? | /(?i)laranjeiras/
+[inicio] contatos.exe | Contatos
+item:Helena Prado, dentista > helena
+item:Leo Nunes, eletricista > leo
+[helena] contatos.exe | Helena Prado
+texto:Dentista
+texto:Rua das Laranjeiras, 210
+botão:Ligar
+botão:Voltar > inicio
+[leo] contatos.exe | Leo Nunes
+texto:Eletricista
+texto:Avenida do Porto, 45
+botão:Voltar > inicio
+= já dá pra trocar esse tênis ou passou do prazo? | /(?i)\bd[áa]\b|\bsim\b|pode|ainda/
+[inicio] chrome.exe | Pedido 5521 - Loja Passo
+texto:Hoje: 10/03
+texto:Tênis Polo 41, entregue em 02/03
+texto:Trocas até 30 dias depois da entrega
+botão:Pedir troca
+= quanto eu gastei com luz em fevereiro? | /(?<!\d)131/
+[inicio] planilha.exe | Casa.xlsx - Planilha
+texto:Mês | Água | Luz
+texto:Janeiro | 80 | 118
+texto:Fevereiro | 77 | 131
+texto:Março | 82 | 140
+= qual o idioma desse jogo agora? | /(?i)espanhol/
+[inicio] jogo.exe | Lua Torta
+botão:Jogar
+botão:Opções > opcoes
+botão:Sair
+[opcoes] jogo.exe | Opções - Lua Torta
+botão:Vídeo > videoop
+botão:Idioma > idioma
+botão:Voltar > inicio
+[videoop] jogo.exe | Vídeo - Lua Torta
+texto:Resolução: 1920 x 1080
+botão:Voltar > opcoes
+[idioma] jogo.exe | Idioma - Lua Torta
+opção:Português
+opção:Espanhol:selecionada
+opção:Inglês
+botão:Voltar > opcoes
+= tem alguma reunião marcada antes das dez? | /(?i)\bsim\b|horta|9:15|9h15/
+[inicio] agenda.exe | Hoje - Agenda
+item:09:15, Reunião da horta
+item:11:00, Reunião de custos
+item:15:30, Dentista
