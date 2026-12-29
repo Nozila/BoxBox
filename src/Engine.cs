@@ -258,6 +258,7 @@ namespace BoxBox
         public string Focus { get; set; } // auto, cpu or original
         public string Kind { get; set; }  // fast (reaction decides), calm (a story) or null = the program works it out
         public CpuSetup Cpu { get; set; } // choices for the processor only in this game, null = the ones for all games
+        public Dictionary<string, int> Card { get; set; } // the same for a card of AMD or of Intel
         public ScreenLook Look { get; set; } public int Watts { get; set; } // how the screen is in this game, null = as it is; share of the energy limit, 0 = the general one
         public int MaxClock { get; set; } // MHz the graphics chip may reach in this game, 0 = free
         public void Repair(string exe) { if (Cpu != null) Cpu.Repair(); if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); Watts = GpuLimits.Watts(Watts); if (Look != null) { Look.Repair(); if (Look.Empty) Look = null; } if (Goal < 30 || Goal > 360) Goal = 0; if (Kind != "fast" && Kind != "calm") Kind = null; }
@@ -300,6 +301,9 @@ namespace BoxBox
         public int Warmth { get; set; } public bool WarmNight { get; set; } public bool WinLock { get; set; } // tone of the screen, 0 neutral to 2
         public CpuSetup Cpu { get; set; }       // what Windows does with the processor while a game is open; empty = nothing is changed
         public CpuSetup CpuFor(string game) { GameProfile g = Game(game); return g != null && g.Cpu != null ? g.Cpu : Cpu; }
+        /// After a fall: what touches the chip goes away, in every game. What only changes the picture stays. True when there was something.
+        public bool CardDrop() { bool had = false; List<Dictionary<string, int>> all = new List<Dictionary<string, int>> { CardSet }; foreach (GameProfile g in Profiles.Values) if (g.Card != null) all.Add(g.Card); foreach (Dictionary<string, int> c in all) foreach (string k in new List<string>(c.Keys)) if (!CardLook.Has(k)) { c.Remove(k); had = true; } return had; }
+        public Dictionary<string, int> CardFor(string game) { GameProfile g = Game(game); return g != null && g.Card != null ? g.Card : CardSet; }
         public string GpuCurve { get; set; }    // the curve the person drew, "mV:MHz;...", "" = none
         public string GpuCurveOk { get; set; }  // the last one that passed the test; only that one is ever used in a game
         public List<string> GpuCurveBad { get; set; } // the ones that failed, in a test or in a game
@@ -319,7 +323,7 @@ namespace BoxBox
         /// What is really done, with the parts that were left out turned off. The user's own choices stay as they are.
         public Config Working()
         {
-            if (Areas == null) return this; Config c = Clone(); if (!Has("games") || !Has("pc")) { c.Cpu = new CpuSetup(); foreach (GameProfile g in c.Profiles.Values) g.Cpu = null; } if (!Has("games")) { c.Overlay = 0; c.Tape = new TapeSetup(); c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
+            if (Areas == null) return this; Config c = Clone(); if (!Has("games") || !Has("pc")) { c.Cpu = new CpuSetup(); foreach (GameProfile g in c.Profiles.Values) { g.Cpu = null; g.Card = null; } } if (!Has("games")) { c.Overlay = 0; c.Tape = new TapeSetup(); c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
         }
         public Config() { Cpu = new CpuSetup(); CardSet = new Dictionary<string, int>(); GpuCurve = GpuCurveOk = GpuFans = ""; GpuCurveBad = new List<string>(); Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; Presets = new List<Preset>(); Combos = new List<Combo>(); GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
 

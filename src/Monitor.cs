@@ -510,10 +510,9 @@ namespace BoxBox
         string cardFile;
         /// Radeon and Arc only, and only where there is no NVIDIA: that one has its own way here.
         void FindCard() { if (cardFile == null || Card != null || DriverProfile.Present) return; string who; using (Adapter a = new Adapter()) { a.Read(new Stats()); who = Cards.Maker(a.Name); } if (who == "amd" || who == "intel") Card = new CardKeeper(cardFile, who, CardKeeper.For); }
-        bool CardAsked { get { return config.CardSet.Count > 0 || config.GpuFans != ""; } }
         void Tune_()
         {
-            if (Card == null) return; GameProfile p = found == null ? null : config.Game(found.Key); bool on = config.GameMode && !config.Steady && CardAsked && (p == null || p.Focus != "original"); Card.Set(on ? config.CardSet : null, on ? config.GpuFans : "", config.CardAccepted); if (on && Card.Error != 0) problem = CardKeeper.Why(Card.Error); if (config.GameMode) Signed(on && Card.Error != 0 ? CardProof.Mixed : on ? CardProof.Sign(0, "", 0, 0, 0, config.GpuFans, config.CardSet) : ""); if (Card.On && Card.Error == 0) { tuned = true; Mark(true); } else if (tuned) { tuned = false; Mark(false); }
+            if (Card == null) return; GameProfile p = found == null ? null : config.Game(found.Key); Dictionary<string, int> set = config.CardFor(found == null ? null : found.Key); bool on = config.GameMode && !config.Steady && (set.Count > 0 || config.GpuFans != "") && (p == null || p.Focus != "original"); Card.Set(on ? set : null, on ? config.GpuFans : "", config.CardAccepted); if (on && Card.Error != 0) problem = CardKeeper.Why(Card.Error); else if (on && Card.Clash != null) problem = Lang.T("O driver não deixou ligado, porque não funciona junto com outra escolha: ") + Card.Clash + "."; if (config.GameMode) Signed(on && Card.Error != 0 ? CardProof.Mixed : on ? CardProof.Sign(0, "", 0, 0, 0, config.GpuFans, set) : ""); if (Card.On && Card.Error == 0) { tuned = true; Mark(true); } else if (tuned) { tuned = false; Mark(false); }
         }
         bool tuned;
         /// Written with the match, so that later the ones with these choices can be compared with the ones without.
