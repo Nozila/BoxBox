@@ -72,7 +72,7 @@ It is a test version without a digital signature, so Windows may say it doesn't 
 
 To change the language later: Settings, General, Language.
 
-**Linux and macOS** have a [light version](leve) with conversation, reminders, lists, notes and readings: `python3 leve/boxbox.py`. No agent, overlay or tuning.
+**Linux and macOS** have a [light version](leve) with conversation, reminders, lists, notes, readings and a smaller agent that opens programs, tidies files and uses windows with your yes: `python3 leve/boxbox.py`. No overlay or tuning.
 
 ## Status
 

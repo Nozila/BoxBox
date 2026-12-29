@@ -172,7 +172,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 ### Linux e macOS
 
-Existe uma [versão leve](leve), com conversa, lembretes, listas, notas e as leituras do processador, da placa e da memória. Usa a IA que já estiver no computador, como o Ollama, e abre no celular pelo Tailscale. Não tem agente, overlay nem ajustes. Precisa de Python 3.8 ou mais novo:
+Existe uma [versão leve](leve), com conversa, lembretes, listas, notas, as leituras do processador, da placa e da memória e um agente que abre programas e sites, cuida de arquivos e usa janelas, com o seu sim. Usa a IA que já estiver no computador, como o Ollama, e abre no celular pelo Tailscale. Não tem overlay nem ajustes, e [o agente faz menos que o do Windows](leve/README.md). Precisa de Python 3.8 ou mais novo:
 
 ```sh
 python3 leve/boxbox.py
@@ -209,7 +209,7 @@ O que ainda não foi conferido em uso real:
 - O painel, a voz pelo celular, a rede própria, os avisos e o uso com o PC desligado em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
 - O WhatsApp com um número conectado. A ligação com o servidor e o código QR foram conferidos; a conversa, só com uma imitação.
 - As ações repetidas dentro de um jogo, o terminal e as compras.
-- A versão leve em uso no Linux e no macOS. Os testes dela rodam nos dois, em computadores do GitHub.
+- A versão leve em uso no Linux e no macOS, com o agente dela em janelas de verdade. Os testes rodam nos dois, em computadores do GitHub, com janelas inventadas.
 - Os ajustes do driver da NVIDIA, e os arquivos de todos os jogos.
 - Placas AMD e Intel dedicadas.
 - O reconhecimento de voz com pessoas, em português e em inglês. Abrir o programa antes do fim da frase e corrigir o nome dele só foram conferidos por teste.
