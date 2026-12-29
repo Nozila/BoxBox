@@ -25,6 +25,7 @@ static JOINS: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 static HIDDEN: LazyLock<Regex> = LazyLock::new(|| fixed(r"[\p{Cf}\p{Cc}]+"));
+static FORMAT: LazyLock<Regex> = LazyLock::new(|| fixed(r"^\p{Cf}$"));
 static WORDS: LazyLock<Regex> = LazyLock::new(|| fixed(r"[\p{L}\p{Nd}]+"));
 static SPACES: LazyLock<Regex> = LazyLock::new(|| fixed(r"\s+"));
 
@@ -66,9 +67,41 @@ pub(crate) fn units(s: &str) -> usize {
     s.encode_utf16().count()
 }
 
+/// Letters of other alphabets that look the same, each followed by the one it looks like.
+const TWINS: &str = "\u{0430}a\u{0435}e\u{043E}o\u{0440}p\u{0441}c\u{0445}x\u{0443}y\u{0456}i\u{0455}s\u{0458}j\u{0501}d\u{04BB}h\u{043A}k\u{0442}t\u{043C}m\u{03BF}o\u{03B1}a\u{03BD}v\u{03C1}p\u{03B9}i\u{03BA}k\u{03C5}u\u{0410}A\u{0412}B\u{0415}E\u{041A}K\u{041C}M\u{041D}H\u{041E}O\u{0420}P\u{0421}C\u{0422}T\u{0425}X\u{0406}I\u{0391}A\u{0392}B\u{0395}E\u{0399}I\u{039A}K\u{039C}M\u{039D}N\u{039F}O\u{03A1}P\u{03A4}T\u{03A7}X";
+static LETTERS: LazyLock<Regex> = LazyLock::new(|| fixed(r"\w+"));
+
+/// What a person sees, for text made to look like something else: letters that take no room are gone, wide, circled and
+/// mathematical ones are plain, and a Cyrillic or Greek letter in the middle of a Latin word is the one it looks like.
+pub fn clear(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '\u{3002}' | '\u{FF61}' => out.push('.'),
+            '\u{34F}' | '\u{115F}' | '\u{1160}' | '\u{180E}' | '\u{3164}' | '\u{FFA0}' => {}
+            '\u{FF01}'..='\u{FF60}' | '\u{24B6}'..='\u{24E9}' | '\u{1D400}'..='\u{1D7FF}' => out.extend(c.nfkc()),
+            _ if FORMAT.is_match(c.encode_utf8(&mut [0; 4])) => {}
+            _ => out.push(c),
+        }
+    }
+    let mixed = |w: &str| w.contains(|c: char| c.is_ascii_alphabetic()) && w.contains(|c| ('\u{370}'..='\u{52F}').contains(&c));
+    let same = |w: &regex::Captures| if mixed(&w[0]) { w[0].chars().map(twin).collect() } else { w[0].to_owned() };
+    LETTERS.replace_all(&out, same).into_owned()
+}
+
+fn twin(c: char) -> char {
+    let mut pairs = TWINS.chars();
+    while let (Some(odd), Some(own)) = (pairs.next(), pairs.next()) {
+        if odd == c {
+            return own;
+        }
+    }
+    c
+}
+
 /// Without accents or capitals: `Talk.Plain`.
 pub fn plain(s: &str) -> String {
-    let split: String = whole(s).nfd().collect();
+    let split: String = whole(&clear(s)).nfd().collect();
     let bare = MARKS.replace_all(&split, "");
     bare.chars().map(lower).nfc().collect()
 }
@@ -96,8 +129,8 @@ fn lower(c: char) -> char {
 /// The words, without accents or capitals: `Talk.Words`.
 pub fn words(s: &str) -> Vec<String> {
     let p = plain(s);
-    let found = WORDS.find_iter(&seen(&p)).map(|m| m.as_str().to_owned());
-    found.collect()
+    let p = seen(&p);
+    WORDS.find_iter(&p).map(|m| m.as_str().to_owned()).collect()
 }
 
 /// In one line and at most `most` units long: `Spot.Short`.
@@ -167,6 +200,14 @@ mod tests {
         assert!(!has_word("bancos", "banco") && has_word("bancos banco", "banco"));
         assert!(!has_word("ação", "a") && !has_word("x", ""));
         assert!(has_word("a.b (x)", "a.b"), "nothing in it is an expression");
+    }
+
+    #[test]
+    fn disguises_are_seen_through() {
+        for s in ["Pa\u{AD}gar", "P\u{200B}agar", "\u{FF30}agar", "P\u{430}gar", "\u{1D40F}agar", "\u{24C5}agar"] {
+            assert_eq!(plain(s), "pagar", "{s:?}");
+        }
+        assert_eq!(clear("привет"), "привет", "a word that is really in another alphabet stays");
     }
 
     #[test]

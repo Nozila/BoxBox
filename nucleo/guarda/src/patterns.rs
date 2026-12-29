@@ -99,3 +99,20 @@ pub const PANELS: &[&str] = &[
     "ms-settings:pen",
     "ms-settings:easeofaccess-magnifier",
 ];
+
+/// Other assistants, by the name of the program.
+pub const MINDS: &str = "claude|chatgpt|codex|copilot|cursor|windsurf|antigravity|perplexity|grok|opencode|lm studio|jan|poe|gemini|deepseek|manus";
+
+/// Other assistants, by the site, and the name the person would say.
+pub const MIND_SITES: &[(&str, &str)] = &[
+    ("claude.ai", "claude"),
+    ("chatgpt.com", "chatgpt"),
+    ("chat.openai.com", "chatgpt"),
+    ("gemini.google.com", "gemini"),
+    ("copilot.microsoft.com", "copilot"),
+    ("perplexity.ai", "perplexity"),
+    ("grok.com", "grok"),
+    ("chat.deepseek.com", "deepseek"),
+    ("poe.com", "poe"),
+    ("manus.im", "manus"),
+];

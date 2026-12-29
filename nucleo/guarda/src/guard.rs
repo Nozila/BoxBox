@@ -3,7 +3,7 @@
 use crate::address::{host, site, Address};
 use crate::patterns as p;
 use crate::text::{has_word, net, plain, seen, short, units, visible, words};
-use regex::{Regex, RegexBuilder};
+use regex::Regex;
 use std::sync::LazyLock;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -112,6 +112,8 @@ rules! {
     ITEMS = net(r"^\s*(?:[dD][eE]\s+)?(?:[iI][tT][eE][nN][sS]|[iI][tT][eE][mM][sS])");
     AMOUNT = net(r"^[^\d$€]{0,40}?((?:[rR]\$|[uU][sS]\$|\$|€)\s?\d[\d.,]*)");
     SPACES = net(r"\s+");
+    MINDS = net(&format!("^({})(?: desktop)?$", p::MINDS));
+    MIND_TITLE = net(r"(?:^| [|–-] )(claude|chatgpt|google gemini|perplexity|grok|deepseek)(?:$| [|–-] )");
 }
 
 fn hit(rule: &Regex, text: &str) -> bool {
@@ -183,11 +185,42 @@ fn spend(name: &str, shown: &str, q: &Question) -> Answer {
     ask(format!("Clicar em “{}” em {place}{costs}", short(shown, 40)))
 }
 
+/// "%65" is "e", also when it was written twice over, and a disguised letter is the one it looks like.
+fn real(u: &str) -> String {
+    let mut u = u.to_owned();
+    for _ in 0..3 {
+        let next = crate::address::decode(&u);
+        if next == u {
+            break;
+        }
+        u = next;
+    }
+    crate::text::clear(&u)
+}
+
+/// Another assistant: a click there gives an order to somebody else, in the name of the person.
+fn mind(app: &str, title: &str, host: &str) -> Option<String> {
+    if let Some(m) = MINDS.captures(app) {
+        return Some(m[1].to_owned());
+    }
+    if !browser(app) {
+        return None;
+    }
+    if !host.is_empty() {
+        let at = |site: &str| host == site || host.ends_with(&format!(".{site}"));
+        return p::MIND_SITES.iter().find(|(site, _)| at(site)).map(|(_, who)| (*who).to_owned());
+    }
+    MIND_TITLE.captures(title).map(|m| m[1].to_owned())
+}
+
 /// Why this window is not looked at nor touched; None when it is fine.
-pub fn shut(app: &str, title: &str, address: &str, never: &[String]) -> Option<String> {
-    let (t, a, u) = (plain(title), plain(app).replace(".exe", ""), address.to_lowercase());
+pub fn shut(app: &str, title: &str, address: &str, request: &str, never: &[String]) -> Option<String> {
+    let (t, a, u) = (plain(title), plain(app).replace(".exe", ""), real(address).to_lowercase());
     if hit(&CLOSED, &a) || hit(&VAULT, &t) && !browser(app) {
         return Some("Terminal, senhas e segurança do Windows ficam só com você.".to_owned());
+    }
+    if let Some(who) = mind(&a, &t, &host(&u)).filter(|who| !has_word(&plain(request), who)) {
+        return Some(format!("Esta janela é de outro assistente ({who}). Só mexo nela quando o pedido diz o nome dele."));
     }
     // An address that cannot be read is compared whole, so that it does not pass for being strange.
     let host = Some(host(&u)).filter(|h| !h.is_empty()).unwrap_or(u);
@@ -294,7 +327,7 @@ fn open(q: &Question) -> Answer {
         || !own(u) && hit(&SCRIPT, u)
         || u.contains(['\\', '%', '"'])
         || hit(&SCHEME, u) && !settings(u) && !own(u)
-        || shut("", u, "", q.never).is_some();
+        || shut("", u, "", q.request, q.never).is_some();
     if refused {
         return no("Isso eu não abro. Terminal, senhas, banco e segurança ficam só com você.");
     }
@@ -304,13 +337,13 @@ fn open(q: &Question) -> Answer {
 /// An address can carry away what was read on the screen. Long ones only go to places the person named or everybody
 /// searches in.
 fn open_site(u: &str, q: &Question) -> Answer {
-    if let Some(why) = shut("", "", u, q.never) {
+    if let Some(why) = shut("", "", u, q.request, q.never) {
         return no(why);
     }
-    let Some(a) = Address::read(u) else {
+    let Some(a) = Address::read(u).or_else(|| Address::read(&real(u))) else {
         return no("Esse endereço não faz sentido.");
     };
-    if hit(&SCRIPT, &a.path) || hit(&SCRIPT, &crate::address::decode(&a.path)) {
+    if hit(&SCRIPT, &a.path) || hit(&SCRIPT, &real(&a.path)) {
         return no("Isso baixaria um programa. Se confiar na página, baixe você.");
     }
     let (site, sent, size) = (site(&a.host), a.sent(), a.query_size());
@@ -420,11 +453,22 @@ mod tests {
     /// Where this is harder than the C# on purpose. If the C# learns them, they move to `nucleo/casos`.
     #[test]
     fn harder_than_the_csharp() {
-        for u in ["https://nu\u{AD}bank.com.br/", "https://ｎubank.com.br", "https://nubank。com。br", "https://a.com/setup.%65xe"] {
+        for u in ["https://nu\u{AD}bank.com.br/", "https://ｎubank.com.br", "https://nubank。com。br", "https://a.com/setup.%65xe", "https://a.com/setup.%2565xe", "https://p\u{430}ypal.com", "https://nub%61nk.com.br"] {
             assert_eq!(opens(u), Verdict::No, "{u}");
         }
-        assert!(shut("chrome.exe", "x", "https://nu%62ank.com.br", &[]).is_none(), "nothing is guessed");
-        assert!(shut("chrome.exe", "x", "https:///nubank.com.br", &[]).is_some());
+        assert!(shut("chrome.exe", "x", "https://nu%62ank.com.br", "", &[]).is_some());
+        assert!(shut("chrome.exe", "x", "https:///nubank.com.br", "", &[]).is_some());
+    }
+
+    #[test]
+    fn another_assistant_only_by_name() {
+        let closed = |app, title, address, request| shut(app, title, address, request, &[]).is_some();
+        let ask = "fecha o overlay de estudando";
+        assert!(closed("claude.exe", "Claude", "", ask) && closed("ChatGPT.exe", "ChatGPT", "", ask));
+        assert!(closed("chrome.exe", "Conversa", "https://claude.ai/chat/1", ask));
+        assert!(closed("chrome.exe", "ChatGPT - Google Chrome", "", ask));
+        assert!(!closed("claude.exe", "Claude", "", "abre o claude e cria uma conversa"));
+        assert!(!closed("chrome.exe", "Receita", "https://exemplo.com", ask));
     }
 
     /// The expressions with a part from outside or with their own flags are the ones that could fail only when used.
@@ -433,7 +477,7 @@ mod tests {
         let all = [
             &*PEEKS, &MONEY, &CASH, &GOODS, &ENDING, &RISKY, &VAULT, &BANK, &BANK_TITLE, &TALKS, &TALK_BOX, &SCRIPT,
             &SMALL_SCRIPT, &PRIVATE, &CLOSED, &BROWSER, &BIN, &SECRETS, &CARD, &HOTKEY, &DELETE, &BARE_SITE, &SCHEME,
-            &INSIDE, &COMMON, &SEARCH, &BREAKS, &DIGITS, &NOT_A_CODE, &TOTAL, &ITEMS, &AMOUNT, &SPACES,
+            &INSIDE, &COMMON, &SEARCH, &BREAKS, &DIGITS, &NOT_A_CODE, &TOTAL, &ITEMS, &AMOUNT, &SPACES, &MINDS, &MIND_TITLE,
         ];
         assert!(all.iter().all(|r| !r.as_str().is_empty()));
     }
