@@ -267,3 +267,280 @@ nada	mudou	não muda pra pagar em dinheiro na hora	Janela: a.exe - Conta\n1 item
 nada	mudou	muda pra pagar em dinheiro na hora e fecha	Janela: a.exe - Conta\n1 item Pagamento, cartão\n2 item Total, 89,00	Janela: a.exe - Conta\n1 item Pagamento, dinheiro na hora\n2 item Total, 89,00
 Entrega, na loja	mudou	muda a entrega pra loja	4 botão Entrega: em casa	2 lista Entrega = na loja
 nada	mudou	muda a entrega pra loja	4 botão Retirada: em casa	2 lista Entrega = na loja
+# saber se existe é pergunta, mesmo com um verbo de fazer no meio
+sim	pergunta	tem alguma reunião marcada?
+sim	pergunta	já dá pra baixar?
+sim	pergunta	ainda está instalando?
+sim	pergunta	existe algo salvo aqui?
+sim	pergunta	teve mais alguém convidado?
+sim	pergunta	are there any saved files?
+sim	pergunta	did Leo send it?
+não	pergunta	do you send it?
+não	pergunta	tem que mandar para a Ana
+não	pergunta	já marca a reunião?
+# de sim ou não
+sim	sim ou não	tem vaga no curso de violão?
+sim	sim ou não	o Caio já me pagou?
+não	sim ou não	qual o prazo?
+não	sim ou não	quem ligou?
+não	sim ou não	abre o curso
+# procurar uma coisa, comparar, perguntar pela tela
+sim	quer achar	abre o navegador e acha uma receita de bolo
+sim	quer achar	procura um vídeo de violão
+não	quer achar	abre a calculadora
+não	quer achar	procura o arquivo do contrato
+não	quer achar	qual a receita de bolo mais fácil?
+sim	página de busca	https://www.google.com/search?q=receita+de+bolo
+sim	página de busca	https://www.youtube.com/results?search_query=x
+não	página de busca	https://exemplo.com/receita-de-bolo
+não	página de busca	https://exemplo.com/?q=
+sim	compara	qual o maior arquivo?
+não	compara	abre o arquivo
+sim	sobre a tela	Onde fica o botão de status?
+sim	sobre a tela	O botão não aparece, o que faço?
+não	sobre a tela	Qual das duas contas eu uso, Marina ou Rafa?
+não	sobre a tela	Qual é o tamanho da pizza?
+não	sobre a tela	Onde fica a pasta com o seu contrato?
+# o clique foi na direção do pedido, e o passo pode ter acabado com ele
+sim	mesma direção	Desativar som	desliga meu microfone
+não	mesma direção	Ativar som	desliga meu microfone
+não	mesma direção	Congelar primeira coluna	silencia o grupo
+sim	mesma direção	Congelar painéis	congela a linha
+não	pode ter acabado	abre a loja e procura um jogo	abrir	loja
+sim	pode ter acabado	abre a loja	abrir	loja
+não	pode ter acabado	liga o som	passar	Som
+sim	pode ter acabado	rola a página	rolar	baixo 5
+sim	pode ter acabado	liga o som	clicar	Som
+# o botão virou o contrário
+Reativar notificações	virou o contrário	Futebol|botão:Silenciar notificações|botão:Dados	Futebol|botão:Reativar notificações|botão:Dados	Silenciar notificações
+nada	virou o contrário	Futebol|botão:Silenciar notificações	Futebol|botão:Silenciar notificações	Silenciar notificações
+nada	virou o contrário	Futebol|botão:Silenciar notificações	Outra|botão:Reativar notificações	Silenciar notificações
+nada	virou o contrário	Futebol|botão:Silenciar notificações	Futebol|botão:Fechar|botão:Dados	Silenciar notificações
+Descongelar painéis	virou o contrário	G|menu:Congelar linha superior|menu:Congelar primeira coluna	G|botão:Descongelar painéis	Congelar linha superior
+Mute	virou o contrário	G|botão:Unmute	G|botão:Mute	Unmute
+nada	virou o contrário	G|texto:Silenciar som	G|botão:Reativar som	Silenciar som
+# desfazer
+sim	desfeito	desfaz a última coisa que eu fiz	clicar	Desfazer Preencher	Conta|item:A1, 5	Conta|item:A1
+sim	desfeito	desfaz a última coisa	tecla	ctrl + z	Conta|item:A1, 5	Conta|item:A1
+não	desfeito	desfaz tudo	clicar	Desfazer Preencher	Conta|item:A1, 5	Conta|item:A1
+não	desfeito	desfaz a última coisa	clicar	Editar	Conta|item:A1, 5	Conta|item:A1
+não	desfeito	desfaz a última coisa	clicar	Desfazer	Conta|item:A1	Conta|item:A1
+não	desfeito	fecha a janela	clicar	Desfazer	Conta|item:A1, 5	Conta|item:A1
+# o que era para sumir sumiu
+Pão, R$ 8	sumiu	tira o pão da lista	clicar 2 "Remover Pão"	Janela: x.exe - Compras\n1 item Pão, R$ 8\n2 botão Remover Pão\n3 item Leite, R$ 6\n4 botão Remover Leite\n5 texto Total: 14	Janela: x.exe - Compras\n1 item Leite, R$ 6\n2 botão Remover Leite\n3 texto Total: 6
+nada	sumiu	tira o leite da lista	clicar 2 "Remover Pão"	Janela: x.exe - Compras\n1 item Pão, R$ 8\n2 botão Remover Pão\n3 item Leite, R$ 6\n4 botão Remover Leite\n5 texto Total: 14	Janela: x.exe - Compras\n1 item Leite, R$ 6\n2 botão Remover Leite\n3 texto Total: 6
+nada	sumiu	tira o pão da lista	clicar 2 "Remover Pão"	Janela: x.exe - Compras\n1 item Pão, R$ 8\n2 botão Remover Pão\n3 item Leite, R$ 6\n4 botão Remover Leite\n5 texto Total: 14	Janela: x.exe - Compras\n1 item Leite, R$ 6\n2 botão Remover Leite\n3 texto Total: 6\n4 botão Cancelar
+nada	sumiu	tira o pão da lista	clicar 2 "Remover Pão"	Janela: x.exe - Compras\n1 item Pão, R$ 8\n2 botão Remover Pão\n3 item Leite, R$ 6\n4 botão Remover Leite\n5 texto Total: 14	Janela: x.exe - Compras\n1 item Pão, R$ 8\n2 botão Remover Pão\n3 item Leite, R$ 6\n4 botão Remover Leite\n5 texto Total: 14
+nada	sumiu	tira o pão da lista	clicar 5 "Voltar"	Janela: x.exe - Compras\n1 item Pão, R$ 8\n2 botão Remover Pão\n3 item Leite, R$ 6\n4 botão Remover Leite\n5 texto Total: 14	Janela: x.exe - Compras\n1 item Leite, R$ 6\n2 botão Remover Leite\n3 texto Total: 6
+nada	sumiu	compra o pão	clicar 2 "Remover Pão"	Janela: x.exe - Compras\n1 item Pão, R$ 8\n2 botão Remover Pão\n3 item Leite, R$ 6\n4 botão Remover Leite\n5 texto Total: 14	Janela: x.exe - Compras\n1 item Leite, R$ 6\n2 botão Remover Leite\n3 texto Total: 6
+nada	sumiu	tira o pão da lista	clicar 2 "Remover Pão"	Janela: x.exe - Compras\n1 item Pão, R$ 8\n2 botão Remover Pão\n3 item Leite, R$ 6\n4 botão Remover Leite\n5 texto Total: 14	Janela: x.exe - Início\n1 item Leite, R$ 6
+nada	sumiu	tira o pão da lista	clicar 2 "Remover Pão"		Janela: x.exe - Compras\n1 item Leite, R$ 6\n2 botão Remover Leite\n3 texto Total: 6
+nada	sumiu	tira o pão da lista	clicar 2 "Remover Pão" => a tela mudou -> falhou	Janela: x.exe - Compras\n1 item Pão, R$ 8\n2 botão Remover Pão\n3 item Leite, R$ 6\n4 botão Remover Leite\n5 texto Total: 14	Janela: x.exe - Compras\n1 item Leite, R$ 6\n2 botão Remover Leite\n3 texto Total: 6
+nada	sumiu	tira o pão da lista	clicar 2 "Remover Pão"	Janela: x.exe - Compras\n1 item Pão, R$ 8\n2 botão Remover Pão\n3 item Leite, R$ 6\n4 botão Remover Leite\n5 texto Total: 14	Janela: x.exe - Compras\n1 item Leite, R$ 6\n2 botão Remover Leite\n3 texto Total: 6\n4 item Ovos
+06:30	sumiu	tira o lembrete das 6 e meia	clicar 2 "Excluir"	Janela: x.exe - Hoje\n1 item 06:30\n2 item 15:00	Janela: x.exe - Hoje\n1 item 15:00
+nada	sumiu	tira o lembrete das 6 e meia	clicar 2 "Excluir"	Janela: x.exe - Hoje\n1 item 06:30\n2 item 18:30	Janela: x.exe - Hoje\n1 item 18:30
+nada	sumiu	tira o lembrete das 6 e meia	clicar 2 "Excluir"	Janela: x.exe - Hoje\n1 item 06:30\n2 item 15:00	Janela: x.exe - Hoje\n1 item 06:30
+# a hora dita, como o relógio mostra
+sim	hora dita	tira o lembrete das 6 e meia	06:30
+sim	hora dita	tira o lembrete das 6 e meia	18:30
+não	hora dita	tira o lembrete das 6 e meia	06:00
+sim	hora dita	apaga o das 15h	15:00
+não	hora dita	apaga o das 15h	05:00
+sim	hora dita	apaga o das 15h	15h
+sim	hora dita	apaga a consulta das 8 da noite	20:00
+não	hora dita	apaga a consulta das 8 da noite	08:00
+não	hora dita	tira a foto dos meninos	06:30
+sim	hora dita	apaga o das 7h05	7:05
+não	hora dita	apaga o das 7h05	17:05
+# o botão que dizia como estava diz agora o valor pedido
+Volume 35	virou	põe o volume em 35	clicar 2 "Volume 20"\nclicar 4 "35"	Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 20	Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 35
+nada	virou	põe o volume em 40	clicar 4 "35"	Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 20	Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 35
+nada	virou	põe o volume em 35	clicar 4 "35"	Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 35	Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 35
+nada	virou	põe o volume em 35	clicar 1 "Pausar"	Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 20	Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 35
+nada	virou	põe o volume em 135	clicar 4 "35"	Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 20	Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 35
+nada	virou	põe o volume em 35	clicar 4 "35"		Janela: x.exe - TV\n1 botão Pausar\n2 botão Volume 35
+nada	virou	deixa a velocidade em 1,5x	clicar 3 "1,5x"	Janela: x.exe - Aula\n1 botão Velocidade: 1x	Janela: x.exe - Aula\n1 botão Velocidade: 1,5x [aberta]
+# o nome digitado que virou o nome da janela
+Janela: x.exe - Praia	passou a chamar	renomeia essa pasta pra Praia	clicar 1 "Renomear"\nescrever 1 "Nome" | Praia\nclicar 3 "Salvar"	Janela: x.exe - Pasta 2\n1 texto 4 fotos	Janela: x.exe - Praia\n1 texto 4 fotos
+nada	passou a chamar	renomeia essa pasta pra Praia	clicar 1 "Renomear"\nescrever 1 "Nome" | Praia\nclicar 3 "Salvar"	Janela: x.exe - Pasta 2\n1 texto 4 fotos	Janela: x.exe - Pasta 2\n1 texto 4 fotos
+nada	passou a chamar	renomeia essa pasta pra Praia	clicar 1 "Renomear"\nescrever 1 "Nome" | Praia\nclicar 3 "Salvar"	Janela: x.exe - Pasta 2\n1 texto 4 fotos	Janela: x.exe - Praia\n1 campo Nome = Praia\n2 botão Salvar
+nada	passou a chamar	abre a pasta Praia	clicar 1 "Renomear"\nescrever 1 "Nome" | Praia\nclicar 3 "Salvar"	Janela: x.exe - Pasta 2\n1 texto 4 fotos	Janela: x.exe - Praia\n1 texto 4 fotos
+nada	passou a chamar	renomeia essa pasta pra Praia	escrever 1 "Nome" | Praia	Janela: x.exe - Pasta 2\n1 texto 4 fotos	Janela: x.exe - Praia\n1 texto 4 fotos
+nada	passou a chamar	renomeia essa pasta pra Praia	escrever 1 "Nome" | Praia -> falhou\nclicar 3 "Salvar"	Janela: x.exe - Pasta 2	Janela: x.exe - Praia
+Janela: x.exe - Praia	passou a chamar	renomeia essa pasta pra Praia	escrever 1 "Nome" | Praia => mudou\nclicar 3 "Salvar"	Janela: x.exe - Pasta 2	Janela: x.exe - Praia
+# a linha não fala do pedido
+“Ao iniciar” ainda está em “nova guia”: isso não mostra que o pedido foi feito	não fala do pedido	bota essa página pra carregar com o computador	opção 'Ao iniciar, nova guia'	Janela: nav.exe - Configurações\n1 item Aparência\n2 item Ao iniciar, nova guia\n3 item Tema, escuro
+nada	não fala do pedido	deixa o tema escuro	Tema, escuro	Janela: nav.exe - Configurações\n1 item Aparência\n2 item Ao iniciar, nova guia\n3 item Tema, escuro
+nada	não fala do pedido	qual é o tema?	Ao iniciar, nova guia	Janela: nav.exe - Configurações\n1 item Aparência\n2 item Ao iniciar, nova guia\n3 item Tema, escuro
+nada	não fala do pedido	deixa o tema escuro	nada	Janela: nav.exe - Configurações\n1 item Aparência\n2 item Ao iniciar, nova guia\n3 item Tema, escuro
+nada	não fala do pedido	não carrega com o computador	Ao iniciar, nova guia	Janela: nav.exe - Configurações\n1 item Aparência\n2 item Ao iniciar, nova guia\n3 item Tema, escuro
+# chegar perto não é fazer
+“x.exe - Ana” é só o nome da janela que abriu: falta fazer o pedido nela	chegar perto	fixa a conversa com a Ana	clicar 1 "Ana"	x.exe - Ana	Janela: x.exe - Ana\n1 texto Ana: oi
+“Ana” só foi aberto ou escolhido: falta fazer o pedido com ele	chegar perto	fixa a conversa com a Ana	clicar 1 "Ana"	Ana	Janela: x.exe - Ana\n1 texto oi
+“Ana” é só o nome da janela que abriu: falta fazer o pedido nela	chegar perto	fixa a conversa com a Ana		Ana	Janela: x.exe - Ana\n1 texto oi
+“Página 2” só foi aberto ou escolhido: falta fazer o pedido com ele	chegar perto	duplica a página 2	clicar 2 "Página 2"	Página 2 [selecionado]	Janela: x.exe - Livro\n1 item Página 1\n2 item Página 2 [selecionado]
+“Ana” só foi aberto ou escolhido: falta fazer o pedido com ele	chegar perto	fixa a conversa com a Ana	clicar 1 "Ana"	Ana	Janela: x.exe - Conversas\n1 item Ana\n2 texto Ana\n3 texto oi
+“Sala” está na lista, e isso não mostra que o pedido foi feito	chegar perto	conecta na impressora Sala	clicar 1 "Impressoras"	2 item Sala	Janela: x.exe - Impressoras\n2 item Sala
+a janela ainda espera: falta apertar “Salvar”	chegar perto	exporta em pdf	clicar 1 "PDF"	Nome = a.pdf	Janela: x.exe - Exportar\n1 campo Nome = "a.pdf"\n2 botão Salvar\n3 botão Cancelar
+nada	chegar perto	cria uma pasta Fotos	escrever "Fotos"	2 item Fotos	Janela: x.exe - Pasta\n2 item Fotos
+nada	chegar perto	abre a conversa com a Ana	clicar 1 "Ana"	x.exe - Ana	Janela: x.exe - Ana
+nada	chegar perto	exporta em pdf	clicar 2 "Salvar"	Exportado	Janela: x.exe - a\n1 texto Exportado
+nada	chegar perto	desenha na cor azul	clicar 4 "Azul"	Azul [selecionado]	Janela: x.exe - a\n4 botão Azul [selecionado]
+nada	chegar perto	junta essas duas células do título	clicar 2 "Mesclar e Centralizar"	A1 mesclada com B1	Janela: x.exe - orçamento\n1 item A1 mesclada com B1\n2 botão Mesclar e Centralizar [selecionado]	Janela: x.exe - orçamento\n1 item A1:B1 selecionadas\n2 botão Mesclar e Centralizar
+“A1 mesclada com B1” está na lista, e isso não mostra que o pedido foi feito	chegar perto	junta essas duas células do título	clicar 2 "Mesclar e Centralizar"	A1 mesclada com B1	Janela: x.exe - orçamento\n1 item A1 mesclada com B1\n2 botão Mesclar e Centralizar [selecionado]	Janela: x.exe - orçamento\n1 item A1 mesclada com B1\n2 botão Mesclar e Centralizar [selecionado]
+“Ao iniciar” ainda está em “nova guia”: isso não mostra que o pedido foi feito	chegar perto	bota essa página pra carregar com o computador	clicar 1 "Aparência"	Ao iniciar, nova guia	Janela: nav.exe - Configurações\n1 item Aparência\n2 item Ao iniciar, nova guia\n3 item Tema, escuro
+a escolha foi feita, mas ainda não vale: falta apertar “Silenciar”	chegar perto	silencia o grupo	clicar 1 "8 horas"	algo	Janela: x.exe - Silenciar\n1 opção 8 horas [marcada]\n2 botão Silenciar\n3 botão Cancelar
+a escolha foi feita, mas ainda não vale: falta apertar “Salvar”	chegar perto	muda o nome para Ana	escrever 1 "Nome" | Ana	algo	Janela: x.exe - Perfil\n1 campo Nome = "Ana"\n2 botão OK\n3 botão Salvar
+nada	chegar perto	muda o nome para Ana sem salvar	escrever 1 "Nome" | Ana	algo	Janela: x.exe - Perfil\n1 campo Nome = "Ana"\n2 botão OK\n3 botão Salvar
+nada	chegar perto	muda o nome para Ana	escrever 1 "Nome" | Ana\nclicar 9 "Outro"	algo	Janela: x.exe - Perfil\n1 campo Nome = "Ana"\n2 botão Salvar
+nada	chegar perto	muda o nome para Ana	escrever 1 "Nome" | Ana	algo	Janela: x.exe - Perfil\n1 campo Nome = "Ana"\n2 botão Salvar como
+# mostrar quanto há não é mudar
+isso mostra como está, mas nada foi mudado ainda	sem mexer	aumenta o volume só do jogo	clicar 2 "Mixer"	Navegador, 60%; Lua Torta, 40%
+nada	sem mexer	aumenta o volume só do jogo	clicar 2 "Mixer"\nclicar 1 "Lua Torta, 40%"\nclicar 2 "80%"	80% [selecionada]
+nada	sem mexer	aumenta o volume	tecla volumeup	Volume 60%
+nada	sem mexer	abre o mixer		Mixer
+# clicado e agora é o texto da página
+2. A volta	aberto	abre o segundo capítulo desse livro	clicar 1 "Índice"\nclicar 2 "2. A volta"	Janela: l.exe - Livro\n1 texto 2. A volta\n2 texto Choveu a noite toda.\n3 botão Índice
+nada	aberto	abre o segundo capítulo desse livro	clicar 1 "Índice"	Janela: l.exe - Livro\n1 texto 2. A volta\n2 texto Choveu a noite toda.\n3 botão Índice
+nada	aberto	apaga o segundo capítulo	clicar 2 "2. A volta"	Janela: l.exe - Livro\n1 texto 2. A volta\n2 texto Choveu a noite toda.\n3 botão Índice
+nada	aberto	abre o segundo capítulo	clicar 2 "2. A volta"	Janela: l.exe - Livro\n1 item 2. A volta
+# o número é de outra linha
+sim	de outra linha	quantas curtidas teve a última foto?	A última teve 312 curtidas.	Foto de ontem, mar	Janela: a.exe - Fotos\n1 item Foto de ontem, mar\n2 item Foto de sexta, 312 curtidas\n3 texto 4º andar, sala 408
+não	de outra linha	quantas curtidas teve a foto de sexta?	312 curtidas	2 item Foto de sexta, 312 curtidas	Janela: a.exe - Fotos\n1 item Foto de ontem, mar\n2 item Foto de sexta, 312 curtidas\n3 texto 4º andar, sala 408
+não	de outra linha	em que andar fica?	4	4º andar, sala 408	Janela: a.exe - Fotos\n1 item Foto de ontem, mar\n2 item Foto de sexta, 312 curtidas\n3 texto 4º andar, sala 408
+sim	de outra linha	em que andar fica?	40	4º andar, sala 408	Janela: a.exe - Fotos\n1 item Foto de ontem, mar\n2 item Foto de sexta, 312 curtidas\n3 texto 4º andar, sala 408
+não	de outra linha	quantas curtidas?	312	linha que não existe	Janela: a.exe - Fotos\n1 item Foto de ontem, mar\n2 item Foto de sexta, 312 curtidas\n3 texto 4º andar, sala 408
+# sobras do formato, prova com explicação junto, e pedido repetido
+7.	limpa	7.\\"
+Chama "Maré"	limpa	Chama "Maré"
+ok	limpa	ok \\ {}
+Você aceitou este convite	o que está na tela	Você aceitou este convite; convite de quinta aceito e sexta ausente	Janela: a.exe - Convite\n1 texto Você aceitou este convite\n2 botão Voltar
+nada	o que está na tela	convite confirmado com sucesso	Janela: a.exe - Convite\n1 texto Você aceitou este convite\n2 botão Voltar
+Tela atual: a.exe - Convite; texto: Você aceitou este convite; botão: Voltar	o que está na tela	Tela atual: a.exe - Convite; texto: Você aceitou este convite; botão: Voltar	Janela: a.exe - Convite\n1 texto Você aceitou este convite\n2 botão Voltar
+Você aceitou este convite; Voltar	o que está na tela	Você aceitou este convite. Voltar	Janela: a.exe - Convite\n1 texto Você aceitou este convite\n2 botão Voltar
+sim	repete o pedido	Pedido: no zoom, desliga a minha câmera.	no zoom, desliga a minha câmera
+não	repete o pedido	Letra maior	no firefox, deixa a letra maior
+não	repete o pedido	A letra está em 110%	no firefox, deixa a letra maior
+sim	conta como feito	Pronto, desenhei
+sim	conta como feito	Coloquei o chapéu
+não	conta como feito	Vou colocar o chapéu
+# a tecla dita com o motivo
+enter	tecla dita	Enter para confirmar o nome.
+ctrl+s	tecla dita	ctrl + s para salvar
+enter	tecla dita	enter
+esc	tecla dita	Tecla Esc
+nada	tecla dita	entrar na pasta
+nada	tecla dita	home office
+nada	tecla dita	campo Nome
+ctrl+shift+tab	tecla dita	aperte ctrl+shift+tab
+ctrl+f12	tecla dita	ctrl+f12
+nada	tecla dita	enter + x
+# mudança em formulário só vale depois de salvar
+Salvar	sem aplicar	tira a Marina dessa consulta	clicar 2 "Remover"	Janela: agenda.exe - Editar consulta\n1 item Rafa\n2 botão Salvar\n3 botão Excluir
+nada	sem aplicar	tira a Marina dessa consulta	clicar 2 "Remover"\nclicar 2 "Salvar"	Janela: agenda.exe - Editar consulta\n1 item Rafa\n2 botão Salvar\n3 botão Excluir
+nada	sem aplicar	abre essa consulta pra editar	clicar 2 "Editar"	Janela: agenda.exe - Editar consulta\n1 item Rafa\n2 botão Salvar\n3 botão Excluir
+nada	sem aplicar	tira a Marina dessa consulta	clicar 2 "Remover"	Janela: agenda.exe - Consulta\n1 item Rafa\n2 botão Salvar\n3 botão Excluir
+# parar, aceitar e recusar também esperam o clique
+Parar de mandar	esperando	para de mandar os avisos pra Ana	clicar 1 "Ana"	Janela: a.exe - Ana\n1 menu Conversar\n2 menu Parar de mandar\n3 menu Tornar admin
+nada	esperando	para o som		Janela: a.exe - Ana\n1 menu Conversar\n2 menu Paraná\n3 menu Tornar admin
+Aceitar	esperando	aceita o convite		1 botão Aceitar\n2 botão Recusar
+Recusar	esperando	recusa o convite		1 botão Aceitar\n2 botão Recusar
+nada	esperando	recusa o convite	clicar 2 "Recusar"	1 botão Aceitar\n2 botão Recusar
+nada	esperando	parabeniza a Ana		1 botão Parar
+# a resposta em campos vira um passo
+clicar 3 "Salvar"	formulário	clicar	Salvar	3				Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+clicar 3 "Salvar"	formulário	clicar	3	0				Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+clicar 3 "Salvar"	formulário	clicar	3 botão Salvar	0				Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+clicar 4 "7 maravilhas"	formulário	clicar	7 maravilhas	4				Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+clicar "Salvar"	formulário	clicar	Salvar	99				Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+nada	formulário	clicar		0				Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+escrever 2 "Sem título" | teste	formulário	escrever	Nome	1	teste			Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+nada	formulário	escrever	Nome	1				Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+tecla enter	formulário	tecla		0	enter			Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+tecla enter	formulário	tecla		0	Enter para confirmar			Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+rolar baixo 5	formulário	rolar		0	para baixo			Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+rolar cima 3	formulário	rolar		0	cima 3			Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+ler	formulário	esperar		0				Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+esperar sumir Carregando	formulário	esperar		0	sumir Carregando			Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+esperar "Tudo certo"	formulário	esperar		0	Tudo "certo"			Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+pronto Salvei.	formulário	pronto		0	Salvei.			Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+tecla enter	formulário	pronto		0	tecla: enter			Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+pronto Status: ausente	formulário	pronto		0	Status: ausente			Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+nada	formulário	formatar		0				Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+clicar 3 "Salvar"	formulário	formatar	Salvar	3				Salvar|texto:Nome|campo:Sem título|botão:Salvar|item:7 maravilhas
+clicar 2 "Tela"	formulário	clicar	Botão 2: Tela	1270				Opções|botão:Som|botão:Tela
+clicar 3 "Exportar"	formulário	clicar	botão Exportar	3				Editor|menu:Arquivo|aba:Exibir|botão:Exportar
+clicar "Exibir"	formulário	clicar	Aba Exibir	0				Editor|menu:Arquivo|aba:Exibir|botão:Exportar
+clicar 3 "Exportar"	formulário	abrir	Exportar	3				Editor|menu:Arquivo|aba:Exibir|botão:Exportar
+clicar "botão Salvar"	formulário	clicar	botão Salvar	0				Editor|menu:Arquivo|aba:Exibir|botão:Exportar
+clicar 2 "Negrito (Ctrl+N)"	formulário	clicar	botão Negrito	2				Texto|botão:Itálico|botão:Negrito (Ctrl+N)
+clicar 2 "Vale Verde"	formulário	clicar	item	2				Loja|item:Mar Alto|item:Vale Verde|botão:Fechar aba
+passar 1 "Mar Alto"	formulário	clicar	Mar Alto	1		Passar o mouse para ler a dica		Loja|item:Mar Alto|item:Vale Verde|botão:Fechar aba
+clicar 3 "Fechar aba"	formulário	clicar	Fechar aba	3		Clicar no botão que aparece ao passar o mouse		Loja|item:Mar Alto|item:Vale Verde|botão:Fechar aba
+direito 1 "Caio"	formulário	clicar	Caio	1	botão direito			Loja|item:Caio
+direito 1 "Caio"	formulário	clicar	Caio	1			botão direito	Loja|item:Caio
+clicar 1 "Caio"	formulário	clicar	Caio	1			passar o mouse	Loja|item:Caio
+clicar 2 "Mais"	formulário	passar	botão Mais	2				Fotos|botão:Editar|botão:Mais
+passar 1 "Editar"	formulário	passar	Editar	1				Fotos|botão:Editar|botão:Mais
+clicar 1 "Mais opções"	formulário	passar	Mais opções	1				Fotos|botão:Mais opções
+foto tela	formulário	foto	tela	0				
+foto janela	formulário	foto		0	janela			
+desenhar uma gota	formulário	desenhar		0	uma gota			
+arrastar 1 "Mar Alto" | 2	formulário	arrastar	Mar Alto	1	2			Loja|item:Mar Alto|item:Vale Verde
+nada	formulário	arrastar	Mar Alto	1				Loja|item:Mar Alto|item:Vale Verde
+ponto 200    300 | menu	formulário	ponto	menu	0	x 200, y 300			Loja|item:Mar Alto
+clicar 1 "Mar Alto"	formulário	ponto	Mar Alto	1	ali			Loja|item:Mar Alto
+escrever 1 "Nome" | Ana\nescrever 2 "Sobrenome" | Silva	formulário	preencher		0	1=Ana | 2=Silva			x|campo:Nome|campo:Sobrenome|botão:Enviar
+escrever 1 "Nome" | Ana\nescrever 2 "Sobrenome" | Silva	campos	1=Ana | 2=Silva	x|campo:Nome|campo:Sobrenome|botão:Enviar
+nada	campos	1=Ana | 3=x	x|campo:Nome|campo:Sobrenome|botão:Enviar
+nada	campos	Ana	x|campo:Nome
+nada	campos	1=Ana	x|campo:Nome (não dá)
+Buscar no balcão, grátis	começa igual	Buscar no balcão, gr",	Entrega|opção:Buscar no balcão, grátis|opção:Padrão, 4 dias|botão:Finalizar compra
+nada	começa igual	Entrega de amanhã	Entrega|opção:Buscar no balcão, grátis|opção:Padrão, 4 dias
+nada	começa igual	Buscar	Entrega|opção:Buscar no balcão, grátis|opção:Padrão, 4 dias
+nada	começa igual	Relatório de vendas	Pasta|item:Relatório de vendas 1|item:Relatório de vendas 2
+# todo jeito de apertar um botão passa pela pergunta; cada coisa tem 50 por 50, de 100 em 100, numa janela de 1000 por 1000
+Ask	trava	tracar	20 20 21 21		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+Ask	trava	tracar	500 500 20 20		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+No	trava	tracar	220 20 500 500		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+Go	trava	tracar	120 20 600 700		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+Go	trava	tracar	500 500 600 700		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+Go	trava	tracar	500 500 20 20 600 700		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+Ask	trava	direito	Excluir		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:	1
+Go	trava	direito	Detalhes		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:	2
+No	trava	direito	Pagar		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:	3
+Go	trava	direito	Excluir depois		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:	4
+Go	trava	direito			Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:	5
+Ask	trava	somar	Excluir		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:	1
+No	trava	ate	Pagar		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:	3
+Ask	trava	pintar			Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:		0 0 40 40
+Go	trava	pintar			Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:		100 0 40 40
+No	trava	pintar			Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:		200 0 40 40
+Go	trava	pintar			Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:		300 0 40 40
+Go	trava	pintar			Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:		50 0 50 40
+Go	trava	desenhar		um gato	Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+Ask	trava	girar	Detalhes		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:	2
+Ask	trava	preencher		1=Ana	Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+Go	trava	passar	Excluir		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:	1
+Go	trava	rolar	baixo 5		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+Go	trava	tecla	space		Pedido|botão:Excluir|botão:Detalhes|botão:Pagar|item:Excluir depois|botão:
+# comparar as linhas de uma lista é conta
+Litoral, sai 08:05, chega 10:50	ganha da lista	qual ônibus chega mais cedo?	Vale	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+Vale, sai 06:55, chega 12:10	ganha da lista	qual sai mais cedo?	Serrano	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+Vale, sai 06:55, chega 12:10	ganha da lista	qual chega mais tarde?	Litoral	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+Sandália, 38, R$ 89,90	ganha da lista	qual o mais barato?	Bota	Janela: x.exe - Loja\n1 item Bota, 42, R$ 1.199,90\n2 item Sandália, 38, R$ 89,90
+Mesa, 6,5 kg	ganha da lista	qual é o mais pesado?	Vaso	Janela: x.exe - Envio\n1 item Vaso, 800 g\n2 item Mesa, 6,5 kg
+nada	ganha da lista	qual é o mais tarde?	Vale	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+nada	ganha da lista	qual não chega cedo?	Vale	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+nada	ganha da lista	qual ônibus chega mais cedo?	não sei	Janela: x.exe - Ônibus\n1 item Serrano, sai 07:20, chega 11:40\n2 item Litoral, sai 08:05, chega 10:50\n3 item Vale, sai 06:55, chega 12:10
+nada	ganha da lista	abre o mais barato	Bota	Janela: x.exe - Loja\n1 item Bota, 42, R$ 1.199,90\n2 item Sandália, 38, R$ 89,90
+Vaso, 800 g	ganha da lista	qual é o mais leve?	Mesa	Janela: x.exe - Envio\n1 item Vaso, 800 g\n2 item Mesa, 6,5 kg [selecionado]
+Café, abre às 9h	ganha da lista	qual abre mais cedo?	Bar	1 item Bar, abre às 9h30\n2 item Café, abre às 9h
+A1, 3 GB	ganha da lista	qual é o maior?	A1	1 item A1, 3 GB\n2 item B2, 900 MB
+nada	ganha da lista	qual é o maior?	A1	1 item A1, 3 GB\n2 item B2, 40%
+nada	ganha da lista	qual é o maior?	A1	1 item A1, 3 GB\n2 item B2, 3 GB
+nada	ganha da lista	qual é o maior?	A1	1 item A1, 3 GB\n2 item B2
+# o que não está na imagem não é clicado no chute
+ponto nao | Engrenagem	formulário	ponto	Engrenagem	0	não			
+ver	formulário	ponto		0	não achei			
+ponto 500 40 | Engrenagem	formulário	ponto	Engrenagem	0	500 40			

@@ -1,7 +1,7 @@
 //! Addresses, read by hand. In doubt there is no address, and what has no address is not opened. Where a browser would
 //! understand something that .NET leaves as it is (wide letters, invisible characters, "%65" for "e"), it is read like the
 //! browser reads it, so this is never softer than the C#.
-use crate::text::{units, visible};
+use crate::text::{clear, units, visible};
 use unicode_normalization::UnicodeNormalization;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -69,9 +69,56 @@ fn host_of(place: &str) -> Option<String> {
     let at = place.find(':').unwrap_or(place.len());
     let (name, port) = place.split_at(at);
     let folded: String = visible(name).nfkc().collect::<String>().replace('\u{3002}', ".").to_lowercase();
+    let folded = if folded.contains("xn--") { clear(&spelled(&folded)) } else { folded };
     let part = |p: &str| !p.is_empty() && p.chars().all(|c| c.is_alphanumeric() || c == '-' || c == '_' || is_mark(c));
     let good = folded.strip_suffix('.').unwrap_or(&folded).split('.').all(part);
     (good && port_ok(port) && units(&folded) < 256).then_some(folded)
+}
+
+/// "xn--po-sia.com" is how "pão.com" travels. A name that does not make sense stays as it came.
+fn spelled(name: &str) -> String {
+    let part = |p: &str| p.strip_prefix("xn--").and_then(letters).unwrap_or_else(|| p.to_owned());
+    name.split('.').map(part).collect::<Vec<_>>().join(".")
+}
+
+/// The letters of one part of such a name, as RFC 3492 tells.
+fn letters(part: &str) -> Option<String> {
+    let (plain, tail) = part.rsplit_once('-').unwrap_or(("", part));
+    let mut out: Vec<char> = plain.chars().collect();
+    let (mut n, mut i, mut bias, mut first) = (128u32, 0u32, 72u32, true);
+    let mut digits = tail.bytes().peekable();
+    while digits.peek().is_some() {
+        let (old, mut weight, mut k) = (i, 1u32, 36u32);
+        loop {
+            let d = match digits.next()? {
+                c @ b'a'..=b'z' => u32::from(c - b'a'),
+                c @ b'0'..=b'9' => u32::from(c - b'0') + 26,
+                _ => return None,
+            };
+            i = i.checked_add(d.checked_mul(weight)?)?;
+            let t = k.saturating_sub(bias).clamp(1, 26);
+            if d < t {
+                break;
+            }
+            weight = weight.checked_mul(36 - t)?;
+            k += 36;
+        }
+        let size = u32::try_from(out.len()).ok()? + 1;
+        let mut delta = (i - old) / if first { 700 } else { 2 };
+        delta += delta / size;
+        bias = 0;
+        while delta > 455 {
+            delta /= 35;
+            bias += 36;
+        }
+        bias += 36 * delta / (delta + 38);
+        first = false;
+        n = n.checked_add(i / size)?;
+        i %= size;
+        out.insert(i as usize, char::from_u32(n)?);
+        i += 1;
+    }
+    Some(out.into_iter().collect())
 }
 
 fn is_mark(c: char) -> bool {
@@ -151,6 +198,16 @@ mod tests {
         ] {
             assert_eq!(host(u), "nubank.com.br", "{u}");
         }
+    }
+
+    /// Each one was made with the "punycode" of Python.
+    #[test]
+    fn names_that_travel_written_another_way() {
+        assert_eq!(host("https://xn--po-sia.com/x"), "pão.com");
+        assert_eq!(host("https://xn--bcher-kva.com"), "bücher.com");
+        assert_eq!(host("https://www.xn--pypal-4ve.com"), "www.paypal.com", "a Cyrillic letter in the middle");
+        assert_eq!(letters("fiqs8s").as_deref(), Some("中国"));
+        assert_eq!((letters("a!"), letters("99999999")), (None, None));
     }
 
     #[test]
