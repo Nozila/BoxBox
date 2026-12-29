@@ -7133,7 +7133,8 @@ Procurando os aparelhos com luz.	Looking for the devices with lights.
 O Windows não deixou abrir a escuta. Tente de novo.	Windows did not let me open the listening window. Try again.
 O gravador parou com um erro: 	The recorder stopped with an error: 
 Não consegui perguntar ao driver da placa	I could not ask the driver of the card
-O trabalho parou com um erro: 	The work stopped with an error: 
+Um erro que eu não esperava parou o trabalho	An error I did not expect stopped the work
+#XThe work stopped with an error: 
  Nada foi mudado na placa.	 Nothing was changed on the card.
 Perguntando ao driver da placa	Asking the driver of the card
 Nada para ajustar nesta placa	Nothing to tune on this card

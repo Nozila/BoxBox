@@ -76,6 +76,6 @@ namespace BoxBox
         // ---- work done away from the window
         /// What breaks there would take the whole window down. Here it comes back as words, with the kind of error and no cause made up.
         void Behind_(Action work, Action<string> lost) { System.Threading.ThreadPool.QueueUserWorkItem(delegate { try { work(); } catch (Exception e) { string say = Broke_(e); Window.Dispatcher.BeginInvoke(new Action(delegate { lost(say); })); } }); }
-        internal static string Broke_(Exception e) { return Lang.T("O trabalho parou com um erro: ") + e.GetType().Name + "."; }
+        internal static string Broke_(Exception e) { return Lang.T("Um erro que eu não esperava parou o trabalho") + " (" + e.GetType().Name + ")."; }
     }
 }
