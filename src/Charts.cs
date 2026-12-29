@@ -23,7 +23,7 @@ namespace BoxBox
     public sealed class Meter : FrameworkElement
     {
         static readonly DependencyProperty LevelProperty = DependencyProperty.Register("Level", typeof(double), typeof(Meter), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
-        double level = -1; string ink = "Text"; public void Set(double v, string color) { if (Math.Abs(v - level) < .002 && ink == color) return; level = v; if (ink != color) InvalidateVisual(); ink = color; Glide.To(this, LevelProperty, Math.Max(0, Math.Min(1, v)), .015, 340); }
+        double level = -1; string ink = "Text"; bool told; public void Set(double v, string color) { if (Math.Abs(v - level) < .002 && ink == color) return; level = v; if (ink != color) InvalidateVisual(); ink = color; double to = Math.Max(0, Math.Min(1, v)); if (told && Glide.Watched) Glide.To(this, LevelProperty, to, .015, Glide.Long); else { Glide.Halt(this, LevelProperty); SetValue(LevelProperty, to); } told = true; }
         protected override void OnRender(DrawingContext d) { double w = ActualWidth, h = ActualHeight, r = h / 2; if (h >= 12) { Blocks(d, w, h); return; } d.DrawRoundedRectangle(TryFindResource("Fill") as Brush, null, new Rect(0, 0, w, h), r, r); double at = (double)GetValue(LevelProperty); if (level <= 0) return; d.DrawRoundedRectangle(TryFindResource(ink) as Brush, null, new Rect(0, 0, Math.Max(h, w * at), h), r, r); }
         void Blocks(DrawingContext d, double w, double h)
         {

@@ -9,31 +9,66 @@ using System.Windows.Media.Animation;
 namespace BoxBox
 {
     /// Everything that moves in the window. Nothing here runs on its own: each movement starts with something the user did or a value that
-    /// changed, lasts under half a second and leaves nothing behind. With the window closed or covered, or with the animations of Windows off, it costs zero.
-    public static class Glide
+    /// changed, lasts under half a second and leaves nothing behind. It costs zero with the window closed or covered, with a game open or with
+    /// the animations of Windows off: then everything is simply in its place.
+    ///
+    /// One scale for the whole program. What answers a finger takes Touch, what leaves takes Quick, what changes in place takes Calm, what arrives takes
+    /// Long, and nothing, with its wait, goes past Most: a longer number asked for by a page is cut here. Distances: Near for words, Step for a card, Far for a page.
+    public static partial class Glide
     {
+        internal const int Touch = 90, Quick = 160, Calm = 240, Long = 320, Most = 440, Gap = 24; internal const double Near = 6, Step = 14, Far = 24;
         /// Pictures for documentation and tests are taken with everything already in its place.
         public static bool Still;
-        public static bool On { get { return !Still && SystemParameters.ClientAreaAnimation; } }
-        static readonly IEasingFunction soft = Frozen(new CubicEase()), quick = Frozen(new QuinticEase()), spring = Frozen(new BackEase { Amplitude = .5 });
+        /// A game is open: the window says so when it reads the numbers.
+        internal static bool Playing;
+        /// What Windows allows: its own setting for animations, and nothing filling the screen.
+        internal static Func<bool> Allowed = delegate { return SystemParameters.ClientAreaAnimation && !Senses.Filled; };
+        /// Whether the window is out of sight. null: there is no window to ask about.
+        internal static Func<bool> Away;
+        static bool free, seen; static int freeAt, seenAt; const int Fresh = 250; /* ms an answer is good for: many things ask at the same time */
+        static bool Old(ref int at) { int now = Environment.TickCount; if (at != 0 && now - at >= 0 && now - at < Fresh) return false; at = now == 0 ? 1 : now; return true; }
+        internal static void Forget() { freeAt = seenAt = 0; }
+        /// Movement is allowed, wherever the window is.
+        internal static bool Free { get { if (Still || Playing) return false; if (Old(ref freeAt)) free = Allowed(); return free; } }
+        public static bool On { get { if (!Free) return false; if (Away == null) return true; if (Old(ref seenAt)) seen = !Away(); return seen; } }
+        internal static int Fit(int ms) { return Math.Min(ms, Most); }
+        internal static readonly IEasingFunction Soft = Frozen(new CubicEase()), Swift = Frozen(new QuinticEase()), Spring = Frozen(new BackEase { Amplitude = .35 });
         static IEasingFunction Frozen(EasingFunctionBase e) { e.Freeze(); return e; }
 
         static DoubleAnimationUsingKeyFrames Late(double from, double to, int wait, int ms, IEasingFunction ease)
         {
             DoubleAnimationUsingKeyFrames a = new DoubleAnimationUsingKeyFrames(); a.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.Zero))); if (wait > 0) a.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(wait)))); a.KeyFrames.Add(new EasingDoubleKeyFrame(to, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(wait + ms)), ease)); a.FillBehavior = FillBehavior.Stop; Timeline.SetDesiredFrameRate(a, 60); return a;
         }
-        /// Comes in from a little way off. The place it ends in is the one it already had.
+        static readonly DependencyProperty RunsProperty = DependencyProperty.RegisterAttached("Runs", typeof(Dictionary<DependencyProperty, object>), typeof(Glide));
+        /// How many values are on their way now. With nothing moving it is zero, and nothing is left attached to what moved.
+        internal static int Moving;
+        internal static bool Runs(DependencyObject o, DependencyProperty p) { Dictionary<DependencyProperty, object> d = (Dictionary<DependencyProperty, object>)o.GetValue(RunsProperty); return d != null && d.ContainsKey(p); }
+        /// Goes to a value that the property already has under the movement. A new one takes the place of the old one.
+        internal static void Run(DependencyObject o, DependencyProperty p, double from, double to, int wait, int ms, IEasingFunction ease, Action done)
+        {
+            Dictionary<DependencyProperty, object> d = (Dictionary<DependencyProperty, object>)o.GetValue(RunsProperty); if (d == null) o.SetValue(RunsProperty, d = new Dictionary<DependencyProperty, object>()); object mine = new object(); if (!d.ContainsKey(p)) Moving++; d[p] = mine; ms = Fit(ms); DoubleAnimationUsingKeyFrames a = Late(from, to, Math.Min(wait, Most - ms), ms, ease ?? Swift);
+            a.Completed += delegate { object last; if (!d.TryGetValue(p, out last) || last != mine) return; Halt(o, p); if (done != null) done(); }; ((IAnimatable)o).BeginAnimation(p, a);
+        }
+        internal static void Halt(DependencyObject o, DependencyProperty p) { Dictionary<DependencyProperty, object> d = (Dictionary<DependencyProperty, object>)o.GetValue(RunsProperty); if (d != null && d.Remove(p)) Moving--; ((IAnimatable)o).BeginAnimation(p, null); }
+        /// The transform that moves it, made when there is none. null: it already has one of another kind, and that one is not touched.
+        static TranslateTransform Shifter(FrameworkElement e) { TranslateTransform t = e.RenderTransform as TranslateTransform; if (t != null && !t.IsFrozen) return t; if (t == null && e.RenderTransform != null && e.RenderTransform != Transform.Identity) return null; t = t == null ? new TranslateTransform() : new TranslateTransform(t.X, t.Y); e.RenderTransform = t; return t; }
+        static double Base(DependencyObject o, DependencyProperty p) { return (double)((IAnimatable)o).GetAnimationBaseValue(p); }
+        /// Comes in from a little way off. The place it ends in is the one it already had. One that is still arriving is left alone: starting again would hide it twice.
         public static void Come(FrameworkElement e, double x, double y, int wait, int ms)
         {
-            if (!On || e == null) return; TranslateTransform t = e.RenderTransform as TranslateTransform; if (t == null || t.IsFrozen) { if (e.RenderTransform != null && e.RenderTransform != Transform.Identity) return; e.RenderTransform = t = new TranslateTransform(); }
-            if (x != 0) t.BeginAnimation(TranslateTransform.XProperty, Late(x, 0, wait, ms, quick)); if (y != 0) t.BeginAnimation(TranslateTransform.YProperty, Late(y, 0, wait, ms, quick)); DoubleAnimationUsingKeyFrames clear = Late(0, e.Opacity, wait, ms, quick); if (e.ActualHeight > 60 && e.CacheMode == null) { BitmapCache c = new BitmapCache(VisualTreeHelper.GetDpi(e).DpiScaleX); c.SnapsToDevicePixels = true; e.CacheMode = c; clear.Completed += delegate { if (e.CacheMode == c) e.CacheMode = null; }; } clear.Completed += delegate { Frosted.Follow(false); }; /* the glass was cut while the card was still on its way */ e.BeginAnimation(UIElement.OpacityProperty, clear); // while it moves, a card is one picture: nothing inside it is drawn again
+            if (!On || e == null || Runs(e, UIElement.OpacityProperty)) return; TranslateTransform t = Shifter(e); if (t == null) return; ms = Math.Min(ms, Long); double left = Base(t, TranslateTransform.XProperty), top = Base(t, TranslateTransform.YProperty); if (x != 0) Run(t, TranslateTransform.XProperty, left + x, left, wait, ms, Swift, null); if (y != 0) Run(t, TranslateTransform.YProperty, top + y, top, wait, ms, Swift, null);
+            BitmapCache c = null; double high = e.ActualHeight; if (high > 60 && high * e.ActualWidth < 1600000 && e.CacheMode == null) { c = new BitmapCache(VisualTreeHelper.GetDpi(e).DpiScaleX); c.SnapsToDevicePixels = true; e.CacheMode = c; } // while it moves, a card is one picture: nothing inside it is drawn again. One much taller than the window would cost more memory than it saves
+            Run(e, UIElement.OpacityProperty, 0, Base(e, UIElement.OpacityProperty), wait, ms, Swift, delegate { if (c != null && e.CacheMode == c) e.CacheMode = null; Frosted.Follow(false); }); // the glass was cut while the card was still on its way
         }
+        static int entered; /// A page is arriving: what is filled inside it does not move again on its own.
+        internal static void Arriving() { entered = Environment.TickCount; if (entered == 0) entered = 1; }
+        static bool Entering { get { int t = Environment.TickCount - entered; return entered != 0 && t >= 0 && t < Most; } }
         /// The blocks of a page arrive one after the other, from the side the user is going to. Only what fits on the screen moves; the rest is simply there.
         public static void Enter(FrameworkElement page, int side)
         {
-            if (!On || page == null) return; page.UpdateLayout(); List<FrameworkElement> l = new List<FrameworkElement>(); Blocks(page, l, 0); double high = page.ActualHeight; int n = 0; foreach (FrameworkElement e in l)
+            if (!On || page == null) return; Arriving(); page.UpdateLayout(); List<FrameworkElement> l = new List<FrameworkElement>(); Blocks(page, l, 0); double high = page.ActualHeight; int n = 0; foreach (FrameworkElement e in l)
             {
-                double top; try { top = e.TransformToAncestor(page).Transform(new Point()).Y; } catch (InvalidOperationException) { continue; } if (top > high || top + e.ActualHeight < 0) continue; Come(e, side * 22, side == 0 ? 14 : 0, Math.Min(n, 7) * 30, 360); n++;
+                double top; try { top = e.TransformToAncestor(page).Transform(new Point()).Y; } catch (InvalidOperationException) { continue; } if (top > high || top + e.ActualHeight < 0) continue; Come(e, side * Far, side == 0 ? Step : 0, Math.Min(n, 5) * Gap, Long); n++;
             }
         }
         /// Goes down until there is more than one thing to move.
@@ -43,27 +78,31 @@ namespace BoxBox
             List<FrameworkElement> seen = new List<FrameworkElement>(); foreach (UIElement u in p.Children) { FrameworkElement e = u as FrameworkElement; if (e != null && e.Visibility == Visibility.Visible && e.ActualHeight > 0) seen.Add(e); } if (seen.Count == 1 && deep < 6 && seen[0] is Panel) Blocks(seen[0], to, deep + 1); else to.AddRange(seen);
         }
         /// New words in the same place: the old ones are already gone, the new ones settle.
-        public static void Swap(FrameworkElement e, int wait) { Come(e, 0, 6, wait, 260); }
+        public static void Swap(FrameworkElement e, int wait) { Come(e, 0, Near, wait, Calm); }
         /// A small jump, for the thing that was just chosen.
         public static void Pop(FrameworkElement e, double from)
         {
-            if (!On || e == null) return; ScaleTransform s = e.RenderTransform as ScaleTransform; if (s == null || s.IsFrozen) { e.RenderTransformOrigin = new Point(.5, .5); e.RenderTransform = s = new ScaleTransform(1, 1); } DoubleAnimationUsingKeyFrames a = Late(from, 1, 0, 320, spring); s.BeginAnimation(ScaleTransform.ScaleXProperty, a); s.BeginAnimation(ScaleTransform.ScaleYProperty, a);
+            if (!On || e == null) return; ScaleTransform s = e.RenderTransform as ScaleTransform; if (s == null || s.IsFrozen) { e.RenderTransformOrigin = new Point(.5, .5); e.RenderTransform = s = new ScaleTransform(1, 1); } Run(s, ScaleTransform.ScaleXProperty, from, 1, 0, Long, Spring, null); Run(s, ScaleTransform.ScaleYProperty, from, 1, 0, Long, Spring, null);
         }
         /// A value that slides to the new one. A change too small to see is not animated.
         public static void To(FrameworkElement e, DependencyProperty what, double to, double least, int ms)
         {
-            double now = (double)e.GetValue(what); e.BeginAnimation(what, null); e.SetValue(what, to); if (!On || !e.IsVisible || Math.Abs(now - to) < least) return; DoubleAnimation a = new DoubleAnimation(now, to, TimeSpan.FromMilliseconds(ms)); a.EasingFunction = soft; a.FillBehavior = FillBehavior.Stop; Timeline.SetDesiredFrameRate(a, 60); e.BeginAnimation(what, a);
+            double now = (double)e.GetValue(what); Halt(e, what); e.SetValue(what, to); if (!On || !e.IsVisible || double.IsNaN(now) || double.IsNaN(to) || Math.Abs(now - to) < least) return; Run(e, what, now, to, 0, ms, Soft, null);
         }
-        /// A graph is uncovered from left to right the first time its page is opened, and again on each new visit. The drawing itself is not redone.
+        /// A graph is uncovered from left to right the first time it is seen. Coming back to the page changes nothing in it, so it is simply there.
         public static void Reveal(FrameworkElement e)
         {
-            e.IsVisibleChanged += delegate
+            bool told = false; e.IsVisibleChanged += delegate
             {
-                if (!On || !e.IsVisible) return; e.Dispatcher.BeginInvoke(new Action(delegate
+                if (told || !On || !e.IsVisible) return; e.Dispatcher.BeginInvoke(new Action(delegate
                 {
-                    double w = e.ActualWidth, h = e.ActualHeight; if (w < 10 || h < 10 || !e.IsVisible) return; RectangleGeometry g = new RectangleGeometry(new Rect(-4, -40, w + 8, h + 80)); RectAnimation a = new RectAnimation(new Rect(-4, -40, 0, h + 80), g.Rect, TimeSpan.FromMilliseconds(620)); a.EasingFunction = soft; Timeline.SetDesiredFrameRate(a, 60); a.Completed += delegate { if (e.Clip == g) e.Clip = null; }; e.Clip = g; g.BeginAnimation(RectangleGeometry.RectProperty, a);
+                    double w = e.ActualWidth, h = e.ActualHeight; if (told || w < 10 || h < 10 || !e.IsVisible) return; told = true; Uncover(e, new Rect(-4, -40, w + 8, h + 80));
                 }), System.Windows.Threading.DispatcherPriority.Loaded);
             };
+        }
+        internal static void Uncover(FrameworkElement e, Rect whole)
+        {
+            RectangleGeometry g = new RectangleGeometry(whole); RectAnimation a = new RectAnimation(new Rect(whole.X, whole.Y, 0, whole.Height), whole, TimeSpan.FromMilliseconds(Most)); a.EasingFunction = Soft; Timeline.SetDesiredFrameRate(a, 60); Moving++; a.Completed += delegate { Moving--; g.BeginAnimation(RectangleGeometry.RectProperty, null); if (e.Clip == g) e.Clip = null; }; e.Clip = g; g.BeginAnimation(RectangleGeometry.RectProperty, a);
         }
     }
 
@@ -90,7 +129,7 @@ namespace BoxBox
         }
         void Edge(DependencyProperty p, double to, bool glide, bool front)
         {
-            if (glide) { Glide.To(this, p, to, 1, front ? 200 : 340); return; } if (HasAnimatedProperties && (double)GetAnimationBaseValue(p) == to) return; BeginAnimation(p, null); SetValue(p, to);
+            if (glide) { Glide.To(this, p, to, 1, front ? Glide.Quick : Glide.Long); return; } if (Glide.Runs(this, p) && (double)GetAnimationBaseValue(p) == to) return; Glide.Halt(this, p); SetValue(p, to);
         }
         protected override void OnRender(DrawingContext d)
         {
