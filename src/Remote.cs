@@ -10,11 +10,11 @@ using Uia;
 
 namespace BoxBox
 {
-    /// What the phone asked the mouse and the keyboard to do, already checked. Kind: m move, d and u button, w wheel, t text, k key.
+    /// What the phone asked the mouse and the keyboard to do, already checked. Kind: m move, d and u button, w wheel, t text, k key, h key that stays down until it is let go, r mouse moved by so much, p the fingers are still there.
     sealed class Act_
     {
         public char Kind; public int X, Y, Key, With; public string Text; internal const int Most = 64, Longest = 500;
-        static readonly Dictionary<string, int> keys = new Dictionary<string, int> { { "esc", 27 }, { "tab", 9 }, { "enter", 13 }, { "back", 8 }, { "del", 46 }, { "ins", 45 }, { "home", 36 }, { "end", 35 }, { "pgup", 33 }, { "pgdn", 34 }, { "left", 37 }, { "up", 38 }, { "right", 39 }, { "down", 40 }, { "space", 32 }, { "win", 91 }, { "print", 44 }, { "plus", 0xBB }, { "minus", 0xBD } };
+        static readonly Dictionary<string, int> keys = new Dictionary<string, int> { { "esc", 27 }, { "tab", 9 }, { "enter", 13 }, { "back", 8 }, { "del", 46 }, { "ins", 45 }, { "home", 36 }, { "end", 35 }, { "pgup", 33 }, { "pgdn", 34 }, { "left", 37 }, { "up", 38 }, { "right", 39 }, { "down", 40 }, { "space", 32 }, { "win", 91 }, { "print", 44 }, { "plus", 0xBB }, { "minus", 0xBD }, { "shift", 16 }, { "ctrl", 17 }, { "alt", 18 }, { "volup", 0xAF }, { "voldn", 0xAE }, { "mute", 0xAD }, { "play", 0xB3 }, { "next", 0xB0 }, { "prev", 0xB1 } };
         /// Only the keys of this list exist for the phone. 0: no such key.
         internal static int Code(string s) { int k; if (string.IsNullOrEmpty(s)) return 0; if (keys.TryGetValue(s, out k)) return k; if (s.Length == 1 && (s[0] >= 'a' && s[0] <= 'z' || s[0] >= '0' && s[0] <= '9')) return char.ToUpperInvariant(s[0]); return s.Length < 4 && s[0] == 'f' && int.TryParse(s.Substring(1), out k) && k >= 1 && k <= 12 ? 111 + k : 0; }
         /// null when a single one is out of form: a page that sends that is not ours, so nothing of it is done.
@@ -25,6 +25,9 @@ namespace BoxBox
                 object[] a = o as object[]; string kind = a == null || a.Length < 2 ? null : a[0] as string; if (kind == null || kind.Length != 1) return null; Act_ x = new Act_(); x.Kind = kind[0]; switch (x.Kind)
                 {
                     case 'm': if (a.Length != 3 || !(a[1] is int) || !(a[2] is int)) return null; x.X = (int)a[1]; x.Y = (int)a[2]; break;
+                    case 'r': if (a.Length != 3 || !(a[1] is int) || !(a[2] is int)) return null; x.X = Math.Max(-600, Math.Min(600, (int)a[1])); x.Y = Math.Max(-600, Math.Min(600, (int)a[2])); break;
+                    case 'h': x.Key = Code(a[1] as string); if (a.Length != 3 || x.Key == 0 || x.Key == 91 || !(a[2] is int) || (int)a[2] < 0 || (int)a[2] > 1) return null; x.With = (int)a[2]; break;
+                    case 'p': if (a.Length != 2) return null; break;
                     case 'w': if (a.Length != 3 || !(a[1] is int) || !(a[2] is int)) return null; x.X = Math.Max(-2400, Math.Min(2400, (int)a[1])); x.Y = Math.Max(-2400, Math.Min(2400, (int)a[2])); break;
                     case 'd': case 'u': if (a.Length != 2 || !(a[1] is int) || (int)a[1] < 0 || (int)a[1] > 2) return null; x.Key = (int)a[1]; break;
                     case 't': x.Text = a[1] as string; if (a.Length != 2 || x.Text == null || x.Text.Length > Longest) return null; break;
@@ -40,7 +43,7 @@ namespace BoxBox
     }
 
     /// The mouse and the keyboard of this computer.
-    interface IWrist { void Move(Point p); void Button(int which, bool down); void Wheel(int down, int right); void Key(int key, int with); void Text(string s); /* a password is being asked for */ bool Secret(); /* the desktop of the user is on the screen, not the one of Windows */ bool Here(); /* why nothing can be done in the program in front, or null */ string Barred(); void Lock(); }
+    interface IWrist { void Move(Point p); /* from where it is, as games read it */ void Slide(int x, int y); void Hold(int key, bool down); void Button(int which, bool down); void Wheel(int down, int right); void Key(int key, int with); void Text(string s); /* a password is being asked for */ bool Secret(); /* the desktop of the user is on the screen, not the one of Windows */ bool Here(); /* why nothing can be done in the program in front, or null */ string Barred(); void Lock(); }
 
     sealed class Wrist : IWrist
     {
@@ -53,9 +56,10 @@ namespace BoxBox
         void Send(params Input[] l) { for (int i = 0; i < l.Length; i++) if (l[i].Kind == 1) l[i].KeyMark = Takeover.Stamp; else l[i].MouseMark = Takeover.Stamp; Thread.VolatileWrite(ref last, Environment.TickCount); SendInput((uint)l.Length, l, 40); Thread.VolatileWrite(ref last, Environment.TickCount); }
         static Input Mouse(uint how, int data) { Input i = new Input(); i.MouseFlags = how; i.Data = data; return i; }
         public void Move(Point p) { Input i = Mouse(0xC001, 0); i.X = Hands.Scale(p.X, GetSystemMetrics(76), GetSystemMetrics(78)); i.Y = Hands.Scale(p.Y, GetSystemMetrics(77), GetSystemMetrics(79)); Send(i); }
+        public void Slide(int x, int y) { Input i = Mouse(1, 0); i.X = x; i.Y = y; Send(i); } public void Hold(int key, bool down) { Send(Press(key, down)); }
         public void Button(int which, bool down) { Send(Mouse(which == 0 ? down ? 2u : 4u : which == 1 ? down ? 8u : 16u : down ? 32u : 64u, 0)); }
         public void Wheel(int down, int right) { if (down != 0) Send(Mouse(0x800, -down)); if (right != 0) Send(Mouse(0x1000, right)); }
-        static bool Far(int k) { return k >= 33 && k <= 40 || k == 45 || k == 46 || k == 91 || k == 44; }
+        static bool Far(int k) { return k >= 33 && k <= 40 || k == 45 || k == 46 || k == 91 || k == 44 || k >= 0xAD && k <= 0xB3; }
         static Input Press(int k, bool down) { Input i = new Input(); i.Kind = 1; i.Key = (ushort)k; i.Scan = (ushort)MapVirtualKey((uint)k, 0); i.KeyFlags = (Far(k) ? 1u : 0) | (down ? 0u : 2u); return i; }
         /// Goes down and up in one go, with what is held along: a connection that dies in the middle never leaves Ctrl pressed.
         public void Key(int key, int with) { List<Input> l = new List<Input>(); int[] mods = { 17, 18, 16, 91 }; for (int i = 0; i < 4; i++) if ((with & 1 << i) != 0) l.Add(Press(mods[i], true)); l.Add(Press(key, true)); l.Add(Press(key, false)); for (int i = 3; i >= 0; i--) if ((with & 1 << i) != 0) l.Add(Press(mods[i], false)); Send(l.ToArray()); }
@@ -136,7 +140,7 @@ namespace BoxBox
         /// Once a second: whoever left, whoever fell asleep, and what changed in the settings.
         internal void Tick()
         {
-            string end = null; long t = now(); bool loose; lock (gate) { if (state == "off") return; if (state == "asking") { if (t - since > Prompt) end = "late"; } else if (t - touched > Gone) end = "gone"; else if (t - used > Idle) end = "idle"; loose = held != 0 && t - pressed > Loose; }
+            string end = null; long t = now(); bool loose; lock (gate) { if (state == "off") return; if (state == "asking") { if (t - since > Prompt) end = "late"; } else if (t - touched > Gone) end = "gone"; else if (t - used > Idle) end = "idle"; loose = (held != 0 || down.Count > 0) && t - pressed > Loose; }
             Door d = door(); if (!d.On || !d.Live) end = "off"; else if (!d.Guests.Exists(delegate(Guest g) { return g.Print == print; })) end = "gone"; else if (locked()) end = "shut"; if (loose) Release(); if (end == "late") { lock (gate) if (print != null) refused[print] = t; } if (end != null) { End(end); return; } Echo e; lock (gate) e = echo; if (e != null) { if (d.Sound) e.Look(); else Hush(); }
             // Who is being allowed for a while cannot use the mouse it was lent to make that last forever.
             List<string> was; lock (gate) was = state == "on" ? trusted : null; if (was != null && d.Guests.Exists(delegate(Guest g) { return g.Trust && !was.Contains(g.Print); })) edit(delegate(Phones x) { foreach (Guest g in x.Door.Guests) if (g.Trust && !was.Contains(g.Print)) g.Trust = false; });
@@ -147,7 +151,8 @@ namespace BoxBox
         /// The person at the computer moved the real mouse or typed: the phone stops at once, and only comes back when they have stopped for a moment.
         internal void Taken() { lock (gate) { if (state != "on") return; yield = now() + Yields; } Release(); nudge.Set(); }
         internal bool Yielding { get { lock (gate) return yield >= 0 && now() < yield; } }
-        void Release() { int h; lock (gate) { h = held; held = 0; } for (int i = 0; i < 3; i++) if ((h & 1 << i) != 0) wrist.Button(i, false); }
+        readonly List<int> down = new List<int>(); const int Fingers = 10;
+        void Release() { int h; int[] k; lock (gate) { h = held; held = 0; k = down.ToArray(); down.Clear(); } foreach (int x in k) wrist.Hold(x, false); for (int i = 0; i < 3; i++) if ((h & 1 << i) != 0) wrist.Button(i, false); }
         readonly object line = new object(); string lineOf; int next; bool secret; long lookedAt = -9999;
         /// Requests can overtake each other on the way, so each one has its place. One that does not come in a third of a second is given up, and if it comes later it is thrown away.
         Dictionary<string, object> Touch(object body, string k, out int code)
@@ -158,7 +163,7 @@ namespace BoxBox
                 long late = watch.ElapsedMilliseconds + 300; while (n > next) { long left = late - watch.ElapsedMilliseconds; if (left <= 0 || !System.Threading.Monitor.Wait(line, (int)left)) break; } if (n < next) return Ai.Map("old", true); next = n + 1; try
                 {
                     lock (gate) { if (state != "on" || key != k) { code = 409; return Ai.Map(); } if (l.Count > 0) used = now(); } if (l.Count == 0) return Ai.Map(); if (locked() || !wrist.Here()) return Ai.Map("no", "dark"); no = wrist.Barred(); if (no != null) { Release(); return Ai.Map("no", "game", "say", no); }
-                    foreach (Act_ a in l) { if (Yielding) { no = "yield"; break; } if (!Watched) break; if ((a.Kind == 't' || a.Kind == 'k') && Hidden()) { no = "secret"; continue; } One(a); }
+                    foreach (Act_ a in l) { if (Yielding) { no = "yield"; break; } if (!Watched) break; if ((a.Kind == 't' || a.Kind == 'k' || a.Kind == 'h' && a.With == 1) && Hidden()) { no = "secret"; continue; } One(a); }
                 }
                 finally { System.Threading.Monitor.PulseAll(line); }
             }
@@ -173,6 +178,8 @@ namespace BoxBox
                 case 'm': { Rectangle r = seen; if (r.Width > 0) wrist.Move(Act_.Place(r, a.X, a.Y)); lock (gate) pressed = now(); break; }
                 case 'd': lock (gate) { held |= 1 << a.Key; pressed = now(); } wrist.Button(a.Key, true); lookedAt = -9999; break;
                 case 'u': { bool was; lock (gate) { was = (held & 1 << a.Key) != 0; held &= ~(1 << a.Key); } if (was) wrist.Button(a.Key, false); lookedAt = -9999; break; }
+                case 'r': wrist.Slide(a.X, a.Y); lock (gate) pressed = now(); break; case 'p': lock (gate) pressed = now(); break;
+                case 'h': { bool go; lock (gate) { pressed = now(); if (a.With == 0) go = down.Remove(a.Key); else { go = !down.Contains(a.Key) && down.Count < Fingers; if (go) down.Add(a.Key); } } if (go) wrist.Hold(a.Key, a.With == 1); lookedAt = -9999; break; }
                 case 'w': wrist.Wheel(a.X, a.Y); break; case 't': wrist.Text(a.Text); if (a.Text.IndexOfAny(new char[] { '\t', '\n' }) >= 0) lookedAt = -9999; break; case 'k': wrist.Key(a.Key, a.With); lookedAt = -9999; break;
             }
         }

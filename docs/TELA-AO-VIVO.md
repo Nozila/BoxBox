@@ -45,6 +45,12 @@ Vem desligado. Liga em Ajustes, Conexões, "Trocar arquivos com o celular". O c�
 
 "Entrar sem perguntar" vale também para os arquivos.
 
+## Dedos, teclas e jogo
+
+Um dedo move o mouse (ou a imagem, no modo Toque). Dois rolam, com embalo, ou fazem pinça. Três trocam de janela, mostram todas ou a área de trabalho. O modo Jogo põe uma alavanca que vira W, A, S e D, uma área para mirar e até 14 teclas à escolha, por cima da imagem com o celular deitado e embaixo dela com ele em pé. As teclas ficam presas enquanto o dedo está nelas. Se o celular some, elas são soltas em 3 segundos; se alguém mexe no computador, na hora. Em jogo com anti-cheat nada disso funciona, de propósito.
+
+Um controle de videogame ligado no celular não vira controle no computador: o Windows só aceita um controle inventado por meio de um [driver próprio](https://learn.microsoft.com/windows-hardware/drivers/hid/virtual-hid-framework--vhf-), e o Box Box não instala driver.
+
 ## Som
 
 Vem desligado no computador e, mesmo ligado lá, só começa quando alguém toca em Som no celular. É o que o Windows toca (WASAPI, em modo de escuta da saída), nunca o microfone. **Inclui a voz de quem fala com você em uma chamada**, e quem está do outro lado da chamada não fica sabendo. Só existe dentro da tela ao vivo: acaba com ela, três segundos depois que o celular para de pedir, ou na hora em que você desliga em Ajustes. A pergunta no computador diz que o som vai junto. Vai em quatro bits por amostra (IMA ADPCM), cerca de 390 kbit/s, e nada é gravado. O código está em [`src/Echo.cs`](../src/Echo.cs).

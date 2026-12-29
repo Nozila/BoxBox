@@ -21,7 +21,7 @@ namespace BoxBox
         sealed class FakeWrist : IWrist
         {
             internal readonly List<string> Did = new List<string>(); internal bool Password, Dark; internal string Game; void Add(string s) { lock (Did) Did.Add(s); } internal string All { get { lock (Did) return string.Join(" ", Did.ToArray()); } }
-            public void Move(Point p) { Add("m" + p.X + "," + p.Y); } public void Button(int w, bool d) { Add((d ? "d" : "u") + w); } public void Wheel(int d, int r) { Add("w" + d); } public void Key(int k, int w) { Add("k" + k + "+" + w); } public void Text(string s) { Add("t" + s); } public bool Secret() { return Password; } public bool Here() { return !Dark; } public string Barred() { return Game; } public void Lock() { Add("lock"); }
+            public void Move(Point p) { Add("m" + p.X + "," + p.Y); } public void Slide(int x, int y) { Add("r" + x + "," + y); } public void Hold(int k, bool d) { Add((d ? "h" : "s") + k); } public void Button(int w, bool d) { Add((d ? "d" : "u") + w); } public void Wheel(int d, int r) { Add("w" + d); } public void Key(int k, int w) { Add("k" + k + "+" + w); } public void Text(string s) { Add("t" + s); } public bool Secret() { return Password; } public bool Here() { return !Dark; } public string Barred() { return Game; } public void Lock() { Add("lock"); }
         }
         sealed class FakeSill : ISill
         {
