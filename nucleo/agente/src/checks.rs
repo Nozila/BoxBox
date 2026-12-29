@@ -462,6 +462,76 @@ pub fn stepped(before: Option<&Sight>, now: Option<&Sight>, request: &str, click
     found
 }
 
+/// Asked to renew, clicked on "Renovar por 14 dias", the button is gone and "Devolver até 03/01" became "Devolver até 17/01":
+/// the date that moved ahead is the proof. That line, or None.
+pub fn later(before: Option<&Sight>, now: Option<&Sight>, request: &str, clicked: &str) -> Option<String> {
+    let (before, now) = (before?, now?);
+    if clicked.is_empty() || before.app != now.app || before.title != now.title || now.spots.iter().any(|x| x.name == clicked) {
+        return None;
+    }
+    let ahead = rx!(r"\b(renov|prorrog|estend|prolong|adi(?=[aoe]r?\b)|renew|exten|postpon|snooz)\w*");
+    let (ask, did) = (plain(request), plain(clicked));
+    if group(&ahead.caps(&ask)?, 1) != group(&ahead.caps(&did)?, 1) {
+        return None;
+    }
+    let says: Vec<String> = rx!(r"\d+").all(&did).iter().map(|m| group(m, 0).to_owned()).collect();
+    if rx!(r"\d+").all(&ask).iter().any(|m| !says.iter().any(|n| n == group(m, 0))) {
+        return None;
+    }
+    // The line without the date, and the day of the year, near enough to know which one comes first.
+    let day = rx!(r"\b(\d{1,2})/(\d{1,2})(?:/\d{2,4})?\b");
+    let read = |t: &str| {
+        let m = day.all(t);
+        let at = |i| group(&m[0], i).parse::<i32>().ok();
+        (m.len() == 1).then(|| Some((day.swap(t, "#"), at(1)? + 31 * at(2)?))).flatten()
+    };
+    let (old, all) = (written(before), written(now));
+    all.iter().find_map(|t| {
+        let (rest, to) = read(t)?;
+        let mut was = old.iter().filter(|x| *x != t).filter_map(|x| read(x).filter(|r| r.0 == rest).map(|r| (x, r.1)));
+        let (Some((x, from)), None) = (was.next(), was.next()) else { return None };
+        (!all.contains(x) && (1..186).contains(&(to - from + 372).rem_euclid(372))).then(|| t.clone())
+    })
+}
+
+/// What is written in a window. A real screen gives each text in both places, and it is still one line.
+fn written(s: &Sight) -> Vec<String> {
+    let mut l: Vec<String> = s.spots.iter().map(|x| x.name.trim().to_owned()).collect();
+    for t in &s.texts {
+        if !l.iter().any(|x| x == t.trim()) {
+            l.push(t.trim().to_owned());
+        }
+    }
+    l
+}
+
+/// "Cancelar inscrição" was pressed and a page called "Cancelar inscrição" opened with that same button in it: it is asking
+/// to confirm, and nothing was done yet. The name of the button, or None. Pressed a second time, it is not waiting any more.
+pub fn again(past: &str, screen: &str) -> Option<String> {
+    let all = rx!(r#"(?m)^\s*(?:clicar|duplo)(?: \d+)? "([^"]+)""#).all(past);
+    let x = group(all.last()?, 1);
+    if all.iter().filter(|m| group(m, 1) == x).count() > 1 || words(x).len() < 2 {
+        return None;
+    }
+    let name = screen.split('\n').next().unwrap_or("");
+    let there = || Rx::new(&format!(r"(?m)^\s*\d+ botão {}\s*$", escape(x))).hit(screen);
+    (name.starts_with("Janela: ") && plain(name).contains(plain(x).as_str()) && there()).then(|| x.to_owned())
+}
+
+/// "Vegetariano" was chosen, and "Comida: Sem restrição" is now "Comida: Vegetariano". When it judged the request done and
+/// quoted a line that is not there, this is the line it should have quoted. None when no field took what was chosen.
+pub fn took(past: &str, start: Option<&str>, screen: &str) -> Option<String> {
+    const FIELD: &str = r"(?m)^\s*\d+ (?:botão|texto|campo|lista|item) ";
+    let (start, last) = (start.filter(|s| !s.is_empty())?, past.trim().split('\n').next_back()?);
+    let act = rx!(r#"^\s*clicar(?: \d+)? "([^"]+)"(?!.* -> (?:falhou|não fiz|não repeti))"#).caps(last)?;
+    let (chose, safe) = (group(&act, 1).trim(), escape(group(&act, 1).trim()));
+    Rx::new(&format!(r"{FIELD}(\p{{L}}[\p{{L}} ]*): {safe}\s*$")).all(screen).iter().find_map(|m| {
+        let (name, own) = (group(m, 1), escape(group(m, 1)));
+        let had = Rx::new(&format!("{FIELD}{own}: ")).hit(start) && !Rx::new(&format!(r"(?m){own}: {safe}\s*$")).hit(start);
+        had.then(|| format!("{name}: {chose}"))
+    })
+}
+
 /// A switch that the request names is now the way it was asked to be, and the click is what did it. Its name, or None.
 pub fn switched(before: Option<&Sight>, now: Option<&Sight>, request: &str) -> Option<String> {
     let (before, now, want) = (before?, now?, toward(request));

@@ -4,7 +4,7 @@
 //!
 //! What stays only in the C# for now: the ways that were learned, the requests that need no AI (they come in [`Agent::plans`]),
 //! research on the internet, pictures, drawings, dragging, the clipboard and choosing an account by its picture.
-use crate::checks::{about, agrees, asks, borrowed, choosing, confirmed, could, doors, flipped, listing, most, reached, seeks, settings, single, stepped, switched, toward, undone, whole};
+use crate::checks::{about, agrees, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, reached, seeks, settings, single, stepped, switched, toward, undone, whole};
 use crate::clock::Moment;
 use crate::done::{settle, Case, Judged};
 use crate::form::Form;
@@ -910,7 +910,7 @@ impl<'a> Agent<'a> {
         let one = single(&request);
         let clicked = self.done.last().filter(|s| s.verb == "clicar").map(|s| s.target.clone());
         if let Some(name) = clicked {
-            if let Some(line) = stepped(before, seen, &request, &name) {
+            if let Some(line) = stepped(before, seen, &request, &name).or_else(|| later(before, seen, &request, &name)) {
                 self.caused(&format!("deu certo: agora mostra “{}”", short(&line, 50)));
                 if one {
                     self.keep(before, &now)?;

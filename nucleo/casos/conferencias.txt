@@ -906,3 +906,21 @@ nada	esperando	põe o volume no máximo		Janela: x.exe - Faixa 3\n1 botão Tocar
 # a linha que ele já tinha achado, com a IA olhando sempre para outra
 nada	sim ou não na tela	meu conserto já ficou pronto?	Estado: na fila.	Janela: x.exe - Conserto\n1 texto Estado: na fila\n2 texto Previsão: 12/03	12/03	falta
 Não. Estado: na fila.	sim ou não na tela	meu conserto já ficou pronto?	Estado: na fila.	Janela: x.exe - Conserto\n1 texto Estado: na fila\n2 texto Previsão: 12/03	Estado: na fila	não
+# a data que andou para a frente prova que renovou
+Validade 19/01	adiou	Carteirinha|texto:Validade 20/12|botão:Prorrogar por 30 dias|botão:Voltar	Carteirinha|texto:Validade 19/01|botão:Imprimir|botão:Voltar	prorroga a carteirinha	Prorrogar por 30 dias
+nada	adiou	Carteirinha|texto:Validade 20/12|botão:Prorrogar por 30 dias|botão:Voltar	Carteirinha|texto:Validade 20/11|botão:Imprimir|botão:Voltar	prorroga a carteirinha	Prorrogar por 30 dias
+nada	adiou	Carteirinha|texto:Validade 20/12|botão:Prorrogar por 30 dias|botão:Voltar	Carteirinha|texto:Validade 19/01|botão:Imprimir|botão:Voltar	prorroga a carteirinha por 60 dias	Prorrogar por 30 dias
+nada	adiou	Carteirinha|texto:Validade 20/12|botão:Prorrogar por 30 dias|botão:Voltar	Carteirinha|texto:Validade 19/01|botão:Imprimir|botão:Voltar	imprime a carteirinha	Prorrogar por 30 dias
+nada	adiou	Carteirinha|texto:Validade 20/12|botão:Prorrogar por 30 dias|botão:Voltar	Carteirinha|texto:Validade 19/01|botão:Prorrogar por 30 dias|botão:Voltar	prorroga a carteirinha	Prorrogar por 30 dias
+# o mesmo botão na página que ele abriu ainda espera a confirmação
+Encerrar plano	pede de novo	clicar 4 "Encerrar plano"	Janela: x.exe - Encerrar plano - Academia\n1 texto Você perde o acesso amanhã\n2 botão Continuar com o plano\n3 botão Encerrar plano
+nada	pede de novo	clicar 4 "Encerrar plano"\nclicar 4 "Encerrar plano"	Janela: x.exe - Encerrar plano - Academia\n1 texto Você perde o acesso amanhã\n2 botão Continuar com o plano\n3 botão Encerrar plano
+nada	pede de novo	clicar 4 "Encerrar plano"	Janela: x.exe - Academia\n1 texto Você perde o acesso amanhã\n2 botão Continuar com o plano\n3 botão Encerrar plano
+nada	pede de novo	clicar 4 "Encerrar plano"	Janela: x.exe - Encerrar plano - Academia\n1 texto Você perde o acesso amanhã\n2 botão Continuar com o plano\n3 texto Plano encerrado
+nada	pede de novo		Janela: x.exe - Encerrar plano - Academia\n1 texto Você perde o acesso amanhã\n2 botão Continuar com o plano\n3 botão Encerrar plano
+# o campo que ficou com a opção escolhida serve de prova
+Assento: Janela	campo ficou	clicar 2 "Assento: Corredor"\nclicar 3 "Janela"	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Corredor	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Janela
+nada	campo ficou	clicar 2 "Assento: Corredor"\nclicar 3 "Janela"	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Janela	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Janela
+nada	campo ficou	clicar 2 "Assento: Corredor"\nclicar 3 "Janela"	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Corredor	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Corredor
+nada	campo ficou	clicar 2 "Assento: Corredor"\nclicar 3 "Janela" -> falhou	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Corredor	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Janela
+nada	campo ficou	clicar 1 "Marina"	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Corredor	Janela: x.exe - Passagem\n1 texto Marina\n2 botão Assento: Janela

@@ -40,10 +40,12 @@ fn worlds(list: &str) -> Vec<World> {
     World::load(list).expect("a list")
 }
 
-/// The request of the lists that starts like this.
+/// The request of the lists that is this one, or else the first that starts like it.
 fn world(request: &str) -> World {
-    let found = LISTS.iter().flat_map(|l| worlds(l)).find(|w| w.request.starts_with(request));
-    found.unwrap_or_else(|| panic!("no such request: {request}"))
+    let mut all: Vec<World> = LISTS.iter().flat_map(|l| worlds(l)).filter(|w| w.request.starts_with(request)).collect();
+    assert!(!all.is_empty(), "no such request: {request}");
+    let at = all.iter().position(|w| w.request == request).unwrap_or(0);
+    all.swap_remove(at)
 }
 
 fn made(text: &str) -> World {
