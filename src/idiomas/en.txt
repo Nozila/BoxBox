@@ -4981,7 +4981,6 @@ Sem ficha deste jogo	No sheet for this game
 Descrição, conquistas e notícias vêm da Steam. As outras lojas não deixam uma lista pública sem entrar na conta.	Description, achievements and news come from Steam. The other stores do not offer a public list without signing in.
 Atualizando	Updating
 Visto 	Seen 
-d 'de' MMMM 'de' yyyy	MMMM d, yyyy
 Sai em	Comes out on
 Saiu em	Came out on
 Estúdio	Studio
@@ -5039,3 +5038,71 @@ Quem remove é o desinstalador da própria loja. Confira se o seu progresso est�
 Deixar como está	Leave it as it is
 Neste computador	On this computer
 Nenhum jogo instalado neste computador.	No games installed on this computer.
+ está parado	 is stopped
+ espera a vez	 is waiting its turn
+ espera a Steam fechar	 is waiting for Steam to close
+ está sendo conferido	 is being checked
+ está sendo montado	 is being put together
+ está saindo	 is being removed
+ está baixando	 is downloading
+Nada baixando agora.	Nothing downloading now.
+Pede atualização: 	Needs an update: 
+Pedem atualização: 	Need an update: 
+Não achei jogos instalados com o tamanho anotado.	I did not find installed games with a known size.
+. Os maiores: 	. The biggest: 
+Comecei a atualizar, sem abrir a Steam: 	I started updating, without opening Steam: 
+. Acompanhe em Downloads.	. Follow it in Downloads.
+Abri a Steam: ela só sabe de uma versão nova quando está aberta, e então baixa sozinha.	I opened Steam: it only learns of a new version while open, and then downloads it by itself.
+Abri a Steam para atualizar: 	I opened Steam to update: 
+Os jogos da Steam estão em dia.	The Steam games are up to date.
+ As outras lojas só dizem isso na janela delas.	 The other stores only say that in their own window.
+Pedi à Steam para atualizar: 	I asked Steam to update: 
+Abri o desinstalador de 	I opened the uninstaller of 
+. Termine na janela dele.	. Finish in its window.
+Pedi à Steam para desinstalar 	I asked Steam to uninstall 
+. Ela pode pedir mais um sim na janela dela.	. It may ask for one more yes in its window.
+Abri a biblioteca da Epic. Desinstale 	I opened the Epic library. Uninstall 
+ por lá: ela não aceita esse pedido de fora.	 there: it does not take that request from outside.
+Certo, 	All right, 
+ fica.	 stays.
+Qual deles? 	Which one? 
+Desinstalar eu só faço com você aqui para confirmar.	I only uninstall with you here to confirm.
+ Libera 	 Frees 
+ Confira se o seu progresso está na nuvem. Responda sim ou não.	 Check that your progress is in the cloud. Answer yes or no.
+Olhando as lojas…	Looking at the stores…
+Com 	With 
+ aberto, baixar pode pesar. Peça de novo quando fechar, ou diga "atualiza meus jogos agora".	 open, downloading may slow it down. Ask again when you close it, or say "update my games now".
+ é da 	 is from 
+, que só atualiza pela janela dela.	, which only updates in its own window.
+ já está em dia.	 is already up to date.
+ parece em dia. Com a Steam fechada, confira em Downloads, em Procurar atualizações.	 seems up to date. With Steam closed, check it in Downloads, with Check for updates.
+Pausei. O que veio fica no disco.	Paused. What was downloaded stays on the disk.
+Continuando: 	Continuing: 
+A Steam não deixa outro programa pausar o que ela baixa. Abri a tela de downloads dela.	Steam does not let another program pause what it downloads. I opened its downloads screen.
+Medindo os jogos…	Measuring the games…
+: a loja não anotou o tamanho.	: the store did not write down the size.
+A Steam ainda não guardou as conquistas de 	Steam has not kept the achievements of 
+ neste disco. Ela guarda quando a página do jogo é aberta nela.	 on this disk yet. It keeps them when the page of the game is opened in it.
+Perguntando à Steam…	Asking Steam…
+Olhando a sua lista…	Looking at your list…
+Ainda não sei qual lista olhar. Em Jogos, Grátis, em Lista de desejos da Steam, escolha a conta.	I do not know which list to look at yet. In Games, Free, under Steam wish list, choose the account.
+Nenhum dos 	None of the 
+ jogos da sua lista está com desconto.	 games on your list is discounted.
+Um jogo da sua lista está com desconto: 	One game on your list is discounted: 
+ jogos da sua lista estão com desconto: 	 games on your list are discounted: 
+ A Steam não respondeu agora. Isto é da última vez.	 Steam did not answer now. This is from last time.
+Não achei essa conta.	I did not find that account.
+A Steam não mostrou nenhum jogo. A lista está vazia ou o perfil é privado. Em Privacidade, na Steam, os detalhes dos jogos precisam estar públicos.	Steam showed no games. The list is empty or the profile is private. In Steam's Privacy settings, the game details have to be public.
+Sai em 	Comes out on 
+Sem preço na loja	No price in the store
+Não achei esse jogo na Steam: 	I did not find that game on Steam: 
+, na Steam: 	, on Steam: 
+Lista de desejos da Steam	Steam wish list
+nada com desconto	nothing discounted
+ com desconto	 discounted
+Mostro o preço e o desconto de cada jogo dela. Vai para a Steam só o número da conta, sem senha, e funciona se os detalhes dos jogos do seu perfil forem públicos.	I show the price and the discount of each game on it. Only the account number goes to Steam, with no password, and it works if the game details of your profile are public.
+Perguntando à Steam.	Asking Steam.
+Ver a de 	See the one of 
+Parar de mostrar	Stop showing
+Abrir a página na loja	Open the page in the store
+Abrir na Epic	Open in Epic

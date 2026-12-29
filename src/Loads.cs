@@ -48,7 +48,9 @@ namespace BoxBox
         internal static string Tail(string file, int most) { try { using (FileStream f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { long from = Math.Max(0, f.Length - most); f.Seek(from, SeekOrigin.Begin); byte[] b = new byte[(int)(f.Length - from)]; int n = 0, k; while (n < b.Length && (k = f.Read(b, n, b.Length - n)) > 0) n += k; return Encoding.UTF8.GetString(b, 0, n); } } catch (IOException) { return ""; } catch (UnauthorizedAccessException) { return ""; } }
         internal static bool Open { get { System.Diagnostics.Process[] l = System.Diagnostics.Process.GetProcessesByName("steam"); foreach (System.Diagnostics.Process p in l) p.Dispose(); return l.Length > 0; } }
         /// Everything installed or arriving, and how fast it comes, in bytes a second. -1: nobody said.
-        public static List<Load> All(out double rate)
+        public static List<Load> All(out double rate) { return All(out rate, true); }
+        /// weigh: count the files of the games whose store does not say the size, which takes a while the first time.
+        public static List<Load> All(out double rate, bool weigh)
         {
             List<Load> l = new List<Load>(); rate = -1; string steam = Library.SteamFolder(); if (steam != null)
             {
@@ -57,7 +59,7 @@ namespace BoxBox
                 string log = Tail(Path.Combine(steam, @"logs\content_log.txt"), 1 << 18); bool open = Open; Merge(l, log, open); if (open) rate = Rate(log, DateTime.Now); Depot.Work w = Depot.Settle(); Loads.Load d = Depot.Look(w); if (d != null) { Loads.Load had = l.Find(delegate(Load y) { return y.Source == "Steam" && y.App == d.App; }); if (had == null) l.Add(d); else { had.State = d.State; had.Direct = true; had.Got = d.Got; had.Total = d.Total; } if (Depot.Busy) rate = Depot.Rate(); } Depot.Mark(l, w);
             }
             try { string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"); if (Directory.Exists(dir)) foreach (string f in Directory.GetFiles(dir, "*.item")) try { Load x = EpicCard(File.ReadAllText(f)); if (x != null) l.Add(x); } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (IOException) { } } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            foreach (Load x in Rivals.All()) if (!l.Exists(delegate(Load y) { return string.Equals(y.Folder, x.Folder, StringComparison.OrdinalIgnoreCase); })) l.Add(x);
+            foreach (Load x in Rivals.All(weigh)) if (!l.Exists(delegate(Load y) { return string.Equals(y.Folder, x.Folder, StringComparison.OrdinalIgnoreCase); })) l.Add(x);
             foreach (Load x in l) x.Disk = x.Folder != null && x.Folder.Length > 2 && x.Folder[1] == ':' ? x.Folder.Substring(0, 2).ToUpperInvariant() : null; return l;
         }
         internal static List<Room> Rooms(List<Load> l, Func<string, long[]> disk)
@@ -69,7 +71,7 @@ namespace BoxBox
         internal static string Door(Load l, string what)
         {
             if (l.App == null) return null; if (l.Source == "Steam") return !Regex.IsMatch(l.App, @"^\d{1,10}$") ? null : what == "go" ? "steam://install/" + l.App : what == "check" ? "steam://validate/" + l.App : what == "leave" ? "steam://uninstall/" + l.App : what == "all" ? "steam://open/downloads" : null;
-            return l.Source == "Epic" && Regex.IsMatch(l.App, @"^[\w\-]+$") ? what == "go" ? "com.epicgames.launcher://apps/" + l.App + "?action=update" : what == "check" ? "com.epicgames.launcher://apps/" + l.App + "?action=verify" : what == "leave" ? "com.epicgames.launcher://apps/" + l.App + "?action=uninstall" : null : null;
+            return l.Source == "Epic" && Regex.IsMatch(l.App, @"^[\w\-]+$") ? what == "go" ? "com.epicgames.launcher://apps/" + l.App + "?action=install" : what == "check" || what == "leave" ? "com.epicgames.launcher://store/library" : null : null; // Epic only says how to open and install one game from outside; the rest is done in its library
         }
         /// "12 min", "2 h 05".
         internal static string Eta(long left, double rate) { if (rate < 20000 || left <= 0) return null; double m = left / rate / 60; return m < 1 ? Lang.T("menos de 1 min") : m < 90 ? Math.Round(m).ToString("0") + " min" : m > 6000 ? null : (int)(m / 60) + " h " + ((int)m % 60).ToString("00"); }
@@ -121,7 +123,7 @@ namespace BoxBox
             Grid g = new Grid(); g.Margin = new Thickness(0, 9, 0, 9); g.MinHeight = 30; foreach (double w in new double[] { 1.5, 1.2, .6, .4 }) { ColumnDefinition c = new ColumnDefinition(); c.Width = new GridLength(w, GridUnitType.Star); g.ColumnDefinitions.Add(c); } ColumnDefinition last_ = new ColumnDefinition(); last_.Width = GridLength.Auto; g.ColumnDefinitions.Add(last_);
             TextBlock n = new TextBlock(); n.Text = x.Name; n.FontWeight = FontWeights.SemiBold; n.TextTrimming = TextTrimming.CharacterEllipsis; FrameworkElement who = Logo(x.Source, n); who.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(who); Meter m = new Meter(); m.Height = 6; m.Set(x.Size / (double)most, "Accent"); m.VerticalAlignment = VerticalAlignment.Center; m.Margin = new Thickness(12, 0, 20, 0); Grid.SetColumn(m, 1); g.Children.Add(m);
             string[] words = { x.Size > 0 ? Drawer.Size(x.Size) : Lang.T("sem dado"), x.Disk ?? "" }; for (int i = 0; i < 2; i++) { TextBlock t = Small(words[i]); t.TextWrapping = TextWrapping.NoWrap; t.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(t, 2 + i); g.Children.Add(t); }
-            StackPanel side = new StackPanel(); side.Orientation = Orientation.Horizontal; foreach (Button b in new Button[] { x.Source == "Steam" && x.Ready && x.Disk != null && x.Size > 0 && !Haul.Busy ? Moves_(x) : null, Do_(x, "check", Lang.T("Conferir arquivos")), x.Source == "Steam" || x.Source == "Epic" ? Do_(x, "leave", Lang.T("Desinstalar")) : Remove_(x) }) if (b != null) side.Children.Add(b); Grid.SetColumn(side, 4); g.Children.Add(side); return g;
+            StackPanel side = new StackPanel(); side.Orientation = Orientation.Horizontal; foreach (Button b in new Button[] { x.Source == "Steam" && x.Ready && x.Disk != null && x.Size > 0 && !Haul.Busy ? Moves_(x) : null, Do_(x, "check", x.Source == "Epic" ? Lang.T("Abrir na Epic") : Lang.T("Conferir arquivos")), x.Source == "Epic" ? null : x.Source == "Steam" ? Do_(x, "leave", Lang.T("Desinstalar")) : Remove_(x) }) if (b != null) side.Children.Add(b); Grid.SetColumn(side, 4); g.Children.Add(side); return g;
         }
         static List<Loads.Load> SampleLoads()
         {
