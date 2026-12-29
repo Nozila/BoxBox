@@ -7717,3 +7717,10 @@ Usar o mesmo de todos os jogos	Use the same as every game
 São as opções do driver, só com o jogo aberto. Algumas não funcionam juntas: ao ligar uma, a outra desliga.	These are the options of the driver, only while the game is open. Some do not work together: turning one on turns the other off.
 Imagem e resposta nos jogos	Picture and response in games
 O driver não deixou ligado, porque não funciona junto com outra escolha: 	The driver did not keep it on, because it does not work together with another choice: 
+Voltar ao limite original	Back to the original limit
+Do comando à imagem, em jogos com Reflex	From command to picture, in games with Reflex
+Resposta	Response
+Clock da memória da placa	Clock of the card's memory
+A placa não aceitou o limite de temperatura (código 	The card did not accept the temperature limit (code 
+). Ela segue com o original.	). It stays with the original one.
+limite de temperatura	temperature limit
