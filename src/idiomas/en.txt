@@ -4447,3 +4447,26 @@ Nada grátis na 	Nothing free on
  agora	 right now
 Ver todas as lojas	See all stores
 A escolha fica guardada. Quando aparecer algo lá, você vê aqui.	Your choice is kept. When something shows up there, you will see it here.
+Conversa sem nome	Unnamed conversation
+O Antigravity não oferece um jeito oficial de escrever em uma conversa do aplicativo dele. Aqui dá para ler.	Antigravity has no official way to write to a conversation of its app. You can read it here.
+O Codex não informa se a conversa está aberta no computador, e escrever pelos dois lados pode perder mensagens. Aqui dá para ler.	Codex doesn't say whether the conversation is open on the computer, and writing from both sides can lose messages. You can read it here.
+Não achei a pasta desta conversa no computador.	I couldn't find this conversation's folder on the computer.
+Não consegui ver com que permissões esta conversa roda. Continue no computador.	I couldn't see which permissions this conversation runs with. Continue on the computer.
+Esta conversa está no modo de planejamento. Continue no computador.	This conversation is in plan mode. Continue on the computer.
+A última mensagem ainda está sendo respondida.	The last message is still being answered.
+Ela espera uma resposta que só dá para dar no computador.	It is waiting for an answer that can only be given on the computer.
+Só dá para escrever quando a resposta termina.	You can only write when the answer is finished.
+Acabou de terminar. Espere um minuto para escrever.	It has just finished. Wait a minute before writing.
+A mensagem precisa ter entre 1 e 4.000 letras.	The message must have between 1 and 4,000 characters.
+Comandos que começam com / ou ! só no computador.	Commands that start with / or ! only on the computer.
+O Box Box está aberto como administrador, e a ferramenta ganharia esse poder. Abra sem isso para escrever daqui.	Box Box is running as administrator, and the tool would get that power too. Open it without that to write from here.
+Não encontrei esta conversa.	I couldn't find this conversation.
+Não encontrei a linha de comando no computador: 	I couldn't find the command line on the computer: 
+Não consegui conferir se esta conversa está aberta no computador, então não mandei. Pode faltar atualizar o Claude Code.	I couldn't check whether this conversation is open on the computer, so I didn't send it. Claude Code may need an update.
+Esta conversa está aberta no computador, então não mandei: escrever pelos dois lados perde mensagens.	This conversation is open on the computer, so I didn't send it: writing from both sides loses messages.
+Passou de 30 minutos e eu parei.	It took more than 30 minutes and I stopped it.
+O Claude não respondeu: 	Claude didn't answer: 
+Ver as sessões de IA pelo painel	See the AI sessions in the panel
+Mostra no celular o nome, a pasta, o estado e as últimas mensagens das conversas do Claude, do Codex e do Antigravity deste computador. O que parece senha ou chave vai escondido.	Shows on the phone the name, the folder, the state and the last messages of the Claude, Codex and Antigravity conversations on this computer. What looks like a password or a key goes hidden.
+Responder ao Claude pelo painel	Reply to Claude from the panel
+Manda o que você escrever no celular para uma conversa do Claude que já terminou e está fechada no computador. O Claude trabalha sozinho, recusa o que precisaria de um sim seu e gasta do seu plano.	Sends what you write on the phone to a Claude conversation that has finished and is closed on the computer. Claude works on its own, refuses what would need a yes from you, and uses your plan.

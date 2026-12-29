@@ -250,7 +250,31 @@ const EN = {
   "Números grandes e botões rápidos, com a tela sempre acesa.": "Big numbers and quick buttons, with the screen always on.",
   "Menor": "Lowest",
   "Média": "Average",
-  "Maior": "Highest"
+  "Maior": "Highest",
+  "Sessões de IA": "AI sessions",
+  "Trabalhando": "Working",
+  "Esperando você": "Waiting for you",
+  "Terminou": "Finished",
+  "Parou com erro": "Stopped with an error",
+  "Sem sinal": "No signal",
+  " em andamento": " in progress",
+  " conversa": " conversation",
+  " conversas": " conversations",
+  "Não encontrei conversas dele neste computador. Se estiver instalado, elas aparecem depois da primeira.": "I found none of its conversations on this computer. If it is installed, they show up after the first one.",
+  "Há conversas aqui, mas em um formato que ainda não sei ler.": "There are conversations here, but in a format I can't read yet.",
+  "Nenhuma conversa nos últimos 7 dias.": "No conversations in the last 7 days.",
+  "Não consegui ler as sessões": "I couldn't read the sessions",
+  "As sessões de IA estão desligadas": "AI sessions are off",
+  "Ligue no computador, em Ajustes, Conexões: Ver as sessões de IA pelo painel. Aqui aparecem as conversas do Claude, do Codex e do Antigravity, com o estado de cada uma e as últimas mensagens.": "Turn it on at the computer, in Settings, Connections: See the AI sessions in the panel. The conversations of Claude, Codex and Antigravity show up here, with the state of each one and the last messages.",
+  "Sem sinal: o arquivo da conversa não diz se ela terminou. Um pedido de permissão pode aparecer como Trabalhando.": "No signal: the conversation's file doesn't say whether it finished. A permission request may show up as Working.",
+  "Todas as sessões": "All sessions",
+  "Não consegui ler esta conversa. Continuo tentando sozinho.": "I couldn't read this conversation. I keep trying on my own.",
+  "Nenhuma mensagem para mostrar no fim desta conversa.": "No messages to show at the end of this conversation.",
+  "A última mensagem não foi": "The last message didn't go through",
+  "Mandei. A resposta aparece aqui quando chegar.": "Sent. The answer shows up here when it arrives.",
+  "Mandar para o Claude": "Send to Claude",
+  "Escreva a próxima mensagem desta conversa": "Write the next message of this conversation",
+  "Ele trabalha sozinho no computador, recusa o que precisaria de um sim seu e gasta do seu plano.": "It works on its own on the computer, refuses what would need a yes from you, and uses your plan."
 };
 let now = null; try { now = localStorage.lingua; } catch (e) { } if (now !== 'pt' && now !== 'en') now = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 const L = s => now === 'en' && Object.hasOwn(EN, s) ? EN[s] : s, LOC = () => now === 'en' ? 'en-US' : 'pt-BR';
