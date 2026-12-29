@@ -26,6 +26,10 @@ impl Address {
         let rest = scheme(u).map_or(u, |(_, rest)| rest);
         let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
         let (who, rest) = rest.split_at(end);
+        // A browser takes "\" for "/", so what comes after it is not where it goes.
+        if who.contains('\\') {
+            return None;
+        }
         let place = match who.split_once('@') {
             Some((_, p)) if p.contains('@') => return None,
             Some((_, p)) => p,
