@@ -129,7 +129,7 @@ namespace BoxBox
                 case "/api/sessions": Json(s, 200, d.Watch ? Ai.Map("on", true, "reply", d.Reply, "tools", Sessions.List(DateTime.Now)) : Ai.Map("on", false), null); return;
                 case "/api/session":
                     {
-                        if (!d.Watch) { Json(s, 403, Ai.Map(), null); return; } if (post) { if (!d.Reply) { Json(s, 403, Ai.Map(), null); return; } string bad = Sessions.Send(Ai.Get(body, "id") as string, Ai.Get(body, "text") as string, DateTime.Now); Json(s, 200, Ai.Map("ok", bad == null, "why", bad), null); return; }
+                        if (!d.Watch) { Json(s, 403, Ai.Map(), null); return; } if (post) { if (!d.Reply) { Json(s, 403, Ai.Map(), null); return; } string bad = Ai.Get(body, "n") is int ? Crew.Pick(Ai.Get(body, "id") as string, (int)Ai.Get(body, "n"), Ai.Get(body, "pick") as string, Ai.Get(body, "text") as string, !Phones.Box.Now.Act) : Sessions.Send(Ai.Get(body, "id") as string, Ai.Get(body, "text") as string, DateTime.Now); Json(s, 200, Ai.Map("ok", bad == null, "why", bad), null); return; }
                         Match q = Regex.Match(a.Query, @"^id=([\w-]{16})(?:&m=([0-9a-f]{8}))?$"); Dictionary<string, object> one = q.Success ? Sessions.One(q.Groups[1].Value, d.Reply, DateTime.Now) : null; if (one == null) { Json(s, 404, Ai.Map(), null); return; } string seen = Mail.Print(Ai.Js().Serialize(one)); if (seen == q.Groups[2].Value) one = Ai.Map("same", true); else one["mark"] = seen; Json(s, 200, one, null); return;
                     }
                 case "/api/more": Json(s, 200, More(), null); return;

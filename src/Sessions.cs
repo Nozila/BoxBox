@@ -125,17 +125,17 @@ namespace BoxBox
             {
                 List<object> all = new List<object>(); HashSet<string> live = new HashSet<string>(StringComparer.OrdinalIgnoreCase); foreach (string tool in Tools)
                 {
-                    bool here = Array.Exists(Roots(tool), Directory.Exists); List<object> rows = new List<object>(); int odd = 0; List<FileInfo> files = here ? Files(tool, now) : new List<FileInfo>(); Dictionary<string, string> names = files.Count == 0 ? new Dictionary<string, string>() : Names(tool); foreach (FileInfo f in files) { if (rows.Count == Most) break; Seat s = Read(tool, f, false); if (s == null) continue; live.Add(s.File); if (s.Child) continue; if (!s.Known) { odd++; continue; } rows.Add(Row(s, names, now)); }
+                    bool here = Array.Exists(Roots(tool), Directory.Exists); List<object> rows = new List<object>(); int odd = 0; List<FileInfo> files = here ? Files(tool, now) : new List<FileInfo>(); Dictionary<string, string> names = files.Count == 0 ? new Dictionary<string, string>() : Names(tool); foreach (FileInfo f in files) { if (rows.Count == Most) break; Seat s = Read(tool, f, false); if (s == null) continue; live.Add(s.File); if (s.Child || Crew.Has(s.Key)) continue; if (!s.Known) { odd++; continue; } rows.Add(Row(s, names, now)); }
                     rows.Sort(delegate(object a, object b) { return string.CompareOrdinal(Str(b, "at"), Str(a, "at")); }); all.Add(Ai.Map("tool", tool, "name", Name(tool), "state", !here ? "missing" : rows.Count > 0 ? "on" : odd > 0 ? "new" : "none", "list", rows.ToArray()));
                 }
-                foreach (string k in new List<string>(kept.Keys)) if (!live.Contains(k)) kept.Remove(k); return all.ToArray();
+                foreach (string k in new List<string>(kept.Keys)) if (!live.Contains(k)) kept.Remove(k); all.AddRange(Crew.Groups()); return all.ToArray();
             }
         }
         static Seat Find(string id, bool deep) { foreach (Seat s in new List<Seat>(kept.Values)) if (s.Id == id) { FileInfo f = new FileInfo(s.File); return f.Exists ? Read(s.Tool, f, deep) : null; } return null; }
         /// The last messages of one of the listed ones, asked by a code that says nothing about where the file is. null when it is not there.
         internal static Dictionary<string, object> One(string id, bool reply, DateTime now)
         {
-            lock (gate)
+            Dictionary<string, object> mine = Crew.One(id, reply); if (mine != null) return mine; lock (gate)
             {
                 Seat s = Find(id, true); if (s == null) { List(now); s = Find(id, true); } if (s == null) return null; Dictionary<string, object> r = Row(s, Names(s.Tool), now); r["tool"] = s.Tool; r["name"] = Name(s.Tool); List<object> said = new List<object>(); foreach (string[] x in s.Said) { string t = Mask(x[1]); said.Add(new object[] { x[0] == "me", t.Length > 3000 ? t.Substring(0, 3000) + "…" : t, x[2] }); } r["said"] = said.ToArray(); string why = reply ? Why(s, now) : null; r["can"] = reply && why == null; r["why"] = why; string bad; r["note"] = notes.TryGetValue(s.Id, out bad) ? bad : null; r["going"] = going.Contains(s.Id); return r;
             }
@@ -157,7 +157,7 @@ namespace BoxBox
         /// null when it went. The answer comes by the file of the conversation, like all the others.
         internal static string Send(string id, string text, DateTime now)
         {
-            Seat s; string exe; text = (text ?? "").Trim(); if (text == "" || text.Length > 4000) return Lang.T("A mensagem precisa ter entre 1 e 4.000 letras."); if (text[0] == '/' || text[0] == '!') return Lang.T("Comandos que começam com / ou ! só no computador."); if (Raised()) return Lang.T("O Box Box está aberto como administrador, e a ferramenta ganharia esse poder. Abra sem isso para escrever daqui.");
+            Seat s; string exe; text = (text ?? "").Trim(); if (Crew.One(id, false) != null) return Crew.Send(id, text); if (text == "" || text.Length > 4000) return Lang.T("A mensagem precisa ter entre 1 e 4.000 letras."); if (text[0] == '/' || text[0] == '!') return Lang.T("Comandos que começam com / ou ! só no computador."); if (Raised()) return Lang.T("O Box Box está aberto como administrador, e a ferramenta ganharia esse poder. Abra sem isso para escrever daqui.");
             lock (gate) { s = Find(id, true); if (s == null) return Lang.T("Não encontrei esta conversa."); string why = Why(s, now); if (why != null) return why; exe = Where(s.Tool); if (exe == null) return Lang.T("Não encontrei a linha de comando no computador: ") + s.Tool + "."; going.Add(s.Id); notes.Remove(s.Id); }
             Thread t = new Thread(delegate() { string bad; try { bad = Send_(s, exe, text); } catch (Exception e) { bad = e.Message; } lock (gate) { going.Remove(s.Id); if (bad != null) notes[s.Id] = Short(bad, 300); } }); t.IsBackground = true; t.Start(); return null;
         }
