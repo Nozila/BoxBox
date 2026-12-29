@@ -44,6 +44,8 @@ namespace BoxBox
             if (x.Source != "Steam" && x.Source != "Epic") return Shelf_.Leave(x) ?? Lang.T("Abri o desinstalador de ") + x.Name + Lang.T(". Termine na janela dele."); string door = Loads.Door(x, "leave"); if (door == null || !Shelf_.Go(door)) return Lang.T("O Windows não conseguiu abrir a loja: ") + x.Source + "."; return x.Source == "Steam" ? Lang.T("Pedi à Steam para desinstalar ") + x.Name + Lang.T(". Ela pode pedir mais um sim na janela dela.") : Lang.T("Abri a biblioteca da Epic. Desinstale ") + x.Name + Lang.T(" por lá: ela não aceita esse pedido de fora.");
         }
         static readonly Regex Yes_ = new Regex("^ (?:sim|pode|pode sim|sim pode|isso|isso mesmo|confirmo|pode desinstalar|desinstala|quero|ok) $"), No_ = new Regex("^ (?:nao|nao pode|nao quero|cancela|deixa|deixa quieto|melhor nao) $");
+        /// A yes or a no, however it is said: an AI that calls this by itself never gives the answer of the person.
+        internal static bool Answer(string text) { string t = " " + string.Join(" ", Talk.Words(text ?? "").ToArray()) + " "; return Yes_.IsMatch(t) || No_.IsMatch(t); }
         /// The sentence about a store. null when it is about something else.
         internal static Reply Stores(string text, string all, Diary d, Around a)
         {
