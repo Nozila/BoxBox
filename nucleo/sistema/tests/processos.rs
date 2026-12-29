@@ -1,5 +1,5 @@
 //! With real programs, on each of the systems.
-use boxbox_sistema::process::{run, End, Order, Told};
+use boxbox_sistema::process::{open, run, End, Order, Told};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::sleep;
@@ -144,4 +144,18 @@ fn only_a_whole_path_is_run() {
     assert_eq!(e.kind(), std::io::ErrorKind::InvalidInput);
     let missing = run(&Order::new(fresh("ninguem")), &AtomicBool::new(false)).expect_err("nothing is there");
     assert_eq!(missing.kind(), std::io::ErrorKind::NotFound);
+}
+
+/// What was opened for the person goes on, and what could not begin is known.
+#[test]
+fn what_is_opened_goes_on() {
+    let (program, file) = (Path::new(env!("CARGO_BIN_EXE_filho-de-teste")), fresh("aberto"));
+    let over = open(program, &["eco".into()], "BOXBOX_", Duration::from_secs(20)).expect("it opens");
+    assert_eq!(over.and_then(|o| o.code()), Some(7));
+    let going = open(program, &["bate".into(), file.clone().into()], "BOXBOX_", Duration::from_millis(400)).expect("it opens");
+    assert!(going.is_none());
+    let was = size(&file);
+    sleep(Duration::from_millis(500));
+    assert!(was > 0 && size(&file) > was);
+    assert!(open(Path::new("filho-de-teste"), &[], "", Duration::ZERO).is_err());
 }
