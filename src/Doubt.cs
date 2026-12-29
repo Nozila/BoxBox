@@ -79,7 +79,9 @@ namespace BoxBox
             string got = null; ManualResetEventSlim ready = new ManualResetEventSlim(); ThreadPool.QueueUserWorkItem(delegate { try { got = Ai.Str(Ai.Json(Inquiry.Think(Third_, "Frase: " + text + (other == null ? "" : "\nOutra leitura do mesmo som: " + other), "frase:string:300")), "frase"); } catch (Exception) { } finally { ready.Set(); } }); if (!ready.Wait(Patience) || got == null) return text; got = got.Trim().Trim('"', '“', '”').TrimEnd('.'); return Close(text, got) ? got : text;
         }
         /// A doubtful request, looked at again. mind: there is an intelligence on this computer that is free to be asked.
-        internal static string Fix(string text, string other, IList<string> lines, bool mind) { string s = Habit(text, lines); return s == text && mind && Loose(text) ? Third(text, other) : s; }
+        internal static string Fix(string text, string other, IList<string> lines, bool mind) { string s = Habit(text, lines); return s == text && mind && Loose(text) ? Home_(text, other) : s; }
+        /// Only by the AI of this computer, even when one of the internet comes next in the line.
+        static string Home_(string text, string other) { Relief.Inside = true; try { return Third(text, other); } finally { Relief.Inside = false; } }
 
         // ---- asking before what cannot be undone
         static readonly Regex Risks = new Regex(@"(?:^|\b(?:e|depois|entao|ai|and|then) )(?:(?:por favor|pode|agora|me|please) )*(?:(?:apag|delet|remov|format|envi|mand|public|post|cancel|bloque|pag|compr)(?:a|e|ar|ue)|pague|bloqueie|publique|exclu(?:i|a|ir)|esvazi(?:a|e|ar)|desinstal(?:a|e|ar)|reinici(?:a|e|ar)|transf(?:ere|ira|erir)|respond(?:e|a|er)|deslig(?:a|ue|ar) (?:(?:o|meu|esse|este) )?(?:computador|pc|notebook|windows|tudo)|delete|remove|erase|send|post|publish|buy|pay|uninstall|format|restart|shut down)\b");
