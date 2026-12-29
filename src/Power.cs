@@ -47,12 +47,12 @@ namespace BoxBox
     /// firmware wins and is asked less often.
     public sealed class Thermometer
     {
-        public volatile bool Often; readonly Func<double> exact, quick; double value = -1, since = 1e6; int wrong; public Thermometer(Func<double> firmware, Func<double> windows) { exact = firmware; quick = windows; }
+        public volatile bool Often; readonly Func<double> exact, quick; double value = -1, since = 1e6; int wrong, right; public Thermometer(Func<double> firmware, Func<double> windows) { exact = firmware; quick = windows; }
         public bool Quick { get { return wrong < 2; } }
         public double Read(double seconds, double ceiling)
         {
-            since += seconds; double q = Quick ? quick() : -1, wait = q >= 0 ? Often ? 4 : 20 : value >= ceiling - 8 ? 2 : 5; if (since < wait - .1) { if (q >= 0) value = q; return value; }
-            double e = exact(); since = 0; if (e < 0) return value = q; if (q >= 0) { if (Math.Abs(e - q) > 4) { wrong++; since = 17; } else wrong = 0; } return value = e;
+            since += seconds; double q = Quick ? quick() : -1, wait = q >= 0 ? Often ? 4 : right >= 3 && q < ceiling - 15 ? 60 : 20 : value >= ceiling - 8 ? 2 : 5; if (since < wait - .1) { if (q >= 0) value = q; return value; }
+            double e = exact(); since = 0; if (e < 0) return value = q; if (q >= 0) { if (Math.Abs(e - q) > 4) { wrong++; right = 0; since = 17; } else { wrong = 0; right++; } } /* three agreements in a row and a cool chip: the firmware is only asked once a minute */ return value = e;
         }
     }
 

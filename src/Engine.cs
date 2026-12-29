@@ -257,8 +257,9 @@ namespace BoxBox
         public int HoursAt { get; set; }      // seconds this program had counted at that moment; what comes after is added
         public string Focus { get; set; } // auto, cpu or original
         public string Kind { get; set; }  // fast (reaction decides), calm (a story) or null = the program works it out
+        public CpuSetup Cpu { get; set; } // choices for the processor only in this game, null = the ones for all games
         public int MaxClock { get; set; } // MHz the graphics chip may reach in this game, 0 = free
-        public void Repair(string exe) { if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); if (Goal < 30 || Goal > 360) Goal = 0; if (Kind != "fast" && Kind != "calm") Kind = null; }
+        public void Repair(string exe) { if (Cpu != null) Cpu.Repair(); if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); if (Goal < 30 || Goal > 360) Goal = 0; if (Kind != "fast" && Kind != "calm") Kind = null; }
     }
 
     public sealed class Config
@@ -294,6 +295,17 @@ namespace BoxBox
         public int GpuMemory { get; set; } public int GpuWatts { get; set; } public bool DriverWatch { get; set; } public int Updates { get; set; } /* a new version of this program: 0 puts it in by itself, 1 only tells, 2 never asks */ // MHz more on the memory of the chip; share of its energy limit, 0 = all; ask once a week for a newer driver
         public List<Preset> Presets { get; set; } public string OnBattery { get; set; } public Preset Before { get; set; } public List<Combo> Combos { get; set; } // Before: how things were before the plug was pulled
         public int Warmth { get; set; } public bool WarmNight { get; set; } public bool WinLock { get; set; } // tone of the screen, 0 neutral to 2
+        public CpuSetup Cpu { get; set; }       // what Windows does with the processor while a game is open; empty = nothing is changed
+        public CpuSetup CpuFor(string game) { GameProfile g = Game(game); return g != null && g.Cpu != null ? g.Cpu : Cpu; }
+        public string GpuCurve { get; set; }    // the curve the person drew, "mV:MHz;...", "" = none
+        public string GpuCurveOk { get; set; }  // the last one that passed the test; only that one is ever used in a game
+        public List<string> GpuCurveBad { get; set; } // the ones that failed, in a test or in a game
+        public Dictionary<string, int> CardSet { get; set; } // what was chosen for a card of AMD or of Intel, by the name of each choice; empty = as shipped
+        public bool CardAccepted { get; set; }  // the warning Intel asks a person to accept
+        public string GpuFans { get; set; }     // fans of the card, "temperature:percent;...", "" = the card decides
+        /// Drawn, tested and never failed: in a game it takes the place of the plain undervolt.
+        public bool CurveGood() { return !string.IsNullOrEmpty(GpuCurve) && GpuCurve == GpuCurveOk && !GpuCurveBad.Contains(GpuCurve); }
+        public void CurveFailed(string c) { if (string.IsNullOrEmpty(c)) return; if (!GpuCurveBad.Contains(c)) GpuCurveBad.Add(c); if (GpuCurveBad.Count > 20) GpuCurveBad.RemoveAt(0); if (GpuCurveOk == c) GpuCurveOk = ""; }
         public int GpuOffset { get; set; }      // MHz added to the voltage curve, 0 = as shipped
         public double GpuBefore { get; set; } public double GpuAfter { get; set; } // watts at 1800 MHz, measured by the test
         public List<string> Games { get; set; } // programs the user marked as games
@@ -304,9 +316,9 @@ namespace BoxBox
         /// What is really done, with the parts that were left out turned off. The user's own choices stay as they are.
         public Config Working()
         {
-            if (Areas == null) return this; Config c = Clone(); if (!Has("games")) { c.Overlay = 0; c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
+            if (Areas == null) return this; Config c = Clone(); if (!Has("games") || !Has("pc")) { c.Cpu = new CpuSetup(); foreach (GameProfile g in c.Profiles.Values) g.Cpu = null; } if (!Has("games")) { c.Overlay = 0; c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
         }
-        public Config() { Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; Presets = new List<Preset>(); Combos = new List<Combo>(); GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
+        public Config() { Cpu = new CpuSetup(); CardSet = new Dictionary<string, int>(); GpuCurve = GpuCurveOk = GpuFans = ""; GpuCurveBad = new List<string>(); Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; Presets = new List<Preset>(); Combos = new List<Combo>(); GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
 
         public GameProfile Game(string key) { GameProfile g; return key != null && Profiles.TryGetValue(key.ToLowerInvariant(), out g) ? g : null; }
         /// Remembers a game the first time it opens. Returns true when something changed.
@@ -326,7 +338,7 @@ namespace BoxBox
 
         public void Repair()
         {
-            Updates = Math.Max(0, Math.Min(2, Updates)); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
+            Updates = Math.Max(0, Math.Min(2, Updates)); if (Cpu == null) Cpu = new CpuSetup(); Cpu.Repair(); GpuCurve = VoltPlan.Clean(GpuCurve); GpuCurveOk = VoltPlan.Clean(GpuCurveOk); if (GpuCurveBad == null) GpuCurveBad = new List<string>(); GpuCurveBad.RemoveAll(string.IsNullOrEmpty); GpuFans = FanLine.Parse(GpuFans).Text; if (CardSet == null) CardSet = new Dictionary<string, int>(); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
             if (Games == null) Games = new List<string>(); if (Presets == null) Presets = new List<Preset>(); Presets.RemoveAll(delegate(Preset p) { return p == null || string.IsNullOrEmpty(p.Name) || p.Name.Length > 40; }); if (Presets.Count > Preset.Most) Presets.RemoveRange(Preset.Most, Presets.Count - Preset.Most); if (Combos == null) Combos = new List<Combo>(); Combos.RemoveAll(delegate(Combo x) { return x == null || string.IsNullOrEmpty(x.Text) || x.Text.Length > 200; }); if (Combos.Count > 12) Combos.RemoveRange(12, Combos.Count - 12); Warmth = Math.Max(0, Math.Min(2, Warmth)); GpuMemory = GpuLimits.Memory(GpuMemory); GpuWatts = GpuLimits.Watts(GpuWatts);
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);
@@ -529,8 +541,8 @@ namespace BoxBox
                 lock (gate) shown = all;
                 if (Report != null) Report(all, Failure);
 
-                bool away = Idle() > 120; // each color costs about 2 ms inside the maker's driver, so nobody at the computer means fewer of them
-                double wait = 1.0 / (Gentle || away ? Math.Min(6, c.Fps) : c.Fps) - (clock.Elapsed.TotalSeconds - now);
+                double alone = Idle(); bool away = alone > 120; // each color costs about 2 ms inside the maker's driver, so nobody at the computer means fewer of them
+                double wait = 1.0 / (alone > 600 ? Math.Min(3, c.Fps) : Gentle || away ? Math.Min(6, c.Fps) : c.Fps) - (clock.Elapsed.TotalSeconds - now);
                 if (failures >= 10) wait = 2; // do not hammer a firmware that is saying no
                 else if (still > .5)
                 {

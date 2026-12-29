@@ -5110,3 +5110,165 @@ Não consegui apagar tudo: 	I could not delete everything:
 Cancelado, e o que tinha vindo saiu do disco.	Cancelled, and what had arrived left the disk.
 Cancelado. Toque em Conferir arquivos em 	Cancelled. Press Check files on 
 , para a Steam deixar o jogo inteiro.	, so that Steam makes the game whole.
+O termostato está segurando o clock	The thermostat is holding the clock
+No teto de temperatura	At the temperature ceiling
+O computador baixou o clock garantido por calor	The computer lowered the guaranteed clock because of heat
+O computador baixou o clock garantido por energia	The computer lowered the guaranteed clock because of power
+Preso ao clock de outra peça	Tied to the clock of another part
+O clock garantido caiu, sem motivo conhecido	The guaranteed clock dropped, for no known reason
+Parece o limite de energia	This looks like the power limit
+Nada segura: há pouco trabalho	Nothing is holding it: there is little work
+Nada segura o processador	Nothing is holding the processor
+ Marca do Windows: 	 Windows flag: 
+O Box Box baixou o clock para até 	Box Box lowered the clock to at most 
+ MHz para ficar na temperatura que você escolheu.	 MHz to stay at the temperature you chose.
+ °C, perto do máximo de 	 °C, close to the maximum of 
+ °C. A partir daqui, só refrigeração dá mais clock.	 °C. From here on, only better cooling gives more clock.
+O Windows recebeu a ordem de garantir só 	Windows was told to guarantee only 
+ do normal, com calor como motivo.	 of the usual, with heat as the reason.
+ do normal, com energia como motivo.	 of the usual, with power as the reason.
+O Windows garante só 	Windows guarantees only 
+ do normal, porque o clock ou a voltagem está ligado a outra peça.	 of the usual, because the clock or the voltage is tied to another part.
+ do normal.	 of the usual.
+ Ele não disse o motivo.	 It did not say why.
+ Esse número não está na documentação, então não concluo nada.	 That number is not in the documentation, so I draw no conclusion.
+Cheio de trabalho e sem calor, mas os watts pararam em 	Full of work and cool, but the watts stopped at 
+. Costuma ser o limite de energia do fabricante. É uma dedução, não uma leitura.	. That is usually the maker's power limit. It is a deduction, not a reading.
+Ele descansa entre uma tarefa e outra, então o clock e os watts caem.	It rests between tasks, so the clock and the watts drop.
+Sem teto de temperatura e sem aviso de limite do Windows.	No temperature ceiling and no limit reported by Windows.
+O Windows não informou os contadores do processador.	Windows did not report the processor counters.
+nada segurou o processador	nothing held the processor
+calor em 	heat for 
+ do tempo e energia em 	 of the time and power for 
+energia em 	power for 
+O que segura o processador	What holds the processor back
+Clock garantido	Guaranteed clock
+Descanso leve	Light rest
+Descanso profundo	Deep rest
+Núcleos guardados	Parked cores
+O que o Windows garante hoje, comparado com o melhor que cada núcleo já garantiu neste computador.	What Windows guarantees now, compared with the best each core has guaranteed on this computer.
+Parte do tempo em que os núcleos tinham o que fazer.	Share of the time in which the cores had something to do.
+Estados C1 e C2: volta ao trabalho na hora.	States C1 and C2: back to work at once.
+Estado C3: gasta o mínimo. Mais disso, menos calor parado.	State C3: spends the least. More of it, less heat when idle.
+Núcleos que o Windows deixou de lado para poupar energia.	Cores Windows set aside to save energy.
+Na última partida medida, 	In the last measured match, 
+Agressivo	Aggressive
+Econômico	Efficient
+Econômico e agressivo	Efficient and aggressive
+Agressivo até o garantido	Aggressive up to the guaranteed clock
+Econômico até o garantido	Efficient up to the guaranteed clock
+Não informado	Not reported
+preferência 	preference 
+ (velocidade)	 (speed)
+ (economia)	 (saving)
+ (meio-termo)	 (in between)
+% dos núcleos sempre acordados	% of the cores always awake
+de 	from 
+% a 	% to 
+% de desempenho	% of performance
+O Windows não informou os valores deste plano.	Windows did not report the values of this plan.
+Como está	As it is
+Pronto para jogar	Ready to play
+Do meu jeito	My way
+Lendo o plano de energia do Windows.	Reading the Windows power plan.
+No Windows agora: 	In Windows now: 
+Preferência de energia	Energy preference
+0 pede clock na hora. 100 poupa energia.	0 asks for clock at once. 100 saves energy.
+O clock acima do básico, quando há calor e energia sobrando.	The clock above the base one, when there is heat and power to spare.
+Núcleos sempre acordados	Cores always awake
+100% não deixa o Windows guardar nenhum núcleo.	100% stops Windows from parking any core.
+Mínimo	Minimum
+Mais alto esquenta parado e raramente dá FPS.	Higher runs hotter when idle and rarely gives FPS.
+Abaixo de 100% o turbo costuma parar.	Below 100% turbo usually stops.
+Parado: ligue o Modo Jogo, acima, para isto valer.	On hold: turn on Game Mode, above, for this to apply.
+Isto deixa o processador mais fraco nos jogos. O FPS pode cair.	This makes the processor weaker in games. FPS may drop.
+Processador nos jogos	Processor in games
+Vale para	Applies to
+Entra quando o jogo abre e volta ao que era quando fecha, ou no próximo início se o computador cair.	Starts when the game opens and goes back when it closes, or at the next start if the computer goes down.
+Ainda sem comparação. Preciso de 3 partidas de 10 minutos com isto e 3 sem, no mesmo jogo.	No comparison yet. I need 3 matches of 10 minutes with this and 3 without, in the same game.
+: nenhuma diferença clara de FPS.	: no clear difference in FPS.
+% de FPS com isto.	% FPS with this.
+O Windows não aceitou os ajustes do processador. Ficou tudo como estava.	Windows did not accept the processor settings. Everything stayed as it was.
+A curva falhou no teste. A placa voltou ao original, e esta curva não será usada.	The curve failed the test. The card is back to stock, and this curve will not be used.
+Testando a sua curva	Testing your curve
+A curva não entrou em uso. Atualize a parte com permissão.	The curve did not take effect. Update the part with permission.
+A sua curva passou no teste.	Your curve passed the test.
+O computador desligou com a sua curva ligada. Ela não será mais usada.	The computer went down with your curve on. It will not be used again.
+O driver da placa falhou com a sua curva ligada. Ela não será mais usada.	The card's driver failed with your curve on. It will not be used again.
+Ler a curva	Read the curve
+Voltagem e clock, ponto a ponto	Voltage and clock, point by point
+Curva de voltagem e clock. Setas para os lados escolhem o ponto, para cima e para baixo mudam o clock.	Voltage and clock curve. Left and right arrows choose the point, up and down change the clock.
+Segurar o clock daqui em diante	Hold the clock from here on
+O undervolt clássico: acima desta voltagem o clock não sobe mais, então a placa não pede mais voltagem.	The classic undervolt: above this voltage the clock stops rising, so the card does not ask for more voltage.
+Testar a curva	Test the curve
+, original	, stock
+Ler de novo	Read again
+Lendo	Reading
+Quanto clock a placa faz em cada voltagem	How much clock the card reaches at each voltage
+A curva está como veio de fábrica	The curve is as it came from the factory
+Esta curva já falhou. Desenhe outra.	This curve has already failed. Draw another one.
+Curva testada, em uso nos jogos	Curve tested, in use in games
+Curva desenhada, ainda sem teste	Curve drawn, not tested yet
+Só leio quando você pede. Ler não muda nada.	I only read it when you ask. Reading changes nothing.
+Enquanto o modo estabilidade estiver ligado, a curva fica parada.	While stability mode is on, the curve is on hold.
+Para testar e usar, atualize a parte com permissão em Ao vivo.	To test and use it, update the part with permission in Live.
+O undervolt está desligado acima, então a curva também não entra.	Undervolt is off above, so the curve is not used either.
+Tracejado: a curva original. Arraste um ponto para desenhar a sua. Ela só vale depois de passar no teste.	Dashed: the stock curve. Drag a point to draw yours. It only counts after passing the test.
+Ela substitui o undervolt simples. Se a placa falhar com ela, deixo de usar e aviso.	It replaces the plain undervolt. If the card fails with it, I stop using it and tell you.
+Mais clock na mesma voltagem é o que faz falhar. Baixe os pontos alterados.	More clock at the same voltage is what makes it fail. Lower the changed points.
+Nos jogos ela só entra depois do teste, que leva uns 6 minutos e volta ao original se falhar.	In games it is only used after the test, which takes about 6 minutes and goes back to stock if it fails.
+Curva própria das ventoinhas	Own fan curve
+Só nos jogos. Fora deles, ou se algo falhar, a placa volta a cuidar sozinha.	Only in games. Outside them, or if anything fails, the card takes over again.
+Velocidade a partir dessa temperatura.	Speed from this temperature on.
+Ventoinhas da placa	Card fans
+A placa não aceitou a curva das ventoinhas (código 	The card did not accept the fan curve (code 
+). Ela voltou a cuidar sozinha.	). It is back in charge of them.
+O driver da NVIDIA não está neste computador.	The NVIDIA driver is not on this computer.
+Este driver não oferece a curva ponto a ponto.	This driver does not offer the curve point by point.
+A curva veio num formato que não reconheço, então prefiro não mexer.	The curve came in a format I do not recognize, so I would rather not touch it.
+A curva da placa mudou desde o desenho, talvez com o driver. Leia de novo.	The card's curve changed since it was drawn, perhaps with the driver. Read it again.
+O driver não guardou a curva pedida. Voltei ao original.	The driver did not keep the requested curve. I went back to stock.
+O driver pediu a parte com permissão.	The driver asked for the part with permission.
+O driver da NVIDIA recusou a curva (código 	The NVIDIA driver refused the curve (code 
+O driver desta placa não oferece estes ajustes.	This card's driver does not offer these settings.
+Falta aceitar o aviso da Intel, em Desempenho.	Intel's warning still has to be accepted, in Performance.
+A placa não guardou o valor pedido. Voltei ao original.	The card did not keep the requested value. I went back to stock.
+O driver recusou o ajuste da placa (código 	The driver refused the card setting (code 
+). Voltei ao original.	). I went back to stock.
+Clock máximo	Maximum clock
+Voltagem	Voltage
+Clock a mais ou a menos	Clock added or removed
+Limite de temperatura	Temperature limit
+Mais baixa esquenta menos, até o ponto em que a placa falha.	Lower runs cooler, up to the point where the card fails.
+Acima disso a placa baixa o clock sozinha.	Above this the card lowers its clock by itself.
+Mais clock sem voltagem para ele é o que faz a placa falhar.	More clock without the voltage for it is what makes the card fail.
+Aceito o aviso da Intel	I accept Intel's warning
+A Intel exige: mudar clock, energia e temperatura pode deixar o computador instável e afetar a garantia.	Intel requires it: changing clock, power and temperature can make the computer unstable and affect the warranty.
+Só nos jogos, pela biblioteca oficial do driver. Nesta marca não há teste automático: mude pouco de cada vez. Se o computador cair com isto ligado, volto ao original e não uso mais.	Only in games, through the driver's official library. There is no automatic test for this brand: change a little at a time. If the computer goes down with this on, I go back to stock and stop using it.
+Ajuste da placa	Card settings
+O computador desligou com o ajuste da placa ligado. Voltei tudo ao original.	The computer went down with the card settings on. I put everything back to stock.
+O driver da placa falhou com o seu ajuste ligado. Voltei tudo ao original.	The card's driver failed with your settings on. I put everything back to stock.
+peça sem nome	unnamed part
+O Windows não informou a versão da BIOS.	Windows did not report the BIOS version.
+ (há 	 (
+ meses)	 months ago)
+ anos)	 years ago)
+Abrir a página do fabricante	Open the maker's page
+Fabricante e BIOS	Maker and BIOS
+Lendo o modelo deste computador.	Reading the model of this computer.
+Fabricante não informado	Maker not reported
+Placa-mãe 	Motherboard 
+Não conheço a página oficial deste fabricante. Procure pelo modelo no site dele.	I do not know this maker's official page. Look for the model on its site.
+A página oficial deste modelo tem os drivers, a BIOS e o Control Center. Compare a versão antes de baixar.	The official page of this model has the drivers, the BIOS and Control Center. Compare the version before downloading.
+Na página oficial, procure por este modelo e compare a versão.	On the official page, look for this model and compare the version.
+BIOS só vale trocar se a nova corrige algo que você sente, sempre na tomada.	A BIOS is only worth changing if the new one fixes something you notice, always plugged in.
+Sem driver instalado: 	No driver installed: 
+O fabricante mandou firmware pelo Windows Update: 	The maker sent firmware through Windows Update: 
+PL1, PL2 e voltagem moram em registros que só um driver no núcleo do Windows alcança, e o Windows não oferece outro caminho. O WinRing0, que muitos programas usam, tem falha conhecida e é barrado pelo antivírus. Um driver assim também pode ser recusado por anti-cheat. Por isso o Box Box não instala nenhum.	PL1, PL2 and voltage live in registers only a driver in the Windows kernel can reach, and Windows offers no other way. WinRing0, which many programs use, has a known flaw and is blocked by antivirus. A driver like that may also be refused by anti-cheat. That is why Box Box installs none.
+A voltagem ainda pode estar travada pela BIOS, proteção criada depois da falha Plundervolt. O caminho seguro é a BIOS, quando ela oferece a opção.	Voltage may also be locked by the BIOS, a protection created after the Plundervolt flaw. The safe way is the BIOS, when it offers the option.
+Limite de energia e voltagem do processador	Processor power limit and voltage
+Turbo e preferência de energia	Turbo and energy preference
+Por jogo, em Desempenho, e volta ao original quando ele fecha.	Per game, in Performance, and back to the original when it closes.
+Curva de voltagem da placa	Card voltage curve
+Ponto a ponto, em Desempenho. Só vale depois de passar no teste.	Point by point, in Performance. It only counts after passing the test.
+ Em Desempenho mostro o que o driver deixar mudar. Ainda não testei nesta marca.	 In Performance I show what the driver allows to change. Not tested on this brand yet.
