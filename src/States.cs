@@ -62,7 +62,7 @@ namespace BoxBox
         /// Says it at the foot of the window for a while, wherever the person is.
         void Fail_(string say) { failNote = say; failUntil = DateTime.Now.AddSeconds(12); Notice_(say); }
         string Failing { get { return failNote != null && DateTime.Now < failUntil ? failNote : null; } }
-        void Notice_(string problem) { Say("NoticeText", problem ?? ""); Get<Border>("Notice").Visibility = If(problem != null); if (problem != null && problem != noticed) Glide.Come(Get<Border>("Notice"), 0, 26, 0, 320); noticed = problem; }
+        void Notice_(string problem) { if (problem != null) Say("NoticeText", problem); /* the words stay while it leaves */ Glide.Show(Get<Border>("Notice"), problem != null, Glide.Far, null); noticed = problem; }
         /// For what is written to the disk: false means that it was not kept.
         bool Saved_(bool saved) { if (!saved) Fail_(Lang.T("Não consegui gravar. Veja se o disco está cheio ou se a pasta do Box Box permite gravar.")); return saved; }
         /// Opens a page of Windows, or says that it did not open.

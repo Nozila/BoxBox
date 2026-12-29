@@ -63,7 +63,7 @@ namespace BoxBox
     {
         const double Low = 30, High = 105; static readonly DependencyProperty AtProperty = DependencyProperty.Register("At", typeof(double), typeof(HeatDial), new FrameworkPropertyMetadata(Low, FrameworkPropertyMetadataOptions.AffectsRender));
         double now = -1, cap; string under = "", name = "", ink = "Cpu"; bool hot;
-        public void Set(string title, double t, double ceiling, string more, string color, bool warm) { if (Math.Abs(t - now) < .5 && cap == ceiling && under == more && hot == warm && name == title) return; bool same = Math.Abs(t - now) < .5; name = title; now = t; cap = ceiling; under = more ?? ""; ink = color; hot = warm; if (!same) Glide.To(this, AtProperty, Math.Max(Low, Math.Min(High, t)), .4, 620); AutomationProperties.SetName(this, title + ": " + (t > 0 ? t.ToString("0") + " °C" : Lang.T("sem leitura")) + ". " + under); InvalidateVisual(); }
+        bool told; public void Set(string title, double t, double ceiling, string more, string color, bool warm) { if (Math.Abs(t - now) < .5 && cap == ceiling && under == more && hot == warm && name == title) return; bool same = Math.Abs(t - now) < .5; name = title; now = t; cap = ceiling; under = more ?? ""; ink = color; hot = warm; if (!same) { double to = Math.Max(Low, Math.Min(High, t)); if (told && Glide.Watched) Glide.To(this, AtProperty, to, .4, Glide.Long); else { Glide.Halt(this, AtProperty); SetValue(AtProperty, to); } told = true; } AutomationProperties.SetName(this, title + ": " + (t > 0 ? t.ToString("0") + " °C" : Lang.T("sem leitura")) + ". " + under); InvalidateVisual(); }
         FormattedText Words(string s, double size, string color, bool display, FontWeight w) { return new FormattedText(s, Lang.Culture, FlowDirection.LeftToRight, new Typeface(new FontFamily(display ? "Segoe UI Variable Display, Segoe UI" : "Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, w, FontStretches.Normal), size, TryFindResource(color) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
         protected override void OnRender(DrawingContext d)
         {
@@ -129,7 +129,7 @@ namespace BoxBox
         }
         Button Info_(string name, TextBlock more)
         {
-            Button b = new Button(); b.Style = (Style)Window.Resources["Info"]; b.ToolTip = more.Text; AutomationProperties.SetName(b, Lang.T("Explicar: ") + name); AutomationProperties.SetHelpText(b, more.Text); b.Click += delegate { bool open = more.Visibility != Visibility.Visible; more.Visibility = If(open); b.Content = open ? "\uE711" : "\uE946"; if (open) Glide.Come(more, 0, -6, 0, 240); }; return b;
+            Button b = new Button(); b.Style = (Style)Window.Resources["Info"]; b.ToolTip = more.Text; AutomationProperties.SetName(b, Lang.T("Explicar: ") + name); AutomationProperties.SetHelpText(b, more.Text); b.Click += delegate { bool open = more.Visibility != Visibility.Visible; Glide.Shift(more, delegate { more.Visibility = If(open); }); b.Content = open ? "\uE711" : "\uE946"; if (open) Glide.Come(more, 0, -Glide.Near, 0, Glide.Calm); }; return b;
         }
 
         /// A choice among a few things, each one a block with its drawing.
@@ -149,7 +149,7 @@ namespace BoxBox
         }
         void Unfold(TextBlock t, string full, int cut, bool open)
         {
-            t.Inlines.Clear(); t.Inlines.Add(new Run((open ? full : full.Substring(0, cut)) + "  ")); Hyperlink h = new Hyperlink(new Run(open ? Lang.T("Menos") : Lang.T("Mais"))); h.TextDecorations = null; h.FontWeight = FontWeights.SemiBold; h.SetResourceReference(TextElement.ForegroundProperty, "Text"); h.Click += delegate { Unfold(t, full, cut, !open); Glide.Come(t, 0, open ? 4 : -4, 0, 220); }; t.Inlines.Add(h);
+            t.Inlines.Clear(); t.Inlines.Add(new Run((open ? full : full.Substring(0, cut)) + "  ")); Hyperlink h = new Hyperlink(new Run(open ? Lang.T("Menos") : Lang.T("Mais"))); h.TextDecorations = null; h.FontWeight = FontWeights.SemiBold; h.SetResourceReference(TextElement.ForegroundProperty, "Text"); h.Click += delegate { Glide.Shift(t, delegate { Unfold(t, full, cut, !open); }); Glide.Come(t, 0, open ? Glide.Near : -Glide.Near, 0, Glide.Calm); }; t.Inlines.Add(h);
         }
 
         // ---- two columns
