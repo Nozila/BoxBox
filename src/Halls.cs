@@ -51,6 +51,7 @@ namespace BoxBox
 
         // ---- the accounts
         public sealed class Account { public string Id { get; set; } public long Stamp { get; set; } public List<string[]> Titles { get; set; } }
+        /// Unreal Engine has a function that gives the account that used the launcher last (FGenericPlatformMisc::GetEpicAccountId), and Windows keeps what the engine writes under this key. The name of the value is not in any page that is open to all, so when it is missing nobody is taken for signed in.
         /// A mark of the account in use, that says nothing about who it is. null when nobody is in, or when the launcher does not say.
         internal static string Mark(string account) { if (string.IsNullOrEmpty(account)) return null; using (SHA256 h = SHA256.Create()) return BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes("boxbox|" + account)), 0, 8).Replace("-", "").ToLowerInvariant(); }
         internal static string Current { get { try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Epic Games\Unreal Engine\Identifiers")) return k == null ? null : Mark(k.GetValue("AccountId") as string); } catch (System.Security.SecurityException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } return null; } }
@@ -109,6 +110,7 @@ namespace BoxBox
     /// The games opened by Battle.net on this computer, also the ones that left it: its settings keep the last day of each. Only that part is looked at.
     static class BlizHall
     {
+        /// Its own word for each game, the same that is in the line that removes it. From Playnite (BattleNetGames.cs), LBK Launcher (battlenet-exec-codes.ts) and Irori (battlenet/src/compat.rs): Diablo IV is fenris and Diablo II: Resurrected is osi.
         static readonly string[] Known = { "s1|StarCraft", "s2|StarCraft II", "wow|World of Warcraft", "wow_classic|World of Warcraft Classic", "prometheus|Overwatch", "w3|Warcraft III", "hs_beta|Hearthstone", "heroes|Heroes of the Storm", "diablo3|Diablo III", "fenris|Diablo IV", "osi|Diablo II: Resurrected", "viper|Call of Duty: Black Ops 4", "odin|Call of Duty: Modern Warfare", "destiny2|Destiny 2" };
         internal static List<Owned.Title> Read(string json)
         {

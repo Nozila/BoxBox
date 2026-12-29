@@ -4998,7 +4998,6 @@ Deixar onde está	Leave it where it is
 Mudar de disco	Move to another disk
  agora está em 	 is now on 
 Sem ficha deste jogo	No sheet for this game
-Descrição, conquistas e notícias vêm da Steam. As outras lojas não deixam uma lista pública sem entrar na conta.	Description, achievements and news come from Steam. The other stores do not offer a public list without signing in.
 Atualizando	Updating
 Visto 	Seen 
 Sai em	Comes out on
@@ -7924,3 +7923,38 @@ Troca o critério 	Change criterion
 Escolha o serviço	Choose the service
 Escolha o modelo	Choose the model
 Lendo o processador	Reading the processor
+Pedindo à Battle.net. Se ela estiver fechada, abro primeiro.	Asking Battle.net. If it is closed, I open it first.
+O Windows ainda está removendo. Olhe de novo daqui a pouco.	Windows is still removing it. Look again in a while.
+A Battle.net demorou a abrir. Se ela pedir a conta, entre e toque em Jogar de novo.	Battle.net took too long to open. If it asks for the account, sign in and press Play again.
+Não achei o programa da Battle.net neste computador.	I did not find the Battle.net program on this computer.
+O Windows não removeu o jogo	Windows did not remove the game
+: as conquistas da 	: the achievements of 
+ não estão em um arquivo aberto neste disco. Com a conta dela no GOG Galaxy, eu leio de lá.	 are not in an open file on this disk. With its account in GOG Galaxy, I read them from there.
+ saiu deste computador.	 left this computer.
+. Pode levar alguns minutos.	. It may take a few minutes.
+O Windows remove o jogo só da sua conta neste computador, sem abrir a loja. Os salvos que ficam junto do jogo saem com ele: antes, guardo uma cópia dos que eu achar, e o resto só volta se estiver na nuvem do Xbox.	Windows removes the game only from your account on this computer, without opening the store. The saves that stay with the game leave with it: before that, I keep a copy of the ones I find, and the rest only comes back if it is in the Xbox cloud.
+O Windows está removendo 	Windows is removing 
+Feche o jogo primeiro: 	Close the game first: 
+Quais você já fez a Ubisoft não deixa no disco. Com a conta dela ligada no GOG Galaxy, os números aparecem aqui.	Ubisoft does not leave on the disk which ones you already have. With its account connected in GOG Galaxy, the numbers show up here.
+Wikipédia em inglês e Wikidata	Wikipedia and Wikidata
+Conquistas: a GOG só as guarda neste disco pelo GOG Galaxy, com a sua conta nele.	Achievements: GOG only keeps them on this disk through GOG Galaxy, with your account in it.
+Wikipédia e Wikidata	Wikipedia and Wikidata
+Escolher de novo	Choose again
+A Wikipédia não respondeu	Wikipedia did not answer
+Este jogo não veio de uma loja que eu conheça. Posso procurar a ficha na Wikidata e na Wikipédia: só o nome dele sai deste computador.	This game did not come from a store I know. I can look for its page on Wikidata and Wikipedia: only its name leaves this computer.
+Não é este jogo	Not this game
+no jogo	in the game
+Primeiro lançamento	First release
+A Wikipédia não respondeu agora. Isto é da última vez.	Wikipedia did not answer now. This is from the last time.
+Procurar a ficha	Look for the page
+Nenhum destes	None of these
+jogo eletrônico de 2023	2023 video game
+jogo eletrônico de 2006	2006 video game
+ tem 	 has 
+, texto sob CC BY-SA 4.0	, text under CC BY-SA 4.0
+Não achei este jogo na Wikidata nem na Wikipédia, que são abertas e não pedem conta. As lojas só mostram a ficha delas a quem entra.	I did not find this game on Wikidata or Wikipedia, which are open and ask for no account. The stores only show their own page to who signs in.
+Há mais de um jogo com este nome. Qual é o seu?	There is more than one game with this name. Which one is yours?
+Olho o que já está neste disco e depois a Wikidata e a Wikipédia.	I look at what is already on this disk, then at Wikidata and Wikipedia.
+Conquistas: esta loja não as deixa abertas no disco. Com a conta dela ligada no GOG Galaxy, elas aparecem aqui.	Achievements: this store does not leave them open on the disk. With its account connected in GOG Galaxy, they show up here.
+ conquistas. Quais você já fez a Ubisoft não deixa no disco.	 achievements. Ubisoft does not leave on the disk which ones you already have.
+De onde veio	Where it came from
