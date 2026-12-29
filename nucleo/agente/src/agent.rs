@@ -964,7 +964,7 @@ impl<'a> Agent<'a> {
             return Ok(Some(no(self.far(t.bad.as_deref()))));
         }
         let asking = asks(&self.request);
-        if !asking && open_window(&self.look.sight) && (t.stuck > 0 || t.bad.is_some()) && self.unfold()? {
+        if !asking && open_window(&self.look.sight) && (t.stuck > 0 || t.bad.is_some()) && (self.unfold()? || self.more()?) {
             self.glance()?;
             fresh = t.known.insert(mark(&self.look.sight));
         }

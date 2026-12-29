@@ -266,6 +266,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "adiou" => checks::later(window(s(0)).as_ref(), window(s(1)).as_ref(), s(2), s(3)),
         "pede de novo" => checks::again(s(0), s(1)),
         "falta confirmar" => checks::sure(s(0), s(1), start(s(2)), s(3)),
+        "atrás de mais" => checks::more(&screen(1), s(0)).map(|x| x.name.clone()),
         "quantos faltaram" => checks::absent(s(0), s(1)),
         "campo ficou" => checks::took(s(0), start(s(1)), s(2)),
         "leva tudo junto" => checks::wider(s(0), s(1), &s(2).split('|').collect::<Vec<_>>()),

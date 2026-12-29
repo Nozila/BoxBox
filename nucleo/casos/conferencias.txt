@@ -944,3 +944,15 @@ nada	falta confirmar	pede outro cartão sem confirmar	clicar 1 "Cartão"	Janela:
 nada	quantos faltaram	quantas pessoas faltaram na reunião?	Janela: x.exe - Reunião\n1 texto Convidados: 12\n2 texto Presentes: 9\n3 texto Ausentes: 2
 nada	quantos faltaram	quantos dias faltam pra reunião?	Janela: x.exe - Reunião\n1 texto Convidados: 12\n2 texto Presentes: 9\n3 texto Em pé: 2
 nada	quantos faltaram	quantas pessoas estão em pé?	Janela: x.exe - Reunião\n1 texto Convidados: 12\n2 texto Presentes: 9\n3 texto Em pé: 2
+# nada na tela fala do pedido: olha antes o que está atrás de Mais
+Mais opções	atrás de mais	traduz essa carta	Carta da Helena|texto:Querida Bia|botão:Atualizar|botão:Mais opções
+Mais...	atrás de mais	duplica esse convite	Convite|botão:Voltar|botão:Mais...|menu:Ferramentas
+nada	atrás de mais	duplica esse convite	Convite|botão:Duplicar|botão:Mais
+nada	atrás de mais	duplica esse convite	Convite|botão:Mais|link:Fazer uma duplicata
+Mais	atrás de mais	duplica esse convite	Convite|botão:Duplicar (não dá)|botão:Mais
+Menu	atrás de mais	duplica esse convite	Convite|texto:Duplicado em janeiro|menu:Menu
+nada	atrás de mais	duplica esse convite	Convite|texto:Mais|botão:Voltar
+nada	atrás de mais	duplica esse convite	Convite|botão:Mais (não dá)|botão:Voltar
+nada	atrás de mais	traduz essa carta	Carta|botão:Mais barato|botão:Menu do dia
+More options	atrás de mais	archive this recipe	Recipe|botão:Reply|botão:Share|link:More options
+Mais	atrás de mais	põe som no jogo	Jogo|botão:Som|botão:Mais

@@ -2,7 +2,7 @@
 //! each row of a list opened to be compared, and a long page read to its end. Everything here goes through the rules, and what
 //! they would ask about is simply not done: nobody is interrupted because of a look.
 use crate::agent::{step, way_back, Agent, Halt};
-use crate::checks::{compares, has, measure, most, only};
+use crate::checks::{compares, has, measure, more, most, only};
 use crate::hands::{perform, weigh_at, Did, Lost, Rules};
 use crate::mind::{told, Mind};
 use crate::news::{all, came, page};
@@ -97,6 +97,26 @@ impl Agent<'_> {
         let has = self.shown(&seen)?;
         let what = if has.is_empty() { "nada apareceu".to_owned() } else { format!("abriu o menu com: {}", short(&has, 300)) };
         self.told.push(format!("direito \"{}\" => {what}", p.name.replace('"', "")));
+        Ok(!has.is_empty())
+    }
+
+    /// "Traduz esse site", and the page only has "Atualizar página" and "Mais": when nothing in sight speaks of what was asked,
+    /// what is kept behind "Mais" is looked at before anything is guessed. It is left open. Once for each screen.
+    pub(crate) fn more(&mut self) -> Result<bool, Halt> {
+        let seen = self.look.sight.clone();
+        let Some(p) = more(&seen, &self.request) else { return Ok(false) };
+        if !self.peeked.insert(format!("mais {}{}", p.name, mark(&seen))) {
+            return Ok(false);
+        }
+        self.person.shows(&format!("Vendo as opções de {}", short(&p.name, 40)));
+        if !self.quiet(&verb("clicar", &p.name), Some(p))? {
+            return Ok(false);
+        }
+        self.pause(250)?;
+        let has = self.shown(&seen)?;
+        let what = if has.is_empty() { "nada apareceu".to_owned() } else { format!("abriu: {}", short(&has, 300)) };
+        let id = number(&seen, p).unwrap_or(0);
+        self.told.push(format!("clicar {id} \"{}\" => {what}", p.name.replace('"', "")));
         Ok(!has.is_empty())
     }
 

@@ -373,6 +373,16 @@ fn it_stops_when_asked_and_when_the_ai_is_gone() {
     assert_eq!((end.good, end.says.as_str()), (false, "A IA não respondeu."));
 }
 
+/// Nothing in sight speaks of the request: what is behind "Mais" is looked at once, before guessing again.
+#[test]
+fn what_is_behind_more_is_looked_at() {
+    let mut w = made("= exporta essa receita | exportada\n[inicio] receitas.exe | Bolo\ntexto:Farinha\nbotão:Atualizar\nbotão:Mais > aberto\n[aberto] receitas.exe | Bolo\ntexto:Farinha\nbotão:Atualizar\nbotão:Mais\nmenu:Exportar receita > exportada\nmenu:Imprimir\n[exportada] receitas.exe | Receita exportada\ntexto:Receita exportada");
+    let mind = Script::new(&[("clicar", "Compartilhar", ""), ("clicar", "Exportar receita", "")]);
+    let _ = run(&mut w, &mind, &mut agrees());
+    assert_eq!(w.acts.first().map(String::as_str), Some("clicar Mais"), "{:?}", w.acts);
+    assert_eq!(w.acts.iter().filter(|a| *a == "clicar Mais").count(), 1);
+}
+
 /// An AI that insists on the same thing is not let go on forever, and nothing is said to be done.
 #[test]
 fn going_nowhere_ends_with_the_truth() {
