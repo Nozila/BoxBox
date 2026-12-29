@@ -8,7 +8,7 @@ namespace BoxBox
     /// One conversation about one thing. Its lines are in the diary, and the older ones in the file of old conversations.
     public sealed class Topic
     {
-        public string Id { get; set; } public string Name { get; set; } public string Time { get; set; } public int Count { get; set; } public bool Named { get; set; } public List<string> About { get; set; } public string Doubt { get; set; } public Deed Deed { get; set; } /* Doubt: the conversation it was split from by the words alone, until the AI reads both; Deed: the last thing done on the screen for it */ // Named: by the user or by the AI, and not only cut from the first sentence; About: what it talks of, to know when it comes back
+        public string Id { get; set; } public string Name { get; set; } public string Time { get; set; } public int Count { get; set; } public bool Named { get; set; } public int Told { get; set; } /* how many lines it had when the AI named it; 0: the name is of the person and never changes */ public List<string> About { get; set; } public string Doubt { get; set; } public Deed Deed { get; set; } /* Doubt: the conversation it was split from by the words alone, until the AI reads both; Deed: the last thing done on the screen for it */ // Named: by the user or by the AI, and not only cut from the first sentence; About: what it talks of, to know when it comes back
         public Topic() { About = new List<string>(); }
         public const string Day = "dia", New = "nova", Home = "inicio"; const int Most = 200, Words = 60;
         public static string Title(Diary d, string id) { if (id == null || id == Day) return Lang.T("Perguntas rápidas"); Topic t = Get(d, id); return t == null ? Lang.T("Conversa") : t.Name; }
@@ -99,11 +99,16 @@ namespace BoxBox
             int i = d.Talk.FindLastIndex(delegate(Line l) { return l.Mine && l.Time == time && l.Text == text; }); if (i < 0) return false; string at = d.Talk[i].Topic ?? Day; Topic was = Get(d, at); if (was != null) was.Doubt = null; bool alone = was != null && !d.Talk.Exists(delegate(Line l) { return l.Topic == at && d.Talk.IndexOf(l) < i; }) && was.Count <= d.Talk.Count - i; if (to == at || to == null && (alone || at == Day) || to != null && Get(d, to) == null) return false;
             if (alone) { Merge(d, at, to); return true; } if (to == null) to = Make(d, text, now).Id; for (int k = i; k < d.Talk.Count; k++) if ((d.Talk[k].Topic ?? Day) == at) { d.Talk[k].Topic = to; if (was != null) was.Count--; Said(d, to, d.Talk[k].Text, now); } d.Dirty = true; return true;
         }
+        /// The name the AI gave no longer says what is being talked of: none of its words were said in the last sentences of the person, and a good part of it came after.
+        internal static bool Strayed(Diary d, Topic t)
+        {
+            if (!t.Named || t.Told == 0 || t.Count < t.Told + 4) return false; List<string> name = Recall.Stems(t.Name ?? ""), said = new List<string>(); int n = 0; for (int i = d.Talk.Count - 1; i >= 0 && n < 3; i--) { if (!d.Talk[i].Mine || d.Talk[i].Topic != t.Id) continue; List<string> s = Recall.Stems(d.Talk[i].Text ?? ""); if (s.Count < 2) continue; said.AddRange(s); n++; } return n >= 2 && Common(name, said) == 0;
+        }
         /// Gives a short name to the one that is still called by its first sentence. One at a time, and only after there is an answer.
         public static void Baptize(Around a)
         {
-            if (!Ai.Ready || a.Read == null) return; Diary d = a.Read(); if (d.Setup.Mode == "saver") return; if (Judge(a)) return; Topic t = d.Topics.FindLast(delegate(Topic x) { return x.Count >= 2 && (!x.Named || Regex.IsMatch(Talk.Plain(x.Name ?? ""), @"^historico (?:de|da) conversas?$")); }); if (t == null) return; string id = t.Id, talk = ""; foreach (Line l in Lines(d, id, null)) if (talk.Length < 900) talk += (l.Mine ? "pessoa: " : "assistente: ") + Spot.Short(l.Text, 200) + "\n"; if (talk == "") return;
-            string name = Regex.Replace(Ai.Name(talk), @"[\r\n""“”.]+", " ").Trim(); a.Edit(delegate(Diary x) { Topic y = Get(x, id); if (y == null || y.Named && y.Name != t.Name) return; y.Named = true; if (name.Length > 2 && !Regex.IsMatch(Talk.Plain(name), @"^(?:historico|conversas?|dialogo|chat|mensagens|assunto|conversation|history)\b") && name.Length <= 40 && name.Split(' ').Length <= 6) y.Name = Talk.Upper(name); x.Dirty = true; });
+            if (!Ai.Ready || a.Read == null) return; Diary d = a.Read(); if (d.Setup.Mode == "saver") return; if (Judge(a)) return; Topic t = d.Topics.FindLast(delegate(Topic x) { return x.Count >= 2 && (!x.Named || Strayed(d, x) || Regex.IsMatch(Talk.Plain(x.Name ?? ""), @"^historico (?:de|da) conversas?$")); }); if (t == null) return; string id = t.Id, talk = ""; List<Line> read = Lines(d, id, null); if (t.Named && read.Count > 8) read = read.GetRange(read.Count - 8, 8); foreach (Line l in read) if (talk.Length < 900) talk += (l.Mine ? "pessoa: " : "assistente: ") + Spot.Short(l.Text, 200) + "\n"; if (talk == "") return;
+            string name = Regex.Replace(Ai.Name(talk), @"[\r\n""“”.]+", " ").Trim(); a.Edit(delegate(Diary x) { Topic y = Get(x, id); if (y == null || y.Named && y.Name != t.Name) return; y.Named = true; y.Told = y.Count; if (name.Length > 2 && !Regex.IsMatch(Talk.Plain(name), @"^(?:historico|conversas?|dialogo|chat|mensagens|assunto|conversation|history)\b") && name.Length <= 40 && name.Split(' ').Length <= 6) y.Name = Talk.Upper(name); x.Dirty = true; });
         }
     }
 }

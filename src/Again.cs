@@ -77,7 +77,7 @@ namespace BoxBox
         internal static string Pick(string old, string fresh)
         {
             fresh = Latin(fresh).Trim().TrimEnd('.', ' '); old = (old ?? "").Trim(); if (Regex.Replace(fresh, @"[^\p{L}\p{Nd}]", "") == "") return old; if (old == "") return Cues.Stop(fresh) || Reflex.Plan(fresh) != null || Regex.IsMatch(Talk.Plain(fresh).Trim(), "^(?:sim|nao|pode|isso|continua|yes|no)$") ? fresh : ""; Func<string, string> letters = delegate(string t) { return Regex.Replace(Talk.Plain(t), "[^a-z0-9]", ""); };
-            return Sound.Alike(letters(old), letters(fresh)) >= .4 || Reflex.Acts(fresh) && !Reflex.Acts(old) ? fresh : old;
+            bool more = Talk.Words(fresh).Count >= 3 && letters(fresh).Length >= letters(old).Length * 1.6; /* noise makes the first reading lose words, and not invent them */ return more || Sound.Alike(letters(old), letters(fresh)) >= .4 || Reflex.Acts(fresh) && !Reflex.Acts(old) ? fresh : old;
         }
 
         // ---- opened when somebody speaks, and given back when nobody does: it takes about 700 MB of memory
