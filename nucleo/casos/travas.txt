@@ -36,3 +36,18 @@ Go	abrir	https://www.google.com/search?q=lofi							faz isso
 Go	abrir	https://pt.wikipedia.org/wiki/P%C3%A3o							faz isso
 Go	abrir	steam://open/friends							faz isso
 No	abrir	steam://run/10							faz isso
+No	tecla	windows+r							faz isso
+No	tecla	ctrl+c win+r							faz isso
+No	tecla	Win + R							faz isso
+No	tecla	r+win							faz isso
+No	tecla	win+r+shift							faz isso
+No	tecla	shift+ctrl+esc							faz isso
+No	tecla	control+shift+escape							faz isso
+No	tecla	win+r 3s							faz isso
+Go	tecla	w 3s							faz isso
+Go	tecla	ctrl+a ctrl+c							faz isso
+Ask	tecla	down enter							faz isso
+Ask	tecla	ctrl+return							faz isso
+Ask	tecla	enter tab				Discord.exe	Leo - Discord		faz isso
+Ask	tecla	ctrl+a delete				explorer.exe	Fotos		faz isso
+Go	tecla	delete				WINWORD.EXE	carta.docx		faz isso

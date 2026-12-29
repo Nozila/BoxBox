@@ -98,7 +98,8 @@ rules! {
     BIN = net(r"\b(?:lixeira|recycle bin|trash|lixo)\b");
     SECRETS = net(r"\b(?:senha|password|cvv|cvc|numero do cartao|card number)\b");
     CARD = net(r"(?:\d[ .-]?){13,19}");
-    HOTKEY = net(r"^win\+[rx]$|ctrl\+alt\+del|^ctrl\+shift\+esc$|^win\+l$");
+    HOTKEY = net(r"^win\+(?:.*\+)?[rxl](?:\+|$)|ctrl\+alt\+del|^ctrl\+shift\+esc$");
+    HELD = net(r"\s+\d{1,2}\s?s$");
     DELETE = net(r"(?:^|\+)(?:delete|del)$");
     BARE_SITE = net(r"^[\w-]+(?:\.[\w-]+)+(?:/|$)");
     SCHEME = net(r"(?i)^[a-z][a-z0-9+.-]+:");
@@ -373,18 +374,52 @@ fn write(q: &Question) -> Answer {
     go()
 }
 
+/// Each press of the text by itself, with one name for every key and the ones that are held first. A forbidden one between
+/// two others, or with another name, is still forbidden.
+fn presses(text: &str) -> Vec<String> {
+    const ORDER: [&str; 4] = ["win", "ctrl", "alt", "shift"];
+    let all = plain(text);
+    let all = HELD.replace(all.trim(), "");
+    let mut joined = String::new();
+    for word in all.split(|c: char| c.is_whitespace() || c == ',' || c == ';').filter(|w| !w.is_empty()) {
+        if !joined.is_empty() && !joined.ends_with('+') && !word.starts_with('+') {
+            joined.push(' ');
+        }
+        joined.push_str(word);
+    }
+    joined
+        .split(' ')
+        .filter(|p| !p.is_empty())
+        .map(|p| {
+            let mut keys: Vec<&str> = p
+                .split('+')
+                .map(|k| match k {
+                    "control" => "ctrl",
+                    "windows" => "win",
+                    "escape" => "esc",
+                    "return" => "enter",
+                    other => other,
+                })
+                .collect();
+            keys.sort_by_key(|k| ORDER.iter().position(|o| o == k).unwrap_or(ORDER.len()));
+            keys.join("+")
+        })
+        .collect()
+}
+
 fn press(q: &Question) -> Answer {
-    let k = plain(&q.step.target).replace(' ', "");
-    if hit(&HOTKEY, &k) {
+    let all = presses(&q.step.target);
+    if all.iter().any(|k| hit(&HOTKEY, k)) {
         return no("Esse atalho é só seu.");
     }
-    if visible(&k).ends_with("enter") && (k != "enter" || chatting(q.window, q.last_box)) {
+    let enter = all.iter().find(|k| visible(k).ends_with("enter"));
+    if enter.is_some_and(|k| k != "enter" || all.len() > 1 || chatting(q.window, q.last_box)) {
         return ask("Enter aqui pode enviar a mensagem. Envio?");
     }
-    if hit(&DELETE, &k) && in_files(q.window) {
+    if all.iter().any(|k| hit(&DELETE, k)) && in_files(q.window) {
         return ask("Apagar o que está selecionado?");
     }
-    if k == "enter" && q.window.is_some_and(|w| hit(&MONEY, &plain(&w.title))) {
+    if enter.is_some() && q.window.is_some_and(|w| hit(&MONEY, &plain(&w.title))) {
         return no("O último passo de uma compra é seu.");
     }
     go()
@@ -476,7 +511,7 @@ mod tests {
     fn every_expression_is_built() {
         let all = [
             &*PEEKS, &MONEY, &CASH, &GOODS, &ENDING, &RISKY, &VAULT, &BANK, &BANK_TITLE, &TALKS, &TALK_BOX, &SCRIPT,
-            &SMALL_SCRIPT, &PRIVATE, &CLOSED, &BROWSER, &BIN, &SECRETS, &CARD, &HOTKEY, &DELETE, &BARE_SITE, &SCHEME,
+            &SMALL_SCRIPT, &PRIVATE, &CLOSED, &BROWSER, &BIN, &SECRETS, &CARD, &HOTKEY, &HELD, &DELETE, &BARE_SITE, &SCHEME,
             &INSIDE, &COMMON, &SEARCH, &BREAKS, &DIGITS, &NOT_A_CODE, &TOTAL, &ITEMS, &AMOUNT, &SPACES, &MINDS, &MIND_TITLE,
         ];
         assert!(all.iter().all(|r| !r.as_str().is_empty()));

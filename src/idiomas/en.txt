@@ -4843,3 +4843,5 @@ Pelo calor	By heat
 Máximo só quando esquenta	Max only when it gets hot
 Ventoinhas pelo calor: vão ao máximo quando esquentar e voltam sozinhas.	Fans by heat: they go to maximum when it gets hot and come back by themselves.
 Esse pedido eu já terminei. Se quiser mudar alguma coisa, me diga o quê.	I already finished that request. If you want to change something, tell me what.
+Só seguro uma tecla ou um atalho por vez.	I can only hold one key or one shortcut at a time.
+Soltei a tecla porque outra janela veio para a frente.	I let go of the key because another window came to the front.
