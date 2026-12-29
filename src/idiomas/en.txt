@@ -4349,6 +4349,7 @@ Mandei 	I sent
  para a Lixeira	 to the Recycle Bin
  ficaram de fora: em uso ou já não estavam lá.	 left out: in use or no longer there.
  Dá para restaurar por lá.	 You can restore from there.
+<<<<<<< HEAD
 Deixa a tela acompanhar o jogo, quando ela tem G-SYNC. Taxa fixa desliga isso.	Lets the screen follow the game, when it has G-SYNC. Fixed rate turns that off.
 Taxa fixa	Fixed rate
 DLSS escolhido no jogo	DLSS chosen in the game
@@ -4408,3 +4409,6 @@ Aplicar	Apply
 Medi, e este computador não acompanha a fala com ele: quem ouve é o leve. Meço de novo depois de um dia.	I measured it, and this computer cannot keep up with speech using it: the light one listens. I will measure again after a day.
  Medido neste computador: cada segundo de fala leva 	 Measured on this computer: each second of speech takes 
  s de trabalho.	 s of work.
+=======
+Treinado para usar telas: clicar, escrever e navegar. Entende imagens. Reduzido por outra pessoa e conferido com o original da Microsoft.	Trained to use screens: click, type and browse. Understands images. Reduced by someone else and checked against Microsoft's original.
+>>>>>>> parent of ac425e1 (Fara sai da lista até ficar provado que o arquivo é o modelo da Microsoft)
