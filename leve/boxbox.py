@@ -7,11 +7,11 @@
     python3 boxbox.py --agora      escreve uma leitura no terminal e sai
     python3 boxbox.py --porta N    usa outra porta (o normal é 8787)
 
-Não muda clock, voltagem nem ventoinha e não pede senha de administrador. Nada é enviado para a internet.
+Não muda clock, voltagem nem ventoinha e não pede senha de administrador. Ele mesmo não envia nada para a internet; um site só abre no navegador, quando você pede.
 """
 import glob, json, os, platform, re, socket, subprocess, sys, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import conversa, portas
+import agente, arquivos, conversa, maos, portas
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -253,7 +253,9 @@ def handler(reader, port, mind, door):
                 with mind.store.lock:
                     d = mind.store.data
                     more = {"lang": mind.lang, "talk": d["talk"][-60:], "marks": [[m["text"], mind.moment(conversa.dt.datetime.fromisoformat(m["at"])), m["daily"]] for m in d["marks"]], "shop": list(d["shop"])}
-                return self.json(200, dict(reader.state(), **more))
+                if mind.agent:
+                    more["work"] = mind.agent.state()
+                return self.json(200, dict(reader.state(), near=place == "near", **more))
             self.send(404, "text/plain; charset=utf-8", b"")
 
         def do_POST(self):
@@ -272,11 +274,15 @@ def handler(reader, port, mind, door):
                 return self.json(200, {}, [("Set-Cookie", self.cookie(key, place == "far"))]) if key else self.json(429 if why == "calm" else 403, {"why": why})
             if not door.known(self.headers.get("Cookie")):
                 return self.json(401, {"lang": mind.lang, "near": place == "near"})
+            if self.path == "/parar":           # from anywhere, phones too
+                return self.json(200, {"ok": bool(mind.agent and mind.agent.stop())})
+            if self.path == "/responder":       # a yes is only given on this computer, and only to the question that was on the screen
+                return self.json(200, {"ok": mind.agent.reply(body.get("id"), body.get("yes") is True)}) if place == "near" and mind.agent else self.json(403, {})
             if self.path == "/dizer" and str(body.get("text", "")).strip():
                 note = links(str(body["text"]), door, mind) if place == "near" else None
                 if note:
                     return self.json(200, {"note": note})       # a code never stays written in the conversation
-                return self.json(200, {"text": mind.said(body["text"])})
+                return self.json(200, {"text": mind.said(body["text"], place == "near")})
             self.json(404, {})
 
         @staticmethod
@@ -352,6 +358,7 @@ def main(args):
         return 0
     try:
         mind = conversa.Mind(store, reader.state, ai=conversa.Local())
+        mind.agent = agente.Agent(mind.t, store, arquivos.Files(mind.t), maos.Hands(mind.t), mind.ai, mind.add)
         port = int(args[args.index("--porta") + 1]) if "--porta" in args else 8787
         server = ThreadingHTTPServer(("127.0.0.1", port), None)
     except ValueError as e:
@@ -378,6 +385,7 @@ def main(args):
     except KeyboardInterrupt:
         pass
     finally:
+        mind.agent.stop()
         if door.name:
             portas.hide()
     return 0

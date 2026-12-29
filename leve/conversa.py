@@ -4,6 +4,7 @@ O que ele entende sozinho é resolvido aqui. O resto vai para uma IA que já est
 o LM Studio ou o llama.cpp. Nenhum outro endereço é aceito, então a conversa não sai daqui.
 """
 import ast, datetime as dt, json, locale, operator, os, platform, re, subprocess, tempfile, threading, urllib.error, urllib.parse, urllib.request
+from guarda import masked, plain
 
 I = re.IGNORECASE
 SMALL = {"um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "três": 3, "quatro": 4, "cinco": 5, "seis": 6, "sete": 7, "oito": 8, "nove": 9, "dez": 10, "quinze": 15, "vinte": 20, "trinta": 30, "quarenta": 40,
@@ -34,7 +35,7 @@ def folder():
 class Store:
     def __init__(self, path):
         self.path, self.lock = path, threading.RLock()
-        self.data = {"talk": [], "marks": [], "shop": [], "notes": [], "guests": []}
+        self.data = {"talk": [], "marks": [], "shop": [], "notes": [], "guests": [], "moves": []}
         try:
             with open(path, encoding="utf-8") as f:
                 got = json.load(f)
@@ -252,6 +253,7 @@ def notify(title, body):
 class Mind:
     def __init__(self, store, readings, lang=None, ai=None, tell=notify, clock=dt.datetime.now):
         self.store, self.readings, self.lang, self.ai, self.tell, self.clock = store, readings, lang or language(), ai, tell, clock
+        self.agent = None       # who acts on the computer, when there is one
 
     def t(self, pt, en):
         return en if self.lang == "en" else pt
@@ -270,20 +272,37 @@ class Mind:
 
     # everything below answers with a text, or None when the sentence is not of that kind
 
-    def said(self, text):
-        """One turn of the conversation, kept in the file."""
-        text = str(text).strip()[:4000]
-        stamp = self.clock().isoformat(timespec="seconds")
+    def add(self, text, mine=False):
         with self.store.lock:
-            before = list(self.store.data["talk"][-10:])
-            self.store.data["talk"].append({"mine": True, "text": text, "time": stamp})
-            answer = self.rules(text)
+            self.store.data["talk"].append({"mine": mine, "text": text, "time": self.clock().isoformat(timespec="seconds")})
             self.store.save()
+
+    def said(self, text, near=True):
+        """One turn of the conversation, kept in the file. near: written on this computer, the only place that may ask for something to be done on it."""
+        text = str(text).strip()[:4000]
+        before = list(self.store.data["talk"][-10:])
+        if self.agent and self.agent.state()["busy"]:
+            answer = self.agent.heard(text, near)
+            if answer is not None:
+                self.add(masked(text), True)
+                return self.closing(answer)
+        with self.store.lock:
+            answer = self.rules(text)
+        job = self.agent.plan(text) if self.agent and answer is None else None
+        self.add(masked(text) if job else text, True)
+        if job and not near:
+            answer = self.t("Mexer no computador eu só faço quando o pedido é escrito nele. Daqui, eu respondo, lembro e posso parar o que estiver fazendo.", "I only act on the computer when the request is written on it. From here, I answer, remind and can stop what I'm doing.")
+        elif job:
+            return self.closing(self.agent.begin(text, job))
         if answer is None:
             answer = self.free(text, before)
-        with self.store.lock:
-            self.store.data["talk"].append({"mine": False, "text": answer, "time": self.clock().isoformat(timespec="seconds")})
-            self.store.save()
+        self.add(answer)
+        return answer
+
+    def closing(self, answer):
+        """Writes the answer of the agent, and only then lets it write by itself."""
+        self.add(answer)
+        self.agent.loose()
         return answer
 
     def rules(self, text):
@@ -296,8 +315,8 @@ class Mind:
         if r is not None:
             return s.strip() + " = " + r if not re.match(r"quanto|what|how|calc", s, I) else r
         if re.fullmatch(r"ajuda|help|o que (?:você|voce|vc) (?:sabe fazer|faz)|what can you do", s, I):
-            return self.t("Sozinho, eu entendo:\n• me lembra de ligar para a Ana amanhã às 15h\n• timer de 10 minutos\n• todo dia às 8h, tomar o remédio\n• põe leite e pão na lista\n• anota que o cabo tem 2 metros\n• qual a temperatura, quanto de memória está em uso\n• 15% de 340\nCom uma IA rodando neste computador, respondo o resto também.",
-                          "By myself, I understand:\n• remind me to call Ana tomorrow at 3 pm\n• timer for 10 minutes\n• every day at 8 am, take the medicine\n• add milk and bread to the list\n• note that the cable is 2 meters long\n• what's the temperature, how much memory is in use\n• 15% of 340\nWith an AI running on this computer, I answer the rest too.")
+            return self.t("Sozinho, eu entendo:\n• me lembra de ligar para a Ana amanhã às 15h\n• timer de 10 minutos\n• todo dia às 8h, tomar o remédio\n• põe leite e pão na lista\n• anota que o cabo tem 2 metros\n• qual a temperatura, quanto de memória está em uso\n• 15% de 340\nNo computador, com o seu sim quando algo muda:\n• abre a calculadora, abre o youtube, pesquisa receita de bolo no google\n• acha o arquivo contrato, o que tem nos downloads, organiza os downloads\n• move contrato.pdf para documentos, apaga o arquivo rascunho.txt (vai para a Lixeira), desfaz\n• confere as permissões\nCom uma IA rodando neste computador, respondo o resto também e uso janelas, como: abre o Notas e escreve a lista da festa.",
+                          "By myself, I understand:\n• remind me to call Ana tomorrow at 3 pm\n• timer for 10 minutes\n• every day at 8 am, take the medicine\n• add milk and bread to the list\n• note that the cable is 2 meters long\n• what's the temperature, how much memory is in use\n• 15% of 340\nOn the computer, with your yes when something changes:\n• open the calculator, open youtube, search cake recipe on google\n• find the file contract, what's in downloads, tidy up downloads\n• move contract.pdf to documents, delete the file draft.txt (it goes to the Trash), undo\n• check permissions\nWith an AI running on this computer, I answer the rest too and use windows, like: open Notes and write the party list.")
         if re.fullmatch(r"oi|olá|ola|e aí|bom dia|boa tarde|boa noite|hi|hello|hey|good (?:morning|afternoon|evening)", s, I):
             return self.t("Oi. O que você precisa?", "Hi. What do you need?")
         if re.fullmatch(r"(?:muito )?obrigad[oa]|valeu|thanks|thank you", s, I):
@@ -442,11 +461,17 @@ class Mind:
         with self.store.lock:
             d = self.store.data
             know = {"agora": self.clock().strftime("%Y-%m-%d %H:%M, %A"), "leituras": self.readings(), "lembretes": d["marks"][:20], "lista": d["shop"][:40], "notas": d["notes"][-20:]}
-        system = self.t("Você é o Box Box, o assistente deste computador. Responda em português do Brasil, direto e curto, sem travessão. ", "You are Box Box, the assistant of this computer. Answer in English, direct and short. ") + self.t("Você não controla o computador nem acessa a internet: se pedirem isso, diga. Não invente números. O que você sabe: ", "You don't control the computer or reach the internet: if asked to, say so. Never make up numbers. What you know: ") + json.dumps(know, ensure_ascii=False)
+        system = self.t("Você é o Box Box, o assistente deste computador. Responda em português do Brasil, direto e curto, sem travessão. ", "You are Box Box, the assistant of this computer. Answer in English, direct and short. ") + self.t("Nesta resposta você não mexe no computador nem acessa a internet: nunca diga que abriu, enviou ou mudou algo. Se pedirem isso, sugira escrever o pedido começando pela ação, como: abre a calculadora. Não invente números. O que você sabe: ", "In this answer you don't act on the computer or reach the internet: never say that you opened, sent or changed something. If asked to, suggest writing the request starting with the action, like: open the calculator. Never make up numbers. What you know: ") + json.dumps(know, ensure_ascii=False)
         try:
-            return self.ai.say(model, [{"role": "system", "content": system}] + [{"role": "user" if l["mine"] else "assistant", "content": l["text"][:1500]} for l in before] + [{"role": "user", "content": text}]) or self.t("A IA respondeu vazio. Tente de outro jeito.", "The AI gave an empty answer. Try another way.")
+            return self.honest(self.ai.say(model, [{"role": "system", "content": system}] + [{"role": "user" if l["mine"] else "assistant", "content": l["text"][:1500]} for l in before] + [{"role": "user", "content": text}])) or self.t("A IA respondeu vazio. Tente de outro jeito.", "The AI gave an empty answer. Try another way.")
         except (OSError, ValueError, KeyError, IndexError, TypeError):
             return self.t("A IA deste computador não respondeu. Veja se ela ainda está aberta.", "This computer's AI didn't answer. Check that it's still open.")
+
+    def honest(self, said):
+        """An answer of the AI is only words. If it says that it did something, the person is told that it did not."""
+        if re.search(r"^(?:pronto|feito|done)\b|\b(?:abri|enviei|mandei|apaguei|movi|cliquei|instalei|i(?:'ve| have)? (?:opened|sent|deleted|moved|clicked|installed))\b", plain(said)):
+            return said + self.t("\n(Nada foi feito no computador nesta resposta.)", "\n(Nothing was done on the computer in this answer.)")
+        return said
 
     def ring(self):
         """Rings what is due. What came while this was closed rings now, with the hour it was meant for."""
