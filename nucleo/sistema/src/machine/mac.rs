@@ -63,7 +63,7 @@ fn clock() -> Option<f64> {
     let (mut hertz, mut size) = (0u64, size_of::<u64>());
     // SAFETY: the name ends in zero, `hertz` has the size that `size` says, and nothing is changed in the system.
     let code = unsafe { libc::sysctlbyname(c"hw.cpufrequency".as_ptr(), (&raw mut hertz).cast(), &mut size, std::ptr::null_mut(), 0) };
-    (code == 0 && hertz > 0).then(|| hertz as f64 / 1e6)
+    (code == 0 && hertz > 0).then_some(hertz as f64 / 1e6)
 }
 
 pub(super) struct Meter {

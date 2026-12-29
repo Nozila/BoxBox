@@ -174,7 +174,7 @@ pub(super) fn battery(root: &Path) -> Battery {
     } else {
         State::Unknown
     };
-    let percent = if full > 0.0 { Some(now / full) } else { (many > 0.0).then(|| plain / many) };
+    let percent = if full > 0.0 { Some(now / full) } else { (many > 0.0).then_some(plain / many) };
     Battery::Here { percent: percent.map(|p| p.round() as u8), state }
 }
 
