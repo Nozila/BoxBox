@@ -63,7 +63,7 @@ namespace BoxBox
         internal static bool Ask(Bid b) { b.Time = Store.Stamp(DateTime.Now); return Box.Edit(delegate(Roster x) { if (x.Bids.Count < 50) x.Bids.Add(b); }); }
 
         // ---- the program near the clock does
-        /// Costs one look at a date when nothing changed. What was asked before this program opened is not done: the moment has passed.
+        /// Costs one look at a date when nothing changed. What waited more than a minute is not done: the moment has passed.
         internal static void Look()
         {
             DateTime t = Box.Stamp; List<Bid> todo; lock (gate) { if (t == seen) return; bool first = seen == DateTime.MinValue.AddTicks(1); seen = t; if (first) { if (Air.Now.Live.Count > 0) Air.Edit(delegate(Afloat x) { x.Live.Clear(); x.Trouble = null; }); } if (Box.Now.Bids.Count == 0) return; todo = null; if (!Box.Edit(delegate(Roster x) { todo = new List<Bid>(x.Bids); x.Bids.Clear(); })) { seen = t.AddTicks(-1); return; } }
@@ -109,7 +109,7 @@ namespace BoxBox
         {
             Helm h = Find(id); if (h == null) return null; Seance s = h.Copy(); Dictionary<string, object> r = Row(s); r["tool"] = Mark + s.Agent; r["name"] = s.Name; r["live"] = true; List<object> said = new List<object>(), doing = new List<object>(); foreach (string[] x in s.Said.GetRange(Math.Max(0, s.Said.Count - 40), Math.Min(40, s.Said.Count))) { string t = Sessions.Mask(x[1]); said.Add(new object[] { x[0] == "me", t.Length > 3000 ? t.Substring(0, 3000) + "…" : t, x[2] }); } foreach (string[] x in s.Doing) doing.Add(new object[] { x[0], Sessions.Mask(x[1]) });
             r["said"] = said.ToArray(); r["doing"] = doing.ToArray(); r["can"] = reply && !s.Over && (s.State == "done" || s.State == "bad"); r["why"] = !reply || Ai.Yes(r, "can") ? null : s.Over ? Lang.T("Esta conversa já foi fechada.") : s.Query != null ? null : Lang.T("Só dá para escrever quando a resposta termina."); r["note"] = null; r["tell"] = s.Note == null ? null : Sessions.Mask(s.Note); r["going"] = false;
-            if (s.Query != null && reply) { List<object> lines = new List<object>(), options = new List<object>(); foreach (string[] x in s.Query.Lines) lines.Add(new object[] { x[0], Sessions.Mask(x[1]) }); foreach (Option_ c in s.Query.Options) options.Add(Ai.Map("id", c.Id, "name", c.Name, "yes", c.Yes)); r["ask"] = Ai.Map("n", s.Query.N, "title", s.Query.Title, "lines", lines.ToArray(), "options", options.ToArray(), "write", s.Query.Write); } return r;
+            if (s.Query != null && reply) { List<object> lines = new List<object>(), options = new List<object>(); bool hid = false; foreach (string[] x in s.Query.Lines) { string t = Sessions.Mask(x[1]); hid |= t != x[1]; lines.Add(new object[] { x[0], t }); } if (hid) lines.Add(new object[] { Lang.T("Atenção"), Lang.T("Escondi uma parte que parece segredo. Para permitir, veja no computador.") }); /* nobody allows what is not seen whole */ foreach (Option_ c in s.Query.Options) if (!hid || !c.Yes) options.Add(Ai.Map("id", c.Id, "name", c.Name, "yes", c.Yes)); r["ask"] = Ai.Map("n", s.Query.N, "title", s.Query.Title, "lines", lines.ToArray(), "options", options.ToArray(), "write", s.Query.Write); } return r;
         }
     }
 }

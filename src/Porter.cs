@@ -38,7 +38,7 @@ namespace BoxBox
         internal static void Quit() { lock (turn) { if (live != null) live.Dispose(); live = null; seen = DateTime.MinValue.AddTicks(1); } }
         internal static string Fresh() { byte[] b = new byte[32]; using (RandomNumberGenerator r = RandomNumberGenerator.Create()) r.GetBytes(b); return Self.Short(b); }
         /// Written at most once a minute for each tool, so that a busy caller does not wear the disk.
-        static readonly Dictionary<string, DateTime> noted = new Dictionary<string, DateTime>(); static void Note(string tool, string who) { lock (noted) { DateTime t; if (noted.TryGetValue(tool, out t) && (DateTime.UtcNow - t).TotalSeconds < 60) return; noted[tool] = DateTime.UtcNow; } ThreadPool.QueueUserWorkItem(delegate { Box.Edit(delegate(Porch x) { x.Used[tool] = Store.Stamp(DateTime.Now); if (who != null) x.Who = who; }); }); }
+        static readonly Dictionary<string, DateTime> noted = new Dictionary<string, DateTime>(); static void Note(string tool, string who) { lock (noted) { DateTime t; if (noted.TryGetValue(tool, out t) && (DateTime.UtcNow - t).TotalSeconds < 60) return; noted[tool] = DateTime.UtcNow; } ThreadPool.QueueUserWorkItem(delegate { Box.Edit(delegate(Porch x) { if (tool != "") x.Used[tool] = Store.Stamp(DateTime.Now); if (who != null) x.Who = who; }); }); }
         internal static string Address(Porch p) { return "http://127.0.0.1:" + p.Port + "/mcp"; }
         /// What the other program needs, in the form most of them accept.
         internal static string Setup(Porch p) { return "{\r\n  \"mcpServers\": {\r\n    \"box-box\": {\r\n      \"type\": \"http\",\r\n      \"url\": \"" + Address(p) + "\",\r\n      \"headers\": { \"Authorization\": \"Bearer " + p.Token + "\" }\r\n    }\r\n  }\r\n}"; }

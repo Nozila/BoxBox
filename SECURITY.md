@@ -10,6 +10,8 @@
 - Comando no terminal nasce desligado. Ligado, cada um aparece inteiro e um sim vale para um comando.
 - Ação repetida em jogo é recusada onde há anti-cheat. O Box Box não esconde de ninguém que o comando veio de um programa.
 - A ligação com o WhatsApp roda em um processo separado, só responde ao seu número, e trata mensagem encaminhada como conteúdo, nunca como ordem.
+- Agente de programação só abre se você escolheu o programa, nunca com o Box Box como administrador, e não recebe dele arquivos nem terminal. Nenhuma permissão é respondida sozinha.
+- A entrada para outros programas nasce desligada, escuta só em 127.0.0.1, exige chave e recusa páginas da internet. O que muda algo vira uma pergunta, e o sim é dado no Box Box.
 - Pedido feito com o computador desligado nunca mexe nele sozinho quando ele volta.
 - Não cria exceção em antivírus. Se uma cópia pedir isso, ela não é daqui.
 
