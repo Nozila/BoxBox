@@ -544,3 +544,344 @@ nada	ganha da lista	qual é o maior?	A1	1 item A1, 3 GB\n2 item B2
 ponto nao | Engrenagem	formulário	ponto	Engrenagem	0	não			
 ver	formulário	ponto		0	não achei			
 ponto 500 40 | Engrenagem	formulário	ponto	Engrenagem	0	500 40			
+# o que a IA espera ver depois do passo, e o que a tela mostrou
+Salvar como	espera ver	espero Salvar como
+Tudo certo	espera ver	- espero ver: "Tudo certo".
+nada	espera ver	esperar "Tudo certo"
+nada	espera ver	clicar 2 "Ok"
+nada	espera ver	espero
+ver	espera ver	espero ver
+Lista de compras	espera ver	`ESPERO  Lista de  compras…`
+nada	espera ver	espero "”.
+Tudo certo	campo espera	Tudo certo
+nada	campo espera	
+a b	campo espera	 a | b. 
+sim	apareceu	seus pedidos de hoje	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+sim	apareceu	a página Seus pedidos	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+não sei	apareceu	Início	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+não	apareceu	Relatório de vendas	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+não sei	apareceu	pedidos do Caio	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+não sei	apareceu	a janela aberta	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+sim	apareceu	sumir Carregando	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+não	apareceu	sumir Início	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+não sei	apareceu		Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+não sei	apareceu	sumir Relatório	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+não	apareceu	fechar Pedidos	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+não sei	apareceu	Relatório	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja|escrito:Pedldos	lida
+não sei	apareceu	Relatório	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja|botão:x	fechada
+não sei	apareceu	Relatório		Loja - Pedidos|botão:Voltar|texto:Seus pedidos de hoje|texto:Início
+não sei	apareceu	Relatório	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja
+não sei	apareceu	Salvar como	Loja|botão:Pedidos|texto:Carregando|texto:Início	Editor|botão:Save as
+sim	apareceu	Exportar	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja|botão:x|+Exportar|campo:Nome
+sim	apareceu	Marina	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja|campo:Nome = Marina
+sim	apareceu	marcada	Loja|botão:Pedidos|texto:Carregando|texto:Início	Loja|opção:Azul [marcada]
+ (esperava ver “Tudo salvo”, e não aconteceu)	não veio	Tudo salvo
+clicar 2 "Fixar"\nler	sem o esperado	clicar 2 "Fixar" (esperava ver “Tudo salvo”, e não aconteceu)\nler
+clicar 2 "Fixar"	sem o esperado	clicar 2 "Fixar"
+0	último passo	clicar 1 "A"\nquis terminar -> ainda não
+1	último passo	quis x\nler\nquis y
+nada	último passo	quis terminar
+1	último passo	a\nb
+sim	deu em nada	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira => nada mudou na tela\nquis terminar -> ainda não
+não	deu em nada	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nquis terminar -> ainda não
+não	deu em nada	
+sim	deu em nada	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira (esperava ver “Tudo salvo”, e não aconteceu)
+não	deu em nada	clicar 1 "A" => nada mudou na tela\nclicar 2 "B"
+# a parte do pedido que a IA diz que falta só conta com o que o programa viu
+falta fixar no topo	ficou faltando	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira	sim	fixar no topo	Feira
+falta fixar no topo	ficou faltando	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira	sim	Falta fixar no topo.	Feira
+nada	ficou faltando	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar"	sim	fixar no topo	Feira fixada no topo
+nada	ficou faltando	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar"	não	nada	Feira
+nada	ficou faltando	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira			Feira
+o último passo não deu o resultado esperado	ficou faltando	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar" => nada mudou na tela	não	nada	Feira
+nada	ficou faltando	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira	sim	comprar pão	Feira
+nada	ficou faltando	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira	sim	nada mais	Feira
+nada	ficou faltando	fixa a nota no topo		sim	fixar no topo	
+falta fixar no topo	ficou faltando	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar no topo" -> falhou: sumiu\nquis fixar no topo	sim	fixar no topo	Feira
+sim	só abriu	abrir Bloco de Notas	abre o bloco de notas e cola o texto
+não	só abriu	abrir Bloco de Notas	abre o bloco de notas
+não	só abriu		abre o bloco de notas e cola o texto
+não	só abriu	abrir Bloco de Notas|clicar Colar	abre o bloco de notas e cola o texto
+sim	só abriu	abrir Bloco de Notas|janela Notas	abre o bloco de notas e cola o texto
+# procurar de perto na imagem, um pedaço de cada vez
+a engrenagem	não achou	ponto nao | a engrenagem
+Baixar	não achou	ponto não: "Baixar"
+foto	não achou	ponto direito nao | foto
+nada	não achou	ponto 500 300 | Baixar
+nada	não achou	clicar 3
+	não achou	ponto nao
+a lupa	não achou	- ponto não achei a lupa
+direito 	botão do ponto	ponto direito nao | foto
+	botão do ponto	ponto nao | foto
+duplo 	botão do ponto	- Ponto DUPLO 500 300
+500 300	onde está	500 300
+500 300	onde está	x=500, y=300
+12 1000	onde está	(12, 1000)
+nada	onde está	não
+nada	onde está	Não está aqui 500 300
+nada	onde está	0 0
+nada	onde está	1200 40
+nada	onde está	0.5, 0.3
+nada	onde está	500
+nada	onde está	10 20 30 40
+nada	onde está	
+0 7	onde está	0, 7
+1000 1000	ponto inteiro	3	1000	1000
+720 280	ponto inteiro	1	500	500
+0 440	ponto inteiro	2	0	0
+0 0 1075 605	pedaço	0	1919	1079
+844 474 1075 605	pedaço	3	1919	1079
+440 0 560 560	pedaço	1	1000	1000
+# só o plano: os passos são contados, e nada é feito
+organiza os meus downloads	só o plano	só o plano: organiza os meus downloads
+organizar meus Downloads	só o plano	Me mostra só os passos para organizar meus Downloads.
+abrir o bloco de notas	só o plano	o que você faria para abrir o bloco de notas?
+abre o bloco de notas e escreve oi	só o plano	abre o bloco de notas e escreve oi, só o plano
+abre o bloco de notas	só o plano	abre o bloco de notas só o plano
+apaga as fotos	só o plano	apaga as fotos e mostra só o que você faria
+organizar meus downloads	só o plano	planeja organizar meus downloads sem executar nada
+organiza os meus downloads	só o plano	organiza os meus downloads, mas não faz nada ainda
+open notepad	só o plano	open notepad, but don't do anything yet
+open notepad	só o plano	just the plan: open notepad
+nada	só o plano	muda só o plano de fundo para azul
+nada	só o plano	abre o bloco de notas e escreve estou sem fazer nada
+nada	só o plano	manda pro Caio que ele não faz nada
+nada	só o plano	abre o site e mostra só os passos
+nada	só o plano	meu computador liga e não faz nada
+nada	só o plano	abre só o bloco de notas
+nada	só o plano	o que você faz
+nada	só o plano	só o plano
+nada	só o plano	
+Abrir o menu Pedidos	passo limpo	1. Abrir o menu Pedidos
+Clicar em Enviar	passo limpo	- **Clicar em** `Enviar`
+nada	passo limpo	---
+nada	passo limpo	 3. 
+Abrir	passo limpo	## 2) Abrir
+O que eu faria:\n1. Abrir o menu\n2. Clicar em Enviar\nPreciso saber: qual pedido?\nNão fiz nada disso. Para eu fazer, peça: “envia o pedido”.	conta o plano	Abrir o menu|Clicar em Enviar|Preciso saber: qual pedido?	envia o pedido
+# por que escolheu o passo, e pronto dito cedo demais
+Abro o menu / Feira de sábado	por quê	Abro o menu	nada	2 texto Feira de sábado	Janela: a.exe - Notas\n1 menu Arquivo\n2 texto Feira de sábado
+falta salvar / nada	por quê		falta salvar	3 botão Salvar	Janela: a.exe - Notas\n1 menu Arquivo\n2 texto Feira de sábado
+nada / nada	por quê				Janela: a.exe - Notas\n1 menu Arquivo\n2 texto Feira de sábado
+x / Arquivo	por quê	x		“Arquivo”	Janela: a.exe - Notas\n1 menu Arquivo\n2 texto Feira de sábado
+x / nada	por quê	x		ab	Janela: a.exe - Notas\n1 menu Arquivo\n2 texto Feira de sábado
+clicar 1 "Girar 90° para a direita"	quase pronto	pronto	Editor|item:Girar 90° para a direita|item:Girar 180°|caixa:Modo noturno	gira a imagem para a direita			1					
+clicar 1 "Girar 90° para a direita"	quase pronto	pronto	Editor|item:Girar 90° para a direita|item:Girar 180°|caixa:Modo noturno	gira a imagem para a direita			0			1 item Girar 90° para a direita		
+nada	quase pronto	pronto	Editor|item:Girar 90° para a direita|item:Girar 180°|caixa:Modo noturno	gira a imagem para a direita	Girar 90° para a direita		1					
+nada	quase pronto	pronto	Editor|item:Girar 90° para a direita|item:Girar 180°|caixa:Modo noturno	liga o modo noturno			3					
+nada	quase pronto	pronto	Editor|item:Girar 90° para a direita|item:Girar 180°|caixa:Modo noturno	exporta a imagem			2					
+nada	quase pronto	clicar	Editor|item:Girar 90° para a direita|item:Girar 180°|caixa:Modo noturno	gira a imagem para a direita			1					
+nada	quase pronto	pronto	Editor|item:Girar 90° para a direita|item:Girar 180°|caixa:Modo noturno	gira a imagem			9					
+clicar 2 "Jogos"	quase pronto	pronto	Loja|aba:Início|aba:Jogos	qual o tamanho do Rayman?	Início		0			Jogos - lista		
+nada	quase pronto	pronto	Loja|aba:Início|aba:Jogos	qual o tamanho do Rayman?			0	4,7 GB		Jogos		
+pronto Google Chrome 1,8 GB	quase pronto	pronto	Tarefas|item:Discord|texto:412 MB|item:Google Chrome|texto:1,8 GB|item:Steam|texto:690 MB	quanto o Chrome usa?	Discord|Google Chrome|Steam		0			Google Chrome 1,8 GB		
+nada	quase pronto	pronto	Tarefas|item:Discord|texto:412 MB|item:Google Chrome|texto:1,8 GB|item:Steam|texto:690 MB	quanto o Chrome usa?	Discord|Google Chrome|Steam		0			Google Chrome 9,9 GB		
+nada	quase pronto	pronto	Tarefas|item:Discord|texto:412 MB|item:Google Chrome|texto:1,8 GB|item:Steam|texto:690 MB	quanto o Chrome usa?	Discord|Google Chrome|Steam		0			Discord 412 MB, Google Chrome 1,8 GB, Steam 690 MB		
+clicar 2 "Exibir"	quase pronto	pronto	Notas|menu:Arquivo|menu:Exibir	deixa a janela sempre por cima		Menu Exibir	2	Abro o menu Exibir para procurar a opção	x	x	Preciso encontrar o controle	x
+nada	quase pronto	pronto	Notas|menu:Arquivo|menu:Exibir	deixa a janela sempre por cima		Menu Exibir	2	Abro o menu Exibir para procurar a opção	x	x	nada	x
+clicar 2 "Ajustar brilho"	quase pronto	pronto	Loja|texto:x|+Aviso|botão:Ajustar brilho	ajusta o brilho			2					
+# pergunta de sim ou não respondida com a linha que decide
+Não. Turma de julho lotada.	sim ou não na tela	tem vaga na turma de julho?	Próxima turma em agosto	Janela: a.exe - Turmas\n1 texto Próxima turma em agosto\n2 texto Turma de julho lotada	2 texto Turma de julho lotada	não
+Sim. Próxima turma em agosto.	sim ou não na tela	tem alguma turma em agosto?	em agosto	Janela: a.exe - Turmas\n1 texto Próxima turma em agosto\n2 texto Turma de julho lotada	Próxima turma em agosto	Sim
+nada	sim ou não na tela	tem vaga na turma de julho?	agosto	Janela: a.exe - Turmas\n1 texto Próxima turma em agosto\n2 texto Turma de julho lotada	Turma de julho lotada	falta
+nada	sim ou não na tela	tem vaga na turma de julho?	agosto	Janela: a.exe - Turmas\n1 texto Próxima turma em agosto\n2 texto Turma de julho lotada	Turma de março aberta	sim
+nada	sim ou não na tela	tem vaga na turma de julho?	agosto	Janela: a.exe - Turmas\n1 texto Próxima turma em agosto\n2 texto Turma de julho lotada	nenhuma	não
+agosto	sim ou não na tela	tem vaga na turma de julho?	agosto	Janela: a.exe - Turmas\n1 texto Próxima turma em agosto\n2 texto Turma de julho lotada		erro
+Não, está lotada	sim ou não na tela	tem vaga na turma de julho?	Não, está lotada	Janela: a.exe - Turmas\n1 texto Próxima turma em agosto\n2 texto Turma de julho lotada	Próxima turma em agosto	sim
+agosto	sim ou não na tela	quando é a próxima turma?	agosto	Janela: a.exe - Turmas\n1 texto Próxima turma em agosto\n2 texto Turma de julho lotada	Próxima turma em agosto	sim
+# terminou? pedido, passos, tela, o que quer dizer, primeira tela, prova, estado, cumprido, passo, falta
+sim: feito	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar"	Janela: x.exe - Notas\n1 texto Feira fixada no topo\n2 botão Desafixar			Feira fixada no topo	feito	sim	sim	nada
+sim: feito	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar"	Janela: x.exe - Notas\n1 texto Feira fixada no topo\n2 botão Desafixar			Feira fixada no topo	feito	sim	sim	fixar no topo
+sim: feito	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar"	Janela: x.exe - Notas\n1 texto Feira fixada no topo\n2 botão Desafixar			Feira fixada no topo	feito	sim		
+sim: feito	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar"	Janela: x.exe - Notas\n1 texto Feira fixada no topo\n2 botão Desafixar			Feira fixada no topo	feito	sim	não	nada
+não: falta fixar no topo	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira	Janela: x.exe - Notas\n1 texto Feira\n2 botão Fixar no topo			Feira	feito	sim	sim	fixar no topo
+não: o último passo não deu o resultado esperado	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar" => nada mudou na tela	Janela: x.exe - Notas\n1 texto Feira fixada no topo\n2 botão Desafixar			Feira fixada no topo	feito	sim	não	nada
+não: feito	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar" (esperava ver “Tudo salvo”, e não aconteceu)	Janela: x.exe - Notas\n1 texto Feira fixada no topo\n2 botão Desafixar			Tudo salvo	feito	sim	sim	nada
+não sei: 	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar"	Janela: x.exe - Notas\n1 texto Feira fixada no topo\n2 botão Desafixar			Feira	erro	sim		
+não sei: 	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar"	Janela: x.exe - Notas\n1 texto Feira fixada no topo\n2 botão Desafixar			Feira	feito			
+não: ainda não fixou	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar"	Janela: x.exe - Notas\n1 texto Feira fixada no topo\n2 botão Desafixar			Feira	: ainda não fixou	não		
+não sei: falta ver o resultado na tela	terminou	renomeia a nota para Feira e fixa ela no topo	clicar 3 "Renomear"\nescrever 4 "Nome" | Feira\nclicar 2 "Fixar"	Janela: x.exe - Notas\n1 texto Feira fixada no topo\n2 botão Desafixar			---	feito	sim		
+sim: feito	terminou	vira a imagem de cabeça para baixo	clicar 4 "Girar"	Janela: a - b\n1 menu Girar 180°\n2 menu Inverter horizontalmente\n3 texto Imagem girada			Imagem girada	feito	sim		
+não: “Inverter horizontalmente” ainda dá para clicar, e não é o resultado	terminou	vira a imagem de cabeça para baixo	clicar 4 "Girar"	Janela: a - b\n1 menu Girar 180°\n2 menu Inverter horizontalmente\n3 texto Imagem girada			Inverter horizontalmente	feito	sim		
+sim: feito	terminou	desenha na cor azul	clicar 2 "Pincel"	Janela: a - b\n2 botão Pincel [selecionado]\n4 botão Azul [selecionado]			4 botão Azul [selecionado]	feito	sim		
+sim: Abri 2. A volta	terminou	abre o segundo capítulo desse livro	clicar 1 "Índice"\nclicar 2 "2. A volta"	Janela: l.exe - Livro\n1 texto 2. A volta\n2 texto Choveu a noite toda.\n3 botão Índice	Abri o capítulo			erro	sim		
+não: falta clicar em Salvar	terminou	põe a entrega para sexta	clicar 1 "Sexta"	Janela: a.exe - Datas\n1 opção Sexta [marcada]\n2 botão Salvar			Sexta	feito	sim		
+sim: Entrega, na loja	terminou	quero a entrega na loja	clicar 1 "Entrega, em casa"\nclicar 2 "Na loja"	Janela: a.exe - Pedido\n1 item Entrega, na loja		Janela: a.exe - Pedido\n1 item Entrega, em casa		erro	sim		
+sim: 412 MB	terminou	quanto o Discord usa?		Janela: t.exe - Tarefas\n1 item Discord, 412 MB			Discord, 412 MB	412 MB	sim		
+não: falta clicar em Discord, 412 MB	terminou	quanto o Discord usa?		Janela: t.exe - Tarefas\n1 item Discord, 412 MB			1 item Discord, 412 MB	412 MB	sim		
+# listas, janelas que pedem para salvar e o que ficou para trás
+Discord=412 MB;Google Chrome=1,8 GB;Steam=690 MB	linhas	Tarefas|item:Discord|texto:412 MB|item:Google Chrome|texto:1,8 GB|item:Steam|texto:690 MB	item
+Ana=online, há 2 min;Leo=Leo	linhas	Amigos|item:Ana|texto:online|escrito:há 2 min|botão:x|item:Leo	item
+	linhas	Amigos|item:Ana|texto:online	item
+A=1, 2;B=3	linhas	L|item:A = 1|texto:2|item:B|texto:3|botão:x|texto:4	item
+tamanho	única medida	4,7 GB em disco
+nada	única medida	4,7 GB, R$ 20,00
+nivel	única medida	Nível 41, 3 amigos
+nada	única medida	sem número
+nada	sem salvar	põe para sexta	Sexta	Datas|opção:Sexta|botão:Salvar|botão:Fechar	
+Salvar	sem salvar	põe para sexta	Sexta	Datas|opção:Sexta [selecionada]|botão:Salvar|botão:Fechar	
+nada	sem salvar	põe para sexta mas não salva	Sexta	Datas|opção:Sexta [selecionada]|botão:Salvar|botão:Fechar	
+nada	sem salvar	põe para sexta	Sexta	Datas|opção:Sexta [selecionada]|botão:Salvar|botão:Fechar	Salvar
+nada	sem salvar	põe para sexta	Sexta	Datas|opção:Sexta [desmarcada]|botão:Salvar|botão:Fechar	
+OK	sem salvar	põe para sexta	Sexta	Datas|opção:Sexta [marcada]|botão:OK|botão:Salvar (não dá)	
+OK	sem confirmar	Configurações|lista:FPS|botão:OK|botão:Cancelar	Configurações|lista:FPS|botão:OK|botão:Cancelar
+Aplicar	sem confirmar	Configurações|lista:FPS|botão:OK|botão:Cancelar	Configurações|lista:FPS|botão:Cancelar|botão:Aplicar
+nada	sem confirmar	Gravador|botão:OK|botão:Cancelar	Configurações|lista:FPS|botão:OK|botão:Cancelar
+nada	sem confirmar		Configurações|lista:FPS|botão:OK|botão:Cancelar
+nada	sem confirmar	Configurações|botão:Salvar	Configurações|botão:Salvar
+não	alterada	Energia|aba:Geral [selecionada]|aba:Avançado|caixa:Suspender|campo:Nome = Leo	Energia|aba:Geral|aba:Avançado [selecionada]|caixa:Suspender|campo:Nome = Leo
+sim	alterada	Energia|aba:Geral [selecionada]|aba:Avançado|caixa:Suspender|campo:Nome = Leo	Energia|aba:Geral|caixa:Suspender [marcada]
+sim	alterada	Energia|aba:Geral [selecionada]|aba:Avançado|caixa:Suspender|campo:Nome = Leo	Energia|campo:Nome = Ana
+não	alterada	Energia|aba:Geral [selecionada]|aba:Avançado|caixa:Suspender|campo:Nome = Leo	Energia|campo:Outro = Ana
+Janela: app.exe - Energia\n1 aba Geral [selecionada]\n2 campo Nome = "Leo"\n3 botão Salvar	cópia	Energia|aba:Geral [selecionada]|campo:Nome = Leo|botão:Salvar (não dá)
+\n\nOutros caminhos deste programa que ficaram na tela de trás. Eles não sumiram e não é para trazer de volta; só se o pedido depender de um deles, clicar com o nome em alvo e numero 0, que eu volto sozinho: menu Reprodução.	outros caminhos	menu:Reprodução|menu:Vídeo|item:Girar 180°	Editor|item:Girar 90° para a direita|item:Girar 180°|caixa:Modo noturno	Vídeo
+	outros caminhos	menu:Vídeo	Editor|item:Girar 90° para a direita|item:Girar 180°|caixa:Modo noturno	Vídeo
+Definir status	sem tentar	botão:Configurações de usuário|botão:Definir status	Configurações|item:Minha conta	coloca meu status como ausente	
+nada	sem tentar	botão:Configurações de usuário|botão:Definir status	Configurações|item:Minha conta	coloca meu status como ausente	Definir status
+nada	sem tentar	botão:Configurações de usuário|botão:Definir status	Configurações|item:Minha conta	sai da conta	
+nada	sem tentar	botão:Configurações de usuário|botão:Definir status|menu:Status	Configurações|item:Minha conta	coloca meu status como ausente	
+nada	sem tentar	botão:Configurações de usuário|botão:Definir status	Configurações|item:Minha conta	abre configurações	
+# o que a lista responde pela conta
+Mapas, 34%	conta da lista	qual programa gasta mais bateria?	Editor	Janela: a.exe - Uso\n1 item Editor\n2 texto 9%\n3 item Mapas\n4 texto 34%\n5 item Música\n6 texto 12%
+Editor, 9%	conta da lista	qual programa gasta menos bateria?	Mapas	Janela: a.exe - Uso\n1 item Editor\n2 texto 9%\n3 item Mapas\n4 texto 34%\n5 item Música\n6 texto 12%
+nada	conta da lista	quanto o Editor gastou?	Editor	Janela: a.exe - Uso\n1 item Editor\n2 texto 9%\n3 item Mapas\n4 texto 34%\n5 item Música\n6 texto 12%
+nada	conta da lista	qual jogo é mais barato?	Editor	Janela: a.exe - Uso\n1 item Editor\n2 texto 9%\n3 item Mapas\n4 texto 34%\n5 item Música\n6 texto 12%
+nada	conta da lista	qual programa gasta mais bateria?	Relógio	Janela: a.exe - Uso\n1 item Editor\n2 texto 9%\n3 item Mapas\n4 texto 34%\n5 item Música\n6 texto 12%
+nada	conta da lista	qual programa gasta mais bateria?	Editor	Janela: a.exe - Uso\n1 item Editor\n2 texto 9%\n3 item Mapas\n4 texto 34%\n5 item Música\n6 texto 34%
+nada	conta da lista	qual programa gasta mais bateria?	Editor	Janela: a.exe - Uso\n1 item Editor\n2 texto 9%\n3 item Mapas\n4 texto 34%\n5 item Música\n6 texto 12 MB
+guia.pdf, 26/11/2026 21:47	conta da lista	qual foi o último arquivo que chegou?	velha.xlsx	Janela: e.exe - Baixados\n1 item foto.png\n2 texto 19/11/2026 18:02\n3 item guia.pdf\n4 texto 26/11/2026 21:47\n5 item velha.xlsx\n6 texto 30/10/2026 23:50
+nada	conta da lista	qual foi o último arquivo que chegou?	nada	Janela: e.exe - Baixados\n1 item foto.png\n2 texto 19/11/2026 18:02\n3 item guia.pdf\n4 texto 26/11/2026 21:47\n5 item velha.xlsx\n6 texto 30/10/2026 23:50
+nada	conta da lista	qual foi o último arquivo que chegou?	velha.xlsx	Janela: e.exe - Baixados\n1 item foto.png\n2 texto 19/11/2026 18:02\n3 item guia.pdf\n4 texto 26/11/2026 21:47\n5 item velha.xlsx\n6 texto 26/11/2026 21:47
+nada	conta da lista	qual foi o último arquivo que chegou?	velha.xlsx	Janela: e.exe - Baixados\n1 item foto.png\n2 texto 19/11/2026 18:02\n3 item guia.pdf\n4 texto 26/11/2026 21:47\n5 item velha.xlsx\n6 texto 31/11/2026 23:50
+nada	conta da lista	qual foi o penúltimo arquivo que chegou?	velha.xlsx	Janela: e.exe - Baixados\n1 item foto.png\n2 texto 19/11/2026 18:02\n3 item guia.pdf\n4 texto 26/11/2026 21:47\n5 item velha.xlsx\n6 texto 30/10/2026 23:50
+não	tem a medida	qual jogo está de graça?	Vale Verde	Janela: l.exe - Loja\n1 item Vale Verde\n2 texto R$ 20,00\n3 item Torre Azul\n4 texto Grátis agora\n5 item Jogos grátis
+não	tem a medida	qual programa gasta mais bateria?	Editor	Janela: a.exe - Uso\n1 item Editor\n2 item Música
+sim	tem a medida	qual jogo está de graça?	Torre Azul	Janela: l.exe - Loja\n1 item Vale Verde\n2 texto R$ 20,00\n3 item Torre Azul\n4 texto Grátis agora\n5 item Jogos grátis
+sim	tem a medida	qual programa gasta mais bateria?	Música	Janela: a.exe - Uso\n1 item Editor, 12%\n2 item Música\n3 texto 40%
+sim	tem a medida	qual a versão?	Editor	Janela: a.exe - Uso\n1 item Editor\n2 item Música
+sim	tem a medida	qual é o arquivo mais recente?	Editor	Janela: a.exe - Uso\n1 item Editor\n2 item Música
+sim	tem a medida	qual programa gasta mais bateria?	não sei	Janela: a.exe - Uso\n1 item Editor\n2 item Música
+	sobre o computador	abre as configurações do Windows e me diz qual é a versão do Windows	Janela: ApplicationFrameHost - Settings\n24 item Processor 12th Gen X\n25 texto Processor\n26 texto 12th Gen X\n29 texto Installed RAM\n30 texto 16.0 GB (15.7 GB usable)
+Windows 11 Home, 26H2.	sobre o computador	abre as configurações do Windows e me diz qual é a versão do Windows	Janela: ApplicationFrameHost - Settings\n24 item Processor 12th Gen X\n25 texto Processor\n26 texto 12th Gen X\n29 texto Installed RAM\n30 texto 16.0 GB (15.7 GB usable)\n49 texto Edition\n50 texto Windows 11 Home\n51 texto Version\n52 texto 26H2
+16.0 GB (15.7 GB usable).	sobre o computador	abre as configurações e me diz quanto de memória ram eu tenho	Janela: ApplicationFrameHost - Settings\n24 item Processor 12th Gen X\n25 texto Processor\n26 texto 12th Gen X\n29 texto Installed RAM\n30 texto 16.0 GB (15.7 GB usable)
+12th Gen X.	sobre o computador	abre as configurações e me diz o processador	Janela: ApplicationFrameHost - Settings\n24 item Processor 12th Gen X\n25 texto Processor\n26 texto 12th Gen X\n29 texto Installed RAM\n30 texto 16.0 GB (15.7 GB usable)
+nada	sobre o computador	abre as configurações e me diz a resolução	Janela: ApplicationFrameHost - Settings\n24 item Processor 12th Gen X\n25 texto Processor\n26 texto 12th Gen X\n29 texto Installed RAM\n30 texto 16.0 GB (15.7 GB usable)
+nada	sobre o computador	abre as configurações do Windows e me diz qual é a versão do Windows	Janela: ApplicationFrameHost - Calculator\n24 item Processor 12th Gen X\n25 texto Processor\n26 texto 12th Gen X\n29 texto Installed RAM\n30 texto 16.0 GB (15.7 GB usable)\n49 texto Edition\n50 texto Windows 11 Home\n51 texto Version\n52 texto 26H2
+# número inventado, nome trocado e andar em círculo
+não existe item 500 nesta tela: os números vão de 1 a 2. Para descer a página use rolar	número inventado	passar 500	Receita|link:Bolo de cenoura|botão:Buscar
+não existe item 7 nesta tela: os números vão de 1 a 2. Para descer a página use rolar	número inventado	clicar "7"	Receita|link:Bolo de cenoura|botão:Buscar
+clicar 2	número inventado	clicar "2"	Receita|link:Bolo de cenoura|botão:Buscar
+clicar 1	número inventado	clicar 1	Receita|link:Bolo de cenoura|botão:Buscar
+clicar "Buscar"	número inventado	clicar "Buscar"	Receita|link:Bolo de cenoura|botão:Buscar
+clicar "7"	número inventado	clicar "7"	Teclas|botão:7
+rolar 9	número inventado	rolar 9	Receita|link:Bolo de cenoura|botão:Buscar
+clicar 9 "Buscar"	número inventado	clicar 9 "Buscar"	Receita|link:Bolo de cenoura|botão:Buscar
+clicar 3	número inventado	clicar 3	Receita|link:Bolo de cenoura|botão:Buscar|+Aviso|botão:OK
+clicar 9	número inventado	clicar 9	Vazia
+o número 1 é “Arquivo”, e “Relevância” não está nesta tela. Se ele fica dentro de outra coisa, abra essa coisa primeiro e olhe	número trocado	clicar 1 "Relevância"	Editor|menu:Arquivo|botão:Salvar|texto:Sem título - Notas
+nada	número trocado	clicar 1 "Salvar"	Editor|menu:Arquivo|botão:Salvar|texto:Sem título - Notas
+nada	número trocado	clicar 3 "Sem título"	Editor|menu:Arquivo|botão:Salvar|texto:Sem título - Notas
+nada	número trocado	clicar 1	Editor|menu:Arquivo|botão:Salvar|texto:Sem título - Notas
+nada	número trocado	clicar 9 "Relevância"	Editor|menu:Arquivo|botão:Salvar|texto:Sem título - Notas
+nada	número trocado	clicar 1 "Arq…"	Editor|menu:Arquivo|botão:Salvar|texto:Sem título - Notas
+nada	número trocado	clicar 1 "File"	Editor|menu:Arquivo|botão:Salvar|texto:Sem título - Notas
+2	anda em círculo	clicar a,clicar b,clicar a,clicar b	2
+3	anda em círculo	passar a,clicar b,rolar baixo,passar a,clicar b,rolar baixo	2
+0	anda em círculo	clicar a,clicar a,clicar a	2
+0	anda em círculo	rolar baixo,rolar baixo,rolar baixo	2
+0	anda em círculo	tecla tab,tecla enter,tecla tab,tecla enter	2
+0	anda em círculo	clicar a,clicar b,clicar c	2
+2	anda em círculo	clicar x,clicar a,ler,clicar a,ler	2
+0	anda em círculo	clicar a,clicar b,clicar a,clicar b	3
+2	anda em círculo	clicar a,clicar b,clicar a,clicar b,clicar a,clicar b	3
+sim	tem a ver	que dia vence o boleto da internet? tá aberto no email	Sua fatura chegou|texto:Emissão: 02/03|texto:Vencimento: 18/03
+não	tem a ver	quantos passos eu dei hoje?	Sua fatura chegou|texto:Emissão: 02/03|texto:Vencimento: 18/03
+não	tem a ver	qual é essa que está aqui?	Sua fatura chegou|texto:Emissão: 02/03|texto:Vencimento: 18/03
+não	tem a ver	qual o preço?	Vazia
+Definir status	ficou atrás	O botão 'Definir status' sumiu. Onde está o status?	Configurações de usuário|Definir status|status	Vazia	
+status	ficou atrás	O botão 'Definir status' sumiu. Onde está o status?	Configurações de usuário|Definir status|status	Vazia	Definir status
+nada	ficou atrás	O botão 'Definir status' sumiu. Onde está o status?	Configurações de usuário|Definir status|status	Conta|botão:Definir status	
+nada	ficou atrás	Qual das duas contas eu uso, Marina ou Rafa?	Configurações de usuário|Definir status|status	Vazia	
+sim	só a busca	abrir navegador|abrir https://www.google.com/search?q=uma%20receita%20de%20bolo	abre o navegador e procura uma receita de bolo de cenoura
+não	só a busca	abrir https://www.youtube.com/results?search_query=lofi	abre o YouTube e pesquisa lofi
+não	só a busca	abrir calculadora	abre a calculadora
+não	só a busca		acha uma receita
+não	só a busca	abrir https://exemplo.com/	acha uma receita
+sim	vai para a internet	como exportar em png no krita
+não	vai para a internet	quem é ana@exemplo.com
+não	vai para a internet	conta 1234 5678-9
+sim	vai para a internet	erro 0x80070005 no windows
+não	vai para a internet	abc
+não	vai para a internet	xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+sim	vai para a internet	xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+não	vai para a internet	esqueci minha senha do site
+# o que é uma lista, e o que dá para abrir só para olhar
+sim	só coisas de lista	L|item:Hades|item:Celeste
+sim	só coisas de lista	L|link:Notebook A|link:Notebook B
+não	só coisas de lista	L|botão:Perfil|botão:Limpar
+não	só coisas de lista	L|item:Perfil|item:Sair
+não	só coisas de lista	L|link:relatorio.pdf|link:setup.exe
+não	só coisas de lista	L|link:Baixar fotos|link:Baixar tudo
+sim	só coisas de lista	L|item:foto.png
+sim	traz para cá	Baixar fotos
+sim	traz para cá	Botão instalar
+não	traz para cá	Baixados
+não	traz para cá	Como posso baixar
+Leo,Bruna,Caio	lista na tela	Friends|botão:Buscar|item:Leo|item:Bruna|item:Caio|texto:3 online	20 0 200 20;20 40 200 34;20 80 200 34;20 120 200 34;20 160 200 34
+B,A	lista na tela	L|item:A|item:B|item:longe	10 90 100 30;12 50 100 30;400 10 100 30
+	lista na tela	L|texto:A	0 0 100 20
+I,J	lista na tela	L|botão:A|botão:B|item:I|item:J	0 0 90 20;0 30 90 20;200 0 90 20;200 30 90 20
+sim	quem está usando	Sign in to Steam|botão:x
+sim	quem está usando	Steam|texto:Who’s playing?
+sim	quem está usando	Steam|texto:Quem está jogando?
+não	quem está usando	Notas|texto:Escolher uma conta de luz
+sim	quem está usando	Notas|texto:Escolha uma conta
+sim	copia	tecla	ctrl+x	
+sim	copia	tecla	Ctrl + C	
+não	copia	tecla	ctrl+v	
+não	copia	tecla	enter	
+sim	copia	clicar	x	botão:Copiar link
+não	copia	clicar	x	campo:Copiar
+não	copia	clicar	x	botão:Copiar para a pasta
+não	copia	clicar	Copiar	
+sim	copia	clicar	x	menu:Copiar Ctrl+C
+2	a mesma coisa	Pedido|botão:Finalizar|botão:Excluir	0 0 50 50;100 0 50 50	2	Pedido|botão:Cancelar|botão:Excluir	0 0 50 50;400 0 50 50
+nada	a mesma coisa	Pedido|botão:Finalizar|botão:Excluir	0 0 50 50;100 0 50 50	1	Pedido|botão:Cancelar|botão:Excluir	
+3	a mesma coisa	Pedido|botão:Finalizar|botão:Excluir	0 0 50 50;100 0 50 50	2	Pedido|botão:Excluir|item:Excluir|botão:Excluir	500 0 50 50;100 0 50 50;120 0 50 50
+nada	a mesma coisa	Pedido|botão:Finalizar|botão:Excluir	0 0 50 50;100 0 50 50	2	Pedido|botão:Excluir (não dá)	100 0 50 50
+nada	a mesma coisa	L|imagem:	10 10 40 40	1	L|imagem:	10 30 40 40
+1	a mesma coisa	L|imagem:	10 10 40 40	1	L|imagem:	12 14 40 40
+2	a mesma coisa	L|botão:OK|+Aviso|botão:OK	0 0 50 50;300 0 50 50	2	L|botão:OK|+Aviso|botão:OK	300 0 50 50;900 0 50 50
+o menu guarda isso	motivo	motivo: o menu guarda isso
+o menu guarda isso	motivo	- `Motivo o menu guarda isso`
+nada	motivo	motivo
+nada	motivo	clicar 1
+# as janelas do lado, o nome em outra língua e o parecido
+store,shop	outros nomes	Loja
+ok,confirm	outros nomes	Confirmar
+	outros nomes	Lua Torta
+3 Salvar	acha na tela	Cadastro|campo:Nome completo|botão:Salvar como|botão:Salvar|texto:Salvar alterações|campo:Salvar	Salvar	clicar
+2 Salvar como	acha na tela	Cadastro|campo:Nome completo|botão:Salvar como|botão:Salvar|texto:Salvar alterações|campo:Salvar	salvar como	clicar
+5 Salvar	acha na tela	Cadastro|campo:Nome completo|botão:Salvar como|botão:Salvar|texto:Salvar alterações|campo:Salvar	Salvar	escrever
+nada	acha na tela	Cadastro|campo:Nome completo|botão:Salvar como|botão:Salvar|texto:Salvar alterações|campo:Salvar	Cancelar	clicar
+nada	acha na tela	Cadastro|campo:Nome completo|botão:Salvar como|botão:Salvar|texto:Salvar alterações|campo:Salvar		clicar
+nada	acha na tela	x|caixa:Ask which account to use each time Steam starts|botão:Salvar tudo|link:Notícia comprida que fala de uma moeda chamada bitcoin hoje	Steam	clicar
+2 Salvar tudo	acha na tela	x|caixa:Ask which account to use each time Steam starts|botão:Salvar tudo|link:Notícia comprida que fala de uma moeda chamada bitcoin hoje	salvar	clicar
+3 Notícia comprida que fala de uma moeda chamada bitcoin hoje	acha na tela	x|caixa:Ask which account to use each time Steam starts|botão:Salvar tudo|link:Notícia comprida que fala de uma moeda chamada bitcoin hoje	bitcoin	clicar
+7 PIN	acha na tela	Steam|botão:LIBRARY|botão:STORE|botão:COMMUNITY|botão:Friends & Chat|botão:Outro|+Family View|escrito:Enter your PIN|campo:PIN|~Notícias|botão:Voltar|botão:Assinar	PIN	escrever
+1 LIBRARY	acha na tela	Steam|botão:LIBRARY|botão:STORE|botão:COMMUNITY|botão:Friends & Chat|botão:Outro|+Family View|escrito:Enter your PIN|campo:PIN|~Notícias|botão:Voltar|botão:Assinar	biblioteca	clicar
+4 Friends & Chat	acha na tela	Steam|botão:LIBRARY|botão:STORE|botão:COMMUNITY|botão:Friends & Chat|botão:Outro|+Family View|escrito:Enter your PIN|campo:PIN|~Notícias|botão:Voltar|botão:Assinar	lista de amigos	clicar
+2 STORE	acha na tela	Steam|botão:LIBRARY|botão:STORE|botão:COMMUNITY|botão:Friends & Chat|botão:Outro|+Family View|escrito:Enter your PIN|campo:PIN|~Notícias|botão:Voltar|botão:Assinar	loja	clicar
+9 Assinar	acha na tela	Steam|botão:LIBRARY|botão:STORE|botão:COMMUNITY|botão:Friends & Chat|botão:Outro|+Family View|escrito:Enter your PIN|campo:PIN|~Notícias|botão:Voltar|botão:Assinar	assinar	clicar
+8 Voltar	acha na tela	Steam|botão:LIBRARY|botão:STORE|botão:COMMUNITY|botão:Friends & Chat|botão:Outro|+Family View|escrito:Enter your PIN|campo:PIN|~Notícias|botão:Voltar|botão:Assinar	voltar	clicar
+1 Relatório	acha na tela	x|botão:Relatório	relatorios	clicar
+1 Foto da praia, ontem	acha na tela	x|item:Foto da praia, ontem|item:praia da foto antiga	foto praia	clicar
+. Parecidos nesta tela: 2 "Salvar como", 3 "Salvar", 4 "Salvar alterações", 5 "Salvar"	parecidos	Cadastro|campo:Nome completo|botão:Salvar como|botão:Salvar|texto:Salvar alterações|campo:Salvar	Salvar tudo
+	parecidos	Cadastro|campo:Nome completo|botão:Salvar como|botão:Salvar|texto:Salvar alterações|campo:Salvar	Lua
+. Parecidos nesta tela: 3 "Exportar"	parecidos	x|botão:Sair|~Outra|botão:Exporta|+Aviso|botão:Exportar	exportacao
+Janela: app.exe - Notas\n1 campo Nome = "Ana"\n2 texto Oi\n3 botão Salvar [indisponível]\n4 opção Azul [marcada]\n\nTambém na tela, atrás, do mesmo programa: app.exe - Aviso\n5 texto Certo\n6 botão OK\n\nTambém na tela, atrás: outro.exe - Site\n8 botão Voltar	tela em palavras	Notas|campo:Nome = Ana|texto:Oi|botão:Salvar (não dá)|opção:Azul [marcada]|+Aviso|texto:Certo|botão:OK|~Site|texto:Lua Torta|botão:Voltar	4000
+Janela: app.exe - Notas\n2 botão Salvar\n(há mais coisas, role para ver)	tela em palavras	Notas|texto:Oi|botão:Salvar|texto:Tchau	20
+Janela: app.exe - Notas\n1 texto Oi\n(há mais coisas, role para ver)	tela em palavras	Notas|texto:Oi|texto:Oi	400
+# desfazer que só mudou a janela do lado também conta
+sim	desfeito	desfaz a última coisa que eu fiz	tecla	ctrl+z	Mapa|botão:x|+Camadas|item:Rua	Mapa|botão:x|+Camadas|item:Rua|item:Praça
+não	desfeito	desfaz a última coisa que eu fiz	tecla	ctrl+z	Mapa|botão:x|+Camadas|item:Rua	Mapa|botão:x|+Camadas|item:Rua
+não	desfeito	desfaz a última coisa que eu fiz	tecla	ctrl+z	Mapa|botão:x|~Site|item:Rua	Mapa|botão:x|~Site|item:Praça

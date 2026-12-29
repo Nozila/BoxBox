@@ -2,6 +2,7 @@
 //! comes as the lines the AI reads, "3 opção Som [ligado]", and what was done as the lines of the steps.
 use crate::clock::Moment;
 use crate::rx::{escape, group, rx, Rx};
+use crate::sight::mark;
 use crate::talk::{is_in, prefix};
 use boxbox_guarda::guard::{Sight, Spot, Step};
 use boxbox_guarda::patterns::RISKY;
@@ -12,6 +13,32 @@ use std::sync::LazyLock;
 /// Without accents, capitals or spaces around it.
 pub(crate) fn whole(name: &str) -> String {
     plain(name).trim().to_owned()
+}
+
+/// The one measure with a unit in what a page says, when the request does not name it. None when there is none or more than one.
+pub fn only(says: &str) -> Option<String> {
+    let known = |k: &String| matches!(k.as_str(), "tamanho" | "tempo" | "preço" | "nivel" | "%");
+    let mut all = figures(says).into_iter().map(|(k, _)| k).filter(known);
+    let one = all.next()?;
+    all.next().is_none().then_some(one)
+}
+
+/// A list as the screen shows it: each thing with what is written after it, up to the next one. `rows` are places in the
+/// screen.
+pub fn lines(s: &Sight, rows: &[usize]) -> Vec<(String, String)> {
+    let mut at = rows.to_vec();
+    at.sort_unstable();
+    let Some(span) = at.windows(2).map(|w| w[1] - w[0]).max() else { return Vec::new() };
+    let ends = at.iter().skip(1).copied().chain([s.spots.len().min(at[at.len() - 1] + span)]);
+    let row = |(&i, end): (&usize, usize)| {
+        let r = &s.spots[i];
+        let texts = s.spots[i + 1..end].iter().filter(|x| x.kind == "texto" || x.kind == "escrito");
+        let mut more: Vec<&str> = Some(r.value.as_str()).filter(|v| !v.is_empty()).into_iter().collect();
+        more.extend(texts.map(|x| x.name.as_str()));
+        let more = if more.is_empty() { r.name.clone() } else { more.join(", ") };
+        (r.name.clone(), more)
+    };
+    at.iter().zip(ends).map(row).collect()
 }
 
 /// Which way a question compares: 1 for the biggest, -1 for the smallest, 0 when it is not a matter of numbers ("o melhor")
@@ -391,11 +418,7 @@ pub fn undone(request: &str, last: Option<&Step>, before: Option<&Sight>, now: O
         "tecla" => did.replace(' ', "") == "ctrl+z",
         _ => false,
     };
-    let same = |a: &Spot, b: &Spot| a.name == b.name && a.value == b.value && a.mark == b.mark;
-    let still = before.address == now.address
-        && before.spots.len() == now.spots.len()
-        && before.spots.iter().zip(&now.spots).all(|(a, b)| same(a, b));
-    command && !still
+    command && mark(before) != mark(now)
 }
 
 /// The window that asked "are you sure?" was answered with the very button of the request, and it is gone along with its

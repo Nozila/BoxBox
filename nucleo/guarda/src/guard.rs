@@ -94,6 +94,18 @@ pub struct Sight {
     pub frame: Option<Area>,
     /// What has the focus: Enter and Space press it.
     pub focus: Option<Spot>,
+    /// Every text of the window in order, also what is out of view.
+    pub texts: Vec<String>,
+    /// The other windows that can be seen at the same time. They have no sides of their own.
+    pub sides: Vec<Sight>,
+    /// It is beside another one and of the same program.
+    pub kin: bool,
+    /// How many windows are in front of it.
+    pub deep: usize,
+    /// Which window it is, as the system tells them apart.
+    pub window: u64,
+    /// The titles of the open windows that cannot be seen.
+    pub others: Vec<String>,
 }
 
 /// Everything a decision depends on.

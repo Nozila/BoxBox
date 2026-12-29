@@ -1,8 +1,10 @@
 //! The same cases as the C#, read from the same files by src/TestsAgent.cs. What passes here and not there, or the other way
 //! round, is a difference between the two.
 use boxbox_agente::clock::{self, Moment, Remind};
+use boxbox_agente::done::{self, Case, Proof, YesNo};
 use boxbox_agente::form::{self, Form};
-use boxbox_agente::{checks, course, lists, money, proofs, ranks, recall, steps, sums, talk};
+use boxbox_agente::places::{self, Place};
+use boxbox_agente::{checks, course, hope, lists, money, near, preview, proofs, ranks, recall, runner, sight, steps, sums, talk};
 use boxbox_guarda::guard::{judge, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -27,21 +29,67 @@ fn unescaped(s: &str) -> String {
     out
 }
 
-/// "Título|botão:Sair|item:Som (não dá)": a window, with the things on it. "" is no window.
+/// "campo:Nome = Ana [senha] (não dá)": the kind, the name, the value, the mark and whether it is off.
+fn spot(p: &str) -> Spot {
+    let (kind, rest) = p.split_once(':').expect("kind:name");
+    let (rest, off) = rest.strip_suffix(" (não dá)").map_or((rest, false), |n| (n, true));
+    let marked = rest.strip_suffix(']').and_then(|r| r.rsplit_once(" ["));
+    let (rest, mark) = marked.map_or((rest, None), |(r, m)| (r, Some(m.to_owned())));
+    let (name, value) = rest.split_once(" = ").unwrap_or((rest, ""));
+    Spot { kind: kind.to_owned(), name: name.to_owned(), value: value.to_owned(), mark, off, ..Spot::default() }
+}
+
+/// "Título|botão:Sair|item:Som (não dá)": a window, with the things on it. "" is no window. What comes after "+Título" is in
+/// another window of the same program, and after "~Título" in one of another program.
 fn window(s: &str) -> Option<Sight> {
     let mut parts = s.split('|');
     let title = parts.next().filter(|t| !t.is_empty())?;
-    let spot = |p: &str| {
-        let (kind, name) = p.split_once(':').expect("kind:name");
-        let (name, off) = name.strip_suffix(" (não dá)").map_or((name, false), |n| (n, true));
-        Spot { kind: kind.to_owned(), name: name.to_owned(), off, ..Spot::default() }
-    };
-    Some(Sight { app: "app.exe".to_owned(), title: title.to_owned(), spots: parts.map(spot).collect(), ..Sight::default() })
+    let one = |app: &str, title: &str| Sight { app: app.to_owned(), title: title.to_owned(), ..Sight::default() };
+    let mut main = one("app.exe", title);
+    for p in parts {
+        let side = match p.chars().next() {
+            Some('+') => one("app.exe", &p[1..]),
+            Some('~') => one("outro.exe", &p[1..]),
+            _ => {
+                main.sides.last_mut().map_or(&mut main.spots, |w| &mut w.spots).push(spot(p));
+                continue;
+            }
+        };
+        let window = main.sides.len() as u64 + 1;
+        main.sides.push(Sight { kin: p.starts_with('+'), deep: 1, window, ..side });
+    }
+    Some(main)
+}
+
+/// "x y w h;x y w h": where each thing is, the ones of the windows beside included.
+fn placed(mut w: Sight, places: &str) -> Sight {
+    let Sight { spots, sides, .. } = &mut w;
+    let all = spots.iter_mut().chain(sides.iter_mut().flat_map(|s| &mut s.spots));
+    for (x, p) in all.zip(places.split(';').filter(|p| !p.is_empty())) {
+        let n: Vec<i32> = p.split(' ').map(|n| n.parse().expect("a number")).collect();
+        x.place = Area { x: n[0], y: n[1], w: n[2], h: n[3] };
+    }
+    w
 }
 
 /// The first screen of all, "" when there was none.
 fn start(s: &str) -> Option<&str> {
     Some(s).filter(|s| !s.is_empty())
+}
+
+/// "menu:Exibir|item:Som": what was seen on the screens before.
+fn seen_before(s: &str) -> Vec<Place> {
+    let pair = |p: &str| p.split_once(':').map(|(a, b)| (a.to_owned(), b.to_owned())).expect("kind:name");
+    s.split('|').map(pair).collect()
+}
+
+/// "sim", "não" or "" for what was not said.
+fn maybe(s: &str) -> Option<bool> {
+    (!s.is_empty()).then(|| s == "sim")
+}
+
+fn tells(b: Option<bool>) -> String {
+    b.map_or("não sei", |b| if b { "sim" } else { "não" }).to_owned()
 }
 
 fn yes(b: bool) -> Option<String> {
@@ -135,6 +183,12 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         move |n: &str| l.iter().any(|x| x == n)
     };
     let step = |i: usize| Step { verb: s(i).to_owned(), target: s(i + 1).to_owned(), ..Step::default() };
+    let steps_of = |list: &str| -> Vec<Step> {
+        let one = |x: &str| x.split_once(' ').map(|(v, t)| Step { verb: v.to_owned(), target: t.to_owned(), ..Step::default() });
+        list.split('|').filter_map(one).collect()
+    };
+    let screen = |i: usize| window(s(i)).expect("a window");
+    let day = moment("2026-12-29 12:00");
     match what {
         "lado" => Some(checks::way(s(0)).to_string()),
         "medida" => checks::measure(s(0)).map(str::to_owned),
@@ -215,9 +269,136 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "formulário" => {
             let f = |i: usize| s(i).to_owned();
             let number = s(2).parse().unwrap_or(0);
-            let form = Form { verb: f(0), target: f(1), number, text: f(3), idea: f(4), now: f(5) };
+            let form = Form { verb: f(0), target: f(1), number, text: f(3), idea: f(4), now: f(5), ..Form::default() };
             form.line(&window(s(6)).unwrap_or_default())
         }
+        "espera ver" => hope::line(s(0)),
+        "campo espera" => hope::form(s(0)),
+        "apareceu" => {
+            let now = window(s(2)).map(|w| Sight {
+                read: s(3) == "lida",
+                shut: (s(3) == "fechada").then(|| "particular".to_owned()),
+                ..w
+            });
+            Some(tells(hope::met(s(0), window(s(1)).as_ref(), now.as_ref())))
+        }
+        "não veio" => Some(hope::missed(s(0))),
+        "sem o esperado" => Some(hope::bare(s(0))),
+        "último passo" => hope::last(&s(0).split('\n').collect::<Vec<_>>()).map(|i| i.to_string()),
+        "deu em nada" => yes(hope::idle(s(0))),
+        "ficou faltando" => hope::open(s(0), s(1), maybe(s(2)), s(3), s(4)),
+        "só abriu" => yes(hope::only_opened(&steps_of(s(0)), s(1))),
+        "não achou" => near::missing(s(0)),
+        "botão do ponto" => Some(near::how(s(0))),
+        "onde está" => near::read(s(0)).map(|(x, y)| format!("{x} {y}")),
+        "ponto inteiro" => {
+            let n = |i: usize| s(i).parse::<i32>().expect("a number");
+            let (x, y) = near::whole(near::TILES[n(0) as usize], (n(1), n(2)));
+            Some(format!("{x} {y}"))
+        }
+        "pedaço" => {
+            let n = |i: usize| s(i).parse::<i32>().expect("a number");
+            let p = near::part(near::TILES[n(0) as usize], n(1), n(2));
+            Some(format!("{} {} {} {}", p.x, p.y, p.w, p.h))
+        }
+        "só o plano" => preview::only(s(0)),
+        "passo limpo" => preview::clean(s(0)),
+        "conta o plano" => Some(preview::tell(&s(0).split('|').map(str::to_owned).collect::<Vec<_>>(), s(1))),
+        "por quê" => {
+            let form = Form { idea: s(0).to_owned(), missing: s(1).to_owned(), now: s(2).to_owned(), ..Form::default() };
+            let t = form.thought(s(3));
+            let or = |x: Option<String>| x.unwrap_or_else(|| "nada".to_owned());
+            Some(format!("{} / {}", or(t.why), or(t.line)))
+        }
+        "quase pronto" => {
+            let f = |i: usize| s(i).to_owned();
+            let form = Form {
+                verb: f(0),
+                target: f(4),
+                number: s(5).parse().unwrap_or(0),
+                text: f(6),
+                idea: f(7),
+                now: f(8),
+                missing: f(9),
+                place: f(10),
+            };
+            form.almost(&screen(1), s(2), &past(s(3)))
+        }
+        "sim ou não na tela" => {
+            let r = YesNo { line: s(3).to_owned(), answer: s(4).to_owned() };
+            done::settle(s(0), s(1), s(2), &|| Some(r.clone()).filter(|r| r.answer != "erro"))
+        }
+        "terminou" => {
+            let case = Case { request: s(0), past: s(1), screen: s(2), claim: start(s(3)), start: start(s(4)) };
+            let p = Proof {
+                proof: s(5).to_owned(),
+                state: s(6).to_owned(),
+                done: maybe(s(7)),
+                worked: maybe(s(8)),
+                missing: s(9).to_owned(),
+            };
+            let j = case.done(&|| Some(p.clone()).filter(|p| p.state != "erro"));
+            Some(format!("{}: {}", tells(j.done), j.says))
+        }
+        "linhas" => {
+            let w = screen(0);
+            let rows: Vec<usize> = (0..w.spots.len()).filter(|i| w.spots[*i].kind == s(1)).collect();
+            let l: Vec<String> = checks::lines(&w, &rows).into_iter().map(|(a, b)| format!("{a}={b}")).collect();
+            Some(l.join(";"))
+        }
+        "única medida" => checks::only(s(0)),
+        "sem salvar" => places::unsaved(s(0), s(1), &screen(2), &past(s(3))),
+        "sem confirmar" => places::unkept(window(s(0)).as_ref(), window(s(1)).as_ref()).map(|b| b.name.clone()),
+        "alterada" => yes(places::altered(&screen(0), &screen(1))),
+        "cópia" => Some(sight::list(&places::kept(&screen(0)), 4000)),
+        "outros caminhos" => Some(places::elsewhere(&seen_before(s(0)), &screen(1), &past(s(2)))),
+        "sem tentar" => places::untried(&seen_before(s(0)), &screen(1), s(2), &past(s(3))),
+        "conta da lista" => runner::top(s(0), s(1), s(2), day, false),
+        "tem a medida" => yes(runner::weighed(s(0), s(1), s(2))),
+        "sobre o computador" => runner::fact(s(0), s(1)),
+        "número inventado" => {
+            let mut l = steps::Line::parse(s(0)).expect("a step");
+            let no = runner::unreal(&mut l, &screen(1));
+            Some(no.unwrap_or_else(|| l.to_string()))
+        }
+        "número trocado" => runner::mixed(&steps::Line::parse(s(0)).expect("a step"), &screen(1)),
+        "anda em círculo" => {
+            let l: Vec<&str> = s(0).split(',').collect();
+            Some(runner::circle(&l, s(1).parse().expect("a number")).to_string())
+        }
+        "tem a ver" => yes(runner::touches(s(0), &screen(1))),
+        "ficou atrás" => {
+            let l: Vec<String> = s(1).split('|').map(str::to_owned).collect();
+            runner::behind(s(0), &l, &screen(2), &past(s(3)))
+        }
+        "só a busca" => yes(runner::half(&steps_of(s(0)), s(1))),
+        "vai para a internet" => yes(runner::clean(s(0))),
+        "só coisas de lista" => yes(runner::tame(&screen(0).spots)),
+        "traz para cá" => yes(runner::fetches(s(0))),
+        "lista na tela" => {
+            let w = placed(screen(0), s(1));
+            Some(runner::rows(&w).iter().map(|i| w.spots[*i].name.as_str()).collect::<Vec<_>>().join(","))
+        }
+        "quem está usando" => yes(runner::accounts(&screen(0))),
+        "copia" => {
+            let at = Some(s(2)).filter(|x| !x.is_empty()).map(spot);
+            yes(runner::copies(&step(0), at.as_ref()))
+        }
+        "a mesma coisa" => {
+            let (then, now) = (placed(screen(0), s(1)), placed(screen(3), s(4)));
+            let at = sight::get(&then, s(2).parse().expect("a number")).expect("a thing");
+            let on = sight::windows(&then).find(|w| w.spots.iter().any(|x| std::ptr::eq(x, at)));
+            runner::same(at, on, &now).and_then(|x| sight::number(&now, x)).map(|n| n.to_string())
+        }
+        "motivo" => runner::motive(s(0)),
+        "outros nomes" => Some(sight::alias(s(0)).join(",")),
+        "acha na tela" => {
+            let w = screen(0);
+            let x = sight::find(&w, s(1), s(2))?;
+            sight::number(&w, x).map(|n| format!("{n} {}", x.name))
+        }
+        "parecidos" => Some(sight::close(&screen(0), s(1))),
+        "tela em palavras" => Some(sight::list(&screen(0), s(1).parse().expect("a number"))),
         "número" => talk::number(&talk::read(s(0)), 0).map(|(v, n)| format!("{} {n}", v.normalize())),
         "dinheiro" => talk::cash(&talk::read(s(0))).map(|(v, from, to)| format!("{} {from} {to}", talk::money(v))),
         "conta" => sum(s(0)),
@@ -274,7 +455,7 @@ fn same(name: &str, all: &str, least: usize) {
 
 #[test]
 fn checks_the_screen_like_the_csharp() {
-    same("conferencias.txt", include_str!("../../casos/conferencias.txt"), 470);
+    same("conferencias.txt", include_str!("../../casos/conferencias.txt"), 700);
 }
 
 #[test]
