@@ -19,7 +19,20 @@ namespace BoxBox
         [StructLayout(LayoutKind.Sequential)] struct Limits { public long A, B; public uint Flags; public UIntPtr C, D; public uint E; public UIntPtr F; public uint G, H; public ulong I, J, K, L, M, N; public UIntPtr O, P, Q, R; }
         [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr security, string name); [DllImport("kernel32")] static extern bool SetInformationJobObject(IntPtr job, int kind, ref Limits l, uint size); [DllImport("kernel32")] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process); [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
         IntPtr job; public Leash() { job = CreateJobObject(IntPtr.Zero, null); Limits l = new Limits(); l.Flags = 0x2000; SetInformationJobObject(job, 9, ref l, (uint)Marshal.SizeOf(typeof(Limits))); }
-        public bool Hold(Process p) { return AssignProcessToJobObject(job, p.Handle); }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Entry { public int Size, Usage, Id; public UIntPtr Heap; public int Module, Threads, Parent, Priority, Flags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string File; }
+        [DllImport("kernel32")] static extern IntPtr CreateToolhelp32Snapshot(uint what, int id); [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool Process32FirstW(IntPtr snap, ref Entry e); [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool Process32NextW(IntPtr snap, ref Entry e); [DllImport("kernel32")] static extern bool IsProcessInJob(IntPtr process, IntPtr job, out bool inside);
+        /// Also takes what it already opened: a program runs for an instant before it gets here, and a child born then would stay out.
+        public bool Hold(Process p) { if (!AssignProcessToJobObject(job, p.Handle)) return false; try { for (int i = 0; i < 6 && Gather(p.Id, p.StartTime); i++) { } } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } return true; }
+        /// Every program that came from this one and is not here yet. true when it found one: that one may have opened another in the meantime.
+        bool Gather(int root, DateTime born)
+        {
+            List<int[]> all = new List<int[]>(); IntPtr snap = CreateToolhelp32Snapshot(2, 0); if (snap == new IntPtr(-1)) return false; try { Entry e = new Entry(); e.Size = Marshal.SizeOf(typeof(Entry)); for (bool on = Process32FirstW(snap, ref e); on; on = Process32NextW(snap, ref e)) all.Add(new int[] { e.Id, e.Parent }); } finally { CloseHandle(snap); }
+            bool more = false; List<int> line = new List<int> { root }; for (int i = 0; i < line.Count; i++) foreach (int[] x in all) if (x[1] == line[i] && !line.Contains(x[0])) try { using (Process c = Process.GetProcessById(x[0])) { bool inside; if (c.StartTime < born) continue; /* an old program whose parent had the same number */ line.Add(x[0]); if (IsProcessInJob(c.Handle, job, out inside) && !inside) more |= AssignProcessToJobObject(job, c.Handle); } } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } return more;
+        }
+        /// It ended well: what it left open on purpose goes on living without us.
+        public void Spare() { Limits l = new Limits(); SetInformationJobObject(job, 9, ref l, (uint)Marshal.SizeOf(typeof(Limits))); }
+        /// For a Windows that does not let it be held: ends the program and what came from it, by its number.
+        internal static void End(Process p) { ProcessStartInfo k = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "taskkill.exe"), "/T /F /PID " + p.Id); k.UseShellExecute = false; k.CreateNoWindow = true; using (Process q = Process.Start(k)) q.WaitForExit(5000); }
         public void Dispose() { if (job != IntPtr.Zero) CloseHandle(job); job = IntPtr.Zero; }
     }
 
@@ -85,13 +98,13 @@ namespace BoxBox
     /// A program of this computer, spoken to line by line. It lives only while it is being used.
     sealed class Pipe : Wire
     {
-        readonly Process p; readonly Leash leash = new Leash(); readonly Dictionary<string, Dictionary<string, object>> got = new Dictionary<string, Dictionary<string, object>>(); readonly Queue<string> said = new Queue<string>(); bool over;
+        readonly Process p; readonly bool held; readonly Leash leash = new Leash(); readonly Dictionary<string, Dictionary<string, object>> got = new Dictionary<string, Dictionary<string, object>>(); readonly Queue<string> said = new Queue<string>(); bool over;
         internal override bool Dead { get { return over; } }
         public Pipe(Plug x)
         {
             string exe = Find(x.Command); if (exe == null) throw new PlugError(x.Command == "npx" || x.Command == "node" ? Lang.T("Não achei o ") + x.Command + Lang.T(" neste computador. Ele vem com o Node.js, em nodejs.org.") : x.Command == "uvx" || x.Command == "uv" ? Lang.T("Não achei o ") + x.Command + Lang.T(" neste computador. Ele vem com o uv, em docs.astral.sh/uv.") : Lang.T("Não achei o programa “") + x.Command + Lang.T("” neste computador.")); bool batch = Regex.IsMatch(exe, @"\.(cmd|bat)$", RegexOptions.IgnoreCase); string line = ""; foreach (string a in x.Args) { if (batch && Regex.IsMatch(a, "[\"%\r\n]")) throw new PlugError(Lang.T("Esse comando tem um sinal que o Windows não passa com segurança: ") + a); line += (line == "" ? "" : " ") + Quote(a); }
             ProcessStartInfo i = new ProcessStartInfo(exe, line) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8, WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) }; foreach (KeyValuePair<string, string> e in x.Env) i.EnvironmentVariables[e.Key] = e.Value;
-            try { p = Process.Start(i); } catch (System.ComponentModel.Win32Exception e) { leash.Dispose(); throw new PlugError(Lang.T("O Windows não deixou abrir: ") + e.Message); } leash.Hold(p); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
+            try { p = Process.Start(i); } catch (System.ComponentModel.Win32Exception e) { leash.Dispose(); throw new PlugError(Lang.T("O Windows não deixou abrir: ") + e.Message); } held = leash.Hold(p); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
             p.ErrorDataReceived += delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (said) { said.Enqueue(e.Data); if (said.Count > 12) said.Dequeue(); } }; p.BeginErrorReadLine(); Thread t = new Thread(Listen); t.IsBackground = true; t.Start();
         }
         internal static string Quote(string a) { if (a != "" && !Regex.IsMatch(a, "[\\s\"&|<>^()]")) return a; return "\"" + Regex.Replace(Regex.Replace(a, "(\\\\*)\"", "$1$1\\\""), @"(\\+)$", "$1$1") + "\""; }
@@ -119,7 +132,7 @@ namespace BoxBox
             if (id != null) lock (got) got[id] = null; try { Write(m); } catch (IOException) { over = true; throw new PlugError(Lang.T("O programa fechou sozinho.") + Last); } catch (InvalidOperationException) { over = true; throw new PlugError(Lang.T("O programa fechou sozinho.") + Last); } if (id == null) return null;
             Stopwatch t = Stopwatch.StartNew(); lock (got) try { while (got[id] == null) { int left = ms - (int)t.ElapsedMilliseconds; if (over) { System.Threading.Monitor.Wait(got, 60); throw new PlugError(Lang.T("O programa fechou sozinho.") + Last); } if (left <= 0) throw new PlugError(Lang.T("O programa não respondeu em ") + ms / 1000 + Lang.T(" segundos.") + Last); System.Threading.Monitor.Wait(got, left); } return got[id]; } finally { got.Remove(id); }
         }
-        public override void Dispose() { over = true; try { p.StandardInput.Close(); if (!p.WaitForExit(400)) { } } catch (IOException) { } catch (InvalidOperationException) { } leash.Dispose(); p.Dispose(); }
+        public override void Dispose() { over = true; try { p.StandardInput.Close(); if (!p.WaitForExit(400) && !held) Leash.End(p); } catch (IOException) { } catch (InvalidOperationException) { } leash.Dispose(); p.Dispose(); }
     }
 
     /// A service on the internet, or on a port of this computer.
