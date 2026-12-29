@@ -83,7 +83,7 @@ namespace BoxBox
         public Rail() { AddHandler(Selector.SelectedEvent, new RoutedEventHandler(delegate { InvalidateArrange(); })); AddHandler(Selector.UnselectedEvent, new RoutedEventHandler(delegate { InvalidateArrange(); })); }
         protected override Size ArrangeOverride(Size size)
         {
-            Size r = base.ArrangeOverride(size); UIElement now = null; double x = 0, from = 0, to = 0; foreach (UIElement e in InternalChildren) { double w = e.DesiredSize.Width; if (now == null && Selector.GetIsSelected(e)) { now = e; from = x + Inset; to = x + w - Inset; } x += w; }
+            Size r = base.ArrangeOverride(size); UIElement now = null; double x = 0, from = 0, to = 0; foreach (UIElement e in InternalChildren) { double w = Orientation == Orientation.Vertical ? e.DesiredSize.Height : e.DesiredSize.Width; if (now == null && Selector.GetIsSelected(e)) { now = e; from = x + Inset; to = x + w - Inset; } x += w; }
             bool glide = now != null && chosen != null && now != chosen && InternalChildren.Contains(chosen); if (now == null) from = to = 0; Edge(FromProperty, from, glide, to < (double)GetValue(UpToProperty)); Edge(UpToProperty, to, glide, to > (double)GetValue(UpToProperty)); chosen = now; return r;
         }
         void Edge(DependencyProperty p, double to, bool glide, bool front)
@@ -92,7 +92,7 @@ namespace BoxBox
         }
         protected override void OnRender(DrawingContext d)
         {
-            base.OnRender(d); double a = (double)GetValue(FromProperty), b = (double)GetValue(UpToProperty), h = ActualHeight; if (b - a < 1 || Ink == null) return; Rect r = Line > 0 ? new Rect(a, h - Line, b - a, Line) : new Rect(a, 0, b - a, h); double round = Line > 0 ? Line / 2 : Math.Min(Round, h / 2); d.DrawRoundedRectangle(Ink, null, r, round, round); if (Rim != null) { r.Inflate(-.5, -.5); d.DrawRoundedRectangle(null, new Pen(Rim, 1), r, round - .5, round - .5); }
+            base.OnRender(d); double a = (double)GetValue(FromProperty), b = (double)GetValue(UpToProperty), h = ActualHeight; if (b - a < 1 || Ink == null) return; if (Orientation == Orientation.Vertical) { Rect v = new Rect(0, a, ActualWidth, b - a); double c = Math.Min(Round, (b - a) / 2); d.DrawRoundedRectangle(Ink, null, v, c, c); if (Rim != null) { v.Inflate(-.5, -.5); d.DrawRoundedRectangle(null, new Pen(Rim, 1), v, c - .5, c - .5); } return; } Rect r = Line > 0 ? new Rect(a, h - Line, b - a, Line) : new Rect(a, 0, b - a, h); double round = Line > 0 ? Line / 2 : Math.Min(Round, h / 2); d.DrawRoundedRectangle(Ink, null, r, round, round); if (Rim != null) { r.Inflate(-.5, -.5); d.DrawRoundedRectangle(null, new Pen(Rim, 1), r, round - .5, round - .5); }
         }
     }
 }

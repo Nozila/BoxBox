@@ -44,8 +44,23 @@ namespace BoxBox
         }
         void Sub_(string tab)
         {
-            List<string[]> l = Under(tab); bool shown = l.Count > 1, was = loading; loading = true; if (subFor != tab) { subFor = tab; Sub.Items.Clear(); if (shown) foreach (string[] p in l) { ListBoxItem i = new ListBoxItem(); i.Tag = p[0]; i.Content = p[1]; Sub.Items.Add(i); } Sub.Visibility = If(shown); Get<Grid>("Veil").Margin = new Thickness(0, shown ? 36 : 0, 0, 0); }
-            string here = page == "settings" ? "#" + part : page; foreach (ListBoxItem i in Sub.Items) i.IsSelected = (string)i.Tag == here; loading = was;
+            List<string[]> l = Under(tab); bool shown = l.Count > 1, was = loading; loading = true; if (subFor != tab) { subFor = tab; Sub.Items.Clear(); if (shown) foreach (string[] p in l) { Sub.Items.Add(Way_(p[0], p[1])); } Sub.Visibility = Get<TextBlock>("SubHead").Visibility = If(shown); Area.Tab over = Array.Find(Area.Tabs, delegate(Area.Tab t) { return t.Id == tab; }); Say("SubHead", over == null ? Lang.T("Ajustes") : over.Name); }
+            string here = page == "settings" ? "#" + part : page; foreach (ListBoxItem i in Sub.Items) i.IsSelected = (string)i.Tag == here; loading = was; Marks_();
+        }
+        static readonly Dictionary<string, string> WayGlyphs = new Dictionary<string, string> { { "talk", "\uE8BD" }, { "tasks", "\uE9D5" }, { "mind", "\uE8F1" }, { "now", "\uEC4A" }, { "alerts", "\uEA8F" }, { "games", "\uE8F1" }, { "loads", "\uE896" }, { "friends", "\uE716" }, { "free", "\uE8EC" }, { "bench", "\uE9D2" }, { "reels", "\uE8B9" }, { "hud", "\uE7F4" }, { "machine", "\uE945" }, { "controls", "\uE9E9" }, { "desk", "\uE765" }, { "advice", "\uEA80" }, { "memory", "\uE9D9" }, { "day", "\uE787" }, { "net", "\uE701" }, { "cams", "\uE714" }, { "#general", "\uE713" }, { "#agent", "\uE99A" }, { "#assist", "\uE720" }, { "#links", "\uE71B" }, { "#areas", "\uECA5" } };
+        /// A page in the list: its drawing, its name, and at the end what is going on there, when something is.
+        ListBoxItem Way_(string id, string name)
+        {
+            ListBoxItem i = new ListBoxItem(); i.Tag = id; AutomationProperties.SetName(i, name); DockPanel d = new DockPanel(); TextBlock g = new TextBlock(); string mark; g.Text = WayGlyphs.TryGetValue(id, out mark) ? mark : ""; g.Style = (Style)Window.Resources["Glyph"]; g.FontSize = 14; g.Width = 25; g.Margin = new Thickness(0, 1, 0, 0); d.Children.Add(g); TextBlock n = new TextBlock(); n.FontSize = 11.5; n.FontWeight = FontWeights.SemiBold; n.VerticalAlignment = VerticalAlignment.Center; n.Visibility = Visibility.Collapsed; Border b = new Border(); b.CornerRadius = new CornerRadius(9); b.Padding = new Thickness(7, 1, 7, 2); b.SetResourceReference(Border.BackgroundProperty, "Track"); b.VerticalAlignment = VerticalAlignment.Center; b.Child = n; b.Visibility = Visibility.Collapsed; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); TextBlock t = new TextBlock(); t.Text = name; t.TextTrimming = TextTrimming.CharacterEllipsis; d.Children.Add(t); i.Content = d; return i;
+        }
+        /// What each page has going on now, in a word: how many alerts are open, how far the download is.
+        string Going_(string id)
+        {
+            if (id == "alerts") { int n = last.Game == null || last.Warns == null ? 0 : last.Warns.Count; foreach (Finding f in Pending(null)) if (!ledger.Quiet.Contains(Quoted(f))) n++; return n == 0 ? null : n.ToString(); } if (id == "loads" && loads != null) { Loads.Load x = loads.Find(delegate(Loads.Load o) { return o.State == "down"; }); return x == null || x.Total <= 0 ? null : Math.Floor(x.Part * 100) + "%"; } if (id == "bench" && last.Test == 2) return last.TestLeft + " s"; return null;
+        }
+        void Marks_()
+        {
+            foreach (ListBoxItem i in Sub.Items) { DockPanel d = i.Content as DockPanel; if (d == null) continue; string say = Going_((string)i.Tag); Border b = (Border)d.Children[1]; TextBlock n = (TextBlock)b.Child; if (n.Text == (say ?? "")) continue; n.Text = say ?? ""; n.Visibility = b.Visibility = If(say != null); AutomationProperties.SetName(i, ((TextBlock)d.Children[2]).Text + (say == null ? "" : ", " + say)); }
         }
         void Part(string p)
         {
