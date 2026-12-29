@@ -1,0 +1,48 @@
+using System;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+namespace BoxBox
+{
+    /// When each part may rest. Only rules, with nothing of the computer inside, so that every one of them has a test.
+    /// The warnings, the temperature limit, the clock of the graphics card and the voice are not here: they never slow down.
+    internal static class Repose
+    {
+        internal const double Budget = 30, Turn = 9, Gone = 120; // Budget: milliseconds of processor per second the light may use; Turn: degrees of the colour circle in one step that still look like a fade; Gone: seconds without a touch
+        /// How many colours per second. cost: milliseconds of processor for each one, measured on this computer while it runs, 0 = not known yet.
+        /// Only the "normal" smoothness (15) gives way: who asked for the economic or for the maximum one gets exactly that.
+        internal static double Light(int fps, bool gentle, double idle, string effect, double speed, int colors, double cost)
+        {
+            double most = idle > 600 ? Math.Min(3, fps) : gentle || idle > Gone ? Math.Min(6, fps) : fps; if (fps != 15 || most <= 8 || cost <= 0 || effect != "wave" && effect != "palette") return most;
+            double around = Renderer.Rate(speed) * .2 * (effect == "wave" ? 360 : Math.Max(360, colors * 120)); return Math.Min(most, Math.Max(8, Math.Max(Budget / cost, around / Turn)));
+        }
+        /// With the screen off, the light that only decorates stands still in the colour it had. The ones that answer to something (sound, keys, use, heat) go on.
+        internal static bool Holds(string effect, bool dark, bool lit) { return dark && lit && (effect == "wave" || effect == "palette" || effect == "aurora" || effect == "breath" || effect == "heart" || effect == "fire" || effect == "storm" || effect == "screen"); }
+        /// The assistant on the taskbar blinks for somebody.
+        internal static bool Blinks(double idle, bool dark) { return !dark && idle < Gone; }
+        /// How old the mode and the fans of the board may be, in milliseconds. busy: a game or the window. Only the Fn keys change these two, and that takes somebody here.
+        internal static int Panel(bool busy, bool strip, double idle, bool dark) { return busy ? 0 : strip && !dark && idle < Gone ? 2000 : 5000; }
+        /// The complete reading, which keeps the graphics chip awake, is only for a page that shows numbers and that can be seen.
+        internal static bool Reads(bool page, bool minimized, bool dark) { return page && !minimized && !dark; }
+    }
+
+    /// Windows says when the screen goes off and when it comes back; nobody has to ask. If it never says, everything goes on as with the screen on.
+    internal sealed class Eyes : NativeWindow, IDisposable
+    {
+        [DllImport("user32", SetLastError = true)] static extern IntPtr RegisterPowerSettingNotification(IntPtr h, ref Guid what, uint flags); [DllImport("user32")] static extern bool UnregisterPowerSettingNotification(IntPtr h);
+        static readonly Guid Screen_ = new Guid("6fe69556-704a-47a0-8f24-c28d936fda47"); // GUID_CONSOLE_DISPLAY_STATE: 0 off, 1 on, 2 dimmed
+        static volatile bool dark; internal static bool Dark { get { return dark; } } readonly Action<bool> changed; IntPtr asked;
+        /// changed comes on the thread that made this one.
+        public Eyes(Action<bool> a) { changed = a; CreateParams p = new CreateParams(); p.Parent = new IntPtr(-3); CreateHandle(p); Guid g = Screen_; asked = RegisterPowerSettingNotification(Handle, ref g, 0); }
+        internal static bool Off(Guid what, int size, int value) { return what == Screen_ && size == 4 && value == 0; }
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == 0x218 && m.WParam.ToInt64() == 0x8013 && m.LParam != IntPtr.Zero)
+            {
+                Guid what = (Guid)Marshal.PtrToStructure(m.LParam, typeof(Guid)); if (what == Screen_) { bool now = Off(what, Marshal.ReadInt32(m.LParam, 16), Marshal.ReadInt32(m.LParam, 20)); if (now != dark) { dark = now; changed(now); } }
+            }
+            base.WndProc(ref m);
+        }
+        public void Dispose() { if (asked != IntPtr.Zero) UnregisterPowerSettingNotification(asked); asked = IntPtr.Zero; dark = false; DestroyHandle(); }
+    }
+}

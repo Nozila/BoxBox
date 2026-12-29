@@ -408,7 +408,7 @@ namespace BoxBox
         /// What is really in force: the last thing sent from here, unless the Fn keys or the vendor's app changed it later.
         void Panel(Stats s)
         {
-            if (watching || gameId != 0 || panelAge == null || panelAge.ElapsedMilliseconds >= (seen ? 2000 : 5000)) { panelAge = Stopwatch.StartNew(); Panel_(); } // only the Fn keys or the app of the maker change these two, so with nobody looking there is no hurry
+            if (panelAge == null || panelAge.ElapsedMilliseconds >= Repose.Panel(watching || gameId != 0, seen, seen ? Sensors.IdleSeconds() : 0, Eyes.Dark)) { panelAge = Stopwatch.StartNew(); Panel_(); } // only the Fn keys or the app of the maker change these two, so with nobody looking there is no hurry
             if (chargeAge == null || chargeAge.ElapsedMilliseconds > 30000) { chargeAge = Stopwatch.StartNew(); charge = firmware.Charge; } int[] rpm = firmware.Fans; if (rpm != null) { s.FanCpu = rpm[0]; s.FanGpu = rpm[1]; } s.Mode = real; s.Fans = fansMax ? 1 : 0; s.Charge = charge; s.Steady = config.Steady; s.CpuTemp = temperature;
         }
         Stopwatch panelAge;
