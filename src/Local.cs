@@ -309,9 +309,11 @@ namespace BoxBox
         /// One long task after another keeps the card of a laptop near the temperature where it turns itself off. It rests a few seconds between answers, and only when it is that hot.
         internal static int Cool() { if (Heat() < Hot) return 0; int n = 0; while (n < 40 && !Flight.Shut && Heat() >= Fresh) { Thread.Sleep(Breath); n++; } return n; }
 
+        /// What the engine remembers of the conversation, in half the space. With it whole, Mage and its pictures passed what a 6 GB card has free, the engine gave the rest to the processor, and each step took more than twice as long. Only for the models where it was measured to help.
+        internal static string Thin(string id) { return id != null && Native.Trained.Contains(id) ? " -ctk q8_0 -ctv q8_0" : ""; }
         internal static string Arguments(Gguf g, int port)
         {
-            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes)) + (Native.Trained.Contains(g.Id) ? " --image-min-tokens 1024" : "")) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1" + (Calm() ? Off : Fit(Playing() || Loose)) + " --jinja --reasoning off --no-ui --offline" + (g.Boosted ? " --spec-type draft-mtp --spec-draft-model " + q(g.At(g.Boost)) + " --spec-draft-n-max 2" : "");
+            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes)) + (Native.Trained.Contains(g.Id) ? " --image-min-tokens 1024" : "")) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1" + (Calm() ? Off : Fit(Playing() || Loose) + Thin(g.Id)) + " --jinja --reasoning off --no-ui --offline" + (g.Boosted ? " --spec-type draft-mtp --spec-draft-model " + q(g.At(g.Boost)) + " --spec-draft-n-max 2" : "");
         }
         public static int Run(string folder, string model)
         {
