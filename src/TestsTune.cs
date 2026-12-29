@@ -48,6 +48,7 @@ namespace BoxBox
         }
         static void Trailed()
         {
+            Falling();
             { int top_ = GpuLimits.MaxCap; GpuLimits.Learn(3105, true); bool first = GpuLimits.MinCap == 1200 && GpuLimits.Steady == 1500 && GpuLimits.At(1800) == 1800 && GpuLimits.At(1650) == 1650; GpuLimits.Learn(2010, true); bool less = GpuLimits.Cap(99999) == 2010 && GpuLimits.Steady < 1000 && GpuLimits.Steady % 15 == 0 && GpuLimits.MinCap < GpuLimits.Steady; GpuLimits.Learn(40, true); less &= GpuLimits.MaxCap == 2010; GpuLimits.Learn(top_, true); Check("limites de clock acompanham a placa de cada um", first && less); }
             Check("limite de calor só aceita o que faz sentido para uma placa", Usage.Fits(82, 87) && Usage.Fits(90, 98) && !Usage.Fits(0, 0) && !Usage.Fits(90, 80) && !Usage.Fits(300, 310)); int a_ = Usage.Limit, b_ = Usage.Danger; Usage.Learn(90, 98, false); bool other = Usage.Limit == 90 && Usage.Danger == 98; Usage.Learn(5, 6, false); other &= Usage.Limit == 90; Usage.Learn(a_, b_, false); Check("e usa o limite que a própria placa informa", other && Usage.Limit == a_);
             // Twelve invented days of four hours: the AI on the graphics chip one tenth of the time, a game half of it, and falls that only come with the AI.
