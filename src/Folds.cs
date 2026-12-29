@@ -91,7 +91,7 @@ namespace BoxBox
             StackPanel w = new StackPanel(); TextBlock t = new TextBlock(); t.Text = title; t.FontSize = 15.5; t.TextWrapping = TextWrapping.Wrap; w.Children.Add(t); TextBlock m = Small(about); m.TextWrapping = TextWrapping.Wrap; m.Margin = new Thickness(0, 1, 0, 0); w.Children.Add(m); d.Children.Add(w); Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Margin = new Thickness(-10, 3, -10, 3); b.Content = d; b.Click += delegate { Open_(x, !x.Open, true); }; x.Head = b; x.Row.Children.Add(b);
             body.Margin = new Thickness(34, 2, 0, 14); body.Visibility = Visibility.Collapsed; x.Row.Children.Add(body); int at = 0; while (at < rack.Children.Count && (int)((FrameworkElement)rack.Children[at]).Tag < place) at++; rack.Children.Insert(at, x.Row); tucked.Add(x); if (opened_ == "*" || opened_ == id) Open_(x, true, false); Named_(x); return x;
         }
-        Tucked Tuck_(StackPanel rack, string id, string glyph, string about, Func<string> now) { StackPanel s = Emptied_(); s.MaxWidth = 860; s.HorizontalAlignment = HorizontalAlignment.Left; /* a control far from its name is hard to read */ return Tuck_(rack, id, glyph, about, now, s); }
+        Tucked Tuck_(StackPanel rack, string id, string glyph, string about, Func<string> now) { return Tuck_(rack, id, glyph, about, now, Emptied_()); }
         void Named_(Tucked x) { AutomationProperties.SetName(x.Head, Folds.All[(int)x.Row.Tag][2] + (x.Say.Text == "" ? "" : ": " + x.Say.Text) + ". " + (x.Open ? Lang.T("Aberto") : Lang.T("Fechado"))); }
         void Open_(Tucked x, bool open, bool move)
         {

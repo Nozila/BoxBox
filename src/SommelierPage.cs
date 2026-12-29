@@ -38,7 +38,7 @@ namespace BoxBox
         /// The whole list of what can be changed is a reference, not an advice: it stays folded, with how many there are in sight.
         void Reach_(Sommelier r)
         {
-            if (reachRack == null) { reachRack = Rack_(Get<StackPanel>("AdviceFine"), Lang.T("O que dá para mudar neste computador"), null); for (int i = 0; i < 3; i++) { int at = i; StackPanel body = new StackPanel(); body.MaxWidth = 860; body.HorizontalAlignment = HorizontalAlignment.Left; reached[reaches[i][0]] = Tuck_(reachRack, "reach-" + reaches[i][0], reaches[i][1], reaches[i][2], delegate { return Count(reachCount[at], Lang.T("ajuste"), Lang.T("ajustes")); }, body); } }
+            if (reachRack == null) { reachRack = Rack_(Get<StackPanel>("AdviceFine"), Lang.T("O que dá para mudar neste computador"), null); for (int i = 0; i < 3; i++) { int at = i; StackPanel body = new StackPanel(); reached[reaches[i][0]] = Tuck_(reachRack, "reach-" + reaches[i][0], reaches[i][1], reaches[i][2], delegate { return Count(reachCount[at], Lang.T("ajuste"), Lang.T("ajustes")); }, body); } }
             for (int i = 0; i < 3; i++) { string kind = reaches[i][0]; Tucked x = reached[kind]; StackPanel s = (StackPanel)x.Body; s.Children.Clear(); List<Reachable> of = r == null ? new List<Reachable>() : r.All.FindAll(delegate(Reachable y) { return y.State == kind; }); reachCount[i] = of.Count; x.Row.Visibility = If(of.Count > 0); foreach (Reachable y in of) { FrameworkElement one = Words_(y.Name, "!" + y.Text); one.Margin = new Thickness(0, 6, 0, 6); s.Children.Add(one); } } Tucks_();
         }
         readonly HashSet<string> tipOpen = new HashSet<string>();
