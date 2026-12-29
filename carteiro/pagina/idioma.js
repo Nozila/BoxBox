@@ -395,6 +395,12 @@ const EN = {
   "Pegar do computador": "Get from the computer",
   "Lendo a pasta…": "Reading the folder…",
   "A pasta está vazia. No computador, coloque nela o que você quer pegar aqui.": "The folder is empty. On the computer, put in it what you want to get here.",
+  "Som": "Sound",
+  "O som está desligado no computador. Ligue em Ajustes, Conexões, Ouvir o som do computador pelo celular.": "Sound is off on the computer. Turn it on in Settings, Connections, Hear the computer's sound on the phone.",
+  "Este navegador não tocou o som.": "This browser didn't play the sound.",
+  "Som do computador ligado.": "Computer sound on.",
+  "O computador não encontrou uma saída de som.": "The computer didn't find a sound output.",
+  "O som foi desligado no computador.": "Sound was turned off on the computer.",
   "Usar o computador daqui": "Use the computer from here",
   "Tela ao vivo, mouse e teclado": "Live screen, mouse and keyboard"
 };

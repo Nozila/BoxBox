@@ -4916,3 +4916,6 @@ Pasta do celular	Phone folder
 . Coloque aqui o que quer pegar no celular.	. Put here what you want to get on the phone.
 Maior arquivo que o celular pode mandar	Largest file the phone can send
 Também para sozinho se faltar espaço no disco.	It also stops by itself if the disk runs short of space.
+Ouvir o som do computador pelo celular	Hear the computer's sound on the phone
+Só durante a tela ao vivo, e só depois que tocarem em Som no celular. Inclui a voz de quem fala com você em chamadas. O microfone nunca vai.	Only during the live screen, and only after Sound is pressed on the phone. It includes the voices of people talking to you in calls. The microphone never goes.
+Esse aparelho verá esta tela, ouvirá o som do computador e poderá usar o mouse e o teclado, até você parar.	That device will see this screen, hear the computer's sound and can use the mouse and keyboard until you stop it.

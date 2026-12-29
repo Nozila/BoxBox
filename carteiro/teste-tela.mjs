@@ -1,7 +1,7 @@
 // The live screen on the phone, without a phone: where a touch falls, what the fingers mean, what the keyboard changed and the order of the pictures.
 import { readFileSync } from 'node:fs'; import vm from 'node:vm';
 let bad = 0; const ok = (what, yes) => { if (!yes) { bad++; console.log('FALHA ' + what); } }, near = (a, b, d = 1e-6) => a.every((x, i) => Math.abs(x - b[i]) < d);
-const box = vm.createContext({ document: { addEventListener() { } }, DataView, Uint8Array, Map, Math, localStorage: {} }); vm.runInContext(readFileSync(new URL('../src/painel/tela.js', import.meta.url), 'utf8'), box); const { toDesk, toView, matrix, settle, slide, zoom, follow, whole, Fingers, typed, join, parse, Order, Clock, Slow, codec } = box.Tela;
+const box = vm.createContext({ document: { addEventListener() { } }, DataView, Uint8Array, Map, Math, localStorage: {} }); vm.runInContext(readFileSync(new URL('../src/painel/tela.js', import.meta.url), 'utf8'), box); const { toDesk, toView, matrix, settle, slide, zoom, follow, whole, Fingers, typed, join, parse, Order, Clock, Slow, codec, heard, Beat } = box.Tela;
 const view = (o = {}) => settle({ fx: 960, fy: 540, k: 0, rot: 0, w: 1920, h: 1080, vw: 400, vh: 800, ...o });
 
 // ---- where
@@ -31,6 +31,9 @@ ok('quadro cortado não é aceito', parse(b.slice(0, 41)) === null && parse(b.sl
   const c = new Clock(); for (const [there, here] of [[80, 20], [12, 12], [40, 90]]) c.heard(1000, 501000 + there, 501000 + there + 5, 1000 + there + 5 + here); ok('acerta o relógio do computador pela resposta mais rápida', Math.abs(c.here(501100) - 1100) < .01 && c.best.trip === 24);
   const w = new Slow(); for (let i = 0; i < 50; i++) w.add({ copy: 4, pack: 7, path: 40, draw: 6, all: 57 }); ok('aponta o que mais pesa', w.worst() === 'path' && Math.round(w.v.all) === 57); w.add({ draw: -5 }); ok('tempo impossível não conta', w.v.draw >= 0); ok('sabe que vídeo é', codec(new Uint8Array([0, 0, 0, 1, 9, 16, 0, 0, 0, 1, 0x67, 0x42, 0xC0, 0x28, 1])) === 'avc1.42C028' && codec(new Uint8Array([0, 0, 1, 0x61, 1, 2, 3])) === null); }
 
+// ---- sound
+{ const b3 = new ArrayBuffer(24 + 4), v3 = new DataView(b3); v3.setUint8(0, 1); v3.setInt32(4, 48000, true); v3.setUint32(8, 960, true); v3.setInt16(16, 1000, true); v3.setInt16(20, -1000, true); new Uint8Array(b3, 24).set([0x84, 0x04, 0x80, 0x07]); const h = heard(b3); ok('abre o som, cada lado no seu', h.hertz === 48000 && h.from === 960 && h.n === 4 && Math.round(h.sides[0][0] * 32768) === 1007 && Math.round(h.sides[1][0] * 32768) === -1000 && h.sides[0][3] > h.sides[0][0]); ok('som torto não toca', heard(new ArrayBuffer(10)) === null);
+  const g = new Beat(), a = g.next(10, .02), c = g.next(10.01, .02); ok('os pedaços se emendam', a > 10 && Math.abs(c - a - .02) < 1e-9); const was = g.lead; ok('faltou som, espera um pouco mais', g.next(11, .02) > 11 && g.lead > was); let thrown = 0; for (let i = 0; i < 40; i++) if (g.next(11.01, .02) === null) thrown++; ok('nunca acumula atraso', thrown > 20 && g.at - 11.01 < .4); }
 const any = n => { const b = new Uint8Array(n); for (let i = 0; i < n; i += 65536) crypto.getRandomValues(b.subarray(i, i + 65536)); return b; };
 // ---- files, with a computer of invention that loses the line in the middle
 { const disk = { 'férias.jpg': any(500000) }; let open = null, calls = 0, asked = 0, gone = false; const answer = (o, status = 200) => new Response(o instanceof Uint8Array ? o : JSON.stringify(o), { status });

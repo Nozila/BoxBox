@@ -45,6 +45,10 @@ Vem desligado. Liga em Ajustes, Conexões, "Trocar arquivos com o celular". O c�
 
 "Entrar sem perguntar" vale também para os arquivos.
 
+## Som
+
+Vem desligado no computador e, mesmo ligado lá, só começa quando alguém toca em Som no celular. É o que o Windows toca (WASAPI, em modo de escuta da saída), nunca o microfone. **Inclui a voz de quem fala com você em uma chamada**, e quem está do outro lado da chamada não fica sabendo. Só existe dentro da tela ao vivo: acaba com ela, três segundos depois que o celular para de pedir, ou na hora em que você desliga em Ajustes. A pergunta no computador diz que o som vai junto. Vai em quatro bits por amostra (IMA ADPCM), cerca de 390 kbit/s, e nada é gravado. O código está em [`src/Echo.cs`](../src/Echo.cs).
+
 ## Como a imagem viaja
 
 A tela é copiada pelo caminho comum do Windows (GDI) e comparada em quadrados de 64 pontos. Só vai o que mudou, de dois jeitos:

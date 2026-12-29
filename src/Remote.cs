@@ -84,7 +84,7 @@ namespace BoxBox
         string state = "off", print, key, who, why; int turn, held; long since, touched, used, pressed, yield = -1; List<string> trusted; readonly Dictionary<string, long> refused = new Dictionary<string, long>(); Timer beat;
         public Live(Func<Door> door, Action<Action<Phones>> edit, Func<bool> locked, Func<long> now, ISill sill, Func<Rectangle[]> monitors, Func<Rectangle, IEye> open, IWrist wrist, IPacker packer) { this.door = door; this.edit = edit; this.locked = locked; this.now = now; this.sill = sill; this.monitors = monitors; this.open = open; this.wrist = wrist; this.packer = packer; }
         /// The real one.
-        internal static Live Make(Config config, Func<bool> locked) { Stopwatch w = Stopwatch.StartNew(); Wrist h = new Wrist(); return new Live(delegate { return Phones.Box.Now.Door; }, delegate(Action<Phones> a) { Phones.Box.Edit(a); }, locked, delegate { return w.ElapsedMilliseconds; }, new Sill(config, h), Eye.All, delegate(Rectangle r) { return new Eye(r); }, h, new Jpeg()) { Moves = delegate(int x, int y, int bits) { return Media_.Mover.Make(x, y, bits); } }; }
+        internal static Live Make(Config config, Func<bool> locked) { Stopwatch w = Stopwatch.StartNew(); Wrist h = new Wrist(); return new Live(delegate { return Phones.Box.Now.Door; }, delegate(Action<Phones> a) { Phones.Box.Edit(a); }, locked, delegate { return w.ElapsedMilliseconds; }, new Sill(config, h), Eye.All, delegate(Rectangle r) { return new Eye(r); }, h, new Jpeg()) { Moves = delegate(int x, int y, int bits) { return Media_.Mover.Make(x, y, bits); }, Plays = delegate { return new Loop(); } }; }
         internal string State { get { lock (gate) return state; } } internal bool Watched { get { lock (gate) return state == "on"; } }
 
         /// Everything the page can ask. code: the answer of the panel; raw: a frame, when that is what was asked.
@@ -96,12 +96,14 @@ namespace BoxBox
             {
                 case "look": raw = Look(body, k); if (raw == null) code = Mine(g, k) ? 429 : 409; return How(g);
                 case "touch": { Dictionary<string, object> r = Touch(body, k, out code); r["at"] = (long)Tenths(); return r; } // the clock of this computer, so that the page can tell how long a touch takes to show
+                case "sound": { if (!d.Sound || Plays == null) { code = 403; return Ai.Map(); } Echo e; lock (gate) e = echo ?? (echo = new Echo(Plays, Tenths)); raw = e.Next(delegate { return Now(k) && !locked(); }); if (raw == null) code = Now(k) ? 429 : 409; return How(g); }
                 case "end": End("phone"); return Ai.Map("state", "off", "why", "phone");
                 case "clip": { if (locked() || !wrist.Here()) { code = 423; return Ai.Map(); } lock (gate) used = now(); string t = Ai.Get(body, "text") as string; if (t == null) { t = sill.Read(); if (t == null) code = 404; return Ai.Map("text", t); } if (t.Length > 20000 || !sill.Write(t)) code = 400; return Ai.Map(); }
                 case "lock": End("shut"); wrist.Lock(); return Ai.Map("state", "off", "why", "shut");
                 default: code = 404; return Ai.Map();
             }
         }
+        internal Func<IPlaying> Plays; Echo echo; void Hush() { Echo e; lock (gate) { e = echo; echo = null; } if (e != null) e.End(); }
         bool Now(string k) { lock (gate) return state == "on" && key == k; }
         bool Mine(Guest g, string k) { lock (gate) { if (state != "on" || g == null || g.Print != print || k == null || k != key) return false; touched = now(); return true; } }
         Dictionary<string, object> How(Guest g) { lock (gate) { bool me = g != null && g.Print == print; return Ai.Map("state", me ? state : "off", "key", me && state == "on" ? key : null, "why", me && state == "off" ? why : null); } }
@@ -116,7 +118,7 @@ namespace BoxBox
                 if (refused.TryGetValue(g.Print, out at) && t - at < Quiet) { code = 429; return Ai.Map("state", "off", "why", "no", "wait", (Quiet - (t - at) + 999) / 1000); }
                 state = "asking"; why = null; print = g.Print; who = name; since = t; mine = ++turn; if (beat == null) beat = new Timer(delegate { Tick(); }, null, 1000, 1000);
             }
-            if (g.Trust) Begin(mine); else if (!sill.Ask(Lang.T("Deixar ver e usar esta tela?"), name, Lang.T("Esse aparelho verá tudo que aparecer aqui e poderá usar o mouse e o teclado, até você parar."), Prompt / 1000, delegate(bool yes) { Answer(mine, yes); })) Answer(mine, false); return How(g);
+            if (g.Trust) Begin(mine); else if (!sill.Ask(Lang.T("Deixar ver e usar esta tela?"), name, door().Sound ? Lang.T("Esse aparelho verá esta tela, ouvirá o som do computador e poderá usar o mouse e o teclado, até você parar.") : Lang.T("Esse aparelho verá tudo que aparecer aqui e poderá usar o mouse e o teclado, até você parar."), Prompt / 1000, delegate(bool yes) { Answer(mine, yes); })) Answer(mine, false); return How(g);
         }
         void Answer(int mine, bool yes) { lock (gate) { if (state != "asking" || turn != mine) return; if (!yes) { refused[print] = now(); Off_("no"); } } if (yes) Begin(mine); else sill.Hide(); }
         /// Nobody watches before the notice is on the screen: without it, there is no session.
@@ -129,13 +131,13 @@ namespace BoxBox
         /// Ends it for whoever is watching, and lets go of what was being held.
         internal void End(string because)
         {
-            lock (gate) { if (state == "off") return; if (because == "stop") refused[print] = now(); Off_(because); } Release(); nudge.Set(); sill.Hide(); ThreadPool.QueueUserWorkItem(delegate { lock (eyes) if (State != "on") Blind(); });
+            lock (gate) { if (state == "off") return; if (because == "stop") refused[print] = now(); Off_(because); } Hush(); Release(); nudge.Set(); sill.Hide(); ThreadPool.QueueUserWorkItem(delegate { lock (eyes) if (State != "on") Blind(); });
         }
         /// Once a second: whoever left, whoever fell asleep, and what changed in the settings.
         internal void Tick()
         {
             string end = null; long t = now(); bool loose; lock (gate) { if (state == "off") return; if (state == "asking") { if (t - since > Prompt) end = "late"; } else if (t - touched > Gone) end = "gone"; else if (t - used > Idle) end = "idle"; loose = held != 0 && t - pressed > Loose; }
-            Door d = door(); if (!d.On || !d.Live) end = "off"; else if (!d.Guests.Exists(delegate(Guest g) { return g.Print == print; })) end = "gone"; else if (locked()) end = "shut"; if (loose) Release(); if (end == "late") { lock (gate) if (print != null) refused[print] = t; } if (end != null) { End(end); return; }
+            Door d = door(); if (!d.On || !d.Live) end = "off"; else if (!d.Guests.Exists(delegate(Guest g) { return g.Print == print; })) end = "gone"; else if (locked()) end = "shut"; if (loose) Release(); if (end == "late") { lock (gate) if (print != null) refused[print] = t; } if (end != null) { End(end); return; } Echo e; lock (gate) e = echo; if (e != null) { if (d.Sound) e.Look(); else Hush(); }
             // Who is being allowed for a while cannot use the mouse it was lent to make that last forever.
             List<string> was; lock (gate) was = state == "on" ? trusted : null; if (was != null && d.Guests.Exists(delegate(Guest g) { return g.Trust && !was.Contains(g.Print); })) edit(delegate(Phones x) { foreach (Guest g in x.Door.Guests) if (g.Trust && !was.Contains(g.Print)) g.Trust = false; });
         }
