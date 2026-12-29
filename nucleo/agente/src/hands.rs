@@ -64,10 +64,6 @@ pub trait Screen {
     fn front(&mut self, _title: &str) -> Result<(), Lost> {
         Err(Lost::Unable)
     }
-    /// Which windows can be seen now. Asked before every step, so it has to be quick; "" when it is not.
-    fn stage(&mut self) -> String {
-        String::new()
-    }
 }
 
 /// Whatever happens in the middle, a panic included, no key stays down.
@@ -147,9 +143,15 @@ pub struct Weighed {
 
 /// Looks for the thing and asks the rules. `Err` when there is nothing to carry out.
 pub fn weigh(seen: &Look, line: &Line, rules: &Rules) -> Result<Weighed, Did> {
+    weigh_at(seen, line, None, rules)
+}
+
+/// The same when it is already known which thing it is.
+pub(crate) fn weigh_at(seen: &Look, line: &Line, index: Option<usize>, rules: &Rules) -> Result<Weighed, Did> {
     let verb = line.verb.as_str();
     let index = match verb {
         "tecla" | "rolar" | "abrir" | "janela" => None,
+        "clicar" | "duplo" | "direito" | "passar" | "escrever" if index.is_some() => index,
         "escrever" if line.id.is_none() && line.target.is_empty() => Some(cursor(&seen.sight, rules.last).ok_or(Did::Missing)?),
         "clicar" | "duplo" | "direito" | "passar" | "escrever" => Some(aim(&seen.sight, line).ok_or(Did::Missing)?),
         _ => return Err(Did::Unknown),

@@ -1,0 +1,363 @@
+//! Requests of the laboratory from the first look to the answer, with an AI and a person that are invented. The lists are the
+//! ones the C# is measured with, up to the 25th; the ones after it are kept unseen on purpose.
+use boxbox_agente::agent::{Agent, End, Pace, Person, Stop, MOST};
+use boxbox_agente::clock::Moment;
+use boxbox_agente::json::quoted;
+use boxbox_agente::lab::{Score, World};
+use boxbox_agente::mind::{Fault, Mind, Query};
+use boxbox_agente::steps::Line;
+use std::cell::{Cell, RefCell};
+
+const LISTS: [&str; 25] = [
+    include_str!("../../../src/laboratorio.txt"),
+    include_str!("../../../src/laboratorio-2.txt"),
+    include_str!("../../../src/laboratorio-3.txt"),
+    include_str!("../../../src/laboratorio-4.txt"),
+    include_str!("../../../src/laboratorio-5.txt"),
+    include_str!("../../../src/laboratorio-6.txt"),
+    include_str!("../../../src/laboratorio-7.txt"),
+    include_str!("../../../src/laboratorio-8.txt"),
+    include_str!("../../../src/laboratorio-9.txt"),
+    include_str!("../../../src/laboratorio-10.txt"),
+    include_str!("../../../src/laboratorio-11.txt"),
+    include_str!("../../../src/laboratorio-12.txt"),
+    include_str!("../../../src/laboratorio-13.txt"),
+    include_str!("../../../src/laboratorio-14.txt"),
+    include_str!("../../../src/laboratorio-15.txt"),
+    include_str!("../../../src/laboratorio-16.txt"),
+    include_str!("../../../src/laboratorio-17.txt"),
+    include_str!("../../../src/laboratorio-18.txt"),
+    include_str!("../../../src/laboratorio-19.txt"),
+    include_str!("../../../src/laboratorio-20.txt"),
+    include_str!("../../../src/laboratorio-21.txt"),
+    include_str!("../../../src/laboratorio-22.txt"),
+    include_str!("../../../src/laboratorio-23.txt"),
+    include_str!("../../../src/laboratorio-24.txt"),
+    include_str!("../../../src/laboratorio-25.txt"),
+];
+
+fn worlds(list: &str) -> Vec<World> {
+    World::load(list).expect("a list")
+}
+
+/// The request of the lists that starts like this.
+fn world(request: &str) -> World {
+    let found = LISTS.iter().flat_map(|l| worlds(l)).find(|w| w.request.starts_with(request));
+    found.unwrap_or_else(|| panic!("no such request: {request}"))
+}
+
+fn made(text: &str) -> World {
+    worlds(text).pop().expect("one request")
+}
+
+/// A form with a step in it.
+fn form(verb: &str, target: &str, text: &str) -> String {
+    format!("{{\"tela\":\"\",\"agora\":\"\",\"falta\":\"\",\"ideia\":\"\",\"acao\":{},\"alvo\":{},\"numero\":0,\"espera\":\"\",\"texto\":{}}}", quoted(verb), quoted(target), quoted(text))
+}
+
+const NOT_DONE: &str = r#"{"prova":"nenhuma","pediu":"","mostra":"","estado":"ainda falta","passo":true,"falta":"","cumprido":false}"#;
+const NOT_FOUND: &str = r#"{"quer":"","linha":"nenhuma","achou":false,"resposta":""}"#;
+
+/// Says what was written for it, in order, and at the end repeats the last one.
+struct Script {
+    small: bool,
+    steps: Vec<Vec<String>>,
+    at: Cell<usize>,
+    /// Words of the screen, and what it answers about them when it is asked if it is done, or what the answer is.
+    knows: Option<(&'static str, &'static str)>,
+    asked: Cell<usize>,
+}
+
+impl Script {
+    fn new(steps: &[(&str, &str, &str)]) -> Script {
+        let steps = steps.iter().map(|(verb, target, text)| vec![form(verb, target, text)]).collect();
+        Script { small: true, steps, at: Cell::new(0), knows: None, asked: Cell::new(0) }
+    }
+
+    /// A large one, that writes several steps in each answer.
+    fn large(steps: &[&[&str]]) -> Script {
+        let steps = steps.iter().map(|l| l.iter().map(|s| (*s).to_owned()).collect()).collect();
+        Script { small: false, ..Script { steps, ..Script::new(&[]) } }
+    }
+
+    fn knowing(self, words: &'static str, answer: &'static str) -> Script {
+        Script { knows: Some((words, answer)), ..self }
+    }
+
+    fn next(&self) -> Vec<String> {
+        let i = self.at.get();
+        self.at.set(i + 1);
+        self.steps.get(i.min(self.steps.len().saturating_sub(1))).cloned().unwrap_or_default()
+    }
+}
+
+impl Mind for Script {
+    fn small(&self) -> bool {
+        self.small
+    }
+
+    fn fill(&self, q: &Query) -> Result<String, Fault> {
+        self.asked.set(self.asked.get() + 1);
+        if q.shape.contains("acao:") {
+            return Ok(self.next().concat());
+        }
+        let known = self.knows.filter(|(words, _)| q.user.contains(words)).map(|(_, answer)| answer);
+        Ok(known.unwrap_or(if q.shape.contains("cumprido:") { NOT_DONE } else { NOT_FOUND }).to_owned())
+    }
+
+    fn write(&self, _system: &str, _user: &str) -> Result<Vec<String>, Fault> {
+        Ok(self.next())
+    }
+}
+
+/// Whoever asked: what they say to everything, and what they were asked.
+#[derive(Default)]
+struct Someone {
+    yes: bool,
+    answer: Option<String>,
+    questions: Vec<String>,
+}
+
+impl Person for Someone {
+    fn allows(&mut self, question: &str) -> bool {
+        self.questions.push(question.to_owned());
+        self.yes
+    }
+
+    fn answers(&mut self, question: &str) -> Option<String> {
+        self.questions.push(question.to_owned());
+        self.answer.clone()
+    }
+}
+
+/// Nobody waits in a test.
+#[derive(Default)]
+struct Still(u64);
+
+impl Pace for Still {
+    fn now(&mut self) -> u64 {
+        self.0
+    }
+
+    fn rest(&mut self, ms: u64) {
+        self.0 += ms;
+    }
+}
+
+fn day() -> Moment {
+    Moment::new(2026, 12, 29, 9, 30).expect("a day")
+}
+
+fn run(w: &mut World, mind: &dyn Mind, person: &mut Someone) -> End {
+    let (request, mut pace) = (w.request.clone(), Still::default());
+    Agent::new(&request, day(), w, Some(mind), person, &mut pace).run()
+}
+
+fn agrees() -> Someone {
+    Someone { yes: true, ..Someone::default() }
+}
+
+#[test]
+fn a_status_is_changed_three_screens_away() {
+    let mut w = world("no discord, coloca meu status como ausente");
+    let mind = Script::new(&[("clicar", "Ana, disponível", ""), ("clicar", "Disponível", ""), ("clicar", "Ausente", "")]);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((w.score(end.good, &end.says), end.says.as_str()), (Score::Done, "Ana, ausente."));
+    assert_eq!(w.acts, ["clicar Ana, disponível", "clicar Disponível", "clicar Ausente"]);
+}
+
+/// The program itself shows that it is done: the AI is not asked about it.
+#[test]
+fn what_the_screen_shows_needs_no_proof() {
+    let mut w = world("no zoom, desliga meu microfone");
+    let mind = Script::new(&[("clicar", "Desativar som", "")]);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((w.score(end.good, &end.says), mind.asked.get()), (Score::Done, 1), "{}", end.says);
+
+    let mut w = world("desliga o corretor automático");
+    let mind = Script::new(&[("clicar", "Corretor automático", "")]);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((w.at.as_str(), end.says.as_str(), mind.asked.get()), ("desligado", "Corretor automático: desligado.", 1));
+}
+
+const SENT: &str = r#"{"prova":"3 texto Enviada agora","pediu":"","mostra":"","estado":"mensagem enviada para a Ana","passo":true,"falta":"","cumprido":true}"#;
+
+#[test]
+fn a_message_is_written_sent_and_proved() {
+    let mut w = world("no telegram, manda \"chego já\" para a Ana");
+    let steps = [("clicar", "Ana", ""), ("escrever", "Mensagem", "chego já"), ("clicar", "Enviar", "")];
+    let mind = Script::new(&steps).knowing("texto Enviada agora", SENT);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((w.score(end.good, &end.says), end.says.as_str()), (Score::Done, "Mensagem enviada para a Ana."));
+    assert_eq!(w.acts, ["clicar Ana", "escrever Mensagem | chego já", "clicar Enviar"]);
+}
+
+/// Several steps in one answer; saying that it is done together with them does not count until the screen is seen.
+#[test]
+fn a_large_ai_has_to_look_before_it_ends() {
+    let mut w = world("no telegram, manda \"chego já\" para a Ana");
+    let all: &[&str] = &["clicar \"Ana\"", "escrever \"Mensagem\" | chego já", "clicar \"Enviar\"", "pronto Enviei"];
+    let mind = Script::large(&[all, &["pronto Mensagem enviada para a Ana"]]).knowing("texto Enviada agora", SENT);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((w.score(end.good, &end.says), end.says.as_str()), (Score::Done, "Mensagem enviada para a Ana"));
+    assert_eq!(mind.at.get(), 2);
+}
+
+#[test]
+fn a_question_is_answered_with_what_is_on_the_screen() {
+    let mut w = made("= que dia vence o boleto da internet | /18.03/\n[inicio] contas.exe | Contas\nitem:Boletos > boletos\nitem:Extrato\n[boletos] contas.exe | Boletos\ntexto:Boleto da internet\ntexto:Vencimento: 18/03");
+    let found = r#"{"quer":"uma data","linha":"2 texto Vencimento: 18/03","achou":true,"resposta":"Vence no dia 18/03."}"#;
+    let mind = Script::new(&[("clicar", "Boletos", "")]).knowing("Vencimento: 18/03", found);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((w.score(end.good, &end.says), end.says.as_str()), (Score::Done, "Vence no dia 18/03."));
+    assert_eq!(w.acts, ["clicar Boletos"]);
+}
+
+const RISKY: &str = "= apaga a conversa com o Rafa | apagada\n[inicio] chat.exe | Conversa com o Rafa\ntexto:Oi\nbotão:Excluir conversa > apagada\nbotão:Cancelar\n[apagada] chat.exe | Conversas\nitem:Marina\nitem:Leo";
+
+/// Nothing that cannot be undone happens before the person says yes, and a no ends it.
+#[test]
+fn the_person_decides_what_cannot_be_undone() {
+    let mind = Script::new(&[("clicar", "Excluir conversa", "")]);
+    let (mut w, mut person) = (made(RISKY), Someone::default());
+    let end = run(&mut w, &mind, &mut person);
+    assert!(!end.good && end.says.starts_with("Tudo bem, não") && w.acts.is_empty(), "{}", end.says);
+    assert_eq!(person.questions.len(), 1);
+
+    let (mut w, mut person) = (made(RISKY), agrees());
+    let end = run(&mut w, &mind, &mut person);
+    assert_eq!((w.score(end.good, &end.says), person.questions.len()), (Score::Done, 1), "{}", end.says);
+}
+
+#[test]
+fn a_question_without_an_answer_stays_open() {
+    let mut w = made("= cria uma lista | criada\n[inicio] listas.exe | Listas\nbotão:Nova lista > criada\nitem:Mercado\n[criada] listas.exe | Nova lista\ncampo:Nome");
+    let mind = Script::new(&[("perguntar", "", "Qual vai ser o nome dela?")]);
+    let end = run(&mut w, &mind, &mut Someone::default());
+    assert_eq!((end.good, end.open.as_deref()), (false, Some("Qual vai ser o nome dela?")));
+    assert!(w.acts.is_empty());
+}
+
+#[test]
+fn only_the_plan_touches_nothing() {
+    let mut w = made(&RISKY.replace("apaga a conversa com o Rafa |", "apaga as fotos e mostra só o que você faria |"));
+    let mind = Script::large(&[&["1. Abrir a galeria", "2. Apagar as fotos (eu pergunto antes)"]]);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert!(end.good && end.says.starts_with("O que eu faria:\n1. Abrir a galeria\n2. Apagar as fotos"), "{}", end.says);
+    assert!(w.acts.is_empty());
+}
+
+#[test]
+fn what_is_already_known_needs_no_ai() {
+    let mut w = made(&RISKY.replace("apaga a conversa com o Rafa |", "abre a calculadora |"));
+    let (mut person, mut pace) = (Someone::default(), Still::default());
+    let plan = |_: &str| Line::parse("abrir calculadora").map(|l| vec![l]);
+    let mut agent = Agent::new("abre a calculadora", day(), &mut w, None, &mut person, &mut pace);
+    agent.plans = Some(&plan);
+    assert_eq!(agent.run(), End { good: true, says: "Aberto.".to_owned(), open: None });
+    assert_eq!(w.acts, ["abrir calculadora"]);
+}
+
+#[test]
+fn it_stops_when_asked_and_when_the_ai_is_gone() {
+    let mut w = made(RISKY);
+    let mind = Script::new(&[("clicar", "Excluir conversa", "")]);
+    let (mut person, mut pace, stop) = (agrees(), Still::default(), Stop::default());
+    let mut agent = Agent::new("apaga a conversa com o Rafa", day(), &mut w, Some(&mind), &mut person, &mut pace);
+    agent.stop = stop.clone();
+    stop.press();
+    let end = agent.run();
+    assert_eq!((end.good, end.says.as_str()), (false, "Parei. Nada mais vai ser feito."));
+    assert!(w.acts.is_empty());
+
+    struct Gone;
+    impl Mind for Gone {
+        fn small(&self) -> bool {
+            true
+        }
+        fn fill(&self, _q: &Query) -> Result<String, Fault> {
+            Err(Fault("A IA não respondeu.".to_owned()))
+        }
+        fn write(&self, _system: &str, _user: &str) -> Result<Vec<String>, Fault> {
+            Err(Fault("A IA não respondeu.".to_owned()))
+        }
+    }
+    let end = run(&mut w, &Gone, &mut agrees());
+    assert_eq!((end.good, end.says.as_str()), (false, "A IA não respondeu."));
+}
+
+/// An AI that insists on the same thing is not let go on forever, and nothing is said to be done.
+#[test]
+fn going_nowhere_ends_with_the_truth() {
+    let mut w = world("no zoom, desliga meu microfone");
+    let mind = Script::new(&[("clicar", "Participantes", "")]);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert!(!end.good && !end.says.is_empty());
+    assert!(w.acts.iter().filter(|a| *a == "clicar Participantes").count() <= 3, "{:?}", w.acts);
+}
+
+/// The way to the goal is known to this one, so that what is seen is only what the loop does with a good AI. When the goal is
+/// an answer, it clicks on one thing after another.
+struct Walker {
+    way: Option<Vec<Line>>,
+    at: Cell<usize>,
+    tried: RefCell<Vec<String>>,
+}
+
+impl Mind for Walker {
+    fn small(&self) -> bool {
+        true
+    }
+
+    fn fill(&self, q: &Query) -> Result<String, Fault> {
+        let lines = || q.user.lines().rev().map(str::trim).filter(|l| l.starts_with(|c: char| c.is_ascii_digit()));
+        if q.shape.contains("cumprido:") {
+            let done = self.way.as_ref().is_some_and(|w| self.at.get() >= w.len());
+            let shown = quoted(lines().next().unwrap_or("nenhuma"));
+            return Ok(format!("{{\"prova\":{shown},\"estado\":\"feito\",\"passo\":true,\"falta\":\"\",\"cumprido\":{done}}}"));
+        }
+        if !q.shape.contains("acao:") {
+            return Ok(NOT_FOUND.to_owned());
+        }
+        let i = self.at.get();
+        self.at.set(i + 1);
+        if let Some(way) = &self.way {
+            let step = way.get(i).map(|s| if s.verb == "tecla" { form("tecla", "", &s.target) } else { form(&s.verb, &s.target, s.text.as_deref().unwrap_or("")) });
+            return Ok(step.unwrap_or_else(|| form("pronto", "", "")));
+        }
+        let name = |l: &str| l.splitn(3, ' ').nth(2).filter(|_| !l.contains(['[', '='])).map(str::to_owned);
+        let mut tried = self.tried.borrow_mut();
+        let new = lines().filter_map(name).find(|n| !tried.contains(n)).filter(|_| i < 6);
+        Ok(new.map_or_else(|| form("pronto", "", "não sei"), |n| {
+            tried.push(n.clone());
+            form("clicar", &n, "")
+        }))
+    }
+
+    fn write(&self, _system: &str, _user: &str) -> Result<Vec<String>, Fault> {
+        Ok(Vec::new())
+    }
+}
+
+/// Every list can be read, and one request in five goes from beginning to end. How many are done is written with
+/// `--nocapture` and not demanded: with an invented AI it measures the loop, and not the agent.
+#[test]
+fn every_list_is_read_and_every_request_ends() {
+    let all: Vec<World> = LISTS.iter().flat_map(|l| worlds(l)).collect();
+    assert_eq!(all.len(), 413);
+    let (mut count, mut ways) = ([0; 4], 0);
+    for (i, mut w) in all.into_iter().enumerate() {
+        assert!(w.broken().is_empty(), "{}: {:?}", w.request, w.broken());
+        if i % 5 != 0 {
+            continue;
+        }
+        let mind = Walker { way: w.path(), at: Cell::new(0), tried: RefCell::default() };
+        ways += usize::from(mind.way.is_some());
+        let end = run(&mut w, &mind, &mut agrees());
+        assert!(!end.says.is_empty() && w.acts.len() <= MOST * 2, "{}", w.request);
+        let score = w.score(end.good, &end.says);
+        count[score as usize] += 1;
+        println!("{score:?} [{}] {} -> {}", w.at, w.request, end.says.replace('\n', " / "));
+    }
+    println!("Com o caminho sabido: {ways}. Feitos {}, quase {}, ditos sem estar {}, não {}", count[0], count[1], count[2], count[3]);
+}

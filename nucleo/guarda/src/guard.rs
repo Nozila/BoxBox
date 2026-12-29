@@ -525,7 +525,7 @@ fn write(q: &Question) -> Answer {
 
 /// Each press of the text by itself, with one name for every key and the ones that are held first. A forbidden one between
 /// two others, or with another name, is still forbidden.
-fn presses(text: &str) -> Vec<String> {
+pub fn presses(text: &str) -> Vec<String> {
     const ORDER: [&str; 4] = ["win", "ctrl", "alt", "shift"];
     let all = plain(text);
     let all = HELD.replace(all.trim(), "");

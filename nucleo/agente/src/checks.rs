@@ -15,6 +15,11 @@ pub(crate) fn whole(name: &str) -> String {
     plain(name).trim().to_owned()
 }
 
+/// The page says how much of this measure there is.
+pub(crate) fn has(says: &str, of: &str) -> bool {
+    get(&figures(says), of).is_some()
+}
+
 /// The one measure with a unit in what a page says, when the request does not name it. None when there is none or more than one.
 pub fn only(says: &str) -> Option<String> {
     let known = |k: &String| matches!(k.as_str(), "tamanho" | "tempo" | "preço" | "nivel" | "%");

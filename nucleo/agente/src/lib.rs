@@ -2,6 +2,7 @@
 //! `nucleo/casos`. No window, no file, no network and no clock: the time comes in the call.
 #![forbid(unsafe_code)]
 
+pub mod agent;
 pub mod checks;
 pub mod clock;
 pub mod course;
@@ -10,9 +11,13 @@ pub mod fake;
 pub mod form;
 pub mod hands;
 pub mod hope;
+pub mod json;
+pub mod lab;
 pub mod lists;
+pub mod mind;
 pub mod money;
 pub mod near;
+pub mod news;
 pub mod places;
 pub mod preview;
 pub mod proofs;
@@ -23,4 +28,6 @@ pub mod sight;
 pub mod steps;
 pub mod sums;
 pub mod talk;
+mod peek;
+mod prompts;
 mod rx;
