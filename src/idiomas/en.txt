@@ -4825,3 +4825,6 @@ Desinstalar pela Steam	Uninstall through Steam
  ao longo de 	 in 
 Na sua biblioteca da 	In your library on 
 , nunca aberto.	, never opened.
+Reler a frase inteira	Hear the whole sentence again
+Pronto. Quando você termina de falar, a frase é ouvida de novo por inteiro, com os nomes dos seus programas.	Ready. When you finish speaking, the whole sentence is heard again, with the names of your programs.
+Conserta palavras curtas e nomes de programas. Funciona sem internet e usa uns 700 MB de memória só enquanto você fala.	Fixes short words and program names. It works offline and uses about 700 MB of memory only while you speak.

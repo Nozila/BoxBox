@@ -87,7 +87,7 @@ namespace BoxBox
         /// The sizes and two places in the middle, to be compared with the ones of the library.
         internal static string Shape { get { return Marshal.SizeOf(typeof(Setup)) + " " + Marshal.SizeOf(typeof(Watch)) + " " + Marshal.OffsetOf(typeof(Setup), "HotBuffer") + " " + Marshal.OffsetOf(typeof(Watch), "Ten"); } }
         const float Pause = .5f; const int Window = 512, Tail = 9600, Longest = 25; // samples the detector looks at each time, silence that pushes the last word out, and seconds of one sentence
-        IntPtr rec, ear, stream; readonly string language; readonly List<IntPtr> texts = new List<IntPtr>(); readonly Queue<float[]> before = new Queue<float[]>(); readonly List<float> rest = new List<float>(); double quiet, said; string last = "";
+        internal static readonly object Door = new object(); /* one at a time changes the folder of work */ readonly List<float[]> heard = new List<float[]>(); int idle; IntPtr rec, ear, stream; readonly string language; readonly List<IntPtr> texts = new List<IntPtr>(); readonly Queue<float[]> before = new Queue<float[]>(); readonly List<float> rest = new List<float>(); double quiet, said; string last = "";
         public Action<string> Final { get; set; } public Action<string> Partial { get; set; } public Func<string, int> Enough { get; set; } public bool Talking { get; private set; }
         IntPtr Text(string s) { IntPtr p = Marshal.StringToHGlobalAnsi(s); texts.Add(p); return p; }
         /// Throws InvalidOperationException when the pieces are not good. The files are opened by their short names: the folder may have accents.
@@ -96,7 +96,7 @@ namespace BoxBox
             language = tongue; string native = Path.Combine(Path.Combine(Parcel.Home, Engine.Id), Native); if (LoadLibraryEx(native + "onnxruntime.dll", IntPtr.Zero, 8) == IntPtr.Zero || LoadLibraryEx(native + "sherpa-onnx-c-api.dll", IntPtr.Zero, 8) == IntPtr.Zero) throw new InvalidOperationException("sherpa-onnx");
             Setup s = new Setup(); s.Rate = Hearer.Rate; s.Features = 80; s.Model.Transducer.A = Text("encoder.int8.onnx"); s.Model.Transducer.B = Text("decoder.int8.onnx"); s.Model.Transducer.C = Text("joiner.int8.onnx"); s.Model.Tokens = Text("tokens.txt"); s.Model.Threads = threads; s.Model.Provider = Text("cpu"); s.Method = Text("greedy_search"); s.Paths = 4;
             Watch w = new Watch(); w.Silero.Model = Text("silero_vad_v5.onnx"); w.Silero.Threshold = .3f; w.Silero.Silence = Pause; /* measured with hiss from 600 to 2200: this finds nine tenths of the speech, the usual .5 and .25 found eight */ w.Silero.Speech = .1f; w.Silero.Window = Window; w.Silero.Longest = 60; w.Rate = Hearer.Rate; w.Threads = 1; w.Provider = Text("cpu"); string was = Directory.GetCurrentDirectory();
-            try { Directory.SetCurrentDirectory(Folder); rec = SherpaOnnxCreateOnlineRecognizer(ref s); ear = SherpaOnnxCreateVoiceActivityDetector(ref w, 30); } finally { Directory.SetCurrentDirectory(was); } if (rec == IntPtr.Zero || ear == IntPtr.Zero) { Dispose(); throw new InvalidOperationException("sherpa-onnx"); }
+            lock (Door) try { Directory.SetCurrentDirectory(Folder); rec = SherpaOnnxCreateOnlineRecognizer(ref s); ear = SherpaOnnxCreateVoiceActivityDetector(ref w, 30); } finally { Directory.SetCurrentDirectory(was); } if (rec == IntPtr.Zero || ear == IntPtr.Zero) { Dispose(); throw new InvalidOperationException("sherpa-onnx"); }
         }
         static string Notes { get { return Path.Combine(Folder, "ritmo.txt"); } }
         /// How fast it was the last time it opened on this computer; null when that is not known.
@@ -129,15 +129,15 @@ namespace BoxBox
             SherpaOnnxVoiceActivityDetectorAcceptWaveform(ear, f, f.Length); bool voice = SherpaOnnxVoiceActivityDetectorDetected(ear) != 0; const double each = (double)Window / Hearer.Rate;
             if (!Talking)
             {
-                if (!voice) { before.Enqueue(f); if (before.Count > 16) before.Dequeue(); return; } Talking = true; quiet = said = 0; last = ""; stream = Begin(); while (before.Count > 0) { float[] old = before.Dequeue(); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, old, old.Length); }
+                if (!voice) { before.Enqueue(f); if (before.Count > 16) before.Dequeue(); if (++idle % 300 == 0) Again.Tidy(); return; } Again.Warm(); heard.Clear(); heard.AddRange(before); Talking = true; quiet = said = 0; last = ""; stream = Begin(); while (before.Count > 0) { float[] old = before.Dequeue(); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, old, old.Length); }
             }
-            SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, f, f.Length); Think(); said += each; quiet = voice ? 0 : quiet == 0 ? Pause : quiet + each; string t = Now(); if (t != last) { last = t; if (Partial != null) Partial(t); }
+            heard.Add(f); SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, f, f.Length); Think(); said += each; quiet = voice ? 0 : quiet == 0 ? Pause : quiet + each; string t = Now(); if (t != last) { last = t; if (Partial != null) Partial(t); }
             if (quiet == 0 && said < Longest || quiet > 0 && said < Longest && quiet < (last == "" ? 10 : Enough == null ? 7 : Enough(last)) / 10.0) return; /* nothing written yet: the first word may still be on its way */ End();
         }
         /// The sentence is over: the last word comes out and it goes back to waiting for a voice.
         public void End()
         {
-            if (!Talking) return; SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, new float[Tail], Tail); Think(); string t = Now(); SherpaOnnxDestroyOnlineStream(stream); stream = IntPtr.Zero; Talking = false; last = ""; SherpaOnnxVoiceActivityDetectorClear(ear); SherpaOnnxVoiceActivityDetectorReset(ear); if (t != "" && Final != null) Final(t);
+            if (!Talking) return; SherpaOnnxOnlineStreamAcceptWaveform(stream, Hearer.Rate, new float[Tail], Tail); Think(); string t = Now(); SherpaOnnxDestroyOnlineStream(stream); stream = IntPtr.Zero; Talking = false; last = ""; SherpaOnnxVoiceActivityDetectorClear(ear); SherpaOnnxVoiceActivityDetectorReset(ear); t = Again.Read(t, heard); heard.Clear(); if (t != "" && Final != null) Final(t);
         }
         /// The same model on a piece of sound of its own, beside the sentence that is being heard. null when it was told to stop.
         public Weight Weigh(short[] clip, Func<bool> between)
@@ -154,7 +154,7 @@ namespace BoxBox
         {
             Weight w = new Weight(); Dictionary<string, object> d; try { d = new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(json) as Dictionary<string, object>; } catch (ArgumentException) { return w; } object v; if (d == null) return w; if (d.TryGetValue("text", out v)) w.Text = ((v as string) ?? "").Trim(); object[] all = d.TryGetValue("ys_probs", out v) ? v as object[] : null; if (all == null || all.Length == 0) return w; double sum = 0; foreach (object o in all) sum += Convert.ToDouble(o, CultureInfo.InvariantCulture); w.Tokens = all.Length; w.Sure = sum / all.Length; return w;
         }
-        static string Read(IntPtr p) { int n = 0; while (Marshal.ReadByte(p, n) != 0) n++; byte[] b = new byte[n]; Marshal.Copy(p, b, 0, n); return Encoding.UTF8.GetString(b); }
+        internal static string Read(IntPtr p) { int n = 0; while (Marshal.ReadByte(p, n) != 0) n++; byte[] b = new byte[n]; Marshal.Copy(p, b, 0, n); return Encoding.UTF8.GetString(b); }
         void Think() { while (SherpaOnnxIsOnlineStreamReady(rec, stream) != 0) SherpaOnnxDecodeOnlineStream(rec, stream); }
         string Now() { IntPtr x = SherpaOnnxGetOnlineStreamResult(rec, stream); if (x == IntPtr.Zero) return ""; try { IntPtr p = Marshal.ReadIntPtr(x); if (p == IntPtr.Zero) return ""; return Read(p).Trim(); } finally { SherpaOnnxDestroyOnlineRecognizerResult(x); } }
         public void Dispose()
