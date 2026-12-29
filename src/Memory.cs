@@ -82,6 +82,8 @@ namespace BoxBox
         public string How { get; set; }
         public string Sub { get; set; } // only for a blue screen: its first detail, which says which of the many faults of that code it was
         internal bool Gone { get { return Kind == "blue" && Code == "0x113" && Sub == "0x19"; } } // Windows was told that the graphics chip is no longer in the computer
+        /// It left with a game open and nobody said who took it out. Until the answer comes it is not a fault.
+        internal bool Unsure { get { return Kind == "disk" && How == "ask"; } }
         internal bool Out { get { return Kind == "disk" && (How == "pulled" || How == "mine"); } }
         public string Id { get { return Kind + "|" + Time; } }
         public DateTime When { get { return Store.Time(Time); } }
@@ -154,7 +156,7 @@ namespace BoxBox
             for (int i = found.Count - 1; i >= 0; i--)
             {
                 Failure f = found[i]; if (f.Kind == "driver") { if (found.Exists(delegate(Failure b) { double m = (b.When - f.When).TotalMinutes; return b.Kind == "blue" && m >= -1 && m < 6; })) found.RemoveAt(i); continue; } if (f.Kind != "game") continue;
-                Failure cause = found.Find(delegate(Failure b) { return (b.Kind == "driver" || b.Kind == "disk") && (f.When - b.When).TotalSeconds > -120 && (f.When - b.When).TotalSeconds < (b.Kind == "driver" && (f.Code ?? "").StartsWith("887a") ? 600 : 120); }); if (cause == null || cause.Game != null && cause.Game != f.Game) continue;
+                Failure cause = found.Find(delegate(Failure b) { return (b.Kind == "driver" || b.Kind == "disk") && (f.When - b.When).TotalSeconds > -120 && (f.When - b.When).TotalSeconds < (b.Kind == "driver" && (f.Code ?? "").StartsWith("887a") || b.Kind == "disk" && f.Code == "c0000006" /* it went on until it had to read something from the disk */ ? 600 : 120); }); if (cause == null || cause.Kind != "disk" && cause.Game != null && cause.Game != f.Game) continue; if (cause.Game != null && cause.Game != f.Game) { cause.Text += " " + f.Name + Lang.T(" fechou junto."); found.RemoveAt(i); continue; } // two games open from the same disk
                 cause.Game = f.Game; cause.Name = f.Name; cause.Text += " " + f.Name + Lang.T(" fechou junto."); found.RemoveAt(i);
             }
             foreach (Failure f in found) if (f.Kind == "disk") Judge(f, all); return found;
@@ -191,7 +193,7 @@ namespace BoxBox
             Take(l, "Application", "*[System[" + recent + " and ((Provider[@Name='Application Error'] and EventID=1000) or (Provider[@Name='Application Hang'] and EventID=1002))]]", 600);
             foreach (string f in Dump.Files(since)) { string exe, code; if (!Dump.Read(f, out exe, out code)) continue; Raw x = new Raw(); x.From = "dump"; x.Time = File.GetLastWriteTime(f); x.P = new string[] { exe, code }; l.Add(x); } return l;
         }
-        static void Take(List<Raw> to, string log, string query, int max)
+        internal static void Take(List<Raw> to, string log, string query, int max)
         {
             try { EventLogQuery q = new EventLogQuery(log, PathType.LogName, query); q.ReverseDirection = true; using (EventLogReader r = new EventLogReader(q)) for (EventRecord e; max-- > 0 && (e = r.ReadEvent()) != null; e.Dispose()) { Raw x = new Raw(); x.From = e.ProviderName; x.Id = e.Id; x.Time = e.TimeCreated ?? DateTime.MinValue; List<string> p = new List<string>(); foreach (EventProperty v in e.Properties) p.Add(v.Value is byte[] ? "" : Convert.ToString(v.Value, CultureInfo.InvariantCulture)); x.P = p.ToArray(); to.Add(x); } }
             catch (EventLogException) { } catch (UnauthorizedAccessException) { }
@@ -280,7 +282,7 @@ namespace BoxBox
             int stock = Failures.Stock(failures, 30, now), week = Failures.Stock(failures, 7, now), shifted = month.FindAll(delegate(Failure f) { return f.Graphics && f.Offset > 0; }).Count, blue = month.FindAll(delegate(Failure f) { return f.Graphics && f.Kind == "blue"; }).Count;
             if (stock >= 2) l.Add(Say(100, "bad", Lang.T("A placa de vídeo caiu ") + Times(stock) + Lang.T(" em 30 dias"), (blue > 0 ? Lang.T("Em ") + blue + Lang.T(" delas o computador inteiro parou com tela azul. ") : "") + Lang.T("Ela estava sem nenhum ajuste, então a causa vem de antes do Box Box: driver, energia ou a própria placa. ") + (week > 0 ? Lang.T("Comece reinstalando o driver da NVIDIA com a opção de instalação limpa. Se continuar, teste outra versão e procure a assistência.") : Lang.T("Não aconteceu nos últimos 7 dias."))));
             if (shifted > 0) l.Add(Say(98, "bad", Lang.T("A placa caiu ") + Times(shifted) + Lang.T(" com undervolt"), Lang.T("O Box Box baixa o valor a cada queda. Se repetir, deixe a placa no original.")));
-            Dictionary<string, int> disks = new Dictionary<string, int>(), took = new Dictionary<string, int>(); foreach (Failure f in month) if (f.Kind == "disk" || f.Kind == "game" && f.Code == "c0000006") { string d = f.Kind == "disk" && f.Code != "" ? f.Code : ""; if (d == "" && f.Game != null && games.ContainsKey(f.Game) && games[f.Game].Path != null) d = games[f.Game].Path.Substring(0, 2); int n; disks.TryGetValue(d, out n); disks[d] = n + 1; if (f.Name != null) { took.TryGetValue(d, out n); took[d] = n + 1; } }
+            Dictionary<string, int> disks = new Dictionary<string, int>(), took = new Dictionary<string, int>(); foreach (Failure f in month) if (f.Kind == "disk" && !f.Unsure || f.Kind == "game" && f.Code == "c0000006") { string d = f.Kind == "disk" && f.Code != "" ? f.Code : ""; if (d == "" && f.Game != null && games.ContainsKey(f.Game) && games[f.Game].Path != null) d = games[f.Game].Path.Substring(0, 2); int n; disks.TryGetValue(d, out n); disks[d] = n + 1; if (f.Name != null) { took.TryGetValue(d, out n); took[d] = n + 1; } }
             foreach (KeyValuePair<string, int> d in disks) if (d.Key != "" && d.Value >= 2) l.Add(Say(95, "bad", Lang.T("O disco ") + d.Key + Lang.T(" parou de responder ") + Times(d.Value) + Lang.T(" em 30 dias"), (took.ContainsKey(d.Key) ? Lang.T("Em ") + took[d.Key] + Lang.T(" delas um jogo fechou junto. ") : "") + Lang.T("As vezes em que ele foi tirado não entram nesta conta. Troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante.")));
             int black = month.FindAll(delegate(Failure f) { return f.Kind == "black"; }).Count; if (black >= 2) l.Add(Say(70, "warn", Lang.T("O computador apagou sem aviso ") + Times(black), Lang.T("O Windows não registrou o motivo. Vale lembrar se foi tela preta, bateria ou o botão segurado.")));
             foreach (string key in Keys(sessions))

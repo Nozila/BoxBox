@@ -431,14 +431,14 @@ namespace BoxBox
         {
             if (plan != null) plan.Restore(); if (Choices != null) Choices.Restore(); FindCard(); if (Card != null && Card.Left) Card.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
             Ledger.Edit(folder, delegate(Ledger l) { l.Begun(DateTime.Now); }); watcher.Turns.Began = delegate(Warn w, Stats s) { Ledger.Edit(folder, delegate(Ledger l) { l.Begin(w, s.Key ?? s.Game, s.Name ?? s.Game, Watcher.Measure(w.Id, s), DateTime.Now); }); }; watcher.Turns.Ended = delegate(string id, Stats s, int seconds, bool left) { Ledger.Edit(folder, delegate(Ledger l) { l.End(id, s.Key ?? s.Game, Watcher.Measure(id, s), seconds, left, DateTime.Now); }); };
-            Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3, cool = 0; bool warm = false; Signs signs = new Signs();
+            Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3, cool = 0, ports = -60, unread = 0; bool warm = false; Signs signs = new Signs();
             while (!stopping)
             {
                 try
                 {
-                    double now = clock.Elapsed.TotalSeconds, passed = Math.Min(10, now - last); last = now; Interlocked.Exchange(ref temperature, meter.Read(passed, config.Ceiling)); if (now - look >= 2.9) { Look(now - look); look = now; }
+                    double now = clock.Elapsed.TotalSeconds, passed = Math.Min(10, now - last); last = now; Interlocked.Exchange(ref temperature, meter.Read(passed, config.Ceiling)); if (now - look >= 2.9) { Look(now - look); signs.Front(Ahead(), now - look); look = now; } if (now - ports >= 60) { ports = now; Ports.Tell(Ports.Now(), Trail.Set); }
                     Trail.Beat(DateTime.Now); Trail.Set("jogo", gameId == 0 ? "" : game); Trail.Set("energia", Plugged ? "tomada" : "bateria"); Trail.Set("leitura", !gpu.Missing && (watching || gameId != 0 || warm) ? "placa" : ""); meter.Often = watching; Board(); if (chosen != config.PowerMode) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
-                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); Brake(Motor.OnCard(), DateTime.Now);
+                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); if ((unread += passed) > 21600 && gameId == 0) { unread = 0; Scan(); } /* a computer that stays on for days still has to be read */ Brake(Motor.OnCard(), DateTime.Now);
                     if (watching || gameId != 0 || warm)
                     {
                         Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); counters.Rein.Judge(s, passed); Drive(s, front, passed); if (careful) { s.Careful = true; if (s.Cap > 0) s.Held = s.Cap; }
@@ -456,6 +456,8 @@ namespace BoxBox
         }
         /// How long to rest between two readings. The strip on the taskbar is read each second only while there is somebody at the computer.
         internal static int Pace(bool open, bool playing, bool warm, bool strip, double idle) { return open || playing || warm || strip && idle < 120 ? 1000 : 3000; }
+        /// The file of the program in front, for the trail that stays in this computer. "" for a game, which has its own line, and for the desktop.
+        string Ahead() { bool full; int id = gameId != 0 ? 0 : Front.Program(out full); string p = id == 0 ? null : ThrottleStop.PathOf(id); p = p == null ? "" : Path.GetFileName(p); return p.Equals("explorer.exe", StringComparison.OrdinalIgnoreCase) || p.Equals("BoxBox.exe", StringComparison.OrdinalIgnoreCase) ? "" : p; }
         internal bool InFront() { bool full; return Front.Program(out full) == gameId; }
         static bool Has(List<string> l, string exe) { return l != null && l.Exists(delegate(string e) { return string.Equals(e, exe, StringComparison.OrdinalIgnoreCase); }); }
         void Look(double passed)
@@ -569,7 +571,7 @@ namespace BoxBox
             {
                 try
                 {
-                    bool known = File.Exists(FailureFile); List<string> logs = Usage.Folders(); List<Failure> fresh = Failures.Update(FailureFile, History, delegate(string path) { return Library.Identify(path, added, refused) ?? shelf.Named(path); }, logs); Usage.Update(Path.Combine(folder, "uso.json"), logs); Changes.Update(Path.Combine(folder, "mudancas.json"), now, DateTime.Now); if (first) shelf.Learn(added, refused);
+                    bool known = File.Exists(FailureFile); List<string> logs = Usage.Folders(); List<Failure> fresh = Failures.Update(FailureFile, History, delegate(string path) { return Library.Identify(path, added, refused) ?? shelf.Named(path); }, logs); Usage.Update(Path.Combine(folder, "uso.json"), logs); Changes.Update(Path.Combine(folder, "mudancas.json"), now, DateTime.Now); Happenings.Update(folder, DateTime.Now); if (first) shelf.Learn(added, refused);
                     if (!known || Broke == null) return; Failure worst = null; foreach (Failure f in fresh) if ((DateTime.Now - f.When).TotalMinutes < 30 && f.Kind != "hardware" && (worst == null || f.Kind == "blue" || f.Kind == "driver" && worst.Kind != "blue")) worst = f; if (worst != null) Broke(worst);
                 }
                 catch (Exception e) { problem = Lang.T("Não consegui ler as falhas do Windows: ") + e.Message; }
