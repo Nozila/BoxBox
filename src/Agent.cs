@@ -143,6 +143,13 @@ namespace BoxBox
             string a = Talk.Plain(app ?? "").Replace(".exe", "").Trim(), who = null; Match m = Regex.Match(a, "^(?:" + Minds + ")(?: desktop)?$"); if (m.Success) who = m.Value; else if (Browser(app)) { m = Regex.Match(host ?? "", @"(?:^|\.)(?:(claude)\.ai|(chatgpt)\.com|chat\.(openai)\.com|(gemini)\.google\.com|(copilot)\.microsoft\.com|(perplexity)\.ai|(grok)\.com|chat\.(deepseek)\.com|(poe)\.com|(manus)\.im)$"); if (m.Success) for (int i = 1; i < m.Groups.Count; i++) if (m.Groups[i].Success) who = m.Groups[i].Value; if (who == null && string.IsNullOrEmpty(host)) { m = Regex.Match(Talk.Plain(title ?? ""), "(?:^| [-|–] )(claude|chatgpt|google gemini|perplexity|grok|deepseek)(?:$| [-|–] )"); if (m.Success) who = m.Groups[1].Value; } }
             if (who == null) return null; who = who.Replace(" desktop", ""); return Regex.IsMatch(Talk.Plain(Asked ?? ""), @"\b" + Regex.Escape(who == "openai" ? "chatgpt" : who.Replace("google ", "")) + @"\b") ? null : Lang.T("Esta janela é de outro assistente (") + Talk.Upper(who) + Lang.T("). Só mexo nela quando o pedido diz o nome dele.");
         }
+        const string Loose = "|janela|pagina|nova|novo|guia|aba|home|inicio|google|chrome|edge|firefox|microsoft|windows|para|pelo|pela|como|uma|que|with|from|the|and|new|tab|page|window|explorer|explorador|arquivos|";
+        /// Does the request talk about this window, by the name of the program or by a word of its title? One about every window talks about them all.
+        internal static bool Names(string app, string title)
+        {
+            string ask = " " + Regex.Replace(Talk.Plain(Asked ?? ""), "[^a-z0-9]+", " ") + " "; if (Regex.IsMatch(ask, @" (?:janelas|tudo|todos|todas|everything|all|windows abertas|lado a lado) ")) return true; string a = Regex.Replace(Talk.Plain(app ?? "").Replace(".exe", ""), "[^a-z0-9]+", " ").Trim(); if (a.Length > 2 && (ask.Contains(" " + a + " ") || a.Length > 5 && ask.Replace(" ", "").Contains(a.Replace(" ", "")))) return true;
+            foreach (string w in Regex.Split(Talk.Plain(title ?? ""), "[^a-z0-9]+")) if (w.Length > 3 && !Loose.Contains("|" + w + "|") && ask.Contains(" " + w + " ")) return true; return false;
+        }
         /// Why this window is not looked at nor touched; null when it is fine.
         public static string Shut(string app, string title, string address, ICollection<string> never)
         {
