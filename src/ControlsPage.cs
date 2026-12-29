@@ -62,7 +62,7 @@ namespace BoxBox
         }
         /// A row made again at each drawing shows its value at once and leaves nothing in the list of what is refreshed.
         FrameworkElement Once(FrameworkElement f) { if (rows.Count > 0) { Action a = rows[rows.Count - 1]; rows.RemoveAt(rows.Count - 1); a(); } f.MinWidth = 120; return f; }
-        Button Drop_(string name, Action a) { Button b = new Button(); b.Content = "\uE74D"; b.FontFamily = new System.Windows.Media.FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"); b.FontSize = 13; b.Width = 34; b.Padding = new Thickness(0); b.Margin = new Thickness(8, 0, 0, 0); b.ToolTip = Lang.T("Apagar"); AutomationProperties.SetName(b, name); b.Click += delegate { a(); }; return b; }
+        Button Drop_(string name, Action a) { Button b = new Button(); b.Content = "\uE74D"; b.FontFamily = new System.Windows.Media.FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"); b.FontSize = 13; b.Width = b.Height = 34; b.Padding = new Thickness(0); b.Margin = new Thickness(8, 0, 0, 0); b.ToolTip = Lang.T("Apagar"); AutomationProperties.SetName(b, name); b.Click += delegate { a(); }; return b; }
 
         // ---- graphics chip: memory and energy
         void WireGpuMore()

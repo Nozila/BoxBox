@@ -31,6 +31,13 @@ namespace BoxBox
             DockPanel d = new DockPanel(); d.Tag = "failed"; d.Margin = new Thickness(0, 16, 0, 16); d.Children.Add(Symbol("\uE783", "Hot")); StackPanel s = new StackPanel(); TextBlock t = new TextBlock(); t.Text = Tied(title); t.TextWrapping = TextWrapping.Wrap; t.FontWeight = FontWeights.SemiBold; AutomationProperties.SetLiveSetting(t, AutomationLiveSetting.Polite); s.Children.Add(t);
             if (!string.IsNullOrEmpty(text)) { TextBlock m = Small(text); m.Margin = new Thickness(0, 3, 0, 0); m.LineHeight = 19; m.MaxWidth = 760; m.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(m); } WrapPanel row = new WrapPanel(); foreach (Button b in ways) if (b != null) { b.Margin = new Thickness(0, 10, 8, 0); row.Children.Add(b); } if (row.Children.Count > 0) s.Children.Add(row); d.Children.Add(s); return d;
         }
+        /// Two columns where the right one has nothing to say: the left one takes the whole width, and no hole stays beside it.
+        static void Whole_(FrameworkElement left, bool whole) { Grid g = left.Parent as Grid; if (g != null) Grid.SetColumnSpan(left, whole ? Math.Max(1, g.ColumnDefinitions.Count) : 1); }
+        /// The card of what comes next leaves when nothing could be read, and the one to write in takes its place.
+        static void Alone_(FrameworkElement next, bool alone)
+        {
+            Border b = next.Parent as Border; Grid g = b == null ? null : b.Parent as Grid; if (g == null) return; b.Visibility = If(!alone); foreach (UIElement e in g.Children) if (e != b) { Grid.SetColumn(e, alone ? 0 : 2); Grid.SetColumnSpan(e, alone ? 3 : 1); }
+        }
         FrameworkElement Reading_(string title, string text) { FrameworkElement f = Nothing("\uE9D9", title, text); f.Tag = "reading"; return f; }
         Button Retry_(Action again) { return Act(Lang.T("Tentar de novo"), delegate { if (!example) again(); }); }
         bool Fails_ { get { return example && staged_ == "falha"; } } bool Waits_ { get { return example && staged_ == "lendo"; } }

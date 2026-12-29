@@ -30,7 +30,7 @@ namespace BoxBox
         public void Tick(Config c, Stats s, int process) { lock (gate) { config = c; stats = s; game = process; came = Environment.TickCount; old = null; } if (visible || Wanted(c, s)) ui.Post(delegate { Check(true); }, null); }
         static bool Wanted(Config c, Stats s) { return s != null && s.Game != null && (c.Overlay > 0 || s.Test > 0); }
         int[] held = new int[0]; int came; string old; readonly System.Windows.Forms.Timer pulse = new System.Windows.Forms.Timer(); const int Quiet = 10000; // a reading comes every second: after ten without one, the numbers are said to be old
-        void Pulse_() { if (disposed || !visible || old != null || unchecked(Environment.TickCount - came) < Quiet) return; Config c; Stats s; lock (gate) { c = config; s = stats; } if (c == null || s == null || grip.Holding) return; old = DateTime.Now.AddMilliseconds(-unchecked(Environment.TickCount - came)).ToString("HH:mm"); s = Stats.Parse(s.Json()); s.Stopped = old; fold.Take(c, s, true); Paint(c); }
+        void Pulse_() { if (disposed || !visible || old != null || unchecked(Environment.TickCount - came) < Quiet) return; Config c; Stats s; lock (gate) { c = config; s = stats; } if (c == null || s == null || grip.Holding) return; old = DateTime.Now.AddMilliseconds(-unchecked(Environment.TickCount - came)).ToString(Lang.F("HH:mm"), Lang.Culture); s = Stats.Parse(s.Json()); s.Stopped = old; fold.Take(c, s, true); Paint(c); }
         /// The shortcuts exist only while a game is open, so that other programs keep theirs. Answers with the ones another program already has, or null.
         public string Listen(bool on, Hud h)
         {
