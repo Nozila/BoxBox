@@ -24,12 +24,15 @@ namespace BoxBox
     /// went to sleep takes a while to say nothing, and the keyboard must not wait for it.
     internal sealed class Lamps : IDisposable
     {
-        sealed class Held { public ILamp Lamp; public Rgb[] Sent; public double At, Whole; public int Bad; }
+        sealed class Held { public ILamp Lamp; public Rgb[] Sent; public byte[] Twin; public double At, Whole; public int Bad; }
         readonly object gate = new object(); readonly AutoResetEvent wake = new AutoResetEvent(false); readonly Thread thread; readonly List<Held> held = new List<Held>(); Rgb[] next; volatile bool on, stopping; volatile string story;
         public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; public Func<List<ILamp>> Find; public double Again = 30, Calm = 2; // Calm: how long a colour has to stay before it goes to a lamp that keeps it
         public string Story { get { return story; } } // what was found, for the person; null while the option is off
         public Lamps() { Find = delegate { return Look(); }; thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; thread.Start(); }
         public void Enable(bool v) { if (on == v) return; on = v; wake.Set(); }
+        byte[] like; DateTime liked;
+        /// An effect that never stops cannot be copied colour by colour to a keyboard that keeps them: it gets its own effect of the same kind, once. Null: follow the colours.
+        public void Like(byte[] twin) { lock (gate) { if (twin == null && like == null || twin != null && Sonix.Same(twin, like)) return; like = twin; liked = DateTime.UtcNow; } wake.Set(); }
         public void Show(Rgb[] frame) { lock (gate) next = (Rgb[])frame.Clone(); }
         internal static uint Word(Rgb c) { return (uint)(c.Byte(0) << 16 | c.Byte(1) << 8 | c.Byte(2)); }
         internal static int Far(Rgb[] a, Rgb[] b) { if (a == null || b == null || a.Length != b.Length) return 255; int d = 0; for (int i = 0; i < a.Length; i++) d = Math.Max(d, Engine.Distance(Word(a[i]), Word(b[i]))); return d; }
@@ -49,7 +52,12 @@ namespace BoxBox
                 bool settled = Far(f, before) == 0; before = f; if (!settled) moved = clock.Elapsed.TotalSeconds;
                 for (int i = held.Count - 1; i >= 0; i--)
                 {
-                    Held h = held[i]; now = clock.Elapsed.TotalSeconds; if (h.Lamp.Keeps && now - moved < Calm) continue; int far = Far(f, h.Sent); bool whole = now - h.Whole > 30; /* it slept, or another program changed it */ if (now - h.At < h.Lamp.Gap || !whole && (far == 0 || far < 8 && !settled)) continue;
+                    Held h = held[i]; now = clock.Elapsed.TotalSeconds; Sonix own = h.Lamp as Sonix; byte[] twin = null; double since = 0; if (own != null && !(Black(f) && now - moved >= Calm)) lock (gate) { twin = like; since = (DateTime.UtcNow - liked).TotalSeconds; }
+                    if (twin != null)
+                    {
+                        if (since < Calm || now - h.At < h.Lamp.Gap || Sonix.Same(twin, h.Twin) && now - h.Whole <= 30) continue; h.At = now; if (own.Wear(twin)) { h.Twin = twin; h.Sent = f; h.Whole = now; h.Bad = 0; } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); Tell(); } continue;
+                    }
+                    if (h.Twin != null) { h.Twin = null; h.Whole = -99; } if (h.Lamp.Keeps && now - moved < Calm) continue; int far = Far(f, h.Sent); bool whole = now - h.Whole > 30; /* it slept, or another program changed it */ if (now - h.At < h.Lamp.Gap || !whole && (far == 0 || far < 8 && !settled)) continue;
                     h.At = now; if (h.Lamp.Set(f)) { h.Sent = f; h.Whole = now; h.Bad = 0; } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); Tell(); }
                 }
                 wake.WaitOne(held.Count == 0 ? 1000 : settled ? 250 : 100);
@@ -139,7 +147,7 @@ namespace BoxBox
             try { for (int i = 0; i < 16 && w.Hear(0) != null; i++) { } w.Send(Pack(command, data, size)); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 700) { byte[] r = w.Hear(700 - (int)Math.Min(699, t.ElapsedMilliseconds)); if (r == null) return null; if (r.Length == 64 && r[0] == 4 && r[3] == command) return r; } } catch (IOException) { } catch (ObjectDisposedException) { } return null;
         }
         static bool Sane(byte[] v) { return v != null && v.Length == 8 && v[0] >= 1 && v[0] <= 0x14 && v[1] <= 4 && v[2] <= 5; }
-        static bool Same(byte[] a, byte[] b) { if (a == null || b == null) return false; for (int i = 0; i < 8; i++) if (a[i] != b[i]) return false; return true; }
+        internal static bool Same(byte[] a, byte[] b) { if (a == null || b == null) return false; for (int i = 0; i < 8; i++) if (a[i] != b[i]) return false; return true; }
         static byte[] Read(Logi.IWire w) { byte[] r; if (Ask(w, 1, null, 0) == null) return null; try { r = Ask(w, 5, null, 8); } finally { Ask(w, 2, null, 0); } if (r == null) return null; byte[] v = new byte[8]; Array.Copy(r, 8, v, 0, 8); return v; }
         /// Read twice: a keyboard that does not say clearly how it shines now is left alone, since it could not be given back.
         internal static Sonix Open(Logi.IWire w, string name, string file)
@@ -147,9 +155,13 @@ namespace BoxBox
             byte[] a = Read(w), b = Read(w), before = null; if (!Sane(a) || !Same(a, b)) return null; try { if (File.Exists(file)) { byte[] kept = Convert.FromBase64String(File.ReadAllText(file).Trim()); if (Sane(kept)) before = kept; } } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (FormatException) { } return new Sonix(w, name, file, before ?? a);
         }
         bool Put(byte[] v) { byte[] now = Read(wire); if (now == null) return false; if (Same(now, v)) return true; if (Ask(wire, 1, null, 0) == null) return false; try { Ask(wire, 6, v, 8); } finally { Ask(wire, 2, null, 0); } return Same(Read(wire), v); }
-        public bool Set(Rgb[] f)
+        public bool Set(Rgb[] f) { Rgb c = f[f.Length / 2]; return Wear(new byte[] { 6, 4, 3, 0, 0, (byte)c.Byte(0), (byte)c.Byte(1), (byte)c.Byte(2) }); }
+        internal bool Wear(byte[] v) { try { if (!File.Exists(note)) File.WriteAllText(note, Convert.ToBase64String(was)); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } return Put(v); }
+        /// The effect of the keyboard itself that looks like the chosen one, or null when its colours can simply be followed.
+        internal static byte[] Twin(Config c)
         {
-            try { if (!File.Exists(note)) File.WriteAllText(note, Convert.ToBase64String(was)); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } Rgb c = f[f.Length / 2]; return Put(new byte[] { 6, 4, 3, 0, 0, (byte)c.Byte(0), (byte)c.Byte(1), (byte)c.Byte(2) });
+            if (!c.On) return null; EffectSettings s = c.For(c.Effect); int light = Math.Max(1, Math.Min(4, (int)Math.Round(s.Brightness / 25))), slow = Math.Max(0, Math.Min(5, 5 - (int)Math.Round(s.Speed / 20))); Func<byte, bool, int, byte[]> make = delegate(byte mode, bool any, int at) { Rgb x = new Rgb(1, 1, 1); if (s.Colors.Count > 0) Rgb.TryHex(s.Colors[Math.Min(at, s.Colors.Count - 1)], out x); return new byte[] { mode, (byte)light, (byte)slow, 0, (byte)(any ? 1 : 0), (byte)x.Byte(0), (byte)x.Byte(1), (byte)x.Byte(2) }; };
+            switch (c.Effect) { case "wave": return make(2, true, 0); case "breath": return make(5, false, 0); case "heart": return make(5, false, 1); case "typing": return make(7, false, 1); case "keys": return make(7, true, 0); case "palette": case "aurora": return make(6, false, 0); case "audio": case "fire": case "storm": return make(6, false, 1); default: return null; }
         }
         public void Free() { if (Put(was)) try { File.Delete(note); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         public void Close() { wire.Close(); }

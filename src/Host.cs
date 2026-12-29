@@ -234,7 +234,7 @@ namespace BoxBox
         readonly System.Windows.Forms.Timer rounds = new System.Windows.Forms.Timer();
         /// The icon near the clock and the shortcuts follow the shape and the colors. The strip, the menu and the overlay read them at each drawing.
         void Dress() { string now = config.Shape + config.Palette; if (now == worn) return; worn = now; Icons.Wear(tray, config.Shape, config.Palette); Icons.Fresh(Path.GetDirectoryName(file), config.Shape, config.Palette); }
-        void Use() { Config c = config.Working(); Dress(); Keys_(); Extras_(c); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); lamps.Enable(c.Has("keys") && c.Match); mice.Apply(c.Mouse); monitor.Apply(c); save.Stop(); save.Start(); }
+        void Use() { Config c = config.Working(); Dress(); Keys_(); Extras_(c); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); lamps.Like(Sonix.Twin(c)); lamps.Enable(c.Has("keys") && c.Match); mice.Apply(c.Mouse); monitor.Apply(c); save.Stop(); save.Start(); }
         void Save()
         {
             if (!Store.Write(file, config.Json(), true)) Tell(Lang.T("Não consegui salvar as preferências. Veja se o disco está cheio ou se a pasta do Box Box está protegida."));
