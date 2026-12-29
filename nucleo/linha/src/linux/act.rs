@@ -221,6 +221,9 @@ impl Linux {
         // Enter on something that has an action is that action, also where keys cannot be pressed.
         if !self.keys && matches!(keys, ["enter" | "space"]) {
             if let Some(s) = self.focus.and_then(|i| self.seen.get(i)).cloned() {
+                if s.role == PASSWORD || crate::screen::secret(&s.name) {
+                    return Err(cannot(SECRET));
+                }
                 let names = self.actions(&s.id)?;
                 if let Some(which) = action(&s.kind, Click::Once, &names) {
                     self.still(&s)?;

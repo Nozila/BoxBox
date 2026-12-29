@@ -531,7 +531,7 @@ impl Hands for Mac {
             let names: Vec<&str> = all.iter().map(|p| p.0.as_str()).collect();
             let site = || apps::site(&bare, None).or_else(|| (what.contains('.') && !what.contains([' ', '/'])).then(|| format!("https://{what}")));
             match apps::find(known, &names, None).map(|i| &all[i]) {
-                Some((name, _)) if private(name, "", "", "").is_some() => return Err(cannot(YOURS)),
+                Some((name, _)) if private(name, "", "", what).is_some() => return Err(cannot(YOURS)),
                 Some((name, path)) => self.run_opener(&["-a", &path.to_string_lossy()], name)?,
                 None => match site() {
                     Some(site) => self.run_opener(&[&site], what)?,
@@ -706,6 +706,21 @@ mod tests {
         });
         assert_eq!(m.look("").expect("a window").title, "Lista da Bia");
         assert_eq!(m.look("").expect("the same window").title, "Lista da Bia");
+    }
+
+    /// In a real Mac: what does not need the permission of the person.
+    #[test]
+    fn what_was_copied_and_what_is_installed() {
+        if !cfg!(target_os = "macos") {
+            return;
+        }
+        let mut m = Mac::new(&Stop::default());
+        let was = m.clips().expect("a number");
+        let script = "function run(argv) { var a = Application.currentApplication(); a.includeStandardAdditions = true; a.setTheClipboardTo(argv[0]); }";
+        tool(TOOL, &["-l", "JavaScript", "-e", script, "pão da Bia"], &[], 25, Stop::default().flag()).expect("it is copied");
+        assert!(m.clips().is_some_and(|n| n > was));
+        assert_eq!(m.clip().as_deref(), Some("pão da Bia"));
+        assert!(m.installed().0.iter().any(|n| n == "Calculator") && m.installed().0.iter().any(|n| n == "calculadora"));
     }
 
     #[test]
