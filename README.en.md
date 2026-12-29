@@ -31,7 +31,8 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 - **Dictates into any program**, with the sound kept on your computer.
 - **Understands while you speak.** With no game open, an installed program starts opening before the end of the sentence. If its name is misheard, Box Box compares the sound with the programs you have and corrects it.
 - **Reads your email, if you turn it on**, and only reads: it never marks, deletes or sends.
-- **Smart home** through your Home Assistant. Locks, alarms and gates are left out.
+- **Smart home** through your Home Assistant, or straight to lamps and plugs of some brands. Locks, alarms and gates are left out.
+- **Network and cameras.** Shows who is on your Wi-Fi and which router ports are open, opens the cameras of the house and tells you when something moves. It only looks at the network when you ask, and the pictures stay on your computer.
 - **Speaks first when something is off.** Outside games, it calls you about a crash, a match worse than the others, a task that failed or a disk filling up. Only the AI on your own computer takes part, and nothing goes to the internet because of it. You can turn it off.
 - **Works on goals and schedules.** "Compare three monitors under $300 and pick one." "Every day at 8 am tell me the weather."
 - **Works without AI too.** Timers, sums, reminders, expenses and the state of the computer come at once, offline. For free questions, choose Google Gemini, OpenAI, OpenRouter, Groq, any compatible service, or a model on your own PC, which Box Box downloads and checks for you. If the graphics card reaches 85 °C, the AI on your PC rests a few seconds between answers.
@@ -49,8 +50,11 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 
 - **Profiles and keys.** Power, fans, graphics card, overlay and light together, with a shortcut for each one, plus brightness, refresh rate, volume and keys that run your requests.
 - **Quick menu.** Right-click the icon near the clock to change power, fans and overlay. Each option says in one line what it does.
+- **Your desk.** Mouse, keyboard and microphone in one tab: buttons, macros, sensitivity and profiles per program on Logitech mice, the keyboard light and the controls of the Blue Yeti X.
+- **Drivers with a reason.** It reads the notes from NVIDIA, checks them against your games and crashes, and says whether switching is worth it. You are the one who installs.
 - **Processor test.** One minute of full load, with no game open, to see how much clock the cooling can hold.
 - **Comes along on your phone.** Conversations, tasks, performance, library, crashes, controls, your day and spending, plus a stand mode with big numbers and quick buttons for while you play, with hands-free voice, through an end-to-end encrypted network of your own or Tailscale.
+- **Your computer screen on the phone.** Live picture, touch, keyboard, sound and a mode for playing. It starts off, and the computer asks before showing anything.
 - **WhatsApp (experimental), Telegram, Discord, Slack, Teams, Matrix, Mattermost and Zulip** take requests and send notices. Signal too, through a free program you install.
 - **Text messages through your phone.** Reads and sends over Bluetooth, with no app and no account. It shows who it goes to and the text before sending.
 
@@ -77,7 +81,7 @@ To change the language later: Settings, General, Language.
 
 ## Status
 
-Still to be checked in real use: the agent on everyday screens (on a real screen, only a few requests were checked: the calculator, Windows Settings and two web searches; on sample screens, with 40 requests it had never seen, it completed 31 with Gemini and claimed 4 were done when they were not; with the smaller local model, on another 40, it completed 22 and did that on 12), recording video inside a game, email, smart home, dictation, voice recognition with people, profiles with shortcuts, the graphics card power limit, NVIDIA driver settings, the graphics files of every game, repeated actions inside a game, the terminal and purchases, AIs other than Gemini, every messaging service, the phone panel, voice, network and use with the PC off on a real phone, WhatsApp with a connected number, dedicated AMD and Intel cards, the light version in daily use on Linux and macOS, and the English version with people who speak English. If something reads wrong, please [open an issue](../../issues/new/choose).
+Still to be checked in real use: the agent on everyday screens (on a real screen, only a few requests were checked: the calculator, Windows Settings and two web searches; on sample screens, with 40 requests it had never seen, an earlier version completed 31 with Gemini and claimed 4 were done when they were not; with the smaller local model, on 37 unseen requests measured on December 29, 2026, it completed 25 and did that on 7), the home network, cameras, TVs and lamps with real devices, moving games to another disk, recording video inside a game, email, smart home, dictation, voice recognition with people, profiles with shortcuts, the graphics card power limit, NVIDIA driver settings, the graphics files of every game, repeated actions inside a game, the terminal and purchases, AIs other than Gemini, every messaging service, the phone panel, voice, network and use with the PC off on a real phone, WhatsApp with a connected number, dedicated AMD and Intel cards, the light version in daily use on Linux and macOS, and the English version with people who speak English. If something reads wrong, please [open an issue](../../issues/new/choose).
 
 ## Support
 
