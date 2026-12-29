@@ -397,7 +397,7 @@
                 </StackPanel>
           </StackPanel></Border>
         </Grid>
-        <Grid x:Name="DeskMouse" Margin="0,14,0,0" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel x:Name="MouseLeft"/><StackPanel x:Name="MouseRight" Grid.Column="2"/></Grid>
+        <Grid x:Name="DeskMouse" Margin="0,14,0,0" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions><StackPanel x:Name="MouseLeft" Grid.Row="1"/><StackPanel x:Name="MouseRight" Grid.Row="1" Grid.Column="2"/><StackPanel x:Name="MouseTop" Grid.ColumnSpan="3"/></Grid>
         <Grid x:Name="DeskMic" Margin="0,14,0,0" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel x:Name="MicLeft"/><StackPanel x:Name="MicRight" Grid.Column="2"/></Grid>
       </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="AdvicePage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="40,96,40,26">

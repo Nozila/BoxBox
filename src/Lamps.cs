@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -24,7 +25,7 @@ namespace BoxBox
     /// went to sleep takes a while to say nothing, and the keyboard must not wait for it.
     internal sealed class Lamps : IDisposable
     {
-        sealed class Held { public ILamp Lamp; public Rgb[] Sent; public byte[] Twin; public double At, Whole; public int Bad; }
+        sealed class Held { public ILamp Lamp; public Rgb[] Sent; public byte[] Twin; public string Worn; public double At, Whole; public int Bad; }
         readonly object gate = new object(); readonly AutoResetEvent wake = new AutoResetEvent(false); readonly Thread thread; readonly List<Held> held = new List<Held>(); Rgb[] next; volatile bool on, stopping; volatile string story;
         public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; public Func<List<ILamp>> Find; public double Again = 30, Calm = 2; // Calm: how long a colour has to stay before it goes to a lamp that keeps it
         public string Story { get { return story; } } // what was found, for the person; null while the option is off
@@ -37,13 +38,29 @@ namespace BoxBox
         internal static uint Word(Rgb c) { return (uint)(c.Byte(0) << 16 | c.Byte(1) << 8 | c.Byte(2)); }
         internal static int Far(Rgb[] a, Rgb[] b) { if (a == null || b == null || a.Length != b.Length) return 255; int d = 0; for (int i = 0; i < a.Length; i++) d = Math.Max(d, Engine.Distance(Word(a[i]), Word(b[i]))); return d; }
         static bool Black(Rgb[] f) { foreach (Rgb c in f) if (Word(c) != 0) return false; return true; }
-        void Let(bool all) { foreach (Held h in held) if (h.Sent != null && (all || !h.Lamp.Keeps)) { h.Lamp.Free(); h.Sent = null; } }
+        void Let(bool all) { foreach (Held h in held) if ((h.Sent != null || h.Worn != null) && (all || !h.Lamp.Keeps)) { h.Lamp.Free(); h.Sent = null; h.Worn = null; } }
+        MouseLight own; string whose;
+        /// The light chosen for the mouse itself, for when it does not follow the keyboard. null: as the mouse has it. name: only the lamp with this name.
+        public void Own(MouseLight l, string name) { if (l != null && (l.Mode == "" || name == null)) l = null; lock (gate) { if ((l == null ? "" : l.Key + name) == (own == null ? "" : own.Key + whose)) return; own = l == null ? null : l.Copy(); whose = name; } wake.Set(); }
+        /// One look at the light of the mouse alone. The mouse runs the effect by itself, so it is sent once and then only checked.
+        int Solo(MouseLight l, string name, Stopwatch clock, ref double search)
+        {
+            double idle = Idle(), now = clock.Elapsed.TotalSeconds; if (l.Rest == 0 && idle > 60) { Let(false); return 1000; } bool dark = l.Rest > 0 && idle >= l.Rest * 60; if (dark && held.Count == 0) return 1000;
+            if (held.Count == 0 && now >= search) { foreach (ILamp x in Find()) { Logi m = x as Logi; if (m != null && m.Name == name) held.Add(new Held { Lamp = x, At = -99 }); else x.Close(); } search = clock.Elapsed.TotalSeconds + Again; }
+            string want = l.Key + (dark ? "|off" : ""); for (int i = held.Count - 1; i >= 0; i--)
+            {
+                Held h = held[i]; Logi m = (Logi)h.Lamp; now = clock.Elapsed.TotalSeconds; bool same = h.Worn == want; if (same && (dark || now - h.Whole <= 10) || now - h.At < h.Lamp.Gap) continue; h.At = now; if (same && m.Kept) { h.Whole = now; h.Bad = 0; continue; }
+                if (m.Wear(l, dark)) { h.Worn = want; h.Whole = now; h.Bad = 0; } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); }
+            }
+            return 500;
+        }
         void Drop() { Let(true); foreach (Held h in held) h.Lamp.Close(); held.Clear(); }
         void Run()
         {
-            Stopwatch clock = Stopwatch.StartNew(); double search = 0, moved = 0; Rgb[] before = null;
+            Stopwatch clock = Stopwatch.StartNew(); double search = 0, moved = 0; Rgb[] before = null; bool alone = false;
             while (!stopping)
             {
+                MouseLight mine; string name; lock (gate) { mine = own; name = whose; } if (alone != (!on && mine != null)) { alone = !alone; Drop(); search = 0; before = null; } if (alone) { story = null; wake.WaitOne(Solo(mine, name, clock, ref search)); continue; }
                 if (!on) { Drop(); story = null; search = 0; before = null; wake.WaitOne(); continue; }
                 Rgb[] f; lock (gate) f = next; double now = clock.Elapsed.TotalSeconds; if (f == null) { wake.WaitOne(200); continue; }
                 // Nobody here: a wireless mouse has to be able to sleep. Lights that are off stay off.
@@ -78,23 +95,39 @@ namespace BoxBox
             List<ILamp> l = new List<ILamp>(); busy = mute = false; bool hub = false; foreach (Process p in Process.GetProcessesByName("lghub_agent")) { hub = true; p.Dispose(); }
             foreach (Hid.Port p in Hid.Ports())
             {
-                if (stopping || !on) break; bool logi = p.Page == 0xFF00 && p.Usage == 2 && p.Out == 20 && p.Path.IndexOf("vid_046d", StringComparison.OrdinalIgnoreCase) >= 0, sonix = Sonix.Mine(p); if (!logi && !sonix && p.Page != 0x59) continue;
+                if (stopping || !on) break; bool logi = Logi.Speaks(p), sonix = Sonix.Mine(p); if (!logi && !sonix && p.Page != 0x59) continue;
                 if (logi && hub) { busy = true; continue; } DateTime until; if (silent.TryGetValue(p.Path, out until) && DateTime.UtcNow < until) { mute = true; continue; } int had = l.Count;
-                if (logi) { Hid.Wire w = Hid.Wire.Open(p.Path); if (w != null) { foreach (Logi one in Logi.All(w)) l.Add(one); if (l.Count == had) w.Close(); } } else if (sonix) { Hid.Wire w = Hid.Wire.Open(p.Path, 64); Sonix k = w == null ? null : Sonix.Open(w, p.Name, Sonix.Note); if (k != null) l.Add(k); else if (w != null) w.Close(); } else { Row r = Row.Open(p); if (r != null) l.Add(r); }
+                if (logi) { Hid.Wire w = Hid.Wire.Open(p.Path); if (w != null) { foreach (Logi one in Logi.All(w)) l.Add(one); if (l.Count == had) w.Close(); } } else if (sonix) { Hid.Wire w = Hid.Wire.Open(p.Path, 64); Sonix k = w == null ? null : Sonix.Open(w, p.Name, Sonix.NoteFor(p), Sonix.Newer(p)); if (k != null) l.Add(k); else if (w != null) w.Close(); } else { Row r = Row.Open(p); if (r != null) l.Add(r); }
                 if (l.Count == had && !logi) { mute = true; silent[p.Path] = DateTime.UtcNow.AddMinutes(10); }
             }
             return l;
         }
     }
 
-    /// Lights of Logitech, spoken to through their own receiver or cable (HID++ 2.0, feature 0x8071, rgbEffects). Every
-    /// colour goes only to the memory that is lost without power: the profile the person saved in the mouse is never written.
+    /// Lights of Logitech, spoken to through their own receiver or cable (HID++ 2.0, features 0x8071 and, on older things, 0x8070). What each
+    /// zone can do is asked to the thing itself. Every colour goes only to the memory that is lost without power: the profile the person
+    /// saved in the mouse is never written here.
     internal sealed class Logi : ILamp
     {
         internal interface IWire { void Send(byte[] b); byte[] Hear(int ms); void Close(); } // Hear: the next message, or null
-        const byte Mine = 0x0B, Static = 1, Volatile = 1; readonly IWire wire; readonly byte who, feature, control, events; readonly byte[] still; bool taken;
+        /// Something that also hears what the thing says by itself. What is given here runs on the thread that reads, so it must not ask anything.
+        internal interface IEar { void Listen(Action<byte[]> heard); }
+        /// The collection where long messages of HID++ go, of any thing of this maker: receiver or cable (FF00:2) and Bluetooth (FF43:202).
+        internal static bool Speaks(Hid.Port p) { return p.Out == 20 && (p.Page == 0xFF00 && p.Usage == 2 || p.Page == 0xFF43 && p.Usage == 0x0202) && p.Path.IndexOf("046d", StringComparison.OrdinalIgnoreCase) >= 0; }
+        const byte Mine = 0x0B, Static = 1, Cycle = 3, Breath = 0x0A, None = 0xFF; readonly IWire wire; readonly byte who, feature, control, events; readonly bool old; readonly byte[] still, breath, cycle; bool taken;
         public string Name { get; private set; } public double Gap { get { return .2; } } public bool Keeps { get { return false; } }
-        Logi(IWire w, byte id, byte f, byte c, byte e, byte[] effects) { wire = w; who = id; feature = f; control = c; events = e; still = effects; Name = "Logitech"; }
+        Logi(IWire w, byte id, byte f, bool older, byte c, byte e, byte[][] effects) { wire = w; who = id; feature = f; old = older; control = c; events = e; still = effects[0]; breath = effects[1]; cycle = effects[2]; Name = "Logitech"; }
+        /// Where each zone keeps the steady colour, the breathing and the cycle of colours; null when the thing has no lights that take a colour.
+        static byte[][] Effects(IWire w, byte id, byte f, bool old)
+        {
+            byte[] all = old ? Ask(w, id, f, 0) : Ask(w, id, f, 0, 0xFF, 0xFF, 0); if (all == null) return null; int zones = Math.Min((int)all[old ? 0 : 2], 16); byte[][] l = new byte[3][]; for (int k = 0; k < 3; k++) { l[k] = new byte[zones]; for (int z = 0; z < zones; z++) l[k][z] = None; } bool any = false;
+            for (byte z = 0; z < zones; z++) { byte[] c = old ? Ask(w, id, f, 1, z) : Ask(w, id, f, 0, z, 0xFF, 0); int n = c == null ? 0 : Math.Min((int)c[old ? 3 : 4], 32); for (byte e = 0; e < n; e++) { byte[] x = old ? Ask(w, id, f, 2, z, e) : Ask(w, id, f, 0, z, e, 0); if (x == null || x[2] != 0) continue; int k = x[3] == Static ? 0 : x[3] == Breath ? 1 : x[3] == Cycle ? 2 : -1; if (k < 0 || l[k][z] != None) continue; l[k][z] = e; any |= k == 0; } } return any ? l : null;
+        }
+        /// Which effects a thing runs by itself: "fixed", "breath", "cycle". Empty when it has no lights of this kind.
+        internal static string[] Kinds(IWire w, byte id)
+        {
+            List<string> l = new List<string>(); foreach (int page in new int[] { 0x8071, 0x8070 }) { byte f = Index(w, id, page); byte[][] e = f == 0 ? null : Effects(w, id, f, page == 0x8070); if (e == null) continue; string[] name = { "fixed", "breath", "cycle" }; for (int k = 0; k < 3; k++) if (Array.Exists(e[k], delegate(byte b) { return b != None; })) l.Add(name[k]); break; } return l.ToArray();
+        }
         /// The payload of the answer, or null when there is none or it is a refusal.
         internal static byte[] Ask(IWire w, byte who, byte feature, int fn, params byte[] a) { return Put(w, who, feature, fn, false, a); }
         /// One question at a time on each port, whoever asks: the light, the settings of the mouse and the battery share the same receiver.
@@ -106,57 +139,81 @@ namespace BoxBox
         static byte[] Talk(IWire w, byte who, byte feature, int fn, bool late, byte[] a)
         {
             byte[] b = new byte[20]; b[0] = 0x11; b[1] = who; b[2] = feature; b[3] = (byte)(fn << 4 | Mine); Array.Copy(a, 0, b, 4, a.Length);
-            try { for (int i = 0; i < 16 && w.Hear(0) != null; i++) { } /* an answer that came after its question was given up must not pass for this one */ w.Send(b); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 400) { int left = 400 - (int)Math.Min(400, t.ElapsedMilliseconds); byte[] r = w.Hear(late ? Math.Min(60, left) : left); if (r == null && late) { late = false; byte[] ping = new byte[20]; ping[0] = 0x11; ping[1] = who; ping[3] = 0x10 | 0x0E; ping[6] = 0x5A; w.Send(ping); continue; } if (r == null) return null; if (r.Length < 7 || r[1] != who) continue; if (r[2] == 0xFF && r[3] == feature && r[4] == b[3]) return null; if (r[2] == feature && r[3] == b[3]) { byte[] p = new byte[16]; Array.Copy(r, 4, p, 0, Math.Min(16, r.Length - 4)); return p; } } } catch (IOException) { } catch (ObjectDisposedException) { } return null;
+            try { for (int i = 0; i < 16 && w.Hear(0) != null; i++) { } /* an answer that came after its question was given up must not pass for this one */ w.Send(b); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 400) { int left = 400 - (int)Math.Min(400, t.ElapsedMilliseconds); byte[] r = w.Hear(late ? Math.Min(60, left) : left); if (r == null && late) { late = false; byte[] ping = new byte[20]; ping[0] = 0x11; ping[1] = who; ping[3] = 0x10 | 0x0E; ping[6] = 0x5A; w.Send(ping); continue; } if (r == null) return null; if (r.Length < 7 || r[1] != who && !(who == 0xFF && r[1] == 0)) /* by Bluetooth some answer as number 0 */ continue; if (r[2] == 0xFF && r[3] == feature && r[4] == b[3]) return null; if (r[2] == feature && r[3] == b[3]) { byte[] p = new byte[16]; Array.Copy(r, 4, p, 0, Math.Min(16, r.Length - 4)); return p; } } } catch (IOException) { } catch (ObjectDisposedException) { } return null;
         }
         internal static byte Index(IWire w, byte who, int f) { byte[] r = Ask(w, who, 0, 0, (byte)(f >> 8), (byte)f); return r == null ? (byte)0 : r[0]; }
         internal static List<Logi> All(IWire w)
         {
             List<Logi> l = new List<Logi>(); foreach (byte id in new byte[] { 1, 2, 3, 4, 5, 6, 0xFF })
             {
-                if (id == 0xFF && l.Count > 0 || Ask(w, id, 0, 1, 0, 0, 0x5A) == null) continue; byte f = Index(w, id, 0x8071); if (f == 0) continue; byte[] all = Ask(w, id, f, 0, 0xFF, 0xFF, 0), was = Ask(w, id, f, 5, 0); if (all == null || was == null) continue;
-                byte[] still = new byte[Math.Min(all[2], (byte)16)]; bool any = false; for (byte z = 0; z < still.Length; z++) { still[z] = 0xFF; byte[] c = Ask(w, id, f, 0, z, 0xFF, 0); for (byte e = 0; c != null && e < c[4]; e++) { byte[] x = Ask(w, id, f, 0, z, e, 0); if (x != null && x[2] == 0 && x[3] == Static) { still[z] = e; any = true; break; } } }
-                if (!any) continue; Logi one = new Logi(w, id, f, (byte)(was[1] & ~1), was[2], still); one.Called(); l.Add(one); // the bit of the colours is left clear: if it was set, it was by a program that is gone
+                if (id == 0xFF && l.Count > 0 || Ask(w, id, 0, 1, 0, 0, 0x5A) == null) continue; bool older = false; byte f = Index(w, id, 0x8071); if (f == 0) { f = Index(w, id, 0x8070); older = true; } if (f == 0) continue; byte[] was = older ? new byte[16] : Ask(w, id, f, 5, 0); byte[][] e = was == null ? null : Effects(w, id, f, older); if (e == null) continue;
+                Logi one = new Logi(w, id, f, older, (byte)(was[1] & ~1), was[2], e); one.Called(); l.Add(one); // the bit of the colours is left clear: if it was set, it was by a program that is gone
             }
             return l;
         }
         void Called() { string s = Called(wire, who); if (s != null) Name = s; }
         /// The name the thing gives itself, or null.
         internal static string Called(IWire wire, byte who) { byte f = Index(wire, who, 5); if (f == 0) return null; byte[] n = Ask(wire, who, f, 0); if (n == null) return null; StringBuilder s = new StringBuilder(); while (s.Length < n[0]) { byte[] p = Ask(wire, who, f, 1, (byte)s.Length); if (p == null) return null; int had = s.Length; foreach (byte c in p) if (s.Length < n[0] && c >= 32 && c < 127) s.Append((char)c); if (s.Length == had) return null; } return s.Length > 0 ? s.ToString() : null; }
+        /// Whether the computer is still in charge of the light: a mouse that slept forgets it.
+        internal bool Kept { get { if (!taken) return false; byte[] now = Ask(wire, who, feature, old ? 7 : 5, 0); return now != null && (now[old ? 0 : 1] & 1) != 0; } }
+        bool Take() { if (Kept) return true; taken = (old ? Ask(wire, who, feature, 8, 1, 1) : Ask(wire, who, feature, 5, 1, (byte)(control | 1), events)) != null; return taken; }
+        /// One effect in one zone: ten bytes that depend on the effect, and then where it is kept, always the memory that is lost.
+        bool Put(byte zone, byte effect, byte[] ten) { byte[] a = new byte[13]; a[0] = zone; a[1] = effect; Array.Copy(ten, 0, a, 2, 10); a[12] = (byte)(old ? 0 : 1); return Ask(wire, who, feature, old ? 3 : 1, a) != null; }
+        static byte[] Ten(Rgb c) { byte[] t = new byte[10]; t[0] = (byte)c.Byte(0); t[1] = (byte)c.Byte(1); t[2] = (byte)c.Byte(2); return t; }
         public bool Set(Rgb[] f)
         {
             // Asked again each time the whole colour is repeated: a mouse that slept forgets who was in charge.
-            Rgb c = f[f.Length - 1]; /* it sits to the right of the keyboard, so waves run into it */ byte[] now = taken ? Ask(wire, who, feature, 5, 0) : null; if (now == null || (now[1] & 1) == 0) { if (Ask(wire, who, feature, 5, 1, (byte)(control | 1), events) == null) { taken = false; return false; } taken = true; }
-            for (byte z = 0; z < still.Length; z++) if (still[z] != 0xFF && Ask(wire, who, feature, 1, z, still[z], (byte)c.Byte(0), (byte)c.Byte(1), (byte)c.Byte(2), 0, 0, 0, 0, 0, 0, 0, Volatile) == null) return false; return true;
+            Rgb c = f[f.Length - 1]; /* it sits to the right of the keyboard, so waves run into it */ if (!Take()) return false;
+            for (byte z = 0; z < still.Length; z++) if (still[z] != None && !Put(z, still[z], Ten(c))) return false; return true;
         }
-        public void Free() { if (taken) Ask(wire, who, feature, 5, 1, control, events); taken = false; }
+        /// An effect that the mouse runs by itself. A zone without that effect gets the steady colour. dark: off, because nobody is here.
+        internal bool Wear(MouseLight l, bool dark)
+        {
+            if (!Take()) return false; Rgb c; if (dark || l.Mode == "off" || !Rgb.TryHex(l.Color, out c)) c = new Rgb(); byte strength = (byte)l.Strength; for (byte z = 0; z < still.Length; z++)
+            {
+                byte[] t = Ten(c); if (!dark && l.Mode == "breath" && breath[z] != None) { t[3] = (byte)(l.Period >> 8); t[4] = (byte)l.Period; t[6] = strength; if (!Put(z, breath[z], t)) return false; }
+                else if (!dark && l.Mode == "cycle" && cycle[z] != None) { t = new byte[10]; t[5] = (byte)(l.Period >> 8); t[6] = (byte)l.Period; t[7] = strength; if (!Put(z, cycle[z], t)) return false; }
+                else if (still[z] != None && !Put(z, still[z], Ten(new Rgb(c.R * l.Strength / 100, c.G * l.Strength / 100, c.B * l.Strength / 100)))) return false;
+            }
+            return true;
+        }
+        public void Free() { if (taken) { if (old) Ask(wire, who, feature, 8, 0, 0); else Ask(wire, who, feature, 5, 1, control, events); } taken = false; }
         public void Close() { wire.Close(); }
     }
 
-    /// A keyboard with the Sonix chip 0C45:5004 on the cable (Redragon Draconic). Eight numbers say how it shines: mode, strength,
-    /// speed, way, any colour, red, green, blue. They stay in the keyboard without power, so what it had is read first, kept in a
-    /// file until it is given back, and nothing is written when it already shines like that.
+    /// A keyboard of the Sonix and EVision family on the cable (Redragon, Glorious, Ajazz, Tecware and others). Eight numbers say how it
+    /// shines: mode, strength, speed, way, any colour, red, green, blue. They stay in the keyboard without power, so what it had is read
+    /// first, kept in a file until it is given back, and nothing is written when it already shines like that. The newer ones keep three
+    /// groups of settings, 64 bytes apart, and a first byte that says which one is in use. Measured on the 0C45:5004; the others come
+    /// from the list that OpenRGB published, and are left alone unless their answer makes sense twice.
     internal sealed class Sonix : ILamp
     {
-        readonly Logi.IWire wire; readonly byte[] was; readonly string note; public string Name { get; private set; } public double Gap { get { return 5; } } public bool Keeps { get { return true; } }
+        readonly Logi.IWire wire; readonly byte[] was; readonly string note; readonly int at; readonly bool newer; public string Name { get; private set; } public double Gap { get { return 5; } } public bool Keeps { get { return true; } }
         internal static string Note { get { return Path.Combine(Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location), "teclado-antes.txt"); } }
-        Sonix(Logi.IWire w, string name, string file, byte[] before) { wire = w; Name = string.IsNullOrEmpty(name) ? "Redragon" : name; note = file; was = before; }
-        internal static bool Mine(Hid.Port p) { return p.Page == 0xFF1C && p.Usage == 0x92 && p.Out == 64 && p.Path.IndexOf("vid_0c45&pid_5004", StringComparison.OrdinalIgnoreCase) >= 0; }
-        internal static byte[] Pack(byte command, byte[] data, int size) { byte[] b = new byte[64]; b[0] = 4; b[3] = command; b[4] = (byte)size; if (data != null) Array.Copy(data, 0, b, 8, data.Length); int sum = 0; for (int i = 3; i < 64; i++) sum += b[i]; b[1] = (byte)sum; b[2] = (byte)(sum >> 8); return b; }
-        static byte[] Ask(Logi.IWire w, byte command, byte[] data, int size)
+        Sonix(Logi.IWire w, string name, string file, byte[] before, int where, bool v2) { wire = w; Name = string.IsNullOrEmpty(name) ? "Redragon" : name; note = file; was = before; at = where; newer = v2; }
+        static readonly string[] First = { "0c45:5004", "0c45:5104", "0c45:5204", "0c45:652f", "0c45:7672", "0c45:7698", "0c45:8513", "0c45:8520", "320f:5000", "320f:502a", "320f:505b", "320f:5064", "320f:5078", "320f:5084" }, Second = { "320f:5041", "320f:5055", "320f:50f6", "3299:0012" };
+        static bool Any(Hid.Port p, string[] l) { foreach (string x in l) if (p.Path.IndexOf("vid_" + x.Substring(0, 4) + "&pid_" + x.Substring(5), StringComparison.OrdinalIgnoreCase) >= 0) return true; return false; }
+        internal static bool Newer(Hid.Port p) { return Any(p, Second); }
+        internal static bool Mine(Hid.Port p) { return p.Page == 0xFF1C && p.Usage == 0x92 && p.Out == 64 && (Any(p, First) || Any(p, Second)); }
+        /// One file for each model, or two keyboards would get the light of one another.
+        internal static string NoteFor(Hid.Port p) { int i = p.Path.IndexOf("pid_", StringComparison.OrdinalIgnoreCase); string id = i < 0 || i + 8 > p.Path.Length ? "" : p.Path.Substring(i + 4, 4).ToLowerInvariant(); return id == "" || id == "5004" ? Note : Path.Combine(Path.GetDirectoryName(Note), "teclado-antes-" + id + ".txt"); }
+        internal static byte[] Pack(byte command, byte[] data, int size, int at = 0) { byte[] b = new byte[64]; b[0] = 4; b[3] = command; b[4] = (byte)size; b[5] = (byte)at; b[6] = (byte)(at >> 8); if (data != null) Array.Copy(data, 0, b, 8, data.Length); int sum = 0; for (int i = 3; i < 64; i++) sum += b[i]; b[1] = (byte)sum; b[2] = (byte)(sum >> 8); return b; }
+        static byte[] Ask(Logi.IWire w, byte command, byte[] data, int size, int at = 0)
         {
-            try { for (int i = 0; i < 16 && w.Hear(0) != null; i++) { } w.Send(Pack(command, data, size)); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 700) { byte[] r = w.Hear(700 - (int)Math.Min(699, t.ElapsedMilliseconds)); if (r == null) return null; if (r.Length == 64 && r[0] == 4 && r[3] == command) return r; } } catch (IOException) { } catch (ObjectDisposedException) { } return null;
+            try { for (int i = 0; i < 16 && w.Hear(0) != null; i++) { } w.Send(Pack(command, data, size, at)); Stopwatch t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 700) { byte[] r = w.Hear(700 - (int)Math.Min(699, t.ElapsedMilliseconds)); if (r == null) return null; if (r.Length == 64 && r[0] == 4 && r[3] == command) return r; } } catch (IOException) { } catch (ObjectDisposedException) { } return null;
         }
         static bool Sane(byte[] v) { return v != null && v.Length == 8 && v[0] >= 1 && v[0] <= 0x14 && v[1] <= 4 && v[2] <= 5; }
         internal static bool Same(byte[] a, byte[] b) { if (a == null || b == null) return false; for (int i = 0; i < 8; i++) if (a[i] != b[i]) return false; return true; }
-        static byte[] Read(Logi.IWire w) { byte[] r; if (Ask(w, 1, null, 0) == null) return null; try { r = Ask(w, 5, null, 8); } finally { Ask(w, 2, null, 0); } if (r == null) return null; byte[] v = new byte[8]; Array.Copy(r, 8, v, 0, 8); return v; }
+        static byte[] Read(Logi.IWire w, int at, int size) { byte[] r; if (Ask(w, 1, null, 0) == null) return null; try { r = Ask(w, 5, null, size, at); } finally { Ask(w, 2, null, 0); } if (r == null) return null; byte[] v = new byte[size]; Array.Copy(r, 8, v, 0, size); return v; }
         /// Read twice: a keyboard that does not say clearly how it shines now is left alone, since it could not be given back.
-        internal static Sonix Open(Logi.IWire w, string name, string file)
+        internal static Sonix Open(Logi.IWire w, string name, string file, bool v2 = false)
         {
-            byte[] a = Read(w), b = Read(w), before = null; if (!Sane(a) || !Same(a, b)) return null; try { if (File.Exists(file)) { byte[] kept = Convert.FromBase64String(File.ReadAllText(file).Trim()); if (Sane(kept)) before = kept; } } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (FormatException) { } return new Sonix(w, name, file, before ?? a);
+            int at = 0; if (v2) { byte[] group = Read(w, 0, 1); if (group == null || group[0] > 2) return null; at = 1 + 0x40 * group[0]; } byte[] a = Read(w, at, 8), b = Read(w, at, 8), before = null; if (!Sane(a) || !Same(a, b)) return null;
+            try { if (File.Exists(file)) { string[] f = File.ReadAllText(file).Trim().Split('|'); byte[] kept = Convert.FromBase64String(f[0]); int where; if (Sane(kept) && (f.Length < 2 || int.TryParse(f[1], out where) && where == at)) before = kept; } } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (FormatException) { } return new Sonix(w, name, file, before ?? a, at, v2);
         }
-        bool Put(byte[] v) { byte[] now = Read(wire); if (now == null) return false; if (Same(now, v)) return true; if (Ask(wire, 1, null, 0) == null) return false; try { Ask(wire, 6, v, 8); } finally { Ask(wire, 2, null, 0); } return Same(Read(wire), v); }
+        bool Put(byte[] v) { byte[] now = Read(wire, at, 8); if (now == null) return false; if (Same(now, v)) return true; if (Ask(wire, 1, null, 0) == null) return false; try { Ask(wire, 6, v, 8, at); } finally { Ask(wire, 2, null, 0); } return Same(Read(wire, at, 8), v); }
         public bool Set(Rgb[] f) { Rgb c = f[f.Length / 2]; return Wear(new byte[] { 6, 4, 3, 0, 0, (byte)c.Byte(0), (byte)c.Byte(1), (byte)c.Byte(2) }); }
-        internal bool Wear(byte[] v) { try { if (!File.Exists(note)) File.WriteAllText(note, Convert.ToBase64String(was)); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } return Put(v); }
+        internal bool Wear(byte[] v) { if (newer && v[4] != 0) { v = (byte[])v.Clone(); v[4] = 255; } try { if (!File.Exists(note)) File.WriteAllText(note, Convert.ToBase64String(was) + (newer ? "|" + at : "")); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } return Put(v); }
         /// The effect of the keyboard itself that looks like the chosen one, or null when its colours can simply be followed.
         internal static byte[] Twin(Config c)
         {
@@ -218,9 +275,14 @@ namespace BoxBox
             finally { SetupDiDestroyDeviceInfoList(s); } return l;
         }
         /// A port, opened once however many parts of the program use it. The last one to leave closes it; one that broke is never handed out again.
-        internal sealed class Wire : Logi.IWire
+        internal sealed class Wire : Logi.IWire, Logi.IEar
         {
-            sealed class Port_ { public FileStream S; public IAsyncResult Waiting; public byte[] Into; public int Users, Size; public volatile bool Dead; }
+            sealed class Port_ { public FileStream S; public IAsyncResult Waiting; public byte[] Into; public int Users, Size; public volatile bool Dead; public BlockingCollection<byte[]> Heard; /* from the moment somebody listens, one thread does all of the reading */ public readonly List<Action<byte[]>> Ears = new List<Action<byte[]>>(); } readonly List<Action<byte[]>> mine = new List<Action<byte[]>>();
+            public void Listen(Action<byte[]> heard) { lock (p) { Here(); lock (p.Ears) p.Ears.Add(heard); mine.Add(heard); if (p.Heard != null) return; p.Heard = new BlockingCollection<byte[]>(); Thread t = new Thread(Pump, 256 * 1024); t.IsBackground = true; t.Start(); } }
+            void Pump()
+            {
+                Port_ q = p; while (!q.Dead) { byte[] r; try { if (q.Waiting == null) { q.Into = new byte[q.Size]; q.Waiting = q.S.BeginRead(q.Into, 0, q.Size, null, null); } int n = q.S.EndRead(q.Waiting); q.Waiting = null; r = new byte[n]; Array.Copy(q.Into, r, n); } catch (IOException) { q.Dead = true; return; } catch (ObjectDisposedException) { q.Dead = true; return; } catch (OperationCanceledException) { q.Dead = true; return; } catch (InvalidOperationException) { q.Dead = true; return; } Action<byte[]>[] l; lock (q.Ears) l = q.Ears.ToArray(); foreach (Action<byte[]> a in l) a(r); if (r.Length < 5 || r[2] != 0xFF && (r[3] & 15) == 0) continue; /* said by itself: no question waits for it */ byte[] past; while (q.Heard.Count >= 64) q.Heard.TryTake(out past); /* nobody asked for these */ q.Heard.Add(r); }
+            }
             static readonly Dictionary<string, Port_> all = new Dictionary<string, Port_>(StringComparer.OrdinalIgnoreCase); readonly Port_ p; readonly string path; volatile bool closed; Wire(string at, Port_ port) { path = at; p = port; }
             internal object Gate { get { return p; } } internal bool Broken { get { return closed || p.Dead; } }
             internal static Wire Open(string path, int size = 20)
@@ -230,8 +292,8 @@ namespace BoxBox
             void Here() { if (closed || p.Dead) throw new ObjectDisposedException("Wire"); }
             public void Send(byte[] b) { Here(); try { p.S.Write(b, 0, b.Length); p.S.Flush(); } catch (IOException) { p.Dead = true; throw; } }
             /// A read that got nothing stays open and serves the next question, or it would swallow that answer.
-            public byte[] Hear(int ms) { Here(); try { if (p.Waiting == null) { p.Into = new byte[p.Size]; p.Waiting = p.S.BeginRead(p.Into, 0, p.Size, null, null); } if (!p.Waiting.AsyncWaitHandle.WaitOne(Math.Max(1, ms))) return null; IAsyncResult w = p.Waiting; p.Waiting = null; int n = p.S.EndRead(w); byte[] r = new byte[n]; Array.Copy(p.Into, r, n); return r; } catch (IOException) { p.Dead = true; throw; } }
-            public void Close() { lock (all) { if (closed) return; closed = true; if (--p.Users > 0) return; Port_ now; if (all.TryGetValue(path, out now) && now == p) all.Remove(path); } lock (p) try { p.S.Dispose(); } catch (IOException) { } }
+            public byte[] Hear(int ms) { Here(); if (p.Heard != null) { byte[] said; return p.Heard.TryTake(out said, Math.Max(0, ms)) ? said : null; } try { if (p.Waiting == null) { p.Into = new byte[p.Size]; p.Waiting = p.S.BeginRead(p.Into, 0, p.Size, null, null); } if (!p.Waiting.AsyncWaitHandle.WaitOne(Math.Max(1, ms))) return null; IAsyncResult w = p.Waiting; p.Waiting = null; int n = p.S.EndRead(w); byte[] r = new byte[n]; Array.Copy(p.Into, r, n); return r; } catch (IOException) { p.Dead = true; throw; } }
+            public void Close() { lock (p.Ears) foreach (Action<byte[]> a in mine) p.Ears.Remove(a); lock (all) { if (closed) return; closed = true; if (--p.Users > 0) return; Port_ now; if (all.TryGetValue(path, out now) && now == p) all.Remove(path); } lock (p) try { p.S.Dispose(); } catch (IOException) { } }
         }
     }
 }

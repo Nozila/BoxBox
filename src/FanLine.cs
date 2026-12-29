@@ -19,7 +19,7 @@ namespace BoxBox
         /// Hotter never means slower.
         void Repair()
         {
-            foreach (int[] p in Points) { p[0] = Math.Max(20, Math.Min(95, p[0])); p[1] = Math.Max(0, Math.Min(100, p[1])); } Points.Sort(delegate(int[] a, int[] b) { return a[0].CompareTo(b[0]); }); for (int i = Points.Count - 1; i > 0; i--) if (Points[i][0] == Points[i - 1][0]) Points.RemoveAt(i - 1); if (Points.Count > Most) Points.RemoveRange(Most, Points.Count - Most); for (int i = 1; i < Points.Count; i++) Points[i][1] = Math.Max(Points[i][1], Points[i - 1][1]);
+            foreach (int[] p in Points) { p[0] = Math.Max(20, Math.Min(95, p[0])); p[1] = Math.Max(0, Math.Min(100, p[1])); } for (int i = Points.Count - 2; i >= 0; i--) if (Points.FindIndex(i + 1, delegate(int[] x) { return x[0] == Points[i][0]; }) >= 0) Points.RemoveAt(i); /* the last one written for a temperature is the one that counts, and sorting does not keep the order of equals */ Points.Sort(delegate(int[] a, int[] b) { return a[0].CompareTo(b[0]); }); if (Points.Count > Most) Points.RemoveRange(Most, Points.Count - Most); for (int i = 1; i < Points.Count; i++) Points[i][1] = Math.Max(Points[i][1], Points[i - 1][1]);
         }
         public string Text { get { StringBuilder b = new StringBuilder(); foreach (int[] p in Points) b.Append(b.Length > 0 ? ";" : "").Append(p[0].ToString(CultureInfo.InvariantCulture)).Append(':').Append(p[1].ToString(CultureInfo.InvariantCulture)); return b.ToString(); } }
         /// limit: the temperature the chip itself calls its limit. From three degrees below it, everything.
