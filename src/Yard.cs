@@ -31,6 +31,8 @@ namespace BoxBox
         {
             Back r = Once(u, method, body, type, null, most, ms, heads); if (r == null || r.Code != 401 || string.IsNullOrEmpty(user)) return r; string proof = Proof(r.Auth, user, pass, method, u.PathAndQuery); return proof == null ? r : Once(u, method, body, type, proof, most, ms, heads);
         }
+        /// The same, but the password only goes hidden: a device that wants it open over the network does not get it.
+        internal static Back Shy(Uri u, byte[] body, string type, string user, string pass, int most, int ms, params string[] heads) { Back r = Once(u, "POST", body, type, null, most, ms, heads); if (r == null || r.Code != 401) return r; string proof = Proof(r.Auth, user, pass, "POST", u.PathAndQuery); return proof == null || !proof.StartsWith("Digest ") ? r : Once(u, "POST", body, type, proof, most, ms, heads); }
         internal static HttpWebRequest Open(Uri u, string method, string proof, int ms)
         {
             if (!Home(u.DnsSafeHost) || u.Scheme != "http" && u.Scheme != "https") throw new InvalidOperationException(Lang.T("Esse endereço não é da sua rede.")); HttpWebRequest q = (HttpWebRequest)WebRequest.Create(u); q.Method = method; q.Proxy = null; q.AllowAutoRedirect = false; q.KeepAlive = false; q.Timeout = q.ReadWriteTimeout = ms; q.MaximumResponseHeadersLength = 16; q.UserAgent = "BoxBox"; q.ServicePoint.Expect100Continue = false; q.ServicePoint.ConnectionLimit = 8;

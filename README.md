@@ -56,7 +56,8 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6", "quando chegar um PDF nos downloads, me avisa". O que usa a tela espera o jogo fechar.
 - **Arquivos em ordem.** Organiza pastas por tipo ou por mês, mostra antes o que vai mover, nunca apaga e desfaz tudo.
 - **Lê o seu e-mail, se você ligar.** Conta os não lidos, avisa quando chega o de alguém e responde sobre eles. Só lê: não marca, não apaga e não envia.
-- **Cuida da casa.** "Apaga a luz da sala", pelo seu [Home Assistant](https://www.home-assistant.io). Fechaduras, alarmes e portões ficam de fora.
+- **Cuida da casa.** "Apaga a luz da sala", pelo seu [Home Assistant](https://www.home-assistant.io) ou direto em lâmpadas e tomadas de algumas marcas. Fechaduras, alarmes e portões ficam de fora.
+- **Rede e câmeras.** Mostra quem está no seu Wi-Fi e as portas abertas no roteador, abre as câmeras da casa e avisa quando algo se mexe. Só olha a rede quando você pede, e as imagens ficam no seu computador. Abre porta no roteador para um aparelho da casa, com hora para fechar, e manda um vídeo ou uma foto para a TV, sempre depois do seu sim.
 - **Terminal e compras, se você ligar.** Os dois nascem desligados. Cada comando aparece inteiro na tela e só roda com o seu sim. Na compra, ele mostra o total e espera a sua resposta.
 - **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io).
 
@@ -68,7 +69,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
 - **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, som só do jogo e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
 - **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. A prévia repete a sua última partida medida, segundo a segundo. É uma janela por cima: nada é colocado dentro do jogo.
-- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco e, com o SteamCMD da Valve, atualiza sem abrir a loja.
+- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa (“passa esse jogo para o D”), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
 - **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
 - **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
 - **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda os ajustes do driver da NVIDIA, e a cor, a taxa e a escala da tela em cada jogo, com volta ao original ao sair.
@@ -80,7 +81,10 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Perfis.** Energia, ventoinhas, placa, overlay e luz juntos, com um atalho para cada perfil e troca sozinha ao sair da tomada. O que aparece depende do computador.
 - **Tela e som.** Brilho, taxa de atualização, tom mais quente à noite, volume, Wi-Fi e Bluetooth.
 - **Suas teclas.** Escolha uma tecla e o que ela pede, como "abre o Discord, volume em 20".
-- **Placa NVIDIA.** Clock, memória, limite de energia e undervolt, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
+- **Sua mesa.** Mouse, teclado e microfone em uma aba: botões, macros, sensibilidade e perfis por programa em mouses Logitech, a luz do teclado e os controles do Blue Yeti X.
+- **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
+- **Driver com motivo.** Lê as notas da NVIDIA, cruza com os seus jogos e quedas, e diz se vale trocar. Quem instala é você. Do fabricante do computador, abre a página oficial e compara a lista de drivers e BIOS que você copiar de lá.
+- **Ajuste da placa com prova.** Põe lado a lado as partidas no original e com o ajuste: FPS, calor, energia e clock. Só conclui com 3 de cada lado.
 - **Teste do processador.** Um minuto de carga máxima, sem jogo aberto, para ver quanto clock a refrigeração aguenta.
 - **Menu rápido.** Com o botão direito no ícone perto do relógio, você troca energia, ventoinhas e overlay. Cada opção diz em uma linha o que faz.
 - **No jogo.** Foto, gravação e os últimos momentos por atalho, com o gravador do Windows ou o do Box Box, e a tecla Windows travada enquanto você joga.
@@ -107,14 +111,17 @@ Memória cheia, tela presa em 60 Hz, placa esquentando mais que o normal da sua 
 - **Modo tripé, em pé ou deitado.** Celular ao lado enquanto você joga: FPS, calor e memória em números grandes, volume, voz e até seis botões que você escolhe, com a tela acesa.
 - **Conversa por voz, sem usar as mãos.** Toque no microfone uma vez e fale. Ele responde falando e volta a ouvir, até você encerrar.
 - **Rede própria.** O celular e o computador conversam cifrados de ponta a ponta, por um [carteiro](carteiro) que é seu e não lê nada, ou direto, quando você liga e a rede deixa. [Como funciona](docs/REDE.md). Se preferir, use o [Tailscale](https://tailscale.com).
+- **A tela do computador no celular.** Imagem ao vivo, toque, teclado, som e um modo para jogar. Começa desligada, e o computador pergunta antes de mostrar.
 - **Arquivos dos dois lados.** "Manda o arquivo contrato no celular", ou mande do celular e escreva "guarda".
 - **Sessões de IA em um lugar só.** As conversas do Claude Code, do Codex e do Antigravity deste computador, com o estado de cada uma e as últimas mensagens. Começa desligado. Dá para responder a uma conversa do Claude que já terminou. [O que cada ferramenta deixa ler](docs/SESSOES.md).
 - **Continua com o PC desligado.** O celular mostra o que viu por último, guarda os pedidos para quando ele voltar e toca os lembretes na hora. Se você permitir, responde com a sua chave do Gemini.
-- **Onde você já conversa.** WhatsApp, Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O ntfy e o e-mail recebem só avisos.
+- **Onde você já conversa.** WhatsApp, Telegram, Discord, Slack, Teams, Matrix, Mattermost e Zulip recebem pedidos e avisos. O Signal também, por um programa livre que você instala. O ntfy e o e-mail recebem só avisos.
 
 O WhatsApp é experimental: não há caminho oficial, então o Box Box entra como um aparelho conectado ao seu número, só na sua conversa com você mesmo, e o WhatsApp pode desconectar ou bloquear a conta. O Telegram é o mais seguro.
 
 Mexer em programas, arquivos e jogos só funciona com o computador ligado. O uso com ele desligado precisa da rede própria.
+
+- **SMS pelo seu celular.** Lê e manda por Bluetooth, sem app e sem conta. Antes de mandar, mostra para quem e o texto.
 
 ### Cuida do dia
 
@@ -203,12 +210,16 @@ Comando de firmware só vai para modelo testado, porque o mesmo número pode sig
 
 O que ainda não foi conferido em uso real:
 
-- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em 40 pedidos inéditos, ele cumpriu 31 com o Gemini e disse 4 vezes que estava pronto sem estar. Com o modelo local menor, em outros 40, cumpriu 22 e errou assim em 12.
+- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em 40 pedidos inéditos, uma versão anterior cumpriu 31 com o Gemini e disse 4 vezes que estava pronto sem estar. Com o modelo local menor, em 37 pedidos inéditos medidos em 29 de dezembro de 2026, ele cumpriu 25 e errou assim em 7.
 - A gravação de vídeo dentro de um jogo. Foi conferida em uma janela comum.
+- A rede da casa, as câmeras, as TVs e as lâmpadas com aparelhos de verdade. Foram testadas com aparelhos imitados.
+- Mudar um jogo de disco, os downloads pelo SteamCMD e a volta dos salvos com jogos de verdade.
 - O e-mail, a casa inteligente, o ditado, os perfis com atalho e o limite de energia da placa. O e-mail e a casa foram testados contra servidores simulados.
 - As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
 - O painel, a voz pelo celular, a rede própria, os avisos e o uso com o PC desligado em um celular de verdade. Foram testados em um navegador com o tamanho de um celular.
 - O WhatsApp com um número conectado. A ligação com o servidor e o código QR foram conferidos; a conversa, só com uma imitação.
+- O SMS com um celular de verdade e o Signal com uma conta. Foram testados com imitações dos dois.
+- A sua voz gravada, a dublagem de vídeo e interromper falando por cima, com pessoas e caixa de som.
 - As ações repetidas dentro de um jogo, o terminal e as compras.
 - A versão leve em uso no Linux e no macOS, com o agente dela em janelas de verdade. Os testes rodam nos dois, em computadores do GitHub, com janelas inventadas.
 - Os ajustes do driver da NVIDIA, e os arquivos de todos os jogos.

@@ -5409,7 +5409,6 @@ Gama	Gamma
 Clareia ou escurece os tons do meio. O preto continua preto.	Lightens or darkens the middle tones. Black stays black.
 Contraste	Contrast
 Luz da imagem	Picture light
-Mexe só na tela, com o jogo na frente, e volta sozinho ao sair, mesmo depois de uma queda de energia. Não há vibração de cor (Digital Vibrance): a NVIDIA não publica essa função, então ela só existe no painel dela.	Changes only the screen, with the game in front, and goes back by itself when you leave, even after a power cut. There is no Digital Vibrance: NVIDIA does not publish that function, so it only exists in its own panel.
 Liga ou desliga pelo Windows ao abrir. A tela pisca na troca.	Turned on or off through Windows when the game opens. The screen blinks during the change.
 O que acontece quando o jogo usa uma resolução menor que a da tela.	What happens when the game uses a resolution lower than the screen's.
 Manter a proporção	Keep the aspect ratio
@@ -6069,12 +6068,10 @@ Voltar para os salvos de 	Go back to the saves from
 Os salvos voltaram.	The saves are back.
  Há mais 	 There are another 
  Este jogo também usa a nuvem da 	 This game also uses the cloud of 
- Uma parte fica no Registro do Windows e não entra na cópia.	 A part is in the Windows Registry and does not go into the copy.
 Guardar agora	Keep now
 A última cópia já está igual ao jogo.	The last copy is already the same as the game.
 Cópia guardada e conferida.	Copy kept and checked.
 Sei onde este jogo guarda o progresso, e não há nada lá ainda.	I know where this game keeps the progress, and there is nothing there yet.
-Este jogo guarda o progresso no Registro do Windows, que não entra na cópia.	This game keeps the progress in the Windows Registry, which does not go into the copy.
 Este jogo não está na lista de lugares, então não sei onde ele guarda o progresso.	This game is not in the list of places, so I do not know where it keeps the progress.
 Para saber onde cada jogo guarda o progresso, baixo uma lista pública do projeto Ludusavi, com cerca de 3 MB. Nada sobre os seus jogos é enviado.	To know where each game keeps the progress, I download a public list from the Ludusavi project, about 3 MB. Nothing about your games is sent.
 Atualizar a lista de lugares	Update the list of places
@@ -6085,3 +6082,376 @@ As cópias ficam em Documentos, Box Box, Salvos, e nunca são apagadas por mim.	
 Quem remove é o desinstalador da própria loja. Antes, guardo uma cópia dos salvos que eu achar. Confira também se o seu progresso está na nuvem.	The uninstaller of the store itself removes it. Before that, I keep a copy of the saves I find. Also check that your progress is in the cloud.
 Guardando os salvos de 	Keeping the saves of 
 Guardando os salvos…	Keeping the saves…
+Conversa sem fim marcado	Open-ended conversation
+Ele continua ouvindo depois de cada resposta, até você dizer “era só isso” ou ficar em silêncio.	It keeps listening after each answer, until you say “that is all” or stay silent.
+Parar de falar quando você fala	Stop speaking when you speak
+Fale por cima e ele se cala na hora e ouve. Desligado, só “	Speak over it and it goes silent at once and listens. When off, only “
+, para” o interrompe.	, stop” interrupts it.
+Até mais.	See you.
+Certo, deixei para lá.	All right, I left it.
+O computador ou um jogo caiu	The computer or a game crashed
+Uma partida fora do normal	A match out of the ordinary
+A bateria está acabando	The battery is running out
+Compromisso da sua agenda chegando	Something in your calendar is coming up
+Combinado que venceu	A promise past its date
+Estou esperando a sua resposta	I am waiting for your answer
+Um pedido que ficou pelo caminho	A request that stopped on the way
+Uma conversa que ficou aberta	A conversation left open
+Uma tarefa que falhou	A task that failed
+Um download demorado terminou	A long download finished
+O disco está enchendo	The disk is filling up
+Daqui a 	In 
+ minutos: 	 minutes: 
+, e o prazo passou: 	, and the time for it has passed: 
+. Já fez, ou quer outro dia?	. Is it done, or do you want another day?
+Terminou de baixar: 	Finished downloading: 
+. Levou uns 	. It took about 
+O pedido “	The request “
+” ficou pelo caminho: 	” stopped on the way: 
+. Quer que eu tente de novo?	. Do you want me to try again?
+Ficou uma pergunta minha sem resposta: “	A question of mine was left without an answer: “
+Porque foi isto que eu medi ou você me contou: 	Because this is what I measured or you told me: 
+Combinado, não chamo mais você por isso. Dá para ligar de novo em Ajustes, Voz e IA.	Agreed, I will not call you about that again. You can turn it back on in Settings, Voice and AI.
+Certo. Sobre isso, fico quieto até 	All right. I will stay quiet about that until 
+Você pediu para deixar para depois. Volto em 	You asked me to leave it for later. I will be back on 
+Você respondeu 	You answered 
+. Por isso chamo cada vez menos.	. That is why I call less and less.
+%. No ritmo dos últimos 	%. At the pace of the last 
+ minutos, acaba em uns 	 minutes, it runs out in about 
+%, e fora da tomada.	%, and not plugged in.
+Ele chama você quando algo medido aqui, ou contado por você, pede atenção. Fica quieto em jogo, tela cheia, chamada e compromisso, e aprende com o que você ignora ou recusa. Só a IA deste computador participa; nada vai para a internet.	It calls you when something measured here, or told by you, needs attention. It stays quiet during a game, a full screen, a call or an appointment, and learns from what you ignore or refuse. Only the AI of this computer takes part; nothing goes to the internet.
+O celular encerrou a conversa.	The phone ended the conversation.
+O celular respondeu algo que não entendi.	The phone answered something I did not understand.
+Falta escolher o celular. Pareie ele com este computador pelo Bluetooth e ligue SMS em Ajustes, Conexões.	No phone chosen yet. Pair it with this computer over Bluetooth and turn on SMS in Settings, Connections.
+ não me deixou ler as mensagens. No celular, nos detalhes deste computador em Bluetooth, permita o acesso às mensagens.	 did not let me read the messages. On the phone, in the Bluetooth details of this computer, allow access to messages.
+Não achei as mensagens nesse celular.	I could not find the messages on that phone.
+Não consegui falar com 	I could not reach 
+. Veja se o Bluetooth dos dois está ligado, se ele está por perto e se o acesso às mensagens está permitido. O Vincular ao Celular, aberto, pode estar usando a mesma ligação.	. Check that Bluetooth is on for both, that it is nearby and that access to messages is allowed. Phone Link, when open, may be using the same connection.
+A ligação com 	The connection with 
+ caiu no meio.	 dropped halfway.
+Escolha o celular de novo, em Ajustes, Conexões.	Choose the phone again, in Settings, Connections.
+O celular atendeu, mas não mostrou as mensagens.	The phone answered but did not show the messages.
+Tudo certo: o celular atendeu e mostrou as mensagens.	All good: the phone answered and showed the messages.
+SMS só sai com você aqui para confirmar.	A text only goes out with you here to confirm.
+Para mandar SMS eu uso o seu celular, pelo Bluetooth. Pareie ele com este computador e ligue SMS em Ajustes, Conexões.	To send texts I use your phone, over Bluetooth. Pair it with this computer and turn on SMS in Settings, Connections.
+O que eu escrevo para 	What should I write to 
+? Diga tudo junto: manda um SMS para 	? Say it all together: send a text to 
+: chego em dez minutos.	: I'll be there in ten minutes.
+Isso é comprido demais para um SMS. Use até 1.000 letras.	That is too long for a text. Use up to 1,000 letters.
+Procurando 	Looking for 
+ nas mensagens do celular…	 in the phone's messages…
+ nas mensagens recentes do celular. Diga o número com DDD.	 in the phone's recent messages. Say the number with the area code.
+Achei mais de um número. Repita o pedido com o número certo:	I found more than one number. Ask again with the right number:
+Para ler SMS eu uso o seu celular, pelo Bluetooth. Pareie ele com este computador e ligue SMS em Ajustes, Conexões.	To read texts I use your phone, over Bluetooth. Pair it with this computer and turn on SMS in Settings, Connections.
+Olhando as mensagens do celular…	Looking at the phone's messages…
+Nenhum SMS no celular.	No texts on the phone.
+Nenhum SMS recente de 	No recent texts from 
+Os últimos SMS:	The latest texts:
+, não lido	, unread
+sem texto	no text
+Este SMS sai do seu celular, 	This text goes out from your phone, 
+, e a operadora pode cobrar:\n• Para: 	, and the carrier may charge for it:\n• To: 
+\n• Texto: “	\n• Text: “
+”\nPara mandar, diga “pode fazer”.	”\nTo send it, say “go ahead”.
+Esse pedido veio incompleto. Peça de novo.	That request came incomplete. Ask again.
+Mandando…	Sending…
+O celular aceitou a mensagem para 	The phone accepted the message to 
+, mas não disse se já saiu. Confira nele.	, but did not say whether it has gone out. Check on it.
+O celular recusou o envio, e nada foi mandado. Nem todo modelo deixa mandar por aqui.	The phone refused, and nothing was sent. Not every model allows sending from here.
+SMS enviado para 	Text sent to 
+ Não sei se o SMS saiu: confira no celular antes de mandar de novo.	 I do not know whether the text went out: check on the phone before sending it again.
+Pronto. Este é o seu Box Box, na sua conversa Recado para mim. O que você escrever aqui chega a mim: peça um lembrete, pergunte como está a placa de vídeo ou o que tem para hoje. Não leio nenhuma outra conversa. O Signal não toca para estas mensagens; para avisos, prefira o painel, o Telegram ou o ntfy.	Done. This is your Box Box, in your Note to Self. What you write here reaches me: ask for a reminder, ask how the graphics card is doing or what is on for today. I read no other conversation. Signal does not ring for these messages; for alerts, prefer the panel, Telegram or ntfy.
+Sem conexão com o Signal. Continuo tentando.	No connection with Signal. I keep trying.
+O número vai com o país e o DDD, como +55 11 91234-5678.	The number goes with the country and area codes, like +55 11 91234-5678.
+Cole o caminho inteiro do signal-cli.bat, que fica na pasta bin.	Paste the whole path of signal-cli.bat, which is in the bin folder.
+Não achei o signal-cli nesse lugar.	I did not find signal-cli in that place.
+O Windows não deixou abrir o signal-cli: 	Windows did not allow opening signal-cli: 
+O signal-cli não abriu. Ele precisa do Java 25 ou mais novo instalado.	signal-cli did not open. It needs Java 25 or newer installed.
+Abrindo o signal-cli…	Opening signal-cli…
+O Signal não concluiu a ligação. Peça outro código.	Signal did not finish the link. Ask for another code.
+O signal-cli respondeu: 	signal-cli answered: 
+Pedindo o código ao Signal…	Asking Signal for the code…
+O Signal não mandou o código. Tento de novo.	Signal did not send the code. I will try again.
+O celular que leu o código é de outro número. Confira o número e ligue de novo.	The phone that read the code has another number. Check the number and link again.
+Ligado. Abrindo a conversa…	Linked. Opening the conversation…
+A ligação com o Signal caiu. Continuo tentando.	The connection with Signal dropped. I keep trying.
+O signal-cli fechou antes de ligar. Veja se o Java 25 está instalado e se o signal-cli é recente: versões com mais de dois meses podem parar.	signal-cli closed before linking. Check that Java 25 is installed and that signal-cli is recent: versions older than two months may stop working.
+O Signal desconectou o Box Box. Você pode ligar de novo.	Signal disconnected Box Box. You can link it again.
+Pelo Signal eu só leio texto. Mande o arquivo pelo painel ou por outro canal.	On Signal I only read text. Send the file through the panel or another channel.
+O Signal não aceitou a mensagem.	Signal did not accept the message.
+Na sua conversa Recado para mim, por um programa livre que você instala. Não oficial.	In your Note to Self, through a free program you install. Not official.
+Abrir o signal-cli	Open signal-cli
+O Signal não tem entrada para outros programas. Baixe o signal-cli, que pede o Java 25, e abra o zip em uma pasta sua. Ele guarda a chave da ligação na pasta dele, sem cifra: quem tiver acesso a este computador pode ler.	Signal has no way in for other programs. Download signal-cli, which needs Java 25, and open the zip in a folder of yours. It keeps the key of the link in its own folder, not encrypted: whoever has access to this computer can read it.
+Onde está o signal-cli.bat, na pasta bin.	Where signal-cli.bat is, in the bin folder.
+O número da sua conta do Signal.	The number of your Signal account.
+Ligado. Escreva em Recado para mim.	On. Write in Note to Self.
+No celular, abra o Signal, toque na sua foto e entre em Dispositivos vinculados.	On the phone, open Signal, tap your picture and go to Linked devices.
+Toque em Vincular novo dispositivo e aponte a câmera para o código.	Tap Link new device and point the camera at the code.
+Pronto. Eu escrevo em Recado para mim, e só leio essa conversa.	Done. I write in Note to Self, and that is the only conversation I read.
+Pelo 	Through 
+. Diga: manda um SMS para… Eu sempre mostro para quem e o texto antes.	. Say: send a text to… I always show who it goes to and the text first.
+Lê e manda pelo seu celular, por Bluetooth. Sem app, sem conta e sem internet.	Reads and sends through your phone, over Bluetooth. No app, no account and no internet.
+Celular da Ana	Ana's phone
+Nenhum celular pareado. Em Bluetooth, no Windows, adicione o seu celular.	No phone paired. In Bluetooth, in Windows, add your phone.
+O celular precisa estar pareado em Bluetooth, no Windows.	The phone has to be paired in Bluetooth, in Windows.
+Abrir o Bluetooth	Open Bluetooth
+No celular, nos detalhes deste computador em Bluetooth, permita o acesso às mensagens.	On the phone, in the Bluetooth details of this computer, allow access to messages.
+Escolha qual é o seu.	Choose which one is yours.
+|Mandei. Veja no Signal.	|Sent. See it on Signal.
+Minha voz	My voice
+gravada por você	recorded by you
+Foi curto demais. Leia a frase inteira, sem pressa.	That was too short. Read the whole sentence, unhurried.
+Não chegou som do microfone. Veja se ele não está mudo.	No sound came from the microphone. Check that it is not muted.
+O som estourou. Fale um pouco mais longe do microfone.	The sound was too loud and broke up. Speak a little further from the microphone.
+Tem muito barulho em volta. Tente em um lugar mais quieto.	There is too much noise around. Try somewhere quieter.
+Falta marcar que a voz é sua.	You have not ticked that the voice is yours.
+O reconhecimento de voz não abriu, e sem ele eu não confirmo a frase.	Speech recognition did not open, and without it I cannot confirm the sentence.
+Não ouvi essa frase. Leia a nova, do jeito que está escrita.	I did not hear that sentence. Read the new one, just as it is written.
+Não consegui guardar a gravação.	I could not save the recording.
+Guardei. Com um jogo aberto eu não experimento agora.	Saved. With a game open I will not try it now.
+Eu olhei com calma, e está tudo certo por aqui.	I took a careful look, and everything is fine around here.
+Guardei, mas a voz saiu muda. Grave de novo.	Saved, but the voice came out silent. Record it again.
+Guardei, mas não experimentei: 	Saved, but not tried: 
+a voz não abriu.	the voice did not open.
+Guardei, mas a voz parou no meio do teste.	Saved, but the voice stopped in the middle of the test.
+Voz de outra pessoa eu não copio, nem com arquivo: ela não está aqui para dizer que aceita. Posso usar a sua, gravada por você em Ajustes, Voz e IA.	I do not copy someone else's voice, not even from a file: they are not here to say they agree. I can use yours, recorded by you in Settings, Voice and AI.
+A sua voz já está gravada. Escolha Minha voz em Ajustes, Voz e IA.	Your voice is already recorded. Choose My voice in Settings, Voice and AI.
+Dá, e só com a sua. Em Ajustes, Voz e IA, escolha Voz real e depois Minha voz: você lê uma frase curta, e ela fica só neste computador.	Yes, and only with yours. In Settings, Voice and AI, choose Real voice and then My voice: you read a short sentence, and it stays only on this computer.
+Gravando. Leia a frase e toque em Pronto.	Recording. Read the sentence and press Done.
+Conferindo a frase…	Checking the sentence…
+Experimentando a sua voz…	Trying your voice…
+Gravada por você e cifrada neste computador. Escolha Minha voz na lista acima.	Recorded by you and encrypted on this computer. Choose My voice in the list above.
+Ele fala com a sua voz. Só a sua, gravada aqui: arquivos e vozes de outras pessoas não entram.	It speaks with your voice. Only yours, recorded here: files and other people's voices do not get in.
+Apagar de vez	Erase for good
+Apagada.	Erased.
+Apagar a minha voz	Erase my voice
+Gravar de novo	Record again
+Antes, baixe o reconhecimento de voz, em Ouvir: é ele que confirma a frase.	First download speech recognition, under Hearing: it is what confirms the sentence.
+A voz é minha, e eu aceito que o Box Box fale com ela neste computador.	The voice is mine, and I agree to Box Box speaking with it on this computer.
+A gravação fica cifrada aqui, não vai para a internet e some quando você apagar.	The recording stays encrypted here, does not go to the internet and is gone when you erase it.
+Em um lugar quieto, leia em voz alta, como em uma conversa:	Somewhere quiet, read aloud, as in a conversation:
+Pronto	Done
+Ligar o microfone e gravar	Turn on the microphone and record
+O microfone só abre enquanto você grava.	The microphone is only open while you record.
+Pronta. Toque em Testar, acima, para ouvir.	Ready. Press Test, above, to hear it.
+Para dublar, mande um vídeo por vez.	To dub, send one video at a time.
+Por enquanto eu dublo só para o idioma em que falo com você.	For now I only dub into the language I speak with you.
+A voz de quem aparece no vídeo eu não copio. Posso dublar com a voz do programa, ou com a sua, gravada por você.	I do not copy the voice of who appears in the video. I can dub with the program's voice, or with yours, recorded by you.
+A sua voz ainda não está gravada. Ela fica em Ajustes, Voz e IA.	Your voice is not recorded yet. It is in Settings, Voice and AI.
+A sua voz precisa da voz real baixada e sem jogo aberto.	Your voice needs the real voice downloaded and no game open.
+De que idioma? Diga, por exemplo: dubla do inglês.	From which language? Say, for example: dub from Spanish.
+Esse vídeo já está no seu idioma.	That video is already in your language.
+Falta o pacote de 	Missing the language pack: 
+. Baixe em Ajustes, Voz e IA, Legenda e tradução ao vivo.	. Download it in Settings, Voice and AI, Live captions and translation.
+Dublando. Leva alguns minutos.	Dubbing. It takes a few minutes.
+ dublado	 dubbed
+O Windows não conseguiu abrir esse vídeo.	Windows could not open that video.
+O Windows não conseguiu montar o vídeo.	Windows could not put the video together.
+Não achei imagem nesse arquivo.	I found no picture in that file.
+Dublo vídeos de até 10 minutos.	I dub videos of up to 10 minutes.
+Não ouvi fala nesse vídeo.	I heard no speech in that video.
+Ouvindo a fala 	Listening to line 
+Não entendi a fala desse vídeo. O idioma é mesmo 	I did not understand the speech in that video. Is the language really 
+Falando 	Speaking 
+Montando o vídeo…	Putting the video together…
+Dublagem pronta: 	Dub ready: 
+. A voz é feita por computador.	. The voice is computer-made.
+ Ficaram no original 	 Left in the original: 
+ falas.	 lines.
+ Em alguns trechos a fala chega atrasada, até 	 In some parts the speech comes late, by up to 
+Montando o vídeo: 	Putting the video together: 
+ minutos.	 minutes.
+Nos jogos	In games
+Máximo só com um jogo aberto	Max only with a game open
+O que aparece por cima do jogo. Arraste o painel para onde ele não atrapalha.	What shows on top of the game. Drag the panel to where it is out of the way.
+Perfis, teclas, tela, som e ditado. Cada mudança vale na hora.	Profiles, keys, screen, sound and dictation. Each change applies at once.
+Teclado, mouse e microfone. Escolha um no desenho para ajustar.	Keyboard, mouse and microphone. Pick one in the drawing to adjust it.
+Como o Box Box abre, aparece e o que ele guarda.	How Box Box opens, how it looks and what it keeps.
+Como chamar o agente, o que ele faz com o seu sim e onde nunca toca.	How to call the agent, what it does with your yes and where it never touches.
+Quem pensa, como responde e como ouve você.	Who thinks, how it answers and how it hears you.
+O celular, a casa e os programas que falam com o Box Box.	Your phone, your home and the programs that talk to Box Box.
+As partes que você usa. O que fica desligado some do menu.	The parts you use. What is off leaves the menu.
+Overlay	Overlay
+curva desenhada	drawn curve
+memória +	memory +
+% dos watts	% of the watts
+ventoinhas com curva própria	fans with their own curve
+FPS médio	Average FPS
+Ainda sem comparação neste jogo	No comparison in this game yet
+% mais FPS	% more FPS
+% menos FPS	% less FPS
+% a mais nos quadros mais lentos	% higher in the slowest frames
+% a menos nos quadros mais lentos	% lower in the slowest frames
+ a mais	 more
+ a menos	 less
+Nenhuma diferença clara com este ajuste	No clear difference with these settings
+Melhorou: 	Better: 
+Piorou: 	Worse: 
+. Em troca: 	. In exchange: 
+ com o ajuste	 with the settings
+ no original	 on original
+, de 10 minutos ou mais.	, 10 minutes or longer.
+Para jogar no original, desligue o ajuste acima e ligue de novo depois.	To play on original, turn the settings above off and on again later.
+Valor do meio de 	Middle value of 
+ partidas no original e 	 matches on original and 
+ com o ajuste.	 with the settings.
+O jogo ficou preso em 	The game was held at 
+ FPS dos dois lados, então o ganho aparece no calor e na energia.	 FPS on both sides, so the gain shows in heat and energy.
+Se você mudou os gráficos do jogo entre elas, a comparação não vale.	If you changed the game's graphics between them, the comparison does not hold.
+1 partida	1 match
+Jogo da comparação	Game to compare
+Antes e depois do ajuste da placa	Before and after the card settings
+Nenhuma partida com ajuste da placa ainda	No match with card settings yet
+Jogue 3 partidas de 10 minutos com o ajuste e 3 no original, no mesmo jogo. Aqui aparece o que mudou em FPS, calor e energia, medido no seu computador.	Play 3 matches of 10 minutes with the settings and 3 on original, in the same game. What changed in FPS, heat and energy shows here, measured on your computer.
+Com o ajuste	With settings
+igual	same
+memória da placa	card memory
+limite de energia	power limit
+sai a curva de voltagem	the voltage curve goes away
+outra curva de voltagem	another voltage curve
+ventoinhas da placa no automático	card fans on automatic
+outra curva nas ventoinhas da placa	another curve on the card fans
+modo de energia	power mode
+ventoinhas	fans
+temperatura máxima	maximum temperature
+processador nos jogos	processor in games
+luz do teclado	keyboard light
+O que o perfil guarda	What the profile keeps
+Só a placa: undervolt, curva, memória, watts e ventoinhas dela. O resto não muda ao usar.	Only the card: its undervolt, curve, memory, watts and fans. The rest stays as it is when you use it.
+Só a placa	Only the card
+Só a placa. 	Only the card. 
+É como está agora.	It is how things are now.
+Não muda nada agora.	Changes nothing now.
+Muda: 	Changes: 
+Voltagem a mais ou a menos	Voltage up or down
+Há versão mais nova na página	The page has a newer version
+Igual ao instalado	Same as installed
+O seu é mais novo que o da página	Yours is newer than the page's
+Não achei esta peça aqui	This part was not found here
+Não dá para comparar os números	The numbers cannot be compared
+Colar a lista	Paste the list
+Comparar com a página do fabricante	Compare with the maker's page
+Abra a página, selecione tudo (Ctrl+A), copie (Ctrl+C) e clique em Colar a lista. O texto é lido só aqui: nada é baixado nem instalado.	Open the page, select all (Ctrl+A), copy (Ctrl+C) and click Paste the list. The text is read only here: nothing is downloaded or installed.
+Nada mais novo na página para as peças que consegui comparar.	Nothing newer on the page for the parts I could compare.
+1 item mais novo na página. Se nada está dando problema, não há pressa.	1 newer item on the page. If nothing is giving trouble, there is no hurry.
+ itens mais novos na página. Se nada está dando problema, não há pressa.	 newer items on the page. If nothing is giving trouble, there is no hurry.
+Página: 	Page: 
+Outro programa está usando a área de transferência. Tente de novo.	Another program is using the clipboard. Try again.
+Não há texto copiado. Copie a página do fabricante e tente de novo.	There is no copied text. Copy the maker's page and try again.
+Não achei nome e versão de driver no texto copiado. Abra a parte de downloads da página, espere a lista aparecer e copie de novo.	I found no driver name and version in the copied text. Open the downloads part of the page, wait for the list to show and copy again.
+clock escolhido pelo processador	clock chosen by the processor
+clock pedido pelo Windows	clock asked by Windows
+Quem escolhe o clock. O processador reage antes do Windows. Se o seu só aceita um dos jeitos, o Windows ignora esta escolha.	Who chooses the clock. The processor reacts sooner than Windows. If yours only accepts one of the ways, Windows ignores this choice.
+O Windows não deixou mudar a força das cores. O filtro de cor do Windows ou a Lupa podem estar ligados.	Windows did not allow changing the color strength. The Windows color filter or Magnifier may be on.
+Força das cores	Color strength
+Mais viva ou mais apagada. Vale em todas as telas enquanto o jogo está na frente. Em tela cheia exclusiva pode não aparecer; use janela sem bordas.	Stronger or weaker. Applies to every screen while the game is in front. In exclusive full screen it may not show; use borderless window.
+Mexe só na tela, com o jogo na frente, e volta sozinho ao sair, mesmo depois de uma queda de energia. A força das cores usa o recurso do próprio Windows, não o Digital Vibrance da NVIDIA. Se o jogo perder fluidez, volte ela para Original.	Changes only the screen, with the game in front, and goes back by itself on leaving, even after a power cut. Color strength uses a feature of Windows itself, not NVIDIA's Digital Vibrance. If the game loses smoothness, set it back to Original.
+Esta câmera manda vídeo H.265, e este Windows está sem o decodificador dele.	This camera sends H.265 video, and this Windows lacks the decoder for it.
+Esta câmera manda vídeo de 10 bits, que ainda não abro. No aplicativo dela, troque para 8 bits.	This camera sends 10-bit video, which I can't open yet. In its app, change it to 8 bits.
+fotos, falta o H.265 no Windows	photos, Windows lacks H.265
+Falta o H.265 no Windows	Windows lacks H.265
+Uma câmera manda vídeo H.265, e este Windows não tem o decodificador. Há dois jeitos: no aplicativo da câmera, trocar o segundo vídeo para H.264, que não custa nada; ou instalar as Extensões de Vídeo HEVC, da Microsoft, que costumam ser pagas.	A camera sends H.265 video, and this Windows doesn't have the decoder. There are two ways: in the camera's app, change the second stream to H.264, which costs nothing; or install Microsoft's HEVC Video Extensions, which are usually paid.
+Ver na Microsoft Store	See in the Microsoft Store
+O Windows não abriu a loja.	Windows did not open the store.
+Só abre a página. Depois de instalado, o vídeo começa sozinho.	It only opens the page. Once installed, the video starts by itself.
+Este roteador pede a senha aberta pela rede. Não mandei.	This router wants the password sent openly over the network. I did not send it.
+O roteador não aceitou o usuário ou a senha. Apaguei o que você tinha digitado; confira e digite de novo.	The router did not accept the user or the password. I erased what you had typed; check it and type it again.
+Por este caminho eu só leio e fecho. Para abrir, ligue o UPnP no painel dele ou abra por lá.	This way I only read and close. To open, turn on UPnP in its panel or open it there.
+Não abro porta para o próprio roteador.	I don't open a port to the router itself.
+Para outro aparelho, só com hora para fechar, de no máximo um dia.	For another device, only with a time to close, one day at most.
+Este roteador só abre portas sem hora para fechar, e isso eu não faço para outro aparelho. Abra pelo painel dele.	This router only opens ports with no closing time, and I don't do that for another device. Open it in its panel.
+Este roteador só deixa cada aparelho abrir porta para si mesmo. Abra pelo painel dele.	This router only lets each device open a port for itself. Open it in its panel.
+O roteador abriu sem hora para fechar, então fechei de novo. Abra pelo painel dele.	The router opened it with no closing time, so I closed it again. Open it in its panel.
+Wi-Fi sem senha: 	Wi-Fi with no password: 
+Quem estiver perto entra na sua rede. Coloque uma senha no painel do roteador.	Anyone nearby gets into your network. Set a password in the router's panel.
+Nenhuma porta aberta	No open ports
+Contei também as que alguém abre à mão no painel.	This includes the ones opened by hand in the panel.
+ Essa porta costuma servir para 	 This port is usually for 
+ da internet para outro aparelho da casa: 	 from the internet to another device at home: 
+). Qualquer pessoa na internet vai poder tentar entrar nele por ela, 	). Anyone on the internet will be able to try to get into it, 
+. Se ele tiver senha fraca, entra.	. If its password is weak, they get in.
+ Ele é, ou parece, uma câmera: quem entrar vê a sua casa.	 It is, or looks like, a camera: whoever gets in sees your home.
+Versão do sistema dele: 	Its system version: 
+, desligado	, off
+, canal 	, channel 
+Lendo também com a senha do roteador, que está guardada cifrada neste computador.	Also reading with the router's password, which is kept encrypted on this computer.
+Esquecer a senha	Forget the password
+Com o usuário e a senha dele, eu também leio a versão, o Wi-Fi e as portas abertas à mão. Só leio; fechar uma porta continua pedindo o seu sim.	With its user and password, I also read the version, the Wi-Fi and the ports opened by hand. I only read; closing a port still asks for your yes.
+Ler com a senha do roteador	Read with the router's password
+Usuário do roteador	Router user
+Senha do roteador	Router password
+Usuário do roteador, se ele tiver um	Router user, if it has one
+Conferir e ler	Check and read
+É a senha do painel do roteador, não a do Wi-Fi. Fica cifrada neste computador, nunca vai aberta pela rede e é tentada uma vez só: se ele recusar, eu apago.	It is the password of the router's panel, not the Wi-Fi one. It stays encrypted on this computer, never goes openly over the network and is tried only once: if the router refuses it, I erase it.
+Para qual aparelho	For which device
+Por conversa, abro por até um dia. Por quanto tempo?	By conversation, I open it for up to one day. For how long?
+Não sei qual é esse aparelho. Olhe a rede em Rede de casa e diga o nome que aparece lá.	I don't know which device that is. Look at the network in Home network and say the name shown there.
+Esse aparelho mudou de endereço depois da pergunta. Peça de novo.	That device changed address after the question. Ask again.
+Vídeo, música e foto	Video, music and photo
+Esse aparelho não aceita arquivo pela rede.	This device doesn't take files over the network.
+As TVs não abrem esse tipo de arquivo. Servem vídeo mp4, webm ou mkv, música e foto.	TVs don't open this kind of file. Mp4, webm or mkv video, music and photos work.
+Esse arquivo não está mais aqui.	That file is no longer here.
+Mandar “	Send “
+) para 	) to 
+. A TV busca só esse arquivo neste computador, pela rede da casa, sem passar pela internet. Se o Windows perguntar se o Box Box pode receber conexões, aceite apenas em redes privadas.	. The TV fetches only this file from this computer, over the home network, without going through the internet. If Windows asks whether Box Box may receive connections, accept only for private networks.
+O Windows não deixou este computador servir o arquivo.	Windows did not let this computer serve the file.
+A TV aceitou, mas não conseguiu buscar o arquivo. O mais comum é o Firewall do Windows: permita o Box Box em redes privadas e tente de novo.	The TV accepted, but couldn't fetch the file. The usual cause is Windows Firewall: allow Box Box on private networks and try again.
+Mandei “	I sent “
+” para 	” to 
+. O arquivo sai deste computador: deixe o Box Box aberto enquanto toca.	. The file comes from this computer: keep Box Box open while it plays.
+Não vi na rede nenhuma TV que aceite arquivo. Olhe a rede uma vez, em Rede de casa, com a TV ligada.	I saw no TV on the network that takes files. Look at the network once, in Home network, with the TV on.
+Mande um arquivo por vez para a TV.	Send one file at a time to the TV.
+Qual arquivo? Anexe aqui na conversa e peça de novo.	Which file? Attach it here in the conversation and ask again.
+Mandar arquivo para a TV precisa de um sim seu. Peça quando estiver aqui.	Sending a file to the TV needs your yes. Ask when you are here.
+Esse arquivo chegou pelo celular e eu não guardo cópia dele. Mande um que esteja neste computador.	That file came from the phone and I don't keep a copy of it. Send one that is on this computer.
+Para qual? Aceitam arquivo: 	To which one? These take files: 
+Mandando daqui: 	Sending from here: 
+Parar de mandar	Stop sending
+Mandar para a TV	Send to the TV
+Mandar um arquivo	Send a file
+Escolher o que a TV vai tocar	Choose what the TV will play
+Um vídeo, uma música ou uma foto deste computador. Antes de ir, eu mostro o que vai.	A video, a song or a photo from this computer. Before it goes, I show what will go.
+Mandando para a TV…	Sending to the TV…
+o Registro não ficou igual à cópia.	the Registry did not end up equal to the copy.
+Daqui não dá para conferir se a nuvem da 	From here I can't check whether the cloud of 
+ já tem a última versão.	 already has the latest version.
+A nuvem da Steam ainda não tem a última versão: 	Steam's cloud doesn't have the latest version yet: 
+arquivo mudou	file changed
+arquivos mudaram	files changed
+ depois do último envio. Deixe a Steam aberta até ela terminar.	 after the last upload. Leave Steam open until it finishes.
+A nuvem da Steam já tem estes salvos, iguais aos daqui, pelo que ela anotou neste computador.	Steam's cloud already has these saves, equal to the ones here, by what it noted on this computer.
+A nuvem da Steam já tem 	Steam's cloud already has 
+. Dos outros ela não anotou nada aqui.	. It noted nothing here about the others.
+Uma parte desta cópia é do Registro do Windows, e sem a lista de lugares não sei conferir se é deste jogo. Baixe a lista e tente de novo.	Part of this copy is from the Windows Registry, and without the list of places I can't check that it belongs to this game. Download the list and try again.
+uma parte do Registro do Windows	a part of the Windows Registry
+No Registro do Windows	In the Windows Registry
+ e uma parte do Registro do Windows	 and a part of the Windows Registry
+ Uma parte fica em um lugar do Registro do Windows que não é só deste jogo, e não entra na cópia.	 A part is in a place of the Windows Registry that is not only this game's, and does not go into the copy.
+Este jogo guarda o progresso em um lugar do Registro do Windows que não é só dele. Não copio.	This game keeps the progress in a place of the Windows Registry that is not only its own. I don't copy it.
+Qual jogo? Diga o nome dele e o disco.	Which game? Say its name and the disk.
+Mudar jogo de disco eu só faço com você aqui para confirmar.	I only move a game to another disk with you here to confirm.
+O Windows protege a pasta dos jogos do Xbox, e só ele muda estes de disco. Em Configurações, Aplicativos instalados, abra os três pontos do jogo e escolha Mover.	Windows protects the folder of Xbox games, and only it moves these between disks. In Settings, Installed apps, open the game's three dots and choose Move.
+ veio sem passar pela Steam, e este eu não mudo de disco.	 came without going through Steam, and this one I don't move.
+ ainda está baixando ou sendo conferido. Peça de novo quando terminar.	 is still downloading or being checked. Ask again when it finishes.
+ já está em 	 is already on 
+Para qual disco? Tem 	To which disk? There is 
+A Steam não tem pasta em 	Steam has no folder on 
+. Crie uma em Armazenamento, nas configurações dela, e peça de novo.	. Create one under Storage, in its settings, and ask again.
+Não achei o disco 	I didn't find disk 
+Mudar 	Move 
+) de 	) from 
+, que tem 	, which has 
+ livres. Guardo uma cópia dos salvos, copio o jogo, confiro arquivo por arquivo e só então apago o antigo.	 free. I keep a copy of the saves, copy the game, check it file by file and only then erase the old one.
+ No lugar antigo fica uma ligação do Windows, para a loja continuar achando.	 A Windows link stays in the old place, so the store keeps finding it.
+ Antes do sim, feche a loja: 	 Before the yes, close the store: 
+O jogo mudou de lugar depois da pergunta. Peça de novo.	The game changed place after the question. Ask again.
+Comecei a mudar 	I started moving 
+. Acompanhe ou cancele em Jogos, Downloads. Quando terminar, eu digo aqui.	. Follow it or cancel in Games, Downloads. When it finishes, I'll say so here.
+Ler e mandar SMS a pedido de outro aparelho está desligado. É a mesma chave de mexer na tela, em Ajustes, Conexões.	Reading and sending SMS at the request of another device is off. It is the same switch as acting on the screen, in Settings, Connections.
+ As falas, só em texto, vão para a IA que você escolheu, pela internet. O vídeo fica aqui.	 The speech, only as text, goes over the internet to the AI you chose. The video stays here.
+ minutos: um compromisso da sua agenda. Os detalhes estão na conversa.	 minutes: an event from your calendar. The details are in the conversation.
+Não consegui confirmar na tela que ficou pronto: 	I could not confirm on the screen that it is done: 
+Segurar e arrastar passa por “	Holding and dragging goes over “
+”. Faço?	”. Shall I?
+Isso aperta um botão que eu ainda não vi qual é. Faço?	This presses a button I have not seen yet. Shall I?
+a tela mudou enquanto a pergunta esperava, então não fiz nada nela. Olhe de novo	the screen changed while the question was waiting, so I did nothing on it. Look again

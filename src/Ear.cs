@@ -100,8 +100,8 @@ namespace BoxBox
         static readonly string[][] Fixes = { new string[] { @"(?<= )(?![bvx]o)(\p{L}{1,3})(?: \1)+ (?=\1\p{L})", "" }, /* "co co co coloca": what hiss does to the beginning of a word */ new string[] { @"^( (?:(?:ei|oi|ok) )?(?:box box |boxe boxe ))a nota(?= )", "$1anota" }, new string[] { @"^( (?:(?:ei|oi|ok) )?(?:box box |boxe boxe ))abril(?= \p{L})(?! (?:de|do|da|e|foi|tem|vai|é) )", "$1abre o" }, new string[] { @"(?<= )(?:gemeu|dia meu|hoje meu|ge meio|gê meio|gi meio)(?= $)", "gmail" }, new string[] { @"(?<=^ | )(?:taimer|tainer|time|tá em)(?= (?:de|da|do|pra|para|por|com|\p{L}+ (?:minuto|segundo|hora)))", "timer" }, new string[] { @"(?<= )(?:over ?lei|over ?lay|óver ?lei|ouvir lei)(?= )", "overlay" }, new string[] { @"(?<= )(?:efe|f) ?(?:pê|p|pe) ?(?:esse|s|ésse)(?= )", "fps" }, new string[] { @"(?<= )(?:gê|g|jê) ?(?:tê|t|te) ?(?:á|a|ah)(?= |$)", "gta" }, new string[] { @"(?<= )(?:bench ?mark|bem marque|bente marque)(?= )", "benchmark" }, new string[] { @"(?<= )(?:rã|r a m)(?= )", "ram" } };
     }
 
-    /// What to do about something that was heard. Kind: command, call (only the name), stop, note or rule.
-    public sealed class Hint { public string Kind, Text; public Rule Rule; public Hint(string kind, string text) { Kind = kind; Text = text; } }
+    /// What to do about something that was heard. Kind: command, call (only the name), stop, bye (the conversation is over), note or rule. First: the request that this one goes on with, said a moment before; Gap: tenths of a second between the two.
+    public sealed class Hint { public string Kind, Text, First; public double Gap; public Rule Rule; public Hint(string kind, string text) { Kind = kind; Text = text; } }
 
     /// Follows a conversation sentence by sentence and decides which ones are for the assistant. It keeps the last two
     /// minutes in memory, never on the disk, and has no microphone of its own, so that every decision can be tested.
@@ -109,7 +109,7 @@ namespace BoxBox
     {
         sealed class Said { public DateTime At; public string Text; }
         readonly List<Said> past = new List<Said>(), claims = new List<Said>(); readonly Dictionary<string, DateTime> cool = new Dictionary<string, DateTime>(); readonly Dictionary<string, List<DateTime>> hour = new Dictionary<string, List<DateTime>>();
-        DateTime awake, held, noting, summed; string part, note, sum; int follow;
+        DateTime awake, held, noting, summed, saidAt, after; string part, note, sum, said; int follow; // said: the last request, for the next piece of it; after: when somebody began to speak again
         public bool Awake(DateTime now) { return now < awake || now < noting; }
         /// What was said in the last seconds, oldest first.
         public string Recent(int seconds, DateTime now) { StringBuilder b = new StringBuilder(); foreach (Said s in past) if ((now - s.At).TotalSeconds <= seconds) b.Append(b.Length > 0 ? ". " : "").Append(s.Text); return b.ToString(); }
@@ -117,26 +117,33 @@ namespace BoxBox
         /// Somebody pressed the button to speak: the name is not needed.
         public void Call(DateTime now, int seconds) { follow = 0; awake = now.AddSeconds(seconds); }
         /// Somebody is in the middle of a sentence: do not give up on it yet.
-        public void Hold(DateTime now) { if (now < awake && awake < now.AddSeconds(2)) awake = now.AddSeconds(2); if (part != null) held = now; }
-        /// After answering, it listens a little longer without needing the name, twice in a row at most.
-        public void Answered(DateTime end, bool on) { if (on && follow < 2) { follow++; awake = end.AddSeconds(8); } else awake = DateTime.MinValue; }
+        public void Hold(DateTime now) { if (now < awake && awake < now.AddSeconds(2)) awake = now.AddSeconds(2); if (part != null) held = now; if (said != null && after <= saidAt && now > saidAt) after = now; }
+        /// After answering, it listens a little longer without needing the name: twice in a row at most or, in a conversation, for as long as the person goes on answering.
+        public void Answered(DateTime end, bool on, bool chat = false) { said = null; if (on && follow < (chat ? 60 : 2)) { follow++; awake = end.AddSeconds(8); } else awake = DateTime.MinValue; }
         public void Note(DateTime now) { noting = now.AddSeconds(30); note = ""; awake = DateTime.MinValue; }
 
         /// To be called from time to time: a sentence that was waiting for its end, or a spoken note whose time is up.
         public Hint Tick(DateTime now)
         {
-            if (part != null && (now - held).TotalSeconds >= 1.25) { string p = part; part = null; return new Hint("command", p); } if (noting != DateTime.MinValue && now >= noting) { noting = DateTime.MinValue; string n = note; note = null; return new Hint("note", (n ?? "").Trim()); } return null;
+            if (part != null && (now - held).TotalSeconds >= 1.25) { string p = part; part = null; return Asked(p, now); } if (noting != DateTime.MinValue && now >= noting) { noting = DateTime.MinValue; string n = note; note = null; return new Hint("note", (n ?? "").Trim()); } return null;
+        }
+        Hint Asked(string text, DateTime now) { said = text; saidAt = now; return new Hint("command", text); }
+        /// The rest of a request that seemed finished: "abre o navegador", a breath, "e procura uma receita". Nothing when it is about something else.
+        Hint Grow(string text, DateTime now)
+        {
+            if (said == null) return null; double gap = ((after > saidAt ? after : now) - saidAt).TotalSeconds; if (gap > 2.5 || (now - saidAt).TotalSeconds > 15) { said = null; return null; } if (Cues.Stop(text)) { said = null; return new Hint("stop", ""); } if (!Course.Goes(text)) return null; Hint h = new Hint("command", text); h.First = said; h.Gap = Math.Max(0, gap * 10); said = Course.Join(said, text); saidAt = now; return h;
         }
         public Hint Hear(string text, DateTime now, Diary d, Wake wake, bool noisy = false)
         {
             text = Cues.Mend(text); if (text == "") return null; int keep = string.IsNullOrEmpty(d.Setup.Selling) ? 120 : 7200; past.RemoveAll(delegate(Said x) { return (now - x.At).TotalSeconds > keep; }); string tail = wake.Match(text, noisy);
             if (part != null && (now - held).TotalSeconds < 4 && tail == null) { tail = part + " " + text; part = null; }
             if (now < noting) { if (tail != null && Cues.Stop(tail) || Cues.Stop(text)) { noting = now; return Tick(now); } note += (note == "" ? "" : " ") + text; return null; }
+            if (tail == null) { Hint more = Grow(text, now); if (more != null) return more; }
             if (tail != null)
             {
-                follow = 0; if (tail == "") { awake = now.AddSeconds(8); return new Hint("call", ""); } if (Cues.Stop(tail)) { awake = DateTime.MinValue; return new Hint("stop", ""); } if (Cues.Unfinished(tail)) { part = tail; held = now; awake = now.AddSeconds(8); return null; } awake = DateTime.MinValue; return new Hint("command", tail);
+                follow = 0; if (tail == "") { awake = now.AddSeconds(8); return new Hint("call", ""); } if (Cues.Stop(tail)) { awake = DateTime.MinValue; return new Hint("stop", ""); } if (Course.Bye(tail)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (Cues.Unfinished(tail) || Course.Turning(tail)) { part = tail; held = now; awake = now.AddSeconds(8); return null; } awake = DateTime.MinValue; return Asked(tail, now);
             }
-            if (now < awake) { if (Cues.Stop(text)) { awake = DateTime.MinValue; return new Hint("stop", ""); } if (follow == 0 || Talk.Words(text).Count >= 2 || Talk.In(Talk.Plain(text), "sim nao quero pode claro repete total proximo volta obrigado valeu")) { if (Cues.Unfinished(text)) { part = text; held = now; return null; } awake = DateTime.MinValue; return new Hint("command", text); } }
+            if (now < awake) { if (Cues.Stop(text)) { awake = DateTime.MinValue; return new Hint("stop", ""); } if (follow > 0 && Course.Bye(text)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (follow == 0 || Talk.Words(text).Count >= 2 || Talk.In(Talk.Plain(text), "sim nao quero pode claro repete total proximo volta obrigado valeu")) { if (Cues.Unfinished(text) || Course.Turning(text)) { part = text; held = now; return null; } awake = DateTime.MinValue; return Asked(text, now); } }
             if (d.Stove != null && Cook.Command(text) != null || d.Trip != null && Brain.Buying(text)) return new Hint("command", text);
             Said s = new Said(); s.At = now; s.Text = text; past.Add(s); return Watch(text, now, d);
         }

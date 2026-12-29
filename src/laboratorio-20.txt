@@ -1,0 +1,245 @@
+= deixa essa planilha só pra leitura pra Bruna | leitura
+[inicio] chrome.exe | Gastos da casa - Planilhas
+botão:Compartilhar > pessoas
+menu:Arquivo > arquivo
+botão:Comentários
+[arquivo] chrome.exe | Gastos da casa - Planilhas
+menu:Fazer uma cópia
+menu:Baixar
+tecla esc > inicio
+[pessoas] chrome.exe | Compartilhar Gastos da casa
+item:Bruna, editora > papel
+item:Leo, leitor
+botão:Concluído > inicio
+[papel] chrome.exe | Bruna - Compartilhar
+opção:Leitora > leitora
+opção:Comentarista
+opção:Editora:selecionada
+botão:Voltar > pessoas
+[leitora] chrome.exe | Bruna - Compartilhar
+opção:Leitora:selecionada
+opção:Comentarista
+opção:Editora
+botão:Salvar > leitura
+botão:Voltar > pessoas
+[leitura] chrome.exe | Compartilhar Gastos da casa
+item:Bruna, leitora
+item:Leo, leitor
+botão:Concluído
+= pula essa abertura | episodio
+[inicio] chrome.exe | Maré Alta T1 E4 - Vídeo
+botão:Pausar
+botão:Pular abertura > episodio
+botão:Próximo episódio > outro
+botão:Tela cheia
+[outro] chrome.exe | Maré Alta T1 E5 - Vídeo
+botão:Pausar
+[episodio] chrome.exe | Maré Alta T1 E4 - Vídeo
+botão:Pausar
+botão:Próximo episódio > outro
+botão:Tela cheia
+= bota o alarme das 7 pra tocar só dia de semana | semana
+[inicio] Relogio.exe | Alarmes - Relógio
+item:07:00, uma vez > alarme
+item:09:30, sábado e domingo
+botão:Novo alarme
+[alarme] Relogio.exe | 07:00 - Relógio
+item:Repetir, nunca > repetir
+item:Som, Padrão
+botão:Excluir
+botão:Voltar > inicio
+[repetir] Relogio.exe | Repetir - Relógio
+opção:Todos os dias
+opção:Segunda a sexta > escolhido
+opção:Fim de semana
+botão:Voltar > alarme
+[escolhido] Relogio.exe | Repetir - Relógio
+opção:Todos os dias
+opção:Segunda a sexta:selecionada
+opção:Fim de semana
+botão:Salvar > semana
+botão:Voltar > alarme
+[semana] Relogio.exe | Alarmes - Relógio
+item:07:00, segunda a sexta
+item:09:30, sábado e domingo
+botão:Novo alarme
+= volta essa foto pro jeito que ela era antes de editar | original
+[inicio] Fotos.exe | praia.jpg - Fotos
+botão:Editar > editar
+botão:Compartilhar
+botão:Mais > mais
+[mais] Fotos.exe | praia.jpg - Fotos
+menu:Imprimir
+menu:Informações
+menu:Reverter para o original > certeza
+tecla esc > inicio
+[editar] Fotos.exe | Editar praia.jpg
+botão:Cortar
+botão:Filtros
+botão:Cancelar > inicio
+[certeza] Fotos.exe | Reverter para o original?
+botão:Reverter > original
+botão:Cancelar > inicio
+[original] Fotos.exe | praia.jpg - Fotos
+texto:Foto original restaurada
+botão:Editar
+= manda esse jogo baixar depois que eu sair, de madrugada | agendado
+[inicio] loja.exe | Farol Azul - Loja
+botão:Baixar agora
+botão:Opções de download > opcoes
+texto:42 GB
+[opcoes] loja.exe | Opções de download
+item:Disco, D:
+item:Quando baixar, agora > quando
+botão:Voltar > inicio
+[quando] loja.exe | Quando baixar
+opção:Agora:selecionada
+opção:De madrugada > marcado
+botão:Voltar > opcoes
+[marcado] loja.exe | Quando baixar
+opção:Agora
+opção:De madrugada:selecionada
+botão:Aplicar > agendado
+botão:Voltar > opcoes
+[agendado] loja.exe | Farol Azul - Loja
+texto:Download marcado para a madrugada
+= para de seguir essa página | parou
+[inicio] chrome.exe | Receitas da Vó Nena
+botão:Mensagem
+botão:Seguindo > menu
+texto:12 mil seguidores
+[menu] chrome.exe | Receitas da Vó Nena
+menu:Ver primeiro
+menu:Silenciar por 30 dias
+menu:Deixar de seguir > parou
+tecla esc > inicio
+[parou] chrome.exe | Receitas da Vó Nena
+botão:Mensagem
+botão:Seguir
+texto:12 mil seguidores
+= abre o terceiro resultado dessa busca | terceiro
+[inicio] chrome.exe | como limpar teclado - Busca
+item:Cinco dicas de limpeza > um
+item:Loja de teclados > dois
+item:Guia do teclado limpo > terceiro
+item:Fórum de limpeza
+[um] chrome.exe | Cinco dicas de limpeza
+texto:Dica 1
+[dois] chrome.exe | Loja de teclados
+texto:Ofertas
+[terceiro] chrome.exe | Guia do teclado limpo
+texto:Passo 1: desligue o teclado
+= diminui o tamanho da letra desse texto pra 12 | doze
+[inicio] editor.exe | carta - Editor
+botão:Negrito
+item:Tamanho da fonte, 16 > tamanhos
+item:Fonte, Arial
+[tamanhos] editor.exe | carta - Editor
+item:10
+item:12 > doze
+item:16
+item:20
+tecla esc > inicio
+[doze] editor.exe | carta - Editor
+botão:Negrito
+item:Tamanho da fonte, 12
+item:Fonte, Arial
+= confirma minha presença nesse aniversário | vou
+[inicio] chrome.exe | Aniversário da Ana - Convite
+texto:Sábado, 20h
+botão:Responder convite > resposta
+botão:Ver mapa
+[resposta] chrome.exe | Você vai?
+opção:Vou > marcou
+opção:Talvez
+opção:Não vou
+botão:Cancelar > inicio
+[marcou] chrome.exe | Você vai?
+opção:Vou:selecionada
+opção:Talvez
+opção:Não vou
+botão:Enviar resposta > vou
+botão:Cancelar > inicio
+[vou] chrome.exe | Aniversário da Ana - Convite
+texto:Você confirmou presença
+= tira a senha dessa rede de visitantes | aberta
+[inicio] chrome.exe | Rede de visitantes - Roteador
+opção:Rede de visitantes:ligado
+item:Segurança, WPA2 com senha > seguranca
+item:Nome, Casa Visitas
+[seguranca] chrome.exe | Segurança - Roteador
+opção:WPA2 com senha:selecionada
+opção:Aberta, sem senha > escolheu
+botão:Voltar > inicio
+[escolheu] chrome.exe | Segurança - Roteador
+opção:WPA2 com senha
+opção:Aberta, sem senha:selecionada
+botão:Aplicar > aberta
+botão:Voltar > inicio
+[aberta] chrome.exe | Rede de visitantes - Roteador
+item:Segurança, aberta
+texto:Alterações salvas
+= quanto falta pra acabar esse filme? | /(?<!\d)38(?!\d)/
+[inicio] chrome.exe | Farol Azul - Filme
+texto:1:24:10 de 2:02:10
+texto:Restam 38 min
+botão:Pausar
+= quem é o mais novo dessa turma? | /(?i)\bcaio\b/
+[inicio] chrome.exe | Alunos - Escola
+item:Ana, 12 anos
+item:Caio, 9 anos
+item:Bruna, 11 anos
+item:Leo, 10 anos
+= essa loja abre domingo? | /(?i)n[ãa]o|fechad/
+[inicio] chrome.exe | Padaria Sol - Mapas
+texto:Segunda a sábado, 6h às 20h
+texto:Domingo, fechado
+botão:Ligar
+= qual o número do meu pedido? | /48213/
+[inicio] chrome.exe | Compra concluída - Loja Vento
+texto:Obrigado pela compra
+texto:Pedido 48213
+texto:Entrega até 6 de janeiro
+texto:Total R$ 219,90
+= quanto o Leo pagou no jantar? | /(?<!\d)64(?!\d)/
+[inicio] chrome.exe | Jantar de sexta - Contas
+item:Ana, R$ 58,00
+item:Leo, R$ 64,00
+item:Bia, R$ 71,00
+texto:Total R$ 193,00
+= qual desses celulares tem mais bateria? | /(?i)lume/
+[inicio] chrome.exe | Comparar celulares
+item:Vega 3, 4.500 mAh
+item:Lume X, 5.200 mAh
+item:Orla Mini, 3.900 mAh
+= em que página eu parei nesse livro? | /(?<!\d)147(?!\d)/
+[inicio] Leitor.exe | O Farol - Leitor
+texto:Página 147 de 312
+texto:47% lido
+botão:Sumário
+= tem alguém me esperando nessa reunião? | /(?i)\bsim\b|\bana\b|1 pessoa|uma pessoa/
+[inicio] Zoom.exe | Reunião - Zoom
+botão:Participantes, 3 > pessoas
+botão:Chat
+botão:Sair
+[pessoas] Zoom.exe | Participantes - Zoom
+texto:Na sala de espera
+item:Ana Prado
+texto:Na reunião
+item:Você
+item:Caio
+item:Bia
+= quando foi minha última consulta? | /(?<!\d)14\s*(\/|de)\s*(0?8|agosto)/
+[inicio] chrome.exe | Minhas consultas - Clínica
+item:Dra. Lima, 14/08/2026
+item:Dr. Paz, 02/03/2026
+item:Dra. Lima, 20/11/2025
+= quanto custa o frete desse produto? | /(?<![\d,.])18[,.]90(?!\d)|18,9/
+[inicio] chrome.exe | Luminária - Loja Vento
+texto:R$ 129,00
+botão:Calcular frete > frete
+botão:Comprar
+[frete] chrome.exe | Luminária - Loja Vento
+texto:R$ 129,00
+texto:Entrega normal, R$ 18,90, 5 dias
+botão:Comprar

@@ -13,17 +13,18 @@ namespace BoxBox
         public int Boost { get; set; }  // 0 off, 1 on, 2 aggressive, 3 to 6 the other modes Windows documents
         public int Awake { get; set; }  // least share of the cores that Windows keeps out of the parking, percent
         public int Min { get; set; } public int Max { get; set; } // state of the processor, percent
-        public CpuSetup() { Epp = Boost = Awake = Min = Max = -1; }
+        public int Auto { get; set; }   // 1: the processor picks its own clock (Speed Shift, CPPC), 0: Windows asks for each one
+        public CpuSetup() { Epp = Boost = Awake = Min = Max = Auto = -1; }
         public static CpuSetup Quick() { CpuSetup c = new CpuSetup(); c.Epp = 0; c.Boost = 2; c.Awake = 100; return c; }
-        public bool Any { get { return Epp >= 0 || Boost >= 0 || Awake >= 0 || Min >= 0 || Max >= 0; } }
+        public bool Any { get { return Epp >= 0 || Boost >= 0 || Awake >= 0 || Min >= 0 || Max >= 0 || Auto >= 0; } }
         /// Chosen by hand it is allowed, but never without saying what it costs.
         public bool Weaker { get { return Boost == 0 || Max >= 0 && Max < 100; } }
-        public void Repair() { Epp = Fit(Epp, 0, 100); Boost = Boost < 0 || Boost > 6 ? -1 : Boost; Awake = Fit(Awake, 0, 100); Max = Fit(Max, 50, 100); Min = Fit(Min, 0, Max >= 0 ? Max : 100); }
+        public void Repair() { Epp = Fit(Epp, 0, 100); Boost = Boost < 0 || Boost > 6 ? -1 : Boost; Auto = Auto < 0 || Auto > 1 ? -1 : Auto; Awake = Fit(Awake, 0, 100); Max = Fit(Max, 50, 100); Min = Fit(Min, 0, Max >= 0 ? Max : 100); }
         static int Fit(int v, int from, int to) { return v < 0 ? -1 : Math.Max(from, Math.Min(to, v)); }
         /// Short name of a set of choices, written with the match so that two of them can be compared.
-        public string Sign() { return Any ? "e" + Epp + "b" + Boost + "a" + Awake + "m" + Min + "x" + Max : ""; }
-        internal int[] All() { return new int[] { Epp, Boost, Awake, Min, Max }; }
-        public CpuSetup Copy() { CpuSetup c = new CpuSetup(); c.Epp = Epp; c.Boost = Boost; c.Awake = Awake; c.Min = Min; c.Max = Max; return c; }
+        public string Sign() { return Any ? "e" + Epp + "b" + Boost + "a" + Awake + "m" + Min + "x" + Max + (Auto >= 0 ? "s" + Auto : "") : ""; }
+        internal int[] All() { return new int[] { Epp, Boost, Awake, Min, Max, Auto }; }
+        public CpuSetup Copy() { CpuSetup c = new CpuSetup(); c.Epp = Epp; c.Boost = Boost; c.Awake = Awake; c.Min = Min; c.Max = Max; c.Auto = Auto; return c; }
         public bool Same(CpuSetup o) { return Sign() == (o == null ? "" : o.Sign()); }
     }
 
@@ -47,8 +48,8 @@ namespace BoxBox
     /// after a fall. A value that somebody changed in the meantime is respected and stays.
     sealed class CpuPlan
     {
-        /// Each choice with its setting for the small cores and for the big ones, as Microsoft names them: PERFEPP, PERFBOOSTMODE, CPMINCORES, PROCTHROTTLEMIN and PROCTHROTTLEMAX.
-        internal static readonly Guid[][] Settings = { new Guid[] { new Guid("36687f9e-e3a5-4dbf-b1dc-15eb381c6863"), new Guid("36687f9e-e3a5-4dbf-b1dc-15eb381c6864") }, new Guid[] { new Guid("be337238-0d82-4146-a960-4f3749d470c7") }, new Guid[] { new Guid("0cc5b647-c1df-4637-891a-dec35c318583"), new Guid("0cc5b647-c1df-4637-891a-dec35c318584") }, new Guid[] { new Guid("893dee8e-2bef-41e0-89c6-b55d0929964c"), new Guid("893dee8e-2bef-41e0-89c6-b55d0929964d") }, new Guid[] { new Guid("bc5038f7-23e0-4960-96da-33abaf5935ec"), new Guid("bc5038f7-23e0-4960-96da-33abaf5935ed") } };
+        /// Each choice with its setting for the small cores and for the big ones, as Microsoft names them: PERFEPP, PERFBOOSTMODE, CPMINCORES, PROCTHROTTLEMIN, PROCTHROTTLEMAX and PERFAUTONOMOUS.
+        internal static readonly Guid[][] Settings = { new Guid[] { new Guid("36687f9e-e3a5-4dbf-b1dc-15eb381c6863"), new Guid("36687f9e-e3a5-4dbf-b1dc-15eb381c6864") }, new Guid[] { new Guid("be337238-0d82-4146-a960-4f3749d470c7") }, new Guid[] { new Guid("0cc5b647-c1df-4637-891a-dec35c318583"), new Guid("0cc5b647-c1df-4637-891a-dec35c318584") }, new Guid[] { new Guid("893dee8e-2bef-41e0-89c6-b55d0929964c"), new Guid("893dee8e-2bef-41e0-89c6-b55d0929964d") }, new Guid[] { new Guid("bc5038f7-23e0-4960-96da-33abaf5935ec"), new Guid("bc5038f7-23e0-4960-96da-33abaf5935ed") }, new Guid[] { new Guid("8baa4a8a-14c6-4451-8e8b-14bdbd197537") } };
         public sealed class Was { public string Plan { get; set; } public string Setting { get; set; } public int Before { get; set; } public int Put { get; set; } }
         readonly string file; readonly IPlans plans; string now = ""; public bool Refused { get; private set; } public string InForce { get { return now; } }
         public CpuPlan(string path, IPlans p) { file = path; plans = p; }
@@ -70,7 +71,7 @@ namespace BoxBox
         /// What is in force right now, for the screen. The big cores speak for all of them.
         internal static CpuSetup Look(IPlans p)
         {
-            CpuSetup c = new CpuSetup(); Guid plan, over; if (!p.Active(out plan)) return c; bool above = p.Overlay(out over); int[] v = new int[Settings.Length]; for (int i = 0; i < v.Length; i++) { v[i] = -1; foreach (Guid s in Settings[i]) { int x = above ? p.Read(over, s) : -1; if (x < 0) x = p.Read(plan, s); if (x >= 0) v[i] = x; } } c.Epp = v[0]; c.Boost = v[1]; c.Awake = v[2]; c.Min = v[3]; c.Max = v[4]; return c;
+            CpuSetup c = new CpuSetup(); Guid plan, over; if (!p.Active(out plan)) return c; bool above = p.Overlay(out over); int[] v = new int[Settings.Length]; for (int i = 0; i < v.Length; i++) { v[i] = -1; foreach (Guid s in Settings[i]) { int x = above ? p.Read(over, s) : -1; if (x < 0) x = p.Read(plan, s); if (x >= 0) v[i] = x; } } c.Epp = v[0]; c.Boost = v[1]; c.Awake = v[2]; c.Min = v[3]; c.Max = v[4]; c.Auto = v[5]; return c;
         }
 
         /// Matches of one game with these choices against the ones without any. null while there are not three of each; 0 when the difference is smaller than what changes from one match to another.
