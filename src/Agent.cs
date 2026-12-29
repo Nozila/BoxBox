@@ -194,7 +194,7 @@ namespace BoxBox
             }
             if (s.Verb == "tracar" && w != null)
             {
-                foreach (Spot end in Ends(s, w)) { string n = Talk.Plain(end.Name); if (end.Kind == "campo" || end.Kind == "texto") continue; if (Regex.IsMatch(n, Money) && !Regex.IsMatch(n.Trim(), Peeks)) return Spend(n, end.Name, w, out why); if (Regex.IsMatch(n, Risky + @"|\b(?:lixeira|recycle bin|trash|lixo)\b")) { why = Lang.T("Segurar e arrastar passa por “") + Spot.Short(end.Name, 60) + Lang.T("”. Faço?"); return Verdict.Ask; } } return Verdict.Go;
+                foreach (Spot tip in Ends(s, w)) { Spot end = Under(tip, w) ?? tip; string n = Talk.Plain(end.Name); if (end.Kind == "campo" || end.Kind == "texto") continue; if (Regex.IsMatch(n, Money) && !Regex.IsMatch(n.Trim(), Peeks)) return Spend(n, end.Name, w, out why); if (Regex.IsMatch(n, Risky + @"|\b(?:lixeira|recycle bin|trash|lixo)\b")) { why = Lang.T("Segurar e arrastar passa por “") + Spot.Short(end.Name, 60) + Lang.T("”. Faço?"); return Verdict.Ask; } } return Verdict.Go;
             }
             if (s.Verb == "desenhar") return Verdict.Go; /* only in the free space, which is looked for afterwards */
             if (s.Verb == "pintar" && w != null)
