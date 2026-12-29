@@ -78,7 +78,7 @@ namespace BoxBox
         }
         void Start(string key)
         {
-            string s = example ? null : Starter(key, Of(key)); if (s == null) return; try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Say("PickNote", ""); }
+            string s = example ? null : Starter(key, Of(key)); if (s == null) return; string word = Doors.Word(s); if (word != null) { Blizz_(word); return; } try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Say("PickNote", ""); }
             catch (System.ComponentModel.Win32Exception) { Say("PickNote", Lang.T("O Windows não conseguiu abrir este jogo. Abra pela loja dele.")); }
         }
         void ByHand()
