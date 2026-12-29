@@ -7335,3 +7335,7 @@ Faça uma vez, em qualquer programa, e ele repete quando você pedir.	Do it once
 O que ele já sabe fazer	What it already knows how to do
 Organizar arquivos	Organize files
 Repete	Repeats
+Conte e ele lembra	Tell it and it remembers
+O atalho, o que ele faz por você e quem pensa por ele.	The shortcut, what it does for you and who thinks for it.
+O que ele pode guardar	What it may keep
+O que ele aprendeu a fazer	What it learned to do

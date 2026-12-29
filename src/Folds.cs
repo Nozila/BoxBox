@@ -32,6 +32,8 @@ namespace BoxBox
             new string[] { "memory", "maker", Lang.T("Fabricante e BIOS"), "modelo suporte serial model support" },
             new string[] { "tasks", "skills", Lang.T("O que ele já sabe fazer"), "rotina ensinada ensinar repetir passos routine teach repeat" },
             new string[] { "tasks", "files", Lang.T("Organizar arquivos"), "downloads pasta area trabalho desfazer mover files folder desktop undo" },
+            new string[] { "mind", "learned", Lang.T("O que ele aprendeu a fazer"), "rotina ensinada ensinar repetir passos tarefas routine teach repeat tasks" },
+            new string[] { "mind", "call", Lang.T("Chamar o agente"), "atalho parar mouse shortcut stop" },
             new string[] { "#general", "looks", Lang.T("Aparência"), "cores forma tom personalizar assistente colors shape customize" },
             new string[] { "#general", "kept", Lang.T("O que fica guardado"), "pasta dados privacidade folder data privacy" },
             new string[] { "#general", "about", Lang.T("Apresentação e apoio"), "volta cafe doar tour coffee donate" },

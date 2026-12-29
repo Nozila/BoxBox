@@ -58,7 +58,7 @@ namespace BoxBox
         {
             WireCapsule();
             TextBox box = Get<TextBox>("DayAsk"); TextBlock hint = Get<TextBlock>("DayHint"); Button add = Get<Button>("DaySend"); Action look = delegate { hint.Visibility = If(box.Text == ""); add.IsEnabled = box.Text.Trim() != ""; }, send = delegate { string t = box.Text.Trim(); if (t == "" || pending != null) return; box.Text = ""; dayAsked = t; dayReply = null; AskFor(t); }; box.TextChanged += delegate { look(); }; look(); box.MaxLength = 2000; box.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; send(); } }; add.Click += delegate { send(); }; foreach (string x in new string[] { Lang.T("Gastei 40 no mercado"), Lang.T("Põe café na lista"), Lang.T("Dentista segunda às 15h"), Lang.T("Me lembra de pausar em 40 minutos") }) { string t = x; Button b = Chip(t, delegate { box.Text = t; box.Focus(); box.CaretIndex = t.Length; }); b.ToolTip = Lang.T("Colocar no campo de texto"); Get<WrapPanel>("DayIdeas").Children.Add(b); } Get<Grid>("DayColumns").SizeChanged += delegate { shownTalk = null; };
-            Folds.Teach(Calls); Get<Grid>("MachineEven").SizeChanged += delegate { MachineEven_(); }; Finish_(Get<ScrollViewer>("MachinePage")); Finish_(Get<StackPanel>("MemFalls")); Finish_(Get<StackPanel>("GeneralPart")); WireGeneral_(); AgentPage(); AreasPage(); WireTasks(); Get<Button>("TourAgain").Click += delegate { Tour(0); }; Tongue_(); WireCoffee();
+            Folds.Teach(Calls); Get<Grid>("MachineEven").SizeChanged += delegate { MachineEven_(); }; Finish_(Get<ScrollViewer>("MachinePage")); Finish_(Get<StackPanel>("MemFalls")); Finish_(Get<StackPanel>("GeneralPart")); WireGeneral_(); AgentPage(); AreasPage(); WireTasks(); WireMindFine_(); Get<Button>("TourAgain").Click += delegate { Tour(0); }; Tongue_(); WireCoffee();
         }
 
         void WireGeneral_()
@@ -107,13 +107,10 @@ namespace BoxBox
         }
 
         // ---- beside the conversation
-        void SideCards(StackPanel to, StackPanel known)
+        /// How to call him, and what he can and cannot do without an AI.
+        void Call_(StackPanel s)
         {
-            Hearing_(to); if (!config.Has("agent")) return; string keys = Hud.Say(config.Agent.Key); Part_(to, Lang.T("Agente"), config.Agent.Key == 0 ? null : keys, delegate(StackPanel s)
-            {
-                TextBlock t = Small(""); Fold_(t, (HasKey ? Lang.T("Peça uma tarefa e ele abre, clica e escreve por você.") : Lang.T("Sem uma IA, ele faz pedidos diretos: abrir, pesquisar e clicar. Com ela, entende tarefas inteiras.")) + Lang.T(" O seu mouse continua livre: mexa nele e aparece o botão Parar.")); t.LineHeight = 19; t.Margin = new Thickness(0, 2, 0, 10); s.Children.Add(t); WrapPanel w = new WrapPanel(); w.Children.Add(Chip(Lang.T("Chamar agora"), delegate { if (!example) Reach.Call(Reach.Show, null, false); })); w.Children.Add(Chip(Lang.T("Ensinar uma tarefa"), Teach)); if (!HasKey) w.Children.Add(Chip(Lang.T("Escolher a IA"), delegate { Part("assist"); Page("settings"); })); s.Children.Add(w);
-            });
-            if (routines.Count > 0) Part_(known, Lang.T("Já sei fazer"), routines.Count > 6 ? Lang.T("6 de ") + routines.Count : null, delegate(StackPanel s) { foreach (Routine x in routines.GetRange(0, Math.Min(6, routines.Count))) Known_(s, x); }); else Try_(known, Lang.T("Peça para eu fazer"), new List<string[]> { new string[] { Lang.T("Abrir e pesquisar"), Lang.T("abre o YouTube e pesquisa lofi") }, new string[] { Lang.T("Ir a um site"), Lang.T("pesquisa placa RTX 5070 na Amazon") }, new string[] { Lang.T("Achar um ajuste"), Lang.T("abre as configurações de som") } });
+            s.Children.Clear(); TextBlock t = Small((HasKey ? Lang.T("Peça uma tarefa e ele abre, clica e escreve por você.") : Lang.T("Sem uma IA, ele faz pedidos diretos: abrir, pesquisar e clicar. Com ela, entende tarefas inteiras.")) + Lang.T(" O seu mouse continua livre: mexa nele e aparece o botão Parar.")); t.TextWrapping = TextWrapping.Wrap; t.LineHeight = 19; t.Margin = new Thickness(0, 2, 0, 10); s.Children.Add(t); WrapPanel w = new WrapPanel(); w.Children.Add(Chip(Lang.T("Chamar agora"), delegate { if (!example) Reach.Call(Reach.Show, null, false); })); if (!HasKey) w.Children.Add(Chip(Lang.T("Escolher a IA"), delegate { Part("assist"); Page("settings"); })); s.Children.Add(w);
         }
         void Known_(StackPanel to, Routine x)
         {
