@@ -69,10 +69,10 @@ pub struct Thing {
     pub on: Option<bool>,
     pub chosen: Option<bool>,
     pub unfolded: Option<bool>,
-}
-
     /// A command of an old menu of Windows, that only answers after the box that it opens is closed.
     pub old: bool,
+}
+
 /// A program that can be opened, as the Start menu or the desktop shows it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Shortcut {

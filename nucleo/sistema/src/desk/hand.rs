@@ -26,6 +26,8 @@ enum Event {
     Wheel(i32),
     /// The mouse goes there, in parts of 65536 of all the screens together. A program that is dragging only follows this.
     Go(i32, i32),
+    /// It does not go anywhere, and the program under it is told that it is there.
+    Here,
     /// Nothing: Windows only lets the last program that did something bring a window to the front.
     Nothing,
 }
@@ -71,6 +73,10 @@ fn made(e: Event) -> INPUT {
             i.Anonymous.mi.dx = x;
             i.Anonymous.mi.dy = y;
             i.Anonymous.mi.dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK;
+            i.Anonymous.mi.dwExtraInfo = MARK;
+        }
+        Event::Here => {
+            i.Anonymous.mi.dwFlags = MOUSEEVENTF_MOVE;
             i.Anonymous.mi.dwExtraInfo = MARK;
         }
         Event::Nothing => i.Anonymous.mi.dwExtraInfo = MARK,
@@ -171,6 +177,20 @@ impl Hand {
             (GetSystemMetrics(SM_XVIRTUALSCREEN), GetSystemMetrics(SM_YVIRTUALSCREEN), GetSystemMetrics(SM_CXVIRTUALSCREEN), GetSystemMetrics(SM_CYVIRTUALSCREEN))
         };
         self.send(&[Event::Go(scaled(x, left, wide), scaled(y, top, high))])
+    }
+
+    /// The mouse goes there, and is really there: between monitors of different sizes Windows may leave it beside the place.
+    /// `Hands.Land`.
+    pub(super) fn land(&mut self, to: (i32, i32)) -> bool {
+        self.walk(to);
+        let there = |me: &Hand| me.mouse().is_some_and(|p| p.0.abs_diff(to.0) <= 2 && p.1.abs_diff(to.1) <= 2);
+        for _ in 0..2 {
+            if there(self) {
+                return true;
+            }
+            self.set(to);
+        }
+        there(self) && self.send(&[Event::Here])
     }
 
     /// What Windows refuses the first time is tried again.
