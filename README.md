@@ -53,6 +53,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Dubla vídeos.** Até 10 minutos, para o idioma em que você usa o programa. O vídeo fica no computador; o texto do que foi dito vai para a IA que você escolheu.
 - **Funciona sem IA.** Timers, contas, lembretes, gastos e o estado do computador saem na hora, sem internet. Com uma IA, ele entende perguntas livres e tarefas inteiras.
 - **Você escolhe quem pensa.** Google Gemini, que tem chave gratuita, OpenAI, OpenRouter, Groq, qualquer serviço compatível, ou um modelo no seu próprio PC. O Box Box baixa o modelo da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele de lá quando um jogo abre. Se a placa chega a 85 °C, a IA descansa alguns segundos entre uma resposta e outra.
+- **Fila de IAs.** Diga quem responde primeiro e quem entra depois, e em que situação trocar: limite do minuto ou do dia, erro, demora, teto de uso, jogo aberto. Cada resposta diz quem respondeu.
 
 ### Trabalha enquanto você faz outra coisa
 
@@ -235,7 +236,7 @@ Comando de firmware só vai para modelo testado, porque o mesmo número pode sig
 
 O que ainda não foi conferido em uso real:
 
-- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em duas listas de 20 pedidos inéditos, medidas em 29 de dezembro de 2026, ele cumpriu com o Gemini 17 dos 17 que o serviço respondeu e 19 de 20, sem dizer que estava pronto sem estar. Com o modelo local menor, em 37 pedidos inéditos do mesmo dia, ele cumpriu 25 e errou assim em 7.
+- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em cinco listas de 20 pedidos inéditos, medidas em 29 de dezembro de 2026, ele cumpriu com o Gemini 85 de 100 (3 ficaram sem resposta do serviço) e disse que estava pronto sem estar em 2. Com o Mage-VL Cowork 4B, que roda no próprio computador, em duas listas do mesmo dia, cumpriu 13 e 18 de 20, com 1 "pronto" falso. As versões medidas são um pouco mais antigas que a publicada.
 - A gravação de vídeo dentro de um jogo. Foi conferida em uma janela comum.
 - A rede da casa, as câmeras, as TVs e as lâmpadas com aparelhos de verdade. Foram testadas com aparelhos imitados.
 - Mudar um jogo de disco, os downloads pelo SteamCMD e a volta dos salvos com jogos de verdade.
