@@ -9503,3 +9503,6 @@ Com este driver da NVIDIA eu leio a curva, mas ainda não confirmei como mudar c
  do dia seguinte	 the next day
 O pedido fala deste, e não do outro.	The request is about this one, not the other.
 Combinado: §task	All set: 
+ minuto	 minute
+Não achei: esta tela não mostra o preço.	I didn't find it: this screen doesn't show the price.
+Ainda não chegou no número pedido.	It isn't at the number you asked for yet.
