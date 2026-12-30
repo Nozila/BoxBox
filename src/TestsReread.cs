@@ -12,11 +12,11 @@ namespace BoxBox
         static string Flat_(List<object> messages) { StringBuilder b = new StringBuilder(); foreach (object m in messages) { b.Append("\n[" + Ai.Get(m, "role") + "]"); object c = Ai.Get(m, "content"); if (c is string) { b.Append(c); continue; } foreach (object p in Ai.List(c)) b.Append(Ai.Get(p, "type") as string == "text" ? Ai.Get(p, "text") : "\u0001" + Ai.Get(Ai.Get(p, "image_url"), "url") + "\u0002"); } return b.ToString(); }
         /// Where the two stop being the same.
         static int Same_(string a, string b) { int i = 0; while (i < a.Length && i < b.Length && a[i] == b[i]) i++; return i; }
-        static int Pictures_(string s) { return s.Split('\u0001').Length - 1; }
+        static int Pictures_(string s) { return s.Split('\u0002').Length - 1; } // by its end: two pictures begin in the same way
         /// What is wrong in what is read again, look by look; empty when nothing is. fresh: the look starts again with one picture, and only the instructions stay.
         static string Again_(List<string> looks, Func<int, bool> fresh)
         {
-            string bad = ""; for (int i = 1; i < looks.Count; i++) { int at = Same_(looks[i - 1], looks[i]); string kept = looks[i].Substring(0, at), rest = looks[i].Substring(at); bool seen = looks[i].IndexOf('\u0001') >= 0; if (seen && Pictures_(rest) != 1) bad += (i + 1) + ": " + Pictures_(rest) + " imagens; "; if (kept.IndexOf("If finishing, use action=terminate.", StringComparison.Ordinal) < 0) bad += (i + 1) + ": as instruções; "; if (!fresh(i) && kept.IndexOf("what can already be seen.", StringComparison.Ordinal) < 0) bad += (i + 1) + ": o pedido; "; } return bad;
+            string bad = ""; for (int i = 1; i < looks.Count; i++) { int at = Same_(looks[i - 1], looks[i]); string kept = looks[i].Substring(0, at), rest = looks[i].Substring(at); if (Pictures_(rest) > 1) bad += (i + 1) + ": " + Pictures_(rest) + " imagens; "; if (kept.IndexOf("If finishing, use action=terminate.", StringComparison.Ordinal) < 0) bad += (i + 1) + ": as instruções; "; if (!fresh(i) && kept.IndexOf("what can already be seen.", StringComparison.Ordinal) < 0) bad += (i + 1) + ": o pedido; "; } return bad;
         }
         static void Reread_()
         {
