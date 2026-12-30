@@ -18,6 +18,21 @@ Essa aba está protegida, então não escrevo nela.	That tab is protected, so I 
 A última linha tem uma conta, que parece ser o total. Não escrevo embaixo dela: diga em que célula colocar.	The last row has a formula that looks like the total. I won't write below it: tell me which cell to use.
 Não cabe mais nada nessa aba.	Nothing else fits in that tab.
 Não entendi o formato dessa planilha, então não mexi nela.	I couldn't make sense of that spreadsheet's format, so I left it alone.
+Conferindo o que eu fiz…	Checking what I did…
+Melhorando o que faltou…	Improving what was missing…
+Critérios deste trabalho	Criteria for this work
+, que eu não consegui conferir	, which I couldn't check
+ Está em: 	 It's in: 
+ Falta: 	 Missing: 
+Não conferi: 	I didn't check: 
+Para mudar um, diga: troca o critério 2 por…	To change one, say: change criterion 2 to…
+Vou cuidar de: 	I'll take care of: 
+Refazendo com os seus critérios…	Doing it again with your criteria…
+O último trabalho tem 	The last work has 
+ critérios. Diga o número de um deles.	 criteria. Say the number of one of them.
+É o único critério. Diga por qual eu troco.	It's the only criterion. Tell me what to replace it with.
+Já são muitos critérios. Troque um deles.	There are already too many criteria. Change one of them.
+não achei o trecho que mostra isso	I couldn't find the part that shows it
 Por nada.	You're welcome.
 alarme	alarm
 Sim. 	Yes. 
@@ -253,6 +268,8 @@ Não mexi em nenhum: estão em uso, mudaram de lugar ou o Windows não deixou.	I
 Não achei a cidade 	I couldn't find the city 
 \nFontes: 	\nSources: 
 Perguntando às lojas…	Asking the stores…
+Não consegui refazer agora. O trabalho ficou como estava.	I couldn't do it again now. The work stayed as it was.
+Tirei o critério. O trabalho já servia como estava.	I removed the criterion. The work was already fine as it was.
 Até mais.	See you.
 Oi. O que você precisa?	Hi. What do you need?
 Downloads	Downloads
@@ -294,6 +311,7 @@ Olhando o tempo…	Checking the weather…
 Vendo a cotação…	Checking the rate…
 Olhando seus arquivos…	Looking at your files…
 Escrevendo o arquivo…	Writing the file…
+Pensando no que faz isso ficar bom…	Thinking about what makes this good…
 Olhando o computador…	Checking the computer…
 Olhando a agenda…	Checking your calendar…
 Um instante…	One moment…
@@ -327,6 +345,7 @@ O sistema não deixou mexer nessa planilha.	The system didn't let me touch that 
 Não mexi em nenhum: estão em uso, mudaram de lugar ou o sistema não deixou.	I didn't touch any of them: they're in use, have moved, or the system didn't allow it.
 Não achei as suas pastas neste computador.	I couldn't find your folders on this computer.
 Esta parte da conversa não ficou guardada. 	This part of the conversation wasn't saved. 
+ O anterior continua lá.	 The previous one is still there.
 Para tocar na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa	For it to go off on time, the Box Box app must be open, or keep this running: boxbox-linha avisa
 Para tocar na hora, deixe aberto: boxbox-linha avisa	For it to go off on time, keep this running: boxbox-linha avisa
 Escreva sair para terminar.	Type exit to finish.

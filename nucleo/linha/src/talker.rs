@@ -13,6 +13,7 @@ use boxbox_agente::lang::{en, t, within};
 use boxbox_agente::tr;
 use boxbox_agente::chat::{asked, beyond, heard, rules};
 use boxbox_agente::clock::{when, Moment};
+use boxbox_agente::craft::{self, Change, Craft};
 use boxbox_agente::diary::{Diary, How};
 use boxbox_agente::gifts;
 use boxbox_agente::json::Json;
@@ -92,6 +93,17 @@ impl Talker<'_> {
         if what.trim().is_empty() {
             return Turn::Says(t(EMPTY));
         }
+        if let Some(change) = craft::changes(&what) {
+            if let Some(c) = self.book.read().ok().and_then(|d| Craft::last(&d, now)) {
+                self.keep(|d| d.heard(true, &what, now, &How::default()));
+                let (says, new) = self.crafted(&c, &change);
+                self.did(&says, now);
+                if let Some(new) = new {
+                    self.keep(|d| new.keep(d, now));
+                }
+                return Turn::Says(says);
+            }
+        }
         // The rules read Portuguese; what is kept, and what the AI reads, is what the person wrote.
         let turned = if en() { english::turn(&what) } else { None };
         let text = turned.as_deref().unwrap_or(&what);
@@ -159,8 +171,30 @@ impl Talker<'_> {
             }
             return Turn::Does(request);
         }
+        let says = says + &kit.close();
         self.did(&says, after);
         Turn::Says(says + &cited(&kit.pages))
+    }
+
+    /// The last work done again with a point of the person, and what is said of it.
+    fn crafted(&self, c: &Craft, change: &Change) -> (String, Option<Craft>) {
+        if let Some(why) = craft::refused(c, change) {
+            return (why, None);
+        }
+        let step = |s: &str| eprintln!("{}", shown(s));
+        let Some(new) = c.again(change, self.think, &step).filter(|_| !self.stop.pressed()) else { return (t("Não consegui refazer agora. O trabalho ficou como estava."), None) };
+        let says = if new.work == c.work {
+            t("Tirei o critério. O trabalho já servia como estava.")
+        } else if new.kind.is_empty() {
+            new.work.clone()
+        } else {
+            match self.drawer.as_ref().map(|d| d.make(&new.kind, &new.name, &new.work)) {
+                Some(Ok(made)) => made + &t(" O anterior continua lá."),
+                Some(Err(why)) => return (why, None),
+                None => return (t("Não consegui refazer agora. O trabalho ficou como estava."), None),
+            }
+        };
+        (says + &new.tail(), Some(new))
     }
 
     /// How it ended, in the conversation of the sentence that asked for it.
@@ -458,6 +492,60 @@ mod tests {
         assert_eq!((r.as_str(), t.book.read().map(|d| d.write().matches("\"Leite\"").count())), ("Anotado: leite.", Ok(1)));
         // Files that are put in order without any AI.
         assert!(talk("acha o arquivo aula", 1610, &[]).starts_with("Achei:\n• Documents") && talk("volta isso", 1615, &["Voltar o quê?"]) == "Voltar o quê?");
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn a_work_is_done_with_points_that_the_person_can_change() {
+        let folder = std::env::temp_dir().join(format!("boxbox-criterios-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(folder.join("Documents")).expect("a folder");
+        let (asked, says) = (RefCell::new(Vec::<String>::new()), RefCell::new(Vec::<String>::new()));
+        let think = |system: &str, user: &str| {
+            asked.borrow_mut().push(format!("{system}\n{user}"));
+            says.borrow_mut().pop().map(Ok)
+        };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), |_, _| false)), stop: Stop::default() };
+        let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
+        let talk = |what: &str, at: i64, answers: &[&str]| {
+            *says.borrow_mut() = answers.iter().rev().map(|s| (*s).to_owned()).collect();
+            asked.borrow_mut().clear();
+            match t.hear(what, day.plus(at)) {
+                Turn::Says(s) => s,
+                Turn::Does(r) => format!("faz: {r}"),
+            }
+        };
+        let points = "combinar_criterios {\"area\": \"plano\", \"criterios\": \"Diz o horário de cada parada\\nTem plano para chuva\"}";
+        let plan = "Sábado às 9h, feira do porto. Domingo às 10h, trilha curta. Se chover, museu do bairro.";
+        let good = "{\"provas\": [\"1 | Domingo às 10h, trilha curta\", \"2 | Se chover, museu do bairro\"]}";
+        assert!(talk("oi, tudo bem com você?", 0, &["Tudo certo."]) == "Tudo certo." && asked.borrow()[0].contains("sai bom ou ruim"));
+        let r = talk("planeja um fim de semana na vila", 10, &[points, plan, good]);
+        assert!(r.starts_with(plan) && r.contains("2. Tem plano para chuva. Está em: “Se chover, museu do bairro”") && asked.borrow().len() == 3 && asked.borrow()[1].contains("o que fazer se uma parte falhar"), "{r}");
+        // The next message brings the whole work.
+        talk("ficou bom", 20, &["Que bom."]);
+        assert!(asked.borrow()[0].contains("O seu último trabalho, inteiro") && asked.borrow()[0].matches("Domingo às 10h").count() > 1);
+        // A question back is not a work.
+        assert_eq!((talk("planeja uma festa", 30, &[points, "Para quantas pessoas?"]).as_str(), asked.borrow().len()), ("Para quantas pessoas?", 2));
+        // Straight to the file: the points are asked apart, and what goes to the disk is what was corrected.
+        let make = "criar_documento {\"tipo\": \"txt\", \"nome\": \"Passeio\", \"conteudo\": \"Sábado às 9h, feira do porto. Domingo às 10h, trilha curta.\"}";
+        let r = talk("cria um documento com o roteiro do fim de semana", 40, &[make, "{\"area\": \"plano\", \"criterios\": [\"Diz o horário de cada parada\", \"Tem plano para chuva\"]}", "{\"provas\": [\"1 | Domingo às 10h, trilha curta\", \"2 | FALTA: nada sobre chuva\"]}", plan, good, "Criei o roteiro."]);
+        let made = folder.join("Documents").join("Box Box");
+        assert!(r.starts_with("Criei o roteiro.\n\nCritérios deste trabalho:") && std::fs::read_to_string(made.join("Passeio.txt")).is_ok_and(|s| s.trim() == plan), "{r}");
+        // One point changed: another file, and the first one stays.
+        let day_out = "Sábado às 9h, feira do porto. Se chover, museu do bairro. De volta às 14h, tudo em um dia só.";
+        let r = talk("troca o critério 1 por caber em um dia", 50, &[day_out, "{\"provas\": [\"1 | De volta às 14h, tudo em um dia só\", \"2 | Se chover, museu do bairro\"]}"]);
+        assert!(r.contains("O anterior continua lá.") && r.contains("1. Caber em um dia. Está em:") && std::fs::read_dir(&made).is_ok_and(|l| l.count() == 2), "{r}");
+        assert!(talk("tira o critério 7", 60, &[]).contains("tem 2 critérios") && asked.borrow().is_empty());
+        assert_eq!(talk("tira o critério 1", 70, &[]), "Tirei o critério. O trabalho já servia como estava.\n\nCritérios deste trabalho:\n1. Tem plano para chuva. Está em: “Se chover, museu do bairro”\nPara mudar um, diga: troca o critério 2 por…");
+        assert!(talk("tira o critério 1", 80, &[]).starts_with("É o único critério"));
+        // A file that could not be made has nothing to be said of it.
+        let r = talk("cria outro documento com o roteiro", 90, &[points, "criar_documento {\"tipo\": \"xyz\", \"nome\": \"Passeio\", \"conteudo\": \"Sábado às 9h, feira do porto. Se chover, museu do bairro.\"}", good, "Não consegui criar o arquivo."]);
+        assert_eq!(r, "Não consegui criar o arquivo.");
+        // Who asked to spend little is not asked for more.
+        talk("modo economia", 100, &[]);
+        if t.book.read().is_ok_and(|d| d.mode() == "saver") {
+            assert!(talk("planeja um jantar", 110, &[plan]) == plan && !asked.borrow()[0].contains("combinar_criterios"));
+        }
         let _ = std::fs::remove_dir_all(folder);
     }
 

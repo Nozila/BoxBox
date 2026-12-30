@@ -17,6 +17,7 @@ pub mod clock;
 pub mod collage;
 pub mod course;
 pub mod cutout;
+pub mod craft;
 pub mod deck;
 pub mod detour;
 pub mod diary;

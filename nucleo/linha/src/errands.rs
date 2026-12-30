@@ -76,6 +76,10 @@ impl House for Errands<'_> {
         eprintln!("{what}");
     }
 
+    fn stopped(&self) -> bool {
+        self.stop.pressed()
+    }
+
     fn page(&self, url: &str) -> String {
         match (self.get)(url) {
             Ok(html) => format!("{}\n{}", page::title(&html), page::read(&html, PAGE)),

@@ -1,5 +1,6 @@
 //! What an AI may ask for while it talks: the table of src/Kit.cs, with what works on the three systems, and how a call is read. The
 //! calls are lines of text, because every AI writes text and not every one has a way of its own for this.
+use crate::craft;
 use crate::json::Json;
 use crate::rx::{group, rx};
 use boxbox_guarda::text::plain;
@@ -8,6 +9,7 @@ use boxbox_guarda::text::plain;
 type Field = (&'static str, bool, &'static str);
 
 pub const TABLE: &[(&str, &str, &[Field])] = &[
+    (craft::TOOL, craft::ABOUT, &[("area", false, craft::AREA), ("criterios", true, craft::POINTS)]),
     ("buscar_na_web", "Busca no Google fatos atuais: notícias, preços, placares, lugares, horários.", &[("pergunta", true, "o que buscar")]),
     ("ler_pagina", "Lê o texto de uma página da internet.", &[("endereco", true, "começando com https://")]),
     ("jogos_gratis", "Jogos pagos que estão de graça para resgatar agora na Epic, Steam e outras lojas.", &[]),
@@ -62,10 +64,10 @@ fn known(name: &str) -> bool {
     TABLE.iter().any(|t| t.0 == name) || ELSEWHERE.iter().any(|t| t.0 == name)
 }
 
-/// How the tools are told to the AI.
-pub fn listed(windows: bool) -> String {
+/// How the tools are told to the AI. `careful`: with the one that says first what makes a work good.
+pub fn listed(windows: bool, careful: bool) -> String {
     let mut s = "Para usar ferramentas, responda só com as chamadas, uma por linha, sem mais nada, assim:\nanotar {\"texto\": \"comprar pilhas\"}\nO que elas devolverem chega a você, e só então você responde à pessoa. O campo com * não pode faltar.".to_owned();
-    for (name, what, fields) in TABLE {
+    for (name, what, fields) in TABLE.iter().filter(|t| careful || t.0 != craft::TOOL) {
         s += &format!("\n- {name}: {what}");
         for (i, (field, must, about)) in fields.iter().enumerate() {
             s += &format!("{} {field}{}: {about}", if i == 0 { " Campos:" } else { ";" }, if *must { "*" } else { "" });
@@ -324,11 +326,11 @@ mod tests {
     /// Each tool has one place where it is told, and none is in both lists.
     #[test]
     fn every_tool_is_told_once() {
-        let all = listed(false);
+        let all = listed(false, true);
         for (name, ..) in TABLE {
             assert!(all.matches(&format!("\n- {name}: ")).count() == 1 && elsewhere(name, true).is_none(), "{name}");
         }
         assert!(ELSEWHERE.iter().all(|e| elsewhere(e.0, false).is_some_and(|s| s.contains("Windows")) && elsewhere(e.0, true).is_some_and(|s| s.contains("janela"))));
-        assert!(all.contains("Box Box para Windows") && listed(true).contains("programa com janela"));
+        assert!(all.contains("Box Box para Windows") && listed(true, false).contains("programa com janela") && !listed(true, false).contains(craft::TOOL));
     }
 }

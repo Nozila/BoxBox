@@ -1074,3 +1074,30 @@ Amarelo () 413D00: round  9B9000 ; text FFFFFF  Amarelo ¦ Texto e lista (fala i
 Sem marca nenhuma () 101010: round  4C4C4C ; text FFFFFF  Sem marca nenhuma; text CFCFCF  outra linha ¦ Só título () FFFFFF: text 15171C  Só título ¦ Gastos () FFFFFF: text 15171C  Gastos; text 5B606B  barra: Gás; muito; bars 15171C 101010 Luz=1234.5/Água=80  ¦ Muitos números () FFFFFF: text 15171C  Muitos números; box  D9DCE2 ; text 101010  1; text 15171C  a; box  D9DCE2 ; text 101010  2; text 15171C  b; box  D9DCE2 ; text 101010  3; text 15171C  c; box  D9DCE2 ; text 101010  4; text 15171C  d ¦ Muitos números () FFFFFF: text 15171C  Muitos números; box  D9DCE2 ; text 101010  5; text 15171C  e	apresentação	cor: 101010\nSem marca nenhuma\noutra linha\n## Só título\n## Gastos\nbarra: Luz; R$ 1.234,50\nbarra: Água | 80\nbarra: Gás; muito\n## Muitos números\n> 1 | a\n> 2 | b\n> 3 | c\n> 4 | d\n> 5 | e
 Só a capa () 0A4541: round  0F766E ; text FFFFFF  Só a capa	apresentação	cor: 0F766E\n# Só a capa
 Tabela () 721138: round  9D174D ; text FFFFFF  Tabela ¦ Torta () FFFFFF: text 15171C  Torta; grid 15171C D9DCE2 a|b|/1|2|3/x|| ¦ Uma dupla só () FFFFFF: text 15171C  Uma dupla só; list 15171C 9D174D Nome: valor ¦ Duplas () FFFFFF: text 15171C  Duplas; grid 15171C D9DCE2 Nome|Valor/Outro|E: dois ¦ Item com barra () FFFFFF: text 15171C  Item com barra; list 15171C 9D174D isto | aquilo	apresentação	cor: 9D174D\n# Tabela\n## Torta\na | b\n1 | 2 | 3\n|x|\n## Uma dupla só\n- Nome: valor\n## Duplas\n- Nome: valor\n- Outro: e: dois\n## Item com barra\n- isto | aquilo
+?	critérios lidos	1. Cabe em 900 reais\n2) Diz o horário de cada parada\n- Tem plano para chuva.
+?	critérios lidos	Cabe em 900 reais; Tem plano para chuva;curto
+?	critérios lidos	Tem data\ntem data\nok
+?	critérios lidos	3 - um\n**quatro critérios bons**\n• cada parada, com hora;\n10 | o décimo\n  mais um aqui\nseis que não cabe\nsete que não cabe
+?	critérios lidos	
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu fica a duas quadras.;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	2. “Total previsto: 310 reais”;1. se chover o museu fica	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, vá ao cinema do centro;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | FALTA: nada sobre chuva;2 | cumprido	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Tem plano para chuva;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu … Total previsto: 310 reais;2 | sim	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu ... cinema do centro da cidade	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	Se chover, o museu fica a duas quadras;Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | [...] o museu fica a duas [...];2 | MISSING - the total	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	**1** | feira do porto, com 40;1 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério cumprido	Tem plano para chuva\nCabe em 900 reais		Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+?	critério mudado	Troca o critério 2 por caber em um dia
+?	critério mudado	muda o criterio 1 para sem carne.
+?	critério mudado	tira o critério 3
+?	critério mudado	acrescenta um critério: ter plano para chuva
+?	critério mudado	change criterion 2 to fit in one day
+?	critério mudado	drop criterion 1
+?	critério mudado	add a criterion: no meat at all
+?	critério mudado	qual o critério 2 do edital?
+?	critério mudado	troca a música
+?	critério mudado	tira o critério 3 do contrato e manda para o Leo
+?	critério mudado	troca o critério 2 por x

@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, deck, detour, diary, direct, easel, english, flair, gifts, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, craft, cutout, deck, detour, diary, direct, easel, english, flair, gifts, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -983,6 +983,16 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "de novo" => landed::again(s(0), s(1)),
         "o que se quer" => Some(landed::wanted(s(0))),
         "está dentro" => landed::inside(s(0), &window(s(1)).expect("a window"), &|n| s(2).split('|').any(|p| p == n)).map(|x| x.name.clone()),
+        "critérios lidos" => Some(craft::read(s(0)).join("/")).filter(|l| !l.is_empty()),
+        "critério cumprido" => {
+            let (points, said): (Vec<String>, Vec<String>) = (s(0).split('\n').map(str::to_owned).collect(), s(1).split(';').filter(|x| !x.is_empty()).map(str::to_owned).collect());
+            Some(craft::sort(&points, &said, s(2)).iter().map(|m| if m.met() { format!("sim: {}", m.proof) } else { format!("não: {}", m.lacks) }).collect::<Vec<_>>().join("/"))
+        }
+        "critério mudado" => craft::changes(s(0)).map(|c| match c {
+            craft::Change::Swap(n, to) => format!("s{n} {to}"),
+            craft::Change::Drop(n) => format!("d{n} "),
+            craft::Change::Add(to) => format!("a0 {to}"),
+        }),
         "apresentação" => Some(slides(s(0))),
         "de graça na Epic" => given(gifts::epic(s(0), moment(s(1)), 0)),
         "de graça na Steam" => given(gifts::steam(s(0))),
@@ -1105,6 +1115,10 @@ fn what_cannot_be_opened_is_not_traded_for_the_one_beside() {
 struct Alone(std::cell::RefCell<diary::Diary>);
 
 impl kit::House for Alone {
+    fn stopped(&self) -> bool {
+        false
+    }
+
     fn diary(&self) -> diary::Diary {
         self.0.borrow().clone()
     }
