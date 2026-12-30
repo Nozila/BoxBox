@@ -35,6 +35,8 @@ namespace BoxBox
         /// The newest first.
         public static List<Incident> All { get { string f = At; for (int i = 0; f != null && i < 4; i++) try { if (!File.Exists(f)) break; List<Incident> l = Ai.Js().Deserialize<List<Incident>>(Crypt.Text(f)) ?? new List<Incident>(); l.RemoveAll(delegate(Incident x) { return x == null || x.Id == null || !Regex.IsMatch(x.Id, "^[0-9a-f-]{10,40}$"); }); return l; } catch (IOException) { Thread.Sleep(30); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new List<Incident>(); } }
         internal static string Photo(string id) { return Home == null || !Regex.IsMatch(id ?? "", "^[0-9a-f-]{10,40}$") ? null : Path.Combine(Home, id + ".jpg"); }
+        /// The photo itself, open only in the memory. null when it is no longer there, or is of another account.
+        internal static byte[] Look(string id) { string f = Photo(id); try { return f == null || !File.Exists(f) ? null : Crypt.Any(f); } catch (Foreign) { return null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
         /// Where its video is, there or not.
         internal static string Video(string id) { string f = Photo(id); return f == null ? null : Path.ChangeExtension(f, ".mp4"); }
         /// The one that was happening at that moment, or the closest. The list can be of one camera or of all.
@@ -43,7 +45,7 @@ namespace BoxBox
             Incident best = null; double far = double.MaxValue; foreach (Incident x in l) { DateTime a = Store.Time(x.Film ?? x.At), b = Store.Time(x.Until); if (b < a) b = a; double d = when < a ? (a - when).TotalSeconds : when > b ? (when - b).TotalSeconds : 0; if (d < far) { far = d; best = x; } } return best;
         }
         internal static bool Edit(Action<List<Incident>> change) { if (At == null) return false; using (Mutex m = new Mutex(false, "BoxBox.Ocorrencias")) { bool mine = false; try { try { mine = m.WaitOne(3000); } catch (AbandonedMutexException) { mine = true; } if (!mine || Unread.Why(At) != null) return false; /* what did not open is never written over */ lock (gate) { List<Incident> l = All; change(l); return Store.Write(At, Ai.Js().Serialize(l)); } } finally { if (mine) m.ReleaseMutex(); } } }
-        internal static bool Add(Incident x, byte[] photo) { try { Directory.CreateDirectory(Home); if (photo != null) File.WriteAllBytes(Photo(x.Id), photo); } catch (IOException) { } catch (UnauthorizedAccessException) { } return Edit(delegate(List<Incident> l) { l.Insert(0, x); }); }
+        internal static bool Add(Incident x, byte[] photo) { try { Directory.CreateDirectory(Home); if (photo != null) File.WriteAllBytes(Photo(x.Id), Crypt.Shut(photo)); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (InvalidOperationException) { } /* Windows did not close it: better without the photo than with it open */ return Edit(delegate(List<Incident> l) { l.Insert(0, x); }); }
         internal static bool Drop(string id) { bool done = Edit(delegate(List<Incident> l) { l.RemoveAll(delegate(Incident x) { return id == null || x.Id == id; }); }); if (done) Sweep(new Cams(), DateTime.Now, true); /* a list that did not open would make every photo look forgotten */ return done; }
         /// Takes away what is older than the person chose, and then the oldest ones until it fits. Only files of this folder, and only the ones named by the program.
         internal static void Sweep(Cams c, DateTime now) { Sweep(c, now, false); }

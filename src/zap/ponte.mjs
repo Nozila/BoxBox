@@ -77,7 +77,7 @@ export async function bridge({ lib, input, output, exit, wait = ms => new Promis
     let line = null; try {
       if (!open) throw new Error('offline'); const id = OURS + randomBytes(5).toString('hex').toUpperCase();
       if (o.do === 'say') { line = sock; await sent(line.sendMessage(home(), { text: o.text }, { messageId: id }), id, 50000); }
-      else if (o.do === 'file') { const b = await readFile(o.path); if (b.length > MOST) throw new Error('big'); if (!open) throw new Error('offline'); line = sock; await sent(line.sendMessage(home(), { document: b, fileName: o.name, mimetype: 'application/octet-stream' }, { messageId: id }), id, 110000); }
+      else if (o.do === 'file') { const b = o.data ? Buffer.from(o.data, 'base64') : await readFile(o.path); if (b.length > MOST) throw new Error('big'); if (!open) throw new Error('offline'); line = sock; await sent(line.sendMessage(home(), { document: b, fileName: o.name, mimetype: 'application/octet-stream' }, { messageId: id }), id, 110000); }
       else if (o.do === 'get') { const m = kept.get(o.id); if (!m) throw new Error('gone'); const parts = []; let n = 0; for await (const d of await lib.downloadMediaMessage(m, 'stream', {}, { logger: quiet, reuploadRequest: sock.updateMediaMessage })) { n += d.length; if (n > MOST) throw new Error('big'); parts.push(d); } return say({ done: o.n, data: Buffer.concat(parts).toString('base64') }); }
       say({ done: o.n });
     } catch (e) { say({ fail: o.n, why: ['offline', 'big', 'gone', 'doubt'].includes(e.message) ? e.message : line && (line !== sock || !open) ? 'doubt' : 'refused' }); }

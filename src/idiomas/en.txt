@@ -9595,3 +9595,9 @@ Este arquivo foi fechado por outra conta do Windows, ou em outro computador.	Thi
 O Windows não conseguiu cifrar agora, então nada foi gravado em texto comum.	Windows could not encrypt right now, so nothing was written in plain text.
 O Windows não abriu agora o que esta conta cifrou.	Windows did not open what this account encrypted right now.
 Isto mudou depois que você aprovou, então não usei. Veja o que é e aperte Tentar de novo, se confiar.	This changed after you approved it, so I did not use it. See what it is and press Try again, if you trust it.
+Salvar uma cópia	Save a copy
+Vídeo|*.mp4	Video|*.mp4
+Foto|*.jpg	Photo|*.jpg
+Salvando a cópia…	Saving the copy…
+Cópia salva. Ela abre em qualquer programa, então guarde bem.	Copy saved. It opens in any program, so keep it safe.
+Um pedaço deste vídeo não abre.	A piece of this video does not open.
