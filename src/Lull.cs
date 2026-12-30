@@ -94,7 +94,7 @@ namespace BoxBox
     {
         public double Watts { get; set; } public double Minutes { get; set; } public string When { get; set; } double sum; double time;
         internal const string File_ = "descanso-medido.json"; internal const double Least = 10;
-        internal static LullMeter Load(string folder) { try { string f = Path.Combine(folder, File_); return (File.Exists(f) ? Store.Js().Deserialize<LullMeter>(File.ReadAllText(f)) : null) ?? new LullMeter(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new LullMeter(); }
+        internal static LullMeter Load(string folder) { try { string f = Path.Combine(folder, File_); return (File.Exists(f) ? Store.Js().Deserialize<LullMeter>(Crypt.Text(f)) : null) ?? new LullMeter(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new LullMeter(); }
         internal void Add(double watts, double seconds) { if (watts <= 0 || watts > 300 || seconds <= 0 || seconds > 60) return; sum += watts * seconds; time += seconds; }
         /// The rest ended. True when it was long enough to be a measure, which takes the place of the one before.
         internal bool Close(DateTime now) { double m = time / 60; bool ok = m >= Least; if (ok) { Watts = Math.Round(sum / time, 1); Minutes = Math.Round(m); When = Store.Stamp(now); } sum = time = 0; return ok; }

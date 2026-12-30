@@ -11016,7 +11016,7 @@ Em partes	In parts
 Visto	Seen
 Foi por nada	It was nothing
 Pôr de volta para ver	Put back to review
-Ver ao vivo	Watch live
+Ver ao vivo	Live
 Sai da fila, e o próximo aparece.	It leaves the queue, and the next one shows up.
 Sem vigiar	Not watching
 As outras, agora	The others, now
@@ -11048,19 +11048,9 @@ Usar uma imagem da planta	Use a picture of the plan
 Trocar a imagem	Change the picture
 Tirar a imagem	Remove the picture
 Pode ser uma foto de um desenho à mão. Ela fica só neste computador.	It can be a photo of a hand drawing. It stays only on this computer.
-Agora em todas	Now in all of them
-1 acontecimento para ver	1 event to review
- acontecimentos para ver	 events to review
-, em todas	, in all of them
-Voltar para agora	Back to now
-. Viram, em ordem: 	. Seen, in order, by: 
-Nada se mexeu aqui	Nothing moved here
-Não estava vigiando	It was not watching
-A foto já foi apagada	The photo was already deleted
 Quarto	Bedroom
 Velocidade, em Mb/s	Speed, in Mb/s
 A outra, agora	The other, now
-Nada espera por você.	Nothing waits for you.
 Canais em volta	Channels around
 A conexão está normal	The connection is normal
  Também: 	 Also: 
@@ -11117,3 +11107,5 @@ Este arquivo foi fechado por outra conta do Windows, ou em outro computador.	Thi
 O Windows não conseguiu cifrar agora, então nada foi gravado em texto comum.	Windows could not encrypt right now, so nothing was written in plain text.
 O Windows não abriu agora o que esta conta cifrou.	Windows did not open what this account encrypted right now.
 Isto mudou depois que você aprovou, então não usei. Veja o que é e aperte Tentar de novo, se confiar.	This changed after you approved it, so I did not use it. See what it is and press Try again, if you trust it.
+ para ver desse dia	 to review from that day
+Vistos por último	Seen last
