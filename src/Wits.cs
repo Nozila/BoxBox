@@ -668,7 +668,7 @@ namespace BoxBox
         }
         /// Written like something that was done, and only the name of a thing: "Pedido mínimo: 30" does not say that anything was ordered.
         static readonly Regex Things_ = new Regex("^(?:pedidos?|entradas?|saidas?|chamadas?|medidas?|partidas?|corridas?|comidas?|bebidas?|tomadas?|paradas?|jogadas?|batidas?|rodadas?|temporadas?|estados?)$");
-        internal static bool Twin_(string a, string b) { return a == b || a + "s" == b || b + "s" == a || a.Length > 4 && b.Length > 4 && a.Substring(0, 5) == b.Substring(0, 5); }
+        internal static bool Twin_(string a, string b) { return a == b || a + "s" == b || b + "s" == a || a.Length > 2 && a.EndsWith("m", StringComparison.Ordinal) && a.Substring(0, a.Length - 1) + "ns" == b || b.Length > 2 && b.EndsWith("m", StringComparison.Ordinal) && b.Substring(0, b.Length - 1) + "ns" == a || a.Length > 4 && b.Length > 4 && a.Substring(0, 5) == b.Substring(0, 5); }
         /// In a list, the word that says it is done may be of the row beside: "Leo, aprovada" when it was Marina's that was asked for. True when the line belongs to a row that the request does not speak of, and there is another one that it does.
         static bool Beside_(string request, string words, List<string> but, string line, int at, string start, string screen)
         {
