@@ -9027,3 +9027,60 @@ Logo antes de tudo parar, o Box Box 	Right before everything stopped, Box Box
 . Ter sido perto não prova que foi a causa.	. Being close in time does not prove that it was the cause.
 Não abriu da última vez, então vale a primeira leitura. Tento de novo sozinho quando você falar. Se continuar, apague e baixe de novo.	It did not open last time, so the first reading is the one that counts. I try again by myself when you speak. If it goes on, delete it and download it again.
 Este computador demora demais para reler, então vale a primeira leitura. Tento de novo quando o microfone for ligado outra vez.	This computer takes too long to read it again, so the first reading is the one that counts. I try again the next time the microphone is turned on.
+Leio os instalados e o que ficou pela metade. Do programa novo dela eu ainda não leio a lista da conta, e ele não escreve as horas no disco.	I read the installed ones and what stopped halfway. I do not read the account list of its new launcher yet, and it does not write the hours to the disk.
+Lugares	Places
+O computador está aqui agora	The computer is here now
+Ainda sem rede conhecida	No known network yet
+1 rede conhecida	1 known network
+ redes conhecidas	 known networks
+, 1 tarefa espera por ele	, 1 task waits for it
+ tarefas esperam por ele	 tasks wait for it
+Esquecer este lugar: 	Forget this place: 
+Vendo em que rede o computador está	Checking which network the computer is on
+Só olho o roteador em que ele já está ligado.	I only look at the router it is already connected to.
+Não achei a rede daqui	I did not find the network here
+Ligue o Wi-Fi ou o cabo. Sem rede eu não reconheço nenhum lugar, e as tarefas esperam.	Turn on the Wi-Fi or plug in the cable. Without a network I cannot recognize any place, and the tasks wait.
+Nenhum lugar ainda	No places yet
+Não conheço este lugar	I do not know this place
+Diga onde o computador está agora. Depois dá para pedir: quando eu chegar em casa, me lembra do lixo. Sem GPS, só pela rede.	Say where the computer is now. Then you can ask: when I get home, remind me of the trash. No GPS, only by the network.
+O computador está em: 	The computer is at: 
+quando eu voltar ao computador me lembra de beber água	when I come back to the computer remind me to drink water
+Espera você voltar, sem hora marcada	Waits for you to come back, with no set time
+Quando eu voltar	When I come back
+Eu já enviei este texto	I already sent this text
+Eu já cliquei em “	I already clicked “
+ na tentativa anterior deste pedido. Faço de novo?	 in the last try at this request. Should I do it again?
+ neste pedido, e funcionou. Faço de novo?	 in this request, and it worked. Should I do it again?
+Só escrevo em planilhas .xlsx e .csv.	I only write in .xlsx and .csv spreadsheets.
+Posso escrever na planilha 	May I write in the spreadsheet 
+, aba 	, tab 
+A planilha está aberta em outro programa. Feche e peça de novo.	The spreadsheet is open in another program. Close it and ask again.
+O Windows não deixou mexer nessa planilha.	Windows did not let me touch that spreadsheet.
+Não entendi o formato dessa planilha, então não mexi nela.	I did not understand the format of that spreadsheet, so I left it alone.
+Troquei 1 célula em 	I changed 1 cell in 
+Troquei 	I changed 
+ células em 	 cells in 
+Acrescentei 1 linha em 	I added 1 row to 
+Acrescentei 	I added 
+ linhas em 	 rows to 
+. Para voltar, diga “desfaz os arquivos”.	. To go back, say “undo the files”.
+Não achei mais a planilha para voltar.	I can no longer find the spreadsheet to restore.
+ já mudou depois disso, então não voltei nada, para não perder o que é novo.	 has changed since then, so I restored nothing, to keep what is new.
+Voltei a planilha como estava: 	I put the spreadsheet back as it was: 
+A planilha está aberta em outro programa. Feche e diga de novo “desfaz os arquivos”.	The spreadsheet is open in another program. Close it and say “undo the files” again.
+Essa planilha é grande demais para eu escrever nela.	That spreadsheet is too large for me to write in.
+ fica fora da tabela.	 is outside the table.
+Esse texto tem letras que o arquivo não aceita.	That text has characters the file does not accept.
+vazia	empty
+ (a primeira)	 (the first one)
+Essa aba está protegida, então não escrevo nela.	That tab is protected, so I do not write in it.
+ é uma conta da planilha. Não escrevo por cima de contas.	 is a formula of the spreadsheet. I do not write over formulas.
+A última linha tem uma conta, que parece ser o total. Não escrevo embaixo dela: diga em que célula colocar.	The last row has a formula, which looks like the total. I do not write below it: say which cell to use.
+Não cabe mais nada nessa aba.	Nothing else fits in that tab.
+Escrevi na planilha 	I wrote in the spreadsheet 
+Não tenho essa tarefa. Veja as que existem em Agente, Tarefas.	I do not have that task. See the existing ones in Agent, Tasks.
+Essa tarefa só fica de olho em algo, e não termina. Escolha outra.	That task only keeps an eye on something and never ends. Choose another.
+Essa tarefa é feita na tela, e ali eu ainda não sei dizer a hora em que ela terminou. Escolha outra.	That task is done on the screen, and there I cannot tell yet when it ended. Choose another.
+quando terminar a tarefa “	when the task ends: “
+Terminou a tarefa “	The task ended: “
+A tarefa que vinha antes foi apagada	The task that came before was deleted

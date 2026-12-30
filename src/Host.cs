@@ -336,7 +336,7 @@ namespace BoxBox
         /// The tasks that wait for something to happen are looked at every 6 seconds, and only while there is one.
         void Look_(string where, bool aloud)
         {
-            loud = aloud; try { Diary d = Diary.Load(where); waiting = d.Chores.FindAll(delegate(Chore c) { return c.On && c.Waits; }); watchman.Sites = d.Sites; } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; } if (waiting.Count == 0) { glance.Stop(); watchman = new Watchman(); return; } if (glance.Enabled) return; glance.Interval = 6000; glance.Tick -= Glance_; glance.Tick += Glance_; glance.Start(); Glance_(null, null);
+            loud = aloud; try { Diary d = Diary.Load(where); waiting = d.Chores.FindAll(delegate(Chore c) { return c.On && c.Waits; }); watchman.Sites = d.Sites; watchman.Others = d.Chores; } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; } if (waiting.Exists(delegate(Chore c) { return c.Eye.StartsWith("task|") && !watchman.Others.Exists(delegate(Chore x) { return x.Id == c.Eye.Split('|')[1]; }); })) { bool kept; try { Diary.Edit(where, delegate(Diary d) { Chore.Orphans(d); }, out kept); } catch (IOException) { } catch (UnauthorizedAccessException) { } } if (waiting.Count == 0) { glance.Stop(); watchman = new Watchman(); return; } if (glance.Enabled) return; glance.Interval = 6000; glance.Tick -= Glance_; glance.Tick += Glance_; glance.Start(); Glance_(null, null);
         }
         int glancing; /* one look at a time, out of the way of the window, and more seldom during a game */
         void Glance_(object o, EventArgs e)
