@@ -124,8 +124,8 @@ namespace BoxBox
         }
         void Close_()
         {
-            if (part_ == null) { if (soon_ != null) { soon_ = null; Slide(false); } return; } part_ = null; finding = false; mark_ = -1; gated_.Clear(); after_ = 0; if (Moves) Early_(); Renew_(false); Unpeep_(); Grid tiles = Get<Grid>("Tiles"); tiles.IsEnabled = false; Get<TextBox>("Find").Text = ""; if (Keyboard.FocusedElement is DependencyObject && Capsule.IsAncestorOf((DependencyObject)Keyboard.FocusedElement)) Keyboard.ClearFocus(); Room__(0, 0); Grow_(Shut_wide, Shut__, 27); Slide(true); Glass g = Capsule; Action done = delegate { if (part_ != null) return; tiles.Children.Clear(); leaves.Clear(); g.Near = false; g.Beneath = null; Get<FrameworkElement>("Foot").Visibility = Visibility.Collapsed; Get<Border>("Shade").Visibility = Visibility.Collapsed; g.Follow(true); };
-            Border shade = Get<Border>("Shade"); double lit = shade.Opacity; Glide.Halt(shade, UIElement.OpacityProperty); shade.Opacity = 0; if (!Moves) { done(); return; } Glide.Run(shade, UIElement.OpacityProperty, lit, 0, 0, Glide.Panel, Glide.Soft, done); /* the words fade while they still fit, and each tile is gone before the edge reaches it */ foreach (Leaf_ x in leaves) { double had = x.Cell.Opacity; Glide.Halt(x.Cell, UIElement.OpacityProperty); x.Cell.Opacity = 0; Glide.Run(x.Cell, UIElement.OpacityProperty, had, 0, 0, Glide.Touch, Glide.Soft, null); }
+            if (part_ == null) { if (soon_ != null) { soon_ = null; Slide(false); } return; } part_ = null; finding = false; mark_ = -1; gated_.Clear(); after_ = 0; if (Moves) Early_(); Renew_(false); Unpeep_(); Grid tiles = Get<Grid>("Tiles"); tiles.IsEnabled = false; Get<TextBox>("Find").Text = ""; if (Keyboard.FocusedElement is DependencyObject && Capsule.IsAncestorOf((DependencyObject)Keyboard.FocusedElement)) Keyboard.ClearFocus(); Room__(0, 0); Grow_(Shut_wide, Shut__, 27); Slide(true); Glass g = Capsule; Action done = delegate { if (part_ != null) return; tiles.Children.Clear(); leaves.Clear(); Whole_(); g.Near = false; g.Beneath = null; Get<FrameworkElement>("Foot").Visibility = Visibility.Collapsed; Get<Border>("Shade").Visibility = Visibility.Collapsed; g.Follow(true); };
+            Border shade = Get<Border>("Shade"); double lit = shade.Opacity; Glide.Halt(shade, UIElement.OpacityProperty); shade.Opacity = 0; if (!Moves) { done(); return; } Glide.Run(shade, UIElement.OpacityProperty, lit, 0, 0, Glide.Panel, Glide.Soft, done);
         }
         bool fades_; /// While there is more below, the last tile that shows melts away instead of being cut by the search.
         static void Fade_(ScrollViewer v)
@@ -148,8 +148,10 @@ namespace BoxBox
         }
         /// A movement only counts from the next picture on: whoever asks for the layout before that gets the size of the end, and everything would come in at once.
         bool early_; void Early_() { early_ = true; EventHandler once = null; once = delegate { CompositionTarget.Rendering -= once; early_ = false; }; CompositionTarget.Rendering += once; }
-        /// Closing, what no longer fits is gone.
-        void Leave_(double w, double h) { double low = 61 + Get<ScrollViewer>("TilesAt").ActualHeight + 46; if (low > h - 6) Get<FrameworkElement>("Foot").Visibility = Visibility.Hidden; for (int i = 0; i < leaves.Count; i++) if (leaves[i].Cell.Visibility == Visibility.Visible && !Fits__(leaves[i].Spot, w, h)) leaves[i].Cell.Visibility = Visibility.Hidden; if (leaves.Count == 0) foreach (UIElement e in Get<Grid>("Tiles").Children) e.Visibility = Visibility.Hidden; }
+        /// Closing, all that is inside gets smaller with the panel and fades with it: at every moment it fills the room there is, and no word is cut by the edge. s: 1 is the whole size.
+        internal static double Shrunk__(double w, double h, double wide, double high) { return wide < 1 || high < 1 ? 1 : Math.Max(.01, Math.Min(1, Math.Min((w - 24) / wide, (h - 67) / high))); }
+        void Gather_(double w, double h) { StackPanel deck = Get<StackPanel>("Deck"); double s = Shrunk__(w, h, deck.ActualWidth, deck.ActualHeight); ScaleTransform t = deck.RenderTransform as ScaleTransform; if (t == null || t.IsFrozen) { deck.RenderTransformOrigin = new Point(.5, 0); deck.RenderTransform = t = new ScaleTransform(); } t.ScaleX = t.ScaleY = s; deck.Opacity = Math.Min(1, s * 2); }
+        void Whole_() { StackPanel deck = Get<StackPanel>("Deck"); deck.RenderTransform = Transform.Identity; deck.Opacity = 1; }
         /// At each size the panel takes on its way: what fits now comes in, and no word is ever seen in half.
         void Gate_(double w, double h)
         {
@@ -190,7 +192,7 @@ namespace BoxBox
         /// Something began, ended or came in: the tiles take their new heights. Never under the hand: with the mouse or the keyboard in one of them, it waits.
         void Resettle_() { if (part_ == null || finding || leaves.Count == 0) return; Grid tiles = Get<Grid>("Tiles"); if (!example && (tiles.IsMouseOver || tiles.IsKeyboardFocusWithin)) return; if (Said__(Asks_(laid_, false, leaves[0].Broad)) == asked_) return; Lay_(laid_, false, 0); }
         bool decked_; /// What is inside is as wide as the panel at every moment, so that the search grows with it instead of being cut at the sides; the tiles are already in the width they will have.
-        void Deck_(double panel) { StackPanel deck = Get<StackPanel>("Deck"); deck.Width = Math.Max(200, panel - 24); if (decked_) return; decked_ = true; Capsule.SizeChanged += delegate(object o, SizeChangedEventArgs e) { if (part_ == null) { if (!early_ && Moves) Leave_(e.NewSize.Width, e.NewSize.Height); return; } if (e.WidthChanged) deck.Width = Math.Max(200, e.NewSize.Width - 24); Gate_(e.NewSize.Width, e.NewSize.Height); }; }
+        void Deck_(double panel) { StackPanel deck = Get<StackPanel>("Deck"); Whole_(); deck.Width = Math.Max(200, panel - 24); if (decked_) return; decked_ = true; Capsule.SizeChanged += delegate(object o, SizeChangedEventArgs e) { if (part_ == null) { if (!early_ && Moves) Gather_(e.NewSize.Width, e.NewSize.Height); return; } if (e.WidthChanged) deck.Width = Math.Max(200, e.NewSize.Width - 24); Gate_(e.NewSize.Width, e.NewSize.Height); }; }
         bool pulling; /* the window is being resized: everything is simply in its new place */
         /// Glides from where it stood, without fading: it is the same thing in another place.
         static void Slip_(FrameworkElement e, double x, double y) { Glide.Slip(e, x, y); }
