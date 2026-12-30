@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -33,9 +34,9 @@ namespace BoxBox
         {
             lock (known) return Ask(path);
         }
-        static string Ask(string path)
+        [HandleProcessCorruptedStateExceptions] static string Ask(string path)
         {
-            string exe = Path.GetFileName(path), name; if (known.TryGetValue(exe, out name) || broken) return name; const int text = 4096, app = 8 + 4 * text + 4 + text, profile = 4 + text + 16;
+            string exe = Path.GetFileName(path), name; if (known.TryGetValue(exe, out name) || broken || !CardLib.Same()) return name; const int text = 4096, app = 8 + 4 * text + 4 + text, profile = 4 + text + 16;
             IntPtr s = IntPtr.Zero, who = Marshal.AllocHGlobal(text), a = Marshal.AllocHGlobal(app), i = Marshal.AllocHGlobal(profile); One close = null;
             try
             {
@@ -46,8 +47,8 @@ namespace BoxBox
                 if (find(s, who, out p, a) == 0 && info(s, p, i) == 0) { name = Marshal.PtrToStringUni(new IntPtr(i.ToInt64() + 4)); if (string.IsNullOrEmpty(name) || name.Length > 60) name = null; }
                 known[exe] = name; return name;
             }
-            catch (DllNotFoundException) { broken = true; return null; } catch (EntryPointNotFoundException) { broken = true; return null; }
-            finally { if (s != IntPtr.Zero && close != null) close(s); Marshal.FreeHGlobal(who); Marshal.FreeHGlobal(a); Marshal.FreeHGlobal(i); }
+            catch (AccessViolationException) { CardLib.Fell(); return null; } catch (DllNotFoundException) { broken = true; return null; } catch (EntryPointNotFoundException) { broken = true; return null; }
+            finally { if (s != IntPtr.Zero && close != null && !CardLib.Gone) close(s); Marshal.FreeHGlobal(who); Marshal.FreeHGlobal(a); Marshal.FreeHGlobal(i); }
         }
     }
 

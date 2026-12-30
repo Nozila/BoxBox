@@ -9,6 +9,7 @@ namespace BoxBox
     {
         static string first; static int looked; static volatile bool gone; static DateTime since; static string last;
         internal static Func<string> Ask = delegate { DateTime at; return Changes.Driver(out at); };
+        internal const int Old = -6; // the answer of what would have asked the old library
         /// The old library is no longer to be asked anything by this program.
         internal static bool Gone { get { return gone; } }
         internal static void Fell() { if (!gone) since = DateTime.UtcNow; gone = true; }
