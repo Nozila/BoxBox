@@ -120,9 +120,16 @@ namespace BoxBox
             return Regex.IsMatch(p, @" (?:onde|aonde|por ?que|porque|pq|qual|quais|o que|oq|como|em que|where|why|what) .*(?:vc|voce|tu|sua|teu|tua|you|your) (?:\w+ ){0,3}(?:" + stop + @"|fez|fazendo|stuck|stopped|failed|did|problem) ") || Regex.IsMatch(p, @" (?:onde|por ?que|porque|pq|o que|oq) (?:que )?(?:trav\w+|empac\w+|parou|deu errado|falhou|aconteceu) $") || Regex.IsMatch(p, @" (?:vc|voce|tu) (?:ta |esta )?(?:trav\w+|empac\w+|perdido) ");
         }
         /// What it did and where it stopped, from what was written down while it worked. No AI: it cannot remember it differently.
-        internal string Tell()
+        internal string Tell() { return Tell(false); }
+        /// The conversation, other than this one, where something was left: what stopped comes before what ended. null when there is none.
+        internal static Topic Elsewhere(Diary d, string here, DateTime now)
         {
-            string s = Lang.T("No pedido “") + Spot.Short(First(Request), 90) + "”, "; if (Did == null || Did.Count == 0) s += Lang.T("não cheguei a fazer nenhum passo."); else s += Talk.List(Did.Count > 6 ? Did.GetRange(Did.Count - 6, 6) : Did) + "."; if (Good) return s + Lang.T(" Terminei, até onde eu vi na tela."); if (!string.IsNullOrEmpty(Question)) return s + Lang.T(" Parei esperando a sua resposta: ") + Question; if (!string.IsNullOrEmpty(Stuck)) s += Lang.T(" Travei aqui: ") + Talk.Lower(Stuck.TrimEnd('.')) + "."; else if (!string.IsNullOrEmpty(Said)) s += " " + Said.TrimEnd('.') + "."; return s + Lang.T(" Diga o que faltou, ou “tenta de novo”, e eu continuo daí.");
+            Topic best = null; foreach (Topic t in d.Topics) { if (t.Id == here || t.Deed == null || string.IsNullOrEmpty(t.Deed.Request) || Math.Abs((now - Store.Time(t.Deed.Time)).TotalHours) > 48) continue; if (best == null || !t.Deed.Good && best.Deed.Good || t.Deed.Good == best.Deed.Good && string.CompareOrdinal(t.Deed.Time, best.Deed.Time) > 0) best = t; } return best;
+        }
+        /// away: told from another conversation, where "tenta de novo" would not reach it.
+        internal string Tell(bool away)
+        {
+            string s = Lang.T("No pedido “") + Spot.Short(First(Request), 90) + "”, "; if (Did == null || Did.Count == 0) s += Lang.T("não cheguei a fazer nenhum passo."); else s += Talk.List(Did.Count > 6 ? Did.GetRange(Did.Count - 6, 6) : Did) + "."; if (Good) return s + Lang.T(" Terminei, até onde eu vi na tela."); if (!string.IsNullOrEmpty(Question)) return s + Lang.T(" Parei esperando a sua resposta: ") + Question; if (!string.IsNullOrEmpty(Stuck)) s += Lang.T(" Travei aqui: ") + Talk.Lower(Stuck.TrimEnd('.')) + "."; else if (!string.IsNullOrEmpty(Said)) s += " " + Said.TrimEnd('.') + "."; return away ? s : s + Lang.T(" Diga o que faltou, ou “tenta de novo”, e eu continuo daí.");
         }
         /// Is this sentence the answer that was missing? Another request or another question is not.
         public static bool Answers(string text)
