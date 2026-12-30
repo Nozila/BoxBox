@@ -72,7 +72,7 @@ namespace BoxBox
             if (open) w.Children.Add(Bounds_(c, l, i, had)); d.Children.Add(w); return d;
         }
         /// A choice that is made again with the row, so it is not in the list of what the page refreshes.
-        ComboBox Pick_(string name, string[] names, int now, Action<int> set) { ComboBox c = new ComboBox(); c.Width = 190; foreach (string n in names) c.Items.Add(n); c.SelectedIndex = now; AutomationProperties.SetName(c, name); c.SelectionChanged += delegate { if (!loading && c.SelectedIndex >= 0) set(c.SelectedIndex); }; return c; }
+        ComboBox Pick_(string name, string[] names, int now, Action<int> set) { ComboBox c = new ComboBox(); c.Width = Broad_(names, 190, 320); foreach (string n in names) c.Items.Add(n); c.SelectedIndex = now; AutomationProperties.SetName(c, name); c.SelectionChanged += delegate { if (!loading && c.SelectedIndex >= 0) set(c.SelectedIndex); }; return c; }
         FrameworkElement Bounds_(Thinker c, List<Place> l, int i, Bound had)
         {
             Place x = l[i]; string key = x.Key; StackPanel s = new StackPanel(); s.Margin = new Thickness(0, 6, 0, 0); foreach (string say in new string[] { Maker.Get(x.Maker).Suits, Maker.Tested(x) }) { TextBlock y = Small(Tied(say)); y.TextWrapping = TextWrapping.Wrap; y.Margin = new Thickness(0, 2, 0, 3); s.Children.Add(y); } if (x.Maker != Motor.Id && (x.Model != null || x.Maker == "gemini")) s.Children.Add(RateRow(Votes.Id(x), x.Name)); /* the ones of this computer are rated in their own list */ Action<Action<Bound>> set = delegate(Action<Bound> f) { Turn_(delegate(Thinker t) { Bound b = t.Bound(key); f(b); t.Bounds[key] = b; }); };

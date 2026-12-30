@@ -6506,7 +6506,7 @@ O que responde: 	What it tells you:
 Para desfazer: 	To undo: 
 Por que este primeiro: 	Why this one first: 
 Comecei o teste	I started the test
-Já fiz isso, e caiu depois	I already did this, and it crashed again
+Já fiz isso, e caiu depois	Did this, and it crashed later
 Outro teste	Another test
 Esperando	Waiting
 Andamento do teste	Test progress
@@ -6822,7 +6822,7 @@ Ligue a repetição em Ajustar o gravador.	Turn on the replay in Set up the reco
 Vira vídeo o que acabou de acontecer.	Turns what just happened into a video.
 Guarda a imagem do jogo.	Saves a picture of the game.
 Por imagem	Per frame
-Do processador	Of the processor
+Do processador	CPU use
 Perdidas	Lost
 Quem comprime: 	Compressed by: 
 Lendo a pasta das gravações.	Reading the recordings folder.

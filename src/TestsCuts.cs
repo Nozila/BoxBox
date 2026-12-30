@@ -10,6 +10,7 @@ namespace BoxBox
         /// What measures the pages: it finds the words that do not fit, and does not complain of the ones that do.
         static void Cuts_T()
         {
+            double small = Ui.Broad_(new string[] { "Não", "Sim" }, 190, 320), large = Ui.Broad_(new string[] { "Não", "Desligado, a não ser que o jogo peça" }, 190, 320); Check("lista de escolhas: cresce com o nome mais comprido, até um limite", small == 190 && large > 190 && Ui.Broad_(new string[] { new string('m', 200), null }, 190, 320) == 320);
             string said = ""; Exception fell = null; System.Threading.Thread own = new System.Threading.Thread(delegate()
             {
                 try
