@@ -1533,6 +1533,15 @@ sim	campo de busca	O que você procura
 sim	campo de busca	Search
 não	campo de busca	Filtrar a busca
 não	campo de busca	Nome
+# aqui o Enter pode entregar o formulário inteiro, e o programa não o aperta sozinho: a janela, o campo e o programa
+sim	formulário para enviar	Horta|campo:Pesquisa de satisfação|campo:Nome|botão:Enviar	Pesquisa de satisfação
+sim	formulário para enviar	Horta|campo:Pesquisa de satisfação|botão:Enviar	Pesquisa de satisfação
+sim	formulário para enviar	Horta|campo:Pesquisar na horta|campo:E-mail|botão:Salvar	Pesquisar na horta
+sim	formulário para enviar	Horta|campo:Pesquisar na horta|caixa:Receber novidades|link:Continuar	Pesquisar na horta
+sim	formulário para enviar	Horta|campo:Customer survey|botão:Vote now	Customer survey
+não	formulário para enviar	Horta|campo:Pesquisar na horta|botão:Enviar	Pesquisar na horta
+não	formulário para enviar	Horta|campo:Pesquisar na horta|campo:Cidade|botão:Fechar	Pesquisar na horta
+não	formulário para enviar	Horta|campo:Barra de endereço e de pesquisa|campo:Pesquisar na horta|botão:Enviar	Pesquisar na horta	chrome.exe
 # a tela ainda está chegando
 sim	ainda carregando	Horta|botão:Parar o carregamento desta página	vê a horta	chrome.exe
 não	ainda carregando	Horta|botão:Parar o carregamento desta página	vê a horta	

@@ -414,6 +414,10 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let w = window(s(0)).map(|w| Sight { app: if s(2).is_empty() { w.app.clone() } else { s(2).to_owned() }, ..w });
             yes(method::busy(&w.expect("a window"), s(1)))
         }
+        "formulário para enviar" => {
+            let w = window(s(0)).map(|w| Sight { app: if s(2).is_empty() { w.app.clone() } else { s(2).to_owned() }, ..w }).expect("a window");
+            yes(method::delivers(w.spots.iter().find(|x| x.name == s(1)).expect("the field"), &w))
+        }
         "sem ler" => method::ahead(&steps::Line::parse(s(0)).expect("a step"), &screen(1), &screen(2)),
         "não valeu" => method::failed(&steps::Line::parse(s(0)).expect("a step"), &screen(1), &screen(2)),
         "partes do pedido" => Some(parts::split(s(0)).join("|")),

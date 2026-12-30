@@ -98,6 +98,9 @@ fn a_search_is_confirmed_once_and_a_form_is_not() {
     // One field of many, to be filled and sent.
     let form = ["campo:Pesquisa de satisfação", "campo:Nome", "botão:Enviar", "texto:a"];
     assert_eq!(find(&form, "escrever 1 \"Pesquisa de satisfação\" | meia azul"), ["escrever Pesquisa de satisfação"]);
+    // The only field, but it is an answer that is sent and not a search.
+    let one = ["campo:Pesquisa de satisfação", "botão:Enviar", "texto:a", "texto:b"];
+    assert_eq!(find(&one, "escrever 1 \"Pesquisa de satisfação\" | meia azul"), ["escrever Pesquisa de satisfação"]);
     // A program that already looks for it while one types.
     let list = window("app.exe", "Meias", &["campo:Pesquisar na vitrine", "item:Meia azul", "texto:b", "texto:c"]);
     let screen = Fake::new(vec![window("app.exe", "Meias", &page), list]).on(0, "escrever Pesquisar na vitrine", 1);

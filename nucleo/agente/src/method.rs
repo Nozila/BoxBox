@@ -4,6 +4,7 @@ use crate::keen::twin;
 use crate::reflex::{MORE, VERBS as FIRST};
 use crate::rx::{rx, Rx};
 use crate::steps::Line;
+use boxbox_guarda::bar::is_bar;
 use boxbox_guarda::guard::{browser, presses, Sight, Spot};
 use boxbox_guarda::text::{plain, short, units, words};
 use std::sync::LazyLock;
@@ -61,6 +62,16 @@ pub(crate) fn usable(s: &Spot) -> bool {
 /// The name of a field where one looks for something.
 pub fn searches(name: &str) -> bool {
     rx!(r"^(?!.*\b(?:filtr\w*|substitu\w*|replace)\b).*\b(?:pesquis\w*|busc\w*|buscar|procur\w*|localizar|search|find)\b").hit(&plain(name))
+}
+
+/// Something to be filled in and delivered, and not a search: "Pesquisa de satisfação" beside a button that sends it. Enter in any
+/// field of it may deliver the whole, so it is not for the program to press alone. `Blind.Form`.
+pub fn delivers(field: &Spot, w: &Sight) -> bool {
+    let sends = rx!(r"^(?:enviar|envie|salvar|gravar|submeter|publicar|postar|cadastrar|registrar|concluir|finalizar|confirmar|votar|agendar|reservar|responder|proximo|proxima|avancar|continuar|submit|send|save|post|publish|register|sign up|finish|confirm|vote|next|continue)\b");
+    let survey = rx!(r"\bpesquisas? (?:de|da|do|sobre|com)\b|\b(?:survey|questionario|questionnaire|feedback)\b");
+    let more = |x: &Spot| !std::ptr::eq(x, field) && matches!(x.kind.as_str(), "campo" | "caixa" | "opção") && !is_bar(x, w);
+    w.spots.iter().any(|x| matches!(x.kind.as_str(), "botão" | "link") && sends.hit(plain(&x.name).trim()))
+        && (survey.hit(&plain(&format!("{} {}", field.name, w.title))) || w.spots.iter().any(more))
 }
 
 /// Is the screen still being filled? Then it is not the time to think about it.
