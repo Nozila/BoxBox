@@ -13,9 +13,14 @@ namespace BoxBox
         {
             string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<bool> playing = Motor.Playing, had = Ai.Holds, fits = Native.Fits; Func<List<object>, string> looks = Native.Ask; Func<string, string, string, string> think = Inquiry.Think; Func<string, List<object>, Action<string>, Func<bool>, bool> stream = Runner.Stream; try
             {
-                Ai.Use(dir); Ai.Holds = delegate { return true; }; Native.Fits = delegate { return true; }; Inquiry.Think = delegate { throw new AiError(-2); }; Yielding_(looks);
+                Ai.Use(dir); Ai.Holds = delegate { return true; }; Native.Fits = delegate { return true; }; Inquiry.Think = delegate { throw new AiError(-2); }; Yielding_(looks); Unread_();
             }
             finally { Motor.Playing = playing; Ai.Holds = had; Native.Fits = fits; Native.Ask = looks; Inquiry.Think = think; Runner.Stream = stream; Relief.Working = null; Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); Wipe(dir); }
+        }
+        /// Sites were found and none let itself be read: it is said as it was, and not as "I read 0 sites".
+        static void Unread_()
+        {
+            Func<string, string> bring = Inquiry.Bring; try { Inquiry.Bring = delegate { return null; }; bool good; string say = Inquiry.Run("procura na internet oficinas de violão e me manda", delegate { return new List<Inquiry.Find> { new Inquiry.Find { Title = "Oficina", Url = "https://violao.example/a" } }; }, delegate { }, delegate { }, out good); Check("nenhum site deixou ler: diz isso, e não que leu zero: " + say, !good && say == Lang.T("Achei sites, mas nenhum me deixou ler a página. A busca ficou aberta no navegador.")); } finally { Inquiry.Bring = bring; }
         }
         /// A game opens while the AI of this computer works by looking: it leaves the card, and whoever is next goes on from there.
         static void Yielding_(Func<List<object>, string> real)
