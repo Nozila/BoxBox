@@ -44,6 +44,10 @@ const TOLD: usize = 160;
 /// How many things of a window are listed, and how many more are only kept for the rules.
 const LISTED: usize = 1200;
 const KEPT: usize = 1500;
+/// For how long, in milliseconds, what was read of a window beside is still good: of the same program, where what is done in one often
+/// changes the other, and of another one.
+const KIN: u64 = 400;
+const APART: u64 = 4000;
 /// How long the person is waited for, in pieces of 50 ms.
 const PATIENCE: u32 = 400;
 
@@ -90,7 +94,8 @@ pub trait Desk {
     fn start(&self, what: &str, with: &str) -> bool;
     fn mouse(&self) -> Option<(i32, i32)>;
     fn draws(&mut self, process: u32) -> f64;
-    fn beside(&mut self, windows: &[u64], most: usize) -> Vec<Vec<Thing>>;
+    fn beside(&mut self, windows: &[(u64, u64)], most: usize) -> Vec<Vec<Thing>>;
+    fn forget(&mut self, id: u64);
     fn set_mouse(&mut self, at: (i32, i32));
     fn walk(&mut self, at: (i32, i32)) -> bool;
     fn button(&mut self, down: bool) -> bool;
@@ -155,7 +160,8 @@ same! {
     mut fn hold(&mut self, key: u8) -> bool;
     mut fn release(&mut self);
     mut fn draws(&mut self, process: u32) -> f64;
-    mut fn beside(&mut self, windows: &[u64], most: usize) -> Vec<Vec<Thing>>;
+    mut fn beside(&mut self, windows: &[(u64, u64)], most: usize) -> Vec<Vec<Thing>>;
+    mut fn forget(&mut self, id: u64);
     mut fn set_mouse(&mut self, at: (i32, i32));
     mut fn walk(&mut self, at: (i32, i32)) -> bool;
     mut fn button(&mut self, down: bool) -> bool;
@@ -438,7 +444,7 @@ impl<D: Desk> Windows<D> {
         if beside.is_empty() {
             return;
         }
-        let ids: Vec<u64> = beside.iter().map(|b| b.0.id).collect();
+        let ids: Vec<(u64, u64)> = beside.iter().map(|(x, side)| (x.id, if side.kin { KIN } else { APART })).collect();
         let found = self.desk.beside(&ids, READ);
         let mut stage = vec![(s.deep, w.clone())];
         for ((x, mut side), things) in beside.into_iter().zip(found) {
@@ -640,6 +646,7 @@ impl<D: Desk> Windows<D> {
         self.met.extend(all.iter().map(|w| w.id));
         let (front, now) = (by(self.desk.front()), target.and_then(by));
         let chosen = match (front, now) {
+        self.desk.forget(into.id);
             (Some(f), Some(t)) if f.id == t.id || f.process == t.process && !frame(&f.app) => Some(f),
             (_, Some(t)) if !frame(&t.app) => by(self.desk.popup(t.id)).or(Some(t)),
             (_, Some(t)) => Some(t),
@@ -676,6 +683,7 @@ impl<D: Desk> Windows<D> {
         }
         if self.desk.bring(t.id) { Ok(()) } else { Err(cannot(BEHIND)) }
     }
+        self.desk.forget(t.id);
 
     /// The mouse, at a point of this window and of no other.
     fn mouse(&mut self, t: &Window, at: (i32, i32), times: u32, right: bool) -> Result<(), Lost> {

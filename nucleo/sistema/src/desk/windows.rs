@@ -1,5 +1,6 @@
 //! `Hands` of src/Hands.cs, only the part that talks to Windows.
 use super::hand::Hand;
+use super::kept::Kept;
 use super::tree::{Known, Tree};
 use super::{clip, picture, shell, Focus, Place, Shortcut, Thing, Way, Window};
 use std::collections::HashMap;
@@ -243,7 +244,16 @@ pub struct Desk {
 
 impl Drop for Desk {
     fn drop(&mut self) {
-        let_go((std::mem::take(&mut self.known), self.tree.take()));
+        let_go((std::mem::take(&mut self.known), std::mem::take(&mut *held(&self.kept)), self.tree.take()));
+type Beside = Kept<(Known, Thing)>;
+
+/// For how long an old reading of a window that takes long is still worth something.
+const STALE: Duration = Duration::from_secs(10);
+
+fn held(kept: &Mutex<Beside>) -> MutexGuard<'_, Beside> {
+    kept.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
     }
 }
 
@@ -251,6 +261,8 @@ impl Desk {
     pub fn new() -> Desk {
         Desk::default()
     }
+    /// What was read of the windows beside.
+    kept: Arc<Mutex<Beside>>,
 
     fn tree(&mut self) -> Option<Tree> {
         if self.tree.is_none() && apartment() {
@@ -447,13 +459,18 @@ impl Desk {
         Some(things)
     }
 
-    /// The windows beside, all at once. What they have goes after what was read before, and each one says how many things it has. The
-    /// one that takes long has none: it is left for the next look.
-    pub fn beside(&mut self, windows: &[u64], most: usize) -> Vec<Vec<Thing>> {
+    /// The windows beside, all at once: each one, and for how long, in milliseconds, what was read of it before is still good. What
+    /// they have goes after what was read before, and each one says how many things it has. One that takes long has what it had a
+    /// moment ago, or nothing: it is left for the next look.
+    pub fn beside(&mut self, windows: &[(u64, u64)], most: usize) -> Vec<Vec<Thing>> {
         let Some(tree) = self.tree() else { return vec![Vec::new(); windows.len()] };
         let (send, wait) = channel();
-        for (i, id) in windows.iter().copied().enumerate() {
-            let (send, tree) = (send.clone(), tree.clone());
+        for ((id, good), key) in windows.iter().copied().zip(&keys) {
+            let began = Instant::now();
+            if held(&self.kept).of(id, key, Duration::from_millis(good), began).is_some() {
+                continue;
+            }
+            let (send, tree, kept, key) = (send.clone(), tree.clone(), Arc::clone(&self.kept), key.clone());
             let _ = thread::Builder::new().spawn(move || {
                 let _real = Real::points();
                 // Nobody waits any more when it is late.
@@ -461,21 +478,30 @@ impl Desk {
             });
         }
         drop(send);
-        let (mut all, late) = (windows.iter().map(|_| Vec::new()).collect::<Vec<_>>(), Instant::now() + Duration::from_millis(700));
-        while let Ok((i, l)) = wait.recv_timeout(late.saturating_duration_since(Instant::now())) {
-            all[i] = l;
-        }
+        let late = Instant::now() + Duration::from_millis(700);
+        while wait.recv_timeout(late.saturating_duration_since(Instant::now())).is_ok() {}
+        let of = |(id, key): (&u64, &String)| held(&self.kept).of(*id, key, STALE, Instant::now()).unwrap_or_default();
+        let all: Vec<Vec<(Known, Thing)>> = ids.iter().zip(&keys).map(of).collect();
         let keep = |known: &mut Vec<Known>, l: Vec<(Known, Thing)>| {
             let (k, t): (Vec<Known>, Vec<Thing>) = l.into_iter().unzip();
             known.extend(k);
             t
         };
         all.into_iter().map(|l| keep(&mut self.known, l)).collect()
+        let ids: Vec<u64> = windows.iter().map(|w| w.0).collect();
+        let_go(held(&self.kept).only(&ids));
+        let key = |id: u64| format!("{} {:?}", title(id as HWND), place(id as HWND));
+        let keys: Vec<String> = {
+            let _real = Real::points();
+            ids.iter().map(|id| key(*id)).collect()
+        };
     }
 
     fn with<T: Send + 'static>(&self, at: usize, ms: u64, f: impl FnOnce(&Known) -> Option<T> + Send + 'static) -> Answer<T> {
         let Some(k) = self.known.get(at).cloned() else { return Answer::No };
         within(ms, move || f(&k))
+                let all = tree.read(&[id], most);
+                let old = held(&kept).put(id, &key, began, all);
     }
 
     /// It is still there, it is the same and it is not off.
@@ -495,6 +521,12 @@ impl Desk {
     pub fn focus(&self, at: usize) -> bool {
         self.with(at, 900, |k| Some(k.focus())).got() == Some(true)
     }
+    /// Something was done in this window: when it is beside, it is read again.
+    pub fn forget(&mut self, id: u64) {
+        let old = held(&self.kept).forget(id, Instant::now());
+        let_go(old);
+    }
+
 
     /// Changes the value at once. What it has after that; None when it does not take it.
     pub fn put(&self, at: usize, text: &str) -> Option<String> {
@@ -611,7 +643,11 @@ mod tests {
         }
         assert!(programs().values().any(|n| n == "explorer" || n == "svchost"));
         assert!(!d.same(0) && !d.act(0, Way::Press) && d.point(0).is_none());
-        assert_eq!((d.read(&[]), d.beside(&[0], 9)), (Some(Vec::new()), vec![Vec::new()]));
+        assert_eq!((d.read(&[]), d.beside(&[(0, 400)], 9)), (Some(Vec::new()), vec![Vec::new()]));
+        d.forget(0);
+        // Every monitor is inside of all of them together.
+        let (all, each) = (d.screens(), d.walls());
+        assert!(!each.is_empty() && each.iter().all(|p| p.w > 0 && p.x >= all.x && p.y >= all.y && p.x + p.w <= all.x + all.w && p.y + p.h <= all.y + all.h), "{each:?} {all:?}");
         assert!(d.screens().w > 0 && !d.whole(0) && d.picture(0).is_none() && d.mouse().is_none_or(|p| p.0 >= d.screens().x));
         // SAFETY: it takes nothing.
         let me = d.path(unsafe { GetCurrentProcessId() }).expect("the file of this program");

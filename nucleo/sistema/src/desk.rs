@@ -24,6 +24,8 @@ mod tree;
 mod windows;
 #[cfg(windows)]
 pub use windows::Desk;
+#[cfg(any(windows, test))]
+mod kept;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Place {
