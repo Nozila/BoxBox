@@ -11,8 +11,6 @@ use std::process::{Child, Command};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-const SOURCE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/caderno.cs");
-
 /// The program and its folder, that go away with it.
 struct Window(Child, PathBuf);
 
@@ -36,7 +34,9 @@ fn build(folder: &Path, name: &str) -> PathBuf {
     let mut compiler = Command::new(windows.join(r"Microsoft.NET\Framework64\v4.0.30319\csc.exe"));
     let mut out = std::ffi::OsString::from("/out:");
     out.push(&program);
-    let made = compiler.args(["/nologo", "/target:winexe", "/codepage:65001"]).arg(out).arg(PathBuf::from(SOURCE)).output().expect("the compiler");
+    // Only with the bars of Windows: what comes after another one is an option for this compiler.
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join("caderno.cs");
+    let made = compiler.args(["/nologo", "/target:winexe", "/codepage:65001"]).arg(out).arg(source).output().expect("the compiler");
     assert!(made.status.success(), "{}", String::from_utf8_lossy(&made.stdout));
     program
 }
