@@ -2,8 +2,11 @@
 friends
 friends:parado
 friends:vazio pt
-friends:muitos pt
+friends:muitos
 friends:muitos:x2 pt
+friends:muitos:light pt
+friends:muitos:w=900:h=620 pt
+friends:muitos:w=1920:h=1040 pt
 friends:muitos:s700 pt
 friends:comum:x2 pt
 friends:um pt
@@ -35,6 +38,9 @@ mind:x2 pt
 loads:steam:mercado
 loads:steam:mercado:s500 pt
 loads:steam:mercado:regra
+loads:steam:mercado:aviso
+loads:steam:mercado:aviso:x2 pt
+loads:steam:mercado:aviso:light pt
 loads:steam:mercado:mais pt
 loads:steam:mercado:vazio pt
 loads:steam:mercado:falha pt

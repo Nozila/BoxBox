@@ -9720,3 +9720,7 @@ Ligar o overlay	Turn on the overlay
 Desligado. Ligado, ele fica assim.	Off. Turned on, it looks like this.
 Ou arraste o painel na imagem ao lado.	Or drag the panel in the picture beside it.
 Partes dos ajustes	Parts of the settings
+Vendo pela mesma regra a cada duas horas, sem jogo aberto, e você desliga quando quiser.	I sell by the same rule every two hours, with no game open, and you can turn it off anytime.
+Antes de ligar, saiba disto	Before turning it on, know this
+O contrato da Steam é contra programas que vendem sozinhos no mercado. Ela pode limitar ou bloquear a sua conta por isso. A decisão é sua.	Steam's agreement is against programs that sell on the market by themselves. Steam may limit or block your account for it. It's your call.
+Entendi, pode vender sozinho	Got it, sell by yourself

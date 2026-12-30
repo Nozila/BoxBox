@@ -205,6 +205,9 @@ namespace BoxBox
         internal static bool First(string folder, string account, string sign, List<string> left) { return Edit(folder, delegate(Notes n) { n.Tried = sign; n.TriedAt = Store.Stamp(Now()); n.Left = left; }); }
         /// The rule may only be left working after a load of that same rule, seen and sent by the person, had a sale that Steam accepted.
         internal static bool Proven(Notes n, string account) { return account != null && n.Tried != null && n.Tried == n.Rule.Sign && n.Sales.Exists(delegate(Sale s) { return !s.Self && s.Account == account && (s.State == "live" || s.State == "done") && Store.Time(s.Time) >= Store.Time(n.TriedAt); }); }
+        /// The only way of leaving the rule by itself: a first load that went well, and the person having read what the agreement of Steam says.
+        internal static bool Alone(string folder, string account, bool warned) { Notes n = warned ? Read(folder) : null; return n != null && Proven(n, account) && Approve(folder, account, n.Left ?? new List<string>(), n.Tried); }
+        internal static string Risk_ { get { return Lang.T("O contrato da Steam é contra programas que vendem sozinhos no mercado. Ela pode limitar ou bloquear a sua conta por isso. A decisão é sua."); } }
         internal static bool Approve(string folder, string account, List<string> never, string sign = null) { bool same = false; return Edit(folder, delegate(Notes n) { same = sign == null || n.Rule.Sign == sign; if (!same) return; n.Held.Clear(); foreach (string k in never) if (!n.Rule.Never.Contains(k)) n.Rule.Never.Add(k); n.Rule.Approved = n.Rule.Sign; n.Rule.On = true; n.Account = account; n.Turn = Store.Stamp(Now()); }) && same; }
 
         // ---- what has no way back: only the one that was asked for, once
