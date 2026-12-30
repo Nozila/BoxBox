@@ -25,10 +25,10 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 - **Uses programs for you.** It opens, searches, clicks and types with its own cursor, so yours stays free. Move the mouse and a Stop button appears. When it gets stuck it looks at the windows, explores and tries another way.
 - **Compares by doing the sum.** "Which is the biggest file on this list?" When the screen shows the number of each item, the program itself compares them, not the AI. If the number only shows inside each item, it opens them one by one, goes back and compares.
 - **Checks what it did.** When it turns something on or off, it looks at how it was before and how it is now. A button still waiting to be clicked does not count as proof. When it cannot confirm on the screen, it says so.
-- **Draws in Paint**, with color and shading, layer by layer. The result depends a lot on the AI you choose.
+- **Draws in Paint**, with color and shading, layer by layer, and then changes only what you ask for: "blue roof", "bigger house". The result depends a lot on the AI you choose.
 - **Plays music by name**, on Spotify or another player.
 - **Researches and answers.** It reads the sites one by one and brings the list back to the conversation, with the address of each thing. A question comes back with one answer and its sources, or with a plain "no page says it clearly".
-- **Reads what you send.** PDF, Word, Excel, photos and text. It also creates documents, presentations and narrated videos.
+- **Reads what you send.** PDF, Word, Excel, photos and text. It also creates documents, presentations and narrated videos, and adds rows or changes values in a spreadsheet you already have, with undo.
 - **Keeps the thread.** The shortcut and the window are the same conversation. When the subject changes it opens another one and names it.
 - **Looks for the reason.** "Why is my GPU so busy?" It measures which programs are using the graphics card or the processor and names them, even when the graphics card peak has just passed.
 - **Watches the screen when you ask**, and tells you when what you want happens.
@@ -53,6 +53,7 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 
 - **Says what holds back the game**, with the numbers it measured. If there isn't enough data, it says what is missing.
 - **Records a video of the game** with the recorder that comes with Windows, or with its own: instant replay, pause in the same file, separate tracks for the game, conversations and the microphone, H.264, HEVC or AV1, trimming and joining without losing quality, and a disk limit, without entering the game. Its own recorder is new and still needs testing in real games. Say "record the game" and "stop recording the game".
+- **Steam: market, cards and achievements.** Sells items on the market by your rule, with a lowest price, a daily limit and the first load approved by you; the confirmation on the phone stays yours. It collects cards and hours one game at a time and stops when you open a game. You sign in on Steam's own page, and Box Box does not see the password. It starts off: the Steam agreement does not allow automation, and the warning says so first. Tested only with a simulated Steam.
 - **Benchmark, overlay, library, free games to claim** and graphics settings with a copy made before each change. The overlay preview replays your last measured match, second by second.
 - **Looks after your games.** It shows what is downloading and which Steam friends are online, keeps copies of your saves and brings them back, and moves games to another disk, checking each file before erasing the old one.
 - **Gives hardware advice and never applies it alone.** Undervolt, overclock, memory or just cleaning: each piece of advice brings what was measured, the gain, the risk and how to undo it.

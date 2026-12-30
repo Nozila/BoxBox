@@ -35,10 +35,10 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Usa os programas por você.** Abre, pesquisa, clica e escreve. Ele tem um cursor só dele, e o seu continua livre: mexa no mouse e aparece o botão Parar. A cada passo ele vê todas as janelas abertas, menos as proibidas. O programa que já está instalado ele abre, em vez de procurar no navegador. Quando trava, ele olha a janela, explora, pesquisa como se faz e tenta outro caminho. O que deu certo fica guardado, e na próxima vez ele repete sem gastar IA.
 - **Compara fazendo a conta.** "Qual é o maior arquivo desta lista?" Quando a tela mostra o número de cada item, quem compara é o próprio programa, e não a IA. Se o número só aparece dentro de cada item, ele abre um por um, volta e compara.
 - **Confere o que fez.** Ao ligar ou desligar algo, ele olha como estava antes e como ficou. Um botão que ainda falta clicar não vale como prova. Quando não consegue confirmar na tela, ele diz.
-- **Desenha no Paint.** Com cor e sombra, camada por camada. O resultado varia muito com a IA escolhida.
+- **Desenha no Paint, e mexe no que desenhou.** Com cor e sombra, camada por camada. Depois, "telhado azul", "casa maior" ou "tira a nuvem" muda só aquela parte. O resultado varia muito com a IA escolhida.
 - **Toca música pelo nome.** "Toca", com o nome da música, no Spotify ou em outro player.
 - **Pesquisa e responde.** "Pesquisa empresas que mandam amostras grátis, separa por grupo e me manda." Ele lê os sites, um por um, e devolve a lista na conversa, com o endereço de onde tirou cada coisa. Uma pergunta, como "qual criptomoeda mais subiu hoje?", volta com a resposta e as fontes. Se nenhuma página responde com clareza, ele diz isso.
-- **Lê o que você manda.** PDF, Word, Excel, fotos e texto: anexe, arraste, cole ou mande do celular. Ele também cria Word, Excel, PDF e texto.
+- **Lê o que você manda.** PDF, Word, Excel, fotos e texto: anexe, arraste, cole ou mande do celular. Ele também cria Word, Excel, PDF e texto, e acrescenta linhas ou troca valores em uma planilha que você já tem, com desfazer.
 - **Aprende vendo você.** Diga "aprende a fechar o caixa", faça uma vez, e ele repete quando você pedir. Dá para passar a outra pessoa as tarefas que você ensinou, e ela vê os passos antes de aceitar.
 - **Ensina na tela.** Mostra onde clicar em cada passo, e quem clica é você.
 - **Faz apresentações e vídeos.** Cria o PowerPoint e um vídeo narrado, montado no próprio computador.
@@ -89,6 +89,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
   ![Downloads: o que cada loja está baixando, com o que falta](docs/telas/downloads.png)
 
+- **Steam: mercado, cartas e conquistas.** Vende itens no mercado pela sua regra, com preço mínimo, limite por dia e a primeira leva aprovada por você. A confirmação no celular continua sua. Junta cartas e horas, um jogo por vez, e para quando você abre um jogo. Mostra o inventário e as conquistas de cada conta. Você entra na página da própria Steam, e o Box Box não vê a senha. Vem desligado: o contrato da Steam não permite automação, e o aviso diz isso antes.
 - **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
 - **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
 - **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda os ajustes do driver da NVIDIA, e a cor, a taxa e a escala da tela em cada jogo, com volta ao original ao sair.
@@ -104,7 +105,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
   ![Sua mesa: teclado, mouse e microfone desenhados, para escolher qual ajustar](docs/telas/mesa.png)
 
-- **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
+- **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original. Sem ajuste ligado, abrir ou fechar o Box Box não manda nada para a placa.
 - **Driver com motivo.** Lê as notas da NVIDIA, cruza com os seus jogos e quedas, e diz se vale trocar. Quem instala é você. Do fabricante do computador, abre a página oficial e compara a lista de drivers e BIOS que você copiar de lá.
 - **Ajuste da placa com prova.** Põe lado a lado as partidas no original e com o ajuste: FPS, calor, energia e clock. Só conclui com 3 de cada lado.
 - **Placas AMD e Intel.** Energia, clock, voltagem, ventoinhas e as opções de imagem e resposta do driver, por jogo, com os limites que ele informa. Ainda não foram testados em uma placa de verdade.
@@ -241,6 +242,7 @@ O que ainda não foi conferido em uso real:
 - O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em cinco listas de 20 pedidos inéditos, medidas em 29 de dezembro de 2026, ele cumpriu com o Gemini 85 de 100 (3 ficaram sem resposta do serviço) e disse que estava pronto sem estar em 2. Com o Mage-VL Cowork 4B, que roda no próprio computador, em quatro listas do mesmo dia, cumpriu 13, 18, 9 e 9 de 20, com 10 "prontos" falsos. As versões medidas são um pouco mais antigas que a publicada.
 - A gravação de vídeo dentro de um jogo. Foi conferida em uma janela comum.
 - A rede da casa, as câmeras, as TVs e as lâmpadas com aparelhos de verdade. Foram testadas com aparelhos imitados.
+- Toda a parte da Steam: vender, juntar cartas e mudar conquistas. Foi testada com uma Steam imitada.
 - Mudar um jogo de disco, os downloads pelo SteamCMD e a volta dos salvos com jogos de verdade.
 - O e-mail, a casa inteligente, o ditado, os perfis com atalho e o limite de energia da placa. O e-mail e a casa foram testados contra servidores simulados.
 - As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
