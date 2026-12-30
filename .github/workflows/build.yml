@@ -81,6 +81,14 @@ jobs:
           $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','menu.txt','now:gta:menu','0' -PassThru; $null = $p.Handle
           if (-not $p.WaitForExit(120000)) { $p.Kill(); 'nao terminou'; exit 1 }
           if (Test-Path menu.txt) { Get-Content menu.txt -Encoding UTF8 }; exit $p.ExitCode
+      - name: A primeira vez de quem acabou de instalar
+        shell: powershell
+        run: |
+          # The program itself, in a folder where it was never opened: with no settings at all, and with empty ones. It has to stay open, with its window, and leave no error behind.
+          $bad = 0; foreach ($t in 'sem-ajustes', 'ajustes-vazios') { $at = "$pwd\casa-$t"; New-Item $at -ItemType Directory | Out-Null; Copy-Item BoxBox.exe $at; if ($t -eq 'ajustes-vazios') { '{}' | Set-Content "$at\boxbox.json" }
+            $null = Start-Process "$at\BoxBox.exe" -PassThru; Start-Sleep 25; $all = @(Get-Process BoxBox -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$at*" }); $window = @($all | Where-Object { $_.MainWindowHandle -ne 0 }).Count; $err = @(Get-ChildItem $at -Filter 'erro*.txt' -ErrorAction SilentlyContinue)
+            "${t}: $($all.Count) processos, $window com janela, $($err.Count) erros"; $err | ForEach-Object { Get-Content $_.FullName -Encoding UTF8 }; if (-not $window -or $err.Count) { $bad++ }
+            Start-Process "$at\BoxBox.exe" -ArgumentList '--quit' -Wait; Start-Sleep 3; Get-Process BoxBox -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$at*" } | Stop-Process -Force; Start-Sleep 1 }; exit $bad
       - name: Texto que não cabe
         shell: powershell
         if: always() && github.ref == 'refs/heads/idiomas'
