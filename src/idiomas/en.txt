@@ -9514,3 +9514,10 @@ A janela da frente é protegida, então fui direto ao que o pedido precisa.	The 
 Não entendi direito: “	I didn't quite get this: “
 ”. O que você quer que eu faça?	”. What would you like me to do?
 O que você quis dizer?	What did you mean?
+A IA escolheu este passo pela tela de agora e não escreveu o motivo.	The AI chose this step from what is on the screen now and did not write why.
+O pedido é este desenho, e o lugar de desenhar já está na tela.	The request is this drawing, and the place to draw is already on the screen.
+O desenho precisa de um lugar, e o Paint é onde eu desenho.	The drawing needs a place, and Paint is where I draw.
+O pedido é um desenho.	The request is a drawing.
+Antes de dizer que terminei, confiro se cada parte do pedido aparece feita.	Before saying I am done, I check that every part of the request shows as done.
+Só clico em um ponto da imagem depois de achar nela o que procuro.	I only click a point of the picture after finding in it what I am looking for.
+Este passo só acontece se você deixar.	This step only happens if you allow it.

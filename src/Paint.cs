@@ -45,10 +45,22 @@ namespace BoxBox
             string hex = coat.Hex; if (dyed == hex) return null; Spot m = Window_(w); if (m == null) { m = Kit_.Field(w); if (m == null || m.Thing == null) return Picked(coat, w); string no = Typed(m, hex); if (no != null) return no; dyed = hex; return null; } if (m.Thing == null) return "este programa não deixa escolher a cor"; string end = Try<string>(delegate
             {
                 Begin(); IUIAutomationInvokePattern go = ((IUIAutomationElement)m.Thing).GetCurrentPattern(Invoke_) as IUIAutomationInvokePattern; if (go == null) return "o botão de cores não abriu"; go.Invoke(); IUIAutomationElement box = null; IUIAutomationCondition code = ui.CreatePropertyCondition(Known, "HexTextBox");
-                for (int i = 0; i < 40 && box == null; i++) { Thread.Sleep(50); try { IUIAutomationElement f = ui.GetFocusedElement(); for (int up = 0; up < 4 && f != null && box == null; up++) { f = ui.RawViewWalker.GetParentElement(f); if (f == null || f.CurrentControlType == 50032) break; box = Code_(f, code, i % 6 == 5); } } catch (COMException) { } }
-                if (box == null) { Down(new int[] { 27 }); return "a janela de cores não mostrou onde escrever o código da cor"; } bool right = false; for (int i = 0; i < 2 && !right; i++) { box.SetFocus(); Thread.Sleep(70); Down(new int[] { 17, 65 }); Thread.Sleep(40); if (!Letters(hex, 8, 5)) break; Thread.Sleep(80); IUIAutomationValuePattern v = box.GetCurrentPattern(Value_) as IUIAutomationValuePattern; right = v != null && Same_(v.CurrentValue, hex); }
+                for (int i = 0; i < 40 && box == null; i++) { Thread.Sleep(50); try { IUIAutomationElement f = ui.GetFocusedElement(); for (int up = 0; up < 4 && f != null && box == null; up++) { f = ui.RawViewWalker.GetParentElement(f); if (f == null || f.CurrentControlType == 50032) break; box = Code_(f, code, i % 6 == 5); } if (box == null && i % 4 == 3 && Classic_() != null) break; } catch (COMException) { } }
+                if (box == null && Classic_(coat.Ink)) { dyed = hex; return ""; } /* the color window that Windows itself lends to the programs, as in the Paint of Windows 10 */ if (box == null) { Down(new int[] { 27 }); return "a janela de cores não mostrou onde escrever o código da cor"; } bool right = false; for (int i = 0; i < 2 && !right; i++) { box.SetFocus(); Thread.Sleep(70); Down(new int[] { 17, 65 }); Thread.Sleep(40); if (!Letters(hex, 8, 5)) break; Thread.Sleep(80); IUIAutomationValuePattern v = box.GetCurrentPattern(Value_) as IUIAutomationValuePattern; right = v != null && Same_(v.CurrentValue, hex); }
                 if (!right) try { IUIAutomationValuePattern v = box.GetCurrentPattern(Value_) as IUIAutomationValuePattern; if (v != null) { v.SetValue(hex); Thread.Sleep(120); right = Same_(v.CurrentValue, hex); box.SetFocus(); } } catch (COMException) { } /* the keys did not get there: the box takes the text directly */ if (!right) { Down(new int[] { 27 }); return "o programa não aceitou o código da cor"; } Down(new int[] { 13 }); for (int i = 0; i < 24; i++) { Thread.Sleep(50); string id; try { IUIAutomationElement f = ui.GetFocusedElement(); id = f == null ? "" : f.CurrentAutomationId ?? ""; } catch (COMException) { id = ""; } if (id != "HexTextBox" && id != "ColorSpectrum") { Thread.Sleep(220); return ""; } if (i == 8) Down(new int[] { 13 }); } Down(new int[] { 27 }); return "a janela de cores não fechou";
             }, 9000); if (end != "") return end ?? "o programa não respondeu ao escolher a cor"; dyed = hex; return null;
+        }
+        /// The color window of Windows itself, when it is the one in front: it has no code, but a box for each of red, green and blue, always with these numbers.
+        IUIAutomationElement Classic_() { IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return null; IUIAutomationElement d = ui.ElementFromHandle(h); return d.CurrentClassName == "#32770" && Part_(d, "706") != null && Part_(d, "707") != null && Part_(d, "708") != null ? d : null; }
+        IUIAutomationElement Part_(IUIAutomationElement d, string id) { return d.FindFirst(TreeScope.TreeScope_Descendants, ui.CreatePropertyCondition(Known, id)); }
+        bool Classic_(Color c)
+        {
+            try
+            {
+                IUIAutomationElement d = Classic_(); if (d == null) return false; string[] to = new string[] { c.R.ToString(), c.G.ToString(), c.B.ToString() }; for (int turn = 0; turn < 2; turn++) for (int i = 0; i < 3; i++) { IUIAutomationValuePattern v = Part_(d, (706 + i).ToString()).GetCurrentPattern(Value_) as IUIAutomationValuePattern; if (v == null) return false; if (v.CurrentValue != to[i]) { v.SetValue(to[i]); Thread.Sleep(60); } }
+                for (int i = 0; i < 3; i++) if ((Part_(d, (706 + i).ToString()).GetCurrentPattern(Value_) as IUIAutomationValuePattern).CurrentValue != to[i]) return false; IUIAutomationElement ok = Part_(d, "1"); IUIAutomationInvokePattern go = ok == null ? null : ok.GetCurrentPattern(Invoke_) as IUIAutomationInvokePattern; if (go == null) return false; go.Invoke(); for (int i = 0; i < 24; i++) { Thread.Sleep(50); if (Classic_() == null) return true; } return false;
+            }
+            catch (COMException) { return false; }
         }
         void Thick(int px, Sight w)
         {
@@ -102,6 +114,19 @@ namespace BoxBox
         /// Locked: nobody but the user can open it, and what is behind cannot be seen.
         internal static Func<bool> Locked = delegate { IntPtr h = OpenInputDesktop(0, false, 1); if (h == IntPtr.Zero) return true; CloseDesktop(h); int me; using (Process p = Process.GetCurrentProcess()) me = p.SessionId; foreach (Process p in Process.GetProcessesByName("LogonUI")) using (p) try { if (p.SessionId == me) return true; } catch (InvalidOperationException) { } return false; };
         /// With the screen off, Windows stops drawing the windows and whoever looks sees them as they were minutes ago. A nudge turns it on, and it stays on while this thread works.
-        static void Wake() { SetThreadExecutionState(0x80000003); if (Sensors.IdleSeconds() < 55) return; Input a = new Input(), b = new Input(); a.MouseFlags = b.MouseFlags = 1; a.X = 1; b.X = -1; Send(new Input[] { a, b }); Thread.Sleep(1800); }
+        /// Windows said that it is off, however recent the last touch was; or nobody touched anything for long enough for it to be about to.
+        internal static bool Dozed(bool dark, double idle) { return dark || idle >= 55; }
+        static void Wake()
+        {
+            SetThreadExecutionState(0x80000003); int lit = Lit_(); if (!Dozed(lit == 0 || lit < 0 && Eyes.Dark, Sensors.IdleSeconds())) return;
+            for (int i = 0; i < 4; i++) { int far = i == 0 ? 1 : 12; foreach (int way in new int[] { far, -far }) { Input a = new Input(); a.MouseFlags = 1; a.X = way; Send(new Input[] { a }); Thread.Sleep(30); } Thread.Sleep(i == 0 ? 1800 : 900); if (Lit_() != 0) return; } /* one nudge is not always enough */
+        }
+        delegate uint Lamp_(IntPtr context, uint type, IntPtr setting); [StructLayout(LayoutKind.Sequential)] struct Ear_ { public Lamp_ Told; public IntPtr Context; } [DllImport("powrprof")] static extern uint PowerSettingRegisterNotification(ref Guid what, uint flags, ref Ear_ to, out IntPtr h); [DllImport("powrprof")] static extern uint PowerSettingUnregisterNotification(IntPtr h);
+        /// Asked now, and not remembered: 0 off, 1 on, 2 dimmed, -1 when Windows does not say. It tells the present state to whoever registers.
+        static int Lit_()
+        {
+            int lit = -1; ManualResetEvent said = new ManualResetEvent(false); Ear_ e = new Ear_(); e.Told = delegate(IntPtr c, uint t, IntPtr p) { if (p != IntPtr.Zero && Marshal.ReadInt32(p, 16) == 4) { lit = Marshal.ReadInt32(p, 20); said.Set(); } return 0; }; Guid g = new Guid("6fe69556-704a-47a0-8f24-c28d936fda47"); IntPtr h;
+            try { if (PowerSettingRegisterNotification(ref g, 2, ref e, out h) != 0) return -1; } catch (EntryPointNotFoundException) { return -1; } said.WaitOne(400); PowerSettingUnregisterNotification(h); GC.KeepAlive(e.Told); return lit;
+        }
     }
 }
