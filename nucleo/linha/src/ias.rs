@@ -89,7 +89,7 @@ fn shown(c: &Choice, bill: &Bill, able: &dyn Fn(&Place) -> bool, now: i64) -> St
         }
     }
     if let Some(d) = c.drawer(&|_| true) {
-        l.push(format!("Quem desenha: {}{}", d.name(), if able(d) { "" } else { ", quando der para usar: falta a chave, o modelo ou o endereço. Até lá, a primeira da fila" }));
+        l.push(format!("Quem desenha: {}{}", called(d), if able(d) { "" } else { "\n   Ainda não dá para usar: falta a chave, o modelo ou o endereço. Até lá, quem pensa também desenha" }));
     }
     l.push(format!("Limite de consultas por dia à internet: {}", if bill.most == 0 { "nenhum".to_owned() } else { bill.most.to_string() }));
     l.join("\n")
@@ -116,6 +116,11 @@ fn free(tab: &Tab, is: &dyn Fn(&str) -> bool) {
 pub fn run(args: &[&str]) -> Result<String, String> {
     let ways = home::file().ok_or("Não achei a sua pasta de dados.")?;
     act(args, &ways, &Ring::here(), &|| std::env::var_os("BOXBOX_MOTOR_PORTA").is_some())
+}
+
+/// How it is called in the middle of a sentence.
+fn called(p: &Place) -> String {
+    p.model.clone().unwrap_or_else(|| p.service().to_owned())
 }
 
 /// The person said who draws. Told only when it could not be kept.
@@ -193,7 +198,7 @@ fn act(args: &[&str], ways: &Path, keys: &dyn Keys, engine: &dyn Fn() -> bool) -
             }
             keep(draw_with(&was, Some(&p)))?;
             let goes = if c.here(&p.maker) { "Nada sai deste computador" } else { "Só o que você pedir para desenhar e o próprio desenho vão para o serviço dele" };
-            Ok(format!("Guardado: {} faz os desenhos. {goes}.", p.name()))
+            Ok(format!("Guardado: {} faz os desenhos. {goes}.", called(&p)))
         }
         ["endereco" | "endereço", to] => {
             if !allowed(to) {
@@ -241,7 +246,7 @@ mod tests {
         assert!(go("desenho nada").is_err() && go("desenho openrouter").is_err());
         assert_eq!(go("desenho groq").as_deref(), Ok("Guardado: lua faz os desenhos. Só o que você pedir para desenhar e o próprio desenho vão para o serviço dele."));
         assert!(go("").is_ok_and(|all| all.contains("\nQuem desenha: lua\n")));
-        assert!(go("desenho gemini").is_ok() && go("").is_ok_and(|all| all.contains("\nQuem desenha: Google Gemini, quando der")));
+        assert!(go("desenho gemini").is_ok() && go("").is_ok_and(|all| all.contains("\nQuem desenha: Google Gemini\n   Ainda não dá")));
         assert!(go("desenho mesmo").is_ok() && go("").is_ok_and(|all| !all.contains("Quem desenha")));
         let all = go("").expect("the line");
         for says in ["1. Direto no seu computador\n", "2. lua, Groq\n   Hoje: 1 consulta, tokens não informados, custo não informado", "por um tempo não informado: 50, restam: não informado, recomeça: não informado", "Teto que você pôs: 900", "podem ir para ela", "3. sol, OpenAI\n   Ainda não dá para usar", "Limites do serviço: não informado"] {
