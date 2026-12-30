@@ -29,7 +29,7 @@ namespace BoxBox
         public Face()
         {
             all = new Visual[] { rubber, bands, eyes }; TransformGroup w = new TransformGroup(); w.Children.Add(grow); w.Children.Add(lean); rubber.Transform = eyes.Transform = w; TransformGroup b = new TransformGroup(); b.Children.Add(turn); b.Children.Add(grow); b.Children.Add(lean); bands.Transform = b;
-            foreach (Visual v in all) AddVisualChild(v); Paint(); open.Set(1); size.Set(1); timer.Tick += delegate { Tick(); }; IsVisibleChanged += delegate { Fresh(); Run(); }; Unloaded += delegate { timer.Stop(); }; lock (born) { born.RemoveAll(delegate(WeakReference w_) { return !w_.IsAlive; }); born.Add(new WeakReference(this)); }
+            foreach (Visual v in all) AddVisualChild(v); Paint(); open.Set(1); size.Set(1); timer.Tick += delegate { Tick(); }; IsVisibleChanged += delegate { Fresh(); Run(); Sort_(); }; Loaded += delegate { Sort_(); }; Unloaded += delegate { timer.Stop(); Sort_(); }; lock (born) { born.RemoveAll(delegate(WeakReference w_) { return !w_.IsAlive; }); born.Add(new WeakReference(this)); }
         }
         protected override int VisualChildrenCount { get { return all == null ? 0 : all.Length; } } protected override Visual GetVisualChild(int i) { return all[i]; }
         protected override HitTestResult HitTestCore(PointHitTestParameters p) { return new PointHitTestResult(this, p.HitPoint); }
@@ -112,10 +112,20 @@ namespace BoxBox
             Put(); Look(); double wait = (due - now) * 1000; Pace(lively ? 33 : !rested ? shown == Mood.Hot ? 66 : shown == Mood.Listening ? 66 : breathes ? 160 : 66 : (int)Math.Max(15, Math.Min(follows ? 125 : 1000, wait + 2)));
         }
 
+        // ---- the pointer and the finger
+        /// It opens the eyes a little when pointed at, goes down when held, and hops when let go. Pointing says which face this is and why.
+        public Face Touch()
+        {
+            MouseEnter += delegate { Hover = true; }; MouseLeave += delegate { Hover = false; Pressed = false; }; MouseLeftButtonDown += delegate { Pressed = true; }; MouseLeftButtonUp += delegate { Poke(); }; ToolTip = ""; ToolTipOpening += delegate { ToolTip = Moods.Name(mood) + ". " + Moods.When(mood); }; return this;
+        }
+
         // ---- one face at a time
         /// How much this one matters when there is more than one in the same window, and what stands in its place when it is not the one. Without a Stand the place stays empty.
         public int Rank = 5; public FrameworkElement Stand; static readonly List<WeakReference> born = new List<WeakReference>();
         internal static List<Face> Living(DependencyObject root) { List<Face> l = new List<Face>(); lock (born) foreach (WeakReference w in born) { Face f = w.Target as Face; if (f != null && f.Dispatcher.CheckAccess()) l.Add(f); } l.RemoveAll(delegate(Face f) { UIElement home = VisualTreeHelper.GetParent(f) as UIElement; return home == null || !home.IsVisible || root != null && !root.Equals(f) && !((Visual)root).IsAncestorOf(f); }); return l; }
+        Visual home; [ThreadStatic] static List<Visual> sorting;
+        /// One came or went: once everything is in its place, the window chooses again.
+        void Sort_() { PresentationSource p = PresentationSource.FromVisual(this); if (p != null) home = p.RootVisual; Visual at = home; if (sorting == null) sorting = new List<Visual>(); if (at == null || sorting.Contains(at)) return; sorting.Add(at); Dispatcher.BeginInvoke(new Action(delegate { sorting.Remove(at); Lone(at); }), DispatcherPriority.Loaded); }
         /// The same face never shows up twice on one screen: the one that matters most stays, and the first one when they matter the same.
         internal static Face Lone(DependencyObject root) { List<Face> l = Living(root); Face best = null; foreach (Face f in l) if (best == null || f.Rank > best.Rank) best = f; foreach (Face f in l) { Visibility v = f == best ? Visibility.Visible : f.Stand != null ? Visibility.Collapsed : Visibility.Hidden; if (f.Visibility != v) f.Visibility = v; if (f.Stand != null) { v = f == best ? Visibility.Collapsed : Visibility.Visible; if (f.Stand.Visibility != v) f.Stand.Visibility = v; } } return best; }
         void Look()

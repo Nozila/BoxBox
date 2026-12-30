@@ -19,7 +19,7 @@ namespace BoxBox
         /// kind: what Gist made of the sentence.
         internal static Mood Step(byte kind, string say)
         {
-            if (Begins(say, "Lendo")) return Mood.Reading; switch (kind) { case Gist.Draws: return Mood.Drawing; case Gist.Searches: case Gist.Compares: return Mood.Searching; case Gist.Opens: case Gist.Looks: case Gist.Shoots: return Mood.Curious; case Gist.Clicks: case Gist.Writes: case Gist.Keys: case Gist.Scrolls: case Gist.Drags: return Mood.Intent; case Gist.Waits: return Mood.Calm; }
+            if (Begins(say, "Lendo")) return Mood.Reading; if (Begins(say, "Parando…")) return Mood.Calm; switch (kind) { case Gist.Draws: return Mood.Drawing; case Gist.Searches: case Gist.Compares: return Mood.Searching; case Gist.Opens: case Gist.Looks: case Gist.Shoots: return Mood.Curious; case Gist.Clicks: case Gist.Writes: case Gist.Keys: case Gist.Scrolls: case Gist.Drags: return Mood.Intent; case Gist.Waits: return Mood.Calm; }
             if (!string.IsNullOrEmpty(say)) foreach (KeyValuePair<Mood, string[]> x in says) foreach (string s in x.Value) if (say.StartsWith(Lang.T(s).TrimEnd('…'), StringComparison.Ordinal)) return x.Key; return Mood.Thinking;
         }
         /// queued: something else was asked and waits for this to end.
@@ -43,6 +43,11 @@ namespace BoxBox
         }
         /// How much is kept for later. When an answer makes it grow, something was agreed.
         internal static int Kept(Diary d) { return d.Alarms.Count + d.Chores.Count + d.Goals.Count + d.Events.Count + d.Pacts.Count; }
+
+        // ---- pages
+        /// The state of a whole page, by the sign it had: could not read, all in order, reading, or simply nothing there.
+        internal static Mood Page(string glyph, string title) { if (glyph == "\uE783") return Mood.Sheepish; if (glyph == "\uE73E") return Mood.Proud; Mood m = glyph == "\uE895" ? Step(Gist.Works, title) : Mood.Calm; return m == Mood.Thinking ? Mood.Calm : m; }
+        internal static Mood Goal(string state) { return state == "met" ? Mood.Party : state == "stuck" ? Mood.Sheepish : Mood.Calm; }
 
         // ---- by itself
         /// The kind of a notice: queda, bateria, download.

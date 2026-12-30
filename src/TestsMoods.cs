@@ -33,17 +33,18 @@ namespace BoxBox
         /// Out of sight, a change of mood draws nothing until somebody can see it, and without animations it is only another still face.
         static void Unseen_()
         {
-            Exception bad = null; int hidden = -1, seen = -1, still = -1; Thread ui = new Thread(delegate()
+            Exception bad = null; int hidden = -1, seen = -1, still = -1; bool one = false; Thread ui = new Thread(delegate()
             {
                 try
                 {
                     System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly; System.Windows.Interop.HwndSourceParameters p = new System.Windows.Interop.HwndSourceParameters("BoxBox.Teste.Escondido", 200, 200); p.WindowStyle = 0; using (System.Windows.Interop.HwndSource s = new System.Windows.Interop.HwndSource(p))
                     {
-                        System.Windows.Controls.Grid g = new System.Windows.Controls.Grid(); Face f = new Face(); f.Width = f.Height = 104; g.Children.Add(f); s.RootVisual = g; g.UpdateLayout(); f.Visibility = System.Windows.Visibility.Hidden; int from = f.Draws; foreach (Mood m in every_) f.Mood = m; f.Mood = Mood.Proud; Wait_(200); hidden = f.Draws - from; from = f.Draws; f.Visibility = System.Windows.Visibility.Visible; Wait_(50); seen = f.Shown == Mood.Proud ? f.Draws - from : -2; from = f.Draws; f.Mood = Mood.Thinking; Wait_(1600); still = f.Shown == Mood.Thinking ? f.Draws - from : -2;
+                        System.Windows.Controls.Grid all = new System.Windows.Controls.Grid(), g = new System.Windows.Controls.Grid(); all.Children.Add(g); Face f = new Face(); f.Width = f.Height = 104; g.Children.Add(f); s.RootVisual = all; all.UpdateLayout(); Wait_(50); g.Visibility = System.Windows.Visibility.Hidden; int from = f.Draws; foreach (Mood m in every_) f.Mood = m; f.Mood = Mood.Proud; Wait_(200); hidden = f.Draws - from; from = f.Draws; g.Visibility = System.Windows.Visibility.Visible; Wait_(50); seen = f.Shown == Mood.Proud ? f.Draws - from : -2; from = f.Draws; f.Mood = Mood.Thinking; Wait_(1600); still = f.Shown == Mood.Thinking ? f.Draws - from : -2;
+                        Face low = new Face(), high = new Face(); low.Width = low.Height = high.Width = high.Height = 26; low.Rank = 1; high.Rank = 9; System.Windows.Controls.TextBlock star = new System.Windows.Controls.TextBlock(); low.Stand = star; System.Windows.Controls.StackPanel both = new System.Windows.Controls.StackPanel(); both.Children.Add(low); both.Children.Add(star); System.Windows.Controls.Grid top = new System.Windows.Controls.Grid(); top.Children.Add(high); all.Children.Add(both); all.Children.Add(top); Wait_(120); one = high.IsVisible && !low.IsVisible && star.IsVisible && !f.IsVisible; g.Visibility = top.Visibility = System.Windows.Visibility.Collapsed; Wait_(120); one &= low.IsVisible && !star.IsVisible;
                     }
                 }
                 catch (Exception e) { bad = e; } finally { System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown(); }
-            }); ui.SetApartmentState(ApartmentState.STA); ui.IsBackground = true; ui.Start(); bool ended = ui.Join(20000); Check("escondido, mudar de expressão não desenha nada (" + hidden + ") e ao aparecer desenha uma vez (" + seen + ")" + (bad == null ? "" : ": " + bad), ended && bad == null && hidden == 0 && seen == 1); Check("sem animações, trocar é um desenho só (" + still + ")", still == 1);
+            }); ui.SetApartmentState(ApartmentState.STA); ui.IsBackground = true; ui.Start(); bool ended = ui.Join(20000); Check("escondido, mudar de expressão não desenha nada (" + hidden + ") e ao aparecer desenha uma vez (" + seen + ")" + (bad == null ? "" : ": " + bad), ended && bad == null && hidden == 0 && seen == 1); Check("sem animações, trocar é um desenho só (" + still + ")", still == 1); Check("dois rostos na mesma tela: fica o que importa mais, e o outro vira o sinal dele", one);
         }
         /* [temper */
         /// What is going on, and the face that goes with it: the whole table.

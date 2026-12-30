@@ -151,7 +151,7 @@ namespace BoxBox
         void Check() { if (go == null) return; if (removing) { go.IsEnabled = !busy; return; } place.Text = folder; place.ToolTip = folder; string no = chosen.Count == 0 ? Lang.T("Escolha pelo menos um setor.") : found == null ? Install.Refuse(folder) : null; go.IsEnabled = no == null && !busy; if (no != null) state.Text = no; else if (state.Text.StartsWith(Lang.T("Escolha")) || state.Text.StartsWith(Lang.T("Ess"))) state.Text = ""; }
         void Start()
         {
-            if (sample || busy) return; busy = true; right.IsEnabled = false; face.Mood = Mood.Thinking; state.Text = removing ? Lang.T("Fechando o Box Box") : Lang.T("Copiando"); Thread t = new Thread(delegate() { string wrong; try { wrong = removing ? Out() : In(); } catch (Exception e) { wrong = Lang.T("Algo deu errado: ") + e.Message; } window.Dispatcher.BeginInvoke(new Action(delegate { Finish(wrong); })); }); t.IsBackground = true; t.SetApartmentState(ApartmentState.STA); t.Start();
+            if (sample || busy) return; busy = true; right.IsEnabled = false; face.Mood = Mood.Intent; state.Text = removing ? Lang.T("Fechando o Box Box") : Lang.T("Copiando"); Thread t = new Thread(delegate() { string wrong; try { wrong = removing ? Out() : In(); } catch (Exception e) { wrong = Lang.T("Algo deu errado: ") + e.Message; } window.Dispatcher.BeginInvoke(new Action(delegate { Finish(wrong); })); }); t.IsBackground = true; t.SetApartmentState(ApartmentState.STA); t.Start();
         }
         string In()
         {
@@ -160,8 +160,8 @@ namespace BoxBox
         string Out() { if (!Install.Quit(folder)) return Lang.T("O Box Box ainda está aberto. Feche pelo ícone perto do relógio e tente de novo."); bool clean = Install.Clean(); Install.Unregister(folder); List<string> left = Install.Take(folder, keep); return left.Count > 0 ? Lang.T("Não consegui apagar: ") + string.Join(", ", left.ToArray()) + "." : clean ? null : Lang.T("Saiu, menos a parte em Arquivos de Programas, porque o Windows não teve permissão. Apague a pasta ") + Setup.Folder + Lang.T(" quando quiser."); }
         void Finish(string wrong)
         {
-            busy = false; right.IsEnabled = true; if (wrong != null) { face.Mood = Mood.Hurt; state.Text = wrong; go.Content = Lang.T("Tentar de novo"); if (removing && !File.Exists(Path.Combine(folder, "BoxBox.exe"))) { go.Visibility = Visibility.Collapsed; other.Content = Lang.T("Fechar"); } Check(); return; }
-            face.Mood = Mood.Happy; if (!removing) { window.Close(); return; } title.Text = Lang.T("Box Box removido"); text.Text = keep ? Lang.T("Seus dados continuam em ") + folder + "." : Lang.T("Não ficou nada dele nesta conta."); right.Children.RemoveRange(0, right.Children.Count - 1); state.Text = ""; go.Visibility = Visibility.Collapsed; other.Content = Lang.T("Fechar");
+            busy = false; right.IsEnabled = true; if (wrong != null) { face.Mood = Mood.Sheepish; state.Text = wrong; go.Content = Lang.T("Tentar de novo"); if (removing && !File.Exists(Path.Combine(folder, "BoxBox.exe"))) { go.Visibility = Visibility.Collapsed; other.Content = Lang.T("Fechar"); } Check(); return; }
+            face.Mood = Mood.Better; if (!removing) { window.Close(); return; } title.Text = Lang.T("Box Box removido"); text.Text = keep ? Lang.T("Seus dados continuam em ") + folder + "." : Lang.T("Não ficou nada dele nesta conta."); right.Children.RemoveRange(0, right.Children.Count - 1); state.Text = ""; go.Visibility = Visibility.Collapsed; other.Content = Lang.T("Fechar");
         }
         public static int Run(string at, bool remove) { Application a = new Application(); Welcome w = new Welcome(at, remove, false, false); a.Run(w.window); return 0; }
         /// A picture of the window, for checking. what: "update" or "remove", and "light".
