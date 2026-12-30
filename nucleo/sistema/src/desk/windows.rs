@@ -602,6 +602,10 @@ impl Desk {
         tell(0xC2, 1, wide.as_ptr().cast(), 3000).is_some() && tell(0xE, 0, null_mut(), 1500).is_some_and(|now| now != was)
     }
 
+    pub fn buttons(&self) -> (bool, bool) {
+        self.hand.buttons()
+    }
+
     pub fn calm(&self) -> bool {
         self.hand.calm()
     }

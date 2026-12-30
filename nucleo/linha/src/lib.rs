@@ -22,6 +22,8 @@ pub mod papers;
 pub mod pdf;
 pub mod picture;
 pub mod playing;
+pub mod plugs;
+pub mod porter;
 pub mod queue;
 pub mod screen;
 pub mod service;

@@ -65,6 +65,12 @@ function Manda-Calado($frase) { (Acha '^Mensagem para o Box Box$' 'Edit').E.GetC
 $CAMPO = '^Mensagem para o Box Box$'
 function Manda($frase) { Frente; [void](Clica $CAMPO 'Edit'); Start-Sleep -Milliseconds 200; [Mao]::Aperta(0x11, 0x41); [Mao]::Escreve($frase); Start-Sleep -Milliseconds 300; [void](Clica '^Enviar$' 'Button'); Diz "mandei: $frase" }
 # Há um pedido na tela enquanto este arquivo existe; e a conversa ainda pensa enquanto a IA não devolveu.
+# Tudo o que há nas janelas do Box Box, também o que ficou fora da vista por estar mais abaixo na página.
+function Ve-Tudo { foreach ($w in @(Janelas)) { try { foreach ($e in $w.FindAll('Subtree', $TUDO)) { try { $c = $e.Current; if ($c.Name -and -not $c.BoundingRectangle.IsEmpty) { [pscustomobject]@{ Nome = $c.Name; Tipo = $c.ControlType.ProgrammaticName -replace '^ControlType\.', ''; E = $e } } } catch { } } } catch { } } }
+function Aperta-Calado($x) { $x.E.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+# Abre todas as partes dobradas da página, sem mexer no mouse.
+function Desdobra { for ($i = 0; $i -lt 25; $i++) { $d = @(Ve-Tudo | Where-Object { $_.Tipo -eq 'Button' -and $_.Nome -match '\. Fechado$' }) | Select-Object -First 1; if (-not $d) { break }; try { Aperta-Calado $d } catch { break }; Start-Sleep -Milliseconds 350 } }
+function Monta($cs, $exe, $refs) { New-Item (Split-Path $exe) -ItemType Directory -Force | Out-Null; if (-not (Test-Path $exe)) { Add-Type -Path "$AQUI\$cs" -OutputAssembly $exe -OutputType WindowsApplication -ReferencedAssemblies $refs } }
 function Trabalha { (Test-Path "$CASA\passos-no-meio.json") -or @(Pedidos | Where-Object { $_.tipo -ne 'lista' -and -not $_.fim -and -not $_.cortado }).Count -gt 0 -or [bool](Acha '^Parar$' 'Button') }
 # O Parar aparece quando a pessoa mexe o mouse.
 function Para { $b = Espera { [Mao]::Mexe(); Acha '^Parar$' 'Button' } 8 80; if (-not $b) { throw 'mexi o mouse e o botão Parar não apareceu' }; Foto-Rapida 'parar'; [Mao]::Clica([int]($b.R.X + $b.R.Width / 2), [int]($b.R.Y + $b.R.Height / 2)); Diz 'cliquei em Parar' }
@@ -91,7 +97,7 @@ $PLACAR = New-Object Collections.ArrayList; $script:item = $null
 function Confere($oque, $ok, $vi) { $s = $(if ($ok) { 'ok    ' } else { 'FALHA ' }) + $oque + $(if ($vi) { " [$vi]" }); Diz "      $s"; [void]$script:item.Linhas.Add([string]$s); if (-not $ok) { $script:item.Bom = $false } }
 function Anota($s) { Diz "      nota: $s"; [void]$script:item.Linhas.Add("nota  $s") }
 function Prova($n, $nome, [scriptblock]$faz, [switch]$Segue) { # Segue: continua na mesma pasta do item de antes
-  $so = $(if ($env:SO_ESTES) { $env:SO_ESTES } elseif ("$env:MENSAGEM" -match '\[só ([\d ]+)\]') { $matches[1] }); if ($so -and ($so.Trim() -split '[ ,]+') -notcontains "$n") { return }; if ($env:PARTE -and ($env:PARTE -split ' ') -notcontains "$n") { return }
+  $so = $(if ($env:SO_ESTES) { $env:SO_ESTES } elseif ("$env:MENSAGEM" -match '\[só ([\w ]+)\]') { $matches[1] }); if ($so -and ($so.Trim() -split '[ ,]+') -notcontains "$n") { return }; if ($env:PARTE -and ($env:PARTE -split ' ') -notcontains "$n") { return }
   $script:item = @{ N = $n; Nome = $nome; Bom = $true; Linhas = (New-Object Collections.ArrayList) }; Diz "== $n. $nome"; Get-Process mspaint, notepad, SystemPropertiesPerformance -ErrorAction SilentlyContinue | Stop-Process -Force; $antes = @(Pedidos).Count; if (-not $Segue) { Sem-Quadro; Casa-Nova $DEMENTIRA; Roteiro @{}; Abre 'talk' }
   try { & $faz } catch { Confere "a prova foi até o fim" $false "$($_.Exception.Message) linha $($_.InvocationInfo.ScriptLineNumber)"; try { Foto "$n-parou" } catch { } }
   try { Guarda "$n-ia.json" ((@(Pedidos) | Select-Object -Skip $antes) | ConvertTo-Json -Depth 8) } catch { }

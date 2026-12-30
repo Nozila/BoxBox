@@ -17,10 +17,12 @@ use boxbox_agente::json::Json;
 use boxbox_agente::gifts;
 use boxbox_agente::kit::{Found, House};
 use boxbox_agente::lang::t;
+use boxbox_agente::mcp::{self, Links};
 use boxbox_agente::own::Own;
 use boxbox_agente::page;
+use boxbox_agente::porter;
 use boxbox_agente::post::{self, Post};
-use boxbox_agente::shelf::{data, order, Files};
+use boxbox_agente::shelf::{data, linked, order, Files};
 use boxbox_agente::term;
 use boxbox_agente::tr;
 use boxbox_agente::yard::{self, Yard};
@@ -47,6 +49,7 @@ pub struct Errands<'a> {
     pub drawer: Option<&'a Drawer>,
     pub mail: &'a dyn Post,
     pub yard: &'a dyn Yard,
+    pub links: &'a dyn Links,
 }
 
 /// An address of the internet, by the curl of the system.
@@ -123,6 +126,13 @@ impl Errands<'_> {
     /// What waited for a yes, and got it.
     pub fn goes(&self, wish: &Json) -> String {
         let (tool, files, goal) = order(wish);
+        if let Some((id, always)) = linked(wish) {
+            aside(&t("Procurando nas suas conexões…"));
+            return mcp::sure(self.links, &id, &tool, &data(wish), always).map_or_else(|why| why, |(name, got)| format!("{name}: {got}"));
+        }
+        if wish.text("Plug") == porter::PLUG {
+            return self.book.edit(|d| porter::go(&data(wish), d, self.now)).unwrap_or_else(|why| why);
+        }
         if tool == term::TOOL {
             return self.command(&data(wish));
         }
@@ -209,6 +219,10 @@ impl House for Errands<'_> {
 
     fn yard(&self) -> Option<&dyn Yard> {
         Some(self.yard)
+    }
+
+    fn links(&self) -> Option<&dyn Links> {
+        Some(self.links)
     }
 
     fn own(&self, what: &Own) -> Option<String> {

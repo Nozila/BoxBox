@@ -242,3 +242,54 @@ fn after_two_tries_the_way_is_another_one() {
     let says = |n: usize, w: &Sight| hint(n, w, "muda a grade", &past);
     assert!(says(2, &w).is_some_and(|h| h.contains("Exibir")) && says(1, &w).is_none() && says(2, &window("app.exe", "Vazio", &[])).is_none());
 }
+
+fn barred(meant: u8, stuck: bool) -> Sight {
+    Sight { shut: Some("Protegida: só com você.".to_owned()), meant, stuck, others: vec!["Lista da feira".to_owned()], ..Sight::default() }
+}
+
+/// How it ended, what was done and what the AI received. Paint, Discord and Krita are installed.
+fn fenced(mut screen: Fake, request: &str, says: &[&'static str]) -> (boxbox_agente::agent::End, Vec<String>, Vec<String>) {
+    let mind = Writer { says: says.to_vec(), asked: RefCell::default() };
+    let (day, mut person, mut pace) = (Moment::new(2026, 12, 29, 9, 30).expect("a day"), Nobody, Still::default());
+    let mut agent = Agent::new(request, day, &mut screen, Some(&mind), &mut person, &mut pace);
+    agent.apps = ["Paint", "Discord", "Krita"].map(str::to_owned).to_vec();
+    let end = agent.run();
+    (end, screen.done, mind.asked.into_inner())
+}
+
+/// `Fenced_` of src/TestsAim.cs.
+#[test]
+fn what_is_in_front_and_not_to_be_touched_does_not_end_the_task() {
+    let paint = || window("mspaint.exe", "Sem título - Paint", &["botão:Pincel", "botão:Cores", "texto:a", "texto:b"]);
+    let to = |front: Sight| Fake::new(vec![front, paint()]).on(0, "abrir paint", 1).on(0, "abrir Paint", 1);
+    let (end, done, heard) = fenced(to(barred(0, false)), "Deixa pronto o programa de pintura do Windows, que eu vou rabiscar uma ideia", &["pronto O Paint está aberto."]);
+    assert!(end.good && end.says == "Aberto." && done.len() == 1 && heard.is_empty(), "{end:?} {done:?} {heard:?}");
+    // About the very window, or about what it shows and no other place: nothing is touched and nobody is asked.
+    for (request, meant) in [("escreve bom dia no chatgpt", 2), ("qual é o saldo?", 1)] {
+        let (end, done, heard) = fenced(to(barred(meant, false)), request, &["abrir paint"]);
+        assert!(!end.good && end.says == "Protegida: só com você." && done.is_empty() && heard.is_empty(), "{request}: {end:?} {done:?}");
+    }
+    let (end, done, _) = fenced(to(barred(0, true)), "prepara o aplicativo de desenho pra mim", &["ler"]);
+    assert!(!end.good && done.is_empty(), "{end:?} {done:?}");
+}
+
+#[test]
+fn the_ai_knows_that_the_window_is_not_touched_and_no_key_goes_to_it() {
+    let cake = window("chrome.exe", "Receita de bolo", &["texto:Farinha", "texto:Ovos", "link:Voltar", "link:Mais"]);
+    let screen = Fake::new(vec![barred(0, false), cake]).on(0, "abrir https://exemplo.com/bolo", 1);
+    let (_, done, heard) = fenced(screen, "acha pra mim uma receita daquele bolo de fubá e deixa na tela", &["tecla enter", "abrir https://exemplo.com/bolo", "desisto Parei."]);
+    assert_eq!(done.first().map(String::as_str), Some("abrir https://exemplo.com/bolo"), "{done:?}");
+    assert!(heard[0].contains("Janela protegida na frente") && heard[0].contains("Lista da feira") && heard[1].contains("nela nada é clicado nem digitado"), "{heard:?}");
+}
+
+#[test]
+fn when_one_shows_up_in_the_middle_it_goes_back_to_the_window_of_the_task() {
+    let list = window("tarefas.exe", "Tarefas da casa", &["botão:Nova tarefa", "botão:Filtro", "texto:a", "texto:b"]);
+    let added = window("tarefas.exe", "Tarefas da casa", &["botão:Nova tarefa", "texto:Regar a horta", "texto:a", "texto:b"]);
+    let says = ["clicar \"Nova tarefa\"", "desisto Parei."];
+    let screen = || Fake::new(vec![list.clone(), barred(0, false), added.clone()]).on(0, "clicar Nova tarefa", 1);
+    let (_, done, _) = fenced(screen().on(1, "janela Tarefas da casa", 2), "põe regar a horta nas tarefas da casa", &says);
+    assert_eq!(done[..2], ["clicar Nova tarefa", "janela Tarefas da casa"]);
+    let (end, done, _) = fenced(screen(), "põe regar a horta nas tarefas da casa", &says);
+    assert!(!end.good && done == ["clicar Nova tarefa"], "{end:?} {done:?}");
+}

@@ -253,7 +253,7 @@ impl Yard for Ground {
 type Typed<'a> = &'a dyn Fn(&str) -> Result<String, String>;
 
 /// What must not be seen, as the person types it.
-fn typed(says: &str) -> Result<String, String> {
+pub(crate) fn typed(says: &str) -> Result<String, String> {
     let there = std::io::stdin().is_terminal();
     let hush = there.then(Hush::new).flatten();
     if there && hush.is_none() {

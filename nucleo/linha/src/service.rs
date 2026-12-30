@@ -68,6 +68,17 @@ impl Post {
         !((7, 74)..(7, 82)).contains(&self.version)
     }
 
+    /// The lines with what is asked. A text that begins with @ would be the name of a file, so there is none.
+    pub(crate) fn body(&self, body: &str) -> Option<Vec<String>> {
+        let body = &body.replace('@', "\\u0040");
+        match self.version {
+            // Each piece goes right after the one before.
+            v if v >= (7, 82) => Some(pieces(body).into_iter().map(|p| format!("json = {}", quoted(p))).collect()),
+            _ if !self.carries() && quoted(body).len() > 90_000 => None,
+            _ => Some(vec![format!("data-binary = {}", quoted(body))]),
+        }
+    }
+
     /// What curl reads. None when this question does not fit in the one of this system.
     fn says(&self, to: &To, path: &str, body: &str) -> Option<String> {
         let mut l = vec![format!("url = {}", quoted(&format!("{}{path}", to.home)))];
@@ -84,12 +95,7 @@ impl Post {
         if to.maker.id.starts_with("opencode") {
             header(&format!("x-opencode-session: boxbox-{}", std::process::id()));
         }
-        match self.version {
-            // Each piece goes right after the one before.
-            v if v >= (7, 82) => l.extend(pieces(body).into_iter().map(|p| format!("json = {}", quoted(p)))),
-            _ if !self.carries() && quoted(body).len() > 90_000 => return None,
-            _ => l.push(format!("data-binary = {}", quoted(body))),
-        }
+        l.extend(self.body(body)?);
         Some(l.join("\n") + "\n")
     }
 
@@ -97,8 +103,7 @@ impl Post {
         if !allowed(to.home) {
             return Err(Fail::new(-4));
         }
-        // curl reads what begins with @ as the name of a file, so there is none: in JSON it can be written in another way.
-        let config = self.says(to, path, &body.replace('@', "\\u0040")).ok_or(Fail::new(-10))?;
+        let config = self.says(to, path, body).ok_or(Fail::new(-10))?;
         let (time, only) = (format!("{:.1}", to.time.as_secs_f64()), if to.home.to_ascii_lowercase().starts_with("https:") { "=https" } else { "=http" });
         let agent = concat!("BoxBox/", env!("CARGO_PKG_VERSION"));
         // The first one has to be this: nothing that is written in the settings of the person changes the others.

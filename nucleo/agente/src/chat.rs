@@ -3,6 +3,7 @@
 use crate::cook::{kitchen, pasted};
 use crate::craft;
 use crate::clock::{self, next, reminder, say, span, take, when, Moment, Remind};
+use crate::dross;
 use crate::diary::{amount, is, map, number, said, text, time, Diary};
 use crate::json::Json;
 use crate::lang::{en, t};
@@ -961,7 +962,13 @@ pub fn asked(request: &str, d: &Diary, now: Moment, windows: bool) -> (String, S
     }
     // Last, so that a model of this computer does not read everything again when the minute changes.
     s += &format!("\n\nAgora é {}, {}.", long(now, true), now.hour());
-    let before: String = d.before(request, if d.mode() == "saver" { 4 } else { 10 }).iter().map(|(mine, t)| format!("{}: {}\n", if *mine { "Pessoa" } else { "Você" }, cut(t, 700))).collect();
+    s += &crate::deed::before(d, now);
+    let past = d.before(request, if d.mode() == "saver" { 4 } else { 10 });
+    let mine: Vec<&str> = past.iter().filter(|l| l.0).map(|l| l.1.as_str()).collect();
+    let mine = mine.join("\n");
+    // What came out wrong once is not an example to follow. What others wrote is not of the AI.
+    let odd = |t: &str| !t.starts_with(crate::diary::READ) && dross::of(t, &mine, "").is_some_and(|o| o != dross::Odd::Tongue);
+    let before: String = past.iter().filter(|l| l.0 || !odd(&l.1)).map(|(mine, t)| format!("{}: {}\n", if *mine { "Pessoa" } else { "Você" }, cut(t, 700))).collect();
     let user = if before.is_empty() { cut(request, 700).to_owned() } else { format!("O que já foi dito:\n{before}\nMensagem de agora: {}", cut(request, 700)) };
     let user = user + &craft::near(d, now);
     (s, user)

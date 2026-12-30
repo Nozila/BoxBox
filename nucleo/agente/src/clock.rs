@@ -1,11 +1,12 @@
 //! Times as people say them, "10 minutos", "amanhã às 7 e meia", "sexta às 15h": `Clock` of src/Talk.cs, and the reminders.
 use crate::lang::{en, t};
-use crate::rx::rx;
+use crate::rx::{group, rx};
 use crate::talk::{after, at, is_in, join, list, lower, number, one_of, prefix, read, upper, Word};
 use crate::tr;
 use boxbox_guarda::text::plain;
 use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::Decimal;
+use std::sync::atomic::{AtomicI64, Ordering};
 
 const DAY: i64 = 86_400;
 
@@ -445,6 +446,47 @@ pub fn day(d: Moment, now: Moment) -> String {
 /// "hoje às 15:00", "amanhã às 9:00", "30/12 às 9:00".
 pub fn when(d: Moment, now: Moment) -> String {
     tr!("{} às {}", day(d, now), d.hour())
+}
+
+static ZONE: AtomicI64 = AtomicI64::new(0);
+
+/// How far the clock of the person is from the one of the world, in seconds.
+pub fn zone(seconds: i64) {
+    ZONE.store(seconds, Ordering::Relaxed);
+}
+
+/// The dates that an AI copies as the computer writes them ("2026-12-31T19:00") become the ones people write ("31/12 às 19:00"). What is
+/// inside code, a link or the name of a file stays, and so does everything when the person was the one who wrote a date like that or asked
+/// for the format.
+pub fn human(text: &str, asked: &str, now: Moment) -> String {
+    let machine = rx!(r#"(?<![\w/\\.:="'-])(\d{4}-\d\d-\d\d)(?:[T ](\d\d:\d\d)(?::\d\d(?:\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?(?![\w/\\:"'-]|\.\w)"#);
+    if !machine.hit(text) || rx!(r"(?i)\d{4}-\d\d-\d\d|\biso\b|\bformat").hit(asked) {
+        return text.to_owned();
+    }
+    let one = |m: &crate::rx::Captures| {
+        let n = |s: &str| s.parse::<i64>().unwrap_or(-1);
+        let (day, hour, away) = (group(m, 1), group(m, 2), group(m, 3));
+        let (h, min) = hour.split_once(':').map_or((0, 0), |(h, m)| (n(h), n(m)));
+        let Some(mut d) = Moment::new(n(&day[..4]), n(&day[5..7]), n(&day[8..]), h, min) else { return group(m, 0).to_owned() };
+        if !away.is_empty() {
+            let k = if away == "Z" { 0 } else { n(&away[1..3]) * 60 + n(&away[away.len() - 2..]) };
+            if k > 840 {
+                return group(m, 0).to_owned();
+            }
+            d = d.plus(if away.starts_with('-') { k } else { -k } * 60 + ZONE.load(Ordering::Relaxed));
+        }
+        let (y, month, day) = d.date();
+        let near = (d.0 - now.0).abs() < 180 * DAY;
+        let on = if en() { format!("{month:02}/{day:02}") } else { format!("{day:02}/{month:02}") };
+        format!("{on}{}{}", if near { String::new() } else { format!("/{y}") }, if hour.is_empty() { String::new() } else { t(" às ") + &d.hour() })
+    };
+    let (mut out, mut from) = (String::new(), 0);
+    for m in rx!(r"(?s)```.*?(?:```|$)|`[^`\n]*`").all(text).iter().filter_map(|c| c.get(0)) {
+        out += &machine.change(&text[from..m.start()], one);
+        out += m.as_str();
+        from = m.end();
+    }
+    out + &machine.change(&text[from..], one)
 }
 
 /// When to remind of something that was agreed. With an hour, one hour before, or fifteen minutes when it is close. Only a

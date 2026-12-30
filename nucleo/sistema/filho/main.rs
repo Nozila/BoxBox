@@ -42,6 +42,20 @@ fn main() {
         "escreve" => {
             let _ = io::stdout().write_all(&vec![b'a'; arg(2).parse().unwrap_or(0)]);
         }
+        // Answers line by line, and complains of each one.
+        "repete" => {
+            for l in io::stdin().lines().map_while(Result::ok) {
+                eprintln!("ouvi {l}");
+                if l == "longa" {
+                    println!("{}", "z".repeat(5000));
+                }
+                println!("eco {l}");
+                let _ = io::stdout().flush();
+                if l == "chega" {
+                    break;
+                }
+            }
+        }
         "dorme" => {
             print!("antes");
             let _ = io::stdout().flush();

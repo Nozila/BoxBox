@@ -2,6 +2,7 @@
 //! calls are lines of text, because every AI writes text and not every one has a way of its own for this.
 use crate::craft;
 use crate::json::Json;
+use crate::mcp;
 use crate::rx::{group, rx};
 use crate::term;
 use boxbox_guarda::text::plain;
@@ -57,8 +58,9 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("usar_computador", "Abre programas e sites, clica, escreve e navega no computador da pessoa. Use quando o pedido for para fazer algo na tela, ou para saber o que está dentro de um programa ou da internet.", &[("tarefa", true, "o pedido completo, com todos os detalhes")]),
 ];
 
+/// The ones of others are looked for when they are called.
 fn known(name: &str) -> bool {
-    TABLE.iter().any(|t| t.0 == name)
+    TABLE.iter().any(|t| t.0 == name) || name == mcp::SEEKS || name == mcp::USES || name.starts_with(mcp::MARK)
 }
 
 /// How the tools are told to the AI. `careful`: with the one that says first what makes a work good. `shell`: the person lets commands be
@@ -95,18 +97,18 @@ fn map() -> Json {
 
 /// The call that a text is. None when it is an ordinary answer.
 pub fn meant(text: &str) -> Option<Call> {
-    if let Some(tag) = rx!(r"(?s)<function=([a-z_]{3,40})>(.*?)(?:</function>|$)").caps(text) {
+    if let Some(tag) = rx!(r"(?s)<function=(ext_[A-Za-z0-9_]{1,60}|[a-z_]{3,40})>(.*?)(?:</function>|$)").caps(text) {
         let (name, mut with) = (group(&tag, 1), map());
-        for p in rx!(r"(?s)<parameter=([a-z_]+)>(.*?)(?:</parameter>|(?=<parameter=)|$)").all(group(&tag, 2)) {
+        for p in rx!(r"(?s)<parameter=([A-Za-z0-9_-]+)>(.*?)(?:</parameter>|(?=<parameter=)|$)").all(group(&tag, 2)) {
             with.put(group(&p, 1), Json::Text(group(&p, 2).trim().to_owned()));
         }
         return known(name).then(|| (name.to_owned(), with));
     }
     let t = rx!(r"</?tool_call>|```(?:json)?").swap(text, "");
     let t = t.trim();
-    let loose = rx!(r#"^([a-z_]{3,40})\s*\(\s*([a-z_]+)\s*[:=]\s*("(?:[^"\\]|\\.)*")\s*\)\.?$"#).caps(t).map(|m| format!("{} {{\"{}\":{}}}", group(&m, 1), group(&m, 2), group(&m, 3)));
+    let loose = rx!(r#"^(ext_[A-Za-z0-9_]{1,60}|[a-z_]{3,40})\s*\(\s*([a-z_]+)\s*[:=]\s*("(?:[^"\\]|\\.)*")\s*\)\.?$"#).caps(t).map(|m| format!("{} {{\"{}\":{}}}", group(&m, 1), group(&m, 2), group(&m, 3)));
     let t = loose.unwrap_or_else(|| t.to_owned());
-    let m = rx!(r"(?s)^([a-z_]{3,40})?\s*[:(]?\s*(\{.*\})\s*\)?$").caps(&t)?;
+    let m = rx!(r"(?s)^(ext_[A-Za-z0-9_]{1,60}|[a-z_]{3,40})?\s*[:(]?\s*(\{.*\})\s*\)?$").caps(&t)?;
     let body = Json::read(group(&m, 2)).filter(|b| matches!(b, Json::Map(_)))?;
     let (name, with) = match group(&m, 1) {
         "" => (body.get("name")?.str()?.to_owned(), body.get("arguments")?.clone()),
@@ -318,6 +320,8 @@ mod tests {
         assert_eq!(calls("Vou ver.\n```\nclima {\"dias\": 2}\n```").len(), 1);
         assert_eq!(calls("Você pode usar assim:\nanotar {\"texto\": \"x\"}\nE depois disso eu guardo a nota para você.\nQuer que eu faça?"), []);
         assert_eq!(calls("<function=clima></function><function=anotar><parameter=texto>oi</parameter></function>").len(), 2);
+        assert_eq!(calls("ext_lua_getWeather2 {\"city\": \"Lua Torta\"}\n<function=x>").len(), 0);
+        assert_eq!(calls("ext_lua_getWeather2 {\"city\": \"Lua Torta\"}")[0].0, "ext_lua_getWeather2");
         assert!(calls("apagar_tudo {\"x\": 1}").is_empty() && bare("`computador`").is_some() && bare("computador lento").is_none());
     }
 
