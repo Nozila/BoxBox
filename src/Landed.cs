@@ -41,6 +41,12 @@ namespace BoxBox
             return null;
         }
         static readonly Regex Cash = new Regex(@"(?:R\$|US\$|\$|€)\s?\d[\d.,]*");
+        /// "No total, quanto deu o conserto?", with "Mão de obra: R$ 120,00" and "Madeira: R$ 85,00": all of them, when all are money that was charged and nothing on the screen says it by itself.
+        internal static string Total(string request, List<object[]> figures)
+        {
+            if (!Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:no total|ao todo|tudo junto|somando tudo|in total|altogether)\b") || Regex.IsMatch(Talk.Plain(request), @"\b(?:falt\w*|sobr\w+|rest\w+|left|menos|sem|without)\b")) return null; List<object[]> all = figures.FindAll(delegate(object[] o) { return ((string)o[2]).EndsWith("$") || (string)o[2] == "€"; });
+            if (all.Count < 2 || all.Count > 8 || all.Exists(delegate(object[] o) { return (string)o[2] != (string)all[0][2] || Regex.IsMatch(Talk.Plain((string)o[0]), @"\b(?:descont\w*|pag[oa]s?|entrada|sinal|saldo|limite|troco|antes|media|cada|parcela|por|orcamento|total|subtotal|credito|devolv\w*|discount|paid|balance|limit|average|each|per|budget)\b"); })) return null; return Wits.Sum("soma", null, all);
+        }
         static readonly Regex Seats = new Regex(@"(\d+) (?:lugares|vagas|assentos|cadeiras|pessoas no maximo|seats|spots|places)\b"), Taken = new Regex(@"(\d+) (?:ocupad|inscrit|vendid|reservad|preenchid|confirmad|taken|sold|booked|filled)\w*");
         /// "Em que página fala de vazamento?", and the line says "Instalação, página 5": it is about something else. True when what the question is about is neither in the line nor in the name of the window.
         internal static bool Offtopic(string request, string line, string screen)
