@@ -161,7 +161,7 @@ namespace BoxBox
         /// What there is to do with the last answer: take it along or, when a task stopped halfway, go on with it.
         void Next_(StackPanel to, Line l, Deed d, bool ends)
         {
-            Button copy = Tiny("\uE8C8", Lang.T("Copiar a resposta"), true, null_); copy.Click += delegate { if (!Copy_(Craft.Bare(l.Text))) return; copy.Content = "\uE73E"; copy.ToolTip = Lang.T("Copiada"); AutomationProperties.SetName(copy, Lang.T("Copiada")); }; WrapPanel w = new WrapPanel(); w.Margin = new Thickness(Indent, 10, 0, 6); copy.Margin = new Thickness(0, 0, 8, 0); w.Children.Add(copy); Resume_(w, d, ends); to.Children.Add(w);
+            Button copy = Tiny("\uE8C8", Lang.T("Copiar a resposta"), true, null_); copy.Click += delegate { if (!Copy_(Craft.Bare(l.Text))) return; copy.Content = "\uE73E"; copy.ToolTip = Lang.T("Copiada"); AutomationProperties.SetName(copy, Lang.T("Copiada")); }; WrapPanel w = new WrapPanel(); w.Margin = new Thickness(Indent, 10, 0, 6); copy.Margin = new Thickness(0, 0, 8, 0); w.Children.Add(copy); Resume_(w, d, ends); if (w.Children.Count == 1) Retry_(w, l); to.Children.Add(w);
         }
         /// After two days he no longer holds the thread of a task: it has to be asked again.
         internal static bool Fresh_(Deed d, DateTime now) { return (now - Store.Time(d.Time)).TotalHours < 48; }
