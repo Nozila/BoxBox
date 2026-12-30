@@ -159,6 +159,10 @@ pub trait Hands {
     fn point(&mut self, _at: (i32, i32), _how: Click) -> Result<(), Lost> {
         Err(cannot("clicar por um ponto da imagem eu ainda não sei neste sistema"))
     }
+    /// The mouse stays over a thing, to read what it says about itself. It goes back at the next look.
+    fn hover(&mut self, _at: usize) -> Result<(), Lost> {
+        Err(Lost::Unable)
+    }
     /// How long the longest side of the pictures should be, for an AI that wants them larger than the others do.
     fn wide(&mut self, _most: usize) {}
     /// A whole shortcut.
@@ -320,6 +324,10 @@ impl Screen for Reader {
 
     fn point(&mut self, turn: u64, at: (i32, i32), how: Click) -> Result<(), Lost> {
         self.aimed(turn)?.point(at, how)
+    }
+
+    fn hover(&mut self, at: Place) -> Result<(), Lost> {
+        self.fresh(at.turn)?.hover(at.index)
     }
 
     fn stroke(&mut self, turn: u64, line: &[(i32, i32)]) -> Result<(), Lost> {

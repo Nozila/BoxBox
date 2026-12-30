@@ -107,7 +107,7 @@ fn does(request: &str, only_plan: bool) -> End {
     if mind.is_some_and(Mind::native) {
         reader = reader.wide(WIDE as usize);
     }
-    let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: false, point: home::point() };
+    let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: cfg!(windows), point: home::point() };
     let plans = |text: &str, some: bool| reflex::plan(text, &home, some);
     if mind.is_none() {
         eprintln!("{NO_MIND}");

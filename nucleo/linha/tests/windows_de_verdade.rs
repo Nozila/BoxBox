@@ -6,7 +6,7 @@ use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::sight::list;
 use boxbox_guarda::guard::Spot;
 use boxbox_linha::screen::{Reader, SECRET};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
@@ -26,16 +26,27 @@ impl Drop for Window {
 
 /// Compiles it under this name, opens it, brings it to the front by its title and looks.
 fn open(name: &str, title: &str) -> (Window, Reader, Look) {
-    let folder = std::env::temp_dir().join(format!("boxbox-{name}-{}", std::process::id()));
-    std::fs::create_dir_all(&folder).expect("a folder");
+    open_at(name, title, &["60"])
+}
+
+/// The compiler that comes with Windows makes the program, in this folder.
+fn build(folder: &Path, name: &str) -> PathBuf {
     let program = folder.join(format!("{name}.exe"));
     let windows = PathBuf::from(std::env::var_os("WINDIR").expect("the folder of Windows"));
     let mut compiler = Command::new(windows.join(r"Microsoft.NET\Framework64\v4.0.30319\csc.exe"));
     let mut out = std::ffi::OsString::from("/out:");
     out.push(&program);
-    let made = compiler.args(["/nologo", "/target:winexe"]).arg(out).arg(PathBuf::from(SOURCE)).output().expect("the compiler");
+    let made = compiler.args(["/nologo", "/target:winexe", "/codepage:65001"]).arg(out).arg(PathBuf::from(SOURCE)).output().expect("the compiler");
     assert!(made.status.success(), "{}", String::from_utf8_lossy(&made.stdout));
-    let window = Window(Command::new(&program).arg(title).spawn().expect("the window opens"), folder);
+    program
+}
+
+/// The same, this far from the left of the screen, and with no password when there is one more word.
+fn open_at(name: &str, title: &str, more: &[&str]) -> (Window, Reader, Look) {
+    let folder = std::env::temp_dir().join(format!("boxbox-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).expect("a folder");
+    let program = build(&folder, name);
+    let window = Window(Command::new(&program).arg(title).args(more).spawn().expect("the window opens"), folder);
     let mut screen = Reader::new("", &Stop::default()).acting();
     let (from, mut last) = (Instant::now(), String::new());
     while from.elapsed() < Duration::from_secs(60) {
@@ -163,4 +174,84 @@ fn scrolls_in_front_and_behind() {
     let now = screen.look().expect("a look");
     assert_eq!(now.sight.title, "Caderno da Ana");
     assert!(has(&now, "Linha 1"), "{}", list(&now.sight, 6000));
+}
+
+#[test]
+#[ignore = "opens a window and uses it"]
+fn drags_hovers_and_copies() {
+    let (_window, mut screen, seen) = open("caderno", "Caderno da Ana");
+    assert_eq!(screen.drag(at(&seen, "texto", "Peça"), at(&seen, "texto", "Caixa")), Ok(()));
+    let now = until(&mut screen, "Guardou");
+
+    // The window has a password, so there is neither a picture of it nor a point in it.
+    assert!(matches!(screen.stroke(now.turn, &[(90, 90), (99, 90)]), Err(Lost::Broken(_))) && matches!(screen.shot(now.turn), Err(Lost::Broken(_))));
+
+    let now = screen.look().expect("a look");
+    assert_eq!(screen.hover(at(&now, "botão", "Dica")), Ok(()));
+    let now = until(&mut screen, "Passou");
+
+    let before = screen.clips();
+    assert_eq!(screen.click(at(&now, "campo", "Nome"), Click::Once), Ok(()));
+    let now = screen.look().expect("a look");
+    assert_eq!((screen.tap(now.turn, &["ctrl", "a"]), screen.tap(now.turn, &["ctrl", "c"])), (Ok(true), Ok(true)));
+    sleep(Duration::from_millis(300));
+    assert_eq!(screen.clip().as_deref(), Some("Leo"));
+    assert!(before.is_some() && screen.clips() != before);
+}
+
+#[test]
+#[ignore = "opens a window and uses it"]
+fn the_picture_is_of_the_window_and_is_drawn_on() {
+    let (_window, mut screen, now) = open_at("caderno", "Caderno da Ana", &["60", "aberto"]);
+    let shot = screen.shot(now.turn).expect("a picture");
+    assert_eq!((shot.area, now.sight.sides.len()), (Some(now.sight.place), 0));
+    let size = |at: usize| i32::from_be_bytes(shot.png[at..at + 4].try_into().expect("a number"));
+    assert_eq!((size(16), size(20)), (now.sight.place.w, now.sight.place.h));
+    // More than one color: the window drew itself.
+    assert!(shot.png.len() > 2000, "{}", shot.png.len());
+
+    // Between the last button and the edge there is only the window itself.
+    let button = find(&now, "botão", "Perguntar").1.place;
+    let line: Vec<(i32, i32)> = (0..20).map(|i| (button.x + button.w + 20 + i * 5, button.y + button.h / 2)).collect();
+    assert_eq!(screen.stroke(now.turn, &line), Ok(()));
+    until(&mut screen, "Traçou");
+}
+
+#[test]
+#[ignore = "opens windows and uses them"]
+fn works_in_the_window_beside() {
+    let (_page, _, _) = open_at("revista", "Revista do Leo", &["560"]);
+    let (_window, screen, _) = open_at("caderno", "Caderno da Ana", &["20"]);
+    let mut screen = screen.about("some na revista e no caderno");
+    let now = screen.look().expect("a look");
+    let told = list(&now.sight, 6000);
+    let side = now.sight.sides.iter().position(|s| s.title == "Revista do Leo").unwrap_or_else(|| panic!("{told}"));
+    let before = now.sight.spots.len() + now.sight.sides[..side].iter().map(|s| s.spots.len()).sum::<usize>();
+    let sum = now.sight.sides[side].spots.iter().position(|s| s.name == "Somar").unwrap_or_else(|| panic!("{told}"));
+    assert_eq!(screen.click(Place { turn: now.turn, index: before + sum }, Click::Once), Ok(()));
+    assert_eq!(until(&mut screen, "Somas: 1").sight.title, "Revista do Leo");
+}
+
+/// A shortcut on the desktop, that is what a program that was only unpacked has.
+#[test]
+#[ignore = "opens a window and uses it"]
+fn opens_by_the_name() {
+    let folder = std::env::temp_dir().join(format!("boxbox-atalho-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).expect("a folder");
+    let program = build(&folder, "luatorta");
+    let make = "$at = [Environment]::GetFolderPath('Desktop') + '\\Lua Torta.lnk'; $s = (New-Object -ComObject WScript.Shell).CreateShortcut($at); $s.TargetPath = $env:TESTE; $s.Save(); [Console]::Out.Write($at)";
+    let made = Command::new("powershell.exe").args(["-NoProfile", "-NonInteractive", "-Command", make]).env("TESTE", &program).output().expect("PowerShell");
+    assert!(made.status.success(), "{}", String::from_utf8_lossy(&made.stderr));
+    let shortcut = PathBuf::from(String::from_utf8_lossy(&made.stdout).trim());
+    let mut screen = Reader::new("", &Stop::default()).acting();
+    let (names, browser) = screen.installed();
+    println!("programas: {}, navegador: {browser:?}", names.len());
+    let opened = screen.open("minha lua torta");
+    let look = screen.look();
+    let _ = std::fs::remove_file(shortcut);
+    let _ = Command::new("taskkill.exe").args(["/f", "/im", "luatorta.exe"]).output();
+    let _ = std::fs::remove_dir_all(folder);
+    assert!(names.iter().any(|n| n == "Lua Torta"));
+    assert_eq!((opened, look.expect("a look").sight.title.as_str()), (Ok(()), "Lua Torta"));
+    assert!(matches!(screen.open("prompt de comando"), Err(Lost::Broken(_))) && matches!(screen.open("ms-settings:privacy"), Err(Lost::Broken(_))));
 }

@@ -1,4 +1,4 @@
-// A small window for windows_de_verdade.rs, that compiles it with the compiler that comes with Windows: caderno.exe "Caderno da Ana".
+// A small window for windows_de_verdade.rs, that compiles it with the compiler that comes with Windows: caderno.exe "Caderno da Ana" 60. With one word more there is no password in it.
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -19,15 +19,21 @@ static class Caderno
     static void Main(string[] args)
     {
         Application.EnableVisualStyles();
-        Form f = new Form(); f.Text = args[0]; f.ClientSize = new Size(480, 420); f.StartPosition = FormStartPosition.Manual; f.Location = new Point(60, 40);
+        Form f = new Form(); f.Text = args.Length > 0 ? args[0] : "Lua Torta"; f.ClientSize = new Size(480, 420); f.StartPosition = FormStartPosition.Manual; f.Location = new Point(args.Length > 1 ? int.Parse(args[1]) : 60, 40);
         Label says = new Label(); says.Text = "Nada ainda"; says.SetBounds(20, 385, 440, 24); f.Controls.Add(says);
         Put(f, new TextBox(), "Nome", 20, 20, 200, 24).Text = "Leo";
-        TextBox key = Put(f, new TextBox(), "Chave", 240, 20, 200, 24); key.UseSystemPasswordChar = true; key.Text = "segredo-da-ana";
+        if (args.Length < 3) { TextBox key = Put(f, new TextBox(), "Chave", 240, 20, 200, 24); key.UseSystemPasswordChar = true; key.Text = "segredo-da-ana"; }
         TextBox long_ = Put(f, new TextBox(), "Recado", 20, 60, 300, 60); long_.Multiline = true; long_.AcceptsReturn = true;
         CheckBox box = Put(f, new CheckBox(), "Fixar", 340, 60, 110, 24); box.FlatStyle = FlatStyle.System; box.Text = "Fixar";
         // Over the middle of the window, where the wheel turns.
         ListBox list = Put(f, new ListBox(), "Lista", 20, 140, 440, 180); for (int i = 1; i <= 80; i++) list.Items.Add("Linha " + i);
         ContextMenuStrip menu = new ContextMenuStrip(); menu.Items.Add("Renomear", null, delegate { says.Text = "Renomeou"; }); list.ContextMenuStrip = menu;
+        // What is taken to the box with the button down, a place to draw on, and a button that notices the mouse over it.
+        Label piece = new Label(), into = new Label(); piece.Text = "Peça"; piece.SetBounds(340, 86, 50, 20); into.Text = "Caixa"; into.SetBounds(410, 86, 50, 20); f.Controls.Add(piece); f.Controls.Add(into);
+        int moves = 0; piece.MouseDown += delegate { moves = 0; }; piece.MouseMove += delegate { moves++; };
+        piece.MouseUp += delegate(object o, MouseEventArgs e) { says.Text = moves > 4 && into.ClientRectangle.Contains(into.PointToClient(piece.PointToScreen(e.Location))) ? "Guardou" : "Soltou fora"; };
+        f.MouseDown += delegate { moves = 0; }; f.MouseMove += delegate { moves++; }; f.MouseUp += delegate { says.Text = moves > 4 ? "Traçou" : "Só clicou"; };
+        Press(f, "Dica", 340, 110, delegate { }).MouseEnter += delegate { says.Text = "Passou"; };
         int sums = 0; Press(f, "Somar", 20, 340, delegate { says.Text = "Somas: " + ++sums; });
         Press(f, "Perguntar", 150, 340, delegate
         {

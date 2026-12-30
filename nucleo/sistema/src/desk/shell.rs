@@ -1,9 +1,9 @@
 //! The programs of the Start menu, as Windows itself lists them, and the shortcuts of the desktop: `Apps.Shell_` and `Apps.Desk` of
-//! src/Agent.cs. Nothing is opened here.
+//! src/Agent.cs. And opening something, the way a double click does.
 use super::com::{Com, Object};
 use super::Shortcut;
 use std::ffi::{c_void, OsString};
-use std::mem::zeroed;
+use std::mem::{size_of, zeroed};
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 use std::ptr::null_mut;
@@ -12,7 +12,8 @@ use std::thread;
 use std::time::Duration;
 use windows_sys::core::GUID;
 use windows_sys::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
-use windows_sys::Win32::UI::Shell::{BHID_EnumItems, FOLDERID_AppsFolder, FOLDERID_Desktop, FOLDERID_PublicDesktop, SHGetKnownFolderItem, SHGetKnownFolderPath, ShellLink};
+use windows_sys::Win32::UI::Shell::{BHID_EnumItems, FOLDERID_AppsFolder, FOLDERID_Desktop, FOLDERID_PublicDesktop, SHGetKnownFolderItem, SHGetKnownFolderPath, ShellExecuteExW, ShellLink, SEE_MASK_FLAG_NO_UI, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW};
+use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
 const ITEM: GUID = GUID::from_u128(0x43826d1e_e718_42ee_bc55_a1e261c37bfe);
 const ITEMS: GUID = GUID::from_u128(0x70629033_e363_4a28_a567_0db78006e6d7);
@@ -138,6 +139,26 @@ pub(super) fn programs() -> Vec<Shortcut> {
     .unwrap_or_default()
 }
 
+/// Opens a program with these words after it, or an address with what the person chose for it. false when Windows says no, and then
+/// it does not show a message of its own.
+pub(super) fn start(what: &str, with: &str) -> bool {
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (what, with) = (wide(what), wide(with));
+    alone(move || {
+        // SAFETY: it is a plain structure of numbers and addresses, and all zeros is a valid one.
+        let mut how: SHELLEXECUTEINFOW = unsafe { zeroed() };
+        how.cbSize = size_of::<SHELLEXECUTEINFOW>() as u32;
+        // The thread ends right after, so it has to be done by then.
+        how.fMask = SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
+        how.lpFile = what.as_ptr();
+        how.lpParameters = with.as_ptr();
+        how.nShow = SW_SHOWNORMAL;
+        // SAFETY: `how` is ours and says its size, the two texts end in zero, and everything lives through the call. No handle is asked for.
+        unsafe { ShellExecuteExW(&mut how) != 0 }
+    })
+    .unwrap_or(false)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -166,6 +187,12 @@ mod tests {
         let told: Vec<(&str, String)> = l.iter().map(|s| (s.name.as_str(), s.leads.as_deref().unwrap_or("-").rsplit('\\').next().unwrap_or("").to_owned())).collect();
         assert_eq!(told, [("Lua Torta", "lua.exe".to_owned()), ("Quebrado", String::new()), ("site da ana", "-".to_owned())]);
         let _ = std::fs::remove_dir_all(at);
+    }
+
+    /// What is not there does not open, and no window says so.
+    #[test]
+    fn what_does_not_exist_does_not_open() {
+        assert!(!start(r"C:\pasta que nao existe\lua torta.exe", ""));
     }
 
     /// Only counts: the names are of whoever uses the computer.

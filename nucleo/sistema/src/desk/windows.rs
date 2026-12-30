@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::ffi::c_void;
 use std::mem::{size_of, zeroed};
 use std::ptr::null_mut;
+use crate::machine::Drawing;
 use std::sync::mpsc::{channel, RecvTimeoutError};
 use std::sync::OnceLock;
 use std::thread;
@@ -209,6 +210,8 @@ pub struct Desk {
     tree: Option<Tree>,
     /// What was last read, in order.
     known: Vec<Known>,
+    /// The program whose drawing is being followed.
+    drawing: Option<(u32, Drawing, Instant, f64)>,
 }
 
 impl Desk {
@@ -381,6 +384,25 @@ impl Desk {
     /// Every program of the Start menu, and the shortcuts of the desktop.
     pub fn programs(&self) -> Vec<Shortcut> {
         shell::programs()
+    }
+
+    /// Opens a program with these words after it, or an address with what the person chose for it.
+    pub fn start(&self, what: &str, with: &str) -> bool {
+        shell::start(what, with)
+    }
+
+    /// How much this program drew in three dimensions since the last time it was asked about, in percent. The first time takes a second.
+    pub fn draws(&mut self, process: u32) -> f64 {
+        if self.drawing.as_ref().is_none_or(|d| d.0 != process) {
+            self.drawing = Some((process, Drawing::of(process), Instant::now(), 0.0));
+            rest(1000);
+        }
+        let Some((_, all, at, last)) = &mut self.drawing else { return 0.0 };
+        // Two questions in a row are the same moment, and the counter needs some time between them.
+        if at.elapsed() >= Duration::from_millis(500) {
+            (*at, *last) = (Instant::now(), all.now());
+        }
+        *last
     }
 
     /// Everything in these windows, in order. None when they took too long. The numbers below are places in this list.

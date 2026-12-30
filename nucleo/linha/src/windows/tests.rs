@@ -1,6 +1,7 @@
 //! The rules, on a computer that is invented: windows of Ana and Leo, and a desk that writes down everything that is done.
 use super::*;
 use std::cell::RefCell;
+use std::collections::VecDeque;
 use std::rc::Rc;
 
 const NOTES: u64 = 10;
@@ -28,6 +29,23 @@ struct Pretend {
     /// What a click opens.
     opens: Option<Window>,
     did: Vec<String>,
+    /// What was read, with the windows beside.
+    known: Vec<Thing>,
+    /// The things of the windows beside, by their numbers.
+    sides: HashMap<u64, Vec<Thing>>,
+    /// The files of the programs.
+    paths: HashMap<u32, String>,
+    whole: bool,
+    draws: f64,
+    mouse: (i32, i32),
+    /// The color of the picture of each window, that has its size.
+    colors: HashMap<u64, u8>,
+    programs: Vec<Shortcut>,
+    /// What opens when something is started, and after how many times that the windows are asked about.
+    starts: VecDeque<(u32, Window)>,
+    refused: bool,
+    /// Another window comes in the way after this many steps of the mouse.
+    comes: Option<u32>,
 }
 
 #[derive(Clone, Default)]
@@ -47,7 +65,80 @@ impl Desk for Fake {
         self.0.borrow().game
     }
     fn windows(&self) -> Vec<Window> {
-        self.0.borrow().windows.clone()
+        let mut me = self.0.borrow_mut();
+        let ready = me.starts.front_mut().is_some_and(|s| {
+            s.0 = s.0.saturating_sub(1);
+            s.0 == 0
+        });
+        if ready && me.did.iter().any(|d| d.starts_with("abre")) {
+            if let Some((_, w)) = me.starts.pop_front() {
+                me.windows.insert(0, w);
+            }
+        }
+        me.windows.clone()
+    }
+    fn path(&self, process: u32) -> Option<String> {
+        self.0.borrow().paths.get(&process).cloned()
+    }
+    fn whole(&self, _: u64) -> bool {
+        self.0.borrow().whole
+    }
+    fn screens(&self) -> Place {
+        Place { x: 0, y: 0, w: 1000, h: 700 }
+    }
+    fn picture(&self, id: u64) -> Option<(usize, usize, Vec<u8>)> {
+        let me = self.0.borrow();
+        let (color, p) = (me.colors.get(&id)?, me.windows.iter().find(|w| w.id == id)?.place);
+        Some((p.w as usize, p.h as usize, vec![*color; (p.w * p.h * 3) as usize]))
+    }
+    fn clips(&self) -> u64 {
+        7
+    }
+    fn clip(&self) -> Option<String> {
+        Some("Oi, Bia".to_owned())
+    }
+    fn programs(&self) -> Vec<Shortcut> {
+        self.0.borrow().programs.clone()
+    }
+    fn start(&self, what: &str, with: &str) -> bool {
+        self.does(format!("abre {what} {with}").trim().to_owned());
+        !self.0.borrow().refused
+    }
+    fn mouse(&self) -> Option<(i32, i32)> {
+        Some(self.0.borrow().mouse)
+    }
+    fn draws(&mut self, _: u32) -> f64 {
+        self.0.borrow().draws
+    }
+    fn beside(&mut self, windows: &[u64], _: usize) -> Vec<Vec<Thing>> {
+        let mut me = self.0.borrow_mut();
+        let all: Vec<Vec<Thing>> = windows.iter().map(|id| me.sides.get(id).cloned().unwrap_or_default()).collect();
+        me.known.extend(all.concat());
+        all
+    }
+    fn set_mouse(&mut self, at: (i32, i32)) {
+        self.does(format!("devolve {at:?}"));
+        self.0.borrow_mut().mouse = at;
+    }
+    fn walk(&mut self, at: (i32, i32)) -> bool {
+        let mut me = self.0.borrow_mut();
+        me.mouse = at;
+        if let Some(n) = me.comes.as_mut() {
+            *n = n.saturating_sub(1);
+            me.covered = me.comes == Some(0);
+        }
+        true
+    }
+    fn button(&mut self, down: bool) -> bool {
+        let at = self.0.borrow().mouse;
+        self.does(format!("{} {at:?}", if down { "aperta" } else { "solta" }));
+        true
+    }
+    fn note(&self, _: Hive, _: &str, _: &str) -> Option<String> {
+        None
+    }
+    fn notes(&self, _: Hive, _: &str) -> Vec<String> {
+        Vec::new()
     }
     fn loose(&self, _: u32, _: u64) -> Vec<u64> {
         Vec::new()
@@ -75,7 +166,9 @@ impl Desk for Fake {
     }
     fn read(&mut self, windows: &[u64]) -> Option<Vec<Thing>> {
         self.does(format!("ler {windows:?}"));
-        Some(self.0.borrow().things.clone())
+        let mut me = self.0.borrow_mut();
+        me.known = me.things.clone();
+        Some(me.known.clone())
     }
     fn same(&self, _: usize) -> bool {
         !self.0.borrow().changed
@@ -90,7 +183,7 @@ impl Desk for Fake {
         !me.stubborn
     }
     fn point(&self, at: usize) -> Option<(i32, i32)> {
-        let p = self.0.borrow().things[at].place;
+        let p = self.0.borrow().known[at].place;
         Some((p.x + p.w / 2, p.y + p.h / 2))
     }
     fn focus(&self, at: usize) -> bool {
@@ -383,4 +476,212 @@ fn changes_to_another_window_by_its_title() {
     let why = said(w.front("cofre"));
     assert!(why.contains("Caderno da Ana; Revista do Leo") && !why.contains("Leo;"), "{why}");
     assert!(said(w.front("")).contains("não achei") && said(w.open("Lua Torta")).contains("Lua Torta"));
+}
+
+/// A page of Leo beside the window of Ana, and one of Bia under both.
+fn three() -> (Fake, Windows<Fake>) {
+    let (f, w) = desk(vec![Thing { press: true, ..thing(50000, "Somar") }, thing(50000, "Mudo")]);
+    {
+        let mut p = f.0.borrow_mut();
+        p.windows[0].place = Place { x: 0, y: 0, w: 400, h: 300 };
+        p.windows[1].place = Place { x: 300, y: 100, w: 400, h: 300 };
+        p.windows.push(Window { place: Place { x: 600, y: 300, w: 800, h: 600 }, ..window(30, "album", "Fotos da Bia") });
+        p.sides.insert(PAGE, vec![thing(50000, "Virar"), thing(50020, "Capa"), Thing { away: true, ..thing(50000, "Longe") }]);
+        p.sides.insert(30, vec![thing(50000, "Abrir foto")]);
+        p.colors = HashMap::from([(NOTES, 10), (PAGE, 20), (30, 30)]);
+    }
+    (f, w)
+}
+
+#[test]
+fn reads_the_windows_beside_that_the_request_talks_about() {
+    let (f, mut w) = three();
+    // They were open before and nobody talked about them.
+    let s = w.look("some no caderno").expect("a look");
+    assert_eq!((s.sides.len(), s.others.as_slice()), (0, ["Revista do Leo".to_owned(), "Fotos da Bia".to_owned()].as_slice()));
+    let s = w.look("vire a página da revista e veja o álbum").expect("a look");
+    let told: Vec<(&str, usize, bool, usize)> = s.sides.iter().map(|x| (x.title.as_str(), x.deep, x.kin, x.spots.len())).collect();
+    assert_eq!(told, [("Revista do Leo", 1, false, 2), ("Fotos da Bia", 2, false, 1)]);
+    assert!(s.others.is_empty() && s.deep == 0);
+    did(&f);
+    // The numbers go on from one window to the next, and the work goes on where the thing is.
+    assert_eq!((w.click(2, Click::Once), did(&f)), (Ok(()), "frente 20; mouse (120, 60) 1; frente 10".to_owned()));
+    assert_eq!(w.look("vire a página da revista e veja o álbum").expect("a look").title, "Revista do Leo");
+    assert_eq!(w.click(9, Click::Once), Err(Lost::Changed));
+    // A private one is not even named.
+    f.0.borrow_mut().windows[2].app = "bitwarden".to_owned();
+    let s = w.look("veja o álbum e a revista").expect("a look");
+    assert!(s.title == "Revista do Leo" && !format!("{s:?}").contains("Bia"));
+}
+
+#[test]
+fn how_much_of_a_window_shows() {
+    let p = |x, y, w, h| Place { x, y, w, h };
+    assert!((clear(p(0, 0, 800, 800), &[]) - 1.0).abs() < 1e-9 && clear(p(0, 0, 800, 800), &[p(-5, -5, 900, 900)]) < 1e-9);
+    assert!((clear(p(0, 0, 800, 800), &[p(0, 0, 400, 800)]) - 0.5).abs() < 1e-9);
+}
+
+#[test]
+fn the_picture_has_only_what_was_read() {
+    let (f, mut w) = three();
+    assert_eq!(w.shot(""), Err(Lost::Changed));
+    w.look("").expect("a look");
+    let (one, whole) = w.portrait().expect("a picture");
+    assert_eq!((one.wide, one.high, one.rgb[0], whole), (400, 300, 10, Some(Area { x: 0, y: 0, w: 400, h: 300 })));
+    // Three together, cut by the screen: the one in front over the others, and black where there is none.
+    w.look("caderno, revista, album").expect("a look");
+    let (all, whole) = w.portrait().expect("a picture");
+    let at = |x: usize, y: usize| all.rgb[(y * all.wide + x) * 3];
+    assert_eq!((all.wide, all.high, whole), (1000, 700, Some(Area { x: 0, y: 0, w: 1000, h: 700 })));
+    assert_eq!((at(350, 200), at(450, 200), at(650, 350), at(900, 600), at(100, 500), at(999, 0)), (10, 20, 20, 30, 0, 0));
+    assert!(w.shot("").is_ok_and(|s| s.png.len() > 60) && w.close("", &[Area { x: 0, y: 0, w: 560, h: 560 }]).is_ok_and(|p| p.pngs[0].is_some()));
+    // One that did not answer may have a password: it is left out.
+    f.0.borrow_mut().sides.remove(&30);
+    w.look("caderno, revista, album").expect("a look");
+    assert_eq!(w.portrait().expect("a picture").1, Some(Area { x: 0, y: 0, w: 700, h: 400 }));
+    f.0.borrow_mut().things.push(Thing { secret: true, ..field("Chave", "") });
+    w.look("").expect("a look");
+    assert_eq!(w.shot(""), Err(Lost::Broken(HIDDEN.to_owned())));
+    assert_eq!((w.clips(), w.clip().as_deref()), (Some(7), Some("Oi, Bia")));
+}
+
+#[test]
+fn drags_and_gives_the_mouse_back() {
+    let far = Thing { place: Place { x: 500, y: 400, w: 40, h: 20 }, ..thing(50007, "Lixo") };
+    let (f, mut w) = desk(vec![thing(50007, "Foto"), far, Thing { secret: true, ..field("Chave", "") }]);
+    w.look("").expect("a look");
+    did(&f);
+    f.0.borrow_mut().mouse = (3, 4);
+    assert_eq!((w.drag(0, 1), did(&f)), (Ok(()), "aperta (120, 60); solta (520, 410); devolve (3, 4)".to_owned()));
+    assert_eq!((w.stroke(&[(10, 10), (90, 20), (90, 80)]), did(&f)), (Ok(()), "aperta (10, 10); solta (90, 80); devolve (3, 4)".to_owned()));
+    assert_eq!((said(w.drag(0, 2)), w.stroke(&[]), did(&f)), (SECRET.to_owned(), Err(Lost::Changed), String::new()));
+    // Another window comes in the way: it goes back to where it was.
+    f.0.borrow_mut().comes = Some(6);
+    let why = said(w.drag(0, 1));
+    assert!(why.contains("devolvi ao lugar"), "{why}");
+    let all = did(&f);
+    assert!(all.starts_with("aperta (120, 60)") && all.contains("solta (120, 60)") && all.ends_with("devolve (3, 4)"), "{all}");
+    f.0.borrow_mut().comes = None;
+    f.0.borrow_mut().covered = true;
+    assert_eq!((said(w.drag(0, 1)), did(&f)), ("Tem outra janela na frente.".to_owned(), String::new()));
+}
+
+#[test]
+fn the_mouse_stays_over_it_until_the_next_look() {
+    let (f, mut w) = desk(vec![thing(50000, "Dica")]);
+    w.look("").expect("a look");
+    did(&f);
+    f.0.borrow_mut().mouse = (3, 4);
+    assert_eq!((w.hover(0), f.0.borrow().mouse), (Ok(()), (120, 60)));
+    assert_eq!(w.hover(0), Ok(()));
+    w.look("").expect("a look");
+    assert_eq!((did(&f), f.0.borrow().mouse), ("devolve (3, 4); ler [10]".to_owned(), (3, 4)));
+    // The person moved it meanwhile: it is theirs.
+    assert_eq!(w.hover(0), Ok(()));
+    f.0.borrow_mut().mouse = (50, 50);
+    w.look("").expect("a look");
+    assert_eq!((did(&f), f.0.borrow().mouse), ("ler [10]".to_owned(), (50, 50)));
+}
+
+#[test]
+fn a_game_without_a_border_is_a_game() {
+    let (f, mut w) = desk(vec![thing(50000, "Somar")]);
+    let path = |p: &str| {
+        f.0.borrow_mut().paths.insert(NOTES as u32, p.to_owned());
+    };
+    let shut = |w: &mut Windows<Fake>| w.look("").expect("a look").shut;
+    path(r"Q:\SteamLibrary\steamapps\common\Lua Torta\caderno.exe");
+    assert_eq!(shut(&mut w).as_deref(), Some(GAME));
+    // Nobody knows this one: only the whole screen and hard drawing together say so.
+    path(r"Q:\Lua\caderno.exe");
+    f.0.borrow_mut().draws = 80.0;
+    assert_eq!(shut(&mut w), None);
+    f.0.borrow_mut().whole = true;
+    assert_eq!(shut(&mut w).as_deref(), Some(GAME));
+    f.0.borrow_mut().draws = 5.0;
+    assert_eq!((shut(&mut w), w.heavy), (None, None));
+    // After half a minute it is one, also when it rests.
+    f.0.borrow_mut().draws = 80.0;
+    shut(&mut w);
+    w.heavy = Instant::now().checked_sub(HALF).map(|t| (NOTES as u32, t));
+    if w.heavy.is_some() {
+        shut(&mut w);
+        f.0.borrow_mut().draws = 0.0;
+        assert_eq!(shut(&mut w).as_deref(), Some(GAME));
+    }
+    // A player of videos on the whole screen is not.
+    path(r"Q:\x\vlc.exe");
+    f.0.borrow_mut().draws = 80.0;
+    assert_eq!(shut(&mut w), None);
+    // The game of the person is behind: it is not read nor named.
+    f.0.borrow_mut().paths.insert(PAGE as u32, r"Q:\Epic Games\Lua\revista.exe".to_owned());
+    let s = w.look("a revista").expect("a look");
+    assert!(s.sides.is_empty() && s.others.is_empty());
+}
+
+fn installed(f: &Fake) {
+    let one = |name: &str, id: &str, leads: Option<&str>| Shortcut { name: name.to_owned(), id: id.to_owned(), leads: leads.map(str::to_owned) };
+    f.0.borrow_mut().programs = vec![
+        one("Lua Torta", r"{X}\lua.exe", None),
+        one("Mar de Vidro", "vidro!App", None),
+        one("Fotos", r"C:\Mesa\Fotos.lnk", Some(r"D:\fotos.exe")),
+        one("Terminal", r"C:\x\wt.exe", None),
+    ];
+}
+
+#[test]
+fn opens_by_the_name_and_goes_on_in_its_window() {
+    let (f, mut w) = desk(Vec::new());
+    installed(&f);
+    assert_eq!(w.installed(), (vec!["Lua Torta".to_owned(), "Mar de Vidro".to_owned(), "Fotos".to_owned()], None));
+    w.look("").expect("a look");
+    did(&f);
+    f.0.borrow_mut().starts.push_back((5, window(40, "lua", "Lua Torta 2")));
+    assert_eq!((w.open("minha lua torta"), did(&f)), (Ok(()), r"abre explorer.exe shell:AppsFolder\{X}\lua.exe; frente 40".to_owned()));
+    assert_eq!(w.look("").expect("a look").title, "Lua Torta 2");
+    did(&f);
+    // It is open now, with another title: nothing new comes, and it is the one.
+    assert_eq!((w.open("lua torta"), did(&f)), (Ok(()), r"abre explorer.exe shell:AppsFolder\{X}\lua.exe".to_owned()));
+    f.0.borrow_mut().windows[0].title = "Fase 1 - Lua Torta".to_owned();
+    f.0.borrow_mut().front = NOTES;
+    assert_eq!((w.open("lua torta"), did(&f)), (Ok(()), "frente 40".to_owned()));
+    f.0.borrow_mut().starts.push_back((2, window(41, "fotos", "Fotos")));
+    assert_eq!((w.open("fotos"), did(&f)), (Ok(()), "abre explorer.exe \"C:\\Mesa\\Fotos.lnk\"; frente 41".to_owned()));
+}
+
+#[test]
+fn what_does_not_open_is_said() {
+    let (f, mut w) = desk(vec![thing(50000, "Mudo")]);
+    installed(&f);
+    w.look("").expect("a look");
+    did(&f);
+    assert_eq!((said(w.open("terminal")), said(w.open("nada disso")), did(&f)), (YOURS.to_owned(), "Não achei “nada disso” instalado.".to_owned(), String::new()));
+    // One of the Store is asked for twice, and then it is said.
+    let why = said(w.open("mar de vidro"));
+    assert_eq!((why.as_str(), did(&f).matches("abre").count()), ("O Windows não conseguiu abrir Mar de Vidro.", 2));
+    // Any other may still come, and until then nothing is done in another window.
+    assert_eq!(w.open("lua torta"), Ok(()));
+    w.look("").expect("a look");
+    did(&f);
+    assert_eq!((said(w.click(0, Click::Once)), said(w.tap(&["enter"])), said(w.point((1, 1), Click::Once)), did(&f)), (PENDING.to_owned(), PENDING.to_owned(), PENDING.to_owned(), String::new()));
+    f.0.borrow_mut().windows.push(window(40, "lua", "Lua Torta"));
+    assert_eq!((w.look("").expect("a look").title.as_str(), w.click(0, Click::Once)), ("Lua Torta", Ok(())));
+    f.0.borrow_mut().refused = true;
+    did(&f);
+    assert_eq!((said(w.open("fotos")), said(w.open("exemplo.com"))), ("O Windows não conseguiu abrir Fotos.".to_owned(), "O Windows não conseguiu abrir exemplo.com.".to_owned()));
+}
+
+#[test]
+fn addresses_folders_and_settings_open() {
+    let (f, mut w) = desk(Vec::new());
+    w.look("").expect("a look");
+    did(&f);
+    let mut go = |what: &str, id: u64, app: &str, title: &str| {
+        f.0.borrow_mut().starts.push_back((2, window(id, app, title)));
+        assert_eq!(w.open(what), Ok(()));
+        did(&f)
+    };
+    assert_eq!(go("exemplo.com", 40, "firefox", "Exemplo"), "abre https://exemplo.com; frente 40");
+    assert_eq!(go("a pasta de imagens", 41, "explorer", "Imagens"), "abre explorer.exe shell:My Pictures; frente 41");
+    assert_eq!(go("configurações de som", 42, "ApplicationFrameHost", "Configurações"), "abre ms-settings:sound; frente 42");
 }
