@@ -16892,6 +16892,7 @@ Leitura dos pentes e partidas medidas	Memory module readings and measured matche
 Leitura dos pentes	Memory module readings
 Leitura da placa e partidas medidas	Card readings and measured matches
 Taxa da tela e partidas medidas	Screen rate and measured matches
+O texto já estava na busca, e faltava confirmar.	The text was already in the search box, and it only had to be confirmed.
 Teste do ajuste e partidas com ele	Test of the setting and matches with it
 O driver da placa foi trocado com o Box Box aberto. Ele reabre sozinho em uma hora calma, e os seus ajustes voltam com ele.	The graphics driver was changed with Box Box open. It opens again by itself at a quiet time, and your settings come back with it.
 O driver da placa foi trocado com o Box Box aberto. Feche esta janela e abra de novo.	The graphics driver was changed with Box Box open. Close this window and open it again.
