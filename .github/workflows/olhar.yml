@@ -28,7 +28,10 @@ jobs:
         run: |
           $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\menu.txt','now:gta:menu','0' -PassThru; $null = $p.Handle
           if (-not $p.WaitForExit(120000)) { $p.Kill(); 'nao terminou' } elseif ($p.ExitCode) { "saiu com $($p.ExitCode)" }
-          if (Test-Path fotos\menu.txt) { Get-Content fotos\menu.txt -Encoding UTF8 }; exit 0
+          if (Test-Path fotos\menu.txt) { Get-Content fotos\menu.txt -Encoding UTF8 }
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\volta.txt','now:walk','0' -PassThru; $null = $p.Handle
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); 'a volta nao terminou' } elseif ($p.ExitCode) { "a volta saiu com $($p.ExitCode)" }
+          if (Test-Path fotos\volta.txt) { Get-Content fotos\volta.txt -Encoding UTF8 }; exit 0
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: fotos, path: fotos, retention-days: 3 }
