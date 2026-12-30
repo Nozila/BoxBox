@@ -128,6 +128,7 @@ namespace BoxBox
             Failure driver = null, disk = null, app = null; DateTime driverLast = DateTime.MinValue, diskLast = DateTime.MinValue, appLast = DateTime.MinValue;
             foreach (Raw r in all)
             {
+                if (Crash.Excused(r, all)) continue; // a driver being replaced: the diagnosis tells it apart
                 if (r.From == "Microsoft-Windows-WER-SystemErrorReporting") found.Add(Blue_(r.Time, Hex(r.At(0)), Detail(r.At(0))));
                 else if (r.From == "Microsoft-Windows-Kernel-Power")
                 {
@@ -191,6 +192,7 @@ namespace BoxBox
             Take(l, "System", "*[System[" + recent + " and ((Provider[@Name='disk'] and (EventID=51 or EventID=153 or EventID=157)) or (Provider[@Name='UASPStor'] and EventID=129) or (Provider[@Name='Ntfs'] and EventID=50) or (Provider[@Name='Microsoft-Windows-Ntfs'] and EventID=140))]]", 1500);
             Take(l, "Microsoft-Windows-Partition/Diagnostic", "*[System[" + recent + " and EventID=1006]]", 600);
             Take(l, "Application", "*[System[" + recent + " and ((Provider[@Name='Application Error'] and EventID=1000) or (Provider[@Name='Application Hang'] and EventID=1002))]]", 600);
+            Take(l, "System", Crash.Query(since) + "Provider[@Name='Microsoft-Windows-UserPnp'] and EventID=20003]]", 400);
             foreach (string f in Dump.Files(since)) { string exe, code; if (!Dump.Read(f, out exe, out code)) continue; Raw x = new Raw(); x.From = "dump"; x.Time = File.GetLastWriteTime(f); x.P = new string[] { exe, code }; l.Add(x); } return l;
         }
         internal static void Take(List<Raw> to, string log, string query, int max)

@@ -36,8 +36,8 @@ namespace BoxBox
     /// One recommendation. It is never carried out from here: Page only opens the place where the person decides.
     public sealed class Tip
     {
-        public string Id, Kind, Title, What, Proof, Gain, Risk, Undo, Label, Page; public double Weight; // Kind: try, wait, good
-        public string Say() { StringBuilder b = new StringBuilder(Title).Append(". ").Append(What); foreach (string[] x in new string[][] { new string[] { Lang.T("Medido aqui"), Proof }, new string[] { Lang.T("Ganho"), Gain }, new string[] { Lang.T("Risco"), Risk }, new string[] { Lang.T("Para desfazer"), Undo } }) if (x[1] != null) b.Append(" ").Append(x[0]).Append(": ").Append(x[1]); return b.ToString(); }
+        public string Id, Kind, Title, What, Proof, Gain, Risk, Undo, Label, Page, Source /* where it comes from */, Result /* what it already gave here */; public double Weight; // Kind: try, wait, good, tested (tried here, and it gave nothing)
+        public string Say() { StringBuilder b = new StringBuilder(Title).Append(". ").Append(What); foreach (string[] x in new string[][] { new string[] { Lang.T("Fonte"), Source }, new string[] { Lang.T("Medido aqui"), Proof }, new string[] { Lang.T("Resultado aqui"), Result }, new string[] { Lang.T("Ganho"), Gain }, new string[] { Lang.T("Risco"), Risk }, new string[] { Lang.T("Para desfazer"), Undo } }) if (x[1] != null) b.Append(" ").Append(x[0]).Append(": ").Append(x[1]); return b.ToString(); }
     }
 
     /// Reads what was recorded on this computer and says what is worth changing in it, what to leave alone and why. It has no way of
@@ -54,7 +54,7 @@ namespace BoxBox
         {
             Sommelier r = new Sommelier(); r.Rig = rig; List<Session> l = b.Sessions.FindAll(delegate(Session s) { DateTime t = Store.Time(s.When); return s.Seconds >= 300 && t > now.AddDays(-45) && t <= now.AddDays(1); }); double all = 0, ct = 0, ctw = 0, gt = 0, gtw = 0, gw = 0, gww = 0;
             foreach (Session s in l) { double w = s.Seconds; all += w; r.Gpu += w * s.GpuLimit; r.Cpu += w * s.CpuLimit; r.Lock += w * s.Lock; r.Short += w * s.LowMemory; if (s.CpuTemp > 0) { ct += w * s.CpuTemp; ctw += w; } if (s.GpuTemp > 0) { gt += w * s.GpuTemp; gtw += w; } if (s.GpuWatts > 0) { gw += w * s.GpuWatts; gww += w; } }
-            r.Hours = all / 3600; r.Matches = l.Count; if (all > 0) { r.Gpu /= all; r.Cpu /= all; r.Lock /= all; r.Short /= all; } if (ctw > 0) r.CpuTemp = ct / ctw; if (gtw > 0) r.GpuTemp = gt / gtw; if (gww > 0) r.GpuWatts = gw / gww; r.Reach(c, ready); r.Pour(b, c, checks, now, l); r.Tips.Sort(delegate(Tip x, Tip y) { return y.Weight.CompareTo(x.Weight); }); return r;
+            r.Hours = all / 3600; r.Matches = l.Count; if (all > 0) { r.Gpu /= all; r.Cpu /= all; r.Lock /= all; r.Short /= all; } if (ctw > 0) r.CpuTemp = ct / ctw; if (gtw > 0) r.GpuTemp = gt / gtw; if (gww > 0) r.GpuWatts = gw / gww; r.Reach(c, ready); r.Pour(b, c, checks, now, l); Vouch.Fill(r, b, l); r.Tips.Sort(delegate(Tip x, Tip y) { return y.Weight.CompareTo(x.Weight); }); return r;
         }
 
         void Pour(Book b, Config c, List<Check> checks, DateTime now, List<Session> l)
@@ -111,7 +111,7 @@ namespace BoxBox
         /// Everything in words, for the conversation. about: "", "gpu" or "cpu".
         public string Tell(bool brief)
         {
-            StringBuilder b = new StringBuilder(brief ? "" : Rig.Computer + Lang.T(". Processador: ") + Rig.Cpu + Lang.T(". Placa: ") + Rig.Gpu + ".\n"); b.Append(Headline()).Append("\n"); int n = 0; foreach (Tip t in Tips) { if (brief && n == 3) break; n++; b.Append("\n").Append(brief ? t.Title + ". " + (t.Proof ?? t.What) : "- [" + (t.Kind == "wait" ? Lang.T("esperar") : t.Kind == "good" ? Lang.T("já feito") : Lang.T("vale testar")) + "] " + t.Say()); } if (n == 0 && Hours >= Enough) b.Append(Lang.T("\nNada para mudar agora: nenhuma medida pede ajuste."));
+            StringBuilder b = new StringBuilder(brief ? "" : Rig.Computer + Lang.T(". Processador: ") + Rig.Cpu + Lang.T(". Placa: ") + Rig.Gpu + ".\n"); b.Append(Headline()).Append("\n"); int n = 0; foreach (Tip t in Tips) { if (brief && n == 3) break; n++; b.Append("\n").Append(brief ? t.Title + ". " + (t.Proof ?? t.What) : "- [" + (t.Kind == "wait" ? Lang.T("esperar") : t.Kind == "good" ? Lang.T("já feito") : t.Kind == "tested" ? Lang.T("já testado") : Lang.T("vale testar")) + "] " + t.Say()); } if (n == 0 && Hours >= Enough) b.Append(Lang.T("\nNada para mudar agora: nenhuma medida pede ajuste."));
             if (brief) return b.Append(Lang.T("\n\nO passo a passo, o risco e como desfazer estão em Computador, Conselhos. Eu não aplico nada disso sozinho.")).ToString(); b.Append(Lang.T("\n\nO que dá para mudar neste computador:")); foreach (Reachable x in All) b.Append("\n- ").Append(x.Name).Append(" (").Append(x.State == "ready" ? Lang.T("no Box Box") : x.State == "other" ? Lang.T("fora do Box Box") : Lang.T("não dá")).Append("): ").Append(x.Text); return b.ToString();
         }
 

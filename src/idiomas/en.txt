@@ -16828,3 +16828,68 @@ O driver da placa foi trocado com o Box Box aberto. Feche esta janela: ele reabr
 Fazendo agora	Doing it now
 Não consegui guardar este e-mail para esperar o seu sim, então ele não vai sair. O disco pode estar cheio. Peça de novo.	I could not keep this e-mail to wait for your yes, so it will not be sent. The disk may be full. Ask again.
 A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e volte ao original de novo. A cópia continua guardada.	The mouse battery is almost empty, and switching off halfway would damage its memory. Plug in the cable and go back to the original again. The copy is still kept.
+driver de vídeo	video driver
+Foi em 	It was on 
+ vezes nos últimos 7 dias, a última em 	 times in the last 7 days, the last one on 
+ s depois de abrir.	 s after opening.
+, antes de o jogo ficar aberto.	, before the game stayed open.
+ Quem anotou foi a proteção contra trapaça da EA	 It was written down by the anti-cheat of EA
+, com o código 	, with the code 
+ O erro apareceu em 	 The error showed up in 
+, que é um arquivo do driver de vídeo.	, which is a file of the video driver.
+ O driver de vídeo nessa hora era o 	 The video driver at that time was 
+ meses antes)	 months earlier)
+ Depois disso ele foi trocado	 After that it was replaced
+ pelo 	 by 
+. Tente abrir o jogo de novo.	. Try opening the game again.
+ Vale conferir se há um driver mais novo.	 It is worth checking whether there is a newer driver.
+ O registro não diz se a causa é o driver. Se o jogo pediu um mais novo, confira a versão no site do fabricante.	 The record does not say whether the driver is the cause. If the game asked for a newer one, check the version on the maker's site.
+ fechou ao abrir	 closed while opening
+Ver driver da 	See the driver from 
+ caiu na troca do 	 crashed while replacing the 
+ caíram na troca do 	 crashed while replacing the 
+ depois de o Windows trocar o driver	 after Windows replaced the driver
+ antes de o Windows terminar de trocar o driver	 before Windows finished replacing the driver
+. A queda foi dentro de 	. The crash was inside 
+, arquivo do driver que estava sendo trocado com o programa aberto.	, a file of the driver that was being replaced with the program open.
+ Isso não aponta defeito na placa.	 This does not point to a fault in the card.
+ Para evitar, feche os programas antes de instalar e reinicie depois.	 To avoid it, close the programs before installing and restart afterwards.
+ fecha sozinho	 closes by itself
+ vezes em 14 dias, a última em 	 times in 14 days, the last one on 
+O erro apareceu em lugares diferentes, então não dá para apontar um arquivo.	The error showed up in different places, so no single file can be pointed at.
+Sempre dentro de 	Always inside 
+, que é um arquivo de driver.	, which is a driver file.
+Sempre dentro do próprio programa. Atualizar ou reinstalar ele é o primeiro teste.	Always inside the program itself. Updating or reinstalling it is the first test.
+O Windows não anotou em qual arquivo.	Windows did not write down in which file.
+Sempre em 	Always in 
+. É onde o erro aparece, e nem sempre quem causou.	. That is where the error shows up, and not always what caused it.
+A lista que veio não pôde ser lida	The list that came could not be read
+Este modelo não está na lista que a 	This model is not in the list that 
+ publica. Os de casa costumam ficar só na página dela.	 publishes. Home models are usually only on its page.
+Não consegui falar com a 	I could not reach 
+. Confira a internet e tente de novo.	. Check the internet and try again.
+O site da 	The site of 
+ recusou a consulta	 refused the request
+). A página dela continua valendo.	). Its page still works.
+Lista que a 	List that 
+ publica para este modelo	 publishes for this model
+ publica listas por modelo. Estou procurando a deste.	 publishes lists by model. I am looking for this one.
+Fonte	Source
+Fonte: 	Source: 
+Resultado aqui	Result here
+já testado	already tested
+Testado, não rendeu	Tested, no gain
+. Quem decide é a organização que cuida deste computador.	. The organization that manages this computer decides.
+. Vale para todos os usuários: ao mudar, o Windows pede permissão.	. It applies to all users: Windows asks for permission when you change it.
+O Windows está pedindo a sua permissão.	Windows is asking for your permission.
+Você não deu a permissão, então nada mudou.	You did not give permission, so nothing changed.
+Ainda sem medida aqui. Compare no Benchmark, antes e depois.	Not measured here yet. Compare in Benchmark, before and after.
+Nunca foi testado aqui, então não digo quanto rende.	It was never tested here, so I do not say how much it gives.
+Partidas medidas neste computador	Matches measured on this computer
+Registros de queda do Windows	Crash records of Windows
+Temperatura e clock da placa, dia a dia	Temperature and clock of the card, day by day
+Leitura dos pentes e partidas medidas	Memory module readings and measured matches
+Leitura dos pentes	Memory module readings
+Leitura da placa e partidas medidas	Card readings and measured matches
+Taxa da tela e partidas medidas	Screen rate and measured matches
+Teste do ajuste e partidas com ele	Test of the setting and matches with it
