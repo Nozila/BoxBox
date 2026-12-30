@@ -9502,3 +9502,4 @@ Com este driver da NVIDIA eu leio a curva, mas ainda não confirmei como mudar c
  é a indicada para este computador, mas falta espaço no disco para baixar.	 is the one for this computer, but there is not enough disk space to download it.
  do dia seguinte	 the next day
 O pedido fala deste, e não do outro.	The request is about this one, not the other.
+Combinado: §task	All set: 
