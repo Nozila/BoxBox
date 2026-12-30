@@ -24,7 +24,7 @@ namespace BoxBox
     /// One recording: every frame, plus the sensors once per second.
     public sealed class Test
     {
-        public string When { get; set; } public string Key { get; set; } public string Name { get; set; } public string Part { get; set; } public string Driver { get; set; } public bool Cut { get; set; } public bool Steady { get; set; } public int Cap { get; set; } public int Offset { get; set; } public Dictionary<string, string> Settings { get; set; } // options of the game, as its own file had them
+        public string From { get; set; } /* the program that measured it, null when it was this one */ public string When { get; set; } public string Key { get; set; } public string Name { get; set; } public string Part { get; set; } public string Driver { get; set; } public bool Cut { get; set; } public bool Steady { get; set; } public int Cap { get; set; } public int Offset { get; set; } public Dictionary<string, string> Settings { get; set; } // options of the game, as its own file had them
         public int[] Frames { get; set; }       // microseconds
         public List<double[]> Each { get; set; } // see the constants below
         public const int At = 0, CpuTemp = 1, CpuMhz = 2, CpuUse = 3, CpuWatts = 4, GpuTemp = 5, GpuMhz = 6, GpuUse = 7, GpuWatts = 8, Free = 9, Core = 10, Video = 11, Limit = 12, Columns = 13; // Limit: 0 nobody, 1 processor, 2 graphics chip
@@ -32,16 +32,17 @@ namespace BoxBox
         public Test() { Frames = new int[0]; Each = new List<double[]>(); }
         public string Title { get { return (Name ?? Lang.T("Jogo")) + (Part == null ? "" : ", " + Part.ToLowerInvariant()); } }
         /// The settings in force, in words.
-        public string Setup { get { List<string> l = new List<string>(); if (Steady) l.Add(Lang.T("modo estabilidade")); if (Cap > 0) l.Add(Lang.T("placa até ") + Cap + " MHz"); if (Offset > 0) l.Add("undervolt +" + Offset + " MHz"); if (!string.IsNullOrEmpty(Driver)) l.Add("driver " + Driver); return string.Join(", ", l.ToArray()); } }
+        public string Setup { get { List<string> l = new List<string>(); if (Steady) l.Add(Lang.T("modo estabilidade")); if (From != null) l.Add(Lang.T("medido pelo ") + From); if (Cap > 0) l.Add(Lang.T("placa até ") + Cap + " MHz"); if (Offset > 0) l.Add("undervolt +" + Offset + " MHz"); if (!string.IsNullOrEmpty(Driver)) l.Add("driver " + Driver); return string.Join(", ", l.ToArray()); } }
 
         static readonly Dictionary<string, Test> read = new Dictionary<string, Test>();
         static JavaScriptSerializer Json { get { JavaScriptSerializer j = new JavaScriptSerializer(); j.MaxJsonLength = 1 << 26; return j; } }
-        public bool Save(string folder) { try { Directory.CreateDirectory(folder); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } File = Path.Combine(folder, (Store.Time(When)).ToString("yyyyMMdd-HHmmss") + "_" + Key + ".json"); return Store.Write(File, Json.Serialize(this)); }
+        public bool Save(string folder) { try { Directory.CreateDirectory(folder); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } File = Path.Combine(folder, (Store.Time(When)).ToString("yyyyMMdd-HHmmss") + "_" + Key + (From == null ? "" : Foreign_ + Library.Slug(From)) + ".json"); return Store.Write(File, Json.Serialize(this)); }
+        const string Foreign_ = "_de-"; // files brought from other programs have their own room in the list, because they are often old
         /// Newest first. A file that cannot be understood is skipped and left where it is.
         public static List<Test> Load(string folder)
         {
             List<Test> l = new List<Test>(); if (!Directory.Exists(folder)) return l; string[] all = Directory.GetFiles(folder, "*.json"); Array.Sort(all, StringComparer.OrdinalIgnoreCase); Array.Reverse(all);
-            foreach (string f in all) { if (l.Count == 40) break; Test t; lock (read) if (read.TryGetValue(f, out t)) { l.Add(t); continue; } try { t = Json.Deserialize<Test>(System.IO.File.ReadAllText(f)); } catch (ArgumentException) { continue; } catch (InvalidOperationException) { continue; } catch (IOException) { continue; } if (t == null || t.Frames == null || t.Frames.Length < 100 || t.Each == null) continue; t.Each.RemoveAll(delegate(double[] e) { return e == null || e.Length < Columns; }); t.File = f; lock (read) read[f] = t; l.Add(t); }
+            int[] room = { 40, 20 }; foreach (string f in all) { int side = f.IndexOf(Foreign_, StringComparison.Ordinal) >= 0 ? 1 : 0; if (l.FindAll(delegate(Test x) { return x.From == null == (side == 0); }).Count >= room[side]) continue; Test t; lock (read) if (read.TryGetValue(f, out t)) { l.Add(t); continue; } try { t = Json.Deserialize<Test>(System.IO.File.ReadAllText(f)); } catch (ArgumentException) { continue; } catch (InvalidOperationException) { continue; } catch (IOException) { continue; } if (t == null || t.Frames == null || t.Frames.Length < 100 || t.Each == null) continue; t.Each.RemoveAll(delegate(double[] e) { return e == null || e.Length < Columns; }); t.File = f; lock (read) read[f] = t; l.Add(t); }
             return l;
         }
     }
@@ -63,6 +64,8 @@ namespace BoxBox
             if (Mean[Test.CpuWatts] > 0 && Mean[Test.GpuWatts] > 0) { Watts = Mean[Test.CpuWatts] + Mean[Test.GpuWatts]; PerWatt = Fps / Watts; } foreach (double[] e in t.Each) { if (e[Test.Limit] == 1) CpuShare += 1.0 / t.Each.Count; if (e[Test.Limit] == 2) GpuShare += 1.0 / t.Each.Count; if (e[Test.Free] >= 0 && (LeastFree < 0 || e[Test.Free] < LeastFree)) LeastFree = e[Test.Free]; MostVideo = Math.Max(MostVideo, e[Test.Video]); }
         }
         double Slowest(double part) { int k = Math.Max(1, (int)(Sorted.Length * part)); double t = 0; for (int i = 0; i < k; i++) t += Sorted[Sorted.Length - 1 - i]; return k * 1000 / t; }
+        /// Share of the time spent on frames that took longer than this rate asks.
+        public double Under(double fps) { double all = 0, slow = 0, line = 1000 / fps; foreach (double ms in Sorted) { all += ms; if (ms > line * 1.02) slow += ms; } return all <= 0 ? 0 : slow / all; }
         /// Frames per second that the given share of the frames reaches.
         public double Reached(double share) { return Sorted.Length == 0 ? 0 : 1000 / Sorted[(int)Math.Min(Sorted.Length - 1, share * Sorted.Length)]; }
 

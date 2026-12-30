@@ -16893,3 +16893,40 @@ Leitura dos pentes	Memory module readings
 Leitura da placa e partidas medidas	Card readings and measured matches
 Taxa da tela e partidas medidas	Screen rate and measured matches
 Teste do ajuste e partidas com ele	Test of the setting and matches with it
+medido pelo 	measured by 
+Gravado uma vez só	Recorded only once
+ repetições, 	 repetitions, 
+ FPS no meio	 FPS in the middle
+Grave o mesmo trecho mais 2 vezes sem mudar nada. Com 3 eu digo qual fugiu do normal e quanto o jogo varia sozinho.	Record the same stretch 2 more times without changing anything. With 3 I can tell which one is out of line and how much the game varies by itself.
+1% mais lentos em 	1% slowest at 
+ FPS. Do menor ao maior, 	 FPS. From lowest to highest, 
+ É muito para o mesmo trecho: o caminho mudou de uma vez para outra, ou o calor. Grave sempre no mesmo lugar, com o jogo já quente.	 That is a lot for the same stretch: the route changed from one to the next, or the heat did. Always record in the same place, with the game already warm.
+ Uma ficou mais de 3% longe das outras e não entra na conta.	 One was more than 3% away from the others and is left out.
+ ficaram mais de 3% longe das outras e não entram na conta.	 were more than 3% away from the others and are left out.
+ Falta 	 Missing 
+1 repetição	1 repetition
+ repetições	 repetitions
+ para eu confiar.	 before I trust it.
+% de FPS entre os grupos	% FPS between the groups
+. Com 3 repetições de cada lado eu digo se é de verdade.	. With 3 repetitions on each side I can tell whether it is real.
+. Os dois grupos se misturam, então pode ser só acaso.	. The two groups overlap, so it may be just chance.
+. Por acaso isso acontece em menos de 1 vez em 20.	. By chance this happens less than once in 20 times.
+. Nenhuma repetição de um lado alcançou as do outro. Com 4 de cada lado deixa de ser sorte.	. No repetition on one side reached those of the other. With 4 on each side it stops being luck.
+O arquivo passa de 60 MB. Exporte um trecho menor.	The file is over 60 MB. Export a shorter stretch.
+Não consegui abrir o arquivo. Ele pode ter mudado de lugar ou estar em uso.	I could not open the file. It may have moved or be in use.
+O Windows não deixou ler esse arquivo.	Windows did not allow reading this file.
+Não achei nesse arquivo pelo menos 10 segundos de quadros. Leio o CSV do PresentMon, do OCAT e do FrameView, e o arquivo do CapFrameX.	I did not find at least 10 seconds of frames in this file. I read the CSV of PresentMon, OCAT and FrameView, and the file of CapFrameX.
+ FPS, 1% em 	 FPS, 1% at 
+Fora da conta	Left out
+, este	, this one
+Repetições	Repetitions
+Exportar o teste	Export the test
+Tabela CSV|*.csv	CSV table|*.csv
+Exportado. Vai o tempo de cada quadro e os sensores, sem nada sobre você.	Exported. It carries the time of each frame and the sensors, with nothing about you.
+Abrir a medição de outro programa	Open a measurement from another program
+Medições|*.csv;*.json	Measurements|*.csv;*.json
+Lendo o arquivo.	Reading the file.
+Aberto de 	Opened from 
+Tempo abaixo de 	Time below 
+Abrir medição de outro programa	Open a measurement from another program
+CSV do PresentMon, do OCAT e do FrameView, ou o arquivo do CapFrameX	CSV from PresentMon, OCAT and FrameView, or the CapFrameX file
