@@ -10,17 +10,19 @@ namespace BoxBox
     /// anything up, and it does not talk to the internet.
     public sealed class Mind
     {
-        readonly Queue<KeyValuePair<DateTime, double>> bumps = new Queue<KeyValuePair<DateTime, double>>(); string game; bool seen; double stutters = -1; DateTime until, nudged; Mood brief;
+        readonly Queue<KeyValuePair<DateTime, double>> bumps = new Queue<KeyValuePair<DateTime, double>>(); string game; bool seen; double stutters = -1; DateTime until, nudged; Mood brief; bool burned; DateTime burnedAt; int cool;
         public Mind(DateTime now) { nudged = now; }
         /// The user moved, clicked or opened the window.
         public void Nudge(DateTime now) { nudged = now; }
         public void Show(Mood m, double seconds, DateTime now) { brief = m; until = now.AddSeconds(seconds); }
+        /// The battery is about to end. Whoever has the window knows, because it is not in the readings.
+        public bool Weary;
         public Mood Feel(Stats s, List<Failure> falls, DateTime now)
         {
             if (seen && s.Game != game) { bumps.Clear(); stutters = -1; Show(Mood.Happy, s.Game != null ? 6 : 4, now); } game = s.Game; seen = true;
             if (s.Stutters >= 0) { if (stutters >= 0 && s.Stutters > stutters) bumps.Enqueue(new KeyValuePair<DateTime, double>(now, s.Stutters - stutters)); stutters = s.Stutters; } while (bumps.Count > 0 && (now - bumps.Peek().Key).TotalSeconds > 10) bumps.Dequeue(); double lately = 0; foreach (KeyValuePair<DateTime, double> b in bumps) lately += b.Value;
-            if (s.Tuning) return Mood.Thinking; if (Burning(s)) return Mood.Hot; if (now < until) return brief; if (lately >= 3) return Mood.Startled; if (s.Game != null) return Mood.Focus;
-            if (falls != null) foreach (Failure f in falls) if (f.Graphics && f.When <= now && (now - f.When).TotalMinutes < 30) return Mood.Hurt; return (now - nudged).TotalSeconds > 90 ? Mood.Asleep : Mood.Calm;
+            if (s.Tuning) return Mood.Thinking; if (Burning(s)) { burned = true; burnedAt = now; cool = 0; return Mood.Hot; } if (burned && (now - burnedAt).TotalMinutes > 3) burned = false; /* old news */ if (burned && s.GpuTemp > 0 && ++cool >= 3) { burned = false; Show(Mood.Relieved, 6, now); } /* three readings in a row, and not one that jumped */ if (now < until) return brief; if (lately >= 3) return Mood.Startled; if (s.Game != null) return Mood.Focus;
+            if (falls != null) foreach (Failure f in falls) if (f.Graphics && f.When <= now && (now - f.When).TotalMinutes < 30) return Mood.Hurt; return (now - nudged).TotalSeconds > 90 ? Mood.Asleep : Weary || now.Hour < 5 ? Mood.Tired : Mood.Calm;
         }
         /// The processor at its ceiling is an ordinary day in this kind of notebook. The graphics chip past its own limit is not.
         static bool Burning(Stats s) { return s.Near || s.GpuTemp > 0 && s.Margin != Stats.NoMargin && s.Margin <= 0; }

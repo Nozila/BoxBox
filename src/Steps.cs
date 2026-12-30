@@ -21,6 +21,8 @@ namespace BoxBox
     {
         internal const int Most = 40; public string Id { get; set; } public string Request { get; set; } public string Now { get; set; } public string Wait { get; set; } /* the question that is open */ public List<string> Ahead { get; set; } /* the steps already known that come next */ public List<Stride> Steps { get; set; } public int Cut { get; set; } /* how many of the first steps no longer fit */
         public string End { get; set; } /* null while it works; "ok", "fail", "stop", "ask" when it stopped for lack of an answer */ public string Said { get; set; } public string Proof { get; set; } public int Ms { get; set; } public int At { get; set; } // At: the clock of Windows when this was written, so that whoever reads it can go on counting
+        /// The result was seen on the screen and nothing went wrong on the way.
+        internal bool Proven { get { return End == "ok" && !string.IsNullOrEmpty(Proof) && Cut == 0 && !Steps.Exists(delegate(Stride s) { return s.State == "fail" || s.State == "doubt" || s.State == "skip" || s.State == "stop"; }); } }
         readonly object gate = new object(); readonly HashSet<string> secrets = new HashSet<string>(); int version, last; internal Func<long> Clock = delegate { return 0; }; internal int Version { get { return Thread.VolatileRead(ref version); } }
         public Journey() { Id = Guid.NewGuid().ToString("N").Substring(0, 12); Steps = new List<Stride>(); }
 
