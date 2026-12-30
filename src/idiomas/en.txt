@@ -9954,7 +9954,6 @@ mais de uma mudança	more than one change
  No mesmo período mudou: 	 Also changed around the same time: 
 Não achei: esta tela não mostra isso.	I didn't find it: this screen doesn't show that.
 A janela da frente é protegida, então fui direto ao que o pedido precisa.	The window in front is protected, so I went straight to what the request needs.
- não conseguiu dar uma resposta que faça sentido. Pergunte de outro jeito, ou use outra IA em Ajustes, Voz e IA.	 couldn't give an answer that makes sense. Ask it another way, or use another AI in Settings, Voice and AI.
 Não entendi direito: “	I didn't quite get this: “
 ”. O que você quer que eu faça?	”. What would you like me to do?
 O que você quis dizer?	What did you mean?
@@ -11031,3 +11030,31 @@ Isto mudou depois que você aprovou, então não usei. Veja o que é e aperte Te
  para ver desse dia	 to review from that day
 Vistos por último	Seen last
 Um setor desligado some da janela e para de rodar. O que ele já guardou continua aqui e volta quando você ligar.	A part you turn off disappears from the window and stops running. What it already saved stays here and comes back when you turn it on.
+, em poucos traços	, in a few strokes
+, realista	, realistic
+, com muitos detalhes	, with a lot of detail
+. Falta: 	. Time left: 
+poucos segundos	a few seconds
+O traço saiu só como um ponto.	The stroke came out only as a dot.
+Não consegui montar esse desenho, então não risquei nada.	I could not put this drawing together, so I did not draw anything.
+Um clique na folha só deixaria um ponto, então não cliquei.	A click on the sheet would only leave a dot, so I did not click.
+Capital	Capital
+Moeda	Currency
+Idioma oficial	Official language
+Continente	Continent
+População	Population
+Altura	Height
+Área	Area
+Autor	Author
+Criador	Creator
+Direção	Directed by
+Composição	Composed by
+Invenção ou descoberta	Invented or discovered by
+Fundação	Founded by
+Procurando na Wikipédia…	Looking on Wikipedia…
+O resto da pergunta eu não achei lá.	I didn't find the rest of the question there.
+Wikipédia	Wikipedia
+, e 	, and 
+ está no limite de uso até 	 is at its usage limit until 
+Pesquisar no navegador	Search in the browser
+ não conseguiu dar uma resposta que faça sentido	 couldn't give an answer that makes sense

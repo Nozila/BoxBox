@@ -268,7 +268,7 @@ namespace BoxBox
             {
                 if (small) // in steps that it can do: the pieces, then their outlines, and the program glues
                 {
-                    say(Lang.T("Separando as peças de ") + what); List<Collage.Piece> pieces = Collage.Think(what, stop, say); if (stop()) return none; if (pieces != null)
+                    say(Lang.T("Separando as peças de ") + what); List<Collage.Piece> pieces = Collage.Think(what, stop, say, looks == 0 ? 1 : 2); if (stop()) return none; if (pieces != null)
                     {
                         SizeF sheet; List<Shape> l = Drawn(svg = Own(Collage.Svg(pieces, null), what), out sheet, notes, Anatomy.Uneven(what)); Bitmap b = Show(l, sheet, to); if (Worth(l, b)) { best = b; kept = l; page = sheet; } else b.Dispose(); for (int i = 0; i < looks && best != null && !stop(); i++) try
                             {
@@ -277,7 +277,7 @@ namespace BoxBox
                             catch (AiError) { break; }
                     }
                 }
-                for (int i = 0; i < (small ? 1 : 2) && best == null; i++) { say(Lang.T("Estudando como desenhar ") + what); string said = Ask(System_, "Desenhe: " + what + Flair.Advice(what) + (study == "" ? "" : "\n\nO seu estudo já está pronto:\n" + study + "\n\nNão estude de novo. Escreva agora o bloco <svg> inteiro."), null, small ? 3000 : 9000); if (stop()) return none; if (!small) said = Rest(what, said, say, stop); if (stop()) return none; SizeF sheet; notes.Clear(); List<Shape> l = Drawn(Own(said, what), out sheet, notes, Anatomy.Uneven(what)); Bitmap b = Show(l, sheet, to); if (Worth(l, b)) { best = b; kept = l; page = sheet; svg = Own(said, what); say(Thought(said, "ESTUDO")); } else { b.Dispose(); if ((said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase) < 0) study = Spot.Short((said ?? "").Trim(), 1500); } } // a light one sometimes stops after the study
+                for (int i = 0; i < (small ? looks == 0 ? 0 : 1 : 2) && best == null; i++) { say(Lang.T("Estudando como desenhar ") + what); string said = Ask(System_, "Desenhe: " + what + Flair.Advice(what) + (study == "" ? "" : "\n\nO seu estudo já está pronto:\n" + study + "\n\nNão estude de novo. Escreva agora o bloco <svg> inteiro."), null, small ? 3000 : 9000); if (stop()) return none; if (!small) said = Rest(what, said, say, stop); if (stop()) return none; SizeF sheet; notes.Clear(); List<Shape> l = Drawn(Own(said, what), out sheet, notes, Anatomy.Uneven(what)); Bitmap b = Show(l, sheet, to); if (Worth(l, b)) { best = b; kept = l; page = sheet; svg = Own(said, what); say(Thought(said, "ESTUDO")); } else { b.Dispose(); if ((said ?? "").IndexOf("<svg", StringComparison.OrdinalIgnoreCase) < 0) study = Spot.Short((said ?? "").Trim(), 1500); } } // a light one sometimes stops after the study
                 if (best == null) return new KeyValuePair<Bitmap, string>(null, Lang.T("A inteligência artificial em uso não conseguiu montar esse desenho com cor."));
                 for (int i = 0; i < looks && !small; i++) try
                     {

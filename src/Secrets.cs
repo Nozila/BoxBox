@@ -31,11 +31,13 @@ namespace BoxBox
         }
         /// "mudei a senha em 2025": a year, and not the password.
         static bool Year(string v, string before) { return Regex.IsMatch(v, "^(?:19|20)\\d\\d$") && Regex.IsMatch(before, @"\b(?:em|in|de|desde|since|at[eé]|ano|of)\s*$", RegexOptions.IgnoreCase); }
+        /// "senha errada: nega", "wrong password: refuses": it says what happens then, and not which one it is. One with a number or a sign in it is still covered.
+        static readonly Regex Judged = new Regex(@"^ (?:errad|incorret|inv[aá]lid|expirad|vencid|esquecid|perdid|wrong|incorrect|invalid|expired|forgotten|lost)", Any), Judge = new Regex(@"\b(?:wrong|incorrect|invalid|expired|forgotten|lost|bad)\s+$", Any);
         static string Tidy(string v) { return v.TrimEnd('.', '!', '?', ')', ']', '}', '”', '"', '\'', '\\'); }
         static string Worth(string text, Match m)
         {
             string v = Tidy(m.Groups["s"].Value), w = m.Groups["w"].Value.ToLowerInvariant(), rest = m.Groups["rest"].Value.Trim(); bool pass = Regex.IsMatch(w, "^(?:senha|pass|pwd|pin)"), sign = m.Groups["c"].Value == ":" || m.Groups["c"].Value == "="; if (v.Length < 3 || Holder.IsMatch(v)) return null; if (!pass) return Strong(v) && v.Length >= 8 ? v : null;
-            if (Strong(v)) return v; if (About.IsMatch(v)) return null; if ( Regex.IsMatch(v, @"^\d{4,12}$") && !Year(v, m.Groups["of"].Value)) return v; bool mine = sign || Regex.IsMatch(text.Substring(0, m.Index), @"\b(?:minha|nossa|my|our)\s+$", RegexOptions.IgnoreCase); return mine && Regex.IsMatch(v, @"^\p{L}{4,}$") && (rest == "" || ".,;!)”\"'".IndexOf(rest[0]) >= 0) ? v : null;
+            if (Strong(v)) return v; if (About.IsMatch(v)) return null; if ( Regex.IsMatch(v, @"^\d{4,12}$") && !Year(v, m.Groups["of"].Value)) return v; if (Judged.IsMatch(m.Groups["of"].Value) || Judge.IsMatch(text.Substring(0, m.Index))) return null; bool mine = sign || Regex.IsMatch(text.Substring(0, m.Index), @"\b(?:minha|nossa|my|our)\s+$", RegexOptions.IgnoreCase); return mine && Regex.IsMatch(v, @"^\p{L}{4,}$") && (rest == "" || ".,;!)”\"'".IndexOf(rest[0]) >= 0) ? v : null;
         }
         /// Every secret of the text goes through put, and what it gives back takes the place. wide: it would rather hide too much, for what goes out without the person looking.
         internal static string Each(string s, bool wide, Func<string, string> put)

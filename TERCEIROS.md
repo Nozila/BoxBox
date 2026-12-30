@@ -117,7 +117,7 @@ O endereço, o tamanho e a impressão digital de cada arquivo ficam no código. 
 
 ## Serviços consultados
 
-A lista de promoções menores vem do [GamerPower](https://www.gamerpower.com/), com o crédito na tela. Previsão do tempo: [Open-Meteo](https://open-meteo.com/). Cotações: AwesomeAPI.
+A lista de promoções menores vem do [GamerPower](https://www.gamerpower.com/), com o crédito na tela. Previsão do tempo: [Open-Meteo](https://open-meteo.com/). Cotações: AwesomeAPI. Perguntas de fato: [Wikidata](https://www.wikidata.org/) (CC0) e [Wikipédia](https://pt.wikipedia.org/) (CC BY-SA 4.0), com o endereço na resposta.
 
 ## Marcas
 

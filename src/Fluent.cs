@@ -70,8 +70,9 @@ namespace BoxBox
         [ThreadStatic] internal static bool Spare;
         internal static bool Frail(Thinker c, Place x) { return c.Here(x.Maker) && Poor(Of(x)); }
         /// Said after an answer that did not come out: who could give it is at the limit, and when it is asked again. "" when nobody is.
-        internal static string Back() { foreach (Place x in Thinker.Now.Seats()) { Rest r = Relief.Of(x.Key); if (r != null && (r.Why == "minute" || r.Why == "day")) return " " + AiError.Called(Maker.Get(x.Maker)) + Lang.T(" está no limite de uso. Tento ele de novo depois de ") + Relief.Hour(r.Until) + "."; } return ""; }
+        internal static string Back(bool within = false) { foreach (Place x in Thinker.Now.Seats()) { Rest r = Relief.Of(x.Key); if (r != null && (r.Why == "minute" || r.Why == "day")) return within ? Lang.T(", e ") + Low(AiError.Called(Maker.Get(x.Maker))) + Lang.T(" está no limite de uso até ") + Relief.Hour(r.Until) : " " + AiError.Called(Maker.Get(x.Maker)) + Lang.T(" está no limite de uso. Tento ele de novo depois de ") + Relief.Hour(r.Until) + "."; } return ""; }
         /// What came was no answer, even asked again. Said of who wrote it.
+        static string Low(string s) { return !Lang.En || s.StartsWith("The ") ? Talk.Lower(s) : s; }
         internal static AiError Nothing() { return new AiError(-15) { Who = Relief.Gave == null ? null : Relief.Gave.Maker }; }
 
         // ---- who talks
