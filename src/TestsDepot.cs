@@ -28,6 +28,10 @@ namespace BoxBox
                 Depot.Seed(lib, game, "9999991"); File.SetLastWriteTimeUtc(own, DateTime.UtcNow.AddMinutes(5)); Check("a Steam mexeu depois: começa da ficha dela, conferindo tudo", Depot.Behind(lib, game, "9999991")); Check("sem entrada não começa", Depot.Bring("9999991", "Lua Torta", lib, "Lua", false, false) == Depot.Login);
             }
             finally { Depot.Fake = null; Wipe(dir); }
+            {
+                DateTime n = new DateTime(2026, 12, 29, 20, 0, 0), none = DateTime.MinValue; Check("lista dos salvos: vem na primeira vez, insiste depois de 10 minutos e se renova em duas semanas", Saves.Due(none, none, n) && !Saves.Due(none, n.AddMinutes(-3), n) && Saves.Due(none, n.AddMinutes(-11), n) && !Saves.Due(n.AddDays(-3), none, n) && Saves.Due(n.AddDays(-15), none, n) && !Saves.Due(n.AddDays(-15), n.AddHours(-2), n));
+                string home = Path.Combine(Path.GetTempPath(), "BoxBoxTeste-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(home); Func<string, string> net = Saves.Net; int asked = 0; try { Saves.Net = delegate { asked++; return "Sem internet."; }; Saves.Alone(home, false); Saves.Fresh(home); int off = asked; Saves.Alone(home, true); Saves.Fresh(home); Saves.Fresh(home); Check("lista dos salvos: desligada não busca nada, ligada busca uma vez e guarda o motivo da falha (" + off + ", " + asked + ")", off == 0 && asked == 1 && Saves.Trouble == "Sem internet."); } finally { Saves.Net = net; Saves.Trouble = null; Directory.Delete(home, true); }
+            }
             string win = Path.Combine(Environment.SystemDirectory, "kernel32.dll"); Check("a assinatura de outra empresa não passa por Valve", !Seal.By(win, Depot.Maker) && !Seal.By(Path.Combine(Path.GetTempPath(), "nao-existe.exe"), Depot.Maker));
         }
     }

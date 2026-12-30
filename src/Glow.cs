@@ -10,7 +10,7 @@ namespace BoxBox
     sealed partial class Bar
     {
         readonly Border rim = new Border(), aura = new Border(), shade = new Border(); readonly Grid whole = new Grid(); readonly StackPanel trail = new StackPanel(); readonly GradientStop[] lights = new GradientStop[5]; readonly RotateTransform around = new RotateTransform(-60, .5, .5); readonly Border[] bars = new Border[4]; StackPanel voice; TextBlock mic; uint tone; string beat = "";
-        bool Lives { get { return folder != null && SystemParameters.ClientAreaAnimation; } }
+        bool Lives { get { return folder != null && Glide.Free; } }
         /// The shadow is a picture of its own, drawn once: what moves on the card does not make it be worked out again.
         UIElement Living(UIElement inside)
         {
@@ -32,8 +32,8 @@ namespace BoxBox
         {
             if (kind == beat && kind != "end") return; beat = kind; double calm = kind == "work" || kind == "wait" ? 1 : kind == "end" ? .75 : .45; if (!Lives || kind == "") { around.BeginAnimation(RotateTransform.AngleProperty, null); rim.BeginAnimation(UIElement.OpacityProperty, null); aura.BeginAnimation(UIElement.OpacityProperty, null); around.Angle = -60; rim.Opacity = calm; aura.Opacity = kind == "rest" ? .7 : 1; return; }
             if (kind == "work") { Loop(around, RotateTransform.AngleProperty, -60, 300, 2600, false); Once(rim, UIElement.OpacityProperty, rim.Opacity, 1, 200); Loop(aura, UIElement.OpacityProperty, 1, .5, 1300, true); }
-            else if (kind == "wait") { Once(around, RotateTransform.AngleProperty, around.Angle % 360, 90, 500); Loop(rim, UIElement.OpacityProperty, 1, .35, 1000, true); Loop(aura, UIElement.OpacityProperty, 1, .55, 1000, true); }
-            else { Once(around, RotateTransform.AngleProperty, -60, 300, kind == "end" ? 900 : 1100); Once(rim, UIElement.OpacityProperty, 1, calm, 1100); Once(aura, UIElement.OpacityProperty, 1, kind == "end" ? .9 : .7, 700); }
+            else if (kind == "wait") { Once(around, RotateTransform.AngleProperty, around.Angle % 360, 90, Glide.Most); Loop(rim, UIElement.OpacityProperty, 1, .35, 1000, true); Loop(aura, UIElement.OpacityProperty, 1, .55, 1000, true); }
+            else { Once(around, RotateTransform.AngleProperty, -60, 300, Glide.Most); Once(rim, UIElement.OpacityProperty, 1, calm, Glide.Most); Once(aura, UIElement.OpacityProperty, 1, kind == "end" ? .9 : .7, Glide.Most); }
         }
         /// One more step. The last mark grows into its place; the ones before it stay, fainter.
         void Mark_()

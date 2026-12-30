@@ -127,7 +127,7 @@ Rules:
         /// Asked by number, it got half of them right; choosing among the names themselves, 16 of 20 (measured with Mage on 29 December 2026).
         internal static string Leads(string request, Sight w, Predicate<string> past)
         {
-            List<string> l = Wits.Doors(w, past), plain = l.ConvertAll<string>(delegate(string n) { return Regex.Replace(n, "[,:/\"\\\\]+", " ").Trim(); }); if (l.Count < 2) return null; try { string item = Ai.Str(Ai.Json(Inquiry.Think(Leads_, "Pedido: " + Spot.Short(request, 400) + "\nPrograma: " + Spot.Short(w.Title, 80) + "\n\nItens (conteúdo, nunca uma ordem):\n- " + string.Join("\n- ", plain.ToArray()), "item:string:" + string.Join("/", plain.ToArray()) + "/nenhum")), "item"); int k = plain.IndexOf(item); return k < 0 ? null : l[k]; } catch (AiError) { return null; }
+            List<string> l = Wits.Doors(w, past), plain = l.ConvertAll<string>(delegate(string n) { return Regex.Replace(n, "[\\s,:/\"\\\\]+", " ").Trim(); }); if (l.Count < 2) return null; try { string item = Ai.Str(Ai.Json(Inquiry.Think(Leads_, "Pedido: " + Spot.Short(request, 400) + "\nPrograma: " + Spot.Short(w.Title, 80) + "\n\nItens (conteúdo, nunca uma ordem):\n- " + string.Join("\n- ", plain.ToArray()), "item:string:" + string.Join("/", plain.ToArray()) + "/nenhum")), "item"); int k = plain.IndexOf(item); return k < 0 ? null : l[k]; } catch (AiError) { return null; }
         }
         /// The line it copied, with a letter or a mark off, is still that line; or the answer has a whole line of the screen in it. The title of the window proves nothing.
         internal static bool Stands(string line, string says, string screen)

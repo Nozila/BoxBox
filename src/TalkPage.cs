@@ -67,7 +67,7 @@ namespace BoxBox
             }
             if (running != null && here == Topic.Now(diary) && !lines.Exists(delegate(Line x) { return x.Steps == running.Id; })) { LiveCard_(to, running); In_(liveCard); }
             if (pending != null) to.Children.Add(Reply_(pending, true, true)); else if (!works && voice >= 0) Next_(to, lines[voice], voice == lines.Count - 1, Topic.Get(diary, here)); ScrollViewer s = Get<ScrollViewer>("TalkScroll"); s.UpdateLayout(); s.ScrollToEnd(); if (had == 0 || !Moves || !Window.IsActive || to.Children.Count <= had) return;
-            FrameworkElement last_ = (FrameworkElement)to.Children[to.Children.Count - 1]; TranslateTransform t = new TranslateTransform(); last_.RenderTransform = t; DoubleAnimation up = new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(240)), clear = new DoubleAnimation(0, last_.Opacity, TimeSpan.FromMilliseconds(180)); up.EasingFunction = new CubicEase(); clear.FillBehavior = FillBehavior.Stop; t.BeginAnimation(TranslateTransform.YProperty, up); last_.BeginAnimation(UIElement.OpacityProperty, clear);
+            FrameworkElement last_ = (FrameworkElement)to.Children[to.Children.Count - 1]; Glide.Come(last_, 0, Glide.Near, 0, Glide.Calm);
         }
         // ---- one conversation for each subject
         string open_ = Topic.Home, drawn; List<Line> past; string pastOf; // open_: the one chosen by hand, null to follow what is being said; past: its lines, with the ones that are already in the file

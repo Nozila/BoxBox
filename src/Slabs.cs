@@ -12,25 +12,18 @@ namespace BoxBox
     /// The children come from the heaviest to the lightest, and each one weighs more than zero.
     public sealed class Mosaic : Panel
     {
-        public static readonly DependencyProperty WeightProperty = DependencyProperty.RegisterAttached("Weight", typeof(double), typeof(Mosaic), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsParentMeasure));
-        public static double GetWeight(DependencyObject o) { return (double)o.GetValue(WeightProperty); } public static void SetWeight(DependencyObject o, double v) { o.SetValue(WeightProperty, v); }
-        const double Seam = 6;
-        /// Each strip takes as many as it can while they get closer to a square.
-        internal static Rect[] Lay(double[] weights, double w, double h)
+        const double Seam = 6, Least = 160, Low = 92;
+        /// How many fit side by side.
+        internal static int Across(double w) { return Math.Max(1, (int)((w + Seam) / (Least + Seam))); }
+        /// Rows that fill the width, the first ones with fewer and so larger pieces. Every piece can be read, whatever the sizes are: an area as big as the game
+        /// gave one of 70 GB the whole map and left the one beside it a sliver with one letter. The true proportion is in the band of the disk.
+        internal static Rect[] Lay(int n, double w, double h)
         {
-            Rect[] r = new Rect[weights.Length]; double sum = 0, x = 0, y = 0; foreach (double v in weights) sum += v; if (sum <= 0 || w <= 0 || h <= 0) return r; double k = w * h / sum; for (int i = 0; i < weights.Length; )
-            {
-                double side = Math.Max(.001, Math.Min(w, h)), area = 0, worst = double.MaxValue; int to = i; while (to < weights.Length) { double next = area + weights[to] * k, thin = next / side, least = weights[to] * k, bad = least <= 0 ? double.MaxValue : Math.Max(weights[i] * k / (thin * thin), thin * thin / least); if (to > i && bad > worst) break; worst = bad; area = next; to++; }
-                if (area <= 0) break; double thick = area / side, at = 0; bool stand = w >= h; for (int j = i; j < to; j++) { double along = weights[j] * k / thick; r[j] = stand ? new Rect(x, y + at, thick, along) : new Rect(x + at, y, along, thick); at += along; }
-                if (stand) { x += thick; w = Math.Max(0, w - thick); } else { y += thick; h = Math.Max(0, h - thick); } i = to;
-            }
-            return r;
+            Rect[] r = new Rect[n]; if (n == 0 || w <= 0 || h <= 0) return r; int most = Across(w), rows = (n + most - 1) / most; double best = double.MaxValue; for (int k = rows; k <= n; k++) { double tall = (h + Seam) / k - Seam; if (k > (n + most - 1) / most && tall < Low) break; double wide = (w + Seam) * k / n - Seam, far = Math.Abs(Math.Log(wide / Math.Max(1, tall) / 1.7)); if (far < best) { best = far; rows = k; } }
+            int at = 0; double y = 0, high = (h + Seam) / rows; for (int k = 0; k < rows; k++) { int here = n / rows + (k >= rows - n % rows ? 1 : 0); double wide = (w + Seam) / here; for (int i = 0; i < here; i++) r[at++] = new Rect(i * wide, y, Math.Max(0, wide - Seam), Math.Max(0, high - Seam)); y += high; } return r;
         }
-        /// The lightest ones still get room to be read and clicked: under this share they would be a sliver at the edge.
-        internal static double[] Seen_(double[] w) { double sum = 0; foreach (double v in w) sum += v; double[] r = new double[w.Length]; for (int i = 0; i < w.Length; i++) r[i] = Math.Max(w[i], sum * Math.Min(.04, .5 / Math.Max(1, w.Length))); return r; }
-        Rect[] Places(Size s) { double[] w = new double[InternalChildren.Count]; for (int i = 0; i < w.Length; i++) w[i] = GetWeight(InternalChildren[i]); w = Seen_(w); Rect[] r = Lay(w, s.Width + Seam, s.Height + Seam); for (int i = 0; i < r.Length; i++) r[i] = new Rect(r[i].X, r[i].Y, Math.Max(0, r[i].Width - Seam), Math.Max(0, r[i].Height - Seam)); return r; }
-        protected override Size MeasureOverride(Size s) { Size room = new Size(double.IsInfinity(s.Width) ? 0 : s.Width, double.IsInfinity(s.Height) ? 0 : s.Height); Rect[] r = Places(room); for (int i = 0; i < r.Length; i++) InternalChildren[i].Measure(r[i].Size); return room; }
-        protected override Size ArrangeOverride(Size s) { Rect[] r = Places(s); for (int i = 0; i < r.Length; i++) InternalChildren[i].Arrange(r[i]); return s; }
+        protected override Size MeasureOverride(Size s) { Size room = new Size(double.IsInfinity(s.Width) ? 0 : s.Width, double.IsInfinity(s.Height) ? 0 : s.Height); Rect[] r = Lay(InternalChildren.Count, room.Width, room.Height); for (int i = 0; i < r.Length; i++) InternalChildren[i].Measure(r[i].Size); return room; }
+        protected override Size ArrangeOverride(Size s) { Rect[] r = Lay(InternalChildren.Count, s.Width, s.Height); for (int i = 0; i < r.Length; i++) InternalChildren[i].Arrange(r[i]); return s; }
     }
 
     /// The pieces that Downloads, Friends, Free and Gallery are put together with: glass of different sizes side by side, a number that is
@@ -82,7 +75,7 @@ namespace BoxBox
         static Control Spot__(DependencyObject at, string mark) { for (int i = 0; i < VisualTreeHelper.GetChildrenCount(at); i++) { DependencyObject o = VisualTreeHelper.GetChild(at, i); Control c = o as Control; if (c != null && c.Focusable && Mark__(c) == mark) return c; c = Spot__(o, mark); if (c != null) return c; } return null; }
         void Again_(FrameworkElement area, Action build)
         {
-            Visual had = Keyboard.FocusedElement as Visual; string mark = had != null && area.IsAncestorOf(had) ? Mark__(had) : null; build(); if (string.IsNullOrEmpty(mark)) return; area.UpdateLayout(); Control c = Spot__(area, mark); if (c != null) c.Focus();
+            Visual had = Keyboard.FocusedElement as Visual; string mark = had != null && area.IsAncestorOf(had) ? Mark__(had) : null; Glide.Keep(area as Panel); build(); if (string.IsNullOrEmpty(mark)) return; area.UpdateLayout(); Control c = Spot__(area, mark); if (c != null) c.Focus();
         }
     }
 }

@@ -19,13 +19,18 @@ namespace BoxBox
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct FileInfo_ { public int Size; public string Path; public IntPtr Handle, Subject; }
         [StructLayout(LayoutKind.Sequential)] struct Data { public int Size; public IntPtr Policy, Sip; public int Ui, Revoke, Choice; public IntPtr File; public int State; public IntPtr StateData, Url; public int Flags, Context; public IntPtr Settings; }
         [DllImport("wintrust.dll", ExactSpelling = true, CharSet = CharSet.Unicode)] static extern int WinVerifyTrust(IntPtr window, [MarshalAs(UnmanagedType.LPStruct)] Guid action, ref Data data);
-        /// maker: the whole name of the company in the certificate, like "Valve Corp.".
+        /// Whether the name in the certificate is one of the makers, separated by "|". A maker is the whole name of the company, like "Valve Corp.", or several parts that must all be there, like "CN=Valve; O=Valve; S=Washington; C=US".
+        internal static bool Whose(string subject, string makers)
+        {
+            List<string> has = new List<string>(); foreach (Match m in Regex.Matches(subject ?? "", "(?:^|, )([A-Z]+=(?:\"(?:[^\"]|\"\")*\"|[^,]*))")) has.Add(m.Groups[1].Value.Replace("\"", "").Trim());
+            foreach (string maker in makers.Split('|')) { bool all = true; foreach (string p in maker.Split(';')) { string t = p.Trim(); if (!has.Contains(Regex.IsMatch(t, "^[A-Z]+=") ? t : "CN=" + t)) all = false; } if (all) return true; } return false;
+        }
         internal static bool By(string file, string maker)
         {
             IntPtr p = IntPtr.Zero; try
             {
                 FileInfo_ f = new FileInfo_(); f.Size = Marshal.SizeOf(typeof(FileInfo_)); f.Path = file; p = Marshal.AllocHGlobal(f.Size); Marshal.StructureToPtr(f, p, false); Data d = new Data(); d.Size = Marshal.SizeOf(typeof(Data)); d.Ui = 2; d.Choice = 1; d.File = p; d.Flags = 0x1000; /* do not go to the internet for this */
-                if (WinVerifyTrust(new IntPtr(-1), new Guid("00AAC56B-CD44-11d0-8CC2-00C04FC295EE"), ref d) != 0) return false; using (X509Certificate2 c = new X509Certificate2(X509Certificate.CreateFromSignedFile(file))) return c.GetNameInfo(X509NameType.SimpleName, false) == maker;
+                if (WinVerifyTrust(new IntPtr(-1), new Guid("00AAC56B-CD44-11d0-8CC2-00C04FC295EE"), ref d) != 0) return false; using (X509Certificate2 c = new X509Certificate2(X509Certificate.CreateFromSignedFile(file))) return Whose(c.Subject, maker);
             }
             catch (System.Security.Cryptography.CryptographicException) { return false; } catch (IOException) { return false; } catch (ArgumentException) { return false; } finally { if (p != IntPtr.Zero) { Marshal.DestroyStructure(p, typeof(FileInfo_)); Marshal.FreeHGlobal(p); } }
         }
@@ -50,7 +55,7 @@ namespace BoxBox
     /// when the person asks, runs only when it is signed by Valve, and the password is typed in its own window: this program never sees it.
     public static class Depot
     {
-        internal const string Url = "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip", Name = "steam-direto.json", Maker = "Valve Corp."; const int Most = 20 << 20; internal static string Fake;
+        internal const string Url = "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip", Name = "steam-direto.json", Maker = "Valve Corp.|CN=Valve; O=Valve; S=Washington; C=US"; /* the package still brings the program signed in 2013, when the certificate of the company said only Valve */ const int Most = 20 << 20; internal static string Fake;
         /// The one job, kept on the disk so that it goes on after the computer is turned off. State: "down", "pause", "close" waiting for Steam to be closed, "broken", "" nothing.
         public sealed class Work { public string Account { get; set; } public string Proven { get; set; } public string App { get; set; } public string Title { get; set; } public string Lib { get; set; } public string Dir { get; set; } public string State { get; set; } public string Why { get; set; } public bool Fresh { get; set; } public bool Made { get; set; } /* the folder did not exist before */ public string Seen { get; set; } public Dictionary<string, long> Known { get; set; } public Work() { State = ""; Known = new Dictionary<string, long>(); } }
         static readonly object gate = new object(); static Process running; static bool stopping;

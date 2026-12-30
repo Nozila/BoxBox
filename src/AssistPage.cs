@@ -143,7 +143,7 @@ namespace BoxBox
         }
         void RuleRows(StackPanel to)
         {
-            string key = "", now = ""; foreach (Rule r in S_.Rules) now += r.Id + r.On + r.From + "-" + r.To + r.Name + string.Join(",", r.Words.ToArray()); now += HasKey; key = to.Tag as string; if (key == now) return; to.Tag = now; to.Children.Clear(); int n = 0; string[] hours = new string[] { Lang.T("O dia todo"), Lang.T("De manhã"), Lang.T("Horário comercial"), Lang.T("À noite") }; int[] a = { 0, 6, 8, 18 }, b = { 0, 12, 18, 0 };
+            string key = "", now = ""; foreach (Rule r in S_.Rules) now += r.Id + r.On + r.From + "-" + r.To + r.Name + string.Join(",", r.Words.ToArray()); now += HasKey; key = to.Tag as string; if (key == now) return; to.Tag = now; Glide.Clear(to); int n = 0; string[] hours = new string[] { Lang.T("O dia todo"), Lang.T("De manhã"), Lang.T("Horário comercial"), Lang.T("À noite") }; int[] a = { 0, 6, 8, 18 }, b = { 0, 12, 18, 0 };
             foreach (Rule x in S_.Rules)
             {
                 Rule r = x; string id = r.Id, about = BoxBox.Rule.About(id); if (r.Kind == "words") about = r.Id.StartsWith("meu-") ? Lang.T("Palavras: ") + string.Join(", ", r.Words.ToArray()) + "." : about.TrimEnd('.') + ": " + string.Join(", ", r.Words.ToArray()) + "."; else if (r.Kind == "meaning") about = Talk.Upper(r.Ask ?? about); bool need = BoxBox.Rule.Ai(r.Kind); if (need && !HasKey) about += Lang.T(" Precisa de uma IA."); if (n++ > 0) to.Children.Add(Rule());
@@ -160,7 +160,7 @@ namespace BoxBox
         }
         void PackRows(StackPanel to)
         {
-            string now = S_.Listen + HasKey; foreach (Tongue t in Tongue.All) { double p; now += t.Id + HasPack(t.Id) + (loading_.TryGetValue(t.Id, out p) ? (int)(p * 100) : -1); } if (to.Tag as string == now) return; to.Tag = now; to.Children.Clear(); WrapPanel w = new WrapPanel(); w.Margin = new Thickness(0, 12, 0, 6);
+            string now = S_.Listen + HasKey; foreach (Tongue t in Tongue.All) { double p; now += t.Id + HasPack(t.Id) + (loading_.TryGetValue(t.Id, out p) ? (int)(p * 100) : -1); } if (to.Tag as string == now) return; to.Tag = now; Glide.Clear(to); WrapPanel w = new WrapPanel(); w.Margin = new Thickness(0, 12, 0, 6);
             foreach (Tongue x in Tongue.All)
             {
                 Tongue t = x; if (t.Id == Parcel.Own && !HasPack(Parcel.Own)) continue; Parcel p = Parcel.Get(t.Id); bool here = HasPack(t.Id) && HasPack("motor"), on = S_.Listen == t.Id; double part; bool busy = loading_.TryGetValue(t.Id, out part); string sub = busy ? (int)(part * 100) + Lang.T("%, cancelar") : on ? Lang.T("desligar") : here ? Lang.T("ligar") : Lang.T("baixar ") + (p.Size + (HasPack("motor") ? 0 : Parcel.Get("motor").Size)) + " MB"; Button b = Chip(Talk.Upper(t.Shown) + ": " + sub, delegate { if (here || on) Set(delegate(Habits h) { h.Listen = on ? null : t.Id; }); else Download(t.Id, "motor", t.Id); }); if (on) b.Style = (Style)Window.Resources["Primary"]; w.Children.Add(b);
@@ -169,7 +169,7 @@ namespace BoxBox
         }
         void GoodRows(StackPanel to)
         {
-            string now = S_.Selling + (editing == null ? "" : "e" + editing.GetHashCode()); foreach (Product p in S_.Products) now += p.Name + p.Price + p.Least + p.Good + p.Doubts; if (to.Tag as string == now) return; to.Tag = now; to.Children.Clear();
+            string now = S_.Selling + (editing == null ? "" : "e" + editing.GetHashCode()); foreach (Product p in S_.Products) now += p.Name + p.Price + p.Least + p.Good + p.Doubts; if (to.Tag as string == now) return; to.Tag = now; Glide.Clear(to);
             foreach (Product x in S_.Products) { Product p = x; bool on = S_.Selling == p.Name; to.Children.Add(Rule()); to.Children.Add(Line(p.Name, (p.Price == null ? Lang.T("Sem preço") : p.Price) + (p.Least == null ? "" : Lang.T(", mínimo ") + p.Least), Side(Tiny("\uE74D", Lang.T("Apagar ") + p.Name, true, delegate { Set(delegate(Habits h) { h.Products.RemoveAll(delegate(Product y) { return y.Name == p.Name; }); if (h.Selling == p.Name) h.Selling = null; }); }), Act(Lang.T("Editar"), delegate { editing = p; ShowAssist(); }), Act(on ? Lang.T("Encerrar") : Lang.T("Vender agora"), delegate { Page("talk"); AskFor(on ? "encerra a venda" : "negociador " + p.Name); })))); }
             if (editing == null) { Button b = Act(Lang.T("Cadastrar produto"), delegate { editing = new Product(); ShowAssist(); }); b.HorizontalAlignment = HorizontalAlignment.Left; b.Margin = new Thickness(0, 4, 0, 14); to.Children.Add(b); return; }
             Product e = editing; string old = e.Name; to.Children.Add(Rule()); string[] names = { Lang.T("Nome"), Lang.T("Preço"), Lang.T("Menor preço que você aceita"), Lang.T("O que tem de bom"), Lang.T("Dúvidas comuns e como responder") }, was = { e.Name, e.Price, e.Least, e.Good, e.Doubts }; List<TextBox> all = new List<TextBox>(); for (int i = 0; i < names.Length; i++) { TextBox t = new TextBox(); t.Width = 420; t.Text = was[i] ?? ""; t.MaxLength = i > 2 ? 600 : 60; if (i > 2) { t.VerticalContentAlignment = VerticalAlignment.Top; t.AcceptsReturn = true; t.TextWrapping = TextWrapping.Wrap; t.Height = 72; } all.Add(t); to.Children.Add(Line(names[i], null, t)); }

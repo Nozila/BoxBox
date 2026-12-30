@@ -2676,7 +2676,6 @@ Partida	Session
 Partidas	Sessions
 Partidas, conversa e ajustes continuam. 	Sessions, conversation and settings stay. 
 Partidas, conversa, ajustes e versões anteriores ficam na pasta, para o caso de você voltar.	Sessions, conversation, settings and previous versions stay in the folder, in case you come back.
-Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede ou liga algo que precisa dela: driver, tempo, cotação, agenda e a inteligência artificial com a sua chave.	Sessions, crashes, the conversation and what Box Box learned stay only on this computer. Box Box only uses the internet when you ask or turn on something that needs it: driver, weather, exchange rates, calendar and the AI with your key.
 Passa por todas as cores sem parar.	Goes through all colors without stopping.
 Passa só pelas cores que você escolher.	Goes only through the colors you choose.
 Passando do ponto vem tela azul ou travamento. Salve tudo antes e teste por algumas horas.	Going too far brings blue screens or freezes. Save everything first and test for a few hours.
@@ -4998,7 +4997,6 @@ Deixar onde está	Leave it where it is
 Mudar de disco	Move to another disk
  agora está em 	 is now on 
 Sem ficha deste jogo	No sheet for this game
-Descrição, conquistas e notícias vêm da Steam. As outras lojas não deixam uma lista pública sem entrar na conta.	Description, achievements and news come from Steam. The other stores do not offer a public list without signing in.
 Atualizando	Updating
 Visto 	Seen 
 Sai em	Comes out on
@@ -6042,7 +6040,6 @@ Esta cópia está com defeito. Os salvos de agora continuam.	This copy is damage
 Não achei os salvos de 	I did not find the saves of 
  A lista diz onde ficariam, mas não há nada lá.	 The list says where they would be, but there is nothing there.
  Este jogo não está na lista de lugares.	 This game is not in the list of places.
- Na página do jogo, em Sobre, dá para baixar a lista de lugares.	 On the page of the game, under About, you can download the list of places.
 O último salvo de 	The last save of 
  é de 	 is from 
  e em mais 	 and in another 
@@ -6068,7 +6065,6 @@ A última cópia já está igual ao jogo.	The last copy is already the same as t
 Cópia guardada e conferida.	Copy kept and checked.
 Sei onde este jogo guarda o progresso, e não há nada lá ainda.	I know where this game keeps the progress, and there is nothing there yet.
 Este jogo não está na lista de lugares, então não sei onde ele guarda o progresso.	This game is not in the list of places, so I do not know where it keeps the progress.
-Para saber onde cada jogo guarda o progresso, baixo uma lista pública do projeto Ludusavi, com cerca de 3 MB. Nada sobre os seus jogos é enviado.	To know where each game keeps the progress, I download a public list from the Ludusavi project, about 3 MB. Nothing about your games is sent.
 Atualizar a lista de lugares	Update the list of places
 Baixar a lista de lugares	Download the list of places
 Lista de lugares em dia.	List of places up to date.
@@ -6418,7 +6414,6 @@ arquivos mudaram	files changed
 A nuvem da Steam já tem estes salvos, iguais aos daqui, pelo que ela anotou neste computador.	Steam's cloud already has these saves, equal to the ones here, by what it noted on this computer.
 A nuvem da Steam já tem 	Steam's cloud already has 
 . Dos outros ela não anotou nada aqui.	. It noted nothing here about the others.
-Uma parte desta cópia é do Registro do Windows, e sem a lista de lugares não sei conferir se é deste jogo. Baixe a lista e tente de novo.	Part of this copy is from the Windows Registry, and without the list of places I can't check that it belongs to this game. Download the list and try again.
 uma parte do Registro do Windows	a part of the Windows Registry
 No Registro do Windows	In the Windows Registry
  e uma parte do Registro do Windows	 and a part of the Windows Registry
@@ -7923,3 +7918,51 @@ Troca o critério 	Change criterion
  por 	 to 
 Escolha o serviço	Choose the service
 Escolha o modelo	Choose the model
+Lendo o processador	Reading the processor
+Pedindo à Battle.net. Se ela estiver fechada, abro primeiro.	Asking Battle.net. If it is closed, I open it first.
+O Windows ainda está removendo. Olhe de novo daqui a pouco.	Windows is still removing it. Look again in a while.
+A Battle.net demorou a abrir. Se ela pedir a conta, entre e toque em Jogar de novo.	Battle.net took too long to open. If it asks for the account, sign in and press Play again.
+Não achei o programa da Battle.net neste computador.	I did not find the Battle.net program on this computer.
+O Windows não removeu o jogo	Windows did not remove the game
+: as conquistas da 	: the achievements of 
+ não estão em um arquivo aberto neste disco. Com a conta dela no GOG Galaxy, eu leio de lá.	 are not in an open file on this disk. With its account in GOG Galaxy, I read them from there.
+ saiu deste computador.	 left this computer.
+. Pode levar alguns minutos.	. It may take a few minutes.
+O Windows remove o jogo só da sua conta neste computador, sem abrir a loja. Os salvos que ficam junto do jogo saem com ele: antes, guardo uma cópia dos que eu achar, e o resto só volta se estiver na nuvem do Xbox.	Windows removes the game only from your account on this computer, without opening the store. The saves that stay with the game leave with it: before that, I keep a copy of the ones I find, and the rest only comes back if it is in the Xbox cloud.
+O Windows está removendo 	Windows is removing 
+Feche o jogo primeiro: 	Close the game first: 
+Quais você já fez a Ubisoft não deixa no disco. Com a conta dela ligada no GOG Galaxy, os números aparecem aqui.	Ubisoft does not leave on the disk which ones you already have. With its account connected in GOG Galaxy, the numbers show up here.
+Wikipédia em inglês e Wikidata	Wikipedia and Wikidata
+Conquistas: a GOG só as guarda neste disco pelo GOG Galaxy, com a sua conta nele.	Achievements: GOG only keeps them on this disk through GOG Galaxy, with your account in it.
+Wikipédia e Wikidata	Wikipedia and Wikidata
+Escolher de novo	Choose again
+A Wikipédia não respondeu	Wikipedia did not answer
+Este jogo não veio de uma loja que eu conheça. Posso procurar a ficha na Wikidata e na Wikipédia: só o nome dele sai deste computador.	This game did not come from a store I know. I can look for its page on Wikidata and Wikipedia: only its name leaves this computer.
+Não é este jogo	Not this game
+no jogo	in the game
+Primeiro lançamento	First release
+A Wikipédia não respondeu agora. Isto é da última vez.	Wikipedia did not answer now. This is from the last time.
+Procurar a ficha	Look for the page
+Nenhum destes	None of these
+jogo eletrônico de 2023	2023 video game
+jogo eletrônico de 2006	2006 video game
+ tem 	 has 
+, texto sob CC BY-SA 4.0	, text under CC BY-SA 4.0
+Não achei este jogo na Wikidata nem na Wikipédia, que são abertas e não pedem conta. As lojas só mostram a ficha delas a quem entra.	I did not find this game on Wikidata or Wikipedia, which are open and ask for no account. The stores only show their own page to who signs in.
+Há mais de um jogo com este nome. Qual é o seu?	There is more than one game with this name. Which one is yours?
+Olho o que já está neste disco e depois a Wikidata e a Wikipédia.	I look at what is already on this disk, then at Wikidata and Wikipedia.
+Conquistas: esta loja não as deixa abertas no disco. Com a conta dela ligada no GOG Galaxy, elas aparecem aqui.	Achievements: this store does not leave them open on the disk. With its account connected in GOG Galaxy, they show up here.
+ conquistas. Quais você já fez a Ubisoft não deixa no disco.	 achievements. Ubisoft does not leave on the disk which ones you already have.
+De onde veio	Where it came from
+Jogos menores	Smaller games
+Outros arquivos	Other files
+Livres	Free
+Menos de 1% do disco 	Less than 1% of disk 
+% do disco 	% of disk 
+Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede ou liga algo que precisa dela: driver, tempo, cotação, agenda e a inteligência artificial com a sua chave. A versão nova e a lista de onde ficam os salvos vêm sozinhas, e dá para desligar acima.	Sessions, crashes, the conversation and what Box Box learned stay only on this computer. Box Box only uses the internet when you ask or turn on something that needs it: driver, weather, exchange rates, calendar and the AI with your key. New versions and the list of save locations come by themselves, and you can turn that off above.
+Uma parte desta cópia é do Registro do Windows, e sem a lista de lugares não sei conferir se é deste jogo. Com internet ela vem sozinha; tente de novo.	Part of this copy is from the Windows Registry, and without the list of places I cannot check whether it belongs to this game. With internet it comes by itself; try again.
+ A lista de lugares ainda não veio: com internet, ela baixa sozinha.	 The list of places has not come yet: with internet, it downloads by itself.
+Para saber onde cada jogo guarda o progresso, uso uma lista pública do projeto Ludusavi, com cerca de 3 MB. Nada sobre os seus jogos é enviado.	To know where each game keeps its progress, I use a public list from the Ludusavi project, about 3 MB. Nothing about your games is sent.
+Baixar sozinho está desligado nos Ajustes. 	Automatic download is off in Settings. 
+Lista de onde ficam os salvos	List of save locations
+Baixa sozinha e se renova a cada duas semanas, da página do projeto Ludusavi no GitHub. É só texto, e nada seu é enviado.	Downloads by itself and renews every two weeks, from the Ludusavi project page on GitHub. It is only text, and nothing of yours is sent.

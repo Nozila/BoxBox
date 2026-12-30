@@ -33,7 +33,7 @@ namespace BoxBox
             for (int at = how.IndexOf(".exe", StringComparison.OrdinalIgnoreCase); at > 0; at = how.IndexOf(".exe", at + 4, StringComparison.OrdinalIgnoreCase)) if ((at + 4 == how.Length || how[at + 4] == ' ') && there(how.Substring(0, at + 4))) return new string[] { how.Substring(0, at + 4), how.Substring(at + 4).Trim() }; return null; // a path with spaces and no quotes
         }
         static string S(RegistryKey k, string n) { return Convert.ToString(k.GetValue(n) ?? ""); }
-        static IEnumerable<Entry> Listed()
+        internal static IEnumerable<Entry> Listed()
         {
             List<Entry> l = new List<Entry>(); foreach (RegistryKey root in new RegistryKey[] { Registry.LocalMachine, Registry.CurrentUser }) foreach (string at in new string[] { @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" }) try { using (RegistryKey k = root.OpenSubKey(at)) if (k != null) foreach (string n in k.GetSubKeyNames()) using (RegistryKey g = k.OpenSubKey(n)) if (g != null) { long kb; long.TryParse(S(g, "EstimatedSize"), out kb); l.Add(new Entry { Key = n, Name = S(g, "DisplayName"), Maker = S(g, "Publisher"), Version = S(g, "DisplayVersion"), Folder = S(g, "InstallLocation").Trim('"').Replace('/', '\\').TrimEnd('\\'), Remove = S(g, "UninstallString"), Size = kb << 10 }); } } catch (System.Security.SecurityException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
         }
@@ -62,7 +62,7 @@ namespace BoxBox
         /// One of these stores says that this program is inside a game it installed.
         internal static bool Holds(string path) { return All(false).Exists(delegate(Loads.Load x) { return path.StartsWith(x.Folder + "\\", StringComparison.OrdinalIgnoreCase); }); }
         /// How the store opens one of its games when it has a door for that. null: the program of the game is opened.
-        internal static string Play(Loads.Load x) { return !Regex.IsMatch(x.App ?? "", @"^[\w.\-]+$") ? null : x.Source == "Ubisoft" ? "uplay://launch/" + x.App : x.Source == "Amazon Games" ? "amazon-games://play/" + x.App : null; }
+        internal static string Play(Loads.Load x) { return x.Source == "EA" ? Doors.Ea(Doors.Contents(x.Folder), Doors.Speaks) : x.Source == "Battle.net" ? Doors.Blizzard(x.App) : !Regex.IsMatch(x.App ?? "", @"^[\w.\-]+$") ? null : x.Source == "Ubisoft" ? "uplay://launch/" + x.App : x.Source == "Amazon Games" ? "amazon-games://play/" + x.App : null; }
         internal static void Again() { lock (gate) read = DateTime.MinValue; Forget(); }
         static List<Loads.Load> Look(bool weigh)
         {
@@ -74,10 +74,13 @@ namespace BoxBox
             foreach (DriveInfo d in DriveInfo.GetDrives()) try { if (d.DriveType != DriveType.Fixed || !d.IsReady) continue; string box = Path.Combine(d.Name, "XboxGames"); if (Directory.Exists(box)) foreach (string g in Directory.GetDirectories(box)) if (File.Exists(Path.Combine(g, @"Content\MicrosoftGame.config"))) put(Path.GetFileName(g), "Xbox", null, Path.Combine(g, "Content"), null, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             return l;
         }
-        /// Removes one with the program of its own store. Nothing is erased from here. null: it opened.
+        /// It leaves without the window of another program: Windows removes it, and that takes a while.
+        internal static bool Straight(Loads.Load x) { return x.Source == "Xbox" && Doors.Leaves(x.Folder) != null; }
+        internal static Func<Loads.Load, bool> Runs = delegate(Loads.Load x) { foreach (Process p in Process.GetProcesses()) using (p) try { if (p.SessionId > 0 && x.Folder != null && p.MainModule.FileName.StartsWith(x.Folder + "\\", StringComparison.OrdinalIgnoreCase)) return true; } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { } return false; };
+        /// Removes one with the program of its own store, or with Windows for the ones of Xbox. Nothing is erased from here. null: it opened, or it left.
         public static string Leave(Loads.Load x)
         {
-            string[] how = null; if (x.Source == "Ubisoft" && Regex.IsMatch(x.App ?? "", @"^\d+$")) how = new string[] { "uplay://uninstall/" + x.App, "" }; else if (x.Source == "Xbox") how = new string[] { "ms-settings:appsfeatures", "" }; else how = Split(x.Remove, File.Exists); if (how == null) return x.Source + Lang.T(" não deixou o desinstalador deste jogo. Remova por ela mesma.");
+            if (x.Source == "Xbox") { string whole = Doors.Leaves(x.Folder); if (whole != null) { if (Runs(x)) return Lang.T("Feche o jogo primeiro: ") + x.Name + "."; string bad = Doors.Remove(whole); Again(); return bad; } } string[] how = null; if (x.Source == "Ubisoft" && Regex.IsMatch(x.App ?? "", @"^\d+$")) how = new string[] { "uplay://uninstall/" + x.App, "" }; else if (x.Source == "Xbox") how = new string[] { "ms-settings:appsfeatures", "" }; else how = Split(x.Remove, File.Exists); if (how == null) return x.Source + Lang.T(" não deixou o desinstalador deste jogo. Remova por ela mesma.");
             try { ProcessStartInfo i = new ProcessStartInfo(how[0], how[1]); i.UseShellExecute = true; if (how[0].Length > 2 && how[0][1] == ':') i.WorkingDirectory = Path.GetDirectoryName(how[0]); Process p = Process.Start(i); if (p != null) p.Dispose(); Again(); return null; } catch (System.ComponentModel.Win32Exception) { return Lang.T("O Windows não conseguiu abrir a loja: ") + x.Source + "."; }
         }
         static string Epic_ { get { return Lang.T("Leio os jogos de cada conta que eu vi em uso aqui, os instalados e o que ficou pela metade. Ela não escreve as horas no disco."); } } static string Ubisoft_ { get { return Lang.T("Leio os jogos de cada conta que entrou aqui, os instalados e o que ficou pela metade. As horas não estão no disco."); } }
@@ -104,7 +107,7 @@ namespace BoxBox
         /// Some of these uninstallers do not ask anything, so the question is made here.
         void Leaving_(StackPanel to)
         {
-            if (leaving == null) return; Loads.Load x = leaving; Part_(to, Lang.T("Desinstalar ") + x.Name + "?", x.Source, delegate(StackPanel s) { TextBlock t = Small((x.Size > 0 ? Lang.T("Libera ") + Drawer.Size(x.Size) + (x.Disk == null ? "" : Lang.T(" no disco ") + x.Disk.TrimEnd(':')) + ". " : "") + (x.Source == "Xbox" ? Lang.T("Abro a lista do Windows, e você escolhe o jogo nela.") : Lang.T("Quem remove é o desinstalador da própria loja. Antes, guardo uma cópia dos salvos que eu achar. Confira também se o seu progresso está na nuvem."))); t.LineHeight = 19; t.Margin = new Thickness(0, 4, 0, 12); s.Children.Add(t); WrapPanel row = new WrapPanel(); row.Children.Add(Chip(Lang.T("Desinstalar"), delegate { leaving = null; if (!example) Depart(x, delegate { return Rivals.Leave(x); }); shownLoads = null; Loads_(); })); row.Children.Add(Chip(Lang.T("Deixar como está"), delegate { leaving = null; shownLoads = null; Loads_(); })); s.Children.Add(row); });
+            if (leaving == null) return; Loads.Load x = leaving; Part_(to, Lang.T("Desinstalar ") + x.Name + "?", x.Source, delegate(StackPanel s) { TextBlock t = Small((x.Size > 0 ? Lang.T("Libera ") + Drawer.Size(x.Size) + (x.Disk == null ? "" : Lang.T(" no disco ") + x.Disk.TrimEnd(':')) + ". " : "") + (x.Source == "Xbox" ? example || Rivals.Straight(x) ? Lang.T("O Windows remove o jogo só da sua conta neste computador, sem abrir a loja. Os salvos que ficam junto do jogo saem com ele: antes, guardo uma cópia dos que eu achar, e o resto só volta se estiver na nuvem do Xbox.") : Lang.T("Abro a lista do Windows, e você escolhe o jogo nela.") : Lang.T("Quem remove é o desinstalador da própria loja. Antes, guardo uma cópia dos salvos que eu achar. Confira também se o seu progresso está na nuvem."))); t.LineHeight = 19; t.Margin = new Thickness(0, 4, 0, 12); s.Children.Add(t); WrapPanel row = new WrapPanel(); row.Children.Add(Chip(Lang.T("Desinstalar"), delegate { leaving = null; if (!example) Depart(x, delegate { return Rivals.Leave(x); }); shownLoads = null; Loads_(); })); row.Children.Add(Chip(Lang.T("Deixar como está"), delegate { leaving = null; shownLoads = null; Loads_(); })); s.Children.Add(row); });
         }
         /// The page of a game that did not come from Steam: what its store wrote about it.
         void Others_(StackPanel to, GameInfo g)
@@ -114,7 +117,7 @@ namespace BoxBox
         /// A copy of the progress first, and only then the store that removes the game.
         void Depart(Loads.Load x, Func<string> go)
         {
-            loadNote = Lang.T("Guardando os salvos de ") + x.Name + "."; string folder = Folder; ThreadPool.QueueUserWorkItem(delegate { string bad = Saves.Ask(folder, x, DateTime.Now); Window.Dispatcher.BeginInvoke(new Action(delegate { loadNote = bad ?? go(); shownLoads = null; if (page == "loads") Loads_(); })); });
+            loadNote = Lang.T("Guardando os salvos de ") + x.Name + "."; string folder = Folder; ThreadPool.QueueUserWorkItem(delegate { string bad = Saves.Ask(folder, x, DateTime.Now); if (bad == null && Rivals.Straight(x)) { Window.Dispatcher.BeginInvoke(new Action(delegate { loadNote = Lang.T("O Windows está removendo ") + x.Name + Lang.T(". Pode levar alguns minutos."); shownLoads = null; if (page == "loads") Loads_(); })); string end; try { end = go() ?? x.Name + Lang.T(" saiu deste computador."); } catch (Exception e) { end = e.Message; } Window.Dispatcher.BeginInvoke(new Action(delegate { loadNote = end; shownLoads = null; ReadLoads(); if (page == "loads") Loads_(); })); return; } Window.Dispatcher.BeginInvoke(new Action(delegate { loadNote = bad ?? go(); shownLoads = null; if (page == "loads") Loads_(); })); });
         }
         Button Remove_(Loads.Load x) { Button b = Act(Lang.T("Desinstalar"), delegate { leaving = x; loadMoved = "ask"; shownLoads = null; Loads_(); Get<ScrollViewer>("LoadsPage").ScrollToTop(); }); b.Margin = new Thickness(8, 0, 0, 0); b.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(b, Lang.T("Desinstalar ") + x.Name); return b; }
     }
