@@ -77,6 +77,17 @@ namespace BoxBox
                 int had = asked; Check("não pergunta quando a tela já diz, nem quando fala de outra coisa", Wits.Reckon(q, "8", trip + "\n6 texto Faltam responder: 8") == null && Wits.Reckon("quantos litros ainda não usei?", "5", trip) == null && Wits.Reckon("quantos convidados vão?", "17", trip) == null && asked == had);
             } finally { Inquiry.Think = think; }
         }
+        /// The other ways of sending the picture, that only the measurements turn on: a point of the part that was sent is that point of the screen.
+        static void Crop_()
+        {
+            Func<bool, byte[]> draw = delegate(bool more) { using (System.Drawing.Bitmap b = new System.Drawing.Bitmap(1000, 1000)) using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) using (System.IO.MemoryStream m = new System.IO.MemoryStream()) { g.Clear(System.Drawing.Color.LightGray); g.FillRectangle(System.Drawing.Brushes.White, 100, 0, 600, 800); g.FillRectangle(System.Drawing.Brushes.Black, 200, 100, 300, 300); if (more) g.FillRectangle(System.Drawing.Brushes.Red, 220, 700, 60, 40); b.Save(m, System.Drawing.Imaging.ImageFormat.Jpeg); return m.ToArray(); } };
+            Sight w = Rows__("botão:Regar", "botão:Podar"); w.Left = 100; w.Width = 600; w.Height = 800; w.Frame = new int[] { 0, 0, 1000, 1000 }; byte[] one = draw(false), two = draw(true); double[] at = null; string trial = Native.Trial; Func<List<object>, string> asked = Native.Ask; Func<string> tell = delegate { return at_(at); }; try
+            {
+                Native.Trial = ""; Check("sem a chave a imagem vai inteira", object.ReferenceEquals(Native.Part(one, null, w, out at), one) && at == null); Native.Trial = "janela"; byte[] cut = Native.Part(one, null, w, out at); Check("só a janela (" + tell() + ")", at != null && Math.Abs(at[0] - 84) < 3 && Math.Abs(at[2] - 632) < 4 && at[1] == 0 && cut.Length > 0); Native.Trial = "margem"; Native.Part(one, null, w, out at); Check("sem as margens (" + tell() + ")", at != null && Math.Abs(at[0] - 184) < 6 && Math.Abs(at[1] - 84) < 6 && Math.Abs(at[2] - 332) < 12); Native.Trial = "mudou"; Native.Part(two, one, w, out at); Check("só o que mudou, com espaço em volta (" + tell() + ")", at != null && at[0] < 220 && at[0] + at[2] > 280 && at[1] < 700 && at[1] + at[3] > 740 && at[2] < 500); Native.Part(one, one, w, out at); Check("nada mudou: vai inteira (" + tell() + ")", at == null);
+                List<object> sent = null; Native.Ask = delegate(List<object> m) { sent = m; return "<think>x</think>\nAction: Click it.\n<tool_call>{\"name\": \"computer_use\", \"arguments\": {\"action\": \"click\", \"coordinate\": [183,274]}}</tool_call>"; }; Native.Trial = "janela,ultima"; Native n = new Native(); string line = null; for (int i = 0; i < 4; i++) line = n.Next("poda a roseira", w, one, null); Check("o ponto na parte é o ponto na tela, e só a última imagem vai (" + line + ", " + (sent == null ? 0 : sent.Count) + ")", line == "clicar 2 \"Podar\"" && sent.Count == 2);
+            } finally { Native.Trial = trial; Native.Ask = asked; }
+        }
+        static string at_(double[] v) { return v == null ? "inteira" : string.Join(" ", Array.ConvertAll<double, string>(v, delegate(double d) { return d.ToString("0"); })); }
 
 
 
