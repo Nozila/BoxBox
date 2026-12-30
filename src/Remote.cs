@@ -225,7 +225,7 @@ namespace BoxBox
             code = 200; List<Act_> l = Act_.Read(Ai.Get(body, "do")); object n_ = Ai.Get(body, "n"); if (l == null || !(n_ is int)) { code = 400; return Ai.Map(); } int n = (int)n_; string no = null; lock (line)
             {
                 if (lineOf != k) { if (!Now(k)) { code = 409; return Ai.Map(); } lineOf = k; next = 0; } // each session counts from zero
-                long late = watch.ElapsedMilliseconds + 300; while (n > next) { long left = late - watch.ElapsedMilliseconds; if (left <= 0 || !System.Threading.Monitor.Wait(line, (int)left)) break; } if (n < next) return Ai.Map("old", true); next = n + 1; try
+                long late = watch.ElapsedMilliseconds + 300; while (n > next) { long left = late - watch.ElapsedMilliseconds; if (left <= 0 || !System.Threading.Monitor.Wait(line, (int)left)) break; } if (lineOf != k) { code = 409; return Ai.Map(); } /* the key changed while it waited: its place is in the count of before, and would make everything of the new one look old */ if (n < next) return Ai.Map("old", true); next = n + 1; try
                 {
                     lock (gate) { if (state != "on" || key != k) { code = 409; return Ai.Map(); } if (l.Count > 0) used = now(); } if (l.Count == 0) return Ai.Map(); if (locked() || !wrist.Here()) return Ai.Map("no", "dark"); no = wrist.Barred(); if (no != null) { Release(); return Ai.Map("no", "game", "say", no); }
                     // The monitors changed since the phone saw them: a click aimed at the old arrangement would land on something else.
