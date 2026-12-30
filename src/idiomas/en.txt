@@ -9597,3 +9597,4 @@ o número coberto você pergunta para mim	ask me for the covered number
 poucos segundos	a few seconds
 O traço saiu só como um ponto.	The stroke came out only as a dot.
 Não consegui montar esse desenho, então não risquei nada.	I could not put this drawing together, so I did not draw anything.
+Um clique na folha só deixaria um ponto, então não cliquei.	A click on the sheet would only leave a dot, so I did not click.
