@@ -20,7 +20,7 @@ namespace BoxBox
         internal static string Wanted(string request)
         {
             string t = Talk.Plain(request ?? ""); t = Regex.Replace(t, @"(?:^|(?<=[,.;:!]))[^,.;:!]*\bnao\b\s*(?=[,.;:!]|$)", " "); t = Regex.Replace(t, @"\b(?:nao|sem|nunca|em vez d[eoa]|no lugar d[eoa]|menos|exceto|not|without|instead of|except)\b[^,.;:!]*", " ");
-            t = Regex.Replace(t, @"\b(?:ta|esta|estao|tava|estava|era|is|was) (?:(?:em|no|na|com|in|on|at) )?[\p{L}\d]+", " "); t = Regex.Replace(t, @"\b(?:de|do|da|from) [\p{L}\d]+ (?=(?:pra|para|pro|to)\b)", " "); return Regex.Replace(t, @"\b(troc\w*|troqu\w*|substitu\w*|replace) (?:(?:o|a|os|as|the) )?[\p{L}\d]+ (?=(?:por|pelo|pela|with|by)\b)", "$1 ");
+            t = Regex.Replace(t, @"\b(?:ta|esta|estao|tava|estava|era|is|was) (?:(?:em|no|na|com|in|on|at) )?[\p{L}\d]+", " "); t = Regex.Replace(t, @"\b(?:de|do|da|from) [\p{L}\d]+ (?=(?:pra|para|pro|to)\b(?! (?:mim|eu|elas?|eles?|a gente|nos|me|us|him|her)\b))", " "); /* "de terça pra quinta", and not "um de meia pra mim" */ return Regex.Replace(t, @"\b(troc\w*|troqu\w*|substitu\w*|replace) (?:(?:o|a|os|as|the) )?[\p{L}\d]+ (?=(?:por|pelo|pela|with|by)\b)", "$1 ");
         }
         /// "Bota em centímetro": "Régua em polegadas" became "Régua em centímetros". The new line, or null. Every word that changed has to be of the request, and every number of the request has to be there.
         internal static string Turned(string request, ICollection<string> was, string screen)
@@ -48,6 +48,12 @@ namespace BoxBox
         internal static string Again(string request, string screen)
         {
             Match m = Regex.Match(Talk.Plain(request ?? ""), @"\bja (?:foi |foram )?([a-z]{3,}?)(?:ou|eu|iu|aram|eram|iram|ei|ad[oa]s?|id[oa]s?)\b"); if (!m.Success || m.Groups[1].Value.Length < 3) return null; Match on = Regex.Match(Talk.Plain(screen ?? ""), @"(?m)^(?:janela: |\s*(?:\d+ )?texto )[^\r\n]*?\b(" + Regex.Escape(m.Groups[1].Value) + @"(?:ando|endo|indo))\b"); return on.Success ? "a tela diz “" + on.Groups[1].Value + "”, e isso a pessoa disse que já foi feito: pare e faça o que falta" : null;
+        }
+        /// "Vai ter intérprete na palestra de abertura?", and the list has "Palestra de abertura, 09:00": the answer is inside. The only one that says two words of the question, and that was not opened yet.
+        internal static Spot Inside(string request, Sight seen, Predicate<string> past)
+        {
+            if (seen == null || seen.Shut != null || !Runner.Asks(request)) return null; List<string> ask = Talk.Words(request ?? "").FindAll(delegate(string w) { return w.Length > 3; }); Spot best = null; int most = 1; bool tie = false;
+            foreach (Spot x in seen.Spots) { if (x.Off || string.IsNullOrEmpty(x.Name) || x.Kind != "item" && x.Kind != "link" && x.Kind != "aba" || past(x.Name)) continue; HashSet<string> same = new HashSet<string>(); foreach (string w in Talk.Words(x.Name)) if (w.Length > 3 && ask.Exists(delegate(string a) { return Wits.Twin_(a, w); })) same.Add(w); if (same.Count < 2 || same.Count < most) continue; tie = same.Count == most && best != null; most = same.Count; best = x; } return tie ? null : best;
         }
         static readonly Regex Day = new Regex(@"(?<![\d/])(\d{1,2})/(\d{1,2})(?:/(\d{4}))?(?![\d/])");
         /// "Qual nasceu por último", "quem ganhou a votação": the row, by its dates or its numbers. Every row has to have one, and only one.
