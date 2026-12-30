@@ -2,7 +2,7 @@
 //! may be wrong, so it is measured here: what covers them goes to the nearest free place, and when there is none it gets smaller. What is
 //! worn on a head goes up on it, hair is cut above the eyes. src/Veil.cs, with its numbers.
 use crate::rx::{rx, Rx};
-use crate::shapes::{kin, Frame, Shape};
+use crate::shapes::{kin, off, Frame, Shape};
 use boxbox_guarda::text::plain;
 
 fn eye() -> &'static Rx {
@@ -59,7 +59,7 @@ impl Net {
     /// The dots a shape covers: its inside, and its line.
     fn put(&self, s: &Shape, m: &mut [bool]) {
         let b = s.frame();
-        if s.fill.is_some_and(|f| f[3] > 140) {
+        if s.fill.is_some() {
             for y in ((b.y / self.k) as usize..self.h).take_while(|y| *y as f32 * self.k <= b.bottom()) {
                 for x in ((b.x / self.k) as usize..self.w).take_while(|x| *x as f32 * self.k <= b.right()) {
                     let i = y * self.w + x;
@@ -145,7 +145,7 @@ impl Sheet<'_> {
         let n = &self.net;
         let one = |&what: &usize| {
             let s = &self.l[what];
-            let (word, lips) = (s.text, is(mouth(), s));
+            let (word, lips) = (s.text.is_some(), is(mouth(), s));
             if s.of.is_some() || s.lines.is_empty() || !word && !lips && !is(eye(), s) {
                 return None;
             }
@@ -168,7 +168,7 @@ impl Sheet<'_> {
     fn covers(&self, all: &[Seen], done: &[usize], only: Option<&[usize]>) -> Option<(usize, Vec<usize>)> {
         for (j, &s) in self.order.iter().enumerate().skip(1) {
             let shape = &self.l[s];
-            if shape.of.is_some() || shape.tone || shape.text || shape.fill.is_none() && shape.width < self.net.k || self.scene(s) {
+            if shape.of.is_some() || shape.tone.is_some() || shape.text.is_some() || shape.fill.is_none() && shape.width < self.net.k || self.scene(s) {
                 continue;
             }
             let (mut m, mut root, mut hit) = (None, None, Vec::new());
@@ -196,9 +196,7 @@ impl Sheet<'_> {
                 }
                 // An eyelid, a cheek: part of the same face.
                 let part = |on: usize| {
-                    let rgb = |s: usize| self.l[s].fill.unwrap_or_default();
-                    let off: i32 = (0..3).map(|c| (i32::from(rgb(r)[c]) - i32::from(rgb(on)[c])).abs()).sum();
-                    face.contains(&on) && (self.l[r].id.is_none() && self.l[r].area() < 3.0 * self.l[e.what].area() || off < 60)
+                    face.contains(&on) && (self.l[r].id.is_none() && self.l[r].area() < 3.0 * self.l[e.what].area() || off(self.l[r].fill, self.l[on].fill) < 60)
                 };
                 if !e.word && r == s && self.up(r).is_some_and(part) {
                     continue;
@@ -257,7 +255,7 @@ impl Sheet<'_> {
                 let mut least = f64::MAX;
                 for &s in self.order.iter().take_while(|s| **s != root) {
                     let x = &self.l[s];
-                    if kin.contains(&s) || x.fill.is_none() || x.text || self.scene(s) {
+                    if kin.contains(&s) || x.fill.is_none() || x.text.is_some() || self.scene(s) {
                         continue;
                     }
                     let big = x.area();
@@ -274,7 +272,7 @@ impl Sheet<'_> {
             let under = frame.map_or(Vec::new(), |b| self.line(b));
             for &s in &self.order {
                 let x = &self.l[s];
-                if x.of.is_none() && !x.text && !kin.contains(&s) && !under.contains(&s) && !self.scene(s) && frame.is_none_or(|b| !x.frame().holds(&self.l[b].frame())) {
+                if x.of.is_none() && x.text.is_none() && !kin.contains(&s) && !under.contains(&s) && !self.scene(s) && frame.is_none_or(|b| !x.frame().holds(&self.l[b].frame())) {
                     n.put(x, &mut busy);
                 }
             }

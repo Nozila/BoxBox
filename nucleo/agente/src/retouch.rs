@@ -2,6 +2,7 @@
 //! painted again. The first half of src/Retouch.cs, with its expressions; what changes the pieces of a drawing comes with them.
 use crate::easel::{apart, off, Dots};
 use crate::rx::{group, rx, Captures, Rx};
+use crate::shapes::mix;
 use boxbox_guarda::text::plain;
 use std::sync::LazyLock;
 
@@ -95,13 +96,6 @@ fn span(m: &Captures) -> std::ops::Range<usize> {
 }
 
 // ---- colors
-
-fn mix(a: u32, b: u32, k: f32) -> u32 {
-    [16, 8, 0].iter().fold(0, |c, s| {
-        let (x, y) = ((a >> s & 255) as f32, (b >> s & 255) as f32);
-        c << 8 | f64::from(x + (y - x) * k).round_ties_even().clamp(0.0, 255.0) as u32
-    })
-}
 
 fn hues() -> impl Iterator<Item = (&'static str, u32)> {
     HUES.split('|').filter_map(|h| h.split_once(' ')).filter_map(|(n, c)| Some((n, u32::from_str_radix(c, 16).ok()?)))

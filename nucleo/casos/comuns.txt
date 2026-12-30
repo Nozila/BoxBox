@@ -205,3 +205,63 @@ sim	está no ar	Nuvem dois
 não	está no ar	estampa de estrela
 não	está no ar	casa
 sim	está no ar	Avião
+# o desenho por dentro: o que a IA escreve, medido e pintado
+?	desenho lido	<svg viewBox="0 0 1000 800"><path d="M100 100 l50 0 h30 v40 H100 z m10 10 q20 -20 40 0 t40 0" fill="none" stroke="#123" stroke-width="6"/><path d="M200 200 c10 -40 60 -40 80 0 s60 40 80 0 A40 30 20 0 1 440 260 a50 50 0 1 0 60 40 Z" fill="tomato"/></svg>
+?	desenho lido	ESTUDO: nada\n<svg viewBox='-100 50 500 400'><rect x="0" y="100" width="200" height="90" rx="20" fill="rgb(300, 12,7)"/><circle cx="50" cy="120" r="30"/><ellipse cx="80" cy="200" rx="0" ry="10" fill="red"/><polyline points="0,60 10,80 40 90" stroke="navy"/><line x1="1" y1="60" x2="90" y2="99" stroke="#ABCDEF" stroke-width="900"/><polygon points="1 60 50 90 20 110 7" fill="transparent"/>
+?	desenho lido	<svg viewBox="0 0 1000 800" fuga="500 330" luz="direita"><caixa id="Prédio" x="100" y="300" width="200" height="300" fundura="40" fill="#C08040" textura="brick"/><caixa x="700.5" y="100" width="100" height="100" fill="#808080" textura="tábuas"/><caixa x="450" y="200" width="100" height="100" fundura="99" fill="#102030"/></svg>
+?	desenho lido	<svg viewBox="0 0 1000 800"><circle id=" #Olho " em="Cabeça" par="cabeça" atras="x" cx="5" cy="5" r="4" fill="#ff0" stroke="none" degrade="#00F" textura="areia"/><rect x="1" y="1" width="9" height="9" fill="none"/><circle cx="1e2" cy=".5e2" r="+7." fill="bogus"/></svg>
+?	desenho medido	<svg viewBox="0 0 1000 800"><circle id="cabeca" cx="500" cy="400" r="250" fill="#F0C090" volume="redondo"/><circle id="olho" em="cabeca" par="cabeca" cx="400" cy="350" r="40" fill="white"/><circle id="pupila" em="olho" cx="405" cy="355" r="16" fill="#111"/><circle id="brilho do olho" em="pupila" tom="brilho" cx="399" cy="349" r="5" fill="#FEFEFE"/><path id="boca" em="cabeca" d="M420 520 Q500 580 580 520" fill="none" stroke="#A03030" stroke-width="10"/></svg>	uma cara
+?	desenho medido	<svg viewBox="0 0 1000 800"><rect id="corpo" x="300" y="300" width="400" height="300" fill="#4080C0"/><circle cx="395" cy="402" r="30" fill="#FFFFFF"/><circle cx="612" cy="410" r="34" fill="#FFFFFF"/></svg>	um robo
+?	desenho medido	<svg viewBox="0 0 1000 800"><rect id="corpo" x="300" y="300" width="400" height="300" fill="#4080C0"/><circle cx="395" cy="402" r="30" fill="#FFFFFF"/><circle cx="612" cy="410" r="34" fill="#FFFFFF"/></svg>	um robo com um olho maior que o outro
+?	desenho medido	<svg viewBox="0 0 1000 800"><rect id="corpo" x="300" y="300" width="400" height="300" fill="#4080C0"/><circle cx="395" cy="380" r="30" fill="#FFFFFF"/><circle cx="612" cy="450" r="34" fill="#FFFFFF"/></svg>	um robo
+?	desenho medido	<svg viewBox="0 0 1000 800"><ellipse id="corpo" cx="450" cy="450" rx="200" ry="120" fill="#C08030"/><path id="rabo" d="M660 440 L760 340 L780 360 L690 470 Z" fill="#905010"/><circle cx="120" cy="120" r="50" fill="#905090"/></svg>	um gato
+?	desenho medido	<svg viewBox="0 0 1000 800"><rect id="ceu" x="0" y="0" width="1000" height="500" fill="#87CEEB" degrade="#FFE0B0"/><rect id="chao" x="0" y="500" width="1000" height="300" fill="#60A040" textura="grama"/><circle id="sol" cx="820" cy="120" r="60" fill="#FFD040"/><g/><rect id="tronco" x="180" y="420" width="40" height="160" fill="#805030" chao="sim" repete="3 200 10 0.8"/><circle id="copa" em="tronco" cx="200" cy="390" r="80" fill="#308030"/><path id="serra" plano="longe" d="M0 500 L300 330 L600 500 Z" fill="#506070"/></svg>	uma paisagem
+?	desenho medido	<svg viewBox="0 0 1000 800" fuga="500 200"><rect id="chao" x="0" y="560" width="1000" height="240" fill="#C0A080" textura="tabuas"/><caixa id="sofa" x="250" y="380" width="460" height="220" fundura="35" fill="#B04040"/><circle id="gato" em="sofa" cx="420" cy="520" r="40" fill="#303030"/></svg>	um gato no sofa
+?	desenho medido	<svg viewBox="0 0 1000 800" fuga="560 200"><caixa id="cama" x="200" y="400" width="300" height="200" fundura="50" fill="#4060B0"/><caixa id="armario" x="650" y="250" width="250" height="400" fundura="20" fill="#A07040"/></svg>	um quarto
+?	desenho medido	<svg viewBox="0 0 1000 800" fuga="500 300"><caixa id="comoda" x="100" y="400" width="260" height="200" fundura="30" fill="#A07040"/><caixa id="estante" x="600" y="200" width="300" height="420" fundura="20" fill="#805030"/></svg>	uma sala
+?	desenho medido	<svg viewBox="0 0 1000 800" fuga="800 300"><caixa id="casa" x="200" y="350" width="300" height="250" fundura="40" fill="#E0C0A0"/><polygon id="telhado" em="casa" points="180,350 350,200 520,350" fill="#B04030"/><rect id="porta" em="casa" x="320" y="480" width="70" height="120" fill="#704020"/></svg>	uma casa
+?	desenho medido	<svg viewBox="0 0 1000 800"><circle id="detalhe" cx="500" cy="400" r="20" fill="#FF0000"/><rect id="bloco" x="300" y="250" width="400" height="300" fill="#00A0A0"/></svg>	um bloco
+?	desenho medido	<svg viewBox="0 0 1000 800"><rect id="longe" x="300" y="500" width="400" height="500" fill="#00A0A0"/><circle cx="1100" cy="300" r="100" fill="#B0A000"/></svg>	uma coisa
+?	desenho medido	<svg viewBox="0 0 1000 800"><circle id="bola" chao="sim" volume="brilhante" cx="500" cy="500" r="100" fill="#D02020"/></svg>	uma bola
+?	desenho medido	<svg viewBox="0 0 1000 800"><ellipse id="cabeca" cx="500" cy="400" rx="180" ry="240" fill="#F0C090"/><ellipse id="olho" em="cabeca" par="cabeca" cx="430" cy="260" rx="30" ry="18" fill="#FFFFFF"/><ellipse id="nariz" em="cabeca" cx="500" cy="600" rx="20" ry="30" fill="#E0A070"/><ellipse id="boca" em="cabeca" cx="505" cy="460" rx="50" ry="14" fill="#B03040"/></svg>	o rosto da Ana
+?	desenho medido	<svg viewBox="0 0 1000 800" luz="esquerda cima"><circle id="bola" cx="500" cy="400" r="150" fill="#D02020" volume="redondo"/><ellipse id="risco" tom="sombra" em="bola" cx="440" cy="330" rx="60" ry="30" fill="#902020"/></svg>	uma bola
+?	desenho medido	<svg viewBox="0 0 1000 800" estilo="colorir"><circle id="bola" cx="500" cy="400" r="150" fill="#D02020" textura="listras"/><rect x="100" y="700" width="60" height="60" fill="#FFFFFF" stroke="#101010" stroke-width="4"/></svg>	uma bola para colorir
+?	desenho medido	<svg viewBox="0 0 1000 800" estilo="lapis"><circle id="bola" cx="500" cy="400" r="150" fill="#D02020"/></svg>	uma bola a lapis
+?	desenho medido	desculpe, não sei	nada
+?	cores do desenho	<svg viewBox="0 0 1000 800"><rect x="0" y="0" width="1000" height="800" fill="#204060" degrade="#E0C080"/></svg>	500 20;500 400;500 780
+?	cores do desenho	<svg viewBox="0 0 1000 800"><rect x="0" y="0" width="1000" height="800" fill="#FFFFFF"/><circle cx="500" cy="400" r="300" fill="#C04020" volume="redondo"/></svg>	350 250;500 400;420 330;680 580;500 680;500 40
+?	cores do desenho	<svg viewBox="0 0 1000 800"><rect x="0" y="0" width="1000" height="800" fill="#FFFFFF"/><circle cx="500" cy="400" r="300" fill="#3060A0" volume="brilhante"/></svg>	340 220;380 260;500 400;700 600;60 60
+?	cores do desenho	<svg viewBox="0 0 1000 800"><rect x="0" y="0" width="1000" height="800" fill="#FFFFFF"/><rect x="200" y="200" width="600" height="400" fill="#A05030" textura="tijolo"/></svg>	250 215;320 215;400 300;555 420;700 500;100 100
+?	cores do desenho	<svg viewBox="0 0 1000 800"><rect x="0" y="0" width="1000" height="800" fill="#A0A0F0" textura="xadrez"/></svg>	20 20;75 20;130 20;190 20;20 75;75 75
+?	cores do desenho	<svg viewBox="0 0 1000 800"><rect x="0" y="0" width="1000" height="800" fill="#40A040" textura="listras"/></svg>	500 20;500 66;500 110;500 154
+?	cores do desenho	<svg viewBox="0 0 1000 800"><rect x="0" y="0" width="1000" height="800" fill="#909090" textura="pedra"/></svg>	30 30;130 30;240 30;40 100;160 100;300 170;500 300
+?	cores do desenho	<svg viewBox="0 0 1000 800" estilo="pixel"><circle cx="300" cy="300" r="200" fill="#D02020"/><path d="M200 600 L700 600" stroke="#1030A0" stroke-width="30"/></svg>	300 300;450 600;60 700
+?	cores do desenho	<svg viewBox="0 0 1000 800"><path fill="#20A060" d="M200 200 L800 200 L800 600 L200 600 Z M350 300 L350 500 L650 500 L650 300 Z"/></svg>	250 250;500 400;700 550
+?	desenho corrigido	<svg viewBox="0 0 1000 800"><circle cx="1" cy="1" r="1" fill="red"/>\n <rect x="1"  y="2" width="3" height="4"/><line x1="0" y1="0" x2="5" y2="5" stroke="#000"/></svg>	CRÍTICA: torto\n2 <rect x="9" y="9" width="3" height="4"/>\n3 fora\n1+ <circle cx="7" cy="7" r="7"/>\n0+ <rect x="0" y="0" width="1000" height="800"/>\n9 fora\n - `2+`: <text x="4" y="5">Lua</text>
+?	desenho corrigido	<svg viewBox="0 0 1000 800"><circle cx="1" cy="1" r="1" fill="red"/>\n <rect x="1"  y="2" width="3" height="4"/><line x1="0" y1="0" x2="5" y2="5" stroke="#000"/></svg>	está bom assim
+?	desenho corrigido	<svg viewBox="0 0 1000 800"><circle cx="1" cy="1" r="1" fill="red"/>\n <rect x="1"  y="2" width="3" height="4"/><line x1="0" y1="0" x2="5" y2="5" stroke="#000"/></svg>	refiz: <svg viewBox="0 0 10 10"><circle cx="1" cy="1" r="1"/><rect x="1" y
+?	letras exatas	<svg viewBox="0 0 1000 800"><rect id="placa" x="1" y="1" width="9" height="9"/><texto id="t" diz="LUA TORA" em="placa" x="5" y="5"/></svg>	uma placa escrito "Lua Torta"
+?	letras exatas	<svg viewBox="0 0 1000 800"><rect id="placa da rua" x="1" y="1" width="9" height="9"/></svg>	uma placa dizendo Lua & Sol
+?	letras exatas	<svg viewBox="0 0 1000 800"><circle cx="1" cy="1" r="1"/></svg>	uma bola
+?	palavras pedidas	um bolo com “Parabéns, Ana” em cima
+?	palavras pedidas	uma placa escrito Lua Torta no poste
+?	palavras pedidas	a sign that says OPEN on the door
+?	palavras pedidas	um gato
+?	palavras pedidas	camisa com a palavra Leo, azul
+?	palavras pedidas	um cartaz 'Feira' na rua
+?	material	Tijolos à vista
+?	material	brick
+?	material	relva
+?	material	telhas
+?	material	mármore
+?	material	Areia fina
+?	material	sea
+?	material	terra
+?	jeito do desenho	um gato a lápis
+?	jeito do desenho	retrato da Ana
+?	jeito do desenho	praia ao pôr do sol
+?	jeito do desenho	um dragão em pixel art
+?	jeito do desenho	desenho para colorir de um carro
+?	jeito do desenho	uma maçã
+?	jeito do desenho	quadrinho do Leo correndo
+?	jeito do desenho	logotipo da Lua Torta

@@ -95,7 +95,9 @@ mod tests {
     fn every_expression_is_built() {
         let all = [
             include_str!("agent.rs"),
+            include_str!("anatomy.rs"),
             include_str!("apps.rs"),
+            include_str!("grain.rs"),
             include_str!("hands.rs"),
             include_str!("checks.rs"),
             include_str!("clock.rs"),
@@ -103,6 +105,7 @@ mod tests {
             include_str!("detour.rs"),
             include_str!("direct.rs"),
             include_str!("done.rs"),
+            include_str!("flair.rs"),
             include_str!("focus.rs"),
             include_str!("form.rs"),
             include_str!("hope.rs"),
@@ -135,8 +138,10 @@ mod tests {
             include_str!("steps.rs"),
             include_str!("strokes.rs"),
             include_str!("sums.rs"),
+            include_str!("svg.rs"),
             include_str!("talk.rs"),
             include_str!("veil.rs"),
+            include_str!("vista.rs"),
             include_str!("voice.rs"),
         ];
         let (mut built, mut wrong) = (0, Vec::new());

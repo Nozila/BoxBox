@@ -81,6 +81,21 @@ namespace BoxBox
             return w.Kind + " [" + w.What + "] [" + w.Named + "] " + (w.Place ?? "-") + " [" + (w.On ?? "-") + "] " + color(w.Ink) + " " + color(w.From) + " " + w.Much.ToString("0.###", CultureInfo.InvariantCulture) + " " + w.Many + (w.All ? " todos" : "") + (w.New ? " novo" : "");
         }
 
+        static string Listed_(List<Artist.Shape> l, List<string> notes)
+        {
+            Func<float, string> tenth = delegate(float v) { return Math.Floor((double)v * 10).ToString(CultureInfo.InvariantCulture); }; Func<Color, string> hex = delegate(Color c) { return c.IsEmpty ? "-" : (c.ToArgb() & 0xFFFFFF).ToString("X6"); }; List<string> o = new List<string>();
+            foreach (Artist.Shape s in l) { RectangleF b = Anatomy.Box(s); int n = 0; foreach (PointF[] w in s.Lines) n += w.Length; o.Add((s.Id ?? "-") + " " + hex(s.Fill) + " " + hex(s.Ink) + (s.Ink.IsEmpty ? "" : " " + tenth(s.Width)) + (s.On == null ? "" : " em " + s.On) + (s.Back == null ? "" : " atrás " + s.Back) + (s.Of == null ? "" : " de " + s.Of) + (s.Grain == null ? "" : " " + s.Grain) + (s.Blend.IsEmpty ? "" : " até " + hex(s.Blend)) + " [" + tenth(b.X) + " " + tenth(b.Y) + " " + tenth(b.Width) + " " + tenth(b.Height) + "] " + n); }
+            o.AddRange(notes); return string.Join("; ", o.ToArray());
+        }
+        static List<Artist.Shape> Measured_(string svg, string asked, List<string> notes, out SizeF sheet) { Veil.Asked = asked; return Artist.Drawn(svg, out sheet, notes, Anatomy.Uneven(asked)); }
+        static string Colors_(string svg, string places)
+        {
+            SizeF sheet; RectangleF at; List<Artist.Shape> l = Measured_(svg, "", new List<string>(), out sheet); using (Bitmap b = Artist.Clean(l, sheet, Color.White, Easel.Side, out at))
+            {
+                float k = b.Width / at.Width; string o = b.Width + "x" + b.Height; foreach (string p in places.Split(';')) { string[] n = p.Split(' '); int x = Math.Max(0, (int)((float.Parse(n[0], CultureInfo.InvariantCulture) - at.X) * k)), y = Math.Max(0, (int)((float.Parse(n[1], CultureInfo.InvariantCulture) - at.Y) * k)); o += " " + (b.GetPixel(Math.Min(b.Width - 1, x), Math.Min(b.Height - 1, y)).ToArgb() & 0xFFFFFF).ToString("X6"); } return o;
+            }
+        }
+
         static string Same_(string what, Func<int, string> a)
         {
             switch (what)
@@ -92,6 +107,14 @@ namespace BoxBox
                         return Guard.Judge(s, Direct.Aimed(s, null, w, done), w, "faz isso", "", new List<string> { "lojalua" }, out why).ToString();
                     }
                 case "riscos": return Coats_(Planned_(a(0), a(1), a(2)));
+                case "desenho lido": { SizeF z; return Listed_(Artist.Read(a(0), out z), new List<string>()); }
+                case "desenho medido": { SizeF z; List<string> notes = new List<string>(); List<Artist.Shape> l = Measured_(a(0), a(1), notes, out z); return Listed_(l, notes); }
+                case "desenho corrigido": return Artist.Patch(a(0), a(1));
+                case "cores do desenho": return Colors_(a(0), a(1));
+                case "letras exatas": return Grain.Exact(a(0), a(1));
+                case "palavras pedidas": { List<string> l = Grain.Wanted(a(0)); return l.Count == 0 ? null : string.Join("|", l.ToArray()); }
+                case "material": return Grain.Kind(a(0));
+                case "jeito do desenho": return Flair.Of(a(0));
                 case "não tapa": return Lifted_(a(0), a(1), a(2));
                 case "está no ar": return Vista.Floats(a(0)) ? "sim" : "não";
                 case "mudar no desenho": { List<Retouch.Want> l = Retouch.Read(a(0)); return l == null ? null : string.Join(" + ", l.ConvertAll<string>(Wanted_).ToArray()); }

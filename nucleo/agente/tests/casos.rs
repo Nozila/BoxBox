@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, detour, direct, easel, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, retouch, runner, shapes, sight, steps, strokes, sums, talk, veil, voice};
+use boxbox_agente::{agent, apps, canvas, checks, course, detour, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, retouch, runner, shapes, sight, steps, strokes, sums, svg, talk, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -308,14 +308,14 @@ fn pours(mut e: easel::Easel, patch: &str) -> String {
 fn piece(s: &str) -> shapes::Shape {
     let p: Vec<&str> = s.split('|').collect();
     let text = |i: usize| Some(p[i].to_owned()).filter(|t| !t.is_empty());
-    let ink = |i: usize| u32::from_str_radix(p[i], 16).ok().map(|c| [(c >> 16) as u8, (c >> 8) as u8, c as u8, 255]);
+    let ink = |i: usize| u32::from_str_radix(p[i], 16).ok();
     let n: Vec<f32> = p[6].split(' ').map(|n| n.parse().expect("a number")).collect();
     let says = |what: &str| p[5].split(',').any(|m| m == what);
     let tag = p[5].split(',').find_map(|m| m.parse().ok()).unwrap_or(0);
     let (fill, line) = (ink(2), ink(3));
     let points = n.chunks(2).map(|p| (p[0], p[1])).collect();
     let (width, free, casts) = (p[4].parse().unwrap_or(0.0), says("solta"), says("pisa"));
-    shapes::Shape { lines: vec![points], closed: vec![fill.is_some()], id: text(0), on: text(1), fill, ink: line, width, text: says("texto"), free, casts, tag, ..shapes::Shape::default() }
+    shapes::Shape { lines: vec![points], closed: vec![fill.is_some()], id: text(0), on: text(1), fill, ink: line, width, text: says("texto").then(|| "x".to_owned()), free, casts, tag, ..shapes::Shape::default() }
 }
 
 fn lifted(drawing: &str, asked: &str, only: &str) -> String {
@@ -339,6 +339,39 @@ fn wanted(w: &retouch::Want) -> String {
 }
 
 /// None is "nada" in the files.
+/// Each piece with its colors, its relations and where it is, in tenths; then what was said about them.
+fn listed(l: &[shapes::Shape], notes: Vec<String>) -> String {
+    let tenth = |v: f32| (f64::from(v) * 10.0).floor();
+    let hex = |c: Option<u32>| c.map_or("-".to_owned(), |c| format!("{c:06X}"));
+    let one = |s: &shapes::Shape| {
+        let b = s.frame();
+        let mut o = format!("{} {} {}", s.id.as_deref().unwrap_or("-"), hex(s.fill), hex(s.ink));
+        if s.ink.is_some() {
+            o += &format!(" {}", tenth(s.width));
+        }
+        for (k, v) in [("em", &s.on), ("atrás", &s.back), ("de", &s.of)] {
+            o += &v.as_ref().map_or(String::new(), |v| format!(" {k} {v}"));
+        }
+        o += &s.grain.map_or(String::new(), |g| format!(" {g}"));
+        o += &s.blend.map_or(String::new(), |c| format!(" até {}", hex(Some(c))));
+        format!("{o} [{} {} {} {}] {}", tenth(b.x), tenth(b.y), tenth(b.w), tenth(b.h), s.lines.iter().map(Vec::len).sum::<usize>())
+    };
+    l.iter().map(one).chain(notes).collect::<Vec<_>>().join("; ")
+}
+
+/// The colors of these places of the sheet, when the drawing is ready to become strokes.
+fn colors(svg: &str, places: &str) -> String {
+    let (l, sheet) = svg::drawn(svg, "", &mut Vec::new(), &letters::no_faces);
+    let (d, at) = canvas::clean(&l, sheet, shapes::WHITE, easel::SIDE as f32);
+    let k = d.wide as f32 / at.w;
+    let color = |p: &str| {
+        let n: Vec<f32> = p.split(' ').map(|n| n.parse().expect("a number")).collect();
+        let (x, y) = (((n[0] - at.x) * k) as usize, ((n[1] - at.y) * k) as usize);
+        format!("{:06X}", d.rgb[y.min(d.high - 1) * d.wide + x.min(d.wide - 1)])
+    };
+    format!("{}x{} {}", d.wide, d.high, places.split(';').map(color).collect::<Vec<_>>().join(" "))
+}
+
 fn answer(what: &str, a: &[String]) -> Option<String> {
     let s = |i: usize| a.get(i).map_or("", String::as_str);
     let past = |list: &str| {
@@ -354,6 +387,18 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     let day = moment("2026-12-29 12:00");
     match what {
         "riscos" => Some(coats(&planned(s(0), s(1), s(2)))),
+        "desenho lido" => Some(listed(&svg::read(s(0), svg::MOST, &letters::no_faces).0, Vec::new())),
+        "desenho medido" => {
+            let mut notes = Vec::new();
+            let (l, _) = svg::drawn(s(0), s(1), &mut notes, &letters::no_faces);
+            Some(listed(&l, notes))
+        }
+        "desenho corrigido" => svg::patch(s(0), s(1)),
+        "cores do desenho" => Some(colors(s(0), s(1))),
+        "letras exatas" => Some(grain::exact(s(0), s(1))),
+        "palavras pedidas" => Some(grain::wanted(s(0)).join("|")).filter(|w| !w.is_empty()),
+        "material" => grain::kind(s(0)).map(str::to_owned),
+        "jeito do desenho" => Some(flair::of(s(0)).to_owned()),
         "não tapa" => Some(lifted(s(0), s(1), s(2))),
         "está no ar" => yes(shapes::floats(s(0))),
         "mudar no desenho" => retouch::read(s(0)).map(|l| l.iter().map(wanted).collect::<Vec<_>>().join(" + ")),
