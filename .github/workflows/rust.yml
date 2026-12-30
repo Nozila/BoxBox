@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-rust-10, frente-rust-11, frente-rust-12, frente-rust-13, frente-rust-14, frente-rust-15, frente-rust-16, frente-rust-17, frente-rust-18, frente-rust-19, frente-wayland, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-rust-10, frente-rust-11, frente-rust-12, frente-rust-13, frente-rust-14, frente-rust-15, frente-rust-16, frente-rust-17, frente-rust-18, frente-rust-19, frente-rust-19-regras, frente-wayland, idiomas, main]
     paths: ['nucleo/**', 'src/idiomas/en.txt', 'src/painel/**', 'carteiro/pagina/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read
