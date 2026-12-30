@@ -4,7 +4,8 @@ hud
 hud:o1 pt
 hud:o2 pt
 hud:o3 pt
-hud:o4 pt
+hud:o4
+hud:o3:light pt
 hud:light pt
 hud:x2 pt
 hud:o3:x2 pt
