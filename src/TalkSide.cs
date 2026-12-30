@@ -65,7 +65,7 @@ namespace BoxBox
         static string Age(DateTime at, DateTime now) { double d = (now.Date - at.Date).TotalDays; return d < 1 ? Lang.T("Hoje") : d < 2 ? Lang.T("Ontem") : d < 7 ? Lang.T("Últimos 7 dias") : d < 30 ? Lang.T("Últimos 30 dias") : Lang.T("Mais antigas"); }
         void PastList()
         {
-            StackPanel to = Get<StackPanel>("PastList"); Glide.Clear(to);
+            StackPanel to = Get<StackPanel>("PastList"); Glide.Clear(to); if (Blind_) { FrameworkElement f = Failed_(Lang.T("As conversas não abriram"), Lang.T("Nada foi apagado. Eu tento de novo sozinho.")); f.Margin = new Thickness(10, 10, 10, 0); to.Children.Add(f); return; } if (Waits_) { TextBlock t = Small(Lang.T("Lendo as conversas…")); t.Margin = new Thickness(10, 10, 10, 0); to.Children.Add(t); return; }
             string here = Here, group = null; int n = 0; Action<string> head = delegate(string s) { if (s != group) to.Children.Add(Group_(s, group == null)); group = s; }; if (seek != "") { Found_(to, here, head); return; }
             List<Topic> half = Digs.Halves(diary, Moment_); foreach (Topic x in half) { if (n == 4) break; string id = x.Id; head(Lang.T("Ficou pela metade")); to.Children.Add(TopicRow(x, Glimpse(id), id == here, delegate { GoTalk(id); })); n++; } if (half.Count > n) half.RemoveRange(n, half.Count - n);
             foreach (Topic x in Recent(500)) { if (half.Contains(x)) continue; string id = x.Id; head(Age(Store.Time(x.Time), Moment_)); to.Children.Add(TopicRow(x, Glimpse(id), id == here, delegate { GoTalk(id); })); n++; }
