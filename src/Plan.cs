@@ -83,6 +83,7 @@ namespace BoxBox
         {
             if (example || Window.WindowState == WindowState.Minimized) return; DateTime n = DateTime.Now; if ((page == "memory" || page == "alerts" || page == "advice") && checks != null && Stale_(checksAt, n, 60, link.Stats.Game != null)) LookAround(); if (page == "memory" && eaters != null && closing == null && Stale_(eatersAt, n, 30, false)) Weigh();
             if (page == "games" && searched && onDisk.Count == 0 && Stale_(searchedAt, n, 20, false)) Search(); if (page == "friends" && palWho != null && palWho.Count == 0) { palWho = null; shownPals = null; Pals_(); }
+            if (page == "settings" && part == "links" && House.On && !houseBusy && Stale_(houseAt, n, 600, false)) HouseLearn_(House.Now.Address, true); if (page == "settings" && part == "assist") ModelsAlone_();
         }
         void LookAround()
         {

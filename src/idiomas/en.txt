@@ -5222,7 +5222,6 @@ A curva está como veio de fábrica	The curve is as it came from the factory
 Esta curva já falhou. Desenhe outra.	This curve has already failed. Draw another one.
 Curva testada, em uso nos jogos	Curve tested, in use in games
 Curva desenhada, ainda sem teste	Curve drawn, not tested yet
-Só leio quando você pede. Ler não muda nada.	I only read it when you ask. Reading changes nothing.
 Enquanto o modo estabilidade estiver ligado, a curva fica parada.	While stability mode is on, the curve is on hold.
 Para testar e usar, atualize a parte com permissão em Ao vivo.	To test and use it, update the part with permission in Live.
 O undervolt está desligado acima, então a curva também não entra.	Undervolt is off above, so the curve is not used either.
@@ -7968,3 +7967,4 @@ O SteamCMD é o programa da própria Valve para baixar jogos sem a loja. Com ele
 Baixando o SteamCMD da Valve, menos de 1 MB, e perguntando a versão de cada jogo. Só a primeira vez demora.	Downloading SteamCMD from Valve, less than 1 MB, and asking the version of each game. Only the first time is slow.
 Procuro no site da NVIDIA uma vez por dia, sem mandar nada seu, e nunca com um jogo aberto.	I check the NVIDIA site once a day, sending nothing of yours, and never with a game open.
 Entre uma vez na Steam neste computador. Quando você voltar para cá, eu olho de novo. Uso só o número da conta.	Sign in to Steam once on this computer. When you come back here, I look again. I only use the number of the account.
+Leio quando você abre esta parte. Ler não muda nada.	I read it when you open this part. Reading changes nothing.
