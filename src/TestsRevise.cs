@@ -25,6 +25,7 @@ namespace BoxBox
         /// The drawings, the pages and what the agent says of the screen.
         static void Revised_()
         {
+            SizeF z; List<string> notes = new List<string>(); List<Artist.Shape> l = Artist.Drawn(Head_ + "<circle cx=\"5000\" cy=\"300\" r=\"20\" fill=\"#111111\"/></svg>", out z, notes); Check("peça perdida longe da folha não encolhe o desenho inteiro", Anatomy.Box(l[0]).Width > 395 && At_(l[0], 500, 300, 1)); l = Artist.Drawn(Head_ + "<circle cx=\"500\" cy=\"-60\" r=\"40\" fill=\"#111111\"/></svg>", out z, notes); Check("a que passou só um pouco ainda é trazida para dentro", l.TrueForAll(delegate(Artist.Shape s) { return Anatomy.Box(s).Top >= 0; }));
         // fim de Revised_
         }
     }
