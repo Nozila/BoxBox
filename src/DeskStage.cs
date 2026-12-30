@@ -47,7 +47,7 @@ namespace BoxBox
         /// The devices stand beside the chosen one; where there is no width for that, in a row over it.
         void Rail_(int many)
         {
-            double wide = Get<ScrollViewer>("DeskPage").ActualWidth; bool slim = wide > 1 && wide < 1150; UniformGrid rail = Get<UniformGrid>("DeskRail"); rail.Visibility = If(many > 1); Get<Border>("DeskSplit").Visibility = If(many > 1 && !slim); Get<ColumnDefinition>("DeskRailRoom").Width = new GridLength(many > 1 && !slim ? 236 : 0); rail.Columns = slim ? 0 : 1; rail.Rows = slim ? 1 : 0; Grid.SetRow(rail, slim ? 0 : 1); Grid.SetColumn(rail, slim ? 0 : 2); Grid.SetColumnSpan(rail, slim ? 3 : 1); rail.Margin = new Thickness(0, 0, 0, slim ? 10 : 0); Grid.SetColumnSpan(Get<Grid>("DeskStage"), slim ? 3 : 1);
+            double wide = Get<ScrollViewer>("DeskPage").ActualWidth; bool slim = wide > 1 && wide < 1150; UniformGrid rail = Get<UniformGrid>("DeskRail"); rail.Visibility = If(many > 1); Get<Border>("DeskSplit").Visibility = If(many > 1 && !slim); Get<ColumnDefinition>("DeskRailRoom").Width = new GridLength(many > 1 && !slim ? 264 : 0); rail.Columns = slim ? 0 : 1; rail.Rows = slim ? 1 : 0; Grid.SetRow(rail, slim ? 0 : 1); Grid.SetColumn(rail, slim ? 0 : 2); Grid.SetColumnSpan(rail, slim ? 3 : 1); rail.Margin = new Thickness(0, 0, 0, slim ? 10 : 0); Grid.SetColumnSpan(Get<Grid>("DeskStage"), slim ? 3 : 1);
         }
         void StageKeys_()
         {

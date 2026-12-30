@@ -34,6 +34,7 @@ games
 games:vazio pt
 games:lendo pt
 games:light pt
+games:lone:all pt
 loads pt
 memory pt
 memory:vazio pt
