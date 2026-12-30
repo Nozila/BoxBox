@@ -147,7 +147,6 @@
  arquivos de 	 files from 
  arquivos do Box Box estavam danificados	 Box Box files were damaged
  atingiu o limite de uso da sua conta. Tente de novo daqui a pouco.	 reached the usage limit of your account. Try again in a little while.
- até agora.	 so far.
  até com o modo estabilidade. Com o clock baixo e sem ajuste, sobra menos culpa para calor e potência. Se já trocou o driver, é hora da assistência.	 even in stability mode. With a low clock and no tuning, heat and power are less to blame. If you already changed the driver, it is time for repair service.
  avisos	 alerts
  caiu para 	 dropped to 
@@ -1081,7 +1080,6 @@ Colocar no campo de texto	Put it in the text field
 Coloque o bot em um servidor seu. Pode ser um vazio, criado só para isso.	Put the bot in a server of yours. It can be an empty one, created just for this.
 Coloquei 	I added 
 Coluna	Column
-Com 1 hora medida eu já sei quem segura os seus jogos, a placa ou o processador, e recomendo a partir disso. Medi 	With 1 measured hour I already know what holds your games back, the card or the processor, and recommend from there. I have measured 
 Com 4 letras ou mais. Nomes diferentes de palavras comuns funcionam melhor.	4 letters or more. Names unlike common words work best.
 Com V-Sync ou tela cheia exclusiva, o FPS para nesse número.	With V-Sync or exclusive full screen, FPS stops at this number.
 Com a placa até 74 °C, a CPU fica em 	With the card up to 74 °C, the CPU stays at 
@@ -1809,7 +1807,6 @@ Lendo o computador	Reading the computer
 Lendo o driver.	Reading the driver.
 Lendo…	Reading…
 Lenovo Vantage ou Legion Toolkit	Lenovo Vantage or Legion Toolkit
-Leva alguns segundos na primeira vez.	Takes a few seconds the first time.
 Leva alguns segundos.	Takes a few seconds.
 Leva uns 6 minutos, na tomada e sem jogo. Confere a placa no original, procura, confirma o valor e mede se valeu.	Takes about 6 minutes, plugged in and with no game open. It checks the card at stock, searches, confirms the value and measures whether it was worth it.
 Leve e entende imagens.	Light and understands images.
@@ -3173,7 +3170,6 @@ Um driver travou ao mudar de estado de energia.	A driver froze while changing po
 Um instante…	One moment…
 Um limite de FPS segurou os jogos em 	An FPS limit held the games back in 
 Um minuto pelo que está instalado, na tela de verdade.	A minute through what is installed, on the real screen.
-Um momento	One moment
 Um nível abaixo	One level lower
 Um núcleo do processador parou de responder.	A processor core stopped responding.
 Um núcleo está lotado	One core is full
@@ -8234,3 +8230,7 @@ consultas hoje	queries today
 Consultas em 30 dias	Queries in 30 days
 Nenhuma consulta ainda	No queries yet
 Depois da primeira, aqui aparece quanto foi por dia e por modelo. O limite abaixo já vale.	After the first one, this shows how many there were per day and per model. The limit below already applies.
+medido de {0} de jogo	measured out of {0} of play
+Jogue com o Box Box aberto. Com esse tempo eu já sei quem segura os seus jogos, a placa ou o processador, e recomendo a partir disso.	Play with Box Box open. With that much time I know what holds your games back, the graphics card or the processor, and recommend from there.
+Ver no Windows	See in Windows
+Não consegui ler o volume, o Wi-Fi nem o Bluetooth. No Windows eles continuam mudando.	I could not read the volume, Wi-Fi or Bluetooth. They can still be changed in Windows.

@@ -113,7 +113,7 @@ namespace BoxBox
         /// For what is written to the disk: false means that it was not kept.
         bool Saved_(bool saved) { if (!saved) Fail_(Lang.T("Não consegui gravar. Veja se o disco está cheio ou se a pasta do Box Box permite gravar.")); return saved; }
         /// Opens a page of Windows, or says that it did not open.
-        void Settings_(string page) { Open(page); }
+        void Settings_(string page) { if (!example) Open(page); }
         /// Opens a page, a folder or a file with what Windows uses for it. When it does not open, that is said by what it was.
         void Open(string where)
         {
