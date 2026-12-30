@@ -22,9 +22,6 @@ Essa meta já não está andando.	This goal is no longer running.
 Essa meta já foi cumprida.	This goal was already completed.
 Continuando de onde parou.	Continuing from where it stopped.
 Apaguei a meta: 	I deleted the goal: 
-quando chega um arquivo	when a file arrives
-quando fecha	when it closes
-quando abre	when it opens
 uma vez, 	once, 
 de hora em hora	every hour
 a cada 	every 
@@ -69,9 +66,16 @@ Pausei a tarefa “	I paused the task “
  tentativas: 	 attempts: 
 dólar	dollar
 libra	pound
+Essa tarefa só fica de olho em algo, e não termina. Escolha outra.	That task only keeps an eye on something and never ends. Choose another.
+Este computador não tem bateria, então isso nunca aconteceria.	This computer has no battery, so that will never happen.
 Você já tem 	You already have 
 Não tenho essa tarefa.	I don't have this task.
 De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade: todo dia às 8h me diz o tempo em Campinas.	For which city? Say “I live in Austin” and ask again, or write the city: every day at 8 am tell me the weather in Austin.
+aviso você	I'll tell you
+lembro você: 	I'll remind you: 
+eu faço: 	I'll do this: 
+Combinado. 	Done. 
+ Uma vez só.	 Just once.
 Fico de olho 	I'll keep an eye on it 
 Combinado, uma vez só: 	Okay, just once: 
 Combinado: §task	All set: 
@@ -323,6 +327,123 @@ Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.	Thi
  por parcela	 per installment
 Isso mesmo: 	That's right: 
 Na verdade, 	Actually, 
+ em 	 in 
+1 partida	1 session
+ partidas	 sessions
+Undervolt e overclock: ainda não	Undervolt and overclock: not yet
+Com quedas sem explicação, mexer em voltagem ou clock confunde a causa. Resolva isso antes, um passo de cada vez.	With unexplained crashes, changing voltage or clock hides the cause. Fix this first, one step at a time.
+ nos últimos 30 dias.	 in the last 30 days.
+, com média de 	, averaging 
+ do tempo	 of the time
+, em 	, in 
+No programa de gráficos da Intel, em Desempenho, suba o limite de potência aos poucos e grave um benchmark a cada passo.	In Intel's graphics program, under Performance, raise the power limit little by little and record a benchmark at each step.
+Limite de potência da placa Intel	Intel card power limit
+Undervolt da placa de vídeo	Graphics card undervolt
+Mais calor.	More heat.
+Se passar do ponto, o jogo fecha ou a tela pisca. Voltagem menor não desgasta a peça.	If it goes too far, the game closes or the screen flickers. Lower voltage doesn't wear the part out.
+Voltar o valor ao original no mesmo lugar.	Set the value back to the original in the same place.
+ do tempo, com média de 	 of the time, averaging 
+ °C, em 	 °C, in 
+Ventoinhas mais fortes durante o jogo	Stronger fans during games
+Só o barulho.	Just the noise.
+Voltar para o automático.	Set back to automatic.
+No ThrottleStop, em FIVR, olhe se aparece Locked. Em muitos notebooks a BIOS bloqueia, e aí não há caminho por programa. Se estiver livre, comece em −30 mV e desça de 10 em 10.	In ThrottleStop, under FIVR, check whether it says Locked. On many laptops the BIOS blocks it, and then no program can do it. If it's unlocked, start at −30 mV and go down 10 at a time.
+Ver se dá para baixar a voltagem do processador	See whether the processor voltage can be lowered
+Passando do ponto vem tela azul ou travamento. Salve tudo antes e teste por algumas horas.	Going too far causes blue screens or freezes. Save everything first and test for a few hours.
+Tirar o valor e reiniciar.	Remove the value and restart.
+Mais memória RAM, ou menos programas abertos	More RAM, or fewer open programs
+Feche navegador e lançadores antes de jogar. Se continuar curto, mais memória resolve.	Close the browser and launchers before playing. If that's still not enough, more memory solves it.
+Sobrou menos de 1,5 GB em 	Less than 1.5 GB was left in 
+ do tempo, em 	 of the time, in 
+Menos engasgos nos trechos em que ela acaba. A média de FPS quase não muda.	Fewer stutters where memory runs out. Average FPS barely changes.
+Só o custo da peça.	Just the cost of the part.
+. Placa: 	. Card: 
+Com base em 	Based on 
+esperar	wait
+vale testar	worth testing
+\nNada para mudar agora: nenhuma medida pede ajuste.	\nNothing to change now: no measurement calls for tuning.
+\n\nO que dá para mudar neste computador:	\n\nWhat can be changed on this computer:
+”, de 	”, by 
+O Windows não deixou mudar isso.	Windows didn't let me change that.
+O Windows não deixou mudar o 	Windows didn't let me change 
+Não encontrei 	I couldn't find 
+ neste computador.	 on this computer.
+ já está ligado.	 is already on.
+ já está desligado.	 is already off.
+ ligado.	 is on.
+ desligado.	 is off.
+Não encontrei uma saída de som.	I couldn't find a sound output.
+Esta tela não deixa o Windows mudar o brilho.	This screen doesn't let Windows change the brightness.
+Som desligado.	Sound off.
+Som ligado.	Sound on.
+ em §at	 at 
+Volume	Volume
+Brilho	Brightness
+ não está tocando nada neste computador agora.	 isn't playing anything on this computer right now.
+ no 	 on 
+ não aceitou o pedido.	 didn't accept the request.
+ está tocando, mas não diz o nome da música.	 is playing, but doesn't say the name of the song.
+ está aberto, mas parado.	 is open, but stopped.
+É 	It's 
+Está em pausa: 	Paused: 
+Já está tocando	Already playing
+Pausei	Paused
+Tocando	Playing
+Agora é 	Now it's 
+Troquei, mas está em pausa: 	I switched, but it's paused: 
+Pedi, mas esse player não diz qual música está tocando	I asked, but this player doesn't say which song is playing
+ Se ela só voltou ao começo, peça de novo.	 If it only went back to the start, ask again.
+quando chega um arquivo	when a file arrives
+quando fecha	when it closes
+quando abre	when it opens
+quando você voltar ao computador	when you're back at the computer
+quando terminar a tarefa “	when this task finishes: “
+quando um jogo abrir	when a game opens
+quando o jogo fechar	when the game closes
+quando sair da tomada	when it's unplugged
+quando voltar para a tomada	when it's plugged in again
+quando a bateria encher	when the battery is full
+quando a bateria chegar a 	when the battery reaches 
+ abriu	 opened
+ fechou	 closed
+O jogo abriu	The game opened
+O jogo fechou	The game closed
+O computador voltou para a tomada	The computer is plugged in again
+O computador saiu da tomada	The computer was unplugged
+A bateria encheu	The battery is full
+Bateria em 	Battery at 
+Chegou 	Arrived: 
+Terminou a tarefa “	Task finished: “
+Ainda não tenho tempo de jogo de 	I don't have playtime yet for 
+, contando o que você corrigiu.	, including what you corrected.
+, segundo a Steam.	, according to Steam.
+Ainda não contei nenhuma partida.	I haven't counted any sessions yet.
+Os que você mais jogou:	Your most played:
+ e mais 	 and 
+, em §at	, at 
+Nada baixando agora.	Nothing downloading now.
+Pede atualização: 	Needs an update: 
+Pedem atualização: 	Need an update: 
+Não achei jogos instalados com o tamanho anotado.	I couldn't find installed games with a known size.
+. Os maiores: 	. The biggest: 
+jogo ocupa	game takes
+jogos ocupam	games take
+ ocupa 	 uses 
+: a loja não anotou o tamanho.	: the store didn't record the size.
+Qual deles? 	Which one? 
+Falta o comando.	The command is missing.
+Esse comando é longo demais para conferir na tela. Divida.	This command is too long to check on the screen. Split it.
+O comando tem letras que não aparecem na tela. Eu não rodo.	The command has characters that don't show on the screen. I won't run it.
+Posso rodar isto no terminal, em 	Can I run this in the terminal, in 
+\nPara: 	\nFor: 
+\nAtenção: 	\nWarning: 
+\nPara rodar uma vez, diga “pode fazer”.	\nTo run it once, say “go ahead”.
+Pronto.	Done.
+Terminou com erro (	It ended with an error (
+Passou de 	It went over 
+ minutos e eu parei.	 minutes and I stopped.
+Parei.	Stopped.
+ O comando não escreveu nada.	 The command produced no output.
 Hora da tarefa: 	Task time: 
 Esse arquivo é do Windows ou está escondido. Eu não mexo.	That file belongs to Windows or is hidden. I leave it alone.
 Não achei o arquivo 	I couldn't find the file 
@@ -332,7 +453,6 @@ Não achei nenhum arquivo com “	I couldn't find a file with “
 , os mais novos primeiro:	, newest first:
 Não achei a pasta 	I couldn't find the folder 
  está vazia.	 is empty.
- ocupa 	 uses 
 . O que mais pesa:	. What uses the most:
 mais de 	more than 
 Não há nada solto para organizar em 	There are no loose files to organize in 
@@ -340,7 +460,6 @@ Não consegui gravar a lista do desfazer, então não movi nada.	I couldn't save
 1 ficou onde estava, porque está em uso.	1 stayed where it was, because it's in use.
  ficaram onde estavam, porque estão em uso.	 stayed where they were, because they're in use.
 Organizei 	I organized 
- em 	 in 
  Para voltar, diga “desfaz os arquivos”.	 To go back, say “undo the files”.
 Não há nada para desfazer.	There's nothing to undo.
 Voltei os arquivos, mas não consegui gravar isso no disco.	I put the files back, but couldn't save that to disk.
@@ -382,7 +501,6 @@ Não consegui gravar o arquivo. O disco pode estar cheio.	I couldn't save the fi
 Criei 	I created 
 Essa planilha é grande demais para eu escrever nela.	That spreadsheet is too large for me to edit.
 A planilha está aberta em outro programa. Feche e peça de novo.	The spreadsheet is open in another program. Close it and ask again.
- e mais 	 and 
  pastas	 more folders
 Só mexo em arquivos de Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas.	I only handle files in Downloads, Desktop, Documents, Pictures, Videos and Music.
 Outra parte do Box Box está mexendo em arquivos agora. Não mexi em nada; tente de novo quando ela terminar.	Another part of Box Box is moving files right now. I didn't touch anything; try again when it's done.
@@ -440,6 +558,35 @@ Pensando no que faz isso ficar bom…	Thinking about what makes this good…
 Olhando o computador…	Checking the computer…
 Olhando a agenda…	Checking your calendar…
 Um instante…	One moment…
+Comando de administrador é você quem roda. Eu uso só a permissão da sua conta.	Administrator commands are yours to run. I only use your account's permission.
+Isso mexe na proteção do computador. Eu não faço.	This changes the computer's protection. I won't do it.
+Esse comando esconde o que faz ou traz código de fora para rodar. Eu não rodo.	This command hides what it does or brings in code from outside to run. I won't run it.
+Isso pode apagar um disco ou impedir o Windows de ligar. Eu não rodo.	This could erase a disk or keep Windows from starting. I won't run it.
+Isso chega perto de senhas e chaves guardadas. Eu não rodo.	This gets close to stored passwords and keys. I won't run it.
+Isso apaga registros do Windows que servem para achar problemas. Eu não rodo.	This deletes Windows logs used to find problems. I won't run it.
+Isso apagaria uma pasta inteira do Windows ou sua. Eu não rodo.	This would delete a whole Windows folder or one of yours. I won't run it.
+Apaga coisas, sem passar pela Lixeira.	Deletes things, without going through the Recycle Bin.
+Desliga ou reinicia o computador.	Shuts down or restarts the computer.
+Fecha programas, e o que não foi salvo se perde.	Closes programs, and anything not saved is lost.
+Muda configurações do Windows.	Changes Windows settings.
+Instala ou remove programas.	Installs or removes programs.
+Conversa com a internet.	Talks to the internet.
+ está parado	 is stopped
+ não terminou de baixar	 hasn't finished downloading
+ espera a vez	 is waiting its turn
+ está sendo conferido	 is being checked
+ está sendo montado	 is being put together
+ está saindo	 is being removed
+ está baixando	 is downloading
+Ventoinhas	Fans
+AMD Software, em Desempenho, Ajuste.	AMD Software, under Performance, Tuning.
+Programa de gráficos da Intel, em Desempenho.	Intel's graphics program, under Performance.
+Voltagem do processador	Processor voltage
+Curve Optimizer, na BIOS.	Curve Optimizer, in the BIOS.
+Peças que dá para trocar	Parts you can replace
+Memória RAM e SSD, na maioria dos notebooks. Placa e processador costumam ser soldados.	RAM and SSD, on most laptops. The graphics card and processor are usually soldered.
+Todas. A que mais segura os seus jogos aparece nos conselhos, quando houver partidas medidas.	All of them. The one that holds your games back the most shows up in the advice, once there are measured sessions.
+Olhando as lojas…	Looking at the stores…
 # daqui para baixo, o que só esta versão diz
 Esperando: 	Waiting: 
 Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI is missing. To set one up, see boxbox-linha ai.
@@ -447,7 +594,6 @@ Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI 
 Parei a meta. O que já foi feito continua guardado: diga continua a meta para voltar.	I stopped the goal. What was done is still saved: say resume the goal and its name to go on.
 Metas precisam de uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	Goals need an AI. To set one up, see boxbox-linha ai.
 Combinado. Vou dividir em pontos, trabalhar em segundo plano e conferir cada um antes de dizer que acabou. Para acompanhar, diga: minhas metas.	All right. I'll split it into points, work in the background and check each one before saying it's done. To follow it, say: my goals.
-quando acontecer	when it happens
 Não sei vigiar isso.	I can't watch that.
 Fiz “	I did “
  tarefas. Apague alguma: diga apaga a tarefa e o nome dela.	 tasks. Delete one: say delete the task and its name.
@@ -464,6 +610,7 @@ Essa tarefa não tem hora: ela fica de olho e avisa. Para mudar, apague e peça 
 Essa tarefa se repete no mesmo dia. Diga de quanto em quanto tempo, por exemplo: a cada 2 horas.	That task repeats within the day. Say how often, for example: every 2 hours.
 Mudei: 	Changed: 
 Essa tarefa é do programa com janela, e só ele faz.	That task belongs to the app with windows, and only it can do it.
+Essa tarefa só acontece 	That task only happens 
 Essa tarefa está parada. Para voltar, diga: continua a tarefa 	That task is stopped. To bring it back, say: resume the task 
 Já vou fazer: 	Doing it now: 
  A próxima é 	 The next one is 
@@ -480,9 +627,9 @@ Não tenho essa receita.	I don't have that recipe.
 Isso não tem volta, então não apago tudo de uma vez por aqui. Escreva o que você sabe, e apague uma por uma: esquece que minha placa tem 6 GB.	That can't be undone, so I don't delete everything at once here. Type what do you know about me, and delete one at a time: forget that my card has 6 GB.
 \nA agenda de fora, que você ligou no programa com janela, eu não leio por aqui.	\nThe outside calendar you connected in the app with windows can't be read here.
 Esse horário já passou.	That time has already passed.
-Alguns exemplos do que eu entendo aqui:\n• Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos, meus lembretes\n• Anotar: anota X, minhas notas, lembra que X, o que você sabe, esquece que X\n• Sozinho, na hora: todo dia às 8h me diz o tempo, amanhã às 8h abre o YouTube, me avisa quando o dólar passar de 6, minhas tarefas\n• Trabalho longo: meta: comparar três monitores de até 1.500 reais, minhas metas\n• Compras: põe café na lista, tira o café, lista de compras\n• Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340\n• Combinados: fiquei de mandar X sexta, meus combinados, cumpri X\n• Agenda: marca dentista terça às 15h, minha agenda de amanhã, resumo\n• Receitas: minhas receitas, cozinhar X, próximo, começa o timer\n• Lembrar: o que a gente falou sobre X\n• Arquivos: organiza os downloads, acha o arquivo contrato, o que ocupa os vídeos, desfaz os arquivos\n• Com uma inteligência artificial: perguntas livres\n• No computador: o mesmo pedido que você faria com boxbox-linha faz	Some examples of what I understand here:\n• Time: timer for 10 minutes, wake me up at 7, remind me to take a break in 40 minutes, my reminders\n• Notes: note X, my notes, remember that X, what do you know about me, forget about X\n• By itself, on time: every day at 8 am tell me the weather, tomorrow at 8 am open YouTube, let me know when the dollar goes above 6, my tasks\n• Long work: create a goal to compare three monitors up to 1500, my goals\n• Shopping: add coffee to the list, remove coffee from the list, shopping list\n• Money: I spent 40 on groceries, how much did I spend this month, my budget is 2000, 15% of 340\n• Commitments: I promised to send X on Friday, my commitments, I finished X\n• Calendar: schedule dentist on Tuesday at 3pm, my calendar tomorrow, my summary\n• Recipes: my recipes, cook X, next, start the timer\n• Remember: what did we talk about X\n• Files: organize my downloads, find the file contract, what takes up videos, undo the files\n• With an AI: any question\n• On the computer: the same request you would make with boxbox-linha do
+Alguns exemplos do que eu entendo aqui:\n• Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos, meus lembretes\n• Anotar: anota X, minhas notas, lembra que X, o que você sabe, esquece que X\n• Sozinho, na hora: todo dia às 8h me diz o tempo, amanhã às 8h abre o YouTube, me avisa quando o dólar passar de 6, quando o jogo fechar me lembra de comer, minhas tarefas\n• Trabalho longo: meta: comparar três monitores de até 1.500 reais, minhas metas\n• Compras: põe café na lista, tira o café, lista de compras\n• Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340\n• Combinados: fiquei de mandar X sexta, meus combinados, cumpri X\n• Agenda: marca dentista terça às 15h, minha agenda de amanhã, resumo\n• Receitas: minhas receitas, cozinhar X, próximo, começa o timer\n• Lembrar: o que a gente falou sobre X\n• Arquivos: organiza os downloads, acha o arquivo contrato, o que ocupa os vídeos, desfaz os arquivos\n• Ajustes: volume em 30, brilho em 50, desliga o Wi-Fi, que música é essa, pausa a música\n• Jogos: o que está baixando, quais jogos tenho instalados, quanto X ocupa, quanto joguei X, dicas de hardware para o meu pc\n• Terminal, sempre com o seu sim: liga o terminal, roda no terminal: ls\n• Com uma inteligência artificial: perguntas livres\n• No computador: o mesmo pedido que você faria com boxbox-linha faz	Some examples of what I understand here:\n• Time: timer for 10 minutes, wake me up at 7, remind me to take a break in 40 minutes, my reminders\n• Notes: note X, my notes, remember that X, what do you know about me, forget about X\n• By itself, on time: every day at 8 am tell me the weather, tomorrow at 8 am open YouTube, let me know when the dollar goes above 6, when the game closes remind me to eat, my tasks\n• Long work: create a goal to compare three monitors up to 1500, my goals\n• Shopping: add coffee to the list, remove coffee from the list, shopping list\n• Money: I spent 40 on groceries, how much did I spend this month, my budget is 2000, 15% of 340\n• Commitments: I promised to send X on Friday, my commitments, I finished X\n• Calendar: schedule dentist on Tuesday at 3pm, my calendar tomorrow, my summary\n• Recipes: my recipes, cook X, next, start the timer\n• Remember: what did we talk about X\n• Files: organize my downloads, find the file contract, what takes up videos, undo the files\n• Settings: volume to 30, brightness to 50, turn off Wi-Fi, what song is this, pause the music\n• Games: what is downloading, which games do I have, how much space does X take, how much have I played X, what can I improve on my computer\n• Terminal, always with your yes: turn on the terminal, run in the terminal: ls\n• With an AI: any question\n• On the computer: the same request you would make with boxbox-linha do
 Não entendi de quanto em quanto tempo. Diga assim: toda segunda às 9h me lembra de regar, todo dia 5 às 10h me lembra do aluguel, ou a cada 2 horas me lembra de beber água.	I didn't get how often. Say it like this: every monday at 9 am remind me to water the plants, or every 2 hours remind me to drink water.
-Ficar de olho nisso eu ainda não faço por aqui: arquivos, programas, bateria e lugares ficam no programa com janela, em Agente, Tarefas. Aqui eu vigio uma cotação ou uma página: me avisa quando o dólar passar de 6, me avisa quando a página exemplo.com mudar.	I can't watch that here yet: files, programs, battery and places are in the app with windows, under Agent, Tasks. Here I watch a rate or a page: let me know when the dollar goes above 6, let me know when example.com changes.
+Ficar de olho nisso eu ainda não faço por aqui: e-mail e lugares ficam no programa com janela, em Agente, Tarefas. Aqui eu vigio arquivos novos, programas, jogos, a bateria, uma cotação ou uma página: me avisa quando a bateria chegar a 20%, quando o jogo fechar me lembra de comer, me avisa quando o dólar passar de 6.	I can't watch that here yet: email and places are in the app with windows, under Agent, Tasks. Here I watch new files, apps, games, the battery, a rate or a page: let me know when the battery reaches 20%, when the game closes remind me to eat, let me know when the dollar goes above 6.
 Parece um pedido para mais tarde, e não entendi o que fazer sozinho nessa hora. Diga a hora e o pedido, assim: amanhã às 8h abre o YouTube. Se é para agora, peça sem a hora.	That looks like a request for later, and I didn't get what to do by myself at that time. Say the time and the request, like this: tomorrow at 8 am open YouTube. If it is for now, ask without the time.
 Em outras lojas:	In other stores:
 Meta criada. Trabalho nela em segundo plano e aviso quando estiver conferida. Para acompanhar, diga: minhas metas.	Goal created. I'll work on it in the background and tell you when it is checked. To follow it, say: my goals.
@@ -496,6 +643,59 @@ A IA não respondeu nada. Pergunte de novo.	The AI didn't answer anything. Ask a
 Em PDF eu ainda não escrevo as letras desse alfabeto. Em Word (docx) eu escrevo.	In PDF I don't write the letters of that alphabet yet. In Word (docx) I do.
 “pode fazer”	“go ahead”
 Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.	That question came from the app with windows. Answer it there, since that's what does it.
+O computador desligou ou reiniciou no meio de 	The computer shut down or restarted in the middle of 
+Nenhum por enquanto. Volto a sugerir com 30 dias sem queda.	None for now. I'll suggest it again after 30 days without a crash.
+ W	 W
+A placa ficou no limite em 	The graphics card was at its limit for 
+No Box Box com janela, em Desempenho, Encontrar o ponto ideal sobe a curva aos poucos, para no primeiro erro e recua com folga. Feche o jogo antes.	In the Box Box with windows, under Performance, Find the sweet spot raises the curve little by little, stops at the first error and backs off with room to spare. Close the game first.
+No AMD Software, em Desempenho, Ajuste: baixe a voltagem de 25 em 25 mV e jogue uma hora a cada passo. No primeiro erro, volte dois passos.	In AMD Software, under Performance, Tuning: lower the voltage 25 mV at a time and play for an hour at each step. At the first error, go back two steps.
+O driver da NVIDIA no Linux não baixa a voltagem direto. O programa LACT limita o clock e sobe a curva, que dá no mesmo: suba de 25 em 25 MHz e jogue uma hora a cada passo. No primeiro erro, volte dois passos.	The NVIDIA driver on Linux doesn't lower the voltage directly. The LACT app limits the clock and raises the curve, which does the same: go up 25 MHz at a time and play for an hour at each step. At the first error, go back two steps.
+No programa LACT ou CoreCtrl, baixe a voltagem de 25 em 25 mV e jogue uma hora a cada passo. No primeiro erro, volte dois passos.	In LACT or CoreCtrl, lower the voltage 25 mV at a time and play for an hour at each step. At the first error, go back two steps.
+No programa LACT, suba o limite de potência aos poucos e compare o jogo antes e depois, no mesmo lugar.	In LACT, raise the power limit little by little and compare the game before and after, in the same place.
+Só aparece se ela estiver batendo no limite de potência.	It only shows if the card is hitting its power limit.
+O mesmo clock com menos watts, ou mais clock com os mesmos. Quanto, só medindo: cada placa é diferente.	The same clock with fewer watts, or a higher clock with the same ones. How much, only by measuring: every card is different.
+O processador ficou quase todo ocupado em 	The processor was almost fully busy for 
+O macOS cuida delas. Deixe as saídas de ar livres e, num notebook, levante a parte de trás.	macOS takes care of them. Keep the air vents clear and, on a laptop, raise the back.
+Use o programa do fabricante, ou a tecla de ventoinha do notebook, e levante a parte de trás dele.	Use the maker's app, or the laptop's fan key, and raise the back of it.
+Na BIOS, ou no programa CoolerControl.	In the BIOS, or in the CoolerControl app.
+Na BIOS, ou no programa Fan Control.	In the BIOS, or in the Fan Control app.
+Mais clock no mesmo jogo, porque o processador para de se segurar pelo calor.	A higher clock in the same game, because the processor stops holding back from the heat.
+Com o programa intel-undervolt, comece em −30 mV e desça de 10 em 10. Em muitos notebooks a BIOS bloqueia, e aí não há caminho por programa.	With the intel-undervolt app, start at −30 mV and go down 10 at a time. On many laptops the BIOS blocks it, and then there is no way to do it with an app.
+Na BIOS, se ela tiver o Curve Optimizer, use um valor negativo para todos os núcleos, de 5 em 5.	In the BIOS, if it has Curve Optimizer, use a negative value for all cores, 5 at a time.
+Mais clock no mesmo calor.	A higher clock at the same heat.
+não sei	I don't know
+Processador: 	Processor: 
+. Memória: 	. Memory: 
+ GB.\n	 GB.\n
+Preciso de pelo menos 1 hora de jogo medida para recomendar algo com base no seu uso. Eu meço quando os avisos estão ligados e um jogo está aberto: boxbox-linha avisa.	I need at least 1 measured hour of play to recommend something based on your use. I measure while the notices are on and a game is open: boxbox-linha avisa.
+a placa não informa o uso	the graphics card doesn't report its use
+a placa ficou no limite em 	the graphics card was at its limit for 
+o processador não informa o uso	the processor doesn't report its use
+o processador ficou quase todo ocupado em 	the processor was almost fully busy for 
+ de jogo dos últimos 45 dias, 	 of play in the last 45 days, 
+\n\nEu só sugiro. Quem muda é você.	\n\nI only suggest. You are the one who changes it.
+O sistema não deixou mudar isso.	The system didn't let me change that.
+O sistema não deixou mudar o 	The system didn't let me change the 
+Neste sistema eu não consigo mudar o 	On this system I can't change the 
+Neste sistema eu não consigo mudar o volume.	On this system I can't change the volume.
+Neste sistema eu não consigo mudar o brilho.	On this system I can't change the brightness.
+Esta tela não deixa mudar o brilho.	This screen doesn't let its brightness be changed.
+Não consegui perguntar ao sistema o que está tocando.	I couldn't ask the system what is playing.
+Nada tocando neste computador agora.	Nothing is playing on this computer now.
+Nenhum player aberto para continuar.	No player is open to resume.
+Pedi a pausa, mas ele ainda diz que está tocando	I asked it to pause, but it still says it is playing
+Pedi para continuar, mas ele ainda não diz que está tocando	I asked it to resume, but it doesn't say it is playing yet
+Pedi a próxima, mas ainda mostra 	I asked for the next one, but it still shows 
+Pedi a anterior, mas ainda mostra 	I asked for the previous one, but it still shows 
+quando você chegar	when you arrive
+quando acontecer	when it happens
+Não achei nenhum jogo instalado pela Steam, Epic, Heroic ou Lutris neste computador.	I didn't find any game installed by Steam, Epic, Heroic or Lutris on this computer.
+1 jogo instalado:	1 installed game:
+ jogos instalados:	 installed games:
+Terminal ligado. Mostro cada comando inteiro e só rodo depois do seu “pode fazer”, um de cada vez. Para desligar, diga: desliga o terminal.	Terminal on. I show each command in full and only run it after your “go ahead”, one at a time. To turn it off, say: turn off the terminal.
+Terminal desligado. Não ofereço mais nenhum comando.	Terminal off. I won't offer any more commands.
+O sistema fechou o comando no meio.	The system closed the command halfway.
+Escreveu demais e eu parei.	It wrote too much and I stopped it.
 . Vou usar a tela.	. I'll use the screen.
 Fiz a tarefa, e isso não ficou guardado. 	I did the task, and that was not saved. 
 Esse arquivo está escondido. Eu não mexo.	That file is hidden. I don't touch it.
@@ -507,6 +707,9 @@ O sistema não deixou mexer nessa planilha.	The system didn't let me touch that 
  está em uso ou o sistema não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 is in use or the system didn't allow the change. Close it and say “undo the files” again.
  estão em uso ou o sistema não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 are in use or the system didn't allow the change. Close them and say “undo the files” again.
 Não mexi em nenhum: estão em uso, mudaram de lugar ou o sistema não deixou.	I didn't touch any of them: they're in use, have moved, or the system didn't allow it.
+A pasta 	The folder 
+ não está mais aí, então não rodei.	 is no longer there, so I didn't run it.
+Rodando… Ctrl+C para.	Running… Ctrl+C stops it.
 Não achei as suas pastas neste computador.	I couldn't find your folders on this computer.
 Esta parte da conversa não ficou guardada. 	This part of the conversation wasn't saved. 
 ” sem uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	” without an AI. To set one up, see boxbox-linha ai.
@@ -544,4 +747,23 @@ No Windows, quem avisa e abre sozinho é o Box Box com janela: ligue em Ajustes,
 Falta o notify-send, que mostra o aviso na tela. Ele vem no pacote libnotify-bin (Debian, Ubuntu) ou libnotify (Fedora, Arch). Instale e peça de novo. Não liguei nada.	notify-send is missing, and it's what shows the alert on the screen. It comes in the package libnotify-bin (Debian, Ubuntu) or libnotify (Fedora, Arch). Install it and ask again. I didn't turn anything on.
 O programa está numa pasta que o sistema apaga ou muda de lugar. Ponha ele numa pasta fixa e peça de novo. Não liguei nada.	The program is in a folder that the system deletes or moves. Put it in a permanent folder and ask again. I didn't turn anything on.
 Não achei a pasta do que abre com o computador. Não liguei nada.	I couldn't find the folder for what opens with the computer. I didn't turn anything on.
+Ainda não contei nenhuma partida. Eu conto quando os avisos estão ligados: boxbox-linha avisa.	I haven't counted any match yet. I count while the notices are on: boxbox-linha avisa.
+O sistema não conseguiu abrir o terminal: 	The system couldn't open the terminal: 
+\nIsto não ficou anotado na lista de comandos: o disco não deixou.	\nThis wasn't written in the list of commands: the disk didn't allow it.
 Fazendo uma parte de cada vez…	Doing one part at a time…
+Isso pode apagar um disco ou impedir o computador de ligar. Eu não rodo.	That can erase a disk or keep the computer from starting. I won't run it.
+Isso apaga registros do sistema que servem para achar problemas. Eu não rodo.	That erases system logs that help find problems. I won't run it.
+Isso apagaria uma pasta inteira do sistema ou sua. Eu não rodo.	That would erase a whole folder of the system or of yours. I won't run it.
+O terminal está desligado. Para ligar, diga: liga o terminal. Mesmo assim eu mostro cada comando antes.	The terminal is off. To turn it on, say: turn on the terminal. Even then I show each command first.
+Muda configurações do sistema.	Changes system settings.
+Pode escrever por cima de arquivos que já existem.	It may write over files that already exist.
+Quem cuida é o macOS.	macOS takes care of them.
+Pelo programa do fabricante do notebook.	Through the laptop maker's app.
+Pela BIOS ou pelo CoolerControl.	Through the BIOS or CoolerControl.
+Pela BIOS ou pelo Fan Control.	Through the BIOS or Fan Control.
+Clock e voltagem da placa	Graphics card clock and voltage
+No Box Box com janela, em Desempenho, com teste que para no primeiro erro.	In the Box Box with windows, under Performance, with a test that stops at the first error.
+Pelo programa LACT, se o driver deixar.	Through the LACT app, if the driver allows it.
+O macOS não deixa mudar.	macOS doesn't allow it.
+Só se a BIOS não bloquear.	Only if the BIOS doesn't block it.
+Quase nenhuma nos Macs novos: memória e disco vêm soldados.	Almost none on newer Macs: memory and disk are soldered.

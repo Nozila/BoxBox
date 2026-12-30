@@ -156,6 +156,31 @@ fn powered(plug: u8, marks: u8, percent: u8) -> Battery {
     Battery::Here { percent: Some(percent).filter(|p| *p <= 100), state }
 }
 
+/// Only the battery, for who looks at it all the time.
+pub fn battery() -> Battery {
+    system::battery()
+}
+
+/// How many seconds ago this computer was turned on, with the ones that it slept.
+pub fn up() -> Option<u64> {
+    #[cfg(windows)]
+    {
+        // SAFETY: it takes nothing.
+        Some(unsafe { windows_sys::Win32::System::SystemInformation::GetTickCount64() } / 1000)
+    }
+    #[cfg(unix)]
+    {
+        #[cfg(target_os = "linux")]
+        let clock = libc::CLOCK_BOOTTIME;
+        #[cfg(not(target_os = "linux"))]
+        let clock = libc::CLOCK_MONOTONIC;
+        let mut t = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+        // SAFETY: `t` is ours and lives through the call.
+        let good = unsafe { libc::clock_gettime(clock, &mut t) } == 0;
+        u64::try_from(t.tv_sec).ok().filter(|_| good)
+    }
+}
+
 /// The memory of the computer. Free is what a program can still have, also when it holds copies of files now.
 pub fn memory() -> io::Result<Room> {
     system::memory()
@@ -208,6 +233,12 @@ fn meminfo(text: &str) -> Option<Room> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn this_computer_is_on_and_says_its_battery() {
+        assert!(up().is_some_and(|s| s > 0 && s < 20 * 365 * 86_400));
+        assert!(!matches!(battery(), Battery::Here { percent: Some(101..), .. }));
+    }
 
     #[test]
     fn how_busy_it_was() {

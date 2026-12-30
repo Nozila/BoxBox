@@ -3,6 +3,7 @@
 use crate::bell::Notice;
 use crate::book::Book;
 use crate::console::hushed;
+use crate::eyes::watch;
 use crate::home;
 use crate::playing::Games;
 use boxbox_agente::agent::Stop;
@@ -90,10 +91,12 @@ impl Crew {
     pub fn new(book: &Book, work: Work) -> Crew {
         let ((to, todo), (more, far), (tells, from), stop) = (channel(), channel(), channel(), Stop::default());
         let also = tells.clone();
+        let (eyes, blink, begins) = (book.clone(), stop.clone(), to.clone());
         let own = vec![
             hand(book, &stop, (DOING, "tarefas"), todo, move |book, c, stop| one(book, c, work, stop, &tells)),
             // Apart, because one can take half an hour, and a task has its hour.
             hand(book, &stop, (PURSUING, "metas"), far, move |book, g, stop| pursue(book, g, work, stop, &also)),
+            thread::spawn(move || hushed(|| within(home::english(eyes.folder()), || watch(&eyes, &blink, &begins)))),
         ];
         Crew { to: Some((to, more)), from, stop, own }
     }
@@ -202,7 +205,7 @@ mod tests {
         std::fs::create_dir_all(&folder).expect("a folder");
         home::keep_tongue(&folder, "pt").expect("written");
         let (book, now) = (Book::at(&folder), home::now());
-        let able = Able { acts: &acts, lacks: &|_, _| None };
+        let able = Able { acts: &acts, lacks: &|_, _| None, battery: &|| true };
         book.edit(|d| {
             let Some(Reply::Asks(data, _)) = tasks::answer("todo dia às 8h abre o YouTube", d, now, &able) else { panic!("no question") };
             tasks::agreed(d, &data, now);

@@ -1208,6 +1208,15 @@ impl kit::House for Alone {
     fn gifts(&self) -> String {
         String::new()
     }
+    fn own(&self, _: &boxbox_agente::own::Own) -> Option<String> {
+        None
+    }
+    fn battery(&self) -> bool {
+        true
+    }
+    fn folder(&self, _: &str) -> String {
+        String::new()
+    }
     fn sheet(&self, _: &str, _: &str, _: &str, _: &str) -> Result<(Json, String), String> {
         Err(String::new())
     }
@@ -1258,7 +1267,7 @@ fn start_diary(s: &str) -> diary::Diary {
 /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
 fn tasked(d: &mut diary::Diary, now: &mut clock::Moment, all: &str) -> Vec<String> {
     let home = Home { windows: true, ..Home::default() };
-    let able = tasks::Able { acts: &|s| voice::acts(s, &home), lacks: &|_, _| None };
+    let able = tasks::Able { acts: &|s| voice::acts(s, &home), lacks: &|_, _| None, battery: &|| true };
     all.split('¦').map(|part| {
         let mut x = part.trim();
         if let Some((n, rest)) = x.strip_prefix('+').and_then(|r| r.split_once(' ')) {

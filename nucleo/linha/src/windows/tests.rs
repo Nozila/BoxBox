@@ -705,12 +705,12 @@ fn a_game_without_a_border_is_a_game() {
         f.0.borrow_mut().paths.insert(NOTES as u32, p.to_owned());
     };
     let shut = |w: &mut Windows<Fake>| w.look("").expect("a look").shut;
-    assert!(!w.playing());
+    assert_eq!(w.playing(), None);
     path(r"Q:\SteamLibrary\steamapps\common\Lua Torta\caderno.exe");
     assert_eq!(shut(&mut w).as_deref(), Some(GAME));
     // Also with another window in front of it.
     f.0.borrow_mut().front = PAGE;
-    assert!(w.playing());
+    assert!(w.playing().is_some());
     f.0.borrow_mut().front = NOTES;
     // Nobody knows this one: only the whole screen and hard drawing together say so.
     path(r"Q:\Lua\caderno.exe");

@@ -433,8 +433,15 @@ impl<D: Desk> Windows<D> {
     }
 
     /// A game is open, in front or not. One that nobody knows is only told when it is in front, by [`Windows::gaming`].
-    pub fn playing(&mut self) -> bool {
-        self.desk.game() || self.desk.windows().iter().any(|w| self.kind_of(w) == game::Kind::Game)
+    /// The name is the one of its window, "" when it has none.
+    pub fn playing(&mut self) -> Option<String> {
+        let all = self.desk.windows();
+        if let Some(w) = all.iter().find(|w| self.kind_of(w) == game::Kind::Game) {
+            return Some(w.title.trim().to_owned());
+        }
+        // The whole screen is of one, and Windows says only that: it is the window in front.
+        let front = self.desk.front();
+        self.desk.game().then(|| all.iter().find(|w| w.id == front).map_or_else(String::new, |w| w.title.trim().to_owned()))
     }
 
     /// The other windows that can be seen, read together. One that was open before is only read when the request talks about it.
