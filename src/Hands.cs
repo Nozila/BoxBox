@@ -24,7 +24,7 @@ namespace BoxBox
         [DllImport("user32")] static extern bool EnumWindows(Each e, IntPtr l); [DllImport("user32")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder b, int n); [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h, out int p); [DllImport("user32")] static extern bool IsIconic(IntPtr h);
         /// Is this program, by its number, the one in front?
         internal static bool Ahead(int process) { int id; if (process == 0) return false; GetWindowThreadProcessId(GetForegroundWindow(), out id); return id == process; }
-        [DllImport("user32")] static extern IntPtr GetForegroundWindow(); [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32")] static extern bool ShowWindow(IntPtr h, int how); [DllImport("user32")] static extern bool GetWindowRect(IntPtr h, out Box b); [DllImport("user32")] static extern int GetWindowLong(IntPtr h, int i); [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(IntPtr h, int what, out int v, int size);
+        [DllImport("user32")] static extern IntPtr GetForegroundWindow(); [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32", EntryPoint = "ShowWindowAsync")] static extern bool ShowWindow(IntPtr h, int how); /* the other one waits for a program that may never answer */ [DllImport("user32")] static extern bool GetWindowRect(IntPtr h, out Box b); [DllImport("user32")] static extern int GetWindowLong(IntPtr h, int i); [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(IntPtr h, int what, out int v, int size);
         [DllImport("user32", SetLastError = true)] static extern uint SendInput(uint n, Input[] i, int size); [DllImport("user32")] static extern bool SetCursorPos(int x, int y); [DllImport("user32")] static extern bool GetCursorPos(out At p); [DllImport("user32")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint how); [DllImport("user32")] static extern IntPtr GetAncestor(IntPtr h, uint how); [DllImport("user32")] static extern IntPtr WindowFromPoint(At p); [DllImport("user32", CharSet = CharSet.Unicode)] static extern short VkKeyScan(char c); [DllImport("user32")] static extern IntPtr GetLastActivePopup(IntPtr h);
 
         readonly ICollection<string> never; readonly Func<int> game; IntPtr target; string app = ""; int mine = Process.GetCurrentProcess().Id;
@@ -74,18 +74,33 @@ namespace BoxBox
         /// Also looks for the empty places of a program, where one draws. Only when that is what was asked: in a page it would be hundreds of them. Halt: the user pressed Parar.
         public bool Areas; internal Func<bool> Halt = delegate { return false; }; IUIAutomationCondition wider;
         // Windows' own numbers for what is asked about each thing, and for the ways of using it.
-        const int Named = 30005, Kind = 30003, Place = 30001, Password = 30019, Enabled = 30010, Offscreen = 30022, Help = 30013, Content = 30045, Fixed = 30046, Toggled = 30086, Selected = 30079, Expanded = 30070, Invoke_ = 10000, Value_ = 10002, Expand_ = 10005, Select_ = 10010, Toggle_ = 10015, Scroll_ = 10017;
+        const int Named = 30005, Kind = 30003, Place = 30001, Password = 30019, Enabled = 30010, Offscreen = 30022, Help = 30013, Content = 30045, Fixed = 30046, Toggled = 30086, Selected = 30079, Expanded = 30070, Handle_ = 30020, Invoke_ = 10000, Value_ = 10002, Expand_ = 10005, Select_ = 10010, Toggle_ = 10015, Scroll_ = 10017;
         int looks; IUIAutomation ui; IUIAutomationCondition wanted; IUIAutomationCacheRequest ask;
         /// The interface Windows offers to screen readers, used without the .NET layer over it, which is three times slower.
-        void Begin()
+        void Begin() { if (ui == null) lock (making) if (ui == null) Begin_(); } readonly object making = new object();
+        void Begin_()
         {
-            if (ui != null) return; IUIAutomation u = (IUIAutomation)Activator.CreateInstance(System.Type.GetTypeFromCLSID(new Guid("ff48dba4-60ef-4201-aa87-54103eef594e"))); List<IUIAutomationCondition> l = new List<IUIAutomationCondition>(); foreach (int k in kinds.Keys) if (kinds[k] != "área") l.Add(u.CreatePropertyCondition(Kind, k)); List<IUIAutomationCondition> more = new List<IUIAutomationCondition>(l); more.Add(u.CreatePropertyCondition(Kind, 50026)); more.Add(u.CreatePropertyCondition(Kind, 50025)); wider = u.CreateAndCondition(u.ControlViewCondition, u.CreateOrConditionFromArray(more.ToArray())); wanted = u.CreateAndCondition(u.ControlViewCondition, u.CreateOrConditionFromArray(l.ToArray())); IUIAutomationCacheRequest q = u.CreateCacheRequest();
-            foreach (int p in new int[] { Named, Kind, Place, Password, Enabled, Offscreen, Help, Content, Fixed, Toggled, Selected, Expanded }) q.AddProperty(p); foreach (int p in new int[] { Invoke_, Value_, Expand_, Select_, Toggle_, Scroll_ }) q.AddPattern(p); ask = q; ui = u;
+            IUIAutomation u = (IUIAutomation)Activator.CreateInstance(System.Type.GetTypeFromCLSID(new Guid("ff48dba4-60ef-4201-aa87-54103eef594e"))); List<IUIAutomationCondition> l = new List<IUIAutomationCondition>(); foreach (int k in kinds.Keys) if (kinds[k] != "área") l.Add(u.CreatePropertyCondition(Kind, k)); List<IUIAutomationCondition> more = new List<IUIAutomationCondition>(l); more.Add(u.CreatePropertyCondition(Kind, 50026)); more.Add(u.CreatePropertyCondition(Kind, 50025)); wider = u.CreateAndCondition(u.ControlViewCondition, u.CreateOrConditionFromArray(more.ToArray())); wanted = u.CreateAndCondition(u.ControlViewCondition, u.CreateOrConditionFromArray(l.ToArray())); IUIAutomationCacheRequest q = u.CreateCacheRequest();
+            foreach (int p in new int[] { Named, Kind, Place, Password, Enabled, Offscreen, Help, Content, Fixed, Toggled, Selected, Expanded, Handle_ }) q.AddProperty(p); foreach (int p in new int[] { Invoke_, Value_, Expand_, Select_, Toggle_, Scroll_ }) q.AddPattern(p); ask = q; ui = u;
         }
         /// The way of using a thing, or null when it does not have it.
         static T Way<T>(IUIAutomationElement e, int id) where T : class { try { return e.GetCachedPattern(id) as T; } catch (COMException) { return null; } catch (ArgumentException) { return null; } }
         /// Runs away from this thread, because another program can take forever to answer. default(T) when it did.
         static T Try<T>(Func<T> f, int ms) where T : class { T r = null; Thread t = new Thread(delegate() { try { using (Pixels.Real()) r = f(); } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (COMException) { } catch (ArgumentException) { } catch (TimeoutException) { } catch (UnauthorizedAccessException) { } }); t.IsBackground = true; t.SetApartmentState(ApartmentState.MTA); t.Start(); return t.Join(ms) ? r : null; }
+        readonly Dictionary<IntPtr, Thread> reading = new Dictionary<IntPtr, Thread>(); // windows that did not answer yet: they are not asked again on top of that
+        /// What each window describes, all of them at the same time. One that takes too long does not take the others with it: a program with a box open may answer for the box and not for the rest. null when none answered.
+        List<Spot> Tree(List<IntPtr> roots, bool wide, int ms)
+        {
+            List<Spot>[] got = new List<Spot>[roots.Count]; List<Thread> run = new List<Thread>(); for (int i = 0; i < roots.Count; i++)
+            {
+                int k = i; IntPtr h = roots[i]; Thread was; if (reading.TryGetValue(h, out was) && was.IsAlive && !was.Join(600)) continue; Thread t = new Thread(delegate()
+                {
+                    try { using (Pixels.Real()) { Begin(); List<Spot> l = new List<Spot>(); IUIAutomationElementArray a = ui.ElementFromHandle(h).FindAllBuildCache(TreeScope.TreeScope_Descendants, wide ? wider : wanted, ask); int many = Math.Min(4000, a.Length); for (int n = 0; n < many; n++) { Spot q = Read(a.GetElement(n)); if (q != null) l.Add(q); } got[k] = l; } }
+                    catch (COMException) { } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (ArgumentException) { } catch (TimeoutException) { } catch (UnauthorizedAccessException) { }
+                }); t.IsBackground = true; t.SetApartmentState(ApartmentState.MTA); reading[h] = t; t.Start(); run.Add(t);
+            }
+            Stopwatch c = Stopwatch.StartNew(); foreach (Thread t in run) t.Join((int)Math.Max(1, ms - c.ElapsedMilliseconds)); List<Spot> all = null; foreach (List<Spot> l in got) if (l != null) { if (all == null) all = new List<Spot>(); all.AddRange(l); } return all;
+        }
         readonly HashSet<IntPtr> met = new HashSet<IntPtr>(); // the windows it already knows
         HashSet<IntPtr> old; // the ones that were open before the request, other than the one in front: they are the person's
         /// Of the same program, even when it works with more than one process: steam and steamwebhelper.
@@ -129,7 +144,7 @@ namespace BoxBox
             target = w.H; app = s.App = w.App; s.Title = w.Title; s.Window = w.H; Box b; if (GetWindowRect(w.H, out b)) { s.Left = b.L; s.Top = b.T; s.Width = b.R - b.L; s.Height = b.B - b.T; Uncover(s); } int g = game == null ? 0 : game(); if (g != 0 && w.Id == g) { s.Shut = Lang.T("Tem um jogo na frente. Em jogo eu só repito o que você me ensinar nele."); s.Title = ""; return s; }
             s.Shut = Guard.Shut(w.App, w.Title, null, never); if (s.Shut != null) { s.Title = ""; return s; } foreach (Win x in all) if (x.H != w.H && s.Others.Count < 8 && Guard.Shut(x.App, x.Title, null, never) == null && x.Id != g) s.Others.Add(Spot.Short(x.Title, 60));
             List<IntPtr> roots = new List<IntPtr> { w.H }; EnumWindows(delegate(IntPtr h, IntPtr l) { int id; if (h == w.H || !IsWindowVisible(h) || roots.Count > 3) return true; GetWindowThreadProcessId(h, out id); Box q; if (id == w.Id && GetWindowRect(h, out q) && q.R - q.L > 30 && q.B - q.T > 20 && Title(h) == "") roots.Insert(1, h); return true; }, IntPtr.Zero); // open menus are windows of their own
-            List<Spot> found = Try<List<Spot>>(delegate { Begin(); List<Spot> l = new List<Spot>(); foreach (IntPtr h in roots) { IUIAutomationElementArray a; try { a = ui.ElementFromHandle(h).FindAllBuildCache(TreeScope.TreeScope_Descendants, Areas && !Guard.Browser(app) ? wider : wanted, ask); } catch (COMException) { continue; } int many = Math.Min(4000, a.Length); for (int i = 0; i < many; i++) { Spot q = Read(a.GetElement(i)); if (q != null) l.Add(q); } } return l; }, 5000); if (found == null) return s; Clean(found, s);
+            List<Spot> found = Tree(roots, Areas && !Guard.Browser(app), 5000); if (found == null) { if (Guard.Browser(app)) return s; /* without the address nobody knows whether the page is private */ found = new List<Spot>(); /* its letters can still be read from the picture */ } Clean(found, s);
             int n = 0; string last = null; foreach (Spot p in found)
             {
                 if (p.Kind == "texto" && s.Texts.Count < 1500 && !string.IsNullOrEmpty(p.Name)) s.Texts.Add(p.Name.Replace('\n', ' '));
@@ -172,7 +187,13 @@ namespace BoxBox
             }
             return l;
         }
-        static Bitmap Shot(IntPtr h, int wide, int high) { if (h == IntPtr.Zero || wide < 50 || high < 50) return null; Bitmap b = new Bitmap(wide, high, PixelFormat.Format24bppRgb); using (Graphics g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); bool ok; try { ok = PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } if (ok) return b; } b.Dispose(); return null; }
+        static readonly Dictionary<IntPtr, int> dumb = new Dictionary<IntPtr, int>(); // windows that did not draw themselves in time, and when
+        /// The window draws itself, and one that is stuck never finishes: it gets two seconds and a half, and is left alone for a while after that.
+        static Bitmap Shot(IntPtr h, int wide, int high)
+        {
+            if (h == IntPtr.Zero || wide < 50 || high < 50) return null; int when; lock (dumb) if (dumb.TryGetValue(h, out when) && Environment.TickCount - when < 10000) return null; bool over = false;
+            Bitmap got = Try<Bitmap>(delegate { try { Bitmap b = new Bitmap(wide, high, PixelFormat.Format24bppRgb); using (Graphics g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); bool ok; try { ok = PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } if (ok) return b; } b.Dispose(); return null; } catch (ExternalException) { return null; } finally { over = true; } }, 2500); lock (dumb) if (over) dumb.Remove(h); else dumb[h] = Environment.TickCount; return got;
+        }
         // ---- looking while the user teaches
         /// The window in front in few words. Shell: the taskbar or the Start menu; Mine: the bar of the agent; Name: how the Start menu calls the program.
         internal sealed class Glance { public IntPtr Window; public string App, Title, Shut, Name; public bool Shell, Mine, Browser; public int Left, Top, Width, Height; }
@@ -433,12 +454,19 @@ namespace BoxBox
         /// Steam, Discord and the browsers stop drawing when something covers them whole, and what is read is an old screen.
         void Uncover(Sight s) { covered = false; if (s.Window == IntPtr.Zero || s.Width < 50 || IsIconic(s.Window)) return; for (int i = 1; i < 4; i++) Close_(Part(s.Window, s.Left + s.Width * i / 4, s.Top + s.Height * i / 4)); if (covered) Thread.Sleep(250); }
         static readonly string Gone = Lang.T("Isso mudou na tela antes de eu usar.");
+        [DllImport("user32", EntryPoint = "PostMessageW")] static extern bool Drop(IntPtr h, int m, IntPtr w, IntPtr l); IntPtr knocked;
+        /// Presses one of the old buttons of Windows without waiting for what it does: the order of screen readers only comes back when the box that the button opened is closed, and until then nothing of that program can be read. null when it is not one of them.
+        internal static bool? Knock(IntPtr h) { if (h == IntPtr.Zero) return null; StringBuilder b = new StringBuilder(120); GetClassName(h, b, 120); return Old(b.ToString()) ? Drop(h, 0xF5, IntPtr.Zero, IntPtr.Zero) : (bool?)null; }
+        /// The ones of .NET are called by the name of what they are made of.
+        internal static bool Old(string kind) { return Regex.IsMatch(kind ?? "", @"^(?:WindowsForms10\.)?button(?:\.|$)", RegexOptions.IgnoreCase); }
+        static IntPtr Window_(IUIAutomationElement e) { try { return e.CachedNativeWindowHandle; } catch (COMException) { return IntPtr.Zero; } catch (ArgumentException) { return IntPtr.Zero; } catch (InvalidOperationException) { return IntPtr.Zero; } }
         /// Uses the thing through what it offers; the mouse only when it offers nothing.
         string Click(Spot at, int times, bool right)
         {
             if (at.Kind == "escrito" || at.Kind == "imagem") return Tap(target, at.X + at.W / 2, at.Y + at.H / 2, times, right); IUIAutomationElement e = at.Thing as IUIAutomationElement; if (e == null) return Gone; if (at.Off) return "“" + Spot.Short(at.Name, 60) + Lang.T("” está desligado agora."); if (!right && times == 1)
             {
                 Action use = null; IUIAutomationInvokePattern i = Way<IUIAutomationInvokePattern>(e, Invoke_); IUIAutomationTogglePattern t = i != null ? null : Way<IUIAutomationTogglePattern>(e, Toggle_); IUIAutomationSelectionItemPattern s = i != null || t != null || at.Kind == "item" ? null : Way<IUIAutomationSelectionItemPattern>(e, Select_); IUIAutomationExpandCollapsePattern x = i != null || t != null || s != null ? null : Way<IUIAutomationExpandCollapsePattern>(e, Expand_); if (i != null) use = i.Invoke; else if (t != null) use = t.Toggle; else if (s != null) use = s.Select; else if (x != null) use = at.Mark == "aberto" ? (Action)x.Collapse : x.Expand;
+                if (i != null || t != null || s != null) { IntPtr own = Window_(e); bool again = own != IntPtr.Zero && own == knocked; knocked = IntPtr.Zero; if (!again && Knock(own) == true) { knocked = own; Thread.Sleep(30); return null; } } /* a window that is not in front may ignore the first: the second time in a row goes the other way */
                 if (use != null) { bool bad = false; Thread go = new Thread(delegate() { try { use(); } catch (Exception) { bad = true; } }); go.IsBackground = true; go.Start(); go.Join(900); if (!bad) return null; } // a button that opens a dialog only comes back when the dialog closes
             }
             int[] o = Try<int[]>(delegate { IUIAutomationScrollItemPattern q = Way<IUIAutomationScrollItemPattern>(e, Scroll_); if (q != null) try { q.ScrollIntoView(); } catch (COMException) { } tagPOINT c; if (e.GetClickablePoint(out c) != 0) return new int[] { c.x, c.y }; tagRECT r = e.CurrentBoundingRectangle; return r.right - r.left < 1 ? null : new int[] { (r.left + r.right) / 2, (r.top + r.bottom) / 2 }; }, 1500); return o == null ? Gone : Tap(target, o[0], o[1], times, right);
