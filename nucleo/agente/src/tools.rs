@@ -10,6 +10,7 @@ type Field = (&'static str, bool, &'static str);
 pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("buscar_na_web", "Busca no Google fatos atuais: notícias, preços, placares, lugares, horários.", &[("pergunta", true, "o que buscar")]),
     ("ler_pagina", "Lê o texto de uma página da internet.", &[("endereco", true, "começando com https://")]),
+    ("jogos_gratis", "Jogos pagos que estão de graça para resgatar agora na Epic, Steam e outras lojas.", &[]),
     ("clima", "Tempo agora e previsão de uma cidade.", &[("cidade", false, "vazio usa a da pessoa"), ("dias", false, "de 1 a 5")]),
     ("cotacao", "Cotação em reais, ao vivo.", &[("moeda", true, "USD, EUR, GBP, ARS, JPY, CAD, CHF ou BTC"), ("valor", false, "quanto converter"), ("de_reais", false, "true para converter reais na moeda")]),
     ("calcular", "Conta exata ou conversão de medida. Use sempre que houver número.", &[("conta", true, "como 1500*(1+0.01)^12, 18% de 340, sqrt(2) ou 5 milhas em km")]),
@@ -40,7 +41,6 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
 /// What is only in the program with the window, and what it is called.
 pub const ELSEWHERE: &[(&str, &str)] = &[
     ("lojas_de_jogos", "o que é das lojas de jogos"),
-    ("jogos_gratis", "a lista de jogos de graça"),
     ("tempo_de_jogo", "o tempo de jogo"),
     ("conselhos_do_hardware", "os conselhos sobre as peças"),
     ("casa", "a casa inteligente"),

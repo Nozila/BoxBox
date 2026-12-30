@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, english, flair, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, english, flair, gifts, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -983,6 +983,9 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "de novo" => landed::again(s(0), s(1)),
         "o que se quer" => Some(landed::wanted(s(0))),
         "está dentro" => landed::inside(s(0), &window(s(1)).expect("a window"), &|n| s(2).split('|').any(|p| p == n)).map(|x| x.name.clone()),
+        "de graça na Epic" => given(gifts::epic(s(0), moment(s(1)), 0)),
+        "de graça na Steam" => given(gifts::steam(s(0))),
+        "de graça em outras" => given(gifts::others(s(0), moment(s(1)))),
         "próxima dose" => landed::dose(s(0), s(1)),
         "quanto cresceu" => landed::grew(s(0), s(1)),
         "o que nega" => landed::denied(s(0), s(1), s(2)),
@@ -1082,6 +1085,12 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     }
 }
 
+/// Each game with what is known of it. None: that is not a list.
+fn given(l: Option<Vec<gifts::Gift>>) -> Option<String> {
+    let when = |t: Option<Moment>| t.map(|t| t.stamp()).unwrap_or_default();
+    Some(l?.iter().map(|g| format!("{}|{}|{}|{}|{}|{}", g.title, g.shop, g.link, when(g.from), when(g.until), if g.key { "código" } else { "" })).collect::<Vec<_>>().join(" ¦ "))
+}
+
 /// The one that was asked for is there and cannot be opened: the one beside it is not it. The C# still opens the other.
 #[test]
 fn what_cannot_be_opened_is_not_traded_for_the_one_beside() {
@@ -1111,6 +1120,9 @@ impl kit::House for Alone {
 
     fn search(&self, _: &str) -> kit::Found {
         Err(None)
+    }
+    fn gifts(&self) -> String {
+        String::new()
     }
     fn page(&self, _: &str) -> String {
         "Loja\nPreços".to_owned()

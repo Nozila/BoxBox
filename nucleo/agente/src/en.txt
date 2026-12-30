@@ -139,6 +139,12 @@ Acabou o tempo do timer.	The timer is up.
 Acabou o tempo: 	Time is up: 
 Alarme das 	Alarm for 
 Alarme: 	Alarm: 
+Jogo surpresa	Mystery game
+As lojas não responderam agora. Tente daqui a pouco.	The stores didn't answer right now. Try again in a while.
+Só até 	Only until 
+Vai até 	Until 
+Nenhum jogo grátis para resgatar na Epic nem na Steam agora.	No free games to claim on Epic or Steam right now.
+ não respondeu agora.	 didn't answer right now.
 \nEsta ideia veio depois de eu ler algo de fora. Só aceite se fizer sentido para você.	\nThis idea came after I read something from outside. Only accept it if it makes sense to you.
 Não achei nada sobre isso nas nossas conversas.	I didn't find anything about this in our conversations.
 Achei uma conversa:	I found one conversation:
@@ -222,6 +228,7 @@ Outra parte do Box Box está mexendo em arquivos agora. Não mexi em nada; tente
 Não mexi em nenhum: estão em uso, mudaram de lugar ou o Windows não deixou.	I didn't touch any: they're in use, they moved or Windows didn't allow it.
 Não achei a cidade 	I couldn't find the city 
 \nFontes: 	\nSources: 
+Perguntando às lojas…	Asking the stores…
 Até mais.	See you.
 Oi. O que você precisa?	Hi. What do you need?
 Downloads	Downloads
@@ -274,6 +281,7 @@ Alguns exemplos do que eu entendo aqui:\n• Tempo: timer de 10 minutos, me acor
 O que se repete eu ainda não marco por aqui: isso fica no programa com janela, em Agente, Tarefas. Um lembrete de uma vez eu marco: me lembra às 19:50 de ver o limite.	I can't set things that repeat from here yet: that's in the app with windows, under Agent, Tasks. A one-time reminder I can set: remind me at 7:50 pm to check the limit.
 Ficar de olho em algo até acontecer eu ainda não faço por aqui: isso fica no programa com janela, em Agente, Tarefas. Com hora marcada eu aviso: me lembra às 19:50 de ver o limite.	I can't watch for something to happen from here yet: that's in the app with windows, under Agent, Tasks. At a set time I can remind you: remind me at 7:50 pm to check the limit.
 Parece um pedido para mais tarde, e fazer sozinho na hora marcada eu ainda não faço por aqui. Se é para agora, peça sem a hora.	This looks like a request for later, and I can't do things on my own at a set time from here yet. If it's for now, ask without the time.
+Em outras lojas:	In other stores:
 Lembrete marcado para 	Reminder set for 
  correndo.	 running.
 Alarme marcado para 	Alarm set for 

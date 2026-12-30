@@ -47,6 +47,8 @@ pub trait House {
     /// The text of a page, already without what is not to be read.
     fn page(&self, url: &str) -> String;
     fn search(&self, question: &str) -> Found;
+    /// The games that are free now.
+    fn gifts(&self) -> String;
     fn rate(&self, coin: &str, amount: Decimal, from_reais: bool) -> String;
     fn weather(&self, city: &str, days: i64) -> String;
     fn computer(&self) -> String;
@@ -132,6 +134,7 @@ fn label(tool: &str) -> &'static str {
     match tool {
         "buscar_na_web" => "Buscando na web…",
         "ler_pagina" => "Lendo a página…",
+        "jogos_gratis" => "Perguntando às lojas…",
         "clima" => "Olhando o tempo…",
         "cotacao" => "Vendo a cotação…",
         "arquivos" | "ler_arquivo" | "mexer_em_arquivos" => "Olhando seus arquivos…",
@@ -230,6 +233,10 @@ impl<'a> Kit<'a> {
                     Err(None) if !self.closed.get() && !self.outside.get() => none("A busca direta não está liberada nesta chave. Para procurar na internet, chame usar_computador com o pedido inteiro, que ele procura no navegador; se já souber o endereço, use ler_pagina."),
                     Err(None) => none("A busca do Google não está liberada nesta chave. Responda com o que você sabe, dizendo que não pôde confirmar."),
                 }
+            }
+            "jogos_gratis" => {
+                self.outside.set(true);
+                house.gifts()
             }
             "clima" => {
                 let city = s(g, "cidade");

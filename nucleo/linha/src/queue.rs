@@ -44,7 +44,7 @@ fn utc() -> i64 {
 
 impl<'a> Queue<'a> {
     pub fn new(choice: Choice, engine: Option<&'a Engine>, keys: &'a dyn Keys, tab: &'a dyn Ledger, stop: &Stop) -> Queue<'a> {
-        let zone = home::now().seconds() - utc();
+        let zone = home::zone();
         Queue { choice, engine, post: Post::here(), keys, tab, stop: stop.clone(), home: None, news: RefCell::default(), told: RefCell::default(), zone: Cell::new(zone) }
     }
 

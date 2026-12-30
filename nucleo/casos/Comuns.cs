@@ -255,6 +255,9 @@ namespace BoxBox
                 case "de novo": return Landed.Again(a(0), a(1));
                 case "o que se quer": return Landed.Wanted(a(0));
                 case "está dentro": { List<string> past = new List<string>(a(2).Split('|')); Sight list = Window_(a(1), "app.exe"); foreach (Spot x in list.Spots) if (x.Name.EndsWith(" (não dá)")) { x.Off = true; x.Name = x.Name.Substring(0, x.Name.Length - 9); } Spot at = Landed.Inside(a(0), list, delegate(string n) { return past.Contains(n); }); return at == null ? null : at.Name; }
+                case "de graça na Epic": return Given_(delegate { return Gifts.Epic(a(0), DateTime.SpecifyKind(DateTime.Parse(a(1), CultureInfo.InvariantCulture), DateTimeKind.Utc)); });
+                case "de graça na Steam": return Given_(delegate { return Gifts.Steam(a(0)); });
+                case "de graça em outras": return Given_(delegate { return Gifts.Others(a(0), DateTime.Parse(a(1), CultureInfo.InvariantCulture)); });
                 case "próxima dose": return Landed.Dose(a(0), a(1));
                 case "quanto cresceu": return Landed.Grew(a(0), a(1));
                 case "o que nega": return Landed.Denied(a(0), a(1), a(2));
@@ -310,6 +313,8 @@ namespace BoxBox
             finally { Drawer.Fake = was; Drawer.Folder = kept; Shift.Bin = bin; Directory.Delete(root, true); }
         }
 
+        /// Each game with what is known of it. null: that is not a list.
+        static string Given_(Func<List<Freebie>> ask) { List<Freebie> l; try { l = ask(); } catch (InvalidOperationException) { return null; } return string.Join(" ¦ ", l.ConvertAll<string>(delegate(Freebie g) { return g.Title + "|" + g.Store + "|" + g.Link + "|" + g.From + "|" + g.Until + "|" + (g.Key ? "código" : ""); }).ToArray()); }
         static List<string> Rows_(string s) { return new List<string>(s.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries)); }
 
         /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.

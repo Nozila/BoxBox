@@ -158,6 +158,11 @@ pub(crate) fn cut(s: &str, most: usize) -> &str {
     end.map_or(s, |(i, _)| &s[..i])
 }
 
+/// A piece of text of a page, with its letters in place of their names.
+pub fn plain_text(s: &str) -> String {
+    spaced(&once(s))
+}
+
 pub fn title(html: &str) -> String {
     let low = html.to_ascii_lowercase();
     let mut at = 0;

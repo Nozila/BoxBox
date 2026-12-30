@@ -1,12 +1,14 @@
 //! What the tools of the AI need of this computer: the diary, the files of the person, a page, the weather and what money is worth.
 use crate::book::Book;
 use crate::drawer::{self, Drawer};
+use crate::home;
 use crate::web::Web;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::diary::Diary;
 use boxbox_agente::facts::{days, days_at, place, place_at, rate, rate_at, Decimal, NO_RATE, NO_SKY};
 use boxbox_agente::json::Json;
+use boxbox_agente::gifts;
 use boxbox_agente::kit::{Found, House};
 use boxbox_agente::lang::t;
 use boxbox_agente::page;
@@ -79,6 +81,12 @@ impl House for Errands<'_> {
 
     fn search(&self, question: &str) -> Found {
         (self.search)(question)
+    }
+
+    fn gifts(&self) -> String {
+        let got = gifts::SHOPS.map(|(_, at)| (self.get)(at).ok());
+        let [epic, steam, others] = got.each_ref().map(Option::as_deref);
+        gifts::says([epic.and_then(|j| gifts::epic(j, self.now, home::zone())), steam.and_then(gifts::steam), others.and_then(|j| gifts::others(j, self.now))], self.now)
     }
 
     fn rate(&self, coin: &str, amount: Decimal, from_reais: bool) -> String {

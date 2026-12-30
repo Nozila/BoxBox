@@ -278,7 +278,7 @@ impl Drawer {
         if l.is_empty() {
             return tr!("Não achei nenhum arquivo com “{}” no nome nas suas pastas{}", words, t(if whole { "." } else { ", mas são muitas e parei no meio. Diga mais uma palavra do nome." }));
         }
-        let zone = zone();
+        let zone = home::zone();
         let line = |f: &Found| {
             format!("\n• {}, {}, {}", self.short(&f.path), size(f.size), whole_date(local(f.at, zone)))
         };
@@ -305,7 +305,7 @@ impl Drawer {
 
     /// Where each loose file would go. A folder that somebody made stays as it is, and so does what is still arriving.
     fn plan(&self, id: &str, month: bool, now: Moment) -> Vec<(PathBuf, PathBuf)> {
-        let (folder, zone, mut taken) = (self.folder(id), zone(), HashSet::new());
+        let (folder, zone, mut taken) = (self.folder(id), home::zone(), HashSet::new());
         let mut l: Vec<(PathBuf, Metadata)> = fs::read_dir(folder).into_iter().flatten().flatten().filter_map(|f| Some((f.path(), f.metadata().ok()?))).collect();
         l.sort_by(|a, b| a.0.cmp(&b.0));
         let stays = |p: &Path, m: &Metadata, at: Moment| !m.is_file() || apart(p, m) || is_in(&end(p), "lnk url desktop webloc ini crdownload part partial tmp download opdownload") || (now.seconds() - at.seconds()).abs() < 120;
@@ -711,13 +711,6 @@ fn sum(l: &[(PathBuf, PathBuf)]) -> String {
     n.sort_by_key(|x| std::cmp::Reverse(x.1));
     let said: Vec<String> = n.iter().take(6).map(|(g, c)| format!("{g} {c}")).collect();
     said.join(", ") + &if n.len() > 6 { tr!(" e mais {} pastas", n.len() - 6) } else { String::new() }
-}
-
-/// How far the clock of the person is from the one of the world, in seconds.
-fn zone() -> i64 {
-    let world = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let off = home::now().seconds() - Moment::since(i64::try_from(world).unwrap_or(0)).seconds();
-    (off as f64 / 60.0).round() as i64 * 60
 }
 
 fn local(t: SystemTime, zone: i64) -> Moment {
