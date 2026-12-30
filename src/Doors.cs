@@ -30,6 +30,21 @@ namespace BoxBox
         internal static string Ea(List<string> ids, Predicate<string> speaks) { return ids.Count == 0 ? null : speaks("origin2") ? "origin2://game/launch?offerIds=" + string.Join(",", ids.ToArray()) : speaks("link2ea") ? "link2ea://launchgame/" + ids[0] : null; }
         internal static bool Speaks(string way) { try { using (RegistryKey k = Registry.ClassesRoot.OpenSubKey(way)) return k != null && k.GetValue("URL Protocol") != null; } catch (System.Security.SecurityException) { return false; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
 
+        // ---- a store that is asked by its own program, with an order, and not by an address
+        const string GogMark = "gog-run:"; // only between the parts of this program: Windows does not know it
+        /// The games GOG Galaxy itself takes care of here. One that came from an installer without it is not there, and opens as it always did.
+        internal static HashSet<string> Kept(string file) { HashSet<string> l = new HashSet<string>(); if (file != null && File.Exists(file)) Galaxy.Open(file, false, delegate(IntPtr db) { Galaxy.Ask(db, "SELECT DISTINCT productId FROM InstalledBaseProducts", delegate(string[] r) { if (Regex.IsMatch(r[0] ?? "", @"^\d{1,20}$")) l.Add(r[0]); }); }); return l; }
+        /// Through Galaxy the hours count, the achievements arrive and the saves go to the cloud, which the program of the game alone does not do. null: it opens by its own program.
+        internal static string Gog(string id, string folder, HashSet<string> kept) { return id == null || !kept.Contains(id) || string.IsNullOrEmpty(folder) || folder.IndexOfAny(new char[] { '"', '|' }) >= 0 ? null : GogMark + id + "|" + folder.TrimEnd('\\'); }
+        static string GalaxyExe { get { try { using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\GOG.com\GalaxyClient\paths")) { string d = k == null ? null : k.GetValue("client") as string, f = string.IsNullOrEmpty(d) ? null : Path.Combine(d.Trim('"'), "GalaxyClient.exe"); return f != null && File.Exists(f) ? f : null; } } catch (System.Security.SecurityException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } return null; } }
+        internal static HashSet<string> Kept() { return GalaxyExe == null ? new HashSet<string>() : Kept(Galaxy.Where); }
+        /// The program and what is said to it, for a door that is an order. null: it is an address or a program, and Windows opens it as it is. The words are the ones of the shortcuts GOG makes (Playnite, GogLibrary.cs).
+        internal static string[] Order(string door, string galaxy)
+        {
+            if (door == null || !door.StartsWith(GogMark, StringComparison.Ordinal)) return null; string[] p = door.Substring(GogMark.Length).Split('|'); return galaxy == null ? new string[] { "goggalaxy://openGameView/gog_" + p[0], "" } : new string[] { galaxy, "/launchViaAutostart /gameId=" + p[0] + " /command=runGame /path=\"" + p[1] + "\"" };
+        }
+        internal static string[] Order(string door) { return Order(door, GalaxyExe); }
+
         // ---- Battle.net
         /// What Windows calls each game, and the word Battle.net opens it by. Only what Playnite (BattleNetGames.cs) and LBK Launcher (battlenet-exec-codes.ts) both say. One that is not here is opened by its own program, as before.
         static readonly string[] Codes = { "wow|WoW", "diablo3|D3", "s1|S1", "s2|S2", "hs_beta|WTCG", "heroes|Hero", "prometheus|Pro", "viper|VIPR", "odin|ODIN", "w3|W3", "lazarus|LAZR", "zeus|ZEUS", "wlby|WLBY", "osi|OSI", "rtro|RTRO", "fore|FORE", "anbs|ANBS", "auks|AUKS", "fenris|Fen", "w1r|W1R", "w2r|W2R", "gryphon|GRY" };
