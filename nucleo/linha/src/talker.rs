@@ -381,12 +381,18 @@ impl Talker<'_> {
             });
             return Some(Turn::Says(says));
         }
+        if let deed::Next::Says(says) = next {
+            // It is asked where the person is, whatever other conversation has the same words.
+            self.keep(|d| {
+                let here = d.here();
+                d.heard(true, what, now, &How { into: Some(&here), ..How::default() });
+                d.heard(false, &says, now, &How::default());
+            });
+            return Some(Turn::Says(says));
+        }
         self.keep(|d| d.heard(true, what, now, &How::default()));
         Some(match next {
-            deed::Next::Says(says) | deed::Next::Opens { says, .. } => {
-                self.keep(|d| d.heard(false, &says, now, &How::default()));
-                Turn::Says(says)
-            }
+            deed::Next::Says(says) | deed::Next::Opens { says, .. } => Turn::Says(says),
             deed::Next::Does { says, request, given } => {
                 aside(&says);
                 Turn::Does(deed::join(&request, given.as_deref()))

@@ -284,8 +284,18 @@ fn apart(d: &mut Diary, what: &str, now: Moment, at: &str, acts: &dyn Fn(&str) -
     let stay = at.to_owned();
     let mate = d.setup("Mates").map_or(&[][..], Json::list).iter().any(|m| said(m, "Topic") == at);
     let Some(t) = get_mut(d, at) else { return stay };
+    let doubt = t.get("Doubt").and_then(Json::str).map(str::to_owned);
     t.put("Doubt", Json::Null);
     let (count, name, when) = (t.count("Count"), said(t, "Name").to_owned(), time(t, "Time"));
+    // It was going to begin another one, but "quanto tempo ele demora?" points at something of the one before.
+    if let Some(back) = doubt.filter(|_| count == 0) {
+        let p = plain(what).trim().to_owned();
+        if points().hit(&p) && settled(&p) == p && get(d, &back).is_some() {
+            d.list_mut("Topics").retain(|t| said(t, "Id") != at);
+            return back;
+        }
+    }
+    let Some(t) = get(d, at) else { return stay };
     let about: Vec<String> = t.get("About").map_or(&[][..], Json::list).iter().filter_map(Json::str).map(str::to_owned).collect();
     let (p, says) = (plain(what).trim().to_owned(), stems(what));
     if count == 0 || mate || says.len() < 2 || joins(&p) {

@@ -217,7 +217,7 @@ fn the_account_is_chosen_without_an_ai() {
     let shop = window("lua.exe", "Lua Torta", vec![spot("botão", "Loja", (10, 10, 80, 30)), spot("botão", "Biblioteca", (100, 10, 80, 30)), spot("texto", "Novidades da semana", (10, 80, 300, 30))]);
     for (address, answers, good, did, asked) in [
         ("lua", vec!["a segunda"], true, vec!["abrir lua", "clicar marina"], 1),
-        ("lua://loja", vec!["rafa"], true, vec!["abrir lua://loja", "clicar rafa", "abrir lua://loja"], 1),
+        ("https://lua.example/loja", vec!["rafa"], true, vec!["abrir https://lua.example/loja", "clicar rafa", "abrir https://lua.example/loja"], 1),
         // With nobody to say it, nothing is chosen.
         ("lua", vec![], false, vec!["abrir lua"], 1),
     ] {

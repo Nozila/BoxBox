@@ -298,7 +298,7 @@ namespace BoxBox
                     {
                         DateTime now = new DateTime(2026, 12, 30, 9, 0, 0); Diary d = Diary.Parse(a(0)); List<string> o = new List<string>(); foreach (string x in a(1).Split('¦'))
                         {
-                            Around r = new Around(); r.Now = now; r.Config = new Config(); r.Config.Repair(); string text = x.Trim(); Reply y = Brain.Takes(text, d, r) ?? Brain.Itself(text, d, r); if (y == null) { o.Add("nada"); continue; } d.Heard(true, text, now); d.Heard(false, y.Text, now); Topic at = Topic.Get(d, Topic.Now(d)); o.Add(y.Text + " [" + (at == null ? "" : at.Name) + "]");
+                            Around r = new Around(); r.Now = now; r.Config = new Config(); r.Config.Repair(); string text = x.Trim(); Reply y = Brain.Takes(text, d, r) ?? Brain.Itself(text, d, r); if (y == null) { o.Add("nada"); continue; } d.Into = Topic.Now(d); d.Heard(true, text, now); d.Heard(false, y.Text, now); Topic at = Topic.Get(d, Topic.Now(d)); o.Add(y.Text + " [" + (at == null ? "" : at.Name) + "]");
                         }
                         return string.Join(" ¦ ", o.ToArray());
                     }

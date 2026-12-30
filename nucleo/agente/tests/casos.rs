@@ -1206,12 +1206,12 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             };
             let all = s(1).split('¦').map(|x| {
                 let (says, into) = match deed::next(x.trim(), &mut d, now, &home) {
-                    Some(deed::Next::Says(says)) => (says, None),
-                    Some(deed::Next::Opens { says, topic }) => (says, Some(topic)),
+                    Some(deed::Next::Says(says)) => (says, d.here()),
+                    Some(deed::Next::Opens { says, topic }) => (says, topic),
                     _ => return none(),
                 };
                 for (mine, text) in [(true, x.trim()), (false, says.as_str())] {
-                    d.heard(mine, text, now, &diary::How { into: into.as_deref(), ..diary::How::default() });
+                    d.heard(mine, text, now, &diary::How { into: Some(&into), ..diary::How::default() });
                 }
                 format!("{says} [{}]", name(&d))
             });

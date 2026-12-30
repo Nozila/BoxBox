@@ -118,6 +118,11 @@ impl Diary {
     }
 
     /// Where the person lives, "" when that was not said.
+    /// The conversation the person is in.
+    pub fn here(&self) -> String {
+        topics::now(self)
+    }
+
     pub fn city(&self) -> &str {
         self.field("City").and_then(Json::str).unwrap_or("")
     }
