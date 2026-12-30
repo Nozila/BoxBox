@@ -80,6 +80,12 @@ namespace BoxBox
             }
             finally { k.Dispose(); }
         }
+        /// In a mouse whose buttons have names, the button of the layer is let go first: the other one is given back while it is still held.
+        static void Layer_()
+        {
+            PretendGear g = new PretendGear(0x2202, 0x8061, 0x1B04); MouseWire m = MouseWire.Find(g); if (m == null) { Check("mouse inventado", false); return; } List<string> heard = new List<string>(); m.Pressed = delegate(int k, bool d) { heard.Add(k + (d ? "+" : "-")); };
+            MouseSheet w = new MouseSheet(); w.Duties["82"] = Work("shift"); w.Second["83"] = Work("key", 0x41); w.Repair(); m.Take(w); m.Shift(w, true); g.Says(0x1B04, 0, 0x52, 0, 0x53); m.Shift(w, false); Check("soltar primeiro o botão da camada não deixa o outro preso: " + string.Join(" ", heard.ToArray()), string.Join(" ", heard.ToArray()) == "82+ 83+ 83-" && !g.Taken[0x53]);
+        }
         // ---- fim
     }
 }

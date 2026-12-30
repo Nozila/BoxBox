@@ -130,7 +130,7 @@ namespace BoxBox
         {
             Logi.IEar ear = wire as Logi.IEar; if (ear != null && !hearing && (woke != 0 || all || want.Duties.Count > 0)) { ear.Listen(Heard); hearing = true; } if (ear == null || ids.Length == 0) return want.Duties.Count == 0; bool ok = true;
             if (buttons > 0) { bool need = all || want.Duties.Count > 0; if (need) { ok = Ask(map, 1) != null; spying = true; } else if (spying) { Ask(map, 2); spying = false; Now(new List<int>()); } return ok; }
-            foreach (int k in ids) { bool need = want.For(k, Layer) != null; if (!need && !away.Contains(k)) continue; byte[] p = Ask(keys, 2, (byte)(k >> 8), (byte)k); if (p == null) { ok = false; continue; } if (((p[2] & 1) != 0) != need) ok &= Ask(keys, 3, (byte)(k >> 8), (byte)k, (byte)(need ? 3 : 2), 0, 0) != null; if (need) away.Add(k); else away.Remove(k); } return ok;
+            foreach (int k in ids) { bool need = want.For(k, Layer) != null; if (!need && !away.Contains(k)) continue; byte[] p = Ask(keys, 2, (byte)(k >> 8), (byte)k); if (p == null) { ok = false; continue; } if (((p[2] & 1) != 0) != need) ok &= Ask(keys, 3, (byte)(k >> 8), (byte)k, (byte)(need ? 3 : 2), 0, 0) != null; if (need) away.Add(k); else { away.Remove(k); List<int> still = new List<int>(Down); if (still.Remove(k)) Now(still); /* it will not tell when this one goes up any more */ } } return ok;
         }
 
         // ---- changing, always in the memory that is lost
