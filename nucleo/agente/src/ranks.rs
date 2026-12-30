@@ -13,8 +13,8 @@ struct Value {
 
 /// 1 when the question wants the highest, -1 for the lowest. None when it is neither, or both.
 fn side(ask: &str) -> Option<f64> {
-    let low = rx!(r"\bmais (?:cedo|barat[oa]s?|leves?|curt[oa]s?|perto|baix[oa]s?)\b|\bmenor(?:es)?\b|\b(?:earliest|cheapest|lightest|shortest|closest|smallest|lowest)\b").hit(ask);
-    let high = rx!(r"\bmais (?:tarde|car[oa]s?|pesad[oa]s?|long[oea]s?|distantes?|alt[oa]s?)\b|\bmaior(?:es)?\b|\b(?:latest|heaviest|longest|farthest|biggest|largest|highest)\b|\bmost expensive\b").hit(ask);
+    let low = rx!(r"\bmais (?:cedo|barat[oa]s?|leves?|curt[oa]s?|perto|baix[oa]s?|vazi[oa]s?|ras[oa]s?|estreit[oa]s?|fri[oa]s?|pequen[oa]s?)\b|\bmenor(?:es)?\b|\b(?:earliest|cheapest|lightest|shortest|closest|smallest|lowest)\b").hit(ask);
+    let high = rx!(r"\bmais (?:tarde|car[oa]s?|pesad[oa]s?|long[oea]s?|distantes?|alt[oa]s?|chei[oa]s?|fund[oa]s?|larg[oa]s?|quentes?|grandes?)\b|\bmaior(?:es)?\b|\b(?:latest|heaviest|longest|farthest|biggest|largest|highest)\b|\bmost expensive\b").hit(ask);
     (low != high).then_some(if high { 1.0 } else { -1.0 })
 }
 
@@ -68,6 +68,9 @@ pub fn ranked(request: &str, says: &str, screen: &str) -> Option<String> {
         let cut = line.find(", ").filter(|c| *c > 0)?;
         let who = plain(&line[..cut]).trim().to_owned();
         named |= units(&who) > 1 && Rx::new(&format!(r"(?<![\p{{L}}\d]){}(?![\p{{L}}\d])", escape(&who))).hit(&say);
+        // "River das Pedras" is still the Rio das Pedras.
+        let own: Vec<String> = words(&who).into_iter().filter(|w| units(w) > 4).collect();
+        named |= !own.is_empty() && own.iter().all(|w| words(&say).contains(w));
         let row: Vec<Value> = numbers.all(&line[cut..]).iter().filter_map(|m| value(m, clock)).collect();
         if row.is_empty() {
             return None;

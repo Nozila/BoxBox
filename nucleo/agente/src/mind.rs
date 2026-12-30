@@ -1,5 +1,6 @@
 //! The AI, and the small closed questions that it is asked. It comes from outside behind [`Mind`]: the one of this computer, any
 //! other, or one that was invented for a test. What it answers is always checked here against the screen.
+use crate::landed::offtopic;
 use crate::checks::{asks, borrowed, doors, fits, swapped};
 use crate::clock::Moment;
 use crate::done::{settle, Proof, YesNo};
@@ -172,7 +173,7 @@ pub(crate) fn told(mind: &dyn Mind, request: &str, screen: &str, now: Moment, mo
     if let Some(at) = elsewhen(request, &says, screen).or_else(|| turn(request, &says, screen)).or_else(|| backed(request, &says, &line, screen)) {
         return Some(at);
     }
-    if astray(request, &says, &line, screen) {
+    if astray(request, &says, &line, screen) || offtopic(request, &format!("{says} {line}"), screen) {
         return None;
     }
     if let Some(top) = top(request, &says, screen, now, month_first) {
@@ -231,8 +232,8 @@ pub(crate) fn field(mind: &dyn Mind, request: &str, name: &str, seen: &Sight) ->
 }
 
 /// "Não aparece", "não encontrei": to say that it was not found is not an answer.
-pub(crate) fn blank(says: &str) -> bool {
-    rx!(r"\b(?:nao (?:mostra|aparece|apareceu|encontrei|achei|consta|exibe|informa|esta visivel|da para ver|consegui)|not (?:shown|visible|displayed)|(?:does|did) not (?:show|appear)|could not find|couldn't find)\b").hit(&plain(says))
+pub fn blank(says: &str) -> bool {
+    rx!(r"\b(?:nao (?:menciona|cita|diz|mostra|aparece|apareceu|encontrei|achei|consta|exibe|informa|esta visivel|da para ver|consegui)|not (?:shown|visible|displayed)|(?:(?:does|did) not|doesn't) (?:show|appear|mention|say|specify|indicate)|could not find|couldn't find)\b").hit(&plain(says))
 }
 
 /// No markdown, and not much longer than what was asked for: `Ai.Trim`.

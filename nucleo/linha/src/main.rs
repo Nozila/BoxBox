@@ -6,6 +6,7 @@ use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::inquiry::Net;
+use boxbox_agente::lang;
 use boxbox_agente::makers::{GEMINI, OWN};
 use boxbox_agente::mind::Mind;
 use boxbox_agente::native::WIDE;
@@ -15,6 +16,7 @@ use boxbox_agente::sight::list;
 use boxbox_linha::book::Book;
 use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
+use boxbox_linha::errands;
 use boxbox_linha::home;
 use boxbox_linha::ias;
 use boxbox_linha::keys::Ring;
@@ -24,9 +26,10 @@ use boxbox_linha::papers;
 use boxbox_linha::playing::Games;
 use boxbox_linha::queue::Queue;
 use boxbox_linha::screen::Reader;
+use boxbox_linha::starts;
 use boxbox_linha::sketch::{self, Company, Desk};
 use boxbox_linha::tab::{self, Tab};
-use boxbox_linha::talker::{watch, Talker};
+use boxbox_linha::talker::{watch, watch_alone, Talker};
 use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::cell::RefCell;
@@ -42,7 +45,9 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha conversa [frase]          responde e lembra: lembretes, compras, gastos, notas, agenda, contas e o que já foi
                                          dito. Sem a frase, fica conversando. conversa ajuda mostra exemplos
-  boxbox-linha avisa                     fica aberto e avisa na hora o que você marcou
+  boxbox-linha idioma [pt|en|sistema]    a língua da conversa e dos avisos
+  boxbox-linha avisa                     fica aberto e avisa na hora o que você marcou. No Linux e no Mac, avisa ligar faz
+                                         isso abrir sozinho com o computador, e avisa desligar tira
   boxbox-linha desenha <pedido> [arquivo.png]
                                          faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do
                                          mesmo jeito (desenha pinta a casa de azul), desenha tira o fundo ou
@@ -370,6 +375,9 @@ fn computer() -> End {
     End { good: true, says: lines.join("\n"), open: None }
 }
 
+/// How much the AI may write at once: also a whole document, inside a call.
+const LONG: usize = 3000;
+
 /// Asks the line of AIs, or the one of this computer. None when there is none.
 fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String>> {
     let file = home::file();
@@ -386,7 +394,7 @@ fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String
         return Some(Err(why));
     }
     eprintln!("Pensando…");
-    let said = mind.write(system, user).map(|l| l.join("\n")).map_err(|e| e.0);
+    let said = mind.tell(system, user, None, LONG).map_err(|e| e.0);
     if let Some(note) = mind.note() {
         eprintln!("{}", shown(&note));
     }
@@ -394,23 +402,63 @@ fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String
 }
 
 /// The conversation: one sentence, or until the person leaves.
+/// In the language of the person.
+fn within(book: &Book, what: impl FnOnce() -> End) -> End {
+    lang::place(home::money(), home::month_first());
+    lang::within(home::english(book.folder()), what)
+}
+
+/// Says the language of the conversation, or keeps another.
+fn tongue(to: Option<&str>) -> End {
+    let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que essa escolha fica guardada.") };
+    let to = to.map(|s| s.to_lowercase());
+    let to = match to.as_deref() {
+        None => None,
+        Some("pt" | "português" | "portugues" | "portuguese") => Some("pt"),
+        Some("en" | "inglês" | "ingles" | "english") => Some("en"),
+        Some("sistema" | "system" | "auto") => Some("sistema"),
+        _ => return no("Use boxbox-linha idioma pt, en ou sistema."),
+    };
+    if let Some(to) = to {
+        if let Err(e) = home::keep_tongue(book.folder(), to) {
+            return no(&format!("Não consegui guardar o idioma: {e}"));
+        }
+    }
+    let says = if home::english(book.folder()) { "The conversation is in English. To change it: boxbox-linha idioma pt" } else { "A conversa está em português. Para mudar: boxbox-linha idioma en" };
+    End { good: true, ..no(says) }
+}
+
 fn talks(said: &str) -> End {
     let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que a conversa fica guardada.") };
+    within(&book.clone(), || talk(book, said))
+}
+
+fn talk(book: Book, said: &str) -> End {
     let stop = Stop::default();
     let think = |system: &str, user: &str| thinks(system, user, &stop);
-    let talker = Talker { book, think: &think, stop: stop.clone() };
+    let (state, get) = (|| computer().says, |url: &str| errands::get(url, &stop));
+    let drawer = errands::drawer(&book);
+    let talker = Talker { book, think: &think, computer: &state, get: &get, drawer, stop: stop.clone() };
     let mut act = |request: &str, with: Option<&mut Console<std::io::Stderr>>| does(request, false, with).says;
     let says = if said.trim().is_empty() { talker.stay(&mut act) } else { talker.once(said, &mut act) };
     End { good: true, ..no(&says) }
 }
 
 /// Stays on to tell what was marked.
-fn watches() -> End {
-    let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
-    match watch(&book) {
+fn watches(how: &[String]) -> End {
+    let folder = how.get(1).map(Path::new).filter(|p| p.is_absolute());
+    let Some(book) = folder.map(Book::at).or_else(Book::here) else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
+    let what = match how.first().map(String::as_str) {
+        None => watch,
+        Some(starts::ALONE) => watch_alone,
+        Some("ligar" | "liga" | "on") => starts::turn_on,
+        Some("desligar" | "desliga" | "off") => |_: &Book| starts::turn_off(),
+        Some(_) => return no("Use boxbox-linha avisa, avisa ligar ou avisa desligar."),
+    };
+    within(&book, || match what(&book) {
         Ok(says) => End { good: true, ..no(&says) },
         Err(why) => no(&why),
-    }
+    })
 }
 
 /// Until the person tells it to stop. Everything that is answered here is in 127.0.0.1.
@@ -462,7 +510,8 @@ fn main() -> ExitCode {
         Some((what, rest)) if what == "desenha" && !rest.concat().trim().is_empty() => draws(rest),
         Some((what, [])) if what == "computador" => computer(),
         Some((what, rest)) if what == "conversa" => talks(&rest.join(" ")),
-        Some((what, [])) if what == "avisa" => watches(),
+        Some((what, rest)) if what == "avisa" && rest.len() < 3 => watches(rest),
+        Some((what, rest)) if what == "idioma" && rest.len() < 2 => tongue(rest.first().map(String::as_str)),
         Some((what, rest)) if what == "ia" => match ias::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
             Ok(says) => End { good: true, ..no(&says) },
             Err(why) => no(&why),

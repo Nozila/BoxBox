@@ -90,10 +90,16 @@ fn plain(b: &[u8]) -> String {
     }
 }
 
+/// Its name says that it is of a kind that is read here.
+pub fn reads(file: &Path) -> bool {
+    let kind = file.extension().unwrap_or_default().to_string_lossy().to_lowercase();
+    TEXTS.contains(&kind.as_str()) || ["docx", "xlsx", "pptx", "pdf"].contains(&kind.as_str())
+}
+
 /// What is written in it, or why that is not known.
 pub fn read(file: &Path) -> Result<String, String> {
     let kind = file.extension().unwrap_or_default().to_string_lossy().to_lowercase();
-    if !TEXTS.contains(&kind.as_str()) && !["docx", "xlsx", "pptx", "pdf"].contains(&kind.as_str()) {
+    if !reads(file) {
         let mut why = "Ainda não leio esse tipo de arquivo".to_owned();
         if !kind.is_empty() {
             let _ = write!(why, " (.{kind})");

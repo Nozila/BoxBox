@@ -89,7 +89,7 @@ fn root(verb: &str) -> Option<String> {
 }
 
 /// Verbs that say nothing of what is to be done: another word does.
-const LIGHT: &str = "po(?:e|r|nha)|bot(?:a|e|ar)|coloc(?:a|ar)|coloque|mand(?:a|e|ar)|deix(?:a|e|ar)|pe(?:de|dir|ca)|faz|faca|fazer|quero|preciso|liga|ligue|ligar|ativa|ative|ativar|marca|marque|marcar|muda|mude|mudar|troca|troque|trocar|escolhe|escolha|escolher|salva|salve|salvar|usa|use|usar";
+pub(crate) const LIGHT: &str = "po(?:e|r|nha)|bot(?:a|e|ar)|coloc(?:a|ar)|coloque|mand(?:a|e|ar)|deix(?:a|e|ar)|pe(?:de|dir|ca)|faz|faca|fazer|quero|preciso|liga|ligue|ligar|ativa|ative|ativar|marca|marque|marcar|muda|mude|mudar|troca|troque|trocar|escolhe|escolha|escolher|salva|salve|salvar|usa|use|usar";
 static IS_LIGHT: LazyLock<Rx> = LazyLock::new(|| Rx::new(&format!("^(?:{LIGHT})$")));
 /// "Pede pra embrulhar": the second verb is the order.
 static SECOND: LazyLock<Rx> = LazyLock::new(|| Rx::new(&format!(r"^(?:{LIGHT})\b.*?\b(?:pra|para)(?: (?:me|a gente|eles?|elas?))? ([a-z]{{3,}}r(?:em)?)\b")));

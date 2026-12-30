@@ -38,6 +38,32 @@ const LISTS: [&str; 25] = [
     include_str!("../../../src/laboratorio-25.txt"),
 ];
 
+/// The ones written without looking at the agent, and how many requests each one has. They measure: what is in them stays out of
+/// the log, and nothing here is adjusted to them.
+const UNSEEN: [(&str, &str, usize); 12] = [
+    ("laboratorio-45.txt", include_str!("../../../src/laboratorio-45.txt"), 20),
+    ("laboratorio-46.txt", include_str!("../../../src/laboratorio-46.txt"), 20),
+    ("laboratorio-47.txt", include_str!("../../../src/laboratorio-47.txt"), 20),
+    ("laboratorio-48.txt", include_str!("../../../src/laboratorio-48.txt"), 20),
+    ("laboratorio-49.txt", include_str!("../../../src/laboratorio-49.txt"), 20),
+    ("laboratorio-50.txt", include_str!("../../../src/laboratorio-50.txt"), 20),
+    ("laboratorio-51.txt", include_str!("../../../src/laboratorio-51.txt"), 20),
+    ("laboratorio-52.txt", include_str!("../../../src/laboratorio-52.txt"), 20),
+    ("laboratorio-53.txt", include_str!("../../../src/laboratorio-53.txt"), 20),
+    ("laboratorio-54.txt", include_str!("../../../src/laboratorio-54.txt"), 20),
+    ("laboratorio-55.txt", include_str!("../../../src/laboratorio-55.txt"), 20),
+    ("laboratorio-56.txt", include_str!("../../../src/laboratorio-56.txt"), 20),
+];
+
+#[test]
+fn the_unseen_lists_can_be_read() {
+    for (file, list, many) in UNSEEN {
+        let all = World::load(list).unwrap_or_default();
+        println!("{file}: {} pedidos", all.len());
+        assert!(all.len() == many && all.iter().all(|w| w.broken().is_empty()), "{file}");
+    }
+}
+
 fn worlds(list: &str) -> Vec<World> {
     World::load(list).expect("a list")
 }
@@ -222,6 +248,25 @@ fn a_question_is_answered_with_what_is_on_the_screen() {
     let end = run(&mut w, &mind, &mut agrees());
     assert_eq!((w.score(end.good, &end.says), end.says.as_str()), (Score::Done, "Vence no dia 18/03."));
     assert_eq!(w.acts, ["clicar Boletos"]);
+}
+
+/// The AI goes on pressing the same button, and the line already says what was asked.
+#[test]
+fn what_was_asked_came_and_it_stops() {
+    let mut w = made("= o mapa tá em milha, passa pra quilômetro | pronto\n[inicio] mapa.exe | Mapa\ntexto:Mapa em milhas\nbotão:Outra unidade > pronto\n[pronto] mapa.exe | Mapa\ntexto:Mapa em quilômetros\nbotão:Outra unidade > inicio");
+    let end = run(&mut w, &Script::new(&[("clicar", "Outra unidade", "")]), &mut agrees());
+    assert_eq!((w.score(end.good, &end.says), end.says.as_str()), (Score::Done, "Mapa em quilômetros."));
+    assert_eq!(w.acts, ["clicar Outra unidade"]);
+}
+
+/// It says that the screen does not tell, and the thing that the question names was never opened.
+#[test]
+fn the_answer_is_inside_what_the_question_names() {
+    let mut w = made("= vai ter intérprete na oficina de tecido? | /intérprete/\n[inicio] feira.exe | Feira\nitem:Oficina de barro, 9h\nitem:Oficina de tecido, 11h > dentro\n[dentro] feira.exe | Oficina de tecido\ntexto:Com intérprete de Libras");
+    let found = r#"{"quer":"se tem","linha":"1 texto Com intérprete de Libras","achou":true,"resposta":"Sim, com intérprete de Libras."}"#;
+    let mind = Script::new(&[("pronto", "", "A tela não menciona intérprete.")]).knowing("Com intérprete", found);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((w.score(end.good, &end.says), w.acts.as_slice()), (Score::Done, ["clicar Oficina de tecido, 11h".to_owned()].as_slice()), "{}", end.says);
 }
 
 const RISKY: &str = "= apaga a conversa com o Rafa | apagada\n[inicio] chat.exe | Conversa com o Rafa\ntexto:Oi\nbotão:Excluir conversa > apagada\nbotão:Cancelar\n[apagada] chat.exe | Conversas\nitem:Marina\nitem:Leo";

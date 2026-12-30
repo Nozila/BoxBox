@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, photo, preview, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, sight, steps, strokes, sums, svg, talk, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, english, flair, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -42,6 +42,11 @@ fn spot(p: &str) -> Spot {
     let (rest, mark) = marked.map_or((rest, None), |(r, m)| (r, Some(m.to_owned())));
     let (name, value) = rest.split_once(" = ").unwrap_or((rest, ""));
     Spot { kind: kind.to_owned(), name: name.to_owned(), value: value.to_owned(), mark, off, ..Spot::default() }
+}
+
+/// "Bia, 6 anos|Altura: 90": the lines of the screens before.
+fn rows_of(s: &str) -> std::collections::HashSet<String> {
+    s.split('|').filter(|l| !l.is_empty()).map(str::to_owned).collect()
 }
 
 /// "Título|botão:Sair|item:Som (não dá)": a window, with the things on it. "" is no window. What comes after "+Título" is in
@@ -973,6 +978,24 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "orçamento" => yes(voice::gave_amount(s(0).parse().expect("an amount"), s(1), &spoken(s(2)))),
         "quem vem depois" => sequel::beside(s(0), s(1)),
         "a outra data" => sequel::turn(s(0), s(1), s(2)),
+        "veio o pedido" => landed::turned(s(0), &rows_of(s(1)), s(2)),
+        "feito de novo" => landed::redid(s(0), s(1), &rows_of(s(2)), s(3)),
+        "de novo" => landed::again(s(0), s(1)),
+        "o que se quer" => Some(landed::wanted(s(0))),
+        "está dentro" => landed::inside(s(0), &window(s(1)).expect("a window"), &|n| s(2).split('|').any(|p| p == n)).map(|x| x.name.clone()),
+        "cabe gente" => landed::room(s(0), s(1)),
+        "soma do total" => landed::total(s(0), &sequel::figures(s(1))),
+        "outro assunto" => yes(landed::offtopic(s(0), s(1), s(2))),
+        "já venceu" => landed::stale(s(1), s(2), moment(s(0))),
+        "trocar ou tirar" => landed::swap(s(0), s(1), &s(2).split('|').collect::<Vec<_>>()).map(str::to_owned),
+        "ainda está lá" => landed::still(s(0), s(1)),
+        "foi aplicado" => landed::applied(s(0), s(1), &rows_of(s(2)), s(3)),
+        "quem faz o quê" => landed::role(s(0), s(1)),
+        "item do pedido" => landed::entry(s(0), &screen(1), &past(s(2))),
+        "falta valer" => checks::pending(s(0), s(1), s(2)),
+        "mais de todos" => ranks::ranked(s(0), s(1), s(2)),
+        "última ou primeira" => landed::first(s(0), s(1), s(2)),
+        "não fala disso" => yes(mind::blank(s(0))),
         "troca de pessoa" => sequel::without(s(0), start(s(1)), s(2)).map(|(line, who)| format!("{line} | {who}")),
         "linha copiada errada" => sequel::real(s(0), s(1)),
         "pede conta" => yes(sequel::reckons(s(0))),
@@ -1001,8 +1024,110 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             }
             Some(format!("{} ¦ {}", out.join(" ¦ "), dump(&d)))
         }
+        "em português" => english::turn(s(0)),
+        "hora em português" => Some(english::time(s(0))),
+        "conversa em inglês" => {
+            let (mut now, mut d) = (moment(s(0)), diary::Diary::default());
+            // The tests of the C# are of someone in Brazil that reads English.
+            lang::place("R$", false);
+            Some(lang::within(true, || talked(&mut d, &mut now, s(1))).join(" ¦ "))
+        }
+        "chamada" => tools::meant(s(0)).map(|(name, with)| {
+            let Json::Map(l) = with else { panic!("not a map") };
+            let value = |v: &Json| match v {
+                Json::Bool(b) => tells(Some(*b)),
+                Json::Text(t) => t.clone(),
+                Json::Null => String::new(),
+                v => v.write(),
+            };
+            format!("{name} {}", l.iter().map(|(n, v)| format!("{n}={}", value(v))).collect::<Vec<_>>().join("; ")).trim_end().to_owned()
+        }),
+        "conta exata" => tools::eval(s(0)).map(tools::written),
+        "fala da pessoa" => Some(proof::voice(s(0))).filter(|v| !v.is_empty()),
+        "fala de si" => yes(proof::own(s(0))),
+        "pediu para esquecer" => yes(proof::drops(s(0))),
+        "é da pessoa" | "é o nome dela" | "é o orçamento dela" => {
+            let l: Vec<String> = s(2).split('¦').map(str::trim).filter(|x| !x.is_empty()).map(|x| format!("{{\"Mine\":true,\"Text\":{},\"Time\":\"2026-12-30T09:00:00\"}}", boxbox_agente::json::quoted(x))).collect();
+            let d = start_diary(&format!("{{\"Talk\":[{}]}}", l.join(",")));
+            yes(match what {
+                "é da pessoa" => proof::of(s(0), s(1), &d),
+                "é o nome dela" => proof::gave(s(0), s(1), &d),
+                _ => proof::gave_money(s(0).parse().expect("an amount"), s(1), &d),
+            })
+        }
+        "dia da agenda" => kit::day(s(0)).map(|(t, timed)| format!("{}{}", t.stamp().replace('T', " "), if timed { "" } else { ", o dia todo" })),
+        "quanto vale" => facts::rate(s(0), s(1), s(2).parse().expect("an amount"), s(3) == "sim"),
+        "ferramentas" => {
+            let (mut now, mut d) = (moment(s(0)), start_diary(s(1)));
+            talked(&mut d, &mut now, s(2));
+            d.heard(true, s(3), now, &diary::How::default());
+            let house = Alone(std::cell::RefCell::new(d));
+            let mut k = kit::Kit::new(s(3), now, &house, true);
+            let run = |x: &str| {
+                let (name, with) = x.trim().split_once(' ').expect("a call");
+                k.run(name, &Json::read(with).expect("a map")).replace('\n', " / ")
+            };
+            let l: Vec<String> = s(4).split('¦').map(run).collect();
+            let d = house.0.borrow();
+            Some(format!("{} # {}", l.join(" ¦ "), dump(&d)))
+        }
         "diz que fez" => yes(chat::claims(s(0))),
         _ => panic!("nobody answers {what}"),
+    }
+}
+
+/// A house with nothing but the diary.
+struct Alone(std::cell::RefCell<diary::Diary>);
+
+impl kit::House for Alone {
+    fn diary(&self) -> diary::Diary {
+        self.0.borrow().clone()
+    }
+
+    fn edit(&self, change: &mut dyn FnMut(&mut diary::Diary) -> String) -> Result<String, String> {
+        Ok(change(&mut self.0.borrow_mut()))
+    }
+
+    fn old(&self) -> Vec<Json> {
+        Vec::new()
+    }
+
+    fn step(&self, _: &str) {}
+
+    fn page(&self, _: &str) -> String {
+        "Loja\nPreços".to_owned()
+    }
+
+    fn rate(&self, _: &str, _: facts::Decimal, _: bool) -> String {
+        String::new()
+    }
+
+    fn weather(&self, _: &str, _: i64) -> String {
+        String::new()
+    }
+
+    fn computer(&self) -> String {
+        String::new()
+    }
+
+    fn files(&self, _: &shelf::Files) -> String {
+        String::new()
+    }
+
+    fn read(&self, _: &str) -> String {
+        "nota.txt\noi".to_owned()
+    }
+
+    fn make(&self, _: &str, _: &str, _: &str) -> Result<String, String> {
+        Err(String::new())
+    }
+
+    fn order(&self, _: &str, _: &str, _: &str) -> Result<(&'static str, Json, String), String> {
+        Err(String::new())
+    }
+
+    fn shift(&self, _: &str, _: &Json) -> String {
+        String::new()
     }
 }
 
@@ -1019,7 +1144,7 @@ fn talked(d: &mut diary::Diary, now: &mut Moment, all: &str) -> Vec<String> {
             (*now, x) = (now.plus(n.parse::<i64>().expect("minutes") * 60), rest);
         }
         let (free, x) = x.strip_prefix("? ").map_or((false, x), |r| (true, r));
-        let says = if free { "Certo.".to_owned() } else { chat::rules(x, d, *now, &Vec::new).unwrap_or_else(|| "nada".to_owned()) };
+        let says = if free { "Certo.".to_owned() } else { chat::rules(if lang::en() { english::turn(x) } else { None }.as_deref().unwrap_or(x), d, *now, &Vec::new).unwrap_or_else(|| "nada".to_owned()) };
         d.heard(true, x, *now, &diary::How { quick: !free, acts: Some(&acts), ..diary::How::default() });
         d.heard(false, &says, *now, &diary::How::default());
         out.push(says.replace('\n', " / "));
@@ -1093,6 +1218,9 @@ fn same(name: &str, all: &str, least: usize) {
     for line in all.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
         let f: Vec<String> = line.split('\t').map(unescaped).collect();
         assert!(f.len() > 2, "{line}");
+        if f[1].starts_with("disco") {
+            continue;
+        }
         let got = answer(&f[1], &f[2..]).unwrap_or_else(|| "nada".to_owned());
         seen += 1;
         if got != f[0] && !near(&f[1], &f[0], &got) {
@@ -1118,7 +1246,8 @@ fn reads_steps_and_remembers_like_the_csharp() {
     same("memoria.txt", include_str!("../../casos/memoria.txt"), 120);
 }
 
-/// The ones that the C# answers through `casos/Comuns.cs`, put beside its tests only while they are compiled.
+/// The ones that the C# answers through `casos/Comuns.cs`, put beside its tests only while they are compiled. The kind "disco" is
+/// answered by tests/arquivos.rs of boxbox-linha, that is who touches the disk.
 #[test]
 fn does_the_same_as_the_csharp() {
     same("comuns.txt", include_str!("../../casos/comuns.txt"), 20);
