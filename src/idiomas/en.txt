@@ -10450,19 +10450,9 @@ Usar uma imagem da planta	Use a picture of the plan
 Trocar a imagem	Change the picture
 Tirar a imagem	Remove the picture
 Pode ser uma foto de um desenho à mão. Ela fica só neste computador.	It can be a photo of a hand drawing. It stays only on this computer.
-Agora em todas	Now in all of them
-1 acontecimento para ver	1 event to review
- acontecimentos para ver	 events to review
-, em todas	, in all of them
-Voltar para agora	Back to now
-. Viram, em ordem: 	. Seen, in order, by: 
-Nada se mexeu aqui	Nothing moved here
-Não estava vigiando	It was not watching
-A foto já foi apagada	The photo was already deleted
 Quarto	Bedroom
 Velocidade, em Mb/s	Speed, in Mb/s
 A outra, agora	The other, now
-Nada espera por você.	Nothing waits for you.
 Canais em volta	Channels around
 A conexão está normal	The connection is normal
  Também: 	 Also: 

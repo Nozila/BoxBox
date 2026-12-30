@@ -13,7 +13,7 @@ namespace BoxBox
     /// The window: the network, read as someone who understands of it would. What is measured stands beside when it was measured, and what was not asked says so.
     sealed partial class Ui
     {
-        string way_ = "a", focus_; int netSpan; bool sampleDay_, netFolk, netEars; Nerve nerve; readonly List<Action> netLive = new List<Action>(); readonly HashSet<string> netTalk = new HashSet<string>(); // way_: which of the two drawings of a page, only the pictures change it; netSpan: 0 the last minutes, 1 the day, 2 the week; netTalk: the programs that are open
+        string focus_; int netSpan; bool sampleDay_, netFolk, netEars; Nerve nerve; readonly List<Action> netLive = new List<Action>(); readonly HashSet<string> netTalk = new HashSet<string>(); // netSpan: 0 the last minutes, 1 the day, 2 the week; netTalk: the programs that are open
         internal static string Ms_(double v) { return v < 0 ? "\u2013" : v.ToString(v < 10 ? "0.0" : "0", Lang.Culture) + " ms"; }
         internal static string Rate_(double v) { return v >= 1e9 ? (v / 1e9).ToString("0.0", Lang.Culture) + " Gb/s" : v >= 1e6 ? (v / 1e6).ToString(v < 1e8 ? "0.0" : "0", Lang.Culture) + " Mb/s" : (v / 1e3).ToString("0", Lang.Culture) + " kb/s"; }
         static string Heap_(long v) { return v >= 1L << 30 ? (v / (double)(1L << 30)).ToString("0.0", Lang.Culture) + "\u00A0GB" : (v / (double)(1 << 20)).ToString("0", Lang.Culture) + "\u00A0MB"; }

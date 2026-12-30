@@ -1,56 +1,30 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: a282e5d
-cams:jeito=c:foco=evento:h=1200:x2
-cams:jeito=c:h=1200:x2 pt
-cams:jeito=c:foco=caminho:h=1200:x2 pt
-cams:jeito=c:foco=busca:h=1400 pt
-cams:jeito=c:foco=vistos:h=1200 pt
-cams:jeito=c:foco=nada:h=1200 pt
-cams:jeito=c:foco=quieto:h=1200 pt
-cams:jeito=c:foco=fora:h=1200 pt
-cams:jeito=c:foco=arrumar:h=1400 pt
-cams:jeito=c:foco=semplanta:h=1200 pt
-cams:jeito=c:foco=ajuste:h=1700 pt
-cams:jeito=c:foco=grande:h=1200 pt
-cams:jeito=c:foco=evento:light:h=1200 pt
-cams:jeito=c:foco=evento:w=900:h=1900 pt
-cams:jeito=c:w=900:h=620 pt
-cams:jeito=c:foco=evento:w=1920:h=1200 pt
-cams:jeito=c:w=1920:h=1040 pt
-cams:jeito=c:muitos:h=1700:x2 pt
-cams:jeito=c:muitos:foco=evento:h=1700 pt
-cams:jeito=c:muitos:foco=evento:w=1920:h=1700 pt
-cams:jeito=c:lendo:h=1200 pt
-cams:jeito=c:falha:h=1200 pt
-cams:jeito=c:vazio:h=1200 pt
-cams:jeito=a:foco=evento:h=1200:x2
-cams:jeito=a:h=1200:x2 pt
-cams:jeito=a:foco=caminho:h=1200 pt
-cams:jeito=a:foco=vistos:h=1200 pt
-cams:jeito=a:foco=nada:h=1200 pt
-cams:jeito=a:foco=fora:h=1200 pt
-cams:jeito=a:foco=ajuste:h=1700 pt
-cams:jeito=a:foco=grande:h=1200 pt
-cams:jeito=a:foco=evento:light:h=1200 pt
-cams:jeito=a:foco=evento:w=900:h=1700 pt
-cams:jeito=a:foco=evento:w=1920:h=1040 pt
-cams:jeito=a:muitos:h=1700 pt
-cams:jeito=a:muitos:foco=evento:h=1700 pt
-cams:jeito=a:falha:h=1200 pt
-cams:jeito=a:vazio:h=1200 pt
-cams:jeito=b:foco=caminho:h=1400:x2
-cams:jeito=b:h=1400:x2 pt
-cams:jeito=b:foco=busca:h=1500 pt
-cams:jeito=b:foco=arrumar:h=1400 pt
-cams:jeito=b:foco=semplanta:h=1400 pt
-cams:jeito=b:foco=quieto:h=1200 pt
-cams:jeito=b:foco=fora:h=1200 pt
-cams:jeito=b:foco=caminho:light:h=1400 pt
-cams:jeito=b:foco=caminho:w=900:h=1900 pt
-cams:jeito=b:foco=caminho:w=1920:h=1400 pt
-cams:jeito=b:muitos:h=1700 pt
-cams:jeito=b:muitos:foco=evento:h=1700 pt
-cams:jeito=b:falha:h=1200 pt
+cams:foco=evento:h=1200:x2
+cams:light:h=1200 pt
+cams:foco=nova:h=1400 pt
+cams:h=1200:x2 pt
+cams:foco=caminho:h=1200:x2 pt
+cams:foco=busca:h=1400 pt
+cams:foco=vistos:h=1200 pt
+cams:foco=nada:h=1200 pt
+cams:foco=quieto:h=1200 pt
+cams:foco=fora:h=1200 pt
+cams:foco=arrumar:h=1400 pt
+cams:foco=semplanta:h=1200 pt
+cams:foco=ajuste:h=1700 pt
+cams:foco=grande:h=1200 pt
+cams:foco=evento:light:h=1200 pt
+cams:foco=evento:w=900:h=1900 pt
+cams:w=900:h=620 pt
+cams:foco=evento:w=1920:h=1200 pt
+cams:w=1920:h=1040 pt
+cams:muitos:h=1700:x2 pt
+cams:muitos:foco=evento:h=1700 pt
+cams:muitos:foco=evento:w=1920:h=1700 pt
+cams:lendo:h=1200 pt
+cams:falha:h=1200 pt
+cams:vazio:h=1200 pt
 net:h=1700:x2
 net:aba=2:foco=canal:h=1700:x2 pt
 net:foco=normal:h=1500:x2 pt
