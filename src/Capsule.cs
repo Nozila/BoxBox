@@ -148,10 +148,14 @@ namespace BoxBox
         }
         /// A movement only counts from the next picture on: whoever asks for the layout before that gets the size of the end, and everything would come in at once.
         bool early_; void Early_() { early_ = true; EventHandler once = null; once = delegate { CompositionTarget.Rendering -= once; early_ = false; }; CompositionTarget.Rendering += once; }
-        /// Closing, all that is inside gets smaller with the panel and fades with it: at every moment it fills the room there is, and no word is cut by the edge. s: 1 is the whole size.
-        internal static double Shrunk__(double w, double h, double wide, double high) { return wide < 1 || high < 1 ? 1 : Math.Max(.01, Math.Min(1, Math.Min((w - 24) / wide, (h - 67) / high))); }
-        void Gather_(double w, double h) { StackPanel deck = Get<StackPanel>("Deck"); double s = Shrunk__(w, h, deck.ActualWidth, deck.ActualHeight); ScaleTransform t = deck.RenderTransform as ScaleTransform; if (t == null || t.IsFrozen) { deck.RenderTransformOrigin = new Point(.5, 0); deck.RenderTransform = t = new ScaleTransform(); } t.ScaleX = t.ScaleY = s; deck.Opacity = Math.Max(0, Math.Min(1, (s - .02) * 2.1)); /* nothing is left of it when there is no room */ }
-        void Whole_() { StackPanel deck = Get<StackPanel>("Deck"); deck.RenderTransform = Transform.Identity; deck.Opacity = 1; }
+        /// Closing, what is inside stays where it is, as wide as the panel at every moment, and melts at the edge that comes up over it: the room is never empty and no word is cut. In its own measures: how much smaller it is, where it is still whole, where nothing is left, and how much of it is seen.
+        internal static double[] Melt__(double w, double h, double wide, double high) { if (wide < 1 || high < 1) return new double[] { 1, 0, 0, 0 }; double k = Math.Max(.1, Math.Min(1, (w - 24) / wide)), end = Math.Max(0, (h - 63) / k), left = end / high; return new double[] { k, Math.Max(0, end - Math.Min(Soft_, end * .6)), end, Math.Min(1, left * 2.2) }; }
+        const double Soft_ = 64; void Gather_(double w, double h)
+        {
+            StackPanel deck = Get<StackPanel>("Deck"); double[] m = Melt__(w, h, deck.ActualWidth, deck.ActualHeight); ScaleTransform t = deck.RenderTransform as ScaleTransform; if (t == null || t.IsFrozen) { deck.RenderTransformOrigin = new Point(.5, 0); deck.RenderTransform = t = new ScaleTransform(); } t.ScaleX = t.ScaleY = m[0]; deck.Opacity = m[3]; if (m[2] >= deck.ActualHeight) { deck.OpacityMask = null; return; }
+            LinearGradientBrush b = new LinearGradientBrush(Colors.Black, Colors.Transparent, new Point(0, m[1]), new Point(0, m[2])); b.MappingMode = BrushMappingMode.Absolute; b.Freeze(); deck.OpacityMask = b;
+        }
+        void Whole_() { StackPanel deck = Get<StackPanel>("Deck"); deck.RenderTransform = Transform.Identity; deck.Opacity = 1; deck.OpacityMask = null; }
         /// At each size the panel takes on its way: what fits now comes in, and no word is ever seen in half.
         void Gate_(double w, double h)
         {

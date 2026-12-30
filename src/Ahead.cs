@@ -59,6 +59,6 @@ namespace BoxBox
         }
     }
 
-    /// What is inside the menu. It is never cut by the room it is given: closing, it gets smaller together with the panel, as one picture.
+    /// What is inside the menu. It is never cut by the room it is given: closing, what decides how it leaves is the menu, and not the layout.
     public sealed class Whole : StackPanel { protected override System.Windows.Media.Geometry GetLayoutClip(Size room) { return null; } }
 }
