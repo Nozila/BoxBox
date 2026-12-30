@@ -109,3 +109,193 @@ controls:lendo pt
 controls:falha pt
 controls:light pt
 controls:w=900:h=620
+# todas as páginas: larga nas duas línguas, no claro, descida, estreita nas duas línguas e os três estados
+now:x2
+now:light pt
+now:s600 pt
+now:w=900:h=620
+now:vazio pt
+now:lendo pt
+now:falha pt
+now:gta:x2
+now:gta:light pt
+now:gta:s600 pt
+now:gta:w=900:h=620
+now:gta:vazio pt
+now:gta:lendo pt
+now:gta:falha pt
+games:x2
+games:light pt
+games:s600 pt
+games:w=900:h=620
+games:falha pt
+games:bfsel:x2
+games:bfsel:light pt
+games:bfsel:s600 pt
+games:bfsel:w=900:h=620
+games:bfsel:vazio pt
+games:bfsel:lendo pt
+games:bfsel:falha pt
+loads:x2
+loads:light pt
+loads:s600 pt
+loads:w=900:h=620
+loads:vazio pt
+loads:lendo pt
+loads:falha pt
+friends:x2
+friends:light pt
+friends:s600 pt
+friends:w=900:h=620
+friends:vazio pt
+friends:lendo pt
+friends:falha pt
+free:x2
+free:light pt
+free:s600 pt
+free:w=900:h=620
+free:vazio pt
+free:lendo pt
+free:falha pt
+bench:x2
+bench:light pt
+bench:s600 pt
+bench:w=900:h=620
+bench:vazio pt
+bench:lendo pt
+bench:falha pt
+reels:x2
+reels:light pt
+reels:s600 pt
+reels:w=900:h=620
+reels:vazio pt
+reels:lendo pt
+reels:falha pt
+hud:x2
+hud:light pt
+hud:s600 pt
+hud:w=900:h=620
+hud:vazio pt
+hud:lendo pt
+hud:falha pt
+talk:x2
+talk:light pt
+talk:s600 pt
+talk:w=900:h=620
+talk:vazio pt
+talk:lendo pt
+talk:falha pt
+talk:chat:x2
+talk:chat:light pt
+talk:chat:s600 pt
+talk:chat:w=900:h=620
+talk:chat:vazio pt
+talk:chat:lendo pt
+talk:chat:falha pt
+tasks:x2
+tasks:light pt
+tasks:s600 pt
+tasks:w=900:h=620
+tasks:vazio pt
+tasks:lendo pt
+tasks:falha pt
+mind:x2
+mind:s600 pt
+mind:w=900:h=620
+mind:vazio pt
+mind:lendo pt
+mind:falha pt
+trial:x2
+trial:light pt
+trial:s600 pt
+trial:w=900:h=620
+trial:vazio pt
+trial:lendo pt
+trial:falha pt
+alerts:x2
+alerts:light pt
+alerts:s600 pt
+alerts:w=900:h=620
+alerts:vazio pt
+alerts:lendo pt
+alerts:falha pt
+machine:x2
+machine:light pt
+machine:s600 pt
+machine:w=900:h=620
+machine:vazio pt
+machine:lendo pt
+machine:falha pt
+controls:x2
+desk:x2
+desk:light pt
+desk:s600 pt
+desk:w=900:h=620
+desk:vazio pt
+desk:lendo pt
+desk:falha pt
+advice:x2
+advice:light pt
+advice:s600 pt
+advice:w=900:h=620
+advice:vazio pt
+advice:lendo pt
+advice:falha pt
+memory:x2
+memory:s600 pt
+memory:w=900:h=620
+day:x2
+day:light pt
+day:s600 pt
+day:w=900:h=620
+day:vazio pt
+day:lendo pt
+day:falha pt
+net:x2
+net:light pt
+net:s600 pt
+net:w=900:h=620
+net:vazio pt
+net:lendo pt
+net:falha pt
+cams:x2
+cams:light pt
+cams:s600 pt
+cams:w=900:h=620
+cams:vazio pt
+cams:lendo pt
+cams:falha pt
+settings:general:x2
+settings:general:light pt
+settings:general:s600 pt
+settings:general:w=900:h=620
+settings:general:vazio pt
+settings:general:lendo pt
+settings:general:falha pt
+settings:agent:x2
+settings:agent:light pt
+settings:agent:s600 pt
+settings:agent:w=900:h=620
+settings:agent:vazio pt
+settings:agent:lendo pt
+settings:agent:falha pt
+settings:assist:x2
+settings:assist:light pt
+settings:assist:s600 pt
+settings:assist:w=900:h=620
+settings:assist:vazio pt
+settings:assist:lendo pt
+settings:assist:falha pt
+settings:links:x2
+settings:links:light pt
+settings:links:s600 pt
+settings:links:vazio pt
+settings:links:lendo pt
+settings:links:falha pt
+settings:areas:x2
+settings:areas:light pt
+settings:areas:s600 pt
+settings:areas:w=900:h=620
+settings:areas:vazio pt
+settings:areas:lendo pt
+settings:areas:falha pt
