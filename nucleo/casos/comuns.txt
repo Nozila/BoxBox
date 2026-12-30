@@ -103,9 +103,9 @@ Planilha 1\n1234,5 | 0,12 | -8,5 | 0,3 | 007 | 1234567,12345679 | | fim	lê o ar
 danificado	lê o arquivo	xlsx	900	xl/worksheets/sheet1.xml	<!DOCTYPE x [<!ENTITY a "aaaa">]><worksheet><row><c><v>&a;</v></c></row></worksheet>
 # o plano do desenho, risco por risco
 640x240 23 73 | 3 86B64E 1; 5 86B64E 0 balde 1; 5 86B64E 2; 3 C8674A 1; 5 C8674A 0 balde 1; 5 C8674A 2; 3 FFD24A 1; 5 FFD24A 0 balde 1; 5 FFD24A 1; 12 6B4226 5; 3 6B4226 1; 5 6B4226 2; 6 5B3A4A 1; 2 FFFFFF 2; 2 FFFFFF 1 | 647900268	riscos	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A
-640x240 49 97 | 3 FFFFFF 1; 32 FFFFFF 7; 12 FFFFFF 16; 3 86B64E 1; 5 86B64E 0 balde 1; 5 86B64E 2; 5 86B64E 2; 3 C8674A 1; 5 C8674A 0 balde 1; 5 C8674A 2; 3 FFD24A 1; 5 FFD24A 0 balde 1; 5 FFD24A 1; 12 6B4226 5; 3 6B4226 1; 5 6B4226 2; 6 5B3A4A 1; 2 FFFFFF 2; 2 FFFFFF 1 | 298160827	riscos	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A		coberta
+640x240 53 101 | 3 FFFFFF 1; 32 FFFFFF 7; 12 FFFFFF 16; 3 86B64E 1; 5 86B64E 0 balde 1; 5 86B64E 2; 5 86B64E 2; 3 C8674A 1; 5 C8674A 0 balde 1; 5 C8674A 2; 3 FFD24A 1; 5 FFD24A 0 balde 1; 5 FFD24A 1; 12 6B4226 5; 3 6B4226 1; 5 6B4226 2; 6 5B3A4A 1; 2 5B3A4A 2; 2 FFFFFF 2; 2 FFFFFF 2; 2 FFFFFF 1 | 2961005307	riscos	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A		coberta
 640x160 18 72 | 3 C8674A 2; 5 C8674A 0 balde 1; 5 C8674A 2; 3 2F6FD0 1; 5 2F6FD0 0 balde 1; 5 2F6FD0 1; 3 2F6FD0 8; 3 E4D0AC 2 | 1225352080	riscos	640x160 C8674A;l 0 40 639 40 3 E4D0AC;l 0 80 639 80 3 E4D0AC;l 0 120 639 120 3 E4D0AC;l 160 0 160 159 3 E4D0AC;l 400 0 400 159 3 E4D0AC;c 300 80 30 2F6FD0
-640x120 286 379 | 3 A3C3E3 2; 5 A3C3E3 0 balde 1; 5 A3C3E3 2; 3 8DADCD 5; 5 8DADCD 0 balde 1; 5 8DADCD 3; 3 8DADCD 26; 2 8DADCD 103; 2 8DADCD 2; 3 7696B6 4; 5 7696B6 0 balde 1; 5 7696B6 3; 3 7696B6 12; 2 7696B6 89; 32 803020 1; 12 803020 4; 3 803020 1; 5 803020 2; 3 F0E040 1; 5 F0E040 0 balde 1; 5 F0E040 1; 2 101010 1; 2 A3C3E3 3; 2 101010 10; 2 7696B6 3; 2 8DADCD 4 | 1043391929	riscos	640x120 7090B0;g;r 100 30 200 60 803020;c 450 60 35 F0E040;n;l 20 100 600 110 2 101010
+640x120 45 128 | 3 A3C3E3 1; 5 A3C3E3 0 balde 1; 5 A3C3E3 2; 3 8DADCD 1; 5 8DADCD 0 balde 1; 5 8DADCD 4; 3 8DADCD 3; 3 7696B6 1; 5 7696B6 0 balde 1; 5 7696B6 2; 3 7696B6 3; 32 803020 1; 12 803020 5; 3 803020 2; 5 803020 3; 3 F0E040 1; 5 F0E040 0 balde 1; 5 F0E040 1; 3 F0E040 6; 2 101010 2; 3 101010 3 | 3163062110	riscos	640x120 7090B0;g;r 100 30 200 60 803020;c 450 60 35 F0E040;n;l 20 100 600 110 2 101010
 300x200 21 21 | 32 2F6FD0 2; 12 2F6FD0 6; 3 2F6FD0 1; 5 2F6FD0 2; 12 FFFFFF 2; 3 FFFFFF 1; 5 FFFFFF 7 | 1296768107	riscos	300x200 FF00FE;r 40 40 120 90 2F6FD0;c 90 80 20 FFFFFF	FF00FE
 640x320 0 0 |  | 2166136261	riscos	64x32 FFFFFF
 sim 1 0 2; sim 1 0 2; sim 1 0 2	balde	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A
@@ -137,7 +137,26 @@ Put [chapeu vermelho] [chapéu vermelho] em [gato] - - 1 1 novo	mudar no desenho
 Put [nuvens] [nuvens] ceu [-] - - 1 2 novo	mudar no desenho	coloca mais duas nuvens no céu
 Put [flores] [flores] canto esquerdo baixo [-] - - 1 3 novo	mudar no desenho	adiciona três flores no canto inferior esquerdo
 Tone [ceu] [céu] - [-] - - -0.18 1	mudar no desenho	deixa o céu um pouco mais escuro
-Tone [bastante o mar] [bastante o mar] - [-] - - 0.48 1	mudar no desenho	clareia bastante o mar
+Tone [mar] [mar] - [-] - - 0.48 1	mudar no desenho	clareia bastante o mar
+Tone [mar] [mar] - [-] - - 0.48 1	mudar no desenho	clareia o mar bastante
+Tone [mar] [mar] - [-] - - 0.18 1	mudar no desenho	clareia levemente o mar
+Tone [arvores do fundo] [árvores do fundo] - [-] - - -0.18 1	mudar no desenho	escurece um pouquinho as árvores do fundo
+Size [cabeca] [cabeça] - [-] - - 1.8 1	mudar no desenho	aumenta muito a cabeça
+Size [lua] [lua] - [-] - - 1.16 1	mudar no desenho	aumenta a lua levemente
+Move [lua] [lua] cima [-] - - 0.45 1	mudar no desenho	sobe a lua um pouco
+Move [barco] [barco] direita [-] - - 2 1	mudar no desenho	leva o barco bem para a direita
+Move [barco] [barco] longe [ilha] - - 2 1	mudar no desenho	afasta bastante o barco da ilha
+Dye [telhado] [telhado] - [-] 2F6FD0 - 1 1	mudar no desenho	pinta bem o telhado de azul
+Tone [ceu] [céu] - [-] - - 0.3 1	mudar no desenho	deixa o céu menos escuro
+Size [sol] [sol] - [-] - - 0.7 1	mudar no desenho	deixa o sol menos grande
+Move [sol] [sol] canto direito [-] - - 1 1	mudar no desenho	leve o sol para o canto direito
+Put [chapeu bem alto] [chapéu bem alto] em [gato] - - 1 1 novo	mudar no desenho	coloca um chapéu bem alto no gato
+Put [neve] [neve] chao [-] - - 1 1 novo	mudar no desenho	coloca um pouco de neve no chão
+nada	mudar no desenho	tira um pouco a nuvem
+Out [bem-te-vi] [bem-te-vi] - [-] - - 1 1	mudar no desenho	tira o bem-te-vi
+Tone [sky] [sky] - [-] - - -0.48 1	mudar no desenho	darken the sky a lot
+Tone [sea] [sea] - [-] - - 0.18 1	mudar no desenho	lighten the sea slightly
+Put [little hat] [little hat] em [cat] - - 1 1 novo	mudar no desenho	put a little hat on the cat
 Put [laco] [laço] em [ele] - - 1 1 novo	mudar no desenho	coloca um laço nela
 Move [bola] [bola] sob [mesa] - - 1 1 + Dye [bola] [bola] - [-] 3E9B4F - 1 1	mudar no desenho	põe a bola embaixo da mesa e deixa ela verde
 Back [] [] - [-] - - 1 1	mudar no desenho	desfaz
