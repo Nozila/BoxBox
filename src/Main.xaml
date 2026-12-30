@@ -371,7 +371,7 @@
         </DockPanel></Border>
         
       </Grid>
-      <ScrollViewer x:Name="HudPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,92,34,24"><TextBlock Text="Overlay" Style="{StaticResource Title}" Margin="4,0,0,14"/><StackPanel x:Name="HudPart"/></StackPanel></ScrollViewer>
+      <ScrollViewer x:Name="HudPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26"><TextBlock Text="Overlay" Style="{StaticResource Title}" Margin="4,0,0,18"/><StackPanel x:Name="HudPart"/></StackPanel></ScrollViewer>
       <ScrollViewer x:Name="AlertsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
         <TextBlock x:Name="AlertsText" Style="{StaticResource Title}" Margin="4,0,0,18"/>
         <StackPanel x:Name="AlertsLeft"/>
@@ -438,7 +438,7 @@
         <Grid x:Name="TaskEven" Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel x:Name="TaskLeft"/><StackPanel x:Name="TaskRight" Grid.Column="2"/></Grid>
       </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="MindPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
-        <TextBlock x:Name="MindTitle" Style="{StaticResource Title}" Margin="4,0,0,16"/>
+        <TextBlock x:Name="MindTitle" Style="{StaticResource Title}" Margin="4,0,0,18"/>
         <StackPanel x:Name="MindMore" Visibility="Collapsed"/>
         <!-- Who remembers, with the field to tell one more thing; under it what is known, to put right or erase, and who may learn. -->
         <Border x:Name="MindTell" Style="{StaticResource CardBox}" CornerRadius="24" Padding="18,14,20,14" Margin="0,0,0,14"><DockPanel><Grid x:Name="MindFace" Width="56" Height="56" VerticalAlignment="Center" Margin="0,0,18,0"/>
@@ -462,7 +462,7 @@
         <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition x:Name="CamsGap" Width="14"/><ColumnDefinition x:Name="CamsSide" Width="340"/></Grid.ColumnDefinitions><StackPanel x:Name="CamsLeft"/><StackPanel x:Name="CamsRight" Grid.Column="2"/></Grid><StackPanel x:Name="CamsFine" Margin="0,14,0,0"/>
       </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="DayPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
-        <TextBlock x:Name="DayTitle" Style="{StaticResource Title}" Margin="4,0,0,16"/>
+        <TextBlock x:Name="DayTitle" Style="{StaticResource Title}" Margin="4,0,0,18"/>
         <DockPanel x:Name="DayHero" Margin="4,0,0,22" Visibility="Collapsed"><Grid x:Name="DayBigFace" Width="112" Height="112" Margin="0,0,24,0"/><StackPanel VerticalAlignment="Center"><TextBlock Text="O que eu guardo para você?" Style="{StaticResource Title}" FontSize="40"/><TextBlock x:Name="DayToday" Style="{StaticResource Soft}" FontSize="17" Margin="2,4,0,0"/></StackPanel></DockPanel>
         <!-- Telling him is the first thing one does here, so the field comes before the road, with who keeps it beside it. -->
         <Border x:Name="DayTell" Style="{StaticResource CardBox}" CornerRadius="24" Padding="18,14,20,14" Margin="0,0,0,14"><DockPanel><Grid x:Name="DayFace" Width="56" Height="56" VerticalAlignment="Center" Margin="0,0,18,0"/>
