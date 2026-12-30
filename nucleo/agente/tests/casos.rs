@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, detour, direct, easel, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, retouch, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, apps, checks, course, detour, direct, easel, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, retouch, runner, shapes, sight, steps, strokes, sums, talk, veil};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -302,6 +302,34 @@ fn pours(mut e: easel::Easel, patch: &str) -> String {
     said.join("; ")
 }
 
+/// "boné|cabeca|C6413A||0|solta,3|360 380 500 210 640 380": the name, what it is on, the inside, the line, how thick it is, what is said
+/// of it, and its points.
+fn piece(s: &str) -> shapes::Shape {
+    let p: Vec<&str> = s.split('|').collect();
+    let text = |i: usize| Some(p[i].to_owned()).filter(|t| !t.is_empty());
+    let ink = |i: usize| u32::from_str_radix(p[i], 16).ok().map(|c| [(c >> 16) as u8, (c >> 8) as u8, c as u8, 255]);
+    let n: Vec<f32> = p[6].split(' ').map(|n| n.parse().expect("a number")).collect();
+    let says = |what: &str| p[5].split(',').any(|m| m == what);
+    let tag = p[5].split(',').find_map(|m| m.parse().ok()).unwrap_or(0);
+    let (fill, line) = (ink(2), ink(3));
+    let points = n.chunks(2).map(|p| (p[0], p[1])).collect();
+    let (width, free, casts) = (p[4].parse().unwrap_or(0.0), says("solta"), says("pisa"));
+    shapes::Shape { lines: vec![points], closed: vec![fill.is_some()], id: text(0), on: text(1), fill, ink: line, width, text: says("texto"), free, casts, tag, ..shapes::Shape::default() }
+}
+
+fn lifted(drawing: &str, asked: &str, only: &str) -> String {
+    let mut l: Vec<shapes::Shape> = drawing.split(';').map(piece).collect();
+    let these: Vec<usize> = (0..l.len()).filter(|i| only.split(',').any(|n| l[*i].id.as_deref() == Some(n))).collect();
+    let field = shapes::Frame { x: 0.0, y: 0.0, w: 1000.0, h: 800.0 };
+    let notes = veil::lift(&mut l, (1000.0, 800.0), field, if only.is_empty() { None } else { Some(&these) }, asked);
+    let tenth = |v: f32| (f64::from(v) * 10.0).floor();
+    let one = |s: &shapes::Shape| {
+        let b = s.frame();
+        format!("{} {} {} {} {}", s.id.as_deref().unwrap_or("-"), tenth(b.x), tenth(b.y), tenth(b.w), tenth(b.h))
+    };
+    l.iter().map(one).chain(notes).collect::<Vec<_>>().join("; ")
+}
+
 fn wanted(w: &retouch::Want) -> String {
     let color = |c: Option<u32>| c.map_or("-".to_owned(), |c| format!("{c:06X}"));
     let text = |s: Option<&str>| s.unwrap_or("-").to_owned();
@@ -325,6 +353,8 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     let day = moment("2026-12-29 12:00");
     match what {
         "riscos" => Some(coats(&planned(s(0), s(1), s(2)))),
+        "não tapa" => Some(lifted(s(0), s(1), s(2))),
+        "está no ar" => yes(shapes::floats(s(0))),
         "mudar no desenho" => retouch::read(s(0)).map(|l| l.iter().map(wanted).collect::<Vec<_>>().join(" + ")),
         "cor dita" => retouch::hue(s(0)).map(|c| format!("{c:06X} {}", retouch::called(c))),
         "números das peças" => retouch::numbers(s(0), s(1).parse().expect("a number")).map(|l| format!("[{}]", l.iter().map(usize::to_string).collect::<Vec<_>>().join(" "))),

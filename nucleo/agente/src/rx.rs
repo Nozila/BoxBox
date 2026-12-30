@@ -130,11 +130,13 @@ mod tests {
             include_str!("retouch.rs"),
             include_str!("routine.rs"),
             include_str!("runner.rs"),
+            include_str!("shapes.rs"),
             include_str!("sight.rs"),
             include_str!("steps.rs"),
             include_str!("strokes.rs"),
             include_str!("sums.rs"),
             include_str!("talk.rs"),
+            include_str!("veil.rs"),
         ];
         let (mut built, mut wrong) = (0, Vec::new());
         for source in all {

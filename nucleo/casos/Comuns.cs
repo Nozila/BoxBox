@@ -61,6 +61,20 @@ namespace BoxBox
             return string.Join("; ", said.ToArray());
         }
 
+        /// "boné|cabeca|C6413A||0|solta,3|360 380 500 210 640 380": the name, what it is on, the inside, the line, how thick it is, what
+        /// is said of it, and its points.
+        static Artist.Shape Piece_(string s)
+        {
+            string[] p = s.Split('|'), n = p[6].Split(' '); List<string> says = new List<string>(p[5].Split(',')); Func<string, Color> ink = delegate(string c) { return c == "" ? Color.Empty : ColorTranslator.FromHtml("#" + c); }; Artist.Shape o = new Artist.Shape { Id = p[0] == "" ? null : p[0], On = p[1] == "" ? null : p[1], Fill = ink(p[2]), Ink = ink(p[3]), Width = float.Parse(p[4], CultureInfo.InvariantCulture), Text = says.Contains("texto") ? "x" : null, Free = says.Contains("solta"), Casts = says.Contains("pisa") };
+            foreach (string x in says) { int tag; if (int.TryParse(x, out tag)) o.Tag = tag; } PointF[] w = new PointF[n.Length / 2]; for (int i = 0; i < w.Length; i++) w[i] = new PointF(float.Parse(n[2 * i], CultureInfo.InvariantCulture), float.Parse(n[2 * i + 1], CultureInfo.InvariantCulture)); o.Lines.Add(w); o.Closed.Add(p[2] != ""); return o;
+        }
+        static string Lifted_(string drawing, string asked, string only)
+        {
+            List<Artist.Shape> l = new List<Artist.Shape>(); foreach (string s in drawing.Split(';')) l.Add(Piece_(s)); List<string> names = new List<string>(only.Split(',')), notes = new List<string>(), o = new List<string>();
+            Veil.Lift(l, new SizeF(1000, 800), new RectangleF(0, 0, 1000, 800), only == "" ? null : l.FindAll(delegate(Artist.Shape s) { return names.Contains(s.Id); }), asked, notes); Func<float, string> tenth = delegate(float v) { return Math.Floor((double)v * 10).ToString(CultureInfo.InvariantCulture); };
+            foreach (Artist.Shape s in l) { RectangleF b = Anatomy.Box(s); o.Add((s.Id ?? "-") + " " + tenth(b.X) + " " + tenth(b.Y) + " " + tenth(b.Width) + " " + tenth(b.Height)); } o.AddRange(notes); return string.Join("; ", o.ToArray());
+        }
+
         static string Wanted_(Retouch.Want w)
         {
             Func<Color, string> color = delegate(Color c) { return c.IsEmpty ? "-" : (c.ToArgb() & 0xFFFFFF).ToString("X6"); };
@@ -78,6 +92,8 @@ namespace BoxBox
                         return Guard.Judge(s, Direct.Aimed(s, null, w, done), w, "faz isso", "", new List<string> { "lojalua" }, out why).ToString();
                     }
                 case "riscos": return Coats_(Planned_(a(0), a(1), a(2)));
+                case "não tapa": return Lifted_(a(0), a(1), a(2));
+                case "está no ar": return Vista.Floats(a(0)) ? "sim" : "não";
                 case "mudar no desenho": { List<Retouch.Want> l = Retouch.Read(a(0)); return l == null ? null : string.Join(" + ", l.ConvertAll<string>(Wanted_).ToArray()); }
                 case "cor dita": { Color c = Retouch.Hue(a(0)); return c.IsEmpty ? null : (c.ToArgb() & 0xFFFFFF).ToString("X6") + " " + Retouch.Called(c); }
                 case "números das peças": { List<int> l = Retouch.Numbers(a(0), int.Parse(a(1))); return l == null ? null : "[" + string.Join(" ", l) + "]"; }
