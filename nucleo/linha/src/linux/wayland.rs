@@ -6,7 +6,7 @@ use super::{on, place, place_by, Ask, Id, Linux, Seen, ACTIVE, ROOT, SHOWING};
 use crate::picture::Picture;
 use crate::screen::{cannot, private};
 use boxbox_agente::agent::Stop;
-use boxbox_agente::carry::{along, go, End, Mouse, Point};
+use boxbox_agente::carry::{along, go, route, End, Mouse, Point};
 use boxbox_agente::hands::{Click, Lost};
 use boxbox_guarda::guard::Area;
 use std::thread::sleep;
@@ -88,7 +88,7 @@ fn hold(mut hand: Hand, from: Point, how: &mut dyn FnMut(&mut Hand) -> End) -> R
         // Who asked to stop is told so by the loop.
         End::Dropped | End::Halted => Ok(()),
         End::Covered => Err(cannot("a janela mudou no caminho, então devolvi ao lugar o que eu estava arrastando")),
-        End::Broken => Err(cannot("o sistema parou de obedecer no meio, e soltei o que eu estava arrastando")),
+        End::Broken | End::Missed => Err(cannot("o sistema parou de obedecer no meio, e soltei o que eu estava arrastando")),
     }
 }
 
@@ -261,7 +261,8 @@ impl Linux {
         self.after_asking(false)?;
         let stop = self.stop.clone();
         let hand = Hand { portal: self.portal()?, bus: &*bus, window: a.window.clone(), title: a.title.clone(), to: Some(b.clone()), stop };
-        hold(hand, from, &mut |hand| go(hand, from, to))
+        let way = route(&[], from, to).ok_or(Lost::Changed)?;
+        hold(hand, from, &mut |hand| go(hand, from, &way))
     }
 
     /// The picture of the window it works in, that has to be the one in front before and after it is taken.

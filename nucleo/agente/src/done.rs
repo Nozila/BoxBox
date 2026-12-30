@@ -1,8 +1,9 @@
 //! "Done" needs a proof on the screen: the order in which `Wits.Done` and `Wits.Settle` of src/Wits.cs go over the checks. The
 //! AI is asked by whoever calls, and only when the program could not tell by itself.
-use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, owed, pending, pressed, settled, shut, sure, swapped, then, took, unmarked, unmoved, unpicked, untaken, value, waiting, wider};
+use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, owed, pending, pressed, shut, sure, swapped, then, took, unmarked, unmoved, unpicked, untaken, value, waiting, wider};
 use crate::hope;
-use crate::proofs::{became, buttons, echo, gone, grown, hollow, idle, named, opened, real, shown, turned, unturned};
+use crate::keen::{doing, proved};
+use crate::proofs::{buttons, echo, gone, hollow, idle, named, opened, real, shown, turned, unturned};
 use crate::rx::{escape, group, rx, Rx};
 use boxbox_guarda::text::{plain, short, units, words};
 
@@ -110,8 +111,7 @@ impl Case<'_> {
             return Some(not_yet(format!("falta clicar em {held}")));
         }
         let start = start.unwrap_or("");
-        let now = settled(request, start, screen).or_else(|| became(request, past, start, screen));
-        now.or_else(|| grown(request, past, start, screen)).map(|now| judged(Some(true), now))
+        proved(request, past, start, screen).map(|now| judged(Some(true), now))
     }
 
     /// The AI says that it is done and shows a line for it.
@@ -266,7 +266,8 @@ pub fn going(request: &str, past: &str, start: &str, screen: &str) -> Option<Str
                 && rx!(r"\d ?%|\b\d+ (?:de|of) \d+\b|\b(?:falta|faltam|resta|restam|remaining|left)\b|(?:\.\.\.|…)$").hit(p)
     };
     let lines = rx!(r"(?m)^\s*\d+ (?:texto|item|barra|andamento|escrito) ([^\r\n]{3,120}?)\s*$").all(screen);
-    lines.iter().map(|m| group(m, 1).trim()).find(|l| !start.contains(l) && runs(&plain(l))).map(str::to_owned)
+    let goes = |l: &str| runs(&plain(l)) || doing(&plain(l), request, past);
+    lines.iter().map(|m| group(m, 1).trim()).find(|l| !start.contains(l) && goes(l)).map(str::to_owned)
 }
 
 /// What the AI answers to a question of yes or no: the line of the screen that decides it, and "sim", "não" or "falta".

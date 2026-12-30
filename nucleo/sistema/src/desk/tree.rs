@@ -129,8 +129,9 @@ fn placed(r: RECT) -> Place {
 }
 
 const TEXT: i32 = 50020;
+const MENU: i32 = 50011;
 /// What is read: the kinds of `Hands.kinds` in src/Hands.cs, without the empty areas.
-const KINDS: [i32; 15] = [50000, 50031, 50004, 50030, 50005, 50002, 50013, 50003, 50007, 50029, 50024, 50011, 50019, 50015, TEXT];
+const KINDS: [i32; 15] = [50000, 50031, 50004, 50030, 50005, 50002, 50013, 50003, 50007, 50029, 50024, MENU, 50019, 50015, TEXT];
 /// What is asked about each one, all at once.
 const PROPERTIES: [i32; 13] = [30005, 30003, 30001, 30019, 30010, 30022, 30013, 30008, 30045, 30046, 30086, 30079, 30070];
 const PATTERNS: [i32; 6] = [Press::WHICH, Value::WHICH, Fold::WHICH, Choice::WHICH, Turn::WHICH, Show::WHICH];
@@ -227,8 +228,10 @@ impl Tree {
         let mut l = Vec::new();
         for id in windows {
             let Some(w) = self.window(*id) else { continue };
+            let menu = super::windows::menu(*id as HWND);
             for element in Tree::each(w.find_all_with(INSIDE, self.wanted.0.0.as_ptr(), self.ask.0.0.as_ptr()), most) {
-                if let Some(t) = element.read() {
+                if let Some(mut t) = element.read() {
+                    t.old = menu && t.kind == MENU && t.press && t.unfolded.is_none();
                     l.push((Known { element, kind: t.kind, name: t.name.clone() }, t));
                 }
             }

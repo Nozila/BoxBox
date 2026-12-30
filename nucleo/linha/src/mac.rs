@@ -1,13 +1,15 @@
 //! The front window of a Mac, as the programs describe it to screen readers. It is read and used through `osascript`, that comes
 //! with the system, and only after the person let it in the settings of the Mac, in Privacy, Accessibility. The picture of a
-//! window comes from `screencapture`, also of the system, and needs Screen Recording in the same place.
+//! window comes from `screencapture`, also of the system, and needs Screen Recording in the same place. The mouse of the person is
+//! only borrowed for what nothing else does, dragging and staying over a thing, and goes back to where it was.
 use crate::picture::{Picture, SIDE};
 use crate::screen::{add, cannot, closed, deaf, private, secret, tool, Hands, Trouble, HIDDEN, SECRET, YOURS};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::apps;
+use boxbox_agente::carry::{even, may, Point};
 use boxbox_agente::hands::{Click, Lost, Pieces, Shot};
 use boxbox_agente::json::Json;
-use boxbox_guarda::guard::{Area, Sight, Spot};
+use boxbox_guarda::guard::{names, Area, Sight, Spot};
 use boxbox_guarda::text::{plain, short};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
@@ -27,7 +29,8 @@ const LONGEST: usize = 100_000;
 
 /// Every word that comes from outside arrives in `argv`, and never inside of the script.
 /// "quem" says who is in front, or who this process is, and only the names of the others: a private window is never read. The
-/// value of a password is not asked for.
+/// value of a password is not asked for. A word that begins with "m" asks for the menus at the top of the screen, that are of the
+/// program and not of its window: the names of the bar, and what is in the one that comes after the letter, without opening it.
 const READ: &str = r#"
 function run(argv) {
   var se = Application('System Events');
@@ -48,6 +51,7 @@ function run(argv) {
     var list = function (f) { return get(f, []); };
     var role = list(function () { return k.role(); }), sub = list(function () { return k.subrole(); });
     var name = list(function () { return k.title(); }), says = list(function () { return k.description(); });
+    var sort = list(function () { return k.roleDescription(); });
     var on = list(function () { return k.enabled(); }), focus = list(function () { return k.focused(); });
     var at_ = list(function () { return k.position(); }), size = list(function () { return k.size(); });
     var each = function (i) {
@@ -58,6 +62,7 @@ function run(argv) {
       var value = secret || !valued ? '' : get(function () { return k[i].value(); }, '');
       var page = role[i] === 'AXWebArea' ? get(function () { return k[i].attributes.byName('AXURL').value(); }, '') : '';
       out.push({ role: role[i] || '', sub: sub[i] || '', name: called, value: String(value).slice(0, 200), page: String(page),
+        bare: !name[i] && !!says[i] && says[i] === sort[i],
         on: on[i] !== false, focus: focus[i] === true, at: at_[i] || [], size: size[i] || [], path: path + i });
       walk(k[i], deep + 1, out, path + i + '/');
     };
@@ -68,7 +73,27 @@ function run(argv) {
     if (argv.indexOf(String(w), 2) > 0) walk(windows[w], 0, out, '');
     all.push({ titulo: titles[w] || '', coisas: out, at: get(function () { return windows[w].position(); }, []), size: get(function () { return windows[w].size(); }, []) });
   }
-  return JSON.stringify({ app: p.name(), janelas: all });
+  var menus = [], asked = argv.slice(2).filter(function (a) { return a.charAt(0) === 'm'; })[0];
+  // The first one is of the system: it turns the computer off, and leaves the session.
+  var tell = function (at, path, first) {
+    var k = at.uiElements, list = function (f) { return get(f, []); };
+    var name = list(function () { return k.title(); }), on = list(function () { return k.enabled(); });
+    var role = list(function () { return k.role(); }), kids = list(function () { return k.uiElements.role(); });
+    for (var i = first; i < name.length && menus.length < 90; i++) {
+      if (name[i]) menus.push({ name: name[i], role: role[i] || '', on: on[i] !== false, path: path + i, opens: !!(kids[i] && kids[i].length) });
+    }
+  };
+  if (asked !== undefined) {
+    var bar = get(function () { return p.menuBars[0]; }, null), way = asked.slice(1);
+    if (bar) get(function () { tell(bar, 'm', 1); return 1; }, 0);
+    if (bar && way) get(function () {
+      var it = bar;
+      way.split('/').forEach(function (i) { it = it.uiElements[Number(i)]; });
+      tell(it.uiElements[0], 'm' + way + '/0/', 0);
+      return 1;
+    }, 0);
+  }
+  return JSON.stringify({ app: p.name(), janelas: all, menus: menus });
 }
 "#;
 
@@ -81,12 +106,15 @@ function run(argv) {
   var end = function (r, more) { return JSON.stringify({ r: r, mais: more || '' }); };
   var p = se.applicationProcesses.whose({ unixId: Number(argv[1]) })[0];
   var w = p.windows[Number(argv[2])];
-  if (!get(function () { return p.exists() && w.exists(); }, false)) return end('mudou');
-  if (String(get(function () { return w.name(); }, '')).trim() !== argv[3]) return end('mudou');
+  // A menu is of the program, that may have no window.
+  var top = what === 'clicar' && String(argv[4]).charAt(0) === 'm';
+  if (!get(function () { return p.exists() && (top || w.exists()); }, false)) return end('mudou');
+  if (!top && String(get(function () { return w.name(); }, '')).trim() !== argv[3]) return end('mudou');
   var called = function (x) { return String(get(function () { return x.title(); }, '') || get(function () { return x.description(); }, '')).trim(); };
 
   if (what === 'frente') {
     p.frontmost = true;
+    for (var f = 0; f < 20 && !p.frontmost(); f++) delay(0.05);
     get(function () { return w.actions.byName('AXRaise').perform(); }, 0);
     return end('ok');
   }
@@ -119,10 +147,15 @@ function run(argv) {
 
   // By a point there may be nothing known there, and then it starts at the window.
   var it = w, chain = [];
-  if (argv[4]) argv[4].split('/').forEach(function (i) { it = it.uiElements[Number(i)]; chain.push(it); });
+  if (top) {
+    p.frontmost = true;
+    it = p.menuBars[0];
+  }
+  if (argv[4]) argv[4].replace('m', '').split('/').forEach(function (i) { it = it.uiElements[Number(i)]; chain.push(it); });
   if (argv[4] && (get(function () { return it.role(); }, '') !== argv[5] || called(it) !== argv[6])) return end('mudou');
   if (get(function () { return it.enabled(); }, true) === false) return end('mudou');
   if (get(function () { return it.subrole(); }, '') === 'AXSecureTextField' && what !== 'foco') return end('senha');
+  if (what === 'lugar') return end('ok', get(function () { return it.position().concat(it.size()); }, []).map(Math.trunc).join(' '));
   if (what === 'foco') {
     try { it.focused = true; } catch (e) { return end('nao'); }
     return end('ok');
@@ -174,6 +207,89 @@ function run(argv) {
     return end('nao');
   }
   return end(press(it, what) ? 'ok' : 'nao');
+}
+"#;
+
+/// The mouse, by the events of the system. The button that went down goes up whatever happens. "ok" and where the mouse of the person
+/// was, or why not: "ocupado" when a button is already down, "coberta" when another window is there, "perdido" when the mouse did
+/// not get there, "caminho" when something came in the way and the thing went back.
+/// argv: "arrastar", the process it comes from, the one it goes to, the points, how long at each one; "passar", the process and
+/// the point; "volta", where it was left and where it was.
+const MOUSE: &str = r#"
+function run(argv) {
+  ObjC.import('Cocoa');
+  ObjC.import('CoreGraphics');
+  var what = argv[0], point = function (s) { return s.split(',').map(Number); };
+  var here = function () {
+    try {
+      var p = $.CGEventGetLocation($.CGEventCreate($()));
+      if (typeof p.x === 'number') return [p.x, p.y];
+    } catch (e) { }
+    // The same from the bottom of the main screen.
+    var q = $.NSEvent.mouseLocation;
+    return [q.x, $.NSScreen.screens.objectAtIndex(0).frame.size.height - q.y];
+  };
+  var held = function () { try { return $.CGEventSourceButtonState(0, 0); } catch (e) { return false; } };
+  // 1: down, 2: up, 5: goes, 6: goes with the button down.
+  var post = function (kind, p) { $.CGEventPost(0, $.CGEventCreateMouseEvent($(), kind, { x: p[0], y: p[1] }, 0)); };
+  var near = function (p) { var h = here(); return Math.abs(h[0] - p[0]) <= 2 && Math.abs(h[1] - p[1]) <= 2; };
+  // These cover the whole screen, and what is under them is what gets the click.
+  var glass = /^(Dock|Window Server|Notification Cent(er|re)|Centr(al|o) de Notifica..es|Control Cent(er|re)|Centr(al|o) de Controle)$/;
+  var owner = function (p) {
+    var all = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1 | 16, 0))) || [];
+    for (var i = 0; i < all.length; i++) {
+      var b = all[i].kCGWindowBounds || {};
+      if (all[i].kCGWindowAlpha === 0 || glass.test(all[i].kCGWindowOwnerName || '')) continue;
+      if (p[0] >= b.X && p[1] >= b.Y && p[0] < b.X + b.Width && p[1] < b.Y + b.Height) return all[i].kCGWindowOwnerPID;
+    }
+    return 0;
+  };
+  var was = here(), told = function (r) { return r + ' ' + was.map(Math.trunc).join(','); };
+  if (what === 'volta') {
+    if (near(point(argv[1]))) post(5, point(argv[2]));
+    return told('ok');
+  }
+  if (held()) return told('ocupado');
+  if (what === 'passar') {
+    var at = point(argv[2]);
+    if (owner(at) !== Number(argv[1])) return told('coberta');
+    post(5, [at[0] - 1, at[1]]);
+    delay(0.02);
+    post(5, at);
+    delay(0.9);
+    return told(near(at) ? 'ok' : 'perdido');
+  }
+  var from = Number(argv[1]), into = Number(argv[2]), way = argv[3].split(';').map(point), rest = Number(argv[4]) / 1000;
+  var first = way[0], last = way[way.length - 1], end = 'ok', down = false;
+  if (owner(first) !== from || owner(last) !== into) return told('coberta');
+  try {
+    post(5, first);
+    delay(0.05);
+    if (!near(first)) return told('perdido');
+    down = true;
+    post(1, first);
+    delay(0.12);
+    for (var i = 1; i < way.length && end === 'ok'; i++) {
+      post(6, way[i]);
+      delay(rest);
+      if (i % 16 === 0 && owner(last) !== into) end = 'caminho';
+    }
+    // A slow program takes a moment to see where it is.
+    delay(0.2);
+    if (end === 'ok' && !near(last)) end = 'perdido';
+    if (end === 'ok' && owner(last) !== into) end = 'caminho';
+    if (end !== 'ok') {
+      post(6, first);
+      delay(0.06);
+    }
+  } finally {
+    if (down) {
+      post(2, end === 'ok' ? last : first);
+      delay(0.08);
+    }
+    post(5, was);
+  }
+  return told(end);
 }
 "#;
 
@@ -299,6 +415,8 @@ fn who(ask: &Ask, id: &str) -> Result<Who, String> {
 /// What is needed to touch a thing that was seen, and what it has to be still.
 #[derive(Debug, Clone)]
 struct Seen {
+    /// Its process, that may be another one than the one in front.
+    own: String,
     window: String,
     title: String,
     path: String,
@@ -308,13 +426,16 @@ struct Seen {
     kind: String,
     secret: bool,
     place: Area,
+    /// It is a menu, or has another one inside.
+    opens: bool,
 }
 
 fn holds(a: Area, (x, y): (i32, i32)) -> bool {
     a.w > 0 && a.h > 0 && x >= a.x && y >= a.y && x <= a.x + a.w && y <= a.y + a.h
 }
 
-fn read(ask: &Ask, who: &Who, request: &str) -> Result<(Sight, Vec<Seen>), String> {
+/// `menu` is the way to the menu that is being looked at, "" for only the names of the bar, and None when it is not in front.
+fn read(ask: &Ask, who: &Who, menu: Option<&str>, request: &str) -> Result<(Sight, Vec<Seen>), String> {
     let app = &who.app;
     let first = who.titles.first().map_or("", String::as_str);
     if let Some(why) = private(app, first, "", request) {
@@ -322,7 +443,8 @@ fn read(ask: &Ask, who: &Who, request: &str) -> Result<(Sight, Vec<Seen>), Strin
     }
     let many = who.titles.len().min(5);
     let open: Vec<String> = (0..many).filter(|i| private(app, &who.titles[*i], "", request).is_none()).map(|i| i.to_string()).collect();
-    let words: Vec<&str> = ["tudo", &who.id].into_iter().chain(open.iter().map(String::as_str)).collect();
+    let menu = menu.map(|m| format!("m{m}"));
+    let words: Vec<&str> = ["tudo", &who.id].into_iter().chain(open.iter().map(String::as_str)).chain(menu.as_deref()).collect();
     let said = ask(READ, &words).map_err(reason)?;
     let r = Json::read(said.trim()).ok_or(ODD)?;
     // Another window may have come to the front in between, and nobody looked at which one it is.
@@ -331,26 +453,39 @@ fn read(ask: &Ask, who: &Who, request: &str) -> Result<(Sight, Vec<Seen>), Strin
         return Err(MOVED.to_owned());
     }
     let (mut main, mut seen) = (Sight { app: app.clone(), ..Sight::default() }, Vec::new());
+    let mut beside = Vec::new();
     for i in open.iter().filter_map(|i| i.parse::<usize>().ok()) {
-        let (s, l) = window(app, i, &all[i]);
+        let (s, l) = window(who, i, &all[i]);
         let why = private(app, &s.title, &s.address, request);
         if i == 0 {
             if let Some(why) = why {
                 return Ok((closed(why), Vec::new()));
             }
             main = s;
+            seen.extend(l);
+            continue;
         } else if why.is_none() {
             main.sides.push(Sight { kin: true, ..s });
-        } else {
-            continue;
+            beside.extend(l);
         }
-        seen.extend(l);
     }
+    let open = menu.as_deref().unwrap_or("");
+    for x in r.get("menus").map(Json::list).unwrap_or_default() {
+        let (name, path, opens) = (x.text("name"), x.text("path"), x.flag("opens") == Some(true));
+        // What is open has what is in it further down.
+        let mark = (open.len() > 1 && (open == path || open.starts_with(&format!("{path}/")))).then(|| "aberto".to_owned());
+        let spot = Spot { kind: "menu".to_owned(), name: name.clone(), off: x.flag("on") == Some(false), mark, ..Spot::default() };
+        if add(&mut main, spot) {
+            let (own, title, role) = (who.id.clone(), first.to_owned(), x.text("role"));
+            seen.push(Seen { own, window: "0".to_owned(), title, path, role, name, kind: "menu".to_owned(), secret: false, place: Area::default(), opens });
+        }
+    }
+    seen.extend(beside);
     Ok((main, seen))
 }
 
-fn window(app: &str, i: usize, w: &Json) -> (Sight, Vec<Seen>) {
-    let mut s = Sight { app: app.to_owned(), title: w.text("titulo"), window: i as u64 + 1, deep: i, place: area(w), ..Sight::default() };
+fn window(who: &Who, i: usize, w: &Json) -> (Sight, Vec<Seen>) {
+    let mut s = Sight { app: who.app.clone(), title: w.text("titulo"), window: i as u64 + 1, deep: i, place: area(w), ..Sight::default() };
     let mut seen = Vec::new();
     for x in w.get("coisas").map(Json::list).unwrap_or_default() {
         if s.address.is_empty() {
@@ -366,7 +501,8 @@ fn window(app: &str, i: usize, w: &Json) -> (Sight, Vec<Seen>) {
         }
         let title = s.title.clone();
         let raw = x.get("name").and_then(Json::str).unwrap_or("").trim().to_owned();
-        seen.push(Seen { window: i.to_string(), title, path: x.text("path"), role: x.text("role"), name: raw, kind, secret, place });
+        let (own, path, role) = (who.id.clone(), x.text("path"), x.text("role"));
+        seen.push(Seen { own, window: i.to_string(), title, path, role, name: raw, kind, secret, place, opens: false });
     }
     (s, seen)
 }
@@ -404,8 +540,10 @@ fn spot(x: &Json) -> Option<Spot> {
         "aba" => on.then_some("selecionado"),
         _ => None,
     };
-    let mut name = x.text("name");
-    if name.is_empty() && kind == "texto" {
+    // Who has no name is described by what it is, "text" or "button": that says nothing, except for the buttons of the window itself.
+    let bare = x.flag("bare") == Some(true) && !matches!(sub.as_str(), "AXCloseButton" | "AXMinimizeButton" | "AXZoomButton" | "AXFullScreenButton");
+    let mut name = if bare { String::new() } else { x.text("name") };
+    if kind == "texto" && !value.trim().is_empty() {
         name.clone_from(&value);
     }
     let secret = sub == "AXSecureTextField" || kind == "campo" && secret(&name);
@@ -494,6 +632,8 @@ fn programs() -> Vec<(String, PathBuf)> {
 /// The screen of a Mac.
 pub struct Mac {
     ask: Box<Ask>,
+    /// The same, that nothing cuts in the middle: the button of the mouse would stay down.
+    firm: Box<Ask>,
     camera: Box<Camera>,
     stop: Stop,
     seen: Vec<Seen>,
@@ -505,6 +645,10 @@ pub struct Mac {
     whole: Area,
     /// The longest side of the pictures.
     most: usize,
+    /// The menu that is being looked at, by its way from the bar.
+    menu: String,
+    /// Where the mouse was left over something, and where the person had it.
+    hover: Option<(String, String)>,
 }
 
 impl Mac {
@@ -516,7 +660,23 @@ impl Mac {
         };
         let flag = stop.clone();
         let camera = move |number: &str| photo(number, &flag);
-        Mac { ask: Box::new(ask), camera: Box::new(camera), stop: stop.clone(), seen: Vec::new(), target: None, pinned: false, whole: Area::default(), most: SIDE }
+        let firm = |script: &str, words: &[&str]| {
+            let all: Vec<&str> = ["-l", "JavaScript", "-e", script].iter().chain(words).copied().collect();
+            tool(TOOL, &all, &[], 60, Stop::default().flag())
+        };
+        Mac {
+            ask: Box::new(ask),
+            firm: Box::new(firm),
+            camera: Box::new(camera),
+            stop: stop.clone(),
+            seen: Vec::new(),
+            target: None,
+            pinned: false,
+            whole: Area::default(),
+            most: SIDE,
+            menu: String::new(),
+            hover: None,
+        }
     }
 
     /// Which program is worked in: the one in front, unless another was asked for by name or the front is the terminal where
@@ -549,8 +709,8 @@ impl Mac {
 
     /// The same, with a thing of the last look.
     fn touch(&self, what: &str, s: &Seen, more: &[&str]) -> Result<Json, Lost> {
-        let id = &self.target.as_ref().ok_or(Lost::Changed)?.id;
-        let words: Vec<&str> = [what, id, &s.window, &s.title, &s.path, &s.role, &s.name].iter().chain(more).copied().collect();
+        self.target.as_ref().ok_or(Lost::Changed)?;
+        let words: Vec<&str> = [what, &s.own, &s.window, &s.title, &s.path, &s.role, &s.name].iter().chain(more).copied().collect();
         self.act(&words)
     }
 
@@ -560,6 +720,42 @@ impl Mac {
         let title = t.titles.first().map_or("", String::as_str);
         let words: Vec<&str> = [what, &t.id, "0", title].iter().chain(more).copied().collect();
         Ok(self.act(&words)?.text("r") != "nao")
+    }
+
+    /// The mouse goes with the button down through these points, from one process to another or to the same one.
+    fn carry(&self, own: &str, into: &str, line: &[Point], rest: &str) -> Result<(), Lost> {
+        let way: Vec<String> = line.iter().map(|(x, y)| format!("{x},{y}")).collect();
+        self.mouse(&["arrastar", own, into, &way.join(";"), rest]).map(|_| ())
+    }
+
+    /// Where the mouse of the person was.
+    fn mouse(&self, words: &[&str]) -> Result<String, Lost> {
+        let said = (self.firm)(MOUSE, words).map_err(|e| Lost::Broken(reason(e)))?;
+        let (how, was) = said.trim().split_once(' ').ok_or_else(|| cannot(ODD))?;
+        match how {
+            "ok" => Ok(was.to_owned()),
+            "ocupado" => Err(cannot("você está com um botão do mouse apertado, então não mexi nele")),
+            "coberta" => Err(cannot("tem outra janela na frente desse ponto. Não fiz nada")),
+            "caminho" => Err(cannot("outra janela entrou no caminho, então devolvi ao lugar o que eu estava arrastando")),
+            _ => Err(cannot("o mouse não chegou ao lugar certo, então deixei tudo como estava. Se for a primeira vez, confira se o Mac me deixou usar a Acessibilidade")),
+        }
+    }
+
+    /// Its middle, when it still is where the rules saw it.
+    fn middle(&self, s: &Seen) -> Result<Point, Lost> {
+        if s.secret || s.kind == "campo" && secret(&s.name) {
+            return Err(cannot(SECRET));
+        }
+        let (r, p) = (self.touch("lugar", s, &[])?, s.place);
+        let same = r.text("mais") == format!("{} {} {} {}", p.x, p.y, p.w, p.h);
+        p.middle().filter(|_| same && p.w > 0 && p.h > 0).ok_or(Lost::Changed)
+    }
+
+    /// The window of this thing comes to the front, and has a moment to be there.
+    fn raise(&self, s: &Seen) -> Result<(), Lost> {
+        self.act(&["frente", &s.own, &s.window, &s.title])?;
+        std::thread::sleep(Duration::from_millis(if cfg!(test) { 0 } else { 300 }));
+        Ok(())
     }
 
     /// The picture of the window of the last look, and where it is when the picture is of all of it.
@@ -601,10 +797,31 @@ impl Mac {
 impl Hands for Mac {
     fn look(&mut self, request: &str) -> Result<Sight, String> {
         (self.seen, self.whole) = (Vec::new(), Area::default());
+        if let Some((left, was)) = self.hover.take() {
+            // It only goes back when the person did not move it meanwhile.
+            let _ = self.mouse(&["volta", &left, &was]);
+        }
         let now = self.choose(who(&*self.ask, "")?);
+        if self.target.as_ref().is_none_or(|t| t.id != now.id) {
+            self.menu.clear();
+        }
         let far = now.open.iter().filter(|(app, id)| *id != now.id && private(app, "", "", request).is_none());
         let others: Vec<String> = far.map(|(app, _)| short(app, 60)).take(8).collect();
-        let (mut sight, seen) = read(&*self.ask, &now, request)?;
+        let (mut sight, mut seen) = read(&*self.ask, &now, Some(&self.menu), request)?;
+        // Of the other programs, only the ones that the request talks about: something may be read there, or taken there.
+        let alias = |app: &str| NAMES.iter().filter(|(_, n)| *n == app).map(|(p, _)| *p).collect::<Vec<_>>().join(" ");
+        let far = now.open.iter().filter(|(app, id)| *id != now.id && private(app, "", "", request).is_none() && names(app, &alias(app), request));
+        for (_, id) in far.take(if sight.shut.is_none() { 2 } else { 0 }) {
+            let Ok(other) = who(&*self.ask, id) else { continue };
+            // Only its first window.
+            let one = Who { titles: other.titles.into_iter().take(1).collect(), ..other };
+            let Ok((s, l)) = read(&*self.ask, &one, None, request) else { continue };
+            if s.shut.is_none() && !s.spots.is_empty() && sight.sides.len() < 4 {
+                let window = s.window + 1000 * id.parse::<u64>().unwrap_or(0);
+                sight.sides.push(Sight { window, deep: 5, ..s });
+                seen.extend(l);
+            }
+        }
         // A terminal is never what it works in.
         if private(&now.app, "", "", request).is_none() {
             self.target = Some(now);
@@ -615,7 +832,13 @@ impl Hands for Mac {
     }
 
     fn click(&mut self, at: usize, how: Click) -> Result<(), Lost> {
+        let menu = std::mem::take(&mut self.menu);
         let s = self.seen.get(at).ok_or(Lost::Changed)?;
+        if let Some(way) = s.path.strip_prefix('m').filter(|_| s.opens && how == Click::Once) {
+            // Nothing opens on the screen of the person: the next look tells what is in it. Once more is closing it.
+            self.menu = if menu == way { String::new() } else { way.to_owned() };
+            return Ok(());
+        }
         let (what, says) = match how {
             Click::Once if s.kind == "campo" => ("foco", "clique"),
             Click::Once => ("clicar", "clique"),
@@ -623,6 +846,43 @@ impl Hands for Mac {
             Click::Right => ("direito", "o botão direito"),
         };
         if self.touch(what, s, &[])?.text("r") == "nao" { Err(deaf(says, &s.name)) } else { Ok(()) }
+    }
+
+    fn drag(&mut self, from: usize, to: usize) -> Result<(), Lost> {
+        let (a, b) = (self.seen.get(from).ok_or(Lost::Changed)?, self.seen.get(to).ok_or(Lost::Changed)?);
+        let app = self.target.as_ref().filter(|t| t.id == a.own).map_or("", |t| t.app.as_str());
+        if !may(app, a.own == b.own) {
+            return Err(cannot("de um programa para outro, eu só arrasto o que sai de uma pasta. Não fiz nada"));
+        }
+        let (from, to) = (self.middle(a)?, self.middle(b)?);
+        self.raise(a)?;
+        // Where a thing is dropped has to see it pass.
+        self.carry(&a.own, &b.own, &even(&[from, to], 24), "14")
+    }
+
+    fn stroke(&mut self, line: &[(i32, i32)]) -> Result<(), Lost> {
+        let ends = [line.first(), line.last()].map(|p| p.copied().filter(|p| holds(self.whole, *p)));
+        let [Some(from), Some(to)] = ends else { return Err(Lost::Changed) };
+        let hidden = |s: &&Seen| s.secret || s.kind == "campo" && secret(&s.name);
+        if self.seen.iter().filter(|s| s.window == "0" && (holds(s.place, from) || holds(s.place, to))).any(|s| hidden(&s)) {
+            return Err(cannot(SECRET));
+        }
+        let own = self.target.as_ref().ok_or(Lost::Changed)?.id.clone();
+        if !self.whole("frente", &[])? {
+            return Err(Lost::Changed);
+        }
+        std::thread::sleep(Duration::from_millis(if cfg!(test) { 0 } else { 300 }));
+        self.carry(&own, &own, line, "4")
+    }
+
+    fn hover(&mut self, at: usize) -> Result<(), Lost> {
+        let s = self.seen.get(at).ok_or(Lost::Changed)?;
+        let (x, y) = self.middle(s)?;
+        self.raise(s)?;
+        let at = format!("{x},{y}");
+        let was = self.mouse(&["passar", &s.own, &at])?;
+        self.hover = Some((at, was));
+        Ok(())
     }
 
     /// What is there is pressed as any other thing, and the mouse of the person stays where it is.
@@ -665,6 +925,7 @@ impl Hands for Mac {
     }
 
     fn write(&mut self, at: usize, text: &str) -> Result<(), Lost> {
+        self.menu.clear();
         let s = self.seen.get(at).ok_or(Lost::Changed)?;
         if s.secret || secret(&s.name) {
             return Err(cannot(SECRET));
@@ -686,6 +947,7 @@ impl Hands for Mac {
     }
 
     fn tap(&mut self, keys: &[&str]) -> Result<(), Lost> {
+        self.menu.clear();
         let app = self.target.as_ref().map_or("", |t| t.app.as_str());
         let Some((code, key, using)) = shortcut(keys, app) else {
             return Err(cannot(format!("{} não faz a mesma coisa em um Mac, e eu não apertei", keys.join("+"))));
@@ -714,10 +976,9 @@ impl Hands for Mac {
         } else if what.contains("://") {
             return Err(cannot("esse tipo de endereço eu não abro neste sistema"));
         } else if let Some(folder) = folder {
-            if folder.contains("://") {
-                return Err(cannot("o Lixo deste Mac eu ainda não sei abrir"));
-            }
-            self.run_opener(&[&folder], what)?;
+            // The other systems have an address for it, and here it is a folder like any other.
+            let bin = std::env::var("HOME").unwrap_or_default() + "/.Trash";
+            self.run_opener(&[if folder.contains("://") { &bin } else { &folder }], what)?;
         } else {
             let bare = apps::bare(what);
             let known = NAMES.iter().find(|(n, _)| *n == plain(&bare).trim()).map_or(bare.as_str(), |(_, name)| *name);
@@ -807,7 +1068,8 @@ mod tests {
         {"role":"AXTextField","sub":"","name":"","value":"Pão","on":true,"focus":true,"at":[1.5,2],"size":[3,4],"path":"0/1"},
         {"role":"AXTextField","sub":"AXSecureTextField","name":"Chave","value":"nunca vem","on":true,"focus":false,"at":[],"size":[],"path":"1"},
         {"role":"AXCheckBox","sub":"","name":"Fixar","value":"1","on":true,"focus":false,"at":[],"size":[],"path":"2"},
-        {"role":"AXStaticText","sub":"","name":"","value":"Falta o leite","on":true,"focus":false,"at":[],"size":[],"path":"3"}]},
+        {"role":"AXButton","sub":"","name":"button","value":"","bare":true,"on":true,"focus":false,"at":[],"size":[],"path":"2/0"},
+        {"role":"AXStaticText","sub":"","name":"text","value":"Falta o leite","bare":true,"on":true,"focus":false,"at":[],"size":[],"path":"3"}]},
         {"titulo":"Aviso","coisas":[{"role":"AXButton","sub":"","name":"Agora não","value":"","on":true,"focus":false,"at":[],"size":[],"path":"4/1"}]}]}"#;
 
     type Did = Rc<RefCell<Vec<String>>>;
@@ -818,9 +1080,14 @@ mod tests {
         let told = Rc::clone(&did);
         let ask = move |script: &str, words: &[&str]| {
             told.borrow_mut().push(words.join("|"));
-            answer(if script == ACT { "faz" } else if script == NUMBER { "numero" } else { words[0] }, words)
+            answer(if script == ACT { "faz" } else if script == NUMBER { "numero" } else if script == MOUSE { "mouse" } else { words[0] }, words)
         };
-        (Mac { ask: Box::new(ask), ..Mac::new(&Stop::default()) }, did)
+        let told = Rc::clone(&did);
+        let firm = move |_: &str, words: &[&str]| {
+            told.borrow_mut().push(words.join("|"));
+            Ok("ok 500,400\n".to_owned())
+        };
+        (Mac { ask: Box::new(ask), firm: Box::new(firm), ..Mac::new(&Stop::default()) }, did)
     }
 
     fn notes(act: &'static str) -> (Mac, Did) {
@@ -935,6 +1202,89 @@ mod tests {
         assert!(matches!(m.point((300, 200), Click::Once), Err(Lost::Broken(why)) if why.contains("nesse ponto")));
         m.seen[2].place = Area { x: 290, y: 190, w: 20, h: 20 };
         assert_eq!(m.point((300, 200), Click::Once), Err(cannot(SECRET)));
+    }
+
+    /// What is in a menu of the bar is read and used without opening it on the screen.
+    #[test]
+    fn the_menus_of_the_program_are_read_without_opening() {
+        let (mut m, did) = mac(|what, words| {
+            Ok(match what {
+                "quem" => WHO.to_owned(),
+                "tudo" => {
+                    let bar = r#"{"name":"Arquivo","role":"AXMenuBarItem","on":true,"path":"m2","opens":true}"#;
+                    let inside = r#",{"name":"Exportar","role":"AXMenuItem","on":true,"path":"m2/0/3","opens":true},{"name":"Salvar uma cópia","role":"AXMenuItem","on":true,"path":"m2/0/4","opens":false},{"name":"Fechar","role":"AXMenuItem","on":false,"path":"m2/0/5","opens":false}"#;
+                    let open = words.last().is_some_and(|w| *w == "m2");
+                    format!("{},\"menus\":[{bar}{}]}}", ALL.strip_suffix('}').expect("an object"), if open { inside } else { "" })
+                }
+                _ => r#"{"r":"ok"}"#.to_owned(),
+            })
+        });
+        let s = m.look("").expect("a window");
+        let menus = |s: &Sight| s.spots.iter().filter(|x| x.kind == "menu").map(|x| format!("{}{}{}", x.name, if x.off { " apagado" } else { "" }, x.mark.as_deref().map_or(String::new(), |m| format!(" {m}")))).collect::<Vec<_>>();
+        assert_eq!((menus(&s), s.sides.len(), m.seen.len()), (vec!["Arquivo".to_owned()], 1, s.spots.len() + s.sides[0].spots.len()));
+        did.borrow_mut().clear();
+        assert_eq!((m.click(5, Click::Once), did.borrow().len()), (Ok(()), 0));
+        let s = m.look("").expect("a window");
+        assert_eq!(menus(&s), ["Arquivo aberto", "Exportar", "Salvar uma cópia", "Fechar apagado"]);
+        assert!(did.borrow().iter().any(|d| d == "tudo|70|0|1|m2"), "{:?}", did.borrow());
+        did.borrow_mut().clear();
+        assert_eq!(m.click(7, Click::Once), Ok(()));
+        assert_eq!(*did.borrow(), ["clicar|70|0|Lista da Bia|m2/0/4|AXMenuItem|Salvar uma cópia"]);
+        // It was used, so it is closed. The thing of the window beside is still the one that comes after.
+        let s = m.look("").expect("a window");
+        assert_eq!(menus(&s).len(), 1);
+        did.borrow_mut().clear();
+        assert_eq!(m.click(6, Click::Once), Ok(()));
+        assert_eq!(*did.borrow(), ["clicar|70|1|Aviso|4/1|AXButton|Agora não"]);
+    }
+
+    #[test]
+    fn drags_and_stays_over_with_the_mouse_and_gives_it_back() {
+        let open = ALL.replace(r#""value":"Falta o leite","bare":true,"on":true,"focus":false,"at":[],"size":[]"#, r#""value":"Falta o leite","bare":true,"on":true,"focus":false,"at":[300,200],"size":[40,20]"#);
+        let (mut m, did) = mac(move |what, words| {
+            Ok(match what {
+                "quem" => WHO.to_owned(),
+                "tudo" => open.clone(),
+                _ if words[0] == "lugar" => format!(r#"{{"r":"ok","mais":"{}"}}"#, if words[4] == "3" { "300 200 40 20" } else { "10 20 80 24" }),
+                _ => r#"{"r":"ok"}"#.to_owned(),
+            })
+        });
+        m.look("").expect("a window");
+        did.borrow_mut().clear();
+        assert_eq!(m.drag(0, 4), Ok(()));
+        let all = std::mem::take(&mut *did.borrow_mut());
+        assert_eq!(all[..3], ["lugar|70|0|Lista da Bia|0/0|AXButton|Salvar", "lugar|70|0|Lista da Bia|3|AXStaticText|text", "frente|70|0|Lista da Bia"]);
+        assert!(all.len() == 4 && all[3].starts_with("arrastar|70|70|50,32;") && all[3].ends_with(";320,210|14"), "{all:?}");
+        assert_eq!((m.drag(0, 2), m.drag(0, 9)), (Err(cannot(SECRET)), Err(Lost::Changed)));
+        did.borrow_mut().clear();
+        assert_eq!((m.stroke(&[(5, 100), (50, 100)]), m.stroke(&[(5, 100), (900, 100)]), m.stroke(&[])), (Ok(()), Err(Lost::Changed), Err(Lost::Changed)));
+        assert_eq!(*did.borrow(), ["frente|70|0|Lista da Bia", "arrastar|70|70|5,100;50,100|4"]);
+        did.borrow_mut().clear();
+        assert_eq!(m.hover(4), Ok(()));
+        m.look("").expect("a window");
+        assert_eq!(did.borrow()[2..4], ["passar|70|320,210", "volta|320,210|500,400"]);
+        // The place of another program is only for what comes out of a folder.
+        m.seen[4].own = "71".to_owned();
+        assert!(matches!(m.drag(0, 4), Err(Lost::Broken(why)) if why.contains("sai de uma pasta")));
+        // It moved since the rules saw it.
+        m.seen[0].place.y += 5;
+        assert_eq!(m.hover(0), Err(Lost::Changed));
+    }
+
+    #[test]
+    fn reads_the_other_program_that_the_request_talks_about() {
+        const MAPS: &str = r#"{"app":"Mapas","id":71,"titulos":["Rua da Bia"],"abertos":[],"ids":[]}"#;
+        const PLACE: &str = r#"{"app":"Mapas","janelas":[{"titulo":"Rua da Bia","coisas":[{"role":"AXButton","name":"Rotas","on":true,"path":"0"}]}]}"#;
+        let (mut m, did) = mac(|what, words| {
+            let other = words.get(1).is_some_and(|w| *w == "71");
+            Ok(match what { "quem" if other => MAPS, "tudo" if other => PLACE, "quem" => WHO, "tudo" => ALL, _ => r#"{"r":"ok"}"# }.to_owned())
+        });
+        assert_eq!(m.look("arruma a lista").expect("a window").sides.len(), 1);
+        let s = m.look("pede as rotas nos mapas").expect("a window");
+        assert_eq!((s.sides[1].title.as_str(), s.sides[1].kin), ("Rua da Bia", false));
+        did.borrow_mut().clear();
+        assert_eq!(m.click(6, Click::Once), Ok(()));
+        assert_eq!(*did.borrow(), ["clicar|71|0|Rua da Bia|0|AXButton|Rotas"]);
     }
 
     #[test]

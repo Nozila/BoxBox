@@ -5,7 +5,7 @@ use super::{first, on, place, Id, Linux, Seen, ACTIVE, PASSWORD, SHOWING};
 use crate::picture::Picture;
 use crate::screen::{cannot, private, secret, HIDDEN, SECRET};
 use boxbox_agente::agent::Stop;
-use boxbox_agente::carry::{along, go, End, Mouse, Point};
+use boxbox_agente::carry::{along, go, may, route, End, Mouse, Point};
 use boxbox_agente::hands::{Click, Lost};
 use boxbox_agente::json::Json;
 use boxbox_guarda::guard::Area;
@@ -14,10 +14,11 @@ use std::time::Duration;
 
 const UNSURE: &str = "não consegui confirmar na tela qual é a janela certa, então não fiz nada";
 
-/// The mouse with the button down, over one window.
+/// The mouse with the button down, from one window to the same one or to another.
 struct Hand<'a> {
     x: &'a mut X,
     top: u32,
+    into: u32,
     from: Point,
     to: Point,
     stop: Stop,
@@ -31,7 +32,10 @@ impl Mouse for Hand<'_> {
         self.stop.pressed()
     }
     fn clear(&mut self) -> bool {
-        self.x.on_top(self.top, self.to).unwrap_or(false)
+        self.x.on_top(self.into, self.to).unwrap_or(false)
+    }
+    fn landed(&mut self) -> bool {
+        self.x.mouse().is_ok_and(|(at, _)| at.0.abs_diff(self.to.0) <= 2 && at.1.abs_diff(self.to.1) <= 2)
     }
     fn home(&mut self) -> bool {
         self.x.on_top(self.top, self.from).unwrap_or(false)
@@ -69,6 +73,7 @@ fn hold(mut hand: Hand, was: Point, how: &mut dyn FnMut(&mut Hand) -> End) -> Re
         // Who asked to stop is told so by the loop.
         End::Dropped | End::Halted => Ok(()),
         End::Covered => Err(cannot("outra janela entrou no caminho, então devolvi ao lugar o que eu estava arrastando")),
+        End::Missed => Err(cannot("o mouse não chegou ao lugar certo no outro monitor, então devolvi o que eu estava arrastando")),
         End::Broken => Err(cannot("a tela parou de obedecer no meio, e soltei o que eu estava arrastando")),
     }
 }
@@ -136,17 +141,27 @@ impl Linux {
         }
         let (top, was) = self.ready(&window, &[from, to], "não segurei o clique")?;
         let stop = self.stop.clone();
-        hold(Hand { x: self.x()?, top, from, to, stop }, was, &mut |hand| along(hand, line))
+        hold(Hand { x: self.x()?, top, into: top, from, to, stop }, was, &mut |hand| along(hand, line))
     }
 
     /// The window is in front and nothing is over these points of it. What holds it in the X server, and where the mouse of the
     /// person is. `so` is what was not done when it is not.
     fn ready(&mut self, window: &Id, points: &[Point], so: &str) -> Result<(u32, Point), Lost> {
         self.x()?;
-        let bus = self.bus().map_err(Lost::Broken)?;
         if !self.raise(window)? {
             return Err(cannot(format!("não consegui trazer a janela para a frente, então {so}")));
         }
+        let top = self.shown(window, points, so)?;
+        let (was, down) = self.x()?.mouse().map_err(cannot)?;
+        if down {
+            return Err(cannot(format!("você está com um botão do mouse apertado, então {so}")));
+        }
+        Ok((top, was))
+    }
+
+    /// Nothing is over these points of the window, that may be behind another one. What holds it in the X server.
+    fn shown(&mut self, window: &Id, points: &[Point], so: &str) -> Result<u32, Lost> {
+        let bus = self.bus().map_err(Lost::Broken)?;
         let one = self.twin(window)?;
         let said = place(&*bus, window);
         let x = self.x()?;
@@ -160,11 +175,7 @@ impl Linux {
                 return Err(cannot(format!("tem outra janela na frente desse ponto, então {so}")));
             }
         }
-        let (was, down) = x.mouse().map_err(cannot)?;
-        if down {
-            return Err(cannot(format!("você está com um botão do mouse apertado, então {so}")));
-        }
-        Ok((top, was))
+        Ok(top)
     }
 
     /// The line to the screen. When it falls it is not opened again: the count of what was copied would begin again too.
@@ -203,20 +214,50 @@ impl Linux {
         Ok(one)
     }
 
-    /// Takes one thing to another of the same window.
+    /// The mouse stays over a thing, to read what it says about itself, until the next look.
+    pub(super) fn over(&mut self, at: usize) -> Result<(), Lost> {
+        let s = self.at(at)?;
+        if !self.keys {
+            return Err(Lost::Unable);
+        }
+        self.still(&s)?;
+        let bus = self.bus().map_err(Lost::Broken)?;
+        let (x, y) = place(&*bus, &s.id).filter(|now| *now == s.place).and_then(|p| p.middle()).ok_or(Lost::Changed)?;
+        let (_, was) = self.ready(&s.window, &[(x, y)], "não passei o mouse ali")?;
+        let was = self.hover.map_or(was, |h| h.0);
+        let screen = self.x()?;
+        screen.walk((x - 1, y)).and_then(|()| screen.walk((x, y))).map_err(cannot)?;
+        self.hover = Some((was, (x, y)));
+        sleep(Duration::from_millis(900));
+        Ok(())
+    }
+
+    /// The mouse goes back to where the person had it. When they moved it meanwhile, it is where they want it.
+    pub(super) fn unhover(&mut self) {
+        let Some((was, left)) = self.hover.take() else { return };
+        if let Ok(x) = self.x() {
+            if x.mouse().is_ok_and(|(at, down)| at == left && !down) {
+                let _ = x.walk(was);
+            }
+        }
+    }
+
+    /// Takes one thing to another, of the same window or of another one.
     pub(super) fn carry(&mut self, from: usize, to: usize) -> Result<(), Lost> {
         let (a, b) = (self.at(from)?, self.at(to)?);
         if [&a, &b].iter().any(|s| s.role == PASSWORD || secret(&s.name)) {
             return Err(cannot(SECRET));
         }
-        if a.window != b.window {
-            return Err(cannot("só sei arrastar dentro da mesma janela. Não fiz nada"));
+        let bus = self.bus().map_err(Lost::Broken)?;
+        let app = Id { path: super::ROOT.to_owned(), ..a.window.clone() }.name(&*bus).unwrap_or_default();
+        if !may(&app, a.window.own == b.window.own) {
+            return Err(cannot("de um programa para outro, eu só arrasto o que sai de uma pasta. Não fiz nada"));
         }
         if !self.keys {
-            return self.carry_there(&a, &b);
+            // There a window does not know where the others are.
+            return if a.window == b.window { self.carry_there(&a, &b) } else { Err(cannot("neste sistema (Wayland) eu só sei arrastar dentro da mesma janela. Não fiz nada")) };
         }
         self.x()?;
-        let bus = self.bus().map_err(Lost::Broken)?;
         if !self.raise(&a.window)? {
             return Err(cannot("não consegui trazer a janela para a frente, então não arrastei nada"));
         }
@@ -226,9 +267,12 @@ impl Linux {
             place(&*bus, &s.id).filter(|now| *now == s.place).and_then(|p| p.middle()).ok_or(Lost::Changed)
         };
         let (from, to) = (point(&a)?, point(&b)?);
-        let (top, was) = self.ready(&a.window, &[from, to], "não arrastei nada")?;
+        let (top, was) = self.ready(&a.window, &[from], "não arrastei nada")?;
+        let into = self.shown(&b.window, &[to], "não arrastei nada")?;
+        let walls = self.x()?.walls().unwrap_or_default();
+        let way = route(&walls, from, to).ok_or_else(|| cannot("esse lugar está fora dos monitores, então não arrastei nada"))?;
         let stop = self.stop.clone();
-        hold(Hand { x: self.x()?, top, from, to, stop }, was, &mut |hand| go(hand, from, to))
+        hold(Hand { x: self.x()?, top, into, from, to, stop }, was, &mut |hand| go(hand, from, &way))
     }
 
     /// The picture of the window it works in, as large as the screen has it, and the piece of the screen that it shows. What is private was already refused by who

@@ -1,6 +1,7 @@
 //! The AI that runs in this computer, asked the way every engine understands: `/v1/chat/completions` on 127.0.0.1. The address
 //! is fixed on purpose: nothing of the screen can leave the computer through here.
 use crate::picture::base64;
+use crate::playing::Games;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::json::{quoted, Json};
 use boxbox_agente::mind::{schema, Fault, Mind, Query};
@@ -17,6 +18,8 @@ const BIGGEST: usize = 4 << 20;
 const BEAT: Duration = Duration::from_millis(200);
 
 const AWAY: &str = "A IA deste computador não respondeu. Veja se ela está aberta.";
+/// The same words as `AiError.Say`, without where to change it: here it is a variable.
+const PLAYING: &str = "A IA deste computador espera o jogo fechar, para não tirar desempenho dele.";
 const ODD: &str = "A IA deste computador respondeu de um jeito que eu não entendi.";
 
 pub struct Engine {
@@ -26,6 +29,8 @@ pub struct Engine {
     /// The person said that this model understands pictures.
     sees: bool,
     stop: Stop,
+    /// It leaves the graphics chip to a game that is open.
+    games: Option<Games>,
 }
 
 fn fault(why: &str) -> Fault {
@@ -36,12 +41,21 @@ impl Engine {
     /// None when the key could break the question in two.
     pub fn new(port: u16, key: &str, model: &str) -> Option<Engine> {
         let good = port != 0 && key.bytes().all(|b| b.is_ascii_graphic());
-        good.then(|| Engine { port, key: key.to_owned(), model: model.to_owned(), sees: false, stop: Stop::default() })
+        good.then(|| Engine { port, key: key.to_owned(), model: model.to_owned(), sees: false, stop: Stop::default(), games: None })
     }
 
     /// Does not go on waiting for an answer after this is pressed.
     pub fn until(self, stop: &Stop) -> Engine {
         Engine { stop: stop.clone(), ..self }
+    }
+
+    /// Does not work while one of these is open, and what was being asked is cut when one opens.
+    pub fn leaving(self, games: Games) -> Engine {
+        Engine { games: Some(games), ..self }
+    }
+
+    fn waits(&self) -> bool {
+        self.games.as_ref().is_some_and(Games::open)
     }
 
     /// The model understands pictures, or not. Without this it is never sent any.
@@ -85,7 +99,10 @@ impl Engine {
 
     /// The number of the answer and what came with it.
     fn post(&self, body: &str) -> Result<(u16, String), Fault> {
-        let raw = self.send(body).map_err(|_| fault(AWAY))?;
+        if self.waits() {
+            return Err(fault(PLAYING));
+        }
+        let raw = self.send(body).map_err(|_| fault(if self.waits() { PLAYING } else { AWAY }))?;
         answer(&raw).ok_or_else(|| fault(ODD))
     }
 
@@ -107,7 +124,7 @@ impl Engine {
             if left.is_zero() {
                 return Err(ErrorKind::TimedOut.into());
             }
-            if self.stop.pressed() {
+            if self.stop.pressed() || self.waits() {
                 return Err(ErrorKind::ConnectionAborted.into());
             }
             line.set_read_timeout(Some(left.min(BEAT)))?;
@@ -191,6 +208,10 @@ impl Mind for Engine {
 
     fn sees(&self) -> bool {
         self.sees
+    }
+
+    fn yields(&self) -> Option<String> {
+        self.waits().then(|| PLAYING.to_owned())
     }
 
     fn native(&self) -> bool {
@@ -317,6 +338,23 @@ mod tests {
         for bad in [&b""[..], b"oi", b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\nabc", b"HTTP/1.1 x\r\n\r\n"] {
             assert_eq!(answer(bad), None);
         }
+    }
+
+    /// A game that is open is not disturbed, and one that opens cuts what was being asked.
+    #[test]
+    fn a_game_comes_first() {
+        let e = Engine::new(1, "", "").expect("an engine").leaving(Games::new(|| true));
+        assert_eq!((e.write("a", "b"), e.yields().as_deref()), (Err(fault(PLAYING)), Some(PLAYING)));
+        let door = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a door");
+        let (from, mut looks) = (Instant::now(), 0);
+        let opens = Games::new(move || {
+            looks += 1;
+            looks > 1
+        });
+        let e = Engine::new(door.local_addr().expect("an address").port(), "", "").expect("an engine").leaving(opens);
+        assert_eq!(e.yields(), None);
+        assert_eq!(e.write("a", "b"), Err(fault(PLAYING)));
+        assert!(from.elapsed() < Duration::from_secs(20) && e.yields().is_some());
     }
 
     #[test]

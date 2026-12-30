@@ -42,6 +42,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Aprende vendo você.** Diga "aprende a fechar o caixa", faça uma vez, e ele repete quando você pedir. Dá para passar a outra pessoa as tarefas que você ensinou, e ela vê os passos antes de aceitar.
 - **Ensina na tela.** Mostra onde clicar em cada passo, e quem clica é você.
 - **Faz apresentações e vídeos.** Cria o PowerPoint e um vídeo narrado, montado no próprio computador.
+- **Tem rosto.** O pneu com olhos muda conforme o que está acontecendo: pensando, lendo, esperando você, deu certo, não deu. Pare o ponteiro em cima e ele diz o motivo.
 - **Não perde o fio.** O que você pede pelo atalho e na janela é a mesma conversa. Quando o assunto muda, ele abre outra, dá um nome e guarda a anterior. Se ele perguntar algo no meio de uma tarefa, responda ali mesmo: "a primeira", o nome ou a cor da foto.
 - **Vai atrás do motivo.** "Por que tanto uso de placa?" Ele mede quais programas estão usando a placa ou o processador e diz o nome, mesmo quando o pico da placa acabou de passar. "Como assim?" faz ele explicar de outro jeito.
 - **Fica de olho na tela.** "Me avisa quando o download terminar." Ele acompanha e avisa.
@@ -59,7 +60,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
 ![Tarefas: uma meta em andamento, com os pontos já conferidos e o que falta](docs/telas/tarefas.png)
 
-- **Metas.** "Compara três monitores de até 1.500 reais e escolhe um." Ele divide o pedido, faz, confere cada ponto e diz o que faltou.
+- **Metas.** "Compara três monitores de até 1.500 reais e escolhe um." Ele divide o pedido, faz, confere cada ponto e diz o que faltou. Se o computador desligar no meio, continua de onde parou, ou pergunta antes quando algo já tinha recebido o seu sim.
 - **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6", "quando chegar um PDF nos downloads, me avisa", ou uma vez só: "amanhã às 8h abre o YouTube". O que usa a tela espera o jogo fechar, e o que passou da hora com o PC desligado vira um aviso com o botão Fazer agora.
 - **Arquivos em ordem.** Organiza pastas por tipo ou por mês, mostra antes o que vai mover, nunca apaga e desfaz tudo.
 - **Lê e responde o seu e-mail, se você ligar.** Conta os não lidos e avisa quando chega o de alguém. "Responde o e-mail da Ana: topo" mostra para quem vai, o assunto e o texto, e só envia depois do seu sim. Nunca marca nem apaga.
@@ -72,7 +73,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
   ![Câmeras: as imagens da casa lado a lado](docs/telas/cameras.png)
 
 - **Terminal e compras, se você ligar.** Os dois nascem desligados. Cada comando aparece inteiro na tela e só roda com o seu sim. Na compra, ele mostra o total e espera a sua resposta.
-- **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io).
+- **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io). Você pode liberar para sempre as que só consultam. As que enviam, apagam, compram ou pedem senha perguntam toda vez.
 - **Agentes de programação.** Abre daqui uma conversa com um agente que você já instalou e que fala o [protocolo ACP](https://agentclientprotocol.com). Quando ele pede para fazer algo, a pergunta aparece no Box Box e só você responde. Ele trabalha com as suas permissões do Windows, e alguns fazem certas coisas sem perguntar. Ainda não foi testado com um de verdade.
 - **Outros programas perguntam ao Box Box.** Um programa deste computador pode ler medidas, jogos, quedas e lembretes, só o que você permitir, um por um. Começa desligado.
 
@@ -82,7 +83,11 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
 - **Conclusão em palavras.** Processador, placa ou limite de FPS: ele diz qual é, com os números que mediu. Sem dados suficientes, diz o que falta medir.
 - **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
+<<<<<<< HEAD
 - **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, jogo, conversas e microfone em faixas separadas, H.264, HEVC ou AV1, cortar e juntar sem perder qualidade e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
+=======
+- **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, pausa no mesmo arquivo, som só do jogo e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
+>>>>>>> idiomas
 - **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. A prévia repete a sua última partida medida, segundo a segundo. É uma janela por cima: nada é colocado dentro do jogo.
 - **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net, Rockstar, Amazon Games, itch.io e de pastas em qualquer disco, e conta as horas. Com mais de uma conta da Steam, abre o jogo na que você escolher, sem ver a senha. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa ("passa esse jogo para o D"), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
 

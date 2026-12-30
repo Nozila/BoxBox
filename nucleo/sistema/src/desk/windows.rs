@@ -1,5 +1,6 @@
 //! `Hands` of src/Hands.cs, only the part that talks to Windows.
 use super::hand::Hand;
+use super::kept::Kept;
 use super::tree::{Known, Tree};
 use super::{clip, picture, shell, Focus, Place, Shortcut, Thing, Way, Window};
 use std::collections::HashMap;
@@ -8,11 +9,12 @@ use std::mem::{size_of, zeroed};
 use std::ptr::null_mut;
 use crate::machine::Drawing;
 use std::sync::mpsc::{channel, RecvTimeoutError};
-use std::sync::OnceLock;
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, HWND, INVALID_HANDLE_VALUE, LPARAM, POINT, RECT};
 use windows_sys::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
+use windows_sys::Win32::Graphics::Gdi::{EnumDisplayMonitors, HDC, HMONITOR};
 use windows_sys::Win32::Security::{GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, TokenIntegrityLevel, TOKEN_MANDATORY_LABEL, TOKEN_QUERY};
 use windows_sys::Win32::System::Com::CoIncrementMTAUsage;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
@@ -132,6 +134,11 @@ pub(super) fn knock(h: HWND) -> Option<bool> {
     (!h.is_null() && class(h).starts_with("button")).then(|| unsafe { PostMessageW(h, BM_CLICK, 0, 0) != 0 })
 }
 
+/// One of the old menus of Windows, open.
+pub(super) fn menu(h: HWND) -> bool {
+    class(h) == "#32768"
+}
+
 fn place(h: HWND) -> Option<Place> {
     let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 };
     // SAFETY: `r` is ours and lives through the call; Windows checks the window.
@@ -170,6 +177,19 @@ fn all() -> Vec<HWND> {
     let mut l: Vec<HWND> = Vec::new();
     // SAFETY: `each` has the form that is asked for, and `l` lives through the call, that only ends after the last window.
     unsafe { EnumWindows(Some(each), &raw mut l as LPARAM) };
+    l
+}
+
+/// Where each monitor is, in real points.
+fn walls() -> Vec<Place> {
+    unsafe extern "system" fn each(_: HMONITOR, _: HDC, r: *mut RECT, l: LPARAM) -> i32 {
+        // SAFETY: Windows gives a place that lives through this call, and the list is the one below, that nobody else touches meanwhile.
+        unsafe { (*(l as *mut Vec<Place>)).push(Place { x: (*r).left, y: (*r).top, w: (*r).right - (*r).left, h: (*r).bottom - (*r).top }) };
+        1
+    }
+    let mut l: Vec<Place> = Vec::new();
+    // SAFETY: `each` has the form that is asked for, and `l` lives through the call, that only ends after the last monitor.
+    unsafe { EnumDisplayMonitors(null_mut(), std::ptr::null(), Some(each), &raw mut l as LPARAM) };
     l
 }
 
@@ -225,6 +245,15 @@ fn level(process: HANDLE) -> Option<u32> {
     }
 }
 
+type Beside = Kept<(Known, Thing)>;
+
+/// For how long an old reading of a window that takes long is still worth something.
+const STALE: Duration = Duration::from_secs(10);
+
+fn held(kept: &Mutex<Beside>) -> MutexGuard<'_, Beside> {
+    kept.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 /// What is open of the windows of now.
 #[derive(Default)]
 pub struct Desk {
@@ -232,13 +261,15 @@ pub struct Desk {
     tree: Option<Tree>,
     /// What was last read, in order.
     known: Vec<Known>,
+    /// What was read of the windows beside.
+    kept: Arc<Mutex<Beside>>,
     /// The program whose drawing is being followed.
     drawing: Option<(u32, Drawing, Instant, f64)>,
 }
 
 impl Drop for Desk {
     fn drop(&mut self) {
-        let_go((std::mem::take(&mut self.known), self.tree.take()));
+        let_go((std::mem::take(&mut self.known), std::mem::take(&mut *held(&self.kept)), self.tree.take()));
     }
 }
 
@@ -389,6 +420,12 @@ impl Desk {
         }
     }
 
+    /// Each screen.
+    pub fn walls(&self) -> Vec<Place> {
+        let _real = Real::points();
+        walls()
+    }
+
     /// What the window draws, also when another one is over it: its size, and three bytes for each point.
     pub fn picture(&self, id: u64) -> Option<(usize, usize, Vec<u8>)> {
         // A program that does not answer would hold it.
@@ -442,30 +479,52 @@ impl Desk {
         Some(things)
     }
 
-    /// The windows beside, all at once. What they have goes after what was read before, and each one says how many things it has. The
-    /// one that takes long has none: it is left for the next look.
-    pub fn beside(&mut self, windows: &[u64], most: usize) -> Vec<Vec<Thing>> {
+    /// The windows beside, all at once: each one, and for how long, in milliseconds, what was read of it before is still good. What
+    /// they have goes after what was read before, and each one says how many things it has. One that takes long has what it had a
+    /// moment ago, or nothing: it is left for the next look.
+    pub fn beside(&mut self, windows: &[(u64, u64)], most: usize) -> Vec<Vec<Thing>> {
         let Some(tree) = self.tree() else { return vec![Vec::new(); windows.len()] };
+        let ids: Vec<u64> = windows.iter().map(|w| w.0).collect();
+        let_go(held(&self.kept).only(&ids));
+        let key = |id: u64| format!("{} {:?}", title(id as HWND), place(id as HWND));
+        let keys: Vec<String> = {
+            let _real = Real::points();
+            ids.iter().map(|id| key(*id)).collect()
+        };
         let (send, wait) = channel();
-        for (i, id) in windows.iter().copied().enumerate() {
-            let (send, tree) = (send.clone(), tree.clone());
+        for ((id, good), key) in windows.iter().copied().zip(&keys) {
+            let began = Instant::now();
+            if held(&self.kept).of(id, key, Duration::from_millis(good), began).is_some() {
+                continue;
+            }
+            let (send, tree, kept, key) = (send.clone(), tree.clone(), Arc::clone(&self.kept), key.clone());
             let _ = thread::Builder::new().spawn(move || {
                 let _real = Real::points();
+                let all = tree.read(&[id], most);
+                let old = held(&kept).put(id, &key, began, all);
                 // Nobody waits any more when it is late.
-                let _ = send.send((i, tree.read(&[id], most)));
+                let _ = send.send(());
+                // Letting go may wait for that program.
+                drop(old);
             });
         }
         drop(send);
-        let (mut all, late) = (windows.iter().map(|_| Vec::new()).collect::<Vec<_>>(), Instant::now() + Duration::from_millis(700));
-        while let Ok((i, l)) = wait.recv_timeout(late.saturating_duration_since(Instant::now())) {
-            all[i] = l;
-        }
+        let late = Instant::now() + Duration::from_millis(700);
+        while wait.recv_timeout(late.saturating_duration_since(Instant::now())).is_ok() {}
+        let of = |(id, key): (&u64, &String)| held(&self.kept).of(*id, key, STALE, Instant::now()).unwrap_or_default();
+        let all: Vec<Vec<(Known, Thing)>> = ids.iter().zip(&keys).map(of).collect();
         let keep = |known: &mut Vec<Known>, l: Vec<(Known, Thing)>| {
             let (k, t): (Vec<Known>, Vec<Thing>) = l.into_iter().unzip();
             known.extend(k);
             t
         };
         all.into_iter().map(|l| keep(&mut self.known, l)).collect()
+    }
+
+    /// Something was done in this window: when it is beside, it is read again.
+    pub fn forget(&mut self, id: u64) {
+        let old = held(&self.kept).forget(id, Instant::now());
+        let_go(old);
     }
 
     fn with<T: Send + 'static>(&self, at: usize, ms: u64, f: impl FnOnce(&Known) -> Option<T> + Send + 'static) -> Answer<T> {
@@ -569,6 +628,12 @@ impl Desk {
         self.hand.walk(at)
     }
 
+    /// The same, and it says whether the mouse is really there.
+    pub fn land(&mut self, at: (i32, i32)) -> bool {
+        let _real = Real::points();
+        self.hand.land(at)
+    }
+
     /// The main button of the mouse, where it is. What stays down goes up with [`Desk::release`] or when this ends.
     pub fn button(&mut self, down: bool) -> bool {
         self.hand.button(down)
@@ -606,7 +671,11 @@ mod tests {
         }
         assert!(programs().values().any(|n| n == "explorer" || n == "svchost"));
         assert!(!d.same(0) && !d.act(0, Way::Press) && d.point(0).is_none());
-        assert_eq!((d.read(&[]), d.beside(&[0], 9)), (Some(Vec::new()), vec![Vec::new()]));
+        assert_eq!((d.read(&[]), d.beside(&[(0, 400)], 9)), (Some(Vec::new()), vec![Vec::new()]));
+        d.forget(0);
+        // Every monitor is inside of all of them together.
+        let (all, each) = (d.screens(), d.walls());
+        assert!(!each.is_empty() && each.iter().all(|p| p.w > 0 && p.x >= all.x && p.y >= all.y && p.x + p.w <= all.x + all.w && p.y + p.h <= all.y + all.h), "{each:?} {all:?}");
         assert!(d.screens().w > 0 && !d.whole(0) && d.picture(0).is_none() && d.mouse().is_none_or(|p| p.0 >= d.screens().x));
         // SAFETY: it takes nothing.
         let me = d.path(unsafe { GetCurrentProcessId() }).expect("the file of this program");

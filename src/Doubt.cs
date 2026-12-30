@@ -51,6 +51,9 @@ namespace BoxBox
             return string.Join(" ", o.ToArray());
         }
 
+        static readonly Regex Whom = new Regex(@"\b(?:mand(?:a|e|ar|ei|ou)|envi(?:a|e|ar)|encaminh(?:a|e|ar)|respond(?:e|a|er)|lig(?:a|ue|ar)|telefon(?:a|e|ar)|cham(?:a|e|ar)|avis(?:a|e|ar)|fal(?:a|e|ar)|diz|diga|escrev(?:e|a|er)|convers(?:a|e|ar)|pergunt(?:a|e|ar)|convid(?:a|e|ar)|mensage(?:m|ns)|recados?|e ?mail|zap|sms|audio|contato|send|text|call|tell|message|reply|write|invite)\b(?: [\p{L}\p{Nd}]+)*? (?:para|pra|pro|com|ao|a|o|do|da|de|to|with)(?: (?:o|a|meu|minha|the|my))?(?: \p{L}+)? $|^(?:\p{L}+ )*?(?:avis(?:a|e|ar)|cham(?:a|e|ar)|convid(?:a|e|ar)|call|text|tell|message|invite) $");
+        /// Is this word where the name of somebody goes, "manda oi para a Nana", "avisa a Nana"? Names of people are in no list of this program, and the ear changes one that it does not know for another that it does: the message would go to somebody else. There the word stays as it was heard, and who asks before sending shows it.
+        internal static bool Person(string[] words, int at) { return at > 0 && Whom.IsMatch(string.Join(" ", Talk.Words(string.Join(" ", words, 0, at)).ToArray()) + " "); }
         /// Where each word of a is in b, by the ones that are the same and by the places between them that have as many words on both sides. -1: nowhere.
         static int[] Places(string[] a, string[] b)
         {
@@ -61,7 +64,7 @@ namespace BoxBox
         internal static string Vote(string old, string kept, string third)
         {
             char[] gap = { ' ' }; string[] w = (kept ?? "").Split(gap, StringSplitOptions.RemoveEmptyEntries), a = Array.ConvertAll<string, string>(w, Letters), first = (old ?? "").Split(gap, StringSplitOptions.RemoveEmptyEntries), b = Array.ConvertAll<string, string>(first, Letters), c = Array.ConvertAll<string, string>((third ?? "").Split(gap, StringSplitOptions.RemoveEmptyEntries), Letters); if (a.Length == 0 || b.Length == 0 || c.Length == 0 || a.Length > 60 || b.Length > 60 || c.Length > 60) return kept; int[] p = Places(a, b), q = Places(a, c);
-            for (int i = 0; i < w.Length; i++) { if (p[i] < 0 || q[i] < 0 || a[i].Length < 4 || b[p[i]] == a[i] || b[p[i]] != c[q[i]] || Regex.IsMatch(a[i] + b[p[i]], @"\d") || Known(w[i]) || Sound.Alike(Sound.Key(a[i]), Sound.Key(b[p[i]])) < .6) continue; string word = first[p[i]].Trim('.', ',', '!', '?'); w[i] = (i == 0 ? Talk.Upper(word) : word) + Regex.Match(w[i], @"[.,!?]*$").Value; } return string.Join(" ", w);
+            for (int i = 0; i < w.Length; i++) { if (p[i] < 0 || q[i] < 0 || a[i].Length < 4 || b[p[i]] == a[i] || b[p[i]] != c[q[i]] || Regex.IsMatch(a[i] + b[p[i]], @"\d") || Known(w[i]) || Person(w, i) || Sound.Alike(Sound.Key(a[i]), Sound.Key(b[p[i]])) < .6) continue; string word = first[p[i]].Trim('.', ',', '!', '?'); w[i] = (i == 0 ? Talk.Upper(word) : word) + Regex.Match(w[i], @"[.,!?]*$").Value; } return string.Join(" ", w);
         }
 
         // ---- looking again
@@ -70,7 +73,7 @@ namespace BoxBox
         {
             string[] w = text.Split(' '); List<string[]> past = new List<string[]>(); foreach (string l in lines) past.Add(Talk.Words(l).ToArray()); for (int i = 2; i < w.Length; i++)
             {
-                string k = Letters(w[i]), p = Letters(w[i - 1]), q = Letters(w[i - 2]); if (k.Length < 4 || p.Length < 4 && q.Length < 4 || Known(w[i])) continue; Dictionary<string, int> count = new Dictionary<string, int>(); foreach (string[] l in past) for (int j = 2; j < l.Length; j++) if (l[j - 1] == p && l[j - 2] == q) { int c; count.TryGetValue(l[j], out c); count[l[j]] = c + 1; }
+                string k = Letters(w[i]), p = Letters(w[i - 1]), q = Letters(w[i - 2]); if (k.Length < 4 || p.Length < 4 && q.Length < 4 || Known(w[i]) || Person(w, i)) continue; Dictionary<string, int> count = new Dictionary<string, int>(); foreach (string[] l in past) for (int j = 2; j < l.Length; j++) if (l[j - 1] == p && l[j - 2] == q) { int c; count.TryGetValue(l[j], out c); count[l[j]] = c + 1; }
                 int mine; count.TryGetValue(k, out mine); foreach (KeyValuePair<string, int> x in count) if (x.Key != k && x.Value >= 3 && x.Value >= mine * 3 && Sound.Alike(Sound.Key(x.Key), Sound.Key(k)) >= .75) { w[i] = Written(lines, x.Key) + (w[i].EndsWith(",") ? "," : ""); break; }
             }
             return string.Join(" ", w);
@@ -80,7 +83,7 @@ namespace BoxBox
         {
             if (around == null || around.Count == 0) return text; string[] w = text.Split(' '); List<string[]> all = new List<string[]>(); foreach (string l in around) all.Add(Talk.Words(l).ToArray()); List<string> also = Talk.Words(other ?? ""); for (int i = 1; i < w.Length; i++)
             {
-                string k = Letters(w[i]), p = Letters(w[i - 1]), joint = ""; if (i > 1 && Talk.In(p, Small)) { joint = p; p = Letters(w[i - 2]); } if (k.Length < 4 || p.Length < 4 || Regex.IsMatch(k + p, @"\d") || Known(w[i]) || i <= 2 && Asks.IsMatch(p)) continue; Dictionary<string, int> seen = new Dictionary<string, int>(); bool mine = false;
+                string k = Letters(w[i]), p = Letters(w[i - 1]), joint = ""; if (i > 1 && Talk.In(p, Small)) { joint = p; p = Letters(w[i - 2]); } if (k.Length < 4 || p.Length < 4 || Regex.IsMatch(k + p, @"\d") || Known(w[i]) || Person(w, i) || i <= 2 && Asks.IsMatch(p)) continue; Dictionary<string, int> seen = new Dictionary<string, int>(); bool mine = false;
                 foreach (string[] l in all) { HashSet<string> here = new HashSet<string>(); for (int j = 0; j < l.Length; j++) { if (l[j] != p) continue; int at = j + 1; if (joint != "") { if (at >= l.Length || !Talk.In(l[at], Small)) continue; at++; } if (at < l.Length) here.Add(l[at]); } mine |= here.Contains(k); foreach (string x in here) { int c; seen.TryGetValue(x, out c); seen[x] = c + 1; } }
                 if (mine) continue; string best = null; bool tie = false; foreach (KeyValuePair<string, int> x in seen) if (x.Key.Length >= 4 && (x.Value >= 2 || also.Contains(x.Key)) && Sound.Alike(Sound.Key(x.Key), Sound.Key(k)) >= .75) { tie = best != null; best = x.Key; } if (best != null && !tie) w[i] = Written(around, best) + (w[i].EndsWith(",") ? "," : "");
             }
@@ -99,7 +102,7 @@ namespace BoxBox
         /// Is it the same sentence, with at most two words changed for others that sound like them? No name of this computer and no number may change.
         internal static bool Close(string heard, string better)
         {
-            List<string> a = Talk.Words(heard), b = Talk.Words(better); if (a.Count == 0 || a.Count != b.Count) return false; int changed = 0; for (int i = 0; i < a.Count; i++) { if (a[i] == b[i] || Talk.In(a[i], Small) && Talk.In(b[i], Small)) continue; if (Regex.IsMatch(a[i] + b[i], @"\d") || Known(a[i]) || Sound.Alike(Sound.Key(a[i]), Sound.Key(b[i])) < .6 || ++changed > 2) return false; } return changed > 0;
+            List<string> a = Talk.Words(heard), b = Talk.Words(better); if (a.Count == 0 || a.Count != b.Count) return false; int changed = 0; for (int i = 0; i < a.Count; i++) { if (a[i] == b[i] || Talk.In(a[i], Small) && Talk.In(b[i], Small)) continue; if (Regex.IsMatch(a[i] + b[i], @"\d") || Known(a[i]) || Person(a.ToArray(), i) || Sound.Alike(Sound.Key(a[i]), Sound.Key(b[i])) < .6 || ++changed > 2) return false; } return changed > 0;
         }
         internal static int Patience = 2500; // milliseconds: more than that and the person is just waiting
         /// Asks the intelligence of this computer, for a short time; the sentence stays as it was when it does not know or takes long.

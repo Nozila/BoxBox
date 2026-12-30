@@ -103,6 +103,7 @@ mod tests {
             include_str!("done.rs"),
             include_str!("form.rs"),
             include_str!("hope.rs"),
+            include_str!("keen.rs"),
             include_str!("lab.rs"),
             include_str!("lists.rs"),
             include_str!("mind.rs"),

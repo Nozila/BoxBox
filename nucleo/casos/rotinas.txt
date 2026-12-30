@@ -79,6 +79,14 @@ nada	site	padaria
 sim	pasta	minhas imagens
 sim	pasta	pasta de downloads
 não	pasta	fotos da praia
+sim	pasta	meu computador
+sim	pasta	o meu computador
+sim	pasta	este computador
+sim	pasta	minha lixeira
+sim	pasta	a minha área de trabalho
+sim	pasta	pasta dos vídeos
+não	pasta	meu trabalho
+abrir meu computador	direto	abre meu computador
 ms-settings:sound	ajuste do Windows	configurações de som
 ms-settings:nightlight	ajuste do Windows	a tela da luz noturna do Windows
 ms-settings:sound	ajuste do Windows	som do windows
