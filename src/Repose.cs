@@ -16,6 +16,10 @@ namespace BoxBox
             double most = idle > 600 ? Math.Min(3, fps) : gentle || idle > Gone ? Math.Min(6, fps) : fps; if (fps != 15 || most <= 8 || cost <= 0 || effect != "wave" && effect != "palette") return most;
             double around = Renderer.Rate(speed) * .2 * (effect == "wave" ? 360 : Math.Max(360, colors * 120)); return Math.Min(most, Math.Max(8, Math.Max(Budget / cost, around / Turn)));
         }
+        /// The effects that go around at one speed: any step bigger or later than the others is seen.
+        internal static bool Steady(string effect) { return effect == "wave" || effect == "palette"; }
+        /// Colours per second for those, so that every one of them is a new colour: more than that would only repeat the last one now and then, which is what looks like a stumble. bright: 0 to 1.
+        internal static double Even(double most, string effect, double speed, double bright) { return !Steady(effect) || most <= 8 ? most : Math.Max(8, Math.Min(most, Renderer.Rate(speed) * .2 * 6 * 255 * .78 * bright / 3)); }
         /// With the screen off, the light that only decorates stands still in the colour it had. The ones that answer to something (sound, keys, use, heat) go on.
         internal static bool Holds(string effect, bool dark, bool lit) { return dark && lit && (effect == "wave" || effect == "palette" || effect == "aurora" || effect == "breath" || effect == "heart" || effect == "fire" || effect == "storm" || effect == "screen"); }
         /// The assistant on the taskbar blinks for somebody.
