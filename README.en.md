@@ -1,4 +1,4 @@
-<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Box Box logo: a tire with yellow bands on its sides and two eyes"></p>
+<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Box Box logo: a tire with yellow bands on its sides and two boxes with pupils for eyes"></p>
 
 <h1 align="center">Box Box</h1>
 

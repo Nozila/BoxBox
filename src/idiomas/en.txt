@@ -869,7 +869,6 @@ Antes de usar uma ferramenta, ele mostra os dados exatos e espera o seu sim. Voc
 Antes e depois de cada mudança	Before and after each change
 Antes, o risco: o WhatsApp não oferece isso oficialmente. O Box Box entra como um aparelho conectado, igual ao WhatsApp Web, e o WhatsApp pode desconectar ou até bloquear o seu número. Se você não pode ficar sem ele, use o Telegram.	First, the risk: WhatsApp does not officially offer this. Box Box joins as a linked device, like WhatsApp Web, and WhatsApp may disconnect or even ban your number. If you cannot be without it, use Telegram.
 Anti-cheat: EA Javelin. O Box Box só mede por fora.	Anti-cheat: EA Javelin. Box Box only measures from the outside.
-Anéis	Rings
 Ao chegar nele, a IA descansa até o dia seguinte. Um pedido pode usar mais de uma consulta.	When it is reached, the AI rests until the next day. One request may use more than one query.
 Ao vivo	Live
 Apaga coisas, sem passar pela Lixeira.	Deletes things, without going through the Recycle Bin.
@@ -916,7 +915,6 @@ Aqui eu não controlo as ventoinhas. O caminho é 	I do not control the fans her
 Aqui o Windows não obedeceu ao termostato, então o ThrottleStop faz esse papel.	Windows did not obey the thermostat here, so ThrottleStop does this job.
 Aqui, cada 100 MHz do processador vale 	Here, every 100 MHz of processor is worth 
 Aqui: 	Here: 
-Arco	Arc
 Arco-íris por tecla	Rainbow per key
 Armoury Crate ou G-Helper	Armoury Crate or G-Helper
 Arquivo	File
@@ -1665,7 +1663,6 @@ Gatilho criado: aviso quando ouvir 	Trigger created: I'll tell you when I hear
 Gelo	Ice
 Geral	General
 Geração de quadros	Frame generation
-Gota	Drop
 Gravando 	Recording 
 Gravando a narração, 	Recording the narration, 
 Gravando, faltam 	Recording, time left: 
@@ -2554,7 +2551,6 @@ Olhando o tempo…	Checking the weather…
 Olhando seus arquivos…	Looking at your files…
 Olhar uma imagem da janela	Look at an image of the window
 Ollama, neste computador	Ollama, on this computer
-Onda	Wave
 Onde arrastei	Where I dragged it
 Onde ele nunca mexe	Where it never touches
 Onde guardar	Where to store
@@ -3605,8 +3601,6 @@ você	you
 É uma proteção do Windows contra drivers maliciosos. Não está custando desempenho agora.	A Windows protection against malicious drivers. It is not costing performance now.
 É uma suspeita. 	This is a suspicion. 
 É “	It is “
-Íris	Iris
-Órbita	Orbit
 Última partida: 	Last session: 
 últimas 6 de 	last 6 of 
 “Te mando amanhã” vira um combinado com lembrete.	“I will send it tomorrow” becomes a commitment with a reminder.
@@ -8343,3 +8337,7 @@ Segunda camada	Second layer
 menos de 1 h de uso	less than 1 h of use
 Em teste, com um só projeto aberto como fonte. Só muda se você escolher, e volta ao que era ao tirar o cabo da USB. Para seguir os outros aparelhos, use Mesma cor em tudo.	In testing, with a single open project as the source. It only changes if you choose, and goes back when the USB cable is unplugged. To follow the other devices, use Same color on everything.
 Entendi	Got it
+Dormindo	Sleeping
+Engasgo no jogo	Stutter in the game
+Contente	Happy
+Ouvindo	Listening

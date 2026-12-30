@@ -1,16 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-256 -256 512 512" role="img" aria-label="Box Box">
 <title>Box Box</title>
-<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34353B"/><stop offset="1" stop-color="#1D1E22"/></linearGradient></defs>
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34373E"/><stop offset="1" stop-color="#24262B"/></linearGradient></defs>
 <style>
 .faixa{transform-origin:0 0;animation:roda 9s cubic-bezier(.6,0,.2,1) infinite}
 .olhos{animation:olha 9s cubic-bezier(.4,0,.2,1) infinite}
-.olho{transform-origin:0 -2px;animation:pisca 4.5s ease-in-out infinite}
+.pupila{animation:mira 9s cubic-bezier(.4,0,.2,1) infinite}
+.olho{transform-origin:0 0;animation:pisca 4.5s ease-in-out infinite}
 @keyframes roda{0%,62%{transform:rotate(0)}78%,100%{transform:rotate(360deg)}}
-@keyframes olha{0%,12%{transform:translate(0,0)}18%,30%{transform:translate(-26px,8px)}36%,50%{transform:translate(26px,-8px)}58%,100%{transform:translate(0,0)}}
+@keyframes olha{0%,12%{transform:translate(0,0)}18%,30%{transform:translate(-14px,4px)}36%,50%{transform:translate(14px,-4px)}58%,100%{transform:translate(0,0)}}
+@keyframes mira{0%,12%{transform:translate(0,0)}18%,30%{transform:translate(-22px,12px)}36%,50%{transform:translate(22px,-12px)}58%,100%{transform:translate(0,0)}}
 @keyframes pisca{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
-@media (prefers-reduced-motion:reduce){.faixa,.olhos,.olho{animation:none}}
+@media (prefers-reduced-motion:reduce){.faixa,.olhos,.olho,.pupila{animation:none}}
 </style>
 <circle r="250" fill="url(#b)"/>
 <path class="faixa" d="M106.5 -170.5A201 201 0 0 1 106.5 170.5M-106.5 170.5A201 201 0 0 1 -106.5 -170.5" fill="none" stroke="#FFD500" stroke-width="40"/>
-<g class="olhos" fill="#FFF"><rect class="olho" x="-101" y="-67" width="66" height="130" rx="33"/><rect class="olho" x="35" y="-67" width="66" height="130" rx="33"/></g>
+<g class="olhos"><g transform="translate(-75.5) skewX(-9)"><g class="olho"><path fill="#FFF" d="M-38.4-60h76.8a21.6 21.6 0 0 1 21.6 21.6v76.8a21.6 21.6 0 0 1-21.6 21.6h-76.8a21.6 21.6 0 0 1-21.6-21.6v-76.8a21.6 21.6 0 0 1 21.6-21.6z"/><path class="pupila" fill="#2B2D33" d="M-18.2-24h36.4a5.8 5.8 0 0 1 5.8 5.8v36.4a5.8 5.8 0 0 1-5.8 5.8h-36.4a5.8 5.8 0 0 1-5.8-5.8v-36.4a5.8 5.8 0 0 1 5.8-5.8z"/></g></g><g transform="translate(75.5) skewX(-9)"><g class="olho"><path fill="#FFF" d="M-38.4-60h76.8a21.6 21.6 0 0 1 21.6 21.6v76.8a21.6 21.6 0 0 1-21.6 21.6h-76.8a21.6 21.6 0 0 1-21.6-21.6v-76.8a21.6 21.6 0 0 1 21.6-21.6z"/><path class="pupila" fill="#2B2D33" d="M-18.2-24h36.4a5.8 5.8 0 0 1 5.8 5.8v36.4a5.8 5.8 0 0 1-5.8 5.8h-36.4a5.8 5.8 0 0 1-5.8-5.8v-36.4a5.8 5.8 0 0 1 5.8-5.8z"/></g></g></g>
 </svg>
