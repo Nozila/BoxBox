@@ -1,0 +1,24 @@
+name: Provas na tela
+# O programa de verdade, aberto em um Windows emprestado, com o mouse e o teclado de lá. A IA é de mentira, com respostas escritas antes: isto prova o programa, e não a inteligência de um modelo.
+on:
+  push: { branches: [provas-no-github] }
+  workflow_dispatch:
+    inputs: { so: { description: 'Só estes itens, separados por espaço', required: false } }
+permissions: { contents: read }
+concurrency: { group: provas-na-tela, cancel-in-progress: true }
+jobs:
+  provas:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Provar na tela
+        shell: powershell
+        env: { SO_ESTES: "${{ inputs.so }}" }
+        run: .\tools\provas\provas.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: provas, path: provas-saida, retention-days: 14, if-no-files-found: ignore }
