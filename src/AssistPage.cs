@@ -136,7 +136,7 @@ namespace BoxBox
         /// Each reason to call the user, with its switch and what was learned from their answers.
         FrameworkElement Reasons()
         {
-            StackPanel all = new StackPanel(); all.Margin = new Thickness(0, 2, 0, 10); foreach (string[] k in Senses.Kinds)
+            StackPanel all = new StackPanel(); all.Margin = new Thickness(0, 2, 0, 10); DockPanel pace = new DockPanel(); pace.Margin = new Thickness(0, 4, 0, 10); Button usual = Chip(Lang.T("Voltar ao normal"), delegate { Keep(delegate(Diary d) { Senses.Fresh(d); }); ShowAssist(); }); usual.Margin = new Thickness(16, 0, 0, 0); usual.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(usual, Dock.Right); pace.Children.Add(usual); TextBlock slow = Small(""); slow.TextWrapping = TextWrapping.Wrap; slow.VerticalAlignment = VerticalAlignment.Center; pace.Children.Add(slow); all.Children.Add(pace); assistShow.Add(delegate { string t = Senses.Pace(diary, Moment_); slow.Text = t ?? ""; pace.Visibility = If(t != null); }); foreach (string[] k in Senses.Kinds)
             {
                 string id = k[0]; CheckBox c = new CheckBox(); c.Margin = new Thickness(0, 5, 0, 5); StackPanel s = new StackPanel(); TextBlock name = new TextBlock(), how = Small(""); name.Text = Lang.T(k[1]); s.Children.Add(name); s.Children.Add(how); c.Content = s; AutomationProperties.SetName(c, Lang.T(k[1])); c.Click += delegate { bool on = c.IsChecked == true; Keep(delegate(Diary d) { Senses.Turn(d, id, on); }); ShowAssist(); };
                 assistShow.Add(delegate { c.IsChecked = Senses.On(diary, id); string t = Senses.Tell(diary, id, DateTime.Now); how.Text = t ?? ""; how.Visibility = If(t != null); }); all.Children.Add(c);

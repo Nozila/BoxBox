@@ -8865,3 +8865,7 @@ escola	school
 curso	course
 oficina	workshop
 consultório	practice
+Um aviso passou sem resposta, então espero pelo menos 	One notice went by without an answer, so I wait at least 
+{0} avisos passaram sem resposta, então espero pelo menos 	{0} notices went by without an answer, so I wait at least 
+ entre um e outro. Volto aos poucos, e mais depressa quando você responde.	 between one and the next. I come back little by little, and faster when you answer.
+Voltar ao normal	Back to normal

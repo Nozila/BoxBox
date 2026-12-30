@@ -8,7 +8,15 @@ namespace BoxBox
     static partial class Tests
     {
         static Gift Tool_(string name, string about, bool reads, params string[] asks) { Dictionary<string, object> p = Ai.Map(); foreach (string x in asks) p[x] = Ai.Map("type", "string"); return new Gift { Name = name, About = about, Reads = reads, Shape = Ai.Js().Serialize(Ai.Map("type", "object", "properties", p)) }; }
-        static void Vivo5_() { Calm_(); Tidy_(); Moments_(); }
+        static void Vivo5_() { Calm_(); Tidy_(); Moments_(); Tired_(); }
+        /// Calls that nobody answers get further apart, whatever each one is about, and come back little by little.
+        static void Tired_()
+        {
+            DateTime t = new DateTime(2026, 12, 29, 9, 0, 0); Diary d = new Diary(); Company free = new Company(); int n = 0; Func<string, int, Nudge> new_ = delegate(string kind, int rank) { return new Nudge { Key = kind + " " + n++, Rank = rank, Text = "Fato " + n }; }; Func<Nudge, DateTime, bool> calls = delegate(Nudge x, DateTime at) { return Senses.Choose(new List<Nudge> { x }, d, free, at) == x; }; Action<Nudge, DateTime> ignored = delegate(Nudge x, DateTime at) { Senses.Mark(d, x, x.Text, at); Senses.Learn(d, at.AddMinutes(20)); };
+            ignored(new_("download", 1), t); Check("um ignorado: o próximo, sobre outra coisa, espera o dobro", !calls(new_("disco", 1), t.AddMinutes(90)) && calls(new_("disco", 1), t.AddMinutes(125))); ignored(new_("disco", 1), t.AddMinutes(125)); ignored(new_("memoria", 1), t.AddMinutes(500)); Check("três motivos diferentes contam juntos", Senses.Weary(d, t.AddMinutes(530)) == 3 && !calls(new_("fundo", 1), t.AddMinutes(500 + 300)) && Senses.Pace(d, t.AddMinutes(530)).Contains("3 avisos") && Senses.Pace(d, t.AddMinutes(530)).Contains("8 h"));
+            Check("o que é grave espera menos, e o urgente não espera", calls(new_("queda", 2), t.AddMinutes(500 + 130)) && calls(new_("bateria", 3), t.AddMinutes(530))); d = Again_(d); Check("fica guardado depois de reiniciar", Senses.Weary(d, t.AddMinutes(530)) == 3); Check("sem avisar por dias, volta um passo de cada vez", Senses.Weary(d, t.AddMinutes(530).AddDays(2)) == 2 && Senses.Weary(d, t.AddDays(5)) == 1 && Senses.Weary(d, t.AddDays(9)) == 0 && Senses.Pace(d, t.AddDays(9)) == null);
+            Nudge y = new_("reinicio", 1); Senses.Mark(d, y, y.Text, t.AddMinutes(1000)); Senses.Pressed(d, y, true, t.AddMinutes(1001)); Check("quem usa o botão traz de volta mais depressa", Senses.Weary(d, t.AddMinutes(1002)) == 1); y = new_("agenda", 3); Senses.Mark(d, y, y.Text, t.AddMinutes(1010)); Senses.Learn(d, t.AddMinutes(1030)); Check("compromisso visto em silêncio não conta como ignorado", Senses.Weary(d, t.AddMinutes(1031)) == 1); for (int i = 0; i < 30; i++) ignored(new_("k" + i, 1), t.AddMinutes(1100 + i)); Check("nunca passa de três dias entre um e outro", Senses.Gap(60, Senses.Weary(d, t.AddMinutes(1160))) == 4320); Senses.Fresh(d); Check("o botão volta ao normal", Senses.Weary(d, t.AddMinutes(1161)) == 0);
+        }
         /// Tasks that wait for the person to arrive, to come back, for a game or for the battery: once each time it happens, and never in a loop.
         static void Moments_()
         {
