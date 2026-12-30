@@ -46,6 +46,7 @@ namespace BoxBox
                     {
                         r.Game = 0; r.Send(Reach.Heard); say("compara dois monitores", null); e.Shown(DateTime.Now); string calm = told(); seen.Refuse(); e.Shown(DateTime.Now); Check("a barra está ocupada: o que ele entendeu vai no balão", !calm.Contains("monitores") && Soon_(delegate { return told().Contains("dois monitores"); }));
                         none = r.Order; r.Send(Reach.Heard); say("compara dois mouses", null); seen.See(); e.Shown(DateTime.Now.AddSeconds(9)); System.Threading.Thread.Sleep(300); Check("a barra mostra: o balão não repete", !told().Contains("mouses"));
+                        none = r.Order; r.Send(Reach.Heard); say("compara dois tapetes", null); e.Shown(DateTime.Now.AddSeconds(9)); bool late = Soon_(delegate { return told().Contains("tapetes"); }); seen.See(); e.Shown(DateTime.Now.AddSeconds(10)); e.Shown(DateTime.Now.AddSeconds(40)); System.Threading.Thread.Sleep(300); Check("a barra demorou e abriu depois do balão: dali em diante só ela conta", late && told().Contains("tapetes") && !told().StartsWith(Lang.T("Pensando")));
                         none = r.Order; r.Send(Reach.Heard); say("compara dois fones", null); seen.End(Musing.Done, "O segundo é mais leve."); e.Shown(DateTime.Now.AddSeconds(9)); Check("a barra nunca abriu, e a resposta já veio: ela aparece no balão", Soon_(delegate { return told() == "O segundo é mais leve."; }));
                     }
                     finally { r.Game = game; none = r.Order; }
