@@ -3,9 +3,10 @@
 use crate::landed::{self, offtopic};
 use crate::checks::{asks, borrowed, doors, fits, swapped};
 use crate::clock::Moment;
-use crate::done::{settle, Proof, YesNo};
+use crate::aim::proven;
+use crate::done::{settle, settle_by, Proof, YesNo};
 use crate::json::{quoted, Json};
-use crate::native::{fair, Message, ROUGH};
+use crate::native::{self, fair, plainer, Message, ROUGH};
 use crate::prompts::{DOOR, LEADS, NOTED, PICK, PROOF, TOLD, WORDS, YES_NO};
 use crate::proofs::{astray, backed, elsewhen, tidy};
 use crate::runner::{only_leads, plainly, top, weighed};
@@ -135,13 +136,21 @@ pub(crate) fn yes_no(mind: &dyn Mind, request: &str, screen: &str) -> Option<Yes
     Some(YesNo { line: r.text("linha"), answer: r.text("resposta") })
 }
 
+/// The answer with the yes or the no in front, and the line that decides it. One that works by looking chooses among the lines.
+pub(crate) fn settled(mind: &dyn Mind, request: &str, says: &str, screen: &str) -> Option<String> {
+    if looks(mind) {
+        return settle_by(request, says, screen, &|s| native::rules(request, s, &|system, user, shape| ask(mind, system, user, shape)));
+    }
+    settle(request, says, screen, &|s| yes_no(mind, request, s))
+}
+
 /// What was asked, in English, for one that works by looking. About a second, once for each request. None when there is no
 /// translation that can be trusted: it goes on with the words of the person alone.
 pub(crate) fn english(mind: &dyn Mind, request: &str) -> Option<String> {
     if asks(request) {
         return None;
     }
-    let r = ask(mind, ROUGH, &short(request, 300), "verb:string:40,english:string:240")?;
+    let r = ask(mind, ROUGH, &short(&plainer(request), 300), "verb:string:40,english:string:240")?;
     fair(request, &r.text("verb"), &r.text("english"))
 }
 
@@ -166,8 +175,11 @@ pub(crate) fn told(mind: &dyn Mind, request: &str, screen: &str, now: Moment, mo
     }
     let user = format!("Pedido: {}\n\nTela:\n{screen}", short(request, 600));
     let r = ask(mind, TOLD, &user, "quer:string:60,linha:string:140,achou:boolean,resposta:string:200")?;
-    let (says, line) = (as_row(tidy(&r.text("resposta")), screen), r.text("linha"));
-    if r.flag("achou") != Some(true) || looks(mind) && only_leads(plain(&line).trim(), screen) {
+    let first = (r.flag("achou") == Some(true), r.text("linha"), r.text("resposta"));
+    let again = if looks(mind) { native::again(request, screen, &first.1, &|system, user, shape| ask(mind, system, user, shape)) } else { None };
+    let (found, line, says) = again.map_or(first, |(line, says)| (true, line, says));
+    let says = as_row(tidy(&says), screen);
+    if !found || looks(mind) && only_leads(plain(&line).trim(), screen) {
         return None;
     }
     if let Some(at) = landed::denied(request, &says, screen).or_else(|| elsewhen(request, &says, screen)).or_else(|| turn(request, &says, screen)).or_else(|| backed(request, &says, &line, screen)) {
@@ -182,13 +194,14 @@ pub(crate) fn told(mind: &dyn Mind, request: &str, screen: &str, now: Moment, mo
     if says.is_empty() || plain(&line).trim().starts_with("nenhum") {
         return None;
     }
-    let says = settle(request, &says, screen, &|s| yes_no(mind, request, s))?;
+    let says = settled(mind, request, &says, screen)?;
     let wrong = swapped(request, &says).is_some() || !fits(request, &says, screen) || !weighed(request, &says, screen);
     if wrong || leads(mind, request, &says, screen) || borrowed(request, &says, screen).is_some() {
         return None;
     }
-    if rx!(r"\d+(?:[.,:]\d+)*").all(&says).iter().any(|m| !screen.contains(group(m, 0))) {
-        return None;
+    if let Some(m) = rx!(r"\d+(?:[.,:]\d+)*").all(&says).iter().find(|m| !screen.contains(group(m, 0))) {
+        // The screen has no such number, and it has that many lines.
+        return proven(request, group(m, 0), screen).then(|| says.clone());
     }
     // It has to say something that the request does not.
     let (all, asked) = (plain(screen), plain(request));

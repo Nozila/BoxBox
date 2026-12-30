@@ -73,6 +73,14 @@ impl Fake {
         spot.filter(|s| !s.off).ok_or_else(|| Lost::Broken("isso não responde".to_owned()))
     }
 
+    fn leads(&mut self, what: String) -> Result<(), Lost> {
+        if !self.rules.iter().any(|r| r.window == self.now && r.when == what) {
+            return Err(Lost::Unable);
+        }
+        self.did(what);
+        Ok(())
+    }
+
     fn did(&mut self, what: String) {
         if let Some(rule) = self.rules.iter().find(|r| r.window == self.now && r.when == what) {
             (self.now, self.turn) = (rule.to, self.turn + 1);
@@ -151,6 +159,15 @@ impl Screen for Fake {
         };
         self.did(format!("ponto {how}{x} {y}"));
         Ok(())
+    }
+
+    /// Only what it was told that opens. The rest is as if this system could not do it.
+    fn open(&mut self, what: &str) -> Result<(), Lost> {
+        self.leads(format!("abrir {what}"))
+    }
+
+    fn front(&mut self, title: &str) -> Result<(), Lost> {
+        self.leads(format!("janela {title}"))
     }
 
     fn hold(&mut self, turn: u64, key: &str) -> Result<(), Lost> {

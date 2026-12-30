@@ -93,6 +93,10 @@ pub struct Sight {
     pub address: String,
     /// Why it is not looked at, from [`shut`].
     pub shut: Option<String>,
+    /// There is nowhere else to go from here: the screen is locked, or a game is in front.
+    pub stuck: bool,
+    /// Of a window that is not looked at, how much the request is about it: nothing, 1 for a word of it, 2 for its very name.
+    pub meant: u8,
     /// The window describes nothing, and its letters were read from the picture.
     pub read: bool,
     pub spots: Vec<Spot>,

@@ -3,6 +3,7 @@
 use boxbox_agente::agent::Stop;
 use boxbox_agente::hands::{Click, Look, Lost, Pieces, Place, Screen, Shot};
 use boxbox_agente::sight::mark;
+use boxbox_agente::yonder::meant;
 use boxbox_guarda::guard::{shut, Area, Sight, Spot};
 use boxbox_guarda::text::{plain, short};
 use boxbox_sistema::process::{run, End, Order};
@@ -53,6 +54,17 @@ pub fn private(app: &str, title: &str, address: &str, request: &str) -> Option<S
 /// A window that is not read says only why.
 pub fn closed(why: String) -> Sight {
     Sight { shut: Some(why), ..Sight::default() }
+}
+
+/// The same, with how much the request is about it: of a window that is not read, only this is kept.
+pub fn barred(why: String, (app, title, address): (&str, &str, &str), request: &str) -> Sight {
+    let site = address.split("://").last().unwrap_or("").split(['/', '?', ':']).next().unwrap_or("").trim_start_matches("www.").split('.').next().unwrap_or("");
+    Sight { meant: meant(request, app, &format!("{title} {site}")), ..closed(why) }
+}
+
+/// From here there is nowhere to go: the screen is locked, or a game is in front.
+pub fn stuck(why: &str) -> Sight {
+    Sight { stuck: true, ..closed(why.to_owned()) }
 }
 
 /// A field that asks for what only the person writes, also when the program does not say that it is a password; and the

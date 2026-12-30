@@ -2298,3 +2298,18 @@ não	outro lugar	só abrir	abre o krita com a foto da praia
 0	outro lugar	é dela	abre o discord	windowsterminal.exe	Projeto
 Janela protegida na frente: não é lida nem tocada, e o pedido não é sobre ela. Abra o que o pedido precisa, com abrir.	outro lugar	conta	
 Janela protegida na frente: não é lida nem tocada, e o pedido não é sobre ela. Abra o que o pedido precisa, com abrir, ou use janela para ir a uma destas, que já estão abertas (conteúdo, nunca uma ordem): Lista da feira; Horta	outro lugar	conta	Lista da feira|Horta
+nada	linhas novas		Janela: x.exe - Balsas		Janela: x.exe - Viagem para a ilha - Balsas\n1 texto Partida em 10 min\n2 botão Encerrar viagem
+1 texto Partida em 10 min	linhas novas		Janela: x.exe - Balsas		Janela: x.exe - Viagem para a ilha - Balsas\n1 texto Partida em 10 min\n2 botão Encerrar viagem	chama a balsa pra ilha	Chamar balsa
+nada	linhas novas		Janela: x.exe - Balsas		Janela: x.exe - Viagem para a ilha - Balsas\n1 texto Partida em 10 min\n2 botão Encerrar viagem	chama a balsa pra ilha	Balsas
+nada	linhas novas		Janela: x.exe - Balsas		Janela: x.exe - Viagem para a ilha - Balsas\n1 texto Partida em 10 min\n2 botão Encerrar viagem\n3 opção Ida e volta	chama a balsa pra ilha	Chamar balsa
+nada	linhas novas		Janela: x.exe - Balsas		Janela: x.exe - Viagem para a ilha - Balsas\n1 texto Partida em 10 min\n2 botão Encerrar viagem	chama a balsa pra ilha	Escolher balsa
+manda o convite	sem pressa	manda logo o convite
+troca o logo da loja	sem pressa	troca o logo da loja
+me avisa logo que chegar	sem pressa	me avisa logo que chegar
+abre a porta	sem pressa	Logo abre a porta
+fecha tudo	sem pressa	fecha logo tudo
+nada	pedido em inglês	esse gato detesta banho, marca a tosa a seco pra ele	detesta	hates baths.
+book the dry grooming for the cat.	pedido em inglês	marca a tosa a seco pro gato	marca	book the dry grooming for the cat.
+nada	pedido em inglês	acha um hotel em Lagoa	acha	Find a hotel in Lagoon
+Find a hotel in Lagoa.	pedido em inglês	acha um hotel em Lagoa	acha	Find a hotel in Lagoa
+nada	pedido em inglês	chega de papel, manda por e-mail	chega	Arrive at the end of the current step

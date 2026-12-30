@@ -1099,7 +1099,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         }
         "linhas novas" => {
             let of = |i: usize| s(i).split('|').map(str::to_owned).collect::<std::collections::HashSet<_>>();
-            Some(native::news(&of(0), &of(1), s(2), s(3)).join(" | ")).filter(|l| !l.is_empty())
+            Some(native::news(&of(0), &of(1), s(2), s(3), a.get(4).map(|by| (by.as_str(), s(5)))).join(" | ")).filter(|l| !l.is_empty())
         }
         "foi ditado" => Some(rather::dictated(s(0), s(1))),
         "contador subiu" => rather::scored(s(0), s(1), s(2), s(3)),
@@ -1259,6 +1259,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "diz que fez" => yes(chat::claims(s(0))),
         "programa de outros" => Some(lent(a)),
         "visita" => Some(visited(a)),
+        "sem pressa" => Some(native::plainer(s(0))),
         "número da tela" => match s(0) {
             "ganha" => aim::best(s(1), s(2), s(3)),
             "dura" => aim::lapse(s(1), s(3)),

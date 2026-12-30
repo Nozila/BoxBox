@@ -333,6 +333,8 @@ namespace BoxBox
                 case "porta do roteador": return Doored_(a(0));
                 case "programa de outros": return Lent_(a);
                 case "visita": return Visited_(a);
+                case "pedido em inglês": return Native.Fair(a(0), a(1), a(2));
+                case "sem pressa": return Native.Plainer(a(0));
                 case "número da tela": case "qual da tela": return Aimed_(what, a);
                 case "outro lugar":
                     {
@@ -356,7 +358,7 @@ namespace BoxBox
                         List<string> had = new List<string>(a(4).Split('|')); Predicate<string> past = delegate(string n) { return had.Contains(n); };
                         switch (a(0)) { case "só um": return Landed.Only(a(1), w, past); case "opção": return Landed.Choice(a(1), a(3), w); case "caixa": return Landed.Ticked(a(1), a(3), w, past); case "guarda": return Wits.Keeps(a(1), a(3), w, past); case "falta salvar": return Wits.Unsaved(a(1), a(3), w, past); case "melhor": return Landed.Rather(a(1), a(3), w); case "caminhos": return string.Join("|", Native.Ways(a(1), w, past).ToArray()); case "lixeira": return Landed.Bins(a(1), w, past); case "sem perder": return Landed.Leaving(a(1), a(3), a(5), w, past); case "sai daqui": return Native.Leaves(a(1), w, past); case "caixa pronta": return Landed.Boxed(a(1), new List<string>(a(3).Split('|')), w, past); case "hora antiga": return Landed.Unmoved(a(1), w, past); case "um passo": return Landed.Notch(a(1), w); case "chegou no número": return Landed.Level(a(1), w); case "mesmo verbo": return Landed.Meant(a(1), Native.Ways(a(1), w, past)); case "volta cedo": return Native.Hasty(a(1), w, w.Spots.Find(delegate(Spot x) { return x.Name == a(3); }), past) ? "sim" : "não"; } break;
                     }
-                case "linhas novas": { string l = string.Join(" | ", Native.News(new HashSet<string>(a(0).Split('|')), new HashSet<string>(a(1).Split('|')), a(2), a(3)).ToArray()); return l == "" ? null : l; }
+                case "linhas novas": { string l = string.Join(" | ", Native.News(new HashSet<string>(a(0).Split('|')), new HashSet<string>(a(1).Split('|')), a(2), a(3), a(4) == "" ? null : a(4), a(5) == "" ? null : a(5)).ToArray()); return l == "" ? null : l; }
                 case "foi ditado": return Landed.Dictated(a(0), a(1));
                 case "contador subiu": return Landed.Scored(a(0), a(1), a(2), a(3));
                 case "uma palavra mudou": return Landed.Shifted(a(0), a(1), a(2));

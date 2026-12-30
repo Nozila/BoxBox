@@ -3,7 +3,7 @@
 //! the mouse goes back to where it was. What talks to Windows is [`boxbox_sistema::desk`], behind [`Desk`], so that the rules are
 //! tested on every system.
 use crate::picture::{Picture, SIDE};
-use crate::screen::{cannot, closed, private, secret, Hands, HIDDEN, SECRET};
+use crate::screen::{barred, cannot, private, stuck, secret, Hands, HIDDEN, SECRET};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::carry::{along, go, may, on, route, End, Mouse, Point};
 use boxbox_agente::hands::{Click, Lost, Pieces, Shot};
@@ -886,10 +886,10 @@ impl<D: Desk> Hands for Windows<D> {
         self.stage.clear();
         self.arrive();
         if self.desk.locked() {
-            return Ok(closed(LOCKED.to_owned()));
+            return Ok(stuck(LOCKED));
         }
         if self.desk.game() {
-            return Ok(closed(GAME.to_owned()));
+            return Ok(stuck(GAME));
         }
         if let Some((was, left)) = self.hover.take() {
             // When the person moved it meanwhile, it is where they want it.
@@ -904,16 +904,16 @@ impl<D: Desk> Hands for Windows<D> {
         };
         self.old.get_or_insert_with(|| all.iter().map(|x| x.id).filter(|id| *id != w.id).collect());
         if self.gaming(&w) {
-            return Ok(closed(GAME.to_owned()));
-        }
-        if let Some(why) = private(&w.app, &w.title, "", request) {
-            return Ok(closed(why));
+            return Ok(stuck(GAME));
         }
         let mut s = Sight { app: w.app.clone(), title: w.title.clone(), window: w.id, place: area(w.place), ..Sight::default() };
         for x in all.iter().filter(|x| x.id != w.id) {
             if s.others.len() < 8 && private(&x.app, &x.title, "", request).is_none() && self.kind_of(x) != game::Kind::Game {
                 s.others.push(short(&x.title, 60));
             }
+        }
+        if let Some(why) = private(&w.app, &w.title, "", request) {
+            return Ok(Sight { others: s.others, ..barred(why, (&w.app, &w.title, ""), request) });
         }
         // What is open over it comes first.
         let mut roots = self.desk.loose(w.process, w.id);
@@ -946,7 +946,7 @@ impl<D: Desk> Hands for Windows<D> {
         if let Some(why) = private(&w.app, &w.title, &s.address, request) {
             self.things.clear();
             self.list.clear();
-            return Ok(closed(why));
+            return Ok(Sight { others: s.others, ..barred(why, (&w.app, &w.title, &s.address), request) });
         }
         self.around(&mut s, &w, &all, request);
         Ok(s)

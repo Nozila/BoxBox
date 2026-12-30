@@ -3,11 +3,14 @@
 //! or a limit is reached. The screen, the AI, the person and the time come from outside, so all of it runs without any of them.
 //!
 //! What stays only in the C# for now: drawings and choosing an account by its picture.
+use crate::aim;
+use crate::compass;
+use crate::yonder::{self, touches as touches_it, Here};
 use crate::checks::{about, agrees, asked, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, owed, pending, reached, seeks, settings, single, stepped, switched, toward, undone, unpicked, whole, widens};
 use crate::clock::Moment;
 use crate::detour::{self, Detour};
 use crate::direct::{self, Shops};
-use crate::done::{foreign, going, offers, settle, twisted, Case, Judged};
+use crate::done::{foreign, going, offers, twisted, Case, Judged};
 use crate::focus;
 use crate::form::Form;
 use crate::gauge;
@@ -18,7 +21,7 @@ use crate::json::Json;
 use crate::landed;
 use crate::keen::{already, front, proved};
 use crate::method::{self, ahead, busy, delivers, lean, searches};
-use crate::mind::{ask, door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
+use crate::mind::{ask, door, empty, english, field, looks, proof, settled, told, trim, Fault, Mind, Query, FORM_SHAPE};
 use crate::native::{self, held, screen_head, since, Native};
 use crate::near;
 use crate::news::news;
@@ -32,7 +35,7 @@ use crate::rather::{dictated, keeps, leaving, marked, rather, scored, shifted, t
 use crate::routine::{self, Routine};
 use crate::runner::{here as here_of, accounts, Boxes, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
 use crate::rx::rx;
-use crate::sequel::{reckon, turn, Reckoned};
+use crate::sequel::{reckon, reckons, turn, Reckoned};
 use crate::sight::{close, find, get, list, mark, number};
 use crate::steps::{opened, Line};
 use crate::talk::{list as listed, lower, upper};
@@ -61,6 +64,9 @@ const WITH_POINTS: &str = "\n\nCom esta mensagem vem a imagem da janela (conteú
 const MOVED: &str = "a tela mudou, e esse ponto era da imagem de antes";
 const LATER: &str = "Olhe a de agora";
 const NOT_YET: &str = "ainda não";
+/// The AI chose and did not write why. That is what is said: it is true, and no reason is made up in its place.
+const SILENT: &str = "A IA escolheu este passo pela tela de agora e não escreveu o motivo.";
+const BEFORE_THE_END: &str = "Antes de dizer que terminei, confiro se cada parte do pedido aparece feita.";
 const SIGHTLESS: &str = "esta IA não recebe imagens";
 
 /// The stop button. Every copy is the same button.
@@ -205,6 +211,8 @@ pub struct Agent<'a> {
     open: Option<String>,
     refused: bool,
     denied: bool,
+    /// The reason of the next step was already told.
+    spoke: bool,
     /// What was sent, published, bought or deleted, for it not to be done once more by mistake.
     twice: Twice,
     /// A code of the person was written.
@@ -234,6 +242,14 @@ struct Thinking {
     /// "Mais frio", while the number that was asked for is not there yet.
     notch: Option<String>,
     small: bool,
+    /// The last window of the task that could be seen, what was already opened to get away from one that is not looked at, and how
+    /// many times it went back to its own and stayed without a way out.
+    front: Option<String>,
+    aside: HashSet<String>,
+    backs: usize,
+    blocks: usize,
+    /// The program itself chose the step of this round.
+    chose: bool,
     /// Something still has to be chosen, and on which screen.
     choice: Option<(String, String)>,
     chosen: usize,
@@ -479,6 +495,7 @@ impl<'a> Agent<'a> {
             open: None,
             refused: false,
             denied: false,
+            spoke: false,
             just_opened: false,
             hunts: 0,
             boxes: Boxes::default(),
@@ -611,7 +628,7 @@ impl<'a> Agent<'a> {
     fn repeat(&mut self) -> Result<Option<End>, Halt> {
         let Some((i, alike, steps)) = self.known(&self.request) else { return Ok(None) };
         let taught = self.ways.as_ref().is_some_and(|w| w[i].taught);
-        self.person.because(if taught { "Foi assim que você me ensinou." } else { "Foi este o caminho que deu certo antes." });
+        self.because(if taught { "Foi assim que você me ensinou." } else { "Foi este o caminho que deu certo antes." });
         let bad = self.each(&steps)?;
         // What a rule or the person refused says nothing against the way.
         if let Some(all) = self.ways.as_mut().filter(|_| bad.is_none() || !self.refused) {
@@ -699,6 +716,12 @@ impl<'a> Agent<'a> {
             return String::new();
         }
         format!("Conversa de antes, só para entender a que o pedido se refere:\n{}\n\n", self.talked)
+    }
+
+    /// Why the next step was chosen.
+    fn because(&mut self, why: &str) {
+        self.spoke = true;
+        self.person.because(why);
     }
 
     // ---- the time and the screen
@@ -889,6 +912,9 @@ impl<'a> Agent<'a> {
 
     /// Asks the person and waits. What they say is worth for the rest of the task.
     fn hear(&mut self, question: &str) -> Result<bool, Halt> {
+        if !std::mem::take(&mut self.spoke) {
+            self.person.because("Falta uma informação que só você tem.");
+        }
         let from = self.pace.now();
         let answer = self.person.answers(question).unwrap_or_default().trim().to_owned();
         self.rested += self.pace.now() - from;
@@ -981,10 +1007,15 @@ impl<'a> Agent<'a> {
         Ok(from.map(|id| (id - 1, to)).ok_or_else(|| CHANGED.to_owned()))
     }
 
+    /// In front there is a window that is not to be touched, and the AI may still go somewhere else.
+    fn aloof(&self) -> bool {
+        self.thinks && self.look.sight.shut.is_some() && !self.look.sight.stuck
+    }
+
     /// Nothing with that name showed up.
     fn absent(&mut self, s: &Line) -> String {
         if let Some(shut) = self.look.sight.shut.clone() {
-            self.refused = true;
+            self.refused = !self.aloof();
             return shut;
         }
         let what = if s.target.is_empty() { s.id.unwrap_or(0).to_string() } else { s.target.clone() };
@@ -1053,13 +1084,17 @@ impl<'a> Agent<'a> {
                     return Ok(Some("esse endereço interno não existe na lista do que eu posso abrir. Chegue lá pelos menus e botões do programa, que estão na tela".to_owned()));
                 }
                 Verdict::No => {
-                    self.refused = true;
+                    // Nothing was touched, and the request may be solved somewhere else: who decides that is the next look.
+                    self.refused = !(self.aloof() && touches_it(&step(s)));
                     return Ok(Some(why));
                 }
                 // A yes is only for the question that was read.
                 Verdict::Ask if yes.as_ref().is_some_and(|y| *y != why) => return Ok(Some(CHANGED.to_owned())),
                 Verdict::Ask if yes.is_none() => {
                     self.person.shows(&s.doing(&name));
+                    if !std::mem::take(&mut self.spoke) {
+                        self.person.because("Este passo só acontece se você deixar.");
+                    }
                     self.person.about(&preview::exact(s, &name));
                     if !self.allowed(&why)? {
                         (self.refused, self.denied) = (true, true);
@@ -1236,6 +1271,7 @@ impl<'a> Agent<'a> {
         t.note.clear();
         if let Some(own) = t.own.as_mut() {
             own.gloss = english(mind, &self.request);
+            own.day = Some((self.day, self.month_first));
             self.check()?;
         }
         Ok(())
@@ -1270,14 +1306,30 @@ impl<'a> Agent<'a> {
                 return Ok(Some(no("Fiquei sem a sua resposta e parei. Responda aqui e eu continuo.")));
             }
         }
-        if let Some(shut) = self.look.sight.shut.clone().filter(|_| round > 0) {
-            return Ok(Some(no(shut)));
+        if let Some(end) = self.aside(t, round)? {
+            return Ok(Some(end));
+        }
+        if self.look.sight.shut.is_none() {
+            t.front = Some(self.look.sight.title.clone());
         }
         let mut fresh = self.arrive(t, round);
         if t.stuck > 12 {
             return Ok(Some(no(self.far(t.bad.as_deref()))));
         }
         let asking = asks(&self.request);
+        // It looked, it tried to move, and there is nowhere to go from here: a minute more of the same finds nothing.
+        if t.small && t.stuck > 0 && asking && aim::bare(&self.look.sight) && !self.done.iter().any(|x| matches!(x.verb.as_str(), "clicar" | "duplo" | "abrir")) {
+            let screen = list(&self.look.sight, 4500);
+            let day = (self.day, self.month_first);
+            let last = if t.own.is_some() { native::last(&self.request, &screen, day, &|system, user, shape| ask(mind, system, user, shape)) } else { None };
+            self.check()?;
+            if let Some(last) = last {
+                return Ok(Some(good(last)));
+            }
+            if !reckons(&self.request) {
+                return Ok(Some(good("Não achei: esta tela não mostra isso.")));
+            }
+        }
         if !asking && open_window(&self.look.sight) && (t.stuck > 0 || t.bad.is_some()) && (self.unfold()? || self.more()?) {
             self.glance()?;
             fresh = t.known.insert(mark(&self.look.sight));
@@ -1422,6 +1474,63 @@ impl<'a> Agent<'a> {
         Ok(None)
     }
 
+    /// The window in front is not to be touched. The request may not need it: back to the window of the task when it is still there, or to
+    /// what the request names. None: go on, with the screen as it is now. An AI that only knows how to click has nothing to do without a
+    /// window.
+    fn aside(&mut self, t: &mut Thinking, round: usize) -> Result<Option<End>, Halt> {
+        let shut = self.look.sight.clone();
+        let Some(why) = shut.shut else { return Ok(None) };
+        if shut.stuck {
+            return Ok((round > 0).then(|| no(why)));
+        }
+        let (request, apps) = (self.request.clone(), self.apps.clone());
+        let here = Here { apps: &apps, browser: None };
+        let places = if shut.meant > 1 { Vec::new() } else { yonder::to(&request, here) };
+        if shut.meant > 1 || shut.meant > 0 && t.front.is_none() && places.is_empty() {
+            self.refused = true;
+            return Ok(Some(no(why)));
+        }
+        if let Some(title) = t.front.clone().filter(|f| !f.is_empty() && t.backs < 3) {
+            t.backs += 1;
+            if self.screen.front(&title).is_ok() {
+                self.settle()?;
+                if self.look.sight.shut.is_none() {
+                    self.told.push(format!("apareceu uma janela protegida na frente, e nada foi feito nela -> voltei para “{}”", short(&title, 60)));
+                    return Ok(None);
+                }
+            }
+        }
+        for name in places {
+            if !t.aside.insert(name.clone()) {
+                continue;
+            }
+            self.because("A janela da frente é protegida, então fui direto ao que o pedido precisa.");
+            let bad = self.take(Line { verb: "abrir".to_owned(), target: name.clone(), ..Line::default() })?;
+            if let Some(bad) = bad {
+                if self.denied {
+                    return Ok(Some(no(bad)));
+                }
+                self.refused = false;
+                self.told.push(format!("abrir {name} -> falhou: {bad}"));
+                continue;
+            }
+            self.settle()?;
+            if let Some(why) = self.look.sight.shut.clone() {
+                if self.look.sight.stuck {
+                    return Ok(Some(no(why)));
+                }
+                continue;
+            }
+            return Ok(yonder::only(&request, here).then(|| good("Aberto.")));
+        }
+        t.blocks += 1;
+        if t.own.is_some() || shut.meant > 0 || t.blocks > 3 {
+            self.refused = true;
+            return Ok(Some(no(self.look.sight.shut.clone().unwrap_or(why))));
+        }
+        Ok(None)
+    }
+
     /// What this look says about the last steps. Whether this screen was never seen before.
     fn arrive(&mut self, t: &mut Thinking, round: usize) -> bool {
         let seen = &self.look.sight;
@@ -1520,7 +1629,7 @@ impl<'a> Agent<'a> {
         self.check()?;
         // Whether it did what was asked can be told from what is new on a screen that it had seen before.
         if judged.done.is_none() && t.own.is_some() {
-            let news = native::news(&t.lines, &t.heads, self.start.as_deref().unwrap_or(""), &list(&now, 4500));
+            let news = native::news(&t.lines, &t.heads, self.start.as_deref().unwrap_or(""), &list(&now, 4500), self.done.last().map(|s| (self.request.as_str(), s.target.as_str())));
             let line = native::over(&self.request, &news, &|system, user, shape| ask(mind, system, user, shape));
             self.check()?;
             return Ok(line.map(|l| good(format!("{}.", upper(l.trim_end_matches('.'))))));
@@ -1542,9 +1651,15 @@ impl<'a> Agent<'a> {
         landed::turned(request, &t.lines, screen).or_else(|| {
             let ends = || landed::redid(request, &last.target, &t.lines, screen).or_else(|| landed::applied(request, &last.target, &t.lines, screen)).or_else(|| landed::echo(request, &last.target, &t.lines, screen)).or_else(|| landed::many(request, &last.target, &t.lines, screen));
             let start = self.start.as_deref().unwrap_or("");
-            let ends = || ends().or_else(|| if self.done.len() == 1 { scored(request, &last.target, start, screen) } else { None }).or_else(|| shifted(request, start, screen)).or_else(|| self.boxed());
+            let ends = || ends().or_else(|| if self.done.len() == 1 { scored(request, &last.target, start, screen) } else { None }).or_else(|| shifted(request, start, screen)).or_else(|| self.offered(t, start)).or_else(|| self.boxed());
             if last.verb == "clicar" { ends() } else { None }
         })
+    }
+
+    /// The button that does it gave its place to one that undoes it.
+    fn offered(&self, t: &Thinking, start: &str) -> Option<String> {
+        let clicked = self.clicked();
+        compass::offers(&self.request, &self.done.last()?.target, t.before.as_ref()?, &self.look.sight, start, &|n| clicked.contains(&whole(n)))
     }
 
     /// The box of the request was pressed, and is now as it was asked for.
@@ -1668,8 +1783,11 @@ impl<'a> Agent<'a> {
         let clicked = self.clicked();
         let text = match (shut, t.small) {
             (true, _) => {
-                let others = if seen.others.is_empty() { String::new() } else { format!("\nOutras janelas: {}", seen.others.join("; ")) };
-                format!("Janela da frente: particular, sem leitura. Abra outra para trabalhar.{others}")
+                if seen.stuck {
+                    "Janela da frente: particular, sem leitura. Abra outra para trabalhar.".to_owned()
+                } else {
+                    yonder::told(&seen)
+                }
             }
             (_, true) => focus::list(&seen, &self.request, 4500) + &elsewhere(&t.places, &seen, &|n| clicked.contains(&whole(n))),
             _ => focus::list(&seen, &self.request, 9000),
@@ -1732,9 +1850,10 @@ impl<'a> Agent<'a> {
         let notch = t.notch.take().filter(|_| !page.shut);
         let counts = notch.is_some();
         let sure = notch.or(sure);
+        (self.spoke, t.chose) = (false, sure.is_some());
         let (lines, fault) = match &sure {
             Some(name) => {
-                self.person.because(if counts { "Ainda não chegou no número pedido." } else if keep { "A opção já estava escolhida, e faltava salvar." } else { "O pedido fala disto, e eu ainda não tinha clicado." });
+                self.because(if counts { "Ainda não chegou no número pedido." } else if keep { "A opção já estava escolhida, e faltava salvar." } else { "O pedido fala disto, e eu ainda não tinha clicado." });
                 (vec![click(name).to_string()], None)
             }
             None => match self.ask(mind, t, page, user, &past) {
@@ -1754,7 +1873,7 @@ impl<'a> Agent<'a> {
         }
         for raw in &lines {
             if let Some(why) = motive(raw) {
-                self.person.because(&why);
+                self.because(&why);
                 continue;
             }
             if let Some(hoped) = hope::line(raw) {
@@ -1785,6 +1904,9 @@ impl<'a> Agent<'a> {
                 Next::Leave => break,
                 Next::Over(end) => return Ok(Some(end)),
                 Next::Go(s) => {
+                    if !self.spoke {
+                        self.because(SILENT);
+                    }
                     if let Some(end) = self.go(t, s.clone())? {
                         return Ok(Some(end));
                     }
@@ -1857,7 +1979,7 @@ impl<'a> Agent<'a> {
         if !weigh_at(&self.look, &enter, None, None, &rules).is_ok_and(|w| w.answer.verdict == Verdict::Go) {
             return Ok(());
         }
-        self.person.because("O texto já estava na busca, e faltava confirmar.");
+        self.because("O texto já estava na busca, e faltava confirmar.");
         let was = self.refused;
         if let Some(bad) = self.take(enter)? {
             self.refused = was;
@@ -1903,13 +2025,13 @@ impl<'a> Agent<'a> {
             place: r.text("tela"),
         };
         if let Some(near) = form.almost(&page.seen, &self.request, past) {
-            self.person.because("A IA disse que tinha terminado, mas isto ainda não foi clicado.");
+            self.because("A IA disse que tinha terminado, mas isto ainda não foi clicado.");
             return Ok(vec![near]);
         }
         let Some(way) = form.line(&page.seen) else { return Ok(Vec::new()) };
         let thought = form.thought(&page.text);
         if let Some(why) = thought.why.or(thought.line) {
-            self.person.because(&why);
+            self.because(&why);
         }
         let hoped = hope::form(&r.text("espera")).map(|h| format!("espero {h}"));
         Ok(hoped.into_iter().chain(way.split('\n').map(str::to_owned)).collect())
@@ -1947,7 +2069,11 @@ impl<'a> Agent<'a> {
     /// Not yet, and what the AI is told about it.
     fn wait(&mut self, t: &mut Thinking, why: impl Into<String>) -> Next {
         t.bad = Some(NOT_YET.to_owned());
-        self.told.push(why.into());
+        let why = why.into();
+        if rx!("^quis (?:terminar|responder)").hit(&why) {
+            self.person.because(BEFORE_THE_END);
+        }
+        self.told.push(why);
         Next::Leave
     }
 
@@ -2054,6 +2180,7 @@ impl<'a> Agent<'a> {
         let Some(frame) = self.look.sight.frame else { return moved() };
         self.hunts += 1;
         self.person.shows("Olhando de perto");
+        self.person.because("Só clico em um ponto da imagem depois de achar nela o que procuro.");
         let pieces = match self.screen.close(self.look.turn, &near::TILES) {
             Ok(p) if p.area == Some(frame) => p.pngs,
             Ok(_) | Err(Lost::Changed) => return moved(),
@@ -2113,7 +2240,7 @@ impl<'a> Agent<'a> {
         let whole = list(&page.seen, 9000);
         if t.small && asking && !text.is_empty() {
             let right = top(&request, &text, &whole, self.day, self.month_first);
-            if let Some(right) = right.or_else(|| turn(&request, &text, &whole)).or_else(|| settle(&request, &text, &whole, &|s| yes_no(mind, &request, s))) {
+            if let Some(right) = right.or_else(|| turn(&request, &text, &whole)).or_else(|| settled(mind, &request, &text, &whole)) {
                 text = right;
             }
         }
@@ -2275,24 +2402,25 @@ impl<'a> Agent<'a> {
         let away = verb == "tecla" && escapes(&s);
         if t.did_last > 0 && !asking && (away || matches!(verb, "pronto" | "perguntar" | "passar" | "esperar")) {
             if let Some(keep) = unsaved(&self.request, &last.target, seen, &past) {
-                self.person.because("A opção já estava escolhida, e faltava salvar.");
+                self.because("A opção já estava escolhida, e faltava salvar.");
                 return click(&keep);
             }
             if let Some(change) = gauge::unmoved(&self.request, seen, &past).filter(|_| verb == "pronto") {
-                self.person.because("O pedido fala disto, e eu ainda não tinha clicado.");
+                self.because("O pedido fala disto, e eu ainda não tinha clicado.");
                 return click(&change);
             }
         }
         if verb == "clicar" {
             let other = meant(seen, &s).and_then(|x| {
                 let left = if t.did_last > 0 { leaving(&self.request, &x.name, &last.target, seen, &past) } else { None };
-                left.or_else(|| rather(&self.request, &x.name, seen))
+                let row = left.or_else(|| aim::better(&self.request, &x.name, seen)).or_else(|| rather(&self.request, &x.name, seen));
+                row.or_else(|| if t.chose { None } else { compass::better(&self.request, &x.name, seen, &past) })
             });
             // The right one is chosen already: what is missing is to keep it, and not to choose again.
             let had = other.as_ref().is_some_and(|o| seen.spots.iter().any(|x| x.kind == "opção" && x.name == *o && marked(x)));
             let other = if had { other.and_then(|o| unsaved(&self.request, &o, seen, &past)) } else { other };
             if let Some(other) = other.filter(|o| had || self.peeked.insert(format!("opção {}{o}", seen.title))) {
-                self.person.because("O pedido fala deste, e não do outro.");
+                self.because("O pedido fala deste, e não do outro.");
                 return click(&other);
             }
         }
@@ -2300,7 +2428,7 @@ impl<'a> Agent<'a> {
             let at = meant(seen, &s).filter(|x| x.kind == "campo" && !x.secret && !x.off && x.name == last.target);
             if let Some(at) = at.filter(|x| self.peeked.insert(format!("campo {}{}{}", seen.app, seen.title, x.name))) {
                 if let Some(fill) = field(mind, &self.request, &at.name, seen) {
-                    self.person.because("O campo já estava clicado, e faltava escrever nele.");
+                    self.because("O campo já estava clicado, e faltava escrever nele.");
                     let id = number(seen, at).and_then(|id| i32::try_from(id).ok());
                     return Line { verb: "escrever".to_owned(), target: at.name.clone(), text: Some(fill), id, away: false };
                 }
@@ -2316,7 +2444,7 @@ impl<'a> Agent<'a> {
             || !asking && t.stuck > 0 && t.did_last == 0 && matches!(verb, "esperar" | "arrastar");
         if hesitates && self.peeked.insert(format!("porta {}{}{}", seen.app, seen.title, doors(seen, &past).join("|"))) {
             if let Some(name) = door(mind, &self.request, seen, &past) {
-                self.person.because("A IA hesitou, então perguntei a ela qual destes itens leva até lá.");
+                self.because("A IA hesitou, então perguntei a ela qual destes itens leva até lá.");
                 return click(&name);
             }
         }
@@ -2325,7 +2453,7 @@ impl<'a> Agent<'a> {
             let before = self.done.iter().any(|x| x.verb == "passar" && alike(&x.target, &s.target));
             let at = meant(seen, &s).filter(|x| before && !x.off && matches!(x.kind.as_str(), "item" | "link" | "aba"));
             if let Some(at) = at {
-                self.person.because("Passar o mouse não mostrou nada, então abri o item.");
+                self.because("Passar o mouse não mostrou nada, então abri o item.");
                 return click(&at.name);
             }
         }
@@ -2346,7 +2474,7 @@ impl<'a> Agent<'a> {
         let Some(left) = behind(text, &names, &page.seen, &|n| clicked.contains(&whole(n))) else {
             return Some(self.wait(t, "quis perguntar à pessoa sobre a tela -> quem procura é você: olhe os menus, volte ou use a busca do programa"));
         };
-        self.person.because("A IA ia perguntar a você sobre isto, mas estava em uma tela por onde eu já passei.");
+        self.because("A IA ia perguntar a você sobre isto, mas estava em uma tela por onde eu já passei.");
         Some(Next::Go(click(&left)))
     }
 
@@ -2358,7 +2486,7 @@ impl<'a> Agent<'a> {
         if s.target.is_empty() || self.serial != page.serial || here || !known || find(&page.seen, &s.target, "clicar").is_some() {
             return Ok(Some(s));
         }
-        self.person.because("O próximo passo fica em uma tela anterior, então voltei.");
+        self.because("O próximo passo fica em uma tela anterior, então voltei.");
         for _ in 0..3 {
             if find(&self.look.sight, &s.target, "clicar").is_some() {
                 break;
@@ -2410,7 +2538,11 @@ impl<'a> Agent<'a> {
         let keys: Vec<&str> = page.seen.spots.iter().filter(|x| !x.off && matches!(x.kind.as_str(), "botão" | "menu")).map(|x| x.name.as_str()).collect();
         let right = landed::swap(&self.request, &s.target, &keys).filter(|_| s.verb == "clicar");
         let right = right.map(|r| format!("isso não é o que foi pedido, e o botão certo está nesta mesma tela: use “{}”", short(r, 40)));
-        let bad = right.or_else(|| unreal(&mut s, &page.seen)).or_else(|| self.turning(t, &s));
+        let away = self.aloof() && touches_it(&step(&s));
+        let away = away.then(|| "a janela da frente é protegida, e nela nada é clicado nem digitado: abra o que o pedido precisa".to_owned());
+        let costs = if s.verb == "clicar" && !self.done.is_empty() { compass::costly(&self.request, &s.target) } else { None };
+        let costs = costs.filter(|_| self.peeked.insert(format!("compra {}", s.target)));
+        let bad = away.or(costs).or(right).or_else(|| unreal(&mut s, &page.seen)).or_else(|| self.turning(t, &s));
         let bad = bad.or_else(|| if same { self.boxes.undo(&s, &page.seen) } else { None });
         let bad = bad.or_else(|| {
             let usable = page.seen.spots.iter().filter(|x| !x.off && !matches!(x.kind.as_str(), "texto" | "escrito"));
