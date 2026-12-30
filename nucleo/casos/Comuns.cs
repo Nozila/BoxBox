@@ -130,7 +130,7 @@ namespace BoxBox
         /// How many were read, and every one that is different.
         public static string Common(string file)
         {
-            int read = 0, bad = 0; StringBuilder wrong = new StringBuilder();
+            Lang.Use("pt"); System.Threading.Thread.CurrentThread.CurrentCulture = new CultureInfo("pt-BR"); int read = 0, bad = 0; StringBuilder wrong = new StringBuilder();
             foreach (string row in File.ReadAllLines(file))
             {
                 if (row == "" || row[0] == '#') continue;
