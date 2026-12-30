@@ -230,7 +230,7 @@ namespace BoxBox
                     lock (gate) { if (state != "on" || key != k) { code = 409; return Ai.Map(); } if (l.Count > 0) used = now(); } if (l.Count == 0) return Ai.Map(); if (locked() || !wrist.Here()) return Ai.Map("no", "dark"); no = wrist.Barred(); if (no != null) { Release(); return Ai.Map("no", "game", "say", no); }
                     // The monitors changed since the phone saw them: a click aimed at the old arrangement would land on something else.
                     if (l.Exists(delegate(Act_ a) { return "mdwr".IndexOf(a.Kind) >= 0; })) { Walls w = Survey(100); int set = Int(body, "s"); if (w.All.Length == 0 || set != 0 && set != w.Set || l.Exists(delegate(Act_ a) { return a.Wall >= w.All.Length; })) { Release(); return Ai.Map("no", w.All.Length == 0 ? "none" : "moved"); } }
-                    foreach (Act_ a in l) { if (Yielding) { no = "yield"; break; } if (!Watched) break; if ((a.Kind == 't' || a.Kind == 'k' || a.Kind == 'h' && a.With == 1) && Hidden()) { no = "secret"; continue; } One(a); }
+                    foreach (Act_ a in l) { if (Yielding) { no = "yield"; break; } if (!Now(k)) break; if ((a.Kind == 't' || a.Kind == 'k' || a.Kind == 'h' && a.With == 1) && Hidden()) { no = "secret"; continue; } if (Yielding) { no = "yield"; break; } if (!Now(k)) break; /* asking about the password takes a moment, and the person may have stopped it meanwhile */ One(a); if ((a.Kind == 'd' || a.Kind == 'h' && a.With == 1) && (Yielding || !Now(k))) { Drop(a); break; } }
                 }
                 finally { System.Threading.Monitor.PulseAll(line); }
             }
@@ -238,6 +238,8 @@ namespace BoxBox
         }
         /// Whether a password is being typed. Remembered for a moment, and forgotten when something can have changed the field.
         bool Hidden() { long t = watch.ElapsedMilliseconds; if (t - lookedAt > 250) { secret = wrist.Secret(); lookedAt = watch.ElapsedMilliseconds; } return secret; }
+        /// It ended, or the person took the mouse, in the very moment of a press: what let go of everything may have come before it, and nothing else would come after.
+        void Drop(Act_ a) { lock (gate) { if (a.Kind == 'd') held &= ~(1 << a.Key); else down.Remove(a.Key); } if (a.Kind == 'd') wrist.Button(a.Key, false); else wrist.Hold(a.Key, false); }
         void One(Act_ a)
         {
             switch (a.Kind)
