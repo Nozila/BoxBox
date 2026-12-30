@@ -93,6 +93,8 @@ namespace BoxBox
             string why = Ai.Get(r, "why") as string; if (why != null) throw new PhoneError(0, why == "offline" ? Lang.T("Sem conexão com o WhatsApp. Continuo tentando.") : why == "big" ? Lang.T("Esse arquivo é grande demais para o WhatsApp.") : why == "gone" ? Lang.T("Não achei mais esse arquivo. Mande de novo.") : Lang.T("O WhatsApp não aceitou a mensagem."), 0, why == "big" || why == "gone"); return r;
         }
         static void End(Ends q, int ms) { try { q.To.Close(); q.Wait(ms); } catch (IOException) { } catch (InvalidOperationException) { } }
+        /// The bridge is a program that this one opened, and it knows how to change only the line, without closing.
+        internal override void Back(bool slept) { base.Back(slept); if (slept && P.Paired) try { Tell(Ai.Map("do", "back")); } catch (PhoneError) { } }
         public override void Typing() { if (open) try { Tell(Ai.Map("do", "typing")); } catch (PhoneError) { } }
         protected override void Post(Slip s)
         {
