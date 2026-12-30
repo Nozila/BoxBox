@@ -60,6 +60,15 @@ namespace BoxBox
             Check("processador no limite: um nível abaixo no que é trabalho dele, como estimativa", s != null && s.Name == "Distância" && s.Now == "N3" && s.To == "N2" && s.Sure == Lang.T("Estimativa")); r.Effects.Add(new Effect { Name = "Distância", From = "N3", To = "N2", Gain = .002, Real = false }); s = Tailor.Make(r, facts, "fast", 0, null, null, null, "").Find(delegate(Suit x) { return x.Id == "cpu"; }); Check("o que já foi testado aqui sem ganho não volta", s != null && s.Name == "Multidão");
             r = Study(Readings(300, 7, delegate(Moment m, int i, Random q) { m.Fps = 50 + q.NextDouble() * 5; m.Low = 46; m.GpuLimit = 1; m.GpuUse = 99; }), f, 0); Check("com a placa no limite, não mexe no que é do processador", !Tailor.Make(r, facts, "fast", 0, null, null, null, "").Exists(delegate(Suit x) { return x.Id == "cpu"; })); Check("jogo que não informa os quadros: diz o que medir", Tailor.Lead(new Report(), facts, 900).Contains("campanha"));
         }
+        /// The two parts of the page of a game say the same about what is known of it.
+        static void Unframed_()
+        {
+            Facts f = new Facts(); f.Hz = 144; Report r = Study(Readings(300, 3, delegate(Moment m, int i, Random q) { m.Fps = m.Low = 0; m.GpuLimit = i < 180 ? 1 : 0; }), null, 0);
+            Check("jogo com horas e sem FPS: conta o que mediu, sem barra que nunca enche", Analyst.Stand(r, 36000) == "mute" && Analyst.Left(r, 36000).Count == 0 && r.Seen != null && Math.Abs(r.Seen.Gpu - .6) < .01 && Math.Round(r.Seen.CpuTemp) == 80 && r.Seen.Minutes > 20 && Tailor.Lead(r, f, 36000).Contains("campanha"));
+            r = Study(Readings(300, 3, delegate(Moment m, int i, Random q) { m.Fps = m.Low = 0; m.CpuTemp = m.GpuTemp = 0; }), null, 0); Check("sem FPS e sem sensor: nada é mostrado como medido", r.Seen == null && Analyst.Stand(r, 36000) == "mute");
+            r = Study(new List<Moment>(), null, 0); Check("jogo nunca aberto: uma barra só, a que jogar enche", Analyst.Stand(r, 0) == "none" && r.Seen == null && Analyst.Left(r, 0).Count == 1 && Tailor.Lead(r, f, 0).StartsWith("Ainda não medi"));
+            r = Study(Readings(36, 3, delegate(Moment m, int i, Random q) { }), null, 0); List<Need> l = Analyst.Left(r, 200); Check("jogo com 3 de 5 minutos: a barra anda e nenhuma pede benchmark (" + r.Minutes.ToString("0.0") + ")", Analyst.Stand(r, 200) == "few" && l.Count > 1 && Math.Floor(l[0].Have) == 3 - (r.Minutes < 3 ? 1 : 0) && l[0].Want == 5 && l.TrueForAll(delegate(Need n) { return n.Play; }) && Tailor.Lead(r, f, 200).Contains("de 5 minutos"));
+        }
         static void Stuck_()
         {
             DriverNews n = new DriverNews { Version = "622.10", Date = "2026 dezembro 20", Page = "https://www.nvidia.com/x" }; DriverRelease r = new DriverRelease { Version = "622.10" }; r.Games.Add("Lua Torta"); n.All.Add(r); Func<string, string, DriverNews, bool, bool, Stuck> see = delegate(string game, string here, DriverNews news, bool fell, bool swapped) { return Stuck.Of(game, "NVIDIA", here, "2026-05-05", news, fell, swapped, false); };

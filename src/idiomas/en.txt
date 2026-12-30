@@ -9554,3 +9554,22 @@ Enviar (Enter)	Send (Enter)
 Dentista	Dentist
 Diminuir	Decrease
 Aumentar	Increase
+No dia	That day
+Dia todo	All day
+Marcar em	Schedule for
+O que eu guardo para você?	What should I keep for you?
+Leio o arquivo outra vez agora.	I read the file again now.
+Que horas são em Tóquio?	What time is it in Tokyo?
+Acompanhadas aqui	Followed here
+Processador, pico de {0}°	Processor, peak {0}°
+Placa, pico de {0}°	Graphics card, peak {0}°
+GHz no processador	GHz on the processor
+ min com leitura	 min of readings
+O processador ficou no teto de calor em {0} do tempo	The processor sat at its heat ceiling {0} of the time
+Nesses momentos a placa tinha folga. Sem o FPS não dá para dizer quanto isso custou.	The card had room to spare then. Without the FPS there is no telling how much it cost.
+A placa ficou cheia em {0} do tempo	The card was full {0} of the time
+Ela trabalhou a 95% ou mais. Sem o FPS não dá para dizer quanto isso custou.	It ran at 95% or more. Without the FPS there is no telling how much it cost.
+Este jogo não informou o FPS ao Windows	This game did not report its FPS to Windows
+É comum em jogo online com anti-cheat. Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver.	That's common in online games with anti-cheat. To measure, play 5 minutes of the campaign or of the game's own benchmark, if it has one.
+Ainda não acompanhei nenhuma partida dele aqui. As horas acima vêm da loja.	I haven't followed a match of it here yet. The hours above come from the store.
+Ainda não acompanhei nenhuma partida dele aqui.	I haven't followed a match of it here yet.

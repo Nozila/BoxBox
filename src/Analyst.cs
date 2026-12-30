@@ -7,7 +7,9 @@ namespace BoxBox
     /// One conclusion, with the numbers behind it, how sure it is and what can be done about it.
     public sealed class Finding { public string Id, Kind, Title, Text, Proof, Sure, Label, Act, Game; public double Weight; } // Sure: Medido or Estimativa; Kind: bad, warn, good, info
     /// Something that cannot be said yet, and how much is missing.
-    public sealed class Need { public string Name; public double Have, Want; public string Unit; }
+    public sealed class Need { public string Name; public double Have, Want; public string Unit; public bool Play = true; } // Play: it fills up by itself, just by playing
+    /// What was read in a game that did not tell its frames. -1 = not read. Cpu and Gpu: share of the time the processor was at its heat ceiling with the card to spare, and the card was full.
+    public sealed class Watched { public double Minutes, Cpu, Gpu, CpuTemp = -1, CpuTop = -1, GpuTemp = -1, GpuTop = -1, CpuMhz = -1, GpuMhz = -1, GpuUse = -1, Video = -1; }
     /// What changing one option was worth on this very computer.
     public sealed class Effect { public string Name, From, To; public double Gain; public bool Real; }
     /// One option of the game that is worth touching.
@@ -25,7 +27,7 @@ namespace BoxBox
     /// Everything that can be concluded about one game from its recorded matches.
     public sealed class Report
     {
-        public string Key; public int Matches, Cap, Goal; public double Minutes, Held, Cpu, Core, Gpu, Free, Fps, Low, Jerks, Reach, Load = -1, VideoPeak = -1, LeastRam = -1, CpuTemp = -1, GpuTemp = -1, CpuMhz = -1, GpuWatts = -1, CpuWatts = -1;
+        public Watched Seen;         public string Key; public int Matches, Cap, Goal; public double Minutes, Held, Cpu, Core, Gpu, Free, Fps, Low, Jerks, Reach, Load = -1, VideoPeak = -1, LeastRam = -1, CpuTemp = -1, GpuTemp = -1, CpuMhz = -1, GpuWatts = -1, CpuWatts = -1;
         public int[] Bars = new int[0]; public double From, Step; public List<Finding> Findings = new List<Finding>(); public List<Need> Needs = new List<Need>(); public List<Lever> Levers = new List<Lever>(); public List<Effect> Effects = new List<Effect>(); public GameFile File;
         /// lock, cpu, gpu or "" when nothing dominates.
         public string Main { get { double c = Cpu + Core; return Held >= .4 && Held >= c && Held >= Gpu ? "lock" : c >= .4 && c >= Gpu ? "cpu" : Gpu >= .4 ? "gpu" : ""; } }
@@ -66,7 +68,7 @@ namespace BoxBox
         public static Report Make(string key, string name, List<List<Moment>> matches, Facts facts, GameFile file, List<Test> tests, int asked, int driver)
         {
             Report r = new Report(); r.Key = key; r.File = file; List<Moment> m = new List<Moment>(); List<List<Moment>> kept = new List<List<Moment>>(); foreach (List<Moment> l in matches) { if (m.Count > Window) break; List<Moment> p = l.FindAll(delegate(Moment x) { return x.Fps > 10 && x.At > 30; }); if (p.Count < 6) continue; m.AddRange(p); kept.Add(p); } r.Matches = kept.Count;
-            for (int i = 0; i < kept.Count; i++) for (int j = 0; j < kept[i].Count; j++) r.Minutes += j == 0 ? .1 : Math.Min(.2, Math.Max(0, kept[i][j].At - kept[i][j - 1].At) / 60); r.Goal = asked > 0 ? asked : Goal(key, facts.Hz); r.Effects = Measure(tests); if (m.Count == 0) { Wants(r, 0, 0); return r; }
+            for (int i = 0; i < kept.Count; i++) for (int j = 0; j < kept[i].Count; j++) r.Minutes += j == 0 ? .1 : Math.Min(.2, Math.Max(0, kept[i][j].At - kept[i][j - 1].At) / 60); r.Goal = asked > 0 ? asked : Goal(key, facts.Hz); r.Effects = Measure(tests); if (r.Minutes < 1) r.Seen = See(matches); if (m.Count == 0) { Wants(r, 0, 0); return r; }
             r.Cap = kept.Count > 0 ? CapOf(kept[0].Count >= 60 ? kept[0] : m) : 0; double fps = 0, share = 1.0 / m.Count; int jerks = 0; foreach (List<Moment> l in kept) { int cap = CapOf(l); foreach (Moment x in l) { string w = Who(x, cap); if (w == "lock") r.Held += share; else if (w == "cpu") r.Cpu += share; else if (w == "core") r.Core += share; else if (w == "gpu") r.Gpu += share; else r.Free += share; } }
             List<double> loads = new List<double>(); foreach (Moment x in m) { fps += x.Fps * share; if (x.Fps >= r.Goal * .97) r.Reach += share; r.Jerks += x.Stutters; if (x.Stutters > 0) jerks++; double load = Facts.Load(x.GpuUse, x.GpuMhz, facts.Best); if (load >= 0) loads.Add(load); r.VideoPeak = Math.Max(r.VideoPeak, x.Video); if (x.FreeGb > 0) r.LeastRam = r.LeastRam < 0 ? x.FreeGb : Math.Min(r.LeastRam, x.FreeGb); }
             r.Fps = fps; r.Jerks /= Math.Max(1, r.Minutes); r.Low = Mean(Take(m, delegate(Moment x) { return x.Low > 0 ? x.Low : -1; })); r.Load = Mean(loads); r.CpuTemp = Mean(Take(m, delegate(Moment x) { return x.CpuTemp; })); r.GpuTemp = Mean(Take(m, delegate(Moment x) { return x.GpuTemp; })); r.CpuMhz = Mean(Take(m, delegate(Moment x) { return x.CpuMhz; })); r.CpuWatts = Mean(Take(m, delegate(Moment x) { return x.CpuWatts; })); r.GpuWatts = Mean(Take(m, delegate(Moment x) { return x.GpuWatts; })); Bars(r, m);
@@ -137,9 +139,19 @@ namespace BoxBox
             }
             if (r.Levers.Count > 6) r.Levers.RemoveRange(6, r.Levers.Count - 6);
         }
+        static Watched See(List<List<Moment>> matches)
+        {
+            List<Moment> m = new List<Moment>(); Watched s = new Watched(); foreach (List<Moment> l in matches) { if (m.Count > Window) break; double last = -1; foreach (Moment x in l) { if (x.At <= 30 || x.CpuTemp <= 0 && x.GpuTemp <= 0) continue; s.Minutes += last < 0 ? .1 : Math.Min(.2, Math.Max(0, x.At - last) / 60); last = x.At; m.Add(x); } } if (m.Count < 6) return null;
+            foreach (Moment x in m) { if (x.CpuLimit >= .5) s.Cpu += 1.0 / m.Count; if (x.GpuLimit >= .5) s.Gpu += 1.0 / m.Count; s.CpuTop = Math.Max(s.CpuTop, x.CpuTemp); s.GpuTop = Math.Max(s.GpuTop, x.GpuTemp); s.Video = Math.Max(s.Video, x.Video); } Func<Func<Moment, double>, double> mean = delegate(Func<Moment, double> f) { return Mean(Take(m, delegate(Moment x) { double v = f(x); return v > 0 ? v : -1; })); };
+            s.CpuTemp = mean(delegate(Moment x) { return x.CpuTemp; }); s.GpuTemp = mean(delegate(Moment x) { return x.GpuTemp; }); s.CpuMhz = mean(delegate(Moment x) { return x.CpuMhz; }); s.GpuMhz = mean(delegate(Moment x) { return x.GpuMhz; }); s.GpuUse = mean(delegate(Moment x) { return x.GpuUse; }); return s;
+        }
+        /// How much is known of a game, the same answer for every part of its page: "none" it was never followed, "mute" it was and did not tell its frames, "few" there is something, "ok" there is enough to conclude. played: seconds followed here.
+        internal static string Stand(Report r, int played) { return r.Minutes >= Tailor.Enough ? "ok" : r.Minutes >= 1 ? "few" : played >= 300 ? "mute" : "none"; }
+        /// What is worth showing as a bar: only what playing still fills. In a game that does not tell its frames no bar ever would, and before the first match one is enough.
+        internal static List<Need> Left(Report r, int played) { string s = Stand(r, played); List<Need> l = s == "mute" ? new List<Need>() : r.Needs.FindAll(delegate(Need n) { return n.Play; }); if (s == "none" && l.Count > 1) l.RemoveRange(1, l.Count - 1); return l; }
         static void Wants(Report r, int loose, int all)
         {
-            Action<string, double, double, string> want = delegate(string name, double have, double need, string unit) { if (have >= need) return; Need n = new Need(); n.Name = name; n.Have = have; n.Want = need; n.Unit = unit; r.Needs.Add(n); }; want(Lang.T("Dizer quem segura o jogo"), r.Minutes, 5, Lang.T("min de jogo")); want(Lang.T("Ligar engasgos à falta de memória"), all * .1, 30, Lang.T("min de jogo")); if (r.Main != "lock") want(Lang.T("Calcular quanto vale o clock do processador"), loose * .1, 8, Lang.T("min com ele no limite")); else want(Lang.T("Ver o limite do processador"), 0, 5, Lang.T("min sem limite de FPS")); want(Lang.T("Medir o efeito de um ajuste"), r.Effects.Count, 1, Lang.T("par de benchmarks com um ajuste diferente"));
+            Action<string, double, double, string> want = delegate(string name, double have, double need, string unit) { if (have >= need) return; Need n = new Need(); n.Name = name; n.Have = have; n.Want = need; n.Unit = unit; r.Needs.Add(n); }; want(Lang.T("Dizer quem segura o jogo"), r.Minutes, 5, Lang.T("min de jogo")); want(Lang.T("Ligar engasgos à falta de memória"), all * .1, 30, Lang.T("min de jogo")); if (r.Main != "lock") want(Lang.T("Calcular quanto vale o clock do processador"), loose * .1, 8, Lang.T("min com ele no limite")); else want(Lang.T("Ver o limite do processador"), 0, 5, Lang.T("min sem limite de FPS")); want(Lang.T("Medir o efeito de um ajuste"), r.Effects.Count, 1, Lang.T("par de benchmarks com um ajuste diferente")); if (r.Effects.Count < 1) r.Needs[r.Needs.Count - 1].Play = false;
         }
     }
 }
