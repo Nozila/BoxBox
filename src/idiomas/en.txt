@@ -34,7 +34,6 @@
  FPS fica fora de alcance em alguns trechos	 FPS is out of reach in some sections
  FPS ou mais	 FPS or more
  FPS por um limite	 FPS by a limit
- FPS, 1% mais lentos em 	 FPS, 1% low at 
  FPS, com 1% mais lentos em 	 FPS, with 1% low at 
  FPS, e a meta de 	 FPS, and the target of 
  FPS, na sua meta	 FPS, at your target
@@ -700,7 +699,6 @@ A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca
 A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca ou apaga, e o jogo costuma fechar. Frente Rubra fechou junto.	The card stopped responding and Windows restarted the driver. That's why the screen flickers or goes dark, and the game usually closes. Frente Rubra closed with it.
 A placa passou do clock pedido. O driver não está obedecendo ao limite.	The card went past the requested clock. The driver isn't obeying the limit.
 A placa segurou em 	The card held back in 
-A placa segurou esta partida	The card held this session back
 A placa segurou o jogo em 	The card held the game back in 
 A placa subiu de 	The card went from 
 A placa trabalha a 	The card runs at 
@@ -2421,7 +2419,6 @@ O processador enxerga a memória de vídeo inteira de uma vez.	The processor can
 O processador está mais perto do limite	The processor is closer to its limit
 O processador segura este jogo	The processor holds this game back
 O processador segurou em 	The processor held back in 
-O processador segurou esta partida	The processor held this session back
 O processador segurou o jogo em 	The processor held the game back in 
 O processador é o limite agora	The processor is the limit now
 O processador é o limite neste jogo. A placa está em até 	The processor is the limit in this game. The card is at up to 
@@ -4073,14 +4070,11 @@ O Windows bloqueia o microfone. Toque nele para abrir o ajuste.	Windows is block
 Nenhum microfone ligado agora.	No microphone connected right now.
 Parei aqui	I stopped here
 abre o Word e exporta o relatório em PDF	open Word and export the report as a PDF
-Demonstração	Demo
 Nada sobre o jogo	Nothing over the game
 Só os quadros por segundo	Just the frame rate
 Abre quando algo importa	Opens when something matters
 Tudo o que é medido	Everything measured
 Você escolhe o que entra	You choose what goes in
-Só o que dá para medir agora	Only what can be measured now
-Demonstração, com números inventados	Demo, with made-up numbers
 Vendo as opções de 	Looking at the options for 
 Vendo o que aparece em 	Looking at what shows up on 
 a imagem 	image 
@@ -9683,11 +9677,8 @@ Minhas receitas	My recipes
 Paguei 120 de internet	Paid 120 for internet
 Com este driver da NVIDIA eu leio a curva, mas ainda não confirmei como mudar com segurança. Por enquanto ela é só para ver.	With this NVIDIA driver I can read the curve, but I haven't confirmed how to change it safely yet. For now it's view only.
 Ver o que trocar	See what to change
-O que aparece no jogo	What shows in the game
 Ligar o overlay	Turn on the overlay
 Desligado. Ligado, ele fica assim.	Off. Turned on, it looks like this.
-Ou arraste o painel na imagem ao lado.	Or drag the panel in the picture beside it.
-Partes dos ajustes	Parts of the settings
  é a indicada para este computador, mas falta espaço no disco para baixar.	 is the one for this computer, but there is not enough disk space to download it.
 Vendo pela mesma regra a cada duas horas, sem jogo aberto, e você desliga quando quiser.	I sell by the same rule every two hours, with no game open, and you can turn it off anytime.
 Antes de ligar, saiba disto	Before turning it on, know this
@@ -10362,7 +10353,6 @@ Portas abertas no roteador	Open ports on the router
 Dia livre	Free
 Arraste o painel, ou use as setas	Drag the panel, or use the arrow keys
 O que entra no seu painel	What goes in your panel
-O que eu fiz por último	What I did last
 Nada marcado para as próximas horas	Nothing scheduled for the next hours
 O que estou fazendo	What I'm doing
 O que eu fiz	What I did
@@ -10431,14 +10421,8 @@ Loja da Steam	Steam store
 Não deu desta vez.	It didn't work this time.
 de 60 minutos	of 60 minutes
 Falta tempo de jogo para recomendar	More play time is needed before recommending
-do tempo no limite	of the time at the limit
-do tempo quase cheia	of the time almost full
-Menos de 1,5 GB livres	Less than 1.5 GB free
 Nada a mudar aqui	Nothing to change here
 {0} h medidas em {1} partidas	{0} h measured in {1} matches
-Por ordem do que mais ajuda	In order of what helps most
-Queda grave em 30 dias	Serious crash in 30 days
-Quedas graves em 30 dias	Serious crashes in 30 days
 Editor de fotos	Photo editor
 Navegador de exemplo	Sample browser
 Programa de exemplo com nome bem comprido	Sample program with a really long name
@@ -10918,3 +10902,91 @@ Nada para instalar no celular	Nothing to install on the phone
 Continua guardado	Still kept
 Guardado§kept	Kept
 Não deu para ler se ele está ligado. Tente de novo aqui em cima.	I could not read whether it is on. Try again just above.
+O que fica ao lado da conversa	What stands beside the conversation
+RAM em uso, de {0} GB	RAM in use, of {0} GB
+Ver o dia	See the day
+Última partida, 	Last session, 
+Média de {0} FPS, e {1} nos 1% mais lentos	{0} FPS on average, {1} in the slowest 1%
+Nada parado e nada marcado para as próximas horas.	Nothing on hold and nothing set for the next hours.
+O que estou vendo	What I see
+Nenhum jogo aberto. Leitura de agora.	No game open. Readings of now.
+O que eu alcanço	What I can reach
+Nenhuma IA ligada. Faço só o que já sei	No AI connected. I only do what I already know
+Tela e programas	Screen and programs
+Posso abrir, clicar e escrever	I can open, click and type
+Voz	Voice
+Ouvindo. Chame por 	Listening. Call 
+Microfone desligado	Microphone off
+Nada guardado ainda	Nothing kept yet
+Avisos e tarefas	Reminders and tasks
+Sem jogo aberto	No game open
+Trabalhos	Work
+Abrir a conversa	Open the conversation
+O que eu fizer no computador aparece aqui, com cada passo.	What I do on the computer shows up here, with every step.
+O que você sabe fazer?	What can you do?
+Seu dia	Your day
+Nada marcado para as próximas horas.	Nothing set for the next hours.
+Ver o dia inteiro	See the whole day
+A primeira partida medida aparece aqui.	The first measured session shows up here.
+coisa sobre você	thing about you
+coisas sobre você	things about you
+O que você contar de você fica aqui, e só aqui.	What you tell me about you stays here, and only here.
+A última: 	The latest: 
+Ver e corrigir	See and correct
+de {0} aparelhos ligados	of {0} devices on
+Casa e rede	Home and network
+Ainda não olhei a sua rede. Só olho quando você pede.	I have not looked at your network yet. I only look when you ask.
+Quem está na rede?	Who is on the network?
+Trecho calmo	Calm stretch
+Queda de FPS com engasgos	FPS drop with stutters
+Processador no limite	Processor at its limit
+Placa esquentando	Graphics card heating up
+Memória enchendo	Memory filling up
+Voltando ao normal	Back to normal
+Partida de exemplo	Example session
+navegador, 2,8 GB	browser, 2.8 GB
+Para o que o agente está fazendo no computador	Stops what the agent is doing on the computer
+Parar o agente	Stop the agent
+Ou arraste o painel na imagem.	Or drag the panel on the picture.
+Ao vivo, do jogo que está aberto	Live, from the game that is open
+Partida de exemplo. 	Example session. 
+Partida de exemplo, parada. 	Example session, paused. 
+coisa guardada sobre você	thing kept about you
+coisas guardadas sobre você	things kept about you
+marcado	set
+marcados	set
+conselho	tip
+conselhos	tips
+de 60 minutos de jogo medidos	of 60 minutes of play measured
+{0} do tempo com FPS preso	{0} of the time with capped FPS
+FPS solto	FPS not capped
+Quedas graves	Serious crashes
+em 30 dias	in 30 days
+do tempo segurando o jogo	of the time holding the game back
+Toque em uma parte para ver o que foi medido nela	Touch a part to see what was measured in it
+A medida acima não pede ajuste. Se ela mudar, o conselho aparece aqui.	The measurement above asks for no change. If it changes, the tip shows up here.
+Nenhuma queda grave nos últimos 30 dias.	No serious crash in the last 30 days.
+Tela azul, driver da placa e falhas de peça, dia a dia.	Blue screens, graphics driver and hardware faults, day by day.
+O gráfico aparece depois da primeira partida medida.	The graph shows up after the first measured session.
+Não chegou ao limite nesta partida.	It did not reach the limit in this session.
+Marcado: {0} quase sem memória livre.	Marked: {0} with almost no free memory.
+Marcado: {0} com o FPS preso.	Marked: {0} with capped FPS.
+Marcado: {0} segurando o jogo.	Marked: {0} holding the game back.
+Minuto 	Minute 
+Pouca RAM abaixo desta linha	Low RAM below this line
+A tela vai a {0} Hz	The screen goes to {0} Hz
+Teto de {0} °C	Ceiling of {0} °C
+Quem segurou cada minuto	What held each minute back
+As linhas aparecem depois da primeira partida medida.	The lines show up after the first measured session.
+{0} de jogo em {1} partidas, da mais nova à mais velha	{0} of play in {1} sessions, newest first
+RAM quase cheia	RAM nearly full
+Queda	Crash
+processador a 	processor at 
+placa a 	graphics card at 
+E mais {0} partidas na conta	And {0} more sessions counted
+queda em 30 dias	crash in 30 days
+quedas em 30 dias	crashes in 30 days
+em que pode agir	where it can act
+Marcado: {0} a 82 °C ou mais.	Marked: {0} at 82 °C or more.
+Todos os conselhos	All tips
+Não abriu agora	Did not open now

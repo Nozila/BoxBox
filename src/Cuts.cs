@@ -13,6 +13,7 @@ namespace BoxBox
     /// Which words of a page do not fit where they are. It measures what WPF laid out, and nothing has to be on the screen.
     static class Cuts
     {
+        internal static bool Told; // a picture asked for the list
         const double Slack = 1.5; // a difference nobody sees
         static bool Icon(string s) { foreach (char c in s) if (!char.IsWhiteSpace(c) && (c < '\uE000' || c > '\uF8FF')) return false; return true; }
         static FormattedText Drawn(TextBlock t, string s) { return new FormattedText(s, Lang.Culture, t.FlowDirection, new Typeface(t.FontFamily, t.FontStyle, t.FontWeight, t.FontStretch), t.FontSize, Brushes.Black, 1); }
