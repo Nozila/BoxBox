@@ -10460,3 +10460,6 @@ Nada se mexeu aqui	Nothing moved here
 Não estava vigiando	It was not watching
 A foto já foi apagada	The photo was already deleted
 Quarto	Bedroom
+Velocidade, em Mb/s	Speed, in Mb/s
+A outra, agora	The other, now
+Nada espera por você.	Nothing waits for you.
