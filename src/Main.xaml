@@ -70,8 +70,8 @@
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider"><Grid Background="Transparent">
         <Border Height="6" CornerRadius="3" Background="{DynamicResource Track}" VerticalAlignment="Center"/>
         <Track x:Name="PART_Track">
-          <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Filled}" Command="Slider.DecreaseLarge"/></Track.DecreaseRepeatButton>
-          <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Invisible}" Command="Slider.IncreaseLarge"/></Track.IncreaseRepeatButton>
+          <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Filled}" Command="Slider.DecreaseLarge" AutomationProperties.Name="Diminuir"/></Track.DecreaseRepeatButton>
+          <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Invisible}" Command="Slider.IncreaseLarge" AutomationProperties.Name="Aumentar"/></Track.IncreaseRepeatButton>
           <Track.Thumb><Thumb Style="{StaticResource Knob}"/></Track.Thumb>
         </Track></Grid><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -79,8 +79,8 @@
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider"><Grid Background="Transparent">
         <Border Height="10" CornerRadius="5" Background="{TemplateBinding Background}" VerticalAlignment="Center"/>
         <Track x:Name="PART_Track">
-          <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Invisible}" Command="Slider.DecreaseLarge"/></Track.DecreaseRepeatButton>
-          <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Invisible}" Command="Slider.IncreaseLarge"/></Track.IncreaseRepeatButton>
+          <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Invisible}" Command="Slider.DecreaseLarge" AutomationProperties.Name="Diminuir"/></Track.DecreaseRepeatButton>
+          <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Invisible}" Command="Slider.IncreaseLarge" AutomationProperties.Name="Aumentar"/></Track.IncreaseRepeatButton>
           <Track.Thumb><Thumb Style="{StaticResource Knob}"/></Track.Thumb>
         </Track></Grid></ControlTemplate></Setter.Value></Setter>
     </Style>

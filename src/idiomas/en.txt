@@ -7893,7 +7893,6 @@ De onde veio	Where it came from
 Jogos menores	Smaller games
 Outros arquivos	Other files
 Livres	Free
-Menos de 1% do disco 	Less than 1% of disk 
 % do disco 	% of disk 
 Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede, liga ou abre algo que precisa dela: tempo, cotação, agenda, amigos, preços e fichas de jogos e a inteligência artificial com a sua chave. A versão nova, a lista de onde ficam os salvos e as novidades de drivers, jogos e modelos vêm sozinhas, e dá para desligar acima.	Sessions, crashes, the conversation and what Box Box learned stay only on this computer. Box Box only uses the internet when you ask for, turn on or open something that needs it: weather, exchange rates, calendar, friends, game prices and pages, and the AI with your key. New versions, the list of save locations and news about drivers, games and models come automatically, and you can turn that off above.
 Uma parte desta cópia é do Registro do Windows, e sem a lista de lugares não sei conferir se é deste jogo. Com internet ela vem sozinha; tente de novo.	Part of this copy is from the Windows Registry, and without the list of locations I can't check whether it belongs to this game. With internet it downloads automatically; try again.
@@ -9554,3 +9553,5 @@ O driver de vídeo tem versão nova	There is a newer graphics driver
 O disco C: está com pouco espaço	Drive C: is running low on space
 O driver da placa de vídeo caiu, 22:55, Mar de Vidro aberto. O Windows religou a placa sozinho e o jogo continuou. É a terceira vez nesta semana, sempre com o clock acima de 2.400 MHz. Quer que eu mostre as três lado a lado?	The graphics driver crashed at 10:55 PM with Mar de Vidro open. Windows restarted the card by itself and the game kept going. It's the third time this week, always with the clock above 2,400 MHz. Want me to show all three side by side?
 Placa em repouso	GPU idle
+Diminuir	Decrease
+Aumentar	Increase
