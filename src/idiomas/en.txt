@@ -9432,3 +9432,4 @@ Desenha uma casa de tijolo na beira da estrada	Draw a brick house by the road
 Pinta o telhado de azul	Paint the roof blue
 O registro das vendas estragou numa queda. Voltei à cópia de antes e desliguei a regra: confira e ligue de novo.	The sales record was damaged in a crash. I went back to the previous copy and turned the rule off: check it, then turn it back on.
 As suas preferências não abriram quando o Box Box começou. Agora abriram, e voltaram a valer.	Your settings couldn't be opened when Box Box started. They've opened now and are back in use.
+Outra parte do Box Box está mexendo em arquivos agora. Não mexi em nada; tente de novo quando ela terminar.	Another part of Box Box is moving files right now. I didn't touch anything; try again when it's done.

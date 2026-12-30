@@ -106,7 +106,7 @@ namespace BoxBox
         static void Locked(Action a) { using (Mutex m = new Mutex(false, "BoxBox.Steps")) { try { m.WaitOne(); } catch (AbandonedMutexException) { } try { a(); } finally { m.ReleaseMutex(); } } }
         public static List<Journey> Load(string folder)
         {
-            string f = Path.Combine(folder, Name); for (int i = 0; ; i++) try { if (!File.Exists(f)) break; List<Journey> l = Store.Js().Deserialize<List<Journey>>(File.ReadAllText(f)) ?? new List<Journey>(); l.RemoveAll(delegate(Journey j) { return !Journey.Fine(j); }); return l; } catch (IOException) { if (i == 9) break; Thread.Sleep(15); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new List<Journey>();
+            string f = Path.Combine(folder, Name); try { if (!File.Exists(f)) return new List<Journey>(); List<Journey> l = Store.Js().Deserialize<List<Journey>>(Store.Text(f)) ?? new List<Journey>(); l.RemoveAll(delegate(Journey j) { return !Journey.Fine(j); }); return l; } catch (IOException) { } /* it was already waited for, and what did not open is not written over */ catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new List<Journey>();
         }
         static bool Save(string folder, List<Journey> l)
         {

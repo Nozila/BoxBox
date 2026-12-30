@@ -50,7 +50,13 @@ namespace BoxBox
         internal static bool Save(List<Moved> l) { lock (gate) { while (l.Count > 20) l.RemoveAt(0); return Folder != null && Store.Write(Path.Combine(Folder, Name), new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(l)); } }
 
         /// Moves. The list of where everything was goes to the disk before the first file does, so that even a power cut can be undone.
-        public static string Do(string id, bool month, DateTime now) { lock (Turn) return Do_(id, month, now); }
+        public static string Do(string id, bool month, DateTime now) { return Alone(delegate { return Do_(id, month, now); }); }
+        internal static int Patience = 60000;
+        /// One move at a time in the whole house, from the first look at the list to the last writing of it: the window, the agent and the phone are different programs. It may take long, with big files going to another disk, so it is not the short turn of the other lists; and who does not get it does nothing, instead of writing over the way back of the other one.
+        internal static string Alone(Func<string> what)
+        {
+            lock (Turn) using (System.Threading.Mutex m = new System.Threading.Mutex(false, "BoxBox.Arquivos")) { bool mine = false; try { try { mine = m.WaitOne(Patience); } catch (System.Threading.AbandonedMutexException) { mine = true; } return mine ? what() : Lang.T("Outra parte do Box Box está mexendo em arquivos agora. Não mexi em nada; tente de novo quando ela terminar."); } finally { if (mine) m.ReleaseMutex(); } }
+        }
         static string Do_(string id, bool month, DateTime now)
         {
             Moved m = Plan(id, month, now); if (m.Files.Count == 0) return Lang.T("Não há nada solto para organizar em ") + Label(id) + "."; foreach (string[] f in m.Files) { string to = Path.GetDirectoryName(f[1]); if (!Directory.Exists(to) && !m.Made.Contains(to)) m.Made.Add(to); } List<Moved> all = Load(); all.Add(m); if (!Save(all)) return Lang.T("Não consegui gravar a lista do desfazer, então não movi nada."); int done = 0; List<string[]> went = new List<string[]>(); foreach (string[] f in m.Files) try { Directory.CreateDirectory(Path.GetDirectoryName(f[1])); File.Move(f[0], f[1]); went.Add(f); done++; } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -64,7 +70,7 @@ namespace BoxBox
             if (m.What == Cells.Op) return Lang.T("Escrevi na planilha ") + Path.GetFileName(m.Files[0][0]); if (m.What == "renomear") return Path.GetFileName(m.Files[0][0]) + Lang.T(" virou ") + Path.GetFileName(m.Files[0][1]); if (m.What == "mover" || m.What == "copiar") return Files(m.Files.Count) + (m.What == "copiar" ? m.Files.Count == 1 ? Lang.T(" copiado para ") : Lang.T(" copiados para ") : Lang.T(" para ")) + Path.GetFileName(Path.GetDirectoryName(m.Files[0][1])); return (m.Files.Count == 1 ? Lang.T("1 arquivo de ") : m.Files.Count + Lang.T(" arquivos de ")) + Path.GetFileName((m.Folder ?? "").TrimEnd('\\'));
         }
         /// Puts back what is still where it was left. A file changed of place since then, or whose old place is taken, is not touched. One in use can be asked for again.
-        public static string Undo(string time) { lock (Turn) return Undo_(time); }
+        public static string Undo(string time) { return Alone(delegate { return Undo_(time); }); }
         static string Undo_(string time)
         {
             List<Moved> all = Load(); Moved m = all.FindLast(delegate(Moved x) { return !x.Undone && (time == null || x.Time == time); }); if (m == null) return Lang.T("Não há nada para desfazer."); if (m.What == Cells.Op) { bool done; string said = Cells.Undo(m, out done); m.Undone = done; Save(all); return said; } int back = 0; List<string[]> busy = new List<string[]>(); bool copy = m.What == "copiar"; for (int i = m.Files.Count - 1; i >= 0; i--) { string[] f = m.Files[i]; try { if (copy) { if (Twin(f[0], f[1])) if (Shift.Bin(f[1])) back++; else busy.Insert(0, f); continue; } if (!File.Exists(f[1]) || File.Exists(f[0])) continue; Directory.CreateDirectory(Path.GetDirectoryName(f[0])); File.Move(f[1], f[0]); back++; } catch (IOException) { busy.Insert(0, f); } catch (UnauthorizedAccessException) { busy.Insert(0, f); } }
