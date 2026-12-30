@@ -166,7 +166,7 @@ impl Canvas {
                 self.area(&s.lines, fill);
                 let marks = s.blend.is_some() || s.grain.is_some();
                 let all = marks.then(|| self.clip.clone());
-                let mut within = || {
+                let within = || {
                     let ways: Vec<Vec<Point>> = s.lines.iter().map(|w| w.iter().map(|p| self.seen(*p)).collect()).collect();
                     let mut m = mask(&ways, self.dots.wide, self.dots.high);
                     if let Some(c) = &self.clip {
@@ -174,7 +174,7 @@ impl Canvas {
                     }
                     m
                 };
-                let own = marks.then(&mut within);
+                let own = marks.then(within);
                 if s.blend.is_some() {
                     self.clip.clone_from(&own);
                     grain::turns(self, s, fill);
