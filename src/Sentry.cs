@@ -26,7 +26,7 @@ namespace BoxBox
     }
 
     /// Something that a camera saw.
-    public sealed class Incident { public string Id { get; set; } public string Cam { get; set; } public string Name { get; set; } public string At { get; set; } public string Until { get; set; } public double Share { get; set; } public string Say { get; set; } public string Rule { get; set; } public string Match { get; set; } /* yes, no, or why nobody could tell */ public bool Told { get; set; } public string Film { get; set; } /* when its video begins, some seconds before; null without one */ public string Lack { get; set; } /* why it has no video, when it should */ public bool More { get; set; } /* goes on from the one before */ }
+    public sealed class Incident { public string Id { get; set; } public string Cam { get; set; } public string Name { get; set; } public string At { get; set; } public string Until { get; set; } public double Share { get; set; } public string Say { get; set; } public string Rule { get; set; } public string Match { get; set; } /* yes, no, or why nobody could tell */ public bool Told { get; set; } public string Film { get; set; } /* when its video begins, some seconds before; null without one */ public string Lack { get; set; } /* why it has no video, when it should */ public bool More { get; set; } /* goes on from the one before */ public string Ack { get; set; } /* what the person said of it: ok, no when it was for nothing, null while nobody saw it */ }
     public static class Incidents
     {
         public const string File_ = "ocorrencias.json", Photos = "ocorrencias"; static readonly object gate = new object(); internal static string Home { get { return Lan.Folder == null ? null : Path.Combine(Lan.Folder, Photos); } } static string At { get { return Lan.Folder == null ? null : Path.Combine(Lan.Folder, File_); } }
@@ -44,6 +44,8 @@ namespace BoxBox
         }
         internal static bool Edit(Action<List<Incident>> change) { if (At == null) return false; using (Mutex m = new Mutex(false, "BoxBox.Ocorrencias")) { bool mine = false; try { try { mine = m.WaitOne(3000); } catch (AbandonedMutexException) { mine = true; } if (!mine || Unread.Why(At) != null) return false; /* what did not open is never written over */ lock (gate) { List<Incident> l = All; change(l); return Store.Write(At, Ai.Js().Serialize(l)); } } finally { if (mine) m.ReleaseMutex(); } } }
         internal static bool Add(Incident x, byte[] photo) { try { Directory.CreateDirectory(Home); if (photo != null) File.WriteAllBytes(Photo(x.Id), photo); } catch (IOException) { } catch (UnauthorizedAccessException) { } return Edit(delegate(List<Incident> l) { l.Insert(0, x); }); }
+        /// The person saw them, or said that they were for nothing. how: ok, no, or null to put them back.
+        internal static bool Answer(List<string> ids, string how) { return Edit(delegate(List<Incident> l) { foreach (Incident x in l) if (ids.Contains(x.Id)) x.Ack = how; }); }
         internal static bool Drop(string id) { bool done = Edit(delegate(List<Incident> l) { l.RemoveAll(delegate(Incident x) { return id == null || x.Id == id; }); }); if (done) Sweep(new Cams(), DateTime.Now, true); /* a list that did not open would make every photo look forgotten */ return done; }
         /// Takes away what is older than the person chose, and then the oldest ones until it fits. Only files of this folder, and only the ones named by the program.
         internal static void Sweep(Cams c, DateTime now) { Sweep(c, now, false); }

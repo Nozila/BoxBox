@@ -9545,7 +9545,6 @@ Quando você adicionar alguém na Steam, aparece aqui.	When you add someone on S
 Online, fora de jogo	Online, not in a game
 Ver o jogo	See the game
 Ver o que se sabe dele	See what is known about it
-O caminho até a internet	The path to the internet
 Novo na rede	New on the network
 Já conheço	I know it
 De quem é? Celular da Ana	Whose is it? Ana's phone
@@ -10112,11 +10111,6 @@ Até a internet	To the internet
 Ida e volta até o outro lado, na mediana. É o que se sente em jogo e chamada.	There and back to the other side, median. It is what you feel in games and calls.
 Até o roteador	To the router
 Ida e volta dentro de casa. Alto aqui é Wi-Fi ou cabo, e não o provedor.	There and back inside the house. High here means Wi-Fi or cable, not the provider.
-Perdidos em 5 min	Lost in 5 min
-Perdidos em 24 h	Lost in 24 h
-Perguntas que ficaram sem resposta.	Questions that got no answer.
-Oscilação	Jitter
-Quanto uma resposta difere da anterior, na média. É o que picota chamada e jogo.	How much one answer differs from the one before, on average. It is what makes calls and games choppy.
 Nomes (DNS)	Names (DNS)
 Quanto o servidor de nomes leva para dizer onde fica um site.	How long the name server takes to say where a site is.
 Tempo de resposta até o roteador e até a internet	Response time to the router and to the internet
@@ -10125,23 +10119,19 @@ Roteador, 	Router,
 Internet, procurando quem responda	Internet, looking for someone who answers
 Internet: ninguém lá fora responde a este teste	Internet: nobody out there answers this test
 Internet, medida até o DNS em uso, 	Internet, measured to the DNS in use, 
-Internet, medida até a primeira máquina do provedor, 	Internet, measured to the provider's first machine, 
 Medindo…	Measuring…
 Parado às 	Paused at 
 Medido às 	Measured at 
 Há {0} min	{0} min ago
-Nenhuma queda nas {0} vezes que olhei desde ontem.	No drops in the {0} times I looked since yesterday.
 1 queda	1 drop
  quedas	 drops
 nem o roteador respondeu	not even the router answered
 só a internet	only the internet
 Copiar para o provedor	Copy for the provider
-Quedas medidas neste computador nas últimas 24 horas:	Drops measured on this computer in the last 24 hours:
 o roteador respondeu e a internet não	the router answered and the internet did not
 Hora da medida	Time of the measurement
 Sinal do Wi-Fi	Wi-Fi signal
 Cabo	Cable
-Canal 	Channel 
 A velocidade que a placa e o roteador combinaram agora. A da internet é outra, e quase sempre menor.	The speed the card and the router agreed on now. The internet's is another, and almost always lower.
 Quanto mais perto de −30, mais forte. Abaixo de −70 a conexão começa a falhar.	The closer to −30, the stronger. Below −70 the connection starts to fail.
 Força do sinal	Signal strength
@@ -10220,23 +10210,6 @@ Ainda não medi este	Not measured yet
 Não responde a esse tipo de pergunta, ou está dormindo. 	It does not answer this kind of question, or it is asleep. 
 Primeira vez 	First time 
 , última 	, last 
-Medindo o tráfego…	Measuring the traffic…
-1 programa conectado	1 program connected
- programas conectados	 programs connected
-Aparelhos ainda não vistos	Devices not seen yet
-UPnP sem resposta	UPnP does not answer
-1 porta aberta para fora	1 port open to the outside
- portas abertas para fora	 ports open to the outside
-Endereço não informado	Address not given
-Nomes (DNS) em 	Names (DNS) in 
-Sem resposta agora	No answer right now
-Roteador sem resposta	Router does not answer
-Conectada há 	Connected for 
-Responde agora	Answers now
-Tempo até o roteador	Time to the router
-Tempo até a internet	Time to the internet
-Sem quem responda	Nobody answers
-% perdidos	% lost
 , oscila 	, jitter 
 Placa de exemplo	Example card
 sem resposta	no answer
@@ -10260,7 +10233,6 @@ Comandos à distância	Remote commands
 Acertar o relógio	Setting the clock
 Steam em casa	Steam at home
 Aparelhos inteligentes	Smart devices
-Pôr no lugar principal	Put in the main place
 O que você pediu	What you asked for
 Não era o que você pediu	Not what you asked for
 Ajustar o aviso de 	Adjust the alert of 
@@ -10274,14 +10246,6 @@ Guarda foto e vídeo	Keeps photo and video
  e avisa só aqui.	 and alerts only here.
  e manda a foto ao celular.	 and sends the photo to the phone.
  e avisa no celular, sem foto.	 and alerts on the phone, without the photo.
-Voltar ao vivo	Back to live
-Ocorrência anterior	Previous event
-Ocorrência seguinte	Next event
-Ajustar aviso	Adjust alert
-O dia de 	The day of 
-Nada se mexeu nas últimas 24 horas. O que acontecer aparece aqui, na hora certa.	Nothing moved in the last 24 hours. What happens shows up here, at its hour.
-Ligue o aviso para a foto do que acontecer aparecer aqui.	Turn the alert on so the photo of what happens shows up here.
- ocorrências	 events
 Não sabe o endereço?	Don't know the address?
 Câmeras na sua rede	Cameras on your network
 Na última olhada nenhuma câmera respondeu. Ligue a câmera e procure de novo.	In the last look no camera answered. Turn the camera on and search again.
@@ -10491,7 +10455,6 @@ Programas de fundo	Background programs
 Dá para mudar cada um depois, nesta mesma página.	You can change each one later, on this same page.
 Deixar assim	Set it like this
 De {0} GB	Of {0} GB
-Jogou em	Last played
 A IA escolheu este passo pela tela de agora e não escreveu o motivo.	The AI chose this step from what is on the screen now and did not write why.
 O pedido é este desenho, e o lugar de desenhar já está na tela.	The request is this drawing, and the place to draw is already on the screen.
 O desenho precisa de um lugar, e o Paint é onde eu desenho.	The drawing needs a place, and Paint is where I draw.
@@ -10789,7 +10752,6 @@ Contando…	Counting…
 Tokens hoje	Tokens today
 Gasto hoje	Spent today
 Por convite	By invitation
-Procurar§update	Check now
 Lê o FPS e ajusta a placa. Desligada, o Windows pergunta a cada versão.	Reads the FPS and adjusts the card. Off, Windows asks at every version.
 Do projeto Ludusavi, a cada duas semanas. Nada seu é enviado.	From the Ludusavi project, every two weeks. Nothing of yours is sent.
 Driver, jogos da Steam e modelos de IA, ao abrir a página deles.	Driver, Steam games and AI models, when you open their page.
@@ -10812,7 +10774,6 @@ Conversar por um app que você já usa	Chat through an app you already use
 Um app nos dois aparelhos	An app on both devices
 Nada para instalar no celular	Nothing to install on the phone
 Continua guardado	Still kept
-Guardado§kept	Kept
 Não deu para ler se ele está ligado. Tente de novo aqui em cima.	I could not read whether it is on. Try again just above.
 O que fica ao lado da conversa	What stands beside the conversation
 RAM em uso, de {0} GB	RAM in use, of {0} GB
@@ -10970,3 +10931,227 @@ Só os que falam a língua da marca por ele.	Only those that speak the brand's l
 Mouse de outra marca	Mouse of another brand
 Velocidade e botões ficam no Windows.	Speed and buttons are in Windows.
 Ligado, mas sem agir: ele precisa da temperatura, e ela não está chegando.	On, but idle: it needs the temperature, and none is coming in.
+O que ver	What to see
+Programas e portas	Programs and ports
+Roteador e endereços	Router and addresses
+Sem rede, nenhum programa fala com ninguém	With no network, no program talks to anyone
+A lista volta quando a conexão voltar.	The list comes back when the connection does.
+Ainda não conheço o seu roteador	I don't know your router yet
+A lista de aparelhos não abriu. Ela está em Aparelhos.	The list of devices did not open. It is in Devices.
+Olhe a sua rede em Aparelhos, e as portas dele aparecem aqui.	Look at your network in Devices, and its ports show up here.
+{0} perdidos em {1} olhares	{0} lost in {1} looks
+Sinal forte	Strong signal
+Sinal médio	Medium signal
+Sinal fraco, a conexão falha	Weak signal, the connection fails
+Canal	Channel
+Pacotes com defeito	Broken packets
+Entre os que todo roteador pode usar, nenhum está bem mais livre: não vale trocar.	Among the ones every router can use, none is much freer: not worth changing.
+Conto quantas redes ouço em cada canal e com que força. Os de 52 a 144 ficam de fora: neles um radar pode derrubar o Wi-Fi.	I count how many networks I hear on each channel and how loud. The ones from 52 to 144 are left out: there, a radar can drop the Wi-Fi.
+Sem medida	Not measured
+Sem queda	No drops
+No meio, 	In the middle, 
+Quase todas entre {0} e {1}	Almost all between {0} and {1}
+Medindo a sua rede	Measuring your network
+Em poucos segundos eu digo se algo está fora do normal, e em qual trecho.	In a few seconds I tell you if something is off, and in which stretch.
+A falha está entre este computador e o roteador: Wi-Fi ou o próprio roteador.	The failure is between this computer and the router: Wi-Fi or the router itself.
+A falha está entre este computador e o roteador: cabo ou o próprio roteador.	The failure is between this computer and the router: cable or the router itself.
+A sua casa está bem. A falha está no provedor ou no aparelho dele.	Your home is fine. The failure is at the provider or in its device.
+Tudo normal nesta rede	All normal on this network
+Tudo respondendo	Everything answers
+A internet responde em {0}. O normal daqui nesta hora é {1}.	The internet answers in {0}. The usual here at this hour is {1}.
+A internet responde em {0}. O normal daqui é {1}.	The internet answers in {0}. The usual here is {1}.
+O roteador responde bem. Do lado de fora, ninguém responde a este tipo de medida.	The router answers well. On the outside, nobody answers this kind of measurement.
+Ainda aprendo o que é normal aqui: preciso de umas duas horas de medida.	Still learning what is usual here: I need about two hours of measuring.
+O problema está no Wi-Fi	The problem is the Wi-Fi
+O Wi-Fi está pior que o normal	The Wi-Fi is worse than usual
+O problema está no cabo ou no roteador	The problem is the cable or the router
+O caminho até o roteador está pior que o normal	The way to the router is worse than usual
+{0} das perguntas ao roteador ficaram sem resposta em 5 minutos.	{0} of the questions to the router got no answer in 5 minutes.
+O roteador responde em {0}. O normal daqui é {1}.	The router answers in {0}. The usual here is {1}.
+O servidor de nomes não responde	The name server does not answer
+O servidor de nomes está lento	The name server is slow
+Sites novos não abrem. O que já estava aberto continua.	New sites do not open. What was already open goes on.
+Ele leva {0}, e o normal daqui é {1}. Sites demoram a abrir; jogo e chamada não sentem.	It takes {0}, and the usual here is {1}. Sites take long to open; games and calls do not feel it.
+A internet está lenta porque a linha está ocupada	The internet is slow because the line is busy
+Há {0} passando por este computador, e a resposta foi de {1} para {2}.	There are {0} passing through this computer, and the response went from {1} to {2}.
+O problema está no provedor	The problem is the provider
+O provedor está pior que o normal	The provider is worse than usual
+O roteador responde bem. Depois dele, {0} se perdem.	The router answers well. After it, {0} get lost.
+O roteador responde bem. Até a internet são {0}, e o normal daqui é {1}.	The router answers well. To the internet it takes {0}, and the usual here is {1}.
+ do roteador	 on the router
+ pode ser alcançada por qualquer pessoa na internet.	 can be reached by anyone on the internet.
+Ligar o firewall do Windows	Turn on the Windows firewall
+Ele está desligado, e nada filtra quem chega a este computador.	It is off, and nothing filters who reaches this computer.
+Ver quem está baixando	See who is downloading
+Pausar um download devolve a resposta normal na hora.	Pausing a download brings the normal response back at once.
+Mostrar a falha ao provedor	Show the failure to the provider
+As medidas e as quedas da semana, com hora, prontas para colar no atendimento.	The measurements and the week's drops, with times, ready to paste in the support chat.
+Experimentar a rede de 5 GHz	Try the 5 GHz network
+Aproximar do roteador ou usar cabo	Get closer to the router or use a cable
+Este Wi-Fi é o de 2,4 GHz, que divide o ar com vizinhos e aparelhos.	This Wi-Fi is the 2.4 GHz one, which shares the air with neighbors and devices.
+A perda acontece antes do roteador, então trocar de provedor não resolve.	The loss happens before the router, so changing providers does not solve it.
+Ver redes	See networks
+Trocar o servidor de nomes	Change the name server
+O Windows deixa escolher outro DNS no próprio Wi-Fi ou cabo.	Windows lets you choose another DNS in the Wi-Fi or cable settings.
+Trocar o Wi-Fi para o canal 	Change the Wi-Fi to channel 
+No {0} ouço {1}; no {2}, {3}.	On {0} I hear {1}; on {2}, {3}.
+ A troca é no painel do roteador.	 The change is made in the router panel.
+Trocar o cabo de rede	Replace the network cable
+Ele combinou só 100 Mb/s com o roteador. Cabo antigo ou com fio partido faz isso.	It agreed on only 100 Mb/s with the router. An old cable or one with a broken wire does that.
+Dizer de quem é 	Say whose this is: 
+Entrou na rede 	Joined the network 
+nenhuma outra rede	no other network
+1 outra rede	1 other network
+ outras redes	 other networks
+Medido neste computador, até 	Measured on this computer, until 
+Agora: roteador em 	Now: router in 
+, internet em 	, internet in 
+ perdidos em 5 minutos.	 lost in 5 minutes.
+Normal desta rede até a internet: 	Usual of this network to the internet: 
+Quedas nos últimos 7 dias:	Drops in the last 7 days:
+Nenhuma.	None.
+Resposta da internet, dia a dia	Internet response, day by day
+Resposta e quedas de cada dia da semana	Response and drops of each day of the week
+O traço é a resposta do meio do dia; a faixa, onde ficou a maioria	The line is the middle response of the day; the band, where most of them stood
+Como está a sua rede	How your network is
+Normal ainda não sei	Usual not known yet
+Normal aqui: 	Usual here: 
+ perdidos	 lost
+Quanto a resposta sobe quando algo está baixando ou subindo. Medido do que já passou por aqui: eu não baixo nada para testar.	How much the response goes up when something is downloading or uploading. Measured from what already passed by here: I download nothing to test.
+Com a linha ocupada	With the line busy
+Espera um download	Waiting for a download
+ passando	 passing
+Não baixo nada para medir	I download nothing to measure
+Vale fazer agora	Worth doing now
+o caminho até a internet	the way to the internet
+as portas do roteador	the router's ports
+o canal do Wi-Fi	the Wi-Fi channel
+o firewall	the firewall
+Nada por agora	Nothing for now
+Já olhei: 	Already checked: 
+O que mudou desde ontem	What changed since yesterday
+A comparação começa depois de um dia de medida. Tenho {0} olhares até agora.	The comparison starts after a day of measuring. I have {0} looks so far.
+Perdidos	Lost
+Quedas por dia	Drops per day
+Aparelho novo: 	New device: 
+{0} aparelhos novos: 	{0} new devices: 
+O canal {0} está mais livre. 	Channel {0} is freer. 
+A internet responde em {0}, pouco acima dos {1} de sempre. A diferença é pequena demais para se sentir.	The internet answers in {0}, slightly above the usual {1}. The difference is too small to feel.
+No {0} a rede vizinha mais forte chega a {1} dBm; no {2}, a {3}.	On {0} the loudest neighbor arrives at {1} dBm; on {2}, at {3}.
+Internet, até a primeira máquina do provedor, 	Internet, to the provider's first machine, 
+A comparação começa depois de um dia de medida.	The comparison starts after a day of measuring.
+Para ver	To review
+Para ver desse dia	To review from that day
+ sem imagem	 with no picture
+Tudo visto	All seen
+Nada espera por você. O que acontecer entra aqui, com o que você pediu primeiro.	Nothing waits for you. What happens shows up here, with what you asked for first.
+Marcar tudo como visto	Mark all as seen
+Já vistos	Already seen
+ avisa demais	 warns too much
+Na semana, {0} de {1} avisos dela foram por nada, pela sua resposta.	This week, {0} of its {1} alerts were for nothing, by your answers.
+Diminuir a sensibilidade	Lower the sensitivity
+Dizer o que importa	Say what matters
+Ajustar o aviso	Adjust the alert
+, durou 	, lasted 
+Agora, no mesmo lugar	Now, in the same place
+Quem viu, em ordem	Who saw it, in order
+Em partes	In parts
+Visto	Seen
+Foi por nada	It was nothing
+Pôr de volta para ver	Put back to review
+Ver ao vivo	Watch live
+Sai da fila, e o próximo aparece.	It leaves the queue, and the next one shows up.
+Sem vigiar	Not watching
+As outras, agora	The others, now
+Procurar no que as câmeras viram	Search what the cameras saw
+Pessoas	People
+pessoa	person
+Veículos	Vehicles
+veículo	vehicle
+Animais	Animals
+animal	animal
+Procurar, como “pessoa com caixa” ou “portão”	Search, like “person with a box” or “gate”
+Nada com essas palavras. Só acho pelo assunto o que a IA descreveu; o resto, pela câmera e pela hora.	Nothing with those words. By subject I only find what the AI described; the rest, by camera and time.
+{0} resultado em {1} dias guardados	{0} result in {1} kept days
+{0} resultados em {1} dias guardados	{0} results in {1} kept days
+Escolher a imagem da planta	Choose the picture of the plan
+Esse arquivo não abriu como imagem.	That file did not open as a picture.
+Arrumar a planta	Arrange the plan
+Planta da casa	House plan
+Arraste cada câmera para o lugar dela. Toque em uma para virar para onde ela olha.	Drag each camera to its place. Tap one to turn it to where it looks.
+Ainda não sei onde cada câmera fica. Toque em Arrumar e arraste.	I don't know yet where each camera is. Tap Arrange and drag.
+sem imagem	no picture
+ para ver	 to review
+Arraste para mudar de lugar	Drag to move it
+Sem imagem agora	No picture now
+Ver o que espera nela	See what waits in it
+Virar para a esquerda	Turn left
+Virar para a direita	Turn right
+Usar uma imagem da planta	Use a picture of the plan
+Trocar a imagem	Change the picture
+Tirar a imagem	Remove the picture
+Pode ser uma foto de um desenho à mão. Ela fica só neste computador.	It can be a photo of a hand drawing. It stays only on this computer.
+Agora em todas	Now in all of them
+1 acontecimento para ver	1 event to review
+ acontecimentos para ver	 events to review
+, em todas	, in all of them
+Voltar para agora	Back to now
+. Viram, em ordem: 	. Seen, in order, by: 
+Nada se mexeu aqui	Nothing moved here
+Não estava vigiando	It was not watching
+A foto já foi apagada	The photo was already deleted
+Quarto	Bedroom
+Velocidade, em Mb/s	Speed, in Mb/s
+A outra, agora	The other, now
+Nada espera por você.	Nothing waits for you.
+Canais em volta	Channels around
+A conexão está normal	The connection is normal
+ Também: 	 Also: 
+; e mais 	; and more: 
+Agora ela responde em {0}.	Now it answers in {0}.
+nenhuma vez	no times
+1 falha curta nos últimos 5 minutos	1 short failure in the last 5 minutes
+{0} falhas curtas nos últimos 5 minutos	{0} short failures in the last 5 minutes
+O firewall do Windows está desligado	The Windows firewall is off
+Nada filtra quem chega a este computador.	Nothing filters who reaches this computer.
+A internet caiu 1 vez em 24 horas	The internet dropped once in 24 hours
+A internet caiu {0} vezes em 24 horas	The internet dropped {0} times in 24 hours
+Ainda não sei se isso é comum aqui.	I don't know yet if this is common here.
+No dia anterior, caiu {0}.	The day before, drops: {0}.
+Nos {0} dias anteriores, caiu {1}.	In the {0} days before, drops: {1}.
+Somam {0} segundos sem resposta da internet.	They add up to {0} seconds with no answer from the internet.
+A internet está mais lenta que nos dias anteriores	The internet is slower than in the days before
+Nas últimas 24 horas respondeu em {0}; antes, em {1}.	In the last 24 hours it answered in {0}; before, in {1}.
+O caminho até o roteador piorou	The way to the router got worse
+Mais perguntas ficaram sem resposta que antes	More questions got no answer than before
+Foram {0} nas últimas 24 horas, contra {1} nos dias anteriores.	They were {0} in the last 24 hours, against {1} in the days before.
+O sinal do Wi-Fi chega fraco	The Wi-Fi signal arrives weak
+A {0} dBm, a conexão pode falhar.	At {0} dBm, the connection may fail.
+A internet demora mais com a linha ocupada	The internet takes longer with the line busy
+Com {0} passando, a resposta sobe {1}.	With {0} passing, the response goes up {1}.
+O cabo segura a velocidade em 100 Mb/s	The cable holds the speed at 100 Mb/s
+Um cabo antigo ou com fio partido faz isso.	An old cable or one with a broken wire does this.
+o caminho até o roteador falha	the way to the router fails
+o provedor responde mal	the provider answers badly
+o servidor de nomes responde mal	the name server answers badly
+há 1 risco de segurança aberto	there is 1 open security risk
+há {0} riscos de segurança abertos	there are {0} open security risks
+o firewall do Windows está desligado	the Windows firewall is off
+a internet caiu 1 vez em 24 horas	the internet dropped once in 24 hours
+a internet caiu {0} vezes em 24 horas	the internet dropped {0} times in 24 hours
+a resposta piorou desde ontem	the response got worse since yesterday
+o caminho até o roteador piorou desde ontem	the way to the router got worse since yesterday
+mais perguntas sem resposta que antes	more questions with no answer than before
+o sinal do Wi-Fi chega fraco	the Wi-Fi signal arrives weak
+a resposta demora com a linha ocupada	the response takes longer with the line busy
+o cabo limita a 100 Mb/s	the cable limits to 100 Mb/s
+Pôr senha no Wi-Fi	Put a password on the Wi-Fi
+Quem estiver perto entra na sua rede. A senha é posta no painel do roteador.	Anyone nearby gets into your network. The password is set in the router panel.
+Mostrar as quedas ao provedor	Show the drops to the provider
+Com dia e hora, prontas para colar no atendimento.	With day and time, ready to paste in the support chat.
+ dias antes	 days before
+O valor do meio dos {0} dias medidos antes das últimas 24 horas.	The middle value of the {0} days measured before the last 24 hours.
+Até 2 min	Up to 2 min
+Últimas 24 h	Last 24 h
+Queda mais longa	Longest drop
+Os números são a ordem em que as câmeras viram, e não o caminho exato.	The numbers are the order in which the cameras saw, not the exact path.
