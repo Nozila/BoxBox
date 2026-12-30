@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Box Box")]
+[assembly: System.Reflection.AssemblyCompany("Nozila")] [assembly: AssemblyTitle("Box Box")]
 [assembly: AssemblyDescription("Agente, jogos e controle do computador")]
 [assembly: AssemblyProduct("Box Box")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
@@ -221,13 +221,13 @@ namespace BoxBox
         {
             if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); Renew_(); House_(); if (!monitor.InGame) ThreadPool.QueueUserWorkItem(delegate { try { if (Depot.Waiting) Depot.Finish(); } catch (Exception) { } }); /* what came with Steam open is handed over after it closes */ if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
             {
-                try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; string chip = DriverNews.Chip(); DriverNews n = DriverNews.Ask(chip); if (n.Problem != null) return; DriverCase why = n.Version == seen ? null : DriverCase.Of(mine, since, n, Path.GetDirectoryName(file), chip, DateTime.Now); bool worth = why != null && why.Worth; File.WriteAllText(stamp, worth ? n.Version : seen); if (worth) /* a version with nothing for this person is not news */ ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + ". " + why.Text + Lang.T(" Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; string chip = DriverNews.Chip(); DriverNews n = DriverNews.Ask(chip); if (n.Problem != null) return; DriverCase why = n.Version == seen ? null : DriverCase.Of(mine, since, n, Path.GetDirectoryName(file), chip, DateTime.Now); bool worth = why != null && why.Worth; Store.Write(stamp, worth ? n.Version : seen); if (worth) /* a version with nothing for this person is not news */ ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + ". " + why.Text + Lang.T(" Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             });
         }
         /// The driver of the card was changed with the program open. The library it loaded belongs to the old one, so it opens again by itself, with nothing of the person's on the screen.
         void Again_()
         {
-            if (!CardLib.Gone || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } string v; try { v = CardLib.Ask(); } catch (Exception) { return; } if (!CardLib.Ready(v, DateTime.UtcNow) || monitor.InGame || open || Reach.Busy || Speech.Busy) return;
+            if (!CardLib.Gone || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } string v; try { v = CardLib.Ask(); } catch (Exception) { return; } if (!CardLib.Ready(v, DateTime.UtcNow) || !CardLib.Free(monitor.InGame, open, Reach.Busy || Speech.Busy || Chore.Busy || tuner.Active || Haul.Busy, knock.Shown, Sensors.IdleSeconds())) return;
             try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--reopen quiet") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { }
         }
         volatile bool renewing; bool renewTold;
@@ -299,7 +299,7 @@ namespace BoxBox
                     Diary d = Diary.Load(where); if (d.Setup.Spark < 1) return; DateTime now = DateTime.Now; battery.Add(now, charge, cable); if (!monitor.InGame) { landed.RemoveAll(delegate(Fetched x) { return (now - x.At).TotalMinutes > 45; }); landed.AddRange(fetches.Look(Drawer.Downloads, now)); upkeep.Read(now); } else upkeep.Forget(); bool kept; if (away) { if (d.Called != null && (now - Store.Time(d.Called.Time)).TotalMinutes < 15) Diary.Edit(where, delegate(Diary x) { x.Called = null; x.Dirty = true; }, out kept); return; } /* they left before they could answer */ if (d.Called != null && !idle) d = Diary.Edit(where, delegate(Diary x) { Senses.Learn(x, now); }, out kept); Ai.Use(folder); List<Event> soon = string.IsNullOrEmpty(d.Setup.Calendar) ? null : Agenda.Between(d, now, now.AddHours(1)); Company scene = Senses.Now(monitor.InGame, soon != null && Agenda.Busy(d, now)); double free = -1; try { free = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)).AvailableFreeSpace / 1073741824.0; } catch (IOException) { } catch (UnauthorizedAccessException) { }
                     List<Nudge> all = Senses.Look(d, soon, battery, landed, now); all.AddRange(Alive.Look(d.Setup.Spark, Arbiter.Played(folder, config.Games), Failures.Load(monitor.FailureFile), d.Chores, d.Deed, free, now, Cross.Latest(folder, Failures.Load(monitor.FailureFile), now), Changes.Load(Path.Combine(folder, "mudancas.json")))); if (d.Setup.Spark > 0 && !monitor.InGame && (now - proved).TotalMinutes > 30) { proved = now; proofs = Proving.Look(folder, now); } all.AddRange(proofs); if (!monitor.InGame) all.AddRange(upkeep.Tell(now, Environment.ProcessorCount)); Nudge n = Senses.Choose(all, d, scene, now); if (n == null) return; bool urgent = n.Rank >= 3; string say = urgent ? n.Text : Alive.Say(n, d.Talk, Ai.Ready && Maker.Get(Thinker.Now.Use).Local); if (quitting || monitor.InGame && !urgent) return; // a match began while it was thinking: later
                     bool ok; Diary.Edit(where, delegate(Diary x) { if (scene.Quiet) Alive.Mark(x, n, now); else Senses.Mark(x, n, say, DateTime.Now); if (say != null) x.Told(say, DateTime.Now); }, out ok); if (say == null || !ok) return; bool aloud = d.Setup.Voice != "off" && d.Setup.Mode == "normal";
-                    ui.Post(delegate { if (quitting) return; if (scene.Quiet) { string seen = n.Veil ?? say; Over(seen, DateTime.Now); if (!monitor.InGame) Tell(Short(seen)); return; } /* what cannot wait is written, and makes no noise over a game, a film or a meeting */ Knock_(where, n, Short(say)); Away_(say); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
+                    ui.Post(delegate { if (quitting) return; if (scene.Quiet || monitor.InGame) { string seen = n.Veil ?? say; Over(seen, DateTime.Now); if (!monitor.InGame) Tell(Short(seen)); return; } /* what cannot wait is written, and makes no noise over a game, a film or a meeting */ Knock_(where, n, Short(say)); Away_(say); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
                 }
                 catch (Exception) { } /* a notice that did not come out closes nothing */ finally { musing = false; }
             });
@@ -342,14 +342,14 @@ namespace BoxBox
         }
         void Work_(string where, List<Chore> l, bool aloud)
         {
-            l = l.FindAll(delegate(Chore c) { return c.News != null || Chore.Take(c.Id); }); if (l.Count == 0) return; Around a = Near(where); bool playing = monitor.InGame; string folder = Path.GetDirectoryName(file); ThreadPool.QueueUserWorkItem(delegate
+            l = l.FindAll(delegate(Chore c) { return c.News != null || Chore.Take(c.Id); }); if (l.Count == 0) return; Around a = Near(where); string folder = Path.GetDirectoryName(file); ThreadPool.QueueUserWorkItem(delegate
             {
                 List<string> held = l.FindAll(delegate(Chore c) { return c.News == null; }).ConvertAll<string>(delegate(Chore c) { return c.Id; }); try
                 {
                     Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Arbiter.Games(Path.Combine(folder, "jogos.json"), config.Games); foreach (Chore x in l)
                     {
                         Chore c = x; if (c.News != null) { int tries = 0; bool mine = false; while (!quitting && !(mine = Chore.Take(c.Id)) && tries++ < 600) Thread.Sleep(1000); if (!mine) continue; held.Add(c.Id); } /* what happened while it was still busy with the last time waits for its turn, and is not lost */
-                        a.Now = DateTime.Now; Chore.Outcome o = c.Run(a, playing || Reach.Busy); a.Edit(delegate(Diary d) { c.Settle(d); if (o.Say != null) d.Told(o.Say, DateTime.Now); if (o.Act != null) d.Told(Lang.T("Hora da tarefa: ") + Talk.Lower(c.Text) + ".", DateTime.Now); }); if (o.Act != null) { Reach.Ask(o.Act); Thread.Sleep(1500); for (int i = 0; i < 300 && Reach.Busy && !quitting; i++) Thread.Sleep(1000); } Chore.Free(c.Id); held.Remove(c.Id);
+                        a.Now = DateTime.Now; Chore.Outcome o = c.Run(a, monitor.InGame || Reach.Busy); /* asked for each one: the one before may have taken minutes, and a game may have been opened since */ a.Edit(delegate(Diary d) { c.Settle(d); if (o.Say != null) d.Told(o.Say, DateTime.Now); if (o.Act != null) d.Told(Lang.T("Hora da tarefa: ") + Talk.Lower(c.Text) + ".", DateTime.Now); }); if (o.Act != null) { Reach.Ask(o.Act); Thread.Sleep(1500); for (int i = 0; i < 300 && Reach.Busy && !quitting; i++) Thread.Sleep(1000); } Chore.Free(c.Id); held.Remove(c.Id);
                         string say = o.Say; if (say != null) ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); Away_(say); if (!monitor.InGame) Tell(Short(say)); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
                     }
                 }
@@ -471,7 +471,7 @@ namespace BoxBox
             if (mode == "--motor" && args.Length == 2) return Motor.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), args[1]);
             if (mode == "--clean") { try { return Setup.Clean(); } catch (Exception) { return 4; } }
             if (mode == "--renew" && args.Length == 2) return Renew.Run(args[1] == "window"); if (mode == "--uninstall") return RunRemove(args);
-            if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall(args.Length > 1 ? args[1] : null); if (mode == "--reopen") { Thread.Sleep(1200); /* the choice is written to the disk a moment after it is made */ string at = Path.GetDirectoryName(Install.Self); if (Install.Quit(at)) using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, args.Length > 1 && args[1] == "quiet" ? "--tray" : "") { UseShellExecute = false, WorkingDirectory = at })) { } return 0; }
+            if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall(args.Length > 1 ? args[1] : null); if (mode == "--reopen") { Thread.Sleep(1200); /* the choice is written to the disk a moment after it is made */ string at = Path.GetDirectoryName(Install.Self); Install.Quit(at); /* a slow part of it may still be leaving, and that is no reason to stay closed */ using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, args.Length > 1 && args[1] == "quiet" ? "--tray" : "") { UseShellExecute = false, WorkingDirectory = at })) { } return 0; }
             return RunHost(mode);
         }
         // Kept apart so that the host never loads the assemblies only the others need.

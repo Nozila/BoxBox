@@ -130,7 +130,7 @@ namespace BoxBox
         {
             Logi.IEar ear = wire as Logi.IEar; if (ear != null && !hearing && (woke != 0 || all || want.Duties.Count > 0)) { ear.Listen(Heard); hearing = true; } if (ear == null || ids.Length == 0) return want.Duties.Count == 0; bool ok = true;
             if (buttons > 0) { bool need = all || want.Duties.Count > 0; if (need) { ok = Ask(map, 1) != null; spying = true; } else if (spying) { Ask(map, 2); spying = false; Now(new List<int>()); } return ok; }
-            foreach (int k in ids) { bool need = want.For(k, Layer) != null; if (!need && !away.Contains(k)) continue; byte[] p = Ask(keys, 2, (byte)(k >> 8), (byte)k); if (p == null) { ok = false; continue; } if (((p[2] & 1) != 0) != need) ok &= Ask(keys, 3, (byte)(k >> 8), (byte)k, (byte)(need ? 3 : 2), 0, 0) != null; if (need) away.Add(k); else away.Remove(k); } return ok;
+            foreach (int k in ids) { bool need = want.For(k, Layer) != null; if (!need && !away.Contains(k)) continue; byte[] p = Ask(keys, 2, (byte)(k >> 8), (byte)k); if (p == null) { ok = false; continue; } if (((p[2] & 1) != 0) != need) ok &= Ask(keys, 3, (byte)(k >> 8), (byte)k, (byte)(need ? 3 : 2), 0, 0) != null; if (need) away.Add(k); else { away.Remove(k); List<int> still = new List<int>(Down); if (still.Remove(k)) Now(still); /* it will not tell when this one goes up any more */ } } return ok;
         }
 
         // ---- changing, always in the memory that is lost
@@ -199,10 +199,11 @@ namespace BoxBox
         void Order(string what)
         {
             string file = Note; MouseWire m = mouse; if (m == null || file == null || inner == null) { note = Lang.T("O mouse não está respondendo. Mexa nele e tente de novo."); return; } if (!m.Free()) { note = Lang.T("O mouse não está respondendo. Mexa nele e tente de novo."); return; }
-            if (what == "save" && Faint(last)) { note = Lang.T("A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e grave de novo."); return; }
+            string weak = Weary(what, last); if (weak != null) { note = weak; return; }
             if (what == "undo") { note = inner.Give(file) ? Lang.T("O mouse voltou a ter o que tinha antes.") : Lang.T("O mouse não aceitou tudo de volta. A cópia continua guardada. Tente de novo."); return; } List<string> left = new List<string>(); string no = inner.Save(want, delegate(string n) { return book.Agreed == null ? null : book.Macro(n); }, file, left); note = no ?? Lang.T("Gravado no mouse e conferido.") + (left.Count == 0 ? "" : Lang.T(" Só com o Box Box aberto: ") + string.Join(", ", left.ToArray()) + ".");
         }
         /// A memory is not written by a mouse that may switch off halfway.
+        internal static string Weary(string what, MouseState s) { return !Faint(s) ? null : what == "save" ? Lang.T("A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e grave de novo.") : what == "undo" ? Lang.T("A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e volte ao original de novo. A cópia continua guardada.") : null; }
         internal static bool Faint(MouseState s) { return s.Power == 0 && s.Percent >= 0 && s.Percent < 10; }
         string note;
         /// The battery for the warnings of a game: only when it is low, on battery and was read from a mouse that answered; -1 otherwise.
@@ -252,14 +253,14 @@ namespace BoxBox
                 {
                     rang = false; bool ok; MouseState s; lock (hand) { mouse.Goal = Goal(); ok = w.On ? mouse.Take(sheet, open) : mouse.Free(); s = ok ? mouse.Read() : null; } if (s != null) { s.Sheet = w.On ? sheet.App : ""; s.Goal = spot; s.LowAt = w.LowAt; s.Others = others; s.Said = note; s.Memory = inner != null; s.Hours = drain.Take(s, Idle() < 60, DateTime.UtcNow, Folder == null ? null : Path.Combine(Folder, Ebb.Name)); string f = Note; s.Kept = f != null && File.Exists(f); } Shine_(w, s != null); due = clock.Elapsed.TotalMilliseconds + next;
                     if (s != null) { bad = 0; Tell(s); int bottom = s.Weak ? s.Percent <= 5 ? 2 : 1 : 0; if (bottom > said) { said = bottom; if (w.Low) Weak(s); } /* once when it is low and once when it is about to end */ else if (s.Power != 0 || s.Percent > s.LowAt + 7) said = 0; if (s.Power == 2) { if (!filled && w.Full) Ready(s); filled = true; } else if (s.Power == 0) filled = false; }
-                    else { s = last.Copy(); s.Where = "asleep"; Tell(s); if (++bad >= 40 || mouse.Gone) { kept = mouse.Was; keptName = mouse.Name; mouse.Close(); mouse = null; search = clock.Elapsed.TotalMilliseconds + 2000; } }
+                    else { s = last.Copy(); s.Where = "asleep"; Tell(s); if (++bad >= 40 || mouse.Gone) { doer.Loose(); /* the button that was held will never be told to go up */ kept = mouse.Was; keptName = mouse.Name; mouse.Close(); mouse = null; search = clock.Elapsed.TotalMilliseconds + 2000; } }
                 }
                 int wait = mouse == null ? open ? 3000 : w.On || ports ? Math.Min(next, 30000) : next : bad > 0 && w.On ? Math.Min(next, 1500) : next; if (bad > 0) due = 0; if (mouse != null && w.On && book.Sheets.Count > 0) wait = Math.Min(wait, 600); if (many && mouse != null) wait = Math.Min(wait, 150); /* another program may come to the front */ if (WaitHandle.WaitAny(bells, Math.Max(20, wait)) != WaitHandle.WaitTimeout) rang = true;
             }
             catch (Exception)
             {
                 // What broke is only this look at the mouse. What it had before is kept, to be given back when it answers again.
-                if (mouse != null) { if (mouse.Was != null) { kept = mouse.Was; keptName = mouse.Name; } try { mouse.Close(); } catch (Exception) { } } mouse = null; inner = null; rang = true; calm.Set(); search = clock.Elapsed.TotalMilliseconds + 3000; try { Tell(new MouseState { Where = "bad" }); } catch (Exception) { } wake.WaitOne(3000);
+                doer.Loose(); if (mouse != null) { if (mouse.Was != null) { kept = mouse.Was; keptName = mouse.Name; } try { mouse.Close(); } catch (Exception) { } } mouse = null; inner = null; rang = true; calm.Set(); search = clock.Elapsed.TotalMilliseconds + 3000; try { Tell(new MouseState { Where = "bad" }); } catch (Exception) { } wake.WaitOne(3000);
             }
             try { Drop(true); } catch (Exception) { } calm.Set();
         }

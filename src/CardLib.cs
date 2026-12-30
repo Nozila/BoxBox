@@ -9,6 +9,7 @@ namespace BoxBox
     {
         static string first; static int looked; static volatile bool gone; static DateTime since; static string last;
         internal static Func<string> Ask = delegate { DateTime at; return Changes.Driver(out at); };
+        internal const int Old = -6; // the answer of what would have asked the old library
         /// The old library is no longer to be asked anything by this program.
         internal static bool Gone { get { return gone; } }
         internal static void Fell() { if (!gone) since = DateTime.UtcNow; gone = true; }
@@ -20,6 +21,8 @@ namespace BoxBox
         internal static bool Seen(string v) { if (first == null) { first = v ?? ""; return true; } if (first == "" || v == first) return true; /* gone from the registry in the middle of the change counts too */ Fell(); return false; }
         /// The new driver is in place and has not moved for a minute: time to open again, if nobody is in the middle of something.
         internal static bool Ready(string v, DateTime utc) { if (!gone || string.IsNullOrEmpty(v)) { last = null; return false; } if (v != last) { last = v; since = utc; return false; } return (utc - since).TotalSeconds >= 60; }
+        /// Nobody in the middle of something: no game, no window, nothing being done, no question on the screen, and the hands off the computer for a minute.
+        internal static bool Free(bool game, bool window, bool works, bool asks, double idle) { return !game && !window && !works && !asks && idle >= 60; }
         internal static void Forget() { first = last = null; looked = 0; gone = false; }
     }
 }

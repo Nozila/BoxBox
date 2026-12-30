@@ -54,6 +54,8 @@ namespace BoxBox
             for (int i = held.Count - 1; i >= 0; i--) if (!Worn_(held[i], l, dark)) { held[i].Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, clock.Elapsed.TotalSeconds + 5); }
             return 500;
         }
+        /// How long to sleep until the turn of this lamp. One whose turn has come and has nothing new to show waits for the color to move: it does not keep the processor awake.
+        internal static double Nap(double left) { return left > 0 ? Math.Max(.01, left) : .05; }
         /// False when it stopped answering.
         bool Worn_(Held h, MouseLight l, bool dark)
         {
@@ -82,7 +84,7 @@ namespace BoxBox
                     {
                         if (since < Calm || now - h.At < h.Lamp.Gap || Sonix.Same(twin, h.Twin) && now - h.Whole <= 30) continue; h.At = now; if (own.Wear(twin)) { h.Twin = twin; h.Sent = f; h.Whole = now; h.Bad = 0; } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); } continue;
                     }
-                    if (h.Twin != null) { h.Twin = null; h.Whole = -99; } if (h.Lamp.Keeps && now - last < Calm) continue; if (!h.Lamp.Keeps && !settled) soon = Math.Min(soon, Math.Max(.01, h.At + h.Lamp.Gap - now)); Rgb[] fit = taste.Fit(f); int far = Far(fit, h.Sent); Blue blue = h.Lamp as Blue; bool whole = now - h.Whole > (blue != null && blue.Hushed ? 2 : 30) && !Dark(); /* it slept, or another program changed it; with the screen off everything stands still */ if (now - h.At < h.Lamp.Gap - .002 || !whole && (far == 0 || far < 8 && !settled)) continue;
+                    if (h.Twin != null) { h.Twin = null; h.Whole = -99; } if (h.Lamp.Keeps && now - last < Calm) continue; if (!h.Lamp.Keeps && !settled) soon = Math.Min(soon, Nap(h.At + h.Lamp.Gap - now)); Rgb[] fit = taste.Fit(f); int far = Far(fit, h.Sent); Blue blue = h.Lamp as Blue; bool whole = now - h.Whole > (blue != null && blue.Hushed ? 2 : 30) && !Dark(); /* it slept, or another program changed it; with the screen off everything stands still */ if (now - h.At < h.Lamp.Gap - .002 || !whole && (far == 0 || far < 8 && !settled)) continue;
                     h.Went(now); if (h.Lamp.Set(fit)) { h.Sent = fit; h.Whole = now; h.Bad = 0; if (!settled && !h.Lamp.Keeps) soon = Math.Min(soon, Math.Max(.01, h.At + h.Lamp.Gap - clock.Elapsed.TotalSeconds)); } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); }
                 }
                 if ((held.Count != had || now >= tell) && now >= broke) { had = held.Count; tell = now + (done ? 5 : 1); Tell(); } if (pace.Wait(held.Count == 0 ? 1 : soon)) tell = 0;

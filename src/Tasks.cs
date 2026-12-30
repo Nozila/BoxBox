@@ -52,6 +52,12 @@ namespace BoxBox
             }
         }
 
+        /// How it is, in one line: when the next turn is, or what became of it when there is no next one.
+        internal string State(DateTime now)
+        {
+            if (On) return Waits ? When : Clock.When(Store.Time(Next), now); if (Began != null) return Lang.T("Fazendo agora"); if (Once == null) return Lang.T("Parada"); if (Missed != null) return Lang.T("Não fiz"); if (Fails > 0) return Lang.T("Falhou"); return Last == null ? Lang.T("Parada") : Lang.T("Feita") + ", " + Clock.When(Store.Time(Last), now);
+        }
+
         // ---- what to watch
         static readonly string[][] Coins = { new string[] { "USD", "dolar" }, new string[] { "EUR", "euro" }, new string[] { "GBP", "libra" }, new string[] { "BTC", "bitcoin" } };
         static string Coin(string id) { return id == "USD" ? Lang.T("dólar") : id == "EUR" ? "euro" : id == "GBP" ? Lang.T("libra") : "bitcoin"; }
@@ -96,7 +102,7 @@ namespace BoxBox
         public static Reply Answer(string text, string all, Diary d, Around a)
         {
             Reply single = Later_(text, d, a); if (single != null) return single;
-            if (Regex.IsMatch(all, "^ (?:(?:quais (?:sao )?|mostra |ver )?(?:as )?(?:minhas |suas )?(?:tarefas|automacoes|rotinas)(?: agendadas| marcadas)?|o que (?:voce )?(?:ta|esta) (?:vigiando|agendado)) $")) { if (d.Chores.Count == 0) return new Reply(Lang.T("Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.")); string s = Lang.T("Suas tarefas:"); foreach (Chore c in d.Chores) s += "\n• " + c.Text + ", " + (c.On ? c.When : Lang.T("pausada")); Reply list = new Reply(s); list.Page = "tasks"; return list; }
+            if (Regex.IsMatch(all, "^ (?:(?:quais (?:sao )?|mostra |ver )?(?:as )?(?:minhas |suas )?(?:tarefas|automacoes|rotinas)(?: agendadas| marcadas)?|o que (?:voce )?(?:ta|esta) (?:vigiando|agendado)) $")) { if (d.Chores.Count == 0) return new Reply(Lang.T("Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.")); string s = Lang.T("Suas tarefas:"); foreach (Chore c in d.Chores) s += "\n• " + c.Text + ", " + (c.On ? c.When : Talk.Lower(c.State(a.Now))); Reply list = new Reply(s); list.Page = "tasks"; return list; }
             string which = Brain.After(text, "(?:apaga|apague|cancela|cancele|remove|remova|exclui|exclua)(?: a| minha)? (?:tarefa|automacao|vigia)(?: de| do| da)?"); if (!string.IsNullOrEmpty(which)) { Chore c = Same(d, which); if (c == null) return new Reply(Lang.T("Não tenho essa tarefa.")); d.Chores.Remove(c); d.Dirty = true; return new Reply(Lang.T("Apaguei a tarefa: ") + Talk.Lower(c.Text) + "."); }
             which = Brain.After(text, "(?:pausa|pause|para|pare|desliga|desligue)(?: a| minha)? (?:tarefa|automacao|vigia)(?: de| do| da)?"); bool stop = !string.IsNullOrEmpty(which); if (!stop) which = Brain.After(text, "(?:liga|ligue|continua|continue|volta|retoma)(?: a| minha)? (?:tarefa|automacao|vigia)(?: de| do| da)?"); if (!string.IsNullOrEmpty(which)) { Chore c = Same(d, which); if (c == null) return new Reply(Lang.T("Não tenho essa tarefa.")); c.Turn(!stop, a.Now); d.Dirty = true; return new Reply(stop ? Lang.T("Pausei: ") + Talk.Lower(c.Text) + "." : Lang.T("Voltou a valer, ") + c.When + "."); }
             Chore n = Watch(text, a.Now); string then_, eye = n != null ? null : Happens.Eye(text, out then_); if (n == null && eye != null) { Happens.Eye(text, out then_); if (eye.StartsWith("mail|") && !Letters.On) { Reply off = new Reply(Lang.T("Seu e-mail ainda não está ligado. É em Ajustes, Conexões.")); off.Page = "links"; return off; } string no; if (then_ != "" && !Can(then_, d, a, out no)) return new Reply(no ?? Lang.T("Ainda não sei fazer “") + then_ + Lang.T("” sem uma inteligência artificial. Escolha uma em Ajustes, Voz e IA, e eu agendo.")); n = new Chore(); n.Text = Talk.Upper(text.Trim().TrimEnd('.')); n.Eye = eye; n.Then = then_; if (eye.StartsWith("mail|")) { n.Every = 5; n.Next = Store.Stamp(a.Now.AddSeconds(2)); } } if (n == null) { string rest; n = Schedule(text, a.Now, out rest); if (n == null) return null; rest = Regex.Replace(rest, Polite, "", RegexOptions.IgnoreCase); if (rest.Length < 3) return new Reply(Lang.T("Fazer o quê, ") + n.When + Lang.T("? Escreva tudo junto: todo dia às 8h me diz o tempo.")); if (!Asks(rest, all)) return null; n.Text = Talk.Upper(rest); if (Lang.En) rest = English.Turn(rest) ?? rest; string lacks = null; if (Reminder(rest) == null && !Can(rest, d, a, out lacks)) return new Reply(lacks ?? Lang.T("Ainda não sei fazer “") + rest + Lang.T("” sem uma inteligência artificial. Escolha uma em Ajustes, Voz e IA, e eu agendo.")); }
@@ -117,7 +123,7 @@ namespace BoxBox
             if (d.Chores.RemoveAll(delegate(Chore c) { return c.Once != null && !c.On && c.Began == null && (now - Store.Time(c.Last ?? c.Once)).TotalDays > 3; }) > 0) d.Dirty = true; /* done, and seen */ List<Chore> l = new List<Chore>(); foreach (Chore c in d.Chores)
             {
                 if (!c.On || c.Waits && c.Pending == null) continue; DateTime at = Store.Time(c.Next); if (at > now) { if (c.Far(at, now)) { c.Next = c.After = null; c.Plan(now); d.Dirty = true; } continue; }
-                bool late = c.Eye == null && c.Wait == 0 && !c.Often && (now - at).TotalHours > 6; c.Took = c.Next; c.Plan(now); d.Dirty = true; if (c.Once != null) c.On = false; if (late && Reminder(c.Text) == null) { c.Result = Lang.T("Perdida: o Box Box não estava rodando nessa hora"); c.Missed = c.Took ?? Store.Stamp(now); continue; } c.Missed = null; c.Began = Store.Stamp(now); l.Add(c); if (l.Count >= 4) break;
+                bool late = c.Eye == null && !c.Often && (now - at).TotalHours > 6; c.Took = c.Next; c.Plan(now); d.Dirty = true; if (c.Once != null) c.On = false; if (late && Reminder(c.Text) == null) { c.Result = Lang.T("Perdida: o Box Box não estava rodando nessa hora"); c.Missed = c.Took ?? Store.Stamp(now); c.Wait = c.Fails = 0; continue; } c.Missed = null; c.Began = Store.Stamp(now); l.Add(c); if (l.Count >= 4) break;
             }
             return l;
         }
@@ -129,6 +135,8 @@ namespace BoxBox
         }
         // What is being done right now, in this program. The same one is never done twice at the same time, even when it takes longer than the time between one turn and the next.
         static readonly HashSet<string> doing = new HashSet<string>(); internal static bool Take(string id) { lock (doing) return doing.Add(id ?? ""); } internal static void Free(string id) { lock (doing) doing.Remove(id ?? ""); }
+        /// A task is being done now. A goal does not count: each turn of it is written down, and it goes on from there.
+        internal static bool Busy { get { lock (doing) foreach (string id in doing) if (!id.StartsWith("meta ")) return true; return false; } }
         /// What came of doing one. Say: to be told; null when there is nothing new.
         public sealed class Outcome { public string Say, Act; public bool Off, Bad; }
         const int Later = 10, Patience = 18;
