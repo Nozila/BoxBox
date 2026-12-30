@@ -1,6 +1,7 @@
 //! What the tests of the real screens share: a whole request, from the words of the person to the proof on the screen, with an AI
 //! that was invented behind a real door of this computer.
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
+use boxbox_agente::hands::Screen;
 use boxbox_agente::json::{quoted, Json};
 use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
@@ -43,12 +44,18 @@ impl Person for Agrees {
     }
 }
 
-/// The real window, the real line to the AI of this computer, and the picture that it asked for, that has to be one.
-pub fn whole(request: &str, script: Script) -> Whole {
+/// The real window, the real line to the AI of this computer, and the picture that it asked for, that has to be one. With a title, that
+/// window is brought to the front first.
+pub fn whole(title: Option<&str>, request: &str, script: Script) -> Whole {
     let (port, pictures) = invented(script);
     let stop = Stop::default();
     let engine = Engine::new(port, "", "").expect("an engine").seeing(true).until(&stop);
     let mut screen = Reader::new(request, &stop).acting();
+    if let Some(title) = title {
+        println!("em frente antes: {:?}", screen.look().map(|l| (l.sight.app, l.sight.title, l.sight.place)));
+        assert_eq!(screen.front(title), Ok(()));
+        println!("em frente depois: {:?}", screen.look().map(|l| (l.sight.app, l.sight.title, l.sight.place)));
+    }
     let (mut person, mut clock) = (Agrees::default(), Clock::default());
     let mut agent = Agent::new(request, home::now(), &mut screen, Some(&engine), &mut person, &mut clock);
     agent.stop = stop;

@@ -332,7 +332,7 @@ fn drags_out_of_a_folder_into_another_program() {
 fn a_whole_request_with_an_ai_of_this_computer() {
     let (_window, mut screen, _) = open_with("conversa", "Conversa com a Ana", &["60", "conversa"], "Enviar");
     let script = Script { steps: &[("escrever", "Mensagem", "chego já"), ("clicar", "Enviar", "")], says: "Mensagem enviada para a Ana", proof: "texto Enviada agora" };
-    let done = whole("manda \"chego já\" para a Ana", script);
+    let done = whole(None, "manda \"chego já\" para a Ana", script);
     assert!(done.end.good && done.end.says.to_lowercase().contains("enviada"), "{:?}\n{}", done.end, done.trail);
     assert!(done.asked.len() == 1 && done.asked[0].contains("Enviar"), "{:?}", done.asked);
     until(&mut screen, "chego já");

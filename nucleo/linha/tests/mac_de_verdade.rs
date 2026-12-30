@@ -140,7 +140,7 @@ fn drags_with_the_mouse() {
 fn a_whole_request_with_an_ai_of_this_computer() {
     let (_window, mut screen, _) = open_with("Conversa com a Ana", "conversa", "Enviar");
     let script = Script { steps: &[("escrever", "Mensagem", "chego já"), ("clicar", "Enviar", "")], says: "Mensagem enviada para a Ana", proof: "texto Enviada agora" };
-    let done = whole("manda \"chego já\" para a Ana", script);
+    let done = whole(Some("Conversa com a Ana"), "manda \"chego já\" para a Ana", script);
     assert!(done.end.good && done.end.says.to_lowercase().contains("enviada"), "{:?}\n{}", done.end, done.trail);
     assert!(done.asked.len() == 1 && done.asked[0].contains("Enviar"), "{:?}", done.asked);
     until(&mut screen, "chego já");

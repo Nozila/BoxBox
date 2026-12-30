@@ -334,7 +334,7 @@ fn a_whole_request_with_an_ai_of_this_computer() {
     let window = Window::like("Conversa com a Ana", "conversa");
     look(&mut reader(), "Conversa com a Ana");
     let script = Script { steps: &[("escrever", "Mensagem", "chego já"), ("clicar", "Enviar", "")], says: "Mensagem enviada para a Ana", proof: "texto Enviada agora" };
-    let done = whole("manda \"chego já\" para a Ana", script);
+    let done = whole(None, "manda \"chego já\" para a Ana", script);
     window.says("enviou chego já");
     assert!(done.end.good && done.end.says.to_lowercase().contains("enviada"), "{:?}\n{}", done.end, done.trail);
     assert!(done.asked.len() == 1 && done.asked[0].contains("Enviar"), "{:?}", done.asked);
@@ -346,7 +346,7 @@ fn a_whole_request_with_an_ai_of_this_computer() {
 fn a_whole_request_from_a_folder_to_another_program() {
     let (_folder, into) = folder_and_box();
     let script = Script { steps: &[("arrastar", "Bilhete", "Caixa")], says: "Bilhete levado para a gaveta", proof: "texto Bilhete levado" };
-    let done = whole("leva o bilhete da pasta para a caixa da gaveta do Leo", script);
+    let done = whole(None, "leva o bilhete da pasta para a caixa da gaveta do Leo", script);
     into.says("caixa recebeu bilhete");
     assert!(done.end.good, "{:?}\n{}", done.end, done.trail);
     assert!(done.asked.len() == 1 && done.asked[0].contains("Arrastar “Bilhete” para “Caixa”"), "{:?}", done.asked);

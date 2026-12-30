@@ -55,7 +55,9 @@ static class Caderno
         // What is taken to the box with the button down, a place to draw on, and a button that notices the mouse over it.
         Label piece = new Label(), into = new Label(); piece.Text = "Peça"; piece.SetBounds(340, 86, 50, 20); into.Text = "Caixa"; into.SetBounds(410, 86, 50, 20); f.Controls.Add(piece); f.Controls.Add(into);
         if (kind == "pasta") piece.MouseDown += delegate { says.Text = piece.DoDragDrop("bilhete", DragDropEffects.Copy) == DragDropEffects.Copy ? "Peça levada" : "Peça voltou"; };
-        if (kind == "gaveta") { into.AllowDrop = true; into.DragEnter += delegate(object o, DragEventArgs e) { e.Effect = DragDropEffects.Copy; }; into.DragDrop += delegate(object o, DragEventArgs e) { says.Text = "Recebeu " + e.Data.GetData(typeof(string)); }; }
+        if (kind == "gaveta") { into.AllowDrop = true; into.DragEnter += delegate(object o, DragEventArgs e) { e.Effect = DragDropEffects.Copy; says.Text = "Chegou"; };
+            // What fails in here is not said to anybody: the other program is only told that it was taken.
+            into.DragDrop += delegate(object o, DragEventArgs e) { says.Text = "Soltou"; try { says.Text = "Recebeu " + e.Data.GetData(DataFormats.UnicodeText); } catch (Exception x) { says.Text = "Não leu: " + x.Message; } }; }
         int moves = 0; piece.MouseDown += delegate { moves = 0; }; piece.MouseMove += delegate { moves++; };
         if (kind != "pasta") piece.MouseUp += delegate(object o, MouseEventArgs e) { says.Text = moves > 4 && into.ClientRectangle.Contains(into.PointToClient(piece.PointToScreen(e.Location))) ? "Guardou" : "Soltou fora"; };
         f.MouseDown += delegate { moves = 0; }; f.MouseMove += delegate { moves++; }; f.MouseUp += delegate { says.Text = moves > 4 ? "Traçou" : "Só clicou"; };
