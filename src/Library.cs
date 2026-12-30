@@ -270,6 +270,13 @@ namespace BoxBox
         sealed class Hold_ : IDisposable { readonly System.Threading.Mutex m; readonly bool mine; public Hold_(System.Threading.Mutex turn) { m = turn; if (m != null) try { mine = m.WaitOne(5000); } catch (System.Threading.AbandonedMutexException) { mine = true; } } public void Dispose() { if (m == null) return; if (mine) m.ReleaseMutex(); m.Dispose(); } }
         /// Years of use do not fit in the two million letters that .NET accepts when nobody says otherwise, and a file past that looked broken.
         public static JavaScriptSerializer Js() { JavaScriptSerializer j = new JavaScriptSerializer(); j.MaxJsonLength = int.MaxValue; return j; }
+        /// The text to compare two things by. .NET does not promise the order it writes the properties in, and it does change while the program runs, when the memory is tidied up: the same choices came out as two different texts. Here the names are always in order.
+        internal static string Steady(object o) { JavaScriptSerializer j = Js(); return j.Serialize(Sorted_(j.DeserializeObject(j.Serialize(o)))); }
+        static object Sorted_(object o)
+        {
+            Dictionary<string, object> d = o as Dictionary<string, object>; if (d != null) { SortedDictionary<string, object> r = new SortedDictionary<string, object>(StringComparer.Ordinal); foreach (KeyValuePair<string, object> x in d) r[x.Key] = Sorted_(x.Value); return r; }
+            object[] l = o as object[]; return l == null ? o : Array.ConvertAll<object, object>(l, Sorted_);
+        }
         /// What only the person or the time can make again: of these the version before the last one always stays beside the file. The originals that are erased when they are given back are not here: an old copy of them would be a wrong original.
         static readonly HashSet<string> dear = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "partidas.json", "jogos.json", "falhas.json", "mudancas.json", "provas.json", "desejos.json", "jogadas.json", "casa.json", "rede.json", "cameras.json", "mesa.json", "ia.json", "avaliacoes.json", "aprendido.json", "uso.json", "consumo.json", "avisos.json", "arquivos.json", "ajustes-originais.json", "driver-antes.json", "mudados.json", "rotinas.json", "steam-conquistas.json" };
         static readonly string[] main = { "boxbox.json", "conversa.json", "steam-vendas.json", "steam-horas.json" }; /* these keep a copy by themselves */
