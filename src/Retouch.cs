@@ -118,8 +118,9 @@ namespace BoxBox
         // ---- colors
         static float Light(Color c) { return (.3f * c.R + .59f * c.G + .11f * c.B) / 255; }
         static float Gray(Color c) { int a = Math.Max(c.R, Math.Max(c.G, c.B)), b = Math.Min(c.R, Math.Min(c.G, c.B)); return a - b; }
+        static bool Dull(Color c) { float d = Gray(c); return d < 14 || d / Math.Max(c.R, Math.Max(c.G, c.B)) < .16f; }
         /// The same color in the light or in the shade?
-        internal static bool Kindred(Color c, Color of) { if (c.IsEmpty || of.IsEmpty) return false; if (Math.Abs(c.R - of.R) + Math.Abs(c.G - of.G) + Math.Abs(c.B - of.B) < 36) return true; bool g = Gray(c) < 26, h = Gray(of) < 26; if (g || h) return g && h && Math.Abs(Light(c) - Light(of)) < .3f; float d = Math.Abs(c.GetHue() - of.GetHue()); return Math.Min(d, 360 - d) < 24 && Math.Abs(Light(c) - Light(of)) < .42f; }
+        internal static bool Kindred(Color c, Color of) { if (c.IsEmpty || of.IsEmpty) return false; if (Math.Abs(c.R - of.R) + Math.Abs(c.G - of.G) + Math.Abs(c.B - of.B) < 36) return true; bool g = Dull(c), h = Dull(of); if (g || h) return g && h && Math.Abs(Light(c) - Light(of)) < .3f; float d = Math.Abs(c.GetHue() - of.GetHue()); return Math.Min(d, 360 - d) < 24 && Math.Abs(Light(c) - Light(of)) < .42f; }
         /// What was a shade of one color becomes the same shade of the other.
         internal static Color Turned(Color c, Color of, Color to) { if (c.IsEmpty) return c; float a = Light(c), b = Light(of); return a > b ? Anatomy.Mix(to, Color.White, Math.Min(.85f, (a - b) / Math.Max(.12f, 1 - b) * .9f)) : Anatomy.Mix(to, Color.FromArgb(14, 12, 30), Math.Min(.8f, (b - a) / Math.Max(.12f, b) * .85f)); }
         /// Is this piece made of the same thing, or does it only have a color like it? The door of a red house is brown, and stays brown.
@@ -237,7 +238,7 @@ namespace BoxBox
             {
                 Size z = new Size(w, h); int[] a, b, u = Sized(Dots(under), under.Width, under.Height, w, h); using (Bitmap x = Album.Draw(f, f.Shapes, z, paper)) a = Dots(x); using (Bitmap x = Album.Draw(n, n.Shapes, z, paper)) b = Dots(x); Rectangle r = Apart(a, b, w, h, 1, new bool[a.Length]); if (r.IsEmpty) return new Artist.Touch(); float k = Fits(r); if (k < 1 && turn == 0) { w = Math.Max(16, (int)(w * k)); h = Math.Max(16, (int)(h * k)); continue; }
                 Dictionary<int, Dictionary<int, int>> seen = new Dictionary<int, Dictionary<int, int>>(); for (int y = 1; y < h - 1; y++) for (int x = 1; x < w - 1; x++) { int i = y * w + x, c = a[i]; if (a[i - 1] != c || a[i + 1] != c || a[i - w] != c || a[i + w] != c) continue; Dictionary<int, int> d; if (!seen.TryGetValue(c, out d)) seen[c] = d = new Dictionary<int, int>(); int m; d.TryGetValue(u[i], out m); d[u[i]] = m + 1; } Dictionary<int, int> real = new Dictionary<int, int>(); foreach (KeyValuePair<int, Dictionary<int, int>> p in seen) { int all = 0, best = 0, ink = p.Key; foreach (KeyValuePair<int, int> q in p.Value) { all += q.Value; if (q.Value > best) { best = q.Value; ink = q.Key; } } if (all >= 12 && best > all * .4 && Off(ink, p.Key) < 110) real[p.Key] = ink; } for (int i = 0; i < b.Length; i++) { int c; if (real.TryGetValue(b[i], out c)) b[i] = c; if (real.TryGetValue(a[i], out c)) a[i] = c; }
-                Artist.Touch t = Only(a, b, w, h, 1, Math.Max(2, (int)Math.Ceiling(1.6 * f.Part.Width * w / Easel.Side))); t.Leaf = n; return t;
+                Artist.Touch t = Only(a, b, w, h, 1, Math.Max(2, (int)Math.Ceiling(2.3 * f.Part.Width * w / Easel.Side))); t.Leaf = n; return t;
             }
         }
 
