@@ -2303,7 +2303,6 @@ O Windows ou o antivírus não deixou gravar em 	Windows or the antivirus didn't
 O Windows parou para não estragar dados.	Windows stopped to avoid damaging data.
 O Windows pede permissão uma vez. O resto do Box Box continua funcionando sem isso.	Windows asks for permission once. The rest of Box Box keeps working without it.
 O Windows perdeu contato com o disco, por falha ou porque o cabo saiu.	Windows lost contact with the drive, due to a failure or a loose cable.
-O Windows perdeu contato com o disco, por falha ou porque o cabo saiu. Vale Neon fechou junto.	Windows lost contact with the drive, because of a fault or a loose cable. Vale Neon closed with it.
 O Windows registrou um erro do driver durante o teste. A placa fica no original.	Windows recorded a driver error during the test. The card stays at stock.
 O Windows reiniciou a placa de vídeo com o jogo aberto.	Windows restarted the graphics card with the game open.
 O Windows segura atualizações enquanto você joga.	Windows holds back updates while you play.
@@ -3152,7 +3151,6 @@ Um núcleo do processador parou de responder.	A processor core stopped respondin
 Um núcleo está lotado	One core is maxed out
 Um processo essencial do Windows fechou.	An essential Windows process closed.
 Um segundo pente de memória	A second memory stick
-Um setor desligado some da janela e para de rodar. O que já estava guardado continua aqui e volta quando você ligar.	A part you turn off disappears from the window and stops running. What was already saved stays here and comes back when you turn it on.
 Uma chave só para modelos de várias empresas.	A single key for models from several companies.
 Uma cor só, sem animação.	A single color, no animation.
 Uma escolha, com o motivo	One choice, with the reason
@@ -7235,7 +7233,6 @@ Continuar de onde parou	Continue from where it stopped
 Continua	Continue
 Responder	Answer
 Pedir de novo	Ask again
-Peça e eu faço sozinho	Ask and I do it on my own
 Trabalhos longos, em segundo plano. Cada ponto é conferido antes de terminar.	Long jobs, in the background. Each point is checked before it finishes.
 Os caminhos que eu guardei e repito em segundos, sem gastar IA.	The steps I saved and repeat in seconds, without using AI.
 Nada ainda	Nothing yet
@@ -9468,7 +9465,6 @@ Versão instalada: 	Installed version:
 Ela ainda não sabe se atualizar. Um último Liberar resolve.	It can't update itself yet. One last Allow fixes that.
 Última troca sozinha: da 	Last automatic update: from 
 A mais nova não entrou: 	The newest one didn't go in: 
-O que eu busco sozinho	What I look up on my own
 O arquivo do Box Box mudou enquanto o Windows perguntava, então não instalei nada. Abra o Box Box de novo e tente outra vez.	The Box Box file changed while Windows was asking, so I installed nothing. Open Box Box again and try once more.
  jogos para atualizar	 games to update
  para testar	 to try
@@ -9532,47 +9528,21 @@ O driver de vídeo tem versão nova	There is a newer graphics driver
 O disco C: está com pouco espaço	Drive C: is running low on space
 O driver da placa de vídeo caiu, 22:55, Mar de Vidro aberto. O Windows religou a placa sozinho e o jogo continuou. É a terceira vez nesta semana, sempre com o clock acima de 2.400 MHz. Quer que eu mostre as três lado a lado?	The graphics driver crashed at 10:55 PM with Mar de Vidro open. Windows restarted the card by itself and the game kept going. It's the third time this week, always with the clock above 2,400 MHz. Want me to show all three side by side?
 Placa em repouso	GPU idle
- avisos agora	 alerts now
  FPS na última	 FPS last time
-A primeira resposta sai em alguns segundos.	The first answer comes in a few seconds.
-Acabou de abrir	Just opened
-Ainda não sei quem segurou	I don't know yet what held it back
-Carrega até {0}%	Charges up to {0}%
-Distância e quantidade de personagens pesam nele. Resolução, quase nada.	View distance and crowds weigh on it. Resolution barely does.
-Esta partida não guardou os quadros.	This session has no frame record.
-Este jogo não deixa contar os quadros	This game doesn't let me count frames
-Jogando há {0}	Playing for {0}
-Livres de {0} GB	Free of {0} GB
 Medindo	Measuring
-O jogo rende menos assim	Games run slower like this
-O limite de {0} FPS segurou {1} do tempo.	The {0} FPS cap held it back {1} of the time.
 Placa: 	Card: 
-Placa: parada	Card: stopped
-Preciso de pelo menos um minuto de jogo medido.	I need at least one measured minute of play.
-Processador e placa se revezaram.	The processor and the card took turns.
 Resolução, sombras e efeitos pesam nela.	Resolution, shadows and effects weigh on it.
-Sem engasgos	No stutters
-Ventoinha a {0} rpm	Fan at {0} rpm
-Ventoinha parada	Fan stopped
-paradas agora	stopped now
 falta 1 partida para comparar o processador	1 more session to compare the processor
 faltam {0} partidas para comparar o processador	{0} more sessions to compare the processor
 nenhuma diferença provada com 	no proven difference with 
 ) com 	) with 
 Detalhes	Details
-Memória e núcleos	Memory and cores
-Nenhum cheio	None full
-1 cheio de {0}	1 full of {0}
-{1} cheios de {0}	{1} full of {0}
-No teto que você escolheu	At the limit you chose
-{0} °C de folga até o teto	{0} °C of room below the limit
 Lembro {0}	Reminder {0}
 Nada com hora marcada	Nothing at a set time
 Conte acima o que não pode esquecer, do seu jeito.	Tell me above what you can't forget, in your own words.
 Os combinados sem dia ficam aqui até você riscar.	Promises without a date stay here until you tick them off.
 Atrasado	Overdue
 Sem data	No date
-Dias livres	Free days
 Venceu 	Due 
 Rua das Palmeiras, 12	12 Palm Street
 Aniversário da Lia	Lia's birthday
@@ -9602,10 +9572,6 @@ O que eu guardo para você?	What should I keep for you?
 Leio o arquivo outra vez agora.	I read the file again now.
 Que horas são em Tóquio?	What time is it in Tokyo?
 Acompanhadas aqui	Followed here
-O processador ficou no teto de calor em {0} do tempo	The processor sat at its heat ceiling {0} of the time
-Nesses momentos a placa tinha folga. Sem o FPS não dá para dizer quanto isso custou.	The card had room to spare then. Without the FPS there is no telling how much it cost.
-Este jogo não informou o FPS ao Windows	This game did not report its FPS to Windows
-Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver. É comum em jogo online com anti-cheat.	To measure, play 5 minutes of the campaign or of the game's own benchmark, if it has one. It's common in online games with anti-cheat.
 Ainda não acompanhei nenhuma partida dele aqui. As horas acima vêm da loja.	I haven't followed a match of it here yet. The hours above come from the store.
 Ainda não acompanhei nenhuma partida dele aqui.	I haven't followed a match of it here yet.
 1 aparelho na sua rede	1 device on your network
@@ -9648,13 +9614,7 @@ O caminho até a internet	The path to the internet
 Novo na rede	New on the network
 Já conheço	I know it
 De quem é? Celular da Ana	Whose is it? Ana's phone
-Ligada: anda sozinha a cada duas horas, sem jogo aberto.	On: runs by itself every two hours, with no game open.
-Você mudou a regra. Aprove a leva de novo para ela voltar a andar.	You changed the rule. Approve the batch again so it runs again.
-Tipos que o mercado aceita	Types the market takes
 Vende na hora	Sells right away
-Mínimo que você recebe	Least you get
-Itens por dia, cabem mais 	Items a day, room for 
-Dias até baixar o preço, 0 nunca	Days until lowering the price, 0 never
 Nada para vender agora	Nothing to sell now
 Nenhum item desses tipos e jogos. Mude a regra ao lado.	No items of these types and games. Change the rule beside this.
 As cartas que caírem nos seus jogos aparecem aqui.	Cards that drop in your games show up here.
@@ -9664,8 +9624,6 @@ Para você, por {0} itens	For you, from {0} items
 Pelos preços que já vi.	From the prices I've already seen.
 Pelos preços que já vi. Sem preço ainda: 	From the prices I've already seen. No price yet: 
 Os compradores pagam {0}. A diferença é a taxa da Steam e do jogo.	Buyers pay {0}. The difference is the Steam and game fee.
-O contrato da Steam fala contra automatizar o mercado, e a decisão é sua. Ao vender, você aceita os termos do mercado dela.	Steam's agreement is against automating the market, and it's your call. By selling, you accept its market terms.
-Com a regra ligada, o que você tirou daqui vai para Nunca vender.	With the rule on, what you removed here goes to Never sell.
 1 item pede o seu sim	1 item needs your OK
  itens pedem o seu sim	 items need your OK
 1 item ficou de fora	1 item was left out
@@ -9679,11 +9637,9 @@ Dizer em Ajustes, Voz e IA	Tell it in Settings, Voice and AI
 falta dizer	not told yet
 Falta dizer	Not told yet
 Conte uma coisa sua e eu levo em conta nas respostas	Tell me something about you and I'll use it in my answers
-Ideias	Ideas
 Quanto dá para receber vendendo o que repete.	How much you can get from selling duplicates.
 Deixar a regra ligada	Leave the rule on
 A sua primeira leva deu certo. Quer que eu continue sozinho?	Your first batch went well. Want me to carry on by myself?
-Vendo pela mesma regra a cada duas horas, sem jogo aberto, e você desliga quando quiser. O contrato da Steam fala contra automatizar o mercado, e a decisão é sua.	I sell by the same rule every two hours, with no game open, and you can turn it off anytime. Steam's agreement is against automating the market, and it's your call.
 O que você tirou da leva vai para Nunca vender.	What you removed from the batch goes to Never sell.
 Ao vender, você aceita os termos do mercado da Steam.	By selling, you accept the Steam market terms.
 Vendo sozinho por esta regra	Selling by myself with this rule
@@ -9712,14 +9668,12 @@ itens que nunca vendo	items I never sell
 Se ninguém comprar, baixar o preço depois de	If no one buys, lower the price after
 O que repito em segundos, sem gastar IA.	What I repeat in seconds, without using AI.
 O atalho, o que faço e quem pensa por mim.	The shortcut, what I do and who thinks for me.
-Aprender sozinho§eu	Learn on my own
 O que eu posso guardar	What I may keep
 Depois de uma conversa, guardo o que vale para as próximas. Preciso de uma IA.	After a conversation, I keep what is useful for the next ones. I need an AI.
 O que eu aprendi a fazer	What I learned to do
 Como me chamar	How to call me
 Deve ser um celular ou notebook: os novos escondem a marca.	Probably a phone or laptop: new ones hide their brand.
 Se é de alguém da casa, dê um nome. Se ninguém conhece, troque a senha do Wi-Fi.	If it belongs to someone at home, name it. If no one knows it, change the Wi-Fi password.
- de §jogos	 from 
 Desenho de casa no Paint	House drawing in Paint
 Desenha uma casa no Paint	Draw a house in Paint
 Fiz as paredes e o telhado. A janela saiu fora do lugar.	I drew the walls and the roof. The window came out in the wrong place.
@@ -9735,13 +9689,6 @@ Não pedi a permissão. O arquivo 	I didn't ask for permission. The file
 , na pasta do Box Box, não é meu e pode fazer outro programa entrar junto. Tire esse arquivo de lá e tente de novo.	, in the Box Box folder, isn't mine and can let another program in. Move that file out and try again.
 Algo na sua conta do Windows ou na pasta do Box Box tentaria entrar junto com a permissão, então não instalei nada.	Something in your Windows account or in the Box Box folder would have come in with the permission, so I installed nothing.
 {0} do tempo	{0} of the time
-Processador segurou	Processor held it
-Placa segurou	Card held it
-Processador, em média	Processor, on average
-Placa, em média	Card, on average
-É comum em jogo online com anti-cheat. O calor eu medi.	That's common in online games with anti-cheat. I did measure the heat.
-A placa passou de 95% de uso em {0} do tempo	The card went over 95% use {0} of the time
-Nesses momentos ela estava no máximo. Sem o FPS não dá para dizer quanto isso custou.	It was at its limit then. Without the FPS there is no telling how much it cost.
  com leitura	 of readings
 Organiza meus Downloads	Sort my Downloads
 Me lembra de beber água às 15h	Remind me to drink water at 3 PM
@@ -9827,8 +9774,6 @@ Neste PC	On this PC
 Pela internet	Over the internet
 Notebook decide	Laptop decides
 Placa-mãe decide	Board decides
-Clock na hora	Instant clock
-Você ajusta	You adjust it
 Windows decide	Windows decides
 Abre em tudo	Opens anywhere
 Arquivo maior	Larger file
@@ -9845,10 +9790,6 @@ Menos ruído	Less noise
 Não mexe na placa	Leaves the card alone
 Poupa bateria	Saves battery
 Segura a placa mais cedo	Holds the card sooner
-Segura mais cedo	Steps in sooner
-Segura mais tarde	Steps in later
-Sempre, com ruído	Always, noisy
-Máximo no calor	Max when hot
 Toda a força	Full power
 Vídeo e uso leve	Video, light use
  do dia seguinte	 the next day
@@ -10062,8 +10003,6 @@ O teclado, o mouse e o microfone num lugar só.	Keyboard, mouse and microphone i
 Toque no botão do microfone para ligar e desligar o mudo.	Press the button on the microphone to mute and unmute it.
 Toque num botão do mouse, ou no nome dele, para trocar o que ele faz.	Press a mouse button, or its name, to change what it does.
 : o que ele faz	: what it does
-Acender a luz	Turn the light on
-Apagar a luz	Turn the light off
 Enquanto o botão da segunda camada está preso.	While the second layer button is held.
 Mesma luz da mesa	Same light as the desk
 Segue o efeito do teclado, na mesma cor e ao mesmo tempo.	Follows the keyboard effect, in the same color and at the same time.
@@ -10107,9 +10046,6 @@ Conversas começadas aqui	Conversations started here
 Sem o jogo	Without it
 {0} livres em {1}	{0} free on {1}
 Entrega chave	Gives a key
-O Windows não informou os contadores do processador. Eles aparecem sozinhos quando ele responder. Se continuar assim, reinicie o computador.	Windows did not report the processor counters. They show up on their own when it answers. If it stays like this, restart the computer.
-Este computador ainda não informou as temperaturas. Energia e jogos se ajustam mesmo assim.	This computer has not reported its temperatures yet. Power and games can still be adjusted.
-Sem a temperatura do processador, este limite espera. Ele começa sozinho quando a leitura voltar.	Without the processor temperature, this limit waits. It starts on its own when the reading is back.
 Se uma estiver aberta em outro programa, feche lá antes de reabrir.	If one is open in another program, close it there before reopening it.
 As conversas anteriores que saíram desta tela.	Earlier conversations that left this screen.
 Conversas que você teve com ele em outro programa.	Conversations you had with it in another program.
@@ -10135,3 +10071,27 @@ Para vídeo e uso leve	For video and light use
 Toda a força, mais ruído	Full power, more noise
 O notebook decide	The laptop decides
 Máximo só com um jogo aberto	Max only with a game open
+A segunda loja não abriu. Já tenho o preço da primeira.	The second store did not open. I already have the price from the first.
+Abra a conversa para tentar de novo.	Open the conversation to try again.
+Abre o 	Open 
+Abre o Vale Neon no modo silencioso	Open Vale Neon in quiet mode
+Abrindo a segunda loja para ler o preço	Opening the second store to read the price
+Agentes	Agents
+Ajuste do efeito	Effect settings
+Baixa o volume e liga o perfil silencioso	Turn the volume down and switch to the quiet profile
+E mais 1 parado	And 1 more on hold
+E mais {0} parados	And {0} more on hold
+Feito. O volume está em 30 e o perfil silencioso está ligado.	Done. The volume is at 30 and the quiet profile is on.
+Jogado em {0} dias perto deste horário	Played on {0} days around this time
+Nada acontecendo	Nothing going on
+Nada agora	Nothing now
+Não consegui ler o que foi feito	I couldn't read what was done
+O que eu estou fazendo e o que espera você.	What I'm doing and what waits for you.
+O que eu fizer aparece aqui, passo a passo.	What I do shows up here, step by step.
+O seu pedido	Your request
+O teclado é com fio ou sem fio?	Is the keyboard wired or wireless?
+Pedido em {0} dias perto deste horário	Asked on {0} days around this time
+Pedir	Ask
+Posso rodar os testes da padaria?	Can I run the bakery tests?
+Quem acompanha	Who follows
+Som que chegou nos últimos segundos	Sound that came in over the last few seconds

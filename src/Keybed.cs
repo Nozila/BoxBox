@@ -102,7 +102,7 @@ namespace BoxBox
 
         const double Tilt = 41 * Math.PI / 180, Far = 30, High = .46, Thick = .75, Rim = .38, Lip = .5; /* in keys: how high a key stands, how thick the body is, and how much of it is seen around */
         internal static Func<Color[]> Lights; internal static Func<bool> On; /// Where the colours of this moment come from, and whether the light is on.
-        internal static HashSet<int> SampleDown; /// Only for the pictures: keys that are held down.
+        internal static readonly HashSet<int> SampleDown = new HashSet<int>(); /// Only for the pictures: keys that are held down.
         readonly VisualCollection all; readonly DrawingVisual under = new DrawingVisual(); readonly Zone[] zones = { new Zone(), new Zone(), new Zone() }; readonly List<Cap> caps = new List<Cap>(); readonly DispatcherTimer timer = new DispatcherTimer(DispatcherPriority.Render); Window over; Board_ board; double k, left, top, built; Typeface face; readonly bool sample; bool moving;
 
         internal static bool Sampled; public Keybed() : this(Sampled ? Board_.Sample : Board_.Here, Sampled) { }

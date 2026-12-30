@@ -65,7 +65,7 @@ now:lendo:cap=mine:x2
 settings:lendo:cap=settings:x2
 now:tour=4:x2:w=900:h=560 pt
 now:tour=0:x2 pt
-# antes: a361edb
+# antes: f083392
 settings:general pt
 settings:areas pt
 settings:links
@@ -390,3 +390,35 @@ machine:vazio:x2 pt
 bench:versus:h=1900:x2 pt
 hud:o4:h=1100:x2 pt
 desk:mic:none:x2 pt
+# a rodada dos ajustes: o agente em cada momento, as cinco abas em cada estado, os tons e a mesa respondendo
+now:cap=agent:hub=faz:x2
+now:cap=agent:hub=pensa:x2 pt
+now:cap=agent:hub=pergunta:x2 pt
+now:cap=agent:hub=metade:x2 pt
+now:cap=agent:hub=outro:x2 pt
+now:cap=agent:hub=quieto:x2 pt
+now:new:cap=agent:hub=novo:x2 pt
+now:cap=agent:light:x2 pt
+now:cap=agent:hub=faz:x2:w=900:h=620 pt
+now:vazio:cap=agent:x2:w=900:h=620 pt
+now:falha:cap=agent:x2:w=900:h=620 pt
+settings:cap=settings:light:x2 pt
+settings:falha:cap=settings:x2:w=900:h=620 pt
+machine:cap=pc:light:x2:w=900:h=620 pt
+machine:cap=pc:aperta=30+57+28:x2 pt
+now:casa:cap=mine:x2:w=900:h=620 pt
+now:cap=games:light:x2 pt
+controls:tom=0:x2 pt
+controls:tom=1:x2 pt
+controls:tom=2:x2 pt
+controls:tom=0:light:x2 pt
+controls:tom=1:light:x2 pt
+controls:tom=2:light:x2 pt
+desk:aperta=30+57+28:x2 pt
+desk:light:h=1500:x2 pt
+desk:mouse:x2
+desk:mouse:light:x2 pt
+desk:mic:x2
+desk:mic:light:x2 pt
+desk:mouse:none:x2 pt
+alerts:light:h=1900:x2 pt
