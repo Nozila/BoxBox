@@ -8086,3 +8086,4 @@ Em qual disco os vídeos ficam.	Which disk the videos stay on.
 Vídeos do gravador do Windows	Videos from the Windows recorder
 Ficam em outra pasta, Vídeos, Capturas.	They are in another folder, Videos, Captures.
 A Biblioteca tem os que você já instalou.	The Library has the ones you already installed.
+não mexi em nada, e não deu para conferir se já estava assim	I did not touch anything, and could not check whether it was already like that
