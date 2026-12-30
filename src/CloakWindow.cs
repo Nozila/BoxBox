@@ -87,7 +87,7 @@ namespace BoxBox
         }
         string posed = ""; bool live; // only the tyre is being drawn
         /// The eyes go after the hand, a little late.
-        bool Eyes_(double passed) { CloakPane m = Main_; if (m == null || scene.Black) return false; RectangleF t = CloakArt.Tyre(m.ClientSize, scene); double x = 0, y = 0; if (pointer || Now - moved < 20) { x = (hand.X - m.Left - t.X - t.Width / 2) / (m.Width * .3); y = (hand.Y - m.Top - t.Y - t.Height / 2) / (m.Height * .3); } x = Math.Max(-1, Math.Min(1, x)); y = Math.Max(-1, Math.Min(1, y)); double k = still ? 1 : 1 - Math.Exp(-passed * 11); double dx = x - scene.X, dy = y - scene.Y; if (Math.Abs(dx) + Math.Abs(dy) < .012) { scene.X = x; scene.Y = y; return false; } scene.X += dx * k; scene.Y += dy * k; return true; }
+        bool Eyes_(double passed) { CloakPane m = Main_; if (m == null || scene.Black) return false; RectangleF t = CloakArt.Tyre(m.ClientSize, scene); double x = 0, y = 0; if (pointer || Now - moved < 20) { x = (hand.X - m.Left - t.X - t.Width / 2) / (m.Width * .3); y = (hand.Y - m.Top - t.Y - t.Height / 2) / (m.Height * .3); } x = Math.Max(-1, Math.Min(1, x)); bool narrow = scene.Pose.Stare.Low > .1; y = Math.Max(narrow ? -.3 : -1, Math.Min(narrow ? .25 : 1, y)); /* with the eyes half shut the pupil stays whole */ double k = still ? 1 : 1 - Math.Exp(-passed * 11); double dx = x - scene.X, dy = y - scene.Y; if (Math.Abs(dx) + Math.Abs(dy) < .012) { scene.X = x; scene.Y = y; return false; } scene.X += dx * k; scene.Y += dy * k; return true; }
         /// Four times in a second: who else is alive, what was asked, what is in front.
         void Look()
         {

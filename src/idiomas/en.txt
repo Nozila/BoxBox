@@ -10344,3 +10344,4 @@ Cobrindo	Covering
 Cobrir as telas	Cover the screens
 O computador tinha ficado no descanso. Voltei o brilho e a energia ao que eram antes.	The computer had been left resting. I put the brightness and the power back as they were.
 Saia de perto sem fechar nada. Já funciona como está; o resto é escolha sua.	Step away without closing anything. It already works as it is; the rest is up to you.
+Foto de teste. Não fica guardada.	Test photo. It is not kept.
