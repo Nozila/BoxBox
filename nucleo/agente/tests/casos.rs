@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, detour, direct, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, apps, checks, course, detour, direct, easel, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, runner, sight, steps, strokes, sums, talk};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -215,6 +215,93 @@ fn looked(request: &str, w: &Sight, note: &str, times: &str) -> Vec<Vec<String>>
     all
 }
 
+/// "640x200 FFFFFF;r 10 10 90 50 D8342B;c 300 90 40 2F6FD0;l 0 0 90 90 4 000000;g;n": the size and the paper, then rectangles, circles
+/// and lines, a light that grows to the right, and noise.
+fn drawing(s: &str) -> easel::Dots {
+    let mut parts = s.split(';');
+    let (size, paper) = parts.next().and_then(|p| p.split_once(' ')).expect("size and paper");
+    let (wide, high) = size.split_once('x').map(|(w, h)| (w.parse().expect("wide"), h.parse().expect("high"))).expect("a size");
+    let mut d = easel::Dots { wide, high, rgb: vec![u32::from_str_radix(paper, 16).expect("a color"); wide * high] };
+    for p in parts {
+        over(&mut d, p);
+    }
+    d
+}
+
+fn over(d: &mut easel::Dots, shape: &str) {
+    let p: Vec<&str> = shape.split(' ').collect();
+    let n: Vec<i64> = p[1..p.len().max(2) - 1].iter().map(|n| n.parse().expect("a number")).collect();
+    let ink = u32::from_str_radix(p[p.len() - 1], 16).unwrap_or(0);
+    for (i, dot) in d.rgb.iter_mut().enumerate() {
+        let (x, y) = ((i % d.wide) as i64, (i / d.wide) as i64);
+        let lighter = |by: i64| [16, 8, 0].iter().fold(0, |c, s| c << 8 | (i64::from(*dot >> s & 255) + by).clamp(0, 255) as u32);
+        let inside = match p[0] {
+            "g" => {
+                *dot = lighter(x * 60 / d.wide as i64);
+                false
+            }
+            "n" => {
+                *dot = lighter((x * 7 + y * 13) % 9 - 4);
+                false
+            }
+            "r" => x >= n[0] && y >= n[1] && x < n[0] + n[2] && y < n[1] + n[3],
+            "c" => (x - n[0]).pow(2) + (y - n[1]).pow(2) <= n[2] * n[2],
+            "l" => {
+                let (vx, vy, ux, uy) = (n[2] - n[0], n[3] - n[1], x - n[0], y - n[1]);
+                let (long, along, side) = (vx * vx + vy * vy, vx * ux + vy * uy, vx * uy - vy * ux);
+                along >= 0 && along <= long && 4 * side * side <= n[4] * n[4] * long
+            }
+            other => panic!("no shape {other}"),
+        };
+        if inside {
+            *dot = ink;
+        }
+    }
+}
+
+fn planned(s: &str, key: &str, covered: &str) -> easel::Easel {
+    easel::plan(&drawing(s), u32::from_str_radix(key, 16).ok(), covered == "coberta").expect("a plan")
+}
+
+/// Every coat: the width, the color and how many lines, or how many pours. The number at the end changes when one point does.
+fn coats(e: &easel::Easel) -> String {
+    let mut sum = 2_166_136_261_u32;
+    let mut add = |v: i32| sum = (sum ^ v as u32).wrapping_mul(16_777_619);
+    let mut said = Vec::new();
+    for c in &e.coats {
+        c.lines.iter().flatten().for_each(|v| add(*v));
+        for p in &c.pours {
+            add(p.x as i32);
+            add(p.y as i32);
+            add(p.reach.iter().filter(|r| **r).count() as i32);
+        }
+        said.push(format!("{} {:06X} {}{}", c.width, c.ink, c.lines.len(), if c.pours.is_empty() { String::new() } else { format!(" balde {}", c.pours.len()) }));
+    }
+    format!("{}x{} {} {} | {} | {sum}", e.wide, e.high, e.count(), e.full(), said.join("; "))
+}
+
+/// Each pour, over what was painted before it: is the place closed in the screen with this over it, and did it come out well?
+fn pours(mut e: easel::Easel, patch: &str) -> String {
+    let (all, mut said) = (std::mem::take(&mut e.coats), Vec::new());
+    for c in all {
+        let mut was = e.show(0xFF_FFFF);
+        let poured = !c.pours.is_empty();
+        e.coats.push(c.clone());
+        if poured {
+            let mut now = e.show(0xFF_FFFF);
+            for p in patch.split(';').filter(|p| !p.is_empty()) {
+                over(&mut was, p);
+            }
+            let shut: Vec<&str> = c.pours.iter().map(|p| if e.closed(p, &was, 1.0, (0, 0)) { "sim" } else { "não" }).collect();
+            let before = e.poured(&c, &was, &was, 1.0, (0, 0));
+            let after = e.poured(&c, &was, &now, 1.0, (0, 0));
+            over(&mut now, "r 0 0 60 60 123456");
+            said.push(format!("{} {} {} {}", shut.join(" "), before as i32, after as i32, e.poured(&c, &was, &now, 1.0, (0, 0)) as i32));
+        }
+    }
+    said.join("; ")
+}
+
 /// None is "nada" in the files.
 fn answer(what: &str, a: &[String]) -> Option<String> {
     let s = |i: usize| a.get(i).map_or("", String::as_str);
@@ -230,6 +317,17 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     let screen = |i: usize| window(s(i)).expect("a window");
     let day = moment("2026-12-29 12:00");
     match what {
+        "riscos" => Some(coats(&planned(s(0), s(1), s(2)))),
+        "balde" => Some(pours(planned(s(0), "", ""), s(1))),
+        "ficou igual" => {
+            let e = planned(s(0), "", "");
+            let mut shot = e.show(0xFF_FFFF);
+            for p in s(1).split(';').filter(|p| !p.is_empty()) {
+                over(&mut shot, p);
+            }
+            let again = e.again(&shot).map_or("tudo".to_owned(), |l| l.iter().map(|c| format!("{} {:06X} {}", c.width, c.ink, c.lines.len())).collect::<Vec<_>>().join("; "));
+            Some(format!("{} | {again}", (e.alike(&shot) * 1000.0).floor()))
+        }
         "lado" => Some(checks::way(s(0)).to_string()),
         "medida" => checks::measure(s(0)).map(str::to_owned),
         "mede" => yes(checks::fits(s(0), s(1), s(2))),

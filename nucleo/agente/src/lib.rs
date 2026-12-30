@@ -12,6 +12,7 @@ pub mod course;
 pub mod detour;
 pub mod direct;
 pub mod done;
+pub mod easel;
 pub mod fake;
 pub mod focus;
 pub mod form;

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Drawing;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
@@ -18,6 +19,47 @@ namespace BoxBox
             return w;
         }
 
+        /// "640x200 FFFFFF;r 10 10 90 50 D8342B;c 300 90 40 2F6FD0;l 0 0 90 90 4 000000;g;n": the size and the paper, then rectangles,
+        /// circles and lines, a light that grows to the right, and noise.
+        static Bitmap Drawing_(string s)
+        {
+            string[] p = s.Split(';'), a = p[0].Split(' '), z = a[0].Split('x'); Bitmap b = new Bitmap(int.Parse(z[0]), int.Parse(z[1]), System.Drawing.Imaging.PixelFormat.Format32bppArgb); Over_(b, "r 0 0 " + z[0] + " " + z[1] + " " + a[1]); for (int i = 1; i < p.Length; i++) Over_(b, p[i]); return b;
+        }
+        static void Over_(Bitmap b, string shape)
+        {
+            string[] p = shape.Split(' '); long[] n = new long[8]; for (int i = 1; i + 1 < p.Length; i++) n[i - 1] = long.Parse(p[i]); Color ink = p.Length > 1 ? ColorTranslator.FromHtml("#" + p[p.Length - 1]) : Color.Black; Func<Color, long, Color> more = delegate(Color c, long by) { Func<int, int> v = delegate(int x) { return (int)Math.Max(0, Math.Min(255, x + by)); }; return Color.FromArgb(v(c.R), v(c.G), v(c.B)); };
+            for (int y = 0; y < b.Height; y++) for (int x = 0; x < b.Width; x++)
+            {
+                bool inside = false; if (p[0] == "g") b.SetPixel(x, y, more(b.GetPixel(x, y), x * 60 / b.Width)); else if (p[0] == "n") b.SetPixel(x, y, more(b.GetPixel(x, y), (x * 7 + y * 13) % 9 - 4)); else if (p[0] == "r") inside = x >= n[0] && y >= n[1] && x < n[0] + n[2] && y < n[1] + n[3]; else if (p[0] == "c") inside = (x - n[0]) * (x - n[0]) + (y - n[1]) * (y - n[1]) <= n[2] * n[2];
+                else { long vx = n[2] - n[0], vy = n[3] - n[1], ux = x - n[0], uy = y - n[1], far = vx * vx + vy * vy, along = vx * ux + vy * uy, side = vx * uy - vy * ux; inside = along >= 0 && along <= far && 4 * side * side <= n[4] * n[4] * far; }
+                if (inside) b.SetPixel(x, y, ink);
+            }
+        }
+        static Easel Planned_(string s, string key, string covered) { using (Bitmap b = Drawing_(s)) return Easel.Plan(b, key == "" ? Color.Empty : ColorTranslator.FromHtml("#" + key), covered == "coberta"); }
+        static string Coats_(Easel e)
+        {
+            uint sum = 2166136261; Action<int> add = delegate(int v) { unchecked { sum = (sum ^ (uint)v) * 16777619; } }; List<string> said = new List<string>();
+            foreach (Coat c in e.Coats) { foreach (int[] l in c.Lines) foreach (int v in l) add(v); if (c.Pours != null) foreach (Pour p in c.Pours) { int n = 0; foreach (bool r in p.Reach) if (r) n++; add(p.X); add(p.Y); add(n); } said.Add(c.Width + " " + c.Hex.Substring(1) + " " + c.Lines.Count + (c.Pours == null ? "" : " balde " + c.Pours.Count)); }
+            return e.Wide + "x" + e.High + " " + e.Count + " " + e.Full + " | " + string.Join("; ", said.ToArray()) + " | " + sum;
+        }
+        static string Pours_(Easel e, string patch)
+        {
+            List<Coat> all = e.Coats; e.Coats = new List<Coat>(); List<string> said = new List<string>();
+            foreach (Coat c in all)
+            {
+                using (Bitmap was = e.Show())
+                {
+                    e.Coats.Add(c); if (c.Pours == null) continue;
+                    using (Bitmap now = e.Show())
+                    {
+                        foreach (string p in patch.Split(';')) if (p != "") Over_(was, p); string shut = ""; foreach (Pour p in c.Pours) shut += (e.Closed(p, was, 1, 0, 0) ? "sim" : "não") + " ";
+                        int before = e.Poured(c, was, was, 1, 0, 0), after = e.Poured(c, was, now, 1, 0, 0); Over_(now, "r 0 0 60 60 123456"); said.Add(shut + before + " " + after + " " + e.Poured(c, was, now, 1, 0, 0));
+                    }
+                }
+            }
+            return string.Join("; ", said.ToArray());
+        }
+
         static string Same_(string what, Func<int, string> a)
         {
             switch (what)
@@ -27,6 +69,16 @@ namespace BoxBox
                         List<Step> done = new List<Step>(); foreach (string x in a(2).Split(';')) if (x != "") done.Add(Step.Parse(x));
                         Sight w = Window_(a(0), a(1)); Step s = Step.Parse("escrever - | " + a(3)); string why;
                         return Guard.Judge(s, Direct.Aimed(s, null, w, done), w, "faz isso", "", new List<string> { "lojalua" }, out why).ToString();
+                    }
+                case "riscos": return Coats_(Planned_(a(0), a(1), a(2)));
+                case "balde": return Pours_(Planned_(a(0), "", ""), a(1));
+                case "ficou igual":
+                    {
+                        Easel e = Planned_(a(0), "", ""); using (Bitmap shot = e.Show())
+                        {
+                            foreach (string p in a(1).Split(';')) if (p != "") Over_(shot, p); List<Coat> l = e.Again(shot);
+                            return Math.Floor(e.Alike(shot) * 1000) + " | " + (l == null ? "tudo" : string.Join("; ", l.ConvertAll<string>(delegate(Coat c) { return c.Width + " " + c.Hex.Substring(1) + " " + c.Lines.Count; }).ToArray()));
+                        }
                     }
                 case "pesquisa em inglês": return English.Research(a(0)) ? "sim" : "não";
                 case "lê o arquivo":
