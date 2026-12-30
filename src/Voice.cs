@@ -522,9 +522,9 @@ namespace BoxBox
         /// What is going on, in the place where it is being shown.
         void Told(string text) { mind.Step = text; if (!barred) Show(text); }
         /// From time to time: over a game it says again that it is still thinking, and a call that nobody followed goes away.
-        void Shown(DateTime now)
+        internal void Shown(DateTime now)
         {
-            int s = mind.State; if (s == Musing.Hearing) { bool awake; lock (listener) awake = listener.Awake(now); if (!awake && now > reminded.AddSeconds(1)) lock (mind) if (mind.State == Musing.Hearing) mind.End(Musing.None, null); /* the request may have just begun in the thread that listens */ } else if (s == Musing.Thinking && !barred && (now - reminded).TotalSeconds >= 15) { reminded = now; string say = Musing.Tell(s, mind.Seconds, mind.Step); ThreadPool.QueueUserWorkItem(delegate { Show(say); }); }
+            if (barred && Reach.One.Game != 0) barred = false; /* a game opened, and the bar went away */ int s = mind.State; if (s == Musing.Hearing) { bool awake; lock (listener) awake = listener.Awake(now); if (!awake && now > reminded.AddSeconds(1)) lock (mind) if (mind.State == Musing.Hearing) mind.End(Musing.None, null); /* the request may have just begun in the thread that listens */ } else if (s == Musing.Thinking && !barred && (now - reminded).TotalSeconds >= 15) { reminded = now; string say = Musing.Tell(s, mind.Seconds, mind.Step); ThreadPool.QueueUserWorkItem(delegate { Show(say); }); }
         }
         bool Pondering { get { lock (errands) return errands.Exists(delegate(Errand x) { return !x.Over; }); } }
         /// It did not work out: the conversation keeps what was asked and why there is no answer.
