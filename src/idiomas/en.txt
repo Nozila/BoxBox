@@ -8182,3 +8182,19 @@ Abrindo…	Opening…
 {0} jogados	{0} played
 Ainda não medido	Not measured yet
 Instalado, ainda sem partidas	Installed, no sessions yet
+ Quem está com ele: {0}.	 It is being held by {0}.
+Abrir a mais recente inteira	Open the newest intact one
+Lendo as medições. Leva alguns segundos.	Reading the measurements. It takes a few seconds.
+Abrir a pasta no Windows	Open the folder in Windows
+Se as medições foram gravadas em outro lugar.	If the measurements were recorded somewhere else.
+Voltar à pasta do Box Box	Go back to the Box Box folder
+A que fica junto do programa.	The one beside the program.
+As medições do agente só são gravadas quando quem mede pede. Quando houver uma, ela aparece aqui sozinha.	Measurements of the agent are only recorded when whoever measures asks for it. When there is one, it shows up here by itself.
+Onde eu procuro	Where I look
+ O começo dele não é o de uma medição em telas inventadas, então não mostro nada.	 It does not begin like a measurement on made-up screens, so I show nothing.
+Ela parou antes do primeiro.	It stopped before the first one.
+As outras medições	The other measurements
+Não abre	Does not open
+{0} de {1} certos	{0} of {1} right
+Como cada pedido termina	How each request ends
+, danificada	, damaged
