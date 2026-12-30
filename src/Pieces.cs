@@ -122,6 +122,11 @@ namespace BoxBox
         /// Ready answers under a field: one touch instead of typing.
         WrapPanel Ideas_(Action<string> use, params string[] all) { WrapPanel w = new WrapPanel(); w.Margin = new Thickness(0, 2, 0, 6); foreach (string x in all) { string t = x; w.Children.Add(Chip(Up_(t), delegate { use(t); })); } return w; }
 
+        /// A few choices whose names alone do not say what changes: one bar, and under each name the words that tell it from the others.
+        ListBox Steps_(string[] names, string[] notes, Func<int> now, Action<int> set) { Action<bool> done = after; ListBox l = new ListBox(); l.Style = (Style)Window.Resources["Scale"]; for (int i = 0; i < names.Length; i++) { ListBoxItem x = new ListBoxItem(); x.Content = names[i]; BoxBox.Tile.SetNote(x, notes[i]); AutomationProperties.SetName(x, names[i]); AutomationProperties.SetHelpText(x, notes[i]); l.Items.Add(x); } rows.Add(delegate { l.SelectedIndex = now(); }); l.SelectionChanged += delegate { if (loading || l.SelectedIndex < 0) return; set(l.SelectedIndex); done(true); }; return l; }
+        /// Such a bar takes the whole width, under the row it belongs to.
+        StackPanel Below_(string name, FrameworkElement row, ListBox bar) { StackPanel s = new StackPanel(); s.Children.Add(row); bar.Margin = new Thickness(0, 2, 0, 12); AutomationProperties.SetName(bar, name); s.Children.Add(bar); return s; }
+
         // ---- long words: the first sentence, and the rest when asked for
         internal static int Cut(string s)
         {
@@ -136,15 +141,10 @@ namespace BoxBox
             t.Inlines.Clear(); t.Inlines.Add(new Run((open ? full : full.Substring(0, cut)) + "  ")); Hyperlink h = new Hyperlink(new Run(open ? Lang.T("Menos") : Lang.T("Mais"))); h.TextDecorations = null; h.FontWeight = FontWeights.SemiBold; h.SetResourceReference(TextElement.ForegroundProperty, "Text"); h.Click += delegate { Glide.Shift(t, delegate { Unfold(t, full, cut, !open); }); Glide.Come(t, 0, open ? Glide.Near : -Glide.Near, 0, Glide.Calm); }; t.Inlines.Add(h);
         }
 
-        // ---- a choice that tells before it is made
-        readonly Dictionary<TextBlock, ListBoxItem> told_ = new Dictionary<TextBlock, ListBoxItem>(); // which choice the words of a row are about right now, when it is not the one in force
-        bool Foretold_(string name) { return told_.ContainsKey(Get<TextBlock>(name)); }
-        /// The words beside a row of choices follow the mouse and the keyboard. The arrows only walk; space or Enter chooses, so that crossing the row does not change the computer.
-        void Foretell_(ListBox l, TextBlock words, Action rest)
+        // ---- a choice with the difference written in each part
+        /// The arrows only walk; space or Enter chooses, so that crossing the row does not change the computer.
+        void Walk_(ListBox l)
         {
-            string kept = null; Action<ListBoxItem> on = delegate(ListBoxItem i) { if (!told_.ContainsKey(words)) kept = words.Text; told_[words] = i; words.Text = BoxBox.Tile.GetNote(i); }, off = delegate(ListBoxItem i) { ListBoxItem now; if (!told_.TryGetValue(words, out now) || i != null && now != i) return; told_.Remove(words); if (rest != null) rest(); else words.Text = kept; };
-            foreach (object o in l.Items) { ListBoxItem i = (ListBoxItem)o; i.MouseEnter += delegate { on(i); }; i.MouseLeave += delegate { off(i); }; i.GotKeyboardFocus += delegate { if (i.IsSelected) off(null); else on(i); }; i.LostKeyboardFocus += delegate { off(i); }; }
-            l.SelectionChanged += delegate { told_.Remove(words); if (rest != null) rest(); };
             l.PreviewKeyDown += delegate(object s, System.Windows.Input.KeyEventArgs e)
             {
                 ListBoxItem at = System.Windows.Input.Keyboard.FocusedElement as ListBoxItem; int n = at == null ? -1 : l.Items.IndexOf(at); if (n < 0 || System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None) return; System.Windows.Input.Key k = e.Key; if (k == System.Windows.Input.Key.Space || k == System.Windows.Input.Key.Enter) { at.IsSelected = true; e.Handled = true; return; }

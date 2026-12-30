@@ -169,7 +169,7 @@ namespace BoxBox
         /// What the chosen step of each scale does, and how the fans are now.
         void Notes_(Stats s)
         {
-            Func<string, string> of = delegate(string n) { ListBoxItem i = Get<ListBox>(n).SelectedItem as ListBoxItem; return i == null ? "" : BoxBox.Tile.GetNote(i); }; string fans = s.FanCpu > 0 ? Num(s.FanCpu, "#,0") + (s.FanGpu > 0 ? Lang.T(" e ") + Num(s.FanGpu, "#,0") : "") + " rpm" : s.FanCpu == 0 ? Lang.T("paradas agora") : "", mode = of("FanMode"); if (!Foretold_("PowerText")) Say("PowerText", of("PowerMode")); if (!Foretold_("FanText")) Say("FanText", mode == "" ? Up_(fans) : fans == "" ? mode : mode + ", " + fans);
+            string fans = s.FanCpu > 0 ? Num(s.FanCpu, "#,0") + (s.FanGpu > 0 ? Lang.T(" e ") + Num(s.FanGpu, "#,0") : "") + " rpm" : s.FanCpu == 0 ? Lang.T("paradas agora") : ""; Say("FanText", Up_(fans)); /* only what is measured: what each choice does is written in it */
         }
     }
 }

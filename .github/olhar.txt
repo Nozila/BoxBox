@@ -1,28 +1,25 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: 8c778a7
-games:bfsel:mudo pt
-games:bfsel:mudo:light pt
-games:bfsel:mudo:cego pt
-games:bfsel:mudo:trancado pt
-games:bfsel pt
-reels pt
-reels:vazio pt
-reels:falha pt
-reels:lendo pt
-settings:assist pt
-settings:assist:light pt
-settings:assist:s500 pt
-settings:assist:voice
-settings:assist:falha pt
-settings:assist:lendo pt
-settings:general pt
-settings:agent pt
-settings:areas pt
-settings:links pt
-tasks
-tasks:light pt
-tasks:w=900:h=620 en
-tasks:empty pt
-tasks:falha pt
-tasks:lendo pt
-friends:falha:w=900:h=620 pt
+machine
+machine:x2 pt
+machine:light:x2 pt
+machine:w=900:h=620
+machine:open pt
+machine:falha pt
+machine:s700:open pt
+hud
+hud:o2 pt
+hud:o2:x2 pt
+hud:light pt
+hud:w=900:h=620
+hud:o4 pt
+games:bfsel:x=tune
+games:bfsel:x=tune:s700 pt
+games:bfsel:x=tune:w=900:h=620 pt
+reels:gravador
+reels:gravador:w=900:h=620 pt
+settings:assist
+settings:assist:voice pt
+settings:assist:w=900:h=620
+settings:assist:s400:w=900:h=620 pt
+settings:assist:open:s400 pt

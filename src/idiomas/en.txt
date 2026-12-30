@@ -1282,7 +1282,6 @@ Direto no seu computador	Right on your computer
 Disco	Drive
 Disco 	Drive 
 Discreto	Discreet
-Discreto só escreve. Economia não usa IA sozinha.	Discreet only writes. Economy doesn't use AI on its own.
 Distância da borda	Distance from the edge
 Dizer quem segura o jogo	Say what holds the game back
 Documento	Document
@@ -2202,7 +2201,6 @@ Não há nada solto para organizar em 	There are no loose files to organize in
 Não há nenhum lançamento para apagar.	There's no entry to delete.
 Não há timer correndo.	No timer running.
 Não leio o arquivo deste jogo, então mude por dentro dele.	I can't read this game's file, so change it inside the game.
-Não mexe na placa neste jogo.	Leaves the graphics card alone in this game.
 Não ouvi nada nos últimos 2 minutos.	I didn't hear anything in the last 2 minutes.
 Não ouvi nada para anotar.	I didn't hear anything to note.
 Não perguntar nas que só consultam	Don't ask for the ones that only read
@@ -2927,7 +2925,6 @@ Se passar do ponto, o jogo fecha ou a tela pisca. Voltagem menor não desgasta a
 Se pedir um código, digite este. Ele vale por 15 minutos.	If it asks for a code, type this one. It lasts 15 minutes.
 Se preferir, assine este tópico à mão. Quem souber o nome dele lê os avisos, então não mostre a ninguém.	If you prefer, subscribe to this topic by hand. Anyone who knows its name can read the alerts, so don't show it to anyone.
 Segue o volume do que está tocando no computador.	Follows the volume of what's playing on the computer.
-Segura a placa mais cedo para dar calor ao processador. Pode tirar um pouco da placa.	Holds the graphics card back earlier to give the processor more heat room. May cost the card a little.
 Segura o jogo	Holding the game back
 Segura o jogo mesmo quando ele não tem essa opção.	Caps the game's FPS even when it has no such option.
 Segurando agora em até 	Now holding at up to 
@@ -4095,7 +4092,6 @@ Menos ruído, menos força	Less noise, less power
 Poupa a bateria	Saves battery
 Para vídeo e uso leve	For video and light use
 Toda a força, mais ruído	Full power, more noise
-O notebook decide	The laptop decides
 Só com um jogo aberto	Only with a game open
 O tempo todo, com ruído	All the time, with noise
 Gasta menos energia	Uses less energy
@@ -6204,7 +6200,6 @@ Dublagem pronta: 	Dub ready:
 Montando o vídeo: 	Putting the video together: 
  minutos.	 minutes.
 Nos jogos	In games
-Máximo só com um jogo aberto	Max only with a game open
 O que aparece por cima do jogo. Arraste o painel para onde ele não atrapalha.	What shows on top of the game. Drag the panel to where it's out of the way.
 Perfis, teclas, tela, som e ditado. Cada mudança vale na hora.	Profiles, keys, screen, sound and dictation. Each change applies right away.
 Teclado, mouse e microfone. Escolha um no desenho para ajustar.	Keyboard, mouse and microphone. Pick one in the drawing to adjust it.
@@ -7788,7 +7783,6 @@ Em Desempenho, Ajuste da placa: baixe a voltagem de 25 em 25 mV e jogue uma hora
 Voltar o valor ao original no mesmo lugar.	Set the value back to the original in the same place.
 Em Desempenho, Ajuste da placa, suba	In Performance, Card settings, raise
 Limite da carga	Charge limit
-A placa-mãe decide	The motherboard decides
 O driver da NVIDIA não respondeu	The NVIDIA driver didn't respond
 Sem ele não há temperatura, clock nem ajuste da placa. Nada foi mudado nela. Se continuar assim, reinicie o computador ou reinstale o driver.	Without it there's no temperature, clock or tuning of the card. Nothing was changed on it. If it stays like this, restart the computer or reinstall the driver.
 Lendo a placa de vídeo	Reading the graphics card
@@ -8942,7 +8936,6 @@ Volume do resto	Everything else volume
 Aqui as conversas ficam junto da música e dos avisos.	On this PC, voice chat is mixed with music and alerts.
 Volume do microfone	Microphone volume
 Formato do vídeo	Video format
-H.264 abre em tudo. HEVC ocupa cerca de um terço a menos, e o AV1, quase a metade, mas o Windows pode pedir uma extensão e nem todo site aceita.	H.264 opens everywhere. HEVC takes about a third less space and AV1 almost half, but Windows may ask for an extension and not every site accepts them.
 Esta placa não comprime neste formato.	This graphics card can't encode this format.
 Escolher vários	Select multiple
 Para juntar ou apagar mais de um de uma vez	Join or delete several at once
@@ -9773,3 +9766,36 @@ Se a primeira parar, a próxima assume e a resposta diz por quê.	If the first o
  o que a resposta precisa.	 is only what the answer needs.
 A sua pergunta, as mensagens recentes e, conforme o pedido, memórias, notas, gastos, agenda, o estado do computador ou um documento que você peça para ler. Áudio do microfone nunca vai.	Your question, the recent messages and, depending on the request, memories, notes, expenses, calendar, the state of the computer or a document you ask me to read. Microphone audio is never sent.
 Só vai para 	What goes to 
+O calor que sobra vai para o processador. Pode tirar um pouco da placa.	The spare heat goes to the processor. It may take a little from the graphics card.
+A do sistema	Built in
+Falo e escrevo	I speak and write
+IA só se pedir	AI only if asked
+Neste PC	On this PC
+Pela internet	Over the internet
+Notebook decide	Laptop decides
+Placa-mãe decide	Board decides
+Clock na hora	Instant clock
+Você ajusta	You adjust it
+Windows decide	Windows decides
+Abre em tudo	Opens anywhere
+Arquivo maior	Larger file
+Arquivo menor	Smaller file
+Em HEVC e AV1, o Windows pode pedir uma extensão e nem todo site aceita.	With HEVC and AV1, Windows may ask for an extension and not every site accepts them.
+Meio-termo	In between
+Quase metade	Almost half
+Um terço menor	A third smaller
+Comparo e escolho	I compare and pick
+Eu vejo o tipo do jogo	I check the kind of game
+Imagem bonita primeiro	Good looks first
+Resposta rápida primeiro	Fast response first
+Menos ruído	Less noise
+Não mexe na placa	Leaves the card alone
+Poupa bateria	Saves battery
+Segura a placa mais cedo	Holds the card sooner
+Segura mais cedo	Steps in sooner
+Segura mais tarde	Steps in later
+Sempre, com ruído	Always, noisy
+Com jogo aberto	With a game open
+Só se esquentar	Only if it heats up
+Toda a força	Full power
+Vídeo e uso leve	Video, light use
