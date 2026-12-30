@@ -183,7 +183,12 @@ namespace BoxBox
         /// The stores whose games leave from the menu of the game too, always by the question and the copy of the saves of the page Downloads.
         static readonly string[] Leaving = { "Epic", "GOG", "EA", "Ubisoft", "Battle.net", "Xbox", "Riot", "Rockstar", "Amazon Games", ItchHall.Store };
         /// The line of the page Downloads that is about this game. path: its program.
-        internal static Loads.Load Its_(List<Loads.Load> l, string app, string path) { return l.Find(delegate(Loads.Load x) { return x.Source == "Steam" ? app != null && x.App == app : path != null && x.Folder != null && path.StartsWith(x.Folder + "\\", StringComparison.OrdinalIgnoreCase); }); }
+        internal static Loads.Load Its_(List<Loads.Load> l, string app, string path)
+        {
+            /* the folder says which copy it is, because the same game can be here by two stores; the closest folder wins over one that holds several games. The number of Steam only decides when the game is hers */
+            Loads.Load best = null; if (path != null) foreach (Loads.Load x in l) if (!string.IsNullOrEmpty(x.Folder) && path.StartsWith(x.Folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase) && (best == null || x.Folder.TrimEnd('\\').Length > best.Folder.TrimEnd('\\').Length)) best = x; if (best != null) return best;
+            return app == null || path != null && path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) < 0 ? null : l.Find(delegate(Loads.Load x) { return x.Source == "Steam" && x.App == app; });
+        }
         void Quit_()
         {
             if (example || game == null) return; string at = game, path = Haul.Home(Of(game).Path); Owned.Title t; string app = Of(game).App ?? (mine_.TryGetValue(game, out t) ? t.App : null); Say("PickNote", Lang.T("Procurando este jogo na loja dele.")); System.Threading.ThreadPool.QueueUserWorkItem(delegate
