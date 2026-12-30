@@ -41,6 +41,24 @@ fn get_mut<'a>(d: &'a mut Diary, id: &str) -> Option<&'a mut Json> {
     d.list_mut("Topics").iter_mut().find(|t| said(t, "Id") == id)
 }
 
+/// The last work on the screen that began in this conversation.
+pub(crate) fn deed<'a>(d: &'a Diary, id: &str) -> Option<&'a Json> {
+    get(d, id)?.get("Deed")
+}
+
+pub(crate) fn done(d: &mut Diary, id: &str, deed: Json) {
+    if let Some(t) = get_mut(d, id) {
+        t.put("Deed", deed);
+        d.dirty = true;
+    }
+}
+
+/// The last thing that was answered in the conversation that is open.
+pub(crate) fn answer(d: &Diary) -> Option<&str> {
+    let id = now(d);
+    d.list("Talk").iter().rev().find(|l| !is(l, "Mine") && of(l) == id).map(|l| said(l, "Text"))
+}
+
 fn minutes(from: Option<Moment>, now: Moment) -> f64 {
     from.map_or(f64::MAX, |t| (now.seconds() - t.seconds()) as f64 / 60.0)
 }

@@ -440,6 +440,13 @@ impl X {
         Ok(l)
     }
 
+    /// Where the mouse of the person is, with the first and the last of its three buttons.
+    pub(crate) fn pressed(&mut self) -> Said<((i32, i32), bool, bool)> {
+        let r = self.ask(38, 0, &words(&[self.root]))?;
+        let down = |mask: u16| two(&r, 24) & mask != 0;
+        Ok(((sign(&r, 16), sign(&r, 18)), down(0x100), down(0x400)))
+    }
+
     /// Where the mouse is, and whether one of its buttons is down.
     pub(crate) fn mouse(&mut self) -> Said<((i32, i32), bool)> {
         let r = self.ask(38, 0, &words(&[self.root]))?;

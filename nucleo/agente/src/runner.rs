@@ -1,5 +1,6 @@
 //! What the class Runner of src/Agent.cs decides without an AI and without the screen: which steps make no sense, which answer
 //! the screen does not support, and what is a list.
+use crate::aim;
 use crate::landed;
 use crate::checks::{absent, freshest, listing, seeks, whole};
 use crate::clock::Moment;
@@ -315,7 +316,7 @@ pub fn newest(says: &str, screen: &str, now: Moment, month_first: bool) -> Optio
 /// Which is the biggest is arithmetic, not reading: when the answer is one line of a list and at least two lines show the same
 /// measure (%, GB, MB), the program compares them. None when that does not apply.
 pub fn top(request: &str, says: &str, screen: &str, now: Moment, month_first: bool) -> Option<String> {
-    if let Some(rank) = absent(request, screen).or_else(|| left(request, screen)).or_else(|| landed::sure(request, screen, now)).or_else(|| ranked(request, says, screen)).or_else(|| landed::first(request, says, screen)) {
+    if let Some(rank) = absent(request, screen).or_else(|| left(request, screen)).or_else(|| landed::sure(request, screen, now)).or_else(|| ranked(request, says, screen)).or_else(|| landed::first(request, says, screen)).or_else(|| aim::best(request, says, screen)) {
         return Some(rank);
     }
     let ask = plain(request);

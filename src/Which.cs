@@ -77,7 +77,7 @@ namespace BoxBox
             if (string.IsNullOrEmpty(answer)) return answer; string q = Talk.Plain(question ?? ""), a = Talk.Plain(answer); if (Regex.IsMatch(q, @"\b(?:senha|password|token)\b")) return "••••"; return Regex.IsMatch(q + " " + a, Hidden) ? Regex.Replace(answer, @"\d(?:[ -]?\d){2,}", "••••") : answer;
         }
         /// A code said inside a request is never kept written either.
-        public static string Cover(string text) { return string.IsNullOrEmpty(text) ? text : Regex.Replace(text, @"((?:c[oó]digo (?:d[aeo] )?(?:fam[ií]lia|steam|acesso)|\bpin\b|\bsenha\b)[^\d\n]{0,12})\d{4,8}\b", "$1••••", RegexOptions.IgnoreCase); }
+        public static string Cover(string text) { return string.IsNullOrEmpty(text) ? text : Regex.Replace(text, @"((?:c[oó]digo (?:d[aeo] )?(?:fam[ií]lia|steam|acesso)|\b(?:family|steam|access) code\b|\bpin\b|\bsenha\b|\bpass(?:word|code)\b)[^\d\n]{0,12})\d{4,8}\b", "$1••••", RegexOptions.IgnoreCase); }
         /// The answer carries something that may not be learned nor written down.
         public static bool Secret(string question, string answer) { return Veil(question, answer) != answer; }
     }
@@ -86,7 +86,7 @@ namespace BoxBox
     /// was asking. It is what makes "a primeira", said later and anywhere, continue the task.
     public sealed class Deed
     {
-        public string Request { get; set; } public string Question { get; set; } public string Said { get; set; } public string Time { get; set; } public string Trail { get; set; } public string Stuck { get; set; } public List<string> Did { get; set; } public bool Good { get; set; } public bool Quit { get; set; } public string Steps { get; set; } public bool Cut { get; set; } /* Cut: the program closed in the middle of it; Quit: it stopped because the person wanted; Steps: the walk it left in the conversation; Trail: every step and what it caused, for whoever goes on; Did: the same in the words of a person; Stuck: what stopped it */
+        string request; /* a code said in it is never written, here or in the file */ public string Request { get { return request; } set { request = Which.Cover(value); } } public string Question { get; set; } public string Said { get; set; } public string Time { get; set; } public string Trail { get; set; } public string Stuck { get; set; } public List<string> Did { get; set; } public bool Good { get; set; } public bool Quit { get; set; } public string Steps { get; set; } public bool Cut { get; set; } /* Cut: the program closed in the middle of it; Quit: it stopped because the person wanted; Steps: the walk it left in the conversation; Trail: every step and what it caused, for whoever goes on; Did: the same in the words of a person; Stuck: what stopped it */
         public const char Mark = '\u0002'; public bool Fresh(DateTime now) { double m = (now - Store.Time(Time)).TotalMinutes; return !string.IsNullOrEmpty(Request) && m > -1 && m < 15; }
         /// The one of the conversation in use, for as long as somebody comes back to it; without one there, the last of all, for a few minutes.
         internal static Deed Current(Diary d, DateTime now) { string id = d.Into != null && d.Into != Topic.New && Topic.Get(d, d.Into) != null ? d.Into : Topic.Now(d); Topic t = Topic.Get(d, id); if (t != null && t.Deed != null && !string.IsNullOrEmpty(t.Deed.Request) && (now - Store.Time(t.Deed.Time)).TotalHours < 48) return t.Deed; return d.Deed != null && d.Deed.Fresh(now) ? d.Deed : null; }
@@ -95,7 +95,7 @@ namespace BoxBox
         /// "pode ser uma nega maluca", said while it works: the same task, with that changed. Only makes sense with something going on.
         public static bool Amends(string text)
         {
-            string p = Talk.Plain(text ?? "").Trim().TrimEnd('.', '!', ' '); return p != "" && !p.EndsWith("?") && Talk.Words(p).Count >= 2 && Talk.Words(p).Count <= 30 && Reflex.Plan(text) == null && Songs.Parse(text) == null && Regex.IsMatch(p, @"^(?:(?:ah|ai|ei|nao|mas|e|olha|cara|mano|box box|na verdade|alias|entao|melhor|actually|no|wait)[,. ]+)*(?:pode ser |troca |troque |muda |mude |em vez d|ao inves d|no lugar d|prefiro |quero (?:que seja |uma? |outr[oa] |com |sem )|que seja |tem que ser |so que |sem |com (?:mais|menos) |mais (?:clar|escur|barat|perto|curt|long|simpl|rapid)|menos |esquece .{3,40} (?:e|faz|quero) |instead |make it |change (?:it )?to |rather |i.d rather |without )");
+            string p = Talk.Plain(text ?? "").Trim().TrimEnd('.', '!', ' '); return p != "" && !p.EndsWith("?") && Talk.Words(p).Count >= 2 && Talk.Words(p).Count <= 30 && Reflex.Plan(text) == null && Songs.Parse(text) == null && (Regex.IsMatch(p, @"^(?:(?:ah|ai|ei|nao|mas|e|olha|cara|mano|box box|na verdade|alias|entao|melhor|pensando bem|actually|no|wait)[,. ]+)*(?:pode ser |troca |troque |muda |mude |em vez d|ao inves d|no lugar d|prefiro |quero (?:que seja |uma? |outr[oa] |com |sem )|que seja |tem que ser |so que |sem |com (?:mais|menos) |mais (?:clar|escur|barat|perto|curt|long|simpl|rapid)|menos |esquece .{3,40} (?:e|faz|quero) |instead |make it |change (?:it )?to |rather |i.d rather |without |(?:faz|faca|deixa|bota|coloca|poe|usa|pinta|make|do|put|paint) (?:ele|ela|eles|elas|isso|isto|it|them|that)\b)") || Regex.IsMatch(p, @"^(?:.{0,24}[, ])?(?:na verdade|alias|melhor|pensando bem|actually)[, ]+(?!que |qual|quem|quando|onde|quant|como |por ?que |what|who|when|where|how|why)\S+ \S"));
         }
         /// The person told it to stop. It does not come back by itself, nor with a loose "pronto".
         [System.Web.Script.Serialization.ScriptIgnore] public bool Halted { get { return Quit || Said == Lang.T("Parei. Nada mais vai ser feito."); } }
@@ -134,7 +134,7 @@ namespace BoxBox
         /// Is this sentence the answer that was missing? Another request or another question is not.
         public static bool Answers(string text)
         {
-            string p = Talk.Plain(text ?? "").Trim(); return p != "" && Talk.Words(p).Count <= 30 && !p.EndsWith("?") && !Reflex.Acts(text) && Reflex.Plan(text) == null && !Regex.IsMatch(p, @"^(?:quem|quando|quanto|quantos|quantas|onde|por ?que|como|o que|oq|que horas|deixa|esquece|esqueca|cancela|nao precisa|obrigad[oa]|valeu|who|when|what|why|how|never mind|forget it)\b");
+            string p = Talk.Plain(text ?? "").Trim(); return p != "" && Talk.Words(p).Count <= 30 && !p.EndsWith("?") && !Reflex.Acts(text) && Reflex.Plan(text) == null && !Regex.IsMatch(p, @"^(?:pode )?(?:continua|continuar|continue|segue|prossiga|go on|keep going|(?:tenta|tente|faz|faca|try)(?: isso)? (?:de novo|outra vez|novamente|again))[ .!]*$") /* asking to go on answers nothing */ && !Regex.IsMatch(p, @"^(?:quem|quando|quanto|quantos|quantas|onde|por ?que|como|o que|oq|que horas|deixa|esquece|esqueca|cancela|nao precisa|obrigad[oa]|valeu|who|when|what|why|how|never mind|forget it)\b");
         }
     }
 }

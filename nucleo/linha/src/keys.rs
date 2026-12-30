@@ -61,7 +61,9 @@ fn variable(maker: &str) -> String {
 
 fn known(maker: &str) -> bool {
     let cam = || maker.strip_prefix("camera-").is_some_and(boxbox_agente::yard::home);
-    [MAIL, HOUSE].contains(&maker) || cam() || maker != OWN && ALL.iter().any(|m| m.id == maker)
+    // One of a program that the person connected: only on the systems where these are not in its own file.
+    let plug = || cfg!(not(windows)) && maker.strip_prefix("programa-").is_some_and(|m| m.len() < 200 && m.contains('.') && m.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b)));
+    [MAIL, HOUSE].contains(&maker) || cam() || plug() || maker != OWN && ALL.iter().any(|m| m.id == maker)
 }
 
 fn file(folder: &Path, maker: &str) -> PathBuf {
