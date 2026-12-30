@@ -69,17 +69,18 @@ namespace BoxBox
         void Search()
         {
             if (example || searching) return; searching = searched = true; Say("GamesBlankNote", Lang.T("Procurando nos discos.")); List<string> added = new List<string>(config.Games), refused = new List<string>(config.Refused);
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate { Dictionary<string, Installed.Entry> l; bool lost = false, bare = false; try { l = Installed.All(added, refused); } catch (Exception) { lost = true; l = new Dictionary<string, Installed.Entry>(); } List<Owned.Title> own; int no = 0; try { own = Owned.All(out no); } catch (Exception) { bare = true; own = new List<Owned.Title>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { searching = false; searchLost = lost; ownedLost = bare; if (!lost || onDisk.Count == 0) onDisk = l; if (!bare || titles.Count == 0) Shelve(own, no); Say("GamesBlankNote", lost ? Lang.T("A procura parou no meio, então pode haver jogos que não vi. Procure de novo ou abra o jogo.") : l.Count == 0 ? Lang.T("Procurei na Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft e Battle.net e não achei nenhum.") : ""); shownGames = null; if (page == "games") ShowGames(); })); });
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate { Dictionary<string, Installed.Entry> l; bool lost = false, bare = false; try { l = Installed.All(added, refused); } catch (Exception) { lost = true; l = new Dictionary<string, Installed.Entry>(); } List<Owned.Title> own; int no = 0; try { own = Owned.All(out no); } catch (Exception) { bare = true; own = new List<Owned.Title>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { searching = false; searchedAt = DateTime.Now; Get<Button>("SearchGames").Visibility = If(lost); searchLost = lost; ownedLost = bare; if (!lost || onDisk.Count == 0) onDisk = l; if (!bare || titles.Count == 0) Shelve(own, no); Say("GamesBlankNote", lost ? Lang.T("A procura parou no meio, então pode haver jogos que não vi. Procure de novo ou abra o jogo.") : l.Count == 0 ? Lang.T("Procurei na Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft e Battle.net e não achei nenhum.") : ""); shownGames = null; if (page == "games") ShowGames(); })); });
         }
         /// How to start a game: by its store when it has one, otherwise by its own program. null when its disk is away.
         string Starter(string key, GameInfo g)
         {
             Installed.Entry e; if (onDisk.TryGetValue(key, out e) && e.Open != null) return e.Open; if (example) return g.Path ?? "x"; Owned.Title own; if (!OnDisk_(key) && mine_.TryGetValue(key, out own)) return own.Install; return g.Path != null && File.Exists(g.Path) ? g.Source == "Steam" && g.App != null ? "steam://rungameid/" + g.App : g.Path : null;
         }
-        void Start(string key)
+        /// false when Windows refused it, or when there is nothing to open.
+        bool Start(string key)
         {
-            string s = example ? null : Starter(key, Of(key)); if (s == null) return; string word = Doors.Word(s); if (word != null) { Blizz_(word); return; } try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Say("PickNote", ""); }
-            catch (System.ComponentModel.Win32Exception) { Say("PickNote", Lang.T("O Windows não conseguiu abrir este jogo. Abra pela loja dele.")); }
+            string s = example ? null : Starter(key, Of(key)); if (s == null) return false; string word = Doors.Word(s); if (word != null) { Blizz_(word); return true; } try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Say("PickNote", ""); return true; }
+            catch (System.ComponentModel.Win32Exception) { Say("PickNote", Lang.T("O Windows não conseguiu abrir este jogo. Abra pela loja dele.")); return false; }
         }
         void ByHand()
         {
@@ -125,8 +126,7 @@ namespace BoxBox
         {
             Face f = new Face(); f.Width = f.Height = 84; f.HorizontalAlignment = HorizontalAlignment.Left; f.Dress(Form.Get(config.Shape), Palette.Get(config.Palette).For(dark)); Get<Border>("GamesBlankFace").Child = f;
             Tiles(Get<Panel>("GamesBlankTiles"), true, "\uE7FC", Lang.T("Abra qualquer jogo"), Lang.T("Ele entra aqui sozinho, mesmo sem loja e em disco externo."), "\uE9D9", Lang.T("Jogue uns minutos"), Lang.T("Eu meço cada quadro, o calor e quem está segurando o FPS."), "\uE713", Lang.T("Ajuste com base nisso"), Lang.T("Gráficos, driver e placa de cada jogo, com o que mudou de verdade."));
-            string key = Hud.Say(config.Hud.KeyTest); Tiles(Get<Panel>("TestEmptyTiles"), true, "\uE768", Lang.T("1. Grave um trecho"), Lang.T("Com o jogo aberto, toque em Gravar teste") + (key == "" ? "." : Lang.T(" ou aperte ") + key + Lang.T(" sem sair dele.")), "\uE713", Lang.T("2. Mude uma coisa só"), Lang.T("Um ajuste do jogo, do driver ou do computador. Duas ao mesmo tempo confundem o resultado."), "\uE9D2", Lang.T("3. Grave de novo"), Lang.T("No mesmo lugar do jogo. A comparação aparece aqui sozinha."));
-            Tiles(Get<Panel>("TestEmptyShows"), false, "\uEC4A", Lang.T("Fluidez"), Lang.T("Média, 1% e 0,1% mais lentos, engasgos e o tempo de cada quadro."), "\uE9CA", Lang.T("O que acontecia"), Lang.T("Temperatura, clock, consumo e uso do processador e da placa."), "\uE73E", Lang.T("Diferença de verdade"), Lang.T("Digo se o ganho passa do sobe e desce normal ou se foi acaso."));
+            TestBlank_();
         }
         /// Something that failed before and the person should know about. One at a time, the most important first.
         void Trouble()
@@ -138,6 +138,9 @@ namespace BoxBox
             troubles = bad;
         }
         internal bool faked; string troubleFile; string[] troubles = new string[0];
+        /// It was on the screen and the person moved on: that is having seen it. A window hidden by a new error does not count, or its report would go away unseen.
+        bool troubleRead;
+        void TroubleLeft_() { if (troubleRead && Window.IsVisible) { troubleRead = false; Seen(); } }
         void Seen()
         {
             if (example) return; try { string crash = Path.Combine(Folder, "erro-da-janela.txt"); if (File.Exists(crash)) { string old = Path.Combine(Folder, "erro-da-janela-visto.txt"); File.Copy(crash, old, true); File.Delete(crash); } else foreach (string b in troubles) { File.Copy(b, b + "-visto", true); File.Delete(b); } } catch (IOException) { } catch (UnauthorizedAccessException) { } Trouble();
@@ -145,7 +148,7 @@ namespace BoxBox
         void WireBlanks()
         {
             WireHours();            Get<Button>("SearchGames").Click += delegate { Search(); }; Get<Button>("ByHand").Click += delegate { ByHand(); }; Get<Button>("ByHand2").Click += delegate { ByHand(); }; Get<Button>("PlayGame").Click += delegate { if (game != null) Start(game); };
-            Get<Button>("TroubleOpen").Click += delegate { if (troubleFile != null) Open(troubleFile); }; Get<Button>("TroubleDone").Click += delegate { Seen(); }; Blanks(); Trouble();
+            Get<Button>("TroubleOpen").Click += delegate { if (troubleFile != null) Open(troubleFile); }; Window.Closing += delegate { if (page == "now") TroubleLeft_(); }; Blanks(); Trouble();
         }
         /// The last thing the person sees when the window cannot go on. Built by hand, without the page that may be what broke.
         public static Window Oops(string error, Action again)
@@ -153,7 +156,7 @@ namespace BoxBox
             Window w = new Window(); w.Title = "Box Box"; w.Width = 520; w.SizeToContent = SizeToContent.Height; w.ResizeMode = ResizeMode.NoResize; w.WindowStartupLocation = WindowStartupLocation.CenterScreen; w.Background = new SolidColorBrush(Color.FromRgb(15, 16, 18)); w.Foreground = Brushes.White; w.FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"); w.FontSize = 14;
             StackPanel s = new StackPanel(); s.Margin = new Thickness(32, 28, 32, 28); Face f = new Face(); f.Width = f.Height = 76; f.HorizontalAlignment = HorizontalAlignment.Left; f.Dress(Form.All[0], Palette.All[0].For(true)); f.Mood = Mood.Hurt; s.Children.Add(f);
             TextBlock t = new TextBlock(); t.Text = Lang.T("A janela teve um erro"); t.FontSize = 26; t.FontWeight = FontWeights.SemiBold; t.Margin = new Thickness(0, 18, 0, 6); s.Children.Add(t); TextBlock m = new TextBlock(); m.Text = Lang.T("O controle do computador continua funcionando perto do relógio. Só esta janela precisa abrir de novo."); m.TextWrapping = TextWrapping.Wrap; m.LineHeight = 21; m.Opacity = .72; s.Children.Add(m);
-            Border b = new Border(); b.Background = new SolidColorBrush(Color.FromRgb(27, 28, 32)); b.CornerRadius = new CornerRadius(12); b.Padding = new Thickness(14, 10, 14, 12); b.Margin = new Thickness(0, 18, 0, 20); TextBlock e = new TextBlock(); e.Text = error; e.FontFamily = new FontFamily("Cascadia Mono, Consolas"); e.FontSize = 12; e.TextWrapping = TextWrapping.Wrap; e.Opacity = .8; e.MaxHeight = 90; b.Child = e; s.Children.Add(b);
+            Border b = new Border(); b.Background = new SolidColorBrush(Color.FromRgb(27, 28, 32)); b.CornerRadius = new CornerRadius(12); b.Padding = new Thickness(14, 10, 14, 12); b.Margin = new Thickness(0, 18, 0, 20); TextBlock e = new TextBlock(); e.Text = error; e.FontFamily = new FontFamily("Cascadia Mono, Consolas"); e.FontSize = 13; e.TextWrapping = TextWrapping.Wrap; e.Opacity = .8; e.MaxHeight = 90; b.Child = e; s.Children.Add(b);
             StackPanel r = new StackPanel(); r.Orientation = Orientation.Horizontal; Button go = Plain(Lang.T("Abrir de novo"), true); go.IsDefault = true; go.Click += delegate { w.Close(); again(); }; r.Children.Add(go); Button no = Plain(Lang.T("Fechar"), false); no.IsCancel = true; no.Click += delegate { w.Close(); }; r.Children.Add(no); s.Children.Add(r); w.Content = s; return w;
         }
         static Button Plain(string text, bool main)

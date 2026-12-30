@@ -57,11 +57,13 @@ namespace BoxBox
         static readonly Regex Polite = new Regex(@"^(?:(?:por favor|entao|agora|ai|ei|oi|voce (?:pode|consegue)|(?:pode|poderia|consegue)(?: me)?|(?:eu )?(?:quero|queria|preciso)(?: que)?(?: voce)?|me|please)\s+)+");
         /// Verbs that mostly say what something does, "faz tudo sozinho", "vai ficar bom", unless what comes next is the thing asked for.
         static readonly Regex Tells = new Regex(@"^(?:faz|us[ae]|ajuda|vai|va|joga|segue|resolve|serve)\s+(?!(?:um|uma|isso|isto|eu|me|meu|minha|pra mim|no|na|pro site)\b)");
+        /// Orders whose verb also tells what something does, "roda bem", "salva o dia": they only count with the thing they are done to right after. And the ones with no verb at all.
+        static readonly Regex Does = new Regex(@"^(?:(?:pul|mut|desmut|silenci|reinici|grav|bot|ativ|desativ|escolh|rod|trav|destrav|bloquei|desbloquei|pass|esvazi|agend|registr)(?:a|e|ar|er) (?:me |mais )?(?:o|a|os|as|um|uma|ess[ea]s?|est[ea]s?|isso|isto|meus?|minhas?|pr[ao]|\d+)\b|(?:salv|limp|deix)[ae] (?:o |a |os |as |ess[ea] |est[ea] )?(?:ultim[oa]s?|clipe|video|jogada|lixeira|tela|area|volume|brilho|som|janela)\b|(?:pul|mut|desmut|silenci)[ae]$|proxim[ao](?: (?:musica|faixa|video))?$|(?:musica|faixa) anterior$|modo \w+$|(?:timer|alarme) (?:de|para|pra|as|em) |(?:eu )?(?:quero|queria|preciso) (?:ouvir|saber|ver) )");
         /// Is this clearly an order or a question, and not a piece of what somebody was telling somebody else?
         internal static bool Clear(string rest)
         {
-            if (string.IsNullOrEmpty(rest)) return false; string p = string.Join(" ", Talk.Words(rest).ToArray()); if (p == "") return false; if (Cues.Stop(rest) || Course.Bye(rest) || Asks.IsMatch(p + " ")) return true; bool asked = Polite.IsMatch(p); p = Polite.Replace(p, ""); string[] w = p.Split(' '); if (Questions.IsMatch(p)) return true; if (w.Length < 2) return Orders.IsMatch(p) && rest.IndexOf(' ') < 0 || asked && Orders.IsMatch(p);
-            if (w[0].EndsWith("r") && !asked) return Reflex.Acts(rest); /* "facilitar a vida" tells, it does not ask */ if (Tells.IsMatch(p)) return Reflex.Acts(rest); if (Orders.IsMatch(w[0])) return !Regex.IsMatch(w[1], "^(?:e|muito|bem|mal|mais|demais|sempre|nunca|sentido|parte|tempo|falta|very|well|a lot)$"); return Reflex.Acts(rest) || rest.TrimEnd().EndsWith("?") && w.Length > 2;
+            if (string.IsNullOrEmpty(rest)) return false; string p = string.Join(" ", Talk.Words(rest).ToArray()); if (p == "") return false; if (Cues.Stop(rest) || Course.Bye(rest) || Asks.IsMatch(p + " ") || Does.IsMatch(p)) return true; bool asked = Polite.IsMatch(p); p = Polite.Replace(p, ""); string[] w = p.Split(' '); if (Questions.IsMatch(p) || Does.IsMatch(p)) return true; if (w.Length < 2) return Orders.IsMatch(p) && rest.IndexOf(' ') < 0 || asked && Orders.IsMatch(p);
+            if (w[0].EndsWith("r") && !asked) return Reflex.Acts(rest); /* "facilitar a vida" tells, it does not ask */ if (Regex.IsMatch(p, @"^vai? \p{L}+[aei]r\b")) return Orders.IsMatch(w[1]) && Reflex.Acts(string.Join(" ", w, 1, w.Length - 1)); /* "vai ficar bom" tells what will be */ if (Tells.IsMatch(p)) return Reflex.Acts(Regex.Replace(rest, @"\s+com\s.*$", "", RegexOptions.IgnoreCase)); /* "faz tudo junto com o jogo": "junto com" is no address */ if (Orders.IsMatch(w[0])) return !Regex.IsMatch(w[1], "^(?:e|muito|bem|mal|mais|demais|sempre|nunca|sentido|parte|tempo|falta|very|well|a lot)$"); return Reflex.Acts(rest) || rest.TrimEnd().EndsWith("?") && w.Length > 2;
         }
         /// Was the name said to call it, or is it only what is being talked of? before: the words in front of it; rest: what came after.
         /// busy: another program is listening to this microphone, so what is said is most likely for somebody else.
@@ -144,6 +146,9 @@ namespace BoxBox
         public void Hold(DateTime now) { if (now < awake && awake < now.AddSeconds(2)) awake = now.AddSeconds(2); if (part != null) held = now; if (said != null && after <= saidAt && now > saidAt) after = now; }
         /// After answering, it listens a little longer without needing the name: twice in a row at most or, in a conversation, for as long as the person goes on answering.
         public void Answered(DateTime end, bool on, bool chat = false) { said = null; if (on && follow < (chat ? 60 : 2)) { follow++; awake = end.AddSeconds(8); } else awake = DateTime.MinValue; }
+        /// It was stopped: neither the half of a sentence that was waiting for its end nor the rest of the last request come back after that.
+        public void Drop() { part = said = null; }
+        Hint Stopped() { Drop(); awake = DateTime.MinValue; return new Hint("stop", ""); }
         public void Note(DateTime now) { noting = now.AddSeconds(30); note = ""; awake = DateTime.MinValue; }
 
         /// To be called from time to time: a sentence that was waiting for its end, or a spoken note whose time is up.
@@ -168,9 +173,9 @@ namespace BoxBox
             if (tail == null) { Hint more = Grow(text, now); if (more != null) return more; }
             if (tail != null)
             {
-                follow = 0; if (tail == "") { awake = now.AddSeconds(8); return new Hint("call", ""); } if (Cues.Stop(tail)) { awake = DateTime.MinValue; return new Hint("stop", ""); } if (Course.Bye(tail)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (Cues.Unfinished(tail) || Course.Turning(tail)) { part = tail; held = now; awake = now.AddSeconds(8); return null; } awake = DateTime.MinValue; return Asked(tail, now);
+                follow = 0; if (tail == "") { awake = now.AddSeconds(8); return new Hint("call", ""); } if (Cues.Stop(tail)) return Stopped(); if (Course.Bye(tail)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (Cues.Unfinished(tail) || Course.Turning(tail)) { part = tail; held = now; awake = now.AddSeconds(8); return null; } awake = DateTime.MinValue; return Asked(tail, now);
             }
-            if (now < awake && (!busy || follow == 0 || Wake.Clear(text))) { if (Cues.Stop(text)) { awake = DateTime.MinValue; return new Hint("stop", ""); } if (follow > 0 && Course.Bye(text)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (follow == 0 || Talk.Words(text).Count >= 2 || Talk.In(Talk.Plain(text), "sim nao quero pode claro repete total proximo volta obrigado valeu")) { if (Cues.Unfinished(text) || Course.Turning(text)) { part = text; held = now; return null; } awake = DateTime.MinValue; return Asked(text, now); } }
+            if (now < awake && (!busy || follow == 0 || Wake.Clear(text))) { if (Cues.Stop(text)) return Stopped(); if (follow > 0 && Course.Bye(text)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (follow == 0 || Talk.Words(text).Count >= 2 || Talk.In(Talk.Plain(text), "sim nao quero pode claro repete total proximo volta obrigado valeu")) { if (Cues.Unfinished(text) || Course.Turning(text)) { part = text; held = now; return null; } awake = DateTime.MinValue; return Asked(text, now); } }
             if (d.Stove != null && Cook.Command(text) != null || d.Trip != null && Brain.Buying(text)) return new Hint("command", text);
             Said s = new Said(); s.At = now; s.Text = text; past.Add(s); return Watch(text, now, d);
         }

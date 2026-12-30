@@ -28,7 +28,7 @@ namespace BoxBox
         /// Looked at five times a second while the bar shows it.
         void Follow_()
         {
-            heeded = heed.Id; int s = heed.State; if (door.Visibility != Visibility.Visible) { body.Width = Wide_; pace.Stop(); Doors_(true, true); } if (heed.Live) { still = 0; Heeds_(); if (heed.Stopping) { tag.Text = Lang.T("Parando…"); stop.IsEnabled = false; } return; }
+            if (reach.Game != 0) { Away(false); return; } /* a game opened meanwhile: nothing of ours stays over it, and who listens tells of it there */ heeded = heed.Id; int s = heed.State; if (door.Visibility != Visibility.Visible) { body.Width = Wide_; pace.Stop(); Doors_(true, true); } if (heed.Live) { still = 0; Heeds_(); if (heed.Stopping) { tag.Text = Lang.T("Parando…"); stop.IsEnabled = false; } return; }
             if (s == Musing.Handed && ++still < 25) return; /* the order to work takes a moment to arrive */ watch.Stop(); waiting = false; if (s == Musing.None || s == Musing.Handed) { Away(false); return; } string say = Close_(s, heed.Said); End(say, s == Musing.Done || s == Musing.Halted); Closed_(s);
         }
         const double Wide_ = 620;

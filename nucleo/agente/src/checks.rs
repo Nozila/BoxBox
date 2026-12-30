@@ -1122,6 +1122,11 @@ pub fn widens<S: AsRef<str>>(request: &str, target: &str, others: &[S]) -> Optio
     Some(format!("“{}” vale para mais do que foi pedido. Nesta tela, “{}” vale só para isso", short(target, 60), short(narrow, 60)))
 }
 
+/// "A Ana não pode domingo, põe o Rafa": a day is not something to be done, so nothing was forbidden. `Wits.Reason_`.
+fn reason(no: &str) -> bool {
+    rx!(r"\b(?:domingo|segunda|terca|quarta|quinta|sexta|sabado|hoje|amanha|semana|manha|tarde|noite|feriado|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|sunday|monday|tuesday|wednesday|thursday|friday|saturday|today|tomorrow|tonight)$").hit(no)
+}
+
 /// "Não precisa regar hoje" and a button "Regar agora"; "salva meu jogo" and "Sair sem salvar": the button does the opposite of
 /// what was asked. Why, or None.
 pub fn opposes(request: &str, label: &str) -> Option<String> {
@@ -1133,7 +1138,7 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
     let order = rx!(r"(?:ar|er|ir)$").hit(first) || rx!(r"^(?:delete|erase|remove|send|buy|pay|purchase|disable|close|publish|post|enable)$").hit(first);
     for m in rx!(r"\b(?:nao|nunca|jamais|sem|nem|without|don'?t|do not) (?:(?:e|pra|para|precisa(?:va)?|quero|queria|que|voce|ele|ela|me|te|se|lhe|mais|deve|devia|pode|deixa|deixe|va|vai|pense|em|need|want|to|you|even) )*([a-z]{4,})\b").all(&t) {
         let (verb, v) = (group(&m, 1), root(group(&m, 1)));
-        if units(&v) < 3 || first.is_empty() || !same_deed(&mine, &v) || !order && first != verb {
+        if reason(group(&m, 0)) || units(&v) < 3 || first.is_empty() || !same_deed(&mine, &v) || !order && first != verb {
             continue;
         }
         let (from, to) = m.get(0).map_or((0, 0), |all| (all.start(), all.end()));

@@ -43,7 +43,7 @@ namespace BoxBox
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Plain(); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int List_([Out] IntPtr[] chips, out int n); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Pass(IntPtr chip, byte[] data);
         static T Call<T>(uint id) where T : class { IntPtr p = Query(id); if (p == IntPtr.Zero) throw new EntryPointNotFoundException(); return (T)(object)Marshal.GetDelegateForFunctionPointer(p, typeof(T)); }
         IntPtr chip; byte[] original; // original: the table found before the first change
-        int Open() { if (chip != IntPtr.Zero) return 0; int r = Call<Plain>(0x0150E828)(), n; if (r != 0) return r; IntPtr[] all = new IntPtr[64]; r = Call<List_>(0xE5AC921F)(all, out n); if (r != 0) return r; if (n < 1) return -6; chip = all[0]; return 0; }
+        int Open() { if (!CardLib.Same()) return -6; if (chip != IntPtr.Zero) return 0; int r = Call<Plain>(0x0150E828)(), n; if (r != 0) return r; IntPtr[] all = new IntPtr[64]; r = Call<List_>(0xE5AC921F)(all, out n); if (r != 0) return r; if (n < 1) return -6; chip = all[0]; return 0; }
         static byte[] Clean(int size, byte[] mask) { byte[] b = new byte[size]; BitConverter.GetBytes(size | 1 << 16).CopyTo(b, 0); if (mask != null) Array.Copy(mask, 4, b, 4, 32); return b; }
         int Take(out byte[] info, out byte[] status, out byte[] control)
         {

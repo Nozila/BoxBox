@@ -37,7 +37,7 @@ namespace BoxBox
             foreach (Session x in all) if (x != q && x.Id == q.Id && x.Part == q.Part && Fair(x)) { others++; best = Math.Max(best, x.Fps); sum += x.Fps; low += x.Low; } if (others < 3) return Mood.Calm;
             return q.Fps > best * 1.02 ? Mood.Record : q.Fps >= sum / others * 1.05 && q.Low >= low / others ? Mood.Better : Mood.Calm;
         }
-        static bool Fair(Session s) { return s.Fps > 0 && s.Seconds >= 300 && !s.Cut && s.Lock < .4; }
+        internal static bool Fair(Session s) { return s.Fps > 0 && s.Seconds >= 300 && !s.Cut && s.Lock < .4; }
 
         /// What it tells when clicked, the most useful first.
         public static List<Thought> Say(Stats s, List<Clue> clues, List<Insight> insights, List<Session> sessions, Forecast.State ahead)

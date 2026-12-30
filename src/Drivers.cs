@@ -10,7 +10,7 @@ namespace BoxBox
     /// One driver of a real part of this computer, and what Windows Update offers for it. Only read: installing stays with Windows.
     public sealed class Drive_
     {
-        public string Kind, Name, Version, Offer; public DateTime? Date, OfferDate; internal bool Looked; internal int Rank;
+        public string Kind, Name, Version, Offer; public DateTime? Date, OfferDate; internal bool Looked; internal int Rank; internal string Device;
         /// 1: there is a newer one. -1: what Windows offers is older than the one installed. 0: nothing to do.
         public int Newer { get { if (Offer == null) return 0; Version a, b; if (System.Version.TryParse(Version, out a) && System.Version.TryParse(Offer, out b) && a.Major == b.Major) return Math.Sign(b.CompareTo(a)); return Date == null || OfferDate == null ? 0 : Math.Sign(OfferDate.Value.CompareTo(Date.Value)); } }
     }
@@ -38,7 +38,7 @@ namespace BoxBox
         {
             if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(version) || Regex.IsMatch(maker ?? "", "^Microsoft", RegexOptions.IgnoreCase) || !Regex.IsMatch(device ?? "", group == "Bluetooth" ? @"^(?:usb|pci)\\" : @"^(?:pci|hdaudio|intelaudio)\\", RegexOptions.IgnoreCase)) return null;
             if (group == "System" && !Regex.IsMatch(name, "Management Engine Interface|Chipset|Dynamic Tuning|PSP Device", RegexOptions.IgnoreCase) || group == "MEDIA" && !Regex.IsMatch(name, "High Definition Audio|Realtek|Conexant|Cirrus|IDT", RegexOptions.IgnoreCase)) return null;
-            Drive_ d = new Drive_(); d.Rank = Array.FindIndex(Groups, delegate(string g) { return g.StartsWith(group + "|"); }); if (d.Rank < 0) return null; d.Kind = Groups[d.Rank].Split('|')[1]; d.Name = Clean(name); d.Version = version; DateTime t; if (DateTime.TryParseExact(date ?? "", new string[] { "M-d-yyyy", "MM-dd-yyyy" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out t) && t.Year >= 2010) d.Date = t; /* Intel dates some of them 1968 on purpose, so that any other wins */ return d;
+            Drive_ d = new Drive_(); d.Rank = Array.FindIndex(Groups, delegate(string g) { return g.StartsWith(group + "|"); }); if (d.Rank < 0) return null; d.Kind = Groups[d.Rank].Split('|')[1]; d.Name = Clean(name); d.Version = version; d.Device = device; DateTime t; if (DateTime.TryParseExact(date ?? "", new string[] { "M-d-yyyy", "MM-dd-yyyy" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out t) && t.Year >= 2010) d.Date = t; /* Intel dates some of them 1968 on purpose, so that any other wins */ return d;
         }
         internal static string Clean(string s) { return Regex.Replace(Regex.Replace(s, @"\((?:R|TM|C)\)|®|™", "", RegexOptions.IgnoreCase), @"\s*#\d+$|\s{2,}", " ").Trim(); }
         /// The number as the maker writes it: the one of NVIDIA is hidden in the last digits.
@@ -50,11 +50,14 @@ namespace BoxBox
             object session = null; try
             {
                 Type t = Type.GetTypeFromProgID("Microsoft.Update.Session"); if (t == null) return Lang.T("O Windows Update não está disponível neste computador."); session = Activator.CreateInstance(t); object found = Call(Call(session, "CreateUpdateSearcher"), "Search", "IsInstalled=0 and Type='Driver'"), list = Get(found, "Updates"); int n = Convert.ToInt32(Get(list, "Count")); List<string[]> offers = new List<string[]>();
-                for (int i = 0; i < n; i++) { object u = list.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, list, new object[] { i }); offers.Add(new string[] { Get(u, "Title") as string, Get(u, "DriverModel") as string, Convert.ToDateTime(Get(u, "DriverVerDate")).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Get(u, "DriverClass") as string }); } Match_(mine, offers); Firmware = Firm(offers); return null;
+                for (int i = 0; i < n; i++) { object u = list.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, list, new object[] { i }); offers.Add(new string[] { Get(u, "Title") as string, Get(u, "DriverModel") as string, Convert.ToDateTime(Get(u, "DriverVerDate")).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Get(u, "DriverClass") as string }); } Match_(mine, offers); Firmware = Firm(offers); Offers = offers; Official.Ask(mine); return null;
             }
             catch (TargetInvocationException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (COMException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (MissingMemberException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (InvalidCastException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou consultar as atualizações."); }
             finally { if (session != null && Marshal.IsComObject(session)) Marshal.ReleaseComObject(session); }
         }
+        internal static List<string[]> Offers = new List<string[]>(); // the last answer, to be kept
+        /// What Windows Update said the last time, put again beside the drivers of now. false: what was kept is of no use.
+        internal static bool Back(List<Drive_> mine, string kept) { if (kept == null) return false; try { List<string[]> l = Ai.Js().Deserialize<List<string[]>>(kept); if (l == null || l.Exists(delegate(string[] o) { return o == null || o.Length < 3; })) return false; Match_(mine, l); Firmware = Firm(l); return true; } catch (ArgumentException) { } catch (InvalidOperationException) { } return false; }
         /// Firmware of the computer, the BIOS included, that the maker sends through Windows itself.
         internal static List<string> Firmware = new List<string>(); internal static List<string> Firm(List<string[]> offers) { List<string> l = new List<string>(); foreach (string[] o in offers) if (o.Length > 3 && "Firmware".Equals(o[3], StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(o[0])) l.Add(Clean(o[0])); return l; }
         /// offers: title, model and date, as Windows Update writes them. The version is only in the title.

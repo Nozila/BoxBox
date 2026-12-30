@@ -32,6 +32,11 @@ fn key(x: &str) -> Option<Key> {
     Some(Key { name: x.to_owned(), code })
 }
 
+/// The number of a key that has this name.
+pub fn code(name: &str) -> Option<u8> {
+    key(name).map(|k| k.code)
+}
+
 /// "w 3s": for how many seconds it stays down, up to 10. 0 is a press like any other.
 pub fn held(text: &str) -> u32 {
     let m = rx!(r"\S\s+([0-9]{1,2})\s?s$").caps(text);

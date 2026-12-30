@@ -417,6 +417,20 @@ pub fn fact(request: &str, screen: &str) -> Option<String> {
     asked.then(|| format!("{}.", says.join(", ")))
 }
 
+/// "Tira a cebola do meu lanche", with "Lanche da casa" in the window in front: what is there has a name that the request uses. That
+/// name, or None. `Runner.Here`.
+pub fn here(request: &str, seen: &Sight) -> Option<String> {
+    let long = |s: &str| words(s).into_iter().filter(|w| units(w) > 4).collect::<Vec<_>>();
+    let ask = long(request);
+    if ask.is_empty() || seen.shut.is_some() {
+        return None;
+    }
+    let first = |w: &str| w.chars().take(6).collect::<String>();
+    let same = |a: &String, w: &String| a == w || units(a) > 5 && units(w) > 5 && first(a) == first(w);
+    let speaks = |x: &&Spot| !x.off && !x.name.is_empty() && units(&x.name) < 80 && long(&x.name).iter().any(|w| ask.iter().any(|a| same(a, w)));
+    seen.spots.iter().find(speaks).map(|x| x.name.clone())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

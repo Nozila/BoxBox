@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 
 namespace BoxBox
@@ -17,13 +18,13 @@ namespace BoxBox
         internal static int[] Warmth(int a, int b, int now) { return a >= 40 && b <= 110 && b > a && now >= a && now <= b ? new int[] { a, b, now } : new int[] { 0, 0, 0 }; }
         int[] WarmRange() { try { uint a, b, now; if (WarmAt(device, Lowest, out a) == 0 && WarmAt(device, Highest_, out b) == 0 && WarmAt(device, Current_, out now) == 0) return Warmth((int)a, (int)b, (int)now); } catch (EntryPointNotFoundException) { } return Warmth(0, 0, 0); }
         /// Only the elevated helper may. 0 gives back what was there. What was never changed is never written.
-        public int Warm(int degrees)
+        [HandleProcessCorruptedStateExceptions] public int Warm(int degrees)
         {
             try
             {
                 if (degrees == 0 && warmWas == 0) return 0; if (!Open()) return 999; int[] r = WarmRange(); if (r[1] == 0) return 3; if (warmWas == 0) warmWas = r[2]; int to = degrees == 0 ? warmWas : Math.Max(r[0], Math.Min(r[1], degrees)), want = to, e = WarmSet(device, Current_, ref want); uint back; if (e == 0 && (WarmAt(device, Current_, out back) != 0 || back != to)) e = 996; if (degrees == 0 && e == 0) warmWas = 0; return e;
             }
-            catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
+            catch (AccessViolationException) { CardLib.Fell(); broken = true; return 995; } catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
         }
         /// The clock of the memory, and the fans in percent where the card tells them.
         void Aside(Stats s) { uint v; if (Clock(device, 2, out v) == 0 && v > 0) s.VideoMhz = v; if (noShare) return; try { int e = FanShare(device, out v); if (e == 0 && v <= 200) s.FanShare = (int)v; else if (e == 3) noShare = true; } catch (EntryPointNotFoundException) { noShare = true; } }

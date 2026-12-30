@@ -64,11 +64,11 @@ namespace BoxBox
         }
         /// Channels in use, from the names the board gives to the slots: "Controller0-ChannelA", "ChannelB-DIMM0", "DIMM_A2", "P0 CHANNEL A".
         internal static int Channels(List<string> places) { List<string> seen = new List<string>(); foreach (string p in places) { string u = p.ToUpperInvariant(); System.Text.RegularExpressions.Match c = System.Text.RegularExpressions.Regex.Match(u, @"CONTROLLER\s*(\d)"), h = System.Text.RegularExpressions.Regex.Match(u, @"CHANNEL\s*([A-H0-9])|DIMM[_\s]?([A-H])\d"); if (!h.Success) return 0; string k = c.Groups[1].Value + h.Groups[1].Value + h.Groups[2].Value; if (!seen.Contains(k)) seen.Add(k); } return seen.Count; }
-        static void Card(Action<string, string, string, string, string, string, string, string> put)
+        [System.Runtime.ExceptionServices.HandleProcessCorruptedStateExceptions] static void Card(Action<string, string, string, string, string, string, string, string> put)
         {
             try
             {
-                IntPtr d; if (nvmlInit_v2() == 0) try
+                IntPtr d; if (CardLib.Same() && nvmlInit_v2() == 0) try
                 {
                     Space bar, all; uint most, now, gen; if (nvmlDeviceGetHandleByIndex_v2(0, out d) == 0)
                     {
@@ -76,9 +76,9 @@ namespace BoxBox
                         if (nvmlDeviceGetMaxPcieLinkWidth(d, out most) == 0 && nvmlDeviceGetCurrPcieLinkWidth(d, out now) == 0 && nvmlDeviceGetMaxPcieLinkGeneration(d, out gen) == 0) put("pcie", Lang.T("Peças"), now < most ? "warn" : "good", Lang.T("Ligação da placa"), "PCIe " + gen + ".0 x" + now, now < most ? Lang.T("Ela aceita x") + most + Lang.T(". Pode ser economia de energia: confira de novo com um jogo aberto.") : Lang.T("Todas as pistas que ela aceita estão em uso."), null, null);
                     }
                 }
-                finally { nvmlShutdown(); }
+                finally { if (!CardLib.Gone) nvmlShutdown(); }
             }
-            catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { }
+            catch (AccessViolationException) { CardLib.Fell(); } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { }
             int plan = Scheduling(); if (plan < 0) return; bool h = plan == 1; put("hags", "Windows", "info", Lang.T("Agendamento de GPU por hardware"), h ? Lang.T("Ligado") : Lang.T("Desligado"), h ? Lang.T("A geração de quadros da NVIDIA precisa dele.") : Lang.T("A geração de quadros da NVIDIA só funciona com ele ligado. Fora isso, meça antes de decidir."), Lang.T("Abrir no Windows"), "ms-settings:display-advancedgraphics");
         }
         [StructLayout(LayoutKind.Sequential)] struct Adapters { public uint Count; public IntPtr List; } [StructLayout(LayoutKind.Sequential)] struct Question { public uint Adapter; public int Kind; public IntPtr Data; public uint Size; } [StructLayout(LayoutKind.Sequential)] struct Handle { public uint Adapter; }

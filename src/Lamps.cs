@@ -25,16 +25,20 @@ namespace BoxBox
     /// went to sleep takes a while to say nothing, and the keyboard must not wait for it.
     internal sealed class Lamps : IDisposable
     {
-        sealed class Held { public ILamp Lamp; public Rgb[] Sent; public byte[] Twin; public string Worn; public double At, Whole; public int Bad; }
-        readonly object gate = new object(); readonly AutoResetEvent wake = new AutoResetEvent(false); readonly Thread thread; readonly List<Held> held = new List<Held>(); Rgb[] next; volatile bool on, stopping; volatile string story;
-        public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; public Func<List<ILamp>> Find; public double Again = 30, Calm = 2; // Calm: how long a colour has to stay before it goes to a lamp that keeps it
+        sealed class Held { public ILamp Lamp; public Rgb[] Sent; public byte[] Twin; public string Worn; public double At, Whole; public int Bad; /* on its own grid, so that a late step does not push the next ones */ public void Went(double now) { At = now - At < 2 * Lamp.Gap ? At + Lamp.Gap : now; } }
+        readonly object gate = new object(); readonly AutoResetEvent wake = new AutoResetEvent(false); readonly Stopwatch clock = Stopwatch.StartNew(); double moved; readonly Thread thread; readonly List<Held> held = new List<Held>(); Rgb[] next; volatile bool on, stopping; volatile string story;
+        public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; internal Func<bool> Dark = delegate { return Eyes.Dark; }; internal Func<int> Plugged = delegate { return Hid.Count(); }; internal Func<bool> Windows_ = delegate { return Hid.WindowsLights(); }; public Func<List<ILamp>> Find; public double Again = 30, Calm = 2; // Calm: how long a colour has to stay before it goes to a lamp that keeps it
         public string Story { get { return story; } } // what was found, for the person; null while the option is off
         public Lamps() { Find = delegate { return Look(); }; thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; thread.Start(); }
         public void Enable(bool v) { if (on == v) return; on = v; wake.Set(); }
+        Dictionary<string, LampTaste> tastes = new Dictionary<string, LampTaste>(); volatile LampSeen[] seen = new LampSeen[0]; internal LampSeen[] Seen { get { return seen; } }
+        /// Who follows and how each one is corrected, by name.
+        public void Taste(Dictionary<string, LampTaste> all) { Dictionary<string, LampTaste> c = new Dictionary<string, LampTaste>(); if (all != null) foreach (KeyValuePair<string, LampTaste> t in all) if (t.Value != null) c[t.Key] = t.Value.Copy(); lock (gate) tastes = c; wake.Set(); }
+        LampTaste Of(ILamp l) { LampTaste t; lock (gate) return tastes.TryGetValue(l.Name, out t) ? t : new LampTaste { On = !(l is IShy) }; }
         byte[] like; DateTime liked;
         /// An effect that never stops cannot be copied colour by colour to a keyboard that keeps them: it gets its own effect of the same kind, once. Null: follow the colours.
         public void Like(byte[] twin) { lock (gate) { if (twin == null && like == null || twin != null && Sonix.Same(twin, like)) return; like = twin; liked = DateTime.UtcNow; } wake.Set(); }
-        public void Show(Rgb[] frame) { lock (gate) next = (Rgb[])frame.Clone(); }
+        public void Show(Rgb[] frame) { lock (gate) { if (Far(frame, next) > 0) moved = clock.Elapsed.TotalSeconds; next = (Rgb[])frame.Clone(); } }
         internal static uint Word(Rgb c) { return (uint)(c.Byte(0) << 16 | c.Byte(1) << 8 | c.Byte(2)); }
         internal static int Far(Rgb[] a, Rgb[] b) { if (a == null || b == null || a.Length != b.Length) return 255; int d = 0; for (int i = 0; i < a.Length; i++) d = Math.Max(d, Engine.Distance(Word(a[i]), Word(b[i]))); return d; }
         static bool Black(Rgb[] f) { foreach (Rgb c in f) if (Word(c) != 0) return false; return true; }
@@ -43,48 +47,53 @@ namespace BoxBox
         /// The light chosen for the mouse itself, for when it does not follow the keyboard. null: as the mouse has it. name: only the lamp with this name.
         public void Own(MouseLight l, string name) { if (l != null && (l.Mode == "" || name == null)) l = null; lock (gate) { if ((l == null ? "" : l.Key + name) == (own == null ? "" : own.Key + whose)) return; own = l == null ? null : l.Copy(); whose = name; } wake.Set(); }
         /// One look at the light of the mouse alone. The mouse runs the effect by itself, so it is sent once and then only checked.
-        int Solo(MouseLight l, string name, Stopwatch clock, ref double search)
+        int Solo(MouseLight l, string name, ref double search)
         {
             double idle = Idle(), now = clock.Elapsed.TotalSeconds; if (l.Rest == 0 && idle > 60) { Let(false); return 1000; } bool dark = l.Rest > 0 && idle >= l.Rest * 60; if (dark && held.Count == 0) return 1000;
             if (held.Count == 0 && now >= search) { foreach (ILamp x in Find()) { Logi m = x as Logi; if (m != null && m.Name == name) held.Add(new Held { Lamp = x, At = -99 }); else x.Close(); } search = clock.Elapsed.TotalSeconds + Again; }
-            string want = l.Key + (dark ? "|off" : ""); for (int i = held.Count - 1; i >= 0; i--)
-            {
-                Held h = held[i]; Logi m = (Logi)h.Lamp; now = clock.Elapsed.TotalSeconds; bool same = h.Worn == want; if (same && (dark || now - h.Whole <= 10) || now - h.At < h.Lamp.Gap) continue; h.At = now; if (same && m.Kept) { h.Whole = now; h.Bad = 0; continue; }
-                if (m.Wear(l, dark)) { h.Worn = want; h.Whole = now; h.Bad = 0; } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); }
-            }
+            for (int i = held.Count - 1; i >= 0; i--) if (!Worn_(held[i], l, dark)) { held[i].Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, clock.Elapsed.TotalSeconds + 5); }
             return 500;
         }
-        void Drop() { Let(true); foreach (Held h in held) h.Lamp.Close(); held.Clear(); }
+        /// False when it stopped answering.
+        bool Worn_(Held h, MouseLight l, bool dark)
+        {
+            string want = l.Key + (dark ? "|off" : ""); Logi m = (Logi)h.Lamp; double now = clock.Elapsed.TotalSeconds; bool same = h.Worn == want; if (same && (dark || now - h.Whole <= 10) || now - h.At < h.Lamp.Gap) return true; h.At = now; if (same && m.Kept) { h.Whole = now; h.Bad = 0; return true; }
+            if (m.Wear(l, dark)) { h.Worn = want; h.Sent = null; h.Whole = now; h.Bad = 0; return true; } return ++h.Bad < 3;
+        }
+        void Drop() { Let(true); foreach (Held h in held) h.Lamp.Close(); held.Clear(); seen = new LampSeen[0]; }
+        /// Something was plugged in or pulled out: everything is looked for again. What keeps the colour in a memory is not made to write it twice.
+        void Again_() { Let(false); foreach (Held h in held) h.Lamp.Close(); held.Clear(); }
         void Run()
         {
-            Stopwatch clock = Stopwatch.StartNew(); double search = 0, moved = 0; Rgb[] before = null; bool alone = false;
-            while (!stopping) try
+            double search = 0, look = 0, tell = 0; int plugged = -1, had = -1; bool alone = false; using (Metre pace = new Metre(wake)) while (!stopping) try
             {
-                MouseLight mine; string name; lock (gate) { mine = own; name = whose; } if (alone != (!on && mine != null)) { alone = !alone; Drop(); search = 0; before = null; } if (alone) { story = null; wake.WaitOne(Solo(mine, name, clock, ref search)); continue; }
-                if (!on) { Drop(); story = null; search = 0; before = null; wake.WaitOne(); continue; }
-                Rgb[] f; lock (gate) f = next; double now = clock.Elapsed.TotalSeconds; if (f == null) { wake.WaitOne(200); continue; }
+                MouseLight mine; string name; lock (gate) { mine = own; name = whose; } if (alone != (!on && mine != null)) { alone = !alone; Drop(); search = 0; } if (alone) { story = null; wake.WaitOne(Solo(mine, name, ref search)); continue; }
+                if (!on) { Drop(); story = null; search = tell = 0; plugged = -1; wake.WaitOne(); continue; }
+                Rgb[] f; double last; lock (gate) { f = next; last = moved; } double now = clock.Elapsed.TotalSeconds; if (f == null) { wake.WaitOne(200); continue; }
                 // Nobody here: a wireless mouse has to be able to sleep. Lights that are off stay off.
                 if (Idle() > 60 && !Black(f)) { Let(false); wake.WaitOne(1000); continue; }
-                if (held.Count == 0 && now >= search) { foreach (ILamp l in Find()) held.Add(new Held { Lamp = l, At = -99 }); search = clock.Elapsed.TotalSeconds + Again; Tell(); }
-                bool settled = Far(f, before) == 0; before = f; if (!settled) moved = clock.Elapsed.TotalSeconds;
+                if (now >= look) { look = now + 3; int n = Plugged(); if (plugged >= 0 && n != plugged) { Again_(); search = 0; } plugged = n; }
+                if (held.Count == 0 && now >= search) { foreach (ILamp l in Find()) held.Add(new Held { Lamp = l, At = -99 }); search = clock.Elapsed.TotalSeconds + Again; }
+                bool settled = now - last > .4; double soon = settled ? .25 : .1;
                 for (int i = held.Count - 1; i >= 0; i--)
                 {
-                    Held h = held[i]; now = clock.Elapsed.TotalSeconds; Sonix own = h.Lamp as Sonix; byte[] twin = null; double since = 0; if (own != null && !(Black(f) && now - moved >= Calm)) lock (gate) { twin = like; since = (DateTime.UtcNow - liked).TotalSeconds; }
+                    Held h = held[i]; now = clock.Elapsed.TotalSeconds; Sonix own = h.Lamp as Sonix; byte[] twin = null; double since = 0; LampTaste taste = Of(h.Lamp); if (!taste.On) { Logi solo = h.Lamp as Logi; if (mine != null && solo != null && solo.Name == name) { if (!Worn_(h, mine, false)) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); } } else if (h.Sent != null || h.Worn != null || h.Twin != null) { h.Lamp.Free(); h.Sent = null; h.Worn = null; h.Twin = null; } continue; } h.Worn = null; if (own != null && !(Black(f) && now - last >= Calm)) lock (gate) { twin = like; since = (DateTime.UtcNow - liked).TotalSeconds; }
                     if (twin != null)
                     {
-                        if (since < Calm || now - h.At < h.Lamp.Gap || Sonix.Same(twin, h.Twin) && now - h.Whole <= 30) continue; h.At = now; if (own.Wear(twin)) { h.Twin = twin; h.Sent = f; h.Whole = now; h.Bad = 0; } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); Tell(); } continue;
+                        if (since < Calm || now - h.At < h.Lamp.Gap || Sonix.Same(twin, h.Twin) && now - h.Whole <= 30) continue; h.At = now; if (own.Wear(twin)) { h.Twin = twin; h.Sent = f; h.Whole = now; h.Bad = 0; } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); } continue;
                     }
-                    if (h.Twin != null) { h.Twin = null; h.Whole = -99; } if (h.Lamp.Keeps && now - moved < Calm) continue; int far = Far(f, h.Sent); bool whole = now - h.Whole > 30; /* it slept, or another program changed it */ if (now - h.At < h.Lamp.Gap || !whole && (far == 0 || far < 8 && !settled)) continue;
-                    h.At = now; if (h.Lamp.Set(f)) { h.Sent = f; h.Whole = now; h.Bad = 0; } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); Tell(); }
+                    if (h.Twin != null) { h.Twin = null; h.Whole = -99; } if (h.Lamp.Keeps && now - last < Calm) continue; if (!h.Lamp.Keeps && !settled) soon = Math.Min(soon, Math.Max(.01, h.At + h.Lamp.Gap - now)); Rgb[] fit = taste.Fit(f); int far = Far(fit, h.Sent); Blue blue = h.Lamp as Blue; bool whole = now - h.Whole > (blue != null && blue.Hushed ? 2 : 30) && !Dark(); /* it slept, or another program changed it; with the screen off everything stands still */ if (now - h.At < h.Lamp.Gap - .002 || !whole && (far == 0 || far < 8 && !settled)) continue;
+                    h.Went(now); if (h.Lamp.Set(fit)) { h.Sent = fit; h.Whole = now; h.Bad = 0; if (!settled && !h.Lamp.Keeps) soon = Math.Min(soon, Math.Max(.01, h.At + h.Lamp.Gap - clock.Elapsed.TotalSeconds)); } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); }
                 }
-                wake.WaitOne(held.Count == 0 ? 1000 : settled ? 250 : 100);
+                if (held.Count != had || now >= tell) { had = held.Count; tell = now + 1; Tell(); } pace.Wait(held.Count == 0 ? 1 : soon);
             }
-            catch (Exception) { try { Drop(); } catch (Exception) { held.Clear(); } before = null; search = clock.Elapsed.TotalSeconds + 5; story = Lang.T("A conversa com os aparelhos com luz falhou. Tento de novo sozinho."); wake.WaitOne(5000); } // a lamp that breaks takes only the lamps with it
+            catch (Exception) { try { Drop(); } catch (Exception) { held.Clear(); } search = clock.Elapsed.TotalSeconds + 5; story = Lang.T("A conversa com os aparelhos com luz falhou. Tento de novo sozinho."); wake.WaitOne(5000); } // a lamp that breaks takes only the lamps with it
             try { Drop(); } catch (Exception) { }
         }
         void Tell()
         {
-            if (held.Count > 0) { List<string> n = new List<string>(); foreach (Held h in held) if (!n.Contains(h.Lamp.Name)) n.Add(h.Lamp.Name); story = Lang.T("Seguindo a cor do teclado: ") + string.Join(", ", n.ToArray()) + "."; }
+            List<LampSeen> all = new List<LampSeen>(); List<string> n = new List<string>(); bool open = false; foreach (Held h in held) { ILamp l = h.Lamp; if (all.Exists(delegate(LampSeen x) { return x.Name == l.Name; })) continue; bool follows = Of(l).On; open |= follows && l is Row; all.Add(new LampSeen { Name = l.Name, On = follows, Keeps = l.Keeps, Kind = l is Blue ? "mic" : l is Sonix || l is Via || l is Row && ((Row)l).Board ? "keys" : l is Logi ? "mouse" : "" }); if (follows) n.Add(l.Name); } seen = all.ToArray();
+            if (held.Count > 0) story = n.Count == 0 ? Lang.T("Nenhum aparelho escolhido para seguir a cor.") : Lang.T("Na mesma cor: ") + string.Join(", ", n.ToArray()) + "." + (open && Windows_() ? Lang.T(" A Iluminação Dinâmica do Windows também está ligada e disputa a cor. Desligue em Configurações, Personalização.") : "");
             else story = busy ? Lang.T("O Logitech G HUB está aberto e é ele que manda na luz. Feche o G HUB para o Box Box assumir.") : mute ? Lang.T("Um aparelho com luz foi encontrado, mas não respondeu.") : Lang.T("Nenhum aparelho que aceite cor foi encontrado. Alguns teclados não aceitam cor por Bluetooth, só pelo cabo ou pelo receptor.");
         }
         public void Dispose() { stopping = true; wake.Set(); thread.Join(4000); }
@@ -96,9 +105,9 @@ namespace BoxBox
             List<ILamp> l = new List<ILamp>(); busy = mute = false; bool hub = false; foreach (Process p in Process.GetProcessesByName("lghub_agent")) { hub = true; p.Dispose(); }
             foreach (Hid.Port p in Hid.Ports())
             {
-                if (stopping || !on) break; bool logi = Logi.Speaks(p), sonix = Sonix.Mine(p); if (!logi && !sonix && p.Page != 0x59) continue;
-                if (logi && hub) { busy = true; continue; } DateTime until; if (silent.TryGetValue(p.Path, out until) && DateTime.UtcNow < until) { mute = true; continue; } int had = l.Count;
-                if (logi) { Hid.Wire w = Hid.Wire.Open(p.Path); if (w != null) { foreach (Logi one in Logi.All(w)) l.Add(one); if (l.Count == had) w.Close(); } } else if (sonix) { Hid.Wire w = Hid.Wire.Open(p.Path, 64); Sonix k = w == null ? null : Sonix.Open(w, p.Name, Sonix.NoteFor(p), Sonix.Newer(p)); if (k != null) l.Add(k); else if (w != null) w.Close(); } else { Row r = Row.Open(p); if (r != null) l.Add(r); }
+                if (stopping || !on) break; bool logi = Logi.Speaks(p), sonix = Sonix.Mine(p), via = Via.Mine(p), mic = YetiMic.Mine(p); if (!logi && !sonix && !via && !mic && p.Page != 0x59) continue;
+                if ((logi || mic) && hub) { busy = true; continue; } DateTime until; if (silent.TryGetValue(p.Path, out until) && DateTime.UtcNow < until) { mute = true; continue; } int had = l.Count;
+                if (logi) { Hid.Wire w = Hid.Wire.Open(p.Path); if (w != null) { foreach (Logi one in Logi.All(w)) l.Add(one); if (l.Count == had) w.Close(); } } else if (sonix) { Hid.Wire w = Hid.Wire.Open(p.Path, 64); Sonix k = w == null ? null : Sonix.Open(w, p.Name, Sonix.NoteFor(p), Sonix.Newer(p)); if (k != null) l.Add(k); else if (w != null) w.Close(); } else if (via) { Hid.Wire w = Hid.Wire.Open(p.Path, 33); Via k = w == null ? null : Via.Open(w, p.Name); if (k != null) l.Add(k); else if (w != null) w.Close(); } else if (mic) { Hid.Port at = p; l.Add(new Blue(delegate { Hid.Wire w = Hid.Wire.Open(at.Path); if (w == null) return null; YetiMic y = YetiMic.Open(w); if (y == null) w.Close(); return y; })); } else { Row r = Row.Open(p); if (r != null) l.Add(r); }
                 if (l.Count == had && !logi) { mute = true; silent[p.Path] = DateTime.UtcNow.AddMinutes(10); }
             }
             return l;
@@ -172,7 +181,7 @@ namespace BoxBox
         {
             if (!Take()) return false; Rgb c; if (dark || l.Mode == "off" || !Rgb.TryHex(l.Color, out c)) c = new Rgb(); byte strength = (byte)l.Strength; for (byte z = 0; z < still.Length; z++)
             {
-                byte[] t = Ten(c); if (!dark && l.Mode == "breath" && breath[z] != None) { t[3] = (byte)(l.Period >> 8); t[4] = (byte)l.Period; t[6] = strength; if (!Put(z, breath[z], t)) return false; }
+                byte[] t = Ten(c); if (!dark && l.Mode == "breath" && breath[z] != None) { t[3] = (byte)(l.Period >> 8); t[4] = (byte)l.Period; t[5] = (byte)l.Curve; t[6] = strength; if (!Put(z, breath[z], t)) return false; }
                 else if (!dark && l.Mode == "cycle" && cycle[z] != None) { t = new byte[10]; t[5] = (byte)(l.Period >> 8); t[6] = (byte)l.Period; t[7] = strength; if (!Put(z, cycle[z], t)) return false; }
                 else if (still[z] != None && !Put(z, still[z], Ten(new Rgb(c.R * l.Strength / 100, c.G * l.Strength / 100, c.B * l.Strength / 100)))) return false;
             }
@@ -228,23 +237,51 @@ namespace BoxBox
     /// Lights that follow the open standard of Windows (HID LampArray, "Dynamic Lighting"), of any maker.
     internal sealed class Row : ILamp
     {
-        readonly SafeFileHandle file; readonly int size, last; readonly byte range, control; readonly bool board; bool taken; public string Name { get; private set; } public double Gap { get; private set; } public bool Keeps { get { return false; } }
-        Row(SafeFileHandle h, Hid.Port p, byte[] about) { file = h; size = p.Feature; range = p.Reports[0x61]; control = p.Reports[0x71]; last = BitConverter.ToUInt16(about, 1) - 1; board = BitConverter.ToInt32(about, 15) == 1; Name = p.Name == "" || p.Name.Contains("VHF") ? Lang.T("aparelho com luz") : p.Name; Gap = Math.Max(.1, BitConverter.ToInt32(about, 19) / 1000000.0); }
+        readonly SafeFileHandle file; readonly int size, last; readonly byte range, control, many; readonly bool board; readonly double[] at; /* where each light is, 0 left to 1 right; null when it did not say */ Rgb[] sent; bool taken; internal bool Board { get { return board; } } public string Name { get; private set; } public double Gap { get; private set; } public bool Keeps { get { return false; } }
+        Row(SafeFileHandle h, Hid.Port p, byte[] kinds, byte[] about) { file = h; size = p.Feature; range = kinds[4]; control = kinds[5]; many = kinds[3]; last = BitConverter.ToUInt16(about, 1) - 1; board = BitConverter.ToInt32(about, 15) == 1; Name = p.Name == "" || p.Name.Contains("VHF") ? Lang.T("aparelho com luz") : p.Name; Gap = Math.Max(.1, BitConverter.ToInt32(about, 19) / 1000000.0); if (board && many != 0 && kinds[1] != 0 && kinds[2] != 0 && size >= 51) at = Places(kinds[1], kinds[2], BitConverter.ToInt32(about, 3)); }
+        /// Which report is which: attributes, question and answer about one light, several lights, a range of them and who is in charge. The count of lights is in two of them, so each one is told by what only it has. pairs: report << 16 | usage.
+        internal static byte[] Sort(ICollection<int> pairs, IDictionary<int, int> slots)
+        {
+            byte[] k = new byte[6]; for (int r = 0; r < 256; r++) { int b = r << 16; bool id = pairs.Contains(b | 0x21), red = pairs.Contains(b | 0x51); if (pairs.Contains(b | 0x04)) k[0] = (byte)r; if (pairs.Contains(b | 0x23)) k[2] = (byte)r; else if (id && !red) k[1] = (byte)r; if (pairs.Contains(b | 0x61)) k[4] = (byte)r; else if (id && red && slots.ContainsKey(r) && slots[r] == 8) k[3] = (byte)r; if (pairs.Contains(b | 0x71)) k[5] = (byte)r; } return k;
+        }
+        /// Asked once: after each answer the thing itself goes to the next light.
+        double[] Places(byte question, byte answer, int width)
+        {
+            if (width <= 0 || last < 1 || last > 511) return null; byte[] b = new byte[size]; b[0] = question; if (!Hid.HidD_SetFeature(file, b, b.Length)) return null; double[] l = new double[last + 1]; for (int i = 0; i <= last; i++) { b = new byte[size]; b[0] = answer; if (!Hid.HidD_GetFeature(file, b, b.Length) || BitConverter.ToUInt16(b, 1) != i) return null; l[i] = Rgb.Clamp(BitConverter.ToInt32(b, 3) / (double)width); } return l;
+        }
+        /// The colour at a place between the three zones, going around the circle of colours by the short way: a straight mix of two of them would pass through gray.
+        internal static Rgb Between(Rgb[] f, double x)
+        {
+            double p = Rgb.Clamp(x) * (f.Length - 1); int i = Math.Min((int)p, Math.Max(0, f.Length - 2)); if (f.Length == 1) return f[0]; double t = p - i, h, s, v, k, r, w; f[i].ToHsv(out h, out s, out v); f[i + 1].ToHsv(out k, out r, out w); if (s < .05 || r < .05 || v < .02 || w < .02) return Rgb.Mix(f[i], f[i + 1], t); double d = k - h; d -= Math.Round(d); return Rgb.Hsv(h + d * t, s + (r - s) * t, v + (w - v) * t);
+        }
+        /// Up to eight lights at once: how many, whether it is the last part of this moment, their numbers and their colours.
+        internal static byte[] Eight(int size, byte report, List<int> ids, Rgb[] c, bool end) { byte[] b = new byte[size]; b[0] = report; b[1] = (byte)ids.Count; b[2] = (byte)(end ? 1 : 0); for (int k = 0; k < ids.Count; k++) { int i = ids[k]; b[3 + k * 2] = (byte)i; b[4 + k * 2] = (byte)(i >> 8); b[19 + k * 4] = (byte)c[i].Byte(0); b[20 + k * 4] = (byte)c[i].Byte(1); b[21 + k * 4] = (byte)c[i].Byte(2); b[22 + k * 4] = 255; } return b; }
         internal static Row Open(Hid.Port p)
         {
-            if (p.Feature < 23 || !p.Reports.ContainsKey(3) || !p.Reports.ContainsKey(0x61) || !p.Reports.ContainsKey(0x71)) return null; SafeFileHandle h = Hid.Open(p.Path, false); if (h == null) return null; byte[] b = new byte[p.Feature]; b[0] = p.Reports[3]; if (Hid.HidD_GetFeature(h, b, b.Length) && BitConverter.ToUInt16(b, 1) > 0) return new Row(h, p, b); h.Dispose(); return null;
+            byte[] k = Sort(p.Pairs, p.Slots); if (p.Feature < 23 || k[0] == 0 || k[4] == 0 || k[5] == 0) return null; SafeFileHandle h = Hid.Open(p.Path, false); if (h == null) return null; byte[] b = new byte[p.Feature]; b[0] = k[0]; if (Hid.HidD_GetFeature(h, b, b.Length) && BitConverter.ToUInt16(b, 1) > 0) return new Row(h, p, k, b); h.Dispose(); return null;
         }
         /// One colour for all of its lights, as the standard writes it: flags, first, last, red, green, blue, strength.
         internal static byte[] Colour(int size, byte report, int last, Rgb c) { byte[] b = new byte[size]; b[0] = report; b[1] = 1; b[4] = (byte)last; b[5] = (byte)(last >> 8); b[6] = (byte)c.Byte(0); b[7] = (byte)c.Byte(1); b[8] = (byte)c.Byte(2); b[9] = 255; return b; }
         bool Own(bool it) { byte[] b = new byte[size]; b[0] = control; b[1] = (byte)(it ? 1 : 0); return Hid.HidD_SetFeature(file, b, b.Length); }
-        public bool Set(Rgb[] f) { if (!taken && !(taken = Own(false))) return false; byte[] b = Colour(size, range, last, f[board ? f.Length / 2 : f.Length - 1]); return Hid.HidD_SetFeature(file, b, b.Length); }
-        public void Free() { if (taken) Own(true); taken = false; }
+        public bool Set(Rgb[] f) { if (!taken) { sent = null; if (!(taken = Own(false))) return false; } if (at != null && Lamps.Far(new Rgb[] { f[0], f[0] }, new Rgb[] { f[f.Length / 2], f[f.Length - 1] }) > 0) return Spread(f); sent = null; byte[] b = Colour(size, range, last, f[board ? f.Length / 2 : f.Length - 1]); return Hid.HidD_SetFeature(file, b, b.Length); }
+        /// Each light with the colour of its place, so that a wave goes on across the keyboard. Only the ones that changed are sent.
+        bool Spread(Rgb[] f)
+        {
+            Rgb[] c = new Rgb[at.Length]; List<int> news = new List<int>(); for (int i = 0; i < c.Length; i++) { c[i] = Between(f, at[i]); if (sent == null || Lamps.Word(c[i]) != Lamps.Word(sent[i])) news.Add(i); }
+            for (int i = 0; i < news.Count; i += 8) { byte[] b = Eight(size, many, news.GetRange(i, Math.Min(8, news.Count - i)), c, i + 8 >= news.Count); if (!Hid.HidD_SetFeature(file, b, b.Length)) { sent = null; return false; } } sent = c; return true;
+        }
+        public void Free() { if (taken) Own(true); taken = false; sent = null; }
         public void Close() { file.Dispose(); }
     }
 
     internal static class Hid
     {
-        internal sealed class Port { public string Path, Name; public int Page, Usage, Out, Feature; public Dictionary<int, byte> Reports = new Dictionary<int, byte>(); } // Reports: which report carries each value that can be read or set
+        internal sealed class Port { public string Path, Name; public int Page, Usage, Out, Feature; public HashSet<int> Pairs = new HashSet<int>(); public Dictionary<int, int> Slots = new Dictionary<int, int>(); } // Pairs: report << 16 | value, for what can be read or set; Slots: how many lights fit in each report
+        [DllImport("user32.dll")] static extern int GetRawInputDeviceList(IntPtr l, ref int n, int size);
+        /// How many things there are. Asks nothing to any of them.
+        internal static int Count() { int n = 0; return GetRawInputDeviceList(IntPtr.Zero, ref n, IntPtr.Size * 2) == 0 ? n : 0; }
+        /// Whether Windows itself is putting colours in what follows its standard. Only read.
+        internal static bool WindowsLights() { try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Lighting")) return k != null && k.GetValue("AmbientLightingEnabled") is int && (int)k.GetValue("AmbientLightingEnabled") != 0; } catch (System.Security.SecurityException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (IOException) { return false; } }
         [StructLayout(LayoutKind.Sequential)] struct Face { public int Size; public Guid Class; public int Flags; public IntPtr Reserved; }
         [StructLayout(LayoutKind.Sequential)] struct Caps { public ushort Usage, Page, In, Out, Feature; [MarshalAs(UnmanagedType.ByValArray, SizeConst = 17)] public ushort[] Reserved; public ushort Nodes, InButtons, InValues, InData, OutButtons, OutValues, OutData, FeatureButtons, FeatureValues, FeatureData; }
         [DllImport("hid.dll")] static extern void HidD_GetHidGuid(out Guid g); [DllImport("hid.dll")] static extern bool HidD_GetPreparsedData(SafeFileHandle h, out IntPtr p); [DllImport("hid.dll")] static extern bool HidD_FreePreparsedData(IntPtr p);
@@ -266,8 +303,8 @@ namespace BoxBox
                     {
                         IntPtr p; if (h.IsInvalid || !HidD_GetPreparsedData(h, out p)) continue; try
                         {
-                            Caps c; HidP_GetCaps(p, out c); if (c.Page != 0x59 && c.Page != 0xFF00 && c.Page != 0xFF43 && c.Page != 0xFF1C) continue; Port q = new Port { Path = path, Page = c.Page, Usage = c.Usage, Out = c.Out, Feature = c.Feature }; StringBuilder n = new StringBuilder(127); q.Name = HidD_GetProductString(h, n, 252) ? n.ToString().Trim() : "";
-                            if (c.Page == 0x59 && c.FeatureValues > 0) { ushort many = c.FeatureValues; byte[] v = new byte[72 * many]; HidP_GetValueCaps(2, v, ref many, p); for (int k = 0; k < many; k++) q.Reports[BitConverter.ToUInt16(v, 72 * k + 56)] = v[72 * k + 2]; } l.Add(q);
+                            Caps c; HidP_GetCaps(p, out c); if (c.Page != 0x59 && c.Page != 0xFF00 && c.Page != 0xFF43 && c.Page != 0xFF1C && c.Page != 0xFF60) continue; Port q = new Port { Path = path, Page = c.Page, Usage = c.Usage, Out = c.Out, Feature = c.Feature }; StringBuilder n = new StringBuilder(127); q.Name = HidD_GetProductString(h, n, 252) ? n.ToString().Trim() : "";
+                            if (c.Page == 0x59 && c.FeatureValues > 0) { ushort many = c.FeatureValues; byte[] v = new byte[72 * many]; HidP_GetValueCaps(2, v, ref many, p); for (int k = 0; k < many; k++) { int use = BitConverter.ToUInt16(v, 72 * k + 56), rep = v[72 * k + 2], n_; q.Pairs.Add(rep << 16 | use); if (use == 0x21) { q.Slots.TryGetValue(rep, out n_); q.Slots[rep] = n_ + BitConverter.ToUInt16(v, 72 * k + 20); } } } l.Add(q);
                         }
                         finally { HidD_FreePreparsedData(p); }
                     }

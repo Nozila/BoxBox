@@ -69,5 +69,7 @@ namespace BoxBox
         /// True for the one that ended it.
         internal bool End() { lock (Tether) { if (over) return false; return over = true; } }
         internal bool Stop() { bool mine = End(); if (mine) Tether.Cut(); return mine; }
+        /// Waits for what is already being opened, and only then it is over, for the agent to take. False: it was stopped or joined to a longer one meanwhile, so nothing is handed over.
+        internal bool After(System.Threading.Thread opening, int most) { Stopwatch w = Stopwatch.StartNew(); while (opening != null && !over && w.ElapsedMilliseconds < most && !opening.Join(50)) { } return End(); }
     }
 }

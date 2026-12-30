@@ -86,7 +86,7 @@ globalThis.Tela = (() => {
   /** Both sides prove that they have the key, without showing it, and calculate the next one, which never travels. keys: the ones that may be in use; when only the answer of the last step was lost, the computer already changed and this page does not know. The proof of the computer says which one it has. Gives back the new key, or why not; again: it is worth trying once more. */
   async function renew(ask, keys) {
     const n = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''), r = await ask({ n }), o = await r.json(); if (r.status !== 200 || o.state !== 'back') return { why: o.why || 'gone' }; let now = null; for (const k of keys) if (await vow(k, 'computador', n, o.salt) === o.proof) now = k; if (!now) return { why: 'gone' };
-    const next = await vow(now, 'chave', n, o.salt); keys.splice(0, keys.length, next, now); const q = await ask({ n, proof: await vow(now, 'celular', n, o.salt) }), a = await q.json(); if (q.status === 200 && a.state === 'on') { keys.splice(0, keys.length, next); return { key: next }; } return a.why === 'again' ? { again: true } : { why: a.why || 'gone' };
+    const next = await vow(now, 'chave', n, o.salt); keys.splice(0, keys.length, next, ...keys.slice(0, 7)); /* the ones of before stay: an earlier step may still be on its way to being accepted */ const q = await ask({ n, proof: await vow(now, 'celular', n, o.salt) }), a = await q.json(); if (q.status === 200 && a.state === 'on') { keys.splice(0, keys.length, next); return { key: next }; } return a.why === 'again' ? { again: true } : { why: a.why || 'gone' };
   }
 
   // ---- the page

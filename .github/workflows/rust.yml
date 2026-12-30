@@ -1,8 +1,8 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-wayland, idiomas, main]
-    paths: ['nucleo/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-wayland, idiomas, main]
+    paths: ['nucleo/**', 'src/painel/**', 'carteiro/pagina/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read
 concurrency:
@@ -15,7 +15,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: nucleo
@@ -26,21 +26,42 @@ jobs:
       - name: O laço nos pedidos do laboratório, com uma IA inventada
         run: cargo test --locked -p boxbox-agente --test laboratorio -- --nocapture --test-threads=1
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
-      - name: A tela de verdade do Linux, em um monitor de mentira
-        if: matrix.os == 'ubuntu-latest'
-        timeout-minutes: 10
+      # Apart from the tests: the mirror already took nine minutes to give 20 MB, and the time of the tests ended with it.
+      - name: O que a tela de mentira do Linux precisa
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
+        timeout-minutes: 20
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox dbus at-spi2-core python3-gi gir1.2-gtk-3.0
+          sudo apt-get install -y -q --no-install-recommends --download-only xdg-desktop-portal
+      - name: A tela de verdade do Linux, em um monitor de mentira
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
+        timeout-minutes: 10
+        run: |
           export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)" XDG_SESSION_TYPE=x11 GTK_THEME=Adwaita
           unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
           xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
             openbox & sleep 1
             cargo test --locked -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1 --nocapture'
+      # The machines of GitHub already let bash and osascript read, use and picture the windows.
+      - name: A tela de verdade do Mac
+        if: ${{ !cancelled() && matrix.os == 'macos-latest' }}
+        timeout-minutes: 10
+        run: cargo test --locked -p boxbox-linha --test mac_de_verdade -- --ignored --test-threads=1 --nocapture
+      - name: A tela de verdade do Windows
+        if: ${{ !cancelled() && matrix.os == 'windows-latest' }}
+        timeout-minutes: 10
+        # One program for each test: one that stops does not take the others with it.
+        run: |
+          $test = 'test', '--locked', '-p', 'boxbox-linha', '--test', 'windows_de_verdade', '--', '--ignored'
+          $all = @(cargo $test --list | Where-Object { $_ -match ': test$' } | ForEach-Object { $_ -replace ': test$', '' })
+          $bad = @($all | Where-Object { cargo $test --exact $_ --nocapture | Out-Host; $LASTEXITCODE -ne 0 })
+          "de $($all.Count), falharam $($bad.Count): $bad"
+          if ($all.Count -eq 0 -or $bad.Count -ne 0) { exit 1 }
       # The bus and the xdg-desktop-portal are the real ones. What GNOME or KDE put behind them is portal.py: theirs need a
       # whole desktop and a person to answer the question. So this proves how we speak, and not that a key is really pressed.
       - name: O portal de verdade do Linux, com um ambiente gráfico de mentira atrás dele
-        if: matrix.os == 'ubuntu-latest'
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
         timeout-minutes: 10
         run: |
           sudo apt-get install -y -q --no-install-recommends xdg-desktop-portal
