@@ -180,12 +180,27 @@ Rules:
         /// The thing it means: the one whose name it wrote, when only one has it; or what is at that point; or what is very near it. null: only the picture shows it.
         internal static Spot Meant(string act, int x, int y, Sight w)
         {
-            string say = Talk.Plain(act ?? ""); Spot named = null; bool tie = false; int[] f = Frame(w); foreach (Spot s in All(w))
+            string head = Head(act); Spot named = Named(head, w, true); if (named != null) return named; int[] f = Frame(w); if (f == null) return Named(act, w, false); int px = f[0] + x * f[2] / 1000, py = f[1] + y * f[3] / 1000; Spot inside = null, near = null; double best = Math.Pow(Math.Max(12, f[3] / 40), 2); foreach (Spot s in All(w)) { if (s.W < 1 || s.Off || s.Kind == "texto" || s.Kind == "escrito") continue; double dx = Math.Max(0, Math.Max(s.X - px, px - s.X - s.W)), dy = Math.Max(0, Math.Max(s.Y - py, py - s.Y - s.H)), d = dx * dx + dy * dy; if (d == 0) { if (inside == null || (double)s.W * s.H < (double)inside.W * inside.H) inside = s; } else if (d < best) { best = d; near = s; } } return inside ?? (head == act ? null : Named(act, w, false)) ?? near;
+        }
+        /// What it says it will click, without what for: "Click the Save button to store the “Weekly” option" is about the first one, and it pressed the second.
+        internal static string Head(string act)
+        {
+            string whole = act ?? "", bare = Regex.Replace(whole, "[“\"][^“”\"]*[”\"]", delegate(Match m) { return new string('X', m.Length); }); Match cut = Regex.Match(bare, @"(?<=\S\s+\S+.*)[,;]?\s+(?:in order to|so that|so|because|since|which|then|and|to (?!(?:the|an?|this|that|its|his|her|your|my)\b)(?=[a-z]))"); return cut.Success ? whole.Substring(0, cut.Index) : whole;
+        }
+        /// The one thing on the screen whose name is in these words. twins: "the Save button" is the one called "Salvar" too.
+        static Spot Named(string words, Sight w, bool twins)
+        {
+            string say = Talk.Plain(words ?? ""); Spot named = null; bool tie = false; foreach (Spot s in All(w))
             {
                 string n = Talk.Plain(s.Name).Trim(); if (n.Length < 2 || s.Off || s.Kind == "texto" || !Regex.IsMatch(say, @"(?<![\p{L}\p{Nd}])" + Regex.Escape(n) + @"(?![\p{L}\p{Nd}])")) continue; string had = named == null ? "" : Talk.Plain(named.Name).Trim(); if (named == null || n.Length > had.Length && n.Contains(had)) { named = s; tie = false; } else if (!had.Contains(n) || had == n) tie = true;
             }
-            if (named != null && !tie) return named; if (f == null) return null; int px = f[0] + x * f[2] / 1000, py = f[1] + y * f[3] / 1000; Spot inside = null, near = null; double best = Math.Pow(Math.Max(12, f[3] / 40), 2); foreach (Spot s in All(w)) { if (s.W < 1 || s.Off || s.Kind == "texto" || s.Kind == "escrito") continue; double dx = Math.Max(0, Math.Max(s.X - px, px - s.X - s.W)), dy = Math.Max(0, Math.Max(s.Y - py, py - s.Y - s.H)), d = dx * dx + dy * dy; if (d == 0) { if (inside == null || (double)s.W * s.H < (double)inside.W * inside.H) inside = s; } else if (d < best) { best = d; near = s; } } return inside ?? near;
+            if (named != null || tie || !twins) return tie ? null : named; foreach (Spot s in All(w))
+            {
+                if (s.Off || s.Kind != "botão" && s.Kind != "menu" && s.Kind != "link" && s.Kind != "aba" && s.Kind != "item") continue; foreach (string n in Sight.Alias(s.Name)) if (n.Length > 2 && Regex.IsMatch(say, @"[“""]" + Regex.Escape(n) + @"[”""]|\b" + Regex.Escape(n) + @" (?:button|link|tab|menu|option|icon)\b")) { if (named != null && named != s) return null; named = s; }
+            }
+            return named;
         }
+
         /// The words that say what each call is about. Its sentence is about the one thing it clicks, whatever it waits for afterwards; with several clicks, only when it quoted as many names, in the same order.
         internal static string[] Aims(string act, List<Dictionary<string, object>> calls)
         {
