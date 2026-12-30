@@ -125,7 +125,7 @@ namespace BoxBox
         }
         void Tag(bool off, bool live, string from)
         {
-            stageNote.Text = off ? Lang.T("Desligado") : live ? Lang.T("Ao vivo") : from == null ? example ? Lang.T("Só o que dá para medir agora") : Lang.T("Demonstração, com números inventados") : Lang.T("Sua última partida: ") + from; { Skin over = Palette.Get(config.Palette).Dark; stageDot.Fill = new SolidColorBrush(Face.Of(off ? over.Soft : over.Accent)); } /* the label is dark in both themes */ Canvas.SetTop(stageTag, H.Y > 50 ? 12 : StageHigh - 38);
+            stageNote.Text = off ? Lang.T("Desligado") : live ? Lang.T("Ao vivo") : from == null ? example ? Lang.T("Só o que dá para medir agora") : Lang.T("Demonstração, com números inventados") : Lang.T("Sua última partida: ") + from; { Skin over = Palette.Get(config.Palette).Dark; stageDot.Fill = new SolidColorBrush(Face.Of(off ? 0x8B8F96u : over.Accent)); } /* the label is dark in both themes */ Canvas.SetTop(stageTag, H.Y > 50 ? 12 : StageHigh - 38);
         }
         /// At its real size, or as big as fits, leaving room for the warning so that the size does not change when one opens.
         void Fit_(double wide, double high)
