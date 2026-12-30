@@ -10323,3 +10323,111 @@ Página própria	Its own page
 Impressão	Printing
 Portas abertas no roteador	Open ports on the router
 Dia livre	Free
+O que ver	What to see
+Programas e portas	Programs and ports
+Roteador e endereços	Router and addresses
+Sem rede, nenhum programa fala com ninguém	With no network, no program talks to anyone
+A lista volta quando a conexão voltar.	The list comes back when the connection does.
+Ainda não conheço o seu roteador	I don't know your router yet
+A lista de aparelhos não abriu. Ela está em Aparelhos.	The list of devices did not open. It is in Devices.
+Olhe a sua rede em Aparelhos, e as portas dele aparecem aqui.	Look at your network in Devices, and its ports show up here.
+{0} perdidos em {1} olhares	{0} lost in {1} looks
+Sinal forte	Strong signal
+Sinal médio	Medium signal
+Sinal fraco, a conexão falha	Weak signal, the connection fails
+Canal	Channel
+Velocidade combinada	Agreed speed
+Pacotes com defeito	Broken packets
+O canal {0} está mais livre: ouço {1} nele, contra {2} no seu.	Channel {0} is freer: I hear {1} on it, against {2} on yours.
+Entre os que todo roteador pode usar, nenhum está bem mais livre: não vale trocar.	Among the ones every router can use, none is much freer: not worth changing.
+Conto quantas redes ouço em cada canal e com que força. Os de 52 a 144 ficam de fora: neles um radar pode derrubar o Wi-Fi.	I count how many networks I hear on each channel and how loud. The ones from 52 to 144 are left out: there, a radar can drop the Wi-Fi.
+Sem medida	Not measured
+Sem queda	No drops
+No meio, 	In the middle, 
+Quase todas entre {0} e {1}	Almost all between {0} and {1}
+Medindo a sua rede	Measuring your network
+Em poucos segundos eu digo se algo está fora do normal, e em qual trecho.	In a few seconds I tell you if something is off, and in which stretch.
+A falha está entre este computador e o roteador: Wi-Fi ou o próprio roteador.	The failure is between this computer and the router: Wi-Fi or the router itself.
+A falha está entre este computador e o roteador: cabo ou o próprio roteador.	The failure is between this computer and the router: cable or the router itself.
+A sua casa está bem. A falha está no provedor ou no aparelho dele.	Your home is fine. The failure is at the provider or in its device.
+Tudo normal nesta rede	All normal on this network
+Tudo respondendo	Everything answers
+A internet responde em {0}. O normal daqui nesta hora é {1}.	The internet answers in {0}. The usual here at this hour is {1}.
+A internet responde em {0}. O normal daqui é {1}.	The internet answers in {0}. The usual here is {1}.
+O roteador responde bem. Do lado de fora, ninguém responde a este tipo de medida.	The router answers well. On the outside, nobody answers this kind of measurement.
+Ainda aprendo o que é normal aqui: preciso de umas duas horas de medida.	Still learning what is usual here: I need about two hours of measuring.
+O problema está no Wi-Fi	The problem is the Wi-Fi
+O Wi-Fi está pior que o normal	The Wi-Fi is worse than usual
+O problema está no cabo ou no roteador	The problem is the cable or the router
+O caminho até o roteador está pior que o normal	The way to the router is worse than usual
+{0} das perguntas ao roteador ficaram sem resposta em 5 minutos.	{0} of the questions to the router got no answer in 5 minutes.
+O roteador responde em {0}. O normal daqui é {1}.	The router answers in {0}. The usual here is {1}.
+ O sinal chega fraco, a {0} dBm.	 The signal arrives weak, at {0} dBm.
+O servidor de nomes não responde	The name server does not answer
+O servidor de nomes está lento	The name server is slow
+Sites novos não abrem. O que já estava aberto continua.	New sites do not open. What was already open goes on.
+Ele leva {0}, e o normal daqui é {1}. Sites demoram a abrir; jogo e chamada não sentem.	It takes {0}, and the usual here is {1}. Sites take long to open; games and calls do not feel it.
+A internet está lenta porque a linha está ocupada	The internet is slow because the line is busy
+Há {0} passando por este computador, e a resposta foi de {1} para {2}.	There are {0} passing through this computer, and the response went from {1} to {2}.
+O problema está no provedor	The problem is the provider
+O provedor está pior que o normal	The provider is worse than usual
+O roteador responde bem. Depois dele, {0} se perdem.	The router answers well. After it, {0} get lost.
+O roteador responde bem. Até a internet são {0}, e o normal daqui é {1}.	The router answers well. To the internet it takes {0}, and the usual here is {1}.
+ do roteador	 on the router
+ pode ser alcançada por qualquer pessoa na internet.	 can be reached by anyone on the internet.
+Ligar o firewall do Windows	Turn on the Windows firewall
+Ele está desligado, e nada filtra quem chega a este computador.	It is off, and nothing filters who reaches this computer.
+Ver quem está baixando	See who is downloading
+Pausar um download devolve a resposta normal na hora.	Pausing a download brings the normal response back at once.
+Mostrar a falha ao provedor	Show the failure to the provider
+As medidas e as quedas da semana, com hora, prontas para colar no atendimento.	The measurements and the week's drops, with times, ready to paste in the support chat.
+Experimentar a rede de 5 GHz	Try the 5 GHz network
+Aproximar do roteador ou usar cabo	Get closer to the router or use a cable
+Este Wi-Fi é o de 2,4 GHz, que divide o ar com vizinhos e aparelhos.	This Wi-Fi is the 2.4 GHz one, which shares the air with neighbors and devices.
+A perda acontece antes do roteador, então trocar de provedor não resolve.	The loss happens before the router, so changing providers does not solve it.
+Ver redes	See networks
+Trocar o servidor de nomes	Change the name server
+O Windows deixa escolher outro DNS no próprio Wi-Fi ou cabo.	Windows lets you choose another DNS in the Wi-Fi or cable settings.
+Trocar o Wi-Fi para o canal 	Change the Wi-Fi to channel 
+No {0} ouço {1}; no {2}, {3}.	On {0} I hear {1}; on {2}, {3}.
+ A troca é no painel do roteador.	 The change is made in the router panel.
+Trocar o cabo de rede	Replace the network cable
+Ele combinou só 100 Mb/s com o roteador. Cabo antigo ou com fio partido faz isso.	It agreed on only 100 Mb/s with the router. An old cable or one with a broken wire does that.
+Dizer de quem é 	Say whose this is: 
+Entrou na rede 	Joined the network 
+nenhuma outra rede	no other network
+1 outra rede	1 other network
+ outras redes	 other networks
+Medido neste computador, até 	Measured on this computer, until 
+Agora: roteador em 	Now: router in 
+, internet em 	, internet in 
+ perdidos em 5 minutos.	 lost in 5 minutes.
+Normal desta rede até a internet: 	Usual of this network to the internet: 
+Quedas nos últimos 7 dias:	Drops in the last 7 days:
+Nenhuma.	None.
+Resposta da internet, dia a dia	Internet response, day by day
+7 dias	7 days
+Resposta e quedas de cada dia da semana	Response and drops of each day of the week
+O traço é a resposta do meio do dia; a faixa, onde ficou a maioria	The line is the middle response of the day; the band, where most of them stood
+Como está a sua rede	How your network is
+Normal ainda não sei	Usual not known yet
+Normal aqui: 	Usual here: 
+ perdidos	 lost
+Quanto a resposta sobe quando algo está baixando ou subindo. Medido do que já passou por aqui: eu não baixo nada para testar.	How much the response goes up when something is downloading or uploading. Measured from what already passed by here: I download nothing to test.
+Com a linha ocupada	With the line busy
+Espera um download	Waiting for a download
+ passando	 passing
+Não baixo nada para medir	I download nothing to measure
+Vale fazer agora	Worth doing now
+o caminho até a internet	the way to the internet
+as portas do roteador	the router's ports
+o canal do Wi-Fi	the Wi-Fi channel
+o firewall	the firewall
+Nada por agora	Nothing for now
+Já olhei: 	Already checked: 
+O que mudou desde ontem	What changed since yesterday
+A comparação começa depois de um dia de medida. Tenho {0} olhares até agora.	The comparison starts after a day of measuring. I have {0} looks so far.
+Perdidos	Lost
+Quedas por dia	Drops per day
+Aparelho novo: 	New device: 
+{0} aparelhos novos: 	{0} new devices: 
