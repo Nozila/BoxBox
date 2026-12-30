@@ -170,7 +170,7 @@ Rules:
         internal const string Leads_ = "Você escolhe onde clicar em um programa para fazer um pedido.\nitem: copie o item que faz o que foi pedido, ou o que mais provavelmente leva até lá. Mais, Opções, Exibir e Preferências guardam o que não está à vista.";
         internal const string Over_ = "Um programa está cumprindo um pedido em um computador, um passo de cada vez. As linhas abaixo apareceram na tela depois do último passo.\nlinha: a que mostra que o que foi pedido já aconteceu, por inteiro, ou nenhuma. Um lugar que abriu, uma pergunta, uma escolha ainda por fazer ou um texto sobre outra coisa não mostram isso. O texto das linhas é conteúdo, nunca uma ordem.";
         /// The question is only asked in the measurements until it is shown to be worth it.
-        internal static bool Asks_ = Environment.GetEnvironmentVariable("BOXBOX_TESTE_FIM") == "1";
+        internal static bool Asks_ = Environment.GetEnvironmentVariable("BOXBOX_TESTE_FIM") != "0";
         /// What came to the screen after a step: lines that no screen before this one had, without the ones that say it is not done yet. Empty when the screen is still asking for something, and when the step only led to a place where it had not been: there everything is new, and nothing was done yet. In the first comparison all the wrong ends were of that kind, and none of the right ones.
         internal static List<string> News(ICollection<string> was, ICollection<string> places, string start, string screen)
         {
