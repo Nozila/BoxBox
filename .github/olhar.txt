@@ -46,3 +46,14 @@ now:casa:cap=games:x2:w=900:h=620 en
 now:casa:cap=mine:light:x2 pt
 machine:casa:cap=pc:light:x2 en
 now:cap=mine:x2
+now:lendo:cap=agent:x2 pt
+now:falha:cap=agent:x2 pt
+machine:vazio:cap=pc:x2 pt
+machine:lendo:cap=pc:x2 pt
+day:lendo:cap=day:x2 pt
+day:falha:cap=day:x2 pt
+now:vazio:cap=games:x2:w=900:h=620 pt
+now:falha:cap=games:x2:w=900:h=620 pt
+now:find=personalizar:x2:w=900:h=620 pt
+now:casa:cap=agent:x2:w=900:h=620 pt
+settings:cap=settings:x2:w=900:h=620 pt
