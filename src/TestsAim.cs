@@ -66,6 +66,26 @@ namespace BoxBox
                 asked = 1; second = "{\"linha\":\"texto Volta às 19 30\",\"resposta\":\"sim\"}"; Check("sim ou não traz a linha escolhida", Native.Rules("a volta é de noite?", trip) == Lang.T("Sim. ") + "Volta às 19:30."); second = "{\"linha\":\"nenhuma\",\"resposta\":\"sim\"}"; Check("sem linha não há sim", Native.Rules("a volta é de noite?", trip) == null); second = "{\"linha\":\"texto Ônibus 3\",\"resposta\":\"falta\"}"; Check("o que falta na tela não vira não", Native.Rules("tem banheiro?", trip) == null && Native.Last("tem banheiro no ônibus?", trip) == null);
             } finally { Native.Now = own; Inquiry.Think = think; }
         }
+        /// A screen that writes down every touch that falls on a window that is not to be touched.
+        sealed class Fence_ : IHands
+        {
+            public Sight Now; public List<string> Acts = new List<string>(), Bad = new List<string>(); public Dictionary<string, Sight> Next = new Dictionary<string, Sight>();
+            public Sight Look() { return Now; } public byte[] Picture(Sight w) { if (Now.Shut != null) Bad.Add("imagem"); return null; } public string Snap(Sight w, bool whole) { if (Now.Shut != null) Bad.Add("foto"); return null; } public string Stage() { return ""; }
+            public string Act(Step s, Spot at, Sight w) { string a = s.Verb + " " + (at == null ? s.Target : at.Name); if (Now.Shut != null && s.Verb != "abrir" && s.Verb != "janela") Bad.Add(a); Acts.Add(a); Sight n; if (Next.TryGetValue(Talk.Plain(a), out n)) { Now = n; return null; } return s.Verb == "janela" ? "não achei a janela" : null; }
+        }
+        static Sight Barred_(string app, string why) { return new Sight { App = app, Shut = why }; }
+        /// What is in front is not to be touched, and the request is about something else.
+        static void Fenced_()
+        {
+            Func<List<string[]>> apps = Apps.Source; Func<bool> had = Ai.Holds; Func<string, List<object>, Action<string>, Func<bool>, bool> real = Runner.Stream; bool guided = Runner.Guided; string was = Guard.Asked; try
+            {
+                Apps.Source = delegate { return new List<string[]> { new string[] { "Paint", "mspaint" }, new string[] { "Bloco de Notas", "notepad" }, new string[] { "Discord", "discord" }, new string[] { "Krita", "krita" } }; }; Apps.Forget(); Ai.Holds = delegate { return true; }; Runner.Guided = false; bool good; List<string> sent = new List<string>(); Sight paint = Screen_.Of("mspaint.exe", "Sem título - Paint", "botão:Pincel", "botão:Cores", "texto:a", "texto:b");
+                Runner.Stream = delegate(string sys, List<object> input, Action<string> line, Func<bool> stop) { string s = Ai.Js().Serialize(input); sent.Add(s); line(s.Contains("Pincel") ? "pronto O Paint está aberto." : "clicar \"Novo\""); return true; };
+                Fence_ h = new Fence_ { Now = Barred_("claude.exe", "Esta janela é de outro assistente (Claude).") }; h.Next["abrir paint"] = paint; Runner r = new Runner(h, "Deixa pronto o programa de pintura do Windows, que eu vou rabiscar uma ideia", null, new List<string>()); r.Patience = 60; string end = r.Run(out good); Check("com uma janela protegida na frente, abre o programa pedido (" + end + " / " + string.Join(";", h.Acts.ToArray()) + ")", good && h.Now == paint && h.Bad.Count == 0);
+//MORE
+            }
+            finally { Apps.Source = apps; Apps.Forget(); Ai.Holds = had; Runner.Stream = real; Runner.Guided = guided; Guard.Asked = was; }
+        }
         /// The end of a task and the winner of a list, by what the screen shows.
         static void Landed_()
         {
