@@ -54,21 +54,23 @@ namespace BoxBox
         static TranslateTransform Shifter(FrameworkElement e) { TranslateTransform t = e.RenderTransform as TranslateTransform; if (t != null && !t.IsFrozen) return t; if (t == null && e.RenderTransform != null && e.RenderTransform != Transform.Identity) return null; t = t == null ? new TranslateTransform() : new TranslateTransform(t.X, t.Y); e.RenderTransform = t; return t; }
         static double Base(DependencyObject o, DependencyProperty p) { return (double)((IAnimatable)o).GetAnimationBaseValue(p); }
         /// Comes in from a little way off. The place it ends in is the one it already had. One that is still arriving is left alone: starting again would hide it twice.
-        public static void Come(FrameworkElement e, double x, double y, int wait, int ms)
+        public static void Come(FrameworkElement e, double x, double y, int wait, int ms, double from = 0)
         {
-            if (!On || e == null || Runs(e, UIElement.OpacityProperty)) return; TranslateTransform t = Shifter(e); if (t == null) return; ms = Math.Min(ms, Long); double left = Base(t, TranslateTransform.XProperty), top = Base(t, TranslateTransform.YProperty); if (x != 0) Run(t, TranslateTransform.XProperty, left + x, left, wait, ms, Swift, null); if (y != 0) Run(t, TranslateTransform.YProperty, top + y, top, wait, ms, Swift, null);
-            BitmapCache c = null; double high = e.ActualHeight; if (high > 60 && high * e.ActualWidth < 1600000 && e.CacheMode == null) { c = new BitmapCache(VisualTreeHelper.GetDpi(e).DpiScaleX); c.SnapsToDevicePixels = true; e.CacheMode = c; } // while it moves, a card is one picture: nothing inside it is drawn again. One much taller than the window would cost more memory than it saves
-            Run(e, UIElement.OpacityProperty, 0, Base(e, UIElement.OpacityProperty), wait, ms, Swift, delegate { if (c != null && e.CacheMode == c) e.CacheMode = null; Frosted.Follow(false); }); // the glass was cut while the card was still on its way
+            if (!On || e == null || Runs(e, UIElement.OpacityProperty)) return; TranslateTransform t = Shifter(e); if (t == null) return; ms = Math.Min(ms, Long); double left = Base(t, TranslateTransform.XProperty), top = Base(t, TranslateTransform.YProperty); 
+            BitmapCache c = null; double high = e.ActualHeight; if (high > 60 && high * e.ActualWidth < 1600000 && e.CacheMode == null) { c = new BitmapCache(VisualTreeHelper.GetDpi(e).DpiScaleX); c.SnapsToDevicePixels = true; e.CacheMode = c; } double half = c == null ? 0 : .49; /* a picture is put on whole points, always down: coming from the left or from above it would wait one point short and jump at the end */ if (x != 0) Run(t, TranslateTransform.XProperty, left + x, left + (x < 0 ? half : 0), wait, ms, Swift, null); if (y != 0) Run(t, TranslateTransform.YProperty, top + y, top + (y < 0 ? half : 0), wait, ms, Swift, null); // while it moves, a card is one picture: nothing inside it is drawn again. One much taller than the window would cost more memory than it saves
+            Run(e, UIElement.OpacityProperty, from, Base(e, UIElement.OpacityProperty), wait, ms, Swift, delegate { if (c != null && e.CacheMode == c) e.CacheMode = null; Frosted.Follow(false); }); // the glass was cut while the card was still on its way
         }
         static int entered; /// A page is arriving: what is filled inside it does not move again on its own.
         internal static void Arriving() { entered = Environment.TickCount; if (entered == 0) entered = 1; }
         static bool Entering { get { int t = Environment.TickCount - entered; return entered != 0 && t >= 0 && t < Most; } }
+        /// How much of a page can be seen in its very first picture. The page before is already gone, and from nothing there would be an empty window in between.
+        internal const double Seen_ = .4;
         /// The blocks of a page arrive one after the other, from the side the user is going to. Only what fits on the screen moves; the rest is simply there.
         public static void Enter(FrameworkElement page, int side)
         {
             if (!On || page == null) return; Arriving(); page.UpdateLayout(); List<FrameworkElement> l = new List<FrameworkElement>(); Blocks(page, l, 0); double high = page.ActualHeight; int n = 0; foreach (FrameworkElement e in l)
             {
-                double top; try { top = e.TransformToAncestor(page).Transform(new Point()).Y; } catch (InvalidOperationException) { continue; } if (top > high || top + e.ActualHeight < 0) continue; Come(e, side * Far, side == 0 ? Step : 0, Math.Min(n, 5) * Gap, Long); n++;
+                double top; try { top = e.TransformToAncestor(page).Transform(new Point()).Y; } catch (InvalidOperationException) { continue; } if (top > high || top + e.ActualHeight < 0) continue; Come(e, side * Far, side == 0 ? Step : 0, Math.Min(n, 5) * Gap, Long, Seen_); n++;
             }
         }
         /// Goes down until there is more than one thing to move.
