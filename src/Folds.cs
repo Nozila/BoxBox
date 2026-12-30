@@ -56,6 +56,7 @@ namespace BoxBox
             new string[] { "#links", "music", "Spotify", "musica tocar playlist music play" },
             new string[] { "#links", "agents", Lang.T("Agentes de programação"), "agente codigo acp programar conversa coding agent" },
             new string[] { "#links", "tools", Lang.T("Ferramentas externas"), "mcp conexao plugin servidor tools server" },
+            new string[] { "#links", "remote", Lang.T("Usar outro computador daqui"), "remoto convite notebook acesso remote invite laptop" },
             new string[] { "#agent", "taught", Lang.T("O que eu aprendi a fazer"), "rotina ensinar tarefa repetir routine teach repeat" },
             new string[] { "#agent", "plays", Lang.T("Dentro dos jogos"), "farmar macro anti cheat offline gravar farm record" },
             new string[] { "#areas", "share", Lang.T("Tarefas ensinadas"), "exportar importar passar export import share" },
@@ -124,7 +125,7 @@ namespace BoxBox
         }
         void Reveal_(string id)
         {
-            if (id == "checks") { MemoryPart("pc"); return; } /* the computer drawn at the top is the answer */ Tucked x = tucked.Find(delegate(Tucked y) { return y.Id == id; }); if (x == null || x.Row.Visibility != Visibility.Visible) return; if (page == "memory") MemoryPart(Array.IndexOf(OfParts, id) >= 0 ? "pc" : "falls"); Open_(x, true, true); x.Row.UpdateLayout(); DependencyObject o = x.Row; while (o != null && !(o is ScrollViewer)) o = VisualTreeHelper.GetParent(o); ScrollViewer v = o as ScrollViewer; if (v == null) return; try { v.ScrollToVerticalOffset(x.Row.TransformToAncestor((Visual)v.Content).Transform(new Point()).Y - 100); } catch (InvalidOperationException) { } x.Head.Focus();
+            if (id == "checks") { MemoryPart("pc"); return; } /* the computer drawn at the top is the answer */ FrameworkElement seen_; if (spots_.TryGetValue(id, out seen_)) { Sight_(seen_); return; } /* it is never folded */ Tucked x = tucked.Find(delegate(Tucked y) { return y.Id == id; }); if (x == null || x.Row.Visibility != Visibility.Visible) return; if (page == "memory") MemoryPart(Array.IndexOf(OfParts, id) >= 0 ? "pc" : "falls"); Open_(x, true, true); x.Row.UpdateLayout(); DependencyObject o = x.Row; while (o != null && !(o is ScrollViewer)) o = VisualTreeHelper.GetParent(o); ScrollViewer v = o as ScrollViewer; if (v == null) return; try { v.ScrollToVerticalOffset(x.Row.TransformToAncestor((Visual)v.Content).Transform(new Point()).Y - 100); } catch (InvalidOperationException) { } x.Head.Focus();
         }
 
         // ---- two columns that end together
