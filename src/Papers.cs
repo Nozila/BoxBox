@@ -128,7 +128,7 @@ namespace BoxBox
 
         // ---- writing
         /// "faz uma planilha com meus gastos": a file to be made, which needs no screen. Where a program or a site is named, it is work for the agent.
-        internal static bool Wanted(string text) { string t = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; return Regex.IsMatch(t, @"^ (?:por favor |voce |pode |consegue |me |agora )*(?:faz|faca|fazer|cria|crie|criar|monta|monte|montar|gera|gere|gerar|escreve|escreva|escrever|prepara|prepare|preparar) (?:pra mim |para mim |ai )?(?:um|uma) (?:\w+ )?(?:documento|planilha|pdf|apresentacao|powerpoint|slides?|video|arquivo|relatorio|tabela|word|excel|csv|contrato|curriculo|carta) ") && !Regex.IsMatch(t, " (?:google|docs|sheets|drive|notion|canva|site|navegador|chrome|edge|bloco de notas|na tela|aberto|aberta|abre|abra) "); }
+        internal static bool Wanted(string text) { string t = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; return Regex.IsMatch(t, @"^ (?:por favor |voce |pode |consegue |me |agora )*(?:faz|faca|fazer|cria|crie|criar|monta|monte|montar|gera|gere|gerar|escreve|escreva|escrever|prepara|prepare|preparar) (?:pra mim |para mim |ai )?(?:um|uma|outro|outra|mais um|mais uma) (?:\w+ )?(?:documento|planilha|pdf|apresentacao|powerpoint|slides?|video|arquivo|relatorio|tabela|word|excel|csv|contrato|curriculo|carta) ") && !Regex.IsMatch(t, " (?:google|docs|sheets|drive|notion|canva|site|navegador|chrome|edge|bloco de notas|na tela|aberto|aberta|abre|abra) "); }
         /// What a stop in the middle left behind: attachments of the phone, pasted pictures and videos half made. Only its own names, and only after a day.
         internal static void Sweep(string temp, string films, DateTime now)
         {
