@@ -16899,6 +16899,15 @@ O driver da placa foi trocado com o Box Box aberto. Feche esta janela e abra de 
 A Steam ainda está abrindo na conta 	Steam is still opening with the account 
  As falas, só em texto, vão pela internet para a IA que você escolheu e, já traduzidas, para o Gemini, que faz a voz. O vídeo fica aqui.	 The lines, only as text, go over the internet to the AI you chose and, once translated, to Gemini, which makes the voice. The video stays here.
  As falas traduzidas, só em texto, vão pela internet para o Gemini, que faz a voz. O vídeo fica aqui.	 The translated lines, only as text, go over the internet to Gemini, which makes the voice. The video stays here.
+ As falas, só em texto, vão pela internet para a IA que você escolheu e, já traduzidas, para o Gemini, que faz a voz. O vídeo fica aqui.	 The lines, only as text, go over the internet to the AI you chose and, once translated, to Gemini, which makes the voice. The video stays here.
+ As falas traduzidas, só em texto, vão pela internet para o Gemini, que faz a voz. O vídeo fica aqui.	 The translated lines, only as text, go over the internet to Gemini, which makes the voice. The video stays here.
+o programa fechou enquanto eu fazia isto: 	the program closed while I was doing this: 
+o programa fechou no meio	the program closed halfway
+O programa fechou no meio.	The program closed halfway.
+\nAtenção: você já tinha deixado isto antes de o programa fechar, e pode já ter sido feito. Confira antes.	\nCareful: you had already allowed this before the program closed, and it may already be done. Check first.
+Ver a conversa	See the conversation
+. Continuo de onde parei, sem repetir o que já foi feito?	. Shall I go on from where I stopped, without repeating what is done?
+O programa fechou no meio do pedido. Continuo de onde parei: 	The program closed in the middle of the request. Going on from where I stopped: 
 Não comecei: estou aprendendo com você. Termine ou cancele a aula e peça de novo.	I did not start: I am learning with you. Finish or cancel the lesson and ask again.
 Não comecei: estou gravando ou repetindo os seus comandos. Pare isso e peça de novo.	I did not start: I am recording or repeating your commands. Stop that and ask again.
 O trabalho não parou no tempo certo e eu fechei o agente. Não comecei: 	The work did not stop in time and I closed the agent. I did not start: 
@@ -17049,3 +17058,9 @@ Some do vídeo o tempo em pausa.	The paused time is left out of the video.
 Gravação em pausa	Recording paused
 Nada é guardado agora. Ao continuar, o vídeo segue do ponto em que parou.	Nothing is being kept now. When you continue, the video goes on from where it stopped.
 Segue no mesmo vídeo.	Goes on in the same video.
+Feitas	Done
+Mover	Move
+\nPara fazer, diga “pode fazer”. Desta eu pergunto toda vez, porque ela pode mudar, enviar ou apagar algo.	\nTo do it, say “go ahead”. This one I ask about every time, because it may change, send or delete something.
+ Só desta vez: desta ferramenta eu pergunto sempre.	 Just this once: about this tool I always ask.
+  diz que só consulta, mas pergunto sempre	  says it only looks, but I always ask
+  pergunto sempre: pode mudar algo	  I always ask: it may change something
