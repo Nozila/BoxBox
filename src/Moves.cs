@@ -35,7 +35,7 @@ namespace BoxBox
         public Plays() { Agreed = new Dictionary<string, string>(); List = new List<Tape>(); }
         static readonly object gate = new object();
         public static Plays Read(string folder) { lock (gate) { Plays m = null; try { string f = folder == null ? null : Path.Combine(folder, Name); if (f != null && File.Exists(f)) m = Ai.Js().Deserialize<Plays>(Store.Text(f)); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } m = m ?? new Plays(); m.Agreed = m.Agreed ?? new Dictionary<string, string>(); m.List = m.List ?? new List<Tape>(); m.List.RemoveAll(delegate(Tape t) { return t == null || !t.Fine; }); return m; } }
-        public static bool Edit(string folder, Action<Plays> change) { lock (gate) { Plays m = Read(folder); change(m); if (m.List.Count > 60) m.List.RemoveRange(0, m.List.Count - 60); return folder != null && Store.Write(Path.Combine(folder, Name), Ai.Js().Serialize(m)); } }
+        public static bool Edit(string folder, Action<Plays> change) { if (folder == null) return false; lock (gate) using (Store.Held(Path.Combine(folder, Name))) { Plays m = Read(folder); change(m); if (m.List.Count > 60) m.List.RemoveRange(0, m.List.Count - 60); return folder != null && Store.Write(Path.Combine(folder, Name), Ai.Js().Serialize(m)); } }
 
         /// "farmar madeira 20 vezes", "repete farmar madeira sem parar". times: 0 for until it is told to stop.
         internal static string Asked(string text, out int times)

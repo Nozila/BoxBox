@@ -72,9 +72,9 @@ namespace BoxBox
         /// What each of the numbered buttons sends by itself: 0 for the ones whose work is done by the program.
         internal List<int> Plain(int count) { List<int> l = new List<int>(); for (int i = 0; i < count; i++) l.Add(Duties.ContainsKey((i + 1).ToString()) ? 0 : Buttons != null && i < Buttons.Count ? Buttons[i] : i + 1); return l; }
         internal Duty For(int button) { Duty d; return Duties.TryGetValue(button.ToString(), out d) ? d : null; }
-        internal string Written { get { return new JavaScriptSerializer().Serialize(this); } }
+        internal string Written { get { return Store.Js().Serialize(this); } }
         /// The same choices for another program, free to change from there on.
-        internal MouseSheet For(string name, string app) { MouseSheet s = new JavaScriptSerializer().Deserialize<MouseSheet>(Written); s.Name = name; s.App = app; s.Repair(); return s; }
+        internal MouseSheet For(string name, string app) { MouseSheet s = Store.Js().Deserialize<MouseSheet>(Written); s.Name = name; s.App = app; s.Repair(); return s; }
         /// Where the resolutions start: the chosen one, or the nearest of the list.
         internal int Start { get { int best = 0; for (int i = 1; i < Levels.Count; i++) if (Math.Abs(Levels[i] - Dpi) < Math.Abs(Levels[best] - Dpi)) best = i; return best; } }
     }
@@ -92,7 +92,7 @@ namespace BoxBox
         }
         static readonly object gate = new object();
         public static DeskBook Read(string folder) { lock (gate) { DeskBook b = null; try { string f = folder == null ? null : Path.Combine(folder, Name); if (f != null && File.Exists(f)) b = Ai.Js().Deserialize<DeskBook>(Store.Text(f)); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } b = b ?? new DeskBook(); b.Repair(); return b; } }
-        public static bool Edit(string folder, Action<DeskBook> change) { lock (gate) { DeskBook b = Read(folder); change(b); b.Repair(); return folder != null && Store.Write(Path.Combine(folder, Name), Ai.Js().Serialize(b)); } }
+        public static bool Edit(string folder, Action<DeskBook> change) { if (folder == null) return false; lock (gate) using (Store.Held(Path.Combine(folder, Name))) { DeskBook b = Read(folder); change(b); b.Repair(); return folder != null && Store.Write(Path.Combine(folder, Name), Ai.Js().Serialize(b)); } }
         internal static long Stamp(string folder) { try { return folder == null ? 0 : File.GetLastWriteTimeUtc(Path.Combine(folder, Name)).Ticks; } catch (IOException) { return 0; } catch (UnauthorizedAccessException) { return 0; } }
         internal Tape Macro(string name) { return Macros.Find(delegate(Tape t) { return string.Equals(t.Name, name, StringComparison.CurrentCultureIgnoreCase); }); }
         internal MouseSheet Of(string app) { return string.IsNullOrEmpty(app) ? null : Sheets.Find(delegate(MouseSheet s) { return s.App == app; }); }

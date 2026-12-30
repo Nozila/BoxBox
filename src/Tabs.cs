@@ -121,7 +121,7 @@ namespace BoxBox
         /// It watches the user do it once, in any program, and repeats afterwards.
         void Teach() { if (example) return; Reach.Call(Reach.Do, "aprende comigo", true); Window.WindowState = WindowState.Minimized; }
         string RoutineFile { get { return Path.Combine(Folder, Routine.Name); } }
-        void Forget(string request) { if (example) routines.RemoveAll(delegate(Routine r) { return r.Request == request; }); else { if (Unread.Why(RoutineFile) != null) { Saved_(false); return; } /* never written over without being read */ List<Routine> l = Routine.Load(RoutineFile); l.RemoveAll(delegate(Routine r) { return r.Request == request; }); Saved_(Routine.Save(RoutineFile, l)); } Learned_(); shownTalk = null; TalkPage_(); ShowParts(); }
+        void Forget(string request) { if (example) routines.RemoveAll(delegate(Routine r) { return r.Request == request; }); else { if (Unread.Why(RoutineFile) != null) { Saved_(false); return; } /* never written over without being read */ using (Store.Held(RoutineFile)) { List<Routine> l = Routine.Load(RoutineFile); l.RemoveAll(delegate(Routine r) { return r.Request == request; }); Saved_(Routine.Save(RoutineFile, l)); } } Learned_(); shownTalk = null; TalkPage_(); ShowParts(); }
         /// Reads the routines again only when the file changed. True when they are different.
         bool Learned_()
         {
