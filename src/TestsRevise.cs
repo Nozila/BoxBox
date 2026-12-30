@@ -20,7 +20,6 @@ namespace BoxBox
                 b.Off = 20; k = new CardKeeper(kept, "intel", delegate { return b; }); k.Set(line, "", true); bool on = k.Error == 0 && b.Line[4].Shift == 80; k.Set(null, "", true); Check("curva guardada quase igual entra, e volta", on && flat() && !File.Exists(kept));
             }
             finally { Wipe(dir); }
-        // fim de Returned_
         }
         /// The drawings, the pages and what the agent says of the screen.
         static void Revised_()
@@ -35,7 +34,7 @@ namespace BoxBox
             Check("trocar de rede redesenha o endereço, e a mesma rede não", Ui.Wire_(new string[] { "192.168.0.10", "192.168.0.1", null }) != Ui.Wire_(new string[] { "10.0.0.7", "10.0.0.1", null }) && Ui.Wire_(new string[] { "a", "b", null }) == Ui.Wire_(new string[] { "a", "b", null }) && Ui.Wire_(null) == "");
             { Config c = new Config(); c.Repair(); string blank = Ui.BlankKey_(c); c.Hud.KeyTest = 0; Check("atalho trocado muda a tela de testes vazia", blank != Ui.BlankKey_(c)); }
             { string past = "clicar 4 \"Lista da Ana\"", first = "Janela: x.exe - Clube\n4 botão Lista da Ana"; Check("nome que termina como verbo não prova que começou", Wits.Going("manda a lista pra Ana", past, first, first + "\n5 texto Fernando, lista da Ana") == null && Wits.Going("manda a lista pra Ana", past, first, first + "\n5 texto Mandando a lista da Ana") != null); }
-        // fim de Revised_
+            Check("sem atalho, a tela de testes não manda apertar “Sem atalho”", !Ui.HowTo_(0).Contains(Hud.Say(0)) && Ui.HowTo_(0x679).Contains(Hud.Say(0x679)));
         }
     }
 }
