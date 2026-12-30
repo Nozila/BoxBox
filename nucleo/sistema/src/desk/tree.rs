@@ -37,6 +37,7 @@ interface!(Element {
     focus_now = 26 () -> i32;
     enabled_now = 28 () -> i32;
     secret_now = 35 () -> i32;
+    window_now = 36 () -> HWND;
     place_now = 43 () -> RECT;
     kind = 53 () -> i32;
     name = 55 () -> BSTR;
@@ -282,7 +283,12 @@ impl Known {
     pub(super) fn act(&self, way: Way) -> bool {
         let e = &self.element;
         match way {
-            Way::Press => e.by::<Press>().is_some_and(|p| p.press()),
+            // The order of screen readers only comes back when the box that an old button opened is closed, and until then nothing of
+            // that program can be read: seen in the test of the real screen.
+            Way::Press => match e.window_now().and_then(super::windows::knock) {
+                Some(went) => went,
+                None => e.by::<Press>().is_some_and(|p| p.press()),
+            },
             Way::Turn => e.by::<Turn>().is_some_and(|p| p.turn()),
             Way::Choose => e.by::<Choice>().is_some_and(|p| p.choose()),
             Way::Unfold => e.by::<Fold>().is_some_and(|p| p.unfold()),

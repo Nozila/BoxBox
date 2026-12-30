@@ -22,8 +22,8 @@ use windows_sys::Win32::UI::HiDpi::{SetThreadDpiAwarenessContext, DPI_AWARENESS_
 use windows_sys::Win32::UI::Shell::{SHQueryUserNotificationState, QUNS_RUNNING_D3D_FULL_SCREEN};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetAncestor, GetClassNameW, GetForegroundWindow, GetGUIThreadInfo, GetLastActivePopup, GetSystemMetrics, GetWindowLongW,
-    GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SendMessageTimeoutW, SetForegroundWindow, ShowWindow,
-    WindowFromPoint, GA_ROOT, GUITHREADINFO, GWL_EXSTYLE, GWL_STYLE, SMTO_ABORTIFHUNG, SM_CXSCREEN, SM_CXVIRTUALSCREEN, SM_CYSCREEN,
+    GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, PostMessageW, SendMessageTimeoutW, SetForegroundWindow, ShowWindow,
+    WindowFromPoint, BM_CLICK, GA_ROOT, GUITHREADINFO, GWL_EXSTYLE, GWL_STYLE, SMTO_ABORTIFHUNG, SM_CXSCREEN, SM_CXVIRTUALSCREEN, SM_CYSCREEN,
     SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SW_RESTORE,
 };
 
@@ -115,6 +115,21 @@ fn title(h: HWND) -> String {
     // SAFETY: it writes at most the size that is said, in what is ours.
     let n = unsafe { GetWindowTextW(h, b.as_mut_ptr(), b.len() as i32) };
     String::from_utf16_lossy(&b[..(n.max(0) as usize).min(b.len())])
+}
+
+/// The kind of a window, in small letters: "button", "edit". The ones of .NET are called by the name of what they are made of.
+fn class(h: HWND) -> String {
+    let mut b = [0u16; 120];
+    // SAFETY: it writes at most the size that is said, in what is ours; Windows checks the window.
+    let n = unsafe { GetClassNameW(h, b.as_mut_ptr(), b.len() as i32) };
+    let all = String::from_utf16_lossy(&b[..(n.max(0) as usize).min(b.len())]).to_lowercase();
+    all.strip_prefix("windowsforms10.").unwrap_or(&all).to_owned()
+}
+
+/// Presses one of the old buttons of Windows without waiting for what it does. None when it is not one of them.
+pub(super) fn knock(h: HWND) -> Option<bool> {
+    // SAFETY: Windows checks the window, and the message has nothing inside.
+    (!h.is_null() && class(h).starts_with("button")).then(|| unsafe { PostMessageW(h, BM_CLICK, 0, 0) != 0 })
 }
 
 fn place(h: HWND) -> Option<Place> {
@@ -504,11 +519,7 @@ impl Desk {
         if thread == 0 || unsafe { GetGUIThreadInfo(thread, &mut t) } == 0 || t.hwndFocus.is_null() || root(t.hwndFocus) != root(window as HWND) {
             return false;
         }
-        let (field, mut b) = (t.hwndFocus, [0u16; 120]);
-        // SAFETY: it writes at most the size that is said, in what is ours.
-        let n = unsafe { GetClassNameW(field, b.as_mut_ptr(), b.len() as i32) };
-        let class = String::from_utf16_lossy(&b[..(n.max(0) as usize).min(b.len())]).to_lowercase();
-        let class = class.strip_prefix("windowsforms10.").unwrap_or(&class);
+        let (field, class) = (t.hwndFocus, class(t.hwndFocus));
         // SAFETY: Windows checks the window.
         let style = unsafe { GetWindowLongW(field, GWL_STYLE) };
         // Only to read, a password, or of one line only.
