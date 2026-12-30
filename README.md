@@ -62,7 +62,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
 - **Metas.** "Compara três monitores de até 1.500 reais e escolhe um." Ele divide o pedido, faz, confere cada ponto e diz o que faltou. Se o computador desligar no meio, continua de onde parou, ou pergunta antes quando algo já tinha recebido o seu sim.
 - **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6", "quando chegar um PDF nos downloads, me avisa", ou uma vez só: "amanhã às 8h abre o YouTube". O que usa a tela espera o jogo fechar, e o que passou da hora com o PC desligado vira um aviso com o botão Fazer agora.
-- **Arquivos em ordem.** Organiza pastas por tipo ou por mês, mostra antes o que vai mover, nunca apaga e desfaz tudo.
+- **Arquivos em ordem.** Move, renomeia e organiza na hora, por tipo ou por mês. Nunca apaga nem escreve por cima, e desfaz tudo, mesmo depois de reiniciar. A Lixeira pede o seu sim.
 - **Lê e responde o seu e-mail, se você ligar.** Conta os não lidos e avisa quando chega o de alguém. "Responde o e-mail da Ana: topo" mostra para quem vai, o assunto e o texto, e só envia depois do seu sim. Nunca marca nem apaga.
 - **Conta o que você perdeu.** "O que aconteceu enquanto eu estava fora?" junta o que foi feito, o que não deu e o que vem a seguir, só com o que está anotado.
 - **Cuida da casa.** "Apaga a luz da sala", pelo seu [Home Assistant](https://www.home-assistant.io) ou direto em lâmpadas e tomadas de algumas marcas. Fechaduras, alarmes e portões ficam de fora.
