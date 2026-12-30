@@ -168,6 +168,11 @@ impl Diary {
         self.list("Alarms").iter().filter(|a| said(a, "Kind") != "morning" && time(a, "At").is_some()).collect()
     }
 
+    /// How many things are marked to ring.
+    pub fn ringing(&self) -> usize {
+        self.marks().len()
+    }
+
     pub(crate) fn ring(&mut self, kind: &str, what: &str, at: Moment, made: Option<Moment>) {
         let made = made.map_or(Json::Null, |m| Json::Text(m.stamp()));
         let l = self.list_mut("Alarms");
@@ -194,9 +199,11 @@ impl Diary {
     /// it. What is late by less than `grace` seconds is left for the program with the window.
     pub fn check(&mut self, now: Moment, grace: i64, rung: &mut HashSet<String>) -> Vec<Rung> {
         let over = |a: &Json| time(a, "At").is_some_and(|at| at.plus(grace) <= now);
-        let (due, wait): (Vec<Json>, Vec<Json>) = self.list("Alarms").iter().cloned().partition(over);
+        let (due, mut wait): (Vec<Json>, Vec<Json>) = self.list("Alarms").iter().cloned().partition(over);
         let mut out = Vec::new();
         if !due.is_empty() {
+            // One without an hour never rings.
+            wait.retain(|a| time(a, "At").is_some());
             *self.list_mut("Alarms") = wait;
             self.dirty = true;
         }

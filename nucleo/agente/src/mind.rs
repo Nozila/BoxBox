@@ -236,7 +236,7 @@ pub(crate) fn blank(says: &str) -> bool {
 }
 
 /// No markdown, and not much longer than what was asked for: `Ai.Trim`.
-pub(crate) fn trim(says: &str, most: usize) -> String {
+pub fn trim(says: &str, most: usize) -> String {
     let s = rx!(r"(?s)<tool_call>.*?(?:</tool_call>|$)|<function=[a-z_]+>.*?(?:</function>|$)").swap(says, "");
     let s = rx!(r"(?m)\*\*|__|`|^#+\s*").swap(&s, "");
     let s = s.trim();

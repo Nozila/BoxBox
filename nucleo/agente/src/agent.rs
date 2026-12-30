@@ -69,6 +69,11 @@ impl Stop {
         self.0.store(true, Ordering::Relaxed);
     }
 
+    /// For the next request: what stopped was the one before.
+    pub fn lift(&self) {
+        self.0.store(false, Ordering::Relaxed);
+    }
+
     pub fn pressed(&self) -> bool {
         self.0.load(Ordering::Relaxed)
     }
