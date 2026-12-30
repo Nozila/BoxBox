@@ -2041,7 +2041,6 @@ Nenhum por enquanto.	None for now.
 Nenhum programa pesado aberto.	No heavy programs open.
 Nenhum registro do Windows separa isso do driver. Se continuar caindo com outro driver e no modo estabilidade, sobra o hardware.	No Windows log separates this from the driver. If it keeps crashing with another driver and in stability mode, that leaves the hardware.
 Nenhuma	None
-Nenhuma medida pede ajuste	No measurement calls for tuning
 Nenhuma meta ainda. Diga, por exemplo: meta: comparar três monitores de até 1.500 reais.	No goals yet. Say, for example: goal: compare three monitors up to 1,500.
 Nenhuma partida ainda	No sessions yet
 Nenhuma partida gravada	No sessions recorded
@@ -3045,7 +3044,6 @@ Temperatura do processador	Processor temperature
 Temperatura máxima	Maximum temperature
 Temperatura não informada	Temperature not reported
 Temperatura, clock, consumo e uso do processador e da placa.	Temperature, clock, power and usage of the processor and the card.
-Temperatura, memória e limites estão dentro do esperado. Se algo mudar, aparece aqui.	Temperature, memory and limits are as expected. If anything changes, it shows up here.
 Temperaturas, energia, ventoinhas e quedas	Temperatures, power, fans and crashes
 Tempestade	Storm
 Tempo de cada quadro	Time of each frame
@@ -9940,11 +9938,8 @@ Por quanto tempo guardar, quanto espaço usar e quem pode ver.	How long to keep,
 Conferido e em ordem	Checked and in order
 Há 30 dias	30 days ago
 Quedas nos últimos 30 dias, dia a dia	Crashes in the last 30 days, day by day
-do tempo com menos de 1,5 GB livres	of the time with less than 1.5 GB free
-Melhor esperar	Better to wait
  e 1 que você já pegou	 and 1 you already have
  e {0} que você já pegou	 and {0} you already have
-O que mais ajuda vem primeiro. Nada é mudado sem você.	What helps most comes first. Nothing is changed without you.
 {0} instalados de {1}	{0} installed of {1}
 {0} instalado de {1}	{0} installed of {1}
 Não sei se houve quedas	I don't know if there were crashes
@@ -10798,37 +10793,26 @@ marcados	set
 conselho	tip
 conselhos	tips
 de 60 minutos de jogo medidos	of 60 minutes of play measured
-{0} do tempo com FPS preso	{0} of the time with capped FPS
 FPS solto	FPS not capped
 Quedas graves	Serious crashes
 em 30 dias	in 30 days
 do tempo segurando o jogo	of the time holding the game back
 Toque em uma parte para ver o que foi medido nela	Touch a part to see what was measured in it
-A medida acima não pede ajuste. Se ela mudar, o conselho aparece aqui.	The measurement above asks for no change. If it changes, the tip shows up here.
 Nenhuma queda grave nos últimos 30 dias.	No serious crash in the last 30 days.
 Tela azul, driver da placa e falhas de peça, dia a dia.	Blue screens, graphics driver and hardware faults, day by day.
 O gráfico aparece depois da primeira partida medida.	The graph shows up after the first measured session.
 Não chegou ao limite nesta partida.	It did not reach the limit in this session.
-Marcado: {0} quase sem memória livre.	Marked: {0} with almost no free memory.
-Marcado: {0} com o FPS preso.	Marked: {0} with capped FPS.
-Marcado: {0} segurando o jogo.	Marked: {0} holding the game back.
 Minuto 	Minute 
 Pouca RAM abaixo desta linha	Low RAM below this line
 A tela vai a {0} Hz	The screen goes to {0} Hz
 Teto de {0} °C	Ceiling of {0} °C
 Quem segurou cada minuto	What held each minute back
-As linhas aparecem depois da primeira partida medida.	The lines show up after the first measured session.
-{0} de jogo em {1} partidas, da mais nova à mais velha	{0} of play in {1} sessions, newest first
 RAM quase cheia	RAM nearly full
 Queda	Crash
 processador a 	processor at 
 placa a 	graphics card at 
 E mais {0} partidas na conta	And {0} more sessions counted
 queda em 30 dias	crash in 30 days
-quedas em 30 dias	crashes in 30 days
-em que pode agir	where it can act
-Marcado: {0} a 82 °C ou mais.	Marked: {0} at 82 °C or more.
-Todos os conselhos	All tips
 Nenhum perfil ainda. O primeiro guarda tudo como está agora:	No profile yet. The first one keeps everything as it is now:
 Sem resposta. Tento de novo sozinho.	No answer. I try again by myself.
 Enquanto isso	Meanwhile
@@ -11109,3 +11093,15 @@ O Windows não abriu agora o que esta conta cifrou.	Windows did not open what th
 Isto mudou depois que você aprovou, então não usei. Veja o que é e aperte Tentar de novo, se confiar.	This changed after you approved it, so I did not use it. See what it is and press Try again, if you trust it.
  para ver desse dia	 to review from that day
 Vistos por último	Seen last
+A medida abaixo não pede ajuste. Se ela mudar, o conselho aparece aqui.	The reading below asks for no change. If it moves, the advice shows up here.
+FPS preso em {0} do tempo	FPS capped {0} of the time
+do tempo quase cheia	of the time almost full
+Memória RAM livre	Free RAM
+O que foi medido	What was measured
+Por quê	Why
+E mais 1 partida na conta	Plus 1 more match in the total
+{0} de {1} a 82 °C ou mais.	{0} of {1} at 82 °C or more.
+{0} de {1} quase sem memória livre.	{0} of {1} with almost no free memory.
+{0} de {1} com o FPS preso.	{0} of {1} with the FPS capped.
+O processador segurou {0} de {1}.	The processor held it back for {0} of {1}.
+A placa segurou {0} de {1}.	The graphics card held it back for {0} of {1}.
