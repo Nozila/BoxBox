@@ -41,5 +41,11 @@ namespace BoxBox
             }
             finally { Direct.Forget(); }
         }
+        /// A page that never finishes and whose title counts: another window at each look, for who goes by the title.
+        sealed class Endless_ : IHands { public int Turn; public Sight Look() { return Screen_.Of("chrome.exe", "Horta " + Turn, "botão:Parar o carregamento desta página", "botão:Regar", "texto:a", "texto:b"); } public string Act(Step s, Spot at, Sight w) { Turn++; return null; } public byte[] Picture(Sight w) { return null; } public string Snap(Sight w, bool whole) { return null; } public string Stage() { return ""; } }
+        static void Endless6_()
+        {
+            List<string> heard = new List<string>(); string[] says = new string[7]; for (int i = 0; i < 6; i++) says[i] = "rolar baixo " + (i + 1); says[6] = "desisto Parei."; Method.Forget(); Turns(new Endless_(), "resolve isso na horta pra mim", says, heard, null); string told = Method.Told(); Method.Forget(); Check("página que nunca acaba, com o título mudando, só é esperada três vezes na tarefa: " + told + ", " + heard.Count + " respostas", heard.Count > 4 && (told + ",").Contains("carga 3,"));
+        }
     }
 }
