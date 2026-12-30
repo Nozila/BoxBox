@@ -386,10 +386,10 @@ impl artist::Studio for Told<'_> {
     }
 }
 
-/// Where it goes, in hundredths of the sheet, and the color that is left out.
+/// Where it goes, in parts of ten thousand of the sheet, and the color that is left out.
 fn painted(t: Option<&retouch::Touch>) -> String {
     let Some(t) = t else { return "igual".to_owned() };
-    let n = |v: f32| (f64::from(v) * 100.0).round_ties_even();
+    let n = |v: f32| (f64::from(v) * 10_000.0).round_ties_even();
     format!("{} {} {} {} {}", n(t.at.x), n(t.at.y), n(t.at.w), n(t.at.h), t.key.map_or("-".to_owned(), |k| format!("{k:06X}")))
 }
 
