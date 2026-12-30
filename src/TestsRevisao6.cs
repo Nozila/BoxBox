@@ -30,5 +30,16 @@ namespace BoxBox
             }
             finally { Apps.Source = had; Apps.Forget(); }
         }
+        /// What is learned from an address stays on the disk: only where a site searches, and never what a person has there.
+        static void Learned6_()
+        {
+            Func<string, string> shape = delegate(string a) { return Direct.Shape(a, "ana silva") ?? "não"; }; Check("a busca de um site é aprendida", shape("lojalua.com.br/busca?q=ana+silva") == "https://lojalua.com.br/busca?q={0}" && shape("lojalua.com.br/pt-br/catalogsearch/result/?q=ana+silva") == "https://lojalua.com.br/pt-br/catalogsearch/result/?q={0}" && shape("lojalua.com.br/?s=ana+silva") == "https://lojalua.com.br/?s={0}" && shape("lojalua.com.br/sch/i.html?_nkw=ana%20silva") == "https://lojalua.com.br/sch/i.html?_nkw={0}");
+            Check("formulário que não é busca não vira endereço para abrir depois", shape("lojalua.com.br/cadastro?nome=ana+silva") == "não" && shape("lojalua.com.br/?nome=ana+silva") == "não" && shape("lojalua.com.br/sair?email=ana+silva") == "não"); Check("nem o caminho que leva o nome de alguém", shape("lojalua.com.br/leo-souza?q=ana+silva") == "não" && shape("lojalua.com.br/u/leosouza/busca?q=ana+silva") == "não");
+            try
+            {
+                Sight a = Screen_.Of("chrome.exe", "Loja Lua", "campo:Buscar"), b = Screen_.Of("chrome.exe", "bota", "item:Bota"), closed = Screen_.Of("msedge.exe", "bota - [InPrivate] - Microsoft Edge", "item:Bota"), veiled = Screen_.Of("chrome.exe", "bota", "botão:Anônima", "item:Bota"); a.Address = "lojalua.com.br"; b.Address = closed.Address = veiled.Address = "lojalua.com.br/busca?q=bota"; Direct.Forget(); Direct.Learn(a, closed, "bota"); Direct.Learn(a, veiled, "bota"); string none = Apps.Site("loja lua", "meia"); Direct.Learn(a, b, "bota"); Check("janela anônima não deixa o site escrito no disco", none == null && Apps.Site("loja lua", "meia") != null);
+            }
+            finally { Direct.Forget(); }
+        }
     }
 }
