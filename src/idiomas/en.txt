@@ -9508,3 +9508,5 @@ Não achei: esta tela não mostra o preço.	I didn't find it: this screen doesn'
 Ainda não chegou no número pedido.	It isn't at the number you asked for yet.
 mais de uma mudança	more than one change
  No mesmo período mudou: 	 Also changed around the same time: 
+Não achei: esta tela não mostra isso.	I didn't find it: this screen doesn't show that.
+A janela da frente é protegida, então fui direto ao que o pedido precisa.	The window in front is protected, so I went straight to what the request needs.
