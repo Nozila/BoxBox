@@ -1,5 +1,7 @@
-# uma cena por linha; depois dela, as línguas (sem nada: pt e en)
-now:gta:cap=games:x2
+# Todas as cenas do desenho novo. Uma por linha; sem língua, sai nas duas. As de .github/pares.txt também são fotografadas.
+# antes: 3b131f43
+
+# menu e páginas
 now:cap=games:x2 pt
 now:casa:cap=mine:x2
 now:casa:cap=games:x2 pt
@@ -8,16 +10,12 @@ machine:casa:cap=pc:x2
 now:vazio:cap=games:x2
 now:falha:cap=games:x2 pt
 now:lendo:cap=games:x2 pt
-now:cap=agent:x2
 now:gta:cheio:cap=agent:x2
 now:vazio:cap=agent:x2 pt
-machine:cap=pc:x2
 now:gta:cap=pc:x2 pt
 machine:falha:cap=pc:x2 pt
-day:cap=day:x2
 day:cheio:cap=day:x2
 day:vazio:cap=day:x2 pt
-settings:cap=settings:x2
 now:gta:cap=mine:x2
 now:new:cap=mine:x2 pt
 now:new:cap=games:x2 pt
@@ -39,13 +37,12 @@ now:gta:cap=games:perto=loads:x2 pt
 now:gta:cap=games:perto=hud:x2 pt
 now:find=a:x2
 now:find=calor:light:x2 pt
-settings:cap=settings:x2:w=900:h=620 en
+settings:cap=settings:x2:w=900:h=620
 now:gta:cap=mine:x2:w=900:h=620 pt
 now:gta:cheio:cap=mine:x2 pt
 now:casa:cap=games:x2:w=900:h=620 en
 now:casa:cap=mine:light:x2 pt
 machine:casa:cap=pc:light:x2 en
-now:cap=mine:x2
 now:lendo:cap=agent:x2 pt
 now:falha:cap=agent:x2 pt
 machine:vazio:cap=pc:x2 pt
@@ -56,7 +53,6 @@ now:vazio:cap=games:x2:w=900:h=620 pt
 now:falha:cap=games:x2:w=900:h=620 pt
 now:find=personalizar:x2:w=900:h=620 pt
 now:casa:cap=agent:x2:w=900:h=620 pt
-settings:cap=settings:x2:w=900:h=620 pt
 now:vazio:cap=mine:x2
 settings:vazio:cap=settings:x2
 now:falha:cap=mine:x2
@@ -65,35 +61,34 @@ now:lendo:cap=mine:x2
 settings:lendo:cap=settings:x2
 now:tour=4:x2:w=900:h=560 pt
 now:tour=0:x2 pt
-# antes: f083392
-settings:general pt
-settings:areas pt
+settings:general
+settings:areas
 settings:links
-settings:links:phone pt
+settings:links:phone
 settings:links:netaway pt
 settings:links:netaway:s500 pt
 settings:links:pair pt
 settings:links:net0:light pt
 settings:links:w=900:h=620
 settings:links:s700 pt
-settings:links:x2 pt
-games pt
-games:vazio pt
+settings:links:x2
+games
+games:vazio
 games:lendo pt
 games:bfsel:x=tune
 games:bfsel:x=tune:s400
-games:bfsel:x=tune:s1100 pt
+games:bfsel:x=tune:s1100
 games:bfsel:x=tune:s400:light pt
 games:bfsel:x=tune:w=900:h=620:s300 pt
 memory
 memory:s500
-memory:vazio pt
+memory:vazio
 memory:lendo pt
 memory:falha pt
 memory:light pt
-memory:w=900:h=620 pt
+memory:w=900:h=620
 memory:w=900:h=620:s500 pt
-memory:x=pc pt
+memory:x=pc
 mind
 mind:new pt
 mind:light pt
@@ -104,7 +99,6 @@ controls:lendo pt
 controls:falha pt
 controls:light pt
 controls:w=900:h=620
-# todas as páginas: larga nas duas línguas, no claro, descida, estreita nas duas línguas e os três estados
 now:x2
 now:light pt
 now:s600 pt
@@ -238,7 +232,6 @@ advice:lendo pt
 advice:falha pt
 memory:x2
 memory:s600 pt
-memory:w=900:h=620
 day:x2
 day:light pt
 day:s600 pt
@@ -281,7 +274,6 @@ settings:assist:w=900:h=620
 settings:assist:vazio pt
 settings:assist:lendo pt
 settings:assist:falha pt
-settings:links:x2
 settings:links:light pt
 settings:links:s600 pt
 settings:links:vazio pt
@@ -297,29 +289,21 @@ settings:areas:falha pt
 now:semplaca pt
 tasks
 tasks:empty pt
-settings:general
 settings:agent
-settings:areas
-games
-games:bfsel:x=tune:s1100
-memory:x=pc
 memory:x=pc:lendo pt
 memory:x=pc:falha pt
 memory:x=pc:pro pt
 memory:x=pc:starts pt
 memory:x=pc:light pt
-memory:vazio
 memory:vazio:w=900:h=620
 memory:vazio:light pt
 memory:open=lessons:s700
-memory pt
 settings:links:s300 pt
-settings:agent pt
 controls:open=presets:s600
 desk
 desk:mouse
 desk:mic
-desk:off pt
+desk:off
 desk:mouse:light pt
 desk:mic:light pt
 desk:mouse:edit
@@ -334,14 +318,9 @@ desk:mic:lendo pt
 desk:mic:falha pt
 desk:mouse:w=900:h=620 pt
 desk:mic:w=900:h=620 pt
-desk:w=900:h=620 pt
-games:vazio
 games:lone:all pt
 games:w=1920:h=1040 pt
-desk:off
-desk:mouse:edit pt
 desk:mouse:edit:s420 pt
-desk:x2 pt
 alerts
 alerts:s620 pt
 advice
@@ -349,8 +328,6 @@ advice:pro pt
 cams
 free
 loads pt
-settings:links pt
-# as folhas para a pessoa: a página inteira, de cima até embaixo
 now:h=1900:x2 pt
 games:h=2600:x2 pt
 loads:h=2600:x2 pt
@@ -358,7 +335,6 @@ friends:h=1900:x2 pt
 free:h=1900:x2 pt
 bench:h=3000:x2 pt
 reels:h=1900:x2 pt
-hud:h=1900:x2 pt
 talk:h=1900:x2 pt
 tasks:h=1900:x2 pt
 mind:h=1900:x2 pt
@@ -380,17 +356,14 @@ settings:agent:h=2600:x2 pt
 settings:assist:h=2600:x2 pt
 settings:links:h=2600:x2 pt
 settings:areas:h=2600:x2 pt
-# vazio de verdade: antes do primeiro jogo, da primeira conversa e da primeira leitura
-now:vazio:x2 pt
-bench:vazio:x2 pt
-talk:vazio:x2 pt
-day:vazio:x2 pt
-net:vazio:x2 pt
-machine:vazio:x2 pt
+now:vazio:x2
+bench:vazio:x2
+day:vazio:x2
+net:vazio:x2
+machine:vazio:x2
 bench:versus:h=1900:x2 pt
 hud:o4:h=1100:x2 pt
 desk:mic:none:x2 pt
-# a rodada dos ajustes: o agente em cada momento, as cinco abas em cada estado, os tons e a mesa respondendo
 now:cap=agent:hub=faz:x2
 now:cap=agent:hub=pensa:x2 pt
 now:cap=agent:hub=pergunta:x2 pt
@@ -423,34 +396,12 @@ desk:mouse:x2
 desk:mouse:light:x2 pt
 desk:mic:x2
 desk:mic:light:x2 pt
-desk:mouse:none:x2 pt
 alerts:light:h=1900:x2 pt
 now:gta:capa:cap=games:x2 pt
 now:capa:cap=games:x2 pt
 desk:efeito=palette:h=1500:x2 pt
 desk:efeito=static:h=1500:x2 pt
 desk:mouse:w=900:h=1100:x2 pt
-# visual-ajustes
-settings:general:jeito=a
-settings:general:jeito=a:h=2600:x2 pt
-settings:general:jeito=a:h=2600 en
-settings:general:jeito=a:light:h=2600:x2 pt
-settings:general:jeito=a:w=900:h=620 pt
-settings:general:jeito=a:w=900:h=2600 pt
-settings:general:jeito=a:s600:w=900:h=620 pt
-settings:general:jeito=a:vazio:h=2600 pt
-settings:general:jeito=a:lendo:h=2600 pt
-settings:general:jeito=a:falha:h=2600 pt
-settings:general:jeito=b
-settings:general:jeito=b:h=2600:x2 pt
-settings:general:jeito=b:h=2600 en
-settings:general:jeito=b:light:h=2600:x2 pt
-settings:general:jeito=b:w=900:h=620 pt
-settings:general:jeito=b:w=900:h=2600 pt
-settings:general:jeito=b:s600:w=900:h=620 pt
-settings:general:jeito=b:vazio:h=2600 pt
-settings:general:jeito=b:lendo:h=2600 pt
-settings:general:jeito=b:falha:h=2600 pt
 settings:assist
 settings:assist:h=2600 en
 settings:assist:light:h=2600:x2 pt
@@ -493,214 +444,291 @@ settings:assist:open:h=4200 pt
 settings:links:open:h=4200 pt
 settings:areas:a=agent+games:h=2600:x2 pt
 settings:areas:a=day:h=2600 pt
-# visual-casa
-net:jeito=a:x2
-net:jeito=a:h=2450:x2 pt
-net:jeito=a:light:h=2450 pt
-net:jeito=a:w=900:h=620 pt
-net:jeito=a:w=900:h=2700 pt
-net:jeito=a:w=1920:h=1040 pt
-net:jeito=a:vazio:h=1300 pt
-net:jeito=a:lendo:h=1300 pt
-net:jeito=a:falha:h=1700 pt
-net:jeito=a:muitos:h=2500 pt
-net:jeito=a:foco=semrede:h=1300 pt
-net:jeito=a:foco=permissao pt
-net:jeito=a:foco=cabo pt
-net:jeito=a:foco=programas:foco=dia:h=2450 pt
-net:jeito=b:x2
-net:jeito=b:h=1700:x2 pt
-net:jeito=b:lugar=pc:h=1200:x2 pt
-net:jeito=b:lugar=web:foco=dia:h=1300:x2 pt
-net:jeito=b:light pt
-net:jeito=b:w=900:h=1600:x2 pt
-net:jeito=b:falha:h=1300 pt
-net:jeito=b:vazio:h=1100 pt
-cams:jeito=a:x2
-cams:jeito=a:h=1150:x2 pt
-cams:jeito=a:foco=evento:h=1150:x2 pt
-cams:jeito=a:foco=ajuste:h=1200 pt
-cams:jeito=a:foco=nova:h=1200 pt
-cams:jeito=a:muitos:h=1400 pt
-cams:jeito=a:light:h=1150 pt
-cams:jeito=a:w=900:h=1400 pt
-cams:jeito=a:w=1920:h=1040:x2 pt
-cams:jeito=a:w=1920:h=1040:foco=evento pt
-cams:jeito=a:falha:h=1000 pt
-cams:jeito=a:vazio pt
-cams:jeito=a:lendo pt
-cams:jeito=b:x2
-cams:jeito=b:foco=evento:h=1300:x2 pt
-cams:jeito=b:foco=ajuste:h=1300 pt
-cams:jeito=b:muitos:h=1800 pt
-cams:jeito=b:light pt
-cams:jeito=b:w=900:h=900 pt
-cams:jeito=b:foco=quieto pt
 day:h=1100:x2 pt
 day:agenda:h=1200 pt
 day:cheio:h=1200 pt
 day:light:h=1000 pt
 day:w=900:h=1100 pt
 day:w=1920:h=1040 pt
-# visual-outras
-hud:jeito=a:x2
-hud:jeito=a:h=1900:x2 pt
-hud:jeito=a:o0:x2 pt
-hud:jeito=a:o4:h=1900:x2
-hud:jeito=a:light:h=1900:x2 pt
-hud:jeito=a:w=900:h=620:x2 pt
-hud:jeito=a:w=900:h=2600:x2 pt
-hud:jeito=a:new:empty:x2 pt
-hud:jeito=a:gta:x2 pt
-hud:jeito=a:cores:x2 pt
-hud:jeito=a:avisos:x2 pt
-hud:jeito=a:atalhos:x2 pt
-talk:jeito=a:x2
-talk:jeito=a:h=1300:x2 pt
-talk:jeito=a:light:x2 pt
-talk:jeito=a:w=900:h=620:x2 pt
-talk:jeito=a:vazio:x2 pt
-talk:jeito=a:falha:x2 pt
-talk:jeito=a:lendo:x2 pt
-talk:jeito=a:muitos:x2 pt
-talk:jeito=a:chat:x2
-talk:jeito=a:chat:h=1500:x2 pt
-talk:jeito=a:chat:light:x2 pt
-talk:jeito=a:chat:w=900:h=620:x2 pt
-talk:jeito=a:chat:muitos:x2 pt
-talk:jeito=a:chat:doing:x2 pt
-talk:jeito=a:half:x2 pt
-advice:jeito=a:x2
-advice:jeito=a:h=1700:x2 pt
-advice:jeito=a:light:h=1700:x2 pt
-advice:jeito=a:w=900:h=1700:x2 pt
-advice:jeito=a:w=900:h=620:x2 pt
-advice:jeito=a:vazio:x2 pt
-advice:jeito=a:falha:x2 pt
-advice:jeito=a:lendo:x2 pt
-advice:jeito=a:muitos:h=1700:x2 pt
-hud:jeito=b:x2
-hud:jeito=b:h=1900:x2 pt
-hud:jeito=b:o0:x2 pt
-hud:jeito=b:o4:h=1900:x2
-hud:jeito=b:light:h=1900:x2 pt
-hud:jeito=b:w=900:h=620:x2 pt
-hud:jeito=b:w=900:h=2600:x2 pt
-hud:jeito=b:new:empty:x2 pt
-hud:jeito=b:gta:x2 pt
-talk:jeito=b:x2
-talk:jeito=b:h=1300:x2 pt
-talk:jeito=b:light:x2 pt
-talk:jeito=b:w=900:h=620:x2 pt
-talk:jeito=b:vazio:x2 pt
-talk:jeito=b:falha:x2 pt
-talk:jeito=b:lendo:x2 pt
-talk:jeito=b:muitos:x2 pt
-talk:jeito=b:chat:x2
-talk:jeito=b:chat:h=1500:x2 pt
-talk:jeito=b:chat:light:x2 pt
-talk:jeito=b:chat:w=900:h=620:x2 pt
-talk:jeito=b:chat:muitos:x2 pt
-talk:jeito=b:chat:doing:x2 pt
-talk:jeito=b:half:x2 pt
-advice:jeito=b:x2
-advice:jeito=b:h=1700:x2 pt
-advice:jeito=b:light:h=1700:x2 pt
-advice:jeito=b:w=900:h=1700:x2 pt
-advice:jeito=b:w=900:h=620:x2 pt
-advice:jeito=b:vazio:x2 pt
-advice:jeito=b:falha:x2 pt
-advice:jeito=b:lendo:x2 pt
-advice:jeito=b:muitos:h=1700:x2 pt
-# visual-vazios
-games:vazio:jeito=a:x2
-games:vazio:jeito=a:h=1300:x2 pt
-games:vazio:jeito=a:light:x2 pt
-games:vazio:jeito=a:w=900:h=620:x2
-games:vazio:jeito=a:pouco:x2 pt
-games:vazio:jeito=a:farto:x2 pt
-games:vazio:jeito=b:x2
-games:vazio:jeito=b:h=1300:x2 pt
-games:vazio:jeito=b:light:x2 pt
-games:vazio:jeito=b:w=900:h=620:x2
-games:vazio:jeito=b:pouco:x2 pt
-games:vazio:jeito=b:farto:x2 pt
-loads:vazio:jeito=a:x2
-loads:vazio:jeito=a:h=1300:x2 pt
-loads:vazio:jeito=a:light:x2 pt
-loads:vazio:jeito=a:w=900:h=620:x2
-loads:vazio:jeito=a:pouco:x2 pt
-loads:vazio:jeito=a:farto:x2 pt
-loads:vazio:jeito=b:x2
-loads:vazio:jeito=b:h=1300:x2 pt
-loads:vazio:jeito=b:light:x2 pt
-loads:vazio:jeito=b:w=900:h=620:x2
-loads:vazio:jeito=b:pouco:x2 pt
-loads:vazio:jeito=b:farto:x2 pt
-friends:vazio:jeito=a:x2
-friends:vazio:jeito=a:h=1300:x2 pt
-friends:vazio:jeito=a:light:x2 pt
-friends:vazio:jeito=a:w=900:h=620:x2
-friends:vazio:jeito=a:pouco:x2 pt
-friends:vazio:jeito=a:farto:x2 pt
-friends:vazio:jeito=b:x2
-friends:vazio:jeito=b:h=1300:x2 pt
-friends:vazio:jeito=b:light:x2 pt
-friends:vazio:jeito=b:w=900:h=620:x2
-friends:vazio:jeito=b:pouco:x2 pt
-friends:vazio:jeito=b:farto:x2 pt
-tasks:empty:jeito=a:x2
-tasks:empty:jeito=a:h=1300:x2 pt
-tasks:empty:jeito=a:light:x2 pt
-tasks:empty:jeito=a:w=900:h=620:x2
-tasks:empty:jeito=a:pouco:x2 pt
-tasks:empty:jeito=a:farto:x2 pt
-tasks:empty:jeito=b:x2
-tasks:empty:jeito=b:h=1300:x2 pt
-tasks:empty:jeito=b:light:x2 pt
-tasks:empty:jeito=b:w=900:h=620:x2
-tasks:empty:jeito=b:pouco:x2 pt
-tasks:empty:jeito=b:farto:x2 pt
-bench:vazio:jeito=a:x2
-bench:vazio:jeito=a:h=1300:x2 pt
-bench:vazio:jeito=a:light:x2 pt
-bench:vazio:jeito=a:w=900:h=620:x2
-bench:vazio:jeito=a:pouco:x2 pt
-bench:vazio:jeito=a:farto:x2 pt
-bench:vazio:jeito=b:x2
-bench:vazio:jeito=b:h=1300:x2 pt
-bench:vazio:jeito=b:light:x2 pt
-bench:vazio:jeito=b:w=900:h=620:x2
-bench:vazio:jeito=b:pouco:x2 pt
-bench:vazio:jeito=b:farto:x2 pt
-machine:vazio:jeito=a:x2
-machine:vazio:jeito=a:h=1300:x2 pt
-machine:vazio:jeito=a:light:x2 pt
-machine:vazio:jeito=a:w=900:h=620:x2
-machine:vazio:jeito=a:pouco:x2 pt
-machine:vazio:jeito=a:farto:x2 pt
-machine:vazio:jeito=b:x2
-machine:vazio:jeito=b:h=1300:x2 pt
-machine:vazio:jeito=b:light:x2 pt
-machine:vazio:jeito=b:w=900:h=620:x2
-machine:vazio:jeito=b:pouco:x2 pt
-machine:vazio:jeito=b:farto:x2 pt
-games:falha:jeito=a:x2 pt
-games:lendo:jeito=b:x2 pt
-loads:falha:jeito=a:x2 pt
-loads:lendo:jeito=b:x2 pt
-friends:falha:jeito=a:x2 pt
-friends:lendo:jeito=b:x2 pt
-bench:falha:jeito=a:x2 pt
-bench:lendo:jeito=b:x2 pt
-machine:falha:jeito=a:x2 pt
-machine:lendo:jeito=b:x2 pt
 bench pt
 machine pt
-games:vazio:falha:jeito=a:x2 pt
-games:vazio:falha:jeito=b:x2 pt
-games:vazio:lendo:jeito=a:x2 pt
-games:vazio:lendo:jeito=b:x2 pt
-bench:vazio:jeito=b:escolha=bench=power:x2 pt
-machine:vazio:jeito=b:escolha=machine=calm:x2 pt
-tasks:empty:jeito=b:escolha=task-day=nos+fins+de+semana:x2 pt
+
+# capa
+capa:recado:fazendo:avisa
+capa pt
+capa:preta pt
+capa:preta:abrir pt
+capa:abrir
+capa:todas
+capa:errada
+capa:bloqueio pt
+capa:travou
+capa:semsenha pt
+capa:conta
+capa:reconhece pt
+capa:abrir:w=1366:h=768 pt
+capa:todas:w=1080:h=1920 pt
+momentos pt
+aviso
+aviso:light pt
+cloak:h=1500
+cloak:light:h=1500 pt
+cloak:preta:h=1000 pt
+cloak:descanso:open:camera:depois:h=2400
+cloak:descanso:h=1500 pt
+cloak:x2:h=1500 pt
+cloak:descanso:mede:senha:h=1500 pt
+cloak:vazio:open:h=2000 pt
+cloak:falha:open:h=2000 pt
+cloak:lendo:open:h=2000 pt
+cloak:w=900:h=2000 pt
+controls:cap=pc:x2 pt
+menu pt
+
+# ajustes
+settings:general:h=2600 en
+settings:general:light:h=2600:x2 pt
+settings:general:w=900:h=2600 pt
+settings:general:s600:w=900:h=620 pt
+settings:general:vazio:h=2600 pt
+settings:general:lendo:h=2600 pt
+settings:general:falha:h=2600 pt
+settings:areas:jeito-areas=b
+settings:areas:jeito-areas=b:h=2600:x2 pt
+settings:areas:jeito-areas=b:h=2600 en
+settings:areas:jeito-areas=b:light:h=2600:x2 pt
+settings:areas:jeito-areas=b:w=900:h=620 pt
+settings:areas:jeito-areas=b:w=900:h=2600 pt
+settings:areas:jeito-areas=b:s600:w=900:h=620 pt
+settings:areas:jeito-areas=b:vazio:h=2600 pt
+settings:areas:jeito-areas=b:lendo:h=2600 pt
+settings:areas:jeito-areas=b:falha:h=2600 pt
+settings:areas:jeito-areas=b:a=agent+games:h=2600:x2 pt
+settings:areas:jeito-areas=b:a=day:h=2600 pt
+settings:areas:jeito-areas=a-games:h=2600:x2 pt
+settings:areas:jeito-areas=a-games:w=900:h=2600 pt
+settings:areas:jeito-areas=b-games:h=2600:x2 pt
+settings:areas:jeito-areas=b-pc:h=2600 pt
+settings:areas:jeito-areas=b-keys:h=2600 pt
+settings:areas:jeito-areas=b-games:w=900:h=2600 pt
+settings:links:door:h=2600:x2 pt
+settings:links:net0:h=2600 pt
+
+# overlay, conversa e conselhos
+hud:medir:x2
+hud:medir:h=1900:x2 pt
+hud:medir:light:h=1900:x2 pt
+hud:medir:o0:x2 pt
+hud:medir:o4:h=1900:x2 pt
+hud:medir:w=900:h=620:x2 pt
+hud:medir:w=900:h=2600:x2 pt
+hud:medir:gta:x2 pt
+hud:medir:new:empty:x2 pt
+hud:medir:o2:seg=5:x2 pt
+hud:medir:o2:seg=11:x2 pt
+hud:medir:o2:seg=28:x2 pt
+hud:medir:o2:seg=42:x2 pt
+hud:medir:o2:seg=51:x2 pt
+hud:medir:o2:seg=57:x2 pt
+talk:medir:chat:x2
+talk:medir:chat:h=1500:x2 pt
+talk:medir:chat:light:x2 pt
+talk:medir:chat:w=900:h=620:x2 pt
+talk:medir:chat:muitos:x2 pt
+talk:medir:chat:doing:x2
+talk:medir:chat:doing:light:x2 pt
+talk:medir:chat:doing:w=900:h=620:x2 pt
+talk:medir:half:x2 pt
+talk:medir:half:w=900:h=620:x2 pt
+talk:h=1300:x2 pt
+talk:gta:x2 pt
+talk:light:x2 pt
+talk:w=900:h=620:x2 pt
+talk:w=900:h=1500:x2 pt
+talk:falha:x2 pt
+talk:lendo:x2 pt
+talk:muitos:x2 pt
+advice:light:h=1700:x2 pt
+advice:w=900:h=1700:x2 pt
+advice:w=900:h=620:x2 pt
+advice:vazio:x2
+advice:falha:x2 pt
+advice:lendo:x2 pt
+advice:muitos:h=1700:x2 pt
+talk:jeito-talk=b:x2
+talk:jeito-talk=b:h=1300:x2 pt
+talk:jeito-talk=b:gta:x2 pt
+talk:jeito-talk=b:light:x2 pt
+talk:jeito-talk=b:w=900:h=620:x2 pt
+talk:jeito-talk=b:w=900:h=1500:x2 pt
+talk:jeito-talk=b:vazio:x2 pt
+talk:jeito-talk=b:falha:x2 pt
+talk:jeito-talk=b:lendo:x2 pt
+talk:jeito-talk=b:muitos:x2 pt
+advice:jeito-advice=b:x2
+advice:jeito-advice=b:h=1700:x2 pt
+advice:jeito-advice=b:light:h=1700:x2 pt
+advice:jeito-advice=b:w=900:h=1700:x2 pt
+advice:jeito-advice=b:w=900:h=620:x2 pt
+advice:jeito-advice=b:vazio:x2 pt
+advice:jeito-advice=b:falha:x2 pt
+advice:jeito-advice=b:lendo:x2 pt
+advice:jeito-advice=b:muitos:h=1700:x2 pt
+settings:x2 pt
+
+# vazios
+games:vazio:h=1300:x2 pt
+games:vazio:light:x2 pt
+games:vazio:w=900:h=620:x2 pt
+games:vazio:pouco:x2 pt
+games:vazio:falha:x2 pt
+games:vazio:lendo:x2 pt
+loads:vazio:h=1300:x2 pt
+loads:vazio:light:x2 pt
+loads:vazio:w=900:h=620:x2 pt
+loads:vazio:pouco:x2 pt
+loads:falha:x2 pt
+loads:lendo:x2 pt
+friends:vazio:h=1300:x2 pt
+friends:vazio:light:x2 pt
+friends:vazio:w=900:h=620:x2 pt
+friends:vazio:pouco:x2 pt
+friends:falha:x2 pt
+friends:lendo:x2 pt
+tasks:new:h=1300:x2 pt
+tasks:new:light:x2 pt
+tasks:new:w=900:h=620:x2 pt
+tasks:new:pouco:x2 pt
+tasks:new:falha:x2 pt
+tasks:new:lendo:x2 pt
+bench:vazio:h=1300:x2 pt
+bench:vazio:light:x2 pt
+bench:vazio:w=900:h=620:x2 pt
+bench:vazio:pouco:x2 pt
+bench:vazio:falha:x2 pt
+bench:vazio:lendo:x2 pt
+machine:vazio:h=1300:x2 pt
+machine:vazio:light:x2 pt
+machine:vazio:w=900:h=620:x2 pt
+machine:vazio:pouco:x2 pt
+machine:falha:x2 pt
+machine:lendo:x2 pt
+now:vazio:h=1300:x2 pt
+now:vazio:light:x2 pt
+now:vazio:w=900:h=620:x2 pt
+now:vazio:pouco:x2 pt
+now:falha:x2 pt
+now:lendo:x2 pt
+free:vazio:h=1300:x2 pt
+free:vazio:light:x2 pt
+free:vazio:w=900:h=620:x2 pt
+free:vazio:pouco:x2 pt
+free:falha:x2 pt
+free:lendo:x2 pt
+reels:vazio:h=1300:x2 pt
+reels:vazio:light:x2 pt
+reels:vazio:w=900:h=620:x2 pt
+reels:vazio:pouco:x2 pt
+reels:falha:x2 pt
+reels:lendo:x2 pt
+alerts:vazio:h=1300:x2 pt
+alerts:vazio:light:x2 pt
+alerts:vazio:w=900:h=620:x2 pt
+alerts:vazio:pouco:x2 pt
+alerts:falha:x2 pt
+alerts:lendo:x2 pt
+trial:vazio:h=1300:x2 pt
+trial:vazio:light:x2 pt
+trial:vazio:w=900:h=620:x2 pt
+trial:vazio:pouco:x2 pt
+trial:falha:x2 pt
+trial:lendo:x2 pt
+controls:vazio:x2
+controls:vazio:h=1300:x2 pt
+controls:vazio:light:x2 pt
+controls:vazio:w=900:h=620:x2 pt
+controls:vazio:pouco:x2 pt
+controls:falha:x2 pt
+controls:lendo:x2 pt
+day:vazio:h=1300:x2 pt
+day:vazio:light:x2 pt
+day:vazio:w=900:h=620:x2 pt
+day:vazio:pouco:x2 pt
+day:falha:x2 pt
+day:lendo:x2 pt
+mind:new:h=1300:x2 pt
+mind:new:light:x2 pt
+mind:new:w=900:h=620:x2 pt
+mind:falha:x2 pt
+mind:lendo:x2 pt
+games:vazio:farto:x2 pt
+friends:vazio:farto:x2 pt
+loads:vazio:farto:x2 pt
+friends:falha:pouco:x2 pt
+friends:semconta:x2 pt
+now:new:x2 pt
+machine:vazio:generic:x2 pt
+machine:vazio:escolha=machine=calm:x2 pt
+machine:vazio:s400:x2 pt
+hud:vazio:x2
+hud:vazio:light:x2 pt
+hud:vazio:w=900:h=620:x2 pt
+talk:vazio:light:x2 pt
+talk:vazio:w=900:h=620:x2 pt
+advice:vazio:light:x2 pt
+advice:vazio:w=900:h=620:x2 pt
+net:vazio:light:x2 pt
+net:vazio:w=900:h=620:x2 pt
+cams:vazio:light:x2 pt
+cams:vazio:w=900:h=620:x2 pt
+desk:mouse:none:light:x2 pt
+desk:mouse:none:w=900:h=620:x2 pt
+net:vazio:s520:x2
+
+# rede, câmeras e hoje
+cams:foco=evento:h=1200:x2
+cams:h=1200:x2 pt
+cams:foco=caminho:h=1200 pt
+cams:foco=vistos:h=1200 pt
+cams:foco=nada:h=1200 pt
+cams:foco=fora:h=1200 pt
+cams:foco=ajuste:h=1700 pt
+cams:foco=grande:h=1200 pt
+cams:foco=evento:light:h=1200 pt
+cams:foco=evento:w=900:h=1700 pt
+cams:foco=evento:w=1920:h=1040 pt
+cams:muitos:h=1700 pt
+cams:muitos:foco=evento:h=1700 pt
+cams:falha:h=1200 pt
+cams:vazio:h=1200 pt
+cams:jeito-cams=b:foco=caminho:h=1400:x2
+cams:jeito-cams=b:h=1400:x2 pt
+cams:jeito-cams=b:foco=busca:h=1500 pt
+cams:jeito-cams=b:foco=arrumar:h=1400 pt
+cams:jeito-cams=b:foco=semplanta:h=1400 pt
+cams:jeito-cams=b:foco=quieto:h=1200 pt
+cams:jeito-cams=b:foco=fora:h=1200 pt
+cams:jeito-cams=b:foco=caminho:light:h=1400 pt
+cams:jeito-cams=b:foco=caminho:w=900:h=1900 pt
+cams:jeito-cams=b:foco=caminho:w=1920:h=1400 pt
+cams:jeito-cams=b:muitos:h=1700 pt
+cams:jeito-cams=b:muitos:foco=evento:h=1700 pt
+cams:jeito-cams=b:falha:h=1200 pt
+net:h=1700:x2
+net:aba=2:foco=canal:h=1700:x2 pt
+net:foco=normal:h=1500:x2 pt
+net:foco=dia:h=1700 pt
+net:foco=semana:h=1700 pt
+net:foco=wifi:h=1000 pt
+net:light:h=1500 pt
+net:vazio:h=1500 pt
+net:aba=1:h=1500 pt
+net:w=1920:h=1040 pt
+net:lendo:h=1500 pt
+net:falha:h=1500 pt
+net:muitos:h=2100 pt
+net:foco=semrede:h=1500 pt
+net:foco=cabo:h=1200 pt
+net:foco=permissao:h=1200 pt
+net:foco=provedor:h=1000 pt
+net:w=900:h=1700 pt
