@@ -28,6 +28,11 @@ namespace BoxBox
             }
             return best;
         }
+        /// The same, and never null: in more lines when they do not fit in so many, and, when the heights they ask for cannot make columns that end together, some taller than they asked.
+        internal static List<Place> Place_(List<double[]> ask, int cols, int most, int[] home, out int rows)
+        {
+            rows = 0; for (int turn = 0; turn < 2; turn++) { for (int high = most; high <= Math.Max(most, ask.Count * Tallest); high++) { List<Place> at = Deal(ask, cols, high, home, out rows); if (at != null) return at; } ask = ask.ConvertAll<double[]>(delegate(double[] w) { double[] to = (double[])w.Clone(); for (int h = 2; h <= Tallest; h++) if (double.IsNegativeInfinity(to[h]) && !double.IsNegativeInfinity(to[h - 1])) to[h] = to[h - 1] - 6; return to; }); } return null;
+        }
         static double[] Next(double[] at, double[] one, int high) { double[] to = new double[high + 1]; for (int h = 0; h <= high; h++) { to[h] = double.NegativeInfinity; for (int k = 1; k <= Math.Min(h, Tallest); k++) to[h] = Math.Max(to[h], at[h - k] + one[k]); } return to; }
         /// The heights of the tiles of one column, once it is known which they are.
         static void Fill(List<double[]> ask, int from, int end, int high, int col, List<Place> to)

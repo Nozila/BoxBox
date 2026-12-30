@@ -9553,3 +9553,4 @@ Dois programas abrem com o Windows e pesam no jogo	Two programs start with Windo
 O driver de vídeo tem versão nova	There is a newer graphics driver
 O disco C: está com pouco espaço	Drive C: is running low on space
 O driver da placa de vídeo caiu, 22:55, Mar de Vidro aberto. O Windows religou a placa sozinho e o jogo continuou. É a terceira vez nesta semana, sempre com o clock acima de 2.400 MHz. Quer que eu mostre as três lado a lado?	The graphics driver crashed at 10:55 PM with Mar de Vidro open. Windows restarted the card by itself and the game kept going. It's the third time this week, always with the clock above 2,400 MHz. Want me to show all three side by side?
+Placa em repouso	GPU idle
