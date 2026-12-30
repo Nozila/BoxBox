@@ -18,6 +18,12 @@ namespace BoxBox
             List<string> has = Talk.Words(Talk.Plain(evidence)), words = Talk.Words(part); foreach (string w in Method.About(part)) { if (Method.Same(w, has)) return true; foreach (string o in Sight.Alias(w)) if (Talk.Plain(evidence).Contains(o)) return true; } string verb = words.Find(delegate(string w) { return First.IsMatch(w); }); if (verb == null) return true; string root = Root(verb); if (root.Length < 3) return true;
             foreach (string end in new string[] { "ar", "er", "ir" }) foreach (string o in Sight.Alias(root + end)) if (Regex.IsMatch(Talk.Plain(evidence), @"\b" + Regex.Escape(o) + @"\b")) return true; if (has.Exists(delegate(string x) { return x.StartsWith(root, StringComparison.Ordinal); })) return true; foreach (string[] k in Keys) if (Regex.IsMatch(root, "^(?:" + k[0] + ")")) foreach (string key in k[1].Split('|')) if (done.Exists(delegate(Step s) { return s.Verb == "tecla" && Strokes.Each(s.Target).Contains(key); })) return true; return false;
         }
+        static readonly Regex Already = new Regex(@"\bja (?:esta|estao|estava|estavam|ta|tava|era|eram|tinha|tinham|havia|existia|existe|foi|vem|vinha)\b|\bnao (?:ha|havia|tinha|existe|existia)\b|\b(?:already|there (?:was|is) no)\b");
+        /// "O modo noturno já estava ligado": nothing was done about it because there was nothing to do. It counts when it says this of the part that is left, or of nothing that belongs to another part. Whether it is true is seen by who judges the end, on the screen.
+        internal static bool Was(string request, string left, string said)
+        {
+            List<string> mine = Method.About(left); foreach (string clause in Regex.Split(Talk.Plain(said ?? ""), @"[.;,:]|\b(?:e|mas|and|but)\b")) { if (!Already.IsMatch(clause)) continue; List<string> has = Talk.Words(clause); if (mine.Exists(delegate(string w) { return Method.Same(w, has); }) || !Split(request).Exists(delegate(string p) { return p != left && Method.About(p).Exists(delegate(string w) { return Method.Same(w, has); }); })) return true; } return false;
+        }
         /// The part that nothing speaks of: no step, nothing they caused and nothing on the screen, when every step that was done belongs to another part. null when there is none, or when it cannot be told.
         internal static string Left(string request, List<Step> done, List<string> told, Sight now)
         {
@@ -30,6 +36,6 @@ namespace BoxBox
     public sealed partial class Runner
     {
         /// It says "done" and a part of the request was never touched. Said once for each part.
-        string Part_(string raw, Sight seen) { if (done.Count == 0 || !Regex.IsMatch(raw ?? "", @"^\W*pronto\b", RegexOptions.IgnoreCase)) return null; string left = Shares_.Left(request, done, told, seen); return left == null || !peeked.Add("parte " + left) ? null : left; }
+        string Part_(string raw, Sight seen) { if (done.Count == 0 || !Regex.IsMatch(raw ?? "", @"^\W*pronto\b", RegexOptions.IgnoreCase)) return null; string left = Shares_.Left(request, done, told, seen); return left == null || Shares_.Was(request, left, raw) || !peeked.Add("parte " + left) ? null : left; }
     }
 }

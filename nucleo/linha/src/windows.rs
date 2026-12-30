@@ -5,7 +5,7 @@
 use crate::picture::{Picture, SIDE};
 use crate::screen::{cannot, closed, private, secret, Hands, HIDDEN, SECRET};
 use boxbox_agente::agent::Stop;
-use boxbox_agente::carry::{along, go, End, Mouse, Point};
+use boxbox_agente::carry::{along, go, may, on, route, End, Mouse, Point};
 use boxbox_agente::hands::{Click, Lost, Pieces, Shot};
 use boxbox_agente::strokes;
 use boxbox_guarda::guard::{browser, names, Area, Sight, Spot};
@@ -44,6 +44,10 @@ const TOLD: usize = 160;
 /// How many things of a window are listed, and how many more are only kept for the rules.
 const LISTED: usize = 1200;
 const KEPT: usize = 1500;
+/// For how long, in milliseconds, what was read of a window beside is still good: of the same program, where what is done in one often
+/// changes the other, and of another one.
+const KIN: u64 = 400;
+const APART: u64 = 4000;
 /// How long the person is waited for, in pieces of 50 ms.
 const PATIENCE: u32 = 400;
 
@@ -83,6 +87,7 @@ pub trait Desk {
     fn path(&self, process: u32) -> Option<String>;
     fn whole(&self, id: u64) -> bool;
     fn screens(&self) -> Place;
+    fn walls(&self) -> Vec<Place>;
     fn picture(&self, id: u64) -> Option<(usize, usize, Vec<u8>)>;
     fn clips(&self) -> u64;
     fn clip(&self) -> Option<String>;
@@ -90,9 +95,11 @@ pub trait Desk {
     fn start(&self, what: &str, with: &str) -> bool;
     fn mouse(&self) -> Option<(i32, i32)>;
     fn draws(&mut self, process: u32) -> f64;
-    fn beside(&mut self, windows: &[u64], most: usize) -> Vec<Vec<Thing>>;
+    fn beside(&mut self, windows: &[(u64, u64)], most: usize) -> Vec<Vec<Thing>>;
+    fn forget(&mut self, id: u64);
     fn set_mouse(&mut self, at: (i32, i32));
     fn walk(&mut self, at: (i32, i32)) -> bool;
+    fn land(&mut self, at: (i32, i32)) -> bool;
     fn button(&mut self, down: bool) -> bool;
     /// What Windows and the programs wrote about themselves.
     fn note(&self, hive: Hive, key: &str, name: &str) -> Option<String> {
@@ -137,6 +144,7 @@ same! {
     fn path(&self, process: u32) -> Option<String>;
     fn whole(&self, id: u64) -> bool;
     fn screens(&self) -> Place;
+    fn walls(&self) -> Vec<Place>;
     fn picture(&self, id: u64) -> Option<(usize, usize, Vec<u8>)>;
     fn clips(&self) -> u64;
     fn clip(&self) -> Option<String>;
@@ -155,9 +163,11 @@ same! {
     mut fn hold(&mut self, key: u8) -> bool;
     mut fn release(&mut self);
     mut fn draws(&mut self, process: u32) -> f64;
-    mut fn beside(&mut self, windows: &[u64], most: usize) -> Vec<Vec<Thing>>;
+    mut fn beside(&mut self, windows: &[(u64, u64)], most: usize) -> Vec<Vec<Thing>>;
+    mut fn forget(&mut self, id: u64);
     mut fn set_mouse(&mut self, at: (i32, i32));
     mut fn walk(&mut self, at: (i32, i32)) -> bool;
+    mut fn land(&mut self, at: (i32, i32)) -> bool;
     mut fn button(&mut self, down: bool) -> bool;
 }
 
@@ -285,11 +295,14 @@ fn of_settings(w: &Window) -> bool {
     matches!(plain(&w.title).as_str(), "settings" | "configuracoes")
 }
 
-/// The mouse with the button down, over one program.
+/// The mouse with the button down, from one program to the same one or to another.
 struct Hand<'a, D: Desk> {
     desk: &'a mut D,
     stop: Stop,
     process: u32,
+    into: u32,
+    /// Both ends are on the same monitor, and there Windows does not miss.
+    near: bool,
     from: Point,
     to: Point,
 }
@@ -302,7 +315,10 @@ impl<D: Desk> Mouse for Hand<'_, D> {
         self.stop.pressed()
     }
     fn clear(&mut self) -> bool {
-        self.desk.owner(self.to) == self.process
+        self.desk.owner(self.to) == self.into
+    }
+    fn landed(&mut self) -> bool {
+        self.near || self.desk.land(self.to)
     }
     fn home(&mut self) -> bool {
         self.desk.owner(self.from) == self.process
@@ -415,6 +431,11 @@ impl<D: Desk> Windows<D> {
         true
     }
 
+    /// A game is open, in front or not. One that nobody knows is only told when it is in front, by [`Windows::gaming`].
+    pub fn playing(&mut self) -> bool {
+        self.desk.game() || self.desk.windows().iter().any(|w| self.kind_of(w) == game::Kind::Game)
+    }
+
     /// The other windows that can be seen, read together. One that was open before is only read when the request talks about it.
     /// `Hands.Around`.
     fn around(&mut self, s: &mut Sight, w: &Window, all: &[Window], request: &str) {
@@ -438,7 +459,7 @@ impl<D: Desk> Windows<D> {
         if beside.is_empty() {
             return;
         }
-        let ids: Vec<u64> = beside.iter().map(|b| b.0.id).collect();
+        let ids: Vec<(u64, u64)> = beside.iter().map(|(x, side)| (x.id, if side.kin { KIN } else { APART })).collect();
         let found = self.desk.beside(&ids, READ);
         let mut stage = vec![(s.deep, w.clone())];
         for ((x, mut side), things) in beside.into_iter().zip(found) {
@@ -604,17 +625,25 @@ impl<D: Desk> Windows<D> {
         if self.pending.is_some() { Err(cannot(PENDING)) } else { Ok(()) }
     }
 
-    /// The button goes down at the first point, `how` takes it to the end, and the mouse goes back to where the person had it.
-    fn carry(&mut self, t: &Window, from: Point, to: Point, how: &mut dyn FnMut(&mut Hand<D>) -> End) -> Result<(), Lost> {
+    /// The button goes down at the first point, `how` takes it to the end, that may be in another window, and the mouse goes back to
+    /// where the person had it.
+    fn carry(&mut self, t: &Window, into: &Window, (from, to): (Point, Point), how: &mut dyn FnMut(&mut Hand<D>) -> End) -> Result<(), Lost> {
         self.ready(t)?;
-        if self.desk.owner(from) != t.process || self.desk.owner(to) != t.process {
+        if self.desk.owner(from) != t.process || self.desk.owner(to) != into.process {
             return Err(cannot("Tem outra janela na frente."));
         }
+        let walls: Vec<Area> = self.desk.walls().into_iter().map(area).collect();
+        let near = on(&walls, from) == on(&walls, to);
         let was = self.desk.mouse();
-        self.desk.walk(from);
+        if !self.desk.land(from) {
+            if let Some(was) = was {
+                self.desk.set_mouse(was);
+            }
+            return Err(cannot("O mouse não chegou ao lugar certo, então não arrastei nada."));
+        }
         self.desk.rest(30);
         let end = if self.desk.button(true) {
-            how(&mut Hand { desk: &mut self.desk, stop: self.stop.clone(), process: t.process, from, to })
+            how(&mut Hand { desk: &mut self.desk, stop: self.stop.clone(), process: t.process, into: into.process, near, from, to })
         } else {
             End::Broken
         };
@@ -622,10 +651,12 @@ impl<D: Desk> Windows<D> {
         if let Some(was) = was {
             self.desk.set_mouse(was);
         }
+        self.desk.forget(into.id);
         match end {
             // Who asked to stop is told so by the loop.
             End::Dropped | End::Halted => Ok(()),
             End::Covered => Err(cannot("Outra janela entrou no caminho, então devolvi ao lugar o que eu estava arrastando.")),
+            End::Missed => Err(cannot("O mouse não chegou ao lugar certo no outro monitor, então devolvi o que eu estava arrastando.")),
             End::Broken => Err(cannot(REFUSED)),
         }
     }
@@ -657,6 +688,7 @@ impl<D: Desk> Windows<D> {
         let front = self.desk.front();
         let theirs = front != t.id && self.desk.windows().iter().any(|w| w.id == front && w.process != t.process);
         let done = act(self, &t);
+        self.desk.forget(t.id);
         if theirs && self.desk.front() == t.id {
             self.desk.rest(60);
             self.desk.bring(front);
@@ -697,6 +729,14 @@ impl<D: Desk> Windows<D> {
             (_, Some(open)) => Some(if open { Way::Fold } else { Way::Unfold }),
             _ => None,
         };
+        // What opens a box would only answer when it closes, and until then nothing of that program can be read. The mouse does not
+        // wait for anything. When it cannot be borrowed, it is asked for as the others are.
+        let slow = x.old && way == Some(Way::Press);
+        if let Some(at) = slow.then(|| self.desk.point(i)).flatten() {
+            if self.mouse(t, at, 1, false).is_ok() {
+                return Ok(());
+            }
+        }
         if way.is_some_and(|w| self.desk.act(i, w)) {
             return Ok(());
         }
@@ -923,24 +963,32 @@ impl<D: Desk> Hands for Windows<D> {
     }
 
     fn drag(&mut self, from: usize, to: usize) -> Result<(), Lost> {
-        let (i, first) = (self.thing(from)?, self.at.clone());
-        let j = self.thing(to)?;
-        if first.map(|w| w.id) != self.at.as_ref().map(|w| w.id) {
-            return Err(cannot("só sei arrastar dentro da mesma janela. Não fiz nada"));
+        let (i, first) = (self.thing(from)?, self.at.clone().ok_or(Lost::Changed)?);
+        let (j, into) = (self.thing(to)?, self.at.clone().ok_or(Lost::Changed)?);
+        self.at = Some(first.clone());
+        // The programs of the Store all live in one process.
+        let same = first.id == into.id || first.process == into.process && !frame(&first.app);
+        if !may(&first.app, same) {
+            return Err(cannot("De um programa para outro, eu só arrasto o que sai de uma pasta."));
+        }
+        if first.id != into.id && self.desk.above(into.id) {
+            return Err(cannot(HIGH));
         }
         if [i, j].iter().any(|k| self.things[*k].secret) {
             return Err(cannot(SECRET));
         }
         self.work(|me, t| {
             let (from, to) = me.desk.point(i).zip(me.desk.point(j)).ok_or(Lost::Changed)?;
-            me.carry(t, from, to, &mut |hand| go(hand, from, to))
+            let walls: Vec<Area> = me.desk.walls().into_iter().map(area).collect();
+            let way = route(&walls, from, to).ok_or_else(|| cannot("Esse lugar está fora dos monitores."))?;
+            me.carry(t, &into, (from, to), &mut |hand| go(hand, from, &way))
         })
     }
 
     fn stroke(&mut self, line: &[(i32, i32)]) -> Result<(), Lost> {
         self.arrived()?;
         let (from, to) = line.first().copied().zip(line.last().copied()).ok_or(Lost::Changed)?;
-        self.work(|me, t| me.carry(t, from, to, &mut |hand| along(hand, line)))
+        self.work(|me, t| me.carry(t, t, (from, to), &mut |hand| along(hand, line)))
     }
 
     fn hover(&mut self, at: usize) -> Result<(), Lost> {

@@ -21,9 +21,9 @@ namespace BoxBox
         internal const int Least = 330; const int Memory = 7, Enough = 3;
 
         // ---- how long this computer takes, measured here at each opening
-        static string Kept(string folder) { return Path.Combine(folder, "abertura.txt"); }
-        internal static List<int> Past(string folder) { List<int> l = new List<int>(); try { if (File.Exists(Kept(folder))) foreach (string s in File.ReadAllText(Kept(folder)).Split(' ')) { int n; if (int.TryParse(s.Trim(), out n) && n > 0 && n < 600000) l.Add(n); } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l; }
-        internal static void Learn(string folder, int ms) { List<int> l = Past(folder); l.Add(Math.Max(1, ms)); while (l.Count > Memory) l.RemoveAt(0); try { File.WriteAllText(Kept(folder), string.Join(" ", l.ConvertAll<string>(delegate(int n) { return n.ToString(); }).ToArray())); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        const string Seen_ = "abertura.txt"; static string Kept(string folder, string name) { return Path.Combine(folder, name); }
+        internal static List<int> Past(string folder, string name = Seen_) { List<int> l = new List<int>(); try { if (File.Exists(Kept(folder, name))) foreach (string s in File.ReadAllText(Kept(folder, name)).Split(' ')) { int n; if (int.TryParse(s.Trim(), out n) && n > 0 && n < 600000) l.Add(n); } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l; }
+        internal static void Learn(string folder, int ms, string name = Seen_) { List<int> l = Past(folder, name); l.Add(Math.Max(1, ms)); while (l.Count > Memory) l.RemoveAt(0); try { File.WriteAllText(Kept(folder, name), string.Join(" ", l.ConvertAll<string>(delegate(int n) { return n.ToString(); }).ToArray())); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         /// game: one is open. filled: something fills the screen.
         internal static bool Wanted(bool game, bool filled, List<int> past) { if (game || filled) return false; if (past.Count < Enough) return true; List<int> l = new List<int>(past); l.Sort(); return l[l.Count / 2] > Least; }
 

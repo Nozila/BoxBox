@@ -145,8 +145,9 @@ pub fn became(request: &str, past: &str, start: &str, screen: &str) -> Option<St
     line.all(screen).iter().map(|m| group(m, 1)).find_map(|l| {
         let (name, now) = split(l)?;
         let had = hits(was.get(&name)?);
-        // "tá no meio, põe na direita" names the old value too.
-        let new = !hits(&name).is_empty() && hits(&now).iter().any(|w| !had.iter().any(|h| like(h, w)));
+        // "essa buzina me assusta, bota passarinho" names what was there, and not the row; "tá no meio, põe na direita" names the old
+        // value too.
+        let new = (!hits(&name).is_empty() || !had.is_empty()) && hits(&now).iter().any(|w| !had.iter().any(|h| like(h, w)));
         new.then(|| l.to_owned())
     })
 }

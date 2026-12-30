@@ -75,7 +75,7 @@ namespace BoxBox
     /// a few pictures and what is said in it, so that the AI can answer about it.
     static class Film
     {
-        internal const int Each = 30, Longest = 600; internal const string Kinds = "mp4 mov m4v mkv webm avi wmv";
+        internal const int Each = 30; internal static int Longest = 600; /* seconds */ [ThreadStatic] static int left; internal const string Kinds = "mp4 mov m4v mkv webm avi wmv";
         /// Reads a passage aloud into numbers, at the rate of the video. null when there is no voice.
         internal static Func<string, short[]> Voices = Voice; [ThreadStatic] internal static string Cast; // the voice asked for this piece of work, null for the one of the settings
         static short[] Voice(string text)
@@ -87,17 +87,19 @@ namespace BoxBox
         /// What is written on a slide, for the ones without a note.
         static string Told(Deck.Slide s) { List<string> l = new List<string> { s.Title }; l.AddRange(s.Lines); l.AddRange(s.Items); foreach (string[] n in s.Numbers) l.Add(n[0] + ", " + n[1]); foreach (KeyValuePair<string, double> b in s.Bars) l.Add(b.Key + ", " + Deck.Say(b.Value, s.Unit)); return string.Join(". ", l.ToArray()); }
 
+        /// What the last video made here had no room for, in words to go after the name of the file. "" when all of it is there.
+        internal static string Lacks() { int n = left; left = 0; return n == 0 ? "" : Lang.T(" O vídeo chegou ao limite de ") + Longest / 60 + Lang.T(" minutos e ficou sem os últimos slides: ") + n + "."; }
         /// Makes the video and answers where it is. step tells how far it is; stop gives up and leaves nothing behind.
         public static string Make(Deck d, string to, Func<string, short[]> voice, Action<string> step, Func<bool> stop)
         {
-            if (d.Slides.Count == 0) throw new ArgumentException("empty"); step = step ?? delegate { }; string part = to + ".fazendo.mp4"; const int wide = 1280, high = 720, sound = Media_.Writer.Hertz / Each; List<short[]> said = new List<short[]>(); bool any = false; for (int n = 0; n < d.Slides.Count; n++) { if (stop != null && stop()) return null; step(Lang.T("Gravando a narração, ") + (n + 1) + Lang.T(" de ") + d.Slides.Count + "…"); Deck.Slide s = d.Slides[n]; short[] v = voice == null ? null : voice(s.Note != "" ? s.Note : s.Cover || s.Part ? s.Title + (s.Lines.Count > 0 ? ". " + s.Lines[0] : "") : Told(s)); said.Add(v); any |= v != null && v.Length > 0; }
+            if (d.Slides.Count == 0) throw new ArgumentException("empty"); left = 0; step = step ?? delegate { }; string part = to + ".fazendo.mp4"; const int wide = 1280, high = 720, sound = Media_.Writer.Hertz / Each; List<short[]> said = new List<short[]>(); bool any = false; for (int n = 0; n < d.Slides.Count; n++) { if (stop != null && stop()) return null; step(Lang.T("Gravando a narração, ") + (n + 1) + Lang.T(" de ") + d.Slides.Count + "…"); Deck.Slide s = d.Slides[n]; short[] v = voice == null ? null : voice(s.Note != "" ? s.Note : s.Cover || s.Part ? s.Title + (s.Lines.Count > 0 ? ". " + s.Lines[0] : "") : Told(s)); said.Add(v); any |= v != null && v.Length > 0; }
             bool done = false; try
             {
                 using (Media_.Writer w = new Media_.Writer(part, wide, high, Each, any)) using (Bitmap b = new Bitmap(wide, high, PixelFormat.Format32bppRgb)) using (Graphics g = Graphics.FromImage(b)) using (Bitmap old = new Bitmap(wide, high, PixelFormat.Format32bppRgb)) using (Graphics keep = Graphics.FromImage(old))
                 {
                     for (int n = 0; n < d.Slides.Count; n++)
                     {
-                        if (stop != null && stop() || w.Time > Longest) break; step(Lang.T("Montando o vídeo, ") + (n + 1) + Lang.T(" de ") + d.Slides.Count + "…"); Deck.Slide s = d.Slides[n]; short[] v = said[n]; double talk = v == null ? 0 : v.Length / (double)Media_.Writer.Hertz, words = Told(s).Split(' ').Length, lasts = Math.Max(3, talk > 0 ? talk + 1.1 : Math.Min(14, 1.8 + words / 2.7)), gap = s.Beats < 2 ? 0 : talk > 0 ? Math.Max(.16, Math.Min(6, talk * .82 / s.Beats)) : .22; int frames = (int)Math.Ceiling(lasts * Each), begin = (int)(.35 * Media_.Writer.Hertz), at = -begin; bool rest = false; for (int f = 0; f < frames; f++)
+                        if (stop != null && stop()) break; if (w.Time > Longest) { left = d.Slides.Count - n; break; } step(Lang.T("Montando o vídeo, ") + (n + 1) + Lang.T(" de ") + d.Slides.Count + "…"); Deck.Slide s = d.Slides[n]; short[] v = said[n]; double talk = v == null ? 0 : v.Length / (double)Media_.Writer.Hertz, words = Told(s).Split(' ').Length, lasts = Math.Max(3, talk > 0 ? talk + 1.1 : Math.Min(14, 1.8 + words / 2.7)), gap = s.Beats < 2 ? 0 : talk > 0 ? Math.Max(.16, Math.Min(6, talk * .82 / s.Beats)) : .22; int frames = (int)Math.Ceiling(lasts * Each), begin = (int)(.35 * Media_.Writer.Hertz), at = -begin; bool rest = false; for (int f = 0; f < frames; f++)
                         {
                             double t = f / (double)Each; bool moving = t < .5 + .7; for (int k = 1; k <= s.Beats; k++) { double q = t - .3 - (k - 1) * gap; if (q > -.04 && q < 1.3) moving = true; } if (moving) { g.ResetTransform(); g.ScaleTransform(wide / (float)Deck.Wide, wide / (float)Deck.Wide); d.Paint(g, s, delegate(int k) { return (t - .3 - (k - 1) * gap) / .6; }); if (n > 0 && t < .4) { g.ResetTransform(); using (ImageAttributes fade = new ImageAttributes()) { ColorMatrix m = new ColorMatrix(); m.Matrix33 = (float)(1 - t / .4); fade.SetColorMatrix(m); g.DrawImage(old, new Rectangle(0, 0, wide, high), 0, 0, wide, high, GraphicsUnit.Pixel, fade); } } rest = false; w.Frame(b); } else { w.Frame(rest ? null : b); rest = true; }
                             if (any) { if (at + sound <= 0) w.Sound_(null, 0, sound); else w.Sound_(v, Math.Max(0, at), sound); at += sound; }
@@ -109,7 +111,7 @@ namespace BoxBox
                 File.Move(part, to); done = true; return to;
             }
             catch (COMException e) { throw new IOException("Windows could not write the video", e); }
-            finally { if (!done) try { File.Delete(part); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            finally { if (!done) left = 0; if (!done) try { File.Delete(part); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
 
         // ---- watching

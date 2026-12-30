@@ -41,6 +41,9 @@ const LONGEST: usize = 4 << 20;
 const READS: Duration = Duration::from_secs(2);
 const PICTURE: u64 = 64 << 20;
 
+/// How many times in one request the person is asked to take the picture by hand.
+const BY_HAND: u32 = 3;
+
 const ENDED: &str = "a permissão que o sistema tinha dado acabou, e não peço de novo sozinho";
 
 type Said<T> = Result<T, String>;
@@ -102,6 +105,8 @@ pub(crate) struct Portal {
     mouse: Option<Mouse>,
     /// Why each one is not asked for any more.
     no: Vec<(What, String)>,
+    /// Pictures that the person took by hand.
+    taken: u32,
     gone: bool,
     clips: u64,
     /// The forms of what was copied last.
@@ -127,7 +132,7 @@ impl Portal {
         let r = bus.ask([DESK, PATH, "org.freedesktop.DBus.Peer", "Ping"], "", &[], WAKES);
         let owner = r.map_err(|e| format!("o xdg-desktop-portal não está instalado ou não respondeu ({})", short(&e.says(), 120)))?.sender;
         Ok(Portal {
-            bus, owner, stop: stop.clone(), patience: PATIENCE, count: 0, opening: None, keys: None, mouse: None, no: Vec::new(), gone: false,
+            bus, owner, stop: stop.clone(), patience: PATIENCE, count: 0, opening: None, keys: None, mouse: None, no: Vec::new(), taken: 0, gone: false,
             clips: 0, forms: Vec::new(),
         })
     }
@@ -422,17 +427,34 @@ impl Portal {
 
     // ---- the picture
 
-    /// The file with the picture of the window in front. Only a portal that takes that window alone is asked: a picture of the
-    /// whole screen could show something private, and one that the person chooses could be of another window.
-    pub(crate) fn shot(&mut self) -> Said<PathBuf> {
+    /// The file with the picture of the window in front, and whether the person is who chose it. A portal that takes that window alone
+    /// is asked for it. Where that does not exist, the window of the system itself lets the person take it: then nobody tells which
+    /// one it is of, and whoever calls has to be sure of it. The whole screen is never asked for: it could show something private.
+    pub(crate) fn shot(&mut self, title: &str) -> Said<(PathBuf, bool)> {
         self.may(What::Picture)?;
-        if !self.has(SHOT, "AvailableTargets", FRONT) {
-            return Err("o portal deste ambiente gráfico não tira a imagem só da janela da frente (precisa do Screenshot versão 3), e na da tela inteira poderia sair algo particular".to_owned());
-        }
-        let how = vec![V::option("target", "u", V::Word(FRONT)), V::option("interactive", "b", V::Flag(false))];
+        let how = if self.has(SHOT, "AvailableTargets", FRONT) {
+            vec![V::option("target", "u", V::Word(FRONT)), V::option("interactive", "b", V::Flag(false))]
+        } else {
+            if self.property(SHOT, "version").is_none() {
+                return Err("este ambiente gráfico não tem o portal de imagens (Screenshot)".to_owned());
+            }
+            if self.taken >= BY_HAND {
+                return Err(format!("este ambiente gráfico só tira a imagem de uma janela pela sua mão, e {BY_HAND} vezes no mesmo pedido já é o bastante"));
+            }
+            self.taken += 1;
+            tell(&format!("O sistema vai abrir a captura de tela dele. Escolha só a janela “{}”, e não a tela inteira.", short(title, 60)));
+            vec![V::option("interactive", "b", V::Flag(true))]
+        };
+        let by_hand = how.len() == 1;
         let r = self.request(SHOT, "Screenshot", "sa{sv}", vec![V::text("")], how);
         let r = self.keep(What::Picture, r)?;
-        r.get("uri").and_then(V::str).and_then(local).ok_or_else(|| "o portal do sistema não disse onde está a imagem".to_owned())
+        let file = r.get("uri").and_then(V::str).and_then(local).ok_or_else(|| "o portal do sistema não disse onde está a imagem".to_owned())?;
+        Ok((file, by_hand))
+    }
+
+    /// The mouse was already allowed over this window.
+    pub(crate) fn lent(&mut self, over: &str) -> bool {
+        self.may(What::Mouse).is_ok() && self.mouse.as_ref().is_some_and(|m| m.over == over)
     }
 }
 

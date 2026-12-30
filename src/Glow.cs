@@ -43,7 +43,7 @@ namespace BoxBox
         /// What it is doing now, from the thread of the window.
         /// Under it, why: the words of the AI or the rule that decided. The line keeps its place once it was used, so that the bar does not jump at each step.
         readonly TextBlock reason = new TextBlock(); void Now_(string s, string why) { Now_(s); if (reason.Text != (why ?? "")) reason.Text = why ?? ""; reason.Visibility = !string.IsNullOrEmpty(why) ? Visibility.Visible : reason.Visibility == Visibility.Collapsed ? Visibility.Collapsed : Visibility.Hidden; }
-        void Now_(string s) { if (s != shownStep) { if (s != Lang.T("Pensando") && how == "run") Mark_(); if (Lives) Glide.Swap(line, 0); } shownStep = s; line.Text = s; }
+        void Now_(string s) { if (s != shownStep) { if (s != Lang.T("Pensando") && how == "run") Mark_(); if (Lives) Glide.Swap(line, 0); } shownStep = s; line.Text = s; if (how == "run") face.Mood = Temper.Switched ? Mood.Switching : Temper.Working(s, runner != null && then_.Count > 0); }
         /// While the microphone is open the button becomes the voice.
         void Voice_(bool open, float level)
         {

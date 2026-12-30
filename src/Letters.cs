@@ -114,7 +114,7 @@ namespace BoxBox
         internal static bool Running(string wanted) { foreach (System.Diagnostics.Process p in System.Diagnostics.Process.GetProcesses()) using (p) { string t = ""; try { if (p.SessionId == 0) continue; t = p.MainWindowHandle == IntPtr.Zero ? "" : p.MainWindowTitle; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } if (Named(p.ProcessName, t, wanted)) return true; } return false; }
     }
     /// Remembers how things were, so that only what is new counts.
-    sealed class Watchman
+    sealed partial class Watchman
     {
         readonly Dictionary<string, object> was = new Dictionary<string, object>(); internal Func<string, bool> Running = Happens.Running; internal Func<string, string> Folder = Happens.Folder;
         /// What just happened for this eye, or null.

@@ -27,7 +27,7 @@ namespace BoxBox
             new KeyValuePair<Mood, string[]>(Mood.Listening, new string[] { Lang.T("Ouvindo você"), Lang.T("O microfone está ligado agora.") }),
             new KeyValuePair<Mood, string[]>(Mood.Better, new string[] { Lang.T("Melhorou"), Lang.T("Uma medição mostrou ganho, ou uma tarefa terminou bem.") }),
             new KeyValuePair<Mood, string[]>(Mood.Record, new string[] { Lang.T("Recorde"), Lang.T("O melhor resultado já medido neste computador.") }),
-            new KeyValuePair<Mood, string[]>(Mood.Focus, new string[] { Lang.T("Quieto ou com problema"), Lang.T("Fora do caminho durante o jogo, ou depois de uma queda.") })
+            new KeyValuePair<Mood, string[]>(Mood.Focus, new string[] { Lang.T("Quieto ou com problema"), Lang.T("Fora do caminho durante o jogo, depois de uma queda ou quando ele errou.") })
         };
         FrameworkElement Dye(Brush solid, string resource, bool band)
         {

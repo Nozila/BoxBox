@@ -3,11 +3,12 @@
 use boxbox_agente::clock::{self, Moment, Remind};
 use boxbox_agente::done::{self, Case, Proof, YesNo};
 use boxbox_agente::form::{self, Form};
+use boxbox_agente::json::Json;
 use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, hope, lists, money, native, near, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, apps, checks, course, hope, keen, lists, money, native, near, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -301,6 +302,21 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "faz se não estiver" => checks::then(s(0)),
         "falta fazer" => checks::owed(s(0), s(1), s(2)),
         "mudou na tela" => Some(news::news(window(s(0)).as_ref(), &screen(1))),
+        "já estava assim" => keen::already(s(0), s(1)),
+        "a tela conta" => keen::told(s(0), s(1), s(2), s(3)),
+        "a opção ficou salva" => keen::saved(s(0), s(1), s(2), s(3)),
+        "a tela prova" => keen::proved(s(0), s(1), s(2), s(3)),
+        "já trata disso" => keen::front(s(0), &window(s(1)).unwrap_or_default(), s(2), &apps::named(s(0), &home(false).apps)),
+        "linha copiada" => yes(native::stands(s(0), s(1), s(2))),
+        "tecla à toa" => yes(native::rests(s(0), s(1), start(s(2)), s(3))),
+        "linhas para escolher" => native::choices(s(0)).map(|l| l.into_iter().map(|r| r.0).collect::<Vec<_>>().join("/")),
+        "a linha responde" => yes(native::speaks(s(0), s(1), s(2))),
+        "quem olha se perde" => {
+            let (mut n, w) = (native::Native::default(), pictured(screen(3), s(4)));
+            let reply = format!("<think>x</think>\nAction: {}\n<tool_call>{{\"name\": \"computer_use\", \"arguments\": {{{}}}}}</tool_call>", s(1), s(2));
+            let said = n.next(s(0), &w, None, s(5), &mut |_| Ok(reply.clone())).expect("an answer");
+            n.found(s(0), &w, said, s(5), &|_| false, &|_, _, _| Json::said(s(6)))
+        }
         "já está aberto" => runner::here(s(0), &screen(1)),
         "sim que nega" => yes(done::twisted(s(0))),
         "está em andamento" => done::going(s(0), s(1), s(2), s(3)),
