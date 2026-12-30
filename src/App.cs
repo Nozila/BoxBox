@@ -597,7 +597,13 @@ namespace BoxBox
                     }
                     run(400); if (Glide.Moving != 0) bad += id + ": " + Glide.Moving + " movimentos sem fim; "; if (tiles.Children.Count > 0 && tiles.Children[0] is Canvas) bad += id + ": a figura antiga ficou; "; foreach (Leaf_ x in leaves) if (x.Cell.Opacity != 1 || x.Cell.CacheMode != null) { bad += id + ": " + x.Id + " não terminou; "; break; }
                 }
-                if (seen == 0) bad += "o painel não mudou de altura, então nada foi provado; "; Close_(); run(700); if (Glide.Moving != 0 || Get<Border>("Shade").Visibility == Visibility.Visible) bad += "fechado, algo continua; "; return bad;
+                if (seen == 0) bad += "o painel não mudou de altura, então nada foi provado; "; Close_(); run(700); if (Glide.Moving != 0 || Get<Border>("Shade").Visibility == Visibility.Visible) bad += "fechado, algo continua; ";
+                /* a dot that comes or goes while the page stays: the drop and the menu follow the words */ UIElement dot = ((StackPanel)ways_.Find(delegate(Button b) { return (string)b.Tag == "games"; }).Content).Children[1]; double before = Capsule.ActualWidth; Visibility had = dot.Visibility; foreach (string id in new string[] { "memory", "games" }) { Page(id); run(700); for (int i = 0; i < 2; i++)
+                {
+                    dot.Visibility = dot.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; run(600); StackPanel nav = Get<StackPanel>("Nav"); Button on = ways_.Find(delegate(Button b) { return (string)b.Tag == Lit_; }); double x = on.TranslatePoint(new Point(), nav).X, drop = ((TranslateTransform)Window.FindName("SlideAt")).X, wide = Get<Border>("Slide").ActualWidth, left = nav.TranslatePoint(new Point(), Capsule).X, right = Capsule.ActualWidth - left - nav.ActualWidth;
+                    if (Math.Abs(x - drop) > 1 || Math.Abs(wide - on.ActualWidth) > 1) bad += id + ": a pílula ficou em " + drop.ToString("0") + " com " + wide.ToString("0") + " de largura, e a palavra em " + x.ToString("0") + " com " + on.ActualWidth.ToString("0") + "; "; if (Math.Abs(left - right) > 1.5) bad += id + ": o menu tem " + left.ToString("0") + " de um lado e " + right.ToString("0") + " do outro; ";
+                } }
+                dot.Visibility = had; return bad;
             }
             finally { Glide.Allowed = was; Glide.Forget(); }
         }
