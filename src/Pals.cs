@@ -134,7 +134,7 @@ namespace BoxBox
             if (to.Children.Count > 0) { Border line = Rule(); line.Margin = new Thickness(0, 20, 0, 18); to.Children.Add(line); } DockPanel d = new DockPanel(); StackPanel s = new StackPanel(); s.Width = 150; TextBlock n = Large_(many.ToString(), size); n.Margin = new Thickness(-size / 22, -size / 7, 0, 0); s.Children.Add(n); TextBlock t = Label_(word, 15); AutomationProperties.SetHeadingLevel(t, AutomationHeadingLevel.Level2); AutomationProperties.SetName(t, word + ", " + many); s.Children.Add(t); d.Children.Add(s); who.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(who); to.Children.Add(d);
         }
         /// As many columns as fit, so that a short list fills the width and a narrow window never cuts a name.
-        static UniformGrid Fitted_(double each) { UniformGrid g = new UniformGrid(); g.Columns = 1; g.VerticalAlignment = VerticalAlignment.Top; g.SizeChanged += delegate(object o, SizeChangedEventArgs e) { int n = Math.Max(1, (int)(e.NewSize.Width / each)); if (g.Columns != n) g.Columns = n; }; return g;
+        static UniformGrid Fitted_(double each) { UniformGrid g = new UniformGrid(); g.Columns = Math.Max(1, (int)(900 / each)); g.VerticalAlignment = VerticalAlignment.Top; g.SizeChanged += delegate(object o, SizeChangedEventArgs e) { int n = Math.Max(1, (int)(e.NewSize.Width / each)); if (g.Columns != n) g.Columns = n; }; return g;
         }
         /// Who is in the same game together, the fullest first. Who does not say which game goes last.
         internal static List<KeyValuePair<string, List<Pals.One>>> Tables(List<Pals.One> play)
