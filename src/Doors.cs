@@ -43,12 +43,23 @@ namespace BoxBox
         internal static string Client(IEnumerable<Rivals.Entry> all, Predicate<string> there) { foreach (Rivals.Entry e in all) { if (!Regex.IsMatch(e.Remove ?? "", @"--uid=battle\.net(?:\s|""|$)", RegexOptions.IgnoreCase) || string.IsNullOrEmpty(e.Folder)) continue; string f = Path.Combine(e.Folder, "Battle.net.exe"); if (there(f)) return f; } return null; }
         static int Alive() { Process[] l = Process.GetProcessesByName("Battle.net"); foreach (Process p in l) p.Dispose(); return l.Length; }
         static void Begin(string exe, string how) { using (Process.Start(new ProcessStartInfo(exe, how) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe) })) { } }
-        /// It only listens when it is whole: closed, it is opened first and given time, the way Playnite does. null: asked. Never on the thread of the window.
-        internal static string Play(string exe, string word, Func<int> alive, Action<string, string> begin, Action<int> wait)
+        /// It only listens when it is whole: closed, it is opened first and given time, the way Playnite does; asking for the account, it is waited for, and the person signs in once instead of coming back here to click again.
+        /// Even open, it may take the first order only to show the page of the game (told of --exec in the reports of OriginSteamOverlayLauncher), so while no program of the game appears the order is given again, twice at most.
+        /// runs: is a program of the game open? tell: what the person reads meanwhile. null: it opened. Never on the thread of the window.
+        internal static string Play(string exe, string word, Func<int> alive, Action<string, string> begin, Action<int> wait, Func<bool> runs, Action<string> tell)
         {
-            try { if (alive() == 0) { begin(exe, ""); int n = 0; while (alive() < 5 && n++ < 60) wait(1000); if (alive() < 5) return Lang.T("A Battle.net demorou a abrir. Se ela pedir a conta, entre e toque em Jogar de novo."); wait(5000); } begin(exe, "--exec=\"launch " + word + "\""); return null; } catch (System.ComponentModel.Win32Exception) { return Lang.T("O Windows não conseguiu abrir a loja: ") + "Battle.net."; }
+            try
+            {
+                if (runs()) return null; if (alive() == 0) { begin(exe, ""); int n = 0; while (alive() < 5 && n++ < 240) { if (n == 30) tell(Lang.T("Se a Battle.net pedir a conta, entre nela. Depois eu abro o jogo, sem você tocar em Jogar de novo.")); wait(1000); } if (alive() < 5) return Lang.T("A Battle.net não terminou de abrir. Entre na sua conta nela e toque em Jogar de novo."); wait(5000); }
+                foreach (int rest in new int[] { 16, 30, 30 }) { begin(exe, "--exec=\"launch " + word + "\""); for (int i = 0; i < rest; i += 2) { wait(2000); if (runs()) return null; } if (alive() == 0) break; } return Lang.T("Pedi à Battle.net e o jogo não apareceu. Veja a janela dela: pode haver uma atualização ou um aviso esperando.");
+            }
+            catch (System.ComponentModel.Win32Exception) { return Lang.T("O Windows não conseguiu abrir a loja: ") + "Battle.net."; }
         }
-        internal static string Play(string word) { string exe = Client(Rivals.Listed(), File.Exists); return exe == null ? Lang.T("Não achei o programa da Battle.net neste computador.") : Play(exe, word, Alive, Begin, Thread.Sleep); }
+        static int asking;
+        internal static string Play(string word, Action<string> tell)
+        {
+            if (Interlocked.CompareExchange(ref asking, 1, 0) != 0) return Lang.T("Já pedi à Battle.net. Espere o jogo aparecer."); try { string exe = Client(Rivals.Listed(), File.Exists); if (exe == null) return Lang.T("Não achei o programa da Battle.net neste computador."); Loads.Load x = Rivals.All(false).Find(delegate(Loads.Load y) { return y.Source == "Battle.net" && Word(Blizzard(y.App)) == word; }); bool asked = false; /* a game whose folder is not known cannot be seen opening: one order, as before */ return Play(exe, word, Alive, delegate(string e, string how) { asked |= how != ""; Begin(e, how); }, Thread.Sleep, delegate { return x == null ? asked : Rivals.Runs(x); }, tell); } finally { Interlocked.Exchange(ref asking, 0); }
+        }
 
         // ---- Xbox
         [StructLayout(LayoutKind.Sequential, Pack = 4, CharSet = CharSet.Unicode)] struct Identity { public uint Reserved, Kind; public ulong Version; public string Name, Publisher, Resource, PublisherId; }
@@ -82,7 +93,7 @@ namespace BoxBox
         /// Battle.net is asked away from the window: when it is closed, it takes up to a minute to listen.
         void Blizz_(string word)
         {
-            string at = game; Say("PickNote", Lang.T("Pedindo à Battle.net. Se ela estiver fechada, abro primeiro.")); ThreadPool.QueueUserWorkItem(delegate { string bad; try { bad = Doors.Play(word); } catch (Exception e) { bad = e.Message; } Window.Dispatcher.BeginInvoke(new Action(delegate { if (game == at) Say("PickNote", bad ?? ""); })); });
+            string at = game; Say("PickNote", Lang.T("Pedindo à Battle.net. Se ela estiver fechada, abro primeiro.")); ThreadPool.QueueUserWorkItem(delegate { string bad; try { bad = Doors.Play(word, delegate(string s) { Window.Dispatcher.BeginInvoke(new Action(delegate { if (game == at) Say("PickNote", s); })); }); } catch (Exception e) { bad = e.Message; } Window.Dispatcher.BeginInvoke(new Action(delegate { if (game == at) Say("PickNote", bad ?? ""); })); });
         }
     }
 }

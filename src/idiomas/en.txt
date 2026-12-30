@@ -8281,3 +8281,7 @@ Um programa pode ser jogo	One program may be a game
  programas podem ser jogos	 programs may be games
  é um jogo	 is a game
 Nenhum destes é jogo	None of these is a game
+Se a Battle.net pedir a conta, entre nela. Depois eu abro o jogo, sem você tocar em Jogar de novo.	If Battle.net asks for the account, sign in there. Then I open the game, without you pressing Play again.
+A Battle.net não terminou de abrir. Entre na sua conta nela e toque em Jogar de novo.	Battle.net did not finish opening. Sign in to your account there and press Play again.
+Pedi à Battle.net e o jogo não apareceu. Veja a janela dela: pode haver uma atualização ou um aviso esperando.	I asked Battle.net and the game did not appear. Look at its window: there may be an update or a notice waiting.
+Já pedi à Battle.net. Espere o jogo aparecer.	I already asked Battle.net. Wait for the game to appear.
