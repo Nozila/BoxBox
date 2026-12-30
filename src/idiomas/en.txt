@@ -8276,3 +8276,24 @@ Segunda camada	Second layer
  h de uso	 h of use
 menos de 1 h de uso	less than 1 h of use
 Em teste, com um só projeto aberto como fonte. Só muda se você escolher, e volta ao que era ao tirar o cabo da USB. Para seguir os outros aparelhos, use Mesma cor em tudo.	In testing, with a single open project as the source. It only changes if you choose, and goes back when the USB cable is unplugged. To follow the other devices, use Same color on everything.
+ chegou ao limite de hoje da sua conta.	 has reached today's limit of your account.
+ Volta depois de 	 It comes back after 
+ não tem mais o modelo 	 no longer has the model 
+. Escolha outro em Ajustes, Voz e IA.	. Choose another in Settings, Voice and AI.
+ Para não parar, ponha outra IA na fila, em Ajustes, Voz e IA.	 To keep going, put another AI in the line, in Settings, Voice and AI.
+ está sem crédito na sua conta. Ponha crédito no site dele.	 is out of credit in your account. Add credit on its site.
+ não libera este modelo para a sua conta. Veja o plano no site dele, ou escolha outro em Ajustes, Voz e IA.	 does not allow this model for your account. Check the plan on its site, or choose another in Settings, Voice and AI.
+ não aceitou este pedido, pelas regras dele. Escreva de outro jeito, ou use outra IA.	 did not take this request, because of its rules. Write it another way, or use another AI.
+ Se ela é da assinatura, escolha o OpenCode Go.	 If it belongs to the subscription, choose OpenCode Go.
+ Se ela não é da assinatura, escolha o OpenCode Zen.	 If it does not belong to the subscription, choose OpenCode Zen.
+a chave foi recusada	the key was refused
+o modelo saiu do serviço	the model left the service
+a sua conta não tem acesso a este modelo	your account has no access to this model
+o serviço não aceitou este pedido	the service did not take this request
+O serviço recusou a chave. Escolha ele em Quem pensa e guarde outra.	The service refused the key. Choose it in Who thinks and save another.
+Este modelo saiu do serviço. Troque por outro no botão ao lado.	This model left the service. Replace it with the button beside it.
+A sua conta não tem acesso a este modelo. Troque por outro no botão ao lado, ou veja o plano no site dele.	Your account has no access to this model. Replace it with the button beside it, or check the plan on its site.
+Trocar o modelo: 	Replace the model: 
+Escolha o modelo que entra no lugar de 	Choose the model that takes the place of 
+. O teto e as permissões ficam.	. The ceiling and the permissions stay.
+Também sem internet, com a chave recusada ou com o modelo fora do catálogo.	Also without internet, with the key refused or with the model gone from the catalog.
