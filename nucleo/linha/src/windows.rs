@@ -724,6 +724,14 @@ impl<D: Desk> Windows<D> {
             self.desk.focus(i);
             self.unseen()?;
             self.keys(&[CTRL, 35])?;
+        // What opens a box would only answer when it closes, and until then nothing of that program can be read. The mouse does not
+        // wait for anything. When it cannot be borrowed, it is asked for as the others are.
+        let slow = x.old && way == Some(Way::Press);
+        if let Some(at) = slow.then(|| self.desk.point(i)).flatten() {
+            if self.mouse(t, at, 1, false).is_ok() {
+                return Ok(());
+            }
+        }
             self.desk.rest(20);
             return self.write_here(t, &format!("\n{text}"));
         }

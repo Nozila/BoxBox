@@ -134,6 +134,11 @@ pub(super) fn knock(h: HWND) -> Option<bool> {
 
 fn place(h: HWND) -> Option<Place> {
     let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+/// One of the old menus of Windows, open.
+pub(super) fn menu(h: HWND) -> bool {
+    class(h) == "#32768"
+}
+
     // SAFETY: `r` is ours and lives through the call; Windows checks the window.
     (unsafe { GetWindowRect(h, &mut r) } != 0).then_some(Place { x: r.left, y: r.top, w: r.right - r.left, h: r.bottom - r.top })
 }
