@@ -15,7 +15,7 @@ use crate::hope;
 use crate::inquiry::Net;
 use crate::json::Json;
 use crate::keen::{already, front, proved};
-use crate::method::{self, ahead, busy, lean, searches};
+use crate::method::{self, ahead, busy, delivers, lean, searches};
 use crate::mind::{ask, door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
 use crate::native::{held, since, Native};
 use crate::near;
@@ -1727,9 +1727,8 @@ impl<'a> Agent<'a> {
         self.stir(&mark(&was), 400)?;
         let now = &self.look.sight;
         let there = |x: &Spot| x.kind == "campo" && !x.secret && x.name == last.target && (x.value.is_empty() || x.value.contains(&text));
-        let sends = |x: &Spot| x.kind == "botão" && rx!(r"^(?:enviar|salvar|gravar|concluir|finalizar|cadastrar|publicar|postar|send|submit|save|post|publish)\b").hit(&whole(&x.name));
-        let form = now.spots.iter().filter(|x| x.kind == "campo").count() > 1 && now.spots.iter().any(sends);
-        if now.shut.is_some() || now.title != was.title || now.address != was.address || form || !now.spots.iter().any(there) {
+        let ready = now.spots.iter().find(|x| there(x)).is_some_and(|x| !delivers(x, now));
+        if now.shut.is_some() || now.title != was.title || now.address != was.address || !ready {
             return Ok(());
         }
         // It already searches while one types.
@@ -1988,8 +1987,8 @@ impl<'a> Agent<'a> {
     /// It says that it is done.
     fn ready(&mut self, mind: &dyn Mind, t: &mut Thinking, page: &Page, s: Line, a: &mut Answered) -> Result<Next, Halt> {
         let (request, asking) = (self.request.clone(), asks(&self.request));
-        let open = parts::left(&request, &self.done, &self.told, &self.look.sight, s.text.as_deref().unwrap_or(""));
-        if let Some(part) = open.filter(|p| self.peeked.insert(format!("parte {p}"))) {
+        let (open, said) = (parts::left(&request, &self.done, &self.told, &self.look.sight), s.text.as_deref().unwrap_or(""));
+        if let Some(part) = open.filter(|p| !parts::was(&request, p, said) && self.peeked.insert(format!("parte {p}"))) {
             return Ok(self.wait(t, format!("quis terminar -> nada do que foi feito nem da tela fala desta parte do pedido: “{}”", short(&part, 80))));
         }
         let mut text = s.text.filter(|t| !asking || !hollow(t)).unwrap_or_default();

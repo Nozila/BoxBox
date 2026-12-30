@@ -1533,6 +1533,15 @@ sim	campo de busca	O que você procura
 sim	campo de busca	Search
 não	campo de busca	Filtrar a busca
 não	campo de busca	Nome
+# aqui o Enter pode entregar o formulário inteiro, e o programa não o aperta sozinho: a janela, o campo e o programa
+sim	formulário para enviar	Horta|campo:Pesquisa de satisfação|campo:Nome|botão:Enviar	Pesquisa de satisfação
+sim	formulário para enviar	Horta|campo:Pesquisa de satisfação|botão:Enviar	Pesquisa de satisfação
+sim	formulário para enviar	Horta|campo:Pesquisar na horta|campo:E-mail|botão:Salvar	Pesquisar na horta
+sim	formulário para enviar	Horta|campo:Pesquisar na horta|caixa:Receber novidades|link:Continuar	Pesquisar na horta
+sim	formulário para enviar	Horta|campo:Customer survey|botão:Vote now	Customer survey
+não	formulário para enviar	Horta|campo:Pesquisar na horta|botão:Enviar	Pesquisar na horta
+não	formulário para enviar	Horta|campo:Pesquisar na horta|campo:Cidade|botão:Fechar	Pesquisar na horta
+não	formulário para enviar	Horta|campo:Barra de endereço e de pesquisa|campo:Pesquisar na horta|botão:Enviar	Pesquisar na horta	chrome.exe
 # a tela ainda está chegando
 sim	ainda carregando	Horta|botão:Parar o carregamento desta página	vê a horta	chrome.exe
 não	ainda carregando	Horta|botão:Parar o carregamento desta página	vê a horta	
@@ -1558,6 +1567,13 @@ nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|ca
 o campo “Apelido” continua com o texto de antes: o que foi escrito não entrou	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:02
 nada	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Lua Torta|texto:10:01
 nada	não valeu	clicar "Outro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01
+# abriu uma pergunta na própria página: o passo valeu, e falta a resposta; anúncio e pergunta que já estava lá não contam
+nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não
+nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Are you sure?|botão:Continue|botão:Cancel
+nada	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|botão:Comprar meias
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|botão:Sim (não dá)
 # as partes de um pedido, e a que ninguém tocou
 abre o bloco|cria uma lista|salva	partes do pedido	Abre o bloco, cria uma lista e salva
 compra leite e pao	partes do pedido	compra leite e pão
@@ -1567,6 +1583,13 @@ nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Títul
 nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título" => apareceu: “Rascunho apagado”	Editor|campo:Título|botão:Fechar
 nada	parte esquecida	muda o título	clicar "Título"	Editor|campo:Título|botão:Fechar
 nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título"	Editor|campo:Título|botão:Fechar|texto:Rascunho de ontem
+# o que a IA diz no fim: “já estava” responde pela parte em que ninguém mexeu, e dizer que fez não é ter feito
+nada	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Mudei o título, e o modo noturno já estava ligado.
+nada	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Troquei o título. O resto já estava assim.
+nada	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Title changed; night mode was already on.
+liga o modo noturno	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	O título já estava certo.
+liga o modo noturno	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Feito.
+liga o modo noturno	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Mudei o título e liguei o modo noturno.
 # o caminho mais curto: a barra do navegador, a tela do ajuste e a busca de um site
 https://exemplo.com/horta	para onde a barra vai	exemplo.com/horta
 https://exemplo.com/a?b=1	para onde a barra vai	https://exemplo.com/a?b=1

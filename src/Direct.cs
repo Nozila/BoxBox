@@ -30,7 +30,13 @@ namespace BoxBox
         /// What is typed in the bar goes somewhere, so it is judged as what it is: an address. null when it is not the bar, or it is only words to search for.
         internal static Step Typed(Step s, Spot at, Sight w)
         {
-            if (s.Verb != "escrever" || w == null || !Guard.Browser(w.App) || at != null && !IsBar(at, w)) return null; string t = ""; foreach (string line in (s.Text ?? "").Replace("\\n", "\n").Split('\n')) if ((t = Talk.Clear(line.Trim())) != "") break; /* the end of a line confirms: the first one is where it goes */ if (Runs.IsMatch(t)) return new Step("abrir", t, null); if (at == null) return null; string to = Goes(t); return to == null || !Regex.IsMatch(t, @"^https?://", RegexOptions.IgnoreCase) && to != "https://" + t ? null : new Step("abrir", to, null);
+            if (s.Verb != "escrever" || w == null || !Guard.Browser(w.App) || at != null && !IsBar(at, w)) return null; string t = ""; foreach (string line in (s.Text ?? "").Replace("\\n", "\n").Split('\n')) if ((t = Talk.Clear(line.Trim())) != "") break; /* the end of a line confirms: the first one is where it goes */ if (Runs.IsMatch(t)) return new Step("abrir", t, null); if (at == null) return null; string to = Leads(t); return to == null ? null : new Step("abrir", to, null);
+        }
+        /// The address that a browser reads in this text, which is more than a clean one: with a port, with spaces, without the two bars or of any length. null when it would only search for it.
+        internal static string Leads(string t)
+        {
+            Match m = Regex.Match(t, @"^(https?:)[/\\]*([^\s/?#\\]+(?:[/?#\\].*)?)$", RegexOptions.IgnoreCase); if (m.Success) return m.Groups[1].Value.ToLowerInvariant() + "//" + m.Groups[2].Value.Replace(" ", "%20");
+            return Regex.IsMatch(t, @"^(?:[\w%-]+\.)+[a-z]{2,24}(?::\d{1,5})?(?:[/?#\\].*)?$", RegexOptions.IgnoreCase) && !Regex.IsMatch(t, @"^[^/?#]*\.(?:pdf|docx?|xlsx?|pptx?|txt|png|jpe?g|zip|rar|mp[34]|exe|csv)$", RegexOptions.IgnoreCase) ? "https://" + t.Replace(" ", "%20") : null;
         }
         /// Writing in the bar of the browser would take the person's page away: the same place opens in a tab of its own, in one step and by the rules that every address goes through. null when it is not that.
         internal static Step Tab(Step s, Spot at, Sight w, Step last, string request)

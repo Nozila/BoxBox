@@ -10,7 +10,7 @@ namespace BoxBox
     {
         static readonly Regex Choice = new Regex(@"^(?:sim|nao|ok|yes|no|cancelar|cancel|excluir|apagar|delete|substituir|replace|continuar|continue|confirmar|confirm|permitir|allow|nao salvar|don.t save)$");
         internal static bool Kind(Step s) { return s.Verb == "ponto" || s.Verb == "tecla" && Strokes.Each(s.Target).Exists(delegate(string k) { return Regex.IsMatch(k, @"(?:^|\+)(?:enter|return|space|espaco|espaço|delete|del|[ysn])$"); }); }
-        static readonly Regex Delivers = new Regex(@"^(?:enviar|envie|salvar|gravar|submeter|publicar|postar|cadastrar|registrar|concluir|finalizar|responder|proximo|proxima|avancar|continuar|submit|send|save|post|publish|register|sign up|finish|next|continue)\b"), Survey = new Regex(@"\bpesquisas? (?:de|da|do|sobre|com)\b|\b(?:survey|questionario|questionnaire|feedback)\b");
+        static readonly Regex Delivers = new Regex(@"^(?:enviar|envie|salvar|gravar|submeter|publicar|postar|cadastrar|registrar|concluir|finalizar|confirmar|votar|agendar|reservar|responder|proximo|proxima|avancar|continuar|submit|send|save|post|publish|register|sign up|finish|confirm|vote|next|continue)\b"), Survey = new Regex(@"\bpesquisas? (?:de|da|do|sobre|com)\b|\b(?:survey|questionario|questionnaire|feedback)\b");
         /// Something to be filled in and delivered, and not a search: "Pesquisa de satisfação" beside a button that sends it. Enter in any field of it may deliver the whole, so it is not for the program to press alone.
         internal static bool Form(Spot field, Sight w)
         {

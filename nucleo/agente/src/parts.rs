@@ -49,9 +49,21 @@ fn touched(part: &str, evidence: &str, done: &[&Line]) -> bool {
     KEYS.iter().any(|(roots, keys)| Rx::new(&format!("^(?:{roots})")).hit(&root) && keys.iter().any(|k| pressed(k)))
 }
 
-/// The part that nothing speaks of: no step, nothing they caused, nothing on the screen and nothing of what the AI says at the end,
-/// when every step that was done belongs to another part. None when there is none, or when it cannot be told.
-pub fn left(request: &str, done: &[Line], told: &[String], now: &Sight, claim: &str) -> Option<String> {
+/// "O modo noturno já estava ligado": nothing was done about it because there was nothing to do. It counts when it says this of the
+/// part that is left, or of nothing that belongs to another part. Whether it is true is seen by who judges the end, on the screen.
+pub fn was(request: &str, left: &str, said: &str) -> bool {
+    let already = rx!(r"\bja (?:esta|estao|estava|estavam|ta|tava|era|eram|tinha|tinham|havia|existia|existe|foi|vem|vinha)\b|\bnao (?:ha|havia|tinha|existe|existia)\b|\b(?:already|there (?:was|is) no)\b");
+    let (mine, said) = (about(left), plain(said));
+    rx!(r"[.;,:]|\b(?:e|mas|and|but)\b").split(&said).into_iter().filter(|c| already.hit(c)).any(|clause| {
+        let has = words(clause);
+        let speaks = |l: &[String]| l.iter().any(|w| same(w, &has));
+        speaks(&mine) || !split(request).iter().any(|p| p != left && speaks(&about(p)))
+    })
+}
+
+/// The part that nothing speaks of: no step, nothing they caused, nothing on the screen, when
+/// every step that was done belongs to another part. None when there is none, or when it cannot be told.
+pub fn left(request: &str, done: &[Line], told: &[String], now: &Sight) -> Option<String> {
     let turns = rx!(r"\b(?:nao|sem|not|don.?t|without|se|if|ou|or)\b");
     if now.shut.is_some() || done.is_empty() || asks(request) || then(request).is_some() || turns.hit(&plain(request)) {
         return None;
@@ -60,7 +72,7 @@ pub fn left(request: &str, done: &[Line], told: &[String], now: &Sight, claim: &
     if parts.len() < 2 {
         return None;
     }
-    let mut seen = format!("{}\n{claim}", all(now));
+    let mut seen = all(now);
     for x in &now.spots {
         seen.extend(["\n", &x.name, " ", if x.secret { "" } else { &x.value }]);
     }
