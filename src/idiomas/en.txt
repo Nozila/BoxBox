@@ -805,7 +805,6 @@ Ainda não contei nenhuma partida.	I haven't counted any session yet.
 Ainda não dá para dizer se mudou algo.	It is too early to say whether anything changed.
 Ainda não falei nada hoje.	I haven't said anything today.
 Ainda não ganho com folga, então não mostro a previsão.	I do not win by a margin yet, so I do not show the forecast.
-Ainda não houve nenhuma consulta. Quando houver, aqui aparece quanto foi por dia e por modelo.	There have been no queries yet. When there are, this shows how many per day and per model.
 Ainda não leio 	I cannot read this yet: 
 Ainda não leio arquivos .	I cannot read these files yet: .
 Ainda não leio os ajustes deste jogo. Em geral, distância e quantidade de personagens pesam no processador, e resolução quase não.	I cannot read this game's settings yet. In general, distance and number of characters weigh on the processor, and resolution barely does.
@@ -8229,3 +8228,9 @@ Também levo em conta	I also take into account
 com as suas palavras	in your own words
 Não ligada	Not connected
 Ligada, só para ler	Connected, read only
+consulta hoje	query today
+consultas hoje	queries today
+{0} de {1} do limite na internet	{0} of {1} of the internet limit
+Consultas em 30 dias	Queries in 30 days
+Nenhuma consulta ainda	No queries yet
+Depois da primeira, aqui aparece quanto foi por dia e por modelo. O limite abaixo já vale.	After the first one, this shows how many there were per day and per model. The limit below already applies.
