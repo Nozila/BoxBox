@@ -135,15 +135,18 @@ namespace BoxBox
             {
                 if (p != "" && l.Count == 0) { s.Children.Add(Small(Lang.T("Tente outra palavra, ou apague a busca para ver tudo."))); return; } if (p == "") foreach (string[] x in own) if (x[1] != null) { if (s.Children.Count > 1) s.Children.Add(Rule()); s.Children.Add(Known__(x)); }
                 if (p == "" && lacks.Count > 0) { if (s.Children.Count > 1) s.Children.Add(Rule()); WrapPanel w = new WrapPanel(); w.Margin = new Thickness(0, 0, -7, -7); foreach (string[] x in lacks) { Button b = Chip(x[0], OwnSetup_); b.ToolTip = Lang.T("Dizer em Ajustes, Voz e IA"); AutomationProperties.SetName(b, x[0] + ", " + Lang.T("falta dizer")); w.Children.Add(b); } s.Children.Add(Fact_(Lang.T("Falta dizer"), w)); }
-                for (int i = 0; i < most; i++) { if (s.Children.Count > 1) s.Children.Add(Rule()); Memory_(s, l[i]); } bool first = true; if (p == "" && m_ < 3) foreach (string x in ideas)
-                {
-                    string say = x; if (diary.Memories.Exists(delegate(Jot j) { return Talk.Plain(j.Text ?? "").Contains(Talk.Plain(say)); })) continue; if (s.Children.Count > 1) s.Children.Add(Rule()); TextBlock t = new TextBlock(); t.Text = Tied(say); t.TextWrapping = TextWrapping.Wrap; t.FontSize = 15.5; t.SetResourceReference(TextBlock.ForegroundProperty, "SoftText"); s.Children.Add(Fact_(first ? Lang.T("Ideias") : "", t, Tiny("\uE710", Lang.T("Colocar no campo de texto") + ": " + say, true, delegate { put(say); }))); first = false;
-                }
+                for (int i = 0; i < most; i++) { if (s.Children.Count > 1) s.Children.Add(Rule()); Memory_(s, l[i]); }
                 if (most < l.Count) { Button b = Chip(Lang.T("Mostrar todas"), delegate { mindAll = true; Mind_(); }); b.HorizontalAlignment = HorizontalAlignment.Left; b.Margin = new Thickness(0, 12, 0, 2); s.Children.Add(b); }
             });
             CheckBox learn = new CheckBox(), old = new CheckBox(); learn.IsChecked = S_.Remember; old.IsChecked = S_.Past; AutomationProperties.SetName(learn, Lang.T("Aprender sozinho nas conversas")); AutomationProperties.SetName(old, Lang.T("Guardar as conversas antigas")); learn.Click += delegate { bool v = learn.IsChecked == true; Set(delegate(Habits h) { h.Remember = v; }); }; old.Click += delegate { bool v = old.IsChecked == true; Set(delegate(Habits h) { h.Past = v; }); };
             Part_(right, Lang.T("O que eu posso guardar"), null, delegate(StackPanel s) { s.Children.Add(Line(Lang.T("Aprender sozinho", "eu"), Lang.T("Depois de uma conversa, guardo o que vale para as próximas. Preciso de uma IA."), learn)); s.Children.Add(Rule()); s.Children.Add(Line(Lang.T("Guardar conversas antigas"), Lang.T("Para achar o que foi dito meses atrás."), old)); TextBlock here = Small(Lang.T("Fica só neste computador.")); here.Margin = new Thickness(0, 6, 0, 0); s.Children.Add(here); });
-            Hearing_(right); if (!config.Has("day")) DayCards(right, Moment_, new List<string[]>()); mindSkills.Children.Clear(); Skills_(mindSkills); Call_(mindCall); Tucks_();
+            WrapPanel tries = Get<WrapPanel>("MindIdeas"); tries.Children.Clear(); if (p == "" && m_ < 3) foreach (string x in ideas) { string say = x; if (diary.Memories.Exists(delegate(Jot j) { return Talk.Plain(j.Text ?? "").Contains(Talk.Plain(say)); })) continue; Button b = Chip(say, delegate { put(say); }); b.ToolTip = Lang.T("Colocar no campo de texto"); tries.Children.Add(b); } tries.Visibility = If(tries.Children.Count > 0);
+            Hearing_(right); if (!config.Has("day")) DayCards(right, Moment_, new List<string[]>()); mindSkills.Children.Clear(); SkillsWide_(mindSkills); Call_(mindCall); Tucks_();
+        }
+        /// Up to three side by side: each one is short, and the page is wide.
+        void SkillsWide_(StackPanel to)
+        {
+            StackPanel all = new StackPanel(); Skills_(all); if (routines.Count < 2) { to.Children.Add(all); return; } System.Windows.Controls.Primitives.UniformGrid g = new System.Windows.Controls.Primitives.UniformGrid(); g.Columns = routines.Count == 2 || routines.Count == 4 ? 2 : 3; g.Margin = new Thickness(0, 0, -28, 0); for (int i = 0; i < routines.Count; i++) { FrameworkElement one = (FrameworkElement)all.Children[0]; all.Children.RemoveAt(0); one.Margin = new Thickness(0, 5, 28, 5); g.Children.Add(one); } to.Children.Add(g); to.Children.Add(all);
         }
         /// Who the person is, as the settings have it: the name, what is known (null: not told yet) and, when it is only how things come, a mark so that it is not counted.
         List<string[]> Yours_()
