@@ -7994,3 +7994,21 @@ De um programa para outro, eu só arrasto o que sai de uma pasta.	From one progr
 Esse lugar está fora dos monitores.	That place is outside the monitors.
 O mouse não chegou ao lugar certo, então não arrastei nada.	The mouse did not reach the right place, so I dragged nothing.
 O mouse não chegou ao lugar certo no outro monitor, então devolvi o que eu estava arrastando.	The mouse did not reach the right place on the other monitor, so I put back what I was dragging.
+”. Diga “para” para eu parar.	”. Say “stop” to stop me.
+Abrir conversa	Open conversation
+Não consegui	I couldn't
+Compara o preço de dois teclados mecânicos	Compare the price of two mechanical keyboards
+, neste computador	, on this computer
+O primeiro sai por R$ 249 e o segundo por R$ 310. O mais barato não tem luz.	The first one is R$ 249 and the second is R$ 310. The cheaper one has no lights.
+. Diga “	. Say “
+Continuar: 	Continue: 
+Qual é a diferença entre fluente e avançado?	What is the difference between fluent and advanced?
+Fluente é conversar sem travar. Avançado é também escrever e ler textos difíceis.	Fluent is talking without getting stuck. Advanced is also writing and reading hard texts.
+Ouvindo…	Listening…
+Respondendo	Answering
+Pensando há 	Thinking for 
+Um instante	One moment
+, pela internet	, over the internet
+Já estou no modo normal. Não mudei nada.	I'm already in normal mode. I didn't change anything.
+Já estou no modo discreto. Não mudei nada.	I'm already in quiet mode. I didn't change anything.
+Já estou no modo economia. Não mudei nada.	I'm already in saver mode. I didn't change anything.

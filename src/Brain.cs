@@ -63,7 +63,7 @@ namespace BoxBox
         /// The answer to what the agent was asking when it stopped, said anywhere: the task goes on from there.
         internal static Reply Resume(string text, Diary d, Around a)
         {
-            Deed w = Deed.Current(d, a.Now); if (w == null || w.Question == null || !w.Ends(d, a.Now) || !a.Config.Has("agent") || !Deed.Answers(text)) return null; Reply r = new Reply(Lang.T("Entendi. Continuo de onde parei.")); r.Act = Deed.Join(w.Request, text); r.Mood = Mood.Thinking; w.Question = null; if (d.Deed != null && d.Deed.Time == w.Time) d.Deed.Question = null; d.Dirty = true; return r;
+            Deed w = Deed.Current(d, a.Now); if (w == null || w.Question == null || !w.Ends(d, a.Now) || !a.Config.Has("agent") || !Deed.Answers(text)) return null; Reply r = new Reply(Lang.T("Entendi. Continuo de onde parei.")); r.Act = Deed.Join(w.Request, text); r.Mood = Mood.Thinking; w.Question = null; if (d.Into == null && Topic.Get(d, Topic.Now(d)) != null) d.Into = Topic.Now(d); /* an answer stays where the question was */ if (d.Deed != null && d.Deed.Time == w.Time) d.Deed.Question = null; d.Dirty = true; return r;
         }
         /// A task inside a program, with several parts, is for the agent. A fixed rule would catch one word of it, like "jogados", and answer something else.
         internal static bool Works(string text, Around a) { return a.Config.Has("agent") && Reflex.Acts(text) && Talk.Words(text).Count >= 7 && Apps.Named(text).Count > 0 && Songs.Parse(text) == null && !Regex.IsMatch(Talk.Plain(text), @"\b(?:lembr\w*|anot\w*|timer|alarme|despert\w*|cronometr\w*)\b"); }
