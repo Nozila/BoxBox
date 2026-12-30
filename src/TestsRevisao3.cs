@@ -22,6 +22,14 @@ namespace BoxBox
             Check("driver trocado: reabre só com tudo parado", CardLib.Free(false, false, false, false, 61) && !CardLib.Free(true, false, false, false, 61) && !CardLib.Free(false, true, false, false, 61) && !CardLib.Free(false, false, true, false, 61) && !CardLib.Free(false, false, false, true, 61) && !CardLib.Free(false, false, false, false, 5));
             bool before = Chore.Busy; Chore.Take("meta revisao"); bool goal = Chore.Busy; Chore.Take("revisao"); bool task = Chore.Busy; Chore.Free("revisao"); Chore.Free("meta revisao"); Check("tarefa no meio segura a reabertura, e meta que continua depois não segura", !before && !goal && task && !Chore.Busy);
         }
+        /// A task for one time only that is over says so, instead of an hour that has passed.
+        static void Over_()
+        {
+            DateTime now = new DateTime(2026, 12, 26, 18, 0, 0); Diary d = new Diary(); Func<Action<Chore>, string> say = delegate(Action<Chore> a) { Chore c = new Chore { Id = "x", Text = "Abre o YouTube", Once = "2026-12-26 08:00:00", Next = "2026-12-26 08:00:00", On = false }; a(c); return c.State(now); };
+            string done = say(delegate(Chore c) { c.Last = "2026-12-26 08:00:00"; }); Check("tarefa de uma vez só, já feita: " + done, done == "Feita, hoje às 8:00"); Check("perdida, falhada, parada e no meio", say(delegate(Chore c) { c.Missed = c.Once; }) == "Não fiz" && say(delegate(Chore c) { c.Fails = 1; c.Last = c.Once; }) == "Falhou" && say(delegate(Chore c) { }) == "Parada" && say(delegate(Chore c) { c.Began = c.Once; }) == "Fazendo agora");
+            Check("a que ainda vai rodar diz quando", say(delegate(Chore c) { c.On = true; c.Next = c.Once = "2026-12-27 08:00:00"; }) == "amanhã às 8:00"); Check("a que espera algo acontecer não inventa uma data", !new Chore { Text = "x", Eye = "app|discord|open", Then = "y" }.State(now).Contains("0001"));
+            d.Chores.Add(new Chore { Id = "y", Text = "Abre o YouTube", Once = "2026-12-26 08:00:00", Next = "2026-12-26 08:00:00", Last = "2026-12-26 08:00:00", On = false }); Reply r = Chore.Answer("minhas tarefas", " minhas tarefas ", d, At(now)); Check("e a lista na conversa não a chama de pausada", r != null && r.Text.Contains("feita, hoje às 8:00"));
+        }
         // ---- fim
     }
 }
