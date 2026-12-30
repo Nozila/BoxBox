@@ -49,6 +49,25 @@ jobs:
           foreach ($t in $list) { if ($t.Trim() -eq '' -or $t[0] -eq '#' -or $t -match 'larguras|x2|w=|light') { continue }; $c = ($t.Trim() -split '\s+')[0]; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"fotos\pt\$($c -replace ':', '-').png",$c,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() } }
       - uses: actions/upload-artifact@v7
         with: { name: antes, path: fotos, retention-days: 3 }
+  funcoes:
+    if: contains(github.event.head_commit.message, '[funcoes]')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: Os controles de cada página, na versão da linha "# antes" e nesta
+        shell: powershell
+        run: |
+          $list = Get-Content .github\olhar.txt -Encoding UTF8; $ref = ($list | Where-Object { $_ -match '^# antes: (\w+)$' } | Select-Object -First 1) -replace '^# antes: ', ''; git worktree add ..\antes $ref; if ($LASTEXITCODE) { exit 1 }
+          $utf = New-Object Text.UTF8Encoding $true; $extra = [IO.File]::ReadAllText("$pwd\.github\funcoes.cs"); $mark = 'File.WriteAllLines(png + ".txt", said.ToArray());'; $todo = @($list | ForEach-Object { ($_.Trim() -split '\s+')[0] } | Where-Object { $_ -and $_[0] -ne '#' } | ForEach-Object { ($_ -split ':' | Where-Object { $_ -notmatch '^(x2|light|s\d+|w=.*|h=.*)$' }) -join ':' } | Where-Object { $_ -notmatch 'larguras|cap=|find=|tour=' } | Select-Object -Unique); $env:BOXBOX_TESTE_IDIOMA = 'pt'; $home_ = "$pwd"
+          foreach ($v in @('antes', (Resolve-Path ..\antes).Path), @('depois', $home_)) {
+            $f = "$($v[1])\src\App.cs"; $t = [IO.File]::ReadAllText($f); if (-not $t.Contains($mark)) { "sem o ponto em $($v[0])"; exit 1 }; [IO.File]::WriteAllText($f, $t.Replace($mark, $mark + ' File.WriteAllLines(png + ".ctl", Funcoes_.All(back));'), $utf); $f = "$($v[1])\src\Engine.cs"; [IO.File]::WriteAllText($f, [IO.File]::ReadAllText($f) + "`r`n" + $extra, $utf)
+            & "$($v[1])\build.ps1"; if (-not (Test-Path "$($v[1])\BoxBox.exe")) { exit 1 }; $to = "$home_\funcoes\$($v[0])"; New-Item $to -ItemType Directory | Out-Null
+            for ($i = 0; $i -lt $todo.Count; $i += 6) { $run = foreach ($c in $todo[$i..([Math]::Min($i + 5, $todo.Count - 1))]) { $p = Start-Process "$($v[1])\BoxBox.exe" -ArgumentList '--shot',"`"$to\$($c -replace ':', '-').png`"",$c,'0' -PassThru; $null = $p.Handle; $p }; foreach ($p in $run) { if (-not $p.WaitForExit(90000)) { $p.Kill() } } }
+            Remove-Item "$to\*.txt"; "$($v[0]): $((Get-ChildItem $to -Filter *.ctl).Count) de $($todo.Count)"
+          }; exit 0
+      - uses: actions/upload-artifact@v7
+        with: { name: funcoes, path: funcoes, retention-days: 3 }
   filme:
     if: contains(github.event.head_commit.message, '[filme]')
     runs-on: windows-latest
