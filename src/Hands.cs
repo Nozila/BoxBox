@@ -235,18 +235,24 @@ namespace BoxBox
             }
             catch (COMException) { return null; } catch (InvalidOperationException) { return null; } catch (ArgumentException) { return null; }
         }
-        /// A program for drawing that says the size of its sheet ("1152 × 648px") but does not describe where it is, like the Paint of Windows 10: the sheet is the window inside it that has that shape.
+        /// A program for drawing that says the size of its sheet ("1152 × 648px") but does not describe where it is, like the Paint of Windows 10: the sheet is looked for, by its edges, in the photo of the largest window inside it.
         void Sheet_(List<Spot> l, Sight s)
         {
-            if (s.Window == IntPtr.Zero) return; Size sheet = Size.Empty; foreach (Spot p in l) { sheet = Told_(p.Name); if (!sheet.IsEmpty) break; } if (sheet.IsEmpty) return; Rectangle all = new Rectangle(s.Left, s.Top, s.Width, s.Height); List<Rectangle> inside = new List<Rectangle>();
-            EnumChildWindows(s.Window, delegate(IntPtr h, IntPtr x) { Box b; if (IsWindowVisible(h) && GetWindowRect(h, out b)) inside.Add(Rectangle.FromLTRB(b.L, b.T, b.R, b.B)); return inside.Count < 400; }, IntPtr.Zero); Rectangle at = Shaped(inside, sheet, all); if (at.IsEmpty) return; l.RemoveAll(delegate(Spot p) { return p.Kind == "área"; }); /* what it calls an area there is the whole window */ l.Add(new Spot { Kind = "área", Name = "espaço livre", X = at.X, Y = at.Y, W = at.Width, H = at.Height });
+            if (s.Window == IntPtr.Zero || l.Exists(delegate(Spot p) { return p.Kind == "área"; })) return; Size sheet = Size.Empty; double zoom = 1; foreach (Spot p in l) { if (sheet.IsEmpty) sheet = Told_(p.Name); Match m = Regex.Match(p.Value ?? "", @"^(\d{1,4})\s?%$"); if (m.Success) zoom = int.Parse(m.Groups[1].Value) / 100.0; } if (sheet.IsEmpty || zoom <= 0) return; sheet = new Size((int)Math.Round(sheet.Width * zoom), (int)Math.Round(sheet.Height * zoom));
+            Rectangle all = new Rectangle(s.Left, s.Top, s.Width, s.Height), view = Rectangle.Empty; EnumChildWindows(s.Window, delegate(IntPtr h, IntPtr x) { Box b; if (IsWindowVisible(h) && GetWindowRect(h, out b)) { Rectangle r = Rectangle.FromLTRB(b.L, b.T, b.R, b.B); if (all.Contains(r) && r.Width > sheet.Width && r.Height > sheet.Height && (long)r.Width * r.Height > (long)view.Width * view.Height) view = r; } return true; }, IntPtr.Zero);
+            if (view.IsEmpty || sheet.Width < 100 || sheet.Height < 60) return; Rectangle at; using (Bitmap b = Grab(view)) at = b == null ? Rectangle.Empty : Laid(b, sheet); if (!at.IsEmpty) l.Add(new Spot { Kind = "área", Name = "espaço livre", X = view.X + at.X, Y = view.Y + at.Y, W = at.Width, H = at.Height });
         }
         [DllImport("user32")] static extern bool EnumChildWindows(IntPtr h, Each e, IntPtr l);
         internal static Size Told_(string name) { Match m = Regex.Match(name ?? "", @"^\D{0,20}?(\d{2,5})\W{1,4}?[x×]\W{0,4}?(\d{2,5})\W{0,4}px\W*$"); return m.Success ? new Size(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value)) : Size.Empty; }
-        /// The one with the shape of the sheet, whole inside the window and large enough to be drawn on. A border of a few pixels does not count as another shape.
-        internal static Rectangle Shaped(List<Rectangle> inside, Size sheet, Rectangle all)
+        /// Where a sheet of this size lies in the photo: the two edges, at that distance from each other, where the color changes along most of it. Empty when it is not clear.
+        internal static Rectangle Laid(Bitmap b, Size sheet)
         {
-            Rectangle best = Rectangle.Empty; double near = .02; foreach (Rectangle r in inside) { if (!all.Contains(r) || r.Width < 100 || r.Height < 60 || (long)r.Width * r.Height * 20 < (long)all.Width * all.Height) continue; double off = Math.Abs(r.Width / (double)sheet.Width / (r.Height / (double)sheet.Height) - 1); if (off < near) { near = off; best = r; } } return best;
+            int x = Edge_(b, sheet.Width, true), y = Edge_(b, sheet.Height, false); return x < 0 || y < 0 ? Rectangle.Empty : new Rectangle(x, y, sheet.Width, sheet.Height);
+        }
+        static int Edge_(Bitmap b, int size, bool across)
+        {
+            const int N = 48; int wide = across ? b.Width : b.Height, tall = across ? b.Height : b.Width, best = -1, most = N * 4 / 10; Func<int, int, Color> at = delegate(int i, int k) { return across ? b.GetPixel(i, k) : b.GetPixel(k, i); };
+            for (int o = 1; o + size < wide; o++) { int n = 0; for (int i = 0; i < N; i++) { int k = (int)((i + .5) * tall / N); if (at(o - 1, k) != at(o, k) && at(o + size - 1, k) != at(o + size, k)) n++; } if (n > most) { most = n; best = o; } } return best;
         }
         /// Of all the groups of a window, only the one that is an empty place: large, and with almost nothing to press inside.
         internal static void Clean(List<Spot> l, Sight s)
