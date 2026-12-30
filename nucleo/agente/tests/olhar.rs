@@ -132,8 +132,8 @@ fn it_gets_a_picture_at_every_step() {
     let ((mut screen, mind), mut person) = (garden(true), Someone::default());
     let end = run("rega as plantas", &mut screen, &mind, &mut person);
     assert_eq!(screen.done, ["clicar Quintal", "clicar Regar as plantas"]);
-    // What it said in English does not reach the person.
-    assert!(end.good && end.says == "Pronto.", "{}", end.says);
+    // The screen says it in the verb of the request: that ends it, and nothing in English reaches the person.
+    assert!(end.good && end.says == "Plantas regadas.", "{}", end.says);
     let heard = mind.heard.into_inner();
     assert!(heard.len() > 1 && heard.iter().all(|h| h.1), "{heard:?}");
     assert!(heard[0].0.contains("Instruction: rega as plantas\n(Roughly, in English: water the plants. The words") && heard[0].0.contains("- item \"Quintal\" at (200,220)"));

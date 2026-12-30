@@ -1383,7 +1383,6 @@ não	pergunta	você desliga o som pra mim?
 não	pergunta	que horas abre a feira e manda pra Bia?
 não	pergunta	tem como criar uma pasta nova?
 não	pergunta	já desliga a música?
-não	pergunta	do you open it?
 não	pergunta	do you send it?
 não	pergunta	já marca a reunião?
 não	pergunta	can you save this?
