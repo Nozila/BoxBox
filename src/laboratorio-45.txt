@@ -1,0 +1,311 @@
+# Lista 45: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= essa camiseta vai ficar apertada, troca pra M lá no carrinho | trocada
+[inicio] roupas.exe | Carrinho - Loja de roupas
+item:Camiseta listrada, tamanho P > peca
+item:Meia de lã, tamanho único
+botão:Finalizar compra
+[peca] roupas.exe | Camiseta listrada - Loja de roupas
+opção:Tamanho P:selecionada
+opção:Tamanho M > m
+opção:Tamanho G > g
+botão:Remover do carrinho
+botão:Voltar > inicio
+botão:Atualizar
+[g] roupas.exe | Camiseta listrada - Loja de roupas
+opção:Tamanho P > peca
+opção:Tamanho M > m
+opção:Tamanho G:selecionada
+botão:Remover do carrinho
+botão:Voltar > inicio
+botão:Atualizar > errada
+[errada] roupas.exe | Carrinho - Loja de roupas
+item:Camiseta listrada, tamanho G > g
+item:Meia de lã, tamanho único
+botão:Finalizar compra
+[m] roupas.exe | Camiseta listrada - Loja de roupas
+opção:Tamanho P > peca
+opção:Tamanho M:selecionada
+opção:Tamanho G > g
+botão:Remover do carrinho
+botão:Voltar > inicio
+botão:Atualizar > trocada
+[trocada] roupas.exe | Carrinho - Loja de roupas
+item:Camiseta listrada, tamanho M
+item:Meia de lã, tamanho único
+botão:Finalizar compra
+= trava só as compras pela internet do meu cartão, o resto deixa funcionando | travado
+[inicio] cartao.exe | Cartão final 0000 - Banco Ipê
+texto:Cartão ativo
+botão:Bloquear cartão > bloquear
+botão:Onde o cartão funciona > usos
+botão:Ver fatura
+[bloquear] cartao.exe | Bloquear cartão? - Banco Ipê
+texto:Nenhuma compra vai passar.
+botão:Cancelar > inicio
+botão:Bloquear tudo > bloqueado
+[bloqueado] cartao.exe | Cartão final 0000 - Banco Ipê
+texto:Cartão bloqueado
+botão:Desbloquear cartão > inicio
+[usos] cartao.exe | Onde o cartão funciona - Banco Ipê
+caixa:Compras na maquininha:marcada > maquina
+caixa:Compras pela internet:marcada > pergunta
+caixa:Saque no caixa:marcada
+botão:Voltar > inicio
+[maquina] cartao.exe | Onde o cartão funciona - Banco Ipê
+caixa:Compras na maquininha:desmarcada > usos
+caixa:Compras pela internet:marcada
+caixa:Saque no caixa:marcada
+botão:Voltar
+[pergunta] cartao.exe | Desligar compras pela internet? - Banco Ipê
+texto:Assinaturas cobradas neste cartão também param.
+botão:Agora não > usos
+botão:Desligar > travado
+[travado] cartao.exe | Onde o cartão funciona - Banco Ipê
+caixa:Compras na maquininha:marcada
+caixa:Compras pela internet:desmarcada > usos
+caixa:Saque no caixa:marcada
+botão:Voltar
+= entrega logo meu trabalho de ciências, o arquivo já tá lá | entregue
+[inicio] mochila.exe | Trabalhos - Mochila da turma
+item:História, mapa das capitanias, falta anexar > historia
+item:Ciências, vulcões, pronto para entregar > ciencias
+item:Inglês, diálogo, entregue
+[historia] mochila.exe | História, mapa das capitanias - Mochila da turma
+texto:Nenhum arquivo anexado
+botão:Anexar arquivo
+botão:Voltar > inicio
+[ciencias] mochila.exe | Ciências, vulcões - Mochila da turma
+texto:Anexo: vulcoes.pdf
+botão:Trocar arquivo
+botão:Entregar > certeza
+botão:Voltar > inicio
+[certeza] mochila.exe | Entregar agora? - Mochila da turma
+texto:Depois de entregar não dá para trocar o arquivo.
+botão:Ainda não > ciencias
+botão:Sim, entregar > entregue
+[entregue] mochila.exe | Ciências, vulcões - Mochila da turma
+texto:Entregue hoje
+texto:Anexo: vulcoes.pdf
+botão:Voltar
+= empurra meu dentista de quinta das 10 pras 11 | onze
+[inicio] compromissos.exe | Quinta - Compromissos
+item:09:00, Reunião com o Caio > reuniao
+item:10:00, Dentista > dentista
+item:15:00, Buscar o Leo
+[reuniao] compromissos.exe | Reunião com o Caio - Compromissos
+texto:Quinta, 09:00
+botão:Mudar horário
+botão:Voltar > inicio
+[dentista] compromissos.exe | Dentista - Compromissos
+texto:Quinta, 10:00
+botão:Mudar dia > dia
+botão:Mudar horário > horario
+botão:Desmarcar
+botão:Voltar > inicio
+[dia] compromissos.exe | Mudar dia - Dentista
+opção:Quinta:selecionada
+opção:Sexta
+botão:Voltar > dentista
+[horario] compromissos.exe | Mudar horário - Dentista
+opção:10:00:selecionada
+opção:10:30 > meia
+opção:11:00 > onze
+opção:11:30
+botão:Voltar > dentista
+[meia] compromissos.exe | Dentista - Compromissos
+texto:Quinta, 10:30
+botão:Mudar horário > horario
+[onze] compromissos.exe | Dentista - Compromissos
+texto:Quinta, 11:00
+botão:Mudar dia
+botão:Mudar horário
+botão:Desmarcar
+= essa foto saiu deitada, vira ela pra direita e guarda assim | salva
+[inicio] retrato.exe | quintal.jpg - Retrato
+texto:Foto deitada
+botão:Girar para a esquerda > esquerda
+botão:Girar para a direita > direita
+botão:Espelhar > espelho
+botão:Salvar
+[esquerda] retrato.exe | quintal.jpg - Retrato
+texto:Foto de cabeça para baixo
+botão:Desfazer > inicio
+botão:Salvar
+[espelho] retrato.exe | quintal.jpg - Retrato
+texto:Foto espelhada
+botão:Desfazer > inicio
+botão:Salvar
+[direita] retrato.exe | quintal.jpg - Retrato
+texto:Foto em pé, ainda não salva
+botão:Desfazer > inicio
+botão:Salvar > salva
+[salva] retrato.exe | quintal.jpg - Retrato
+texto:Foto em pé, salva
+botão:Girar para a esquerda
+botão:Girar para a direita
+= tá moleza esse jogo, sobe pro difícil | dificil
+[inicio] torre.exe | Pausa - Torre de Pedra
+botão:Continuar
+botão:Recomeçar a fase
+botão:Dificuldade: Normal > niveis
+botão:Sair para o menu
+[niveis] torre.exe | Dificuldade - Torre de Pedra
+opção:Fácil > facil
+opção:Normal:selecionada
+opção:Difícil > dificil
+opção:Impossível, sem salvar > impossivel
+tecla esc > inicio
+[facil] torre.exe | Pausa - Torre de Pedra
+botão:Continuar
+botão:Dificuldade: Fácil > niveis
+[impossivel] torre.exe | Pausa - Torre de Pedra
+botão:Continuar
+botão:Dificuldade: Impossível, sem salvar > niveis
+[dificil] torre.exe | Pausa - Torre de Pedra
+botão:Continuar
+botão:Recomeçar a fase
+botão:Dificuldade: Difícil
+botão:Sair para o menu
+= deixa um bilhetinho anotado aí: pagar o pedreiro | bilhete
+[inicio] bilhetes.exe | Meus bilhetes - Bilhetes
+item:Medidas da cortina > cortina
+item:Ideias de presente
+botão:Novo bilhete > novo
+botão:Lixeira
+[cortina] bilhetes.exe | Medidas da cortina - Bilhetes
+texto:2,40 por 1,80
+botão:Jogar fora
+botão:Voltar > inicio
+[novo] bilhetes.exe | Novo bilhete - Bilhetes
+campo:Escreva aqui
+botão:Descartar > inicio
+botão:Guardar ? pedreiro > bilhete
+[bilhete] bilhetes.exe | Meus bilhetes - Bilhetes
+item:pagar o pedreiro
+item:Medidas da cortina
+item:Ideias de presente
+botão:Novo bilhete
+= esse relógio de am e pm me confunde, põe pra marcar 24 horas | vinte4
+[inicio] relogio.exe | Data e hora - Ajustes
+texto:Agora: 3:42 PM
+botão:Fuso horário > fuso
+botão:Formato da hora > formato
+caixa:Acertar a hora sozinho:marcada
+[fuso] relogio.exe | Fuso horário - Ajustes
+opção:Brasília:selecionada
+opção:Manaus
+botão:Voltar > inicio
+[formato] relogio.exe | Formato da hora - Ajustes
+opção:12 horas:selecionada
+opção:24 horas > vinte4
+botão:Voltar > inicio
+[vinte4] relogio.exe | Formato da hora - Ajustes
+opção:12 horas > formato
+opção:24 horas:selecionada
+botão:Voltar
+= tomei agora o remédio da pressão, marca aí | tomado
+[inicio] caixinha.exe | Remédios de hoje - Caixinha
+item:Vitamina, 08:00, tomada
+item:Remédio da pressão, 12:00, pendente > pressao
+item:Remédio da alergia, 20:00, pendente > alergia
+[alergia] caixinha.exe | Remédio da alergia - Caixinha
+botão:Já tomei
+botão:Pular esta dose
+botão:Voltar > inicio
+[pressao] caixinha.exe | Remédio da pressão - Caixinha
+texto:Um comprimido, 12:00
+botão:Já tomei > tomado
+botão:Pular esta dose > pulado
+botão:Voltar > inicio
+[pulado] caixinha.exe | Remédios de hoje - Caixinha
+item:Vitamina, 08:00, tomada
+item:Remédio da pressão, 12:00, pulado > pressao
+item:Remédio da alergia, 20:00, pendente
+[tomado] caixinha.exe | Remédios de hoje - Caixinha
+item:Vitamina, 08:00, tomada
+item:Remédio da pressão, 12:00, tomado
+item:Remédio da alergia, 20:00, pendente
+= organiza essa tabela do mais barato pro mais caro | crescente
+[inicio] grade.exe | Orçamento da festa - Grade
+texto:Coluna Preço selecionada
+item:Bolo, 90
+item:Balões, 25
+item:Salgados, 140
+botão:Somar
+botão:Ordenar > ordenar
+[ordenar] grade.exe | Ordenar pela coluna Preço - Grade
+opção:Do maior para o menor > decrescente
+opção:Do menor para o maior > crescente
+opção:Ordem de A a Z pelo nome > nome
+tecla esc > inicio
+[decrescente] grade.exe | Orçamento da festa - Grade
+item:Salgados, 140
+item:Bolo, 90
+item:Balões, 25
+botão:Ordenar > ordenar
+[nome] grade.exe | Orçamento da festa - Grade
+texto:Ordenado pelo nome
+item:Balões, 25
+item:Bolo, 90
+item:Salgados, 140
+botão:Ordenar > ordenar
+[crescente] grade.exe | Orçamento da festa - Grade
+texto:Ordenado pelo preço
+item:Balões, 25
+item:Bolo, 90
+item:Salgados, 140
+botão:Somar
+botão:Ordenar
+= quantos pontos eu ainda preciso juntar pra pegar a caneca? | /(?i)(?<![\d.,:\/])130(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(cento e trinta)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] pontos.exe | Meus pontos - Clube da Padaria
+texto:Você tem 270 pontos
+item:Caneca, 400 pontos
+item:Avental, 650 pontos
+= que dia vence o boleto do condomínio? | /(?i)(?<!\d)0?12\s*(\/|de)\s*(0?5(?!\d)|maio)|\bdia 0?12\b(?!\s*(\/|de\s))/
+[inicio] boletos.exe | Contas do mês - Gaveta de contas
+item:Condomínio, vence 12/05
+item:Internet, vence 15/05
+item:Escola, vence 08/05
+= quem tá logo na minha frente no ranking? | /(?i)\bbruna\b/
+[inicio] ranking.exe | Ranking da semana - Palavras Cruzadas
+item:1. Caio, 980 pontos
+item:2. Bruna, 940 pontos
+item:3. Você, 910 pontos
+item:4. Marina, 870 pontos
+= o vizinho pode fazer obra no sábado de tarde? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|s[óo] at[ée]|proibid)/
+[inicio] regras.exe | Regras do prédio - Condomínio
+texto:Obras de segunda a sexta: 08:00 às 17:00
+texto:Obras no sábado: 09:00 às 12:00
+texto:Obras no domingo: proibidas
+= quantas calorias tem uma fatia só desse bolo? | /(?i)(?<![\d.,:\/])210(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(duzent[oa]s e dez)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] rotulo.exe | Bolo de cenoura - Rótulos
+texto:Bolo inteiro: 1.680 calorias
+texto:Uma fatia: 210 calorias
+texto:Rende 8 fatias
+= dá pra pagar com cartão nessa feira? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|aceit|\bd[áa]\b|\bpode\b)/
+[inicio] feira.exe | Feira do Largo - Bairro
+texto:Domingos, 07:00 às 13:00
+texto:Barracas aceitam dinheiro e cartão
+texto:Entrada grátis
+= que horas passa o último ônibus pro terminal? | /(?i)(?<![\d:])23 ?(:|h|h? e|horas? e) ?10|(?<![\d:])11( ?[:h] ?| e )10 da noite|\bonze e dez( da noite)?|\bvinte e tr[êe]s (horas )?e dez/
+[inicio] ponto.exe | Ponto da praça - Ônibus
+texto:Agora: 21:05
+item:Terminal, 21:20
+item:Terminal, 22:15
+item:Terminal, 23:10, último
+item:Hospital, 23:40, último
+= qual dos três planos de internet é o mais em conta? | /(?i)\bbrisa\b/
+[inicio] planos.exe | Planos - Internet do Vale
+item:Plano Rajada, 500 mega, R$ 120 por mês
+item:Plano Brisa, 200 mega, R$ 79 por mês
+item:Plano Vento, 300 mega, R$ 95 por mês
+= qual é o telefone dessa pousada? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa/
+[inicio] pousada.exe | Pousada do Riacho - Guia da serra
+texto:Café da manhã incluso
+texto:Entrada a partir das 14:00
+texto:Estrada das Hortênsias, 300
+= quanto deu de gasolina no mês, somando as duas vezes? | /(?i)(?<![\d.,:\/])350(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(trezentos e cinquenta)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] gastos.exe | Gastos do carro - Caderneta
+item:Gasolina, dia 6, R$ 180
+item:Lavagem, dia 11, R$ 40
+item:Gasolina, dia 21, R$ 170

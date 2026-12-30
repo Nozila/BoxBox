@@ -1,0 +1,263 @@
+# Lista 52: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= essa tabela não cabe em pé, põe a página deitada | deitada
+[inicio] folha.exe | Horta comunitária - Folha
+botão:Fonte
+botão:Página > pagina
+botão:Imprimir
+[pagina] folha.exe | Página - Folha
+botão:Orientação: retrato > orientacao
+botão:Margens > margens
+botão:Tamanho: A4
+botão:Voltar > inicio
+[margens] folha.exe | Margens - Folha
+opção:Normais:selecionada
+opção:Estreitas
+tecla esc > pagina
+[orientacao] folha.exe | Orientação - Folha
+opção:Retrato, em pé:selecionada
+opção:Paisagem, deitada > deitada
+tecla esc > pagina
+[deitada] folha.exe | Página - Folha
+botão:Orientação: paisagem
+botão:Margens
+botão:Tamanho: A4
+botão:Voltar
+= quero falar nessa reunião mas sem atropelar ninguém, levanta a mão pra mim | mao
+[inicio] conferencia.exe | Reunião de pais - Conferência
+texto:Seu microfone está desligado
+botão:Ligar microfone > falando
+botão:Levantar a mão > mao
+botão:Reagir > reagir
+botão:Sair
+[falando] conferencia.exe | Reunião de pais - Conferência
+texto:Seu microfone está ligado
+botão:Desligar microfone > inicio
+[reagir] conferencia.exe | Reagir - Conferência
+botão:Palmas
+botão:Coração
+tecla esc > inicio
+[mao] conferencia.exe | Reunião de pais - Conferência
+texto:Mão levantada, você é o 2º da fila
+botão:Ligar microfone
+botão:Abaixar a mão
+botão:Sair
+= não vou de carro não, vê esse caminho a pé | ape
+[inicio] bussola.exe | Casa até o teatro - Bússola
+texto:De carro, 9 minutos
+botão:Começar
+botão:Como ir > modos
+botão:Trocar destino > destino
+[destino] bussola.exe | Trocar destino - Bússola
+campo:Para onde
+botão:Voltar > inicio
+[modos] bussola.exe | Como ir - Bússola
+opção:Carro:selecionada
+opção:Ônibus > onibus
+opção:A pé > ape
+opção:Bicicleta
+tecla esc > inicio
+[onibus] bussola.exe | Casa até o teatro - Bússola
+texto:De ônibus, 17 minutos
+botão:Como ir > modos
+[ape] bussola.exe | Casa até o teatro - Bússola
+texto:A pé, 26 minutos
+botão:Começar
+botão:Como ir
+botão:Trocar destino
+= o contador pediu o extrato de novembro em PDF, baixa pra mim | novembro
+[inicio] demonstra.exe | Extratos - Banco Cajueiro
+item:Outubro > outubro
+item:Novembro > mes
+item:Dezembro, ainda aberto
+[outubro] demonstra.exe | Extrato de outubro - Banco Cajueiro
+botão:Baixar PDF
+botão:Voltar > inicio
+[mes] demonstra.exe | Extrato de novembro - Banco Cajueiro
+botão:Baixar PDF > novembro
+botão:Baixar planilha > planilha
+botão:Voltar > inicio
+[planilha] demonstra.exe | Extrato de novembro - Banco Cajueiro
+texto:novembro.csv baixado
+botão:Voltar > mes
+[novembro] demonstra.exe | Extrato de novembro - Banco Cajueiro
+texto:novembro.pdf baixado
+botão:Baixar planilha
+botão:Voltar
+= vota no zoológico na enquete do passeio | votou
+[inicio] enquete.exe | Para onde vamos? - Enquete da turma
+opção:Museu, 9 votos > museu
+opção:Zoológico, 8 votos > zoo
+opção:Parque aquático, 4 votos
+botão:Votar
+[museu] enquete.exe | Para onde vamos? - Enquete da turma
+opção:Museu, 9 votos:selecionada
+opção:Zoológico, 8 votos > zoo
+opção:Parque aquático, 4 votos
+botão:Votar
+[zoo] enquete.exe | Para onde vamos? - Enquete da turma
+opção:Museu, 9 votos > museu
+opção:Zoológico, 8 votos:selecionada
+opção:Parque aquático, 4 votos
+botão:Votar > votou
+[votou] enquete.exe | Resultado até agora - Enquete da turma
+texto:Seu voto: Zoológico
+item:Museu, 9 votos
+item:Zoológico, 9 votos
+= compra uma poção azul com as moedas do jogo | comprada
+[inicio] mercador.exe | Loja do mercador - Reino de Musgo
+texto:Suas moedas: 120
+item:Poção vermelha, vida, 40 moedas > vermelha
+item:Poção azul, magia, 60 moedas > azul
+item:Machado, 300 moedas
+botão:Sair da loja
+[vermelha] mercador.exe | Poção vermelha - Reino de Musgo
+botão:Comprar
+botão:Voltar > inicio
+[azul] mercador.exe | Poção azul - Reino de Musgo
+botão:Comprar uma > comprada
+botão:Comprar duas > duas
+botão:Voltar > inicio
+[duas] mercador.exe | Loja do mercador - Reino de Musgo
+texto:Suas moedas: 0
+texto:Você comprou 2 poções azuis
+botão:Devolver compra > inicio
+[comprada] mercador.exe | Loja do mercador - Reino de Musgo
+texto:Suas moedas: 60
+texto:Você comprou 1 poção azul
+botão:Sair da loja
+= para de gravar a câmera da garagem, as outras continuam | parada
+[inicio] cameras.exe | Câmeras da casa - Olho vivo
+item:Entrada, gravando > entrada
+item:Garagem, gravando > garagem
+item:Quintal, gravando
+botão:Parar todas
+[entrada] cameras.exe | Entrada - Olho vivo
+botão:Parar gravação
+botão:Voltar > inicio
+[garagem] cameras.exe | Garagem - Olho vivo
+texto:Gravando
+botão:Tirar foto > foto
+botão:Parar gravação > parada
+botão:Apagar gravações
+botão:Voltar > inicio
+[foto] cameras.exe | Garagem - Olho vivo
+texto:Foto salva
+botão:Voltar > garagem
+[parada] cameras.exe | Câmeras da casa - Olho vivo
+item:Entrada, gravando
+item:Garagem, parada
+item:Quintal, gravando
+= deixa essa foto em preto e branco, mas guarda numa cópia que eu quero a colorida também | copia
+[inicio] filtros.exe | avo.jpg - Filtros
+opção:Original:selecionada
+opção:Preto e branco > pb
+opção:Foto antiga > antiga
+botão:Salvar por cima
+botão:Salvar uma cópia
+[antiga] filtros.exe | avo.jpg - Filtros
+opção:Original > inicio
+opção:Preto e branco > pb
+opção:Foto antiga:selecionada
+botão:Salvar por cima
+botão:Salvar uma cópia
+[pb] filtros.exe | avo.jpg - Filtros
+opção:Original > inicio
+opção:Preto e branco:selecionada
+opção:Foto antiga > antiga
+botão:Salvar por cima > porcima
+botão:Salvar uma cópia > copia
+[porcima] filtros.exe | avo.jpg - Filtros
+texto:avo.jpg salva em preto e branco
+botão:Desfazer > pb
+[copia] filtros.exe | avo-copia.jpg - Filtros
+texto:Cópia salva em preto e branco
+texto:avo.jpg continua colorida
+= chama a Bruna pra reunião de quinta também | chamada
+[inicio] pauta.exe | Quinta - Pauta
+item:09:00, Reunião do bazar, com Rafa > bazar
+item:16:00, Ligar para a gráfica > grafica
+[grafica] pauta.exe | Ligar para a gráfica - Pauta
+botão:Adicionar pessoa
+botão:Voltar > inicio
+[bazar] pauta.exe | Reunião do bazar - Pauta
+texto:Convidados: Rafa
+botão:Adicionar pessoa > pessoa
+botão:Excluir reunião
+botão:Voltar > inicio
+[pessoa] pauta.exe | Adicionar pessoa - Reunião do bazar
+campo:Nome
+botão:Cancelar > bazar
+botão:Convidar ? bruna > chamada
+tecla enter ? bruna > chamada
+[chamada] pauta.exe | Reunião do bazar - Pauta
+texto:Convidados: Rafa, Bruna
+botão:Adicionar pessoa
+botão:Excluir reunião
+= o computador demora pra ligar por causa desse Baixador, não deixa ele abrir junto | semabrir
+[inicio] arranque.exe | Programas que abrem ao ligar - Sistema
+caixa:Antivírus:marcada > antivirus
+caixa:Baixador:marcada > semabrir
+caixa:Som da placa:marcada
+botão:Voltar
+[antivirus] arranque.exe | Desligar o Antivírus ao ligar? - Sistema
+texto:O computador fica sem proteção.
+botão:Cancelar > inicio
+botão:Desligar mesmo assim
+[semabrir] arranque.exe | Programas que abrem ao ligar - Sistema
+caixa:Antivírus:marcada
+caixa:Baixador:desmarcada > inicio
+caixa:Som da placa:marcada
+botão:Voltar
+= quem mora no apartamento 31? | /(?i)marina/
+[inicio] moradores.exe | Moradores - Portaria
+item:Apartamento 13, Rafa
+item:Apartamento 21, Caio
+item:Apartamento 31, Marina
+item:Apartamento 33, Helena
+= quantas horas de curso eu ainda tenho que fazer? | /(?i)(?<![\d.,:\/])26(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(vinte e seis)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] certificado.exe | Curso de padeiro - Certificado
+texto:Carga total: 80 horas
+texto:Feitas: 54 horas
+texto:Nota mínima: 7
+= essa blusa pode ir na secadora? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|s[óo] (secar )?[àa] sombra|secar [àa] sombra)/
+[inicio] etiqueta.exe | Blusa de tricô - Etiquetas
+texto:Lavar à mão
+texto:Não usar secadora
+texto:Secar à sombra
+texto:Passar com ferro morno
+= que horas é a primeira missa de domingo? | /(?i)(?<![\d:])0?7 ?[:h] ?00|(?<![\d:])0?7 ?h(oras?)?\b(?! ?\d| e )|(\b[àa]s|\bat[ée]( as)?) 0?7(?! ?[\d:h])|(?<![\d:])7( ?h(oras)?|:00)? da manh[ãa]|\bsete( horas)? da manh[ãa]/
+[inicio] paroquia.exe | Horários - Paróquia da Vila
+item:Sábado, 18:00
+item:Domingo, 07:00
+item:Domingo, 10:30
+item:Domingo, 19:00
+= quanto é a multa se eu atrasar o livro? | /(?i)(?<![\d.,:\/])2(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(dois)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] acervo.exe | Regras - Biblioteca da praça
+texto:Prazo: 14 dias
+texto:Multa por dia de atraso: R$ 2,00
+texto:Livro perdido: R$ 45,00
+= qual filme tem a menor duração? | /(?i)pipa/
+[inicio] cartaz2.exe | Em cartaz - Cine Bairro
+item:O Último Trem, 2 h 12 min
+item:A Pipa Vermelha, 1 h 24 min
+item:Noite no Porto, 1 h 51 min
+= sobrou estoque de caderno azul? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|\bsobr(ou|aram)|\btem\b|\bh[áa]\b|restam)/
+[inicio] papelaria.exe | Estoque - Papelaria
+item:Caderno azul, 6 unidades
+item:Caderno vermelho, 0 unidades
+item:Caneta preta, 40 unidades
+= quantos convidados confirmaram, somando adulto e criança? | /(?i)(?<![\d.,:\/])59(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(cinquenta e nove)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] festa.exe | Confirmados - Festa junina
+item:Adultos, 42
+item:Crianças, 17
+item:Não responderam, 8
+= quem é o autor desse quadro? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa/
+[inicio] galeria.exe | Barcos ao entardecer - Galeria da cidade
+texto:Pintura a óleo, 1962
+texto:Sala 5, segundo andar
+texto:Doado pela família de Helena
+= pra que lado fica o banheiro mais perto? | /(?i)direita/
+[inicio] shopping.exe | Você está aqui - Mapa do shopping
+item:Banheiro, 30 metros à direita
+item:Banheiro, 120 metros à esquerda
+item:Elevador, 15 metros à esquerda
