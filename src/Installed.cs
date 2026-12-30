@@ -125,8 +125,7 @@ namespace BoxBox
         {
             Face f = new Face(); f.Width = f.Height = 84; f.HorizontalAlignment = HorizontalAlignment.Left; f.Dress(Form.Get(config.Shape), Palette.Get(config.Palette).For(dark)); Get<Border>("GamesBlankFace").Child = f;
             Tiles(Get<Panel>("GamesBlankTiles"), true, "\uE7FC", Lang.T("Abra qualquer jogo"), Lang.T("Ele entra aqui sozinho, mesmo sem loja e em disco externo."), "\uE9D9", Lang.T("Jogue uns minutos"), Lang.T("Eu meço cada quadro, o calor e quem está segurando o FPS."), "\uE713", Lang.T("Ajuste com base nisso"), Lang.T("Gráficos, driver e placa de cada jogo, com o que mudou de verdade."));
-            string key = Hud.Say(config.Hud.KeyTest); Tiles(Get<Panel>("TestEmptyTiles"), true, "\uE768", Lang.T("1. Grave um trecho"), Lang.T("Com o jogo aberto, toque em Gravar teste") + (key == "" ? "." : Lang.T(" ou aperte ") + key + Lang.T(" sem sair dele.")), "\uE713", Lang.T("2. Mude uma coisa só"), Lang.T("Um ajuste do jogo, do driver ou do computador. Duas ao mesmo tempo confundem o resultado."), "\uE9D2", Lang.T("3. Grave de novo"), Lang.T("No mesmo lugar do jogo. A comparação aparece aqui sozinha."));
-            Tiles(Get<Panel>("TestEmptyShows"), false, "\uEC4A", Lang.T("Fluidez"), Lang.T("Média, 1% e 0,1% mais lentos, engasgos e o tempo de cada quadro."), "\uE9CA", Lang.T("O que acontecia"), Lang.T("Temperatura, clock, consumo e uso do processador e da placa."), "\uE73E", Lang.T("Diferença de verdade"), Lang.T("Digo se o ganho passa do sobe e desce normal ou se foi acaso."));
+            TestBlank_();
         }
         /// Something that failed before and the person should know about. One at a time, the most important first.
         void Trouble()

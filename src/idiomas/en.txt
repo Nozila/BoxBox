@@ -8002,3 +8002,17 @@ Os jogos grátis da semana.	The free games of the week.
 Jogos pagos que estão saindo de graça.	Paid games going free.
 Outras lojas	Other stores
 A lista do GamerPower, com GOG, itch.io e mais.	The GamerPower list, with GOG, itch.io and more.
+Antes	Before
+Depois	After
+Mude uma coisa só e grave de novo, no mesmo lugar do jogo.	Change only one thing and record again, at the same place in the game.
+E os 1% e 0,1% mais lentos.	And the slowest 1% and 0.1%.
+Com o tempo de cada quadro.	With the time of each frame.
+Calor e consumo	Heat and power
+Do processador e da placa, com clock e uso.	Of the processor and the graphics card, with clock and usage.
+Ainda sem teste	No test yet
+Em Desempenho, com as ventoinhas.	Under Performance, with the fans.
+Driver de vídeo	Graphics driver
+Em Diagnóstico, com a data do seu.	Under Diagnosis, with the date of yours.
+O que vale mudar entre um e outro	What is worth changing between the two
+Gráficos do jogo	Game graphics
+Na Biblioteca, em cada jogo.	In the Library, for each game.
