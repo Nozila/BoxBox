@@ -11,7 +11,7 @@ try {
   }
   Prova 75 'Cada passo com o motivo' {
     Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), , @('clicar {botão:Contar}')); fim = @('pronto Deixei azul e contei uma vez.') }
-    Conversa-Nova; Manda 'No Quadro da Marina, escolhe azul e depois aperta Contar'; [void](Acaba 60); Foto '75-fim'
+    Conversa-Nova; Manda 'No Quadro da Marina, escolhe azul e depois aperta Contar'; [void](Acaba 60); Foto '75-fim'; Frente
     Confere 'os botões foram mesmo apertados' ((Feito 'clicou Azul').Count -eq 1 -and (Feito 'clicou Contar').Count -eq 1) ((Feito 'clicou') -join '; ')
     $p = @(Passos)[-1]; Guarda '75-passos.json' ($p | ConvertTo-Json -Depth 6); Confere 'todo passo guardado tem motivo' (@($p.Steps).Count -gt 0 -and @($p.Steps | Where-Object { -not $_.Why }).Count -eq 0) (@($p.Steps | ForEach-Object { "$($_.Say) = $($_.Why)" }) -join ' | ')
     [void](Clica '^O que eu fiz: ' 'Button'); Start-Sleep 1; foreach ($s in @($p.Steps)) { $b = Acha ('^' + [regex]::Escape($s.Say)) 'Button'; if ($b) { [Mao]::Clica([int]($b.R.X + 60), [int]($b.R.Y + 12)); Start-Sleep -Milliseconds 600 } }; Foto '75-passos'
@@ -19,7 +19,7 @@ try {
   Prova 98 'Parar de verdade' {
     Quadro; $l = 1..30 | ForEach-Object { , @('motivo Falta contar mais', 'clicar {botão:Contar}', "escrever {campo:Recado} | vez $_") }; Roteiro @{ agente = $l; demora = 700 }
     Conversa-Nova; Manda 'No Quadro da Marina, aperta Contar trinta vezes e escreve o número da vez no Recado'; if (-not (Espera { (Feito 'clicou Contar').Count -ge 2 } 40)) { Foto '98-nada' }; Foto '98-trabalhando'
-    $n = (Feito 'clicou').Count; [void](Clica '^Parar$' 'Button'); $w = [Diagnostics.Stopwatch]::StartNew(); [void](Espera { -not (Trabalha) } 12 100); $s = $w.Elapsed.TotalSeconds; $logo = (Feito '.').Count; Foto '98-parou'; Start-Sleep 6; $depois = (Feito '.').Count; Foto '98-depois'
+    $n = (Feito 'clicou').Count; Frente; [void](Clica '^Parar$' 'Button'); $w = [Diagnostics.Stopwatch]::StartNew(); [void](Espera { -not (Trabalha) } 12 100); $s = $w.Elapsed.TotalSeconds; $logo = (Feito '.').Count; Foto '98-parou'; Start-Sleep 6; $depois = (Feito '.').Count; Foto '98-depois'
     Confere 'estava trabalhando antes' ($n -ge 2) "$n cliques"; Confere 'parou em até 3 s' ($s -le 3) ("{0:0.0} s" -f $s); Confere 'nada mais foi feito nos 6 s seguintes' ($logo -eq $depois) "$logo e $depois"
   }
   Prova 4 'Onde você travou?' { Manda 'onde você travou?'; [void](Acaba 20); Foto '4-resposta'; $f = @(Falas 'Contar|Quadro da Marina'); Confere 'responde sobre o pedido que parou' ($f.Count -gt 0) ($f | Select-Object -Last 1) }

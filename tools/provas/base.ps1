@@ -15,6 +15,9 @@ public static class Mao {
   public static void Aperta(params int[] v) { foreach (int k in v) { Tecla((ushort)k, 0, 0); Thread.Sleep(30); } Array.Reverse(v); foreach (int k in v) { Tecla((ushort)k, 0, 2); Thread.Sleep(30); } }
   public static void Clica(int x, int y) { SetCursorPos(x, y); Thread.Sleep(120); mouse_event(2, 0, 0, 0, IntPtr.Zero); Thread.Sleep(60); mouse_event(4, 0, 0, 0, IntPtr.Zero); Thread.Sleep(120); }
   public static void Roda(int x, int y, int d) { SetCursorPos(x, y); Thread.Sleep(60); mouse_event(0x800, 0, 0, d, IntPtr.Zero); Thread.Sleep(200); }
+  [StructLayout(LayoutKind.Sequential)] struct P { public int X, Y; } [DllImport("user32")] static extern IntPtr WindowFromPoint(P p); [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h, out int p); [DllImport("user32")] static extern bool IsIconic(IntPtr h); [DllImport("user32")] static extern bool ShowWindow(IntPtr h, int n);
+  public static int Dono(int x, int y) { P p; p.X = x; p.Y = y; int id; GetWindowThreadProcessId(WindowFromPoint(p), out id); return id; }
+  public static bool Frente(IntPtr h) { if (GetForegroundWindow() == h) return true; if (IsIconic(h)) ShowWindow(h, 9); Tecla(0x12, 0, 0); SetForegroundWindow(h); Tecla(0x12, 0, 2); Thread.Sleep(250); return GetForegroundWindow() == h; }
   public static void Longe() { SetCursorPos(4, 4); }
   public static string Tela(int w, int h) { byte[] m = new byte[156]; BitConverter.GetBytes((short)156).CopyTo(m, 36); if (!EnumDisplaySettings(null, -1, m)) return "sem resposta"; BitConverter.GetBytes(w).CopyTo(m, 108); BitConverter.GetBytes(h).CopyTo(m, 112); BitConverter.GetBytes(0x180000).CopyTo(m, 40); return ChangeDisplaySettings(m, 0).ToString(); }
 }
@@ -32,7 +35,9 @@ function Ve($de = 'BoxBox') {
 }
 function Acha($rx, $tipo, $l = $(Ve)) { @($l | Where-Object { $_.Nome -match $rx -and (-not $tipo -or $_.Tipo -eq $tipo) }) | Select-Object -First 1 }
 function Espera([scriptblock]$ate, [int]$seg = 15, [int]$ms = 300) { $w = [Diagnostics.Stopwatch]::StartNew(); while ($true) { $r = & $ate; if ($r) { return $r }; if ($w.Elapsed.TotalSeconds -ge $seg) { return $null }; Start-Sleep -Milliseconds $ms } }
-function Clica($rx, $tipo, [int]$seg = 8, $de = 'BoxBox') { $e = Espera { Acha $rx $tipo @(Ve $de) } $seg; if (-not $e) { throw "não achei para clicar: $rx" }; [Mao]::Clica([int]($e.R.X + $e.R.Width / 2), [int]($e.R.Y + [Math]::Min($e.R.Height / 2, 40))); [Mao]::Longe(); $e }
+function Clica($rx, $tipo, [int]$seg = 8, $de = 'BoxBox') { $e = Espera { Acha $rx $tipo @(Ve $de) } $seg; if (-not $e) { throw "não achei para clicar: $rx" }; $x = [int]($e.R.X + $e.R.Width / 2); $y = [int]($e.R.Y + [Math]::Min($e.R.Height / 2, 40)); $dono = (Get-Process -Id ([Mao]::Dono($x, $y)) -ErrorAction SilentlyContinue).ProcessName; if ($dono -ne $de) { throw "outra janela ($dono) está em cima de: $rx" }; [Mao]::Clica($x, $y); [Mao]::Longe(); $e }
+# Como quem clica no ícone da barra de tarefas: a janela do Box Box vem para a frente.
+function Frente { $w = @(Janelas | Where-Object { $_.Current.Name -eq 'Box Box' })[0]; if (-not $w) { throw 'a janela do Box Box não está na tela' }; [void][Mao]::Frente([IntPtr]$w.Current.NativeWindowHandle) }
 function Foto($nome) { [Mao]::Longe(); $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $g.Dispose(); $i.Save("$SAIDA\$nome.png"); $i.Dispose(); Guarda "$nome.txt" ((@(Ve | ForEach-Object { "$($_.Tipo)`t$($_.Nome)" }) | Select-Object -Unique) -join "`r`n") }
 
 # ---- o programa
@@ -48,11 +53,11 @@ function Roteiro($o, $em = $SERVE) { [void](Invoke-RestMethod "$em/roteiro" -Met
 function Pedidos($em = $SERVE) { $w = New-Object Net.WebClient; $w.Encoding = [Text.Encoding]::UTF8; @((ConvertFrom-Json $w.DownloadString("$em/pedidos")) | ForEach-Object { $_ }) }
 function Servidor($porta) { $p = Start-Process node -ArgumentList "`"$AQUI\ia-de-mentira.mjs`"", $porta, "`"$SAIDA\ia-$porta.jsonl`"" -PassThru -WindowStyle Hidden; if (-not (Espera { try { [void](Invoke-RestMethod "http://127.0.0.1:$porta/pedidos"); $true } catch { $false } } 20)) { throw "a IA de mentira não abriu na porta $porta" }; $p }
 $CAMPO = '^Mensagem para o Box Box$'
-function Manda($frase) { [void](Clica $CAMPO 'Edit'); Start-Sleep -Milliseconds 200; [Mao]::Aperta(0x11, 0x41); [Mao]::Escreve($frase); Start-Sleep -Milliseconds 300; [void](Clica '^Enviar$' 'Button'); Diz "mandei: $frase" }
+function Manda($frase) { Frente; [void](Clica $CAMPO 'Edit'); Start-Sleep -Milliseconds 200; [Mao]::Aperta(0x11, 0x41); [Mao]::Escreve($frase); Start-Sleep -Milliseconds 300; [void](Clica '^Enviar$' 'Button'); Diz "mandei: $frase" }
 function Trabalha { [bool](Acha '^Parar$' 'Button') }
 # Espera acabar: sem o botão Parar por 2 segundos seguidos.
 function Acaba([int]$seg = 60) { Start-Sleep -Milliseconds 700; $w = [Diagnostics.Stopwatch]::StartNew(); $livre = 0; while ($w.Elapsed.TotalSeconds -lt $seg) { if (Trabalha) { $livre = 0 } else { $livre++; if ($livre -ge 5) { return $true } }; Start-Sleep -Milliseconds 400 }; $false }
-function Conversa-Nova { Vai 'talk'; if (Acha '^Nova conversa$' 'Button') { [void](Clica '^Nova conversa$' 'Button') }; Start-Sleep -Milliseconds 800 }
+function Conversa-Nova { Vai 'talk'; Frente; if (Acha '^Nova conversa$' 'Button') { [void](Clica '^Nova conversa$' 'Button') }; Start-Sleep -Milliseconds 800 }
 function Passos { $s = Le-Arquivo "$CASA\passos.json"; if ($s) { @((ConvertFrom-Json $s) | ForEach-Object { $_ }) } }
 function Falas($rx) { @(Ve | Where-Object { $_.Nome -match "^Box Box: " -and $_.Nome -match $rx } | ForEach-Object Nome) }
 function Tela-Dita { (@(Ve | ForEach-Object Nome) | Select-Object -Unique) -join "`n" }
@@ -69,7 +74,7 @@ function Confere($oque, $ok, $vi) { $s = $(if ($ok) { 'ok    ' } else { 'FALHA '
 function Anota($s) { Diz "      nota: $s"; [void]$script:item.Linhas.Add("nota  $s") }
 function Prova($n, $nome, [scriptblock]$faz) {
   if ($env:SO_ESTES -and ($env:SO_ESTES -split '[ ,]+') -notcontains "$n") { return }
-  $script:item = @{ N = $n; Nome = $nome; Bom = $true; Linhas = (New-Object Collections.ArrayList) }; Diz "== $n. $nome"; $antes = @(Pedidos).Count
+  $script:item = @{ N = $n; Nome = $nome; Bom = $true; Linhas = (New-Object Collections.ArrayList) }; Diz "== $n. $nome"; Get-Process mspaint, notepad -ErrorAction SilentlyContinue | Stop-Process -Force; $antes = @(Pedidos).Count
   try { & $faz } catch { Confere "a prova foi até o fim" $false "$($_.Exception.Message) linha $($_.InvocationInfo.ScriptLineNumber)"; try { Foto "$n-parou" } catch { } }
   try { Guarda "$n-ia.json" ((@(Pedidos) | Select-Object -Skip $antes) | ConvertTo-Json -Depth 8) } catch { }
   foreach ($e in @(Get-ChildItem $CASA -Filter 'erro*.txt' -ErrorAction SilentlyContinue)) { Confere 'sem erro escrito pelo programa' $false $e.Name; Move-Item $e.FullName "$SAIDA\$n-$($e.Name)" -Force }
