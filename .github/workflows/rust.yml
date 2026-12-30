@@ -153,12 +153,12 @@ jobs:
         working-directory: .
         shell: powershell
         run: |
-          $dir = Join-Path $env:RUNNER_TEMP 'cofre'; $null = New-Item -ItemType Directory -Force $dir; $env:BOXBOX_PROVA_COFRE = $dir
+          [string]$dir = "$env:RUNNER_TEMP\cofre"; $null = New-Item -ItemType Directory -Force $dir; $env:BOXBOX_PROVA_COFRE = $dir
           $does = [Reflection.Assembly]::LoadFrom("$pwd\BoxBox.exe").GetType('BoxBox.Tests').GetMethod('Chest_')
-          $does.Invoke($null, @($dir, 'fecha'))
+          $does.Invoke($null, [object[]]@([string]$dir, 'fecha'))
           cargo test --manifest-path nucleo\Cargo.toml --locked -p boxbox-linha --test cofre -- --ignored --nocapture what_the_csharp_closed_opens_here_and_back
           if ($LASTEXITCODE) { exit 1 }
-          $says = $does.Invoke($null, @($dir, 'abre')); $says
+          $says = $does.Invoke($null, [object[]]@([string]$dir, 'abre')); $says
           if (-not $says.StartsWith('ok')) { exit 1 }
       # A branch like these may change the C# too, and nobody else proves it before it is merged.
       - name: As provas do C# que não são do núcleo

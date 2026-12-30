@@ -345,9 +345,6 @@ mod system {
 
     pub(super) fn find(ring: &dyn Keys, mark: &Path, make: bool) -> Option<Bytes> {
         if let Some(k) = told(ring) {
-            if make && !mark.exists() {
-                let _ = store::put(mark, base64(&which(&k)).as_bytes(), false);
-            }
             return Some(k);
         }
         if !make || mark.exists() {
@@ -544,7 +541,11 @@ mod tests {
                 self.key.borrow().clone()
             }
             fn put(&self, _: &str, key: Option<&Key>) -> std::result::Result<(), String> {
-                if self.shut { Err("fechado".to_owned()) } else { Ok(*self.key.borrow_mut() = key.cloned()) }
+                if self.shut {
+                    return Err("fechado".to_owned());
+                }
+                *self.key.borrow_mut() = key.cloned();
+                Ok(())
             }
         }
         let folder = folder("chave");
