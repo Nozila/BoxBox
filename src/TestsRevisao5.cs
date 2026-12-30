@@ -25,6 +25,15 @@ namespace BoxBox
             DateTime t = new DateTime(2026, 5, 4, 14, 0, 0); Check("dois cliques em Jogar abrem o jogo uma vez só", Ui.Twice("lua", "lua", t, t.AddSeconds(.3)) && !Ui.Twice("lua", "lua", t, t.AddSeconds(4)) && !Ui.Twice("mar", "lua", t, t.AddSeconds(.3)) && !Ui.Twice("lua", null, DateTime.MinValue, t) && !Ui.Twice("lua", "lua", t, t.AddHours(-1)));
         }
         static void Back5_() { Check("versão que a pessoa deixou não volta sozinha, com ou sem o zero no fim", Renew.Same("4.8.0", "4.8") && Renew.Same("v4.8.1", "4.8.1") && !Renew.Same("4.8.1", "4.8") && !Renew.Same("4.8.0", null) && !Renew.Same(null, "4.8")); }
+        static void Folder5_()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-pasta-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            {
+                File.WriteAllText(Path.Combine(dir, "BoxBox.exe"), "x"); Check("pasta só com o programa serve", Install.Refuse(dir) == null); File.WriteAllText(Path.Combine(dir, "partidas.json"), "[]"); Check("e com o que é dele também", Install.Refuse(dir) == null); Directory.CreateDirectory(Path.Combine(dir, "copias")); Check("programa baixado ao lado de uma pasta da pessoa: não instala ali, porque remover levaria a pasta dela", Install.Refuse(dir) != null); File.WriteAllText(Path.Combine(dir, "boxbox.json"), "{}"); Check("com os ajustes dele, a pasta é dele", Install.Refuse(dir) == null);
+                File.Delete(Path.Combine(dir, "boxbox.json")); Directory.Delete(Path.Combine(dir, "copias")); File.WriteAllText(Path.Combine(dir, "foto da Ana.jpg"), "x"); Check("nem ao lado de um arquivo dela", Install.Refuse(dir) != null);
+            }
+            finally { Wipe(dir); }
+        }
         /// The file of a store that stops answering in the middle, as when the store is writing in it.
         static void CutBase_()
         {
