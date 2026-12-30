@@ -14782,8 +14782,8 @@ Não dá para comparar os números	The numbers cannot be compared
 Colar a lista	Paste the list
 Comparar com a página do fabricante	Compare with the maker's page
 Abra a página, selecione tudo (Ctrl+A), copie (Ctrl+C) e clique em Colar a lista. O texto é lido só aqui: nada é baixado nem instalado.	Open the page, select all (Ctrl+A), copy (Ctrl+C) and click Paste the list. The text is read only here: nothing is downloaded or installed.
-Não consegui comparar nenhuma peça desta lista com as daqui. Veja o motivo em cada linha.	I could not compare any part on this list with the ones here. See why on each line.
-Nada mais novo na página.	Nothing newer on the page.
+Não consegui comparar nenhuma peça desta lista com as daqui. Veja o motivo em cada linha.	I could not compare any part on this list with the ones here. See why on each line.
+Nada mais novo na página.	Nothing newer on the page.
 Nada mais novo na página para as peças que consegui comparar.	Nothing newer on the page for the parts I could compare.
 1 item mais novo na página. Se nada está dando problema, não há pressa.	1 newer item on the page. If nothing is giving trouble, there is no hurry.
  itens mais novos na página. Se nada está dando problema, não há pressa.	 newer items on the page. If nothing is giving trouble, there is no hurry.
@@ -16899,6 +16899,15 @@ O driver da placa foi trocado com o Box Box aberto. Feche esta janela e abra de 
 A Steam ainda está abrindo na conta 	Steam is still opening with the account 
  As falas, só em texto, vão pela internet para a IA que você escolheu e, já traduzidas, para o Gemini, que faz a voz. O vídeo fica aqui.	 The lines, only as text, go over the internet to the AI you chose and, once translated, to Gemini, which makes the voice. The video stays here.
  As falas traduzidas, só em texto, vão pela internet para o Gemini, que faz a voz. O vídeo fica aqui.	 The translated lines, only as text, go over the internet to Gemini, which makes the voice. The video stays here.
+ As falas, só em texto, vão pela internet para a IA que você escolheu e, já traduzidas, para o Gemini, que faz a voz. O vídeo fica aqui.	 The lines, only as text, go over the internet to the AI you chose and, once translated, to Gemini, which makes the voice. The video stays here.
+ As falas traduzidas, só em texto, vão pela internet para o Gemini, que faz a voz. O vídeo fica aqui.	 The translated lines, only as text, go over the internet to Gemini, which makes the voice. The video stays here.
+o programa fechou enquanto eu fazia isto: 	the program closed while I was doing this: 
+o programa fechou no meio	the program closed halfway
+O programa fechou no meio.	The program closed halfway.
+\nAtenção: você já tinha deixado isto antes de o programa fechar, e pode já ter sido feito. Confira antes.	\nCareful: you had already allowed this before the program closed, and it may already be done. Check first.
+Ver a conversa	See the conversation
+. Continuo de onde parei, sem repetir o que já foi feito?	. Shall I go on from where I stopped, without repeating what is done?
+O programa fechou no meio do pedido. Continuo de onde parei: 	The program closed in the middle of the request. Going on from where I stopped: 
 Não comecei: estou aprendendo com você. Termine ou cancele a aula e peça de novo.	I did not start: I am learning with you. Finish or cancel the lesson and ask again.
 Não comecei: estou gravando ou repetindo os seus comandos. Pare isso e peça de novo.	I did not start: I am recording or repeating your commands. Stop that and ask again.
 O trabalho não parou no tempo certo e eu fechei o agente. Não comecei: 	The work did not stop in time and I closed the agent. I did not start: 
@@ -16983,6 +16992,78 @@ Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou
 O processador segura o jogo em {0} do tempo, com {1} FPS para uma meta de {2}. Esta opção é trabalho dele: um nível abaixo sobra processador para o jogo, sem tirar força dele. Grave um teste antes e outro depois.	The processor holds the game back {0} of the time, with {1} FPS for a goal of {2}. This option is its work: one level lower leaves more processor for the game, without taking any of its strength. Record a test before and another after.
 Feitas	Done
 Mover	Move
+Nada acontecendo agora.	Nothing going on right now.
+A janela está aberta e ninguém mexe há um minuto e meio.	The window is open and nobody has moved for a minute and a half.
+Quieto	Quiet
+Um jogo está aberto.	A game is open.
+A placa passou do próprio limite de calor.	The card went past its own heat limit.
+Surpreso	Surprised
+Três engasgos em dez segundos, ou memória acabando.	Three stutters in ten seconds, or memory running out.
+Pneu furado	Flat tyre
+Queda da placa há menos de meia hora, ou algo que quebrou.	The card crashed less than half an hour ago, or something broke.
+Um jogo abriu ou fechou, ou você agradeceu.	A game opened or closed, or you said thanks.
+Uma IA está montando a resposta ou o próximo passo.	An AI is working out the answer or the next step.
+O microfone está aberto para você.	The microphone is open for you.
+Uma tarefa terminou bem, ou uma medição mostrou ganho.	A task ended well, or a measurement showed a gain.
+A melhor média já medida naquele jogo.	The best average ever measured in that game.
+Curioso	Curious
+Olhando a tela ou abrindo algo para ver.	Looking at the screen, or opening something to see it.
+Em dúvida	In doubt
+Falta uma informação que só você tem.	Something only you know is missing.
+Concentrado	Focused
+Clicando, escrevendo ou montando algo.	Clicking, writing or putting something together.
+Lendo uma página, uma lista ou um arquivo.	Reading a page, a list or a file.
+Pesquisando na internet ou comparando.	Searching the internet or comparing.
+Orgulhoso	Proud
+Terminou, e cada ponto foi conferido.	It is finished, and every point was checked.
+Sem graça	Sheepish
+Ele errou ou não conseguiu.	It got something wrong, or could not do it.
+Piscadela	Wink
+Combinado: lembrete, tarefa, ajuste ou caminho guardado.	Agreed: a reminder, task, setting or routine was saved.
+Cansado	Tired
+Madrugada com você ainda aqui, ou bateria no fim.	The small hours with you still here, or the battery about to end.
+Só continua quando você disser.	It only goes on when you say so.
+Desenhando ou pintando.	Drawing or painting.
+Com pressa	In a hurry
+Já tem outro pedido esperando este acabar.	Another request is waiting for this one to end.
+Desconfiado	Wary
+Isto mexe com dinheiro, senha ou outro assistente.	This involves money, a password or another assistant.
+Aliviado	Relieved
+A placa estava quente demais e esfriou.	The card was too hot and has cooled down.
+Comemorando	Celebrating
+Uma meta inteira foi cumprida.	A whole goal was met.
+Trocando de IA	Switching AI
+A IA da vez parou e a próxima da fila assumiu.	The current AI stopped and the next in line took over.
+Falando	Speaking
+Lendo a resposta em voz alta.	Reading the answer aloud.
+Fora do caminho durante o jogo, depois de uma queda ou quando ele errou.	Out of the way during a game, after a crash, or when it got something wrong.
+Não consegui 	I could not 
+O Windows não deixou 	Windows did not allow 
+o programa fechou enquanto eu fazia isto: 	the program closed while I was doing this: 
+o programa fechou no meio	the program closed halfway
+O programa fechou no meio.	The program closed halfway.
+\nAtenção: você já tinha deixado isto antes de o programa fechar, e pode já ter sido feito. Confira antes.	\nCareful: you had already allowed this before the program closed, and it may already be done. Check first.
+Ver a conversa	See the conversation
+. Continuo de onde parei, sem repetir o que já foi feito?	. Shall I go on from where I stopped, without repeating what is done?
+O programa fechou no meio do pedido. Continuo de onde parei: 	The program closed in the middle of the request. Going on from where I stopped: 
+O gravador do Windows não tem pausa. O do Box Box tem: ligue em Jogos, Galeria.	The Windows recorder cannot pause. The Box Box one can: turn it on in Games, Gallery.
+A gravação já está em pausa.	The recording is already paused.
+A gravação não está em pausa.	The recording is not paused.
+Gravação em pausa. O vídeo continua no mesmo arquivo quando você voltar.	Recording paused. The video goes on in the same file when you resume.
+Gravando de novo, no mesmo vídeo.	Recording again, in the same video.
+Vou pausar a gravação. Para voltar, diga: continua a gravação.	I will pause the recording. The same shortcut continues it.
+Vou continuar a gravação.	I will continue the recording.
+Pausar e continuar	Pause and continue
+Some do vídeo o tempo em pausa.	The paused time is left out of the video.
+Gravação em pausa	Recording paused
+Nada é guardado agora. Ao continuar, o vídeo segue do ponto em que parou.	Nothing is being kept now. When you continue, the video goes on from where it stopped.
+Segue no mesmo vídeo.	Goes on in the same video.
+Feitas	Done
+Mover	Move
+\nPara fazer, diga “pode fazer”. Desta eu pergunto toda vez, porque ela pode mudar, enviar ou apagar algo.	\nTo do it, say “go ahead”. This one I ask about every time, because it may change, send or delete something.
+ Só desta vez: desta ferramenta eu pergunto sempre.	 Just this once: about this tool I always ask.
+  diz que só consulta, mas pergunto sempre	  says it only looks, but I always ask
+  pergunto sempre: pode mudar algo	  I always ask: it may change something
 Arquivos	Files
 Acordar os computadores da casa pelo celular	Wake the computers of the house from the phone
 Ligue isto em dois computadores com o Box Box. Quando um dorme, o celular pede e o outro o chama pela rede da casa. O celular passa a guardar o endereço físico da placa de rede. Só acorda se a placa e a BIOS de quem dorme deixarem, e funciona melhor pelo cabo.	Turn this on in two computers with Box Box. When one sleeps, the phone asks and the other one calls it through the network of the house. The phone then keeps the physical address of the network card. It only wakes if the card and the BIOS of the one that sleeps allow it, and it works better by cable.

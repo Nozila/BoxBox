@@ -87,7 +87,7 @@ namespace BoxBox
         [ThreadStatic] internal static bool Inside;
         /// "agent" while the agent works: what it checks along the way is part of the same job.
         internal static volatile string Working;
-        internal sealed class Said { public string Who, Why; internal string Line { get { return Who + "." + (Why == null ? "" : " " + Why + "."); } } }
+        internal sealed class Said { public string Who, Why; public bool Stood; /* in the place of another one */ internal string Line { get { return Who + "." + (Why == null ? "" : " " + Why + "."); } } }
         [ThreadStatic] static Said mine; internal static volatile Said Last;
 
         // ---- why, and for how long
@@ -165,7 +165,7 @@ namespace BoxBox
         // ---- telling
         static void Note(Place x, Place front, string chief, string why, AiError first)
         {
-            Said n = new Said(); string maker = BoxBox.Maker.Get(x.Maker).Name.Split(',')[0], model = Ai.Spoke != null && x.Maker == "gemini" ? Ai.Spoke : x.Name; n.Who = model == maker ? maker : model + ", " + maker; bool stood = x.Key != front.Key; if (stood) n.Why = Lang.T("No lugar de ") + front.Name + ": " + (why ?? Word("down")); else if (x.Key != chief) n.Why = Lang.T("Você pôs ela para este tipo de pedido"); else if (Ai.Slip != null) n.Why = Ai.Slip;
+            Said n = new Said(); string maker = BoxBox.Maker.Get(x.Maker).Name.Split(',')[0], model = Ai.Spoke != null && x.Maker == "gemini" ? Ai.Spoke : x.Name; n.Who = model == maker ? maker : model + ", " + maker; bool stood = x.Key != front.Key; n.Stood = stood; if (stood) n.Why = Lang.T("No lugar de ") + front.Name + ": " + (why ?? Word("down")); else if (x.Key != chief) n.Why = Lang.T("Você pôs ela para este tipo de pedido"); else if (Ai.Slip != null) n.Why = Ai.Slip;
             if (stood) Ai.Stood = (first != null ? first.Say : Talk.Upper(front.Name) + ": " + why + ".") + Lang.T(" Quem trabalhou foi a reserva: ") + x.Name + "."; mine = Last = n;
         }
         /// The engine of this computer was asked by the agent itself, outside the line.

@@ -47,7 +47,13 @@ namespace BoxBox
         static readonly Regex Faint = new Regex("^(?:a|e|ei|ey|em|he|hey|oi|o|k)?[bv]o(?:x|cs|ks|cks|ss|s|z)?e?(?:[bv]o(?:x|cs|ks|cks|ss|s|z)?e?|o)$");
         /// What only somebody talking to a computer says right after calling it. Used when the name is in doubt, so it is short on purpose.
         static readonly Regex Asks = new Regex(@"^(?:que horas? (?:sao|estao|e|tem)\b|que dia e hoje\b|como (?:esta|ta|anda) (?:o|a|meu|minha) (?:computador|pc|notebook|processador|placa|temperatura|jogo)\b|qual (?:e )?a (?:temperatura|hora|previsao)\b|quanto (?:e|sao|da) \d|(?:coloca|coloque|bota|aumenta|aumente|abaixa|abaixe|diminui|sobe|baixa|poe) (?:o |a |um )?(?:volume|brilho|som)\b|(?:anota|me lembra|lembra de|me avisa|pausa) )");
-        static bool Called(string rest) { string first = Regex.Match(Talk.Plain(rest), @"\p{L}+").Value; return Asks.IsMatch(string.Join(" ", Talk.Words(rest).ToArray()) + " ") || !first.EndsWith("r") /* "vou abrir" is somebody saying what they will do */ && !Talk.In(first, "agora ai entao por favor pode voce poderia consegue quero que me ei oi") && Reflex.Acts(rest); }
+        /// Orders that are only given to a computer, and the things of it that the other ones are done to. "Vó, abre a porta" is said to a person: the order alone does not tell, and what is opened does.
+        static readonly Regex Screen = new Regex(@"^(?:pesquis|clic|cliq|digit|minimiz|maximiz|acess|renome|instal|desenh|rabisc|google|search|click|type|minimize|maximize|install|draw)"), Machine = new Regex(@"\b(?:arquivos?|pastas?|abas?|sites?|paginas?|programas?|aplicativos?|apps?|planilhas?|navegador|chrome|edge|word|excel|whatsapp|zap|discord|youtube|gmail|spotify|instagram|google|steam|paint|downloads?|e ?mails?|bloco de notas|calculadora|computador|pc|notebook|internet|wi ?fi|bluetooth|volume|brilho|videos?|musicas?|playlists?|configuracoes|ajustes|prints?|jogos?|overlay|microfone|files?|folders?|tabs?|browser|website|notepad|calculator|computer|settings|music|games?)\b");
+        static bool Its(string rest, string first)
+        {
+            string p = string.Join(" ", Talk.Words(rest).ToArray()); if (Regex.IsMatch(p, @"^vai? \p{L}+[aei]r\b")) return false; /* "vai abrir a janela" tells what somebody will do */ if (Screen.IsMatch(first) || Machine.IsMatch(p) || Apps.Named(p).Count > 0) return true; Match m = Regex.Match(p, @"^\p{L}+ (?:(?:o|a|os|as|um|uma|meu|minha|the|my) )?(.+?)(?: (?:e|and|pra|para) .*)?$"); return m.Success && Exists(m.Groups[1].Value);
+        }
+        static bool Called(string rest) { string first = Regex.Match(Talk.Plain(rest), @"\p{L}+").Value; return Asks.IsMatch(string.Join(" ", Talk.Words(rest).ToArray()) + " ") || !first.EndsWith("r") /* "vou abrir" is somebody saying what they will do */ && !Talk.In(first, "agora ai entao por favor pode voce poderia consegue quero que me ei oi") && Reflex.Acts(rest) && Its(rest, first); }
         bool Is(string k, bool noisy) { return known.Contains(k) || target == "boxbox" && Twice.IsMatch(k) && (noisy || Crisp.IsMatch(k)) || target.Length >= 6 && k.Length >= 5 && Talk.Distance(k, target) <= 1; }
         static readonly Regex Starts = new Regex(@"^(?:a|e|ei|em|en|k|x)?[bvpmx]o\p{L}{0,8}$");
         /// Through hiss: may this have been said to it? Something at the beginning sounds like the first half of the name, or it asks for something. Whoever only talks in the same room is not worth a second reading, which takes 700 MB. Measured with two voices and strong hiss: it lets 33 of 34 calls go by, and six tenths of what was said around stay out.
@@ -153,6 +159,8 @@ namespace BoxBox
         readonly List<Said> past = new List<Said>(), claims = new List<Said>(); readonly Dictionary<string, DateTime> cool = new Dictionary<string, DateTime>(); readonly Dictionary<string, List<DateTime>> hour = new Dictionary<string, List<DateTime>>();
         DateTime awake, held, noting, summed, saidAt, after, hinted; string part, note, sum, said; int follow; // hinted: the name alone was said while another program listens too, so only an order right after it counts; said: the last request, for the next piece of it; after: when somebody began to speak again
         public bool Awake(DateTime now) { return now < awake || now < noting; }
+        /// A request was left in the middle, and its end may still come.
+        internal bool Halfway { get { return part != null; } }
         /// What was said in the last seconds, oldest first.
         public string Recent(int seconds, DateTime now) { StringBuilder b = new StringBuilder(); foreach (Said s in past) if ((now - s.At).TotalSeconds <= seconds) b.Append(b.Length > 0 ? ". " : "").Append(s.Text); return b.ToString(); }
         public void Forget() { past.Clear(); }
