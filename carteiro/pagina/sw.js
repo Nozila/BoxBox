@@ -1,5 +1,5 @@
 // Keeps the shell of the panel, so that it opens at once and can say when the computer is off. What the computer answers is never kept here. It also shows the notices, which arrive closed and are opened by the browser.
-const C='box-uLk51s88',F=['./','rede.js','idioma.js','fala.js','sessoes.js','tela.js','rosto.js','app.js','app.css','icon-192.png','app.webmanifest'].map(x=>new URL(x,location).pathname);
+const C='box-q5n8Pla6',F=['./','rede.js','idioma.js','fala.js','sessoes.js','tela.js','rosto.js','app.js','app.css','icon-192.png','app.webmanifest'].map(x=>new URL(x,location).pathname);
 let stuck=0;
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
