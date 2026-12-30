@@ -290,12 +290,10 @@
         <!-- What is only read by who is after the cause: each one is taken from here and folded, in Plan.cs. -->
         <StackPanel x:Name="MemLoose" Visibility="Collapsed"><StackPanel x:Name="WeighedArea"/><StackPanel x:Name="PeriodList"/>
           <StackPanel x:Name="FallsBody"><ListBox x:Name="FailureKind" Style="{StaticResource Segments}" HorizontalAlignment="Left" Margin="0,4,0,4" AutomationProperties.Name="Tipo de queda"><ListBoxItem Content="Tudo" Tag="0"/><ListBoxItem x:Name="FailureMine" Content="Notebook" Tag="1"/><ListBoxItem Content="Disco" Tag="2"/><ListBoxItem Content="Jogos" Tag="3"/></ListBox><StackPanel x:Name="FailureList"/><Button x:Name="MoreFailures" Content="Mostrar mais" HorizontalAlignment="Left" Margin="0,8,0,0"/></StackPanel>
-          <StackPanel x:Name="ChecksBody"><UniformGrid x:Name="CheckList" Columns="2"/></StackPanel><StackPanel x:Name="DrivesBody"><StackPanel x:Name="DriveList"/><Button x:Name="DriversAsk" Content="Procurar mais novos" HorizontalAlignment="Left" Margin="0,10,0,0"/></StackPanel><StackPanel x:Name="MakerArea"/></StackPanel>
+          <StackPanel x:Name="DrivesBody"><StackPanel x:Name="DriveList"/><Button x:Name="DriversAsk" Content="Procurar mais novos" HorizontalAlignment="Left" Margin="0,10,0,0"/></StackPanel><StackPanel x:Name="MakerArea"/></StackPanel>
         <StackPanel x:Name="CauseFine"/>
         </StackPanel><StackPanel x:Name="MemPc" Visibility="Collapsed">
-        <StackPanel x:Name="XrayLost" Margin="0,0,0,14" Visibility="Collapsed"/>
-        <Border x:Name="XrayBad" Style="{StaticResource CardBox}" Padding="24,17,24,6"><StackPanel><DockPanel><TextBlock Text="O que pede atenção" Style="{StaticResource CardHead}" VerticalAlignment="Center"/></DockPanel><StackPanel x:Name="CheckBad"/></StackPanel></Border>
-        <Border Style="{StaticResource CardBox}" Padding="24,17,24,6" x:Name="EaterCard" Margin="0,14,0,14"><StackPanel><DockPanel Margin="0,0,0,4"><TextBlock Text="Programas que mais pesam agora" Style="{StaticResource CardHead}" VerticalAlignment="Center"/></DockPanel><StackPanel x:Name="EaterList"/></StackPanel></Border>
+        <StackPanel x:Name="XrayTop" Margin="0,0,0,14"/>
         <StackPanel x:Name="PartsFine"/>
         </StackPanel><StackPanel x:Name="MemLearn" Visibility="Collapsed">
         <StackPanel x:Name="LearnAll"/>

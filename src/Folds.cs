@@ -122,7 +122,7 @@ namespace BoxBox
         }
         void Reveal_(string id)
         {
-            Tucked x = tucked.Find(delegate(Tucked y) { return y.Id == id; }); if (x == null || x.Row.Visibility != Visibility.Visible) return; if (page == "memory") MemoryPart(Array.IndexOf(OfParts, id) >= 0 ? "pc" : "falls"); Open_(x, true, true); x.Row.UpdateLayout(); DependencyObject o = x.Row; while (o != null && !(o is ScrollViewer)) o = VisualTreeHelper.GetParent(o); ScrollViewer v = o as ScrollViewer; if (v == null) return; try { v.ScrollToVerticalOffset(x.Row.TransformToAncestor((Visual)v.Content).Transform(new Point()).Y - 100); } catch (InvalidOperationException) { } x.Head.Focus();
+            if (id == "checks") { MemoryPart("pc"); return; } /* the computer drawn at the top is the answer */ Tucked x = tucked.Find(delegate(Tucked y) { return y.Id == id; }); if (x == null || x.Row.Visibility != Visibility.Visible) return; if (page == "memory") MemoryPart(Array.IndexOf(OfParts, id) >= 0 ? "pc" : "falls"); Open_(x, true, true); x.Row.UpdateLayout(); DependencyObject o = x.Row; while (o != null && !(o is ScrollViewer)) o = VisualTreeHelper.GetParent(o); ScrollViewer v = o as ScrollViewer; if (v == null) return; try { v.ScrollToVerticalOffset(x.Row.TransformToAncestor((Visual)v.Content).Transform(new Point()).Y - 100); } catch (InvalidOperationException) { } x.Head.Focus();
         }
 
         // ---- two columns that end together

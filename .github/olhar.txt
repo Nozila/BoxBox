@@ -1,31 +1,11 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: 8c778a7
-desk pt
-desk:mouse pt
-desk:mic pt
-desk:vazio pt
-desk:mouse:vazio pt
-desk:mic:vazio pt
-desk:lendo pt
-desk:falha pt
-desk:light pt
-alerts pt
-alerts:vazio pt
-advice pt
-advice:vazio pt
-cams pt
-cams:vazio pt
-free pt
-free:vazio pt
-games:light pt
-games pt
-games:lone pt
-games:vazio pt
-games:lendo pt
+memory:x=pc
 memory:x=pc:light pt
-memory:x=pc pt
 memory:x=pc:lendo pt
-memory:vazio pt
-memory:x=learn pt
-settings:areas:x2 pt
-settings:links:x2 pt
+memory:x=pc:falha pt
+memory:x=pc:w=900:h=620
+memory:x=pc:w=1920:h=1040 pt
+memory:x=pc:pro
+memory:x=pc:x2 pt
+memory:x=pc:starts pt

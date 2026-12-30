@@ -9920,3 +9920,22 @@ ajuste vale a pena	setting is worth changing
 ajustes valem a pena	settings are worth changing
 O que cada mudança rendeu	What each change gave
 O que falta medir em cada jogo	What is left to measure in each game
+, lidos agora. Toque numa peça para ver o que se sabe dela.	, read just now. Tap a part to see what is known about it.
+ de {0} GB de memória em uso	 of {0} GB of memory in use
+Abaixo do que ela aceita	Below what it can do
+Em ordem	All good
+Lendo o modelo	Reading the model
+Mesmo?	Sure?
+O máximo dela	The most it can do
+Para de carregar em	Stops charging at
+Pentes	Sticks
+Perguntando ao Windows. Leva alguns segundos.	Asking Windows. It takes a few seconds.
+Também pede atenção	Also needs attention
+Tarefas ao mesmo tempo	Threads
+Toque de novo para fechar	Tap again to close it
+Windows e os outros programas	Windows and the other programs
+ajuste conferido	setting checked
+ajustes conferidos	settings checked
+do que cabia de fábrica	of its original capacity
+em uso de {0} GB	in use of {0} GB
+{0}% em uso	{0}% in use
