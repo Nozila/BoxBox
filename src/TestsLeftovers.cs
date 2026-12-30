@@ -35,6 +35,10 @@ namespace BoxBox
                 File.WriteAllText(now, "{lixo"); Check("arquivo quebrado não para a atualização", Regain.Give(at, "9.1", "9.2") == 0 && File.ReadAllText(now) == "{lixo");
             });
         }
+        static void EpicSays_()
+        {
+            string with = Rivals.Fresh_(true), none = Rivals.Fresh_(false); Check("Epic nova: diz por que falta a lista da conta e o que dá para fazer", with.Contains("senha") && with.Contains("GOG Galaxy") && !with.Contains("instale") && none.Contains("instale o GOG Galaxy")); Uri u; Check("a lista de desejos dela abre só na página da própria Epic", Uri.TryCreate(Ui.EpicList, UriKind.Absolute, out u) && u.Scheme == "https" && u.Host == "store.epicgames.com");
+        }
         /// Changing the account of Steam says what it costs before closing anything. Pretend Steam.
         static void Warned_()
         {
