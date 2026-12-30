@@ -41,7 +41,7 @@ namespace BoxBox
             new string[] { "#assist", "swap", Lang.T("Quando trocar"), "fila ordem limite demora reserva outra assume queue order switch fallback" },
             new string[] { "#assist", "manner", Lang.T("Jeito de falar"), "personalidade tom curto humor personality tone short" },
             new string[] { "#assist", "me", Lang.T("Você e o seu dia"), "nome apelido cidade orcamento resumo agenda ical economia name city budget calendar" },
-            new string[] { "#assist", "keeps", Lang.T("O que ele guarda das conversas"), "aprender historico privacidade apagar learn history privacy" },
+            new string[] { "#assist", "keeps", Lang.T("O que eu guardo das conversas"), "aprender historico privacidade apagar learn history privacy" },
             new string[] { "#assist", "mates", Lang.T("Seus assistentes"), "ajudantes criar helpers create" },
             new string[] { "#assist", "bill", Lang.T("Uso da IA"), "consultas tokens preco gasto cobranca calls price" },
             new string[] { "#assist", "listening", Lang.T("Ajustes de escuta"), "ouvido pronuncia ouvir listen hearing" },
@@ -54,7 +54,7 @@ namespace BoxBox
             new string[] { "#links", "music", "Spotify", "musica tocar playlist music play" },
             new string[] { "#links", "agents", Lang.T("Agentes de programação"), "agente codigo acp programar conversa coding agent" },
             new string[] { "#links", "tools", Lang.T("Ferramentas externas"), "mcp conexao plugin servidor tools server" },
-            new string[] { "#agent", "taught", Lang.T("O que ele já aprendeu"), "rotina ensinar tarefa repetir routine teach repeat" },
+            new string[] { "#agent", "taught", Lang.T("O que eu já aprendi"), "rotina ensinar tarefa repetir routine teach repeat" },
             new string[] { "#agent", "plays", Lang.T("Dentro dos jogos"), "farmar macro anti cheat offline gravar farm record" },
             new string[] { "#areas", "share", Lang.T("Tarefas ensinadas"), "exportar importar passar export import share" },
             new string[] { "#areas", "leave", Lang.T("Tirar o Box Box deste computador"), "desinstalar uninstall" } };

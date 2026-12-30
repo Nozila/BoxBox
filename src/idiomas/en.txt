@@ -627,7 +627,7 @@ A Microsoft não aceitou esses dados. Confira o App ID, o Tenant ID e o segredo.
 A NVIDIA não tem recomendação para esta resolução.	NVIDIA has no recommendation for this resolution.
 A NVIDIA respondeu de um jeito que não entendi.	I couldn't understand NVIDIA's answer.
 A OpenAI	OpenAI
-A barra aparece no mesmo instante, e ele fica na memória mesmo parado.	The bar appears instantly, but it stays in memory even when idle.
+A barra aparece no mesmo instante, e eu fico na memória mesmo parado.	The bar appears instantly, but I stay in memory even when idle.
 A biblioteca demorou demais para baixar. Veja a internet e tente de novo.	The library took too long to download. Check the internet and try again.
 A biblioteca do WhatsApp veio incompleta. Tente de novo.	The WhatsApp library arrived incomplete. Try again.
 A causa pode ser o limite de FPS do jogo, o V-Sync ou o driver.	The cause may be the game's FPS limit, V-Sync or the driver.
@@ -937,7 +937,7 @@ Atualize a parte com permissão	Update the part that needs permission
 Atualizei o que eu sabia: 	I updated what I knew: 
 Até 	Up to 
 Até 100%	Up to 100%
-Até 300 letras. Muda só o jeito, nunca os fatos nem o que ele pode fazer.	Up to 300 letters. It only changes the tone, never the facts or what it can do.
+Até 300 letras. Muda só o jeito, nunca os fatos nem o que eu posso fazer.	Up to 300 letters. It only changes the tone, never the facts or what I can do.
 Até a mudança seguinte: 	Until the next change: 
 Automática	Automatic
 Automática (	Automatic (
@@ -1065,7 +1065,7 @@ Clock, voltagem e memória da placa	GPU clock, voltage and memory
 Cole a chave aqui	Paste the key here
 Cole a chave aqui.	Paste the key here.
 Cole aqui o endereço dele.	Paste its address here.
-Cole o endereço iCal secreto do Google Agenda, Outlook ou Apple. Ele só lê, e fica em silêncio durante os compromissos.	Paste the secret iCal address from Google Calendar, Outlook or Apple. It only reads, and stays silent during your events.
+Cole o endereço iCal secreto do Google Agenda, Outlook ou Apple. Eu só leio, e fico em silêncio durante os compromissos.	Paste the secret iCal address from Google Calendar, Outlook or Apple. I only read it, and stay silent during your events.
 Cole o endereço, o comando ou a configuração que o site dela mostra. Funciona com o que segue o padrão MCP.	Paste the address, command or configuration shown on its website. Works with anything that follows the MCP standard.
 Cole um comando só, sem juntar outro com &, | ou >.	Paste a single command, without chaining another with &, | or >.
 Cole um endereço, um comando ou o bloco de configuração.	Paste an address, a command or the configuration block.
@@ -1086,7 +1086,7 @@ Com o Tailscale ligado no celular, aponte a câmera para o código.	With Tailsca
 Com o computador desligado	When the computer is off
 Com o jogo aberto, toque em Gravar teste	With the game open, press Record test
 Com o mouse do jogo na tela, passe perto do painel e puxe o círculo que aparece no canto dele.	With the game's mouse on the screen, move near the panel and pull the circle that appears at its corner.
-Com o negociador ligado, ele escreve dicas na tela enquanto você conversa com o cliente. Precisa do microfone e da chave.	With the negotiator on, it puts tips on the screen while you talk to the customer. Needs the microphone and the key.
+Com o negociador ligado, eu escrevo dicas na tela enquanto você conversa com o cliente. Precisa do microfone e da chave.	With the negotiator on, I put tips on the screen while you talk to the customer. Needs the microphone and the key.
 Com quedas sem explicação, mexer em voltagem ou clock confunde a causa. Resolva isso antes, um passo de cada vez.	With unexplained crashes, changing voltage or clock hides the cause. Fix this first, one step at a time.
 Com teste próprio, que para no primeiro erro.	With its own test, which stops at the first error.
 Com um jogo aberto, a placa fica com o jogo.	With a game open, the card is left to the game.
@@ -1230,7 +1230,7 @@ Deixe como está. O teste já parou antes do ponto em que esta placa erra.	Leave
 Deixe ligado para abrir junto com o Windows e ele já estará de prontidão quando um jogo abrir. Clique com o botão direito no ícone perto do relógio para os atalhos.	Leave it set to open with Windows and it'll be ready when a game opens. Right-click the icon near the clock for shortcuts.
 Dentro dos jogos	In games
 Depende de uma temperatura confiável, e aqui o Windows não garante uma.	Depends on a reliable temperature, and Windows doesn't guarantee one here.
-Depois de uma conversa, ele guarda o que vale lembrar. Aparece em Agente e você apaga quando quiser.	After a conversation, it saves what's worth remembering. It shows up in Agent and you can delete it anytime.
+Depois de uma conversa, eu guardo o que vale lembrar. Aparece em Agente e você apaga quando quiser.	After a conversation, I save what's worth remembering. It shows up in Agent and you can delete it anytime.
 Depois de uma partida, digo aqui qual destes foi:	After a session, I tell you here which of these it was:
 Descansando enquanto ele está na bateria.	Resting while on battery.
 Descansando, porque o ThrottleStop está aberto fazendo isso. Pode fechar ele.	Resting, because ThrottleStop is open and doing this job. You can close it.
@@ -1317,18 +1317,18 @@ Ela está presa em até 	It's held to
 Ela está reduzindo o clock por calor.	It's lowering its clock because of heat.
 Ela precisa de 	It needs 
 Ela usou em média 	It used on average 
-Ele avisa quando os gastos chegam perto.	It tells you when spending gets close.
+Eu aviso quando os gastos chegam perto.	I tell you when spending gets close.
 Ele entra aqui sozinho, mesmo sem loja e em disco externo.	It shows up here by itself, even without a store or on an external drive.
 Ele está no teto de temperatura. 	It's at the temperature cap. 
 Ele está perguntando qual conta usar. Me diga o nome dela, por exemplo: entra na conta fulano.	It's asking which account to use. Tell me its name, for example: use the account john.
-Ele grava as teclas e o mouse só com o jogo na frente e só enquanto você ensina, e repete quando você pedir, por exemplo 10 vezes. Vale para jogo offline, com o seu acordo em cada jogo. Onde existe anti-cheat ele não repete nada, e qualquer tecla sua para tudo.	It records keys and mouse only with the game in front and only while you teach, then repeats when you ask, for example 10 times. For offline games, with your agreement in each one. Where there's anti-cheat it repeats nothing, and pressing any key stops everything.
-Ele leva a compra até o fim e, antes do último botão, mostra o total e pergunta. Usa só o que já está salvo na loja. Desligado, ele para antes e deixa o resto com você.	It takes the purchase to the end and, before the last button, shows the total and asks. It only uses what's already saved in the store. When off, it stops earlier and leaves the rest to you.
+Eu gravo as teclas e o mouse só com o jogo na frente e só enquanto você ensina, e repito quando você pedir, por exemplo 10 vezes. Vale para jogo offline, com o seu acordo em cada jogo. Onde existe anti-cheat eu não repito nada, e qualquer tecla sua para tudo.	I record keys and mouse only with the game in front and only while you teach, then repeat when you ask, for example 10 times. For offline games, with your agreement in each one. Where there is anti-cheat I repeat nothing, and any key of yours stops everything.
+Eu levo a compra até o fim e, antes do último botão, mostro o total e pergunto. Uso só o que já está salvo na loja. Desligado, eu paro antes e deixo o resto com você.	I take the purchase to the end and, before the last button, show the total and ask. I only use what's already saved in the store. When off, I stop earlier and leave the rest to you.
 Ele reconhece o jogo sozinho, mede cada quadro e diz o que está segurando o FPS. Aqui só aparece o que foi medido.	It recognizes the game on its own, measures every frame and tells you what's holding FPS back. Only measured data shows up here.
 Ele responde com uma chave. Cole aqui.	It replies with a key. Paste it here.
 Ele segura o clock do processador.	It limits the processor clock.
 Ele segurou o jogo em 	It held the game back in 
 Ele separa os arquivos soltos por tipo ou por mês. Mostra antes o que vai mover, nunca apaga e desfaz tudo.	It sorts loose files by type or by month. It first shows what it will move, never deletes, and can undo everything.
-Ele tem um cursor só dele, que vai até cada botão ou campo, com um contorno em volta. O seu mouse continua livre.	It has its own cursor, which goes to each button or field and outlines it. Your mouse stays free.
+Eu tenho um cursor só meu, que vai até cada botão ou campo, com um contorno em volta. O seu mouse continua livre.	I have my own cursor, which goes to each button or field and outlines it. Your mouse stays free.
 Em 	In 
 Em Basic Information, App-Level Tokens, gere uma chave com connections:write.	In Basic Information, App-Level Tokens, generate a key with connections:write.
 Em Configuration, copie o Microsoft App ID.	In Configuration, copy the Microsoft App ID.
@@ -1589,7 +1589,7 @@ Fazer	Do it
 Fazer agora: 	Do it now: 
 Fazer o quê, 	Do what, 
 Fazer: 	Do it: 
-Faça uma vez, em qualquer programa, e ele repete quando você pedir. Ele anota onde você clica e o que ficou escrito em cada campo. Não grava teclas, imagens nem senhas.	Do it once, in any program, and it repeats when you ask. It notes where you click and what was typed in each field. It doesn't record keys, images or passwords.
+Faça uma vez, em qualquer programa, e eu repito quando você pedir. Eu anoto onde você clica e o que ficou escrito em cada campo. Não gravo teclas, imagens nem senhas.	Do it once, in any program, and I repeat it when you ask. I note where you click and what was typed in each field. I don't record keys, images or passwords.
 Fecha programas, e o que não foi salvo se perde.	Closes programs, and anything not saved is lost.
 Fechando o Box Box	Closing Box Box
 Fechar	Close
@@ -1964,7 +1964,7 @@ Mostrar mais	Show more
 Mostrar menos	Show less
 Mostrar na barra de tarefas	Show on the taskbar
 Mostrar o assistente	Show the assistant
-Mostrar o cursor dele	Show its cursor
+Mostrar o meu cursor	Show my cursor
 Mostrar outro código	Show another code
 Mostrar só os que cabem na placa	Show only the ones that fit on the card
 Motor: 	Engine: 
@@ -2056,7 +2056,7 @@ Nenhuma queda em 30 dias	No crashes in 30 days
 Nenhuma queda registrada	No crashes recorded
 Nenhuma queda registrada pelo Windows nos últimos 30 dias.	Windows recorded no crashes in the last 30 days.
 Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.	No scheduled tasks. Say, for example: every day at 8 am tell me the weather.
-Nesse horário ele só escreve.	During these hours it only writes.
+Nesse horário eu só escrevo.	During these hours I only write.
 Neste computador eu não consigo controlar as ventoinhas.	I can't control the fans on this computer.
 Neste jogo	In this game
 Ninguém segurou sozinho	Nothing held it back on its own
@@ -2093,7 +2093,7 @@ No programa de gráficos da Intel, em Desempenho, suba o limite de potência aos
 No teto de 	At the cap of 
 No texto: “	In the text: “
 Nome	Name
-Nome pelo qual ele atende	Name it answers to
+Nome pelo qual eu atendo	Name I answer to
 Nomes curtos	Short names
 Normais	Normal
 Nos jogos em que reconheço o arquivo de ajustes.	In games whose settings file I recognize.
@@ -2450,7 +2450,7 @@ O que aparece: 	What appears:
 O que cada cor quer dizer	What each color means
 O que cada teste mostra	What each test shows
 O que ele aprende	What it learns
-O que ele já aprendeu	What it has learned
+O que eu já aprendi	What I've learned
 O que está segurando o jogo?	What's holding the game back?
 O que eu medi nas partidas e conferi no Windows está em ordem.	Everything I measured in your sessions and checked in Windows looks fine.
 O que eu sei de você	What I know about you
@@ -2536,7 +2536,7 @@ Olhando seus arquivos…	Looking at your files…
 Olhar uma imagem da janela	Look at an image of the window
 Ollama, neste computador	Ollama, on this computer
 Onde arrastei	Where I dragged it
-Onde ele nunca mexe	Where it never goes
+Onde eu nunca mexo	Where I never go
 Onde guardar	Where to store
 Onde guardar os próximos modelos. Os que já estão aqui continuam funcionando de onde estão.	Where to store new models. The ones already here keep working from where they are.
 Onde instalar o Box Box	Where to install Box Box
@@ -2683,7 +2683,7 @@ Pesa no processador, que segurou 	Loads the processor, which held back
 Pesquisando como fazer	Looking up how to do it
 Peça do seu jeito	Ask your way
 Peça para eu fazer	Ask me to do it
-Peça uma tarefa e ele abre, clica e escreve por você.	Ask for a task and it opens, clicks and types for you.
+Peça uma tarefa e eu abro, clico e escrevo por você.	Ask for a task and I open, click and type for you.
 Peças	Parts
 Peças que dá para trocar	Parts you can replace
 Pior	Worst
@@ -2808,12 +2808,12 @@ Qualquer serviço que fale o formato da OpenAI.	Any service that speaks the Open
 Quando a placa sobra, seguro o clock dela para o processador ter mais calor disponível. Vou alternando com e sem, e comparo o FPS. 	When the card has room to spare, I hold its clock back so the processor gets more heat room. I alternate with and without, and compare FPS. 
 Quando ele é o limite, FPS e clock sobem e descem juntos. Ganhar clock significa tirar calor: ventoinhas no máximo ou menos carga na placa.	When it's the limit, FPS and clock rise and fall together. Gaining clock means removing heat: fans at maximum or less load on the card.
 Quando eu sair	When I leave
-Quando nada mais resolve, ele mostra o comando inteiro e roda uma vez se você aceitar. Nunca como administrador.	When nothing else works, it shows the whole command and runs it once if you accept. Never as administrator.
+Quando nada mais resolve, eu mostro o comando inteiro e rodo uma vez se você aceitar. Nunca como administrador.	When nothing else works, I show the whole command and run it once if you accept. Never as administrator.
 Quando o limite acaba ou a internet cai, a outra assume no mesmo pedido.	When the limit runs out or the internet drops, the other one takes over in the same request.
-Quando o programa não descreve o que tem na tela, e a cada passo enquanto ele guia você. A imagem dessa janela vai para a IA que você escolheu. Com a IA deste computador ele olha sempre, porque a imagem não sai daqui.	When the program doesn't describe what's on screen, and at each step while it guides you. The image of that window goes to the AI you chose. With this computer's AI it always looks, because the image never leaves here.
+Quando o programa não descreve o que tem na tela, e a cada passo enquanto eu guio você. A imagem dessa janela vai para a IA que você escolheu. Com a IA deste computador eu olho sempre, porque a imagem não sai daqui.	When the program doesn't describe what's on screen, and at each step while I guide you. The image of that window goes to the AI you chose. With this computer's AI I always look, because the image doesn't leave here.
 Quando quiser, peça outro código.	Whenever you want, ask for another code.
 Quando um jogo abre	When a game opens
-Quando um pedido dá certo com a inteligência artificial, ele guarda o caminho. Na próxima vez, repete sem ela, em segundos.	When a request works with artificial intelligence, it remembers the steps. Next time it repeats them without AI, in seconds.
+Quando um pedido dá certo com a inteligência artificial, eu guardo o caminho. Na próxima vez, repito sem ela, em segundos.	When a request works with artificial intelligence, I remember the steps. Next time I repeat them without AI, in seconds.
 Quando um pedido na tela dá certo, ele guarda o caminho. Depois repete em segundos, sem gastar IA, e adapta para pedidos parecidos.	When a request on the screen works, it saves the steps. Later it repeats them in seconds, without using AI, and adapts them to similar requests.
 Quando um problema acabar, ele fica nesta lista com o antes e o depois.	When a problem ends, it stays in this list with the before and after.
 Quanto deu a farmácia? Põe numa planilha	How much was the pharmacy? Put it in a spreadsheet
@@ -2917,7 +2917,7 @@ Se a BIOS tiver a opção, alguns jogos ganham FPS com ela. Meça antes e depois
 Se a biblioteca nova do fabricante estiver instalada.	If the maker's new library is installed.
 Se a placa falhar, baixo o valor sozinho e nunca volto ao que falhou.	If the card fails, I lower the value on my own and never go back to the one that failed.
 Se ela falhar, usar	If it fails, use
-Se ele não atende sempre, diga o nome três vezes e ele aprende.	If it doesn't always answer, say the name three times and it learns.
+Se eu não atendo sempre, diga o nome três vezes e eu aprendo.	If I don't always answer, say the name three times and I learn.
 Se ele vive na tomada, parar em 80% poupa a bateria. Volta a carregar 10 pontos abaixo.	If it's always plugged in, stopping at 80% spares the battery. It charges again 10 points below that.
 Se está tudo bem, não precisa ter pressa.	If everything is fine, there's no rush.
 Se não foi você tirando o cabo, troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante.	If it wasn't you who unplugged it, change the cable, use another USB port directly on the computer and back up anything important.
@@ -2943,7 +2943,7 @@ Sem câmera? Mande o convite para você mesmo e abra no celular. Ele vale por 15
 Sem dado	No data
 Sem data de término informada	No end date given
 Sem diferença que dê para separar do acaso.	No difference that can be told apart from chance.
-Sem ela, tudo que tem regra fixa continua funcionando. Com ela, ele entende perguntas livres.	Without it, everything with a fixed rule keeps working. With it, it understands open questions.
+Sem ela, tudo que tem regra fixa continua funcionando. Com ela, eu entendo perguntas livres.	Without it, everything with a fixed rule keeps working. With it, I understand open questions.
 Sem internet	No internet
 Sem jogo	No game
 Sem leitura	No reading
@@ -2959,7 +2959,7 @@ Sem preço	No price
 Sem prova	No proof
 Sem saída de som.	No sound output.
 Sem um nome, não guardei.	I didn't save it, because it has no name.
-Sem uma IA, ele faz pedidos diretos: abrir, pesquisar e clicar. Com ela, entende tarefas inteiras.	Without an AI, it handles direct requests: open, search and click. With one, it understands whole tasks.
+Sem uma IA, eu faço pedidos diretos: abrir, pesquisar e clicar. Com ela, entendo tarefas inteiras.	Without an AI, I handle direct requests: open, search and click. With one, I understand whole tasks.
 Sem uma inteligência artificial ligada, eu leio o que está escrito, mas não respondo perguntas sobre isso.\n\n	Without an artificial intelligence on, I can read what's written, but I can't answer questions about it.\n\n
 Sempre	Always
 Senha de app do Gmail	Gmail app password
@@ -3154,7 +3154,7 @@ Um núcleo do processador parou de responder.	A processor core stopped respondin
 Um núcleo está lotado	One core is maxed out
 Um processo essencial do Windows fechou.	An essential Windows process closed.
 Um segundo pente de memória	A second memory stick
-Um setor desligado some da janela e para de rodar. O que ele já guardou continua aqui e volta quando você ligar.	A part you turn off disappears from the window and stops running. What it already saved stays here and comes back when you turn it on.
+Um setor desligado some da janela e para de rodar. O que já estava guardado continua aqui e volta quando você ligar.	A part you turn off disappears from the window and stops running. What was already saved stays here and comes back when you turn it on.
 Uma chave só para modelos de várias empresas.	A single key for models from several companies.
 Uma cor só, sem animação.	A single color, no animation.
 Uma escolha, com o motivo	One choice, with the reason
@@ -6026,9 +6026,9 @@ Quem remove é o desinstalador da própria loja. Antes, guardo uma cópia dos sa
 Guardando os salvos de 	Backing up the saves for 
 Guardando os salvos…	Backing up the saves…
 Conversa sem fim marcado	Open-ended conversation
-Ele continua ouvindo depois de cada resposta, até você dizer “era só isso” ou ficar em silêncio.	It keeps listening after each answer, until you say “that is all” or stay silent.
+Eu continuo ouvindo depois de cada resposta, até você dizer “era só isso” ou ficar em silêncio.	I keep listening after each answer, until you say “that is all” or stay silent.
 Parar de falar quando você fala	Stop talking when you talk
-Fale por cima e ele se cala na hora e ouve. Desligado, só “	Speak over it and it goes quiet right away and listens. When off, only “
+Fale por cima e eu me calo na hora e ouço. Desligado, só “	Speak over me and I go quiet right away and listen. When off, only “
 , para” o interrompe.	, stop” interrupts it.
 Até mais.	See you.
 Certo, deixei para lá.	All right, never mind.
@@ -6062,7 +6062,7 @@ Você respondeu 	You answered
 %. No ritmo dos últimos 	%. At the pace of the last 
  minutos, acaba em uns 	 minutes, it runs out in about 
 %, e fora da tomada.	%, and not plugged in.
-Ele chama você quando algo medido aqui, ou contado por você, pede atenção. Fica quieto em jogo, tela cheia, chamada e compromisso, e aprende com o que você ignora ou recusa. Só a IA deste computador participa; nada vai para a internet.	It calls you when something measured here, or told by you, needs attention. It stays quiet during a game, full screen, a call or an appointment, and learns from what you ignore or refuse. Only this computer's AI takes part; nothing goes to the internet.
+Eu chamo você quando algo medido aqui, ou contado por você, pede atenção. Fico quieto em jogo, tela cheia, chamada e compromisso, e aprendo com o que você ignora ou recusa. Só a IA deste computador participa; nada vai para a internet.	I call you when something measured here, or told by you, needs attention. I stay quiet during a game, full screen, a call or an appointment, and learn from what you ignore or refuse. Only this computer's AI takes part; nothing goes to the internet.
 O celular encerrou a conversa.	The phone ended the conversation.
 O celular respondeu algo que não entendi.	The phone answered something I didn't understand.
 Falta escolher o celular. Pareie ele com este computador pelo Bluetooth e ligue SMS em Ajustes, Conexões.	No phone chosen yet. Pair it with this computer over Bluetooth and turn on SMS in Settings, Connections.
@@ -6163,7 +6163,7 @@ Gravando. Leia a frase e toque em Pronto.	Recording. Read the sentence and press
 Conferindo a frase…	Checking the sentence…
 Experimentando a sua voz…	Trying your voice…
 Gravada por você e cifrada neste computador. Escolha Minha voz na lista acima.	Recorded by you and encrypted on this computer. Choose My voice in the list above.
-Ele fala com a sua voz. Só a sua, gravada aqui: arquivos e vozes de outras pessoas não entram.	It speaks with your voice. Only yours, recorded here: files and other people's voices aren't accepted.
+Eu falo com a sua voz. Só a sua, gravada aqui: arquivos e vozes de outras pessoas não entram.	I speak with your voice. Only yours, recorded here: files and other people's voices aren't accepted.
 Apagar de vez	Delete for good
 Apagada.	Erased.
 Apagar a minha voz	Delete my voice
@@ -6208,8 +6208,8 @@ Máximo só com um jogo aberto	Max only with a game open
 O que aparece por cima do jogo. Arraste o painel para onde ele não atrapalha.	What shows on top of the game. Drag the panel to where it's out of the way.
 Perfis, teclas, tela, som e ditado. Cada mudança vale na hora.	Profiles, keys, screen, sound and dictation. Each change applies right away.
 Teclado, mouse e microfone. Escolha um no desenho para ajustar.	Keyboard, mouse and microphone. Pick one in the drawing to adjust it.
-Como o Box Box abre e o que ele guarda.	How Box Box opens and what it keeps.
-Como chamar o agente, o que ele faz com o seu sim e onde nunca toca.	How to call the agent, what it does with your OK and where it never goes.
+Como eu abro e o que eu guardo.	How I open and what I keep.
+Como me chamar, o que eu faço com o seu sim e onde eu nunca toco.	How to call me, what I do with your OK and where I never go.
 Quem pensa, como responde e como ouve você.	Who thinks, how it answers and how it hears you.
 O celular, a casa e os programas que falam com o Box Box.	Your phone, your home and the programs that talk to Box Box.
 As partes que você usa. O que fica desligado some do menu.	The parts you use. What's off disappears from the menu.
@@ -7219,10 +7219,10 @@ Só guarda	Only keeps
 Outros assistentes, cada um com um nome e um trabalho.	Other assistants, each with a name and a job.
 Quantas consultas por dia e por modelo, e um limite.	How many calls per day and per model, and a limit.
  hoje	 today
-Ouvir melhor, a sua pronúncia e o que ele faz depois da resposta.	Better hearing, how you say its name and what it does after answering.
+Ouvir melhor, a sua pronúncia e o que eu faço depois da resposta.	Better hearing, how you say my name and what I do after answering.
 Falta baixar	Not downloaded
 Ouvido leve	Light recognition
-A velocidade, e as horas em que ele só escreve.	The speed, and the hours when it only writes.
+A velocidade, e as horas em que eu só escrevo.	The speed, and the hours when I only write.
 Sem silêncio	No quiet hours
 Silêncio às 	Quiet at 
 Nome, cidade, agenda, resumo da manhã e quando puxar conversa.	Name, city, calendar, daily summary and when to start a conversation.
@@ -7232,7 +7232,7 @@ Avisa quando alguém fala uma palavra ou de um assunto.	Tells you when someone s
  ligados	 on
 Escreve na tela o que está sendo dito, e traduz.	Writes what's being said on the screen, and translates it.
 Os produtos do negociador, que dá dicas durante a conversa.	The negotiator's products. It gives tips during the conversation.
-O que ele guarda das conversas	What it keeps from conversations
+O que eu guardo das conversas	What I keep from conversations
 O que o celular pode fazer	What the phone can do
 Outro computador	Another computer
 Outras ligações	Other connections
@@ -7281,8 +7281,8 @@ Desligado. Fora do menu: 	Off. Out of the menu:
 Não encontrei esse teclado neste computador.	I couldn't find that keyboard on this computer.
 Passar para outra pessoa o que você ensinou, ou usar o que ela ensinou.	Share what you taught, or use what others taught.
 Nada sai antes de você confirmar.	Nothing is sent before you confirm.
-Os caminhos que ele guardou, e como mostrar um novo.	The steps it remembers, and how to teach it more.
-O que você ensinou em jogo offline, para ele repetir.	What you taught in an offline game, for it to repeat.
+Os caminhos que eu guardei, e como me mostrar um novo.	The steps I remember, and how to teach me more.
+O que você ensinou em jogo offline, para eu repetir.	What you taught in an offline game, for me to repeat.
 O agente não respondeu a tempo.	The agent didn't answer in time.
 Esse programa fala outra versão do protocolo, que o Box Box ainda não conhece.	That program speaks a different version of the protocol, which Box Box doesn't know yet.
 O agente não abriu a conversa como o protocolo pede.	The agent didn't open the conversation the way the protocol asks.
@@ -8059,7 +8059,7 @@ Entre nos dois com a mesma conta. Eu percebo sozinho quando este computador esti
 Para começar, sem chave e sem instalar nada. Um toque liga, e só o que você pedir a ela vai para o endereço dela:	To start, with no key and nothing to install. One click connects it, and only what you ask of it goes to its address:
 Nenhum celular pareado. Em Bluetooth, no Windows, adicione o seu celular. Eu percebo quando ele aparecer.	No paired phone. In Windows Bluetooth settings, add your phone. I'll notice when it shows up.
  Não consegui conferir o Tailscale. Tento de novo em um minuto.	 I couldn't check Tailscale. I'll try again in a minute.
-. Quando terminar, o microfone liga e ele passa a atender pelo nome.	. When it finishes, the microphone turns on and it starts answering to its name.
+. Quando terminar, o microfone liga e eu passo a atender pelo nome.	. When it finishes, the microphone turns on and I start answering to my name.
 São 45 MB. Ligar “Atender pelo nome” já baixa. Depois funciona sem internet e só ocupa memória com o microfone ligado.	It's 45 MB. Turning on “Answer to its name” downloads it. After that it works offline and only uses memory with the microphone on.
 baixar e ligar, 	download and turn on, 
 Lido do Windows	Read from Windows
@@ -9484,7 +9484,7 @@ Versão instalada: 	Installed version:
 Ela ainda não sabe se atualizar. Um último Liberar resolve.	It can't update itself yet. One last Allow fixes that.
 Última troca sozinha: da 	Last automatic update: from 
 A mais nova não entrou: 	The newest one didn't go in: 
-O que ele busca sozinho	What it looks up on its own
+O que eu busco sozinho	What I look up on my own
 O arquivo do Box Box mudou enquanto o Windows perguntava, então não instalei nada. Abra o Box Box de novo e tente outra vez.	The Box Box file changed while Windows was asking, so I installed nothing. Open Box Box again and try once more.
  avisos agora	 alerts now
  FPS na última	 FPS last time
@@ -9752,3 +9752,24 @@ Nunca 	Never
 Mostra se o disco foi reconhecido.	Shows whether the drive was recognized.
 Leio a pasta outra vez agora.	I read the folder again now.
 Ver os discos no Windows	See the drives in Windows
+Atendo por 	I answer to 
+Converso por escrito. Para você falar comigo, falta baixar o reconhecimento de voz.	I chat in writing. For you to talk to me, speech recognition still has to be downloaded.
+Durante uma conversa	During a conversation
+Dá para conversar comigo por voz, do começo ao fim.	You can talk to me by voice, from start to finish.
+Falo	I speak
+Ir para esta parte	Go to this part
+Já faço o que tem regra fixa. Para perguntas livres, falta uma IA.	I already do what has a fixed rule. For open questions, an AI is missing.
+Não li a escolha	Couldn't read the choice
+O caminho da conversa	The path of the conversation
+Ouço e penso. A resposta sai só por escrito.	I listen and think. The answer only comes in writing.
+Ouço	I listen
+Pedidos por voz, lembretes e o resumo do dia.	Voice requests, reminders and the daily summary.
+Penso	I think
+Sem IA, só regras fixas	No AI, fixed rules only
+Só escrevo	I only write
+Só pelo botão	Only by the button
+Voz do Windows	Windows voice
+Se a primeira parar, a próxima assume e a resposta diz por quê.	If the first one stops, the next takes over and the answer says why.
+ o que a resposta precisa.	 what the answer needs.
+A sua pergunta, as mensagens recentes e, conforme o pedido, memórias, notas, gastos, agenda, o estado do computador ou um documento que você peça para ler. Áudio do microfone nunca vai.	Your question, the recent messages and, depending on the request, memories, notes, expenses, calendar, the state of the computer or a document you ask me to read. Microphone audio is never sent.
+Só vai para 	Only sent to 

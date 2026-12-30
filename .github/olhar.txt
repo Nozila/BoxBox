@@ -1,23 +1,18 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: 8c778a7
 games:bfsel:mudo pt
-games:bfsel:mudo:folga pt
-games:bfsel:mudo:trancado pt
-games:bfsel:mudo:x2 pt
-reels
-reels:x2 pt
-reels:light pt
-reels:w=900:h=620 pt
-reels:w=1920:h=1040 pt
-reels:vazio
-reels:vazio:w=900:h=620 pt
-reels:lendo pt
-reels:falha
-reels:falha:x2 pt
-reels:falha:w=900:h=620 pt
-reels:desligado pt
-reels:semachar pt
-reels:corte pt
-reels:muitos pt
-settings:assist pt
-settings:assist:s600 pt
+reels:falha pt
+settings:assist
+settings:assist:x2 pt
+settings:assist:s500 pt
+settings:assist:light pt
+settings:assist:w=900:h=620
+settings:assist:w=1920:h=1040 pt
+settings:assist:voice
+settings:assist:voice:s500 pt
+settings:assist:fila pt
+settings:assist:fila:s400 pt
+settings:assist:falha pt
+settings:assist:lendo pt
+settings:agent
+settings:general pt
