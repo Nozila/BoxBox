@@ -145,6 +145,8 @@ namespace BoxBox
         static Packet Pack(Mf.ISample s) { Packet k = PictureCoder.Pack(s, false); k.Sound = k.Key = true; k.Decode = long.MinValue; return k; }
         public void Press(byte[] pcm, long at, long lasts, Action<Packet> give) { Mf.ISample s = Mf.Wrap(pcm, at, lasts); try { p.Feed(s, delegate(Mf.ISample o) { give(Pack(o)); }, 100); } finally { Mf.Free(s); } }
         public void End(Action<Packet> give) { p.End(delegate(Mf.ISample o) { give(Pack(o)); }); } public void Dispose() { p.Dispose(); }
+        /// A piece of quiet as this encoder writes it, to fill where a video has no sound. null when it cannot be made.
+        public static byte[] Quiet() { byte[] last = null; try { using (SoundCoder c = new SoundCoder()) for (int i = 0; i < 8; i++) c.Press(new byte[Mixer.Frame * 4], i * 213333L, 213333, delegate(Packet p) { last = p.Data; }); } catch (TapeTrouble) { } catch (COMException) { } return last; }
     }
 
     /// The MP4 of Windows, for the cameras, which already come compressed. growing: made of parts that stand alone, so that a power cut takes only the last seconds. The recorder of games has its own, in Mp4.cs.

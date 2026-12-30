@@ -81,6 +81,16 @@ namespace BoxBox
             }
             finally { try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (IOException) { } }
         }
+        /// Finding, cutting and joining by the names of the files, and what is said when it cannot be done.
+        static void Splice_()
+        {
+            List<BoxBox.Reel_> l = new List<BoxBox.Reel_>(); foreach (string g in new string[] { "Lua Torta", "Mar de Vidro", "Maçã" }) l.Add(new BoxBox.Reel_ { File = @"X:\v\" + g + " 1.mp4", Game = g, When = new DateTime(2026, 12, 29, 21, 5, 0) }); Check("procura por parte do nome, sem acento e em qualquer ordem", Splice.Find(l, "torta lua").Count == 1 && Splice.Find(l, "MACA").Count == 1 && Splice.Find(l, "29/12").Count == 3 && Splice.Find(l, " ").Count == 3 && Splice.Find(l, "zebra").Count == 0); Check("o começo do corte cai em uma imagem inteira", Splice.Door(new List<double> { 0, 2, 4 }, 3.9) == 2 && Splice.Door(new List<double> { 0, 2, 4 }, 4) == 4 && Splice.Door(new List<double>(), 9) == 0 && Splice.Span(75) == "1:15" && Splice.Span(3675) == "1:01:15");
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<byte[]> quiet = Splice.Quiet; try
+            {
+                Splice.Quiet = delegate { return new byte[] { 1, 2, 3 }; }; string a = Path.Combine(dir, "a.mp4"), b = Path.Combine(dir, "b.mp4"), c = Path.Combine(dir, "c.mp4"); foreach (string f in new string[] { a, b, c }) using (Mp4Film x = Film_(f, 4, f == c ? 1280 : 1920, f == a ? new string[] { "Tudo junto", "Jogo", "Microfone" } : new string[] { "Tudo junto" })) x.Close(); byte[] before = File.ReadAllBytes(a); string one = Splice.Cut(a, 2, 3, null), two = Splice.Cut(a, 2, 3, null); Check("o corte ganha nome próprio e o original fica igual", Path.GetFileName(one) == "a corte.mp4" && Path.GetFileName(two) == "a corte (2).mp4" && Convert.ToBase64String(File.ReadAllBytes(a)) == Convert.ToBase64String(before) && Math.Abs(Mp4Movie.Read(one).Picture.Ends - 1) < .01); string all = Splice.Join(new string[] { a, b }, null); Mp4Movie m = Mp4Movie.Read(all); Check("junta e completa a faixa que falta", Path.GetFileName(all) == "a junto.mp4" && Math.Abs(m.Picture.Ends - 8) < .01 && m.Lines.Count == 4); string why = null; try { Splice.Join(new string[] { a, c }, null); } catch (TapeTrouble e) { why = e.Message; } Check("tamanhos diferentes: diz por quê e não deixa nada", why != null && why.Contains("diferentes") && Directory.GetFiles(dir).Length == 6); why = null; File.WriteAllText(Path.Combine(dir, "x.mp4"), "isto não é um vídeo"); try { Splice.Cut(Path.Combine(dir, "x.mp4"), 0, 1, null); } catch (TapeTrouble e) { why = e.Message; } Check("arquivo que não é vídeo: " + why, why != null && why.Contains("x.mp4"));
+            }
+            finally { Splice.Quiet = quiet; try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
         static short[] Flat_(short v) { short[] s = new short[960]; for (int i = 0; i < s.Length; i++) s[i] = v; return s; }
         /// A picture made here, compressed by the processor and written by Windows itself. No screen is copied and no graphics chip works.
         sealed class Painted : ILens, IPicture
