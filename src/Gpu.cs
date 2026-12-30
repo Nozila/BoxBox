@@ -143,13 +143,13 @@ namespace BoxBox
         /// Runs elevated, after the single Windows prompt. ts may be null.
         public static int Prepare(string ts)
         {
-            if (ts != null && !ThrottleStop.Valid(ts)) return 2;
+            if (ts != null && !ThrottleStop.Valid(ts)) return 2; if (Escort.Planted(true) != null) return 9; // too late for who already came in with it, and still no reason to go on
             byte[] mine = Escort.Self(Assembly.GetExecutingAssembly().Location, Marshal.GetHINSTANCE(typeof(Setup).Module)); if (mine == null) return 7; /* the folder it opened from is one that anybody writes in: only the very bytes that were allowed go on */ bool old = Directory.Exists(Before.Folder), cooling = false; string folder = New, came = Path.Combine(New, "BoxBox-vindo.exe"), helper = Path.Combine(New, "BoxBox.exe"), was = Path.Combine(Before.Folder, @"ThrottleStop\ThrottleStop.exe"); Directory.CreateDirectory(folder); foreach (string t in new string[] { GpuTask, Before.GpuTask, Steward.Task }) Schtasks("/End /TN \"" + t + "\"");
             try { File.WriteAllBytes(came, mine); if (!Put(came, helper, 10)) return 5; } finally { try { File.Delete(came); } catch (IOException) { } catch (UnauthorizedAccessException) { } } if (!Escort.Shut(folder)) return 8;
             string dll = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"ControlCenter\InsydeDCHU.dll"), own = Path.Combine(folder, "InsydeDCHU.dll"); foreach (string f in new string[] { "InsydeDCHU.dll", Firmware.Newer }) { string from = Path.Combine(Before.Folder, f), to = Path.Combine(folder, f); if (File.Exists(from) && !File.Exists(to)) File.Copy(from, to); } if (File.Exists(dll) && !File.Exists(own)) File.Copy(dll, own);
             string newer = NewerLibrary(); if (newer != null) try { File.Copy(newer, Path.Combine(folder, Firmware.Newer), true); } catch (IOException) { } catch (UnauthorizedAccessException) { } // in use, or not readable: only the battery limit depends on it
             int r = 0; try { Steward.Register(GpuTask, Steward.Xml(helper, Escort.Mode, "PT0S", 5)); } catch (Exception) { return 6; } /* never again as the person */ Steward.Settle(folder); /* from here on it renews itself */ if (ts == null && File.Exists(was) && !File.Exists(ThrottleStop.Kept)) { ts = was; cooling = string.Equals(ThrottleStop.Running(), was, StringComparison.OrdinalIgnoreCase); }
-            if (ts != null) r = ThrottleStop.Install(ts); if (r != 0) return r; if (old) { Before.Retire(Schtasks); if (cooling) RunTask(ThrottleStop.TaskName); } return 0;
+            if (ts != null) r = ThrottleStop.Install(ts); if (r != 0) return r; try { Custody.Settle(); } catch (Exception) { return 6; } if (old) { Before.Retire(Schtasks); if (cooling) RunTask(ThrottleStop.TaskName); } return 0;
         }
         /// A program that only keeps the old file open lets it change its name, and the new one takes the place. false: nothing changed.
         internal static bool Put(string from, string to, int tries)
@@ -189,9 +189,10 @@ namespace BoxBox
         /// Runs elevated, for the uninstaller: the two tasks and the folder that Prepare made. Returns 0 when nothing is left.
         public static int Clean()
         {
-            foreach (string t in new string[] { GpuTask, ThrottleStop.TaskName, Steward.Task }) { Schtasks("/End /TN \"" + t + "\""); Schtasks("/Delete /F /TN \"" + t + "\""); } Escort.End(Path.Combine(New, "BoxBox.exe"));
+            foreach (string t in new string[] { GpuTask, ThrottleStop.TaskName, Steward.Task }) { Schtasks("/End /TN \"" + t + "\""); Schtasks("/Delete /F /TN \"" + t + "\""); } Escort.End(Path.Combine(New, "BoxBox.exe")); Escort.End(ThrottleStop.Kept);
             if (Directory.Exists(Before.Folder)) Before.Retire(Schtasks); for (int i = 0; Directory.Exists(New); i++) try { Directory.Delete(New, true); } catch (IOException) { if (i == 20) return 5; Thread.Sleep(300); } catch (UnauthorizedAccessException) { if (i == 20) return 5; Thread.Sleep(300); } return 0;
         }
+        internal static void Drop(string task) { Schtasks("/Delete /F /TN \"" + task + "\""); }
         public static bool RunTask(string task) { return Schtasks("/Run /TN \"" + task + "\"") == 0; }
     }
 
