@@ -450,7 +450,7 @@ namespace BoxBox
                 {
                     double now = clock.Elapsed.TotalSeconds, passed = Math.Min(10, now - last); last = now; Interlocked.Exchange(ref temperature, meter.Read(passed, config.Ceiling)); if (now - look >= 2.9) { Look(now - look); signs.Front(Ahead(), now - look); look = now; } if (now - ports >= 60) { ports = now; Ports.Tell(Ports.Now(), Trail.Set); }
                     Trail.Beat(DateTime.Now, Repose.Alive(Eyes.Dark, gameId != 0 || Behind, held_)); Trail.Set("jogo", gameId == 0 ? "" : game); Trail.Set("energia", Plugged ? "tomada" : "bateria"); bool card = Motor.OnCard(); /* the AI of this computer keeps the chip awake, and rests by the temperature it is told */ Trail.Set("leitura", !gpu.Missing && (watching || gameId != 0 || warm || card) ? "placa" : ""); meter.Often = watching; Board(); if (gameId == 0 && Behind) { IPart part = control as IPart; if (part != null) part.Stay(); } else if (gameId == 0 && unsettled) Settle(); if (chosen != config.PowerMode && !(gameId == 0 && Behind)) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
-                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); if ((unread += passed) > 21600 && gameId == 0) { unread = 0; Scan(); } /* a computer that stays on for days still has to be read */ Brake(card, DateTime.Now); held_ = card;
+                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); if ((unread += passed) > 21600 && gameId == 0) { unread = 0; Scan(); } /* a computer that stays on for days still has to be read */ Brake(card, DateTime.Now); held_ = card; Relearn(passed);
                     if (watching || gameId != 0 || warm || card)
                     {
                         Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Ratio_(s, passed); counters.Rein.Judge(s, passed); Drive(s, front, passed); if (careful) { s.Careful = true; if (s.Cap > 0) s.Held = s.Cap; }
@@ -571,9 +571,17 @@ namespace BoxBox
             if (!stays) { if (before >= 0 && before != 2) Send(before); before = -1; Cool(false); } // only undo what was changed here
             if (session.Hot >= 60 && Scorched != null) Scorched((int)(session.Hot / 60)); Keep(session); session = null; scanIn = 10; // Windows takes a moment to write down why a program closed
         }
+        /// They did not open at the start.
+        void Matches_() { if (!Store.Shut(file)) return; List<Session> had = Session.Load(file); foreach (Session x in had) if (!sessions.Exists(delegate(Session y) { return y.When == x.When; })) sessions.Add(x); }
+        internal const double Later = 120; double waited;
+        /// What this computer taught and did not open when the program started: asked for again each two minutes, and never written over meanwhile. Costs nothing when everything opened.
+        internal void Relearn(double passed)
+        {
+            if ((waited += passed) < Later) return; waited = 0; tamer.Late(); if (thermostat != null) thermostat.Use(tamer.Use); forecast.Late(); learner.Late(); shelf.Late(); Matches_(); if (ratio.Late() && plan is PowerPlan) Chip.Share = ratio.Share;
+        }
         void Keep(Session s)
         {
-            if (s == null || s.Seconds < 120) return; if (Store.Shut(file)) { List<Session> had = Session.Load(file); foreach (Session x in had) if (!sessions.Exists(delegate(Session y) { return y.When == x.When; })) sessions.Add(x); } /* they did not open at the start */ sessions.Insert(0, s); if (sessions.Count > 200) sessions.RemoveRange(200, sessions.Count - 200); if (!Store.Write(file, Store.Js().Serialize(sessions))) problem = Lang.T("Não consegui salvar a partida.");
+            if (s == null || s.Seconds < 120) return; Matches_(); sessions.Insert(0, s); if (sessions.Count > 200) sessions.RemoveRange(200, sessions.Count - 200); if (!Store.Write(file, Store.Js().Serialize(sessions))) problem = Lang.T("Não consegui salvar a partida.");
         }
         /// The last match was cut by a crash: rebuild it from what had already reached the disk.
         void Recover()

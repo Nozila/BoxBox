@@ -249,6 +249,7 @@ namespace BoxBox
         readonly string file; Dictionary<string, Notes> all = new Dictionary<string, Notes>(); string game; double clock, miss; bool on; double earlier; readonly List<double> fps = new List<double>(); bool earlierOn;
         public Learner(string path) { file = path; all = Load(path); }
         public static Dictionary<string, Notes> Load(string path) { try { if (path != null && File.Exists(path)) return Store.Js().Deserialize<Dictionary<string, Notes>>(Store.Text(path)) ?? new Dictionary<string, Notes>(); } catch (Exception) { } return new Dictionary<string, Notes>(); }
+        internal void Late() { if (file == null || !Store.Shut(file)) return; Dictionary<string, Notes> had = Load(file); if (Store.Shut(file)) return; foreach (KeyValuePair<string, Notes> x in had) { Notes n; if (x.Value == null || x.Value.Pairs == null) continue; if (!all.TryGetValue(x.Key, out n) || n == null || n.Pairs == null || n.Pairs.Count < x.Value.Pairs.Count) all[x.Key] = x.Value; } }
         public Notes Of(string key) { Notes n; if (key == null) return new Notes(); if (!all.TryGetValue(key, out n) || n == null) all[key] = n = new Notes(); if (n.Pairs == null) n.Pairs = new List<double>(); return n; }
         public void Begin(string key) { game = key; clock = earlier = miss = 0; on = Of(key).Pairs.Count % 2 == 0; fps.Clear(); }
         /// Whether the graphics chip may be held back right now. "fits" is false when there is nothing to compare: the

@@ -22,6 +22,22 @@ namespace BoxBox
             d = new Deaf_(m) { Told = 60 }; try { d.Start(); Soon_(delegate { return d.Tried == 1; }, 3000); d.Back(true); Thread.Sleep(600); Check("quando foi o serviço que pediu para esperar, espera", d.Tried == 1); } finally { d.Dispose(); }
             System.Net.Sockets.TcpListener dead = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); dead.Start(); d = new Deaf_(m) { At = "http://127.0.0.1:" + ((System.Net.IPEndPoint)dead.LocalEndpoint).Port + "/" }; try { d.Start(); Check("a linha está aberta e ninguém fala", Soon_(delegate { return dead.Pending(); }, 5000) && d.Tried == 1); Thread.Sleep(300); d.Back(false); Thread.Sleep(500); Check("a tela que só voltou não corta a linha", d.Tried == 1); d.Back(true); Check("depois de dormir, a linha de antes é largada e outra é aberta", Soon_(delegate { return d.Tried > 1; }, 4000)); } finally { d.Dispose(); dead.Stop(); m.Dispose(); }
         }
+        /// Who does not get the turn does nothing, and what was learned and did not open comes back by itself.
+        static void Turns_T()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-vez-" + Guid.NewGuid()), was = Drawer.Folder; int wait = Drawer.Patience; Directory.CreateDirectory(dir); try
+            {
+                Drawer.Folder = dir; bool ran = false; ManualResetEvent held = new ManualResetEvent(false), go = new ManualResetEvent(false); Thread other = new Thread((ThreadStart)delegate { using (Mutex m = new Mutex(false, "BoxBox.Arquivos")) { m.WaitOne(); held.Set(); go.WaitOne(10000); m.ReleaseMutex(); } }); other.Start(); held.WaitOne(5000);
+                Drawer.Patience = 150; string said = Drawer.Alone(delegate { ran = true; return "feito"; }); Check("outro programa da casa está movendo arquivos: este não mexe e diz", !ran && said != "feito"); go.Set(); other.Join(); Drawer.Patience = 5000; Check("quando a vez chega, faz", Drawer.Alone(delegate { ran = true; return "feito"; }) == "feito" && ran);
+
+                Journey j = new Journey { Id = "um" }; j.Steps.Add(new Stride { Say = "Abrindo o Farol", State = "ok" }); Journey k = new Journey { Id = "dois" }; k.Steps.Add(new Stride { Say = "Abrindo a Lua Torta", State = "ok" }); Check("passos guardados", Journal.Keep(dir, j)); bool kept; using (new FileStream(Path.Combine(dir, Journal.Name), FileMode.Open, FileAccess.Read, FileShare.None)) kept = Journal.Keep(dir, k); Check("passos que não abriram não são trocados por um só", !kept && Journal.Load(dir).Count == 1 && Journal.Keep(dir, k) && Journal.Load(dir).Count == 2);
+
+                string f = Path.Combine(dir, "aprendido.json"), t = Path.Combine(dir, "nucleos.json"), g = Path.Combine(dir, "jogos.json"); Store.Write(f, "{\"lua\":{\"Pairs\":[0.1,0.2,0.3],\"Gain\":0.2}}"); Store.Write(t, "{\"Chip\":\"Exemplo\",\"Fast\":150,\"Fast2\":150,\"Small\":90,\"Small2\":90,\"Seconds\":5000,\"Calm\":900}"); Store.Write(g, "{\"lua\":{\"Name\":\"Lua\",\"Seconds\":3600,\"Matches\":2}}");
+                Learner l; Ratio r; Shelf s; using (new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None)) using (new FileStream(t, FileMode.Open, FileAccess.Read, FileShare.None)) using (new FileStream(g, FileMode.Open, FileAccess.Read, FileShare.None)) { l = new Learner(f); r = new Ratio(t, "Exemplo", true); s = new Shelf(g); l.Late(); Check("ainda preso: nada muda", l.Of("lua").Pairs.Count == 0 && !r.Late()); }
+                l.Note("mar", .1); Check("o pouco que veio depois não apaga o que não abriu", File.ReadAllText(f).Contains("0.3") && !File.ReadAllText(f).Contains("mar")); l.Late(); bool back = r.Late(); s.Late(); Check("abriu: o que foi aprendido volta sozinho, junto do novo", l.Of("lua").Pairs.Count == 3 && l.Of("mar").Pairs.Count == 1 && back && r.By == "seen" && Shelf.Read(g)["lua"].Seconds == 3600); l.Note("mar", .1); Dictionary<string, Learner.Notes> n = Learner.Load(f); Check("e volta a ser gravado", n["lua"].Pairs.Count == 3 && n["mar"].Pairs.Count == 2);
+            }
+            finally { Drawer.Folder = was; Drawer.Patience = wait; Wipe(dir); }
+        }
         /// What the person has is still there after a crash in the middle, a file that another program holds, a file cut in half and two programs writing at once.
         static void Kept_T()
         {

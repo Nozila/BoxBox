@@ -66,8 +66,9 @@ namespace BoxBox
         /// Beside what else it learned. null: only while the program is open.
         internal static void Use(string routines)
         {
-            string f = string.IsNullOrEmpty(routines) ? null : Path.Combine(Path.GetDirectoryName(routines) ?? "", File_); if (f == null) return; lock (gate) { if (f == path) return; path = f; known = new Dictionary<string, string>(); try { if (File.Exists(f)) known = Store.Js().Deserialize<Dictionary<string, string>>(File.ReadAllText(f)) ?? known; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } }
+            string f = string.IsNullOrEmpty(routines) ? null : Path.Combine(Path.GetDirectoryName(routines) ?? "", File_); if (f == null) return; lock (gate) { bool late = f == path && Store.Shut(f); if (f == path && (!late || (DateTime.UtcNow - tried).TotalMinutes < 2)) return; Dictionary<string, string> since = late ? known : new Dictionary<string, string>(); tried = DateTime.UtcNow; path = f; known = new Dictionary<string, string>(); try { if (File.Exists(f)) known = Store.Js().Deserialize<Dictionary<string, string>>(Store.Text(f)) ?? known; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } foreach (KeyValuePair<string, string> x in since) known[x.Key] = x.Value; }
         }
+        static DateTime tried; /* when it did not open, it is asked for again a little later */
         internal static void Forget() { lock (gate) { known = new Dictionary<string, string>(); path = null; } }
         static string Label(string host) { string[] p = Guard.Site(host).Split('.'); return p[0]; }
         /// The address with a place for the words, when the text that was typed is one of its values. Nothing else of the address stays: it may be of the person. null when the text is not there.
