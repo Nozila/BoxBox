@@ -13,9 +13,16 @@ namespace BoxBox
         {
             string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<bool> playing = Motor.Playing, had = Ai.Holds, fits = Native.Fits; Func<List<object>, string> looks = Native.Ask; Func<string, string, string, string> think = Inquiry.Think; Func<string, List<object>, Action<string>, Func<bool>, bool> stream = Runner.Stream; try
             {
-                Ai.Use(dir); Ai.Holds = delegate { return true; }; Native.Fits = delegate { return true; }; Inquiry.Think = delegate { throw new AiError(-2); }; Yielding_(looks); Unread_(); Told_();
+                Ai.Use(dir); Ai.Holds = delegate { return true; }; Native.Fits = delegate { return true; }; Inquiry.Think = delegate { throw new AiError(-2); }; Yielding_(looks); Unread_(); Told_(); Unsure_();
             }
             finally { Motor.Playing = playing; Ai.Holds = had; Native.Fits = fits; Native.Ask = looks; Inquiry.Think = think; Runner.Stream = stream; Relief.Working = null; Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); Wipe(dir); }
+        }
+        /// Nobody could check it and nothing was done: it never says that it is done.
+        static void Unsure_()
+        {
+            Check("o que já estava como a pessoa quer vale sem nenhum passo", Wits.Already("liga a névoa da varanda", "Janela: x.exe - Casa\n1 caixa Névoa da varanda [marcada]\n2 caixa Rega [desmarcada]") == "Névoa da varanda" && Wits.Already("liga a névoa da varanda", "Janela: x.exe - Casa\n1 caixa Névoa da varanda [desmarcada]") == null && Wits.Already("vê se a estufa tá fechada, se não tiver fecha", "Janela: x.exe - Casa\n1 texto Estufa fechada") == "Estufa fechada" && Wits.Already("vê se a estufa tá fechada, se não tiver fecha", "Janela: x.exe - Casa\n1 texto Estufa aberta") == null && Wits.Already("rega a horta", "Janela: x.exe - Casa\n1 texto Horta regada") == null);
+            Thinker.Edit(delegate(Thinker t) { t.Line(new List<Place> { new Place(Motor.Id, "mage-4b") }); }); Motor.Playing = delegate { return false; }; int looks = 0; Native.Ask = delegate { looks++; return "Action: Done.\n<tool_call>{\"name\": \"computer_use\", \"arguments\": {\"action\": \"terminate\", \"status\": \"success\"}}</tool_call>"; };
+            Screen_ h = new Screen_(); h.Now = Screen_.Of("app.exe", "Loja", "botão:Outro", "texto:a", "texto:b", "texto:c"); bool good; Runner r = new Runner(h, "resolve isso na página pra mim", null, new List<string>()); r.Patience = 100; string end = r.Run(out good); Check("a IA que olha diz pronto sem ter feito nada: ouve isso uma vez, e depois ele conta que não confirmou (" + looks + ", " + end + ")", !good && looks == 2 && h.Acts.Count == 0 && end.StartsWith(Lang.T("Não consegui confirmar na tela que ficou pronto: ")));
         }
         /// What was asked is written on the screen in the verb of the request: that ends it, without one more look.
         static void Told_()
