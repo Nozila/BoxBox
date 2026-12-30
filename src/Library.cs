@@ -219,7 +219,7 @@ namespace BoxBox
         public Shelf(string path) { file = path; games = Read(path); }
         public static Dictionary<string, GameInfo> Read(string path)
         {
-            try { if (File.Exists(path)) return Store.Js().Deserialize<Dictionary<string, GameInfo>>(Store.Text(path)) ?? new Dictionary<string, GameInfo>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* it did not open now, which is not being broken */ catch (Exception) { try { File.Copy(path, path + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            try { if (File.Exists(path)) return Store.Parsed<Dictionary<string, GameInfo>>(path, null) ?? new Dictionary<string, GameInfo>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* it did not open now, which is not being broken */ catch (Exception) { try { File.Copy(path, path + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             return new Dictionary<string, GameInfo>();
         }
         /// The file that did not open at the start is asked for again, without waiting for the next match.
@@ -255,6 +255,11 @@ namespace BoxBox
         public static string Stamp(DateTime t) { return t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture); }
         public static DateTime Time(string s) { DateTime t; return DateTime.TryParseExact(s, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : DateTime.MinValue; }
         /// The whole file. Somebody writing or checking it at that very moment is waited for: a file in use is not a broken one.
+        /// A whole file was once taken for a broken one, in the second the program opened, and nobody knows what got in the way. So nothing is called broken before it was read three times. Why the first time failed stays written beside it, only when a later one went well.
+        internal const string Slip = "leitura-repetida.txt"; internal static T Parsed<T>(string file, Func<string, T> parse)
+        {
+            Exception why = null; for (int i = 0; ; i++) try { string s = Text(file); T x = parse != null ? parse(s) : Js().Deserialize<T>(s); if (why != null) try { File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file)), Slip), DateTime.Now + " " + Path.GetFileName(file) + "\r\n" + why); } catch (IOException) { } catch (UnauthorizedAccessException) { } return x; } catch (IOException) { throw; } catch (UnauthorizedAccessException) { throw; } catch (Exception e) { if (i == 2) throw; why = e; System.Threading.Thread.Sleep(60); }
+        }
         public static string Text(string file) { string s = Raw(file); return Dear(file) && !Sound(s) ? Mend(file, s) : s; }
         static string Raw(string file) { int most = Shut(file) ? 2 : 20; /* who did not open a moment ago is not waited for so long again */ for (int i = 0; ; i++) try { string s = File.ReadAllText(file); Shut_(file, false); return s; } catch (IOException) { if (!Again_(file, i, most)) throw; } catch (UnauthorizedAccessException) { if (!Again_(file, i, most)) throw; } }
         static bool Again_(string file, int i, int most) { bool there = File.Exists(file); if (there && i < most) { System.Threading.Thread.Sleep(50); return true; } if (there) Shut_(file, true); return false; }
