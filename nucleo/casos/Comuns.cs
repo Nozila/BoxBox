@@ -323,19 +323,13 @@ namespace BoxBox
                 case "de graça na Epic": return Given_(delegate { return Gifts.Epic(a(0), DateTime.SpecifyKind(DateTime.Parse(a(1), CultureInfo.InvariantCulture), DateTimeKind.Utc)); });
                 case "de graça na Steam": return Given_(delegate { return Gifts.Steam(a(0)); });
                 case "de graça em outras": return Given_(delegate { return Gifts.Others(a(0), DateTime.Parse(a(1), CultureInfo.InvariantCulture)); });
-                case "próxima dose": return Landed.Dose(a(0), a(1));
                 case "quanto cresceu": return Landed.Grew(a(0), a(1));
-                case "o que nega": return Landed.Denied(a(0), a(1), a(2));
                 case "em quantas vezes": return Landed.Parts(a(0), a(1));
-                case "virou resposta": return Landed.Echo(a(0), a(1), Rows_(a(2)), a(3));
-                case "muitas do pedido": return Landed.Many(a(0), a(1), Rows_(a(2)), a(3));
-                case "cabe gente": return Landed.Room(a(0), a(1));
                 case "soma do total": return Landed.Total(a(0), Wits.Figures_(a(1)));
                 case "outro assunto": return Landed.Offtopic(a(0), a(1), a(2)) ? "sim" : "não";
                 case "já venceu": return Landed.Stale(a(1), a(2), DateTime.ParseExact(a(0), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
                 case "trocar ou tirar": return Landed.Swap(a(0), a(1), a(2).Split('|'));
                 case "ainda está lá": return Landed.Still(a(0), a(1));
-                case "foi aplicado": return Landed.Applied(a(0), a(1), Rows_(a(2)), a(3));
                 case "quem faz o quê": return Landed.Role(a(0), a(1));
                 case "item do pedido": { List<string> past = new List<string>(a(2).Split('|')); return Landed.Entry(a(0), Window_(a(1), "app.exe"), delegate(string n) { return past.Contains(n); }); }
                 case "pergunta": return Runner.Asks(a(0)) ? "sim" : "não";
@@ -362,16 +356,15 @@ namespace BoxBox
                         case "escreve": { bool reply; string to, about, say; return Outbox.Split(a(1), out reply, out to, out about, out say) ? (reply ? "responde " : "") + to + "|" + about + "|" + say : null; }
                         default: return Posted_(a);
                     }
-                case "contado aqui": switch (a(0)) { case "quantos": return Landed.Tally(a(1), a(2)); case "na frente": return Landed.Lead(a(1), a(2)); case "já acabou": return Landed.Ended(a(1), a(2)); case "acabou": return Landed.Out(a(1), a(2)); case "subiu": return Landed.Rose(a(1), a(2)); case "tem": return Landed.Stocked(a(1), a(2)); case "falta": return Landed.Lacks(a(1), a(2)); case "vizinho": return Landed.Ahead(a(1), a(2)); case "período": return Landed.Period(a(1), a(2)); case "paga": return Landed.Pays(a(1), a(2)); case "a hora de": return Landed.At(a(1), a(2)); case "falta até": return Landed.Until(a(1), a(2)); case "economiza": return Landed.Saves(a(1), a(2)); case "comigo": return Landed.Heads(a(1), a(2)); case "sem preço": return Landed.Unpriced(a(1), a(2)); } break;
+                case "contado aqui": switch (a(0)) { case "já acabou": return Landed.Ended(a(1), a(2)); case "subiu": return Landed.Rose(a(1), a(2)); case "tem": return Landed.Stocked(a(1), a(2)); case "falta": return Landed.Lacks(a(1), a(2)); case "paga": return Landed.Pays(a(1), a(2)); case "a hora de": return Landed.At(a(1), a(2)); case "falta até": return Landed.Until(a(1), a(2)); case "economiza": return Landed.Saves(a(1), a(2)); case "comigo": return Landed.Heads(a(1), a(2)); case "sem preço": return Landed.Unpriced(a(1), a(2)); } break;
                 case "o certo ao lado":
                     {
                         Sight w = Window_(a(2), "app.exe"); foreach (Spot x in w.Spots) { if (x.Name.EndsWith(" (não dá)")) { x.Off = true; x.Name = x.Name.Substring(0, x.Name.Length - 9); } int k = x.Name.LastIndexOf(" ["); if (k > 0 && x.Name.EndsWith("]")) { x.Mark = x.Name.Substring(k + 2, x.Name.Length - k - 3); x.Name = x.Name.Substring(0, k); } }
                         List<string> had = new List<string>(a(4).Split('|')); Predicate<string> past = delegate(string n) { return had.Contains(n); };
-                        switch (a(0)) { case "só um": return Landed.Only(a(1), w, past); case "opção": return Landed.Choice(a(1), a(3), w); case "caixa": return Landed.Ticked(a(1), a(3), w, past); case "guarda": return Wits.Keeps(a(1), a(3), w, past); case "falta salvar": return Wits.Unsaved(a(1), a(3), w, past); case "melhor": return Landed.Rather(a(1), a(3), w); case "caminhos": return string.Join("|", Native.Ways(a(1), w, past).ToArray()); case "lixeira": return Landed.Bins(a(1), w, past); case "sem perder": return Landed.Leaving(a(1), a(3), a(5), w, past); case "sai daqui": return Native.Leaves(a(1), w, past); case "caixa pronta": return Landed.Boxed(a(1), new List<string>(a(3).Split('|')), w, past); case "hora antiga": return Landed.Unmoved(a(1), w, past); case "um passo": return Landed.Notch(a(1), w); case "chegou no número": return Landed.Level(a(1), w); case "mesmo verbo": return Landed.Meant(a(1), Native.Ways(a(1), w, past)); case "volta cedo": return Native.Hasty(a(1), w, w.Spots.Find(delegate(Spot x) { return x.Name == a(3); }), past) ? "sim" : "não"; } break;
+                        switch (a(0)) { case "só um": return Landed.Only(a(1), w, past); case "opção": return Landed.Choice(a(1), a(3), w); case "guarda": return Wits.Keeps(a(1), a(3), w, past); case "falta salvar": return Wits.Unsaved(a(1), a(3), w, past); case "melhor": return Landed.Rather(a(1), a(3), w); case "caminhos": return string.Join("|", Native.Ways(a(1), w, past).ToArray()); case "lixeira": return Landed.Bins(a(1), w, past); case "sem perder": return Landed.Leaving(a(1), a(3), a(5), w, past); case "sai daqui": return Native.Leaves(a(1), w, past); case "hora antiga": return Landed.Unmoved(a(1), w, past); case "mesmo verbo": return Landed.Meant(a(1), Native.Ways(a(1), w, past)); case "volta cedo": return Native.Hasty(a(1), w, w.Spots.Find(delegate(Spot x) { return x.Name == a(3); }), past) ? "sim" : "não"; } break;
                     }
                 case "linhas novas": { string l = string.Join(" | ", Native.News(new HashSet<string>(a(0).Split('|')), new HashSet<string>(a(1).Split('|')), a(2), a(3), a(4) == "" ? null : a(4), a(5) == "" ? null : a(5)).ToArray()); return l == "" ? null : l; }
                 case "foi ditado": return Landed.Dictated(a(0), a(1));
-                case "contador subiu": return Landed.Scored(a(0), a(1), a(2), a(3));
                 case "uma palavra mudou": return Landed.Shifted(a(0), a(1), a(2));
                 case "em outra língua": return Wits.Foreign(a(0), a(1), a(2)) ? "sim" : "não";
                 case "falta valer": return Wits.Pending(a(0), a(1), a(2));

@@ -182,7 +182,7 @@ pub(crate) fn told(mind: &dyn Mind, request: &str, screen: &str, now: Moment, mo
     if !found || looks(mind) && only_leads(plain(&line).trim(), screen) {
         return None;
     }
-    if let Some(at) = landed::denied(request, &says, screen).or_else(|| elsewhen(request, &says, screen)).or_else(|| turn(request, &says, screen)).or_else(|| backed(request, &says, &line, screen)) {
+    if let Some(at) = elsewhen(request, &says, screen).or_else(|| turn(request, &says, screen)).or_else(|| backed(request, &says, &line, screen)) {
         return Some(at);
     }
     if astray(request, &says, &line, screen) || offtopic(request, &format!("{says} {line}"), screen) {

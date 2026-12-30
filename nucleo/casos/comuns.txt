@@ -630,26 +630,10 @@ nada	última ou primeira	quem ganhou a corrida?	Leo.	Janela: x.exe - Eleição\n
 Caio, 1.250,5 votos	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 1.250,5 votos
 Ana, 17 points	última ou primeira	who won?	Leo	Janela: x.exe - Eleição\n1 item Leo, 9 points\n2 item Ana, 17 points\n3 item Caio, 12 points
 nada	última ou primeira	quem não ganhou?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
-3 partes de R$ 30,00	veio o pedido	racha a conta em três partes iguais		Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
-3 partes de R$ 30,00	veio o pedido	racha a conta em três partes iguais	Mesa 7|Total: R$ 90,00	Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
 nada	veio o pedido	racha a conta em cinco partes iguais		Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
 nada	veio o pedido	racha a conta em três partes iguais	3 partes de R$ 20,00	Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
 Papel de parede: Padrão	veio o pedido	volta o papel de parede pro normal	Papel de parede: Mar	Janela: x.exe - Aparência\n1 texto Papel de parede: Padrão
 Letra: Original	veio o pedido	deixa a letra no padrão	Letra: Grande	Janela: x.exe - Aparência\n1 texto Letra: Original
-Sim. Barco das 10:00, 12 lugares, 10 ocupados.	cabe gente	ainda cabe mais gente no barco das dez?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-Não. Barco das 09:00, 12 lugares, 12 ocupados.	cabe gente	ainda cabe mais gente no barco das nove?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-Sim. Barco das 09:00, 12 lugares, 12 ocupados.	cabe gente	o barco das 9 tá cheio?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-Não. Barco das 10:00, 12 lugares, 10 ocupados.	cabe gente	o barco das dez está cheio?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-Não. Barco das 15:30, 12 lugares, 12 ocupados.	cabe gente	tem vaga no barco das 3 e meia da tarde?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-nada	cabe gente	tem vaga no barco das onze?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-nada	cabe gente	quantas vagas tem no barco das dez?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-nada	cabe gente	tem vaga no barco?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-nada	cabe gente	ainda cabe mais gente no barco das dez	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-Sim. Cerâmica, 8 vagas, 5 inscritos.	cabe gente	tem vaga na oficina de cerâmica?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
-Sim. Bordado: 6 vagas, 6 inscritos.	cabe gente	lotou o bordado?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
-nada	cabe gente	tem lugar na horta?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
-nada	cabe gente	tem vaga na de dança?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
-Sim. Cerâmica, 8 vagas, 5 inscritos.	cabe gente	is there room in cerâmica?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
 R$ 205,50 (R$ 120,00 + R$ 85,50)	soma do total	no total, quanto deu o conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
 R$ 205,50 (R$ 120,00 + R$ 85,50)	soma do total	ao todo quanto ficou o conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
 nada	soma do total	quanto deu a madeira?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
@@ -696,14 +680,6 @@ nada	ainda está lá	a sala toda: tira a falta do Leo	Janela: x.exe - Diário da
 nada	ainda está lá	tira a falta da Bia	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
 nada	ainda está lá	o Leo e a Helena vieram, tira a falta deles	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
 nada	ainda está lá	a Helena veio, tira a falta dela?	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
-Alterações aplicadas: vibração desligada	foi aplicado	acaba com essa vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-nada	foi aplicado	liga a vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-Alterações aplicadas: vibração desligada	foi aplicado	desliga a vibração	Salvar tudo		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-nada	foi aplicado	acaba com essa vibração	Voltar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-nada	foi aplicado	acaba com essa vibração	Aplicar	Alterações aplicadas: vibração desligada	Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-nada	foi aplicado	acaba com esse brilho	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-nada	foi aplicado	a vibração tá desligada?	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-nada	foi aplicado	desliga a vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Vibração não foi salva: erro
 Solo: Helena	quem faz o quê	quem vai cantar o solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
 Piano: Leo	quem faz o quê	e quem toca piano?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
 Regência: Ana Lua	quem faz o quê	quem é que faz a regência no coral?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
@@ -950,17 +926,6 @@ I didn't find anything about this in our conversations. ¦ Certo. ¦ I found 2 c
 Timer for 2 hours. It goes off at 11:12 AM. ¦ Scheduled: / • Timer: time left 2 hours ¦ Scheduled: / • Timer: time left 1 second ¦ I'll remind you Mar 5 at 12:00 PM: renew the card. ¦ Scheduled: / • Timer: time left 1 second / • Renew the card, Mar 5 at 12:00 PM	conversa em inglês	2026-12-30 09:12	timer for 2 hours ¦ my reminders ¦ +125 my reminders ¦ remind me on March 5 at noon to renew the card ¦ my reminders
 I found 2, newest first: / • Downloads/light bill.pdf, 1 KB, DIA / • Documents/light_bill.txt, 1 KB, DIA ¦ I couldn't find a file with “rocket” in the name in your folders. # ~/Documents/big.txt, ~/Documents/light_bill.txt, ~/Downloads/light bill.pdf	disco em inglês	Downloads/light bill.pdf|Documents/light_bill.txt=12345|Documents/big.txt	diz find the file light bill ¦ diz find the file rocket
 May I send this to the Recycle Bin? / • ~/Downloads/a.txt / To do it, say “go ahead”. ¦ I sent 1 file to the Recycle Bin. You can restore them from there. ¦ I moved 1 file to ~/Pictures. To go back, say “undo the files”. ¦ I copied 1 file to ~/Pictures/Casa. To go back, say “undo the files”. ¦ I moved 1 copy to the Recycle Bin. ¦ May I send this to the Recycle Bin? / • ~/Pictures/b.txt / To do it, say “go ahead”. ¦ All right, I didn't do it. # ~/Downloads/a.txt.lixo, ~/Pictures/Casa/b.txt.lixo, ~/Pictures/b.txt	disco em inglês	Downloads/a.txt|Downloads/b.txt	pergunta lixeira;a.txt; ¦ diz yes ¦ mexe mover;b.txt;Imagens ¦ mexe copiar;b.txt;Imagens/Casa ¦ diz desfaz os arquivos ¦ pergunta lixeira;b.txt; ¦ diz no
-14:15.	próxima dose	que horas o Leo toma o xarope de novo?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15
-14:15.	próxima dose	quando é a próxima dose?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15
-nada	próxima dose	que horas foi a última dose?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15
-nada	próxima dose	o Leo toma de novo?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15
-14:15.	próxima dose	what time is the next one?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15
-02:30 do dia seguinte.	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 20h30
-00:00 do dia seguinte.	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 18:00
-nada	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15\n3 texto Próxima dose: 14:15
-nada	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15\n3 texto A cada 8 horas
-nada	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto A cada 30 horas\n2 texto Última dose: hoje, 08:15
-08:15 do dia seguinte.	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto A cada 24 horas\n2 texto Última dose: hoje, 08:15
 7 andares.	quanto cresceu	quantos andares a obra subiu esse ano?	Janela: x.exe - Obra da ponte\n1 texto Em janeiro: 4 andares\n2 texto Hoje: 11 andares\n3 texto Prazo: 20 meses
 nada	quanto cresceu	quantos andares a obra perdeu?	Janela: x.exe - Obra da ponte\n1 texto Em janeiro: 4 andares\n2 texto Hoje: 11 andares\n3 texto Prazo: 20 meses
 nada	quanto cresceu	quantos metros a obra subiu?	Janela: x.exe - Obra da ponte\n1 texto Em janeiro: 4 andares\n2 texto Hoje: 11 andares\n3 texto Prazo: 20 meses
@@ -973,14 +938,6 @@ nada	quanto cresceu	quantos quilos a Bia perdeu?	Janela: x.exe - Bia\n1 texto An
 96800 seguidores.	quanto cresceu	quantos seguidores a página ganhou?	Janela: x.exe - Página\n1 texto No mês passado: 1200 seguidores\n2 texto Atualmente: 98000 seguidores
 nada	quanto cresceu	quantos seguidores a página ganhou?	Janela: x.exe - Página\n1 texto No mês passado: 1200 seguidores\n2 texto Antes: 100 seguidores\n3 texto Atualmente: 98000 seguidores
 nada	quanto cresceu	quantos seguidores a página ganhou?	Janela: x.exe - Página\n1 texto No mês passado: 1200 seguidores\n2 texto Hoje: 98 curtidas
-12/08, visível daqui.	o que nega	quando é o próximo eclipse que dá pra ver daqui?	20/01, não visível daqui	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
-nada	o que nega	quando é o próximo eclipse?	20/01, não visível daqui	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
-nada	o que nega	quando é o próximo que dá pra ver?	12/08, visível daqui	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
-nada	o que nega	quando é o próximo que não dá pra ver?	20/01, não visível daqui	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
-12/08, visível daqui.	o que nega	which is the first one that I can see?	20/01, não visível daqui.	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
-nada	o que nega	quando é o próximo que dá pra ver?	99/99, não visível	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
-10:00, climatizado.	o que nega	qual o próximo ônibus com wifi?	08:00, não climatizado	Janela: x.exe - Ônibus\n1 item 08:00, não climatizado\n2 item 09:00, não climatizado\n3 item 10:00, climatizado [novo]
-nada	o que nega	qual o próximo ônibus com ar?	08:00, não climatizado	Janela: x.exe - Ônibus\n1 item 08:00, não climatizado
 Sim. Cartão: em até 12 vezes sem juros.	em quantas vezes	dá pra pagar em 10 vezes?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
 Sim. Cartão: em até 12 vezes sem juros.	em quantas vezes	posso parcelar em 12x?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
 Não. Cartão: em até 12 vezes sem juros.	em quantas vezes	dá pra pagar em 18 vezes?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
@@ -988,22 +945,6 @@ nada	em quantas vezes	paga em 10 vezes	Janela: x.exe - Pagamento\n1 texto Pix: 5
 nada	em quantas vezes	dá pra pagar no pix?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
 Sim. Cartão: em até 12 vezes sem juros.	em quantas vezes	can i pay in 3 installments?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
 nada	em quantas vezes	dá pra pagar em 10 vezes?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros\n3 texto Boleto: até 3 parcelas
-Sua resposta: não vou	virou resposta	avisa a Ana que eu não vou poder ir	Não vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
-nada	virou resposta	avisa a Ana que eu vou	Não vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
-nada	virou resposta	avisa a Ana que eu não vou poder ir	Não vou	Sua resposta: não vou	Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
-nada	virou resposta	eu não vou na festa?	Não vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
-nada	virou resposta	avisa que não vou e depois fecha	Não vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
-nada	virou resposta	avisa que não vou	Vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
-nada	virou resposta	avisa que eu não vou	Não vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou mais\n2 botão Mudar resposta
-Linha 6, vazia, no fim da tabela	muitas do pedido	acrescenta uma linha no fim dessa tabela	Inserir linha abaixo		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
-nada	muitas do pedido	acrescenta uma linha no fim dessa tabela	Ver linha		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
-nada	muitas do pedido	acrescenta uma linha no fim dessa tabela	Inserir coluna		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
-nada	muitas do pedido	acrescenta uma linha no fim dessa tabela	Inserir linha abaixo	Linha 6, vazia, no fim da tabela	Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
-nada	muitas do pedido	acrescenta uma linha no começo dessa tabela	Inserir linha acima		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
-nada	muitas do pedido	acrescenta uma linha no fim dessa tabela?	Inserir linha abaixo		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
-nada	muitas do pedido	acrescenta uma linha no fim dessa tabela	Inserir linha abaixo		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela\n3 botão Confirmar
-nada	muitas do pedido	acrescenta uma linha no fim dessa tabela	Inserir linha abaixo		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela\n3 botão Inserir
-nada	muitas do pedido	cancela a reserva da sala azul	Cancelar reserva		Janela: x.exe - Salas\n1 texto Erro ao cancelar a reserva da sala azul
 Espaço do texto: 2,5	veio o pedido	deixa dois e meio de espaço nesse texto	Espaço do texto: 1,0	Janela: x.exe - Texto\n1 texto Espaço do texto: 2,5
 nada	veio o pedido	deixa dois e meio de espaço nesse texto	Espaço do texto: 1,0	Janela: x.exe - Texto\n1 texto Espaço do texto: 2,0
 Espaço do texto: 3,5	veio o pedido	deixa 3 e meio de espaço nesse texto	Espaço do texto: 1,0	Janela: x.exe - Texto\n1 texto Espaço do texto: 3,5
@@ -1011,8 +952,6 @@ bota 1,5 de margem	o que se quer	bota um e meio de margem
 poe sete e meio	o que se quer	põe sete e meio
 e meio dia e meio	o que se quer	é meio dia e meio
 2,5, 	o que se quer	2 e meio, 3 não
-Sim. Barco das 09:00, 12 lugares, 12 ocupados.	cabe gente	o barco das 9 tá cheio?	Janela: x.exe - Passeios\n1 item Barco das 09:00, 12 lugares, 12 ocupados
-Sim. Barco das 09:00, 12 lugares, 12 ocupados.	cabe gente	o barco das nove tá lotado?	Janela: x.exe - Passeios\n1 item Barco das 09:00, 12 lugares, 12 ocupados
 não	outro assunto	onde ele explica como trocar a corrente?	Corrente, página 9	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
 sim	outro assunto	onde ele explica como se limpa a corrente?	Corrente, página 9	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
 não	outro assunto	em que página ensina como eu ajustar o freio?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
@@ -1146,30 +1085,6 @@ Vamos de pão. 1 passo. Diga "ingredientes" para ouvir a lista ou "próximo" par
 Vamos de bolo de cenoura. 2 passos. Diga "ingredientes" para ouvir a lista ou "próximo" para seguir. / Passo 1 de 2. Bata tudo. ¦ Apaguei a receita Bolo de cenoura. ¦ nada	conversa	2026-12-30 10:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29 10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29 10:00:00"}]}	vamos cozinhar o bolo ¦ apaga a receita bolo de cenoura ¦ próximo
 Vamos de pão. 1 passo. Diga "ingredientes" para ouvir a lista ou "próximo" para seguir. / Passo 1 de 1. Sove. ¦ Anotado: faltou sal. ¦ Lembro você hoje às 10:10: ver o forno. ¦ Não achei isso nos ingredientes. ¦ Receita encerrada. Bom apetite!	conversa	2026-12-30 10:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29 10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29 10:00:00"}]}	cozinhar pão ¦ anota que faltou sal ¦ me lembra de ver o forno em 10 minutos ¦ quanto é 3 vezes 4 ¦ sair
 # o que se conta aqui, o certo ao lado do que foi escolhido, e o que já acabou
-2 colmeias.	contado aqui	quantos	quantas colmeias estão vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
-1 colmeias.	contado aqui	quantos	quantas colmeias estão cheias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
-nada	contado aqui	quantos	quantas colmeias tem?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
-nada	contado aqui	quantos	quantas abelhas estão vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
-nada	contado aqui	quantos	quantas colmeias estão vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, quase vazia\n3 item Colmeia C, vazia
-2 many.	contado aqui	quantos	how many colmeias are vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
-Rafa, 44 pontos	contado aqui	na frente	quem tá na frente na gincana?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-Bia, 28 pontos	contado aqui	na frente	quem está em último?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-Bia, 28 pontos	contado aqui	na frente	quem tem menos pontos?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-nada	contado aqui	na frente	quem tem mais gols?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-nada	contado aqui	na frente	quem não está na frente?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-nada	contado aqui	na frente	quem está em segundo?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-Pote B, há 40 dias	contado aqui	na frente	qual pote tá guardado há mais tempo?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 40 dias
-nada	contado aqui	na frente	quem senta na frente?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 40 dias
-Pote B, há 40 dias	contado aqui	na frente	qual pote tem mais dias?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 40 dias
-nada	contado aqui	na frente	quem tá na frente?	Janela: x.exe - Gincana\n1 item Ana, 44 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-nada	contado aqui	na frente	qual pote tá guardado há mais tempo?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 2 semanas
-nada	contado aqui	na frente	quem tem mais tempo?	Janela: x.exe - Prova\n1 item Ana, 3 de 10 pontos\n2 item Leo, 5 de 10 pontos
-Preta.	contado aqui	acabou	que linha acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
-nada	contado aqui	acabou	que linha tem mais?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
-nada	contado aqui	acabou	que linha não acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
-nada	contado aqui	acabou	que horas acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
-nada	contado aqui	acabou	que linha acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 0\n2 item Preta, 0\n3 item Cinza, 6 novelos
-nada	contado aqui	acabou	qual acabou?	Janela: x.exe - Linhas\n1 item Vermelha, pouca\n2 item Preta, 0\n3 item Cinza, 6 novelos
 R$ 1.023,50.	contado aqui	subiu	quanto a água subiu desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
 nada	contado aqui	subiu	quanto a água baixou desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
 nada	contado aqui	subiu	quantos por cento a água subiu desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
@@ -1186,17 +1101,6 @@ nada	contado aqui	tem	tem tomada?	Janela: x.exe - Salão\n1 texto Bancadas: 5, n
 nada	contado aqui	falta	quantos selos eu tenho?	Janela: x.exe - Clube\n1 texto Você tem 150 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
 nada	contado aqui	falta	quantos selos ainda faltam pro boné?	Janela: x.exe - Clube\n1 texto Você tem 150 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
 nada	contado aqui	falta	quantos selos ainda faltam pra garrafa?	Janela: x.exe - Clube\n1 texto Você tem 250 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
-2. Leo, 80	contado aqui	vizinho	quem tá logo na minha frente?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 2. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
-4. Bia, 60	contado aqui	vizinho	quem vem atrás de mim?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 2. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
-nada	contado aqui	vizinho	quem tá em primeiro?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 2. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
-nada	contado aqui	vizinho	quem tá na minha frente?	Janela: x.exe - R\n1 item 1. Você, 90\n2 item 2. Leo, 80
-nada	contado aqui	vizinho	quem tá na minha frente?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 5. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
-Não. Piscina no sábado: 08:00 às 12:00.	contado aqui	período	posso usar a piscina no sábado de tarde?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
-Sim. Piscina no sábado: 08:00 às 12:00.	contado aqui	período	posso usar a piscina no sábado de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
-nada	contado aqui	período	posso usar a piscina no domingo de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
-nada	contado aqui	período	posso usar a quadra no sábado de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
-nada	contado aqui	período	a piscina não abre no sábado de tarde?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
-nada	contado aqui	período	posso usar a piscina no sábado de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 10:00 às 12:00
 Não. Só aceitamos dinheiro.	contado aqui	paga	dá pra pagar com pix?	Janela: x.exe - Banca\n1 texto Só aceitamos dinheiro
 Sim. Só aceitamos dinheiro.	contado aqui	paga	aceita dinheiro?	Janela: x.exe - Banca\n1 texto Só aceitamos dinheiro
 nada	contado aqui	paga	dá pra pagar em 3 vezes no cartão?	Janela: x.exe - Banca\n1 texto Só aceitamos dinheiro
@@ -1213,18 +1117,12 @@ Levar na varanda	o certo ao lado	opção	não quero ir no salão, manda levar me
 nada	o certo ao lado	opção	não quero ir no salão, manda levar meu almoço na varanda	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Levar na varanda	
 nada	o certo ao lado	opção	hoje não vou almoçar	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Sem almoço	
 nada	o certo ao lado	opção	não quero ir no salão, manda levar meu almoço na varanda	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Confirmar	
-Salvar ficha	o certo ao lado	caixa	esconde o telefone da minha ficha	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
-nada	o certo ao lado	caixa	esconde o bairro	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
-nada	o certo ao lado	caixa	esconde o telefone da minha ficha	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	Salvar ficha
-nada	o certo ao lado	caixa	mostra o telefone na ficha	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
-Salvar ficha	o certo ao lado	caixa	mostra o telefone na ficha	Ficha|caixa:Mostrar telefone [marcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
 Ativar	o certo ao lado	falta salvar	põe o alarme no modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
 nada	o certo ao lado	falta salvar	põe o alarme no modo noite	Alarme|opção:Noite|opção:Festa|botão:Ativar	Noite	
 Ativar	o certo ao lado	guarda	põe o alarme no modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
 nada	o certo ao lado	guarda	tira o alarme do modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
 nada	o certo ao lado	guarda	põe o alarme no modo festa	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
 nada	o certo ao lado	guarda	põe o alarme no modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	Ativar
-Desligar	o certo ao lado	melhor	desativa só os avisos de entrega	Desligar avisos de entrega? - Correio|texto:Você não verá mais nada.|botão:Agora não|botão:Desligar	Agora não	
 nada	o certo ao lado	melhor	não mexe nos avisos de entrega	Desligar avisos de entrega? - Correio|texto:Você não verá mais nada.|botão:Agora não|botão:Desligar	Agora não	
 nada	o certo ao lado	melhor	desativa só os avisos da conta	Bloquear conta? - Correio|botão:Cancelar|botão:Bloquear	Cancelar	
 Mudar horário	o certo ao lado	melhor	passa a vacina das 9 pras 10	Vacina|botão:Mudar dia|botão:Mudar horário|botão:Voltar	Mudar dia	
@@ -1242,12 +1140,6 @@ comprar tinta azul	foi ditado	anota aí: comprar tinta azul	buy blue paint
 Comprar tinta	foi ditado	anota aí: comprar tinta azul	Comprar tinta
 blue paint	foi ditado	procura tinta azul	blue paint
 volto às 18	foi ditado	escreve um bilhete: volto às 18	back at 6 pm
-Casa: 3	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-nada	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-nada	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 1 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-nada	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 4, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-nada	contador subiu	soma dois pontos da casa	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-nada	contador subiu	ponto da casa! soma aí	Limpar	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
 Bota de couro, número 40	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 40\n2 item Meia, única
 nada	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 41\n2 item Meia, única
 nada	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única
@@ -1402,15 +1294,11 @@ nada	o certo ao lado	mesmo verbo	corta o gás	Fogão - Casa|botão:Fechar regist
 Fixar	o certo ao lado	mesmo verbo	prende a primeira coluna	Lista|menu:Ocultar coluna|menu:Fixar|menu:Tela cheia		
 nada	o certo ao lado	mesmo verbo	prende a primeira coluna	Lista|menu:Ocultar coluna|menu:Fixar|menu:Tela cheia		Fixar
 Notificar	o certo ao lado	mesmo verbo	avisa a turma do atraso	Turma|botão:Notificar|botão:Editar		
-Cadeira 3, janela, livre	o certo ao lado	melhor	escolhe uma na janelinha pra mim	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
-Cadeira 3, janela, livre	o certo ao lado	melhor	escolhe uma na janela	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
 nada	o certo ao lado	melhor	escolhe uma no corredor	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
 nada	o certo ao lado	melhor	escolhe uma cadeira	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
 nada	o certo ao lado	melhor	não quero na janela, escolhe outra	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
 nada	o certo ao lado	melhor	escolhe a ocupada da janela	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
-Fixar a primeira linha	o certo ao lado	melhor	prende a primeira linha	Fixar - Lista|opção:Fixar a primeira coluna|opção:Fixar a primeira linha	Fixar a primeira coluna	
 nada	o certo ao lado	melhor	prende a primeira linha	Fixar - Lista|opção:Fixar a primeira coluna|opção:Fixar a primeira linha	Fixar a primeira linha	
-Fixar a primeira coluna	o certo ao lado	melhor	prende a primeira coluna	Fixar - Lista|opção:Fixar a primeira coluna|opção:Fixar a primeira linha	Fixar a primeira linha	
 nada	o certo ao lado	melhor	prende a linha, sem a coluna	Fixar - Lista|opção:Fixar a primeira coluna|opção:Fixar a primeira linha	Fixar a primeira coluna	
 Quarta, 09:30	o certo ao lado	melhor	marca a vacina de manhã	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Quinta, 19:00	Terça, 15:30	
 nada	o certo ao lado	melhor	marca a vacina de tarde	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Quinta, 19:00	Terça, 15:30	
@@ -1767,55 +1655,12 @@ nada	contado aqui	sem preço	quanto custa a entrada?	Janela: x.exe - Tela\n1 tex
 nada	contado aqui	sem preço	quanto custa a entrada?	Janela: x.exe - Tela\n1 texto Domingo\n2 texto Teatro\n3 texto Entrada gratuita
 nada	contado aqui	sem preço	quanto custa a entrada?	Janela: x.exe - Tela\n1 texto Domingo\n2 texto Meia: R$ 20,00
 nada	contado aqui	sem preço	quanto custa a entrada?	Janela: x.exe - Tela\n1 texto Domingo
-Compras no exterior: desmarcada	o certo ao lado	caixa pronta	trava só as compras no exterior, o resto deixa funcionando	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no exterior|Desligar	
-nada	o certo ao lado	caixa pronta	libera as compras no exterior	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no exterior|Desligar	
-nada	o certo ao lado	caixa pronta	trava as compras	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no exterior|Desligar	
-nada	o certo ao lado	caixa pronta	não trava as compras no exterior	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no exterior|Desligar	
-nada	o certo ao lado	caixa pronta	bloqueia compras no exterior?	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no exterior|Desligar	
-nada	o certo ao lado	caixa pronta	trava só as compras no exterior	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Voltar	
-nada	o certo ao lado	caixa pronta	trava só as compras no exterior	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar|botão:Salvar	Compras no exterior|Desligar	
-Compras no exterior: desmarcada	o certo ao lado	caixa pronta	trava só as compras no exterior	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar|botão:Salvar	Compras no exterior|Desligar	Salvar
-Compras no débito: marcada	o certo ao lado	caixa pronta	liga as compras no débito	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no débito	
 Mudar horário	o certo ao lado	hora antiga	passa a reunião das 14 pras 15	Reunião|texto:Terça, 14:00|botão:Mudar dia|botão:Mudar horário		
 Mudar horário	o certo ao lado	hora antiga	passa a reunião das 14h pras 15:30	Reunião|texto:Terça, 14:00|botão:Mudar dia|botão:Mudar horário		
 nada	o certo ao lado	hora antiga	passa a reunião das 9 pras 10	Reunião|texto:Terça, 14:00|botão:Mudar dia|botão:Mudar horário		
 nada	o certo ao lado	hora antiga	a reunião passou das 14 pras 15?	Reunião|texto:Terça, 14:00|botão:Mudar dia|botão:Mudar horário		
 nada	o certo ao lado	hora antiga	passa a reunião das 14 pras 15	Reunião|texto:Terça, 14:00|botão:Mudar dia|botão:Mudar horário		Mudar horário
 nada	o certo ao lado	hora antiga	passa a reunião das 14 pras 15	Reunião|texto:Terça, 15:00|botão:Mudar horário		
-Mais frio	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-Mais quente	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 17 °C|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 19 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-Mais quente	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 18 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|texto:Lá fora, 31 graus		
-nada	o certo ao lado	um passo	põe o ar mais frio	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	um passo	o ar tá em 19 graus?	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	um passo	não põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	um passo	põe o ar em 22 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Desligar		
-+	o certo ao lado	um passo	deixa o volume em 30	Som|texto:Volume: 24|botão:+|botão:-		
-nada	o certo ao lado	um passo	deixa o volume em 30	Som|texto:Volume: 30|botão:+|botão:-		
-nada	o certo ao lado	um passo	deixa o volume em 30	Som|texto:Canal: 24|botão:+|botão:-		
-nada	o certo ao lado	um passo	deixa o volume em 30	Som|texto:Volume: 24 de 100|botão:+|botão:-		
-Aumentar brilho	o certo ao lado	um passo	coloca o brilho em 80%	Tela|texto:Brilho 60%|botão:Aumentar brilho|botão:Diminuir brilho		
-Down	o certo ao lado	um passo	set the volume to 30	Som|texto:Volume 40|botão:Volume up|botão:Up|botão:Down		
-nada	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 17 °C|botão:Mais frio|botão:Mais quente|botão:Desligar		
-Ligado, 19 graus	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 19 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 18 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|texto:Lá fora, 31 graus		
-nada	o certo ao lado	chegou no número	põe o ar mais frio	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	chegou no número	o ar tá em 19 graus?	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	chegou no número	não põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-Ligado, 22 graus	o certo ao lado	chegou no número	põe o ar em 22 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
-nada	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Desligar		
-nada	o certo ao lado	chegou no número	deixa o volume em 30	Som|texto:Volume: 24|botão:+|botão:-		
-Volume: 30	o certo ao lado	chegou no número	deixa o volume em 30	Som|texto:Volume: 30|botão:+|botão:-		
-nada	o certo ao lado	chegou no número	deixa o volume em 30	Som|texto:Canal: 24|botão:+|botão:-		
-nada	o certo ao lado	chegou no número	deixa o volume em 30	Som|texto:Volume: 24 de 100|botão:+|botão:-		
-nada	o certo ao lado	chegou no número	coloca o brilho em 80%	Tela|texto:Brilho 60%|botão:Aumentar brilho|botão:Diminuir brilho		
-nada	o certo ao lado	chegou no número	set the volume to 30	Som|texto:Volume 40|botão:Volume up|botão:Up|botão:Down		
 sim	o certo ao lado	volta cedo	joga na lixeira a imagem que saiu borrada	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar	Voltar	
 Atualizar	o certo ao lado	falta salvar	troca a bota pra 39	Bota|opção:Número 38|opção:Número 39 [selecionada]|botão:Voltar|botão:Atualizar	Número 39	
 Vídeos da praia, 112 GB	mais de todos	qual pasta ocupa mais espaço?	Fotos antigas	Janela: x.exe - Tela\n1 item Fotos antigas, 38 GB\n2 item Vídeos da praia, 112 GB\n3 item Músicas, 900 MB

@@ -1,14 +1,13 @@
-//! What a screen says when two of its lines are put side by side, and a number that goes one by one: how long until the hour, how much
-//! is saved, the hour with the name of what was asked, "Mais frio" until the 21 that was asked for. The third part of `Landed` of the
-//! C#. Each rule answers only when the screen leaves one reading.
-use crate::checks::{asks, then};
+//! What a screen says when two of its lines are put side by side: how long until the hour, how much is saved, the hour with the name of what
+//! was asked. The third part of `Landed` of the C#. Each rule answers only when the screen leaves one reading.
+use crate::checks::asks;
 use crate::keen::twin;
-use crate::landed::{asked_for, only, rows, small, wanted};
-use crate::rather::{marked, taps, Past};
-use crate::rx::{escape, group, rx, Rx};
+use crate::landed::{only, rows, small};
+use crate::rather::{taps, Past};
+use crate::rx::{group, rx, Rx};
 use crate::talk::written;
-use boxbox_guarda::guard::{Sight, Spot};
-use boxbox_guarda::text::{plain, units, words};
+use boxbox_guarda::guard::Sight;
+use boxbox_guarda::text::{plain, words};
 use rust_decimal::Decimal;
 
 /// Every text and item of a screen, without the number that this program writes before it.
@@ -121,38 +120,6 @@ pub fn unpriced(request: &str, screen: &str) -> Option<String> {
     Some("Não achei: esta tela não mostra o preço.".to_owned())
 }
 
-/// "Trava só as compras pela internet": the box "Compras pela internet" was pressed, the question was answered, and it is unchecked now.
-/// It is done, and pressing it again would undo it. That line, or None: when it is not as it was asked for, when there is still something
-/// to save, or when another box could be the one.
-pub fn boxed(request: &str, pressed: &[String], seen: &Sight, past: Past) -> Option<String> {
-    let t = plain(request);
-    if seen.shut.is_some() || asks(request) || then(request).is_some() || rx!(r"\b(?:nao|exceto|menos|not|except)\b").hit(&t) {
-        return None;
-    }
-    let long = |t: &str| words(t).into_iter().filter(|w| units(w) > 3 && !small(w)).collect::<Vec<_>>();
-    let ask = long(&t);
-    let same = |x: &Spot| long(&x.name).iter().filter(|w| ask.iter().any(|a| twin(a, w))).count();
-    let (mut one, mut most) = (None, 0);
-    for x in seen.spots.iter().filter(|x| x.kind == "caixa" && x.mark.is_some() && !x.name.is_empty()) {
-        let k = same(x);
-        if k > most {
-            (one, most) = (Some(x), k);
-        } else if k == most && k > 0 {
-            one = None;
-        }
-    }
-    let one = one.filter(|x| pressed.contains(&x.name))?;
-    let verb = rx!(r"^\W*(?:(?:por favor|pode|quero|please) )*([a-z]{3,})").caps(&t).map_or(String::new(), |m| group(&m, 1).to_owned());
-    let off = rx!("^(?:trav|bloque|deslig|desativ|desmar|cort|proib|impe|tir|escond|ocult|disable|block|hide|uncheck)").hit(&verb);
-    let on = rx!("^(?:lig|ativ|marc|liber|permit|mostr|exib|enable|allow|show|check)").hit(&verb);
-    if off == on || rx!("^(?:bloque|desativ|deslig|ocult|escond|nao|block|disable|hide)").hit(&plain(&one.name)) || marked(one) != on {
-        return None;
-    }
-    let keeps = rx!(r"^(?:salvar|gravar|aplicar|confirmar|atualizar|save|apply|confirm|update)\b");
-    let waits = seen.spots.iter().any(|x| x.kind == "botão" && !x.off && keeps.hit(plain(&x.name).trim()) && !past(&x.name));
-    (!waits).then(|| format!("{}: {}", one.name, one.mark.as_deref().unwrap_or("")))
-}
-
 /// "Empurra o dentista das 10 pras 11", and it says that it is done with 10:00 still on the page: the button that changes the hour, which
 /// was not pressed yet. None when the new hour is there.
 pub fn unmoved(request: &str, seen: &Sight, past: Past) -> Option<String> {
@@ -168,73 +135,4 @@ pub fn unmoved(request: &str, seen: &Sight, past: Past) -> Option<String> {
     }
     let change = rx!("^(?:mudar|trocar|alterar|remarcar|editar|change|edit) ?(?:de |o |a |the )?(?:horario|hora|time|hour)?$");
     only(taps(seen).filter(|x| change.hit(&plain(&x.name)))).filter(|x| !past(&x.name)).map(|x| x.name.clone())
-}
-
-/// "Baixa o ar pra 21 graus", with "Ligado, 23 graus", "Mais frio" and "Mais quente".
-struct Gauge {
-    want: u32,
-    now: u32,
-    line: String,
-    more: String,
-    less: String,
-}
-
-/// The number that was asked for, the one that is there, and the two buttons. None when any of them could be another.
-fn gauge(request: &str, seen: &Sight) -> Option<Gauge> {
-    let t = wanted(request);
-    if seen.shut.is_some() || asks(request) || then(request).is_some() || rx!(r"\bnao\b|\bnot\b|\bdon't\b").hit(&plain(request)) {
-        return None;
-    }
-    let q = only(rx!(r"\b(?:pra|para|pros?|em|no|na|ate|to|at) (\d{1,4})(?![\d.,:/h]) ?(%|°c?|[a-z]{3,})?").all(&t).into_iter())?;
-    if rx!(r"\d+").all(&t).len() != 1 {
-        return None;
-    }
-    let want = group(&q, 1).parse().ok()?;
-    let up = rx!(r"^(?:\+|(?:mais|more|up|higher|louder|warmer)(?: (?:quente|alto|claro|forte|rapido))?|(?:aumentar|subir|increase|raise)(?: .{2,30})?)$");
-    let down = rx!(r"^(?:-|−|–|menos|less|down|lower|quieter|cooler|mais (?:frio|baixo|escuro|fraco|lento|devagar)|(?:diminuir|abaixar|reduzir|decrease|reduce)(?: .{2,30})?|baixar (?:o |a )?(?:volume|temperatura|brilho|velocidade))$");
-    let (mut more, mut less) = (None, None);
-    for x in taps(seen).filter(|x| x.kind == "botão") {
-        let n = plain(&x.name).trim().to_owned();
-        let side = if down.hit(&n) {
-            &mut less
-        } else if up.hit(&n) {
-            &mut more
-        } else {
-            continue;
-        };
-        if side.replace(x.name.clone()).is_some() {
-            return None;
-        }
-    }
-    let (more, less) = (more?, less?);
-    let unit = q.get(2).map_or("", |g| g.as_str());
-    let unit = if rx!("^(?:°|graus?$|degrees?$)").hit(unit) { "graus" } else { unit };
-    let ends = unit.chars().next().filter(|c| c.is_alphabetic()).map_or("", |_| r"\b");
-    let (of, ask) = (Rx::new(&format!("^ ?{}{ends}", escape(unit))), asked_for(request));
-    let lines = seen.spots.iter().filter(|x| x.kind == "texto" && !x.name.is_empty()).filter_map(|x| {
-        let p = rx!(r"(?<=\d) ?(?:°c?|º|degrees?\b)").swap(&plain(&x.name), " graus").to_string();
-        let n = only(rx!(r"(?<![\d.,:/])\d{1,4}(?![\d:/]|[.,]\d)").all(&p).into_iter())?.get(0).map(|n| n.start()..n.end())?;
-        if rx!(r"\d+").all(&p).len() != 1 {
-            return None;
-        }
-        let named = || words(&p).iter().any(|w| units(w) > 3 && ask.iter().any(|a| twin(a, w)));
-        (!unit.is_empty() && of.hit(&p[n.end..]) || named()).then(|| (x.name.clone(), p[n].parse::<u32>().unwrap_or(0)))
-    });
-    let (line, now) = only(lines)?;
-    Some(Gauge { want, now, line, more, less })
-}
-
-/// The one of the two buttons that goes towards the number that was asked for, or None when it is there already.
-pub fn notch(request: &str, seen: &Sight) -> Option<String> {
-    let g = gauge(request, seen)?;
-    match g.now.cmp(&g.want) {
-        std::cmp::Ordering::Equal => None,
-        std::cmp::Ordering::Less => Some(g.more),
-        std::cmp::Ordering::Greater => Some(g.less),
-    }
-}
-
-/// The line that has the number that was asked for, between the two buttons that change it. None while it is another.
-pub fn level(request: &str, seen: &Sight) -> Option<String> {
-    gauge(request, seen).filter(|g| g.now == g.want).map(|g| g.line)
 }

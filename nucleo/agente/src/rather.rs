@@ -6,10 +6,8 @@ use crate::keen::twin;
 use crate::landed::{asked_for, only, small, wanted};
 use crate::places::unsaved;
 use crate::rx::{escape, group, rx, Rx};
-use crate::talk::upper;
 use boxbox_guarda::guard::{Sight, Spot};
 use boxbox_guarda::text::{plain, units, words};
-use std::collections::BTreeMap;
 
 pub(crate) type Past<'a> = &'a dyn Fn(&str) -> bool;
 
@@ -44,9 +42,8 @@ pub fn choice(request: &str, label: &str, seen: &Sight) -> Option<String> {
     if seen.shut.is_some() || asks(request) {
         return None;
     }
-    let other = apart(request, label, seen);
-    if other.is_some() || !seen.spots.iter().filter(option).any(|x| x.name == label) {
-        return other;
+    if !seen.spots.iter().filter(option).any(|x| x.name == label) {
+        return None;
     }
     let ask: Vec<String> = long(&wanted(request)).into_iter().filter(|w| !small(w)).collect();
     let head = words(&plain(&seen.title));
@@ -59,27 +56,6 @@ pub fn choice(request: &str, label: &str, seen: &Sight) -> Option<String> {
 
 fn taken(name: &str) -> bool {
     rx!(r"\b(?:ocupad|esgotad|indisponive|reservad|lotad|vendid|taken|sold|unavailable|full)").hit(&plain(name))
-}
-
-/// "Prende a primeira linha", and it chose "Congelar a primeira coluna" with "Congelar a primeira linha" beside it: two of the same
-/// kind, that differ in one thing, and the request says which. What is taken already is no choice. None in any doubt.
-pub fn apart(request: &str, label: &str, seen: &Sight) -> Option<String> {
-    let (at, mine) = seen.spots.iter().enumerate().find(|(_, x)| x.name == label && matches!(x.kind.as_str(), "opção" | "item"))?;
-    if rx!(r"\b(?:nao|sem|menos|exceto|not|without|except)\b").hit(&plain(request)) {
-        return None;
-    }
-    let ask: Vec<String> = long(&wanted(request)).into_iter().filter(|w| !small(w)).collect();
-    let has = words(&plain(label));
-    let open = !ask.iter().any(|w| taken(w));
-    let said = |w: &String| units(w) > 3 && any(&ask, w);
-    let other = |(i, x): &(usize, &Spot)| {
-        if *i == at || x.kind != mine.kind || x.off || x.name.is_empty() || open && taken(&x.name) {
-            return false;
-        }
-        let its = words(&plain(&x.name));
-        its.iter().any(|w| units(w) > 3 && has.contains(w)) && its.iter().any(|w| !has.contains(w) && said(w)) && !has.iter().any(|w| !its.contains(w) && said(w))
-    };
-    only(seen.spots.iter().enumerate().filter(other)).map(|(_, x)| x.name.clone())
 }
 
 /// "Joga na lixeira a foto que saiu tremida", inside the photo that says so: the one button that throws it away. The lock still asks
@@ -161,33 +137,6 @@ pub fn kindred(request: &str, doors: &[String]) -> Option<String> {
     if kin.is_empty() { None } else { only(doors.iter().filter(does)).cloned() }
 }
 
-/// "Some com a idade do meu perfil": the box "Mostrar idade" was cleared, and "Salvar perfil" is still there. The button that keeps
-/// it, when the box is the one of the request and is now as it was asked for. None when it is not, or when it was already pressed.
-pub fn ticked(request: &str, last: &str, seen: &Sight, past: Past) -> Option<String> {
-    let t = plain(request);
-    let refuses = rx!(r"\b(?:nao|sem|without|don't) (?:\w+ )?(?:salv|grav|aplic|sav|apply)");
-    if last.is_empty() || seen.shut.is_some() || asks(request) || !single(request) || refuses.hit(&t) {
-        return None;
-    }
-    let boxes: Vec<&Spot> = seen.spots.iter().filter(|x| x.kind == "caixa" && x.mark.is_some()).collect();
-    let at = boxes.iter().position(|x| x.name == last)?;
-    let ask = long(&t);
-    let same = |n: &str| long(n).iter().filter(|w| any(&ask, w)).count();
-    let most = same(last);
-    if most == 0 || boxes.iter().enumerate().any(|(i, x)| i != at && same(&x.name) >= most) {
-        return None;
-    }
-    let away = rx!(r"\b(?:some|suma|sumir|escond\w+|tir[ae]|tirar|ocult\w+|deslig\w+|desativ\w+|desmar\w+|hide|remove|disable)\b").hit(&t);
-    let come = rx!(r"\b(?:mostr\w+|exib\w+|lig[aou]\w*|ativ\w+|marc\w+|show|enable)\b").hit(&t);
-    let hides = rx!(r"^(?:ocultar|esconder|nao|hide)\b").hit(&plain(last));
-    if away == come || (come != hides) != marked(boxes[at]) {
-        return None;
-    }
-    let keeps = rx!(r"^(?:salvar|gravar|aplicar|save|apply)(?: [a-z]+){0,2}$");
-    let keep = only(seen.spots.iter().filter(|x| x.kind == "botão" && !x.off && keeps.hit(plain(&x.name).trim())))?;
-    (!past(&keep.name)).then(|| keep.name.clone())
-}
-
 /// The option that was asked for was just chosen and "Salvar" waits: that button. None when another option speaks as much of the
 /// request, or when something was to be taken away. `Wits.Keeps`.
 pub fn keeps(request: &str, last: &str, seen: &Sight, past: Past) -> Option<String> {
@@ -202,35 +151,17 @@ pub fn keeps(request: &str, last: &str, seen: &Sight, past: Past) -> Option<Stri
     (most > 0 && !seen.spots.iter().any(|x| x.kind == "opção" && x.name != last && same(&x.name) >= most)).then_some(button)
 }
 
-/// A better button for what was asked than the one it chose, on the same screen: the option that the request describes, the yes to
-/// the very question that was asked for, the hour and not the day, the right and not the left. None when the one it chose will do.
+/// A better button for what was asked than the one it chose, on the same screen: the option that the request describes, the
+/// hour and not the day, the right and not the left. None when the one it chose will do.
 pub fn rather(request: &str, label: &str, seen: &Sight) -> Option<String> {
     if seen.shut.is_some() || asks(request) || label.is_empty() {
         return None;
     }
-    choice(request, label, seen).or_else(|| firm(request, label, seen)).or_else(|| slot(request, label, seen)).or_else(|| mirror(request, label, seen))
+    choice(request, label, seen).or_else(|| slot(request, label, seen)).or_else(|| mirror(request, label, seen))
 }
 
 pub(crate) fn taps(seen: &Sight) -> impl Iterator<Item = &Spot> {
     seen.spots.iter().filter(|x| !x.off && !x.name.is_empty() && matches!(x.kind.as_str(), "botão" | "menu" | "opção" | "item"))
-}
-
-/// "Trava as compras pela internet" opened "Desligar compras pela internet?", and it pressed "Agora não": the person had already
-/// said yes to that. Only when the question has the verb of the request or two things of it, and there is one other button.
-fn firm(request: &str, label: &str, seen: &Sight) -> Option<String> {
-    let away = |n: &str| rx!("^(?:agora nao|ainda nao|nao|depois|mais tarde|cancelar|not now|not yet|no|later|cancel)$").hit(plain(n).trim());
-    let head = rx!(r"^[^?]{4,80}\?").caps(&seen.title)?;
-    if !away(label) || rx!(r"\b(?:nao|nunca|sem|cancel\w*|desist\w*|not|don't)\b").hit(&plain(request)) {
-        return None;
-    }
-    let ask: Vec<String> = long(request).into_iter().filter(|w| !small(w)).collect();
-    let q = long(group(&head, 0));
-    let verb = rx!("(?:ar|er|ir)$").hit(q.first()?) && ask.iter().any(|a| units(a) > 4 && twin(a, &q[0]));
-    if q.iter().filter(|w| any(&ask, w)).count() < 2 && !verb {
-        return None;
-    }
-    let other = rx!("^(?:voltar|fechar|ajuda|saiba mais|back|close|help)");
-    only(taps(seen).filter(|x| x.kind == "botão" && !away(&x.name) && !other.hit(plain(&x.name).trim()))).map(|x| x.name.clone())
 }
 
 /// "De manhã", and it chose "Terça, 15:30" with "Quarta, 09:30" beside it: the only free time in the part of the day that was asked for.
@@ -312,40 +243,6 @@ pub fn dictated(request: &str, text: &str) -> String {
     let want: Vec<String> = words(&plain(group(&said, 1))).into_iter().filter(|w| units(w) > 3 || rx!(r"^\d+$").hit(w)).collect();
     let kept = want.is_empty() || words(&plain(text)).iter().any(|w| any(&want, w));
     if kept { text.to_owned() } else { group(&said, 1).to_owned() }
-}
-
-/// The counters of a screen: "Nosso time 1". None when two have the same name.
-fn counts(screen: &str) -> Option<BTreeMap<String, u32>> {
-    let mut d = BTreeMap::new();
-    for line in screen.split('\n') {
-        let row = rx!(r"^(?:Janela: (?:\S+\.exe - )?|\d+ texto )").swap(line.trim(), "").to_string();
-        if row == line.trim() {
-            continue;
-        }
-        for m in rx!(r"([a-z][a-z ]*[a-z]):? (\d{1,5})\b(?![:/.]\d)").all(&plain(&row)) {
-            if d.insert(group(&m, 1).to_owned(), group(&m, 2).parse().ok()?).is_some() {
-                return None;
-            }
-        }
-    }
-    Some(d)
-}
-
-/// "Soma um gol nosso no placar": "Gol nosso" was pressed and "Nosso time 1" is now "Nosso time 2". One count went up by one, it is
-/// the one that the button and the request speak of, and nothing else changed: it is done, and pressing anything else would spoil it.
-pub fn scored(request: &str, pressed: &str, start: &str, screen: &str) -> Option<String> {
-    let t = plain(request);
-    let adds = rx!(r"\b(?:som[ae]|somar|mais um|mais uma|marca|conta|adiciona|acrescenta|aumenta|add|count)\b").hit(&t);
-    if start.is_empty() || asks(request) || then(request).is_some() || !adds || rx!(r"\d|\b(?:dois|duas|tres|quatro|cinco|two|three)\b").hit(&t) {
-        return None;
-    }
-    let (was, now) = (counts(start)?, counts(screen)?);
-    if was.is_empty() || !was.keys().eq(now.keys()) {
-        return None;
-    }
-    let (up, n) = only(now.iter().filter(|(k, n)| was[*k] != **n))?;
-    let (ask, name) = (words(&t), words(&plain(pressed)));
-    (*n == was[up] + 1 && words(up).iter().any(|w| units(w) > 3 && ask.contains(w) && name.contains(w))).then(|| format!("{}: {n}", upper(up)))
 }
 
 /// "Troca pra M", and "Camiseta, tamanho P" is now "Camiseta, tamanho M": one line of the list changed in one word, and the new word

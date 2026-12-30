@@ -2,12 +2,11 @@
 //! which line of a list came last or won. `Landed` of the C#. Each rule answers only when the screen leaves one reading. In any
 //! doubt it says nothing, and the AI goes on deciding.
 use crate::aim;
-use crate::checks::{asked, asks, single, then, toward};
+use crate::checks::{asked, asks, then};
 use crate::clock::Moment;
 use crate::counted::counted;
 use crate::gauge;
 use crate::keen::{twin, LIGHT};
-use crate::proofs;
 use crate::rx::{escape, group, rx, Rx};
 use crate::sequel::{self, Figure};
 use crate::talk::written;
@@ -95,15 +94,11 @@ pub fn turned(request: &str, was: &HashSet<String>, screen: &str) -> Option<Stri
     }
     let ask = told(&t);
     let of = |w: &String| ask.iter().any(|x| if digits(w) || units(w) < 4 { x == w } else { twin(x, w) });
-    let old: HashSet<String> = was.iter().flat_map(|b| words(&plain(b))).collect();
     let before: Vec<Vec<String>> = was.iter().map(|b| told(b)).collect();
     rows(screen).into_iter().filter(|line| !was.contains(line)).find(|line| {
         let now = told(line);
         if ask.iter().any(|w| digits(w) && w != "1" && !now.contains(w)) {
             return false;
-        }
-        if whole(line, &ask, &old) {
-            return true;
         }
         before.iter().any(|then| {
             if !now.iter().any(|w| units(w) > 3 && !digits(w) && then.contains(w)) || then.iter().all(|w| now.contains(w)) {
@@ -113,21 +108,6 @@ pub fn turned(request: &str, was: &HashSet<String>, screen: &str) -> Option<Stri
             fresh.iter().any(|w| units(w) > 3 || digits(w)) && fresh.into_iter().all(of)
         })
     })
-}
-
-/// "Racha em três partes iguais", and a line came saying "3 partes de R$ 30,00": every word of it is of the request, and what it
-/// costs is only what follows. The number has to be there, and a word that was not on the screen.
-fn whole(line: &str, ask: &[String], old: &HashSet<String>) -> bool {
-    let (mut texts, mut numbers, mut fresh) = (0, 0, false);
-    for w in told(&rx!(r"(?:R\$|US\$|\$|€)\s?\d[\d.,]*").swap(line, " ")).iter().filter(|w| !small(w)) {
-        if !ask.iter().any(|x| if digits(w) || units(w) < 4 { x == w } else { twin(x, w) }) {
-            return false;
-        }
-        numbers += usize::from(digits(w));
-        texts += usize::from(!digits(w) && units(w) > 3);
-        fresh |= !old.contains(w);
-    }
-    fresh && texts > 0 && numbers > 0
 }
 
 /// "No total, quanto deu o conserto?", with "Mão de obra: R$ 120,00" and "Madeira: R$ 85,00": all of them, when all are money
@@ -159,35 +139,6 @@ pub(crate) fn only<T>(mut l: impl Iterator<Item = T>) -> Option<T> {
 
 pub(crate) fn yes(is: bool, line: &str) -> String {
     format!("{}. {}.", if is { "Sim" } else { "Não" }, line.trim_end_matches('.'))
-}
-
-/// "Ainda cabe mais gente no barco das dez?", with "Barco das 10:00, 12 lugares, 10 ocupados": yes, and the line that shows it.
-/// The only line that has both numbers and is the one asked about.
-pub fn room(request: &str, screen: &str) -> Option<String> {
-    let t = plain(request);
-    let asks_room = rx!(r"\b(?:cabe|cabem|tem (?:vagas?|lugar(?:es)?)|(?:vagas?|lugar(?:es)?) (?:livres?|sobrando)|(?:esta|ta) (?:cheio|cheia|lotad[oa])|lotou|any (?:seats|room)|is there room|full)\b");
-    if !t.contains('?') || !asks_room.hit(&t) || rx!(r"\b(?:qual|quais|quant[oa]s?|which|how many)\b").hit(&t) {
-        return None;
-    }
-    let (ask, hour) = (told(request), proofs::hour(request));
-    let seats = rx!(r"(\d+) (?:lugares|vagas|assentos|cadeiras|pessoas no maximo|seats|spots|places)\b");
-    let taken = rx!(r"(\d+) (?:ocupad|inscrit|vendid|reservad|preenchid|confirmad|taken|sold|booked|filled)\w*");
-    let meant = |l: &str, p: &str| match rx!(r"(?<!\d)(\d{1,2})(?::|h)(\d{2})?(?!\d)").caps(p) {
-        Some(h) => {
-            let sharp = matches!(group(&h, 2), "" | "00") && group(&h, 1).parse::<u8>().is_ok_and(|n| ask.contains(&n.to_string()));
-            sharp || hour.as_ref().is_some_and(|r| r.hit(p))
-        }
-        None => words(&plain(l.split([',', ':']).next().unwrap_or(""))).iter().any(|w| units(w) > 3 && ask.contains(w)),
-    };
-    let found = lines(screen).into_iter().filter_map(|l| {
-        let p = plain(&l);
-        let (of, gone) = (seats.caps(&p)?, taken.caps(&p)?);
-        let free = group(&of, 1).parse::<i64>().ok()? - group(&gone, 1).parse::<i64>().ok()?;
-        meant(&l, &p).then_some((l, free))
-    });
-    let (line, free) = only(found)?;
-    let full = rx!(r"\b(?:cheio|cheia|lotad[oa]|lotou|full)\b").hit(&t);
-    (free >= 0).then(|| yes((free > 0) != full, &line))
 }
 
 /// "Em que página fala de vazamento?", and the line says "Instalação, página 5": it is about something else. True when what the
@@ -261,23 +212,6 @@ pub fn swap<'a>(request: &str, label: &str, others: &[&'a str]) -> Option<&'a st
     others.iter().copied().find(|o| rx!(r"^(?:trocar|mudar|substituir|alterar|change|replace|swap)\b").hit(plain(o).trim()))
 }
 
-/// "Acaba com essa vibração": "Aplicar" was pressed and a new line says "Alterações aplicadas: vibração desligada". That line, or
-/// None when it says that it failed, or that it went the other way.
-pub fn applied(request: &str, pressed: &str, was: &HashSet<String>, screen: &str) -> Option<String> {
-    let keeps = rx!(r"^(?:aplicar|salvar|confirmar|concluir|guardar|gravar|enviar|ok|apply|save|confirm|done|send)\b");
-    if asks(request) || then(request).is_some() || !keeps.hit(plain(pressed).trim()) {
-        return None;
-    }
-    let ask: Vec<String> = words(&wanted(request)).into_iter().filter(|w| units(w) > 4).collect();
-    let (way, kept) = (toward(request), rx!(r"\b(?:aplicad|salv[ao]|enviad|guardad|gravad|concluid|atualizad|applied|saved|sent|updated)\w*\b"));
-    rows(screen).into_iter().filter(|line| !was.contains(line)).find(|line| {
-        let p = plain(line);
-        let failed = rx!(r"\b(?:nao|sem|erro|falh\w+|not|error|failed)\b").hit(&p);
-        let other = way > 0 && rx!(r"\b(?:deslig|desativ)\w+|\boff\b").hit(&p) || way < 0 && rx!(r"\b(?:ligad|ativad)\w*|\bon\b").hit(&p);
-        kept.hit(&p) && !failed && !other && words(&p).iter().any(|w| units(w) > 4 && !kept.hit(w) && ask.iter().any(|a| twin(a, w)))
-    })
-}
-
 /// "Quem vai cantar o solo?", with "Regência: Ana" and "Solo: Helena": the line that has the very name of what was asked. Only one
 /// can have it.
 pub fn role(request: &str, screen: &str) -> Option<String> {
@@ -295,14 +229,12 @@ pub fn role(request: &str, screen: &str) -> Option<String> {
     (all.len() > 1).then(|| format!("{}: {}", group(one, 1), group(one, 2).trim()))
 }
 
-/// What the program answers by itself from what is on the screen, before any AI: room, expiry, who does what, the next dose, how
-/// many instalments, how much it grew.
+/// What the program answers by itself from what is on the screen, before any AI: expiry, who does what, how many instalments, how
+/// much it grew.
 pub fn sure(request: &str, screen: &str, now: Moment) -> Option<String> {
-    room(request, screen)
-        .or_else(|| stale(request, screen, now))
+    stale(request, screen, now)
         .or_else(|| role(request, screen))
         .or_else(|| gauge::at(request, screen))
-        .or_else(|| dose(request, screen))
         .or_else(|| parts(request, screen))
         .or_else(|| grew(request, screen))
         .or_else(|| counted(request, screen))
@@ -312,25 +244,6 @@ pub fn sure(request: &str, screen: &str, now: Moment) -> Option<String> {
         .or_else(|| aim::lapse(request, screen))
         .or_else(|| aim::best(request, "", screen))
         .or_else(|| gauge::unpriced(request, screen))
-}
-
-/// "Que horas ele toma o xarope de novo?", with "De 6 em 6 horas" and "Última dose: hoje, 08:00": the next one is a sum. None when
-/// the screen says it by itself or there is more than one of each.
-pub fn dose(request: &str, screen: &str) -> Option<String> {
-    let (t, s) = (plain(request), plain(screen));
-    let when = rx!(r"\b(?:que horas|quando|what time|when)\b").hit(&t) && rx!(r"\b(?:de novo|outra vez|proxim[oa]s?|again|next)\b").hit(&t);
-    if !when || rx!(r"\b(?:proxim[oa]|next)\b[^\r\n]*\d{1,2}[:h]\d{2}").hit(&s) {
-        return None;
-    }
-    let every = only(rx!(r"\b(?:de \d{1,2} em|a cada|every) (\d{1,2}) ?(?:h|horas?|hours?)\b").all(&s).into_iter())?;
-    let last = only(rx!(r"\b(?:ultim[oa]|last)\b[^\r\n\d]*(\d{1,2})[:h](\d{2})\b").all(&s).into_iter())?;
-    let n = |t: &str| t.parse::<u32>().ok();
-    let (step, hour, minute) = (n(group(&every, 1))?, n(group(&last, 1))?, n(group(&last, 2))?);
-    if !(1..=24).contains(&step) || hour > 23 || minute > 59 {
-        return None;
-    }
-    let to = hour + step;
-    Some(format!("{:02}:{minute:02}{}.", to % 24, if to > 23 { " do dia seguinte" } else { "" }))
 }
 
 /// "Quantos andares a obra subiu esse ano?", with "Em janeiro: 4 andares" and "Hoje: 11 andares": what is there now less what there
@@ -362,22 +275,6 @@ pub fn grew(request: &str, screen: &str) -> Option<String> {
     Some(format!("{} {said}.", written((now - was).abs(), 0, 2).replace('.', "")))
 }
 
-/// "Quando é o próximo eclipse que dá pra ver daqui?", answered with "20/01, não visível daqui" when the next line says "visível
-/// daqui": the first one that does not deny it. None: nothing to correct.
-pub fn denied(request: &str, says: &str, screen: &str) -> Option<String> {
-    let (t, said) = (plain(request), plain(says));
-    if rx!(r"\b(?:nao|sem|not|without)\b").hit(&t) || !rx!(r"\b(?:proxim[oa]|primeir[oa]|next|first)\b.*\b(?:que|com|that|with)\b").hit(&t) {
-        return None;
-    }
-    let what = rx!(r"\bnao ([\p{L}]{4,})\b").caps(&said)?;
-    let what = escape(group(&what, 1));
-    let (is, not) = (Rx::new(&format!(r"\b{what}\b")), Rx::new(&format!(r"\bnao {what}\b")));
-    let mut all = rows(screen);
-    all.extend(rx!(r"(?m)^\s*(?:\d+ )?item (.+?)(?:\s*\[[^\]]*\])*\s*$").all(screen).iter().map(|m| group(m, 1).trim().to_owned()));
-    let at = all.iter().position(|r| said.contains(&plain(r.split(", ").next().unwrap_or(""))) && not.hit(&plain(r)))?;
-    all[at + 1..].iter().find(|r| is.hit(&plain(r)) && !not.hit(&plain(r))).map(|r| format!("{}.", r.trim_end_matches('.')))
-}
-
 /// "Dá pra pagar em 10 vezes?", with "Cartão: em até 12 vezes sem juros": yes, and the line that says it.
 pub fn parts(request: &str, screen: &str) -> Option<String> {
     let t = plain(request);
@@ -389,38 +286,6 @@ pub fn parts(request: &str, screen: &str) -> Option<String> {
     });
     let (line, most) = only(found)?;
     Some(yes(group(&m, 1).parse::<u32>().ok()? <= most, &line))
-}
-
-/// "Avisa que eu não vou poder ir": "Não vou" was pressed, and now it says "Sua resposta: não vou". The words of the button are of
-/// the request, and they became the state. That line, or None.
-pub fn echo(request: &str, pressed: &str, was: &HashSet<String>, screen: &str) -> Option<String> {
-    let p = plain(pressed);
-    let p = p.trim();
-    if words(p).len() < 2 || asks(request) || !single(request) || !Rx::new(&format!(r"\b{}\b", escape(p))).hit(&plain(request)) {
-        return None;
-    }
-    let state = |line: &str| line.find(": ").filter(|c| *c > 0).is_some_and(|c| plain(&line[c + 2..]).trim().trim_end_matches('.') == p);
-    rows(screen).into_iter().find(|line| !was.contains(line) && state(line))
-}
-
-/// "Acrescenta uma linha no fim dessa tabela": "Inserir linha abaixo" was pressed, and a new line says "Linha 6, vazia, no fim da
-/// tabela". Three things of the request in one line that was not there, right after the button that speaks of the first. A question,
-/// or a button that only opens something, is not a result.
-pub fn many(request: &str, pressed: &str, was: &HashSet<String>, screen: &str) -> Option<String> {
-    let name = words(&plain(pressed));
-    let first = name.first().filter(|w| name.len() > 1 && rx!(r"^[a-z]{3,}[aei]r$").hit(w))?;
-    if rx!(r"^(?:abrir|ver|mostrar|exibir|editar|buscar|procurar|filtrar|voltar|escolher|selecionar)$").hit(first) || asks(request) || asked(request) || !single(request) {
-        return None;
-    }
-    if Rx::new(&format!(r"(?m)^\s*\d+ botao (?:sim|confirm|cancel|continu|yes|{})", head(first))).hit(&plain(screen)) {
-        return None;
-    }
-    let ask: Vec<String> = words(&wanted(request)).into_iter().filter(|w| units(w) > 2 && !small(w) && !ORDERS.hit(w)).collect();
-    if !name.iter().any(|w| w != first && units(w) > 3 && ask.contains(w)) {
-        return None;
-    }
-    let fails = |line: &str| line.contains('?') || rx!(r"\b(?:nao|sem|antes|erro|falh\w+|not|error|failed|before)\b").hit(&plain(line));
-    rows(screen).into_iter().find(|line| !was.contains(line) && !fails(line) && words(&plain(line)).into_iter().filter(|w| ask.contains(w)).collect::<HashSet<_>>().len() > 2)
 }
 
 /// "Tira a falta da Helena", and the line still says "Helena, falta justificada": what had to go is there, beside the name. That
