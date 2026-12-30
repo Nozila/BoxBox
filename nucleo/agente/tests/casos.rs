@@ -389,7 +389,7 @@ impl artist::Studio for Told<'_> {
 /// Where it goes, in hundredths of the sheet, and the color that is left out.
 fn painted(t: Option<&retouch::Touch>) -> String {
     let Some(t) = t else { return "igual".to_owned() };
-    let n = |v: f32| f64::from(v * 100.0).round_ties_even();
+    let n = |v: f32| (f64::from(v) * 100.0).round_ties_even();
     format!("{} {} {} {} {}", n(t.at.x), n(t.at.y), n(t.at.w), n(t.at.h), t.key.map_or("-".to_owned(), |k| format!("{k:06X}")))
 }
 
@@ -456,7 +456,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "imagem em outro tamanho" => {
             let (d, z) = (drawing(s(0)), s(1).split(' ').collect::<Vec<_>>());
             let (w, h) = (z[0].parse().expect("wide"), z[1].parse::<usize>().expect("high"));
-            let d = d.sized(w, h);
+            let d = if z.len() > 2 { d.soft(w, h) } else { d.sized(w, h) };
             let dot = |c: &u32| if c >> 16 == c & 255 && c >> 8 & 255 == c & 255 { (c & 255).to_string() } else { format!("{c:06X}") };
             Some(d.rgb[h / 2 * w..(h / 2 + 1) * w].iter().map(dot).collect::<Vec<_>>().join(" "))
         }
@@ -939,6 +939,13 @@ fn spoken(l: &str) -> Vec<voice::Said> {
     l.split('|').filter(|x| !x.is_empty()).map(line).collect()
 }
 
+/// Windows rounds on its way, and nobody knows where: each color may be two steps away from its own, of 255.
+fn beside(a: &str, b: &str) -> bool {
+    let colors = |s: &str| -> Option<Vec<u32>> { s.split(' ').map(|c| if c.len() == 6 { u32::from_str_radix(c, 16).ok() } else { c.parse::<u32>().ok().map(|v| v * 0x01_0101) }).collect() };
+    let near = |(a, b): (&u32, &u32)| [16, 8, 0].iter().all(|s| (a >> s & 255).abs_diff(b >> s & 255) <= 2);
+    colors(a).zip(colors(b)).is_some_and(|(a, b)| a.len() == b.len() && a.iter().zip(&b).all(near))
+}
+
 fn same(name: &str, all: &str, least: usize) {
     let (mut seen, mut wrong) = (0, Vec::new());
     for line in all.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
@@ -946,7 +953,7 @@ fn same(name: &str, all: &str, least: usize) {
         assert!(f.len() > 2, "{line}");
         let got = answer(&f[1], &f[2..]).unwrap_or_else(|| "nada".to_owned());
         seen += 1;
-        if got != f[0] {
+        if got != f[0] && !(f[1] == "imagem em outro tamanho" && beside(&f[0], &got)) {
             wrong.push(format!("{line}\n    -> {got}"));
         }
     }

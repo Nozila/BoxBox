@@ -977,7 +977,7 @@ struct Map {
 fn regions(b: &Dots) -> Map {
     let k = (360.0 / b.wide.max(b.high) as f64).min(1.0);
     let (w, h) = (((b.wide as f64 * k) as usize).max(8), ((b.high as f64 * k) as usize).max(8));
-    let small = b.soft(w, h);
+    let small = b.centered(w, h);
     let (p, n) = (&small.rgb, w * h);
     let mut many: HashMap<Ink, usize> = HashMap::new();
     p.iter().for_each(|c| *many.entry(c & 0xF8_F8F8).or_default() += 1);

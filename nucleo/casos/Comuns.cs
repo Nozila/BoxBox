@@ -143,7 +143,7 @@ namespace BoxBox
                     {
                         string[] z = a(1).Split(' '); bool soft = z.Length > 2; using (Bitmap from = Drawing_(a(0))) using (Bitmap to = new Bitmap(int.Parse(z[0]), int.Parse(z[1]), System.Drawing.Imaging.PixelFormat.Format32bppArgb))
                         {
-                            using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(to)) { g.Clear(Color.White); g.InterpolationMode = soft ? System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear : System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; if (!soft) g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; g.DrawImage(from, new Rectangle(0, 0, to.Width, to.Height), new Rectangle(0, 0, from.Width, from.Height), GraphicsUnit.Pixel); }
+                            using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(to)) { if (!soft) g.Clear(Color.White); g.InterpolationMode = soft ? System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear : System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; if (!soft) g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; g.DrawImage(from, new Rectangle(0, 0, to.Width, to.Height), new Rectangle(0, 0, from.Width, from.Height), GraphicsUnit.Pixel); }
                             List<string> o = new List<string>(); int y = to.Height / 2; for (int x = 0; x < to.Width; x++) { Color c = to.GetPixel(x, y); o.Add(c.R == c.G && c.G == c.B ? c.R.ToString() : (c.ToArgb() & 0xFFFFFF).ToString("X6")); } return string.Join(" ", o.ToArray());
                         }
                     }

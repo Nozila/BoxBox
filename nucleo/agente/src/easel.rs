@@ -111,36 +111,83 @@ pub fn size(wide: usize, high: usize, key: bool) -> (usize, usize) {
     (of(wide), of(high))
 }
 
+/// The curves, added up from the middle to this distance.
+fn cubic(t: f64) -> f64 {
+    let a = t.abs().min(2.0);
+    let v = if a <= 1.0 { a * (1.0 + a * a * (a / 4.0 - 2.0 / 3.0)) } else { 7.0 / 12.0 - (a * (a * (a * (a / 4.0 - 5.0 / 3.0) + 4.0) - 4.0) + 17.0 / 12.0) };
+    v.copysign(t)
+}
+
+fn tent(t: f64) -> f64 {
+    let a = t.abs().min(1.0);
+    (a - a * a / 2.0).copysign(t)
+}
+
+/// For each dot of the new size, the first one of the old that counts, and how much it and the next ones do.
+fn shares(from: usize, to: usize, curve: fn(f64) -> f64, middle: bool) -> Vec<(usize, Vec<f64>)> {
+    let k = from as f64 / to as f64;
+    let wide = k.max(1.0);
+    let one = |i: usize| {
+        let at = if middle { (i as f64 + 0.5) * k } else { i as f64 * k + 0.5 };
+        let first = (at - 2.0 * wide - 1.0).max(0.0) as usize;
+        let end = ((at + 2.0 * wide + 1.0) as usize + 1).min(from);
+        (first, (first..end).map(|j| curve((j as f64 + 1.0 - at) / wide) - curve((j as f64 - at) / wide)).collect())
+    };
+    (0..to).map(one).collect()
+}
+
 impl Dots {
-    /// The same in another size: each dot is the mean of what it stands for. What is flat keeps its colors when the size is the same.
+    /// The same in another size, over white, as the main program does it: each dot is what a cubic curve gathers around its middle. What
+    /// is flat keeps its color. The curves and their places were measured in what Windows answers.
     pub fn sized(&self, wide: usize, high: usize) -> Dots {
-        if (wide, high) == (self.wide, self.high) {
-            return self.clone();
-        }
-        let span = |i: usize, to: usize, from: usize| (i * from / to, ((i + 1) * from).div_ceil(to).clamp(i * from / to + 1, from.max(1)));
-        let mut rgb = Vec::with_capacity(wide * high);
-        for y in 0..high {
-            let (top, end) = span(y, high, self.high);
-            for x in 0..wide {
-                let (from, to) = span(x, wide, self.wide);
-                let (mut sum, mut n) = ([0u64; 3], 0);
-                for row in top..end {
-                    for c in &self.rgb[row * self.wide + from..row * self.wide + to] {
-                        for (s, shift) in sum.iter_mut().zip([16, 8, 0]) {
-                            *s += u64::from(c >> shift & 255);
-                        }
-                        n += 1;
-                    }
-                }
-                rgb.push(sum.iter().fold(0, |c, s| c << 8 | ((s + n / 2) / n) as u32));
-            }
-        }
-        Dots { wide, high, rgb }
+        self.gathered(wide, high, cubic, true, true)
     }
 
     /// The same in another size with soft edges, to be looked at from far.
     pub fn soft(&self, wide: usize, high: usize) -> Dots {
-        self.sized(wide, high)
+        self.gathered(wide, high, tent, false, false)
+    }
+
+    /// The same, with each dot in the middle of what it stands for.
+    pub(crate) fn centered(&self, wide: usize, high: usize) -> Dots {
+        self.gathered(wide, high, tent, true, false)
+    }
+
+    /// `curve`: how much of it there is from the middle to here. What is outside of the picture is `white`, or does not count.
+    fn gathered(&self, wide: usize, high: usize, curve: fn(f64) -> f64, middle: bool, white: bool) -> Dots {
+        if (wide, high) == (self.wide, self.high) {
+            return self.clone();
+        }
+        let (across, down) = (shares(self.wide, wide, curve, middle), shares(self.high, high, curve, middle));
+        let mut rows = vec![[0.0; 3]; wide * self.high];
+        for (y, row) in self.rgb.chunks(self.wide).enumerate() {
+            for ((from, l), o) in across.iter().zip(&mut rows[y * wide..]) {
+                for (c, k) in row[*from..].iter().zip(l) {
+                    for (v, shift) in o.iter_mut().zip([16, 8, 0]) {
+                        *v += f64::from(c >> shift & 255) * k;
+                    }
+                }
+            }
+        }
+        let mut rgb = Vec::with_capacity(wide * high);
+        for (top, l) in &down {
+            let tall: f64 = l.iter().sum();
+            for (x, (_, a)) in across.iter().enumerate() {
+                let all = (tall * a.iter().sum::<f64>()).clamp(0.0, 1.0);
+                let mut sum = [0.0; 3];
+                for (row, k) in rows[top * wide..].chunks(wide).zip(l) {
+                    for (s, v) in sum.iter_mut().zip(row[x]) {
+                        *s += v * k;
+                    }
+                }
+                let one = |s: f64| {
+                    let s = s.clamp(0.0, 255.0 * all);
+                    (if white { s + (1.0 - all) * 255.0 } else { s / all.max(1e-6) }).round() as u32
+                };
+                rgb.push(sum.iter().fold(0, |c, s| (c << 8) | one(*s).min(255)));
+            }
+        }
+        Dots { wide, high, rgb }
     }
 
     /// Each n by n dots become one, the mean of them.
