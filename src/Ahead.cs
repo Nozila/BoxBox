@@ -33,7 +33,7 @@ namespace BoxBox
             double took = w.Elapsed.TotalMilliseconds; aheadTime_ += took; aheadCount_++; if (took > aheadMost_) { aheadMost_ = took; aheadAt_ = at; } if (more) return; aheadDone_ = true; ahead_.Stop(); steps_.Dispose();
         }
         /// The code of the menu, by the names of what does it. Translating it needs no window, so it is done apart, without holding anything.
-        internal static readonly string[] Moves__ = { "Toggle_", "Open_", "Close_", "Lay_", "List__", "Slide", "Grow_", "Room__", "Gate_", "Fits__", "Early_", "Gather_", "Deck_", "Fade_", "Counts_", "Pins_", "All_", "Asks_", "Said__", "Ask_", "Dress_", "Quiet__", "Tell_", "Fill_", "Void_", "Mood_", "Back_", "Mark__", "Spot__", "Talk_", "Rows_", "Fact_", "Pair_", "Pile_", "Days_", "Calm_", "Resettle_", "Renew_", "Unpeep_", "Slip_", "Film_", "Find_", "Mark_", "Over_", "Settle_" };
+        internal static readonly string[] Moves__ = { "Toggle_", "Open_", "Close_", "Lay_", "List__", "Slide", "Grow_", "Room__", "Gate_", "Fits__", "Early_", "Gather_", "Deck_", "Fade_", "Counts_", "Pins_", "All_", "Asks_", "Said__", "Ask_", "Dress_", "Quiet__", "Tell_", "Fill_", "Void_", "Mood_", "Back_", "Mark__", "Spot__", "Talk_", "Rows_", "Few_", "Pair_", "Pile_", "Days_", "Calm_", "Resettle_", "Renew_", "Unpeep_", "Slip_", "Film_", "Find_", "Mark_", "Over_", "Settle_" };
         static void Translate_()
         {
             HashSet<string> names = new HashSet<string>(Moves__); const BindingFlags All = BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic; Predicate<string> mine = delegate(string s) { int end = s.StartsWith("<") ? s.IndexOf('>') : -1; return names.Contains(end > 1 ? s.Substring(1, end - 1) : s); };

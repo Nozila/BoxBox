@@ -1,5 +1,5 @@
 name: Olhar
-# Só as cenas pedidas em .github/olhar.txt, nas duas línguas, para conferir um desenho em poucos minutos. "[provar]" na mensagem roda também os testes; "[antes]" fotografa o menu como está em idiomas, para comparar; "[filme]" filma a tela com a abertura, a troca de página e o menu.
+# Só as cenas pedidas em .github/olhar.txt, nas duas línguas, para conferir um desenho em poucos minutos. "[provar]" na mensagem roda também os testes; "[antes]" fotografa as mesmas cenas na versão da linha "# antes" da lista; "[filme]" filma a tela com a abertura, a troca de página e o menu.
 on:
   push: { branches: ['visual-*'] }
 permissions: { contents: read }
@@ -40,17 +40,15 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-        with: { ref: idiomas }
-      - name: Compilar
-        shell: powershell
-        run: .\build.ps1
-      - name: Fotos
+        with: { fetch-depth: 0 }
+      - name: As mesmas cenas na versão da linha "# antes" da lista, para pôr lado a lado
         shell: powershell
         run: |
-          New-Item antes -ItemType Directory | Out-Null; $env:BOXBOX_TESTE_IDIOMA = 'pt'
-          foreach ($t in 'now:cap=mine:x2', 'now:gta:cap=mine:x2', 'now:cap=agent:x2', 'now:gta:cap=games:x2', 'now:vazio:cap=games:x2', 'machine:cap=pc:x2', 'day:cap=day:x2', 'settings:cap=settings:x2', 'now:find=personalizar:x2', 'now:gta:cap=games:x2:w=900:h=620') { $f = "antes\$($t -replace ':', '-').png"; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() } }; exit 0
+          $list = Get-Content .github\olhar.txt -Encoding UTF8; $ref = ($list | Where-Object { $_ -match '^# antes: (\w+)$' } | Select-Object -First 1) -replace '^# antes: ', ''; git checkout -q $ref; if ($LASTEXITCODE) { exit 1 }; .\build.ps1; if ($LASTEXITCODE) { exit 1 }
+          New-Item fotos\pt -ItemType Directory | Out-Null; $env:BOXBOX_TESTE_IDIOMA = 'pt'
+          foreach ($t in $list) { if ($t.Trim() -eq '' -or $t[0] -eq '#' -or $t -match 'larguras|x2|w=|light') { continue }; $c = ($t.Trim() -split '\s+')[0]; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"fotos\pt\$($c -replace ':', '-').png",$c,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() } }
       - uses: actions/upload-artifact@v7
-        with: { name: antes, path: antes, retention-days: 3 }
+        with: { name: antes, path: fotos, retention-days: 3 }
   filme:
     if: contains(github.event.head_commit.message, '[filme]')
     runs-on: windows-latest
@@ -107,4 +105,7 @@ jobs:
         if: always()
         shell: powershell
         run: |
-          foreach ($l in 'en', 'pt') { $env:BOXBOX_TESTE_IDIOMA = $l; foreach ($t in 'now:gta:pro:larguras:somenu', 'now:gta:cheio:larguras:somenu', 'now:new:larguras:somenu', 'now:larguras:somenu', 'now:falha:larguras:somenu') { $f = 'l.txt'; if (Test-Path $f) { Remove-Item $f }; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(200000)) { $p.Kill() }; "== $l $t"; if (Test-Path $f) { Get-Content $f -Encoding UTF8 } } }; exit 0
+          # reprova com qualquer aviso, menos os escritos em .github/aceitos.txt ("expressão    motivo"); tela que não mediu também reprova
+          $ok = @(Get-Content .github\aceitos.txt -Encoding UTF8 | Where-Object { $_.Trim() -and $_[0] -ne '#' } | ForEach-Object { ($_ -split '\t')[0] }); $bad = 0
+          foreach ($l in 'en', 'pt') { $env:BOXBOX_TESTE_IDIOMA = $l; foreach ($t in 'now:gta:pro:larguras:somenu', 'now:gta:cheio:larguras:somenu', 'now:new:larguras:somenu', 'now:larguras:somenu', 'now:falha:larguras:somenu') { $f = 'l.txt'; if (Test-Path $f) { Remove-Item $f }; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(200000)) { $p.Kill() }; "== $l $t"; if (-not (Test-Path $f)) { 'FALHA não mediu'; $bad++; continue }
+            foreach ($x in Get-Content $f -Encoding UTF8) { if ($x -notmatch '^\d+ \| ') { $x; continue }; $why = $ok | Where-Object { $x -match $_ } | Select-Object -First 1; if ($why) { "aceito: $x" } else { "FALHA $x"; $bad++ } } } }; "$bad sem motivo escrito"; exit [Math]::Min($bad, 1)

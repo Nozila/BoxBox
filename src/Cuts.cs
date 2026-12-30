@@ -28,7 +28,7 @@ namespace BoxBox
         {
             string s = Said(t); if (s.Trim().Length < 2 || Icon(s) || t.ActualWidth < 1) return null; double have = t.ActualWidth - t.Padding.Left - t.Padding.Right, need = 0; bool wraps = t.TextWrapping != TextWrapping.NoWrap; string worst = "";
             foreach (string piece in wraps ? s.Split(' ', '\n') : s.Split('\n')) { double w = Wide(t, piece); if (w > need) { need = w; worst = piece; } }
-            if (need > have + Slack) { if (t.ToolTip != null) return null; return (wraps ? "palavra partida (" + worst + ")" : "cortado") + ", tem " + have.ToString("0") + " e precisa de " + need.ToString("0"); }
+            double loose = System.Windows.Documents.Typography.GetNumeralAlignment(t) == FontNumeralAlignment.Tabular ? Math.Max(Slack, need * .015) : Slack; /* figures of one width are laid out differently from how they are measured here */ if (need > have + loose) { if (t.ToolTip != null) return null; return (wraps ? "palavra partida (" + worst + ")" : "cortado") + ", tem " + have.ToString("0") + " e precisa de " + need.ToString("0"); }
             Geometry g = LayoutInformation.GetLayoutClip(t); if (g != null && (g.Bounds.Width < t.ActualWidth - Slack || g.Bounds.Height < t.ActualHeight - Slack)) return "coberto pela borda, mostra " + g.Bounds.Width.ToString("0") + " x " + g.Bounds.Height.ToString("0") + " de " + t.ActualWidth.ToString("0") + " x " + t.ActualHeight.ToString("0");
             if (wraps && s.Length <= 40 && s.IndexOf('\n') < 0 && Pressed(t) && !Note(t) && t.ActualHeight > 1.7 * Math.Max(double.IsNaN(t.LineHeight) ? 0 : t.LineHeight, t.FontSize * 1.33)) return "botão em " + Math.Round(t.ActualHeight / (t.FontSize * 1.33)) + " linhas"; return null;
         }

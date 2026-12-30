@@ -43,7 +43,7 @@ namespace BoxBox
         /// Marked for later than it could ever be: the clock of the computer was wrong when it was marked, and was put right since.
         bool Far(DateTime at, DateTime now) { if (Once != null || Waits) return false; if (Often) return at > now.AddMinutes(Math.Max(Later, 2 * Every) + 5); Chore c = new Chore { Days = Days, Of = Of, At = At, Every = Every }; if (Every > 0) return at > now.AddDays(Every / 1440 + 1); c.Plan(now); c.Plan(Store.Time(c.Next)); return at > Store.Time(c.Next); }
         bool Often { get { return Every > 0 && Every < 1440; } }
-        static string Hour(int m) { return m / 60 + ":" + (m % 60).ToString("00"); }
+        static string Hour(int m) { return Clock.Hour(DateTime.MinValue.AddMinutes(m)); } // written as every other hour of the page
         public string When
         {
             get

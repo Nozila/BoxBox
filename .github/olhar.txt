@@ -65,3 +65,47 @@ now:lendo:cap=mine:x2
 settings:lendo:cap=settings:x2
 now:tour=4:x2:w=900:h=560 pt
 now:tour=0:x2 pt
+# antes: 8c778a7
+settings:general pt
+settings:areas pt
+settings:links
+settings:links:phone pt
+settings:links:netaway pt
+settings:links:netaway:s500 pt
+settings:links:pair pt
+settings:links:net0:light pt
+settings:links:w=900:h=620
+settings:links:s700 pt
+settings:links:x2 pt
+games pt
+games:vazio pt
+games:lendo pt
+games:bfsel:x=tune
+games:bfsel:x=tune:s400
+games:bfsel:x=tune:s1100 pt
+games:bfsel:x=tune:s400:light pt
+games:bfsel:x=tune:w=900:h=620:s300 pt
+memory
+memory:s500
+memory:vazio pt
+memory:lendo pt
+memory:falha pt
+memory:light pt
+memory:w=900:h=620 pt
+memory:w=900:h=620:s500 pt
+memory:x=pc pt
+memory:x=learn
+memory:x=learn:vazio pt
+memory:x=learn:falha pt
+memory:x=learn:light pt
+memory:x=learn:w=900:h=620 pt
+mind
+mind:new pt
+mind:light pt
+controls
+controls:s600 pt
+controls:vazio pt
+controls:lendo pt
+controls:falha pt
+controls:light pt
+controls:w=900:h=620

@@ -19,7 +19,7 @@ namespace BoxBox
 
         void WireLinks()
         {
-            StackPanel page = Get<StackPanel>("LinksPart"); board = page; rows = assistShow; after = delegate { }; first = true; Pair_(page); Grid even = (Grid)pair[0].Parent; StackPanel right = pair[1]; PhoneBox(); Pair_(null); board = new StackPanel(); StackPanel others = Rack_(right, Lang.T("Outras ligações"), Lang.T("Cada uma é opcional. O que está desligado não faz nada.")); phoneCards[3] = (Border)others.Tag; foreach (FrameworkElement e in phoneCards) e.Margin = new Thickness(0, 0, 0, 14); linksEven = delegate { Even_(even, phoneCards); }; even.SizeChanged += delegate { linksEven(); };
+            StackPanel page = Get<StackPanel>("LinksPart"); board = page; rows = assistShow; after = delegate { }; first = true; Grid reach = new Grid(); reach.Margin = new Thickness(-8, -4, -8, -6); assistShow.Add(delegate { Reached_(reach); }); StackPanel top_ = new StackPanel(), asks = new StackPanel(); top_.Children.Add(reach); top_.Children.Add(asks); assistShow.Add(delegate { Asks_(asks); }); page.Children.Add(Slab_(top_)); PhoneBox(); board = new StackPanel(); StackPanel others = Rack_(page, Lang.T("Outras ligações"), Lang.T("Cada uma é opcional. O que está desligado não faz nada.")); 
             Func<bool, string> on = delegate(bool v) { return v ? Lang.T("Ligado") : Lang.T("Desligado"); }; MailBox_(); Tuck_(others, "mail", "\uE715", Lang.T("Lê e conta. Só envia o que você confirmar, e não marca nem apaga."), delegate { return mailBusy ? Lang.T("Conferindo…") : on(!example && Letters.On); }); HouseBox(); Tuck_(others, "house", "\uE80F", Lang.T("Luzes, tomadas e aparelhos do Home Assistant."), delegate { return houseBusy ? Lang.T("Conferindo…") : on(!example && House.On); }); MusicBox(); Tuck_(others, "music", "\uE8D6", Lang.T("Escolher a música pelo nome no Spotify."), delegate { return on(!example && Songs.Linked); });
             StackPanel list = new StackPanel(), ask = new StackPanel(), known = new StackPanel(); assistShow.Add(delegate { LinkRows(list); OfferRows(ask); KnownRows(known); });
             TextBox box = new TextBox(); box.Width = 420; box.MaxLength = 20000; box.AcceptsReturn = false; AutomationProperties.SetName(box, Lang.T("Endereço, comando ou configuração da conexão")); Action look = delegate { string bad; List<Plug> l = Plugs.Parse(box.Text, out bad); linkNote = bad; offer = bad == null ? l : null; if (offer != null) box.Text = ""; ShowAssist(); };
@@ -31,6 +31,11 @@ namespace BoxBox
             bool waited = false; assistShow.Add(delegate { bool wait = Afloat_.Live.Exists(delegate(Seance s) { return s.Query != null; }); if (wait && !waited) Open_(agents, true, false); waited = wait; }); /* a question is never left behind a closed row */
         }
 
+        /// An agent that stopped to ask is said at the top of the page, with the way to its question.
+        void Asks_(StackPanel to)
+        {
+            Seance s = Afloat_.Live.Find(delegate(Seance x) { return x.Query != null; }); string now = s == null ? "" : s.Id + s.Query.N; if (to.Tag as string == now) return; to.Tag = now; Glide.Clear(to); if (s == null) return; Border line = Rule(); line.Margin = new Thickness(0, 14, 0, 0); to.Children.Add(line); FrameworkElement row = Item((s.Name ?? Lang.T("Agente")) + Lang.T(" espera você"), "", s.Query.Title ?? s.Title ?? "", "Hot", Side(Act(Lang.T("Ver a pergunta"), delegate { Reveal_("agents"); }))); row.Margin = new Thickness(0, 11, 0, -6); to.Children.Add(row);
+        }
         string mailNote; bool mailBusy;
         /// The e-mail of the user, typed by the user. The password goes straight to a file only this account of Windows can read.
         void MailBox_()

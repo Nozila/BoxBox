@@ -25,7 +25,7 @@ namespace BoxBox
     /// The network this computer is in now.
     sealed class Subnet
     {
-        public IPAddress Mine, Gate; public string Id; public int Bits; public int Category = -1; // Category, as Windows has it: 0 public, 1 private, 2 of a company, -1 unknown
+        public IPAddress Mine, Gate; public string Id; public int Bits; public int Category = -1, Online = -1 /* whether Windows reaches the internet by it: 1, 0 or -1 */; // Category, as Windows has it: 0 public, 1 private, 2 of a company, -1 unknown
         static uint Number(IPAddress i) { byte[] b = i.GetAddressBytes(); return (uint)(b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]); } static IPAddress Back_(uint n) { return new IPAddress(new byte[] { (byte)(n >> 24), (byte)(n >> 16), (byte)(n >> 8), (byte)n }); }
         /// Never more than 1022 addresses: in a bigger network, only the ones around this computer.
         uint Mask { get { int b = Math.Max(22, Math.Min(30, Bits)); return uint.MaxValue << 32 - b; } }
@@ -44,14 +44,14 @@ namespace BoxBox
                     foreach (UnicastIPAddressInformation u in p.UnicastAddresses) { if (!Yard.Home(u.Address) || IPAddress.IsLoopback(u.Address)) continue; uint m = Number(u.IPv4Mask); int bits = 0; while (m != 0) { bits += (int)(m & 1); m >>= 1; } Subnet s = new Subnet { Mine = u.Address, Gate = gate, Id = n.Id, Bits = bits }; if (!s.Has(gate)) continue; IPv4InterfaceProperties v = p.GetIPv4Properties(); if (found == null || v != null && v.Index == best) found = s; break; }
                 }
             }
-            catch (NetworkInformationException) { } if (found != null) found.Category = Kind(found.Id); return found;
+            catch (NetworkInformationException) { } if (found != null) { int net; found.Category = Kind(found.Id, out net); found.Online = net; } return found;
         }
         /// What the person told Windows about this network: a public one is a café, a hotel or an airport.
-        static int Kind(string id)
+        static int Kind(string id, out int net)
         {
-            object list = null; try
+            net = -1; object list = null; try
             {
-                Type t = Type.GetTypeFromCLSID(new Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B")); list = Activator.CreateInstance(t); foreach (object c in (System.Collections.IEnumerable)Call(list, "GetNetworkConnections")) { if (new Guid(Call(c, "GetAdapterId").ToString()) != new Guid(id)) continue; return Convert.ToInt32(Call(Call(c, "GetNetwork"), "GetCategory")); }
+                Type t = Type.GetTypeFromCLSID(new Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B")); list = Activator.CreateInstance(t); foreach (object c in (System.Collections.IEnumerable)Call(list, "GetNetworkConnections")) { if (new Guid(Call(c, "GetAdapterId").ToString()) != new Guid(id)) continue; net = Convert.ToBoolean(c.GetType().InvokeMember("IsConnectedToInternet", System.Reflection.BindingFlags.GetProperty, null, c, null)) ? 1 : 0; return Convert.ToInt32(Call(Call(c, "GetNetwork"), "GetCategory")); }
             }
             catch (COMException) { } catch (System.Reflection.TargetInvocationException) { } catch (MissingMemberException) { } catch (InvalidCastException) { } catch (FormatException) { } catch (UnauthorizedAccessException) { } finally { if (list != null && Marshal.IsComObject(list)) Marshal.ReleaseComObject(list); } return -1;
         }
@@ -192,7 +192,7 @@ namespace BoxBox
             if (c.Has("_hap")) { string ci = c.T("_hap._tcp ci"); is_(ci == "17" || ci == "18" ? "camera" : ci == "5" ? "light" : ci == "7" ? "plug" : ci == "2" ? "hub" : "gadget", Lang.T("Anunciou ser acessório do Apple Casa.")); t.Doors["hap"] = "1"; } if (c.Has("_matter")) { is_("gadget", Lang.T("Anunciou ser aparelho Matter.")); t.Doors["matter"] = "1"; }
             if (t.Open.Contains(554) || t.Open.Contains(8554)) { t.Doors["rtsp"] = t.Open.Contains(554) ? "554" : "8554"; is_("maybe", Lang.T("Tem aberta a porta ") + t.Doors["rtsp"] + Lang.T(", usada por câmeras. Pode ser uma.")); } if (t.Open.Contains(37777) || t.Open.Contains(34567)) is_("maybe", Lang.T("Tem aberta a porta ") + (t.Open.Contains(37777) ? "37777" : "34567") + Lang.T(", usada por câmeras. Pode ser uma."));
             if (c.Net != null) is_("computer", Lang.T("Respondeu com nome de rede do Windows.")); if (c.Has("_smb") || c.Has("_workstation")) is_("computer", said + Lang.T("de arquivos.")); if (c.Has("_companion-link")) is_("apple", said + Lang.T("dos aparelhos da Apple."));
-            if (own == "Amazon") is_("amazon", Lang.T("O endereço físico é da Amazon: Echo, Fire TV ou Kindle.")); else if (own != null && t.Kind == null) t.Proof = Lang.T("Só se sabe a marca, pelo começo do endereço físico."); else if (t.Kind == null) t.Proof = Invented(t.Mac) ? Lang.T("Usa um endereço inventado, como fazem celulares e notebooks novos. Não disse mais nada.") : Lang.T("Está na rede, mas não disse o que é.");
+            if (own == "Amazon") is_("amazon", Lang.T("O endereço físico é da Amazon: Echo, Fire TV ou Kindle.")); else if (own != null && t.Kind == null) t.Proof = Lang.T("Só se sabe a marca, pelo começo do endereço físico."); else if (t.Kind == null) t.Proof = Invented(t.Mac) ? Lang.T("Deve ser um celular ou notebook: os novos escondem a marca.") : Lang.T("Está na rede, mas não disse o que é.");
             string dig = c.N("_googlecast._tcp"); t.Name = Yard.Clean(c.CameraName ?? c.Plug ?? c.T("_googlecast._tcp fn") ?? c.N("_airplay._tcp") ?? c.N("_amzn-wplay._tcp") ?? c.N("_androidtvremote2._tcp") ?? c.Friendly ?? c.N("_hap._tcp") ?? c.N("_ipp._tcp") ?? c.N("_wled._tcp") ?? c.N("_smb._tcp") ?? c.N("_companion-link._tcp") ?? c.N("_http._tcp") ?? dig ?? c.Net ?? c.Router ?? c.Page); t.Brand = Yard.Clean(c.Maker) ?? own; t.Model = Yard.Clean(c.Model ?? md ?? apple);
         }
 

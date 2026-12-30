@@ -52,12 +52,23 @@ namespace BoxBox
     public sealed class Bars : FrameworkElement
     {
         public Bars() { Glide.Reveal(this); }
-        Report r; double at = -1; static readonly CultureInfo Br = Lang.Culture; public void Set(Report report) { r = report; InvalidateVisual(); }
+        Report r; double at = -1; static readonly CultureInfo Br = Lang.Culture; List<Span_> few; public void Set(Report report) { r = report; few = Spans(r); Height = few == null ? 120 : few.Count * 28 + 2; InvalidateVisual(); }
+        internal struct Span_ { public double From, To; public int Count; }
+        /// When nearly all the time went to a few rates, the ones where almost nothing happened become one line, and each line can be read. null: the time is spread, and its shape is what matters.
+        internal static List<Span_> Spans(Report r)
+        {
+            int n = r == null || r.Bars == null ? 0 : r.Bars.Length, most = 0; if (n == 0) return null; foreach (int b in r.Bars) most = Math.Max(most, b); if (most == 0) return null; int a = 0, z = n - 1; while (r.Bars[a] < most * .1) a++; while (r.Bars[z] < most * .1) z--; List<Span_> l = new List<Span_>(); Action<int, int> add = delegate(int i, int j) { while (i <= j && r.Bars[i] == 0) i++; while (j >= i && r.Bars[j] == 0) j--; if (i > j) return; Span_ s = new Span_(); s.From = r.From + i * r.Step; s.To = r.From + (j + 1) * r.Step - 1; for (int k = i; k <= j; k++) s.Count += r.Bars[k]; l.Add(s); };
+            add(0, a - 1); for (int i = a; i <= z; i++) add(i, i); add(z + 1, n - 1); return l.Count > 6 ? null : l;
+        }
+        void Lines(DrawingContext d)
+        {
+            double all = 0, w = ActualWidth, left = 104, right = 52; foreach (Span_ s in few) all += s.Count; double[] parts = few.ConvertAll<double>(delegate(Span_ s) { return s.Count / all; }).ToArray(); int[] whole = Ui.Whole(parts); for (int i = 0; i < few.Count; i++) { Span_ s = few[i]; double y = i * 28 + 1, share = s.Count / all; FormattedText t = Words(s.From.ToString("0") + (s.To > s.From ? Lang.To + s.To.ToString("0") : "") + " FPS", "Text"), p = Words(Ui.Portion(share, whole[i]), "Text"); p.SetFontWeight(FontWeights.SemiBold); double room = Math.Max(10, w - left - Math.Max(right, p.Width + 14)); d.DrawText(t, new Point(0, y + 13 - t.Height / 2)); d.DrawText(p, new Point(w - p.Width, y + 13 - p.Height / 2)); d.DrawRoundedRectangle(TryFindResource("Track") as Brush, null, new Rect(left, y + 8, room, 10), 5, 5); d.DrawRoundedRectangle(TryFindResource(s.To + 1 > r.Goal * .97 ? "Accent" : "SoftText") as Brush, null, new Rect(left, y + 8, Math.Max(10, room * share), 10), 5, 5); }
+        }
         protected override void OnMouseMove(MouseEventArgs e) { at = e.GetPosition(this).X; InvalidateVisual(); } protected override void OnMouseLeave(MouseEventArgs e) { at = -1; InvalidateVisual(); }
         FormattedText Words(string s, string ink) { return new FormattedText(s, Br, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 13, TryFindResource(ink) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
         protected override void OnRender(DrawingContext d)
         {
-            double w = ActualWidth, h = ActualHeight - 22; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); if (r == null || r.Bars.Length == 0 || w < 60) return; int n = r.Bars.Length, most = 1, all = 0; foreach (int b in r.Bars) { most = Math.Max(most, b); all += b; } double step = w / n, wide = Math.Max(2, Math.Min(26, step - 2)); int over = at < 0 ? -1 : (int)(at / step);
+            double w = ActualWidth, h = ActualHeight - 22; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); if (r == null || r.Bars.Length == 0 || w < 60) return; if (few != null) { Lines(d); return; } int n = r.Bars.Length, most = 1, all = 0; foreach (int b in r.Bars) { most = Math.Max(most, b); all += b; } double step = w / n, wide = Math.Max(2, Math.Min(26, step - 2)); int over = at < 0 ? -1 : (int)(at / step);
             for (int i = 0; i < n; i++) { double high = r.Bars[i] == 0 ? 0 : Math.Max(2, r.Bars[i] / (double)most * (h - 22)), from = r.From + i * r.Step; if (high == 0) continue; d.PushOpacity(from + r.Step > r.Goal * .97 ? 1 : .45); d.DrawRoundedRectangle(TryFindResource("Accent") as Brush, null, new Rect(i * step + (step - wide) / 2, h - high, wide, high), 3, 3); d.Pop(); }
             d.DrawRectangle(TryFindResource("Line") as Brush, null, new Rect(0, h, w, 1)); double goal = (r.Goal - r.From) / r.Step * step; if (goal >= 0 && goal <= w) { d.DrawLine(new Pen(TryFindResource("SoftText") as Brush, 1), new Point(goal, 0), new Point(goal, h)); FormattedText g = Words(Lang.T("Meta: ") + r.Goal, "SoftText"); d.DrawText(g, new Point(goal + 6 + g.Width > w ? goal - 6 - g.Width : goal + 6, 0)); }
             int skip = Math.Max(1, (int)Math.Ceiling(46 / step)); for (int i = 0; i < n; i += skip) { FormattedText t = Words((r.From + i * r.Step).ToString("0"), "SoftText"); d.DrawText(t, new Point(Math.Max(0, Math.Min(w - t.Width, (i + .5) * step - t.Width / 2)), h + 4)); }

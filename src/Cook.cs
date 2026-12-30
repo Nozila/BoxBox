@@ -60,7 +60,7 @@ namespace BoxBox
         {
             Recipe r = new Recipe(); int part = 0; foreach (string raw in (text ?? "").Split('\n', '\r'))
             {
-                string line = raw.Trim(); if (line == "") continue; string n = Talk.Plain(line).Trim(' ', ':', '-', '–', '•', '*', '#'); if (Starts(n, "ingrediente*")) { part = 1; continue; } if (Starts(n, "modo de preparo*", "preparo*", "modo de fazer*", "como fazer*", "instruc*", "passo a passo*")) { part = 2; continue; }
+                string line = raw.Trim(); if (line == "") continue; string n = Talk.Plain(line).Trim(' ', ':', '-', '–', '•', '*', '#'); if (Starts(n, "ingredient*")) { part = 1; continue; } if (Starts(n, "modo de preparo*", "preparo*", "modo de fazer*", "como fazer*", "instruc*", "passo a passo*", "instruct*", "method*", "directions*", "preparation*")) { part = 2; continue; }
                 string item = Page.Clean(Regex.Replace(line.TrimStart(' ', '-', '–', '•', '*', '·', '#'), @"^(?:passo\s*)?\d{1,2}\s*[.)\-:º°]\s+", "", RegexOptions.IgnoreCase)); if (item == "") continue; if (part == 0) { if (r.Title == null) r.Title = item; } else if (part == 1) r.Needs.Add(item); else r.Steps.AddRange(Split(item));
             }
             if (r.Needs.Count == 0 || r.Steps.Count == 0) return null; r.Title = Short(r.Title ?? Lang.T("Receita")); return r;
