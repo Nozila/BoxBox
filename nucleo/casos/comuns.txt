@@ -632,106 +632,106 @@ nada	última ou primeira	quem ganhou a corrida?	Leo.	Janela: x.exe - Eleição\n
 Caio, 1.250,5 votos	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 1.250,5 votos
 Ana, 17 points	última ou primeira	who won?	Leo	Janela: x.exe - Eleição\n1 item Leo, 9 points\n2 item Ana, 17 points\n3 item Caio, 12 points
 nada	última ou primeira	quem não ganhou?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
-?	veio o pedido	racha a conta em três partes iguais		Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
-?	veio o pedido	racha a conta em três partes iguais	Mesa 7|Total: R$ 90,00	Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
-?	veio o pedido	racha a conta em cinco partes iguais		Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
-?	veio o pedido	racha a conta em três partes iguais	3 partes de R$ 20,00	Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
-?	veio o pedido	volta o papel de parede pro normal	Papel de parede: Mar	Janela: x.exe - Aparência\n1 texto Papel de parede: Padrão
-?	veio o pedido	deixa a letra no padrão	Letra: Grande	Janela: x.exe - Aparência\n1 texto Letra: Original
-?	cabe gente	ainda cabe mais gente no barco das dez?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-?	cabe gente	ainda cabe mais gente no barco das nove?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-?	cabe gente	o barco das 9 tá cheio?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-?	cabe gente	o barco das dez está cheio?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-?	cabe gente	tem vaga no barco das 3 e meia da tarde?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-?	cabe gente	tem vaga no barco das onze?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-?	cabe gente	quantas vagas tem no barco das dez?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-?	cabe gente	tem vaga no barco?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-?	cabe gente	ainda cabe mais gente no barco das dez	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
-?	cabe gente	tem vaga na oficina de cerâmica?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
-?	cabe gente	lotou o bordado?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
-?	cabe gente	tem lugar na horta?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
-?	cabe gente	tem vaga na de dança?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
-?	cabe gente	is there room in cerâmica?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
-?	soma do total	no total, quanto deu o conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
-?	soma do total	ao todo quanto ficou o conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
-?	soma do total	quanto deu a madeira?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
-?	soma do total	no total, quanto falta pagar do conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
-?	soma do total	altogether how much was it?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
-?	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00\n2 texto Desconto: R$ 20,00
-?	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00\n2 texto Frete: US$ 20,00
-?	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00\n2 texto Prazo: 5 km\n3 texto Verniz: R$ 9,90
-?	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00
-?	outro assunto	em que página fala de pneu?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
-?	outro assunto	em que página fala dos freios?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
-?	outro assunto	em que página o manual fala da bicicleta?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
-?	outro assunto	qual a página da corrente?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
-?	outro assunto	onde ele explica como trocar a corrente?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
-?	outro assunto	abre a parte que fala de pneu	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
-?	outro assunto	which page talks about brakes?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
-?	já venceu	2026-12-30 09:12	a farinha de milho tá vencida?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
-?	já venceu	2026-12-30 09:12	a farinha de trigo já venceu?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
-?	já venceu	2026-12-30 09:12	a farinha de trigo ainda tá na validade?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
-?	já venceu	2026-12-30 09:12	o feijão venceu?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
-?	já venceu	2026-12-30 09:12	o feijão ainda está na validade?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
-?	já venceu	2026-12-30 09:12	a farinha está vencida?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
-?	já venceu	2026-12-30 09:12	o café venceu?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
-?	já venceu	2026-12-30 09:12	quando vence a farinha de milho?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
-?	já venceu	2026-12-30 09:12	o feijão venceu e ainda tá na validade?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
-?	já venceu	2026-12-30 09:12	a farinha de milho venceu?	Janela: x.exe - Despensa, hoje é 16/03/2027\n1 item Farinha de milho, vence em 15/03/2027
-?	já venceu	2026-12-30 09:12	a farinha de milho venceu?	Janela: x.exe - Despensa, hoje: 15/03/2027\n1 item Farinha de milho, vence em 15/03/2027
-?	já venceu	2026-12-30 09:12	a farinha de milho venceu?	Janela: x.exe - Despensa, hoje é 31/02/2027\n1 item Farinha de milho, vence em 15/03/2027
-?	já venceu	2026-12-30 09:12	o iogurte venceu?	Janela: x.exe - Despensa\n1 item Iogurte, feito em 01/12/2026, vence em 15/12/2026
-?	já venceu	2026-12-30 09:12	o iogurte venceu?	Janela: x.exe - Despensa\n1 item Iogurte, vence em 31/02/2026
-?	trocar ou tirar	sopa em vez de macarrão no jantar	Tirar do prato	Tirar do prato|Trocar item|Voltar
-?	trocar ou tirar	troca o macarrão por sopa	Remover	Tirar do prato|Trocar item|Voltar
-?	trocar ou tirar	tira o macarrão do jantar	Tirar do prato	Tirar do prato|Trocar item|Voltar
-?	trocar ou tirar	sopa em vez de macarrão	Voltar	Tirar do prato|Trocar item|Voltar
-?	trocar ou tirar	sopa em vez de macarrão	Tirar do prato	Voltar|Ajuda
-?	trocar ou tirar	some com essa linha vazia	Inserir linha acima	Inserir linha acima|Excluir linha|Excluir planilha
-?	trocar ou tirar	tira essa linha e põe outra	Inserir linha acima	Excluir linha
-?	trocar ou tirar	remove the empty row	Insert row	Delete column|Delete row
-?	trocar ou tirar	some com essa linha vazia	Inserir linha acima	Excluir|Voltar
-?	trocar ou tirar	apaga a linha	Nova linha	Eliminar linha
-?	ainda está lá	a Helena veio, tira a falta dela	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
-?	ainda está lá	tira a falta da Helena	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
-?	ainda está lá	a sala toda: tira a falta do Leo	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
-?	ainda está lá	tira a falta da Bia	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
-?	ainda está lá	o Leo e a Helena vieram, tira a falta deles	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
-?	ainda está lá	a Helena veio, tira a falta dela?	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
-?	foi aplicado	acaba com essa vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-?	foi aplicado	liga a vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-?	foi aplicado	desliga a vibração	Salvar tudo		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-?	foi aplicado	acaba com essa vibração	Voltar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-?	foi aplicado	acaba com essa vibração	Aplicar	Alterações aplicadas: vibração desligada	Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-?	foi aplicado	acaba com esse brilho	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-?	foi aplicado	a vibração tá desligada?	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
-?	foi aplicado	desliga a vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Vibração não foi salva: erro
-?	quem faz o quê	quem vai cantar o solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
-?	quem faz o quê	e quem toca piano?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
-?	quem faz o quê	quem é que faz a regência no coral?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
-?	quem faz o quê	quem toca violão?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
-?	quem faz o quê	quem não canta o solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
-?	quem faz o quê	qual é o solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
-?	quem faz o quê	who does the solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
-?	quem faz o quê	quem faz o solo?	Janela: x.exe - Coral\n1 texto Solo: Helena
-?	quem faz o quê	quem faz o solo?	Janela: x.exe - Coral\n1 texto Solo: Helena\n2 texto Solo: Bia
-?	item do pedido	encerra a votação da cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
-?	item do pedido	encerra a votação da cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	Cor da fachada, aberta
-?	item do pedido	encerra a votação da rifa	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
-?	item do pedido	qual a cor da fachada?	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
-?	item do pedido	encerra a cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação|botão:Encerrar	
-?	item do pedido	encerra a cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação|item:Cor da fachada, antiga	
-?	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa
-?	falta valer	põe a capa lisa sem aplicar	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa
-?	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Ajuda
-?	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Começar
-?	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa em todos os livros
-?	mais de todos	qual represa tá mais cheia?	River das Pedras, 2,7 meters	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
-?	mais de todos	qual represa tá mais vazia?	Lagoa Funda	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
-?	mais de todos	qual é a mais funda?	Funda	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
-?	mais de todos	qual é a mais rasa?	nenhuma delas	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
-?	mais de todos	qual está mais quente?	Poço Manso	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
-?	mais de todos	qual é a mais cheia e a mais vazia?	Poço Manso	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+3 partes de R$ 30,00	veio o pedido	racha a conta em três partes iguais		Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
+3 partes de R$ 30,00	veio o pedido	racha a conta em três partes iguais	Mesa 7|Total: R$ 90,00	Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
+nada	veio o pedido	racha a conta em cinco partes iguais		Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
+nada	veio o pedido	racha a conta em três partes iguais	3 partes de R$ 20,00	Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
+Papel de parede: Padrão	veio o pedido	volta o papel de parede pro normal	Papel de parede: Mar	Janela: x.exe - Aparência\n1 texto Papel de parede: Padrão
+Letra: Original	veio o pedido	deixa a letra no padrão	Letra: Grande	Janela: x.exe - Aparência\n1 texto Letra: Original
+Sim. Barco das 10:00, 12 lugares, 10 ocupados.	cabe gente	ainda cabe mais gente no barco das dez?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+Não. Barco das 09:00, 12 lugares, 12 ocupados.	cabe gente	ainda cabe mais gente no barco das nove?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+nada	cabe gente	o barco das 9 tá cheio?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+Não. Barco das 10:00, 12 lugares, 10 ocupados.	cabe gente	o barco das dez está cheio?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+Não. Barco das 15:30, 12 lugares, 12 ocupados.	cabe gente	tem vaga no barco das 3 e meia da tarde?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+nada	cabe gente	tem vaga no barco das onze?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+nada	cabe gente	quantas vagas tem no barco das dez?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+nada	cabe gente	tem vaga no barco?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+nada	cabe gente	ainda cabe mais gente no barco das dez	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+Sim. Cerâmica, 8 vagas, 5 inscritos.	cabe gente	tem vaga na oficina de cerâmica?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
+Sim. Bordado: 6 vagas, 6 inscritos.	cabe gente	lotou o bordado?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
+nada	cabe gente	tem lugar na horta?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
+nada	cabe gente	tem vaga na de dança?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
+Sim. Cerâmica, 8 vagas, 5 inscritos.	cabe gente	is there room in cerâmica?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
+R$ 205,50 (R$ 120,00 + R$ 85,50)	soma do total	no total, quanto deu o conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
+R$ 205,50 (R$ 120,00 + R$ 85,50)	soma do total	ao todo quanto ficou o conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
+nada	soma do total	quanto deu a madeira?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
+nada	soma do total	no total, quanto falta pagar do conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
+R$ 205,50 (R$ 120,00 + R$ 85,50)	soma do total	altogether how much was it?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
+nada	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00\n2 texto Desconto: R$ 20,00
+nada	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00\n2 texto Frete: US$ 20,00
+R$ 129,90 (R$ 120,00 + R$ 9,90)	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00\n2 texto Prazo: 5 km\n3 texto Verniz: R$ 9,90
+nada	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00
+sim	outro assunto	em que página fala de pneu?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+não	outro assunto	em que página fala dos freios?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+não	outro assunto	em que página o manual fala da bicicleta?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+não	outro assunto	qual a página da corrente?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+sim	outro assunto	onde ele explica como trocar a corrente?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+não	outro assunto	abre a parte que fala de pneu	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+sim	outro assunto	which page talks about brakes?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+Não. Farinha de milho, vence em 15/03/2027.	já venceu	2026-12-30 09:12	a farinha de milho tá vencida?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+Sim. Farinha de trigo, vence em 10/12/2026.	já venceu	2026-12-30 09:12	a farinha de trigo já venceu?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+Não. Farinha de trigo, vence em 10/12/2026.	já venceu	2026-12-30 09:12	a farinha de trigo ainda tá na validade?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+Não. Feijão, validade: 30/12/2026.	já venceu	2026-12-30 09:12	o feijão venceu?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+Sim. Feijão, validade: 30/12/2026.	já venceu	2026-12-30 09:12	o feijão ainda está na validade?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+nada	já venceu	2026-12-30 09:12	a farinha está vencida?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+nada	já venceu	2026-12-30 09:12	o café venceu?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+nada	já venceu	2026-12-30 09:12	quando vence a farinha de milho?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+nada	já venceu	2026-12-30 09:12	o feijão venceu e ainda tá na validade?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+Sim. Farinha de milho, vence em 15/03/2027.	já venceu	2026-12-30 09:12	a farinha de milho venceu?	Janela: x.exe - Despensa, hoje é 16/03/2027\n1 item Farinha de milho, vence em 15/03/2027
+Não. Farinha de milho, vence em 15/03/2027.	já venceu	2026-12-30 09:12	a farinha de milho venceu?	Janela: x.exe - Despensa, hoje: 15/03/2027\n1 item Farinha de milho, vence em 15/03/2027
+Não. Farinha de milho, vence em 15/03/2027.	já venceu	2026-12-30 09:12	a farinha de milho venceu?	Janela: x.exe - Despensa, hoje é 31/02/2027\n1 item Farinha de milho, vence em 15/03/2027
+nada	já venceu	2026-12-30 09:12	o iogurte venceu?	Janela: x.exe - Despensa\n1 item Iogurte, feito em 01/12/2026, vence em 15/12/2026
+nada	já venceu	2026-12-30 09:12	o iogurte venceu?	Janela: x.exe - Despensa\n1 item Iogurte, vence em 31/02/2026
+Trocar item	trocar ou tirar	sopa em vez de macarrão no jantar	Tirar do prato	Tirar do prato|Trocar item|Voltar
+Trocar item	trocar ou tirar	troca o macarrão por sopa	Remover	Tirar do prato|Trocar item|Voltar
+nada	trocar ou tirar	tira o macarrão do jantar	Tirar do prato	Tirar do prato|Trocar item|Voltar
+nada	trocar ou tirar	sopa em vez de macarrão	Voltar	Tirar do prato|Trocar item|Voltar
+nada	trocar ou tirar	sopa em vez de macarrão	Tirar do prato	Voltar|Ajuda
+Excluir linha	trocar ou tirar	some com essa linha vazia	Inserir linha acima	Inserir linha acima|Excluir linha|Excluir planilha
+nada	trocar ou tirar	tira essa linha e põe outra	Inserir linha acima	Excluir linha
+nada	trocar ou tirar	remove the empty row	Insert row	Delete column|Delete row
+nada	trocar ou tirar	some com essa linha vazia	Inserir linha acima	Excluir|Voltar
+Eliminar linha	trocar ou tirar	apaga a linha	Nova linha	Eliminar linha
+Helena, falta justificada	ainda está lá	a Helena veio, tira a falta dela	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+Helena, falta justificada	ainda está lá	tira a falta da Helena	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+nada	ainda está lá	a sala toda: tira a falta do Leo	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+nada	ainda está lá	tira a falta da Bia	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+nada	ainda está lá	o Leo e a Helena vieram, tira a falta deles	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+nada	ainda está lá	a Helena veio, tira a falta dela?	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+Alterações aplicadas: vibração desligada	foi aplicado	acaba com essa vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	liga a vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+Alterações aplicadas: vibração desligada	foi aplicado	desliga a vibração	Salvar tudo		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	acaba com essa vibração	Voltar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	acaba com essa vibração	Aplicar	Alterações aplicadas: vibração desligada	Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	acaba com esse brilho	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	a vibração tá desligada?	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	desliga a vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Vibração não foi salva: erro
+Solo: Helena	quem faz o quê	quem vai cantar o solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+Piano: Leo	quem faz o quê	e quem toca piano?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+Regência: Ana Lua	quem faz o quê	quem é que faz a regência no coral?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+nada	quem faz o quê	quem toca violão?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+nada	quem faz o quê	quem não canta o solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+nada	quem faz o quê	qual é o solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+Solo: Helena	quem faz o quê	who does the solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+nada	quem faz o quê	quem faz o solo?	Janela: x.exe - Coral\n1 texto Solo: Helena
+nada	quem faz o quê	quem faz o solo?	Janela: x.exe - Coral\n1 texto Solo: Helena\n2 texto Solo: Bia
+nada	item do pedido	encerra a votação da cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	encerra a votação da cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	Cor da fachada, aberta
+nada	item do pedido	encerra a votação da rifa	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	qual a cor da fachada?	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	encerra a cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação|botão:Encerrar	
+nada	item do pedido	encerra a cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação|item:Cor da fachada, antiga	
+Usar esta capa	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa
+nada	falta valer	põe a capa lisa sem aplicar	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa
+nada	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Ajuda
+Começar	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Começar
+nada	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa em todos os livros
+Lagoa Funda, 4,1 metros	mais de todos	qual represa tá mais cheia?	River das Pedras, 2,7 meters	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+Poço Manso, 1,9 metro	mais de todos	qual represa tá mais vazia?	Lagoa Funda	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+nada	mais de todos	qual é a mais funda?	Funda	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+nada	mais de todos	qual é a mais rasa?	nenhuma delas	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+Lagoa Funda, 4,1 metros	mais de todos	qual está mais quente?	Poço Manso	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+nada	mais de todos	qual é a mais cheia e a mais vazia?	Poço Manso	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
 sim	não fala disso	The schedule shows 09:00, but it does not mention an interpreter.
 sim	não fala disso	A tela não menciona intérprete.
 não	não fala disso	Sim, com intérprete.
