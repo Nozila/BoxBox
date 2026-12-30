@@ -60,5 +60,16 @@ namespace BoxBox
             }
             finally { Apps.Source = had; Apps.Forget(); }
         }
+        /// The program was named, and the sentence says that it is for another time.
+        static void When7_()
+        {
+            Func<List<string[]>> had = Apps.Source; string near = Reflex.Near; Apps.Source = delegate { return new List<string[]> { new string[] { "Krita", "a" }, new string[] { "Steam", "b" } }; }; Apps.Forget(); Reflex.Near = null; try
+            {
+                Func<string, string> opens = delegate(string said) { return new Ahead().Hear(said, true).Count > 0 ? "abre" : "espera"; };
+                Table("hora marcada não abre o programa antes", new string[] { "abre o Krita às 20h|espera", "abre o Krita às 8h30|espera", "abre o Krita às 20:15|espera", "abre o Krita às vinte|espera", "abre o Krita em dez minutos|espera", "abre o Krita em meia hora|espera", "abre o Krita em uma hora e meia|espera", "abre o Krita em vinte e cinco minutos|espera", "abre o Krita daqui a pouco|espera", "abre o Krita mais tarde|espera", "mais tarde abre o Krita|espera", "abre o Krita de noite|espera", "abre o Krita hoje à noite|espera", "abre o Krita na sexta-feira|espera", "abre o Krita à meia-noite|espera", "abre o Krita|abre", "abre o Krita agora|abre" }, opens);
+                Check("e o que já abriu não fica, quando a hora vem no fim", !Ahead.Wanted("Krita", "abre o Krita às 20h") && !Ahead.Wanted("Krita", "abre o Krita mais tarde") && Ahead.Wanted("Krita", "abre o Krita e desenha uma noite de lua") && Ahead.Wanted("Krita", "abre o Krita e a segunda foto"));
+            }
+            finally { Apps.Source = had; Apps.Forget(); Reflex.Near = near; }
+        }
     }
 }
