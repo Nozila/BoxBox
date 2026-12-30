@@ -6428,8 +6428,6 @@ Em dia	Up to date
 Nenhum jogo instalado.	No game installed.
 para atualizar	to update
 Tudo certo	All good
-aviso para ver	alert to check
-avisos para ver	alerts to check
 online	online
 para resgatar	to claim
 Só o FPS	FPS only
@@ -6870,7 +6868,6 @@ itens para comprar	items to buy
 restam do orçamento	left of the budget
 gastos no mês	spent this month
 modo 	mode: 
-Comandos no terminal	Commands in the terminal
 pergunta antes	asks first
 nunca	never
 Último botão de uma compra	Final purchase button
@@ -6912,7 +6909,6 @@ Só o básico permitido	Only the basics allowed
 Abra para dizer o que ele pode fazer.	Open to choose what it can do.
 Nenhuma IA escolhida	No AI chosen
 Abra para escolher quem pensa.	Open to choose who thinks.
-Nada conectado	Nothing connected
 Abra para ligar celular, casa ou e-mail.	Open to connect phone, home or email.
 Nenhuma parte ligada	No parts turned on
 Abra para ligar as que você usa.	Open to turn on the ones you use.
@@ -9486,7 +9482,6 @@ Ainda não olhei	Not checked yet
 Apagar as luzes do teclado	Turn the keyboard lights off
 Aparelho novo	New device
 Conheço este aparelho	I know this device
-Conheço	I know it
 Corredor da lavanderia	Laundry corridor
 De bateria	Battery left
 Escolha a conta	Choose the account
@@ -9519,7 +9514,6 @@ Próxima: 	Next:
 Quem entrar na Steam aparece aqui.	Whoever comes online on Steam shows up here.
 Steam sem resposta	Steam didn't answer
 Só o básico	Only the basics
-Terminar uma compra	Finish a purchase
 Treino às segundas e quintas	I work out on Mondays and Thursdays
 Ver a câmera 	See the camera 
 ferramenta	tool
@@ -9900,3 +9894,5 @@ Meu erro	My error
 O que ainda não tem resposta	What has no answer yet
 O que os registros mostram	What the records show
 Sem prever	Without predicting
+aviso para resolver	alert to fix
+avisos para resolver	alerts to fix
