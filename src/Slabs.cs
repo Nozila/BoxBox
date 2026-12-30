@@ -98,4 +98,20 @@ namespace BoxBox
             else { title.Arrange(new Rect(0, 0, Math.Min(a.Width, s.Width), a.Height)); aside.Arrange(new Rect(0, a.Height + 2, Math.Min(b.Width, s.Width), b.Height)); } return s;
         }
     }
+
+    /// Columns of the same width where each row is only as tall as what is in it. In the common grid one tall piece stretches every row, and the short ones get a hole under them.
+    sealed class Tiers_ : System.Windows.Controls.Primitives.UniformGrid
+    {
+        List<double> highs = new List<double>();
+        int Across { get { return Math.Max(1, Columns); } }
+        List<UIElement> Shown { get { List<UIElement> l = new List<UIElement>(); foreach (UIElement e in InternalChildren) if (e.Visibility != Visibility.Collapsed) l.Add(e); return l; } }
+        protected override Size MeasureOverride(Size s)
+        {
+            List<UIElement> l = Shown; int n = Across; double wide = 0, high = 0; highs = new List<double>(); for (int i = 0; i < l.Count; i++) { l[i].Measure(new Size(s.Width / n, double.PositiveInfinity)); wide = Math.Max(wide, l[i].DesiredSize.Width); if (i % n == 0) highs.Add(0); highs[i / n] = Math.Max(highs[i / n], l[i].DesiredSize.Height); } foreach (double h in highs) high += h; return new Size(double.IsInfinity(s.Width) ? wide * n : Math.Min(s.Width, wide * n), high);
+        }
+        protected override Size ArrangeOverride(Size s)
+        {
+            List<UIElement> l = Shown; int n = Across; double each = s.Width / n, y = 0; for (int i = 0; i < l.Count; i++) { if (i > 0 && i % n == 0) y += highs[i / n - 1]; l[i].Arrange(new Rect(i % n * each, y, each, highs[i / n])); } return s;
+        }
+    }
 }

@@ -43,13 +43,13 @@ namespace BoxBox
             if (homely == on) return; homely = on; Get<Border>("TalkPlate").Visibility = Get<DockPanel>("TalkHead").Visibility = If(!on); Get<DockPanel>("Hello").Visibility = If(on); StackPanel box = Get<StackPanel>("TalkBox"); DockPanel.SetDock(box, on ? Dock.Top : Dock.Bottom); box.Margin = on ? new Thickness(24, 0, 24, 0) : new Thickness(18, 8, 18, 18); Get<TextBox>("Ask").MinHeight = on ? 84 : 40; Get<TextBox>("Ask").FontSize = Get<TextBlock>("AskHint").FontSize = on ? 17 : 15.5; box.MaxWidth = on ? double.PositiveInfinity : 1000; Get<StackPanel>("TalkLines").MaxWidth = on ? double.PositiveInfinity : 988; /* long lines are hard to read, and what was said would end far from the answer */ Get<StackPanel>("TalkLines").Margin = on ? new Thickness(32, 30, 32, 8) : new Thickness(24, 8, 24, 8);
         }
         // ---- what is being heard, while it is being said
-        DateTime heardAt = DateTime.MinValue; string heardWas = "", hintWas;
+        readonly Overheard over_ = new Overheard(); string hintWas;
         /// The words show up in the field itself as they are recognized, and the bars move with the voice: that is how somebody knows they are being heard.
-        void Heard_(bool on, string heard, double level)
+        void Heard_(bool on, string heard, bool meant, bool open, double level)
         {
             StackPanel bars = Get<StackPanel>("MicBars"); if (bars.Children.Count == 0) for (int i = 0; i < 5; i++) { Border b = new Border(); b.Width = 3; b.Height = 4; b.CornerRadius = new CornerRadius(1.5); b.Margin = new Thickness(1.5, 0, 1.5, 0); b.VerticalAlignment = VerticalAlignment.Center; b.SetResourceReference(Border.BackgroundProperty, "Accent"); bars.Children.Add(b); }
-            bars.Visibility = If(on); double[] shape = { .55, .8, 1, .75, .5 }; for (int i = 0; i < 5; i++) ((Border)bars.Children[i]).Height = 4 + 16 * Math.Min(1, Math.Sqrt(Math.Max(0, level)) * 1.6) * shape[i]; if (heard != heardWas) { heardWas = heard; heardAt = DateTime.Now; }
-            TextBlock hint = Get<TextBlock>("AskHint"); if (hintWas == null) hintWas = hint.Text; bool live = on && heard != "" && (example || (DateTime.Now - heardAt).TotalSeconds < 6); string say = live ? heard : hintWas; if (hint.Text != say && (live || hint.Text != Lang.T("Solte para anexar"))) { hint.Text = say; hint.SetResourceReference(TextBlock.ForegroundProperty, live ? "Text" : "SoftText"); }
+            bars.Visibility = If(on); double[] shape = { .55, .8, 1, .75, .5 }; for (int i = 0; i < 5; i++) ((Border)bars.Children[i]).Height = 4 + 16 * Math.Min(1, Math.Sqrt(Math.Max(0, level)) * 1.6) * shape[i];
+            TextBlock hint = Get<TextBlock>("AskHint"); if (hintWas == null) hintWas = hint.Text; heard = over_.Show(Get<TextBox>("Ask").Text, heard, meant, open, DateTime.Now); bool live = on && heard != null; string say = live ? heard : hintWas; if (hint.Text != say && (live || hint.Text != Lang.T("Solte para anexar"))) { hint.Text = say; hint.SetResourceReference(TextBlock.ForegroundProperty, live ? "Text" : "SoftText"); }
         }
 
         // ---- the conversations there are

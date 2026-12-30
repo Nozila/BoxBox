@@ -15,6 +15,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 pub const FILE: &str = "ia.json";
 const FORM: Duration = Duration::from_secs(25);
 const LINES: Duration = Duration::from_secs(60);
+/// For an answer longer than a page, like a drawing.
+const LONG: Duration = Duration::from_secs(200);
 
 pub struct Queue<'a> {
     choice: Choice,
@@ -106,7 +108,7 @@ impl<'a> Queue<'a> {
 
 impl Wire for Queue<'_> {
     fn ask(&self, place: &Place, q: &Ask, wait: u64) -> Result<Got, Fail> {
-        let time = if q.shape.is_some() { FORM } else { LINES } * if self.choice.here(&place.maker) { 4 } else { 1 };
+        let time = if q.shape.is_some() { FORM } else if q.most > 1500 { LONG } else { LINES } * if self.choice.here(&place.maker) { 4 } else { 1 };
         let time = if wait > 0 { time.min(Duration::from_millis(wait)) } else { time };
         if place.maker == OWN {
             return self.engine.ok_or(Fail::new(0))?.once(q, time, Wire::now(self));
@@ -187,6 +189,10 @@ impl Mind for Queue<'_> {
 
     fn write_seeing(&self, system: &str, user: &str, picture: &[u8]) -> Result<Vec<String>, Fault> {
         self.lines(system, user, Some(picture))
+    }
+
+    fn tell(&self, system: &str, user: &str, picture: Option<&[u8]>, most: usize) -> Result<String, Fault> {
+        self.go(&Ask { system, user, shape: None, picture, most })
     }
 
     /// Only when a game stops the first one and nobody may go on in its place.

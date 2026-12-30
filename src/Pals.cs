@@ -142,7 +142,7 @@ namespace BoxBox
         }
         /// As many columns as fit, so that a short list fills the width and a narrow window never cuts a name.
         internal static int Lanes_(double wide, double each, int most) { return Math.Max(1, Math.Min(most, (int)(wide / each))); }
-        static UniformGrid Fitted_(double each, int most = 99) { UniformGrid g = new UniformGrid(); g.Columns = Lanes_(900, each, most); g.VerticalAlignment = VerticalAlignment.Top; g.SizeChanged += delegate(object o, SizeChangedEventArgs e) { int n = Lanes_(e.NewSize.Width, each, most); if (g.Columns != n) g.Columns = n; }; return g;
+        static UniformGrid Fitted_(double each, int most = 99) { UniformGrid g = new Tiers_(); g.Columns = Lanes_(900, each, most); g.VerticalAlignment = VerticalAlignment.Top; g.SizeChanged += delegate(object o, SizeChangedEventArgs e) { int n = Lanes_(e.NewSize.Width, each, most); if (g.Columns != n) g.Columns = n; }; return g;
         }
         /// Who is in the same game together, the fullest first. Who does not say which game goes last.
         internal static List<KeyValuePair<string, List<Pals.One>>> Tables(List<Pals.One> play)
