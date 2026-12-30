@@ -9001,3 +9001,27 @@ Isso já está assim no desenho, então não mexi em nada.	That is already like 
 Não tenho guardado como essa folha era antes, então não mexi em nada.	I have no copy of how this page was before, so I changed nothing.
 Pronto, o desenho voltou a ser como era antes.	Done, the drawing is back to how it was.
 Pronto, mudei só o que você pediu no desenho, e o resto ficou como estava.	Done, I changed only what you asked in the drawing, and the rest stayed as it was.
+abriu	opened
+fechou	closed
+tirou o limite de clock da placa	removed the clock limit of the graphics card
+limitou o clock da placa em 	limited the clock of the graphics card to 
+tirou o ajuste de clock da placa	removed the clock adjustment of the graphics card
+aplicou o ajuste de clock da placa de +	applied the clock adjustment of the graphics card of +
+devolveu o clock da memória da placa	gave back the memory clock of the graphics card
+subiu a memória da placa em 	raised the memory of the graphics card by 
+devolveu o limite de energia da placa	gave back the power limit of the graphics card
+limitou a energia da placa em 	limited the power of the graphics card to 
+devolveu o limite de temperatura da placa	gave back the temperature limit of the graphics card
+limitou a temperatura da placa em 	limited the temperature of the graphics card to 
+devolveu a curva de voltagem da placa	gave back the voltage curve of the graphics card
+aplicou a curva de voltagem da placa	applied the voltage curve of the graphics card
+devolveu as ventoinhas à placa	gave the fans back to the graphics card
+assumiu as ventoinhas da placa	took over the fans of the graphics card
+devolveu as ventoinhas ao automático	gave the fans back to automatic
+pôs as ventoinhas no máximo	put the fans at maximum
+trocou o modo de energia do notebook	changed the power mode of the laptop
+devolveu os ajustes da placa	gave back the settings of the graphics card
+aplicou os ajustes da placa	applied the settings of the graphics card
+Nos 30 segundos antes, o Box Box 	In the 30 seconds before, Box Box 
+Logo antes de tudo parar, o Box Box 	Right before everything stopped, Box Box 
+. Ter sido perto não prova que foi a causa.	. Being close in time does not prove that it was the cause.

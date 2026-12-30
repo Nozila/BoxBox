@@ -16,7 +16,7 @@ namespace BoxBox
                 CardLib.Forget(); CardLib.Seen("32.0.16.1000"); Check("no meio da troca o driver some do registro, e isso também conta", !CardLib.Seen(null) && CardLib.Gone);
                 CardLib.Forget(); Check("sem placa NVIDIA nada disso acontece", CardLib.Seen(null) && CardLib.Seen(null) && CardLib.Seen("") && !CardLib.Gone);
                 CardLib.Forget(); int asked = 0; CardLib.Ask = delegate { asked++; return "1"; }; for (int i = 0; i < 50; i++) CardLib.Same(); Check("a versão não é lida a cada pergunta", asked == 1);
-                CardLib.Fell(); Nvidia n = new Nvidia(); Stats s = new Stats(); n.Read(s); Check("depois da queda a leitura passa para o Windows", n.Missing && n.Tune(0, 0) != 0); n.Close();
+                CardLib.Fell(); Nvidia n = new Nvidia(); Stats s = new Stats(); n.Read(s); Check("depois da queda a leitura passa para o Windows", n.Missing && n.Shifted(0) != 0); n.Close();
             }
             finally { CardLib.Ask = ask; CardLib.Forget(); }
         }
