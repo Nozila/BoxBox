@@ -9418,3 +9418,10 @@ Vai para a lista Nunca vender, na regra acima. De lá você pode tirar.	Goes to 
 Se você deixar a regra ligada, o que tirou desta leva vai para Nunca vender. Senão, ela venderia depois.	If you leave the rule on, what you left out of this load goes to Never sell. Otherwise it would sell it later.
 Não consegui ler as conquistas	I could not read the achievements
 O arquivo que as guarda neste disco não abriu agora. Nada foi mexido.	The file that keeps them on this disk did not open now. Nothing was touched.
+A conta da Steam mudou no meio, então parei.	The Steam account changed midway, so I stopped.
+A regra foi desligada ou mudou, então parei.	The rule was turned off or changed, so I stopped.
+A moeda da sua carteira mudou. Veja a leva de novo.	The currency of your wallet changed. Look at the load again.
+Estes preços já têm horas. Veja a leva de novo.	These prices are hours old. Look at the load again.
+A regra não anuncia de novo por 30 dias.	The rule will not list it again for 30 days.
+A regra mudou depois desta leva. Veja os preços de novo.	The rule changed after this load. Look at the prices again.
+A conta aberta na Steam não é mais a mesma. Não mudei nada.	The account open in Steam is not the same any more. I changed nothing.
