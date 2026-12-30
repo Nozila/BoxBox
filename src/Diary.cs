@@ -105,6 +105,12 @@ namespace BoxBox
         public decimal Spent(string period, string group, DateTime now) { DateTime[] r = Purse.Range(period, now); decimal t = 0; foreach (Spend s in Money) { DateTime d = Store.Time(s.Time); if (!s.Earned && d >= r[0] && d < r[1] && (group == null || s.Group == group)) t += s.Value; } return t; }
         public List<Item> Missing { get { return Shopping.FindAll(delegate(Item i) { return !i.Done; }); } }
         public List<Alarm> Marks { get { return Alarms.FindAll(delegate(Alarm a) { return a.Kind != "morning"; }); } } // what the user marked, without the daily summary
+        /// A promise kept takes its own reminder with it: the page shows both as one line, and nothing may ring about what is already done.
+        public void Settle(Pact p)
+        {
+            p.Done = true; Dirty = true; string what = BoxBox.Talk.Plain(p.What); if (what == "") return; string[] said = { what, BoxBox.Talk.Plain(Lang.T("Você ficou de ") + p.What), BoxBox.Talk.Plain(Lang.T("Combinado: ") + p.What) };
+            if (!Open.Exists(delegate(Pact o) { return BoxBox.Talk.Plain(o.What) == what; })) Alarms.RemoveAll(delegate(Alarm a) { return a.Kind == "reminder" && Array.IndexOf(said, BoxBox.Talk.Plain(a.Text ?? "")) >= 0; });
+        }
         public List<Pact> Open { get { return Pacts.FindAll(delegate(Pact p) { return !p.Done; }); } }
         /// Keeps exactly one daily summary marked, at the hour the user chose.
         public void Daily(DateTime now)

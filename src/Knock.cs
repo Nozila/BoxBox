@@ -35,7 +35,7 @@ namespace BoxBox
             {
                 string[] w = p[1].Split(':'); Chore c = d.Chores.Find(delegate(Chore x) { return x.Id == w[w.Length - 1]; }); if (c == null) return Lang.T("Não tenho mais essa tarefa."); d.Dirty = true; if (w[0] == "now") { c.Soon(now); return Lang.T("Certo, faço agora: ") + Talk.Lower(c.Text) + "."; } c.Turn(true, now); return Lang.T("Liguei de novo, ") + c.When + ".";
             }
-            if (p[0] == "pact") { Pact x = d.Pacts.Find(delegate(Pact y) { return (y.Time + ":" + y.What) == p[1]; }); if (x == null || x.Done) return Lang.T("Já estava feito."); x.Done = true; d.Dirty = true; return Lang.T("Anotei: feito."); }
+            if (p[0] == "pact") { Pact x = d.Pacts.Find(delegate(Pact y) { return (y.Time + ":" + y.What) == p[1]; }); if (x == null || x.Done) return Lang.T("Já estava feito."); d.Settle(x); return Lang.T("Anotei: feito."); }
             if (p[0] == "ring") { DateTime t = p[1].Length < 20 ? DateTime.MinValue : Store.Time(p[1].Substring(0, 19)); if (t <= now) return Lang.T("Já começou."); string what = p[1].Substring(20); if (!d.Alarms.Exists(delegate(Alarm y) { return y.At == Store.Stamp(t) && y.Text == what; })) { Alarm a = d.Ring("reminder", what, t); a.Made = Store.Stamp(now); } return Lang.T("Lembro você às ") + Clock.Hour(t) + "."; }
             open = go; return null;
         }
