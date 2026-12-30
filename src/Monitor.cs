@@ -204,7 +204,7 @@ namespace BoxBox
             try { if (!Open()) return 999; if (watts <= 0 && !held) return 0; Span r = Reach(); if (r.Watts <= 0) return 0; if (full == 0) PowerNow(device, out full); uint to = watts > 0 ? (uint)Math.Max(r.Least, r.Watts * watts / 100) * 1000 : full; int e = to == 0 ? 0 : PowerSet(device, to); held = watts > 0 || e != 0; return e; }
             catch (AccessViolationException) { CardLib.Fell(); broken = true; return 995; } catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
         }
-        [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimit")] static extern int PowerNow(IntPtr d, out uint mw); readonly double[] watts = { -1, -1 }; double limit = -1; bool moved, held; uint full; // full: the limit found before the first change
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimit")] static extern int PowerNow(IntPtr d, out uint mw); [DllImport("nvml", EntryPoint = "nvmlDeviceGetEnforcedPowerLimit")] static extern int PowerReal(IntPtr d, out uint mw); readonly double[] watts = { -1, -1 }, steady = { -1, 0 }; double limit = -1; bool moved, held; uint full; // full: the limit found before the first change
         double used; Stopwatch usedAge;
         /// Did the driver restart? 15: the chip is gone. 999 alone is not enough: driver 610.88 gives it for the use in one of each four questions, while everything else is answered, and the whole card went blank on the screen because of that.
         internal static bool Restarted(int use, int heat) { return use == 15 || use == 999 && heat != 0; }
@@ -218,9 +218,9 @@ namespace BoxBox
                 uint heat; int warm = Temperature(device, 0, out heat); if (Restarted(first, warm)) { Close(); return; } // open it again next time
                 if (first == 0) { s.GpuUse = used = u.Gpu; usedAge = Stopwatch.StartNew(); } else if (usedAge != null && usedAge.ElapsedMilliseconds < 15000) s.GpuUse = used;
                 if (warm == 0) s.GpuTemp = heat;
-                Left(s); Space m; if (MemoryOf(device, out m) == 0) { s.VideoUsed = m.Used / 1073741824.0; s.VideoTotal = m.Total / 1073741824.0; } if (limit < 0) { uint most; limit = PowerNow(device, out most) == 0 ? most / 1000.0 : 0; } if (Power(device, out v) == 0) { double w = Cards.Sane(watts, v / 1000.0, limit); if (w >= 0) s.GpuWatts = w; }
+                Left(s); Space m; if (MemoryOf(device, out m) == 0) { s.VideoUsed = m.Used / 1073741824.0; s.VideoTotal = m.Total / 1073741824.0; } if (limit <= 0) { uint now, set, least, most; int a = PowerReal(device, out now), b = PowerNow(device, out set), c = PowerRange(device, out least, out most); limit = Cards.Ceiling(a == 0 ? now : 0, b == 0 ? set : 0, c == 0 ? most : 0); } /* asked again until it answers: a card that is waking up does not */ bool odd = false; if (Power(device, out v) == 0) { odd = limit > 0 && v / 1000.0 > limit * 2; double w = Cards.Steady(steady, Cards.Sane(watts, v / 1000.0, limit)); if (w >= 0) s.GpuWatts = w; }
                 if (Clock(device, 0, out v) == 0) s.GpuMhz = v; Aside(s);
-                if (Reasons(device, out r) == 0) { s.GpuHot = (r & 0x60) != 0; s.GpuPower = (r & 0x84) != 0; s.GpuSpare = (r & 1) != 0; }
+                if (Reasons(device, out r) == 0) { s.GpuHot = (r & 0x60) != 0; s.GpuPower = (r & 0x84) != 0 && !odd; /* "at the limit" comes together with the 590 W that are not there */ s.GpuSpare = (r & 1) != 0; }
             }
             catch (AccessViolationException) { CardLib.Fell(); broken = true; } catch (DllNotFoundException) { broken = true; }
             catch (EntryPointNotFoundException) { broken = true; }

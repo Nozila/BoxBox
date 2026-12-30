@@ -9,6 +9,7 @@ use crate::prompts::{DOOR, LEADS, NOTED, PICK, PROOF, TOLD, WORDS, YES_NO};
 use crate::proofs::{astray, backed, elsewhen, tidy};
 use crate::runner::{only_leads, plainly, top, weighed};
 use crate::rx::{group, rx};
+use crate::sequel::{beside, reckon, turn, Reckoned};
 use boxbox_guarda::guard::Sight;
 use boxbox_guarda::text::{plain, short, units, words};
 
@@ -143,19 +144,32 @@ pub(crate) fn english(mind: &dyn Mind, request: &str) -> Option<String> {
     fair(request, &r.text("verb"), &r.text("english"))
 }
 
+/// It copied a whole line of the screen, with its number and its kind: only what the line says. `Wits.Row_`.
+fn as_row(says: String, screen: &str) -> String {
+    let s = says.trim();
+    let copied = rx!(r"^\d+ (?:item|texto|menu|botão|opção|caixa|link|aba|campo|escrito) \S").hit(s) && screen.split('\n').any(|l| plain(l).trim() == plain(s));
+    if copied { rx!(r"^\d+ \S+ ").swap(s, "") } else { says }
+}
+
 /// The answer, when it is already on the screen: a small AI keeps clicking on what it was looking for. A number that is not
 /// there is not an answer. `Runner.Seen`.
 pub(crate) fn told(mind: &dyn Mind, request: &str, screen: &str, now: Moment, month_first: bool) -> Option<String> {
+    if let Some(Reckoned::Is(sum)) = reckon(mind, request, "", screen) {
+        return Some(sum);
+    }
+    if let Some(row) = beside(request, screen) {
+        return Some(row);
+    }
     if looks(mind) && !plainly(request) {
         return None;
     }
     let user = format!("Pedido: {}\n\nTela:\n{screen}", short(request, 600));
     let r = ask(mind, TOLD, &user, "quer:string:60,linha:string:140,achou:boolean,resposta:string:200")?;
-    let (says, line) = (tidy(&r.text("resposta")), r.text("linha"));
+    let (says, line) = (as_row(tidy(&r.text("resposta")), screen), r.text("linha"));
     if r.flag("achou") != Some(true) || looks(mind) && only_leads(plain(&line).trim(), screen) {
         return None;
     }
-    if let Some(at) = elsewhen(request, &says, screen).or_else(|| backed(request, &says, &line, screen)) {
+    if let Some(at) = elsewhen(request, &says, screen).or_else(|| turn(request, &says, screen)).or_else(|| backed(request, &says, &line, screen)) {
         return Some(at);
     }
     if astray(request, &says, &line, screen) {
@@ -222,7 +236,7 @@ pub(crate) fn blank(says: &str) -> bool {
 }
 
 /// No markdown, and not much longer than what was asked for: `Ai.Trim`.
-pub(crate) fn trim(says: &str, most: usize) -> String {
+pub fn trim(says: &str, most: usize) -> String {
     let s = rx!(r"(?s)<tool_call>.*?(?:</tool_call>|$)|<function=[a-z_]+>.*?(?:</function>|$)").swap(says, "");
     let s = rx!(r"(?m)\*\*|__|`|^#+\s*").swap(&s, "");
     let s = s.trim();
