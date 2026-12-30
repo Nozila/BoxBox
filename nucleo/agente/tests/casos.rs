@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, detour, direct, easel, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, apps, checks, course, detour, direct, easel, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, retouch, runner, sight, steps, strokes, sums, talk};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -302,6 +302,13 @@ fn pours(mut e: easel::Easel, patch: &str) -> String {
     said.join("; ")
 }
 
+fn wanted(w: &retouch::Want) -> String {
+    let color = |c: Option<u32>| c.map_or("-".to_owned(), |c| format!("{c:06X}"));
+    let text = |s: Option<&str>| s.unwrap_or("-").to_owned();
+    let marks = [(w.all, " todos"), (w.new, " novo")].iter().filter(|m| m.0).map(|m| m.1).collect::<String>();
+    format!("{:?} [{}] [{}] {} [{}] {} {} {} {}{marks}", w.kind, w.what, w.named, text(w.place), text(w.on.as_deref()), color(w.ink), color(w.from), rounded(f64::from(w.much)), w.many)
+}
+
 /// None is "nada" in the files.
 fn answer(what: &str, a: &[String]) -> Option<String> {
     let s = |i: usize| a.get(i).map_or("", String::as_str);
@@ -318,6 +325,20 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     let day = moment("2026-12-29 12:00");
     match what {
         "riscos" => Some(coats(&planned(s(0), s(1), s(2)))),
+        "mudar no desenho" => retouch::read(s(0)).map(|l| l.iter().map(wanted).collect::<Vec<_>>().join(" + ")),
+        "cor dita" => retouch::hue(s(0)).map(|c| format!("{c:06X} {}", retouch::called(c))),
+        "números das peças" => retouch::numbers(s(0), s(1).parse().expect("a number")).map(|l| format!("[{}]", l.iter().map(usize::to_string).collect::<Vec<_>>().join(" "))),
+        "onde entra" => retouch::spot(s(0), s(1).parse().expect("a number")).map(|(n, side, wide)| format!("{} {side} {}", n.unwrap_or(0), rounded(f64::from(wide)))),
+        "só o que muda" => {
+            let was = drawing(s(0));
+            let mut now = was.clone();
+            for p in s(1).split(';').filter(|p| !p.is_empty()) {
+                over(&mut now, p);
+            }
+            let t = retouch::only(&was, &now, s(2).parse().expect("a number"), s(3).parse().expect("a number"))?;
+            let sum = t.picture.rgb.iter().fold(2_166_136_261_u32, |sum, c| (sum ^ c).wrapping_mul(16_777_619));
+            Some(format!("{} {} {} {} {:06X} {sum}", t.x, t.y, t.picture.wide, t.picture.high, t.key))
+        }
         "balde" => Some(pours(planned(s(0), "", ""), s(1))),
         "ficou igual" => {
             let e = planned(s(0), "", "");

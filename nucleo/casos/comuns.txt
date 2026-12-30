@@ -113,3 +113,77 @@ danificado	lê o arquivo	xlsx	900	xl/worksheets/sheet1.xml	<!DOCTYPE x [<!ENTITY
 ?	ficou igual	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A
 ?	ficou igual	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A	r 210 100 30 60 FFFFFF
 ?	ficou igual	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A	r 0 0 640 240 FFFFFF
+# o que mudar em um desenho que já está na folha
+?	mudar no desenho	deixa o gato azul
+?	mudar no desenho	Agora pinta o telhado de verde escuro, por favor
+?	mudar no desenho	muda a cor da porta para vermelho
+?	mudar no desenho	deixe as nuvens cor de rosa
+?	mudar no desenho	troca o verde pelo azul
+?	mudar no desenho	troca o que é vermelho por azul-claro
+?	mudar no desenho	leva o sol para o canto direito
+?	mudar no desenho	Coloca a Árvore do lado da casa
+?	mudar no desenho	sobe um pouco a lua
+?	mudar no desenho	abaixa a nuvem
+?	mudar no desenho	aproxima o cachorro da casa
+?	mudar no desenho	afasta o barco da ilha
+?	mudar no desenho	aumenta a cabeça
+?	mudar no desenho	aumenta o sol em 50%
+?	mudar no desenho	diminui a casa pela metade
+?	mudar no desenho	deixa os olhos menores
+?	mudar no desenho	deixa todas as estrelas bem maiores
+?	mudar no desenho	deixa o sol bem maior e tira a nuvem
+?	mudar no desenho	apaga o chapéu do gato
+?	mudar no desenho	põe um chapéu vermelho no gato
+?	mudar no desenho	coloca mais duas nuvens no céu
+?	mudar no desenho	adiciona três flores no canto inferior esquerdo
+?	mudar no desenho	deixa o céu um pouco mais escuro
+?	mudar no desenho	clareia bastante o mar
+?	mudar no desenho	coloca um laço nela
+?	mudar no desenho	põe a bola embaixo da mesa e deixa ela verde
+?	mudar no desenho	desfaz
+?	mudar no desenho	volta como estava antes
+?	mudar no desenho	make the car light blue
+?	mudar no desenho	put a hat on the cat
+?	mudar no desenho	remove the cloud
+?	mudar no desenho	enlarge the sun by 30 percent
+?	mudar no desenho	make the sun a bit bigger
+?	mudar no desenho	move the boat to the top left corner
+?	mudar no desenho	deixa o sol bem maior e vermelho
+?	mudar no desenho	deixa a casa azul e menor
+?	mudar no desenho	desenha um cachorro
+?	mudar no desenho	melhora esse desenho
+?	mudar no desenho	tira o fundo
+?	mudar no desenho	faz um carro
+?	mudar no desenho	aumenta o volume
+?	mudar no desenho	tira um print
+?	mudar no desenho	ok
+?	cor dita	vermelhas
+?	cor dita	amarelas
+?	cor dita	azul-claro
+?	cor dita	azul escuro
+?	cor dita	verde limão
+?	cor dita	cor de vinho
+?	cor dita	casa
+?	cor dita	#12AB34
+?	cor dita	123456
+?	cor dita	light green
+?	cor dita	marrons
+?	cor dita	azuis
+?	cor dita	lilás
+?	cor dita	cinza bem claro
+?	cor dita	preta
+?	números das peças	3, 7 e 7	9
+?	números das peças	São as peças 12 e 4.	10
+?	números das peças	nenhum	5
+?	números das peças	não sei	5
+?	números das peças	A casa tem telhado porta janela parede chão jardim cerca árvore muro portão caminho número 3 flores	9
+?	onde entra	4 cima 95	9
+?	onde entra	2, direita, 40%	9
+?	onde entra	12 meio 50	9
+?	onde entra	Solta 20	9
+?	onde entra	3 baixo 999	9
+?	onde entra	em cima	9
+?	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A	r 60 60 20 30 2F6FD0	30	2
+?	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A	r 0 0 3 3 00FF00;c 100 60 9 FF00FF	30	0
+?	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A	r 60 60 20 30 C8684B	30	2
+?	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A		30	2

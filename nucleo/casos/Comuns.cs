@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
@@ -60,6 +61,12 @@ namespace BoxBox
             return string.Join("; ", said.ToArray());
         }
 
+        static string Wanted_(Retouch.Want w)
+        {
+            Func<Color, string> color = delegate(Color c) { return c.IsEmpty ? "-" : (c.ToArgb() & 0xFFFFFF).ToString("X6"); };
+            return w.Kind + " [" + w.What + "] [" + w.Named + "] " + (w.Place ?? "-") + " [" + (w.On ?? "-") + "] " + color(w.Ink) + " " + color(w.From) + " " + w.Much.ToString("0.###", CultureInfo.InvariantCulture) + " " + w.Many + (w.All ? " todos" : "") + (w.New ? " novo" : "");
+        }
+
         static string Same_(string what, Func<int, string> a)
         {
             switch (what)
@@ -71,6 +78,17 @@ namespace BoxBox
                         return Guard.Judge(s, Direct.Aimed(s, null, w, done), w, "faz isso", "", new List<string> { "lojalua" }, out why).ToString();
                     }
                 case "riscos": return Coats_(Planned_(a(0), a(1), a(2)));
+                case "mudar no desenho": { List<Retouch.Want> l = Retouch.Read(a(0)); return l == null ? null : string.Join(" + ", l.ConvertAll<string>(Wanted_).ToArray()); }
+                case "cor dita": { Color c = Retouch.Hue(a(0)); return c.IsEmpty ? null : (c.ToArgb() & 0xFFFFFF).ToString("X6") + " " + Retouch.Called(c); }
+                case "números das peças": { List<int> l = Retouch.Numbers(a(0), int.Parse(a(1))); return l == null ? null : "[" + string.Join(" ", l) + "]"; }
+                case "onde entra": { int n; string side; float wide; return Retouch.Spot(a(0), int.Parse(a(1)), out n, out side, out wide) ? n + " " + side + " " + wide.ToString("0.###", CultureInfo.InvariantCulture) : null; }
+                case "só o que muda":
+                    using (Bitmap was = Drawing_(a(0))) using (Bitmap now = new Bitmap(was))
+                    {
+                        foreach (string p in a(1).Split(';')) if (p != "") Over_(now, p); Func<Bitmap, int[]> dots = delegate(Bitmap b) { int[] o = new int[b.Width * b.Height]; for (int i = 0; i < o.Length; i++) o[i] = b.GetPixel(i % b.Width, i / b.Width).ToArgb(); return o; };
+                        Artist.Touch t = Retouch.Only(dots(was), dots(now), was.Width, was.Height, int.Parse(a(2)), int.Parse(a(3))); if (t.Picture == null) return null; uint sum = 2166136261; foreach (int c in dots(t.Picture)) unchecked { sum = (sum ^ (uint)(c & 0xFFFFFF)) * 16777619; }
+                        string where = Math.Round(t.At.X * was.Width) + " " + Math.Round(t.At.Y * was.Height) + " " + t.Picture.Width + " " + t.Picture.Height + " " + (t.Key.ToArgb() & 0xFFFFFF).ToString("X6") + " " + sum; t.Picture.Dispose(); return where;
+                    }
                 case "balde": return Pours_(Planned_(a(0), "", ""), a(1));
                 case "ficou igual":
                     {

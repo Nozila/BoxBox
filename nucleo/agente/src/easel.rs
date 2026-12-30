@@ -94,7 +94,7 @@ pub fn apart(a: u32, b: u32) -> f64 {
 }
 
 /// How far they are in the numbers of the screen.
-fn off(a: u32, b: u32) -> i32 {
+pub(crate) fn off(a: u32, b: u32) -> i32 {
     [16, 8, 0].iter().map(|s| (part(a, *s) - part(b, *s)).abs()).sum()
 }
 

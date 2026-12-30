@@ -127,6 +127,7 @@ mod tests {
             include_str!("recall.rs"),
             include_str!("reflex.rs"),
             include_str!("relief.rs"),
+            include_str!("retouch.rs"),
             include_str!("routine.rs"),
             include_str!("runner.rs"),
             include_str!("sight.rs"),

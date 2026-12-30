@@ -41,6 +41,7 @@ pub mod ranks;
 pub mod recall;
 pub mod reflex;
 pub mod relief;
+pub mod retouch;
 pub mod routine;
 pub mod runner;
 pub mod sight;
