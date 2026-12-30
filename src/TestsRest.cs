@@ -9,6 +9,9 @@ namespace BoxBox
     static partial class Tests
     {
         sealed class Guard_ : ILookout { internal static volatile bool On; internal static int Looks; public bool Voice(short[] raw) { Interlocked.Increment(ref Looks); return On; } public void Dispose() { } }
+        /// Always hearing somebody, and in doubt at three places.
+        sealed class Asker_ : IFine { internal Hearer Of; internal readonly List<string> Told = new List<string>(); int n; public void Feed(short[] b) { n++; if (n == 12 || n == 30 || n == 39) Told.Add(Of.Third() ?? "nada"); } public void End() { } public Weight Weigh(short[] clip, Func<bool> between) { return null; } public bool Talking { get { return true; } } public Action<string> Final { get; set; } public Action<string> Partial { get; set; } public Func<string, int> Enough { get; set; } public void Dispose() { } }
+        sealed class Scribe_ : ILight { internal int Wait, Takes; string all = ""; public bool Take(short[] b) { Takes++; if (Wait > 0) Thread.Sleep(Wait * 3); all += Little_.Number(b) + " "; return false; } public string Whole() { return Rest(); } public string Part() { return ""; } public string Rest() { string s = all.Trim(); all = ""; return s; } public void Dispose() { } }
         sealed class Counter_ : ILight { internal int Takes; public bool Take(short[] b) { Interlocked.Increment(ref Takes); return false; } public string Whole() { return ""; } public string Part() { return ""; } public string Rest() { return ""; } public void Dispose() { } }
         /// One piece at a time, as from a microphone: many at once would look like a computer that does not keep up.
         static void Pour_(Hearer h, int many, Func<short[]> make) { for (int i = 0; i < many; i++) { Until(delegate { return h.Waiting == 0; }); h.Feed(make()); } Until(delegate { return h.Waiting == 0; }); Thread.Sleep(80); }
@@ -29,6 +32,10 @@ namespace BoxBox
                 Random luck = new Random(5); Better_ b = new Better_(); Hearer.Fine = delegate { return b; }; using (Hearer h = new Hearer("pt"))
                 {
                     h.Apart = true; Pour_(h, 45, delegate { return Noise_(luck, 100, 0); }); int before = b.Fed; Pour_(h, 30, delegate { return Noise_(luck, 100, 0); }); int still = b.Fed; Pour_(h, 1, delegate { return Beep_(7); }); Check("o barulho constante da sala não é examinado, e a primeira palavra chega com o que veio antes dela (" + before + ", " + still + ", " + b.Fed + ")", before > 0 && still == before && b.Fed == before + 7 && b.All == "7");
+                }
+                foreach (int slow in new int[] { 0, 40 })
+                {
+                    Asker_ q = new Asker_(); Scribe_ s = new Scribe_ { Wait = slow }; Hearer.Fine = delegate { return q; }; Hearer.Small = delegate { return s; }; using (Hearer h = new Hearer("pt")) { q.Of = h; for (int i = 0; i < 40; i++) h.Feed(Beep_(i)); string all = string.Join(" ", q.Told.ToArray()); if (slow == 0) Check("em dúvida, o pequeno ouve a mesma frase desde o começo: " + q.Told[0], q.Told[0].StartsWith("0 1 2 ") && q.Told[1].StartsWith("0 1 2 ") && q.Told[1].Length > q.Told[0].Length); else Check("onde ele demora, a frase não espera por ele, e depois nem é pedido (" + all + ", " + s.Takes + ")", all == "nada nada nada" && s.Takes < 60); }
                 }
                 foreach (bool can in new bool[] { true, false })
                 {

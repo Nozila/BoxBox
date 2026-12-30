@@ -15,8 +15,10 @@ namespace BoxBox
         /// Called by the process that listens. Whoever is writing here, or being answered, is left alone.
         void Heed_()
         {
-            if (runner != null || guide != null || lesson != null || vigil != null || answer != null || Gaming || mulling != null || window.IsVisible && box.Visibility == Visibility.Visible && box.Text != "") return; config = link.Read(); Wear(); if (!(window.IsVisible && box.Visibility == Visibility.Visible)) before = IntPtr.Zero; Awaits("");
+            if (runner != null || guide != null || lesson != null || vigil != null || answer != null || Gaming || mulling != null || window.IsVisible && box.Visibility == Visibility.Visible && box.Text != "") { No_(); return; } config = link.Read(); Wear(); if (!(window.IsVisible && box.Visibility == Visibility.Visible)) before = IntPtr.Zero; Awaits("");
         }
+        /// The bar is taken: whoever is thinking shows it in another place.
+        void No_() { if (heed == null) heed = new Musing(); heed.Refuse(); }
         /// The buttons can be clicked, and clicking them does not take the window from who has it.
         void Doors_(bool halts, bool opens) { stop.IsEnabled = true; stop.Margin = new Thickness(8, 0, 18, 0); door.Margin = new Thickness(8, 0, halts ? 0 : 18, 0); stop.Visibility = halts ? Visibility.Visible : Visibility.Collapsed; door.Visibility = opens ? Visibility.Visible : Visibility.Collapsed; if (halts) small.Visibility = Visibility.Collapsed; if (folder != null) Ghost(!halts && !opens, true); }
         /// What there is to know now. The request is what stands out: it is how somebody sees that it was not for it, or that it was heard wrong.
@@ -28,7 +30,7 @@ namespace BoxBox
         /// Looked at five times a second while the bar shows it.
         void Follow_()
         {
-            if (reach.Game != 0) { Away(false); return; } /* a game opened meanwhile: nothing of ours stays over it, and who listens tells of it there */ heeded = heed.Id; int s = heed.State; if (door.Visibility != Visibility.Visible) { body.Width = Wide_; pace.Stop(); Doors_(true, true); } if (heed.Live) { still = 0; Heeds_(); if (heed.Stopping) { tag.Text = Lang.T("Parando…"); stop.IsEnabled = false; } return; }
+            if (reach.Game != 0) { Away(false); return; } /* a game opened meanwhile: nothing of ours stays over it, and who listens tells of it there */ heeded = heed.Id; if (!heed.Seen) heed.See(); int s = heed.State; if (door.Visibility != Visibility.Visible) { body.Width = Wide_; pace.Stop(); Doors_(true, true); } if (heed.Live) { still = 0; Heeds_(); if (heed.Stopping) { tag.Text = Lang.T("Parando…"); stop.IsEnabled = false; } return; }
             if (s == Musing.Handed && ++still < 25) return; /* the order to work takes a moment to arrive */ watch.Stop(); waiting = false; if (s == Musing.None || s == Musing.Handed) { Away(false); return; } string say = Close_(s, heed.Said); End(say, s == Musing.Done || s == Musing.Halted); Closed_(s);
         }
         const double Wide_ = 620;

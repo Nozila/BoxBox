@@ -30,6 +30,8 @@ namespace BoxBox
         public void End(int state, string said) { if (said != null) Text(3500, 24000, said); view.Write(24, Clock().Ticks); view.Write(0, state); }
         /// The person wants it to stop. Whoever is thinking sees it in a moment, and only if it is still the same request.
         public void Stop() { view.Write(12, Id); } public bool Stopping { get { int id = view.ReadInt32(12); return id != 0 && id == Id && Going(State); } }
+        /// The bar says whether it is showing this one: Seen when it is, Refused when it cannot, because somebody is writing on it or it is showing something else. Whoever thinks looks at both, so that what was asked always shows up somewhere.
+        internal void See() { view.Write(36, Id); } internal void Refuse() { view.Write(40, Id); } internal bool Seen { get { return Id != 0 && view.ReadInt32(36) == Id; } } internal bool Refused { get { return Id != 0 && view.ReadInt32(40) == Id; } }
         static bool Going(int s) { return s == Hearing || s == Thinking || s == Answering; }
         /// Something is going on, and the process that does it is there: one that fell does not go on "thinking" for ever.
         public bool Live { get { if (!Going(State)) return false; int id = Owner; if (id == Process.GetCurrentProcess().Id) return true; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }

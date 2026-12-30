@@ -51,10 +51,14 @@ namespace BoxBox
         /// What was said, by the recogniser of this computer. Replaced by the tests.
         internal static Func<short[], string> Hear = delegate(short[] s) { return Film.Hear(s, false); };
         internal static double Model { get { byte[] w = Convert.FromBase64String(Mouth.Sample(Mouth.Voices[0][0])); short[] s = new short[(w.Length - 44) / 2]; Buffer.BlockCopy(w, 44, s, 0, s.Length * 2); return Loud(s); } }
+        /// Free bytes where it is kept; -1 when it is not known. Replaced by the tests.
+        internal static Func<long> Room = delegate { return Past.Folder == null ? -1 : Dub.Room(Path.Combine(Past.Folder, Name)); };
+        /// Looked at before the person reads the sentence, and not after. null when there is room.
+        internal static string Tight() { long free = Room(); return free < 0 || free >= 16L << 20 ? null : Lang.T("Falta espaço no disco: preciso de ") + 16 + Lang.T(" MB livres."); }
         /// Checks and keeps. null when it is kept; otherwise what to do about it.
         internal static string Keep(short[] raw, string phrase, string[] keys, bool agreed)
         {
-            if (!agreed) return Lang.T("Falta marcar que a voz é sua."); string bad; short[] s = Trim(raw, Model, out bad); if (bad != null) return bad; string heard = Hear(Fit(raw, Hertz, Hearer.Rate)); if (heard == null) return Lang.T("O reconhecimento de voz não abriu, e sem ele eu não confirmo a frase."); if (!Matches(phrase, keys, heard)) return Lang.T("Não ouvi essa frase. Leia a nova, do jeito que está escrita."); string b = Convert.ToBase64String(Film.Wav(s, Hertz)); return Box.Edit(delegate(OwnSound o) { o.Sound = b; o.Time = Store.Stamp(DateTime.Now); o.Read = phrase; o.Loud = int.Parse(Mouth.Voices[0][3]); o.Agreed = true; }) ? null : Lang.T("Não consegui guardar a gravação.");
+            if (!agreed) return Lang.T("Falta marcar que a voz é sua."); string bad = Tight(); if (bad != null) return bad; short[] s = Trim(raw, Model, out bad); if (bad != null) return bad; string heard = Hear(Fit(raw, Hertz, Hearer.Rate)); if (heard == null) return Lang.T("O reconhecimento de voz não abriu, e sem ele eu não confirmo a frase."); if (!Matches(phrase, keys, heard)) return Lang.T("Não ouvi essa frase. Leia a nova, do jeito que está escrita."); string b = Convert.ToBase64String(Film.Wav(s, Hertz)); return Box.Edit(delegate(OwnSound o) { o.Sound = b; o.Time = Store.Stamp(DateTime.Now); o.Read = phrase; o.Loud = int.Parse(Mouth.Voices[0][3]); o.Agreed = true; }) ? null : Lang.T("Não consegui guardar a gravação.");
         }
         /// A sentence said by the engine, as numbers. Replaced by the tests.
         internal static Func<string, string[], short[]> Speak = delegate(string text, string[] who) { List<short> l = new List<short>(); Mouth.Seat.Ready(Mouth.Id, delegate { return Mouth.Here; }); Mouth.Ask(text, who, delegate(byte[] b, int n, int rate) { for (int i = 0; i + 1 < n; i += 2) l.Add(BitConverter.ToInt16(b, i)); return true; }, null); Mouth.Seat.Touch(); return l.ToArray(); };
