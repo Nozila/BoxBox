@@ -106,6 +106,12 @@ pub fn now() -> Moment {
     Moment::since(i64::try_from(s).unwrap_or(0) + zone.unwrap_or(0))
 }
 
+/// How far the clock of the person is from the one of the world, in seconds.
+pub fn zone() -> i64 {
+    let world = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0));
+    ((now().seconds() - Moment::since(world).seconds()) as f64 / 60.0).round() as i64 * 60
+}
+
 /// The language that rules this part of the system, like "pt_BR.UTF-8".
 fn locale(part: &str) -> String {
     if let Some(name) = place::language() {
@@ -118,6 +124,55 @@ fn locale(part: &str) -> String {
 /// This computer writes 12/29, with the month first.
 pub fn month_first() -> bool {
     locale("LC_TIME").starts_with("en_US")
+}
+
+/// The language that the person chose here, "pt" or "en", in the folder of the conversation.
+pub const TONGUE: &str = "idioma.txt";
+
+/// The conversation is in English: what was chosen here, then what the program with the window has, if it is in this folder, and then the
+/// language of the system. One that does not say its language is taken as Portuguese, that is the one of the rest of this program.
+pub fn english(folder: &Path) -> bool {
+    tongue(folder).unwrap_or_else(|| {
+        let l = locale("LC_MESSAGES");
+        !l.is_empty() && !["pt", "C", "POSIX"].iter().any(|p| l.split(['_', '.', '@']).next() == Some(p))
+    })
+}
+
+pub fn keep_tongue(folder: &Path, to: &str) -> std::io::Result<()> {
+    write(&folder.join(TONGUE), to.as_bytes())
+}
+
+fn tongue(folder: &Path) -> Option<bool> {
+    let own = read_to_string(folder.join(TONGUE)).ok();
+    if let Some(l @ ("pt" | "en")) = own.as_deref().map(str::trim) {
+        return Some(l == "en");
+    }
+    let theirs = Json::read(read_to_string(folder.join("boxbox.json")).ok()?.trim_start_matches('\u{feff}'))?;
+    match theirs.text("Language").as_str() {
+        "auto" => None,
+        l => Some(l == "en"),
+    }
+}
+
+/// How the money of the place is written, by the part of the locale that says where: "en_GB.UTF-8" is £.
+pub fn money() -> &'static str {
+    sign(&locale("LC_MONETARY"))
+}
+
+fn sign(l: &str) -> &'static str {
+    match l.split(['.', '@']).next().and_then(|l| l.split_once('_')).map_or("", |l| l.1) {
+        "BR" => "R$",
+        "GB" => "£",
+        "IE" | "DE" | "FR" | "ES" | "IT" | "PT" | "NL" | "BE" | "AT" | "FI" | "GR" => "€",
+        "IN" => "₹",
+        "JP" | "CN" => "¥",
+        "KR" => "₩",
+        "ZA" => "R",
+        "CH" => "CHF",
+        "PL" => "zł",
+        "SE" | "NO" | "DK" => "kr",
+        _ => "$",
+    }
 }
 
 /// It writes 2.5, and not 2,5.
@@ -134,6 +189,23 @@ mod tests {
     fn the_hour_of_each_place() {
         assert_eq!((offset("-0300\n"), offset("+0530"), offset("+0000")), (Some(-10_800), Some(19_800), Some(0)));
         assert_eq!((offset(""), offset("UTC"), offset("+9900"), offset("-030")), (None, None, None, None));
+    }
+
+    #[test]
+    fn the_language_that_was_chosen() {
+        let folder = std::env::temp_dir().join(format!("boxbox-idioma-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).expect("a folder");
+        assert_eq!(tongue(&folder), None);
+        for (theirs, is) in [("{\"Overlay\":2}", Some(false)), ("\u{feff}{\"Language\":\"en\"}", Some(true)), ("{\"Language\":\"auto\"}", None), ("{quebrado", None)] {
+            std::fs::write(folder.join("boxbox.json"), theirs).expect("written");
+            assert_eq!(tongue(&folder), is, "{theirs}");
+        }
+        keep_tongue(&folder, "en").expect("written");
+        assert!(english(&folder));
+        std::fs::write(folder.join(TONGUE), "pt").expect("written");
+        assert!(!english(&folder));
+        assert_eq!(["en_GB.UTF-8", "en_US", "C", "pt_BR.UTF-8", "de_DE@euro"].map(sign), ["£", "$", "$", "R$", "€"]);
+        let _ = std::fs::remove_dir_all(folder);
     }
 
     #[test]

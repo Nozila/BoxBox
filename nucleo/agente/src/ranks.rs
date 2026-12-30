@@ -13,8 +13,8 @@ struct Value {
 
 /// 1 when the question wants the highest, -1 for the lowest. None when it is neither, or both.
 fn side(ask: &str) -> Option<f64> {
-    let low = rx!(r"\bmais (?:cedo|barat[oa]s?|leves?|curt[oa]s?|perto|baix[oa]s?)\b|\bmenor(?:es)?\b|\b(?:earliest|cheapest|lightest|shortest|closest|smallest|lowest)\b").hit(ask);
-    let high = rx!(r"\bmais (?:tarde|car[oa]s?|pesad[oa]s?|long[oea]s?|distantes?|alt[oa]s?)\b|\bmaior(?:es)?\b|\b(?:latest|heaviest|longest|farthest|biggest|largest|highest)\b|\bmost expensive\b").hit(ask);
+    let low = rx!(r"\bmais (?:cedo|barat[oa]s?|leves?|curt[oa]s?|perto|baix[oa]s?|vazi[oa]s?|ras[oa]s?|estreit[oa]s?|fri[oa]s?|pequen[oa]s?)\b|\bmenor(?:es)?\b|\b(?:earliest|cheapest|lightest|shortest|closest|smallest|lowest)\b").hit(ask);
+    let high = rx!(r"\bmais (?:tarde|car[oa]s?|pesad[oa]s?|long[oea]s?|distantes?|alt[oa]s?|chei[oa]s?|fund[oa]s?|larg[oa]s?|quentes?|grandes?)\b|\bmaior(?:es)?\b|\b(?:latest|heaviest|longest|farthest|biggest|largest|highest)\b|\bmost expensive\b").hit(ask);
     (low != high).then_some(if high { 1.0 } else { -1.0 })
 }
 
@@ -52,6 +52,31 @@ fn counted(ask: &str, row: &[Value]) -> Option<String> {
     said.all(|l| l == by).then(|| by.clone())
 }
 
+/// Metres do not tell which one is hotter. A unit that is not known is left alone.
+fn suits(ask: &str, unit: &str) -> bool {
+    let kind = match unit {
+        "km" | "cm" | "mm" => "size",
+        "kg" => "weight",
+        "$" => "money",
+        "gb" => "data",
+        "%" => "share",
+        "c" => "heat",
+        _ => return true,
+    };
+    let of = if rx!(r"\b(?:quentes?|fri[oa]s?|hot|cold)\b").hit(ask) {
+        "heat"
+    } else if rx!(r"\b(?:pesad[oa]s?|leves?|heaviest|lightest)\b").hit(ask) {
+        "weight"
+    } else if rx!(r"\b(?:barat[oa]s?|car[oa]s?|cheapest|expensive)\b").hit(ask) {
+        "money"
+    } else if matches!(kind, "weight" | "heat") && rx!(r"\b(?:curt[oa]s?|perto|ras[oa]s?|estreit[oa]s?|long[oea]s?|distantes?|fund[oa]s?|larg[oa]s?|alt[oa]s?|shortest|longest|closest|farthest)\b").hit(ask) {
+        "size"
+    } else {
+        kind
+    };
+    of == kind
+}
+
 /// Each line has its values, and the word before each one says what it is ("sai 09:10, chega 10:25"); the question says which
 /// of them counts. Gives back the winning line, or None when there is any doubt.
 pub fn ranked(request: &str, says: &str, screen: &str) -> Option<String> {
@@ -68,6 +93,9 @@ pub fn ranked(request: &str, says: &str, screen: &str) -> Option<String> {
         let cut = line.find(", ").filter(|c| *c > 0)?;
         let who = plain(&line[..cut]).trim().to_owned();
         named |= units(&who) > 1 && Rx::new(&format!(r"(?<![\p{{L}}\d]){}(?![\p{{L}}\d])", escape(&who))).hit(&say);
+        // "River das Pedras" is still the Rio das Pedras.
+        let own: Vec<String> = words(&who).into_iter().filter(|w| units(w) > 4).collect();
+        named |= !own.is_empty() && own.iter().all(|w| words(&say).contains(w));
         let row: Vec<Value> = numbers.all(&line[cut..]).iter().filter_map(|m| value(m, clock)).collect();
         if row.is_empty() {
             return None;
@@ -91,6 +119,9 @@ pub fn ranked(request: &str, says: &str, screen: &str) -> Option<String> {
             (Some(one), None) => fits.push(one),
             _ => return None,
         }
+    }
+    if !suits(&ask, &fits[0].unit) {
+        return None;
     }
     let (mut best, mut tie) = (0, false);
     for (i, v) in fits.iter().enumerate().skip(1) {

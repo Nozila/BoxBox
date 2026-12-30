@@ -3,6 +3,7 @@
 //! when the screen leaves one reading. In any doubt it says nothing, and the AI goes on deciding.
 use crate::checks::absent;
 use crate::keen::twin;
+use crate::landed;
 use crate::mind::{ask, Mind};
 use crate::prompts::SUM;
 use crate::ranks::left;
@@ -27,7 +28,7 @@ fn bare(row: &str) -> String {
 /// together, their numbers and hours go up, and one single row is of who was named.
 pub fn beside(request: &str, screen: &str) -> Option<String> {
     let p = plain(request);
-    let m = rx!(r"^\W*(?:e )?(?:quem|qual|o que|que \w+|who|what|which)\b(?!.*\b(?:data|dia|horas?|quanto)\b).*?\b(?:(?:logo |imediatamente |right |just )?(depois|apos|antes|after|before)) (?:d[aeo]s? |do que |of |the |a |o )?(.+?)\W*$").caps(p.trim())?;
+    let m = rx!(r"^\W*(?:e )?(?:(?:em|de|pra|para|a|in|to) )?(?:quem|qual|o que|que \w+|who|what|which)\b(?!.*\b(?:data|dia|horas?|quanto)\b).*?\b(?:(?:logo |imediatamente |right |just )?(depois|apos|antes|after|before)) (?:d[aeo]s? |do que |of |the |a |o )?(.+?)\W*$").caps(p.trim())?;
     // "Que remédio eu tomo depois do almoço?" is answered by the row of lunch, not by the one after it.
     if !rx!(r"^\W*(?:e )?(?:quem|who)\b|\b(?:logo|imediatamente|right|just|vem|passa|toca|entra|comes|plays)\b").hit(group(&m, 0)) {
         return None;
@@ -187,7 +188,7 @@ fn missing(text: &str) -> bool {
 pub fn reckons(request: &str) -> bool {
     let t = plain(request);
     rx!(r"\b(?:quant[oa]s?|how (?:many|much)|qual (?:e |foi |deu )?(?:o |a )?(?:total|diferenca|soma))\b").hit(&t)
-        && (missing(&t) || rx!(r"\b(?:nao|a (?:mais|menos)|haven't|hasn't|didn't|not|more than|less than)\b").hit(&t))
+        && (missing(&t) || rx!(r"\b(?:nao|ainda (?:tem|ha|tenho|temos|resta)|a (?:mais|menos)|haven't|hasn't|didn't|not|more than|less than)\b").hit(&t))
         && !rx!(r"\b(?:que horas|quanto tempo|how long|what time)\b").hit(&t)
 }
 
@@ -293,6 +294,9 @@ pub(crate) fn reckon(mind: &dyn Mind, request: &str, says: &str, screen: &str) -
     let sums = rx!(r"\b(?:total|ao todo|soma|somad\w+|junt[oa]s|altogether|sum)\b").hit(&q);
     if l.iter().map(|f| plain(&f.name)).any(|n| missing(&n) && (!rx!(r"\btotal\b").hit(&n) || sums)) {
         return None;
+    }
+    if let Some(all) = landed::total(request, &l) {
+        return Some(Reckoned::Is(all));
     }
     let names: Vec<&str> = l.iter().map(|f| f.name.as_str()).collect();
     let pick = format!("{}/nenhum", names.join("/"));

@@ -4,6 +4,7 @@
 use crate::agent::{step, way_back, Agent, Halt};
 use crate::checks::{compares, has, measure, more, most, only};
 use crate::hands::{perform, weigh_at, Did, Lost, Rules};
+use crate::landed::inside;
 use crate::mind::{told, Mind};
 use crate::news::{all, came, page};
 use crate::runner::{fact, rows, same, tame};
@@ -96,6 +97,25 @@ impl Agent<'_> {
         let what = if has.is_empty() { "nada apareceu".to_owned() } else { format!("abriu o menu com: {}", short(&has, 300)) };
         self.told.push(format!("direito \"{}\" => {what}", p.name.replace('"', "")));
         Ok(!has.is_empty())
+    }
+
+    /// Opens the one thing of the list that the question is about, when the answer is not in the list. Only what may be clicked
+    /// without asking, and once for each screen.
+    pub(crate) fn enter(&mut self) -> Result<bool, Halt> {
+        let seen = self.look.sight.clone();
+        let past = |name: &str| self.done.iter().any(|s| s.verb == "clicar" && s.target == name);
+        let Some(p) = inside(&self.request, &seen, &past).filter(|_| usable(&seen)) else { return Ok(false) };
+        if !self.peeked.insert(format!("dentro {}", mark(&seen))) {
+            return Ok(false);
+        }
+        let line = verb("clicar", &p.name);
+        if !self.quiet(&line, Some(p))? {
+            return Ok(false);
+        }
+        self.told.push(format!("clicar \"{}\" -> feito: a resposta não estava na lista", p.name));
+        self.done.push(line);
+        self.pause(250)?;
+        Ok(true)
     }
 
     /// "Traduz esse site", and the page only has "Atualizar página" and "Mais": when nothing in sight speaks of what was asked,

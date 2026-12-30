@@ -235,6 +235,10 @@ pub fn asks(request: &str) -> bool {
         return false;
     }
     let t = plain(request);
+    // Whether it can be paid that way, and not an order to pay.
+    if rx!(r"^\W*(?:sera que )?(?:da|daria|posso|consigo|e possivel|can i) (?:(?:pra|para) )?(?:pagar|parcelar|dividir|pay)\b[^?]*\b(?:em \d{1,2} ?(?:x|vezes|parcelas)|in \d{1,2} (?:installments|payments)|(?:no|com|por|with|by) (?:pix|cartao|dinheiro|boleto|debito|credito|cash|card))\b[^?]*\?\s*$").hit(&t) {
+        return true;
+    }
     // "a que horas é a maré baixa?": a question from its first word, whatever verbs come later
     if rx!(r"^\W*(?:[a-z]{1,4} )?(?:que horas|que dia|quant[oa]s?|qual|quais|onde|quem|em que|por que|what time|how (?:many|much)|which|where|who|why)\b(?!.*(?:[,;]| e| and) (?:me )?(?:mand|envi|escrev|cri|salv|apag|compr|marc|send|delete|save|buy))[^?]*\?\s*$").hit(&t) {
         return true;
@@ -1232,7 +1236,7 @@ pub fn pending(request: &str, past: &str, screen: &str) -> Option<String> {
     if !form && !marked.hit(screen) {
         return None;
     }
-    let keeps = rx!(r"^(?:ok|salvar|save|aplicar(?: filtros?)?|apply(?: filters?)?|conclui(?:r|do)|done|(?:ver|mostrar|exibir|show|see)(?: \d+)? (?:resultados?|results?|produtos?|items?|itens))$");
+    let keeps = rx!(r"^(?:ok|salvar|save|aplicar(?: filtros?)?|apply(?: filters?)?|conclui(?:r|do)|done|(?:ver|mostrar|exibir|show|see)(?: \d+)? (?:resultados?|results?|produtos?|items?|itens)|(?:usar|aplicar|definir|confirmar|escolher|ativar|trocar para|mudar para|use|apply|set|choose|confirm) (?:est[ea]s?|ess[ea]s?|this|these)(?: [\p{L}]+){0,2}|iniciar|comecar|start)$");
     let buttons = rx!(r"(?m)^\s*\d+ botão ([^\[\]\r\n]{2,30}?)\s*$").all(screen);
     buttons.iter().map(|m| group(m, 1).trim()).find(|b| keeps.hit(&whole(b)) && b.to_lowercase() != last.to_lowercase()).map(str::to_owned)
 }

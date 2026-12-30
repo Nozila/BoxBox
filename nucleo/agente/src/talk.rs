@@ -1,5 +1,6 @@
 //! Everyday Portuguese as words, numbers and amounts of money, without any model: `Talk` of src/Talk.cs. The English of the
-//! program turns the sentence into Portuguese before it gets here, and stays in the C# for now.
+//! program turns the sentence into Portuguese before it gets here, in english.rs.
+use crate::lang::{en, t};
 use crate::rx::{group, rx};
 use boxbox_guarda::text::{composed, plain};
 use rust_decimal::{Decimal, RoundingStrategy};
@@ -36,7 +37,7 @@ pub fn is_in(w: &str, set: &str) -> bool {
 }
 
 /// The first `n` letters.
-pub(crate) fn prefix(s: &str, n: usize) -> &str {
+pub fn prefix(s: &str, n: usize) -> &str {
     s.char_indices().nth(n).map_or(s, |(i, _)| &s[..i])
 }
 
@@ -87,10 +88,14 @@ pub fn lower(s: &str) -> String {
 
 /// "café, leite e pão".
 pub fn list(l: &[String]) -> String {
+    list_with(l, &t(" e "))
+}
+
+pub(crate) fn list_with(l: &[String], and: &str) -> String {
     match l {
         [] => String::new(),
         [one] => one.clone(),
-        [all @ .., last] => format!("{} e {last}", all.join(", ")),
+        [all @ .., last] => format!("{}{and}{last}", all.join(", ")),
     }
 }
 
@@ -143,7 +148,9 @@ static NAMES: LazyLock<HashMap<&str, Name>> = LazyLock::new(|| {
 
 /// "1.500" is fifteen hundred, "2.5" and "1,5" are fractions, "2.500,50" has both.
 pub fn literal(s: &str) -> Option<Decimal> {
-    let s = if s.contains(',') {
+    let s = if en() && rx!(r"^\d{1,3}(?:,\d{3})+(?:\.\d+)?$|^\d+\.\d{3}$").hit(s) {
+        s.replace(',', "")
+    } else if s.contains(',') {
         s.replace('.', "").replace(',', ".")
     } else if rx!(r"^\d{1,3}(\.\d{3})+$").hit(s) {
         s.replace('.', "")
@@ -248,6 +255,11 @@ pub(crate) fn cents(v: Decimal) -> Decimal {
     v.round_dp_with_strategy(2, RoundingStrategy::MidpointAwayFromZero)
 }
 
+/// What goes between the thousands and before the cents.
+pub(crate) fn marks() -> (char, char) {
+    if en() { (',', '.') } else { ('.', ',') }
+}
+
 /// "1.234,5": the whole part in groups of three and from `least` to `most` places after the comma.
 pub(crate) fn written(v: Decimal, least: usize, most: u32) -> String {
     let v = v.round_dp_with_strategy(most, RoundingStrategy::MidpointAwayFromZero);
@@ -256,13 +268,13 @@ pub(crate) fn written(v: Decimal, least: usize, most: u32) -> String {
     let mut out = if v.is_sign_negative() && !v.is_zero() { "-".to_owned() } else { String::new() };
     for (i, c) in whole.chars().enumerate() {
         if i > 0 && (whole.len() - i) % 3 == 0 {
-            out.push('.');
+            out.push(marks().0);
         }
         out.push(c);
     }
     let part = format!("{part:0<least$}");
     if !part.is_empty() {
-        out.push(',');
+        out.push(marks().1);
         out.push_str(&part);
     }
     out
@@ -274,7 +286,7 @@ pub fn say(v: Decimal) -> String {
 
 pub fn money(v: Decimal) -> String {
     let sign = if v.is_sign_negative() && !v.is_zero() { "-" } else { "" };
-    format!("{sign}R$ {}", written(v.abs(), 2, 2))
+    format!("{sign}{}{}", crate::lang::sign(), written(v.abs(), 2, 2))
 }
 
 /// "R$ 35,90", "40 reais", "35 reais e 90 centavos", "2 mil": how much, and the stretch it took.

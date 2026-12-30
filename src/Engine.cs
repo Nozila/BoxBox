@@ -381,7 +381,7 @@ namespace BoxBox
 
         public static Config Load(string file)
         {
-            Store.Rescue(Path.GetDirectoryName(Path.GetFullPath(file))); bool open = true; try { if (Store.There(file)) { string s = Store.Text(file); if (!Store.Sound(s)) throw new InvalidDataException(); return Parse(s); } } catch (IOException) { open = false; } catch (UnauthorizedAccessException) { open = false; } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            Store.Rescue(Path.GetDirectoryName(Path.GetFullPath(file))); bool open = true; try { if (Store.There(file)) return Store.Parsed<Config>(file, delegate(string s) { if (!Store.Sound(s)) throw new InvalidDataException(); return Parse(s); }); } catch (IOException) { open = false; } catch (UnauthorizedAccessException) { open = false; } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             if (!open || File.Exists(file)) { try { if (Store.Whole(file + Store.Copy)) return Parse(File.ReadAllText(file + Store.Copy)); } catch (Exception) { } /* the settings of a moment before are better than none */ }
             Config c = Parse(""); c.Language = "auto"; return c;
         }

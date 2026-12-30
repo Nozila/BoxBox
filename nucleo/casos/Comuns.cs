@@ -215,6 +215,36 @@ namespace BoxBox
                         DateTime at = new DateTime(2026, 12, 29, 15, 0, 0); DateTime? t = Relief.Until(new AiError(int.Parse(a(0))) { Pause = int.Parse(a(1)), Daily = a(2) == "dia" }, int.Parse(a(3)), int.Parse(a(4)), at);
                         return t == null ? null : t.Value.Year == 9999 ? "nunca" : ((long)(t.Value - at).TotalSeconds).ToString();
                     }
+                case "em português": return English.Turn(a(0));
+                case "hora em português": return English.Time(a(0));
+                case "conversa em inglês": case "disco em inglês": Lang.Use("en"); try { DateTime at = what == "disco em inglês" ? DateTime.MinValue : DateTime.Parse(a(0), CultureInfo.InvariantCulture); return what == "disco em inglês" ? Disk_(a(0), a(1)) : string.Join(" ¦ ", Talked_(new Diary(), ref at, a(1)).ToArray()); } finally { Lang.Use("pt"); }
+                case "chamada": return Called_(Ai.Meant(a(0), Kit.Declared));
+                case "conta exata": { double v; return Kit.Eval(a(0), out v) ? v.ToString("#,##0.########", Talk.Br) : null; }
+                case "fala da pessoa": { string v = Proof.Voice(a(0)); return v == "" ? null : v; }
+                case "fala de si": return Proof.Own(a(0)) ? "sim" : "não";
+                case "pediu para esquecer": return Proof.Drops(a(0)) ? "sim" : "não";
+                case "é da pessoa": case "é o nome dela": case "é o orçamento dela":
+                    {
+                        Diary d = new Diary(); foreach (string x in a(2).Split('¦')) if (x.Trim() != "") d.Talk.Add(new Line { Mine = true, Text = x.Trim(), Time = "2026-12-30T09:00:00" }); Around r = new Around(); r.Read = delegate { return d; };
+                        return (what == "é da pessoa" ? Proof.Of(a(0), a(1), r) : what == "é o nome dela" ? Proof.Gave(a(0), a(1), r) : Proof.Gave(decimal.Parse(a(0), CultureInfo.InvariantCulture), a(1), r)) ? "sim" : "não";
+                    }
+                case "dia da agenda": { bool timed; DateTime? t = Ai.Day(a(0), out timed); return t == null ? null : t.Value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + (timed ? "" : ", o dia todo"); }
+                case "quanto vale": return Web.Rate(a(0), a(1), decimal.Parse(a(2), CultureInfo.InvariantCulture), a(3) == "sim");
+                case "ferramentas":
+                    {
+                        DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); Talked_(d, ref now, a(2)); d.Quick = false; d.Heard(true, a(3), now); Around r = new Around(); r.Now = now; r.Read = delegate { return d; }; r.Edit = delegate(Action<Diary> f) { f(d); };
+                        Kit k = new Kit(r, a(3)); List<string> o = new List<string>(); foreach (string x in a(4).Split('¦')) { string s = x.Trim(); int i = s.IndexOf(' '); o.Add(k.Run(s.Substring(0, i), Store.Js().Deserialize<Dictionary<string, object>>(s.Substring(i + 1))).Replace("\n", " / ")); }
+                        return string.Join(" ¦ ", o.ToArray()) + " # " + Dump_(d);
+                    }
+                case "disco": return Disk_(a(0), a(1));
+                case "receita de um texto": case "receita de uma página": { Recipe r = what == "receita de um texto" ? Cook.FromText(a(0)) : Cook.FromPage(a(0), "x"); return r == null ? "nada" : r.Title + " / " + r.Serves + " / " + string.Join("; ", r.Needs.ToArray()) + " / " + string.Join("; ", r.Steps.ToArray()) + " / " + string.Join(" ", r.Steps.ConvertAll<string>(delegate(string x) { return Recipe.Wait(x).ToString(CultureInfo.InvariantCulture); }).ToArray()); }
+                case "comando da cozinha": return Cook.Command(a(0)) ?? "nada";
+                case "arquivo ou tela": return Papers.Wanted(a(0)) ? "arquivo" : "tela";
+                case "critérios lidos": { List<string> r_ = Craft.Read(a(0)); return r_.Count == 0 ? null : string.Join("/", r_.ToArray()); }
+                case "critério cumprido": return string.Join("/", Craft.Sort(new List<string>(a(0).Split('\n')), new List<string>(a(1).Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries)), a(2)).ConvertAll<string>(delegate(Merit m) { return m.Met ? "sim: " + m.Proof : "não: " + m.Lacks; }).ToArray());
+                case "critério mudado": { char what_; int which_; string to_; return Craft.Asked(a(0), out what_, out which_, out to_) ? what_ + "" + which_ + " " + to_ : null; }
+                case "apresentação": return Shown_(a(0));
+                case "disco planilha": return Sheet_(a(0), a(1), a(2));
                 case "diz que fez": return Brain.Claims(a(0)) ? "sim" : "não";
                 case "conversa": case "caderno": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); List<string> said = Talked_(d, ref now, a(2)); return what == "conversa" ? string.Join(" ¦ ", said.ToArray()) : Dump_(d); }
                 case "toca":
@@ -228,6 +258,33 @@ namespace BoxBox
                     }
                 case "quem vem depois": return Sequel.Beside(a(0), a(1));
                 case "a outra data": return Sequel.Turn(a(0), a(1), a(2));
+                case "veio o pedido": return Landed.Turned(a(0), Rows_(a(1)), a(2));
+                case "feito de novo": return Landed.Redid(a(0), a(1), Rows_(a(2)), a(3));
+                case "de novo": return Landed.Again(a(0), a(1));
+                case "o que se quer": return Landed.Wanted(a(0));
+                case "está dentro": { List<string> past = new List<string>(a(2).Split('|')); Sight list = Window_(a(1), "app.exe"); foreach (Spot x in list.Spots) if (x.Name.EndsWith(" (não dá)")) { x.Off = true; x.Name = x.Name.Substring(0, x.Name.Length - 9); } Spot at = Landed.Inside(a(0), list, delegate(string n) { return past.Contains(n); }); return at == null ? null : at.Name; }
+                case "de graça na Epic": return Given_(delegate { return Gifts.Epic(a(0), DateTime.SpecifyKind(DateTime.Parse(a(1), CultureInfo.InvariantCulture), DateTimeKind.Utc)); });
+                case "de graça na Steam": return Given_(delegate { return Gifts.Steam(a(0)); });
+                case "de graça em outras": return Given_(delegate { return Gifts.Others(a(0), DateTime.Parse(a(1), CultureInfo.InvariantCulture)); });
+                case "próxima dose": return Landed.Dose(a(0), a(1));
+                case "quanto cresceu": return Landed.Grew(a(0), a(1));
+                case "o que nega": return Landed.Denied(a(0), a(1), a(2));
+                case "em quantas vezes": return Landed.Parts(a(0), a(1));
+                case "virou resposta": return Landed.Echo(a(0), a(1), Rows_(a(2)), a(3));
+                case "muitas do pedido": return Landed.Many(a(0), a(1), Rows_(a(2)), a(3));
+                case "cabe gente": return Landed.Room(a(0), a(1));
+                case "soma do total": return Landed.Total(a(0), Wits.Figures_(a(1)));
+                case "outro assunto": return Landed.Offtopic(a(0), a(1), a(2)) ? "sim" : "não";
+                case "já venceu": return Landed.Stale(a(1), a(2), DateTime.ParseExact(a(0), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+                case "trocar ou tirar": return Landed.Swap(a(0), a(1), a(2).Split('|'));
+                case "ainda está lá": return Landed.Still(a(0), a(1));
+                case "foi aplicado": return Landed.Applied(a(0), a(1), Rows_(a(2)), a(3));
+                case "quem faz o quê": return Landed.Role(a(0), a(1));
+                case "item do pedido": { List<string> past = new List<string>(a(2).Split('|')); return Landed.Entry(a(0), Window_(a(1), "app.exe"), delegate(string n) { return past.Contains(n); }); }
+                case "falta valer": return Wits.Pending(a(0), a(1), a(2));
+                case "mais de todos": return Wits.Ranked(a(0), a(1), a(2));
+                case "última ou primeira": return Landed.First(a(0), a(1), a(2));
+                case "não fala disso": return Runner.Blank(a(0)) ? "sim" : "não";
                 case "troca de pessoa": { string who, line = Sequel.Without(a(0), a(1) == "" ? null : a(1), a(2), out who); return line == null ? null : line + " | " + who; }
                 case "linha copiada errada": return Sequel.Real(a(0), a(1));
                 case "pede conta": return Wits.Reckons(a(0)) ? "sim" : "não";
@@ -241,13 +298,56 @@ namespace BoxBox
             throw new ArgumentException("nobody answers " + what);
         }
 
+        static string Called_(Dictionary<string, object> m)
+        {
+            if (m == null) return null; List<string> o = new List<string>(); foreach (KeyValuePair<string, object> x in (Dictionary<string, object>)m["arguments"]) o.Add(x.Key + "=" + (x.Value is bool ? (bool)x.Value ? "sim" : "não" : Convert.ToString(x.Value, CultureInfo.InvariantCulture))); return (m["name"] + " " + string.Join("; ", o.ToArray())).TrimEnd();
+        }
+
+        /// Folders of a person that does not exist, with these files, and what is asked about them: "diz" is a sentence of the person, "mexe"
+        /// is done at once and "pergunta" waits for the yes. Then what is left on the disk.
+        static string Disk_(string files, string asked)
+        {
+            string root = Path.Combine(Path.GetTempPath(), "boxbox-disco-" + Guid.NewGuid().ToString("N")), was = Drawer.Fake, kept = Drawer.Folder; Func<string, bool> bin = Shift.Bin; DateTime now = DateTime.Now; Func<string, string> same = delegate(string s) { s = s.Replace(root + "\\", "~/").Replace(root, "~").Replace('\\', '/').Replace("\n", " / "); s = System.Text.RegularExpressions.Regex.Replace(s, @"\d\d/\d\d/\d{4}", "DIA"); s = System.Text.RegularExpressions.Regex.Replace(s, @"[A-Z][a-z][a-z] \d{1,2}, \d{4}", "DIA"); return System.Text.RegularExpressions.Regex.Replace(s, @"\d{4}-\d\d(?!\d)", "MÊS"); };
+            try
+            {
+                foreach (string n in "Downloads Desktop Documents Pictures Videos Music lista".Split(' ')) Directory.CreateDirectory(Path.Combine(root, n)); int hours = 1; foreach (string x in files.Split('|')) { string[] p = x.Split('='); string f = Path.Combine(root, p[0].Replace('/', '\\')); Directory.CreateDirectory(Path.GetDirectoryName(f)); File.WriteAllText(f, p.Length > 1 ? p[1] : "x"); File.SetLastWriteTime(f, now.AddHours(-hours++)); }
+                Drawer.Fake = root; Drawer.Folder = Path.Combine(root, "lista"); Shift.Bin = delegate(string f) { File.Move(f, f + ".lixo"); return true; }; Diary d = new Diary(); Around r = new Around(); r.Now = now; List<string> o = new List<string>(); foreach (string part in asked.Split('¦'))
+                {
+                    string x = part.Trim(), says; int cut = x.IndexOf(' '); string how = x.Substring(0, cut), rest = x.Substring(cut + 1); if (how == "diz") { string was_ = rest; if (Lang.En) rest = English.Turn(rest) ?? rest; Reply y = Plugs.Answer(rest, d, r) ?? Drawer.Answer(rest, " " + string.Join(" ", Talk.Words(rest).ToArray()) + " ", d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; d.Heard(true, was_, now); }
+                    else { string[] p = rest.Split(';'); Wish w = Shift.Order(p[0], p.Length > 1 ? p[1].Replace('+', '|') : "", p.Length > 2 ? p[2] : "", now, out says); if (w != null && how == "mexe") says = Shift.Do(w, now); else if (w != null) d.Wish = w; } d.Heard(false, says, now); o.Add(same(says));
+                }
+                List<string> left = new List<string>(); foreach (string f in Directory.GetFiles(root, "*", SearchOption.AllDirectories)) if (!f.Contains("\\lista\\")) left.Add(same(f)); left.Sort(StringComparer.Ordinal); return string.Join(" ¦ ", o.ToArray()) + " # " + string.Join(", ", left.ToArray());
+            }
+            finally { Drawer.Fake = was; Drawer.Folder = kept; Shift.Bin = bin; Directory.Delete(root, true); }
+        }
+
+        /// A spreadsheet of a person that does not exist, what is asked of it, and what is left in it. "xlsx" is made from the table; ".csv" is that very text.
+        static string Sheet_(string kind, string table, string asked)
+        {
+            string root = Path.Combine(Path.GetTempPath(), "boxbox-planilha-" + Guid.NewGuid().ToString("N")), was = Drawer.Fake, kept = Drawer.Folder, docs = Path.Combine(root, "Documents"), f = Path.Combine(docs, "contas." + kind); DateTime now = DateTime.Now; try
+            {
+                Directory.CreateDirectory(docs); Drawer.Fake = root; Drawer.Folder = Path.Combine(root, "lista"); Directory.CreateDirectory(Drawer.Folder); if (kind == "csv") File.WriteAllText(f, table, new System.Text.UTF8Encoding(false)); else File.WriteAllBytes(f, Papers.Sheet(table)); List<string> o = new List<string>(); foreach (string x in asked.Split('¦'))
+                {
+                    string s = x.Trim(' '); if (s == "desfaz") { o.Add(Drawer.Undo(null)); continue; } int i = s.IndexOf('='); string[] how = s.Substring(0, i).Split('@'); string say; Wish w = Cells.Order("contas." + kind, how.Length > 1 ? how[1] : "", how[0], s.Substring(i + 1), now, out say); o.Add(say); if (w != null) o.Add(Shift.Do(w, now)); now = now.AddSeconds(1);
+                }
+                return (string.Join(" ¦ ", o.ToArray()) + " # " + (kind == "csv" ? File.ReadAllText(f) : Papers.Read(f, 5000))).Replace("\n", " / ");
+            }
+            finally { Drawer.Fake = was; Drawer.Folder = kept; Directory.Delete(root, true); }
+        }
+
+        /// Each game with what is known of it. null: that is not a list.
+        /// Each slide: what it is about, what is said aloud, and what is drawn on it, with its colors. Not where nor how big: the letters are others.
+        static string Shown_(string text) { return string.Join(" ¦ ", Deck.Parse(text).Slides.ConvertAll<string>(delegate(Deck.Slide s) { List<string> l = s.Drawn.FindAll(delegate(Item_ i) { return i.Role != "number"; }).ConvertAll<string>(delegate(Item_ i) { string t = i.What == "list" ? string.Join("/", i.Lines.ToArray()) : i.What == "grid" ? string.Join("/", i.Rows.ConvertAll<string>(delegate(string[] r) { return string.Join("|", r); }).ToArray()) : i.What == "bars" ? string.Join("/", i.Bars.ConvertAll<string>(delegate(KeyValuePair<string, double> b) { return b.Key + "=" + b.Value.ToString(CultureInfo.InvariantCulture); }).ToArray()) + " " + i.Text : i.Text; return i.What + " " + i.Color + " " + i.Fill + " " + (t ?? "").Replace("\n", "/"); }); return s.Title + " (" + s.Note + ") " + s.Back + ": " + string.Join("; ", l.ToArray()); }).ToArray()); }
+        static string Given_(Func<List<Freebie>> ask) { List<Freebie> l; try { l = ask(); } catch (InvalidOperationException) { return null; } return string.Join(" ¦ ", l.ConvertAll<string>(delegate(Freebie g) { return g.Title + "|" + g.Store + "|" + g.Link + "|" + g.From + "|" + g.Until + "|" + (g.Key ? "código" : ""); }).ToArray()); }
+        static List<string> Rows_(string s) { return new List<string>(s.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries)); }
+
         /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
         static List<string> Talked_(Diary d, ref DateTime now, string all)
         {
             List<string> o = new List<string>(); foreach (string part in all.Split('¦'))
             {
                 string x = part.Trim(); if (x == "") continue; System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(x, @"^\+(\d+) "); if (m.Success) { now = now.AddMinutes(int.Parse(m.Groups[1].Value)); x = x.Substring(m.Length); } bool free = x.StartsWith("? "); if (free) x = x.Substring(2);
-                Around r = new Around(); r.Now = now; string says = "Certo."; if (!free) { Reply y = Brain.Rules(x, d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; } d.Quick = !free; d.Heard(true, x, now); d.Heard(false, says, now); o.Add(says.Replace("\n", " / "));
+                Around r = new Around(); r.Now = now; string says = "Certo."; if (!free) { Reply y = Brain.Rules(Lang.En ? English.Turn(x) ?? x : x, d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; } d.Quick = !free; d.Heard(true, x, now); d.Heard(false, says, now); o.Add(says.Replace("\n", " / "));
             }
             return o;
         }

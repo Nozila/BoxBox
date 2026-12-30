@@ -3,6 +3,8 @@
 use crate::clock::{when, Moment};
 use crate::diary::{is, said, time};
 use crate::json::Json;
+use crate::lang::t;
+use crate::tr;
 use crate::recall::find;
 use crate::rx::{rx, Rx};
 use crate::talk::{after, prefix, upper};
@@ -43,7 +45,7 @@ fn pair(lines: &[Json]) -> Vec<Exchange> {
     l
 }
 
-fn cut(s: &str, n: usize) -> String {
+pub(crate) fn cut(s: &str, n: usize) -> String {
     let s = rx!(r"\s+").swap(s, " ").trim().to_owned();
     if units(&s) <= n { s } else { format!("{}…", prefix(&s, n).trim_end()) }
 }
@@ -51,6 +53,38 @@ fn cut(s: &str, n: usize) -> String {
 /// The exchanges that have to do with it, the best first; the same thing asked many times comes once, the last.
 pub(crate) fn tell(about: &str, lines: &[Json], now: Moment) -> String {
     let all = pair(lines);
+    let got = found(about, &all, 4);
+    let mut s = match got.len() {
+        0 => return t("Não achei nada sobre isso nas nossas conversas."),
+        1 => t("Achei uma conversa:"),
+        n => tr!("Achei {} conversas:", n),
+    };
+    for e in got {
+        s += "\n• ";
+        if let Some(at) = e.at {
+            let year = if at.date().0 == now.date().0 { String::new() } else { tr!(" de {}", at.date().0) };
+            s += &format!("{}{year}: ", upper(&when(at, now)));
+        }
+        if !e.mine.is_empty() {
+            s += &format!("“{}” ", cut(&e.mine, 90));
+        }
+        s += &cut(&e.reply, 160);
+    }
+    s
+}
+
+/// The same for the AI to read, from the last `days`.
+pub(crate) fn listed(about: &str, lines: &[Json], days: i64, now: Moment) -> String {
+    let mut all = pair(lines);
+    all.retain(|e| e.at.is_some_and(|t| now.seconds() - t.seconds() <= days * 86_400));
+    let line = |e: &Exchange| {
+        let (y, m, d) = e.at.map_or((0, 0, 0), Moment::date);
+        format!("conversa de {d:02}/{m:02}/{y}: usuário: {} / Box Box: {}\n", cut(&e.mine, 160), cut(&e.reply, 240))
+    };
+    found(about, &all, 4).into_iter().map(line).collect()
+}
+
+fn found<'a>(about: &str, all: &'a [Exchange], most: usize) -> Vec<&'a Exchange> {
     let texts: Vec<String> = all.iter().map(|e| format!("{} {}", e.mine, e.reply)).collect();
     let mut got: Vec<&Exchange> = Vec::new();
     for i in find(about, &texts.iter().map(String::as_str).collect::<Vec<_>>()) {
@@ -65,25 +99,9 @@ pub(crate) fn tell(about: &str, lines: &[Json], now: Moment) -> String {
             continue;
         }
         got.push(e);
-        if got.len() == 4 {
+        if got.len() == most {
             break;
         }
     }
-    let mut s = match got.len() {
-        0 => return "Não achei nada sobre isso nas nossas conversas.".to_owned(),
-        1 => "Achei uma conversa:".to_owned(),
-        n => format!("Achei {n} conversas:"),
-    };
-    for e in got {
-        s += "\n• ";
-        if let Some(at) = e.at {
-            let year = if at.date().0 == now.date().0 { String::new() } else { format!(" de {}", at.date().0) };
-            s += &format!("{}{year}: ", upper(&when(at, now)));
-        }
-        if !e.mine.is_empty() {
-            s += &format!("“{}” ", cut(&e.mine, 90));
-        }
-        s += &cut(&e.reply, 160);
-    }
-    s
+    got
 }

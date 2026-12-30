@@ -571,3 +571,577 @@ Próxima revisão: 04/02	a outra data	quando eu preciso levar na revisão?	04/08
 nada	a outra data	quando eu preciso levar na revisão?	04/02	Última revisão: 04/08\nPróxima revisão: 04/02\nPlaca: ABC
 Itens em oferta: sem troca	linha copiada errada	Itens em oferta: sem troagem	Itens sem uso: troca em até 30 dias\nItens em oferta: sem troca\nItens com defeito: troca em até 90 dias
 nada	quem vem depois	quem fala depois do Caio?	Hoje às 19h\n1. Nina, conto\n2. Caio, poema\n3. Bia, música
+# o fim visto na tela, o que se faz de novo, a última, quem ganhou, e o que está dentro
+Mapa em quilômetros	veio o pedido	o mapa tá em milha, passa pra quilômetro	Mapa em milhas	Janela: x.exe - Oficina\n1 texto Mapa em quilômetros\n2 botão Voltar
+nada	veio o pedido	o mapa tá em milha, passa pra quilômetro	Mapa em quilômetros	Janela: x.exe - Oficina\n1 texto Mapa em milhas\n2 botão Voltar
+Última altura: 92 centímetros, hoje	veio o pedido	medi a Bia hoje e deu 92 centímetros, anota na ficha	Bia, 6 anos|Última altura: 90 centímetros, em maio	Janela: x.exe - Bia - Oficina\n1 texto Última altura: 92 centímetros, hoje\n2 botão Voltar
+nada	veio o pedido	medi a Bia hoje e deu 92 centímetros, anota na ficha	Bia, 6 anos|Última altura: 90 centímetros, em maio	Janela: x.exe - Bia - Oficina\n1 texto Última altura: 29 centímetros, hoje\n2 botão Voltar
+nada	veio o pedido	medi a Bia hoje e deu 92 centímetros, anota na ficha	Última altura: 90 centímetros, em maio	Janela: x.exe - Oficina\n1 texto Última altura: 92 centímetros, hoje\n2 botão Voltar
+Na bandeja: 1 café, coado	veio o pedido	põe um café coado pra mim. expresso não	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, coado\n2 botão Voltar
+nada	veio o pedido	põe um café coado pra mim. expresso não	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, expresso\n2 botão Voltar
+Na bandeja: 1 café, coado	veio o pedido	põe um café de coado pra mim. expresso não	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, coado\n2 botão Voltar
+nada	veio o pedido	põe dois cafés coados	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, coado\n2 botão Voltar
+Na bandeja: 2 cafés, coados	veio o pedido	põe dois cafés coados	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 2 cafés, coados\n2 botão Voltar
+Na bandeja: 2 xícaras de café	veio o pedido	põe duas xícaras de café	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 2 xícaras de café\n2 botão Voltar
+nada	veio o pedido	muda a cor pra azul e o tamanho pra médio	Cor: verde	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
+nada	veio o pedido	muda a cor pra azul	Cor: verde	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
+nada	veio o pedido	muda a cor pra azul	Cor: azul	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
+nada	veio o pedido	muda a cor pra azul		Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
+nada	veio o pedido	muda a aula da Helena pra quinta	Aula: terça	Janela: x.exe - Oficina\n1 texto Aula: quinta\n2 botão Voltar
+Aula: quinta	veio o pedido	muda a aula de terça pra quinta	Aula: terça	Janela: x.exe - Oficina\n1 texto Aula: quinta\n2 botão Voltar
+nada	veio o pedido	qual é a cor?	Cor: verde	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
+Color: blue	veio o pedido	change the color to blue	Color: green	Janela: x.exe - Oficina\n1 texto Color: blue\n2 botão Voltar
+Rega: tarde	veio o pedido	troca a rega de manhã pela tarde	Rega: manhã	Janela: x.exe - Oficina\n1 texto Rega: tarde [novo]\n2 botão Voltar
+muda  pra quinta	o que se quer	muda de terça pra quinta
+poe um de meia pra mim	o que se quer	põe um de meia pra mim
+troca por bia	o que se quer	troca a Ana por Bia
+ , quero a meia	o que se quer	a inteira não, quero a meia
+ , bota em centimetro	o que se quer	tá em polegada, bota em centímetro
+troca pela ana e troca por caio	o que se quer	troca o Leo pela Ana e troca a Bia por Caio
+ , com leite	o que se quer	sem açúcar, com leite
+set it  to blue	o que se quer	set it from red to blue
+Carta da Ana, restaurada	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar carta apagada	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
+nada	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar padrão	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
+nada	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar carta apagada	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana [selecionada]
+nada	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
+nada	feito de novo	apaguei uma carta sem querer, traz ela de volta	Desfazer carta apagada	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
+Aba reaberta	feito de novo	fechei uma aba sem querer	Reabrir aba fechada	Início	Janela: x.exe - Navegador\n1 texto Aba reaberta
+a tela diz “assando”, e isso a pessoa disse que já foi feito: pare e faça o que falta	de novo	o forno já assou o bolo, agora é só esfriar	Janela: forno.exe - Assando - Forno\n1 texto Faltam 20 minutos
+nada	de novo	o forno já assou o bolo, agora é só esfriar	Janela: forno.exe - Esfriando - Forno
+nada	de novo	assa o bolo	Janela: forno.exe - Assando - Forno
+a tela diz “lavando”, e isso a pessoa disse que já foi feito: pare e faça o que falta	de novo	a roupa já foi lavada, seca ela	Janela: forno.exe - Máquina\n1 texto Lavando, 30 minutos
+nada	de novo	a roupa já foi lavada, seca ela	Janela: forno.exe - Máquina\n1 botão Lavando
+Oficina de tecido, 11h	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	
+nada	está dentro	vai ter intérprete na oficina?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	
+nada	está dentro	abre a oficina de tecido	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	
+nada	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	Oficina de tecido, 11h
+Figo, plantada em 14/11	última ou primeira	qual dessas foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+Uva, plantada em 30/06	última ou primeira	qual foi plantada primeiro?	Pera.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+nada	última ou primeira	qual é a última da lista?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+nada	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/01\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+nada	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/01/2026\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+nada	última ou primeira	qual foi plantada por último?	Nenhuma.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+Pera, plantada em 03/01/2026	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/01/2026\n2 item Figo, plantada em 14/11/2025\n3 item Uva, plantada em 30/06/2025
+nada	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 43/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+Ana, 17 votos	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
+Leo, 9 votos	última ou primeira	quem perdeu?	Caio.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
+nada	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 17 votos
+nada	última ou primeira	quem ganhou a corrida?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 minutos\n2 item Ana, 17 minutos\n3 item Caio, 12 minutos
+Caio, 1.250,5 votos	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 1.250,5 votos
+Ana, 17 points	última ou primeira	who won?	Leo	Janela: x.exe - Eleição\n1 item Leo, 9 points\n2 item Ana, 17 points\n3 item Caio, 12 points
+nada	última ou primeira	quem não ganhou?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
+3 partes de R$ 30,00	veio o pedido	racha a conta em três partes iguais		Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
+3 partes de R$ 30,00	veio o pedido	racha a conta em três partes iguais	Mesa 7|Total: R$ 90,00	Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
+nada	veio o pedido	racha a conta em cinco partes iguais		Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
+nada	veio o pedido	racha a conta em três partes iguais	3 partes de R$ 20,00	Janela: x.exe - Mesa 7\n1 texto 3 partes de R$ 30,00\n2 botão Voltar
+Papel de parede: Padrão	veio o pedido	volta o papel de parede pro normal	Papel de parede: Mar	Janela: x.exe - Aparência\n1 texto Papel de parede: Padrão
+Letra: Original	veio o pedido	deixa a letra no padrão	Letra: Grande	Janela: x.exe - Aparência\n1 texto Letra: Original
+Sim. Barco das 10:00, 12 lugares, 10 ocupados.	cabe gente	ainda cabe mais gente no barco das dez?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+Não. Barco das 09:00, 12 lugares, 12 ocupados.	cabe gente	ainda cabe mais gente no barco das nove?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+Sim. Barco das 09:00, 12 lugares, 12 ocupados.	cabe gente	o barco das 9 tá cheio?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+Não. Barco das 10:00, 12 lugares, 10 ocupados.	cabe gente	o barco das dez está cheio?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+Não. Barco das 15:30, 12 lugares, 12 ocupados.	cabe gente	tem vaga no barco das 3 e meia da tarde?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+nada	cabe gente	tem vaga no barco das onze?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+nada	cabe gente	quantas vagas tem no barco das dez?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+nada	cabe gente	tem vaga no barco?	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+nada	cabe gente	ainda cabe mais gente no barco das dez	Janela: x.exe - Passeios de barco\n1 item Barco das 09:00, 12 lugares, 12 ocupados\n2 item Barco das 10:00, 12 lugares, 10 ocupados\n3 item Barco das 15:30, 12 lugares, 12 ocupados
+Sim. Cerâmica, 8 vagas, 5 inscritos.	cabe gente	tem vaga na oficina de cerâmica?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
+Sim. Bordado: 6 vagas, 6 inscritos.	cabe gente	lotou o bordado?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
+nada	cabe gente	tem lugar na horta?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
+nada	cabe gente	tem vaga na de dança?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
+Sim. Cerâmica, 8 vagas, 5 inscritos.	cabe gente	is there room in cerâmica?	Janela: x.exe - Oficinas\n1 item Cerâmica, 8 vagas, 5 inscritos\n2 texto Bordado: 6 vagas, 6 inscritos [novo]\n3 item Horta, 4 vagas, 9 inscritos
+R$ 205,50 (R$ 120,00 + R$ 85,50)	soma do total	no total, quanto deu o conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
+R$ 205,50 (R$ 120,00 + R$ 85,50)	soma do total	ao todo quanto ficou o conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
+nada	soma do total	quanto deu a madeira?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
+nada	soma do total	no total, quanto falta pagar do conserto?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
+R$ 205,50 (R$ 120,00 + R$ 85,50)	soma do total	altogether how much was it?	Janela: x.exe - Conserto da mesa\n1 texto Mão de obra: R$ 120,00\n2 texto Madeira: R$ 85,50
+nada	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00\n2 texto Desconto: R$ 20,00
+nada	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00\n2 texto Frete: US$ 20,00
+R$ 129,90 (R$ 120,00 + R$ 9,90)	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00\n2 texto Prazo: 5 km\n3 texto Verniz: R$ 9,90
+nada	soma do total	no total, quanto deu?	Janela: x.exe - Conserto\n1 texto Mão de obra: R$ 120,00
+sim	outro assunto	em que página fala de pneu?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+não	outro assunto	em que página fala dos freios?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+não	outro assunto	em que página o manual fala da bicicleta?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+não	outro assunto	qual a página da corrente?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+sim	outro assunto	onde ele explica como trocar a corrente?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+não	outro assunto	abre a parte que fala de pneu	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+sim	outro assunto	which page talks about brakes?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+Não. Farinha de milho, vence em 15/03/2027.	já venceu	2026-12-30 09:12	a farinha de milho tá vencida?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+Sim. Farinha de trigo, vence em 10/12/2026.	já venceu	2026-12-30 09:12	a farinha de trigo já venceu?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+Não. Farinha de trigo, vence em 10/12/2026.	já venceu	2026-12-30 09:12	a farinha de trigo ainda tá na validade?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+Não. Feijão, validade: 30/12/2026.	já venceu	2026-12-30 09:12	o feijão venceu?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+Sim. Feijão, validade: 30/12/2026.	já venceu	2026-12-30 09:12	o feijão ainda está na validade?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+nada	já venceu	2026-12-30 09:12	a farinha está vencida?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+nada	já venceu	2026-12-30 09:12	o café venceu?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+nada	já venceu	2026-12-30 09:12	quando vence a farinha de milho?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+nada	já venceu	2026-12-30 09:12	o feijão venceu e ainda tá na validade?	Janela: x.exe - Despensa\n1 item Farinha de milho, vence em 15/03/2027\n2 item Farinha de trigo, vence em 10/12/2026\n3 item Feijão, validade: 30/12/2026 [aberto]\n4 item Café, comprado em 01/01/2020
+Sim. Farinha de milho, vence em 15/03/2027.	já venceu	2026-12-30 09:12	a farinha de milho venceu?	Janela: x.exe - Despensa, hoje é 16/03/2027\n1 item Farinha de milho, vence em 15/03/2027
+Não. Farinha de milho, vence em 15/03/2027.	já venceu	2026-12-30 09:12	a farinha de milho venceu?	Janela: x.exe - Despensa, hoje: 15/03/2027\n1 item Farinha de milho, vence em 15/03/2027
+Não. Farinha de milho, vence em 15/03/2027.	já venceu	2026-12-30 09:12	a farinha de milho venceu?	Janela: x.exe - Despensa, hoje é 31/02/2027\n1 item Farinha de milho, vence em 15/03/2027
+nada	já venceu	2026-12-30 09:12	o iogurte venceu?	Janela: x.exe - Despensa\n1 item Iogurte, feito em 01/12/2026, vence em 15/12/2026
+nada	já venceu	2026-12-30 09:12	o iogurte venceu?	Janela: x.exe - Despensa\n1 item Iogurte, vence em 31/02/2026
+Trocar item	trocar ou tirar	sopa em vez de macarrão no jantar	Tirar do prato	Tirar do prato|Trocar item|Voltar
+Trocar item	trocar ou tirar	troca o macarrão por sopa	Remover	Tirar do prato|Trocar item|Voltar
+nada	trocar ou tirar	tira o macarrão do jantar	Tirar do prato	Tirar do prato|Trocar item|Voltar
+nada	trocar ou tirar	sopa em vez de macarrão	Voltar	Tirar do prato|Trocar item|Voltar
+nada	trocar ou tirar	sopa em vez de macarrão	Tirar do prato	Voltar|Ajuda
+Excluir linha	trocar ou tirar	some com essa linha vazia	Inserir linha acima	Inserir linha acima|Excluir linha|Excluir planilha
+nada	trocar ou tirar	tira essa linha e põe outra	Inserir linha acima	Excluir linha
+nada	trocar ou tirar	remove the empty row	Insert row	Delete column|Delete row
+nada	trocar ou tirar	some com essa linha vazia	Inserir linha acima	Excluir|Voltar
+Eliminar linha	trocar ou tirar	apaga a linha	Nova linha	Eliminar linha
+Helena, falta justificada	ainda está lá	a Helena veio, tira a falta dela	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+Helena, falta justificada	ainda está lá	tira a falta da Helena	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+nada	ainda está lá	a sala toda: tira a falta do Leo	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+nada	ainda está lá	tira a falta da Bia	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+nada	ainda está lá	o Leo e a Helena vieram, tira a falta deles	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+nada	ainda está lá	a Helena veio, tira a falta dela?	Janela: x.exe - Diário da turma\n1 item Helena, falta justificada\n2 item Leo, presente\n3 item Falta da Bia
+Alterações aplicadas: vibração desligada	foi aplicado	acaba com essa vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	liga a vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+Alterações aplicadas: vibração desligada	foi aplicado	desliga a vibração	Salvar tudo		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	acaba com essa vibração	Voltar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	acaba com essa vibração	Aplicar	Alterações aplicadas: vibração desligada	Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	acaba com esse brilho	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	a vibração tá desligada?	Aplicar		Janela: x.exe - Ajustes\n1 texto Alterações aplicadas: vibração desligada\n2 botão Aplicar
+nada	foi aplicado	desliga a vibração	Aplicar		Janela: x.exe - Ajustes\n1 texto Vibração não foi salva: erro
+Solo: Helena	quem faz o quê	quem vai cantar o solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+Piano: Leo	quem faz o quê	e quem toca piano?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+Regência: Ana Lua	quem faz o quê	quem é que faz a regência no coral?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+nada	quem faz o quê	quem toca violão?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+nada	quem faz o quê	quem não canta o solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+nada	quem faz o quê	qual é o solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+Solo: Helena	quem faz o quê	who does the solo?	Janela: x.exe - Coral de Natal\n1 texto Regência: Ana Lua\n2 texto Solo: Helena\n3 item Piano: Leo\n4 texto Horário: 19 horas
+nada	quem faz o quê	quem faz o solo?	Janela: x.exe - Coral\n1 texto Solo: Helena
+nada	quem faz o quê	quem faz o solo?	Janela: x.exe - Coral\n1 texto Solo: Helena\n2 texto Solo: Bia
+Cor da fachada, aberta	item do pedido	encerra a votação da cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	encerra a votação da cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	Cor da fachada, aberta
+nada	item do pedido	encerra a votação da rifa	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	qual a cor da fachada?	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	encerra a cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação|botão:Encerrar	
+nada	item do pedido	encerra a cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação|item:Cor da fachada, antiga	
+Nome da praça, aberta	item do pedido	encerra a votação do nome da praça	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	encerra a votação do nome da praça	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	Nome da praça, aberta
+nada	item do pedido	qual o nome da praça?	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	encerra a votação do nome da praça	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação|botão:Encerrar votação	
+Usar esta capa	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa
+nada	falta valer	põe a capa lisa sem aplicar	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa
+nada	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Ajuda
+Começar	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Começar
+nada	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa em todos os livros
+Lagoa Funda, 4,1 metros	mais de todos	qual represa tá mais cheia?	River das Pedras, 2,7 meters	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+Poço Manso, 1,9 metro	mais de todos	qual represa tá mais vazia?	Lagoa Funda	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+nada	mais de todos	qual é a mais funda?	Funda	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+nada	mais de todos	qual é a mais rasa?	nenhuma delas	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+Lagoa Funda, 4,1 metros	mais de todos	qual está mais quente?	Poço Manso	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+nada	mais de todos	qual é a mais cheia e a mais vazia?	Poço Manso	Janela: x.exe - Represas\n1 item Rio das Pedras, 2,7 metros\n2 item Lagoa Funda, 4,1 metros\n3 item Poço Manso, 1,9 metro
+sim	não fala disso	The schedule shows 09:00, but it does not mention an interpreter.
+sim	não fala disso	A tela não menciona intérprete.
+não	não fala disso	Sim, com intérprete.
+sim	não fala disso	It doesn't say who.
+sim	não fala disso	A lista não diz a hora.
+não	não fala disso	Não, é às 9h.
+sim	pede conta	quanto ainda tem no pote de moedas?
+não	pede conta	quanto tem no pote?
+sim	pede conta	quantas vagas ainda há?
+# as ferramentas da IA na conversa: como uma chamada se lê, de qualquer jeito que o modelo escreva
+clima cidade=Lua Torta; dias=2	chamada	clima {"cidade": "Lua Torta", "dias": 2}
+anotar texto=levar capa	chamada	{"name": "anotar", "arguments": {"texto": "levar capa"}}
+timer segundos=90	chamada	<tool_call>\n{"name": "timer", "arguments": {"segundos": 90}}\n</tool_call>
+anotar texto=levar capa	chamada	<function=anotar><parameter=texto>levar capa</parameter></function>
+lembrete texto=regar; minutos=30	chamada	<function=lembrete><parameter=texto>regar<parameter=minutos>30</function>
+nada	chamada	<function=apagar_disco><parameter=x>1</parameter></function>
+calcular conta=2+2	chamada	```json\ncalcular({"conta": "2+2"})\n```
+calcular conta=18% de 340	chamada	calcular(conta="18% de 340")
+calcular conta=2 + "2"	chamada	calcular(conta: "2 + \\"2\\"").
+alarme hora=7; amanha=sim	chamada	alarme {"hora": 7, "amanha": true}
+nada	chamada	Vou marcar: lembrete {"texto": "x"}
+nada	chamada	apagar_disco {"x": 1}
+nada	chamada	anotar {"texto": "aberto
+nada	chamada	{"texto": "sem nome"}
+nada	chamada	Está sol e faz 21 graus.
+nada	chamada	
+# conta exata, com funções
+1.690,2375452	conta exata	1500*(1+0.01)^12
+61,2	conta exata	18%*340
+1,41421356	conta exata	sqrt(2)
+4	conta exata	2+2
+nada	conta exata	2
+3,33333333	conta exata	10/3
+nada	conta exata	1/0
+1.235,5	conta exata	1.234,5+1
+1.024	conta exata	2^10
+-4	conta exata	-2^2
+1,41421356	conta exata	2**0.5
+6	conta exata	3 × 4 ÷ 2
+13	conta exata	raiz(144)+ln(e)
+3	conta exata	round(2.5)*1
+nada	conta exata	(1+2
+nada	conta exata	1.2.3+1
+nada	conta exata	abc(2)
+nada	conta exata	1e5+1
+0,00000033	conta exata	0.000001/3
+9.999.999.800.000.000	conta exata	99999999*99999999
+0	conta exata	0-0.000000001
+-1	conta exata	2-3
+# o que a pessoa disse de si, e não o que colou, citou ou pediu
+eu gosto de uva	fala da pessoa	eu gosto de uva
+nada	fala da pessoa	traduz isso: eu gosto de uva
+nada	fala da pessoa	a Ana mandou: eu moro em Natal
+lembra que eu moro em Natal	fala da pessoa	resume esse texto e lembra que eu moro em Natal
+eu gosto de "uva" e ele disse	fala da pessoa	eu gosto de "uva" e ele disse "eu moro bem longe daqui"
+nada	fala da pessoa	olha:\n> eu moro em Natal\neu não
+gosto de pera	fala da pessoa	```eu moro em Natal``` gosto de pera
+oi: tudo bem	fala da pessoa	oi: tudo bem
+sim	fala de si	eu gosto de uva
+não	fala de si	gosto de uva?
+sim	fala de si	meu cachorro se chama Pipoca
+não	fala de si	abre o meu navegador
+não	fala de si	quanto custa uva
+sim	fala de si	i live in Natal
+sim	fala de si	lembra que a Bia faz aniversário dia 9
+sim	pediu para esquecer	esquece isso
+não	pediu para esquecer	não esquece disso
+sim	pediu para esquecer	não moro mais lá
+sim	pediu para esquecer	isso está errado
+não	pediu para esquecer	que horas são
+sim	é da pessoa	Gosta de uva	eu gosto de uva	
+não	é da pessoa	Gosta de uva	procura uva barata	
+sim	é da pessoa	Gosta de uva	e aí	eu gosto de uva
+sim	é da pessoa	Trabalha das 9 às 18	eu trabalho das 9 às 18	
+não	é da pessoa	Trabalha das 8 às 17	eu trabalho das 9 às 18	
+sim	é da pessoa	Ana nasceu em 9 de março	eu nasci dia 9 de março	
+não	é da pessoa	Não gosta de uva	eu gosto de uva	
+sim	é da pessoa	Mora em Natal e tem um barco	eu moro em Natal	
+não	é da pessoa	Mora em Natal com a irmã Bia, engenheira, casada e feliz	eu moro em Natal	
+sim	é o nome dela	Ana	me chamo Ana	
+não	é o nome dela	Ana	a Ana ligou	
+sim	é o nome dela	Lua Torta	mudei pra Lua Torta	
+sim	é o orçamento dela	2000	meu orçamento é 2 mil	
+sim	é o orçamento dela	1500.5	posso gastar 1.500,50 por mês	
+não	é o orçamento dela	2000	comprei por 2000	
+2026-12-31 15:30:00	dia da agenda	2026-12-31T15:30
+2026-12-31 15:30:00	dia da agenda	2026-12-31 15:30
+2026-12-31 15:30:20	dia da agenda	2026-12-31T15:30:20Z
+2026-12-31 00:00:00, o dia todo	dia da agenda	2026-12-31
+2026-12-31 00:00:00, o dia todo	dia da agenda	2026-12-31T
+nada	dia da agenda	2026-02-30
+nada	dia da agenda	amanhã
+1 USD = R$ 5,43. Hoje: +0,31%.	quanto vale	{"USDBRL":{"bid":"5.4321","pctChange":"0.31"}}	USD	1	não
+1 USD = R$ 5,43. Hoje: -0,3%.	quanto vale	{"USDBRL":{"bid":"5.4321","pctChange":"-0.3"}}	USD	1	não
+250 USD = R$ 1.358,03. 1 USD = R$ 5,43.	quanto vale	{"USDBRL":{"bid":"5.4321"}}	USD	250	não
+R$ 100,00 = 18,41 USD. 1 USD = R$ 5,43.	quanto vale	{"USDBRL":{"bid":"5.4321"}}	USD	100	sim
+1 ARS = R$ 0,0052. Hoje: 0%.	quanto vale	{"ARSBRL":{"bid":"0.0052","pctChange":"0"}}	ARS	1	não
+R$ 100,00 = 0,00019518 BTC. 1 BTC = R$ 512.345,67.	quanto vale	{"BTCBRL":{"bid":"512345.67"}}	BTC	100	sim
+# o que cada ferramenta faz: a hora, o caderno, o que já foi dito, o pedido e as chamadas. Depois, o que ficou guardado
+Lembrete marcado para hoje às 9:42: regar a horta. ¦ Lembrete marcado para amanhã às 8:00: ver o bolo. ¦ Esse horário já passou. ¦ Falta o texto ou o horário. ¦ Timer de 1 minuto e 30 segundos (chá) correndo. ¦ A duração precisa ficar entre 1 segundo e 24 horas. ¦ Alarme marcado para amanhã às 7:00. ¦ Horário inválido. ¦ Alarme marcado para hoje às 10:30. ¦ Anotado: levar capa. ¦ Falta o texto. # Alarms: timer|Chá|2026-12-30 09:13:30|2026-12-30 09:12:00; reminder|Regar a horta|2026-12-30 09:42:00|2026-12-30 09:12:00; alarm|Remédio|2026-12-30 10:30:00|2026-12-30 09:12:00; alarm||2026-12-31 07:00:00|2026-12-30 09:12:00; reminder|Ver o bolo|2026-12-31 08:00:00|2026-12-30 09:12:00 # Notes: Levar capa|2026-12-30 09:12:00 # Topics: Com umas coisas|2026-12-30 09:12:00|1|ajud uma cois| # Talk: sim|Com umas coisas	ferramentas	2026-12-30 09:12			me ajuda com umas coisas	lembrete {"texto": "regar a horta", "minutos": 30} ¦ lembrete {"texto": "ver o bolo", "quando": "2026-12-31T08:00"} ¦ lembrete {"texto": "ontem", "quando": "2026-12-29T08:00"} ¦ lembrete {"texto": "sem hora"} ¦ timer {"segundos": 90, "nome": "chá"} ¦ timer {"segundos": 0} ¦ alarme {"hora": 7} ¦ alarme {"hora": 25} ¦ alarme {"hora": 10, "minuto": 30, "nome": "remédio"} ¦ anotar {"texto": "levar capa"} ¦ anotar {}
+sábado, 9 de janeiro de 2027 ¦ 24 dias, no futuro ¦ 24 dias, no passado ¦ Longe demais. ¦ 18% de 340 = 61,2 ¦ 1500*(1+0.01)^12 = 1.690,2375452 ¦ 5 milhas = 8,05 km ¦ Não consegui calcular isso. # Topics: Dia cai|2026-12-30 09:12:00|1|dia cai| # Talk: sim|Dia cai	ferramentas	2026-12-30 09:12			que dia cai	datas {"somar_dias": 10} ¦ datas {"inicio": "2026-12-01", "fim": "2026-12-25"} ¦ datas {"inicio": "2026-12-25", "fim": "2026-12-01"} ¦ datas {"somar_dias": 999999} ¦ calcular {"conta": "18% de 340"} ¦ calcular {"conta": "1500*(1+0.01)^12"} ¦ calcular {"conta": "5 milhas em km"} ¦ calcular {"conta": "uva"}
+Coloquei café e leite na lista. ¦ Na lista: café e leite. ¦ Risquei leite. Falta 1 item. ¦ Anotei R$ 40,00, Mercado. No mês: R$ 40,00. ¦ Anotei a entrada de R$ 500,50, Ana. ¦ Falta o valor. ¦ Você gastou R$ 40,00 neste mês. ¦ Você gastou R$ 40,00 com mercado hoje. ¦ 30/12 entrada R$ 500,50 Ana (Entrada) / 30/12 R$ 40,00 Mercado (Mercado) /  ¦ Apaguei R$ 500,50, Ana. ¦ 30/12 R$ 40,00 Mercado (Mercado) /  ¦ Lista limpa. # Money: 40|Mercado|Mercado|2026-12-30 09:12:00|não # Topics: Compras do mês|2026-12-30 09:12:00|1|compr mes| # Talk: sim|Compras do mês	ferramentas	2026-12-30 09:12			compras do mês	lista_de_compras {"acao": "adicionar", "itens": "café, leite"} ¦ lista_de_compras {"acao": "ler"} ¦ lista_de_compras {"acao": "remover", "itens": "leite"} ¦ gastos {"acao": "gasto", "valor": 40, "descricao": "mercado"} ¦ gastos {"acao": "entrada", "valor": 500.5, "descricao": "Ana"} ¦ gastos {"acao": "gasto"} ¦ gastos {"acao": "consultar", "periodo": "mes"} ¦ gastos {"acao": "consultar", "descricao": "mercado", "periodo": "hoje"} ¦ gastos {"acao": "listar"} ¦ gastos {"acao": "desfazer"} ¦ gastos {"acao": "listar"} ¦ lista_de_compras {"acao": "limpar"}
+Marcado: dentista, terça às 15:00. Lembro você terça às 14:00. ¦ Marcado: prova, quarta-feira, 6/01. Lembro você 06/01 às 9:00. ¦ Esse horário já passou. ¦ Falta o título ou o horário. ¦ Nada marcado nesse período. ¦ • Terça às 15:00: Dentista, centro / • Qua, 6/01, o dia todo: Prova ¦ • Terça às 15:00: Dentista, centro ¦ Não achei esse compromisso. ¦ Combinado guardado. Lembro você segunda às 9:00. ¦ Combinado guardado. Lembro você segunda às 14:00. ¦ Em aberto: / • Você ficou de mandar o orçamento (Leo), até segunda às 0:00 / • Devolver o livro, até segunda às 15:00 ¦ Marquei como feito: devolver o livro. ¦ Falta o que foi combinado. # Alarms: reminder|Você ficou de mandar o orçamento (Leo)|2027-01-04 09:00:00|; reminder|Devolver o livro|2027-01-04 14:00:00|; reminder|Dentista, às 15:00|2027-01-05 14:00:00|; reminder|Prova|2027-01-06 09:00:00| # Pacts: Mandar o orçamento (Leo)|sim|2027-01-04 00:00:00|não|não; Devolver o livro|não|2027-01-04 15:00:00|sim|sim # Events: Dentista|2027-01-05 15:00:00|30; Prova|2027-01-06 00:00:00|1440 # Talk: sim|dia # Unsure	ferramentas	2026-12-30 09:12			minha semana	criar_compromisso {"titulo": "dentista", "inicio": "2027-01-05T15:00", "minutos": 30, "local": "centro"} ¦ criar_compromisso {"titulo": "prova", "inicio": "2027-01-06"} ¦ criar_compromisso {"titulo": "ontem", "inicio": "2026-12-29T10:00"} ¦ criar_compromisso {"titulo": "sem dia"} ¦ ver_agenda {"a_partir_de": 0, "dias": 1} ¦ ver_agenda {"a_partir_de": 6, "dias": 3} ¦ procurar_na_agenda {"termo": "dentista"} ¦ procurar_na_agenda {"termo": "uva"} ¦ combinados {"acao": "criar", "o_que": "mandar o orçamento", "quem": "Leo", "prazo": "2027-01-04"} ¦ combinados {"acao": "criar", "o_que": "devolver o livro", "meu": false, "prazo": "2027-01-04T15:00"} ¦ combinados {"acao": "listar"} ¦ combinados {"acao": "concluir", "o_que": "o livro"} ¦ combinados {"acao": "criar"}
+nota de 30/12: Comprar vaso / conversa de 30/12, usuário: o que eu falei do vaso / conversa de 30/12, usuário: anota comprar vaso / conversa de 30/12, usuário: qual vaso serve pra tomate / conversa de 30/12, Box Box: Anotado: comprar vaso. /  ¦ memória: Eu trabalho das 9 às 18 / conversa de 30/12, usuário: lembra que eu trabalho das 9 às 18 / conversa de 30/12, Box Box: Guardei: eu trabalho das 9 às 18. /  ¦ Nada guardado sobre isso. # Notes: Comprar vaso|2026-12-30 09:12:00 # Memories: Eu trabalho das 9 às 18|2026-12-30 09:12:00 # Topics: Qual vaso serve pra tomate|2026-12-30 09:12:00|3|vas serv tomat cert falei| # Talk: sim|dia; não|dia; sim|dia; não|dia; sim|Qual vaso serve pra tomate; não|Qual vaso serve pra tomate; sim|Qual vaso serve pra tomate # Unsure	ferramentas	2026-12-30 09:12		lembra que eu trabalho das 9 às 18 ¦ anota comprar vaso ¦ ? qual vaso serve pra tomate	o que eu falei do vaso	procurar_guardado {"termo": "vaso"} ¦ procurar_guardado {"termo": "trabalho"} ¦ procurar_guardado {"termo": "foguete"}
+Guardei: gosta de uva. ¦ Não guardei: a pessoa não disse isso de si mesma. Um pedido não é um gosto nem um costume dela. ¦ Falta o texto. ¦ Não apaguei: a pessoa não pediu para esquecer nada. ¦ Não mudei o perfil: a pessoa não disse isso de si mesma. ¦ Nome: não informado. Apelidos: nenhum. Cidade: não informada. Orçamento do mês: nenhum. # Memories: Gosta de uva|2026-12-30 09:12:00 # Topics: Gosto de uva e odeio jiló|2026-12-30 09:12:00|1|gost uva odei jil| # Talk: sim|Gosto de uva e odeio jiló	ferramentas	2026-12-30 09:12			eu gosto de uva e odeio jiló	guardar_memoria {"texto": "Gosta de uva"} ¦ guardar_memoria {"texto": "Mora em Marte"} ¦ guardar_memoria {"texto": "a"} ¦ esquecer_memoria {"texto": "gosta de uva"} ¦ perfil {"acao": "mudar", "nome": "Leo"} ¦ perfil {"acao": "ler"}
+Memória atualizada. ¦ Não mudei: a pessoa não disse isso de si mesma. Um pedido não é um gosto nem um costume dela. # Memories: Trabalha das 8 às 17|2026-12-30 09:12:00 # Talk: sim|dia; não|dia; sim|dia # Refused: 613b04b7 3c0cb3b4 13eb1dac	ferramentas	2026-12-30 09:12		lembra que eu trabalho das 9 às 18	agora eu trabalho das 8 às 17	atualizar_memoria {"antiga": "trabalho das 9", "nova": "Trabalha das 8 às 17"} ¦ atualizar_memoria {"antiga": "trabalho", "nova": "Trabalha à noite no circo"}
+Esqueci: eu gosto de uva. ¦ Não guardei: a pessoa já apagou ou corrigiu isso. # Topics: Esquece que eu gosto de uva|2026-12-30 09:12:00|1|esquec gost uva| # Talk: sim|dia; não|dia; sim|Esquece que eu gosto de uva # Refused: 4799fa89	ferramentas	2026-12-30 09:12		lembra que eu gosto de uva	esquece que eu gosto de uva, não gosto mais	esquecer_memoria {"texto": "gosta de uva"} ¦ guardar_memoria {"texto": "Gosta de uva"}
+Perfil atualizado. ¦ Nome: Ana. Apelidos: nenhum. Cidade: Lua Torta. Orçamento do mês: R$ 2.000,00. # Topics: Chamo Ana|2026-12-30 09:12:00|1|cham ana mor lua tort orc mil| # Talk: sim|Chamo Ana # City: Lua Torta # Name: Ana	ferramentas	2026-12-30 09:12			me chamo Ana, moro em Lua Torta e meu orçamento é 2 mil	perfil {"acao": "mudar", "nome": "Ana", "cidade": "Lua Torta", "orcamento": 2000} ¦ perfil {"acao": "ler"}
+Essa ferramenta não existe. ¦ Não tenho essa moeda. ¦ Falta o conteúdo. # Topics: Coisas demais|2026-12-30 09:12:00|1|cois dem| # Talk: sim|Coisas demais	ferramentas	2026-12-30 09:12			coisas demais	nao_existe {"x": 1} ¦ cotacao {"moeda": "uva"} ¦ criar_documento {"tipo": "txt", "nome": "x"}
+# os arquivos da pessoa: o que há nas pastas (o primeiro é o mais novo) e o que se pede. No fim, o que ficou no disco
+Em Downloads há 6 arquivos soltos. Eu separaria assim: Imagens 3, Documentos 2, Instaladores 1. Nada é apagado e dá para voltar atrás. Para fazer, diga “pode organizar”. ¦ Organizei 6 arquivos em Downloads: Imagens 3, Documentos 2, Instaladores 1. Para voltar, diga “desfaz os arquivos”. ¦ Não há nada solto para organizar em Downloads. ¦ nada ¦ Voltei 6 arquivos para onde estavam. # ~/Downloads/Casa/planta.pdf, ~/Downloads/conta de luz.pdf, ~/Downloads/foto.jpg, ~/Downloads/foto2.PNG, ~/Downloads/foto3.png, ~/Downloads/leia.txt, ~/Downloads/setup.exe, ~/Downloads/x.crdownload	disco	Downloads/conta de luz.pdf|Downloads/foto.jpg|Downloads/foto2.PNG|Downloads/foto3.png|Downloads/setup.exe|Downloads/leia.txt|Downloads/x.crdownload|Downloads/Casa/planta.pdf	diz como você organizaria os downloads ¦ diz pode organizar ¦ diz organiza os downloads ¦ diz desfaz isso ¦ diz desfaz os arquivos
+Organizei 2 arquivos em Downloads: MÊS 2. Para voltar, diga “desfaz os arquivos”. ¦ Voltei 2 arquivos para onde estavam. # ~/Downloads/a.pdf, ~/Downloads/b.txt	disco	Downloads/a.pdf|Downloads/b.txt	diz organiza os downloads por mês ¦ diz volta os arquivos
+Organizar qual pasta? Diga, por exemplo: organiza os downloads. ¦ nada ¦ nada ¦ nada # ~/Downloads/a.pdf	disco	Downloads/a.pdf	diz pode organizar ¦ diz organiza a sala ¦ diz arruma os downloads e depois abre o navegador ¦ diz desfaz isso
+Achei 2, os mais novos primeiro: / • Downloads/conta de luz.pdf, 1 KB, DIA / • Documents/velha/Conta-de-luz.txt, 1 KB, DIA ¦ Não achei nenhum arquivo com “foguete” no nome nas suas pastas. ¦ Achei 3, os mais novos primeiro: / • Downloads/conta de luz.pdf, 1 KB, DIA / • Documents/conta_de_agua.txt, 1 KB, DIA / • Documents/velha/Conta-de-luz.txt, 1 KB, DIA ¦ nada # ~/Documents/conta_de_agua.txt, ~/Documents/velha/Conta-de-luz.txt, ~/Downloads/conta de luz.pdf, ~/Pictures/luz.jpg	disco	Downloads/conta de luz.pdf|Documents/conta_de_agua.txt|Documents/velha/Conta-de-luz.txt|Pictures/luz.jpg	diz acha o arquivo conta de luz ¦ diz procura o arquivo foguete ¦ diz onde está o documento conta ¦ diz cadê a planilha
+Movi 1 arquivo para ~/Documents/Casa. Para voltar, diga “desfaz os arquivos”. ¦ Voltei 1 arquivo para onde estavam. ¦ Há 2 arquivos com esse nome. Pergunte à pessoa qual deles, ou mande o caminho inteiro: ~/Downloads/nota.txt | ~/Documents/nota.txt ¦ Não achei o arquivo foguete.txt. ¦ Falta o destino: Downloads, Área de trabalho, Documentos, Imagens, Vídeos ou Músicas, com subpasta se quiser. ¦ Falta dizer quais arquivos. ¦ Use mover, copiar, renomear ou lixeira. # ~/Desktop/lista.txt, ~/Documents/nota.txt, ~/Downloads/nota.txt	disco	Downloads/nota.txt|Documents/nota.txt=outra|Desktop/lista.txt	mexe mover;lista.txt;Documentos/Casa ¦ diz desfaz os arquivos ¦ mexe mover;nota.txt;Documentos ¦ mexe mover;foguete.txt;Documentos ¦ mexe mover;lista.txt;Marte ¦ mexe mover;;Documentos ¦ mexe voar;lista.txt;Documentos
+Movi 1 arquivo para ~/Documents. Para voltar, diga “desfaz os arquivos”. ¦ Voltei 1 arquivo para onde estavam. # ~/Documents/nota.txt, ~/Downloads/aula.txt	disco	Downloads/aula.txt|Documents/nota.txt=outra	mexe mover;aula.txt;Documentos ¦ diz desfaz os arquivos
+Copiei 2 arquivos para ~/Documents. Para voltar, diga “desfaz os arquivos”. ¦ Mandei 2 cópias para a Lixeira. ¦ Não há nada para desfazer. # ~/Documents/a.txt.lixo, ~/Documents/b.txt.lixo, ~/Downloads/a.txt, ~/Downloads/b.txt	disco	Downloads/a.txt|Downloads/b.txt	mexe copiar;a.txt+b.txt;Documentos ¦ diz desfaz os arquivos ¦ diz desfaz os arquivos
+O arquivo agora se chama conta.txt. Para voltar, diga “desfaz os arquivos”. ¦ Já existe um arquivo com esse nome. ¦ Esse nome não serve para um arquivo. ¦ Esse nome não serve para um arquivo. ¦ Renomeie um de cada vez. ¦ Voltei 1 arquivo para onde estavam. # ~/Downloads/a.txt, ~/Downloads/b.txt	disco	Downloads/a.txt|Downloads/b.txt	mexe renomear;a.txt;conta ¦ mexe renomear;conta.txt;b.txt ¦ mexe renomear;b.txt;x?y ¦ mexe renomear;b.txt;fim. ¦ mexe renomear;conta.txt+b.txt;z ¦ diz desfaz os arquivos
+Posso mandar para a Lixeira? / • ~/Downloads/a.txt / Para fazer, diga “pode fazer”. ¦ Mandei 1 arquivo para a Lixeira. Dá para restaurar por lá. ¦ nada ¦ Posso mandar para a Lixeira? / • ~/Downloads/b.txt / Para fazer, diga “pode fazer”. ¦ Certo, não fiz. ¦ Posso mandar para a Lixeira? / • ~/Downloads/b.txt / Para fazer, diga “pode fazer”. ¦ Certo, não fiz. ¦ nada # ~/Downloads/a.txt.lixo, ~/Downloads/b.txt	disco	Downloads/a.txt|Downloads/b.txt	pergunta lixeira;a.txt; ¦ diz sim ¦ diz sim ¦ pergunta lixeira;b.txt; ¦ diz não ¦ pergunta lixeira;b.txt; ¦ diz deixa pra lá ¦ diz pode fazer
+Posso mover para ~/Pictures? / • ~/Downloads/a.txt / Para fazer, diga “pode fazer”. ¦ Movi 1 arquivo para ~/Pictures. Para voltar, diga “desfaz os arquivos”. ¦ Posso copiar para ~/Pictures/Casa? / • ~/Downloads/b.txt / Para fazer, diga “pode fazer”. ¦ Copiei 1 arquivo para ~/Pictures/Casa. Para voltar, diga “desfaz os arquivos”. ¦ Mandei 1 cópia para a Lixeira. ¦ Voltei 1 arquivo para onde estavam. # ~/Downloads/a.txt, ~/Downloads/b.txt, ~/Pictures/Casa/b.txt.lixo	disco	Downloads/a.txt|Downloads/b.txt	pergunta mover;a.txt;Imagens ¦ diz pode fazer sempre ¦ pergunta copiar;b.txt;Imagens/Casa ¦ diz pode fazer ¦ diz desfaz os arquivos ¦ diz desfaz os arquivos
+Downloads ocupa 1 KB. O que mais pesa: / • grande.bin, 1 KB / • a.txt, 1 KB ¦ Área de trabalho está vazia. ¦ Vídeos está vazia. # ~/Downloads/a.txt, ~/Downloads/grande.bin	disco	Downloads/a.txt=123456|Downloads/grande.bin=aaaaaaaaaa	diz o que ocupa os downloads ¦ diz quanto pesa a área de trabalho ¦ diz o que ocupa os vídeos
+# a conversa em inglês: o mesmo pedido em português, e as respostas
+que horas são	em português	What time is it?
+me lembra de call mom amanhã às 5:00	em português	Remind me to call mom tomorrow at 5
+me lembra de stretch em 10 minutos	em português	remind me in 10 minutes to stretch
+timer de 10 minutos	em português	Set a timer for ten minutes
+timer de 30 minutos	em português	set a timer for half an hour
+me acorda às 7:00 amanhã	em português	wake me up at 7 am tomorrow
+alarme às 6:30	em português	set an alarm for 6:30
+põe milk e eggs na lista	em português	Add milk and eggs to the shopping list
+tira milk da lista	em português	remove milk from the list
+lê a lista de compras	em português	what's on my shopping list?
+gastei 40 reais no uber	em português	I spent $40 on uber
+gastei 12.50 reais no lunch	em português	I paid 12.50 for lunch
+quanto gastei esse mês	em português	how much did I spend this month?
+quanto gastei com food essa semana	em português	how much did I spend on food this week
+meu orçamento é 1,500 reais	em português	my budget is $1,500
+anota the cable is 2 m	em português	note that the cable is 2 m
+lembra que my card has 6 GB	em português	remember that my card has 6 GB
+fiquei de send the report sexta	em português	I promised to send the report on Friday
+marca dentist terça às 15:00	em português	schedule dentist on Tuesday at 3pm
+minha agenda de amanhã	em português	what do I have tomorrow?
+quantos fps	em português	what's my fps
+o que está segurando o jogo	em português	what's holding back the game?
+temperatura da placa	em português	how hot is the gpu?
+desliga o teclado	em português	turn off the keyboard
+liga o overlay	em português	turn the overlay on
+ventoinha no máximo	em português	fans to max
+quanto joguei Hades	em português	how long have I played Hades
+clima em Boston amanhã	em português	what's the weather in Boston tomorrow
+quanto está dólar	em português	how much is the dollar
+me avisa quando o dólar passar de 6	em português	let me know when the dollar goes above 6
+todo dia às 8:00 tell me the weather	em português	every day at 8 am tell me the weather
+toda segunda e sexta às 9:00 organize my downloads	em português	every monday and friday at 9 am organize my downloads
+todo dia 5 às 9:00 remind me to pay the rent	em português	on the 5th of every month at 9 am remind me to pay the rent
+todo dia 1 às 12:00 open Gmail	em português	every month on the 1st at noon, open Gmail
+todo dia 22 às 21:30 Remind me to pay the rent	em português	Remind me to pay the rent on the 22nd of each month at 9:30 pm
+15% de 340	em português	15% of 340
+12 vezes 8	em português	what's 12 times 8
+10 milhas em km	em português	10 miles to km
+traduz good night para espanhol	em português	translate good night to spanish
+o que a gente falou sobre the trip	em português	what did we talk about the trip
+organiza os downloads por data	em português	organize my downloads by date
+abre Steam	em português	Open Steam
+me manda o arquivo contract no celular	em português	send me the file contract to my phone
+tem e-mail novo	em português	any new emails?
+me avisa quando chegar e-mail de Ana	em português	let me know when an email from Ana arrives
+transforma o arquivo contract em áudio	em português	turn the file contract into audio
+guarda isso	em português	save this
+abre discord	em português	please open discord
+nada	em português	open steam and show my friends list
+tenta de novo	em português	try again
+eu já tenho Steam instalado	em português	I already have Steam installed
+sim	em português	yes
+para	em português	Stop.
+nada	em português	why is the sky blue?
+timer de 10 minutos para rice	em português	10 minute timer for the rice
+o que está segurando o jogo	em português	what is holding the game back?
+o que está segurando o jogo	em português	what's holding it back
+quem está usando a memória ram	em português	who is using the RAM?
+quedas	em português	Were there any crashes?
+temperatura do processador	em português	what's my cpu temperature
+gastei 40 reais no food	em português	spent 40 on food
+o que ocupa os videos	em português	what takes up videos
+minha agenda de amanhã	em português	do I have anything tomorrow
+cancela o lembrete de call mom	em português	delete the reminder to call mom
+me guia para export as pdf	em português	guide me to export as pdf
+onde eu clico para export	em português	where do I click to export
+aprende a close the register	em português	learn how to close the register
+o que está segurando o jogo	em português	how do I get more fps?
+clima em Boston	em português	tell me the weather in Boston
+timer de 10 minutos	em português	ten minute timer
+hoje às 20:00	hora em português	tonight at 8
+às 21:00	hora em português	at 9 in the evening
+amanhã às 9:00 da manhã	hora em português	tomorrow morning
+sexta às 12:00	hora em português	friday at noon
+às 7:45	hora em português	quarter to 8
+em 90 minutos	hora em português	in an hour and a half
+depois de amanhã às 10:00	hora em português	the day after tomorrow at 10
+dia 30/12 às 16:00	hora em português	December 30 at 4pm
+em 14 dias	hora em português	in two weeks
+I added coffee and milk on the list. ¦ I added rice on the list. ¦ Coffee was already on the list. ¦ I crossed off milk. Still to go: 2 items. ¦ On the list: coffee and rice. ¦ I couldn't find beans on the list. ¦ List cleared. ¦ The list was already empty. ¦ The shopping list is empty.	conversa em inglês	2026-12-30 09:12	add coffee and milk to the list ¦ put rice on the shopping list ¦ add coffee to the list ¦ take milk off the list ¦ what's on my shopping list? ¦ remove beans from the list ¦ clear the list ¦ clear the list ¦ shopping list
+I recorded R$ 40.00, Uber. This month: R$ 40.00. ¦ I recorded R$ 35.90, Pharmacy. This month: R$ 75.90. ¦ I recorded an income of R$ 500.00, Ana. ¦ You spent R$ 75.90 this month. ¦ You spent R$ 75.90 this month. ¦ I deleted R$ 500.00, Ana. ¦ I deleted R$ 35.90, Pharmacy. ¦ You spent R$ 40.00 today. ¦ No spending recorded yesterday. ¦ I recorded R$ 1,234.50, Rent. This month: R$ 1,274.50.	conversa em inglês	2026-12-30 09:12	I spent $40 on uber ¦ I paid 35.90 at the pharmacy ¦ I got 500 from Ana ¦ how much did I spend this month? ¦ how much did I spend on transport this month ¦ delete my last expense ¦ delete my last expense ¦ how much did I spend today ¦ how much did I spend yesterday ¦ I spent $1,234.50 on rent
+Budget for the month: R$ 1,000.00. I'll tell you when it reaches 80%. ¦ I recorded R$ 700.00, Groceries. This month: R$ 700.00. ¦ I recorded R$ 150.00, Pharmacy. This month: R$ 850.00. That's already 85% of the budget. ¦ I recorded R$ 200.00, Movies. This month: R$ 1,050.00. It went over the budget of R$ 1,000.00. ¦ You spent R$ 1,050.00 this month. That's 105% of the budget.	conversa em inglês	2026-12-30 09:12	my budget is $1,000 ¦ I spent 700 on groceries ¦ I spent 150 at the pharmacy ¦ I spent 200 on the movies ¦ how much did I spend this month
+I'll remind you tomorrow at 9:00 AM: call Ana. ¦ Scheduled: / • Call Ana, tomorrow at 9:00 AM ¦ I'll remind you today at 8:00 PM: water the plants. ¦ Timer for 10 minutes. It goes off at 9:22 AM. ¦ Alarm tomorrow at 7:00 AM. It goes off if the computer is on. ¦ Scheduled: / • Timer: time left 10 minutes / • Water the plants, today at 8:00 PM / • Alarm, tomorrow at 7:00 AM / • Call Ana, tomorrow at 9:00 AM ¦ Scheduled: / • Timer: time left 10 minutes / • Water the plants, today at 8:00 PM / • Alarm, tomorrow at 7:00 AM / • Call Ana, tomorrow at 9:00 AM ¦ Timer canceled. ¦ Alarm canceled. ¦ No alarm set. ¦ I deleted the reminder: water the plants, today at 8:00 PM. ¦ I deleted the reminder: call Ana, tomorrow at 9:00 AM. ¦ No reminders are scheduled.	conversa em inglês	2026-12-30 09:12	remind me to call Ana tomorrow at 9 am ¦ my reminders ¦ remind me to water the plants tonight at 8 ¦ set a timer for ten minutes ¦ wake me up at 7 am tomorrow ¦ my reminders ¦ how much time is left ¦ cancel the timer ¦ cancel the alarm ¦ cancel the alarm ¦ delete the reminder to water the plants ¦ delete my reminders ¦ delete my reminders
+I'll remind you tomorrow at 9:00 AM: pay the bill. You didn't say when, so I picked tomorrow morning. ¦ nada ¦ I'll remind you today at 9:52 AM: stretch. ¦ I'll remind you today at 8:00 PM: see the cake. ¦ Changed to tomorrow at 1:30 AM: pay the bill. ¦ Timer for 1 minute. It goes off at 9:13 AM. ¦ Timer for 10 minutes (rice). It goes off at 9:22 AM. ¦ Nothing has gone off, so there's nothing to snooze.	conversa em inglês	2026-12-30 09:12	remind me to pay the bill ¦ remind me ¦ remind me in 40 minutes to stretch ¦ remind me at 8 am to see the cake ¦ timer for 1 hour and 30 minutes ¦ 1 minute timer ¦ 10 minute timer for the rice ¦ snooze for 5 minutes
+Promise saved. I'll remind you Friday at 9:00 AM. ¦ Open: / • You promised to send the budget to Leo, by Friday at 12:00 AM ¦ Marked as done: send the budget to Leo. ¦ No open promises. ¦ Good morning. Today is Wednesday, December 30. Nothing scheduled.	conversa em inglês	2026-12-30 09:12	I promised to send the budget to Leo on Friday ¦ my commitments ¦ I finished the budget ¦ my commitments ¦ good morning
+Booked: dentist, Tuesday at 3:00 PM. I'll remind you Tuesday at 2:00 PM. ¦ Booked: haircut, Friday, Jan 15. I'll remind you Jan 15 at 9:00 AM. ¦ Nothing booked for tomorrow. ¦ • Tuesday at 3:00 PM: Dentist ¦ • Tuesday at 3:00 PM: Dentist ¦ For when? Write it all together: book meeting Friday at 3pm. ¦ Good morning. Today is Wednesday, December 30. Nothing scheduled.	conversa em inglês	2026-12-30 09:12	schedule dentist on Tuesday at 3pm ¦ book a haircut on January 15 ¦ my calendar tomorrow ¦ my calendar this week ¦ what do I have next week? ¦ schedule a meeting ¦ what do I have today
+Noted: the cable is 2 m. ¦ Your notes: / • The cable is 2 m ¦ The cable is 2 m. ¦ I couldn't find anything about that in what you saved. ¦ nada	conversa em inglês	2026-12-30 09:12	note that the cable is 2 m ¦ my notes ¦ search my notes for cable ¦ search my notes for rockets ¦ note
+Saved: my card has 6 GB. ¦ I updated what I knew: my card has 8 GB. ¦ I know that: / • My card has 8 GB ¦ My card has 8 GB. ¦ I forgot: my card has 8 GB. ¦ I have nothing saved about that. ¦ You haven't asked me to remember anything yet. Say, for example: remember that my card has 6 GB.	conversa em inglês	2026-12-30 09:12	remember that my card has 6 GB ¦ remember that my card has 8 GB ¦ what do you know about me? ¦ what do you know about my card ¦ forget that my card has 8 GB ¦ forget about my card ¦ what do you know about me
+Nice to meet you, Ana. ¦ Okay, you live in Boston. I use that for the weather. ¦ You're welcome. ¦ You're welcome.	conversa em inglês	2026-12-30 09:12	my name is Ana Lua ¦ I live in Boston ¦ thanks ¦ repeat that
+It's 9:12 AM. ¦ Today is Wednesday, December 30, 2026. ¦ 15 ÷ 1 = 15 ¦ 31 ÷ 12 = 2.58 ¦ 15% of 340 = 51 ¦ 12 × 8 = 96 ¦ 10 milhas = 16.09 km ¦ 1,234.5 + 0.5 = 1,235 ¦ 1,234 − 4 = 1,230 ¦ 100 °F = 37.78 °C	conversa em inglês	2026-12-30 09:12	what time is it? ¦ what day is it today? ¦ how many days until january 15 ¦ how many days until 31/12 ¦ 15% of 340 ¦ what's 12 times 8 ¦ 10 miles to km ¦ what's 1234.5 plus 0.5 ¦ how much is 1,234 minus 4 ¦ 100 fahrenheit to celsius
+I didn't find anything about this in our conversations. ¦ Certo. ¦ I found 2 conversations: / • Today at 9:12 AM: “what did we talk about the cake” I didn't find anything about this in our conversations. / • Today at 9:12 AM: “which cake is easy to make” Certo. ¦ nada	conversa em inglês	2026-12-30 09:12	what did we talk about the cake ¦ ? which cake is easy to make ¦ +20 what did we talk about the cake ¦ why is the sky blue?
+Timer for 2 hours. It goes off at 11:12 AM. ¦ Scheduled: / • Timer: time left 2 hours ¦ Scheduled: / • Timer: time left 1 second ¦ I'll remind you Mar 5 at 12:00 PM: renew the card. ¦ Scheduled: / • Timer: time left 1 second / • Renew the card, Mar 5 at 12:00 PM	conversa em inglês	2026-12-30 09:12	timer for 2 hours ¦ my reminders ¦ +125 my reminders ¦ remind me on March 5 at noon to renew the card ¦ my reminders
+I found 2, newest first: / • Downloads/light bill.pdf, 1 KB, DIA / • Documents/light_bill.txt, 1 KB, DIA ¦ I couldn't find a file with “rocket” in the name in your folders. # ~/Documents/big.txt, ~/Documents/light_bill.txt, ~/Downloads/light bill.pdf	disco em inglês	Downloads/light bill.pdf|Documents/light_bill.txt=12345|Documents/big.txt	diz find the file light bill ¦ diz find the file rocket
+May I send this to the Recycle Bin? / • ~/Downloads/a.txt / To do it, say “go ahead”. ¦ I sent 1 file to the Recycle Bin. You can restore them from there. ¦ I moved 1 file to ~/Pictures. To go back, say “undo the files”. ¦ I copied 1 file to ~/Pictures/Casa. To go back, say “undo the files”. ¦ I moved 1 copy to the Recycle Bin. ¦ May I send this to the Recycle Bin? / • ~/Pictures/b.txt / To do it, say “go ahead”. ¦ All right, I didn't do it. # ~/Downloads/a.txt.lixo, ~/Pictures/Casa/b.txt.lixo, ~/Pictures/b.txt	disco em inglês	Downloads/a.txt|Downloads/b.txt	pergunta lixeira;a.txt; ¦ diz yes ¦ mexe mover;b.txt;Imagens ¦ mexe copiar;b.txt;Imagens/Casa ¦ diz desfaz os arquivos ¦ pergunta lixeira;b.txt; ¦ diz no
+14:15.	próxima dose	que horas o Leo toma o xarope de novo?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15
+14:15.	próxima dose	quando é a próxima dose?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15
+nada	próxima dose	que horas foi a última dose?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15
+nada	próxima dose	o Leo toma de novo?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15
+14:15.	próxima dose	what time is the next one?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15
+02:30 do dia seguinte.	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 20h30
+00:00 do dia seguinte.	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 18:00
+nada	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15\n3 texto Próxima dose: 14:15
+nada	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto De 6 em 6 horas\n2 texto Última dose: hoje, 08:15\n3 texto A cada 8 horas
+nada	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto A cada 30 horas\n2 texto Última dose: hoje, 08:15
+08:15 do dia seguinte.	próxima dose	quando é a próxima?	Janela: x.exe - Leo, xarope\n1 texto A cada 24 horas\n2 texto Última dose: hoje, 08:15
+7 andares.	quanto cresceu	quantos andares a obra subiu esse ano?	Janela: x.exe - Obra da ponte\n1 texto Em janeiro: 4 andares\n2 texto Hoje: 11 andares\n3 texto Prazo: 20 meses
+nada	quanto cresceu	quantos andares a obra perdeu?	Janela: x.exe - Obra da ponte\n1 texto Em janeiro: 4 andares\n2 texto Hoje: 11 andares\n3 texto Prazo: 20 meses
+nada	quanto cresceu	quantos metros a obra subiu?	Janela: x.exe - Obra da ponte\n1 texto Em janeiro: 4 andares\n2 texto Hoje: 11 andares\n3 texto Prazo: 20 meses
+nada	quanto cresceu	quantos andares tem a obra?	Janela: x.exe - Obra da ponte\n1 texto Em janeiro: 4 andares\n2 texto Hoje: 11 andares\n3 texto Prazo: 20 meses
+7 andares.	quanto cresceu	quanto a obra cresceu?	Janela: x.exe - Obra da ponte\n1 texto Em janeiro: 4 andares\n2 texto Hoje: 11 andares\n3 texto Prazo: 20 meses
+7 andares.	quanto cresceu	how many andares it gained?	Janela: x.exe - Obra da ponte\n1 texto Em janeiro: 4 andares\n2 texto Hoje: 11 andares\n3 texto Prazo: 20 meses
+nada	quanto cresceu	quantos quilos a Bia perdeu?	Janela: x.exe - Bia\n1 texto Antes: 1.234,5 kg\n2 texto Agora: 70,25 kg
+2,25 kg.	quanto cresceu	quantos quilos a Bia perdeu?	Janela: x.exe - Bia\n1 texto Antes: 72,5 kg\n2 texto Agora: 70,25 kg
+2,25 kg.	quanto cresceu	quanto a Bia emagreceu?	Janela: x.exe - Bia\n1 texto Antes: 72,5 kg\n2 texto Agora: 70,25 kg
+96800 seguidores.	quanto cresceu	quantos seguidores a página ganhou?	Janela: x.exe - Página\n1 texto No mês passado: 1200 seguidores\n2 texto Atualmente: 98000 seguidores
+nada	quanto cresceu	quantos seguidores a página ganhou?	Janela: x.exe - Página\n1 texto No mês passado: 1200 seguidores\n2 texto Antes: 100 seguidores\n3 texto Atualmente: 98000 seguidores
+nada	quanto cresceu	quantos seguidores a página ganhou?	Janela: x.exe - Página\n1 texto No mês passado: 1200 seguidores\n2 texto Hoje: 98 curtidas
+12/08, visível daqui.	o que nega	quando é o próximo eclipse que dá pra ver daqui?	20/01, não visível daqui	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
+nada	o que nega	quando é o próximo eclipse?	20/01, não visível daqui	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
+nada	o que nega	quando é o próximo que dá pra ver?	12/08, visível daqui	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
+nada	o que nega	quando é o próximo que não dá pra ver?	20/01, não visível daqui	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
+12/08, visível daqui.	o que nega	which is the first one that I can see?	20/01, não visível daqui.	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
+nada	o que nega	quando é o próximo que dá pra ver?	99/99, não visível	Janela: x.exe - Eclipses\n1 texto 20/01, não visível daqui\n2 texto 12/08, visível daqui\n3 texto 05/09, visível daqui
+10:00, climatizado.	o que nega	qual o próximo ônibus com wifi?	08:00, não climatizado	Janela: x.exe - Ônibus\n1 item 08:00, não climatizado\n2 item 09:00, não climatizado\n3 item 10:00, climatizado [novo]
+nada	o que nega	qual o próximo ônibus com ar?	08:00, não climatizado	Janela: x.exe - Ônibus\n1 item 08:00, não climatizado
+Sim. Cartão: em até 12 vezes sem juros.	em quantas vezes	dá pra pagar em 10 vezes?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
+Sim. Cartão: em até 12 vezes sem juros.	em quantas vezes	posso parcelar em 12x?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
+Não. Cartão: em até 12 vezes sem juros.	em quantas vezes	dá pra pagar em 18 vezes?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
+nada	em quantas vezes	paga em 10 vezes	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
+nada	em quantas vezes	dá pra pagar no pix?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
+Sim. Cartão: em até 12 vezes sem juros.	em quantas vezes	can i pay in 3 installments?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros
+nada	em quantas vezes	dá pra pagar em 10 vezes?	Janela: x.exe - Pagamento\n1 texto Pix: 5% de desconto\n2 texto Cartão: em até 12 vezes sem juros\n3 texto Boleto: até 3 parcelas
+Sua resposta: não vou	virou resposta	avisa a Ana que eu não vou poder ir	Não vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
+nada	virou resposta	avisa a Ana que eu vou	Não vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
+nada	virou resposta	avisa a Ana que eu não vou poder ir	Não vou	Sua resposta: não vou	Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
+nada	virou resposta	eu não vou na festa?	Não vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
+nada	virou resposta	avisa que não vou e depois fecha	Não vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
+nada	virou resposta	avisa que não vou	Vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou\n2 botão Mudar resposta
+nada	virou resposta	avisa que eu não vou	Não vou		Janela: x.exe - Festa da Ana\n1 texto Sua resposta: não vou mais\n2 botão Mudar resposta
+Linha 6, vazia, no fim da tabela	muitas do pedido	acrescenta uma linha no fim dessa tabela	Inserir linha abaixo		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
+nada	muitas do pedido	acrescenta uma linha no fim dessa tabela	Ver linha		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
+nada	muitas do pedido	acrescenta uma linha no fim dessa tabela	Inserir coluna		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
+nada	muitas do pedido	acrescenta uma linha no fim dessa tabela	Inserir linha abaixo	Linha 6, vazia, no fim da tabela	Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
+nada	muitas do pedido	acrescenta uma linha no começo dessa tabela	Inserir linha acima		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
+nada	muitas do pedido	acrescenta uma linha no fim dessa tabela?	Inserir linha abaixo		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela
+nada	muitas do pedido	acrescenta uma linha no fim dessa tabela	Inserir linha abaixo		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela\n3 botão Confirmar
+nada	muitas do pedido	acrescenta uma linha no fim dessa tabela	Inserir linha abaixo		Janela: x.exe - Notas da turma\n1 texto Linha 6, vazia, no fim da tabela\n2 menu Tabela\n3 botão Inserir
+nada	muitas do pedido	cancela a reserva da sala azul	Cancelar reserva		Janela: x.exe - Salas\n1 texto Erro ao cancelar a reserva da sala azul
+Espaço do texto: 2,5	veio o pedido	deixa dois e meio de espaço nesse texto	Espaço do texto: 1,0	Janela: x.exe - Texto\n1 texto Espaço do texto: 2,5
+nada	veio o pedido	deixa dois e meio de espaço nesse texto	Espaço do texto: 1,0	Janela: x.exe - Texto\n1 texto Espaço do texto: 2,0
+Espaço do texto: 3,5	veio o pedido	deixa 3 e meio de espaço nesse texto	Espaço do texto: 1,0	Janela: x.exe - Texto\n1 texto Espaço do texto: 3,5
+bota 1,5 de margem	o que se quer	bota um e meio de margem
+poe sete e meio	o que se quer	põe sete e meio
+e meio dia e meio	o que se quer	é meio dia e meio
+2,5, 	o que se quer	2 e meio, 3 não
+Sim. Barco das 09:00, 12 lugares, 12 ocupados.	cabe gente	o barco das 9 tá cheio?	Janela: x.exe - Passeios\n1 item Barco das 09:00, 12 lugares, 12 ocupados
+Sim. Barco das 09:00, 12 lugares, 12 ocupados.	cabe gente	o barco das nove tá lotado?	Janela: x.exe - Passeios\n1 item Barco das 09:00, 12 lugares, 12 ocupados
+não	outro assunto	onde ele explica como trocar a corrente?	Corrente, página 9	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+sim	outro assunto	onde ele explica como se limpa a corrente?	Corrente, página 9	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+não	outro assunto	em que página ensina como eu ajustar o freio?	Freios, página 5	Janela: x.exe - Manual da bicicleta\n1 item Freios, página 5\n2 item Corrente, página 9
+Cor da fachada, aberta	item do pedido	encerra a votação da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	encerra a votação da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	Cor da fachada, aberta
+nada	item do pedido	encerra a votação aberta	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	encerra a votação do muro	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+Leito, 22:00	item do pedido	nesse ônibus tem wifi?	Ônibus para Natal|item:Convencional, 20:00|item:Leito, 22:00|texto:Sua passagem: leito, 22:00	
+nada	item do pedido	nesse ônibus tem wifi?	Ônibus para Natal|item:Convencional, 20:00|item:Leito, 22:00|texto:Sua passagem: leito, 22:00	Leito, 22:00
+nada	item do pedido	tem wifi no convencional?	Ônibus para Natal|item:Convencional, 20:00|item:Leito, 22:00|texto:Sua passagem: leito, 22:00	
+Leito, 22:00	item do pedido	meu ônibus tem wifi?	Ônibus para Natal|item:Convencional, 20:00|item:Leito, 22:00|texto:Sua passagem: leito, 22:00	
+nada	item do pedido	nesse ônibus tem wifi?	Ônibus para Natal|item:Convencional, 20:00|item:Leito, 22:00|texto:Sua passagem: leito, 22:00|item:22:00	
+nada	item do pedido	nesse ônibus tem wifi?	Ônibus para Natal|item:Convencional, 20:00|item:Leito, 22:00|texto:Passagem: leito, 22:00	
+Festa do portão, sábado	está dentro	tem música na festa do portão?	Festas|item:Festa do portão, sábado|item:Baile, domingo	
+Baile da praça, domingo	está dentro	o baile tem música ao vivo?	Festas|item:Feira do portão, sábado|item:Baile da praça, domingo	
+nada	mais de todos	qual lago é mais quente?	Azul	Janela: x.exe - Lagos\n1 item Azul, 27 m\n2 item Verde, 41 m\n3 item Raso, 9 m
+Verde, 41 m	mais de todos	qual lago é mais fundo?	Azul	Janela: x.exe - Lagos\n1 item Azul, 27 m\n2 item Verde, 41 m\n3 item Raso, 9 m
+Raso, 9 m	mais de todos	qual lago é mais raso?	Azul	Janela: x.exe - Lagos\n1 item Azul, 27 m\n2 item Verde, 41 m\n3 item Raso, 9 m
+nada	mais de todos	qual lago é mais leve?	Azul	Janela: x.exe - Lagos\n1 item Azul, 27 m\n2 item Verde, 41 m\n3 item Raso, 9 m
+nada	mais de todos	qual lago é mais barato?	Azul	Janela: x.exe - Lagos\n1 item Azul, 27 m\n2 item Verde, 41 m\n3 item Raso, 9 m
+Lages, 8 C	mais de todos	qual cidade tá mais fria?	Natal	Janela: x.exe - Tempo\n1 item Natal, 29 C\n2 item Lages, 8 C
+Vermelha, 1,2 kg	mais de todos	qual mala é mais pesada?	Preta	Janela: x.exe - Malas\n1 item Preta, 900 g\n2 item Vermelha, 1,2 kg
+nada	mais de todos	qual mala é mais larga?	Preta	Janela: x.exe - Malas\n1 item Preta, 900 g\n2 item Vermelha, 1,2 kg
+Lapa, 09/03	quem vem depois	em que bairro o circo passa depois da Vila Rosa?	Janela: x.exe - Circo\n1 item Centro, 02/03\n2 item Vila Rosa, 05/03\n3 item Lapa, 09/03
+Vila Rosa, 05/03	quem vem depois	pra que bairro ele vem depois do Centro?	Janela: x.exe - Circo\n1 item Centro, 02/03\n2 item Vila Rosa, 05/03\n3 item Lapa, 09/03
+Lapa, 09/03	quem vem depois	em que dia o circo passa depois da Vila Rosa?	Janela: x.exe - Circo\n1 item Centro, 02/03\n2 item Vila Rosa, 05/03\n3 item Lapa, 09/03
+nada	conta exata	(1+
+20	conta exata	(2+3)*4
+nada	conta exata	((((1+)))
+12	conta exata	2*(3+(4-1))
+2	conta exata	1------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------1
+nada	conta exata	1-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------1
+Movi 1 arquivo para ~/Pictures. Para voltar, diga “desfaz os arquivos”. ¦ Voltei 1 arquivo para onde estavam. ¦ Movi 1 arquivo para ~/Pictures. Para voltar, diga “desfaz os arquivos”. ¦ Só mexo em arquivos de Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas. ¦ Não achei o arquivo foguete.txt. ¦ Copiei 1 arquivo para ~/Downloads. Para voltar, diga “desfaz os arquivos”. # ~/Desktop/lista.txt, ~/Downloads/lista.txt, ~/Downloads/nota.txt, ~/Pictures/nota.txt	disco	Downloads/nota.txt|Documents/nota.txt=outra|Desktop/lista.txt	mexe mover;Downloads/nota.txt;Imagens ¦ diz desfaz os arquivos ¦ mexe mover;Documentos/nota.txt;Imagens ¦ mexe mover;Marte/nota.txt;Imagens ¦ mexe mover;Downloads/foguete.txt;Imagens ¦ mexe copiar;~/Desktop/lista.txt;Downloads
+O arquivo agora se chama Nota.txt. Para voltar, diga “desfaz os arquivos”. ¦ Já existe um arquivo com esse nome. ¦ Voltei 1 arquivo para onde estavam. # ~/Downloads/b.txt, ~/Downloads/nota.txt	disco	Downloads/nota.txt|Downloads/b.txt	mexe renomear;nota.txt;Nota ¦ mexe renomear;Nota.txt;Nota ¦ diz desfaz os arquivos
+I moved 1 file to ~/Pictures. To go back, say “undo the files”. ¦ I put back 1 file where they were. ¦ I moved 1 file to ~/Pictures. To go back, say “undo the files”. ¦ I put back 1 file where they were. ¦ I moved 1 file to ~/Pictures. To go back, say “undo the files”. ¦ I put back 1 file where they were. ¦ Organize which folder? Say, for example: organize downloads. ¦ There's nothing to undo. # ~/Downloads/a.txt	disco em inglês	Downloads/a.txt	mexe mover;a.txt;Imagens ¦ diz undo ¦ mexe mover;a.txt;Imagens ¦ diz put it back ¦ mexe mover;a.txt;Imagens ¦ diz restore my files ¦ diz you can organize ¦ diz undo the organization
+Lua Torta & Cia|Epic Games|https://store.epicgames.com/pt-BR/p/lua-torta|2026-12-30 16:00:00|2026-12-31 16:00:00| ¦ Jogo surpresa|Epic Games|https://store.epicgames.com/pt-BR/free-games|2026-12-31 16:00:00|2027-01-07 16:00:00| ¦ Sem lugar|Epic Games|https://store.epicgames.com/pt-BR/p/do-mapa|2026-12-30 16:00:00|2026-12-31 16:00:00| ¦ Outro mapa|Epic Games|https://store.epicgames.com/pt-BR/p/do-ns|2026-12-30 16:00:00|2026-12-31 16:00:00| ¦ Torto|Epic Games|https://store.epicgames.com/pt-BR/free-games|2026-12-30 16:00:00|2026-12-31 16:00:00|	de graça na Epic	{"data": {"Catalog": {"searchStore": {"elements": [{"title": "Lua Torta &amp; Cia", "productSlug": "lua-torta/home", "catalogNs": {"mappings": null}, "offerMappings": [], "promotions": {"promotionalOffers": [{"promotionalOffers": [{"startDate": "2026-12-30T16:00:00.000Z", "endDate": "2026-12-31T16:00:00.000Z", "discountSetting": {"discountType": "PERCENTAGE", "discountPercentage": 0}}]}], "upcomingPromotionalOffers": []}}, {"title": "Mystery Game 3", "productSlug": "[]", "catalogNs": {"mappings": null}, "offerMappings": [], "promotions": {"promotionalOffers": [], "upcomingPromotionalOffers": [{"promotionalOffers": [{"startDate": "2026-12-31T16:00:00.000Z", "endDate": "2027-01-07T16:00:00.000Z", "discountSetting": {"discountType": "PERCENTAGE", "discountPercentage": 0}}]}]}}, {"title": "Pela metade", "productSlug": "metade", "catalogNs": {"mappings": null}, "offerMappings": [], "promotions": {"promotionalOffers": [{"promotionalOffers": [{"startDate": "2026-12-30T16:00:00.000Z", "endDate": "2026-12-31T16:00:00.000Z", "discountSetting": {"discountType": "PERCENTAGE", "discountPercentage": 50}}]}], "upcomingPromotionalOffers": []}}, {"title": "Acabou", "productSlug": "velho", "catalogNs": {"mappings": null}, "offerMappings": [], "promotions": {"promotionalOffers": [{"promotionalOffers": [{"startDate": "2026-12-29T16:00:00.000Z", "endDate": "2026-12-30T16:00:00.000Z", "discountSetting": {"discountType": "PERCENTAGE", "discountPercentage": 0}}]}], "upcomingPromotionalOffers": []}}, {"title": "Nada", "productSlug": null, "catalogNs": {"mappings": null}, "offerMappings": [], "promotions": null}, {"title": "Sem lugar", "productSlug": null, "catalogNs": {"mappings": null}, "offerMappings": [{"pageSlug": "do-mapa"}], "promotions": {"promotionalOffers": [{"promotionalOffers": [{"startDate": "2026-12-30T16:00:00.000Z", "endDate": "2026-12-31T16:00:00.000Z", "discountSetting": {"discountType": "PERCENTAGE", "discountPercentage": 0}}]}], "upcomingPromotionalOffers": []}}, {"title": "Outro mapa", "productSlug": "", "catalogNs": {"mappings": [{"pageSlug": "do-ns"}]}, "offerMappings": [], "promotions": {"promotionalOffers": [{"promotionalOffers": [{"startDate": "2026-12-30T16:00:00.000Z", "endDate": "2026-12-31T16:00:00.000Z", "discountSetting": {"discountType": "PERCENTAGE", "discountPercentage": 0}}]}], "upcomingPromotionalOffers": []}}, {"title": "Torto", "productSlug": "../x", "catalogNs": {"mappings": null}, "offerMappings": [], "promotions": {"promotionalOffers": [{"promotionalOffers": [{"startDate": "2026-12-30T16:00:00.000Z", "endDate": "2026-12-31T16:00:00.000Z", "discountSetting": {"discountType": "PERCENTAGE", "discountPercentage": 0}}]}], "upcomingPromotionalOffers": []}}, {"title": "lua torta & cia", "productSlug": "outra", "catalogNs": {"mappings": null}, "offerMappings": [], "promotions": {"promotionalOffers": [{"promotionalOffers": [{"startDate": "2026-12-30T16:00:00.000Z", "endDate": "2026-12-31T16:00:00.000Z", "discountSetting": {"discountType": "PERCENTAGE", "discountPercentage": 0}}]}], "upcomingPromotionalOffers": []}}]}}}}	2026-12-30 18:00
+nada	de graça na Epic	{}	2026-12-30 18:00
+	de graça na Epic	{"data": {"Catalog": {"searchStore": {"elements": []}}}}	2026-12-30 18:00
+Ação & Barco|Steam|https://store.steampowered.com/app/20/|||	de graça na Steam	{"success": 1, "results_html": "<a href=\\"https://store.steampowered.com/app/10/x/\\"\\n data-ds-appid=\\"10\\" class=\\"search_result_row\\"><img src=\\"https://exemplo.com/a.jpg\\"><span class=\\"title\\">Barato</span><div data-price-final=\\"1779\\" data-discount=\\"80\\"></div></a><a href=\\"https://store.steampowered.com/app/20/x/\\"\\n data-ds-appid=\\"20\\" class=\\"search_result_row\\"><img src=\\"https://exemplo.com/a.jpg\\"><span class=\\"title\\">Ação &amp; Barco</span><div data-price-final=\\"0\\" data-discount=\\"100\\"></div></a><a href=\\"https://store.steampowered.com/app/30/x/\\"\\n data-ds-appid=\\"30\\" class=\\"search_result_row\\"><img src=\\"https://exemplo.com/a.jpg\\"><span class=\\"title\\">Sempre de graça</span><div data-price-final=\\"0\\" data-discount=\\"0\\"></div></a>"}	
+nada	de graça na Steam	{}	
+Lua Torta|Epic Games|https://www.gamerpower.com/x||2027-01-02 23:59:59| ¦ Barco|itch.io|https://www.gamerpower.com/x||| ¦ Chave|Steam|https://www.gamerpower.com/x||2027-01-02 23:59:59|código ¦ Hoje|GOG|https://www.gamerpower.com/x||2026-12-30 23:59:59|	de graça em outras	[{"id": 7, "title": "Lua Torta (Epic Games) Giveaway", "type": "Game", "status": "Active", "gamerpower_url": "https://www.gamerpower.com/x", "end_date": "2027-01-02 23:59:00"}, {"id": 7, "title": "Barco (Itch.io) Giveaway", "type": "Game", "status": "Active", "gamerpower_url": "https://www.gamerpower.com/x", "end_date": "N/A"}, {"id": 7, "title": "Chave (Steam) Key Giveaway", "type": "Game", "status": "Active", "gamerpower_url": "https://www.gamerpower.com/x", "end_date": "2027-01-02 23:59:00"}, {"id": 7, "title": "Passou (GOG) Giveaway", "type": "Game", "status": "Active", "gamerpower_url": "https://www.gamerpower.com/x", "end_date": "2026-12-20 23:59:00"}, {"id": 7, "title": "Ruim (GOG) Giveaway", "type": "Game", "status": "Active", "gamerpower_url": "https://exemplo.com/x", "end_date": "N/A"}, {"id": 7, "title": "Pacote (Steam) Giveaway", "type": "DLC", "status": "Active", "gamerpower_url": "https://www.gamerpower.com/x", "end_date": "N/A"}, {"id": 7, "title": "Velho (GOG) Giveaway", "type": "Game", "status": "Expired", "gamerpower_url": "https://www.gamerpower.com/x", "end_date": "N/A"}, {"id": 7, "title": "Sem loja Giveaway", "type": "Game", "status": "Active", "gamerpower_url": "https://www.gamerpower.com/x", "end_date": "N/A"}, {"id": 7, "title": "Hoje (GOG) giveaway", "type": "Game", "status": "Active", "gamerpower_url": "https://www.gamerpower.com/x", "end_date": "2026-12-30 10:00:00"}]	2026-12-30 18:00
+	de graça em outras	{"status":0,"status_message":"No active giveaways"}	2026-12-30 18:00
+nada	de graça em outras	{}	2026-12-30 18:00
+Posso escrever na planilha contas.xlsx, aba Planilha? / • 03/12/2026 | Internet | R$ 99,90 / • 04/12/2026 | =1+1 | 5 / Para fazer, diga “pode fazer”. ¦ Acrescentei 2 linhas em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60 / 03/12/2026 | Internet | 99,9 / 04/12/2026 | =1+1 | 5	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	acrescentar=03/12/2026;Internet;R$ 99,90\n04/12/2026;=1+1;5
+Posso escrever na planilha contas.xlsx, aba Planilha? / • C2: 120.5 → 130 / • B2: Luz → Luz e gás / Para fazer, diga “pode fazer”. ¦ Troquei 2 células em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. ¦ Voltei a planilha como estava: contas.xlsx. ¦ Não há nada para desfazer. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	trocar=C2; 130\nB2; Luz e gás ¦ desfaz ¦ desfaz
+Posso escrever na planilha contas.xlsx, aba Planilha? / • 05/12/2026 | Gás | 10 / Para fazer, diga “pode fazer”. ¦ Acrescentei 1 linha em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. ¦ Posso escrever na planilha contas.xlsx, aba Planilha? / • 06/12/2026 | Pão | 3,5 / Para fazer, diga “pode fazer”. ¦ Acrescentei 1 linha em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. ¦ Voltei a planilha como estava: contas.xlsx. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60 / 05/12/2026 | Gás | 10	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	acrescentar=05/12/2026;Gás;10 ¦ acrescentar=06/12/2026;Pão;3,5 ¦ desfaz
+Posso escrever na planilha contas.xlsx, aba Planilha? / • D9: vazia → longe / • A1: Dia → Quando / Para fazer, diga “pode fazer”. ¦ Troquei 2 células em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. # Planilha Planilha / Quando | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60 /  | | | longe	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	trocar=D9; longe\n$A$1 = Quando
+Posso escrever na planilha contas.xlsx, aba Planilha? / • a | b | c / Para fazer, diga “pode fazer”. ¦ Acrescentei 1 linha em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. ¦ Não há essa aba. As que existem: Planilha. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60 / a | b | c	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	acrescentar@Planilha=a;b;c ¦ acrescentar@Outra=a;b
+Escreva cada troca assim: B3; valor novo. ¦ Use acrescentar ou trocar. ¦ Falta dizer o que escrever. ¦ Falta dizer o que escrever. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	trocar=sem célula ¦ apagar=a ¦ trocar= ¦ acrescentar=---
+Posso escrever na planilha contas.xlsx, aba Planilha? / •  | só o meio |  / • 0123 | 12% | -5 / Para fazer, diga “pode fazer”. ¦ Acrescentei 2 linhas em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60 /  | só o meio / 0123 | 0,12 | -5	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	acrescentar=;só o meio;\n0123;12%;-5
+XFE1 fica fora da tabela. ¦ A2000000 fica fora da tabela. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	trocar=XFE1; x ¦ trocar=A2000000; x
+Posso escrever na planilha contas.csv? / • Lua Torta | Campinas, SP / • +55 11 0000 | =x / Para fazer, diga “pode fazer”. ¦ Acrescentei 2 linhas em contas.csv. Para voltar, diga “desfaz os arquivos”. # nome,cidade / Ana,São Paulo / "Leo, o mais novo",Santos / Lua Torta,"Campinas, SP" / +55 11 0000,'=x / 	disco planilha	csv	nome,cidade\nAna,São Paulo\n"Leo, o mais novo",Santos	acrescentar=Lua Torta;Campinas, SP\n+55 11 0000;=x
+Posso escrever na planilha contas.csv? / • B3: Santos → Itu / Para fazer, diga “pode fazer”. ¦ Troquei 1 célula em contas.csv. Para voltar, diga “desfaz os arquivos”. ¦ C3 fica fora da tabela. ¦ A9 fica fora da tabela. ¦ Voltei a planilha como estava: contas.csv. # nome,cidade / Ana,São Paulo / "Leo, o mais novo",Santos	disco planilha	csv	nome,cidade\nAna,São Paulo\n"Leo, o mais novo",Santos	trocar=B3; Itu ¦ trocar=C3; x ¦ trocar=A9; x ¦ desfaz
+Posso escrever na planilha contas.csv? / • 3 | diz "oi" / Para fazer, diga “pode fazer”. ¦ Acrescentei 1 linha em contas.csv. Para voltar, diga “desfaz os arquivos”. ¦ Posso escrever na planilha contas.csv? / • A2: 1 → -7 / Para fazer, diga “pode fazer”. ¦ Troquei 1 célula em contas.csv. Para voltar, diga “desfaz os arquivos”. ¦ A tabela tem 2 colunas, e a linha nova tem 3. # a;b / -7;2 / 3;"diz ""oi""" / 	disco planilha	csv	a;b\n1;2\n	acrescentar=3;diz "oi" ¦ trocar=A2; -7 ¦ acrescentar=1;2;3
+Posso escrever na planilha contas.csv? / • a | b / Para fazer, diga “pode fazer”. ¦ Acrescentei 1 linha em contas.csv. Para voltar, diga “desfaz os arquivos”. # a;b / 	disco planilha	csv		acrescentar=a;b
+Posso escrever na planilha contas.csv? / • outra / Para fazer, diga “pode fazer”. ¦ Acrescentei 1 linha em contas.csv. Para voltar, diga “desfaz os arquivos”. ¦ Posso escrever na planilha contas.csv? / • A1: só uma → @x / Para fazer, diga “pode fazer”. ¦ Troquei 1 célula em contas.csv. Para voltar, diga “desfaz os arquivos”. # '@x / outra / 	disco planilha	csv	só uma\n	acrescentar=outra ¦ trocar=A1; @x
+Horta da vila (Boa tarde. Vamos começar.) 13338E: round  1D4ED8 ; text FFFFFF  Horta da vila; text D0D6E8  O que plantar em cada mês ¦ Quanto custa () 14161B: text F4F5F7  Quanto custa; box  343842 ; text 5D80E3  42%; text F4F5F7  menos água; box  343842 ; text 5D80E3  R$ 80; text F4F5F7  por mês ¦ Quanto custa () 14161B: text F4F5F7  Quanto custa; list F4F5F7 5D80E3 Sobra ¦ Quem faz () 14161B: text F4F5F7  Quem faz; grid F4F5F7 343842 Ana|Rega de manhã/Leo|Colhe aos sábados ¦ Colheita () 14161B: text F4F5F7  Colheita; bars F4F5F7 5D80E3 Tomate=12/Alface=7.5 kg ¦ Preços () 14161B: text F4F5F7  Preços; grid F4F5F7 343842 O quê|Quanto/Adubo|R$ 30 ¦ Depois () 13338E: box  1D4ED8 ; text FFFFFF  Depois; text D0D6E8  No ano que vem ¦ Uma ideia () 14161B: text 5D80E3  Uma ideia; text F4F5F7  Plantar é cuidar todo dia. ¦ Lista () 14161B: text F4F5F7  Lista; list F4F5F7 5D80E3 um item/outro item	apresentação	cor: #1D4ED8\ntema: escuro\n# Horta da vila\nO que plantar em cada mês\nnota: Boa tarde.\nVamos começar.\n## Quanto custa\n> 42% | menos água\n> R$ 80 | por mês\n- Sobra\n## Quem faz\n- Ana: rega de manhã\n- Leo: colhe aos sábados\n## Colheita\nbarra: Tomate; 12 kg\nbarra: Alface; 7,5 kg\n## Preços\n| O quê | Quanto |\n|---|---|\n| Adubo | R$ 30 |\n# Depois\nNo ano que vem\n## Uma ideia\nPlantar é cuidar todo dia.\n## Lista\n- um item\n- outro item
+Amarelo () 413D00: round  9B9000 ; text FFFFFF  Amarelo ¦ Texto e lista (fala isto e isto) FFFFFF: text 15171C  Texto e lista; text 5B606B  Uma linha antes; list 15171C 796F00 primeiro/segundo/terceiro/quarto	apresentação	cor: FFEE00\n# Amarelo\n## Texto e lista\nUma linha antes\n1. primeiro\n2) segundo\n* **terceiro**\n---\nnotas: fala isto\ne isto\n- quarto
+Sem marca nenhuma () 101010: round  4C4C4C ; text FFFFFF  Sem marca nenhuma; text CFCFCF  outra linha ¦ Só título () FFFFFF: text 15171C  Só título ¦ Gastos () FFFFFF: text 15171C  Gastos; text 5B606B  barra: Gás; muito; bars 15171C 101010 Luz=1234.5/Água=80  ¦ Muitos números () FFFFFF: text 15171C  Muitos números; box  D9DCE2 ; text 101010  1; text 15171C  a; box  D9DCE2 ; text 101010  2; text 15171C  b; box  D9DCE2 ; text 101010  3; text 15171C  c; box  D9DCE2 ; text 101010  4; text 15171C  d ¦ Muitos números () FFFFFF: text 15171C  Muitos números; box  D9DCE2 ; text 101010  5; text 15171C  e	apresentação	cor: 101010\nSem marca nenhuma\noutra linha\n## Só título\n## Gastos\nbarra: Luz; R$ 1.234,50\nbarra: Água | 80\nbarra: Gás; muito\n## Muitos números\n> 1 | a\n> 2 | b\n> 3 | c\n> 4 | d\n> 5 | e
+Só a capa () 0A4541: round  0F766E ; text FFFFFF  Só a capa	apresentação	cor: 0F766E\n# Só a capa
+Tabela () 721138: round  9D174D ; text FFFFFF  Tabela ¦ Torta () FFFFFF: text 15171C  Torta; grid 15171C D9DCE2 a|b|/1|2|3/x|| ¦ Uma dupla só () FFFFFF: text 15171C  Uma dupla só; list 15171C 9D174D Nome: valor ¦ Duplas () FFFFFF: text 15171C  Duplas; grid 15171C D9DCE2 Nome|Valor/Outro|E: dois ¦ Item com barra () FFFFFF: text 15171C  Item com barra; list 15171C 9D174D isto | aquilo	apresentação	cor: 9D174D\n# Tabela\n## Torta\na | b\n1 | 2 | 3\n|x|\n## Uma dupla só\n- Nome: valor\n## Duplas\n- Nome: valor\n- Outro: e: dois\n## Item com barra\n- isto | aquilo
+Cabe em 900 reais/Diz o horário de cada parada/Tem plano para chuva	critérios lidos	1. Cabe em 900 reais\n2) Diz o horário de cada parada\n- Tem plano para chuva.
+Cabe em 900 reais/Tem plano para chuva	critérios lidos	Cabe em 900 reais; Tem plano para chuva;curto
+Tem data	critérios lidos	Tem data\ntem data\nok
+Quatro critérios bons**/Cada parada, com hora/O décimo/Mais um aqui/Seis que não cabe	critérios lidos	3 - um\n**quatro critérios bons**\n• cada parada, com hora;\n10 | o décimo\n  mais um aqui\nseis que não cabe\nsete que não cabe
+nada	critérios lidos	
+sim: Se chover, o museu fica a duas quadras./sim: Total previsto: 310 reais	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu fica a duas quadras.;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+sim: se chover o museu fica/sim: Total previsto: 310 reais	critério cumprido	Tem plano para chuva\nCabe em 900 reais	2. “Total previsto: 310 reais”;1. se chover o museu fica	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+não: não achei o trecho que mostra isso/sim: Total previsto: 310 reais	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, vá ao cinema do centro;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+não: nada sobre chuva/não: não achei o trecho que mostra isso	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | FALTA: nada sobre chuva;2 | cumprido	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+não: não achei o trecho que mostra isso/sim: Total previsto: 310 reais	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Tem plano para chuva;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+sim: Se chover, o museu … Total previsto: 310 reais/não: não achei o trecho que mostra isso	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu … Total previsto: 310 reais;2 | sim	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+não: não achei o trecho que mostra isso/não: não achei o trecho que mostra isso	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu ... cinema do centro da cidade	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+sim: Se chover, o museu fica a duas quadras/sim: Total previsto: 310 reais	critério cumprido	Tem plano para chuva\nCabe em 900 reais	Se chover, o museu fica a duas quadras;Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+sim: [...] o museu fica a duas [...]/não: the total	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | [...] o museu fica a duas [...];2 | MISSING - the total	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+sim: Total previsto: 310 reais/não: não achei o trecho que mostra isso	critério cumprido	Tem plano para chuva\nCabe em 900 reais	**1** | feira do porto, com 40;1 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+não: não achei o trecho que mostra isso/não: não achei o trecho que mostra isso	critério cumprido	Tem plano para chuva\nCabe em 900 reais		Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+s2 Caber em um dia	critério mudado	Troca o critério 2 por caber em um dia
+s1 Sem carne	critério mudado	muda o criterio 1 para sem carne.
+d3 	critério mudado	tira o critério 3
+a0 Ter plano para chuva	critério mudado	acrescenta um critério: ter plano para chuva
+s2 Fit in one day	critério mudado	change criterion 2 to fit in one day
+d1 	critério mudado	drop criterion 1
+a0 No meat at all	critério mudado	add a criterion: no meat at all
+nada	critério mudado	qual o critério 2 do edital?
+nada	critério mudado	troca a música
+nada	critério mudado	tira o critério 3 do contrato e manda para o Leo
+nada	critério mudado	troca o critério 2 por x
+arquivo	arquivo ou tela	faz uma planilha com meus gastos
+arquivo	arquivo ou tela	cria um documento word com a ata
+arquivo	arquivo ou tela	me faz um pdf disso
+tela	arquivo ou tela	cria uma planilha no google sheets
+tela	arquivo ou tela	abre o word
+tela	arquivo ou tela	cria uma pasta no desktop
+arquivo	arquivo ou tela	Por favor, você pode montar uma linda apresentação sobre a horta?
+tela	arquivo ou tela	escreve uma carta pro vizinho no bloco de notas
+arquivo	arquivo ou tela	prepara pra mim um relatório do mês
+tela	arquivo ou tela	faz um bolo
+next	comando da cozinha	próximo
+next	comando da cozinha	avançar
+back	comando da cozinha	volta
+repeat	comando da cozinha	repete
+needs	comando da cozinha	quais os ingredientes
+timer	comando da cozinha	começa o timer
+timer	comando da cozinha	liga o cronômetro
+3	comando da cozinha	passo 3
+3	comando da cozinha	passo três
+nada	comando da cozinha	passo 0
+nada	comando da cozinha	passo zero
+much	comando da cozinha	quanto de sal
+nada	comando da cozinha	quanto
+end	comando da cozinha	terminei a receita
+repeat	comando da cozinha	o que eu faço agora
+needs	comando da cozinha	o que vai no bolo
+next	comando da cozinha	pode ir
+nada	comando da cozinha	volta para a página do mercado
+nada	comando da cozinha	ontem eu fui no mercado e comprei um monte de coisa
+next	comando da cozinha	feito
+nada	comando da cozinha	pronto, pode seguir agora
+Brigadeiro /  / 1 lata de leite condensado; 1 colher de manteiga / Misture tudo na panela.; Mexa em fogo baixo por 10 minutos. / 0 600	receita de um texto	Brigadeiro\nIngredientes:\n- 1 lata de leite condensado\n- 1 colher de manteiga\nModo de preparo:\n1. Misture tudo na panela.\n2. Mexa em fogo baixo por 10 minutos.\n
+nada	receita de um texto	só uma frase
+Receita /  / 2 ovos / Aqueça o forno. Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso.; Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso. Asse por 40 minutos! / 0 2400	receita de um texto	Ingredientes\n2 ovos\nPreparo\nAqueça o forno. Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso. Asse por 40 minutos!
+Pão /  / 500 g de farinha / Sove por meia hora.; Asse 1 hora e 20 minutos. / 1800 4800	receita de um texto	# Pão\n**Ingredientes**\n• 500 g de farinha\nPasso a passo\nPasso 1: Sove por meia hora.\nPasso 2 - Asse 1 hora e 20 minutos.
+nada	receita de um texto	Bolo\nIngredientes\nModo de fazer\nMisture.
+Bolo de cenoura / 8 porções / 3 cenouras; 4 ovos / Bata as cenouras com os ovos.; Asse por 40 minutos. / 0 2400	receita de uma página	<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage"},{"@type":"Recipe","name":"Bolo de cenoura","recipeYield":"8 porções","recipeIngredient":["3 cenouras","4 ovos"],"recipeInstructions":[{"@type":"HowToStep","text":"Bata as cenouras com os ovos."},{"@type":"HowToSection","itemListElement":[{"@type":"HowToStep","text":"Asse por 40 minutos."}]}]}]}</script>
+Pão & mel / 4 / farinha / Sove. Asse por 2 horas. / 7200	receita de uma página	<SCRIPT type='application/ld+json'>[{"@type":["Thing","recipe"],"name":"P&atilde;o &amp;amp; mel","recipeYield":[4],"ingredients":"farinha","recipeInstructions":"<p>Sove.</p> Asse por 2 horas."}]</SCRIPT>
+nada	receita de uma página	<script type="application/ld+json">{"@type":"Recipe","name":"x","recipeInstructions":[]}</script>
+Receita /  /  / Misture tudo. / 0	receita de uma página	<script type="application/ld+json">{"@type":</script><script type="application/ld+json">{"mainEntity":{"@type":"Recipe","recipeInstructions":["Misture tudo.","ok"]}}</script>
+Suas receitas: / • Pão / • Bolo de cenoura / Diga "cozinhar" e o nome. ¦ Vamos de bolo de cenoura. 2 passos. Diga "ingredientes" para ouvir a lista ou "próximo" para seguir. / Passo 1 de 2. Bata tudo. ¦ Vai 3 cenouras e 1 colher de sopa de fermento. ¦ 1 colher de sopa de fermento. ¦ Não achei isso nos ingredientes. ¦ Passo 2 de 2. Asse por 40 minutos. Quer um timer de 40 minutos? Diga "começa o timer". ¦ Timer de 40 minutos correndo. Toca às 10:40. ¦ Esse era o último passo. Diga "terminei a receita" para encerrar. ¦ Passo 1 de 2. Bata tudo. ¦ Este passo não fala em tempo. Diga, por exemplo: timer de 10 minutos. ¦ A receita vai até o passo 2. ¦ Passo 2 de 2. Asse por 40 minutos. Quer um timer de 40 minutos? Diga "começa o timer". ¦ Passo 2 de 2. Asse por 40 minutos. Quer um timer de 40 minutos? Diga "começa o timer". ¦ Receita encerrada. Bom apetite! ¦ nada	conversa	2026-12-30 10:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29 10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29 10:00:00"}]}	minhas receitas ¦ cozinhar bolo de cenoura ¦ ingredientes ¦ quanto de fermento ¦ quanto de sal ¦ próximo ¦ começa o timer ¦ próximo ¦ volta ¦ começa o timer ¦ passo 9 ¦ passo 2 ¦ repete ¦ terminei a receita ¦ próximo
+Vamos de pão. 1 passo. Diga "ingredientes" para ouvir a lista ou "próximo" para seguir. / Passo 1 de 1. Sove. ¦ Esta receita não tem lista de ingredientes. ¦ Esse era o último passo. Diga "terminei a receita" para encerrar. ¦ Receita encerrada. Bom apetite! ¦ Apaguei a receita Bolo de cenoura. ¦ Suas receitas: / • Pão / Diga "cozinhar" e o nome. ¦ Não tenho essa receita.	conversa	2026-12-30 10:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29 10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29 10:00:00"}]}	bora fazer a receita de pão ¦ ingredientes ¦ próximo ¦ fim ¦ apaga a receita do bolo ¦ minhas receitas ¦ apaga a receita de lasanha
+Vamos de bolo de cenoura. 2 passos. Diga "ingredientes" para ouvir a lista ou "próximo" para seguir. / Passo 1 de 2. Bata tudo. ¦ Apaguei a receita Bolo de cenoura. ¦ nada	conversa	2026-12-30 10:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29 10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29 10:00:00"}]}	vamos cozinhar o bolo ¦ apaga a receita bolo de cenoura ¦ próximo
+Vamos de pão. 1 passo. Diga "ingredientes" para ouvir a lista ou "próximo" para seguir. / Passo 1 de 1. Sove. ¦ Anotado: faltou sal. ¦ Lembro você hoje às 10:10: ver o forno. ¦ Não achei isso nos ingredientes. ¦ Receita encerrada. Bom apetite!	conversa	2026-12-30 10:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29 10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29 10:00:00"}]}	cozinhar pão ¦ anota que faltou sal ¦ me lembra de ver o forno em 10 minutos ¦ quanto é 3 vezes 4 ¦ sair

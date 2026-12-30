@@ -5,16 +5,20 @@ use crate::home;
 use crate::keys::Keys;
 use crate::service::{Post, To};
 use boxbox_agente::agent::Stop;
+use boxbox_agente::kit::Found;
 use boxbox_agente::makers::{self, GEMINI, OWN, QUICK, SMART};
 use boxbox_agente::mind::{Fault, Mind, Query};
 use boxbox_agente::quota::{word, Fail, Now};
 use boxbox_agente::relief::{says, Ask, Choice, Got, Ledger, Place, Relief, Wire};
+use boxbox_agente::talk::prefix;
 use std::cell::{Cell, RefCell};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 pub const FILE: &str = "ia.json";
 const FORM: Duration = Duration::from_secs(25);
 const LINES: Duration = Duration::from_secs(60);
+/// It reads some pages before it answers.
+const SEEK: Duration = Duration::from_secs(30);
 /// For an answer longer than a page, like a drawing.
 const LONG: Duration = Duration::from_secs(200);
 
@@ -40,7 +44,7 @@ fn utc() -> i64 {
 
 impl<'a> Queue<'a> {
     pub fn new(choice: Choice, engine: Option<&'a Engine>, keys: &'a dyn Keys, tab: &'a dyn Ledger, stop: &Stop) -> Queue<'a> {
-        let zone = home::now().seconds() - utc();
+        let zone = home::zone();
         Queue { choice, engine, post: Post::here(), keys, tab, stop: stop.clone(), home: None, news: RefCell::default(), told: RefCell::default(), zone: Cell::new(zone) }
     }
 
@@ -79,16 +83,28 @@ impl<'a> Queue<'a> {
     }
 
     fn form<'q>(q: &Query<'q>, picture: Option<&'q [u8]>) -> Ask<'q> {
-        Ask { system: q.system, user: q.user, shape: Some(q.shape), picture, most: q.most }
+        Ask { system: q.system, user: q.user, shape: Some(q.shape), picture, most: q.most, web: false }
     }
 
     fn lines(&self, system: &str, user: &str, picture: Option<&[u8]>) -> Result<Vec<String>, Fault> {
-        Ok(self.go(&Ask { system, user, shape: None, picture, most: 1500 })?.lines().map(str::to_owned).collect())
+        Ok(self.go(&Ask { system, user, shape: None, picture, most: 1500, web: false })?.lines().map(str::to_owned).collect())
+    }
+
+    /// Searches the internet with the key of Google that is already here, by the place that Gemini has in the line, and within what the
+    /// person lets it take. An error is why not, and with nothing when it is this key, or the lack of it, that does not let.
+    pub fn search(&self, system: &str, question: &str) -> Found {
+        let place = self.choice.seats.iter().find(|p| p.maker == GEMINI && self.able(p)).ok_or(None)?;
+        let only = self.choice.clone().only(place.clone());
+        let q = Ask { system, user: prefix(question, 500), shape: None, picture: None, most: 1500, web: true };
+        match (Relief { choice: &only, wire: self, ledger: self.tab }).go(&q) {
+            Ok((got, _)) => Ok((got.text, got.pages)),
+            Err(e) => Err((!matches!(e.code, -1 | 400 | 401 | 403 | 404)).then(|| says(&e, place))),
+        }
     }
 
     /// The order of Gemini when none of its models was chosen: whoever is busy or gone gives its place to the next.
     fn gemini(&self, to: &To, q: &Ask) -> Result<Got, Fail> {
-        let (post, order) = (self.post.as_ref().ok_or(Fail::new(0))?, if q.shape.is_some() { SMART } else { QUICK });
+        let (post, order) = (self.post.as_ref().ok_or(Fail::new(0))?, if q.shape.is_some() || q.web { SMART } else { QUICK });
         let (mut last, mut slip) = (Fail::new(-2), None);
         for (i, model) in order.into_iter().enumerate() {
             match post.ask(&To { model, ..*to }, q, Wire::now(self), self.stop.flag()) {
@@ -113,7 +129,7 @@ impl<'a> Queue<'a> {
 
 impl Wire for Queue<'_> {
     fn ask(&self, place: &Place, q: &Ask, wait: u64) -> Result<Got, Fail> {
-        let time = if q.shape.is_some() { FORM } else if q.most > 1500 { LONG } else { LINES } * if self.choice.here(&place.maker) { 4 } else { 1 };
+        let time = if q.shape.is_some() { FORM } else if q.web { SEEK } else if q.most > 1500 { LONG } else { LINES } * if self.choice.here(&place.maker) { 4 } else { 1 };
         let time = if wait > 0 { time.min(Duration::from_millis(wait)) } else { time };
         if place.maker == OWN {
             return self.engine.ok_or(Fail::new(0))?.once(q, time, Wire::now(self));
@@ -197,7 +213,7 @@ impl Mind for Queue<'_> {
     }
 
     fn tell(&self, system: &str, user: &str, picture: Option<&[u8]>, most: usize) -> Result<String, Fault> {
-        self.go(&Ask { system, user, shape: None, picture, most })
+        self.go(&Ask { system, user, shape: None, picture, most, web: false })
     }
 
     /// Only when a game stops the first one and nobody may go on in its place.
@@ -353,6 +369,29 @@ mod tests {
         let bill = tab.0.borrow().clone();
         let now = Wire::now(&q).here;
         assert_eq!((bill.day("gemini", None, now).wrote, bill.day("gemini", Some("gemini-3.5-flash-lite"), now).fails), (5, 1));
+    }
+
+    /// With the key that is already here, only by Gemini, and only when it is in the line of the person.
+    #[test]
+    fn a_search_is_of_gemini_and_tells_its_pages() {
+        let (home, heard) = server(|all| {
+            let good = r#"{"steps":[{"type":"model_output","content":[{"type":"text","text":"Lua Torta 2 a 1.","annotations":[{"type":"url_citation","url":"https://exemplo.com/a","title":"exemplo.com"}]}]}],"usage":{"total_input_tokens":10,"total_output_tokens":2}}"#;
+            if all.contains("proibido") { (403, "{}".to_owned()) } else if all.contains("cheio") { (429, "{}".to_owned()) } else { (200, good.to_owned()) }
+        });
+        let (keys, tab) = (Made(vec!["groq", "gemini"]), Paper::default());
+        let q = queue(r#"{"Use":"groq","Models":{"groq":"a"},"Next":[{"Maker":"gemini"}]}"#, &home, &keys, &tab);
+        assert_eq!(q.search("regras", &"placar ".repeat(100)), Ok(("Lua Torta 2 a 1.".to_owned(), vec![("exemplo.com".to_owned(), "https://exemplo.com/a".to_owned())])));
+        let all = heard.lock().expect("the list").clone();
+        assert!(all.len() == 1 && all[0].contains("\"google_search\"") && all[0].contains("\"model\":\"gemini-helium\"") && all[0].matches("placar").count() < 73, "{all:?}");
+        assert_eq!(tab.0.borrow().day("gemini", None, Wire::now(&q).here).read, 10);
+        assert_eq!(q.search("s", "proibido"), Err(None));
+        assert!(q.search("s", "cheio").is_err_and(|e| e.is_some_and(|e| e.contains("Google Gemini"))));
+        let without = Made(vec!["groq"]);
+        assert_eq!(queue(r#"{"Use":"gemini"}"#, &home, &without, &tab).search("s", "oi"), Err(None));
+        assert_eq!(queue(r#"{"Use":"groq","Models":{"groq":"a"}}"#, &home, &keys, &tab).search("s", "oi"), Err(None));
+        // What the person lets it take in a day is also of the search.
+        tab.0.borrow_mut().most = 1;
+        assert!(q.search("s", "oi").is_err_and(|e| e.is_some_and(|e| e.contains("limite"))));
     }
 
     #[test]

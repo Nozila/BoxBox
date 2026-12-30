@@ -1,6 +1,8 @@
 //! Times as people say them, "10 minutos", "amanhã às 7 e meia", "sexta às 15h": `Clock` of src/Talk.cs, and the reminders.
+use crate::lang::{en, t};
 use crate::rx::rx;
-use crate::talk::{after, at, is_in, join, list, lower, number, one_of, read, upper, Word};
+use crate::talk::{after, at, is_in, join, list, lower, number, one_of, prefix, read, upper, Word};
+use crate::tr;
 use boxbox_guarda::text::plain;
 use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::Decimal;
@@ -102,9 +104,13 @@ impl Moment {
         self.plus(days * DAY)
     }
 
-    /// "9:05".
+    /// "9:05", and "9:05 AM" for someone that reads English.
     pub fn hour(self) -> String {
         let s = self.seconds_of_day();
+        if en() {
+            let h = s / 3600;
+            return format!("{}:{:02} {}", if h % 12 == 0 { 12 } else { h % 12 }, s % 3600 / 60, if h < 12 { "AM" } else { "PM" });
+        }
         format!("{}:{:02}", s / 3600, s % 3600 / 60)
     }
 }
@@ -305,15 +311,15 @@ pub fn parse(text: &str) -> Option<Order> {
 /// "1 hora e 30 minutos".
 pub fn say(seconds: i64) -> String {
     let parts = [
-        (seconds / DAY, "dia"),
-        (seconds % DAY / 3600, "hora"),
-        (seconds % 3600 / 60, "minuto"),
-        (seconds % 60, "segundo"),
+        (seconds / DAY, t("1 dia"), t(" dias")),
+        (seconds % DAY / 3600, t("1 hora"), t(" horas")),
+        (seconds % 3600 / 60, t("1 minuto"), t(" minutos")),
+        (seconds % 60, t("1 segundo"), t(" segundos")),
     ];
-    let said = |(n, name): &(i64, &str)| format!("{n} {name}{}", if *n == 1 { "" } else { "s" });
-    let l: Vec<String> = parts.iter().filter(|(n, _)| *n > 0).map(said).collect();
+    let said = |(n, one, many): &(i64, String, String)| if *n == 1 { one.clone() } else { format!("{n}{many}") };
+    let l: Vec<String> = parts.iter().filter(|(n, _, _)| *n > 0).map(said).collect();
     if l.is_empty() {
-        "0 segundos".to_owned()
+        t("0 segundos")
     } else {
         list(&l)
     }
@@ -409,24 +415,36 @@ pub fn take(t: &mut Vec<Word>, now: Moment) -> (Option<Moment>, bool) {
     (Some(if day.is_some() { on } else { next(h.hour, h.minute, false, now) }), true)
 }
 
+pub(crate) const WEEK_EN: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+pub(crate) const MONTHS_EN: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/// "30/12", or "Dec 30".
+pub fn month_day(d: Moment) -> String {
+    let (_, month, day) = d.date();
+    if en() { format!("{} {day}", prefix(MONTHS_EN[month as usize - 1], 3)) } else { format!("{day:02}/{month:02}") }
+}
+
+/// "30/12/2026", or "Dec 30, 2026".
+pub fn whole_date(d: Moment) -> String {
+    let y = d.date().0;
+    if en() { format!("{}, {y}", month_day(d)) } else { format!("{}/{y}", month_day(d)) }
+}
+
 /// Only the day, for what has no hour.
 pub fn day(d: Moment, now: Moment) -> String {
     const DAYS: [&str; 7] = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
     match (d.midnight().0 - now.midnight().0) / DAY {
-        0 => "hoje".to_owned(),
-        1 => "amanhã".to_owned(),
-        -1 => "ontem".to_owned(),
-        2..=6 => DAYS[d.weekday() as usize].to_owned(),
-        _ => {
-            let (_, month, day) = d.date();
-            format!("{day:02}/{month:02}")
-        }
+        0 => t("hoje"),
+        1 => t("amanhã"),
+        -1 => t("ontem"),
+        2..=6 => (if en() { WEEK_EN } else { DAYS })[d.weekday() as usize].to_owned(),
+        _ => month_day(d),
     }
 }
 
 /// "hoje às 15:00", "amanhã às 9:00", "30/12 às 9:00".
 pub fn when(d: Moment, now: Moment) -> String {
-    format!("{} às {}", day(d, now), d.hour())
+    tr!("{} às {}", day(d, now), d.hour())
 }
 
 /// When to remind of something that was agreed. With an hour, one hour before, or fifteen minutes when it is close. Only a
@@ -479,11 +497,11 @@ pub fn remind(text: &str, now: Moment) -> Option<Remind> {
 /// The answer to a reminder.
 pub fn remind_says(r: &Remind, now: Moment) -> String {
     match r {
-        Remind::Blank => "Lembrar de quê? Escreva tudo junto: me lembra de pausar em 40 minutos.".to_owned(),
-        Remind::Late => "Esse horário já passou. Diga outro.".to_owned(),
+        Remind::Blank => t("Lembrar de quê? Escreva tudo junto: me lembra de pausar em 40 minutos."),
+        Remind::Late => t("Esse horário já passou. Diga outro."),
         Remind::Ring(what, at, chosen) => {
-            let more = if *chosen { " Você não disse quando, então escolhi amanhã cedo." } else { "" };
-            format!("Lembro você {}: {}.{more}", when(*at, now), lower(what))
+            let more = if *chosen { t(" Você não disse quando, então escolhi amanhã cedo.") } else { String::new() };
+            tr!("Lembro você {}: {}.{}", when(*at, now), lower(what), more)
         }
     }
 }

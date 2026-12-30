@@ -2,6 +2,8 @@
 //! read, so that a field that this does not know goes back to the file as it came.
 use crate::clock::{next, when, Moment};
 use crate::json::Json;
+use crate::lang::t;
+use crate::tr;
 use crate::money::{range, Period};
 use crate::rx::rx;
 use crate::topics;
@@ -216,7 +218,7 @@ impl Diary {
                 continue;
             }
             self.put("Last", text(said(a, "Text")));
-            let late = if now.seconds() - at.seconds() >= 120 { format!(" Era {}.", when(at, now)) } else { String::new() };
+            let late = if now.seconds() - at.seconds() >= 120 { tr!(" Era {}.", when(at, now)) } else { String::new() };
             let says = rings(a, at) + &late;
             self.heard(false, &says, now, &How { apart: true, ..How::default() });
             if rung.insert(at.stamp() + said(a, "Text")) {
@@ -302,10 +304,10 @@ impl Diary {
 /// What an alarm says when it rings.
 fn rings(a: &Json, at: Moment) -> String {
     match (said(a, "Kind"), said(a, "Text")) {
-        ("timer", "") => "Acabou o tempo do timer.".to_owned(),
-        ("timer", t) => format!("Acabou o tempo: {t}."),
-        ("alarm", "") => format!("Alarme das {}.", at.hour()),
-        ("alarm", t) => format!("Alarme: {t}."),
+        ("timer", "") => t("Acabou o tempo do timer."),
+        ("timer", t) => tr!("Acabou o tempo: {}.", t),
+        ("alarm", "") => tr!("Alarme das {}.", at.hour()),
+        ("alarm", t) => tr!("Alarme: {}.", t),
         (_, t) => format!("{t}."),
     }
 }

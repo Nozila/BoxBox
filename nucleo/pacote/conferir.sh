@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Checks that a program that was unpacked or installed answers. $1: the program. It opens and touches nothing.
 set -euo pipefail
+# The language of the system is not the same in every machine.
+export BOXBOX_PASTA; BOXBOX_PASTA=$(mktemp -d)
+"$1" idioma pt | grep -q '^A conversa está em português'
 help=$("$1" --help)
 grep -q 'boxbox-linha faz <pedido>' <<< "$help"
 "$1" --versao | grep -E '^boxbox-linha [0-9]+\.[0-9]+\.[0-9]+$'
@@ -13,10 +16,30 @@ echo "$now"
 grep -q '^Bateria: ' <<< "$now"
 grep -Eq '^Processador: [0-9]+% em uso$' <<< "$now"
 test "$(grep -Ec '^(Memória|Disco da sua pasta): [0-9]+,[0-9] GB livres de [0-9]+,[0-9] GB$' <<< "$now")" = 2
-export BOXBOX_PASTA; BOXBOX_PASTA=$(mktemp -d)
 test "$("$1" conversa anota regar a horta)" = 'Anotado: regar a horta.'
 "$1" conversa minhas notas | grep -q '^• Regar a horta$'
 test -f "$BOXBOX_PASTA/conversa.json"
+"$1" conversa ajuda | grep -q '^• Arquivos: '
+"$1" idioma en | grep -q '^The conversation is in English'
+grep -q 'boxbox-linha do <request>' <<< "$("$1" --help)"
+plan=$("$1" do --plan-only rola para baixo)
+grep -q 'Scroll the screen' <<< "$plan"
+grep -q 'I did none of this' <<< "$plan"
+grep -Eq '^Processor: [0-9]+% in use$' <<< "$("$1" computer)"
+test "$("$1" conversa note that the cable is new)" = 'Noted: the cable is new.'
+"$1" conversa my notes | grep -q '^• Regar a horta$'
+# What opens by itself is only a file of this person, that goes away when they say so. Here the program is in a temporary folder or
+# there may be no notices, and then nothing is turned on.
+kept=$HOME
+export HOME; HOME=$(mktemp -d)
+"$1" idioma pt > /dev/null
+if "$1" avisa ligar; then
+  find "$HOME" -name '*avisa*' | grep -q .
+  "$1" avisa desligar | grep -q '^Os avisos não abrem mais sozinhos'
+fi
+test -z "$(find "$HOME" -name '*avisa*')"
+HOME=$kept
+if "$1" avisa outra-coisa 2> /dev/null; then echo "aceitou o que não existe"; exit 1; fi
 panel=$("$1" painel <<< parar)
 grep -Eq '^Convite: [A-Z2-9]{4}-[A-Z2-9]{4}$' <<< "$panel"
 grep -q '^Painel fechado' <<< "$panel"

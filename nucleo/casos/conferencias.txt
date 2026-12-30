@@ -1319,6 +1319,9 @@ nada	quem olha faz	Run it.	"action":"keypress","keys":"alt+f2"	Jogo|botão:Salva
 tecla alt+tab	quem olha faz	Press Alt+Tab.	"action":"keypress","keys":["alt","tab"]	Jogo|botão:Salvar|texto:Fim|imagem:Foto|botão:Avisar (não dá)	
 tecla alt+f4	quem olha faz	Close it.	"action":"keypress","keys":["alt","f4"]	Jogo|botão:Salvar|botão:Avisar	
 tecla win+down	quem olha faz	Shrink it.	"action":"keypress","keys":["win","down"]	Jogo|botão:Salvar|botão:Avisar	
+escrever 3 "Nome" | 172	quem olha faz	Fix it.	"action":"click","coordinate":[200,320]#"action":"keypress","keys":["ctrl","a"]#"action":"type","text":"172"	Jardim|botão:Desligar hoje|botão:Desligar|campo:Nome|botão:Apagado (não dá)	100 100 200 40;100 200 200 40;100 300 200 40;600 600 90 40
+escrever 3 "Nome" | 172	quem olha faz	Fix it.	"action":"click","coordinate":[200,320]#"action":"keypress","keys":["ctrl","a"]#"action":"keypress","keys":["ctrl","a"]#"action":"type","text":"172"	Jardim|botão:Desligar hoje|botão:Desligar|campo:Nome|botão:Apagado (não dá)	100 100 200 40;100 200 200 40;100 300 200 40;600 600 90 40
+clicar 3 "Nome"	quem olha faz	Fix it.	"action":"click","coordinate":[200,320]#"action":"keypress","keys":["ctrl","a"]	Jardim|botão:Desligar hoje|botão:Desligar|campo:Nome|botão:Apagado (não dá)	100 100 200 40;100 200 200 40;100 300 200 40;600 600 90 40
 # o que o último passo mudou, dito para quem olha
 Your last action worked: "Baixo" is now off; "Alto" is now on. If that is what was asked, terminate now, unless a button that saves or confirms is waiting.	o último passo mudou	Som|opção:Baixo [selecionada]|opção:Alto [desmarcada]|botão:Salvar	Som|opção:Baixo [desmarcada]|opção:Alto [selecionada]|botão:Salvar
 Your last action worked: "Nome" now says "Ana"; "Pronto" appeared. If that is what was asked, terminate now, unless a button that saves or confirms is waiting.	o último passo mudou	Som|campo:Nome	Som|campo:Nome = Ana|texto:Pronto
@@ -1392,6 +1395,10 @@ não	pergunta	já desliga a música?
 não	pergunta	do you send it?
 não	pergunta	já marca a reunião?
 não	pergunta	can you save this?
+sim	pergunta	dá pra pagar essa conta em 10 vezes?
+não	pergunta	paga essa conta em 10 vezes
+sim	pergunta	posso pagar no pix?
+não	pergunta	dá pra pagar essa conta de luz?
 # o que já estava como a pessoa quer vale sem nenhum passo
 Névoa da varanda	já estava assim	liga a névoa da varanda	Janela: x.exe - Casa\n1 caixa Névoa da varanda [marcada]\n2 caixa Rega [desmarcada]
 nada	já estava assim	liga a névoa da varanda	Janela: x.exe - Casa\n1 caixa Névoa da varanda [desmarcada]

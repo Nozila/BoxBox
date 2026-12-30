@@ -4,17 +4,23 @@
 #![forbid(unsafe_code)]
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
+use boxbox_agente::chat::today;
+use boxbox_agente::crossed::{crossed, speaks, spoken, English};
+use boxbox_agente::english;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::inquiry::Net;
-use boxbox_agente::makers::{GEMINI, OWN};
+use boxbox_agente::kit::Found;
+use boxbox_agente::lang::{self, en};
+use boxbox_agente::makers::{seeker, GEMINI, OWN};
 use boxbox_agente::mind::Mind;
-use boxbox_agente::native::WIDE;
+use boxbox_agente::native::{listed, WIDE};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::relief::{Choice, Place as Seat};
 use boxbox_agente::sight::list;
 use boxbox_linha::book::Book;
 use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
+use boxbox_linha::errands;
 use boxbox_linha::home;
 use boxbox_linha::ias;
 use boxbox_linha::keys::Ring;
@@ -24,9 +30,10 @@ use boxbox_linha::papers;
 use boxbox_linha::playing::Games;
 use boxbox_linha::queue::Queue;
 use boxbox_linha::screen::Reader;
+use boxbox_linha::starts;
 use boxbox_linha::sketch::{self, Company, Desk};
 use boxbox_linha::tab::{self, Tab};
-use boxbox_linha::talker::{watch, Talker};
+use boxbox_linha::talker::{watch, watch_alone, Talker};
 use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::cell::RefCell;
@@ -42,7 +49,9 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha conversa [frase]          responde e lembra: lembretes, compras, gastos, notas, agenda, contas e o que já foi
                                          dito. Sem a frase, fica conversando. conversa ajuda mostra exemplos
-  boxbox-linha avisa                     fica aberto e avisa na hora o que você marcou
+  boxbox-linha idioma [pt|en|sistema]    a língua da conversa e dos avisos
+  boxbox-linha avisa                     fica aberto e avisa na hora o que você marcou. No Linux e no Mac, avisa ligar faz
+                                         isso abrir sozinho com o computador, e avisa desligar tira
   boxbox-linha desenha <pedido> [arquivo.png]
                                          faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do
                                          mesmo jeito (desenha pinta a casa de azul), desenha tira o fundo ou
@@ -78,7 +87,7 @@ impl Screen for OrBlank {
     fn look(&mut self) -> Result<Look, Lost> {
         self.0.look().or_else(|e| {
             if let Lost::Broken(why) = e {
-                eprintln!("Sem ver a tela: {}", shown(&why));
+                note(&format!("Sem ver a tela: {why}"));
             }
             Ok(Look::default())
         })
@@ -104,7 +113,7 @@ struct Nobody;
 
 impl Person for Nobody {
     fn shows(&mut self, what: &str) {
-        eprintln!("{}...", shown(what));
+        eprintln!("{}...", shown(&crossed(what)));
     }
 
     fn allows(&mut self, _question: &str) -> bool {
@@ -114,6 +123,11 @@ impl Person for Nobody {
     fn answers(&mut self, _question: &str) -> Option<String> {
         None
     }
+}
+
+/// Beside the answer, for the person to know.
+fn note(what: &str) {
+    eprintln!("{}", shown(&crossed(what)));
 }
 
 fn no(why: &str) -> End {
@@ -128,7 +142,7 @@ fn named(name: &str, stop: &Stop) -> Option<Engine> {
 }
 
 fn yes(said: &str) -> bool {
-    said.trim().eq_ignore_ascii_case("sim")
+    ["sim", "yes"].iter().any(|y| said.trim().eq_ignore_ascii_case(y))
 }
 
 /// It leaves the computer to a game that is open, unless the person said otherwise.
@@ -143,8 +157,17 @@ fn reserve(stop: &Stop) -> Option<Engine> {
     named("BOXBOX_RESERVA", stop)
 }
 
-/// Does the request, or only says how it would be done. `with`: whoever is already in the terminal, in a conversation.
+/// The same in the language of the person. The plans and the rules read Portuguese.
 fn does(request: &str, only_plan: bool, with: Option<&mut Console<std::io::Stderr>>) -> End {
+    let turned = if spoken() { english::turn(request) } else { None };
+    let end = works(turned.as_deref().unwrap_or(request), only_plan, with);
+    // What to ask for is what the person wrote, and not how it was understood.
+    let says = turned.map_or_else(|| end.says.clone(), |t| end.says.replace(&format!("“{t}”"), &format!("“{request}”")));
+    End { says: crossed(&says), ..end }
+}
+
+/// Does the request, or only says how it would be done. `with`: whoever is already in the terminal, in a conversation.
+fn works(request: &str, only_plan: bool, with: Option<&mut Console<std::io::Stderr>>) -> End {
     let stop = with.as_ref().map_or_else(Stop::default, |c| c.stop());
     let file = home::file();
     let choice = ias::choice(file.as_deref()).unwrap_or_else(|why| {
@@ -167,6 +190,13 @@ fn does(request: &str, only_plan: bool, with: Option<&mut Console<std::io::Stder
         (_, Some(q)) => Some(q as &dyn Mind),
         (e, None) => e.as_ref().map(|e| e as &dyn Mind),
     };
+    // What the AI writes for the person is in the language of the person.
+    let first = mind.filter(|_| spoken()).map(English);
+    let next: Vec<English> = others.iter().copied().map(English).collect();
+    let mind = first.as_ref().map(|m| m as &dyn Mind).or(mind);
+    if spoken() {
+        others = next.iter().map(|m| m as &dyn Mind).collect();
+    }
     let (apps, browser) = reader.installed();
     // The voice wrote what it heard: from here on the request has the name that the program really has.
     let request = &apps::heard(request, &apps, browser.as_deref());
@@ -176,9 +206,9 @@ fn does(request: &str, only_plan: bool, with: Option<&mut Console<std::io::Stder
     }
     let shops = file.as_deref().and_then(home::shops);
     let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: cfg!(windows), point: home::point(), shops: shops.clone().unwrap_or_default() };
-    let plans = |text: &str, some: bool| reflex::plan(text, &home, some);
+    let plans = |text: &str, some: bool| reflex::plan(text, &home, some).or_else(|| reflex::plan(&english::turn(text).filter(|_| spoken())?, &home, some));
     if mind.is_none() {
-        eprintln!("{NO_MIND}");
+        note(NO_MIND);
     }
     let (mut blank, mut acting, mut nobody, mut console);
     let (screen, person): (&mut dyn Screen, &mut dyn Person) = if only_plan {
@@ -213,12 +243,12 @@ fn does(request: &str, only_plan: bool, with: Option<&mut Console<std::io::Stder
     if let Some(f) = &file {
         let trail = Some(agent.left()).filter(|t| !end.good && !t.is_empty());
         if let Err(e) = home::try_later(f, request, home::now(), trail.as_deref()) {
-            eprintln!("Não consegui guardar onde parei, então a próxima tentativa recomeça do início: {e}");
+            note(&format!("Não consegui guardar onde parei, então a próxima tentativa recomeça do início: {e}"));
         }
     }
     if let (true, Some(file), Some(ways)) = (agent.learned, &file, &agent.ways) {
         if let Err(e) = home::keep(file, ways) {
-            eprintln!("Não consegui guardar este caminho para a próxima vez: {e}");
+            note(&format!("Não consegui guardar este caminho para a próxima vez: {e}"));
         }
     }
     if let (true, Some(file), Some(shops)) = (agent.shopped, &file, &agent.shops) {
@@ -273,7 +303,7 @@ fn draws(said: &[String]) -> End {
             let gemini = Seat::new(GEMINI, None);
             let yes = with.allows(QUESTION);
             if let Err(e) = ias::drawn_by(&file, yes.then_some(&gemini)) {
-                eprintln!("Não consegui guardar essa escolha, então vou perguntar de novo: {e}");
+                note(&format!("Não consegui guardar essa escolha, então vou perguntar de novo: {e}"));
             }
             drawer = yes.then_some(gemini);
         } else {
@@ -299,13 +329,13 @@ fn reads(file: &str) -> End {
 
 fn screen(seconds: u64) -> End {
     if seconds > 0 {
-        eprintln!("Ponha na frente a janela que eu devo ler. Leio em {seconds} s.");
+        note(&format!("Ponha na frente a janela que eu devo ler. Leio em {seconds} s."));
         std::thread::sleep(Duration::from_secs(seconds));
     }
     match Reader::new("", &Stop::default()).look() {
         Ok(Look { sight, .. }) => match sight.shut {
             Some(why) => no(&why),
-            None => End { good: true, says: list(&sight, 9000), open: None },
+            None => End { good: true, says: if spoken() { listed(&sight) } else { list(&sight, 9000) }, open: None },
         },
         Err(Lost::Broken(why)) => no(&why),
         Err(_) => no("Não consegui ler a tela."),
@@ -314,7 +344,7 @@ fn screen(seconds: u64) -> End {
 
 /// Gigabytes as the main program counts them, with a comma.
 fn room(r: Room) -> String {
-    let giga = |n: u64| format!("{:.1}", n as f64 / 1_073_741_824.0).replace('.', ",");
+    let giga = |n: u64| format!("{:.1}", n as f64 / 1_073_741_824.0).replace('.', if spoken() { "." } else { "," });
     format!("{} GB livres de {} GB", giga(r.free), giga(r.total))
 }
 
@@ -336,7 +366,8 @@ fn parts(r: &Reading) -> Vec<String> {
         let fan = c.rpm.map(|n| format!("ventoinha a {n} rpm")).or(c.fan.map(|n| format!("ventoinha a {n}%")));
         let own = c.memory.map(|m| format!("memória com {}", room(m)));
         let what = if c.asleep { "desligada pelo sistema para economizar".to_owned() } else { told(vec![used(c.busy), warm(c.celsius), mhz(c.mhz), c.watts.map(|w| format!("{w:.0} W")), fan, own]) };
-        l.push(format!("Placa de vídeo {}: {what}", c.name));
+        // One without a name is called by its kind already.
+        l.push(format!("Placa de vídeo {}: {what}", c.name.trim_start_matches("Placa de vídeo ")));
     }
     if r.cards.is_empty() {
         l.push(format!("Placa de vídeo: {UNTOLD}"));
@@ -370,6 +401,9 @@ fn computer() -> End {
     End { good: true, says: lines.join("\n"), open: None }
 }
 
+/// How much the AI may write at once: also a whole document, inside a call.
+const LONG: usize = 3000;
+
 /// Asks the line of AIs, or the one of this computer. None when there is none.
 fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String>> {
     let file = home::file();
@@ -385,32 +419,85 @@ fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String
     if let Some(why) = mind.yields() {
         return Some(Err(why));
     }
-    eprintln!("Pensando…");
-    let said = mind.write(system, user).map(|l| l.join("\n")).map_err(|e| e.0);
-    if let Some(note) = mind.note() {
-        eprintln!("{}", shown(&note));
+    note("Pensando…");
+    let said = mind.tell(system, user, None, LONG).map_err(|e| e.0);
+    if let Some(said) = mind.note() {
+        note(&said);
     }
     Some(said)
 }
 
+/// Searches the internet with what the person has set up. Nothing in the error: no key here searches.
+fn seeks(question: &str, stop: &Stop) -> Found {
+    let file = home::file();
+    let choice = ias::choice(file.as_deref()).ok().flatten().ok_or(None)?;
+    let (ring, tab) = (Ring::here(), Tab::at(file.as_deref().map(|f| f.with_file_name(tab::FILE))));
+    Queue::new(choice, None, &ring, &tab, stop).search(&seeker(&today(home::now()), en()), question)
+}
+
 /// The conversation: one sentence, or until the person leaves.
+/// In the language of the person.
+fn within(book: &Book, what: impl FnOnce() -> End) -> End {
+    lang::place(home::money(), home::month_first());
+    lang::within(home::english(book.folder()), what)
+}
+
+/// Says the language of the conversation, or keeps another.
+fn tongue(to: Option<&str>) -> End {
+    let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que essa escolha fica guardada.") };
+    let to = to.map(|s| s.to_lowercase());
+    let to = match to.as_deref() {
+        None => None,
+        Some("pt" | "português" | "portugues" | "portuguese") => Some("pt"),
+        Some("en" | "inglês" | "ingles" | "english") => Some("en"),
+        Some("sistema" | "system" | "auto") => Some("sistema"),
+        _ => return no("Use boxbox-linha idioma pt, en ou sistema."),
+    };
+    if let Some(to) = to {
+        if let Err(e) = home::keep_tongue(book.folder(), to) {
+            return no(&format!("Não consegui guardar o idioma: {e}"));
+        }
+    }
+    let says = if home::english(book.folder()) { "The conversation is in English. To change it: boxbox-linha language pt" } else { "A conversa está em português. Para mudar: boxbox-linha idioma en" };
+    End { good: true, ..no(says) }
+}
+
 fn talks(said: &str) -> End {
     let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que a conversa fica guardada.") };
+    within(&book.clone(), || talk(book, said))
+}
+
+fn talk(book: Book, said: &str) -> End {
     let stop = Stop::default();
     let think = |system: &str, user: &str| thinks(system, user, &stop);
-    let talker = Talker { book, think: &think, stop: stop.clone() };
+    let (state, get) = (|| computer().says, |url: &str| errands::get(url, &stop));
+    let search = |question: &str| seeks(question, &stop);
+    let drawer = errands::drawer(&book);
+    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, drawer, stop: stop.clone() };
     let mut act = |request: &str, with: Option<&mut Console<std::io::Stderr>>| does(request, false, with).says;
     let says = if said.trim().is_empty() { talker.stay(&mut act) } else { talker.once(said, &mut act) };
     End { good: true, ..no(&says) }
 }
 
 /// Stays on to tell what was marked.
-fn watches() -> End {
-    let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
-    match watch(&book) {
+fn watches(how: &[String]) -> End {
+    let folder = how.get(1).map(Path::new).filter(|p| p.is_absolute());
+    let Some(book) = folder.map(Book::at).or_else(Book::here) else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
+    let what = match how.first().map(String::as_str) {
+        None => watch,
+        Some(starts::ALONE) => watch_alone,
+        Some("ligar" | "liga" | "on") => starts::turn_on,
+        Some("desligar" | "desliga" | "off") => |_: &Book| starts::turn_off(),
+        Some(_) => return no("Use boxbox-linha avisa, avisa ligar ou avisa desligar."),
+    };
+    within(&book, || match what(&book) {
         Ok(says) => End { good: true, ..no(&says) },
         Err(why) => no(&why),
-    }
+    })
+}
+
+fn tell(what: &str) {
+    println!("{}", crossed(what));
 }
 
 /// Until the person tells it to stop. Everything that is answered here is in 127.0.0.1.
@@ -424,27 +511,27 @@ fn board(at: Option<&str>) -> End {
         Ok(b) => b,
         Err(e) => return no(&format!("O painel não abriu: {e}")),
     };
-    println!("O painel está aberto na porta {}. Por enquanto ele só mostra: nada muda no computador pelo celular.", board.port());
+    tell(&format!("O painel está aberto na porta {}. Por enquanto ele só mostra: nada muda no computador pelo celular.", board.port()));
     if !far {
-        println!("Este convite abre neste computador. Para o celular, veja o LEIA-ME.txt.");
+        tell("Este convite abre neste computador. Para o celular, veja o LEIA-ME.txt.");
     }
     if !board.remembers() {
-        println!("Não consegui ler ou guardar a lista de aparelhos: quem entrar agora precisa de outro convite na próxima vez.");
+        tell("Não consegui ler ou guardar a lista de aparelhos: quem entrar agora precisa de outro convite na próxima vez.");
     }
     let invite = || match board.invite() {
-        Ok((code, link)) => println!("\nConvite: {code}\n{link}\nVale por 15 minutos e três aparelhos. Enter cria outro, esquecer desliga todos os aparelhos, parar fecha."),
-        Err(e) => println!("Não consegui criar o convite: {e}"),
+        Ok((code, link)) => tell(&format!("\nConvite: {code}\n{link}\nVale por 15 minutos e três aparelhos. Enter cria outro, esquecer desliga todos os aparelhos, parar fecha.")),
+        Err(e) => tell(&format!("Não consegui criar o convite: {e}")),
     };
     invite();
     for line in std::io::stdin().lines().map_while(Result::ok) {
         match line.trim().to_lowercase().as_str() {
-            "parar" | "sair" => return End { good: true, ..no("Painel fechado.") },
-            "esquecer" => match board.forget() {
-                Ok(n) => println!("Aparelhos desligados: {n}. O convite de antes também não vale mais."),
-                Err(e) => println!("Eles estão desligados agora, mas não consegui gravar isso e eles voltam na próxima vez: {e}"),
+            "parar" | "sair" | "stop" | "exit" | "quit" => return End { good: true, ..no("Painel fechado.") },
+            "esquecer" | "forget" => match board.forget() {
+                Ok(n) => tell(&format!("Aparelhos desligados: {n}. O convite de antes também não vale mais.")),
+                Err(e) => tell(&format!("Eles estão desligados agora, mas não consegui gravar isso e eles voltam na próxima vez: {e}")),
             },
             "" => invite(),
-            _ => println!("Não entendi. Enter cria outro convite, esquecer desliga todos os aparelhos, parar fecha."),
+            _ => tell("Não entendi. Enter cria outro convite, esquecer desliga todos os aparelhos, parar fecha."),
         }
     }
     // Nobody at the keyboard: it stays open until it is ended.
@@ -453,8 +540,23 @@ fn board(at: Option<&str>) -> End {
     }
 }
 
+/// The commands in English, by the names that the help in English gives.
+fn turned(mut args: Vec<String>) -> Vec<String> {
+    let names = [("do", "faz"), ("plan", "plano"), ("chat", "conversa"), ("talk", "conversa"), ("language", "idioma"), ("notify", "avisa"), ("draw", "desenha"), ("screen", "tela"), ("read", "le"), ("computer", "computador"), ("ai", "ia"), ("panel", "painel"), ("help", "ajuda")];
+    if let Some(what) = args.first_mut() {
+        if let Some((_, to)) = names.iter().find(|n| n.0 == what.as_str()) {
+            (*to).clone_into(what);
+        }
+    }
+    for w in args.iter_mut().skip(1).filter(|w| *w == "--plan-only") {
+        "--so-plano".clone_into(w);
+    }
+    args
+}
+
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args = turned(std::env::args().skip(1).collect());
+    speaks(Book::here().is_some_and(|b| home::english(b.folder())));
     let end = match args.split_first() {
         Some((what, [])) if matches!(what.as_str(), "--help" | "-h" | "--ajuda" | "ajuda") => End { good: true, ..no(HELP) },
         Some((what, [])) if matches!(what.as_str(), "--version" | "--versao") => End { good: true, ..no(concat!("boxbox-linha ", env!("CARGO_PKG_VERSION"))) },
@@ -462,7 +564,8 @@ fn main() -> ExitCode {
         Some((what, rest)) if what == "desenha" && !rest.concat().trim().is_empty() => draws(rest),
         Some((what, [])) if what == "computador" => computer(),
         Some((what, rest)) if what == "conversa" => talks(&rest.join(" ")),
-        Some((what, [])) if what == "avisa" => watches(),
+        Some((what, rest)) if what == "avisa" && rest.len() < 3 => watches(rest),
+        Some((what, rest)) if what == "idioma" && rest.len() < 2 => tongue(rest.first().map(String::as_str)),
         Some((what, rest)) if what == "ia" => match ias::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
             Ok(says) => End { good: true, ..no(&says) },
             Err(why) => no(&why),
@@ -480,6 +583,9 @@ fn main() -> ExitCode {
         },
         _ => no(HELP),
     };
+    // What is of a file, of the screen or of the conversation is told as it is.
+    let content = end.good && args.first().is_some_and(|w| matches!(w.as_str(), "le" | "tela" | "conversa" | "faz" | "plano"));
+    let end = if content { end } else { End { says: crossed(&end.says), ..end } };
     if end.good {
         if !end.says.is_empty() {
             println!("{}", shown(&end.says));
@@ -497,12 +603,18 @@ mod tests {
     use boxbox_sistema::machine::{Card, Fan};
 
     #[test]
+    fn the_commands_are_also_in_english() {
+        let l = |s: &str| turned(s.split(' ').map(str::to_owned).collect()).join(" ");
+        assert_eq!([l("do --plan-only open the notepad"), l("read do.txt"), l("faz do")], ["faz --so-plano open the notepad", "le do.txt", "faz do"]);
+    }
+
+    #[test]
     fn what_nobody_told_is_never_a_zero() {
         let none = Reading { busy: None, mhz: None, celsius: None, fans: Vec::new(), cards: Vec::new(), battery: Battery::Unknown };
         let l = parts(&none);
         assert!(l.len() == 6 && l.iter().all(|x| x.ends_with(": não informado")), "{l:?}");
         let card = Card { name: "Inventada".to_owned(), busy: Some(0.0), rpm: Some(0), celsius: Some(41.6), ..Card::default() };
-        let asleep = Card { name: "Outra".to_owned(), asleep: true, ..Card::default() };
+        let asleep = Card { name: "Placa de vídeo 1414:6".to_owned(), asleep: true, ..Card::default() };
         let fans = vec![Fan { name: "CPU".to_owned(), rpm: 0 }, Fan { name: "Caixa".to_owned(), rpm: 900 }];
         let l = parts(&Reading { busy: Some(0.256), fans, cards: vec![card, asleep], battery: Battery::Here { percent: Some(80), state: State::Plugged }, ..none });
         assert_eq!(l, [
@@ -510,7 +622,7 @@ mod tests {
             "Relógio do processador: não informado",
             "Temperatura do processador: não informado",
             "Placa de vídeo Inventada: 0% em uso, 42 °C, ventoinha a 0 rpm",
-            "Placa de vídeo Outra: desligada pelo sistema para economizar",
+            "Placa de vídeo 1414:6: desligada pelo sistema para economizar",
             "Ventoinhas: CPU parada, Caixa a 900 rpm",
             "Bateria: 80%, na tomada",
         ]);

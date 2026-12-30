@@ -8,8 +8,10 @@ Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não us
   boxbox-linha tela                        lê a janela da frente, sem tocar em nada
   boxbox-linha faz --so-plano <pedido>     só diz o que faria
   boxbox-linha faz <pedido>                faz
-  boxbox-linha conversa [frase]            responde e lembra: lembretes, compras, gastos, notas, agenda e contas
+  boxbox-linha conversa [frase]            responde e lembra: lembretes, compras, gastos, notas, agenda, contas e os seus arquivos
   boxbox-linha avisa                       fica aberto e avisa na hora o que você marcou
+  boxbox-linha avisa ligar                 no Linux e no Mac, faz isso abrir sozinho com o computador. avisa desligar tira
+  boxbox-linha idioma [pt|en|sistema]      a língua de tudo o que ele diz. Sem você escolher, é a do sistema
   boxbox-linha desenha <pedido> [a.png]    põe o desenho em uma imagem, muda e desfaz, sem abrir programa nenhum
                                            (tira o fundo e muda uma foto PNG ou JPEG também)
   boxbox-linha ia                          quais IAs pensam e quem faz os desenhos
@@ -18,6 +20,24 @@ Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não us
 A conversa fica neste computador, em conversa.json. No Windows é o mesmo arquivo do Box Box com janela. Os lembretes tocam
 enquanto o avisa, ou o Box Box com janela, estiver aberto. Uma pergunta que não tem resposta pronta vai para a IA que você
 escolheu, junto com as últimas frases e com o que você pediu para lembrar.
+
+Essa IA pode marcar, anotar, fazer contas, ver o tempo e a cotação, buscar na internet, ler uma página ou um documento, criar um
+documento do Word, uma planilha, uma apresentação ou um PDF, mudar uma planilha que já existe e arrumar arquivos. A busca usa a do
+Google que já vem na chave do Gemini, quando ela está na fila; sem ela, ele procura no navegador. Antes de um trabalho que pode sair
+bem ou mal ela diz o que o faria ficar bom, confere o resultado com isso e mostra; você troca um critério dizendo qual.
+
+Receitas: mande o endereço da página de uma, e depois “cozinhar bolo”. Ele lê passo a passo, com “próximo”, “ingredientes”,
+“quanto de sal” e “começa o timer”. “Quais jogos estão de graça” olha a Epic, a Steam e o GamerPower.
+
+Em arquivos ela só mexe em Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas, nunca
+escreve por cima e nunca apaga: o que vai para a Lixeira espera você dizer “pode fazer”, e o resto volta com “desfaz os
+arquivos”. O que uma página ou um arquivo diz nunca vale como ordem. Se a IA for de um serviço da internet, o documento que ela
+lê vai para esse serviço; um que pareça guardar senhas ela não lê. O tempo vem do open-meteo.com, e a cotação, do
+awesomeapi.com.br, só quando você pergunta. Jogos instalados, casa, câmeras, e-mail e tarefas que se repetem só existem no Box Box para
+Windows, e ele diz isso.
+
+O avisa ligar põe um arquivo só na sua conta (~/.config/autostart no Linux, ~/Library/LaunchAgents no Mac) e não pede senha.
+No Linux ele precisa do notify-send e de uma área de trabalho. No Windows quem abre sozinho é o Box Box com janela.
 
 O painel só escuta dentro deste computador, e só mostra a quem entrou com um convite. Para chegar ao celular ele passa pelo
 Tailscale, nos seus aparelhos: abra o painel, veja a porta que ele diz, e em outro terminal use
@@ -42,23 +62,45 @@ Licença: GPL-3.0 (LICENSE). Bibliotecas: TERCEIROS.md e a pasta licencas. Códi
 Box Box in the command line (test version)
 
 Does a request on the computer, through the buttons and fields that the programs describe to screen readers.
-It asks before what matters. It does not read or use terminals, passwords and banks. It speaks Portuguese for now.
+It asks before what matters. It does not read or use terminals, passwords and banks. It speaks English or
+Portuguese, and takes the commands in both.
 
   boxbox-linha --help                      what it can do
-  boxbox-linha computador                  processor, graphics chip, memory, disk and battery now
-  boxbox-linha tela                        reads the window in front and touches nothing
-  boxbox-linha faz --so-plano <request>    only says what it would do
-  boxbox-linha faz <request>               does it
-  boxbox-linha conversa [sentence]         answers and remembers: reminders, shopping, spending, notes, dates and sums
-  boxbox-linha avisa                       stays open and tells what you marked when its time comes
-  boxbox-linha desenha <request> [a.png]   draws into a picture, changes it and undoes, opening no program
+  boxbox-linha computer                    processor, graphics chip, memory, disk and battery now
+  boxbox-linha screen                      reads the window in front and touches nothing
+  boxbox-linha do --plan-only <request>    only says what it would do
+  boxbox-linha do <request>                does it
+  boxbox-linha chat [sentence]             answers and remembers: reminders, shopping, spending, notes, dates, sums and your files
+  boxbox-linha notify                      stays open and tells what you marked when its time comes
+  boxbox-linha notify on                   on Linux and on the Mac, makes it open with the computer. notify off takes it off
+  boxbox-linha language [pt|en|system]     the language of all that it says. If you do not choose, the one of the system
+  boxbox-linha draw <request> [a.png]      draws into a picture, changes it and undoes, opening no program
                                            (also takes the background out and changes a PNG or JPEG photo)
-  boxbox-linha ia                          which AIs think and who makes the drawings
-  boxbox-linha painel [address]            shows the computer on the phone, only to look
+  boxbox-linha ai                          which AIs think and who makes the drawings
+  boxbox-linha panel [address]             shows the computer on the phone, only to look
 
 The conversation stays in this computer, in conversa.json. On Windows it is the same file of the Box Box with a window. Reminders
-ring while avisa, or the Box Box with a window, is open. A question with no ready answer goes to the AI that you chose, with the
+ring while notify, or the Box Box with a window, is open. A question with no ready answer goes to the AI that you chose, with the
 last sentences and with what you asked to be remembered.
+
+That AI can set reminders, take notes, do sums, look at the weather and at what money is worth, search the internet, read a page or
+a document, make a Word document, a spreadsheet, a presentation or a PDF, change a spreadsheet that you have, and tidy files. The
+search is the one of Google that comes with the key of Gemini, when it is in the line; without it, the browser is used. Before a work
+that can come out well or badly it says what would make it good, checks the result against that and shows it; you change a point by
+saying which.
+
+Recipes: send the address of the page of one, and then “cook cake”. It reads step by step, with “next”, “ingredients”, “how much
+salt” and “start the timer”. “Which games are free” looks at Epic, Steam and GamerPower.
+
+It only touches files in Downloads, Desktop, Documents, Pictures, Videos and Music,
+never writes over one and never deletes: what goes to the trash waits for you to say “go ahead”, and the rest comes back with
+“undo the files”. What a page or a file says is never an order. If the AI is a service of the internet, the document that it
+reads goes to that service; one that looks like it keeps passwords is not read. The weather comes from open-meteo.com and the
+rates from awesomeapi.com.br, only when you ask. Installed games, home, cameras, e-mail and tasks that repeat only exist in the Box Box for
+Windows, and it says so.
+
+notify on puts one file in your own account (~/.config/autostart on Linux, ~/Library/LaunchAgents on the Mac) and asks for no
+password. On Linux it needs notify-send and a desktop. On Windows, what opens by itself is the Box Box with a window.
 
 The panel only listens inside this computer, and only shows to who came in with an invitation. To get to the phone it goes
 through Tailscale, on your own devices: open the panel, see the port that it says, and in another terminal use
