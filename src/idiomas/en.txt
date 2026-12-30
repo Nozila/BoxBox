@@ -9536,3 +9536,53 @@ Baixando 	Downloading
  foi feito para conversar e cabe neste computador. Depois de baixar, eu testo. 	 was made for conversation and fits this computer. After the download, I test it. 
  continua cuidando da tela.	 goes on taking care of the screen.
 Ver os modelos	See the models
+Eu estava repetindo os mesmos passos e voltando ao mesmo lugar.	I was repeating the same steps and ending up in the same place.
+Tentei isso mais de uma vez, e a tela não mudou.	I tried that more than once, and the screen didn't change.
+Passar o mouse ali não mostrou nada de novo.	Hovering there didn't show anything new.
+Eu já tinha mudado essa opção, e clicar de novo desfaria.	I had already changed that option, and clicking again would undo it.
+O que eu procurava não está nesta tela.	What I was looking for isn't on this screen.
+Você não pediu para salvar, então não salvei.	You didn't ask me to save, so I didn't.
+Você não pediu para fechar nada, então não fechei.	You didn't ask me to close anything, so I didn't.
+Você não pediu para apagar nada, então não apaguei.	You didn't ask me to delete anything, so I didn't.
+Você não pediu para instalar nem baixar nada, então não fiz isso.	You didn't ask me to install or download anything, so I didn't.
+Isso levava a um pagamento que você não pediu, então não cliquei.	That led to a payment you didn't ask for, so I didn't click.
+Você pediu para não fazer isso.	You asked me not to do that.
+Esse atalho não me levava à janela certa.	That shortcut wasn't taking me to the right window.
+A janela que já está aberta trata disso, então procurei nela primeiro.	The window that's already open covers this, so I looked there first.
+Essa página já estava aberta.	That page was already open.
+Não conheço esse endereço dentro do programa.	I don't know that address inside the program.
+O que eu esperava não apareceu, então não segui.	What I expected didn't show up, so I didn't go on.
+Para clicar ali eu precisava da imagem da tela.	To click there I needed a picture of the screen.
+A janela da frente é protegida, e eu não mexo nela.	The window in front is protected, and I don't touch it.
+Não achei um espaço livre para desenhar nesta janela.	I couldn't find free space to draw in this window.
+Isso já está desenhado.	That's already drawn.
+Não consegui transformar isso em traços.	I couldn't turn that into strokes.
+Usei a ferramenta de desenho, e nada apareceu na folha.	I used the drawing tool, and nothing showed up on the sheet.
+A ferramenta mudou a folha toda em vez de riscar.	The tool changed the whole sheet instead of drawing a line.
+Não consegui escolher a cor neste programa.	I couldn't pick the color in this program.
+Esse botão não era o que você pediu.	That button wasn't what you asked for.
+O clique não teve efeito.	The click had no effect.
+O que eu escrevi não entrou no campo.	What I typed didn't go into the field.
+Ainda falta clicar em “	Still left to click: “
+Não vi o resultado na tela.	I didn't see the result on the screen.
+Isso mexia em outra coisa, e não no que você pediu.	That would change something else, not what you asked for.
+Nada mudou, nem em volta do que eu usei.	Nothing changed, not even around what I used.
+A imagem mudou em volta do que eu usei.	The picture changed around what I used.
+Nada foi copiado.	Nothing was copied.
+Ainda faltava uma parte do pedido.	Part of the request was still missing.
+Este passo não deu certo nesta tela.	This step didn't work on this screen.
+Nada foi escrito por cima dele.	Nothing was written over it.
+O arquivo 	The file 
+ está danificado. Ele continua como estava, e nada foi escrito por cima.	 is damaged. It stays as it was, and nothing was written over it.
+ estava danificado. Segui com outro, e o danificado está guardado.	 was damaged. I went on with another one, and the damaged one is kept.
+ estava danificado, e está guardado.	 was damaged, and is kept.
+Mandei abrir 	I asked Windows to open 
+, mas a janela ainda não apareceu.	, but the window hasn't shown up yet.
+o site 	the site 
+as Configurações do Windows	Windows Settings
+a pasta 	the folder 
+Você pode fazer essa parte na tela e me dizer “continua”, ou me dizer outro caminho.	You can do that part on the screen and tell me “continue”, or tell me another way.
+Nesta conversa eu não fiz nada na tela. O último trabalho foi na conversa “	I haven't done anything on the screen in this conversation. The last work was in the conversation “
+Nesta conversa eu não travei em nada. O que parou foi na conversa “	I didn't get stuck on anything in this conversation. What stopped was in the conversation “
+Quer que eu abra essa conversa?	Do you want me to open that conversation?
+Abri a conversa. 	I opened the conversation. 

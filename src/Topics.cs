@@ -20,6 +20,8 @@ namespace BoxBox
         }
         /// A work never ends in a conversation it did not begin in: what is said of it while it goes on stays with it. null when the sentence is not about it, or nothing is being done.
         static string Working(Diary d, string text, DateTime now) { return d.Doing == null || Math.Abs((now - Store.Time(d.Doing.Time)).TotalHours) > 12 || !Amid.Holds(text, Amid.State()) ? null : Of(d, d.Doing); }
+        /// The person accepted to go to another conversation: what they said, and the answer, go there too. It is worth for the next sentence only.
+        [ThreadStatic] static Diary taker; [ThreadStatic] static string taken; internal static void Takes(Diary d, string id) { taker = d; taken = id; }
         /// Where the last thing the user said is.
         public static string Now(Diary d) { for (int i = d.Talk.Count - 1; i >= 0; i--) if (d.Talk[i].Mine) return d.Talk[i].Topic ?? Day; return Day; }
 
@@ -53,6 +55,7 @@ namespace BoxBox
         static string Settled(string p) { Match m = Regex.Match(p, @"^(.+?) (?:e|and) (.+)$"); return m.Success && Recall.Stems(m.Groups[1].Value).Count > 1 && !Regex.IsMatch(m.Groups[1].Value, Points) ? m.Groups[1].Value + " e " + Regex.Replace(m.Groups[2].Value, Points, "").Trim() : p; }
         static string Worded(Diary d, string text, DateTime now, bool quick)
         {
+            if (taker == d && taken != null) { string to = taken; taker = null; taken = null; if (Get(d, to) != null) { d.Into = null; d.Picked = d.Unsure = d.Aloud = false; return to; } }
             { string work = Working(d, text, now); if (work != null) { d.Into = null; d.Picked = d.Unsure = d.Aloud = false; return work; } } string into = d.Into, p = Talk.Plain(text ?? "").Trim(); bool picked = d.Picked; d.Into = null; d.Picked = d.Unsure = false; if (into != null || quick) d.Aloud = false; List<string> says = Recall.Stems(text ?? ""); bool goes = Regex.IsMatch(p, Joins) || says.Count == 0, own = !goes && Alone(p, says.Count), acts = Reflex.Acts(text ?? "");
             if (into != null && into != New && (into == Day || Get(d, into) != null))
             {

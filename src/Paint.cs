@@ -62,9 +62,14 @@ namespace BoxBox
             }
             catch (COMException) { return false; }
         }
+        /// The Paint of Windows 10 shows four sizes and no ruler, but the plus and minus of the number pad make the brush one dot wider or thinner. Down to the thinnest first, because it never says how wide it is.
+        void Keyed_(int px, Sight w)
+        {
+            if (!Regex.IsMatch(w.App ?? "", "^mspaint", RegexOptions.IgnoreCase) || !Front(w.Window)) return; int to = Math.Max(1, Math.Min(px, 80)); if (wide < 1) { for (int i = 0; i < 90; i++) { Down(new int[] { 17, 109 }); Thread.Sleep(4); } wide = 1; Thread.Sleep(120); } while (wide != to) { bool more = wide < to; Down(new int[] { 17, more ? 107 : 109 }); wide += more ? 1 : -1; Thread.Sleep(6); } Thread.Sleep(120);
+        }
         void Thick(int px, Sight w)
         {
-            if (wide == px) return; Spot s = Kit_.Width(w); if (s == null || s.Thing == null) return; string ok = Try<string>(delegate { IUIAutomationRangeValuePattern r = ((IUIAutomationElement)s.Thing).GetCurrentPattern(Range_) as IUIAutomationRangeValuePattern; if (r == null) { IUIAutomationValuePattern v = ((IUIAutomationElement)s.Thing).GetCurrentPattern(Value_) as IUIAutomationValuePattern; if (v == null || v.CurrentIsReadOnly != 0) return null; v.SetValue(px.ToString()); return "sim"; } r.SetValue(Math.Max(r.CurrentMinimum, Math.Min(r.CurrentMaximum, px))); return "sim"; }, 1500); if (ok != null) wide = px;
+            if (wide == px) return; Spot s = Kit_.Width(w); if (s == null || s.Thing == null) { Keyed_(px, w); return; } string ok = Try<string>(delegate { IUIAutomationRangeValuePattern r = ((IUIAutomationElement)s.Thing).GetCurrentPattern(Range_) as IUIAutomationRangeValuePattern; if (r == null) { IUIAutomationValuePattern v = ((IUIAutomationElement)s.Thing).GetCurrentPattern(Value_) as IUIAutomationValuePattern; if (v == null || v.CurrentIsReadOnly != 0) return null; v.SetValue(px.ToString()); return "sim"; } r.SetValue(Math.Max(r.CurrentMinimum, Math.Min(r.CurrentMaximum, px))); return "sim"; }, 1500); if (ok != null) wide = px;
         }
         /// One color, with all its lines. It looks at the longest one at the end: is the color really there?
         string Coat_(Step s, Sight w)

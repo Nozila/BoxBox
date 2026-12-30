@@ -7,7 +7,7 @@ namespace BoxBox
     static partial class Tests
     {
         /// What the person can follow while the agent works, and read again afterwards.
-        static void Steps_() { Func<List<string[]>> had = Apps.Source; Apps.Source = delegate { return new List<string[]> { new string[] { "Bloco de Notas", "notepad" } }; }; Apps.Forget(); try { Walked(); } finally { Apps.Source = had; Apps.Forget(); } }
+        static void Steps_() { Func<List<string[]>> had = Apps.Source; Apps.Source = delegate { return new List<string[]> { new string[] { "Bloco de Notas", "notepad" } }; }; Apps.Forget(); try { Walked(); Inner_(); } finally { Apps.Source = had; Apps.Forget(); } }
         static void Walked()
         {
             Func<Journey, string> tell = delegate(Journey j) { return string.Join(";", j.Steps.ConvertAll<string>(delegate(Stride s) { return s.Say + "=" + s.State + (s.Times > 1 ? "x" + s.Times : ""); }).ToArray()); };
