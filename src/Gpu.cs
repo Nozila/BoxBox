@@ -100,7 +100,7 @@ namespace BoxBox
     }
 
     /// Elevated side, started by the task. It lives only while a game or the stability test needs it and always
-    /// puts back what it changed before leaving. If the ordinary side goes silent, it leaves on its own: at once with no game, and with one, or with another user of Windows on the computer, when the card rests (Parting).
+    /// puts back what it changed before leaving. If the ordinary side goes silent, it leaves on its own: with the game closed and the card resting (Parting).
     static class GpuHelper
     {
         public static int Run()

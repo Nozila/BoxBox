@@ -9440,3 +9440,6 @@ Não sei se a mensagem das 	I don't know whether the message from
 Não sei se chegou: a conexão caiu no meio. Veja lá antes de mandar de novo.	I don't know whether it arrived: the connection dropped halfway. Check there before sending it again.
 Abrir a Steam	Open Steam
 Ver a página da Steam	See the Steam page
+Não consegui mandar a mensagem das 	I couldn't send the message from 
+ Se ainda quiser, responda “manda de novo”.	 If you still want it, reply “send it again”.
+Enquanto outro usuário estava na tela: 	While another user was on screen: 
