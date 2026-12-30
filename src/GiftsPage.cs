@@ -72,8 +72,8 @@ namespace BoxBox
         }
         Button ShopChip(Shop shop, string name, int n, bool on, Action click)
         {
-            Button b = Chip("", click); b.Tag = shop == null ? "" : name; if (on) b.Style = (Style)Window.Resources["Primary"]; string ink = on ? "OnAccent" : "Text"; StackPanel s = new StackPanel(); s.Orientation = Orientation.Horizontal; if (shop != null) { FrameworkElement logo = Logo(shop, 16, ink); logo.Margin = new Thickness(0, 0, 8, 0); s.Children.Add(logo); }
-            TextBlock t = new TextBlock(); t.Text = name; t.FontWeight = FontWeights.SemiBold; t.VerticalAlignment = VerticalAlignment.Center; s.Children.Add(t); TextBlock c = new TextBlock(); c.Text = n.ToString(); c.Margin = new Thickness(7, 0, 0, 0); c.FontWeight = FontWeights.Normal; c.VerticalAlignment = VerticalAlignment.Center; c.SetResourceReference(TextBlock.ForegroundProperty, on ? "OnAccent" : "SoftText"); s.Children.Add(c);
+            Button b = Chip("", click); b.Tag = shop == null ? "" : name; if (on) b.SetResourceReference(Control.BackgroundProperty, "Picked"); string ink = "Text"; /* chosen as in every other row of filters: the strong colour is for the button that does something */ StackPanel s = new StackPanel(); s.Orientation = Orientation.Horizontal; if (shop != null) { FrameworkElement logo = Logo(shop, 16, ink); logo.Margin = new Thickness(0, 0, 8, 0); s.Children.Add(logo); }
+            TextBlock t = new TextBlock(); t.Text = name; t.FontWeight = FontWeights.SemiBold; t.VerticalAlignment = VerticalAlignment.Center; s.Children.Add(t); TextBlock c = new TextBlock(); c.Text = n.ToString(); c.Margin = new Thickness(7, 0, 0, 0); c.FontWeight = FontWeights.Normal; c.VerticalAlignment = VerticalAlignment.Center; c.SetResourceReference(TextBlock.ForegroundProperty, on ? "Text" : "SoftText"); s.Children.Add(c);
             b.Content = s; AutomationProperties.SetName(b, name + ", " + Count(n, "jogo", "jogos") + (on ? Lang.T(", escolhida") : "")); return b;
         }
         /// The drawing of a store in the colour of the text around it. The name is always beside it, so a screen reader skips the drawing.
