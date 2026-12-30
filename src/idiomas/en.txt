@@ -1104,7 +1104,6 @@ Combinado: 	Commitment:
 Combinados	Commitments
 Combinados ouvidos	Commitments heard
 Comece por 	Start with 
-Comece por uma destas	Start with one of these
 Comece reinstalando o driver da NVIDIA com a opção de instalação limpa. Se continuar, teste outra versão e procure a assistência.	Start by reinstalling the NVIDIA driver with the clean installation option. If it continues, try another version, then a repair shop.
 Comecei outro no lugar e guardei o danificado: 	I started a new one in its place and kept the damaged one: 
 Começando	Starting
@@ -1277,7 +1276,6 @@ Diferença de verdade	A real difference
 Diga ou escreva o que pega: arroz 5 quilos 25 reais.	Say or write what you pick up: rice 5 kilos 25 dollars.
 Diga “	Say “
 Digitação	Typing
-Digo se o ganho passa do sobe e desce normal ou se foi acaso.	I tell you whether the gain beats the normal ups and downs or was just chance.
 Diminui a fila de quadros. Com Reflex no jogo, não precisa.	Shortens the frame queue. Not needed if the game has Reflex.
 Dinheiro e combinados	Money and commitments
 Direto no seu computador	Right on your computer
@@ -1662,7 +1660,6 @@ Gravar teste	Record test
 Gravar um benchmark	Record a benchmark
 Gravação em segundo plano	Background recording
 Grave um benchmark antes e outro depois.	Record one benchmark before and one after.
-Grave um trecho do jogo, mude um ajuste e grave o mesmo trecho de novo. O Box Box compara os dois e diz se a diferença é de verdade ou só acaso.	Record a section of the game, change one setting and record the same section again. Box Box compares the two and tells you whether the difference is real or just chance.
 Gráfico	Graph
 Gráfico dos quadros	Frame graph
 Gráficos	Graphics
@@ -2018,7 +2015,6 @@ Nada pedindo atenção	Nothing needs attention
 Nada pedindo atenção agora.	Nothing needs attention right now.
 Nada pendente	Nothing pending
 Nada pendente. Escreva embaixo o que quiser guardar.	Nothing pending. Write below anything you want to save.
-Nada por aqui ainda	Nothing here yet
 Nada sai do computador. Ligue o servidor local no LM Studio.	Nothing leaves the computer. Turn on the local server in LM Studio.
 Nada sai do computador. Usa a placa de vídeo enquanto responde.	Nothing leaves the computer. It uses the graphics card while answering.
 Nada segura este jogo o tempo todo	Nothing holds this game back all the time
@@ -3796,7 +3792,6 @@ Sem informação	No information
 Planilhas das partidas	Match spreadsheets
 Uma leitura a cada 5 segundos, guardada só aqui.	One reading every 5 seconds, kept only here.
 Abrir pasta	Open folder
-Nenhum perfil ainda. Deixe tudo do seu jeito e dê um nome.	No profiles yet. Set everything your way and give it a name.
 Apagar o perfil 	Delete the profile 
 Apagar a tecla de 	Delete the key for 
 Sobe o clock da memória. Riscos ou cores erradas no jogo querem dizer que passou do ponto.	Raises the memory clock. Specks or wrong colors in the game mean you went too far.
@@ -4821,9 +4816,7 @@ Nenhum jogo da Steam ou da Epic neste computador.	No Steam or Epic games on this
 Tudo em dia. A loja só sabe de uma atualização nova quando está aberta.	Everything is up to date. The store only finds out about new updates while it's open.
 Na espera	Waiting
 Para atualizar	To update
-Nada instalado ainda	Nothing installed yet
 Em Biblioteca, escolha Todos, toque em um jogo das suas contas e depois em Instalar. O andamento aparece aqui.	In Library, choose All, click a game from your accounts and then Install. Its progress shows up here.
-Espaço nos discos	Disk space
 Quem ocupa mais	What takes the most space
  em andamento	 in progress
  na espera	 waiting
@@ -5314,7 +5307,6 @@ Volte para o jogo: só gravo com ele na frente.	Go back to the game: I only reco
 Nenhuma gravação ainda.	No recordings yet.
 arquivos	files
 Vídeos e fotos	Videos and photos
-O que você gravar ou fotografar em um jogo aparece aqui, separado por jogo.	Videos and screenshots from your games show up here, grouped by game.
 Foto de 	Screenshot of 
 Mostrar na pasta: 	Show in folder: 
 Mostrar na pasta	Show in folder
@@ -6726,7 +6718,6 @@ As lojas não responderam	The stores didn't answer
 Os arquivos onde elas guardam os jogos não abriram. Tento de novo a cada 2 segundos enquanto esta página está aberta.	The files where they keep the games didn't open. I'll keep trying every 2 seconds while this page is open.
 Tentar agora	Try now
 Tudo em dia.	Everything is up to date.
-Escolha um jogo das suas contas na Biblioteca e toque em Instalar. O andamento aparece aqui.	Choose a game from your accounts in the Library and press Install. Its progress shows up here.
 Ver os meus jogos	See my games
 Também agora	Also now
 , no disco 	, on disk 
@@ -6785,7 +6776,6 @@ Confira a internet e tente de novo.	Check your internet and try again.
 O que aparece aqui delas é da última vez que responderam.	What's shown for them is from the last time they answered.
 Tudo resgatado	All claimed
 Você já pegou os jogos grandes desta vez.	You already have this round's big games.
-Nenhum jogo grande de graça agora	No big games are free now
 Lista pública do GamerPower, que leva à loja.	Public list from GamerPower, which takes you to the store.
 Volta para a lista do que falta resgatar	Goes back to the list of games left to claim
 Tira da frente. Nada muda na loja.	Moves it out of the way. Nothing changes in the store.
@@ -6804,7 +6794,6 @@ Ligue a repetição em Ajustar o gravador.	Turn on the replay in Set up the reco
 Vira vídeo o que acabou de acontecer.	Turns what just happened into a video.
 Guarda a imagem do jogo.	Saves a picture of the game.
 Por imagem	Per frame
-Do processador	CPU use
 Perdidas	Lost
 Quem comprime: 	Compressed by: 
 Lendo a pasta das gravações.	Reading the recordings folder.
@@ -8068,24 +8057,10 @@ Resolução e taxa de atualização.	Resolution and refresh rate.
 Quanto cada disco tem livre.	How much each disk has free.
 Atualizações e drivers que esperam.	Pending updates and drivers.
 Modo de energia e bateria.	Power mode and battery.
-Os jogos grátis da semana.	The free games of the week.
-Jogos pagos que estão saindo de graça.	Paid games going free.
 Outras lojas	Other stores
-A lista do GamerPower, com GOG, itch.io e mais.	The GamerPower list, with GOG, itch.io and more.
 Antes	Before
 Depois	After
-Mude uma coisa só e grave de novo, no mesmo lugar do jogo.	Change only one thing and record again, at the same place in the game.
-E os 1% e 0,1% mais lentos.	And the slowest 1% and 0.1%.
-Com o tempo de cada quadro.	With the time of each frame.
-Calor e consumo	Heat and power
-Do processador e da placa, com clock e uso.	Of the processor and the graphics card, with clock and usage.
-Ainda sem teste	No test yet
-Em Desempenho, com as ventoinhas.	Under Performance, with the fans.
 Driver de vídeo	Graphics driver
-Em Diagnóstico, com a data do seu.	In Diagnostics, with the date of yours.
-O que vale mudar entre um e outro	What's worth changing between the two
-Gráficos do jogo	Game graphics
-Na Biblioteca, em cada jogo.	In the Library, for each game.
 O Windows também guarda as quedas	Windows also keeps a record of crashes
 Histórico de confiabilidade	Reliability history
 Dia por dia, o que travou ou fechou.	Day by day, what froze or closed.
@@ -8100,13 +8075,8 @@ Este computador na rede	This computer on the network
 Endereço dele	Its address
 Tipo de rede no Windows	Network type in Windows
 Antes da primeira gravação	Before the first recording
-Escolher os atalhos	Choose the shortcuts
-Para gravar sem sair do jogo.	To record without leaving the game.
-Escolher a pasta	Choose the folder
-Em qual disco os vídeos ficam.	Which disk the videos stay on.
 Vídeos do gravador do Windows	Videos from the Windows recorder
 Ficam em outra pasta, Vídeos, Capturas.	They are in another folder, Videos, Captures.
-A Biblioteca tem os que você já instalou.	The Library has the ones you already installed.
 não mexi em nada, e não deu para conferir se já estava assim	I didn't touch anything, and couldn't check whether it was already like that
 A curva desta placa mudou desde o desenho, talvez com o driver. Desenhe de novo.	This card's curve has changed since you drew it, maybe with the driver. Draw it again.
 Esta placa só troca isso depois de reiniciar. Como o ajuste é só do jogo, deixei no original.	This card only changes that after a restart. Since the setting is only for the game, I left the original.
@@ -8206,9 +8176,6 @@ Instalado, ainda sem partidas	Installed, no sessions yet
  Quem está com ele: {0}.	 In use by {0}.
 Abrir a mais recente inteira	Open the newest intact one
 Lendo as medições. Leva alguns segundos.	Reading the measurements. It takes a few seconds.
-Abrir a pasta no Windows	Open the folder in Windows
-Se as medições foram gravadas em outro lugar.	If the measurements were recorded somewhere else.
-Voltar à pasta do Box Box	Go back to the Box Box folder
 A que fica junto do programa.	The one beside the program.
 As medições do agente só são gravadas quando quem mede pede. Quando houver uma, ela aparece aqui sozinha.	The agent's measurements are only recorded when whoever measures asks for it. When there's one, it shows up here by itself.
 Onde eu procuro	Where I look
@@ -9945,7 +9912,6 @@ Só no computador	Only on the computer
 O pedido fala deste, e não do outro.	The request is about this one, not the other.
 30 segundos bastam	30 seconds is enough
 A procura parou no meio	The search stopped halfway
-Abra um jogo qualquer, mesmo sem loja ou em disco externo, e ele entra aqui sozinho.	Open any game, even without a store or on an external drive, and it shows up here by itself.
 Benchmark	Benchmark
 Cada jogo aparece aqui assim que eu acho.	Each game shows up here as soon as I find it.
 Em pausa	Paused
@@ -10465,8 +10431,6 @@ Por ordem do que mais ajuda	In order of what helps most
 Queda grave em 30 dias	Serious crash in 30 days
 Quedas graves em 30 dias	Serious crashes in 30 days
 Editor de fotos	Photo editor
-Navegador de exemplo	Sample browser
-Programa de exemplo com nome bem comprido	Sample program with a really long name
 Onde cabe	Room on the disks
  linhas de execução	 threads
 Aceita 	Can do 
@@ -10481,48 +10445,19 @@ O jogo que você abrir entra aqui sozinho, com ou sem loja.	Any game you open sh
 De graça agora	Free right now
 Ver todos	See all
 O que vai rodar os jogos	What will run your games
-Qual destes é um jogo?	Which of these is a game?
-Nenhum programa com janela aberta agora. Abra o jogo e ele aparece aqui.	No program has a window open right now. Open the game and it shows up here.
-São os programas abertos agora. Diga qual é jogo, e ele entra na biblioteca na hora.	These are the programs open right now. Say which one is a game and it joins the library at once.
-Outros jeitos	Other ways
-Escolher o arquivo do jogo	Choose the game file
-Serve para jogo sem loja e em disco externo.	Works for games with no store and on external disks.
-Ver os jogos de graça	See the free games
-Lendo os programas abertos	Reading the open programs
-O Windows não deixou ler os programas	Windows didn't let me read the programs
-Esperando um jogo abrir	Waiting for a game to open
-Olhar de novo	Look again
-Abertos agora	Open now
-Não está na lista	Not on the list
-Escolher o arquivo do jogo.	Choose the game file.
-Aberto há 	Open for 
 Horas	Hours
-Conto a partir de agora	Counted from now on
-Na primeira partida medida	After the first measured session
-É um jogo, guardar	It's a game, keep it
-Procurar nas lojas	Search the stores
 , nunca aberto	, never opened
 Nada baixando	Nothing downloading
 jogo seu fora do disco	game of yours not installed
 jogos seus fora do disco	games of yours not installed
  livres neste computador.	 free on this computer.
-O que você quer baixar?	What do you want to download?
 Prontos para baixar	Ready to download
 Mais jogados primeiro	Most played first
 Nenhuma conta lida neste computador	No account read on this computer
 Entre na Steam, na Epic ou em outra loja uma vez. Os seus jogos aparecem aqui, com o botão de instalar em cada um.	Sign in to Steam, Epic or another store once. Your games show up here, each with its install button.
 Abrir a 	Open 
-Procurar nos seus jogos	Search your games
-Procurar nos seus {0} jogos	Search your {0} games
-Nenhum jogo seu com esse nome.	None of your games has that name.
-A {0} diz antes de baixar, e pergunta o disco	{0} tells you before downloading, and asks for the disk
-Instalar pela {0}	Install with {0}
-Chame alguém para jogar	Invite someone to play
-Ninguém online agora. O convite fica na conversa da Steam até a pessoa entrar.	Nobody is online right now. The invite waits in the Steam chat until they come on.
 amigo offline	friend offline
 amigos offline	friends offline
-Deixar mensagem	Leave a message
-Enquanto ninguém entra	While nobody is on
  jogadas	 played
 Quem	Who
 Offline agora	Offline now
@@ -10540,11 +10475,6 @@ Previsão da sua cidade	The forecast for your city
 me lembra de fazer uma pausa	remind me to take a break
 apaga o teclado	turn off the keyboard light
 abre o Gmail	open Gmail
-Se você marcar agora, a primeira vez é	If you set it now, the first time is
-Quando algo mudar	When something changes
-O que já olho sem você pedir	What I already check without being asked
-Jogos de graça nas lojas	Free games in the stores
-Jogos novos nos discos	New games on the disks
 O que eu faço	What I do
 Em que dias	On which days
 Todo dia	Every day
@@ -10561,22 +10491,12 @@ O pedido	The request
 Precisa	Needs
 Computador ligado e o Box Box perto do relógio	The computer on and Box Box near the clock
 Mudar o texto	Change the text
-Nenhum teste gravado	No test recorded
-O computador está assim agora. O teste guarda estes mesmos números junto com o FPS.	This is the computer right now. The test keeps these same numbers along with the FPS.
 RAM livre	Free RAM
 Em qual jogo	In which game
-Sem teste ainda	No test yet
-Nenhum jogo instalado encontrado. Qualquer um que você abrir serve.	No installed game found. Any game you open will do.
-Para o teste ser justo	For a fair test
-A tela está em {0} de {1} Hz	The screen is at {0} of {1} Hz
 A tela está em {0} Hz	The screen is at {0} Hz
-Com sincronia ligada, o FPS para em 	With sync on, FPS stops at 
-É o máximo dela	That's its highest
  GB de RAM livres	 GB of RAM free
-Sobra para o jogo carregar	Room for the game to load
 Feche programas antes de gravar	Close programs before recording
 Windows em 	Windows on 
-Deixe igual no antes e no depois	Keep it the same before and after
 {0} Hz mudam o jogo?	Does {0} Hz change the game?
 O modo de energia pesa?	Does the power mode matter?
 Qual gráfico custa mais?	Which setting costs the most?
@@ -10597,12 +10517,8 @@ Sai do segundo	Comes from the second
 Abrir {0}	Open {0}
 Mudar a energia	Change the power mode
 Ver o driver	See the driver
-Como você usa este computador?	How do you use this computer?
 Este computador não informa a temperatura	This computer doesn't report its temperature
 Processador em uso	Processor in use
-Termostato esperando	Thermostat waiting
-Ele precisa da temperatura. Se ela aparecer, começa sozinho.	It needs the temperature. If it shows up, it starts by itself.
-Na maior parte do tempo	Most of the time
 Para jogar	For games
 O jogo primeiro	The game first
 Para trabalhar	For work
@@ -10620,4 +10536,71 @@ Programas de fundo	Background programs
 Dá para mudar cada um depois, nesta mesma página.	You can change each one later, on this same page.
 Deixar assim	Set it like this
 De {0} GB	Of {0} GB
-Jogou em	Last played
+Nenhum perfil ainda. O primeiro guarda tudo como está agora:	No profile yet. The first one keeps everything as it is now:
+Sem resposta. Tento de novo sozinho.	No answer. I try again by myself.
+Enquanto isso	Meanwhile
+Um jogo para gravar	A game to record
+Jogar {0} agora	Play {0} now
+Não consegui ler os testes	I could not read the tests
+Lendo os testes	Reading the tests
+O teste guarda estes números, junto com o FPS	The test keeps these numbers, along with the FPS
+Lidos agora	Read just now
+Como você usa este computador	How you use this computer
+Passa para {0}	Changes to {0}
+Quando um jogo abrir	When a game opens
+Conto cada quadro	I count every frame
+Liberado neste computador	Allowed on this computer
+Falta o Liberar, aqui em cima	Allow is still missing, up here
+Ligado, e acalma os programas de fundo	On, and it calms background programs
+Guarda os últimos {0} s	Keeps the last {0} s
+Só quando você pedir	Only when you ask
+Tela em {0} Hz	Screen at {0} Hz
+Onde eu olhei	Where I looked
+Perguntando agora	Asking now
+Não respondeu	No answer
+Nenhuma promoção agora	No promotion now
+Nenhum jogo pago de graça agora	No paid game for free now
+O que acabou de passar	What just happened
+Os três já têm tecla	All three have a key
+Falta 1 de 3	1 of 3 missing
+Faltam {0} de 3	{0} of 3 missing
+Uso até {0} GB	I use up to {0} GB
+Aviso no teto de {0} °C	Warning at the {0} °C ceiling
+Aviso no teto dele	Warning at its ceiling
+Aviso perto de desligar	Warning near shutdown
+Aviso abaixo de {0} GB	Warning below {0} GB
+Aviso quase cheia	Warning when almost full
+Aviso se o FPS travar abaixo	Warning if FPS locks below it
+Com um jogo aberto, eu acompanho	With a game open, I watch
+Como está agora	As it is now
+Mais jogado	Most played
+O que eu já leio aqui, sem você contar	What I already read here, without you telling me
+Pasta das medições	Measurements folder
+Escolher outra	Choose another
+Pasta do Box Box	Box Box folder
+Isto eu já sei responder	I can already answer this
+ °C no processador	 °C on the processor
+Quanto espaço tenho livre?	How much free space do I have?
+ livres em 	 free on 
+Que jogos estão de graça?	Which games are free?
+Perguntar	Ask
+Isto eu faço para você	I do this for you
+O que já dá para conferir hoje	What can be checked today
+Um jogo para começar a contar	A game to start the count
+aparelho na sua rede	device on your network
+aparelhos na sua rede	devices on your network
+Ainda não olhei a sua rede	I have not looked at your network yet
+Nenhum respondeu como câmera. 	None answered as a camera. 
+Um ou dois minutos, e nada sai do computador.	One or two minutes, and nothing leaves the computer.
+Desligado. Ligado, ele mostraria isto agora	Off. If on, it would show this now
+O que ele mostra agora	What it shows now
+Conta com um jogo aberto	Counts with a game open
+Quanto ele mostra	How much it shows
+E os outros?	And the others?
+Nome, fabricante e porta aberta de cada um. Um ou dois minutos, e nada sai do computador.	Name, maker and open ports of each one. One or two minutes, and nothing leaves the computer.
+No cabo ou no receptor	By cable or receiver
+Ligue na USB, e ele aparece aqui sozinho.	Plug it into USB and it shows up here by itself.
+Por Bluetooth	By Bluetooth
+Só os que falam a língua da marca por ele.	Only those that speak the brand's language over it.
+Mouse de outra marca	Mouse of another brand
+Velocidade e botões ficam no Windows.	Speed and buttons are in Windows.
