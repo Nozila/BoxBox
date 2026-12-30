@@ -35,6 +35,28 @@ namespace BoxBox
                 File.WriteAllText(now, "{lixo"); Check("arquivo quebrado não para a atualização", Regain.Give(at, "9.1", "9.2") == 0 && File.ReadAllText(now) == "{lixo");
             });
         }
+        /// One device that thinks for too long: the others go on, and it is named. The devices are invented.
+        static void Tardy_()
+        {
+            using (Toy a = Toy.Web(delegate { return Ok_("{\"on\":true,\"bri\":128}"); })) using (Toy slow = new Toy(delegate(Stream s) { s.ReadByte(); System.Threading.Thread.Sleep(2500); }))
+            {
+                Smart.Port = ":" + a.Port; Lan.Edit(delegate(Lan w) { w.All.Clear(); Thing x = new Thing { Id = "a", Ip = "127.0.0.1", Name = "Luz da sala", Here = true }, y = new Thing { Id = "y", Ip = "127.0.0.1", Name = "Abajur da Bia", Here = true }; x.Doors["wled"] = "1"; y.Doors["yeelight"] = slow.Port.ToString(); w.All.Add(x); w.All.Add(y); }); List<string> silent = new List<string>(); System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); List<HomeAct> l = HomeScenes.Snap(silent, 700); long took = t.ElapsedMilliseconds;
+                Check("cena: quem passou do prazo é dito pelo nome, e os outros entram (" + string.Join(", ", silent.ToArray()) + ")", l.Count == 1 && l[0].Thing == "a" && silent.Count == 1 && silent[0].StartsWith("Abajur da Bia") && silent[0] != "Abajur da Bia" && took < 2300); System.Threading.Thread.Sleep(2600); Check("e a resposta atrasada não muda a lista já entregue", l.Count == 1 && silent.Count == 1);
+                HomeScene s = new HomeScene { Name = "Noite" }; s.All.Add(new HomeAct { Thing = "a", Name = "Luz da sala", On = true }); s.All.Add(new HomeAct { Thing = "y", Name = "Abajur da Bia", On = true }); string said = HomeScenes.Run(s, 700); Check("ativar a cena também diz quem não respondeu a tempo: " + said, said.Contains("1 de 2") && said.Contains("Abajur da Bia: passou do prazo") && !said.Contains("Luz da sala:"));
+            }
+        }
+        /// A relay with the name of the factory may be the button of a gate: one yes, once.
+        static void Relays_()
+        {
+            Func<string, string, string, Thing> make = delegate(string name, string way, string kind) { Thing t = new Thing { Id = "r", Ip = "127.0.0.1", Name = name, Kind = kind, Here = true }; t.Doors[way] = "2"; return t; };
+            foreach (string s in new string[] { "shellyplus1-a8032ab1", "Tasmota", "Relé 2", "Entrada", "Sonoff mini" }) Check("relé que não diz o que liga pergunta uma vez: " + s, Smart.Vague(make(s, "shelly", "plug")) && !Smart.Guards(make(s, "shelly", "plug"))); foreach (string s in new string[] { "Luz da varanda", "TP-LINK_Smart Plug_1A2B", "Cafeteira", "Ventilador do quarto" }) Check("nome claro não pergunta: " + s, !Smart.Vague(make(s, "kasa", "plug"))); Check("luz de verdade e portão não passam por essa pergunta", !Smart.Vague(make("shelly-1", "shelly", "light")) && !Smart.Vague(make("Sala", "wled", null)) && !Smart.Vague(make("Portão", "shelly", "plug")));
+            int sets = 0; using (Toy a = Toy.Web(delegate(string q) { if (q.Contains("Switch.Set")) sets++; return Ok_("{\"switch:0\":{\"output\":false}}"); }))
+            {
+                Smart.Port = ":" + a.Port; Lan.Edit(delegate(Lan w) { w.All.Clear(); w.When = Store.Stamp(DateTime.Now); w.All.Add(make("Entrada", "shelly", "plug")); }); HomeAct act = new HomeAct { Thing = "r", Name = "Entrada", On = true }; HomeScene s = new HomeScene { Name = "Sair" }; s.All.Add(act); string ran = HomeScenes.Run(s); Check("cena não passa por cima da pergunta: " + ran, sets == 0 && ran.Contains("0 de 1") && ran.Contains("portão"));
+                Diary d = new Diary(); Around near = new Around(); near.Now = DateTime.Now; near.Config = new Config(); near.Alone = true; string all = " liga a entrada "; Reply r = HomeTalk.Answer("liga a entrada", all, d, near); Check("sem ninguém aqui, não faz nem deixa a pergunta", r != null && r.Later == null && d.Wish == null && sets == 0); near.Alone = false; r = HomeTalk.Answer("liga a entrada", all, d, near); Check("pela conversa, pergunta antes: " + (r == null ? "" : r.Text), r != null && r.Later == null && d.Wish != null && d.Wish.Tool == "relay" && r.Text.Contains("portão") && sets == 0);
+                string did = HomeTalk.Sure(d.Wish.Tool, d.Wish.Data); Check("com o sim, faz e guarda: " + did, sets == 1 && Lan.Now.Find("r").Sure); r = HomeTalk.Answer("liga a entrada", all, new Diary(), near); if (r != null && r.Later != null) r.Later(); Check("e não pergunta de novo", r != null && r.Later != null && sets == 2); Thing seen = make("Entrada", "shelly", "plug"); Lan w_ = Lan.Now; Lan.Merge(w_, new List<Thing> { seen }, w_.Gate, DateTime.Now); Check("o sim continua depois de olhar a rede outra vez", seen.Sure);
+            }
+        }
         /// A list that is written while it is read, so that the size of it is nowhere in memory.
         sealed class Brook : Stream
         {

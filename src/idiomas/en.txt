@@ -16987,3 +16987,16 @@ A nova ainda não tinha terminado de abrir depois de 	The new one had not finish
  min. Pode ser só este computador ocupado, então na próxima vez espero o dobro.	 min. It may only be this computer being busy, so next time I wait twice as long.
 Não consegui anotar a hora de fechar, então não abri a porta. Tente de novo; se repetir, veja se o disco está cheio.	I could not write down when to close it, so I did not open the port. Try again; if it happens again, check if the disk is full.
 , passou da hora de fechar	, past its closing time
+: passou do prazo de 	: did not answer within 
+ s sem responder.	 s.
+ (passou do prazo)	 (took too long)
+: o nome desse relé não diz o que ele liga, e um relé pode ser o botão de um portão.	: the name of this relay does not say what it turns on, and a relay can be the button of a gate.
+ Confirme uma vez em Rede de casa, na linha dele.	 Confirm it once in Home network, on its line.
+ Se não abrir nem fechar a casa, libere uma vez.	 If it does not open or close the house, allow it once.
+Não é portão, pode usar	Not a gate, use it
+ Peça uma vez quando estiver aqui, para confirmar.	 Ask once when you are here, to confirm.
+ Se não for, libero esse relé daqui para a frente e 	 If it is not, I allow this relay from now on and 
+ligo	turn it on
+desligo	turn it off
+ agora.	 now.
+Esse aparelho não está mais na lista da rede.	That device is no longer in the network list.

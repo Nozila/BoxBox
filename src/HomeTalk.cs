@@ -17,7 +17,7 @@ namespace BoxBox
 
         internal static Reply Answer(string text, string all, Diary d, Around a)
         {
-            if (Lang.En) all = Turn(all); return Door(all, d, a) ?? Lend.Came(text, d, a) ?? Who(all, a.Now) ?? Camera(all, a.Now) ?? HomeScenes.Answer(text, all, Meant, Later) ?? Done_(Meant(all));
+            if (Lang.En) all = Turn(all); return Door(all, d, a) ?? Lend.Came(text, d, a) ?? Who(all, a.Now) ?? Camera(all, a.Now) ?? HomeScenes.Answer(text, all, Meant, Later) ?? Done_(Meant(all), d, a);
         }
         /// The same requests in English, turned into the ones the rules know.
         static string Turn(string all)
@@ -71,13 +71,22 @@ namespace BoxBox
         /// After the yes of the person, with exactly what the question said.
         internal static string Sure(string tool, string data)
         {
-            try { object o = Ai.Js().DeserializeObject(data); if (tool == "beam") return Lend.Sure(o); int port = Convert.ToInt32(Ai.Get(o, "port")); string kind = Ai.Get(o, "kind") as string; string to = Ai.Get(o, "to") as string; if (to != null) { Thing t = Lan.Now.Find(Ai.Get(o, "id") as string); if (t == null || t.Ip != to) return Lang.T("Esse aparelho mudou de endereço depois da pergunta. Peça de novo."); } Portal p = Find(); if (tool == "open") { p.Open(port, kind, Ai.Get(o, "mine") as string, Convert.ToInt32(Ai.Get(o, "seconds")), to); p.Read(); return (p.Gaps.Exists(delegate(Gap g) { return g.Outside == port && g.Kind == kind; }) ? Lang.T("Porta aberta: ") : Lang.T("O roteador aceitou, mas a porta não aparece na lista dele: ")) + port + " " + kind + "." + (Portal.Shared(p.Outside) ? Lang.T(" O seu provedor divide o endereço, então quem está fora ainda pode não conseguir entrar.") : ""); } p.Read(); Gap x = p.Gaps.Find(delegate(Gap g) { return g.Outside == port && g.Kind == kind; }); if (x == null) return Lang.T("Essa porta não estava aberta por UPnP."); p.Close(x); return Lang.T("Porta fechada: ") + port + " " + kind + "."; }
+            try { object o = Ai.Js().DeserializeObject(data); if (tool == "beam") return Lend.Sure(o); if (tool == "relay") return Relay(o); int port = Convert.ToInt32(Ai.Get(o, "port")); string kind = Ai.Get(o, "kind") as string; string to = Ai.Get(o, "to") as string; if (to != null) { Thing t = Lan.Now.Find(Ai.Get(o, "id") as string); if (t == null || t.Ip != to) return Lang.T("Esse aparelho mudou de endereço depois da pergunta. Peça de novo."); } Portal p = Find(); if (tool == "open") { p.Open(port, kind, Ai.Get(o, "mine") as string, Convert.ToInt32(Ai.Get(o, "seconds")), to); p.Read(); return (p.Gaps.Exists(delegate(Gap g) { return g.Outside == port && g.Kind == kind; }) ? Lang.T("Porta aberta: ") : Lang.T("O roteador aceitou, mas a porta não aparece na lista dele: ")) + port + " " + kind + "." + (Portal.Shared(p.Outside) ? Lang.T(" O seu provedor divide o endereço, então quem está fora ainda pode não conseguir entrar.") : ""); } p.Read(); Gap x = p.Gaps.Find(delegate(Gap g) { return g.Outside == port && g.Kind == kind; }); if (x == null) return Lang.T("Essa porta não estava aberta por UPnP."); p.Close(x); return Lang.T("Porta fechada: ") + port + " " + kind + "."; }
             catch (PortalTrouble e) { return e.Message; } catch (ArgumentException) { return Lang.T("Não consegui fazer isso."); } catch (InvalidCastException) { return Lang.T("Não consegui fazer isso."); } catch (UriFormatException) { return Lang.T("O roteador não respondeu."); } catch (Exception e) { return Ui.Broke_(e); }
         }
         // ---- televisions and speakers of the network
         /// One thing to do with one device of the house, or null when the sentence is about something else.
         internal static HomeAct Meant(string all) { return Remote(all) ?? Light(all); }
-        static Reply Done_(HomeAct a) { return a == null ? null : Later(delegate { return HomeScenes.Do(a); }); }
+        static Reply Done_(HomeAct x, Diary d, Around a)
+        {
+            if (x == null) return null; Thing t = x.What == null ? Lan.Now.Find(x.Thing) : null; if (t == null || !Smart.Vague(t)) return Later(delegate { return HomeScenes.Do(x); }); if (a.Alone) return new Reply(Smart.Unsure(t) + Lang.T(" Peça uma vez quando estiver aqui, para confirmar."));
+            Wish w = new Wish(); w.Plug = Id; w.Tool = "relay"; w.Data = Ai.Js().Serialize(Ai.Map("id", t.Id, "on", x.On, "bright", x.Bright)); w.Time = Store.Stamp(a.Now); d.Wish = w; d.Dirty = true; return new Reply(w.Ask = Smart.Unsure(t) + Lang.T(" Se não for, libero esse relé daqui para a frente e ") + (x.On ? Lang.T("ligo") : Lang.T("desligo")) + Lang.T(" agora.") + Lang.T("\nPara fazer, diga “pode fazer”."));
+        }
+        /// The yes to a relay: it is kept, and what was asked is done.
+        static string Relay(object o)
+        {
+            string id = Ai.Get(o, "id") as string; Thing t = Lan.Now.Find(id); if (t == null) return Lang.T("Esse aparelho não está mais na lista da rede."); if (!Smart.Allow(id)) return Lang.T("Não consegui gravar. Tente de novo."); try { return HomeScenes.Do(new HomeAct { Thing = id, Name = t.Title, On = Ai.Yes(o, "on"), Bright = Convert.ToInt32(Ai.Get(o, "bright") ?? -1) }); } catch (HomeTrouble e) { return e.Message; }
+        }
         static HomeAct Remote(string all)
         {
             Match v = Regex.Match(all, @"^ (?:pode )?(?:coloca|coloque|poe|bota|deixa) (?:o )?volume d[ao] (.+?) (?:em|a|pra|para) (\d{1,3})(?: por cento)?" + Until), m = Regex.Match(all, "^ (?:pode )?(aumenta|abaixa|diminui|pausa|pause|continua|liga|ligue|desliga|desligue|silencia) (?:o |a )?(?:volume d[ao] |som d[ao] )?(.+?)" + Until); if (!v.Success && !m.Success) return null; List<Thing> l = Lan.Now.All.FindAll(delegate(Thing t) { return Telly.Can(t).Length > 0 && (t.Kind == "tv" || t.Kind == "speaker"); }); if (l.Count == 0) return null; string who = v.Success ? v.Groups[1].Value : m.Groups[2].Value; if (!Regex.IsMatch(" " + who + " ", " (?:tv|televisao|caixa|chromecast|som) ") && l.Find(delegate(Thing x) { return Talk.Plain(x.Title) == who; }) == null) return null; Thing one = Named(l, who, delegate(Thing x) { return x.Title; }); if (one == null) return null;
