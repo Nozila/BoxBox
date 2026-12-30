@@ -8330,3 +8330,4 @@ Para que serve, teto e permissões: 	What it is for, ceiling and permissions:
 Está aqui, mas para conversar com ele por esta tela falta o 	It is here, but to talk to it from this screen you still need 
 , do projeto do protocolo. O Box Box não instala: quando você instalar, ele aparece aqui.	, from the project of the protocol. Box Box does not install it: once you do, it shows up here.
 Abrir o site	Open the site
+Escolha o serviço	Choose the service
