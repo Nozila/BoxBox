@@ -2,7 +2,8 @@
 use boxbox_agente::agent::Stop;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::routine::{self, Routine};
-use std::fs::{create_dir_all, read_to_string, rename, OpenOptions};
+use boxbox_sistema::{place, vault};
+use std::fs::{create_dir_all, read, read_to_string, rename, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -10,7 +11,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// The file of the ways that worked.
 pub fn file() -> Option<PathBuf> {
     let from = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute());
-    let folder = if cfg!(target_os = "macos") {
+    let folder = if cfg!(windows) {
+        from("APPDATA")?.join("Box Box")
+    } else if cfg!(target_os = "macos") {
         from("HOME")?.join("Library/Application Support/Box Box")
     } else {
         from("XDG_DATA_HOME").or_else(|| Some(from("HOME")?.join(".local/share")))?.join("boxbox")
@@ -27,8 +30,22 @@ pub fn ways(file: &Path) -> Option<Vec<Routine>> {
     }
 }
 
-/// Writes beside and changes at once, so that the old one is never lost by half.
 pub fn keep(file: &Path, ways: &[Routine]) -> std::io::Result<()> {
+    write(file, routine::save(ways).as_bytes())
+}
+
+/// What [`seal`] wrote.
+pub fn unseal(file: &Path) -> std::io::Result<String> {
+    String::from_utf8(vault::open(&read(file)?)?).map_err(|_| ErrorKind::InvalidData.into())
+}
+
+/// Writes what no other account of this computer may read.
+pub fn seal(file: &Path, text: &str) -> std::io::Result<()> {
+    write(file, &vault::close(text.as_bytes())?)
+}
+
+/// Writes beside and changes at once, so that the old one is never lost by half.
+fn write(file: &Path, what: &[u8]) -> std::io::Result<()> {
     if let Some(folder) = file.parent() {
         create_dir_all(folder)?;
     }
@@ -39,7 +56,7 @@ pub fn keep(file: &Path, ways: &[Routine]) -> std::io::Result<()> {
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut how, 0o600);
     let mut out = how.open(&new)?;
-    out.write_all(routine::save(ways).as_bytes())?;
+    out.write_all(what)?;
     out.sync_all()?;
     drop(out);
     rename(&new, file)
@@ -56,12 +73,16 @@ fn offset(s: &str) -> Option<i64> {
 /// not say where that is.
 pub fn now() -> Moment {
     let s = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let zone = crate::screen::tool("/bin/date", &["+%z"], &["TZ"], 5, Stop::default().flag()).ok();
-    Moment::since(i64::try_from(s).unwrap_or(0) + zone.and_then(|z| offset(&z)).unwrap_or(0))
+    let asked = || offset(&crate::screen::tool("/bin/date", &["+%z"], &["TZ"], 5, Stop::default().flag()).ok()?);
+    let zone = if cfg!(windows) { place::offset() } else { asked() };
+    Moment::since(i64::try_from(s).unwrap_or(0) + zone.unwrap_or(0))
 }
 
 /// The language that rules this part of the system, like "pt_BR.UTF-8".
 fn locale(part: &str) -> String {
+    if let Some(name) = place::language() {
+        return name.replace('-', "_");
+    }
     let all = ["LC_ALL", part, "LANG"].into_iter().filter_map(|n| std::env::var(n).ok());
     all.into_iter().find(|v| !v.is_empty()).unwrap_or_default()
 }

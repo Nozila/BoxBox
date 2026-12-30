@@ -53,7 +53,7 @@ namespace BoxBox
         public string Peak { get; set; } public double PeakUse { get; set; } public string PeakTime { get; set; } // who used the graphics chip the most in the last minutes, outside a game
         public List<string> Heavy { get; set; }  // helper programs holding the most memory
         public string Candidate { get; set; }    // last full screen program that is not known as a game
-        public string Lamps { get; set; } // the other things that follow the light of the keyboard, said to the person
+        public LampSeen[] Followers { get; set; } public string Lamps { get; set; } // the other things that follow the light of the keyboard, said to the person
         public int MouseLeft { get; set; } // battery of the wireless mouse, only when it is low; -1 = fine or not known
         public string Problem { get; set; } public bool Dark { get; set; } // Dark: the game has been drawing for a while and no frame was counted
         public const int NoMargin = 99;          // degrees left until NVIDIA's own limit for normal use; negative means past it

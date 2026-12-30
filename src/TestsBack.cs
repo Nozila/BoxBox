@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-
+using System.Threading;
 namespace BoxBox
 {
     static partial class Tests
@@ -30,6 +30,13 @@ namespace BoxBox
                 foreach (string bad in new string[] { "{}", "{\"n\":7}", "{\"n\":\"curto\"}", "{\"n\":\"0123456789abcdef|0123456789\"}", "{\"n\":\"" + new string('a', 65) + "\"}" }) { s.Go("back", bad); Check("número torto é recusado: " + (bad.Length > 40 ? "comprido" : bad), s.Code == 400 && s.Live.State == "on"); }
                 s.Clock[0] += Live.Gone + 1; s.Live.Tick(); s.Go("end", "{}"); Check("quem caiu pode desistir", s.Live.State == "off"); enter(s); s.Clock[0] += Live.Gone + 1; s.Live.Tick(); int before = s.Sill.Asked; s.Go("ask", "{\"back\":true}"); Check("página aberta de novo, sem a chave: pergunta outra vez no computador", s.Live.State == "asking" && s.Sill.Asked == before + 1); s.Sill.Answer(true); s.Box.Door.Live = false; s.Live.Tick(); Check("desligado em Ajustes, acaba", s.Live.State == "off");
             }
+            using (Seat_ s = new Seat_(wall))
+            {
+                enter(s); string was = s.Key; int code_ = 0; byte[] none; Thread slow = new Thread(delegate() { s.Live.Do("touch", Ai.Js().DeserializeObject("{\"key\":\"" + was + "\",\"n\":57,\"do\":[[\"t\",\"velho\"]]}"), s.Leo, out code_, out none); }); slow.Start(); Thread.Sleep(100); string no = back(s); s.Say("touch", "\"n\":0,\"do\":[[\"t\",\"a\"]]"); slow.Join(5000); s.Say("touch", "\"n\":1,\"do\":[[\"t\",\"b\"]]"); Check("um toque de antes, que esperava a vez dele, não cala os de depois da volta: " + s.Hand.All, no == null && code_ == 409 && s.Hand.All == "ta tb");
+            }
+            using (Seat_ s = new Seat_(wall)) { enter(s); s.Hand.Asking = delegate { s.Sill.Stop(); }; s.Say("touch", "\"n\":0,\"do\":[[\"h\",\"w\",1],[\"t\",\"x\"]]"); Check("Parar no meio de um toque: o resto dele não é feito: " + s.Hand.All, s.Live.State == "off" && s.Hand.All == ""); }
+            foreach (string press in new string[] { "[\"d\",0]|u0", "[\"h\",\"w\",1]|s87" }) using (Seat_ s = new Seat_(wall)) { string[] p = press.Split('|'); enter(s); s.Hand.Pressing = delegate { s.Sill.Stop(); }; s.Say("touch", "\"n\":0,\"do\":[" + p[0] + ",[\"t\",\"x\"]]"); Check("Parar no instante em que algo é apertado: fica solto: " + s.Hand.All, s.Live.State == "off" && s.Hand.All.EndsWith(p[1])); }
+            using (Seat_ s = new Seat_(wall)) { enter(s); s.Say("look", "\"k\":7"); string was = s.Key; s.Key = get(s.Go("ask", "{\"back\":true}"), "key"); byte[] late = s.Live.Look(Ai.Js().DeserializeObject("{\"k\":7}"), was); s.Say("look", "\"k\":1"); Check("página recarregada: a imagem que a de antes ainda esperava não prende a conta da nova", was != s.Key && late == null && s.Raw != null); }
             using (Seat_ s = new Seat_(wall)) { s.Enter(); Check("página antiga: não há volta combinada", back(s) != null && Convert.ToInt32(Ai.Get(s.Go("how", "{}"), "back")) == 0); s.Say("touch", "\"n\":0,\"do\":[[\"h\",\"w\",1]]"); s.Hand.Did.Clear(); s.Go("ask", "{}"); Check("página recarregada: solta o que a de antes segurava", s.Hand.All == "s87" && s.Live.State == "on"); s.Clock[0] += Live.Gone + 1; s.Live.Tick(); Check("e ela cai em 20 segundos, como antes", s.Live.State == "off"); }
         }
     }

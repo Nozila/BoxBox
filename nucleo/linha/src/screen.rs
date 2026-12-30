@@ -1,5 +1,5 @@
-//! The screen of this system, for the agent. Everything is asked of the programs themselves, the way a screen reader does: the
-//! mouse of the person is never moved, and what a program does not offer is said to be impossible, with the reason.
+//! The screen of this system, for the agent. Everything is asked of the programs themselves, the way a screen reader does: on Linux
+//! and Mac the mouse of the person is never moved, on Windows it is borrowed for what cannot be used otherwise, and what a program does not offer is said to be impossible, with the reason.
 use boxbox_agente::agent::Stop;
 use boxbox_agente::hands::{Click, Look, Lost, Pieces, Place, Screen, Shot};
 use boxbox_agente::sight::mark;
@@ -159,6 +159,10 @@ pub trait Hands {
     fn point(&mut self, _at: (i32, i32), _how: Click) -> Result<(), Lost> {
         Err(cannot("clicar por um ponto da imagem eu ainda não sei neste sistema"))
     }
+    /// The mouse stays over a thing, to read what it says about itself. It goes back at the next look.
+    fn hover(&mut self, _at: usize) -> Result<(), Lost> {
+        Err(Lost::Unable)
+    }
     /// How long the longest side of the pictures should be, for an AI that wants them larger than the others do.
     fn wide(&mut self, _most: usize) {}
     /// A whole shortcut.
@@ -188,8 +192,18 @@ fn system(stop: &Stop) -> Option<Box<dyn Hands>> {
     } else if cfg!(target_os = "macos") {
         Some(Box::new(crate::mac::Mac::new(stop)))
     } else {
-        None
+        windows(stop)
     }
+}
+
+#[cfg(windows)]
+fn windows(stop: &Stop) -> Option<Box<dyn Hands>> {
+    Some(Box::new(crate::windows::Windows::new(stop)))
+}
+
+#[cfg(not(windows))]
+fn windows(_: &Stop) -> Option<Box<dyn Hands>> {
+    None
 }
 
 /// The screen of now, for the agent.
@@ -282,7 +296,7 @@ impl Screen for Reader {
     fn look(&mut self) -> Result<Look, Lost> {
         self.turn += 1;
         let Some(system) = self.system.as_mut() else {
-            return Err(cannot("No Windows quem lê a tela é o programa principal do Box Box."));
+            return Err(cannot("neste sistema eu ainda não sei ler a tela"));
         };
         self.seen = closed(String::new());
         self.seen = system.look(&self.request).map_err(Lost::Broken)?;
@@ -310,6 +324,10 @@ impl Screen for Reader {
 
     fn point(&mut self, turn: u64, at: (i32, i32), how: Click) -> Result<(), Lost> {
         self.aimed(turn)?.point(at, how)
+    }
+
+    fn hover(&mut self, at: Place) -> Result<(), Lost> {
+        self.fresh(at.turn)?.hover(at.index)
     }
 
     fn stroke(&mut self, turn: u64, line: &[(i32, i32)]) -> Result<(), Lost> {

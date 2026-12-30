@@ -60,9 +60,10 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 ![Tarefas: uma meta em andamento, com os pontos já conferidos e o que falta](docs/telas/tarefas.png)
 
 - **Metas.** "Compara três monitores de até 1.500 reais e escolhe um." Ele divide o pedido, faz, confere cada ponto e diz o que faltou.
-- **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6", "quando chegar um PDF nos downloads, me avisa". O que usa a tela espera o jogo fechar.
+- **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6", "quando chegar um PDF nos downloads, me avisa", ou uma vez só: "amanhã às 8h abre o YouTube". O que usa a tela espera o jogo fechar, e o que passou da hora com o PC desligado vira um aviso com o botão Fazer agora.
 - **Arquivos em ordem.** Organiza pastas por tipo ou por mês, mostra antes o que vai mover, nunca apaga e desfaz tudo.
-- **Lê o seu e-mail, se você ligar.** Conta os não lidos, avisa quando chega o de alguém e responde sobre eles. Só lê: não marca, não apaga e não envia.
+- **Lê e responde o seu e-mail, se você ligar.** Conta os não lidos e avisa quando chega o de alguém. "Responde o e-mail da Ana: topo" mostra para quem vai, o assunto e o texto, e só envia depois do seu sim. Nunca marca nem apaga.
+- **Conta o que você perdeu.** "O que aconteceu enquanto eu estava fora?" junta o que foi feito, o que não deu e o que vem a seguir, só com o que está anotado.
 - **Cuida da casa.** "Apaga a luz da sala", pelo seu [Home Assistant](https://www.home-assistant.io) ou direto em lâmpadas e tomadas de algumas marcas. Fechaduras, alarmes e portões ficam de fora.
 - **Rede e câmeras.** Mostra quem está no seu Wi-Fi e as portas abertas no roteador, abre as câmeras da casa e avisa quando algo se mexe. Controla o volume e a pausa de TVs e caixas de som. Só olha a rede quando você pede, e as imagens ficam no seu computador, a não ser que você ligue o envio. Abre porta no roteador para um aparelho da casa, com hora para fechar, e manda um vídeo ou uma foto para a TV, sempre depois do seu sim.
 

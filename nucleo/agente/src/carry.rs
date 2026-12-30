@@ -126,6 +126,14 @@ fn follow(mouse: &mut dyn Mouse, line: &[Point]) -> End {
         }
         mouse.rest(4);
     }
+    // A program that was still busy with the points before may lose the last one, and what is dropped there is refused: once it had
+    // time, it sees the mouse arrive again.
+    if let [.., before, last] = line {
+        mouse.rest(100);
+        if !mouse.walk(*before) || !mouse.walk(*last) {
+            return End::Broken;
+        }
+    }
     for _ in 0..8 {
         mouse.rest(20);
         if mouse.halted() {
@@ -210,7 +218,7 @@ mod tests {
             let end = along(&mut m, &line);
             (end, m.steps, m.said)
         };
-        assert_eq!(run(99, 99, true), (End::Dropped, line.len(), "170,100".to_owned()));
+        assert_eq!(run(99, 99, true), (End::Dropped, line.len() + 2, "170,100".to_owned()));
         assert_eq!(run(5, 99, true), (End::Halted, 6, "10,10".to_owned()));
         assert_eq!(run(99, 3, true), (End::Covered, 16, "10,10".to_owned()));
         assert_eq!(run(5, 99, false).2, "esc 10,10");

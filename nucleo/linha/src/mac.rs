@@ -1,20 +1,27 @@
 //! The front window of a Mac, as the programs describe it to screen readers. It is read and used through `osascript`, that comes
-//! with the system, and only after the person let it in the settings of the Mac, in Privacy, Accessibility.
-use crate::screen::{add, cannot, closed, deaf, private, secret, tool, Hands, Trouble, SECRET, YOURS};
+//! with the system, and only after the person let it in the settings of the Mac, in Privacy, Accessibility. The picture of a
+//! window comes from `screencapture`, also of the system, and needs Screen Recording in the same place.
+use crate::picture::{Picture, SIDE};
+use crate::screen::{add, cannot, closed, deaf, private, secret, tool, Hands, Trouble, HIDDEN, SECRET, YOURS};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::apps;
-use boxbox_agente::hands::{Click, Lost};
+use boxbox_agente::hands::{Click, Lost, Pieces, Shot};
 use boxbox_agente::json::Json;
 use boxbox_guarda::guard::{Area, Sight, Spot};
 use boxbox_guarda::text::{plain, short};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 const TOOL: &str = "/usr/bin/osascript";
 const OPENER: &str = "/usr/bin/open";
+const CAMERA: &str = "/usr/sbin/screencapture";
 const DENIED: &str = "O Mac ainda não deixou eu ler a tela. Libere em Ajustes do Sistema, Privacidade e Segurança, Acessibilidade, e tente de novo.";
+const BLIND: &str = "O Mac ainda não deixou eu tirar a imagem de uma janela. Libere em Ajustes do Sistema, Privacidade e Segurança, Gravação de Tela, e tente de novo.";
+const UNSURE: &str = "não consegui confirmar na tela qual é a janela certa, então não tirei a imagem";
 const ODD: &str = "O Mac respondeu de um jeito que eu não entendi.";
 const MOVED: &str = "A janela mudou enquanto eu lia. Tente de novo.";
+/// The largest file of a picture that is opened.
+const HEAVIEST: u64 = 1 << 28;
 /// The longest text that goes in one call.
 const LONGEST: usize = 100_000;
 
@@ -59,7 +66,7 @@ function run(argv) {
   for (var w = 0; w < titles.length && w < 5; w++) {
     var out = [];
     if (argv.indexOf(String(w), 2) > 0) walk(windows[w], 0, out, '');
-    all.push({ titulo: titles[w] || '', coisas: out });
+    all.push({ titulo: titles[w] || '', coisas: out, at: get(function () { return windows[w].position(); }, []), size: get(function () { return windows[w].size(); }, []) });
   }
   return JSON.stringify({ app: p.name(), janelas: all });
 }
@@ -110,9 +117,10 @@ function run(argv) {
     return end('ok');
   }
 
-  var it = w;
-  argv[4].split('/').forEach(function (i) { it = it.uiElements[Number(i)]; });
-  if (get(function () { return it.role(); }, '') !== argv[5] || called(it) !== argv[6]) return end('mudou');
+  // By a point there may be nothing known there, and then it starts at the window.
+  var it = w, chain = [];
+  if (argv[4]) argv[4].split('/').forEach(function (i) { it = it.uiElements[Number(i)]; chain.push(it); });
+  if (argv[4] && (get(function () { return it.role(); }, '') !== argv[5] || called(it) !== argv[6])) return end('mudou');
   if (get(function () { return it.enabled(); }, true) === false) return end('mudou');
   if (get(function () { return it.subrole(); }, '') === 'AXSecureTextField' && what !== 'foco') return end('senha');
   if (what === 'foco') {
@@ -123,18 +131,49 @@ function run(argv) {
     try { it.value = argv[7]; } catch (e) { return end('nao'); }
     return JSON.stringify({ r: 'ok', tem: String(get(function () { return it.value(); }, '')) });
   }
-  var names = get(function () { return it.actions.name(); }, []);
-  var want = { clicar: ['AXPress', 'AXPick'], duplo: ['AXOpen'], direito: ['AXShowMenu'] }[what];
-  for (var a = 0; a < want.length; a++) {
-    if (names.indexOf(want[a]) < 0) continue;
-    it.actions.byName(want[a]).perform();
-    return end('ok');
+  // Whether it took it.
+  var press = function (x, how) {
+    var names = get(function () { return x.actions.name(); }, []);
+    var want = { clicar: ['AXPress', 'AXPick'], duplo: ['AXOpen'], direito: ['AXShowMenu'] }[how];
+    for (var a = 0; a < want.length; a++) {
+      if (names.indexOf(want[a]) < 0) continue;
+      x.actions.byName(want[a]).perform();
+      return true;
+    }
+    if (how !== 'clicar' || !/^AX(Row|Cell)$/.test(get(function () { return x.role(); }, ''))) return false;
+    try { x.selected = true; } catch (e) { return false; }
+    return true;
+  };
+  if (what === 'ponto') {
+    var x = Number(argv[7]), y = Number(argv[8]), how = argv[9];
+    var now = get(function () { return w.position().concat(w.size()); }, []).map(Math.trunc).join(' ');
+    if (now !== argv[10]) return end('mudou');
+    // Down to the smallest thing that is there, and then up to the first one that takes a click.
+    for (var deep = 0; deep < 25; deep++) {
+      var under = it.uiElements, best = -1, least = Infinity;
+      var spots = get(function () { return under.position(); }, []), sizes = get(function () { return under.size(); }, []);
+      for (var u = 0; u < spots.length; u++) {
+        var o = spots[u], z = sizes[u];
+        if (!o || !z || x < o[0] || y < o[1] || x > o[0] + z[0] || y > o[1] + z[1] || z[0] * z[1] > least) continue;
+        best = u; least = z[0] * z[1];
+      }
+      if (best < 0) break;
+      it = under[best]; chain.push(it);
+    }
+    while (chain.length) {
+      var one = chain.pop(), field = /^AX(TextField|TextArea|ComboBox)$/.test(get(function () { return one.role(); }, ''));
+      if (get(function () { return one.subrole(); }, '') === 'AXSecureTextField') return end('senha');
+      if (field && /senha|password|passphrase|cvv|^\s*terminal/i.test(called(one))) return end('senha');
+      if (get(function () { return one.enabled(); }, true) === false) return end('nao');
+      if (field && how === 'clicar') {
+        try { one.focused = true; } catch (e) { return end('nao'); }
+        return end('ok');
+      }
+      if (press(one, how)) return end('ok');
+    }
+    return end('nao');
   }
-  if (what === 'clicar' && (argv[5] === 'AXRow' || argv[5] === 'AXCell')) {
-    try { it.selected = true; } catch (e) { return end('nao'); }
-    return end('ok');
-  }
-  return end('nao');
+  return end(press(it, what) ? 'ok' : 'nao');
 }
 "#;
 
@@ -150,8 +189,82 @@ function run(argv) {
 }
 "#;
 
+/// The number that the window has for who draws the screen: "ok" and the number, "licenca" when the person did not allow pictures
+/// yet, or "nao" when it is not sure which one it is. argv: process, title, and where the window is, in four numbers.
+const NUMBER: &str = r#"
+function run(argv) {
+  ObjC.import('CoreGraphics');
+  var end = function (r, id) { return JSON.stringify({ r: r, id: String(id || '') }); };
+  var may = true;
+  try {
+    ObjC.bindFunction('CGPreflightScreenCaptureAccess', ['bool', []]);
+    ObjC.bindFunction('CGRequestScreenCaptureAccess', ['bool', []]);
+    may = $.CGPreflightScreenCaptureAccess();
+    // The system asks once, and puts us in the list where the person allows it.
+    if (!may) $.CGRequestScreenCaptureAccess();
+  } catch (e) { }
+  if (!may) return end('licenca');
+  // Only what is on the screen, without the things of the desk.
+  var all = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1 | 16, 0))) || [];
+  var here = all.filter(function (w) {
+    var b = w.kCGWindowBounds || {};
+    return w.kCGWindowOwnerPID === Number(argv[0]) && [b.X, b.Y, b.Width, b.Height].every(function (v, i) { return Math.abs(v - Number(argv[2 + i])) < 2; });
+  });
+  var name = function (w) { return String(w.kCGWindowName || '').trim(); };
+  var sure = here.filter(function (w) { return name(w) === argv[1]; });
+  if (!sure.length) sure = here.filter(function (w) { return !name(w); });
+  return sure.length === 1 ? end('ok', sure[0].kCGWindowNumber) : end('nao');
+}
+"#;
+
 /// One run of a script with these words.
 type Ask = dyn Fn(&str, &[&str]) -> Result<String, Trouble>;
+
+/// The PNG of the window with this number, and of nothing that is over it.
+type Camera = dyn Fn(&str) -> Result<Vec<u8>, Trouble>;
+
+/// A folder that only this person opens, and that goes away with what is in it.
+struct Folder(PathBuf);
+
+impl Folder {
+    fn new() -> std::io::Result<Folder> {
+        let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+        let path = std::env::temp_dir().join(format!("boxbox-janela-{}-{now}", std::process::id()));
+        let mut how = std::fs::DirBuilder::new();
+        how.recursive(false);
+        #[cfg(unix)]
+        std::os::unix::fs::DirBuilderExt::mode(&mut how, 0o700);
+        // It fails when somebody made one with this name before.
+        how.create(&path)?;
+        Ok(Folder(path))
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// The tool of the system only writes to a file, so the picture is on the disk until it is read, in a folder of its own.
+fn photo(number: &str, stop: &Stop) -> Result<Vec<u8>, Trouble> {
+    let said = |e: std::io::Error| Trouble::Said(e.to_string());
+    let folder = Folder::new().map_err(said)?;
+    let file = folder.0.join("janela.png");
+    // Without the sound and without the shadow.
+    tool(CAMERA, &["-x", "-o", "-t", "png", "-l", number, &file.to_string_lossy()], &[], 20, stop.flag())?;
+    if std::fs::symlink_metadata(&file).map_err(said)?.len() > HEAVIEST {
+        return Err(Trouble::Said("a imagem é grande demais".to_owned()));
+    }
+    std::fs::read(&file).map_err(said)
+}
+
+/// The picture is of the whole window, in points of any size. Otherwise nothing is clicked by it.
+fn whole(p: &Picture, window: Area) -> bool {
+    let (Ok(w), Ok(h)) = (usize::try_from(window.w), usize::try_from(window.h)) else { return false };
+    let (across, down) = (p.wide * h, p.high * w);
+    p.wide >= w && down > 0 && across.abs_diff(down) * 50 <= down
+}
 
 /// What the system does not let us do has its own reason; everything else says what it was.
 fn reason(e: Trouble) -> String {
@@ -194,6 +307,11 @@ struct Seen {
     name: String,
     kind: String,
     secret: bool,
+    place: Area,
+}
+
+fn holds(a: Area, (x, y): (i32, i32)) -> bool {
+    a.w > 0 && a.h > 0 && x >= a.x && y >= a.y && x <= a.x + a.w && y <= a.y + a.h
 }
 
 fn read(ask: &Ask, who: &Who, request: &str) -> Result<(Sight, Vec<Seen>), String> {
@@ -232,14 +350,14 @@ fn read(ask: &Ask, who: &Who, request: &str) -> Result<(Sight, Vec<Seen>), Strin
 }
 
 fn window(app: &str, i: usize, w: &Json) -> (Sight, Vec<Seen>) {
-    let mut s = Sight { app: app.to_owned(), title: w.text("titulo"), window: i as u64 + 1, deep: i, ..Sight::default() };
+    let mut s = Sight { app: app.to_owned(), title: w.text("titulo"), window: i as u64 + 1, deep: i, place: area(w), ..Sight::default() };
     let mut seen = Vec::new();
     for x in w.get("coisas").map(Json::list).unwrap_or_default() {
         if s.address.is_empty() {
             s.address = x.text("page");
         }
         let Some(spot) = spot(x) else { continue };
-        let (kind, secret) = (spot.kind.clone(), spot.secret);
+        let (kind, secret, place) = (spot.kind.clone(), spot.secret, spot.place);
         if !add(&mut s, spot) {
             continue;
         }
@@ -248,9 +366,20 @@ fn window(app: &str, i: usize, w: &Json) -> (Sight, Vec<Seen>) {
         }
         let title = s.title.clone();
         let raw = x.get("name").and_then(Json::str).unwrap_or("").trim().to_owned();
-        seen.push(Seen { window: i.to_string(), title, path: x.text("path"), role: x.text("role"), name: raw, kind, secret });
+        seen.push(Seen { window: i.to_string(), title, path: x.text("path"), role: x.text("role"), name: raw, kind, secret, place });
     }
     (s, seen)
+}
+
+/// Where a thing or a window is on the screen.
+fn area(x: &Json) -> Area {
+    let pair = |n: &str| {
+        let l = x.get(n).map(Json::list).unwrap_or_default();
+        let at = |i: usize| l.get(i).and_then(Json::number).map_or(0, |v| v as i32);
+        (at(0), at(1))
+    };
+    let ((x, y), (w, h)) = (pair("at"), pair("size"));
+    Area { x, y, w, h }
 }
 
 fn spot(x: &Json) -> Option<Spot> {
@@ -281,12 +410,6 @@ fn spot(x: &Json) -> Option<Spot> {
     }
     let secret = sub == "AXSecureTextField" || kind == "campo" && secret(&name);
     let keeps = matches!(kind, "campo" | "lista") && !secret;
-    let pair = |n: &str| {
-        let l = x.get(n).map(Json::list).unwrap_or_default();
-        let at = |i: usize| l.get(i).and_then(Json::number).map_or(0, |v| v as i32);
-        (at(0), at(1))
-    };
-    let ((x_, y), (w, h)) = (pair("at"), pair("size"));
     Some(Spot {
         kind: kind.to_owned(),
         name,
@@ -294,7 +417,7 @@ fn spot(x: &Json) -> Option<Spot> {
         secret,
         off: x.flag("on") == Some(false),
         mark: mark.map(str::to_owned),
-        place: Area { x: x_, y, w, h },
+        place: area(x),
     })
 }
 
@@ -371,12 +494,17 @@ fn programs() -> Vec<(String, PathBuf)> {
 /// The screen of a Mac.
 pub struct Mac {
     ask: Box<Ask>,
+    camera: Box<Camera>,
     stop: Stop,
     seen: Vec<Seen>,
     /// The process it works in, and the name and the first window it had in the last look.
     target: Option<Who>,
     /// It was asked for by its name, so it counts also when another one is in front.
     pinned: bool,
+    /// Where the window of the last look was.
+    whole: Area,
+    /// The longest side of the pictures.
+    most: usize,
 }
 
 impl Mac {
@@ -386,7 +514,9 @@ impl Mac {
             let all: Vec<&str> = ["-l", "JavaScript", "-e", script].iter().chain(words).copied().collect();
             tool(TOOL, &all, &[], 25, flag.flag())
         };
-        Mac { ask: Box::new(ask), stop: stop.clone(), seen: Vec::new(), target: None, pinned: false }
+        let flag = stop.clone();
+        let camera = move |number: &str| photo(number, &flag);
+        Mac { ask: Box::new(ask), camera: Box::new(camera), stop: stop.clone(), seen: Vec::new(), target: None, pinned: false, whole: Area::default(), most: SIDE }
     }
 
     /// Which program is worked in: the one in front, unless another was asked for by name or the front is the terminal where
@@ -432,6 +562,34 @@ impl Mac {
         Ok(self.act(&words)?.text("r") != "nao")
     }
 
+    /// The picture of the window of the last look, and where it is when the picture is of all of it.
+    fn portrait(&self) -> Result<(Picture, Option<Area>), Lost> {
+        if self.seen.iter().any(|s| s.secret || s.kind == "campo" && secret(&s.name)) {
+            return Err(cannot(HIDDEN));
+        }
+        let (t, a) = (self.target.as_ref().ok_or(Lost::Changed)?, self.whole);
+        if a.w <= 0 || a.h <= 0 {
+            return Err(cannot(UNSURE));
+        }
+        let title = t.titles.first().map_or("", String::as_str);
+        let place = [a.x, a.y, a.w, a.h].map(|n| n.to_string());
+        let words: Vec<&str> = [t.id.as_str(), title].into_iter().chain(place.iter().map(String::as_str)).collect();
+        let said = (self.ask)(NUMBER, &words).map_err(|e| Lost::Broken(reason(e)))?;
+        let r = Json::read(said.trim()).ok_or_else(|| cannot(ODD))?;
+        let number = match r.text("r").as_str() {
+            "ok" => r.text("id"),
+            "licenca" => return Err(cannot(BLIND)),
+            _ => return Err(cannot(UNSURE)),
+        };
+        if number.is_empty() || !number.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(cannot(ODD));
+        }
+        let png = (self.camera)(&number).map_err(|e| cannot(format!("o Mac não tirou a imagem desta janela: {}", short(&e.says(), 120))))?;
+        let picture = Picture::read(&png).ok_or_else(|| cannot("não consegui ler a imagem que o Mac tirou"))?;
+        let area = Some(a).filter(|a| whole(&picture, *a));
+        Ok((picture, area))
+    }
+
     fn run_opener(&self, args: &[&str], what: &str) -> Result<(), Lost> {
         match tool(OPENER, args, &[], 20, self.stop.flag()) {
             Ok(_) | Err(Trouble::Late) => Ok(()),
@@ -442,7 +600,7 @@ impl Mac {
 
 impl Hands for Mac {
     fn look(&mut self, request: &str) -> Result<Sight, String> {
-        self.seen.clear();
+        (self.seen, self.whole) = (Vec::new(), Area::default());
         let now = self.choose(who(&*self.ask, "")?);
         let far = now.open.iter().filter(|(app, id)| *id != now.id && private(app, "", "", request).is_none());
         let others: Vec<String> = far.map(|(app, _)| short(app, 60)).take(8).collect();
@@ -451,7 +609,7 @@ impl Hands for Mac {
         if private(&now.app, "", "", request).is_none() {
             self.target = Some(now);
         }
-        self.seen = seen;
+        (self.seen, self.whole) = (seen, sight.place);
         sight.others = others;
         Ok(sight)
     }
@@ -465,6 +623,45 @@ impl Hands for Mac {
             Click::Right => ("direito", "o botão direito"),
         };
         if self.touch(what, s, &[])?.text("r") == "nao" { Err(deaf(says, &s.name)) } else { Ok(()) }
+    }
+
+    /// What is there is pressed as any other thing, and the mouse of the person stays where it is.
+    fn point(&mut self, at: (i32, i32), how: Click) -> Result<(), Lost> {
+        let a = self.whole;
+        if !holds(a, at) {
+            return Err(Lost::Changed);
+        }
+        let here = || self.seen.iter().filter(|s| s.window == "0" && holds(s.place, at));
+        if here().any(|s| s.secret || s.kind == "campo" && secret(&s.name)) {
+            return Err(cannot(SECRET));
+        }
+        let least = here().min_by_key(|s| i64::from(s.place.w) * i64::from(s.place.h));
+        let known = least.map_or(["", "", ""], |s| [&s.path, &s.role, &s.name]);
+        let what = match how {
+            Click::Once => "clicar",
+            Click::Twice => "duplo",
+            Click::Right => "direito",
+        };
+        let (x, y, place) = (at.0.to_string(), at.1.to_string(), format!("{} {} {} {}", a.x, a.y, a.w, a.h));
+        let words: Vec<&str> = known.into_iter().chain([x.as_str(), &y, what, &place]).collect();
+        if self.whole("ponto", &words)? {
+            return Ok(());
+        }
+        Err(cannot("o que está nesse ponto não aceita clique pela acessibilidade, e eu não mexo no seu mouse. Não fiz nada"))
+    }
+
+    fn shot(&mut self, _request: &str) -> Result<Shot, Lost> {
+        let (picture, area) = self.portrait()?;
+        Ok(Shot { png: picture.fit(self.most).png(), area })
+    }
+
+    fn close(&mut self, _request: &str, tiles: &[Area]) -> Result<Pieces, Lost> {
+        let (picture, area) = self.portrait()?;
+        Ok(Pieces { pngs: tiles.iter().map(|t| picture.closer(*t).map(|p| p.png())).collect(), area })
+    }
+
+    fn wide(&mut self, most: usize) {
+        self.most = most;
     }
 
     fn write(&mut self, at: usize, text: &str) -> Result<(), Lost> {
@@ -604,7 +801,7 @@ mod tests {
 
     const WHO: &str = r#"{"app":"Notas","id":70,"titulos":["Lista da Bia","Aviso"],"abertos":["Terminal","Notas","Mapas"],"ids":[9,70,71]}"#;
     const SHELL: &str = r#"{"app":"Terminal","id":9,"titulos":["bia"],"abertos":["Terminal","Notas"],"ids":[9,70]}"#;
-    const ALL: &str = r#"{"app":"Notas","janelas":[{"titulo":"Lista da Bia","coisas":[
+    const ALL: &str = r#"{"app":"Notas","janelas":[{"titulo":"Lista da Bia","at":[0,0],"size":[600,440],"coisas":[
         {"role":"AXGroup","sub":"","name":"x","value":"","on":true,"focus":false,"at":[],"size":[],"path":"0"},
         {"role":"AXButton","sub":"","name":"Salvar","value":"","on":false,"focus":false,"at":[10,20],"size":[80,24],"path":"0/0"},
         {"role":"AXTextField","sub":"","name":"","value":"Pão","on":true,"focus":true,"at":[1.5,2],"size":[3,4],"path":"0/1"},
@@ -621,7 +818,7 @@ mod tests {
         let told = Rc::clone(&did);
         let ask = move |script: &str, words: &[&str]| {
             told.borrow_mut().push(words.join("|"));
-            answer(if script == ACT { "faz" } else { words[0] }, words)
+            answer(if script == ACT { "faz" } else if script == NUMBER { "numero" } else { words[0] }, words)
         };
         (Mac { ask: Box::new(ask), ..Mac::new(&Stop::default()) }, did)
     }
@@ -679,6 +876,76 @@ mod tests {
             "rolar|70|0|Lista da Bia|-0.20",
             "tecla|70|0|Lista da Bia||s|command down",
         ]);
+    }
+
+    /// The one of ALL without the password, whose picture is this one.
+    fn album(number: &'static str, wide: usize, high: usize) -> (Mac, Did) {
+        let open = ALL.replace("AXSecureTextField", "").replace("Chave", "Cor");
+        let (mut m, did) = mac(move |what, _| Ok(match what { "quem" => WHO, "tudo" => &open, "numero" => number, _ => r#"{"r":"ok"}"# }.to_owned()));
+        let taken = Rc::clone(&did);
+        m.camera = Box::new(move |n| {
+            taken.borrow_mut().push(format!("foto {n}"));
+            Ok(Picture { wide, high, rgb: vec![9; wide * high * 3] }.png())
+        });
+        (m, did)
+    }
+
+    #[test]
+    fn pictures_only_the_window_that_was_seen() {
+        const FOUND: &str = r#"{"r":"ok","id":"412"}"#;
+        let all = Area { x: 0, y: 0, w: 600, h: 440 };
+        // A screen with two points for each one.
+        let (mut m, did) = album(FOUND, 1200, 880);
+        assert_eq!(m.look("").expect("a window").place, all);
+        did.borrow_mut().clear();
+        let shot = m.shot("").expect("a picture");
+        assert_eq!((shot.area, &shot.png[16..24]), (Some(all), &[0, 0, 4, 176, 0, 0, 3, 112][..]));
+        assert_eq!(*did.borrow(), ["70|Lista da Bia|0|0|600|440", "foto 412"]);
+        assert!(m.close("", &boxbox_agente::near::TILES).is_ok_and(|p| p.area == Some(all) && p.pngs.iter().flatten().count() == 4));
+        // Of another form: it is seen, and not clicked by.
+        let (mut m, _) = album(FOUND, 1200, 700);
+        m.look("").expect("a window");
+        assert!(m.shot("").is_ok_and(|s| s.area.is_none()));
+        for (said, why) in [(r#"{"r":"licenca"}"#, BLIND), (r#"{"r":"nao"}"#, UNSURE), (r#"{"r":"ok","id":"-1 x"}"#, ODD), ("oi", ODD)] {
+            let (mut m, did) = album(said, 600, 440);
+            m.look("").expect("a window");
+            assert_eq!(m.shot(""), Err(cannot(why)));
+            assert!(!did.borrow().iter().any(|d| d.starts_with("foto")));
+        }
+        // With a password in it the system is not even asked, and before a look there is no window.
+        let (mut m, did) = notes("");
+        m.look("").expect("a window");
+        did.borrow_mut().clear();
+        assert_eq!((m.shot(""), did.borrow().len()), (Err(cannot(HIDDEN)), 0));
+        assert_eq!(album(FOUND, 1, 1).0.shot(""), Err(Lost::Changed));
+    }
+
+    #[test]
+    fn clicks_on_a_point_by_what_is_there() {
+        let (mut m, did) = album("", 1, 1);
+        m.look("").expect("a window");
+        did.borrow_mut().clear();
+        assert_eq!((m.point((50, 30), Click::Once), m.point((300, 200), Click::Right), m.point((601, 2), Click::Once)), (Ok(()), Ok(()), Err(Lost::Changed)));
+        assert_eq!(*did.borrow(), [
+            "ponto|70|0|Lista da Bia|0/0|AXButton|Salvar|50|30|clicar|0 0 600 440",
+            "ponto|70|0|Lista da Bia||||300|200|direito|0 0 600 440",
+        ]);
+        let (mut m, _) = notes(r#"{"r":"nao"}"#);
+        m.look("").expect("a window");
+        assert!(matches!(m.point((300, 200), Click::Once), Err(Lost::Broken(why)) if why.contains("nesse ponto")));
+        m.seen[2].place = Area { x: 290, y: 190, w: 20, h: 20 };
+        assert_eq!(m.point((300, 200), Click::Once), Err(cannot(SECRET)));
+    }
+
+    #[test]
+    fn the_folder_of_the_picture_goes_away() {
+        let folder = Folder::new().expect("a folder");
+        let path = folder.0.clone();
+        std::fs::write(path.join("janela.png"), "x").expect("a file");
+        #[cfg(unix)]
+        assert_eq!(std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&path).expect("it is there").permissions()) & 0o777, 0o700);
+        drop(folder);
+        assert!(!path.exists());
     }
 
     #[test]
