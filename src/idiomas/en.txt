@@ -7978,6 +7978,102 @@ Um instante	One moment
 Já estou no modo normal. Não mudei nada.	I'm already in normal mode. I didn't change anything.
 Já estou no modo discreto. Não mudei nada.	I'm already in quiet mode. I didn't change anything.
 Já estou no modo economia. Não mudei nada.	I'm already in saver mode. I didn't change anything.
+A casa respondeu algo grande demais.	The house answered with something too big.
+O roteador abriu sem hora para fechar e não me deixou fechar. Feche agora pelo painel dele.	The router opened it with no closing time and did not let me close it. Close it now in the router's own page.
+Portões, portas, fechaduras e alarmes ficam de fora do Box Box, por segurança. Use o aplicativo do aparelho.	Gates, doors, locks and alarms stay out of Box Box, for safety. Use the device's own app.
+O aparelho respondeu algo que eu não entendo.	The device answered something I do not understand.
+Parar de ouvir	Stop listening
+Ouvir a câmera	Listen to the camera
+Esta câmera só manda fotos, então fica guardada a foto de cada ocorrência.	This camera only sends photos, so the photo of each event is kept.
+Só a foto	Photo only
+Vídeo leve	Light video
+Foto e vídeo	Photo and video
+Vídeo inteiro	Full video
+Grava só quando algo se mexe, desde alguns segundos antes. Sem som, e só neste computador.	Records only when something moves, from a few seconds before. No sound, and only on this computer.
+Fica guardada uma foto de cada ocorrência.	One photo of each event is kept.
+Texto no celular	Text on the phone
+Foto no celular	Photo on the phone
+A foto sai deste computador e passa pelo serviço que você ligou em Ajustes, Conexões, como o Telegram ou o Discord.	The photo leaves this computer and goes through the service you connected in Settings, Connections, such as Telegram or Discord.
+Quando enche, saem primeiro os vídeos mais antigos, e a foto de cada um fica.	When it fills up, the oldest videos leave first, and the photo of each one stays.
+Toque em uma hora para ver o que ficou guardado	Click a time to see what was kept
+Ocorrências do dia 	Events of 
+Nada guardado nesse dia	Nothing kept from that day
+Só fica guardado o que acontece enquanto a câmera está vigiando, pelo tempo que você escolheu.	Only what happens while the camera is watching is kept, for the time you chose.
+Quando algo se mexer, o vídeo, a foto e a hora ficam aqui.	When something moves, the video, the photo and the time stay here.
+Movimento, continuação	Movement, continued
+, com vídeo	, with video
+Ir para a hora	Go to the time
+Escreva a hora como 14:20.	Write the time like 14:20.
+Hora, como 14:20	Time, like 14:20
+Ir	Go
+Dia anterior	Previous day
+Dia seguinte	Next day
+Últimas 24 horas	Last 24 hours
+Nada guardado às 	Nothing kept at 
+. O mais perto é das 	. The closest is from 
+Momento do vídeo	Moment of the video
+Rua	Street
+Posições da câmera	Camera positions
+As posições não vieram	The positions did not come
+Perguntando à câmera	Asking the camera
+Ela diz quais posições tem guardadas.	It says which positions it has saved.
+Nenhuma posição guardada	No saved position
+Guarde posições no aplicativo da câmera, e elas aparecem aqui para ir com um toque.	Save positions in the camera's app, and they show up here to go to with one click.
+Não há nada guardado dessa câmera. Só fica guardado o que acontece enquanto ela está vigiando.	Nothing is kept from that camera. Only what happens while it is watching is kept.
+Nada guardado de 	Nothing kept from 
+. O mais perto: 	. The closest: 
+Esta câmera não manda som.	This camera does not send sound.
+O som desta câmera é de um tipo que ainda não abro: 	The sound of this camera is of a kind I do not open yet: 
+No aplicativo dela, troque para G.711.	In its app, change it to G.711.
+A câmera não deixou ouvir.	The camera did not allow listening.
+a câmera ainda não tinha mandado vídeo inteiro	the camera had not sent a whole video yet
+o disco está quase cheio	the disk is almost full
+não entendi o vídeo desta câmera	I did not understand the video of this camera
+o Windows não gravou este vídeo	Windows did not record this video
+Este Windows não tem com o que abrir este vídeo. Se a câmera usa H.265, faltam as extensões da Microsoft.	This Windows has nothing to open this video with. If the camera uses H.265, the Microsoft extensions are missing.
+Este vídeo ainda está sendo gravado, ou não ficou inteiro.	This video is still being recorded, or was not finished.
+Este vídeo não abriu.	This video did not open.
+Sem vídeo: 	No video: 
+O vídeo já saiu para dar lugar aos mais novos. A foto ficou.	The video already left to make room for newer ones. The photo stayed.
+Falta o nome da cena.	The scene needs a name.
+Não achei nenhuma luz, tomada ou TV para essa cena. Olhe a rede uma vez, em Rede de casa.	I found no light, plug or TV for that scene. Look at the network once, in Home network.
+Já há cenas demais. Apague uma antes.	There are too many scenes already. Delete one first.
+: não está mais na lista da rede.	: no longer in the network list.
+Cena 	Scene 
+ pronta.	 is on.
+ responderam. 	 answered. 
+Nenhuma cena ainda. Diga, por exemplo: cria a cena dormir: apaga a luz da sala e desliga a tv.	No scene yet. Leave the lights the way you like and say, for example: save the scene sleep as it is.
+Cenas: 	Scenes: 
+Cena apagada: 	Scene deleted: 
+Não tenho essa cena. Tem 	I do not have that scene. There is 
+Cena guardada com as luzes e tomadas como estão agora: 	Scene saved with the lights and plugs as they are now: 
+ Não responderam: 	 These did not answer: 
+Diga o que a cena faz, como: cria a cena dormir: apaga a luz da sala e desliga a tv.	Leave the lights the way you like and say: save the scene sleep as it is.
+Não achei o aparelho desta parte: 	I did not find the device of this part: 
+. Diga o nome que aparece em Rede de casa.	. Say the name shown in Home network.
+Cena guardada: 	Scene saved: 
+Para usar, diga “ativa a cena 	To use it, say “activate the scene 
+”. Também serve com hora, como “todo dia às 22h ativa a cena 	”. It works with a time too, like “every day at 10 pm activate the scene 
+Cinema	Movie
+Dormir	Sleep
+Cenas	Scenes
+As cenas não abriram	The scenes did not open
+Lendo as cenas	Reading the scenes
+Nenhuma cena ainda	No scene yet
+Deixe as luzes do jeito que você gosta, dê um nome e guarde. Depois é um toque para voltar.	Leave the lights the way you like, give it a name and save. Then one click brings it back.
+Uma cena junta luzes, tomadas e TV em um toque. Nenhum aparelho desses apareceu na sua rede ainda.	A scene puts lights, plugs and TV in one click. No such device has shown up on your network yet.
+Ativar	Activate
+Apagar a cena	Delete the scene
+Nome da cena	Scene name
+Guardada, mas não responderam: 	Saved, but these did not answer: 
+Guardar como está	Save as it is
+Na conversa também: “cria a cena dormir: apaga a luz da sala e desliga a tv”, e com hora: “todo dia às 22h ativa a cena dormir”.	In the conversation too: “save the scene sleep as it is”, and with a time: “every day at 10 pm activate the scene sleep”.
+Mapa da rede	Network map
+Montando o mapa	Drawing the map
+Nada para desenhar	Nothing to draw
+Nenhum aparelho respondeu na última olhada.	No device answered in the last look.
+Roteador, sem resposta	Router, no answer
+Mostra quem respondeu. A rede não conta por qual cabo, antena ou repetidor cada um passa.	Shows who answered. The network does not tell which cable, antenna or repeater each one goes through.
 Procurar novidades sozinho	Look for news by itself
 Quando você abre a página de cada um: driver novo, na NVIDIA e no Windows Update, atualizações dos jogos da Steam e os modelos da sua IA. Com limite de vezes e nunca com um jogo aberto.	When you open the page of each one: a new driver, at NVIDIA and in Windows Update, updates of the Steam games and the models of your AI. With a limit of times and never with a game open.
  Conferido 	 Checked 

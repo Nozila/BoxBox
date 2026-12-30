@@ -186,7 +186,7 @@ namespace BoxBox
             };
             Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
             Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); easel.Back(); Save(); mice.Rest(); monitor.ForgetInterruption(); };
-            sentry = new Sentry(delegate { return monitor.InGame; }, delegate(string say, bool phone) { ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (phone) Away_(say); }, null); }); if (config.Has("day")) sentry.Start();
+            sentry = new Sentry(delegate { return monitor.InGame; }, delegate(string say, bool phone) { ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (phone) Away_(say); }, null); }); sentry.Send = delegate(string say, string photo) { ui.Post(delegate { if (!quitting) Away_(say, photo); }, null); }; if (config.Has("day")) sentry.Start(); Doorman.Start();
             eyes = new Eyes(delegate(bool dark) { if (quitting) return; engine.Wake(); monitor.Watching = Repose.Reads(link.Watching, false, dark); if (!dark) { strip.Check(); monitor.Resume(); } });
             Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = 600000; rounds.Tick += delegate { Rounds(); }; rounds.Start(); Rounds(); if (open) Open();
         }
@@ -275,7 +275,7 @@ namespace BoxBox
             return Ai.Map("pc", Ai.Map("game", s.Game == null ? null : s.Name ?? s.Game, "part", Lang.T(s.Part), "fps", s.Fps, "low", s.Low, "headline", s.Headline(), "idle", Lang.T("Tudo calmo por aqui."), "played", s.Played < 60 ? null : Ui.Long(s.Played), "cpuUse", s.CpuUse, "cpuTemp", s.CpuTemp, "cpuWatts", s.CpuWatts, "cpuHot", s.CpuHot, "gpuUse", s.GpuUse, "gpuTemp", s.GpuTemp, "gpuWatts", s.GpuWatts, "gpuHot", s.GpuHot, "ram", Math.Round(s.TotalGb - s.FreeGb, 1), "ramAll", Math.Round(s.TotalGb, 1), "video", Math.Round(s.VideoUsed, 1), "videoAll", Math.Round(s.VideoTotal, 1), "warns", warns.ToArray(), "tiles", tiles.ToArray(), "pages", pages));
         }
         /// To the phone too, when the user is not here.
-        void Away_(string s) { mail.Push(s, delegate { return Diary.Load(Path.Combine(Path.GetDirectoryName(file), Diary.Name)).Setup.Asleep(DateTime.Now); }); }
+        void Away_(string s, string photo = null) { mail.Push(s, delegate { return Diary.Load(Path.Combine(Path.GetDirectoryName(file), Diary.Name)).Setup.Asleep(DateTime.Now); }, photo == null ? null : new List<string> { photo }); }
         static string Short(string s) { return s.Length > 240 ? s.Substring(0, 240) + "…" : s; }
         void Over(string text, DateTime now) { ringing = text; quiet = now.AddSeconds(Math.Min(20, 5 + text.Length / 12)); }
         Process voice; DateTime voiceAt;
