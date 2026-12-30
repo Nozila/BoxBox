@@ -1,5 +1,6 @@
 //! How much was asked of each AI, how much they said it took, and who is resting: Bill of src/Bill.cs, in the same file. What was
 //! asked is never kept here, only how much; and what a service did not say is counted as not said, never as zero.
+use crate::crossed::spoken;
 use crate::json::Json;
 use crate::quota::Limit;
 
@@ -305,7 +306,7 @@ pub fn tell(u: &Used) -> String {
         (n, 0) => format!("{n} tokens"),
         (n, b) => format!("{n} tokens, e {} sem informar", one(b, "resposta", "respostas")),
     });
-    l.push(if u.cost > 0.0 { format!("US$ {:.4}", u.cost).replace('.', ",") } else { "custo não informado".to_owned() });
+    l.push(if u.cost > 0.0 { format!("US$ {:.4}", u.cost).replace('.', if spoken() { "." } else { "," }) } else { "custo não informado".to_owned() });
     if u.fails > 0 {
         l.push(one(u.fails, "falha", "falhas"));
     }

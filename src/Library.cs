@@ -217,6 +217,8 @@ namespace BoxBox
     {
         readonly string file; readonly object gate = new object(); Dictionary<string, GameInfo> games = new Dictionary<string, GameInfo>();
         public Shelf(string path) { file = path; games = Read(path); }
+        /// The games of this folder. The voice asked for them by the name of the file and gave the one of the matches: it never knew a game, and said that the matches were damaged.
+        internal static Dictionary<string, GameInfo> In(string folder) { return Read(Path.Combine(folder, "jogos.json")); }
         public static Dictionary<string, GameInfo> Read(string path)
         {
             try { if (File.Exists(path)) return Store.Parsed<Dictionary<string, GameInfo>>(path, null) ?? new Dictionary<string, GameInfo>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* it did not open now, which is not being broken */ catch (Exception e) { Store.Bad(path, e); }

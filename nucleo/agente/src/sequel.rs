@@ -28,7 +28,7 @@ fn bare(row: &str) -> String {
 /// together, their numbers and hours go up, and one single row is of who was named.
 pub fn beside(request: &str, screen: &str) -> Option<String> {
     let p = plain(request);
-    let m = rx!(r"^\W*(?:e )?(?:quem|qual|o que|que \w+|who|what|which)\b(?!.*\b(?:data|dia|horas?|quanto)\b).*?\b(?:(?:logo |imediatamente |right |just )?(depois|apos|antes|after|before)) (?:d[aeo]s? |do que |of |the |a |o )?(.+?)\W*$").caps(p.trim())?;
+    let m = rx!(r"^\W*(?:e )?(?:(?:em|de|pra|para|a|in|to) )?(?:quem|qual|o que|que \w+|who|what|which)\b(?!.*\b(?:data|dia|horas?|quanto)\b).*?\b(?:(?:logo |imediatamente |right |just )?(depois|apos|antes|after|before)) (?:d[aeo]s? |do que |of |the |a |o )?(.+?)\W*$").caps(p.trim())?;
     // "Que remédio eu tomo depois do almoço?" is answered by the row of lunch, not by the one after it.
     if !rx!(r"^\W*(?:e )?(?:quem|who)\b|\b(?:logo|imediatamente|right|just|vem|passa|toca|entra|comes|plays)\b").hit(group(&m, 0)) {
         return None;

@@ -1,16 +1,19 @@
 //! What the tools of the AI need of this computer: the diary, the files of the person, a page, the weather and what money is worth.
 use crate::book::Book;
 use crate::drawer::{self, Drawer};
+use crate::home;
 use crate::web::Web;
 use boxbox_agente::agent::Stop;
+use boxbox_agente::cells;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::diary::Diary;
 use boxbox_agente::facts::{days, days_at, place, place_at, rate, rate_at, Decimal, NO_RATE, NO_SKY};
 use boxbox_agente::json::Json;
-use boxbox_agente::kit::House;
+use boxbox_agente::gifts;
+use boxbox_agente::kit::{Found, House};
 use boxbox_agente::lang::t;
 use boxbox_agente::page;
-use boxbox_agente::shelf::{order, Files};
+use boxbox_agente::shelf::{data, order, Files};
 use boxbox_agente::tr;
 
 /// How much of a page is given at once.
@@ -24,6 +27,8 @@ pub struct Errands<'a> {
     pub computer: &'a dyn Fn() -> String,
     /// Where the texts of the internet come from.
     pub get: &'a dyn Fn(&str) -> Result<String, String>,
+    /// Who searches the internet.
+    pub search: &'a dyn Fn(&str) -> Found,
     /// None when this computer does not say where the person's folders are.
     pub drawer: Option<&'a Drawer>,
 }
@@ -47,6 +52,9 @@ impl Errands<'_> {
     /// What waited for a yes, and got it.
     pub fn goes(&self, wish: &Json) -> String {
         let (tool, files, goal) = order(wish);
+        if tool == cells::OP {
+            return self.shift(&tool, &data(wish));
+        }
         self.with(|d| d.shift(&tool, &files, &goal, self.now))
     }
 }
@@ -68,11 +76,29 @@ impl House for Errands<'_> {
         eprintln!("{what}");
     }
 
+    fn stopped(&self) -> bool {
+        self.stop.pressed()
+    }
+
     fn page(&self, url: &str) -> String {
         match (self.get)(url) {
             Ok(html) => format!("{}\n{}", page::title(&html), page::read(&html, PAGE)),
             Err(why) => why,
         }
+    }
+
+    fn source(&self, url: &str) -> Result<String, String> {
+        (self.get)(url)
+    }
+
+    fn search(&self, question: &str) -> Found {
+        (self.search)(question)
+    }
+
+    fn gifts(&self) -> String {
+        let got = gifts::SHOPS.map(|(_, at)| (self.get)(at).ok());
+        let [epic, steam, others] = got.each_ref().map(Option::as_deref);
+        gifts::says([epic.and_then(|j| gifts::epic(j, self.now, home::zone())), steam.and_then(gifts::steam), others.and_then(|j| gifts::others(j, self.now))], self.now)
     }
 
     fn rate(&self, coin: &str, amount: Decimal, from_reais: bool) -> String {
@@ -107,7 +133,14 @@ impl House for Errands<'_> {
         self.drawer.ok_or_else(|| t(NOWHERE))?.order(what, names, to)
     }
 
+    fn sheet(&self, name: &str, tab: &str, what: &str, text: &str) -> Result<(Json, String), String> {
+        self.drawer.ok_or_else(|| t(NOWHERE))?.sheet(name, tab, what, text)
+    }
+
     fn shift(&self, tool: &str, data: &Json) -> String {
+        if tool == cells::OP {
+            return self.with(|d| d.write(data, self.now));
+        }
         let files: Vec<String> = data.get("arquivos").map_or(&[][..], Json::list).iter().filter_map(Json::str).map(str::to_owned).collect();
         self.with(|d| d.shift(tool, &files, &data.text("destino"), self.now))
     }

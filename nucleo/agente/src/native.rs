@@ -604,8 +604,10 @@ impl Native {
                     }
                     if let Some((id, field)) = s.filter(|(_, s)| s.kind == "campo") {
                         self.field = Some((field.name.clone(), id));
-                        // Writing in a field already goes to it.
-                        if calls.get(i + 1).is_some_and(|next| next.text("action") == "type") {
+                        // Writing in a field already goes to it, and replaces what is there. A click alone ends the turn, and what was
+                        // to be written would be lost.
+                        let all = |a: &&Json| a.text("action") == "keypress" && keys(a.get("keys")) == "ctrl+a";
+                        if calls[i + 1..].iter().find(|a| !all(a)).is_some_and(|next| next.text("action") == "type") {
                             continue;
                         }
                     } else if how != "passar" {

@@ -259,7 +259,7 @@ Comando de firmware só vai para modelo testado, porque o mesmo número pode sig
 
 O que ainda não foi conferido em uso real:
 
-- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em cinco listas de 20 pedidos inéditos, medidas em 29 de dezembro de 2026, ele cumpriu com o Gemini 85 de 100 (3 ficaram sem resposta do serviço) e disse que estava pronto sem estar em 2. Com o Mage-VL Cowork 4B, que roda no próprio computador, em quatro listas do mesmo dia, cumpriu 13, 18, 9 e 9 de 20, com 10 "prontos" falsos. As versões medidas são um pouco mais antigas que a publicada.
+- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em cinco listas de 20 pedidos inéditos, medidas em 29 de dezembro de 2026, ele cumpriu com o Gemini 85 de 100 (3 ficaram sem resposta do serviço) e disse que estava pronto sem estar em 2. Com o Mage-VL Cowork 4B, que roda no próprio computador, em cinco listas inéditas de 30 de dezembro, cumpriu 13, 13, 14, 8 e 7 de 20, e em 21 dos 100 pedidos respondeu errado ou disse que estava pronto sem estar. As versões medidas são um pouco mais antigas que a publicada.
 - A gravação de vídeo dentro de um jogo. Foi conferida em uma janela comum.
 - A rede da casa, as câmeras, as TVs e as lâmpadas com aparelhos de verdade. Foram testadas com aparelhos imitados.
 - Toda a parte da Steam: vender, juntar cartas e mudar conquistas. Foi testada com uma Steam imitada.

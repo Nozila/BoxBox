@@ -8,7 +8,6 @@ mod pack;
 mod png;
 
 pub(crate) use png::{loose, raw};
-#[cfg(test)]
 pub(crate) use pack::zip as packed;
 
 /// The longest side of what is sent. The models make it smaller than this anyway.

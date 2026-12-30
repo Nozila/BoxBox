@@ -1,14 +1,16 @@
 //! What the program sees by itself at the end of a task: that a line came to say what was asked, that it is being done again, and
 //! which line of a list came last or won. `Landed` of the C#. Each rule answers only when the screen leaves one reading. In any
 //! doubt it says nothing, and the AI goes on deciding.
-use crate::checks::{asked, asks, then, toward};
+use crate::checks::{asked, asks, single, then, toward};
 use crate::clock::Moment;
 use crate::keen::{twin, LIGHT};
 use crate::proofs;
 use crate::rx::{escape, group, rx, Rx};
 use crate::sequel::{self, Figure};
+use crate::talk::written;
 use boxbox_guarda::guard::{Sight, Spot};
 use boxbox_guarda::text::{plain, units, words};
+use rust_decimal::Decimal;
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
@@ -51,7 +53,7 @@ fn told(text: &str) -> Vec<String> {
 /// What is wanted, without what is refused ("inteira não"), without how it was ("tá em polegada", "de terça pra quinta") and
 /// without what goes away ("troca a Ana por Bia").
 pub fn wanted(request: &str) -> String {
-    let t = plain(request);
+    let t = rx!(r"\b(um|dois|tres|quatro|cinco|\d+) e meio\b").change(&plain(request), |m| format!("{},5", number(group(m, 1).to_owned())));
     let t = rx!(r"(?:^|(?<=[,.;:!]))[^,.;:!]*\bnao\b\s*(?=[,.;:!]|$)").swap(&t, " ");
     let t = rx!(r"\b(?:nao|sem|nunca|em vez d[eoa]|no lugar d[eoa]|menos|exceto|not|without|instead of|except)\b[^,.;:!]*").swap(&t, " ");
     let t = rx!(r"\b(?:ta|esta|estao|tava|estava|era|is|was) (?:(?:em|no|na|com|in|on|at) )?[\p{L}\d]+").swap(&t, " ");
@@ -154,7 +156,7 @@ fn yes(is: bool, line: &str) -> String {
 /// The only line that has both numbers and is the one asked about.
 pub fn room(request: &str, screen: &str) -> Option<String> {
     let t = plain(request);
-    let asks_room = rx!(r"\b(?:cabe|cabem|tem (?:vagas?|lugar(?:es)?)|(?:vagas?|lugar(?:es)?) (?:livres?|sobrando)|esta (?:cheio|cheia|lotad[oa])|lotou|any (?:seats|room)|is there room|full)\b");
+    let asks_room = rx!(r"\b(?:cabe|cabem|tem (?:vagas?|lugar(?:es)?)|(?:vagas?|lugar(?:es)?) (?:livres?|sobrando)|(?:esta|ta) (?:cheio|cheia|lotad[oa])|lotou|any (?:seats|room)|is there room|full)\b");
     if !t.contains('?') || !asks_room.hit(&t) || rx!(r"\b(?:qual|quais|quant[oa]s?|which|how many)\b").hit(&t) {
         return None;
     }
@@ -186,7 +188,7 @@ pub fn offtopic(request: &str, line: &str, screen: &str) -> bool {
         return false;
     }
     let p = plain(request);
-    let about = rx!(r"\b(?:fala|falam|trata|tratam|explica|explicam|ensina|talks|tells|explains) (?:mal |bem )?(?:(?:de|do|da|dos|das|sobre|about|of|a|o|as|os|the|como) )*([a-z]{4,})");
+    let about = rx!(r"\b(?:fala|falam|trata|tratam|explica|explicam|ensina|talks|tells|explains) (?:mal |bem )?(?:como (?:se |eu )?[a-z]{2,}[aei]r )?(?:(?:de|do|da|dos|das|sobre|about|of|a|o|as|os|the|como) )*([a-z]{4,})");
     let Some(m) = about.caps(&p) else { return false };
     let head = rx!(r"^Janela: [^\r\n]*").caps(screen).map_or(String::new(), |m| group(&m, 0).to_owned());
     !words(&plain(&format!("{line} {head}"))).iter().any(|w| twin(w, group(&m, 1)))
@@ -284,6 +286,126 @@ pub fn role(request: &str, screen: &str) -> Option<String> {
     (all.len() > 1).then(|| format!("{}: {}", group(one, 1), group(one, 2).trim()))
 }
 
+/// What the program answers by itself from what is on the screen, before any AI: room, expiry, who does what, the next dose, how
+/// many instalments, how much it grew.
+pub fn sure(request: &str, screen: &str, now: Moment) -> Option<String> {
+    room(request, screen)
+        .or_else(|| stale(request, screen, now))
+        .or_else(|| role(request, screen))
+        .or_else(|| dose(request, screen))
+        .or_else(|| parts(request, screen))
+        .or_else(|| grew(request, screen))
+}
+
+/// "Que horas ele toma o xarope de novo?", with "De 6 em 6 horas" and "Última dose: hoje, 08:00": the next one is a sum. None when
+/// the screen says it by itself or there is more than one of each.
+pub fn dose(request: &str, screen: &str) -> Option<String> {
+    let (t, s) = (plain(request), plain(screen));
+    let when = rx!(r"\b(?:que horas|quando|what time|when)\b").hit(&t) && rx!(r"\b(?:de novo|outra vez|proxim[oa]s?|again|next)\b").hit(&t);
+    if !when || rx!(r"\b(?:proxim[oa]|next)\b[^\r\n]*\d{1,2}[:h]\d{2}").hit(&s) {
+        return None;
+    }
+    let every = only(rx!(r"\b(?:de \d{1,2} em|a cada|every) (\d{1,2}) ?(?:h|horas?|hours?)\b").all(&s).into_iter())?;
+    let last = only(rx!(r"\b(?:ultim[oa]|last)\b[^\r\n\d]*(\d{1,2})[:h](\d{2})\b").all(&s).into_iter())?;
+    let n = |t: &str| t.parse::<u32>().ok();
+    let (step, hour, minute) = (n(group(&every, 1))?, n(group(&last, 1))?, n(group(&last, 2))?);
+    if !(1..=24).contains(&step) || hour > 23 || minute > 59 {
+        return None;
+    }
+    let to = hour + step;
+    Some(format!("{:02}:{minute:02}{}.", to % 24, if to > 23 { " do dia seguinte" } else { "" }))
+}
+
+/// "Quantos andares a obra subiu esse ano?", with "Em janeiro: 4 andares" and "Hoje: 11 andares": what is there now less what there
+/// was. Only with one line of each, of the same thing.
+pub fn grew(request: &str, screen: &str) -> Option<String> {
+    let t = plain(request);
+    let q = rx!(r"\b(?:quant[oa]s?|how (?:many|much)) (?:mais )?([\p{L}]{3,})?.*\b(subiu|cresceu|aumentou|engordou|ganhou|avancou|baixou|caiu|diminuiu|emagreceu|perdeu|grew|gained|rose|lost|dropped)\b").caps(&t)?;
+    let less = rx!(r"^(?:baix|cai|dimin|emag|perd|lost|drop)").hit(group(&q, 2));
+    let (mut olds, mut news) = (Vec::new(), Vec::new());
+    for line in rows(screen) {
+        let p = plain(&line);
+        let Some(m) = rx!(r"^(.{2,30}?): (\d{1,6}(?:,\d+)?) ?([\p{L}]{1,20})\b").caps(&p) else { continue };
+        let Ok(v) = group(&m, 2).replace(',', ".").parse::<Decimal>() else { continue };
+        let one = (v, group(&m, 3).to_owned(), rx!(r": \d+(?:,\d+)? ?(\p{L}+)").caps(&line).map_or(String::new(), |m| group(&m, 1).to_owned()));
+        if rx!(r"\b(?:hoje|agora|atual|atualmente|now|today|current)\b").hit(group(&m, 1)) {
+            news.push(one);
+        } else if rx!(r"\b(?:antes|inicio|comeco|inicial|ano passado|mes passado|(?:em|no|na|in) (?:janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)|before|start|initial|last (?:year|month))\b").hit(group(&m, 1)) {
+            olds.push(one);
+        }
+    }
+    let ((was, unit, _), (now, last, said)) = (only(olds.into_iter())?, only(news.into_iter())?);
+    if unit != last && !twin(&unit, &last) || if less { was <= now } else { now <= was } {
+        return None;
+    }
+    let asked = group(&q, 1);
+    if !asked.is_empty() && asked != last && !twin(asked, &last) && units(&last) > 2 {
+        return None;
+    }
+    Some(format!("{} {said}.", written((now - was).abs(), 0, 2).replace('.', "")))
+}
+
+/// "Quando é o próximo eclipse que dá pra ver daqui?", answered with "20/01, não visível daqui" when the next line says "visível
+/// daqui": the first one that does not deny it. None: nothing to correct.
+pub fn denied(request: &str, says: &str, screen: &str) -> Option<String> {
+    let (t, said) = (plain(request), plain(says));
+    if rx!(r"\b(?:nao|sem|not|without)\b").hit(&t) || !rx!(r"\b(?:proxim[oa]|primeir[oa]|next|first)\b.*\b(?:que|com|that|with)\b").hit(&t) {
+        return None;
+    }
+    let what = rx!(r"\bnao ([\p{L}]{4,})\b").caps(&said)?;
+    let what = escape(group(&what, 1));
+    let (is, not) = (Rx::new(&format!(r"\b{what}\b")), Rx::new(&format!(r"\bnao {what}\b")));
+    let mut all = rows(screen);
+    all.extend(rx!(r"(?m)^\s*(?:\d+ )?item (.+?)(?:\s*\[[^\]]*\])*\s*$").all(screen).iter().map(|m| group(m, 1).trim().to_owned()));
+    let at = all.iter().position(|r| said.contains(&plain(r.split(", ").next().unwrap_or(""))) && not.hit(&plain(r)))?;
+    all[at + 1..].iter().find(|r| is.hit(&plain(r)) && !not.hit(&plain(r))).map(|r| format!("{}.", r.trim_end_matches('.')))
+}
+
+/// "Dá pra pagar em 10 vezes?", with "Cartão: em até 12 vezes sem juros": yes, and the line that says it.
+pub fn parts(request: &str, screen: &str) -> Option<String> {
+    let t = plain(request);
+    let m = rx!(r"\b(?:em|in) (\d{1,2}) ?(?:x|vezes|parcelas|installments|payments)\b[^?]*\?").caps(&t)?;
+    let found = lines(screen).into_iter().filter_map(|l| {
+        let p = plain(&l);
+        let most = rx!(r"\b(?:ate|up to) (\d{1,2}) ?(?:x|vezes|parcelas|installments|payments)\b").caps(&p)?;
+        Some((l, group(&most, 1).parse::<u32>().ok()?))
+    });
+    let (line, most) = only(found)?;
+    Some(yes(group(&m, 1).parse::<u32>().ok()? <= most, &line))
+}
+
+/// "Avisa que eu não vou poder ir": "Não vou" was pressed, and now it says "Sua resposta: não vou". The words of the button are of
+/// the request, and they became the state. That line, or None.
+pub fn echo(request: &str, pressed: &str, was: &HashSet<String>, screen: &str) -> Option<String> {
+    let p = plain(pressed);
+    let p = p.trim();
+    if words(p).len() < 2 || asks(request) || !single(request) || !Rx::new(&format!(r"\b{}\b", escape(p))).hit(&plain(request)) {
+        return None;
+    }
+    let state = |line: &str| line.find(": ").filter(|c| *c > 0).is_some_and(|c| plain(&line[c + 2..]).trim().trim_end_matches('.') == p);
+    rows(screen).into_iter().find(|line| !was.contains(line) && state(line))
+}
+
+/// "Acrescenta uma linha no fim dessa tabela": "Inserir linha abaixo" was pressed, and a new line says "Linha 6, vazia, no fim da
+/// tabela". Three things of the request in one line that was not there, right after the button that speaks of the first. A question,
+/// or a button that only opens something, is not a result.
+pub fn many(request: &str, pressed: &str, was: &HashSet<String>, screen: &str) -> Option<String> {
+    let name = words(&plain(pressed));
+    let first = name.first().filter(|w| name.len() > 1 && rx!(r"^[a-z]{3,}[aei]r$").hit(w))?;
+    if rx!(r"^(?:abrir|ver|mostrar|exibir|editar|buscar|procurar|filtrar|voltar|escolher|selecionar)$").hit(first) || asks(request) || asked(request) || !single(request) {
+        return None;
+    }
+    if Rx::new(&format!(r"(?m)^\s*\d+ botao (?:sim|confirm|cancel|continu|yes|{})", head(first))).hit(&plain(screen)) {
+        return None;
+    }
+    let ask: Vec<String> = words(&wanted(request)).into_iter().filter(|w| units(w) > 2 && !small(w) && !ORDERS.hit(w)).collect();
+    if !name.iter().any(|w| w != first && units(w) > 3 && ask.contains(w)) {
+        return None;
+    }
+    let fails = |line: &str| line.contains('?') || rx!(r"\b(?:nao|sem|antes|erro|falh\w+|not|error|failed|before)\b").hit(&plain(line));
+    rows(screen).into_iter().find(|line| !was.contains(line) && !fails(line) && words(&plain(line)).into_iter().filter(|w| ask.contains(w)).collect::<HashSet<_>>().len() > 2)
+}
+
 /// "Tira a falta da Helena", and the line still says "Helena, falta justificada": what had to go is there, beside the name. That
 /// line, or None.
 pub fn still(request: &str, screen: &str) -> Option<String> {
@@ -341,8 +463,11 @@ pub fn inside<'s>(request: &str, seen: &'s Sight, past: &dyn Fn(&str) -> bool) -
 /// "Encerra a votação da fachada", in front of a list with "Cor da fachada, aberta" and with no button that does it: it is inside
 /// that line. The line, or None.
 pub fn entry(request: &str, seen: &Sight, past: &dyn Fn(&str) -> bool) -> Option<String> {
-    if seen.shut.is_some() || asks(request) {
+    if seen.shut.is_some() {
         return None;
+    }
+    if asks(request) {
+        return own(request, seen).filter(|name| !past(name));
     }
     let all = words(&plain(request));
     let does = |x: &Spot| {
@@ -370,7 +495,44 @@ fn spoken<'s>(request: &str, seen: &'s Sight, past: &dyn Fn(&str) -> bool) -> Op
         tie = same.len() == most && best.is_some();
         (most, best) = (same.len(), Some(x));
     }
-    best.filter(|_| !tie)
+    if best.is_some() {
+        return best.filter(|_| !tie);
+    }
+    // "Encerra a votação da fachada", with "Cor da fachada, aberta": one word is enough when it is of one item alone, and not of the
+    // whole window.
+    // What says two of its words is there and cannot be opened, or was: another one is not what was asked for.
+    let more = |x: &Spot| words(&plain(&x.name)).iter().filter(|w| units(w) > 3 && ask.iter().any(|a| twin(a, w))).collect::<HashSet<_>>().len() > 1;
+    if seen.spots.iter().any(more) {
+        return None;
+    }
+    let title = words(&plain(&seen.title));
+    let tells = |w: &String| units(w) > 4 && !ORDERS.hit(w) && !title.iter().any(|h| twin(h, w)) && ask.iter().any(|a| twin(a, w));
+    only(seen.spots.iter().filter(|x| !x.off && x.kind == "item" && words(&plain(&x.name)).iter().any(tells))).filter(|x| !past(&x.name))
+}
+
+/// "Nesse ônibus tem wifi?", with "Sua passagem: leito, 22:00" and an item "Leito, 22:00": what is asked is about that one, and it
+/// opens. Only when one item alone is it.
+fn own(request: &str, seen: &Sight) -> Option<String> {
+    if !rx!(r"\b(?:nesse|nessa|neste|nesta|desse|dessa|deste|desta|esse|essa|este|esta|meu|minha|my|this)\b").hit(&plain(request)) {
+        return None;
+    }
+    let mut one: Option<(usize, &Spot)> = None;
+    for t in seen.spots.iter().filter(|t| t.kind == "texto") {
+        let text = plain(&t.name);
+        let Some(m) = rx!(r"^(?:sua|seu|minha|meu|your|my) [^:]{2,30}: (.{3,})$").caps(&text) else { continue };
+        let mine = words(group(&m, 1));
+        for (i, s) in seen.spots.iter().enumerate().filter(|(_, s)| !s.off && s.kind == "item") {
+            let name = words(&plain(&s.name));
+            if name.is_empty() || !name.iter().all(|x| mine.contains(x)) {
+                continue;
+            }
+            if one.is_some_and(|o| o.0 != i) {
+                return None;
+            }
+            one = Some((i, s));
+        }
+    }
+    one.map(|o| o.1.name.clone())
 }
 
 /// What puts the rows in order.
