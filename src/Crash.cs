@@ -94,9 +94,11 @@ namespace BoxBox
         static string Said(Swap_ s) { return s.Version == null ? null : Brand(s.Maker) == "NVIDIA" && s.Screen ? Changes.Short(s.Version) : s.Version; }
         static int Rank(string brand) { return brand == "NVIDIA" ? 0 : brand == "AMD" ? 1 : brand == "Intel" ? 2 : 3; }
         /// The driver of the graphics chip that was in place then: the last one put before that moment, or the one of now when none came after. null: nobody knows. In a computer with two, the one that is not inside an Intel processor.
-        internal static Swap_ InForce(Shelf_ s, DateTime at, out Swap_ later)
+        internal static Swap_ InForce(Shelf_ s, DateTime at, out Swap_ later) { return InForce(s, at, null, out later); }
+        /// maker: the one of the file that failed, when it is known. In a computer with two chips the fall inside the driver of one says nothing of the other.
+        internal static Swap_ InForce(Shelf_ s, DateTime at, string maker, out Swap_ later)
         {
-            later = null; Swap_ best = null; List<string> brands = new List<string>(); foreach (Swap_ x in s.Now) if (Brand(x.Maker) != null && !brands.Contains(Brand(x.Maker))) brands.Add(Brand(x.Maker)); foreach (Swap_ x in s.Swaps) if (x.Screen && Brand(x.Maker) != null && !brands.Contains(Brand(x.Maker))) brands.Add(Brand(x.Maker)); brands.Sort(delegate(string a, string b) { return Rank(a).CompareTo(Rank(b)); }); if (brands.Count == 0) return null; string of = brands[0];
+            later = null; Swap_ best = null; List<string> brands = new List<string>(); foreach (Swap_ x in s.Now) if (Brand(x.Maker) != null && !brands.Contains(Brand(x.Maker))) brands.Add(Brand(x.Maker)); foreach (Swap_ x in s.Swaps) if (x.Screen && Brand(x.Maker) != null && !brands.Contains(Brand(x.Maker))) brands.Add(Brand(x.Maker)); brands.Sort(delegate(string a, string b) { return Rank(a).CompareTo(Rank(b)); }); if (maker == null && brands.Count == 0) return null; string of = maker ?? brands[0];
             foreach (Swap_ x in s.Swaps) if (x.Screen && Brand(x.Maker) == of) { if (x.When <= at) best = x; else later = x; } if (best == null && later == null) best = s.Now.Find(delegate(Swap_ x) { return Brand(x.Maker) == of; }); if (best != null && later != null && later.Version == best.Version) later = null; return best;
         }
         static string On(DateTime t) { return t.ToString(Lang.F("d 'de' MMMM"), Lang.Culture) + ", " + Clock.Hour(t); } static string Full(DateTime t) { return t.ToString(Lang.F("d 'de' MMMM 'de' yyyy"), Lang.Culture); }
@@ -113,11 +115,11 @@ namespace BoxBox
         {
             List<Clue> l = new List<Clue>(); Dictionary<Swap_, List<Crash_>> swapped = new Dictionary<Swap_, List<Crash_>>(); List<Crash_> rest = new List<Crash_>(); foreach (Crash_ c in s.All) { if (c.When > now || (now - c.When).TotalDays > 30) continue; Swap_ x = Cause(c, s.Swaps); if (x == null) { rest.Add(c); continue; } List<Crash_> of; if (!swapped.TryGetValue(x, out of)) swapped[x] = of = new List<Crash_>(); of.Add(c); }
             // ---- games that close while they open
-            Dictionary<string, List<Crash_>> open = new Dictionary<string, List<Crash_>>(StringComparer.OrdinalIgnoreCase); foreach (Crash_ c in rest) { if ((now - c.When).TotalDays > 7) continue; if (Title(c, games) == null || !(c.Life >= 0 ? c.Life <= Opening : Stayed(trail, c.Exe, c.When.AddMinutes(-2), c.When) == false)) continue; List<Crash_> of; if (!open.TryGetValue(c.Exe, out of)) open[c.Exe] = of = new List<Crash_>(); of.Add(c); }
+            Dictionary<string, List<Crash_>> open = new Dictionary<string, List<Crash_>>(StringComparer.OrdinalIgnoreCase); foreach (Crash_ c in rest) { if ((now - c.When).TotalDays > 7) continue; if (Title(c, games) == null || !(c.Life >= 0 ? c.Life <= Opening : Stayed(trail, c.Exe, c.When.AddMinutes(-2), c.When) == false)) continue; string which = c.Exe + "\t" + Title(c, games); List<Crash_> of; if (!open.TryGetValue(which, out of)) open[which] = of = new List<Crash_>(); of.Add(c); }
             foreach (List<Crash_> of in open.Values)
             {
                 Crash_ c = of[of.Count - 1]; List<Slot> ran; bool well = false; foreach (string k in trail.Keys) if (k.Equals("jogo\t" + c.Exe, StringComparison.OrdinalIgnoreCase)) { ran = trail[k]; foreach (Slot x in ran) if (x.To > c.When && (x.To - (x.From > c.When ? x.From : c.When)).TotalSeconds > Opening) well = true; } if (well) continue; /* it opened afterwards: solved */
-                Swap_ later, d = InForce(s, c.When, out later); string brand = d != null ? Brand(d.Maker) : later != null ? Brand(later.Maker) : null; bool inside = c.Package != null && Look(c.Package)[0] != null && Look(c.Package)[0].Equals("Display", StringComparison.OrdinalIgnoreCase);
+                bool inside = c.Package != null && Look(c.Package)[0] != null && Look(c.Package)[0].Equals("Display", StringComparison.OrdinalIgnoreCase); string of_ = inside ? Brand(Look(c.Package)[3]) : null; Swap_ later, d = InForce(s, c.When, of_, out later); string brand = d != null ? Brand(d.Maker) : later != null ? Brand(later.Maker) : of_;
                 string t = (of.Count == 1 ? Lang.T("Foi em ") : of.Count + Lang.T(" vezes nos últimos 7 dias, a última em ")) + On(c.When) + (c.Life >= 0 ? ", " + c.Life + Lang.T(" s depois de abrir.") : Lang.T(", antes de o jogo ficar aberto.")) + (c.From == "ea" ? Lang.T(" Quem anotou foi a proteção contra trapaça da EA") + (c.Code == "" ? "." : Lang.T(", com o código ") + c.Code + ".") : c.Module == "" ? "" : Lang.T(" O erro apareceu em ") + c.Module + (inside ? Lang.T(", que é um arquivo do driver de vídeo.") : "."));
                 if (d != null && Said(d) != null) { DateTime made; bool dated = DateTime.TryParseExact(d.Date ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out made); int months = dated ? (c.When.Year - made.Year) * 12 + c.When.Month - made.Month : 0; t += Lang.T(" O driver de vídeo nessa hora era o ") + brand + " " + Said(d) + (dated ? Lang.T(", de ") + Full(made) + (months >= 2 ? " (" + months + Lang.T(" meses antes)") : "") : "") + "."; }
                 t += later != null ? Lang.T(" Depois disso ele foi trocado") + (Said(later) == null ? "" : Lang.T(" pelo ") + Said(later)) + Lang.T(", em ") + On(later.When) + Lang.T(". Tente abrir o jogo de novo.") : inside ? Lang.T(" Vale conferir se há um driver mais novo.") : Lang.T(" O registro não diz se a causa é o driver. Se o jogo pediu um mais novo, confira a versão no site do fabricante.");
@@ -135,7 +137,11 @@ namespace BoxBox
             return l;
         }
         /// The name people know the game by. null: not a game.
-        internal static string Title(Crash_ c, Dictionary<string, GameInfo> games) { if (games != null) foreach (GameInfo g in games.Values) if (g != null && !string.IsNullOrEmpty(g.Path) && !string.IsNullOrEmpty(g.Name) && g.Path.EndsWith("\\" + c.Exe, StringComparison.OrdinalIgnoreCase)) return g.Name; return c.Game; }
+        /// Windows wrote the whole path of the file, so the game it gave comes first. With only the name of the file, and two games that use it, nobody knows which one was.
+        internal static string Title(Crash_ c, Dictionary<string, GameInfo> games)
+        {
+            if (c.From == "windows" && c.Game != null || games == null) return c.Game; string one = null; foreach (GameInfo g in games.Values) if (g != null && !string.IsNullOrEmpty(g.Path) && !string.IsNullOrEmpty(g.Name) && g.Path.EndsWith("\\" + c.Exe, StringComparison.OrdinalIgnoreCase)) { if (one != null && one != g.Name) return c.Game; one = g.Name; } return one ?? c.Game;
+        }
         /// What just happened comes first in the diagnosis.
         internal static void Add(Diagnosis r, Shelf_ s, List<string> trail, DateTime alive, Dictionary<string, GameInfo> games, DateTime now) { if (s.All.Count > 0) r.Clues.InsertRange(0, Clues(s, Suspect.Everything(trail, alive), games, now)); }
     }

@@ -227,7 +227,7 @@ namespace BoxBox
         /// The driver of the card was changed with the program open. The library it loaded belongs to the old one, so it opens again by itself, with nothing of the person's on the screen.
         void Again_()
         {
-            if (!CardLib.Gone || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } string v; try { v = CardLib.Ask(); } catch (Exception) { return; } if (!CardLib.Ready(v, DateTime.UtcNow) || !CardLib.Free(monitor.InGame, open, Reach.Busy || Speech.Busy || Chore.Busy || tuner.Active || Haul.Busy, knock.Shown, Sensors.IdleSeconds())) return;
+            if (!CardLib.Any || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } if (!CardLib.Settled(DateTime.UtcNow) || !CardLib.Free(monitor.InGame, open, Reach.Busy || Speech.Busy || Chore.Busy || tuner.Active || Haul.Busy, knock.Shown, Sensors.IdleSeconds())) return;
             try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--reopen quiet") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { }
         }
         volatile bool renewing; bool renewTold;
@@ -238,7 +238,7 @@ namespace BoxBox
             {
                 try
                 {
-                    Renewal r = Renew.Read(home); string had = r.Version; if (Renew.Due(r, DateTime.Now)) { if (Renew.Look(home) != null) return; r = Renew.Read(home); } if (r.Version == null || !Renew.Newer(r.Version, Renew.Mine) || r.Version == r.Refused) return;
+                    Renewal r = Renew.Read(home); string had = r.Version; if (Renew.Due(r, DateTime.Now)) { if (Renew.Look(home) != null) return; r = Renew.Read(home); } if (r.Version == null || !Renew.Newer(r.Version, Renew.Mine) || Renew.Same(r.Version, r.Refused)) return;
                     if (!alone) { if (had != r.Version) { string v = r.Version; ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o Box Box ") + v + Lang.T(". Para atualizar, abra Ajustes, Sobre.")); }, null); } return; }
                     if (Renew.Fetch(home, null) == null && calm && !monitor.InGame && Sensors.IdleSeconds() >= 300) Renew.Go(home, false);
                 }

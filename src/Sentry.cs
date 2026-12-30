@@ -75,7 +75,7 @@ namespace BoxBox
         /// One camera on duty.
         internal sealed class Post
         {
-            internal Cam Cam; internal Peeper Eye; internal string Mark; readonly Stir stir; readonly Sentry all; Shot_ best; double most; DateTime began = DateTime.MinValue, moved = DateTime.MinValue; Incident now; internal readonly Reel Reel; internal Peeper Whole; internal const int Longest = 600; /* seconds of one file */ public Post(Cam c, Sentry s) { Cam = c; all = s; stir = new Stir(c.Guard.Sense); if (c.Guard.Film > 0 && c.Stream != null) Reel = new Reel(); }
+            internal Cam Cam; internal Peeper Eye; internal string Mark; readonly Stir stir; readonly Sentry all; Shot_ best; double most; DateTime began = DateTime.MinValue, moved = DateTime.MinValue, last = DateTime.MinValue; internal const int Silence = 60; /* seconds without a picture that end what was happening */ Incident now; internal readonly Reel Reel; internal Peeper Whole; internal const int Longest = 600; /* seconds of one file */ public Post(Cam c, Sentry s) { Cam = c; all = s; stir = new Stir(c.Guard.Sense); if (c.Guard.Film > 0 && c.Stream != null) Reel = new Reel(); }
             /// Starts the file of what is happening. The seconds from before were already in the memory.
             void Film(Incident x, DateTime at) { if (Reel == null) return; double before = Reel.Begin(Incidents.Video(x.Id)); if (before >= 0) x.Film = Store.Stamp(at.AddSeconds(-before)); else x.Lack = Reel.Trouble; }
             internal void Cut() { if (Reel != null) Reel.End(); }
@@ -85,7 +85,7 @@ namespace BoxBox
             /// A picture arrived. The one with most movement of the first two seconds is the one that is kept.
             internal void See(Shot_ s, DateTime at)
             {
-                bool on = stir.Look(Stir.Small(s)); if (!Due(Cam.Guard, at.Hour)) { began = DateTime.MinValue; best = null; Over(at); return; } if (on) { moved = at; if (began == DateTime.MinValue) { began = at; most = -1; } if (now == null && stir.Share > most) { most = stir.Share; best = s; } }
+                if (last != DateTime.MinValue && began != DateTime.MinValue && (at - last).TotalSeconds > Silence) { Over(moved); began = DateTime.MinValue; best = null; } last = at; /* the camera was out: what it sees now is another event, and not hours of the same one */ bool on = stir.Look(Stir.Small(s)); if (!Due(Cam.Guard, at.Hour)) { began = DateTime.MinValue; best = null; Over(at); return; } if (on) { moved = at; if (began == DateTime.MinValue) { began = at; most = -1; } if (now == null && stir.Share > most) { most = stir.Share; best = s; } }
                 if (began != DateTime.MinValue && now == null && best != null && (at - began).TotalSeconds >= 2) { now = new Incident { Id = at.ToString("yyyyMMdd-HHmmss-") + Cam.Id, Cam = Cam.Id, Name = Cam.Name, At = Store.Stamp(began), Until = Store.Stamp(at), Share = Math.Round(most, 3), Rule = string.IsNullOrEmpty(Cam.Guard.Rule) ? null : Cam.Guard.Rule }; Film(now, at); all.Found(Cam, now, best.Photo(1280)); best = null; }
                 if (now != null && Reel != null && Reel.Long > Longest) Next(s, at); if (began != DateTime.MinValue && (at - moved).TotalSeconds > 20) { Over(moved); began = DateTime.MinValue; best = null; }
             }

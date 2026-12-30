@@ -28,6 +28,9 @@ namespace BoxBox
         internal static Version Of(string tag) { Version v; string t = (tag ?? "").TrimStart('v', 'V'); return System.Version.TryParse(t, out v) ? new Version(v.Major, v.Minor, Math.Max(0, v.Build)) : null; }
         public static bool Newer(string a, string b) { Version x = Of(a), y = Of(b); return x != null && y != null && x > y; }
 
+        /// The page writes "4.8.0" and the program says "4.8": the same version, however many zeros it has.
+        internal static bool Same(string a, string b) { Version x = Of(a), y = Of(b); return x != null && y != null ? x == y : a == b; }
+
         /// The newest one that is out, or null when nothing there is newer than mine. Only the file of this project counts, and only with a fingerprint.
         internal static Renewal Parse(string json, string mine)
         {
