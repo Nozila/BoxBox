@@ -10682,7 +10682,6 @@ Teto de {0} °C	Ceiling of {0} °C
 Quem segurou cada minuto	What held each minute back
 As linhas aparecem depois da primeira partida medida.	The lines show up after the first measured session.
 {0} de jogo em {1} partidas, da mais nova à mais velha	{0} of play in {1} sessions, newest first
-Nada segurando	Nothing holding
 RAM quase cheia	RAM nearly full
 Queda	Crash
 processador a 	processor at 
