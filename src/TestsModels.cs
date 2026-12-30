@@ -7,6 +7,13 @@ namespace BoxBox
     /// The AIs somebody can choose: what each refusal says, which one suits a computer, what is known of each, and the agents made by others.
     static partial class Tests
     {
+        /// What each trade never forgets: short, general, and given to who does the work without deciding by itself if it is good.
+        static void Trades_()
+        {
+            string bad = ""; HashSet<string> had = new HashSet<string>(); foreach (string[] t in Craft.Trades) if (!had.Add(t[0]) || t[1].Split(';').Length != 4 || t[1].Length > 260 || t[1].EndsWith(".") || System.Text.RegularExpressions.Regex.IsMatch(t[1], @"\d") || Craft.Trade(t[0]) != t[0]) bad += t[0] + " "; Check("cada área tem quatro pontos curtos, sem número nem caso particular " + bad, bad == ""); Check("área que não existe não atrapalha", Craft.Trade("astrologia") == null && Craft.Trade(null) == null && Craft.Trade("Código") == "codigo");
+            Craft c = Craft.Of("faz uma lasanha para seis", new List<string> { "Serve seis pessoas", "Diz o tempo de forno" }); string plain = c.Go(false); c.Area = "cozinha"; string cook = c.Go(false); Check("quem faz recebe também o que o ramo não esquece, e os critérios continuam os do pedido", !plain.Contains("ramo") && cook.Contains("alergia") && cook.Contains("1. Serve seis pessoas") && c.Merits.Count == 2); string said = Ai.Js().Serialize(Craft.Declared); Check("a ferramenta oferece as áreas sem exigir uma", said.Contains("\"cozinha\"") && said.Contains("\"outra\"") && said.Contains("\"required\":[\"criterios\"]"));
+            Diary d = new Diary(); c.Work = "x"; d.Craft = c; Check("a área fica guardada com o trabalho", Diary.Parse(d.Json()).Craft.Area == "cozinha");
+        }
         /// Each computer gets the one that suits it, with the reason; only what was measured has a number; and nothing comes from an account of a stranger.
         static void Advice_()
         {
