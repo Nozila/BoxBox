@@ -1,5 +1,5 @@
 //! Reading a PNG: the portals of Linux give the picture of the window as one. Only what they write is read, that is 8 bits by
-//! color and lines from top to bottom. It comes from outside, so nothing in it is believed: no size, length or distance is used
+//! color, or the 16 of some screens of a Mac, and lines from top to bottom. It comes from outside, so nothing in it is believed: no size, length or distance is used
 //! before it was measured. PNG (RFC 2083), zlib (RFC 1950) and deflate (RFC 1951).
 use super::{adler, Picture, SIGN};
 
@@ -25,9 +25,12 @@ impl Picture {
         }
         let head = head?;
         let (wide, high) = (big(head, 0)?, big(head, 4)?);
-        let deep = match head[8..13] {
-            [8, 2, 0, 0, 0] => 3,
-            [8, 6, 0, 0, 0] => 4,
+        // How many bytes a point has, and each color of it. Of two, the first is the one that counts.
+        let (deep, each) = match head[8..13] {
+            [8, 2, 0, 0, 0] => (3, 1),
+            [8, 6, 0, 0, 0] => (4, 1),
+            [16, 2, 0, 0, 0] => (6, 2),
+            [16, 6, 0, 0, 0] => (8, 2),
             _ => return None,
         };
         if wide == 0 || high == 0 || wide > LONGEST || high > LONGEST || wide * high > MOST {
@@ -41,8 +44,8 @@ impl Picture {
             let (filter, row) = row.split_first_mut()?;
             plain(*filter, row, &above, deep)?;
             for point in row.chunks_exact(deep) {
-                let much = point.get(3).map_or(255, |a| u32::from(*a));
-                rgb.extend(point[..3].iter().map(|c| ((u32::from(*c) * much + 255 * (255 - much)) / 255) as u8));
+                let much = point.get(3 * each).map_or(255, |a| u32::from(*a));
+                rgb.extend(point[..3 * each].iter().step_by(each).map(|c| ((u32::from(*c) * much + 255 * (255 - much)) / 255) as u8));
             }
             above.copy_from_slice(row);
         }
@@ -296,6 +299,16 @@ mod tests {
         // And what we write ourselves.
         let own = Picture { wide: 200, high: 150, rgb: (0..200 * 150 * 3).map(|n| (n % 251) as u8).collect() };
         assert_eq!(Picture::read(&own.png()), Some(own));
+    }
+
+    #[test]
+    fn reads_colors_of_two_bytes() {
+        // Two lines of two points, the second one as the difference from the point at its left.
+        let raw = [[0, 200, 1, 100, 2, 50, 3, 255, 255, 10, 4, 20, 5, 30, 6, 0, 0], [1, 1, 0, 2, 0, 3, 0, 255, 255, 1, 9, 1, 9, 1, 9, 0, 0]].concat();
+        let p = Picture::read(&super::super::file(2, 2, [16, 6], super::super::pack::zip(&raw)));
+        assert_eq!(p, Some(Picture { wide: 2, high: 2, rgb: vec![200, 100, 50, 255, 255, 255, 1, 2, 3, 2, 3, 4] }));
+        let p = Picture::read(&super::super::file(1, 1, [16, 2], super::super::pack::zip(&[0, 7, 1, 8, 2, 9, 3])));
+        assert_eq!(p, Some(Picture { wide: 1, high: 1, rgb: vec![7, 8, 9] }));
     }
 
     #[test]

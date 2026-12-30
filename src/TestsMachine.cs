@@ -88,8 +88,8 @@ namespace BoxBox
         /// A card of AMD or of Intel whose library answers like the real one.
         sealed class FakeCard : ICardTune
         {
-            public Dictionary<string, int> Now = new Dictionary<string, int> { { "power", 0 }, { "clock", 2500 } }; public bool Ask, Said, Lies, Closed; public string Wind = "own"; public int Writes; public string Refuse;
-            public List<Dial_> Dials() { return Closed ? null : new List<Dial_> { new Dial_ { Id = "power", Min = -10, Max = 15, Now = Now["power"] }, new Dial_ { Id = "clock", Min = 500, Max = 3000, Step = 10, Now = Now["clock"] } }; } public int Set(string id, int v) { Writes++; if (Refuse == id) return 5; if (!Lies) Now[id] = v; return 0; } public int? Get(string id) { return Now[id]; }
+            public Dictionary<string, int> Now = new Dictionary<string, int> { { "power", 0 }, { "clock", 2500 } }; public bool Ask, Said, Lies, Closed; public string Wind = "own"; public int Writes, Off; /* what it keeps besides what was asked */ public string Refuse;
+            public List<Dial_> Dials() { return Closed ? null : new List<Dial_> { new Dial_ { Id = "power", Min = -10, Max = 15, Now = Now["power"] }, new Dial_ { Id = "clock", Min = 500, Max = 3000, Step = 10, Now = Now["clock"] } }; } public int Set(string id, int v) { Writes++; if (Refuse == id) return 5; if (!Lies) Now[id] = v == 2500 || v == 0 ? v : v + Off; return 0; } public int? Get(string id) { return Now[id]; }
             public bool Waiver { get { return Ask; } } public void Accept() { Said = true; } public bool Fans { get { return true; } } public string FanNow() { return Wind; } public int Blow(FanLine l) { Wind = l.Text; return 0; } public int Calm(string b) { Wind = b; return 0; } public void Dispose() { }
         }
         static void Brands_()

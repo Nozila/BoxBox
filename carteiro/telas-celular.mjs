@@ -2,7 +2,7 @@
 //   node telas-celular.mjs                       serves at http://127.0.0.1:18790/?estado=vazio&pagina=games
 //   node telas-celular.mjs fotos <pasta> [filtro] takes the pictures with a browser without a window, and measures each screen
 // Only 127.0.0.1. The page is the one of src/painel, with the same security policy that the program sends.
-import { createServer } from 'node:http'; import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'; import { spawn } from 'node:child_process'; import { join } from 'node:path'; import { fileURLToPath } from 'node:url';
+import { createServer } from 'node:http'; import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'; import { spawn } from 'node:child_process'; import { join, resolve } from 'node:path'; import { fileURLToPath } from 'node:url';
 const HERE = fileURLToPath(new URL('.', import.meta.url)), PANEL = join(HERE, '..', 'src', 'painel'), PORT = +process.env.PORTA || 18790;
 const POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const STATES = ['cheio', 'jogando', 'vazio', 'lendo', 'abrindo', 'falhou', 'preso', 'antigo', 'recusado', 'caiu', 'sem-conexao', 'desligado', 'convite', 'codigo'];
@@ -90,4 +90,5 @@ async function pictures(to, want) {
     } await call('Browser.close'); await wait(500);
   } finally { child.kill(); } try { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { } console.log(faults ? faults + ' coisas para olhar' : 'nada para olhar'); server.closeAllConnections(); server.close();
 }
-server.listen(PORT, '127.0.0.1', () => { const [what, to, want] = process.argv.slice(2); if (what === 'fotos' && to) pictures(to, want).catch(e => { console.log(e.message); process.exitCode = 1; server.closeAllConnections(); server.close(); }); else console.log('http://127.0.0.1:' + PORT + '/?estado=vazio&pagina=games\nEstados: ' + STATES.join(', ')); });
+export { answer, POLICY, PANEL, stamp };
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) server.listen(PORT, '127.0.0.1', () => { const [what, to, want] = process.argv.slice(2); if (what === 'fotos' && to) pictures(to, want).catch(e => { console.log(e.message); process.exitCode = 1; server.closeAllConnections(); server.close(); }); else console.log('http://127.0.0.1:' + PORT + '/?estado=vazio&pagina=games\nEstados: ' + STATES.join(', ')); });

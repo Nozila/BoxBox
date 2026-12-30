@@ -34,9 +34,9 @@ namespace BoxBox
         /// An Intel card with a curve of its own.
         sealed class Bent_ : ICardTune, IBend
         {
-            public List<VoltPoint> Line = new List<VoltPoint>(); public int Bends, Refuse; public bool Said; public Dictionary<string, int> Now = new Dictionary<string, int> { { "offset", 0 }, { "power", 190 } };
+            public List<VoltPoint> Line = new List<VoltPoint>(); public int Bends, Refuse, Off; public bool Said; public Dictionary<string, int> Now = new Dictionary<string, int> { { "offset", 0 }, { "power", 190 } };
             public Bent_() { for (int i = 0; i < 10; i++) Line.Add(new VoltPoint { Index = i, Mv = 700 + i * 50, Mhz = 1500 + i * 100 }); }
-            public List<VoltPoint> Curve() { return Line == null ? null : Line.ConvertAll<VoltPoint>(delegate(VoltPoint p) { return new VoltPoint { Index = p.Index, Mv = p.Mv, Mhz = p.Mhz, Shift = p.Shift }; }); } public int Bend(IDictionary<int, int> s) { Bends++; if (Refuse != 0) return Refuse; foreach (VoltPoint p in Line) { int v; p.Shift = s.TryGetValue(p.Mv, out v) ? v : 0; } return 0; }
+            public List<VoltPoint> Curve() { return Line == null ? null : Line.ConvertAll<VoltPoint>(delegate(VoltPoint p) { return new VoltPoint { Index = p.Index, Mv = p.Mv, Mhz = p.Mhz, Shift = p.Shift }; }); } public int Bend(IDictionary<int, int> s) { Bends++; if (Refuse != 0) return Refuse; foreach (VoltPoint p in Line) { int v; p.Shift = s.TryGetValue(p.Mv, out v) && v != 0 ? v + Off : 0; } return 0; }
             public List<Dial_> Dials() { return new List<Dial_> { new Dial_ { Id = "offset", Min = 0, Max = 300, Now = Now["offset"] }, new Dial_ { Id = "power", Min = 100, Max = 230, Now = Now["power"] } }; } public int? Get(string id) { return Now[id]; } public int Set(string id, int v) { Now[id] = v; return 0; } public bool Waiver { get { return true; } } public void Accept() { Said = true; } public bool Fans { get { return false; } } public string FanNow() { return null; } public int Blow(FanLine l) { return -1; } public int Calm(string b) { return 0; } public void Dispose() { }
         }
         static void Curving()
