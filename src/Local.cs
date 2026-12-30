@@ -181,13 +181,15 @@ namespace BoxBox
     public sealed class Berth
     {
         readonly Func<string> channel; internal Berth(Func<string> name) { channel = name; } string Channel { get { return channel(); } }
-        // 0 who takes care of it, 4 port, 8 last use, 16 how it is, 20 kept off the card, 32 key, 96 model, 224 what went wrong
+        // 0 who takes care of it, 4 port, 8 last use, 16 how it is, 20 kept off the card, 24 places, 32 key, 96 model, 224 what went wrong
         const int Loading = 1, Working = 2, Failed = 3, Size = 1024; readonly object gate = new object(); MemoryMappedFile map; MemoryMappedViewAccessor view; string opened;
         MemoryMappedViewAccessor V { get { lock (gate) { if (view == null || opened != Channel) { map = MemoryMappedFile.CreateOrOpen(Channel, Size); view = map.CreateViewAccessor(); opened = Channel; } return view; } } }
         string Text(int at, int most) { byte[] b = new byte[most]; V.ReadArray(at, b, 0, most); int n = Array.IndexOf(b, (byte)0); return Encoding.UTF8.GetString(b, 0, n < 0 ? most : n); } void Text(int at, int most, string s) { byte[] b = new byte[most], c = Encoding.UTF8.GetBytes(s ?? ""); Array.Copy(c, b, Math.Min(c.Length, most - 1)); V.WriteArray(at, b, 0, most); }
         public string Key { get { return Text(32, 64); } } public string Address { get { return "http://127.0.0.1:" + V.ReadInt32(4) + "/"; } } public string Trouble { get { return Text(224, 700); } }
         /// It fell here before, and the brake did not answer: this time it works on the processor.
         internal bool Spared { get { return V.ReadInt32(20) == 1 && Alive; } }
+        /// How many conversations it keeps at once: 1, or 2 when a test asked for it and it fitted. 0: it is not working.
+        internal int Places { get { return Model == null ? 0 : Math.Max(1, V.ReadInt32(24)); } }
         public string Model { get { return Alive && V.ReadInt32(16) == Working ? Text(96, 128) : null; } }
         bool Alive { get { int id = V.ReadInt32(0); if (id == 0) return false; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited && p.ProcessName == Process.GetCurrentProcess().ProcessName; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }
         EventWaitHandle Leave { get { return new EventWaitHandle(false, EventResetMode.AutoReset, Channel + ".Leave"); } }
@@ -206,11 +208,11 @@ namespace BoxBox
         // ---- the process that takes care of it
         static readonly Leash leash = new Leash(); internal const int Again = 2; // it did not fit with little memory to spare: open it once more, with plenty
         /// line: the command of the engine for a port, null when what it needs is not here. stay: may it go on with a game open?
-        internal int Run(string model, Func<int, string> line, Func<bool> stay, string missing)
+        internal int Run(string model, Func<int, string> line, Func<bool> stay, string missing, int places = 1)
         {
             bool first; Mutex flag = null; try { using (Mutex one = new Mutex(false, Channel + ".One")) using (EventWaitHandle leave = Leave)
             {
-                try { first = one.WaitOne(15000); } catch (AbandonedMutexException) { first = true; } /* the last one may still be closing */ if (!first) return 0; V.Write(0, Process.GetCurrentProcess().Id); V.Write(16, Loading); Touch(); if (line == null) { Text(224, 700, missing); V.Write(16, Failed); return 1; } V.Write(20, 0);
+                try { first = one.WaitOne(15000); } catch (AbandonedMutexException) { first = true; } /* the last one may still be closing */ if (!first) return 0; V.Write(0, Process.GetCurrentProcess().Id); V.Write(16, Loading); Touch(); if (line == null) { Text(224, 700, missing); V.Write(16, Failed); return 1; } V.Write(20, 0); V.Write(24, places);
                 if (!Motor.Calm()) { flag = new Mutex(false, Motor.Card); if (!Motor.Braked()) { flag.Dispose(); flag = null; Motor.Spared = true; V.Write(20, 1); } } /* before anything of the model reaches the card, and before choosing which engine opens */
                 TcpListener free = new TcpListener(IPAddress.Loopback, 0); free.Start(); int port = ((IPEndPoint)free.LocalEndpoint).Port; free.Stop(); byte[] k = new byte[24]; using (RNGCryptoServiceProvider r = new RNGCryptoServiceProvider()) r.GetBytes(k); string key = BitConverter.ToString(k).Replace("-", ""); V.Write(4, port); Text(32, 64, key); Text(96, 128, model); Queue<string> last = new Queue<string>(); Process p; string exe = Path.GetFullPath(Motor.Exe); try
                 {
@@ -221,7 +223,7 @@ namespace BoxBox
                 {
                     while (true)
                     {
-                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { string says; lock (last) says = string.Join("\n", last.ToArray()); if (Motor.Tight(says) && Motor.Loosen()) return Again; if (!up && Motor.Nvidia && !Motor.Tight(says)) Motor.Refuse(); Text(224, 700, Motor.Why(p.ExitCode, says)); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); if (Channel == "BoxBox.Motor") { Trail.Home = Path.GetFullPath(Path.Combine(Parcel.Home, "..")); Trail.Set("ia", Motor.Where); } }
+                        if (leave.WaitOne(up ? 1000 : 150)) return 0; if (p.HasExited) { string says; lock (last) says = string.Join("\n", last.ToArray()); if (places > 1 && (!up || Motor.Tight(says))) { Seats.Fell(model); return Again; } /* before blaming the model, the card or the engine */ if (Motor.Tight(says) && Motor.Loosen()) return Again; if (!up && Motor.Nvidia && !Motor.Tight(says)) Motor.Refuse(); Text(224, 700, Motor.Why(p.ExitCode, says)); V.Write(16, Failed); return 1; } if (!up && Health(port)) { up = true; Touch(); V.Write(16, Working); if (Channel == "BoxBox.Motor") { Trail.Home = Path.GetFullPath(Path.Combine(Parcel.Home, "..")); Trail.Set("ia", Motor.Where); } }
                         if (up && (DateTime.UtcNow - new DateTime(V.ReadInt64(8), DateTimeKind.Utc)).TotalSeconds > Motor.Rest) return 0; if (up && ++turn % 3 == 0 && (!Host || !stay() && Motor.Playing())) return 0;
                     }
                 }
@@ -339,13 +341,13 @@ namespace BoxBox
 
         /// What the engine remembers of the conversation, in half the space. With it whole, Mage and its pictures passed what a 6 GB card has free, the engine gave the rest to the processor, and each step took more than twice as long. Only for the models where it was measured to help.
         internal static string Thin(string id) { return id != null && Native.Trained.Contains(id) ? " -ctk q8_0 -ctv q8_0" : ""; }
-        internal static string Arguments(Gguf g, int port)
+        internal static string Arguments(Gguf g, int port, int places = 1)
         {
-            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes)) + (Native.Trained.Contains(g.Id) ? " --image-min-tokens 1024" : "")) + " --host 127.0.0.1 --port " + port + " -c 16384 -np 1" + (Calm() ? Off : Fit(Playing() || Loose) + Thin(g.Id)) + " --jinja --reasoning off --no-ui --offline" + (g.Boosted ? " --spec-type draft-mtp --spec-draft-model " + q(g.At(g.Boost)) + " --spec-draft-n-max 2" : "");
+            Func<string, string> q = delegate(string s) { return "\"" + s + "\""; }; Slab main = g.Files.Find(delegate(Slab p) { return !p.Eyes; }), eyes = g.Files.Find(delegate(Slab p) { return p.Eyes; }); return "-m " + q(g.At(main)) + (eyes == null ? "" : " --mmproj " + q(g.At(eyes)) + (Native.Trained.Contains(g.Id) ? " --image-min-tokens 1024" : "")) + " --host 127.0.0.1 --port " + port + " -c 16384" + (places > 1 ? Seats.Two : Seats.One) + (Calm() ? Off : Fit(Playing() || Loose) + Thin(g.Id)) + " --jinja --reasoning off --no-ui --offline" + (g.Boosted ? " --spec-type draft-mtp --spec-draft-model " + q(g.At(g.Boost)) + " --spec-draft-n-max 2" : "");
         }
         public static int Run(string folder, string model)
         {
-            string lab = Environment.GetEnvironmentVariable("BOXBOX_TESTE_CANAL"); if (lab != null && lab.StartsWith("BoxBox.Teste.", StringComparison.Ordinal)) { Channel = lab; Gguf.Fake = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"); Mouth.Channel = lab + ".Voz"; string mouth = Environment.GetEnvironmentVariable("BOXBOX_TESTE_VOZ"); if (mouth != null) Parcel.Home = Mouth.Pack.where = mouth; } /* opened by a test, so that it never touches the one the user has open */ Thinker.Look(folder); if (model == Mouth.Id) return Mouth.Serve(folder); Gguf g = Gguf.Get(model); Func<int> open = delegate { return Own.Run(model, g == null || !Here ? null : new Func<int, string>(delegate(int port) { return Arguments(g, port); }), delegate { return Thinker.Now.InGame; }, Lang.T("Esse modelo não está mais aqui. Baixe de novo em Ajustes, Voz e IA.")); }; int end = open(); return end == Berth.Again ? open() : end;
+            string lab = Environment.GetEnvironmentVariable("BOXBOX_TESTE_CANAL"); if (lab != null && lab.StartsWith("BoxBox.Teste.", StringComparison.Ordinal)) { Channel = lab; Gguf.Fake = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"); Mouth.Channel = lab + ".Voz"; string mouth = Environment.GetEnvironmentVariable("BOXBOX_TESTE_VOZ"); if (mouth != null) Parcel.Home = Mouth.Pack.where = mouth; } /* opened by a test, so that it never touches the one the user has open */ Thinker.Look(folder); if (model == Mouth.Id) return Mouth.Serve(folder); Gguf g = Gguf.Get(model); Func<int> open = delegate { int places = Seats.Pick(model); return Own.Run(model, g == null || !Here ? null : new Func<int, string>(delegate(int port) { return Arguments(g, port, places); }), delegate { return Thinker.Now.InGame; }, Lang.T("Esse modelo não está mais aqui. Baixe de novo em Ajustes, Voz e IA."), places); }; int end = open(); for (int i = 0; i < 2 && end == Berth.Again; i++) end = open(); /* once for the places, once for the margin */ return end;
         }
         internal static bool Tight(string log) { string l = log.ToLowerInvariant(); return l.Contains("out of memory") || l.Contains("outofdevicememory") || l.Contains("failed to allocate"); }
         internal static string Why(int code, string log)
