@@ -541,6 +541,11 @@ fn write(q: &Question) -> Answer {
     if q.step.code {
         return go();
     }
+    // The bar of the browser is one more way to an address.
+    if let Some(target) = crate::bar::typed(q.step, q.at, q.window) {
+        let step = Step { verb: "abrir".to_owned(), target, ..Step::default() };
+        return open(&Question { step: &step, at: None, ..*q });
+    }
     let asks = |s: &Spot| s.kind == "escrito" && units(&s.name) < 40 && hit(&SECRETS, &plain(&s.name));
     let private = match q.at {
         Some(at) => at.secret || hit(&PRIVATE, &plain(&at.name)),
