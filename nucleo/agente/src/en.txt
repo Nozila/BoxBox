@@ -121,6 +121,13 @@ Gastos do mês: 	Spending this month:
  Próximo aviso: 	 Next reminder: 
  Do que você precisa?	 What do you need?
 Não fiz isso: nada foi marcado nem mudado. Peça de um jeito direto, com o quê e quando, por exemplo: me lembra às 19:50 de ver o limite. Escreva "ajuda" para ver o que eu sei fazer.	I didn't do that: nothing was scheduled or changed. Ask directly, with what and when, for example: remind me at 7:50 pm to check the limit. Write "help" to see what I can do.
+1 dia	1 day
+1 hora	1 hour
+ horas	 hours
+1 minuto	1 minute
+ minutos	 minutes
+1 segundo	1 second
+ segundos	 seconds
 0 segundos	0 seconds
  às 	 at 
 Lembrar de quê? Escreva tudo junto: me lembra de pausar em 40 minutos.	Remind you of what? Write it all together: remind me to take a break in 40 minutes.
@@ -149,6 +156,7 @@ Posso mandar para a Lixeira?	May I send this to the Recycle Bin?
 \nPara fazer, diga “pode fazer”.	\nTo do it, say “go ahead”.
 “desfaz os arquivos”	“undo the files”
 Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.	This request has expired. Ask again and I'll show how I'll do it.
+% de	% of
  por parcela	 per installment
 Isso mesmo: 	That's right: 
 Na verdade, 	Actually, 
@@ -300,3 +308,14 @@ O arquivo da conversa está estragado, então não mexi nele: 	The conversation 
 . Para começar outro, mude o nome desse	. To start a new one, rename that file
 Não consegui guardar a conversa: 	I couldn't save the conversation: 
 Outro programa está mexendo na conversa e não soltou. Tente de novo daqui a pouco.	Another program is using the conversation and hasn't let go. Try again in a moment.
+Não consegui ler 	I couldn't read 
+Já existe outro arquivo com esse nome, e não é meu. Não mexi nele: 	There's already another file with that name, and it isn't mine. I left it alone: 
+Os avisos já não abriam sozinhos. Não mudei nada.	The alerts didn't open by themselves already. I didn't change anything.
+Os avisos não abrem mais sozinhos com o computador, e o que estava ligado assim já vai parar.	The alerts no longer open by themselves with the computer, and the one that was running that way is about to stop.
+Não consegui desligar os avisos: 	I couldn't turn the alerts off: 
+Os avisos vão abrir sozinhos na próxima vez que você entrar no computador. Até lá, deixe aberto: boxbox-linha avisa	The alerts will open by themselves the next time you sign in. Until then, keep this running: boxbox-linha avisa
+Agora os avisos abrem sozinhos com o computador, e já estão ligados. Para desligar: boxbox-linha avisa desligar	Now the alerts open by themselves with the computer, and they are already on. To turn it off: boxbox-linha avisa desligar
+No Windows, quem avisa e abre sozinho é o Box Box com janela: ligue em Ajustes, em Abrir com o Windows.	On Windows, the Box Box app is what gives alerts and opens by itself: turn it on in Settings, under Open with Windows.
+Falta o notify-send, que mostra o aviso na tela. Ele vem no pacote libnotify-bin (Debian, Ubuntu) ou libnotify (Fedora, Arch). Instale e peça de novo. Não liguei nada.	notify-send is missing, and it's what shows the alert on the screen. It comes in the package libnotify-bin (Debian, Ubuntu) or libnotify (Fedora, Arch). Install it and ask again. I didn't turn anything on.
+O programa está numa pasta que o sistema apaga ou muda de lugar. Ponha ele numa pasta fixa e peça de novo. Não liguei nada.	The program is in a folder that the system deletes or moves. Put it in a permanent folder and ask again. I didn't turn anything on.
+Não achei a pasta do que abre com o computador. Não liguei nada.	I couldn't find the folder for what opens with the computer. I didn't turn anything on.

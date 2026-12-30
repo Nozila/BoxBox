@@ -26,9 +26,10 @@ use boxbox_linha::papers;
 use boxbox_linha::playing::Games;
 use boxbox_linha::queue::Queue;
 use boxbox_linha::screen::Reader;
+use boxbox_linha::starts;
 use boxbox_linha::sketch::{self, Company, Desk};
 use boxbox_linha::tab::{self, Tab};
-use boxbox_linha::talker::{watch, Talker};
+use boxbox_linha::talker::{watch, watch_alone, Talker};
 use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::cell::RefCell;
@@ -45,7 +46,8 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha conversa [frase]          responde e lembra: lembretes, compras, gastos, notas, agenda, contas e o que já foi
                                          dito. Sem a frase, fica conversando. conversa ajuda mostra exemplos
   boxbox-linha idioma [pt|en|sistema]    a língua da conversa e dos avisos
-  boxbox-linha avisa                     fica aberto e avisa na hora o que você marcou
+  boxbox-linha avisa                     fica aberto e avisa na hora o que você marcou. No Linux e no Mac, avisa ligar faz
+                                         isso abrir sozinho com o computador, e avisa desligar tira
   boxbox-linha desenha <pedido> [arquivo.png]
                                          faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do
                                          mesmo jeito (desenha pinta a casa de azul), desenha tira o fundo ou
@@ -443,9 +445,17 @@ fn talk(book: Book, said: &str) -> End {
 }
 
 /// Stays on to tell what was marked.
-fn watches() -> End {
-    let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
-    within(&book, || match watch(&book) {
+fn watches(how: &[String]) -> End {
+    let folder = how.get(1).map(Path::new).filter(|p| p.is_absolute());
+    let Some(book) = folder.map(Book::at).or_else(Book::here) else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
+    let what = match how.first().map(String::as_str) {
+        None => watch,
+        Some(starts::ALONE) => watch_alone,
+        Some("ligar" | "liga" | "on") => starts::turn_on,
+        Some("desligar" | "desliga" | "off") => |_: &Book| starts::turn_off(),
+        Some(_) => return no("Use boxbox-linha avisa, avisa ligar ou avisa desligar."),
+    };
+    within(&book, || match what(&book) {
         Ok(says) => End { good: true, ..no(&says) },
         Err(why) => no(&why),
     })
@@ -500,7 +510,7 @@ fn main() -> ExitCode {
         Some((what, rest)) if what == "desenha" && !rest.concat().trim().is_empty() => draws(rest),
         Some((what, [])) if what == "computador" => computer(),
         Some((what, rest)) if what == "conversa" => talks(&rest.join(" ")),
-        Some((what, [])) if what == "avisa" => watches(),
+        Some((what, rest)) if what == "avisa" && rest.len() < 3 => watches(rest),
         Some((what, rest)) if what == "idioma" && rest.len() < 2 => tongue(rest.first().map(String::as_str)),
         Some((what, rest)) if what == "ia" => match ias::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
             Ok(says) => End { good: true, ..no(&says) },

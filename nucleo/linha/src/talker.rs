@@ -6,6 +6,7 @@ use crate::console::{shown, Console, Heard};
 use crate::errands::Errands;
 use crate::drawer::Drawer;
 use crate::home;
+use crate::starts;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::english;
 use boxbox_agente::lang::{en, t, within};
@@ -28,6 +29,8 @@ const EMPTY: &str = "Oi. O que você precisa?";
 /// Held by the one that stays on to tell what was marked.
 const WATCH: &str = "BoxBox.Avisa";
 const BEAT: Duration = Duration::from_millis(250);
+/// How long a notice that could not be shown is tried again.
+const AGAIN: Duration = Duration::from_secs(600);
 
 pub use boxbox_agente::kit::Think;
 /// Does a request on the screen, and says how it ended.
@@ -81,13 +84,15 @@ impl Talker<'_> {
         // The rules read Portuguese; what is kept, and what the AI reads, is what the person wrote.
         let turned = if en() { english::turn(&what) } else { None };
         let text = turned.as_deref().unwrap_or(&what);
+        // "every day at 8 remind me to stretch": what comes after the time is still in English.
+        let does = |s: &str| orders(s) || en() && (english::acts(s) || english::turn(s).is_some());
         let acts = orders(text) || en() && english::acts(&what);
         let quick = || How { quick: true, ..How::default() };
         let by_rule = self.book.edit(|d| {
             let ruled = match shelf::answered(text, d, now) {
                 Some(Reply::Goes(wish)) => Ruled::Goes(wish),
                 Some(Reply::Says(says)) => Ruled::Says(says),
-                None => match beyond(text, now, &orders).map(t) {
+                None => match beyond(text, now, &does).map(t) {
                     Some(says) => Ruled::Says(says),
                     None => match shelf::asked(text, d, now) {
                         Some(files) => Ruled::Files(files),
@@ -238,6 +243,26 @@ fn ring(bell: &mut Bell, stop: &Stop, talking: bool) {
     if talking && !l.is_empty() {
         prompt();
     }
+}
+
+/// The same, opened by the system with the computer: nothing is written, and it goes on while the person has this turned on. One that the
+/// system could not show, because its screen was still opening, is tried again.
+pub fn watch_alone(book: &Book) -> Result<String, String> {
+    let Ok(_mine) = turn::take(WATCH, &book.beside("avisa"), Duration::from_secs(5)) else { return Ok(String::new()) };
+    let (stop, mut bell, mut left) = (Stop::default(), Bell::new(book.clone()), Vec::<(String, Instant)>::new());
+    let mut looked = Instant::now();
+    while !signal::asked() {
+        left.extend(bell.look(home::now()).into_iter().map(|n| (n.says, Instant::now())));
+        left.retain(|(says, since)| !show(says, &stop) && since.elapsed() < AGAIN);
+        std::thread::sleep(if left.is_empty() { BEAT } else { Duration::from_secs(5) });
+        if looked.elapsed() > Duration::from_secs(2) {
+            if !starts::on() {
+                break;
+            }
+            looked = Instant::now();
+        }
+    }
+    Ok(String::new())
 }
 
 /// Stays on only to tell what was marked, until it is told to stop.

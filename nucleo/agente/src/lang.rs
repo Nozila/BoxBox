@@ -119,14 +119,23 @@ mod tests {
         l.iter().flat_map(|s| s.split("{}")).map(str::to_owned).collect()
     }
 
+    /// The texts with a name: `const HOW: &str = "...";`, one or a list.
+    fn named(source: &str) -> Vec<String> {
+        let l = rx!(r#"(?s)\nconst (?!FILE|WATCH|PLUG|MINE|ALONE)[A-Z_]+: (?:&str|\[&str; 2]) = .*?;\n"#).all(source);
+        l.iter().flat_map(|m| rx!(r#""((?:[^"\\]|\\.)*)""#).all(m.get(0).expect("all of it").as_str()).iter().map(|x| x.get(1).expect("a text").as_str().replace("\\\"", "\"")).collect::<Vec<_>>()).collect()
+    }
+
     #[test]
     fn every_text_has_its_english_and_it_is_the_one_of_the_program_with_the_window() {
         let (theirs, own) = (read(include_str!("../../../src/idiomas/en.txt")), pairs());
         let mut all = others();
-        for s in [include_str!("chat.rs"), include_str!("clock.rs"), include_str!("diary.rs"), include_str!("kit.rs"), include_str!("past.rs"), include_str!("shelf.rs"), include_str!("sums.rs"), include_str!("talk.rs"), include_str!("../../linha/src/drawer.rs"), include_str!("../../linha/src/errands.rs"), include_str!("../../linha/src/talker.rs"), include_str!("../../linha/src/book.rs"), include_str!("../../linha/src/home.rs")] {
+        for s in [include_str!("chat.rs"), include_str!("clock.rs"), include_str!("diary.rs"), include_str!("kit.rs"), include_str!("past.rs"), include_str!("shelf.rs"), include_str!("sums.rs"), include_str!("talk.rs"), include_str!("../../linha/src/drawer.rs"), include_str!("../../linha/src/errands.rs"), include_str!("../../linha/src/talker.rs"), include_str!("../../linha/src/book.rs"), include_str!("../../linha/src/home.rs"), include_str!("../../linha/src/starts.rs")] {
             all.extend(texts(s));
         }
-        assert!(all.len() > 250, "{}", all.len());
+        assert!(all.len() > 200, "{}", all.len());
+        for s in [include_str!("../../linha/src/drawer.rs"), include_str!("../../linha/src/errands.rs"), include_str!("../../linha/src/talker.rs"), include_str!("../../linha/src/starts.rs")] {
+            all.extend(named(s));
+        }
         // Names of fields, and what is the same in the two.
         let same = |s: &str| !s.chars().any(char::is_alphabetic) || matches!(s, "Text" | "Value" | "Title" | "What" | "quiet" | "normal") || own.get(s).is_some_and(|v| !v.is_empty());
         let lost: Vec<&String> = all.iter().filter(|s| !same(s)).collect();
