@@ -66,6 +66,7 @@ function Tela-Dita { (@(Ve | ForEach-Object Nome) | Select-Object -Unique) -join
 $ALVO = "$RAIZ\alvo-das-provas"
 function Quadro { Get-Process Quadro -ErrorAction SilentlyContinue | Stop-Process -Force; if (-not (Test-Path "$ALVO\Quadro.exe")) { New-Item $ALVO -ItemType Directory -Force | Out-Null; Add-Type -Path "$AQUI\Quadro.cs" -OutputAssembly "$ALVO\Quadro.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms, System.Drawing }; Remove-Item "$ALVO\quadro.txt" -ErrorAction SilentlyContinue; Start-Process "$ALVO\Quadro.exe"; if (-not (Espera { Feito 'abriu' } 15)) { throw 'o quadro não abriu' }; Start-Sleep 1 }
 function Feito($rx) { @((Le-Arquivo "$ALVO\quadro.txt") -split "`r`n" | Where-Object { $_ -match $rx }) }
+function Agente { @(Pedidos | Where-Object { $_.tipo -eq 'agente' }) }
 function Sem-Quadro { Get-Process Quadro -ErrorAction SilentlyContinue | Stop-Process -Force }
 
 # ---- o placar. Cada item diz o que olhou; um "não" basta para reprovar.
@@ -73,7 +74,7 @@ $PLACAR = New-Object Collections.ArrayList; $script:item = $null
 function Confere($oque, $ok, $vi) { $s = $(if ($ok) { 'ok    ' } else { 'FALHA ' }) + $oque + $(if ($vi) { " [$vi]" }); Diz "      $s"; [void]$script:item.Linhas.Add($s); if (-not $ok) { $script:item.Bom = $false } }
 function Anota($s) { Diz "      nota: $s"; [void]$script:item.Linhas.Add("nota  $s") }
 function Prova($n, $nome, [scriptblock]$faz) {
-  if ($env:SO_ESTES -and ($env:SO_ESTES -split '[ ,]+') -notcontains "$n") { return }
+  $so = $(if ($env:SO_ESTES) { $env:SO_ESTES } elseif ("$env:MENSAGEM" -match '\[só ([\d ]+)\]') { $matches[1] }); if ($so -and ($so.Trim() -split '[ ,]+') -notcontains "$n") { return }
   $script:item = @{ N = $n; Nome = $nome; Bom = $true; Linhas = (New-Object Collections.ArrayList) }; Diz "== $n. $nome"; Get-Process mspaint, notepad -ErrorAction SilentlyContinue | Stop-Process -Force; $antes = @(Pedidos).Count
   try { & $faz } catch { Confere "a prova foi até o fim" $false "$($_.Exception.Message) linha $($_.InvocationInfo.ScriptLineNumber)"; try { Foto "$n-parou" } catch { } }
   try { Guarda "$n-ia.json" ((@(Pedidos) | Select-Object -Skip $antes) | ConvertTo-Json -Depth 8) } catch { }
