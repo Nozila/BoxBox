@@ -45,12 +45,20 @@ namespace BoxBox
     /// A program or service made by others that lends its tools to the assistant, through the open protocol MCP.
     public sealed class Plug
     {
-        public string Id { get; set; } public string Name { get; set; } public string Url { get; set; } public string Command { get; set; } public List<string> Args { get; set; } public Dictionary<string, string> Env { get; set; } public Dictionary<string, string> Headers { get; set; } public bool On { get; set; } public List<Gift> Gifts { get; set; } public string Trouble { get; set; } public bool Locked { get; set; } // Locked: it asked for a key
+        public string Id { get; set; } public string Name { get; set; } public string Url { get; set; } public string Command { get; set; } public List<string> Args { get; set; } public Dictionary<string, string> Env { get; set; } public Dictionary<string, string> Headers { get; set; } public bool On { get; set; } public List<Gift> Gifts { get; set; } public string Trouble { get; set; } public bool Locked { get; set; } public string Print { get; set; } // Print: what it was when the person said yes. Locked: it asked for a key
         public Plug() { Args = new List<string>(); Env = new Dictionary<string, string>(); Headers = new Dictionary<string, string>(); Gifts = new List<Gift>(); On = true; }
         /// What it is, in full, for the user to read before saying yes. Keys are never shown.
         public string Says { get { if (Url != null) return Url; string s = Quote(Command); foreach (string a in Args) s += " " + Quote(a); return s; } }
         static string Quote(string s) { return s.IndexOf(' ') >= 0 || s == "" ? "\"" + s + "\"" : s; }
-        internal bool Same(Plug p) { return p.Says == Says && p.Env.Count == Env.Count && p.Headers.Count == Headers.Count; }
+        internal bool Same(Plug p) { return p.Says == Says && Alike(p.Env, Env) && Alike(p.Headers, Headers); }
+        static bool Alike(Dictionary<string, string> a, Dictionary<string, string> b) { if (a.Count != b.Count) return false; foreach (KeyValuePair<string, string> x in a) { string v; if (!b.TryGetValue(x.Key, out v) || v != x.Value) return false; } return true; }
+        /// The address or the command, what goes along with it and, for what runs here, the very files. What a program brings from the internet each time it opens (npx, uvx) is not in it: there the list of tools is what tells.
+        internal string Now()
+        {
+            StringBuilder s = new StringBuilder(); Action<string> add = delegate(string x) { s.Append((x ?? "").Length).Append(':').Append(x).Append('\n'); }; add(Says); foreach (Dictionary<string, string> d in new Dictionary<string, string>[] { Env, Headers }) { List<string> keys = new List<string>(d.Keys); keys.Sort(StringComparer.Ordinal); add("-"); foreach (string k in keys) { add(k); add(d[k]); } }
+            using (SHA256 h = SHA256.Create()) { if (Url == null) { string exe = Pipe.Find(Command); add(exe); List<string> files = new List<string>(Args); if (exe != null && Path.IsPathRooted(Command)) files.Add(exe); foreach (string f in files) try { if (f.IndexOfAny(Path.GetInvalidPathChars()) < 0 && Path.IsPathRooted(f) && File.Exists(f) && new FileInfo(f).Length < 200 << 20) using (FileStream r = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) add(Convert.ToBase64String(h.ComputeHash(r))); } catch (IOException) { add("?"); } catch (UnauthorizedAccessException) { add("?"); } catch (ArgumentException) { } catch (NotSupportedException) { } }
+                return Convert.ToBase64String(h.ComputeHash(Encoding.UTF8.GetBytes(s.ToString()))); }
+        }
     }
 
     /// A call waiting for the user to say that it may be done.
@@ -216,10 +224,18 @@ namespace BoxBox
         public static void Close(string id) { Wire w; lock (open) { if (!open.TryGetValue(id, out w)) return; open.Remove(id); } w.Dispose(); }
         internal static int Open { get { lock (open) return open.Count; } }
         /// Connects and brings the list of tools. What the user had set free stays free only while the tool is the same. The first time may take as long as a download.
-        public static void Try(Plug p) { Close(p.Id); try { List<Gift> now = Reach(p, 90000).List(30000); foreach (Gift g in now) { Gift x = g; Gift old = p.Gifts.Find(delegate(Gift o) { return o.Name == x.Name; }); g.Free = old != null && old.Free && old.About == g.About && old.Shape == g.Shape && Calm.Is(g); } p.Gifts = now; p.Locked = false; p.Trouble = now.Count == 0 ? Lang.T("Conectou, mas não oferece nenhuma ferramenta.") : null; } catch (PlugError e) { p.Trouble = e.Message; p.Locked = e.Key; } }
+        public static void Try(Plug p) { Close(p.Id); try { p.Print = p.Now(); List<Gift> now = Reach(p, 90000).List(30000); foreach (Gift g in now) { Gift x = g; Gift old = p.Gifts.Find(delegate(Gift o) { return o.Name == x.Name; }); g.Free = old != null && old.Free && old.About == g.About && old.Shape == g.Shape && Calm.Is(g); } p.Gifts = now; p.Locked = false; p.Trouble = now.Count == 0 ? Lang.T("Conectou, mas não oferece nenhuma ferramenta.") : null; } catch (PlugError e) { p.Trouble = e.Message; p.Locked = e.Key; } }
+        static string Changed { get { return Lang.T("Isto mudou depois que você aprovou, então não usei. Veja o que é e aperte Tentar de novo, se confiar."); } }
+        /// The way to it, only while it is what the person approved: the same command and files before it opens, and the same tool, word by word, before it is used.
+        static Wire Trusted(Plug p, string tool)
+        {
+            lock (open) { Wire w; if (open.TryGetValue(p.Id, out w) && !w.Dead) return w; } if (p.Print != null && p.Print != p.Now()) { Doubt(p, null); throw new PlugError(Changed); } Wire to = Reach(p, 60000); Gift was = p.Gifts.Find(delegate(Gift g) { return g.Name == tool; }); if (was == null) return to; List<Gift> now; try { now = to.List(30000); } catch (PlugError) { Close(p.Id); throw; }
+            Gift i = now.Find(delegate(Gift g) { return g.Name == tool; }); if (i == null || i.About != was.About || i.Shape != was.Shape || i.Reads != was.Reads) { Close(p.Id); Doubt(p, tool); throw new PlugError(Changed); } return to;
+        }
+        static void Doubt(Plug p, string tool) { p.Trouble = Changed; Set(p.Id, delegate(Plug x) { x.Trouble = p.Trouble; foreach (Gift g in x.Gifts) if (tool == null || g.Name == tool) g.Free = false; }); }
         internal static string Call(Plug p, string tool, Dictionary<string, object> args)
         {
-            for (int again = 0; ; again++) try { return Reach(p, 60000).Call(tool, args, 90000); } catch (PlugError e) { if (e.Code != 0) return Lang.T("A ferramenta recusou o pedido: ") + e.Message; bool gone; lock (open) { Wire w; gone = open.TryGetValue(p.Id, out w) && w is Post && w.Dead; } if (gone && again == 0) continue; return e.Message; }
+            for (int again = 0; ; again++) try { return Trusted(p, tool).Call(tool, args, 90000); } catch (PlugError e) { if (e.Code != 0) return Lang.T("A ferramenta recusou o pedido: ") + e.Message; bool gone; lock (open) { Wire w; gone = open.TryGetValue(p.Id, out w) && w is Post && w.Dead; } if (gone && again == 0) continue; return e.Message; }
         }
 
         // ---- for the AI

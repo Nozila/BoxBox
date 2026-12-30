@@ -19,7 +19,7 @@ namespace BoxBox
     public static class Letters
     {
         public const string File_ = "email.json", Slot = "email"; static string folder; public static void Look(string where) { folder = where; }
-        public static Postbox Box { get { try { string f = folder == null ? null : Path.Combine(folder, File_); return f != null && File.Exists(f) ? Store.Js().Deserialize<Postbox>(File.ReadAllText(f)) ?? new Postbox() : new Postbox(); } catch (IOException) { return new Postbox(); } catch (UnauthorizedAccessException) { return new Postbox(); } catch (ArgumentException) { return new Postbox(); } catch (InvalidOperationException) { return new Postbox(); } } }
+        public static Postbox Box { get { try { string f = folder == null ? null : Path.Combine(folder, File_); return f != null && File.Exists(f) ? Store.Js().Deserialize<Postbox>(Crypt.Text(f)) ?? new Postbox() : new Postbox(); } catch (IOException) { return new Postbox(); } catch (UnauthorizedAccessException) { return new Postbox(); } catch (ArgumentException) { return new Postbox(); } catch (InvalidOperationException) { return new Postbox(); } } }
         public static bool Keep(Postbox b) { return folder != null && Store.Write(Path.Combine(folder, File_), Store.Js().Serialize(b)); }
         public static bool On { get { return Fake != null || !string.IsNullOrEmpty(Box.Address) && Thinker.Has(Slot); } }
         /// The usual servers; for the others, the name most of them use. null: it does not take a password from a program any more.
