@@ -21,12 +21,14 @@ namespace BoxBox
         [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.StdCall)] static extern int sqlite3_column_count(IntPtr ask);
         [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.StdCall)] static extern IntPtr sqlite3_column_text(IntPtr ask, int i);
         [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.StdCall)] static extern int sqlite3_column_bytes(IntPtr ask, int i);
-        const int ReadOnly = 1, Create = 6, Row = 100; static byte[] Z(string s) { return Encoding.UTF8.GetBytes(s + "\0"); }
+        const int ReadOnly = 1, Create = 6, Row = 100, Done = 101; static byte[] Z(string s) { return Encoding.UTF8.GetBytes(s + "\0"); }
 
         /// One question to an open database. false when it does not have that table: each version of Galaxy keeps a little more or less.
-        internal static bool Ask(IntPtr db, string sql, Action<string[]> row)
+        internal static bool Ask(IntPtr db, string sql, Action<string[]> row) { bool cut; return Ask(db, sql, row, out cut); }
+        /// cut: it has the table but the answer stopped before the end, because the store was writing or the file is damaged. What came is not all there is, so it is never taken for a shorter list.
+        internal static bool Ask(IntPtr db, string sql, Action<string[]> row, out bool cut)
         {
-            IntPtr q; if (sqlite3_prepare_v2(db, Z(sql), -1, out q, IntPtr.Zero) != 0) return false; try { int n = sqlite3_column_count(q); while (sqlite3_step(q) == Row) { string[] r = new string[n]; for (int i = 0; i < n; i++) { IntPtr p = sqlite3_column_text(q, i); int size = sqlite3_column_bytes(q, i); if (p == IntPtr.Zero) continue; byte[] b = new byte[size]; Marshal.Copy(p, b, 0, size); r[i] = Encoding.UTF8.GetString(b); } if (row != null) row(r); } return true; } finally { sqlite3_finalize(q); }
+            IntPtr q; int end = sqlite3_prepare_v2(db, Z(sql), -1, out q, IntPtr.Zero); cut = end != 0 && end != 1 /* 1: no such table */; if (end != 0) return false; try { int n = sqlite3_column_count(q); while ((end = sqlite3_step(q)) == Row) { string[] r = new string[n]; for (int i = 0; i < n; i++) { IntPtr p = sqlite3_column_text(q, i); int size = sqlite3_column_bytes(q, i); if (p == IntPtr.Zero) continue; byte[] b = new byte[size]; Marshal.Copy(p, b, 0, size); r[i] = Encoding.UTF8.GetString(b); } if (row != null) row(r); } cut = end != Done; return !cut; } finally { sqlite3_finalize(q); }
         }
         /// write: only the tests make a database.
         internal static bool Open(string file, bool write, Action<IntPtr> use)

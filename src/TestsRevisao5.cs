@@ -20,5 +20,19 @@ namespace BoxBox
             }
             finally { Cards.Amd.Ask = ask; Cards.Amd.Forget(); Wipe(dir); }
         }
+        /// The file of a store that stops answering in the middle, as when the store is writing in it.
+        static void CutBase_()
+        {
+            const string cut = "abs(-9223372036854775807 - 1)" /* a question that only breaks while it is being answered */; string dir = Path.Combine(Path.GetTempPath(), "boxbox-corte-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            {
+                string db = Path.Combine(dir, "butler.db"); Action<string[]> say = delegate(string[] all) { Galaxy.Open(db, true, delegate(IntPtr d) { foreach (string q in all) if (!Galaxy.Ask(d, q, null)) Check("banco de teste cortado: " + q, false); }); };
+                say(new string[] { "CREATE TABLE games(id INTEGER, title TEXT, classification TEXT)", "INSERT INTO games VALUES(1,'Lua Torta','game'),(2,'Mar de Vidro','game')", "CREATE TABLE caves(id TEXT, game_id INTEGER, seconds_run INTEGER, last_touched_at TEXT, installed_size INTEGER, install_location_id TEXT, install_folder_name TEXT, custom_install_folder TEXT)", "INSERT INTO caves VALUES('c-1',1,0,NULL,5,'','','D:\\itch\\lua')", "CREATE TABLE install_locations(id TEXT, path TEXT)", "CREATE TABLE download_keys(id INTEGER, game_id INTEGER, owner_id INTEGER)", "INSERT INTO download_keys VALUES(1,2,70)" });
+                int rows = 0; bool half = false, none = true, whole = false; Galaxy.Open(db, false, delegate(IntPtr d) { half = Galaxy.Ask(d, "SELECT 1 UNION ALL SELECT " + cut, delegate { rows++; }); bool stopped; none = Galaxy.Ask(d, "SELECT x FROM nada", null, out stopped) || stopped; whole = Galaxy.Ask(d, "SELECT 1", null, out stopped) && !stopped; }); Check("resposta que para no meio não passa por completa", !half && rows == 1 && !none && whole);
+                bool broken; List<Owned.Title> before = ItchHall.Titles(db, out broken); Check("itch.io inteiro: " + before.Count, !broken && before.Count == 2); say(new string[] { "DROP TABLE download_keys", "CREATE VIEW download_keys AS SELECT 1 AS id, 2 AS game_id, " + cut + " AS owner_id" }); List<Owned.Title> now = ItchHall.Titles(db, out broken); Check("itch.io: a lista da conta parou no meio, e isso é dito", broken);
+                now.Clear(); now.Add(new Owned.Title { Name = "Trem", Source = "GOG" }); Owned.Carry(now, before, new List<string> { ItchHall.Store, "GOG" }); Check("e os jogos dela continuam na estante", now.Count == 3 && now.Exists(delegate(Owned.Title t) { return t.Name == "Mar de Vidro"; }));
+                say(new string[] { "DROP TABLE caves", "CREATE VIEW caves AS SELECT 'c-1' AS id, 1 AS game_id, 0 AS seconds_run, NULL AS last_touched_at, " + cut + " AS installed_size, '' AS install_location_id, '' AS install_folder_name, 'D:\\itch\\lua' AS custom_install_folder" }); ItchHall.Read(db, out broken); Check("itch.io: instalados cortados no meio também não viram lista vazia", broken);
+            }
+            finally { Wipe(dir); }
+        }
     }
 }

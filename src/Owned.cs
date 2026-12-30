@@ -133,6 +133,8 @@ namespace BoxBox
                 if (had.By.Count <= g.By.Count) had.By.Clear(); had.By.AddRange(g.By);
             }
         }
+        /// The games of a store whose file did not open this time stay as they were seen before: the notice says which one did not open, and nobody loses a game of the shelf for it.
+        internal static void Carry(List<Title> l, List<Title> before, List<string> shut) { foreach (string s in shut) { string store = s; if (!l.Exists(delegate(Title t) { return t.Source == store; })) l.AddRange(before.FindAll(delegate(Title t) { return t.Source == store; })); } }
         public static List<Title> All(out int unnamed)
         {
             List<Title> l = Steam(Library.SteamFolder(), out unnamed), epic = new List<Title>(); List<string> shut = new List<string>(); string f = Path.Combine(EpicHall.Data, @"Catalog\catcache.bin"), kept = Drawer.Folder == null ? null : Path.Combine(Drawer.Folder, "epic-contas.json"); long stamp = 0; bool read = false; List<string> unsure = new List<string>(); Try(delegate { if (!File.Exists(f)) return; stamp = File.GetLastWriteTimeUtc(f).Ticks; string text = File.ReadAllText(f); epic = Epic(text, delegate(string id) { return EpicHall.All().Exists(delegate(EpicHall.One x) { return x.Item == id && x.Kind > 0; }); }, unsure); read = epic.Count > 0 || Ai.Js().DeserializeObject(Encoding.UTF8.GetString(Convert.FromBase64String(text.Trim()))) is object[]; }); if (stamp != 0 && !read) shut.Add("Epic"); l.AddRange(EpicHall.Keep(kept, EpicHall.Current, stamp, epic));
