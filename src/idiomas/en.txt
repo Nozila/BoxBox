@@ -8285,3 +8285,7 @@ Se a Battle.net pedir a conta, entre nela. Depois eu abro o jogo, sem você toca
 A Battle.net não terminou de abrir. Entre na sua conta nela e toque em Jogar de novo.	Battle.net did not finish opening. Sign in to your account there and press Play again.
 Pedi à Battle.net e o jogo não apareceu. Veja a janela dela: pode haver uma atualização ou um aviso esperando.	I asked Battle.net and the game did not appear. Look at its window: there may be an update or a notice waiting.
 Já pedi à Battle.net. Espere o jogo aparecer.	I already asked Battle.net. Wait for the game to appear.
+Leio os jogos de cada conta, as horas, os instalados e o que ficou pela metade.	I read the games of each account, the hours, the installed ones and what was left unfinished.
+Abro a página do jogo no programa do itch.io, e você desinstala nela. Antes, guardo uma cópia dos salvos que eu achar.	I open the game's page in the itch.io app, and you uninstall it there. Before that, I keep a copy of the saves I find.
+Abri no itch.io a página de 	I opened in itch.io the page of 
+. Desinstale nela.	. Uninstall it there.
