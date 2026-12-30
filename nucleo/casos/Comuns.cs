@@ -228,6 +228,13 @@ namespace BoxBox
                     }
                 case "quem vem depois": return Sequel.Beside(a(0), a(1));
                 case "a outra data": return Sequel.Turn(a(0), a(1), a(2));
+                case "veio o pedido": return Landed.Turned(a(0), Rows_(a(1)), a(2));
+                case "feito de novo": return Landed.Redid(a(0), a(1), Rows_(a(2)), a(3));
+                case "de novo": return Landed.Again(a(0), a(1));
+                case "o que se quer": return Landed.Wanted(a(0));
+                case "está dentro": { List<string> past = new List<string>(a(2).Split('|')); Sight list = Window_(a(1), "app.exe"); foreach (Spot x in list.Spots) if (x.Name.EndsWith(" (não dá)")) { x.Off = true; x.Name = x.Name.Substring(0, x.Name.Length - 9); } Spot at = Landed.Inside(a(0), list, delegate(string n) { return past.Contains(n); }); return at == null ? null : at.Name; }
+                case "última ou primeira": return Landed.First(a(0), a(1), a(2));
+                case "não fala disso": return Runner.Blank(a(0)) ? "sim" : "não";
                 case "troca de pessoa": { string who, line = Sequel.Without(a(0), a(1) == "" ? null : a(1), a(2), out who); return line == null ? null : line + " | " + who; }
                 case "linha copiada errada": return Sequel.Real(a(0), a(1));
                 case "pede conta": return Wits.Reckons(a(0)) ? "sim" : "não";
@@ -240,6 +247,8 @@ namespace BoxBox
             }
             throw new ArgumentException("nobody answers " + what);
         }
+
+        static List<string> Rows_(string s) { return new List<string>(s.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries)); }
 
         /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
         static List<string> Talked_(Diary d, ref DateTime now, string all)

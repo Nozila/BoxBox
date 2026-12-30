@@ -32,6 +32,7 @@ pub mod inquiry;
 pub mod json;
 pub mod keen;
 pub mod lab;
+pub mod landed;
 pub mod letters;
 pub mod lists;
 pub mod makers;

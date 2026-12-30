@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, photo, preview, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, sight, steps, strokes, sums, svg, talk, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, flair, grain, hope, inquiry, keen, landed, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, sight, steps, strokes, sums, svg, talk, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -42,6 +42,11 @@ fn spot(p: &str) -> Spot {
     let (rest, mark) = marked.map_or((rest, None), |(r, m)| (r, Some(m.to_owned())));
     let (name, value) = rest.split_once(" = ").unwrap_or((rest, ""));
     Spot { kind: kind.to_owned(), name: name.to_owned(), value: value.to_owned(), mark, off, ..Spot::default() }
+}
+
+/// "Bia, 6 anos|Altura: 90": the lines of the screens before.
+fn rows_of(s: &str) -> std::collections::HashSet<String> {
+    s.split('|').filter(|l| !l.is_empty()).map(str::to_owned).collect()
 }
 
 /// "Título|botão:Sair|item:Som (não dá)": a window, with the things on it. "" is no window. What comes after "+Título" is in
@@ -973,6 +978,13 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "orçamento" => yes(voice::gave_amount(s(0).parse().expect("an amount"), s(1), &spoken(s(2)))),
         "quem vem depois" => sequel::beside(s(0), s(1)),
         "a outra data" => sequel::turn(s(0), s(1), s(2)),
+        "veio o pedido" => landed::turned(s(0), &rows_of(s(1)), s(2)),
+        "feito de novo" => landed::redid(s(0), s(1), &rows_of(s(2)), s(3)),
+        "de novo" => landed::again(s(0), s(1)),
+        "o que se quer" => Some(landed::wanted(s(0))),
+        "está dentro" => landed::inside(s(0), &window(s(1)).expect("a window"), &|n| s(2).split('|').any(|p| p == n)).map(|x| x.name.clone()),
+        "última ou primeira" => landed::first(s(0), s(1), s(2)),
+        "não fala disso" => yes(mind::blank(s(0))),
         "troca de pessoa" => sequel::without(s(0), start(s(1)), s(2)).map(|(line, who)| format!("{line} | {who}")),
         "linha copiada errada" => sequel::real(s(0), s(1)),
         "pede conta" => yes(sequel::reckons(s(0))),

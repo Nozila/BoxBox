@@ -231,8 +231,8 @@ pub(crate) fn field(mind: &dyn Mind, request: &str, name: &str, seen: &Sight) ->
 }
 
 /// "Não aparece", "não encontrei": to say that it was not found is not an answer.
-pub(crate) fn blank(says: &str) -> bool {
-    rx!(r"\b(?:nao (?:mostra|aparece|apareceu|encontrei|achei|consta|exibe|informa|esta visivel|da para ver|consegui)|not (?:shown|visible|displayed)|(?:does|did) not (?:show|appear)|could not find|couldn't find)\b").hit(&plain(says))
+pub fn blank(says: &str) -> bool {
+    rx!(r"\b(?:nao (?:menciona|cita|diz|mostra|aparece|apareceu|encontrei|achei|consta|exibe|informa|esta visivel|da para ver|consegui)|not (?:shown|visible|displayed)|(?:(?:does|did) not|doesn't) (?:show|appear|mention|say|specify|indicate)|could not find|couldn't find)\b").hit(&plain(says))
 }
 
 /// No markdown, and not much longer than what was asked for: `Ai.Trim`.

@@ -5,6 +5,7 @@ use crate::hope;
 use crate::keen::{doing, proved};
 use crate::proofs::{buttons, echo, gone, hollow, idle, named, opened, real, shown, turned, unturned};
 use crate::rx::{escape, group, rx, Rx};
+use crate::landed;
 use crate::sequel;
 use boxbox_guarda::text::{plain, short, units, words};
 
@@ -87,7 +88,7 @@ impl Case<'_> {
             if asks(self.request) {
                 return None;
             }
-            contrary(self.request, self.screen).or_else(|| self.left().map(|left| format!("falta clicar em {left}"))).map(not_yet)
+            contrary(self.request, self.screen).or_else(|| landed::again(self.request, self.screen)).or_else(|| self.left().map(|left| format!("falta clicar em {left}"))).map(not_yet)
         };
         self.alone().or_else(against).unwrap_or_default()
     }

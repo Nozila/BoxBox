@@ -187,7 +187,7 @@ fn missing(text: &str) -> bool {
 pub fn reckons(request: &str) -> bool {
     let t = plain(request);
     rx!(r"\b(?:quant[oa]s?|how (?:many|much)|qual (?:e |foi |deu )?(?:o |a )?(?:total|diferenca|soma))\b").hit(&t)
-        && (missing(&t) || rx!(r"\b(?:nao|a (?:mais|menos)|haven't|hasn't|didn't|not|more than|less than)\b").hit(&t))
+        && (missing(&t) || rx!(r"\b(?:nao|ainda (?:tem|ha|tenho|temos|resta)|a (?:mais|menos)|haven't|hasn't|didn't|not|more than|less than)\b").hit(&t))
         && !rx!(r"\b(?:que horas|quanto tempo|how long|what time)\b").hit(&t)
 }
 
