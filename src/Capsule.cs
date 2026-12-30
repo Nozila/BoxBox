@@ -98,7 +98,7 @@ namespace BoxBox
         void Words_()
         {
             StackPanel to = Get<StackPanel>("Nav"); while (to.Children.Count > 1) to.Children.RemoveAt(1); Get<StackPanel>("Inked").Children.Clear(); ways_.Clear(); Button mine = Get<Button>("Mine_"); mine.Tag = "mine"; ways_.Add(mine); List<string[]> l = new List<string[]>(); foreach (Area.Tab t in Area.Tabs) if (Area.Open(t, config, !plainBoard).Count > 0) l.Add(new string[] { t.Id, t.Name }); l.Add(new string[] { "settings", Lang.T("Ajustes") });
-            foreach (string[] w in l) { string id = w[0]; Button b = new Button(); b.Tag = id; b.Style = (Style)Window.Resources["Word"]; StackPanel s = new StackPanel(); s.Orientation = Orientation.Horizontal; TextBlock t = new TextBlock(); t.Text = w[1]; s.Children.Add(t); Ellipse dot = new Ellipse(); dot.Width = dot.Height = 7; dot.Margin = new Thickness(7, 2, 0, 0); dot.VerticalAlignment = VerticalAlignment.Center; dot.SetResourceReference(Shape.FillProperty, "Accent"); dot.Visibility = Visibility.Collapsed; s.Children.Add(dot); TextBlock many = new TextBlock(); many.FontSize = 12.5; many.Opacity = .65; many.Margin = new Thickness(6, 1, 0, 0); many.VerticalAlignment = VerticalAlignment.Center; many.Visibility = Visibility.Collapsed; s.Children.Add(many); b.Content = s; AutomationProperties.SetName(b, w[1]); b.Click += delegate { Toggle_(id); }; b.MouseEnter += delegate { Over_(b); }; to.Children.Add(b); ways_.Add(b); }
+            foreach (string[] w in l) { string id = w[0]; Button b = new Button(); b.Tag = id; b.Style = (Style)Window.Resources["Word"]; StackPanel s = new StackPanel(); s.Orientation = Orientation.Horizontal; TextBlock t = new TextBlock(); t.Text = w[1]; s.Children.Add(t); Ellipse dot = new Ellipse(); dot.Width = dot.Height = 7; dot.Margin = new Thickness(7, 2, 0, 0); dot.VerticalAlignment = VerticalAlignment.Center; dot.SetResourceReference(Shape.FillProperty, "Accent"); dot.Visibility = Visibility.Collapsed; s.Children.Add(dot); TextBlock many = new TextBlock(); many.FontSize = 12.5; many.Opacity = .65; many.Margin = new Thickness(6, 1, 0, 0); many.VerticalAlignment = VerticalAlignment.Center; many.Visibility = Visibility.Collapsed; s.Children.Add(many); b.Content = s; AutomationProperties.SetName(b, w[1]); b.Click += delegate { Toggle_(id); }; b.MouseEnter += delegate { Over_(b); }; b.SizeChanged += delegate { Settle_(); }; to.Children.Add(b); ways_.Add(b); }
             foreach (Button b in ways_) Get<StackPanel>("Inked").Children.Add(Copy__(b)); to.UpdateLayout(); if (part_ == null) { Glide.Halt(Capsule, FrameworkElement.WidthProperty); Capsule.Width = Shut_wide; }
         }
         /// The same word in the ink that reads over the white drop. It is only seen where the drop is, so each word can be read at every moment of the way.
@@ -106,7 +106,7 @@ namespace BoxBox
         {
             Border f = new Border(); f.Padding = b.Padding; f.SetBinding(FrameworkElement.WidthProperty, new System.Windows.Data.Binding("ActualWidth") { Source = b }); StackPanel s = new StackPanel(); s.Orientation = Orientation.Horizontal; s.HorizontalAlignment = HorizontalAlignment.Left; s.VerticalAlignment = VerticalAlignment.Center; foreach (UIElement u in ((StackPanel)b.Content).Children)
             {
-                FrameworkElement o = (FrameworkElement)u, n; TextBlock t = u as TextBlock; if (t != null) { TextBlock x = new TextBlock(); if (t.ReadLocalValue(TextBlock.FontSizeProperty) != DependencyProperty.UnsetValue) x.FontSize = t.FontSize; x.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("Text") { Source = t }); x.SetResourceReference(TextBlock.ForegroundProperty, "OnSolid"); n = x; } else if (u is Ellipse) { Ellipse x = new Ellipse(); x.SetResourceReference(Shape.FillProperty, "OnSolid"); n = x; } else n = new Rectangle { Fill = new VisualBrush(u) { Stretch = Stretch.None } };
+                FrameworkElement o = (FrameworkElement)u, n; TextBlock t = u as TextBlock; if (t != null) { TextBlock x = new TextBlock(); if (t.ReadLocalValue(TextBlock.FontSizeProperty) != DependencyProperty.UnsetValue) x.FontSize = t.FontSize; if (t.ReadLocalValue(TextBlock.FontFamilyProperty) != DependencyProperty.UnsetValue) x.FontFamily = t.FontFamily; /* the star is a letter that only the font of the icons has */ x.TextAlignment = t.TextAlignment; x.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("Text") { Source = t }); x.SetResourceReference(TextBlock.ForegroundProperty, "OnSolid"); n = x; } else if (u is Ellipse) { Ellipse x = new Ellipse(); x.SetResourceReference(Shape.FillProperty, "OnSolid"); n = x; } else n = new Rectangle { Fill = new VisualBrush(u) { Stretch = Stretch.None } };
                 if (t == null) { n.Width = o.Width; n.Height = o.Height; } n.Margin = o.Margin; n.VerticalAlignment = o.VerticalAlignment; n.Opacity = o.Opacity; n.SetBinding(UIElement.VisibilityProperty, new System.Windows.Data.Binding("Visibility") { Source = o }); s.Children.Add(n);
             }
             f.Child = s; return f;
@@ -120,6 +120,12 @@ namespace BoxBox
         void Over_(Button b)
         {
             Border u = Get<Border>("Under_"); TranslateTransform t = (TranslateTransform)u.RenderTransform; if (t.IsFrozen) u.RenderTransform = t = new TranslateTransform(); double x = b.TransformToAncestor(Get<StackPanel>("Nav")).Transform(new Point()).X, w = b.ActualWidth; bool there = u.Opacity > .1; double from = t.X, wide = u.ActualWidth, seen = u.Opacity; Glide.Halt(t, TranslateTransform.XProperty); Glide.Halt(u, FrameworkElement.WidthProperty); Glide.Halt(u, UIElement.OpacityProperty); t.X = x; u.Width = w; u.Opacity = 1; if (!Moves) return; if (there && Math.Abs(from - x) > 1) Glide.Run(t, TranslateTransform.XProperty, from, x, 0, Glide.Calm, Glide.Swift, null); if (there && Math.Abs(wide - w) > 1) Glide.Run(u, FrameworkElement.WidthProperty, wide, w, 0, Glide.Calm, Glide.Swift, null); if (seen < 1) Glide.Run(u, UIElement.OpacityProperty, seen, 1, 0, Glide.Touch, Glide.Soft, null);
+        }
+        bool settling_;
+        /// A word that gets or loses its dot pushes the ones after it: the drop goes along, and the menu keeps the same space on the two sides.
+        void Settle_()
+        {
+            if (settling_) return; settling_ = true; Window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Render, (Action)delegate { settling_ = false; if (part_ == null && !Capsule.HasAnimatedProperties) Capsule.Width = Shut_wide; Slide(true); });
         }
         /// The white drop behind the chosen word glides to the new one, stretching on the way.
         void Slide(bool moving)
@@ -259,11 +265,13 @@ namespace BoxBox
         }
         /// Under the width they were drawn for, the pages shrink all together, as a picture does; the capsule has its own way of fitting.
         internal const double Drawn_ = 1240;
+        /// How much smaller: never so much that the smallest words of the pages, 13 points, get under 11. In a narrower window the page takes the room there is instead.
+        internal const double Words_least = 13; internal static double Shrunk_(double window) { return Math.Min(1, Math.Max(11 / Words_least, window / Drawn_)); }
         /// The bar keeps its size when the page is made smaller, so the page starts lower: its first line stays where it is in a wide window, and so does the fade. The margin over the page, and where the fade starts and ends in its own measures.
         internal static double[] Beneath_(double z) { double top = 86 - 96 * z, end = (90 - top) / z; return new double[] { top, end - 100 / z, end }; }
         void Zoom_(double window)
         {
-            if (window < 1) return; double z = Math.Min(1, window / Drawn_); Glass.Zoom = z; Grid veil = Get<Grid>("Veil"); ScaleTransform was = veil.LayoutTransform as ScaleTransform; if (z >= 1) { if (was != null) veil.LayoutTransform = null; } else if (was == null || Math.Abs(was.ScaleX - z) > .001) veil.LayoutTransform = new ScaleTransform(z, z);
+            if (window < 1) return; double z = Shrunk_(window); Glass.Zoom = z; Grid veil = Get<Grid>("Veil"); ScaleTransform was = veil.LayoutTransform as ScaleTransform; if (z >= 1) { if (was != null) veil.LayoutTransform = null; } else if (was == null || Math.Abs(was.ScaleX - z) > .001) veil.LayoutTransform = new ScaleTransform(z, z);
             if (under_ != null && !under_.IsFrozen) { double[] at = Beneath_(z); veil.Margin = new Thickness(0, at[0], 0, 0); under_.StartPoint = new Point(0, at[1]); under_.EndPoint = new Point(0, at[2]); }
             double words = (window - Shut_wide) / 2 - 30 - 22 - 14; /* from the edge to the menu, without the margin, the dot and a gap */ Get<StackPanel>("StateAt").Visibility = If(words > 70); Get<StackPanel>("StateWords").MaxWidth = Math.Max(0, Math.Min(230, words)); // the limit is on the words: a row that is too wide would be cut in the middle of a letter
         }

@@ -56,7 +56,7 @@ namespace BoxBox
         }
         /// After the yes. Everything is checked again, since minutes may have gone by.
         internal static Reply Go(Wish w, Diary d) { Reply r = new Reply(Lang.T("Mexendo nos arquivos…")); r.Later = delegate { return Do(w, DateTime.Now); }; return r; }
-        internal static string Do(Wish w, DateTime now) { lock (Drawer.Turn) return Do_(w, now); }
+        internal static string Do(Wish w, DateTime now) { return Drawer.Alone(delegate { return Do_(w, now); }); }
         static string Do_(Wish w, DateTime now)
         {
             if (w.Tool == Cells.Op) return Cells.Do(w, now); object o = null; try { o = Ai.Js().DeserializeObject(w.Data); } catch (ArgumentException) { } string goal = Ai.Get(o, "destino") as string ?? "", op = w.Tool; List<string> files = new List<string>(); foreach (object x in Ai.List(Ai.Get(o, "arquivos"))) if (x is string) files.Add((string)x); if (files.Count == 0) return Lang.T("Não deu certo."); if ((op == "mover" || op == "copiar") && !Inside(goal)) return Lang.T("Só mexo em arquivos de Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas.");

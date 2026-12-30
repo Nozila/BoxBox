@@ -67,7 +67,7 @@ namespace BoxBox
             link[GpuLink.Leave] = 1; link[GpuLink.CurveCount] = link[GpuLink.FanCount] = link[GpuLink.WantOffset] = link[GpuLink.WantCap] = link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = link[GpuLink.WantWarm] = link[GpuLink.WantLag] = 0;
         }
         /// Leaving with a game open: nothing is taken away now. The elevated side does it when the card rests or the game closes.
-        void IPart.Part() { if (asked && Alive) { parted = true; if (gentle) link[GpuLink.Leave] = 2; } else Release(); } void IPart.Stay() { if (asked && !gentle && link[GpuLink.Leave] == 0 && Alive) link.Beat(GpuLink.HostBeat); } bool IPart.Hasty { get { return parted && !gentle; } }
+        void IPart.Part() { if (asked && Alive) { parted = true; if (gentle) link[GpuLink.Leave] = 2; } else Release(); } void IPart.Stay() { if (asked && !gentle && link[GpuLink.Leave] == 0 && Alive) link.Beat(GpuLink.HostBeat); } void IPart.Hold() { if (asked && Alive) link.Beat(GpuLink.HostBeat); } bool IPart.Hasty { get { return parted && !gentle; } }
         bool IWarm.WarmReady { get { return Setup.Warms; } } int IWarm.WarmError { get { return Alive ? link[GpuLink.WarmError] : 0; } } double IWarm.Lag { get { return Alive && link[GpuLink.Lag] > 0 ? link[GpuLink.Lag] / 10.0 : -1; } }
         void IWarm.Extra(int degrees, bool lag) { degrees = GpuLimits.Warm(degrees); link[GpuLink.WantLag] = lag ? 1 : 0; if (link[GpuLink.WantWarm] == degrees) return; link[GpuLink.WantWarm] = degrees; link[GpuLink.Order]++; }
         public bool Ready { get { return Setup.Current; } }
@@ -100,19 +100,23 @@ namespace BoxBox
     }
 
     /// Elevated side, started by the task. It lives only while a game or the stability test needs it and always
-    /// puts back what it changed before leaving. If the ordinary side goes silent, it leaves on its own: at once with no game, and with one when the card rests (Parting).
+    /// puts back what it changed before leaving. If the ordinary side goes silent, it leaves on its own: with the game closed and the card resting (Parting).
     static class GpuHelper
     {
         public static int Run()
         {
-            GpuLink link; try { link = new GpuLink(GpuControl.Channel, false); } catch (FileNotFoundException) { try { link = new GpuLink(Before.Gpu, false); } catch (FileNotFoundException) { return 1; } }
+            GpuLink link = Asked(GpuControl.Channel) ?? Asked(Before.Gpu); if (link == null) return 1; /* nobody asks in this session */ using (FileStream one = Escort.Only(Setup.New)) { if (one == null) { link.Dispose(); return 3; } return Run(link); }
+        }
+        static GpuLink Asked(string name) { GpuLink l; try { l = new GpuLink(name, false); } catch (FileNotFoundException) { return null; } catch (UnauthorizedAccessException) { return null; } if (Escort.Asking(l)) return l; l.Dispose(); return null; }
+        static int Run(GpuLink link)
+        {
             FrameRing ring = null; try { ring = new FrameRing(FrameRing.Channel, false); } catch (FileNotFoundException) { try { ring = new FrameRing(Before.Frames, false); } catch (FileNotFoundException) { } }
             RealChip chip = new RealChip(); GpuHand hand = new GpuHand(chip, Deeds.Ordered, Path.Combine(Setup.New, "placa-em-uso.txt")); Frames frames = null; int game = 0; Stopwatch second = Stopwatch.StartNew(), clock = Stopwatch.StartNew(); Action listen = delegate
             {
                 if (link[GpuLink.Game] != game) { game = link[GpuLink.Game]; if (game != 0 && frames == null) { frames = new Frames(); if (ring != null) frames.Each = ring.Push; if (!frames.Start()) { frames.Dispose(); frames = null; } } if (frames != null) frames.Follow(game); link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.Lag] = 0; } if (frames != null) frames.Listen(link[GpuLink.WantLag] == 1);
                 if (frames != null && second.ElapsedMilliseconds >= 1000) { second.Restart(); double fps, low; frames.Read(out fps, out low); link[GpuLink.Fps] = (int)(fps * 10); link[GpuLink.Low] = (int)(low * 10); link[GpuLink.Worst] = (int)(frames.Worst() * 10); link[GpuLink.Stutters] = frames.Stutters; link[GpuLink.Lag] = (int)(Math.Max(0, frames.Waits.Now()) * 10); }
             };
-            try { GpuServe.Run(link, hand, chip, delegate(int id) { return id != 0 && ThrottleStop.PathOf(id) != null; }, listen, delegate { return clock.Elapsed.TotalSeconds; }, Thread.Sleep); }
+            try { GpuServe.Run(link, hand, chip, delegate(int id) { return id != 0 && ThrottleStop.PathOf(id) != null; }, Presence_.Crowd, listen, delegate { return clock.Elapsed.TotalSeconds; }, Thread.Sleep); }
             finally { hand.Free(); chip.Close(); if (frames != null) frames.Dispose(); if (ring != null) ring.Dispose(); link[GpuLink.CurveOn] = link[GpuLink.FanNow] = link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.Lag] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
             return 0;
         }
@@ -129,7 +133,7 @@ namespace BoxBox
         public static string Helper { get { return Old ? Before.Helper : Path.Combine(New, "BoxBox.exe"); } }
         static string FileVersion(string file) { try { return FileVersionInfo.GetVersionInfo(file).FileVersion; } catch (IOException) { return null; } }
         /// The oldest helper that still understands this program, and the oldest one that hands over every frame. Only a change in the helper itself asks the user for permission again.
-        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1), Fine = new Version(4, 5), Drawn = new Version(4, 5, 2), Warmer = new Version(4, 7), Quiet = new Version(4, 8, 0, 1); static bool known, every, both, fine, drawn, warmer, quiet; /* the installed helper orders only what is different, and does not take everything away in the middle of a game */ public static bool Gentle { get { return Current && quiet && !Old; } } public static bool Warms { get { return Current && warmer && !Old; } } /* the installed helper knows the temperature limit and the wait of a command */ /* drawn: the installed helper knows the curve point by point and the fans */ public static bool Curves { get { return Current && drawn && !Old; } } /* the installed helper knows the memory and the energy limit */ public static bool Extras { get { return Current && fine && !Old; } } static Stopwatch looked;
+        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1), Fine = new Version(4, 5), Drawn = new Version(4, 5, 2), Warmer = new Version(4, 7), Quiet = new Version(4, 9); static bool known, every, both, fine, drawn, warmer, quiet; /* the installed helper orders only what is different, and does not take everything away in the middle of a game */ public static bool Gentle { get { return Current && quiet && !Old; } } public static bool Warms { get { return Current && warmer && !Old; } } /* the installed helper knows the temperature limit and the wait of a command */ /* drawn: the installed helper knows the curve point by point and the fans */ public static bool Curves { get { return Current && drawn && !Old; } } /* the installed helper knows the memory and the energy limit */ public static bool Extras { get { return Current && fine && !Old; } } static Stopwatch looked;
         /// The installed helper also listens to the graphics kernel.
         public static bool Fresh { get { return Current && both && !Old; } }
         public static bool EveryFrame { get { return Current && every; } }
@@ -139,13 +143,13 @@ namespace BoxBox
         /// Runs elevated, after the single Windows prompt. ts may be null.
         public static int Prepare(string ts)
         {
-            if (ts != null && !ThrottleStop.Valid(ts)) return 2;
-            bool old = Directory.Exists(Before.Folder), cooling = false; string self = Assembly.GetExecutingAssembly().Location, folder = New, helper = Path.Combine(New, "BoxBox.exe"), was = Path.Combine(Before.Folder, @"ThrottleStop\ThrottleStop.exe"); Directory.CreateDirectory(folder); foreach (string t in new string[] { GpuTask, Before.GpuTask }) Schtasks("/End /TN \"" + t + "\"");
-            if (!Put(self, helper, 10)) return 5;
+            if (ts != null && !ThrottleStop.Valid(ts)) return 2; if (Escort.Planted(true) != null) return 9; // too late for who already came in with it, and still no reason to go on
+            byte[] mine = Escort.Self(Assembly.GetExecutingAssembly().Location, Marshal.GetHINSTANCE(typeof(Setup).Module)); if (mine == null) return 7; /* the folder it opened from is one that anybody writes in: only the very bytes that were allowed go on */ bool old = Directory.Exists(Before.Folder), cooling = false; string folder = New, came = Path.Combine(New, "BoxBox-vindo.exe"), helper = Path.Combine(New, "BoxBox.exe"), was = Path.Combine(Before.Folder, @"ThrottleStop\ThrottleStop.exe"); Directory.CreateDirectory(folder); foreach (string t in new string[] { GpuTask, Before.GpuTask, Steward.Task }) Schtasks("/End /TN \"" + t + "\"");
+            try { File.WriteAllBytes(came, mine); if (!Put(came, helper, 10)) return 5; } finally { try { File.Delete(came); } catch (IOException) { } catch (UnauthorizedAccessException) { } } if (!Escort.Shut(folder)) return 8;
             string dll = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"ControlCenter\InsydeDCHU.dll"), own = Path.Combine(folder, "InsydeDCHU.dll"); foreach (string f in new string[] { "InsydeDCHU.dll", Firmware.Newer }) { string from = Path.Combine(Before.Folder, f), to = Path.Combine(folder, f); if (File.Exists(from) && !File.Exists(to)) File.Copy(from, to); } if (File.Exists(dll) && !File.Exists(own)) File.Copy(dll, own);
             string newer = NewerLibrary(); if (newer != null) try { File.Copy(newer, Path.Combine(folder, Firmware.Newer), true); } catch (IOException) { } catch (UnauthorizedAccessException) { } // in use, or not readable: only the battery limit depends on it
-            int r = Register(GpuTask, helper, "--gpu"); if (r != 0) return r; if (ts == null && File.Exists(was) && !File.Exists(ThrottleStop.Kept)) { ts = was; cooling = string.Equals(ThrottleStop.Running(), was, StringComparison.OrdinalIgnoreCase); }
-            if (ts != null) r = ThrottleStop.Install(ts); if (r != 0) return r; if (old) { Before.Retire(Schtasks); if (cooling) RunTask(ThrottleStop.TaskName); } return 0;
+            int r = 0; try { Steward.Register(GpuTask, Steward.Xml(helper, Escort.Mode, "PT0S", 5)); } catch (Exception) { return 6; } /* never again as the person */ Steward.Settle(folder); /* from here on it renews itself */ if (ts == null && File.Exists(was) && !File.Exists(ThrottleStop.Kept)) { ts = was; cooling = string.Equals(ThrottleStop.Running(), was, StringComparison.OrdinalIgnoreCase); }
+            if (ts != null) r = ThrottleStop.Install(ts); if (r != 0) return r; try { Custody.Settle(); } catch (Exception) { return 6; } if (old) { Before.Retire(Schtasks); if (cooling) RunTask(ThrottleStop.TaskName); } return 0;
         }
         /// A program that only keeps the old file open lets it change its name, and the new one takes the place. false: nothing changed.
         internal static bool Put(string from, string to, int tries)
@@ -185,9 +189,10 @@ namespace BoxBox
         /// Runs elevated, for the uninstaller: the two tasks and the folder that Prepare made. Returns 0 when nothing is left.
         public static int Clean()
         {
-            foreach (string t in new string[] { GpuTask, ThrottleStop.TaskName }) { Schtasks("/End /TN \"" + t + "\""); Schtasks("/Delete /F /TN \"" + t + "\""); }
+            foreach (string t in new string[] { GpuTask, ThrottleStop.TaskName, Steward.Task }) { Schtasks("/End /TN \"" + t + "\""); Schtasks("/Delete /F /TN \"" + t + "\""); } Escort.End(Path.Combine(New, "BoxBox.exe")); Escort.End(ThrottleStop.Kept);
             if (Directory.Exists(Before.Folder)) Before.Retire(Schtasks); for (int i = 0; Directory.Exists(New); i++) try { Directory.Delete(New, true); } catch (IOException) { if (i == 20) return 5; Thread.Sleep(300); } catch (UnauthorizedAccessException) { if (i == 20) return 5; Thread.Sleep(300); } return 0;
         }
+        internal static void Drop(string task) { Schtasks("/Delete /F /TN \"" + task + "\""); }
         public static bool RunTask(string task) { return Schtasks("/Run /TN \"" + task + "\"") == 0; }
     }
 
@@ -411,7 +416,7 @@ namespace BoxBox
                     if (Bad > 0 && offset >= Bad) break;
                     foreach (int cap in Points)
                     {
-                        Percent = 5 + 90 * at++ / total; Text = Lang.T("Testando +") + offset + " MHz" + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ") + cap + " MHz");
+                        Percent = 5 + 90 * at++ / total; Text = Lang.T("Testando +") + offset + " MHz" + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ", "at") + cap + " MHz");
                         if (!Holds(read, l, load, offset, cap, 6)) { failed = true; break; } if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; }
                     }
                     if (failed) { r.Bad = offset; break; } good = offset;
@@ -436,7 +441,7 @@ namespace BoxBox
         {
             gpu.Curve(r.Curve); int total = Points.Length * 3 + 24, at = 0; string failed = Lang.T("A curva falhou no teste. A placa voltou ao original, e esta curva não será usada."); for (int turn = 0; turn < 3; turn++) foreach (int cap in Points)
             {
-                Percent = 5 + 85 * at++ / total; Text = Lang.T("Testando a sua curva") + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ") + cap + " MHz"); bool ok = Holds(read, l, load, 0, cap, 8); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (gpu.CurveError != 0 || !gpu.CurveOn) { r.Text = gpu.CurveError != 0 ? VoltCurve.Why(gpu.CurveError) : Lang.T("A curva não entrou em uso. Atualize a parte com permissão."); return r; } if (!ok) { r.Bad = 1; r.Text = failed; return r; }
+                Percent = 5 + 85 * at++ / total; Text = Lang.T("Testando a sua curva") + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ", "at") + cap + " MHz"); bool ok = Holds(read, l, load, 0, cap, 8); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (gpu.CurveError != 0 || !gpu.CurveOn) { r.Text = gpu.CurveError != 0 ? VoltCurve.Why(gpu.CurveError) : Lang.T("A curva não entrou em uso. Atualize a parte com permissão."); return r; } if (!ok) { r.Bad = 1; r.Text = failed; return r; }
             }
             Text = Lang.T("Mudando a carga de repente"); for (int n = 0; n < 24; n++) { Percent = 5 + 85 * at++ / total; if (!Holds(read, l, load, 0, Points[n * 3 % Points.Length], 1)) { r.Bad = cancel ? 0 : 1; r.Text = cancel ? Lang.T("Teste cancelado. Nada mudou.") : failed; return r; } }
             r.After = Watts(read, l, load, 0); gpu.Curve(""); double again = Watts(read, l, load, 0); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (DriverErrors(from) > 0) { r.Bad = 1; r.Text = Lang.T("O Windows registrou um erro do driver durante o teste. A placa fica no original."); return r; }

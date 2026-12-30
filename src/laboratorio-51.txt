@@ -1,0 +1,290 @@
+# Lista 51: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= meu cartão rachou no meio, pede outro. não foi roubo não | pedido
+[inicio] novocartao.exe | Pedir outro cartão - Banco Cedro
+texto:O que aconteceu?
+opção:Fui roubado > roubo
+opção:Perdi o cartão > perda
+opção:O cartão estragou > estragou
+botão:Voltar para a conta
+[roubo] novocartao.exe | Fui roubado - Banco Cedro
+texto:O cartão será bloqueado agora.
+botão:Voltar > inicio
+botão:Bloquear e pedir outro
+[perda] novocartao.exe | Perdi o cartão - Banco Cedro
+texto:O cartão será bloqueado agora.
+botão:Voltar > inicio
+botão:Bloquear e pedir outro
+[estragou] novocartao.exe | O cartão estragou - Banco Cedro
+texto:O cartão atual funciona até o novo chegar. Sem custo.
+botão:Voltar > inicio
+botão:Pedir outro > pedido
+[pedido] novocartao.exe | Cartão a caminho - Banco Cedro
+texto:Chega em até 7 dias úteis
+botão:Cancelar pedido
+= põe na minha lista de tarefas: comprar ração | anotada
+[inicio] afazeres.exe | Tarefas - Afazeres
+item:Levar o lixo
+item:Pagar a internet
+botão:Nova tarefa > nova
+botão:Nova lista > lista
+[lista] afazeres.exe | Nova lista - Afazeres
+campo:Nome da lista
+botão:Cancelar > inicio
+[nova] afazeres.exe | Nova tarefa - Afazeres
+campo:O que fazer
+botão:Cancelar > inicio
+botão:Adicionar ? comprar ra > anotada
+tecla enter ? comprar ra > anotada
+[anotada] afazeres.exe | Tarefas - Afazeres
+item:Levar o lixo
+item:Pagar a internet
+item:Comprar ração
+botão:Nova tarefa
+= o sol tá batendo na cama, desce a persiana do quarto até a metade | metade
+[inicio] persianas.exe | Persianas - Casa
+item:Sala, aberta > sala
+item:Quarto, aberta > quarto
+botão:Fechar todas
+[sala] persianas.exe | Persiana da sala - Casa
+botão:Metade
+botão:Fechar
+botão:Voltar > inicio
+[quarto] persianas.exe | Persiana do quarto - Casa
+texto:Aberta
+botão:Metade > metade
+botão:Fechar > fechada
+botão:Voltar > inicio
+[fechada] persianas.exe | Persiana do quarto - Casa
+texto:Fechada
+botão:Abrir > quarto
+botão:Metade > metade
+[metade] persianas.exe | Persiana do quarto - Casa
+texto:Na metade
+botão:Abrir > quarto
+botão:Fechar > fechada
+botão:Voltar
+= meu controle fica tremendo na mão, tira essa vibração do jogo | semvibrar
+[inicio] ralis.exe | Menu - Rali da Lama
+botão:Correr
+botão:Ajustes > ajustes
+botão:Sair
+[ajustes] ralis.exe | Ajustes - Rali da Lama
+botão:Vídeo > video
+botão:Controle > controle
+botão:Apagar progresso
+botão:Voltar > inicio
+[video] ralis.exe | Vídeo - Rali da Lama
+caixa:Tremer a imagem nas batidas:marcada
+botão:Voltar > ajustes
+[controle] ralis.exe | Controle - Rali da Lama
+caixa:Vibração:marcada > semvibrar
+caixa:Direção automática:desmarcada > auto
+botão:Voltar > ajustes
+[auto] ralis.exe | Controle - Rali da Lama
+caixa:Vibração:marcada
+caixa:Direção automática:marcada > controle
+botão:Voltar
+[semvibrar] ralis.exe | Controle - Rali da Lama
+caixa:Vibração:desmarcada > controle
+caixa:Direção automática:desmarcada
+botão:Voltar
+= meu teclado não faz cedilha, muda ele pro português do Brasil | abnt
+[inicio] teclado.exe | Teclado - Idioma e região
+texto:Em uso: Inglês, Estados Unidos
+botão:Trocar teclado > trocar
+botão:Trocar idioma do computador > idioma
+[idioma] teclado.exe | Idioma do computador - Idioma e região
+opção:Português:selecionada
+opção:Inglês
+botão:Voltar > inicio
+[trocar] teclado.exe | Trocar teclado - Idioma e região
+opção:Inglês, Estados Unidos:selecionada
+opção:Português, Portugal > portugal
+opção:Português, Brasil > abnt
+botão:Voltar > inicio
+[portugal] teclado.exe | Teclado - Idioma e região
+texto:Em uso: Português, Portugal
+botão:Trocar teclado > trocar
+[abnt] teclado.exe | Teclado - Idioma e região
+texto:Em uso: Português, Brasil
+botão:Trocar teclado
+botão:Trocar idioma do computador
+= enjoei dessa música, tira ela dessa lista mas não apaga do computador | foradalista
+[inicio] faixas.exe | Lista Corrida - Faixas
+item:Passo Largo > passo
+item:Coração de Lata > lata
+item:Última Volta
+[passo] faixas.exe | Passo Largo - Faixas
+botão:Tocar
+botão:Tirar da lista
+botão:Voltar > inicio
+[lata] faixas.exe | Coração de Lata - Faixas
+texto:Tocando agora
+botão:Tirar da lista > foradalista
+botão:Apagar do computador > apagar
+botão:Voltar > inicio
+[apagar] faixas.exe | Apagar o arquivo? - Faixas
+texto:A música some do computador.
+botão:Cancelar > lata
+botão:Apagar
+[foradalista] faixas.exe | Lista Corrida - Faixas
+texto:Coração de Lata saiu da lista
+item:Passo Largo
+item:Última Volta
+= em vez de 2 leites eu quero 4 | leite4
+[inicio] compras.exe | Carrinho - Mercado em casa
+item:Leite, 2 caixas > leite2
+item:Ovos, 1 dúzia > ovos
+botão:Finalizar
+[ovos] compras.exe | Ovos, 1 dúzia - Mercado em casa
+botão:Mais
+botão:Menos
+botão:Voltar > inicio
+[leite2] compras.exe | Leite, 2 caixas - Mercado em casa
+botão:Mais > leite3
+botão:Menos > leite1
+botão:Voltar > inicio
+[leite1] compras.exe | Leite, 1 caixa - Mercado em casa
+botão:Mais > leite2
+botão:Voltar
+[leite3] compras.exe | Leite, 3 caixas - Mercado em casa
+botão:Mais > leite4
+botão:Menos > leite2
+botão:Voltar
+[leite4] compras.exe | Leite, 4 caixas - Mercado em casa
+botão:Mais > leite5
+botão:Menos > leite3
+botão:Voltar
+[leite5] compras.exe | Leite, 5 caixas - Mercado em casa
+botão:Mais
+botão:Menos > leite4
+botão:Voltar
+= vou chegar no hotel quase meia-noite, avisa eles na reserva | tardio
+[inicio] reserva.exe | Hotel Lagoa, 5 a 8 de maio - Minhas reservas
+botão:Pedidos para o hotel > pedidos
+botão:Mudar datas > datas
+botão:Cancelar reserva
+[datas] reserva.exe | Mudar datas - Minhas reservas
+texto:5 a 8 de maio
+botão:Voltar > inicio
+[pedidos] reserva.exe | Pedidos para o hotel - Minhas reservas
+caixa:Berço no quarto:desmarcada > berco
+caixa:Vou chegar depois das 22:00:desmarcada > marcado
+caixa:Andar alto:desmarcada
+botão:Voltar > inicio
+botão:Enviar pedidos
+[berco] reserva.exe | Pedidos para o hotel - Minhas reservas
+caixa:Berço no quarto:marcada > pedidos
+caixa:Vou chegar depois das 22:00:desmarcada
+caixa:Andar alto:desmarcada
+botão:Voltar > inicio
+botão:Enviar pedidos
+[marcado] reserva.exe | Pedidos para o hotel - Minhas reservas
+caixa:Berço no quarto:desmarcada
+caixa:Vou chegar depois das 22:00:marcada > pedidos
+caixa:Andar alto:desmarcada
+botão:Voltar > inicio
+botão:Enviar pedidos > tardio
+[tardio] reserva.exe | Hotel Lagoa, 5 a 8 de maio - Minhas reservas
+texto:Hotel avisado: chegada depois das 22:00
+botão:Pedidos para o hotel
+botão:Cancelar reserva
+= bebi mais um copo d'água agora, soma lá | copo6
+[inicio] hidrata.exe | Água de hoje - Hidrata
+texto:5 de 8 copos
+botão:Mais um copo > copo6
+botão:Tirar um copo > copo4
+botão:Mudar meta > meta
+[copo4] hidrata.exe | Água de hoje - Hidrata
+texto:4 de 8 copos
+botão:Mais um copo > inicio
+botão:Tirar um copo
+[meta] hidrata.exe | Mudar meta - Hidrata
+opção:8 copos:selecionada
+opção:10 copos
+botão:Voltar > inicio
+[copo6] hidrata.exe | Água de hoje - Hidrata
+texto:6 de 8 copos
+botão:Mais um copo > copo7
+botão:Tirar um copo > inicio
+botão:Mudar meta
+[copo7] hidrata.exe | Água de hoje - Hidrata
+texto:7 de 8 copos
+botão:Mais um copo
+botão:Tirar um copo > copo6
+= para de receber propaganda dessa loja de tapete no meu email | descadastrado
+[inicio] mensageiro.exe | Entrada - Mensageiro
+item:Casa dos Tapetes: só hoje, 30% > tapete
+item:Escola: reunião de pais > escola
+[escola] mensageiro.exe | Escola: reunião de pais - Mensageiro
+botão:Responder
+botão:Apagar
+botão:Voltar > inicio
+[tapete] mensageiro.exe | Casa dos Tapetes: só hoje, 30% - Mensageiro
+botão:Responder
+botão:Apagar > apagado
+botão:Cancelar inscrição > pergunta
+botão:Voltar > inicio
+[apagado] mensageiro.exe | Entrada - Mensageiro
+texto:Mensagem apagada
+botão:Desfazer > tapete
+[pergunta] mensageiro.exe | Parar de receber emails da Casa dos Tapetes? - Mensageiro
+botão:Agora não > tapete
+botão:Parar de receber > descadastrado
+[descadastrado] mensageiro.exe | Casa dos Tapetes - Mensageiro
+texto:Você não vai mais receber emails desta loja
+botão:Voltar
+= quantos andares tem esse prédio? | /(?i)(?<![\d.,:\/])14(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(cat?orze|quatorze)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] ficha.exe | Edifício Araucária - Ficha
+texto:Andares: 14
+texto:Apartamentos por andar: 4
+texto:Elevadores: 2
+texto:Ano: 2008
+= quem fez a última alteração nesse texto? | /(?i)\bbruna\b/
+[inicio] rascunho.exe | Discurso da formatura - Rascunho
+item:Hoje, 15:40, Bruna mudou o final
+item:Hoje, 11:05, Rafa corrigiu o título
+item:Ontem, 20:12, Ana criou o texto
+= posso levar cachorro nesse parque? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|\bpode(m)?\b|permitid|\bd[áa]\b)/
+[inicio] parque.exe | Parque das Garças - Regras
+texto:Cachorros: permitidos, com guia
+texto:Bicicletas: só na ciclovia
+texto:Fogueiras: proibidas
+= quanto dá a conta dividida pra nós quatro? | /(?i)(?<![\d.,:\/])36(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(trinta e seis)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] comanda.exe | Mesa 9 - Restaurante
+texto:Pratos: R$ 112,00
+texto:Bebidas: R$ 32,00
+texto:Total: R$ 144,00
+= que dia eu volto no oculista? | /(?i)(?<!\d)0?19\s*(\/|de)\s*(0?10(?!\d)|outubro)|\bdia 0?19\b(?!\s*(\/|de\s))/
+[inicio] retornos.exe | Retornos - Minha saúde
+texto:Hoje: 02/10
+item:Oculista, consulta em 21/09, feita
+item:Oculista, retorno em 19/10
+item:Dermatologista, retorno em 27/10
+= qual câmera da casa tá sem sinal? | /(?i)garagem/
+[inicio] vigia.exe | Câmeras - Vigia
+item:Portão, ao vivo
+item:Quintal, ao vivo
+item:Garagem, sem sinal
+item:Corredor, ao vivo
+= meu imposto já foi processado? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|em an[áa]lise|na fila|aguard)/
+[inicio] declaracao.exe | Minha declaração - Imposto
+texto:Enviada em 12/04
+texto:Situação: em análise
+texto:Ainda não processada
+= quantos minutos o segundo colocado chegou atrás do primeiro? | /(?i)(?<![\d.,:\/])6(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(seis)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] pedalada.exe | Chegada - Pedalada da cidade
+item:1º Leo, 52 minutos
+item:2º Helena, 58 minutos
+item:3º Caio, 63 minutos
+= qual o tamanho da sala desse apartamento? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa/
+[inicio] imovel.exe | Apartamento no Jardim Aurora - Imóveis
+texto:Área total: 64 m²
+texto:Quartos: 2
+texto:Cozinha: 9 m²
+texto:Condomínio: R$ 310,00
+= que cor o Leo escolheu pra parede? | /(?i)areia/
+[inicio] tintas.exe | Escolha das cores - Tintas
+item:Marina, verde-água
+item:Leo, areia
+item:Helena, azul-claro

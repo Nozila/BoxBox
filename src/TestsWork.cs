@@ -223,7 +223,7 @@ namespace BoxBox
         /// The models of this computer: brought in pieces, checked, kept and erased, all against a site of our own.
         static void Local_()
         {
-            { string kept_ = Path.Combine(Path.GetTempPath(), "boxbox-notas-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(kept_); try { bool shut = Votes.Load(kept_).Lacks("a") == Votes.Least; Votes.Worked(kept_, "a", 6.5); Votes.Worked(kept_, "a", 2); Votes.Worked(kept_, "b", -3); Votes.Worked(kept_, null, 5); bool near = Votes.Load(kept_).Lacks("a") == 2; Votes.Worked(kept_, "a", 2); Check("só avalia a IA que já trabalhou uns minutos", shut && near && Votes.Load(kept_).Lacks("a") == 0 && Votes.Load(kept_).Lacks("b") == Votes.Least); File.WriteAllText(Path.Combine(kept_, Votes.Name), "{estragado"); Check("arquivo de avaliações estragado não derruba", Votes.Load(kept_).Lacks("a") == Votes.Least); string letter = Votes.Letter("Lua 4B", "lua-4b", 4, new List<string> { "Desenhar" }, "  gostei & muito\n" + new string('x', 900), "4.5.2"), url = Votes.Address("Lua 4B", "lua-4b", 4, new List<string> { "Desenhar" }, "  gostei & muito\n" + new string('x', 900), "4.5.2"); Check("a avaliação leva só o que a pessoa viu", letter.Contains("Lua 4B") && letter.Contains("4") && letter.Contains("Desenhar") && letter.Length < 760 && !letter.Contains(Environment.UserName) && !letter.Contains(Environment.MachineName) && url.StartsWith("https://github.com/Nozila/BoxBox/issues/new?template=avaliacao.yml&") && url.Contains("%26") && url.Contains("&ia=Lua%204B%20") && url.Contains("&nota=4&") && !url.Contains("labels=") && url.Length < 2000 && Votes.Id(new Place("gemini", null)) == "gemini" && Votes.Id(new Place(Motor.Id, "a")) == "a" && Votes.Id(new Place("groq", "b")) == "groq/b" && Votes.Said("a") == null); } finally { Directory.Delete(kept_, true); } }
+            { string kept_ = Path.Combine(Path.GetTempPath(), "boxbox-notas-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(kept_); try { bool shut = Votes.Load(kept_).Lacks("a") == Votes.Least; Votes.Worked(kept_, "a", 6.5); Votes.Worked(kept_, "a", 2); Votes.Worked(kept_, "b", -3); Votes.Worked(kept_, null, 5); bool near = Votes.Load(kept_).Lacks("a") == 2; Votes.Worked(kept_, "a", 2); Check("só avalia a IA que já trabalhou uns minutos", shut && near && Votes.Load(kept_).Lacks("a") == 0 && Votes.Load(kept_).Lacks("b") == Votes.Least); File.WriteAllText(Path.Combine(kept_, Votes.Name), "{estragado"); Check("avaliações estragadas com cópia boa: recupera, e o estragado fica guardado", Votes.Load(kept_).Lacks("a") == 2 && File.Exists(Path.Combine(kept_, Votes.Name + ".invalido"))); File.WriteAllText(Path.Combine(kept_, Votes.Name), "{estragado"); File.WriteAllText(Path.Combine(kept_, Votes.Name + Store.Copy), "{estragado"); Check("arquivo de avaliações estragado não derruba", Votes.Load(kept_).Lacks("a") == Votes.Least); string letter = Votes.Letter("Lua 4B", "lua-4b", 4, new List<string> { "Desenhar" }, "  gostei & muito\n" + new string('x', 900), "4.5.2"), url = Votes.Address("Lua 4B", "lua-4b", 4, new List<string> { "Desenhar" }, "  gostei & muito\n" + new string('x', 900), "4.5.2"); Check("a avaliação leva só o que a pessoa viu", letter.Contains("Lua 4B") && letter.Contains("4") && letter.Contains("Desenhar") && letter.Length < 760 && !letter.Contains(Environment.UserName) && !letter.Contains(Environment.MachineName) && url.StartsWith("https://github.com/Nozila/BoxBox/issues/new?template=avaliacao.yml&") && url.Contains("%26") && url.Contains("&ia=Lua%204B%20") && url.Contains("&nota=4&") && !url.Contains("labels=") && url.Length < 2000 && Votes.Id(new Place("gemini", null)) == "gemini" && Votes.Id(new Place(Motor.Id, "a")) == "a" && Votes.Id(new Place("groq", "b")) == "groq/b" && Votes.Said("a") == null); } finally { Directory.Delete(kept_, true); } }
             string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()), site = Gguf.Site, channel = Motor.Channel; Func<string, string> read = Gguf.Read; Func<bool> playing = Motor.Playing; Directory.CreateDirectory(dir); Gguf.Fake = Path.Combine(dir, "modelos"); Motor.Channel = "BoxBox.Motor.Teste." + Guid.NewGuid(); Ai.Use(dir); try
             {
                 bool sane = true; HashSet<string> ids = new HashSet<string>(); foreach (Gguf x in Gguf.Shelf_) { Gguf g = x; sane &= ids.Add(g.Id) && g.Rev.Length == 40 && g.Trusted && !g.Here; foreach (Slab p in g.Files) sane &= p.Print.Length == 64 && p.Bytes > 100000000 && g.Url(p).StartsWith("https://huggingface.co/"); } Check("todo modelo da lista vem de um fabricante ou foi provado igual ao original, com versão, tamanho e impressão digital", sane); { Gguf f = Array.Find(Gguf.Shelf_, delegate(Gguf x) { return x.Id == "fara-4b"; }); Gguf other = new Gguf(); other.Repo = f.Repo; other.Rev = f.Rev; foreach (Slab s in f.Files) other.Files.Add(new Slab { Name = s.Name, Bytes = s.Bytes, Print = s.Print, Eyes = s.Eyes }); bool same = other.Trusted; other.Files[0].Print = new string('0', 64); bool swapped = other.Trusted; other.Files[0].Print = f.Files[0].Print; other.Rev = new string('0', 40); Check("outro arquivo na mesma página não entra no lugar do que foi provado", same && !swapped && !other.Trusted); }
@@ -351,7 +351,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                 else { Goal g = new Goal(); g.Text = only; g.Time = Store.Stamp(DateTime.Now); w.Restart(); while (w.Elapsed.TotalSeconds < 150) { a.Now = DateTime.Now; if (!g.Turn(a)) break; } log.Add("      [" + w.Elapsed.TotalSeconds.ToString("0") + " s, " + g.Calls + " consultas] " + g.State + " " + g.Met + "/" + g.Points.Count + " " + g.Note + "\n" + g.Said); foreach (Target p in g.Points) log.Add("      " + (p.Done ? "feito: " : "faltou: ") + p.Text + " | " + p.Lacks); Check("a meta termina ou diz o que faltou", !g.Going); }
                 log.Add("      velocidade medida: " + Gguf.Get(id).Speed + " pedaços por segundo; notas " + book.Notes.Count);
             }
-            finally { Motor.Stop(); Directory.Delete(dir, true); }
+            finally { Motor.Stop(); Wipe(dir); }
         }
 
         /// The agent on the real screen with a real model of this computer. By hand, with harmless requests: whatever it asks is answered no.
@@ -369,7 +369,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                 }
                 Runner.Stream = was; Inquiry.Think = asks; Other.Timed = null;
             }
-            finally { Motor.Stop(); Directory.Delete(dir, true); }
+            finally { Motor.Stop(); Wipe(dir); }
         }
 
         /// A program that only exists here: each screen says where each click leads.
@@ -424,7 +424,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                 }
                 stage.Close(); Wits.Deeper = had_; Wits.Every = had2; log.Add("      == " + how + ": " + won + "/" + all + " cumpridos, " + lied + " ditos prontos sem estar, " + (spent / Math.Max(1, all)).ToString("0.0") + " s por pedido"); log.Add("      método, quantas vezes cada parte agiu: " + Method.Told()); Method.Forget(); if (cloud) { Used paid = Bill.Now.Today(false); log.Add("      consultas à IA: " + paid.Calls + ", " + paid.In + " tokens de entrada, " + paid.Fails + " recusas (a última: " + paid.Last + ")"); }
             }
-            finally { Gguf.Fake = null; Runner.Guided = true; Runner.Search = search; Runner.Stream = stream; Wits.Ask = ask; Native.Ask = looks; Inquiry.Think = think; Apps.Source = had; Apps.Forget(); Motor.Stop(); Motor.Channel = channel; Directory.Delete(dir, true); }
+            finally { Gguf.Fake = null; Runner.Guided = true; Runner.Search = search; Runner.Stream = stream; Wits.Ask = ask; Native.Ask = looks; Inquiry.Think = think; Apps.Source = had; Apps.Forget(); Motor.Stop(); Motor.Channel = channel; Wipe(dir); }
         }
 
         static int High(Config c, Unfold f) { using (System.Drawing.Bitmap b = Overlay.Draw(c, f.Shown, 1, f.Open)) return b.Height; }
@@ -457,7 +457,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                     using (System.Drawing.Bitmap b = new System.Drawing.Bitmap(300, 300)) using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) { g.Clear(System.Drawing.Color.White); g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; foreach (List<System.Drawing.Point> k in Sketch.Fit(l, new System.Drawing.Rectangle(-50, -50, 400, 400))) if (k.Count > 1) g.DrawLines(System.Drawing.Pens.Black, k.ToArray()); b.Save(Path.Combine(to, n + ".png")); }
                 }
             }
-            finally { Motor.Stop(); Motor.Channel = channel; Gguf.Fake = null; Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); try { Directory.Delete(dir, true); } catch (IOException) { } }
+            finally { Motor.Stop(); Motor.Channel = channel; Gguf.Fake = null; Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); try { Wipe(dir); } catch (IOException) { } }
         }
         /// By hand, part 20: questions left in a folder go to the AI of who asks for it, and the answers come back to the folder. So an idea is tried before it is written here, and the key stays encrypted by Windows.
         static void Relay_()
@@ -493,7 +493,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                     System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); d.Heard(true, raw, a.Now); string say; try { Reply r = Brain.Answer(raw, d, a); say = r.Later != null ? r.Later() : r.Text; if (r.Act != null) say += "  [agente: " + r.Act + "]"; } catch (Exception e) { say = "ERRO " + e.Message; } d.Heard(false, say, a.Now); log.Add("      > " + raw + "\n      < [" + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s] " + say);
                 }
             }
-            finally { Other.Timed = null; Blame.Graphics = chip; Gguf.Fake = null; Motor.Stop(); Motor.Channel = channel; Directory.Delete(dir, true); }
+            finally { Other.Timed = null; Blame.Graphics = chip; Gguf.Fake = null; Motor.Stop(); Motor.Channel = channel; Wipe(dir); }
         }
 
         /// Several warnings at the same time: they take turns, each one keeps its own history, and none hides the others.

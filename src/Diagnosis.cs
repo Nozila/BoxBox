@@ -49,7 +49,7 @@ namespace BoxBox
         internal static void Learn(int a, int b, bool live) { if (!Fits(a, b) || told && !live) return; limit = a; danger = b; told |= live; }
         public Dictionary<string, Day> Days { get; set; } public Dictionary<string, long> Seen { get; set; } public int Format { get; set; } const int Current = 2;
         public Usage() { Days = new Dictionary<string, Day>(); Seen = new Dictionary<string, long>(); }
-        public static Usage Load(string file) { try { if (File.Exists(file)) { Usage u = new JavaScriptSerializer().Deserialize<Usage>(Store.Text(file)); if (u != null && u.Days != null && u.Seen != null) { if (u.Format < Current) { u.Seen.Clear(); u.Format = Current; } Learn(u.LimitAt, u.DangerAt, false); GpuLimits.Learn(u.ClockAt, false); return u; } } } catch (Exception) { } Usage n = new Usage(); n.Format = Current; return n; }
+        public static Usage Load(string file) { try { if (File.Exists(file)) { Usage u = Store.Js().Deserialize<Usage>(Store.Text(file)); if (u != null && u.Days != null && u.Seen != null) { if (u.Format < Current) { u.Seen.Clear(); u.Format = Current; } Learn(u.LimitAt, u.DangerAt, false); GpuLimits.Learn(u.ClockAt, false); return u; } } } catch (Exception) { } Usage n = new Usage(); n.Format = Current; return n; }
         public static List<string> Folders()
         {
             List<string> l = new List<string>(); string running = ThrottleStop.Running(); if (!string.IsNullOrEmpty(running)) l.Add(Path.GetDirectoryName(running)); l.Add(Path.GetDirectoryName(ThrottleStop.Prepared));
@@ -72,7 +72,7 @@ namespace BoxBox
                 foreach (string line in Lines(f)) { if (!Row(line, out r)) continue; double step = last == DateTime.MinValue ? 1 : Math.Min(3, Math.Max(0, (r.Time - last).TotalSeconds)); last = r.Time; if (r.Mhz < 1000 || r.Temp < 60 || r.Load < 12) continue; d.Seconds += step; d.Heat += r.Temp * step; d.Clock += r.Mhz * step; if (r.Temp >= Limit) d.Warm += step; if (r.Temp >= Danger) d.Hot += step; d.Top = Math.Max(d.Top, r.Temp); }
                 string key = Path.GetFileNameWithoutExtension(f); Day was; if (!u.Days.TryGetValue(key, out was) || was == null || d.Seconds >= was.Seconds) u.Days[key] = d; u.Seen[f] = size; changed = true;
             } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            if (changed) Store.Write(file, new JavaScriptSerializer().Serialize(u)); return u;
+            if (changed) Store.Write(file, Store.Js().Serialize(u)); return u;
         }
         /// The last reading before a moment, at most three minutes old: ThrottleStop writes to the disk once a minute.
         public static bool Near(List<string> logs, DateTime when, out Reading found)
@@ -93,7 +93,7 @@ namespace BoxBox
 
     public static class Changes
     {
-        public static List<Change> Load(string file) { try { if (File.Exists(file)) return new JavaScriptSerializer().Deserialize<List<Change>>(Store.Text(file)) ?? new List<Change>(); } catch (Exception) { } return new List<Change>(); }
+        public static List<Change> Load(string file) { try { if (File.Exists(file)) return Store.Js().Deserialize<List<Change>>(Store.Text(file)) ?? new List<Change>(); } catch (Exception) { } return new List<Change>(); }
         /// Records a value only when it differs from the last one. usual is what needs no line the first time.
         public static bool Note(List<Change> l, string kind, string value, string usual, DateTime when, string text, bool seen = false)
         {
@@ -135,7 +135,7 @@ namespace BoxBox
         {
             List<Change> l = Load(file); bool first = l.Count == 0; DateTime d, w; string driver = Driver(out d), windows = Windows(out w); bool any = Note(l, "driver", driver, null, d > DateTime.MinValue && d <= now ? d : now, Lang.T("Driver da NVIDIA ") + driver);
             any |= Note(l, "motor", Motor.Nvidia ? "nvidia" : "comum", "comum", now, Motor.Nvidia ? Lang.T("Motor da NVIDIA na IA local") : Lang.T("Motor comum na IA local")); any |= Note(l, "windows", windows, null, first && w > DateTime.MinValue ? w : now, "Windows " + windows); int offset = c.GpuTune ? c.GpuOffset : 0;
-            any |= Note(l, "undervolt", offset.ToString(), "0", now, offset == 0 ? Lang.T("Undervolt desligado") : Lang.T("Undervolt em +") + offset + " MHz"); any |= Note(l, "steady", c.Steady ? "1" : "0", "0", now, c.Steady ? Lang.T("Modo estabilidade ligado") : Lang.T("Modo estabilidade desligado")); Others(l, now, ref any); any |= Room(l, c, now); any |= Pieces(l, Bios(), Monitor.Ram(), Shelf.Read(Path.Combine(Path.GetDirectoryName(file), "jogos.json")), now); if (any) Store.Write(file, new JavaScriptSerializer().Serialize(l));
+            any |= Note(l, "undervolt", offset.ToString(), "0", now, offset == 0 ? Lang.T("Undervolt desligado") : Lang.T("Undervolt em +") + offset + " MHz"); any |= Note(l, "steady", c.Steady ? "1" : "0", "0", now, c.Steady ? Lang.T("Modo estabilidade ligado") : Lang.T("Modo estabilidade desligado")); Others(l, now, ref any); any |= Room(l, c, now); any |= Pieces(l, Bios(), Monitor.Ram(), Shelf.Read(Path.Combine(Path.GetDirectoryName(file), "jogos.json")), now); if (any) Store.Write(file, Store.Js().Serialize(l));
         }
     }
 
@@ -153,7 +153,7 @@ namespace BoxBox
         static string Times(int n, string one, string many) { return n + " " + (n == 1 ? one : many); }
         static string H(double h) { return h < 1 ? Math.Round(h * 60) + " min" : h.ToString(h < 10 ? "0.#" : "0", Br) + " h"; }
         /// " em 12 de dezembro", " entre 12 e 25 de dezembro" or with both months.
-        static string Span(DateTime a, DateTime b) { return a.Date == b.Date ? Lang.T(" em ") + On(a) : Lang.T(" entre ") + (!Lang.En && a.Month == b.Month && a.Year == b.Year ? a.Day.ToString() : On(a)) + Lang.T(" e ") + On(b); }
+        static string Span(DateTime a, DateTime b) { return a.Date == b.Date ? Lang.T(" em ", "on") + On(a) : Lang.T(" entre ") + (!Lang.En && a.Month == b.Month && a.Year == b.Year ? a.Day.ToString() : On(a)) + Lang.T(" e ") + On(b); }
         static string On(DateTime t) { return t.ToString(Lang.F("d 'de' MMMM"), Lang.Culture); }
 
         /// Chance of k or fewer (or k or more) out of n when each one has chance p.

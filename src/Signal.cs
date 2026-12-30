@@ -62,13 +62,15 @@ namespace BoxBox
         bool Own(object e, object s) { string to = Ai.Get(s, "destinationNumber") as string, id = Ai.Get(s, "destinationUuid") as string; return to != null ? to == P.Extra : id != null && id == Ai.Get(e, "sourceUuid") as string; }
         void Ask(string method, Dictionary<string, object> with)
         {
-            string id = "n" + Interlocked.Increment(ref next); Tell(id, method, with); Stopwatch t = Stopwatch.StartNew(); object r; lock (got) { while (!got.TryGetValue(id, out r)) { int left = 60000 - (int)t.ElapsedMilliseconds; if (left <= 0 || Over || p == null) throw Gone(); System.Threading.Monitor.Wait(got, Math.Min(left, 1000)); } got.Remove(id); }
+            string id = "n" + Interlocked.Increment(ref next); Tell(id, method, with); Stopwatch t = Stopwatch.StartNew(); object r; lock (got) { while (!got.TryGetValue(id, out r)) { int left = 60000 - (int)t.ElapsedMilliseconds; if (left <= 0 || Over || p == null) { PhoneError e = Gone(); e.Doubt = true; throw e; } /* signal-cli already had it, and it has no number to ask about */ System.Threading.Monitor.Wait(got, Math.Min(left, 1000)); } got.Remove(id); }
             string why = Ai.Get(Ai.Get(r, "error"), "message") as string; if (why != null) throw new PhoneError(0, Lang.T("O Signal não aceitou a mensagem."), 0, true);
         }
+        /// signal-cli has no order to change the line, so it is opened again: only the one this program opened, by its own hand and never by name, and not while the phone is reading the code.
+        internal override void Back(bool slept) { base.Back(slept); if (!slept || !P.Paired) return; Ends q; lock (turn) q = p; if (q == null) return; open = false; End(q); q.Kill(); }
         static void End(Ends q) { try { q.To.Close(); q.Wait(1500); } catch (IOException) { } catch (InvalidOperationException) { } }
         protected override void Post(Slip s)
         {
-            for (int i = 0; i < 40 && !open && !Over; i++) Thread.Sleep(50); if (!open) throw Gone(); foreach (string t in Cut(Asked(s), 1900)) Ask("send", Ai.Map("account", P.Extra, "noteToSelf", true, "message", t)); foreach (string f in s.Ready(90 << 20)) Ask("send", Ai.Map("account", P.Extra, "noteToSelf", true, "attachment", new object[] { f }));
+            for (int i = 0; i < 40 && !open && !Over; i++) Thread.Sleep(50); if (!open) throw Gone(); foreach (string t in Cut(Asked(s), 1900)) s.Part(delegate { Ask("send", Ai.Map("account", P.Extra, "noteToSelf", true, "message", t)); }); foreach (string f in s.Ready(90 << 20)) s.Part(delegate { Ask("send", Ai.Map("account", P.Extra, "noteToSelf", true, "attachment", new object[] { f })); });
         }
         public override void Dispose() { base.Dispose(); Ends q; lock (turn) q = p; if (q != null) End(q); leash.Dispose(); }
     }

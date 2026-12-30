@@ -63,28 +63,31 @@ namespace BoxBox
         public void Free() { turn = 0; for (int i = 0; i < 7 && Any; i++) Ease(); }
     }
 
-    /// The program left with a game open and something of ours on the card. When it may be given back: with the card resting for a while, or with the game closed. It does not wait for ever, because nobody is looking after it any more.
+    /// The program left with a game open and something of ours on the card. When it may be given back: with the game closed, and only then with the card resting for a while. A menu or a loading screen is also a card at rest, and the match goes on after it. However long that takes: an order in the middle of a match is what makes the driver fall.
     sealed class Parting
     {
-        internal const int Rest = 10, Most = 600, Light = 40; const double Between = 2; double calm, all, last = Between;
-        /// What the card still refuses a minute after the deadline is not asked for again and again.
-        public bool Over { get { return all > Most + 60; } }
+        internal const int Rest = 10, Light = 40; const double Between = 2; const int Tries = 30; double calm = -1, last = Between; int gone;
+        /// What the card, resting, refused this many times is not asked for again and again.
+        public bool Over { get { return calm >= Rest && gone >= Tries; } }
+        /// For how long it has been resting, -1 when it is not. The first quiet look counts from there: what happened since the look before, perhaps with the computer asleep, nobody saw.
+        internal static double Calm(double use, double calm, double passed) { return use < 0 || use >= Light ? -1 : calm < 0 ? 0 : calm + passed; }
         /// use: how busy the card is, percent, -1 when nobody knows. True: one more thing may go back now.
-        public bool Now(int use, double passed) { all += passed; last += passed; calm = use >= 0 && use < Light ? calm + passed : 0; if (calm < Rest && all < Most || last < Between) return false; last = 0; return true; }
+        public bool Now(int use, double passed) { last += passed; calm = Calm(use, calm, passed); if (calm < Rest || last < Between) return false; last = 0; gone++; return true; }
     }
 
+    /// The game of another user of Windows cannot be seen from here: for that one, and only for that one, the rest of the card alone has to do, whoever asked to leave.
     /// The turn of the elevated side, apart from the card and from the clock so that it can be tried without any of them.
     static class GpuServe
     {
-        internal static void Run(GpuLink link, GpuHand hand, IChip chip, Func<int, bool> open, Action listen, Func<double> clock, Action<int> sleep)
+        internal static void Run(GpuLink link, GpuHand hand, IChip chip, Func<int, bool> open, Func<bool> crowd, Action listen, Func<double> clock, Action<int> sleep)
         {
             int done = link[GpuLink.Order] - 1; double last = clock(), breath = last; string shape = ""; Parting away = null; bool gave = false;
             while (true)
             {
-                double now = clock(), passed = now - last; last = now; int leave = link[GpuLink.Leave]; if (leave == 1) return;
+                double now = clock(), passed = now - last; last = now; int leave = link[GpuLink.Leave]; if (leave == 1 && (!hand.Any || !crowd())) return;
                 if (leave != 0 || link.Age(GpuLink.HostBeat) >= 12000)
                 {
-                    if (!hand.Any || !open(link[GpuLink.Game])) return; if (away == null) away = new Parting(); if (away.Now(chip.Use(), passed)) { gave = true; hand.Ease(); Tell(link, hand); if (!hand.Any) return; } if (away.Over) return;
+                    if (!hand.Any) return; if (open(link[GpuLink.Game])) away = null; else { if (away == null) away = new Parting(); int use = chip.Use(); if (use < 0 && !crowd()) use = 0; /* nobody knows, and no game is left */ if (away.Now(use, passed)) { gave = true; hand.Ease(); Tell(link, hand); if (!hand.Any) return; } if (away.Over) return; }
                 }
                 else
                 {
@@ -103,50 +106,64 @@ namespace BoxBox
     }
 
     /// The side that asks can leave with a game open without taking everything away at once.
-    interface IPart { void Part(); /* one sign of life, while the game that was already open is not in front yet */ void Stay(); /* the elevated side is of before and leaves the moment nobody answers it */ bool Hasty { get; } }
+    interface IPart { void Part(); /* one sign of life, while the game that was already open is not in front yet */ void Stay(); /* the elevated side is of before and leaves the moment nobody answers it */ void Hold(); /* only a sign of life: what is in force stays, and nothing is ordered */ bool Hasty { get; } }
 
     /// What stays in force when the program closes with a game open: who the game is, and what has to go back when it ends. The next time the program opens it goes on from here; if it does not open, a small part of it waits for the game and gives everything back.
     public sealed class Handover
     {
         internal const string Name = "jogo-aberto.json"; internal const string Bell = "BoxBox.After"; public int Pid { get; set; } public string Exe { get; set; } public string Key { get; set; } public string Title { get; set; } public string Part { get; set; } public long Boot { get; set; }
-        public int Mode { get; set; } public int Sent { get; set; } public bool Fans { get; set; } public string Brand { get; set; } public string Card { get; set; } public bool Beat { get; set; } // Mode: the one of before the game, -1 none; Sent: the one in force; Brand and Card: whose card, and the choices on it; Beat: the elevated side is of before, and only stays while somebody answers it
+        public int Mode { get; set; } public int Sent { get; set; } public bool Fans { get; set; } public string Brand { get; set; } public string Card { get; set; } public bool Beat { get; set; } public bool Rest { get; set; } /* another user was on the computer: a card that is not resting may be with their game */ internal bool Kept; double calm = -1; // Mode: the one of before the game, -1 none; Sent: the one in force; Brand and Card: whose card, and the choices on it; Beat: the elevated side is of before, and only stays while somebody answers it
         public Handover() { Mode = Sent = -1; }
         /// Somebody has to wait for the game to end.
         internal bool Owes { get { return Mode >= 0 || Fans || Card != null || Beat; } }
         internal static long Booted { get { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds - Ticks() / 1000; } } [System.Runtime.InteropServices.DllImport("kernel32", EntryPoint = "GetTickCount64")] static extern long Ticks();
         internal static Func<int, string> PathOf = ThrottleStop.PathOf;
         internal bool Playing { get { if (Pid <= 0 || Math.Abs(Boot - Booted) > 120) return false; string p = PathOf(Pid); return p != null && string.Equals(p, Exe, StringComparison.OrdinalIgnoreCase); } }
-        internal static Handover Read(string folder) { string f = Path.Combine(folder, Name); try { return File.Exists(f) ? new JavaScriptSerializer().Deserialize<Handover>(File.ReadAllText(f)) : null; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return null; }
-        internal void Keep(string folder) { Store.Write(Path.Combine(folder, Name), new JavaScriptSerializer().Serialize(this)); }
+        internal static Handover Read(string folder) { string f = Path.Combine(folder, Name); try { return File.Exists(f) ? Store.Js().Deserialize<Handover>(File.ReadAllText(f)) : null; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return null; }
+        /// False: it is not on the disk, and only who has it in hand can give it back.
+        internal bool Keep(string folder) { return Kept = Store.Write(Path.Combine(folder, Name), Store.Js().Serialize(this)); }
+        /// The same, for the part that waits: it does not depend on the disk having taken it.
+        internal string Pack() { return Convert.ToBase64String(Encoding.UTF8.GetBytes(Store.Js().Serialize(this))); }
+        internal static Handover Unpack(string s) { try { return Store.Js().Deserialize<Handover>(Encoding.UTF8.GetString(Convert.FromBase64String(s))); } catch (FormatException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return null; }
         internal static void Gone(string folder) { try { File.Delete(Path.Combine(folder, Name)); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         /// The game ended: the notebook and a card of AMD or Intel go back to how they were.
-        internal void Back(IPower power, string folder) { if (Mode >= 0 && Mode != Sent) power.SetMode(Mode); if (Fans) power.SetFans(false); if (Card != null) using (CardKeeper k = new CardKeeper(Path.Combine(folder, "placa-original.json"), Brand, CardKeeper.For)) k.Restore(); Gone(folder); }
+        internal void Back(IPower power, string folder) { Board(power); Chip_(folder); Gone(folder); }
+        internal void Board(IPower power) { if (Mode >= 0 && Mode != Sent) power.SetMode(Mode); if (Fans) power.SetFans(false); Mode = -1; Fans = false; }
+        void Chip_(string folder) { if (Card != null) using (CardKeeper k = new CardKeeper(Path.Combine(folder, "placa-original.json"), Brand, CardKeeper.For)) k.Restore(); Card = null; }
+        /// One look of the part that waits. The card goes back with the game closed and after resting from then on; the mode and the fans, when this user has the screen. let: tells an elevated side of before that it may leave. True: nothing is owed any more.
+        internal bool Turn(IPower power, string folder, bool here, Func<double> use, double passed, Action let)
+        {
+            if (Playing) { calm = -1; return false; } bool more = false; if (Card != null || Beat) { double u = use(); if (u < 0 && !Presence_.Crowd()) u = 0; calm = Parting.Calm(u, calm, passed); if (calm >= Parting.Rest) { let(); Beat = false; Chip_(folder); more = true; } }
+            if ((Mode >= 0 || Fans) && here) { Board(power); more = true; } if (!Owes) { Gone(folder); return true; } if (more && Kept && File.Exists(Path.Combine(folder, Name))) Keep(folder); /* the program that opened again may have taken it over */ return false;
+        }
 
         /// Whether a game is open now, for whoever is about to close, open or change the program. The one near the clock knows it best; without it, what it left written and the program in front answer.
         internal static Func<string, bool> Game = Game_;
         static bool Game_(string home)
         {
-            Mutex m; if (Mutex.TryOpenExisting("BoxBox.Host", out m)) try { m.Dispose(); using (Link l = new Link("BoxBox", false)) if (l.Stats.Game != null) return true; } /* a window left open still holds what the one that closed was saying */ catch (FileNotFoundException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } Handover h = Read(home); if (h != null && h.Playing) return true;
+            Mutex m; if (Mutex.TryOpenExisting("BoxBox.Host", out m)) try { m.Dispose(); using (Link l = new Link("BoxBox", false)) if (l.Stats.Game != null) return true; } /* a window left open still holds what the one that closed was saying */ catch (FileNotFoundException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } Handover h = Read(home); if (h != null && (h.Playing || h.Rest && Waits)) return true;
             bool full; int id = Front.Program(out full); string p = id == 0 ? null : ThrottleStop.PathOf(id); if (p == null) return false; Config c; try { c = Config.Load(Path.Combine(home, "boxbox.json")); } catch (Exception) { c = new Config(); c.Repair(); } return Library.Identify(p, c.Games, c.Refused) != null;
         }
+        static bool Waits { get { Mutex m; try { if (!Mutex.TryOpenExisting("BoxBox.After.One", out m)) return false; m.Dispose(); return true; } catch (UnauthorizedAccessException) { return true; } } } // the card is still with somebody's game
         internal static string Busy { get { return Lang.T("Há um jogo aberto. Tente de novo quando ele fechar."); } }
         /// Before the version of before comes back by itself: that also waits for the game. ms: how long between two looks.
         internal static void Hold(string home, int ms) { while (Game(home)) Thread.Sleep(ms); }
 
+        static bool Hosted { get { Mutex m; if (!Mutex.TryOpenExisting("BoxBox.Host", out m)) return false; m.Dispose(); return true; } }
         /// Runs apart, after the program closed with a game open. was: the one that is leaving.
-        internal static int Wait(string folder, int was)
+        internal static int Wait(string folder, int was, string packed)
         {
             bool first; using (Mutex one = new Mutex(true, "BoxBox.After.One", out first)) using (EventWaitHandle bell = new EventWaitHandle(false, EventResetMode.AutoReset, Bell))
             {
-                Handover h = Read(folder); if (!first || h == null) return 0; GpuLink link = null; if (h.Beat) try { link = new GpuLink(Setup.Old ? Before.Gpu : GpuControl.Channel, false); } catch (FileNotFoundException) { } Stopwatch t = Stopwatch.StartNew(); int over = 0; try
+                Handover h = Read(folder); if (!first) return 0; if (h != null) h.Kept = true; else h = packed == null ? null : Unpack(packed); if (h == null) return 0; GpuLink link = null; if (h.Beat) try { link = new GpuLink(Setup.Old ? Before.Gpu : GpuControl.Channel, false); } catch (FileNotFoundException) { } Stopwatch t = Stopwatch.StartNew(); int over = 0; double last = 0; Nvidia chip = new Nvidia(); Adapter other = new Adapter(); Firmware power = new Firmware(); Func<double> use = delegate { Stats s = new Stats(); chip.Read(s); if (chip.Missing) other.Read(s); return s.GpuUse; }; Action let = delegate { if (link != null) link[GpuLink.Leave] = 1; }; try
                 {
-                    while (t.Elapsed.TotalHours < 6)
+                    while (true) // for as long as it takes: this is small, and leaving earlier would be an order in the middle of a match
                     {
-                        if (link != null && link[GpuLink.Leave] == 0) link.Beat(GpuLink.HostBeat); if (bell.WaitOne(1000) || !h.Playing) break; if (t.Elapsed.TotalSeconds < 20 && ThrottleStop.PathOf(was) != null) continue; Mutex m; if (Mutex.TryOpenExisting("BoxBox.Host", out m)) { m.Dispose(); if (++over >= 10) return 0; } else over = 0; // the program opened again, and looks after it from here
+                        if (link != null && h.Beat && link[GpuLink.Leave] == 0) link.Beat(GpuLink.HostBeat); bool rung = bell.WaitOne(1000), host = Hosted; double now = t.Elapsed.TotalSeconds, passed = now - last; last = now; if (!h.Kept && !host) h.Keep(folder); /* the disk may take it now */
+                        if (h.Turn(power, folder, Presence_.Here(), use, passed, let)) return 0; if (rung && !h.Playing && !h.Beat && h.Card == null && h.Kept) return 0; /* only the notebook is owed, and it is written down */ if (t.Elapsed.TotalSeconds < 20 && ThrottleStop.PathOf(was) != null) continue; if (!host) over = 0; else if (++over >= 10 && h.Kept) return 0; // the program opened again, and looks after it from here
                     }
-                    if (link != null) link[GpuLink.Leave] = 1; h.Back(new Firmware(), folder); return 0;
                 }
-                finally { if (link != null) link.Dispose(); }
+                finally { if (link != null) link.Dispose(); chip.Close(); other.Dispose(); }
             }
         }
     }

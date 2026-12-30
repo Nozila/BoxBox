@@ -14,9 +14,9 @@ namespace BoxBox
         public static bool On(string folder, bool on) { string f = Path.Combine(folder, Off); try { if (on) File.Delete(f); else File.WriteAllText(f, ""); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         static Dictionary<string, Turn> All(string folder)
         {
-            try { string f = folder == null ? null : Path.Combine(folder, Name); if (f != null && File.Exists(f)) return Ai.Js().Deserialize<Dictionary<string, Turn>>(File.ReadAllText(f)) ?? new Dictionary<string, Turn>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new Dictionary<string, Turn>();
+            try { string f = folder == null ? null : Path.Combine(folder, Name); if (f != null && File.Exists(f)) return Ai.Js().Deserialize<Dictionary<string, Turn>>(Store.Text(f)) ?? new Dictionary<string, Turn>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new Dictionary<string, Turn>();
         }
-        static bool Edit(string folder, string what, Action<Turn> change) { lock (gate) { Dictionary<string, Turn> all = All(folder); Turn t; if (!all.TryGetValue(what, out t) || t == null) all[what] = t = new Turn(); change(t); return Store.Write(Path.Combine(folder, Name), Ai.Js().Serialize(all)); } }
+        static bool Edit(string folder, string what, Action<Turn> change) { lock (gate) using (Store.Held(Path.Combine(folder, Name))) { Dictionary<string, Turn> all = All(folder); Turn t; if (!all.TryGetValue(what, out t) || t == null) all[what] = t = new Turn(); change(t); return Store.Write(Path.Combine(folder, Name), Ai.Js().Serialize(all)); } }
         public static Turn Get(string folder, string what) { lock (gate) { Turn t; return All(folder).TryGetValue(what, out t) && t != null ? t : new Turn(); } }
         /// The answer is old enough, and the last try, which may have failed, was more than an hour ago.
         internal static bool Due(Turn t, double hours, DateTime now) { DateTime had = Store.Time(t.Had), tried = Store.Time(t.Tried); return (had == DateTime.MinValue || had > now || (now - had).TotalHours >= hours) && (tried == DateTime.MinValue || tried > now || (now - tried).TotalHours >= 1); }

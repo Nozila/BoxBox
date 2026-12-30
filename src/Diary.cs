@@ -65,11 +65,11 @@ namespace BoxBox
         }
         static List<T> Clean<T>(List<T> l) where T : class { if (l == null) return new List<T>(); l.RemoveAll(delegate(T x) { return x == null; }); return l; }
 
-        public static Diary Parse(string json) { Diary d = new JavaScriptSerializer().Deserialize<Diary>(json) ?? new Diary(); d.Repair(); return d; }
-        public string Json() { return new JavaScriptSerializer().Serialize(this); }
+        public static Diary Parse(string json) { Diary d = Store.Js().Deserialize<Diary>(json) ?? new Diary(); d.Repair(); return d; }
+        public string Json() { return Store.Js().Serialize(this); }
         public static Diary Load(string file)
         {
-            for (int i = 0; ; i++) try { if (!File.Exists(file)) return new Diary(); string s = File.ReadAllText(file); if (s.Trim('\0', ' ', '\r', '\n', '\uFEFF') == "") break; /* the power went out while Windows was writing: the size is there and the words are not */ return Parse(s); } catch (IOException) { if (i == 9) throw; Thread.Sleep(15); } // another part may be changing it at this very moment
+            for (int i = 0; ; i++) try { if (!Store.There(file)) return new Diary(); string s = File.ReadAllText(file); if (s.Trim('\0', ' ', '\r', '\n', '\uFEFF') == "") break; /* the power went out while Windows was writing: the size is there and the words are not */ return Parse(s); } catch (IOException) { if (i == 9) throw; Thread.Sleep(15); } catch (UnauthorizedAccessException e) { if (i == 9) throw new IOException(e.Message, e); Thread.Sleep(15); } // another part may be changing it at this very moment, and what Windows does not let open is not broken
             catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } break; }
             try { if (Store.Whole(file + Store.Copy)) return Parse(File.ReadAllText(file + Store.Copy)); } catch (Exception) { } return new Diary(); // the version before the last one
         }

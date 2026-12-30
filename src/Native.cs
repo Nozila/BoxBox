@@ -124,7 +124,7 @@ Rules:
         /// Where the time of the last answer went. Only for the tests.
         internal static string Took = "";
         /// How much it may think before each step, in tokens. 0: as much as it wants, which is some 200, and most of the time of a step.
-        internal static int Brief = 0;
+        internal static int Brief = 140; // the same twenty requests, twice with and twice without: 13 and 15 done thinking freely, 16 and 19 with this, and faster
         /// Replaced by the tests.
         internal static Func<List<object>, string> Ask = delegate(List<object> messages)
         {

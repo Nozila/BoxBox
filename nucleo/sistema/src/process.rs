@@ -39,7 +39,7 @@ const PASSES: &[&str] = &[
 const PASSES: &[&str] = &["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "TZ", "LANG", "LC_ALL", "LC_CTYPE"];
 
 /// What to run, and how far it may go.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Order {
     /// The whole path: nothing is looked up by its name, so nobody can put another program in the way.
     pub program: PathBuf,
@@ -52,6 +52,14 @@ pub struct Order {
     pub time: Duration,
     /// How many bytes it may write to each of its two outputs. One more ends it.
     pub most: usize,
+}
+
+/// What it reads and what is given to it can have a key inside: only how much there is.
+impl std::fmt::Debug for Order {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        let gives: Vec<&OsString> = self.gives.iter().map(|(name, _)| name).collect();
+        f.debug_struct("Order").field("program", &self.program).field("args", &self.args).field("gives", &gives).field("input", &self.input.len()).finish_non_exhaustive()
+    }
 }
 
 impl Order {

@@ -1,12 +1,13 @@
 //! A picture of a window for an AI that sees: made smaller, written as PNG and as text for the question. Nothing here writes
 //! it to the disk.
+pub use boxbox_agente::album::base64;
 use boxbox_agente::near::part;
 use boxbox_guarda::guard::Area;
 
 mod pack;
 mod png;
 
-pub(crate) use png::loose;
+pub(crate) use png::{loose, raw};
 #[cfg(test)]
 pub(crate) use pack::zip as packed;
 
@@ -111,8 +112,14 @@ impl Picture {
 
     /// PNG, packed: an AI that looks at every step is sent several of them at once.
     pub fn png(&self) -> Vec<u8> {
-        file(self.wide, self.high, [8, 2], pack::zip(&pack::lines(&self.rgb, self.wide * 3)))
+        file(self.wide, self.high, [8, 2], pack::zip(&pack::lines(&self.rgb, self.wide * 3, 3)))
     }
+}
+
+/// The PNG of a picture where each point also says how much it covers.
+pub(crate) fn see_through(c: &boxbox_agente::cutout::Cut) -> Vec<u8> {
+    let rgba: Vec<u8> = c.argb.iter().flat_map(|v| v.rotate_left(8).to_be_bytes()).collect();
+    file(c.wide, c.high, [8, 6], pack::zip(&pack::lines(&rgba, c.wide * 4, 4)))
 }
 
 /// The parts of a PNG around its packed lines. `form`: how many bits each color has, and which colors there are.
@@ -150,19 +157,6 @@ fn adler(data: &[u8]) -> u32 {
         (a, b) = (a % 65521, b % 65521);
     }
     b << 16 | a
-}
-
-/// Base64, for the address "data:image/png;base64,...".
-pub fn base64(data: &[u8]) -> String {
-    const LETTERS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut s = String::with_capacity(data.len().div_ceil(3) * 4);
-    for three in data.chunks(3) {
-        let n = three.iter().enumerate().fold(0u32, |n, (i, b)| n | u32::from(*b) << (16 - 8 * i));
-        for i in 0..4 {
-            s.push(if i <= three.len() { char::from(LETTERS[(n >> (18 - 6 * i) & 63) as usize]) } else { '=' });
-        }
-    }
-    s
 }
 
 #[cfg(test)]

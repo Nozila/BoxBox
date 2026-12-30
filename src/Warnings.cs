@@ -27,12 +27,12 @@ namespace BoxBox
         public Ledger() { List = new List<Seen>(); Quiet = new List<string>(); }
         static Ledger Load(string file)
         {
-            Ledger l = null; try { if (File.Exists(file)) l = new JavaScriptSerializer().Deserialize<Ledger>(Store.Text(file)); } catch (IOException) { throw; } catch (UnauthorizedAccessException) { throw; } catch (Exception) { } if (l == null) l = new Ledger(); if (l.List == null) l.List = new List<Seen>(); if (l.Quiet == null) l.Quiet = new List<string>(); l.List.RemoveAll(delegate(Seen s) { return s == null || s.Id == null || string.IsNullOrEmpty(s.Title) || Store.Time(s.From) == DateTime.MinValue; }); return l;
+            Ledger l = null; try { if (File.Exists(file)) l = Store.Js().Deserialize<Ledger>(Store.Text(file)); } catch (IOException) { throw; } catch (UnauthorizedAccessException) { throw; } catch (Exception) { } if (l == null) l = new Ledger(); if (l.List == null) l.List = new List<Seen>(); if (l.Quiet == null) l.Quiet = new List<string>(); l.List.RemoveAll(delegate(Seen s) { return s == null || s.Id == null || string.IsNullOrEmpty(s.Title) || Store.Time(s.From) == DateTime.MinValue; }); return l;
         }
         public static Ledger Read(string folder) { try { return Load(Path.Combine(folder, Name)); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
         public static Ledger Edit(string folder, Action<Ledger> change)
         {
-            string file = Path.Combine(folder, Name); using (Mutex m = new Mutex(false, "BoxBox.Avisos")) { try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Ledger l = Load(file); change(l); if (l.Dirty) { if (l.List.Count > Most) l.List.RemoveRange(0, l.List.Count - Most); l.Unsaved = !Store.Write(file, new JavaScriptSerializer().Serialize(l)); l.Dirty = false; } return l; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } finally { m.ReleaseMutex(); } }
+            string file = Path.Combine(folder, Name); using (Mutex m = new Mutex(false, "BoxBox.Avisos")) { try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Ledger l = Load(file); change(l); if (l.Dirty) { if (l.List.Count > Most) l.List.RemoveRange(0, l.List.Count - Most); l.Unsaved = !Store.Write(file, Store.Js().Serialize(l)); l.Dirty = false; } return l; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } finally { m.ReleaseMutex(); } }
         }
         Seen Going(string id, string key) { return List.FindLast(delegate(Seen s) { return s.Open && s.Id == id && s.Key == key; }); }
 

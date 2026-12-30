@@ -61,6 +61,11 @@ impl Rx {
         self.0.captures(s).ok().flatten()
     }
 
+    /// The first one from here on, that still sees what is before.
+    pub(crate) fn after<'t>(&self, s: &'t str, at: usize) -> Option<Captures<'t>> {
+        self.0.captures_from_pos(s, at).ok().flatten()
+    }
+
     pub(crate) fn all<'t>(&self, s: &'t str) -> Vec<Captures<'t>> {
         self.0.captures_iter(s).map_while(Result::ok).collect()
     }
@@ -95,14 +100,20 @@ mod tests {
     fn every_expression_is_built() {
         let all = [
             include_str!("agent.rs"),
+            include_str!("anatomy.rs"),
             include_str!("apps.rs"),
+            include_str!("artist.rs"),
+            include_str!("grain.rs"),
             include_str!("hands.rs"),
             include_str!("checks.rs"),
             include_str!("clock.rs"),
+            include_str!("collage.rs"),
             include_str!("course.rs"),
+            include_str!("cutout.rs"),
             include_str!("detour.rs"),
             include_str!("direct.rs"),
             include_str!("done.rs"),
+            include_str!("flair.rs"),
             include_str!("focus.rs"),
             include_str!("form.rs"),
             include_str!("hope.rs"),
@@ -110,26 +121,38 @@ mod tests {
             include_str!("keen.rs"),
             include_str!("lab.rs"),
             include_str!("lists.rs"),
+            include_str!("makers.rs"),
             include_str!("method.rs"),
             include_str!("mind.rs"),
             include_str!("money.rs"),
             include_str!("native.rs"),
             include_str!("near.rs"),
+            include_str!("papers.rs"),
             include_str!("parts.rs"),
             include_str!("peek.rs"),
             include_str!("places.rs"),
             include_str!("preview.rs"),
             include_str!("proofs.rs"),
+            include_str!("quota.rs"),
             include_str!("ranks.rs"),
             include_str!("recall.rs"),
+            include_str!("redraw.rs"),
             include_str!("reflex.rs"),
+            include_str!("relief.rs"),
+            include_str!("retouch.rs"),
             include_str!("routine.rs"),
             include_str!("runner.rs"),
+            include_str!("shapes.rs"),
             include_str!("sight.rs"),
             include_str!("steps.rs"),
             include_str!("strokes.rs"),
             include_str!("sums.rs"),
+            include_str!("svg.rs"),
             include_str!("talk.rs"),
+            include_str!("twice.rs"),
+            include_str!("veil.rs"),
+            include_str!("vista.rs"),
+            include_str!("voice.rs"),
         ];
         let (mut built, mut wrong) = (0, Vec::new());
         for source in all {

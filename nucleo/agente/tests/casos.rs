@@ -8,10 +8,10 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, detour, direct, hope, inquiry, keen, lists, method, money, native, near, page, parts, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, checks, collage, course, cutout, detour, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, photo, preview, proofs, quota, ranks, recall, redraw, retouch, runner, shapes, sight, steps, strokes, sums, svg, talk, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
-/// `\n`, `\t`, `\\` and `\uXXXX`.
+/// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
 fn unescaped(s: &str) -> String {
     let (mut out, mut c) = (String::new(), s.chars());
     while let Some(x) = c.next() {
@@ -21,6 +21,7 @@ fn unescaped(s: &str) -> String {
         }
         match c.next() {
             Some('n') => out.push('\n'),
+            Some('r') => out.push('\r'),
             Some('t') => out.push('\t'),
             Some('u') => {
                 let code: String = c.by_ref().take(4).collect();
@@ -215,7 +216,221 @@ fn looked(request: &str, w: &Sight, note: &str, times: &str) -> Vec<Vec<String>>
     all
 }
 
+/// "640x200 FFFFFF;r 10 10 90 50 D8342B;c 300 90 40 2F6FD0;l 0 0 90 90 4 000000;g;n": the size and the paper, then rectangles, circles
+/// and lines, a light that grows to the right, and noise.
+fn drawing(s: &str) -> easel::Dots {
+    let mut parts = s.split(';');
+    let (size, paper) = parts.next().and_then(|p| p.split_once(' ')).expect("size and paper");
+    let (wide, high) = size.split_once('x').map(|(w, h)| (w.parse().expect("wide"), h.parse().expect("high"))).expect("a size");
+    let mut d = easel::Dots { wide, high, rgb: vec![u32::from_str_radix(paper, 16).expect("a color"); wide * high] };
+    for p in parts {
+        over(&mut d, p);
+    }
+    d
+}
+
+fn over(d: &mut easel::Dots, shape: &str) {
+    let p: Vec<&str> = shape.split(' ').collect();
+    let n: Vec<i64> = p[1..p.len().max(2) - 1].iter().map(|n| n.parse().expect("a number")).collect();
+    let ink = u32::from_str_radix(p[p.len() - 1], 16).unwrap_or(0);
+    for (i, dot) in d.rgb.iter_mut().enumerate() {
+        let (x, y) = ((i % d.wide) as i64, (i / d.wide) as i64);
+        let lighter = |by: i64| [16, 8, 0].iter().fold(0, |c, s| c << 8 | (i64::from(*dot >> s & 255) + by).clamp(0, 255) as u32);
+        let inside = match p[0] {
+            "g" => {
+                *dot = lighter(x * 60 / d.wide as i64);
+                false
+            }
+            "n" => {
+                *dot = lighter((x * 7 + y * 13) % 9 - 4);
+                false
+            }
+            "r" => x >= n[0] && y >= n[1] && x < n[0] + n[2] && y < n[1] + n[3],
+            "c" => (x - n[0]).pow(2) + (y - n[1]).pow(2) <= n[2] * n[2],
+            "l" => {
+                let (vx, vy, ux, uy) = (n[2] - n[0], n[3] - n[1], x - n[0], y - n[1]);
+                let (long, along, side) = (vx * vx + vy * vy, vx * ux + vy * uy, vx * uy - vy * ux);
+                along >= 0 && along <= long && 4 * side * side <= n[4] * n[4] * long
+            }
+            other => panic!("no shape {other}"),
+        };
+        if inside {
+            *dot = ink;
+        }
+    }
+}
+
+fn planned(s: &str, key: &str, covered: &str) -> easel::Easel {
+    easel::plan(&drawing(s), u32::from_str_radix(key, 16).ok(), covered == "coberta").expect("a plan")
+}
+
+/// Every coat: the width, the color and how many lines, or how many pours. The number at the end changes when one point does.
+fn coats(e: &easel::Easel) -> String {
+    let mut sum = 2_166_136_261_u32;
+    let mut add = |v: i32| sum = (sum ^ v as u32).wrapping_mul(16_777_619);
+    let mut said = Vec::new();
+    for c in &e.coats {
+        c.lines.iter().flatten().for_each(|v| add(*v));
+        for p in &c.pours {
+            add(p.x as i32);
+            add(p.y as i32);
+            add(p.reach.iter().filter(|r| **r).count() as i32);
+        }
+        said.push(format!("{} {:06X} {}{}", c.width, c.ink, c.lines.len(), if c.pours.is_empty() { String::new() } else { format!(" balde {}", c.pours.len()) }));
+    }
+    format!("{}x{} {} {} | {} | {sum}", e.wide, e.high, e.count(), e.full(), said.join("; "))
+}
+
+/// Each pour, over what was painted before it: is the place closed in the screen with this over it, and did it come out well?
+fn pours(mut e: easel::Easel, patch: &str) -> String {
+    let (all, mut said) = (std::mem::take(&mut e.coats), Vec::new());
+    for c in all {
+        let mut was = e.show(0xFF_FFFF);
+        let poured = !c.pours.is_empty();
+        e.coats.push(c.clone());
+        if poured {
+            let mut now = e.show(0xFF_FFFF);
+            for p in patch.split(';').filter(|p| !p.is_empty()) {
+                over(&mut was, p);
+            }
+            let shut: Vec<&str> = c.pours.iter().map(|p| if e.closed(p, &was, 1.0, (0, 0)) { "sim" } else { "não" }).collect();
+            let before = e.poured(&c, &was, &was, 1.0, (0, 0));
+            let after = e.poured(&c, &was, &now, 1.0, (0, 0));
+            over(&mut now, "r 0 0 60 60 123456");
+            said.push(format!("{} {} {} {}", shut.join(" "), before as i32, after as i32, e.poured(&c, &was, &now, 1.0, (0, 0)) as i32));
+        }
+    }
+    said.join("; ")
+}
+
+/// "boné|cabeca|C6413A||0|solta,3|360 380 500 210 640 380": the name, what it is on, the inside, the line, how thick it is, what is said
+/// of it, and its points.
+fn piece(s: &str) -> shapes::Shape {
+    let p: Vec<&str> = s.split('|').collect();
+    let text = |i: usize| Some(p[i].to_owned()).filter(|t| !t.is_empty());
+    let ink = |i: usize| u32::from_str_radix(p[i], 16).ok();
+    let n: Vec<f32> = p[6].split(' ').map(|n| n.parse().expect("a number")).collect();
+    let says = |what: &str| p[5].split(',').any(|m| m == what);
+    let tag = p[5].split(',').find_map(|m| m.parse().ok()).unwrap_or(0);
+    let (fill, line) = (ink(2), ink(3));
+    let points = n.chunks(2).map(|p| (p[0], p[1])).collect();
+    let (width, free, casts) = (p[4].parse().unwrap_or(0.0), says("solta"), says("pisa"));
+    shapes::Shape { lines: vec![points], closed: vec![fill.is_some()], id: text(0), on: text(1), fill, ink: line, width, text: says("texto").then(|| "x".to_owned()), free, casts, tag, ..shapes::Shape::default() }
+}
+
+fn lifted(drawing: &str, asked: &str, only: &str) -> String {
+    let mut l: Vec<shapes::Shape> = drawing.split(';').map(piece).collect();
+    let these: Vec<usize> = (0..l.len()).filter(|i| only.split(',').any(|n| l[*i].id.as_deref() == Some(n))).collect();
+    let field = shapes::Frame { x: 0.0, y: 0.0, w: 1000.0, h: 800.0 };
+    let notes = veil::lift(&mut l, (1000.0, 800.0), field, if only.is_empty() { None } else { Some(&these) }, asked);
+    let tenth = |v: f32| (f64::from(v) * 10.0).floor();
+    let one = |s: &shapes::Shape| {
+        let b = s.frame();
+        format!("{} {} {} {} {}", s.id.as_deref().unwrap_or("-"), tenth(b.x), tenth(b.y), tenth(b.w), tenth(b.h))
+    };
+    l.iter().map(one).chain(notes).collect::<Vec<_>>().join("; ")
+}
+
+fn wanted(w: &retouch::Want) -> String {
+    let color = |c: Option<u32>| c.map_or("-".to_owned(), |c| format!("{c:06X}"));
+    let text = |s: Option<&str>| s.unwrap_or("-").to_owned();
+    let marks = [(w.all, " todos"), (w.new, " novo")].iter().filter(|m| m.0).map(|m| m.1).collect::<String>();
+    format!("{:?} [{}] [{}] {} [{}] {} {} {} {}{marks}", w.kind, w.what, w.named, text(w.place), text(w.on.as_deref()), color(w.ink), color(w.from), rounded(f64::from(w.much)), w.many)
+}
+
 /// None is "nada" in the files.
+/// Each piece with its colors, its relations and where it is, in tenths; then what was said about them.
+fn listed(l: &[shapes::Shape], notes: Vec<String>) -> String {
+    let tenth = |v: f32| (f64::from(v) * 10.0).floor();
+    let hex = |c: Option<u32>| c.map_or("-".to_owned(), |c| format!("{c:06X}"));
+    let one = |s: &shapes::Shape| {
+        let b = s.frame();
+        let mut o = format!("{} {} {}", s.id.as_deref().unwrap_or("-"), hex(s.fill), hex(s.ink));
+        if s.ink.is_some() {
+            o += &format!(" {}", tenth(s.width));
+        }
+        for (k, v) in [("em", &s.on), ("atrás", &s.back), ("de", &s.of)] {
+            o += &v.as_ref().map_or(String::new(), |v| format!(" {k} {v}"));
+        }
+        o += &s.grain.map_or(String::new(), |g| format!(" {g}"));
+        o += &s.blend.map_or(String::new(), |c| format!(" até {}", hex(Some(c))));
+        format!("{o} [{} {} {} {}] {}", tenth(b.x), tenth(b.y), tenth(b.w), tenth(b.h), s.lines.iter().map(Vec::len).sum::<usize>())
+    };
+    l.iter().map(one).chain(notes).collect::<Vec<_>>().join("; ")
+}
+
+/// The colors of these places of the sheet, when the drawing is ready to become strokes.
+fn colors(svg: &str, places: &str) -> String {
+    let (l, sheet) = svg::drawn(svg, "", &mut Vec::new(), &letters::no_faces);
+    let (d, at) = canvas::clean(&l, sheet, shapes::WHITE, easel::SIDE as f32);
+    let k = d.wide as f32 / at.w;
+    let color = |p: &str| {
+        let n: Vec<f32> = p.split(' ').map(|n| n.parse().expect("a number")).collect();
+        let (x, y) = (((n[0] - at.x) * k) as usize, ((n[1] - at.y) * k) as usize);
+        format!("{:06X}", d.rgb[y.min(d.high - 1) * d.wide + x.min(d.wide - 1)])
+    };
+    format!("{}x{} {}", d.wide, d.high, places.split(';').map(color).collect::<Vec<_>>().join(" "))
+}
+
+/// An AI that was invented: what it answers, by what it is asked.
+struct Told<'a>(&'a str, &'a str, &'a str);
+
+impl artist::Studio for Told<'_> {
+    fn small(&self) -> bool {
+        false
+    }
+
+    fn ask(&self, rule: &str, _: &str, _: Option<&easel::Dots>, _: usize) -> Result<String, boxbox_agente::mind::Fault> {
+        let of = [("Você olha", self.0), ("Você diz onde", self.1), ("Você confere", "Sim")];
+        Ok(of.iter().find(|(start, _)| rule.starts_with(start)).map_or(self.2, |(_, said)| said).to_owned())
+    }
+}
+
+/// Where it goes, in parts of ten thousand of the sheet, and the color that is left out.
+fn painted(t: Option<&retouch::Touch>) -> String {
+    let Some(t) = t else { return "igual".to_owned() };
+    let n = |v: f32| (f64::from(v) * 10_000.0).round_ties_even();
+    format!("{} {} {} {} {}", n(t.at.x), n(t.at.y), n(t.at.w), n(t.at.h), t.key.map_or("-".to_owned(), |k| format!("{k:06X}")))
+}
+
+fn remade(a: &[String], dots: bool) -> Option<String> {
+    let s = |i: usize| a.get(i).map_or("", String::as_str);
+    let (shapes, sheet) = svg::drawn(s(0), s(1), &mut Vec::new(), &letters::no_faces);
+    let frame = |x: f32, y: f32, w: f32, h: f32| shapes::Frame { x, y, w, h };
+    let f = album::Leaf { what: s(1).to_owned(), shapes, sheet, area: frame(0.0, 0.0, 1000.0, 800.0), part: frame(0.05, 0.05, 0.9, 0.9) };
+    let page = f.draw(&f.shapes, 1000, 700, shapes::WHITE);
+    Some(match redraw::remade(&f, s(2), &page, &Told(s(3), s(4), s(5)))? {
+        Err(why) => why,
+        Ok(n) if dots => painted(redraw::between(&f, &n, &page, true, false).as_ref()),
+        Ok(n) => listed(&n.shapes, Vec::new()),
+    })
+}
+
+/// Each step with what it caused after " > "; the first word is the kind of the thing, when it is one of the screen, and its place.
+fn again(request: &str, before: &str, steps: &str) -> String {
+    use boxbox_agente::steps::Line;
+    let (mut twice, mut done, mut told, mut field) = (twice::Twice::new(request), Vec::new(), Vec::new(), String::new());
+    let mut says = |line: &str| {
+        let (step, caused) = line.split_once(" > ").map_or((line, None), |(s, c)| (s, Some(c)));
+        let (thing, step) = step.split_once('#').expect("a kind");
+        let s = Line::parse(step).expect("a step");
+        let at = thing.split_once(',').map(|(kind, x)| Spot { kind: kind.to_owned(), name: s.target.clone(), place: Area { x: x.parse().expect("a place"), y: 50, w: 0, h: 0 }, ..Spot::default() });
+        match twice.stops(&s, at.as_ref(), (&done, &told), &field, before) {
+            Some(twice::Stop::Ask(why)) => return why,
+            Some(twice::Stop::Told(_)) => return "não".to_owned(),
+            None => {}
+        }
+        if let Some(at) = at.as_ref().filter(|_| matches!(s.verb.as_str(), "clicar" | "escrever")) {
+            field.clone_from(&at.name);
+        }
+        done.push(s.clone());
+        told.push(caused.map_or_else(|| step.to_owned(), |c| format!("{step} => {c}")));
+        twice.did(&s, at.as_ref(), (&done, &told), &field);
+        "vai".to_owned()
+    };
+    steps.split(" ;; ").map(&mut says).collect::<Vec<_>>().join("; ")
+}
+
 fn answer(what: &str, a: &[String]) -> Option<String> {
     let s = |i: usize| a.get(i).map_or("", String::as_str);
     let past = |list: &str| {
@@ -230,6 +445,90 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     let screen = |i: usize| window(s(i)).expect("a window");
     let day = moment("2026-12-29 12:00");
     match what {
+        "foto" => {
+            let d = photo::read(&album::unbase64(s(0)).expect("base64"))?;
+            let dots = (0..d.high).step_by(4).flat_map(|y| (0..d.wide).step_by(3).map(move |x| y * d.wide + x));
+            Some(dots.fold(format!("{}x{}", d.wide, d.high), |o, i| format!("{o} {:06X}", d.rgb[i])))
+        }
+        "fundo tirado" => cutout::clear(&drawing(s(0))).map(|c| {
+            let sum = c.argb.iter().fold(0_u32, |s, v| s.wrapping_mul(31).wrapping_add(*v));
+            let row = &c.argb[c.high / 2 * c.wide..(c.high / 2 + 1) * c.wide];
+            row.iter().step_by(3).fold(format!("{}x{} {} {sum}", c.wide, c.high, (c.gone * 10_000.0).round_ties_even()), |o, v| format!("{o} {v:08X}"))
+        }),
+        "vale uma vez só" => yes(twice::lasting(s(0))),
+        "pediu várias vezes" => yes(twice::many(s(0))),
+        "duas vezes" => Some(again(s(0), s(1), s(2))),
+        "número coberto" => Some(twice::covered(s(0))),
+        "quer tirar o fundo" => yes(cutout::wanted(s(0))),
+        "o que desenhar" => artist::asked(s(0)),
+        "quantos riscos" => coats(&planned(s(0), s(1), s(2))).split('|').next().map(|c| c.trim().to_owned()),
+        "riscos" => Some(coats(&planned(s(0), s(1), s(2)))),
+        "desenho lido" => Some(listed(&svg::read(s(0), svg::MOST, &letters::no_faces).0, Vec::new())),
+        "desenho medido" => {
+            let mut notes = Vec::new();
+            let (l, _) = svg::drawn(s(0), s(1), &mut notes, &letters::no_faces);
+            Some(listed(&l, notes))
+        }
+        "desenho corrigido" => svg::patch(s(0), s(1)),
+        "cores do desenho" => Some(colors(s(0), s(1))),
+        "letras exatas" => Some(grain::exact(s(0), s(1))),
+        "palavras pedidas" => Some(grain::wanted(s(0)).join("|")).filter(|w| !w.is_empty()),
+        "material" => grain::kind(s(0)).map(str::to_owned),
+        "jeito do desenho" => Some(flair::of(s(0)).to_owned()),
+        "peças mudadas" => remade(a, false),
+        "onde pinta de novo" => remade(a, true),
+        "desenho de fora" => {
+            let past = redraw::Past { pages: &[], before: None };
+            Some(match redraw::change(s(1), &drawing(s(0)), &past, true, &Told(s(2), "", ""))? {
+                Err(why) => why,
+                Ok(c) => painted(Some(&c.touch)),
+            })
+        }
+        "desenho guardado" => {
+            let (l, z) = svg::drawn(s(0), "", &mut Vec::new(), &letters::no_faces);
+            let o = svg::write(&l, z);
+            let (l, z) = svg::kept(&o);
+            Some(if svg::write(&l, z) == o { o } else { "outro".to_owned() })
+        }
+        "recortes" => Some(collage::svg(&collage::read(s(0)), None)),
+        "recortes remendados" => collage::mend(&collage::read(s(0)), s(1)).map(|l| collage::table(&l)),
+        "encosta no desenho" => yes(anatomy::touching(s(0))),
+        "se desenha" => yes(artist::proper(s(0))),
+        "o que pensou" => Some(artist::thought(s(0), s(1))),
+        "imagem em outro tamanho" => {
+            let (d, z) = (drawing(s(0)), s(1).split(' ').collect::<Vec<_>>());
+            let (w, h) = (z[0].parse().expect("wide"), z[1].parse::<usize>().expect("high"));
+            let d = if z.len() > 2 { d.soft(w, h) } else { d.sized(w, h) };
+            let dot = |c: &u32| if c >> 16 == c & 255 && c >> 8 & 255 == c & 255 { (c & 255).to_string() } else { format!("{c:06X}") };
+            Some(d.rgb[h / 2 * w..(h / 2 + 1) * w].iter().map(dot).collect::<Vec<_>>().join(" "))
+        }
+        "não tapa" => Some(lifted(s(0), s(1), s(2))),
+        "está no ar" => yes(shapes::floats(s(0))),
+        "mudar no desenho" => retouch::read(s(0)).map(|l| l.iter().map(wanted).collect::<Vec<_>>().join(" + ")),
+        "cor dita" => retouch::hue(s(0)).map(|c| format!("{c:06X} {}", retouch::called(c))),
+        "números das peças" => retouch::numbers(s(0), s(1).parse().expect("a number")).map(|l| format!("[{}]", l.iter().map(usize::to_string).collect::<Vec<_>>().join(" "))),
+        "onde entra" => retouch::spot(s(0), s(1).parse().expect("a number")).map(|(n, side, wide)| format!("{} {side} {}", n.unwrap_or(0), rounded(f64::from(wide)))),
+        "só o que muda" => {
+            let was = drawing(s(0));
+            let mut now = was.clone();
+            for p in s(1).split(';').filter(|p| !p.is_empty()) {
+                over(&mut now, p);
+            }
+            let t = retouch::only(&was, &now, s(2).parse().expect("a number"), s(3).parse().expect("a number"))?;
+            let sum = t.picture.rgb.iter().fold(2_166_136_261_u32, |sum, c| (sum ^ c).wrapping_mul(16_777_619));
+            let dots = |v: f32, of: usize| (f64::from(v) * of as f64).round();
+            Some(format!("{} {} {} {} {:06X} {sum}", dots(t.at.x, was.wide), dots(t.at.y, was.high), t.picture.wide, t.picture.high, t.key.unwrap_or(0)))
+        }
+        "balde" => Some(pours(planned(s(0), "", ""), s(1))),
+        "ficou igual" => {
+            let e = planned(s(0), "", "");
+            let mut shot = e.show(0xFF_FFFF);
+            for p in s(1).split(';').filter(|p| !p.is_empty()) {
+                over(&mut shot, p);
+            }
+            let again = e.again(&shot).map_or("tudo".to_owned(), |l| l.iter().map(|c| format!("{} {:06X} {}", c.width, c.ink, c.lines.len())).collect::<Vec<_>>().join("; "));
+            Some(format!("{} | {again}", (e.alike(&shot) * 1000.0).floor()))
+        }
         "lado" => Some(checks::way(s(0)).to_string()),
         "medida" => checks::measure(s(0)).map(str::to_owned),
         "mede" => yes(checks::fits(s(0), s(1), s(2))),
@@ -625,10 +924,78 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let hits: Vec<String> = recall::find(s(0), &texts).iter().map(usize::to_string).collect();
             Some(hits.join(" ")).filter(|l| !l.is_empty())
         }
+        "cursor na barra" => {
+            let w = Sight { app: s(1).to_owned(), ..window(s(0)).expect("a window") };
+            let done: Vec<steps::Line> = s(2).split(';').filter_map(steps::Line::parse).collect();
+            let line = steps::Line::parse(&format!("escrever - | {}", s(3))).expect("a step");
+            let step = Step { verb: line.verb.clone(), text: line.text.clone(), ..Step::default() };
+            let at = direct::aimed(&line, &w, &done).map(|(_, x)| x);
+            let never = ["lojalua".to_owned()];
+            let q = Question { step: &step, at: at.as_ref(), window: Some(&w), request: "faz isso", last_box: "", never: &never, buys: false };
+            Some(format!("{:?}", judge(&q).verdict))
+        }
+        "quanto falta" => Some(quota::span(s(0), s(1).parse().expect("a time")).floor().to_string()),
+        "recusa" => {
+            let head: Vec<(String, String)> = s(3).split('|').filter_map(|h| h.split_once('=')).map(|(n, v)| (n.to_owned(), v.to_owned())).collect();
+            let now = quota::Now { here: 1_798_556_400, utc: 1_798_556_400 };
+            let e = quota::judge(s(0), s(1).parse().expect("a code"), s(2), &head, now);
+            let n = |v: i64| if v < 0 { "não informado".to_owned() } else { v.to_string() };
+            let told: Vec<String> = e.told.iter().map(|q| format!("{} {} {} {}", q.kind, q.per.as_deref().unwrap_or("não informado"), n(q.most), n(q.left))).collect();
+            // The day of the services of Google ends by the clock of the moment.
+            let pause = if s(0) == "gemini" && e.daily { "a virada".to_owned() } else { e.pause.to_string() };
+            Some(format!("{} {} {pause}{}", e.code, e.why(), told.iter().map(|t| format!("; {t}")).collect::<String>()))
+        }
+        "descansa" => {
+            let e = quota::Fail { pause: s(1).parse().expect("seconds"), daily: s(2) == "dia", ..quota::Fail::new(s(0).parse().expect("a code")) };
+            let at = 1_798_556_400;
+            quota::until(&e, s(3).parse().expect("times"), s(4).parse().expect("a choice"), at).map(|t| if t >= quota::NEVER { "nunca".to_owned() } else { (t - at).to_string() })
+        }
+        "pesquisa em inglês" => yes(inquiry::english(s(0))),
+        // What comes after the kind and the size is the name of a piece and what is in it, one after the other.
+        "lê o arquivo" => {
+            let pieces = |name: &str| a[2..].chunks(2).find(|p| p[0] == name).map(|p| p[1].clone());
+            Some(papers::read(s(0), &pieces, s(1).parse().expect("a size")).expect("a kind").unwrap_or_else(|_| "danificado".to_owned()))
+        }
         "sozinha" => yes(recall::alone(s(0))),
         "título" => Some(recall::title(s(0))),
+        "voz" => Some(voice::voice(s(0))),
+        "de si" => yes(voice::own(s(0), &home(false))),
+        "ordem" => yes(voice::acts(s(0), &home(false))),
+        "manda guardar" => yes(voice::told(s(0))),
+        "manda esquecer" => yes(voice::drops(s(0))),
+        "sai da fala" => yes(voice::fits(s(0), s(1))),
+        "foi dito" => yes(voice::covers(s(0), s(1))),
+        "como se lê" => Some(voice::script(&spoken(s(0)))),
+        "fica" => Some(voice::kept(&s(0).split('/').collect::<Vec<_>>(), &voice::script(&spoken(s(1))), &home(false)).join("/")).filter(|l| !l.is_empty()),
+        "falou disso" => yes(voice::spoke(s(0), &voice::script(&spoken(s(1))))),
+        "guarda" => yes(voice::of(s(0), s(1), &spoken(s(2)), &home(false))),
+        "perfil" => yes(voice::gave(s(0), s(1), &spoken(s(2)), &home(false))),
+        "orçamento" => yes(voice::gave_amount(s(0).parse().expect("an amount"), s(1), &spoken(s(2)))),
         _ => panic!("nobody answers {what}"),
     }
+}
+
+/// "eu: moro em Recife|ia: que bom": the last lines of a conversation.
+fn spoken(l: &str) -> Vec<voice::Said> {
+    let line = |x: &str| voice::Said { mine: x.starts_with("eu: "), text: x[4..].to_owned() };
+    l.split('|').filter(|x| !x.is_empty()).map(line).collect()
+}
+
+/// Windows rounds on its way when it changes the size of a picture or fills a shape, and nobody knows where. Only there the answers may be
+/// this far: two steps of 255 in a color, one dot at the edge of what is painted, and a few of the thinnest lines.
+fn near(kind: &str, a: &str, b: &str) -> bool {
+    let (a, b): (Vec<&str>, Vec<&str>) = (a.split(' ').collect(), b.split(' ').collect());
+    let number = |s: &str| s.parse::<u32>().ok();
+    let within = |a: &str, b: &str, most: u32| a == b || number(a).zip(number(b)).is_some_and(|(a, b)| a.abs_diff(b) <= most);
+    let color = |s: &str| if s.len() == 6 { u32::from_str_radix(s, 16).ok() } else { number(s).map(|v| v * 0x01_0101) };
+    let alike = |a: &str, b: &str| color(a).zip(color(b)).is_some_and(|(a, b)| [16, 8, 0].iter().all(|s| (a >> s & 255).abs_diff(b >> s & 255) <= 2));
+    a.len() == b.len()
+        && a.iter().zip(&b).all(|(a, b)| match kind {
+            "imagem em outro tamanho" => alike(a, b),
+            "onde pinta de novo" | "desenho de fora" => within(a, b, 10),
+            "quantos riscos" => within(a, b, 5),
+            _ => false,
+        })
 }
 
 fn same(name: &str, all: &str, least: usize) {
@@ -638,7 +1005,7 @@ fn same(name: &str, all: &str, least: usize) {
         assert!(f.len() > 2, "{line}");
         let got = answer(&f[1], &f[2..]).unwrap_or_else(|| "nada".to_owned());
         seen += 1;
-        if got != f[0] {
+        if got != f[0] && !near(&f[1], &f[0], &got) {
             wrong.push(format!("{line}\n    -> {got}"));
         }
     }
@@ -658,7 +1025,13 @@ fn understands_like_the_csharp() {
 
 #[test]
 fn reads_steps_and_remembers_like_the_csharp() {
-    same("memoria.txt", include_str!("../../casos/memoria.txt"), 40);
+    same("memoria.txt", include_str!("../../casos/memoria.txt"), 120);
+}
+
+/// The ones that the C# answers through `casos/Comuns.cs`, put beside its tests only while they are compiled.
+#[test]
+fn does_the_same_as_the_csharp() {
+    same("comuns.txt", include_str!("../../casos/comuns.txt"), 20);
 }
 
 #[test]

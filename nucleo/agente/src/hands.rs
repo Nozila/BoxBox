@@ -1,6 +1,7 @@
 //! What the agent needs from a screen, and one step carried out on it. Each system has its own screen behind [`Screen`], and
 //! the tests have the one of [`crate::fake`]. The same tests are for all of them.
 use crate::carry::even;
+use crate::direct;
 use crate::runner::alike;
 use crate::rx::{group, rx};
 use crate::sight::{self, get, number, numbered, windows};
@@ -153,13 +154,15 @@ pub struct Rules<'a> {
     pub heard: &'a str,
     /// The last thing that was clicked or written in.
     pub last: &'a str,
+    /// The steps that were done, for knowing where a key left the cursor.
+    pub done: &'a [Line],
     /// What the person said never to touch.
     pub never: &'a [String],
 }
 
 impl Rules<'_> {
     pub fn of(request: &str) -> Rules<'_> {
-        Rules { request, heard: request, last: "", never: &[] }
+        Rules { request, heard: request, last: "", done: &[], never: &[] }
     }
 }
 
@@ -309,7 +312,20 @@ pub(crate) fn weigh_at(seen: &Look, line: &Line, index: Option<usize>, to: Optio
     if verb == "tracar" {
         return weigh_stroke(seen, line, rules);
     }
+    let bar = if index.is_none() { direct::aimed(line, &seen.sight, rules.done) } else { None };
+    if let Some((None, x)) = &bar {
+        // The window does not show the bar. It is judged as what it would be there, and only goes on when the system says that the
+        // cursor is in some other field.
+        let step = Step { verb: line.verb.clone(), text: line.text.clone(), ..Step::default() };
+        let answer = judge(&Question { step: &step, at: Some(x), window: Some(&seen.sight), request: rules.request, last_box: rules.last, never: rules.never, buys: false });
+        return match focused(&seen.sight) {
+            _ if answer.verdict == Verdict::No => Ok(Weighed { index: None, to: None, point: None, stroke: Vec::new(), answer, code: false }),
+            Some(i) => weigh_at(seen, line, Some(i), None, rules),
+            None => Err(Did::Missing),
+        };
+    }
     let index = match verb {
+        "escrever" if bar.is_some() => bar.as_ref().and_then(|(i, _)| *i),
         "tecla" | "rolar" | "abrir" | "janela" => None,
         "clicar" | "duplo" | "direito" | "passar" | "escrever" | "arrastar" if index.is_some() => index,
         "escrever" if line.id.is_none() && line.target.is_empty() => Some(cursor(&seen.sight, rules.last).ok_or(Did::Missing)?),
@@ -338,13 +354,18 @@ pub(crate) fn weigh_at(seen: &Look, line: &Line, index: Option<usize>, to: Optio
     Ok(Weighed { index, to, point: None, stroke: Vec::new(), answer: judge(&question), code })
 }
 
+/// The field that has the focus, when the system says it.
+fn focused(sight: &Sight) -> Option<usize> {
+    let same = |a: &Spot| sight.focus.as_ref().is_some_and(|f| f.kind == a.kind && f.name == a.name && f.place == a.place);
+    numbered(sight).find(|(_, s)| s.kind == "campo" && !s.off && same(s)).map(|(id, _)| id - 1)
+}
+
 /// Where the text goes when the AI did not say: the field with the focus, the last one that was used, or the only one there is.
 fn cursor(sight: &Sight, last: &str) -> Option<usize> {
     let fields = || numbered(sight).filter(|(_, s)| s.kind == "campo" && !s.off);
-    let same = |a: &Spot| sight.focus.as_ref().is_some_and(|f| f.kind == a.kind && f.name == a.name && f.place == a.place);
-    let found = fields().find(|(_, s)| same(s)).or_else(|| fields().find(|(_, s)| !last.is_empty() && s.name == last));
+    let used = || fields().find(|(_, s)| !last.is_empty() && s.name == last);
     let only = || fields().next().filter(|_| fields().count() == 1);
-    found.or_else(only).map(|(id, _)| id - 1)
+    focused(sight).or_else(|| used().or_else(only).map(|(id, _)| id - 1))
 }
 
 /// Carries out one step on what was seen, if the rules let it. `yes` is the answer of the person to the question of this very

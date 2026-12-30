@@ -64,6 +64,10 @@ impl Moment {
         Moment(seconds)
     }
 
+    pub fn seconds(self) -> i64 {
+        self.0
+    }
+
     pub fn seconds_of_day(self) -> i64 {
         self.0.rem_euclid(DAY)
     }

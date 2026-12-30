@@ -58,6 +58,27 @@ namespace BoxBox
             }
             return 0;
         }
+        /// A drawing and the same one after one request, painted in memory by what paints in the program of the person: the pieces, the change and every line of the brush. No AI is asked.
+        internal const string House_ = "<svg viewBox=\"0 0 1000 800\" fuga=\"760 430\"><rect id=\"ceu\" x=\"0\" y=\"0\" width=\"1000\" height=\"470\" fill=\"#5E7FC2\" degrade=\"#FFC98A\"/><circle id=\"sol\" cx=\"820\" cy=\"330\" r=\"52\" fill=\"#FFE9A8\"/><path id=\"nuvem\" d=\"M120 150 C120 110 190 100 210 130 C250 100 310 130 300 165 C300 190 130 190 120 150 Z\" fill=\"#FFE3C4\"/><path id=\"nuvem dois\" d=\"M520 90 C520 60 570 55 585 75 C620 50 670 75 660 105 C655 125 525 122 520 90 Z\" fill=\"#FFE3C4\"/><path id=\"montanha\" plano=\"longe\" d=\"M0 470 L0 360 L150 290 L330 400 L520 310 L700 420 L860 360 L1000 420 L1000 470 Z\" fill=\"#4A6A5A\"/><rect id=\"chao\" x=\"0\" y=\"455\" width=\"1000\" height=\"345\" fill=\"#7FA650\" textura=\"grama\" degrade=\"#5E8A3C\"/><path id=\"estrada\" d=\"M420 800 L980 800 L790 458 L745 458 Z\" fill=\"#8C8790\"/><path id=\"faixa\" d=\"M690 790 L715 790 L770 470 L766 470 Z\" fill=\"#F3EBD0\"/><caixa id=\"casa\" x=\"120\" y=\"380\" width=\"270\" height=\"250\" fundura=\"34\" fill=\"#C8674A\" textura=\"tijolo\" chao=\"sim\"/><path id=\"telhado\" em=\"casa\" d=\"M95 392 L255 240 L415 392 Z\" fill=\"#5B3A4A\" textura=\"escama\"/><rect id=\"porta\" em=\"casa\" x=\"225\" y=\"490\" width=\"72\" height=\"140\" fill=\"#6B4226\" textura=\"madeira\"/><rect id=\"janela\" em=\"casa\" par=\"casa\" x=\"145\" y=\"440\" width=\"62\" height=\"62\" fill=\"#FFE08A\"/><path id=\"telhado lado\" atras=\"telhado\" em=\"telhado\" d=\"M255 240 L415 392 L540 398 L425 300 Z\" fill=\"#452C3C\"/><rect id=\"poste\" x=\"560\" y=\"430\" width=\"14\" height=\"250\" fill=\"#3A3540\" repete=\"4 62 -70 0.68\" chao=\"sim\"/><circle id=\"lampada\" em=\"poste\" cx=\"567\" cy=\"420\" r=\"20\" fill=\"#FFF1B8\"/></svg>";
+        internal static Bitmap[] Houses(string request, out string why)
+        {
+            SizeF z; Album.Leaf f = new Album.Leaf { What = "uma casa de tijolo", Shapes = Artist.Drawn(House_, out z, null), Sheet = z, Box = new RectangleF(0, 0, z.Width, z.Height), Part = new RectangleF(0, 0, 1, 1) }, n = Retouch.Done(f, Retouch.Read(request), f.Box, null, null, delegate { }, delegate { return false; }, out why); if (n == null) return null; List<Bitmap> l = new List<Bitmap>();
+            RectangleF at; using (Bitmap b = Artist.Clean(f.Shapes, f.Sheet, Color.White, Easel.Sharp, out at)) l.Add(Easel.Plan(b).Show()); Artist.Touch t = Retouch.Between(f, n, l[0]); l.Add(Retouch.Over(l[0], t)); /* over what is there, as in the program: only the piece */ if (t.Picture != null) t.Picture.Dispose(); return l.ToArray();
+        }
+        internal static int Drawing_(string png, bool dark)
+        {
+            const int wide = 2640, high = 1600, side = 1220, gap = 40, edge = 80, round = 36; string why; Bitmap[] two = Houses("pinta o telhado de azul", out why); if (two == null) { File.WriteAllText(png + ".txt", why); return 1; } string[] said = { Lang.T("Desenha uma casa de tijolo na beira da estrada"), Lang.T("Pinta o telhado de azul") }; Skin k = Palette.All[0].For(dark);
+            using (Bitmap all = new Bitmap(wide, high)) using (Graphics g = Graphics.FromImage(all)) using (Font f = new Font("Segoe UI Semibold", 38, GraphicsUnit.Pixel)) using (Brush ink = new SolidBrush(dark ? Color.White : Color.Black)) using (StringFormat mid = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            {
+                g.Clear(Color.FromArgb(255, Color.FromArgb((int)k.Body))); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit; int tall = side * two[0].Height / two[0].Width, top = (high - tall - 130) / 2; for (int i = 0; i < 2; i++) using (Bitmap one = new Bitmap(side, tall))
+                {
+                    int x = edge + i * (side + gap); using (Graphics q = Graphics.FromImage(one)) { q.InterpolationMode = InterpolationMode.HighQualityBicubic; q.PixelOffsetMode = PixelOffsetMode.HighQuality; q.Clear(Color.White); q.DrawImage(two[i], 0, 0, side, tall); two[i].Dispose(); } g.DrawString("“" + said[i] + "”", f, ink, new RectangleF(x, top, side, 90), mid);
+                    using (GraphicsPath p = new GraphicsPath()) using (TextureBrush fill = new TextureBrush(one)) { int y = top + 130; p.AddArc(x, y, 2 * round, 2 * round, 180, 90); p.AddArc(x + side - 2 * round, y, 2 * round, 2 * round, 270, 90); p.AddArc(x + side - 2 * round, y + tall - 2 * round, 2 * round, 2 * round, 0, 90); p.AddArc(x, y + tall - 2 * round, 2 * round, 2 * round, 90, 90); p.CloseFigure(); fill.TranslateTransform(x, y); g.FillPath(fill, p); }
+                }
+                all.Save(png);
+            }
+            return 0;
+        }
         /// How many pixels the eyes of two faces do not share, in an icon of n pixels, without looking at the color of the bands. Bands at rest in another place count as all of them.
         internal static int Apart(int n, Mood a, Mood b)
         {

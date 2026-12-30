@@ -175,7 +175,7 @@ namespace BoxBox
         }
         static readonly object writing = new object();
         /// What the person says about one time a disk left, or about all of them when time is null. The ones that froze first are left as they were, unless that very one was pointed at. Returns how many changed.
-        public static int Own(string file, string time, bool mine) { lock (writing) { List<Failure> l = All(file); int n = 0; foreach (Failure f in l) if (f.Kind == "disk" && !f.Out && (time == null ? f.How != "hung" && f.How != "fault" : f.Time == time)) { f.How = mine ? "mine" : "fault"; n++; } if (n > 0 && !Store.Write(file, new JavaScriptSerializer().Serialize(l))) return -1; /* found, but not kept */ return n; } }
+        public static int Own(string file, string time, bool mine) { lock (writing) using (Store.Held(file)) { List<Failure> l = All(file); int n = 0; foreach (Failure f in l) if (f.Kind == "disk" && !f.Out && (time == null ? f.How != "hung" && f.How != "fault" : f.Time == time)) { f.How = mine ? "mine" : "fault"; n++; } if (n > 0 && !Store.Write(file, Store.Js().Serialize(l))) return -1; /* found, but not kept */ return n; } }
         /// "Fui eu que tirei o SSD", said in the conversation.
         public static Reply Answer(string all, string file, DateTime now)
         {
@@ -204,7 +204,7 @@ namespace BoxBox
 
         /// What counts as a failure. A disk that somebody took out does not.
         public static List<Failure> Load(string file) { return All(file).FindAll(delegate(Failure f) { return !f.Out; }); }
-        public static List<Failure> All(string file) { try { if (File.Exists(file)) return new JavaScriptSerializer().Deserialize<List<Failure>>(Store.Text(file)) ?? new List<Failure>(); } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } } return new List<Failure>(); }
+        public static List<Failure> All(string file) { try { if (File.Exists(file)) return Store.Js().Deserialize<List<Failure>>(Store.Text(file)) ?? new List<Failure>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } } return new List<Failure>(); }
         /// Adds what is new. Kept in our own file because Windows throws its old records away. Returns the new ones.
         public static List<Failure> Update(string file, string history, Func<string, Found> name, List<string> logs = null)
         {
@@ -221,7 +221,7 @@ namespace BoxBox
             }
             foreach (Failure f in old) if (f.Kind == "disk" && f.How == null) f.How = "lost"; else if (f.Kind == "blue" && f.Sub == null) f.Sub = "";
             string at = Path.GetDirectoryName(file); foreach (Failure f in old) if (f.Did == null && f.Kind != "disk" && (DateTime.Now - f.When).TotalDays < 7) { f.Did = Deeds.Near(at, f.When, f.Kind == "blue" || f.Kind == "black"); better = true; }
-            if (fresh.Count > 0 || better || !File.Exists(file)) { old.Sort(delegate(Failure a, Failure b) { return b.When.CompareTo(a.When); }); if (old.Count > 400) old.RemoveRange(400, old.Count - 400); JavaScriptSerializer j = new JavaScriptSerializer(); Store.Write(file, j.Serialize(old)); } return fresh;
+            if (fresh.Count > 0 || better || !File.Exists(file)) { old.Sort(delegate(Failure a, Failure b) { return b.When.CompareTo(a.When); }); if (old.Count > 400) old.RemoveRange(400, old.Count - 400); using (Store.Held(file)) { foreach (Failure n in All(file)) if (n.How == "mine" || n.How == "fault") foreach (Failure o in old) if (o.Kind == n.Kind && o.Time == n.Time) o.How = n.How; /* what the person answered in the window while the records of Windows were being read */ Store.Write(file, Store.Js().Serialize(old)); } } return fresh;
         }
         static void Older(Failure f, List<string> logs)
         {
@@ -248,7 +248,8 @@ namespace BoxBox
         public const double Block = 90, Settle = 25; public const int Least = 10, Most = 40; const double Sure = 3.6; // strict, because the question is asked again after every pair
         readonly string file; Dictionary<string, Notes> all = new Dictionary<string, Notes>(); string game; double clock, miss; bool on; double earlier; readonly List<double> fps = new List<double>(); bool earlierOn;
         public Learner(string path) { file = path; all = Load(path); }
-        public static Dictionary<string, Notes> Load(string path) { try { if (path != null && File.Exists(path)) return new JavaScriptSerializer().Deserialize<Dictionary<string, Notes>>(Store.Text(path)) ?? new Dictionary<string, Notes>(); } catch (Exception) { } return new Dictionary<string, Notes>(); }
+        public static Dictionary<string, Notes> Load(string path) { try { if (path != null && File.Exists(path)) return Store.Js().Deserialize<Dictionary<string, Notes>>(Store.Text(path)) ?? new Dictionary<string, Notes>(); } catch (Exception) { } return new Dictionary<string, Notes>(); }
+        internal void Late() { if (file == null || !Store.Shut(file)) return; Dictionary<string, Notes> had = Load(file); if (Store.Shut(file)) return; foreach (KeyValuePair<string, Notes> x in had) { Notes n; if (x.Value == null || x.Value.Pairs == null) continue; if (!all.TryGetValue(x.Key, out n) || n == null || n.Pairs == null || n.Pairs.Count < x.Value.Pairs.Count) all[x.Key] = x.Value; } }
         public Notes Of(string key) { Notes n; if (key == null) return new Notes(); if (!all.TryGetValue(key, out n) || n == null) all[key] = n = new Notes(); if (n.Pairs == null) n.Pairs = new List<double>(); return n; }
         public void Begin(string key) { game = key; clock = earlier = miss = 0; on = Of(key).Pairs.Count % 2 == 0; fps.Clear(); }
         /// Whether the graphics chip may be held back right now. "fits" is false when there is nothing to compare: the
@@ -257,17 +258,17 @@ namespace BoxBox
         {
             Notes n = Of(game); if (n.Verdict == "yes") return true; if (n.Verdict == "no" || n.Verdict == "same") return false; if (!fits || frames <= 0) { miss += seconds; if (miss > 8) { clock = 0; fps.Clear(); earlier = 0; } return on; } miss = 0; // a short dip does not spoil the block
             clock += seconds; if (clock > Settle) fps.Add(frames); if (clock < Block) return on;
-            fps.Sort(); double middle = fps.Count == 0 ? 0 : fps[fps.Count / 2]; if (earlier > 0 && middle > 0 && earlierOn != on) { n.Pairs.Add(on ? Math.Log(middle / earlier) : Math.Log(earlier / middle)); Judge(n); if (file != null) Store.Write(file, new JavaScriptSerializer().Serialize(all)); earlier = 0; } else { earlier = middle; earlierOn = on; on = !on; } // the next pair starts with the side this one ended on: A B, B A, A B
+            fps.Sort(); double middle = fps.Count == 0 ? 0 : fps[fps.Count / 2]; if (earlier > 0 && middle > 0 && earlierOn != on) { n.Pairs.Add(on ? Math.Log(middle / earlier) : Math.Log(earlier / middle)); Judge(n); if (file != null) Store.Write(file, Store.Js().Serialize(all)); earlier = 0; } else { earlier = middle; earlierOn = on; on = !on; } // the next pair starts with the side this one ended on: A B, B A, A B
             clock = 0; fps.Clear(); return on;
         }
         /// The balancer gave up on its own because the game lost frames. That counts as an answer too.
-        public void Note(string key, double change) { Notes n = Of(key); if (n.Verdict != null) return; n.Pairs.Add(change); Judge(n); clock = earlier = 0; fps.Clear(); if (file != null) Store.Write(file, new JavaScriptSerializer().Serialize(all)); }
+        public void Note(string key, double change) { Notes n = Of(key); if (n.Verdict != null) return; n.Pairs.Add(change); Judge(n); clock = earlier = 0; fps.Clear(); if (file != null) Store.Write(file, Store.Js().Serialize(all)); }
         public static void Judge(Notes n)
         {
             int k = n.Pairs.Count; if (k == 0) return; double mean = 0, var = 0; foreach (double p in n.Pairs) mean += p / k; foreach (double p in n.Pairs) var += (p - mean) * (p - mean); double error = k > 1 ? Math.Sqrt(var / (k - 1) / k) : 1; n.Gain = Math.Exp(mean) - 1;
             if (k < Least) return; if (mean > .01 && mean > Sure * error) n.Verdict = "yes"; else if (mean < -.01 && -mean > Sure * error) n.Verdict = "no"; else if (k >= Most) n.Verdict = "same";
         }
-        public void Again(string key) { all.Remove(key ?? ""); if (file != null) Store.Write(file, new JavaScriptSerializer().Serialize(all)); if (key == game) Begin(key); }
+        public void Again(string key) { all.Remove(key ?? ""); if (file != null) Store.Write(file, Store.Js().Serialize(all)); if (key == game) Begin(key); }
     }
 
     /// One conclusion, with the numbers it came from.

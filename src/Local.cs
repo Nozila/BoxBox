@@ -79,7 +79,7 @@ namespace BoxBox
         const string Coming = ".baixando";
         public static List<Gguf> Installed()
         {
-            List<Gguf> l = new List<Gguf>(); foreach (string home in Home == Near ? new string[] { Home } : new string[] { Home, Near }) try { if (Directory.Exists(home)) foreach (string d in Directory.GetDirectories(home)) { string f = Path.Combine(d, "modelo.json"); if (!File.Exists(f)) continue; try { Gguf g = new JavaScriptSerializer().Deserialize<Gguf>(File.ReadAllText(f)); if (g != null && g.Files != null && g.Files.Count > 0 && Clean(g.Id) && g.Id == Path.GetFileName(d) && !l.Exists(delegate(Gguf o) { return o.Id == g.Id; })) { g.where = home; if (g.Here) l.Add(g); } } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } l.Sort(delegate(Gguf a, Gguf b) { return a.Bytes.CompareTo(b.Bytes); }); return l;
+            List<Gguf> l = new List<Gguf>(); foreach (string home in Home == Near ? new string[] { Home } : new string[] { Home, Near }) try { if (Directory.Exists(home)) foreach (string d in Directory.GetDirectories(home)) { string f = Path.Combine(d, "modelo.json"); if (!File.Exists(f)) continue; try { Gguf g = Store.Js().Deserialize<Gguf>(File.ReadAllText(f)); if (g != null && g.Files != null && g.Files.Count > 0 && Clean(g.Id) && g.Id == Path.GetFileName(d) && !l.Exists(delegate(Gguf o) { return o.Id == g.Id; })) { g.where = home; if (g.Here) l.Add(g); } } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } l.Sort(delegate(Gguf a, Gguf b) { return a.Bytes.CompareTo(b.Bytes); }); return l;
         }
         /// Why the shelf could not be looked at; null when it was, or when nothing was put there yet.
         internal static string Shut()
@@ -88,7 +88,7 @@ namespace BoxBox
         }
         public static Gguf Get(string id) { return Installed().Find(delegate(Gguf g) { return g.Id == id; }); }
         static bool Clean(string id) { return id != null && Regex.IsMatch(id, @"^[a-z0-9][a-z0-9._-]{1,80}$") && !id.Contains(".."); }
-        public void Keep() { Store.Write(Card, new JavaScriptSerializer().Serialize(this)); }
+        public void Keep() { Store.Write(Card, Store.Js().Serialize(this)); }
         /// Erases only what was downloaded for this model.
         public bool Erase() { try { if (!Directory.Exists(Folder)) return true; File.Delete(Card); if (!EraseBoost()) return false; foreach (Slab x in Files) { Slab p = x; File.Delete(At(p)); File.Delete(At(p) + Coming); } if (Directory.GetFileSystemEntries(Folder).Length == 0) Directory.Delete(Folder); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
 
@@ -99,10 +99,10 @@ namespace BoxBox
         internal sealed class Pick { public Gguf G; public string Why; }
         internal const double Reads = 6; // word pieces a second: slower than that, the answer comes out slower than a person reads it
         /// calm: the AI works on the processor here. slow: the one in use, when it was measured in this computer. Nothing measured comes before the measure: among the ones that fit in the card, the one that finished most requests in the test; the size only decides between the ones nobody tested.
-        internal static Pick Advise(double video, double ram, long free, bool calm, Gguf slow)
+        internal static Pick Advise(double video, double ram, long free, bool calm, Gguf slow, Predicate<string> have = null)
         {
-            if (calm) video = 0; bool late = slow != null && slow.Speed > 0 && slow.Speed < Reads; Gguf b = null; foreach (Gguf g in Shelf_) if (Fit(g.Bytes, video, ram) == 0 && g.Bytes + Spare <= free && (!late || g.Bytes < slow.Bytes) && (b == null || Better(g, b))) b = g;
-            if (b == null) { b = Shelf_[0]; if (Fit(b.Bytes, video, ram) == 2 || b.Bytes + Spare > free || late && b.Bytes >= slow.Bytes) return null; }
+            if (calm) video = 0; bool late = slow != null && slow.Speed > 0 && slow.Speed < Reads; Gguf b = null; foreach (Gguf g in Shelf_) if (Fit(g.Bytes, video, ram) == 0 && (g.Bytes + Spare <= free || have != null && have(g.Id)) /* what is already here takes no more room */ && (!late || g.Bytes < slow.Bytes) && (b == null || Better(g, b))) b = g;
+            if (b == null) { b = Shelf_[0]; if (Fit(b.Bytes, video, ram) == 2 || b.Bytes + Spare > free && (have == null || !have(b.Id)) || late && b.Bytes >= slow.Bytes) return null; }
             string why = late ? Lang.T("A que está em uso escreveu a ") + slow.Speed.ToString("0.#", Lang.Culture) + Lang.T(" tokens por segundo aqui, mais devagar do que se lê; esta é mais leve.") : calm ? Lang.T("A IA está no processador deste computador, e esta é a mais leve.") : Fit(b.Bytes, video, ram) > 0 ? video < 1.5 ? Lang.T("Sem uma placa de vídeo para a IA, esta é a mais leve para o processador.") : Lang.T("Nenhuma cabe inteira nos ") + video.ToString("0.#", Lang.Culture) + Lang.T(" GB da sua placa, e esta é a mais leve.") : Lang.T("Cabe nos ") + video.ToString("0.#", Lang.Culture) + Lang.T(" GB da sua placa e ") + (Trials.ContainsKey(b.Id) ? Lang.T("foi a que melhor usou o computador no nosso teste, entre as que cabem.") : Lang.T("é a mais completa que cabe; ainda não foi testada usando o computador.")); return new Pick { G = b, Why = why };
         }
         /// As many finished, but fewer false endings, is better.
@@ -181,11 +181,13 @@ namespace BoxBox
     public sealed class Berth
     {
         readonly Func<string> channel; internal Berth(Func<string> name) { channel = name; } string Channel { get { return channel(); } }
-        // 0 who takes care of it, 4 port, 8 last use, 16 how it is, 32 key, 96 model, 224 what went wrong
+        // 0 who takes care of it, 4 port, 8 last use, 16 how it is, 20 kept off the card, 32 key, 96 model, 224 what went wrong
         const int Loading = 1, Working = 2, Failed = 3, Size = 1024; readonly object gate = new object(); MemoryMappedFile map; MemoryMappedViewAccessor view; string opened;
         MemoryMappedViewAccessor V { get { lock (gate) { if (view == null || opened != Channel) { map = MemoryMappedFile.CreateOrOpen(Channel, Size); view = map.CreateViewAccessor(); opened = Channel; } return view; } } }
         string Text(int at, int most) { byte[] b = new byte[most]; V.ReadArray(at, b, 0, most); int n = Array.IndexOf(b, (byte)0); return Encoding.UTF8.GetString(b, 0, n < 0 ? most : n); } void Text(int at, int most, string s) { byte[] b = new byte[most], c = Encoding.UTF8.GetBytes(s ?? ""); Array.Copy(c, b, Math.Min(c.Length, most - 1)); V.WriteArray(at, b, 0, most); }
         public string Key { get { return Text(32, 64); } } public string Address { get { return "http://127.0.0.1:" + V.ReadInt32(4) + "/"; } } public string Trouble { get { return Text(224, 700); } }
+        /// It fell here before, and the brake did not answer: this time it works on the processor.
+        internal bool Spared { get { return V.ReadInt32(20) == 1 && Alive; } }
         public string Model { get { return Alive && V.ReadInt32(16) == Working ? Text(96, 128) : null; } }
         bool Alive { get { int id = V.ReadInt32(0); if (id == 0) return false; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited && p.ProcessName == Process.GetCurrentProcess().ProcessName; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }
         EventWaitHandle Leave { get { return new EventWaitHandle(false, EventResetMode.AutoReset, Channel + ".Leave"); } }
@@ -206,10 +208,11 @@ namespace BoxBox
         /// line: the command of the engine for a port, null when what it needs is not here. stay: may it go on with a game open?
         internal int Run(string model, Func<int, string> line, Func<bool> stay, string missing)
         {
-            bool first; using (Mutex flag = Motor.Calm() ? null : new Mutex(false, Motor.Card)) using (Mutex one = new Mutex(false, Channel + ".One")) using (EventWaitHandle leave = Leave)
+            bool first; Mutex flag = null; try { using (Mutex one = new Mutex(false, Channel + ".One")) using (EventWaitHandle leave = Leave)
             {
-                try { first = one.WaitOne(15000); } catch (AbandonedMutexException) { first = true; } /* the last one may still be closing */ if (!first) return 0; V.Write(0, Process.GetCurrentProcess().Id); V.Write(16, Loading); Touch(); if (line == null) { Text(224, 700, missing); V.Write(16, Failed); return 1; }
-                TcpListener free = new TcpListener(IPAddress.Loopback, 0); free.Start(); int port = ((IPEndPoint)free.LocalEndpoint).Port; free.Stop(); byte[] k = new byte[24]; using (RNGCryptoServiceProvider r = new RNGCryptoServiceProvider()) r.GetBytes(k); string key = BitConverter.ToString(k).Replace("-", ""); V.Write(4, port); Text(32, 64, key); Text(96, 128, model); Queue<string> last = new Queue<string>(); Process p; string exe = Path.GetFullPath(Motor.Exe); if (flag != null) Motor.Braked(); try
+                try { first = one.WaitOne(15000); } catch (AbandonedMutexException) { first = true; } /* the last one may still be closing */ if (!first) return 0; V.Write(0, Process.GetCurrentProcess().Id); V.Write(16, Loading); Touch(); if (line == null) { Text(224, 700, missing); V.Write(16, Failed); return 1; } V.Write(20, 0);
+                if (!Motor.Calm()) { flag = new Mutex(false, Motor.Card); if (!Motor.Braked()) { flag.Dispose(); flag = null; Motor.Spared = true; V.Write(20, 1); } } /* before anything of the model reaches the card, and before choosing which engine opens */
+                TcpListener free = new TcpListener(IPAddress.Loopback, 0); free.Start(); int port = ((IPEndPoint)free.LocalEndpoint).Port; free.Stop(); byte[] k = new byte[24]; using (RNGCryptoServiceProvider r = new RNGCryptoServiceProvider()) r.GetBytes(k); string key = BitConverter.ToString(k).Replace("-", ""); V.Write(4, port); Text(32, 64, key); Text(96, 128, model); Queue<string> last = new Queue<string>(); Process p; string exe = Path.GetFullPath(Motor.Exe); try
                 {
                     ProcessStartInfo i = new ProcessStartInfo(exe, line(port)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true, WorkingDirectory = Path.GetDirectoryName(exe) }; i.EnvironmentVariables["LLAMA_API_KEY"] = key; p = Process.Start(i); leash.Hold(p); DataReceivedEventHandler h = delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) lock (last) { last.Enqueue(e.Data); if (last.Count > 40) last.Dequeue(); } }; p.ErrorDataReceived += h; p.OutputDataReceived += h; p.BeginErrorReadLine(); p.BeginOutputReadLine(); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
                 }
@@ -222,8 +225,8 @@ namespace BoxBox
                         if (up && (DateTime.UtcNow - new DateTime(V.ReadInt64(8), DateTimeKind.Utc)).TotalSeconds > Motor.Rest) return 0; if (up && ++turn % 3 == 0 && (!Host || !stay() && Motor.Playing())) return 0;
                     }
                 }
-                finally { if (V.ReadInt32(16) != Failed) V.Write(16, 0); V.Write(0, 0); try { if (!p.HasExited) p.Kill(); p.WaitForExit(5000); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } p.Dispose(); if (up && Channel == "BoxBox.Motor") Trail.Set("ia", ""); }
-            }
+                finally { if (V.ReadInt32(16) != Failed) V.Write(16, 0); V.Write(0, 0); try { if (!p.HasExited) p.Kill(); for (int i = 0; i < 12 && !p.WaitForExit(5000); i++) { } /* while it is there, the model may still be on the card */ } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } p.Dispose(); if (up && Channel == "BoxBox.Motor") Trail.Set("ia", ""); }
+            } } finally { if (flag != null) flag.Dispose(); } /* only now, with the model out of the card, the clock may go back */
         }
         /// Without the program near the clock nobody would close this one, so it goes too.
         static bool Host { get { try { using (Link l = new Link("BoxBox", false)) using (Process p = Process.GetProcessById(l.Host)) return !l.Closing && !p.HasExited; } catch (FileNotFoundException) { return false; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } } }
@@ -242,16 +245,28 @@ namespace BoxBox
             fell = DateTime.MinValue; DateTime since = DateTime.Now.AddDays(-30); try { if (File.Exists(Said)) { string[] p = File.ReadAllText(Said).Trim().Split('|'); if (p[0] == "processador") return true; DateTime d; if (p[0] == "placa" && p.Length > 1 && DateTime.TryParseExact(p[1], "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d) && d > since) since = d; } string home = Path.GetFullPath(Path.Combine(Parcel.Home, "..")); List<DateTime> l = Suspect.Hit(Trail.Read(home), Trail.Last(home), Failures.All(Path.Combine(home, "falhas.json")), since); foreach (DateTime t in l) if (t > fell) fell = t; return l.Count > 0; }
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
-        internal static bool Calm() { DateTime t; return Calm(out t); }
+        internal static bool Calm() { DateTime t; return Spared || Calm(out t); } internal static bool Spared; // of this engine only: the next one tries again
         /// Held by every engine that works on the graphics chip, for as long as it is open. The program near the clock looks for it.
         internal const string Card = "BoxBox.NaPlaca"; internal static Func<bool> OnCard = delegate { Mutex m; try { if (!Mutex.TryOpenExisting(Card, out m)) return false; m.Dispose(); return true; } catch (UnauthorizedAccessException) { return false; } catch (IOException) { return false; } };
         /// This chip fell in the last 30 days without any tuning. While that is so, the AI does not get it at full clock.
         internal static bool Fallen(string home, DateTime now) { try { return Failures.Stock(Failures.All(Path.Combine(home, "falhas.json")), 30, now) > 0; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
-        /// The start of the load is the worst moment, so the engine waits for the brake before it opens. A few seconds at most: without the part with permission there is no brake.
-        internal static void Braked()
+        /// The start of the load is the worst moment, so on a chip that fell here the engine only opens on it after reading that the brake is on. False: it stays off the card this time. A chip that never fell waits for nothing.
+        internal static bool Braked()
         {
-            if (!Setup.Current || !Fallen(Path.GetFullPath(Path.Combine(Parcel.Home, "..")), DateTime.Now)) return; Stopwatch t = Stopwatch.StartNew();
-            try { using (GpuLink l = new GpuLink(Setup.Old ? Before.Gpu : GpuControl.Channel, false)) while (t.ElapsedMilliseconds < 8000 && !(l[GpuLink.Cap] > 0 && l.Age(GpuLink.HelperBeat) < 3000)) Thread.Sleep(100); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            string home = Root; if (!Fallen(home, DateTime.Now)) return true; Usage.Load(Path.Combine(home, "uso.json")); /* the clocks of this chip */ GpuLink l = null; try { return Braked(home, DateTime.Now, Setup.Current, Playing, delegate { if (l == null) try { l = new GpuLink(Setup.Old ? Before.Gpu : GpuControl.Channel, false); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } return new int[] { l[GpuLink.Cap], l[GpuLink.WantCap], l.Age(GpuLink.HelperBeat) }; }, Thread.Sleep); } finally { if (l != null) l.Dispose(); }
+        }
+        /// can: the part with permission is here. read: the clock in force, the one asked for, and how old the last sign of that part is. Three equal readings, because the brake of the engine before may be just leaving. In a game nobody touches the clock, so the card is left to it.
+        internal static bool Braked(string home, DateTime now, bool can, Func<bool> playing, Func<int[]> read, Action<int> sleep)
+        {
+            if (!Fallen(home, now)) return true; if (playing()) return false; if (!can) return Insists(home, now); int good = 0; for (int i = 0; i < 80; i++) { int[] r = read(); good = r != null && r[0] > 0 && r[0] <= GpuLimits.Steady && r[0] == r[1] && r[2] >= -50 && r[2] < 3000 ? good + 1 : 0; if (good == 3) return !playing(); sleep(100); } return false;
+        }
+        static string Root { get { return Path.GetFullPath(Path.Combine(Parcel.Home, "..")); } }
+        /// It fell, nobody here can hold its clock, and the person did not ask for it knowing that.
+        internal static bool Unheld { get { return !Setup.Current && Fallen(Root, DateTime.Now) && !Insists(Root, DateTime.Now); } }
+        /// The person asked for the card after the last fall.
+        internal static bool Insists(string home, DateTime now)
+        {
+            try { string f = Path.Combine(home, "ia-onde.txt"); string[] p = File.Exists(f) ? File.ReadAllText(f).Trim().Split('|') : new string[0]; DateTime d; if (p.Length < 2 || p[0] != "placa" || !DateTime.TryParseExact(p[1], "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d) || d > now) return false; return !Failures.All(Path.Combine(home, "falhas.json")).Exists(delegate(Failure x) { return x.Graphics && x.Offset == 0 && x.When > d && x.When <= now; }); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
         internal static bool Choose(bool chip) { try { Store.Write(Said, chip ? "placa|" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) : "processador"); Stop(); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         /// Left alone, the engine keeps 1 GB of the card free, and gives the processor whatever does not fit in the rest: twice as slow, with every core busy. With no game open a little is enough. On a card where that did not fit, it goes back to the big margin for a month.
@@ -282,7 +297,7 @@ namespace BoxBox
         /// It did not even open here: the other one takes its place at the next question, and this one stays out until it is asked for again.
         internal static void Refuse() { try { File.Delete(Path.Combine(Lane, "pronto.txt")); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         public static bool EraseFast() { Stop(); for (int i = 0; ; i++) try { if (Directory.Exists(Lane)) Directory.Delete(Lane, true); return true; } catch (IOException) { if (i == 20) return false; Thread.Sleep(150); } catch (UnauthorizedAccessException) { if (i == 20) return false; Thread.Sleep(150); } }
-        static string Plain { get { return Path.Combine(Parcel.Home, "..", "motor-ia"); } } internal static string Exe { get { return Path.Combine(Nvidia && !Calm() ? Lane : Plain, Name); } }
+        static string Plain { get { return Path.Combine(Parcel.Home, "..", "motor-ia"); } } internal static string Exe { get { return Path.Combine(Nvidia && (!Calm() || !Marked(Plain, Kit.Print)) ? Lane : Plain, Name); } }
         public static bool Here { get { return Marked(Plain, Kit.Print) || Nvidia; } }
         /// Brings the engine, checks it and unpacks it. null when it worked.
         public static string Fetch(Action<double> done, Func<bool> stop)

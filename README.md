@@ -84,12 +84,18 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Conclusão em palavras.** Processador, placa ou limite de FPS: ele diz qual é, com os números que mediu. Sem dados suficientes, diz o que falta medir.
 - **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
 - **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, pausa no mesmo arquivo, jogo, conversas e microfone em faixas separadas, H.264, HEVC ou AV1, cortar e juntar sem perder qualidade e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
+
+  ![Galeria: um vídeo sendo cortado, com o começo e o fim escolhidos](docs/telas/galeria.png)
+
 - **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. A prévia repete a sua última partida medida, segundo a segundo. É uma janela por cima: nada é colocado dentro do jogo.
 - **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net, Rockstar, Amazon Games, itch.io e de pastas em qualquer disco, e conta as horas. Com mais de uma conta da Steam, abre o jogo na que você escolher, sem ver a senha. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa ("passa esse jogo para o D"), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
 
   ![Downloads: o que cada loja está baixando, com o que falta](docs/telas/downloads.png)
 
 - **Steam: mercado, cartas e conquistas.** Vende itens no mercado pela sua regra, com preço mínimo, limite por dia e a primeira leva aprovada por você. A confirmação no celular continua sua. Junta cartas e horas, um jogo por vez, e para quando você abre um jogo. Mostra o inventário e as conquistas de cada conta. Você entra na página da própria Steam, e o Box Box não vê a senha. Vem desligado: o contrato da Steam não permite automação, e o aviso diz isso antes.
+
+  ![Mercado da Steam: a regra de venda, com quantos itens ela pega e quanto daria](docs/telas/mercado.png)
+
 - **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
 - **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
 - **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda os ajustes do driver da NVIDIA, e a cor, a taxa e a escala da tela em cada jogo, com volta ao original ao sair.

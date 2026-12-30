@@ -20,10 +20,10 @@ namespace BoxBox
         sealed class Crowd { public int People; public double Mean; } static readonly Dictionary<string, Crowd> Known = new Dictionary<string, Crowd>();
         internal static string Said(string id) { Crowd c; return id == null || !Known.TryGetValue(id, out c) || c.People < 3 ? null : Lang.T("Comunidade: ") + c.Mean.ToString("0.0", Lang.Culture) + Lang.T(" de 5, ") + c.People + Lang.T(" pessoas."); }
 
-        internal static Votes Load(string folder) { try { string f = Path.Combine(folder, Name); Votes v = File.Exists(f) ? new JavaScriptSerializer().Deserialize<Votes>(Store.Text(f)) : null; if (v != null && v.Minutes != null) return v; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new Votes(); }
+        internal static Votes Load(string folder) { try { string f = Path.Combine(folder, Name); Votes v = File.Exists(f) ? Store.Js().Deserialize<Votes>(Store.Text(f)) : null; if (v != null && v.Minutes != null) return v; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new Votes(); }
         internal static void Worked(string folder, string id, double minutes)
         {
-            if (string.IsNullOrEmpty(folder) || string.IsNullOrEmpty(id) || !(minutes > 0) || minutes > 600) return; lock (gate) { Votes v = Load(folder); double had; v.Minutes.TryGetValue(id, out had); v.Minutes[id] = Math.Round(had + minutes, 2); Store.Write(Path.Combine(folder, Name), new JavaScriptSerializer().Serialize(v)); }
+            if (string.IsNullOrEmpty(folder) || string.IsNullOrEmpty(id) || !(minutes > 0) || minutes > 600) return; lock (gate) { Votes v = Load(folder); double had; v.Minutes.TryGetValue(id, out had); v.Minutes[id] = Math.Round(had + minutes, 2); Store.Write(Path.Combine(folder, Name), Store.Js().Serialize(v)); }
         }
         /// How many minutes are still missing before it can be rated.
         internal int Lacks(string id) { double m; Minutes.TryGetValue(id ?? "", out m); return Math.Max(0, (int)Math.Ceiling(Least - m)); }

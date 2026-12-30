@@ -108,8 +108,8 @@ namespace BoxBox
         }
         /// Within two degrees of where NVIDIA says the chip switches itself off.
         public bool Near { get { return Margin != NoMargin && Margin <= ShutAt + 2; } }
-        public string Json() { return new JavaScriptSerializer().Serialize(this); }
-        public static Stats Parse(string json) { return string.IsNullOrEmpty(json) ? new Stats() : new JavaScriptSerializer().Deserialize<Stats>(json) ?? new Stats(); }
+        public string Json() { return Store.Js().Serialize(this); }
+        public static Stats Parse(string json) { return string.IsNullOrEmpty(json) ? new Stats() : Store.Js().Deserialize<Stats>(json) ?? new Stats(); }
     }
 
     /// Averages of one match, so that two configurations can be compared with numbers.
@@ -130,8 +130,8 @@ namespace BoxBox
         static double Mean(double old, double v, ref int n) { if (v < 0) return old; n++; return old + (v - old) / n; }
         public static List<Session> Load(string file)
         {
-            try { if (System.IO.File.Exists(file)) { List<Session> l = new JavaScriptSerializer().Deserialize<List<Session>>(Store.Text(file)) ?? new List<Session>(); l.RemoveAll(delegate(Session s) { return s == null; }); foreach (Session s in l) if (s.Id == null) s.Id = Library.Slug(s.Title()); return l; } }
-            catch (Exception) { try { System.IO.File.Copy(file, file + ".invalido", true); } catch (IOException) { } } return new List<Session>();
+            try { if (System.IO.File.Exists(file)) { List<Session> l = Store.Js().Deserialize<List<Session>>(Store.Text(file)) ?? new List<Session>(); l.RemoveAll(delegate(Session s) { return s == null; }); foreach (Session s in l) if (s.Id == null) s.Id = Library.Slug(s.Title()); return l; } }
+            catch (IOException) { } catch (UnauthorizedAccessException) { } catch (Exception) { try { System.IO.File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } } return new List<Session>();
         }
         public void Add(Stats s, double seconds)
         {
@@ -204,7 +204,10 @@ namespace BoxBox
             try { if (!Open()) return 999; if (watts <= 0 && !held) return 0; Span r = Reach(); if (r.Watts <= 0) return 0; if (full == 0) PowerNow(device, out full); uint to = watts > 0 ? (uint)Math.Max(r.Least, r.Watts * watts / 100) * 1000 : full; int e = to == 0 ? 0 : PowerSet(device, to); held = watts > 0 || e != 0; return e; }
             catch (AccessViolationException) { CardLib.Fell(); broken = true; return 995; } catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
         }
-        [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimit")] static extern int PowerNow(IntPtr d, out uint mw); bool moved, held; uint full; // full: the limit found before the first change
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimit")] static extern int PowerNow(IntPtr d, out uint mw); readonly double[] watts = { -1, -1 }; double limit = -1; bool moved, held; uint full; // full: the limit found before the first change
+        double used; Stopwatch usedAge;
+        /// Did the driver restart? 15: the chip is gone. 999 alone is not enough: driver 610.88 gives it for the use in one of each four questions, while everything else is answered, and the whole card went blank on the screen because of that.
+        internal static bool Restarted(int use, int heat) { return use == 15 || use == 999 && heat != 0; }
         [HandleProcessCorruptedStateExceptions] public void Read(Stats s)
         {
             if (broken) return;
@@ -212,10 +215,10 @@ namespace BoxBox
             {
                 if (!Open()) return;
                 Use u; uint v; ulong r; int first = Utilization(device, out u);
-                if (first == 15 || first == 999) { Close(); return; } // the driver restarted; open it again next time
-                if (first == 0) s.GpuUse = u.Gpu;
-                if (Temperature(device, 0, out v) == 0) s.GpuTemp = v;
-                Left(s); Space m; if (MemoryOf(device, out m) == 0) { s.VideoUsed = m.Used / 1073741824.0; s.VideoTotal = m.Total / 1073741824.0; } if (Power(device, out v) == 0) s.GpuWatts = v / 1000.0;
+                uint heat; int warm = Temperature(device, 0, out heat); if (Restarted(first, warm)) { Close(); return; } // open it again next time
+                if (first == 0) { s.GpuUse = used = u.Gpu; usedAge = Stopwatch.StartNew(); } else if (usedAge != null && usedAge.ElapsedMilliseconds < 15000) s.GpuUse = used;
+                if (warm == 0) s.GpuTemp = heat;
+                Left(s); Space m; if (MemoryOf(device, out m) == 0) { s.VideoUsed = m.Used / 1073741824.0; s.VideoTotal = m.Total / 1073741824.0; } if (limit < 0) { uint most; limit = PowerNow(device, out most) == 0 ? most / 1000.0 : 0; } if (Power(device, out v) == 0) { double w = Cards.Sane(watts, v / 1000.0, limit); if (w >= 0) s.GpuWatts = w; }
                 if (Clock(device, 0, out v) == 0) s.GpuMhz = v; Aside(s);
                 if (Reasons(device, out r) == 0) { s.GpuHot = (r & 0x60) != 0; s.GpuPower = (r & 0x84) != 0; s.GpuSpare = (r & 1) != 0; }
             }
@@ -318,16 +321,11 @@ namespace BoxBox
             return v.TryGetValue("PROCHOT_Activate", out x) && x == "0" ? 100 : 100 - offset;
         }
 
-        /// Copies ThrottleStop to a folder only administrators can change and registers a task that opens it without
+        /// Keeps the ThrottleStop of the person in a folder only administrators can change, from where a task opens it without
         /// the permission prompt. Leaving it in Documents would let any program swap the file and gain full access.
         public static int Install(string exe)
         {
-            if (!Valid(exe)) return 2; string folder = Path.GetDirectoryName(Kept); Directory.CreateDirectory(folder);
-            if (!string.Equals(Path.GetFullPath(exe), Kept, StringComparison.OrdinalIgnoreCase))
-            {
-                File.Copy(exe, Kept, true); string ini = Path.Combine(Path.GetDirectoryName(exe), "ThrottleStop.ini"); if (File.Exists(ini)) File.Copy(ini, Path.Combine(folder, "ThrottleStop.ini"), true);
-            }
-            return Setup.Register(TaskName, Kept, null);
+            if (!Valid(exe)) return 2; if (!string.Equals(Path.GetFullPath(exe), Kept, StringComparison.OrdinalIgnoreCase)) Custody.Take(exe, Path.GetDirectoryName(Kept)); return 0; // refused: the rest of the part with permission does not wait for it, and the page says why
         }
         public static bool Valid(string exe) { return exe != null && File.Exists(exe) && Path.GetFileName(exe).Equals("ThrottleStop.exe", StringComparison.OrdinalIgnoreCase); }
         /// Only the prepared copy is opened by itself, because it is the only one that never interrupts with a prompt.
@@ -409,12 +407,28 @@ namespace BoxBox
         public bool Opened { set { if (openedWindow != value) { openedWindow = value; if (value) wake.Set(); } } } volatile bool openedWindow;
         /// After sleep the board goes back to its own choices.
         public void Resend() { resend = true; wake.Set(); }
+        /// Another user of Windows has the screen. The fans of the notebook go back to automatic at once and nothing else is asked. The card is different: with a game open an order may make the driver fall, so what is there stays as it is until the game closes and the card rests.
+        public bool Yielded { set { if (yielded == value) return; yielded = value; wake.Set(); } } volatile bool yielded; bool gave, due; double calm = -1; int left_ = -1; internal Func<double> Use_; internal bool Owing { get { return due; } }
+        /// Only the card is asked: the whole reading also counts who was heavy, and it is already done once in each round.
+        double Busy_() { Stats s = new Stats(); gpu.Read(s); if (gpu.Missing) other.Read(s); return s.GpuUse; }
+        void Hold_() { IPart p = control as IPart; if (p != null) p.Hold(); }
+        internal void Yield_(double passed)
+        {
+            if (yielded != gave)
+            {
+                gave = yielded; if (gave) { if (thermostat != null) thermostat.Off(); if (fansMax) { Trail.Did("cooler 0"); if (firmware.SetFans(false)) fansMax = false; } }
+                else { int to = gameId != 0 ? before >= 0 ? 2 : -1 : Behind ? -1 : config.PowerMode >= 0 ? config.PowerMode : left_; left_ = -1; resend = false; chosen = gameId == 0 && !Behind ? config.PowerMode : chosen; if (to >= 0) Send(to); else Cool(true); } // whoever was there may have chosen another mode
+            }
+            if (yielded && gameId != 0) Hold_(); if (gameId != 0 || careful && !yielded || Tuning != null && Tuning()) due = false; if (!due) return;
+            Hold_(); if (Behind) { calm = -1; return; } /* open, only not in front: a menu is not the end of the match */ double use = Use_ != null ? Use_() : Busy_(); calm = Parting.Calm(use, calm, passed); if (calm < Parting.Rest) return; due = false; calm = -1; control.Release(); if (Card != null) { Card.Set(null, "", false); if (Card.Left || Card.Owes) Card.Restore(); } // the game that closed was of this user, and the other one may have another open: the card has to be resting
+        }
+        internal static string Behind_ { get { return Lang.T("Outro usuário do Windows está na tela. As luzes, as ventoinhas e a placa ficam com ele, e a escuta da voz está parada. Volto a cuidar de tudo quando você voltar."); } }
         public Action<Config, Stats> Glance; public Action<Config, Stats, bool, double> Testing; readonly Watcher watcher = new Watcher(); int hz; Stopwatch hzAge; public int GameId { get { return gameId != 0 ? gameId : near; } } volatile int near; // near: a game in front while the part for games is off, which only matters to keep the agent away from it
         volatile bool seen, resend; int real = -1, modeSaved = -2, fansSaved = -2, charge = -1, chargeAsked = -1, fanWanted = -1; bool fansMax; Stopwatch chargeAge;
         bool Send(int mode) { Trail.Did("modo " + mode); if (!firmware.SetMode(mode)) return false; real = mode; Cool(true); return true; }
         readonly Breeze breeze = new Breeze(); double chipHeat = -1;
         /// Sent only when something changes, so another program that sets the fans afterwards is respected.
-        void Cool(bool again) { bool max = config.FanMode == 2 || config.FanMode == 1 && gameId != 0 || config.FanMode == 3 && breeze.On; if (max == fansMax && !(again && max) || gameId == 0 && Behind) return; Trail.Did("cooler " + (max ? 1 : 0)); if (firmware.SetFans(max)) fansMax = max; else problem = Lang.T("O firmware não aceitou o comando das ventoinhas."); }
+        void Cool(bool again) { bool max = config.FanMode == 2 || config.FanMode == 1 && gameId != 0 || config.FanMode == 3 && breeze.On; if (max == fansMax && !(again && max) || gameId == 0 && Behind || yielded) return; Trail.Did("cooler " + (max ? 1 : 0)); if (firmware.SetFans(max)) fansMax = max; else problem = Lang.T("O firmware não aceitou o comando das ventoinhas."); }
         /// What is really in force: the last thing sent from here, unless the Fn keys or the vendor's app changed it later.
         void Panel(Stats s)
         {
@@ -428,7 +442,7 @@ namespace BoxBox
         }
         void Board()
         {
-            if (resend) { resend = false; if (real >= 0 && (gameId != 0 || config.PowerMode >= 0)) Send(real); else Cool(true); } if (fanWanted != config.FanMode) { fanWanted = config.FanMode; Cool(false); }
+            if (yielded) return; if (resend) { resend = false; if (real >= 0 && (gameId != 0 || config.PowerMode >= 0)) Send(real); else Cool(true); } if (fanWanted != config.FanMode) { fanWanted = config.FanMode; Cool(false); }
             if (config.Charge >= 0 && config.Charge != chargeAsked) { int now = firmware.Charge; if (now >= 0) { chargeAsked = config.Charge; if (now != config.Charge && !firmware.SetCharge(config.Charge)) problem = Lang.T("O firmware não aceitou o limite de carga da bateria."); chargeAge = null; } }
         }
         static bool Plugged { get { return System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Offline; } }
@@ -449,33 +463,33 @@ namespace BoxBox
                 try
                 {
                     double now = clock.Elapsed.TotalSeconds, passed = Math.Min(10, now - last); last = now; Interlocked.Exchange(ref temperature, meter.Read(passed, config.Ceiling)); if (now - look >= 2.9) { Look(now - look); signs.Front(Ahead(), now - look); look = now; } if (now - ports >= 60) { ports = now; Ports.Tell(Ports.Now(), Trail.Set); }
-                    Trail.Beat(DateTime.Now, Repose.Alive(Eyes.Dark, gameId != 0 || Behind, held_)); Trail.Set("jogo", gameId == 0 ? "" : game); Trail.Set("energia", Plugged ? "tomada" : "bateria"); bool card = Motor.OnCard(); /* the AI of this computer keeps the chip awake, and rests by the temperature it is told */ Trail.Set("leitura", !gpu.Missing && (watching || gameId != 0 || warm || card) ? "placa" : ""); meter.Often = watching; Board(); if (gameId == 0 && Behind) { IPart part = control as IPart; if (part != null) part.Stay(); } else if (gameId == 0 && unsettled) Settle(); if (chosen != config.PowerMode && !(gameId == 0 && Behind)) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
-                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); if ((unread += passed) > 21600 && gameId == 0) { unread = 0; Scan(); } /* a computer that stays on for days still has to be read */ Brake(card, DateTime.Now); held_ = card;
+                    Trail.Beat(DateTime.Now, Repose.Alive(Eyes.Dark, gameId != 0 || Behind, held_)); Trail.Set("jogo", gameId == 0 ? "" : game); Trail.Set("energia", Plugged ? "tomada" : "bateria"); bool card = Motor.OnCard(); /* the AI of this computer keeps the chip awake, and rests by the temperature it is told */ Trail.Set("leitura", !gpu.Missing && (watching || gameId != 0 || warm || card) ? "placa" : ""); meter.Often = watching; Yield_(passed); Board(); if (gameId == 0 && Behind) { IPart part = control as IPart; if (part != null) part.Stay(); } else if (gameId == 0 && unsettled && !yielded) Settle(); if (chosen != config.PowerMode && !(gameId == 0 && Behind) && !yielded) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
+                    if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); if ((unread += passed) > 21600 && gameId == 0) { unread = 0; Scan(); } /* a computer that stays on for days still has to be read */ Brake(card, DateTime.Now); held_ = card; Relearn(passed);
                     if (watching || gameId != 0 || warm || card)
                     {
                         Stats s = Read(); chipHeat = s.GpuTemp; signs.See(s, passed, DateTime.Now); bool front = gameId != 0 && InFront(); s.Locked = Watcher.Locked(front ? usual.ToArray() : null); s.Exe = path; Heat(s, passed); Ratio_(s, passed); counters.Rein.Judge(s, passed); Drive(s, front, passed); if (careful) { s.Careful = true; if (s.Cap > 0) s.Held = s.Cap; }
                         if (gameId != 0) { if (front) { session.Add(s, passed); recorder.Add(s, passed); forecast.Add(s, passed); s.Ahead = forecast.Next; Trace(s); s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); } else { recorder.Skip(passed); forecast.Break(); } }
                         s.Usual = usual.ToArray(); s.Peaks = peaks.ToArray(); watcher.Add(s); if (Testing != null) Testing(config, s, front, passed); if (Report != null) Report(s); if (Glance != null) Glance(config, s);
                     }
-                    else { chipHeat = -1; signs.See(null, passed, DateTime.Now); gpu.Close(); if (Report != null) Report(new Stats { CpuTemp = temperature }); /* the last reading does not stay there as if it were of now: a card that had cooled went on being told as hot */ if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
+                    else { chipHeat = -1; signs.See(null, passed, DateTime.Now); gpu.Close(); if (Report != null) Report(new Stats { CpuTemp = temperature, Problem = yielded ? Behind_ : null }); /* the last reading does not stay there as if it were of now: a card that had cooled went on being told as hot */ if (Glance != null) Glance(config, config.Strip ? Quiet() : new Stats()); }
                     breeze.See(temperature, config.Ceiling, chipHeat, Usage.Limit, passed); if (config.FanMode == 3) Cool(false);
                     bool hot = thermostat != null && config.Thermostat && (thermostat.Limit > 0 || temperature >= config.Ceiling - 6); cool = hot ? 0 : cool + passed; warm = Stays(warm, hot, cool); // near the limit it would open and close the graphics chip again and again
                 }
                 catch (Exception e) { problem = e.Message; }
                 wake.WaitOne(Pace(watching || openedWindow, gameId != 0, warm || held_, seen, seen ? Sensors.IdleSeconds() : 0));
             }
-            Trail.End(DateTime.Now); End(true); if (Choices != null) Choices.Restore(); if (Card != null) { if (After != null && After.Card != null) Card.Let(); else Card.Dispose(); Card = null; } if (thermostat != null) thermostat.Off(); if (fansMax && After == null && !Behind) { Trail.Did("cooler 0"); firmware.SetFans(false); } gpu.Close(); other.Dispose(); busy.Dispose();
+            Trail.End(DateTime.Now); End(true); Leave_(); if (Choices != null) Choices.Restore(); if (Card != null) { if (After != null && (After.Card != null || After.Rest)) Card.Let(); else Card.Dispose(); Card = null; } if (thermostat != null) thermostat.Off(); if (fansMax && (After == null || After.Pid == 0) && !Behind) { Trail.Did("cooler 0"); firmware.SetFans(false); } gpu.Close(); other.Dispose(); busy.Dispose();
         }
         /// The first look at the computer. With a game already open nothing is sent again that is already there: the match goes on from where the program left it, or from how it is.
         internal void Settling()
         {
             Handover had = owed = Handover.Read(folder); int id = 0; bool full; if (had != null && had.Playing) { id = had.Pid; if (config.Has("games")) { Found f = new Found(had.Title, "Box Box"); f.Key = had.Key; f.Part = had.Part; if (Card != null && had.Card != null) Card.Adopt(had.Card); real = had.Sent; fansMax = had.Fans; owed = null; Handover.Gone(folder); Begin(id, had.Exe, f, had); return; } }
             if (id == 0) { id = Front.Program(out full); string p = id == 0 ? null : ThrottleStop.PathOf(id); if (p == null || Library.Identify(p, config.Games, config.Refused) == null) id = 0; } if (id != 0) { behind = id; unsettled = true; chosen = -9; real = firmware.Mode; fansMax = firmware.FansSaved == 1; return; } /* the mode of the person goes out when it closes */
-            Settle();
+            if (had != null && had.Rest && Math.Abs(had.Boot - Handover.Booted) < 120 || Card != null && (Card.Left || Card.Owes) && Presence_.Crowd()) { due = true; calm = -1; } /* what stayed on the card still waits for it to rest */ if (yielded) unsettled = true; else Settle();
         }
         void Settle()
         {
-            Handover had = owed; owed = null; unsettled = false; if (had != null) { if (config.PowerMode < 0 && had.Mode >= 0 && had.Mode != had.Sent) Send(had.Mode); if (had.Fans) firmware.SetFans(false); Handover.Gone(folder); } if (Card != null && (Card.Left || Card.Owes)) Card.Restore(); chosen = config.PowerMode; if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
+            Handover had = owed; owed = null; unsettled = false; if (had != null) { if (config.PowerMode < 0 && had.Mode >= 0 && had.Mode != had.Sent) Send(had.Mode); if (had.Fans) firmware.SetFans(false); Handover.Gone(folder); } if (Card != null && !due && (Card.Left || Card.Owes)) Card.Restore(); chosen = config.PowerMode; if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
         }
         /// How long to rest between two readings. The strip on the taskbar is read each second only while there is somebody at the computer.
         internal static int Pace(bool open, bool playing, bool warm, bool strip, double idle) { return open || playing || warm || strip && idle < 120 ? 1000 : 3000; }
@@ -488,7 +502,7 @@ namespace BoxBox
         {
             bool off = !config.Has("games"); if (off) { if (gameId != 0) End(); bool any; int at = Front.Program(out any); string of = at == 0 ? null : ThrottleStop.PathOf(at); near = of != null && Known_(of) != null ? at : 0; return; } near = 0;
             if (gameId != 0) { string now = ThrottleStop.PathOf(gameId); if (now == null || Path.GetFileName(now) != game || Has(config.Refused, game)) End(); else return; }
-            bool full; int id = Front.Program(out full); string path = id == 0 ? null : ThrottleStop.PathOf(id); if (path == null) { suspicion = 0; return; }
+            if (yielded) { suspicion = 0; return; } bool full; int id = Front.Program(out full); string path = id == 0 ? null : ThrottleStop.PathOf(id); if (path == null) { suspicion = 0; return; }
             Found f = Known_(path); if (f != null) { Begin(id, path, f); return; }
             string exe = Path.GetFileName(path); if (!full || !Library.Suspect(path) || Has(config.Refused, exe)) { suspicion = 0; busy.Dispose(); return; } if (candidate != exe) suspicion = 0; candidate = exe;
             // Full screen and drawing hard for half a minute is what a game does.
@@ -499,11 +513,11 @@ namespace BoxBox
         internal void Heat(Stats s, double passed)
         {
             if (thermostat == null) return; bool plugged = Plugged;
-            if (!config.Thermostat || s.Ts || !plugged) { thermostat.Off(); thermo = !config.Thermostat ? "off" : s.Ts ? "ts" : "battery"; if (!config.Thermostat) { thermostat.Trust(); refusal = false; } }
+            if (!config.Thermostat || s.Ts || !plugged || yielded) { thermostat.Off(); thermo = !config.Thermostat || yielded ? "off" : s.Ts ? "ts" : "battery"; if (!config.Thermostat) { thermostat.Trust(); refusal = false; } }
             else
             {
                 int was = thermostat.Limit; thermostat.Tick(s.CpuTemp, s.CpuMhz, config.Ceiling, passed); if (thermostat.Obeyed && was > 0 && thermostat.Limit > 0) { if (tamer.Add(s.CpuTemp, s.CpuMhz, config.Ceiling, thermostat.Limit == was ? 0 : 1, passed)) thermostat.Use(tamer.Use); } else tamer.Break(); thermo = !thermostat.Obeyed ? "refused" : thermostat.Limit > 0 ? "holding" : "ready";
-                if (!thermostat.Obeyed && !refusal) { refusal = true; bool opens = ThrottleStop.Start(); problem = Lang.T("O Windows não obedeceu ao limite de temperatura. ") + (opens ? Lang.T("Abri o ThrottleStop para cuidar disso.") : Lang.T("Abra o ThrottleStop por enquanto.")); }
+                if (!thermostat.Obeyed && !refusal) { refusal = true; bool opens = ThrottleStop.Start(); problem = Lang.T("O Windows não obedeceu ao limite de temperatura. ") + (opens ? Lang.T("Pedi ao Windows para abrir o ThrottleStop, que cuida disso.") : Lang.T("Abra o ThrottleStop por enquanto.")); }
             }
             s.ClockLimit = thermostat.Limit; s.Thermo = thermo;
         }
@@ -517,12 +531,13 @@ namespace BoxBox
         /// Reading the graphics chip wakes it, so it stops only after two minutes far from the limit.
         internal static bool Stays(bool was, bool hot, double cool) { return hot || was && cool < 120; }
         bool careful, fell; DateTime askedFell; internal bool IsCareful { get { return careful; } }
-        /// With no game open, a chip that already fell on this computer works at the clock of the stability mode while the AI uses it. In a game, who decides is the game.
+        /// With no game open, a chip that already fell on this computer works at the clock of the stability mode while the AI uses it. In a game, who decides is the game. The clock comes back like after one: only with the card at rest.
         internal void Brake(bool ai, DateTime now)
         {
+            if (yielded) { if (careful && !ai) { careful = false; due = gameId == 0; calm = -1; } else if (careful) Hold_(); return; }
             bool tuning = Tuning != null && Tuning(); if (ai && Math.Abs((now - askedFell).TotalMinutes) >= 5) { askedFell = now; fell = Motor.Fallen(folder, now); }
             if (ai && fell && gameId == 0 && !tuning && control.Ready) { careful = true; control.More(0, 0); control.Want(0, GpuLimits.Steady, 0); if (control.Error != 0) problem = Lang.T("O driver da NVIDIA recusou o ajuste (código ") + control.Error + Lang.T("). A placa está no original."); return; }
-            if (!careful) return; careful = false; if (gameId == 0 && !tuning) control.Release();
+            if (!careful) return; careful = false; if (gameId == 0 && !tuning) { due = true; calm = -1; }
         }
         /// The choices of the person for the processor, only with a game open. Sent when they change, never again and again.
         void Choose() { if (Choices == null || refusedCpu != null && refusedCpu == Wanted.Sign()) return; CpuSetup c = Wanted; if (Choices.Set(c)) { refusedCpu = null; if (session != null) session.CpuSign = session.CpuSign == null || session.CpuSign == c.Sign() ? c.Sign() : "misto"; } else { refusedCpu = c.Sign(); problem = Lang.T("O Windows não aceitou os ajustes do processador. Ficou tudo como estava."); } }
@@ -539,7 +554,7 @@ namespace BoxBox
         CpuSetup Wanted { get { return config.GameMode && found != null ? config.CpuFor(found.Key) ?? new CpuSetup() : new CpuSetup(); } } string refusedCpu;
         internal void Drive(Stats s, bool front, double seconds)
         {
-            if (gameId != 0) { Choose(); Tune_(); } if (gameId == 0 || Tuning != null && Tuning()) return; if (again) { again = false; learner.Again(found.Key); }
+            if (yielded) return; if (gameId != 0) { Choose(); Tune_(); } if (gameId == 0 || Tuning != null && Tuning()) return; if (again) { again = false; learner.Again(found.Key); }
             if (swept == null || swept.ElapsedMilliseconds > 45000) { swept = Stopwatch.StartNew(); background.Apply(config.GameMode && config.Calm, gameId, heavy); if (!config.GameMode || !config.Calm) background.Undo(); }
             bool steady = config.Steady; if (!config.GameMode && !steady || !control.Ready) { balance.Reset(); control.Release(); if (!tuned) Mark(false); return; }
             GameProfile p = config.Game(found.Key); string focus = p == null ? "auto" : p.Focus; int hold = steady ? GpuLimits.Steady : p == null ? 0 : p.MaxClock, offset = !steady && config.GpuTune && focus != "original" ? Tuner.Probation(config.GpuOffset, config.GpuClean) : 0; ICurve pen = control as ICurve; bool drawn = !steady && config.GpuTune && focus != "original" && pen != null && pen.CurveReady && config.CurveGood(); if (drawn) offset = 0; // the drawn curve takes the place of the plain one
@@ -564,16 +579,36 @@ namespace BoxBox
             if (had == null) had = owed; before = had != null && had.Mode >= 0 ? had.Mode : config.PowerMode >= 0 ? config.PowerMode : firmware.Mode; if (open && (owed == null && had != null ? had.Sent : firmware.Mode) == 2) { real = 2; Cool(false); } /* it was open before the program, and it is already like that */ else if (!Send(2)) { problem = Lang.T("O firmware não aceitou o modo desempenho."); before = -1; }
             if (config.StartTs && ThrottleStop.Running() == null) ThrottleStop.Start();
         }
+        /// Closing with nothing of this user open and somebody else on the computer: their game may be on the card, so it goes back when the card rests, by the elevated side or by the part that waits.
+        internal void Leave_()
+        {
+            if (After == null && Behind) // a game that was open before this program, and never came to the front: what is on the card from before stays until it ends
+            {
+                Handover b = After = owed ?? new Handover(); owed = null; b.Pid = behind; b.Exe = Handover.PathOf(behind); b.Boot = Handover.Booted; b.Rest = true; b.Key = b.Title = b.Part = null; if (b.Mode < 0) b.Mode = left_; if (Card != null && (Card.On || Card.Left)) { b.Brand = Card.Brand; b.Card = Card.Sign_; } IPart on = control as IPart; if (on != null) { on.Part(); b.Beat = on.Hasty; } else control.Release(); due = careful = false; if (b.Owes) b.Keep(folder); return;
+            }
+            if (After != null || !yielded && !Presence_.Crowd() || !due && !careful && left_ < 0 && (Card == null || !Card.On && !Card.Left)) return; Handover h = After = owed ?? new Handover(); owed = null; h.Pid = 0; h.Rest = true; h.Boot = Handover.Booted; if (left_ >= 0) h.Mode = left_; /* what the time before still owed was not given back yet */ if (Card != null && (Card.On || Card.Left)) { h.Brand = Card.Brand; h.Card = Card.Sign_; }
+            if (due || careful) { IPart part = control as IPart; if (part != null) { part.Part(); h.Beat = part.Hasty; } else control.Release(); } due = careful = false; h.Keep(folder);
+        }
         internal void End(bool closing = false)
         {
-            if (gameId == 0) return; int id = gameId; string of = closing ? Handover.PathOf(id) : null; bool stays = of != null && string.Equals(of, path, StringComparison.OrdinalIgnoreCase); /* the game goes on without the program: what is on stays until it ends */ if (Testing != null) Testing(config, new Stats(), false, 0); gameId = 0; game = null; if (Playing != null) Playing(false); bool used = shifted; if (stays) { Handover h = After = new Handover(); h.Pid = id; h.Exe = path; h.Key = found.Key; h.Title = found.Name; h.Part = found.Part; h.Boot = Handover.Booted; h.Mode = before != real ? before : -1; h.Sent = real; h.Fans = fansMax; if (Card != null && Card.On) { h.Brand = Card.Brand; h.Card = Card.Sign_; } IPart part = control as IPart; if (part != null) { part.Part(); h.Beat = part.Hasty; } else control.Release(); h.Keep(folder); } else if (Card != null) Card.Set(null, "", false); tuned = false; if (Choices != null) Choices.Restore(); refusedCpu = null; if (!stays) control.Release(); balance.Reset(); background.Undo(); heavy.Clear(); Mark(false); recorder.End(); forecast.Save(); shelf.Closed(found, (int)Math.Max(0, (DateTime.UtcNow - opened).TotalSeconds));
+            if (gameId == 0) return; int id = gameId; string of = closing ? Handover.PathOf(id) : null; bool stays = of != null && string.Equals(of, path, StringComparison.OrdinalIgnoreCase); /* the game goes on without the program: what is on stays until it ends */ bool share = yielded || Presence_.Crowd(), wait = share && !stays; /* the game that closed was of this user, and another one may have theirs open: the card waits for a rest */ if (Testing != null) Testing(config, new Stats(), false, 0); gameId = 0; game = null; if (Playing != null) Playing(false); bool used = shifted; if (stays) { Handover h = After = new Handover(); h.Pid = id; h.Exe = path; h.Key = found.Key; h.Title = found.Name; h.Part = found.Part; h.Boot = Handover.Booted; h.Mode = before != real ? before : -1; h.Sent = real; h.Fans = fansMax; h.Rest = share; if (Card != null && Card.On) { h.Brand = Card.Brand; h.Card = Card.Sign_; } IPart part = control as IPart; if (part != null) { part.Part(); h.Beat = part.Hasty; } else control.Release(); h.Keep(folder); } else if (Card != null && !wait) Card.Set(null, "", false); tuned = false; if (Choices != null) Choices.Restore(); refusedCpu = null; if (wait) { due = true; calm = -1; if (yielded) { if (before >= 0 && before != 2) left_ = before; before = -1; } } else if (!stays) control.Release(); balance.Reset(); background.Undo(); heavy.Clear(); Mark(false); recorder.End(); forecast.Save(); shelf.Closed(found, (int)Math.Max(0, (DateTime.UtcNow - opened).TotalSeconds));
             if (used) { if (Tuner.DriverErrors(opened) > 0) { if (Lowered != null) Lowered(30, Lang.T("O driver de vídeo teve um erro durante o jogo. Baixei o ajuste da placa em 30 MHz.")); } else if (Clean != null && session.Seconds >= 300) Clean(session.Seconds); }
             if (!stays) { if (before >= 0 && before != 2) Send(before); before = -1; Cool(false); } // only undo what was changed here
             if (session.Hot >= 60 && Scorched != null) Scorched((int)(session.Hot / 60)); Keep(session); session = null; scanIn = 10; // Windows takes a moment to write down why a program closed
         }
+        /// For the tests: a game that was already open.
+        internal void Hidden_(int id) { behind = id; }
+        /// They did not open at the start.
+        void Matches_() { if (!Store.Shut(file)) return; List<Session> had = Session.Load(file); foreach (Session x in had) if (!sessions.Exists(delegate(Session y) { return y.When == x.When; })) sessions.Add(x); }
+        internal const double Later = 120; double waited;
+        /// What this computer taught and did not open when the program started: asked for again each two minutes, and never written over meanwhile. Costs nothing when everything opened.
+        internal void Relearn(double passed)
+        {
+            if ((waited += passed) < Later) return; waited = 0; tamer.Late(); if (thermostat != null) thermostat.Use(tamer.Use); forecast.Late(); learner.Late(); shelf.Late(); Matches_(); if (ratio.Late() && plan is PowerPlan) Chip.Share = ratio.Share;
+        }
         void Keep(Session s)
         {
-            if (s == null || s.Seconds < 120) return; sessions.Insert(0, s); if (sessions.Count > 200) sessions.RemoveRange(200, sessions.Count - 200); if (!Store.Write(file, new JavaScriptSerializer().Serialize(sessions))) problem = Lang.T("Não consegui salvar a partida.");
+            if (s == null || s.Seconds < 120) return; Matches_(); sessions.Insert(0, s); if (sessions.Count > 200) sessions.RemoveRange(200, sessions.Count - 200); if (!Store.Write(file, Store.Js().Serialize(sessions))) problem = Lang.T("Não consegui salvar a partida.");
         }
         /// The last match was cut by a crash: rebuild it from what had already reached the disk.
         void Recover()
@@ -616,7 +651,7 @@ namespace BoxBox
             FindTs(15000); s.Ts = ts != null; if (ts != ceilingOf || ceilingAge.ElapsedMilliseconds > 30000) { ceilingOf = ts; ceiling = string.IsNullOrEmpty(ts) ? 100 : ThrottleStop.Ceiling(ts); ceilingAge.Restart(); }
             counters.Read(s); Panel(s); s.Ceiling = !s.Ts && thermostat != null && config.Thermostat && thermostat.Obeyed ? config.Ceiling : ceiling; s.CpuHot = s.CpuTemp >= s.Ceiling - 2; gpu.Read(s); if (gpu.Missing) other.Read(s); s.Unplugged = !Plugged; if (hzAge == null || hzAge.ElapsedMilliseconds > 60000) { hzAge = Stopwatch.StartNew(); hz = Watcher.Fastest(); } s.Hz = hz;
             s.Game = game; if (game != null) { s.Name = found.Name; s.Key = found.Key; s.Part = found.Part; written.Fill(s, path, found.Part); s.Played = (int)(DateTime.UtcNow - opened).TotalSeconds; } s.Fps = control.Fps; s.Low = control.Low; s.Worst = control.Worst; s.Stutters = control.Stutters; IWarm extra = control as IWarm; if (extra != null) s.Lag = extra.Lag; s.Offset = control.Offset; s.Cap = control.Cap; s.Ready = control.Ready;
-            Blame.Watch(s); s.Heavy.AddRange(heavy); if (Extra != null) Extra(s); s.Candidate = candidate; if (problem != null) s.Problem = problem; return s;
+            Blame.Watch(s); s.Heavy.AddRange(heavy); if (Extra != null) Extra(s); s.Candidate = candidate; if (problem != null) s.Problem = problem; if (yielded) s.Problem = Behind_; return s;
         }
         public void Dispose() { stopping = true; wake.Set(); if (thread.IsAlive) thread.Join(5000); else { gpu.Close(); busy.Dispose(); } counters.Dispose(); }
     }

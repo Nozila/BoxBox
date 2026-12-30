@@ -43,9 +43,11 @@ namespace BoxBox
     public sealed class Ratio
     {
         public sealed class State { public string Chip { get; set; } public double Fast { get; set; } public double Fast2 { get; set; } public double Small { get; set; } public double Small2 { get; set; } public double Seconds { get; set; } public double Calm { get; set; } public string When { get; set; } } // the two highest of each kind, percent; seconds seen, and since the second one last grew
-        public const double Need = 600, Rest = 300; readonly string file; readonly bool mixed; readonly State s; double told, kept;
+        public const double Need = 600, Rest = 300; readonly string file; readonly bool mixed; State s; double told, kept;
         public Ratio(string path, string chip, bool mixed) { file = path; this.mixed = mixed; s = Load(path); if (s.Chip != chip) { s = new State(); s.Chip = chip; } }
-        static State Load(string path) { try { if (path != null && File.Exists(path)) return new JavaScriptSerializer().Deserialize<State>(File.ReadAllText(path)) ?? new State(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new State(); }
+        static State Load(string path) { try { if (path != null && File.Exists(path)) return Store.Js().Deserialize<State>(Store.Text(path)) ?? new State(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new State(); }
+        /// True when what had been measured before came back.
+        internal bool Late() { if (file == null || !Store.Shut(file)) return false; State had = Load(file); if (Store.Shut(file) || had.Chip != s.Chip || had.Seconds < s.Seconds) return false; s = had; return true; }
         /// What the firmware told Windows, from 0 to 1; 0 when it said nothing.
         public void Told(double share) { told = share > .2 && share <= 1 ? share : 0; }
         bool Sure { get { return s.Fast2 > 0 && s.Small2 > 0 && s.Seconds >= Need && s.Calm >= Rest; } } double Seen { get { return Sure ? Math.Min(1, s.Small2 / s.Fast2) : 0; } }
@@ -57,7 +59,7 @@ namespace BoxBox
         public bool Add(double fast, double small, double seconds)
         {
             if (!mixed || fast < 5 || small < 5 || fast > 500 || small > 500 || seconds <= 0 || seconds > 10) return false; double was = Share, a = s.Fast2, b = s.Small2; if (fast > s.Fast) { s.Fast2 = s.Fast; s.Fast = fast; } else if (fast > s.Fast2) s.Fast2 = fast; if (small > s.Small) { s.Small2 = s.Small; s.Small = small; } else if (small > s.Small2) s.Small2 = small;
-            s.Seconds += seconds; s.Calm = s.Fast2 > a * 1.01 || s.Small2 > b * 1.01 ? 0 : s.Calm + seconds; kept += seconds; bool turned = Math.Abs(Share - was) > .002; if (turned || kept >= 120) { kept = 0; s.When = Store.Stamp(DateTime.Now); if (file != null) Store.Write(file, new JavaScriptSerializer().Serialize(s)); } return turned;
+            s.Seconds += seconds; s.Calm = s.Fast2 > a * 1.01 || s.Small2 > b * 1.01 ? 0 : s.Calm + seconds; kept += seconds; bool turned = Math.Abs(Share - was) > .002; if (turned || kept >= 120) { kept = 0; s.When = Store.Stamp(DateTime.Now); if (file != null) Store.Write(file, Store.Js().Serialize(s)); } return turned;
         }
 
         /// Each start, Windows writes down what the firmware said of each thread: event 55 of Kernel-Processor-Power, with the speed without boost and the most it reaches, in percent of it. Slow to read, so never on the thread that watches the heat.

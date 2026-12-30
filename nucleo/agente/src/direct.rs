@@ -4,10 +4,11 @@ use crate::apps;
 use crate::json::{quoted, Json};
 use crate::rx::{escape, group, rx, Rx};
 use crate::steps::Line;
+use crate::strokes;
 use boxbox_guarda::address::{decode, host, site as whole_site, Address};
 use boxbox_guarda::bar::{self, is_bar};
 use boxbox_guarda::guard::{browser, shut, Sight, Spot};
-use boxbox_guarda::text::{plain, units, words};
+use boxbox_guarda::text::{plain, short, units, words};
 
 /// Where the bar of the browser would go with this text.
 pub fn goes(text: &str) -> Option<String> {
@@ -30,6 +31,35 @@ pub fn tab(s: &Line, at: Option<&Spot>, w: &Sight, last: Option<&Line>, request:
         return None;
     }
     goes(s.text.as_deref().unwrap_or(""))
+}
+
+/// The bar, when what is going to be written with no field named falls in it: a key put the cursor there, or a click did. The number
+/// is its place in the list; without one the window does not show it, and what is written is judged as an address all the same. None
+/// when it goes somewhere else. `Direct.Aimed`.
+pub fn aimed(s: &Line, w: &Sight, done: &[Line]) -> Option<(Option<usize>, Spot)> {
+    if s.verb != "escrever" || !s.target.is_empty() || s.id.is_some() || !browser(&w.app) {
+        return None;
+    }
+    // These leave the cursor where it was.
+    let stays = |l: &&Line| match l.verb.as_str() {
+        "escrever" => l.target.is_empty() && l.id.is_none(),
+        "tecla" => rx!(r"^(?:(?:ctrl\+a|backspace|delete|del|home|end|shift\+home|shift\+end)(?:\s+|$))+$").hit(plain(&l.target).trim()),
+        _ => false,
+    };
+    let last = done.iter().rev().find(|l| !stays(l))?;
+    let bar = w.spots.iter().position(|x| is_bar(x, w)).map(|i| (Some(i), w.spots[i].clone()));
+    match last.verb.as_str() {
+        "tecla" => {
+            let presses = strokes::parse(&rx!(r"\s*\+\s*").swap(&strokes::bare(&last.target), "+"))?;
+            let mut names: Vec<&str> = presses.last()?.iter().map(|k| k.name.as_str()).collect();
+            names.sort_by_key(|n| ["ctrl", "win", "alt", "shift"].iter().position(|h| h == n).unwrap_or(4));
+            // The key of the Mac is the one with the name of Windows.
+            let there = rx!(r"^(?:(?:ctrl|win)\+(?:shift\+)?[lektn]|alt\+d|f6)$").hit(&names.join("+"));
+            there.then(|| bar.unwrap_or_else(|| (None, Spot { kind: "campo".to_owned(), name: "Barra de endereço".to_owned(), ..Spot::default() })))
+        }
+        "clicar" | "duplo" => bar.filter(|(_, x)| short(&x.name, 120).trim_end_matches('…') == last.target),
+        _ => None,
+    }
 }
 
 /// Things that have a screen of their own in Windows and a name that means nothing else.

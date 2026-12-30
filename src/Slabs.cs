@@ -41,7 +41,7 @@ namespace BoxBox
         /// A small text that never takes more than one line.
         TextBlock Brief_(string text) { TextBlock t = Small(text); t.TextWrapping = TextWrapping.NoWrap; t.TextTrimming = TextTrimming.CharacterEllipsis; return t; }
         /// The first line of a slab: what it is about and, at the right, what can be done with all of it.
-        DockPanel Top_(string title, FrameworkElement aside) { DockPanel d = new DockPanel(); if (aside != null) { aside.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(aside, Dock.Right); d.Children.Add(aside); } TextBlock t = Label_(title, 15); t.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetHeadingLevel(t, AutomationHeadingLevel.Level2); d.Children.Add(t); return d; }
+        FrameworkElement Top_(string title, FrameworkElement aside) { TextBlock t = Label_(title, 15); t.TextWrapping = TextWrapping.Wrap; AutomationProperties.SetHeadingLevel(t, AutomationHeadingLevel.Level2); return new Header_(t, aside); }
         void Put_(StackPanel to, FrameworkElement e) { if (e == null) return; e.Margin = new Thickness(0, to.Children.Count == 0 ? 0 : 14, 0, 0); to.Children.Add(e); }
         /// Side by side, all as tall as the tallest. What is null is left out, and the others share its room.
         static Grid Beside_(double[] parts, params FrameworkElement[] all)
@@ -79,6 +79,39 @@ namespace BoxBox
         void Again_(FrameworkElement area, Action build)
         {
             Visual had = Keyboard.FocusedElement as Visual; string mark = had != null && area.IsAncestorOf(had) ? Mark__(had) : null; Glide.Keep(area as Panel); build(); if (string.IsNullOrEmpty(mark)) return; area.UpdateLayout(); Control c = Spot__(area, mark); if (c != null) c.Focus();
+        }
+    }
+
+    /// The title of a card and what stands at its right end. When the two do not fit in one line the second goes under the title: neither covers the other.
+    sealed class Header_ : Panel
+    {
+        const double Gap = 14; readonly UIElement title, aside;
+        internal Header_(UIElement title, UIElement aside) { this.title = title; this.aside = aside; Children.Add(title); if (aside != null) Children.Add(aside); }
+        protected override Size MeasureOverride(Size s)
+        {
+            Size free = new Size(double.PositiveInfinity, double.PositiveInfinity); title.Measure(free); if (aside == null) { title.Measure(new Size(s.Width, free.Height)); return title.DesiredSize; } aside.Measure(free); double both = title.DesiredSize.Width + Gap + aside.DesiredSize.Width; if (both <= s.Width) return new Size(both, Math.Max(title.DesiredSize.Height, aside.DesiredSize.Height));
+            title.Measure(new Size(s.Width, free.Height)); aside.Measure(new Size(s.Width, free.Height)); return new Size(Math.Max(title.DesiredSize.Width, aside.DesiredSize.Width), title.DesiredSize.Height + 2 + aside.DesiredSize.Height);
+        }
+        protected override Size ArrangeOverride(Size s)
+        {
+            if (aside == null) { title.Arrange(new Rect(s)); return s; } Size a = title.DesiredSize, b = aside.DesiredSize; if (a.Width + Gap + b.Width <= s.Width + .01) { title.Arrange(new Rect(0, (s.Height - a.Height) / 2, a.Width, a.Height)); aside.Arrange(new Rect(s.Width - b.Width, (s.Height - b.Height) / 2, b.Width, b.Height)); }
+            else { title.Arrange(new Rect(0, 0, Math.Min(a.Width, s.Width), a.Height)); aside.Arrange(new Rect(0, a.Height + 2, Math.Min(b.Width, s.Width), b.Height)); } return s;
+        }
+    }
+
+    /// Columns of the same width where each row is only as tall as what is in it. In the common grid one tall piece stretches every row, and the short ones get a hole under them.
+    sealed class Tiers_ : System.Windows.Controls.Primitives.UniformGrid
+    {
+        List<double> highs = new List<double>();
+        int Across { get { return Math.Max(1, Columns); } }
+        List<UIElement> Shown { get { List<UIElement> l = new List<UIElement>(); foreach (UIElement e in InternalChildren) if (e.Visibility != Visibility.Collapsed) l.Add(e); return l; } }
+        protected override Size MeasureOverride(Size s)
+        {
+            List<UIElement> l = Shown; int n = Across; double wide = 0, high = 0; highs = new List<double>(); for (int i = 0; i < l.Count; i++) { l[i].Measure(new Size(s.Width / n, double.PositiveInfinity)); wide = Math.Max(wide, l[i].DesiredSize.Width); if (i % n == 0) highs.Add(0); highs[i / n] = Math.Max(highs[i / n], l[i].DesiredSize.Height); } foreach (double h in highs) high += h; return new Size(double.IsInfinity(s.Width) ? wide * n : Math.Min(s.Width, wide * n), high);
+        }
+        protected override Size ArrangeOverride(Size s)
+        {
+            List<UIElement> l = Shown; int n = Across; double each = s.Width / n, y = 0; for (int i = 0; i < l.Count; i++) { if (i > 0 && i % n == 0) y += highs[i / n - 1]; l[i].Arrange(new Rect(i % n * each, y, each, highs[i / n])); } return s;
         }
     }
 }

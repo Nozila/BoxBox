@@ -1,25 +1,35 @@
 //! Box Box in the command line. `faz` does a request and asks in the terminal before what matters, `plano` only says what would
-//! be done, `tela` says what is on the screen, `computador` how busy the computer is, and `painel` shows that on the phone. Only the
+//! be done, `desenha` puts a drawing in a file, `tela` says what is on the screen, `computador` how busy the computer is, and `painel` shows that on the phone. Only the
 //! first one clicks, writes or opens anything.
 #![forbid(unsafe_code)]
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::inquiry::Net;
+use boxbox_agente::makers::{GEMINI, OWN};
 use boxbox_agente::mind::Mind;
 use boxbox_agente::native::WIDE;
 use boxbox_agente::reflex::{self, Home};
+use boxbox_agente::relief::{Choice, Place as Seat};
 use boxbox_agente::sight::list;
 use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
+use boxbox_linha::ias;
+use boxbox_linha::keys::Ring;
 use boxbox_linha::panel::door::Door;
 use boxbox_linha::panel::{self, Board};
-use boxbox_linha::pdf;
+use boxbox_linha::papers;
 use boxbox_linha::playing::Games;
+use boxbox_linha::queue::Queue;
 use boxbox_linha::screen::Reader;
+use boxbox_linha::sketch::{self, Company, Desk};
+use boxbox_linha::tab::{self, Tab};
 use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
+use std::cell::RefCell;
+use std::io::IsTerminal;
+use std::path::Path;
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -28,9 +38,14 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz <pedido>              cumpre o pedido, perguntando aqui antes do que importa
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
+  boxbox-linha desenha <pedido> [arquivo.png]
+                                         faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do
+                                         mesmo jeito (desenha pinta a casa de azul), desenha tira o fundo ou
+                                         desenha desfaz. A imagem pode ser PNG ou JPEG
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
-  boxbox-linha le <arquivo.pdf>          o que está escrito nele, até 30 páginas
+  boxbox-linha le <arquivo>              o que está escrito nele: texto, Word, Excel, PowerPoint ou PDF (até 30 páginas)
   boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora
+  boxbox-linha ia                        as IAs que pensam, a ordem delas, o uso e os limites. ia ajuda mostra o resto
   boxbox-linha painel [endereço]         mostra o computador no celular, só para ver
   boxbox-linha --versao                  a versão dele
 
@@ -46,7 +61,7 @@ O que não é um caminho pronto usa a IA que roda neste computador, em 127.0.0.1
   BOXBOX_RESERVA_PORTA   outra IA deste computador, que continua a tarefa quando um jogo abre. Escolha uma que não use a
                          placa de vídeo. _CHAVE, _MODELO e _VE valem como nas de cima";
 
-const NO_MIND: &str = "Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA.";
+const NO_MIND: &str = "Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA, ou veja boxbox-linha ia.";
 
 /// The plan is worth something also without the screen: then it says so and goes on.
 struct OrBlank(Reader);
@@ -109,9 +124,9 @@ fn yes(said: &str) -> bool {
 }
 
 /// It leaves the computer to a game that is open, unless the person said otherwise.
-fn engine(stop: &Stop) -> Option<Engine> {
+fn engine(stop: &Stop, in_game: bool) -> Option<Engine> {
     let engine = named("BOXBOX_MOTOR", stop)?;
-    let stays = yes(&std::env::var("BOXBOX_MOTOR_COM_JOGO").unwrap_or_default());
+    let stays = in_game || yes(&std::env::var("BOXBOX_MOTOR_COM_JOGO").unwrap_or_default());
     Some(if stays { engine } else { engine.leaving(Games::here()) })
 }
 
@@ -123,8 +138,27 @@ fn reserve(stop: &Stop) -> Option<Engine> {
 /// Does the request, or only says how it would be done.
 fn does(request: &str, only_plan: bool) -> End {
     let stop = Stop::default();
-    let (engine, reserve, mut reader, mut clock) = (engine(&stop), reserve(&stop), Reader::new(request, &stop), Clock::default());
-    let mind = engine.as_ref().map(|e| e as &dyn Mind);
+    let file = home::file();
+    let choice = ias::choice(file.as_deref()).unwrap_or_else(|why| {
+        eprintln!("{why}");
+        None
+    });
+    let (engine, reserve) = (engine(&stop, choice.as_ref().is_some_and(|c| c.in_game)), reserve(&stop));
+    let (mut reader, mut clock) = (Reader::new(request, &stop), Clock::default());
+    // The one of this computer that was named here, and is not in the line, thinks alone: nothing leaves then.
+    let choice = choice.filter(|c| engine.is_none() || c.seats.iter().any(|p| p.maker == OWN));
+    let (ring, tab) = (Ring::here(), Tab::at(file.as_deref().map(|f| f.with_file_name(tab::FILE))));
+    let line = choice.map(|c| Queue::new(c, engine.as_ref(), &ring, &tab, &stop)).filter(Queue::ready);
+    let mut others: Vec<&dyn Mind> = reserve.iter().map(|e| e as &dyn Mind).collect();
+    let mind = match (&engine, &line) {
+        // One that works by looking is spoken to directly, and the line goes on from where it stops.
+        (Some(e), Some(q)) if e.native() && q.at_home() => {
+            others.extend(q.takes_over().then_some(q as &dyn Mind));
+            Some(e as &dyn Mind)
+        }
+        (_, Some(q)) => Some(q as &dyn Mind),
+        (e, None) => e.as_ref().map(|e| e as &dyn Mind),
+    };
     let (apps, browser) = reader.installed();
     // The voice wrote what it heard: from here on the request has the name that the program really has.
     let request = &apps::heard(request, &apps, browser.as_deref());
@@ -132,7 +166,6 @@ fn does(request: &str, only_plan: bool) -> End {
     if mind.is_some_and(Mind::native) || reserve.as_ref().is_some_and(Mind::native) {
         reader = reader.wide(WIDE as usize);
     }
-    let file = home::file();
     let shops = file.as_deref().and_then(home::shops);
     let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: cfg!(windows), point: home::point(), shops: shops.clone().unwrap_or_default() };
     let plans = |text: &str, some: bool| reflex::plan(text, &home, some);
@@ -148,9 +181,10 @@ fn does(request: &str, only_plan: bool) -> End {
         (&mut acting, &mut console)
     };
     let web = Web::here();
-    let mut agent = Agent::new(request, home::now(), screen, mind, person, &mut clock);
+    let begun = home::now();
+    let mut agent = Agent::new(request, begun, screen, mind, person, &mut clock);
     agent.stop = stop;
-    agent.reserve = reserve.iter().map(|e| e as &dyn Mind).collect();
+    agent.reserve = others;
     agent.month_first = home::month_first();
     agent.plans = Some(&plans);
     agent.net = web.as_ref().map(|w| w as &dyn Net);
@@ -159,7 +193,14 @@ fn does(request: &str, only_plan: bool) -> End {
         return agent.plan();
     }
     agent.ways = file.as_deref().and_then(home::ways);
+    agent.tried = file.as_deref().map_or_else(String::new, |f| home::tried(f, request, begun));
     let end = agent.run();
+    if let Some(f) = &file {
+        let trail = Some(agent.left()).filter(|t| !end.good && !t.is_empty());
+        if let Err(e) = home::try_later(f, request, home::now(), trail.as_deref()) {
+            eprintln!("Não consegui guardar onde parei, então a próxima tentativa recomeça do início: {e}");
+        }
+    }
     if let (true, Some(file), Some(ways)) = (agent.learned, &file, &agent.ways) {
         if let Err(e) = home::keep(file, ways) {
             eprintln!("Não consegui guardar este caminho para a próxima vez: {e}");
@@ -172,17 +213,70 @@ fn does(request: &str, only_plan: bool) -> End {
     end
 }
 
+/// Whoever is in the terminal while it draws.
+struct Beside {
+    console: RefCell<Console<std::io::Stderr>>,
+    stop: Stop,
+}
+
+impl Company for Beside {
+    fn says(&self, what: &str) {
+        self.console.borrow_mut().shows(what);
+    }
+
+    fn allows(&self, question: &str) -> bool {
+        self.console.borrow_mut().allows(question)
+    }
+
+    fn stopped(&self) -> bool {
+        self.stop.pressed()
+    }
+}
+
+const QUESTION: &str = "Para desenhar, o Gemini faz bem melhor do que a IA deste computador. Só o que você pediu para desenhar e o próprio desenho vão para o Google, pela sua chave. Uso o Gemini nos desenhos?";
+
+/// A drawing in a file. No program is touched.
+fn draws(said: &[String]) -> End {
+    let (request, to) = sketch::apart(said);
+    let (Some(file), Ok(here)) = (home::file(), std::env::current_dir()) else { return no("Não achei a sua pasta neste computador, e é nela que eu guardo o desenho para mudar depois.") };
+    let stop = Stop::default();
+    let choice = ias::choice(Some(&file)).unwrap_or_else(|why| {
+        eprintln!("{why}");
+        None
+    });
+    let engine = engine(&stop, choice.as_ref().is_some_and(|c| c.in_game));
+    let choice = choice.filter(|c| engine.is_none() || c.seats.iter().any(|p| p.maker == OWN));
+    let (ring, tab) = (Ring::here(), Tab::at(Some(file.with_file_name(tab::FILE))));
+    let line = |c: Choice| Queue::new(c, engine.as_ref(), &ring, &tab, &stop);
+    let with = Beside { console: RefCell::new(Console::new(&stop)), stop: stop.clone() };
+    let mut drawer = None;
+    if let Some(c) = choice.as_ref().filter(|_| sketch::thinks(&request)) {
+        let q = line(c.clone());
+        let works = |p: &Seat| q.works(p);
+        // Asked once, and only when there is somebody to answer.
+        if c.offers(&works) && std::io::stdin().is_terminal() {
+            let gemini = Seat::new(GEMINI, None);
+            let yes = with.allows(QUESTION);
+            if let Err(e) = ias::drawn_by(&file, yes.then_some(&gemini)) {
+                eprintln!("Não consegui guardar essa escolha, então vou perguntar de novo: {e}");
+            }
+            drawer = yes.then_some(gemini);
+        } else {
+            drawer = c.drawer(&works).cloned();
+        }
+    }
+    let line = choice.map(|c| if let Some(d) = drawer { c.only(d) } else { c }).map(line).filter(Queue::ready);
+    let mind = line.as_ref().map(|q| q as &dyn Mind).or(engine.as_ref().map(|e| e as &dyn Mind));
+    let folder = file.parent().unwrap_or(&here);
+    match (Desk { folder, here: &here, mind, nobody: NO_MIND, with: &with }).draw(&request, to.as_deref()) {
+        Ok(says) => End { good: true, ..no(&says) },
+        Err(why) => no(&why),
+    }
+}
+
 /// What a file says. It is only read here, and nothing of it leaves the computer.
 fn reads(file: &str) -> End {
-    let size = match std::fs::metadata(file) {
-        Ok(m) if m.is_file() => m.len(),
-        Ok(_) => return no("Isso não é um arquivo."),
-        Err(e) => return no(&format!("Não consegui abrir esse arquivo: {e}")),
-    };
-    if size > pdf::BIGGEST {
-        return no("O arquivo é grande demais: passa de 40 MB.");
-    }
-    match std::fs::read(file).map_err(|e| format!("Não consegui ler esse arquivo: {e}")).and_then(|b| pdf::read(&b)) {
+    match papers::read(Path::new(file)) {
         Ok(says) => End { good: true, ..no(&says) },
         Err(why) => no(&why),
     }
@@ -307,7 +401,12 @@ fn main() -> ExitCode {
         Some((what, [])) if matches!(what.as_str(), "--help" | "-h" | "--ajuda" | "ajuda") => End { good: true, ..no(HELP) },
         Some((what, [])) if matches!(what.as_str(), "--version" | "--versao") => End { good: true, ..no(concat!("boxbox-linha ", env!("CARGO_PKG_VERSION"))) },
         Some((what, rest)) if what == "le" && !rest.is_empty() => reads(&rest.join(" ")),
+        Some((what, rest)) if what == "desenha" && !rest.concat().trim().is_empty() => draws(rest),
         Some((what, [])) if what == "computador" => computer(),
+        Some((what, rest)) if what == "ia" => match ias::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
+            Ok(says) => End { good: true, ..no(&says) },
+            Err(why) => no(&why),
+        },
         Some((what, rest)) if what == "painel" && rest.len() < 2 => board(rest.first().map(String::as_str)),
         Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true),
         Some((what, rest)) if what == "faz" => {

@@ -53,14 +53,14 @@ namespace BoxBox
         public sealed class Was { public string Plan { get; set; } public string Setting { get; set; } public int Before { get; set; } public int Put { get; set; } }
         readonly string file; readonly IPlans plans; string now = ""; public bool Refused { get; private set; } public string InForce { get { return now; } }
         public CpuPlan(string path, IPlans p) { file = path; plans = p; }
-        List<Was> Kept() { try { return File.Exists(file) ? new JavaScriptSerializer().Deserialize<List<Was>>(File.ReadAllText(file)) ?? new List<Was>() : new List<Was>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new List<Was>(); }
+        List<Was> Kept() { try { return File.Exists(file) ? Store.Js().Deserialize<List<Was>>(File.ReadAllText(file)) ?? new List<Was>() : new List<Was>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new List<Was>(); }
         /// null or empty takes everything back. False when Windows refused; then nothing stays changed.
         public bool Set(CpuSetup c)
         {
             string want = c == null ? "" : c.Sign(); if (want == now) return true; if (File.Exists(file)) Restore(); now = ""; if (want == "") { Refused = false; return true; }
             Guid plan, over; if (!plans.Active(out plan)) { Refused = true; return false; } List<Guid> to = new List<Guid> { plan }; if (plans.Overlay(out over)) to.Add(over); List<Was> l = new List<Was>(); int[] all = c.All();
             foreach (Guid p in to) for (int i = 0; i < all.Length; i++) if (all[i] >= 0) foreach (Guid s in Settings[i]) { int v = plans.Read(p, s); if (v >= 0 && v != all[i]) l.Add(new Was { Plan = p.ToString(), Setting = s.ToString(), Before = v, Put = all[i] }); }
-            if (l.Count == 0) { now = want; Refused = false; return true; } if (!Store.Write(file, new JavaScriptSerializer().Serialize(l))) { Refused = true; return false; }
+            if (l.Count == 0) { now = want; Refused = false; return true; } if (!Store.Write(file, Store.Js().Serialize(l))) { Refused = true; return false; }
             bool ok = true; foreach (Was w in l) if (!plans.Write(new Guid(w.Plan), new Guid(w.Setting), w.Put) && w.Plan == plan.ToString()) ok = false; ok &= plans.Commit(); if (!ok) { Restore(); Refused = true; return false; } now = want; Refused = false; return true;
         }
         public void Restore()

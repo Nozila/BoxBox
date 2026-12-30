@@ -58,6 +58,28 @@ impl Json {
         }
     }
 
+    /// As it goes in a file.
+    pub fn write(&self) -> String {
+        match self {
+            Json::Null => "null".to_owned(),
+            Json::Bool(b) => b.to_string(),
+            Json::Number(n) => n.to_string(),
+            Json::Text(s) => quoted(s),
+            Json::List(l) => format!("[{}]", l.iter().map(Json::write).collect::<Vec<_>>().join(",")),
+            Json::Map(l) => format!("{{{}}}", l.iter().map(|(n, v)| format!("{}:{}", quoted(n), v.write())).collect::<Vec<_>>().join(",")),
+        }
+    }
+
+    /// Puts this in the place of what the field had. Whatever else is there stays as it was.
+    pub fn put(&mut self, name: &str, value: Json) {
+        if let Json::Map(l) = self {
+            match l.iter_mut().find(|(n, _)| n == name) {
+                Some((_, v)) => *v = value,
+                None => l.push((name.to_owned(), value)),
+            }
+        }
+    }
+
     /// A field with text, "" when it is not there or is "null".
     pub fn text(&self, name: &str) -> String {
         let s = self.get(name).and_then(Json::str).unwrap_or("").trim();
@@ -253,6 +275,16 @@ mod tests {
         let s = "a \"b\" \\ c\n\t\u{1}é 😀 / {}";
         assert_eq!(Json::read(&quoted(s)), Some(Json::Text(s.to_owned())));
         assert_eq!(Json::read(r#""\u00e9\ud83d\ude00\ud83dx""#), Some(Json::Text("é😀\u{FFFD}x".to_owned())));
+    }
+
+    #[test]
+    fn what_was_read_is_written_the_same() {
+        let s = r#"{"a":[1,2.5,null,true],"b":"x \"y\"","c":{}}"#;
+        let mut j = Json::read(s).expect("JSON");
+        assert_eq!(j.write(), s);
+        j.put("b", Json::Null);
+        j.put("d", Json::Number(300_000_000.0));
+        assert_eq!(j.write(), r#"{"a":[1,2.5,null,true],"b":null,"c":{},"d":300000000}"#);
     }
 
     #[test]

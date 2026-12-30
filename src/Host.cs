@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Agente, jogos e controle do computador")]
 [assembly: AssemblyProduct("Box Box")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("4.8.0.1")]
+[assembly: AssemblyVersion("4.9.0.0")]
 
 namespace BoxBox
 {
@@ -173,7 +173,7 @@ namespace BoxBox
             quick = new QuickMenu(delegate { return config; }, delegate { return latest; }, delegate(string page) { return QuickMenu.Build(page, config, latest ?? new Stats(), lights.KeyboardType != 0, true, delegate(Action<Config> change) { config = link.Read(); change(config); Mine(); }, delegate(string to) { Open(to); }, delegate { bench.Toggle(); monitor.Resume(); }, Leave_); });
             tray.MouseUp += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Right) quick.Pop(Cursor.Position); }; tray.Visible = true;
 
-            pulse.Interval = 120000; pulse.Tick += delegate { Again_(); Muse(); }; pulse.Start();
+            pulse.Interval = 120000; pulse.Tick += delegate { bool back = seat.Really(Presence_.Here()); Places_(); if (back) Back_(false); Again_(); Muse(); }; pulse.Start();
             strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); Hud.Put(config, Playing_, (Hud.Level(config, Playing_) + 1) % (Hud.Own + 1)); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = Hud.Level(config, Playing_); Hud.Put(config, Playing_, was > 0 ? 0 : hidden); if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; overlay.Placed = delegate(int x, int y) { config = link.Read(); config.Hud.X = x; config.Hud.Y = y; Mine(); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; Reach.One.Game = monitor.GameId; Mood see = Seen_(s); if (see != trayMood) ui.Post(delegate { if (quitting) return; trayMood = see; Dress(); }, null); strip.Tick(c, s); s.Tape = booth.Look(s.Fps, s.Name ?? s.Game); TapeState reel = s.Tape; if (s.Game != null && knock.Shown) ui.Post(delegate { knock.Hide(); }, null); if (reel != null || glim.Shown) ui.Post(delegate { if (!quitting) glim.Tick(reel, config.Tape.Corner, monitor.InFront()); }, null); GameProfile own = s.Game == null ? null : config.Game(s.Key); easel.Tick(own == null || !config.Has("games") ? null : own.Look, Screens_.Front(), s.Game != null && monitor.InFront()); if (s.Problem == null && easel.Problem != null) s.Problem = easel.Problem; stint.Look(ring, s); c = Hud.For(c, s.Key); string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s = s.Aside(news); } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
             monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell(Lang.T("A placa ficou ") + (minutes == 1 ? Lang.T("1 minuto") : minutes + Lang.T(" minutos")) + Lang.T(" na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico.")); }, null); };
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
@@ -182,14 +182,13 @@ namespace BoxBox
             On(link.Changed, delegate { monitor.Watching = Repose.Reads(link.Watching, false, Eyes.Dark); int c = link.Command; if (c == 1 || c == 3 || c == 40 || c == 41) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = Lang.T("O modo estabilidade está ligado. Desligue antes de procurar um undervolt."); else if ((c == 1 || c == 40) && bad > 0) note = Lang.T("A placa caiu ") + (bad == 1 ? Lang.T("1 vez") : bad + Lang.T(" vezes")) + Lang.T(" nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."); else { note = null; tuner.Bad = config.GpuBad; tuner.Start(c >= 40 ? link.Read().GpuCurve : null); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); else if (c == 7) Open(); else if (c >= Clip.Toggle && c <= Clip.Go) Film_(c); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, delegate { if (!monitor.Held) Quit(); }); /* asked from outside: an update, an installer. Never in the middle of a game; the person has the menu for that */
             Microsoft.Win32.SystemEvents.SessionSwitch += delegate(object o, Microsoft.Win32.SessionSwitchEventArgs e)
             {
-                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) { shut = true; engine.Locked(true); }
-                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) { shut = false; engine.Locked(false); }
+                bool back = seat.Told(e.Reason); if (back) { engine.Refresh(); monitor.Resend(); } Places_(); if (back) ui.Post(delegate { Back_(false); }, null); /* the other user may have another program that changed the lights and the card */
             };
-            Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(Repose.Whole(false, e.Mode == Microsoft.Win32.PowerModes.Resume)); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
+            Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(Repose.Whole(false, e.Mode == Microsoft.Win32.PowerModes.Resume)); if (e.Mode == Microsoft.Win32.PowerModes.Resume) Back_(true); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
             Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); easel.Back(); Save(); mice.Rest(); monitor.ForgetInterruption(); };
             sentry = new Sentry(delegate { return monitor.InGame; }, delegate(string say, bool phone) { ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (phone) Away_(say, null, "cams"); }, null); }); sentry.Send = delegate(string say, string photo) { ui.Post(delegate { if (!quitting) Away_(say, photo, "cams"); }, null); }; if (config.Has("day")) sentry.Start(); Doorman.Start();
-            eyes = new Eyes(delegate(bool dark) { if (quitting) return; engine.Wake(); monitor.Watching = Repose.Reads(link.Watching, false, dark); if (!dark) { strip.Check(); monitor.Resume(); } });
-            Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = Repose.First; rounds.Tick += delegate { rounds.Interval = Repose.Round; Rounds(Repose.Whole(true, false)); }; rounds.Start(); Idle_(); Rounds(Repose.Whole(false, false)); if (open) Open(); ui.Post(delegate { if (!quitting) Ring(); }, null); // the diary is read after the window was asked to open, and not before
+            eyes = new Eyes(delegate(bool dark) { if (quitting) return; engine.Wake(); monitor.Watching = Repose.Reads(link.Watching, false, dark); if (!dark) { strip.Check(); monitor.Resume(); Back_(false); } }); /* some notebooks only turn the screen off to sleep, and never say that they slept */
+            seat.Really(Presence_.Here()); Places_(); Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = Repose.First; rounds.Tick += delegate { rounds.Interval = Repose.Round; Rounds(Repose.Whole(true, false)); }; rounds.Start(); Idle_(); Rounds(Repose.Whole(false, false)); if (open) Open(); ui.Post(delegate { if (!quitting) Ring(); }, null); // the diary is read after the window was asked to open, and not before
         }
         readonly Sentry sentry; readonly Eyes eyes;
         /// The network of the house, by itself, only when the person asked for that. Somebody that had never been there is told once.
@@ -221,7 +220,7 @@ namespace BoxBox
         /// whole: also what is heavy (Repose.Whole). The cable is seen every time.
         void Rounds(bool whole)
         {
-            if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); if (!renewTold) { renewTold = true; string told = Renew.Told(Path.GetDirectoryName(file)); if (told != null) Tell(told); } if (!whole) return; Renew_(); House_(); Stroll_(); if (!monitor.InGame) ThreadPool.QueueUserWorkItem(delegate { try { if (Depot.Waiting) Depot.Finish(); } catch (Exception) { } }); /* what came with Steam open is handed over after it closes */ if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
+            if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); if (!renewTold) { renewTold = true; string told = Renew.Told(Path.GetDirectoryName(file)); if (told != null) Tell(told); } if (!whole) return; Renew_(); Part_(); House_(); Stroll_(); if (!monitor.InGame) ThreadPool.QueueUserWorkItem(delegate { try { if (Depot.Waiting) Depot.Finish(); } catch (Exception) { } }); /* what came with Steam open is handed over after it closes */ if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
             {
                 try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; string chip = DriverNews.Chip(); DriverNews n = DriverNews.Ask(chip); if (n.Problem != null) return; DriverCase why = n.Version == seen ? null : DriverCase.Of(mine, since, n, Path.GetDirectoryName(file), chip, DateTime.Now); bool worth = why != null && why.Worth; Store.Write(stamp, worth ? n.Version : seen); if (worth) /* a version with nothing for this person is not news */ ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + ". " + why.Text + Lang.T(" Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             });
@@ -231,6 +230,13 @@ namespace BoxBox
         {
             if (!CardLib.Any || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } if (!CardLib.Settled(DateTime.UtcNow) || !CardLib.Free(monitor.Held, open, Reach.Busy || Speech.Busy || Chore.Busy || tuner.Active || Haul.Busy, knock.Shown, Sensors.IdleSeconds())) return;
             try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--reopen quiet") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { }
+        }
+        DateTime knocked;
+        /// The part with permission is older than this program: it is told to look for the published one. It takes no order about which, and here nobody waits for the answer.
+        void Part_()
+        {
+            string home = Path.GetDirectoryName(file), part = Setup.New; if (monitor.Held || (DateTime.UtcNow - knocked).TotalMinutes < 61 || !Setup.Current || !Steward.Knows(part)) return; double use = link.Stats.GpuUse; bool others = Presence_.Crowd() && (use < 0 || use >= Parting.Light); /* the game of another user is not seen from here */
+            if (!Steward.Worth(true, Steward.On(home), Renew.Mine, Install.Number(Setup.Helper), false, others)) return; knocked = DateTime.UtcNow; ThreadPool.QueueUserWorkItem(delegate { try { if (!Handover.Game(home)) Setup.RunTask(Steward.Task); } catch (System.ComponentModel.Win32Exception) { } catch (IOException) { } });
         }
         volatile bool renewing; bool renewTold;
         /// Once a day asks for a newer version. By itself it only goes in with the window closed, no game and nobody at the computer.
@@ -257,16 +263,23 @@ namespace BoxBox
         void Use() { Config c = config.Working(); Dress(); Keys_(); Extras_(c); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); lamps.Like(Sonix.Twin(c)); lamps.Taste(c.Lamps); lamps.Enable(c.Has("keys") && c.Match); mice.Apply(c.Mouse); monitor.Apply(c); save.Stop(); save.Start(); }
         void Save()
         {
+            if (Store.Shut(file)) { Config had = Config.Load(file); if (!Store.Shut(file)) { config = had; Mine(); Tell(Lang.T("As suas preferências não abriram quando o Box Box começou. Agora abriram, e voltaram a valer.")); return; } }
             if (!Store.Write(file, config.Json(), true)) Tell(Lang.T("Não consegui salvar as preferências. Veja se o disco está cheio ou se a pasta do Box Box está protegida."));
         }
         readonly System.Windows.Forms.Timer bell = new System.Windows.Forms.Timer(); volatile string ringing; DateTime quiet; bool woke; /* what it was doing when it closed was already looked at */ readonly HashSet<string> rung = new HashSet<string>(); // ringing: what is being shown over the game
         /// Says what has come due and sleeps until the next one. With nothing marked, it does not wake at all.
+        readonly Presence_ seat = new Presence_();
+        /// Two users of Windows may have this program open at the same time. Only the one of who is in front touches lights, fans and card.
+        void Places_() { bool away = seat.Away; if (shut != seat.Shut) { shut = seat.Shut; engine.Locked(shut); } if (away) tuner.Cancel(); engine.Yielded = away; lamps.Yielded = away; monitor.Yielded = away; }
+        /// Somebody is here again: what came due meanwhile is said now, and the phone is listened to now, and not when the clocks of before end.
+        readonly Missed_ missed = new Missed_();
+        void Back_(bool slept) { if (quitting) return; string late = missed.Take(seat.Away); if (late != null) { Over(late, DateTime.Now); Tell(Short(late)); } Ring(); mail.Back(slept); }
         void Ring()
         {
             if (quitting) return; mail.Look(); bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try
             {
                 if (!woke) { bool kept; string home = Path.GetDirectoryName(where); stopped = Midst.Stopped(home); if (File.Exists(where)) Diary.Edit(where, delegate(Diary d) { Chore.Wake(d, now, stopped != null); Goal.Wake(d, now, stopped); }, out kept); woke = true; Middle_(where); if (!Midst.Any(home)) stopped = null; Midst.Forget(home); } List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Chores.Count > 0) Work_(where, news.Chores, news.Aloud); Look_(where, news.Aloud); if (news.Goal != null) Pursue(where, news.Goal, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
-                if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; string all = string.Join("\n", say.ToArray()); Tell(Short(all)); Away_(all, null, "day"); if (news.Aloud) Aloud(); else System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
+                if (seat.Away) { missed.Add(say); if (news.Show != null) missed.Add(new string[] { news.Show }); } if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; string all = string.Join("\n", say.ToArray()); Tell(Short(all)); Away_(all, null, "day"); if (news.Aloud) Aloud(); else if (!seat.Away) System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
             }
             catch (IOException) { wait = 5; } catch (UnauthorizedAccessException) { wait = 60; }
             if (wait >= 0) { bell.Interval = (int)(Math.Min(60, Math.Max(.2, wait)) * 1000); bell.Start(); } // at most a minute, because a sleeping computer stops the count
@@ -298,7 +311,7 @@ namespace BoxBox
             if (quitting || voice != null && !voice.HasExited || (DateTime.Now - voiceAt).TotalSeconds < 4 || !Parcel.Get("motor").Here) return; voiceAt = DateTime.Now; Process p = voice = Launch("--voice"); if (p == null) return; p.EnableRaisingEvents = true; p.Exited += delegate { ui.Post(delegate { if (!quitting && p.ExitCode != 0 && (DateTime.Now - voiceAt).TotalSeconds > 30) Ring(); }, null); };
         }
         /// Speaks the last line of the conversation in a process of its own, so that this one stays small.
-        void Aloud() { using (Launch("--say")) { } }
+        void Aloud() { if (seat.Away) return; /* another person would hear it */ using (Launch("--say")) { } }
         readonly System.Windows.Forms.Timer pulse = new System.Windows.Forms.Timer(); volatile bool musing; readonly Drain battery = new Drain(); readonly Fetches fetches = new Fetches(); readonly List<Fetched> landed = new List<Fetched>(); readonly Upkeep upkeep = new Upkeep();
         DateTime proved; List<Nudge> proofs = new List<Nudge>(); // the test of the falls that is going on, looked at every half an hour
         /// Every two minutes: measures what only time shows, like the battery going and the downloads and, with the user at the computer, looks for something worth calling them for.
@@ -409,7 +422,7 @@ namespace BoxBox
         void Leave_() { string folder = Path.GetDirectoryName(file); List<string> doing = Chore.Doing; if (Reach.Busy || doing.Count > 0 || Midst.Any(folder)) Midst.Leave(folder, doing); Quit(); }
         void Quit()
         {
-            if (quitting) return; quitting = true; IdleEnd_(); link.Closing = true; sentry.Dispose(); eyes.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); knock.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); Handover after = monitor.After; if (after != null && after.Owes) try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--after " + System.Diagnostics.Process.GetCurrentProcess().Id) { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { } gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; IdleEnd_(); link.Closing = true; sentry.Dispose(); eyes.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); knock.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); Handover after = monitor.After; if (after != null && after.Owes) try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--after " + System.Diagnostics.Process.GetCurrentProcess().Id + " " + after.Pack()) { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { if (!after.Kept) after.Board(new Firmware()); } /* neither written down nor waited for: the notebook goes back now, and the card stays as it is */ gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
         }
     }
 
@@ -468,13 +481,14 @@ namespace BoxBox
         static int Go(string[] args)
         {
             string mode = args.Length > 0 ? args[0] : ""; if (Array.IndexOf(new string[] { "--test", "--shot", "--probe", "--slides", "--painel", "--prepare", "--gpu" }, mode) >= 0) Lang.Use(Environment.GetEnvironmentVariable("BOXBOX_TESTE_IDIOMA") == "en" ? "en" : "pt"); // the tests are written in Portuguese, and so is what the helper answers
+            if (mode == Escort.Mode) { try { return Escort.Run(); } catch (Exception) { return 4; } } if (mode == Custody.Mode) { try { return Custody.Run(); } catch (Exception) { return 4; } } if (mode == Steward.Mode) { try { return Steward.Run(); } catch (Exception) { return 4; } } if (mode == Steward.Alive) { try { return Steward.Live(); } catch (Exception) { return 4; } } // before anything that reads what is the person's
             if (mode == "--test" && args.Length >= 2) return RunTests(args[1], args.Length > 2 ? int.Parse(args[2]) : 0);
             if (mode == "--shot" && args.Length == 4) return RunShot(args[1], args[2], args[3]);
             if (mode == "--probe" && args.Length == 2) return Probe(args[1]);
             if (mode == "--slides" && args.Length == 3) return RunSlides(args[1], args[2]);
             if (mode == "--painel" && args.Length == 2) return Board.Export(Path.GetFullPath(args[1]));
             if (mode == "--prepare") { try { return Setup.Prepare(args.Length > 1 ? args[1] : null); } catch (Exception) { return 4; } }
-            if (mode == "--gpu") return GpuHelper.Run(); if (mode == "--steam") return Valve.Run(args); if (mode == "--after") { int was; return Handover.Wait(Path.GetDirectoryName(Install.Self), args.Length > 1 && int.TryParse(args[1], out was) ? was : 0); }
+            if (mode == "--gpu") return GpuHelper.Run(); if (mode == "--steam") return Valve.Run(args); if (mode == "--after") { int was; return Handover.Wait(Path.GetDirectoryName(Install.Self), args.Length > 1 && int.TryParse(args[1], out was) ? was : 0, args.Length > 2 ? args[2] : null); }
             if (mode == "--load" && args.Length == 2) { int wrong; using (GpuLink l = new GpuLink(args[1], false)) return Load.Run("NVIDIA", 262144, l, 0, out wrong); }
             if (mode == "--window") return RunWindow();
             if (mode == "--voice") return RunVoice(args.Length > 1 && args[1] == "once");

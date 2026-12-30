@@ -24,7 +24,7 @@ namespace BoxBox
         /// What there is to know now. The request is what stands out: it is how somebody sees that it was not for it, or that it was heard wrong.
         void Heeds_()
         {
-            int s = heed.State; string asked = Which.Cover(heed.Asked), who = heed.Who; if (s == Musing.Hearing && folder != null) { if (pulse == null) pulse = new Pulse(); asked = pulse.Open ? pulse.Text : ""; } last = asked; bool says = s == Musing.Answering; string top = Musing.Tell(s, heed.Seconds, says ? null : heed.Step), main = says ? Spot.Short(heed.Said, 420) : asked == "" ? Lang.T("Pode falar.") : Spot.Short(asked, 220), low = says ? Spot.Short(asked, 90) : who;
+            int s = heed.State; string asked = Which.Cover(heed.Asked), who = heed.Who; if (s == Musing.Hearing && folder != null) { if (pulse == null) pulse = new Pulse(); asked = pulse.Open && pulse.Meant ? pulse.Text : ""; } last = asked; bool says = s == Musing.Answering; string top = Musing.Tell(s, heed.Seconds, says ? null : heed.Step), main = says ? Spot.Short(heed.Said, 420) : asked == "" ? Lang.T("Pode falar.") : Spot.Short(asked, 220), low = says ? Spot.Short(asked, 90) : who;
             if (tag.Text != top) tag.Text = top; if (line.Text != main) line.Text = main; if (reason.Text != low) reason.Text = low; reason.Visibility = low == "" ? Visibility.Collapsed : Visibility.Visible; line.FontWeight = says ? FontWeights.Normal : FontWeights.SemiBold; Mood m = s == Musing.Hearing ? Mood.Listening : says ? Mood.Speaking : Temper.Working(heed.Step, false); if (face.Mood != m) face.Mood = m;
         }
         /// Looked at five times a second while the bar shows it.

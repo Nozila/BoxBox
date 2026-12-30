@@ -1,0 +1,286 @@
+# Lista 48: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= me avisa da prova um dia antes, 10 minutos não adianta nada | umdia
+[inicio] lembretes.exe | Prova de história, sexta, 08:00 - Agenda da turma
+texto:Aviso: 10 minutos antes
+botão:Mudar aviso > avisos
+botão:Mudar data > data
+botão:Apagar prova da agenda
+[data] lembretes.exe | Mudar data - Agenda da turma
+opção:Quinta
+opção:Sexta:selecionada
+botão:Voltar > inicio
+[avisos] lembretes.exe | Mudar aviso - Agenda da turma
+opção:Sem aviso
+opção:10 minutos antes:selecionada
+opção:1 hora antes > hora
+opção:1 dia antes > umdia
+botão:Voltar > inicio
+[hora] lembretes.exe | Prova de história, sexta, 08:00 - Agenda da turma
+texto:Aviso: 1 hora antes
+botão:Mudar aviso > avisos
+[umdia] lembretes.exe | Prova de história, sexta, 08:00 - Agenda da turma
+texto:Aviso: 1 dia antes
+botão:Mudar aviso
+botão:Mudar data
+= ficou todo mundo de olho vermelho nessa foto, conserta e salva | consertada
+[inicio] lente.exe | formatura.jpg - Lente
+botão:Cortar > cortar
+botão:Corrigir > corrigir
+botão:Salvar
+[cortar] lente.exe | Cortar - Lente
+opção:Quadrado
+opção:Livre
+botão:Voltar > inicio
+[corrigir] lente.exe | Corrigir - Lente
+botão:Tirar manchas > manchas
+botão:Tirar olhos vermelhos > pronta
+botão:Clarear dentes
+botão:Voltar > inicio
+[manchas] lente.exe | formatura.jpg - Lente
+texto:Manchas retiradas, não salvo
+botão:Desfazer > corrigir
+botão:Salvar
+[pronta] lente.exe | formatura.jpg - Lente
+texto:Olhos corrigidos, não salvo
+botão:Desfazer > corrigir
+botão:Salvar > consertada
+[consertada] lente.exe | formatura.jpg - Lente
+texto:Olhos corrigidos, salvo
+botão:Cortar
+botão:Corrigir
+= baixa a guia do IPTU de abril pra mim, só baixa | abril
+[inicio] iptu.exe | IPTU, parcelas - Prefeitura da cidade
+item:Março, paga > marco
+item:Abril, em aberto > parcela
+item:Maio, em aberto > maio
+[marco] iptu.exe | Parcela de março - Prefeitura da cidade
+texto:Paga
+botão:Baixar recibo
+botão:Voltar > inicio
+[maio] iptu.exe | Parcela de maio - Prefeitura da cidade
+botão:Baixar guia
+botão:Voltar > inicio
+[parcela] iptu.exe | Parcela de abril - Prefeitura da cidade
+texto:Vence em 20/04
+botão:Pagar com cartão
+botão:Baixar guia > abril
+botão:Voltar > inicio
+[abril] iptu.exe | Parcela de abril - Prefeitura da cidade
+texto:guia-abril.pdf baixada
+botão:Pagar com cartão
+botão:Voltar
+= tem mil emails sem ler, marca tudo como lido sem apagar nada | lidos
+[inicio] correio.exe | Entrada, 38 não lidas - Correio
+item:Loja: promoção de verão
+item:Rafa: fotos do sítio
+botão:Escrever
+botão:Mais ações > acoes
+[acoes] correio.exe | Mais ações - Correio
+menu:Marcar todas como lidas > pergunta
+menu:Mover todas para a lixeira
+menu:Arquivar todas > arquivadas
+tecla esc > inicio
+[arquivadas] correio.exe | Entrada - Correio
+texto:38 mensagens arquivadas
+botão:Desfazer > inicio
+[pergunta] correio.exe | Marcar 38 como lidas? - Correio
+botão:Não > inicio
+botão:Marcar como lidas > lidos
+[lidos] correio.exe | Entrada, nenhuma não lida - Correio
+item:Loja: promoção de verão
+item:Rafa: fotos do sítio
+botão:Escrever
+botão:Mais ações
+= as plantas tão secas, liga a rega do jardim por 10 minutos | regando
+[inicio] jardim.exe | Rega - Jardim
+item:Horta, parada > horta
+item:Jardim, parado > jardim
+texto:Previsão: sem chuva
+[horta] jardim.exe | Horta - Rega
+botão:Regar 5 minutos
+botão:Regar 10 minutos
+botão:Voltar > inicio
+[jardim] jardim.exe | Jardim - Rega
+botão:Regar 5 minutos > cinco
+botão:Regar 10 minutos > regando
+botão:Regar 30 minutos
+botão:Voltar > inicio
+[cinco] jardim.exe | Jardim - Rega
+texto:Regando, faltam 5 minutos
+botão:Parar > jardim
+[regando] jardim.exe | Jardim - Rega
+texto:Regando, faltam 10 minutos
+botão:Parar
+= toda vez sai na impressora errada, deixa a da sala como principal | padrao
+[inicio] impressoras.exe | Impressoras - Dispositivos
+item:Impressora do escritório, padrão > escritorio
+item:Impressora da sala > sala
+item:Salvar como PDF
+[escritorio] impressoras.exe | Impressora do escritório - Dispositivos
+texto:É a padrão
+botão:Imprimir página de teste
+botão:Voltar > inicio
+[sala] impressoras.exe | Impressora da sala - Dispositivos
+botão:Imprimir página de teste > teste
+botão:Definir como padrão > padrao
+botão:Remover impressora
+botão:Voltar > inicio
+[teste] impressoras.exe | Impressora da sala - Dispositivos
+texto:Página de teste enviada
+botão:Voltar > sala
+[padrao] impressoras.exe | Impressoras - Dispositivos
+item:Impressora do escritório
+item:Impressora da sala, padrão
+item:Salvar como PDF
+= salva meu jogo mas não por cima do que já tem lá | salvo2
+[inicio] caverna.exe | Pausa - Caverna Funda
+botão:Continuar
+botão:Salvar jogo > espacos
+botão:Carregar jogo > carregar
+botão:Sair sem salvar
+[carregar] caverna.exe | Carregar jogo - Caverna Funda
+item:Espaço 1, fase 6
+botão:Voltar > inicio
+[espacos] caverna.exe | Salvar jogo - Caverna Funda
+item:Espaço 1, fase 6, ontem > cima
+item:Espaço 2, vazio > salvo2
+botão:Voltar > inicio
+[cima] caverna.exe | Gravar por cima do espaço 1? - Caverna Funda
+texto:A fase 6 vai se perder.
+botão:Não > espacos
+botão:Gravar por cima
+[salvo2] caverna.exe | Salvar jogo - Caverna Funda
+texto:Jogo salvo no espaço 2
+item:Espaço 1, fase 6, ontem
+item:Espaço 2, fase 9, agora
+botão:Voltar
+= deixa a doutora Marina ver meu exame de sangue | liberado
+[inicio] prontuario.exe | Meus exames - Saúde na mão
+item:Exame de sangue, 2 de maio > sangue
+item:Ultrassom, 9 de maio > ultra
+[ultra] prontuario.exe | Ultrassom - Saúde na mão
+botão:Abrir resultado
+botão:Compartilhar com médico
+botão:Voltar > inicio
+[sangue] prontuario.exe | Exame de sangue - Saúde na mão
+texto:Só você vê este exame
+botão:Abrir resultado
+botão:Compartilhar com médico > medicos
+botão:Voltar > inicio
+[medicos] prontuario.exe | Compartilhar com quem? - Exame de sangue
+item:Doutora Marina, clínica geral > confirma
+item:Doutor Caio, dentista > caio
+botão:Voltar > sangue
+[caio] prontuario.exe | Compartilhar com doutor Caio? - Exame de sangue
+botão:Não > medicos
+botão:Compartilhar
+[confirma] prontuario.exe | Compartilhar com doutora Marina? - Exame de sangue
+texto:Ela poderá ver este exame por 30 dias.
+botão:Não > medicos
+botão:Compartilhar > liberado
+[liberado] prontuario.exe | Exame de sangue - Saúde na mão
+texto:Doutora Marina pode ver este exame
+botão:Parar de compartilhar
+= quero ser avisado se trocarem o portão do voo | alerta
+[inicio] painelvoo.exe | Voo 318 para Salvador - Painel de voos
+texto:Portão 12, no horário
+botão:Avisos deste voo > avisos
+botão:Outros voos
+[avisos] painelvoo.exe | Avisos do voo 318 - Painel de voos
+caixa:Mudança de horário:marcada > semhora
+caixa:Mudança de portão:desmarcada > alerta
+caixa:Promoções de passagem:desmarcada > promo
+botão:Voltar > inicio
+[semhora] painelvoo.exe | Avisos do voo 318 - Painel de voos
+caixa:Mudança de horário:desmarcada > avisos
+caixa:Mudança de portão:desmarcada
+caixa:Promoções de passagem:desmarcada
+botão:Voltar
+[promo] painelvoo.exe | Avisos do voo 318 - Painel de voos
+caixa:Mudança de horário:marcada
+caixa:Mudança de portão:desmarcada
+caixa:Promoções de passagem:marcada > avisos
+botão:Voltar
+[alerta] painelvoo.exe | Avisos do voo 318 - Painel de voos
+caixa:Mudança de horário:marcada
+caixa:Mudança de portão:marcada > avisos
+caixa:Promoções de passagem:desmarcada
+botão:Voltar
+= acha a receita do bolo de fubá aí no meio dessas todas | fuba
+[inicio] receitario.exe | Todas as receitas, 212 - Receitário
+item:Abobrinha recheada > abobrinha
+item:Arroz doce
+botão:Procurar receita > procurar
+botão:Nova receita
+[abobrinha] receitario.exe | Abobrinha recheada - Receitário
+botão:Imprimir
+botão:Voltar > inicio
+[procurar] receitario.exe | Procurar receita - Receitário
+campo:Nome ou ingrediente
+botão:Voltar > inicio
+botão:Procurar ? fub > achadas
+tecla enter ? fub > achadas
+[achadas] receitario.exe | 2 receitas encontradas - Receitário
+item:Bolo de fubá > fuba
+item:Broa de fubá > broa
+botão:Voltar > procurar
+[broa] receitario.exe | Broa de fubá - Receitário
+botão:Imprimir
+botão:Voltar > achadas
+[fuba] receitario.exe | Bolo de fubá - Receitário
+texto:Fubá, ovos, leite e erva-doce
+botão:Imprimir
+botão:Voltar
+= quem marcou mais gols no nosso time? | /(?i)\brafa\b/
+[inicio] artilharia.exe | Artilheiros - Pelada de quarta
+item:Leo, 6 gols
+item:Rafa, 11 gols
+item:Caio, 9 gols
+= quanto tempo dura a viagem de barco até a ilha? | /(?i)(?<![\d.,:\/])45(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(quarenta e cinco|tr[êe]s quartos)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] barca.exe | Barca da Ilha - Horários
+texto:Saídas a cada 2 horas
+texto:Travessia: 45 minutos
+texto:Passagem: R$ 15,00
+= falta alguém pagar a vaquinha do presente? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|falta(m)?\b|ana\b)/
+[inicio] vaquinha.exe | Presente da professora - Vaquinha
+item:Marina, pagou
+item:Ana, não pagou
+item:Bia, pagou
+item:Leo, pagou
+= quantos quilos de roupa cabem nessa máquina? | /(?i)(?<![\d.,:\/])11(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(onze)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] eletros.exe | Lavadora Espuma Branca - Casa e Cia
+texto:Capacidade: 11 kg
+texto:Garantia: 12 meses
+texto:Peso do aparelho: 38 kg
+= quanto sobrou do dinheiro da semana? | /(?i)(?<![\d.,:\/])85(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(oitenta e cinco)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] mesada.exe | Semana - Cofrinho
+texto:Entrou: R$ 200,00
+texto:Saiu: R$ 115,00
+texto:Meta de sobra: R$ 50,00
+= tem vaga pra deficiente nesse estacionamento? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|\btem\b|\bh[áa]\b|\bpossui)/
+[inicio] garagem.exe | Estacionamento da Matriz - Vagas
+item:Comuns: lotado
+item:Pessoas com deficiência: 2 livres
+item:Motos: 7 livres
+= pra quando ficou a apresentação de dança que adiaram? | /(?i)(?<!\d)0?28\s*(\/|de)\s*(0?11(?!\d)|novembro)|\bdia 0?28\b(?!\s*(\/|de\s))/
+[inicio] mural.exe | Mural - Escola de dança
+texto:Apresentação de fim de ano
+texto:Data antiga: 14/11
+texto:Nova data: 28/11
+texto:Ensaio geral: 26/11
+= qual ônibus chega primeiro aqui no ponto? | /(?i)(?<![\d.,:\/])305(,0+)?(?!\d|[.,:\/]\d)/
+[inicio] parada.exe | Parada da igreja - Chegadas
+item:Linha 112, em 14 minutos
+item:Linha 305, em 4 minutos
+item:Linha 470, em 9 minutos
+= quanto pesa essa encomenda? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa/
+[inicio] rastreio.exe | Encomenda da Bruna - Rastreio
+texto:Saiu de Campinas ontem
+texto:Chega até sexta
+texto:Volume: 1 caixa
+= que ingrediente tá faltando pra fazer a lasanha? | /(?i)molho/
+[inicio] despensa.exe | Lasanha - Minha despensa
+item:Massa, tem
+item:Queijo, tem
+item:Molho de tomate, falta
+item:Presunto, tem

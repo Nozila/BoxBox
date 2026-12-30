@@ -39,6 +39,39 @@ namespace BoxBox
         internal static bool Reads(bool page, bool minimized, bool dark) { return page && !minimized && !dark; }
     }
 
+    /// What came due while another user of Windows had the screen. It was said where nobody could see it, so it is said again, once, when this person is back.
+    sealed class Missed_
+    {
+        readonly List<string> all = new List<string>(); internal void Add(IEnumerable<string> l) { foreach (string s in l) if (!string.IsNullOrEmpty(s) && !all.Contains(s)) all.Add(s); if (all.Count > 20) all.RemoveRange(0, all.Count - 20); }
+        /// null: nothing.
+        internal string Take(bool away) { if (away || all.Count == 0) return null; string s = Lang.T("Enquanto outro usuário estava na tela: ") + string.Join("; ", all.ToArray()); all.Clear(); return s; }
+    }
+    /// Is the person of this session in front of the computer? Locked and somewhere else are two things: who changes the user of Windows, or takes the computer from far away, may come back without Windows ever saying "unlocked".
+    internal sealed class Presence_
+    {
+        bool locked, off; internal bool Shut { get { return locked || off; } }
+        /// Somebody else has the screen, or nobody: locked is not enough, because then the computer is still of this person.
+        internal bool Away { get { return off; } }
+        /// What Windows answers now, for when the program opened behind another user or a notice was lost. True when the person has just come back.
+        internal bool Really(bool here) { bool was = Shut; off = !here; return was && !Shut; }
+        [DllImport("wtsapi32", EntryPoint = "WTSQuerySessionInformationW")] static extern bool Ask_(IntPtr server, int session, int what, out IntPtr answer, out int size); [DllImport("wtsapi32", EntryPoint = "WTSFreeMemory")] static extern void Free_(IntPtr p);
+        /// Is this session the one that has a screen? Any doubt is a yes: the program goes on as always.
+        internal static Func<bool> Here = delegate { try { IntPtr p; int n; if (!Ask_(IntPtr.Zero, -1, 8, out p, out n) || p == IntPtr.Zero) return true; try { return n < 4 || Marshal.ReadInt32(p) != 4; } finally { Free_(p); } } catch (DllNotFoundException) { return true; } catch (EntryPointNotFoundException) { return true; } }; // 8: state of the connection; 4: disconnected
+        [StructLayout(LayoutKind.Sequential)] struct Seat_ { public int Id; public IntPtr Name; public int State; } [DllImport("wtsapi32", EntryPoint = "WTSEnumerateSessionsW")] static extern bool Seats_(IntPtr server, int zero, int version, out IntPtr list, out int count);
+        /// Does another user of Windows have a session, in front or behind? Then a game may be open there, and nobody here can see it. Any doubt is a yes: who asks only waits for the card to rest.
+        internal static Func<bool> Crowd = delegate { try { IntPtr p; int n, me; using (System.Diagnostics.Process q = System.Diagnostics.Process.GetCurrentProcess()) me = q.SessionId; if (!Seats_(IntPtr.Zero, 0, 1, out p, out n)) return true; try { for (int i = 0; i < n; i++) { Seat_ s = (Seat_)Marshal.PtrToStructure(new IntPtr(p.ToInt64() + (long)i * Marshal.SizeOf(typeof(Seat_))), typeof(Seat_)); if (s.Id != 0 && s.Id != me && (s.State == 0 || s.State == 4)) return true; } return false; } finally { Free_(p); } } catch (DllNotFoundException) { return true; } catch (EntryPointNotFoundException) { return true; } }; // 0: the services of Windows; 0 and 4: in use, and left open
+        /// True when the person has just come back.
+        internal bool Told(Microsoft.Win32.SessionSwitchReason r)
+        {
+            bool was = Shut; switch (r)
+            {
+                case Microsoft.Win32.SessionSwitchReason.SessionLock: locked = true; break; case Microsoft.Win32.SessionSwitchReason.SessionUnlock: locked = off = false; break;
+                case Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect: case Microsoft.Win32.SessionSwitchReason.RemoteDisconnect: off = true; break; case Microsoft.Win32.SessionSwitchReason.ConsoleConnect: case Microsoft.Win32.SessionSwitchReason.RemoteConnect: off = false; break;
+            }
+            return was && !Shut;
+        }
+    }
+
     /// The program in front that was already found not to be a game. Finding that out reads the lists of every store, and the same browser stays in front for hours: it is asked again only when another program comes, when the lists of the person change, or after a minute.
     internal sealed class Plain_
     {

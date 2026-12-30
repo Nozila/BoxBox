@@ -67,7 +67,7 @@ namespace BoxBox
             if (Past.Folder == null) return false; string f = Path.Combine(Past.Folder, Routine.Name); lock (gate) { try { DateTime t = File.Exists(f) ? File.GetLastWriteTimeUtc(f) : DateTime.MinValue; if (t != stamp || f != from) { stamp = t; from = f; taught = Routine.Load(f).FindAll(delegate(Routine r) { return r.Taught; }); } } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } return taught.Count > 0 && (Routine.Find(taught, text) ?? Routine.Fit(taught, text)) != null; }
         }
         static List<Routine> taught = new List<Routine>();
-        public static bool Keep(string file, string name, List<string> steps) { List<Routine> l = Routine.Load(file); string k = Routine.Key(name); l.RemoveAll(delegate(Routine r) { return Routine.Key(r.Request) == k; }); l.Add(new Routine { Request = name, Steps = steps, Time = Store.Stamp(DateTime.Now), Taught = true }); return Routine.Save(file, l); }
+        public static bool Keep(string file, string name, List<string> steps) { using (Store.Held(file)) { List<Routine> l = Routine.Load(file); string k = Routine.Key(name); l.RemoveAll(delegate(Routine r) { return Routine.Key(r.Request) == k; }); l.Add(new Routine { Request = name, Steps = steps, Time = Store.Stamp(DateTime.Now), Taught = true }); return Routine.Save(file, l); } }
     }
 
     /// Watches the user do something, only between "aprende" and "Terminei". It sees which button was clicked and the text a field ended up
