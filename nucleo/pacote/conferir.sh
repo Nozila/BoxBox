@@ -57,7 +57,9 @@ grep -q 'boxbox-linha do <request>' <<< "$("$1" --help)"
 plan=$("$1" do --plan-only rola para baixo)
 grep -q 'Scroll the screen' <<< "$plan"
 grep -q 'I did none of this' <<< "$plan"
-grep -Eq '^Processor: [0-9]+% in use$' <<< "$("$1" computer)"
+parts=$("$1" computer)
+echo "$parts"
+grep -Eq '^Processor: [0-9]+% in use$' <<< "$parts"
 test "$("$1" conversa note that the cable is new)" = 'Noted: the cable is new.'
 grep -q '^• Regar a horta$' <<< "$("$1" conversa my notes)"
 # What opens by itself is only a file of this person, that goes away when they say so. Here the program is in a temporary folder or
