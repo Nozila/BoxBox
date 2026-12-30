@@ -9595,3 +9595,11 @@ Este arquivo foi fechado por outra conta do Windows, ou em outro computador.	Thi
 O Windows não conseguiu cifrar agora, então nada foi gravado em texto comum.	Windows could not encrypt right now, so nothing was written in plain text.
 O Windows não abriu agora o que esta conta cifrou.	Windows did not open what this account encrypted right now.
 Isto mudou depois que você aprovou, então não usei. Veja o que é e aperte Tentar de novo, se confiar.	This changed after you approved it, so I did not use it. See what it is and press Try again, if you trust it.
+, em poucos traços	, in a few strokes
+, realista	, realistic
+, com muitos detalhes	, with a lot of detail
+. Falta: 	. Time left: 
+poucos segundos	a few seconds
+O traço saiu só como um ponto.	The stroke came out only as a dot.
+Não consegui montar esse desenho, então não risquei nada.	I could not put this drawing together, so I did not draw anything.
+Um clique na folha só deixaria um ponto, então não cliquei.	A click on the sheet would only leave a dot, so I did not click.
