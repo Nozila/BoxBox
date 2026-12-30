@@ -30,6 +30,7 @@ namespace BoxBox
             foreach (string line in Rows(screen))
             {
                 if (was.Contains(line)) continue; List<string> now = Talk.Words(line).ConvertAll<string>(Number); if (ask.Exists(delegate(string w) { return Digits(w) && w != "1" && !now.Contains(w); })) continue;
+                if (Whole(line, ask, old)) return line;
                 foreach (string before in was)
                 {
                     List<string> then = Talk.Words(before).ConvertAll<string>(Number); if (!now.Exists(delegate(string w) { return w.Length > 3 && !Digits(w) && then.Contains(w); })) continue; List<string> fresh = now.FindAll(delegate(string w) { return !then.Contains(w) && !Small.IsMatch(w); }); if (fresh.Count == 0 || !then.Exists(delegate(string w) { return !now.Contains(w); })) continue;
@@ -37,6 +38,31 @@ namespace BoxBox
                 }
             }
             return null;
+        }
+        static readonly Regex Cash = new Regex(@"(?:R\$|US\$|\$|€)\s?\d[\d.,]*");
+        /// "Racha em três partes iguais", and a line came saying "3 partes de R$ 30,00": every word of it is of the request, and what it costs is only what follows. The number has to be there, or a word more.
+        static bool Whole(string line, List<string> ask, List<string> old)
+        {
+            List<string> l = Talk.Words(Cash.Replace(line, " ")).ConvertAll<string>(Number).FindAll(delegate(string w) { return !Small.IsMatch(w); }); int words = 0, numbers = 0; bool fresh = false; foreach (string w in l) { string k = w; if (!ask.Exists(delegate(string x) { return Digits(k) || k.Length < 4 ? x == k : Wits.Twin_(x, k); })) return false; if (Digits(k)) numbers++; else if (k.Length > 3) words++; if (!old.Contains(k)) fresh = true; } return fresh && words > 0 && words + numbers > 1 && numbers > 0;
+        }
+        /// "No total, quanto deu o conserto?", with "Mão de obra: R$ 120,00" and "Madeira: R$ 85,00": all of them, when all are money that was charged and nothing on the screen says it by itself.
+        internal static string Total(string request, List<object[]> figures)
+        {
+            if (!Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:no total|ao todo|tudo junto|somando tudo|in total|altogether)\b") || Regex.IsMatch(Talk.Plain(request), @"\b(?:falt\w*|sobr\w+|rest\w+|left|menos|sem|without)\b")) return null; List<object[]> all = figures.FindAll(delegate(object[] o) { return ((string)o[2]).EndsWith("$") || (string)o[2] == "€"; });
+            if (all.Count < 2 || all.Count > 8 || all.Exists(delegate(object[] o) { return (string)o[2] != (string)all[0][2] || Regex.IsMatch(Talk.Plain((string)o[0]), @"\b(?:descont\w*|pag[oa]s?|entrada|sinal|saldo|limite|troco|antes|media|cada|parcela|por|orcamento|total|subtotal|credito|devolv\w*|discount|paid|balance|limit|average|each|per|budget)\b"); })) return null; return Wits.Sum("soma", null, all);
+        }
+        static readonly Regex Seats = new Regex(@"(\d+) (?:lugares|vagas|assentos|cadeiras|pessoas no maximo|seats|spots|places)\b"), Taken = new Regex(@"(\d+) (?:ocupad|inscrit|vendid|reservad|preenchid|confirmad|taken|sold|booked|filled)\w*");
+        /// "Ainda cabe mais gente no barco das dez?", with "Barco das 10:00, 12 lugares, 10 ocupados": yes, and how many. The only line that has both and is the one asked about.
+        internal static string Room(string request, string screen)
+        {
+            string t = Talk.Plain(request ?? ""); if (!t.Contains("?") || !Regex.IsMatch(t, @"\b(?:cabe|cabem|tem (?:vagas?|lugar(?:es)?)|(?:vagas?|lugar(?:es)?) (?:livres?|sobrando)|esta (?:cheio|cheia|lotad[oa])|lotou|any (?:seats|room)|is there room|full)\b") || Regex.IsMatch(t, @"\b(?:qual|quais|quant[oa]s?|which|how many)\b")) return null; string one = null; int free = 0, of = 0, rows = 0; List<string> ask = Talk.Words(t).ConvertAll<string>(Number); string hour = Wits.Hour_(request);
+            foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?(?:item|texto) (.+?)(?:\s*\[[^\]]*\])*\s*$")) { string l = m.Groups[1].Value, p = Talk.Plain(l); Match a = Seats.Match(p), b = Taken.Match(p); if (!a.Success || !b.Success) continue; rows++; Match h = Regex.Match(p, @"(?<!\d)(\d{1,2})(?::|h)(\d{2})?(?!\d)"); bool it = h.Success ? ask.Contains(int.Parse(h.Groups[1].Value).ToString()) && (!h.Groups[2].Success || h.Groups[2].Value == "00") || hour != null && Regex.IsMatch(p, hour) : Talk.Words(Regex.Split(l, "[,:]")[0]).Exists(delegate(string w) { return w.Length > 3 && ask.Exists(delegate(string x) { return x == w; }); }); if (!it) continue; if (one != null) return null; one = l; of = int.Parse(a.Groups[1].Value); free = of - int.Parse(b.Groups[1].Value); }
+            if (one == null || free < 0) return null; bool full = Regex.IsMatch(t, @"\b(?:cheio|cheia|lotad[oa]|lotou|full)\b"); return (free > 0 != full ? Lang.T("Sim") : Lang.T("Não")) + ". " + one.TrimEnd('.') + ".";
+        }
+        /// "Em que página fala de vazamento?", and the line says "Instalação, página 5": it is about something else. True when what the question is about is neither in the line nor in the name of the window.
+        internal static bool Offtopic(string request, string line, string screen)
+        {
+            if (!Runner.Asks(request)) return false; Match m = Regex.Match(Talk.Plain(request ?? ""), @"\b(?:fala|falam|trata|tratam|explica|explicam|ensina|talks|tells|explains) (?:mal |bem )?(?:(?:de|do|da|dos|das|sobre|about|of|a|o|as|os|the|como) )*([a-z]{4,})"); if (!m.Success) return false; string head = Regex.Match(screen ?? "", @"^Janela: [^\r\n]*").Value; return !Talk.Words((line ?? "") + " " + head).Exists(delegate(string w) { return Wits.Twin_(w, m.Groups[1].Value); });
         }
         /// "Fechei uma aba sem querer": "Reabrir aba fechada" was pressed, and there is a line that was not there, saying "reaberta". What was pressed has to be about what was asked, by two words.
         internal static string Redid(string request, string pressed, ICollection<string> was, string screen)
