@@ -79,7 +79,7 @@ namespace BoxBox
                 finally { nvmlShutdown(); }
             }
             catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { }
-            int plan = Scheduling(); if (plan < 0) return; bool h = plan == 1; put("hags", "Windows", "info", Lang.T("Agendamento de GPU por hardware"), h ? Lang.T("Ligado") : Lang.T("Desligado"), h ? Lang.T("A geração de quadros da NVIDIA precisa dele.") : Lang.T("A geração de quadros da NVIDIA só funciona com ele ligado. Fora isso, meça antes de decidir."), Lang.T("Abrir no Windows"), "ms-settings:display-advancedgraphics");
+            if (!DriverProfile.Present) Lane.Tell(Lane.All(), VideoMemory(), put); /* the cards of the other makers */ int plan = Scheduling(); if (plan < 0) return; bool h = plan == 1; put("hags", "Windows", "info", Lang.T("Agendamento de GPU por hardware"), h ? Lang.T("Ligado") : Lang.T("Desligado"), h ? Lang.T("A geração de quadros da NVIDIA precisa dele.") : Lang.T("A geração de quadros da NVIDIA só funciona com ele ligado. Fora isso, meça antes de decidir."), Lang.T("Abrir no Windows"), "ms-settings:display-advancedgraphics");
         }
         [StructLayout(LayoutKind.Sequential)] struct Adapters { public uint Count; public IntPtr List; } [StructLayout(LayoutKind.Sequential)] struct Question { public uint Adapter; public int Kind; public IntPtr Data; public uint Size; } [StructLayout(LayoutKind.Sequential)] struct Handle { public uint Adapter; }
         [DllImport("gdi32")] static extern int D3DKMTEnumAdapters2(ref Adapters a); [DllImport("gdi32")] static extern int D3DKMTQueryAdapterInfo(ref Question q); [DllImport("gdi32")] static extern int D3DKMTCloseAdapter(ref Handle h);
