@@ -723,8 +723,8 @@ A tela pode travar por alguns segundos. Não abra jogos agora.	The screen may fr
 A temperatura e o clock voltarem ao que já foram neste computador.	Temperature and clock going back to what they once were on this computer.
 A versão 	Version 
 A voz do Gemini precisa de uma chave do Google Gemini, no começo desta página.	The Gemini voice needs a Google Gemini key, at the top of this page.
-A voz não abriu.	The voice did not open.
-A voz parou no meio.	The voice stopped midway.
+A voz não abriu.	The voice didn't open.
+A voz parou no meio.	The voice stopped partway.
 AMD Software, em Desempenho, Ajuste.	AMD Software, under Performance, Tuning.
 Aberto agora	Open now
 Aberto.	Opened.
@@ -945,7 +945,7 @@ Automática (	Automatic (
 Automático	Automatic
 Automático ou no máximo.	Automatic or at maximum.
 Avançado	Advanced
-Avisa forte se alguém pedir socorro.	Gives a strong alert if someone asks for help.
+Avisa forte se alguém pedir socorro.	Shows a strong alert if someone asks for help.
 Avisa quando falarem seu nome ou apelido.	Tells you when someone says your name or nickname.
 Avisa quando surgir uma destas palavras.	Tells you when one of these words comes up.
 Avisar no celular	Notify me on my phone
@@ -1137,7 +1137,7 @@ Conectar aparelho	Connect device
 Conectou, mas não oferece nenhuma ferramenta.	It connected, but offers no tools.
 Conexão	Connection
 Conexões	Connections
-Confere sozinho o que parece notícia, no máximo 10 vezes por hora.	Checks by itself what sounds like news, at most 10 times per hour.
+Confere sozinho o que parece notícia, no máximo 10 vezes por hora.	Checks things that sound like news on its own, at most 10 times per hour.
 Conferi o arquivo depois de gravar e ele não ficou como devia. Voltei tudo ao que era.	I checked the file after saving and it wasn't right. I put everything back.
 Conferido	Checked
 Conferindo a placa no original	Checking the card at stock
@@ -1263,7 +1263,7 @@ Desligar e esquecer 	Turn off and forget
 Desligar no Windows	Turn off in Windows
 Desligou ou travou sem aviso	Shut down or froze without warning
 Desligue o microfone e a legenda antes de apagar.	Turn off the microphone and captions before deleting.
-Desliguei a legenda: 30 minutos sem ninguém falar.	I turned off the captions: 30 minutes without anyone speaking.
+Desliguei a legenda: 30 minutos sem ninguém falar.	I turned off captions: 30 minutes without anyone speaking.
 Desmarquei: 	I removed: 
 Destaque	Highlight
 Detalhadas	Detailed
@@ -1512,7 +1512,7 @@ Este teste	This test
 Estimativa	Estimate
 Estou no meio de uma tarefa na tela. Mande o arquivo de novo quando eu terminar.	I'm in the middle of a task on the screen. Send the file again when I finish.
 Estou no meio de uma tarefa na tela. Mande “para” se quiser que eu pare.	I'm in the middle of a task on the screen. Send “stop” if you want me to stop.
-Estou ouvindo.	I am listening.
+Estou ouvindo.	I'm listening.
 Estou quase sem memória	I'm almost out of memory
 Estou quente demais	I'm too hot
 Estou vendo você fazer.	I am watching you do it.
@@ -1560,7 +1560,7 @@ Falta 	Missing:
 Falta 1 dia	1 day left
 Falta 1 item.	1 item left.
 Falta a primeira mensagem, para eu saber que é você.	Send the first message, so I know it's you.
-Falta baixar a voz.	The voice needs to be downloaded.
+Falta baixar a voz.	The voice still needs to be downloaded.
 Falta baixar um modelo de IA para este computador, em Ajustes, Voz e IA.	An AI model still needs to be downloaded to this computer, in Settings, Voice and AI.
 Falta conectar o celular.	You still need to connect the phone.
 Falta dizer o que fazer.	Tell me what to do.
@@ -2121,7 +2121,7 @@ Não achei isso nos ingredientes.	I did not find that in the ingredients.
 Não achei mais esse arquivo. Mande de novo.	I can no longer find this file. Send it again.
 Não achei nada sobre isso nas nossas conversas.	I found nothing about this in our conversations.
 Não achei nada sobre isso no que você guardou.	I couldn't find anything about that in what you saved.
-Não achei nenhum arquivo com “	I found no file with “
+Não achei nenhum arquivo com “	I couldn't find a file with “
 Não achei nenhuma afirmação que dê para conferir no que foi dito agora.	I couldn't find any claim to check in what was just said.
 Não achei o 	I could not find 
 Não achei o programa “	I could not find the program “
@@ -2140,7 +2140,7 @@ Não consegui abrir a pasta 	I could not open the folder
 Não consegui abrir a pasta de 	I could not open the folder of 
 Não consegui abrir esse endereço.	I couldn't open that address.
 Não consegui abrir o arquivo da agenda.	I couldn't open the calendar file.
-Não consegui abrir o arquivo da conversa.	I could not open the conversation file.
+Não consegui abrir o arquivo da conversa.	I couldn't open the conversation file.
 Não consegui abrir o arquivo da conversa. Tente de novo.	I couldn't open the conversation file. Try again.
 Não consegui acessar a internet agora.	I couldn't reach the internet right now.
 Não consegui apagar: 	I couldn't delete: 
@@ -2165,7 +2165,7 @@ Não consegui gravar. Veja se o disco está cheio ou se a pasta do Box Box permi
 Não consegui gravar: 	I couldn't save: 
 Não consegui guardar a chave.	I couldn't save the key.
 Não consegui guardar os valores originais, então não mudei nada.	I couldn't save the original values, so I didn't change anything.
-Não consegui ler a saída de som.	I could not read the sound output.
+Não consegui ler a saída de som.	I couldn't read the sound output.
 Não consegui ler as falhas do Windows: 	I could not read the Windows failures: 
 Não consegui ler os ajustes do driver.	I couldn't read the driver settings.
 Não consegui ler os registros agora. Tente de novo em instantes.	I couldn't read the records right now. Try again in a moment.
@@ -2183,9 +2183,9 @@ Não deu certo (	It didn't work (
 Não deu para cumprir tudo	Couldn't complete everything
 Não dá neste computador	Not possible on this computer
 Não encontrei a biblioteca do notebook (	I could not find the laptop library (
-Não encontrei a saída de som.	I could not find the sound output.
+Não encontrei a saída de som.	I couldn't find the sound output.
 Não encontrei este jogo no disco agora. Conecte o disco dele ou abra o jogo uma vez.	I couldn't find this game on disk right now. Connect its drive or open the game once.
-Não encontrei um microfone, ou o Windows não deixou usar.	I could not find a microphone, or Windows did not allow using it.
+Não encontrei um microfone, ou o Windows não deixou usar.	I couldn't find a microphone, or Windows didn't let me use it.
 Não encontrei um microfone. Confira em Som, no Windows.	I could not find a microphone. Check Sound, in Windows.
 Não encontrei um teclado compatível neste computador.	I couldn't find a compatible keyboard on this computer.
 Não entendi a situação. Descreva de outro jeito.	I did not understand the situation. Describe it another way.
@@ -2206,7 +2206,7 @@ Não há timer correndo.	No timer running.
 Não leio o arquivo deste jogo, então mude por dentro dele.	I can't read this game's file, so change it inside the game.
 Não mexe na placa neste jogo.	Leaves the graphics card alone in this game.
 Não ouvi nada nos últimos 2 minutos.	I didn't hear anything in the last 2 minutes.
-Não ouvi nada para anotar.	I heard nothing to note.
+Não ouvi nada para anotar.	I didn't hear anything to note.
 Não perguntar nas que só consultam	Don't ask for the ones that only read
 Não recebi os quadros do jogo. Abra o Box Box e clique em Liberar.	I got no frames from the game. Open Box Box and click Allow.
 Não reconheci a resposta. Tente de novo.	I didn't recognize the answer. Try again.
@@ -2292,7 +2292,7 @@ O Windows não deixou mudar o driver sem permissão de administrador. Nada mudou
 O Windows não deixou: essa janela foi aberta como administrador.	Windows did not allow it: this window was opened as administrator.
 O Windows não está gravando seus jogos sem você pedir.	Windows is not recording your games without being asked.
 O Windows não está informando os quadros deste jogo. O resto continua medido.	Windows is not reporting this game's frames. Everything else is still measured.
-O Windows não informou a memória da placa de vídeo.	Windows did not report the graphics card memory.
+O Windows não informou a memória da placa de vídeo.	Windows didn't report the graphics card memory.
 O Windows não informou os pentes.	Windows didn't report the memory sticks.
 O Windows não me deixou gravar em Downloads.	Windows didn't let me save in Downloads.
 O Windows não me deixou guardar o acordo. Tente de novo.	Windows did not let me save the agreement. Try again.
@@ -2324,7 +2324,7 @@ O arquivo do site mudou. Não vou usar um que não conferi.	The file on the webs
 O arquivo está danificado.	The file is damaged.
 O arquivo está em uso por outro programa.	The file is in use by another program.
 O arquivo está em uso. Tente de novo.	The file is in use. Try again.
-O arquivo não é o que eu conferi. Apaguei sem abrir.	The file is not the one I checked. I deleted it without opening it.
+O arquivo não é o que eu conferi. Apaguei sem abrir.	The file isn't the one I checked. I deleted it without opening it.
 O arquivo não é o que o fabricante publicou. Apaguei sem usar.	The file isn't what the maker published. I deleted it without using it.
 O arquivo tem algo fora do lugar. Apaguei sem usar.	The file has something out of place. I deleted it without using it.
 O arquivo veio com defeito. Tente de novo.	The file arrived damaged. Try again.
@@ -2354,7 +2354,7 @@ O do Windows.	The one in Windows.
 O do próprio notebook, e muda sozinho com o jogo.	The laptop's own, which changes with the game by itself.
 O dono desse modelo só libera para quem tem conta no site dele.	The owner of this model only gives access to people with an account on its website.
 O download parou no meio. O que já veio está guardado: é só continuar.	The download stopped partway. What already arrived is saved: just continue.
-O download parou no meio. Tente de novo.	The download stopped midway. Try again.
+O download parou no meio. Tente de novo.	The download stopped partway. Try again.
 O driver da NVIDIA	The NVIDIA driver
 O driver da NVIDIA recusou o ajuste (código 	The NVIDIA driver refused the setting (code 
 O driver da placa de vídeo caiu	The video driver crashed
@@ -2419,7 +2419,7 @@ O nome desse modelo não serve para uma pasta.	This model's name can't be used f
 O overlay já está desligado.	The overlay is already off.
 O overlay já está ligado. Aparece quando um jogo abre.	The overlay is already on. It shows up when a game opens.
 O pacote de voz está com defeito. Apague e baixe de novo em Ajustes, Voz e IA.	The voice package is damaged. Delete it and download it again in Settings, Voice and AI.
-O pacote de voz não abriu. Baixe de novo em Ajustes, Voz e IA.	The voice package did not open. Download it again in Settings, Voice and AI.
+O pacote de voz não abriu. Baixe de novo em Ajustes, Voz e IA.	The voice package didn't open. Download it again in Settings, Voice and AI.
 O pente é vendido como 	The stick is sold as 
 O pente é vendido como 6000 MT/s e está mais lento. Costuma ser o perfil XMP ou EXPO desligado na BIOS.	The stick is sold as 6000 MT/s and is running slower. Usually the XMP or EXPO profile is off in the BIOS.
 O processador enxerga a memória de vídeo inteira de uma vez.	The processor can access all of the video memory at once.
@@ -2991,7 +2991,7 @@ Solte para anexar	Drop to attach
 Som	Sound
 Som do computador	Computer sound
 Somando os tamanhos…	Adding up the sizes…
-Sopra uma dica quando o cliente fala de preço ou diz que vai pensar.	Gives you a tip when the customer talks about price or says they will think about it.
+Sopra uma dica quando o cliente fala de preço ou diz que vai pensar.	Gives you a tip when the customer talks about price or says they'll think about it.
 Steam, navegadores e parecidos gastam menos CPU. O jogo e a chamada de voz ficam de fora.	Steam, browsers and the like use less CPU. The game and the voice call are left out.
 Sua agenda	Your calendar
 Sua placa não aceitou o ajuste. Ela fica no original.	Your card didn't accept the setting. It stays at stock.
@@ -3818,8 +3818,8 @@ Resizable BAR	Resizable BAR
 O processador alcança toda a memória da placa. Ajuda em alguns jogos e atrapalha em outros.	Lets the processor access all of the card's memory. Helps some games and hurts others.
 Ditando. Fale, e aperte a tecla de novo para parar.	Dictating. Speak, and press the key again to stop.
 Arrumando a pontuação…	Fixing the punctuation…
-O Windows não abriu o microfone.	Windows did not open the microphone.
-O Windows não deixou escrever nessa janela.	Windows did not let me write in that window.
+O Windows não abriu o microfone.	Windows didn't open the microphone.
+O Windows não deixou escrever nessa janela.	Windows didn't let me write in that window.
 Aconteceu: 	It happened: 
 Fiquei seis horas de olho e não vi isso acontecer: 	I watched for six hours and didn't see this happen: 
 . Parei de olhar.	. I stopped watching.
@@ -3838,10 +3838,10 @@ Saiu o driver 	There's a new driver,
 . Veja em Computador, Desempenho.	. See it in Computer, Performance.
 O Box Box não fechou. Tente de novo.	Box Box didn't close. Try again.
 Fora da sua rede, o endereço precisa começar com https.	Outside your network, the address must start with https.
-Quem respondeu nesse endereço não é o Home Assistant.	Whatever answered at that address is not Home Assistant.
-A casa não respondeu. O Home Assistant está ligado?	The house did not answer. Is Home Assistant on?
-O Home Assistant não aceitou a chave.	Home Assistant did not accept the key.
-O Home Assistant respondeu com erro 	Home Assistant answered with error 
+Quem respondeu nesse endereço não é o Home Assistant.	Whatever answered at that address isn't Home Assistant.
+A casa não respondeu. O Home Assistant está ligado?	Your home didn't answer. Is Home Assistant on?
+O Home Assistant não aceitou a chave.	Home Assistant didn't accept the key.
+O Home Assistant respondeu com erro 	Home Assistant returned an error 
 Qual? Tem 	Which one? There is 
  aparelhos	 devices
 : abrindo.	: opening.
@@ -3851,9 +3851,9 @@ Qual? Tem 	Which one? There is
 sem leitura agora	no reading right now
 Programas eu não guardo por aqui, por segurança.	I don't save programs this way, for safety.
 Guardei em 	Saved in 
-Não achei texto para narrar.	I found no text to narrate.
+Não achei texto para narrar.	I couldn't find any text to narrate.
 Oi.	Hi.
-Não encontrei uma voz neste computador. Baixe a voz real em Ajustes, Voz e IA.	I didn't find a voice on this computer. Download the real voice in Settings, Voice and AI.
+Não encontrei uma voz neste computador. Baixe a voz real em Ajustes, Voz e IA.	I couldn't find a voice on this computer. Download the real voice in Settings, Voice and AI.
 Narrando, 	Narrating, 
 Narração pronta: 	Narration ready: 
  O texto é longo, então narrei o começo.	 The text is long, so I narrated the beginning.
@@ -3861,7 +3861,7 @@ Narrando…	Narrating…
 Não consegui abrir esse arquivo.	I couldn't open that file.
 Procurando o arquivo…	Looking for the file…
  passa de 20 MB, grande demais para mandar por aqui.	 is over 20 MB, too big to send this way.
-Esse arquivo parece guardar senhas ou chaves, então não mando.	That file seems to hold passwords or keys, so I won't send it.
+Esse arquivo parece guardar senhas ou chaves, então não mando.	That file seems to contain passwords or keys, so I won't send it.
 , o mais novo de 	, the newest of 
 Endereço do Home Assistant	Home Assistant address
 Chave de acesso	Access key
@@ -4382,7 +4382,7 @@ Antes: 	Before:
  h de jogo. Depois: 	 h of play. After: 
  h.	 h.
  No mesmo dia também mudou: 	 On the same day this also changed: 
-. Não dá para separar um do outro.	. There is no way to tell one from the other.
+. Não dá para separar um do outro.	. There's no way to tell one from the other.
 Driver de vídeo da 	Graphics driver from 
 atualização de 	update of 
 Os 10 minutos depois de acordar da suspensão	The 10 minutes after waking from sleep
@@ -4527,7 +4527,7 @@ Pelo nome eu só procuro no Spotify e no YouTube Music. No 	By name I only searc
  eu pauso, continuo, troco de música e mudo o volume do que já está aberto.	 I can pause, resume, skip and change the volume of what is already open.
 Abrindo a busca…	Opening the search…
 O Spotify pediu para você entrar de novo. É em Ajustes, Conexões.	Spotify asked you to sign in again. It is in Settings, Connections.
-Não consegui falar com o Spotify.	I could not reach Spotify.
+Não consegui falar com o Spotify.	I couldn't reach Spotify.
 O Spotify respondeu algo que eu não entendi.	Spotify answered something I did not understand.
 Não consegui guardar a chave do Spotify neste computador.	I could not save the Spotify key on this computer.
 O Spotify não renovou a entrada agora. Tente de novo em instantes.	Spotify did not renew the sign-in just now. Try again in a moment.
@@ -4547,11 +4547,11 @@ O tempo para entrar acabou. Tente de novo.	The time to sign in ran out. Try agai
 O Windows não conseguiu abrir o navegador.	Windows could not open the browser.
 Client ID do Spotify	Spotify Client ID
 Entrar no Spotify	Sign in to Spotify
-Entre na página que abriu no navegador.	Sign in on the page that opened in the browser.
+Entre na página que abriu no navegador.	Sign in on the page that opened in your browser.
 Copiar endereço	Copy address
 Abrir a página	Open the page
 Como conseguir o Client ID	How to get the Client ID
-Crie um aplicativo na página do Spotify para programadores, marque Web API e cole este endereço de retorno: 	Create an app on the Spotify page for developers, check Web API and paste this redirect address: 
+Crie um aplicativo na página do Spotify para programadores, marque Web API e cole este endereço de retorno: 	Create an app on Spotify's developer page, check Web API and paste this redirect address: 
 Tocar pelo nome	Play by name
 Ligado. Peça “toca Lua Torta no Spotify” ou “põe uma playlist de foco”.	Connected. Ask “play Lua Torta on Spotify” or “play a focus playlist”.
 Opcional, e só com conta Premium. Pausar, trocar de música e mudar o volume já funcionam sem isto.	Optional, and only with a Premium account. Pausing, skipping and changing the volume already work without this.
@@ -4692,12 +4692,12 @@ Entrar sem perguntar: 	Comes in without asking:
 Quem estiver com esse celular desbloqueado entra direto. O aviso na tela continua.	Anyone with that phone unlocked gets straight in. The notice stays on screen.
 Só pode ser ligado com a tela ao vivo encerrada.	This can only be turned on while live screen is stopped.
 Isso só se liga com o mouse ou o teclado deste computador.	This can only be turned on with this computer's own mouse or keyboard.
-Não chegou som nenhum do microfone. Veja se ele está mudo, numa tecla do teclado ou em Som, no Windows.	No sound came from the microphone. Check whether it is muted, on a key of the keyboard or in Sound, in Windows.
+Não chegou som nenhum do microfone. Veja se ele está mudo, numa tecla do teclado ou em Som, no Windows.	No sound came from the microphone. Check whether it's muted, with a key on the keyboard or in Sound, in Windows.
 O som do microfone chegou baixo demais. Aumente o volume de entrada em Som, no Windows, ou fale mais perto.	The sound from the microphone was too low. Raise the input volume in Sound, in Windows, or speak closer to it.
-Só ouvi o chiado do microfone. Fale mais perto dele, ou abaixe o reforço do microfone em Som, no Windows.	I only heard the hiss of the microphone. Speak closer to it, or lower the microphone boost in Sound, in Windows.
-Ouvi uma voz, mas não entendi as palavras. Fale de novo, um pouco mais perto do microfone.	I heard a voice, but did not understand the words. Say it again, a little closer to the microphone.
-O ouvido ainda estava abrindo. Fale de novo: agora ele abre mais rápido.	The ear was still opening. Say it again: now it opens faster.
-O microfone funcionou, mas não ouvi ninguém falar.	The microphone worked, but I did not hear anybody speak.
+Só ouvi o chiado do microfone. Fale mais perto dele, ou abaixe o reforço do microfone em Som, no Windows.	I only heard hiss from the microphone. Speak closer to it, or lower the microphone boost in Sound, in Windows.
+Ouvi uma voz, mas não entendi as palavras. Fale de novo, um pouco mais perto do microfone.	I heard a voice, but couldn't make out the words. Say it again, a little closer to the microphone.
+O ouvido ainda estava abrindo. Fale de novo: agora ele abre mais rápido.	Voice recognition was still loading. Say it again: it'll be faster now.
+O microfone funcionou, mas não ouvi ninguém falar.	The microphone worked, but I didn't hear anyone speak.
 Esta janela é de outro assistente (	This window belongs to another assistant (
 ). Só mexo nela quando o pedido diz o nome dele.	). I only touch it when the request says its name.
  Quem trabalhou foi a reserva: 	 The backup one did the work: 
@@ -5634,7 +5634,7 @@ Medindo a partida	Measuring the session
 Tudo calmo por aqui	All calm here
 Início	Home
 No jogo	In game
-Esse endereço não é da sua rede.	That address is not on your network.
+Esse endereço não é da sua rede.	That address isn't on your network.
 Aparelho 	Device 
 Não identificado	Not identified
 Anunciou o serviço 	Announced the service 
@@ -5664,13 +5664,13 @@ dos aparelhos da Apple.	of Apple devices.
 O endereço físico é da Amazon: Echo, Fire TV ou Kindle.	The physical address belongs to Amazon: Echo, Fire TV or Kindle.
 Só se sabe a marca, pelo começo do endereço físico.	Only the brand is known, from the start of the physical address.
 Usa um endereço inventado, como fazem celulares e notebooks novos. Não disse mais nada.	Uses a made-up address, as new phones and laptops do. It said nothing else.
-Está na rede, mas não disse o que é.	It is on the network, but did not say what it is.
-Já estou olhando a rede.	I am already looking at the network.
-Com um jogo aberto eu não olho a rede. Tente quando fechar.	I don't look at the network while a game is open. Try again when you close it.
+Está na rede, mas não disse o que é.	It's on the network, but didn't say what it is.
+Já estou olhando a rede.	I'm already scanning the network.
+Com um jogo aberto eu não olho a rede. Tente quando fechar.	I don't scan the network while a game is open. Try again when you close it.
 Não achei uma rede de casa: confira o cabo ou o Wi-Fi.	I couldn't find a home network: check the cable or Wi-Fi.
 Parei porque um jogo abriu.	I stopped because a game opened.
-Parei no meio, como você pediu.	I stopped halfway, as you asked.
-O Windows marca esta rede como pública. Só olho se ela for sua e você confirmar.	Windows marks this network as public. I only look if it is yours and you confirm it.
+Parei no meio, como você pediu.	I stopped partway, as you asked.
+O Windows marca esta rede como pública. Só olho se ela for sua e você confirmar.	Windows marks this network as public. I only scan it if it's yours and you confirm it.
 Roteador	Router
 Talvez câmera	Maybe a camera
 TV ou caixa de TV	TV or TV box
@@ -5680,17 +5680,17 @@ Central da casa	Home hub
 Tomada ou relé	Plug or relay
 Acessório	Accessory
 fotos	photos
-A câmera não respondeu.	The camera did not answer.
-A câmera não aceitou o usuário ou a senha.	The camera did not accept the user or the password.
+A câmera não respondeu.	The camera didn't answer.
+A câmera não aceitou o usuário ou a senha.	The camera didn't accept the user name or password.
 A câmera recusou o pedido.	The camera refused the request.
-A câmera não ofereceu vídeo.	The camera did not offer any video.
+A câmera não ofereceu vídeo.	The camera didn't offer any video.
 A câmera só manda vídeo H.265, que ainda não abro. No aplicativo dela, troque o segundo vídeo para H.264.	The camera only sends H.265 video, which I can't open yet. In its app, change the second stream to H.264.
-Use o número da câmera na sua rede, como 192.168.0.21, ou o endereço inteiro que começa com rtsp ou http.	Use the camera's number on your network, like 192.168.0.21, or the whole address starting with rtsp or http.
+Use o número da câmera na sua rede, como 192.168.0.21, ou o endereço inteiro que começa com rtsp ou http.	Use the camera's address on your network, like 192.168.0.21, or the whole address starting with rtsp or http.
 Esse endereço respondeu, mas não com imagem.	That address answered, but not with a picture.
-O vídeo parou de chegar.	The video stopped arriving.
-A câmera mandou algo que não é vídeo.	The camera sent something that is not video.
+O vídeo parou de chegar.	The video stopped coming in.
+A câmera mandou algo que não é vídeo.	The camera sent something that isn't video.
 Esta câmera ficou sem endereço de vídeo. Tire e coloque de novo.	This camera has no video address. Remove it and add it again.
-O Windows não conseguiu abrir o vídeo desta câmera.	Windows could not open this camera's video.
+O Windows não conseguiu abrir o vídeo desta câmera.	Windows couldn't open this camera's video.
 A câmera não tem vídeo nesse endereço.	The camera has no video at that address.
 Esta câmera manda um tipo de vídeo que ainda não abro: 	This camera sends a kind of video I can't open yet: 
 Veja quem está no seu Wi-Fi e no cabo. Nada foi olhado ainda.	See who's on your Wi-Fi and cable. Nothing has been scanned yet.
@@ -5735,44 +5735,44 @@ Ele já pertence a uma central, como o Apple Casa ou o Google Home, e só obedec
 O aparelho não disse em que volume está.	The device didn't report its volume.
 No primeiro toque, a TV pergunta na tela dela se este computador pode. Aceite por lá.	On the first tap, the TV asks on its own screen whether this computer may. Accept it there.
 ligado em 	on at 
-Chamando a câmera…	Calling the camera…
+Chamando a câmera…	Connecting to the camera…
 Sem imagem nova	No new picture
 Ao vivo, 	Live, 
-Veja as câmeras da casa e receba aviso do que importa.	See the cameras of the house and get warned about what matters.
+Veja as câmeras da casa e receba aviso do que importa.	See your home's cameras and get alerts about what matters.
  vigiando	 watching
 Câmeras	Cameras
 Nenhuma câmera ainda	No cameras yet
 Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Any camera on your Wi-Fi or cable that accepts ONVIF, RTSP or photos over the network works: Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
 Colocar uma câmera	Add a camera
-Procurar na rede	Search the network
+Procurar na rede	Scan the network
 Suas câmeras	Your cameras
 Vigiar	Watch
-Avisa qualquer movimento	Warns about any movement
+Avisa qualquer movimento	Alerts about any movement
 Avisa: 	Warns: 
 Imagem de 	Picture from 
 Girar para a esquerda	Turn left
 Girar para a direita	Turn right
-Girar para cima	Turn up
-Girar para baixo	Turn down
+Girar para cima	Tilt up
+Girar para baixo	Tilt down
 Aproximar	Zoom in
 Afastar	Zoom out
 Voltar às outras	Back to the others
 Ver grande	See it large
 Endereço da câmera	Camera address
 Nome da câmera	Camera name
-Usuário da câmera	Camera user
+Usuário da câmera	Camera user name
 Senha da câmera	Camera password
 Nome, como “Portão”	Name, like “Gate”
 Falta o endereço da câmera.	The camera address is missing.
 Câmera 	Camera 
 Conferir e colocar	Check and add
-O usuário e a senha são os da câmera, escolhidos no aplicativo dela. Ficam cifrados neste computador. Eu não tento senha nenhuma por conta própria. Em algumas, é preciso ligar o ONVIF ou o RTSP no aplicativo.	The user and password are the camera's own, chosen in its app. They stay encrypted on this computer. I never try any password on my own. On some cameras, ONVIF or RTSP has to be turned on in the app.
+O usuário e a senha são os da câmera, escolhidos no aplicativo dela. Ficam cifrados neste computador. Eu não tento senha nenhuma por conta própria. Em algumas, é preciso ligar o ONVIF ou o RTSP no aplicativo.	The user name and password are the camera's own, chosen in its app. They stay encrypted on this computer. I never try any password on my own. On some cameras, ONVIF or RTSP has to be turned on in the app.
 Vigiar: 	Watch: 
 Não vigiar	Don't watch
-Avisar quando	Warn when
-Avisar quando, como “gente no portão”	Warn when, like “someone at the gate”
-Vazio, avisa qualquer movimento.	Empty, it warns about any movement.
-Sensibilidade ao movimento	Sensitivity to movement
+Avisar quando	Alert me when
+Avisar quando, como “gente no portão”	Alert me when, like “someone at the gate”
+Vazio, avisa qualquer movimento.	Leave it empty for alerts about any movement.
+Sensibilidade ao movimento	Movement sensitivity
 Pouca	Low
 Muita	High
 Horário	Hours
@@ -5782,20 +5782,20 @@ Aviso	Warning
 Só aqui	Only here
 Aqui e no celular	Here and on the phone
 No celular chega o texto, nunca a foto.	The phone gets the text, never the photo.
-Tirar esta câmera daqui? A senha guardada é apagada. As ocorrências ficam.	Remove this camera from here? The saved password is erased. The events stay.
+Tirar esta câmera daqui? A senha guardada é apagada. As ocorrências ficam.	Remove this camera from here? The saved password is deleted. The events stay.
 Tirar a câmera	Remove the camera
 Quando algo se mexe, a IA deste computador olha a foto e confere.	When something moves, the AI on this computer looks at the photo and checks.
-Sem uma IA escolhida em Ajustes, Voz e IA, eu aviso todo movimento.	Without an AI chosen in Settings, Voice and AI, I warn about every movement.
-A IA escolhida não vê imagens, então eu aviso todo movimento.	The chosen AI can't see pictures, so I warn about every movement.
+Sem uma IA escolhida em Ajustes, Voz e IA, eu aviso todo movimento.	Without an AI chosen in Settings, Voice and AI, I alert you about every movement.
+A IA escolhida não vê imagens, então eu aviso todo movimento.	The chosen AI can't see pictures, so I alert you about every movement.
 Quando algo se mexe, a foto vai para a IA que você escolheu, na internet.	When something moves, the photo goes to the AI you chose, on the internet.
-A IA escolhida é da internet. Enquanto você não deixar as fotos saírem, eu aviso todo movimento.	The chosen AI is on the internet. Until you let the photos out, I warn about every movement.
+A IA escolhida é da internet. Enquanto você não deixar as fotos saírem, eu aviso todo movimento.	The chosen AI is on the internet. Until you allow photos to be sent, I alert you about every movement.
 Guarda e privacidade	Storage and privacy
 Guardar ocorrências por	Keep events for
 3 dias	3 days
 14 dias	14 days
 60 dias	60 days
 Espaço no disco, no máximo	Disk space, at most
-Fotos para uma IA da internet	Photos to an AI on the internet
+Fotos para uma IA da internet	Photos to an internet AI
 Ver as câmeras pelo celular	See the cameras on the phone
 Sim	Yes
 Só nos aparelhos que você já ligou em Ajustes, Conexões. Desligado, nenhuma imagem sai deste computador.	Only on the devices you already connected in Settings, Connections. When off, no picture leaves this computer.
@@ -5804,27 +5804,27 @@ De qual câmera	From which camera
 Ocorrências das últimas 24 horas	Events of the last 24 hours
 Nada aconteceu	Nothing happened
 Quando algo se mexer, a foto e a hora ficam aqui.	When something moves, the photo and the time stay here.
-Toque em Vigiar em uma câmera para o Box Box ficar de olho, mesmo com esta janela fechada.	Tap Watch on a camera and Box Box keeps an eye on it, even with this window closed.
+Toque em Vigiar em uma câmera para o Box Box ficar de olho, mesmo com esta janela fechada.	Press Watch on a camera and Box Box keeps an eye on it, even with this window closed.
 Ver todas	See all
 , não era o que você pediu	, not what you asked for
 , sem conferir: 	, not checked: 
-A foto desta ocorrência já foi apagada.	The photo of this event was already erased.
-Apagar esta	Erase this one
+A foto desta ocorrência já foi apagada.	This event's photo was already deleted.
+Apagar esta	Delete this one
 Portão	Gate
 gente no portão	someone at the gate
 Quintal	Backyard
 Uma pessoa com uma caixa parada no portão.	A person with a box standing at the gate.
 Um carro passando na rua.	A car passing in the street.
 O roteador não respondeu.	The router didn't answer.
-O roteador não deixa os programas da casa verem as portas dele. O UPnP está desligado, ou ele não tem.	The router does not let the programs of the house see its ports. UPnP is off, or it has none.
+O roteador não deixa os programas da casa verem as portas dele. O UPnP está desligado, ou ele não tem.	The router doesn't let programs in your home see its ports. UPnP is off, or it doesn't have it.
 Essa porta já está aberta para outro aparelho.	That port is already open for another device.
 Este roteador só abre portas sem hora para fechar. Escolha “até eu fechar”.	This router only opens ports with no closing time. Choose “until I close it”.
-O roteador não deixa programas mudarem isso. Só pelo painel dele.	The router does not let programs change this. Only its own panel does.
-O roteador recusou o pedido	The router refused the request
-Essa porta não existe.	That port does not exist.
+O roteador não deixa programas mudarem isso. Só pelo painel dele.	The router doesn't let programs change this. Only its own panel can.
+O roteador recusou o pedido	The router rejected the request
+Essa porta não existe.	That port doesn't exist.
 comandos a distância	remote commands
 comandos a distância, sem proteção	remote commands, with no protection
-a página de um aparelho	the page of a device
+a página de um aparelho	a device's page
 arquivos do Windows	Windows files
 a tela do Windows	the Windows screen
 a tela do computador	the computer screen
@@ -5833,17 +5833,17 @@ câmera ou gravador	a camera or recorder
 Câmera aberta para a internet: 	Camera open to the internet: 
 Porta de risco aberta: 	Risky port open: 
 Qualquer pessoa na internet alcança essa câmera pela porta 	Anyone on the internet can reach this camera through port 
-. Se a senha for fraca, ela vê a sua casa.	. If the password is weak, they see your house.
+. Se a senha for fraca, ela vê a sua casa.	. If the password is weak, they can see your home.
 Ela dá em 	It leads to 
  e serve para 	 and is used for 
- Feche se você não abriu de propósito.	 Close it if you did not open it on purpose.
+ Feche se você não abriu de propósito.	 Close it if you didn't open it on purpose.
 O provedor divide o seu endereço	Your provider shares your address
 O endereço de fora do roteador (	The router's outside address (
-) não é da internet. Abrir porta aqui não basta para alguém de fora entrar: peça um IP público ao provedor.	) is not on the internet. Opening a port here is not enough for someone outside to get in: ask your provider for a public IP.
+) não é da internet. Abrir porta aqui não basta para alguém de fora entrar: peça um IP público ao provedor.	) isn't on the internet. Opening a port here isn't enough for someone outside to get in: ask your provider for a public IP.
 O UPnP está ligado	UPnP is on
 Com ele, qualquer programa da sua rede abre portas sem perguntar. Jogos usam isso. Se você não precisa, desligue no painel do roteador.	With it, any program on your network opens ports without asking. Games use it. If you don't need it, turn it off in the router's panel.
 Nenhuma porta aberta por UPnP	No ports open through UPnP
-As que foram abertas à mão no painel do roteador podem não aparecer aqui.	The ones opened by hand in the router's panel may not show up here.
+As que foram abertas à mão no painel do roteador podem não aparecer aqui.	Ones opened by hand in the router's panel may not show up here.
  dia	 day
 Abrir a porta 	Open port 
  da internet para este computador (	 from the internet to this computer (
@@ -5852,11 +5852,11 @@ até você fechar.	until you close it.
 por 	for 
 Endereço na internet: 	Address on the internet: 
 Conectado há 	Connected for 
-Ele não respondeu por UPnP, então as portas só aparecem no painel dele.	It did not answer over UPnP, so the ports only show in its own panel.
+Ele não respondeu por UPnP, então as portas só aparecem no painel dele.	It didn't answer over UPnP, so the ports only show in its own panel.
 Abrir o painel	Open the panel
 A senha do painel é digitada por você, na página dele. O resto dos ajustes depende do modelo: entre e peça ao agente o que quer mudar.	You type the panel's password yourself, on its page. The other settings depend on the model: sign in and ask the agent for what you want to change.
 Portas abertas	Open ports
-Nenhuma aberta por programas da casa.	None opened by programs of the house.
+Nenhuma aberta por programas da casa.	None opened by programs in your home.
 Abrir uma porta	Open a port
 Segurança	Security
 Fechar a porta 	Close port 
@@ -5879,18 +5879,18 @@ a IA não se decidiu	the AI couldn't decide
 houve movimento.	something moved.
 apareceu o que você pediu para vigiar.	what you asked me to watch for showed up.
 houve movimento. Não conferi se é o que você pediu: 	something moved. I didn't check whether it's what you asked for: 
-O aparelho recusou a conversa.	The device refused the conversation.
+O aparelho recusou a conversa.	The device refused to talk to me.
 Tocar	Play
 Ligar pela rede	Turn on over the network
 Volume	Volume
 Esse aparelho não aceita isso pela rede.	That device doesn't accept this over the network.
 Chamei. Ela só liga se “ligar pela rede” estiver ativado nos ajustes dela.	I called it. It only turns on if “turn on over the network” is enabled in its settings.
 O aparelho parou de responder.	The device stopped answering.
-Não consegui chamar o aparelho pela rede.	I could not call the device over the network.
+Não consegui chamar o aparelho pela rede.	I couldn't call the device over the network.
 O Roku está com o controle pela rede desligado. Ligue em Configurações, Sistema, Configurações avançadas.	The Roku has control over the network turned off. Turn it on in Settings, System, Advanced system settings.
-O aparelho recusou o pedido.	The device refused the request.
+O aparelho recusou o pedido.	The device rejected the request.
 Nada está tocando nele agora.	Nothing is playing on it now.
-A TV não deixou. Aceite o pedido que aparece na tela dela e tente de novo.	The TV did not allow it. Accept the request that shows on its screen and try again.
+A TV não deixou. Aceite o pedido que aparece na tela dela e tente de novo.	The TV didn't allow it. Accept the request on its screen and try again.
 Esse aparelho tem senha. Controle ele pelo Home Assistant ou pelo aplicativo da marca.	That device has a password. Control it through Home Assistant or the maker's app.
 A ponte Hue recusou o pedido.	The Hue bridge refused the request.
 A ponte Hue esqueceu este computador. Ligue de novo.	The Hue bridge forgot this computer. Connect it again.
@@ -6032,7 +6032,7 @@ Parar de falar quando você fala	Stop talking when you talk
 Fale por cima e ele se cala na hora e ouve. Desligado, só “	Speak over it and it goes quiet right away and listens. When off, only “
 , para” o interrompe.	, stop” interrupts it.
 Até mais.	See you.
-Certo, deixei para lá.	All right, I left it.
+Certo, deixei para lá.	All right, never mind.
 O computador ou um jogo caiu	The computer or a game crashed
 Uma partida fora do normal	A match out of the ordinary
 A bateria está acabando	The battery is running out
@@ -6145,19 +6145,19 @@ Minha voz	My voice
 gravada por você	recorded by you
 Foi curto demais. Leia a frase inteira, sem pressa.	That was too short. Read the whole sentence, unhurried.
 Não chegou som do microfone. Veja se ele não está mudo.	No sound came from the microphone. Check that it is not muted.
-O som estourou. Fale um pouco mais longe do microfone.	The sound was too loud and broke up. Speak a little further from the microphone.
-Tem muito barulho em volta. Tente em um lugar mais quieto.	There is too much noise around. Try somewhere quieter.
-Falta marcar que a voz é sua.	You have not ticked that the voice is yours.
-O reconhecimento de voz não abriu, e sem ele eu não confirmo a frase.	Speech recognition did not open, and without it I cannot confirm the sentence.
-Não ouvi essa frase. Leia a nova, do jeito que está escrita.	I did not hear that sentence. Read the new one, just as it is written.
-Não consegui guardar a gravação.	I could not save the recording.
-Guardei. Com um jogo aberto eu não experimento agora.	Saved. With a game open I will not try it now.
+O som estourou. Fale um pouco mais longe do microfone.	The sound was too loud and distorted. Speak a little further from the microphone.
+Tem muito barulho em volta. Tente em um lugar mais quieto.	There's too much noise around. Try somewhere quieter.
+Falta marcar que a voz é sua.	You haven't checked the box saying the voice is yours.
+O reconhecimento de voz não abriu, e sem ele eu não confirmo a frase.	Speech recognition didn't open, and without it I can't confirm the sentence.
+Não ouvi essa frase. Leia a nova, do jeito que está escrita.	I didn't hear that sentence. Read the new one, exactly as written.
+Não consegui guardar a gravação.	I couldn't save the recording.
+Guardei. Com um jogo aberto eu não experimento agora.	Saved. With a game open I won't try it now.
 Eu olhei com calma, e está tudo certo por aqui.	I took a careful look, and everything is fine around here.
 Guardei, mas a voz saiu muda. Grave de novo.	Saved, but the voice came out silent. Record it again.
 Guardei, mas não experimentei: 	Saved, but not tried: 
-a voz não abriu.	the voice did not open.
+a voz não abriu.	the voice didn't open.
 Guardei, mas a voz parou no meio do teste.	Saved, but the voice stopped in the middle of the test.
-Voz de outra pessoa eu não copio, nem com arquivo: ela não está aqui para dizer que aceita. Posso usar a sua, gravada por você em Ajustes, Voz e IA.	I do not copy someone else's voice, not even from a file: they are not here to say they agree. I can use yours, recorded by you in Settings, Voice and AI.
+Voz de outra pessoa eu não copio, nem com arquivo: ela não está aqui para dizer que aceita. Posso usar a sua, gravada por você em Ajustes, Voz e IA.	I don't copy someone else's voice, not even from a file: they aren't here to say they agree. I can use yours, recorded by you in Settings, Voice and AI.
 A sua voz já está gravada. Escolha Minha voz em Ajustes, Voz e IA.	Your voice is already recorded. Choose My voice in Settings, Voice and AI.
 Dá, e só com a sua. Em Ajustes, Voz e IA, escolha Voz real e depois Minha voz: você lê uma frase curta, e ela fica só neste computador.	Yes, and only with yours. In Settings, Voice and AI, choose Real voice and then My voice: you read a short sentence, and it stays only on this computer.
 Gravando. Leia a frase e toque em Pronto.	Recording. Read the sentence and press Done.
@@ -6179,22 +6179,22 @@ O microfone só abre enquanto você grava.	The microphone is only open while you
 Pronta. Toque em Testar, acima, para ouvir.	Ready. Press Test, above, to hear it.
 Para dublar, mande um vídeo por vez.	To dub, send one video at a time.
 Por enquanto eu dublo só para o idioma em que falo com você.	For now I only dub into the language I speak with you.
-A voz de quem aparece no vídeo eu não copio. Posso dublar com a voz do programa, ou com a sua, gravada por você.	I do not copy the voice of who appears in the video. I can dub with the program's voice, or with yours, recorded by you.
-A sua voz ainda não está gravada. Ela fica em Ajustes, Voz e IA.	Your voice is not recorded yet. It is in Settings, Voice and AI.
-A sua voz precisa da voz real baixada e sem jogo aberto.	Your voice needs the real voice downloaded and no game open.
+A voz de quem aparece no vídeo eu não copio. Posso dublar com a voz do programa, ou com a sua, gravada por você.	I don't copy the voice of anyone in the video. I can dub with the program's voice, or with yours, recorded by you.
+A sua voz ainda não está gravada. Ela fica em Ajustes, Voz e IA.	Your voice isn't recorded yet. It's in Settings, Voice and AI.
+A sua voz precisa da voz real baixada e sem jogo aberto.	To use your voice, the real voice has to be downloaded and no game open.
 De que idioma? Diga, por exemplo: dubla do inglês.	From which language? Say, for example: dub from Spanish.
 Esse vídeo já está no seu idioma.	That video is already in your language.
 Falta o pacote de 	Missing the language pack: 
 . Baixe em Ajustes, Voz e IA, Legenda e tradução ao vivo.	. Download it in Settings, Voice and AI, Live captions and translation.
 Dublando. Leva alguns minutos.	Dubbing. It takes a few minutes.
  dublado	 dubbed
-O Windows não conseguiu abrir esse vídeo.	Windows could not open that video.
-O Windows não conseguiu montar o vídeo.	Windows could not put the video together.
-Não achei imagem nesse arquivo.	I found no picture in that file.
+O Windows não conseguiu abrir esse vídeo.	Windows couldn't open that video.
+O Windows não conseguiu montar o vídeo.	Windows couldn't put the video together.
+Não achei imagem nesse arquivo.	I couldn't find any picture in that file.
 Dublo vídeos de até 10 minutos.	I dub videos of up to 10 minutes.
-Não ouvi fala nesse vídeo.	I heard no speech in that video.
+Não ouvi fala nesse vídeo.	I didn't hear any speech in that video.
 Ouvindo a fala 	Listening to line 
-Não entendi a fala desse vídeo. O idioma é mesmo 	I did not understand the speech in that video. Is the language really 
+Não entendi a fala desse vídeo. O idioma é mesmo 	I couldn't understand the speech in that video. Is the language really 
 Falando 	Speaking 
 Montando o vídeo…	Putting the video together…
 Dublagem pronta: 	Dub ready: 
@@ -6292,41 +6292,41 @@ Mais viva ou mais apagada. Vale em todas as telas enquanto o jogo está na frent
 Mexe só na tela, com o jogo na frente, e volta sozinho ao sair, mesmo depois de uma queda de energia. A força das cores usa o recurso do próprio Windows, não o Digital Vibrance da NVIDIA. Se o jogo perder fluidez, volte ela para Original.	Changes only the screen, with the game in front, and goes back by itself on leaving, even after a power cut. Color strength uses a feature of Windows itself, not NVIDIA's Digital Vibrance. If the game loses smoothness, set it back to Original.
 Esta câmera manda vídeo H.265, e este Windows está sem o decodificador dele.	This camera sends H.265 video, and this Windows lacks the decoder for it.
 Esta câmera manda vídeo de 10 bits, que ainda não abro. No aplicativo dela, troque para 8 bits.	This camera sends 10-bit video, which I can't open yet. In its app, change it to 8 bits.
-fotos, falta o H.265 no Windows	photos, Windows lacks H.265
-Falta o H.265 no Windows	Windows lacks H.265
-Uma câmera manda vídeo H.265, e este Windows não tem o decodificador. Há dois jeitos: no aplicativo da câmera, trocar o segundo vídeo para H.264, que não custa nada; ou instalar as Extensões de Vídeo HEVC, da Microsoft, que costumam ser pagas.	A camera sends H.265 video, and this Windows doesn't have the decoder. There are two ways: in the camera's app, change the second stream to H.264, which costs nothing; or install Microsoft's HEVC Video Extensions, which are usually paid.
+fotos, falta o H.265 no Windows	photos, Windows is missing H.265
+Falta o H.265 no Windows	Windows is missing H.265
+Uma câmera manda vídeo H.265, e este Windows não tem o decodificador. Há dois jeitos: no aplicativo da câmera, trocar o segundo vídeo para H.264, que não custa nada; ou instalar as Extensões de Vídeo HEVC, da Microsoft, que costumam ser pagas.	A camera sends H.265 video, and this PC doesn't have the decoder. There are two ways: in the camera's app, change the second stream to H.264, which costs nothing; or install Microsoft's HEVC Video Extensions, which are usually paid.
 Ver na Microsoft Store	See in the Microsoft Store
 O Windows não abriu a loja.	Windows didn't open the store.
 Só abre a página. Depois de instalado, o vídeo começa sozinho.	It only opens the page. Once installed, the video starts by itself.
-Este roteador pede a senha aberta pela rede. Não mandei.	This router wants the password sent openly over the network. I did not send it.
-O roteador não aceitou o usuário ou a senha. Apaguei o que você tinha digitado; confira e digite de novo.	The router did not accept the user or the password. I erased what you had typed; check it and type it again.
-Por este caminho eu só leio e fecho. Para abrir, ligue o UPnP no painel dele ou abra por lá.	This way I only read and close. To open, turn on UPnP in its panel or open it there.
+Este roteador pede a senha aberta pela rede. Não mandei.	This router wants the password sent unencrypted over the network. I didn't send it.
+O roteador não aceitou o usuário ou a senha. Apaguei o que você tinha digitado; confira e digite de novo.	The router didn't accept the user name or password. I deleted what you had typed; check it and type it again.
+Por este caminho eu só leio e fecho. Para abrir, ligue o UPnP no painel dele ou abra por lá.	This way I only read and close. To open, turn on UPnP in its panel or open the port there.
 Não abro porta para o próprio roteador.	I don't open a port to the router itself.
-Para outro aparelho, só com hora para fechar, de no máximo um dia.	For another device, only with a time to close, one day at most.
+Para outro aparelho, só com hora para fechar, de no máximo um dia.	For another device, only with a closing time, one day at most.
 Este roteador só abre portas sem hora para fechar, e isso eu não faço para outro aparelho. Abra pelo painel dele.	This router only opens ports with no closing time, and I don't do that for another device. Open it in its panel.
 Este roteador só deixa cada aparelho abrir porta para si mesmo. Abra pelo painel dele.	This router only lets each device open a port for itself. Open it in its panel.
 O roteador abriu sem hora para fechar, então fechei de novo. Abra pelo painel dele.	The router opened it with no closing time, so I closed it again. Open it in its panel.
 Wi-Fi sem senha: 	Wi-Fi with no password: 
 Quem estiver perto entra na sua rede. Coloque uma senha no painel do roteador.	Anyone nearby gets into your network. Set a password in the router's panel.
 Nenhuma porta aberta	No open ports
-Contei também as que alguém abre à mão no painel.	This includes the ones opened by hand in the panel.
+Contei também as que alguém abre à mão no painel.	This includes ones opened by hand in the panel.
  Essa porta costuma servir para 	 This port is usually for 
  da internet para outro aparelho da casa: 	 from the internet to another device at home: 
 ). Qualquer pessoa na internet vai poder tentar entrar nele por ela, 	). Anyone on the internet will be able to try to get into it, 
 . Se ele tiver senha fraca, entra.	. If its password is weak, they get in.
- Ele é, ou parece, uma câmera: quem entrar vê a sua casa.	 It is, or looks like, a camera: whoever gets in sees your home.
+ Ele é, ou parece, uma câmera: quem entrar vê a sua casa.	 It is, or looks like, a camera: anyone who gets in sees your home.
 Versão do sistema dele: 	Its system version: 
 , desligado	, off
 , canal 	, channel 
 Lendo também com a senha do roteador, que está guardada cifrada neste computador.	Also reading with the router's password, which is kept encrypted on this computer.
 Esquecer a senha	Forget the password
-Com o usuário e a senha dele, eu também leio a versão, o Wi-Fi e as portas abertas à mão. Só leio; fechar uma porta continua pedindo o seu sim.	With its user and password, I also read the version, the Wi-Fi and the ports opened by hand. I only read; closing a port still asks for your yes.
+Com o usuário e a senha dele, eu também leio a versão, o Wi-Fi e as portas abertas à mão. Só leio; fechar uma porta continua pedindo o seu sim.	With its user name and password, I also read the version, the Wi-Fi and the ports opened by hand. I only read; closing a port still needs your OK.
 Ler com a senha do roteador	Read with the router's password
-Usuário do roteador	Router user
+Usuário do roteador	Router user name
 Senha do roteador	Router password
-Usuário do roteador, se ele tiver um	Router user, if it has one
+Usuário do roteador, se ele tiver um	Router user name, if it has one
 Conferir e ler	Check and read
-É a senha do painel do roteador, não a do Wi-Fi. Fica cifrada neste computador, nunca vai aberta pela rede e é tentada uma vez só: se ele recusar, eu apago.	It is the password of the router's panel, not the Wi-Fi one. It stays encrypted on this computer, never goes openly over the network and is tried only once: if the router refuses it, I erase it.
+É a senha do painel do roteador, não a do Wi-Fi. Fica cifrada neste computador, nunca vai aberta pela rede e é tentada uma vez só: se ele recusar, eu apago.	It's the password for the router's panel, not the Wi-Fi one. It stays encrypted on this computer, is never sent unencrypted over the network and is tried only once: if the router refuses it, I delete it.
 Para qual aparelho	For which device
 Por conversa, abro por até um dia. Por quanto tempo?	From the conversation, I can open it for up to one day. For how long?
 Não sei qual é esse aparelho. Olhe a rede em Rede de casa e diga o nome que aparece lá.	I don't know which device that is. Scan the network in Home network and use the name shown there.
@@ -6995,9 +6995,9 @@ Não consegui ler este computador	Couldn't read this computer
 O Windows não deixou mudar se o Box Box abre junto com ele.	Windows didn't let me change whether Box Box opens with it.
 Outro programa está usando o arquivo 	Another program is using the file 
 Não consegui ler o arquivo 	I couldn't read the file 
-A lista de câmeras não abriu	The list of cameras did not open
+A lista de câmeras não abriu	Couldn't open the camera list
  Ela continua no disco, e eu tento de novo sozinho.	 It's still on the disk, and I'll keep trying.
-As ocorrências não abriram	The events did not open
+As ocorrências não abriram	Couldn't open the events
  Elas continuam no disco, e eu tento de novo sozinho.	 They're still on the disk, and I'll keep trying.
 O Windows não deixou mudar o brilho desta tela.	Windows didn't let me change this screen's brightness.
 A tela não aceitou essa taxa e ficou como estava.	The screen didn't accept that rate and stayed as it was.
@@ -7948,46 +7948,46 @@ Um instante	One moment
 Já estou no modo normal. Não mudei nada.	I'm already in normal mode. I didn't change anything.
 Já estou no modo discreto. Não mudei nada.	I'm already in quiet mode. I didn't change anything.
 Já estou no modo economia. Não mudei nada.	I'm already in saver mode. I didn't change anything.
-A casa respondeu algo grande demais.	The house answered with something too big.
-O roteador abriu sem hora para fechar e não me deixou fechar. Feche agora pelo painel dele.	The router opened it with no closing time and did not let me close it. Close it now in the router's own page.
+A casa respondeu algo grande demais.	Your home sent back something too big.
+O roteador abriu sem hora para fechar e não me deixou fechar. Feche agora pelo painel dele.	The router opened it with no closing time and didn't let me close it. Close it now on the router's own page.
 Portões, portas, fechaduras e alarmes ficam de fora do Box Box, por segurança. Use o aplicativo do aparelho.	Gates, doors, locks and alarms stay out of Box Box, for safety. Use the device's own app.
-O aparelho respondeu algo que eu não entendo.	The device answered something I do not understand.
+O aparelho respondeu algo que eu não entendo.	The device answered with something I don't understand.
 Parar de ouvir	Stop listening
 Ouvir a câmera	Listen to the camera
-Esta câmera só manda fotos, então fica guardada a foto de cada ocorrência.	This camera only sends photos, so the photo of each event is kept.
+Esta câmera só manda fotos, então fica guardada a foto de cada ocorrência.	This camera only sends photos, so each event's photo is saved.
 Só a foto	Photo only
 Vídeo leve	Light video
 Foto e vídeo	Photo and video
 Vídeo inteiro	Full video
 Grava só quando algo se mexe, desde alguns segundos antes. Sem som, e só neste computador.	Records only when something moves, from a few seconds before. No sound, and only on this computer.
-Fica guardada uma foto de cada ocorrência.	One photo of each event is kept.
+Fica guardada uma foto de cada ocorrência.	One photo is saved for each event.
 Texto no celular	Text on the phone
 Foto no celular	Photo on the phone
 A foto sai deste computador e passa pelo serviço que você ligou em Ajustes, Conexões, como o Telegram ou o Discord.	The photo leaves this computer and goes through the service you connected in Settings, Connections, such as Telegram or Discord.
-Quando enche, saem primeiro os vídeos mais antigos, e a foto de cada um fica.	When it fills up, the oldest videos leave first, and the photo of each one stays.
-Toque em uma hora para ver o que ficou guardado	Click a time to see what was kept
+Quando enche, saem primeiro os vídeos mais antigos, e a foto de cada um fica.	When it fills up, the oldest videos are deleted first, and each one's photo stays.
+Toque em uma hora para ver o que ficou guardado	Click a time to see what was saved
 Ocorrências do dia 	Events of 
-Nada guardado nesse dia	Nothing kept from that day
-Só fica guardado o que acontece enquanto a câmera está vigiando, pelo tempo que você escolheu.	Only what happens while the camera is watching is kept, for the time you chose.
+Nada guardado nesse dia	Nothing saved from that day
+Só fica guardado o que acontece enquanto a câmera está vigiando, pelo tempo que você escolheu.	Only what happens while the camera is watching is saved, for the time you chose.
 Quando algo se mexer, o vídeo, a foto e a hora ficam aqui.	When something moves, the video, the photo and the time stay here.
 Movimento, continuação	Movement, continued
 , com vídeo	, with video
 Ir para a hora	Go to the time
-Escreva a hora como 14:20.	Write the time like 14:20.
+Escreva a hora como 14:20.	Enter the time like 14:20.
 Hora, como 14:20	Time, like 14:20
 Ir	Go
 Dia anterior	Previous day
 Dia seguinte	Next day
 Últimas 24 horas	Last 24 hours
-Nada guardado às 	Nothing kept at 
+Nada guardado às 	Nothing saved at 
 . O mais perto é das 	. The closest is from 
-Momento do vídeo	Moment of the video
+Momento do vídeo	Video position
 Rua	Street
 Posições da câmera	Camera positions
-As posições não vieram	The positions did not come
+As posições não vieram	Couldn't get the positions
 Perguntando à câmera	Asking the camera
 Ela diz quais posições tem guardadas.	It says which positions it has saved.
-Nenhuma posição guardada	No saved position
+Nenhuma posição guardada	No saved positions
 Guarde posições no aplicativo da câmera, e elas aparecem aqui para ir com um toque.	Save positions in the camera's app, and they show up here to go to with one click.
 Não há nada guardado dessa câmera. Só fica guardado o que acontece enquanto ela está vigiando.	Nothing is saved from that camera. Only what happens while it's watching is saved.
 Nada guardado de 	Nothing saved from 
@@ -8004,7 +8004,7 @@ Este Windows não tem com o que abrir este vídeo. Se a câmera usa H.265, falta
 Este vídeo ainda está sendo gravado, ou não ficou inteiro.	This video is still being recorded, or was not finished.
 Este vídeo não abriu.	This video did not open.
 Sem vídeo: 	No video: 
-O vídeo já saiu para dar lugar aos mais novos. A foto ficou.	The video already left to make room for newer ones. The photo stayed.
+O vídeo já saiu para dar lugar aos mais novos. A foto ficou.	The video was already deleted to make room for newer ones. The photo stayed.
 Falta o nome da cena.	The scene needs a name.
 Não achei nenhuma luz, tomada ou TV para essa cena. Olhe a rede uma vez, em Rede de casa.	I couldn't find a light, plug or TV for that scene. Scan the network once, in Home network.
 Já há cenas demais. Apague uma antes.	You have too many scenes. Delete one first.
@@ -8163,26 +8163,26 @@ própria	custom
 os ajustes do processador	the processor settings
 o ajuste da placa: 	the card setting: 
  depois de 	 after 
- ganhou processador	 got more processor
- perdeu processador	 lost processor
+ ganhou processador	 got more processor performance
+ perdeu processador	 lost processor performance
 : sem diferença provada no processador	: no proven difference in the processor
-: ainda não dá para comparar o processador	: the processor cannot be compared yet
+: ainda não dá para comparar o processador	: the processor can't be compared yet
  sem a mudança	 without the change
  com ela	 with it
 Mudança: 	Change: 
 . Faltam 	. Missing: 
 , de 10 minutos ou mais e sem limite de FPS.	, of 10 minutes or more and without an FPS limit.
 Clock no jogo: 	Clock in the game: 
-), valor do meio de 	), middle value of 
+), valor do meio de 	), median of 
  sem e 	 without and 
  com.	 with.
  Calor: 	 Heat: 
  No FPS, nada que as partidas provem.	 In FPS, nothing the matches can prove.
- Isso ainda cabe no que muda de uma partida para outra.	 That still fits what changes from one match to another.
+ Isso ainda cabe no que muda de uma partida para outra.	 That still fits normal match-to-match variation.
  Por acaso, isso apareceria em menos de 1 a cada 	 By chance, this would show up in fewer than 1 in every 
  comparações.	 comparisons.
  No mesmo período também mudou: 	 In the same period this also changed: 
- As partidas de um lado vieram todas antes das do outro, então calor do ambiente e mapa também podem pesar.	 The matches of one side all came before the other ones, so room heat and map may also weigh in.
+ As partidas de um lado vieram todas antes das do outro, então calor do ambiente e mapa também podem pesar.	 All the matches on one side came before the others, so room heat and map may also play a part.
  Conta só as de código 	 Only counts the ones with code 
  h com a placa ocupada	 h with the card busy
  h ligado	 h turned on
