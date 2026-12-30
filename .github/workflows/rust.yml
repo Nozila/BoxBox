@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-wayland, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-rust-10, frente-rust-11, frente-wayland, idiomas, main]
     paths: ['nucleo/**', 'src/painel/**', 'carteiro/pagina/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read
@@ -32,9 +32,10 @@ jobs:
         timeout-minutes: 20
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox dbus at-spi2-core python3-gi gir1.2-gtk-3.0
+          sudo apt-get install -y -q --no-install-recommends xvfb xauth x11-xserver-utils openbox dbus at-spi2-core python3-gi gir1.2-gtk-3.0
           sudo apt-get install -y -q --no-install-recommends --download-only xdg-desktop-portal
-      - name: A tela de verdade do Linux, em um monitor de mentira
+      # The virtual screen forgets its monitors when nobody is connected to it, so they are cut after openbox is there.
+      - name: A tela de verdade do Linux, em dois monitores de mentira
         if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
         timeout-minutes: 10
         run: |
@@ -42,7 +43,10 @@ jobs:
           unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
           xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
             openbox & sleep 1
-            cargo test --locked -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1 --nocapture'
+            xrandr --setmonitor esquerda 640/169x800/211+0+0 screen; xrandr --setmonitor direita 640/169x800/211+640+0 none; xrandr --listmonitors
+            cargo test --locked -p boxbox-linha --lib -- --ignored --nocapture the_monitors_of_the_real_screen || bad=1
+            cargo test --locked -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1 --nocapture || bad=1
+            exit "${bad:-0}"'
       # The machines of GitHub already let bash and osascript read, use and picture the windows.
       - name: A tela de verdade do Mac
         if: ${{ !cancelled() && matrix.os == 'macos-latest' }}
@@ -104,7 +108,7 @@ jobs:
           name: Cargo.lock
           path: nucleo/Cargo.lock
       - name: O C# responde igual aos mesmos casos
-        if: always() && matrix.os == 'windows-latest' && startsWith(github.ref, 'refs/heads/rust-')
+        if: always() && matrix.os == 'windows-latest' && (startsWith(github.ref, 'refs/heads/rust-') || startsWith(github.ref, 'refs/heads/frente-rust-'))
         working-directory: .
         shell: powershell
         run: |

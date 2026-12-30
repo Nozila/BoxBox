@@ -29,6 +29,8 @@ struct Pretend {
     /// What a click opens.
     opens: Option<Window>,
     did: Vec<String>,
+    /// The windows that have to be read again.
+    forgot: Vec<u64>,
     /// What was read, with the windows beside.
     known: Vec<Thing>,
     /// The things of the windows beside, by their numbers.
@@ -44,6 +46,12 @@ struct Pretend {
     /// What opens when something is started, and after how many times that the windows are asked about.
     starts: VecDeque<(u32, Window)>,
     refused: bool,
+    /// Each point is of the window that is there, and not always of the one in front.
+    placed: bool,
+    /// One monitor of the size of the screen when there is none here.
+    walls: Vec<Place>,
+    /// How many times the mouse does not get where it should.
+    misses: u32,
     /// Another window comes in the way after this many steps of the mouse.
     comes: Option<u32>,
 }
@@ -86,6 +94,10 @@ impl Desk for Fake {
     fn screens(&self) -> Place {
         Place { x: 0, y: 0, w: 1000, h: 700 }
     }
+    fn walls(&self) -> Vec<Place> {
+        let walls = self.0.borrow().walls.clone();
+        if walls.is_empty() { vec![self.screens()] } else { walls }
+    }
     fn picture(&self, id: u64) -> Option<(usize, usize, Vec<u8>)> {
         let me = self.0.borrow();
         let (color, p) = (me.colors.get(&id)?, me.windows.iter().find(|w| w.id == id)?.place);
@@ -110,11 +122,15 @@ impl Desk for Fake {
     fn draws(&mut self, _: u32) -> f64 {
         self.0.borrow().draws
     }
-    fn beside(&mut self, windows: &[u64], _: usize) -> Vec<Vec<Thing>> {
+    fn beside(&mut self, windows: &[(u64, u64)], _: usize) -> Vec<Vec<Thing>> {
+        self.does(format!("ao lado {windows:?}"));
         let mut me = self.0.borrow_mut();
-        let all: Vec<Vec<Thing>> = windows.iter().map(|id| me.sides.get(id).cloned().unwrap_or_default()).collect();
+        let all: Vec<Vec<Thing>> = windows.iter().map(|(id, _)| me.sides.get(id).cloned().unwrap_or_default()).collect();
         me.known.extend(all.concat());
         all
+    }
+    fn forget(&mut self, id: u64) {
+        self.0.borrow_mut().forgot.push(id);
     }
     fn set_mouse(&mut self, at: (i32, i32)) {
         self.does(format!("devolve {at:?}"));
@@ -128,6 +144,12 @@ impl Desk for Fake {
             me.covered = me.comes == Some(0);
         }
         true
+    }
+    fn land(&mut self, at: (i32, i32)) -> bool {
+        self.walk(at);
+        let mut me = self.0.borrow_mut();
+        me.misses = me.misses.saturating_sub(1);
+        me.misses == 0
     }
     fn button(&mut self, down: bool) -> bool {
         let at = self.0.borrow().mouse;
@@ -159,10 +181,12 @@ impl Desk for Fake {
     fn above(&self, _: u64) -> bool {
         self.0.borrow().above
     }
-    fn owner(&self, _: (i32, i32)) -> u32 {
+    fn owner(&self, (x, y): (i32, i32)) -> u32 {
         let me = self.0.borrow();
-        let front = me.windows.iter().find(|w| w.id == me.front).map_or(0, |w| w.process);
-        if me.covered { 999 } else { front }
+        let has = |w: &&Window| !me.placed || x >= w.place.x && y >= w.place.y && x < w.place.x + w.place.w && y < w.place.y + w.place.h;
+        let front = me.windows.iter().filter(|w| w.id == me.front);
+        let all = front.chain(me.windows.iter().filter(|w| me.placed && w.id != me.front));
+        if me.covered { 999 } else { all.into_iter().find(has).map_or(0, |w| w.process) }
     }
     fn read(&mut self, windows: &[u64]) -> Option<Vec<Thing>> {
         self.does(format!("ler {windows:?}"));
@@ -564,6 +588,97 @@ fn drags_and_gives_the_mouse_back() {
     f.0.borrow_mut().comes = None;
     f.0.borrow_mut().covered = true;
     assert_eq!((said(w.drag(0, 1)), did(&f)), ("Tem outra janela na frente.".to_owned(), String::new()));
+}
+
+/// A folder of Ana, the album of Bia at its right, on another monitor, and a page of Leo that is behind the folder.
+fn folder() -> (Fake, Windows<Fake>, &'static str) {
+    let (f, w) = desk(vec![thing(50007, "Praia.jpg")]);
+    {
+        let mut p = f.0.borrow_mut();
+        p.windows = vec![
+            Window { place: Place { x: 0, y: 0, w: 400, h: 300 }, ..window(NOTES, "explorer", "Imagens da Ana") },
+            Window { place: Place { x: 1000, y: -200, w: 400, h: 300 }, ..window(30, "album", "Fotos da Bia") },
+            Window { place: Place { x: 500, y: 0, w: 300, h: 300 }, ..window(PAGE, "revista", "Revista do Leo") },
+        ];
+        p.sides.insert(30, vec![Thing { place: Place { x: 1200, y: -100, w: 40, h: 20 }, ..thing(50007, "Verão") }]);
+        p.sides.insert(PAGE, vec![Thing { place: Place { x: 600, y: 100, w: 40, h: 20 }, ..thing(50007, "Capa") }]);
+        p.walls = vec![Place { x: 0, y: 0, w: 1000, h: 700 }, Place { x: 1000, y: -300, w: 800, h: 600 }];
+        (p.placed, p.mouse) = (true, (3, 4));
+    }
+    (f, w, "leva a praia da pasta imagens para as fotos da Bia e para a revista")
+}
+
+#[test]
+fn drags_out_of_a_folder_into_another_program_and_another_monitor() {
+    let (f, mut w, request) = folder();
+    let s = w.look(request).expect("a look");
+    assert_eq!(s.sides.iter().map(|x| x.title.as_str()).collect::<Vec<_>>(), ["Fotos da Bia", "Revista do Leo"]);
+    did(&f);
+    assert_eq!((w.drag(0, 1), did(&f)), (Ok(()), "aperta (120, 60); solta (1220, -90); devolve (3, 4)".to_owned()));
+    // Both windows have to be read again, and the work goes on in the folder.
+    assert_eq!(std::mem::take(&mut f.0.borrow_mut().forgot), [30, NOTES]);
+    assert_eq!(w.at.as_ref().map(|t| t.id), Some(NOTES));
+    assert_eq!((w.drag(0, 2), did(&f)), (Ok(()), "aperta (120, 60); solta (620, 110); devolve (3, 4)".to_owned()));
+    // From any other program it would not have been asked before.
+    let why = said(w.drag(1, 0));
+    assert!(why.contains("só arrasto o que sai de uma pasta"), "{why}");
+    assert_eq!((said(w.drag(1, 2)), did(&f)), (why, String::new()));
+}
+
+#[test]
+fn what_does_not_get_to_the_other_monitor_comes_back() {
+    let try_ = |change: &dyn Fn(&mut Pretend), to: usize| {
+        let (f, mut w, request) = folder();
+        w.look(request).expect("a look");
+        did(&f);
+        change(&mut f.0.borrow_mut());
+        (said(w.drag(0, to)), did(&f))
+    };
+    // It is not even at the thing: nothing goes down.
+    assert_eq!(try_(&|p| p.misses = 9, 1), ("O mouse não chegou ao lugar certo, então não arrastei nada.".to_owned(), "devolve (3, 4)".to_owned()));
+    let covered = try_(&|p| p.windows[0].place = Place { x: 0, y: -300, w: 1300, h: 700 }, 1);
+    assert_eq!(covered, ("Tem outra janela na frente.".to_owned(), String::new()));
+    // The place where it would be dropped is on no monitor.
+    assert_eq!(try_(&|p| p.walls.truncate(1), 1), ("Esse lugar está fora dos monitores.".to_owned(), String::new()));
+    let (why, all) = try_(&|p| p.comes = Some(6), 1);
+    assert!(why.contains("devolvi ao lugar") && all.contains("solta (120, 60)"), "{why} {all}");
+}
+
+/// Two windows of the same program are one program, except for the ones of the Store, that all live in the same one.
+#[test]
+fn drags_between_two_windows_of_the_same_program() {
+    for (app, good) in [("album", true), ("ApplicationFrameHost", false)] {
+        let (f, mut w, request) = folder();
+        for one in &mut f.0.borrow_mut().windows[..2] {
+            (one.app, one.process) = (app.to_owned(), 7);
+        }
+        let s = w.look(request).expect("a look");
+        assert_eq!((s.sides[0].title.as_str(), s.sides[0].kin), ("Fotos da Bia", good));
+        assert_eq!(w.drag(0, 1).is_ok(), good, "{app}");
+        did(&f);
+    }
+}
+
+/// What is beside is good for some seconds, and only for a moment when it is of the same program. What was used is read again.
+#[test]
+fn the_windows_beside_are_kept_for_a_while() {
+    let (f, mut w) = three();
+    f.0.borrow_mut().windows[2].app = "caderno2".to_owned();
+    w.look("a revista").expect("a look");
+    assert_eq!(did(&f), "ler [10]; ao lado [(20, 4000), (30, 400)]");
+    assert_eq!((w.click(2, Click::Once), std::mem::take(&mut f.0.borrow_mut().forgot)), (Ok(()), vec![PAGE]));
+}
+
+/// A command of an old menu holds who presses it until its box closes: it is clicked instead.
+#[test]
+fn an_old_menu_is_clicked_with_the_mouse() {
+    let (f, mut w) = desk(vec![Thing { press: true, old: true, ..thing(50011, "Girar") }, Thing { unfolded: Some(false), old: true, ..thing(50011, "Mais") }]);
+    w.look("").expect("a look");
+    did(&f);
+    assert_eq!((w.click(0, Click::Once), did(&f)), (Ok(()), "mouse (120, 60) 1".to_owned()));
+    assert_eq!((w.click(1, Click::Once), did(&f)), (Ok(()), "Unfold 1".to_owned()));
+    f.0.borrow_mut().covered = true;
+    assert_eq!((w.click(0, Click::Once), did(&f)), (Ok(()), "Press 0".to_owned()));
 }
 
 #[test]

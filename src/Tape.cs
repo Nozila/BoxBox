@@ -127,7 +127,9 @@ namespace BoxBox
         public TapePlan Plan { get { return plan; } } public string Coder { get { return coder == null ? null : coder.Name; } } public bool Hardware { get { return coder != null && coder.Hardware; } } public string SoundProblem { get { foreach (IEar e in ears) if (e.Problem != null) return e.Problem; return null; } }
         public bool Rolling { get { return film != null; } } public int Rolled { get { lock (gate) return filmFrom < 0 ? 0 : (int)((filmTo - filmFrom) / 10000000); } } public bool Resting { get { return resting; } } public long Dropped, Pressed; public double Each { get { return Pressed == 0 ? 0 : spent / (double)Pressed / Stopwatch.Frequency * 1000; } } public int Held { get { Backlog l = loop; return l == null ? 0 : l.Held; } } long spent;
         public Deck_(IStudio s) { studio = s; }
-        long begin = -1, paused, restFrom, last = -1; volatile bool resting; bool seen;
+        long begin = -1, paused, restFrom, last = -1; volatile bool resting, halted; bool seen;
+        /// Paused by the person: nothing of the picture or of the sound is kept, not even for the last seconds, and the time of the tape stops, so the video goes on from the very next picture.
+        public bool Halted { get { return halted; } set { halted = value; } }
         /// Opens everything. Throws TapeTrouble with what to tell the person.
         public void Open(TapeSetup s, IntPtr window, int process, long freeRam, string scratch)
         {
@@ -151,7 +153,7 @@ namespace BoxBox
         /// One turn. Answers how long until the next picture is due.
         internal long Step(long raw)
         {
-            if (!Front()) { Action<ILens> held = Interlocked.Exchange(ref once, null); if (held != null && seen) { lens.Look(0); held(lens); } if (!resting) { restFrom = raw; resting = true; } return 1000000; } if (begin < 0) { begin = raw; } if (resting) { if (restFrom < begin) begin = raw; else Interlocked.Add(ref paused, raw - restFrom); resting = false; }
+            if (halted || !Front()) { Action<ILens> held = Interlocked.Exchange(ref once, null); if (held != null && seen) { lens.Look(0); held(lens); } if (!resting) { restFrom = raw; resting = true; } return 1000000; } if (begin < 0) { begin = raw; } if (resting) { if (restFrom < begin) begin = raw; else Interlocked.Add(ref paused, raw - restFrom); resting = false; }
             long at = Time(raw), n = at * plan.Fps / 10000000; if (n <= last) return (last + 1) * 10000000 / plan.Fps - at + 1; int got = lens.Look(seen ? 0 : 100); if (got < 0 && !seen) { return 100000; } seen = true; Action<ILens> now = Interlocked.Exchange(ref once, null); if (now != null) now(lens); if (last >= 0) Dropped += n - last - 1; last = n;
             long from = Stopwatch.GetTimestamp(); coder.Press(null, n * 10000000 / plan.Fps, 10000000 / plan.Fps, Give); spent += Stopwatch.GetTimestamp() - from; Pressed++; if (film != null && Pressed % (plan.Fps * 2) == 0) { string full = Room(film.Bytes); if (full != null) { Cut(); Ended(full); } } return 1;
         }
@@ -173,7 +175,7 @@ namespace BoxBox
         /// Ends the file and answers with its name; null when there was none, or nothing in it.
         public string Cut()
         {
-            lock (gate) { if (film == null) return null; IFilm f = film; string file = filmFile; bool any = filmFrom >= 0; film = null; try { if (any) f.Close(); } finally { f.Dispose(); filmFrom = -1; } if (!any) { try { File.Delete(Half(file)); } catch (IOException) { } return null; } return Finish(file); }
+            lock (gate) { if (film == null) return null; IFilm f = film; string file = filmFile; bool any = filmFrom >= 0; film = null; halted = false; try { if (any) f.Close(); } finally { f.Dispose(); filmFrom = -1; } if (!any) { try { File.Delete(Half(file)); } catch (IOException) { } return null; } return Finish(file); }
         }
         static string Finish(string file) { string from = Half(file); try { File.Move(from, file); return file; } catch (IOException) { return File.Exists(from) ? from : null; } catch (UnauthorizedAccessException) { return from; } }
         /// Saves the last seconds. May take a moment: it reads and writes them all, so never from the thread that records.
@@ -228,5 +230,5 @@ namespace BoxBox
     }
 
     /// What the window shows about the recorder.
-    public sealed class TapeState { public bool On { get; set; } public bool Rolling { get; set; } public bool Resting { get; set; } public int Seconds { get; set; } public int Held { get; set; } public string Coder { get; set; } public bool Hardware { get; set; } public string Shape { get; set; } public double Each { get; set; } public double Cpu { get; set; } public double Dropped { get; set; } public string Cost { get; set; } public string Problem { get; set; } }
+    public sealed class TapeState { public bool On { get; set; } public bool Rolling { get; set; } public bool Resting { get; set; } public bool Halted { get; set; } public int Seconds { get; set; } public int Held { get; set; } public string Coder { get; set; } public bool Hardware { get; set; } public string Shape { get; set; } public double Each { get; set; } public double Cpu { get; set; } public double Dropped { get; set; } public string Cost { get; set; } public string Problem { get; set; } }
 }

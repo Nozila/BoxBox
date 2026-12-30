@@ -1364,3 +1364,109 @@ nada	já está aberto	tira o milho da minha pizza	Bloco|menu:Arquivo|botão:Ajud
 nada	já está aberto	apaga isso	Bloco|botão:Apagar
 nada	já está aberto	tira o milho da minha pizza	Sacola|item:Pizza grande (não dá)
 Encomendas de hoje	já está aberto	cancela a encomenda	Loja|botão:Voltar|item:Encomendas de hoje
+# quem pode não é quem ouve, e a frase que acaba em interrogação e não pede nada é pergunta; pedido educado continua sendo pedido
+sim	pergunta	minha prima de 6 anos pode entrar na piscina funda?
+sim	pergunta	o sofá cabe no elevador?
+sim	pergunta	esse carregador serve no tablet?
+sim	pergunta	quando eu preciso trocar a pilha do relógio?
+sim	pergunta	que consulta eu tenho em março?
+sim	pergunta	esse mercado troca produto aberto?
+sim	pergunta	do they send it on Sundays?
+sim	pergunta	a farmácia já abriu?
+não	pergunta	pode abrir o calendário?
+não	pergunta	você pode mandar oi pra Ana?
+não	pergunta	consegue ligar a luz da sala?
+não	pergunta	por favor, pode fechar isso?
+não	pergunta	abre a pasta de fotos, pode ser?
+não	pergunta	troca a capa do álbum?
+não	pergunta	você desliga o som pra mim?
+não	pergunta	que horas abre a feira e manda pra Bia?
+não	pergunta	tem como criar uma pasta nova?
+não	pergunta	já desliga a música?
+não	pergunta	do you send it?
+não	pergunta	já marca a reunião?
+não	pergunta	can you save this?
+# o que já estava como a pessoa quer vale sem nenhum passo
+Névoa da varanda	já estava assim	liga a névoa da varanda	Janela: x.exe - Casa\n1 caixa Névoa da varanda [marcada]\n2 caixa Rega [desmarcada]
+nada	já estava assim	liga a névoa da varanda	Janela: x.exe - Casa\n1 caixa Névoa da varanda [desmarcada]
+Rega	já estava assim	desliga a rega	Janela: x.exe - Casa\n1 opção Rega [desligado]\n2 opção Luz [ligado]
+Estufa fechada	já estava assim	vê se a estufa tá fechada, se não tiver fecha	Janela: x.exe - Casa\n1 texto Estufa fechada
+nada	já estava assim	vê se a estufa tá fechada, se não tiver fecha	Janela: x.exe - Casa\n1 texto Estufa aberta
+nada	já estava assim	vê se a estufa tá fechada, se não tiver fecha	Janela: x.exe - Casa\n1 texto Estufa ainda não fechada
+nada	já estava assim	rega a horta	Janela: x.exe - Casa\n1 texto Horta regada
+# o que começou e demora também sem porcentagem: o verbo é o do pedido ou o do botão, ou fala da mesma coisa
+Regando, canteiro da frente	está em andamento	rega a horta	clicar 1 "Regar"	Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Regando, canteiro da frente\n2 botão Parar
+Molhando a horta	está em andamento	rega a horta	clicar 1 "Iniciar"	Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Molhando a horta
+nada	está em andamento	rega a horta	clicar 1 "Regar"	Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Carregando
+nada	está em andamento	rega a horta e me avisa quando terminar	clicar 1 "Regar"	Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Regando, canteiro da frente\n2 botão Parar
+nada	está em andamento	rega a horta		Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Regando, canteiro da frente\n2 botão Parar
+nada	está em andamento	rega a horta	clicar 1 "Regar"	Janela: x.exe - Jardim\n1 texto Regando, canteiro da frente\n2 botão Parar	Janela: x.exe - Jardim\n1 texto Regando, canteiro da frente\n2 botão Parar
+nada	está em andamento	rega a horta	clicar 1 "Regar"	Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Regando não começou
+# a tela diz no particípio o que foi pedido, e tudo o que o pedido cita está ali ou foi clicado
+Aprovada	a tela conta	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+Vaso embrulhado	a tela conta	pede pra embrulharem o vaso	clicar 1 "Embrulhar"	Janela: x.exe - Cesta\n1 botão Embrulhar	Janela: x.exe - Cesta\n1 texto Vaso embrulhado\n2 botão Desfazer
+Todas as sugestões aceitas	a tela conta	aceita todas as sugestões	clicar 2 "Aceitar todas"	Janela: x.exe - Texto\n1 botão Aceitar esta\n2 botão Aceitar todas	Janela: x.exe - Texto\n1 texto Todas as sugestões aceitas
+nada	a tela conta	aprova a matrícula que o Leo pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+nada	a tela conta	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Ainda não aprovada\n2 botão Voltar
+nada	a tela conta	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar\n3 botão Aprovar
+nada	a tela conta	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando\n3 texto Aprovada	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+nada	a tela conta	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar" -> falhou: sumiu	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+nada	a tela conta	apaga a foto que tá tremida	clicar 1 "Apagar"	Janela: x.exe - Fotos\n1 botão Apagar	Janela: x.exe - Fotos\n1 texto Foto apagada
+nada	a tela conta	pede duas marmitas	clicar 1 "Pedir"	Janela: x.exe - Marmitas\n1 botão Pedir	Janela: x.exe - Marmitas\n1 texto Pedido mínimo: 30
+nada	a tela conta	aceita todas as sugestões	clicar 1 "Aceitar esta"	Janela: x.exe - Texto\n1 botão Aceitar esta	Janela: x.exe - Texto\n1 texto Sugestão aceita
+# a opção marcada e salva é o resultado, se nada deu errado
+Receber o resumo por carta	a opção ficou salva	quero receber o resumo por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Salvar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos
+nada	a opção ficou salva	quero receber o resumo por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Voltar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos
+nada	a opção ficou salva	quero receber o resumo por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Salvar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos\n2 texto Não foi possível salvar
+nada	a opção ficou salva	quero receber o resumo por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Salvar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos\n2 botão Salvar
+nada	a opção ficou salva	quero receber o boleto por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Salvar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos
+# o que a tela prova sozinha, sem perguntar a nenhuma IA
+Aprovada	a tela prova	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+Receber o resumo por carta	a tela prova	quero receber o resumo por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Salvar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos
+Som: Chuva	a tela prova	esse sino me assusta, bota chuva no lugar		Janela: a.exe - Alarme\n1 texto 07:00\n2 botão Som: Sino	Janela: a.exe - Alarme\n1 texto 07:00\n2 botão Som: Chuva
+nada	a tela prova	esse sino me assusta, bota chuva no lugar		Janela: a.exe - Alarme\n1 botão Som: Sino	Janela: a.exe - Alarme\n1 botão Som: Buzina
+nada	a tela prova	a matrícula da Marina foi aprovada?	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+# a janela da frente já trata disso: não sai dela para um site ou outro programa
+Remédios de casa	já trata disso	compra outro remédio pra Marina	Remédios de casa|item:Rafa, pomada, meio tubo|item:Marina, xarope de mel, acabou|botão:Adicionar remédio	https://www.farmacia.com
+nada	já trata disso	abre o site da farmácia e pede o remédio da Marina	Remédios de casa|item:Rafa, pomada, meio tubo|item:Marina, xarope de mel, acabou|botão:Adicionar remédio	https://www.farmacia.com
+nada	já trata disso	toca uma música calma	Remédios de casa|item:Rafa, pomada, meio tubo|item:Marina, xarope de mel, acabou|botão:Adicionar remédio	spotify
+nada	já trata disso	compra outro remédio pra Marina		x
+nada	já trata disso	bota o remédio da Marina no Discord	Remédios de casa|item:Rafa, pomada, meio tubo|item:Marina, xarope de mel, acabou|botão:Adicionar remédio	discord
+# a linha copiada com uma letra trocada ainda vale, e com um algarismo trocado é outra
+sim	linha copiada	2 texto Em trânsit para Olinda	não	Janela: x.exe - Rastreio\n2 texto Em trânsito para Olinda
+sim	linha copiada	Janela: x.exe - Pedido 31	Já pode. Situação: pronto para buscar	Janela: x.exe - Pedido 31\n1 texto Situação: pronto para buscar
+não	linha copiada	Janela: x.exe - Pedido 31	A senha não aparece	Janela: x.exe - Pedido 31\n1 texto Piscina aquecida
+não	linha copiada	1	sim	Janela: x\n1 texto Aberta até as 19:00
+não	linha copiada	1 texto Consulta na quinta às 16:00	às 16:00	Janela: x.exe - Agenda\n1 texto Consulta na quinta às 15:00
+sim	linha copiada	1 texto Consuta na quinta às 15:00	às 15:00	Janela: x.exe - Agenda\n1 texto Consulta na quinta às 15:00
+# tecla que só mexe no foco
+sim	tecla à toa	deixa o recado preso no alto	tecla home		
+não	tecla à toa	aperta home	tecla home		
+não	tecla à toa	deixa o recado preso no alto	tecla tab	Type the name.	nada mudou na tela
+sim	tecla à toa	deixa o recado preso no alto	tecla tab	Click “Fixar”.	nada mudou na tela
+não	tecla à toa	deixa o recado preso no alto	tecla tab	Click “Fixar”.	apareceu: “Nome”
+não	tecla à toa	deixa o recado preso no alto	tecla esc	Click “Fixar”.	nada mudou na tela
+não	tecla à toa	deixa o recado preso no alto	tecla enter		
+# as linhas da tela de um jeito que dá para escolher, e a que tem a ver com a resposta
+item Ilha Verde sai 08 40/texto Coletes 12/item Ok	linhas para escolher	Janela: barco.exe - Travessias\n1 item Ilha Verde, sai 08:40\n2 texto Coletes: 12\n3 item Ok\n4 item Ok
+nada	linhas para escolher	Janela: barco.exe - Travessias
+sim	a linha responde	que horas sai o barco pro Farol?	Às 09:15	item Farol, sai 09:15
+não	a linha responde	que horas sai o barco pro Farol?	Às 08:40	item Farol, sai 09:15
+sim	a linha responde	quantos coletes sobram?	Sobram 5 coletes	texto Coletes: 12
+não	a linha responde	quantos coletes tem?	5 coletes	texto Coletes: 12
+sim	a linha responde	o barco já saiu?	Não, ainda não	item Farol, sai 09:15
+sim	a linha responde	quem está no leme?	É a Marina	item Marina, no leme
+não	a linha responde	quem está no leme?	É o Leo	item Marina, no leme
+# quem trabalha olhando e se perde ouve uma pergunta fechada: o pedido, o que disse, o que chamou, a tela, onde fica cada coisa, o aviso e a resposta
+nada	quem olha se perde	deixa o recado preso no alto	Click the page to focus it.	"action":"click","coordinate":[200,120]	Mural|botão:Arquivar recado|botão:Fixar recado|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		
+clicar "Fixar recado"	quem olha se perde	deixa o recado preso no alto	Click the page to focus it.	"action":"click","coordinate":[200,120]	Mural|botão:Arquivar recado|botão:Fixar recado|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Fixar recado"}
+clicar "Fixar recado"	quem olha se perde	deixa o recado preso no alto	Press the Home key.	"action":"keypress","keys":["home"]	Mural|botão:Arquivar recado|botão:Fixar recado|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Fixar recado"}
+tecla home	quem olha se perde	deixa o recado preso no alto	Press the Home key.	"action":"keypress","keys":["home"]	Mural|botão:Arquivar recado|botão:Fixar recado|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"nenhum"}
+tecla home	quem olha se perde	aperta home	Press the Home key.	"action":"keypress","keys":["home"]	Mural|botão:Arquivar recado|botão:Fixar recado|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Fixar recado"}
+pronto Às 09:15	quem olha se perde	que horas sai o barco pro Farol?	Press the Home key.	"action":"keypress","keys":["home"]	Travessias|item:Ilha Verde, sai 08:40|item:Farol, sai 09:15|texto:Coletes: 12	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"item Farol sai 09 15","resposta":"Às 09:15","achou":true}
+tecla home	quem olha se perde	que horas sai o barco pro Farol?	Press the Home key.	"action":"keypress","keys":["home"]	Travessias|item:Ilha Verde, sai 08:40|item:Farol, sai 09:15|texto:Coletes: 12	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"item Farol sai 09 15","resposta":"Às 08:40","achou":true}
+tecla home	quem olha se perde	que horas sai o barco pro Farol?	Press the Home key.	"action":"keypress","keys":["home"]	Travessias|item:Ilha Verde, sai 08:40|item:Farol, sai 09:15|texto:Coletes: 12	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"item Farol sai 09 15","resposta":"Às 09:15","achou":false}
+pronto Falta a corda.	quem olha se perde	o que falta na mochila?	Press the F11 key.	"action":"keypress","keys":["f11"]	Mochila|caixa:Lona|caixa:Corda|botão:Salvar	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"2 caixa Corda。","resposta":"Falta a corda. O resto está marcado","achou":true}
+tecla f11	quem olha se perde	o que falta na mochila?	Press the F11 key.	"action":"keypress","keys":["f11"]	Mochila|caixa:Lona|caixa:Corda|botão:Salvar	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"2 caixa Mochila。","resposta":"Falta tudo. O resto está marcado","achou":true}
+clicar "Ajustes, trilha"	quem olha se perde	faz a trilha sem subida	Press the F11 key.	"action":"keypress","keys":["f11"]	Trilha|botão:Iniciar|botão:Ajustes, trilha|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Ajustes trilha"}
+tecla f11	quem olha se perde	aperta f11	Press the F11 key.	"action":"keypress","keys":["f11"]	Trilha|botão:Iniciar|botão:Ajustes, trilha|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Ajustes trilha"}

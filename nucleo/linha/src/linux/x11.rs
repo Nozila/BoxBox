@@ -1,6 +1,6 @@
 //! What the accessibility of Linux does not give and the X server does: the mouse for dragging, the picture of a window and what
 //! was copied. Spoken straight over its socket, so no other program or library is needed. The numbers are the ones of the X11
-//! protocol and of its extensions XTEST and XFIXES (xorgproto: Xproto.h, xtestproto.h, xfixesproto.h).
+//! protocol and of its extensions XTEST, XFIXES and RANDR (xorgproto: Xproto.h, xtestproto.h, xfixesproto.h, randrproto.h).
 use super::wire::{four, open, two, Pipe, Wire};
 use crate::picture::Picture;
 use boxbox_guarda::guard::Area;
@@ -414,7 +414,31 @@ impl X {
         Ok(Picture { wide, high, rgb })
     }
 
-    // ---- the mouse
+    // ---- the monitors and the mouse
+
+    /// Where each monitor is. Empty when the server does not tell: then it is all one screen. GetMonitors of randrproto.h, that
+    /// began in the version 1.5.
+    pub(crate) fn walls(&mut self) -> Said<Vec<Area>> {
+        let Some((randr, _)) = self.extension("RANDR")? else { return Ok(Vec::new()) };
+        let v = self.ask(randr, 0, &words(&[1, 5]))?;
+        if (four(&v, 8), four(&v, 12)) < (1, 5) {
+            return Ok(Vec::new());
+        }
+        let r = self.ask(randr, 42, &[words(&[self.root]), vec![1, 0, 0, 0]].concat())?;
+        let (mut l, mut at) = (Vec::new(), 32);
+        for _ in 0..four(&r, 12).min(64) {
+            if r.len() < at + 24 {
+                break;
+            }
+            let (w, h) = (i32::from(two(&r, at + 12)), i32::from(two(&r, at + 14)));
+            if w > 0 && h > 0 {
+                l.push(Area { x: sign(&r, at + 8), y: sign(&r, at + 10), w, h });
+            }
+            // After each one come the outputs that it has.
+            at += 24 + 4 * usize::from(two(&r, at + 6));
+        }
+        Ok(l)
+    }
 
     /// Where the mouse is, and whether one of its buttons is down.
     pub(crate) fn mouse(&mut self) -> Said<((i32, i32), bool)> {
@@ -573,6 +597,8 @@ pub(crate) mod tests {
         /// After so many moves another window covers everything.
         pub covers_in: Option<usize>,
         pub compositor: bool,
+        /// The monitors, when it tells about them.
+        pub walls: Vec<Area>,
         pub atoms: Vec<String>,
         /// What is copied, by form, and how it is given: whole or in pieces.
         pub copied: Vec<(&'static str, Vec<u8>)>,
@@ -677,8 +703,9 @@ pub(crate) mod tests {
                     self.reply(24, &words(&[33]), &[0x30, 0x20, 0x10, 0].repeat(many))
                 }
                 98 => {
-                    let n = if b[8..].starts_with(b"XTEST") { 132 } else { 138 };
-                    self.reply(0, &[1, n, 87, 0], &[])
+                    let of = |name: &[u8]| b[8..].starts_with(name);
+                    let n = if of(b"XTEST") { 132 } else if of(b"RANDR") { 140 } else { 138 };
+                    self.reply(0, &[u8::from(n != 140 || !self.walls.is_empty()), n, 87, 0], &[])
                 }
                 117 => self.reply(3, &[], &[3, 2, 1]),
                 132 => {
@@ -687,6 +714,17 @@ pub(crate) mod tests {
                 }
                 138 if b[1] == 0 => self.reply(0, &words(&[5, 0]), &[]),
                 138 => Vec::new(),
+                140 if b[1] == 0 => self.reply(0, &words(&[1, 6]), &[]),
+                140 => {
+                    assert_eq!((b[1], b[8]), (42, 1));
+                    // The first one has two outputs, and the others none.
+                    let one = |(i, p): (usize, &Area)| {
+                        let many = if i == 0 { 2 } else { 0 };
+                        [words(&[9]), vec![u8::from(i == 0), 0, many, 0], short(p.x).to_vec(), short(p.y).to_vec(), short(p.w).to_vec(), short(p.h).to_vec(), words(&[300, 200]), vec![7; usize::from(many) * 4]].concat()
+                    };
+                    let all: Vec<u8> = self.walls.iter().enumerate().flat_map(one).collect();
+                    self.reply(0, &words(&[1, self.walls.len() as u32, 2]), &all)
+                }
                 n => panic!("nobody asks {n}"),
             };
             all.extend(said);
@@ -859,6 +897,23 @@ pub(crate) mod tests {
         assert_eq!((x.button(false), x.escape()), (Ok(()), Ok(())));
         assert_eq!((x.menu(true), x.menu(false), see(&paint).did.split_off(4)), (Ok(()), Ok(()), vec!["botão 1 desce em 50,60".to_owned(), "botão 1 sobe em 50,60".to_owned()]));
         assert_eq!(see(&paint).did, ["botão 3 desce em 50,60", "botão 3 sobe em 50,60", "tecla 9 desce", "tecla 9 sobe"]);
+    }
+
+    #[test]
+    fn where_each_monitor_is() {
+        let walls = vec![Area { x: 0, y: 0, w: 1920, h: 1080 }, Area { x: -1080, y: -420, w: 1080, h: 1920 }];
+        assert_eq!(screen(Paint { walls: walls.clone(), ..desk() }).0.walls(), Ok(walls));
+        assert_eq!(screen(desk()).0.walls(), Ok(Vec::new()));
+    }
+
+    /// In rust.yml the virtual screen is cut in two monitors, side by side.
+    #[test]
+    #[ignore = "needs a virtual display with two monitors"]
+    fn the_monitors_of_the_real_screen() {
+        let all = X::connect().expect("the screen").walls().expect("the monitors");
+        println!("monitores: {all:?}");
+        assert_eq!(all.len(), 2);
+        assert!(all.iter().all(|p| (p.w, p.h, p.y) == (640, 800, 0)) && all[0].x + all[1].x == 640);
     }
 
     #[test]

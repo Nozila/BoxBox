@@ -555,6 +555,64 @@ fn what_began_and_takes_long_is_told_as_going_on() {
     assert_eq!((w.acts.len(), mind.at.get()), (1, 4));
 }
 
+/// The same without a percentage, when whoever checks only says that it has to wait.
+#[test]
+fn what_only_needs_time_ends_as_going_on() {
+    const WAITS: &str = r#"{"prova":"1 texto Regando, canteiro da frente","pediu":"regar","mostra":"regando","estado":"falta esperar a rega terminar","passo":true,"falta":"esperar terminar","cumprido":false}"#;
+    let mut w = made("= rega a horta | regando\n[inicio] jardim.exe | Jardim\nbotão:Regar > regando\nbotão:Voltar\n[regando] jardim.exe | Jardim\ntexto:Regando, canteiro da frente\nbotão:Parar");
+    let mind = Script::large(&[&["clicar \"Regar\""], &["ler"], &["pronto Regando."]]).knowing("texto Regando, canteiro da frente", WAITS);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((end.good, end.says.as_str()), (true, "Comecei, e ainda está em andamento: Regando, canteiro da frente."));
+    assert!(w.acts.len() == 1 && mind.at.get() <= 4, "{}", mind.at.get());
+}
+
+/// The screen says it in the verb of the request: nobody is asked, whatever the size of the AI.
+#[test]
+fn what_the_screen_tells_in_the_verb_of_the_request_ends_it() {
+    let mut w = made("= aprova a matrícula que a Marina pediu | aprovada\n[inicio] escola.exe | Matrículas\nitem:Marina, turma 3, esperando > marina\nitem:Leo, turma 1, esperando\n[marina] escola.exe | Matrícula da Marina\nbotão:Aprovar > aprovada\nbotão:Voltar\n[aprovada] escola.exe | Matrícula da Marina\ntexto:Aprovada\nbotão:Voltar");
+    let mind = Script::large(&[&["clicar \"Marina, turma 3, esperando\""], &["clicar \"Aprovar\""], &["tecla enter"]]);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((end.good, end.says.as_str(), mind.at.get(), mind.asked.get()), (true, "Aprovada.", 2, 0));
+}
+
+/// It says that it is done, did nothing and nobody can tell: that is not "done". What was already as asked is.
+#[test]
+fn who_did_nothing_does_not_say_that_it_is_done() {
+    struct Alone(Script);
+    impl Mind for Alone {
+        fn small(&self) -> bool {
+            false
+        }
+        fn fill(&self, _q: &Query) -> Result<String, Fault> {
+            Err(Fault("não sei".to_owned()))
+        }
+        fn write(&self, system: &str, user: &str) -> Result<Vec<String>, Fault> {
+            self.0.write(system, user)
+        }
+    }
+    let go = |mark: &str| {
+        let mut w = made(&format!("= liga a névoa da varanda | ligada\n[inicio] casa.exe | Casa\ncaixa:Névoa da varanda:{mark} > ligada\ntexto:Horta\n[ligada] casa.exe | Casa\ncaixa:Névoa da varanda:marcada\ntexto:Horta"));
+        let end = run(&mut w, &Alone(Script::large(&[&["pronto Liguei."]])), &mut agrees());
+        assert!(w.acts.is_empty());
+        (end.good, end.says)
+    };
+    assert_eq!(go("marcada"), (true, "Liguei.".to_owned()));
+    let (good, says) = go("desmarcada");
+    assert!(!good && says.starts_with("Não consegui confirmar na tela que ficou pronto: "), "{says}");
+}
+
+/// The program that is in front already deals with it: it is not left for a site.
+#[test]
+fn the_window_in_front_is_looked_at_before_leaving_it() {
+    let mut w = made("= compra outro remédio pra Marina | pedido\n[inicio] receitas.exe | Remédios de casa\nitem:Rafa, pomada, meio tubo\nitem:Marina, xarope de mel, acabou\nbotão:Adicionar remédio > pedido\n[pedido] receitas.exe | Novo remédio\ncampo:Nome\nbotão:Salvar");
+    let mind = Script::large(&[&["abrir https://farmacia.example"], &["desisto cansei"]]);
+    let (mut person, mut pace) = (agrees(), Still::default());
+    let mut agent = Agent::new("compra outro remédio pra Marina", day(), &mut w, Some(&mind), &mut person, &mut pace);
+    let _ = agent.run();
+    let trail = agent.trail().join("\n");
+    assert!(trail.contains("não abri: a janela da frente, “Remédios de casa”, já trata disso"), "{trail}");
+}
+
 /// "Yes, it is not": asked to read the line again, once.
 #[test]
 fn a_yes_that_denies_is_read_again() {

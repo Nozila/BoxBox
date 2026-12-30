@@ -5,7 +5,7 @@ use crate::clock::Moment;
 use crate::done::{settle, Proof, YesNo};
 use crate::json::{quoted, Json};
 use crate::native::{fair, Message, ROUGH};
-use crate::prompts::{DOOR, LEADS, PROOF, TOLD, WORDS, YES_NO};
+use crate::prompts::{DOOR, LEADS, NOTED, PICK, PROOF, TOLD, WORDS, YES_NO};
 use crate::proofs::{astray, backed, elsewhen, tidy};
 use crate::runner::{only_leads, plainly, top, weighed};
 use crate::rx::{group, rx};
@@ -88,10 +88,10 @@ pub(crate) fn looks(mind: &dyn Mind) -> bool {
     mind.small() && mind.native()
 }
 
-/// One that works by looking was not trained for these questions, and it is the same as if it did not answer: only these two it
-/// answers well, in a form.
-fn ask(mind: &dyn Mind, system: &str, user: &str, shape: &str) -> Option<Json> {
-    if looks(mind) && system != TOLD && system != ROUGH {
+/// One that works by looking was not trained for these questions, and it is the same as if it did not answer: only these it answers
+/// well, in a form. `Inquiry.Fills`.
+pub(crate) fn ask(mind: &dyn Mind, system: &str, user: &str, shape: &str) -> Option<Json> {
+    if looks(mind) && ![TOLD, ROUGH, NOTED, PICK, YES_NO].contains(&system) {
         return None;
     }
     let said = mind.fill(&Query { system, user, shape, deep: false, most: 400 }).ok()?;
@@ -247,7 +247,7 @@ mod tests {
             true
         }
         fn fill(&self, q: &Query) -> Result<String, Fault> {
-            assert!(q.system == TOLD || q.system == ROUGH, "it was not trained for this: {}", q.shape);
+            assert!([TOLD, ROUGH, YES_NO].contains(&q.system), "it was not trained for this: {}", q.shape);
             if self.0.is_empty() { Err(Fault("não".to_owned())) } else { Ok(self.0.to_owned()) }
         }
         fn write(&self, _: &str, _: &str) -> Result<Vec<String>, Fault> {
@@ -265,7 +265,9 @@ mod tests {
         assert_eq!(go("que dia vence o seguro do carro?", ""), None);
         assert_eq!(go("que dia vence o seguro do carro?", r#"{"linha":"botão Ver vencimentos de 12/04","achou":true,"resposta":"Dia 12/04."}"#), None);
         assert_eq!(go("o seguro do carro já venceu?", line), None);
-        assert!(yes_no(&Eyes(line), "o seguro venceu?", screen).is_none());
+        // A closed question has an answer of its own, and never the form that says whether something is done.
+        assert_eq!(yes_no(&Eyes(line), "o seguro venceu?", screen).map(|r| r.answer).as_deref(), Some("Vence dia 12/04."));
+        assert!(yes_no(&Eyes(""), "o seguro venceu?", screen).is_none() && proof(&Eyes(line), "regar", "", screen, None).is_none());
     }
 
     #[test]

@@ -14,6 +14,12 @@ namespace BoxBox
         static readonly Regex Bar = new Regex(@"\bbarra de enderec\w*|\baddress (?:and search )?bar\b|\b(?:pesquis\w*|procur\w*|busqu\w*|busc\w*|search)\b (?:(?:com|no|na|with|on|using) (?:o |a )?[\w.-]+ (?:ou|or) " + Types + @"(?:enderec\w*|address|url)|.{0,30}\b(?:ou|or) " + Types + @"url)\b");
         /// The bar of the browser, and not a field of a page that asks for the address of somebody.
         internal static bool IsBar(Spot at, Sight w) { return at != null && w != null && at.Kind == "campo" && !at.Secret && Guard.Browser(w.App) && (Bar.IsMatch(Talk.Plain(at.Name)) || w.Address != "" && at.Value == w.Address && Regex.IsMatch(Talk.Plain(at.Name), @"\b(?:address|url|location|enderec\w*)\b")); }
+        /// The bar, when what is going to be typed with no field named falls in it: a key put the cursor there, or a click did. null when it does not, or nobody can tell.
+        internal static Spot Aimed(Step s, Spot at, Sight w, List<Step> done)
+        {
+            if (at != null || s.Verb != "escrever" || !string.IsNullOrEmpty(s.Target) || w == null || !Guard.Browser(w.App)) return null; int n = done.Count - 1; while (n >= 0 && (done[n].Verb == "escrever" && string.IsNullOrEmpty(done[n].Target) || done[n].Verb == "tecla" && Regex.IsMatch(Talk.Plain(done[n].Target ?? "").Trim(), @"^(?:(?:ctrl\+a|backspace|delete|del|home|end|shift\+home|shift\+end)(?:\s+|$))+$"))) n--; /* these leave the cursor where it was */ if (n < 0) return null; Step last = done[n]; Spot bar = w.Spots.Find(delegate(Spot x) { return IsBar(x, w); }); if (last.Verb == "tecla") { List<string> keys = Strokes.Each(last.Target); if (keys.Count == 0 || !Regex.IsMatch(keys[keys.Count - 1], @"^(?:ctrl\+[lektn]|alt\+d|f6|ctrl\+shift\+n)$")) return null; } else if (last.Verb != "clicar" && last.Verb != "duplo" || bar == null || Spot.Short(bar.Name, 120).TrimEnd('…') != last.Target) return null;
+            if (bar != null) return bar; Spot one = new Spot(); one.Id = -1; one.Kind = "campo"; one.Name = "Barra de endereço"; return one;
+        }
         /// Where the bar would go with this text. null when it is an order of the browser itself, or nothing.
         internal static string Goes(string text)
         {
@@ -24,7 +30,7 @@ namespace BoxBox
         /// What is typed in the bar goes somewhere, so it is judged as what it is: an address. null when it is not the bar, or it is only words to search for.
         internal static Step Typed(Step s, Spot at, Sight w)
         {
-            if (s.Verb != "escrever" || w == null || !Guard.Browser(w.App) || at != null && !IsBar(at, w)) return null; string t = Talk.Clear((s.Text ?? "").Trim()); if (Runs.IsMatch(t)) return new Step("abrir", t, null); if (at == null) return null; string to = Goes(t); return to == null || !Regex.IsMatch(t, @"^https?://", RegexOptions.IgnoreCase) && to != "https://" + t ? null : new Step("abrir", to, null);
+            if (s.Verb != "escrever" || w == null || !Guard.Browser(w.App) || at != null && !IsBar(at, w)) return null; string t = ""; foreach (string line in (s.Text ?? "").Replace("\\n", "\n").Split('\n')) if ((t = Talk.Clear(line.Trim())) != "") break; /* the end of a line confirms: the first one is where it goes */ if (Runs.IsMatch(t)) return new Step("abrir", t, null); if (at == null) return null; string to = Goes(t); return to == null || !Regex.IsMatch(t, @"^https?://", RegexOptions.IgnoreCase) && to != "https://" + t ? null : new Step("abrir", to, null);
         }
         /// Writing in the bar of the browser would take the person's page away: the same place opens in a tab of its own, in one step and by the rules that every address goes through. null when it is not that.
         internal static Step Tab(Step s, Spot at, Sight w, Step last, string request)
@@ -83,7 +89,7 @@ namespace BoxBox
 
     public sealed partial class Runner
     {
-        bool opened_; // the address went to a tab of its own, and the enter that comes next has nothing left to confirm
+        bool opened_; // the address went to a tab of its own, and the enter that comes right after it has nothing left to confirm
         /// The last text that was written, when the last thing done was to confirm it: with a key, or with a click.
         string Typed_() { for (int i = done.Count - 1; i >= 0 && i >= done.Count - 3; i--) if (done[i].Verb == "escrever" && !done[i].Code) return done[i].Text; return null; }
     }
