@@ -215,6 +215,17 @@ namespace BoxBox
                         DateTime at = new DateTime(2026, 12, 29, 15, 0, 0); DateTime? t = Relief.Until(new AiError(int.Parse(a(0))) { Pause = int.Parse(a(1)), Daily = a(2) == "dia" }, int.Parse(a(3)), int.Parse(a(4)), at);
                         return t == null ? null : t.Value.Year == 9999 ? "nunca" : ((long)(t.Value - at).TotalSeconds).ToString();
                     }
+                case "diz que fez": return Brain.Claims(a(0)) ? "sim" : "não";
+                case "conversa": case "caderno": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); List<string> said = Talked_(d, ref now, a(2)); return what == "conversa" ? string.Join(" ¦ ", said.ToArray()) : Dump_(d); }
+                case "toca":
+                    {
+                        DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture), from = now; Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); Talked_(d, ref now, a(2)); string at = Path.GetTempFileName(); try
+                        {
+                            File.WriteAllText(at, d.Json()); HashSet<string> rung = new HashSet<string>(); List<string> all = new List<string>(); foreach (string m in a(3).Split(',')) { List<string> say = new List<string>(); double left = Diary.Check(at, from.AddMinutes(int.Parse(m)), rung, say); all.Add(string.Join(" + ", say.ConvertAll<string>(delegate(string s) { return s == Diary.Summary ? "resumo" : s; }).ToArray()) + " (" + (left < 0 ? "nada" : Math.Round(left).ToString()) + ")"); }
+                            return string.Join(" ¦ ", all.ToArray()) + " ¦ " + Dump_(Diary.Load(at));
+                        }
+                        finally { File.Delete(at); File.Delete(at + ".copia"); }
+                    }
                 case "quem vem depois": return Sequel.Beside(a(0), a(1));
                 case "a outra data": return Sequel.Turn(a(0), a(1), a(2));
                 case "linha copiada errada": return Sequel.Real(a(0), a(1));
@@ -227,6 +238,29 @@ namespace BoxBox
                     }
             }
             throw new ArgumentException("nobody answers " + what);
+        }
+
+        /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
+        static List<string> Talked_(Diary d, ref DateTime now, string all)
+        {
+            List<string> o = new List<string>(); foreach (string part in all.Split('¦'))
+            {
+                string x = part.Trim(); if (x == "") continue; System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(x, @"^\+(\d+) "); if (m.Success) { now = now.AddMinutes(int.Parse(m.Groups[1].Value)); x = x.Substring(m.Length); } bool free = x.StartsWith("? "); if (free) x = x.Substring(2);
+                Around r = new Around(); r.Now = now; string says = "Certo."; if (!free) { Reply y = Brain.Rules(x, d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; } d.Quick = !free; d.Heard(true, x, now); d.Heard(false, says, now); o.Add(says.Replace("\n", " / "));
+            }
+            return o;
+        }
+        /// What is in the diary, in the same words for the two versions.
+        static string Dump_(Diary d)
+        {
+            Dictionary<string, object> all = Store.Js().Deserialize<Dictionary<string, object>>(d.Json()); List<string> o = new List<string>(); Func<object, string, string> value = null; value = delegate(object v, string name)
+            {
+                if (v == null) return ""; if (v is bool) return (bool)v ? "sim" : "não"; if (v is int || v is decimal || v is double) return Convert.ToDecimal(v).ToString("0.###", CultureInfo.InvariantCulture); System.Collections.IEnumerable l = v is string ? null : v as System.Collections.IEnumerable;
+                if (l != null) { List<string> s = new List<string>(); foreach (object x in l) if (x is string) s.Add((string)x); return string.Join(" ", s.ToArray()); } if (name == "Topic" || name == "Doubt") { Topic t = Topic.Get(d, (string)v); return t == null ? (string)v : t.Name; } return ((string)v).Replace("\n", " / ");
+            };
+            Action<string, string> list = delegate(string name, string fields) { List<string> s = new List<string>(); foreach (object x in (System.Collections.IEnumerable)all[name]) s.Add(string.Join("|", Array.ConvertAll<string, string>(fields.Split(' '), delegate(string f) { return value(((Dictionary<string, object>)x)[f], f); }))); if (s.Count > 0) o.Add(name + ": " + string.Join("; ", s.ToArray())); };
+            list("Alarms", "Kind Text At Made"); list("Shopping", "Name Done"); list("Money", "Value Title Group Time Earned"); list("Pacts", "What Mine Due Done Timed"); list("Events", "Title At Minutes"); list("Notes", "Text Time"); list("Memories", "Text Time"); list("Topics", "Name Time Count About Doubt"); list("Talk", "Mine Topic");
+            Dictionary<string, object> setup = (Dictionary<string, object>)all["Setup"]; foreach (string n in new string[] { "Refused", "Last", "City", "Name", "Mode" }) { string v = value(n == "Name" || n == "Mode" ? setup[n] : all[n], n); if (v != "" && v != "normal") o.Add(n + ": " + v); } if (d.Unsure) o.Add("Unsure"); return string.Join(" # ", o.ToArray());
         }
 
         /// How many were read, and every one that is different.

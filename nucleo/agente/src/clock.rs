@@ -47,6 +47,19 @@ impl Moment {
         Moment::new(next()?, next()?, next()?, next()?, next()?)
     }
 
+    /// "2026-12-29 12:00:05", as every hour is in the files.
+    pub fn stamp(self) -> String {
+        let ((y, m, d), s) = (self.date(), self.seconds_of_day());
+        format!("{y:04}-{m:02}-{d:02} {:02}:{:02}:{:02}", s / 3600, s % 3600 / 60, s % 60)
+    }
+
+    /// What [`Moment::stamp`] wrote, and nothing else.
+    pub fn stamped(s: &str) -> Option<Moment> {
+        let (minute, second) = s.rsplit_once(':')?;
+        let t = Moment::parse(minute)?.plus(second.parse().ok().filter(|n| (0..60).contains(n))?);
+        (t.stamp() == s).then_some(t)
+    }
+
     /// Year, month and day.
     pub fn date(self) -> (i64, i64, i64) {
         let z = self.0.div_euclid(DAY) + 719_468;

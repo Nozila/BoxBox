@@ -484,3 +484,67 @@ são 4321 pontos	número coberto	são 4321 pontos
 ?	conta da tela	soma	Janela: x\n1 item Adubo, R$ 1.250,50\n2 item Regador, R$ 49,50\n3 texto Peso 12 kg\n4 texto Areia 3 kg		0,2
 ?	conta da tela	soma	Janela: x\n1 item Adubo, R$ 1.250,50\n2 item Regador, R$ 49,50\n3 texto Peso 12 kg\n4 texto Areia 3 kg		2,3
 ?	conta da tela	diferença	Janela: x\n1 item Adubo, R$ 1.250,50\n2 item Regador, R$ 49,50\n3 texto Peso 12 kg\n4 texto Areia 3 kg	3	2
+
+# a conversa com memória: a hora, o caderno do começo, as frases (+5: cinco minutos depois; ?: não era para uma regra) e, em toca,
+# os minutos em que se olha o que venceu. caderno: o que ficou guardado
+?	conversa	2026-12-30 09:12		põe café e leite na lista ¦ coloca arroz na lista ¦ põe café na lista ¦ tira o leite ¦ lista de compras ¦ tira o feijão da lista ¦ limpa a lista ¦ limpa a lista
+?	caderno	2026-12-30 09:12		põe café e leite na lista ¦ coloca arroz na lista ¦ põe café na lista ¦ tira o leite ¦ lista de compras ¦ tira o feijão da lista ¦ limpa a lista ¦ limpa a lista
+?	conversa	2026-12-30 09:12		gastei 40 no uber ¦ gastei 35,90 na farmácia ¦ recebi 500 da Ana ¦ quanto gastei este mês ¦ quanto gastei com transporte ¦ com o que gastei esse mês ¦ apaga o último gasto ¦ apaga o último gasto ¦ quanto gastei hoje ¦ quanto gastei ontem
+?	caderno	2026-12-30 09:12		gastei 40 no uber ¦ gastei 35,90 na farmácia ¦ recebi 500 da Ana ¦ quanto gastei este mês ¦ quanto gastei com transporte ¦ com o que gastei esse mês ¦ apaga o último gasto ¦ apaga o último gasto ¦ quanto gastei hoje ¦ quanto gastei ontem
+?	conversa	2026-12-30 09:12		orçamento de 1000 ¦ gastei 700 no mercado ¦ gastei 150 na farmácia ¦ gastei 200 no cinema ¦ quanto gastei este mês ¦ quanto eu gastei esse mês e com o que
+?	caderno	2026-12-30 09:12		orçamento de 1000 ¦ gastei 700 no mercado ¦ gastei 150 na farmácia ¦ gastei 200 no cinema ¦ quanto gastei este mês ¦ quanto eu gastei esse mês e com o que
+?	conversa	2026-12-30 09:12		me lembra de ligar para a Ana amanhã às 9 ¦ anotou? ¦ muda para as 10 ¦ +1 não precisa mais ¦ meus lembretes
+?	caderno	2026-12-30 09:12		me lembra de ligar para a Ana amanhã às 9 ¦ anotou? ¦ muda para as 10 ¦ +1 não precisa mais ¦ meus lembretes
+?	conversa	2026-12-30 09:12		me lembra de regar a horta às 8 da noite ¦ timer de 10 minutos ¦ me acorda às 7 ¦ meus lembretes ¦ quanto falta ¦ cancela o timer ¦ cancela o alarme ¦ cancela o alarme ¦ apaga o lembrete da horta ¦ apaga os lembretes
+?	caderno	2026-12-30 09:12		me lembra de regar a horta às 8 da noite ¦ timer de 10 minutos ¦ me acorda às 7 ¦ meus lembretes ¦ quanto falta ¦ cancela o timer ¦ cancela o alarme ¦ cancela o alarme ¦ apaga o lembrete da horta ¦ apaga os lembretes
+?	conversa	2026-12-30 09:12		me lembra de pagar a luz ¦ me lembra ¦ me lembra às 8:00 de ver o bolo ¦ me lembra em 40 minutos de pausar ¦ ficou marcado? ¦ +20 e aí
+?	caderno	2026-12-30 09:12		me lembra de pagar a luz ¦ me lembra ¦ me lembra às 8:00 de ver o bolo ¦ me lembra em 40 minutos de pausar ¦ ficou marcado? ¦ +20 e aí
+?	conversa	2026-12-30 09:12		fiquei de mandar o orçamento para o Leo sexta ¦ a Ana ficou de me devolver o livro amanhã às 15h ¦ meus combinados ¦ cumpri o orçamento ¦ meus combinados ¦ prometi ¦ meu resumo
+?	caderno	2026-12-30 09:12		fiquei de mandar o orçamento para o Leo sexta ¦ a Ana ficou de me devolver o livro amanhã às 15h ¦ meus combinados ¦ cumpri o orçamento ¦ meus combinados ¦ prometi ¦ meu resumo
+?	conversa	2026-12-30 09:12		marca dentista terça às 15h ¦ marca aniversário da Ana dia 5/1 ¦ marca reunião ¦ marca prova ontem às 8h ¦ minha agenda ¦ minha agenda de amanhã ¦ agenda da semana que vem ¦ agenda do mês
+?	caderno	2026-12-30 09:12		marca dentista terça às 15h ¦ marca aniversário da Ana dia 5/1 ¦ marca reunião ¦ marca prova ontem às 8h ¦ minha agenda ¦ minha agenda de amanhã ¦ agenda da semana que vem ¦ agenda do mês
+?	conversa	2026-12-30 09:12		anota trocar a pasta térmica ¦ anotou? ¦ anota comprar vaso ¦ minhas notas ¦ procura nas minhas notas por vaso ¦ anota ¦ o que eu anotei
+?	caderno	2026-12-30 09:12		anota trocar a pasta térmica ¦ anotou? ¦ anota comprar vaso ¦ minhas notas ¦ procura nas minhas notas por vaso ¦ anota ¦ o que eu anotei
+?	conversa	2026-12-30 09:12		lembra que eu trabalho das 9 às 18 ¦ lembra que eu trabalho das 8 às 17 ¦ lembra que minha irmã mora em Recife ¦ lembra que eu moro em Natal ¦ o que você sabe ¦ o que você sabe sobre trabalho ¦ esquece que minha irmã mora em Recife ¦ esquece que eu gosto de jiló ¦ o que você sabe sobre mim
+?	caderno	2026-12-30 09:12		lembra que eu trabalho das 9 às 18 ¦ lembra que eu trabalho das 8 às 17 ¦ lembra que minha irmã mora em Recife ¦ lembra que eu moro em Natal ¦ o que você sabe ¦ o que você sabe sobre trabalho ¦ esquece que minha irmã mora em Recife ¦ esquece que eu gosto de jiló ¦ o que você sabe sobre mim
+?	conversa	2026-12-30 09:12		me chama de Ana Lua ¦ moro em Campinas ¦ modo discreto ¦ modo discreto ¦ modo normal ¦ modo economia
+?	caderno	2026-12-30 09:12		me chama de Ana Lua ¦ moro em Campinas ¦ modo discreto ¦ modo discreto ¦ modo normal ¦ modo economia
+?	conversa	2026-12-30 09:12		que horas são ¦ que dia é hoje ¦ que dia é daqui a 10 dias ¦ quantos dias faltam para o natal ¦ quantos dias faltam para 31 de dezembro ¦ quantos dias faltam para 29 de fevereiro ¦ quantos dias faltam para 31/2 ¦ quantos dias faltam para o ano novo
+?	caderno	2026-12-30 09:12		que horas são ¦ que dia é hoje ¦ que dia é daqui a 10 dias ¦ quantos dias faltam para o natal ¦ quantos dias faltam para 31 de dezembro ¦ quantos dias faltam para 29 de fevereiro ¦ quantos dias faltam para 31/2 ¦ quantos dias faltam para o ano novo
+?	conversa	2026-12-30 09:12		quanto é 15% de 340 ¦ 10 km em milhas ¦ oi ¦ boa noite ¦ valeu ¦ repete ¦ tudo bem
+?	caderno	2026-12-30 09:12		quanto é 15% de 340 ¦ 10 km em milhas ¦ oi ¦ boa noite ¦ valeu ¦ repete ¦ tudo bem
+?	conversa	2026-12-30 09:12		repete ¦ bom dia ¦ lembretes ¦ o que a gente falou sobre o bolo
+?	caderno	2026-12-30 09:12		repete ¦ bom dia ¦ lembretes ¦ o que a gente falou sobre o bolo
+?	conversa	2026-12-30 09:12		me lembra de ver o forno em 20 minutos ¦ hoje na real ¦ não, às 8 da noite ¦ cancela isso
+?	caderno	2026-12-30 09:12		me lembra de ver o forno em 20 minutos ¦ hoje na real ¦ não, às 8 da noite ¦ cancela isso
+?	conversa	2026-12-30 21:40		alarme às 6 da manhã ¦ na verdade às 7 ¦ muda para amanhã ¦ me lembra de estudar às 7 ¦ e aí
+?	caderno	2026-12-30 21:40		alarme às 6 da manhã ¦ na verdade às 7 ¦ muda para amanhã ¦ me lembra de estudar às 7 ¦ e aí
+?	conversa	2026-12-30 03:05		me lembra de dormir às 7 ¦ timer do arroz de 15 minutos ¦ soneca ¦ boa tarde ¦ meu resumo
+?	caderno	2026-12-30 03:05		me lembra de dormir às 7 ¦ timer do arroz de 15 minutos ¦ soneca ¦ boa tarde ¦ meu resumo
+?	conversa	2026-12-30 09:12	{"Talk":[{"Mine":true,"Text":"como faço bolo de cenoura?","Time":"2025-11-02 10:00:00","Topic":"dia"},{"Mine":false,"Text":"Bata a cenoura com óleo e ovos.","Time":"2025-11-02 10:00:05","Topic":"dia"},{"Mine":true,"Text":"e o bolo de milho?","Time":"2026-12-29 18:00:00","Topic":"dia"},{"Mine":false,"Text":"Use milho verde.","Time":"2026-12-29 18:00:05","Topic":"dia"}],"Alarms":[{"Kind":"reminder","Text":"Ver o bolo","At":"2026-12-30 19:00:00","Made":null}],"Memories":[{"Text":"Gosta de chá","Time":"2026-01-01 10:00:00"}],"Budget":100.5}	o que a gente falou sobre o bolo ¦ ja falei de cenoura ¦ procura nas conversas milho ¦ o que a gente falou sobre foguete ¦ lembretes ¦ esquece que eu gosto de chá ¦ apaga o lembrete do bolo
+?	caderno	2026-12-30 09:12	{"Talk":[{"Mine":true,"Text":"como faço bolo de cenoura?","Time":"2025-11-02 10:00:00","Topic":"dia"},{"Mine":false,"Text":"Bata a cenoura com óleo e ovos.","Time":"2025-11-02 10:00:05","Topic":"dia"},{"Mine":true,"Text":"e o bolo de milho?","Time":"2026-12-29 18:00:00","Topic":"dia"},{"Mine":false,"Text":"Use milho verde.","Time":"2026-12-29 18:00:05","Topic":"dia"}],"Alarms":[{"Kind":"reminder","Text":"Ver o bolo","At":"2026-12-30 19:00:00","Made":null}],"Memories":[{"Text":"Gosta de chá","Time":"2026-01-01 10:00:00"}],"Budget":100.5}	o que a gente falou sobre o bolo ¦ ja falei de cenoura ¦ procura nas conversas milho ¦ o que a gente falou sobre foguete ¦ lembretes ¦ esquece que eu gosto de chá ¦ apaga o lembrete do bolo
+?	conversa	2026-12-30 09:12		? como plantar tomate em vaso pequeno? ¦ +1 ? e quanto de água por dia? ¦ +1 que horas são ¦ +1 ? e pega sol? ¦ +30 ? qual a melhor receita de pão caseiro? ¦ +1 ? sim ¦ +600 ? o tomate do vaso precisa de adubo? ¦ +3000 ? oi
+?	caderno	2026-12-30 09:12		? como plantar tomate em vaso pequeno? ¦ +1 ? e quanto de água por dia? ¦ +1 que horas são ¦ +1 ? e pega sol? ¦ +30 ? qual a melhor receita de pão caseiro? ¦ +1 ? sim ¦ +600 ? o tomate do vaso precisa de adubo? ¦ +3000 ? oi
+?	conversa	2026-12-30 09:12		? me explica como funciona um motor elétrico ¦ +2 ? qual tomada usar no Japão? ¦ +2 ? e o motor elétrico esquenta? ¦ +2 ? obrigado
+?	caderno	2026-12-30 09:12		? me explica como funciona um motor elétrico ¦ +2 ? qual tomada usar no Japão? ¦ +2 ? e o motor elétrico esquenta? ¦ +2 ? obrigado
+?	conversa	2026-12-30 09:12		? abre o navegador ¦ +1 ? continua ¦ +20 ? continua ¦ +1 ? me ajuda a escolher um presente para o Leo
+?	caderno	2026-12-30 09:12		? abre o navegador ¦ +1 ? continua ¦ +20 ? continua ¦ +1 ? me ajuda a escolher um presente para o Leo
+?	toca	2026-12-30 09:12		me lembra em 40 minutos de pausar ¦ timer de 10 minutos ¦ timer do arroz de 15 minutos ¦ me acorda às 10 ¦ alarme das 11 para o remédio	5,10,15,48,60,110,200
+?	toca	2026-12-30 09:12		me lembra de regar às 9:20	7,8,9,10
+?	toca	2026-12-30 09:12		me lembra de regar às 9:20	30
+?	toca	2026-12-30 09:12		me lembra de regar às 9:20	4000
+?	toca	2026-12-30 09:12	{"Setup":{"Morning":600}}	bom dia	0,60,1500
+?	toca	2026-12-30 09:12	{"Setup":{"Morning":600},"Alarms":[{"Kind":"morning","Text":"","At":"2026-12-30 10:00:00"}]}	bom dia	400
+?	toca	2026-12-30 09:12	{"Alarms":[{"Kind":"timer","Text":"","At":"2026-12-30 09:20:00"},null,{"Kind":"reminder","Text":"Sem hora","At":"nunca"}]}		0,30
+?	diz que fez	Anotei o lembrete.
+?	diz que fez	Posso explicar melhor.
+?	diz que fez	Pronto, lembrete criado para as 8.
+?	diz que fez	Estou abrindo o navegador.
+?	diz que fez	Vou te lembrar às 8.
+?	diz que fez	O overlay está ligado.
+?	diz que fez	Overlay desativado.
+?	diz que fez	Não anotei nada.
+?	diz que fez	Eu liguei para saber.
+?	diz que fez	Modo normal ligado.
+?	diz que fez	Tomate gosta de sol.
+?	diz que fez	Vou abrir o site agora.

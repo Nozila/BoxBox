@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, checks, collage, course, cutout, detour, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, photo, preview, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, sight, steps, strokes, sums, svg, talk, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, photo, preview, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, sight, steps, strokes, sums, svg, talk, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -983,8 +983,81 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let whole = if s(0) == "diferença" { whole.map(|w| sequel::total(w, &mut parts)) } else { whole };
             sequel::sum(s(0), whole.as_ref(), &parts)
         }
+        "conversa" | "caderno" => {
+            let (mut now, mut d) = (moment(s(0)), start_diary(s(1)));
+            let said = talked(&mut d, &mut now, s(2));
+            Some(if what == "conversa" { said.join(" ¦ ") } else { dump(&d) })
+        }
+        "toca" => {
+            let (mut now, mut d, mut rung) = (moment(s(0)), start_diary(s(1)), std::collections::HashSet::new());
+            let from = now;
+            talked(&mut d, &mut now, s(2));
+            let mut out = Vec::new();
+            for m in s(3).split(',') {
+                let at = from.plus(m.parse::<i64>().expect("minutes") * 60);
+                let l = d.check(at, 0, &mut rung).into_iter().map(|r| if let diary::Rung::Says(s) = r { s } else { "resumo".to_owned() }).collect::<Vec<_>>().join(" + ");
+                out.push(format!("{l} ({})", d.left(at).map_or("nada".to_owned(), |n| n.to_string())));
+            }
+            Some(format!("{} ¦ {}", out.join(" ¦ "), dump(&d)))
+        }
+        "diz que fez" => yes(chat::claims(s(0))),
         _ => panic!("nobody answers {what}"),
     }
+}
+
+fn start_diary(s: &str) -> diary::Diary {
+    if s.is_empty() { diary::Diary::default() } else { diary::Diary::read(s).expect("a diary") }
+}
+
+/// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
+fn talked(d: &mut diary::Diary, now: &mut Moment, all: &str) -> Vec<String> {
+    let acts = |s: &str| voice::acts(s, &home(false));
+    let mut out = Vec::new();
+    for mut x in all.split('¦').map(str::trim).filter(|x| !x.is_empty()) {
+        if let Some((n, rest)) = x.strip_prefix('+').and_then(|r| r.split_once(' ')) {
+            (*now, x) = (now.plus(n.parse::<i64>().expect("minutes") * 60), rest);
+        }
+        let (free, x) = x.strip_prefix("? ").map_or((false, x), |r| (true, r));
+        let says = if free { "Certo.".to_owned() } else { chat::rules(x, d, *now, &Vec::new).unwrap_or_else(|| "nada".to_owned()) };
+        d.heard(true, x, *now, &diary::How { quick: !free, acts: Some(&acts), ..diary::How::default() });
+        d.heard(false, &says, *now, &diary::How::default());
+        out.push(says.replace('\n', " / "));
+    }
+    out
+}
+
+/// What is in the diary, in the same words for the two versions.
+fn dump(d: &diary::Diary) -> String {
+    let all = Json::read(&d.write()).expect("JSON");
+    let topics = all.get("Topics").map_or(Vec::new(), |l| l.list().to_vec());
+    let topic = |id: &str| topics.iter().find(|t| t.text("Id") == id).map_or(id.to_owned(), |t| t.text("Name"));
+    let mut out = Vec::new();
+    let value = |v: Option<&Json>, name: &str| match v {
+        Some(Json::Bool(b)) => if *b { "sim" } else { "não" }.to_owned(),
+        Some(Json::Number(n)) => rounded(*n),
+        Some(Json::Text(s)) if name == "Topic" || name == "Doubt" => topic(s),
+        Some(Json::Text(s)) => s.replace('\n', " / "),
+        Some(Json::List(l)) => l.iter().filter_map(Json::str).collect::<Vec<_>>().join(" "),
+        _ => String::new(),
+    };
+    for (list, fields) in [("Alarms", "Kind Text At Made"), ("Shopping", "Name Done"), ("Money", "Value Title Group Time Earned"), ("Pacts", "What Mine Due Done Timed"), ("Events", "Title At Minutes"), ("Notes", "Text Time"), ("Memories", "Text Time"), ("Topics", "Name Time Count About Doubt"), ("Talk", "Mine Topic")] {
+        let l = all.get(list).map_or(&[][..], Json::list);
+        if !l.is_empty() {
+            out.push(format!("{list}: {}", l.iter().map(|x| fields.split(' ').map(|f| value(x.get(f), f)).collect::<Vec<_>>().join("|")).collect::<Vec<_>>().join("; ")));
+        }
+    }
+    let none = Json::Null;
+    let setup = all.get("Setup").unwrap_or(&none);
+    for (name, v) in [("Refused", all.get("Refused")), ("Last", all.get("Last")), ("City", all.get("City")), ("Name", setup.get("Name")), ("Mode", setup.get("Mode"))] {
+        let v = value(v, name);
+        if !v.is_empty() && v != "normal" {
+            out.push(format!("{name}: {v}"));
+        }
+    }
+    if all.flag("Unsure") == Some(true) {
+        out.push("Unsure".to_owned());
+    }
+    out.join(" # ")
 }
 
 fn figure(f: &sequel::Figure) -> String {

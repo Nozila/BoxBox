@@ -1,8 +1,8 @@
 //! Only what the person said about themselves may become something that is remembered about them: `Proof` of src/Ai.cs and the
 //! words of src/Refusal.cs. What was pasted, quoted, read on a page or written by the AI proves nothing about anybody.
 use crate::apps;
-use crate::recall::stem;
 use crate::reflex::{plan, Home};
+use crate::refusal::{self, NO};
 use crate::rx::{escape, group, rx, Rx};
 use crate::talk::{is_in, prefix};
 use boxbox_guarda::text::{plain, units, words};
@@ -11,8 +11,6 @@ use std::collections::HashSet;
 
 /// How many of the last sentences of the person still prove something.
 const LATEST: usize = 6;
-/// It denies, whatever it is about.
-const NO: &str = "-";
 const MONTHS: [&str; 12] = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 /// One line of the conversation.
@@ -122,30 +120,9 @@ pub fn fits(fact: &str, line: &str) -> bool {
     !about(fact).is_disjoint(&about(line))
 }
 
-/// The words that say what it is about, without their endings, and [`NO`] when it denies: `Refusal.Words`.
+/// The words that say what it is about, whoever the person is.
 fn meant(text: &str) -> HashSet<String> {
-    let (mut some, mut all, mut no) = (HashSet::new(), HashSet::new(), false);
-    let p = plain(text);
-    for c in rx!(r"\d+|\p{L}+").all(&p) {
-        let w = group(&c, 0);
-        if rx!(r"^(?:nao|nunca|jamais|sem|odei\w*|detest\w*|never|not|hate\w*)$").hit(w) {
-            no = true;
-        } else if w.starts_with(|c: char| c.is_numeric()) {
-            let bare = w.trim_start_matches('0');
-            some.insert(if bare.is_empty() { "0" } else { bare }.to_owned());
-        } else {
-            let s = prefix(stem(w), 5).to_owned();
-            if units(w) > 2 && !rx!(r"^(?:que|com|uma|para|pra|por|dos|das|nos|nas|meu|minha|meus|minhas|seu|sua|ele|ela|mais|tem|ter|sou|ser|sao|foi|esta|estou|the|and|has|is|are|am|gost\w*|pref\w*|ador\w*|cost\w*|usuari\w*|pesso\w*|like\w*|love\w*|user)$").hit(w) {
-                some.insert(s.clone());
-            }
-            all.insert(s);
-        }
-    }
-    let mut out = if some.is_empty() { all } else { some };
-    if no {
-        out.insert(NO.to_owned());
-    }
-    out
+    refusal::meant(text, &[]).into_iter().collect()
 }
 
 /// Most of the fact is in what was said, and every number of it is. One true word does not carry an invented one along.
