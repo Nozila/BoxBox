@@ -324,7 +324,7 @@ fn told(what: &str, bad: bool) -> Json {
 /// A value of the head that is not only of plain letters comes closed.
 fn unwrapped(s: &str) -> String {
     let inside = s.strip_prefix("=?base64?").and_then(|s| s.strip_suffix("?="));
-    inside.and_then(unbase64).map_or_else(|| s.to_owned(), |b| String::from_utf8_lossy(&b).into_owned())
+    inside.filter(|s| s.len() % 4 == 0).and_then(unbase64).map_or_else(|| s.to_owned(), |b| String::from_utf8_lossy(&b).into_owned())
 }
 
 /// Text written by somebody else, in one line. Signs that change the order of the letters or that are not seen are shown for what they are.
@@ -341,7 +341,7 @@ fn row(s: &str, most: usize) -> String {
 
 /// One line, without the marks that the program uses to recognize its own questions.
 fn quiet(s: &str) -> String {
-    rx!("[“”\"]").swap(&rx!(r"[\p{C}\p{Zl}\p{Zp}]+").swap(s, " "), "'").trim().to_owned()
+    rx!(r#"[“”"]"#).swap(&rx!(r"[\p{C}\p{Zl}\p{Zp}]+").swap(s, " "), "'").trim().to_owned()
 }
 
 /// The fields of each one: the name, whether it cannot be missing, what it is and what goes in it.

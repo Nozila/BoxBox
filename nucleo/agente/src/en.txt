@@ -812,6 +812,9 @@ Pede para marcar um lembrete. Não marca na hora: o Box Box mostra o pedido, e s
 [e-mail]	[email]
 [número]	[number]
 [nome]	[name]
+ minuto	 minute
+ do dia seguinte	 the next day
+Pronto	Done
 # daqui para baixo, o que só esta versão diz
 Esperando: 	Waiting: 
 Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI is missing. To set one up, see boxbox-linha ai.

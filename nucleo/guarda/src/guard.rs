@@ -286,14 +286,20 @@ fn mind(app: &str, title: &str, host: &str) -> Option<String> {
     MIND_TITLE.captures(title).map(|m| m[1].to_owned())
 }
 
+/// Words of a title that say nothing of which window it is.
+const LOOSE: [&str; 31] = [
+    "janela", "pagina", "nova", "novo", "guia", "aba", "home", "inicio", "google", "chrome", "edge", "firefox", "microsoft",
+    "windows", "para", "pelo", "pela", "como", "uma", "que", "with", "from", "the", "and", "new", "tab", "page", "window",
+    "explorer", "explorador", "arquivos",
+];
+
+pub fn loose(word: &str) -> bool {
+    LOOSE.contains(&word)
+}
+
 /// Does the request talk about this window, by the name of the program or by a word of its title? One about every window talks
 /// about them all.
 pub fn names(app: &str, title: &str, request: &str) -> bool {
-    const LOOSE: [&str; 31] = [
-        "janela", "pagina", "nova", "novo", "guia", "aba", "home", "inicio", "google", "chrome", "edge", "firefox", "microsoft",
-        "windows", "para", "pelo", "pela", "como", "uma", "que", "with", "from", "the", "and", "new", "tab", "page", "window",
-        "explorer", "explorador", "arquivos",
-    ];
     let bare = |s: &str| BARE.replace_all(s, " ").into_owned();
     let ask = format!(" {} ", bare(&plain(request)));
     if hit(&EVERY, &ask) {
@@ -305,7 +311,7 @@ pub fn names(app: &str, title: &str, request: &str) -> bool {
         return true;
     }
     let title = bare(&plain(title));
-    let said = |w: &str| w.len() > 3 && !LOOSE.contains(&w) && ask.contains(&format!(" {w} "));
+    let said = |w: &str| w.len() > 3 && !loose(w) && ask.contains(&format!(" {w} "));
     title.split(' ').any(said)
 }
 

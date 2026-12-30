@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{counsel, knobs, moments, played, porter, stores, term};
+use boxbox_agente::{counsel, knobs, moments, played, porter, yonder, compass, aim, stores, term};
 use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, mcp, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
@@ -1259,6 +1259,44 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "diz que fez" => yes(chat::claims(s(0))),
         "programa de outros" => Some(lent(a)),
         "visita" => Some(visited(a)),
+        "número da tela" => match s(0) {
+            "ganha" => aim::best(s(1), s(2), s(3)),
+            "dura" => aim::lapse(s(1), s(3)),
+            "prova" => yes(aim::proven(s(1), s(2), s(3))),
+            "linha" => aim::tells(s(1), s(2), s(3)),
+            "números" => Some(aim::figs(s(1)).iter().map(|f| format!("{} {}", f.kind, (f.v * 100.0).round() / 100.0)).collect::<Vec<_>>().join("; ")),
+            "resto" => Some(aim::rest(s(1))),
+            "rumo" => aim::aim(s(1)).map(|g| format!("{} {} {} {}", g.way, g.rank, if g.kinds.is_empty() { "tudo".to_owned() } else { g.kinds.join(",") }, g.unit)),
+            other => panic!("nobody counts {other}"),
+        },
+        "qual da tela" => {
+            let (w, past) = (screen(2), past(s(4)));
+            match s(0) {
+                "número" => aim::better(s(1), s(3), &w),
+                "nada abre" => yes(aim::bare(&w)),
+                "fala" => Some(compass::says(s(1), s(3), &w.title, s(4) == "perto").to_string()),
+                "vai" => compass::to(s(1), &w, &past),
+                "melhor" => compass::better(s(1), s(3), &w, &past),
+                "faz" => yes(compass::acts(s(1), s(3))),
+                "desfaz" => compass::offers(s(1), s(3), &screen(5), &w, s(6), &past),
+                "só abriu" => compass::walked(s(1), s(3), s(4), s(5)),
+                "paga" => compass::costly(s(1), s(3)),
+                "estraga" => checks::ruins(s(1), s(3)),
+                "pergunta" => yes(checks::asks(s(1))),
+                other => panic!("nobody points at {other}"),
+            }
+        }
+        "outro lugar" => {
+            let apps = ["Paint", "Bloco de Notas", "Discord", "Krita", "Calculadora"].map(str::to_owned);
+            let here = yonder::Here { apps: &apps, browser: None };
+            match s(0) {
+                "onde" => Some(yonder::to(s(1), here).join(", ")),
+                "só abrir" => yes(yonder::only(s(1), here)),
+                "é dela" => Some(yonder::meant(s(1), s(2), s(3)).to_string()),
+                "conta" => Some(yonder::told(&Sight { others: s(1).split('|').filter(|o| !o.is_empty()).map(str::to_owned).collect(), ..Sight::default() })),
+                other => panic!("nobody goes to {other}"),
+            }
+        }
         _ => panic!("nobody answers {what}"),
     }
 }

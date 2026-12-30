@@ -85,6 +85,7 @@ impl Kept {
     }
 
     fn edit(&self, change: impl FnOnce(&mut Porch)) -> Result<Porch, String> {
+        std::fs::create_dir_all(self.0.parent().ok_or(DISK)?).map_err(|_| DISK)?;
         let _turn = turn::take("BoxBox.Visita.Guarda", &store::beside(&self.0, ".visita"), Duration::from_secs(4)).map_err(|_| DISK)?;
         let mut p = self.read().ok_or(DISK)?;
         change(&mut p);
@@ -477,8 +478,9 @@ mod tests {
         assert!(visits.look()[0].contains("regar a horta") && book.read().is_ok_and(|d| d.ringing() == 0));
         let (code, got) = asked(port, &mine, r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"medidas","arguments":{}}}"#);
         assert!(code == 200 && got.contains("\"total_gb\":") && got.contains("\"jogo_aberto\":"), "{got}");
-        let two = Visits::new(&book).open();
-        assert!(two.is_err(), "two doors at once");
+        // From another thread: the system gives the same turn again to who has it.
+        let two = thread::scope(|s| s.spawn(|| Visits::new(&book).open().is_err()).join());
+        assert!(two.is_ok_and(|refused| refused), "two doors at once");
         // Another key, and the one of before is over.
         act(&["chave"], &file).expect("another key");
         assert_eq!(asked(port, &mine, list).0, 401);

@@ -83,6 +83,7 @@ impl Plugs {
 
     fn edit<T>(&self, change: impl FnOnce(&mut Vec<Json>) -> Result<T, String>) -> Result<T, String> {
         const DISK: &str = "Não consegui guardar as suas conexões.";
+        std::fs::create_dir_all(self.file.parent().ok_or(DISK)?).map_err(|_| DISK)?;
         let _turn = turn::take("BoxBox.Conexoes", &store::beside(&self.file, ".conexoes"), Duration::from_secs(4)).map_err(|_| DISK)?;
         let mut l = self.kept()?;
         let got = change(&mut l)?;
@@ -413,7 +414,7 @@ impl Post {
         if let Some(j) = body().and_then(|j| ours(j, None)).filter(|j| j.get("error").is_some_and(|e| *e != Json::Null)) {
             return Ok(j);
         }
-        if method == "initialize" && (400..500).contains(&came.code) {
+        if method == "initialize" && came.code != 429 && (400..500).contains(&came.code) {
             if self.url.trim_end_matches('/').ends_with("/sse") {
                 return Err(Fault::new(&t("Esse endereço usa a forma antiga de conexão (SSE). Procure no site do serviço o endereço que termina em /mcp.")));
             }
@@ -706,7 +707,8 @@ mod tests {
             println!("{s}");
             let _ = std::io::stdout().flush();
         };
-        for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+        let mut lines = std::io::stdin().lock().lines();
+        while let Some(Ok(line)) = lines.next() {
             let Some(j) = Json::read(&line) else { continue };
             let id = j.text("id");
             let answer = |r: &str| tell(&format!(r#"{{"jsonrpc":"2.0","id":"{id}","result":{r}}}"#));
@@ -716,8 +718,7 @@ mod tests {
                 "tools/call" if j.get("params").is_some_and(|p| p.text("name") == "get_rain") => {
                     // It asks something first, and only answers after it hears back.
                     tell(r#"{"jsonrpc":"2.0","id":9,"method":"ping"}"#);
-                    let mut back = String::new();
-                    let _ = std::io::stdin().lock().read_line(&mut back);
+                    let back = lines.next().and_then(Result::ok).unwrap_or_default();
                     answer(&format!(r#"{{"content":[{{"type":"text","text":"3 mm {}"}}]}}"#, if back.contains(r#""id":9,"result""#) { "ok" } else { "sem resposta" }));
                 }
                 "tools/call" => {

@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod agent;
+pub mod aim;
 pub mod album;
 pub mod anatomy;
 pub mod apps;
@@ -16,6 +17,7 @@ pub mod chat;
 pub mod checks;
 pub mod clock;
 pub mod collage;
+pub mod compass;
 pub mod cook;
 pub mod counsel;
 pub mod course;
@@ -114,3 +116,4 @@ mod rx;
 pub mod stores;
 pub mod term;
 pub mod yard;
+pub mod yonder;
