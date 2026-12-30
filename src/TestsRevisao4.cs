@@ -5,7 +5,7 @@ namespace BoxBox
 {
     static partial class Tests
     {
-        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_, Beside4_, Own4_, Line4_ }) a(); }
+        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_, Beside4_, Own4_, Line4_, Shut4_ }) a(); }
         sealed class Pigeon_ : Courier { internal readonly List<Slip> Got = new List<Slip>(); internal Pigeon_(Mail m) : base(new Phone { Id = "pombo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { } protected override void Post(Slip s) { lock (Got) Got.Add(s); } public override void Check() { } internal string Last { get { lock (Got) return Got.Count == 0 ? "" : Got[Got.Count - 1].Text; } } internal int Count { get { lock (Got) return Got.Count; } } }
         static Line Said4_(Diary d, string topic, string text, DateTime at) { Line l = new Line { Mine = true, Topic = topic, Text = text, Time = Store.Stamp(at) }; d.Talk.Add(l); return l; }
         /// Asked by voice in one conversation, answered while the person writes in another one.
@@ -43,6 +43,8 @@ namespace BoxBox
             }
             finally { r.Process_ = id; r.Request = had; r.Mulls = false; r.State = Reach.Off; none = r.Order; }
         }
+        /// The agent had to be closed with something in the line: it says that this did not begin, and not that it goes on with it.
+        static void Shut4_() { string s = Bar.Unbegun(new List<string> { "abre a agenda", "toca a Lua Torta" }); Check("agente fechado à força conta o que não começou: " + s, s.Contains("“abre a agenda”, “toca a Lua Torta”") && !s.Contains("Continuo")); }
         /// The same from the phone, and the button that cannot be obeyed now.
         static void Afar4_()
         {

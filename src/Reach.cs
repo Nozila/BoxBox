@@ -293,8 +293,10 @@ namespace BoxBox
         }
         void Forget_(string say) { lesson = null; naming = false; no.Content = Lang.T("Não"); reach.State = Reach.Idle; time.Reset(); End(say, false); small.Text = ""; }
         readonly List<string> then_ = new List<string>(); /* what was asked while something else was being done: it goes right after, in the order it was asked */ volatile string halted; void Halt(string why) { if (Quit_()) return; if (guide != null) { guide.Stop(); return; } if (lesson != null) { Learned(false, null); return; } Runner r = runner; if (r == null) return; halted = why; then_.Clear(); r.Stop(); if (answer != null) Reply(false); else Now_(Lang.T("Parando…")); ThreadPool.QueueUserWorkItem(delegate { Thread.Sleep(5000); if (runner == r) Fell(why); }); }
+        /// The work did not let go and the agent has to be closed: what was in the line goes with it, and "I go on with it" would not be true.
+        internal static string Unbegun(List<string> line) { List<string> l = line.ConvertAll<string>(delegate(string x) { return "“" + Spot.Short(Which.Cover(Deed.First(x) ?? x), 120) + "”"; }); return Lang.T("O trabalho não parou no tempo certo e eu fechei o agente. Não comecei: ") + string.Join(", ", l.ToArray()) + Lang.T(". Peça de novo."); }
         /// It was told to stop and something did not let go. "Stopped" has to be true, so the whole agent goes away: the next request starts another one.
-        void Fell(string why) { try { Hands.Release(true); Note(delegate(Diary d) { d.Under(d.Doing, why, DateTime.Now, null); d.Doing = null; }); reach.Say = why; reach.Mark(Gist.Stopped); reach.State = Reach.Off; reach.Process_ = 0; } finally { Process.GetCurrentProcess().Kill(); } }
+        void Fell(string why) { try { Hands.Release(true); if (then_.Count > 0) why = Unbegun(then_); Note(delegate(Diary d) { d.Under(d.Doing, why, DateTime.Now, null); d.Doing = null; }); reach.Say = why; reach.Mark(Gist.Stopped); reach.State = Reach.Off; reach.Process_ = 0; } finally { Process.GetCurrentProcess().Kill(); } }
         /// A question in the middle of the work. It is written in the conversation, and so is the answer. No answer to a yes or no in a minute and a half is a no; one that takes words waits four minutes.
         TaskWait Wait(Runner r, string q, bool sure)
         {

@@ -16895,3 +16895,5 @@ Taxa da tela e partidas medidas	Screen rate and measured matches
 Teste do ajuste e partidas com ele	Test of the setting and matches with it
 Não comecei: estou aprendendo com você. Termine ou cancele a aula e peça de novo.	I did not start: I am learning with you. Finish or cancel the lesson and ask again.
 Não comecei: estou gravando ou repetindo os seus comandos. Pare isso e peça de novo.	I did not start: I am recording or repeating your commands. Stop that and ask again.
+O trabalho não parou no tempo certo e eu fechei o agente. Não comecei: 	The work did not stop in time and I closed the agent. I did not start: 
+. Peça de novo.	. Ask again.
