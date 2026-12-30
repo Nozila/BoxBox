@@ -81,7 +81,7 @@ namespace BoxBox
         /// The number that matters, what it is, and what to do about it.
         FrameworkElement Sum__(string number, string what, string how, params Button[] ways)
         {
-            StackPanel s = new StackPanel(); TextBlock big = Large_(number, 52); big.Margin = new Thickness(-2, 0, 20, 0); DockPanel d = new DockPanel(); d.Children.Add(big); StackPanel t = new StackPanel(); t.VerticalAlignment = VerticalAlignment.Center; TextBlock w = Label_(what, 16); w.TextWrapping = TextWrapping.Wrap; t.Children.Add(w); t.Children.Add(Small(how)); d.Children.Add(t); s.Children.Add(d); WrapPanel row = new WrapPanel(); row.Margin = new Thickness(0, 14, 0, 0); foreach (Button b in ways) if (b != null) { b.Margin = new Thickness(0, 0, 9, 0); row.Children.Add(b); } if (row.Children.Count > 0) s.Children.Add(row); return s;
+            StackPanel s = new StackPanel(); TextBlock big = Figure_(number, 52); big.Margin = new Thickness(-2, 0, 20, 0); DockPanel d = new DockPanel(); d.Children.Add(big); StackPanel t = new StackPanel(); t.VerticalAlignment = VerticalAlignment.Center; TextBlock w = Label_(what, 16); w.TextWrapping = TextWrapping.Wrap; t.Children.Add(w); t.Children.Add(Small(how)); d.Children.Add(t); s.Children.Add(d); WrapPanel row = new WrapPanel(); row.Margin = new Thickness(0, 14, 0, 0); foreach (Button b in ways) if (b != null) { b.Margin = new Thickness(0, 0, 9, 0); row.Children.Add(b); } if (row.Children.Count > 0) s.Children.Add(row); return s;
         }
         void Plan_(Stall.Notes n)
         {

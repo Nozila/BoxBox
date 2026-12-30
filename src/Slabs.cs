@@ -36,6 +36,8 @@ namespace BoxBox
         /// Which state of a page a picture shows. Only the pictures set it.
         string staged_ = "";
         Border Slab_(UIElement inside) { Border b = new Border(); b.Style = Get<Border>("NoticedBox").Style; b.CornerRadius = new CornerRadius(20); b.Padding = new Thickness(22, 17, 22, 19); b.Child = inside; return b; }
+        /// The number that leads a card, thin as in every page of measures. A name or a sentence of that size stays strong: Large_.
+        TextBlock Figure_(string text, double size) { TextBlock t = Large_(text, size); t.FontWeight = FontWeights.Light; return t; }
         TextBlock Large_(string text, double size) { TextBlock t = new TextBlock(); t.Text = Tied(text); t.FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI"); t.FontWeight = FontWeights.SemiBold; t.FontSize = size; t.LineHeight = Math.Round(size * 1.1); t.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; t.TextTrimming = TextTrimming.CharacterEllipsis; System.Windows.Documents.Typography.SetNumeralAlignment(t, FontNumeralAlignment.Tabular); return t; }
         TextBlock Label_(string text, double size) { TextBlock t = new TextBlock(); t.Text = text; t.FontSize = size; t.FontWeight = FontWeights.SemiBold; t.TextTrimming = TextTrimming.CharacterEllipsis; return t; }
         /// A small text that never takes more than one line.

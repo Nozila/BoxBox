@@ -27,7 +27,7 @@ namespace BoxBox
         /// How much of the time it takes to judge was already measured.
         FrameworkElement Learning_(double hours)
         {
-            StackPanel s = new StackPanel(); DockPanel d = new DockPanel(); TextBlock n = Large_(hours * 60 < 1 ? Lang.T("Nada") : Long((int)(hours * 3600)), 48); n.Margin = new Thickness(-2, 0, 14, 0); d.Children.Add(n); TextBlock of = Small(string.Format(Lang.T("medido de {0} de jogo"), Long((int)(Sommelier.Enough * 3600)))); of.FontSize = 14; of.VerticalAlignment = VerticalAlignment.Bottom; of.Margin = new Thickness(0, 0, 0, 9); d.Children.Add(of); s.Children.Add(d); Meter m = new Meter(); m.Height = 14; m.Margin = new Thickness(0, 6, 0, 0); m.Set(hours / Sommelier.Enough, "Text"); s.Children.Add(m);
+            StackPanel s = new StackPanel(); DockPanel d = new DockPanel(); TextBlock n = Figure_(hours * 60 < 1 ? Lang.T("Nada") : Long((int)(hours * 3600)), 48); n.Margin = new Thickness(-2, 0, 14, 0); d.Children.Add(n); TextBlock of = Small(string.Format(Lang.T("medido de {0} de jogo"), Long((int)(Sommelier.Enough * 3600)))); of.FontSize = 14; of.VerticalAlignment = VerticalAlignment.Bottom; of.Margin = new Thickness(0, 0, 0, 9); d.Children.Add(of); s.Children.Add(d); Meter m = new Meter(); m.Height = 14; m.Margin = new Thickness(0, 6, 0, 0); m.Set(hours / Sommelier.Enough, "Text"); s.Children.Add(m);
             TextBlock t = Small(Lang.T("Jogue com o Box Box aberto. Com esse tempo eu já sei quem segura os seus jogos, a placa ou o processador, e recomendo a partir disso.")); t.FontSize = 14; t.LineHeight = 21; t.Margin = new Thickness(0, 12, 0, 4); s.Children.Add(t); return s;
         }
         /// Who held the games back, measured: the biggest share is the answer, the others are beside it.
