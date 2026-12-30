@@ -104,6 +104,11 @@ impl Case<'_> {
         if let Some(there) = claim.and_then(|_| opened(request, past, screen)) {
             return Some(judged(Some(true), format!("Abri {there}")));
         }
+        if !asks(request) {
+            if let Some((bare, who)) = sequel::without(request, start, screen) {
+                return Some(not_yet(format!("“{}” mudou, mas sem {who}: falta pôr {who}", short(&bare, 60))));
+            }
+        }
         if asked(request) || asks(request) {
             return None;
         }

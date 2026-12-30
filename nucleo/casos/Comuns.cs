@@ -228,6 +228,7 @@ namespace BoxBox
                     }
                 case "quem vem depois": return Sequel.Beside(a(0), a(1));
                 case "a outra data": return Sequel.Turn(a(0), a(1), a(2));
+                case "troca de pessoa": { string who, line = Sequel.Without(a(0), a(1) == "" ? null : a(1), a(2), out who); return line == null ? null : line + " | " + who; }
                 case "linha copiada errada": return Sequel.Real(a(0), a(1));
                 case "pede conta": return Wits.Reckons(a(0)) ? "sim" : "não";
                 case "números da tela": { List<string> l = Wits.Figures_(a(0)).ConvertAll<string>(delegate(object[] o) { return (o[0] + " = " + ((decimal)o[1]).ToString("0.##", CultureInfo.InvariantCulture) + " " + o[2]).TrimEnd(); }); return l.Count == 0 ? null : string.Join("; ", l.ToArray()); }

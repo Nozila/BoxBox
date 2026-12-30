@@ -11,10 +11,11 @@ use crate::talk::{distance, written};
 use boxbox_guarda::text::{plain, short, units, words};
 use rust_decimal::Decimal;
 
-/// A line of the screen: its kind, and what it says.
+/// A line of the screen: its kind, and what it says. The last answer is checked against the bare lines, without the number and
+/// the kind: there the kind is "".
 fn row(line: &str) -> Option<(&str, &str)> {
-    let m = rx!(r"^\s*\d+ (item|texto|opção|caixa) (.+?)\s*$").caps(line)?;
-    Some((m.get(1)?.as_str(), m.get(2)?.as_str()))
+    let m = rx!(r"^\s*(?:\d+ (item|texto|opção|caixa) |(?!\d+ (?:botão|menu|link|aba|campo|escrito) |Janela: ))(.+?)\s*$").caps(line)?;
+    Some((group(&m, 1), m.get(2)?.as_str()))
 }
 
 /// Without the "2. " in front.
@@ -93,12 +94,49 @@ pub fn turn(request: &str, says: &str, screen: &str) -> Option<String> {
         let Some(of) = thing(label, wrong).filter(|t| !t.is_empty() && units(value) > 2 && a.contains(value.as_str())) else { continue };
         let mut twins = lines.iter().filter(|l| thing(&l.0, right).as_ref() == Some(&of));
         if let (Some(one), None) = (twins.next(), twins.next()) {
-            if !a.contains(&one.1) {
+            if one.1 != *value {
                 return Some(one.2.clone());
             }
         }
     }
     None
+}
+
+/// "Põe o Rafa no lugar dela", and "Domingo: Ana" became "Domingo: ninguém": the line changed, and without who was to come in.
+/// That line and who is missing, or None. Only for a name, written with a capital: "por favor" and "por um mais barato" say
+/// nothing about who.
+pub fn without(request: &str, start: Option<&str>, screen: &str) -> Option<(String, String)> {
+    let q = plain(request);
+    let put = rx!(r"\b(?:poe|ponha|bota|bote|coloca|coloque|put)\s+(?:o |a |os |as |the )?(\p{L}{3,})\s+(?:no lugar|em vez|in place|instead)\b").caps(&q);
+    let swap = || rx!(r"\b(?:troc|substitu|mud|replac|swap|chang)\w*\s+[^.;!?]+?\s+(?:por|pel[oa]|with|for)\s+(?:o |a |the )?(\p{L}{3,})\b").caps(&q);
+    let m = put.or_else(swap)?;
+    let (name, was) = (group(&m, 1), pairs(start?));
+    let who = rx!(r"\p{L}+").all(request).iter().map(|w| group(w, 0)).rfind(|w| w.starts_with(char::is_uppercase) && plain(w) == name)?.to_owned();
+    let mut got = None;
+    for (label, value) in pairs(screen) {
+        if !was.iter().any(|(l, v)| *l == label && *v != value) {
+            continue;
+        }
+        if words(&plain(value)).iter().any(|w| w == name) {
+            return None;
+        }
+        got = Some(format!("{label}: {value}"));
+    }
+    Some((got?, who))
+}
+
+/// The lines "Domingo: Ana" of a screen. Of two with the same name, the last one counts.
+fn pairs(screen: &str) -> Vec<(&str, &str)> {
+    let mut all: Vec<(&str, &str)> = Vec::new();
+    for t in screen.split('\n').filter_map(|l| Some(row(l)?.1)) {
+        let Some((label, value)) = t.split_once(':').filter(|(l, v)| units(l) > 1 && !v.is_empty() && rx!(r"\p{L}").hit(l)) else { continue };
+        let (label, value) = (label.trim(), value.trim());
+        match all.iter_mut().find(|p| p.0 == label) {
+            Some(p) => p.1 = value,
+            None => all.push((label, value)),
+        }
+    }
+    all
 }
 
 /// The line of the screen that was copied with a letter or two wrong, as it really is. None when none is close, two are, or one

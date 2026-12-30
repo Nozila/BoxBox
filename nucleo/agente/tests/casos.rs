@@ -973,6 +973,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "orçamento" => yes(voice::gave_amount(s(0).parse().expect("an amount"), s(1), &spoken(s(2)))),
         "quem vem depois" => sequel::beside(s(0), s(1)),
         "a outra data" => sequel::turn(s(0), s(1), s(2)),
+        "troca de pessoa" => sequel::without(s(0), start(s(1)), s(2)).map(|(line, who)| format!("{line} | {who}")),
         "linha copiada errada" => sequel::real(s(0), s(1)),
         "pede conta" => yes(sequel::reckons(s(0))),
         "números da tela" => Some(sequel::figures(s(0)).iter().map(figure).collect::<Vec<_>>().join("; ")).filter(|l| !l.is_empty()),
