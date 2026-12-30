@@ -17030,3 +17030,10 @@ Lendo a resposta em voz alta.	Reading the answer aloud.
 Fora do caminho durante o jogo, depois de uma queda ou quando ele errou.	Out of the way during a game, after a crash, or when it got something wrong.
 Não consegui 	I could not 
 O Windows não deixou 	Windows did not allow 
+o programa fechou enquanto eu fazia isto: 	the program closed while I was doing this: 
+o programa fechou no meio	the program closed halfway
+O programa fechou no meio.	The program closed halfway.
+\nAtenção: você já tinha deixado isto antes de o programa fechar, e pode já ter sido feito. Confira antes.	\nCareful: you had already allowed this before the program closed, and it may already be done. Check first.
+Ver a conversa	See the conversation
+. Continuo de onde parei, sem repetir o que já foi feito?	. Shall I go on from where I stopped, without repeating what is done?
+O programa fechou no meio do pedido. Continuo de onde parei: 	The program closed in the middle of the request. Going on from where I stopped: 

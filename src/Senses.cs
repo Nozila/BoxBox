@@ -51,9 +51,9 @@ namespace BoxBox
         {
             Deed best = null; string where = null; List<KeyValuePair<string, Deed>> all = d.Topics.ConvertAll<KeyValuePair<string, Deed>>(delegate(Topic t) { return new KeyValuePair<string, Deed>(t.Id, t.Deed); }); all.Add(new KeyValuePair<string, Deed>(null, d.Deed)); foreach (KeyValuePair<string, Deed> x in all)
             {
-                Deed w = x.Value; if (w == null || w.Good || w.Halted || string.IsNullOrEmpty(w.Request) || string.IsNullOrEmpty(w.Stuck) || !string.IsNullOrEmpty(w.Question)) continue; double h = (now - Store.Time(w.Time)).TotalHours; if (h < .5 || h > 12 || best != null && string.CompareOrdinal(w.Time, best.Time) <= 0) continue; best = w; where = x.Key;
+                Deed w = x.Value; if (w == null || w.Good || w.Halted || string.IsNullOrEmpty(w.Request) || string.IsNullOrEmpty(w.Stuck) || !string.IsNullOrEmpty(w.Question)) continue; double h = (now - Store.Time(w.Time)).TotalHours; if (h < (w.Cut ? 0 : .5) || h > 12 || best != null && string.CompareOrdinal(w.Time, best.Time) <= 0) continue; best = w; where = x.Key;
             }
-            if (best == null || d.Talk.Exists(delegate(Line m) { return m.Mine && string.CompareOrdinal(m.Time, best.Time) > 0 && (where == null || m.Topic == where); })) return; l.Add(new Nudge { Key = "travado " + best.Time, Rank = 1, Grave = true, Help = new Help(Lang.T("Tentar de novo"), "say:" + best.Request), Text = Lang.T("O pedido “") + Spot.Short(Deed.First(best.Request), 80) + Lang.T("” ficou pelo caminho: ") + Talk.Lower(Spot.Short(best.Stuck.TrimEnd('.'), 120)) + Lang.T(". Quer que eu tente de novo?") });
+            if (best == null || d.Talk.Exists(delegate(Line m) { return m.Mine && string.CompareOrdinal(m.Time, best.Time) > 0 && (where == null || m.Topic == where); })) return; l.Add(new Nudge { Key = "travado " + best.Time, Rank = best.Cut ? 2 : 1, Grave = true, Help = best.Cut && Midst.Replays(best.Request) ? new Help(Lang.T("Ver a conversa"), "page:talk") : new Help(best.Cut ? Lang.T("Continuar") : Lang.T("Tentar de novo"), "say:" + best.Request), Text = Lang.T("O pedido “") + Spot.Short(Deed.First(best.Request), 80) + Lang.T("” ficou pelo caminho: ") + Talk.Lower(Spot.Short(best.Stuck.TrimEnd('.'), 120)) + (best.Cut ? Lang.T(". Continuo de onde parei, sem repetir o que já foi feito?") : Lang.T(". Quer que eu tente de novo?")) });
         }
         /// A question of its own, in the middle of a conversation, that stayed without an answer. What it asked when it called by itself does not count: that would be insisting.
         static void Open(Diary d, DateTime now, List<Nudge> l)
@@ -66,10 +66,11 @@ namespace BoxBox
         }
 
         // ---- when to tell
-        /// The one worth calling for now, null when it is better to stay quiet. Urgent (3) does not wait for its turn, and is the only one that goes through a full screen, a meeting or a call, without sound.
+        const int Dawn = 6; // before this hour nothing is started by it, whatever the hours of silence are; what the person marked still rings
+        /// The one worth calling for now, null when it is better to stay quiet. Urgent (3) does not wait for its turn, and is the only one that goes through a film, a meeting or a call, without sound. With a game open, or in the small hours, not even that.
         public static Nudge Choose(List<Nudge> all, Diary d, Company scene, DateTime now)
         {
-            Habits h = d.Setup; if (h.Spark < 1 || h.Mode == "saver" || h.Asleep(now) || Store.Time(d.Calm) > now) return null; HashSet<string> told = new HashSet<string>(); foreach (string s in d.Sparks) { int i = s.LastIndexOf('|'); if (i > 0) told.Add(s.Substring(0, i)); }
+            Habits h = d.Setup; if (h.Spark < 1 || h.Mode == "saver" || h.Asleep(now) || Store.Time(d.Calm) > now || scene.Game || now.Hour < Dawn) return null; HashSet<string> told = new HashSet<string>(); foreach (string s in d.Sparks) { int i = s.LastIndexOf('|'); if (i > 0) told.Add(s.Substring(0, i)); }
             List<Nudge> l = all.FindAll(delegate(Nudge n) { return !told.Contains(n.Key) && Welcome(d, n, now); }); Nudge first = l.Find(delegate(Nudge n) { return n.Rank >= 3; }); if (first != null) return first; if (scene.Quiet) return null; List<Nudge> order = l.FindAll(delegate(Nudge n) { return n.Rank == 2; }); order.AddRange(l.FindAll(delegate(Nudge n) { return n.Rank < 2; })); return Alive.Pick(order, d.Sparks, h, now);
         }
         /// Does this person want to be called about it? After being ignored it waits longer each time before trying again.
