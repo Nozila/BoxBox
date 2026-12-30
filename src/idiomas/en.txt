@@ -7963,3 +7963,25 @@ Outros arquivos	Other files
 Livres	Free
 Menos de 1% do disco 	Less than 1% of disk 
 % do disco 	% of disk 
+Ele mandou uma mensagem grande demais, então parei de ler.	It sent a message that is too big, so I stopped reading.
+Este agente não oferece a lista das conversas dele. Dá para ver no programa dele.	This agent does not offer the list of its conversations. You can see them in its own program.
+a lista veio fora do que o protocolo pede	the list did not follow the protocol
+Ele não mandou a lista: 	It did not send the list: 
+Retomada. Ele não mostra aqui as mensagens antigas, mas diz que lembra delas.	Resumed. It does not show the old messages here, but says it remembers them.
+Conversas guardadas no agente	Conversations kept by the agent
+Perguntando ao agente…	Asking the agent…
+O agente é aberto por um instante, só para dizer quais conversas guarda. Nenhuma mensagem é mandada.	The agent opens for a moment, only to say which conversations it keeps. No message is sent.
+Parei de perguntar.	I stopped asking.
+Ele respondeu que não guarda nenhuma conversa.	It answered that it keeps no conversations.
+Todas as que ele guarda já estão abertas ou na lista de cima.	All the ones it keeps are already open or in the list above.
+Ele mostra a lista, mas não sabe reabrir por aqui. Dá para continuar no programa dele.	It shows the list, but cannot reopen from here. You can go on in its own program.
+1 conversa que não começou aqui.	1 conversation that did not start here.
+ conversas que não começaram aqui.	 conversations that did not start here.
+ Ele tem mais do que estas.	 It has more than these.
+Ver conversas	See conversations
+Ele não disse de quando é.	It did not say when it is from.
+Montar o cardápio de sexta	Put together Friday's menu
+Contar os sacos de farinha	Count the bags of flour
+Traduzir as etiquetas	Translate the labels
+Conferir as notas de compra	Check the purchase receipts
+Escolher o nome do bolo novo	Choose the name of the new cake
