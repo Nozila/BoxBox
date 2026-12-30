@@ -172,6 +172,7 @@ namespace BoxBox
             Motion m = new Motion(); m.Was = was; m.Go = go; m.Lid = blink.IsRunning ? Motion.Blink(blink.ElapsedMilliseconds / (double)Lids) : 1; m.Look = look; m.Press = pressed.IsRunning ? Math.Sin(Math.PI * Math.Min(1, pressed.ElapsedMilliseconds / (double)Down)) : 0;
             if (still == null) still = Words(list, tone, place.Width, place.Height, light, over, m); using (Bitmap b = (Bitmap)still.Clone()) { Assistant(b, mood, form, tone, light, m); Put(Handle, b, place); } Draws++;
         }
+        internal static bool Bright { get { try { using (Microsoft.Win32.RegistryKey r = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")) return r != null && r.GetValue("SystemUsesLightTheme") is int && (int)r.GetValue("SystemUsesLightTheme") == 1; } catch (System.Security.SecurityException) { return false; } catch (System.IO.IOException) { return false; } } }
         internal static void Put(IntPtr window, Bitmap b, Rectangle at)
         {
             IntPtr d = CreateCompatibleDC(IntPtr.Zero), h = b.GetHbitmap(Color.FromArgb(0)), was = SelectObject(d, h); Pair p = new Pair(at.X, at.Y), s = new Pair(at.Width, at.Height), z = new Pair(0, 0); int blend = 0x01FF0000; // use the transparency of the picture itself
