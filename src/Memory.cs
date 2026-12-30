@@ -291,6 +291,7 @@ namespace BoxBox
                 List<Moment> played = m.FindAll(delegate(Moment x) { return x.Fps > 10; }); Compare(l, name, played); Trend(l, name, of);
                 Learner.Notes n; if (learned != null && learned.TryGetValue(key, out n) && n != null && n.Verdict != null) l.Add(Say(80, n.Verdict == "yes" ? "good" : "info", n.Verdict == "yes" ? Lang.T("Dar calor à CPU rende ") + n.Gain.ToString("+0.0%", Br) + Lang.T(" de FPS em ") + name : Lang.T("Segurar a placa não ajuda em ") + name, n.Verdict == "yes" ? Lang.T("Medido em ") + n.Pairs.Count + Lang.T(" comparações seguidas. O Box Box passou a usar sempre.") : Lang.T("Medido em ") + (n.Pairs == null ? 0 : n.Pairs.Count) + Lang.T(" comparações. O Box Box deixou a placa livre.")));
             }
+            foreach (Gain.Found f in Gain.Find(sessions, null)) if (f.State == "more" || f.State == "less") l.Add(Say(76, f.State == "more" ? "good" : "warn", Gain.Title(f), Gain.Text(f)));
             l.Sort(delegate(Insight a, Insight b) { return b.Weight.CompareTo(a.Weight); }); return l;
         }
         static List<string> Keys(List<Session> s) { List<string> k = new List<string>(); foreach (Session x in s) if (x.Id != null && !k.Contains(x.Id)) k.Add(x.Id); return k; }

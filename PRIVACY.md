@@ -1,8 +1,11 @@
 # Privacidade
 
-O Box Box só acessa a internet quando você pede ou liga algo que precisa dela. Tudo abaixo nasce desligado ou depende de um pedido seu:
+O Box Box acessa a internet quando você pede, liga ou abre algo que precisa dela. Três coisas vêm sozinhas e nascem ligadas, cada uma com a sua chave em Ajustes: a versão nova do Box Box, a lista de lugares dos salvos e as novidades de drivers, jogos e modelos. O resto nasce desligado ou depende de um pedido seu:
+
+- **Procurar novidades sozinho**. Sem jogo aberto e com limite de vezes, pergunta se há driver novo, no site da NVIDIA, no Windows Update e, em computadores ASUS e Lenovo, no site do fabricante, versão nova dos jogos, na Steam, e modelos novos, no serviço de IA que você escolheu. O que vai em cada pedido está abaixo. Nenhum driver é baixado ou instalado.
 
 - **Procurar atualização**, no driver da NVIDIA. O pedido vai para o site da NVIDIA e leva a família da placa e a versão do Windows. O Box Box não baixa nem instala o driver.
+- **Procurar drivers**, em Desempenho. O pedido vai para o Windows Update e, em computador ou placa-mãe da ASUS ou da Lenovo, também para o site do fabricante, com o modelo do computador. Nada é baixado nem instalado.
 - **Previsão do tempo**, na conversa. O nome da cidade que você escreveu vai para o Open-Meteo.
 - **Cotação**, na conversa. A sigla da moeda vai para a AwesomeAPI.
 - **Reconhecimento de voz**. O download vem do GitHub do Vosk e do site alphacephei.com. Depois disso funciona sem internet.
@@ -13,8 +16,8 @@ O Box Box só acessa a internet quando você pede ou liga algo que precisa dela.
 - **Ficha de um jogo**, quando você abre a parte Sobre dele. Vão para a Steam só o número do jogo, o país e o idioma. A resposta fica guardada em `fichas` por 12 horas. As conquistas são lidas do que a Steam já deixou neste disco.
 - **Lista de desejos e preço**, só depois que você escolhe a conta em Grátis, ou quando pergunta o preço de um jogo. Vai para a Steam o número público da conta, sem senha, ou o nome do jogo que você disse, com o país e o idioma. A cópia fica em `desejos.json`, e Parar de mostrar a apaga.
 - **Amigos da Steam**, só depois que você escolhe a conta em Amigos. Vai para a Steam o número público da conta, sem senha, e ela responde só se a lista de amigos do perfil for pública. Enquanto a tela está aberta, pergunto de novo a cada 90 segundos. Os nomes e as fotos ficam só na memória; em `amigos.json` fica apenas a conta escolhida, e Parar de mostrar a apaga. Se você perguntar dos amigos a um modelo de IA da internet, os nomes da resposta vão para ele.
-- **Lista de lugares dos salvos**, só quando você pede, na página de um jogo. É um arquivo público do projeto Ludusavi, no GitHub, e nada sobre os seus jogos é enviado. As cópias dos salvos, com a parte que o jogo guarda no Registro do Windows, ficam em Documentos, Box Box, Salvos, neste computador, e continuam lá se você remover o Box Box.
-- **SteamCMD**, só se você baixar em Downloads. O programa vem da Valve e só abre com a assinatura dela. Ao procurar atualizações, vai para a Steam o número dos jogos da Steam instalados aqui, sem conta. Para baixar, você entra na janela do próprio SteamCMD: o Box Box não vê nem guarda a senha. O nome de entrada da conta fica em `steam-direto.json`, neste computador.
+- **Lista de lugares dos salvos**, que se renova sozinha. Dá para desligar em Ajustes, Versão e idioma. É um arquivo público do projeto Ludusavi, no GitHub, e nada sobre os seus jogos é enviado. As cópias dos salvos, com a parte que o jogo guarda no Registro do Windows, ficam em Documentos, Box Box, Salvos, neste computador, e continuam lá se você remover o Box Box.
+- **SteamCMD**, que vem junto na primeira vez que você pede algo que precisa dele, em Downloads. O programa vem da Valve e só abre com a assinatura dela. Ao procurar atualizações, vai para a Steam o número dos jogos da Steam instalados aqui, sem conta. Para baixar, você entra na janela do próprio SteamCMD: o Box Box não vê nem guarda a senha. O nome de entrada da conta fica em `steam-direto.json`, neste computador.
 - **Receita por endereço**. O Box Box abre a página que você colou.
 - **Agenda**. Se você colar um endereço iCal, o Box Box lê esse endereço de tempos em tempos. Ele nunca escreve nela.
 - **Tarefas de vigia**, só as que você criar. A cotação é consultada a cada 15 minutos e a página que você indicou é aberta a cada 30, enquanto a tarefa estiver ligada.

@@ -28,9 +28,12 @@ namespace BoxBox
         static int Part(object o, int of) { return Math.Max(1, Math.Min(100, (int)Math.Round(Number(o) * 100.0 / of))); }
 
         /// After the button of the bridge is pressed. null when it worked.
-        internal static string Pair(Thing t)
+        internal static string Pair(Thing t) { bool press; return Pair(t, out press); }
+        /// One click, and then the button of the bridge in the time it needs. Asks every two seconds.
+        internal static string Pair(Thing t, int seconds, Action<int> sleep) { bool press; for (int gone = 0; ; gone += 2) { string bad = Pair(t, out press); if (bad == null || !press || gone >= seconds) return bad; sleep(2000); } }
+        static string Pair(Thing t, out bool press)
         {
-            object[] l = Ai.List(Ask(t, "POST", "/api", Ai.Map("devicetype", "boxbox#pc"))); object o = l.Length == 0 ? null : l[0]; string key = Ai.Get(Ai.Get(o, "success"), "username") as string; if (key != null && Regex.IsMatch(key, @"^[\w-]{10,100}$")) return Pockets.Put(Hue, t.Id, key) ? null : Lang.T("Não consegui gravar. Tente de novo."); return Number(Ai.Get(Ai.Get(o, "error"), "type")) == 101 ? Lang.T("Aperte o botão redondo da ponte Hue e, em até 30 segundos, toque em Ligar de novo.") : Lang.T("A ponte Hue recusou o pedido.");
+            object[] l = Ai.List(Ask(t, "POST", "/api", Ai.Map("devicetype", "boxbox#pc"))); object o = l.Length == 0 ? null : l[0]; string key = Ai.Get(Ai.Get(o, "success"), "username") as string; press = false; if (key != null && Regex.IsMatch(key, @"^[\w-]{10,100}$")) return Pockets.Put(Hue, t.Id, key) ? null : Lang.T("Não consegui gravar. Tente de novo."); press = Number(Ai.Get(Ai.Get(o, "error"), "type")) == 101; return press ? Lang.T("Não percebi o botão da ponte Hue. Toque em Ligar de novo e aperte o botão redondo dela.") : Lang.T("A ponte Hue recusou o pedido.");
         }
         internal static List<Switch_> List(Thing t)
         {
