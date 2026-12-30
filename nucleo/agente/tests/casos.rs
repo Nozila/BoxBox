@@ -8,10 +8,10 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, detour, direct, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, runner, sight, steps, strokes, sums, talk, voice};
+use boxbox_agente::{agent, apps, checks, course, detour, direct, easel, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, retouch, runner, shapes, sight, steps, strokes, sums, talk, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
-/// `\n`, `\t`, `\\` and `\uXXXX`.
+/// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
 fn unescaped(s: &str) -> String {
     let (mut out, mut c) = (String::new(), s.chars());
     while let Some(x) = c.next() {
@@ -21,6 +21,7 @@ fn unescaped(s: &str) -> String {
         }
         match c.next() {
             Some('n') => out.push('\n'),
+            Some('r') => out.push('\r'),
             Some('t') => out.push('\t'),
             Some('u') => {
                 let code: String = c.by_ref().take(4).collect();
@@ -215,6 +216,128 @@ fn looked(request: &str, w: &Sight, note: &str, times: &str) -> Vec<Vec<String>>
     all
 }
 
+/// "640x200 FFFFFF;r 10 10 90 50 D8342B;c 300 90 40 2F6FD0;l 0 0 90 90 4 000000;g;n": the size and the paper, then rectangles, circles
+/// and lines, a light that grows to the right, and noise.
+fn drawing(s: &str) -> easel::Dots {
+    let mut parts = s.split(';');
+    let (size, paper) = parts.next().and_then(|p| p.split_once(' ')).expect("size and paper");
+    let (wide, high) = size.split_once('x').map(|(w, h)| (w.parse().expect("wide"), h.parse().expect("high"))).expect("a size");
+    let mut d = easel::Dots { wide, high, rgb: vec![u32::from_str_radix(paper, 16).expect("a color"); wide * high] };
+    for p in parts {
+        over(&mut d, p);
+    }
+    d
+}
+
+fn over(d: &mut easel::Dots, shape: &str) {
+    let p: Vec<&str> = shape.split(' ').collect();
+    let n: Vec<i64> = p[1..p.len().max(2) - 1].iter().map(|n| n.parse().expect("a number")).collect();
+    let ink = u32::from_str_radix(p[p.len() - 1], 16).unwrap_or(0);
+    for (i, dot) in d.rgb.iter_mut().enumerate() {
+        let (x, y) = ((i % d.wide) as i64, (i / d.wide) as i64);
+        let lighter = |by: i64| [16, 8, 0].iter().fold(0, |c, s| c << 8 | (i64::from(*dot >> s & 255) + by).clamp(0, 255) as u32);
+        let inside = match p[0] {
+            "g" => {
+                *dot = lighter(x * 60 / d.wide as i64);
+                false
+            }
+            "n" => {
+                *dot = lighter((x * 7 + y * 13) % 9 - 4);
+                false
+            }
+            "r" => x >= n[0] && y >= n[1] && x < n[0] + n[2] && y < n[1] + n[3],
+            "c" => (x - n[0]).pow(2) + (y - n[1]).pow(2) <= n[2] * n[2],
+            "l" => {
+                let (vx, vy, ux, uy) = (n[2] - n[0], n[3] - n[1], x - n[0], y - n[1]);
+                let (long, along, side) = (vx * vx + vy * vy, vx * ux + vy * uy, vx * uy - vy * ux);
+                along >= 0 && along <= long && 4 * side * side <= n[4] * n[4] * long
+            }
+            other => panic!("no shape {other}"),
+        };
+        if inside {
+            *dot = ink;
+        }
+    }
+}
+
+fn planned(s: &str, key: &str, covered: &str) -> easel::Easel {
+    easel::plan(&drawing(s), u32::from_str_radix(key, 16).ok(), covered == "coberta").expect("a plan")
+}
+
+/// Every coat: the width, the color and how many lines, or how many pours. The number at the end changes when one point does.
+fn coats(e: &easel::Easel) -> String {
+    let mut sum = 2_166_136_261_u32;
+    let mut add = |v: i32| sum = (sum ^ v as u32).wrapping_mul(16_777_619);
+    let mut said = Vec::new();
+    for c in &e.coats {
+        c.lines.iter().flatten().for_each(|v| add(*v));
+        for p in &c.pours {
+            add(p.x as i32);
+            add(p.y as i32);
+            add(p.reach.iter().filter(|r| **r).count() as i32);
+        }
+        said.push(format!("{} {:06X} {}{}", c.width, c.ink, c.lines.len(), if c.pours.is_empty() { String::new() } else { format!(" balde {}", c.pours.len()) }));
+    }
+    format!("{}x{} {} {} | {} | {sum}", e.wide, e.high, e.count(), e.full(), said.join("; "))
+}
+
+/// Each pour, over what was painted before it: is the place closed in the screen with this over it, and did it come out well?
+fn pours(mut e: easel::Easel, patch: &str) -> String {
+    let (all, mut said) = (std::mem::take(&mut e.coats), Vec::new());
+    for c in all {
+        let mut was = e.show(0xFF_FFFF);
+        let poured = !c.pours.is_empty();
+        e.coats.push(c.clone());
+        if poured {
+            let mut now = e.show(0xFF_FFFF);
+            for p in patch.split(';').filter(|p| !p.is_empty()) {
+                over(&mut was, p);
+            }
+            let shut: Vec<&str> = c.pours.iter().map(|p| if e.closed(p, &was, 1.0, (0, 0)) { "sim" } else { "não" }).collect();
+            let before = e.poured(&c, &was, &was, 1.0, (0, 0));
+            let after = e.poured(&c, &was, &now, 1.0, (0, 0));
+            over(&mut now, "r 0 0 60 60 123456");
+            said.push(format!("{} {} {} {}", shut.join(" "), before as i32, after as i32, e.poured(&c, &was, &now, 1.0, (0, 0)) as i32));
+        }
+    }
+    said.join("; ")
+}
+
+/// "boné|cabeca|C6413A||0|solta,3|360 380 500 210 640 380": the name, what it is on, the inside, the line, how thick it is, what is said
+/// of it, and its points.
+fn piece(s: &str) -> shapes::Shape {
+    let p: Vec<&str> = s.split('|').collect();
+    let text = |i: usize| Some(p[i].to_owned()).filter(|t| !t.is_empty());
+    let ink = |i: usize| u32::from_str_radix(p[i], 16).ok().map(|c| [(c >> 16) as u8, (c >> 8) as u8, c as u8, 255]);
+    let n: Vec<f32> = p[6].split(' ').map(|n| n.parse().expect("a number")).collect();
+    let says = |what: &str| p[5].split(',').any(|m| m == what);
+    let tag = p[5].split(',').find_map(|m| m.parse().ok()).unwrap_or(0);
+    let (fill, line) = (ink(2), ink(3));
+    let points = n.chunks(2).map(|p| (p[0], p[1])).collect();
+    let (width, free, casts) = (p[4].parse().unwrap_or(0.0), says("solta"), says("pisa"));
+    shapes::Shape { lines: vec![points], closed: vec![fill.is_some()], id: text(0), on: text(1), fill, ink: line, width, text: says("texto"), free, casts, tag, ..shapes::Shape::default() }
+}
+
+fn lifted(drawing: &str, asked: &str, only: &str) -> String {
+    let mut l: Vec<shapes::Shape> = drawing.split(';').map(piece).collect();
+    let these: Vec<usize> = (0..l.len()).filter(|i| only.split(',').any(|n| l[*i].id.as_deref() == Some(n))).collect();
+    let field = shapes::Frame { x: 0.0, y: 0.0, w: 1000.0, h: 800.0 };
+    let notes = veil::lift(&mut l, (1000.0, 800.0), field, if only.is_empty() { None } else { Some(&these) }, asked);
+    let tenth = |v: f32| (f64::from(v) * 10.0).floor();
+    let one = |s: &shapes::Shape| {
+        let b = s.frame();
+        format!("{} {} {} {} {}", s.id.as_deref().unwrap_or("-"), tenth(b.x), tenth(b.y), tenth(b.w), tenth(b.h))
+    };
+    l.iter().map(one).chain(notes).collect::<Vec<_>>().join("; ")
+}
+
+fn wanted(w: &retouch::Want) -> String {
+    let color = |c: Option<u32>| c.map_or("-".to_owned(), |c| format!("{c:06X}"));
+    let text = |s: Option<&str>| s.unwrap_or("-").to_owned();
+    let marks = [(w.all, " todos"), (w.new, " novo")].iter().filter(|m| m.0).map(|m| m.1).collect::<String>();
+    format!("{:?} [{}] [{}] {} [{}] {} {} {} {}{marks}", w.kind, w.what, w.named, text(w.place), text(w.on.as_deref()), color(w.ink), color(w.from), rounded(f64::from(w.much)), w.many)
+}
+
 /// None is "nada" in the files.
 fn answer(what: &str, a: &[String]) -> Option<String> {
     let s = |i: usize| a.get(i).map_or("", String::as_str);
@@ -230,6 +353,33 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     let screen = |i: usize| window(s(i)).expect("a window");
     let day = moment("2026-12-29 12:00");
     match what {
+        "riscos" => Some(coats(&planned(s(0), s(1), s(2)))),
+        "não tapa" => Some(lifted(s(0), s(1), s(2))),
+        "está no ar" => yes(shapes::floats(s(0))),
+        "mudar no desenho" => retouch::read(s(0)).map(|l| l.iter().map(wanted).collect::<Vec<_>>().join(" + ")),
+        "cor dita" => retouch::hue(s(0)).map(|c| format!("{c:06X} {}", retouch::called(c))),
+        "números das peças" => retouch::numbers(s(0), s(1).parse().expect("a number")).map(|l| format!("[{}]", l.iter().map(usize::to_string).collect::<Vec<_>>().join(" "))),
+        "onde entra" => retouch::spot(s(0), s(1).parse().expect("a number")).map(|(n, side, wide)| format!("{} {side} {}", n.unwrap_or(0), rounded(f64::from(wide)))),
+        "só o que muda" => {
+            let was = drawing(s(0));
+            let mut now = was.clone();
+            for p in s(1).split(';').filter(|p| !p.is_empty()) {
+                over(&mut now, p);
+            }
+            let t = retouch::only(&was, &now, s(2).parse().expect("a number"), s(3).parse().expect("a number"))?;
+            let sum = t.picture.rgb.iter().fold(2_166_136_261_u32, |sum, c| (sum ^ c).wrapping_mul(16_777_619));
+            Some(format!("{} {} {} {} {:06X} {sum}", t.x, t.y, t.picture.wide, t.picture.high, t.key))
+        }
+        "balde" => Some(pours(planned(s(0), "", ""), s(1))),
+        "ficou igual" => {
+            let e = planned(s(0), "", "");
+            let mut shot = e.show(0xFF_FFFF);
+            for p in s(1).split(';').filter(|p| !p.is_empty()) {
+                over(&mut shot, p);
+            }
+            let again = e.again(&shot).map_or("tudo".to_owned(), |l| l.iter().map(|c| format!("{} {:06X} {}", c.width, c.ink, c.lines.len())).collect::<Vec<_>>().join("; "));
+            Some(format!("{} | {again}", (e.alike(&shot) * 1000.0).floor()))
+        }
         "lado" => Some(checks::way(s(0)).to_string()),
         "medida" => checks::measure(s(0)).map(str::to_owned),
         "mede" => yes(checks::fits(s(0), s(1), s(2))),

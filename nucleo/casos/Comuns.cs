@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
@@ -18,6 +20,67 @@ namespace BoxBox
             return w;
         }
 
+        /// "640x200 FFFFFF;r 10 10 90 50 D8342B;c 300 90 40 2F6FD0;l 0 0 90 90 4 000000;g;n": the size and the paper, then rectangles,
+        /// circles and lines, a light that grows to the right, and noise.
+        static Bitmap Drawing_(string s)
+        {
+            string[] p = s.Split(';'), a = p[0].Split(' '), z = a[0].Split('x'); Bitmap b = new Bitmap(int.Parse(z[0]), int.Parse(z[1]), System.Drawing.Imaging.PixelFormat.Format32bppArgb); Over_(b, "r 0 0 " + z[0] + " " + z[1] + " " + a[1]); for (int i = 1; i < p.Length; i++) Over_(b, p[i]); return b;
+        }
+        static void Over_(Bitmap b, string shape)
+        {
+            string[] p = shape.Split(' '); long[] n = new long[8]; for (int i = 1; i + 1 < p.Length; i++) n[i - 1] = long.Parse(p[i]); Color ink = p.Length > 1 ? ColorTranslator.FromHtml("#" + p[p.Length - 1]) : Color.Black; Func<Color, long, Color> more = delegate(Color c, long by) { Func<int, int> v = delegate(int x) { return (int)Math.Max(0, Math.Min(255, x + by)); }; return Color.FromArgb(v(c.R), v(c.G), v(c.B)); };
+            for (int y = 0; y < b.Height; y++) for (int x = 0; x < b.Width; x++)
+            {
+                bool inside = false; if (p[0] == "g") b.SetPixel(x, y, more(b.GetPixel(x, y), x * 60 / b.Width)); else if (p[0] == "n") b.SetPixel(x, y, more(b.GetPixel(x, y), (x * 7 + y * 13) % 9 - 4)); else if (p[0] == "r") inside = x >= n[0] && y >= n[1] && x < n[0] + n[2] && y < n[1] + n[3]; else if (p[0] == "c") inside = (x - n[0]) * (x - n[0]) + (y - n[1]) * (y - n[1]) <= n[2] * n[2];
+                else { long vx = n[2] - n[0], vy = n[3] - n[1], ux = x - n[0], uy = y - n[1], far = vx * vx + vy * vy, along = vx * ux + vy * uy, side = vx * uy - vy * ux; inside = along >= 0 && along <= far && 4 * side * side <= n[4] * n[4] * far; }
+                if (inside) b.SetPixel(x, y, ink);
+            }
+        }
+        static Easel Planned_(string s, string key, string covered) { using (Bitmap b = Drawing_(s)) return Easel.Plan(b, key == "" ? Color.Empty : ColorTranslator.FromHtml("#" + key), covered == "coberta"); }
+        static string Coats_(Easel e)
+        {
+            uint sum = 2166136261; Action<int> add = delegate(int v) { unchecked { sum = (sum ^ (uint)v) * 16777619; } }; List<string> said = new List<string>();
+            foreach (Coat c in e.Coats) { foreach (int[] l in c.Lines) foreach (int v in l) add(v); if (c.Pours != null) foreach (Pour p in c.Pours) { int n = 0; foreach (bool r in p.Reach) if (r) n++; add(p.X); add(p.Y); add(n); } said.Add(c.Width + " " + c.Hex.Substring(1) + " " + c.Lines.Count + (c.Pours == null ? "" : " balde " + c.Pours.Count)); }
+            return e.Wide + "x" + e.High + " " + e.Count + " " + e.Full + " | " + string.Join("; ", said.ToArray()) + " | " + sum;
+        }
+        static string Pours_(Easel e, string patch)
+        {
+            List<Coat> all = e.Coats; e.Coats = new List<Coat>(); List<string> said = new List<string>();
+            foreach (Coat c in all)
+            {
+                using (Bitmap was = e.Show())
+                {
+                    e.Coats.Add(c); if (c.Pours == null) continue;
+                    using (Bitmap now = e.Show())
+                    {
+                        foreach (string p in patch.Split(';')) if (p != "") Over_(was, p); string shut = ""; foreach (Pour p in c.Pours) shut += (e.Closed(p, was, 1, 0, 0) ? "sim" : "não") + " ";
+                        int before = e.Poured(c, was, was, 1, 0, 0), after = e.Poured(c, was, now, 1, 0, 0); Over_(now, "r 0 0 60 60 123456"); said.Add(shut + before + " " + after + " " + e.Poured(c, was, now, 1, 0, 0));
+                    }
+                }
+            }
+            return string.Join("; ", said.ToArray());
+        }
+
+        /// "boné|cabeca|C6413A||0|solta,3|360 380 500 210 640 380": the name, what it is on, the inside, the line, how thick it is, what
+        /// is said of it, and its points.
+        static Artist.Shape Piece_(string s)
+        {
+            string[] p = s.Split('|'), n = p[6].Split(' '); List<string> says = new List<string>(p[5].Split(',')); Func<string, Color> ink = delegate(string c) { return c == "" ? Color.Empty : ColorTranslator.FromHtml("#" + c); }; Artist.Shape o = new Artist.Shape { Id = p[0] == "" ? null : p[0], On = p[1] == "" ? null : p[1], Fill = ink(p[2]), Ink = ink(p[3]), Width = float.Parse(p[4], CultureInfo.InvariantCulture), Text = says.Contains("texto") ? "x" : null, Free = says.Contains("solta"), Casts = says.Contains("pisa") };
+            foreach (string x in says) { int tag; if (int.TryParse(x, out tag)) o.Tag = tag; } PointF[] w = new PointF[n.Length / 2]; for (int i = 0; i < w.Length; i++) w[i] = new PointF(float.Parse(n[2 * i], CultureInfo.InvariantCulture), float.Parse(n[2 * i + 1], CultureInfo.InvariantCulture)); o.Lines.Add(w); o.Closed.Add(p[2] != ""); return o;
+        }
+        static string Lifted_(string drawing, string asked, string only)
+        {
+            List<Artist.Shape> l = new List<Artist.Shape>(); foreach (string s in drawing.Split(';')) l.Add(Piece_(s)); List<string> names = new List<string>(only.Split(',')), notes = new List<string>(), o = new List<string>();
+            Veil.Lift(l, new SizeF(1000, 800), new RectangleF(0, 0, 1000, 800), only == "" ? null : l.FindAll(delegate(Artist.Shape s) { return names.Contains(s.Id); }), asked, notes); Func<float, string> tenth = delegate(float v) { return Math.Floor((double)v * 10).ToString(CultureInfo.InvariantCulture); };
+            foreach (Artist.Shape s in l) { RectangleF b = Anatomy.Box(s); o.Add((s.Id ?? "-") + " " + tenth(b.X) + " " + tenth(b.Y) + " " + tenth(b.Width) + " " + tenth(b.Height)); } o.AddRange(notes); return string.Join("; ", o.ToArray());
+        }
+
+        static string Wanted_(Retouch.Want w)
+        {
+            Func<Color, string> color = delegate(Color c) { return c.IsEmpty ? "-" : (c.ToArgb() & 0xFFFFFF).ToString("X6"); };
+            return w.Kind + " [" + w.What + "] [" + w.Named + "] " + (w.Place ?? "-") + " [" + (w.On ?? "-") + "] " + color(w.Ink) + " " + color(w.From) + " " + w.Much.ToString("0.###", CultureInfo.InvariantCulture) + " " + w.Many + (w.All ? " todos" : "") + (w.New ? " novo" : "");
+        }
+
         static string Same_(string what, Func<int, string> a)
         {
             switch (what)
@@ -27,6 +90,29 @@ namespace BoxBox
                         List<Step> done = new List<Step>(); foreach (string x in a(2).Split(';')) if (x != "") done.Add(Step.Parse(x));
                         Sight w = Window_(a(0), a(1)); Step s = Step.Parse("escrever - | " + a(3)); string why;
                         return Guard.Judge(s, Direct.Aimed(s, null, w, done), w, "faz isso", "", new List<string> { "lojalua" }, out why).ToString();
+                    }
+                case "riscos": return Coats_(Planned_(a(0), a(1), a(2)));
+                case "não tapa": return Lifted_(a(0), a(1), a(2));
+                case "está no ar": return Vista.Floats(a(0)) ? "sim" : "não";
+                case "mudar no desenho": { List<Retouch.Want> l = Retouch.Read(a(0)); return l == null ? null : string.Join(" + ", l.ConvertAll<string>(Wanted_).ToArray()); }
+                case "cor dita": { Color c = Retouch.Hue(a(0)); return c.IsEmpty ? null : (c.ToArgb() & 0xFFFFFF).ToString("X6") + " " + Retouch.Called(c); }
+                case "números das peças": { List<int> l = Retouch.Numbers(a(0), int.Parse(a(1))); return l == null ? null : "[" + string.Join(" ", l) + "]"; }
+                case "onde entra": { int n; string side; float wide; return Retouch.Spot(a(0), int.Parse(a(1)), out n, out side, out wide) ? n + " " + side + " " + wide.ToString("0.###", CultureInfo.InvariantCulture) : null; }
+                case "só o que muda":
+                    using (Bitmap was = Drawing_(a(0))) using (Bitmap now = new Bitmap(was))
+                    {
+                        foreach (string p in a(1).Split(';')) if (p != "") Over_(now, p); Func<Bitmap, int[]> dots = delegate(Bitmap b) { int[] o = new int[b.Width * b.Height]; for (int i = 0; i < o.Length; i++) o[i] = b.GetPixel(i % b.Width, i / b.Width).ToArgb(); return o; };
+                        Artist.Touch t = Retouch.Only(dots(was), dots(now), was.Width, was.Height, int.Parse(a(2)), int.Parse(a(3))); if (t.Picture == null) return null; uint sum = 2166136261; foreach (int c in dots(t.Picture)) unchecked { sum = (sum ^ (uint)(c & 0xFFFFFF)) * 16777619; }
+                        string where = Math.Round(t.At.X * was.Width) + " " + Math.Round(t.At.Y * was.Height) + " " + t.Picture.Width + " " + t.Picture.Height + " " + (t.Key.ToArgb() & 0xFFFFFF).ToString("X6") + " " + sum; t.Picture.Dispose(); return where;
+                    }
+                case "balde": return Pours_(Planned_(a(0), "", ""), a(1));
+                case "ficou igual":
+                    {
+                        Easel e = Planned_(a(0), "", ""); using (Bitmap shot = e.Show())
+                        {
+                            foreach (string p in a(1).Split(';')) if (p != "") Over_(shot, p); List<Coat> l = e.Again(shot);
+                            return Math.Floor(e.Alike(shot) * 1000) + " | " + (l == null ? "tudo" : string.Join("; ", l.ConvertAll<string>(delegate(Coat c) { return c.Width + " " + c.Hex.Substring(1) + " " + c.Lines.Count; }).ToArray()));
+                        }
                     }
                 case "pesquisa em inglês": return English.Research(a(0)) ? "sim" : "não";
                 case "lê o arquivo":
@@ -60,7 +146,7 @@ namespace BoxBox
         /// How many were read, and every one that is different.
         public static string Common(string file)
         {
-            int read = 0, bad = 0; StringBuilder wrong = new StringBuilder();
+            Lang.Use("pt"); System.Threading.Thread.CurrentThread.CurrentCulture = new CultureInfo("pt-BR"); int read = 0, bad = 0; StringBuilder wrong = new StringBuilder();
             foreach (string row in File.ReadAllLines(file))
             {
                 if (row == "" || row[0] == '#') continue;

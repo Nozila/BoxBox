@@ -231,7 +231,7 @@ pub fn gave_amount(value: Decimal, request: &str, talk: &[Said]) -> bool {
         rx!(r"\b(?:orcamento|budget|gastar|limite|spend)\b").hit(&p)
             && rx!(r"(\d[\d.,]*)(\s*mil\b)?").all(&p).iter().any(|c| {
                 let n = rx!(r"[.,](?=\d{3}(?:\D|$))").swap(group(c, 1).trim_end_matches(['.', ',']), "").replace(',', ".");
-                let times = if group(c, 2).is_empty() { Decimal::ONE } else { Decimal::ONE_THOUSAND };
+                let times = if group(c, 2).is_empty() { Decimal::ONE } else { Decimal::from(1000) };
                 n.parse::<Decimal>().is_ok_and(|v| v * times == value)
             })
     })
