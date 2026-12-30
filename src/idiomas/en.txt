@@ -9798,3 +9798,4 @@ Sempre, com ruído	Always, noisy
 Máximo no calor	Max when hot
 Toda a força	Full power
 Vídeo e uso leve	Video, light use
+ do dia seguinte	 the next day
