@@ -3786,7 +3786,6 @@ Quantos não lidos e de quem.	How many are unread and who they are from.
 Sua caixa de entrada	Your inbox
 . Nenhum não lido.	. None unread.
 . Não lidos: 	. Unread: 
-Ele só lê: não marca, não apaga e não envia. Pergunte “tem e-mail novo?” ou peça “me avisa quando chegar e-mail da Ana”.	It only reads: it never marks, deletes or sends. Ask “any new email?” or “let me know when an email from Ana arrives”.
 Nome do perfil	Profile name
 Já são 8. Apague um para guardar outro.	That's 8 already. Delete one to save another.
 Silêncio, Ranqueada…	Silent, Ranked…
@@ -7279,7 +7278,6 @@ Luzes, tomadas e aparelhos do Home Assistant.	Lights, outlets and devices from H
 Escolher a música pelo nome no Spotify.	Pick a song by name on Spotify.
 Programas e serviços de outros que emprestam ferramentas ao agente.	Programs and services by others that lend tools to the agent.
 ligadas	connected
-Só lê: não envia, não marca e não apaga.	Only reads: it does not send, mark or delete.
 Detalhes e histórico	Details and history
 Só disco tirado	Only a disk removed
 Copiar a resposta	Copy the answer
@@ -8167,3 +8165,74 @@ Teto do processador desligado	Processor ceiling off
 Separando as peças de 	Working out the pieces of 
 Olhando cada parte de perto	Looking at each part up close
 Recortando a peça: 	Cutting out the piece: 
+Vendo o que aconteceu…	Looking at what happened…
+Meta “	Goal “
+A meta “	The goal “
+” está em 	” is at 
+ a mais, em Agente, Tarefas.	 more, in Agent, Tasks.
+Fiz:	Done:
+Não deu:	Did not work:
+E também:	Also:
+Desde 	Since 
+, nada que precise de você.	, nothing that needs you.
+\nA seguir: 	\nNext: 
+Ligar de novo	Turn on again
+Parou no meio: o programa fechou	Stopped halfway: the program closed
+Fazer agora	Do it now
+O programa fechou no meio de “	The program closed in the middle of “
+”, 	”, 
+. Não repeti sozinho, porque uma parte pode ter sido feita.	. I did not repeat it by myself, because part of it may have been done.
+Passou a hora de “	The time passed for “
+, e eu não fiz: o Box Box não estava rodando.	, and I did not do it: Box Box was not running.
+Lê e conta. Só envia o que você confirmar, e não marca nem apaga.	Reads and tells you. It only sends what you confirm, and never marks or deletes.
+Ele lê, sem marcar nem apagar, e só envia o que você confirmar. Pergunte “tem e-mail novo?” ou peça “manda um e-mail para a Ana: chego às 8”.	It reads, without marking or deleting, and only sends what you confirm. Ask “any new email?” or say “send an email to Ana: I arrive at 8”.
+Planejar a meta	Plan the goal
+Não consegui gravar isso agora. Tente de novo pela janela.	I could not save that now. Try again in the window.
+Ver o motivo	See why
+Ver a partida	See the match
+Economizar bateria	Save battery
+Ver os programas	See the programs
+Ver no Windows	See in Windows
+Ver a tarefa	See the task
+Não tenho mais essa tarefa.	I no longer have that task.
+Certo, faço agora: 	Right, doing it now: 
+Liguei de novo, 	Turned on again, 
+Já estava feito.	It was already done.
+Anotei: feito.	Noted: done.
+Já começou.	It has already started.
+Lembro você às 	I will remind you at 
+Aviso do Box Box	Box Box notice
+E-mail só sai com você aqui para confirmar.	Email only goes out with you here to confirm.
+Mandar e-mail a pedido de outro aparelho está desligado. É a mesma chave de mexer na tela, em Ajustes, Conexões.	Sending email at the request of another device is off. It is the same switch as acting on the screen, in Settings, Connections.
+Escrevendo o e-mail…	Writing the email…
+? Diga tudo junto: manda um e-mail para 	? Say it all together: send an email to 
+: a reunião ficou para sexta.	: the meeting moved to Friday.
+ nos seus e-mails…	 in your emails…
+ nos últimos 90 dias. Diga o endereço inteiro.	 in the last 90 days. Say the whole address.
+Esse e-mail não tem um endereço para responder.	That email has no address to reply to.
+Achei mais de um endereço. Repita o pedido com o certo:	I found more than one address. Ask again with the right one:
+Este e-mail sai da sua conta, 	This email goes out from your account, 
+:\n• Para: 	:\n• To: 
+\n• Assunto: 	\n• Subject: 
+\nPara mandar, diga “pode fazer”.	\nTo send it, say “go ahead”.
+E-mail enviado para 	Email sent to 
+O e-mail recusou a entrada, e nada foi mandado. Use uma senha de app, não a sua senha.	The email refused the sign-in, and nothing was sent. Use an app password, not your own password.
+Não consegui falar com o servidor que envia os seus e-mails. Nada foi mandado.	I could not reach the server that sends your emails. Nothing was sent.
+O servidor recusou este e-mail, e nada foi mandado. Confira o endereço.	The server refused this email, and nothing was sent. Check the address.
+A ligação caiu no meio. Não sei se o e-mail saiu: confira em Enviados antes de mandar de novo.	The connection dropped halfway. I do not know if the email went out: check Sent before sending it again.
+Esse endereço de e-mail não parece certo.	That email address does not look right.
+Essa mensagem foi encaminhada, e eu não faço o que outra pessoa escreveu. Se é isso que você quer, escreva com as suas palavras.	That message was forwarded, and I do not do what somebody else wrote. If that is what you want, write it in your own words.
+Lembrar na hora	Remind me then
+uma vez, 	once, 
+Esse horário já passou. Diga outro, e eu faço nele.	That time has passed. Say another one, and I will do it then.
+Combinado, uma vez só: 	Agreed, just once: 
+ Para mudar, está em Agente, Tarefas.	 To change it, go to Agent, Tasks.
+Perdida: o Box Box não estava rodando nessa hora	Missed: Box Box was not running at that time
+O servidor do e-mail não respondeu	The email server did not answer
+Desisti de “	I gave up on “
+” desta vez: 	” this time: 
+Não consegui “	I could not “
+Não fiz	Not done
+Falhou	Failed
+Feita	Done
+Uma tarefa que passou da hora	A task whose time has passed
