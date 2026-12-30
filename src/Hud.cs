@@ -17,7 +17,7 @@ namespace BoxBox
         public int Every { get; set; }                                 // seconds between two pictures
         public int CpuWarn { get; set; } public int GpuWarn { get; set; } public int FpsWarn { get; set; } // from where the number changes color, 0 = automatic (no color for the frame rate)
         public bool Tips { get; set; } public bool Grip { get; set; }  // the assistant may speak; a corner to drag the panel shows up over the game with the mouse
-        public int KeyNext { get; set; } public int KeyHide { get; set; } public int KeyTest { get; set; } public int KeyFilm { get; set; } public int KeyLast { get; set; } public int KeyPhoto { get; set; } // shortcut: modifiers * 256 + key, 0 = none
+        public int KeyNext { get; set; } public int KeyHide { get; set; } public int KeyTest { get; set; } public int KeyFilm { get; set; } public int KeyLast { get; set; } public int KeyPhoto { get; set; } public int KeyPause { get; set; } // shortcut: modifiers * 256 + key, 0 = none
         public const int Own = 4; public static readonly string[] Levels = { Lang.T("Desligado"), "FPS", Lang.T("Inteligente"), Lang.T("Completo"), Lang.T("Meu painel") }, Notes = { Lang.T("Nada sobre o jogo"), Lang.T("Só os quadros por segundo"), Lang.T("Abre quando algo importa"), Lang.T("Todos os monitores"), Lang.T("Você escolhe o que entra") }; // what each one does, in one line
         public static readonly string[][] Starts = { new string[] { "fps", "low" }, new string[] { "fps", "low", "graph", "cput", "cpuu", "gput", "gpuu", "vram", "ram", "tip" }, new string[] { "fps", "low", "frame", "worst", "stutter", "graph", "cput", "cpuu", "cpum", "cpuw", "cpuf", "cores", "gput", "gpuu", "gpum", "gpuw", "gpuf", "vram", "ram", "side", "played", "clock", "tip" } };
         public Hud() { Edge = 18; Scale = 100; Back = 92; Round = 18; Text = Accent = Cpu = Gpu = ""; Bars = Face = Tips = Grip = true; Every = 1; KeyNext = 0x678; KeyTest = 0x679; Pieces = new List<string>(Starts[1]); }
@@ -31,7 +31,7 @@ namespace BoxBox
         public void Repair()
         {
             X = Within(X, 0, 100); Y = Within(Y, 0, 100); Edge = Within(Edge, 0, 80); Scale = Within(Scale, 60, 200); Back = Within(Back, 0, 100); Round = Within(Round, 0, 28); Text = Color(Text); Accent = ""; /* read from older files and no longer obeyed: it is the color of the house */ Cpu = Color(Cpu); Gpu = Color(Gpu); Shape = Within(Shape, 0, 2); Every = Every == 2 || Every == 5 ? Every : 1;
-            CpuWarn = CpuWarn < 60 || CpuWarn > 105 ? 0 : CpuWarn; GpuWarn = GpuWarn < 50 || GpuWarn > 100 ? 0 : GpuWarn; FpsWarn = FpsWarn < 20 || FpsWarn > 360 ? 0 : FpsWarn; KeyNext = Key(KeyNext); KeyHide = Key(KeyHide); KeyTest = Key(KeyTest); KeyFilm = Key(KeyFilm); KeyLast = Key(KeyLast); KeyPhoto = Key(KeyPhoto);
+            CpuWarn = CpuWarn < 60 || CpuWarn > 105 ? 0 : CpuWarn; GpuWarn = GpuWarn < 50 || GpuWarn > 100 ? 0 : GpuWarn; FpsWarn = FpsWarn < 20 || FpsWarn > 360 ? 0 : FpsWarn; KeyNext = Key(KeyNext); KeyHide = Key(KeyHide); KeyTest = Key(KeyTest); KeyFilm = Key(KeyFilm); KeyLast = Key(KeyLast); KeyPhoto = Key(KeyPhoto); KeyPause = Key(KeyPause);
             List<string> l = new List<string>(); if (Pieces != null) foreach (string p in Pieces) if (Metric.Get(p) != null && !l.Contains(p)) l.Add(p); if (l.Count == 0) l.AddRange(Starts[0]); Pieces = l;
         }
         public static string Say(int key)
