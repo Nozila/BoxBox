@@ -38,7 +38,7 @@ namespace BoxBox
         public Easel_(IScreens s, string file) { screens = s; this.file = file; }
         static string Pack(ushort[] c) { if (c == null) return null; byte[] b = new byte[c.Length * 2]; Buffer.BlockCopy(c, 0, b, 0, b.Length); return Convert.ToBase64String(b); }
         static ushort[] Open(string s) { if (string.IsNullOrEmpty(s)) return null; try { byte[] b = Convert.FromBase64String(s); if (b.Length != 1536) return null; ushort[] c = new ushort[768]; Buffer.BlockCopy(b, 0, c, 0, b.Length); return c; } catch (FormatException) { return null; } }
-        bool Write() { try { File.WriteAllText(file, new JavaScriptSerializer().Serialize(was)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        bool Write() { return Store.Write(file, new JavaScriptSerializer().Serialize(was)); }
         static bool Same(ushort[] a, ushort[] b) { if (a == null || b == null) return a == b; for (int i = 0; i < a.Length; i++) if (Math.Abs(a[i] - b[i]) > 256) return false; return true; } // some drivers keep only the higher bits
         /// Called at each reading. want: null or empty without a game. front: the colors are only there with the game in front; the rest stays until it closes, because changing it makes the screen blink.
         public void Tick(ScreenLook want, IntPtr window, bool front)

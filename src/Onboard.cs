@@ -93,7 +93,7 @@ namespace BoxBox
         // ---- the copy of what was there
         static Dictionary<int, byte[]> Kept(string file) { Dictionary<int, byte[]> d = new Dictionary<int, byte[]>(); if (!File.Exists(file)) return d; foreach (string x in File.ReadAllLines(file)) { string[] p = x.Split('|'); int n; if (p.Length == 2 && int.TryParse(p[0], out n)) d[n] = Convert.FromBase64String(p[1]); } return d; }
         /// Keeps what a part had before anything was written there; the first copy is the one that stays. False when it could not be kept, and then nothing is written.
-        bool Keep(string file, int sector, byte[] was) { try { if (Kept(file).ContainsKey(sector)) return true; File.AppendAllText(file, sector + "|" + Convert.ToBase64String(was) + "\r\n", Encoding.ASCII); byte[] back; return Kept(file).TryGetValue(sector, out back) && back.Length == was.Length; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (FormatException) { return false; } }
+        bool Keep(string file, int sector, byte[] was) { try { if (Kept(file).ContainsKey(sector)) return true; Store.Put(file, Encoding.ASCII.GetBytes((File.Exists(file) ? File.ReadAllText(file) : "") + sector + "|" + Convert.ToBase64String(was) + "\r\n"), false); byte[] back; return Kept(file).TryGetValue(sector, out back) && back.Length == was.Length; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (FormatException) { return false; } }
 
         /// Writes the choices into the profile in use. left: what the mouse cannot do by itself. Null when it went well, or why not.
         internal string Save(MouseSheet s, Func<string, Tape> macro, string file, List<string> left)

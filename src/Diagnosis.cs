@@ -49,7 +49,7 @@ namespace BoxBox
         internal static void Learn(int a, int b, bool live) { if (!Fits(a, b) || told && !live) return; limit = a; danger = b; told |= live; }
         public Dictionary<string, Day> Days { get; set; } public Dictionary<string, long> Seen { get; set; } public int Format { get; set; } const int Current = 2;
         public Usage() { Days = new Dictionary<string, Day>(); Seen = new Dictionary<string, long>(); }
-        public static Usage Load(string file) { try { if (File.Exists(file)) { Usage u = new JavaScriptSerializer().Deserialize<Usage>(File.ReadAllText(file)); if (u != null && u.Days != null && u.Seen != null) { if (u.Format < Current) { u.Seen.Clear(); u.Format = Current; } Learn(u.LimitAt, u.DangerAt, false); GpuLimits.Learn(u.ClockAt, false); return u; } } } catch (Exception) { } Usage n = new Usage(); n.Format = Current; return n; }
+        public static Usage Load(string file) { try { if (File.Exists(file)) { Usage u = new JavaScriptSerializer().Deserialize<Usage>(Store.Text(file)); if (u != null && u.Days != null && u.Seen != null) { if (u.Format < Current) { u.Seen.Clear(); u.Format = Current; } Learn(u.LimitAt, u.DangerAt, false); GpuLimits.Learn(u.ClockAt, false); return u; } } } catch (Exception) { } Usage n = new Usage(); n.Format = Current; return n; }
         public static List<string> Folders()
         {
             List<string> l = new List<string>(); string running = ThrottleStop.Running(); if (!string.IsNullOrEmpty(running)) l.Add(Path.GetDirectoryName(running)); l.Add(Path.GetDirectoryName(ThrottleStop.Prepared));
@@ -93,7 +93,7 @@ namespace BoxBox
 
     public static class Changes
     {
-        public static List<Change> Load(string file) { try { if (File.Exists(file)) return new JavaScriptSerializer().Deserialize<List<Change>>(File.ReadAllText(file)) ?? new List<Change>(); } catch (Exception) { } return new List<Change>(); }
+        public static List<Change> Load(string file) { try { if (File.Exists(file)) return new JavaScriptSerializer().Deserialize<List<Change>>(Store.Text(file)) ?? new List<Change>(); } catch (Exception) { } return new List<Change>(); }
         /// Records a value only when it differs from the last one. usual is what needs no line the first time.
         public static bool Note(List<Change> l, string kind, string value, string usual, DateTime when, string text, bool seen = false)
         {

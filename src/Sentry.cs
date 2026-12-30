@@ -98,6 +98,8 @@ namespace BoxBox
         /// The words and the file of the photo, to the phones the person connected. Only for the cameras where that was turned on.
         internal Action<string, string> Send;
         public void Start() { timer = new Timer(delegate { try { Look(); } catch (Exception) { } /* a camera with a problem must not close the program */ }, null, 6000, 5000); }
+        /// Milliseconds between two looks. With no camera on guard there is only the wait for somebody to switch one on.
+        internal static int Every(int cameras) { return cameras == 0 ? 20000 : 5000; } int every = 5000;
         internal void Look()
         {
             if (!Monitor_()) return; try
@@ -107,7 +109,7 @@ namespace BoxBox
                     seen = now; playing = play; Cams c = Cams.Now; HashSet<string> keep = new HashSet<string>(); foreach (Cam x in c.All) { if (!x.Guard.On) continue; Cam cam = x; string mark = Ai.Js().Serialize(x) + play; keep.Add(x.Id); Post old; if (posts.TryGetValue(x.Id, out old)) { if (old.Mark == mark) continue; Leave(old); } Post p = new Post(cam, this) { Mark = mark }; posts[x.Id] = p; Reel r = p.Reel; Action<byte[], long, bool> keep_ = null; if (r != null) keep_ = r.Take; bool whole = r != null && cam.Guard.Film == 2 && cam.Big != null && cam.Big != cam.Stream; if (whole) p.Whole = new Peeper(cam, true, 1000, null, true, keep_);
                         p.Eye = new Peeper(play && cam.Shot != null && (r == null || whole) ? new Cam { Id = cam.Id, Ip = cam.Ip, Shot = cam.Shot } : cam, false, play ? 1500 : 500, delegate(Shot_ s) { p.See(s, DateTime.Now); }, play, whole ? null : keep_); } foreach (string id in new List<string>(posts.Keys)) if (!keep.Contains(id)) { Leave(posts[id]); posts.Remove(id); }
                 }
-                if ((DateTime.Now - swept).TotalHours >= 1) { swept = DateTime.Now; Incidents.Sweep(Cams.Now, DateTime.Now); }
+                if ((DateTime.Now - swept).TotalHours >= 1) { swept = DateTime.Now; Incidents.Sweep(Cams.Now, DateTime.Now); } int next = Every(posts.Count); if (timer != null && next != every) { every = next; timer.Change(next, next); }
             }
             finally { System.Threading.Monitor.Exit(turn); }
         }

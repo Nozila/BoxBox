@@ -27,7 +27,7 @@ namespace BoxBox
         public Ledger() { List = new List<Seen>(); Quiet = new List<string>(); }
         static Ledger Load(string file)
         {
-            Ledger l = null; try { if (File.Exists(file)) l = new JavaScriptSerializer().Deserialize<Ledger>(File.ReadAllText(file)); } catch (IOException) { throw; } catch (UnauthorizedAccessException) { throw; } catch (Exception) { } if (l == null) l = new Ledger(); if (l.List == null) l.List = new List<Seen>(); if (l.Quiet == null) l.Quiet = new List<string>(); l.List.RemoveAll(delegate(Seen s) { return s == null || s.Id == null || string.IsNullOrEmpty(s.Title) || Store.Time(s.From) == DateTime.MinValue; }); return l;
+            Ledger l = null; try { if (File.Exists(file)) l = new JavaScriptSerializer().Deserialize<Ledger>(Store.Text(file)); } catch (IOException) { throw; } catch (UnauthorizedAccessException) { throw; } catch (Exception) { } if (l == null) l = new Ledger(); if (l.List == null) l.List = new List<Seen>(); if (l.Quiet == null) l.Quiet = new List<string>(); l.List.RemoveAll(delegate(Seen s) { return s == null || s.Id == null || string.IsNullOrEmpty(s.Title) || Store.Time(s.From) == DateTime.MinValue; }); return l;
         }
         public static Ledger Read(string folder) { try { return Load(Path.Combine(folder, Name)); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
         public static Ledger Edit(string folder, Action<Ledger> change)

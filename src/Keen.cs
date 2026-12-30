@@ -120,7 +120,7 @@ namespace BoxBox
         static string Notes { get { return Path.Combine(Folder, "ritmo.txt"); } }
         /// How fast it was the last time it opened on this computer; null when that is not known.
         internal static Pace Known { get { try { return File.Exists(Notes) ? Pace.Read(File.ReadAllText(Notes), Pace.Machine, DateTime.Now) : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } } }
-        static void Keep(int threads, double ratio) { try { File.WriteAllText(Notes, new Pace(threads, ratio).Line(Pace.Machine, DateTime.Now)); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        static void Keep(int threads, double ratio) { Store.Write(Notes, new Pace(threads, ratio).Line(Pace.Machine, DateTime.Now)); }
         /// One that keeps up with somebody speaking on this computer, taking as little of the processor as that needs. null when none does, or when stop answers true. Nothing is guessed from the name of the processor: it works on silence, which costs the same as speech, and looks at the clock.
         internal static IFine Suited(string tongue, Func<bool> stop)
         {

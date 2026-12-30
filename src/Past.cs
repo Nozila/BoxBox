@@ -16,13 +16,18 @@ namespace BoxBox
         public sealed class Exchange { public DateTime At; public string Mine = "", Reply = ""; }
 
         /// Puts the lines that fell off the conversation in the file. Past 24 MB, years of talk, the older half goes.
-        public static void Add(string folder, List<Line> lines)
+        /// False when the disk did not take them: then they stay in the conversation, and are not lost. The ones already there, from a time when only the conversation could not be written, do not go twice.
+        public static bool Add(string folder, List<Line> lines)
         {
-            if (lines.Count == 0) return; JavaScriptSerializer j = new JavaScriptSerializer(); StringBuilder b = new StringBuilder(); foreach (Line l in lines) b.Append(j.Serialize(l)).Append('\n'); string f = Path.Combine(folder, Name); try
+            if (lines.Count == 0) return true; string f = Path.Combine(folder, Name); try
             {
-                if (File.Exists(f) && new FileInfo(f).Length > Most) { string[] all = File.ReadAllLines(f); string t = f + ".novo"; File.WriteAllLines(t, new List<string>(all).GetRange(all.Length / 2, all.Length - all.Length / 2).ToArray()); File.Replace(t, f, null); } File.AppendAllText(f, b.ToString());
-            } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                string end = End(f); JavaScriptSerializer j = new JavaScriptSerializer(); StringBuilder b = new StringBuilder(); foreach (Line l in lines) { string s = j.Serialize(l) + "\n"; if (end.IndexOf(s, StringComparison.Ordinal) < 0) b.Append(s); } if (b.Length == 0) return true; if (end != "" && !end.EndsWith("\n")) b.Insert(0, "\n"); /* the last time was cut in the middle: only that line is lost */
+                if (File.Exists(f) && new FileInfo(f).Length > Most) { string[] all = File.ReadAllLines(f); Store.Put(f, Lines(new List<string>(all).GetRange(all.Length / 2, all.Length - all.Length / 2)), false); } byte[] n = Encoding.UTF8.GetBytes(b.ToString()); using (FileStream o = new FileStream(f, FileMode.Append, FileAccess.Write, FileShare.Read)) { long was = o.Length; try { o.Write(n, 0, n.Length); o.Flush(true); } catch (IOException) { o.SetLength(was); throw; } } return true; /* it is on the disk before it leaves the conversation */
+            } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
+        static byte[] Lines(List<string> l) { return Encoding.UTF8.GetBytes(l.Count == 0 ? "" : string.Join("\n", l.ToArray()) + "\n"); }
+        /// The last piece of the file, enough to know what the last time left there.
+        static string End(string f) { if (!File.Exists(f)) return ""; using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { s.Seek(-Math.Min(s.Length, 262144), SeekOrigin.End); using (StreamReader r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd(); } }
         public static List<Line> Load(string folder)
         {
             List<Line> l = new List<Line>(); if (folder == null) return l; string f = Path.Combine(folder, Name); JavaScriptSerializer j = new JavaScriptSerializer(); try { if (File.Exists(f)) foreach (string s in File.ReadLines(f)) { if (s.Length < 5) continue; try { Line x = j.Deserialize<Line>(s); if (x != null && x.Text != null) l.Add(x); } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
@@ -31,7 +36,7 @@ namespace BoxBox
         /// Takes one conversation out of the file.
         public static void Drop(string folder, string topic)
         {
-            string f = Path.Combine(folder, Name); if (topic == BoxBox.Topic.Day || !File.Exists(f)) return; string mark = "\"Topic\":\"" + topic + "\""; try { List<string> keep = new List<string>(); foreach (string s in File.ReadLines(f)) if (s.IndexOf(mark, StringComparison.Ordinal) < 0) keep.Add(s); string t = f + ".novo"; File.WriteAllLines(t, keep.ToArray()); File.Replace(t, f, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            string f = Path.Combine(folder, Name); if (topic == BoxBox.Topic.Day || !File.Exists(f)) return; string mark = "\"Topic\":\"" + topic + "\""; try { List<string> keep = new List<string>(); foreach (string s in File.ReadLines(f)) if (s.IndexOf(mark, StringComparison.Ordinal) < 0) keep.Add(s); Store.Put(f, Lines(keep), false); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         public static long Size(string folder) { try { FileInfo f = new FileInfo(Path.Combine(folder, Name)); return f.Exists ? f.Length : 0; } catch (IOException) { return 0; } }
 
