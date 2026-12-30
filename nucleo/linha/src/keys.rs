@@ -25,6 +25,12 @@ impl Key {
         (!said.is_empty() && said.len() < 1000 && said.bytes().all(|b| b.is_ascii_graphic())).then(|| Key(said.to_owned()))
     }
 
+    /// The password of an e-mail, that may have spaces in the middle.
+    pub fn word(said: &str) -> Option<Key> {
+        let said = said.trim();
+        (!said.is_empty() && said.len() < 1000 && said.bytes().all(|b| b.is_ascii_graphic() || b == b' ')).then(|| Key(said.to_owned()))
+    }
+
     /// Only for whoever sends it to its service.
     pub(crate) fn tell(&self) -> &str {
         &self.0
@@ -50,17 +56,27 @@ pub struct Ring {
 
 /// "groq" is in BOXBOX_CHAVE_GROQ when the system has no place for it.
 fn variable(maker: &str) -> String {
-    format!("BOXBOX_CHAVE_{}", maker.to_ascii_uppercase().replace('-', "_"))
+    format!("BOXBOX_CHAVE_{}", maker.to_ascii_uppercase().replace(['-', '.'], "_"))
 }
 
 fn known(maker: &str) -> bool {
-    maker != OWN && ALL.iter().any(|m| m.id == maker)
+    let cam = || maker.strip_prefix("camera-").is_some_and(boxbox_agente::yard::home);
+    [MAIL, HOUSE].contains(&maker) || cam() || maker != OWN && ALL.iter().any(|m| m.id == maker)
 }
 
 fn file(folder: &Path, maker: &str) -> PathBuf {
     folder.join(if maker == GEMINI { "chave.dat".to_owned() } else { format!("chave-{maker}.dat") })
 }
 
+/// Where the password of the e-mail is, among the keys.
+pub const MAIL: &str = "email";
+/// And the key of Home Assistant, in the same place as the program with the window has it.
+pub const HOUSE: &str = "casa";
+
+/// Where the person and the password of the camera of this address are.
+pub fn camera(ip: &str) -> String {
+    format!("camera-{ip}")
+}
 const SERVICE: &str = "boxbox";
 const LOST: &str = "O sistema não guardou a chave.";
 
@@ -71,10 +87,10 @@ impl Ring {
 
     fn kept(&self, maker: &str) -> Option<Key> {
         if cfg!(windows) {
-            return Key::new(&home::unseal(&file(self.folder.as_deref()?, maker)).ok()?);
+            return Key::word(&home::unseal(&file(self.folder.as_deref()?, maker)).ok()?);
         }
         let told = tool(&if cfg!(target_os = "macos") { mac_get(maker) } else { linux(&["lookup", "service", SERVICE, "account", maker]) })?;
-        Key::new(&told)
+        Key::word(&told)
     }
 }
 
@@ -83,7 +99,7 @@ impl Keys for Ring {
         if !known(maker) {
             return None;
         }
-        Key::new(&std::env::var(variable(maker)).unwrap_or_default()).or_else(|| self.kept(maker))
+        Key::word(&std::env::var(variable(maker)).unwrap_or_default()).or_else(|| self.kept(maker))
     }
 
     fn put(&self, maker: &str, key: Option<&Key>) -> Result<(), String> {

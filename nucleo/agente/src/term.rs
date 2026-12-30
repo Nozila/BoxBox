@@ -60,6 +60,16 @@ fn barred_there(s: &str) -> Option<&'static str> {
     rules.iter().find(|r| r.0.hit(s)).map(|r| r.1)
 }
 
+/// Without the commands between ";" that only read, like "ls ~": the folder that they name is not the one that is deleted. One that is not
+/// surely only that stays: with a pipe, a block, a variable that is filled or an option that is not in this list.
+fn bared(bare: &str) -> String {
+    if bare.contains("$$") {
+        return bare.to_owned();
+    }
+    let reads = rx!(r"^\s*(?:ls|dir|gci|get-childitem|cat|gc|get-content|test-path)(?: +(?:-(?:force|recurse|name|file|directory|la|al|l|a|r)|[^\s|&={}()<>,-][^\s|&={}()<>,]*))*\s*$");
+    bare.replace("&&", ";").replace("||", ";").split(';').filter(|c| !reads.hit(c)).collect::<Vec<_>>().join(";")
+}
+
 /// It takes away a whole folder of the system or of the person.
 fn sweeps(bare: &str) -> bool {
     rx!(r"\b(?:remove-item|ri|rm|rmdir|rd|del|erase)\b").hit(bare)
@@ -88,7 +98,7 @@ pub fn refuse(command: &str, windows: bool) -> Option<String> {
     let flat = |s: &str| rx!(r"\s+").swap(s, " ").to_lowercase();
     let s = flat(&command.replace(['`', '^'], ""));
     let bare = s.replace(['"', '\'', '+'], "");
-    let mut why = barred(&s).or_else(|| barred(&bare)).or_else(|| (windows && sweeps(&bare)).then_some(WHOLE));
+    let mut why = barred(&s).or_else(|| barred(&bare)).or_else(|| (windows && sweeps(&if command.contains('\n') { bare.clone() } else { bared(&bare) })).then_some(WHOLE));
     if !windows {
         // There "\" joins nothing and only hides a letter, and "`" runs what is inside.
         let (s, open) = (flat(command), flat(&command.replace(['"', '\'', '\\'], "")));
