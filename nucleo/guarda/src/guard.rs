@@ -378,7 +378,12 @@ fn chatting(w: Option<&Sight>, last_box: &str) -> bool {
 }
 
 fn in_files(w: Option<&Sight>) -> bool {
-    w.is_some_and(|w| hit(&FILES, &visible(&plain(&w.app))))
+    w.is_some_and(|w| files(&w.app))
+}
+
+/// The program that shows the folders and the files of this computer.
+pub fn files(app: &str) -> bool {
+    hit(&FILES, &visible(&plain(app)))
 }
 
 /// Goes, asks or is refused.

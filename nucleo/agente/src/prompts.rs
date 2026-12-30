@@ -27,6 +27,12 @@ pub(crate) const TOLD: &str = "Você lê a tela de um programa e responde o que 
 /// Is the answer only the name of a button that leads to it? `Runner.Door`.
 pub(crate) const LEADS: &str = "Você confere uma resposta tirada da tela de um programa. O que foi respondido é o nome de um botão, item ou aba da tela. abre: true se ele só leva para outro lugar onde a resposta estaria, como um menu ou uma página de ajustes. abre: false se esse nome já é a própria coisa perguntada, como o nome de uma pessoa, de um jogo ou de um arquivo.";
 
+/// The answer that somebody who looked at the picture had already found, with the line that proves it. `Native.Noted_`.
+pub(crate) const NOTED: &str = "Uma pessoa fez uma pergunta que a tela de um programa pode responder. Alguém que viu a imagem dessa tela anotou o que viu, e a anotação pode estar em inglês e ter erros: vale o que está na tela.\nlinha: copie da tela a linha que prova a resposta, ou escreva nenhuma.\nresposta: a resposta à pergunta, curta, em português: o nome, o número ou a hora; se for de sim ou não, comece por sim ou não e diga o porquê.\nachou: true só se a tela responde mesmo à pergunta.";
+
+/// Which thing on the screen does what was asked? `Native.Leads_`.
+pub(crate) const PICK: &str = "Você escolhe onde clicar em um programa para fazer um pedido.\nitem: copie o item que faz o que foi pedido, ou o que mais provavelmente leva até lá. Mais, Opções, Exibir e Preferências guardam o que não está à vista.";
+
 /// Which steps of a way with detours were really needed. `Runner.Clean_`.
 pub(crate) const STRAIGHT: &str = "Você recebe o que um programa fez para cumprir um pedido, com desvios e tentativas que não serviram. Responda SÓ com os passos necessários para cumprir o pedido de novo, um por linha, copiados exatamente como estão, na mesma ordem. Não invente nem mude nenhum.";
 
@@ -47,11 +53,11 @@ mod tests {
     /// Two versions that are told different things cannot be compared.
     #[test]
     fn the_csharp_says_the_same() {
-        let sharp = [include_str!("../../../src/Agent.cs"), include_str!("../../../src/Wits.cs"), include_str!("../../../src/Preview.cs")];
+        let sharp = [include_str!("../../../src/Agent.cs"), include_str!("../../../src/Wits.cs"), include_str!("../../../src/Preview.cs"), include_str!("../../../src/Native.cs")];
         let own = include_str!("prompts.rs").replace("\r\n", "\n");
         let own = own.split("\n/// The same words for").next().expect("the texts");
         let all: Vec<&str> = own.lines().filter_map(|l| l.strip_prefix("pub(crate) const ")).collect();
-        assert_eq!(all.len(), 10);
+        assert_eq!(all.len(), 12);
         for l in all.iter().filter(|l| !l.starts_with("PROOF")) {
             let (name, text) = l.split_once(": &str = ").expect("a text");
             let text = text.trim_end_matches(';');

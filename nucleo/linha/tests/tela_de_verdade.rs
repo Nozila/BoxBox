@@ -1,22 +1,19 @@
 //! The real screen of Linux: a small GTK window inside a virtual display. It runs only where that display was made for it, as
 //! in rust.yml: `cargo test -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1`.
 #![cfg(target_os = "linux")]
-use boxbox_agente::agent::{Agent, Clock, Person, Stop};
+use boxbox_agente::agent::Stop;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen, Shot};
-use boxbox_agente::json::{quoted, Json};
 use boxbox_agente::sight::list;
-use boxbox_linha::engine::Engine;
-use boxbox_linha::home;
 use boxbox_linha::picture::Picture;
 use boxbox_linha::screen::{Reader, HIDDEN, SECRET};
 use std::fs::{create_dir_all, read_to_string, remove_file, write};
-use std::io::{Read, Write};
-use std::net::{Ipv4Addr, TcpListener};
 use std::path::PathBuf;
 use std::process::{Child, Command};
-use std::sync::{Arc, Mutex};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
+
+mod comum;
+use comum::{whole, Script};
 
 const PYTHON: &str = "/usr/bin/python3";
 const PROGRAM: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/caderno.py");
@@ -48,8 +45,13 @@ impl Window {
 
     /// One of the other windows of `caderno.py`.
     fn like(title: &str, kind: &str) -> Window {
+        Window::at(title, kind, "")
+    }
+
+    /// The same, this far from the left of the screen.
+    fn at(title: &str, kind: &str, left: &str) -> Window {
         let log = Window::log(&title.replace(' ', "-"));
-        let child = Command::new(PYTHON).args([PROGRAM, title]).arg(&log).arg(kind).spawn().expect("the window opens");
+        let child = Command::new(PYTHON).args([PROGRAM, title]).arg(&log).args([kind, left]).spawn().expect("the window opens");
         Window { child: Some(child), log }
     }
 
@@ -293,82 +295,35 @@ fn reads_what_was_copied() {
     }
 }
 
-/// Says yes to everything, and keeps what it was asked.
-#[derive(Default)]
-struct Agrees(Vec<String>);
-
-impl Person for Agrees {
-    fn shows(&mut self, what: &str) {
-        println!("{what}...");
-    }
-    fn allows(&mut self, question: &str) -> bool {
-        println!("{question} Sim.");
-        self.0.push(question.to_owned());
-        true
-    }
-    fn answers(&mut self, _: &str) -> Option<String> {
-        None
-    }
+/// Two programs, side by side and each one on its own monitor: a folder in front, and what the request also talks about.
+fn folder_and_box() -> (Window, Window) {
+    let into = Window::at("Gaveta do Leo", "gaveta", "660");
+    into.says("apareceu");
+    let folder = Window::at("Pasta da Ana", "pasta", "20");
+    look(&mut reader(), "Pasta da Ana");
+    (folder, into)
 }
 
-/// An AI that was invented, behind a real door of this computer. It looks at the picture, writes, sends and says that it is
-/// done, going by what it is told that was already done. Gives back the pictures that it got.
-fn invented() -> (u16, Arc<Mutex<Vec<String>>>) {
-    let door = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a door");
-    let (port, got) = (door.local_addr().expect("an address").port(), Arc::new(Mutex::new(Vec::new())));
-    let pictures = Arc::clone(&got);
-    std::thread::spawn(move || {
-        for line in door.incoming() {
-            let mut line = line.expect("a question");
-            let (mut raw, mut piece) = (Vec::new(), [0; 64 * 1024]);
-            let body = loop {
-                let n = line.read(&mut piece).expect("the question");
-                assert!(n > 0, "half a question");
-                raw.extend_from_slice(&piece[..n]);
-                let Some(end) = raw.windows(4).position(|w| w == b"\r\n\r\n") else { continue };
-                let head = String::from_utf8_lossy(&raw[..end]).to_lowercase();
-                let size: usize = head.lines().find_map(|l| l.strip_prefix("content-length: ")).and_then(|n| n.parse().ok()).expect("a size");
-                if raw.len() >= end + 4 + size {
-                    break String::from_utf8(raw[end + 4..].to_vec()).expect("text");
-                }
-            };
-            let body = Json::read(&body).expect("JSON");
-            let says = body.get("messages").and_then(|m| m.list().last()).and_then(|m| m.get("content")).cloned().expect("a message");
-            let user = says.str().map_or_else(|| says.list().first().map(|p| p.text("text")).unwrap_or_default(), str::to_owned);
-            if let Some(url) = says.list().get(1).and_then(|p| p.get("image_url")).map(|u| u.text("url")) {
-                pictures.lock().expect("the pictures").push(url);
-            }
-            let fields = body.get("response_format").and_then(|f| f.get("json_schema")).and_then(|s| s.get("schema")).and_then(|s| s.get("properties"));
-            let has = |name: &str| fields.is_some_and(|f| f.get(name).is_some());
-            let answer = if has("acao") {
-                let none = pictures.lock().expect("the pictures").is_empty();
-                next(&user, none)
-            } else if has("cumprido") {
-                let line = user.lines().map(str::trim).find(|l| l.ends_with("texto Enviada agora"));
-                let (proof, state) = line.map_or(("nenhuma", "ainda falta"), |l| (l, "mensagem enviada para a Ana"));
-                format!("{{\"prova\":{},\"pediu\":\"\",\"mostra\":\"\",\"estado\":{},\"passo\":true,\"falta\":\"\",\"cumprido\":{}}}", quoted(proof), quoted(state), line.is_some())
-            } else {
-                "{\"numero\":0,\"achou\":false,\"resposta\":\"\",\"texto\":\"\"}".to_owned()
-            };
-            println!("a IA inventada respondeu: {answer}");
-            let body = format!("{{\"choices\":[{{\"message\":{{\"content\":{}}}}}]}}", quoted(&answer));
-            let _ = write!(line, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}", body.len());
-        }
-    });
-    (port, got)
-}
-
-fn next(user: &str, blind: bool) -> String {
-    let (verb, target, text) = if blind {
-        ("ver", "", "")
-    } else if !user.contains("escrever \"Mensagem\"") {
-        ("escrever", "Mensagem", "chego já")
-    } else if !user.contains("clicar \"Enviar\"") {
-        ("clicar", "Enviar", "")
-    } else {
-        ("pronto", "", "Mensagem enviada para a Ana")
-    };
-    format!("{{\"tela\":\"\",\"agora\":\"\",\"falta\":\"\",\"ideia\":\"\",\"acao\":{},\"alvo\":{},\"numero\":0,\"espera\":\"\",\"texto\":{}}}", quoted(verb), quoted(target), quoted(text))
+#[test]
+#[ignore = "needs a virtual display"]
+fn drags_out_of_a_folder_into_another_program() {
+    let (folder, into) = folder_and_box();
+    let mut screen = Reader::new("leva o bilhete da pasta para a gaveta do Leo", &Stop::default()).acting();
+    let seen = look(&mut screen, "Pasta da Ana");
+    let told = list(&seen.sight, 6000);
+    let side = seen.sight.sides.iter().find(|s| s.title == "Gaveta do Leo").unwrap_or_else(|| panic!("{told}"));
+    let to = side.spots.iter().position(|s| s.name == "Caixa").unwrap_or_else(|| panic!("{told}"));
+    let to = Place { turn: seen.turn, index: seen.sight.spots.len() + to };
+    assert_eq!(screen.drag(at(&seen, "Bilhete"), to), Ok(()), "{told}");
+    folder.says("bilhete saiu");
+    into.says("caixa recebeu bilhete");
+    folder.says("arrasto acabou");
+    // From a program that is not a folder it does not go.
+    assert_eq!(screen.front("Gaveta do Leo"), Ok(()));
+    let mut screen = screen.about("leva a caixa da gaveta para a pasta da Ana");
+    let seen = look(&mut screen, "Gaveta do Leo");
+    let to = Place { turn: seen.turn, index: seen.sight.spots.len() };
+    assert!(matches!(screen.drag(at(&seen, "Caixa"), to), Err(Lost::Broken(why)) if why.contains("sai de uma pasta")));
 }
 
 /// From what the person asked to the proof on the screen: the real window, the real line to the AI of this computer, the
@@ -378,19 +333,21 @@ fn next(user: &str, blind: bool) -> String {
 fn a_whole_request_with_an_ai_of_this_computer() {
     let window = Window::like("Conversa com a Ana", "conversa");
     look(&mut reader(), "Conversa com a Ana");
-    let (port, pictures) = invented();
-    let (request, stop) = ("manda \"chego já\" para a Ana", Stop::default());
-    let engine = Engine::new(port, "", "").expect("an engine").seeing(true).until(&stop);
-    let mut screen = Reader::new(request, &stop).acting();
-    let (mut person, mut clock) = (Agrees::default(), Clock::default());
-    let mut agent = Agent::new(request, home::now(), &mut screen, Some(&engine), &mut person, &mut clock);
-    agent.stop = stop;
-    let end = agent.run();
-    let trail = agent.trail().join("\n");
-    println!("{trail}\n{}", end.says);
+    let script = Script { steps: &[("escrever", "Mensagem", "chego já"), ("clicar", "Enviar", "")], says: "Mensagem enviada para a Ana", proof: "texto Enviada agora" };
+    let done = whole(None, "manda \"chego já\" para a Ana", script);
     window.says("enviou chego já");
-    assert!(end.good && end.says.to_lowercase().contains("enviada"), "{end:?}\n{trail}");
-    assert!(person.0.len() == 1 && person.0[0].contains("Enviar"), "{:?}", person.0);
-    let pictures = pictures.lock().expect("the pictures");
-    assert!(pictures.len() == 1 && pictures[0].starts_with("data:image/png;base64,iVBORw0KGgo"), "{}", pictures.len());
+    assert!(done.end.good && done.end.says.to_lowercase().contains("enviada"), "{:?}\n{}", done.end, done.trail);
+    assert!(done.asked.len() == 1 && done.asked[0].contains("Enviar"), "{:?}", done.asked);
+}
+
+/// The same between two programs: it is asked before, because it comes out of a folder.
+#[test]
+#[ignore = "needs a virtual display"]
+fn a_whole_request_from_a_folder_to_another_program() {
+    let (_folder, into) = folder_and_box();
+    let script = Script { steps: &[("arrastar", "Bilhete", "Caixa")], says: "Bilhete levado para a gaveta", proof: "texto Bilhete levado" };
+    let done = whole(None, "leva o bilhete da pasta para a caixa da gaveta do Leo", script);
+    into.says("caixa recebeu bilhete");
+    assert!(done.end.good, "{:?}\n{}", done.end, done.trail);
+    assert!(done.asked.len() == 1 && done.asked[0].contains("Arrastar “Bilhete” para “Caixa”"), "{:?}", done.asked);
 }
