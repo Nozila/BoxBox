@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-wayland, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-rust-10, frente-wayland, idiomas, main]
     paths: ['nucleo/**', 'src/painel/**', 'carteiro/pagina/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read
@@ -104,7 +104,7 @@ jobs:
           name: Cargo.lock
           path: nucleo/Cargo.lock
       - name: O C# responde igual aos mesmos casos
-        if: always() && matrix.os == 'windows-latest' && startsWith(github.ref, 'refs/heads/rust-')
+        if: always() && matrix.os == 'windows-latest' && (startsWith(github.ref, 'refs/heads/rust-') || startsWith(github.ref, 'refs/heads/frente-rust-'))
         working-directory: .
         shell: powershell
         run: |
