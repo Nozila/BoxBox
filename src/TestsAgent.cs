@@ -734,13 +734,13 @@ namespace BoxBox
         {
             string dir = Path.Combine(Path.GetTempPath(), "boxbox-telas-" + Guid.NewGuid()); Directory.CreateDirectory(dir); string bad = ""; try
             {
-                string[] pages = { "talk", "now", "games", "bench", "hud", "machine", "memory", "keys", "day", "settings", "mind", "tasks", "alerts", "advice", "controls", "memory:gta", "loads:gta", "net:gta", "cams:gta", "talk:falha", "talk:lendo", "mind:falha", "trial", "now:gta:cap=games" }; Func<string, string> named = delegate(string n) { return n.Replace(':', '-'); }; for (int at = 0; at < pages.Length; at += 5)
+                string[] pages = { "talk", "now", "games", "bench", "hud", "machine", "memory", "keys", "day", "settings", "mind", "tasks", "alerts", "advice", "controls", "memory:gta", "loads:gta", "net:gta", "cams:gta", "talk:falha", "talk:lendo", "mind:falha", "trial", "now:gta:cap=games", "games:gtasel", "games:duas", "games:duvidas", "reels:varios", "reels:juntando" }; Func<string, string> named = delegate(string n) { return n.Replace(':', '-'); }; for (int at = 0; at < pages.Length; at += 5)
                 {
                     List<Process> run = new List<Process>(); for (int i = at; i < Math.Min(at + 5, pages.Length); i++) { ProcessStartInfo s = new ProcessStartInfo(Install.Self, "--shot \"" + Path.Combine(dir, named(pages[i]) + ".png") + "\" " + pages[i] + (pages[i].Contains(":") ? " 0" : ":desktop:generic:radeon:new:empty 0")); s.UseShellExecute = false; s.CreateNoWindow = true; run.Add(Process.Start(s)); }
                     for (int i = 0; i < run.Count; i++) using (Process p = run[i]) { if (!p.WaitForExit(30000)) { p.Kill(); bad += " " + pages[at + i] + " (demorou)"; } else if (p.ExitCode != 0 || !File.Exists(Path.Combine(dir, named(pages[at + i]) + ".png"))) bad += " " + pages[at + i]; }
                 }
             }
-            finally { Directory.Delete(dir, true); } Check("todas as páginas abrem num computador de mesa, sem NVIDIA e sem histórico" + bad, bad == "");
+            finally { Directory.Delete(dir, true); } Check("todas as páginas abrem num computador de mesa, sem NVIDIA e sem histórico, e também a de um jogo instalado e a de escolher vários vídeos" + bad, bad == "");
         }
 
         static void Moving()
