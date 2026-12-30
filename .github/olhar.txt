@@ -63,3 +63,5 @@ now:falha:cap=mine:x2
 settings:falha:cap=settings:x2
 now:lendo:cap=mine:x2
 settings:lendo:cap=settings:x2
+now:tour=4:x2:w=900:h=560 pt
+now:tour=0:x2 pt
