@@ -206,7 +206,7 @@ namespace BoxBox
         internal void Note(Phone p, string trouble) { Phone now = Phones.Box.Now.Get(p.Id); if (now != null && now.Trouble != trouble && now.Token == p.Token) Phones.Set(p.Id, delegate(Phone x) { x.Trouble = trouble; }); }
         internal void Paired(Phone p, string to, string user, string who) { Phones.Set(p.Id, delegate(Phone x) { if (x.Code != p.Code) return; x.To = to; x.User = user; x.Who = who; x.Code = x.CodeTime = x.Trouble = x.Show = x.Step = null; }); Look(); Courier c; lock (on) on.TryGetValue(p.Id, out c); if (c != null) c.Say(new Slip { Text = c.Welcome(who) }); }
         /// A notice of the computer, sent only when the settings say that the user wants it there now.
-        public void Push(string text, Func<bool> asleep) { Look(); lock (on) { if (on.Count == 0 && panel == null) return; string how = Phones.Box.Now.Push; if (how == "never" || how != "always" && !away()) return; if (panel != null) Bells.Ring(text); if (on.Count == 0) return; bool quiet = asleep(); foreach (Courier c in on.Values) if (c.Phone.Paired) c.Say(new Slip { Text = text, Quiet = quiet }); } }
+        public void Push(string text, Func<bool> asleep, List<string> files = null) { Look(); lock (on) { if (on.Count == 0 && panel == null) return; string how = Phones.Box.Now.Push; if (how == "never" || how != "always" && !away()) return; if (panel != null) Bells.Ring(text); if (on.Count == 0) return; bool quiet = asleep(); foreach (Courier c in on.Values) if (c.Phone.Paired) c.Say(new Slip { Text = text, Quiet = quiet, Files = files }); } }
 
         internal static readonly string Test = Lang.T("Teste do Box Box. Se você está lendo isto, está tudo certo.");
         // ---- what the user sends
