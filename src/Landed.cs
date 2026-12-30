@@ -131,7 +131,7 @@ namespace BoxBox
         /// "Corta o gás lá", with "Medir consumo" and "Fechar registro": the only door that starts with the verb of the request said in another way. null when none or more than one does.
         internal static string Meant(string request, List<string> doors)
         {
-            if (Runner.Asks(request)) return null; List<string> kin = new List<string>(); foreach (Match m in Regex.Matches(Talk.Plain(request ?? ""), @"(?:^\W*|[,.;:!?]\s*|\b(?:e|me|quero|queria|pode|podia|poderia|vai|preciso|favor|and|please|to) )(?:(?:me|o|a) )?([a-z]{3,})")) { string r = Wits.Root_(m.Groups[1].Value); foreach (string f in Kin_) if (Array.IndexOf(f.Split('|'), r) >= 0) kin.AddRange(f.Split('|')); }
+            if (Runner.Asks(request)) return null; List<string> kin = new List<string>(); foreach (Match m in Regex.Matches(Talk.Plain(request ?? ""), @"(?<=^\W*|[,.;:!?]\s*|\b(?:e|me|quero|queria|pode|podia|poderia|vai|preciso|favor|and|please|to) )([a-z]{3,})")) { string r = Wits.Root_(m.Groups[1].Value); foreach (string f in Kin_) if (Array.IndexOf(f.Split('|'), r) >= 0) kin.AddRange(f.Split('|')); }
             if (kin.Count == 0) return null; string one = null; foreach (string d in doors) { Match v = Regex.Match(Talk.Plain(d), "^[a-z]{3,}"); if (!v.Success || !kin.Contains(Wits.Root_(v.Value))) continue; if (one != null) return null; one = d; } return one;
         }
         /// "Quantas colmeias estão vazias?", with "Colmeia A, cheia" and "Colmeia B, vazia": the lines that say so are counted here. Only when every item of the list is one of them and says how it is.
