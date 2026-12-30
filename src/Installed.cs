@@ -78,10 +78,13 @@ namespace BoxBox
         {
             Installed.Entry e; if (onDisk.TryGetValue(key, out e) && e.Open != null) return e.Open; if (example) return g.Path ?? "x"; Owned.Title own; if (!OnDisk_(key) && mine_.TryGetValue(key, out own)) return own.Install; return g.Path != null && File.Exists(g.Path) ? g.Source == "Steam" && g.App != null ? "steam://rungameid/" + g.App : g.Path : null;
         }
+        string openedKey; DateTime openedAt;
+        /// A double click is one request: a game that opens by its own program would open twice.
+        internal static bool Twice(string key, string last, DateTime at, DateTime now) { double s = (now - at).TotalSeconds; return key == last && s >= 0 && s < 3; }
         /// false when Windows refused it, or when there is nothing to open.
         bool Start(string key)
         {
-            string s = example ? null : Starter(key, Of(key)); if (s == null) return false; string word = Doors.Word(s); if (word != null) { Blizz_(word); return true; } string[] order = Doors.Order(s) ?? ItchHall.Order(s); if (order != null) s = order[0]; try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s, order == null ? "" : order[1]); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Owned.Title own; Say("PickNote", s.StartsWith("steam://rungameid/", StringComparison.Ordinal) && mine_.TryGetValue(key, out own) ? Turnstile.Other(Turnstile.Now(), own, Depot.Accounts()) ?? "" : ""); return true; }
+            string s = example ? null : Starter(key, Of(key)); if (s == null) return false; if (Twice(key, openedKey, openedAt, DateTime.UtcNow)) return true; string word = Doors.Word(s); if (word != null) { Blizz_(word); return true; } string[] order = Doors.Order(s) ?? ItchHall.Order(s); if (order != null) s = order[0]; try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s, order == null ? "" : order[1]); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); openedKey = key; openedAt = DateTime.UtcNow; Owned.Title own; Say("PickNote", s.StartsWith("steam://rungameid/", StringComparison.Ordinal) && mine_.TryGetValue(key, out own) ? Turnstile.Other(Turnstile.Now(), own, Depot.Accounts()) ?? "" : ""); return true; }
             catch (System.ComponentModel.Win32Exception) { Say("PickNote", Lang.T("O Windows não conseguiu abrir este jogo. Abra pela loja dele.")); return false; }
         }
         void ByHand()

@@ -20,6 +20,10 @@ namespace BoxBox
             }
             finally { Cards.Amd.Ask = ask; Cards.Amd.Forget(); Wipe(dir); }
         }
+        static void Again5_()
+        {
+            DateTime t = new DateTime(2026, 5, 4, 14, 0, 0); Check("dois cliques em Jogar abrem o jogo uma vez só", Ui.Twice("lua", "lua", t, t.AddSeconds(.3)) && !Ui.Twice("lua", "lua", t, t.AddSeconds(4)) && !Ui.Twice("mar", "lua", t, t.AddSeconds(.3)) && !Ui.Twice("lua", null, DateTime.MinValue, t) && !Ui.Twice("lua", "lua", t, t.AddHours(-1)));
+        }
         /// The file of a store that stops answering in the middle, as when the store is writing in it.
         static void CutBase_()
         {
