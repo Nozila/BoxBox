@@ -14,6 +14,14 @@ pub fn take(name: &str, beside: &Path, most: Duration) -> io::Result<Turn> {
     Ok(Turn { _own: system::take(name, beside, most)? })
 }
 
+/// Each name beside has a lock of its own: "conversa.json" and "conversa.json.guarda" are not the same turn.
+#[cfg(unix)]
+fn lock(beside: &Path) -> std::path::PathBuf {
+    let mut name = beside.as_os_str().to_owned();
+    name.push(".vez");
+    name.into()
+}
+
 #[cfg(unix)]
 mod system {
     use std::fs::{File, OpenOptions};
@@ -28,7 +36,7 @@ mod system {
     }
 
     pub fn take(_name: &str, beside: &Path, most: Duration) -> io::Result<Own> {
-        let file = OpenOptions::new().write(true).create(true).truncate(false).open(beside.with_extension("vez"))?;
+        let file = OpenOptions::new().write(true).create(true).truncate(false).open(super::lock(beside))?;
         let until = Instant::now() + most;
         loop {
             // SAFETY: the number is of a file that is open here and lives through the call.
@@ -101,6 +109,13 @@ mod tests {
         assert!(!other());
         drop(first);
         assert!(other());
-        let _ = std::fs::remove_file(file.with_extension("vez"));
+        // Another turn over the same file is not held by this one.
+        #[cfg(unix)]
+        {
+            let more = file.with_extension("json.guarda");
+            let _first = take(&name, &file, Duration::ZERO).expect("nobody has it");
+            assert!(take(&name, &more, Duration::ZERO).is_ok() && take(&name, &file, Duration::ZERO).is_err());
+            let _ = (std::fs::remove_file(lock(&file)), std::fs::remove_file(lock(&more)));
+        }
     }
 }

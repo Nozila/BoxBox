@@ -13,6 +13,10 @@ echo "$now"
 grep -q '^Bateria: ' <<< "$now"
 grep -Eq '^Processador: [0-9]+% em uso$' <<< "$now"
 test "$(grep -Ec '^(Memória|Disco da sua pasta): [0-9]+,[0-9] GB livres de [0-9]+,[0-9] GB$' <<< "$now")" = 2
+export BOXBOX_PASTA; BOXBOX_PASTA=$(mktemp -d)
+test "$("$1" conversa anota regar a horta)" = 'Anotado: regar a horta.'
+"$1" conversa minhas notas | grep -q '^• Regar a horta$'
+test -f "$BOXBOX_PASTA/conversa.json"
 panel=$("$1" painel <<< parar)
 grep -Eq '^Convite: [A-Z2-9]{4}-[A-Z2-9]{4}$' <<< "$panel"
 grep -q '^Painel fechado' <<< "$panel"
