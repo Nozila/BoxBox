@@ -53,6 +53,13 @@ namespace BoxBox
             }
             finally { Wipe(folder); }
         }
+        static void Lighter_()
+        {
+            Facts facts = new Facts(); facts.Hz = 144; facts.Best = 2100; facts.VideoTotal = 8; Func<string, string, int, Option> make = delegate(string name, string role, int at) { Option o = new Option(name, name, "N" + at, role, at); for (int i = 0; i < 4; i++) o.Choices.Add(new Choice { Name = "N" + i, Set = new string[] { name, i + "" } }); o.At = at; return o; };
+            GameFile f = GameFile.Parse("x", "frostbite", new string[] { "GstRender.ResolutionHertz 144", "GstRender.VSyncMode 0", "GstRender.TextureQuality 2" }); f.Options.Add(make("Sombra torta", "gpu", 3)); f.Options.Add(make("Multidão", "cpu", 2)); f.Options.Add(make("Distância", "cpu", 3)); Report r = Study(Readings(300, 7, delegate(Moment m, int i, Random q) { m.Fps = 50 + q.NextDouble() * 5; m.Low = 46; m.CpuLimit = 1; m.GpuUse = 60; }), f, 0); Suit s = Tailor.Make(r, facts, "fast", 0, null, null, null, "").Find(delegate(Suit x) { return x.Id == "cpu"; });
+            Check("processador no limite: um nível abaixo no que é trabalho dele, como estimativa", s != null && s.Name == "Distância" && s.Now == "N3" && s.To == "N2" && s.Sure == Lang.T("Estimativa")); r.Effects.Add(new Effect { Name = "Distância", From = "N3", To = "N2", Gain = .002, Real = false }); s = Tailor.Make(r, facts, "fast", 0, null, null, null, "").Find(delegate(Suit x) { return x.Id == "cpu"; }); Check("o que já foi testado aqui sem ganho não volta", s != null && s.Name == "Multidão");
+            r = Study(Readings(300, 7, delegate(Moment m, int i, Random q) { m.Fps = 50 + q.NextDouble() * 5; m.Low = 46; m.GpuLimit = 1; m.GpuUse = 99; }), f, 0); Check("com a placa no limite, não mexe no que é do processador", !Tailor.Make(r, facts, "fast", 0, null, null, null, "").Exists(delegate(Suit x) { return x.Id == "cpu"; })); Check("jogo que não informa os quadros: diz o que medir", Tailor.Lead(new Report(), facts, 900).Contains("campanha"));
+        }
         static void Stuck_()
         {
             DriverNews n = new DriverNews { Version = "622.10", Date = "2026 dezembro 20", Page = "https://www.nvidia.com/x" }; DriverRelease r = new DriverRelease { Version = "622.10" }; r.Games.Add("Lua Torta"); n.All.Add(r); Func<string, string, DriverNews, bool, bool, Stuck> see = delegate(string game, string here, DriverNews news, bool fell, bool swapped) { return Stuck.Of(game, "NVIDIA", here, "2026-05-05", news, fell, swapped, false); };
