@@ -294,6 +294,16 @@ namespace BoxBox
                         return string.Join(" ¦ ", o.ToArray());
                     }
                 case "conversa": case "caderno": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); List<string> said = Talked_(d, ref now, a(2)); return what == "conversa" ? string.Join(" ¦ ", said.ToArray()) : Dump_(d); }
+                case "onde parou":
+                    {
+                        DateTime now = new DateTime(2026, 12, 30, 9, 0, 0); Diary d = Diary.Parse(a(0)); List<string> o = new List<string>(); foreach (string x in a(1).Split('¦'))
+                        {
+                            Around r = new Around(); r.Now = now; r.Config = new Config(); r.Config.Repair(); string text = x.Trim(); Reply y = Brain.Takes(text, d, r) ?? Brain.Itself(text, d, r); if (y == null) { o.Add("nada"); continue; } d.Heard(true, text, now); d.Heard(false, y.Text, now); Topic at = Topic.Get(d, Topic.Now(d)); o.Add(y.Text + " [" + (at == null ? "" : at.Name) + "]");
+                        }
+                        return string.Join(" ¦ ", o.ToArray());
+                    }
+                case "conversa bem": if (a(0) == "mal") { string[] n = a(1).Split('/'); return Yes_(Fluent.Poor(new Spoke_ { Right = int.Parse(n[0]), Of = int.Parse(n[1]), Good = int.Parse(n[2]), Bad = int.Parse(n[3]) })); } else { string[] n = a(1).Split('¦'); int i = 0; return Fluent.Examine(delegate { return n[i++].Trim(); }, null).ToString(); }
+                case "demora": return Yes_(Haste.Big(a(0), new Around(), new Diary()));
                 case "toca":
                     {
                         DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture), from = now; Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); Talked_(d, ref now, a(2)); string at = Path.GetTempFileName(); try
@@ -442,7 +452,7 @@ namespace BoxBox
             List<string> o = new List<string>(); foreach (string part in all.Split('¦'))
             {
                 string x = part.Trim(); if (x == "") continue; System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(x, @"^\+(\d+) "); if (m.Success) { now = now.AddMinutes(int.Parse(m.Groups[1].Value)); x = x.Substring(m.Length); } bool free = x.StartsWith("? "); if (free) x = x.Substring(2);
-                Around r = new Around(); r.Now = now; string says = "Certo."; if (!free) { Reply y = Brain.Rules(Lang.En ? English.Turn(x) ?? x : x, d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; } d.Quick = !free; d.Heard(true, x, now); d.Heard(false, says, now); o.Add(says.Replace("\n", " / "));
+                Around r = new Around(); r.Now = now; string says = "Certo."; if (!free) { Reply y = Brain.Rules(Lang.En ? English.Turn(x) ?? x : x, d, r) ?? Brain.Bared(Lang.En ? English.Turn(x) ?? x : x, d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; } d.Quick = !free; d.Heard(true, x, now); d.Heard(false, says, now); o.Add(says.Replace("\n", " / "));
             }
             return o;
         }

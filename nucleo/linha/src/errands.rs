@@ -2,8 +2,10 @@
 use crate::book::Book;
 use crate::console::aside;
 use crate::drawer::{self, Drawer};
+use crate::fluency;
 use crate::home;
 use crate::knobs::Real;
+use crate::mail::Mail;
 use crate::playing::Games;
 use crate::shops::{self, Shops};
 use crate::terminal;
@@ -16,7 +18,7 @@ use boxbox_agente::facts::{days, days_at, place, place_at, rate, rate_at, weathe
 use boxbox_agente::json::Json;
 use boxbox_agente::gifts;
 use boxbox_agente::kit::{Found, House};
-use boxbox_agente::lang::t;
+use boxbox_agente::lang::{en, t, within};
 use boxbox_agente::mcp::{self, Links};
 use boxbox_agente::own::Own;
 use boxbox_agente::page;
@@ -29,6 +31,9 @@ use boxbox_agente::yard::{self, Yard};
 use boxbox_agente::{counsel, knobs, played};
 use boxbox_sistema::machine::{self, Battery};
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{channel, Receiver};
+use std::thread;
+use std::time::{Duration, Instant};
 
 /// How much of a page is given at once.
 const PAGE: usize = 3500;
@@ -55,6 +60,32 @@ pub struct Errands<'a> {
 /// An address of the internet, by the curl of the system.
 pub fn get(url: &str, stop: &Stop) -> Result<String, String> {
     Web::here().ok_or("Este sistema não tem o curl, e é ele que busca páginas.")?.page(url, stop.flag())
+}
+
+fn sky(get: &dyn Fn(&str) -> Result<String, String>, city: &str, tomorrow: bool) -> Result<String, String> {
+    let Some(at) = place(&get(&place_at(city))?).ok_or_else(|| t(NO_SKY))? else { return Ok(tr!("Não achei a cidade {}.", city)) };
+    weather(&get(&days_at(&at.1, 3))?, &at.0, tomorrow).ok_or_else(|| t(NO_SKY))
+}
+
+/// What came in the e-mail, and the weather.
+pub type Beside = (Option<String>, Option<String>);
+
+/// What of the summary of the day is not in the diary: what came in the e-mail, and the weather. The two at the same time, and whoever
+/// takes long stays out: the summary is wanted now.
+pub fn day(book: &Book, stop: &Stop, city: &str) -> Beside {
+    let (english, from) = (en(), Instant::now());
+    let soon = |name: &str, what: Box<dyn FnOnce() -> Option<String> + Send>| {
+        let (tell, news) = channel();
+        // Who waits for a name of the internet cannot be interrupted, so it is left behind when the time is over.
+        let _ = thread::Builder::new().name(name.to_owned()).spawn(move || tell.send(within(english, what)));
+        news
+    };
+    let (folder, ends) = (book.folder().to_owned(), stop.clone());
+    let mail = soon("resumo-email", Box::new(move || post::today(&Mail::here(&folder, &ends))));
+    let (city, ends) = (city.to_owned(), stop.clone());
+    let air = soon("resumo-tempo", Box::new(move || if city.is_empty() { None } else { sky(&|url| get(url, &ends), &city, false).ok() }));
+    let within = |news: Receiver<Option<String>>, most: u64| news.recv_timeout(Duration::from_millis(most).saturating_sub(from.elapsed())).ok().flatten();
+    (within(mail, 2500), within(air, 3000).filter(|s| s.contains('°')))
 }
 
 pub fn drawer(book: &Book) -> Option<Drawer> {
@@ -98,10 +129,7 @@ impl Errands<'_> {
     pub fn seeks(&self, what: &Sought) -> Result<String, String> {
         match what {
             Sought::Money(coin, amount, back) => rate(&(self.get)(&rate_at(coin))?, coin, *amount, *back).ok_or_else(|| t(NO_RATE)),
-            Sought::Sky(city, tomorrow) => {
-                let Some(at) = place(&(self.get)(&place_at(city))?).ok_or_else(|| t(NO_SKY))? else { return Ok(tr!("Não achei a cidade {}.", city)) };
-                weather(&(self.get)(&days_at(&at.1, 3))?, &at.0, *tomorrow).ok_or_else(|| t(NO_SKY))
-            }
+            Sought::Sky(city, tomorrow) => sky(self.get, city, *tomorrow),
         }
     }
 
@@ -166,6 +194,10 @@ impl House for Errands<'_> {
 
     fn step(&self, what: &str) {
         aside(what);
+    }
+
+    fn seen(&self, good: bool) {
+        fluency::seen(good);
     }
 
     fn stopped(&self) -> bool {

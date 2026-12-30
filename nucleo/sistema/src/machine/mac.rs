@@ -72,17 +72,22 @@ pub(super) fn battery() -> super::Battery {
 
 pub(super) struct Meter {
     before: Option<Ticks>,
+    /// The last one that was known.
+    busy: Option<f64>,
 }
 
 impl Meter {
     pub(super) fn open() -> Meter {
-        Meter { before: ticks().ok() }
+        Meter { before: ticks().ok(), busy: None }
     }
 
     pub(super) fn read(&mut self) -> Reading {
         let now = ticks().ok();
-        let busy = now.zip(std::mem::replace(&mut self.before, now)).and_then(|(now, before)| now.since(before));
+        // The system does not count all the time: with nothing new, what was known goes on being the last there is.
+        if now.is_none() || now.map(|n| n.all) != self.before.map(|b| b.all) {
+            self.busy = now.zip(std::mem::replace(&mut self.before, now)).and_then(|(now, before)| now.since(before));
+        }
         let cards = words::cards(&said("/usr/sbin/ioreg", &["-r", "-d", "1", "-w", "0", "-c", "IOAccelerator"]));
-        Reading { busy, mhz: clock(), celsius: None, fans: Vec::new(), cards, battery: battery() }
+        Reading { busy: self.busy, mhz: clock(), celsius: None, fans: Vec::new(), cards, battery: battery() }
     }
 }

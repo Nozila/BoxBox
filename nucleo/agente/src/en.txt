@@ -832,6 +832,16 @@ Não entendi direito: “	I didn't quite get this: “
 ”. O que você quer que eu faça?	”. What would you like me to do?
 O que você quis dizer?	What did you mean?
 Pensando…	Thinking…
+Montando seu resumo…	Putting your summary together…
+Quer que eu abra essa conversa?	Do you want me to open that conversation?
+Abri a conversa. 	I opened the conversation. 
+Nesta conversa eu não fiz nada na tela. O último trabalho foi na conversa “	I haven't done anything on the screen in this conversation. The last work was in the conversation “
+Nesta conversa eu não travei em nada. O que parou foi na conversa “	I didn't get stuck on anything in this conversation. What stopped was in the conversation “
+o número coberto você pergunta para mim	ask me for the covered number
+Certo. Continuo de onde parei.	Okay. Picking up where I left off.
+Nenhum e-mail novo	No new email
+ e-mail não lido, de 	 unread email, from 
+ e-mails não lidos, de 	 unread emails, from 
 # daqui para baixo, o que só esta versão diz
 Esperando: 	Waiting: 
 Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI is missing. To set one up, see boxbox-linha ai.

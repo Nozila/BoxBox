@@ -65,10 +65,14 @@ pub fn find(question: &str, texts: &[&str]) -> Vec<usize> {
 
 /// A question that stands by itself: it needs nothing of what was said before to be understood. `Topic.Alone`.
 pub fn alone(text: &str) -> bool {
-    let p = plain(text);
-    let points = rx!(r"\b(?:isso|isto|esse|essa|esses|essas|ele|ela|eles|elas|dele|dela|deles|delas|disso|desse|dessa|nisso|nesse|nessa|ali|la|assim|aquele|aquela|it|that|this|them|there)\b").hit(&p);
-    let asks = || rx!(r"^(?:(?:oi|ei|opa|por favor|box box|cara|mano)[, ]+)*(?:tem|existe|existem|ha|sera que|qual|quais|quem|quando|quant[oa]s?|onde|por ?que|o que|oq|is there|are there|what|who|when|where|why|which|how)\b").hit(&p);
-    stems(text).len() >= 2 && words(&p).len() >= 5 && !points && (p.ends_with('?') || asks())
+    stands(&plain(text), stems(text).len())
+}
+
+/// The same, of a sentence without accents and with how many words of it say something.
+pub(crate) fn stands(p: &str, says: usize) -> bool {
+    let points = rx!(r"\b(?:isso|isto|esse|essa|esses|essas|ele|ela|eles|elas|dele|dela|deles|delas|disso|desse|dessa|nisso|nesse|nessa|ali|la|assim|aquele|aquela|it|that|this|them|there)\b").hit(p);
+    let asks = || rx!(r"^(?:(?:oi|ei|opa|por favor|box box|cara|mano)[, ]+)*(?:tem|existe|existem|ha|sera que|qual|quais|quem|quando|quant[oa]s?|onde|por ?que|o que|oq|is there|are there|what|who|when|where|why|which|how)\b").hit(p);
+    says >= 2 && words(p).len() >= 5 && !points && (p.ends_with('?') || asks())
 }
 
 /// A name for a conversation, cut from its first sentence, for while there is no better one: `Topic.Cut`.

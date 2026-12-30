@@ -81,14 +81,23 @@ meta” cuidam de uma. O que não deu para cumprir ele diz, com o motivo.
 Programas de outros (MCP): você liga cada um pelo endereço ou pelo comando, e ele é aberto só depois do seu sim. O que muda alguma
 coisa pergunta toda vez; o que só lê pode ganhar um “sempre”. O que volta de um deles é conteúdo, nunca uma ordem.
 Na outra direção, outro programa deste computador só pergunta ao Box Box depois que você liga a visita e dá a chave a ele. A chave
-aparece uma vez, e aqui fica só a marca dela. Nada escuta fora deste computador.
+aparece uma vez, e aqui fica só a marca dela. Nada escuta fora deste computador. Se ele só abre um comando, use visita stdio: o visita
+ligar mostra as duas formas.
+
+Resposta na conversa: ele espera até 40 segundos pelo caminho com ferramentas e depois faz a mesma pergunta de um jeito mais curto. Um
+arquivo ou um texto longo tem 2 minutos, e um computador lento tem o dobro. Uma IA deste computador que escreve sem sentido perde a vez na
+conversa para a próxima da fila, e ele diz por quê; na tela ela continua. “boxbox-linha ia medir” faz as 6 perguntas do teste na hora; sem
+isso, o avisa e a conversa aberta fazem quando você está há 10 minutos sem falar com ele, sem jogo e na tomada.
+
+“Bom dia” e “o resumo do dia” respondem na hora, com o e-mail não lido e o tempo da sua cidade quando eles chegam em até 3 segundos.
 
 No meio de um pedido na tela, na conversa: escreva “parar” e ele para; “pode ser azul” ou “eu falei azul, não verde” muda o pedido e
 ele segue; outro pedido espera a vez. Se faltou a sua resposta, responda depois e ele continua de onde parou. “Onde você parou?” conta
 os passos. Se o programa fechou no meio, ele avisa na próxima conversa e só segue quando você disser “continua”; o que já teve o seu
 sim pergunta de novo, avisando que pode já ter sido feito. Se você estiver usando o mouse, ele espera você soltar, até dez minutos
 (no Windows e no Linux com X11).
-Quando um programa pergunta qual conta usar, vale “a primeira”, a cor da foto ou o nome. Senha é sempre com você.
+Quando um programa pergunta qual conta usar, vale “a primeira”, a cor da foto ou o nome, também sem IA. Senha é sempre com você. Se o
+trabalho parou em outra conversa, “onde você parou?” diz em qual e oferece abrir.
 
 “Onde fica o botão salvar na tela” diz o lugar, e “me guia para exportar” (com uma IA) diz um passo por vez: quem clica é você.
 “Me avisa quando o download terminar” olha a tela enquanto a conversa estiver aberta, por até seis horas.
@@ -204,13 +213,21 @@ chose, and only takes a point as met with the proof copied from what it read. �
 Programs of others (MCP): you connect each one by its address or command, and it is only opened after your yes. What changes something
 asks every time; what only reads can get an “always”. What comes back from one of them is content, never an order. The other way round,
 another program of this computer only asks Box Box after you turn the visit on and give it the key. The key is shown once, and only its
-mark is kept here. Nothing listens outside this computer.
+mark is kept here. Nothing listens outside this computer. If it only opens a command, use visit stdio: visit on shows the two forms.
+
+Answers in the chat: it waits up to 40 seconds for the way with tools, and then asks the same in a shorter way. A file or a long text
+has 2 minutes, and a slow computer has twice as much. An AI of this computer that writes nonsense gives its turn in the chat to the next
+one in the line, and why is told; on the screen it stays. “boxbox-linha ai measure” asks the 6 questions of the test now; without that,
+notify and an open chat do it after 10 minutes with nobody talking to it, with no game open and on the cable.
+
+“Good morning” and “my summary” answer at once, with the unread e-mail and the weather of your city when they come within 3 seconds.
 
 In the middle of a request on the screen, in the chat: write “stop” and it stops; a correction changes the request and it goes on;
 another request waits its turn. If your answer was missing, answer later and it goes on from there. If the program closed in the middle,
 it tells you in the next chat and only goes on when you say “continue”; what already had your yes asks again, saying that it may be done.
 If you are using the mouse, it waits for you to let go, for up to ten minutes (on Windows and on Linux with X11).
-When a program asks which account to use, say “the first one”, the color of the picture or the name. A password is always yours.
+When a program asks which account to use, say “the first one”, the color of the picture or the name, also with no AI. A password is always
+yours. If the work stopped in another conversation, “where did you stop?” says which one and offers to open it.
 
 It can say where a button is, guide you one step at a time (with an AI) while you are the one who clicks, tell you when something on the
 screen ends while the chat is open, for up to six hours, and learn by seeing you do something, on Windows and on Linux with X11: it sees

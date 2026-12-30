@@ -13,6 +13,11 @@ use crate::twice::covered;
 use crate::voice::acts;
 use boxbox_guarda::text::{plain, short, words};
 
+/// What a yes, right after it, is of.
+fn offer() -> String {
+    t("Quer que eu abra essa conversa?")
+}
+
 const HALT: &str = "Parei. Nada mais vai ser feito.";
 /// "eu falei level, não horas": the same task again, with the words of the person. Nobody rewrites them on the way.
 pub const WRONG: &str = ". Correção da pessoa: ";
@@ -98,8 +103,31 @@ impl Deed {
         topics::answer(d).is_some_and(|l| head(l) == head(&self.said))
     }
 
-    /// What it did and where it stopped, from what was written down while it worked. No AI: it cannot remember it differently.
+    /// The conversation, other than this one, where something was left: what stopped comes before what ended. Its number, its name and
+    /// the work.
+    fn elsewhere(d: &Diary, here: &str, now: Moment) -> Option<(String, String, Deed)> {
+        let mut best: Option<(String, String, Deed)> = None;
+        for (id, name, j) in topics::deeds(d).filter(|t| t.0 != here) {
+            let Some(w) = Deed::read(j).filter(|w| w.lives(now)) else { continue };
+            if best.as_ref().is_none_or(|(_, _, b)| !w.good && b.good || w.good == b.good && w.at > b.at) {
+                best = Some((id.to_owned(), name.to_owned(), w));
+            }
+        }
+        best
+    }
+
+    /// Somebody may still come back to it.
+    fn lives(&self, now: Moment) -> bool {
+        self.minutes(now).abs() <= 48.0 * 60.0
+    }
+
     pub fn tell(&self) -> String {
+        self.says(false)
+    }
+
+    /// What it did and where it stopped, from what was written down while it worked. No AI: it cannot remember it differently. `away`: told
+    /// from another conversation, where "tenta de novo" would not reach it.
+    fn says(&self, away: bool) -> String {
         let mut s = t("No pedido “") + &short(first(&self.request), 90) + "”, ";
         if self.did.is_empty() {
             s += &t("não cheguei a fazer nenhum passo.");
@@ -117,7 +145,7 @@ impl Deed {
         } else if !self.said.is_empty() {
             s += &format!(" {}.", self.said.trim_end_matches('.'));
         }
-        s + &t(" Diga o que faltou, ou “tenta de novo”, e eu continuo daí.")
+        if away { s } else { s + &t(" Diga o que faltou, ou “tenta de novo”, e eu continuo daí.") }
     }
 }
 
@@ -125,15 +153,32 @@ impl Deed {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Next {
     Says(String),
+    /// The person accepted to go to another conversation: what they said, and this, go there.
+    Opens { says: String, topic: String },
     /// Told to the person, and the request that goes to the agent with what they answered.
     Does { says: String, request: String, given: Option<String> },
 }
 
 /// "Continua", "tenta de novo", "eu falei level", "a primeira", "onde você parou?". None: it is not about it. `minded`: there is an AI.
 pub fn next(what: &str, d: &mut Diary, now: Moment, home: &Home) -> Option<Next> {
+    let p = plain(what).trim().to_owned();
+    // "sim", right after it offered the conversation where the work stopped.
+    if rx!(r"^(?:sim|s|quero|pode|claro|isso|ok|abr[ae]|abrir|yes|yeah|sure|open)(?:[, ]+(?:sim|pode|quero|abr[ae]|abrir|essa|ela|a conversa|conversa|la|por favor|open|it|please))*[ .!]*$").hit(&p) {
+        let end = d.list("Talk").last().filter(|l| !is(l, "Mine") && said(l, "Text").ends_with(&offer()));
+        if let Some((topic, _, w)) = end.and_then(|l| Deed::elsewhere(d, topics::of(l), now)) {
+            return Some(Next::Opens { says: t("Abri a conversa. ") + &w.tell(), topic });
+        }
+    }
     if itself(what) {
-        let w = Deed::current(d, now).or_else(|| Deed::last(d)).filter(|w| w.minutes(now).abs() <= 48.0 * 60.0)?;
-        return Some(Next::Says(w.tell()));
+        let here = topics::now(d);
+        if let Some(w) = topics::deed(d, &here).and_then(Deed::read).filter(|w| w.lives(now)) {
+            return Some(Next::Says(w.tell()));
+        }
+        if let Some((_, name, w)) = Deed::elsewhere(d, &here, now) {
+            let head = if w.good { t("Nesta conversa eu não fiz nada na tela. O último trabalho foi na conversa “") } else { t("Nesta conversa eu não travei em nada. O que parou foi na conversa “") };
+            return Some(Next::Says(format!("{head}{name}”. {} {}", w.says(true), offer())));
+        }
+        return Deed::last(d).filter(|w| w.lives(now)).map(|w| Next::Says(w.tell()));
     }
     let w = Deed::current(d, now)?;
     if w.question.is_none() && home.mind && !w.said.is_empty() && corrects(what) && w.told(d) {
@@ -144,15 +189,16 @@ pub fn next(what: &str, d: &mut Diary, now: Moment, home: &Home) -> Option<Next>
         told.keep(d);
         return Some(Next::Does { says: t("Entendi. Continuo de onde parei."), request: w.request, given: Some(what.to_owned()) });
     }
-    let p = plain(what).trim().to_owned();
+    // What was covered is not in the file: it has to be said again.
+    let whole = |w: &Deed| if w.request.contains("••••") { mend(&w.request, "", &t("o número coberto você pergunta para mim")) } else { w.request.clone() };
     if rx!(r"^(?:pode )?(?:continua|continuar|continue|segue|prossiga|go on|keep going)[ .!]*$").hit(&p) {
         if w.good {
             return Some(Next::Says(t("Esse pedido eu já terminei. Se quiser mudar alguma coisa, me diga o quê.")));
         }
-        return Some(Next::Does { says: t("Continuo de onde parei."), request: w.request, given: None });
+        return Some(Next::Does { says: t("Certo. Continuo de onde parei."), request: whole(&w), given: None });
     }
     let again = rx!(r"^(?:(?:mas|cara|po|mano|nao|entao|agora)[, ]+)*(?:tenta|tente|faz|faca|try)(?: isso)? (?:de novo|outra vez|novamente|again)[ .!]*$").hit(&p);
-    again.then(|| Next::Does { says: t("Vou tentar de novo."), request: w.request, given: None })
+    again.then(|| Next::Does { says: t("Vou tentar de novo."), request: whole(&w), given: None })
 }
 
 /// "eu falei level, não horas", with the whole request in front.

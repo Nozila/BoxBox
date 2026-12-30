@@ -4,7 +4,7 @@ use crate::bell::{show, Bell, Notice};
 use crate::book::Book;
 use crate::console::{aside, shown, Console, Heard};
 use crate::crew::{Crew, Work};
-use crate::errands::Errands;
+use crate::errands::{Beside, Errands};
 use crate::drawer::Drawer;
 use crate::home;
 use crate::plugs::Plugs;
@@ -14,11 +14,11 @@ use boxbox_agente::agent::{End, Stop};
 use boxbox_agente::amid;
 use boxbox_agente::deed::{self, Deed};
 use boxbox_agente::dross;
-use boxbox_agente::{guide, lesson, vigil};
+use boxbox_agente::{guide, haste, lesson, vigil};
 use boxbox_agente::english;
 use boxbox_agente::lang::{en, t, within};
 use boxbox_agente::tr;
-use boxbox_agente::chat::{asked, beyond, paper, heard, rules};
+use boxbox_agente::chat::{asked, bared, beyond, dawn, heard, paper, rules, summary};
 use boxbox_agente::clock::{when, Moment};
 use boxbox_agente::cook;
 use boxbox_agente::craft::{self, Change, Craft};
@@ -91,6 +91,8 @@ pub struct Talker<'a> {
     pub stop: Stop,
     /// Whether there is an AI to do what has no rule.
     pub minded: &'a dyn Fn() -> bool,
+    /// What of the summary of the day is not in the diary: what came in the e-mail, and the weather of the city.
+    pub day: &'a dyn Fn(&str) -> Beside,
     /// Who does the tasks while the conversation is open.
     pub work: Work,
 }
@@ -116,6 +118,7 @@ enum Ruled {
     Mail(Looks),
     Letter(Writes),
     Home(Meant),
+    Day,
 }
 
 /// Where what was searched came from. A long address is one that only leads to the page, and there its name says more.
@@ -199,7 +202,7 @@ impl Talker<'_> {
                 Some(Reply::Says(says)) => Ruled::Says(says),
                 // Before the hours: the one in "chego às oito" is of the letter. It is what the person wrote, and not its translation.
                 None if letter => Ruled::Letter(post::writes(&what)?),
-                None => match self.shell(&what, d, now).or_else(|| goals::answer(text, d, now, self.minded)).or_else(|| self.task(text, d, now, &able)).or_else(|| beyond(text, now, &does).map(t)) {
+                None => match self.shell(&what, d, now).or_else(|| goals::answer(text, d, now, self.minded)).or_else(|| self.task(text, d, now, &able)).or_else(|| self.task(&bared(text)?, d, now, &able)).or_else(|| beyond(text, now, &does).map(t)) {
                     Some(says) => Ruled::Says(says),
                     None => match shelf::asked(text, d, now) {
                         Some(files) => Ruled::Files(files),
@@ -209,11 +212,12 @@ impl Talker<'_> {
                             Some(o) => Ruled::Own(o),
                             None if self.at_home(text, now).is_some() => Ruled::Home(self.at_home(text, now)?),
                             None if cook::brought(&what) => Ruled::Cook,
+                            None if dawn(text) => Ruled::Day,
                             None => match rules(text, d, now, &|| self.book.old()) {
                                 Some(says) => Ruled::Says(says),
                                 None => match own(own::then(text)) {
                                     Some(o) => Ruled::Own(o),
-                                    None => match facts::asked(text, d.city()).filter(|_| !acts)? {
+                                    None => match facts::asked(text, d.city()).or_else(|| facts::asked(&bared(text)?, d.city())).filter(|_| !acts)? {
                                         Sought::Sky(at, _) if at.is_empty() => Ruled::Says(t(NO_CITY)),
                                         sought => Ruled::Seeks(sought),
                                     },
@@ -267,6 +271,12 @@ impl Talker<'_> {
                 self.keep(|d| d.heard(false, &says, now, &How { out: true, ..quick() }));
                 return Turn::Says(says);
             }
+            Ok(Some(Ruled::Day)) => {
+                let (says, out) = self.brief(&house, now);
+                // The names of who wrote are of others.
+                self.keep(|d| d.heard(false, &says, now, &How { out, ..quick() }));
+                return Turn::Says(says);
+            }
             Ok(Some(Ruled::Letter(w))) => {
                 house.step(&t("Escrevendo o e-mail…"));
                 Some(match post::prepared(&w, self.mail) {
@@ -304,7 +314,8 @@ impl Talker<'_> {
         if let Some(turn) = self.goes_on(&what, now) {
             return turn;
         }
-        self.keep(|d| d.heard(true, &what, now, &How { acts: Some(&orders), ..How::default() }));
+        let settles = (self.minded)();
+        self.keep(|d| d.heard(true, &what, now, &How { acts: Some(&orders), settles, ..How::default() }));
         if lesson::wanted(text).is_some() || guide::wanted(text) {
             return Turn::Does(text.to_owned());
         }
@@ -312,9 +323,14 @@ impl Talker<'_> {
             return Turn::Does(text.to_owned());
         }
         let (d, from) = (self.book.read().unwrap_or_default(), Instant::now());
+        let _haste = haste::begin(haste::long(&what, !craft::near(&d, now).is_empty()));
         if Deed::current(&d, now).is_none() && dross::murky(&what) {
             // Nothing is done, looked for or kept: it is asked what it may have been.
-            if let Some(says) = (self.think)(dross::DOUBT, &format!("Frase: {}", boxbox_guarda::text::short(&what, 300))) {
+            let guess = {
+                let _brief = haste::brief(4000);
+                (self.think)(dross::DOUBT, &format!("Frase: {}", boxbox_guarda::text::short(&what, 300)))
+            };
+            if let Some(says) = guess {
                 let says = dross::doubt(&what, says.ok().as_deref());
                 self.did(&says, now);
                 return Turn::Says(says);
@@ -357,9 +373,17 @@ impl Talker<'_> {
     fn goes_on(&self, what: &str, now: Moment) -> Option<Turn> {
         let home = Home { mind: (self.minded)(), windows: cfg!(windows), ..Home::default() };
         let next = self.book.edit(|d| deed::next(what, d, now, &home)).ok()??;
+        if let deed::Next::Opens { says, topic } = next {
+            self.keep(|d| {
+                let there = || How { into: Some(&topic), ..How::default() };
+                d.heard(true, what, now, &there());
+                d.heard(false, &says, now, &there());
+            });
+            return Some(Turn::Says(says));
+        }
         self.keep(|d| d.heard(true, what, now, &How::default()));
         Some(match next {
-            deed::Next::Says(says) => {
+            deed::Next::Says(says) | deed::Next::Opens { says, .. } => {
                 self.keep(|d| d.heard(false, &says, now, &How::default()));
                 Turn::Says(says)
             }
@@ -368,6 +392,15 @@ impl Talker<'_> {
                 Turn::Does(deed::join(&request, given.as_deref()))
             }
         })
+    }
+
+    /// The summary of the day, with what came in the e-mail and the weather. And whether there is something of others in it.
+    fn brief(&self, house: &Errands, now: Moment) -> (String, bool) {
+        house.step(&t("Montando seu resumo…"));
+        let d = self.book.read().unwrap_or_default();
+        let (mail, sky) = (self.day)(d.city());
+        let says = summary(&d, now, mail.as_deref());
+        (sky.map_or_else(|| says.clone(), |s| format!("{says}\n• {s}")), mail.is_some())
     }
 
     /// What a tool of others brought, in the words of the AI when it is long. It has no tools here: what is written there orders nothing.
@@ -466,6 +499,9 @@ impl Talker<'_> {
         }
         if cook::brought(todo) {
             return fetch(&house, Some(self.think), todo, now).map_or_else(Did::Broke, Did::Says);
+        }
+        if dawn(text) {
+            return Did::Says(self.brief(&house, now).0);
         }
         match self.book.edit(|d| rules(text, d, now, &|| self.book.old())) {
             Ok(Some(says)) => return Did::Says(says),
@@ -724,7 +760,7 @@ pub fn watch(book: &Book, work: Work) -> Result<String, String> {
 mod tests {
     use super::*;
 
-    const NONE: Work = Work { does: |_, _, _| Did::Later(String::new()), acts: |_, s| screen(s), turns: |_, _, _| false, get: |_, _| Err(String::new()), mail: |_, _, _, _| Err(String::new()) };
+    const NONE: Work = Work { does: |_, _, _| Did::Later(String::new()), acts: |_, s| screen(s), turns: |_, _, _| false, get: |_, _| Err(String::new()), mail: |_, _, _, _| Err(String::new()), tends: |_| {} };
     use boxbox_agente::chat::NOTHING;
     use boxbox_agente::post::{Fault, Letter, Query};
     use boxbox_agente::yard::Nothing;
@@ -778,7 +814,7 @@ mod tests {
         };
         let search = |q: &str| Ok((format!("Achei sobre {q}: 4 minutos."), Vec::new()));
         let now = home::now();
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &search, own: &|_| None, drawer: None, mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| true, work: NONE };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &search, own: &|_| None, drawer: None, mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| true, day: &|_| (None, None), work: NONE };
         let egg = "quanto tempo leva para cozinhar um ovo de codorna?";
         assert_eq!(t.hear(egg, now), Turn::Says("Cerca de 4 minutos.".to_owned()));
         assert!(asked.borrow()[1].contains(&format!("Achei sobre {egg}")), "{:?}", asked.borrow());
@@ -810,7 +846,7 @@ mod tests {
             *said.borrow_mut() = user.to_owned();
             Some(Ok("Certo.".to_owned()))
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: None, mail: &post, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| true, work: NONE };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: None, mail: &post, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| true, day: &|_| (None, None), work: NONE };
         let hears = |s: &str| match t.hear(s, now) {
             Turn::Says(says) => says,
             Turn::Does(does) => format!("tela: {does}"),
@@ -843,7 +879,7 @@ mod tests {
             told.borrow_mut().push((system.to_owned(), user.to_owned()));
             gives.borrow().clone()
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: None, mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| false, work: NONE };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: None, mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| false, day: &|_| (None, None), work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let says = |what: &str, at: i64| match t.hear(what, day.plus(at)) {
             Turn::Says(s) => s,
@@ -922,7 +958,7 @@ mod tests {
             Own::Played(s) => Some(format!("Horas de {s}")),
             _ => Some("Pronto.".to_owned()),
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &|| "Processador: 5% em uso".to_owned(), get: &get, search: &search, own: &mine, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| false, work: NONE };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &|| "Processador: 5% em uso".to_owned(), get: &get, search: &search, own: &mine, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| false, day: &|_| (None, None), work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&'static str]| {
             *says.borrow_mut() = answers.iter().rev().copied().collect();
@@ -1039,7 +1075,7 @@ mod tests {
             asked.borrow_mut().push(format!("{system}\n{user}"));
             says.borrow_mut().pop().map(Ok)
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), |_, _| false)), mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| false, work: NONE };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), |_, _| false)), mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| false, day: &|_| (None, None), work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&str]| {
             *says.borrow_mut() = answers.iter().rev().map(|s| (*s).to_owned()).collect();
@@ -1095,7 +1131,7 @@ mod tests {
             told.borrow_mut().push(system.to_owned());
             Some(Ok(says.borrow_mut().pop().unwrap_or("Sure.").to_owned()))
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("no".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| false, work: NONE };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("no".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| false, day: &|_| (None, None), work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&'static str]| {
             *says.borrow_mut() = answers.iter().rev().copied().collect();
@@ -1126,5 +1162,86 @@ mod tests {
     #[test]
     fn only_a_goodbye_leaves() {
         assert!(leaves("Sair") && leaves("tchau!") && !leaves("sair de casa às 8") && !leaves("para o timer"));
+    }
+
+    #[test]
+    fn the_day_comes_with_the_mail_and_the_weather() {
+        let folder = std::env::temp_dir().join(format!("boxbox-resumo-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let think = |_: &str, _: &str| -> Option<Result<String, String>> { panic!("no AI is asked for this") };
+        let post = Box_::default();
+        let day = |city: &str| (Some("2 e-mails não lidos, de Ana e Leo".to_owned()), (city == "Recife").then(|| "Recife: 29 °C, sol.".to_owned()));
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: None, mail: &post, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| true, day: &day, work: NONE };
+        let now = Moment::new(2026, 12, 30, 9, 12).expect("a day");
+        let hears = |what: &str| match t.hear(what, now) {
+            Turn::Says(s) => s,
+            Turn::Does(r) => format!("faz: {r}"),
+        };
+        assert_eq!(hears("me passa o resumo do dia por favor"), "Bom dia. Hoje é quarta-feira, 30 de dezembro.\n• 2 e-mails não lidos, de Ana e Leo");
+        std::fs::write(folder.join("conversa.json"), r#"{"City":"Recife"}"#).expect("written");
+        let says = hears("o que eu tenho pra hoje?");
+        assert!(says.contains("\n• 2 e-mails") && says.ends_with("\n• Recife: 29 °C, sol."), "{says}");
+        assert!(matches!(t.alone("bom dia", now, &|_| Did::Later(String::new())), Did::Says(s) if s == says));
+        // The same things of the program, asked for in other words.
+        for what in ["me mostra a minha agenda de amanhã", "qual é a minha agenda de hoje?", "quais são as minhas tarefas?"] {
+            assert!(!hears(what).starts_with("faz: "), "{what}");
+        }
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn the_work_that_stopped_is_in_another_conversation() {
+        let folder = std::env::temp_dir().join(format!("boxbox-onde-parou-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let think = |_: &str, _: &str| Some(Ok("As plantas gostam de sol pela manhã.".to_owned()));
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: None, mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| true, day: &|_| (None, None), work: NONE };
+        let now = Moment::new(2026, 12, 30, 9, 12).expect("a day");
+        let says = |what: &str, at: i64| match t.hear(what, now.plus(at)) {
+            Turn::Says(s) => s,
+            Turn::Does(r) => format!("faz: {r}"),
+        };
+        assert_eq!(says("abre a loja Lua Torta e põe um regador no carrinho", 0), "faz: abre a loja Lua Torta e põe um regador no carrinho");
+        t.did("Não achei o carrinho.", now.plus(30));
+        let w = Deed { request: "abre a loja Lua Torta e põe um regador no carrinho".to_owned(), stuck: "Não achei o carrinho".to_owned(), did: vec!["abri a loja".to_owned()], at: Some(now.plus(30)), ..Deed::default() };
+        t.keep(|d| w.keep(d));
+        says("como cuidar de samambaia dentro de apartamento pequeno?", 7200);
+        let ask = says("onde você parou?", 7260);
+        assert!(ask.starts_with("Nesta conversa eu não travei em nada. O que parou foi na conversa “") && ask.contains("Travei aqui: não achei o carrinho.") && ask.ends_with("Quer que eu abra essa conversa?") && !ask.contains("tenta de novo"), "{ask}");
+        let there = says("sim", 7300);
+        assert!(there.starts_with("Abri a conversa. No pedido “Abre a loja Lua Torta") || there.starts_with("Abri a conversa. No pedido “abre a loja Lua Torta"), "{there}");
+        // It is there now: what is said next is about that work.
+        assert_eq!(says("tenta de novo", 7330), "faz: abre a loja Lua Torta e põe um regador no carrinho");
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    /// The whole way brings nothing in time, and the short one answers.
+    #[test]
+    fn who_waits_gets_the_short_way() {
+        let folder = std::env::temp_dir().join(format!("boxbox-espera-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let (told, late) = (RefCell::new(Vec::new()), RefCell::new(1));
+        let think = |system: &str, _: &str| {
+            told.borrow_mut().push((system.len(), haste::left()));
+            let mut n = late.borrow_mut();
+            if *n > 0 {
+                *n -= 1;
+                haste::falls(haste::Fell::Late);
+                return Some(Err("Demorou demais.".to_owned()));
+            }
+            Some(Ok("A luz azul se espalha mais no ar.".to_owned()))
+        };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: None, mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| true, day: &|_| (None, None), work: NONE };
+        let now = Moment::new(2026, 12, 30, 9, 12).expect("a day");
+        assert_eq!(t.hear("por que o céu é azul?", now), Turn::Says("A luz azul se espalha mais no ar.".to_owned()));
+        assert!(told.borrow().len() == 2 && told.borrow()[1].0 < told.borrow()[0].0 / 2 && told.borrow().iter().all(|t| matches!(t.1, Ok(Some(_)))), "{:?}", told.borrow());
+        *late.borrow_mut() = 9;
+        assert_eq!(t.hear("e por que ele fica vermelho de tarde?", now.plus(60)), Turn::Says("Demorou demais.".to_owned()));
+        assert_eq!(told.borrow().len(), 4);
+        assert_eq!(haste::left(), Ok(None));
+        // Nobody waits for a task.
+        *late.borrow_mut() = 0;
+        t.alone("me conta uma curiosidade sobre o mar", now, &|_| Did::Later(String::new()));
+        assert_eq!(told.borrow().last().map(|t| t.1), Some(Ok(None)));
+        let _ = std::fs::remove_dir_all(&folder);
     }
 }

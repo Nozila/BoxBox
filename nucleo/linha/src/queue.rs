@@ -5,11 +5,12 @@ use crate::home;
 use crate::keys::Keys;
 use crate::service::{Post, To};
 use boxbox_agente::agent::Stop;
+use boxbox_agente::haste::{self, Fell};
 use boxbox_agente::kit::Found;
 use boxbox_agente::makers::{self, GEMINI, OWN, QUICK, SMART};
 use boxbox_agente::mind::{Fault, Mind, Query};
 use boxbox_agente::quota::{word, Fail, Now};
-use boxbox_agente::relief::{says, Ask, Choice, Got, Ledger, Place, Relief, Wire};
+use boxbox_agente::relief::{says, Ask, Choice, Got, Ledger, Place, Relief, Said, Wire};
 use boxbox_agente::talk::prefix;
 use std::cell::{Cell, RefCell};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -33,6 +34,7 @@ pub struct Queue<'a> {
     home: Option<String>,
     /// Who gave the last answer, when it is something to be told, and what was already told.
     news: RefCell<Option<String>>,
+    last: RefCell<Option<Said>>,
     told: RefCell<Option<String>>,
     /// How far the clock of the person is from the one of the world.
     zone: Cell<i64>,
@@ -45,7 +47,7 @@ fn utc() -> i64 {
 impl<'a> Queue<'a> {
     pub fn new(choice: Choice, engine: Option<&'a Engine>, keys: &'a dyn Keys, tab: &'a dyn Ledger, stop: &Stop) -> Queue<'a> {
         let zone = home::zone();
-        Queue { choice, engine, post: Post::here(), keys, tab, stop: stop.clone(), home: None, news: RefCell::default(), told: RefCell::default(), zone: Cell::new(zone) }
+        Queue { choice, engine, post: Post::here(), keys, tab, stop: stop.clone(), home: None, news: RefCell::default(), told: RefCell::default(), last: RefCell::default(), zone: Cell::new(zone) }
     }
 
     fn relief(&self) -> Relief<'_> {
@@ -72,13 +74,26 @@ impl<'a> Queue<'a> {
         self.choice.seats.iter().any(|p| self.able(p))
     }
 
+    /// Who gave the last answer.
+    pub fn last(&self) -> Option<Said> {
+        self.last.borrow().clone()
+    }
+
     fn go(&self, q: &Ask) -> Result<String, Fault> {
         match self.relief().go(q) {
             Ok((got, said)) => {
-                *self.news.borrow_mut() = said.why.map(|why| format!("{why}. Quem respondeu: {}.", said.who));
+                *self.news.borrow_mut() = said.why.as_ref().map(|why| format!("{why}. Quem respondeu: {}.", said.who));
+                self.last.replace(Some(said));
                 Ok(got.text)
             }
-            Err(e) => Err(Fault(says(&e, &self.choice.seats[0]))),
+            Err(e) => {
+                match e.code {
+                    -3 => haste::falls(Fell::Late),
+                    -2 => haste::falls(Fell::Empty),
+                    _ => {}
+                }
+                Err(Fault(says(&e, &self.choice.seats[0])))
+            }
         }
     }
 
@@ -131,6 +146,9 @@ impl Wire for Queue<'_> {
     fn ask(&self, place: &Place, q: &Ask, wait: u64) -> Result<Got, Fail> {
         let time = if q.shape.is_some() { FORM } else if q.web { SEEK } else if q.most > 1500 { LONG } else { LINES } * if self.choice.here(&place.maker) { 4 } else { 1 };
         let time = if wait > 0 { time.min(Duration::from_millis(wait)) } else { time };
+        // Somebody waits in the conversation: it is their time, and not the one of the service.
+        let time = haste::left().map_err(|_| Fail::new(-3))?.map_or(time, |left| time.min(Duration::from_millis(left)));
+        let q = &Ask { most: if self.choice.here(&place.maker) { haste::room(q.most) } else { q.most }, ..*q };
         if place.maker == OWN {
             return self.engine.ok_or(Fail::new(0))?.once(q, time, Wire::now(self));
         }

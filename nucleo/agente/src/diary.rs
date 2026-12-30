@@ -76,6 +76,10 @@ pub struct How<'a> {
     pub by: Option<&'a str>,
     /// Whether a sentence asks for something to be done on the screen.
     pub acts: Option<&'a dyn Fn(&str) -> bool>,
+    /// The conversation it goes to, when the person chose it.
+    pub into: Option<&'a str>,
+    /// Nobody is going to read the conversations to settle what the words leave in doubt.
+    pub settles: bool,
 }
 
 /// Something that has come due.
@@ -271,8 +275,10 @@ impl Diary {
         let never = |_: &str| false;
         let topic = if how.apart {
             topics::DAY.to_owned()
+        } else if let Some(to) = how.into.filter(|to| topics::exists(self, to)) {
+            to.to_owned()
         } else if mine {
-            topics::place(self, &what, now, how.quick, how.acts.unwrap_or(&never))
+            topics::place(self, &what, now, how.quick, how.settles, how.acts.unwrap_or(&never))
         } else if ago.is_some_and(|s| s < 300 * 60) {
             topics::now(self)
         } else {
