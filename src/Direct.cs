@@ -9,7 +9,9 @@ namespace BoxBox
     /// The shortest way to a place: an address that is already the result, a screen of Windows that opens by its name.
     internal static class Direct
     {
-        static readonly Regex Bar = new Regex(@"\bbarra de enderec\w*|\baddress (?:and search )?bar\b|\b(?:introduz\w*|digit\w*|insir\w*|inserir|enter|type) (?:um |o |an? )?(?:enderec\w*|address|url)\b");
+        const string Types = @"(?:introduz\w*|digit\w*|insir\w*|inserir|enter|type) (?:um |uma |o |a |an )?"; static readonly Regex Spoken = new Regex(@"\bbarra de enderec\w*|\baddress (?:and search )?bar\b|\b" + Types + @"(?:enderec\w*|address|url)\b"); // Spoken: a request about the bar itself
+        /// How each browser names it. "Digite o endereço" alone is what a page asks for, to deliver something: only next to a search, and saying in which site, it is the browser.
+        static readonly Regex Bar = new Regex(@"\bbarra de enderec\w*|\baddress (?:and search )?bar\b|\b(?:pesquis\w*|procur\w*|busqu\w*|busc\w*|search)\b (?:(?:com|no|na|with|on|using) (?:o |a )?[\w.-]+ (?:ou|or) " + Types + @"(?:enderec\w*|address|url)|.{0,30}\b(?:ou|or) " + Types + @"url)\b");
         /// The bar of the browser, and not a field of a page that asks for the address of somebody.
         internal static bool IsBar(Spot at, Sight w) { return at != null && w != null && at.Kind == "campo" && !at.Secret && Guard.Browser(w.App) && (Bar.IsMatch(Talk.Plain(at.Name)) || w.Address != "" && at.Value == w.Address && Regex.IsMatch(Talk.Plain(at.Name), @"\b(?:address|url|location|enderec\w*)\b")); }
         /// Where the bar would go with this text. null when it is an order of the browser itself, or nothing.
@@ -21,7 +23,7 @@ namespace BoxBox
         /// Writing in the bar of the browser would take the person's page away: the same place opens in a tab of its own, in one step and by the rules that every address goes through. null when it is not that.
         internal static Step Tab(Step s, Spot at, Sight w, Step last, string request)
         {
-            if (!Method.On("aba") || s.Verb != "escrever" || w == null || w.Shut != null || !Guard.Browser(w.App) || Bar.IsMatch(Talk.Plain(request ?? ""))) return null; bool blind = at == null && string.IsNullOrEmpty(s.Target) && last != null && last.Verb == "tecla" && Regex.IsMatch(last.Target ?? "", @"^(?:ctrl\+l|alt\+d|f6)$", RegexOptions.IgnoreCase); if (!blind && !IsBar(at, w)) return null; string to = Goes(s.Text); return to == null ? null : new Step("abrir", to, null);
+            if (!Method.On("aba") || s.Verb != "escrever" || w == null || w.Shut != null || !Guard.Browser(w.App) || Spoken.IsMatch(Talk.Plain(request ?? ""))) return null; bool blind = at == null && string.IsNullOrEmpty(s.Target) && last != null && last.Verb == "tecla" && Regex.IsMatch(last.Target ?? "", @"^(?:ctrl\+l|alt\+d|f6)$", RegexOptions.IgnoreCase); if (!blind && !IsBar(at, w)) return null; string to = Goes(s.Text); return to == null ? null : new Step("abrir", to, null);
         }
 
         /// Things that have a screen of their own in Windows and a name that means nothing else.
