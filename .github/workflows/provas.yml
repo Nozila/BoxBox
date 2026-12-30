@@ -10,8 +10,8 @@ jobs:
   provas:
     strategy: # em seis máquinas ao mesmo tempo: uma só levaria mais de quinze minutos
       fail-fast: false
-      matrix: { parte: [{ n: 1, itens: '60 abre 75 98 4 3 99 112' }, { n: 2, itens: '90 92 93 64 102 59 83' }, { n: 3, itens: '5 42 10 12 121 114' }, { n: 4, itens: '103 65 68 97' }, { n: 5, itens: '57 101 58 16 17' }, { n: 6, itens: '119' }] }
-    runs-on: windows-latest
+      matrix: { parte: [{ n: 1, itens: '60 abre 75 98 4 3 99 112' }, { n: 2, itens: '90 92 93 64 102 59 83' }, { n: 3, itens: '5 42 10 12 121 114' }, { n: 4, itens: '103 65 68 97' }, { n: 5, itens: '57 101 58 16 17' }, { n: 6, itens: '119' }, { n: 7, itens: 'tempo' }, { n: 11, itens: 'tempo', em: windows-11-arm }] }
+    runs-on: ${{ matrix.parte.em || 'windows-latest' }} # a 11 é a única com o Paint do Windows 11
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
