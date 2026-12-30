@@ -300,9 +300,9 @@
  não está aberto neste computador.	 isn't open on this computer.
  não está mais aqui	 is no longer here
  não houve consulta à IA.	 there were no AI queries.
- não responderam	 did not answer
- não respondeu	 did not answer
- não respondeu agora.	 did not answer right now.
+ não responderam	 didn't answer
+ não respondeu	 didn't answer
+ não respondeu agora.	 didn't answer right now.
  não respondeu direito agora. Tente daqui a pouco.	 didn't answer properly just now. Try again in a little while.
  não respondeu. Continuo tentando.	 did not answer. I keep trying.
  não tem	 has
@@ -544,7 +544,7 @@
 . O controle do computador continuou funcionando. O relatório está só neste computador.	. Control of the computer kept working. The report is only on this computer.
 . O processador segurou os jogos em 	. The processor held the games back in 
 . O que mais pesa:	. What weighs the most:
-. O que você resgata na loja fica seu.	. What you claim in the store is yours.
+. O que você resgata na loja fica seu.	. What you claim in the store is yours to keep.
 . O último problema: 	. The last problem: 
 . Os detalhes estão em Diagnóstico.	. The details are in Diagnosis.
 . Os testes são curtos demais para confiar nisso.	. The tests are too short to trust this.
@@ -922,8 +922,8 @@ Arrastar “	Drag “
 Arraste a foto para dentro do álbum	Drag the photo into the album
 As cores se misturam devagar, sem repetir um padrão.	Colors blend slowly, without repeating a pattern.
 As dicas aparecem na tela enquanto você conversa.	Tips appear on the screen while you talk.
-As lojas não responderam agora. Tente daqui a pouco.	The stores did not answer right now. Try again in a while.
-As lojas não responderam.	The stores did not answer.
+As lojas não responderam agora. Tente daqui a pouco.	The stores didn't answer right now. Try again in a while.
+As lojas não responderam.	The stores didn't answer.
 Assistente: contar o que percebeu	Assistant: tell what it noticed
 Atalho	Shortcut
 Atalho Ctrl + Shift + Espaço. Voz e chave de IA são opcionais e ficam desligadas até você ligar.	Shortcut Ctrl + Shift + Space. Voice and the AI key are optional and stay off until you turn them on.
@@ -1297,7 +1297,7 @@ Duas colunas	Two columns
 Durante a tarefa	During the task
 Duração	Length
 Durou até o jogo fechar	Lasted until the game closed
-Dá no mesmo: 	It is the same: 
+Dá no mesmo: 	It's the same: 
 Dá para mudar aqui	Can be changed here
 Dê mais calor ao processador em Desempenho, Divisão de calor, e libere as saídas de ar.	Give the processor more heat room in Performance, Heat sharing, and clear the vents.
 Dólar a R$ 5,48	Dollar at R$ 5.48
@@ -1382,7 +1382,7 @@ Enter aqui pode enviar a mensagem. Envio?	Enter here may send the message. Shoul
 Enter envia. O microfone ao lado liga a conversa por voz.	Enter sends. The microphone next to it starts a voice conversation.
 Enter envia. Toque no microfone para falar uma vez.	Enter sends. Tap the microphone to speak once.
 Entre desempenho e qualidade	Between performance and quality
-Entrega uma chave	Gives a key
+Entrega uma chave	Gives you a key
 Entretenimento	Entertainment
 Entrou 	Money in: 
 Enviar	Send
@@ -2147,7 +2147,7 @@ Não consegui apagar: 	I couldn't delete:
 Não consegui baixar a biblioteca do WhatsApp. Veja a internet e tente de novo.	I could not download the WhatsApp library. Check the internet and try again.
 Não consegui baixar o arquivo.	I couldn't download the file.
 Não consegui baixar o motor. Veja a internet e tente de novo.	I couldn't download the engine. Check the internet and try again.
-Não consegui baixar. Veja a internet e tente de novo.	I could not download it. Check the internet and try again.
+Não consegui baixar. Veja a internet e tente de novo.	I couldn't download it. Check the internet and try again.
 Não consegui confirmar: nenhuma agência checou isso, e a busca do Google só funciona com uma chave do Gemini com cobrança ativada.	I couldn't confirm it: no fact-checking agency has checked this, and Google search only works with a Gemini key that has billing turned on.
 Não consegui cumprir a meta inteira: 	I couldn't complete the whole goal: 
 Não consegui entender esta tela. Tente dizer de outro jeito o que você quer fazer.	I could not understand this screen. Try saying in another way what you want to do.
@@ -2285,7 +2285,7 @@ O Windows não deixou abrir o agente.	Windows didn't let me open the agent.
 O Windows não deixou abrir o arquivo da conversa.	Windows didn't let me open the conversation file.
 O Windows não deixou abrir: 	Windows didn't let me open: 
 O Windows não deixou gravar em 	Windows didn't let me save to 
-O Windows não deixou gravar na pasta do Box Box.	Windows did not allow saving in the Box Box folder.
+O Windows não deixou gravar na pasta do Box Box.	Windows didn't let me save to the Box Box folder.
 O Windows não deixou gravar nessa pasta.	Windows didn't let me save to this folder.
 O Windows não deixou gravar o motor na pasta do Box Box.	Windows didn't let me save the engine to the Box Box folder.
 O Windows não deixou mudar o driver sem permissão de administrador. Nada mudou.	Windows didn't let me change the driver without administrator permission. Nothing changed.
@@ -2320,7 +2320,7 @@ O ajuste passou, mas não baixou o consumo de verdade. A placa fica no original.
 O arquivo ainda está em uso. Tente de novo em alguns segundos.	The file is still in use. Try again in a few seconds.
 O arquivo do jogo está em 	The game's file is at 
 O arquivo do jogo está marcado como somente leitura, então não mexi nele.	The game's file is marked as read-only, so I didn't touch it.
-O arquivo do site mudou. Não vou usar um que não conferi.	The file on the website changed. I will not use one I have not checked.
+O arquivo do site mudou. Não vou usar um que não conferi.	The file on the website changed. I won't use one I haven't checked.
 O arquivo está danificado.	The file is damaged.
 O arquivo está em uso por outro programa.	The file is in use by another program.
 O arquivo está em uso. Tente de novo.	The file is in use. Try again.
@@ -2346,7 +2346,7 @@ O computador voltou, mas não consegui a resposta de “	The computer is back, b
 O controle do computador continua funcionando perto do relógio. Só esta janela precisa abrir de novo.	Control of the computer keeps working near the clock. Only this window needs to be opened again.
 O convite venceu. Por segurança, ele vale por 15 minutos e três aparelhos.	The invitation expired. For safety, it lasts 15 minutes and three devices.
 O código venceu. Por segurança, ele vale por 15 minutos.	The code expired. For safety, it lasts 15 minutes.
-O de 	The one of 
+O de 	The one on 
 O dia todo	All day
 O disco 	Drive 
 O disco F: parou de responder	Drive F: stopped responding
@@ -2671,7 +2671,7 @@ Pequeno aqui: quem segura os seus jogos não é o processador.	Small gain here: 
 Perdi a conexão com a inteligência artificial. Tente de novo.	I lost the connection with the artificial intelligence. Try again.
 Perdida: o computador estava desligado	Missed: the computer was off
 Perguntando para a NVIDIA.	Asking NVIDIA.
-Perguntando às lojas o que está grátis agora.	Asking the stores what is free right now.
+Perguntando às lojas o que está grátis agora.	Asking the stores what's free right now.
 Perguntando às lojas…	Asking the stores…
 Pergunte ou peça alguma coisa	Ask or request something
 Pergunte sobre o jogo, mude um ajuste ou peça para lembrar de algo. Respondo com o que meço e com o que você me contou.	Ask about the game, change a setting or ask me to remember something. I answer with what I measure and what you told me.
@@ -2944,7 +2944,7 @@ Sem contagem neste jogo	No frame count in this game
 Sem cor	No color
 Sem câmera? Mande o convite para você mesmo e abra no celular. Ele vale por 15 minutos.	No camera? Send the invitation to yourself and open it on your phone. It lasts 15 minutes.
 Sem dado	No data
-Sem data de término informada	End date not informed
+Sem data de término informada	No end date given
 Sem diferença que dê para separar do acaso.	No difference that can be told apart from chance.
 Sem ela, tudo que tem regra fixa continua funcionando. Com ela, ele entende perguntas livres.	Without it, everything with a fixed rule keeps working. With it, it understands open questions.
 Sem internet	No internet
@@ -3701,7 +3701,7 @@ O gravador de jogos do Windows não está neste computador. Ele vem com a Xbox G
 Vou parar a gravação.	I'll stop the recording.
 Vou salvar os últimos segundos.	I'll save the last seconds.
 Vou gravar assim que o jogo estiver na frente. Para parar, diga: para de gravar.	I'll record as soon as the game is in front. To stop, say: stop recording the game.
-Não estou gravando nada agora.	I am not recording anything now.
+Não estou gravando nada agora.	I'm not recording anything now.
 Para salvar o que já passou, o Windows precisa gravar o tempo todo, e isso ocupa um pouco a placa. Se quiser, ligue em Configurações do Windows, Jogos, Capturas.	To save what has already happened, Windows needs to record all the time, and that takes a little of the graphics card. If you want it, turn it on in Windows Settings, Gaming, Captures.
 Já estou gravando. Pare a gravação para ficar com o vídeo.	I am already recording. Stop the recording to keep the video.
 O jogo não voltou para a frente, então não mexi na gravação.	The game did not come back to the front, so I did not touch the recording.
@@ -3745,7 +3745,7 @@ o disco 	disk
  se desconectou 	 disconnected 
 Nas últimas 24 horas: 	In the last 24 hours: 
 O Windows não deixou usar o atalho de captura com este jogo.	Windows did not let me use the capture shortcut with this game.
-Foto salva: 	Picture saved: 
+Foto salva: 	Screenshot saved: 
 O Windows não salvou a foto. Veja se a captura está ligada em Configurações do Windows, Jogos, Capturas.	Windows did not save the picture. Check that capturing is on in Windows Settings, Gaming, Captures.
 Seu e-mail	Your email
 Senha de app	App password
@@ -4406,7 +4406,7 @@ Nada grátis na 	Nothing free on
  nem na 	 or 
  agora	 right now
 Ver todas as lojas	See all stores
-A escolha fica guardada. Quando aparecer algo lá, você vê aqui.	Your choice is kept. When something shows up there, you will see it here.
+A escolha fica guardada. Quando aparecer algo lá, você vê aqui.	Your choice is saved. When something shows up there, you'll see it here.
 copiou o texto	copied the text
 Pedindo o seu ok	Asking for your OK
  Você deixou.	 You allowed it.
@@ -4763,19 +4763,19 @@ Mas olhei o resultado sem saber o pedido e não reconheci o que era: não ficou 
 Na sua conta	In your account
 Conta 	Account 
 Mostrar mais 	Show more: 
-Nenhum jogo com esse nome.	No game with that name.
-Nenhum jogo instalado encontrado. Em Todos aparecem os das suas contas.	No installed game found. All shows the ones in your accounts.
+Nenhum jogo com esse nome.	No games with that name.
+Nenhum jogo instalado encontrado. Em Todos aparecem os das suas contas.	No installed games found. All shows the ones on your accounts.
  jogos, 	 games, 
 conta	account
 contas	accounts
- jogos ficaram de fora porque a Steam não guarda o nome deles neste computador.	 games were left out because Steam does not keep their names on this computer.
+ jogos ficaram de fora porque a Steam não guarda o nome deles neste computador.	 games were left out because Steam doesn't keep their names on this computer.
  de jogo, pela 	 of play, by 
-Na sua conta da 	In your account on 
- Não está instalado.	 It is not installed.
+Na sua conta da 	On your account in 
+ Não está instalado.	 It's not installed.
 Sem horas	No hours
 Última vez em 	Last time on 
 Somando as contas	All accounts together
-O Windows não conseguiu abrir a Steam.	Windows could not open Steam.
+O Windows não conseguiu abrir a Steam.	Windows couldn't open Steam.
 Quais jogos mostrar	Which games to show
 Instalados	Installed
 Todos	All
@@ -4849,9 +4849,9 @@ Conferindo os arquivos	Checking the files
 Desinstalando	Uninstalling
 Parado	Stopped
 Esperando a vez	Waiting its turn
-Faltam arquivos. Consertar baixa só o que está faltando.	Files are missing. Repair downloads only what is missing.
+Faltam arquivos. Consertar baixa só o que está faltando.	Files are missing. Repair downloads only what's missing.
 Atualização de 	Update of 
-Há uma versão mais nova. A loja confere os arquivos e baixa só a diferença.	There is a newer version. The store checks the files and downloads only the difference.
+Há uma versão mais nova. A loja confere os arquivos e baixa só a diferença.	There's a newer version. The store checks the files and downloads only the difference.
 , faltam 	, left: 
  livres de 	 free of 
 jogo ocupa	game takes
@@ -4887,25 +4887,25 @@ Quando a rede deixa, tudo passa a ir de um para o outro sem o carteiro no meio: 
 A IA hesitou, então perguntei a ela qual destes itens leva até lá.	The AI wasn't sure, so I asked it which of these items leads there.
 A opção já estava escolhida, e faltava salvar.	The option was already chosen, it just had to be saved.
 O campo já estava clicado, e faltava escrever nele.	The field was already clicked, it just needed text.
-O programa baixado não tem a assinatura da Valve. Apaguei sem abrir.	The downloaded program is not signed by Valve. I deleted it without opening it.
-A Steam pediu para esperar, porque houve muitas entradas seguidas. Tente daqui a meia hora.	Steam asked to wait, because there were many sign-ins in a row. Try again in half an hour.
-A conta escolhida não tem este jogo.	The chosen account does not own this game.
+O programa baixado não tem a assinatura da Valve. Apaguei sem abrir.	The downloaded program isn't signed by Valve. I deleted it without opening it.
+A Steam pediu para esperar, porque houve muitas entradas seguidas. Tente daqui a meia hora.	Steam asked to wait because of too many sign-ins in a row. Try again in half an hour.
+A conta escolhida não tem este jogo.	The chosen account doesn't own this game.
 Falta espaço no disco.	Not enough disk space.
-A Steam não respondeu. Veja a internet e tente de novo.	Steam did not answer. Check the internet and try again.
+A Steam não respondeu. Veja a internet e tente de novo.	Steam didn't answer. Check the internet and try again.
 A Steam disse: 	Steam said: 
-Parou antes do fim. Dá para continuar de onde estava.	It stopped before the end. It can go on from where it was.
+Parou antes do fim. Dá para continuar de onde estava.	It stopped before the end. It can continue from where it was.
 A entrada na Steam venceu ou ainda não foi feita. Toque em Entrar.	The Steam sign-in expired or was never made. Press Sign in.
-O SteamCMD deste computador não tem mais a assinatura da Valve. Não vou abrir. Apague e baixe de novo.	The SteamCMD on this computer is no longer signed by Valve. I will not open it. Delete it and download it again.
-O SteamCMD já está trabalhando. Espere terminar.	SteamCMD is already working. Wait for it to finish.
+O SteamCMD deste computador não tem mais a assinatura da Valve. Não vou abrir. Apague e baixe de novo.	The SteamCMD on this computer is no longer signed by Valve. I won't open it. Delete it and download it again.
+O SteamCMD já está trabalhando. Espere terminar.	SteamCMD is already running. Wait for it to finish.
 Feche a Steam primeiro. Com as duas abertas, uma apaga o trabalho da outra.	Close Steam first. With both open, each one undoes the other's work.
-Não achei a pasta da Steam nesse disco.	I did not find the Steam folder on that disk.
-Termine antes o que já começou: 	First finish what was already started: 
-O Windows não deixou gravar na pasta da Steam.	Windows did not allow writing to the Steam folder.
-O Windows não deixou abrir o SteamCMD.	Windows did not allow SteamCMD to open.
+Não achei a pasta da Steam nesse disco.	I couldn't find the Steam folder on that disk.
+Termine antes o que já começou: 	First finish what's already started: 
+O Windows não deixou gravar na pasta da Steam.	Windows didn't let me write to the Steam folder.
+O Windows não deixou abrir o SteamCMD.	Windows didn't let SteamCMD open.
 Sem abrir a Steam	Without opening Steam
 Baixando o SteamCMD da Valve.	Downloading SteamCMD from Valve.
-Perguntando à Steam a versão de cada jogo. A primeira vez demora mais, porque o SteamCMD se atualiza.	Asking Steam for the version of each game. The first time takes longer, because SteamCMD updates itself.
-Entre na janela do SteamCMD. A senha vai do teclado para a Valve: o Box Box não lê aquela janela.	Sign in using the SteamCMD window. The password goes from the keyboard to Valve: Box Box does not read that window.
+Perguntando à Steam a versão de cada jogo. A primeira vez demora mais, porque o SteamCMD se atualiza.	Asking Steam for each game's version. The first time takes longer, because SteamCMD updates itself.
+Entre na janela do SteamCMD. A senha vai do teclado para a Valve: o Box Box não lê aquela janela.	Sign in using the SteamCMD window. The password goes from your keyboard to Valve: Box Box doesn't read that window.
 Procurar atualizações já funciona. Para baixar, escolha a conta e digite a senha na janela do SteamCMD.	Checking for updates already works. To download, choose the account and type the password in the SteamCMD window.
 Baixo com a Steam fechada. Para jogar, muitos jogos ainda pedem que ela esteja aberta por trás.	I download with Steam closed. To play, many games still need it open in the background.
 Procurar atualizações	Check for updates
@@ -4913,45 +4913,45 @@ Procurar atualizações	Check for updates
  jogos conferidos.	 games checked.
 Entrar como 	Sign in as 
 Entrada feita. O SteamCMD guarda a sessão, sem a senha.	Signed in. SteamCMD keeps the session, not the password.
-A entrada não terminou. Confira a senha e o código do Steam Guard e tente de novo.	The sign-in did not finish. Check the password and the Steam Guard code and try again.
-Trocar de conta	Change account
+A entrada não terminou. Confira a senha e o código do Steam Guard e tente de novo.	The sign-in didn't finish. Check the password and the Steam Guard code and try again.
+Trocar de conta	Switch account
 Nenhuma conta entrou na Steam neste computador ainda.	No account has signed in to Steam on this computer yet.
 Remover o SteamCMD	Remove SteamCMD
-Removido, com a sessão guardada nele. Os jogos ficaram.	Removed, along with the session kept in it. The games stayed.
-Ele está em uso. Pause o download e tente de novo.	It is in use. Pause the download and try again.
+Removido, com a sessão guardada nele. Os jogos ficaram.	Removed, along with its saved session. The games stayed.
+Ele está em uso. Pause o download e tente de novo.	It's in use. Pause the download and try again.
 Conferido 	Checked 
 Pausar	Pause
 A pasta do jogo tem um atalho para outro lugar. Mude este pela própria loja.	The game folder has a shortcut to somewhere else. Move this one from the store itself.
-Feche a Steam primeiro. Com ela aberta, ela escreve por cima da mudança.	Close Steam first. While open, it writes over the change.
-Não achei os arquivos deste jogo.	I did not find the files of this game.
+Feche a Steam primeiro. Com ela aberta, ela escreve por cima da mudança.	Close Steam first. While open, it overwrites the change.
+Não achei os arquivos deste jogo.	I couldn't find this game's files.
 Falta espaço nesse disco: o jogo precisa de 	Not enough space on that disk: the game needs 
  e há 	 and there are 
-Esse disco está em FAT32, que não aceita arquivos de 4 GB ou mais.	That disk is FAT32, which does not take files of 4 GB or more.
-Já estou mudando um jogo de disco. Espere terminar.	I am already moving a game. Wait for it to finish.
-Já existe uma pasta deste jogo no outro disco. Não vou escrever por cima.	There is already a folder of this game on the other disk. I will not write over it.
+Esse disco está em FAT32, que não aceita arquivos de 4 GB ou mais.	That disk is FAT32, which doesn't take files of 4 GB or more.
+Já estou mudando um jogo de disco. Espere terminar.	I'm already moving a game. Wait for it to finish.
+Já existe uma pasta deste jogo no outro disco. Não vou escrever por cima.	There's already a folder for this game on the other disk. I won't overwrite it.
 O jogo está aberto. Feche e tente de novo.	The game is open. Close it and try again.
-um arquivo chegou diferente no outro disco	a file arrived different on the other disk
-a Steam foi aberta no meio	Steam was opened halfway
+um arquivo chegou diferente no outro disco	a file didn't match on the other disk
+a Steam foi aberta no meio	Steam was opened partway through
 Parei. O jogo continua onde estava.	Stopped. The game is still where it was.
-Há um arquivo com o caminho comprido demais. Mude este pela própria loja.	There is a file with a path that is too long. Move this one from the store itself.
+Há um arquivo com o caminho comprido demais. Mude este pela própria loja.	There's a file whose path is too long. Move this one from the store itself.
 Não mudei, e o jogo continua onde estava: 	Not moved, and the game is still where it was: 
-O Windows não deixou. O jogo continua onde estava.	Windows did not allow it. The game is still where it was.
- Sobrou uma cópia pela metade no outro disco, que eu apago na próxima vez.	 A half copy was left on the other disk, and I will delete it next time.
-Não achei o jogo no lugar novo, então não apaguei nada do antigo.	I did not find the game in the new place, so I deleted nothing from the old one.
-O jogo já está no outro disco. Uma parte da pasta antiga está em uso, e eu apago na próxima vez.	The game is already on the other disk. Part of the old folder is in use, and I will delete it next time.
-Uma mudança de disco ficou no meio. Feche a Steam para eu terminar.	A disk change stopped halfway. Close Steam so that I can finish it.
+O Windows não deixou. O jogo continua onde estava.	Windows didn't allow it. The game is still where it was.
+ Sobrou uma cópia pela metade no outro disco, que eu apago na próxima vez.	 A partial copy was left on the other disk, and I'll delete it next time.
+Não achei o jogo no lugar novo, então não apaguei nada do antigo.	I couldn't find the game in the new place, so I deleted nothing from the old one.
+O jogo já está no outro disco. Uma parte da pasta antiga está em uso, e eu apago na próxima vez.	The game is already on the other disk. Part of the old folder is in use, and I'll delete it next time.
+Uma mudança de disco ficou no meio. Feche a Steam para eu terminar.	A move to another disk stopped partway. Close Steam so I can finish it.
 Mudando de disco	Moving to another disk
-Copiando. O jogo antigo só sai depois que a cópia for conferida.	Copying. The old game only goes away after the copy is checked.
-Conferindo cada arquivo da cópia.	Checking every file of the copy.
+Copiando. O jogo antigo só sai depois que a cópia for conferida.	Copying. The old game is only removed after the copy is checked.
+Conferindo cada arquivo da cópia.	Checking every file in the copy.
 Medindo o jogo e o espaço.	Measuring the game and the space.
-Trocando de lugar.	Changing places.
+Trocando de lugar.	Switching over.
 Mudar de disco: 	Move to another disk: 
 A Steam só tem pasta neste disco. Crie uma no outro, em Armazenamento da Steam, e volte aqui.	Steam only has a folder on this disk. Create one on the other, in Steam's Storage, and come back here.
 Feche a Steam primeiro, ou mude pela tela de armazenamento dela.	Close Steam first, or move it from its own storage screen.
-Copio, confiro arquivo por arquivo e só então apago o antigo. Se algo falhar, ele fica onde está.	I copy, check file by file and only then delete the old one. If something fails, it stays where it is.
+Copio, confiro arquivo por arquivo e só então apago o antigo. Se algo falhar, ele fica onde está.	I copy, check file by file and only then delete the old one. If something fails, the game stays where it is.
 Para 	To 
  livres	 free
-O jogo não cabe.	The game does not fit.
+O jogo não cabe.	The game doesn't fit.
 Abrir o armazenamento da Steam	Open Steam's storage
 Deixar onde está	Leave it where it is
 Mudar de disco	Move to another disk
@@ -5069,25 +5069,25 @@ Nenhum dos 	None of the
 Um jogo da sua lista está com desconto: 	One game on your list is discounted: 
  jogos da sua lista estão com desconto: 	 games on your list are discounted: 
  A Steam não respondeu agora. Isto é da última vez.	 Steam didn't answer just now. This is from last time.
-Não achei essa conta.	I did not find that account.
-A Steam não mostrou nenhum jogo. A lista está vazia ou o perfil é privado. Em Privacidade, na Steam, os detalhes dos jogos precisam estar públicos.	Steam showed no games. The list is empty or the profile is private. In Steam's Privacy settings, the game details have to be public.
+Não achei essa conta.	I couldn't find that account.
+A Steam não mostrou nenhum jogo. A lista está vazia ou o perfil é privado. Em Privacidade, na Steam, os detalhes dos jogos precisam estar públicos.	Steam showed no games. The list is empty or the profile is private. In Steam's Privacy settings, game details have to be public.
 Sai em 	Comes out on 
 Sem preço na loja	No price in the store
-Não achei esse jogo na Steam: 	I did not find that game on Steam: 
+Não achei esse jogo na Steam: 	I couldn't find that game on Steam: 
 , na Steam: 	, on Steam: 
 Lista de desejos da Steam	Steam wish list
 nada com desconto	nothing discounted
  com desconto	 discounted
-Mostro o preço e o desconto de cada jogo dela. Vai para a Steam só o número da conta, sem senha, e funciona se os detalhes dos jogos do seu perfil forem públicos.	I show the price and the discount of each game on it. Only the account number goes to Steam, with no password, and it works if the game details of your profile are public.
+Mostro o preço e o desconto de cada jogo dela. Vai para a Steam só o número da conta, sem senha, e funciona se os detalhes dos jogos do seu perfil forem públicos.	I show the price and discount of each game on it. Only the account number goes to Steam, with no password, and it works if your profile's game details are public.
 Perguntando à Steam.	Asking Steam.
-Ver a de 	See the one of 
+Ver a de 	See the one for 
 Parar de mostrar	Stop showing
-Abrir a página na loja	Open the page in the store
+Abrir a página na loja	Open the store page
 Abrir na Epic	Open in Epic
-Não consegui apagar tudo: 	I could not delete everything: 
-Cancelado, e o que tinha vindo saiu do disco.	Cancelled, and what had arrived left the disk.
-Cancelado. Toque em Conferir arquivos em 	Cancelled. Press Check files on 
-, para a Steam deixar o jogo inteiro.	, so that Steam makes the game whole.
+Não consegui apagar tudo: 	I couldn't delete everything: 
+Cancelado, e o que tinha vindo saiu do disco.	Canceled, and what had been downloaded was removed from the disk.
+Cancelado. Toque em Conferir arquivos em 	Canceled. Press Check files on 
+, para a Steam deixar o jogo inteiro.	, so Steam can repair the game.
 O termostato está segurando o clock	The thermostat is holding the clock
 No teto de temperatura	At the temperature ceiling
 O computador baixou o clock garantido por calor	The computer lowered the guaranteed clock because of heat
@@ -5251,8 +5251,8 @@ Ponto a ponto, em Desempenho. Só vale depois de passar no teste.	Point by point
 Galeria	Gallery
 A placa de vídeo caiu nos últimos dias, então não gravo com ela. Dá para mudar isso em Jogos, Galeria.	The graphics card crashed in the last few days, so I'm not recording with it. You can change this in Games, Gallery.
 O Windows não deixou gravar. 	Windows blocked the recording. 
-A repetição está desligada. Ligue em Jogos, Galeria, e ela passa a guardar os últimos instantes.	Instant replay is off. Turn it on in Games, Gallery, and it will keep the last moments.
-A repetição ainda não começou. Ela começa com o jogo na frente.	Instant replay has not started yet. It starts with the game in front.
+A repetição está desligada. Ligue em Jogos, Galeria, e ela passa a guardar os últimos instantes.	Instant replay is off. Turn it on in Games, Gallery, and it'll keep the last moments.
+A repetição ainda não começou. Ela começa com o jogo na frente.	Instant replay hasn't started yet. It starts with the game in front.
 Ainda não há nada guardado.	Nothing saved yet.
 Salvei os últimos 	I saved the last 
 Não havia nada para guardar.	There was nothing to save.
@@ -5328,9 +5328,9 @@ O que você gravar ou fotografar em um jogo aparece aqui, separado por jogo.	Vid
 Foto de 	Photo of 
 Mostrar na pasta: 	Show in folder: 
 Mostrar na pasta	Show in folder
-Mandar para a Lixeira?	Send to the Recycle Bin?
+Mandar para a Lixeira?	Move to the Recycle Bin?
 Ficar	Keep
-Mandei para a Lixeira: 	Sent to the Recycle Bin: 
+Mandei para a Lixeira: 	Moved to the Recycle Bin: 
 Não consegui apagar. O arquivo pode estar aberto em outro programa.	I couldn't delete it. The file may be open in another program.
 Usa o gravador do Windows, ou o do Box Box quando ele está ligado em Galeria.	Uses the Windows recorder, or the Box Box one when it is on in Gallery.
 Não consegui criar o vídeo: 	I couldn't create the video: 
@@ -5934,19 +5934,19 @@ Aparelho novo na sua rede: 	New device on your network:
 Falando com o roteador…	Talking to the router…
 câmera	camera
 câmeras	cameras
-A Steam não mostra os amigos desta conta para quem está de fora. Em Privacidade, na Steam, a lista de amigos precisa estar pública.	Steam does not show this account's friends to outsiders. Under Privacy, on Steam, the friends list must be public.
-Não achei esse nome na sua lista de amigos da Steam: 	I did not find that name in your Steam friends list: 
+A Steam não mostra os amigos desta conta para quem está de fora. Em Privacidade, na Steam, a lista de amigos precisa estar pública.	Steam doesn't show this account's friends to outsiders. Under Privacy, on Steam, the friends list must be public.
+Não achei esse nome na sua lista de amigos da Steam: 	I couldn't find that name in your Steam friends list: 
  está em um jogo	 is in a game
  está jogando 	 is playing 
  está online, fora de jogo	 is online, not in a game
  está offline	 is offline
 A lista de amigos desta conta está vazia.	This account's friends list is empty.
 Nenhum amigo online na Steam agora.	No friends online on Steam right now.
-Ninguém em jogo	Nobody in a game
+Ninguém em jogo	No one in a game
 Jogando agora: 	Playing now: 
 Online: 	Online: 
-Ainda não sei de qual conta olhar. Em Jogos, Amigos, escolha a conta da Steam.	I do not know which account to look at yet. In Games, Friends, choose the Steam account.
-Quem está online e em qual jogo, sem abrir a Steam.	Who is online and in which game, without opening Steam.
+Ainda não sei de qual conta olhar. Em Jogos, Amigos, escolha a conta da Steam.	I don't know which account to look at yet. In Games, Friends, choose the Steam account.
+Quem está online e em qual jogo, sem abrir a Steam.	Who's online and in which game, without opening Steam.
 De qual conta	Which account
 Nenhuma conta da Steam aqui	No Steam account here
 Vai para a Steam só o número da conta, sem senha. Funciona quando a lista de amigos do perfil é pública. Os nomes não ficam guardados.	Only the account number goes to Steam, without a password. It works when the profile's friends list is public. The names are not kept.
@@ -5958,7 +5958,7 @@ Offline	Offline
 Ninguém.	Nobody.
 Ver os nomes	See the names
 Ver os de 	See those of 
-Nas outras lojas não achei uma lista de amigos que dê para ler sem entrar na conta, então elas não aparecem aqui.	In the other stores I did not find a friends list that can be read without signing in, so they do not show up here.
+Nas outras lojas não achei uma lista de amigos que dê para ler sem entrar na conta, então elas não aparecem aqui.	The other stores have no friends list that can be read without signing in, so they don't show up here.
 Abre a conversa na Steam	Opens the chat on Steam
 Conversar com 	Chat with 
 Em um jogo	In a game
@@ -5971,12 +5971,12 @@ a loja foi aberta no meio	the store was opened in the middle
 O Windows não deixou: ou algo do jogo está aberto, ou a pasta só muda com o Box Box aberto como administrador. O jogo continua onde estava.	Windows did not allow it: either something of the game is open, or the folder only changes with Box Box opened as administrator. The game is still where it was.
 A mudança parou no meio e o Windows não deixou desfazer agora. Os arquivos antigos estão inteiros, e eu termino na próxima vez.	The move stopped in the middle and Windows did not let me undo it now. The old files are whole, and I finish it next time.
 Uma mudança de disco ficou no meio. 	A move to another disk stopped halfway. 
-O Windows protege a pasta dos jogos do Xbox, e só ele muda estes de disco. Na lista, abra os três pontos do jogo e escolha Mover.	Windows protects the folder of Xbox games, and only Windows moves these to another disk. In the list, open the three dots of the game and choose Move.
-Copio, confiro arquivo por arquivo e só então apago o antigo. No lugar fica uma ligação do Windows, e a loja continua achando o jogo no endereço de sempre. Se ele não abrir, traga de volta por aqui.	I copy, check file by file and only then erase the old one. A Windows link stays in its place, and the store keeps finding the game at the usual address. If it does not open, bring it back from here.
+O Windows protege a pasta dos jogos do Xbox, e só ele muda estes de disco. Na lista, abra os três pontos do jogo e escolha Mover.	Windows protects the Xbox games folder, and only Windows can move these to another disk. In the list, open the game's three dots and choose Move.
+Copio, confiro arquivo por arquivo e só então apago o antigo. No lugar fica uma ligação do Windows, e a loja continua achando o jogo no endereço de sempre. Se ele não abrir, traga de volta por aqui.	I copy, check file by file and only then delete the old one. A Windows link stays in its place, and the store keeps finding the game at the usual address. If it doesn't open, bring it back from here.
 De volta para 	Back to 
 , por USB	, over USB
-Não há outro disco neste computador.	There is no other disk on this computer.
- No disco por USB, o jogo só abre com ele ligado.	 On a USB disk, the game only opens while it is plugged in.
+Não há outro disco neste computador.	There's no other disk on this computer.
+ No disco por USB, o jogo só abre com ele ligado.	 On a USB disk, the game only opens while it's plugged in.
 Abrir a lista do Windows	Open the Windows list
 Não achei os salvos deste jogo.	I did not find the saves of this game.
 São arquivos demais para serem só os salvos. Não copiei.	That is too many files to be just the saves. I did not copy them.
@@ -6461,7 +6461,7 @@ Favoritos	Favorites
 Procurar uma página ou um ajuste	Search for a page or a setting
 Procurar uma página ou um ajuste (Ctrl + K)	Search for a page or a setting (Ctrl + K)
  h ligado. Depois: 	 h turned on. After: 
-Resumo das quedas deste computador	Summary of the crashes of this computer
+Resumo das quedas deste computador	Crash summary for this computer
 Feito pelo Box Box em 	Made by Box Box on 
 , com o que o Windows registrou e o que foi medido aqui.	, from what Windows recorded and what was measured here.
 O computador	The computer
@@ -6469,14 +6469,14 @@ Quedas em 60 dias: 	Crashes in 60 days:
 Nenhuma registrada.	None recorded.
 , detalhe 	, detail 
  antes dessas.	 before these.
- delas o Windows anotou que a placa de vídeo deixou de existir de repente.	 of them Windows wrote down that the graphics card suddenly stopped existing.
+ delas o Windows anotou que a placa de vídeo deixou de existir de repente.	 of those, Windows recorded that the graphics card suddenly stopped existing.
  momentos separados em 	 separate moments in 
  h de uso pesado. 	 h of heavy use. 
  h ligado. 	 h turned on. 
-Maior tempo sem cair: 	Longest time without crashing: 
-O disco externo foi tirado pela própria pessoa em outras ocasiões. Isso não é defeito e não está nesta conta.	The external drive was unplugged by the owner on other occasions. That is not a fault and is not counted here.
-Saídas de disco externo sem saber quem tirou, fora da conta: 	External drive removals with nobody saying who did it, not counted: 
-O que mudou no computador	What changed in the computer
+Maior tempo sem cair: 	Longest time without a crash: 
+O disco externo foi tirado pela própria pessoa em outras ocasiões. Isso não é defeito e não está nesta conta.	The external drive was unplugged by the owner on other occasions. That's not a fault and isn't counted here.
+Saídas de disco externo sem saber quem tirou, fora da conta: 	External drive removals nobody accounted for, not counted: 
+O que mudou no computador	What changed on the computer
 Outros sinais do Windows	Other signs from Windows
 - Erros de hardware que o próprio computador corrigiu (WHEA): 	- Hardware errors the computer corrected by itself (WHEA): 
 - Vezes em que uma peça da NVIDIA sumiu do barramento sem tela azul: 	- Times an NVIDIA part vanished from the bus without a blue screen: 
@@ -6484,9 +6484,9 @@ Outros sinais do Windows	Other signs from Windows
 Versões do driver da NVIDIA em que a placa já caiu: 	NVIDIA driver versions the card has already crashed with: 
 O que já foi testado	What was already tested
 Nada ainda.	Nothing yet.
-O que os registros apontam, sem ser prova	What the records point at, without being proof
+O que os registros apontam, sem ser prova	What the records point to, without being proof
 O que os registros descartam	What the records rule out
-O que isto não prova	What this does not prove
+O que isto não prova	What this doesn't prove
 Os registros mostram o que aconteceu junto, e não o defeito. Energia, solda e placa só se conferem com a máquina aberta.	The records show what happened together, not the fault itself. Power, solder joints and the card can only be checked with the machine open.
 Driver 	Driver 
 : presente em 	: present in 
@@ -6739,12 +6739,12 @@ Voltou ao trabalho	Went back to work
 ”. Não sei se foi feito, e não repito sozinho. Confira no computador e, se ainda quiser, mande de novo.	”. I don't know whether it was done, and I won't repeat it on my own. Check the computer and, if you still want it, send it again.
 vídeo ou foto	video or photo
 vídeos e fotos	videos and photos
-Não consegui ler as lojas agora.	I could not read the stores just now.
+Não consegui ler as lojas agora.	I couldn't read the stores just now.
 As lojas não responderam	The stores didn't answer
-Os arquivos onde elas guardam os jogos não abriram. Tento de novo a cada 2 segundos enquanto esta página está aberta.	The files where they keep the games did not open. I try again every 2 seconds while this page is open.
+Os arquivos onde elas guardam os jogos não abriram. Tento de novo a cada 2 segundos enquanto esta página está aberta.	The files where they keep the games didn't open. I'll keep trying every 2 seconds while this page is open.
 Tentar agora	Try now
 Tudo em dia.	Everything is up to date.
-Escolha um jogo das suas contas na Biblioteca e toque em Instalar. O andamento aparece aqui.	Choose a game from your accounts in the Library and press Install. The progress shows up here.
+Escolha um jogo das suas contas na Biblioteca e toque em Instalar. O andamento aparece aqui.	Choose a game from your accounts in the Library and press Install. Its progress shows up here.
 Ver os meus jogos	See my games
 Também agora	Also now
 , no disco 	, on disk 
@@ -6754,18 +6754,18 @@ Conferindo	Checking
 Nada baixando agora	Nothing downloading now
 Atualizar tudo	Update all
 Abrir os downloads da Steam	Open Steam downloads
-Nenhum jogo pede atualização.	No game asks for an update.
-A loja só sabe de uma atualização nova quando está aberta.	The store only knows about a new update while it is open.
+Nenhum jogo pede atualização.	No games need an update.
+A loja só sabe de uma atualização nova quando está aberta.	The store only finds out about new updates while it's open.
 , pelo menos 	, at least 
 Faltam arquivos	Files are missing
 Só a diferença	Only the difference
-Nenhuma destas lojas aceita o pedido de fora. Abra a loja para atualizar.	None of these stores takes the request from outside. Open the store to update.
-Pedido feito para 	Asked for 
+Nenhuma destas lojas aceita o pedido de fora. Abra a loja para atualizar.	These stores don't take requests from outside. Open the store to update.
+Pedido feito para 	Requested 
 Ver o mapa	See the map
 Ver em lista	See as a list
 O que ocupa os discos	What takes up the disks
 Jogos por tamanho	Games by size
-Ver em lista os outros 	See as a list the other 
+Ver em lista os outros 	As a list, see the other 
 jogo sem tamanho conhecido está só na lista.	game with no known size is only in the list.
 jogos sem tamanho conhecido estão só na lista.	games with no known size are only in the list.
 Livres em 	Free on 
@@ -6776,38 +6776,38 @@ Selecionado	Selected
 Atualizado 	Updated 
 Copia, confere e depois apaga daqui.	Copies, checks, then deletes it from here.
 A conferência é feita na loja dela.	The check is done in its own store.
-Baixa de novo só o que faltar.	Downloads again only what is missing.
+Baixa de novo só o que faltar.	Downloads again only what's missing.
 Jogo de exemplo 	Sample game 
-Esquece a conta escolhida. Os nomes nunca foram guardados.	Forgets the chosen account. The names were never kept.
+Esquece a conta escolhida. Os nomes nunca foram guardados.	Forgets the chosen account. The names were never saved.
 Sem senha	No password
 Vai para a Steam só o número da conta.	Only the number of the account goes to Steam.
-Nada guardado	Nothing kept
-Os nomes ficam só nesta janela, enquanto ela está aberta.	The names stay in this window only, while it is open.
+Nada guardado	Nothing saved
+Os nomes ficam só nesta janela, enquanto ela está aberta.	The names stay only in this window, while it's open.
 Lista pública	Public list
-Só funciona quando o perfil deixa qualquer um ver os amigos.	It only works when the profile lets anybody see the friends.
+Só funciona quando o perfil deixa qualquer um ver os amigos.	It only works when the profile lets anyone see its friends.
 De quem são os amigos?	Whose friends?
-Ver os amigos	See the friends
-A lista desta conta está fechada	The list of this account is closed
-A Steam não respondeu	Steam did not answer
+Ver os amigos	See friends
+A lista desta conta está fechada	This account's friends list is private
+A Steam não respondeu	Steam didn't answer
 Abrir a privacidade na Steam	Open privacy in Steam
-A lista de amigos desta conta está vazia	The friends list of this account is empty
-Ninguém online agora	Nobody online now
-Quando alguém entrar na Steam, aparece aqui em até 90 segundos.	When somebody signs in to Steam, they show up here within 90 seconds.
+A lista de amigos desta conta está vazia	This account's friends list is empty
+Ninguém online agora	No one online now
+Quando alguém entrar na Steam, aparece aqui em até 90 segundos.	When someone signs in to Steam, they show up here within 90 seconds.
 Você também tem	You have it too
 Abrir este jogo na Biblioteca	Open this game in the Library
-A Steam não disse qual	Steam did not say which
+A Steam não disse qual	Steam didn't say which
 1 amigo jogando	1 friend playing
  amigos jogando	 friends playing
 Amigo 	Friend 
-Confira a internet e tente de novo.	Check the internet and try again.
-O que aparece aqui delas é da última vez que responderam.	What shows here from them is from the last time they answered.
+Confira a internet e tente de novo.	Check your internet and try again.
+O que aparece aqui delas é da última vez que responderam.	What's shown for them is from the last time they answered.
 Tudo resgatado	All claimed
-Você já pegou os jogos grandes desta vez.	You already have the big games this time.
-Nenhum jogo grande de graça agora	No big game is free now
+Você já pegou os jogos grandes desta vez.	You already have this round's big games.
+Nenhum jogo grande de graça agora	No big games are free now
 Lista pública do GamerPower, que leva à loja.	Public list from GamerPower, which takes you to the store.
-Volta para a lista do que falta resgatar	Goes back to the list of what is left to claim
+Volta para a lista do que falta resgatar	Goes back to the list of games left to claim
 Tira da frente. Nada muda na loja.	Moves it out of the way. Nothing changes in the store.
-Exemplo de nome bem comprido número 	Sample of a rather long name number 
+Exemplo de nome bem comprido número 	Sample with a rather long name number 
 O que ver na Galeria	What to see in the Gallery
 Gravações	Recordings
 Ajustar o gravador	Set up the recorder
@@ -7013,10 +7013,10 @@ Lendo a ficha do jogo	Reading the game's page
 Não havia cópia guardada da ficha deste jogo. Confira a internet e tente de novo.	There was no saved copy of this game's page. Check the internet and try again.
 Nenhuma notícia deste jogo	No news about this game
 O estúdio não publicou nada na Steam. Se publicar, aparece aqui.	The studio has not published anything on Steam. If it does, it appears here.
-A procura parou no meio.	The search stopped halfway.
-Não consegui procurar os jogos grátis	I could not look for the free games
-A procura parou no meio. Confira a internet e tente de novo.	The search stopped halfway. Check the internet and try again.
-A procura parou no meio. O que aparece aqui é da última vez que deu certo.	The search stopped halfway. What you see here is from the last time it worked.
+A procura parou no meio.	The search stopped partway.
+Não consegui procurar os jogos grátis	Couldn't look for free games
+A procura parou no meio. Confira a internet e tente de novo.	The search stopped partway. Check your internet and try again.
+A procura parou no meio. O que aparece aqui é da última vez que deu certo.	The search stopped partway. What you see here is from the last time it worked.
 Não consegui abrir a lista de aparelhos.	I couldn't open the device list.
 A lista guardada não abriu	Couldn't open the saved list
 Não consegui olhar a rede	Couldn't scan the network
@@ -7024,8 +7024,8 @@ Ninguém respondeu	No one answered
 Na última olhada nenhum aparelho respondeu nesta rede. Confira se é a rede certa e olhe de novo.	No device answered on this network in the last scan. Check that it's the right network and scan again.
 A procura parou no meio, então pode haver jogos que não vi. Procure de novo ou abra o jogo.	The search stopped halfway, so there may be games I did not see. Search again or open the game.
 Entendi, mas não consegui gravar isso. Tente de novo.	Got it, but I couldn't save that. Try again.
-Não consegui ler os jogos das suas contas. Aqui estão só os deste computador.	I could not read the games of your accounts. Only the ones on this computer are here.
-A última procura nos discos parou no meio, então pode faltar algum jogo.	The last search of the disks stopped halfway, so a game may be missing.
+Não consegui ler os jogos das suas contas. Aqui estão só os deste computador.	I couldn't read the games on your accounts. Only the ones on this computer are here.
+A última procura nos discos parou no meio, então pode faltar algum jogo.	The last disk search stopped partway, so a game may be missing.
 A pergunta para a NVIDIA falhou. Confira a internet e tente de novo.	Couldn't get an answer from NVIDIA. Check your internet and try again.
 Não consegui apagar: outro programa está usando esse teste.	I couldn't delete it: another program is using that test.
 O Windows não deixou apagar esse teste.	Windows didn't let me delete that test.
@@ -7060,7 +7060,7 @@ Tente outra palavra, ou apague a busca para ver tudo.	Try another word, or clear
 Não consegui abrir as tarefas	Couldn't open the tasks
 As que já estavam marcadas continuam no disco.	The ones already scheduled are still on the disk.
 A lista desta conta está vazia	This account's list is empty
-Coloque um jogo na lista de desejos da Steam e ele aparece aqui com o preço.	Put a game on your Steam wishlist and it appears here with its price.
+Coloque um jogo na lista de desejos da Steam e ele aparece aqui com o preço.	Put a game on your Steam wishlist and it shows up here with its price.
 O Windows não deixou ler a pasta das gravações.	Windows didn't let me read the recordings folder.
 Não consegui ler a pasta das gravações.	I couldn't read the recordings folder.
 A pasta das gravações não abriu	The recordings folder did not open
@@ -7566,7 +7566,7 @@ A nuvem do Xbox ainda não tem a última versão: 	The Xbox cloud doesn't have t
  depois do último envio. Deixe o computador ligado e com internet até ela enviar.	 after the last upload. Keep the computer on and online until it uploads.
 A nuvem do Xbox já tem o que este jogo guarda nela, pelo que o Windows anotou neste computador.	The Xbox cloud already has what this game keeps there, according to what Windows recorded on this computer.
 Abrir a loja	Open the store
-Falta terminar na loja	To be finished in the store
+Falta terminar na loja	To finish in the store
  parte	 part
  partes	 parts
  não terminou de baixar	 hasn't finished downloading
@@ -7817,7 +7817,7 @@ O Windows espera reiniciar há dias	Windows has been waiting days for a restart
 O resultado de um teste das quedas	The result of a crash test
  Para calar por um tempo, diga “fica quieto hoje” ou “não me chama por duas horas”.	 To silence it for a while, say “be quiet today” or “do not disturb me for two hours”.
 Comecei, e ainda está em andamento: 	I started it, and it's still running: 
-A lista desta loja não abriu, então podem faltar jogos: 	The list of this store did not open, so games may be missing: 
+A lista desta loja não abriu, então podem faltar jogos: 	This store's list didn't open, so games may be missing: 
 Leio os instalados, a versão, quanto falta de cada download e o último dia de cada jogo. A lista da conta e as horas não estão no disco.	I read the installed ones, the version, how much is left of each download and the last day of each game. The account list and the hours are not on the disk.
 Leio os jogos de cada conta que eu vi em uso aqui, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.	I read the games of each account I saw in use here, the installed ones and what stopped halfway. It does not write the hours to the disk.
 Leio os jogos de cada conta que entrou aqui, os instalados e o que ficou pela metade. As horas não estão no disco.	I read the games of each account that signed in here, the installed ones and what stopped halfway. The hours are not on the disk.
@@ -8047,11 +8047,11 @@ Mostra quem respondeu. A rede não conta por qual cabo, antena ou repetidor cada
 Procurar novidades sozinho	Check for news automatically
 Quando você abre a página de cada um: driver novo, na NVIDIA e no Windows Update, atualizações dos jogos da Steam e os modelos da sua IA. Com limite de vezes e nunca com um jogo aberto.	When you open each one's page: a new driver, from NVIDIA and Windows Update, Steam game updates and your AI's models. Limited in how often, and never with a game open.
  Conferido 	 Checked 
-Está tudo no disco. Quando você fechar a Steam, eu termino sozinho, para ela reconhecer.	Everything is on the disk. When you close Steam, I finish by myself, so that it recognizes the game.
-O SteamCMD é o programa da própria Valve para baixar jogos sem a loja. Com ele o Box Box procura, baixa, pausa e continua daqui. Ele vem junto na primeira vez que for preciso: menos de 1 MB da Valve, e depois ele mesmo se completa.	SteamCMD is Valve's own program to download games without the store. With it Box Box checks, downloads, pauses and resumes from here. It comes along the first time it is needed: less than 1 MB from Valve, and then it completes itself.
-Baixando o SteamCMD da Valve, menos de 1 MB, e perguntando a versão de cada jogo. Só a primeira vez demora.	Downloading SteamCMD from Valve, less than 1 MB, and asking the version of each game. Only the first time is slow.
+Está tudo no disco. Quando você fechar a Steam, eu termino sozinho, para ela reconhecer.	Everything is on the disk. When you close Steam, I'll finish on my own, so it recognizes the game.
+O SteamCMD é o programa da própria Valve para baixar jogos sem a loja. Com ele o Box Box procura, baixa, pausa e continua daqui. Ele vem junto na primeira vez que for preciso: menos de 1 MB da Valve, e depois ele mesmo se completa.	SteamCMD is Valve's own program for downloading games without the store. With it, Box Box checks, downloads, pauses and resumes from here. It's downloaded the first time it's needed: less than 1 MB from Valve, and then it completes itself.
+Baixando o SteamCMD da Valve, menos de 1 MB, e perguntando a versão de cada jogo. Só a primeira vez demora.	Downloading SteamCMD from Valve, less than 1 MB, and asking for each game's version. Only the first time is slow.
 Procuro no site da NVIDIA uma vez por dia, sem mandar nada seu, e nunca com um jogo aberto.	I check the NVIDIA site once a day, sending nothing about you, and never with a game open.
-Entre uma vez na Steam neste computador. Quando você voltar para cá, eu olho de novo. Uso só o número da conta.	Sign in to Steam once on this computer. When you come back here, I look again. I only use the number of the account.
+Entre uma vez na Steam neste computador. Quando você voltar para cá, eu olho de novo. Uso só o número da conta.	Sign in to Steam once on this computer. When you come back here, I'll check again. I only use the account number.
 Leio quando você abre esta parte. Ler não muda nada.	I read it when you open this part. Reading changes nothing.
 Aperte agora o botão redondo da ponte Hue. Espero até 30 segundos.	Press the round button on the Hue bridge now. I wait up to 30 seconds.
 Toque em Ligar e aperte o botão redondo da ponte Hue. Eu espero até 30 segundos.	Tap Turn on and press the round button on the Hue bridge. I wait up to 30 seconds.
@@ -8070,24 +8070,24 @@ Abre os downloads dela.	Opens its downloads.
 Abre a biblioteca dela.	Opens its library.
 Abre o programa dela.	Opens its program.
 Ver direto na loja	See it in the store itself
-Os jogos estão em dia	The games are up to date
+Os jogos estão em dia	Your games are up to date
 Jogo para atualizar	Game to update
 Jogos para atualizar	Games to update
  para baixar	 to download
 O que sai deste computador	What leaves this computer
 Só o número da conta	Only the account number
 Vai para a Steam, sem senha.	It goes to Steam, with no password.
-A Steam só mostra os amigos desta conta para quem entra nela.	Steam shows the friends of this account only to who signs in to it.
-Como abrir a lista	How to open the list
+A Steam só mostra os amigos desta conta para quem entra nela.	Steam only shows this account's friends to someone signed in to it.
+Como abrir a lista	How to make the list public
 Abra a privacidade na Steam, com esta conta.	Open privacy on Steam, with this account.
 Em Lista de amigos, escolha Público.	Under Friends List, choose Public.
-Volte para cá. Eu confiro sozinho a cada 90 segundos.	Come back here. I check by myself every 90 seconds.
-A outra conta deste computador.	The other account of this computer.
+Volte para cá. Eu confiro sozinho a cada 90 segundos.	Come back here. I check every 90 seconds.
+A outra conta deste computador.	This computer's other account.
 Lista de amigos na Steam	Friends list on Steam
 Abre a janela dela, com as conversas.	Opens its window, with the chats.
 Adicionar um amigo	Add a friend
 Abre a página da Steam que procura pelo nome ou pelo código.	Opens the Steam page that searches by name or code.
-Direto na Steam	Straight on Steam
+Direto na Steam	Directly on Steam
 Em jogo	In a game
 Silenciados	Silenced
 Dá para ver direto no Windows	You can check it directly in Windows
@@ -8203,14 +8203,14 @@ A mais forte	The stronger one
 A mais econômica	The one that saves power
 Otimizar jogo em janela	Optimize windowed games
 Menos atraso em janela e sem borda, nos jogos de DirectX 10 e 11.	Less delay in windowed and borderless modes, in DirectX 10 and 11 games.
-Taxa variável pelo Windows	Variable rate by Windows
-Vale para todos os jogos. Leva G-SYNC e FreeSync a jogos que não pedem isso sozinhos.	Applies to every game. Brings G-SYNC and FreeSync to games that do not ask for them.
+Taxa variável pelo Windows	Variable refresh rate by Windows
+Vale para todos os jogos. Leva G-SYNC e FreeSync a jogos que não pedem isso sozinhos.	Applies to every game. Brings G-SYNC and FreeSync to games that don't ask for them.
 Ajustes do Windows para o jogo	Windows settings for the game
-Não consegui ler os ajustes do Windows	I could not read the Windows settings
-O Windows não deixou abrir essa parte do registro.	Windows did not allow opening that part of the registry.
+Não consegui ler os ajustes do Windows	Couldn't read the Windows settings
+O Windows não deixou abrir essa parte do registro.	Windows didn't let me open that part of the registry.
  guardado no Windows e conferido.	 saved in Windows and checked.
-O Windows não guardou essa mudança.	Windows did not keep this change.
-São os mesmos dos Ajustes do Windows, em Tela e Elementos gráficos. Valem na próxima vez que o jogo abrir.	They are the same as in Windows Settings, under Display and Graphics. They apply the next time the game opens.
+O Windows não guardou essa mudança.	Windows didn't keep this change.
+São os mesmos dos Ajustes do Windows, em Tela e Elementos gráficos. Valem na próxima vez que o jogo abrir.	These are the same as in Windows Settings, under Display and Graphics. They apply the next time the game opens.
  h com a placa ocupada. Depois: 	 h with the card busy. After: 
 Ventoinhas no automático	Fans on automatic
 Ventoinhas sempre no máximo	Fans always at maximum
@@ -8273,7 +8273,7 @@ Desligar o gravador	Turn the recorder off
 Copia a tela pelo próprio Windows, sem entrar no jogo, e só com o jogo na frente. Uma luz no canto mostra quando está gravando, e ela não sai no vídeo.	Captures the screen through Windows itself, without touching the game, and only while the game is in front. A light in the corner shows when it's recording and doesn't appear in the video.
 Os atalhos usam o gravador do Windows. O do Box Box guarda os últimos instantes, grava só o som do jogo e deixa escolher a qualidade.	The shortcuts use the Windows recorder. Box Box's own keeps the last moments, records only the game's sound and lets you choose the quality.
 Perguntando às lojas	Asking the stores
-Epic Games, Steam e a lista das outras lojas. Costuma levar alguns segundos.	Epic Games, Steam and the list of the other stores. It usually takes a few seconds.
+Epic Games, Steam e a lista das outras lojas. Costuma levar alguns segundos.	Epic Games, Steam and the other stores' list. It usually takes a few seconds.
 Marcar: 	Schedule: 
 O arquivo das tarefas não abriu	Couldn't open the tasks file
 O que dá para fazer	What can be done
@@ -8545,7 +8545,7 @@ Lendo as conversas	Reading the conversations
 Procurando também nas conversas antigas…	Also searching old conversations…
 Como o Box Box abre, aparece e o que ele guarda.	How Box Box opens, how it looks and what it keeps.
 Como o Box Box abre, aparece e o idioma.	How Box Box opens and looks, and the language.
-Fora da lista, porque a Epic não diz se são jogos: 	Left out, because Epic does not say whether they are games: 
+Fora da lista, porque a Epic não diz se são jogos: 	Left out, because Epic doesn't say whether they're games: 
 Um programa pode ser jogo	1 program may be a game
  programas podem ser jogos	 programs may be games
  é um jogo	 is a game
@@ -8734,17 +8734,17 @@ Painel sobre o jogo	In-game overlay
 O que aparece	What it shows
 Vale só neste jogo. O atalho de trocar o modelo também passa a valer só nele.	Applies to this game only. The shortcut that switches layouts will also apply only here.
 0,1%	0.1%
-Escreva o seu nome na GOG, como aparece no endereço do perfil.	Type your name on GOG, as it shows in the address of the profile.
-A GOG não mostrou essa lista. Confira o nome e veja se a lista está aberta para todos na Privacidade da GOG.	GOG did not show this list. Check the name and see whether the list is open to everyone in GOG's Privacy settings.
-A GOG respondeu de um jeito que não entendi.	GOG answered in a way I did not understand.
-A GOG não respondeu. A lista pode estar fechada para quem não é seu amigo.	GOG did not answer. The list may be closed to those who are not your friends.
+Escreva o seu nome na GOG, como aparece no endereço do perfil.	Enter your GOG name, as it appears in your profile address.
+A GOG não mostrou essa lista. Confira o nome e veja se a lista está aberta para todos na Privacidade da GOG.	GOG didn't show this list. Check the name and see whether the list is visible to everyone in GOG's Privacy settings.
+A GOG respondeu de um jeito que não entendi.	I couldn't understand GOG's answer.
+A GOG não respondeu. A lista pode estar fechada para quem não é seu amigo.	GOG didn't answer. The list may be hidden from people who aren't your friends.
 Lista de desejos da GOG	GOG wish list
-Escreva o seu nome na GOG. Vai só ele, sem senha, e funciona se a lista estiver aberta para todos.	Type your name on GOG. Only that goes, no password, and it works if the list is open to everyone.
+Escreva o seu nome na GOG. Vai só ele, sem senha, e funciona se a lista estiver aberta para todos.	Enter your GOG name. Only that is sent, no password, and it works if the list is visible to everyone.
 Seu nome na GOG	Your name on GOG
 Ver a lista	See the list
-Coloque um jogo na lista de desejos da GOG e ele aparece aqui com o preço.	Put a game on the GOG wish list and it shows up here with the price.
+Coloque um jogo na lista de desejos da GOG e ele aparece aqui com o preço.	Put a game on your GOG wish list and it shows up here with its price.
 Perguntando à GOG.	Asking GOG.
-A da Epic fica de fora: ela só abre com a sua conta conectada, e o Box Box não pede a sua senha.	Epic's stays out: it only opens with your account signed in, and Box Box does not ask for your password.
+A da Epic fica de fora: ela só abre com a sua conta conectada, e o Box Box não pede a sua senha.	Epic's is left out: it only opens with your account signed in, and Box Box doesn't ask for your password.
 Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou os quadros ao Windows, o que é comum em jogo online com anti-cheat. Temperatura, clock e uso eu medi. Sem FPS eu não recomendo ajuste. Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver.	I followed {0} of this game, but without FPS: in the matches measured it did not report its frames to Windows, which is common in online games with anti-cheat. I did measure temperature, clock and use. Without FPS I do not recommend settings. To measure, play 5 minutes of the campaign or of the performance test of the game itself, if it has one.
 O processador segura o jogo em {0} do tempo, com {1} FPS para uma meta de {2}. Esta opção é trabalho dele: um nível abaixo sobra processador para o jogo, sem tirar força dele. Grave um teste antes e outro depois.	The processor holds the game back {0} of the time, with {1} FPS for a goal of {2}. This option is its work: one level lower leaves more processor for the game, without taking any of its strength. Record a test before and another after.
 Feitas	Done
