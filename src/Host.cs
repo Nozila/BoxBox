@@ -189,7 +189,7 @@ namespace BoxBox
             Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); easel.Back(); Save(); mice.Rest(); monitor.ForgetInterruption(); };
             sentry = new Sentry(delegate { return monitor.InGame; }, delegate(string say, bool phone) { ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (phone) Away_(say, null, "cams"); }, null); }); sentry.Send = delegate(string say, string photo) { ui.Post(delegate { if (!quitting) Away_(say, photo, "cams"); }, null); }; if (config.Has("day")) sentry.Start(); Doorman.Start();
             eyes = new Eyes(delegate(bool dark) { if (quitting) return; engine.Wake(); monitor.Watching = Repose.Reads(link.Watching, false, dark); if (!dark) { strip.Check(); monitor.Resume(); } });
-            Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = 600000; rounds.Tick += delegate { Rounds(); }; rounds.Start(); Rounds(); if (open) Open();
+            Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = 600000; rounds.Tick += delegate { Rounds(); }; rounds.Start(); Idle_(); Rounds(); if (open) Open();
         }
         readonly Sentry sentry; readonly Eyes eyes;
         /// The network of the house, by itself, only when the person asked for that. Somebody that had never been there is told once.
@@ -405,7 +405,7 @@ namespace BoxBox
         }
         void Quit()
         {
-            if (quitting) return; quitting = true; link.Closing = true; sentry.Dispose(); eyes.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); knock.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; IdleEnd_(); link.Closing = true; sentry.Dispose(); eyes.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); knock.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
         }
     }
 
@@ -470,7 +470,7 @@ namespace BoxBox
             if (mode == "--slides" && args.Length == 3) return RunSlides(args[1], args[2]);
             if (mode == "--painel" && args.Length == 2) return Board.Export(Path.GetFullPath(args[1]));
             if (mode == "--prepare") { try { return Setup.Prepare(args.Length > 1 ? args[1] : null); } catch (Exception) { return 4; } }
-            if (mode == "--gpu") return GpuHelper.Run();
+            if (mode == "--gpu") return GpuHelper.Run(); if (mode == "--steam") return Valve.Run(args);
             if (mode == "--load" && args.Length == 2) { int wrong; using (GpuLink l = new GpuLink(args[1], false)) return Load.Run("NVIDIA", 262144, l, 0, out wrong); }
             if (mode == "--window") return RunWindow();
             if (mode == "--voice") return RunVoice(args.Length > 1 && args[1] == "once");
