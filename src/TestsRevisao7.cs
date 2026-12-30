@@ -29,5 +29,11 @@ namespace BoxBox
             Check("“já estava ligado” conta como resposta para a parte que ninguém tocou", was("pronto Mudei o título, e o modo noturno já estava ligado.") && was("pronto Troquei o título. O resto já estava assim.") && was("pronto Title changed; night mode was already on.")); Check("mas não quando fala de outra parte, nem quando não fala nada", !was("pronto O título já estava certo.") && !was("pronto Feito.") && !was("pronto Mudei o título.") && !was(null));
             Func<string, string> told = delegate(string end) { List<string> heard = new List<string>(); Screen_ h = new Screen_(); h.Now = Screen_.Of("app.exe", "Editor", "campo:Título", "botão:Fechar", "texto:a", "texto:b"); Turns(h, ask, new string[] { "escrever 1 \"Título\" | Horta", end, "desisto Parei." }, heard, null); return string.Join("\n", heard.ToArray()); }; const string push = "fala desta parte do pedido"; Check("quem diz que já estava não é empurrado a mexer, e quem só diz pronto ainda ouve", !told("pronto Mudei o título, e o modo noturno já estava ligado.").Contains(push) && told("pronto Mudei o título.").Contains(push));
         }
+        /// The enter that confirms an address, and the one that confirms something else.
+        static void Later7_()
+        {
+            Func<string, string> acts = delegate(string lines) { Screen_ h = new Screen_(); h.Now = Screen_.Of("chrome.exe", "Notícias", "campo:Barra de endereço e de pesquisa", "campo:Recado", "texto:b", "texto:c"); return string.Join(";", Turns(h, "resolve isso na página pra mim", new string[] { lines, "desisto Parei." }, null, null).ToArray()); }; string bar = "escrever 1 \"Barra de endereço e de pesquisa\" | exemplo.com/horta\n", open = "abrir https://exemplo.com/horta";
+            string near = acts(bar + "motivo confirmar\ntecla enter"), far = acts(bar + "escrever 2 \"Recado\" | oi\ntecla enter"); Check("o Enter logo depois do endereço sobra; o que vem depois de outro campo vale: " + near + " / " + far, near == open && far == open + ";escrever Recado=oi;tecla enter");
+        }
     }
 }

@@ -83,7 +83,7 @@ namespace BoxBox
 
     public sealed partial class Runner
     {
-        bool opened_; // the address went to a tab of its own, and the enter that comes next has nothing left to confirm
+        bool opened_; // the address went to a tab of its own, and the enter that comes right after it has nothing left to confirm
         /// The last text that was written, when the last thing done was to confirm it: with a key, or with a click.
         string Typed_() { for (int i = done.Count - 1; i >= 0 && i >= done.Count - 3; i--) if (done[i].Verb == "escrever" && !done[i].Code) return done[i].Text; return null; }
     }
