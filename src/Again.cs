@@ -92,8 +92,10 @@ namespace BoxBox
         {
             if (!Can || !Worth(text)) return; lock (door) { used = DateTime.UtcNow; if (one != null || opening || Monitor.Free() < 2.5) return; opening = true; } ThreadPool.QueueUserWorkItem(delegate { Again a = null; try { List<string> names = new List<string> { "Box Box", "overlay", "Paint", "Steam" }; names.AddRange(Doubt.Own); foreach (string[] n in Apps.All) names.Add(n[0]); lock (Keen.Door) a = Open(names); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } lock (door) { one = a; opening = false; if (a == null) slow = true; } });
         }
-        /// Called now and then by whoever listens.
-        internal static void Tidy() { Again a = null; lock (door) if (one != null && (DateTime.UtcNow - used).TotalMinutes > 3) { a = one; one = null; } if (a != null) a.Dispose(); }
+        /// Called now and then by whoever listens, in the thread that reads with it. game: one opened, and the memory is for it now, whatever was read a moment ago.
+        internal static void Tidy(bool game) { Again a = null; lock (door) if (one != null && (game || (DateTime.UtcNow - used).TotalMinutes > 3)) { a = one; one = null; } if (a != null) a.Dispose(); }
+        /// For the tests: is it in the memory, and one that opens nothing.
+        internal static bool Held { get { lock (door) return one != null; } } internal static void Pretend() { lock (door) { one = new Again(); used = DateTime.UtcNow; } }
         /// The sentence again. It is measured each time: on a computer where it would make the person wait, it is not used any more.
         internal static string Read(string old, List<float[]> sound)
         {

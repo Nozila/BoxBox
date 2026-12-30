@@ -173,7 +173,7 @@ namespace BoxBox
         void Next(short[] b) { if (b.Length > 0) One(b); else { Flush(); flushed.Set(); } }
         void One(short[] b)
         {
-            if (waiting && bad) Give(); short[] raw = (short[])b.Clone(); Audition n = Trace; n.Pieces++; if (++tenths % 100 == 0) Again.Tidy(); /* here, and not in the large one: with a game open or resting it is not there to do it */ if (Array.TrueForAll(b, delegate(short x) { return x >= -2 && x <= 2; })) n.Empty++; gate.Clean(b); double loud = Gate.Loud(b); gate.Hear(loud); flat = gate.Known && loud <= gate.Noise * Same ? flat + 1 : 0; n.Noise = gate.Noise; n.Noisy = gate.Noisy; if (loud > n.Top) n.Top = loud;
+            if (waiting && bad) Give(); short[] raw = (short[])b.Clone(); Audition n = Trace; n.Pieces++; if (++tenths % 10 == 0) Again.Tidy(Light != null && Light()); /* here, and not in the large one: with a game open or resting it is not there to do it */ if (Array.TrueForAll(b, delegate(short x) { return x >= -2 && x <= 2; })) n.Empty++; gate.Clean(b); double loud = Gate.Loud(b); gate.Hear(loud); flat = gate.Known && loud <= gate.Noise * Same ? flat + 1 : 0; n.Noise = gate.Noise; n.Noisy = gate.Noisy; if (loud > n.Top) n.Top = loud;
             double over = Math.Max(0, loud - gate.Noise * 1.2); top = Math.Max(Math.Max(120, gate.Noise * .5), Math.Max(over, top * .99)); Level = over / top; /* against the loudest of the last seconds: a fixed scale left the bars still for whoever has a low microphone */
             if (bad || !Deep(b, raw)) Little(b, loud, raw); IFine k = keen; if (k != null && deep ? k.Talking : talking && !gate.Noisy && n.Pieces > 10 && loud > gate.Noise * 1.6) n.Voice++; n.Waiting = waiting;
         }

@@ -71,5 +71,14 @@ namespace BoxBox
             }
             finally { Apps.Source = had; Apps.Forget(); Reflex.Near = near; }
         }
+        /// The large reading takes 700 MB, and a game that opens needs them at once.
+        static void Game7_()
+        {
+            Func<string, ILight> small = Hearer.Small; Func<string, bool> sharp = Hearer.Sharp; Hearer.Small = delegate { return new Little_(); }; Hearer.Sharp = delegate { return false; }; try
+            {
+                bool playing = false; using (Hearer h = new Hearer("pt")) { h.Light = delegate { return playing; }; Again.Pretend(); for (int i = 0; i < 20; i++) h.Feed(new short[Hearer.Slice]); bool kept = Again.Held; playing = true; for (int i = 0; i < 10; i++) h.Feed(new short[Hearer.Slice]); Check("a leitura pesada sai da memória em um segundo quando um jogo abre, e fica quando não há jogo", kept && !Again.Held); }
+            }
+            finally { Again.Tidy(true); Hearer.Small = small; Hearer.Sharp = sharp; }
+        }
     }
 }
