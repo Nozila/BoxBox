@@ -105,5 +105,10 @@ namespace BoxBox
             Listener b = new Listener(); b.Hear("marvin", t, d, w); until(b, .1, 25); bool still = b.Awake(t.AddSeconds(25)); until(b, 25, 60); Check("chamada sem pedido também acaba, mas não no meio de uma frase longa", still && !b.Awake(t.AddSeconds(60)));
             Listener c = new Listener(); c.Hear("marvin me lembra de", t, d, w); until(c, .1, 20); Hint whole = c.Hear("comprar leite", t.AddSeconds(20), d, w); Check("quem fala por muito tempo ainda completa o pedido", whole != null && whole.Text == "me lembra de comprar leite"); b.Call(t.AddSeconds(100), 8); until(b, 100.1, 120); Check("e a próxima chamada tem o tempo inteiro de novo", b.Awake(t.AddSeconds(120)));
         }
+        /// A video that is longer than the limit says what was left out.
+        static void Cut7_()
+        {
+            int most = Film.Longest; string f = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid() + ".mp4"); try { Film.Longest = 2; Film.Make(Deck.Parse("# Um\n## Dois\nx\n## Três\ny"), f, null, null, null); string cut = Film.Lacks(), again = Film.Lacks(); System.IO.File.Delete(f); Film.Longest = most; Film.Make(Deck.Parse("# Um"), f, null, null, null); Check("vídeo que passou do limite conta quantos slides ficaram de fora:" + cut, cut.Contains(": 2.") && again == "" && Film.Lacks() == ""); } finally { Film.Longest = most; try { System.IO.File.Delete(f); } catch (System.IO.IOException) { } }
+        }
     }
 }
