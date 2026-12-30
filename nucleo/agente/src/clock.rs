@@ -311,12 +311,12 @@ pub fn parse(text: &str) -> Option<Order> {
 /// "1 hora e 30 minutos".
 pub fn say(seconds: i64) -> String {
     let parts = [
-        (seconds / DAY, "1 dia", " dias"),
-        (seconds % DAY / 3600, "1 hora", " horas"),
-        (seconds % 3600 / 60, "1 minuto", " minutos"),
-        (seconds % 60, "1 segundo", " segundos"),
+        (seconds / DAY, t("1 dia"), t(" dias")),
+        (seconds % DAY / 3600, t("1 hora"), t(" horas")),
+        (seconds % 3600 / 60, t("1 minuto"), t(" minutos")),
+        (seconds % 60, t("1 segundo"), t(" segundos")),
     ];
-    let said = |(n, one, many): &(i64, &str, &str)| if *n == 1 { t(one) } else { format!("{n}{}", t(many)) };
+    let said = |(n, one, many): &(i64, String, String)| if *n == 1 { one.clone() } else { format!("{n}{many}") };
     let l: Vec<String> = parts.iter().filter(|(n, _, _)| *n > 0).map(said).collect();
     if l.is_empty() {
         t("0 segundos")

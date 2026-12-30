@@ -1017,6 +1017,8 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "hora em português" => Some(english::time(s(0))),
         "conversa em inglês" => {
             let (mut now, mut d) = (moment(s(0)), diary::Diary::default());
+            // The tests of the C# are of someone in Brazil that reads English.
+            lang::place("R$", false);
             Some(lang::within(true, || talked(&mut d, &mut now, s(1))).join(" ¦ "))
         }
         "chamada" => tools::meant(s(0)).map(|(name, with)| {

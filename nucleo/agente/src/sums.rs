@@ -305,6 +305,7 @@ fn write(l: &[Part]) -> String {
             (Number(n), _) => say(n),
             (Fraction(1), _) => "×".to_owned(),
             (Fraction(n), _) => format!("× 1/{n} ×"),
+            (PercentOf, _) => t("% de"),
             _ => sign(p).to_owned(),
         };
         let close = matches!(p, Square | Cube | Close | PercentOf) || matches!(was, Open | Root);
