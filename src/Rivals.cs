@@ -76,7 +76,9 @@ namespace BoxBox
         }
         /// It leaves without the window of another program: Windows removes it, and that takes a while.
         internal static bool Straight(Loads.Load x) { return x.Source == "Xbox" && Doors.Leaves(x.Folder) != null; }
-        internal static Func<Loads.Load, bool> Runs = delegate(Loads.Load x) { foreach (Process p in Process.GetProcesses()) using (p) try { if (p.SessionId > 0 && x.Folder != null && p.MainModule.FileName.StartsWith(x.Folder + "\\", StringComparison.OrdinalIgnoreCase)) return true; } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { } return false; };
+        /// A program of Xbox may show the folder where it was installed or the one Windows made for the package.
+        internal static bool Within(string at, string folder, string whole) { return at != null && (!string.IsNullOrEmpty(folder) && at.StartsWith(folder + "\\", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrEmpty(whole) && at.IndexOf("\\WindowsApps\\" + whole + "\\", StringComparison.OrdinalIgnoreCase) >= 0); }
+        internal static Func<Loads.Load, bool> Runs = delegate(Loads.Load x) { string whole = x.Source == "Xbox" ? Doors.Leaves(x.Folder) : null; foreach (Process p in Process.GetProcesses()) using (p) try { string at = p.SessionId > 0 && x.Folder != null ? ThrottleStop.PathOf(p.Id) : null; /* only the name is asked: a game with protection against cheats does not let anyone look inside it */ if (Within(at, x.Folder, whole)) return true; } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { } return false; };
         /// Removes one with the program of its own store, or with Windows for the ones of Xbox. Nothing is erased from here. null: it opened, or it left.
         public static string Leave(Loads.Load x)
         {

@@ -133,7 +133,7 @@ Rules:
         internal static bool Stands(string line, string says, string screen)
         {
             Func<string, string> bare = delegate(string s) { return Regex.Replace(Talk.Plain(Regex.Replace(s ?? "", @"^\s*\d+ (?:texto|item|caixa|opção|botão|link|menu|aba|campo|escrito|título)? ?|\[[^\]]*\]", "")), "[^a-z0-9]+", ""); }; string a = bare(line), b = bare(says);
-            foreach (string row in (screen ?? "").Split('\n')) { if (row.StartsWith("Janela: ", StringComparison.Ordinal)) continue; string r = bare(row); if (r.Length < 2) continue; if (a.Length > 1 && (r.Contains(a) && a.Length * 2 > r.Length || r.Length > 7 && Talk.Distance(a, r) <= 2) || r.Length > 9 && b.Contains(r)) return true; } return false;
+            foreach (string row in (screen ?? "").Split('\n')) { if (row.StartsWith("Janela: ", StringComparison.Ordinal)) continue; string r = bare(row); if (r.Length < 2) continue; if (a.Length > 1 && (r.Contains(a) && a.Length * 2 > r.Length || r.Length > 7 && Talk.Distance(a, r) <= 2 && Regex.Replace(a, "[a-z]+", " ") == Regex.Replace(r, "[a-z]+", " ") /* a number with one digit off is another number */) || r.Length > 9 && b.Contains(r)) return true; } return false;
         }
         /// It lost its way: a click on nothing, a key that leaves the program, or the same step again after it did not work. Each try of this kind costs it ten seconds, and a closed question costs two.
         /// To a question it has often written the answer in its thoughts and then goes on to click: it is asked for the answer. To a request, which thing on the screen leads there. Whatever comes from here goes through the same locks as any other step. The lines to follow.

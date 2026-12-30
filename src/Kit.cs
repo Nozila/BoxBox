@@ -43,7 +43,7 @@ namespace BoxBox
             }
         }
         /// The answer in the size it may have. When it is the work itself, looked at before it goes; a question back to the person is not.
-        internal string Finish(string said, int words) { if (craft == null || craft.Work != null || begun || Waiting != null) return Ai.Trim(said, words); string s = Ai.Trim(said, a.Spoken ? words : Craft.Room); return s.EndsWith("?") && Talk.Words(s).Count < 40 ? s : craft.Polish(s, Read, a.Spoken ? words : Craft.Room, a.Step); }
+        internal string Finish(string said, int words) { if (craft == null || craft.Work != null || begun || Waiting != null) return Ai.Trim(said, words); string s = Ai.Trim(said, a.Spoken ? words : Craft.Room); if (craft.Kind != null) return s; /* the file was not made: what is said now is about that, and not the work */ return s.EndsWith("?") && Talk.Words(s).Count < 40 ? s : craft.Polish(s, Read, a.Spoken ? words : Craft.Room, a.Step); }
         /// What is said after the answer about how good it came out, and kept for the person to change. Nothing when nothing was made.
         internal string Close() { if (craft == null || craft.Work == null) return ""; Craft.Keep(craft, a); return a.Spoken ? craft.Brief : craft.Tail; }
         /// What is waiting for a yes, in the words the user must see. null when nothing is.
