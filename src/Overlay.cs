@@ -22,7 +22,7 @@ namespace BoxBox
         public const int Styles = 0x80000 | 0x80 | 0x8000000 | 0x8 | 0x20; // layered, no taskbar button, never takes the focus, on top, clicks go through
         readonly SynchronizationContext ui; readonly Action next, test, hide; readonly object gate = new object(); Config config; Stats stats; int game; bool visible, disposed; readonly Grip grip = new Grip(); int heldX = -1, heldY, wasX, wasY; Rectangle last, room; public Action<int, int> Placed;
         public bool Visible { get { return visible; } }
-        public Overlay(Action onNext, Action onTest, Action onHide) { ui = SynchronizationContext.Current; next = onNext; test = onTest; hide = onHide; CreateParams p = new CreateParams(); p.Caption = Lang.T("Box Box sobre o jogo"); p.Style = unchecked((int)0x80000000); p.ExStyle = Styles; CreateHandle(p); grip.Moved = Carry; slide.Interval = 30; slide.Tick += delegate { Slide_(); }; pulse.Interval = 2000; pulse.Tick += delegate { Pulse_(); }; pulse.Start(); }
+        public Overlay(Action onNext, Action onTest, Action onHide) { ui = SynchronizationContext.Current; next = onNext; test = onTest; hide = onHide; CreateParams p = new CreateParams(); p.Caption = Lang.T("Box Box sobre o jogo"); p.Style = unchecked((int)0x80000000); p.ExStyle = Styles; CreateHandle(p); grip.Moved = Carry; slide.Interval = 30; slide.Tick += delegate { Slide_(); }; pulse.Interval = 2000; pulse.Tick += delegate { Pulse_(); }; } // it only beats while the plate is on the screen
         /// Follows the hand at once, without drawing the panel again. The new place is kept when it is let go.
         void Carry(int x, int y, bool done) { Config c; lock (gate) c = config; if (c == null) return; if (heldX < 0) { wasX = c.Hud.X; wasY = c.Hud.Y; } heldX = x; heldY = y; int gap = (int)(c.Hud.Edge * scale); last.Location = new Point(room.X + gap + (room.Width - 2 * gap - last.Width) * x / 100, room.Y + gap + (room.Height - 2 * gap - last.Height) * y / 100); SetWindowPos(Handle, new IntPtr(-1), last.X, last.Y, 0, 0, 0x11); grip.Carried(last.Location); if (done && Placed != null) Placed(x, y); }
         float scale = 1;
@@ -41,11 +41,11 @@ namespace BoxBox
         public void Check(bool fresh)
         {
             if (disposed) return; Config c; Stats s; int g, id; lock (gate) { c = config; s = stats; g = game; } IntPtr w = GetForegroundWindow(); Box b = new Box(); GetWindowThreadProcessId(w, out id); bool on = c != null && Wanted(c, s) && g != 0 && id == g && GetWindowRect(w, out b);
-            if (!on) { if (visible) { visible = false; ShowWindow(Handle, 0); } grip.Stop(); heldX = -1; return; } if (grip.Holding) return; if (visible && !fresh) return; string now = c.Overlay + "," + s.Test + s.Say + s.Spoken; if (visible && s.Test == 0 && now == dress && c.Hud.Every > 1 && unchecked(Environment.TickCount - drawn) < c.Hud.Every * 1000 - 300) return; dress = now; drawn = Environment.TickCount;
+            if (!on) { if (visible) { visible = false; pulse.Stop(); ShowWindow(Handle, 0); } grip.Stop(); heldX = -1; return; } if (grip.Holding) return; if (visible && !fresh) return; string now = c.Overlay + "," + s.Test + s.Say + s.Spoken; if (visible && s.Test == 0 && now == dress && c.Hud.Every > 1 && unchecked(Environment.TickCount - drawn) < c.Hud.Every * 1000 - 300) return; dress = now; drawn = Environment.TickCount;
             Rectangle screen = Screen.FromHandle(w).Bounds, area = Rectangle.Intersect(screen, Rectangle.FromLTRB(b.L, b.T, b.R, b.B)); if (area.Width < 300 || area.Height < 200) return; float k = Math.Max(.8f, screen.Height / 1080f);
             if (heldX >= 0 && (c.Hud.X != wasX || c.Hud.Y != wasY)) heldX = -1; // the settings already have the place it was dropped at
             room = area; scale = k; fold.Take(c, s, !visible || !Moves); Paint(c); if (fold.Moving && !slide.Enabled) slide.Start();
-            if (!visible) { visible = true; ShowWindow(Handle, 8); } SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13);
+            if (!visible) { visible = true; pulse.Start(); ShowWindow(Handle, 8); } SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13);
             if (c.Hud.Grip) grip.Follow(last, area, (int)(c.Hud.Edge * k), k, Palette.Get(c.Palette).Dark.Accent); else grip.Stop();
         }
         readonly Unfold fold = new Unfold(); readonly System.Windows.Forms.Timer slide = new System.Windows.Forms.Timer(); [DllImport("user32")] static extern bool SystemParametersInfo(int what, int a, out int yes, int b);

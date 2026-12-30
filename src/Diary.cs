@@ -80,7 +80,7 @@ namespace BoxBox
         {
             using (Mutex m = new Mutex(false, "BoxBox.Diary"))
             {
-                try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Diary d = Load(file); int[] held = d.Held, now; change(d); now = d.Held; bool less = false; for (int i = 0; i < held.Length; i++) less |= now[i] < held[i]; saved = !d.Dirty || Store.Write(file, d.Json(), !less); if (less && saved) try { File.Delete(file + Store.Copy); } catch (IOException) { } catch (UnauthorizedAccessException) { } d.Dirty = false; if (saved && d.Setup.Past) Past.Add(Path.GetDirectoryName(file), d.Fallen); d.Fallen.Clear(); return d; } finally { m.ReleaseMutex(); }
+                try { m.WaitOne(); } catch (AbandonedMutexException) { } try { Diary d = Load(file); int[] held = d.Held, now; change(d); now = d.Held; bool less = false; for (int i = 0; i < held.Length; i++) less |= now[i] < held[i]; if (d.Setup.Past && d.Fallen.Count > 0 && !Past.Add(Path.GetDirectoryName(file), d.Fallen)) d.Talk.InsertRange(0, d.Fallen); /* the old ones first: a sentence is always in at least one of the two files */ saved = !d.Dirty || Store.Write(file, d.Json(), !less); if (less && saved) try { File.Delete(file + Store.Copy); } catch (IOException) { } catch (UnauthorizedAccessException) { } d.Dirty = false; d.Fallen.Clear(); return d; } finally { m.ReleaseMutex(); }
             }
         }
         public void Heard(bool mine, string text, DateTime now) { Heard(mine, text, now, null); }

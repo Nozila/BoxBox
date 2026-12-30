@@ -85,7 +85,7 @@ namespace BoxBox
         /// Empty erases it. False when the disk refused.
         /// The one in use understands pictures. A model of this computer may only read text.
         internal static bool Sees { get { return Relief.Sight(Thinker.Now); } }
-        public static bool Keep(string value) { try { value = (value ?? "").Trim(); key = null; lock (rest) rest.Clear(); if (value == "") { File.Delete(file); return true; } File.WriteAllBytes(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
+        public static bool Keep(string value) { try { value = (value ?? "").Trim(); key = null; lock (rest) rest.Clear(); if (value == "") { File.Delete(file); return true; } Store.Put(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser), false); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (CryptographicException) { return false; } }
         /// null when the key works; otherwise what went wrong.
         public static string Test() { try { if (Said(By(Thinker.Now.Use, Quick, "Responda apenas: ok", "ping", null, null, "minimal", 200, 12000)) == "") throw new AiError(-2); return null; } /* the one being tested, and nobody in its place */ catch (AiError e) { e.Which = e.Which ?? Thinker.Now.Model(Thinker.Now.Use); return e.Say; } }
 

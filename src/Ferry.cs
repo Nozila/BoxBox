@@ -23,7 +23,7 @@ namespace BoxBox
         public sealed class Away { public string Name { get; set; } public string Link { get; set; } public string Real { get; set; } }
         const string Sheet = "mudanca-loja.json", Book = "mudados.json"; internal const string Shelf = "BoxBoxJogos"; static List<Away> known; static DateTime knownAt;
         static string File_(string name) { return Path.Combine(Path.GetDirectoryName(Note), name); }
-        static T Load_<T>(string name) where T : class { try { return File.Exists(File_(name)) ? Ai.Js().Deserialize<T>(File.ReadAllText(File_(name))) : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } }
+        static T Load_<T>(string name) where T : class { try { return File.Exists(File_(name)) ? Ai.Js().Deserialize<T>(Store.Text(File_(name))) : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } }
         static void Write(Cargo t, string step) { t.Step = step; if (!Store.Write(File_(Sheet), Ai.Js().Serialize(t))) throw new IOException(Sheet); }
 
         [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)] static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr security, uint how, uint flags, IntPtr like);

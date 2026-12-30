@@ -21,7 +21,7 @@ namespace BoxBox
         static string folder; public static void Look(string where) { folder = where; }
         /// Replaced by the tests: method, path and body; gives back the answer.
         internal static Func<string, string, string, string> Fake; internal static House Test;
-        public static House Now { get { if (Test != null) return Test; try { string f = folder == null ? null : Path.Combine(folder, File_); House h = f == null || !File.Exists(f) ? null : new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<House>(File.ReadAllText(f)); if (h != null && h.All != null) { h.All.RemoveAll(delegate(Gadget g) { return Guards(g.Id, g.Name); }); return h; } } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new House(); } }
+        public static House Now { get { if (Test != null) return Test; try { string f = folder == null ? null : Path.Combine(folder, File_); House h = f == null || !File.Exists(f) ? null : new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<House>(Store.Text(f)); if (h != null && h.All != null) { h.All.RemoveAll(delegate(Gadget g) { return Guards(g.Id, g.Name); }); return h; } } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new House(); } }
         public static bool On { get { return Fake != null || !string.IsNullOrEmpty(Now.Address) && Thinker.Has(Slot); } }
         public static bool Keep(House h) { return folder != null && Store.Write(Path.Combine(folder, File_), new JavaScriptSerializer().Serialize(h)); }
         static string Send(string address, string method, string path, string body)

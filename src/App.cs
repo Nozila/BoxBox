@@ -40,14 +40,21 @@ namespace BoxBox
 
         public Ui(Link l, bool light, Book sample)
         {
-            link = l; version = link.Version; config = link.Read(); if (sample != null) { example = true; Glide.Still = true; book = sample; } dark = sample == null ? Dark : !light; Scene.Wear = Palette.Get(config.Palette); Scene.Load(null, dark);
-            using (Stream x = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) Window = (Window)XamlReader.Load(Lang.Xaml(x));
+            link = l; version = link.Version; config = link.Read(); if (sample != null) { example = true; Glide.Still = true; book = sample; } dark = sample == null ? Dark : !light; Scene.Wear = Palette.Get(config.Palette);
+            // What lies behind is almost a million points, and none of it needs the window: it is made while the window is read, and whoever is slower sets the time. A sample is made in order, because other samples may be listening.
+            System.Threading.Tasks.Task behind_ = null; if (sample == null) behind_ = System.Threading.Tasks.Task.Factory.StartNew(delegate { Scene.Load(null, dark); }); else Scene.Load(null, dark);
+            using (Stream x = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) Window = (Window)XamlReader.Load(Lang.Xaml(x)); if (behind_ != null) behind_.Wait();
             { Grid veil = Get<Grid>("Veil"), pages = Get<Grid>("Pages"); Brush mask = veil.OpacityMask; veil.OpacityMask = null; pages.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(delegate { Brush want = Glass.Still(pages) ? null : mask; if (veil.OpacityMask != want) veil.OpacityMask = want; })); } if (sample != null) diary = SampleDiary(); Theme(); DrawKeys(); Names_(); Wire(); WireTalk(); WireVoice(); WireTabs(); WireRenew(); WireShelf(); if (sample != null) Shelve(SampleOwned(), 0); if (sample != null) { routines = SampleRoutines(); diary.Chores = SampleChores(); diary.Goals = SampleGoals(); ledger = SampleLedger(); moved_ = SampleMoved(); } Tabs_(); if (link.Stats.Game == null) page = Area.First(config, true); Frame(); Show(); if (sample == null) Read(); Page(page);
             preview.Interval = TimeSpan.FromMilliseconds(66); preview.Tick += delegate { Paint(); }; if (!example) Glide.Away = delegate { return Window.WindowState == WindowState.Minimized || Glide.Covered(new WindowInteropHelper(Window).Handle); };
-            // Full rate only while someone is using the window, slow behind other programs, stopped when minimized.
-            Window.Activated += delegate { preview.Interval = TimeSpan.FromMilliseconds(66); Awake(true); Attend_(true); Refresh_(); };
-            Window.Deactivated += delegate { preview.Interval = TimeSpan.FromMilliseconds(250); Awake(false); };
+            // Full rate only while someone is using the window, slow behind other programs, slower behind a game, and only the orders of the rest when minimized.
+            Window.Activated += delegate { Pace_(); Awake(true); Attend_(true); Refresh_(); };
+            Window.Deactivated += delegate { Pace_(); Awake(false); }; Window.StateChanged += delegate { Pace_(); };
             preview.Start();
+        }
+
+        void Pace_()
+        {
+            bool low = Window.WindowState == WindowState.Minimized; TimeSpan t = TimeSpan.FromMilliseconds(Repose.Window(Window.IsActive, low, Glide.Playing)); if (preview.Interval != t) { preview.Interval = t; tick = 0; } if (beat == null) return; t = TimeSpan.FromMilliseconds(Math.Max(250, t.TotalMilliseconds)); if (beat.Interval != t) beat.Interval = t; if (low == beat.IsEnabled) beat.IsEnabled = !low; // minimized, none of what it does is seen
         }
 
         // ---- keyboard preview
@@ -85,7 +92,7 @@ namespace BoxBox
             if (link.Version != version) { version = link.Version; config = link.Read(); Corrected(); shownGames = null; Show(); } // changed from the tray menu
             int ask = link.Page; if (ask > 0 && ask <= Link.Pages.Length) { string to = Link.Pages[ask - 1]; bool own = to == "assist" || to == "areas"; if (own || to == "settings") Part(own ? to : "general"); Page(own ? "settings" : to); if (to == "talk") { TalkHome(true); TalkPage_(); } }
             if (Window.WindowState == WindowState.Minimized) return;
-            if (tick-- <= 0) { tick = preview.Interval.TotalMilliseconds > 100 ? 3 : 14; if (Live(page)) ShowStats(link.Stats); else if (page == "hud" && !dragging) { last = link.Stats; Stage(); } else if (page == "desk") { last = link.Stats; Followers_(); } else if (page == "reels") { last = link.Stats; ReelState(); if (++reelTicks % 5 == 0) ReadReels(); } bool play = (Live(page) || page == "hud" || page == "desk" || page == "reels" ? last : link.Stats).Game != null; if (play != Glide.Playing) { Glide.Playing = play; Live(Window.IsActive); } if (bookTick-- <= 0) { bookTick = 5; Read(); } }
+            if (tick-- <= 0) { tick = preview.Interval.TotalMilliseconds > 900 ? 0 : preview.Interval.TotalMilliseconds > 100 ? 3 : 14; if (Live(page)) ShowStats(link.Stats); else if (page == "hud" && !dragging) { last = link.Stats; Stage(); } else if (page == "desk") { last = link.Stats; Followers_(); } else if (page == "reels") { last = link.Stats; ReelState(); if (++reelTicks % 5 == 0) ReadReels(); } bool play = (Live(page) || page == "hud" || page == "desk" || page == "reels" ? last : link.Stats).Game != null; if (play != Glide.Playing) { Glide.Playing = play; Live(Window.IsActive); Pace_(); } if (bookTick-- <= 0) { bookTick = 5; Read(); } }
             string error = link.Error; Say("MatchNote", config.Match && Fails_ ? Lang.T("A conversa com os aparelhos com luz falhou. Tento de novo sozinho.") : config.Match && last != null && last.Lamps != null ? last.Lamps : config.Match && !example || Waits_ ? Lang.T("Procurando os aparelhos com luz.") : Lang.T("Teclado, mouse e microfone com luz seguem o mesmo efeito, ao mesmo tempo. Vale para Logitech, a família Redragon, teclados com QMK e o que aceita a Iluminação Dinâmica do Windows.")); bool plain = link.KeyboardType == 0 && error != null; if (plain != plainBoard) { plainBoard = plain; Tabs_(); Page(page); } Notice_((plain ? null : error) ?? Failing); if (plain) foreach (string n in new string[] { "BoardCard", "BatteryHead", "BatteryCard" }) Get<FrameworkElement>(n).Visibility = Visibility.Collapsed; if (page != "desk") return; Rgb[] shown = link.ReadColors(); Glow_(shown[2]);
             for (int z = 0; z < 3; z++) { glow[z].Color = ToColor(shown[z]); rim[z].Color = ToColor(Rgb.Mix(new Rgb(.043, .047, .055), shown[z], .42)); }
         }

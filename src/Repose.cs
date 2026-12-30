@@ -20,6 +20,10 @@ namespace BoxBox
         internal static bool Steady(string effect) { return effect == "wave" || effect == "palette"; }
         /// Colours per second for those, so that every one of them is a new colour: more than that would only repeat the last one now and then, which is what looks like a stumble. bright: 0 to 1.
         internal static double Even(double most, string effect, double speed, double bright) { return !Steady(effect) || most <= 8 ? most : Math.Max(8, Math.Min(most, Renderer.Rate(speed) * .2 * 6 * 255 * .78 * bright / 3)); }
+        /// Seconds until the next look at a light in which nothing moves. closed: locked or switched off, and whatever changes that wakes it. The ones that wait for a key or a new setting are woken too; the look is only for the time without a touch and for a colour that another program changed.
+        internal static double Still(string effect, bool visible, double dim, bool closed) { return dim == 0 && !visible ? closed ? 30 : 1 : visible && dim == 1 && (effect == "static" || effect == "typing" || effect == "keys") ? 5 : .1; }
+        /// Milliseconds between two looks of the window at what the rest says. Behind a game or minimized, once a second: the numbers change once a second too.
+        internal static int Window(bool active, bool minimized, bool playing) { return minimized || playing && !active ? 1000 : active ? 66 : 250; }
         /// With the screen off, the light that only decorates stands still in the colour it had. The ones that answer to something (sound, keys, use, heat) go on.
         internal static bool Holds(string effect, bool dark, bool lit) { return dark && lit && (effect == "wave" || effect == "palette" || effect == "aurora" || effect == "breath" || effect == "heart" || effect == "fire" || effect == "storm" || effect == "screen"); }
         /// The assistant on the taskbar blinks for somebody.
