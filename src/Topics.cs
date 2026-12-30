@@ -52,7 +52,7 @@ namespace BoxBox
         }
         const string Points = @"\b(?:isso|isto|esse|essa|esses|essas|ele|ela|eles|elas|dele|dela|deles|delas|disso|desse|dessa|nisso|nesse|nessa|ali|la|assim|aquele|aquela|it|that|this|them|there)\b";
         /// "Qual é a capital da Austrália e quantas pessoas moram lá?": what "lá" points at is in the sentence itself, so it needs nothing from before.
-        static string Settled(string p) { Match m = Regex.Match(p, @"^(.+?) (?:e|and) (.+)$"); return m.Success && Recall.Stems(m.Groups[1].Value).Count > 1 && !Regex.IsMatch(m.Groups[1].Value, Points) ? m.Groups[1].Value + " e " + Regex.Replace(m.Groups[2].Value, Points, "").Trim() : p; }
+        static string Settled(string p) { Match m = Regex.Match(p, @"^(.+) (?:e|and) (.+)$"); return m.Success && Recall.Stems(m.Groups[1].Value).Count > 1 && !Regex.IsMatch(m.Groups[1].Value, Points) ? m.Groups[1].Value + " e " + Regex.Replace(m.Groups[2].Value, Points, "").Trim() : p; }
         static string Worded(Diary d, string text, DateTime now, bool quick)
         {
             if (taker == d && taken != null) { string to = taken; taker = null; taken = null; if (Get(d, to) != null) { d.Into = null; d.Picked = d.Unsure = d.Aloud = false; return to; } }

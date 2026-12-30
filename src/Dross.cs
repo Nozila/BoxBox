@@ -78,7 +78,7 @@ namespace BoxBox
         }
         static int Count(List<string> w, string among) { return w.FindAll(delegate(string x) { return Talk.In(x, among); }).Count; }
         const string Hers = "the is are was were of and for with that this you your it have has can will from by be not", Ours = "de que os um uma em na da dos das para pra com nao por se mais como sao voce e ou seu sua";
-        static bool Foreigner(string t, string about, string asked) { if (Lang.En || English_.IsMatch(Talk.Plain(about)) || Coding.IsMatch(Talk.Plain(about))) return false; List<string> w = Talk.Words(t), q = Talk.Words(asked ?? ""); int en = Count(w, Hers); return w.Count >= 6 && en >= 3 && en > Count(w, Ours) * 2 && Count(q, Hers) <= Count(q, Ours); }
+        static bool Foreigner(string t, string about, string asked) { if (Lang.En || English_.IsMatch(Talk.Plain(about)) || Coding.IsMatch(Talk.Plain(about))) return false; List<string> w = Talk.Words(t), q = Talk.Words(asked ?? ""); int en = Count(w, Hers); return w.Count >= 6 && en >= 3 && en > Count(w, Ours) * 2 && Count(q, Hers + " how what who when where why which does did i an my") <= Count(q, Ours); }
         /// The same thing again and again: the model could not find the end.
         static bool Stuck(string t)
         {

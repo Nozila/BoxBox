@@ -94,7 +94,7 @@ namespace BoxBox
         /// The one of the catalogue to talk with: it fits, it is not here yet, and it was not made only for the screen. One that was seen talking comes first; then the most complete. null when none fits.
         internal static Gguf Suggest(double video, double ram, long free, bool calm, List<Gguf> here)
         {
-            if (calm) video = 0; for (int fit = 0; fit < 2; fit++) { Gguf b = null; foreach (Gguf g in Gguf.Shelf_) { Gguf x = g; if (Native.Trained.Contains(g.Id) || g.Id.StartsWith("fara") || here.Exists(delegate(Gguf h) { return h.Id == x.Id; }) || Gguf.Fit(g.Bytes, video, ram) != fit || free >= 0 && g.Bytes + Gguf.Spare > free) continue; bool seen = Gguf.Trials.ContainsKey(g.Id), had = b != null && Gguf.Trials.ContainsKey(b.Id); if (b == null || seen && !had || seen == had && (fit == 0 ? g.Bytes > b.Bytes : g.Bytes < b.Bytes)) b = g; } if (b != null) return b; } return null;
+            if (calm) video = 0; for (int fit = 0; fit < 2; fit++) { Gguf b = null; foreach (Gguf g in Gguf.Shelf_) { Gguf x = g; if (Native.Trained.Contains(g.Id) || g.Id.StartsWith("fara") || here.Exists(delegate(Gguf h) { return h.Id == x.Id; }) || Gguf.Fit(g.Bytes, video, ram) != fit || free >= 0 && g.Bytes + Gguf.Spare > free) continue; bool seen = Gguf.Trials.ContainsKey(g.Id), had = b != null && Gguf.Trials.ContainsKey(b.Id); if (b == null || (fit == 1 ? g.Bytes < b.Bytes /* out of the card, only the lightest answers in time */ : seen && !had || seen == had && g.Bytes > b.Bytes)) b = g; } if (b != null) return b; } return null;
         }
 
         // ---- measuring
