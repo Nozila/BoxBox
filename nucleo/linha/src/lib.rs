@@ -4,6 +4,7 @@
 pub mod bell;
 pub mod book;
 pub mod console;
+pub mod crew;
 pub mod drawer;
 pub mod engine;
 pub mod errands;

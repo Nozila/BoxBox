@@ -11,6 +11,23 @@ use std::time::Duration;
 /// How long between one look and another at whether it was asked to stop.
 const BEAT: Duration = Duration::from_millis(100);
 
+thread_local!(static HUSHED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
+
+/// While `f` runs, in this thread, nothing is said beside: it works by itself, and somebody may be writing in the terminal.
+pub fn hushed<T>(f: impl FnOnce() -> T) -> T {
+    let was = HUSHED.replace(true);
+    let out = f();
+    HUSHED.set(was);
+    out
+}
+
+/// Beside the answer, for the person to know.
+pub fn aside(what: &str) {
+    if !HUSHED.get() {
+        eprintln!("{}", shown(what));
+    }
+}
+
 /// What is written in the terminal, without what could change it: a window can have any name, also one that erases the question
 /// or writes it backwards.
 pub fn shown(s: &str) -> String {

@@ -246,6 +246,18 @@ namespace BoxBox
                 case "apresentação": return Shown_(a(0));
                 case "disco planilha": return Sheet_(a(0), a(1), a(2));
                 case "diz que fez": return Brain.Claims(a(0)) ? "sim" : "não";
+                case "tarefa marcada": { DateTime now = DateTime.Parse(a(1), CultureInfo.InvariantCulture); string rest; Chore c = Chore.Schedule(a(0), now, out rest); return c == null ? null : c.When + " | " + c.Next + " | " + rest; }
+                case "uma vez só": { DateTime now = DateTime.Parse(a(1), CultureInfo.InvariantCulture); string rest; Chore c = Chore.Single(a(0), now, out rest); return c == null ? null : c.Once + " | " + rest; }
+                case "fica de olho": { Chore c = Chore.Watch(a(0), DateTime.Parse(a(1), CultureInfo.InvariantCulture)); return c == null ? null : c.Eye + " | " + c.Every; }
+                case "tarefas": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); return string.Join(" ¦ ", Tasked_(new Diary(), ref now, a(1)).ToArray()); }
+                case "tarefas na hora":
+                    {
+                        DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture), from = now; Diary d = new Diary(); Tasked_(d, ref now, a(1)); List<string> o = new List<string>(); foreach (string m in a(2).Split(','))
+                        {
+                            DateTime at = from.AddMinutes(int.Parse(m)); Around r = new Around(); r.Now = at; List<string> say = Chore.Due(d, at).ConvertAll<string>(delegate(Chore c) { Chore.Outcome x = c.Run(r, false); c.Settle(d); return x.Say ?? "quieta"; }); o.Add((say.Count == 0 ? "nada" : string.Join(" + ", say.ToArray())) + " [" + string.Join("; ", d.Chores.ConvertAll<string>(delegate(Chore c) { return c.State(at); }).ToArray()) + "]");
+                        }
+                        return string.Join(" ¦ ", o.ToArray());
+                    }
                 case "conversa": case "caderno": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); List<string> said = Talked_(d, ref now, a(2)); return what == "conversa" ? string.Join(" ¦ ", said.ToArray()) : Dump_(d); }
                 case "toca":
                     {
@@ -281,6 +293,7 @@ namespace BoxBox
                 case "foi aplicado": return Landed.Applied(a(0), a(1), Rows_(a(2)), a(3));
                 case "quem faz o quê": return Landed.Role(a(0), a(1));
                 case "item do pedido": { List<string> past = new List<string>(a(2).Split('|')); return Landed.Entry(a(0), Window_(a(1), "app.exe"), delegate(string n) { return past.Contains(n); }); }
+                case "pergunta": return Runner.Asks(a(0)) ? "sim" : "não";
                 case "contado aqui": switch (a(0)) { case "quantos": return Landed.Tally(a(1), a(2)); case "na frente": return Landed.Lead(a(1), a(2)); case "acabou": return Landed.Out(a(1), a(2)); case "subiu": return Landed.Rose(a(1), a(2)); case "tem": return Landed.Stocked(a(1), a(2)); case "falta": return Landed.Lacks(a(1), a(2)); case "vizinho": return Landed.Ahead(a(1), a(2)); case "período": return Landed.Period(a(1), a(2)); case "paga": return Landed.Pays(a(1), a(2)); } break;
                 case "o certo ao lado":
                     {
@@ -353,6 +366,15 @@ namespace BoxBox
         static List<string> Rows_(string s) { return new List<string>(s.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries)); }
 
         /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
+        static List<string> Tasked_(Diary d, ref DateTime now, string all)
+        {
+            List<string> o = new List<string>(); foreach (string part in all.Split('¦'))
+            {
+                string x = part.Trim(); System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(x, @"^\+(\d+) "); if (m.Success) { now = now.AddMinutes(int.Parse(m.Groups[1].Value)); x = x.Substring(m.Length); }
+                Around r = new Around(); r.Now = now; r.Config = new Config(); r.Stats = new Stats(); Reply y = Chore.Later_(x, d, r) ?? Chore.Answer(x, " " + string.Join(" ", Talk.Words(x).ToArray()) + " ", d, r); o.Add(y == null ? "nada" : y.Text.Replace("\n", " / "));
+            }
+            return o;
+        }
         static List<string> Talked_(Diary d, ref DateTime now, string all)
         {
             List<string> o = new List<string>(); foreach (string part in all.Split('¦'))

@@ -22,6 +22,8 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("alarme", "Marca um alarme.", &[("hora", true, "0 a 23"), ("minuto", false, "0 a 59"), ("amanha", false, "true se for amanhã"), ("nome", false, "nome curto")]),
     ("anotar", "Guarda uma nota.", &[("texto", true, "a nota")]),
     ("procurar_guardado", "Procura em notas, memórias e conversas antigas.", &[("termo", true, "palavras do que procurar"), ("dias", false, "quantos dias para trás, padrão 90")]),
+    ("agendar_tarefa", "Agenda algo para o Box Box fazer sozinho, repetido ou uma vez só, ou vigia uma cotação ou página.", &[("frase", true, "uma frase completa, como: todo dia às 8h me diz o tempo, ou: amanhã às 8h abre o YouTube, ou: toda segunda às 9h me lembra de pagar o aluguel, ou: me avisa quando o dólar passar de 6, ou: me avisa quando a página exemplo.com mudar")]),
+    ("tarefas_agendadas", "Lista as tarefas agendadas, com a próxima vez e o último resultado.", &[]),
     ("arquivos", "Procura arquivos pelo nome, mostra o que ocupa espaço ou organiza uma pasta na hora. Nada é apagado e dá para desfazer.", &[("acao", true, "procurar, espaco ou organizar"), ("nome", false, "palavras do nome do arquivo"), ("pasta", false, "downloads, área de trabalho, documentos, imagens, vídeos ou músicas"), ("por", false, "tipo ou mes")]),
     ("mexer_em_arquivos", "Move, copia, muda o nome ou manda para a Lixeira arquivos que a pessoa citou. Mover, copiar e renomear acontece na hora e dá para desfazer; para a Lixeira ela vê a lista e decide.", &[("acao", true, "mover, copiar, renomear ou lixeira"), ("nomes", true, "nome ou caminho de cada arquivo, separados por |"), ("para", false, "a pasta de destino, como Documentos/Notas, ou o nome novo")]),
     ("ler_arquivo", "Lê o que está escrito em um arquivo da pessoa: texto, Word, Excel, PowerPoint ou PDF.", &[("nome", true, "nome ou caminho, como aparece em arquivos")]),
@@ -52,8 +54,6 @@ pub const ELSEWHERE: &[(&str, &str)] = &[
     ("rede_e_cameras", "o que é da rede de casa e das câmeras"),
     ("ler_emails", "ler e-mail"),
     ("escrever_email", "mandar e-mail"),
-    ("agendar_tarefa", "o que se repete ou espera algo acontecer"),
-    ("tarefas_agendadas", "a lista de tarefas que se repetem"),
     ("criar_meta", "o trabalho longo em segundo plano"),
     ("dividir_em_partes", "dividir um pedido em partes"),
     ("terminal", "rodar comandos"),
@@ -74,7 +74,7 @@ pub fn listed(windows: bool, careful: bool) -> String {
         }
         s += if fields.is_empty() { "" } else { "." };
     }
-    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, tarefas que se repetem, metas, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
+    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, metas, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
 }
 
 /// The answer to a call of something that this one does not have. None: it has it, or nobody does.

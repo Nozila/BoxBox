@@ -9,18 +9,22 @@ use crate::clock::{next, say, when, Moment};
 use crate::diary::{amount, is, number, said, text, time, Diary};
 use crate::facts::COINS;
 use crate::json::Json;
-use crate::lang::t;
+use crate::english;
+use crate::lang::{en, t};
 use crate::mind::trim;
 use crate::page;
 use crate::past;
 use crate::proof;
 use crate::recall::find;
+use crate::reflex::Home;
 use crate::rx::rx;
 use crate::shelf;
 use crate::sums;
 use crate::talk::{lower, money, prefix, upper};
+use crate::tasks;
 use crate::tr;
 use crate::tools::{calls, elsewhere, eval, written, Call};
+use crate::voice;
 use boxbox_guarda::text::{plain, units};
 use rust_decimal::Decimal;
 use std::cell::Cell;
@@ -101,7 +105,11 @@ pub struct Kit<'a> {
     thought: bool,
     /// What the tools gave, for whoever looks at the work.
     read: String,
+    /// A task is doing this by itself, and there is nobody to ask.
+    alone: bool,
 }
+
+const NOBODY: &str = "Isso precisa de um sim da pessoa, e não há ninguém agora. Continue sem isso e diga o que faltou.";
 
 const ASKED: &str = "Não faço isso na mesma resposta em que li uma página ou um arquivo. Diga à pessoa para pedir isso numa mensagem separada.";
 const SILENT: &str = "A IA não respondeu nada. Pergunte de novo.";
@@ -179,7 +187,7 @@ pub fn fetch(house: &dyn House, think: Option<Think>, source: &str, now: Moment)
 
 impl<'a> Kit<'a> {
     pub fn new(request: &'a str, now: Moment, house: &'a dyn House, windows: bool) -> Kit<'a> {
-        Kit { request, now, house, windows, closed: Cell::new(false), outside: Cell::new(false), done: Vec::new(), waiting: None, hand: None, pages: Vec::new(), past: Vec::new(), changed: Vec::new(), think: None, craft: None, thought: false, read: String::new() }
+        Kit { request, now, house, windows, closed: Cell::new(false), outside: Cell::new(false), done: Vec::new(), waiting: None, hand: None, pages: Vec::new(), past: Vec::new(), changed: Vec::new(), think: None, craft: None, thought: false, read: String::new(), alone: false }
     }
 
     // ---- work that can come out well or badly
@@ -216,6 +224,12 @@ impl<'a> Kit<'a> {
             return s;
         }
         c.polish(&s, &self.read, craft::ROOM, think, &|s| house.step(s))
+    }
+
+    /// Nobody is there to say yes.
+    pub fn alone(mut self) -> Kit<'a> {
+        self.alone = true;
+        self
     }
 
     /// What is said after the answer about how good it came out, and kept for the person to change. Nothing when nothing was made.
@@ -443,6 +457,8 @@ impl<'a> Kit<'a> {
                 }
                 house.files(&shelf::Files::Find(s(g, "nome")))
             }
+            "agendar_tarefa" => self.schedule(&s(g, "frase")),
+            "tarefas_agendadas" => tasks::told_to_ai(&house.diary(), now),
             "mexer_em_arquivos" => self.shift(g),
             "editar_planilha" => self.sheet(g),
             "ler_arquivo" => {
@@ -541,6 +557,41 @@ impl<'a> Kit<'a> {
         }
     }
 
+    /// The same as the person saying it. What works on the screen alone still waits for a yes.
+    fn schedule(&mut self, sentence: &str) -> String {
+        if self.alone {
+            return "Uma tarefa agendada não cria outra.".to_owned();
+        }
+        if self.outside.get() || self.closed.get() {
+            return ASKED.to_owned();
+        }
+        if proof::tells(sentence) {
+            return "Só a pessoa pode dizer isso.".to_owned();
+        }
+        let home = Home { windows: self.windows, ..Home::default() };
+        let acts = |s: &str| shelf::asked(s, &mut Diary::default(), self.now).is_none() && voice::acts(s, &home);
+        let able = tasks::Able { acts: &acts, lacks: &|_, _| None };
+        let turned = if en() { english::turn(sentence) } else { None };
+        let (now, mut asks, mut some) = (self.now, None, false);
+        let told = self.house.edit(&mut |d| {
+            let r = tasks::answer(turned.as_deref().unwrap_or(sentence), d, now, &able);
+            some = r.is_some();
+            match r {
+                Some(tasks::Reply::Says(says)) => says,
+                Some(tasks::Reply::Asks(data, ask)) => {
+                    asks = Some((data, ask));
+                    String::new()
+                }
+                None => "Não entendi quando, ou o quê. Escreva numa frase só, como: todo dia às 8h me diz o tempo.".to_owned(),
+            }
+        });
+        match (asks, told) {
+            (Some((data, ask)), Ok(_)) => self.wait(tasks::TOOL, &data, ask, "a pergunta"),
+            (_, Ok(says)) if !some => says,
+            (_, told) => self.did(told),
+        }
+    }
+
     /// The person asked for files to be moved, and nothing from outside was read in between.
     fn tidies(&self) -> bool {
         !self.closed.get() && !self.outside.get() && shelf::wanted(self.request, &self.house.diary(), self.now)
@@ -572,6 +623,9 @@ impl<'a> Kit<'a> {
 
     /// Puts the question to the person, one at a time.
     fn wait(&mut self, tool: &str, data: &Json, mut ask: String, sees: &str) -> String {
+        if self.alone {
+            return NOBODY.to_owned();
+        }
         if self.waiting.is_some() {
             return "Já há um pedido esperando a resposta da pessoa. Um de cada vez.".to_owned();
         }

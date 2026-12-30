@@ -145,6 +145,8 @@ mod tests {
             include_str!("hope.rs"),
             include_str!("inquiry.rs"),
             include_str!("landed.rs"),
+            include_str!("tasks.rs"),
+            include_str!("facts.rs"),
             include_str!("counted.rs"),
             include_str!("keen.rs"),
             include_str!("rather.rs"),

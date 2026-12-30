@@ -20,6 +20,19 @@ test "$("$1" conversa anota regar a horta)" = 'Anotado: regar a horta.'
 "$1" conversa minhas notas | grep -q '^• Regar a horta$'
 test -f "$BOXBOX_PASTA/conversa.json"
 "$1" conversa ajuda | grep -q '^• Arquivos: '
+# A task is marked, asked to be done now, and done by the one that stays open. One that would use the screen only asks.
+"$1" conversa todo dia às 8h me lembra de alongar | grep -q '^Combinado: todo dia às 8:00'
+"$1" conversa todo dia às 9h abre o navegador | grep -q '^Posso fazer isto sozinho'
+"$1" conversa muda a tarefa alongar para as 7h30 | grep -q 'todo dia às 7:30'
+"$1" conversa faz a tarefa alongar | grep -q '^Já vou fazer: '
+rang=$BOXBOX_PASTA/tocou.txt
+"$1" avisa < /dev/null > "$rang" & watch=$!
+for _ in $(seq 60); do if grep -q 'Alongar\.' "$rang"; then break; fi; sleep 0.5; done
+kill "$watch"; wait "$watch" || true
+cat "$rang"
+test "$(grep -c 'Alongar\.' "$rang")" = 1
+"$1" conversa minhas tarefas | grep -q 'todo dia às 7:30'
+"$1" conversa apaga a tarefa alongar | grep -q '^Apaguei a tarefa'
 "$1" idioma en | grep -q '^The conversation is in English'
 grep -q 'boxbox-linha do <request>' <<< "$("$1" --help)"
 plan=$("$1" do --plan-only rola para baixo)

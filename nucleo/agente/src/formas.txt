@@ -1,5 +1,6 @@
 # O que se pede em inglês, e o mesmo pedido em português, que é a língua das regras. As mesmas formas de src/English.cs, com a mesma
-# ordem: a primeira que serve decide. {1} é o primeiro grupo, e a letra depois dele diz como ele passa: t hora, a hora depois de "at",
+# ordem: a primeira que serve decide. As de mudar uma tarefa, fazer agora
+# e fazer uma vez só na hora marcada só existem aqui. {1} é o primeiro grupo, e a letra depois dele diz como ele passa: t hora, a hora depois de "at",
 # c valor, i itens, l idioma, e em que idioma, m coisa do computador, p período, u medida, k moeda, w de quanto em quanto tempo, s ordem.
 (?:when|once|after|as soon as) (?:the |my )?(?:task|routine) (.+?) (?:is done|is over|finishes|ends),? (.+)	quando a tarefa {1} terminar, {2}
 (?:whenever|every time|each time) (?:the |my )?(?:task|routine) (.+?) (?:is done|is over|finishes|ends),? (.+)	sempre que a tarefa {1} terminar, {2}
@@ -152,9 +153,14 @@ how (?:much ai have i used|many tokens (?:have i used|did i use))|(?:my )?(?:ai|
 (?:let me know|notify me|alert me|tell me) (?:when|if) (.+?) (?:appears|shows up|is) on (?:the page |the site )?(\S+\.\S+)	me avisa quando aparecer "{1}" em {2}
 (?:watch|monitor|keep an eye on) (?:the )?(?:page |site |website )?(\S+\.\S+)	vigia a página {1}
 (?:my tasks|(?:show|list)(?: me)? my tasks|what are you (?:watching|doing on schedule))	minhas tarefas
+(?:change|move|reschedule) (?:the |my )?task(?: of| to)? (.+?) to (every (?:day|weekday|weekend|hour|morning|afternoon|evening|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|daily|weekdays|weekends)((?:,? at)? (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?))?	muda a tarefa {1} para {2w} {3a}
+(?:change|move|reschedule) (?:the |my )?task(?: of| to)? (.+?) to (.+)	muda a tarefa {1} para {2a}
+(?:run (?:the |my )?task (.+?)(?: (?:right )?now)?|do (?:the |my )?task (.+?) (?:right )?now)	faz a tarefa {1}{2}
 (?:delete|cancel|remove) (?:the |my )?task(?: of| to)? (.+)	apaga a tarefa {1}
 (?:pause|stop) (?:the |my )?task(?: of| to)? (.+)	pausa a tarefa {1}
 resume (?:the |my )?task(?: of| to)? (.+)	continua a tarefa {1}
+((?:(?:tomorrow|today|tonight|(?:on |next )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)) at (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?)|at (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?)(?: (?:tomorrow|today|tonight))?|in \d+ (?:minutes?|hours?))),? ((?:please )?(?:open|play|pause|stop|turn|close|mute|show|tell|give|launch|search|summarize|organize|check) .+)	{1t} {2s}
+((?:please )?(?:open|play|pause|turn (?:on|off)|close|mute|launch) .+?) ((?:(?:tomorrow|today|tonight|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)) )?at (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?)(?: (?:tomorrow|today|tonight))?|in \d+ (?:minutes?|hours?))	{2t} {1s}
 ((?:every|each) (?:(?:other )?(?:day|morning|afternoon|evening|night|weekday|weekend|hour|half hour|minute|week|month)|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?:(?:,| and|, and) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))*|\w+ (?:minutes|hours|days))|daily|on weekdays|on weekends)((?:,? at)? (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?))?,? (.+)	{1w} {2a} {3s}
 (.+?) ((?:every|each) (?:day|morning|afternoon|evening|night|weekday|weekend|hour|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|daily|on weekdays|on weekends)((?:,? at)? (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?))?	{2w} {3a} {1s}
 (?:create|start|set|add) (?:a |the )?(?:new )?goal(?: of| to|:)? (.+)	cria uma meta de {1}

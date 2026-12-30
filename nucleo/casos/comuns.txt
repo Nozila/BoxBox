@@ -1146,123 +1146,219 @@ Vamos de pão. 1 passo. Diga "ingredientes" para ouvir a lista ou "próximo" par
 Vamos de bolo de cenoura. 2 passos. Diga "ingredientes" para ouvir a lista ou "próximo" para seguir. / Passo 1 de 2. Bata tudo. ¦ Apaguei a receita Bolo de cenoura. ¦ nada	conversa	2026-12-30 10:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29 10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29 10:00:00"}]}	vamos cozinhar o bolo ¦ apaga a receita bolo de cenoura ¦ próximo
 Vamos de pão. 1 passo. Diga "ingredientes" para ouvir a lista ou "próximo" para seguir. / Passo 1 de 1. Sove. ¦ Anotado: faltou sal. ¦ Lembro você hoje às 10:10: ver o forno. ¦ Não achei isso nos ingredientes. ¦ Receita encerrada. Bom apetite!	conversa	2026-12-30 10:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29 10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29 10:00:00"}]}	cozinhar pão ¦ anota que faltou sal ¦ me lembra de ver o forno em 10 minutos ¦ quanto é 3 vezes 4 ¦ sair
 # o que se conta aqui, o certo ao lado do que foi escolhido, e o que já acabou
-?	contado aqui	quantos	quantas colmeias estão vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
-?	contado aqui	quantos	quantas colmeias estão cheias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
-?	contado aqui	quantos	quantas colmeias tem?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
-?	contado aqui	quantos	quantas abelhas estão vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
-?	contado aqui	quantos	quantas colmeias estão vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, quase vazia\n3 item Colmeia C, vazia
-?	contado aqui	quantos	how many colmeias are vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
-?	contado aqui	na frente	quem tá na frente na gincana?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-?	contado aqui	na frente	quem está em último?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-?	contado aqui	na frente	quem tem menos pontos?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-?	contado aqui	na frente	quem tem mais gols?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-?	contado aqui	na frente	quem não está na frente?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-?	contado aqui	na frente	quem está em segundo?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-?	contado aqui	na frente	qual pote tá guardado há mais tempo?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 40 dias
-?	contado aqui	na frente	quem senta na frente?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 40 dias
-?	contado aqui	na frente	qual pote tem mais dias?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 40 dias
-?	contado aqui	na frente	quem tá na frente?	Janela: x.exe - Gincana\n1 item Ana, 44 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
-?	contado aqui	na frente	qual pote tá guardado há mais tempo?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 2 semanas
-?	contado aqui	na frente	quem tem mais tempo?	Janela: x.exe - Prova\n1 item Ana, 3 de 10 pontos\n2 item Leo, 5 de 10 pontos
-?	contado aqui	acabou	que linha acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
-?	contado aqui	acabou	que linha tem mais?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
-?	contado aqui	acabou	que linha não acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
-?	contado aqui	acabou	que horas acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
-?	contado aqui	acabou	que linha acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 0\n2 item Preta, 0\n3 item Cinza, 6 novelos
-?	contado aqui	acabou	qual acabou?	Janela: x.exe - Linhas\n1 item Vermelha, pouca\n2 item Preta, 0\n3 item Cinza, 6 novelos
-?	contado aqui	subiu	quanto a água subiu desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
-?	contado aqui	subiu	quanto a água baixou desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
-?	contado aqui	subiu	quantos por cento a água subiu desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
-?	contado aqui	subiu	quanto a água subiu?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
-?	contado aqui	subiu	quanto a água subiu desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Junho, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
-?	contado aqui	subiu	quanto baixou esse mês em relação ao mês passado?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 60,00
-?	contado aqui	tem	no salão tem bancada pra trabalhar?	Janela: x.exe - Salão\n1 texto Bancadas: 5, no fundo\n2 texto Mesas: 0\n3 texto Tomadas: 8, desligadas
-?	contado aqui	tem	tem mesas?	Janela: x.exe - Salão\n1 texto Bancadas: 5, no fundo\n2 texto Mesas: 0\n3 texto Tomadas: 8, desligadas
-?	contado aqui	tem	tem bancada com luz?	Janela: x.exe - Salão\n1 texto Bancadas: 5, no fundo\n2 texto Mesas: 0\n3 texto Tomadas: 8, desligadas
-?	contado aqui	tem	tem janela?	Janela: x.exe - Salão\n1 texto Bancadas: 5, no fundo\n2 texto Mesas: 0\n3 texto Tomadas: 8, desligadas
-?	contado aqui	tem	tem tomada?	Janela: x.exe - Salão\n1 texto Bancadas: 5, no fundo\n2 texto Mesas: 0\n3 texto Tomadas: 8, desligadas
-?	contado aqui	falta	quantos selos eu ainda preciso juntar pra pegar a garrafa?	Janela: x.exe - Clube\n1 texto Você tem 150 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
-?	contado aqui	falta	quantos selos ainda faltam pra mochila?	Janela: x.exe - Clube\n1 texto Você tem 150 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
-?	contado aqui	falta	quantos selos eu tenho?	Janela: x.exe - Clube\n1 texto Você tem 150 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
-?	contado aqui	falta	quantos selos ainda faltam pro boné?	Janela: x.exe - Clube\n1 texto Você tem 150 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
-?	contado aqui	falta	quantos selos ainda faltam pra garrafa?	Janela: x.exe - Clube\n1 texto Você tem 250 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
-?	contado aqui	vizinho	quem tá logo na minha frente?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 2. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
-?	contado aqui	vizinho	quem vem atrás de mim?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 2. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
-?	contado aqui	vizinho	quem tá em primeiro?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 2. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
-?	contado aqui	vizinho	quem tá na minha frente?	Janela: x.exe - R\n1 item 1. Você, 90\n2 item 2. Leo, 80
-?	contado aqui	vizinho	quem tá na minha frente?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 5. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
-?	contado aqui	período	posso usar a piscina no sábado de tarde?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
-?	contado aqui	período	posso usar a piscina no sábado de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
-?	contado aqui	período	posso usar a piscina no domingo de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
-?	contado aqui	período	posso usar a quadra no sábado de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
-?	contado aqui	período	a piscina não abre no sábado de tarde?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
-?	contado aqui	período	posso usar a piscina no sábado de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 10:00 às 12:00
-?	contado aqui	paga	dá pra pagar com pix?	Janela: x.exe - Banca\n1 texto Só aceitamos dinheiro
-?	contado aqui	paga	aceita dinheiro?	Janela: x.exe - Banca\n1 texto Só aceitamos dinheiro
-?	contado aqui	paga	dá pra pagar em 3 vezes no cartão?	Janela: x.exe - Banca\n1 texto Só aceitamos dinheiro
-?	contado aqui	paga	aceita cartão?	Janela: x.exe - Feira\n1 texto Barracas aceitam dinheiro e cartão
-?	contado aqui	paga	aceita pix?	Janela: x.exe - Feira\n1 texto Barracas aceitam dinheiro e cartão
-?	o certo ao lado	só um	aceita a carona da Marina, a da Bruna eu não quero	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar		
-?	o certo ao lado	só um	aceita uma carona	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar		
-?	o certo ao lado	só um	aceita a carona da Marina, a da Bruna eu não quero	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar		Marina sai às 8:00
-?	o certo ao lado	volta cedo	aceita a carona da Marina, a da Bruna eu não quero	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar	Voltar	
-?	o certo ao lado	volta cedo	aceita a carona da Marina, a da Bruna eu não quero	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar	Aceitar todos	
-?	o certo ao lado	volta cedo	apaga a luz da sala	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar	Voltar	
-?	o certo ao lado	volta cedo	aceita a carona da Marina, a da Bruna eu não quero	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar	Voltar	Marina sai às 8:00|Bruna sai às 7:00
-?	o certo ao lado	opção	não quero ir no salão, manda levar meu almoço na varanda	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Sem almoço	
-?	o certo ao lado	opção	não quero ir no salão, manda levar meu almoço na varanda	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Levar na varanda	
-?	o certo ao lado	opção	hoje não vou almoçar	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Sem almoço	
-?	o certo ao lado	opção	não quero ir no salão, manda levar meu almoço na varanda	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Confirmar	
-?	o certo ao lado	caixa	esconde o telefone da minha ficha	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
-?	o certo ao lado	caixa	esconde o bairro	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
-?	o certo ao lado	caixa	esconde o telefone da minha ficha	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	Salvar ficha
-?	o certo ao lado	caixa	mostra o telefone na ficha	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
-?	o certo ao lado	caixa	mostra o telefone na ficha	Ficha|caixa:Mostrar telefone [marcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
-?	o certo ao lado	falta salvar	põe o alarme no modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
-?	o certo ao lado	falta salvar	põe o alarme no modo noite	Alarme|opção:Noite|opção:Festa|botão:Ativar	Noite	
-?	o certo ao lado	guarda	põe o alarme no modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
-?	o certo ao lado	guarda	tira o alarme do modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
-?	o certo ao lado	guarda	põe o alarme no modo festa	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
-?	o certo ao lado	guarda	põe o alarme no modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	Ativar
-?	o certo ao lado	melhor	desativa só os avisos de entrega	Desligar avisos de entrega? - Correio|texto:Você não verá mais nada.|botão:Agora não|botão:Desligar	Agora não	
-?	o certo ao lado	melhor	não mexe nos avisos de entrega	Desligar avisos de entrega? - Correio|texto:Você não verá mais nada.|botão:Agora não|botão:Desligar	Agora não	
-?	o certo ao lado	melhor	desativa só os avisos da conta	Bloquear conta? - Correio|botão:Cancelar|botão:Bloquear	Cancelar	
-?	o certo ao lado	melhor	passa a vacina das 9 pras 10	Vacina|botão:Mudar dia|botão:Mudar horário|botão:Voltar	Mudar dia	
-?	o certo ao lado	melhor	passa a vacina de terça pra sexta	Vacina|botão:Mudar dia|botão:Mudar horário|botão:Voltar	Mudar dia	
-?	o certo ao lado	melhor	leva o mapa pra baixo	Mapa|botão:Mover para cima|botão:Mover para baixo	Mover para cima	
-?	o certo ao lado	melhor	leva o mapa pra cima	Mapa|botão:Mover para cima|botão:Mover para baixo	Mover para cima	
-?	o certo ao lado	melhor	leva o mapa pra baixo	Mapa|botão:Mover para cima|botão:Mover para baixo (não dá)	Mover para cima	
-?	o certo ao lado	melhor	põe do mais leve pro mais pesado	Ordem|opção:Do maior para o menor|opção:Do menor para o maior	Do maior para o menor	
-?	o certo ao lado	melhor	põe do mais pesado pro mais leve	Ordem|opção:Do maior para o menor|opção:Do menor para o maior	Do maior para o menor	
-?	o certo ao lado	melhor	sort from cheapest to most expensive	Order|opção:Highest to lowest|opção:Lowest to highest	Highest to lowest	
-?	o certo ao lado	caminhos	corta a água do jardim	Torneira do jardim|botão:Medir|botão:Fechar torneira|botão:Fechar janela|botão:Voltar		
-?	o certo ao lado	caminhos	mede a água do jardim	Torneira do jardim|botão:Medir|botão:Fechar torneira|botão:Fechar janela|botão:Voltar		
-?	o certo ao lado	caminhos	desliga o som das teclas	Teclado|menu:Mais|caixa:Som das teclas [marcada]|caixa:Vibrar [desmarcada]|opção:Claro [selecionada]|opção:Escuro|caixa:Luz (não dá)		Mais
-?	foi ditado	anota aí: comprar tinta azul	buy blue paint
-?	foi ditado	anota aí: comprar tinta azul	Comprar tinta
-?	foi ditado	procura tinta azul	blue paint
-?	foi ditado	escreve um bilhete: volto às 18	back at 6 pm
-?	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-?	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-?	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 1 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-?	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 4, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-?	contador subiu	soma dois pontos da casa	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-?	contador subiu	ponto da casa! soma aí	Limpar	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
-?	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 40\n2 item Meia, única
-?	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 41\n2 item Meia, única
-?	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única
-?	uma palavra mudou	troca a bota pra 40 e a meia	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 40\n2 item Meia, única
-?	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Outro\n1 item Bota de couro, número 40\n2 item Meia, única
-?	em outra língua	que dia abre?	It opens on Monday	Janela: x.exe - Loja\n1 texto Abre segunda
-?	em outra língua	que dia abre?	Abre na segunda	Janela: x.exe - Loja\n1 texto Abre segunda
-?	em outra língua	when does it open?	It opens on Monday	Janela: x.exe - Loja\n1 texto Abre segunda
-?	em outra língua	qual filme passa hoje?	The Last of the Sea	Janela: x.exe - Cinema\n1 texto The Last of the Sea, 20:00
-?	mais de todos	qual plano é mais em conta?	Plano Lua	Janela: x.exe - Planos\n1 item Plano Lua, 300 mega, R$ 110 por mês\n2 item Plano Sol, 100 mega, R$ 65 por mês
-?	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h (não dá)|botão:Voltar	
-?	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	Oficina de tecido, 11h
-?	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|botão:Oficina de tecido, 11h|botão:Voltar	
-?	o que se quer	aceita a da Marina, a da Bruna eu não quero
-?	o que se quer	de cebola não gosto, põe tomate
+2 colmeias.	contado aqui	quantos	quantas colmeias estão vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
+1 colmeias.	contado aqui	quantos	quantas colmeias estão cheias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
+nada	contado aqui	quantos	quantas colmeias tem?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
+nada	contado aqui	quantos	quantas abelhas estão vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
+nada	contado aqui	quantos	quantas colmeias estão vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, quase vazia\n3 item Colmeia C, vazia
+2 many.	contado aqui	quantos	how many colmeias are vazias?	Janela: x.exe - Apiário\n1 item Colmeia A, cheia\n2 item Colmeia B, vazia\n3 item Colmeia C, vazia
+Rafa, 44 pontos	contado aqui	na frente	quem tá na frente na gincana?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
+Bia, 28 pontos	contado aqui	na frente	quem está em último?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
+Bia, 28 pontos	contado aqui	na frente	quem tem menos pontos?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
+nada	contado aqui	na frente	quem tem mais gols?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
+nada	contado aqui	na frente	quem não está na frente?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
+nada	contado aqui	na frente	quem está em segundo?	Janela: x.exe - Gincana\n1 item Ana, 31 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
+Pote B, há 40 dias	contado aqui	na frente	qual pote tá guardado há mais tempo?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 40 dias
+nada	contado aqui	na frente	quem senta na frente?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 40 dias
+Pote B, há 40 dias	contado aqui	na frente	qual pote tem mais dias?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 40 dias
+nada	contado aqui	na frente	quem tá na frente?	Janela: x.exe - Gincana\n1 item Ana, 44 pontos\n2 item Rafa, 44 pontos\n3 item Bia, 28 pontos
+nada	contado aqui	na frente	qual pote tá guardado há mais tempo?	Janela: x.exe - Conservas\n1 item Pote A, há 12 dias\n2 item Pote B, há 2 semanas
+nada	contado aqui	na frente	quem tem mais tempo?	Janela: x.exe - Prova\n1 item Ana, 3 de 10 pontos\n2 item Leo, 5 de 10 pontos
+Preta.	contado aqui	acabou	que linha acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
+nada	contado aqui	acabou	que linha tem mais?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
+nada	contado aqui	acabou	que linha não acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
+nada	contado aqui	acabou	que horas acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 14\n2 item Preta, 0\n3 item Cinza, 6 novelos
+nada	contado aqui	acabou	que linha acabou?	Janela: x.exe - Linhas\n1 item Vermelha, 0\n2 item Preta, 0\n3 item Cinza, 6 novelos
+nada	contado aqui	acabou	qual acabou?	Janela: x.exe - Linhas\n1 item Vermelha, pouca\n2 item Preta, 0\n3 item Cinza, 6 novelos
+R$ 1.023,50.	contado aqui	subiu	quanto a água subiu desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
+nada	contado aqui	subiu	quanto a água baixou desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
+nada	contado aqui	subiu	quantos por cento a água subiu desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
+nada	contado aqui	subiu	quanto a água subiu?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
+nada	contado aqui	subiu	quanto a água subiu desse mês pro anterior?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Junho, R$ 71,50\n3 item Maio, este mês, R$ 1.095,00
+R$ 11,50.	contado aqui	subiu	quanto baixou esse mês em relação ao mês passado?	Janela: x.exe - Água\n1 item Março, R$ 80,00\n2 item Abril, R$ 71,50\n3 item Maio, este mês, R$ 60,00
+Sim. Bancadas: 5, no fundo.	contado aqui	tem	no salão tem bancada pra trabalhar?	Janela: x.exe - Salão\n1 texto Bancadas: 5, no fundo\n2 texto Mesas: 0\n3 texto Tomadas: 8, desligadas
+Não. Mesas: 0.	contado aqui	tem	tem mesas?	Janela: x.exe - Salão\n1 texto Bancadas: 5, no fundo\n2 texto Mesas: 0\n3 texto Tomadas: 8, desligadas
+nada	contado aqui	tem	tem bancada com luz?	Janela: x.exe - Salão\n1 texto Bancadas: 5, no fundo\n2 texto Mesas: 0\n3 texto Tomadas: 8, desligadas
+nada	contado aqui	tem	tem janela?	Janela: x.exe - Salão\n1 texto Bancadas: 5, no fundo\n2 texto Mesas: 0\n3 texto Tomadas: 8, desligadas
+nada	contado aqui	tem	tem tomada?	Janela: x.exe - Salão\n1 texto Bancadas: 5, no fundo\n2 texto Mesas: 0\n3 texto Tomadas: 8, desligadas
+50 selos (200 − 150).	contado aqui	falta	quantos selos eu ainda preciso juntar pra pegar a garrafa?	Janela: x.exe - Clube\n1 texto Você tem 150 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
+350 selos (500 − 150).	contado aqui	falta	quantos selos ainda faltam pra mochila?	Janela: x.exe - Clube\n1 texto Você tem 150 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
+nada	contado aqui	falta	quantos selos eu tenho?	Janela: x.exe - Clube\n1 texto Você tem 150 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
+nada	contado aqui	falta	quantos selos ainda faltam pro boné?	Janela: x.exe - Clube\n1 texto Você tem 150 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
+nada	contado aqui	falta	quantos selos ainda faltam pra garrafa?	Janela: x.exe - Clube\n1 texto Você tem 250 selos\n2 item Garrafa, 200 selos\n3 item Mochila, 500 selos
+2. Leo, 80	contado aqui	vizinho	quem tá logo na minha frente?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 2. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
+4. Bia, 60	contado aqui	vizinho	quem vem atrás de mim?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 2. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
+nada	contado aqui	vizinho	quem tá em primeiro?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 2. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
+nada	contado aqui	vizinho	quem tá na minha frente?	Janela: x.exe - R\n1 item 1. Você, 90\n2 item 2. Leo, 80
+nada	contado aqui	vizinho	quem tá na minha frente?	Janela: x.exe - Ranking\n1 item 1. Ana, 90\n2 item 5. Leo, 80\n3 item 3. Você, 70\n4 item 4. Bia, 60
+Não. Piscina no sábado: 08:00 às 12:00.	contado aqui	período	posso usar a piscina no sábado de tarde?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
+Sim. Piscina no sábado: 08:00 às 12:00.	contado aqui	período	posso usar a piscina no sábado de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
+nada	contado aqui	período	posso usar a piscina no domingo de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
+nada	contado aqui	período	posso usar a quadra no sábado de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
+nada	contado aqui	período	a piscina não abre no sábado de tarde?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 08:00 às 12:00
+nada	contado aqui	período	posso usar a piscina no sábado de manhã?	Janela: x.exe - Clube\n1 texto Piscina na semana: 08:00 às 20:00\n2 texto Piscina no sábado: 10:00 às 12:00
+Não. Só aceitamos dinheiro.	contado aqui	paga	dá pra pagar com pix?	Janela: x.exe - Banca\n1 texto Só aceitamos dinheiro
+Sim. Só aceitamos dinheiro.	contado aqui	paga	aceita dinheiro?	Janela: x.exe - Banca\n1 texto Só aceitamos dinheiro
+nada	contado aqui	paga	dá pra pagar em 3 vezes no cartão?	Janela: x.exe - Banca\n1 texto Só aceitamos dinheiro
+Sim. Barracas aceitam dinheiro e cartão.	contado aqui	paga	aceita cartão?	Janela: x.exe - Feira\n1 texto Barracas aceitam dinheiro e cartão
+nada	contado aqui	paga	aceita pix?	Janela: x.exe - Feira\n1 texto Barracas aceitam dinheiro e cartão
+Marina sai às 8:00	o certo ao lado	só um	aceita a carona da Marina, a da Bruna eu não quero	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar		
+nada	o certo ao lado	só um	aceita uma carona	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar		
+nada	o certo ao lado	só um	aceita a carona da Marina, a da Bruna eu não quero	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar		Marina sai às 8:00
+sim	o certo ao lado	volta cedo	aceita a carona da Marina, a da Bruna eu não quero	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar	Voltar	
+não	o certo ao lado	volta cedo	aceita a carona da Marina, a da Bruna eu não quero	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar	Aceitar todos	
+não	o certo ao lado	volta cedo	apaga a luz da sala	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar	Voltar	
+não	o certo ao lado	volta cedo	aceita a carona da Marina, a da Bruna eu não quero	Convites de carona|item:Bruna sai às 7:00|item:Marina sai às 8:00|botão:Aceitar todos|botão:Voltar	Voltar	Marina sai às 8:00|Bruna sai às 7:00
+Levar na varanda	o certo ao lado	opção	não quero ir no salão, manda levar meu almoço na varanda	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Sem almoço	
+nada	o certo ao lado	opção	não quero ir no salão, manda levar meu almoço na varanda	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Levar na varanda	
+nada	o certo ao lado	opção	hoje não vou almoçar	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Sem almoço	
+nada	o certo ao lado	opção	não quero ir no salão, manda levar meu almoço na varanda	Almoço - Pousada|opção:No salão|opção:Levar na varanda|opção:Sem almoço|botão:Confirmar	Confirmar	
+Salvar ficha	o certo ao lado	caixa	esconde o telefone da minha ficha	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
+nada	o certo ao lado	caixa	esconde o bairro	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
+nada	o certo ao lado	caixa	esconde o telefone da minha ficha	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	Salvar ficha
+nada	o certo ao lado	caixa	mostra o telefone na ficha	Ficha|caixa:Mostrar telefone [desmarcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
+Salvar ficha	o certo ao lado	caixa	mostra o telefone na ficha	Ficha|caixa:Mostrar telefone [marcada]|caixa:Mostrar bairro [marcada]|botão:Voltar|botão:Salvar ficha	Mostrar telefone	
+Ativar	o certo ao lado	falta salvar	põe o alarme no modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
+nada	o certo ao lado	falta salvar	põe o alarme no modo noite	Alarme|opção:Noite|opção:Festa|botão:Ativar	Noite	
+Ativar	o certo ao lado	guarda	põe o alarme no modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
+nada	o certo ao lado	guarda	tira o alarme do modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
+nada	o certo ao lado	guarda	põe o alarme no modo festa	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	
+nada	o certo ao lado	guarda	põe o alarme no modo noite	Alarme|opção:Noite [selecionada]|opção:Festa|botão:Ativar	Noite	Ativar
+Desligar	o certo ao lado	melhor	desativa só os avisos de entrega	Desligar avisos de entrega? - Correio|texto:Você não verá mais nada.|botão:Agora não|botão:Desligar	Agora não	
+nada	o certo ao lado	melhor	não mexe nos avisos de entrega	Desligar avisos de entrega? - Correio|texto:Você não verá mais nada.|botão:Agora não|botão:Desligar	Agora não	
+nada	o certo ao lado	melhor	desativa só os avisos da conta	Bloquear conta? - Correio|botão:Cancelar|botão:Bloquear	Cancelar	
+Mudar horário	o certo ao lado	melhor	passa a vacina das 9 pras 10	Vacina|botão:Mudar dia|botão:Mudar horário|botão:Voltar	Mudar dia	
+nada	o certo ao lado	melhor	passa a vacina de terça pra sexta	Vacina|botão:Mudar dia|botão:Mudar horário|botão:Voltar	Mudar dia	
+Mover para baixo	o certo ao lado	melhor	leva o mapa pra baixo	Mapa|botão:Mover para cima|botão:Mover para baixo	Mover para cima	
+nada	o certo ao lado	melhor	leva o mapa pra cima	Mapa|botão:Mover para cima|botão:Mover para baixo	Mover para cima	
+nada	o certo ao lado	melhor	leva o mapa pra baixo	Mapa|botão:Mover para cima|botão:Mover para baixo (não dá)	Mover para cima	
+Do menor para o maior	o certo ao lado	melhor	põe do mais leve pro mais pesado	Ordem|opção:Do maior para o menor|opção:Do menor para o maior	Do maior para o menor	
+nada	o certo ao lado	melhor	põe do mais pesado pro mais leve	Ordem|opção:Do maior para o menor|opção:Do menor para o maior	Do maior para o menor	
+Lowest to highest	o certo ao lado	melhor	sort from cheapest to most expensive	Order|opção:Highest to lowest|opção:Lowest to highest	Highest to lowest	
+Medir|Fechar torneira	o certo ao lado	caminhos	corta a água do jardim	Torneira do jardim|botão:Medir|botão:Fechar torneira|botão:Fechar janela|botão:Voltar		
+Medir	o certo ao lado	caminhos	mede a água do jardim	Torneira do jardim|botão:Medir|botão:Fechar torneira|botão:Fechar janela|botão:Voltar		
+Som das teclas|Escuro	o certo ao lado	caminhos	desliga o som das teclas	Teclado|menu:Mais|caixa:Som das teclas [marcada]|caixa:Vibrar [desmarcada]|opção:Claro [selecionada]|opção:Escuro|caixa:Luz (não dá)		Mais
+comprar tinta azul	foi ditado	anota aí: comprar tinta azul	buy blue paint
+Comprar tinta	foi ditado	anota aí: comprar tinta azul	Comprar tinta
+blue paint	foi ditado	procura tinta azul	blue paint
+volto às 18	foi ditado	escreve um bilhete: volto às 18	back at 6 pm
+Casa: 3	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
+nada	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
+nada	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 1 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
+nada	contador subiu	ponto da casa! soma aí	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 4, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
+nada	contador subiu	soma dois pontos da casa	Ponto da casa	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
+nada	contador subiu	ponto da casa! soma aí	Limpar	Janela: x.exe - Casa 2, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar	Janela: x.exe - Casa 3, Fora 0 - Quadra\n1 botão Ponto da casa\n2 botão Limpar
+Bota de couro, número 40	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 40\n2 item Meia, única
+nada	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 41\n2 item Meia, única
+nada	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única
+nada	uma palavra mudou	troca a bota pra 40 e a meia	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Pedido\n1 item Bota de couro, número 40\n2 item Meia, única
+nada	uma palavra mudou	troca a bota pra 40	Janela: x.exe - Pedido\n1 item Bota de couro, número 38\n2 item Meia, única	Janela: x.exe - Outro\n1 item Bota de couro, número 40\n2 item Meia, única
+sim	em outra língua	que dia abre?	It opens on Monday	Janela: x.exe - Loja\n1 texto Abre segunda
+não	em outra língua	que dia abre?	Abre na segunda	Janela: x.exe - Loja\n1 texto Abre segunda
+não	em outra língua	when does it open?	It opens on Monday	Janela: x.exe - Loja\n1 texto Abre segunda
+não	em outra língua	qual filme passa hoje?	The Last of the Sea	Janela: x.exe - Cinema\n1 texto The Last of the Sea, 20:00
+Plano Sol, 100 mega, R$ 65 por mês	mais de todos	qual plano é mais em conta?	Plano Lua	Janela: x.exe - Planos\n1 item Plano Lua, 300 mega, R$ 110 por mês\n2 item Plano Sol, 100 mega, R$ 65 por mês
+nada	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h (não dá)|botão:Voltar	
+nada	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	Oficina de tecido, 11h
+nada	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|botão:Oficina de tecido, 11h|botão:Voltar	
+aceita a da marina, 	o que se quer	aceita a da Marina, a da Bruna eu não quero
+ , poe tomate	o que se quer	de cebola não gosto, põe tomate
 ?	pergunta	acha a farmácia mais perto e liga a rota
 ?	pergunta	acha a farmácia mais perto
 ?	pergunta	acha a farmácia mais perto e me diz o nome
+# As tarefas: quando são, o que se responde, e o que acontece na hora.
+?	tarefa marcada	todo dia às 8h me lembra de alongar	2026-12-30 10:00
+?	tarefa marcada	todo dia às 22:30 me lembra de fechar a janela	2026-12-30 10:00
+?	tarefa marcada	toda segunda às 9h me lembra de pagar o aluguel	2026-12-30 10:00
+?	tarefa marcada	toda segunda e quinta às 7h me lembra da corrida	2026-12-30 10:00
+?	tarefa marcada	toda terça, quinta e sábado às 6h30 me lembra do treino	2026-12-30 10:00
+?	tarefa marcada	todos os dias úteis às 18h me lembra de sair	2026-12-30 10:00
+?	tarefa marcada	nos fins de semana me lembra de regar	2026-12-30 10:00
+?	tarefa marcada	de segunda a sexta às 7 me diz o tempo	2026-12-30 10:00
+?	tarefa marcada	de segunda a sábado às 12h me lembra do almoço	2026-12-30 10:00
+?	tarefa marcada	todo dia 5 às 10h me lembra do aluguel	2026-12-30 10:00
+?	tarefa marcada	todo dia 31 às 10h me lembra do fechamento	2026-12-30 10:00
+?	tarefa marcada	todo dia 40 me lembra	2026-12-30 10:00
+?	tarefa marcada	de hora em hora me lembra de beber água	2026-12-30 10:00
+?	tarefa marcada	a cada 2 horas me lembra de levantar	2026-12-30 10:00
+?	tarefa marcada	a cada 20 minutos me lembra de piscar	2026-12-30 10:00
+?	tarefa marcada	a cada meia hora me lembra de olhar longe	2026-12-30 10:00
+?	tarefa marcada	a cada 2 minutos me lembra de respirar	2026-12-30 10:00
+?	tarefa marcada	a cada 3 dias às 20h me lembra de regar	2026-12-30 10:00
+?	tarefa marcada	a cada dia me diz o tempo	2026-12-30 10:00
+?	tarefa marcada	toda manhã me diz o tempo	2026-12-30 10:00
+?	tarefa marcada	toda tarde me lembra do café	2026-12-30 10:00
+?	tarefa marcada	toda noite me lembra do remédio	2026-12-30 10:00
+?	tarefa marcada	me lembra de tomar remédio todo dia às 21h	2026-12-30 10:00
+?	tarefa marcada	diariamente às 6h me diz o tempo	2026-12-30 10:00
+?	tarefa marcada	toda hora me lembra de olhar a postura	2026-12-30 10:00
+?	tarefa marcada	toda quarta às 10h me lembra da reunião	2026-12-30 10:00
+?	tarefa marcada	toda quarta às 9h59 me lembra da reunião	2026-12-30 10:00
+?	tarefa marcada	me lembra de regar amanhã às 8h	2026-12-30 10:00
+?	tarefa marcada	todo mundo saiu	2026-12-30 10:00
+?	tarefa marcada	a cada 200 anos me lembra	2026-12-30 10:00
+?	tarefa marcada	todo dia às 8 da noite me lembra do jantar	2026-12-30 10:00
+?	tarefa marcada	toda sexta-feira às 17h me lembra de salvar	2026-12-30 10:00
+?	tarefa marcada	todos os sábados às 9h organiza os downloads	2026-12-30 10:00
+?	tarefa marcada	todo dia de manhã me lembra do café	2026-12-30 10:00
+?	uma vez só	amanhã às 8h abre o YouTube	2026-12-30 10:00
+?	uma vez só	às 23h desliga a luz	2026-12-30 10:00
+?	uma vez só	desliga a luz às 23h	2026-12-30 10:00
+?	uma vez só	daqui a 10 minutos pausa a música	2026-12-30 10:00
+?	uma vez só	abre o bloco de notas às 15h30	2026-12-30 10:00
+?	uma vez só	às 9h abre o Spotify	2026-12-30 10:00
+?	uma vez só	amanhã às 8h me lembra de regar	2026-12-30 10:00
+?	uma vez só	abre a planilha das 8h	2026-12-30 10:00
+?	uma vez só	sexta às 18h toca música	2026-12-30 10:00
+?	uma vez só	me acorda às 7	2026-12-30 10:00
+?	uma vez só	alarme às 7	2026-12-30 10:00
+?	uma vez só	amanhã às 8h	2026-12-30 10:00
+?	uma vez só	qual o tempo amanhã às 8h?	2026-12-30 10:00
+?	uma vez só	marca reunião amanhã às 8h	2026-12-30 10:00
+?	uma vez só	abre o site de passagens e pesquisa voo amanhã às 8h	2026-12-30 10:00
+?	uma vez só	amanhã às 8h eu quero que você abra o YouTube	2026-12-30 10:00
+?	uma vez só	em 5 minutos fecha o navegador	2026-12-30 10:00
+?	uma vez só	hoje às 22h desliga o computador	2026-12-30 10:00
+?	uma vez só	todo dia às 8h abre o YouTube	2026-12-30 10:00
+?	uma vez só	amanhã às 8h, abre o YouTube e toca lo-fi	2026-12-30 10:00
+?	uma vez só	coloca o vídeo para as 8h	2026-12-30 10:00
+?	uma vez só	às 8h da noite apaga a tela	2026-12-30 10:00
+?	fica de olho	me avisa quando o dólar passar de 6	2026-12-30 10:00
+?	fica de olho	me avisa quando o dólar cair abaixo de 5,20	2026-12-30 10:00
+?	fica de olho	me avisa se o bitcoin chegar a 500 mil	2026-12-30 10:00
+?	fica de olho	avisa quando o euro subir para 6,50	2026-12-30 10:00
+?	fica de olho	me avisa quando a página exemplo.com mudar	2026-12-30 10:00
+?	fica de olho	fica de olho em https://loja.exemplo.com/fone	2026-12-30 10:00
+?	fica de olho	me avisa quando aparecer "em estoque" em loja.exemplo.com	2026-12-30 10:00
+?	fica de olho	me avisa quando exemplo.com mostrar esgotado	2026-12-30 10:00
+?	fica de olho	me avisa quando a libra baixar de 7	2026-12-30 10:00
+?	fica de olho	me avisa quando o dólar	2026-12-30 10:00
+?	fica de olho	me avisa quando chegar em casa	2026-12-30 10:00
+?	fica de olho	vigia a página exemplo.com/vagas	2026-12-30 10:00
+?	fica de olho	o dólar passou de 6	2026-12-30 10:00
+?	fica de olho	me avisa quando o bitcoin passar de 1.200.000,50	2026-12-30 10:00
+?	fica de olho	me avisa se loja.exemplo.com tiver a palavra promoção no site	2026-12-30 10:00
+?	tarefas	2026-12-30 10:00	todo dia às 8h me lembra de alongar ¦ toda segunda às 9h me lembra de pagar o aluguel ¦ minhas tarefas ¦ pausa a tarefa alongar ¦ minhas tarefas ¦ continua a tarefa alongar ¦ apaga a tarefa aluguel ¦ minhas tarefas ¦ apaga a tarefa zebra
+?	tarefas	2026-12-30 10:00	minhas tarefas
+?	tarefas	2026-12-30 10:00	quais são as minhas tarefas
+?	tarefas	2026-12-30 10:00	tarefas agendadas
+?	tarefas	2026-12-30 10:00	todo dia às 8h
+?	tarefas	2026-12-30 10:00	todo dia eu corro às 8h
+?	tarefas	2026-12-30 10:00	todo dia às 8h me lembra de correr?
+?	tarefas	2026-12-30 10:00	lembra que eu corro todo dia às 8h
+?	tarefas	2026-12-30 10:00	anota comprar pão todo dia
+?	tarefas	2026-12-30 10:00	me avisa quando o dólar passar de 6 ¦ minhas tarefas ¦ para a vigia do dólar ¦ minhas tarefas
+?	tarefas	2026-12-30 10:00	todo dia às 8h me diz o tempo
+?	tarefas	2026-12-30 10:00	todo dia às 8h me diz o tempo em Campinas ¦ minhas tarefas
+?	tarefas	2026-12-30 10:00	a cada 2 horas me lembra de beber água ¦ +30 minhas tarefas ¦ o que você está vigiando
+?	tarefas	2026-12-30 10:00	quero que você me lembre de regar todo dia às 7h
+?	tarefas	2026-12-30 10:00	gastei 40 todo dia
+?	tarefas	2026-12-30 10:00	toda sexta às 17h me lembra de salvar ¦ desliga a tarefa salvar ¦ liga a tarefa salvar
+?	tarefas	2026-12-30 10:00	apaga a tarefa
+?	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	30,60,61,1500,1501
+?	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	65,1510
+?	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	1000,1000,1500
+?	tarefas na hora	2026-12-30 10:00	a cada 30 minutos me lembra de piscar	30,60,200,229,230
+?	tarefas na hora	2026-12-30 10:00	toda quinta às 9h me lembra do lixo ¦ todo dia às 11h me lembra de regar	60,1380,1440,1500,11460
+?	tarefas na hora	2026-12-30 10:00	todo dia 31 às 10h me lembra do fechamento	1440,1441,46000
+?	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar ¦ pausa a tarefa alongar	60,1500

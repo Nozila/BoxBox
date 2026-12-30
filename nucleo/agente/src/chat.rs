@@ -68,6 +68,7 @@ pub fn rules(what: &str, d: &mut Diary, now: Moment, old: Old) -> Option<String>
 const HELP: &str = "Alguns exemplos do que eu entendo aqui:
 • Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos, meus lembretes
 • Anotar: anota X, minhas notas, lembra que X, o que você sabe, esquece que X
+• Sozinho, na hora: todo dia às 8h me diz o tempo, amanhã às 8h abre o YouTube, me avisa quando o dólar passar de 6, minhas tarefas
 • Compras: põe café na lista, tira o café, lista de compras
 • Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340
 • Combinados: fiquei de mandar X sexta, meus combinados, cumpri X
@@ -78,9 +79,9 @@ const HELP: &str = "Alguns exemplos do que eu entendo aqui:
 • Com uma inteligência artificial: perguntas livres
 • No computador: o mesmo pedido que você faria com boxbox-linha faz";
 
-const DAILY: &str = "O que se repete eu ainda não marco por aqui: isso fica no programa com janela, em Agente, Tarefas. Um lembrete de uma vez eu marco: me lembra às 19:50 de ver o limite.";
-const WATCHES: &str = "Ficar de olho em algo até acontecer eu ainda não faço por aqui: isso fica no programa com janela, em Agente, Tarefas. Com hora marcada eu aviso: me lembra às 19:50 de ver o limite.";
-const LATER: &str = "Parece um pedido para mais tarde, e fazer sozinho na hora marcada eu ainda não faço por aqui. Se é para agora, peça sem a hora.";
+const DAILY: &str = "Não entendi de quanto em quanto tempo. Diga assim: toda segunda às 9h me lembra de regar, todo dia 5 às 10h me lembra do aluguel, ou a cada 2 horas me lembra de beber água.";
+const WATCHES: &str = "Ficar de olho nisso eu ainda não faço por aqui: arquivos, programas, bateria e lugares ficam no programa com janela, em Agente, Tarefas. Aqui eu vigio uma cotação ou uma página: me avisa quando o dólar passar de 6, me avisa quando a página exemplo.com mudar.";
+const LATER: &str = "Parece um pedido para mais tarde, e não entendi o que fazer sozinho nessa hora. Diga a hora e o pedido, assim: amanhã às 8h abre o YouTube. Se é para agora, peça sem a hora.";
 
 /// The ones with a name, for the test of the English.
 #[cfg(test)]

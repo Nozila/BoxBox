@@ -1,12 +1,52 @@
 //! The weather and what money is worth: which address answers, and what is said of its answer. `Web` of src/Brain.cs.
 use crate::json::Json;
-use crate::talk::{money, say};
+use crate::lang::t;
+use crate::rx::rx;
+use crate::talk::{is_in, join, money, number, read as words_of, say};
+use crate::tr;
+use boxbox_guarda::text::words;
 pub use rust_decimal::Decimal;
 use rust_decimal::RoundingStrategy;
 
 pub const COINS: [&str; 8] = ["USD", "EUR", "GBP", "ARS", "JPY", "CAD", "CHF", "BTC"];
 pub const NO_RATE: &str = "O serviço de cotação não respondeu direito. Tente daqui a pouco.";
 pub const NO_SKY: &str = "O serviço do tempo não respondeu direito.";
+
+/// Something of the internet that has a rule, and needs no AI.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Sought {
+    /// The city, "" when nobody said it, and whether it is only about tomorrow.
+    Sky(String, bool),
+    /// The coin, how much, and whether that is in reais.
+    Money(&'static str, Decimal, bool),
+}
+
+const NAMES: [(&str, &str); 15] = [("dolar", "USD"), ("dolares", "USD"), ("usd", "USD"), ("euro", "EUR"), ("euros", "EUR"), ("libra esterlina", "GBP"), ("iene", "JPY"), ("ienes", "JPY"), ("bitcoin", "BTC"), ("bitcoins", "BTC"), ("btc", "BTC"), ("peso argentino", "ARS"), ("pesos argentinos", "ARS"), ("dolar canadense", "CAD"), ("franco suico", "CHF")];
+
+/// `city`: where the person lives. `Brain.Outside`.
+pub fn asked(text: &str, city: &str) -> Option<Sought> {
+    let all = format!(" {} ", words(text).join(" "));
+    let has = |w: &str| all.contains(&format!(" {w} "));
+    let coin = NAMES.iter().filter(|c| has(c.0)).max_by_key(|c| c.0.len());
+    if let Some((_, coin)) = coin.filter(|_| rx!(" (?:quanto|cotacao|valor|preco|converte|converter|em|vale) ").hit(&all)) {
+        let l = words_of(text);
+        let amount = (0..l.len()).filter(|i| !is_in(&l[*i].n, "um uma")).find_map(|i| number(&l, i)).map_or(Decimal::ONE, |n| n.0);
+        return Some(Sought::Money(coin, amount, rx!(" reais (?:em|da|dao|sao|valem) ").hit(&all)));
+    }
+    let sky = rx!(" (?:clima|previsao|chover|chove|chuva|tempo (?:hoje|amanha|em|la fora)|(?:diz|diga|fala|fale|mostra|mostre|ve|veja|como (?:ta|esta|vai estar)) o tempo|temperatura (?:em|la fora|na rua)|vai fazer (?:sol|frio|calor)) ");
+    if !sky.hit(&all) || has("previsao de calor") || has("tempo de jogo") {
+        return None;
+    }
+    let l = words_of(text);
+    let mut city = city.to_owned();
+    for i in (0..l.len()).filter(|i| l[*i].n == "em") {
+        let to = (i + 1..l.len()).find(|k| is_in(&l[*k].n, "hoje amanha agora essa nessa esta nesta ?") || l[*k].raw == ",").unwrap_or(l.len());
+        if to > i + 1 {
+            city = join(&l, i + 1, to);
+        }
+    }
+    Some(Sought::Sky(city, has("amanha")))
+}
 
 pub fn rate_at(coin: &str) -> String {
     format!("https://economia.awesomeapi.com.br/json/last/{coin}-BRL")
@@ -19,6 +59,12 @@ fn decimals(v: Decimal, most: u32, least: usize) -> String {
     let after = after.trim_end_matches('0');
     let after = format!("{after:0<least$}");
     if after.is_empty() { whole.to_owned() } else { format!("{whole},{after}") }
+}
+
+/// What one is worth in reais.
+pub fn bid(json: &str, coin: &str) -> Option<Decimal> {
+    let o = Json::read(json)?;
+    o.get(&format!("{coin}BRL"))?.get("bid")?.str()?.trim().parse().ok().filter(|b| *b > Decimal::ZERO)
 }
 
 /// "1 USD = R$ 5,43. Hoje: +0,3%."
@@ -77,6 +123,25 @@ fn sky(code: i64) -> &'static str {
     }
 }
 
+/// The weather as it is told to a person: now, today and tomorrow, or only tomorrow. It reads what [`days_at`] brings.
+pub fn weather(json: &str, city: &str, tomorrow: bool) -> Option<String> {
+    let o = Json::read(json)?;
+    let (now, d) = (o.get("current")?, o.get("daily")?);
+    let whole = |v: Option<&Json>| v.and_then(Json::number).map(|v| (v + 0.0).round().to_string().replace("-0", "0"));
+    let look = |v: Option<&Json>| t(sky(v.and_then(Json::number).map_or(-1, |n| n as i64)));
+    let day = |i: usize| {
+        let of = |n: &str| d.get(n).and_then(|l| l.list().get(i));
+        let rain = whole(of("precipitation_probability_max")).map_or(String::new(), |r| tr!(", {}% de chance de chuva", r));
+        let (code, low, high) = (look(of("weather_code")), whole(of("temperature_2m_min"))?, whole(of("temperature_2m_max"))?);
+        Some(tr!("{}, de {} a {} °C{}.", code, low, high, rain))
+    };
+    if tomorrow {
+        return Some(tr!("{} amanhã: {}", city, day(1)?));
+    }
+    let (warm, feels, code) = (whole(now.get("temperature_2m"))?, whole(now.get("apparent_temperature"))?, look(now.get("weather_code")));
+    Some(tr!("{} agora: {} °C, sensação de {} °C, {}. Hoje: {} Amanhã: {}", city, warm, feels, code, day(0)?, day(1)?))
+}
+
 /// The weather day by day, for the AI to talk about.
 pub fn days(json: &str, city: &str) -> Option<String> {
     let o = Json::read(json)?;
@@ -94,6 +159,19 @@ pub fn days(json: &str, city: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_is_asked_of_the_internet() {
+        let sky = |s: &str, n| Some(Sought::Sky(s.to_owned(), n));
+        assert_eq!((asked("me diz o tempo", ""), asked("me diz o tempo", "Recife"), asked("clima em São Paulo amanhã", "Recife")), (sky("", false), sky("Recife", false), sky("São Paulo", true)));
+        assert_eq!(asked("quanto está o dólar", ""), Some(Sought::Money("USD", Decimal::ONE, false)));
+        assert_eq!(asked("quanto dá 200 reais em euros", ""), Some(Sought::Money("EUR", Decimal::from(200), true)));
+        assert_eq!((asked("quanto tempo falta", ""), asked("o dólar é verde", "")), (None, None));
+        let said = r#"{"current":{"temperature_2m":21.6,"apparent_temperature":22.4,"weather_code":3},"daily":{"weather_code":[61,0],"temperature_2m_max":[28.4,30],"temperature_2m_min":[17.6,18],"precipitation_probability_max":[80,null]}}"#;
+        assert_eq!(weather(said, "Recife", false).as_deref(), Some("Recife agora: 22 °C, sensação de 22 °C, encoberto. Hoje: chuva fraca, de 18 a 28 °C, 80% de chance de chuva. Amanhã: céu limpo, de 18 a 30 °C."));
+        assert_eq!(weather(said, "Recife", true).as_deref(), Some("Recife amanhã: céu limpo, de 18 a 30 °C."));
+        assert_eq!(bid(r#"{"USDBRL":{"bid":"5.43"}}"#, "USD"), Some(Decimal::new(543, 2)));
+    }
 
     #[test]
     fn the_weather_and_the_money() {

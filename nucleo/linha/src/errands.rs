@@ -1,5 +1,6 @@
 //! What the tools of the AI need of this computer: the diary, the files of the person, a page, the weather and what money is worth.
 use crate::book::Book;
+use crate::console::aside;
 use crate::drawer::{self, Drawer};
 use crate::home;
 use crate::web::Web;
@@ -7,7 +8,7 @@ use boxbox_agente::agent::Stop;
 use boxbox_agente::cells;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::diary::Diary;
-use boxbox_agente::facts::{days, days_at, place, place_at, rate, rate_at, Decimal, NO_RATE, NO_SKY};
+use boxbox_agente::facts::{days, days_at, place, place_at, rate, rate_at, weather, Decimal, Sought, NO_RATE, NO_SKY};
 use boxbox_agente::json::Json;
 use boxbox_agente::gifts;
 use boxbox_agente::kit::{Found, House};
@@ -49,6 +50,17 @@ impl Errands<'_> {
         self.drawer.map_or_else(|| t(NOWHERE), what)
     }
 
+    /// The weather or a coin, as a person reads it. The error is of the internet, and may pass.
+    pub fn seeks(&self, what: &Sought) -> Result<String, String> {
+        match what {
+            Sought::Money(coin, amount, back) => rate(&(self.get)(&rate_at(coin))?, coin, *amount, *back).ok_or_else(|| t(NO_RATE)),
+            Sought::Sky(city, tomorrow) => {
+                let Some(at) = place(&(self.get)(&place_at(city))?).ok_or_else(|| t(NO_SKY))? else { return Ok(tr!("Não achei a cidade {}.", city)) };
+                weather(&(self.get)(&days_at(&at.1, 3))?, &at.0, *tomorrow).ok_or_else(|| t(NO_SKY))
+            }
+        }
+    }
+
     /// What waited for a yes, and got it.
     pub fn goes(&self, wish: &Json) -> String {
         let (tool, files, goal) = order(wish);
@@ -73,7 +85,7 @@ impl House for Errands<'_> {
     }
 
     fn step(&self, what: &str) {
-        eprintln!("{what}");
+        aside(what);
     }
 
     fn stopped(&self) -> bool {

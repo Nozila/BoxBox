@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gifts, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gifts, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1064,6 +1064,25 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let whole = if s(0) == "diferença" { whole.map(|w| sequel::total(w, &mut parts)) } else { whole };
             sequel::sum(s(0), whole.as_ref(), &parts)
         }
+        "tarefa marcada" => tasks::schedule(s(0), moment(s(1))).map(|(c, rest)| format!("{} | {} | {rest}", c.when(moment(s(1))), c.next.map_or(String::new(), |n| n.stamp()))),
+        "uma vez só" => tasks::single(s(0), moment(s(1))).map(|(c, rest)| format!("{} | {rest}", c.next.map_or(String::new(), |n| n.stamp()))),
+        "fica de olho" => tasks::watch(s(0), moment(s(1))).map(|c| format!("{} | {}", c.eye, c.write().get("Every").and_then(Json::number).unwrap_or(0.0))),
+        "tarefas" => Some(tasked(&mut diary::Diary::default(), &mut moment(s(0)), s(1)).join(" ¦ ")),
+        "tarefas na hora" => {
+            let (from, mut d) = (moment(s(0)), diary::Diary::default());
+            tasked(&mut d, &mut from.clone(), s(1));
+            let world = tasks::World { bid: &|_| Err("sem internet".to_owned()), page: &|_| Err("sem internet".to_owned()), acts: &|_| false, does: &|_| tasks::Did::Broke("ninguém".to_owned()) };
+            let all = s(2).split(',').map(|m| {
+                let at = from.plus(m.parse::<i64>().expect("minutes") * 60);
+                let say: Vec<String> = tasks::due(&mut d, at, 0).0.into_iter().map(|mut c| {
+                    let says = c.run(at, false, &world);
+                    c.settle(&mut d);
+                    says.unwrap_or_else(|| "quieta".to_owned())
+                }).collect();
+                format!("{} [{}]", if say.is_empty() { "nada".to_owned() } else { say.join(" + ") }, tasks::all(&d).iter().map(|c| c.state(at)).collect::<Vec<_>>().join("; "))
+            });
+            Some(all.collect::<Vec<_>>().join(" ¦ "))
+        }
         "conversa" | "caderno" => {
             let (mut now, mut d) = (moment(s(0)), start_diary(s(1)));
             let said = talked(&mut d, &mut now, s(2));
@@ -1224,6 +1243,23 @@ fn start_diary(s: &str) -> diary::Diary {
 }
 
 /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
+fn tasked(d: &mut diary::Diary, now: &mut clock::Moment, all: &str) -> Vec<String> {
+    let home = Home { windows: true, ..Home::default() };
+    let able = tasks::Able { acts: &|s| voice::acts(s, &home), lacks: &|_, _| None };
+    all.split('¦').map(|part| {
+        let mut x = part.trim();
+        if let Some((n, rest)) = x.strip_prefix('+').and_then(|r| r.split_once(' ')) {
+            *now = now.plus(n.parse::<i64>().expect("minutes") * 60);
+            x = rest;
+        }
+        match tasks::answer(x, d, *now, &able) {
+            None => "nada".to_owned(),
+            Some(tasks::Reply::Says(says)) => says.replace('\n', " / "),
+            Some(tasks::Reply::Asks(..)) => "pergunta".to_owned(),
+        }
+    }).collect()
+}
+
 fn talked(d: &mut diary::Diary, now: &mut Moment, all: &str) -> Vec<String> {
     let acts = |s: &str| voice::acts(s, &home(false));
     let mut out = Vec::new();

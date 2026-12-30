@@ -1,11 +1,13 @@
 //! What was marked, told when its time comes. The clock is looked at every time and never counted: after the computer slept, what
 //! passed is told at once, with the hour it was for.
 use crate::book::Book;
+use crate::crew::idle;
 use crate::screen::tool;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::chat::summary;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::diary::Rung;
+use boxbox_agente::tasks::{self, Chore};
 use std::collections::HashSet;
 use std::path::Path;
 use std::time::SystemTime;
@@ -21,6 +23,11 @@ pub struct Bell {
     seen: Option<Option<(SystemTime, u64)>>,
     next: Option<Moment>,
     trouble: Option<String>,
+    /// The tasks too, and the ones whose time has come. Without who does them, they are not even taken.
+    does: bool,
+    due: Vec<Chore>,
+    /// When it last looked for one that was cut in the middle.
+    woke: Option<Moment>,
 }
 
 /// Something to tell the person.
@@ -33,7 +40,31 @@ pub struct Notice {
 
 impl Bell {
     pub fn new(book: Book) -> Bell {
-        Bell { book, grace: GRACE, rung: HashSet::new(), seen: None, next: None, trouble: None }
+        Bell { book, grace: GRACE, rung: HashSet::new(), seen: None, next: None, trouble: None, does: false, due: Vec::new(), woke: None }
+    }
+
+    /// The same, for who also does the tasks.
+    pub fn doing(book: Book) -> Bell {
+        Bell { does: true, ..Bell::new(book) }
+    }
+
+    /// The tasks whose time has come since the last time.
+    pub fn due(&mut self) -> Vec<Chore> {
+        std::mem::take(&mut self.due)
+    }
+
+    /// What was being done when the program closed. Looked for once a minute, and only when nobody is doing one.
+    fn cut(&mut self, now: Moment) -> Vec<Notice> {
+        if !self.does || self.woke.is_some_and(|w| (now.seconds() - w.seconds()).abs() < 60) {
+            return Vec::new();
+        }
+        self.woke = Some(now);
+        let alone = !cfg!(windows);
+        if self.book.mark().is_none() || !self.book.read().is_ok_and(|d| tasks::cut(&d, now, alone)) || !idle(&self.book) {
+            return Vec::new();
+        }
+        let told = self.book.edit(|d| (d.mode() != "quiet" && !d.asleep(now), tasks::wake(d, now, alone)));
+        told.map_or_else(|_| Vec::new(), |(loud, l)| l.into_iter().map(|says| Notice { says, loud }).collect())
     }
 
     /// When the next one is, as of the last look.
@@ -43,21 +74,27 @@ impl Bell {
 
     /// Looks at the clock, and at the diary only when somebody changed it or something has come due.
     pub fn look(&mut self, now: Moment) -> Vec<Notice> {
+        let mut told = self.cut(now);
         let mark = self.book.mark();
         if self.seen.is_some_and(|s| s == mark) && self.next.is_none_or(|at| at.plus(self.grace) > now) {
-            return Vec::new();
+            return told;
         }
         if mark.is_none() {
             (self.seen, self.next) = (Some(None), None);
-            return Vec::new();
+            return told;
         }
-        let (rung, grace) = (&mut self.rung, self.grace);
-        let mut told = Vec::new();
+        let (rung, grace, does, due) = (&mut self.rung, self.grace, self.does, &mut self.due);
         let left = self.book.edit(|d| {
             let loud = d.mode() != "quiet" && !d.asleep(now);
             let l = d.check(now, grace, rung);
-            told = l.into_iter().map(|r| Notice { says: if let Rung::Says(s) = r { s } else { summary(d, now) }, loud }).collect();
-            d.left(now)
+            told.extend(l.into_iter().map(|r| Notice { says: if let Rung::Says(s) = r { s } else { summary(d, now) }, loud }));
+            if !does {
+                return d.left(now);
+            }
+            let (l, lost) = tasks::due(d, now, grace);
+            due.extend(l);
+            told.extend(lost.into_iter().map(|says| Notice { says, loud }));
+            [d.left(now), tasks::left(d, now)].into_iter().flatten().min()
         });
         match left {
             Ok(left) => {
