@@ -63,17 +63,19 @@ namespace BoxBox
         public void Free() { turn = 0; for (int i = 0; i < 7 && Any; i++) Ease(); }
     }
 
-    /// The program left with a game open and something of ours on the card. When it may be given back: with the card resting for a while, or with the game closed. However long that takes: an order in the middle of a match is what makes the driver fall.
+    /// The program left with a game open and something of ours on the card. When it may be given back: with the game closed, and only then with the card resting for a while. A menu or a loading screen is also a card at rest, and the match goes on after it. However long that takes: an order in the middle of a match is what makes the driver fall.
     sealed class Parting
     {
-        internal const int Rest = 10, Light = 40; const double Between = 2; const int Tries = 30; double calm, last = Between; int gone;
+        internal const int Rest = 10, Light = 40; const double Between = 2; const int Tries = 30; double calm = -1, last = Between; int gone;
         /// What the card, resting, refused this many times is not asked for again and again.
         public bool Over { get { return calm >= Rest && gone >= Tries; } }
+        /// For how long it has been resting, -1 when it is not. The first quiet look counts from there: what happened since the look before, perhaps with the computer asleep, nobody saw.
+        internal static double Calm(double use, double calm, double passed) { return use < 0 || use >= Light ? -1 : calm < 0 ? 0 : calm + passed; }
         /// use: how busy the card is, percent, -1 when nobody knows. True: one more thing may go back now.
-        public bool Now(int use, double passed) { last += passed; calm = use >= 0 && use < Light ? calm + passed : 0; if (calm < Rest || last < Between) return false; last = 0; gone++; return true; }
+        public bool Now(int use, double passed) { last += passed; calm = Calm(use, calm, passed); if (calm < Rest || last < Between) return false; last = 0; gone++; return true; }
     }
 
-    /// With another user of Windows on the computer, the game of this one being closed says nothing about theirs: then only the rest of the card counts, whoever asked to leave.
+    /// The game of another user of Windows cannot be seen from here: for that one, and only for that one, the rest of the card alone has to do, whoever asked to leave.
     /// The turn of the elevated side, apart from the card and from the clock so that it can be tried without any of them.
     static class GpuServe
     {
@@ -85,7 +87,7 @@ namespace BoxBox
                 double now = clock(), passed = now - last; last = now; int leave = link[GpuLink.Leave]; if (leave == 1 && (!hand.Any || !crowd())) return;
                 if (leave != 0 || link.Age(GpuLink.HostBeat) >= 12000)
                 {
-                    if (!hand.Any || (leave == 1 || !open(link[GpuLink.Game])) && !crowd()) return; if (away == null) away = new Parting(); if (away.Now(chip.Use(), passed)) { gave = true; hand.Ease(); Tell(link, hand); if (!hand.Any) return; } if (away.Over) return;
+                    if (!hand.Any) return; if (open(link[GpuLink.Game])) away = null; else { if (away == null) away = new Parting(); int use = chip.Use(); if (use < 0 && !crowd()) use = 0; /* nobody knows, and no game is left */ if (away.Now(use, passed)) { gave = true; hand.Ease(); Tell(link, hand); if (!hand.Any) return; } if (away.Over) return; }
                 }
                 else
                 {
@@ -110,7 +112,7 @@ namespace BoxBox
     public sealed class Handover
     {
         internal const string Name = "jogo-aberto.json"; internal const string Bell = "BoxBox.After"; public int Pid { get; set; } public string Exe { get; set; } public string Key { get; set; } public string Title { get; set; } public string Part { get; set; } public long Boot { get; set; }
-        public int Mode { get; set; } public int Sent { get; set; } public bool Fans { get; set; } public string Brand { get; set; } public string Card { get; set; } public bool Beat { get; set; } public bool Rest { get; set; } /* another user was on the computer: a card that is not resting may be with their game */ internal bool Kept; double calm; // Mode: the one of before the game, -1 none; Sent: the one in force; Brand and Card: whose card, and the choices on it; Beat: the elevated side is of before, and only stays while somebody answers it
+        public int Mode { get; set; } public int Sent { get; set; } public bool Fans { get; set; } public string Brand { get; set; } public string Card { get; set; } public bool Beat { get; set; } public bool Rest { get; set; } /* another user was on the computer: a card that is not resting may be with their game */ internal bool Kept; double calm = -1; // Mode: the one of before the game, -1 none; Sent: the one in force; Brand and Card: whose card, and the choices on it; Beat: the elevated side is of before, and only stays while somebody answers it
         public Handover() { Mode = Sent = -1; }
         /// Somebody has to wait for the game to end.
         internal bool Owes { get { return Mode >= 0 || Fans || Card != null || Beat; } }
@@ -128,10 +130,10 @@ namespace BoxBox
         internal void Back(IPower power, string folder) { Board(power); Chip_(folder); Gone(folder); }
         internal void Board(IPower power) { if (Mode >= 0 && Mode != Sent) power.SetMode(Mode); if (Fans) power.SetFans(false); Mode = -1; Fans = false; }
         void Chip_(string folder) { if (Card != null) using (CardKeeper k = new CardKeeper(Path.Combine(folder, "placa-original.json"), Brand, CardKeeper.For)) k.Restore(); Card = null; }
-        /// One look of the part that waits. The card goes back with the game closed and, while another user is on the computer, only after resting; the mode and the fans, when this user has the screen. let: tells an elevated side of before that it may leave. True: nothing is owed any more.
+        /// One look of the part that waits. The card goes back with the game closed and after resting from then on; the mode and the fans, when this user has the screen. let: tells an elevated side of before that it may leave. True: nothing is owed any more.
         internal bool Turn(IPower power, string folder, bool here, Func<double> use, double passed, Action let)
         {
-            if (Playing) { calm = 0; return false; } bool more = false; if (Card != null || Beat) { bool crowd = Presence_.Crowd(); double u = crowd ? use() : 0; calm = !crowd ? Parting.Rest : u >= 0 && u < Parting.Light ? calm + passed : 0; if (calm >= Parting.Rest) { let(); Beat = false; Chip_(folder); more = true; } }
+            if (Playing) { calm = -1; return false; } bool more = false; if (Card != null || Beat) { double u = use(); if (u < 0 && !Presence_.Crowd()) u = 0; calm = Parting.Calm(u, calm, passed); if (calm >= Parting.Rest) { let(); Beat = false; Chip_(folder); more = true; } }
             if ((Mode >= 0 || Fans) && here) { Board(power); more = true; } if (!Owes) { Gone(folder); return true; } if (more && Kept && File.Exists(Path.Combine(folder, Name))) Keep(folder); /* the program that opened again may have taken it over */ return false;
         }
 

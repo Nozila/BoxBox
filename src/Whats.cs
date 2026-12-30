@@ -90,7 +90,7 @@ namespace BoxBox
         object Ask(Dictionary<string, object> o, int ms)
         {
             int n = Interlocked.Increment(ref next); o["n"] = n; Tell(o); Stopwatch t = Stopwatch.StartNew(); object r; lock (got) { while (!got.TryGetValue(n, out r)) { int left = ms - (int)t.ElapsedMilliseconds; if (left <= 0 || Over || p == null) throw new PhoneError(0, Lang.T("O WhatsApp não respondeu. Continuo tentando."), 0, false) { Doubt = true }; System.Threading.Monitor.Wait(got, Math.Min(left, 1000)); } got.Remove(n); }
-            string why = Ai.Get(r, "why") as string; if (why != null) throw new PhoneError(0, why == "offline" || why == "doubt" ? Lang.T("Sem conexão com o WhatsApp. Continuo tentando.") : why == "big" ? Lang.T("Esse arquivo é grande demais para o WhatsApp.") : why == "gone" ? Lang.T("Não achei mais esse arquivo. Mande de novo.") : Lang.T("O WhatsApp não aceitou a mensagem."), 0, why == "big" || why == "gone") { Doubt = why == "doubt" }; return r;
+            string why = Ai.Get(r, "why") as string; if (why != null) throw new PhoneError(why == "refused" ? 400 : 0, why == "offline" || why == "doubt" ? Lang.T("Sem conexão com o WhatsApp. Continuo tentando.") : why == "big" ? Lang.T("Esse arquivo é grande demais para o WhatsApp.") : why == "gone" ? Lang.T("Não achei mais esse arquivo. Mande de novo.") : Lang.T("O WhatsApp não aceitou a mensagem."), 0, why == "big" || why == "gone") { Doubt = why == "doubt" }; return r;
         }
         static void End(Ends q, int ms) { try { q.To.Close(); q.Wait(ms); } catch (IOException) { } catch (InvalidOperationException) { } }
         /// The bridge is a program that this one opened, and it knows how to change only the line, without closing.

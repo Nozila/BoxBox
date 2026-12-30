@@ -39,6 +39,13 @@ namespace BoxBox
         internal static bool Reads(bool page, bool minimized, bool dark) { return page && !minimized && !dark; }
     }
 
+    /// What came due while another user of Windows had the screen. It was said where nobody could see it, so it is said again, once, when this person is back.
+    sealed class Missed_
+    {
+        readonly List<string> all = new List<string>(); internal void Add(IEnumerable<string> l) { foreach (string s in l) if (!string.IsNullOrEmpty(s) && !all.Contains(s)) all.Add(s); if (all.Count > 20) all.RemoveRange(0, all.Count - 20); }
+        /// null: nothing.
+        internal string Take(bool away) { if (away || all.Count == 0) return null; string s = Lang.T("Enquanto outro usuário estava na tela: ") + string.Join("; ", all.ToArray()); all.Clear(); return s; }
+    }
     /// Is the person of this session in front of the computer? Locked and somewhere else are two things: who changes the user of Windows, or takes the computer from far away, may come back without Windows ever saying "unlocked".
     internal sealed class Presence_
     {
