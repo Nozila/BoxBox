@@ -32,6 +32,15 @@ namespace BoxBox
             }
             return 0;
         }
+        /// The opening, one picture for each moment, and at the end the one of a Windows without animations.
+        internal static int Openings(string png, bool dark)
+        {
+            int[] at = { 60, 150, 230, 320, 375, 480, 560, 620, 680, 740, 800, 870, 930, 970, 1070, 1150, 1500, 2100, -1 }; const int cols = 5; int w = Opening.Wide * 3 / 4, h = Opening.High * 3 / 4, rows = (at.Length + cols - 1) / cols; using (Bitmap all = new Bitmap(cols * (w + 14) + 14, rows * (h + 34) + 14)) using (Graphics g = Graphics.FromImage(all)) using (Font f = new Font("Segoe UI", 11)) using (Brush ink = new SolidBrush(dark ? Color.White : Color.Black))
+            {
+                g.Clear(dark ? Color.FromArgb(58, 70, 84) : Color.FromArgb(186, 198, 210)); for (int i = 0; i < at.Length; i++) { int x = 14 + i % cols * (w + 14), y = 10 + i / cols * (h + 34); g.DrawString(at[i] < 0 ? Lang.T("Sem animações") : at[i] + " ms", f, ink, x, y); using (Bitmap one = Opening.Still(at[i], .75, dark)) g.DrawImage(one, x, y + 22, w, h); } all.Save(png);
+            }
+            return 0;
+        }
         internal static Bitmap Picture(int n, Mood m) { Bitmap b = new Bitmap(n, n, System.Drawing.Imaging.PixelFormat.Format32bppArgb); using (Graphics g = Graphics.FromImage(b)) Mark.Paint(g, 0, 0, n, m, Form.All[0], Palette.All[0].Dark); return b; }
     }
 }

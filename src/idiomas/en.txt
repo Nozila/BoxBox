@@ -8328,3 +8328,4 @@ Ouvindo	Listening
 O amarelo do Box Box.	The yellow of Box Box.
 No overlay, as cores do processador e da placa podem ser outras.	In the overlay, the processor and graphics card colors can be different.
 Nas telas, sobre o jogo e na faixa do pneu.	On the pages, over the game and on the band of the tire.
+Sem animações	Without animations
