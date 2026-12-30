@@ -1,5 +1,6 @@
 //! Whoever is in the terminal: sees each step, answers with the keyboard and stops everything by writing "parar" and Enter, or
 //! with Ctrl+C. What is not clearly a yes is a no.
+use boxbox_agente::crossed::{crossed, spoken};
 use boxbox_agente::agent::{Person, Stop};
 use boxbox_guarda::text::plain;
 use boxbox_sistema::signal;
@@ -29,7 +30,7 @@ fn stops(line: &str) -> bool {
 }
 
 fn agrees(line: &str) -> bool {
-    matches!(plain(line).trim(), "s" | "sim")
+    matches!(plain(line).trim(), "s" | "sim") || spoken() && matches!(plain(line).trim(), "y" | "yes")
 }
 
 /// What came from the keyboard in a while.
@@ -102,10 +103,10 @@ impl<W: Write> Console<W> {
         if let Some(lines) = &self.lines {
             while lines.try_recv().is_ok() {}
         }
-        let _ = write!(self.out, "{}\n{how} ", flat(question));
+        let _ = write!(self.out, "{}\n{} ", flat(&crossed(question)), crossed(how));
         let _ = self.out.flush();
         let Some(lines) = &self.lines else {
-            self.say("(ninguém no teclado para responder)");
+            self.say(&crossed("(ninguém no teclado para responder)"));
             return None;
         };
         loop {
@@ -123,17 +124,17 @@ impl<W: Write> Console<W> {
 
 impl<W: Write> Person for Console<W> {
     fn shows(&mut self, what: &str) {
-        let line = format!("{}...", flat(what));
+        let line = format!("{}...", flat(&crossed(what)));
         self.say(&line);
     }
 
     fn because(&mut self, why: &str) {
-        let line = format!("  {}", flat(why));
+        let line = format!("  {}", flat(&crossed(why)));
         self.say(&line);
     }
 
     fn about(&mut self, step: &str) {
-        let line = format!("\nO que vai ser feito, exatamente:\n  {}", flat(step));
+        let line = crossed(&format!("\nO que vai ser feito, exatamente:\n  {}", flat(step)));
         self.say(&line);
     }
 

@@ -11,6 +11,7 @@ use boxbox_agente::quota::{word, Limit};
 use boxbox_agente::relief::{allow, allowed, draw_with, hour, line_up, Choice, Ledger, Place};
 use boxbox_sistema::hush::Hush;
 use std::io::{ErrorKind, IsTerminal};
+use boxbox_agente::crossed::crossed;
 use std::path::Path;
 
 pub const HELP: &str = "As IAs que pensam, em ordem: quando uma para, a próxima continua.
@@ -98,9 +99,9 @@ fn shown(c: &Choice, bill: &Bill, able: &dyn Fn(&Place) -> bool, now: i64) -> St
 fn typed(service: &str) -> Option<Key> {
     let hush = std::io::stdin().is_terminal().then(Hush::new).flatten();
     if hush.is_some() {
-        eprintln!("Cole a chave de {service} e aperte Enter. Ela não aparece.");
+        eprintln!("{}", crossed(&format!("Cole a chave de {service} e aperte Enter. Ela não aparece.")));
     } else if std::io::stdin().is_terminal() {
-        eprintln!("Não consegui esconder o que é digitado neste terminal, então não vou pedir a chave aqui.");
+        eprintln!("{}", crossed("Não consegui esconder o que é digitado neste terminal, então não vou pedir a chave aqui."));
         return None;
     }
     let mut line = String::new();
@@ -115,7 +116,38 @@ fn free(tab: &Tab, is: &dyn Fn(&str) -> bool) {
 /// What it says, and whether it went well.
 pub fn run(args: &[&str]) -> Result<String, String> {
     let ways = home::file().ok_or("Não achei a sua pasta de dados.")?;
+    let args = &turned(args);
     act(args, &ways, &Ring::here(), &|| std::env::var_os("BOXBOX_MOTOR_PORTA").is_some())
+}
+
+/// The same words in English. The names of the services and of the models are not touched.
+fn turned<'a>(args: &[&'a str]) -> Vec<&'a str> {
+    let mut l = args.to_vec();
+    if let Some(what) = l.first_mut() {
+        *what = match *what {
+            "line" => "fila",
+            "key" => "chave",
+            "picture" => "imagem",
+            "ceiling" => "teto",
+            "back" => "volta",
+            "drawing" => "desenho",
+            "address" => "endereco",
+            "help" => "ajuda",
+            same => same,
+        };
+    }
+    if l.first().is_some_and(|w| *w != "fila") && l.len() > 1 {
+        if let Some(last) = l.last_mut() {
+            *last = match *last {
+                "remove" => "tirar",
+                "yes" => "sim",
+                "no" => "não",
+                "same" => "mesmo",
+                same => same,
+            };
+        }
+    }
+    l
 }
 
 /// How it is called in the middle of a sentence.
@@ -229,6 +261,13 @@ mod tests {
         fn put(&self, _: &str, _: Option<&Key>) -> Result<(), String> {
             Ok(())
         }
+    }
+
+    #[test]
+    fn the_words_are_also_in_english() {
+        assert_eq!(turned(&["picture", "groq/a", "yes"]), ["imagem", "groq/a", "sim"]);
+        assert_eq!(turned(&["key", "groq", "remove"]), ["chave", "groq", "tirar"]);
+        assert_eq!((turned(&["line", "own", "same"]), turned(&[])), (vec!["fila", "own", "same"], vec![]));
     }
 
     #[test]
