@@ -10124,7 +10124,6 @@ Ainda não chegou no número pedido.	It isn't at the number you asked for yet.
 Ao desligar	If you turn it off
 Ligue para voltar a comandar.	Turn it on to take control again.
 Estas páginas estão fora do menu. Voltam ao ligar.	These pages are out of the menu. They come back when you turn it on.
-O atalho e a voz param de atender, e as tarefas marcadas não rodam.	The shortcut and the voice stop answering, and scheduled tasks do not run.
 Sem números sobre o jogo, sem gravação e sem modo de jogo.	No numbers over the game, no recording and no game mode.
 Eu paro de mexer em energia, ventoinhas, temperatura e carga. A faixa da barra de tarefas some.	I stop changing power, fans, temperature and charging. The taskbar strip goes away.
 As cores do teclado e dos aparelhos com luz deixam de seguir o Box Box.	The colors of the keyboard and of lit devices stop following Box Box.
@@ -10164,23 +10163,18 @@ Medindo a pasta…	Measuring the folder…
 Não consegui ler a pasta.	I could not read the folder.
 Modelos e vozes	Models and voices
 Jogos e medições	Games and measurements
-Conversas e ajustes	Conversations and settings
-Programa e resto	Program and the rest
 Abriu em 	Opened in 
-Atualizar o Box Box	Update Box Box
 Procura uma vez por dia no GitHub, e volta atrás se a nova não abrir.	Looks once a day on GitHub, and goes back if the new one does not open.
 Vale na próxima vez que o Box Box abrir.	Applies the next time Box Box opens.
 Modo, temperaturas e ventoinhas ao vivo. Some em tela cheia.	Mode, temperatures and fans, live. Hidden in full screen.
 Um minuto, na tela de verdade.	One minute, on the real screen.
 Grátis com ou sem café. Nada muda para quem apoia.	Free with or without a coffee. Nothing changes for supporters.
-Para entender	Good to know
 Como fica a sua barra de tarefas	How your taskbar looks
 Modo, temperaturas, limites e ventoinhas ao vivo. Some quando algo está em tela cheia.	Mode, temperatures, limits and fans, live. Hidden when something is in full screen.
 A de antes, guardada aqui	The one before, kept here
 A próxima	The next one
 Quando sair uma nova	When a new one comes out
 Procuro uma vez por dia no GitHub, e volto atrás se ela não abrir.	I look once a day on GitHub, and go back if it does not open.
-O que eu procuro sozinho	What I look for by myself
 Ficam só neste computador.	It stays only on this computer.
 Quando uso a internet	When I use the internet
 Falta conectar o celular ao Painel	The phone is not connected to the Panel yet
@@ -10190,7 +10184,6 @@ Falta terminar de ligar: 	Not finished connecting:
  parou	 stopped
 O código venceu. Crie outro para continuar.	The code expired. Create another one to continue.
 Pôr a chave	Enter the key
-Na conversa com você mesmo. Não oficial.	In the chat with yourself. Not official.
 Conversa e avisos. Leva uns 2 minutos.	Chat and alerts. Takes about 2 minutes.
 Mensagem direta de um bot só seu.	Direct messages from a bot of your own.
 Só avisos, sem criar conta.	Alerts only, with no account.
@@ -10209,3 +10202,14 @@ Ligar o Painel	Turn on the Panel
 Mais pelo Painel	More through the Panel
 Ver a tela, trocar arquivos e acompanhar as sessões de IA só funcionam por ele.	Seeing the screen, sharing files and following AI sessions only work through it.
 As partes do Box Box. Desligue as que você não usa.	The parts of Box Box. Turn off the ones you do not use.
+O atalho e a voz param de atender, e eu não uso mais programas por você.	The shortcut and the voice stop answering, and I no longer use programs for you.
+A de antes fica aqui depois de cada troca	The one before stays here after each change
+A mais nova	The latest one
+Ainda não saiu	Not out yet
+Ao ligar o computador, só aparece depois que você abrir o Box Box.	When the computer starts, it only shows after you open Box Box.
+Assim fica a barra de tarefas ao ligar o computador.	This is the taskbar when the computer starts.
+Conversas, ajustes e o programa	Conversations, settings and the program
+Última vez: 	Last time: 
+Não consegui ler o que está ligado	I could not read what is connected
+O arquivo está ocupado. O que já estava ligado continua funcionando.	The file is busy. What was already connected keeps working.
+Sua própria conversa. Não oficial.	Your own chat. Not official.

@@ -18,7 +18,7 @@ namespace BoxBox
             Border map = Slab_(Map_(new FrameworkElement[][] { new FrameworkElement[] { parts[0], parts[4] }, new FrameworkElement[] { parts[1] }, new FrameworkElement[] { parts[2], parts[3] } })); map.Padding = new Thickness(22, 16, 22, 16); page_.Children.Add(map);
             first = false; DataBox(); StackPanel taught = Emptied_(); Border data = (Border)page_.Children[page_.Children.Count - 1]; data.Margin = new Thickness(0, 14, 0, 0); StackPanel rows_ = (StackPanel)data.Child; rows_.Children.Add(Rule()); rows_.Children.Add(taught); rows_.Children.Add(Rule()); spots_["share"] = taught;
             Button bye = Act(Lang.T("Desinstalar"), delegate { if (example) return; try { using (Process.Start(new ProcessStartInfo(System.Reflection.Assembly.GetExecutingAssembly().Location, "--uninstall") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu a janela de desinstalar. Tente de novo.")); } });
-            FrameworkElement leave = Line(Lang.T("Tirar o Box Box deste computador"), "!" + Lang.T("Uma janela mostra o que sai e pergunta se você quer guardar seus dados."), bye); rows_.Children.Add(leave); spots_["leave"] = leave; areaShow.Add(delegate { foreach (FrameworkElement e in new FrameworkElement[] { taught, leave }) e.Margin = new Thickness(0); });
+            FrameworkElement leave = Line(Lang.T("Tirar o Box Box deste computador"), "!" + Lang.T("Uma janela mostra o que sai e pergunta se você quer guardar seus dados."), bye); rows_.Children.Add(leave); spots_["leave"] = leave;
         }
         /// Columns with a thin line between them, and a thin line between the parts of the same column. In a narrow window they go one under the other.
         static Grid Map_(FrameworkElement[][] columns)
@@ -54,7 +54,7 @@ namespace BoxBox
         {
             switch (id)
             {
-                case "agent": return Lang.T("O atalho e a voz param de atender, e as tarefas marcadas não rodam.");
+                case "agent": return Lang.T("O atalho e a voz param de atender, e eu não uso mais programas por você.");
                 case "games": return Lang.T("Sem números sobre o jogo, sem gravação e sem modo de jogo.");
                 case "pc": return Lang.T("Eu paro de mexer em energia, ventoinhas, temperatura e carga. A faixa da barra de tarefas some.");
                 case "keys": return Lang.T("As cores do teclado e dos aparelhos com luz deixam de seguir o Box Box.");

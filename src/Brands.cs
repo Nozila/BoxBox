@@ -95,6 +95,8 @@ namespace BoxBox
 
     sealed partial class Ui
     {
+        /// Who made what answers: the service or, for a model that runs here, the one who made the model.
+        static string Whose_(string maker, string model) { if (maker == Motor.Id) { Gguf g = Array.Find(Gguf.Shelf_, delegate(Gguf x) { return x.Id == model || x.Name == model; }); if (g != null && Brands.Of(g.By) != null) return g.By; } return Maker.Get(maker).Name; }
         FrameworkElement Brand_(string id, double size, string ink) { System.Windows.Shapes.Path p = new System.Windows.Shapes.Path(); p.Data = Brands.Shape(id); p.Stretch = Stretch.Uniform; p.Width = p.Height = size; p.VerticalAlignment = VerticalAlignment.Center; p.HorizontalAlignment = HorizontalAlignment.Center; p.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, ink); return p; }
         /// The plate of a device, with the brand in it when there is one.
         Border BrandPlate_(string brand, string glyph, double size, string ink) { Border b = Plate_(glyph ?? "\uE71B", size, ink); if (brand != null) b.Child = Brand_(brand, Math.Round(size * .5), ink); return b; }

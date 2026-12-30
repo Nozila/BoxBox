@@ -27,7 +27,7 @@ namespace BoxBox
             // What the phone may do is on the left; at the right, the screen of this computer in the phone. Without the panel there is only the first, and it takes the whole width.
             Grid two = new Grid(); two.Margin = new Thickness(0, 14, 0, 0); two.ColumnDefinitions.Add(new ColumnDefinition()); ColumnDefinition gap = new ColumnDefinition { Width = new GridLength(14) }, half = new ColumnDefinition(); two.ColumnDefinitions.Add(gap); two.ColumnDefinitions.Add(half); StackPanel left = new StackPanel(), right = new StackPanel(); Grid.SetColumn(right, 2); two.Children.Add(left); two.Children.Add(right); page_.Children.Add(two);
             board = left; Box(Lang.T("O que o celular pode fazer"), push, act, hear, see, watch, reply, Invite_()); board = right; Box(Lang.T("Este computador na tela do celular"), LiveBox()); FrameworkElement live = boxed; board = page_;
-            assistShow.Add(delegate { bool guests = Phones_.Door.On && Phones_.Door.Guests.Count > 0, can = any() || guests; two.Visibility = If(can); right.Visibility = live.Visibility = If(guests); Grid.SetColumnSpan(left, guests ? 1 : 3); });
+            assistShow.Add(delegate { bool guests = Phones_.Door.On && Phones_.Door.Guests.Count > 0, can = any() || guests; two.Visibility = If(can); right.Visibility = live.Visibility = If(guests); Grid.SetColumnSpan(left, guests ? 1 : 3); if (guests) Flush_(left, right, 120); });
         }
         /// Who is connected now: the phone at one side, the house and the programs at the other. The page and the menu read it here.
         void Joined_(out List<string> near, out List<string> far)
