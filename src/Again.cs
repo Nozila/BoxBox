@@ -29,7 +29,7 @@ namespace BoxBox
             try
             {
                 long all = Bytes, before = 0, free = Gguf.Free(); if (free >= 0 && free < all + (1L << 30)) return Lang.T("Falta espaço no disco: preciso de ") + Drawer.Size(all + (1L << 30)) + "."; Directory.CreateDirectory(Folder);
-                foreach (string[] f in Files) { long from = before; string no = Gguf.Fetch(f[1], Path.Combine(Folder, f[0]), long.Parse(f[2]), f[3], delegate(long n) { done((double)(from + n) / all); }, stop); if (no != null) return no; before += long.Parse(f[2]); } return null;
+                foreach (string[] f in Files) { long from = before; string no = Gguf.Fetch(f[1], Path.Combine(Folder, f[0]), long.Parse(f[2]), f[3], delegate(long n) { done((double)(from + n) / all); }, stop); if (no != null) return no; before += long.Parse(f[2]); } State(null); return null;
             }
             catch (System.Net.WebException) { return Lang.T("A internet caiu no meio. O que já veio está guardado: é só continuar."); } catch (IOException x) { return Lang.T("Não consegui gravar: ") + x.Message; } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou gravar nessa pasta."); }
         }
@@ -84,13 +84,20 @@ namespace BoxBox
 
         // ---- opened when somebody speaks, and given back when nobody does: it takes about 700 MB of memory
         static readonly object door = new object(); static Again one; static bool opening, slow; static DateTime used; internal static Func<string, bool> Wanted; // is this sentence worth reading again? null: never
-        internal static bool Can { get { return Wanted != null && !slow && Here; } }
+        internal static bool Can { get { return Wanted != null && !slow && !Resting(DateTime.UtcNow) && Here; } }
+        /// It did not open, which may be only a moment without memory or an antivirus holding the file: it is tried again, each time after a longer rest. The window is another program, so what happened is written beside the model for it to tell.
+        static int failed; static DateTime next; static string Note_ { get { return Path.Combine(Folder, "estado.txt"); } }
+        internal static bool Resting(DateTime now) { lock (door) return failed > 0 && now < next && next - now < TimeSpan.FromHours(2); }
+        internal static void Opened(bool ok, DateTime now) { lock (door) { failed = ok ? 0 : failed + 1; next = now.AddMinutes(failed <= 1 ? 1 : failed == 2 ? 5 : failed == 3 ? 15 : 60); } State(ok ? null : "fechada"); }
+        static void State(string s) { try { if (s == null) File.Delete(Note_); else File.WriteAllText(Note_, s); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        /// For the settings: why it is not reading again now, null when nothing is wrong.
+        internal static string Trouble { get { try { string s = File.Exists(Note_) ? File.ReadAllText(Note_).Trim() : ""; return s == "fechada" ? Lang.T("Não abriu da última vez, então vale a primeira leitura. Tento de novo sozinho quando você falar. Se continuar, apague e baixe de novo.") : s == "lenta" ? Lang.T("Este computador demora demais para reler, então vale a primeira leitura. Tento de novo quando o microfone for ligado outra vez.") : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } } }
         internal static Func<bool> Soon; // is something for this program expected now, before any word?
         /// Only for what may be for this program: a door that slams or the television do not bring 700 MB to the memory, nor keep them there. text: what was understood so far.
         internal static bool Worth(string text) { Func<string, bool> want = Wanted; Func<bool> soon = Soon; return text == "" ? soon != null && soon() : want != null && want(text); }
         internal static void Warm(string text)
         {
-            if (!Can || !Worth(text)) return; lock (door) { used = DateTime.UtcNow; if (one != null || opening || Monitor.Free() < 2.5) return; opening = true; } ThreadPool.QueueUserWorkItem(delegate { Again a = null; try { List<string> names = new List<string> { "Box Box", "overlay", "Paint", "Steam" }; names.AddRange(Doubt.Own); foreach (string[] n in Apps.All) names.Add(n[0]); lock (Keen.Door) a = Open(names); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } lock (door) { one = a; opening = false; if (a == null) slow = true; } });
+            if (!Can || !Worth(text)) return; lock (door) { used = DateTime.UtcNow; if (one != null || opening || Monitor.Free() < 2.5) return; opening = true; } ThreadPool.QueueUserWorkItem(delegate { Again a = null; try { List<string> names = new List<string> { "Box Box", "overlay", "Paint", "Steam" }; names.AddRange(Doubt.Own); foreach (string[] n in Apps.All) names.Add(n[0]); lock (Keen.Door) a = Open(names); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } lock (door) { one = a; opening = false; } Opened(a != null, DateTime.UtcNow); });
         }
         /// Called now and then by whoever listens, in the thread that reads with it. game: one opened, and the memory is for it now, whatever was read a moment ago.
         internal static void Tidy(bool game) { Again a = null; lock (door) if (one != null && (game || (DateTime.UtcNow - used).TotalMinutes > 3)) { a = one; one = null; } if (a != null) a.Dispose(); }
@@ -100,7 +107,7 @@ namespace BoxBox
         internal static string Read(string old, List<float[]> sound)
         {
             Func<string, bool> want = Wanted; if (!Can || !want(old)) return old; if (old != "") Warm(old); Again a = null; for (int i = 0; i < 24; i++) { bool soon; lock (door) { a = one; soon = opening; } if (a != null || !soon) break; Thread.Sleep(50); } /* a little patience: it began to open at the first words */ if (a == null) return old; int n = 0; foreach (float[] f in sound) n += f.Length; float[] x = new float[n + Hearer.Rate / 2]; int at = 0; foreach (float[] f in sound) { f.CopyTo(x, at); at += f.Length; }
-            Stopwatch t = Stopwatch.StartNew(); string fresh = Latin(a.Hear(x)); used = DateTime.UtcNow; if (t.Elapsed.TotalSeconds > Math.Max(1.5, n * .6 / Hearer.Rate)) { if (++late >= 3) slow = true; } else late = 0; string kept = Pick(old, fresh); if (kept != old) kept = Doubt.Blend(old, kept, Doubt.Known); if (old != "" && Third != null && Doubt.Differ(old, kept)) kept = Doubt.Vote(old, kept, Third()); Doubt.Read(old, fresh, kept); return kept;
+            Stopwatch t = Stopwatch.StartNew(); string fresh = Latin(a.Hear(x)); used = DateTime.UtcNow; if (t.Elapsed.TotalSeconds > Math.Max(1.5, n * .6 / Hearer.Rate)) { if (++late >= 3) { slow = true; State("lenta"); } } else late = 0; string kept = Pick(old, fresh); if (kept != old) kept = Doubt.Blend(old, kept, Doubt.Known); if (old != "" && Third != null && Doubt.Differ(old, kept)) kept = Doubt.Vote(old, kept, Third()); Doubt.Read(old, fresh, kept); return kept;
         }
         static int late; [ThreadStatic] internal static Func<string> Third; // what the small model writes of the same sentence, asked only when the other two do not agree
     }
