@@ -77,6 +77,12 @@ namespace BoxBox
             if (example) return Fails_ ? string.Format(Lang.T(" Quem está com ele: {0}."), "Cópia na Nuvem") : ""; if (file == null) return ""; if (keptFile != file) { keptFile = file; keptBy = ""; keptAt = 0; } int now = Environment.TickCount; if (keeping || keptAt != 0 && unchecked(now - keptAt) < 10000) return keptBy; keeping = true; keptAt = now == 0 ? 1 : now;
             Behind_(delegate { List<string> l = Holding.Of(file); string say = l.Count == 0 ? "" : string.Format(Lang.T(" Quem está com ele: {0}."), string.Join(", ", l.GetRange(0, Math.Min(3, l.Count)).ToArray())); Window.Dispatcher.BeginInvoke(new Action(delegate { keeping = false; if (keptFile != file || keptBy == say) return; keptBy = say; told(); })); }, delegate(string say) { keeping = false; }); return keptBy;
         }
+        /// The file with the conversation, the tasks and the memories did not open: who has it, and what can be done from here. again draws the page.
+        void Shut_(StackPanel to, string title, Action again)
+        {
+            string file = example ? @"X:\exemplo\" + Diary.Name : DiaryFile, why = (talkTrouble ?? Lang.T("Outro programa está usando o arquivo da conversa. Eu tento de novo sozinho.")) + Keeper_(file, again) + Lang.T(" Nada foi apagado.");
+            Put_(to, Beside_(new double[] { 1.35, 1 }, State_("\uE783", title, why, Strong_(Lang.T("Tentar de novo"), delegate { if (example) return; diaryStamp = DateTime.MaxValue; shownTalk = null; TalkTick(); })), Exits_(Lang.T("O que dá para fazer"), 1, Exit_("\uE9D9", Lang.T("Gerenciador de Tarefas"), Lang.T("Para fechar o programa que está com o arquivo."), Tasks__), Exit_("\uE838", Lang.T("Mostrar o arquivo"), Diary.Name + Lang.T(", na pasta do Box Box."), delegate { Point_(file); }), Exit_("\uE777", Lang.T("Usar uma cópia sua"), Lang.T("Exportar e importar ficam em Ajustes."), delegate { Page("settings"); Part("areas"); }))));
+        }
         /// Shows a file inside its folder.
         void Point_(string file) { if (example) return; try { using (System.Diagnostics.Process.Start("explorer.exe", File.Exists(file) ? "/select,\"" + file + "\"" : "\"" + Path.GetDirectoryName(file) + "\"")) { } } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu a pasta.")); } }
         FrameworkElement Reading_(string title, string text) { FrameworkElement f = Nothing("\uE9D9", title, text); f.Tag = "reading"; return f; }

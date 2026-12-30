@@ -8215,3 +8215,11 @@ Copia a tela pelo próprio Windows, sem entrar no jogo, e só com o jogo na fren
 Os atalhos usam o gravador do Windows. O do Box Box guarda os últimos instantes, grava só o som do jogo e deixa escolher a qualidade.	The shortcuts use the Windows recorder. The Box Box one keeps the last moments, records only the sound of the game and lets you choose the quality.
 Perguntando às lojas	Asking the stores
 Epic Games, Steam e a lista das outras lojas. Costuma levar alguns segundos.	Epic Games, Steam and the list of the other stores. It usually takes a few seconds.
+Marcar: 	Schedule: 
+O arquivo das tarefas não abriu	The file with the tasks did not open
+O que dá para fazer	What can be done
+Para fechar o programa que está com o arquivo.	To close the program that has the file.
+Mostrar o arquivo	Show the file
+, na pasta do Box Box.	, in the Box Box folder.
+Usar uma cópia sua	Use a copy of yours
+Exportar e importar ficam em Ajustes.	Export and import are in Settings.
