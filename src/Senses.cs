@@ -117,7 +117,7 @@ namespace BoxBox
         internal static bool Filled { get { int s; return SHQueryUserNotificationState(out s) == 0 && (s == 2 || s == 3 || s == 4); } }
         public static Company Now(bool game, bool meeting) { Company s = new Company(); s.Game = game; s.Meeting = meeting; s.Full = Filled; s.Call = Talking(); return s; }
         /// Another program is using the microphone: a call, or a recording. Windows writes down when each one began and stopped; only that is read, never the sound.
-        static bool Talking()
+        internal static bool Talking()
         {
             try
             {
