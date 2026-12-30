@@ -28,6 +28,7 @@ namespace BoxBox
             new string[] { "memory", "weighed", Lang.T("O que estava presente nas quedas"), "causa suspeita cause suspect" },
             new string[] { "memory", "periods", Lang.T("Antes e depois de cada mudança"), "ritmo rhythm" },
             new string[] { "memory", "history", Lang.T("Todas as quedas"), "historico lista registro tela preta history black" },
+            new string[] { "memory", "lessons", Lang.T("O que já aprendi com as partidas"), "aprendizado previsao calor learning forecast" },
             new string[] { "memory", "checks", Lang.T("O que está em ordem"), "raio x bateria tela windows iniciar startup checks" },
             new string[] { "memory", "drivers", Lang.T("Drivers das peças"), "driver versao audio rede version" },
             new string[] { "memory", "maker", Lang.T("Fabricante e BIOS"), "modelo suporte serial model support" },
