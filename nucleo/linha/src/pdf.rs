@@ -588,14 +588,14 @@ impl Font {
                     }
                 }
                 "endbfchar" => {
-                    for p in held.chunks_exact(2) {
+                    for p in held.as_chunks::<2>().0 {
                         if let (Some(c), Thing::Text(to)) = (code(&p[0]), &p[1]) {
                             self.letters.insert(c, wide(to));
                         }
                     }
                 }
                 "endbfrange" => {
-                    for p in held.chunks_exact(3) {
+                    for p in held.as_chunks::<3>().0 {
                         let (Some(a), Some(b)) = (code(&p[0]), code(&p[1])) else { continue };
                         let b = b.min(a.saturating_add(0xFFFF));
                         let Some(rest) = left.checked_sub(b.saturating_sub(a)) else { break };
@@ -641,7 +641,7 @@ impl Font {
             (letter.unwrap_or_default(), size, !self.wide && c == 32)
         };
         if self.wide {
-            b.chunks_exact(2).map(|p| one(u32::from(p[0]) << 8 | u32::from(p[1]))).collect()
+            b.as_chunks::<2>().0.iter().map(|p| one(u32::from(p[0]) << 8 | u32::from(p[1]))).collect()
         } else {
             b.iter().map(|b| one(u32::from(*b))).collect()
         }
@@ -650,7 +650,7 @@ impl Font {
 
 /// Two bytes for each letter, as the file writes what it means.
 fn wide(b: &[u8]) -> String {
-    let l: Vec<u16> = b.chunks_exact(2).map(|p| u16::from_be_bytes([p[0], p[1]])).collect();
+    let l: Vec<u16> = b.as_chunks::<2>().0.iter().map(|p| u16::from_be_bytes(*p)).collect();
     String::from_utf16_lossy(&l).replace('\0', "")
 }
 
