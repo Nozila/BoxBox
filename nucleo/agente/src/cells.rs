@@ -9,7 +9,6 @@ use crate::shelf::moves;
 use crate::tr;
 use boxbox_guarda::text::plain;
 use std::collections::BTreeMap;
-use std::mem::take;
 
 /// What an order of this is called, for the yes and for the list of what can be undone.
 pub const OP: &str = "planilha";
@@ -118,6 +117,12 @@ fn column(x: usize) -> String {
 /// What the last hundred and twenty eight letters of Windows are, where they are not the ones of everybody.
 const WINDOWS: [char; 32] = ['€', '\u{81}', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '\u{8d}', 'Ž', '\u{8f}', '\u{90}', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›', 'œ', '\u{9d}', 'ž', 'Ÿ'];
 
+/// The letter as the old files of Windows, and the ones of PDF, have it.
+pub(crate) fn latin(c: char) -> Option<u8> {
+    let n = u32::from(c);
+    if n < 0x80 || (0xA0..0x100).contains(&n) { u8::try_from(n).ok() } else { WINDOWS.iter().position(|w| *w == c).and_then(|i| u8::try_from(i + 0x80).ok()) }
+}
+
 /// Excel runs what begins with these signs, so there it stays as text.
 fn quote(v: &str, by: char) -> String {
     let runs = rx!(r"^(?:[=@\t]|[+\-][^\d\s(])").hit(v) && number(v).is_none();
@@ -139,7 +144,7 @@ pub fn csv(was: &[u8], op: &str, text: &str) -> Result<(Vec<u8>, Told), String> 
     if closed {
         lines.pop();
     }
-    let head = lines.first().map_or_else(|| ";".to_owned(), |l| rx!("\"[^\"]*\"").swap(l, ""));
+    let head = lines.first().map_or_else(|| ";".to_owned(), |l| rx!(r#""[^"]*""#).swap(l, ""));
     let (mut by, mut most) = (';', 0);
     for c in [';', ',', '\t', '|'] {
         let n = head.split(c).count();
@@ -179,8 +184,7 @@ pub fn csv(was: &[u8], op: &str, text: &str) -> Result<(Vec<u8>, Told), String> 
         closed = true;
     }
     let all = lines.join(nl) + if closed { nl } else { "" };
-    let letter = |c: char| if u32::from(c) < 0x80 || (0xA0..0x100).contains(&u32::from(c)) { u8::try_from(u32::from(c)).ok() } else { WINDOWS.iter().position(|w| *w == c).and_then(|i| u8::try_from(i + 0x80).ok()) };
-    let body = if old { all.chars().map(letter).collect::<Option<Vec<u8>>>().ok_or_else(|| t("Esse texto tem letras que o arquivo não aceita."))? } else { all.into_bytes() };
+    let body = if old { all.chars().map(latin).collect::<Option<Vec<u8>>>().ok_or_else(|| t("Esse texto tem letras que o arquivo não aceita."))? } else { all.into_bytes() };
     Ok(([mark, &body].concat(), told))
 }
 
@@ -533,7 +537,8 @@ pub fn xlsx(pieces: &dyn Fn(&str) -> Option<String>, sheet: &str, op: &str, text
     if root.first("sheetProtection").is_some() {
         return Err(t("Essa aba está protegida, então não escrevo nela."));
     }
-    let mut data = take(root.first_mut("sheetData").ok_or_else(odd)?);
+    let place = root.at("sheetData").ok_or_else(odd)?;
+    let Node::Tag(mut data) = std::mem::replace(&mut root.kids[place], Node::Raw(String::new())) else { return Err(odd()) };
     named(&mut data);
     let mut words = Words { book: &book, all: None };
     let mut grown = None;
@@ -589,9 +594,7 @@ pub fn xlsx(pieces: &dyn Fn(&str) -> Option<String>, sheet: &str, op: &str, text
         }
         grown = (end > 0).then_some((end, end + asked.len()));
     }
-    if let Some(d) = root.first_mut("sheetData") {
-        *d = data;
-    }
+    root.kids[place] = Node::Tag(data);
     if let Some((end, to)) = grown {
         // The table of Excel and the arrows of the filter go down with the new lines.
         stretch(root.first_mut("autoFilter"), end, to);
