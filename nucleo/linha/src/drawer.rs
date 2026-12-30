@@ -432,7 +432,7 @@ impl Drawer {
                 1 => t("Mandei 1 cópia") + &t(" para a Lixeira"),
                 n => tr!("Mandei {} cópias", n) + &t(" para a Lixeira"),
             };
-            return head + if not > 0 { ". Deixei as que já mudaram ou ficaram sem o original." } else { "." };
+            return head + &t(if not > 0 { ". Deixei as que já mudaram ou ficaram sem o original." } else { "." });
         }
         let tail = match not {
             0 => String::new(),

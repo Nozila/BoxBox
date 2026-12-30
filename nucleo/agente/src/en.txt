@@ -188,6 +188,7 @@ Mandei 1 cópia	I moved 1 copy
  para a Lixeira	 to the Recycle Bin
 Mandei 	I sent 
  cópias	 copies
+. Deixei as que já mudaram ou ficaram sem o original.	. I left the ones that changed since or whose original is gone.
 1 ficou, porque já tinha mudado ou o lugar antigo está ocupado.	1 stayed, because it had changed or the old place is taken.
  ficaram, porque já tinham mudado ou o lugar antigo está ocupado.	 stayed, because they had changed or the old place is taken.
  para onde estavam.	 where they were.
