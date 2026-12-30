@@ -463,6 +463,7 @@ namespace BoxBox
             if (mode == "--agent") return RunAgent();
             if (mode == "--mcp") return RunMcp();
             if (mode == "--motor" && args.Length == 2) return Motor.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), args[1]);
+            if (mode == "--startup") { try { return Starts.Permitted(args); } catch (Exception) { return 4; } } // with permission: one program that opens for everybody
             if (mode == "--clean") { try { return Setup.Clean(); } catch (Exception) { return 4; } }
             if (mode == "--renew" && args.Length == 2) return Renew.Run(args[1] == "window"); if (mode == "--uninstall") return RunRemove(args);
             if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall(args.Length > 1 ? args[1] : null); if (mode == "--reopen") { Thread.Sleep(1200); /* the choice is written to the disk a moment after it is made */ string at = Path.GetDirectoryName(Install.Self); if (Install.Quit(at)) using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self) { UseShellExecute = false, WorkingDirectory = at })) { } return 0; }
