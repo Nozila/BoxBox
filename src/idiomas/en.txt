@@ -10322,3 +10322,4 @@ Seis perguntas curtas a cada 2 minutos, para contar o dia. Param com jogo aberto
 Página própria	Its own page
 Impressão	Printing
 Portas abertas no roteador	Open ports on the router
+Dia livre	Free
