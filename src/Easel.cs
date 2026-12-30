@@ -37,7 +37,7 @@ namespace BoxBox
             int[] turn = new int[n]; for (int i = 0; i < n; i++) turn[i] = order.IndexOf(i); // a color may go over the ones that come later, that will cover it, and never over the ones already done: so each one is finished at once, and is chosen only once in the program
             for (int o = 0; o < order.Count; o++)
             {
-                int c = order[o]; may = new bool[label.Length]; if (o == 0 && (key.IsEmpty ? covered : label.Length - area[back] > 24000)) { bool[] all = new bool[label.Length]; for (int i = 0; i < all.Length; i++) all[i] = key.IsEmpty || label[i] != back; Lay(3, c, Around(all, all, 1)); Lay(Broad, c, Rows(all, all, Broad)); for (int i = 0; i < all.Length; i++) want[i] = all[i] && made[i] != c; Lay(12, c, Rows(want, all, 12)); pours = true; } /* a large change, or a drawing over another one, begins with one color under all of it: over it the bucket works again */ for (int i = 0; i < label.Length; i++) { want[i] = label[i] == c && made[i] != c; may[i] = turn[label[i]] >= o; } if (c >= bases) { Along(c, want, thick[c - bases], turn, o); Rest(want, c); List<int[]> more = new List<int[]>(); foreach (List<Point> e in Follow(Bone(want), 5)) more.Add(Fewer(Smooth(e, false))); Lay(2, c, more); Rest(want, c); Lay(2, c, Dabs(want)); continue; } if (covered && key.IsEmpty && o == 1) pours = true; /* from here on all that is there is mine */ if (pours && c < bases) may = Zone(want, may); int much = Left(want); if (much >= 150 && !(pours && Bucket(c, want, may))) { if (much > 9000) Lay(Broad, c, Rows(want, may, Broad)); for (int i = 0; i < label.Length; i++) want[i] = label[i] == c && made[i] != c; if (Left(want) >= 150) Lay(12, c, Rows(want, may, 12)); } int off = 0; for (int i = 0; i < label.Length; i++) { want[i] = label[i] == c && made[i] != c; if (want[i]) off++; } if (off < 12) continue;
+                int c = order[o]; may = new bool[label.Length]; if (o == 0 && (key.IsEmpty ? covered : label.Length - area[back] > 24000)) { bool[] all = new bool[label.Length]; for (int i = 0; i < all.Length; i++) all[i] = key.IsEmpty || label[i] != back; Lay(3, c, Around(all, all, 1)); Lay(Broad, c, Rows(all, all, Broad)); for (int i = 0; i < all.Length; i++) want[i] = all[i] && made[i] != c; Lay(12, c, Rows(want, all, 12)); pours = true; } /* a large change, or a drawing over another one, begins with one color under all of it: over it the bucket works again */ for (int i = 0; i < label.Length; i++) { want[i] = label[i] == c && made[i] != c; may[i] = turn[label[i]] >= o; } if (c >= bases) { Thin(c, turn, o); continue; } if (covered && key.IsEmpty && o == 1) pours = true; /* from here on all that is there is mine */ if (pours && c < bases) may = Zone(want, may); int much = Left(want); if (much >= 150 && !(pours && Bucket(c, want, may))) { if (much > 9000) Lay(Broad, c, Rows(want, may, Broad)); for (int i = 0; i < label.Length; i++) want[i] = label[i] == c && made[i] != c; if (Left(want) >= 150) Lay(12, c, Rows(want, may, 12)); } int off = 0; for (int i = 0; i < label.Length; i++) { want[i] = label[i] == c && made[i] != c; if (want[i]) off++; } if (off < 12) continue;
                 List<int[]> l = new List<int[]>(); foreach (List<Point> e in Edges(Shrink(may, 1))) if (e.Count >= 6) foreach (KeyValuePair<List<Point>, bool> k_ in Needed(e, want)) l.Add(Fewer(Smooth(k_.Key, k_.Value))); Lay(3, c, l);
                 for (int i = 0; i < label.Length; i++) want[i] = label[i] == c && made[i] != c; if (Left(want) > 40) Lay(5, c, Rows(want, may, 5));
                 if (thin == 0) continue; Rest(want, c); l = new List<int[]>(); foreach (List<Point> e in Follow(Bone(want), 4)) l.Add(Fewer(Smooth(e, false))); Lay(2, c, l); Rest(want, c); Lay(2, c, Dabs(want));
@@ -50,7 +50,7 @@ namespace BoxBox
         {
             bases = ink.Length; List<Color> inks = new List<Color>(ink); List<int> wide = new List<int>(), own = new List<int>(); bool[] m = new bool[label.Length], been = new bool[label.Length]; int[] todo = new int[label.Length]; bool[] lines = new bool[label.Length]; for (int c = 0; c < bases; c++) { for (int i = 0; i < m.Length; i++) m[i] = label[i] == c; bool[] body = Swell(Shrink(m, 2), 2); for (int i = 0; i < m.Length; i++) if (m[i] && !body[i]) lines[i] = true; } /* bricks with a line between them are one wall */ for (int c = 0; c < bases && inks.Count < 250; c++)
             {
-                int all = 0; for (int i = 0; i < m.Length; i++) { m[i] = label[i] == c; been[i] = false; if (m[i]) all++; } if (all < 60 || c == none) continue; bool[] with = new bool[m.Length]; for (int i = 0; i < m.Length; i++) with[i] = m[i] || lines[i]; bool[] fat = Swell(Shrink(with, 3), 4), slim = new bool[m.Length]; int many = 0; for (int s = 0; s < m.Length; s++)
+                int all = 0; for (int i = 0; i < m.Length; i++) { m[i] = label[i] == c; been[i] = false; if (m[i]) all++; } if (all < 60 || c == none) continue; bool[] with = new bool[m.Length]; for (int i = 0; i < m.Length; i++) with[i] = m[i] || lines[i]; bool[] fat = Swell(Shrink(with, 3), 4), slim = new bool[m.Length]; Knots(m, fat); int many = 0; for (int s = 0; s < m.Length; s++)
                 {
                     if (!m[s] || fat[s] || been[s]) continue; int n = 0, l = Wide, r = 0, t = High, b = 0; todo[n++] = s; been[s] = true; for (int j = 0; j < n; j++) { int x = todo[j] % Wide, y = todo[j] / Wide; l = Math.Min(l, x); r = Math.Max(r, x); t = Math.Min(t, y); b = Math.Max(b, y); for (int k = 0; k < 8; k++) { int u = x + Dx[k], v = y + Dy[k]; if (!In(m, u, v) || fat[v * Wide + u] || been[v * Wide + u]) continue; been[v * Wide + u] = true; todo[n++] = v * Wide + u; } } if (n < 14 || Math.Max(r - l, b - t) < 7) continue; many += n; for (int j = 0; j < n; j++) slim[todo[j]] = true;
                 }
@@ -58,8 +58,27 @@ namespace BoxBox
             }
             ink = inks.ToArray(); thick = wide.ToArray(); from_ = own.ToArray();
         }
+        /// Where two lines cross, or one gets a little thicker, it is still a line: a lump with no real body, that touches what is thin, goes with it, and nobody draws a way around each one.
+        void Knots(bool[] m, bool[] fat)
+        {
+            bool[] body = Shrink(m, 4), been = new bool[m.Length]; List<int> all = new List<int>(); for (int s = 0; s < m.Length; s++)
+            {
+                if (!m[s] || !fat[s] || been[s]) continue; all.Clear(); all.Add(s); been[s] = true; bool solid = false, thin = false; for (int j = 0; j < all.Count; j++) { int x = all[j] % Wide, y = all[j] / Wide; solid |= body[all[j]]; for (int k = 0; k < 8; k++) { int u = x + Dx[k], v = y + Dy[k]; if (!In(m, u, v)) continue; int i = v * Wide + u; if (!fat[i]) thin = true; else if (!been[i]) { been[i] = true; all.Add(i); } } }
+                if (!solid && thin && all.Count < 200) foreach (int i in all) fat[i] = false;
+            }
+        }
         /// Places at this distance or nearer, in a square.
         bool[] Swell(bool[] m, int r) { bool[] a = Array.ConvertAll<bool, bool>(m, delegate(bool b) { return !b; }); a = Shrink(a, r); for (int i = 0; i < a.Length; i++) a[i] = !a[i]; return a; }
+        /// What is thin is done in two ways, along its middle and along its borders, and the one with fewer lines stays: the joints of a wall ask for the first, a drawing to color and a tuft of grass for the second.
+        void Thin(int c, int[] turn, int o)
+        {
+            bool[] own = new bool[label.Length], want = new bool[label.Length]; for (int i = 0; i < own.Length; i++) own[i] = label[i] == c; int[] was = (int[])made.Clone(), sure = (int[])core.Clone(), made_ = null, core_ = null; int from = Coats.Count, least = int.MaxValue; List<Coat> best = null; for (int way = 0; way < 2; way++)
+            {
+                made = (int[])was.Clone(); core = (int[])sure.Clone(); for (int i = 0; i < want.Length; i++) want[i] = own[i] && made[i] != c; if (way == 0) Along(c, want, thick[c - bases], turn, o); else Lay(3, c, Around(own, want, 1)); Rest(want, c); List<int[]> more = new List<int[]>(); foreach (List<Point> e in Follow(Bone(want), 5)) more.Add(Fewer(Smooth(e, false))); Lay(2, c, more); Rest(want, c); Lay(2, c, Dabs(want));
+                int n = 0; for (int i = from; i < Coats.Count; i++) n += Coats[i].Lines.Count; if (n < least) { least = n; best = Coats.GetRange(from, Coats.Count - from); made_ = made; core_ = core; } Coats.RemoveRange(from, Coats.Count - from);
+            }
+            made = made_; core = core_; Coats.AddRange(best);
+        }
         /// Along the middle of what is thin, one line for each.
         void Along(int c, bool[] want, int most, int[] turn, int o)
         {
