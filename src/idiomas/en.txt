@@ -8814,3 +8814,5 @@ Segue no mesmo vídeo.	Goes on in the same video.
   diz que só consulta, mas pergunto sempre	  says it only looks, but I always ask
   pergunto sempre: pode mudar algo	  I always ask: it may change something
 lista de exemplo	sample list
+ O vídeo chegou ao limite de 	 The video reached the limit of 
+ minutos e ficou sem os últimos slides: 	 minutes and went without the last slides: 
