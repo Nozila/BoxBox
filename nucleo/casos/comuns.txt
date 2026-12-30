@@ -1932,58 +1932,58 @@ Não achei e-mail de Caio nos últimos 90 dias. Diga o endereço inteiro.	correi
 Este e-mail sai da sua conta, : / • Para: rita@exemplo.com / • Assunto: A nota chegou / • Texto: “A nota chegou. Obrigada pela ajuda de ontem, que foi muito boa mesmo” / Para mandar, diga “pode fazer”.	correio	manda	manda um e-mail para rita@exemplo.com: A nota chegou. Obrigada pela ajuda de ontem, que foi muito boa mesmo	5¦From: Ana Lua <ana@exemplo.com>\r\nSubject: Festa\r\nDate: Tue, 29 Dec 2026 14:05:00 +0000\r\nMessage-ID: <1@exemplo.com>\r\n\r\n¦Venha às oito.\r\nLeve bolo.	7¦From: =?utf-8?B?QsOtYQ==?= <bia@exemplo.com>\r\nSubject: =?iso-8859-1?Q?Reuni=E3o?=\r\nDate: Wed, 30 Dec 2026 08:00:00 +0000\r\nContent-Type: text/plain; charset=iso-8859-1\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n¦Caf=E9 com p=E3o, a uma linha compri=\r\nda.	9¦From: Ana Sol <sol@exemplo.com>\r\nReply-To: loja@exemplo.com\r\nSubject: Re: Nota\r\nDate: Mon, 28 Dec 2026 10:00:00 +0000\r\nContent-Type: multipart/alternative; boundary=b1\r\n\r\n¦--b1\r\nContent-Type: text/html\r\n\r\n<p>Oi, <b>tudo</b> bem?</p>\r\n--b1--
 O que eu escrevo para Ana? Diga tudo junto: manda um e-mail para Ana: a reunião ficou para sexta.	correio	manda	manda um e-mail para a Ana	5¦From: Ana Lua <ana@exemplo.com>\r\nSubject: Festa\r\nDate: Tue, 29 Dec 2026 14:05:00 +0000\r\nMessage-ID: <1@exemplo.com>\r\n\r\n¦Venha às oito.\r\nLeve bolo.	7¦From: =?utf-8?B?QsOtYQ==?= <bia@exemplo.com>\r\nSubject: =?iso-8859-1?Q?Reuni=E3o?=\r\nDate: Wed, 30 Dec 2026 08:00:00 +0000\r\nContent-Type: text/plain; charset=iso-8859-1\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n¦Caf=E9 com p=E3o, a uma linha compri=\r\nda.	9¦From: Ana Sol <sol@exemplo.com>\r\nReply-To: loja@exemplo.com\r\nSubject: Re: Nota\r\nDate: Mon, 28 Dec 2026 10:00:00 +0000\r\nContent-Type: multipart/alternative; boundary=b1\r\n\r\n¦--b1\r\nContent-Type: text/html\r\n\r\n<p>Oi, <b>tudo</b> bem?</p>\r\n--b1--
 Este e-mail sai da sua conta, : / • Para: rita@exemplo.com / • Assunto: Uma frase bem comprida, que passa muito do tamanho de um as… / • Texto: “Uma frase bem comprida, que passa muito do tamanho de um assunto e precisa ser cortada” / Para mandar, diga “pode fazer”.	correio	manda	manda um e-mail para rita@exemplo.com: uma frase bem comprida, que passa muito do tamanho de um assunto e precisa ser cortada	5¦From: Ana Lua <ana@exemplo.com>\r\nSubject: Festa\r\nDate: Tue, 29 Dec 2026 14:05:00 +0000\r\nMessage-ID: <1@exemplo.com>\r\n\r\n¦Venha às oito.\r\nLeve bolo.	7¦From: =?utf-8?B?QsOtYQ==?= <bia@exemplo.com>\r\nSubject: =?iso-8859-1?Q?Reuni=E3o?=\r\nDate: Wed, 30 Dec 2026 08:00:00 +0000\r\nContent-Type: text/plain; charset=iso-8859-1\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n¦Caf=E9 com p=E3o, a uma linha compri=\r\nda.	9¦From: Ana Sol <sol@exemplo.com>\r\nReply-To: loja@exemplo.com\r\nSubject: Re: Nota\r\nDate: Mon, 28 Dec 2026 10:00:00 +0000\r\nContent-Type: multipart/alternative; boundary=b1\r\n\r\n¦--b1\r\nContent-Type: text/html\r\n\r\n<p>Oi, <b>tudo</b> bem?</p>\r\n--b1--
-?	casa	acende a luz da sala
-?	casa	apaga todas as luzes
-?	casa	apaga as luzes
-?	casa	apaga a luz
-?	casa	coloca a luz do quarto em 40
-?	casa	deixa o ar do quarto em 23 graus
-?	casa	deixa o ar do quarto em 50
-?	casa	fecha a cortina
-?	casa	abre a cortina da sala
-?	casa	coloca a cortina em 30
-?	casa	liga a cafeteira
-?	casa	desliga tudo
-?	casa	liga o ventilador
-?	casa	coloca o ventilador da sala em 60
-?	casa	acende o abajur azul
-?	casa	ativa a cena filme
-?	casa	desliga a cena filme
-?	casa	abre a porta
-?	casa	abre o portão
-?	casa	apaga a luz do teclado
-?	casa	liga o Discord
-?	casa	coloca a luz da sala
-?	casa	todo dia às 22h apaga a luz da sala
-?	casa	qual a temperatura da sala
-?	casa	como está a umidade do quarto agora
-?	casa	qual a temperatura da cozinha
-?	casa	pode desligar a cafeteira
-?	casa	por favor, acende a luz da varanda agora
-?	casa	coloca a luz da varanda em 150
-?	casa	acende a lua
-?	porta do roteador	abre a porta 25565 para o meu jogo
-?	porta do roteador	abre a porta 25565 udp
-?	porta do roteador	abre a porta 80
-?	porta do roteador	abre a porta 22 por 2 horas
-?	porta do roteador	abre a porta 3074 udp para o console da Bia por 2 horas
-?	porta do roteador	abre a porta 554 para o Quintal por meia hora
-?	porta do roteador	abre a porta 80 por 30 dias
-?	porta do roteador	abre a porta 80 por 1 dia
-?	porta do roteador	abre a porta 443 no roteador por 90 minutos
-?	porta do roteador	abre a porta 70000
-?	porta do roteador	fecha a porta 25565 udp
-?	porta do roteador	fecha a porta 80 no roteador
-?	porta do roteador	abre a porta da sala
-?	porta do roteador	abre a porta 25565 para este pc
-?	porta do roteador	abre a porta 25565 para mim agora
-?	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":20,"name":"Lua Torta™","best_purchase_option":{"formatted_final_price":"R$ 18,49","formatted_original_price":"R$ 73,99","discount_pct":75,"active_discounts":[{"discount_end_date":1767355200}]}}]}}
-?	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":20,"name":"Lua Torta","best_purchase_option":{"formatted_final_price":"R$ 18,49","formatted_original_price":"R$ 73,99","discount_pct":75,"active_discounts":[{"discount_end_date":1798891200}]}}]}}
-?	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":20,"name":"Lua Torta","is_free":true}]}}
-?	preço	lua torta 2	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":10,"name":"Lua Torta 2","best_purchase_option":{"formatted_final_price":"R$ 59,90"}}]}}
-?	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":20,"name":"Lua Torta","release":{"steam_release_date":1804161600}}]}}
-?	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":20,"name":"Lua Torta"}]}}
-?	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{}}
-?	preço	mar	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":30,"name":"A Lua Torta e o Mar","best_purchase_option":{"formatted_final_price":"R$ 9,99"}}]}}
-?	preço	sol	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	
-?	preço	lua torta	{"items":[]}	
+homeassistant/turn_on {"entity_id":["light.sala"]} Luz da Sala: ligado.	casa	acende a luz da sala
+homeassistant/turn_off {"entity_id":["light.sala","light.quarto","light.varanda","switch.abajur"]} 4 aparelhos: desligado.	casa	apaga todas as luzes
+homeassistant/turn_off {"entity_id":["light.sala","light.quarto","light.varanda","switch.abajur"]} 4 aparelhos: desligado.	casa	apaga as luzes
+Qual? Tem Luz da Sala, Quarto, Luz da varanda e Abajur azul.	casa	apaga a luz
+light/turn_on {"entity_id":["light.quarto"],"brightness_pct":40} Quarto em 40%.	casa	coloca a luz do quarto em 40
+climate/set_temperature {"entity_id":["climate.quarto"],"temperature":23} Ar do quarto em 23 °C.	casa	deixa o ar do quarto em 23 graus
+nada	casa	deixa o ar do quarto em 50
+cover/close_cover {"entity_id":["cover.sala"]} Cortina da sala: fechando.	casa	fecha a cortina
+cover/open_cover {"entity_id":["cover.sala"]} Cortina da sala: abrindo.	casa	abre a cortina da sala
+cover/set_cover_position {"entity_id":["cover.sala"],"position":30} Cortina da sala em 30%.	casa	coloca a cortina em 30
+homeassistant/turn_on {"entity_id":["switch.cafe"]} Cafeteira: ligado.	casa	liga a cafeteira
+nada	casa	desliga tudo
+homeassistant/turn_on {"entity_id":["fan.sala"]} Ventilador da sala: ligado.	casa	liga o ventilador
+fan/set_percentage {"entity_id":["fan.sala"],"percentage":60} Ventilador da sala em 60%.	casa	coloca o ventilador da sala em 60
+homeassistant/turn_on {"entity_id":["switch.abajur"]} Abajur azul: ligado.	casa	acende o abajur azul
+scene/turn_on {"entity_id":["scene.filme"]} Filme: ligado.	casa	ativa a cena filme
+nada	casa	desliga a cena filme
+nada	casa	abre a porta
+nada	casa	abre o portão
+nada	casa	apaga a luz do teclado
+nada	casa	liga o Discord
+nada	casa	coloca a luz da sala
+nada	casa	todo dia às 22h apaga a luz da sala
+Temperatura da sala: 23,4 °C.	casa	qual a temperatura da sala
+Umidade do quarto: sem leitura agora.	casa	como está a umidade do quarto agora
+nada	casa	qual a temperatura da cozinha
+homeassistant/turn_off {"entity_id":["switch.cafe"]} Cafeteira: desligado.	casa	pode desligar a cafeteira
+homeassistant/turn_on {"entity_id":["light.varanda"]} Luz da varanda: ligado.	casa	por favor, acende a luz da varanda agora
+nada	casa	coloca a luz da varanda em 150
+nada	casa	acende a lua
+Abrir a porta 25565 TCP da internet para este computador (192.168.0.10). Qualquer pessoa na internet vai poder tentar entrar por ela, por 6 h. / Para fazer, diga “pode fazer”. / open {"port":25565,"kind":"TCP","mine":"192.168.0.10","seconds":21600,"to":null,"id":null}	porta do roteador	abre a porta 25565 para o meu jogo
+Abrir a porta 25565 UDP da internet para este computador (192.168.0.10). Qualquer pessoa na internet vai poder tentar entrar por ela, por 6 h. / Para fazer, diga “pode fazer”. / open {"port":25565,"kind":"UDP","mine":"192.168.0.10","seconds":21600,"to":null,"id":null}	porta do roteador	abre a porta 25565 udp
+Abrir a porta 80 TCP da internet para este computador (192.168.0.10). Qualquer pessoa na internet vai poder tentar entrar por ela, por 6 h. Essa porta costuma servir para a página de um aparelho. / Para fazer, diga “pode fazer”. / open {"port":80,"kind":"TCP","mine":"192.168.0.10","seconds":21600,"to":null,"id":null}	porta do roteador	abre a porta 80
+Abrir a porta 22 TCP da internet para este computador (192.168.0.10). Qualquer pessoa na internet vai poder tentar entrar por ela, por 2 h. Essa porta costuma servir para comandos a distância. / Para fazer, diga “pode fazer”. / open {"port":22,"kind":"TCP","mine":"192.168.0.10","seconds":7200,"to":null,"id":null}	porta do roteador	abre a porta 22 por 2 horas
+Abrir a porta 3074 UDP da internet para outro aparelho da casa: Console da Bia (192.168.0.12). Qualquer pessoa na internet vai poder tentar entrar nele por ela, por 2 h. Se ele tiver senha fraca, entra. / Para fazer, diga “pode fazer”. / open {"port":3074,"kind":"UDP","mine":"192.168.0.10","seconds":7200,"to":"192.168.0.12","id":"k"}	porta do roteador	abre a porta 3074 udp para o console da Bia por 2 horas
+Abrir a porta 554 TCP da internet para outro aparelho da casa: Quintal (192.168.0.21). Qualquer pessoa na internet vai poder tentar entrar nele por ela, por 30 min. Se ele tiver senha fraca, entra. Ele é, ou parece, uma câmera: quem entrar vê a sua casa. Essa porta costuma servir para vídeo de câmera. / Para fazer, diga “pode fazer”. / open {"port":554,"kind":"TCP","mine":"192.168.0.10","seconds":1800,"to":"192.168.0.21","id":"c"}	porta do roteador	abre a porta 554 para o Quintal por meia hora
+Por conversa, abro por até um dia. Por quanto tempo?	porta do roteador	abre a porta 80 por 30 dias
+Abrir a porta 80 TCP da internet para este computador (192.168.0.10). Qualquer pessoa na internet vai poder tentar entrar por ela, por 1 dia. Essa porta costuma servir para a página de um aparelho. / Para fazer, diga “pode fazer”. / open {"port":80,"kind":"TCP","mine":"192.168.0.10","seconds":86400,"to":null,"id":null}	porta do roteador	abre a porta 80 por 1 dia
+Abrir a porta 443 TCP da internet para este computador (192.168.0.10). Qualquer pessoa na internet vai poder tentar entrar por ela, por 1 h. / Para fazer, diga “pode fazer”. / open {"port":443,"kind":"TCP","mine":"192.168.0.10","seconds":5400,"to":null,"id":null}	porta do roteador	abre a porta 443 no roteador por 90 minutos
+A porta é um número de 1 a 65535.	porta do roteador	abre a porta 70000
+Fechar a porta 25565 UDP do roteador. O programa que a usa pode parar de receber conexões de fora. / Para fazer, diga “pode fazer”. / close {"port":25565,"kind":"UDP","mine":"192.168.0.10","seconds":0,"to":null,"id":null}	porta do roteador	fecha a porta 25565 udp
+Fechar a porta 80 TCP do roteador. O programa que a usa pode parar de receber conexões de fora. / Para fazer, diga “pode fazer”. / close {"port":80,"kind":"TCP","mine":"192.168.0.10","seconds":0,"to":null,"id":null}	porta do roteador	fecha a porta 80 no roteador
+nada	porta do roteador	abre a porta da sala
+Abrir a porta 25565 TCP da internet para este computador (192.168.0.10). Qualquer pessoa na internet vai poder tentar entrar por ela, por 6 h. / Para fazer, diga “pode fazer”. / open {"port":25565,"kind":"TCP","mine":"192.168.0.10","seconds":21600,"to":null,"id":null}	porta do roteador	abre a porta 25565 para este pc
+Abrir a porta 25565 TCP da internet para este computador (192.168.0.10). Qualquer pessoa na internet vai poder tentar entrar por ela, por 6 h. / Para fazer, diga “pode fazer”. / open {"port":25565,"kind":"TCP","mine":"192.168.0.10","seconds":21600,"to":null,"id":null}	porta do roteador	abre a porta 25565 para mim agora
+Lua Torta, na Steam: R$ 18,49, 75% a menos que R$ 73,99.	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":20,"name":"Lua Torta™","best_purchase_option":{"formatted_final_price":"R$ 18,49","formatted_original_price":"R$ 73,99","discount_pct":75,"active_discounts":[{"discount_end_date":1767355200}]}}]}}
+Lua Torta, na Steam: R$ 18,49, 75% a menos que R$ 73,99, até 2 de janeiro.	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":20,"name":"Lua Torta","best_purchase_option":{"formatted_final_price":"R$ 18,49","formatted_original_price":"R$ 73,99","discount_pct":75,"active_discounts":[{"discount_end_date":1798891200}]}}]}}
+Lua Torta, na Steam: Gratuito.	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":20,"name":"Lua Torta","is_free":true}]}}
+Lua Torta 2, na Steam: R$ 59,90.	preço	lua torta 2	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":10,"name":"Lua Torta 2","best_purchase_option":{"formatted_final_price":"R$ 59,90"}}]}}
+Lua Torta, na Steam: Sai em 4 de março de 2027.	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":20,"name":"Lua Torta","release":{"steam_release_date":1804161600}}]}}
+Lua Torta, na Steam: Sem preço na loja.	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":20,"name":"Lua Torta"}]}}
+A Steam não respondeu. Veja a internet e tente de novo.	preço	lua torta	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{}}
+A Lua Torta e o Mar, na Steam: R$ 9,99.	preço	mar	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	{"response":{"store_items":[{"appid":30,"name":"A Lua Torta e o Mar","best_purchase_option":{"formatted_final_price":"R$ 9,99"}}]}}
+Não achei esse jogo na Steam: sol.	preço	sol	{"total":3,"items":[{"id":10,"name":"Lua Torta 2"},{"id":20,"name":"Lua Torta™"},{"id":30,"name":"A Lua Torta e o Mar"}]}	
+Não achei esse jogo na Steam: lua torta.	preço	lua torta	{"items":[]}	

@@ -728,6 +728,7 @@ vídeo de câmera	camera video
 câmera ou gravador	a camera or recorder
 A câmera não aceitou o usuário ou a senha.	The camera didn't accept the user name or password.
 A Steam não respondeu. Veja a internet e tente de novo.	Steam didn't answer. Check the internet and try again.
+Perguntando à Steam…	Asking Steam…
 # daqui para baixo, o que só esta versão diz
 Esperando: 	Waiting: 
 Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI is missing. To set one up, see boxbox-linha ai.
@@ -934,3 +935,5 @@ aparelho	device
 aparelhos	devices
 Vigiar as câmeras e guardar o que elas viram ainda é só no Box Box para Windows. Aqui eu tiro uma foto: “mostra a câmera do portão”.	Watching the cameras and keeping what they saw is still only in Box Box for Windows. Here I take a photo: “show the gate camera”.
 Você ainda não colocou nenhuma câmera aqui. Para colocar: boxbox-linha casa camera <endereço> <nome>.	You haven't added a camera here yet. To add one: boxbox-linha home camera <address> <name>.
+A câmera não ofereceu fotos.	The camera didn't offer photos.
+Ainda não conversei com o seu roteador. Para ligar: boxbox-linha casa roteador <endereço dele>.	I haven't talked to your router yet. To connect it: boxbox-linha home router <its address>.

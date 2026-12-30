@@ -183,12 +183,16 @@ impl Yard for Ground {
     }
 
     fn ask(&self, q: &Web) -> Option<Back> {
-        let key = match q.who {
-            Who::Nobody => None,
-            Who::House => Some(self.keys.get(HOUSE)?),
-            Who::Cam(id) => self.keys.get(id),
-        };
-        self.call(q, key.as_ref())
+        match q.who {
+            Who::Nobody => self.call(q, None),
+            Who::House => self.call(q, Some(&self.keys.get(HOUSE)?)),
+            // What it is asked may already prove who is asking. Only when that is not enough does curl prove it, and then it first sends
+            // the question empty.
+            Who::Cam(id) => self.call(q, None).and_then(|b| match self.keys.get(id).filter(|_| b.code == 401) {
+                Some(key) => self.call(q, Some(&key)),
+                None => Some(b),
+            }),
+        }
     }
 
     fn line(&self, ip: &str, port: u16, says: &[u8], sized: bool) -> Option<Vec<u8>> {
@@ -446,7 +450,8 @@ mod tests {
                     all.extend(&b[..n]);
                     let s = String::from_utf8_lossy(&all).into_owned();
                     let long = s.to_ascii_lowercase().split_once("content-length: ").and_then(|x| x.1.split("\r\n").next()?.parse::<usize>().ok()).unwrap_or(0);
-                    if n == 0 || s.split_once("\r\n\r\n").is_some_and(|x| x.1.len() >= long) {
+                    let web = s.starts_with("GET ") || s.starts_with("POST ");
+                    if n == 0 || !web || s.split_once("\r\n\r\n").is_some_and(|x| x.1.len() >= long) {
                         break;
                     }
                 }
@@ -555,9 +560,9 @@ mod tests {
     fn a_plug_that_hides_what_it_says() {
         let g = ground("tomada");
         let (port, _) = device(|_| lamps::hide(r#"{"system":{"set_relay_state":{"err_code":0}}}"#));
-        assert!(g.line("127.0.0.1", port, &lamps::hide("{}\r\n\r\n"), true).is_some_and(|b| lamps::bare(&b).contains("err_code")));
+        assert!(g.line("127.0.0.1", port, &lamps::hide("{}"), true).is_some_and(|b| lamps::bare(&b).contains("err_code")));
         let (port, _) = device(|_| b"{\"method\":\"props\"}\r\n{\"id\":1,\"result\":[\"ok\"]}\r\n".to_vec());
-        assert!(g.line("127.0.0.1", port, b"{}\r\n\r\n", false).is_some_and(|b| b.starts_with(b"{\"id\":1")));
+        assert!(g.line("127.0.0.1", port, b"{}\r\n", false).is_some_and(|b| b.starts_with(b"{\"id\":1")));
         assert!(g.line("203.0.113.7", 80, b"x", false).is_none() && g.ask(&Web::get("http://203.0.113.7/")).is_none() && g.ask(&Web::get("file:///a")).is_none());
         let _ = std::fs::remove_dir_all(&g.folder);
     }
