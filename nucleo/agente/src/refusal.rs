@@ -83,6 +83,12 @@ fn find(refused: &[Json], s: &[String]) -> Option<usize> {
     refused.iter().position(|r| same(&r.str().unwrap_or("").split(' ').collect::<Vec<_>>(), s))
 }
 
+/// The person already erased this, or put it right.
+pub(crate) fn has(refused: &[Json], text: &str, names: &[String]) -> bool {
+    let s = marks(text, names);
+    !s.is_empty() && find(refused, &s).is_some()
+}
+
 /// Whether anything changed.
 pub(crate) fn note(refused: &mut Vec<Json>, text: &str, names: &[String]) -> bool {
     let s = marks(text, names);

@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, flair, grain, hope, inquiry, keen, landed, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, sight, steps, strokes, sums, svg, talk, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, flair, grain, facts, hope, inquiry, keen, kit, landed, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1013,8 +1013,102 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             }
             Some(format!("{} ¦ {}", out.join(" ¦ "), dump(&d)))
         }
+        "chamada" => tools::meant(s(0)).map(|(name, with)| {
+            let Json::Map(l) = with else { panic!("not a map") };
+            let value = |v: &Json| match v {
+                Json::Bool(b) => tells(Some(*b)),
+                Json::Text(t) => t.clone(),
+                Json::Null => String::new(),
+                v => v.write(),
+            };
+            format!("{name} {}", l.iter().map(|(n, v)| format!("{n}={}", value(v))).collect::<Vec<_>>().join("; ")).trim_end().to_owned()
+        }),
+        "conta exata" => tools::eval(s(0)).map(tools::written),
+        "fala da pessoa" => Some(proof::voice(s(0))).filter(|v| !v.is_empty()),
+        "fala de si" => yes(proof::own(s(0))),
+        "pediu para esquecer" => yes(proof::drops(s(0))),
+        "é da pessoa" | "é o nome dela" | "é o orçamento dela" => {
+            let l: Vec<String> = s(2).split('¦').map(str::trim).filter(|x| !x.is_empty()).map(|x| format!("{{\"Mine\":true,\"Text\":{},\"Time\":\"2026-12-30T09:00:00\"}}", boxbox_agente::json::quoted(x))).collect();
+            let d = start_diary(&format!("{{\"Talk\":[{}]}}", l.join(",")));
+            yes(match what {
+                "é da pessoa" => proof::of(s(0), s(1), &d),
+                "é o nome dela" => proof::gave(s(0), s(1), &d),
+                _ => proof::gave_money(s(0).parse().expect("an amount"), s(1), &d),
+            })
+        }
+        "dia da agenda" => kit::day(s(0)).map(|(t, timed)| format!("{}{}", t.stamp().replace('T', " "), if timed { "" } else { ", o dia todo" })),
+        "quanto vale" => facts::rate(s(0), s(1), s(2).parse().expect("an amount"), s(3) == "sim"),
+        "ferramentas" => {
+            let (mut now, mut d) = (moment(s(0)), start_diary(s(1)));
+            talked(&mut d, &mut now, s(2));
+            d.heard(true, s(3), now, &diary::How::default());
+            let house = Alone(std::cell::RefCell::new(d));
+            let mut k = kit::Kit::new(s(3), now, &house, true);
+            let run = |x: &str| {
+                let (name, with) = x.trim().split_once(' ').expect("a call");
+                k.run(name, &Json::read(with).expect("a map")).replace('\n', " / ")
+            };
+            let l: Vec<String> = s(4).split('¦').map(run).collect();
+            let d = house.0.borrow();
+            Some(format!("{} # {}", l.join(" ¦ "), dump(&d)))
+        }
         "diz que fez" => yes(chat::claims(s(0))),
         _ => panic!("nobody answers {what}"),
+    }
+}
+
+/// A house with nothing but the diary.
+struct Alone(std::cell::RefCell<diary::Diary>);
+
+impl kit::House for Alone {
+    fn diary(&self) -> diary::Diary {
+        self.0.borrow().clone()
+    }
+
+    fn edit(&self, change: &mut dyn FnMut(&mut diary::Diary) -> String) -> Result<String, String> {
+        Ok(change(&mut self.0.borrow_mut()))
+    }
+
+    fn old(&self) -> Vec<Json> {
+        Vec::new()
+    }
+
+    fn step(&self, _: &str) {}
+
+    fn page(&self, _: &str) -> String {
+        "Loja\nPreços".to_owned()
+    }
+
+    fn rate(&self, _: &str, _: facts::Decimal, _: bool) -> String {
+        String::new()
+    }
+
+    fn weather(&self, _: &str, _: i64) -> String {
+        String::new()
+    }
+
+    fn computer(&self) -> String {
+        String::new()
+    }
+
+    fn files(&self, _: &shelf::Files) -> String {
+        String::new()
+    }
+
+    fn read(&self, _: &str) -> String {
+        "nota.txt\noi".to_owned()
+    }
+
+    fn make(&self, _: &str, _: &str, _: &str) -> Result<String, String> {
+        Err(String::new())
+    }
+
+    fn order(&self, _: &str, _: &str, _: &str) -> Result<(&'static str, Json, String), String> {
+        Err(String::new())
+    }
+
+    fn shift(&self, _: &str, _: &Json) -> String {
+        String::new()
     }
 }
 
@@ -1105,6 +1199,9 @@ fn same(name: &str, all: &str, least: usize) {
     for line in all.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
         let f: Vec<String> = line.split('\t').map(unescaped).collect();
         assert!(f.len() > 2, "{line}");
+        if f[1] == "disco" {
+            continue;
+        }
         let got = answer(&f[1], &f[2..]).unwrap_or_else(|| "nada".to_owned());
         seen += 1;
         if got != f[0] && !near(&f[1], &f[0], &got) {
@@ -1130,7 +1227,8 @@ fn reads_steps_and_remembers_like_the_csharp() {
     same("memoria.txt", include_str!("../../casos/memoria.txt"), 120);
 }
 
-/// The ones that the C# answers through `casos/Comuns.cs`, put beside its tests only while they are compiled.
+/// The ones that the C# answers through `casos/Comuns.cs`, put beside its tests only while they are compiled. The kind "disco" is
+/// answered by tests/arquivos.rs of boxbox-linha, that is who touches the disk.
 #[test]
 fn does_the_same_as_the_csharp() {
     same("comuns.txt", include_str!("../../casos/comuns.txt"), 20);

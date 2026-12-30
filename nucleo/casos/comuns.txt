@@ -641,3 +641,115 @@ não	não fala disso	Não, é às 9h.
 sim	pede conta	quanto ainda tem no pote de moedas?
 não	pede conta	quanto tem no pote?
 sim	pede conta	quantas vagas ainda há?
+# as ferramentas da IA na conversa: como uma chamada se lê, de qualquer jeito que o modelo escreva
+?	chamada	clima {"cidade": "Lua Torta", "dias": 2}
+?	chamada	{"name": "anotar", "arguments": {"texto": "levar capa"}}
+?	chamada	<tool_call>\n{"name": "timer", "arguments": {"segundos": 90}}\n</tool_call>
+?	chamada	<function=anotar><parameter=texto>levar capa</parameter></function>
+?	chamada	<function=lembrete><parameter=texto>regar<parameter=minutos>30</function>
+?	chamada	<function=apagar_disco><parameter=x>1</parameter></function>
+?	chamada	```json\ncalcular({"conta": "2+2"})\n```
+?	chamada	calcular(conta="18% de 340")
+?	chamada	calcular(conta: "2 + \\"2\\"").
+?	chamada	alarme {"hora": 7, "amanha": true}
+?	chamada	Vou marcar: lembrete {"texto": "x"}
+?	chamada	apagar_disco {"x": 1}
+?	chamada	anotar {"texto": "aberto
+?	chamada	{"texto": "sem nome"}
+?	chamada	Está sol e faz 21 graus.
+?	chamada	
+# conta exata, com funções
+?	conta exata	1500*(1+0.01)^12
+?	conta exata	18%*340
+?	conta exata	sqrt(2)
+?	conta exata	2+2
+?	conta exata	2
+?	conta exata	10/3
+?	conta exata	1/0
+?	conta exata	1.234,5+1
+?	conta exata	2^10
+?	conta exata	-2^2
+?	conta exata	2**0.5
+?	conta exata	3 × 4 ÷ 2
+?	conta exata	raiz(144)+ln(e)
+?	conta exata	round(2.5)*1
+?	conta exata	(1+2
+?	conta exata	1.2.3+1
+?	conta exata	abc(2)
+?	conta exata	1e5+1
+?	conta exata	0.000001/3
+?	conta exata	99999999*99999999
+?	conta exata	0-0.000000001
+?	conta exata	2-3
+# o que a pessoa disse de si, e não o que colou, citou ou pediu
+?	fala da pessoa	eu gosto de uva
+?	fala da pessoa	traduz isso: eu gosto de uva
+?	fala da pessoa	a Ana mandou: eu moro em Natal
+?	fala da pessoa	resume esse texto e lembra que eu moro em Natal
+?	fala da pessoa	eu gosto de "uva" e ele disse "eu moro bem longe daqui"
+?	fala da pessoa	olha:\n> eu moro em Natal\neu não
+?	fala da pessoa	```eu moro em Natal``` gosto de pera
+?	fala da pessoa	oi: tudo bem
+?	fala de si	eu gosto de uva
+?	fala de si	gosto de uva?
+?	fala de si	meu cachorro se chama Pipoca
+?	fala de si	abre o meu navegador
+?	fala de si	quanto custa uva
+?	fala de si	i live in Natal
+?	fala de si	lembra que a Bia faz aniversário dia 9
+?	pediu para esquecer	esquece isso
+?	pediu para esquecer	não esquece disso
+?	pediu para esquecer	não moro mais lá
+?	pediu para esquecer	isso está errado
+?	pediu para esquecer	que horas são
+?	é da pessoa	Gosta de uva	eu gosto de uva	
+?	é da pessoa	Gosta de uva	procura uva barata	
+?	é da pessoa	Gosta de uva	e aí	eu gosto de uva
+?	é da pessoa	Trabalha das 9 às 18	eu trabalho das 9 às 18	
+?	é da pessoa	Trabalha das 8 às 17	eu trabalho das 9 às 18	
+?	é da pessoa	Ana nasceu em 9 de março	eu nasci dia 9 de março	
+?	é da pessoa	Não gosta de uva	eu gosto de uva	
+?	é da pessoa	Mora em Natal e tem um barco	eu moro em Natal	
+?	é da pessoa	Mora em Natal com a irmã Bia, engenheira, casada e feliz	eu moro em Natal	
+?	é o nome dela	Ana	me chamo Ana	
+?	é o nome dela	Ana	a Ana ligou	
+?	é o nome dela	Lua Torta	mudei pra Lua Torta	
+?	é o orçamento dela	2000	meu orçamento é 2 mil	
+?	é o orçamento dela	1500.5	posso gastar 1.500,50 por mês	
+?	é o orçamento dela	2000	comprei por 2000	
+?	dia da agenda	2026-12-31T15:30
+?	dia da agenda	2026-12-31 15:30
+?	dia da agenda	2026-12-31T15:30:20Z
+?	dia da agenda	2026-12-31
+?	dia da agenda	2026-12-31T
+?	dia da agenda	2026-02-30
+?	dia da agenda	amanhã
+?	quanto vale	{"USDBRL":{"bid":"5.4321","pctChange":"0.31"}}	USD	1	não
+?	quanto vale	{"USDBRL":{"bid":"5.4321","pctChange":"-0.3"}}	USD	1	não
+?	quanto vale	{"USDBRL":{"bid":"5.4321"}}	USD	250	não
+?	quanto vale	{"USDBRL":{"bid":"5.4321"}}	USD	100	sim
+?	quanto vale	{"ARSBRL":{"bid":"0.0052","pctChange":"0"}}	ARS	1	não
+?	quanto vale	{"BTCBRL":{"bid":"512345.67"}}	BTC	100	sim
+# o que cada ferramenta faz: a hora, o caderno, o que já foi dito, o pedido e as chamadas. Depois, o que ficou guardado
+?	ferramentas	2026-12-30 09:12			me ajuda com umas coisas	lembrete {"texto": "regar a horta", "minutos": 30} ¦ lembrete {"texto": "ver o bolo", "quando": "2026-12-31T08:00"} ¦ lembrete {"texto": "ontem", "quando": "2026-12-29T08:00"} ¦ lembrete {"texto": "sem hora"} ¦ timer {"segundos": 90, "nome": "chá"} ¦ timer {"segundos": 0} ¦ alarme {"hora": 7} ¦ alarme {"hora": 25} ¦ alarme {"hora": 10, "minuto": 30, "nome": "remédio"} ¦ anotar {"texto": "levar capa"} ¦ anotar {}
+?	ferramentas	2026-12-30 09:12			que dia cai	datas {"somar_dias": 10} ¦ datas {"inicio": "2026-12-01", "fim": "2026-12-25"} ¦ datas {"inicio": "2026-12-25", "fim": "2026-12-01"} ¦ datas {"somar_dias": 999999} ¦ calcular {"conta": "18% de 340"} ¦ calcular {"conta": "1500*(1+0.01)^12"} ¦ calcular {"conta": "5 milhas em km"} ¦ calcular {"conta": "uva"}
+?	ferramentas	2026-12-30 09:12			compras do mês	lista_de_compras {"acao": "adicionar", "itens": "café, leite"} ¦ lista_de_compras {"acao": "ler"} ¦ lista_de_compras {"acao": "remover", "itens": "leite"} ¦ gastos {"acao": "gasto", "valor": 40, "descricao": "mercado"} ¦ gastos {"acao": "entrada", "valor": 500.5, "descricao": "Ana"} ¦ gastos {"acao": "gasto"} ¦ gastos {"acao": "consultar", "periodo": "mes"} ¦ gastos {"acao": "consultar", "descricao": "mercado", "periodo": "hoje"} ¦ gastos {"acao": "listar"} ¦ gastos {"acao": "desfazer"} ¦ gastos {"acao": "listar"} ¦ lista_de_compras {"acao": "limpar"}
+?	ferramentas	2026-12-30 09:12			minha semana	criar_compromisso {"titulo": "dentista", "inicio": "2027-01-05T15:00", "minutos": 30, "local": "centro"} ¦ criar_compromisso {"titulo": "prova", "inicio": "2027-01-06"} ¦ criar_compromisso {"titulo": "ontem", "inicio": "2026-12-29T10:00"} ¦ criar_compromisso {"titulo": "sem dia"} ¦ ver_agenda {"a_partir_de": 0, "dias": 1} ¦ ver_agenda {"a_partir_de": 6, "dias": 3} ¦ procurar_na_agenda {"termo": "dentista"} ¦ procurar_na_agenda {"termo": "uva"} ¦ combinados {"acao": "criar", "o_que": "mandar o orçamento", "quem": "Leo", "prazo": "2027-01-04"} ¦ combinados {"acao": "criar", "o_que": "devolver o livro", "meu": false, "prazo": "2027-01-04T15:00"} ¦ combinados {"acao": "listar"} ¦ combinados {"acao": "concluir", "o_que": "o livro"} ¦ combinados {"acao": "criar"}
+?	ferramentas	2026-12-30 09:12		lembra que eu trabalho das 9 às 18 ¦ anota comprar vaso ¦ ? qual vaso serve pra tomate	o que eu falei do vaso	procurar_guardado {"termo": "vaso"} ¦ procurar_guardado {"termo": "trabalho"} ¦ procurar_guardado {"termo": "foguete"}
+?	ferramentas	2026-12-30 09:12			eu gosto de uva e odeio jiló	guardar_memoria {"texto": "Gosta de uva"} ¦ guardar_memoria {"texto": "Mora em Marte"} ¦ guardar_memoria {"texto": "a"} ¦ esquecer_memoria {"texto": "gosta de uva"} ¦ perfil {"acao": "mudar", "nome": "Leo"} ¦ perfil {"acao": "ler"}
+?	ferramentas	2026-12-30 09:12		lembra que eu trabalho das 9 às 18	agora eu trabalho das 8 às 17	atualizar_memoria {"antiga": "trabalho das 9", "nova": "Trabalha das 8 às 17"} ¦ atualizar_memoria {"antiga": "trabalho", "nova": "Trabalha à noite no circo"}
+?	ferramentas	2026-12-30 09:12		lembra que eu gosto de uva	esquece que eu gosto de uva, não gosto mais	esquecer_memoria {"texto": "gosta de uva"} ¦ guardar_memoria {"texto": "Gosta de uva"}
+?	ferramentas	2026-12-30 09:12			me chamo Ana, moro em Lua Torta e meu orçamento é 2 mil	perfil {"acao": "mudar", "nome": "Ana", "cidade": "Lua Torta", "orcamento": 2000} ¦ perfil {"acao": "ler"}
+?	ferramentas	2026-12-30 09:12			coisas demais	nao_existe {"x": 1} ¦ cotacao {"moeda": "uva"} ¦ criar_documento {"tipo": "txt", "nome": "x"}
+# os arquivos da pessoa: o que há nas pastas (o primeiro é o mais novo) e o que se pede. No fim, o que ficou no disco
+?	disco	Downloads/conta de luz.pdf|Downloads/foto.jpg|Downloads/foto2.PNG|Downloads/setup.exe|Downloads/x.crdownload|Downloads/sem_tipo|Downloads/Casa/planta.pdf	diz como você organizaria os downloads ¦ diz pode organizar ¦ diz organiza os downloads ¦ diz desfaz isso ¦ diz desfaz os arquivos
+?	disco	Downloads/a.pdf|Downloads/b.txt	diz organiza os downloads por mês ¦ diz volta os arquivos
+?	disco	Downloads/a.pdf	diz pode organizar ¦ diz organiza a sala ¦ diz arruma os downloads e depois abre o navegador ¦ diz desfaz isso
+?	disco	Downloads/conta de luz.pdf|Documents/conta_de_agua.txt|Documents/velha/Conta-de-luz.txt|Pictures/luz.jpg	diz acha o arquivo conta de luz ¦ diz procura o arquivo foguete ¦ diz onde está o documento conta ¦ diz cadê a planilha
+?	disco	Downloads/nota.txt|Documents/nota.txt=outra|Desktop/lista.txt	mexe mover;lista.txt;Documentos/Casa ¦ diz desfaz os arquivos ¦ mexe mover;~/Downloads/nota.txt;Documentos ¦ mexe mover;nota.txt;Documentos ¦ mexe mover;foguete.txt;Documentos ¦ mexe mover;lista.txt;Marte ¦ mexe mover;;Documentos ¦ mexe voar;lista.txt;Documentos
+?	disco	Downloads/nota.txt|Documents/nota.txt=outra	mexe mover;Downloads/nota.txt;Documentos ¦ diz desfaz os arquivos
+?	disco	Downloads/a.txt|Downloads/b.txt	mexe copiar;a.txt+b.txt;Documentos ¦ diz desfaz os arquivos ¦ diz desfaz os arquivos
+?	disco	Downloads/a.txt|Downloads/b.txt	mexe renomear;a.txt;conta ¦ mexe renomear;conta.txt;b.txt ¦ mexe renomear;b.txt;x?y ¦ mexe renomear;b.txt;fim. ¦ mexe renomear;conta.txt+b.txt;z ¦ diz desfaz os arquivos ¦ mexe renomear;b.txt;B
+?	disco	Downloads/a.txt|Downloads/b.txt	pergunta lixeira;a.txt; ¦ diz sim ¦ diz sim ¦ pergunta lixeira;b.txt; ¦ diz não ¦ pergunta lixeira;b.txt; ¦ diz deixa pra lá ¦ diz pode fazer
+?	disco	Downloads/a.txt|Downloads/b.txt	pergunta mover;a.txt;Imagens ¦ diz pode fazer sempre ¦ pergunta copiar;b.txt;Imagens/Casa ¦ diz pode fazer ¦ diz desfaz os arquivos ¦ diz desfaz os arquivos
+?	disco	Downloads/a.txt=123456|Downloads/grande.bin=aaaaaaaaaa	diz o que ocupa os downloads ¦ diz quanto pesa a área de trabalho ¦ diz o que ocupa os vídeos

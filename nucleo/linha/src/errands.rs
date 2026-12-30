@@ -1,0 +1,112 @@
+//! What the tools of the AI need of this computer: the diary, the files of the person, a page, the weather and what money is worth.
+use crate::book::Book;
+use crate::drawer::{self, Drawer};
+use crate::web::Web;
+use boxbox_agente::agent::Stop;
+use boxbox_agente::clock::Moment;
+use boxbox_agente::diary::Diary;
+use boxbox_agente::facts::{days, days_at, place, place_at, rate, rate_at, Decimal, NO_RATE, NO_SKY};
+use boxbox_agente::json::Json;
+use boxbox_agente::kit::House;
+use boxbox_agente::page;
+use boxbox_agente::shelf::{order, Files};
+
+/// How much of a page is given at once.
+const PAGE: usize = 3500;
+
+pub struct Errands<'a> {
+    pub book: &'a Book,
+    pub stop: &'a Stop,
+    pub now: Moment,
+    /// How the computer is now, in words.
+    pub computer: &'a dyn Fn() -> String,
+    /// Where the texts of the internet come from.
+    pub get: &'a dyn Fn(&str) -> Result<String, String>,
+    /// None when this computer does not say where the person's folders are.
+    pub drawer: Option<&'a Drawer>,
+}
+
+/// An address of the internet, by the curl of the system.
+pub fn get(url: &str, stop: &Stop) -> Result<String, String> {
+    Web::here().ok_or("Este sistema não tem o curl, e é ele que busca páginas.")?.page(url, stop.flag())
+}
+
+pub fn drawer(book: &Book) -> Option<Drawer> {
+    Drawer::here(&book.beside(drawer::FILE))
+}
+
+const NOWHERE: &str = "Não achei as suas pastas neste computador.";
+
+impl Errands<'_> {
+    fn with(&self, what: impl FnOnce(&Drawer) -> String) -> String {
+        self.drawer.map_or_else(|| NOWHERE.to_owned(), what)
+    }
+
+    /// What waited for a yes, and got it.
+    pub fn goes(&self, wish: &Json) -> String {
+        let (tool, files, goal) = order(wish);
+        self.with(|d| d.shift(&tool, &files, &goal, self.now))
+    }
+}
+
+impl House for Errands<'_> {
+    fn diary(&self) -> Diary {
+        self.book.read().unwrap_or_default()
+    }
+
+    fn edit(&self, change: &mut dyn FnMut(&mut Diary) -> String) -> Result<String, String> {
+        self.book.edit(change)
+    }
+
+    fn old(&self) -> Vec<Json> {
+        self.book.old()
+    }
+
+    fn step(&self, what: &str) {
+        eprintln!("{what}");
+    }
+
+    fn page(&self, url: &str) -> String {
+        match (self.get)(url) {
+            Ok(html) => format!("{}\n{}", page::title(&html), page::read(&html, PAGE)),
+            Err(why) => why,
+        }
+    }
+
+    fn rate(&self, coin: &str, amount: Decimal, from_reais: bool) -> String {
+        (self.get)(&rate_at(coin)).map_or_else(|why| why, |json| rate(&json, coin, amount, from_reais).unwrap_or_else(|| NO_RATE.to_owned()))
+    }
+
+    fn weather(&self, city: &str, most: i64) -> String {
+        let ask = || {
+            let Some(at) = place(&(self.get)(&place_at(city))?).ok_or(NO_SKY)? else { return Ok(format!("Não achei a cidade {city}.")) };
+            Ok(days(&(self.get)(&days_at(&at.1, most))?, &at.0).unwrap_or_else(|| NO_SKY.to_owned()))
+        };
+        ask().unwrap_or_else(|why: String| why)
+    }
+
+    fn computer(&self) -> String {
+        (self.computer)()
+    }
+
+    fn files(&self, what: &Files) -> String {
+        self.with(|d| d.files(what, self.now))
+    }
+
+    fn read(&self, name: &str) -> String {
+        self.with(|d| d.read(name))
+    }
+
+    fn make(&self, kind: &str, name: &str, text: &str) -> Result<String, String> {
+        self.drawer.ok_or_else(|| NOWHERE.to_owned())?.make(kind, name, text)
+    }
+
+    fn order(&self, what: &str, names: &str, to: &str) -> Result<(&'static str, Json, String), String> {
+        self.drawer.ok_or_else(|| NOWHERE.to_owned())?.order(what, names, to)
+    }
+
+    fn shift(&self, tool: &str, data: &Json) -> String {
+        let files: Vec<String> = data.get("arquivos").map_or(&[][..], Json::list).iter().filter_map(Json::str).map(str::to_owned).collect();
+        self.with(|d| d.shift(tool, &files, &data.text("destino"), self.now))
+    }
+}

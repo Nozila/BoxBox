@@ -215,6 +215,25 @@ namespace BoxBox
                         DateTime at = new DateTime(2026, 12, 29, 15, 0, 0); DateTime? t = Relief.Until(new AiError(int.Parse(a(0))) { Pause = int.Parse(a(1)), Daily = a(2) == "dia" }, int.Parse(a(3)), int.Parse(a(4)), at);
                         return t == null ? null : t.Value.Year == 9999 ? "nunca" : ((long)(t.Value - at).TotalSeconds).ToString();
                     }
+                case "chamada": return Called_(Ai.Meant(a(0), Kit.Declared));
+                case "conta exata": { double v; return Kit.Eval(a(0), out v) ? v.ToString("#,##0.########", Talk.Br) : null; }
+                case "fala da pessoa": { string v = Proof.Voice(a(0)); return v == "" ? null : v; }
+                case "fala de si": return Proof.Own(a(0)) ? "sim" : "não";
+                case "pediu para esquecer": return Proof.Drops(a(0)) ? "sim" : "não";
+                case "é da pessoa": case "é o nome dela": case "é o orçamento dela":
+                    {
+                        Diary d = new Diary(); foreach (string x in a(2).Split('¦')) if (x.Trim() != "") d.Talk.Add(new Line { Mine = true, Text = x.Trim(), Time = "2026-12-30T09:00:00" }); Around r = new Around(); r.Read = delegate { return d; };
+                        return (what == "é da pessoa" ? Proof.Of(a(0), a(1), r) : what == "é o nome dela" ? Proof.Gave(a(0), a(1), r) : Proof.Gave(decimal.Parse(a(0), CultureInfo.InvariantCulture), a(1), r)) ? "sim" : "não";
+                    }
+                case "dia da agenda": { bool timed; DateTime? t = Ai.Day(a(0), out timed); return t == null ? null : t.Value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + (timed ? "" : ", o dia todo"); }
+                case "quanto vale": return Web.Rate(a(0), a(1), decimal.Parse(a(2), CultureInfo.InvariantCulture), a(3) == "sim");
+                case "ferramentas":
+                    {
+                        DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); Talked_(d, ref now, a(2)); d.Heard(true, a(3), now); Around r = new Around(); r.Now = now; r.Read = delegate { return d; }; r.Edit = delegate(Action<Diary> f) { f(d); };
+                        Kit k = new Kit(r, a(3)); List<string> o = new List<string>(); foreach (string x in a(4).Split('¦')) { string s = x.Trim(); int i = s.IndexOf(' '); o.Add(k.Run(s.Substring(0, i), Store.Js().Deserialize<Dictionary<string, object>>(s.Substring(i + 1))).Replace("\n", " / ")); }
+                        return string.Join(" ¦ ", o.ToArray()) + " # " + Dump_(d);
+                    }
+                case "disco": return Disk_(a(0), a(1));
                 case "diz que fez": return Brain.Claims(a(0)) ? "sim" : "não";
                 case "conversa": case "caderno": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); List<string> said = Talked_(d, ref now, a(2)); return what == "conversa" ? string.Join(" ¦ ", said.ToArray()) : Dump_(d); }
                 case "toca":
@@ -246,6 +265,29 @@ namespace BoxBox
                     }
             }
             throw new ArgumentException("nobody answers " + what);
+        }
+
+        static string Called_(Dictionary<string, object> m)
+        {
+            if (m == null) return null; List<string> o = new List<string>(); foreach (KeyValuePair<string, object> x in (Dictionary<string, object>)m["arguments"]) o.Add(x.Key + "=" + (x.Value is bool ? (bool)x.Value ? "sim" : "não" : Convert.ToString(x.Value, CultureInfo.InvariantCulture))); return (m["name"] + " " + string.Join("; ", o.ToArray())).TrimEnd();
+        }
+
+        /// Folders of a person that does not exist, with these files, and what is asked about them: "diz" is a sentence of the person, "mexe"
+        /// is done at once and "pergunta" waits for the yes. Then what is left on the disk.
+        static string Disk_(string files, string asked)
+        {
+            string root = Path.Combine(Path.GetTempPath(), "boxbox-disco-" + Guid.NewGuid().ToString("N")), was = Drawer.Fake, kept = Drawer.Folder; Func<string, bool> bin = Shift.Bin; DateTime now = DateTime.Now; Func<string, string> same = delegate(string s) { s = s.Replace(root + "\\", "~/").Replace(root, "~").Replace('\\', '/').Replace("\n", " / "); s = System.Text.RegularExpressions.Regex.Replace(s, @"\d\d/\d\d/\d{4}", "DIA"); return System.Text.RegularExpressions.Regex.Replace(s, @"\d{4}-\d\d(?!\d)", "MÊS"); };
+            try
+            {
+                foreach (string n in "Downloads Desktop Documents Pictures Videos Music lista".Split(' ')) Directory.CreateDirectory(Path.Combine(root, n)); int hours = 1; foreach (string x in files.Split('|')) { string[] p = x.Split('='); string f = Path.Combine(root, p[0].Replace('/', '\\')); Directory.CreateDirectory(Path.GetDirectoryName(f)); File.WriteAllText(f, p.Length > 1 ? p[1] : "x"); File.SetLastWriteTime(f, now.AddHours(-hours++)); }
+                Drawer.Fake = root; Drawer.Folder = Path.Combine(root, "lista"); Shift.Bin = delegate(string f) { File.Move(f, f + ".lixo"); return true; }; Diary d = new Diary(); Around r = new Around(); r.Now = now; List<string> o = new List<string>(); foreach (string part in asked.Split('¦'))
+                {
+                    string x = part.Trim(), says; int cut = x.IndexOf(' '); string how = x.Substring(0, cut), rest = x.Substring(cut + 1); if (how == "diz") { Reply y = Plugs.Answer(rest, d, r) ?? Drawer.Answer(rest, " " + string.Join(" ", Talk.Words(rest).ToArray()) + " ", d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; d.Heard(true, rest, now); }
+                    else { string[] p = rest.Split(';'); Wish w = Shift.Order(p[0], p.Length > 1 ? p[1].Replace('+', '|') : "", p.Length > 2 ? p[2] : "", now, out says); if (w != null && how == "mexe") says = Shift.Do(w, now); else if (w != null) d.Wish = w; } d.Heard(false, says, now); o.Add(same(says));
+                }
+                List<string> left = new List<string>(); foreach (string f in Directory.GetFiles(root, "*", SearchOption.AllDirectories)) if (!f.Contains("\\lista\\")) left.Add(same(f)); left.Sort(StringComparer.Ordinal); return string.Join(" ¦ ", o.ToArray()) + " # " + string.Join(", ", left.ToArray());
+            }
+            finally { Drawer.Fake = was; Drawer.Folder = kept; Shift.Bin = bin; Directory.Delete(root, true); }
         }
 
         static List<string> Rows_(string s) { return new List<string>(s.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries)); }

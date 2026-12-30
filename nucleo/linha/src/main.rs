@@ -15,6 +15,7 @@ use boxbox_agente::sight::list;
 use boxbox_linha::book::Book;
 use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
+use boxbox_linha::errands;
 use boxbox_linha::home;
 use boxbox_linha::ias;
 use boxbox_linha::keys::Ring;
@@ -370,6 +371,9 @@ fn computer() -> End {
     End { good: true, says: lines.join("\n"), open: None }
 }
 
+/// How much the AI may write at once: also a whole document, inside a call.
+const LONG: usize = 3000;
+
 /// Asks the line of AIs, or the one of this computer. None when there is none.
 fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String>> {
     let file = home::file();
@@ -386,7 +390,7 @@ fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String
         return Some(Err(why));
     }
     eprintln!("Pensando…");
-    let said = mind.write(system, user).map(|l| l.join("\n")).map_err(|e| e.0);
+    let said = mind.tell(system, user, None, LONG).map_err(|e| e.0);
     if let Some(note) = mind.note() {
         eprintln!("{}", shown(&note));
     }
@@ -398,7 +402,9 @@ fn talks(said: &str) -> End {
     let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que a conversa fica guardada.") };
     let stop = Stop::default();
     let think = |system: &str, user: &str| thinks(system, user, &stop);
-    let talker = Talker { book, think: &think, stop: stop.clone() };
+    let (state, get) = (|| computer().says, |url: &str| errands::get(url, &stop));
+    let drawer = errands::drawer(&book);
+    let talker = Talker { book, think: &think, computer: &state, get: &get, drawer, stop: stop.clone() };
     let mut act = |request: &str, with: Option<&mut Console<std::io::Stderr>>| does(request, false, with).says;
     let says = if said.trim().is_empty() { talker.stay(&mut act) } else { talker.once(said, &mut act) };
     End { good: true, ..no(&says) }
