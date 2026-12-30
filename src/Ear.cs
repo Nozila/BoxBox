@@ -61,7 +61,7 @@ namespace BoxBox
         internal static bool Clear(string rest)
         {
             if (string.IsNullOrEmpty(rest)) return false; string p = string.Join(" ", Talk.Words(rest).ToArray()); if (p == "") return false; if (Cues.Stop(rest) || Course.Bye(rest) || Asks.IsMatch(p + " ")) return true; bool asked = Polite.IsMatch(p); p = Polite.Replace(p, ""); string[] w = p.Split(' '); if (Questions.IsMatch(p)) return true; if (w.Length < 2) return Orders.IsMatch(p) && rest.IndexOf(' ') < 0 || asked && Orders.IsMatch(p);
-            if (w[0].EndsWith("r") && !asked) return Reflex.Acts(rest); /* "facilitar a vida" tells, it does not ask */ if (Tells.IsMatch(p)) return Reflex.Acts(rest); if (Orders.IsMatch(w[0])) return !Regex.IsMatch(w[1], "^(?:e|muito|bem|mal|mais|demais|sempre|nunca|sentido|parte|tempo|falta|very|well|a lot)$"); return Reflex.Acts(rest) || rest.TrimEnd().EndsWith("?") && w.Length > 2;
+            if (w[0].EndsWith("r") && !asked) return Reflex.Acts(rest); /* "facilitar a vida" tells, it does not ask */ if (Regex.IsMatch(p, @"^vai? \p{L}+[aei]r\b")) return Orders.IsMatch(w[1]) && Reflex.Acts(string.Join(" ", w, 1, w.Length - 1)); /* "vai ficar bom" tells what will be */ if (Tells.IsMatch(p)) return Reflex.Acts(rest); if (Orders.IsMatch(w[0])) return !Regex.IsMatch(w[1], "^(?:e|muito|bem|mal|mais|demais|sempre|nunca|sentido|parte|tempo|falta|very|well|a lot)$"); return Reflex.Acts(rest) || rest.TrimEnd().EndsWith("?") && w.Length > 2;
         }
         /// Was the name said to call it, or is it only what is being talked of? before: the words in front of it; rest: what came after.
         /// busy: another program is listening to this microphone, so what is said is most likely for somebody else.
