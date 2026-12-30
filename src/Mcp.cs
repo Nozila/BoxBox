@@ -249,6 +249,8 @@ namespace BoxBox
             string s = ""; foreach (KeyValuePair<string, object> x in args) { string v = x.Value is string ? "“" + x.Value + "”" : Ai.Js().Serialize(x.Value); s += "\n• " + x.Key + ": " + (v.Length > 600 ? v.Substring(0, 600) + "… (" + v.Length + " letras)" : v); } return Lang.T("Posso usar “") + g.Name + Lang.T("”, do ") + p.Name + (s == "" ? "?" : Lang.T(", com estes dados?") + s) + Lang.T("\nPara fazer, diga “pode fazer”. Para eu não perguntar mais sobre esta ferramenta, diga “pode fazer sempre”.");
         }
         /// Asks that are answered once, each time: there is no "always" for what touches files, the terminal, the house, the messages or the disks.
+        /// What the button that says yes is called, by what the yes does.
+        internal static string Verb(Wish w) { return w == null ? Lang.T("Fazer") : w.Plug == Term.Id ? Lang.T("Rodar") : w.Plug == Outbox.Id || w.Plug == Texts.Id || w.Plug == HomeTalk.Id && w.Tool == "beam" ? Lang.T("Mandar") : w.Plug == Brain.CarryId ? Lang.T("Mover") : Lang.T("Fazer"); }
         internal static bool Once(Wish w) { return w != null && (w.Plug == Term.Id || w.Plug == Shift.Id || w.Plug == Texts.Id || w.Plug == Outbox.Id || w.Plug == HomeTalk.Id || w.Plug == Brain.CarryId || w.Plug == Porter.Id); }
         /// Yes or no to the call that was waiting. Only what the user writes or says gets here.
         public static Reply Answer(string text, Diary d, Around a)
