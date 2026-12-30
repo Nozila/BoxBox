@@ -7,6 +7,7 @@
    Teto que você pôs: {} tokens por dia	   Ceiling you set: {} tokens a day
  Atenção: {}	 Watch out: {}
  Quer um timer de {}? Diga "começa o timer".	 Want a timer for {}? Say "start the timer".
+ Uma vez só.	 Just once.
  do dia seguinte	 the next day
 (Enter sem nada = não respondo) >	(Enter alone = no answer) >
 (esta página é uma imagem, e eu não li)	(this page is a picture, and I didn't read it)
@@ -34,6 +35,8 @@ A janela está coberta por outra.	The window is covered by another one.
 A janela mudou enquanto eu lia. Tente de novo.	The window changed while I was reading. Try again.
 A opção já estava escolhida, e faltava salvar.	The option was already chosen, it just had to be saved.
 A página respondeu com erro {}.	The page returned an error {}.
+A página veio vazia.	The page came back empty.
+A página {} mudou desde a última vez que olhei.	The page {} changed since the last time I looked.
 A receita vai até o passo {}.	The recipe goes up to step {}.
 A resposta veio incompleta	The answer was cut short
 A tela está bloqueada, e assim eu não vejo nem mexo em nada. Desbloqueie o computador e me peça de novo.	The screen is locked, so I can't see or touch anything. Unlock the computer and ask me again.
@@ -43,11 +46,13 @@ Abrindo os sites	Opening the sites
 Abrindo {}	Opening {}
 Abrir {} e mandar para lá: {}?	Open {} and send there: {}?
 Achei sites, mas nenhum me deixou ler a página. A busca ficou aberta no navegador.	I found sites, but none let me read the page. The search is still open in the browser.
+Ainda não apareceu	It hasn't appeared yet
 Ainda não leio esse tipo de arquivo. {}	I don't read that kind of file yet. {}
 Ainda não tem um desenho para mudar. Peça um primeiro, como boxbox-linha desenha um gato, ou diga o arquivo da imagem depois do pedido.	There is no drawing to change yet. Ask for one first, like boxbox-linha draw a cat, or give the picture file after the request.
 Apagar o que está selecionado?	Delete what's selected?
 Apaguei a meta: {}.	I deleted the goal: {}.
 Apaguei a receita {}.	I deleted the recipe {}.
+Apaguei a tarefa: {}.	I deleted the task: {}.
 Aparelhos desligados: {}. O convite de antes também não vale mais.	Devices disconnected: {}. The previous invite is no longer good either.
 Apertando {}	Pressing {}
 Apertar {}	Press {}
@@ -72,14 +77,18 @@ Clicar em “{}” em {}{}	Click “{}” in {}{}
 Clicar em “{}”?	Click “{}”?
 Cole a chave de {} e aperte Enter. Ela não aparece.	Paste the key of {} and press Enter. It won't show.
 Com a IA deste computador, o desenho com cor saiu irreconhecível. Com uma IA maior, pela internet, sai bem melhor.	With the AI of this computer, the drawing in color came out unrecognizable. With a bigger AI, over the internet, it comes out much better.
+Combinado. {}, {}.	Done. {}, {}.
+Combinado: §task{}. A próxima é {}.	All set: {}. The next one is {}.
 Comecei, e ainda está em andamento: {}.	I started it, and it's still running: {}.
 Comparando: {}	Comparing: {}
 Conferindo se dá para reconhecer	Checking whether it's recognizable
 Continuando de onde parou.	Continuing from where it stopped.
 Dar dois cliques em {}	Double-click {}
+De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade: todo dia às 8h me diz o tempo em Campinas.	For which city? Say “I live in Austin” and ask again, or write the city: every day at 8 am tell me the weather in Austin.
 De um programa para outro, eu só arrasto o que sai de uma pasta.	From one program to another, I only drag things out of a folder.
 Desenhando a parte nova	Drawing the new part
 Desenhar {}	Draw {}
+Desisti de “{}” desta vez: {}.	I gave up on “{}” this time: {}.
 Diga o que eu devo desenhar.	Tell me what to draw.
 Direto no seu computador	Right on your computer
 Disco da sua pasta: {}	Disk of your folder: {}
@@ -89,6 +98,7 @@ Enter aqui pode enviar a mensagem. Envio?	Enter here may send the message. Shoul
 Escrevendo em {}	Writing in {}
 Escrever “{}”	Type “{}”
 Escrever “{}” em {}	Type “{}” in {}
+Esperando o jogo fechar	Waiting for the game to close
 Esperando {}	Waiting for {}
 Esperar aparecer {}	Wait for {}
 Essa chave não parece ser de {}. Confira se copiou a certa.	That key doesn't look like one of {}. Check that you copied the right one.
@@ -99,6 +109,7 @@ Essa janela não mostra a imagem dela.	That window doesn't show its picture.
 Essa meta já foi cumprida.	This goal was already completed.
 Essa meta já não está andando.	This goal is no longer running.
 Essa receita foi apagada.	This recipe was deleted.
+Essa tarefa só fica de olho em algo, e não termina. Escolha outra.	That task only keeps an eye on something and never ends. Choose another.
 Esse atalho é só seu.	Only you can use that shortcut.
 Esse botão não diz para que serve. Clico?	That button doesn't say what it does. Should I click?
 Esse desenho ocupa a folha inteira, então não sobrou fundo branco para tirar.	That drawing fills the whole sheet, so there is no white background left to remove.
@@ -109,6 +120,7 @@ Esse endereço não faz sentido.	That address doesn't make sense.
 Esse endereço não serve: precisa de https, ou ser deste computador ou da rede da casa.	That address won't do: it needs https, or to be of this computer or of the home network.
 Esse endereço não é uma página de texto.	That address isn't a text page.
 Esse era o último passo. Diga "terminei a receita" para encerrar.	That was the last step. Say "I finished the recipe" to end.
+Esse horário já passou. Diga outro, e eu faço nele.	That time has already passed. Give me another one and I'll do it then.
 Esse lugar está fora dos monitores.	That place is outside the monitors.
 Esse não é um endereço. Ele é parecido com meu-pc.minha-rede.ts.net:8443, e quem dá é o Tailscale.	That is not an address. It looks like my-pc.my-network.ts.net:8443, and Tailscale is who gives it.
 Esse tipo de desenho eu não faço.	That kind of drawing I don't do.
@@ -117,12 +129,14 @@ Esta janela é de outro assistente ({}). Só mexo nela quando o pedido diz o nom
 Esta receita não tem lista de ingredientes.	This recipe has no ingredient list.
 Este PDF está protegido, e eu ainda não leio um assim. Abra ele e salve uma cópia sem proteção.	This PDF is protected, and I don't read those yet. Open it and save an unprotected copy.
 Este PDF não tem texto escrito: as páginas são imagens, e ler as letras de uma imagem eu ainda não sei por aqui.	This PDF has no written text: its pages are pictures, and I can't read the letters of a picture here yet.
+Este computador não tem bateria, então isso nunca aconteceria.	This computer has no battery, so that will never happen.
 Este convite abre neste computador. Para o celular, veja o LEIA-ME.txt.	This invite opens on this computer. For the phone, see LEIA-ME.txt.
 Este passo não fala em tempo. Diga, por exemplo: timer de 10 minutos.	This step doesn't mention a time. Say, for example: 10 minute timer.
 Este sistema não tem o curl, e é ele que busca páginas.	This system doesn't have curl, which is what fetches pages.
 Estou sem a imagem da janela: {}. Sigo pelos nomes do que há na tela.	I don't have the picture of the window: {}. I'll go by the names of what is on the screen.
 Estudando como desenhar {}	Studying how to draw {}
 Está em {}.	It is at {}.
+Está na hora de “{}”. Faço quando o jogo fechar.	It's time for “{}”. I'll do it when the game closes.
 Eu gravo o desenho em PNG. Diga um nome que termine em .png.	I save the drawing as PNG. Give a name that ends in .png.
 Eu já cliquei em “{}”	I already clicked “{}”
 Eu já enviei este texto	I already sent this text
@@ -130,6 +144,8 @@ Falta a chave de {}. Para pôr: boxbox-linha ia chave {}	The key of {} is missin
 Falta escolher o modelo de {}.	The model of {} still has to be chosen.
 Falta o modelo: {}/modelo.	The model is missing: {}/model.
 Falta uma prova do que foi dito	There's no proof of what was said
+Fazendo agora	Doing it now
+Fazer o quê, {}? Escreva tudo junto: todo dia às 8h me diz o tempo.	Do what, {}? Write it all together: every day at 8 am tell me the weather.
 Fiquei sem a sua resposta e parei. Responda aqui e eu continuo.	I didn't get your answer, so I stopped. Answer here and I'll continue.
 Fiz {} passos e ainda não terminei. Diga o que falta e eu continuo.	I did {} steps and I'm not done yet. Tell me what's missing and I'll continue.
 Foi assim que você me ensinou.	This is how you taught me.
@@ -140,6 +156,7 @@ Guardado: quem pensa também desenha.	Saved: the one that thinks also draws.
 Guardado: {} está sem teto.	Saved: {} has no ceiling.
 Guardado: {} faz os desenhos. {}.	Saved: {} makes the drawings. {}.
 Guardado: {} para ao chegar a {} tokens no dia.	Saved: {} stops at {} tokens in a day.
+Guardei como a página está agora	I saved the page as it is now
 Guardei {}: {}{}. Diga "cozinhar {}" para começar.	I saved {}: {}{}. Say "cook {}" to start.
 Indo para {}	Going to {}
 Ir para a janela {}	Go to the window {}
@@ -178,6 +195,7 @@ Nenhum programa aberto se descreve para o sistema. Veja se a acessibilidade est�
 Nenhuma IA da sua fila pode receber esta imagem.	No AI in your line may receive this picture.
 Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA, ou veja boxbox-linha ia.	No AI is on: I only do what has a ready path. Give its port in BOXBOX_MOTOR_PORTA, or see boxbox-linha ai.
 Nenhuma meta ainda. Diga, por exemplo: meta: comparar três monitores de até 1.500 reais.	No goals yet. Say, for example: goal: compare three monitors up to 1,500.
+Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.	No scheduled tasks. Say, for example: every day at 8 am tell me the weather.
 Neste sistema eu ainda não sei ler a tela.	I can't read the screen on this system yet.
 No lugar de {}: {}	In place of {}: {}
 Não achei a sua pasta de dados.	I couldn't find your data folder.
@@ -227,12 +245,14 @@ Não consegui ler ou guardar a lista de aparelhos: quem entrar agora precisa de 
 Não consegui montar o plano agora. Não fiz nada.	I couldn't put the plan together just now. I didn't do anything.
 Não consegui tirar a chave.	I couldn't remove the key.
 Não consegui trazer a janela para a frente.	I couldn't bring the window to the front.
+Não consegui “{}”: {}	I couldn't “{}”: {}
 Não deu para cumprir tudo	Couldn't complete everything
 Não encontrei a janela da frente. Ela pode ser particular, como um terminal, ou não se descrever para o sistema.	I didn't find the window in front. It may be private, like a terminal, or may not describe itself to the system.
 Não encontrei a janela da frente. Ela pode ser particular, como um terminal, ou não se descrever para o sistema. Abertas: {}.	I didn't find the window in front. It may be private, like a terminal, or may not describe itself to the system. Open ones: {}.
 Não entendi em que parte do desenho mexer. Diga o nome dela.	I couldn't tell which part of the drawing to change. Tell me its name.
 Não entendi para onde levar.	I couldn't tell where to move it.
 Não entendi. Enter cria outro convite, esquecer desliga todos os aparelhos, parar fecha.	I didn't get that. Enter makes another invite, forget disconnects every device, stop closes it.
+Não fiz	Not done
 Não fiz nada disso. Para eu fazer, peça: “{}”.	I did none of this. For me to do it, ask: “{}”.
 Não recebi uma chave que sirva.	I didn't get a key that works.
 Não sei dizer o que este passo faz: {}. Faço?	I can't tell what this step does: {}. Shall I?
@@ -240,6 +260,7 @@ Não sei em qual campo escrever. Diga o número ou o nome dele.	I don't know whi
 Não sei o que há nas pontas desse traço. Seguro e arrasto?	I don't know what is at the ends of that stroke. Should I hold and drag?
 Não sei o que há nesse ponto da tela. Clico?	I don't know what's at that point on the screen. Should I click?
 Não tenho essa meta.	I don't have this goal.
+Não tenho essa tarefa.	I don't have this task.
 Não tenho guardado como essa folha era antes, então não mexi em nada.	I don't have how this sheet looked before, so I didn't change anything.
 Não vi um total aqui, então confira se isso já cobra.	I couldn't see a total here, so check whether this charges you right away.
 O Mac ainda não deixou eu ler a tela. Libere em Ajustes do Sistema, Privacidade e Segurança, Acessibilidade, e tente de novo.	The Mac hasn't let me read the screen yet. Allow it in System Settings, Privacy & Security, Accessibility, and try again.
@@ -276,6 +297,8 @@ O sistema vai perguntar em qual janela o Box Box pode usar o mouse. Escolha “{
 O sistema vai perguntar se o Box Box pode apertar teclas. Responda na janela dele.	The system will ask if Box Box may press keys. Answer in its window.
 O teto é um número de tokens.	The ceiling is a number of tokens.
 O texto já estava na busca, e faltava confirmar.	The text was already in the search box and only needed to be confirmed.
+O {} caiu para {}. Você pediu para avisar em {}.	The {} dropped to {}. You asked me to tell you at {}.
+O {} chegou a {}. Você pediu para avisar em {}.	The {} reached {}. You asked me to tell you at {}.
 O último passo de uma compra ou pagamento é seu.	The last step of a purchase or payment is yours.
 O último passo de uma compra é seu.	The last step of a purchase is yours.
 Olhando a imagem da janela	Looking at the picture of the window
@@ -300,10 +323,14 @@ Parei depois de {} passos, para não ficar rodando sem fim.	I stopped after {} s
 Parei no meio do texto.	I stopped in the middle of the text.
 Parei. Nada mais vai ser feito.	I stopped. Nothing else will be done.
 Parei. Não mexi em nada.	I stopped. I didn't touch anything.
+Parou no meio: o programa fechou	Stopped partway: Box Box closed
 Passar o mouse não mostrou nada, então abri o item.	Hovering showed nothing, so I opened the item.
 Passo {} de {}. {}	Step {} of {}. {}
+Pausei a tarefa “{}” depois de {} tentativas: {}	I paused the task “{}” after {} attempts: {}
+Pausei: {}.	Paused: {}.
 Pensando no que pesquisar	Thinking about what to search for
 Pensando…	Thinking…
+Perdida: o Box Box não estava rodando nessa hora	Missed: Box Box wasn't running then
 Pesquisando como fazer	Looking up how to do it
 Pesquisando {}	Searching for {}
 Placa de vídeo	Graphics card
@@ -332,11 +359,13 @@ Segurar e arrastar nesta pasta pode mover arquivos. Faço?	Holding and dragging 
 Segurar e arrastar passa por “{}”. Faço?	Holding and dragging goes over “{}”. Shall I?
 Segurar o clique e arrastar	Hold the click and drag
 Segurar o clique e arrastar: {}	Hold the click and drag: {}
+Sem mudança	No change
 Sem ver a tela: {}	Without seeing the screen: {}
 Senha é você quem digita. Escreva e me peça para continuar.	Passwords are for you to type. Type it and ask me to go on.
 Senha, documento e cartão é você quem digita. Escreva e me peça para continuar.	Passwords, documents and cards are for you to type. Type it in and ask me to continue.
 Separando as peças de {}	Working out the parts of {}
 Suas receitas:	Your recipes:
+Suas tarefas:	Your tasks:
 Só o que você pedir para desenhar e o próprio desenho vão para o serviço dele	Only what you ask to be drawn and the drawing itself go to its service
 Só seguro uma tecla ou um atalho por vez.	I can only hold one key or one shortcut at a time.
 Tem mais de uma coisa com esse nome no desenho: {} ({}). Diga qual: a da esquerda, a da direita, a maior, ou todas.	There is more than one thing with that name in the drawing: {} ({}). Say which one: the one on the left, the one on the right, the biggest, or all of them.
@@ -365,6 +394,7 @@ Você está usando o mouse ou o teclado, então eu não mexi. Peça de novo quan
 Você pediu para eu não mexer em {}.	You asked me not to touch {}.
 Você preferiu não mandar a imagem.	You chose not to send the picture.
 Você pôs ela para este tipo de pedido	You picked it for this kind of request
+Voltou a valer, {}.	It's active again, {}.
 [s = sim, Enter = não, parar = para tudo]	[y = yes, Enter = no, stop = stops everything]
 \n(li {} das {} páginas)	\n(I read {} of the {} pages)
 \nConvite: {}\n{}\nVale por 15 minutos e três aparelhos. Enter cria outro, esquecer desliga todos os aparelhos, parar fecha.	\nInvite: {}\n{}\nGood for 15 minutes and three devices. Enter makes another one, forget disconnects every device, stop closes it.
@@ -372,6 +402,9 @@ Você pôs ela para este tipo de pedido	You picked it for this kind of request
 \nO que deu certo:\n	\nWhat worked:
 \n\nIsso é o que cada página diz hoje. Confira antes de passar seus dados, e desconfie de quem cobra para dar algo de graça.	\n\nThis is what each page says today. Check before giving your details, and be wary of anyone who charges to give something for free.
 a barra de rolagem desta janela não aceita ser movida pela acessibilidade	the scroll bar of this window can't be moved through accessibility
+a cada {} dias{}	every {} days{}
+a cada {} horas	every {} hours
+a cada {} minutos	every {} minutes
 a chave foi recusada	the key was refused
 a conversa não cabe nela	the conversation doesn't fit
 a imagem veio pela metade	only half of the picture came
@@ -418,6 +451,7 @@ ali não dá para escrever isso	that can't be written there
 arrastar eu ainda não sei neste sistema	I can't drag on this system yet
 arrastar {}	drag {}
 automático	automatic
+aviso você	I'll tell you
 chegou ao teto que você pôs	reached the limit you set
 clicar por um ponto da imagem eu ainda não sei neste sistema	I can't click a point of the picture on this system yet
 clicar {}	click {}
@@ -425,6 +459,8 @@ cliquei em {}	clicked {}
 comparei {}: {}	I compared {}: {}
 copiou algo que não é texto	it copied something that is not text
 custo não informado	cost not reported
+de hora em hora	every hour
+de segunda a sexta	Monday to Friday
 de um programa para outro, eu só arrasto o que sai de uma pasta. Não fiz nada	from one program to another, I only drag what comes out of a folder. I did nothing
 demorou demais	took too long
 demorou demais para responder	took too long to answer
@@ -451,6 +487,7 @@ este ambiente gráfico só tira a imagem de uma janela pela sua mão, e {} vezes
 este computador não tem	this computer doesn't have one
 este programa não diz onde as coisas estão dentro da janela dele, então {}	this program doesn't say where things are inside its window, so {}
 este programa não diz onde as coisas estão dentro da janela dele. Não arrastei nada	this program doesn't say where things are inside its window. I dragged nothing
+eu faço: {}	I'll do this: {}
 falta clicar em {}	{} still has to be clicked
 falta ver o resultado na tela	the result still has to show on the screen
 há outra janela do mesmo tamanho, e eu não saberia em qual delas o mouse está, então {}	there is another window of the same size, and I wouldn't know in which one the mouse is, so {}
@@ -463,6 +500,7 @@ isso não é o que foi pedido, e o botão certo está nesta mesma tela: use “{
 isso não é um campo de texto	that is not a text field
 isso só abriu as opções de “{}”: falta escolher a que foi pedida	that only opened the options of “{}”: the one that was asked for still has to be chosen
 isso é {}, e o pedido é {}	that is {}, and the request is {}
+lembro você: {}	I'll remind you: {}
 limite de {} {}: {}, restam: {}, recomeça: {}	limit of {} {}: {}, left: {}, starts over: {}
 limite do dia ou do crédito	daily or credit limit
 limite por minuto	limit per minute
@@ -477,6 +515,7 @@ neste sistema eu só seguro setas, espaço, enter, shift e ctrl: as letras mudam
 ninguém respondeu à janela de permissão do sistema	nobody answered the system's permission window
 no Wayland nenhum programa sabe onde as janelas dos outros estão, então eu só arrasto dentro da mesma janela. Não fiz nada	on Wayland no program knows where the windows of others are, so I only drag inside the same window. I did nothing
 no Wayland o mouse só vai aonde o sistema deixar, e eu não peço essa permissão só para olhar. Não passei o mouse ali	on Wayland the mouse only goes where the system allows, and I don't ask for that permission just to look. I didn't move the mouse there
+nos fins de semana	on weekends
 não abri: a janela da frente, “{}”, já trata disso. Procure nela primeiro	I didn't open it: the window in front, “{}”, is already about that. Look there first
 não achei nada, ou a sua IA não pesquisa; siga pelo que você sabe	I found nothing, or your AI doesn't search
 não achei o D-Bus desta sessão	I didn't find the D-Bus of this session
@@ -555,7 +594,9 @@ tecla {}	key {}
 tem outra janela na frente desse ponto, então {}	there is another window in front of that point, so {}
 tem outra janela na frente desse ponto. Não fiz nada	there is another window in front of that point. I did nothing
 tempo em horas	time in hours
+todo dia	every day
 tokens não informados	tokens not reported
+uma vez, {}	once, {}
 ventoinha a {} rpm	fan at {} rpm
 ventoinha a {}%	fan at {}%
 ver a imagem de uma janela eu ainda não sei neste sistema	I can't see the picture of a window on this system yet
@@ -592,6 +633,7 @@ você já mudou “{}”: estava {} e agora está {}. Clicar de novo desfaz. Se 
 {} volta a ser usada.	{} is used again.
 {}% em uso	{}% in use
 {}, descansa até {}	{}, resting until {}
+{}. Fica para a próxima	{}. Moved to next time
 {}. O último problema: {}	{}. The last problem: {}
 {}. Parecidos nesta tela: {}	{}. Similar ones on this screen: {}
 {}. Quem respondeu: {}.	{}. Who answered: {}.
@@ -600,6 +642,7 @@ você já mudou “{}”: estava {} e agora está {}. Clicar de novo desfaz. Se 
 Área de trabalho	Desktop
 “{}” ainda dá para clicar, e não é o resultado	“{}” can still be clicked, and is not the result
 “{}” ainda está do lado contrário ao pedido	“{}” is still the opposite of what was asked
+“{}” apareceu em {}.	“{}” appeared on {}.
 “{}” continua na tela	“{}” is still on the screen
 “{}” deixa de fazer o que foi pedido	“{}” stops doing what was asked
 “{}” está na tela, mas indisponível agora.	“{}” is on the screen, but not available right now.

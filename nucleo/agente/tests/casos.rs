@@ -8,6 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
+use boxbox_agente::{counsel, knobs, moments, played, stores, term};
 use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gifts, goals, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
@@ -1081,6 +1082,55 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "meta do mundo" => yes(goals::worldly(s(0))),
         "metas" => goals::answer(s(1), &mut diary::Diary::default(), moment(s(0)), &|| true),
         "tarefas" => Some(tasked(&mut diary::Diary::default(), &mut moment(s(0)), s(1)).join(" ¦ ")),
+        "terminal pode" => term::refuse(s(0), true),
+        "terminal risco" => term::risk(s(0), true),
+        "terminal digitado" => term::typed(s(0)),
+        "loja estado" => {
+            let n = |i: usize| s(i).parse::<u64>().expect("a number");
+            Some(stores::state(n(0), n(1), n(2)).to_owned())
+        }
+        "loja qual" => Some(stores::which(s(0), &games(s(1))).iter().map(|g| g.name.clone()).collect::<Vec<_>>().join("; ")),
+        "loja diz" => stores::says(&stores::asked(s(0))?, &games(s(1))),
+        "quanto joguei" => {
+            let one = |p: &str| {
+                let p: Vec<&str> = p.trim().split('|').collect();
+                played::Played { name: p[0].to_owned(), minutes: p[1].parse().expect("minutes"), from: p[2].to_owned() }
+            };
+            let l: Vec<played::Played> = s(1).split(';').filter(|p| !p.is_empty()).map(one).collect();
+            played::asked(s(0)).then(|| played::answer(s(0), &l, None))
+        }
+        "conselho pede" => yes(counsel::asked(s(0))),
+        "ajuste diz" => {
+            let panel = Panel_(std::cell::RefCell::default());
+            let says = knobs::answer(s(0), &panel, true)?;
+            Some(format!("{says} |{}", panel.0.borrow()))
+        }
+        "música pede" => knobs::song(s(0)).map(|o| {
+            let act = match o.act {
+                knobs::Act::Now => "now",
+                knobs::Act::Pause => "pause",
+                knobs::Act::Play => "play",
+                knobs::Act::Next => "next",
+                knobs::Act::Back => "back",
+            };
+            act.to_owned() + &o.player.map_or(String::new(), |p| format!("@{p}"))
+        }),
+        "espera" => moments::eye(s(0)).map(|(eye, then)| format!("{eye} > {then}").replace('|', "/")),
+        "espera diz" => Some(moments::say(s(0))),
+        "vigia" => {
+            let mut c = tasks::Chore::default();
+            (c.id, c.eye, c.seen) = ("a".to_owned(), s(0).to_owned(), Some(s(1).to_owned()).filter(|s| !s.is_empty()));
+            let mut guard = moments::Guard::default();
+            let look = |one: &str| {
+                let on = one == "s";
+                let power = one.trim_end_matches(['+', '-']).parse::<i64>().ok().map(|n| (n, one.ends_with('+')));
+                let now = moments::Now { game: &|| on, running: &|_| on, power: &|| power, files: &|_, _, _| Vec::new(), others: &[], world: 0 };
+                guard.look(&mut c, &now).unwrap_or_else(none)
+            };
+            let l: Vec<String> = s(2).split(' ').map(look).collect();
+            Some(format!("{} # {}", l.join(" ¦ "), c.seen.unwrap_or_default()))
+        }
+        "esperas" => Some(tasked(&mut diary::Diary::default(), &mut moment("2026-12-30 10:00"), s(0)).join(" ¦ ")),
         "tarefas na hora" => {
             let (from, mut d) = (moment(s(0)), diary::Diary::default());
             tasked(&mut d, &mut from.clone(), s(1));
@@ -1178,6 +1228,41 @@ fn none() -> String {
 fn dish(r: &cook::Recipe) -> String {
     let times: Vec<String> = r.steps.iter().map(|s| cook::wait(s).to_string()).collect();
     format!("{} / {} / {} / {} / {}", r.title, r.serves, r.needs.join("; "), r.steps.join("; "), times.join(" "))
+}
+
+/// The games of the stores: "name|store|state|got|total|size", with ";" between.
+fn games(all: &str) -> Vec<stores::Game> {
+    let state = |s: &str| ["down", "pause", "part", "wait", "check", "build", "leave", "old", "broken"].into_iter().find(|x| *x == s).unwrap_or("");
+    let one = |p: &str| {
+        let p: Vec<&str> = p.trim().split('|').collect();
+        let n = |i: usize| p[i].parse().expect("a number");
+        stores::Game { name: p[0].to_owned(), source: p[1].to_owned(), app: p[0].to_owned(), state: state(p[2]), got: n(3), total: n(4), size: n(5), ..stores::Game::default() }
+    };
+    all.split(';').filter(|p| !p.is_empty()).map(one).collect()
+}
+
+/// Everything at 40, the Bluetooth off and the Wi-Fi on. What was turned is written down.
+struct Panel_(std::cell::RefCell<String>);
+
+impl knobs::Panel for Panel_ {
+    fn turn(&self, what: &str, to: i64) -> i64 {
+        match what {
+            "bluetooth?" => 0,
+            "wifi?" => 1,
+            w if w.ends_with('?') => 40,
+            w => {
+                self.0.borrow_mut().push_str(&format!(" {w}{to}"));
+                1
+            }
+        }
+    }
+    fn tracks(&self) -> Option<Vec<knobs::Track>> {
+        None
+    }
+    fn press(&self, _: &knobs::Track, _: knobs::Act) -> bool {
+        false
+    }
+    fn nap(&self) {}
 }
 
 /// A house with nothing but the diary.
