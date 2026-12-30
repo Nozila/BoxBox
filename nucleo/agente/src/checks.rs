@@ -225,7 +225,7 @@ pub fn asked(request: &str) -> bool {
         return false;
     }
     let t = plain(request);
-    rx!(r"\b(?:(?:procur|encontr|pesquis|busc|mostr|find|search|look|show|open)\w*|ach(?:a|e|ar|ei|ou)|abr(?:a|e|ir|indo|iu)|v(?:a|e|ai|er|eja|endo)|list(?:a|e|ar) (?:os|as|o|a|meus|minhas|todos|todas)|list (?:the|my|all))\b").hit(&t)
+    rx!(r"\b(?:(?:procur|encontr|pesquis|busc|mostr|find|search|look|show|open)\w*|ach(?:a|e|ar|ei|ou)|abr(?:a|e|ir|indo|iu)|(?<!\bnao )v(?:a|e|ai|er|eja|endo)|list(?:a|e|ar) (?:os|as|o|a|meus|minhas|todos|todas)|list (?:the|my|all))\b").hit(&t)
         && !rx!(r"\be (?:ja )?(?:deix|bot|bota|poe|coloc|toc|rod|assist|clic|play|leave|start)\w*\b|\b(?:tocando|rodando|playing)\b").hit(&t)
 }
 

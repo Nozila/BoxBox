@@ -5,6 +5,7 @@ use crate::hope;
 use crate::keen::{doing, proved};
 use crate::proofs::{buttons, echo, gone, hollow, idle, named, opened, real, shown, turned, unturned};
 use crate::rx::{escape, group, rx, Rx};
+use crate::sequel;
 use boxbox_guarda::text::{plain, short, units, words};
 
 /// What the AI answers when it is asked whether the request is done.
@@ -102,6 +103,11 @@ impl Case<'_> {
         let Case { request, past, screen, claim, start } = *self;
         if let Some(there) = claim.and_then(|_| opened(request, past, screen)) {
             return Some(judged(Some(true), format!("Abri {there}")));
+        }
+        if !asks(request) {
+            if let Some((bare, who)) = sequel::without(request, start, screen) {
+                return Some(not_yet(format!("“{}” mudou, mas sem {who}: falta pôr {who}", short(&bare, 60))));
+            }
         }
         if asked(request) || asks(request) {
             return None;
@@ -301,9 +307,11 @@ fn decided(request: &str, says: &str, screen: &str, think: &dyn Fn(&str) -> Opti
     let Some(r) = think(screen) else { return Some(says.to_owned()) };
     let answer = plain(&r.answer).trim().to_owned();
     let line = rx!(r"^(?:\d+ )?(?:texto|item|botão|menu|opção|link) ").swap(r.line.trim(), "").trim().to_owned();
-    if units(&line) < 2 || !plain(screen).contains(&plain(&line)) {
+    if units(&line) < 2 {
         return None;
     }
+    // Copied with a wrong letter, the line of the screen is what counts.
+    let line = if plain(screen).contains(&plain(&line)) { line } else { sequel::real(&line, screen)? };
     if answer.starts_with("sim") {
         Some(format!("Sim. {line}."))
     } else if answer.starts_with("nao") {

@@ -29,6 +29,7 @@ use crate::proofs::{bare, hollow, payload};
 use crate::routine::{self, Routine};
 use crate::runner::{here as here_of, accounts, Boxes, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
 use crate::rx::rx;
+use crate::sequel::{reckon, turn, Reckoned};
 use crate::sight::{close, find, get, list, mark, number};
 use crate::steps::{opened, Line};
 use crate::talk::{list as listed, lower, upper};
@@ -66,6 +67,11 @@ pub struct Stop(Arc<AtomicBool>);
 impl Stop {
     pub fn press(&self) {
         self.0.store(true, Ordering::Relaxed);
+    }
+
+    /// For the next request: what stopped was the one before.
+    pub fn lift(&self) {
+        self.0.store(false, Ordering::Relaxed);
     }
 
     pub fn pressed(&self) -> bool {
@@ -2045,8 +2051,20 @@ impl<'a> Agent<'a> {
         if t.small && asking && !text.is_empty() {
             let whole = all(&page.seen);
             let right = top(&request, &text, &whole, self.day, self.month_first);
-            if let Some(right) = right.or_else(|| settle(&request, &text, &whole, &|s| yes_no(mind, &request, s))) {
+            if let Some(right) = right.or_else(|| turn(&request, &text, &whole)).or_else(|| settle(&request, &text, &whole, &|s| yes_no(mind, &request, s))) {
                 text = right;
+            }
+        }
+        if asking {
+            match reckon(mind, &request, &text, &all(&page.seen)) {
+                Some(Reckoned::Is(sum)) => {
+                    a.end = Some(sum);
+                    return Ok(Next::Leave);
+                }
+                Some(Reckoned::Part) if t.doubts.insert("conta".to_owned()) => {
+                    return Ok(self.wait(t, format!("quis responder “{}” -> esse número é só uma das partes, e a pergunta pede uma conta com os números da tela: faça a conta e responda com o resultado", short(&text, 90))));
+                }
+                _ => {}
             }
         }
         // Nobody knows that it worked before looking.

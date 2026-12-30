@@ -4,6 +4,7 @@ use crate::checks::{absent, freshest, listing, seeks, whole};
 use crate::clock::Moment;
 use crate::ranks::{left, ranked};
 use crate::rx::{escape, group, rx, Rx};
+use crate::sequel::reckons;
 use crate::sight::{find, get, windows};
 use crate::steps::Line;
 use crate::talk::prefix;
@@ -44,6 +45,7 @@ pub fn plainly(request: &str) -> bool {
     let q = plain(request);
     rx!(r"^\W*(?:[a-z]{1,4} )?(?:que|quant[oa]s?|qual|quais|onde|quem|quando|em que|what|which|where|who|when|how (?:much|many|long))\b").hit(&q)
         && !rx!(r"\b(?:falta\w*|sobr\w+|rest\w+|a (?:mais|menos)|diferenca|total|som\w+|ao todo|juntos|left|remain\w*|difference|sum|altogether)\b").hit(&q)
+        && !reckons(request)
 }
 
 /// Is the line that would be the answer a button? A button leads to something, and tells nothing. `Runner.Pressed_`.

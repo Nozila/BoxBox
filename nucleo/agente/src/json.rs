@@ -6,6 +6,8 @@ pub enum Json {
     Null,
     Bool(bool),
     Number(f64),
+    /// A number with more digits than the one above can hold. It only goes back to where it came from as it was.
+    Long(String),
     Text(String),
     List(Vec<Json>),
     Map(Vec<(String, Json)>),
@@ -54,6 +56,7 @@ impl Json {
     pub fn number(&self) -> Option<f64> {
         match self {
             Json::Number(n) => Some(*n),
+            Json::Long(n) => n.parse().ok(),
             _ => None,
         }
     }
@@ -64,6 +67,7 @@ impl Json {
             Json::Null => "null".to_owned(),
             Json::Bool(b) => b.to_string(),
             Json::Number(n) => n.to_string(),
+            Json::Long(n) => n.clone(),
             Json::Text(s) => quoted(s),
             Json::List(l) => format!("[{}]", l.iter().map(Json::write).collect::<Vec<_>>().join(",")),
             Json::Map(l) => format!("{{{}}}", l.iter().map(|(n, v)| format!("{}:{}", quoted(n), v.write())).collect::<Vec<_>>().join(",")),
@@ -73,10 +77,27 @@ impl Json {
     /// Puts this in the place of what the field had. Whatever else is there stays as it was.
     pub fn put(&mut self, name: &str, value: Json) {
         if let Json::Map(l) = self {
-            match l.iter_mut().find(|(n, _)| n == name) {
+            match l.iter_mut().rev().find(|(n, _)| n == name) {
                 Some((_, v)) => *v = value,
                 None => l.push((name.to_owned(), value)),
             }
+        }
+    }
+
+    /// The list of a field, to be changed. One that is not there, or is something else, is made.
+    pub fn list_mut(&mut self, name: &str) -> &mut Vec<Json> {
+        if !matches!(self, Json::Map(_)) {
+            *self = Json::Map(Vec::new());
+        }
+        if !matches!(self.get(name), Some(Json::List(_))) {
+            self.put(name, Json::List(Vec::new()));
+        }
+        match self {
+            Json::Map(l) => match l.iter_mut().rev().find(|(n, _)| n == name) {
+                Some((_, Json::List(l))) => l,
+                _ => unreachable!("it was just made"),
+            },
+            _ => unreachable!("it was just made"),
         }
     }
 
@@ -162,7 +183,8 @@ impl Reader<'_> {
         let end = rest.find(|c: char| !matches!(c, '0'..='9' | '-' | '+' | '.' | 'e' | 'E')).unwrap_or(rest.len());
         let n = rest[..end].parse::<f64>().ok().filter(|n| n.is_finite())?;
         self.at += end;
-        Some(Json::Number(n))
+        let long = rest[..end].bytes().filter(u8::is_ascii_digit).count() > 15 && n.to_string() != rest[..end];
+        Some(if long { Json::Long(rest[..end].to_owned()) } else { Json::Number(n) })
     }
 
     /// Whether there is another one after this, or None when neither a comma nor the end is there.
@@ -285,6 +307,17 @@ mod tests {
         j.put("b", Json::Null);
         j.put("d", Json::Number(300_000_000.0));
         assert_eq!(j.write(), r#"{"a":[1,2.5,null,true],"b":null,"c":{},"d":300000000}"#);
+    }
+
+    #[test]
+    fn a_long_number_is_not_rounded() {
+        let s = r#"{"a":[9007199254740993,0.1,0.12345678901234567890,-12345678901234567],"b":2}"#;
+        let mut j = Json::read(s).expect("JSON");
+        assert_eq!(j.write(), s);
+        j.list_mut("b").push(Json::Null);
+        j.list_mut("c");
+        assert_eq!(j.list_mut("a").len(), 4);
+        assert!(j.write().ends_with(r#""b":[null],"c":[]}"#));
     }
 
     #[test]

@@ -32,6 +32,14 @@ fn agrees(line: &str) -> bool {
     matches!(plain(line).trim(), "s" | "sim")
 }
 
+/// What came from the keyboard in a while.
+pub enum Heard {
+    Line(String),
+    Nothing,
+    /// Nobody is there, or the keyboard was closed.
+    Over,
+}
+
 pub struct Console<W: Write> {
     /// None when nobody is at the keyboard, and then nobody can agree.
     lines: Option<Receiver<String>>,
@@ -73,6 +81,20 @@ impl Console<std::io::Stderr> {
 impl<W: Write> Console<W> {
     fn say(&mut self, what: &str) {
         let _ = writeln!(self.out, "{what}");
+    }
+
+    /// The one that this keyboard presses.
+    pub fn stop(&self) -> Stop {
+        self.stop.clone()
+    }
+
+    /// The next line, for a conversation. It does not wait longer than this.
+    pub fn heard(&mut self, wait: Duration) -> Heard {
+        match self.lines.as_ref().map(|l| l.recv_timeout(wait)) {
+            Some(Ok(line)) => Heard::Line(line),
+            Some(Err(RecvTimeoutError::Timeout)) => Heard::Nothing,
+            _ => Heard::Over,
+        }
     }
 
     /// Asks and waits. What was written before the question was not about it.
