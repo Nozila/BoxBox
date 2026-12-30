@@ -1,7 +1,7 @@
 //! The code of six digits (RFC 6238), and the address that brings it: `otpauth://totp/...`, typed by the person or inside a QR.
 use crate::fault::{Fault, Result};
 use crate::fields::{Fields, Secret};
-use ring::hmac;
+use aws_lc_rs::hmac;
 use zeroize::Zeroizing;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

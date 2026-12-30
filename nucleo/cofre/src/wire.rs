@@ -28,9 +28,10 @@ pub trait Road: Send + Sync {
     fn go(&self, what: &Ready, tell: &mut dyn FnMut(Piece) -> bool) -> Result<()>;
 }
 
-#[allow(deprecated, reason = "only for not having the post-quantum exchange; see docs/COFRE.md")]
+/// The keys of the line are exchanged in two ways at once, X25519 and ML-KEM-768, when the server knows the second: who keeps what goes by
+/// today, to open it when there is a computer for that, needs to break both.
 pub(crate) fn sums() -> Arc<rustls::crypto::CryptoProvider> {
-    Arc::new(rustls::crypto::ring::default_provider())
+    Arc::new(rustls::crypto::aws_lc_rs::default_provider())
 }
 
 pub struct Internet {
@@ -257,6 +258,8 @@ pub(crate) mod server {
                         Ok(true)
                     });
                 }
+                let by = s.conn.negotiated_key_exchange_group().map(|g| g.name());
+                assert_eq!(by, Some(rustls::NamedGroup::X25519MLKEM768), "the two exchanges at once");
                 let whole = format!("{text}\r\n\r\n{}", String::from_utf8_lossy(&said));
                 let back = answer(&whole);
                 ears.lock().expect("nobody fell").push(whole);

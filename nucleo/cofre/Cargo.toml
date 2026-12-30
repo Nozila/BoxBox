@@ -11,10 +11,11 @@ autobins = false
 
 [dependencies]
 boxbox-sistema = { path = "../sistema" }
-# The sums are never ours. ring closes and signs, argon2 makes a password slow to guess, rustls closes the line.
-ring = { version = "0.17.14", default-features = false, features = ["alloc"] }
+# The sums are never ours. aws-lc-rs closes and signs: it is the ring of the rest of the core with one thing more, the exchange of keys
+# that a quantum computer does not open. argon2 makes a password slow to guess, rustls closes the line.
+aws-lc-rs = { version = "1.20", default-features = false, features = ["aws-lc-sys", "alloc", "prebuilt-nasm"] }
 argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "zeroize"] }
-rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
 rustls-platform-verifier = "0.7.1"
 zeroize = "1.9.2"
 # Finds the code inside a picture that the person gives.

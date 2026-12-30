@@ -2,9 +2,9 @@
 //! no counter to keep and no nonce to repeat. What closes them has a number, so another way can take its place with nothing lost.
 use crate::fault::{Fault, Result};
 use crate::fields::Secret;
-use ring::aead::{Aad, LessSafeKey, Nonce, UnboundKey, AES_256_GCM, CHACHA20_POLY1305};
-use ring::hkdf::{KeyType, Salt, HKDF_SHA256};
-use ring::rand::{SecureRandom, SystemRandom};
+use aws_lc_rs::aead::{Aad, LessSafeKey, Nonce, UnboundKey, AES_256_GCM, CHACHA20_POLY1305};
+use aws_lc_rs::hkdf::{KeyType, Salt, HKDF_SHA256};
+use aws_lc_rs::rand::{SecureRandom, SystemRandom};
 use zeroize::Zeroizing;
 
 pub const KEY: usize = 32;

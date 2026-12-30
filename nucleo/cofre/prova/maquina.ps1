@@ -1,4 +1,4 @@
-﻿# The chest as it would be in a real computer: started by Windows, as Windows, and an ordinary person trying to read it.
+﻿﻿# The chest as it would be in a real computer: started by Windows, as Windows, and an ordinary person trying to read it.
 # It makes an account of Windows and a task, so it only runs in a machine of GitHub, that is thrown away afterwards.
 if (-not $env:GITHUB_ACTIONS) { 'Só nas máquinas do GitHub.'; exit 1 }
 $ErrorActionPreference = 'Stop'; $script:bad = 0

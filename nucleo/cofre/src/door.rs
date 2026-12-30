@@ -38,7 +38,7 @@ pub struct Loan {
 }
 
 fn sum(b: &[u8]) -> [u8; 32] {
-    ring::digest::digest(&ring::digest::SHA256, b).as_ref().try_into().unwrap_or_default()
+    aws_lc_rs::digest::digest(&aws_lc_rs::digest::SHA256, b).as_ref().try_into().unwrap_or_default()
 }
 
 fn seconds() -> u64 {

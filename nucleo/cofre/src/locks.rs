@@ -130,7 +130,7 @@ const LETTERS: &[u8; 32] = b"0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const CODE: usize = 20;
 
 fn check(code: &[u8]) -> [u8; 4] {
-    let sum = ring::digest::digest(&ring::digest::SHA256, &[b"codigo de recuperacao\0", code].concat());
+    let sum = aws_lc_rs::digest::digest(&aws_lc_rs::digest::SHA256, &[b"codigo de recuperacao\0", code].concat());
     std::array::from_fn(|i| LETTERS[usize::from(sum.as_ref()[i] & 31)])
 }
 

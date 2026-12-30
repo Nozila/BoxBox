@@ -4,7 +4,7 @@
 use crate::fault::{Fault, Result};
 use crate::fields::{Fields, Secret};
 use crate::seal::random;
-use ring::signature::{UnparsedPublicKey, ECDSA_P256_SHA256_ASN1, RSA_PKCS1_2048_8192_SHA256};
+use aws_lc_rs::signature::{UnparsedPublicKey, ECDSA_P256_SHA256_ASN1, RSA_PKCS1_2048_8192_SHA256};
 
 /// How long a question waits.
 pub const WAITS: u64 = 90;
@@ -130,20 +130,20 @@ impl Judge {
 
 /// The finger of the tests.
 #[cfg(test)]
-pub(crate) struct Finger(ring::signature::EcdsaKeyPair);
+pub(crate) struct Finger(aws_lc_rs::signature::EcdsaKeyPair);
 #[cfg(test)]
 impl Finger {
     pub(crate) fn new() -> Finger {
-        use ring::signature::{EcdsaKeyPair, ECDSA_P256_SHA256_ASN1_SIGNING as WAY};
-        let r = ring::rand::SystemRandom::new();
+        use aws_lc_rs::signature::{EcdsaKeyPair, ECDSA_P256_SHA256_ASN1_SIGNING as WAY};
+        let r = aws_lc_rs::rand::SystemRandom::new();
         let made = EcdsaKeyPair::generate_pkcs8(&WAY, &r).expect("a key");
-        Finger(EcdsaKeyPair::from_pkcs8(&WAY, made.as_ref(), &r).expect("a key"))
+        Finger(EcdsaKeyPair::from_pkcs8(&WAY, made.as_ref()).expect("a key"))
     }
     pub(crate) fn known(&self) -> Known {
-        Known::P256(ring::signature::KeyPair::public_key(&self.0).as_ref().to_vec())
+        Known::P256(aws_lc_rs::signature::KeyPair::public_key(&self.0).as_ref().to_vec())
     }
     pub(crate) fn sign(&self, q: &Question) -> Yes {
-        Yes::Signed(self.0.sign(&ring::rand::SystemRandom::new(), &q.bytes()).expect("it signs").as_ref().to_vec())
+        Yes::Signed(self.0.sign(&aws_lc_rs::rand::SystemRandom::new(), &q.bytes()).expect("it signs").as_ref().to_vec())
     }
 }
 

@@ -26,6 +26,8 @@ O código em `nucleo` usa estas bibliotecas, e elas passam a fazer parte de qual
 | aho-corasick 1.1.5 | Unlicense OR MIT | Parte do regex |
 | argon2 0.6.0 | MIT OR Apache-2.0 | Tornar lento adivinhar a senha mestra do cofre |
 | arrayvec 0.7.9 | MIT OR Apache-2.0 | Parte do rust_decimal |
+| aws-lc-rs 1.20.0 | ISC AND (Apache-2.0 OR ISC) | Cifrar, assinar e a troca de chaves que resiste a computador quântico, no cofre de contas |
+| aws-lc-sys 0.48.0 | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) | Parte do aws-lc-rs |
 | base64ct 1.8.3 | Apache-2.0 OR MIT | Parte do argon2 |
 | bit-set 0.8.0 | Apache-2.0 OR MIT | Parte do fancy-regex |
 | bit-vec 0.8.0 | Apache-2.0 OR MIT | Parte do fancy-regex |
@@ -60,7 +62,7 @@ O código em `nucleo` usa estas bibliotecas, e elas passam a fazer parte de qual
 | regex 1.13.2 | MIT OR Apache-2.0 | Travas do agente |
 | regex-automata 0.4.19 | MIT OR Apache-2.0 | Parte do regex |
 | regex-syntax 0.8.12 | MIT OR Apache-2.0 | Parte do regex |
-| ring 0.17.14 | Apache-2.0 AND ISC | As contas da conexão fechada do e-mail e do cofre de contas |
+| ring 0.17.14 | Apache-2.0 AND ISC | As contas da conexão fechada do e-mail |
 | rqrr 0.11.0 | (MIT OR Apache-2.0) AND ISC | Ler o QR do código de 6 dígitos em uma imagem |
 | rust_decimal 1.43.0 | MIT | Contas de dinheiro |
 | rustls 0.23.49 | Apache-2.0 OR ISC OR MIT | A conexão fechada com o servidor de e-mail e com os serviços das chaves |
