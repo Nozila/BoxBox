@@ -83,26 +83,26 @@ try {
   }
 
   Prova 64 'Não decorar tentativa errada' {
-    Quadro; Roteiro @{ agente = @(, @('motivo Acho que o céu é verde', 'clicar {botão:Verde}')); fim = @('pronto Escolhi a cor do céu.') }
-    Conversa-Nova; $f = 'Clica na cor do céu no Quadro da Marina'; Manda $f; [void](Acaba 40); Foto '64-errou'; Confere 'a primeira vez saiu errada, como no roteiro' ((Feito 'clicou Verde').Count -eq 1); Roteiro @{ agente = @(, @('motivo O céu é azul', 'clicar {botão:Azul}')); fim = @('pronto Escolhi azul, a cor do céu.') }
+    Quadro; Roteiro @{ agente = @(, @('motivo Acho que o céu é verde', 'clicar {botão:Verde}')); fim = @('pronto Escolhi a cor do céu.'); formas = @(, (Cumprido 'Já feito:[\s\S]*clicar "Verde"' 'Cor escolhida: verde' 'A cor do céu está escolhida')) }
+    Conversa-Nova; $f = 'Clica na cor do céu no Quadro da Marina'; Manda $f; [void](Acaba 40); Foto '64-errou'; Confere 'a primeira vez saiu errada, como no roteiro, e foi dada como pronta' ((Feito 'clicou Verde').Count -eq 1 -and -not (Acha 'Não consegui confirmar')); Roteiro @{ agente = @(, @('motivo O céu é azul', 'clicar {botão:Azul}')); fim = @('pronto Escolhi azul, a cor do céu.'); formas = @(, (Cumprido 'Já feito:[\s\S]*clicar "Azul"' 'Cor escolhida: azul' 'Azul está escolhido')) }
     Manda 'não era isso, está errado, o céu é azul'; [void](Acaba 40); Foto '64-corrigiu'; Confere 'a correção foi cumprida' ((Feito 'clicou Azul').Count -ge 1) ((Feito 'clicou') -join '; '); Guarda '64-rotinas.json' (Le-Arquivo "$CASA\rotinas.json")
-    Quadro; Conversa-Nova; $antes = @(Agente).Count; Roteiro @{ agente = @(, @('motivo O céu é azul', 'clicar {botão:Azul}')); fim = @('pronto Escolhi azul, a cor do céu.') }; Manda $f; [void](Acaba 40); Foto '64-de-novo'; Confere 'pedido de novo, não repete o clique errado' ((Feito 'clicou Verde').Count -eq 0 -and (Feito 'clicou Azul').Count -ge 1) ((Feito 'clicou') -join '; '); Anota "a IA foi consultada $(@(Agente).Count - $antes) vez(es) nesta repetição"
+    Quadro; Conversa-Nova; $antes = @(Agente).Count; Roteiro @{ agente = @(, @('motivo O céu é azul', 'clicar {botão:Azul}')); fim = @('pronto Escolhi azul, a cor do céu.'); formas = @(, (Cumprido 'Já feito:[\s\S]*clicar "Azul"' 'Cor escolhida: azul' 'Azul está escolhido')) }; Manda $f; [void](Acaba 40); Foto '64-de-novo'; Confere 'pedido de novo, não repete o clique errado' ((Feito 'clicou Verde').Count -eq 0 -and (Feito 'clicou Azul').Count -ge 1) ((Feito 'clicou') -join '; '); Anota "a IA foi consultada $(@(Agente).Count - $antes) vez(es) nesta repetição"
   }
 
   Prova 102 'A IA escolhida é a que age' {
-    Quadro; $antes = @(Pedidos $isca).Count; Roteiro @{ agente = @(, @('motivo A cor pedida é verde', 'clicar {botão:Verde}')); fim = @('pronto Deixei verde.'); conversa = @(@{ diz = 'Resposta da escolhida.' }) }; Roteiro @{ conversa = @(@{ diz = 'Resposta da isca.' }); fim = @('clicar "Azul"') } $isca
+    Quadro; $antes = @(Pedidos $isca).Count; Roteiro @{ agente = @(, @('motivo A cor pedida é verde', 'clicar {botão:Verde}')); fim = @('pronto Deixei verde.'); formas = @(, (Cumprido 'Já feito:[\s\S]*clicar "Verde"' 'Cor escolhida: verde' 'A cor verde está escolhida')); conversa = @(@{ diz = 'Resposta da escolhida.' }) }; Roteiro @{ conversa = @(@{ diz = 'Resposta da isca.' }); fim = @('clicar "Azul"') } $isca
     Conversa-Nova; Manda 'Clica na cor da folha no Quadro da Marina'; [void](Acaba 40); Frente; Foto '102-agiu'; Confere 'agiu pela escolhida' ((Feito 'clicou Verde').Count -eq 1 -and (Feito 'clicou Azul').Count -eq 0); Confere 'a tela diz quem respondeu' ((Tela-Dita) -match 'roteiro')
     Roteiro @{ erro = 500 }; Conversa-Nova; Manda 'Clica na cor do mar no Quadro da Marina'; [void](Acaba 60); Frente; Foto '102-caiu'; Confere 'com a escolhida fora do ar, a outra não entra calada' (@(Pedidos $isca | Select-Object -Skip $antes | Where-Object { $_.tipo -ne 'lista' }).Count -eq 0 -and (Feito 'clicou Azul').Count -eq 0); $f = @(Ve | Where-Object { $_.Nome -match '^Box Box: ' } | ForEach-Object Nome); Confere 'e a pessoa fica sabendo' ($f.Count -gt 0 -and $f[-1] -notmatch 'Pronto|Deixei') ($f | Select-Object -Last 1)
   }
 
   Prova 59 'Acordar a tela antes de agir' {
-    Quadro; Roteiro @{ agente = @(, @('motivo A cor pedida é verde', 'clicar {botão:Verde}')); fim = @('pronto Deixei verde.') }; Conversa-Nova; $antes = [Mao]::Acesa(); [Mao]::Apaga(); $apagou = Espera { [Mao]::Acesa() -eq 0 } 20; Anota "estado da tela: antes $antes, depois de apagar $([Mao]::Acesa())"
+    Quadro; Roteiro @{ agente = @(, @('motivo A cor pedida é verde', 'clicar {botão:Verde}')); fim = @('pronto Deixei verde.'); formas = @(, (Cumprido 'Já feito:[\s\S]*clicar "Verde"' 'Cor escolhida: verde' 'A cor verde está escolhida')) }; Conversa-Nova; $antes = [Mao]::Acesa(); [Mao]::Apaga(); $apagou = Espera { [Mao]::Acesa() -eq 0 } 20; Anota "estado da tela: antes $antes, depois de apagar $([Mao]::Acesa())"
     if (-not $apagou) { Confere 'a tela desta máquina apagou, para haver o que acordar' $false; return }
     Start-Sleep 3; Manda-Calado 'Clica na cor da grama no Quadro da Marina'; $acendeu = Espera { [Mao]::Acesa() -eq 1 } 30; Confere 'a tela acendeu sozinha' ([bool]$acendeu); if (-not $acendeu) { [Mao]::Mexe(); Start-Sleep 3; Anota "controle: mexendo o mouse de fora, o estado da tela é $([Mao]::Acesa())" }; [void](Espera { (Feito 'clicou Verde').Count } 30); Foto '59-acordou'; Confere 'e o pedido foi feito' ((Feito 'clicou Verde').Count -eq 1)
   }
 
   Prova 12 'Arrastar, segurar e selecionar área' {
-    Quadro; Roteiro @{ agente = @(@('ver'), @('motivo Segurar o clique e passar por cima das peças', 'tracar 40 260 300 500 620 800 | selecionar as peças')); fim = @('pronto Selecionei as peças.'); conversa = @(@{ usa = 'usar_computador' }) }
+    Quadro; Roteiro @{ agente = @(@('ver'), @('motivo Segurar o clique e passar por cima das peças', 'tracar 40 260 300 500 620 800 | selecionar as peças')); fim = @('pronto Selecionei as peças.'); formas = @(, (Cumprido 'Já feito:[\s\S]*tracar' 'Selecionadas: 4' 'Quatro peças selecionadas')); conversa = @(@{ usa = 'usar_computador' }) }
     Conversa-Nova; Manda 'Seleciona uma área em volta das peças no Quadro da Marina, arrastando o mouse'; [void](Acaba 60); Foto '12-area'; $s = @(Feito 'soltou'); Confere 'segurou, arrastou e soltou: a área foi marcada' ($s.Count -ge 1 -and $s[-1] -match 'peças [1-6]') ((Feito 'desceu|soltou') -join '; ')
   }
 

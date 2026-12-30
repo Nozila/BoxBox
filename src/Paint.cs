@@ -116,6 +116,17 @@ namespace BoxBox
         /// With the screen off, Windows stops drawing the windows and whoever looks sees them as they were minutes ago. A nudge turns it on, and it stays on while this thread works.
         /// Windows said that it is off, however recent the last touch was; or nobody touched anything for long enough for it to be about to.
         internal static bool Dozed(bool dark, double idle) { return dark || idle >= 55; }
-        static void Wake() { SetThreadExecutionState(0x80000003); if (!Dozed(Eyes.Dark, Sensors.IdleSeconds())) return; Input a = new Input(), b = new Input(); a.MouseFlags = b.MouseFlags = 1; a.X = 1; b.X = -1; Send(new Input[] { a, b }); Thread.Sleep(1800); }
+        static void Wake()
+        {
+            SetThreadExecutionState(0x80000003); int lit = Lit_(); if (!Dozed(lit == 0 || lit < 0 && Eyes.Dark, Sensors.IdleSeconds())) return;
+            for (int i = 0; i < 4; i++) { int far = i == 0 ? 1 : 12; foreach (int way in new int[] { far, -far }) { Input a = new Input(); a.MouseFlags = 1; a.X = way; Send(new Input[] { a }); Thread.Sleep(30); } Thread.Sleep(i == 0 ? 1800 : 900); if (Lit_() != 0) return; } /* one nudge is not always enough */
+        }
+        delegate uint Lamp_(IntPtr context, uint type, IntPtr setting); [StructLayout(LayoutKind.Sequential)] struct Ear_ { public Lamp_ Told; public IntPtr Context; } [DllImport("powrprof")] static extern uint PowerSettingRegisterNotification(ref Guid what, uint flags, ref Ear_ to, out IntPtr h); [DllImport("powrprof")] static extern uint PowerSettingUnregisterNotification(IntPtr h);
+        /// Asked now, and not remembered: 0 off, 1 on, 2 dimmed, -1 when Windows does not say. It tells the present state to whoever registers.
+        static int Lit_()
+        {
+            int lit = -1; ManualResetEvent said = new ManualResetEvent(false); Ear_ e = new Ear_(); e.Told = delegate(IntPtr c, uint t, IntPtr p) { if (p != IntPtr.Zero && Marshal.ReadInt32(p, 16) == 4) { lit = Marshal.ReadInt32(p, 20); said.Set(); } return 0; }; Guid g = new Guid("6fe69556-704a-47a0-8f24-c28d936fda47"); IntPtr h;
+            try { if (PowerSettingRegisterNotification(ref g, 2, ref e, out h) != 0) return -1; } catch (EntryPointNotFoundException) { return -1; } said.WaitOne(400); PowerSettingUnregisterNotification(h); GC.KeepAlive(e.Told); return lit;
+        }
     }
 }
