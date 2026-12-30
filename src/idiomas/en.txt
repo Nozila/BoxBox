@@ -10182,7 +10182,7 @@ A mais nova	The latest one
 Ainda não saiu	Not out yet
 Ao ligar o computador, só aparece depois que você abrir o Box Box.	When the computer starts, it only shows after you open Box Box.
 Assim fica a barra de tarefas ao ligar o computador.	This is the taskbar when the computer starts.
-Conversas, ajustes e o programa	Conversations, settings and the program
+Conversas e o programa	Conversations and the program
 Última vez: 	Last time: 
 Não consegui ler o que está ligado	I could not read what is connected
 O arquivo está ocupado. O que já estava ligado continua funcionando.	The file is busy. What was already connected keeps working.
@@ -10202,7 +10202,7 @@ Do projeto Ludusavi, a cada duas semanas. Nada seu é enviado.	From the Ludusavi
 Driver, jogos da Steam e modelos de IA, ao abrir a página deles.	Driver, Steam games and AI models, when you open their page.
 Memória agora	Memory now
 No disco	On the disk
-Vale quando o Box Box abrir de novo.	Applies when Box Box opens again.
+Vale ao reabrir.	Applies on reopening.
 Ao vivo. Some em tela cheia.	Live. Hidden in full screen.
 Fica pronto, perto do relógio.	Stays ready, near the clock.
 O que eu ocupo	What I take up
@@ -10218,3 +10218,4 @@ Só avisos e SMS	Alerts only and SMS
 Conversar por um app que você já usa	Chat through an app you already use
 Um app nos dois aparelhos	An app on both devices
 Nada para instalar no celular	Nothing to install on the phone
+Continua guardado	Still kept

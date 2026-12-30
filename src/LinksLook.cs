@@ -13,6 +13,8 @@ namespace BoxBox
     {
         const double Gap = 44, Least = 330; readonly List<Rect> at = new List<Rect>();
         static bool Open(UIElement e) { Panel p = e as Panel; return p == null || p.Children.Count > 2 && p.Children[2].Visibility == Visibility.Visible; }
+        /// The first row starts under the title without a line, and so does the one beside it.
+        internal void Heads() { List<Panel> l = new List<Panel>(); foreach (UIElement e in InternalChildren) if (e.Visibility == Visibility.Visible && e is Panel) l.Add((Panel)e); for (int i = 0; i < l.Count && i < 2; i++) l[i].Children[0].Visibility = i == 0 || ActualWidth >= 2 * Least + Gap && !Open(l[0]) && !Open(l[1]) ? Visibility.Collapsed : Visibility.Visible; }
         double Lay(double wide, bool measure)
         {
             at.Clear(); bool two = wide >= 2 * Least + Gap; double half = (wide - Gap) / 2, y = 0; List<UIElement> l = new List<UIElement>(); foreach (UIElement e in InternalChildren) if (e.Visibility == Visibility.Visible) l.Add(e); for (int i = 0; i < l.Count; i++)
@@ -28,7 +30,7 @@ namespace BoxBox
     /// How the connections look: what is on now, what waits for the person, and every way to connect in sight, one touch away.
     sealed partial class Ui
     {
-        StackPanel Twin_(StackPanel to, string title, string about) { StackPanel all = Rack_(to, title, about), s = (StackPanel)all.Parent; Pairs p = new Pairs(); p.Margin = all.Margin; p.Tag = all.Tag; s.Children.Remove(all); s.Children.Add(p); return p; }
+        StackPanel Twin_(StackPanel to, string title, string about) { StackPanel all = Rack_(to, title, about), s = (StackPanel)all.Parent; Pairs p = new Pairs(); p.Margin = all.Margin; p.Tag = all.Tag; s.Children.Remove(all); s.Children.Add(p); p.SizeChanged += delegate { p.Heads(); }; return p; }
         Border othersCard_; Tucked agentsFold_;
         /// The rows that open and the ones that do not have the same size of name, the heads of the cards are all the same, and no card starts with a line. What is off is quieter than what is on.
         void Tidy_(string at, Panel page_)
@@ -92,8 +94,9 @@ namespace BoxBox
         /// Nothing connected yet: what the person gets, what it takes and the one thing to press, beside the drawing of what will be in the hand.
         FrameworkElement Welcome_(Action go)
         {
-            DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 4, 0, 18); FrameworkElement hand = Hand_(); hand.Margin = new Thickness(36, 0, 14, 0); DockPanel.SetDock(hand, Dock.Right); d.Children.Add(hand); StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock t = Large_(Lang.T("O Box Box no seu celular"), 26); t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); TextBlock m = Small(Lang.T("Conversa, desempenho, controles e o seu dia, no iPhone e no Android.")); m.TextWrapping = TextWrapping.Wrap; m.Margin = new Thickness(0, 3, 0, 16); s.Children.Add(m); Action<string, FrameworkElement> step = Steps(s);
-            step(Lang.T("Ligue aqui. Na primeira vez, preparar o caminho leva uns 5 minutos, de graça."), null); step(Lang.T("Aponte a câmera do celular para o código que aparece."), null); step(Lang.T("Toque em Entrar. Se quiser, ponha na tela de início, como um app."), null); Button b = Act(Lang.T("Ligar o Painel"), go); b.Style = (Style)Window.Resources["Primary"]; b.HorizontalAlignment = HorizontalAlignment.Left; b.Margin = new Thickness(0, 18, 0, 0); s.Children.Add(b); d.Children.Add(s); return d;
+            Grid g = new Grid(); g.Margin = new Thickness(0, 4, 0, 18); foreach (GridLength w in new GridLength[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), new GridLength(1.15, GridUnitType.Star) }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = w }); FrameworkElement hand = Hand_(); hand.Margin = new Thickness(2, 0, 34, 0); g.Children.Add(hand);
+            StackPanel s = new StackPanel(), way = new StackPanel(); s.Margin = new Thickness(0, 0, 40, 0); s.VerticalAlignment = way.VerticalAlignment = VerticalAlignment.Center; TextBlock t = Large_(Lang.T("O Box Box no seu celular"), 26); t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); TextBlock m = Small(Lang.T("Conversa, desempenho, controles e o seu dia, no iPhone e no Android.")); m.TextWrapping = TextWrapping.Wrap; m.Margin = new Thickness(0, 5, 0, 18); s.Children.Add(m); Button b = Act(Lang.T("Ligar o Painel"), go); b.Style = (Style)Window.Resources["Primary"]; b.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(b); Grid.SetColumn(s, 1); g.Children.Add(s);
+            Action<string, FrameworkElement> step = Steps(way); step(Lang.T("Ligue aqui. Na primeira vez, preparar o caminho leva uns 5 minutos, de graça."), null); step(Lang.T("Aponte a câmera do celular para o código que aparece."), null); step(Lang.T("Toque em Entrar. Se quiser, ponha na tela de início, como um app."), null); Grid.SetColumn(way, 2); g.Children.Add(way); return g;
         }
         /// The panel in a phone, with what this computer reads now.
         FrameworkElement Hand_()
