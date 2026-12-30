@@ -9461,7 +9461,7 @@ A parte com permissão daqui ainda não sabe se atualizar. Depois deste toque el
 Você desligou em Ajustes a atualização sozinha desta parte. Por isso o Windows pergunta de novo quando ela muda.	You turned off automatic updates for this part in Settings, so Windows asks again when it changes.
 Ela não conseguiu se atualizar sozinha: 	It couldn't update itself: 
 Um toque resolve, e o Windows pergunta uma vez.	One click fixes it, and Windows asks once.
-Parte com permissão sozinha	Automatic updates for the part that needs permission
+Parte com permissão sozinha	Update the permission part
 O contador de FPS e os ajustes da placa ficam em uma parte à parte. Ela se atualiza pela página oficial no GitHub, sem jogo aberto. Desligada, o Windows volta a perguntar a cada mudança.	The FPS counter and graphics card settings run in a separate part. It updates from the official page on GitHub, with no game open. When this is off, Windows asks again at each change.
 há dias não consigo falar com o GitHub.	I haven't been able to reach GitHub for days.
 o GitHub mandou para um endereço que não é dele.	GitHub pointed to an address that isn't its own.
@@ -9823,3 +9823,5 @@ Este computador na tela do celular	This computer on the phone's screen
 Nada ligado	Nothing connected
 conversa com agente	agent conversation
 conversas com agentes	agent conversations
+ espera você	 is waiting for you
+Ver a pergunta	See the question
