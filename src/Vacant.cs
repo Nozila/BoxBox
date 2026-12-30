@@ -50,7 +50,7 @@ namespace BoxBox
         /// A reading of now: its name, the value and where it stands.
         FrameworkElement Reading__(string name, string value, string note, bool hot)
         {
-            StackPanel s = new StackPanel(); s.Margin = new Thickness(0, 0, 18, 0); s.Children.Add(Brief_(name)); TextBlock v = Figure_(value, 30); v.Margin = new Thickness(-1, 3, 0, 2); v.ToolTip = value; s.Children.Add(v); if (note != null) { TextBlock n = Brief_(note); n.ToolTip = note; if (hot) n.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); s.Children.Add(n); } return s;
+            StackPanel s = new StackPanel(); s.Margin = new Thickness(0, 0, 18, 0); s.Children.Add(Brief_(name)); TextBlock v = Figure_(value, 30); v.Margin = new Thickness(-1, 3, 0, 2); v.ToolTip = value; s.Children.Add(v); if (note != null) { TextBlock n = Small(note); n.ToolTip = note; if (hot) n.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); s.Children.Add(n); } return s;
         }
         FrameworkElement Even__(int across, List<FrameworkElement> all) { UniformGrid g = new UniformGrid(); g.Columns = Math.Max(1, Math.Min(across, all.Count)); foreach (FrameworkElement e in all) g.Children.Add(e); return g; }
         /// A thing, what it is and what can be done with it, in one line.
@@ -103,7 +103,7 @@ namespace BoxBox
         void Choose_(string what, string v, Action again) { chose_[what] = v; again(); }
         static string Since_(DateTime at, DateTime now) { return Long((int)Math.Max(60, (now - at).TotalSeconds)); }
         internal static string Short__(string s) { s = System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(s ?? "", @"\((?:R|TM)\)", " "), @"NVIDIA GeForce |AMD Radeon |AMD |Intel | Laptop GPU| CPU.*$| \d+-Core Processor|\d+th Gen ", " "); return System.Text.RegularExpressions.Regex.Replace(s, @"\s+", " ").Trim(); }
-        FrameworkElement Part__(string name, string value, string note, bool hot) { StackPanel s = new StackPanel(); s.Margin = new Thickness(0, 0, 18, 0); s.Children.Add(Brief_(name)); TextBlock v = Label_(value, 17); v.Margin = new Thickness(0, 2, 0, 1); v.ToolTip = value; s.Children.Add(v); if (note != null) { TextBlock n = Brief_(note); if (hot) n.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); s.Children.Add(n); } return s; }
+        FrameworkElement Part__(string name, string value, string note, bool hot) { StackPanel s = new StackPanel(); s.Margin = new Thickness(0, 0, 18, 0); s.Children.Add(Brief_(name)); TextBlock v = Label_(value, 17); v.Margin = new Thickness(0, 2, 0, 1); v.ToolTip = value; s.Children.Add(v); if (note != null) { TextBlock n = Small(note); if (hot) n.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); s.Children.Add(n); } return s; }
         /// What this computer is made of, as Windows tells it. What was not told is left out.
         List<FrameworkElement> PartsOf_(Stats s)
         {
@@ -131,7 +131,7 @@ namespace BoxBox
         {
             List<Freebie> free = Given_(); if (free.Count == 0) return null; StackPanel s = new StackPanel(); s.Children.Add(Top_(Lang.T("De graça agora"), Act(Lang.T("Ver todos"), delegate { Page("free"); }))); UniformGrid g = new UniformGrid(); g.Columns = Math.Min(2, free.Count); g.Margin = new Thickness(0, 12, -14, 0); for (int i = 0; i < free.Count && i < 2; i++)
             {
-                Freebie x = free[i]; DateTime until = Store.Time(x.Until); StackPanel one = new StackPanel(); one.Margin = new Thickness(0, 0, 14, 0); Border art = Art_(x, 30, 460, new CornerRadius(12)); art.Height = 148; one.Children.Add(art); TextBlock n = Label_(x.Title, 16); n.ToolTip = x.Title; n.Margin = new Thickness(0, 11, 0, 0); one.Children.Add(n); one.Children.Add(Brief_(Shops.Of(x.Store).Name + (until > DateTime.MinValue ? Lang.T(", até ") + Clock.When(until, Moment_) : ""))); Button go = Claim_(x, Moment_, false); go.HorizontalAlignment = HorizontalAlignment.Left; go.Margin = new Thickness(0, 11, 0, 0); one.Children.Add(go); g.Children.Add(one);
+                Freebie x = free[i]; DateTime until = Store.Time(x.Until); StackPanel one = new StackPanel(); one.Margin = new Thickness(0, 0, 14, 0); Border art = Art_(x, 30, 460, new CornerRadius(12)); art.Height = 196; one.Children.Add(art); TextBlock n = Label_(x.Title, 16); n.ToolTip = x.Title; n.Margin = new Thickness(0, 11, 0, 0); one.Children.Add(n); one.Children.Add(Small(Shops.Of(x.Store).Name + (until > DateTime.MinValue ? Lang.T(", até ") + Clock.When(until, Moment_) : ""))); Button go = Claim_(x, Moment_, false); go.HorizontalAlignment = HorizontalAlignment.Left; go.Margin = new Thickness(0, 11, 0, 0); one.Children.Add(go); g.Children.Add(one);
             }
             s.Children.Add(g); return Slab_(s);
         }

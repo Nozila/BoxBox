@@ -20,20 +20,20 @@ friends:vazio:w=900:h=620:x2 pt
 friends:vazio:pouco:x2 pt
 friends:falha:x2 pt
 friends:lendo:x2 pt
-tasks:vazio:x2
-tasks:vazio:h=1300:x2 pt
-tasks:vazio:light:x2 pt
-tasks:vazio:w=900:h=620:x2 pt
-tasks:vazio:pouco:x2 pt
-tasks:falha:x2 pt
-tasks:lendo:x2 pt
+tasks:new:x2
+tasks:new:h=1300:x2 pt
+tasks:new:light:x2 pt
+tasks:new:w=900:h=620:x2 pt
+tasks:new:pouco:x2 pt
+tasks:new:falha:x2 pt
+tasks:new:lendo:x2 pt
 bench:vazio:x2
 bench:vazio:h=1300:x2 pt
 bench:vazio:light:x2 pt
 bench:vazio:w=900:h=620:x2 pt
 bench:vazio:pouco:x2 pt
-bench:falha:x2 pt
-bench:lendo:x2 pt
+bench:vazio:falha:x2 pt
+bench:vazio:lendo:x2 pt
 machine:vazio:x2
 machine:vazio:h=1300:x2 pt
 machine:vazio:light:x2 pt
@@ -128,3 +128,4 @@ cams:vazio:aparte:w=900:h=620:x2 pt
 desk:mouse:none:aparte:x2
 desk:mouse:none:aparte:light:x2 pt
 desk:mouse:none:aparte:w=900:h=620:x2 pt
+net:vazio:aparte:s520:x2

@@ -10595,7 +10595,6 @@ Um ou dois minutos, e nada sai do computador.	One or two minutes, and nothing le
 Desligado. Ligado, ele mostraria isto agora	Off. If on, it would show this now
 O que ele mostra agora	What it shows now
 Conta com um jogo aberto	Counts with a game open
-Quanto ele mostra	How much it shows
 E os outros?	And the others?
 Nome, fabricante e porta aberta de cada um. Um ou dois minutos, e nada sai do computador.	Name, maker and open ports of each one. One or two minutes, and nothing leaves the computer.
 No cabo ou no receptor	By cable or receiver
