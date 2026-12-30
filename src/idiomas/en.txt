@@ -9049,3 +9049,30 @@ Eu já enviei este texto	I already sent this text
 Eu já cliquei em “	I already clicked “
  na tentativa anterior deste pedido. Faço de novo?	 in the last try at this request. Should I do it again?
  neste pedido, e funcionou. Faço de novo?	 in this request, and it worked. Should I do it again?
+Só escrevo em planilhas .xlsx e .csv.	I only write in .xlsx and .csv spreadsheets.
+Posso escrever na planilha 	May I write in the spreadsheet 
+, aba 	, tab 
+A planilha está aberta em outro programa. Feche e peça de novo.	The spreadsheet is open in another program. Close it and ask again.
+O Windows não deixou mexer nessa planilha.	Windows did not let me touch that spreadsheet.
+Não entendi o formato dessa planilha, então não mexi nela.	I did not understand the format of that spreadsheet, so I left it alone.
+Troquei 1 célula em 	I changed 1 cell in 
+Troquei 	I changed 
+ células em 	 cells in 
+Acrescentei 1 linha em 	I added 1 row to 
+Acrescentei 	I added 
+ linhas em 	 rows to 
+. Para voltar, diga “desfaz os arquivos”.	. To go back, say “undo the files”.
+Não achei mais a planilha para voltar.	I can no longer find the spreadsheet to restore.
+ já mudou depois disso, então não voltei nada, para não perder o que é novo.	 has changed since then, so I restored nothing, to keep what is new.
+Voltei a planilha como estava: 	I put the spreadsheet back as it was: 
+A planilha está aberta em outro programa. Feche e diga de novo “desfaz os arquivos”.	The spreadsheet is open in another program. Close it and say “undo the files” again.
+Essa planilha é grande demais para eu escrever nela.	That spreadsheet is too large for me to write in.
+ fica fora da tabela.	 is outside the table.
+Esse texto tem letras que o arquivo não aceita.	That text has characters the file does not accept.
+vazia	empty
+ (a primeira)	 (the first one)
+Essa aba está protegida, então não escrevo nela.	That tab is protected, so I do not write in it.
+ é uma conta da planilha. Não escrevo por cima de contas.	 is a formula of the spreadsheet. I do not write over formulas.
+A última linha tem uma conta, que parece ser o total. Não escrevo embaixo dela: diga em que célula colocar.	The last row has a formula, which looks like the total. I do not write below it: say which cell to use.
+Não cabe mais nada nessa aba.	Nothing else fits in that tab.
+Escrevi na planilha 	I wrote in the spreadsheet 
