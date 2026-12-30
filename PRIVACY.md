@@ -56,7 +56,7 @@ O Box Box acessa a internet quando você pede, liga ou abre algo que precisa del
 
 Como em qualquer acesso, esses serviços veem o seu endereço IP. Sem uma inteligência artificial, a conversa é respondida neste computador e não é enviada a ninguém.
 
-**Microfone.** Só é aberto quando você liga "Atender pelo nome", toca no botão de falar, aperta a tecla do ditado ou escolhe o microfone para a legenda. O som é examinado na memória deste computador e descartado: nunca é gravado nem enviado. O texto do que foi dito por perto fica na memória por 2 minutos, ou por até 2 horas enquanto o negociador está ligado, e some ao desligar. Avise as pessoas em volta: em alguns lugares, ouvir uma conversa sem avisar é proibido.
+**Microfone.** Só é aberto quando você liga "Atender pelo nome", toca no botão de falar, aperta a tecla do ditado ou escolhe o microfone para a legenda. O som é examinado na memória deste computador e descartado: nunca é gravado nem enviado. Quando uma palavra do pedido fica em dúvida, ela é comparada com as conversas guardadas e com os nomes dos arquivos abertos há pouco, tudo neste computador. O texto do que foi dito por perto fica na memória por 2 minutos, ou por até 2 horas enquanto o negociador está ligado, e some ao desligar. Avise as pessoas em volta: em alguns lugares, ouvir uma conversa sem avisar é proibido.
 
 **Ditado.** O que você fala vira texto neste computador. Se você ligar "Arrumar a pontuação com a IA", o texto, e não o som, vai para a IA que você escolheu.
 

@@ -62,6 +62,22 @@ namespace BoxBox
             }
             return string.Join(" ", w);
         }
+        /// The word that fits there by what is written on this computer: "receita de bola" becomes "receita de bolo" when the other word is what comes after "receita de" here, the two sound the same, and the one that was heard never does. Once is enough when the other reading heard it too; without that, twice. around: what was said to this person and the names of their recent files.
+        internal static string Fits(string text, string other, IList<string> around)
+        {
+            if (around == null || around.Count == 0) return text; string[] w = text.Split(' '); List<string[]> all = new List<string[]>(); foreach (string l in around) all.Add(Talk.Words(l).ToArray()); List<string> also = Talk.Words(other ?? ""); for (int i = 1; i < w.Length; i++)
+            {
+                string k = Letters(w[i]), p = Letters(w[i - 1]), joint = ""; if (i > 1 && Talk.In(p, Small)) { joint = p; p = Letters(w[i - 2]); } if (k.Length < 4 || p.Length < 4 || Regex.IsMatch(k + p, @"\d") || Known(w[i]) || i <= 2 && Asks.IsMatch(p)) continue; Dictionary<string, int> seen = new Dictionary<string, int>(); bool mine = false;
+                foreach (string[] l in all) { HashSet<string> here = new HashSet<string>(); for (int j = 0; j < l.Length; j++) { if (l[j] != p) continue; int at = j + 1; if (joint != "") { if (at >= l.Length || !Talk.In(l[at], Small)) continue; at++; } if (at < l.Length) here.Add(l[at]); } mine |= here.Contains(k); foreach (string x in here) { int c; seen.TryGetValue(x, out c); seen[x] = c + 1; } }
+                if (mine) continue; string best = null; bool tie = false; foreach (KeyValuePair<string, int> x in seen) if (x.Key.Length >= 4 && (x.Value >= 2 || also.Contains(x.Key)) && Sound.Alike(Sound.Key(x.Key), Sound.Key(k)) >= .75) { tie = best != null; best = x.Key; } if (best != null && !tie) w[i] = Written(around, best) + (w[i].EndsWith(",") ? "," : "");
+            }
+            return string.Join(" ", w);
+        }
+        /// The names of what this person opened lately, as Windows keeps them. Only looked at when a sentence is in doubt, and kept nowhere.
+        internal static Func<List<string>> Files = delegate
+        {
+            List<string> l = new List<string>(); try { string at = Environment.GetFolderPath(Environment.SpecialFolder.Recent); if (at == "") return l; foreach (string f in System.IO.Directory.GetFiles(at, "*.lnk")) { string n = System.IO.Path.GetFileNameWithoutExtension(f); int dot = n.LastIndexOf('.'); l.Add(dot > 0 && n.Length - dot <= 5 ? n.Substring(0, dot) : n); if (l.Count >= 400) break; } } catch (System.IO.IOException) { } catch (UnauthorizedAccessException) { } return l;
+        };
         static string Written(IList<string> lines, string key) { foreach (string l in lines) foreach (string w in l.Split(' ')) if (Letters(w) == key) return w.Trim('.', ',', '!', '?'); return key; }
         /// Something of the person goes in it as it was heard, like what to search for or to write: a wrong word there is not caught by any name.
         internal static bool Loose(string text) { List<Step> plan = Reflex.Plan(text); return plan == null ? Reflex.Acts(text) : plan.Exists(delegate(Step s) { return s.Verb == "escrever" || s.Verb == "abrir" && (s.Target ?? "").StartsWith("http") && s.Target.IndexOf('=') > 0; }); }
@@ -79,7 +95,7 @@ namespace BoxBox
             string got = null; ManualResetEventSlim ready = new ManualResetEventSlim(); ThreadPool.QueueUserWorkItem(delegate { Relief.Inside = true; /* only the AI of this computer, even when one of the internet comes next in the line */ try { got = Ai.Str(Ai.Json(Inquiry.Think(Third_, "Frase: " + text + (other == null ? "" : "\nOutra leitura do mesmo som: " + other), "frase:string:300")), "frase"); } catch (Exception) { } finally { Relief.Inside = false; ready.Set(); } }); if (!ready.Wait(Patience) || got == null) return text; got = got.Trim().Trim('"', '“', '”').TrimEnd('.'); return Close(text, got) ? got : text;
         }
         /// A doubtful request, looked at again. mind: there is an intelligence on this computer that is free to be asked.
-        internal static string Fix(string text, string other, IList<string> lines, bool mind) { string s = Habit(text, lines); return s == text && mind && Loose(text) ? Third(text, other) : s; }
+        internal static string Fix(string text, string other, IList<string> lines, bool mind, IList<string> around = null) { string s = Habit(text, lines); if (s == text) s = Fits(text, other, around); return s == text && mind && Loose(text) ? Third(text, other) : s; }
 
         // ---- asking before what cannot be undone
         static readonly Regex Risks = new Regex(@"(?:^|\b(?:e|depois|entao|ai|and|then) )(?:(?:por favor|pode|agora|me|please) )*(?:(?:apag|delet|remov|format|envi|mand|public|post|cancel|bloque|pag|compr)(?:a|e|ar|ue)|pague|bloqueie|publique|exclu(?:i|a|ir)|esvazi(?:a|e|ar)|desinstal(?:a|e|ar)|reinici(?:a|e|ar)|transf(?:ere|ira|erir)|respond(?:e|a|er)|deslig(?:a|ue|ar) (?:(?:o|meu|esse|este) )?(?:computador|pc|notebook|windows|tudo)|delete|remove|erase|send|post|publish|buy|pay|uninstall|format|restart|shut down)\b");
