@@ -48,10 +48,10 @@ namespace BoxBox
         internal string Close() { if (craft == null || craft.Work == null) return ""; Craft.Keep(craft, a); return a.Spoken ? craft.Brief : craft.Tail; }
         /// What is waiting for a yes, in the words the user must see. null when nothing is.
         public string Waiting; internal void Read_(string notes = null) { closed = outside = true; if (notes != null) lock (read) if (read.Length < 60000) read.Append(notes).Append("\n\n"); }
-        /// Tools of others run by themselves only when the user set them free, and not even then if something read just now could be carried out, or could have asked for it.
+        /// Tools of others run by themselves only when the user set them free, and only the ones that just look. Not even those once a file of the person was read, because the question itself would carry it out.
         string Outer(Plug p, Gift g, Dictionary<string, object> args)
         {
-            if (!g.Free || closed || outside && !g.Reads) { if (a.Alone || part) return "Essa ferramenta precisa de um sim da pessoa, e não há ninguém agora. Continue sem ela e diga isso."; lock (Done) { if (Waiting != null) return "Já há um pedido esperando a resposta da pessoa. Um de cada vez."; Waiting = Plugs.Tell(p, g, args); } string data = Ai.Js().Serialize(args); a.Edit(delegate(Diary d) { Wish w = new Wish(); w.Plug = p.Id; w.Tool = g.Name; w.Data = data; w.Time = Store.Stamp(a.Now); w.Ask = Waiting; d.Wish = w; d.Dirty = true; }); return "Esperando o sim da pessoa. Ela já vai ver a pergunta com os dados exatos; não faça mais nada."; }
+            if (!g.Free || closed || !Calm.Is(g, args)) { if (a.Alone || part) return "Essa ferramenta precisa de um sim da pessoa, e não há ninguém agora. Continue sem ela e diga isso."; lock (Done) { if (Waiting != null) return "Já há um pedido esperando a resposta da pessoa. Um de cada vez."; Waiting = Plugs.Tell(p, g, args); } string data = Ai.Js().Serialize(args); a.Edit(delegate(Diary d) { Wish w = new Wish(); w.Plug = p.Id; w.Tool = g.Name; w.Data = data; w.Time = Store.Stamp(a.Now); w.Ask = Waiting; d.Wish = w; d.Dirty = true; }); return "Esperando o sim da pessoa. Ela já vai ver a pergunta com os dados exatos; não faça mais nada."; }
             outside = true; return Plugs.Call(p, g.Name, args);
         }
         /// Does up to four pieces at the same time, each one with its own notes. If any of them read a page or a file, it counts as if this one had read it.
