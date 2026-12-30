@@ -43,6 +43,16 @@ namespace BoxBox
             Reply r = Plugs.Answer("pode fazer", d, a); Check("o sim para outra pergunta não manda o e-mail: ele é mostrado de novo", r != null && r.Later == null && r.Text.Contains("Me espera.") && r.Text.Contains("ana@exemplo.com") && d.Wish != null); if (r == null) return;
             d.Heard(false, r.Text, now.AddMinutes(3)); r = Plugs.Answer("pode fazer", d, a); Check("e com ele à vista, o sim vale", r != null && r.Later != null && d.Wish == null);
         }
+        /// The disk refused the new e-mail, and the one from before is still waiting: the person is not shown one and made to send the other.
+        static void Unkept_()
+        {
+            DateTime now = new DateTime(2026, 12, 26, 10, 0, 0); Diary d = new Diary(); d.Wish = Outbox.Order("leo@exemplo.com", "Leo", null, "Texto velho.", null, now.AddMinutes(-2)); Around a = Near_(d, now); a.Edit = delegate { a.Unsaved = true; }; string[] one = { "41", "From: Ana Torta <ana@exemplo.com>\r\nSubject: Sexta\r\nMessage-ID: <m1@exemplo.com>\r\n\r\n", "Vamos?" }; try
+            {
+                Letters.Fake = delegate { return new Postman_(Posted(one)); }; Reply r = Outbox.Answer("responde o e-mail da Ana: topo", d, a); string say = r == null || r.Later == null ? "nada" : r.Later(); Check("pedido que o disco não guardou não é mostrado como pronto para sair: " + say, say.StartsWith("Não consegui guardar") && !say.Contains("pode fazer"));
+                Wish w = Outbox.Order("ana@exemplo.com", "Ana", null, "Novo.", null, now); a = Near_(d, now); bool old = Outbox.Kept(w, a); d.Wish = w; Check("só vale quando o guardado é o mostrado", !old && Outbox.Kept(w, a));
+            }
+            finally { Letters.Fake = null; }
+        }
         // ---- fim
     }
 }
