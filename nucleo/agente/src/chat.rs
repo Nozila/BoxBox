@@ -768,6 +768,11 @@ fn timers(what: &str, all: &str, d: &mut Diary, now: Moment) -> Option<String> {
 }
 
 /// "quarta-feira, 30 de dezembro de 2026".
+/// "quarta-feira, 30 de dezembro de 2026, 9:12".
+pub fn today(now: Moment) -> String {
+    format!("{}, {}", long(now, true), now.hour())
+}
+
 pub(crate) fn long(t: Moment, year: bool) -> String {
     let (y, month, on) = t.date();
     if en() {

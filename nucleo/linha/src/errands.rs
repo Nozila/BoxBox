@@ -7,7 +7,7 @@ use boxbox_agente::clock::Moment;
 use boxbox_agente::diary::Diary;
 use boxbox_agente::facts::{days, days_at, place, place_at, rate, rate_at, Decimal, NO_RATE, NO_SKY};
 use boxbox_agente::json::Json;
-use boxbox_agente::kit::House;
+use boxbox_agente::kit::{Found, House};
 use boxbox_agente::lang::t;
 use boxbox_agente::page;
 use boxbox_agente::shelf::{order, Files};
@@ -24,6 +24,8 @@ pub struct Errands<'a> {
     pub computer: &'a dyn Fn() -> String,
     /// Where the texts of the internet come from.
     pub get: &'a dyn Fn(&str) -> Result<String, String>,
+    /// Who searches the internet.
+    pub search: &'a dyn Fn(&str) -> Found,
     /// None when this computer does not say where the person's folders are.
     pub drawer: Option<&'a Drawer>,
 }
@@ -73,6 +75,10 @@ impl House for Errands<'_> {
             Ok(html) => format!("{}\n{}", page::title(&html), page::read(&html, PAGE)),
             Err(why) => why,
         }
+    }
+
+    fn search(&self, question: &str) -> Found {
+        (self.search)(question)
     }
 
     fn rate(&self, coin: &str, amount: Decimal, from_reais: bool) -> String {

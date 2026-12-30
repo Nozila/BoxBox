@@ -4,10 +4,12 @@
 #![forbid(unsafe_code)]
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
+use boxbox_agente::chat::today;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::inquiry::Net;
-use boxbox_agente::lang;
-use boxbox_agente::makers::{GEMINI, OWN};
+use boxbox_agente::kit::Found;
+use boxbox_agente::lang::{self, en};
+use boxbox_agente::makers::{seeker, GEMINI, OWN};
 use boxbox_agente::mind::Mind;
 use boxbox_agente::native::WIDE;
 use boxbox_agente::reflex::{self, Home};
@@ -401,6 +403,14 @@ fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String
     Some(said)
 }
 
+/// Searches the internet with what the person has set up. Nothing in the error: no key here searches.
+fn seeks(question: &str, stop: &Stop) -> Found {
+    let file = home::file();
+    let choice = ias::choice(file.as_deref()).ok().flatten().ok_or(None)?;
+    let (ring, tab) = (Ring::here(), Tab::at(file.as_deref().map(|f| f.with_file_name(tab::FILE))));
+    Queue::new(choice, None, &ring, &tab, stop).search(&seeker(&today(home::now()), en()), question)
+}
+
 /// The conversation: one sentence, or until the person leaves.
 /// In the language of the person.
 fn within(book: &Book, what: impl FnOnce() -> End) -> End {
@@ -437,8 +447,9 @@ fn talk(book: Book, said: &str) -> End {
     let stop = Stop::default();
     let think = |system: &str, user: &str| thinks(system, user, &stop);
     let (state, get) = (|| computer().says, |url: &str| errands::get(url, &stop));
+    let search = |question: &str| seeks(question, &stop);
     let drawer = errands::drawer(&book);
-    let talker = Talker { book, think: &think, computer: &state, get: &get, drawer, stop: stop.clone() };
+    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, drawer, stop: stop.clone() };
     let mut act = |request: &str, with: Option<&mut Console<std::io::Stderr>>| does(request, false, with).says;
     let says = if said.trim().is_empty() { talker.stay(&mut act) } else { talker.once(said, &mut act) };
     End { good: true, ..no(&says) }

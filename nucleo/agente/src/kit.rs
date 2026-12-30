@@ -33,6 +33,9 @@ fn round(l: &[String]) -> Option<&'static str> {
     twice.then_some("Você está repetindo as mesmas duas buscas. Responda com o que já tem.")
 }
 
+/// What a search found, and the pages it is from. An error is why not, and with nothing when there is no key that searches.
+pub type Found = Result<(String, Vec<(String, String)>), Option<String>>;
+
 /// What a tool needs of the computer.
 pub trait House {
     fn diary(&self) -> Diary;
@@ -43,6 +46,7 @@ pub trait House {
     fn step(&self, what: &str);
     /// The text of a page, already without what is not to be read.
     fn page(&self, url: &str) -> String;
+    fn search(&self, question: &str) -> Found;
     fn rate(&self, coin: &str, amount: Decimal, from_reais: bool) -> String;
     fn weather(&self, city: &str, days: i64) -> String;
     fn computer(&self) -> String;
@@ -73,6 +77,8 @@ pub struct Kit<'a> {
     pub waiting: Option<String>,
     /// What goes to the agent.
     pub hand: Option<String>,
+    /// Where what was searched came from.
+    pub pages: Vec<(String, String)>,
     past: Vec<String>,
     /// The calls that changed something: one that comes again was already done.
     changed: Vec<String>,
@@ -124,6 +130,7 @@ fn begins(what: &str, l: &[&str]) -> bool {
 /// What is said while it works.
 fn label(tool: &str) -> &'static str {
     match tool {
+        "buscar_na_web" => "Buscando na web…",
         "ler_pagina" => "Lendo a página…",
         "clima" => "Olhando o tempo…",
         "cotacao" => "Vendo a cotação…",
@@ -137,7 +144,7 @@ fn label(tool: &str) -> &'static str {
 
 impl<'a> Kit<'a> {
     pub fn new(request: &'a str, now: Moment, house: &'a dyn House, windows: bool) -> Kit<'a> {
-        Kit { request, now, house, windows, closed: Cell::new(false), outside: Cell::new(false), done: Vec::new(), waiting: None, hand: None, past: Vec::new(), changed: Vec::new() }
+        Kit { request, now, house, windows, closed: Cell::new(false), outside: Cell::new(false), done: Vec::new(), waiting: None, hand: None, pages: Vec::new(), past: Vec::new(), changed: Vec::new() }
     }
 
     fn acted(&self) -> bool {
@@ -200,6 +207,29 @@ impl<'a> Kit<'a> {
                 }
                 self.outside.set(true);
                 house.page(&s(g, "endereco"))
+            }
+            "buscar_na_web" => {
+                let what = Some(s(g, "pergunta")).filter(|q| !q.is_empty()).unwrap_or_else(|| self.request.to_owned());
+                if self.closed.get() && units(&what) > 160 {
+                    return none("Depois de ler um arquivo da pessoa, a busca só aceita perguntas curtas.");
+                }
+                match house.search(&what) {
+                    Ok((mut got, pages)) => {
+                        for (title, url) in pages {
+                            if units(&got) < 1500 {
+                                got += &format!("\n{title} {url}");
+                            }
+                            if !self.pages.iter().any(|p| p.0 == title) {
+                                self.pages.push((title, url));
+                            }
+                        }
+                        if got.is_empty() { none("Sem resultado.") } else { got }
+                    }
+                    Err(Some(why)) => why + " Responda com o que você sabe, dizendo que não pôde confirmar.",
+                    // The agent searches as the person would, in the browser.
+                    Err(None) if !self.closed.get() && !self.outside.get() => none("A busca direta não está liberada nesta chave. Para procurar na internet, chame usar_computador com o pedido inteiro, que ele procura no navegador; se já souber o endereço, use ler_pagina."),
+                    Err(None) => none("A busca do Google não está liberada nesta chave. Responda com o que você sabe, dizendo que não pôde confirmar."),
+                }
             }
             "clima" => {
                 let city = s(g, "cidade");

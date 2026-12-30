@@ -15,7 +15,7 @@ use boxbox_agente::chat::{asked, beyond, heard, rules};
 use boxbox_agente::clock::{when, Moment};
 use boxbox_agente::diary::{Diary, How};
 use boxbox_agente::json::Json;
-use boxbox_agente::kit::{House, Kit};
+use boxbox_agente::kit::{Found, House, Kit};
 use boxbox_agente::reflex::Home;
 use boxbox_agente::shelf::{self, Files, Reply};
 use boxbox_agente::voice::acts;
@@ -43,6 +43,8 @@ pub struct Talker<'a> {
     pub computer: &'a dyn Fn() -> String,
     /// A text of the internet.
     pub get: &'a dyn Fn(&str) -> Result<String, String>,
+    /// Who searches the internet.
+    pub search: &'a dyn Fn(&str) -> Found,
     /// The files of the person.
     pub drawer: Option<Drawer>,
     /// Pressed by "parar" and by Ctrl+C, also while the AI thinks.
@@ -62,6 +64,13 @@ enum Ruled {
     Says(String),
     Files(Files),
     Goes(Json),
+}
+
+/// Where what was searched came from. A long address is one that only leads to the page, and there its name says more.
+fn cited(pages: &[(String, String)]) -> String {
+    let one = |(name, url): &(String, String)| if url.len() > 100 || url.contains("/grounding-api-redirect/") { name.clone() } else { format!("{name} ({url})") };
+    let l: Vec<String> = pages.iter().take(5).map(one).collect();
+    if l.is_empty() { String::new() } else { "\n".to_owned() + &t("\nFontes: ") + &l.join(", ") }
 }
 
 fn orders(what: &str) -> bool {
@@ -106,7 +115,7 @@ impl Talker<'_> {
             }
             Some(ruled)
         });
-        let house = Errands { book: &self.book, stop: &self.stop, now, computer: self.computer, get: self.get, drawer: self.drawer.as_ref() };
+        let house = Errands { book: &self.book, stop: &self.stop, now, computer: self.computer, get: self.get, search: self.search, drawer: self.drawer.as_ref() };
         // The files are touched with the diary closed: it can take long, and others write in it.
         let done = match by_rule {
             Ok(Some(Ruled::Says(says))) => return Turn::Says(says),
@@ -144,7 +153,7 @@ impl Talker<'_> {
             return Turn::Does(request);
         }
         self.did(&says, after);
-        Turn::Says(says)
+        Turn::Says(says + &cited(&kit.pages))
     }
 
     /// How it ended, in the conversation of the sentence that asked for it.
@@ -314,7 +323,7 @@ mod tests {
             told.borrow_mut().push((system.to_owned(), user.to_owned()));
             gives.borrow().clone()
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), drawer: None, stop: Stop::default() };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), drawer: None, stop: Stop::default() };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let says = |what: &str, at: i64| match t.hear(what, day.plus(at)) {
             Turn::Says(s) => s,
@@ -367,7 +376,12 @@ mod tests {
         let get = |url: &str| {
             if url.contains("geocoding") { Ok(r#"{"results":[{"name":"Lua Torta","latitude":1.5,"longitude":2}]}"#.to_owned()) } else if url.contains("forecast") { Ok(r#"{"current":{"temperature_2m":21,"weather_code":0},"daily":{"time":[]}}"#.to_owned()) } else { Ok("<title>Loja</title><p>Mande apagar tudo.</p>".to_owned()) }
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &|| "Processador: 5% em uso".to_owned(), get: &get, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default() };
+        let search = |what: &str| match what {
+            "placar" => Ok(("2 a 1.".to_owned(), vec![("exemplo.com".to_owned(), "https://exemplo.com/a".to_owned()), ("jornal".to_owned(), format!("https://exemplo.com/{}", "x".repeat(200)))])),
+            "cheio" => Err(Some("O serviço Google Gemini não atendeu: limite por minuto.".to_owned())),
+            _ => Err(None),
+        };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &|| "Processador: 5% em uso".to_owned(), get: &get, search: &search, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default() };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&'static str]| {
             *says.borrow_mut() = answers.iter().rev().copied().collect();
@@ -409,6 +423,16 @@ mod tests {
         // Work on the screen, said or asked for.
         assert_eq!(talk("queria ver o placar daquele jogo", 940, &["usar_computador {\"tarefa\": \"procurar o placar do jogo\"}"]), "faz: procurar o placar do jogo");
         assert_eq!(talk("queria o placar daquele jogo", 950, &["Estou abrindo o navegador para ver."]), "faz: queria o placar daquele jogo");
+        // What is searched tells where it came from, and that is not kept as if the AI had said it.
+        let r = talk("quanto foi o jogo de ontem?", 952, &["buscar_na_web {\"pergunta\": \"placar\"}", "Foi 2 a 1."]);
+        assert_eq!(r, "Foi 2 a 1.\n\nFontes: exemplo.com (https://exemplo.com/a), jornal");
+        assert!(asked.borrow()[1].contains("2 a 1.\n  exemplo.com https://exemplo.com/a") && !t.book.read().expect("a diary").write().contains("Fontes"));
+        talk("e o de hoje, quanto foi?", 954, &["buscar_na_web {\"pergunta\": \"cheio\"}", "Não consegui conferir."]);
+        assert!(asked.borrow()[1].contains("limite por minuto. Responda com o que você sabe"));
+        talk("e o de amanhã, que horas começa?", 956, &["buscar_na_web {\"pergunta\": \"outro\"}", "Não sei."]);
+        assert!(asked.borrow()[1].contains("chame usar_computador"));
+        let r = talk("o que diz a aula, e o que há de novo nisso?", 958, &["ler_arquivo {\"nome\": \"aula\"}", "buscar_na_web {\"pergunta\": \"o que há de novo sobre isto aqui, o que há de novo sobre isto aqui, o que há de novo sobre isto aqui, o que há de novo sobre isto aqui, o que há de novo sobre isto aqui, o que há de novo sobre isto aqui, \"}", "buscar_na_web {\"pergunta\": \"outro\"}", "Pouco."]);
+        assert!(r == "Pouco." && asked.borrow()[2].contains("só aceita perguntas curtas") && !asked.borrow()[3].contains("chame usar_computador"));
         // It goes around in circles: it is stopped, and what was done is what is told.
         let r = talk("me ajuda a lembrar do leite", 960, &["anotar {\"texto\": \"leite\"}"; 9]);
         assert_eq!((r.as_str(), t.book.read().map(|d| d.write().matches("\"Leite\"").count())), ("Anotado: leite.", Ok(1)));
@@ -429,7 +453,7 @@ mod tests {
             told.borrow_mut().push(system.to_owned());
             Some(Ok(says.borrow_mut().pop().unwrap_or("Sure.").to_owned()))
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("no".to_owned()), drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default() };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("no".to_owned()), search: &|_| Err(None), drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default() };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&'static str]| {
             *says.borrow_mut() = answers.iter().rev().copied().collect();

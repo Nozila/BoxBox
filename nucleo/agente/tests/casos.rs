@@ -1100,6 +1100,9 @@ impl kit::House for Alone {
 
     fn step(&self, _: &str) {}
 
+    fn search(&self, _: &str) -> kit::Found {
+        Err(None)
+    }
     fn page(&self, _: &str) -> String {
         "Loja\nPreços".to_owned()
     }

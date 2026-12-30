@@ -8,6 +8,7 @@ use boxbox_guarda::text::plain;
 type Field = (&'static str, bool, &'static str);
 
 pub const TABLE: &[(&str, &str, &[Field])] = &[
+    ("buscar_na_web", "Busca no Google fatos atuais: notícias, preços, placares, lugares, horários.", &[("pergunta", true, "o que buscar")]),
     ("ler_pagina", "Lê o texto de uma página da internet.", &[("endereco", true, "começando com https://")]),
     ("clima", "Tempo agora e previsão de uma cidade.", &[("cidade", false, "vazio usa a da pessoa"), ("dias", false, "de 1 a 5")]),
     ("cotacao", "Cotação em reais, ao vivo.", &[("moeda", true, "USD, EUR, GBP, ARS, JPY, CAD, CHF ou BTC"), ("valor", false, "quanto converter"), ("de_reais", false, "true para converter reais na moeda")]),
@@ -57,11 +58,8 @@ pub const ELSEWHERE: &[(&str, &str)] = &[
     ("ajustar_box_box", "mudar os ajustes do Box Box"),
 ];
 
-/// Searching has no tool here: the service that answers it in the program with the window is of a key that this one may not have.
-pub const SEARCH: &str = "buscar_na_web";
-
 fn known(name: &str) -> bool {
-    TABLE.iter().any(|t| t.0 == name) || ELSEWHERE.iter().any(|t| t.0 == name) || name == SEARCH
+    TABLE.iter().any(|t| t.0 == name) || ELSEWHERE.iter().any(|t| t.0 == name)
 }
 
 /// How the tools are told to the AI.
@@ -79,9 +77,6 @@ pub fn listed(windows: bool) -> String {
 
 /// The answer to a call of something that this one does not have. None: it has it, or nobody does.
 pub fn elsewhere(name: &str, windows: bool) -> Option<String> {
-    if name == SEARCH {
-        return Some("Aqui não há busca direta. Para procurar na internet, chame usar_computador com o pedido inteiro, que ele procura no navegador; se já souber o endereço, use ler_pagina.".to_owned());
-    }
     let what = ELSEWHERE.iter().find(|t| t.0 == name)?.1;
     Some(if windows { format!("Isso não existe aqui: {what} fica no programa com janela. Diga isso à pessoa em uma frase.") } else { format!("Isso não existe neste sistema: {what} só tem no Box Box para Windows. Diga isso à pessoa em uma frase.") })
 }

@@ -221,6 +221,7 @@ Outra parte do Box Box está mexendo em arquivos agora. Não mexi em nada; tente
  estão em uso ou o Windows não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 are in use, or Windows blocked it. Close them and say “undo the files” again.
 Não mexi em nenhum: estão em uso, mudaram de lugar ou o Windows não deixou.	I didn't touch any: they're in use, they moved or Windows didn't allow it.
 Não achei a cidade 	I couldn't find the city 
+\nFontes: 	\nSources: 
 Até mais.	See you.
 Oi. O que você precisa?	Hi. What do you need?
 Downloads	Downloads
@@ -256,6 +257,7 @@ Boa noite	Good evening
 Boa noite.	Good evening.
 Boa tarde.	Good afternoon.
 Oi.	Hi.
+Buscando na web…	Searching the web…
 Lendo a página…	Reading the page…
 Olhando o tempo…	Checking the weather…
 Vendo a cotação…	Checking the rate…
