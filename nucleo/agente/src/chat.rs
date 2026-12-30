@@ -74,9 +74,10 @@ pub fn beyond(what: &str, now: Moment, acts: &dyn Fn(&str) -> bool) -> Option<&'
     let p = plain(what);
     let calls = rx!(r"\b(?:lembr[ae]r?|avis[ae]r?|acord[ae]r?|despert[ae]r?|me (?:diz|diga|fala|fale|mostra|mostre|conta|conte|manda|mande))\b").hit(&p);
     let again = rx!(r"\b(?:tod[oa]s? (?:[oa]s? )?(?:dias?|manhas?|tardes?|noites?|semanas?|mes|meses|horas?|segundas?|tercas?|quartas?|quintas?|sextas?|sabados?|domingos?)|a cada|cada (?:\d+ )?(?:horas?|minutos?|dias?|semanas?)|diariamente|semanalmente|de hora em hora)\b").hit(&p);
+    let order = rx!(r"^\W*(?:(?:tod[oa]s?|a cada|cada|diariamente|semanalmente|de hora em hora|[oa]s?|dias?|manhas?|tardes?|noites?|semanas?|mes|meses|horas?|minutos?|segundas?|tercas?|quartas?|quintas?|sextas?|sabados?|domingos?|e|da|de|\d+(?:[h:]\d*)?)[ ,]+)+").swap(&p, "");
     // "Lembra que eu corro todo dia" is something to know, and not to do.
     let tells = rx!(r"^\W*(?:(?:pode|por favor) )*(?:(?:lembre-se|lembra|lembre|guarda|guarde|memoriza|memorize|aprende|aprenda) (?:de )?que|anota|anote|anotar)\b").hit(&p);
-    if again && !tells && (calls || acts(rx!(r"^\W*(?:tod[oa]s?|a cada|cada|diariamente)\b.*?(?:,| as? \S+ ?\S*? )\s*").swap(&p, "").trim())) && !p.trim_end().ends_with('?') {
+    if again && !tells && (calls || acts(&order)) && !p.trim_end().ends_with('?') {
         return Some("O que se repete eu ainda não marco por aqui: isso fica no programa com janela, em Agente, Tarefas. Um lembrete de uma vez eu marco: me lembra às 19:50 de ver o limite.");
     }
     if rx!(r"^\W*(?:(?:pode|por favor) )*(?:me )?(?:lembra|lembre|avisa|avise|alerta|alerte)(?: me)? (?:quando|se|assim que|sempre que|toda vez que)\b").hit(&p) {

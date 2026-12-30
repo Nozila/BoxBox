@@ -30,6 +30,8 @@ pub type Does<'a> = &'a mut dyn FnMut(&str, Option<&mut Console<std::io::Stderr>
 pub struct Talker<'a> {
     pub book: Book,
     pub think: Think<'a>,
+    /// Pressed by "parar" and by Ctrl+C, also while the AI thinks.
+    pub stop: Stop,
 }
 
 /// What there is to say, or what has to be done first.
@@ -131,14 +133,13 @@ impl Talker<'_> {
             }
             return String::new();
         }
-        let stop = Stop::default();
-        let mut console = Console::new(&stop);
+        let mut console = Console::new(&self.stop);
         let mut bell = Bell::new(self.book.clone());
         println!("{}\nEscreva sair para terminar.", self.book.read().map_or(EMPTY.to_owned(), |d| hello(&d)));
         loop {
             prompt();
             let line = loop {
-                ring(&mut bell, &stop, true);
+                ring(&mut bell, &self.stop, true);
                 match console.heard(BEAT) {
                     Heard::Line(l) => break l,
                     Heard::Nothing if signal::asked() => return "Até mais.".to_owned(),
@@ -152,7 +153,7 @@ impl Talker<'_> {
             if line.trim().is_empty() {
                 continue;
             }
-            stop.lift();
+            self.stop.lift();
             println!("{}", shown(&self.answer(&line, does, Some(&mut console))));
         }
     }
@@ -200,9 +201,9 @@ pub fn watch(book: &Book) -> Result<String, String> {
     let mut told = None;
     loop {
         ring(&mut bell, &stop, false);
-        if bell.next() != told {
-            told = bell.next();
-            println!("{}", told.map_or("Nada marcado por enquanto.".to_owned(), |t| format!("O próximo é {}.", when(t, home::now()))));
+        if told != Some(bell.next()) {
+            told = Some(bell.next());
+            println!("{}", bell.next().map_or("Nada marcado por enquanto.".to_owned(), |t| format!("O próximo é {}.", when(t, home::now()))));
         }
         match console.heard(BEAT) {
             Heard::Line(l) if leaves(&l) => break,
@@ -231,7 +232,7 @@ mod tests {
             told.borrow_mut().push((system.to_owned(), user.to_owned()));
             gives.borrow().clone()
         };
-        let t = Talker { book: Book::at(&folder), think: &think };
+        let t = Talker { book: Book::at(&folder), think: &think, stop: Stop::default() };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let says = |what: &str, at: i64| match t.hear(what, day.plus(at)) {
             Turn::Says(s) => s,
@@ -253,8 +254,8 @@ mod tests {
         // What is for the screen, and what is for later.
         assert_eq!(says("abre o navegador", 100), "faz: abre o navegador");
         let asked = told.borrow().len();
-        for later in ["todo dia às 8h me lembra de regar", "me avisa quando o dólar passar de 6", "abre o navegador amanhã às 8h", "toda segunda abre o navegador"] {
-            assert!(says(later, 110).contains("ainda não"), "{later}");
+        for later in ["todo dia às 8h me lembra de regar", "me avisa quando o dólar passar de 6", "abre o navegador amanhã às 8h", "toda segunda abre o navegador", "de hora em hora abre o site da loja", "todo dia às 7h30, pesquisa notícias"] {
+            assert!(says(later, 110).contains("por aqui"), "{later}");
         }
         assert_eq!(says("lembra que eu corro todo dia", 115), "Guardei: eu corro todo dia.");
         assert_eq!(told.borrow().len(), asked);

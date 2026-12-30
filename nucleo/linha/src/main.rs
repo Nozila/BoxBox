@@ -371,16 +371,16 @@ fn computer() -> End {
 }
 
 /// Asks the line of AIs, or the one of this computer. None when there is none.
-fn thinks(system: &str, user: &str) -> Option<Result<String, String>> {
-    let (stop, file) = (Stop::default(), home::file());
+fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String>> {
+    let file = home::file();
     let choice = ias::choice(file.as_deref()).unwrap_or_else(|why| {
         eprintln!("{why}");
         None
     });
-    let engine = engine(&stop, choice.as_ref().is_some_and(|c| c.in_game));
+    let engine = engine(stop, choice.as_ref().is_some_and(|c| c.in_game));
     let choice = choice.filter(|c| engine.is_none() || c.seats.iter().any(|p| p.maker == OWN));
     let (ring, tab) = (Ring::here(), Tab::at(file.as_deref().map(|f| f.with_file_name(tab::FILE))));
-    let line = choice.map(|c| Queue::new(c, engine.as_ref(), &ring, &tab, &stop)).filter(Queue::ready);
+    let line = choice.map(|c| Queue::new(c, engine.as_ref(), &ring, &tab, stop)).filter(Queue::ready);
     let mind = line.as_ref().map(|q| q as &dyn Mind).or(engine.as_ref().map(|e| e as &dyn Mind))?;
     if let Some(why) = mind.yields() {
         return Some(Err(why));
@@ -396,7 +396,9 @@ fn thinks(system: &str, user: &str) -> Option<Result<String, String>> {
 /// The conversation: one sentence, or until the person leaves.
 fn talks(said: &str) -> End {
     let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que a conversa fica guardada.") };
-    let talker = Talker { book, think: &thinks };
+    let stop = Stop::default();
+    let think = |system: &str, user: &str| thinks(system, user, &stop);
+    let talker = Talker { book, think: &think, stop: stop.clone() };
     let mut act = |request: &str, with: Option<&mut Console<std::io::Stderr>>| does(request, false, with).says;
     let says = if said.trim().is_empty() { talker.stay(&mut act) } else { talker.once(said, &mut act) };
     End { good: true, ..no(&says) }
