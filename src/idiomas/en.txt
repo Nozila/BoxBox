@@ -10387,3 +10387,83 @@ Página própria	Its own page
 Impressão	Printing
 Portas abertas no roteador	Open ports on the router
 Dia livre	Free
+Arraste o painel, ou use as setas	Drag the panel, or use the arrow keys
+O que entra no seu painel	What goes in your panel
+Pode pedir	You can ask
+O que eu fiz por último	What I did last
+Nada marcado para as próximas horas	Nothing scheduled for the next hours
+O que estou fazendo	What I'm doing
+O que eu fiz	What I did
+Tempo	Time
+Não deram certo	Didn't work
+Arquivo criado	File created
+Arquivos criados	Files created
+Como eu sei que deu certo	How I know it worked
+Onde parou	Where it stopped
+Passo a passo	Step by step
+Antes, nesta conversa	Earlier in this conversation
+Mais vendidos da Steam.xlsx	Steam top sellers.xlsx
+Hotéis em Gramado.docx	Hotels in Gramado.docx
+O Word abriu uma cópia só para leitura e não aceitou salvar.	Word opened a read-only copy and refused to save.
+Lendo as duas páginas	Reading both pages
+Traduzindo o texto	Translating the text
+Salvando a cópia em inglês	Saving the English copy
+Traduzi as duas páginas, mas o Word abriu o arquivo só para leitura e não consegui salvar a cópia.	I translated both pages, but Word opened the file as read-only and I couldn't save the copy.
+Qual hotel em Gramado aceita crianças? Junta tudo num documento	Which hotel in Gramado takes children? Put it all in a document
+Quatro hotéis no documento.	Four hotels in the document.
+O documento abriu com quatro hotéis.	The document opened with four hotels.
+Pesquisando hotéis em Gramado	Searching for hotels in Gramado
+Lendo as regras de cada um	Reading the rules of each one
+Escrevendo o documento	Writing the document
+Lista lida.	List read.
+A página Mais vendidos ficou aberta na Steam.	The Top sellers page stayed open on Steam.
+Mais vendidos	Top sellers
+Lendo os dez primeiros	Reading the first ten
+Qual deles roda melhor aqui?	Which one runs best here?
+Horta Miúda. Ele pede 4 GB de memória de vídeo, e a sua placa tem 6 GB. Torre de Cinza II pede 8 GB.	Horta Miúda. It asks for 4 GB of video memory, and your card has 6 GB. Torre de Cinza II asks for 8 GB.
+E qual está mais barato hoje?	And which one is cheapest today?
+Tem algum para jogar em dois no mesmo computador?	Is there one for two people on the same computer?
+Me diz em uma frase do que trata cada um	Tell me in one sentence what each one is about
+Lua Baixa, por R$ 14,99.	Lua Baixa, for R$ 14.99.
+Horta Miúda tem tela dividida para duas pessoas.	Horta Miúda has split screen for two people.
+Horta Miúda é uma fazenda em miniatura, Torre de Cinza II é ação em uma torre que muda a cada subida, e Lua Baixa é um mistério em uma vila de pescadores.	Horta Miúda is a miniature farm, Torre de Cinza II is action in a tower that changes on every climb, and Lua Baixa is a mystery in a fishing village.
+Põe os dez primeiros numa planilha, com o preço de cada um	Put the first ten in a spreadsheet, with the price of each one
+Planilha pronta.	Spreadsheet ready.
+Abri o arquivo e contei dez linhas, todas com preço.	I opened the file and counted ten rows, all with a price.
+Copiando os preços da lista	Copying the prices from the list
+Abrindo a página de cada jogo	Opening the page of each game
+Anotando preço e desconto	Writing down price and discount
+Criando a planilha	Creating the spreadsheet
+Conferindo o arquivo	Checking the file
+Três jogos apareciam sem preço na lista.	Three games had no price in the list.
+Copiar da lista é mais rápido do que abrir cada página.	Copying from the list is faster than opening each page.
+Na página de cada jogo o preço aparece sempre.	The page of each game always shows the price.
+Planilha pronta: dez jogos, com preço e desconto de hoje. O mais barato é Lua Baixa, R$ 14,99, e quatro estão em promoção.	Spreadsheet ready: ten games, with today's price and discount. The cheapest is Lua Baixa, R$ 14.99, and four are on sale.
+Presente para a Ana	Gift for Ana
+Conta de luz de dezembro	December power bill
+Plano de treino para correr 5 km	Training plan to run 5 km
+Trocar a senha do roteador	Change the router password
+Receita de pão de fermentação natural com farinha integral	Whole wheat sourdough bread recipe
+Capa para o trabalho de história	Cover for the history paper
+Comparar três monitores	Compare three monitors
+Carta para o condomínio	Letter to the building manager
+Pronto, ficou guardado.	Done, it's saved.
+Quer que eu continue de onde parou?	Want me to pick up where it stopped?
+O site pediu uma confirmação que só você pode dar.	The site asked for a confirmation only you can give.
+Coloca também a nota de cada jogo	Add the score of each game too
+Abrindo a planilha	Opening the spreadsheet
+Lendo a nota de Torre de Cinza II	Reading the score of Torre de Cinza II
+Abrindo a página de novo	Opening the page again
+A nota ainda não tinha carregado.	The score had not loaded yet.
+Loja da Steam	Steam store
+Não deu desta vez.	It didn't work this time.
+de 60 minutos	of 60 minutes
+Falta tempo de jogo para recomendar	More play time is needed before recommending
+do tempo no limite	of the time at the limit
+do tempo quase cheia	of the time almost full
+Menos de 1,5 GB livres	Less than 1.5 GB free
+Nada a mudar aqui	Nothing to change here
+{0} h medidas em {1} partidas	{0} h measured in {1} matches
+Por ordem do que mais ajuda	In order of what helps most
+Queda grave em 30 dias	Serious crash in 30 days
+Quedas graves em 30 dias	Serious crashes in 30 days

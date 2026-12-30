@@ -31,30 +31,30 @@ namespace BoxBox
     /// The first tile of the part of the agent: what it is doing now, what stopped for lack of the person, or, with nothing going on, how the last thing ended and what is usually asked at this hour.
     sealed partial class Ui
     {
-        sealed class Now_ { public string Kind, Title, Under, Aside, Word, Tail; public Action Go; public bool Live, Asks; }
+        sealed class Amid_ { public string Kind, Title, Under, Aside, Word, Tail; public Action Go; public bool Live, Asks; }
         string hubSample_; Habit habit_; string habitAt_; bool Hubs_ { get { return part_ == "agent"; } }
         void Said_(string id, string say, bool send) { Close_(); Page("talk"); if (id != null) GoTalk(id); if (say == null) return; if (send) { if (!example) AskFor(say); } else Put_(say); }
-        Now_ Now__()
+        Amid_ Now__()
         {
             if (example) return SampleNow_(); int state = Amid.State(); if (state != Amid.None)
             {
-                Follow_(); Journey j = running; Reach r = Reach.One; string asked = Which.Cover(Deed.First(j == null ? r.Request : j.Request ?? r.Request)); if (state == Amid.Works) return new Now_ { Kind = "work", Title = asked, Under = j != null && !string.IsNullOrEmpty(j.Now) ? j.Now : r.Say, Aside = j == null || j.Steps.Count == 0 ? Lang.T("Trabalhando") : Lang.T("Passo ") + (j.Cut + j.Steps.Count), Word = Lang.T("Parar"), Go = delegate { Reach.Stop(); }, Live = true };
-                return new Now_ { Kind = "asks", Title = j != null && !string.IsNullOrEmpty(j.Wait) ? j.Wait : r.Say, Under = asked, Aside = Lang.T("Esperando você"), Word = Lang.T("Responder"), Go = delegate { Said_(null, null, false); }, Live = true, Asks = true };
+                Follow_(); Journey j = running; Reach r = Reach.One; string asked = Which.Cover(Deed.First(j == null ? r.Request : j.Request ?? r.Request)); if (state == Amid.Works) return new Amid_ { Kind = "work", Title = asked, Under = j != null && !string.IsNullOrEmpty(j.Now) ? j.Now : r.Say, Aside = j == null || j.Steps.Count == 0 ? Lang.T("Trabalhando") : Lang.T("Passo ") + (j.Cut + j.Steps.Count), Word = Lang.T("Parar"), Go = delegate { Reach.Stop(); }, Live = true };
+                return new Amid_ { Kind = "asks", Title = j != null && !string.IsNullOrEmpty(j.Wait) ? j.Wait : r.Say, Under = asked, Aside = Lang.T("Esperando você"), Word = Lang.T("Responder"), Go = delegate { Said_(null, null, false); }, Live = true, Asks = true };
             }
-            if (pending != null) return new Now_ { Kind = "think", Title = Which.Cover(lastAsked ?? Lang.T("O seu pedido")), Under = askingWho == "" ? null : askingWho, Aside = Musing.Tell(Musing.Thinking, (DateTime.Now - askingAt).TotalSeconds, null), Word = Lang.T("Parar"), Go = delegate { Hush_(); }, Live = true };
-            Musing m = Heed; if (m != null && m.Live) return new Now_ { Kind = "think", Title = m.State == Musing.Hearing ? Lang.T("Ouvindo você") : Which.Cover(m.Asked), Under = string.IsNullOrEmpty(m.Step) ? m.Who : m.Step, Aside = m.Stopping ? Lang.T("Parando…") : Musing.Tell(m.State, m.Seconds, null), Word = m.State == Musing.Hearing || m.Stopping ? null : Lang.T("Parar"), Go = delegate { Hush_(); }, Live = true };
-            Seance s = Afloat_.Live.Find(delegate(Seance x) { return x.Query != null; }); if (s != null) return new Now_ { Kind = "asks", Title = s.Name + Lang.T(" pergunta"), Under = s.Query.Title, Aside = Lang.T("Esperando você"), Word = Lang.T("Ver a pergunta"), Go = delegate { To_("#links"); }, Asks = true };
+            if (pending != null) return new Amid_ { Kind = "think", Title = Which.Cover(lastAsked ?? Lang.T("O seu pedido")), Under = askingWho == "" ? null : askingWho, Aside = Musing.Tell(Musing.Thinking, (DateTime.Now - askingAt).TotalSeconds, null), Word = Lang.T("Parar"), Go = delegate { Hush_(); }, Live = true };
+            Musing m = Heed; if (m != null && m.Live) return new Amid_ { Kind = "think", Title = m.State == Musing.Hearing ? Lang.T("Ouvindo você") : Which.Cover(m.Asked), Under = string.IsNullOrEmpty(m.Step) ? m.Who : m.Step, Aside = m.Stopping ? Lang.T("Parando…") : Musing.Tell(m.State, m.Seconds, null), Word = m.State == Musing.Hearing || m.Stopping ? null : Lang.T("Parar"), Go = delegate { Hush_(); }, Live = true };
+            Seance s = Afloat_.Live.Find(delegate(Seance x) { return x.Query != null; }); if (s != null) return new Amid_ { Kind = "asks", Title = s.Name + Lang.T(" pergunta"), Under = s.Query.Title, Aside = Lang.T("Esperando você"), Word = Lang.T("Ver a pergunta"), Go = delegate { To_("#links"); }, Asks = true };
             List<Topic> half = Digs.Halves(diary, Moment_).FindAll(delegate(Topic x) { return (Moment_ - Store.Time(x.Deed.Time)).TotalDays < 7; }); if (half.Count > 0) return Half__(half); return Last_();
         }
         /// What stopped halfway, with the same way of going on that the conversation has.
-        Now_ Half__(List<Topic> half)
+        Amid_ Half__(List<Topic> half)
         {
-            Topic t = half[0]; Deed d = t.Deed; bool asks = !string.IsNullOrEmpty(d.Question), goes = !asks && Fresh_(d, Moment_); string id = t.Id, again = Deed.First(d.Request ?? ""); return new Now_ { Kind = asks ? "asks" : "half", Title = asks ? d.Question : Which.Cover(again == "" ? t.Name : again), Under = asks ? Which.Cover(again) : string.IsNullOrEmpty(d.Said) ? d.Half : d.Said, Aside = asks ? Lang.T("Esperando você") : d.Half, Word = asks ? Lang.T("Responder") : goes ? Lang.T("Continuar") : Lang.T("Pedir de novo"), Go = delegate { if (asks) Said_(id, null, false); else Said_(id, goes ? Lang.T("Continua") : again, goes); }, Asks = true, Tail = half.Count == 1 ? null : half.Count == 2 ? Lang.T("E mais 1 parado") : string.Format(Lang.T("E mais {0} parados"), half.Count - 1) };
+            Topic t = half[0]; Deed d = t.Deed; bool asks = !string.IsNullOrEmpty(d.Question), goes = !asks && Fresh_(d, Moment_); string id = t.Id, again = Deed.First(d.Request ?? ""); return new Amid_ { Kind = asks ? "asks" : "half", Title = asks ? d.Question : Which.Cover(again == "" ? t.Name : again), Under = asks ? Which.Cover(again) : string.IsNullOrEmpty(d.Said) ? d.Half : d.Said, Aside = asks ? Lang.T("Esperando você") : d.Half, Word = asks ? Lang.T("Responder") : goes ? Lang.T("Continuar") : Lang.T("Pedir de novo"), Go = delegate { if (asks) Said_(id, null, false); else Said_(id, goes ? Lang.T("Continua") : again, goes); }, Asks = true, Tail = half.Count == 1 ? null : half.Count == 2 ? Lang.T("E mais 1 parado") : string.Format(Lang.T("E mais {0} parados"), half.Count - 1) };
         }
         /// The last thing it did on the computer, and how it ended.
-        Now_ Last_()
+        Amid_ Last_()
         {
-            Topic last_ = null; foreach (Topic t in diary.Topics) if (t.Deed != null && t.Deed.Good && !string.IsNullOrEmpty(t.Deed.Request) && (last_ == null || string.CompareOrdinal(t.Deed.Time, last_.Deed.Time) > 0)) last_ = t; if (last_ == null) return null; Deed d = last_.Deed; DateTime when = Store.Time(d.Time); return new Now_ { Kind = "done", Title = Which.Cover(Deed.First(d.Request)), Under = d.Said, Aside = Lang.T("Feito ") + Ago_(when) + ", " + when.ToString("HH:mm") };
+            Topic last_ = null; foreach (Topic t in diary.Topics) if (t.Deed != null && t.Deed.Good && !string.IsNullOrEmpty(t.Deed.Request) && (last_ == null || string.CompareOrdinal(t.Deed.Time, last_.Deed.Time) > 0)) last_ = t; if (last_ == null) return null; Deed d = last_.Deed; DateTime when = Store.Time(d.Time); return new Amid_ { Kind = "done", Title = Which.Cover(Deed.First(d.Request)), Under = d.Said, Aside = Lang.T("Feito ") + Ago_(when) + ", " + when.ToString("HH:mm") };
         }
         Habit Habit_()
         {
@@ -63,14 +63,14 @@ namespace BoxBox
         string Hint_(Habit h) { return string.Format(h.Game ? Lang.T("Jogado em {0} dias perto deste horário") : Lang.T("Pedido em {0} dias perto deste horário"), h.Days); }
 
         // ---- the drawing
-        const double HubGap_ = 12, HubFoot_ = 58; bool Halts_(Now_ n) { return n.Word != null && (n.Kind == "work" || n.Kind == "think"); } /* what only stops it stands at the side; what goes on with it is under the words */ double Tells_(Now_ n, double wide) { if (Halts_(n)) { double w = wide - Width__(n.Word, 13.5, true) - 50; return Math.Max(34, 21 * Math.Min(2, Lines_(n.Title, 15, true, w)) + (string.IsNullOrEmpty(n.Under) ? 0 : 3 + 18 * Math.Min(3, Lines_(n.Under, 13, false, w)))); } return 21 * Math.Min(2, Lines_(n.Title, 15, true, wide)) + (string.IsNullOrEmpty(n.Under) ? 0 : 3 + 18 * Math.Min(3, Lines_(n.Under, 13, false, wide))) + (n.Word == null ? 0 : 46) + (n.Tail == null || n.Word != null ? 0 : 20); }
+        const double HubGap_ = 12, HubFoot_ = 58; bool Halts_(Amid_ n) { return n.Word != null && (n.Kind == "work" || n.Kind == "think"); } /* what only stops it stands at the side; what goes on with it is under the words */ double Tells_(Amid_ n, double wide) { if (Halts_(n)) { double w = wide - Width__(n.Word, 13.5, true) - 50; return Math.Max(34, 21 * Math.Min(2, Lines_(n.Title, 15, true, w)) + (string.IsNullOrEmpty(n.Under) ? 0 : 3 + 18 * Math.Min(3, Lines_(n.Under, 13, false, w)))); } return 21 * Math.Min(2, Lines_(n.Title, 15, true, wide)) + (string.IsNullOrEmpty(n.Under) ? 0 : 3 + 18 * Math.Min(3, Lines_(n.Under, 13, false, wide))) + (n.Word == null ? 0 : 46) + (n.Tail == null || n.Word != null ? 0 : 20); }
         double[] HubAsk_(double wide)
         {
-            if (Forced_) return Colonnade.Ask(2, 2, 3, 3); Now_ n = Now__(); Habit h = n != null && (n.Live || n.Asks) ? null : Habit_(); if (n == null && h == null) return Colonnade.Ask(2, 2, 3, 3); int need = Under_((n == null ? 0 : Tells_(n, wide)) + (h == null ? 0 : HubFoot_ + (n == null ? 0 : 2 * HubGap_ + 1))); return Colonnade.Ask(2, need, Math.Min(Colonnade.Tallest, need + 1), 4);
+            if (Forced_) return Colonnade.Ask(2, 2, 3, 3); Amid_ n = Now__(); Habit h = n != null && (n.Live || n.Asks) ? null : Habit_(); if (n == null && h == null) return Colonnade.Ask(2, 2, 3, 3); int need = Under_((n == null ? 0 : Tells_(n, wide)) + (h == null ? 0 : HubFoot_ + (n == null ? 0 : 2 * HubGap_ + 1))); return Colonnade.Ask(2, need, Math.Min(Colonnade.Tallest, need + 1), 4);
         }
         FrameworkElement Hub_(Leaf_ x, double wide, double high, out string key, out string tell)
         {
-            Now_ n = Now__(); Habit h = n != null && (n.Live || n.Asks) ? null : Habit_(); key = tell = ""; if (n == null && h == null) return null; if (n != null) { key = n.Kind + n.Title + n.Under + n.Tail + n.Word + n.Aside; tell = n.Aside + ". " + n.Title; } else tell = h.Text; if (h != null) key += "|" + h.Text + h.Days; x.Live = n != null && n.Live; x.Count = n == null ? null : n.Aside; if (x.Lines == 1) return Few_(n != null ? n.Aside : Lang.T("Nada acontecendo"), n != null && n.Asks ? "Hot" : null);
+            Amid_ n = Now__(); Habit h = n != null && (n.Live || n.Asks) ? null : Habit_(); key = tell = ""; if (n == null && h == null) return null; if (n != null) { key = n.Kind + n.Title + n.Under + n.Tail + n.Word + n.Aside; tell = n.Aside + ". " + n.Title; } else tell = h.Text; if (h != null) key += "|" + h.Text + h.Days; x.Live = n != null && n.Live; x.Count = n == null ? null : n.Aside; if (x.Lines == 1) return Few_(n != null ? n.Aside : Lang.T("Nada acontecendo"), n != null && n.Asks ? "Hot" : null);
             Grid all = new Grid(); all.Height = high; double foot = 0; if (h != null) { bool alone = n == null; double told = n == null ? 0 : Math.Min(Tells_(n, wide), 42 + (n.Word == null ? 0 : 46)); if (alone || high >= told + HubFoot_ + 2 * HubGap_ + 1) { FrameworkElement f = Often__(h, wide); if (!alone) { StackPanel low = new StackPanel(); Border cut = Rule(); cut.Margin = new Thickness(0, 0, 0, HubGap_); low.Children.Add(cut); low.Children.Add(f); f = low; f.VerticalAlignment = VerticalAlignment.Bottom; foot = HubFoot_ + HubGap_ + 1; } else f.VerticalAlignment = VerticalAlignment.Top; all.Children.Add(f); } } if (n == null) return all;
             double room = high - foot - (foot > 0 ? HubGap_ : 0); bool side = Halts_(n) || n.Word != null && room < 21 + 46; Button b = null; if (n.Word != null) { Action go = n.Go; b = n.Asks ? Strong_(n.Word, delegate { go(); }) : Act(n.Word, delegate { go(); x.Said = null; }); b.Padding = new Thickness(16, 6, 16, 7); b.FontSize = 13.5; b.VerticalAlignment = side && !Halts_(n) ? VerticalAlignment.Center : VerticalAlignment.Top; b.HorizontalAlignment = HorizontalAlignment.Left; AutomationProperties.SetName(b, n.Word + ": " + n.Title); }
             double across = side ? wide - Width__(n.Word, 13.5, true) - 50 : wide; int most = Math.Max(1, Math.Min(2, (int)((room - (b == null || side ? 0 : 46)) / 21))), lines = Math.Min(most, Lines_(n.Title, 15, true, across)); double left = room - 21 * lines - 3 - (b == null || side ? 0 : 46); int more = string.IsNullOrEmpty(n.Under) ? 0 : Math.Max(0, Math.Min(4, Math.Min((int)(left / 18), Lines_(n.Under, 13, false, across))));
@@ -86,16 +86,16 @@ namespace BoxBox
 
         // ---- for the pictures: each moment it can be in
         static List<Line> SampleHabit_() { List<Line> l = new List<Line>(); foreach (int i in new int[] { 1, 2, 4, 7, 8 }) l.Add(new Line { Mine = true, Text = Lang.T("Abre o Vale Neon no modo silencioso"), Time = Store.Stamp(new DateTime(2026, 12, 25, 18, 0, 0).AddDays(-i).AddMinutes(i * 7 - 20)) }); return l; }
-        Now_ SampleNow_()
+        Amid_ SampleNow_()
         {
             Action none = delegate { }; string ask = Lang.T("Compara o preço de dois teclados mecânicos"); switch (hubSample_)
             {
-                case "faz": return new Now_ { Kind = "work", Title = ask, Under = Lang.T("Abrindo a segunda loja para ler o preço"), Aside = Lang.T("Passo ") + 4, Word = Lang.T("Parar"), Go = none, Live = true };
-                case "pensa": return new Now_ { Kind = "think", Title = ask, Under = Lang.T("Buscando na web…"), Aside = Musing.Tell(Musing.Thinking, 12, null), Word = Lang.T("Parar"), Go = none, Live = true };
-                case "pergunta": return new Now_ { Kind = "asks", Title = Lang.T("O teclado é com fio ou sem fio?"), Under = ask, Aside = Lang.T("Esperando você"), Word = Lang.T("Responder"), Go = none, Live = true, Asks = true };
-                case "metade": return new Now_ { Kind = "half", Title = ask, Under = Lang.T("A segunda loja não abriu. Já tenho o preço da primeira."), Aside = Lang.T("Parou no meio"), Word = Lang.T("Continuar"), Go = none, Asks = true, Tail = Lang.T("E mais 1 parado") };
-                case "outro": return new Now_ { Kind = "asks", Title = "Gemini CLI" + Lang.T(" pergunta"), Under = Lang.T("Posso rodar os testes da padaria?"), Aside = Lang.T("Esperando você"), Word = Lang.T("Ver a pergunta"), Go = none, Asks = true };
-                case "novo": return null; default: return new Now_ { Kind = "done", Title = Lang.T("Baixa o volume e liga o perfil silencioso"), Under = Lang.T("Feito. O volume está em 30 e o perfil silencioso está ligado."), Aside = Lang.T("Feito ") + Lang.T("hoje") + ", 16:20" };
+                case "faz": return new Amid_ { Kind = "work", Title = ask, Under = Lang.T("Abrindo a segunda loja para ler o preço"), Aside = Lang.T("Passo ") + 4, Word = Lang.T("Parar"), Go = none, Live = true };
+                case "pensa": return new Amid_ { Kind = "think", Title = ask, Under = Lang.T("Buscando na web…"), Aside = Musing.Tell(Musing.Thinking, 12, null), Word = Lang.T("Parar"), Go = none, Live = true };
+                case "pergunta": return new Amid_ { Kind = "asks", Title = Lang.T("O teclado é com fio ou sem fio?"), Under = ask, Aside = Lang.T("Esperando você"), Word = Lang.T("Responder"), Go = none, Live = true, Asks = true };
+                case "metade": return new Amid_ { Kind = "half", Title = ask, Under = Lang.T("A segunda loja não abriu. Já tenho o preço da primeira."), Aside = Lang.T("Parou no meio"), Word = Lang.T("Continuar"), Go = none, Asks = true, Tail = Lang.T("E mais 1 parado") };
+                case "outro": return new Amid_ { Kind = "asks", Title = "Gemini CLI" + Lang.T(" pergunta"), Under = Lang.T("Posso rodar os testes da padaria?"), Aside = Lang.T("Esperando você"), Word = Lang.T("Ver a pergunta"), Go = none, Asks = true };
+                case "novo": return null; default: return new Amid_ { Kind = "done", Title = Lang.T("Baixa o volume e liga o perfil silencioso"), Under = Lang.T("Feito. O volume está em 30 e o perfil silencioso está ligado."), Aside = Lang.T("Feito ") + Lang.T("hoje") + ", 16:20" };
             }
         }
     }

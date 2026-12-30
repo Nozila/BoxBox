@@ -539,3 +539,73 @@ day:cheio:h=1200 pt
 day:light:h=1000 pt
 day:w=900:h=1100 pt
 day:w=1920:h=1040 pt
+# visual-outras
+hud:jeito=a:x2
+hud:jeito=a:h=1900:x2 pt
+hud:jeito=a:o0:x2 pt
+hud:jeito=a:o4:h=1900:x2
+hud:jeito=a:light:h=1900:x2 pt
+hud:jeito=a:w=900:h=620:x2 pt
+hud:jeito=a:w=900:h=2600:x2 pt
+hud:jeito=a:new:empty:x2 pt
+hud:jeito=a:gta:x2 pt
+hud:jeito=a:cores:x2 pt
+hud:jeito=a:avisos:x2 pt
+hud:jeito=a:atalhos:x2 pt
+talk:jeito=a:x2
+talk:jeito=a:h=1300:x2 pt
+talk:jeito=a:light:x2 pt
+talk:jeito=a:w=900:h=620:x2 pt
+talk:jeito=a:vazio:x2 pt
+talk:jeito=a:falha:x2 pt
+talk:jeito=a:lendo:x2 pt
+talk:jeito=a:muitos:x2 pt
+talk:jeito=a:chat:x2
+talk:jeito=a:chat:h=1500:x2 pt
+talk:jeito=a:chat:light:x2 pt
+talk:jeito=a:chat:w=900:h=620:x2 pt
+talk:jeito=a:chat:muitos:x2 pt
+talk:jeito=a:chat:doing:x2 pt
+talk:jeito=a:half:x2 pt
+advice:jeito=a:x2
+advice:jeito=a:h=1700:x2 pt
+advice:jeito=a:light:h=1700:x2 pt
+advice:jeito=a:w=900:h=1700:x2 pt
+advice:jeito=a:w=900:h=620:x2 pt
+advice:jeito=a:vazio:x2 pt
+advice:jeito=a:falha:x2 pt
+advice:jeito=a:lendo:x2 pt
+advice:jeito=a:muitos:h=1700:x2 pt
+hud:jeito=b:x2
+hud:jeito=b:h=1900:x2 pt
+hud:jeito=b:o0:x2 pt
+hud:jeito=b:o4:h=1900:x2
+hud:jeito=b:light:h=1900:x2 pt
+hud:jeito=b:w=900:h=620:x2 pt
+hud:jeito=b:w=900:h=2600:x2 pt
+hud:jeito=b:new:empty:x2 pt
+hud:jeito=b:gta:x2 pt
+talk:jeito=b:x2
+talk:jeito=b:h=1300:x2 pt
+talk:jeito=b:light:x2 pt
+talk:jeito=b:w=900:h=620:x2 pt
+talk:jeito=b:vazio:x2 pt
+talk:jeito=b:falha:x2 pt
+talk:jeito=b:lendo:x2 pt
+talk:jeito=b:muitos:x2 pt
+talk:jeito=b:chat:x2
+talk:jeito=b:chat:h=1500:x2 pt
+talk:jeito=b:chat:light:x2 pt
+talk:jeito=b:chat:w=900:h=620:x2 pt
+talk:jeito=b:chat:muitos:x2 pt
+talk:jeito=b:chat:doing:x2 pt
+talk:jeito=b:half:x2 pt
+advice:jeito=b:x2
+advice:jeito=b:h=1700:x2 pt
+advice:jeito=b:light:h=1700:x2 pt
+advice:jeito=b:w=900:h=1700:x2 pt
+advice:jeito=b:w=900:h=620:x2 pt
+advice:jeito=b:vazio:x2 pt
+advice:jeito=b:falha:x2 pt
+advice:jeito=b:lendo:x2 pt
+advice:jeito=b:muitos:h=1700:x2 pt
