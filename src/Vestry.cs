@@ -56,6 +56,9 @@ namespace BoxBox
         internal static List<Fare.Bit> Bits(string json) { List<Fare.Bit> l = new List<Fare.Bit>(); foreach (object c in Ai.List(Ai.Get(Fare.Tree(json), "cookies"))) { string host = Ai.Str(c, "domain"); if (Fare.Hers(host)) l.Add(new Fare.Bit { Name = Ai.Str(c, "name"), Value = Ai.Get(c, "value") as string, Host = host.TrimStart('.') }); } return l; }
         void Got(int bad, string json) { asked = false; if (over || bad != 0 || !Fare.Enter(Bits(json), DateTime.Now)) return; over = true; why = null; Close(); }
         void End() { clock.Stop(); if (ended) return; ended = true; if (frame != IntPtr.Zero) { Fare.At<Plain>(frame, 24)(frame); if (web != IntPtr.Zero) Marshal.Release(web); Marshal.Release(frame); frame = web = IntPtr.Zero; } DispatcherTimer t = new DispatcherTimer(); int tries = 0; t.Interval = TimeSpan.FromSeconds(2); t.Tick += delegate { if (Erase() || ++tries > 15) t.Stop(); }; t.Start(); /* the browser takes a moment to let the folder go */ done(why); }
+        /// What stayed behind when the program fell in the middle of a sign in. A recent one may be in use by a window that is open.
+        internal static bool Stale(DateTime made, DateTime now) { return Math.Abs((now - made).TotalHours) >= 1; }
+        internal static void Sweep() { try { if (Directory.Exists(Folder) && Stale(Directory.GetLastWriteTime(Folder), DateTime.Now)) Erase(); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         /// Nothing of the sign in stays outside the kept file.
         internal static bool Erase() { try { if (Directory.Exists(Folder)) Directory.Delete(Folder, true); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
     }

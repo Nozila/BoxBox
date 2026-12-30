@@ -65,7 +65,7 @@ namespace BoxBox
         Idler.Runner idler; System.Threading.Timer idling;
         void Idle_()
         {
-            string folder = Path.GetDirectoryName(file); Fare.Look(folder); idler = new Idler.Runner(folder, Idler.Real(delegate { return quitting || monitor.InGame; })); idling = new System.Threading.Timer(delegate { try { if (idler.Now != null && (quitting || monitor.InGame)) idler.Halt(); if (!quitting && (idler.Now != null || File.Exists(Path.Combine(folder, Idler.Name)))) idler.Tick(DateTime.Now); } catch (Exception) { try { idler.Halt(); } catch (Exception) { } } }, null, 5000, 3000);
+            string folder = Path.GetDirectoryName(file); Vestry.Sweep(); Fare.Look(folder); idler = new Idler.Runner(folder, Idler.Real(delegate { return quitting || monitor.InGame; })); idling = new System.Threading.Timer(delegate { try { if (idler.Now != null && (quitting || monitor.InGame)) idler.Halt(); if (!quitting && (idler.Now != null || File.Exists(Path.Combine(folder, Idler.Name)))) idler.Tick(DateTime.Now); } catch (Exception) { try { idler.Halt(); } catch (Exception) { } } }, null, 5000, 3000);
         }
         void IdleEnd_() { if (idling != null) idling.Dispose(); if (idler != null) idler.Halt(); }
     }
