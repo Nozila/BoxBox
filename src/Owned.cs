@@ -68,6 +68,17 @@ namespace BoxBox
         {
             if (b.Length < 44 || U(b, 0) != 0x0756442A) return false; int n = (int)U(b, 16), side = (int)U(b, 20), words = (int)U(b, 28), start = 44 + side; if (n < 0 || n > 100000 || side != n * 80 || words < 0 || (long)start + words > b.Length) return false; for (int i = 0; i < n; i++) { int e = 44 + i * 80; if (U(b, e) != want) continue; long from = (long)start + words + U(b, e + 4), size = U(b, e + 8); if (size < 24 || from + size > b.Length) return false; Every(b, (int)from + 20, (int)(from + size), Table(b, start, words), tell); return true; } return false;
         }
+        /// Every pair of the sheets of some games, in the files of today and in the older ones.
+        internal static void Each(byte[] b, HashSet<string> want, Action<string, List<string>, string, string> tell)
+        {
+            if (b.Length < 44) return; uint mark = U(b, 0); if (mark == 0x0756442A)
+            {
+                int n = (int)U(b, 16), side = (int)U(b, 20), words = (int)U(b, 28), start = 44 + side; if (n < 0 || n > 100000 || side != n * 80 || words < 0 || (long)start + words > b.Length) return; string[] table = null; start += words;
+                for (int i = 0; i < n; i++) { int e = 44 + i * 80; string app = U(b, e).ToString(); long from = (long)start + U(b, e + 4), size = U(b, e + 8); if (!want.Contains(app) || size < 24 || from + size > b.Length) continue; if (table == null) table = Table(b, start - words, words); Every(b, (int)from + 20, (int)(from + size), table, delegate(List<string> at, string k, string v) { tell(app, at, k, v); }); } return;
+            }
+            if (mark != 0x07564427 && mark != 0x07564428 && mark != 0x07564429) return; string[] words_ = null; int here = 8; long stop = b.Length; if (mark == 0x07564429) { long t = BitConverter.ToInt64(b, 8); here = 16; if (t < 16 || t + 4 > b.Length) return; stop = t; words_ = Table(b, (int)t + 4, b.Length - (int)t - 4); } int head = mark == 0x07564427 ? 40 : 60;
+            while (here + 8 <= stop) { string app = U(b, here).ToString(); if (app == "0") break; long size = U(b, here + 4), end = here + 8 + size; if (size < head || end > stop) break; if (want.Contains(app)) Every(b, here + 8 + head, (int)end, words_, delegate(List<string> at, string k, string v) { tell(app, at, k, v); }); here = (int)end; }
+        }
         static string Word(byte[] b, ref int at, int end) { int from = at; while (at < end && b[at] != 0) at++; string s = Encoding.UTF8.GetString(b, from, at - from); at++; return s; }
         static string[] Table(byte[] b, int at, int size) { return Encoding.UTF8.GetString(b, at, size).Split('\0'); }
         /// The files of today are 256 small ones; before, it was one big one, with the names inside or in a table at its end.

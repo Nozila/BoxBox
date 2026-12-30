@@ -18,7 +18,7 @@ namespace BoxBox
         internal static readonly string[] Names = {
             "conversa.json", "passos.json", "passos-agora.json", "passos-no-meio.json", "saiu-no-meio.txt", "rotinas.json", "desenhos.json", "desenho-antes.json", "buscas.json", "arquivos.json", "jogadas.json", "mesa.json", "avaliacoes.json", "avisos.json", "email.json",
             "casa.json", "rede.json", "portas.json", "cenas.json", "cameras.json", "ocorrencias.json", "tvs.json", "capa-volta.json",
-            "amigos.json", "desejos.json", "desejos-gog.json", "epic-contas.json", "steam-direto.json", "steam-horas.json", "steam-visto.json", "steam-cartas.json", "steam-vendas.json", "steam-conquistas.json" };
+            "amigos.json", "amigos-horas.json", "desejos.json", "desejos-gog.json", "epic-contas.json", "steam-direto.json", "steam-horas.json", "steam-visto.json", "steam-cartas.json", "steam-vendas.json", "steam-conquistas.json" };
         static readonly HashSet<string> names = new HashSet<string>(Names, StringComparer.OrdinalIgnoreCase);
         /// The same file on its way, after an accident or from before.
         internal static readonly string[] Ends = { "", Store.Copy, ".novo", ".invalido", ".invalido-antes", ".invalido-visto", Between, Old, Next };

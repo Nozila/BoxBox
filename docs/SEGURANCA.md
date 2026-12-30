@@ -24,7 +24,7 @@ Este documento diz o que o Box Box grava, como guarda, por onde um segredo poder
 | A volta da capa de privacidade: o que houve enquanto você estava fora | `capa-volta.json` | Cifrado |
 | Senha da capa e a planta da casa | `capa.dat`, `planta.jpg` | Cifrado |
 | E-mail, casa, rede, câmeras, TVs | `email.json`, `casa.json`, `rede.json`, `portas.json`, `cenas.json`, `cameras.json`, `ocorrencias.json`, `tvs.json` | Cifrado |
-| Contas e amigos de lojas | `amigos.json`, `desejos*.json`, `epic-contas.json`, `steam-*.json` | Cifrado |
+| Contas e amigos de lojas, e a que horas o número de cada amigo aparece (sem o nome) | `amigos.json`, `amigos-horas.json`, `desejos*.json`, `epic-contas.json`, `steam-*.json` | Cifrado |
 | Cópias desses arquivos | `.copia`, `.invalido`, `.entre-versoes`, `versao-*`, `copias/antes-de-importar.zip` | Cifrado |
 | Ajustes do programa | `boxbox.json`, `ia.json` | Texto comum |
 | Medidas e jogos | `partidas.json`, `jogos.json`, `falhas.json`, `consumo.json`, `uso.json`, `provas.json`, `pulso.txt` (tempo de resposta da rede), `descanso-medido.json`, `historico/` e outros de desempenho | Texto comum |
@@ -125,7 +125,7 @@ This document says what Box Box writes, how it is kept, where a secret could get
 | The return from the privacy cover: what happened while you were away | `capa-volta.json` | Encrypted |
 | The cover PIN and the floor plan of the home | `capa.dat`, `planta.jpg` | Encrypted |
 | Email, home, network, cameras, TVs | `email.json`, `casa.json`, `rede.json`, `portas.json`, `cenas.json`, `cameras.json`, `ocorrencias.json`, `tvs.json` | Encrypted |
-| Store accounts and friends | `amigos.json`, `desejos*.json`, `epic-contas.json`, `steam-*.json` | Encrypted |
+| Store accounts and friends, and at what time the number of each friend shows up (without the name) | `amigos.json`, `amigos-horas.json`, `desejos*.json`, `epic-contas.json`, `steam-*.json` | Encrypted |
 | Copies of those files | `.copia`, `.invalido`, `.entre-versoes`, `versao-*`, `copias/antes-de-importar.zip` | Encrypted |
 | Program settings | `boxbox.json`, `ia.json` | Plain text |
 | Measurements and games | `partidas.json`, `jogos.json`, `falhas.json`, `consumo.json`, `uso.json`, `provas.json`, `pulso.txt` (network response time), `descanso-medido.json`, `historico/` and other performance files | Plain text |
