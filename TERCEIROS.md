@@ -9,8 +9,9 @@ No `BoxBox.exe` de hoje, feito em C#, só código deste repositório e os desenh
 | Item | Para quê | De onde |
 |---|---|---|
 | [Simple Icons](https://github.com/simple-icons/simple-icons) 16.42.0 (CC0 1.0): Epic Games, Steam, GOG, itch.io, Ubisoft, EA, Battle.net, Humble Bundle, Alienware e Game Jolt | Mostrar de que loja é cada jogo grátis, em uma cor só, em `src/Shops.cs` | GitHub do projeto |
+| Simple Icons 16.42.0 (CC0 1.0): Claude, Google Gemini, GitHub Copilot, OpenRouter, Ollama, LM Studio, OpenCode, Mistral AI, Cursor, Kimi, Qwen, Cline, JetBrains, WhatsApp, Telegram e Home Assistant; e, da versão 15.0.0, OpenAI | Mostrar qual é a IA, o agente ou o serviço ligado, em uma cor só, em `src/Marks.cs` | GitHub do projeto |
 
-A licença vale para o desenho, não para a marca: os logotipos pertencem aos donos. As outras lojas aparecem com uma sacola desenhada para este projeto e o nome delas.
+A licença vale para o desenho, não para a marca: os logotipos pertencem aos donos. Quem não tem desenho lá aparece com o ícone da função. As outras lojas aparecem com uma sacola desenhada para este projeto e o nome delas.
 
 As seis amostras de voz em `src/vozes` foram geradas por computador para este projeto, a partir de descrições escritas, sem gravar nem imitar uma pessoa, e seguem a mesma licença do código. A rede própria é uma implementação do padrão público [Noise](https://noiseprotocol.org/noise.html), escrita aqui.
 
