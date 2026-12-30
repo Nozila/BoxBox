@@ -36,7 +36,7 @@ namespace BoxBox
         {
             object turn = new object(); using (ClientWebSocket w = new ClientWebSocket()) using (CancellationTokenSource stop = new CancellationTokenSource())
             {
-                w.Options.KeepAliveInterval = TimeSpan.FromSeconds(30); Action<object> send = delegate(object o) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(o)); lock (turn) w.SendAsync(new ArraySegment<byte>(b), WebSocketMessageType.Text, true, stop.Token).Wait(); }; RegisteredWaitHandle over = ThreadPool.RegisterWaitForSingleObject(Off, delegate { try { stop.Cancel(); } catch (ObjectDisposedException) { } }, null, -1, true); try
+                w.Options.KeepAliveInterval = TimeSpan.FromSeconds(30); Action<object> send = delegate(object o) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(o)); lock (turn) w.SendAsync(new ArraySegment<byte>(b), WebSocketMessageType.Text, true, stop.Token).Wait(); }; RegisteredWaitHandle over = ThreadPool.RegisterWaitForSingleObject(Off, delegate { try { stop.Cancel(); } catch (ObjectDisposedException) { } }, null, -1, true); Cut_ = delegate { try { stop.Cancel(); } catch (ObjectDisposedException) { } catch (AggregateException) { } }; try
                 {
                     if (!w.ConnectAsync(new Uri(url), stop.Token).Wait(20000)) throw new PhoneError(0, "O " + P.Name + Lang.T(" não respondeu. Continuo tentando."), 0, false); if (begin != null) begin(send); byte[] buffer = new byte[16384]; MemoryStream all = new MemoryStream(); while (!Over)
                     {
@@ -44,7 +44,7 @@ namespace BoxBox
                     }
                 }
                 catch (AggregateException) { Fell(); } catch (WebSocketException) { Fell(); } catch (InvalidOperationException) { Fell(); }
-                finally { over.Unregister(null); w.Abort(); }
+                finally { Cut_ = null; over.Unregister(null); w.Abort(); }
             }
         }
         void Fell() { if (!Over) throw new PhoneError(0, Lang.T("A conexão com o ") + P.Name + Lang.T(" caiu. Continuo tentando."), 0, false); }

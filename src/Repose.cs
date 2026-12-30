@@ -39,6 +39,22 @@ namespace BoxBox
         internal static bool Reads(bool page, bool minimized, bool dark) { return page && !minimized && !dark; }
     }
 
+    /// Is the person of this session in front of the computer? Locked and somewhere else are two things: who changes the user of Windows, or takes the computer from far away, may come back without Windows ever saying "unlocked".
+    internal sealed class Presence_
+    {
+        bool locked, off; internal bool Shut { get { return locked || off; } }
+        /// True when the person has just come back.
+        internal bool Told(Microsoft.Win32.SessionSwitchReason r)
+        {
+            bool was = Shut; switch (r)
+            {
+                case Microsoft.Win32.SessionSwitchReason.SessionLock: locked = true; break; case Microsoft.Win32.SessionSwitchReason.SessionUnlock: locked = off = false; break;
+                case Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect: case Microsoft.Win32.SessionSwitchReason.RemoteDisconnect: off = true; break; case Microsoft.Win32.SessionSwitchReason.ConsoleConnect: case Microsoft.Win32.SessionSwitchReason.RemoteConnect: off = false; break;
+            }
+            return was && !Shut;
+        }
+    }
+
     /// The program in front that was already found not to be a game. Finding that out reads the lists of every store, and the same browser stays in front for hours: it is asked again only when another program comes, when the lists of the person change, or after a minute.
     internal sealed class Plain_
     {

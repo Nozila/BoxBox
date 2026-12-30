@@ -123,6 +123,8 @@ namespace BoxBox
         /// The window asks the settings file how the line is, so it is written there, only when it changes.
         void Tell_(string s) { if (s == told) return; told = s; if (Told != null) Told(s); }
         void Moved(object o, EventArgs e) { again.Set(); }
+        /// After sleeping, the line that looks open is dead at the other end.
+        internal void Back(bool slept) { again.Set(); if (slept) ThreadPool.QueueUserWorkItem(delegate { ClientWebSocket l = line; if (l != null) l.Abort(); again.Set(); }); }
         /// Plain ws only inside this computer, for tests and for who runs the relay here.
         internal static Uri Where(string address, string box) { string a = (address ?? "").Trim().TrimEnd('/'); if (a == "") return null; if (!a.Contains("://")) a = "wss://" + a; if (a.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) a = "wss://" + a.Substring(8); Uri u; if (!Uri.TryCreate(a + "/pc/" + box, UriKind.Absolute, out u) || u.UserInfo != "" || u.Query != "" || u.Fragment != "") return null; return u.Scheme == "wss" || u.Scheme == "ws" && u.IsLoopback ? u : null; }
         void Run()

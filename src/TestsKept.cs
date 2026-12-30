@@ -7,6 +7,21 @@ namespace BoxBox
 {
     static partial class Tests
     {
+        /// Fails until it is told to stop: for how long it waits before trying again.
+        sealed class Deaf_ : Courier { internal int Tried, Cut; internal double Told; internal string At; internal Deaf_(Mail m) : base(new Phone { Id = "surdo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { Interlocked.Increment(ref Tried); if (At != null) { Rest("GET", At, null, null, 60000, true); return; } throw new PhoneError(0, "caiu", Told, false); } protected override void Post(Slip s) { } public override void Check() { } }
+        static bool Soon_(Func<bool> yes, int ms) { for (int i = 0; i < ms / 20; i++) { if (yes()) return true; Thread.Sleep(20); } return yes(); }
+        /// Sleeping, waking, and another user of Windows.
+        static void Woke_T()
+        {
+            Presence_ s = new Presence_(); s.Told(Microsoft.Win32.SessionSwitchReason.SessionLock); bool there = s.Shut; bool back = s.Told(Microsoft.Win32.SessionSwitchReason.SessionUnlock); Check("bloquear e desbloquear", there && back && !s.Shut);
+            s.Told(Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect); there = s.Shut; back = s.Told(Microsoft.Win32.SessionSwitchReason.ConsoleConnect); Check("outro usuário entrou, e este voltou sem o Windows dizer que desbloqueou", there && back && !s.Shut);
+            s.Told(Microsoft.Win32.SessionSwitchReason.SessionLock); s.Told(Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect); back = s.Told(Microsoft.Win32.SessionSwitchReason.ConsoleConnect); Check("voltou para a tela de senha: ainda não está aqui", !back && s.Shut && s.Told(Microsoft.Win32.SessionSwitchReason.SessionUnlock) && !s.Shut);
+            s.Told(Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect); Check("acesso de longe também conta como estar aqui", s.Told(Microsoft.Win32.SessionSwitchReason.RemoteConnect) && !s.Shut && !s.Told(Microsoft.Win32.SessionSwitchReason.SessionLogon));
+
+            Mail m = new Mail(delegate { return new Around(); }, delegate { return false; }, delegate { return false; }); Deaf_ d = new Deaf_(m); try { d.Start(); Check("celular sem rede: tenta duas vezes e espera", Soon_(delegate { return d.Tried == 2; }, 5000)); Thread.Sleep(300); int n = d.Tried; d.Back(false); Check("acordou: tenta de novo na hora, e não oito segundos depois", n == 2 && Soon_(delegate { return d.Tried > 2; }, 1500)); } finally { d.Dispose(); }
+            d = new Deaf_(m) { Told = 60 }; try { d.Start(); Soon_(delegate { return d.Tried == 1; }, 3000); d.Back(true); Thread.Sleep(600); Check("quando foi o serviço que pediu para esperar, espera", d.Tried == 1); } finally { d.Dispose(); }
+            System.Net.Sockets.TcpListener dead = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); dead.Start(); d = new Deaf_(m) { At = "http://127.0.0.1:" + ((System.Net.IPEndPoint)dead.LocalEndpoint).Port + "/" }; try { d.Start(); Check("a linha está aberta e ninguém fala", Soon_(delegate { return dead.Pending(); }, 5000) && d.Tried == 1); Thread.Sleep(300); d.Back(false); Thread.Sleep(500); Check("a tela que só voltou não corta a linha", d.Tried == 1); d.Back(true); Check("depois de dormir, a linha de antes é largada e outra é aberta", Soon_(delegate { return d.Tried > 1; }, 4000)); } finally { d.Dispose(); dead.Stop(); m.Dispose(); }
+        }
         /// What the person has is still there after a crash in the middle, a file that another program holds, a file cut in half and two programs writing at once.
         static void Kept_T()
         {
