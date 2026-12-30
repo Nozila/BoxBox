@@ -49,6 +49,14 @@ pub trait Mind {
     fn write_seeing(&self, system: &str, user: &str, _picture: &[u8]) -> Result<Vec<String>, Fault> {
         self.write(system, user)
     }
+    /// A long free text, like a drawing: `most` is how many tokens it may have. The picture (PNG) is only for one that sees.
+    fn tell(&self, system: &str, user: &str, picture: Option<&[u8]>, _most: usize) -> Result<String, Fault> {
+        let said = match picture {
+            Some(p) => self.write_seeing(system, user, p),
+            None => self.write(system, user),
+        };
+        Ok(said?.join("\n"))
+    }
     /// It was trained to use a computer by looking at it, and is spoken to the way it was trained: see [`crate::native`].
     fn native(&self) -> bool {
         false

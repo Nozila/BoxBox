@@ -81,6 +81,36 @@ namespace BoxBox
             return w.Kind + " [" + w.What + "] [" + w.Named + "] " + (w.Place ?? "-") + " [" + (w.On ?? "-") + "] " + color(w.Ink) + " " + color(w.From) + " " + w.Much.ToString("0.###", CultureInfo.InvariantCulture) + " " + w.Many + (w.All ? " todos" : "") + (w.New ? " novo" : "");
         }
 
+        static string Listed_(List<Artist.Shape> l, List<string> notes)
+        {
+            Func<float, string> tenth = delegate(float v) { return Math.Floor((double)v * 10).ToString(CultureInfo.InvariantCulture); }; Func<Color, string> hex = delegate(Color c) { return c.IsEmpty ? "-" : (c.ToArgb() & 0xFFFFFF).ToString("X6"); }; List<string> o = new List<string>();
+            foreach (Artist.Shape s in l) { RectangleF b = Anatomy.Box(s); int n = 0; foreach (PointF[] w in s.Lines) n += w.Length; o.Add((s.Id ?? "-") + " " + hex(s.Fill) + " " + hex(s.Ink) + (s.Ink.IsEmpty ? "" : " " + tenth(s.Width)) + (s.On == null ? "" : " em " + s.On) + (s.Back == null ? "" : " atrás " + s.Back) + (s.Of == null ? "" : " de " + s.Of) + (s.Grain == null ? "" : " " + s.Grain) + (s.Blend.IsEmpty ? "" : " até " + hex(s.Blend)) + " [" + tenth(b.X) + " " + tenth(b.Y) + " " + tenth(b.Width) + " " + tenth(b.Height) + "] " + n); }
+            o.AddRange(notes); return string.Join("; ", o.ToArray());
+        }
+        static List<Artist.Shape> Measured_(string svg, string asked, List<string> notes, out SizeF sheet) { Veil.Asked = asked; return Artist.Drawn(svg, out sheet, notes, Anatomy.Uneven(asked)); }
+        static string Colors_(string svg, string places)
+        {
+            SizeF sheet; RectangleF at; List<Artist.Shape> l = Measured_(svg, "", new List<string>(), out sheet); using (Bitmap b = Artist.Clean(l, sheet, Color.White, Easel.Side, out at))
+            {
+                float k = b.Width / at.Width; string o = b.Width + "x" + b.Height; foreach (string p in places.Split(';')) { string[] n = p.Split(' '); int x = Math.Max(0, (int)((float.Parse(n[0], CultureInfo.InvariantCulture) - at.X) * k)), y = Math.Max(0, (int)((float.Parse(n[1], CultureInfo.InvariantCulture) - at.Y) * k)); o += " " + (b.GetPixel(Math.Min(b.Width - 1, x), Math.Min(b.Height - 1, y)).ToArgb() & 0xFFFFFF).ToString("X6"); } return o;
+            }
+        }
+
+        /// The answers of an AI, by what it is asked.
+        static T Asked_<T>(string which, string spot, string drawing, Func<T> what)
+        {
+            Func<string, string, Bitmap, int, string> was = Artist.Ask; Artist.Ask = delegate(string rule, string text, Bitmap seen, int most) { return rule.StartsWith("Você olha") ? which : rule.StartsWith("Você diz onde") ? spot : rule.StartsWith("Você confere") ? "Sim" : drawing; }; try { return what(); } finally { Artist.Ask = was; }
+        }
+        static Album.Leaf Leaf_(string svg, string what) { SizeF z; List<Artist.Shape> l = Measured_(svg, what, new List<string>(), out z); return new Album.Leaf { What = what, Shapes = l, Sheet = z, Box = new RectangleF(0, 0, 1000, 800), Part = new RectangleF(.05f, .05f, .9f, .9f) }; }
+        static string Where_(Artist.Touch t) { if (t == null) return null; if (t.Picture == null) return t.Why ?? "igual"; Func<float, string> n = delegate(float v) { return Math.Round((double)v * 10000).ToString(); }; string o = n(t.At.X) + " " + n(t.At.Y) + " " + n(t.At.Width) + " " + n(t.At.Height) + " " + (t.Key.IsEmpty ? "-" : (t.Key.ToArgb() & 0xFFFFFF).ToString("X6")); t.Picture.Dispose(); return o; }
+        static string Remade_(Func<int, string> a, bool dots)
+        {
+            Album.Leaf f = Leaf_(a(0), a(1)); Size z = new Size(1000, 700); List<Retouch.Want> w = Retouch.Read(a(2)); if (w == null) return null; Veil.Asked = a(2); string why = null; using (Bitmap page = Album.Draw(f, f.Shapes, z, Color.White))
+            {
+                Album.Leaf n = Asked_<Album.Leaf>(a(3), a(4), a(5), delegate { return Retouch.Done(f, w, Album.Field(f, z), page, null, delegate { }, delegate { return false; }, out why); }); if (n == null) return why; return dots ? Where_(Retouch.Between(f, n, page)) : Listed_(n.Shapes, new List<string>());
+            }
+        }
+
         static string Same_(string what, Func<int, string> a)
         {
             switch (what)
@@ -91,7 +121,33 @@ namespace BoxBox
                         Sight w = Window_(a(0), a(1)); Step s = Step.Parse("escrever - | " + a(3)); string why;
                         return Guard.Judge(s, Direct.Aimed(s, null, w, done), w, "faz isso", "", new List<string> { "lojalua" }, out why).ToString();
                     }
+                case "quantos riscos": return Coats_(Planned_(a(0), a(1), a(2))).Split('|')[0].Trim();
                 case "riscos": return Coats_(Planned_(a(0), a(1), a(2)));
+                case "desenho lido": { SizeF z; return Listed_(Artist.Read(a(0), out z), new List<string>()); }
+                case "desenho medido": { SizeF z; List<string> notes = new List<string>(); List<Artist.Shape> l = Measured_(a(0), a(1), notes, out z); return Listed_(l, notes); }
+                case "desenho corrigido": return Artist.Patch(a(0), a(1));
+                case "cores do desenho": return Colors_(a(0), a(1));
+                case "letras exatas": return Grain.Exact(a(0), a(1));
+                case "palavras pedidas": { List<string> l = Grain.Wanted(a(0)); return l.Count == 0 ? null : string.Join("|", l.ToArray()); }
+                case "material": return Grain.Kind(a(0));
+                case "jeito do desenho": return Flair.Of(a(0));
+                case "peças mudadas": return Remade_(a, false);
+                case "onde pinta de novo": return Remade_(a, true);
+                case "desenho de fora": using (Bitmap b = Drawing_(a(0))) return Where_(Asked_<Artist.Touch>(a(2), "", "", delegate { return Retouch.Try(a(1), b, null, delegate { }, delegate { return false; }); }));
+                case "desenho guardado": { SizeF z; List<Artist.Shape> l = Measured_(a(0), "", new List<string>(), out z); string o = Album.Write(l, z); l = Album.Read(o, out z); return Album.Write(l, z) == o ? o : "outro"; }
+                case "recortes": return Collage.Svg(Collage.Read(a(0)), null);
+                case "recortes remendados": { List<Collage.Piece> l = Collage.Mend(Collage.Read(a(0)), a(1)); return l == null ? null : Collage.Table(l); }
+                case "encosta no desenho": return Anatomy.Touching(a(0)) ? "sim" : "não";
+                case "se desenha": return Artist.Proper(a(0)) ? "sim" : "não";
+                case "o que pensou": return Artist.Thought(a(0), a(1));
+                case "imagem em outro tamanho":
+                    {
+                        string[] z = a(1).Split(' '); bool soft = z.Length > 2; using (Bitmap from = Drawing_(a(0))) using (Bitmap to = new Bitmap(int.Parse(z[0]), int.Parse(z[1]), System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+                        {
+                            using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(to)) { if (!soft) g.Clear(Color.White); g.InterpolationMode = soft ? System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear : System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; if (!soft) g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; g.DrawImage(from, new Rectangle(0, 0, to.Width, to.Height), new Rectangle(0, 0, from.Width, from.Height), GraphicsUnit.Pixel); }
+                            List<string> o = new List<string>(); int y = to.Height / 2; for (int x = 0; x < to.Width; x++) { Color c = to.GetPixel(x, y); o.Add(c.R == c.G && c.G == c.B ? c.R.ToString() : (c.ToArgb() & 0xFFFFFF).ToString("X6")); } return string.Join(" ", o.ToArray());
+                        }
+                    }
                 case "não tapa": return Lifted_(a(0), a(1), a(2));
                 case "está no ar": return Vista.Floats(a(0)) ? "sim" : "não";
                 case "mudar no desenho": { List<Retouch.Want> l = Retouch.Read(a(0)); return l == null ? null : string.Join(" + ", l.ConvertAll<string>(Wanted_).ToArray()); }

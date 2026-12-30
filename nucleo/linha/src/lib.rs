@@ -16,6 +16,7 @@ pub mod playing;
 pub mod queue;
 pub mod screen;
 pub mod service;
+pub mod sketch;
 pub mod tab;
 pub mod web;
 pub mod windows;

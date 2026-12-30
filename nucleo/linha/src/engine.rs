@@ -267,6 +267,10 @@ impl Mind for Engine {
     fn write(&self, system: &str, user: &str) -> Result<Vec<String>, Fault> {
         Ok(self.ask(system, (user, None), None, 600)?.lines().map(str::to_owned).collect())
     }
+
+    fn tell(&self, system: &str, user: &str, picture: Option<&[u8]>, most: usize) -> Result<String, Fault> {
+        self.ask(system, (user, picture), None, most)
+    }
 }
 
 #[cfg(test)]

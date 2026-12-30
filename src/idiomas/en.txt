@@ -9552,3 +9552,5 @@ Quanto é 15% de 340?	What is 15% of 340?
 Daqui a pouco	Coming up
 Enviar (Enter)	Send (Enter)
 Dentista	Dentist
+Diminuir	Decrease
+Aumentar	Increase
