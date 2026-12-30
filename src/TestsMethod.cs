@@ -50,5 +50,20 @@ namespace BoxBox
             }
             finally { Direct.Forget(); }
         }
+        /// A page with more than fits: what the request speaks of is not what is left out.
+        static void Nearer_()
+        {
+            List<string> l = new List<string>(); for (int i = 0; i < 120; i++) l.Add("link:Seção número " + i); l.Add("texto:Vencimento do boleto"); l.Add("texto:18/03"); l.Add("botão:Fechar"); Sight s = Screen_.Of("chrome.exe", "Conta", l.ToArray()); string ask = "que dia vence o boleto", had = s.List(1000), now = Focus.List(s, ask, 1000);
+            Check("o que o pedido fala aparece mesmo no fim da página", !had.Contains("Vencimento") && now.Contains("121 texto Vencimento do boleto") && now.Contains("122 texto 18/03") && now.Contains("123 botão Fechar") && now.Contains("há mais coisas") && now.Length < 1200); Check("desligado, ou cabendo tudo, é a mesma lista de sempre", With("foco", delegate { return Focus.List(s, ask, 1000); }) == had && Focus.List(s, ask, 90000) == s.List(90000));
+            Sight few = Focus.Few(s, ask, 90); Check("lista com número fixo de coisas também", few.Spots.Count == 90 && few.Spots.Exists(delegate(Spot x) { return x.Name == "Vencimento do boleto" && x.Id == 121; }) && s.Spots.Count == 123 && object.ReferenceEquals(Focus.Few(s, ask, 500), s));
+            Sight low = Screen_.Of("chrome.exe", "Conta", "botão:Fechar", "texto:Olá"); low.Rest.Add(new Spot { Kind = "link", Name = "Segunda via do boleto" }); low.Rest.Add(new Spot { Kind = "link", Name = "Trabalhe conosco" }); low.Rest.Add(new Spot { Kind = "botão", Name = "Boleto antigo", Off = true }); string far = Focus.List(low, ask, 4500);
+            Check("o que está fora da vista e o pedido nomeia vem pelo nome", far.Contains("Fora da vista") && far.Contains("- link Segunda via do boleto") && !far.Contains("Trabalhe") && !far.Contains("antigo") && low.Find("Segunda via do boleto", "clicar") != null); low.Spots.Add(new Spot { Id = 3, Kind = "botão", Name = "Vence hoje: boleto" }); Check("e não vem quando algo à vista já diz mais", !Focus.List(low, ask, 4500).Contains("Fora da vista"));
+        }
+        /// The answer is down the page.
+        static void Farther_()
+        {
+            Sight s = Screen_.Of("chrome.exe", "Trocas", "botão:Menu", "texto:Início"); s.Texts.Clear(); foreach (string x in new string[] { "Início", "Moda", "Casa", "Festa", "Bebês", "Praia", "Couro", "Ajuda", "Contato", "Sobre", "Mapa", "Vagas" }) s.Texts.Add(x); s.Texts.Add("As lojas físicas abrem de segunda a sábado, menos em feriados da cidade."); s.Texts.Add("O prazo para devolver o casaco é de 30 dias depois da entrega."); string ask = "qual o prazo pra devolver o casaco?", got = Focus.Reading(s, ask);
+            Check("lê o trecho que está abaixo, sem o menu: " + got, got != null && got.StartsWith("Janela: chrome.exe - Trocas\n") && got.Contains("30 dias") && !got.Contains("Bebês")); Check("não relê o que já está à vista nem o que não fala do assunto", Focus.Reading(s, "quanto custa o frete para o interior?") == null && With("longe", delegate { return Focus.Reading(s, ask) ?? "não"; }) == "não"); s.Spots.Add(new Spot { Id = 9, Kind = "texto", Name = "O prazo para devolver o casaco é de 30 dias depois da entrega." }); Check("à vista, não precisa", Focus.Reading(s, ask) == null);
+        }
     }
 }

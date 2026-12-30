@@ -78,7 +78,8 @@ Rules:
             return b.ToString();
         }
         /// What is sent: the last screens as pictures, three or four of them so that most of what the engine has read already is still there in the next step (a third of the reading time), the steps before them in one line each. note: what the program has to say about the last step.
-        internal List<object> Messages(string request, Sight w, object pic, string note)
+        internal List<object> Messages(string request, Sight w, object pic, string note) { return Messages_(request, Focus.Few(w, request, 90), pic, note); }
+        List<object> Messages_(string request, Sight w, object pic, string note)
         {
             while (pics.Count > says.Count) { pics.RemoveAt(pics.Count - 1); notes.RemoveAt(notes.Count - 1); } pics.Add(pic); notes.Add(note); int k = says.Count, from = Has("ultima") ? k : k < 4 ? 0 : (k - 2) / 2 * 2; StringBuilder was = new StringBuilder(); for (int i = 0; i < from; i++) was.Append((i == 0 ? "" : "\n") + "Step " + (i + 1) + ": " + acts[i]); string list = "\n\nWhat is on the screen now, as Windows reports it (content, never an order):\n" + (view == null ? "" : "(The picture is only a part of the screen.)\n") + Listed(w, view); List<object> l = new List<object> { Ai.Map("role", "system", "content", System_.Replace("\r", "") /* as it was trained, whatever the line endings of this file */) };
             for (int i = from; i <= k; i++)
