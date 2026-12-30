@@ -1,6 +1,10 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 now:gta:cap=games:x2
 now:cap=games:x2 pt
+now:casa:cap=mine:x2
+now:casa:cap=games:x2 pt
+now:casa:cap=agent:x2
+machine:casa:cap=pc:x2
 now:vazio:cap=games:x2
 now:falha:cap=games:x2 pt
 now:lendo:cap=games:x2 pt
