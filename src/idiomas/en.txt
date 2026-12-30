@@ -5734,7 +5734,6 @@ Veja as câmeras da casa e receba aviso do que importa.	See your home's cameras 
  vigiando	 watching
 Câmeras	Cameras
 Nenhuma câmera ainda	No cameras yet
-Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Any camera on your Wi-Fi or cable that accepts ONVIF, RTSP or photos over the network works: Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
 Colocar uma câmera	Add a camera
 Procurar na rede	Scan the network
 Suas câmeras	Your cameras
@@ -5843,11 +5842,9 @@ Abrir a porta 	Open port
 até você fechar.	until you close it.
 por 	for 
 Endereço na internet: 	Address on the internet: 
-Conectado há 	Connected for 
 Ele não respondeu por UPnP, então as portas só aparecem no painel dele.	It didn't answer over UPnP, so the ports only show in its own panel.
 Abrir o painel	Open the panel
 A senha do painel é digitada por você, na página dele. O resto dos ajustes depende do modelo: entre e peça ao agente o que quer mudar.	You type the panel's password yourself, on its page. The other settings depend on the model: sign in and ask the agent for what you want to change.
-Portas abertas	Open ports
 Nenhuma aberta por programas da casa.	None opened by programs in your home.
 Abrir uma porta	Open a port
 Segurança	Security
@@ -7002,9 +6999,7 @@ A procura parou no meio.	The search stopped partway.
 Não consegui procurar os jogos grátis	Couldn't look for free games
 A procura parou no meio. Confira a internet e tente de novo.	The search stopped partway. Check your internet and try again.
 A procura parou no meio. O que aparece aqui é da última vez que deu certo.	The search stopped partway. What you see here is from the last time it worked.
-Não consegui abrir a lista de aparelhos.	I couldn't open the device list.
 A lista guardada não abriu	Couldn't open the saved list
-Não consegui olhar a rede	Couldn't scan the network
 Ninguém respondeu	No one answered
 Na última olhada nenhum aparelho respondeu nesta rede. Confira se é a rede certa e olhe de novo.	No device answered on this network in the last scan. Check that it's the right network and scan again.
 A procura parou no meio, então pode haver jogos que não vi. Procure de novo ou abra o jogo.	The search stopped partway, so there may be games I didn't see. Search again or open the game.
@@ -7947,7 +7942,6 @@ Texto no celular	Text on the phone
 Foto no celular	Photo on the phone
 A foto sai deste computador e passa pelo serviço que você ligou em Ajustes, Conexões, como o Telegram ou o Discord.	The photo leaves this computer and goes through the service you connected in Settings, Connections, such as Telegram or Discord.
 Quando enche, saem primeiro os vídeos mais antigos, e a foto de cada um fica.	When it fills up, the oldest videos are deleted first, and each one's photo stays.
-Toque em uma hora para ver o que ficou guardado	Click a time to see what was saved
 Ocorrências do dia 	Events of 
 Nada guardado nesse dia	Nothing saved from that day
 Só fica guardado o que acontece enquanto a câmera está vigiando, pelo tempo que você escolheu.	Only what happens while the camera is watching is saved, for the time you chose.
@@ -8102,11 +8096,6 @@ O Windows não abriu essa janela.	Windows didn't open that window.
 Visualizador de eventos	Event Viewer
 Os registros completos, com os códigos.	The full records, with the codes.
 Painel do roteador	Router panel
-Mostra quem está ligado nele.	Shows who is connected to it.
-Rede e internet	Network and internet
-Os ajustes de rede do Windows.	Windows network settings.
-Trocar de rede ou ver as que alcançam.	Switch networks or see the ones in range.
-O que ainda dá para abrir	What you can still open
 Particular	Private
 Pública	Public
 De trabalho	Work
@@ -9608,19 +9597,11 @@ Este jogo não informou o FPS ao Windows	This game did not report its FPS to Win
 Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver. É comum em jogo online com anti-cheat.	To measure, play 5 minutes of the campaign or of the game's own benchmark, if it has one. It's common in online games with anti-cheat.
 Ainda não acompanhei nenhuma partida dele aqui. As horas acima vêm da loja.	I haven't followed a match of it here yet. The hours above come from the store.
 Ainda não acompanhei nenhuma partida dele aqui.	I haven't followed a match of it here yet.
-1 aparelho na sua rede	1 device on your network
- aparelhos na sua rede	 devices on your network
 Olhando quem está no Wi-Fi e no cabo. Um ou dois minutos.	Checking who is on the Wi-Fi and cable. A minute or two.
-Quem está no seu Wi-Fi e no cabo.	Who is on your Wi-Fi and cable.
 Última olhada 	Last scan 
 Esta rede é sua?	Is this your network?
 Quem está na sua rede?	Who is on your network?
-Chamo cada endereço da sua rede e mostro quem responde. Leva um ou dois minutos e nada sai do computador.	I call each address on your network and show who answers. It takes a minute or two and nothing leaves the computer.
-Nos ajustes do Windows	In Windows settings
 Reconheço cada um só pelo que ele responde: anúncio, nome, portas e começo do endereço físico. Aparelho com o Wi-Fi dormindo pode não aparecer.	I recognize each one only by what it answers: announcement, name, ports and the start of its physical address. A device with sleeping Wi-Fi may not show up.
-Em casa	At home
-Só este computador e o roteador	Only this computer and the router
-Quando outro aparelho responder, ele aparece aqui.	When another device answers, it shows up here.
 Esconder quem saiu	Hide who left
 Avisar quando alguém novo entrar	Tell me when someone new joins
 Olho sozinho nesse intervalo, só nesta rede e nunca com jogo aberto.	I scan on my own at this interval, only on this network and never with a game open.
@@ -9641,9 +9622,6 @@ Quando você adicionar alguém na Steam, aparece aqui.	When you add someone on S
 Online, fora de jogo	Online, not in a game
 Ver o jogo	See the game
 Ver o que se sabe dele	See what is known about it
-Conectada	Connected
-Sem conexão agora	No connection now
-Rede 	Network: 
 O caminho até a internet	The path to the internet
 Novo na rede	New on the network
 Já conheço	I know it
@@ -10121,3 +10099,226 @@ Processador e placa	CPU and GPU
  minuto	 minute
 Não achei: esta tela não mostra o preço.	I didn't find it: this screen doesn't show the price.
 Ainda não chegou no número pedido.	It isn't at the number you asked for yet.
+Sem rede agora	No network right now
+O Windows não vê cabo nem Wi-Fi com endereço de casa.	Windows sees no cable or Wi-Fi with a home address.
+Perguntando ao Windows como este computador está ligado…	Asking Windows how this computer is connected…
+Ligado por cabo	Connected by cable
+rede pública	public network
+rede particular	private network
+rede de trabalho	work network
+conectado há 	connected for 
+ As medidas estão paradas enquanto o jogo está aberto.	 Measuring is paused while the game is open.
+Este computador está sem rede	This computer has no network
+Nada chega nem sai agora. Confira o cabo ou o Wi-Fi; a página volta a medir sozinha.	Nothing comes in or goes out right now. Check the cable or the Wi-Fi; the page starts measuring again by itself.
+Ver as redes Wi-Fi	See Wi-Fi networks
+Ajustes de rede	Network settings
+O roteador não responde desde {0}	The router has not answered since {0}
+Sem internet desde {0}, e o roteador responde	No internet since {0}, and the router answers
+Tempo de resposta	Response time
+Quanto tempo mostrar	How much time to show
+5 minutos	5 minutes
+24 horas	24 hours
+Até a internet	To the internet
+Ida e volta até o outro lado, na mediana. É o que se sente em jogo e chamada.	There and back to the other side, median. It is what you feel in games and calls.
+Até o roteador	To the router
+Ida e volta dentro de casa. Alto aqui é Wi-Fi ou cabo, e não o provedor.	There and back inside the house. High here means Wi-Fi or cable, not the provider.
+Perdidos em 5 min	Lost in 5 min
+Perdidos em 24 h	Lost in 24 h
+Perguntas que ficaram sem resposta.	Questions that got no answer.
+Oscilação	Jitter
+Quanto uma resposta difere da anterior, na média. É o que picota chamada e jogo.	How much one answer differs from the one before, on average. It is what makes calls and games choppy.
+Nomes (DNS)	Names (DNS)
+Quanto o servidor de nomes leva para dizer onde fica um site.	How long the name server takes to say where a site is.
+Tempo de resposta até o roteador e até a internet	Response time to the router and to the internet
+O dia começa a ser contado agora: um olhar curto a cada 2 minutos, também com esta página fechada.	The day starts being recorded now: a short look every 2 minutes, also with this page closed.
+Roteador, 	Router, 
+Internet, procurando quem responda	Internet, looking for someone who answers
+Internet: ninguém lá fora responde a este teste	Internet: nobody out there answers this test
+Internet, medida até o DNS em uso, 	Internet, measured to the DNS in use, 
+Internet, medida até a primeira máquina do provedor, 	Internet, measured to the provider's first machine, 
+Medindo…	Measuring…
+Parado às 	Paused at 
+Medido às 	Measured at 
+Há {0} min	{0} min ago
+Nenhuma queda nas {0} vezes que olhei desde ontem.	No drops in the {0} times I looked since yesterday.
+1 queda	1 drop
+ quedas	 drops
+nem o roteador respondeu	not even the router answered
+só a internet	only the internet
+Copiar para o provedor	Copy for the provider
+Quedas medidas neste computador nas últimas 24 horas:	Drops measured on this computer in the last 24 hours:
+o roteador respondeu e a internet não	the router answered and the internet did not
+Hora da medida	Time of the measurement
+Sinal do Wi-Fi	Wi-Fi signal
+Cabo	Cable
+Canal 	Channel 
+A velocidade que a placa e o roteador combinaram agora. A da internet é outra, e quase sempre menor.	The speed the card and the router agreed on now. The internet's is another, and almost always lower.
+Quanto mais perto de −30, mais forte. Abaixo de −70 a conexão começa a falhar.	The closer to −30, the stronger. Below −70 the connection starts to fail.
+Força do sinal	Signal strength
+Combinado entre a placa e o roteador	Agreed between the card and the router
+Nenhum pacote com defeito desde que ligou.	No broken packets since it came up.
+{0} pacotes jogados fora desde que ligou.	{0} packets thrown away since it came up.
+A 100 Mb/s: um cabo antigo ou com fio partido segura a velocidade aqui.	At 100 Mb/s: an old cable or one with a broken wire holds the speed here.
+{0} redes em volta	{0} networks around
+Ninguém mais no seu canal	Nobody else on your channel
+1 rede divide o seu canal	1 network shares your channel
+{0} redes dividem o seu canal	{0} networks share your channel
+{0} redes em volta, lidas às {1}	{0} networks around, read at {1}
+Cada curva é uma rede: o canal embaixo, a força na altura. A sua é a cheia.	Each curve is a network: the channel below, the strength in its height. Yours is the filled one.
+Redes em volta, por canal	Networks around, by channel
+O Windows não deixou: ele conta as redes em volta como saber onde você está.	Windows did not allow it: it treats the networks around as knowing where you are.
+Quais canais os vizinhos usam, para saber se o seu está cheio. O Windows pode pedir permissão de local.	Which channels the neighbors use, to know if yours is crowded. Windows may ask for location permission.
+Abrir a permissão	Open the permission
+Ver os canais em volta	See the channels around
+Tráfego deste computador	This computer's traffic
+Enviando	Uploading
+Tráfego nos últimos 5 minutos	Traffic in the last 5 minutes
+Desde que este adaptador ligou	Since this adapter came up
+Hora da leitura	Time of the reading
+Endereços	Addresses
+Toque para copiar.	Click to copy.
+Copiado	Copied
+Não tem	None
+O provedor ou o roteador não deu endereço IPv6 a este computador.	The provider or the router gave this computer no IPv6 address.
+Público	Public
+O roteador não contou	The router did not say
+O endereço desta casa na internet, dito pelo próprio roteador. Nenhum site foi perguntado.	This home's address on the internet, told by the router itself. No site was asked.
+Renova	Renews
+Até quando o roteador emprestou este endereço.	Until when the router lent this address.
+Físico	Physical
+Ligado, {0} abertas	On, {0} open
+Com ele, um programa da casa abre portas do roteador sem perguntar.	With it, a program at home opens router ports without asking.
+Serviços do Windows	Windows services
+1 conexão	1 connection
+ conexões	 connections
+Programas na rede agora	Programs on the network now
+Lendo as conexões	Reading the connections
+O Windows diz qual programa fala com quem.	Windows says which program talks to whom.
+Nenhum programa conectado	No program connected
+Quando um programa abrir uma conexão, ele aparece aqui com o endereço do outro lado.	When a program opens a connection, it shows up here with the address on the other side.
+Mais 1 programa	1 more program
+Mais {0} programas	{0} more programs
+ endereços sem nome conhecido	 addresses with no known name
+E mais {0}.	And {0} more.
+porta 	port 
+Portas abertas neste computador	Open ports on this computer
+Lendo as portas	Reading the ports
+Nenhuma atende a rede.	None answers the network.
+1 atende a rede toda.	1 answers the whole network.
+{0} atendem a rede toda.	{0} answer the whole network.
+O firewall do Windows está ligado e filtra quem chega.	The Windows firewall is on and filters who comes in.
+O firewall do Windows está desligado: nada filtra quem chega.	The Windows firewall is off: nothing filters who comes in.
+, só aqui	, only here
+Ver as {0}	See all {0}
+Aparelhos em casa	Devices at home
+{0} aparelhos na última olhada	{0} devices in the last look
+1 aparelho em casa	1 device at home
+ aparelhos em casa	 devices at home
+Ver os {0}	Show all {0}
+Chamo cada endereço desta rede e mostro quem responde. Leva um ou dois minutos e nada sai do computador.	I call each address on this network and show who answers. It takes a minute or two and nothing leaves the computer.
+Nome, fabricante e endereço de cada um	Name, maker and address of each one
+Quando apareceu pela primeira vez e quando foi visto	When it first showed up and when it was last seen
+Câmera ou porta aberta para a internet	Camera or port open to the internet
+Aviso quando alguém novo entrar	A notice when someone new joins
+O que oferece	What it offers
+Desde	Since
+Quanto cada um leva para responder daqui, medido um por vez enquanto a página está aberta.	How long each one takes to answer from here, measured one at a time while the page is open.
+novo	new
+este aqui	this one
+Calado	Silent
+Ainda não medi este	Not measured yet
+Não responde a esse tipo de pergunta, ou está dormindo. 	It does not answer this kind of question, or it is asleep. 
+Primeira vez 	First time 
+, última 	, last 
+Medindo o tráfego…	Measuring the traffic…
+1 programa conectado	1 program connected
+ programas conectados	 programs connected
+Aparelhos ainda não vistos	Devices not seen yet
+UPnP sem resposta	UPnP does not answer
+1 porta aberta para fora	1 port open to the outside
+ portas abertas para fora	 ports open to the outside
+Endereço não informado	Address not given
+Nomes (DNS) em 	Names (DNS) in 
+Sem resposta agora	No answer right now
+Roteador sem resposta	Router does not answer
+Conectada há 	Connected for 
+Responde agora	Answers now
+Tempo até o roteador	Time to the router
+Tempo até a internet	Time to the internet
+Sem quem responda	Nobody answers
+% perdidos	% lost
+, oscila 	, jitter 
+Placa de exemplo	Example card
+sem resposta	no answer
+Internet: 	Internet: 
+Roteador: 	Router: 
+Pico de {0} baixando	Peak of {0} downloading
+Pico de {0} enviando	Peak of {0} uploading
+Há {0} s	{0} s ago
+Programa que já fechou	Program that already closed
+Nomes da internet	Internet names
+Página	Web page
+Página protegida	Secure web page
+Pedidos entre computadores	Requests between computers
+Arquivos e impressoras	Files and printers
+Vídeo de câmera	Camera video
+Achar aparelhos na rede	Finding devices on the network
+Tela do Windows à distância	Remote Windows screen
+Tela à distância	Remote screen
+Atualizações entre computadores	Updates between computers
+Comandos à distância	Remote commands
+Acertar o relógio	Setting the clock
+Steam em casa	Steam at home
+Aparelhos inteligentes	Smart devices
+Pôr no lugar principal	Put in the main place
+O que você pediu	What you asked for
+Não era o que você pediu	Not what you asked for
+Ajustar o aviso de 	Adjust the alert of 
+Qualquer movimento	Any movement
+Sem vigiar, nada fica guardado.	Without watching, nothing is kept.
+sensibilidade pouca	low sensitivity
+sensibilidade média	medium sensitivity
+sensibilidade muita	high sensitivity
+Guarda a foto	Keeps the photo
+Guarda foto e vídeo	Keeps photo and video
+ e avisa só aqui.	 and alerts only here.
+ e manda a foto ao celular.	 and sends the photo to the phone.
+ e avisa no celular, sem foto.	 and alerts on the phone, without the photo.
+Voltar ao vivo	Back to live
+Ocorrência anterior	Previous event
+Ocorrência seguinte	Next event
+Ajustar aviso	Adjust alert
+O dia de 	The day of 
+Nada se mexeu nas últimas 24 horas. O que acontecer aparece aqui, na hora certa.	Nothing moved in the last 24 hours. What happens shows up here, at its hour.
+Ligue o aviso para a foto do que acontecer aparecer aqui.	Turn the alert on so the photo of what happens shows up here.
+ ocorrências	 events
+Não sabe o endereço?	Don't know the address?
+Câmeras na sua rede	Cameras on your network
+Na última olhada nenhuma câmera respondeu. Ligue a câmera e procure de novo.	In the last look no camera answered. Turn the camera on and search again.
+Eu olho a sua rede e mostro as câmeras que responderem, com o endereço pronto.	I look at your network and show the cameras that answer, with the address ready.
+Funciona com	Works with
+Vídeo, giro e posições. Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras.	Video, turning and positions. Intelbras, Hikvision, Dahua, TP-Link Tapo and many others.
+Só o vídeo, quando a câmera dá um endereço que começa com rtsp.	Only the video, when the camera gives an address that starts with rtsp.
+Foto pela rede	Photo over the network
+Câmeras simples, que mostram uma foto em um endereço.	Simple cameras that show a photo at an address.
+Corredor lateral com nome comprido	Side corridor with a long name
+Sala	Living room
+Uma pessoa passando na calçada com um guarda-chuva aberto e uma sacola grande.	A person walking on the sidewalk with an open umbrella and a large bag.
+Coloque a primeira câmera	Add the first camera
+Aviso de 	Alert of 
+Uma pessoa abrindo o portão e entrando.	A person opening the gate and coming in.
+Uma pessoa com um pacote esperando no portão.	A person with a package waiting at the gate.
+Uma pessoa saindo pelo portão.	A person leaving through the gate.
+Um carro parando do outro lado da rua.	A car stopping across the street.
+A semana	The week
+Pôr na lista	Add to the list
+Pôr na lista, como pão, café	Add to the list, like bread, coffee
+Igual a 	Same as 
+ a mais que em 	 more than in 
+ a menos que em 	 less than in 
+ até o dia 	 up to day 
+Medir também com a página fechada	Also measure with the page closed
+Seis perguntas curtas a cada 2 minutos, para contar o dia. Param com jogo aberto.	Six short questions every 2 minutes, to tell the story of the day. They stop with a game open.
+Página própria	Its own page
+Impressão	Printing
+Portas abertas no roteador	Open ports on the router

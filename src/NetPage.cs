@@ -13,7 +13,7 @@ namespace BoxBox
     /// The window: the network, read as someone who understands of it would. What is measured stands beside when it was measured, and what was not asked says so.
     sealed partial class Ui
     {
-        string way_ = "a", netPlace = "router", focus_; int netSpan; bool netFolk, netEars; Nerve nerve; readonly List<Action> netLive = new List<Action>(); readonly HashSet<string> netTalk = new HashSet<string>(); // way_: which of the two drawings, only the pictures change it; netSpan: 0 the last minutes, 1 the day; netTalk: the programs that are open
+        string way_ = "a", netPlace = "router", focus_; int netSpan; bool sampleDay_, netFolk, netEars; Nerve nerve; readonly List<Action> netLive = new List<Action>(); readonly HashSet<string> netTalk = new HashSet<string>(); // way_: which of the two drawings, only the pictures change it; netSpan: 0 the last minutes, 1 the day; netTalk: the programs that are open
         internal static string Ms_(double v) { return v < 0 ? "\u2013" : v.ToString(v < 10 ? "0.0" : "0", Lang.Culture) + " ms"; }
         internal static string Rate_(double v) { return v >= 1e9 ? (v / 1e9).ToString("0.0", Lang.Culture) + " Gb/s" : v >= 1e6 ? (v / 1e6).ToString(v < 1e8 ? "0.0" : "0", Lang.Culture) + " Mb/s" : (v / 1e3).ToString("0", Lang.Culture) + " kb/s"; }
         static string Heap_(long v) { return v >= 1L << 30 ? (v / (double)(1L << 30)).ToString("0.0", Lang.Culture) + "\u00A0GB" : (v / (double)(1 << 20)).ToString("0", Lang.Culture) + "\u00A0MB"; }
@@ -30,7 +30,7 @@ namespace BoxBox
 
         void NetFill()
         {
-            if (page != "net") return; if (!example) { long now = Lan.Stamp; if (lan == null || now != lanStamp || lanLost != null && Turn_()) { lanLost = Lan.Lost; lanStamp = now; lan = Lan.Now; foreach (Thing t in lan.All) if (t.New) netFresh.Add(t.Id); } } else if (nerve == null) nerve = SampleNerve_(); if (Fails_) lanLost = Lang.T("Outro programa está usando o arquivo ") + Lan.File_ + "."; if (nerve == null) Nerve_(); if (nerve == null) return;
+            if (page != "net") return; if (!example) { long now = Lan.Stamp; if (lan == null || now != lanStamp || lanLost != null && Turn_()) { lanLost = Lan.Lost; lanStamp = now; lan = Lan.Now; foreach (Thing t in lan.All) if (t.New) netFresh.Add(t.Id); } } else if (nerve == null) { nerve = SampleNerve_(); if (sampleDay_) netSpan = 1; } if (Fails_) lanLost = Lang.T("Outro programa está usando o arquivo ") + Lan.File_ + "."; if (nerve == null) Nerve_(); if (nerve == null) return;
             WireLook_(); double wide = Get<Grid>("NetGrid").ActualWidth; if (wide < 1) wide = Window.Width - 64; Bond bond = null; bool read = false, paused = false; string radios = "", target = ""; int dayly = 0; nerve.With(delegate(Nerve n) { bond = n.Bond; read = n.Read; paused = n.Paused; radios = n.RadioShut + "|" + (n.Radios == null); dayly = n.Day.Count > 0 ? 1 : 0; target = n.Target + n.Resolvers.Count; });
             StringBuilder key = new StringBuilder(); key.Append(Wire_(netWire)).Append(lanStamp).Append(netNote).Append(lanLost).Append(netAsk).Append(netGone).Append(openThing).Append(Lan.Busy ? Lan.Done : -1).Append(GateKey()).Append(MoreKey()).Append(SceneKey()).Append(way_).Append(netPlace).Append(netSpan).Append(netFolk).Append(netEars).Append((int)(wide / 40)).Append(read).Append(paused).Append(radios).Append(dayly).Append(target); if (bond != null) key.Append(bond.Id).Append(bond.Net).Append(bond.V4).Append(bond.Online).Append(bond.Air).Append(bond.Band).Append(bond.Kind).Append(bond.Shield).Append(string.Join(",", bond.Dns.ToArray())).Append(bond.V6.Count);
             if (key.ToString() == shownNet) { foreach (Action a in netLive) a(); return; } StackPanel left = Get<StackPanel>("NetLeft"), right = Get<StackPanel>("NetRight"), top = Get<StackPanel>("NetRoad"); object at = Keyboard.FocusedElement; if ((top.IsKeyboardFocusWithin || left.IsKeyboardFocusWithin || right.IsKeyboardFocusWithin) && (at is TextBox || at is PasswordBox)) { foreach (Action a in netLive) a(); return; } /* somebody is writing in it */
@@ -38,6 +38,7 @@ namespace BoxBox
         }
         void Titles_(Bond b, bool read, bool paused)
         {
+            WrapPanel tools = Get<WrapPanel>("NetTools"); if (netWire != null && netWire[1] != null) { string gate = netWire[1]; tools.Children.Add(Act(Lang.T("Painel do roteador"), delegate { if (!example) Open("http://" + gate); })); } Button set = Act(Lang.T("Ajustes de rede"), delegate { if (!example) Settings_("ms-settings:network-status"); }); set.Margin = new Thickness(8, 0, 0, 0); if (b != null || !read) tools.Children.Add(set);
             Say("NetTitle", b != null && b.Net != null ? b.Net : read && b == null ? Lang.T("Sem rede agora") : Lang.T("Rede de casa")); if (b == null) { Say("NetText", read ? Lang.T("O Windows não vê cabo nem Wi-Fi com endereço de casa.") : Lang.T("Perguntando ao Windows como este computador está ligado…")); return; }
             List<string> l = new List<string>(); l.Add(b.Air ? (b.Kind ?? "Wi-Fi") + (b.Band == null ? "" : Lang.T(" em ") + b.Band) : Lang.T("Ligado por cabo")); if (b.Safe != null) l.Add(b.Safe); if (b.Category >= 0) l.Add(b.Category == 0 ? Lang.T("rede pública") : b.Category == 1 ? Lang.T("rede particular") : Lang.T("rede de trabalho")); if (b.Since > DateTime.MinValue) { int s = (int)(Now_() - b.Since).TotalSeconds; if (s > 60) l.Add(Lang.T("conectado há ") + Long(s)); } Say("NetText", string.Join(", ", l.ToArray()) + "." + (paused ? Lang.T(" As medidas estão paradas enquanto o jogo está aberto.") : ""));
         }
@@ -61,7 +62,7 @@ namespace BoxBox
         /// What is set, and what is left of the router, spread so that both sides end together.
         void Rest_(StackPanel left, StackPanel right, double wide, List<FrameworkElement> cards)
         {
-            StackPanel more = new StackPanel(); if (lanLost == null && lan.When != null) Cadence_(more); if (lan.When != null || homeScenes_ != null && homeScenes_.Count > 0) Scenes_(more); cards.AddRange(Loosen_(more)); Share_(left, right, cards, wide, ref netSides, openThing != null);
+            StackPanel more = new StackPanel(); if (lanLost == null && lan.When != null) Cadence_(more); if (lan.When != null || homeScenes_ != null && homeScenes_.Count > 0) Scenes_(more); cards.AddRange(Loosen_(more)); foreach (Action a in netLive) a(); /* what is read fills the cards now, so that their height is the real one */ Share_(left, right, cards, wide, ref netSides, openThing != null);
         }
         Border Unplugged_() { return State_("\uE783", Lang.T("Este computador está sem rede"), Lang.T("Nada chega nem sai agora. Confira o cabo ou o Wi-Fi; a página volta a medir sozinha."), Strong_(Lang.T("Ver as redes Wi-Fi"), delegate { Settings_("ms-settings:network-wifi"); }), Act(Lang.T("Ajustes de rede"), delegate { Settings_("ms-settings:network-status"); })); }
 
