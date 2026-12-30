@@ -153,7 +153,7 @@ namespace BoxBox
         static string Times(int n, string one, string many) { return n + " " + (n == 1 ? one : many); }
         static string H(double h) { return h < 1 ? Math.Round(h * 60) + " min" : h.ToString(h < 10 ? "0.#" : "0", Br) + " h"; }
         /// " em 12 de dezembro", " entre 12 e 25 de dezembro" or with both months.
-        static string Span(DateTime a, DateTime b) { return a.Date == b.Date ? Lang.T(" em ") + On(a) : Lang.T(" entre ") + (!Lang.En && a.Month == b.Month && a.Year == b.Year ? a.Day.ToString() : On(a)) + Lang.T(" e ") + On(b); }
+        static string Span(DateTime a, DateTime b) { return a.Date == b.Date ? Lang.T(" em ", "on") + On(a) : Lang.T(" entre ") + (!Lang.En && a.Month == b.Month && a.Year == b.Year ? a.Day.ToString() : On(a)) + Lang.T(" e ") + On(b); }
         static string On(DateTime t) { return t.ToString(Lang.F("d 'de' MMMM"), Lang.Culture); }
 
         /// Chance of k or fewer (or k or more) out of n when each one has chance p.

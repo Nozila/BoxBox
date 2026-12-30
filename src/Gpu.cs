@@ -411,7 +411,7 @@ namespace BoxBox
                     if (Bad > 0 && offset >= Bad) break;
                     foreach (int cap in Points)
                     {
-                        Percent = 5 + 90 * at++ / total; Text = Lang.T("Testando +") + offset + " MHz" + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ") + cap + " MHz");
+                        Percent = 5 + 90 * at++ / total; Text = Lang.T("Testando +") + offset + " MHz" + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ", "at") + cap + " MHz");
                         if (!Holds(read, l, load, offset, cap, 6)) { failed = true; break; } if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; }
                     }
                     if (failed) { r.Bad = offset; break; } good = offset;
@@ -436,7 +436,7 @@ namespace BoxBox
         {
             gpu.Curve(r.Curve); int total = Points.Length * 3 + 24, at = 0; string failed = Lang.T("A curva falhou no teste. A placa voltou ao original, e esta curva não será usada."); for (int turn = 0; turn < 3; turn++) foreach (int cap in Points)
             {
-                Percent = 5 + 85 * at++ / total; Text = Lang.T("Testando a sua curva") + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ") + cap + " MHz"); bool ok = Holds(read, l, load, 0, cap, 8); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (gpu.CurveError != 0 || !gpu.CurveOn) { r.Text = gpu.CurveError != 0 ? VoltCurve.Why(gpu.CurveError) : Lang.T("A curva não entrou em uso. Atualize a parte com permissão."); return r; } if (!ok) { r.Bad = 1; r.Text = failed; return r; }
+                Percent = 5 + 85 * at++ / total; Text = Lang.T("Testando a sua curva") + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ", "at") + cap + " MHz"); bool ok = Holds(read, l, load, 0, cap, 8); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (gpu.CurveError != 0 || !gpu.CurveOn) { r.Text = gpu.CurveError != 0 ? VoltCurve.Why(gpu.CurveError) : Lang.T("A curva não entrou em uso. Atualize a parte com permissão."); return r; } if (!ok) { r.Bad = 1; r.Text = failed; return r; }
             }
             Text = Lang.T("Mudando a carga de repente"); for (int n = 0; n < 24; n++) { Percent = 5 + 85 * at++ / total; if (!Holds(read, l, load, 0, Points[n * 3 % Points.Length], 1)) { r.Bad = cancel ? 0 : 1; r.Text = cancel ? Lang.T("Teste cancelado. Nada mudou.") : failed; return r; } }
             r.After = Watts(read, l, load, 0); gpu.Curve(""); double again = Watts(read, l, load, 0); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (DriverErrors(from) > 0) { r.Bad = 1; r.Text = Lang.T("O Windows registrou um erro do driver durante o teste. A placa fica no original."); return r; }

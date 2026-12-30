@@ -49,7 +49,7 @@ namespace BoxBox
         /// The bigger discount first, then the order the person gave them.
         internal static void Sort(List<One> l) { l.Sort(delegate(One a, One b) { int c = b.Cut.CompareTo(a.Cut); return c != 0 ? c : (a.Rank == 0 ? int.MaxValue : a.Rank).CompareTo(b.Rank == 0 ? int.MaxValue : b.Rank); }); }
         /// "R$ 18,49, 75% a menos que R$ 73,99, até 2 de janeiro".
-        internal static string Say(One o, DateTime now) { DateTime t = Store.Time(o.Ends), from = Store.Time(o.Out); return from > now ? Lang.T("Sai em ") + from.ToString(Lang.F("d 'de' MMMM 'de' yyyy"), Lang.Culture) : o.Free ? Lang.T("Gratuito") : string.IsNullOrEmpty(o.Price) ? Lang.T("Sem preço na loja") : o.Price + (o.Cut > 0 ? ", " + o.Cut + Lang.T("% a menos que ") + o.Before + (t > now ? Lang.T(", até ") + t.ToString(Lang.F("d 'de' MMMM"), Lang.Culture) : "") : ""); }
+        internal static string Say(One o, DateTime now) { DateTime t = Store.Time(o.Ends), from = Store.Time(o.Out); return from > now ? Lang.T("Sai em ") + from.ToString(Lang.F("d 'de' MMMM 'de' yyyy"), Lang.Culture) : o.Free ? Lang.T("Gratuito") : string.IsNullOrEmpty(o.Price) ? Lang.T("Sem preço na loja") : o.Price + (o.Cut > 0 ? ", " + o.Cut + Lang.T("% a menos que ") + o.Before + (t > now ? Lang.T(", até ", "until") + t.ToString(Lang.F("d 'de' MMMM"), Lang.Culture) : "") : ""); }
 
         /// The price of one game by its name. The search of the store is only believed when the name is really the one that was said.
         internal static One Find(string json, string name)

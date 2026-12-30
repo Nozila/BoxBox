@@ -216,7 +216,7 @@
  e outros.	 and others.
  e traduzo para português.	 and translate it.
  e voz	 and voice
- em 	 on 
+ em 	 in 
  em 30 dias	 in 30 days
  em 7 dias	 in 7 days
  em 7 dias, sem ajuste nenhum	 in 7 days, with no tuning at all
@@ -452,7 +452,7 @@
 , contra 	, against 
 , cortada	, throttled
 , código da cor	, color code
-, de 	, on 
+, de 	, from 
 , depois de 	, after 
 , depois de repetir 	, after repeating 
 , desligado.	, off.
@@ -1330,7 +1330,7 @@ Ele segura o clock do processador.	It limits the processor clock.
 Ele segurou o jogo em 	It held the game back in 
 Ele separa os arquivos soltos por tipo ou por mês. Mostra antes o que vai mover, nunca apaga e desfaz tudo.	It sorts loose files by type or by month. It first shows what it will move, never deletes, and can undo everything.
 Ele tem um cursor só dele, que vai até cada botão ou campo, com um contorno em volta. O seu mouse continua livre.	It has its own cursor, which goes to each button or field and outlines it. Your mouse stays free.
-Em 	At 
+Em 	In 
 Em Basic Information, App-Level Tokens, gere uma chave com connections:write.	In Basic Information, App-Level Tokens, generate a key with connections:write.
 Em Configuration, copie o Microsoft App ID.	In Configuration, copy the Microsoft App ID.
 Em Desempenho, Encontrar o ponto ideal sobe a curva aos poucos, para no primeiro erro e recua com folga. Feche o jogo antes.	In Performance, Find the sweet spot raises the curve little by little, stops at the first error and backs off with a margin. Close the game first.
@@ -4847,7 +4847,7 @@ Baixando	Downloading
 Montando os arquivos	Putting the files together
 Conferindo os arquivos	Checking the files
 Desinstalando	Uninstalling
-Parado	Stopped
+Parado	Paused
 Esperando a vez	Waiting its turn
 Faltam arquivos. Consertar baixa só o que está faltando.	Files are missing. Repair downloads only what's missing.
 Atualização de 	Update of 
@@ -6241,7 +6241,7 @@ Valor do meio de 	Median of
 O jogo ficou preso em 	The game was held at 
  FPS dos dois lados, então o ganho aparece no calor e na energia.	 FPS on both sides, so the gain shows in heat and energy.
 Se você mudou os gráficos do jogo entre elas, a comparação não vale.	If you changed the game's graphics between them, the comparison isn't valid.
-1 partida	1 match
+1 partida	1 session
 Jogo da comparação	Game to compare
 Antes e depois do ajuste da placa	Before and after the card settings
 Nenhuma partida com ajuste da placa ainda	No match with card settings yet
@@ -8054,8 +8054,8 @@ Procuro no site da NVIDIA uma vez por dia, sem mandar nada seu, e nunca com um j
 Entre uma vez na Steam neste computador. Quando você voltar para cá, eu olho de novo. Uso só o número da conta.	Sign in to Steam once on this computer. When you come back here, I'll check again. I only use the account number.
 Leio quando você abre esta parte. Ler não muda nada.	I read it when you open this part. Reading changes nothing.
 Aperte agora o botão redondo da ponte Hue. Espero até 30 segundos.	Press the round button on the Hue bridge now. I'll wait up to 30 seconds.
-Toque em Ligar e aperte o botão redondo da ponte Hue. Eu espero até 30 segundos.	Press Turn on and then the round button on the Hue bridge. I'll wait up to 30 seconds.
-Não percebi o botão da ponte Hue. Toque em Ligar de novo e aperte o botão redondo dela.	I didn't detect the Hue bridge button. Press Turn on again and then its round button.
+Toque em Ligar e aperte o botão redondo da ponte Hue. Eu espero até 30 segundos.	Press Connect and then the round button on the Hue bridge. I'll wait up to 30 seconds.
+Não percebi o botão da ponte Hue. Toque em Ligar de novo e aperte o botão redondo dela.	I didn't detect the Hue bridge button. Press Connect again and then its round button.
 Entre nos dois com a mesma conta. Eu percebo sozinho quando este computador estiver pronto.	Sign in on both with the same account. I'll notice when this computer is ready.
  Depois de permitir, eu percebo sozinho.	 Once you allow it, I'll notice.
 Para começar, sem chave e sem instalar nada. Um toque liga, e só o que você pedir a ela vai para o endereço dela:	To start, with no key and nothing to install. One click connects it, and only what you ask of it goes to its address:
@@ -9443,3 +9443,24 @@ Ver a página da Steam	See the Steam page
 Não consegui mandar a mensagem das 	I couldn't send the message from 
  Se ainda quiser, responda “manda de novo”.	 If you still want it, reply “send it again”.
 Enquanto outro usuário estava na tela: 	While another user was on screen: 
+Gravar§save	Save
+Média§average	Average
+Ligar§connect	Connect
+Desligar§disconnect	Disconnect
+Economia§agent	Economy
+Mudo§state	Muted
+ em §at	 at 
+ em §for	 for 
+ em §over	 over 
+ em §on	 on 
+ dos §of the	 of the 
+, em §on	, on 
+, em §at	, at 
+em §on	on 
+, até §until	, until 
+ até §up to	, up to 
+Faltam §items	Still to go: 
+faltam §amount	left: 
+Falta: §missing	Missing: 
+Em §at	At 
+Jogar §do	Play 

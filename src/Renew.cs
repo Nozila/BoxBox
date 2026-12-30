@@ -137,7 +137,7 @@ namespace BoxBox
         /// It only goes in by itself with nobody at the computer and nothing going on.
         internal static bool Calm(bool game, bool window, bool busy, double idle) { return !game && !window && !busy && idle >= 300; }
         /// One line about where it stands.
-        internal static string Story(Renewal r, string mine, DateTime now) { if (r.Version != null && Newer(r.Version, mine)) return Lang.T("Saiu a ") + r.Version + Lang.T(". Você usa a ") + mine + "."; DateTime t = Store.Time(r.Looked); return Lang.T("Você usa a ") + mine + (t == DateTime.MinValue ? Lang.T(". Ainda não procurei versão nova.") : Lang.T(", a mais nova. Conferido ") + (t.Date == now.Date ? Lang.T("hoje às ") : Lang.T("em ") + t.ToString(Lang.F("dd/MM"), Lang.Culture) + Lang.T(" às ")) + Clock.Hour(t) + "."); }
+        internal static string Story(Renewal r, string mine, DateTime now) { if (r.Version != null && Newer(r.Version, mine)) return Lang.T("Saiu a ") + r.Version + Lang.T(". Você usa a ") + mine + "."; DateTime t = Store.Time(r.Looked); return Lang.T("Você usa a ") + mine + (t == DateTime.MinValue ? Lang.T(". Ainda não procurei versão nova.") : Lang.T(", a mais nova. Conferido ") + (t.Date == now.Date ? Lang.T("hoje às ") : Lang.T("em ", "on") + t.ToString(Lang.F("dd/MM"), Lang.Culture) + Lang.T(" às ")) + Clock.Hour(t) + "."); }
     }
 
     sealed partial class Ui
