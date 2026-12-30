@@ -21,7 +21,21 @@ namespace BoxBox
             Check("ditando em outro programa, o nome sozinho só espera um pedido claro", hear("Box Box", 60, true) == "nada" && hear("que horas são", 62, true) == "command:que horas são"); Check("e não toma o resto do ditado", hear("Box Box", 90, true) == "nada" && hear("simplifica demais a vida", 92, true) == "nada" && hear("e que horas são", 99, true) == "nada");
             l.Answered(t.AddSeconds(120), true); Check("depois da resposta, o ditado também não vira conversa", hear("o relatório ficou bom e a Ana gostou", 122, true) == "nada" && hear("qual a temperatura da placa", 124, true) == "command:qual a temperatura da placa"); l.Answered(t.AddSeconds(150), true); Check("sem outro programa ouvindo, a conversa segue como antes", hear("o relatório ficou bom e a Ana gostou", 152, false).StartsWith("command:")); l.Call(t.AddSeconds(200), 10); Check("quem apertou o botão fala como quiser", hear("o relatório da Ana ficou bom", 202, true).StartsWith("command:"));
             Check("depois de “para”, o resto do pedido parado não vira pedido", hear("box box abre o navegador", 300, false) == "command:abre o navegador" && hear("box box para", 301, false) == "stop:" && hear("e procura uma receita", 302, false) == "nada"); bool half = hear("box box me lembra de", 400, false) == "nada"; l.Drop(); Check("nem a metade que esperava o fim da frase", half && l.Tick(t.AddSeconds(402)) == null);
-            Spoken_(); Switched_(); Musing_(); Half_(); Untaken_();
+            Spoken_(); Switched_(); Musing_(); Half_(); Untaken_(); Given_();
+        }
+        /// Who listens, with no microphone and with a game open, so that no window comes up: what was being thought about and is given up leaves nothing on the screen.
+        static void Given_()
+        {
+            string was = Musing.Channel, pulse = Pulse.Channel, name = "BoxBox.Teste." + Guid.NewGuid(), dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); System.IO.Directory.CreateDirectory(dir); try
+            {
+                Musing.Channel = name + ".Musing"; Pulse.Channel = name + ".Pulse"; bool ok; Diary.Edit(System.IO.Path.Combine(dir, Diary.Name), delegate(Diary d) { d.Setup.Mode = "quiet"; d.Dirty = true; }, out ok); using (Link host = new Link(name, true)) using (Link mine = new Link(name, false)) using (Musing seen = new Musing())
+                {
+                    Config c = new Config(); c.Repair(); host.Write(c, false); Stats s = new Stats(); s.Game = "jogo.exe"; host.Stats = s; Doubt.Ended("", false); Ears e = new Ears(dir, mine, false); Action<string, string> say = delegate(string text, string first) { Hint h = new Hint("command", text); h.First = first; e.Act(h); };
+                    say("abre o navegador", null); bool thinks = seen.State == Musing.Thinking && seen.Live; say("não, deixa pra lá", "abre o navegador"); Check("desistir no meio: a linha viva some", thinks && seen.State == Musing.None && !seen.Live);
+                    say("abre a pasta", null); thinks = seen.State == Musing.Thinking; Doubt.Ended("e apaga tudo", true); say("e apaga tudo", "abre a pasta"); Check("juntou, e agora espera um sim: não diz que está pensando", thinks && seen.State == Musing.None); Doubt.Ended("", false);
+                }
+            }
+            finally { Musing.Channel = was; Pulse.Channel = pulse; Doubt.Learn(new Diary()); try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } catch (UnauthorizedAccessException) { } }
         }
         /// What was handed to an agent that is still being started: nothing takes its place, and a stop takes it back.
         static void Untaken_()
