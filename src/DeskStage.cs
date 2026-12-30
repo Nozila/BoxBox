@@ -44,10 +44,10 @@ namespace BoxBox
             mouseView = new Viewbox(); mouseView.Width = 124 * MapScale; mouseView.Height = 204 * MapScale; mouseView.Child = mouseDraw; Canvas.SetTop(mouseView, MapTop); Get<Viewbox>("MicBig").Child = micDraw; Get<Viewbox>("KeysSmall").Child = SmallKeys_(); Get<Viewbox>("MouseSmall").Child = DrawMouse(false); Get<Viewbox>("MicSmall").Child = DrawMic(false);
             Viewbox keys = Get<Viewbox>("KeysBig"); keys.Cursor = System.Windows.Input.Cursors.Hand; Get<Canvas>("Keys").Background = Brushes.Transparent; keys.MouseLeftButtonDown += delegate { config.On = !config.On; Changed(true); DeskFill(); }; deskShow.Add(StageKeys_); deskShow.Add(Map_); Get<ScrollViewer>("DeskPage").SizeChanged += delegate(object o, SizeChangedEventArgs e) { if (e.WidthChanged) Show_(); };
         }
-        /// The devices stand beside the chosen one; where there is no width for that, in a row over it.
+        /// The devices in a row over the chosen one: beside it they left the lower half of their column with nothing in it.
         void Rail_(int many)
         {
-            double wide = Get<ScrollViewer>("DeskPage").ActualWidth; bool slim = wide > 1 && wide < 1150; UniformGrid rail = Get<UniformGrid>("DeskRail"); rail.Visibility = If(many > 1); Get<Border>("DeskSplit").Visibility = If(many > 1 && !slim); Get<ColumnDefinition>("DeskRailRoom").Width = new GridLength(many > 1 && !slim ? 264 : 0); rail.Columns = slim ? 0 : 1; rail.Rows = slim ? 1 : 0; Grid.SetRow(rail, slim ? 0 : 1); Grid.SetColumn(rail, slim ? 0 : 2); Grid.SetColumnSpan(rail, slim ? 3 : 1); rail.Margin = new Thickness(0, 0, 0, slim ? 10 : 0); Grid.SetColumnSpan(Get<Grid>("DeskStage"), slim ? 3 : 1);
+            UniformGrid rail = Get<UniformGrid>("DeskRail"); rail.Visibility = If(many > 1); Get<Border>("DeskSplit").Visibility = If(many > 1); rail.Columns = 0; rail.Rows = 1;
         }
         void StageKeys_()
         {
@@ -60,14 +60,14 @@ namespace BoxBox
             string key = has + "|" + string.Join(",", Array.ConvertAll<int, string>(ids, delegate(int v) { return v + does(v); }));
             if (key != mapFor)
             {
-                mapFor = key; map.Children.Clear(); tags.Clear(); ties.Clear(); map.Width = has ? 560 : 124 * MapScale + 60; Canvas.SetLeft(mouseView, has ? MapLeft : 30); Dictionary<int, int> slots = new Dictionary<int, int>(); List<int> over = Placed(ids, slots); map.Children.Add(mouseView);
+                mapFor = key; map.Children.Clear(); tags.Clear(); ties.Clear(); map.Width = has ? 560 : 124 * MapScale + 60; Canvas.SetLeft(mouseView, has ? MapLeft : 30); Dictionary<int, int> slots = new Dictionary<int, int>(); List<int> over = Placed(ids, slots); /* where the others are changes from one mouse to another: without a place in the drawing they go under it, and none is left with no line */ foreach (int v in ids) { bool drawn = false; for (int p = 0; p < partAt.Length; p++) drawn |= PartId(p, ids) == v; if (!drawn && slots.Remove(v)) over.Add(v); } over.Sort(delegate(int a, int b) { return Array.IndexOf(ids, a).CompareTo(Array.IndexOf(ids, b)); }); map.Children.Add(mouseView);
                 for (int p = 0; p < partAt.Length && has; p++)
                 {
                     int id = PartId(p, ids); if (id == 0) continue; Point to = new Point(MapLeft + partAt[p].X * MapScale, MapTop + partAt[p].Y * MapScale), at = SlotAt(slots[id]); bool left = slots[id] < 5; double edge = left ? TagWide : 560 - TagWide, y = at.Y + TagHigh / 2;
                     Polyline l = new Polyline(); l.Points.Add(new Point(edge, y)); l.Points.Add(new Point(edge + (left ? 14 : -14), y)); l.Points.Add(to); l.StrokeThickness = 1.5; l.IsHitTestVisible = false; ties[id] = l; map.Children.Add(l); Ellipse dot = new Ellipse(); dot.Width = dot.Height = 7; dot.IsHitTestVisible = false; dot.Fill = tieInk; Canvas.SetLeft(dot, to.X - 3.5); Canvas.SetTop(dot, to.Y - 3.5); map.Children.Add(dot);
                 }
                 foreach (int x in ids) { int id = x; if (!slots.ContainsKey(id)) continue; Button b = Tag_(id, does(id), slots[id] < 5 && ties.ContainsKey(id)); Point at = SlotAt(slots[id]); Canvas.SetLeft(b, at.X); Canvas.SetTop(b, at.Y); map.Children.Add(b); }
-                WrapPanel more = Get<WrapPanel>("MouseMore"); more.Children.Clear(); foreach (int x in over) { Button b = Tag_(x, does(x), false); b.Margin = new Thickness(0, 0, 8, 8); more.Children.Add(b); } more.Visibility = If(over.Count > 0);
+                WrapPanel more = Get<WrapPanel>("MouseMore"); more.Children.Clear(); if (over.Count > 0) { TextBlock h = Small(slots.Count > 0 ? Lang.T("Outros botões, fora do desenho") : Lang.T("Botões deste mouse")); h.Width = 560; h.Margin = new Thickness(10, 0, 0, 4); more.Children.Add(h); } foreach (int x in over) { Button b = Tag_(x, does(x), false); b.Margin = new Thickness(0, 0, 8, 8); more.Children.Add(b); } more.Visibility = If(over.Count > 0);
             }
             foreach (KeyValuePair<int, Button> t in tags) { bool down = mouseNow.Down != null && Array.IndexOf(mouseNow.Down, t.Key) >= 0, open = t.Key == wiring; if (down || open) t.Value.SetResourceReference(Control.BackgroundProperty, "Chosen"); else t.Value.ClearValue(Control.BackgroundProperty); AutomationProperties.SetItemStatus(t.Value, open ? Lang.T("Escolhido") : ""); }
             foreach (KeyValuePair<int, Polyline> t in ties) { bool open = t.Key == wiring; t.Value.Stroke = open ? new SolidColorBrush(Face.Of(Palette.Get(config.Palette).For(true).Accent)) : tieInk; }

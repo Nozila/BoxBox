@@ -78,7 +78,7 @@ namespace BoxBox
         /// Who follows the light: one line for each thing that was found, to leave it out or to bring its color closer to the others.
         void Followers_()
         {
-            StackPanel to = Get<StackPanel>("Followers"); LampSeen[] all = !config.Match || last == null ? new LampSeen[0] : last.Followers ?? new LampSeen[0]; if (example && config.Match && HasMouse) all = new LampSeen[] { new LampSeen { Name = mouseNow.Name, Kind = "mouse" }, new LampSeen { Name = Blue.Called, Kind = "mic" } }; string key = config.Match + "|" + openLamp; foreach (LampSeen s in all) key += "|" + s.Name + Taste_(s.Name, s.Kind == "mic").On; if (key == lampsFor) return; lampsFor = key; Glide.Clear(to);
+            StackPanel to = Get<StackPanel>("Followers"); LampSeen[] all = !config.Match || last == null ? new LampSeen[0] : last.Followers ?? new LampSeen[0]; if (example && config.Match && HasMouse) all = new LampSeen[] { new LampSeen { Name = mouseNow.Name, Kind = "mouse" }, new LampSeen { Name = micName ?? Lang.T("Microfone de exemplo"), Kind = "mic" } }; string key = config.Match + "|" + openLamp; foreach (LampSeen s in all) key += "|" + s.Name + Taste_(s.Name, s.Kind == "mic").On; if (key == lampsFor) return; lampsFor = key; Glide.Clear(to);
             foreach (LampSeen x in all)
             {
                 LampSeen s = x; LampTaste t = Taste_(s.Name, s.Kind == "mic"); Action<Action<LampTaste>> set = delegate(Action<LampTaste> a) { LampTaste n = Taste_(s.Name, s.Kind == "mic").Copy(); a(n); n.Repair(); config.Lamps[s.Name] = n; Changed(false); };
