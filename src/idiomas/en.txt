@@ -8888,3 +8888,7 @@ O computador está em: 	The computer is at:
 quando eu voltar ao computador me lembra de beber água	when I come back to the computer remind me to drink water
 Espera você voltar, sem hora marcada	Waits for you to come back, with no set time
 Quando eu voltar	When I come back
+Eu já enviei este texto	I already sent this text
+Eu já cliquei em “	I already clicked “
+ na tentativa anterior deste pedido. Faço de novo?	 in the last try at this request. Should I do it again?
+ neste pedido, e funcionou. Faço de novo?	 in this request, and it worked. Should I do it again?
