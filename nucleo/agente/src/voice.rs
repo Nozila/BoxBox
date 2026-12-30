@@ -26,7 +26,7 @@ pub struct Said {
 /// Three words or more between quotes are somebody else's. A name between quotes is still theirs.
 fn unquoted(s: &str) -> String {
     let (mut out, mut at) = (String::new(), 0);
-    for c in rx!("“[^”]*”|«[^»]*»|\"[^\"\\n]*\"").all(s) {
+    for c in rx!(r#"“[^”]*”|«[^»]*»|"[^"\n]*""#).all(s) {
         let Some(m) = c.get(0) else { continue };
         let inside = m.as_str().trim_matches(['"', '“', '”', '«', '»']).trim();
         out.push_str(&s[at..m.start()]);
