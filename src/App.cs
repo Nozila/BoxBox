@@ -374,11 +374,17 @@ namespace BoxBox
                 if (game == null || !keys.Contains(game) && (keys.Count > 0 || !whole.Contains(game))) game = keys.Count > 0 ? keys[0] : null; foreach (ListBoxItem i in list.Items) if ((string)i.Tag == game) list.SelectedItem = i; loading = false; Get<ScrollViewer>("GamesBlank").Visibility = If(none); Get<Border>("GamesSide").Visibility = If(!none); Detail(); Scenery(false);
             }
         }
+        /// The two letters that stand for a name. The small words in the middle are not what it is known by: "Mar de Vidro" is MV.
+        internal static string Initials_(string name)
+        {
+            string s = "", all = ""; foreach (string w in name.Split(' ', '-', ':')) { if (w.Length == 0 || !char.IsLetterOrDigit(w[0])) continue; char c = char.ToUpperInvariant(w[0]); all += c; if (Array.IndexOf(small_, w.ToLowerInvariant()) < 0) s += c; } if (s == "") s = all; return s.Length > 2 ? s.Substring(0, 2) : s;
+        }
+        static readonly string[] small_ = { "de", "da", "do", "das", "dos", "e", "of", "the" };
         /// The picture of a game, or its initials when nothing on this computer has one.
         FrameworkElement Badge(string key, GameInfo g, double size)
         {
             Border b = new Border(); b.Width = b.Height = size; b.CornerRadius = new CornerRadius(size * .235); ImageSource icon = Art.Icon(key, g, example || !book.Games.ContainsKey(key) && !onDisk.ContainsKey(key) ? null : Folder); if (icon != null) { ImageBrush f = new ImageBrush(icon); f.Stretch = Stretch.UniformToFill; RenderOptions.SetBitmapScalingMode(f, BitmapScalingMode.HighQuality); b.Background = f; return b; }
-            string s = ""; foreach (string w in (g.Name ?? key).Split(' ', '-', ':')) if (w.Length > 0 && s.Length < 2 && char.IsLetterOrDigit(w[0])) s += char.ToUpperInvariant(w[0]); b.SetResourceReference(Border.BackgroundProperty, "Chosen"); TextBlock t = new TextBlock(); t.Text = s; t.FontSize = size * .37; t.FontWeight = FontWeights.SemiBold; t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; b.Child = t; return b;
+            string s = Initials_(g.Name ?? key); b.SetResourceReference(Border.BackgroundProperty, "Chosen"); TextBlock t = new TextBlock(); t.Text = s; t.FontSize = size * .37; t.FontWeight = FontWeights.SemiBold; t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; b.Child = t; return b;
         }
         GameInfo Of(string key) { GameInfo g; if (book.Games.TryGetValue(key, out g) && g != null) return g; Installed.Entry e; if (onDisk.TryGetValue(key, out e)) return e.Game; Owned.Title own; if (mine_.TryGetValue(key, out own)) { g = new GameInfo { Name = own.Name, Source = own.Source, App = own.App, Before = own.Minutes, BeforeFrom = own.Source }; if (own.Last > DateTime.MinValue) g.Last = Store.Stamp(own.Last); return g; } g = new GameInfo(); GameProfile p = config.Game(key); g.Name = p == null ? key : p.Name; return g; }
         string gamePart = "now", memoryPart = "falls";
