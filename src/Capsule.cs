@@ -246,7 +246,7 @@ namespace BoxBox
         void Frames_() { for (int i = 0; reels != null && i < reels.Count && i < 3; i++) { string f = reels[i].File; if (reelPics.ContainsKey(f)) continue; Behind_(delegate { System.Windows.Media.Imaging.BitmapSource b = Thumb_.Of(f, 428, 240); if (b != null) Window.Dispatcher.BeginInvoke(new Action(delegate { reelPics[f] = b; })); }, delegate(string say) { /* the reel shows without its picture */ }); } }
         void Peek_()
         {
-            Sense(); if (example) { if (loadRate <= 0) loadRate = 11.6e6; if (reels == null) reels = SampleReels(); if (rig == null) rig = SampleRig(); if (checks == null) checks = new List<Check>(); }
+            Sense(); if (example) { if (loadRate <= 0) loadRate = 11800000; if (reels == null) reels = SampleReels(); if (rig == null) rig = SampleRig(); if (checks == null) checks = new List<Check>(); }
             else
             {
                 if (palAccount == null) palAccount = Pals.Chosen(Folder); if (pals == null) ReadPals(); if (checks == null) LookAround(); if (reels != null) Frames_(); else if (!readingReels) { readingReels = true; string home = T.Home; Behind_(delegate { List<Reel_> l = Reels.All(home); Window.Dispatcher.BeginInvoke(new Action(delegate { readingReels = false; reels = l; Frames_(); })); }, delegate(string say) { readingReels = false; if (reels == null) reels = new List<Reel_>(); if (reels.Count == 0) reelShut = say; }); }
@@ -276,11 +276,13 @@ namespace BoxBox
         internal const double Words_least = 13; internal static double Shrunk_(double window) { return Math.Min(1, Math.Max(11 / Words_least, window / Drawn_)); }
         /// The bar keeps its size when the page is made smaller, so the page starts lower: its first line stays where it is in a wide window, and so does the fade. The margin over the page, and where the fade starts and ends in its own measures.
         internal static double[] Beneath_(double z) { double top = 86 - 96 * z, end = (90 - top) / z; return new double[] { top, end - 100 / z, end }; }
+        /// Beside the menu, with no game: the whole sentence where it fits, and the short one instead of a cut one.
+        string Nobody_ { get { return Get<StackPanel>("StateWords").MaxWidth < 124 ? Lang.T("Sem jogo") : Lang.T("Nenhum jogo aberto"); } }
         void Zoom_(double window)
         {
             if (window < 1) return; double z = Shrunk_(window); Glass.Zoom = z; Grid veil = Get<Grid>("Veil"); ScaleTransform was = veil.LayoutTransform as ScaleTransform; if (z >= 1) { if (was != null) veil.LayoutTransform = null; } else if (was == null || Math.Abs(was.ScaleX - z) > .001) veil.LayoutTransform = new ScaleTransform(z, z);
             if (under_ != null && !under_.IsFrozen) { double[] at = Beneath_(z); veil.Margin = new Thickness(0, at[0], 0, 0); under_.StartPoint = new Point(0, at[1]); under_.EndPoint = new Point(0, at[2]); }
-            double words = (window - Shut_wide) / 2 - 30 - 22 - 14; /* from the edge to the menu, without the margin, the dot and a gap */ Get<StackPanel>("StateAt").Visibility = If(words > 70); Get<StackPanel>("StateWords").MaxWidth = Math.Max(0, Math.Min(230, words)); // the limit is on the words: a row that is too wide would be cut in the middle of a letter
+            double words = (window - Shut_wide) / 2 - 30 - 22 - 14; /* from the edge to the menu, without the margin, the dot and a gap */ Get<StackPanel>("StateAt").Visibility = If(words > 70); Get<StackPanel>("StateWords").MaxWidth = Math.Max(0, Math.Min(230, words)); if (last != null && last.Game == null && !last.Tuning && config.Has("games")) Say("StatusTitle", Nobody_); // the limit is on the words: a row that is too wide would be cut in the middle of a letter
         }
         void Again_() { if (part_ == null) return; pulling = true; try { if (finding) Find_(); else Open_(part_); } finally { pulling = false; } }
         void WireCapsule()
