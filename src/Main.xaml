@@ -433,7 +433,7 @@
       </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="AdvicePage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
         <TextBlock x:Name="AdviceTitle" Text="Conselhos" Style="{StaticResource Title}" Margin="4,0,0,0"/><TextBlock x:Name="AdviceText" Style="{StaticResource Soft}" FontSize="14.5" Margin="4,6,0,18"/>
-        <StackPanel x:Name="AdviceLeft"/><StackPanel x:Name="AdviceFine" Margin="0,14,0,0"/>
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions><StackPanel x:Name="AdviceLeft"/><StackPanel x:Name="AdviceRight" Grid.Column="2"/></Grid><StackPanel x:Name="AdviceFine" Margin="0,14,0,0"/>
       </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="TasksPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
         <TextBlock x:Name="TasksTitle" Text="Tarefas" Style="{StaticResource Title}" Margin="4,0,0,0"/><TextBlock x:Name="TasksText" Style="{StaticResource Soft}" FontSize="14.5" Margin="4,6,0,18"/>

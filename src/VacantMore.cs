@@ -73,11 +73,6 @@ namespace BoxBox
         }
 
         // ---- the empty states of the pages that have a drawing of their own
-        /// The advices before the first hour measured: how much is left, which game to open, and what can be put right today without measuring.
-        void BareAdvice_(StackPanel to, Sommelier r)
-        {
-            Put_(to, Hours_(r)); StackPanel s = new StackPanel(); s.Children.Add(Top_(Lang.T("O que já dá para conferir hoje"), null)); int hz = HzNow_, best = HzBest_; if (hz > 0) { bool low = best > hz * 1.05; s.Children.Add(Line__(Sure__(!low), string.Format(Lang.T("Tela em {0} Hz"), hz), low ? Lang.T("Aceita ") + best + " Hz" : Lang.T("No máximo dela"), low ? Act(Lang.T("Mudar"), delegate { Settings_("ms-settings:display-advanced"); }) : null)); } foreach (Loads.Room x in Rooms_()) { bool tight = x.Free < x.All / 10; s.Children.Add(Line__(Sure__(!tight), Lang.T("Disco ") + x.Disk.TrimEnd(':'), Drawer.Size(x.Free) + Lang.T(" livres") + (tight ? Lang.T(", quase cheio") : ""), tight ? Act(Lang.T("Ver"), delegate { Settings_("ms-settings:storagesense"); }) : null)); } if (last.FreeGb >= 0) s.Children.Add(Line__(Sure__(last.FreeGb >= Stats.LowMemory), "RAM", Num(last.FreeGb, "0.0") + Lang.T(" GB livres"), null)); Put_(to, Fold__(720, 1, 1, Slab_(s), Meanwhile__(Lang.T("Um jogo para começar a contar"), 4)));
-        }
         /// The cameras, beside the form: what the network already showed, and the kinds that work.
         Border BareCams_(Lan w)
         {
@@ -88,11 +83,6 @@ namespace BoxBox
         {
             StackPanel s = new StackPanel(); s.Children.Add(Top_(Lang.T("Aparelhos em casa"), null)); if (bad != null) s.Children.Add(Note_(bad, "Hot")); if (netWire != null) { s.Children.Add(Line__(Glyph__("\uE977"), Lang.T("Este computador"), netWire[0], null)); if (netWire[1] != null) { string gate = netWire[1]; s.Children.Add(Rule()); s.Children.Add(Line__(Glyph__("\uE839"), Lang.T("Roteador"), gate, Act(Lang.T("Abrir o painel"), delegate { if (!example) Open("http://" + gate); }))); } s.Children.Add(Rule()); }
             s.Children.Add(Line__(Glyph__("\uE721"), Lang.T("E os outros?"), Lang.T("Nome, fabricante e porta aberta de cada um. Um ou dois minutos, e nada sai do computador."), Strong_(Lang.T("Olhar agora"), delegate { if (!example) LookAt_(false); }))); return Slab_(s);
-        }
-        /// The desk without a mouse that can be talked to: what is here, and what the mouse needs to appear.
-        FrameworkElement BareDesk_()
-        {
-            StackPanel s = new StackPanel(); string[] w = MouseBlank(new MouseState { Where = "none" }); s.Children.Add(Large_(w[0], 20)); ((TextBlock)s.Children[0]).TextWrapping = TextWrapping.Wrap; FrameworkElement plug = Line__(Glyph__("\uE962"), Lang.T("No cabo ou no receptor"), Lang.T("Ligue na USB, e ele aparece aqui sozinho."), null); plug.Margin = new Thickness(0, 14, 0, 9); s.Children.Add(plug); s.Children.Add(Rule()); s.Children.Add(Line__(Glyph__("\uE702"), Lang.T("Por Bluetooth"), Lang.T("Só os que falam a língua da marca por ele."), Act(Lang.T("Ver no Windows"), delegate { Settings_("ms-settings:bluetooth"); }))); s.Children.Add(Rule()); s.Children.Add(Line__(Glyph__("\uE713"), Lang.T("Mouse de outra marca"), Lang.T("Velocidade e botões ficam no Windows."), Act(Lang.T("Abrir"), delegate { Settings_("ms-settings:mousetouchpad"); }))); return s;
         }
     }
 }
