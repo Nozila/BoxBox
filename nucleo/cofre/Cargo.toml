@@ -1,0 +1,38 @@
+[package]
+name = "boxbox-cofre"
+description = "Keeps the accounts and keys of the person, and uses them without giving them to who asks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+autobins = false
+
+[dependencies]
+boxbox-sistema = { path = "../sistema" }
+# The sums are never ours. ring closes and signs, argon2 makes a password slow to guess, rustls closes the line.
+ring = { version = "0.17.14", default-features = false, features = ["alloc"] }
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.7.1"
+zeroize = "1.9.2"
+# Finds the code inside a picture that the person gives.
+rqrr = { version = "=0.11.0", default-features = false }
+
+[dev-dependencies]
+qrcode = { version = "=0.15.0", default-features = false, features = ["std"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[[bin]]
+name = "boxbox-cofre"
+path = "src/main.rs"
+
+# Only for the machine of the tests, that is thrown away: it talks with the real one as Box Box would.
+[[bin]]
+name = "prova-do-cofre"
+path = "prova/main.rs"
+test = false
+doc = false

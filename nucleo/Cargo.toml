@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["guarda", "agente", "sistema", "linha"]
+members = ["guarda", "agente", "sistema", "linha", "cofre"]
 
 [workspace.package]
 version = "0.1.0"

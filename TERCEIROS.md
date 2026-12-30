@@ -24,27 +24,46 @@ O código em `nucleo` usa estas bibliotecas, e elas passam a fazer parte de qual
 | Biblioteca | Licença | Para quê |
 |---|---|---|
 | aho-corasick 1.1.5 | Unlicense OR MIT | Parte do regex |
+| argon2 0.6.0 | MIT OR Apache-2.0 | Tornar lento adivinhar a senha mestra do cofre |
 | arrayvec 0.7.9 | MIT OR Apache-2.0 | Parte do rust_decimal |
+| base64ct 1.8.3 | Apache-2.0 OR MIT | Parte do argon2 |
 | bit-set 0.8.0 | Apache-2.0 OR MIT | Parte do fancy-regex |
 | bit-vec 0.8.0 | Apache-2.0 OR MIT | Parte do fancy-regex |
 | bitflags 2.13.3 | MIT OR Apache-2.0 | Parte do security-framework, só no Mac |
+| blake2 0.11.0 | MIT OR Apache-2.0 | Parte do argon2 |
+| block-buffer 0.12.3 | MIT OR Apache-2.0 | Parte do argon2 |
 | cfg-if 1.0.5 | MIT OR Apache-2.0 | Parte do ring |
+| cmov 0.5.4 | Apache-2.0 OR MIT | Parte do argon2 |
 | core-foundation 0.10.1 | MIT OR Apache-2.0 | Parte do rustls-platform-verifier, só no Mac |
 | core-foundation-sys 0.8.7 | MIT OR Apache-2.0 | Parte do rustls-platform-verifier, só no Mac |
+| cpufeatures 0.3.2 | MIT OR Apache-2.0 | Parte do argon2 |
+| crypto-common 0.2.2 | MIT OR Apache-2.0 | Parte do argon2 |
+| ctutils 0.4.9 | Apache-2.0 OR MIT | Parte do argon2 |
+| digest 0.11.3 | MIT OR Apache-2.0 | Parte do argon2 |
 | fancy-regex 0.22.0 | MIT | Entender pedidos com as mesmas expressões do C# |
+| foldhash 0.2.0 | Zlib | Parte do rqrr |
+| g2gen 1.2.3 | MIT/Apache-2.0 | Parte do rqrr |
+| g2p 1.2.3 | MIT/Apache-2.0 | Parte do rqrr |
+| g2poly 1.2.3 | MIT/Apache-2.0 | Parte do rqrr |
 | getrandom 0.2.17 | MIT OR Apache-2.0 | Parte do ring |
+| hashbrown 0.17.2 | MIT OR Apache-2.0 | Parte do rqrr |
+| hybrid-array 0.4.16 | MIT OR Apache-2.0 | Parte do argon2 |
 | libc 0.2.192 | MIT OR Apache-2.0 | Falar com o sistema no Linux e no Mac |
 | log 0.4.35 | MIT OR Apache-2.0 | Parte do rustls-platform-verifier |
+| lru 0.18.5 | MIT | Parte do rqrr |
 | memchr 2.8.4 | Unlicense OR MIT | Parte do regex |
 | num-traits 0.2.19 | MIT OR Apache-2.0 | Parte do rust_decimal |
 | once_cell 1.21.4 | MIT OR Apache-2.0 | Parte do rustls |
 | openssl-probe 0.2.2 | MIT OR Apache-2.0 | Achar a lista de autoridades do sistema, só no Linux |
+| proc-macro2 1.0.113 | MIT OR Apache-2.0 | Parte do rqrr |
+| quote 1.0.47 | MIT OR Apache-2.0 | Parte do rqrr |
 | regex 1.13.2 | MIT OR Apache-2.0 | Travas do agente |
 | regex-automata 0.4.19 | MIT OR Apache-2.0 | Parte do regex |
 | regex-syntax 0.8.12 | MIT OR Apache-2.0 | Parte do regex |
-| ring 0.17.14 | Apache-2.0 AND ISC | As contas da conexão fechada do e-mail |
+| ring 0.17.14 | Apache-2.0 AND ISC | As contas da conexão fechada do e-mail e do cofre de contas |
+| rqrr 0.11.0 | (MIT OR Apache-2.0) AND ISC | Ler o QR do código de 6 dígitos em uma imagem |
 | rust_decimal 1.43.0 | MIT | Contas de dinheiro |
-| rustls 0.23.49 | Apache-2.0 OR ISC OR MIT | A conexão fechada com o servidor de e-mail |
+| rustls 0.23.49 | Apache-2.0 OR ISC OR MIT | A conexão fechada com o servidor de e-mail e com os serviços das chaves |
 | rustls-native-certs 0.8.5 | Apache-2.0 OR ISC OR MIT | Ler as autoridades em que o sistema confia, só no Linux |
 | rustls-pki-types 1.16.0 | MIT OR Apache-2.0 | Parte do rustls |
 | rustls-platform-verifier 0.7.1 | MIT OR Apache-2.0 | Perguntar ao sistema se o servidor é mesmo ele |
@@ -52,12 +71,15 @@ O código em `nucleo` usa estas bibliotecas, e elas passam a fazer parte de qual
 | security-framework 3.7.0 | MIT OR Apache-2.0 | Parte do rustls-platform-verifier, só no Mac |
 | security-framework-sys 2.17.0 | MIT OR Apache-2.0 | Parte do rustls-platform-verifier, só no Mac |
 | subtle 2.6.1 | BSD-3-Clause | Parte do rustls |
+| syn 2.0.119 | MIT OR Apache-2.0 | Parte do rqrr |
 | tinyvec 1.13.3 | Zlib OR Apache-2.0 OR MIT | Parte do unicode-normalization |
+| typenum 1.20.1 | MIT OR Apache-2.0 | Parte do argon2 |
+| unicode-ident 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | Parte do rqrr |
 | unicode-normalization 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | Comparar texto com e sem acento |
 | untrusted 0.9.0 | ISC | Parte do ring |
 | windows-link 0.2.1 | MIT OR Apache-2.0 | Parte do windows-sys |
 | windows-sys 0.61.2 | MIT OR Apache-2.0 | Falar com o Windows |
-| zeroize 1.9.2 | Apache-2.0 OR MIT | Parte do rustls |
+| zeroize 1.9.2 | Apache-2.0 OR MIT | Apagar da memória o que era segredo |
 <!-- fim -->
 
 Onde há escolha, vale a MIT. As que não dão escolha, a ISC, a BSD de três cláusulas e a Apache 2.0, podem ser usadas em um programa com a GPL 3.0. Entra também a biblioteca padrão do [Rust](https://github.com/rust-lang/rust) (MIT ou Apache 2.0). O `Cargo.lock` cita outros pacotes que servem só para compilar ou para partes que o Box Box não liga; eles não vão no executável.

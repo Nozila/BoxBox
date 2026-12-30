@@ -1,0 +1,28 @@
+name: cofre
+on:
+  push:
+    branches: [idiomas, frente-cofre-contas]
+    paths: ['nucleo/cofre/**', 'nucleo/sistema/**', 'nucleo/Cargo.*', '.github/workflows/cofre.yml']
+permissions: { contents: read }
+concurrency: { group: 'cofre-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  cofre:
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, ubuntu-latest, macos-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: { run: { working-directory: nucleo } }
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy
+      - run: cargo test --locked -p boxbox-cofre -p boxbox-sistema --no-fail-fast
+      - run: cargo clippy --locked -p boxbox-cofre -p boxbox-sistema --all-targets -- -D warnings
+        if: ${{ !cancelled() }}
+      - name: A área de transferência de verdade
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: cargo test --locked -p boxbox-sistema --lib -- --ignored --nocapture the_real_clipboard
+      # Only here: the machine is thrown away afterwards. Nothing of this is ever done in the computer of somebody.
+      - name: O cofre como o Windows, e um programa comum tentando ler
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: powershell
+        run: |
+          if (-not $env:GITHUB_ACTIONS) { exit 1 }; & .\cofre\prova\maquina.ps1
