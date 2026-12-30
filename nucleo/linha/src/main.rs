@@ -32,6 +32,8 @@ use boxbox_linha::panel::door::Door;
 use boxbox_linha::panel::{self, Board};
 use boxbox_linha::papers;
 use boxbox_linha::playing::Games;
+use boxbox_linha::plugs::{self, Plugs};
+use boxbox_linha::porter;
 use boxbox_linha::queue::Queue;
 use boxbox_linha::screen::Reader;
 use boxbox_linha::starts;
@@ -68,6 +70,10 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha email                     liga o seu e-mail: leio sem marcar como lido e só mando com o seu sim. email ajuda
                                          mostra como
   boxbox-linha casa                      liga as luzes, o roteador e as câmeras da sua casa. casa ajuda mostra como
+  boxbox-linha programas                 liga programas e serviços de outros (MCP) para a conversa usar, com o seu sim.
+                                         programas ajuda mostra como
+  boxbox-linha visita                    deixa outros programas deste computador perguntarem ao Box Box, só o que você
+                                         permitir. visita ajuda mostra como
   boxbox-linha painel [endereço]         mostra o computador no celular, só para ver
   boxbox-linha --versao                  a versão dele
 
@@ -513,8 +519,9 @@ fn talker<T>(book: Book, stop: &Stop, what: impl FnOnce(&Talker) -> T) -> T {
     let folder = book.clone();
     let mail = Mail::here(book.folder(), stop);
     let ground = Ground::here(book.folder(), stop);
+    let links = Plugs::here(book.folder(), stop);
     let own = |what: &boxbox_agente::own::Own| errands::own(&folder, stop, what);
-    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, own: &own, drawer, mail: &mail, yard: &ground, stop: stop.clone(), minded: &minded, work: WORK };
+    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, own: &own, drawer, mail: &mail, yard: &ground, links: &links, stop: stop.clone(), minded: &minded, work: WORK };
     what(&talker)
 }
 
@@ -600,7 +607,7 @@ fn board(at: Option<&str>) -> End {
 
 /// The commands in English, by the names that the help in English gives.
 fn turned(mut args: Vec<String>) -> Vec<String> {
-    let names = [("do", "faz"), ("plan", "plano"), ("chat", "conversa"), ("talk", "conversa"), ("language", "idioma"), ("notify", "avisa"), ("draw", "desenha"), ("screen", "tela"), ("read", "le"), ("computer", "computador"), ("ai", "ia"), ("mail", "email"), ("home", "casa"), ("panel", "painel"), ("help", "ajuda")];
+    let names = [("do", "faz"), ("plan", "plano"), ("chat", "conversa"), ("talk", "conversa"), ("language", "idioma"), ("notify", "avisa"), ("draw", "desenha"), ("screen", "tela"), ("read", "le"), ("computer", "computador"), ("ai", "ia"), ("mail", "email"), ("home", "casa"), ("programs", "programas"), ("visit", "visita"), ("panel", "painel"), ("help", "ajuda")];
     if let Some(what) = args.first_mut() {
         if let Some((_, to)) = names.iter().find(|n| n.0 == what.as_str()) {
             (*to).clone_into(what);
@@ -631,6 +638,17 @@ fn main() -> ExitCode {
         Some((what, rest)) if what == "casa" => match yard::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
             Ok(says) => End { good: true, ..no(&says) },
             Err(why) => no(&why),
+        },
+        Some((what, rest)) if what == "programas" => match plugs::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
+            Ok(says) => End { good: true, ..no(&says) },
+            Err(why) => no(&why),
+        },
+        Some((what, rest)) if what == "visita" => match Book::here() {
+            None => no("Não achei a sua pasta neste computador, e é nela que essa escolha fica guardada."),
+            Some(book) => within(&book.clone(), || match porter::run(&rest.iter().map(String::as_str).collect::<Vec<_>>(), &book) {
+                Ok(says) => End { good: true, ..no(&says) },
+                Err(why) => no(&why),
+            }),
         },
         Some((what, rest)) if what == "email" => match mail::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
             Ok(says) => End { good: true, ..no(&says) },

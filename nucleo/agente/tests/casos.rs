@@ -8,8 +8,8 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{counsel, knobs, moments, played, stores, term};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
+use boxbox_agente::{counsel, knobs, moments, played, porter, stores, term};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, mcp, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1257,6 +1257,8 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             Some(format!("{} # {}", l.join(" ¦ "), dump(&d)))
         }
         "diz que fez" => yes(chat::claims(s(0))),
+        "programa de outros" => Some(lent(a)),
+        "visita" => Some(visited(a)),
         _ => panic!("nobody answers {what}"),
     }
 }
@@ -1579,6 +1581,87 @@ fn near(kind: &str, a: &str, b: &str) -> bool {
             "quantos riscos" => within(a, b, 5),
             _ => false,
         })
+}
+
+/// The computer that another program asks about.
+struct Near(std::cell::RefCell<diary::Diary>, porter::Measures);
+
+impl porter::Host for Near {
+    fn now(&self) -> Moment {
+        Moment::new(2026, 12, 30, 9, 0).expect("a moment")
+    }
+    fn measures(&self) -> porter::Measures {
+        self.1.clone()
+    }
+    fn games(&self) -> Vec<porter::Game> {
+        Vec::new()
+    }
+    fn diary(&self) -> Result<diary::Diary, String> {
+        Ok(self.0.borrow().clone())
+    }
+    fn edit(&self, change: &mut dyn FnMut(&mut diary::Diary)) -> bool {
+        change(&mut self.0.borrow_mut());
+        true
+    }
+    fn hides(&self) -> Vec<String> {
+        Vec::new()
+    }
+    fn rings(&self, _: &str) {}
+}
+
+/// Another program of this computer at the door: what is hidden, who comes in, and what is answered.
+fn visited(a: &[String]) -> String {
+    const KEY: &str = "chave-de-teste-que-ninguem-adivinha";
+    let s = |i: usize| a.get(i).map_or("", String::as_str);
+    match s(0) {
+        "cobre" => return porter::cover(s(1), &[]),
+        "chaves" => return porter::masked(s(1)),
+        _ => {}
+    }
+    let free = if s(0).starts_with("porta") { "" } else { s(2) };
+    let porch = porter::Porch { on: s(0) != "porta fechada", mark: KEY.to_owned(), free: free.split(',').filter(|f| !f.is_empty()).map(str::to_owned).collect(), ..porter::Porch::default() };
+    let mut p = porter::Porter::default();
+    if s(0).starts_with("porta") {
+        let size = if s(4) == "-" { String::new() } else { format!("\r\nContent-Length: {}", s(4).len()) };
+        let head = format!("{} {} HTTP/1.1{}{size}", s(1), s(2), s(3).split(';').filter(|h| !h.is_empty()).map(|h| format!("\r\n{}", h.replace("CHAVE", KEY))).collect::<String>());
+        let mut near = |body: &str, head: &porter::Head| p.take(body, head, &porch, &beside(""), &mut |_, _| ()).0;
+        let came = porter::Porter::default().admit(&head, &porch, 0, &|k| k == KEY, 0);
+        return match came {
+            Err(code) => code,
+            Ok((head, _)) => near(s(4), &head),
+        }.to_string();
+    }
+    let head = s(1).split(';').filter_map(|h| h.split_once(':')).map(|(n, v)| (n.to_owned(), v.trim().to_owned())).collect();
+    let (code, said) = p.take(s(3), &head, &porch, &beside(s(4)), &mut |_, _| ());
+    format!("{code} {}", said.map_or("nada".to_owned(), |j| j.write()))
+}
+
+fn beside(measures: &str) -> Near {
+    let n: Vec<Option<f64>> = measures.split(' ').map(|v| v.parse().ok().filter(|v: &f64| *v >= 0.0)).chain([None; 12]).collect();
+    let m = porter::Measures { cpu: [n[0], n[1], n[2], n[3]], gpu: [n[4], n[5], n[6], n[7]], video: [n[8], n[9]], memory: [n[10], n[11]], game: None };
+    let d = r#"{"Alarms":[{"Kind":"timer","Text":"bolo","At":"2026-12-30 09:20:00"},{"Kind":"reminder","Text":"ligar para o Leo","At":"2026-12-30 11:00:00"}]}"#;
+    Near(std::cell::RefCell::new(diary::Diary::read(d).expect("a diary")), m)
+}
+
+/// What is accepted as a program of others, what may get an "always", the question, and the shape of the data.
+fn lent(a: &[String]) -> String {
+    let s = |i: usize| a.get(i).map_or("", String::as_str);
+    if s(0) == "liga" {
+        let one = |p: &mcp::Plug| {
+            let env: String = p.env.iter().map(|(n, v)| format!(" {n}={v}")).chain(p.headers.iter().map(|(n, v)| format!(" {n}: {v}"))).collect();
+            format!("{} [{}] {}{env}", p.name, p.id, p.says())
+        };
+        return mcp::parse(s(1)).map_or_else(|why| why, |l| l.iter().map(one).collect::<Vec<_>>().join(" + "));
+    }
+    if s(0) == "forma" {
+        return mcp::shape(&Json::read(s(1)).expect("JSON"), 0).write();
+    }
+    let g = mcp::Gift { name: s(1).to_owned(), about: s(2).to_owned(), shape: s(3).to_owned(), reads: s(0) != "calma sem dizer", free: false };
+    let with = if s(4).is_empty() { Json::Map(Vec::new()) } else { Json::read(s(4)).expect("JSON") };
+    if s(0) == "pergunta" {
+        return mcp::tell(&mcp::Plug { name: "Lua".to_owned(), ..mcp::Plug::default() }, &g, &with).replace('\n', " / ");
+    }
+    if mcp::calm_with(&g, &with) { "sempre" } else { "toda vez" }.to_owned()
 }
 
 fn same(name: &str, all: &str, least: usize) {

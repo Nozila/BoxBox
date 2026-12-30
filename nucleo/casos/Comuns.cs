@@ -331,6 +331,8 @@ namespace BoxBox
                 case "pergunta": return Runner.Asks(a(0)) ? "sim" : "não";
                 case "casa": return Housed_(a(0));
                 case "porta do roteador": return Doored_(a(0));
+                case "programa de outros": return Lent_(a);
+                case "visita": return Visited_(a);
                 case "preço": return Wishes.Cost(a(0), delegate(string url) { return a(url.Contains("storesearch") ? 1 : 2); }, new DateTime(2026, 12, 30, 9, 0, 0));
                 case "ordem": return Reflex.Acts(a(0)) ? "sim" : "não";
                 case "correio": switch (a(0))
@@ -470,6 +472,27 @@ namespace BoxBox
         {
             List<string[]> l = new List<string[]>(); for (int i = 2; a(i) != ""; i++) l.Add(a(i).Split('¦')); Diary d = new Diary(); Around r = new Around(); r.Now = new DateTime(2026, 12, 30, 9, 0, 0); r.Edit = delegate(Action<Diary> e) { e(d); };
             Letters.Fake = delegate { return new Postman_(Posted(l.ToArray())); }; try { string text = a(1), all = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; Reply y = a(0) == "manda" ? Outbox.Answer(text, d, r) : Letters.Answer(text, all, r); return y == null ? "nada" : (y.Later != null ? y.Later() : y.Text).Replace("\n", " / "); } finally { Letters.Fake = null; }
+        }
+
+        /// What is accepted as a program of others, what may get an "always", the question, and the shape of the data.
+        static string Lent_(Func<int, string> a)
+        {
+            if (a(0) == "liga") { string bad; List<Plug> l = Plugs.Parse(a(1), out bad); return bad ?? string.Join(" + ", l.ConvertAll<string>(delegate(Plug p) { string s = p.Name + " [" + p.Id + "] " + p.Says; foreach (KeyValuePair<string, string> x in p.Env) s += " " + x.Key + "=" + x.Value; foreach (KeyValuePair<string, string> x in p.Headers) s += " " + x.Key + ": " + x.Value; return s; }).ToArray()); }
+            if (a(0) == "forma") return Ai.Js().Serialize(Wire.Shape(Ai.Js().DeserializeObject(a(1)), 0));
+            Gift g = new Gift { Name = a(1), About = a(2), Shape = a(3), Reads = a(0) != "calma sem dizer" }; Dictionary<string, object> with = (a(4) == "" ? new Dictionary<string, object>() : Ai.Js().DeserializeObject(a(4))) as Dictionary<string, object>;
+            return a(0) == "pergunta" ? Plugs.Tell(new Plug { Name = "Lua" }, g, with).Replace("\n", " / ") : Calm.Is(g, with) ? "sempre" : "toda vez";
+        }
+
+        /// Another program of this computer at the door: what is hidden, who comes in, and what is answered.
+        static string Visited_(Func<int, string> a)
+        {
+            if (a(0) == "cobre") return Porter.Cover(a(1)); if (a(0) == "chaves") return Sessions.Mask(a(1));
+            Porch porch = new Porch { On = a(0) != "porta fechada", Token = "chave-de-teste-que-ninguem-adivinha" }; Diary diary = new Diary(); Around r = new Around { Now = new DateTime(2026, 12, 30, 9, 0, 0) }; r.Read = delegate { return diary; }; r.Edit = delegate(Action<Diary> c) { c(diary); }; diary.Ring("reminder", "ligar para o Leo", r.Now.AddHours(2)); diary.Ring("timer", "bolo", r.Now.AddMinutes(20));
+            Porter x = new Porter(delegate { return porch; }, delegate { return r; }, delegate { }); Dictionary<string, string> head = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); int code;
+            if (a(0).StartsWith("porta")) { string lines = ""; foreach (string h in a(3).Split(';')) if (h != "") lines += h.Replace("CHAVE", porch.Token) + "\r\n"; Call_(x, a(1), a(2), lines, a(4) == "-" ? null : a(4), out code); return code.ToString(); }
+            foreach (string h in a(1).Split(';')) if (h != "") head[h.Substring(0, h.IndexOf(':'))] = h.Substring(h.IndexOf(':') + 1).Trim(); foreach (string f in a(2).Split(',')) if (f != "") porch.Free.Add(f);
+            if (a(4) != "") { double[] n = Array.ConvertAll<string, double>(a(4).Split(' '), delegate(string s) { return double.Parse(s, CultureInfo.InvariantCulture); }); r.Stats = new Stats { CpuTemp = n[0], CpuUse = n[1], CpuMhz = n[2], CpuWatts = n[3], GpuTemp = n[4], GpuUse = n[5], GpuMhz = n[6], GpuWatts = n[7], VideoUsed = n[8], VideoTotal = n[9], FreeGb = n[10], TotalGb = n[11] }; }
+            object said = x.Take(a(3), head, porch, out code); return code + " " + (said == null ? "nada" : Ai.Js().Serialize(said));
         }
 
         /// How many were read, and every one that is different.

@@ -12,6 +12,7 @@ use crate::goals;
 use crate::json::Json;
 use crate::english;
 use crate::lang::{en, t};
+use crate::mcp::{self, Links};
 use crate::mind::trim;
 use crate::knobs;
 use crate::own::{self, Own};
@@ -83,6 +84,10 @@ pub trait House {
     fn yard(&self) -> Option<&dyn Yard> {
         None
     }
+    /// The programs of others that the person connected. None when this one does not have them.
+    fn links(&self) -> Option<&dyn Links> {
+        None
+    }
     /// Where a command would run: the folder that was said, or the one of the person.
     fn folder(&self, said: &str) -> String;
     fn files(&self, what: &shelf::Files) -> String;
@@ -137,6 +142,7 @@ pub struct Kit<'a> {
 const NOBODY: &str = "Isso precisa de um sim da pessoa, e não há ninguém agora. Continue sem isso e diga o que faltou.";
 
 const ASKED: &str = "Não faço isso na mesma resposta em que li uma página ou um arquivo. Diga à pessoa para pedir isso numa mensagem separada.";
+const NO_TOOL: &str = "Essa ferramenta não existe.";
 const NO_HOUSE: &str = "A casa não está ligada. A pessoa liga com boxbox-linha casa ligar.";
 const NO_MAIL: &str = "O e-mail da pessoa não está ligado. Ela liga com boxbox-linha email ligar.";
 const SILENT: &str = "A IA não respondeu nada. Pergunte de novo.";
@@ -184,6 +190,7 @@ fn begins(what: &str, l: &[&str]) -> bool {
 /// What is said while it works.
 fn label(tool: &str) -> &'static str {
     match tool {
+        mcp::SEEKS | mcp::USES => "Procurando nas suas conexões…",
         "buscar_na_web" => "Buscando na web…",
         "ler_pagina" => "Lendo a página…",
         "jogos_gratis" | "lojas_de_jogos" => "Perguntando às lojas…",
@@ -373,6 +380,9 @@ impl<'a> Kit<'a> {
         let none = |why: &str| why.to_owned();
         if self.part && WHOLE.contains(&name) && name != "dividir_em_partes" {
             return none("Isso é do pedido inteiro, e não de uma parte. Continue sem isso.");
+        }
+        if name == mcp::SEEKS || name == mcp::USES || name.starts_with(mcp::MARK) {
+            return self.outer(name, g);
         }
         match name {
             "dividir_em_partes" => self.split(&s(g, "partes")),
@@ -776,6 +786,41 @@ impl<'a> Kit<'a> {
         !self.closed.get() && !self.outside.get() && shelf::wanted(self.request, &self.house.diary(), self.now)
     }
 
+    /// A tool of others. It runs by itself only when the person set it free and it only looks, and not even that once a file of the person
+    /// was read, because the question itself would carry it out.
+    fn outer(&mut self, name: &str, g: &Json) -> String {
+        let Some(links) = self.house.links() else { return NO_TOOL.to_owned() };
+        let l = links.all();
+        if name == mcp::SEEKS {
+            return mcp::seek(&l, &s(g, "termo"));
+        }
+        let (mut name, mut args) = (name.to_owned(), g.clone());
+        if name == mcp::USES {
+            name = s(g, "nome");
+            args = match g.get("dados") {
+                Some(Json::Map(_)) => g.get("dados").cloned().unwrap_or(Json::Null),
+                Some(Json::Text(t)) if !t.trim().is_empty() => Json::read(t).unwrap_or(Json::Null),
+                _ => Json::Map(Vec::new()),
+            };
+            if !matches!(args, Json::Map(_)) {
+                return "Os dados precisam ser um objeto JSON.".to_owned();
+            }
+            if !name.starts_with(mcp::MARK) {
+                return format!("Use o nome exato que {} devolveu.", mcp::SEEKS);
+            }
+        }
+        let Some((p, gift)) = mcp::find(&l, &name) else { return NO_TOOL.to_owned() };
+        if !gift.free || self.closed.get() || !mcp::calm_with(gift, &args) {
+            if self.alone || self.part {
+                return "Essa ferramenta precisa de um sim da pessoa, e não há ninguém agora. Continue sem ela e diga isso.".to_owned();
+            }
+            return self.wait_of(Some(&p.id), &gift.name, &args, mcp::tell(p, gift, &args), "a pergunta com os dados exatos");
+        }
+        self.outside.set(true);
+        self.house.step(&(t("Consultando ") + &p.name + "…"));
+        links.call(p, &gift.name, &args)
+    }
+
     fn shift(&mut self, g: &Json) -> String {
         let (tool, data, ask) = match self.house.order(&s(g, "acao"), &s(g, "nomes"), &s(g, "para")) {
             Ok(o) => o,
@@ -801,7 +846,12 @@ impl<'a> Kit<'a> {
     }
 
     /// Puts the question to the person, one at a time.
-    fn wait(&mut self, tool: &str, data: &Json, mut ask: String, sees: &str) -> String {
+    fn wait(&mut self, tool: &str, data: &Json, ask: String, sees: &str) -> String {
+        self.wait_of(None, tool, data, ask, sees)
+    }
+
+    /// `plug`: of whose the tool is, when it is not ours.
+    fn wait_of(&mut self, plug: Option<&str>, tool: &str, data: &Json, mut ask: String, sees: &str) -> String {
         if self.alone || self.part {
             return NOBODY.to_owned();
         }
@@ -812,7 +862,10 @@ impl<'a> Kit<'a> {
             ask += &t("\nEsta ideia veio depois de eu ler algo de fora. Só aceite se fizer sentido para você.");
         }
         let kept = self.house.edit(&mut |d| {
-            shelf::waits(d, tool, data, &ask, self.now);
+            match plug {
+                Some(plug) => shelf::waits_of(d, plug, tool, data, &ask, self.now),
+                None => shelf::waits(d, tool, data, &ask, self.now),
+            }
             String::new()
         });
         // What is not written cannot be answered later.
@@ -962,6 +1015,7 @@ impl<'a> Kit<'a> {
     /// Talks to the AI until it stops asking for tools. None when there is no AI.
     pub fn work(&mut self, system: &str, user: &str, think: Think<'a>) -> Option<Result<String, String>> {
         self.think = Some(think);
+        let system = &(system.to_owned() + &self.house.links().map_or(String::new(), |l| mcp::told(&l.all())));
         let saver = self.house.diary().mode() == "saver";
         let (mut rounds, most) = if self.part { (6, 290) } else { (if saver { 3 } else { 5 }, room(&self.house.diary())) };
         let (mut log, mut told) = (String::new(), false);
