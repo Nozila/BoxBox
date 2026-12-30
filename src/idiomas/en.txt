@@ -16983,3 +16983,50 @@ Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou
 O processador segura o jogo em {0} do tempo, com {1} FPS para uma meta de {2}. Esta opção é trabalho dele: um nível abaixo sobra processador para o jogo, sem tirar força dele. Grave um teste antes e outro depois.	The processor holds the game back {0} of the time, with {1} FPS for a goal of {2}. This option is its work: one level lower leaves more processor for the game, without taking any of its strength. Record a test before and another after.
 Feitas	Done
 Mover	Move
+Nada acontecendo agora.	Nothing going on right now.
+A janela está aberta e ninguém mexe há um minuto e meio.	The window is open and nobody has moved for a minute and a half.
+Quieto	Quiet
+Um jogo está aberto.	A game is open.
+A placa passou do próprio limite de calor.	The card went past its own heat limit.
+Surpreso	Surprised
+Três engasgos em dez segundos, ou memória acabando.	Three stutters in ten seconds, or memory running out.
+Pneu furado	Flat tyre
+Queda da placa há menos de meia hora, ou algo que quebrou.	The card crashed less than half an hour ago, or something broke.
+Um jogo abriu ou fechou, ou você agradeceu.	A game opened or closed, or you said thanks.
+Uma IA está montando a resposta ou o próximo passo.	An AI is working out the answer or the next step.
+O microfone está aberto para você.	The microphone is open for you.
+Uma tarefa terminou bem, ou uma medição mostrou ganho.	A task ended well, or a measurement showed a gain.
+A melhor média já medida naquele jogo.	The best average ever measured in that game.
+Curioso	Curious
+Olhando a tela ou abrindo algo para ver.	Looking at the screen, or opening something to see it.
+Em dúvida	In doubt
+Falta uma informação que só você tem.	Something only you know is missing.
+Concentrado	Focused
+Clicando, escrevendo ou montando algo.	Clicking, writing or putting something together.
+Lendo uma página, uma lista ou um arquivo.	Reading a page, a list or a file.
+Pesquisando na internet ou comparando.	Searching the internet or comparing.
+Orgulhoso	Proud
+Terminou, e cada ponto foi conferido.	It is finished, and every point was checked.
+Sem graça	Sheepish
+Ele errou ou não conseguiu.	It got something wrong, or could not do it.
+Piscadela	Wink
+Combinado: lembrete, tarefa, ajuste ou caminho guardado.	Agreed: a reminder, task, setting or routine was saved.
+Cansado	Tired
+Madrugada com você ainda aqui, ou bateria no fim.	The small hours with you still here, or the battery about to end.
+Só continua quando você disser.	It only goes on when you say so.
+Desenhando ou pintando.	Drawing or painting.
+Com pressa	In a hurry
+Já tem outro pedido esperando este acabar.	Another request is waiting for this one to end.
+Desconfiado	Wary
+Isto mexe com dinheiro, senha ou outro assistente.	This involves money, a password or another assistant.
+Aliviado	Relieved
+A placa estava quente demais e esfriou.	The card was too hot and has cooled down.
+Comemorando	Celebrating
+Uma meta inteira foi cumprida.	A whole goal was met.
+Trocando de IA	Switching AI
+A IA da vez parou e a próxima da fila assumiu.	The current AI stopped and the next in line took over.
+Falando	Speaking
+Lendo a resposta em voz alta.	Reading the answer aloud.
+Fora do caminho durante o jogo, depois de uma queda ou quando ele errou.	Out of the way during a game, after a crash, or when it got something wrong.
+Não consegui 	I could not 
+O Windows não deixou 	Windows did not allow 
