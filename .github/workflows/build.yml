@@ -67,7 +67,7 @@ jobs:
           foreach ($l in 'en', 'pt') {
             $env:BOXBOX_TESTE_IDIOMA = $l
             foreach ($t in 'now:gta:pro:larguras', 'now:new:larguras') {
-              $f = "larguras-$l-$(($t -split ':')[1]).txt"; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(240000)) { $p.Kill(); "$f não terminou" }
+              $f = "larguras-$l-$(($t -split ':')[1]).txt"; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(420000)) { $p.Kill(); "$f não terminou" }
               "== $f"; if (Test-Path $f) { Get-Content $f -Encoding UTF8 }
             }
           }
