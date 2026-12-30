@@ -9506,3 +9506,5 @@ Combinado: §task	All set:
  minuto	 minute
 Não achei: esta tela não mostra o preço.	I didn't find it: this screen doesn't show the price.
 Ainda não chegou no número pedido.	It isn't at the number you asked for yet.
+mais de uma mudança	more than one change
+ No mesmo período mudou: 	 Also changed around the same time: 
