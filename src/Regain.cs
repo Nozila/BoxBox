@@ -27,7 +27,7 @@ namespace BoxBox
         {
             string to = Path.Combine(home, name), had = Path.Combine(from, name); if (!Store.Whole(to) || !Store.Whole(had)) return 0; try
             {
-                IDictionary<string, object> mine = Js.DeserializeObject(File.ReadAllText(to)) as IDictionary<string, object>, kept = Js.DeserializeObject(File.ReadAllText(had)) as IDictionary<string, object>, all = mine; if (part != null) { mine = Ai.Get(mine, part) as IDictionary<string, object>; kept = Ai.Get(kept, part) as IDictionary<string, object>; }
+                IDictionary<string, object> mine = Js.DeserializeObject(Crypt.Text(to)) as IDictionary<string, object>, kept = Js.DeserializeObject(Crypt.Text(had)) as IDictionary<string, object>, all = mine; if (part != null) { mine = Ai.Get(mine, part) as IDictionary<string, object>; kept = Ai.Get(kept, part) as IDictionary<string, object>; }
                 int n = mine == null || kept == null ? 0 : Join(mine, kept, kind); return n > 0 && Store.Write(to, Js.Serialize(all), true) ? n : 0;
             }
             catch (ArgumentException) { return 0; } catch (InvalidOperationException) { return 0; }

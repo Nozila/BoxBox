@@ -16,7 +16,7 @@ namespace BoxBox
         {
             string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<bool> home = Doorman.Home_; Func<string, byte[], string> judge = Sentry.Judge; try { Lan.Look(dir); Thinker.Look(dir); Hostile_(); Latches_(); Footage_(); KeptCams_(); AskedCams_(); Scenery_(); Tardy_(); Relays_(); } finally { Lan.Look(null); Thinker.Look(null); Doorman.Home_ = home; Sentry.Judge = judge; forget = false; Smart.Port = ""; Telly.Plain = false; Yard.Fresh("127.0.0.1"); Wipe(dir); }
         }
-        static string Disk_() { string all = ""; foreach (string f in Directory.GetFiles(Lan.Folder)) all += Encoding.UTF8.GetString(File.ReadAllBytes(f)); return all; }
+        static string Disk_() { string all = ""; foreach (string f in Directory.GetFiles(Lan.Folder)) all += Encoding.UTF8.GetString(Crypt.Bytes(f)); /* also what is inside the closed ones: a password has a place of its own */ return all; }
         static bool CamThrows_(Action a) { try { a(); return false; } catch (CamTrouble) { return true; } }
         /// Devices that mean harm, or that are only broken.
         static void Hostile_()

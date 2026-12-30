@@ -81,8 +81,8 @@ namespace BoxBox
             else
             {
                 string url = p.Link; if (id == "telegram") { step(Lang.T("Aponte a câmera do celular para o código, ou abra por aqui."), Act(Lang.T("Abrir no Telegram"), delegate { Open(url); })); step(Lang.T("Toque em Iniciar. Só quem chega com este código, nos próximos 15 minutos, consegue falar comigo."), null); }
-                else if (id == "discord") { step(Lang.T("Coloque o bot em um servidor seu. Pode ser um vazio, criado só para isso."), Act(Lang.T("Escolher o servidor"), delegate { Open(url); })); TextBlock code = Mono(p.Code); string c = p.Code; step(Lang.T("Clique no bot, na lista de membros, e mande este código em mensagem direta. Ele vale por 15 minutos."), Side(code, Act(Lang.T("Copiar"), delegate { Copy_(c); }))); }
-                else { string topic = p.To; step(Lang.T("Instale o app ntfy no celular e aponte a câmera para o código."), null); step(Lang.T("Se preferir, assine este tópico à mão. Quem souber o nome dele lê os avisos, então não mostre a ninguém."), Side(Small(topic), Act(Lang.T("Copiar"), delegate { Copy_(topic); }))); }
+                else if (id == "discord") { step(Lang.T("Coloque o bot em um servidor seu. Pode ser um vazio, criado só para isso."), Act(Lang.T("Escolher o servidor"), delegate { Open(url); })); TextBlock code = Mono(p.Code); string c = p.Code; step(Lang.T("Clique no bot, na lista de membros, e mande este código em mensagem direta. Ele vale por 15 minutos."), Side(code, Act(Lang.T("Copiar"), delegate { Copy_(c, true); }))); }
+                else { string topic = p.To; step(Lang.T("Instale o app ntfy no celular e aponte a câmera para o código."), null); step(Lang.T("Se preferir, assine este tópico à mão. Quem souber o nome dele lê os avisos, então não mostre a ninguém."), Side(Small(topic), Act(Lang.T("Copiar"), delegate { Copy_(topic, true); }))); }
                 if (id != "discord") { FrameworkElement q = QrView(url, 148); DockPanel.SetDock(q, Dock.Right); q.Margin = new Thickness(24, 0, 0, 0); d.Children.Add(q); }
             }
             d.Children.Add(s); return b;
@@ -139,7 +139,7 @@ namespace BoxBox
             {
                 string at = Phones_.Door.Hook("teams"); if (at == null) step(Lang.T("O Teams só entrega em um endereço da internet. Ligue o Painel, aqui em cima, pela Rede do Box Box, e volte."), null); else step(Lang.T("No Azure, em Configuration, cole este endereço em Messaging endpoint."), Side(Small(at), Act(Lang.T("Copiar"), delegate { Copy_(at); }))); step(Lang.T("Guarde o pacote do app e, no Teams, em Apps, Gerenciar seus apps, envie esse arquivo."), Act(Lang.T("Guardar o pacote"), delegate { TeamsPack(p.BotId); }));
             }
-            step((w.Hello ?? Lang.T("No Teams, abra o Box Box e mande este código.")) + Lang.T(" Ele vale por 15 minutos."), Side(Mono(c), Act(Lang.T("Copiar"), delegate { Copy_(c); })));
+            step((w.Hello ?? Lang.T("No Teams, abra o Box Box e mande este código.")) + Lang.T(" Ele vale por 15 minutos."), Side(Mono(c), Act(Lang.T("Copiar"), delegate { Copy_(c, true); })));
         }
         void TeamsPack(string app)
         {
@@ -182,7 +182,7 @@ namespace BoxBox
             }
             else if (d.Line != "on") step(d.Line == null ? Lang.T("Chamando o carteiro…") : d.Line + Lang.T(" Continuo tentando sozinho."), other);
             else if (!d.Invites(now)) step(Lang.T("O convite venceu. Por segurança, ele vale por 15 minutos e três aparelhos."), Side(fresh, other));
-            else { string far = d.Far; step(Lang.T("Aponte a câmera do celular para o código. Não precisa instalar nada nem criar conta."), null); step(Lang.T("Toque em Entrar. Para virar um app, no iPhone: Compartilhar, Adicionar à Tela de Início. No Android: Instalar app, no menu do navegador."), null); step(Lang.T("Sem câmera? Mande o convite para você mesmo e abra no celular. Ele vale por 15 minutos."), Side(Act(Lang.T("Copiar o convite"), delegate { Copy_(far); }), other)); FrameworkElement q = QrView(far, 190); DockPanel.SetDock(q, Dock.Right); q.Margin = new Thickness(24, 0, 0, 0); box.Children.Add(q); }
+            else { string far = d.Far; step(Lang.T("Aponte a câmera do celular para o código. Não precisa instalar nada nem criar conta."), null); step(Lang.T("Toque em Entrar. Para virar um app, no iPhone: Compartilhar, Adicionar à Tela de Início. No Android: Instalar app, no menu do navegador."), null); step(Lang.T("Sem câmera? Mande o convite para você mesmo e abra no celular. Ele vale por 15 minutos."), Side(Act(Lang.T("Copiar o convite"), delegate { Copy_(far, true); }), other)); FrameworkElement q = QrView(far, 190); DockPanel.SetDock(q, Dock.Right); q.Margin = new Thickness(24, 0, 0, 0); box.Children.Add(q); }
             box.Children.Add(s); return box;
         }
         FrameworkElement TailSteps(Door d, DateTime now, bool far)

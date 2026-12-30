@@ -11113,3 +11113,7 @@ Até 2 min	Up to 2 min
 Queda mais longa	Longest drop
 Os números são a ordem em que as câmeras viram, e não o caminho exato.	The numbers are the order in which the cameras saw, not the exact path.
 Processador, em média	Processor, on average
+Este arquivo foi fechado por outra conta do Windows, ou em outro computador.	This file was closed by another Windows account, or on another computer.
+O Windows não conseguiu cifrar agora, então nada foi gravado em texto comum.	Windows could not encrypt right now, so nothing was written in plain text.
+O Windows não abriu agora o que esta conta cifrou.	Windows did not open what this account encrypted right now.
+Isto mudou depois que você aprovou, então não usei. Veja o que é e aperte Tentar de novo, se confiar.	This changed after you approved it, so I did not use it. See what it is and press Try again, if you trust it.
