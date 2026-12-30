@@ -9086,3 +9086,7 @@ Terminou a tarefa “	The task ended: “
 A tarefa que vinha antes foi apagada	The task that came before was deleted
 Nada mais vai ser feito.	Nothing else will be done.
 Sem resposta	No answer
+Aqui fica a descrição que a loja dá para este jogo.	This is where the description from the store goes.
+Estúdio de exemplo	Example studio
+Versão 1.4	Version 1.4
+Menos espera ao carregar e consertos.	Shorter loading and fixes.
