@@ -16983,3 +16983,4 @@ Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou
 O processador segura o jogo em {0} do tempo, com {1} FPS para uma meta de {2}. Esta opção é trabalho dele: um nível abaixo sobra processador para o jogo, sem tirar força dele. Grave um teste antes e outro depois.	The processor holds the game back {0} of the time, with {1} FPS for a goal of {2}. This option is its work: one level lower leaves more processor for the game, without taking any of its strength. Record a test before and another after.
 Feitas	Done
 Mover	Move
+Arquivos	Files
