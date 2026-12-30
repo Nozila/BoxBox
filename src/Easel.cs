@@ -15,7 +15,7 @@ namespace BoxBox
 
     /// Turns a picture into what a hand does with a brush: few colors, the large areas first and with the thick brush, then
     /// around the edge of each one in a single movement, and at last the thin lines. What comes later may cover what came before.
-    internal sealed partial class Easel
+    internal sealed class Easel
     {
         internal const int Side = 640, Sharp = 960; /* for a drawing with small letters: a picture of this size keeps it */ internal const int Most = 2600; public int Wide, High; public List<Coat> Coats = new List<Coat>(); public int Count { get { int n = 0; foreach (Coat c in Coats) n += c.Lines.Count + (c.Pours == null ? 0 : c.Pours.Count); return n; } }
         /// The most it takes, when the bucket cannot be used.
