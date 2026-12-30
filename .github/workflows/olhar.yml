@@ -29,6 +29,13 @@ jobs:
           $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\menu.txt','now:gta:menu','0' -PassThru; $null = $p.Handle
           if (-not $p.WaitForExit(120000)) { $p.Kill(); 'nao terminou' } elseif ($p.ExitCode) { "saiu com $($p.ExitCode)" }
           if (Test-Path fotos\menu.txt) { Get-Content fotos\menu.txt -Encoding UTF8 }; exit 0
+      - uses: actions/checkout@v7
+        with: { ref: 8dcab87bdcc8b61940eb0eec3b40d5cf82f26e59, path: antes }
+      - name: Fotos de antes
+        shell: powershell
+        run: |
+          Push-Location antes; .\build.ps1; Pop-Location; New-Item fotos\antes -ItemType Directory | Out-Null; $env:BOXBOX_TESTE_IDIOMA = 'pt'
+          foreach ($t in 'friends', 'friends:muitos', 'friends:parado', 'net', 'mind', 'loads:steam:mercado') { $p = Start-Process .\antes\BoxBox.exe -ArgumentList '--shot',"fotos\antes\$($t -replace ':', '-').png",$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() } }
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: fotos, path: fotos, retention-days: 3 }
