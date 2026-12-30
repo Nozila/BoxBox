@@ -642,6 +642,17 @@ const EN = {
   "Controle físico": "Real controller",
   "Ligado agora": "Connected now",
   "Ligado a este celular": "Tied to this phone",
+  "Acordar o computador": "Wake the computer",
+  "Acordar": "Wake",
+  "Procurando outro computador ligado na casa…": "Looking for another computer that is on in the house…",
+  "Chamei. Ele leva até um minuto para ligar, e esta página volta sozinha.": "I called it. It takes up to a minute to turn on, and this page comes back by itself.",
+  "Conecte a este celular outro Box Box que fique ligado na mesma casa. É ele que acorda este.": "Connect this phone to another Box Box that stays on in the same house. It is the one that wakes this one.",
+  "O outro computador ainda não viu este na rede. Nele, abra Dia a dia, Rede de casa, e procure com os dois ligados.": "The other computer has not seen this one on the network yet. On it, open Day to day, Home network, and search with both on.",
+  "O outro computador não está com isso ligado. Ligue nele, em Ajustes, Conexões.": "The other computer does not have this on. Turn it on there, in Settings, Connections.",
+  "O outro computador não conseguiu chamar pela rede.": "The other computer could not call through the network.",
+  "Nenhum outro computador da casa respondeu.": "No other computer of the house answered.",
+  "Outro Box Box ligado na mesma casa chama este.": "Another Box Box that is on in the same house calls this one.",
+  "Posso fazer isto?": "May I do this?",
 };
 let now = null; try { now = localStorage.lingua; } catch (e) { } if (now !== 'pt' && now !== 'en') now = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 const L = s => now === 'en' && Object.hasOwn(EN, s) ? EN[s] : s, LOC = () => now === 'en' ? 'en-US' : 'pt-BR';

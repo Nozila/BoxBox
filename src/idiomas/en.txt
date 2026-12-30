@@ -16984,3 +16984,5 @@ O processador segura o jogo em {0} do tempo, com {1} FPS para uma meta de {2}. E
 Feitas	Done
 Mover	Move
 Arquivos	Files
+Acordar os computadores da casa pelo celular	Wake the computers of the house from the phone
+Ligue isto em dois computadores com o Box Box. Quando um dorme, o celular pede e o outro o chama pela rede da casa. O celular passa a guardar o endereço físico da placa de rede. Só acorda se a placa e a BIOS de quem dorme deixarem, e funciona melhor pelo cabo.	Turn this on in two computers with Box Box. When one sleeps, the phone asks and the other one calls it through the network of the house. The phone then keeps the physical address of the network card. It only wakes if the card and the BIOS of the one that sleeps allow it, and it works better by cable.

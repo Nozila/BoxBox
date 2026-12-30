@@ -39,6 +39,19 @@ namespace BoxBox
             }
             finally { Bells.Send = was; Ai.Fake = fake; if (mail != null) mail.Dispose(); try { Directory.Delete(dir, true); } catch (IOException) { } }
         }
+        /// A phone asks one computer of the house to wake another one. What would go to the network stays here.
+        static void Rouse_()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()), was = Lan.Folder; Directory.CreateDirectory(dir); Action<byte[]> send = Telly.Send; Func<string[]> ask = Rouse.Ask; List<byte[]> sent = new List<byte[]>(); try
+            {
+                Lan.Look(dir); Rouse.Forget(); Telly.Send = delegate(byte[] b) { sent.Add(b); }; DateTime now = new DateTime(2026, 12, 29, 22, 0, 0); Door d = new Door(); string mac = "00:11:22:33:44:55"; object[] one = { mac, "AA:BB:CC:DD:EE:01" };
+                Check("acordar outro computador começa desligado", !d.Wake && Rouse.Call(d, one, now) == 403 && sent.Count == 0); d.Wake = true; Check("não chama quem nunca foi visto na casa", Rouse.Call(d, one, now) == 404 && sent.Count == 0); Lan.Edit(delegate(Lan w) { w.All.Add(new Thing { Id = mac, Mac = mac, Ip = "192.168.0.9" }); w.All.Add(new Thing { Id = "ip 192.168.0.7", Ip = "192.168.0.7" }); });
+                Check("chama só o conhecido, com o endereço certo", Rouse.Call(d, one, now) == 200 && sent.Count == 1 && sent[0].Length == 102 && sent[0][5] == 255 && sent[0][7] == 0x11 && sent[0][101] == 0x55); Check("e não repete em seguida", Rouse.Call(d, one, now.AddSeconds(2)) == 429 && sent.Count == 1 && Rouse.Call(d, one, now.AddSeconds(8)) == 200 && sent.Count == 2);
+                foreach (object junk in new object[] { null, "x", new object[0], new object[] { 7 }, new object[] { "00:11:22:33:44" }, new object[] { mac + "\n" + mac }, new object[] { "192.168.0.255" }, new object[] { mac, mac, mac, mac, mac } }) if (Rouse.Call(d, junk, now.AddMinutes(1)) != 400) Check("endereço torto devia ser recusado: " + Ai.Js().Serialize(junk), false); Check("endereço torto não vira chamada", sent.Count == 2);
+                Telly.Send = delegate(byte[] b) { throw new System.Net.Sockets.SocketException(); }; Check("rede que não deixa é dita", Rouse.Call(d, one, now.AddMinutes(2)) == 500); int asked = 0; Rouse.Ask = delegate { asked++; return new string[] { mac }; }; Rouse.Mine(now); Rouse.Mine(now.AddSeconds(30)); Check("o endereço deste computador é lido no máximo uma vez por minuto", Rouse.Mine(now.AddSeconds(50))[0] == mac && asked == 1 && Rouse.Mine(now.AddSeconds(90)) != null && asked == 2);
+            }
+            finally { Telly.Send = send; Rouse.Ask = ask; Rouse.Forget(); Lan.Look(was); try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
         static byte[] Cut_(byte[] b, int at, int n) { byte[] r = new byte[n]; Buffer.BlockCopy(b, at, r, 0, n); return r; }
     }
 }
