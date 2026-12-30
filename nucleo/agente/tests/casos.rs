@@ -9,7 +9,7 @@ use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
 use boxbox_agente::{counsel, knobs, moments, played, stores, term};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, mailman, method, mind, money, native, near, page, papers, parts, photo, post, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1017,6 +1017,19 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "foi aplicado" => landed::applied(s(0), s(1), &rows_of(s(2)), s(3)),
         "quem faz o quê" => landed::role(s(0), s(1)),
         "item do pedido" => landed::entry(s(0), &screen(1), &past(s(2))),
+        "correio" => match s(0) {
+            "servidor" => Some(post::host(s(1)).unwrap_or_else(|why| if why.starts_with("A Microsoft") { "não dá" } else { "inválido" }.to_owned())),
+            "saída" => post::host(s(1)).ok().map(|h| post::outgoing(&h)),
+            "endereço" => yes(post::addressed(s(1))),
+            "palavras" => Some(post::spelled(s(1))),
+            "escreve" => post::writes(s(1)).map(|w| format!("{}{}|{}|{}", if w.reply { "responde " } else { "" }, w.to, w.about.unwrap_or_default(), w.says.unwrap_or_default())),
+            what => {
+                let (letters, now) = ((2..).map(s).take_while(|l| !l.is_empty()).map(str::to_owned).collect::<Vec<_>>(), Moment::parse("2026-12-30 09:00").expect("an hour"));
+                let there = Letters(letters, now);
+                let says = if what == "manda" { post::writes(s(1)).map(|w| post::prepared(&w, &there).map_or_else(|why| why, |d| post::question(&d, ""))) } else { post::asked(s(1)).map(|ask| post::tell(&ask, &there, now)) };
+                says.map(|s| s.replace('\n', " / "))
+            }
+        },
         "contado aqui" => {
             let of: fn(&str, &str) -> Option<String> = match s(0) {
                 "quantos" => counted::tally,
@@ -1143,7 +1156,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "tarefas na hora" => {
             let (from, mut d) = (moment(s(0)), diary::Diary::default());
             tasked(&mut d, &mut from.clone(), s(1));
-            let world = tasks::World { bid: &|_| Err("sem internet".to_owned()), page: &|_| Err("sem internet".to_owned()), acts: &|_| false, does: &|_| tasks::Did::Broke("ninguém".to_owned()) };
+            let world = tasks::World { bid: &|_| Err("sem internet".to_owned()), page: &|_| Err("sem internet".to_owned()), mail: &|_, _| Err("sem internet".to_owned()), acts: &|_| false, does: &|_| tasks::Did::Broke("ninguém".to_owned()) };
             let all = s(2).split(',').map(|m| {
                 let at = from.plus(m.parse::<i64>().expect("minutes") * 60);
                 let say: Vec<String> = tasks::due(&mut d, at, 0).0.into_iter().map(|mut c| {
@@ -1277,6 +1290,45 @@ impl knobs::Panel for Panel_ {
 /// A house with nothing but the diary.
 struct Alone(std::cell::RefCell<diary::Diary>);
 
+/// A box with these letters: "uid¦head¦body" each.
+struct Letters(Vec<String>, Moment);
+
+/// What the server says, and nobody hears what it is told.
+struct Script(std::io::Cursor<Vec<u8>>);
+
+impl std::io::Read for Script {
+    fn read(&mut self, to: &mut [u8]) -> std::io::Result<usize> {
+        self.0.read(to)
+    }
+}
+
+impl std::io::Write for Script {
+    fn write(&mut self, from: &[u8]) -> std::io::Result<usize> {
+        Ok(from.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+impl post::Post for Letters {
+    fn address(&self) -> String {
+        String::new()
+    }
+    fn read(&self, what: &post::Query) -> Result<Vec<post::Letter>, post::Fault> {
+        let l: Vec<Vec<&str>> = self.0.iter().map(|l| l.split('¦').collect()).collect();
+        let mut says = format!("* OK pronto\r\nb1 OK\r\n* 9 EXISTS\r\nb2 OK [READ-ONLY]\r\n* SEARCH {}\r\nb3 OK\r\n", l.iter().map(|p| p[0]).collect::<Vec<_>>().join(" "));
+        for p in &l {
+            says += &format!("* 1 FETCH (UID {} BODY[HEADER.FIELDS (FROM)] {{{}}}\r\n{} BODY[TEXT]<0> {{{}}}\r\n{})\r\n", p[0], p[1].len(), p[1], p[2].len(), p[2]);
+        }
+        let mut wire = Script(std::io::Cursor::new((says + "b4 OK\r\n").into_bytes()));
+        mailman::read(&mut wire, &mailman::Who { address: "", key: "x" }, what, self.1, 0)
+    }
+    fn send(&self, _: &Json) -> String {
+        unreachable!("nobody said yes")
+    }
+}
+
 impl kit::House for Alone {
     fn stopped(&self) -> bool {
         false
@@ -1361,7 +1413,7 @@ fn start_diary(s: &str) -> diary::Diary {
 /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
 fn tasked(d: &mut diary::Diary, now: &mut clock::Moment, all: &str) -> Vec<String> {
     let home = Home { windows: true, ..Home::default() };
-    let able = tasks::Able { acts: &|s| voice::acts(s, &home), lacks: &|_, _| None, battery: &|| true };
+    let able = tasks::Able { acts: &|s| voice::acts(s, &home), lacks: &|_, _| None, battery: &|| true, mail: &|| true };
     all.split('¦').map(|part| {
         let mut x = part.trim();
         if let Some((n, rest)) = x.strip_prefix('+').and_then(|r| r.split_once(' ')) {

@@ -12,6 +12,9 @@ publish.workspace = true
 boxbox-agente = { path = "../agente" }
 boxbox-guarda = { path = "../guarda" }
 boxbox-sistema = { path = "../sistema" }
+# The line to the servers of e-mail, closed to others. Who says that a server is really that server is the system.
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.7.1"
 
 [lints.rust]
 unsafe_code = "forbid"

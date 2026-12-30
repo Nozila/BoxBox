@@ -12,6 +12,7 @@ use boxbox_agente::facts::{bid, rate_at, NO_RATE};
 use boxbox_agente::goals::Goal;
 use boxbox_agente::lang::{t, within};
 use boxbox_agente::page;
+use boxbox_agente::post::Came;
 use boxbox_agente::talk::lower;
 use boxbox_agente::tasks::{Chore, Did, World};
 use boxbox_agente::tr;
@@ -38,6 +39,8 @@ pub struct Work {
     pub turns: fn(&Book, &mut Goal, &Stop) -> bool,
     /// A text of the internet.
     pub get: fn(&str, &Stop) -> Result<String, String>,
+    /// What came in the e-mail from somebody after the last one that was seen.
+    pub mail: fn(&Book, &str, Option<u64>, &Stop) -> Result<Came, String>,
 }
 
 pub struct Crew {
@@ -163,6 +166,7 @@ fn one(book: &Book, mut c: Chore, work: Work, stop: &Stop, tells: &Sender<Notice
     let loud = book.read().is_ok_and(|d| d.mode() != "quiet" && !d.asleep(now));
     let coin = |id: &str| (work.get)(&rate_at(id), stop).and_then(|json| bid(&json, id).ok_or_else(|| t(NO_RATE)));
     let page = |at: &str| (work.get)(&if at.contains("://") { at.to_owned() } else { format!("https://{at}") }, stop).map(|html| page::read(&html, 60_000));
+    let mail = |who: &str, seen: Option<u64>| (work.mail)(book, who, seen, stop);
     let does = |todo: &str| {
         if (work.acts)(todo) {
             let _ = tells.send(Notice { says: tr!("Hora da tarefa: {}. Vou usar a tela.", lower(todo)), loud });
@@ -170,14 +174,14 @@ fn one(book: &Book, mut c: Chore, work: Work, stop: &Stop, tells: &Sender<Notice
         }
         if stop.pressed() { Did::Later(String::new()) } else { (work.does)(book, todo, stop) }
     };
-    let says = c.run(now, Games::here().open(), &World { bid: &coin, page: &page, acts: &work.acts, does: &does });
+    let says = c.run(now, Games::here().open(), &World { bid: &coin, page: &page, mail: &mail, acts: &work.acts, does: &does });
     if stop.pressed() {
         return;
     }
     let kept = book.edit(|d| {
         c.settle(d);
         if let Some(says) = &says {
-            d.heard(false, says, home::now(), &How { apart: true, ..How::default() });
+            d.heard(false, says, home::now(), &How { apart: true, out: c.eye.starts_with("mail|"), ..How::default() });
         }
     });
     let lost = kept.err().map(|why| tr!("Fiz a tarefa, e isso não ficou guardado. {}", why));
@@ -205,7 +209,7 @@ mod tests {
         std::fs::create_dir_all(&folder).expect("a folder");
         home::keep_tongue(&folder, "pt").expect("written");
         let (book, now) = (Book::at(&folder), home::now());
-        let able = Able { acts: &acts, lacks: &|_, _| None, battery: &|| true };
+        let able = Able { acts: &acts, lacks: &|_, _| None, battery: &|| true, mail: &|| true };
         book.edit(|d| {
             let Some(Reply::Asks(data, _)) = tasks::answer("todo dia às 8h abre o YouTube", d, now, &able) else { panic!("no question") };
             tasks::agreed(d, &data, now);
@@ -229,7 +233,7 @@ mod tests {
     #[test]
     fn a_task_is_done_and_told_once() {
         let book = ready("turma");
-        let work = Work { does: |_, todo, _| Did::Acted(format!("Pronto, {todo}.")), acts, turns: |_, _, _| false, get: |_, _| Err("sem internet".to_owned()) };
+        let work = Work { does: |_, todo, _| Did::Acted(format!("Pronto, {todo}.")), acts, turns: |_, _, _| false, get: |_, _| Err("sem internet".to_owned()), mail: |_, _, _, _| Err(String::new()) };
         {
             let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(&book, work));
             assert_eq!(hears(&mut bell, &crew, 2), ["Hora da tarefa: abre o YouTube. Vou usar a tela.", "Fiz “abre o YouTube”: Pronto, Abre o YouTube."]);
@@ -261,6 +265,7 @@ mod tests {
             acts,
             turns: |_, _, _| false,
             get: |_, _| Err(String::new()),
+            mail: |_, _, _, _| Err(String::new()),
         };
         {
             let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(&book, work));

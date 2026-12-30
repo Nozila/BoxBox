@@ -85,7 +85,7 @@ const HELP: &str = "Alguns exemplos do que eu entendo aqui:
 • No computador: o mesmo pedido que você faria com boxbox-linha faz";
 
 const DAILY: &str = "Não entendi de quanto em quanto tempo. Diga assim: toda segunda às 9h me lembra de regar, todo dia 5 às 10h me lembra do aluguel, ou a cada 2 horas me lembra de beber água.";
-pub(crate) const WATCHES: &str = "Ficar de olho nisso eu ainda não faço por aqui: e-mail e lugares ficam no programa com janela, em Agente, Tarefas. Aqui eu vigio arquivos novos, programas, jogos, a bateria, uma cotação ou uma página: me avisa quando a bateria chegar a 20%, quando o jogo fechar me lembra de comer, me avisa quando o dólar passar de 6.";
+pub(crate) const WATCHES: &str = "Ficar de olho nisso eu ainda não faço por aqui: lugares ficam no programa com janela, em Agente, Tarefas. Aqui eu vigio e-mail, arquivos novos, programas, jogos, a bateria, uma cotação ou uma página: me avisa quando a bateria chegar a 20%, quando o jogo fechar me lembra de comer, me avisa quando o dólar passar de 6.";
 const LATER: &str = "Parece um pedido para mais tarde, e não entendi o que fazer sozinho nessa hora. Diga a hora e o pedido, assim: amanhã às 8h abre o YouTube. Se é para agora, peça sem a hora.";
 
 /// The ones with a name, for the test of the English.

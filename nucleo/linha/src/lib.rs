@@ -16,6 +16,7 @@ pub mod knobs;
 pub mod linux;
 pub mod mac;
 pub mod made;
+pub mod mail;
 pub mod panel;
 pub mod papers;
 pub mod pdf;

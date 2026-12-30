@@ -123,6 +123,11 @@ pub(crate) fn latin(c: char) -> Option<u8> {
     if n < 0x80 || (0xA0..0x100).contains(&n) { u8::try_from(n).ok() } else { WINDOWS.iter().position(|w| *w == c).and_then(|i| u8::try_from(i + 0x80).ok()) }
 }
 
+/// And the letter that such a byte is.
+pub(crate) fn unlatin(b: u8) -> char {
+    if (0x80..0xA0).contains(&b) { WINDOWS[usize::from(b - 0x80)] } else { char::from(b) }
+}
+
 /// Excel runs what begins with these signs, so there it stays as text.
 fn quote(v: &str, by: char) -> String {
     let runs = rx!(r"^(?:[=@\t]|[+\-][^\d\s(])").hit(v) && number(v).is_none();

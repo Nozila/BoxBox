@@ -329,6 +329,15 @@ namespace BoxBox
                 case "quem faz o quê": return Landed.Role(a(0), a(1));
                 case "item do pedido": { List<string> past = new List<string>(a(2).Split('|')); return Landed.Entry(a(0), Window_(a(1), "app.exe"), delegate(string n) { return past.Contains(n); }); }
                 case "pergunta": return Runner.Asks(a(0)) ? "sim" : "não";
+                case "correio": switch (a(0))
+                    {
+                        case "servidor": { string h = Letters.Host(a(1)); return h == null ? "não dá" : h == "" ? "inválido" : h; }
+                        case "saída": return Outbox.Server(new Postbox { Address = a(1) });
+                        case "endereço": return Outbox.Address(a(1)) ? "sim" : "não";
+                        case "palavras": return Letters.Words(a(1));
+                        case "escreve": { bool reply; string to, about, say; return Outbox.Split(a(1), out reply, out to, out about, out say) ? (reply ? "responde " : "") + to + "|" + about + "|" + say : null; }
+                        default: return Posted_(a);
+                    }
                 case "contado aqui": switch (a(0)) { case "quantos": return Landed.Tally(a(1), a(2)); case "na frente": return Landed.Lead(a(1), a(2)); case "já acabou": return Landed.Ended(a(1), a(2)); case "acabou": return Landed.Out(a(1), a(2)); case "subiu": return Landed.Rose(a(1), a(2)); case "tem": return Landed.Stocked(a(1), a(2)); case "falta": return Landed.Lacks(a(1), a(2)); case "vizinho": return Landed.Ahead(a(1), a(2)); case "período": return Landed.Period(a(1), a(2)); case "paga": return Landed.Pays(a(1), a(2)); case "a hora de": return Landed.At(a(1), a(2)); case "falta até": return Landed.Until(a(1), a(2)); case "economiza": return Landed.Saves(a(1), a(2)); case "comigo": return Landed.Heads(a(1), a(2)); case "sem preço": return Landed.Unpriced(a(1), a(2)); } break;
                 case "o certo ao lado":
                     {
@@ -434,6 +443,13 @@ namespace BoxBox
             Action<string, string> list = delegate(string name, string fields) { List<string> s = new List<string>(); foreach (object x in (System.Collections.IEnumerable)all[name]) s.Add(string.Join("|", Array.ConvertAll<string, string>(fields.Split(' '), delegate(string f) { return value(((Dictionary<string, object>)x)[f], f); }))); if (s.Count > 0) o.Add(name + ": " + string.Join("; ", s.ToArray())); };
             list("Alarms", "Kind Text At Made"); list("Shopping", "Name Done"); list("Money", "Value Title Group Time Earned"); list("Pacts", "What Mine Due Done Timed"); list("Events", "Title At Minutes"); list("Notes", "Text Time"); list("Memories", "Text Time"); list("Topics", "Name Time Count About Doubt"); list("Talk", "Mine Topic");
             Dictionary<string, object> setup = (Dictionary<string, object>)all["Setup"]; foreach (string n in new string[] { "Refused", "Last", "City", "Name", "Mode" }) { string v = value(n == "Name" || n == "Mode" ? setup[n] : all[n], n); if (v != "" && v != "normal") o.Add(n + ": " + v); } if (d.Unsure) o.Add("Unsure"); return string.Join(" # ", o.ToArray());
+        }
+
+        /// A sentence, and the letters that are in the box: "uid¦head¦body" each.
+        static string Posted_(Func<int, string> a)
+        {
+            List<string[]> l = new List<string[]>(); for (int i = 2; a(i) != ""; i++) l.Add(a(i).Split('¦')); Diary d = new Diary(); Around r = new Around(); r.Now = new DateTime(2026, 12, 30, 9, 0, 0); r.Edit = delegate(Action<Diary> e) { e(d); };
+            Letters.Fake = delegate { return new Postman_(Posted(l.ToArray())); }; try { string text = a(1), all = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; Reply y = a(0) == "manda" ? Outbox.Answer(text, d, r) : Letters.Answer(text, all, r); return y == null ? "nada" : (y.Later != null ? y.Later() : y.Text).Replace("\n", " / "); } finally { Letters.Fake = null; }
         }
 
         /// How many were read, and every one that is different.

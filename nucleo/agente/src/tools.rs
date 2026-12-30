@@ -35,6 +35,8 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("guardar_memoria", "Guarda algo duradouro sobre a pessoa.", &[("texto", true, "frase curta e completa, em terceira pessoa")]),
     ("atualizar_memoria", "Troca uma memória que mudou.", &[("antiga", true, "parte do texto antigo"), ("nova", true, "o texto novo inteiro")]),
     ("esquecer_memoria", "Apaga uma memória.", &[("texto", true, "o que esquecer")]),
+    ("ler_emails", "Os e-mails recebidos da pessoa, só leitura.", &[("de_ou_assunto", false, "nome de quem mandou ou palavra do assunto, vazio para todos"), ("so_nao_lidos", false, "true para só os novos")]),
+    ("escrever_email", "Prepara um e-mail da conta da pessoa. Não envia: ela vê tudo e decide.", &[("para", true, "o endereço, ou o nome de quem já escreveu para ela"), ("assunto", false, "vazio para eu tirar do texto"), ("texto", true, "o e-mail inteiro, pronto, na primeira pessoa"), ("responde", false, "true quando é resposta ao último e-mail dessa pessoa")]),
     ("ver_agenda", "Compromissos de um dia ou de vários.", &[("a_partir_de", false, "0 hoje, 1 amanhã, -1 ontem"), ("dias", false, "de 1 a 31")]),
     ("procurar_na_agenda", "Procura um compromisso pelo nome.", &[("termo", true, "palavra do compromisso")]),
     ("criar_compromisso", "Marca um compromisso, com lembrete.", &[("titulo", true, "o quê"), ("inicio", true, "AAAA-MM-DDTHH:MM"), ("minutos", false, "duração"), ("local", false, "onde")]),
@@ -57,8 +59,6 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
 pub const ELSEWHERE: &[(&str, &str)] = &[
     ("casa", "a casa inteligente"),
     ("rede_e_cameras", "o que é da rede de casa e das câmeras"),
-    ("ler_emails", "ler e-mail"),
-    ("escrever_email", "mandar e-mail"),
 ];
 
 fn known(name: &str) -> bool {
@@ -77,7 +77,7 @@ pub fn listed_for_a_part(windows: bool) -> String {
 }
 
 /// What only the whole request can do.
-pub const WHOLE: [&str; 8] = [craft::TOOL, term::PLUG, "criar_meta", "dividir_em_partes", "agendar_tarefa", "usar_computador", "mexer_em_arquivos", "editar_planilha"];
+pub const WHOLE: [&str; 9] = [craft::TOOL, term::PLUG, "escrever_email", "criar_meta", "dividir_em_partes", "agendar_tarefa", "usar_computador", "mexer_em_arquivos", "editar_planilha"];
 
 fn told(windows: bool, has: impl Fn(&str) -> bool) -> String {
     let mut s = "Para usar ferramentas, responda só com as chamadas, uma por linha, sem mais nada, assim:\nanotar {\"texto\": \"comprar pilhas\"}\nO que elas devolverem chega a você, e só então você responde à pessoa. O campo com * não pode faltar.".to_owned();
@@ -88,7 +88,7 @@ fn told(windows: bool, has: impl Fn(&str) -> bool) -> String {
         }
         s += if fields.is_empty() { "" } else { "." };
     }
-    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": casa inteligente, câmeras, e-mail. Se pedirem, diga isso em uma frase."
+    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": casa inteligente, câmeras. Se pedirem, diga isso em uma frase."
 }
 
 /// The answer to a call of something that this one does not have. None: it has it, or nobody does.

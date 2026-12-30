@@ -43,6 +43,8 @@ pub mod inquiry;
 pub mod json;
 pub mod gauge;
 pub mod keen;
+pub mod mailman;
+pub mod post;
 pub mod kit;
 pub mod knobs;
 pub mod lab;
