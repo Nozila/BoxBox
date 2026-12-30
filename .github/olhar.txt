@@ -5,24 +5,18 @@ desk:mouse
 desk:mic
 desk:off pt
 desk:light pt
-desk:mouse:light pt
 desk:mic:light pt
-desk:mouse:edit
+desk:mouse:edit pt
 desk:mouse:lua pt
-desk:mouse:macro pt
 desk:mouse:asleep pt
 desk:mouse:none pt
-desk:mouse:lendo pt
 desk:mouse:falha pt
-desk:mic:none pt
 desk:mic:lendo pt
-desk:mic:falha pt
+desk:mouse:light pt
 desk:mouse:w=900:h=620 pt
 desk:mic:w=900:h=620 pt
 desk:w=900:h=620 pt
-games
-games:light pt
-games:vazio
-games:lendo pt
-games:lone:all pt
-games:w=1920:h=1040 pt
+desk:mouse:x2 pt
+desk:w=1920:h=1040 pt
+settings:areas
+settings:links pt
