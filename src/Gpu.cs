@@ -143,7 +143,7 @@ namespace BoxBox
         /// Runs elevated, after the single Windows prompt. ts may be null.
         public static int Prepare(string ts)
         {
-            if (ts != null && !ThrottleStop.Valid(ts)) return 2;
+            if (ts != null && !ThrottleStop.Valid(ts)) return 2; if (Escort.Planted(true) != null) return 9; // too late for who already came in with it, and still no reason to go on
             byte[] mine = Escort.Self(Assembly.GetExecutingAssembly().Location, Marshal.GetHINSTANCE(typeof(Setup).Module)); if (mine == null) return 7; /* the folder it opened from is one that anybody writes in: only the very bytes that were allowed go on */ bool old = Directory.Exists(Before.Folder), cooling = false; string folder = New, came = Path.Combine(New, "BoxBox-vindo.exe"), helper = Path.Combine(New, "BoxBox.exe"), was = Path.Combine(Before.Folder, @"ThrottleStop\ThrottleStop.exe"); Directory.CreateDirectory(folder); foreach (string t in new string[] { GpuTask, Before.GpuTask, Steward.Task }) Schtasks("/End /TN \"" + t + "\"");
             try { File.WriteAllBytes(came, mine); if (!Put(came, helper, 10)) return 5; } finally { try { File.Delete(came); } catch (IOException) { } catch (UnauthorizedAccessException) { } } if (!Escort.Shut(folder)) return 8;
             string dll = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"ControlCenter\InsydeDCHU.dll"), own = Path.Combine(folder, "InsydeDCHU.dll"); foreach (string f in new string[] { "InsydeDCHU.dll", Firmware.Newer }) { string from = Path.Combine(Before.Folder, f), to = Path.Combine(folder, f); if (File.Exists(from) && !File.Exists(to)) File.Copy(from, to); } if (File.Exists(dll) && !File.Exists(own)) File.Copy(dll, own);

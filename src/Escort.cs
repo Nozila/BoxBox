@@ -68,6 +68,24 @@ namespace BoxBox
             CloseHandle(p.Thread); try { if (!wait) return 0; int code; WaitForSingleObject(p.Process, uint.MaxValue); return GetExitCodeProcess(p.Process, out code) ? code : -1; } finally { CloseHandle(p.Process); }
         }
 
+        // ---- before the Windows question
+        /// What would let another program in together with ours, before our first line: .NET obeys these variables and a file of settings beside the program, and Windows looks for libraries in that same folder first.
+        /// machine: what an administrator put there for everybody is theirs to decide. null: nothing found. The first word says which kind it is.
+        internal static string[] Planted(IDictionary<string, string> given, IDictionary<string, string> machine, IEnumerable<string> beside, Func<string, bool> windows)
+        {
+            foreach (KeyValuePair<string, string> v in given) { string n = v.Key.ToUpperInvariant(), all; if ((n == "COR_ENABLE_PROFILING" || n.StartsWith("COR_PROFILER") || n.StartsWith("COMPLUS_") || n.StartsWith("APPDOMAIN_MANAGER_") || n == "DEVPATH") && !(machine.TryGetValue(v.Key, out all) && all == v.Value)) return new string[] { "variavel", v.Key }; }
+            foreach (string f in beside) { string n = Path.GetFileName(f), l = n.ToLowerInvariant(); if (l == "boxbox.exe.config" || l == "boxbox.exe.local" || l.EndsWith(".dll") && windows(n)) return new string[] { "arquivo", n }; } return null;
+        }
+        /// asked: this process already has the permission, and looks at what it received; otherwise, at what the one with permission would receive.
+        internal static string[] Planted(bool asked)
+        {
+            Dictionary<string, string> given = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), machine = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); if (asked) Pour(Environment.GetEnvironmentVariables(), given); else { Pour(Microsoft.Win32.Registry.CurrentUser, "Environment", given); Pour(Microsoft.Win32.Registry.CurrentUser, "Volatile Environment", given); } Pour(Environment.GetEnvironmentVariables(EnvironmentVariableTarget.Machine), machine);
+            string sys = Environment.SystemDirectory, net = RuntimeEnvironment.GetRuntimeDirectory(); try { return Planted(given, machine, Directory.GetFileSystemEntries(Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location)), delegate(string n) { return File.Exists(Path.Combine(sys, n)) || File.Exists(Path.Combine(net, n)); }); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; }
+        }
+        static void Pour(System.Collections.IDictionary from, Dictionary<string, string> to) { foreach (System.Collections.DictionaryEntry x in from) to[(string)x.Key] = x.Value as string; }
+        static void Pour(Microsoft.Win32.RegistryKey root, string name, Dictionary<string, string> to) { try { using (Microsoft.Win32.RegistryKey k = root.OpenSubKey(name)) if (k != null) { foreach (string n in k.GetValueNames()) to[n] = Convert.ToString(k.GetValue(n)); foreach (string n in k.GetSubKeyNames()) Pour(k, n, to); } } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } }
+        internal static string Warn(string[] found) { return found[0] == "variavel" ? Lang.T("Não pedi a permissão. A variável ") + found[1] + Lang.T(", na sua conta do Windows, pode fazer outro programa entrar junto com o Box Box. Se você não a usa, apague em Editar as variáveis de ambiente para sua conta e tente de novo.") : Lang.T("Não pedi a permissão. O arquivo ") + found[1] + Lang.T(", na pasta do Box Box, não é meu e pode fazer outro programa entrar junto. Tire esse arquivo de lá e tente de novo."); }
+
         /// One hand on the card at a time, also if the task was ended and started again. null: there is one already.
         internal static FileStream Only(string home) { try { return new FileStream(Path.Combine(home, Lock), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
         /// Somebody in this session is asking now.
