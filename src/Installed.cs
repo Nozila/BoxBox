@@ -80,7 +80,7 @@ namespace BoxBox
         }
         void Start(string key)
         {
-            string s = example ? null : Starter(key, Of(key)); if (s == null) return; string word = Doors.Word(s); if (word != null) { Blizz_(word); return; } string[] order = Doors.Order(s) ?? ItchHall.Order(s); if (order != null) s = order[0]; try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s, order == null ? "" : order[1]); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Say("PickNote", ""); }
+            string s = example ? null : Starter(key, Of(key)); if (s == null) return; string word = Doors.Word(s); if (word != null) { Blizz_(word); return; } string[] order = Doors.Order(s) ?? ItchHall.Order(s); if (order != null) s = order[0]; try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s, order == null ? "" : order[1]); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Owned.Title own; Say("PickNote", s.StartsWith("steam://rungameid/", StringComparison.Ordinal) && mine_.TryGetValue(key, out own) ? Turnstile.Other(Turnstile.Now(), own, Depot.Accounts()) ?? "" : ""); }
             catch (System.ComponentModel.Win32Exception) { Say("PickNote", Lang.T("O Windows não conseguiu abrir este jogo. Abra pela loja dele.")); }
         }
         void ByHand()

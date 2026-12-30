@@ -8291,3 +8291,20 @@ Abri no itch.io a página de 	I opened in itch.io the page of
 . Desinstale nela.	. Uninstall it there.
 Leio os jogos da conta e os instalados. As horas não estão no disco.	I read the games of the account and the installed ones. The hours are not on the disk.
 Leio os instalados. A lista da conta fica cifrada, e as horas não estão no disco.	I read the installed ones. The list of the account is encrypted, and the hours are not on the disk.
+Há um jogo baixando sem a Steam. Pause em Downloads ou espere terminar.	A game is downloading without Steam. Pause it in Downloads or wait for it to finish.
+Feche primeiro o jogo que está aberto na Steam.	First close the game that is open in Steam.
+Fechando a Steam para abrir na conta 	Closing Steam to open it in the account 
+A Steam não fechou. Feche a janela dela e toque de novo.	Steam did not close. Close its window and press again.
+O Windows não deixou escolher a conta da Steam. Troque por ela mesma.	Windows did not allow choosing the Steam account. Switch it in Steam itself.
+A Steam está abrindo na conta 	Steam is opening in the account 
+. Se ela pedir a senha, digite só na janela dela.	. If it asks for the password, type it only in its own window.
+Não achei a Steam neste computador.	I did not find Steam on this computer.
+Já estou trocando a conta. Espere a Steam abrir.	I am already switching the account. Wait for Steam to open.
+A Steam está em outra conta	Steam is in another account
+A Steam está na conta 	Steam is in the account 
+. Quem jogou este foi 	. This one was played by 
+. Para trocar, toque em Jogar com esta, na lista de contas.	. To switch, press Play with this one, in the list of accounts.
+Em uso na Steam	In use in Steam
+Jogar com esta	Play with this one
+Abre a Steam nesta conta e depois o jogo. Ela passa a abrir nesta conta.	Opens Steam in this account and then the game. Steam will open in this account from now on.
+Fecha a Steam e abre nesta conta, e depois o jogo. Ela passa a abrir nesta conta, e o que estava baixando continua depois.	Closes Steam and opens it in this account, and then the game. Steam will open in this account from now on, and what was downloading continues later.
