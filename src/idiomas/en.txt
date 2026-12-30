@@ -16994,3 +16994,16 @@ Mover	Move
  Só desta vez: desta ferramenta eu pergunto sempre.	 Just this once: about this tool I always ask.
   diz que só consulta, mas pergunto sempre	  says it only looks, but I always ask
   pergunto sempre: pode mudar algo	  I always ask: it may change something
+ virou 	 is now 
+ copiado para 	 copied to 
+ copiados para 	 copied to 
+Voltei os arquivos, mas não consegui gravar isso no disco.	I put the files back, but could not write that down on the disk.
+ está em uso ou o Windows não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 is in use, or Windows did not allow it. Close it and say “undo the files” again.
+ estão em uso ou o Windows não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 are in use, or Windows did not allow it. Close them and say “undo the files” again.
+Não tirei nenhuma cópia	I took no copy away
+Mandei 1 cópia	I sent 1 copy
+ cópias	 copies
+. Deixei as que já mudaram ou ficaram sem o original.	. I left the ones that have changed or have lost the original.
+“desfaz os arquivos”	“undo the files”
+Não consegui gravar a lista do desfazer, então não mexi em nada.	I could not write down how to undo it, so I touched nothing.
+Ele separa os arquivos soltos por tipo ou por mês, na hora. Nunca apaga, nunca escreve por cima e desfaz tudo, mesmo depois de reiniciar.	It sorts the loose files by type or by month, at once. It never deletes, never writes over anything and undoes it all, even after a restart.
