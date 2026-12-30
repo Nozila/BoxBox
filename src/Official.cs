@@ -5,8 +5,8 @@ using System.Text.RegularExpressions;
 
 namespace BoxBox
 {
-    /// Asks the maker of this computer which drivers it publishes for this very model, in the same lists its own program reads. Only ASUS and Lenovo answer a program without a key: Gigabyte and MSI refuse it, and Dell and HP publish packed files.
-    /// Nothing is downloaded or installed, and the model is the only thing that goes out, when the person asks to look.
+    /// Asks the maker of this computer which drivers it publishes for this very model, in the same lists its own program reads. Only ASUS and Lenovo answer a program without a key: Gigabyte and MSI refuse it, and the packed files of Dell and HP are read in Packed.
+    /// Nothing is downloaded or installed, and the model is the only thing that goes out, when the person asks to look or, with that left on in the settings, once a day.
     static class Official
     {
         internal const string Lenovo = "https://download.lenovo.com/"; const int Most = 40;
@@ -19,10 +19,10 @@ namespace BoxBox
         }
         static string Here() { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS")) { if (k == null) return null; Func<string, string> of = delegate(string n) { return k.GetValue(n) as string; }; string maker = of("SystemManufacturer"); return Who(Makers.Nameless(maker) ? of("BaseBoardManufacturer") : maker, of("SystemProductName"), of("BaseBoardProduct")); } }
         /// Never undoes the answer of Windows Update: a maker that does not answer only adds nothing.
-        internal static void Ask(List<Drive_> mine) { try { Ask(mine, Here()); } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } }
+        internal static void Ask(List<Drive_> mine) { Packed.Ask(mine); /* Dell and HP */ try { Ask(mine, Here()); } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } }
         internal static void Ask(List<Drive_> mine, string who) { if (who == null) return; string[] p = who.Split('|'); if (p[0] == "lenovo") AskLenovo(mine, p[1]); else AskAsus(mine, p[1]); }
         /// Only a newer one is an offer, and the newest of all of them stays.
-        static void Offer(Drive_ d, string version, DateTime? when) { Version a, b, c; if (!Version.TryParse(version, out a) || !Version.TryParse(d.Version, out b) || a <= b || d.Offer != null && Version.TryParse(d.Offer, out c) && c >= a) return; Drive_ t = new Drive_ { Version = d.Version, Date = d.Date, Offer = version, OfferDate = when }; if (t.Newer <= 0) return; d.Offer = version; d.OfferDate = when; }
+        internal static void Offer(Drive_ d, string version, DateTime? when) { Version a, b, c; if (!Version.TryParse(version, out a) || !Version.TryParse(d.Version, out b) || a <= b || d.Offer != null && Version.TryParse(d.Offer, out c) && c >= a) return; Drive_ t = new Drive_ { Version = d.Version, Date = d.Date, Offer = version, OfferDate = when }; if (t.Newer <= 0) return; d.Offer = version; d.OfferDate = when; }
 
         // ---- Lenovo: one list for the type of machine, and one page for each package, with the parts it serves
         static void AskLenovo(List<Drive_> mine, string type)

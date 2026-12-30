@@ -30,6 +30,21 @@ namespace BoxBox
         internal static string Ea(List<string> ids, Predicate<string> speaks) { return ids.Count == 0 ? null : speaks("origin2") ? "origin2://game/launch?offerIds=" + string.Join(",", ids.ToArray()) : speaks("link2ea") ? "link2ea://launchgame/" + ids[0] : null; }
         internal static bool Speaks(string way) { try { using (RegistryKey k = Registry.ClassesRoot.OpenSubKey(way)) return k != null && k.GetValue("URL Protocol") != null; } catch (System.Security.SecurityException) { return false; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
 
+        // ---- a store that is asked by its own program, with an order, and not by an address
+        const string GogMark = "gog-run:"; // only between the parts of this program: Windows does not know it
+        /// The games GOG Galaxy itself takes care of here. One that came from an installer without it is not there, and opens as it always did.
+        internal static HashSet<string> Kept(string file) { HashSet<string> l = new HashSet<string>(); if (file != null && File.Exists(file)) Galaxy.Open(file, false, delegate(IntPtr db) { Galaxy.Ask(db, "SELECT DISTINCT productId FROM InstalledBaseProducts", delegate(string[] r) { if (Regex.IsMatch(r[0] ?? "", @"^\d{1,20}$")) l.Add(r[0]); }); }); return l; }
+        /// Through Galaxy the hours count, the achievements arrive and the saves go to the cloud, which the program of the game alone does not do. null: it opens by its own program.
+        internal static string Gog(string id, string folder, HashSet<string> kept) { return id == null || !kept.Contains(id) || string.IsNullOrEmpty(folder) || folder.IndexOfAny(new char[] { '"', '|' }) >= 0 ? null : GogMark + id + "|" + folder.TrimEnd('\\'); }
+        static string GalaxyExe { get { try { using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\GOG.com\GalaxyClient\paths")) { string d = k == null ? null : k.GetValue("client") as string, f = string.IsNullOrEmpty(d) ? null : Path.Combine(d.Trim('"'), "GalaxyClient.exe"); return f != null && File.Exists(f) ? f : null; } } catch (System.Security.SecurityException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } return null; } }
+        internal static HashSet<string> Kept() { return GalaxyExe == null ? new HashSet<string>() : Kept(Galaxy.Where); }
+        /// The program and what is said to it, for a door that is an order. null: it is an address or a program, and Windows opens it as it is. The words are the ones of the shortcuts GOG makes (Playnite, GogLibrary.cs).
+        internal static string[] Order(string door, string galaxy)
+        {
+            if (door == null || !door.StartsWith(GogMark, StringComparison.Ordinal)) return null; string[] p = door.Substring(GogMark.Length).Split('|'); return galaxy == null ? new string[] { "goggalaxy://openGameView/gog_" + p[0], "" } : new string[] { galaxy, "/launchViaAutostart /gameId=" + p[0] + " /command=runGame /path=\"" + p[1] + "\"" };
+        }
+        internal static string[] Order(string door) { return Order(door, GalaxyExe); }
+
         // ---- Battle.net
         /// What Windows calls each game, and the word Battle.net opens it by. Only what Playnite (BattleNetGames.cs) and LBK Launcher (battlenet-exec-codes.ts) both say. One that is not here is opened by its own program, as before.
         static readonly string[] Codes = { "wow|WoW", "diablo3|D3", "s1|S1", "s2|S2", "hs_beta|WTCG", "heroes|Hero", "prometheus|Pro", "viper|VIPR", "odin|ODIN", "w3|W3", "lazarus|LAZR", "zeus|ZEUS", "wlby|WLBY", "osi|OSI", "rtro|RTRO", "fore|FORE", "anbs|ANBS", "auks|AUKS", "fenris|Fen", "w1r|W1R", "w2r|W2R", "gryphon|GRY" };
@@ -43,12 +58,23 @@ namespace BoxBox
         internal static string Client(IEnumerable<Rivals.Entry> all, Predicate<string> there) { foreach (Rivals.Entry e in all) { if (!Regex.IsMatch(e.Remove ?? "", @"--uid=battle\.net(?:\s|""|$)", RegexOptions.IgnoreCase) || string.IsNullOrEmpty(e.Folder)) continue; string f = Path.Combine(e.Folder, "Battle.net.exe"); if (there(f)) return f; } return null; }
         static int Alive() { Process[] l = Process.GetProcessesByName("Battle.net"); foreach (Process p in l) p.Dispose(); return l.Length; }
         static void Begin(string exe, string how) { using (Process.Start(new ProcessStartInfo(exe, how) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe) })) { } }
-        /// It only listens when it is whole: closed, it is opened first and given time, the way Playnite does. null: asked. Never on the thread of the window.
-        internal static string Play(string exe, string word, Func<int> alive, Action<string, string> begin, Action<int> wait)
+        /// It only listens when it is whole: closed, it is opened first and given time, the way Playnite does; asking for the account, it is waited for, and the person signs in once instead of coming back here to click again.
+        /// Even open, it may take the first order only to show the page of the game (told of --exec in the reports of OriginSteamOverlayLauncher), so while no program of the game appears the order is given again, twice at most.
+        /// runs: is a program of the game open? tell: what the person reads meanwhile. null: it opened. Never on the thread of the window.
+        internal static string Play(string exe, string word, Func<int> alive, Action<string, string> begin, Action<int> wait, Func<bool> runs, Action<string> tell)
         {
-            try { if (alive() == 0) { begin(exe, ""); int n = 0; while (alive() < 5 && n++ < 60) wait(1000); if (alive() < 5) return Lang.T("A Battle.net demorou a abrir. Se ela pedir a conta, entre e toque em Jogar de novo."); wait(5000); } begin(exe, "--exec=\"launch " + word + "\""); return null; } catch (System.ComponentModel.Win32Exception) { return Lang.T("O Windows não conseguiu abrir a loja: ") + "Battle.net."; }
+            try
+            {
+                if (runs()) return null; if (alive() == 0) { begin(exe, ""); int n = 0; while (alive() < 5 && n++ < 240) { if (n == 30) tell(Lang.T("Se a Battle.net pedir a conta, entre nela. Depois eu abro o jogo, sem você tocar em Jogar de novo.")); wait(1000); } if (alive() < 5) return Lang.T("A Battle.net não terminou de abrir. Entre na sua conta nela e toque em Jogar de novo."); wait(5000); }
+                foreach (int rest in new int[] { 16, 30, 30 }) { begin(exe, "--exec=\"launch " + word + "\""); for (int i = 0; i < rest; i += 2) { wait(2000); if (runs()) return null; } if (alive() == 0) break; } return Lang.T("Pedi à Battle.net e o jogo não apareceu. Veja a janela dela: pode haver uma atualização ou um aviso esperando.");
+            }
+            catch (System.ComponentModel.Win32Exception) { return Lang.T("O Windows não conseguiu abrir a loja: ") + "Battle.net."; }
         }
-        internal static string Play(string word) { string exe = Client(Rivals.Listed(), File.Exists); return exe == null ? Lang.T("Não achei o programa da Battle.net neste computador.") : Play(exe, word, Alive, Begin, Thread.Sleep); }
+        static int asking;
+        internal static string Play(string word, Action<string> tell)
+        {
+            if (Interlocked.CompareExchange(ref asking, 1, 0) != 0) return Lang.T("Já pedi à Battle.net. Espere o jogo aparecer."); try { string exe = Client(Rivals.Listed(), File.Exists); if (exe == null) return Lang.T("Não achei o programa da Battle.net neste computador."); Loads.Load x = Rivals.All(false).Find(delegate(Loads.Load y) { return y.Source == "Battle.net" && Word(Blizzard(y.App)) == word; }); bool asked = false; /* a game whose folder is not known cannot be seen opening: one order, as before */ return Play(exe, word, Alive, delegate(string e, string how) { asked |= how != ""; Begin(e, how); }, Thread.Sleep, delegate { return x == null ? asked : Rivals.Runs(x); }, tell); } finally { Interlocked.Exchange(ref asking, 0); }
+        }
 
         // ---- Xbox
         [StructLayout(LayoutKind.Sequential, Pack = 4, CharSet = CharSet.Unicode)] struct Identity { public uint Reserved, Kind; public ulong Version; public string Name, Publisher, Resource, PublisherId; }
@@ -82,7 +108,7 @@ namespace BoxBox
         /// Battle.net is asked away from the window: when it is closed, it takes up to a minute to listen.
         void Blizz_(string word)
         {
-            string at = game; Say("PickNote", Lang.T("Pedindo à Battle.net. Se ela estiver fechada, abro primeiro.")); ThreadPool.QueueUserWorkItem(delegate { string bad; try { bad = Doors.Play(word); } catch (Exception e) { bad = e.Message; } Window.Dispatcher.BeginInvoke(new Action(delegate { if (game == at) Say("PickNote", bad ?? ""); })); });
+            string at = game; Say("PickNote", Lang.T("Pedindo à Battle.net. Se ela estiver fechada, abro primeiro.")); ThreadPool.QueueUserWorkItem(delegate { string bad; try { bad = Doors.Play(word, delegate(string s) { Window.Dispatcher.BeginInvoke(new Action(delegate { if (game == at) Say("PickNote", s); })); }); } catch (Exception e) { bad = e.Message; } Window.Dispatcher.BeginInvoke(new Action(delegate { if (game == at) Say("PickNote", bad ?? ""); })); });
         }
     }
 }

@@ -30,6 +30,8 @@ namespace BoxBox
         public void End(int state, string said) { if (said != null) Text(3500, 24000, said); view.Write(24, Clock().Ticks); view.Write(0, state); }
         /// The person wants it to stop. Whoever is thinking sees it in a moment, and only if it is still the same request.
         public void Stop() { view.Write(12, Id); } public bool Stopping { get { int id = view.ReadInt32(12); return id != 0 && id == Id && Going(State); } }
+        /// The bar says whether it is showing this one: Seen when it is, Refused when it cannot, because somebody is writing on it or it is showing something else. Whoever thinks looks at both, so that what was asked always shows up somewhere.
+        internal void See() { view.Write(36, Id); } internal void Refuse() { view.Write(40, Id); } internal bool Seen { get { return Id != 0 && view.ReadInt32(36) == Id; } } internal bool Refused { get { return Id != 0 && view.ReadInt32(40) == Id; } }
         static bool Going(int s) { return s == Hearing || s == Thinking || s == Answering; }
         /// Something is going on, and the process that does it is there: one that fell does not go on "thinking" for ever.
         public bool Live { get { if (!Going(State)) return false; int id = Owner; if (id == Process.GetCurrentProcess().Id) return true; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }
@@ -65,7 +67,11 @@ namespace BoxBox
     /// One request made by voice, from being understood to being answered. Over: it was answered, stopped or joined to a longer one, and only the first of the three happens.
     sealed class Errand
     {
-        internal readonly string Text; internal readonly Tether Tether = new Tether(); internal volatile bool Kept; volatile bool over; internal Errand(string text) { Text = text; } internal bool Over { get { return over; } }
+        internal readonly string Text; internal readonly Tether Tether = new Tether(); internal volatile bool Kept; Line asked; /* the sentence of it, in the conversation */ volatile bool over; internal Errand(string text) { Text = text; } internal bool Over { get { return over; } }
+        /// Written once in the conversation.
+        internal void Keep(Diary d, string text, DateTime now) { if (Kept) return; Kept = true; d.Aloud = true; d.Heard(true, Talk.Upper(text), now); asked = d.Talk[d.Talk.Count - 1]; }
+        /// What is answered to it, where it was asked, even if another subject was talked of while it was being thought about.
+        internal void Says(Diary d, string text, DateTime now, List<string> with) { d.Under(asked, text, now, with); }
         /// True for the one that ended it.
         internal bool End() { lock (Tether) { if (over) return false; return over = true; } }
         internal bool Stop() { bool mine = End(); if (mine) Tether.Cut(); return mine; }

@@ -260,8 +260,9 @@ namespace BoxBox
         public CpuSetup Cpu { get; set; } // choices for the processor only in this game, null = the ones for all games
         public Dictionary<string, int> Card { get; set; } // the same for a card of AMD or of Intel
         public ScreenLook Look { get; set; } public int Watts { get; set; } // how the screen is in this game, null = as it is; share of the energy limit, 0 = the general one
+        public int Panel { get; set; } // the overlay only in this game: 0 as in the others, or the level plus one
         public int MaxClock { get; set; } // MHz the graphics chip may reach in this game, 0 = free
-        public void Repair(string exe) { if (Cpu != null) Cpu.Repair(); if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); Watts = GpuLimits.Watts(Watts); if (Look != null) { Look.Repair(); if (Look.Empty) Look = null; } if (Goal < 30 || Goal > 360) Goal = 0; if (Kind != "fast" && Kind != "calm") Kind = null; }
+        public void Repair(string exe) { if (Cpu != null) Cpu.Repair(); if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); Watts = GpuLimits.Watts(Watts); if (Look != null) { Look.Repair(); if (Look.Empty) Look = null; } if (Goal < 30 || Goal > 360) Goal = 0; if (Panel < 0 || Panel > Hud.Own + 1) Panel = 0; if (Kind != "fast" && Kind != "calm") Kind = null; }
     }
 
     public sealed class Config
@@ -363,8 +364,7 @@ namespace BoxBox
             }
             GpuBad = Math.Max(0, GpuBad); GpuOffset = GpuLimits.Offset(GpuBad > 0 ? Math.Min(GpuOffset, Math.Max(0, GpuBad - 30)) : GpuOffset);
             if (Overlay < 0 || Overlay > BoxBox.Hud.Own) Overlay = 0; if (Corner < 0 || Corner > 3) Corner = 0; if (Hud == null) { Hud = new Hud(); Hud.X = Corner % 2 * 100; Hud.Y = Corner / 2 * 100; } Hud.Repair(); if (TestSeconds != 30 && TestSeconds != 120) TestSeconds = 60;
-            if (Layout < 4) { Layout = 4; if (Shape == "arco") Shape = ""; if (Palette == "lima") Palette = ""; } // the old mark was written here even for who never chose it; whoever wants it back can still pick it
-            Palette = BoxBox.Palette.Get(Palette).Id; Shape = Form.Get(Shape).Id;
+            Layout = Math.Max(Layout, 4); Palette = BoxBox.Palette.All[0].Id; Shape = Form.All[0].Id; // both are read only so that an older file opens: the identity is one, and any other name goes back to it
             Effect = EffectInfo.Get(Effect).Id;
             Fps = Fps <= 8 ? 8 : (Fps <= 20 ? 15 : 30);
             IdleMinutes = Math.Max(0, IdleMinutes);
@@ -559,12 +559,8 @@ namespace BoxBox
 
                 double alone = Idle(); // each color costs about 2 ms inside the maker's driver, so nobody at the computer means fewer of them
                 double step = 1.0 / Repose.Even(Repose.Light(c.Fps, Gentle, alone, c.Effect, s.Speed, s.Colors.Count, cost), c.Effect, s.Speed, s.Brightness / 100), wait = -1;
-                if (failures >= 10 || blind && !c.Match) wait = 2; // do not hammer a firmware that is saying no, nor work for nobody
-                else if (still > .5)
-                {
-                    bool waits = c.Effect == "static" || c.Effect == "typing" || c.Effect == "keys"; // these are woken by a key or a new setting
-                    wait = dim == 0 && !visible || waits && dim == 1 && visible ? 1 : .1;
-                }
+                if (failures >= 10) wait = 2; else if (blind && !c.Match) wait = 10; // do not hammer a firmware that is saying no, nor work for nobody: there is no light of ours to change
+                else if (still > .5) wait = Repose.Still(c.Effect, visible, dim, locked || !c.On);
                 if (wait > 0) { due = -1; wake.WaitOne((int)Math.Max(1, wait * 1000)); continue; }
                 real = clock.Elapsed.TotalSeconds; due = Metre.Next(now, real, step); if (pace.Wait(due - real)) due = -1;
             }

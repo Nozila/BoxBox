@@ -14,7 +14,7 @@ namespace BoxBox
     sealed partial class Ui
     {
         Journey running; DateTime runningStamp; Dictionary<string, Journey> walked; DateTime walkedStamp; readonly HashSet<string> unfolded = new HashSet<string>(); // unfolded: what the person opened, a whole request or one step of it
-        Border liveCard; TextBlock liveNow, liveWhy, liveNext, liveTime; StackPanel liveRows; readonly List<string> liveSigns = new List<string>();
+        Border liveCard; Face liveFace; TextBlock liveNow, liveWhy, liveNext, liveTime; StackPanel liveRows; readonly List<string> liveSigns = new List<string>();
         /// Once in each round of the window. It tells the agent that somebody is looking, and without that nothing is written.
         void Follow_()
         {
@@ -34,14 +34,14 @@ namespace BoxBox
         // ---- the one of now
         void LiveCard_(StackPanel to, Journey j)
         {
-            liveSigns.Clear(); StackPanel s = new StackPanel(); s.Margin = new Thickness(16, 12, 16, 12); DockPanel head = new DockPanel(); liveTime = Small(""); liveTime.VerticalAlignment = VerticalAlignment.Top; liveTime.Margin = new Thickness(16, 1, 0, 0); DockPanel.SetDock(liveTime, Dock.Right); head.Children.Add(liveTime); Ellipse dot = new Ellipse(); dot.Width = dot.Height = 9; dot.VerticalAlignment = VerticalAlignment.Top; dot.Margin = new Thickness(3, 6, 12, 0); dot.SetResourceReference(Shape.FillProperty, "Accent"); DockPanel.SetDock(dot, Dock.Left); head.Children.Add(dot);
+            liveSigns.Clear(); StackPanel s = new StackPanel(); s.Margin = new Thickness(16, 12, 16, 12); DockPanel head = new DockPanel(); liveTime = Small(""); liveTime.VerticalAlignment = VerticalAlignment.Top; liveTime.Margin = new Thickness(16, 1, 0, 0); DockPanel.SetDock(liveTime, Dock.Right); head.Children.Add(liveTime); liveFace = Talker_(Going_(j)); liveFace.Margin = new Thickness(-2, 0, 12, 0); DockPanel.SetDock(liveFace, Dock.Left); head.Children.Add(liveFace);
             StackPanel words = new StackPanel(); liveNow = new TextBlock(); liveNow.FontSize = 15.5; liveNow.FontWeight = FontWeights.SemiBold; liveNow.TextWrapping = TextWrapping.Wrap; AutomationProperties.SetLiveSetting(liveNow, AutomationLiveSetting.Polite); liveWhy = Small(""); liveNext = Small(""); foreach (TextBlock t in new TextBlock[] { liveWhy, liveNext }) t.Margin = new Thickness(0, 2, 0, 0); words.Children.Add(liveNow); words.Children.Add(liveWhy); words.Children.Add(liveNext); head.Children.Add(words); s.Children.Add(head); liveRows = new StackPanel(); liveRows.Margin = new Thickness(-8, 8, -8, 0); s.Children.Add(liveRows); liveCard = Plate_(s); liveCard.MinWidth = 380; LiveNow_(j); to.Children.Add(liveCard);
         }
         static void Put_(TextBlock t, string s) { if (t.Text != (s ?? "")) t.Text = s ?? ""; Visibility v = If(!string.IsNullOrEmpty(s)); if (t.Visibility != v) t.Visibility = v; }
         /// Only what changed is touched, so nothing blinks and what was opened stays open.
         void LiveNow_(Journey j)
         {
-            Stride now = j.Steps.FindLast(delegate(Stride x) { return x.Open; }); int gone = example || j.Wait != null ? 0 : Math.Max(0, unchecked(Environment.TickCount - j.At)); Put_(liveNow, j.Wait != null ? Lang.T("Esperando você: ") + j.Wait : j.Now ?? Lang.T("Começando")); Put_(liveWhy, now == null ? null : now.Why); Put_(liveNext, j.Ahead == null ? null : Lang.T("Depois: ") + string.Join(", ", j.Ahead.ConvertAll<string>(Talk.Lower).ToArray())); Put_(liveTime, Journey.Lasted(j.Ms + gone));
+            Stride now = j.Steps.FindLast(delegate(Stride x) { return x.Open; }); int gone = example || j.Wait != null ? 0 : Math.Max(0, unchecked(Environment.TickCount - j.At)); Put_(liveNow, j.Wait != null ? Lang.T("Esperando você: ") + j.Wait : j.Now ?? Lang.T("Começando")); Put_(liveWhy, now == null ? null : now.Why); Put_(liveNext, j.Ahead == null ? null : Lang.T("Depois: ") + string.Join(", ", j.Ahead.ConvertAll<string>(Talk.Lower).ToArray())); Put_(liveTime, Journey.Lasted(j.Ms + gone)); if (liveFace != null) liveFace.Mood = Going_(j);
             ScrollViewer s = Get<ScrollViewer>("TalkScroll"); bool low = s.ScrollableHeight - s.VerticalOffset < 60; List<Stride> past = j.Steps.FindAll(delegate(Stride x) { return !x.Open; }); int most = unfolded.Contains(j.Id) ? past.Count : 8, cut = Math.Max(0, past.Count - most); if (cut > 0) past.RemoveRange(0, cut); if (Rows_(liveRows, liveSigns, j, past, cut) && low) s.ScrollToEnd();
         }
         /// The first row, when there is one, says how many are hidden. true when something changed.

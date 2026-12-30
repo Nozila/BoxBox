@@ -180,7 +180,7 @@ namespace BoxBox
         {
             string to = Path.Combine(lib, @"steamapps\common", dir), from = Card(to, app), own = Card(lib, app); if (!File.Exists(from)) return Lang.T("Parou antes do fim. Dá para continuar de onde estava."); string t = File.ReadAllText(from); Loads.Load l = Loads.Card(t); if (l == null || l.App != app || !l.Ready) return Lang.T("Parou antes do fim. Dá para continuar de onde estava.");
             t = Regex.Replace(t, "(\"installdir\"\\s+\")[^\"]*(\")", delegate(Match m) { return m.Groups[1].Value + dir + m.Groups[2].Value; }); if (steam != null) t = Regex.Replace(t, "(\"LauncherPath\"\\s+\")[^\"]*(\")", delegate(Match m) { return m.Groups[1].Value + Path.Combine(steam, "steam.exe").Replace("\\", "\\\\") + m.Groups[2].Value; });
-            string next = own + ".boxbox", old = own + ".boxbox-antes"; File.WriteAllText(next, t, new UTF8Encoding(false)); if (File.Exists(own)) File.Replace(next, own, old); else File.Move(next, own); File.Delete(from); Empty(Path.GetDirectoryName(from)); if (File.Exists(old)) File.Delete(old); return null;
+            Store.Put(own, Encoding.UTF8.GetBytes(t), false); /* on the disk before the other one goes */ File.Delete(from); Empty(Path.GetDirectoryName(from)); return null;
         }
         /// Only folders with nothing inside go away: a game may have one with the same name.
         static void Empty(string d) { if (!Directory.Exists(d)) return; foreach (string s in Directory.GetDirectories(d)) Empty(s); if (Directory.GetFileSystemEntries(d).Length == 0) Directory.Delete(d); }

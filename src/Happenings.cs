@@ -79,7 +79,7 @@ namespace BoxBox
         static readonly object writing = new object();
         public static void Update(string folder, DateTime now)
         {
-            lock (writing)
+            Crash.Update(folder, now); lock (writing)
             {
                 Shelf_ s = Load(folder); DateTime since = now.AddDays(-60), read = Store.Time(s.Read); /* starts again at the last time it was turned on, because a fall is only seen from the next start */ if (read > since && read <= now) { since = read; for (int i = s.All.Count - 1; i >= 0; i--) if (s.All[i].Kind == "ligou" && s.All[i].Value == "") { since = s.All[i].When < read ? s.All[i].When.AddSeconds(-30) : read; break; } if (since < now.AddDays(-60)) since = now.AddDays(-60); }
                 List<Failures.Raw> raw = Ask(since); DateTime begin = now; foreach (Failures.Raw r in raw) if (r.Time < begin) begin = r.Time; s.All = Join(s.All, Parse(raw, s.All.FindAll(delegate(Happening h) { return h.When < since; }), begin), now); s.Read = Store.Stamp(now); Store.Write(Path.Combine(folder, Name), new JavaScriptSerializer { MaxJsonLength = 1 << 25 }.Serialize(s), true);

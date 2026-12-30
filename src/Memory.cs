@@ -128,6 +128,7 @@ namespace BoxBox
             Failure driver = null, disk = null, app = null; DateTime driverLast = DateTime.MinValue, diskLast = DateTime.MinValue, appLast = DateTime.MinValue;
             foreach (Raw r in all)
             {
+                if (Crash.Excused(r, all)) continue; // a driver being replaced: the diagnosis tells it apart
                 if (r.From == "Microsoft-Windows-WER-SystemErrorReporting") found.Add(Blue_(r.Time, Hex(r.At(0)), Detail(r.At(0))));
                 else if (r.From == "Microsoft-Windows-Kernel-Power")
                 {
@@ -191,6 +192,7 @@ namespace BoxBox
             Take(l, "System", "*[System[" + recent + " and ((Provider[@Name='disk'] and (EventID=51 or EventID=153 or EventID=157)) or (Provider[@Name='UASPStor'] and EventID=129) or (Provider[@Name='Ntfs'] and EventID=50) or (Provider[@Name='Microsoft-Windows-Ntfs'] and EventID=140))]]", 1500);
             Take(l, "Microsoft-Windows-Partition/Diagnostic", "*[System[" + recent + " and EventID=1006]]", 600);
             Take(l, "Application", "*[System[" + recent + " and ((Provider[@Name='Application Error'] and EventID=1000) or (Provider[@Name='Application Hang'] and EventID=1002))]]", 600);
+            Take(l, "System", Crash.Query(since) + "Provider[@Name='Microsoft-Windows-UserPnp'] and EventID=20003]]", 400);
             foreach (string f in Dump.Files(since)) { string exe, code; if (!Dump.Read(f, out exe, out code)) continue; Raw x = new Raw(); x.From = "dump"; x.Time = File.GetLastWriteTime(f); x.P = new string[] { exe, code }; l.Add(x); } return l;
         }
         internal static void Take(List<Raw> to, string log, string query, int max)
@@ -244,7 +246,7 @@ namespace BoxBox
         public const double Block = 90, Settle = 25; public const int Least = 10, Most = 40; const double Sure = 3.6; // strict, because the question is asked again after every pair
         readonly string file; Dictionary<string, Notes> all = new Dictionary<string, Notes>(); string game; double clock, miss; bool on; double earlier; readonly List<double> fps = new List<double>(); bool earlierOn;
         public Learner(string path) { file = path; all = Load(path); }
-        public static Dictionary<string, Notes> Load(string path) { try { if (path != null && File.Exists(path)) return new JavaScriptSerializer().Deserialize<Dictionary<string, Notes>>(File.ReadAllText(path)) ?? new Dictionary<string, Notes>(); } catch (Exception) { } return new Dictionary<string, Notes>(); }
+        public static Dictionary<string, Notes> Load(string path) { try { if (path != null && File.Exists(path)) return new JavaScriptSerializer().Deserialize<Dictionary<string, Notes>>(Store.Text(path)) ?? new Dictionary<string, Notes>(); } catch (Exception) { } return new Dictionary<string, Notes>(); }
         public Notes Of(string key) { Notes n; if (key == null) return new Notes(); if (!all.TryGetValue(key, out n) || n == null) all[key] = n = new Notes(); if (n.Pairs == null) n.Pairs = new List<double>(); return n; }
         public void Begin(string key) { game = key; clock = earlier = miss = 0; on = Of(key).Pairs.Count % 2 == 0; fps.Clear(); }
         /// Whether the graphics chip may be held back right now. "fits" is false when there is nothing to compare: the

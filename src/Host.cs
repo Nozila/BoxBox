@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Box Box")]
+[assembly: System.Reflection.AssemblyCompany("Nozila")] [assembly: AssemblyTitle("Box Box")]
 [assembly: AssemblyDescription("Agente, jogos e controle do computador")]
 [assembly: AssemblyProduct("Box Box")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
@@ -136,6 +136,7 @@ namespace BoxBox
         readonly Link link = new Link("BoxBox", true); readonly KeyWatcher keys; readonly NotifyIcon tray = new NotifyIcon(); QuickMenu quick; volatile Stats latest; Mail mail; volatile bool shut; int hidden = 2; bool playing;
         readonly System.Windows.Forms.Timer save = new System.Windows.Forms.Timer(), settle = new System.Windows.Forms.Timer(); readonly SynchronizationContext ui; Process window; Strip strip; Overlay overlay; readonly Bench bench; readonly FrameRing ring = new FrameRing(Setup.Old ? Before.Frames : FrameRing.Channel, true); DateTime scorched; bool told, quitting;
 
+        readonly Stint stint = new Stint(); string Playing_ { get { Stats s = latest; return s == null || s.Game == null ? null : s.Key; } }
         [DllImport("user32")] static extern bool AllowSetForegroundWindow(int process);
         [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr w);
         [DllImport("user32")] static extern bool ShowWindow(IntPtr w, int how);
@@ -173,7 +174,7 @@ namespace BoxBox
             tray.MouseUp += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Right) quick.Pop(Cursor.Position); }; tray.Visible = true;
 
             pulse.Interval = 120000; pulse.Tick += delegate { Again_(); Muse(); }; pulse.Start();
-            strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); config.Overlay = (config.Overlay + 1) % (Hud.Own + 1); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = config.Overlay; config.Overlay = was > 0 ? 0 : hidden; if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; overlay.Placed = delegate(int x, int y) { config = link.Read(); config.Hud.X = x; config.Hud.Y = y; Mine(); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; Reach.One.Game = monitor.GameId; strip.Tick(c, s); s.Tape = booth.Look(s.Fps, s.Name ?? s.Game); TapeState reel = s.Tape; if (s.Game != null && knock.Shown) ui.Post(delegate { knock.Hide(); }, null); if (reel != null || glim.Shown) ui.Post(delegate { if (!quitting) glim.Tick(reel, config.Tape.Corner, monitor.InFront()); }, null); GameProfile own = s.Game == null ? null : config.Game(s.Key); easel.Tick(own == null || !config.Has("games") ? null : own.Look, Screens_.Front(), s.Game != null && monitor.InFront()); if (s.Problem == null && easel.Problem != null) s.Problem = easel.Problem; string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s = s.Aside(news); } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
+            strip = new Strip(Open, quick.Pop, delegate(bool on) { monitor.Seen = on; }); overlay = new Overlay(delegate { config = link.Read(); Hud.Put(config, Playing_, (Hud.Level(config, Playing_) + 1) % (Hud.Own + 1)); Mine(); }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { config = link.Read(); int was = Hud.Level(config, Playing_); Hud.Put(config, Playing_, was > 0 ? 0 : hidden); if (was > 0) hidden = was; Mine(); }); strip.Switched = delegate { overlay.Check(false); }; overlay.Placed = delegate(int x, int y) { config = link.Read(); config.Hud.X = x; config.Hud.Y = y; Mine(); }; monitor.Glance = delegate(Config c, Stats s) { latest = s; Reach.One.Game = monitor.GameId; Mood see = Seen_(s); if (see != trayMood) ui.Post(delegate { if (quitting) return; trayMood = see; Dress(); }, null); strip.Tick(c, s); s.Tape = booth.Look(s.Fps, s.Name ?? s.Game); TapeState reel = s.Tape; if (s.Game != null && knock.Shown) ui.Post(delegate { knock.Hide(); }, null); if (reel != null || glim.Shown) ui.Post(delegate { if (!quitting) glim.Tick(reel, config.Tape.Corner, monitor.InFront()); }, null); GameProfile own = s.Game == null ? null : config.Game(s.Key); easel.Tick(own == null || !config.Has("games") ? null : own.Look, Screens_.Front(), s.Game != null && monitor.InFront()); if (s.Problem == null && easel.Problem != null) s.Problem = easel.Problem; stint.Look(ring, s); c = Hud.For(c, s.Key); string news = ringing; if (news != null && s.Game != null) { c = Loud(c); s = s.Aside(news); } overlay.Tick(c, s, monitor.GameId); }; bell.Tick += delegate { Ring(); };
             monitor.Scorched = delegate(int minutes) { ui.Post(delegate { if (quitting || scorched == DateTime.Today || monitor.InGame) return; scorched = DateTime.Today; Tell(Lang.T("A placa ficou ") + (minutes == 1 ? Lang.T("1 minuto") : minutes + Lang.T(" minutos")) + Lang.T(" na faixa em que a NVIDIA prevê desligar. Veja o que fazer em Diagnóstico.")); }, null); };
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
             // Startup touches a lot of memory that is never used again; hand it back once.
@@ -186,7 +187,7 @@ namespace BoxBox
             };
             Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
             Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); easel.Back(); Save(); mice.Rest(); monitor.ForgetInterruption(); };
-            sentry = new Sentry(delegate { return monitor.InGame; }, delegate(string say, bool phone) { ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (phone) Away_(say); }, null); }); if (config.Has("day")) sentry.Start();
+            sentry = new Sentry(delegate { return monitor.InGame; }, delegate(string say, bool phone) { ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (phone) Away_(say, null, "cams"); }, null); }); sentry.Send = delegate(string say, string photo) { ui.Post(delegate { if (!quitting) Away_(say, photo, "cams"); }, null); }; if (config.Has("day")) sentry.Start(); Doorman.Start();
             eyes = new Eyes(delegate(bool dark) { if (quitting) return; engine.Wake(); monitor.Watching = Repose.Reads(link.Watching, false, dark); if (!dark) { strip.Check(); monitor.Resume(); } });
             Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = 600000; rounds.Tick += delegate { Rounds(); }; rounds.Start(); Rounds(); if (open) Open();
         }
@@ -221,13 +222,13 @@ namespace BoxBox
         {
             if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); Renew_(); House_(); if (!monitor.InGame) ThreadPool.QueueUserWorkItem(delegate { try { if (Depot.Waiting) Depot.Finish(); } catch (Exception) { } }); /* what came with Steam open is handed over after it closes */ if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
             {
-                try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; string chip = DriverNews.Chip(); DriverNews n = DriverNews.Ask(chip); if (n.Problem != null) return; DriverCase why = n.Version == seen ? null : DriverCase.Of(mine, since, n, Path.GetDirectoryName(file), chip, DateTime.Now); bool worth = why != null && why.Worth; File.WriteAllText(stamp, worth ? n.Version : seen); if (worth) /* a version with nothing for this person is not news */ ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + ". " + why.Text + Lang.T(" Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; string chip = DriverNews.Chip(); DriverNews n = DriverNews.Ask(chip); if (n.Problem != null) return; DriverCase why = n.Version == seen ? null : DriverCase.Of(mine, since, n, Path.GetDirectoryName(file), chip, DateTime.Now); bool worth = why != null && why.Worth; Store.Write(stamp, worth ? n.Version : seen); if (worth) /* a version with nothing for this person is not news */ ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + ". " + why.Text + Lang.T(" Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             });
         }
         /// The driver of the card was changed with the program open. The library it loaded belongs to the old one, so it opens again by itself, with nothing of the person's on the screen.
         void Again_()
         {
-            if (!CardLib.Gone || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } string v; try { v = CardLib.Ask(); } catch (Exception) { return; } if (!CardLib.Ready(v, DateTime.UtcNow) || monitor.InGame || open || Reach.Busy || Speech.Busy) return;
+            if (!CardLib.Any || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } if (!CardLib.Settled(DateTime.UtcNow) || !CardLib.Free(monitor.InGame, open, Reach.Busy || Speech.Busy || Chore.Busy || tuner.Active || Haul.Busy, knock.Shown, Sensors.IdleSeconds())) return;
             try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--reopen quiet") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { }
         }
         volatile bool renewing; bool renewTold;
@@ -238,7 +239,7 @@ namespace BoxBox
             {
                 try
                 {
-                    Renewal r = Renew.Read(home); string had = r.Version; if (Renew.Due(r, DateTime.Now)) { if (Renew.Look(home) != null) return; r = Renew.Read(home); } if (r.Version == null || !Renew.Newer(r.Version, Renew.Mine) || r.Version == r.Refused) return;
+                    Renewal r = Renew.Read(home); string had = r.Version; if (Renew.Due(r, DateTime.Now)) { if (Renew.Look(home) != null) return; r = Renew.Read(home); } if (r.Version == null || !Renew.Newer(r.Version, Renew.Mine) || Renew.Same(r.Version, r.Refused)) return;
                     if (!alone) { if (had != r.Version) { string v = r.Version; ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o Box Box ") + v + Lang.T(". Para atualizar, abra Ajustes, Sobre.")); }, null); } return; }
                     if (Renew.Fetch(home, null) == null && calm && !monitor.InGame && Sensors.IdleSeconds() >= 300) Renew.Go(home, false);
                 }
@@ -247,7 +248,11 @@ namespace BoxBox
         }
         readonly System.Windows.Forms.Timer rounds = new System.Windows.Forms.Timer();
         /// The icon near the clock and the shortcuts follow the shape and the colors. The strip, the menu and the overlay read them at each drawing.
-        void Dress() { string now = config.Shape + config.Palette; if (now == worn) return; worn = now; Icons.Wear(tray, config.Shape, config.Palette); Icons.Fresh(Path.GetDirectoryName(file), config.Shape, config.Palette); }
+        volatile Mood trayMood = Mood.Calm;
+        /// The icon by the clock: the machine, or the agent when it works or waits for an answer.
+        static Mood Seen_(Stats s) { bool works = Reach.Busy; Reach r = Reach.One; return Temper.Tray(Mind.Glance(s), works, works && r.State == Reach.Asking, works ? r.Say : null, works && r.Sure); }
+        void Dress() { string now = config.Shape + config.Palette; bool other = now != worn; if (!other && trayMood == trayWorn) return; worn = now; trayWorn = trayMood; Icons.Wear(tray, config.Shape, config.Palette, trayWorn); if (other) Icons.Fresh(Path.GetDirectoryName(file), config.Shape, config.Palette); }
+        Mood trayWorn = Mood.Calm;
         void Use() { Config c = config.Working(); Dress(); Keys_(); Extras_(c); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); lamps.Like(Sonix.Twin(c)); lamps.Taste(c.Lamps); lamps.Enable(c.Has("keys") && c.Match); mice.Apply(c.Mouse); monitor.Apply(c); save.Stop(); save.Start(); }
         void Save()
         {
@@ -259,11 +264,17 @@ namespace BoxBox
         {
             if (quitting) return; mail.Look(); bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try
             {
-                if (!woke) { bool kept; if (File.Exists(where)) Diary.Edit(where, delegate(Diary d) { Chore.Wake(d, now); Goal.Wake(d, now); }, out kept); woke = true; } List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Chores.Count > 0) Work_(where, news.Chores, news.Aloud); Look_(where, news.Aloud); if (news.Goal != null) Pursue(where, news.Goal, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
-                if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; string all = string.Join("\n", say.ToArray()); Tell(Short(all)); Away_(all); if (news.Aloud) Aloud(); else System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
+                if (!woke) { bool kept; if (File.Exists(where)) Diary.Edit(where, delegate(Diary d) { Chore.Wake(d, now); Goal.Wake(d, now); }, out kept); woke = true; Middle_(where); } List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Chores.Count > 0) Work_(where, news.Chores, news.Aloud); Look_(where, news.Aloud); if (news.Goal != null) Pursue(where, news.Goal, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
+                if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; string all = string.Join("\n", say.ToArray()); Tell(Short(all)); Away_(all, null, "day"); if (news.Aloud) Aloud(); else System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
             }
             catch (IOException) { wait = 5; } catch (UnauthorizedAccessException) { wait = 60; }
             if (wait >= 0) { bell.Interval = (int)(Math.Min(60, Math.Max(.2, wait)) * 1000); bell.Start(); } // at most a minute, because a sleeping computer stops the count
+        }
+        /// What the agent was doing when it was cut. A moment ago, with nothing that needed a yes: it goes on. Otherwise the notice with the button waits for the person.
+        void Middle_(string where)
+        {
+            string folder = Path.GetDirectoryName(where); if (quitting || Reach.Busy || !Midst.Any(folder)) return; DateTime when, now = DateTime.Now; Journey j = Midst.Read(folder, out when); if (j == null && (now - when).TotalMinutes < 1) return; /* it is being written */ string go = null; bool ok; try { Diary.Edit(where, delegate(Diary d) { bool cut = Midst.Recover(j, when, d, now, out go); if (go != null && (monitor.InGame || !config.Has("agent"))) go = null; if (cut && go != null) d.Told(Lang.T("O programa fechou no meio do pedido. Continuo de onde parei: ") + Talk.Lower(Spot.Short(go, 90)) + ".", now); }, out ok); } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; }
+            if (!ok) return; Midst.Gone(folder); if (go != null) Reach.Ask(go);
         }
         /// The buttons of the menu near the clock, which are the same ones on the phone.
         List<QuickMenu.Item> Offer(string page) { return QuickMenu.Build(page, config, latest ?? new Stats(), lights.KeyboardType != 0, true, delegate(Action<Config> change) { config = link.Read(); change(config); Mine(); }, delegate { }, delegate { bench.Toggle(); monitor.Resume(); }, delegate { }); }
@@ -275,7 +286,7 @@ namespace BoxBox
             return Ai.Map("pc", Ai.Map("game", s.Game == null ? null : s.Name ?? s.Game, "part", Lang.T(s.Part), "fps", s.Fps, "low", s.Low, "headline", s.Headline(), "idle", Lang.T("Tudo calmo por aqui."), "played", s.Played < 60 ? null : Ui.Long(s.Played), "cpuUse", s.CpuUse, "cpuTemp", s.CpuTemp, "cpuWatts", s.CpuWatts, "cpuHot", s.CpuHot, "gpuUse", s.GpuUse, "gpuTemp", s.GpuTemp, "gpuWatts", s.GpuWatts, "gpuHot", s.GpuHot, "ram", Math.Round(s.TotalGb - s.FreeGb, 1), "ramAll", Math.Round(s.TotalGb, 1), "video", Math.Round(s.VideoUsed, 1), "videoAll", Math.Round(s.VideoTotal, 1), "warns", warns.ToArray(), "tiles", tiles.ToArray(), "pages", pages));
         }
         /// To the phone too, when the user is not here.
-        void Away_(string s) { mail.Push(s, delegate { return Diary.Load(Path.Combine(Path.GetDirectoryName(file), Diary.Name)).Setup.Asleep(DateTime.Now); }); }
+        void Away_(string s, string photo = null, string page = "talk") { mail.Push(s, delegate { return Diary.Load(Path.Combine(Path.GetDirectoryName(file), Diary.Name)).Setup.Asleep(DateTime.Now); }, photo == null ? null : new List<string> { photo }, page); }
         static string Short(string s) { return s.Length > 240 ? s.Substring(0, 240) + "…" : s; }
         void Over(string text, DateTime now) { ringing = text; quiet = now.AddSeconds(Math.Min(20, 5 + text.Length / 12)); }
         Process voice; DateTime voiceAt;
@@ -292,14 +303,14 @@ namespace BoxBox
         /// Every two minutes: measures what only time shows, like the battery going and the downloads and, with the user at the computer, looks for something worth calling them for.
         void Muse()
         {
-            if (quitting || musing || !config.Has("day") && !config.Has("agent")) return; musing = true; bool idle = Sensors.IdleSeconds() > 180, away = Reach.Busy || shut || idle && !Senses.Present; /* somebody watching a film does not touch the mouse, and still has to know that the battery is ending */ PowerStatus p = SystemInformation.PowerStatus; int charge = p.BatteryLifePercent > 1 || (p.BatteryChargeStatus & BatteryChargeStatus.NoSystemBattery) != 0 ? -1 : (int)Math.Round(p.BatteryLifePercent * 100); bool cable = p.PowerLineStatus != PowerLineStatus.Offline; string folder = Path.GetDirectoryName(file), where = Path.Combine(folder, Diary.Name); ThreadPool.QueueUserWorkItem(delegate
+            if (quitting || musing || !config.Has("day") && !config.Has("agent")) return; musing = true; Middle_(Path.Combine(Path.GetDirectoryName(file), Diary.Name)); bool idle = Sensors.IdleSeconds() > 180, away = Reach.Busy || shut || idle && !Senses.Present; /* somebody watching a film does not touch the mouse, and still has to know that the battery is ending */ PowerStatus p = SystemInformation.PowerStatus; int charge = p.BatteryLifePercent > 1 || (p.BatteryChargeStatus & BatteryChargeStatus.NoSystemBattery) != 0 ? -1 : (int)Math.Round(p.BatteryLifePercent * 100); bool cable = p.PowerLineStatus != PowerLineStatus.Offline; string folder = Path.GetDirectoryName(file), where = Path.Combine(folder, Diary.Name); ThreadPool.QueueUserWorkItem(delegate
             {
                 try
                 {
                     Diary d = Diary.Load(where); if (d.Setup.Spark < 1) return; DateTime now = DateTime.Now; battery.Add(now, charge, cable); if (!monitor.InGame) { landed.RemoveAll(delegate(Fetched x) { return (now - x.At).TotalMinutes > 45; }); landed.AddRange(fetches.Look(Drawer.Downloads, now)); upkeep.Read(now); } else upkeep.Forget(); bool kept; if (away) { if (d.Called != null && (now - Store.Time(d.Called.Time)).TotalMinutes < 15) Diary.Edit(where, delegate(Diary x) { x.Called = null; x.Dirty = true; }, out kept); return; } /* they left before they could answer */ if (d.Called != null && !idle) d = Diary.Edit(where, delegate(Diary x) { Senses.Learn(x, now); }, out kept); Ai.Use(folder); List<Event> soon = string.IsNullOrEmpty(d.Setup.Calendar) ? null : Agenda.Between(d, now, now.AddHours(1)); Company scene = Senses.Now(monitor.InGame, soon != null && Agenda.Busy(d, now)); double free = -1; try { free = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)).AvailableFreeSpace / 1073741824.0; } catch (IOException) { } catch (UnauthorizedAccessException) { }
-                    List<Nudge> all = Senses.Look(d, soon, battery, landed, now); all.AddRange(Alive.Look(d.Setup.Spark, Arbiter.Played(folder, config.Games), Failures.Load(monitor.FailureFile), d.Chores, d.Deed, free, now, Cross.Latest(folder, Failures.Load(monitor.FailureFile), now), Changes.Load(Path.Combine(folder, "mudancas.json")))); if (d.Setup.Spark > 0 && !monitor.InGame && (now - proved).TotalMinutes > 30) { proved = now; proofs = Proving.Look(folder, now); } all.AddRange(proofs); if (!monitor.InGame) all.AddRange(upkeep.Tell(now, Environment.ProcessorCount)); Nudge n = Senses.Choose(all, d, scene, now); if (n == null) return; bool urgent = n.Rank >= 3; string say = urgent ? n.Text : Alive.Say(n, d.Talk, Ai.Ready && Maker.Get(Thinker.Now.Use).Local); if (quitting || monitor.InGame && !urgent) return; // a match began while it was thinking: later
+                    List<Nudge> all = Senses.Look(d, soon, battery, landed, now); all.AddRange(Alive.Look(d.Setup.Spark, Arbiter.Played(folder, config.Games), Failures.Load(monitor.FailureFile), d.Chores, d.Deed, free, now, Cross.Latest(folder, Failures.Load(monitor.FailureFile), now), Changes.Load(Path.Combine(folder, "mudancas.json")))); if (d.Setup.Spark > 0 && !monitor.InGame && (now - proved).TotalMinutes > 30) { proved = now; proofs = Proving.Look(folder, now); } all.AddRange(proofs); if (!monitor.InGame) all.AddRange(upkeep.Tell(now, Environment.ProcessorCount)); Nudge n = Senses.Choose(all, d, scene, now); if (n == null) return; bool urgent = n.Rank >= 3; string say = urgent ? n.Text : Alive.Say(n, d.Talk, Ai.Ready && Maker.Get(Thinker.Now.Use).Local); if (quitting || monitor.InGame) return; // a match began while it was thinking: later
                     bool ok; Diary.Edit(where, delegate(Diary x) { if (scene.Quiet) Alive.Mark(x, n, now); else Senses.Mark(x, n, say, DateTime.Now); if (say != null) x.Told(say, DateTime.Now); }, out ok); if (say == null || !ok) return; bool aloud = d.Setup.Voice != "off" && d.Setup.Mode == "normal";
-                    ui.Post(delegate { if (quitting) return; if (scene.Quiet) { string seen = n.Veil ?? say; Over(seen, DateTime.Now); if (!monitor.InGame) Tell(Short(seen)); return; } /* what cannot wait is written, and makes no noise over a game, a film or a meeting */ Knock_(where, n, Short(say)); Away_(say); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
+                    ui.Post(delegate { if (quitting) return; if (scene.Quiet || monitor.InGame) { string seen = n.Veil ?? say; Over(seen, DateTime.Now); if (!monitor.InGame) Tell(Short(seen)); return; } /* what cannot wait is written, and makes no noise over a game, a film or a meeting */ Knock_(where, n, Short(say)); Away_(say, null, Alive.Page(n.Key)); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
                 }
                 catch (Exception) { } /* a notice that did not come out closes nothing */ finally { musing = false; }
             });
@@ -311,7 +322,7 @@ namespace BoxBox
             {
                 if (how == null || quitting) return; DateTime now = DateTime.Now; string open = null, back = null; bool ok = false; try { Diary.Edit(where, delegate(Diary d) { Senses.Pressed(d, n, how == true, now); if (how == true && h != null) back = Knock.Do(h.Go, d, now, out open); if (back != null) d.Told(back, now); }, out ok); } catch (IOException) { } catch (UnauthorizedAccessException) { }
                 if (!ok) { Tell(Lang.T("Não consegui gravar isso agora. Tente de novo pela janela.")); return; } if (back != null) { Tell(Short(back)); Ring(); return; } if (open == null) return; string[] p = open.Split(new char[] { ':' }, 2); if (p[0] == "page") Open(p[1]); else if (p[0] == "say") Spoken_(p[1]); else try { using (Process.Start(p[0] == "folder" ? Drawer.Downloads : p[1])) { } } catch (System.ComponentModel.Win32Exception) { } catch (IOException) { }
-            });
+            }, Temper.Notice(Senses.Kind(n.Key), n.Grave));
         }
         /// The summary of the day, made apart because it may ask the internet.
         void Morning(string where, bool aloud)
@@ -342,15 +353,15 @@ namespace BoxBox
         }
         void Work_(string where, List<Chore> l, bool aloud)
         {
-            l = l.FindAll(delegate(Chore c) { return c.News != null || Chore.Take(c.Id); }); if (l.Count == 0) return; Around a = Near(where); bool playing = monitor.InGame; string folder = Path.GetDirectoryName(file); ThreadPool.QueueUserWorkItem(delegate
+            l = l.FindAll(delegate(Chore c) { return c.News != null || Chore.Take(c.Id); }); if (l.Count == 0) return; Around a = Near(where); string folder = Path.GetDirectoryName(file); ThreadPool.QueueUserWorkItem(delegate
             {
                 List<string> held = l.FindAll(delegate(Chore c) { return c.News == null; }).ConvertAll<string>(delegate(Chore c) { return c.Id; }); try
                 {
                     Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Arbiter.Games(Path.Combine(folder, "jogos.json"), config.Games); foreach (Chore x in l)
                     {
                         Chore c = x; if (c.News != null) { int tries = 0; bool mine = false; while (!quitting && !(mine = Chore.Take(c.Id)) && tries++ < 600) Thread.Sleep(1000); if (!mine) continue; held.Add(c.Id); } /* what happened while it was still busy with the last time waits for its turn, and is not lost */
-                        a.Now = DateTime.Now; Chore.Outcome o = c.Run(a, playing || Reach.Busy); a.Edit(delegate(Diary d) { c.Settle(d); if (o.Say != null) d.Told(o.Say, DateTime.Now); if (o.Act != null) d.Told(Lang.T("Hora da tarefa: ") + Talk.Lower(c.Text) + ".", DateTime.Now); }); if (o.Act != null) { Reach.Ask(o.Act); Thread.Sleep(1500); for (int i = 0; i < 300 && Reach.Busy && !quitting; i++) Thread.Sleep(1000); } Chore.Free(c.Id); held.Remove(c.Id);
-                        string say = o.Say; if (say != null) ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); Away_(say); if (!monitor.InGame) Tell(Short(say)); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
+                        a.Now = DateTime.Now; Chore.Outcome o = c.Run(a, monitor.InGame || Reach.Busy); /* asked for each one: the one before may have taken minutes, and a game may have been opened since */ a.Edit(delegate(Diary d) { c.Settle(d); if (o.Say != null) d.Told(o.Say, DateTime.Now); if (o.Act != null) d.Told(Lang.T("Hora da tarefa: ") + Talk.Lower(c.Text) + ".", DateTime.Now); }); if (o.Act != null) { Reach.Ask(o.Act); Thread.Sleep(1500); for (int i = 0; i < 300 && Reach.Busy && !quitting; i++) Thread.Sleep(1000); } Chore.Free(c.Id); held.Remove(c.Id);
+                        string say = o.Say; if (say != null) ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); Away_(say, null, "tasks"); if (!monitor.InGame) Tell(Short(say)); if (aloud) Aloud(); else System.Media.SystemSounds.Asterisk.Play(); }, null);
                     }
                 }
                 catch (Exception) { } /* nothing that goes wrong in a task may close the program */ finally { foreach (string id in held) Chore.Free(id); } ui.Post(delegate { if (!quitting) Ring(); }, null);
@@ -364,7 +375,7 @@ namespace BoxBox
                 try
                 {
                     Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); a.Games = Arbiter.Games(Path.Combine(folder, "jogos.json"), config.Games); bool more = true, mine = true; while (more && mine && !quitting) { a.Now = DateTime.Now; a.Stats = latest ?? new Stats(); more = g.Turn(a); if (more) g.Next = Store.Stamp(DateTime.Now.AddMinutes(25)); a.Edit(delegate(Diary d) { mine = g.Settle(d); if (mine && !g.Going) d.Told(g.Said, DateTime.Now); }); } while (mine && !g.Going && monitor.InGame && !quitting) Thread.Sleep(5000); /* good news waits for the match to end */
-                    if (mine && !g.Going) ui.Post(delegate { if (quitting) return; string say = g.State == "met" ? Lang.T("Meta cumprida: ") + Talk.Lower(g.Text) + "." : Lang.T("Parei a meta com ") + g.Met + Lang.T(" de ") + g.Points.Count + Lang.T(" pontos: ") + Talk.Lower(g.Text) + "."; Over(say, DateTime.Now); Away_(g.Said ?? say); if (!monitor.InGame) Tell(Short(say)); if (!aloud) System.Media.SystemSounds.Asterisk.Play(); }, null);
+                    if (mine && !g.Going) ui.Post(delegate { if (quitting) return; string say = g.State == "met" ? Lang.T("Meta cumprida: ") + Talk.Lower(g.Text) + "." : Lang.T("Parei a meta com ") + g.Met + Lang.T(" de ") + g.Points.Count + Lang.T(" pontos: ") + Talk.Lower(g.Text) + "."; Over(say, DateTime.Now); Away_(g.Said ?? say, null, "tasks"); if (!monitor.InGame) Tell(Short(say)); if (!aloud) System.Media.SystemSounds.Asterisk.Play(); }, null);
                 }
                 catch (Exception) { } finally { Chore.Free("meta " + g.Id); } ui.Post(delegate { if (!quitting) Ring(); }, null);
             }); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start();
@@ -398,28 +409,28 @@ namespace BoxBox
         }
     }
 
-    /// The program's own icon, drawn in the shape and colors that the user chose: near the clock, on the window and on the shortcuts.
+    /// The program's own icon, drawn by the same code as the face: near the clock, on the window and on the shortcuts.
     /// The picture inside the program file itself is fixed, made by tools\icone.ps1.
     static class Icons
     {
         [DllImport("user32")] static extern bool DestroyIcon(IntPtr h);
         [DllImport("shell32")] static extern void SHChangeNotify(int what, uint flags, IntPtr a, IntPtr b);
         [DllImport("shell32", CharSet = CharSet.Unicode)] static extern void SHChangeNotify(int what, uint flags, string a, IntPtr b);
-        internal static System.Drawing.Bitmap Draw(int n, string shape, string palette) { System.Drawing.Bitmap b = new System.Drawing.Bitmap(n, n, System.Drawing.Imaging.PixelFormat.Format32bppArgb); using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) { g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; Mark.Paint(g, 0, 0, n, Mood.Calm, Form.Get(shape), Palette.Get(palette).Dark); } return b; }
+        internal static System.Drawing.Bitmap Draw(int n, string shape, string palette, Mood mood = Mood.Calm) { System.Drawing.Bitmap b = new System.Drawing.Bitmap(n, n, System.Drawing.Imaging.PixelFormat.Format32bppArgb); using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) { g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; Mark.Paint(g, 0, 0, n, mood, Form.Get(shape), Palette.Get(palette).Dark); } return b; }
         /// For the clock, at the exact size it asks for. The one shown before is given back to Windows.
-        public static void Wear(NotifyIcon tray, string shape, string palette) { System.Drawing.Icon old = tray.Icon; using (System.Drawing.Bitmap b = Draw(SystemInformation.SmallIconSize.Width, shape, palette)) tray.Icon = System.Drawing.Icon.FromHandle(b.GetHicon()); if (old != null) { DestroyIcon(old.Handle); old.Dispose(); } }
+        public static void Wear(NotifyIcon tray, string shape, string palette, Mood mood) { System.Drawing.Icon old = tray.Icon; using (System.Drawing.Bitmap b = Draw(SystemInformation.SmallIconSize.Width, shape, palette, mood)) tray.Icon = System.Drawing.Icon.FromHandle(b.GetHicon()); if (old != null) { DestroyIcon(old.Handle); old.Dispose(); } }
         /// An icon file with these sizes.
         public static byte[] Pack(string shape, string palette, params int[] sizes)
         {
             List<byte[]> all = new List<byte[]>(); foreach (int n in sizes) using (System.Drawing.Bitmap b = Draw(n, shape, palette)) using (MemoryStream m = new MemoryStream()) { b.Save(m, System.Drawing.Imaging.ImageFormat.Png); all.Add(m.ToArray()); }
             using (MemoryStream m = new MemoryStream()) using (BinaryWriter w = new BinaryWriter(m)) { w.Write((ushort)0); w.Write((ushort)1); w.Write((ushort)sizes.Length); int at = 6 + 16 * sizes.Length; for (int i = 0; i < sizes.Length; i++) { w.Write((byte)sizes[i]); w.Write((byte)sizes[i]); w.Write((ushort)0); w.Write((ushort)1); w.Write((ushort)32); w.Write((uint)all[i].Length); w.Write((uint)at); at += all[i].Length; } foreach (byte[] b in all) w.Write(b); w.Flush(); return m.ToArray(); }
         }
-        static string Name(string shape, string palette) { return "boxbox-" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + "-" + shape + "-" + palette + ".ico"; }
+        static string Name() { return "boxbox-" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + "-caixas.ico"; } // the last word changes when the drawing does
         /// Explorer remembers the picture of a program by its place on the disk and keeps showing the old one after a change. A picture in a
         /// file with a new name has no memory to fight, so the shortcuts point to it. Only shortcuts to this very program are touched.
         public static void Fresh(string folder, string shape, string palette)
         {
-            string exe = Assembly.GetExecutingAssembly().Location, made = Path.Combine(folder, Name(shape, palette)); if (File.Exists(made)) return;
+            string exe = Assembly.GetExecutingAssembly().Location, made = Path.Combine(folder, Name()); if (File.Exists(made)) return;
             Thread t = new Thread(delegate()
             {
                 try
@@ -469,9 +480,10 @@ namespace BoxBox
             if (mode == "--agent") return RunAgent();
             if (mode == "--mcp") return RunMcp();
             if (mode == "--motor" && args.Length == 2) return Motor.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), args[1]);
+            if (mode == "--startup") { try { return Starts.Permitted(args); } catch (Exception) { return 4; } } // with permission: one program that opens for everybody
             if (mode == "--clean") { try { return Setup.Clean(); } catch (Exception) { return 4; } }
             if (mode == "--renew" && args.Length == 2) return Renew.Run(args[1] == "window"); if (mode == "--uninstall") return RunRemove(args);
-            if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall(args.Length > 1 ? args[1] : null); if (mode == "--reopen") { Thread.Sleep(1200); /* the choice is written to the disk a moment after it is made */ string at = Path.GetDirectoryName(Install.Self); if (Install.Quit(at)) using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, args.Length > 1 && args[1] == "quiet" ? "--tray" : "") { UseShellExecute = false, WorkingDirectory = at })) { } return 0; }
+            if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall(args.Length > 1 ? args[1] : null); if (mode == "--reopen") { Thread.Sleep(1200); /* the choice is written to the disk a moment after it is made */ string at = Path.GetDirectoryName(Install.Self); Install.Quit(at); /* a slow part of it may still be leaving, and that is no reason to stay closed */ using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, args.Length > 1 && args[1] == "quiet" ? "--tray" : "") { UseShellExecute = false, WorkingDirectory = at })) { } return 0; }
             return RunHost(mode);
         }
         // Kept apart so that the host never loads the assemblies only the others need.

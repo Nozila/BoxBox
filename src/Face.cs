@@ -8,107 +8,136 @@ using System.Windows.Threading;
 
 namespace BoxBox
 {
-    /// The assistant: the mark of Box Box with a face. Its eyes follow the pointer, the body depends on the Form and the
-    /// expression comes from Mind. Everything moves on springs, so any change can interrupt another. It draws often only
-    /// while something moves, and not at all while Awake is false.
+    /// The assistant: the mark of Box Box with a face. Its pupils follow the pointer, or read, or look for something, and the expression comes from
+    /// Mind and Temper. Everything moves on springs, so any change can interrupt another. Each drawing costs the whole window about a thousandth of a second,
+    /// so what counts is how many there are: it moves in short pushes and stands still between them, asleep until the next one. While Awake is false it
+    /// only changes from one still face to another, and while nobody can see it, not even that.
     public sealed class Face : FrameworkElement
     {
-        struct Spring { public double At, Speed; public void Step(double to, double stiff, double damp, double t) { Speed += ((to - At) * stiff - Speed * damp) * t; At += Speed * t; } public void Set(double v) { At = v; Speed = 0; } }
+        struct Spring { public double At, Speed; public void Step(double to, double stiff, double damp, double t) { Speed += ((to - At) * stiff - Speed * damp) * t; At += Speed * t; } public void Set(double v) { At = v; Speed = 0; } public bool Still(double to) { return Math.Abs(Speed) < .004 && Math.Abs(At - to) < .002; } }
         [StructLayout(LayoutKind.Sequential)] struct Dot { public int X, Y; } [DllImport("user32")] static extern bool GetCursorPos(out Dot p);
         public static Color Of(uint c) { return Color.FromRgb((byte)(c >> 16), (byte)(c >> 8), (byte)c); }
         static Brush Glow(uint a, uint b) { LinearGradientBrush s = new LinearGradientBrush(Of(a), Of(b), 90); s.Freeze(); return s; } static Brush Flat(uint a) { SolidColorBrush s = new SolidColorBrush(Of(a)); s.Freeze(); return s; }
-        static uint Mix(uint a, uint b, double k) { uint r = 0; for (int s = 0; s < 24; s += 8) r |= (uint)((a >> s & 255) * (1 - k) + (b >> s & 255) * k) << s; return r; }
-        static Geometry Shape(double[] p) { StreamGeometry s = new StreamGeometry(); s.FillRule = FillRule.EvenOdd; using (StreamGeometryContext c = s.Open()) { c.BeginFigure(new Point(p[0], p[1]), true, true); for (int i = 2; i < p.Length; i += 2) c.LineTo(new Point(p[i], p[i + 1]), true, true); } s.Freeze(); return s; }
+        static void Add(StreamGeometryContext c, double[] p) { c.BeginFigure(new Point(p[0], p[1]), true, true); for (int i = 2; i < p.Length; i += 2) c.LineTo(new Point(p[i], p[i + 1]), true, true); }
+        static Geometry Shape(params double[][] all) { StreamGeometry s = new StreamGeometry(); s.FillRule = FillRule.EvenOdd; using (StreamGeometryContext c = s.Open()) foreach (double[] p in all) Add(c, p); s.Freeze(); return s; }
 
-        readonly DrawingVisual back = new DrawingVisual(), under = new DrawingVisual(), core = new DrawingVisual(), front = new DrawingVisual(), over = new DrawingVisual(), eyes = new DrawingVisual(); readonly Visual[] all; readonly RotateTransform turn = new RotateTransform(); readonly ScaleTransform grow = new ScaleTransform(1, 1), beat = new ScaleTransform(1, 1); readonly TranslateTransform lean = new TranslateTransform(), moon = new TranslateTransform();
-        readonly Transform still; readonly DispatcherTimer timer = new DispatcherTimer(DispatcherPriority.Render); readonly Stopwatch clock = new Stopwatch(); readonly Random luck = new Random(); Spring lookX, lookY, open, size, twist, bob, aim, air; double fan, spin, spun, blinkAt = 2, now, stillSince, glanceX, glanceY, glanceAt = 5, melt, loud, orbit = .6; Dot pointer; Mood mood, shown; bool awake, hover, closing; string drawn; Size area;
-        Form form = Form.All[0]; Skin skin = Palette.All[0].Dark; Brush main, second, head, rim, lit, hot, ash, ink, whole; // whole: the main color running over all the bars together
+        readonly DrawingVisual rubber = new DrawingVisual(), bands = new DrawingVisual(), eyes = new DrawingVisual(); readonly Visual[] all; readonly RotateTransform turn = new RotateTransform(); readonly ScaleTransform grow = new ScaleTransform(1, 1); readonly TranslateTransform lean = new TranslateTransform(); readonly SolidColorBrush main = new SolidColorBrush();
+        readonly DispatcherTimer timer = new DispatcherTimer(DispatcherPriority.Render); readonly Stopwatch clock = new Stopwatch(); readonly Random luck = new Random(); Spring lookX, lookY, open, size, roll, bob, air; double rollTo, blinkAt = 2, now, stillSince, busyAt, glanceX, glanceY, glanceAt = 5, voice, beatAt, goX, goY, dye = 1, says, saysTo, wink, winkUntil, due; int beat; Color dyed, dyeing; Dot pointer; Mood mood, shown; bool awake, hover, pressed, closing, rested, stale; readonly double[] drawn = new double[Stare.Fields + 6], next = new double[Stare.Fields + 6]; bool blank = true; Size area; Point? watch;
+        Form form = Form.All[0]; Skin skin = Palette.All[0].Dark; Stare stare = Stare.Of(Mood.Calm).Copy(); Brush head, lit, hot;
+        /// Ticks that drew something, for whoever measures.
+        internal int Draws;
         public Face()
         {
-            all = new Visual[] { back, under, core, front, over, eyes }; TransformGroup t = new TransformGroup(); t.Children.Add(grow); t.Children.Add(turn); t.Children.Add(lean); back.Transform = t; t = new TransformGroup(); t.Children.Add(beat); t.Children.Add(lean); core.Transform = t; TransformGroup f = new TransformGroup(); f.Children.Add(grow); f.Children.Add(lean); front.Transform = f; TransformGroup m = new TransformGroup(); m.Children.Add(moon); m.Children.Add(grow); m.Children.Add(lean); under.Transform = over.Transform = still = m; eyes.Transform = lean;
-            foreach (Visual v in all) AddVisualChild(v); over.Transform = back.Transform; Paint(); open.Set(1); size.Set(1); timer.Tick += delegate { Tick(); }; IsVisibleChanged += delegate { Run(); }; Unloaded += delegate { timer.Stop(); };
+            all = new Visual[] { rubber, bands, eyes }; TransformGroup w = new TransformGroup(); w.Children.Add(grow); w.Children.Add(lean); rubber.Transform = eyes.Transform = w; TransformGroup b = new TransformGroup(); b.Children.Add(turn); b.Children.Add(grow); b.Children.Add(lean); bands.Transform = b;
+            foreach (Visual v in all) AddVisualChild(v); Paint(); open.Set(1); size.Set(1); timer.Tick += delegate { Tick(); }; IsVisibleChanged += delegate { Fresh(); Run(); Sort_(); }; Loaded += delegate { Sort_(); }; Unloaded += delegate { timer.Stop(); Sort_(); }; lock (born) { born.RemoveAll(delegate(WeakReference w_) { return !w_.IsAlive; }); born.Add(new WeakReference(this)); }
         }
         protected override int VisualChildrenCount { get { return all == null ? 0 : all.Length; } } protected override Visual GetVisualChild(int i) { return all[i]; }
         protected override HitTestResult HitTestCore(PointHitTestParameters p) { return new PointHitTestResult(this, p.HitPoint); }
-        protected override Size ArrangeOverride(Size s) { area = s; Body(); Look(); return s; }
+        protected override Size ArrangeOverride(Size s) { area = s; if (stale) Settle(true); Body(); Put(); Look(); return s; }
         double K { get { return Math.Min(area.Width, area.Height) / 512; } } Point Middle { get { return new Point(area.Width / 2, area.Height / 2); } }
-        public void Dress(Form f, Skin s) { if (f == form && s == skin) return; form = f; skin = s; turn.Angle = 0; spun = 0; over.Transform = Wheel ? back.Transform : still; over.Opacity = 1; Paint(); drawn = null; Body(); Look(); }
-        bool Wheel { get { return form.Turn == "wheel"; } }
-        void Paint() { main = Wheel ? Flat(skin.Band(shown)) : Glow(skin.A1, skin.A2); LinearGradientBrush w = new LinearGradientBrush(Of(skin.A1), Of(skin.A2), new Point(0, -200), new Point(0, 200)); w.MappingMode = BrushMappingMode.Absolute; w.Freeze(); whole = w; second = Flat(skin.B); head = Glow(skin.Head1, skin.Head2); rim = Glow(Mix(skin.Head1, 0xFFFFFF, .28), Mix(skin.Head2, 0xFFFFFF, .08)); lit = Glow(skin.Eye1, skin.Eye2); hot = Glow(Mix(skin.EyeHot, 0xFFFFFF, .35), skin.EyeHot); ash = Glow(Mix(skin.Eye2, skin.Head1, .45), Mix(skin.Eye2, skin.Head2, .55)); ink = Glow(skin.EyeOnBody(true), skin.EyeOnBody(false)); }
-        void Draw(DrawingVisual v, List<Piece> l, double k, bool edge)
-        {
-            using (DrawingContext d = v.RenderOpen()) { d.PushTransform(new TranslateTransform(Middle.X, Middle.Y)); d.PushTransform(new ScaleTransform(k, k)); if (form.Turn == "wave") foreach (double[] p in Form.Waves(melt, loud)) d.DrawGeometry(whole, null, Shape(p)); else foreach (Piece p in l) d.DrawGeometry(p.Role == 'a' ? main : p.Role == 'b' ? second : head, p.Role == 'h' && edge ? new Pen(rim, 5) : null, Shape(form.Turn == "melt" ? Form.Melt(melt) : p.P)); }
-        }
+        Form Now_ { get { return Math.Min(area.Width, area.Height) <= Form.Little ? form.Tiny : form; } }
+        public void Dress(Form f, Skin s) { if (f == form && s == skin) return; form = f; skin = s; Paint(); blank = true; Body(); Look(); }
+        void Paint() { dye = 1; main.Color = dyed = dyeing = Of(skin.Band(shown)); head = Glow(skin.Head1, skin.Head2); lit = Glow(skin.Eye1, skin.Eye2); hot = Flat(skin.EyeHot); }
+        /// The rubber never turns, so that it can sit on the floor when it goes flat; only the bands do.
         void Body()
         {
-            double k = K; if (k <= 0) return; if (Wheel) { Round(k); return; } Point c = Middle; turn.CenterX = grow.CenterX = beat.CenterX = c.X; turn.CenterY = grow.CenterY = beat.CenterY = c.Y; Draw(back, form.Back, k, false); Draw(core, form.Core, k, true); Draw(front, form.Front, k, false);
-            back.CacheMode = form.Turn == "fan" ? new BitmapCache(VisualTreeHelper.GetDpi(this).DpiScaleX * 1.5) : null; foreach (DrawingVisual v in new DrawingVisual[] { under, over }) using (DrawingContext d = v.RenderOpen()) if (form.Turn == "orbit") d.DrawEllipse(main, new Pen(second, 0), c, 30 * k, 30 * k); Moon(); drawn = null;
+            double k = K; if (k <= 0) return; Point c = Middle; turn.CenterX = grow.CenterX = c.X; turn.CenterY = grow.CenterY = c.Y; double e = Math.Max(0, Math.Min(1, air.At));
+            using (DrawingContext d = rubber.RenderOpen()) { d.PushTransform(new TranslateTransform(c.X, c.Y)); d.PushTransform(new ScaleTransform(k, k)); d.DrawGeometry(head, null, Shape(Form.Tread(e))); }
+            using (DrawingContext d = bands.RenderOpen()) { d.PushTransform(new TranslateTransform(c.X, c.Y - Form.Lift * e * k)); d.PushTransform(new ScaleTransform(k * (1 - .02 * e), k * (1 - Form.Squash * e))); d.DrawGeometry(main, null, Shape(Now_.Bands)); } blank = true;
         }
-        /// The tyre: the rubber never turns, so that it can sit on the floor when it goes flat; only the bands do.
-        void Round(double k)
-        {
-            Point c = Middle; turn.CenterX = grow.CenterX = beat.CenterX = c.X; turn.CenterY = grow.CenterY = beat.CenterY = c.Y; moon.X = moon.Y = 0; under.Opacity = 1; back.CacheMode = null; using (core.RenderOpen()) { } using (front.RenderOpen()) { } using (back.RenderOpen()) { } double e = Math.Max(0, Math.Min(1, air.At));
-            using (DrawingContext d = under.RenderOpen()) { d.PushTransform(new TranslateTransform(c.X, c.Y)); d.PushTransform(new ScaleTransform(k, k)); d.DrawGeometry(head, null, Shape(Form.Tread(e))); }
-            using (DrawingContext d = over.RenderOpen()) { d.PushTransform(new TranslateTransform(c.X, c.Y - Form.Lift * e * k)); d.PushTransform(new ScaleTransform(k * (1 - .02 * e), k * (1 - Form.Squash * e))); foreach (Piece p in form.Front) d.DrawGeometry(main, null, Shape(p.P)); } drawn = null;
-        }
-        void Moon() { if (form.Turn != "orbit") return; double[] p = Form.OnOrbit(orbit, 1.015); moon.X = p[0] * K; moon.Y = p[1] * K; bool near = Math.Sin(orbit) > 0; over.Opacity = near ? 1 : 0; under.Opacity = near ? 0 : 1; }
 
-        /// The window decides the mood; the face changes behind a blink, the way a person would.
-        public Mood Mood { get { return mood; } set { if (mood == value) return; mood = value; if (!awake) { Settle(); return; } closing = true; if (value == Mood.Startled) size.Speed += 2.4; else if (value == Mood.Happy || value == Mood.Better) { size.Speed += 1.6; twist.Speed += 420; if (Wheel) bob.Speed -= 300; } else if (value == Mood.Record) { size.Speed += 2.6; twist.Speed += 900; bob.Speed -= 620; } Run(); } }
-        public double Fan { set { if (Math.Abs(value - fan) < 40) return; fan = value; Run(); } }
-        public bool Hover { set { hover = value; Run(); } }
-        /// Clicked: a hop, and a turn that leaves the body where it was.
-        public void Poke() { if (!awake) return; size.Speed -= 2.2; twist.At -= form.Turn == "fan" || Wheel ? 180 : form.Turn == "gaze" ? 360 : 14; bob.Speed -= 260; closing = true; Run(); }
-        /// Once, when the window opens.
-        public void Unfold() { if (!awake) return; size.Set(.3); twist.Set(form.Turn == "fan" || form.Turn == "gaze" || Wheel ? -180 : -20); open.Set(0); Run(); }
-        public bool Awake { get { return awake; } set { if (awake == value) return; awake = value; if (!awake) { timer.Stop(); clock.Reset(); Settle(); } else Run(); } }
-        void Run() { if (!awake || !IsVisible) { timer.Stop(); return; } if (!clock.IsRunning) { clock.Reset(); clock.Start(); now = 0; blinkAt = 1.5; glanceAt = 4; stillSince = 0; } timer.Interval = TimeSpan.FromMilliseconds(33); if (!timer.IsEnabled) timer.Start(); }
-        void Settle() { shown = mood; closing = false; air.Set(shown == Mood.Hurt ? 1 : 0); spun = spin = 0; if (Wheel) { Paint(); turn.Angle = 0; } Goal g = Aim(shown); lookX.Set(g.X); lookY.Set(g.Y); open.Set(g.Open); size.Set(g.Size); twist.Set(0); bob.Set(0); aim.Set(0); if (form.Turn == "gaze") turn.Angle = 0; Body(); Look(); }
-
-        struct Goal { public double Open, Size, X, Y, Tilt; public bool Free; } // Free: the eyes are free to follow the pointer
-        static Goal Aim(Mood m)
+        /// The window decides the mood; the face comes in with the gesture of that one, from wherever it was.
+        public Mood Mood
         {
-            Goal g = new Goal(); g.Open = 1; g.Size = 1; g.Free = true; if (m == Mood.Asleep) { g.Open = .1; g.Size = .93; g.Y = .55; g.Free = false; } else if (m == Mood.Focus) g.Open = .7; else if (m == Mood.Hot) { g.Open = .86; g.Size = 1.03; } else if (m == Mood.Startled) { g.Open = 1.22; g.Size = 1.05; } else if (m == Mood.Hurt) { g.Size = .94; g.Y = .4; g.Tilt = 14; g.Free = false; } else if (m == Mood.Happy || m == Mood.Better) g.Size = 1.04; else if (m == Mood.Record) g.Size = 1.07; else if (m == Mood.Listening) { g.Open = 1.08; g.Size = 1.03; } else if (m == Mood.Thinking) { g.Y = -.6; g.X = .5; g.Free = false; } return g;
-        }
-        void Tick()
-        {
-            double at = clock.Elapsed.TotalSeconds, t = Math.Min(.11, at - now); now = at; if (t <= 0) return; Goal g = Aim(shown); double x = g.X, y = g.Y, side = 0; Dot p; if (GetCursorPos(out p) && (p.X != pointer.X || p.Y != pointer.Y)) { pointer = p; stillSince = now; glanceX = glanceY = 0; glanceAt = now + 2.5; }
-            if (g.Free && PresentationSource.FromVisual(this) != null) { Point c = PointToScreen(Middle); double dx = pointer.X - c.X, dy = pointer.Y - c.Y, far = Math.Sqrt(dx * dx + dy * dy); x = dx / (far + 150); y = dy / (far + 150); if (now > glanceAt) { glanceAt = now + 1.4 + luck.NextDouble() * 3; bool back = glanceX != 0; glanceX = back ? 0 : (luck.NextDouble() - .5) * 1.1; glanceY = back ? 0 : (luck.NextDouble() - .5) * .5; } if (now - stillSince > 2.5) { x += glanceX; y += glanceY; } side = Math.Max(-34, Math.Min(34, y * 42)); }
-            else if (shown == Mood.Thinking) { x = Math.Sin(now * 1.7) * .7; y = -.45 + Math.Cos(now * 1.7) * .25; }
-            if (!closing && now > blinkAt && shown != Mood.Asleep) { closing = true; blinkAt = now + (luck.NextDouble() < .18 ? .28 : 2.4 + luck.NextDouble() * 4); }
-            if (Wheel) g.Tilt = 0; double lid = closing ? -.05 : g.Open + (shown == Mood.Listening ? .1 * Math.Sin(now * 9) : 0) + (hover && shown != Mood.Asleep ? .12 : 0), breath = Math.Sin(now * (shown == Mood.Hot ? 7 : shown == Mood.Asleep ? 1.3 : 2)) * (shown == Mood.Hot ? .014 : .008); int parts = Math.Max(4, (int)Math.Ceiling(t / .009)); for (int i = 0; i < parts; i++) { double q = t / parts; lookX.Step(Math.Max(-1, Math.Min(1, x)), 190, 24, q); lookY.Step(Math.Max(-1, Math.Min(1, y)), 190, 24, q); open.Step(lid, closing ? 1500 : 620, closing ? 76 : 34, q); size.Step(g.Size + breath + (hover ? .05 : 0), 260, 15, q); twist.Step(g.Tilt, 90, 11, q); bob.Step(0, 240, 14, q); aim.Step(side, 60, 13, q); air.Step(shown == Mood.Hurt ? 1 : 0, 70, 15, q); }
-            if (closing && open.At <= .08) { closing = false; if (shown != mood) { shown = mood; drawn = null; if (Wheel) { Paint(); Round(K); } } }
-            bool turning = fan > 200 && shown != Mood.Hurt && shown != Mood.Asleep; spin += ((turning ? Math.Max(8, Math.Min(46, fan / 140)) : 0) - spin) * Math.Min(1, t * 1.5); if (form.Turn == "fan") spun = (spun + spin * t) % 360; turn.Angle = form.Turn == "gaze" ? aim.At + twist.At : form.Turn == "fan" ? spun + twist.At : twist.At * .35;
-            if (Wheel)
+            get { return mood; }
+            set
             {
-                // It spins while it works. When it stops, the bands go on to the nearest place where they are at the sides, which comes twice in a turn.
-                spin += ((shown == Mood.Thinking ? 420 : 0) - spin) * Math.Min(1, t * (shown == Mood.Thinking ? 3 : 7)); if (shown == Mood.Thinking) spun = (spun + spin * t) % 360; else if (spun > 0) { double rest = Math.Ceiling(spun / 180) * 180; spun += Math.Max(24, (rest - spun) * 7) * t; if (spun >= rest) spun = 0; } turn.Angle = spun + twist.At; if (Math.Abs(air.Speed) > .01) Round(K);
+                if (mood == value) return; mood = value; if (!awake || !Seen) { Settle(false); return; } Gesture g = Gesture.Of(value); size.Speed = size.Speed * .3 + g.Size; roll.Speed = roll.Speed * .3 + g.Roll; bob.Speed = bob.Speed * .3 + g.Bob; if (g.Morph && shown != Mood.Asleep) Become(); else closing = true; Run();
             }
-            if (form.Turn == "melt") { melt += t * (shown == Mood.Hot ? 3.4 : shown == Mood.Asleep ? .35 : 1.1); Draw(back, form.Back, K, false); } else if (form.Turn == "wave") { double want = shown == Mood.Hot ? .9 : shown == Mood.Thinking || shown == Mood.Happy || shown == Mood.Startled ? .7 : shown == Mood.Focus ? .4 : shown == Mood.Asleep || shown == Mood.Hurt ? .04 : .2; loud += ((hover ? Math.Max(want, .6) : want) - loud) * Math.Min(1, t * 4); melt += t * (shown == Mood.Asleep ? .3 : .55 + loud * .5); Draw(back, form.Back, K, false); } else if (form.Turn == "orbit" && shown != Mood.Hurt) { orbit = (orbit + t * (shown == Mood.Asleep ? .15 : .5 + spin / 40)) % (2 * Math.PI); Moon(); }
-            grow.ScaleX = grow.ScaleY = Math.Max(.05, size.At); beat.ScaleX = beat.ScaleY = Math.Max(.05, 1 + (size.At - 1) * .55); lean.X = lookX.At * 9 * K; lean.Y = lookY.At * 7 * K + bob.At * K; Look();
-            bool lively = closing || Math.Abs(lookX.Speed) + Math.Abs(lookY.Speed) > .05 || Math.Abs(open.Speed) > .05 || Math.Abs(size.Speed) > .06 || Math.Abs(twist.Speed) > 2 || Math.Abs(bob.Speed) > 2 || Math.Abs(aim.Speed) > 2 || Math.Abs(air.Speed) > .02 || Wheel && spun > 0 || shown == Mood.Thinking || shown == Mood.Listening || hover, slides = form.Turn == "fan" ? spin > 1 : form.Turn == "orbit" || form.Turn == "melt" || form.Turn == "wave"; int wait = lively ? 33 : slides && shown != Mood.Asleep || shown == Mood.Hot ? 50 : 100; if (timer.Interval.Milliseconds != wait) timer.Interval = TimeSpan.FromMilliseconds(wait);
         }
+        /// The new one is on. The bands go on in the same direction to where they rest in it, and their color passes through the ones in between.
+        void Become()
+        {
+            shown = mood; Gesture g = Gesture.Of(shown); busyAt = now; beat = 0; beatAt = now + (g.Rolls ? .1 : g.Path == null ? 0 : Math.Min(.5, g.Every)); saysTo = 0; if (g.Path != null) { goX = g.Path[0]; goY = g.Path[1]; } double rest = Gesture.Turned(shown); rollTo = rest + 180 * Math.Ceiling((roll.At - 40 - rest) / 180) + 360 * g.Turns; dyed = main.Color; dyeing = Of(skin.Band(shown)); dye = dyed == dyeing ? 1 : 0;
+        }
+        /// A place on the screen, in real pixels, to look at instead of the pointer. null: back to normal.
+        public Point? Watch { get { return watch; } set { if (watch == value) return; watch = value; if (awake) Run(); } }
+        /// Answers how loud who speaks is, 0 to 1. Asked only while it listens: the pupils grow with it.
+        public Func<double> Hears;
+        public bool Hover { set { if (hover == value) return; hover = value; Run(); } }
+        /// Held down: it goes down under the finger.
+        public bool Pressed { set { if (pressed == value) return; pressed = value; Run(); } }
+        /// Clicked: a hop, a wink and half a turn, which leaves the body where it was.
+        public void Poke() { if (!awake) return; pressed = false; size.Speed -= 2.2; rollTo += 180; bob.Speed -= 260; winkUntil = clock.Elapsed.TotalSeconds + .3; Run(); }
+        /// Once, when the window opens.
+        public void Unfold() { if (!awake) return; size.Set(.3); roll.At = rollTo - 180; open.Set(0); Run(); }
+        public bool Awake { get { return awake; } set { if (awake == value) { Fresh(); return; } awake = value; if (!awake) { timer.Stop(); clock.Reset(); Settle(false); } else { Fresh(); Run(); } } }
+        bool Seen { get { return hand || IsVisible && (Glide.Away == null || !Glide.Away()); } }
+        /// What changed while nobody was looking is drawn now, once.
+        public void Fresh() { if (stale && Seen) Settle(true); }
+        void Stir() { rested = false; busyAt = now; Pace(33); }
+        void Pace(int ms) { if ((int)timer.Interval.TotalMilliseconds != ms) timer.Interval = TimeSpan.FromMilliseconds(ms); }
+        void Run() { if (!awake || !IsVisible) { timer.Stop(); return; } if (!clock.IsRunning) { clock.Reset(); clock.Start(); now = 0; blinkAt = 1.5; glanceAt = 4; stillSince = winkUntil = 0; beatAt = .3; } Stir(); if (!timer.IsEnabled) timer.Start(); }
+        void Settle(bool sure)
+        {
+            if (!sure && !Seen) { stale = true; return; } stale = false; shown = mood; closing = rested = pressed = false; air.Set(shown == Mood.Hurt ? 1 : 0); Paint(); stare = Stare.Of(shown).Copy(); lookX.Set(stare.X); lookY.Set(stare.Y); open.Set(1); size.Set(Gesture.Swell(shown)); roll.Set(rollTo = Gesture.Turned(shown)); bob.Set(0); says = saysTo = wink = 0; beat = 0; Gesture g = Gesture.Of(shown); if (g.Path != null) { goX = g.Path[0]; goY = g.Path[1]; } turn.Angle = roll.At; Put(); Body(); Look();
+        }
+        void Put() { double s = Math.Max(.05, size.At); if (Math.Abs(grow.ScaleX - s) > .0004) grow.ScaleX = grow.ScaleY = s; double x = lookX.At * 9 * K, y = (lookY.At * 7 + bob.At + Form.Drop * Math.Max(0, Math.Min(1, air.At))) * K; if (Math.Abs(lean.X - x) > .02) lean.X = x; if (Math.Abs(lean.Y - y) > .02) lean.Y = y; }
+
+        const double Alive = 12, Drowsy = 60; // seconds after which a face that nobody is moving stops breathing, and then stops blinking
+        void Tick() { Tick(clock.Elapsed.TotalSeconds); }
+        /// For the pictures and the tests: a face with a clock moved by hand, that nobody has to see.
+        internal void Move(double seconds) { Tick(seconds); }
+        internal void Mood_(Mood m) { bool was = awake; awake = hand = true; Mood = m; awake = was; } bool hand; internal bool Still_ { get { return rested; } } internal Mood Shown { get { return shown; } }
+        void Tick(double at)
+        {
+            Gesture g = Gesture.Of(shown); bool aimed = watch != null && g.Path == null && shown != Mood.Asleep && shown != Mood.Hurt; Stare to = aimed && shown == Mood.Calm ? Stare.Aimed : Stare.Of(shown); bool follows = to.Free && !aimed;
+            Dot p; bool moved = GetCursorPos(out p) && (p.X != pointer.X || p.Y != pointer.Y) && follows; pointer = p; if (moved) { stillSince = busyAt = at; glanceX = glanceY = 0; glanceAt = at + 2.5; }
+            if (rested && !moved && at < due) { now = at; return; } rested = false; double t = Math.Min(.11, at - now); now = at; if (t <= 0) return;
+            double x = to.X, y = to.Y, quiet = now - busyAt; bool works = g.Path != null, drowsy = !works && quiet > (shown == Mood.Asleep ? 0 : Drowsy), breathes = !works && quiet < Alive && K > .15 || shown == Mood.Asleep && quiet < Drowsy && K > .15; // on a small one a breath is less than half a pixel
+            if (works && now >= beatAt && shown == mood) { beatAt = now + g.Every * (g.Every < .4 ? 1 : .88 + .24 * luck.NextDouble()); goX = g.Path[2 * beat]; goY = g.Path[2 * beat + 1]; beat = (beat + 1) % (g.Path.Length / 2); if (g.Rolls) rollTo += 180; bob.Speed += g.Hop; if (g.Lid > 0) saysTo = saysTo > 0 ? 0 : g.Lid * (.6 + .4 * luck.NextDouble()); }
+            if ((aimed || to.Free) && PresentationSource.FromVisual(this) != null) { Point c = PointToScreen(Middle); double dx = (aimed ? watch.Value.X : pointer.X) - c.X, dy = (aimed ? watch.Value.Y : pointer.Y) - c.Y, far = Math.Sqrt(dx * dx + dy * dy); x = dx / (far + 110); y = dy / (far + 110); if (!aimed && quiet < Alive) { if (now > glanceAt) { glanceAt = now + 1.4 + luck.NextDouble() * 3; bool back = glanceX != 0; glanceX = back ? 0 : (luck.NextDouble() - .5) * 1.1; glanceY = back ? 0 : (luck.NextDouble() - .5) * .5; } if (now - stillSince > 2.5) { x += glanceX; y += glanceY; } } }
+            else if (works && !aimed) { x = goX; y = goY; }
+            if (!closing && !drowsy && now > blinkAt && shown != Mood.Asleep && shown != Mood.Relieved) { closing = true; blinkAt = now + (luck.NextDouble() < .18 && shown != Mood.Tired ? .28 : 2.4 + luck.NextDouble() * 4); }
+            x = Math.Max(-1, Math.Min(1, x)); y = Math.Max(-1, Math.Min(1, y)); double lid = closing ? -.05 : 1 + (hover && shown != Mood.Asleep ? .12 : 0), breath = breathes ? Math.Sin(now * (shown == Mood.Hot ? 7 : shown == Mood.Asleep ? 1.5 : 2)) * (shown == Mood.Hot || shown == Mood.Asleep ? .012 : .008) : 0, broad = Gesture.Swell(shown) + (hover ? .05 : 0) - (pressed ? .11 : 0), flat = shown == Mood.Hurt ? 1 : 0, heavy = shown == Mood.Tired ? .35 : 1; bool darts = works && !aimed && !to.Free;
+            if (darts) { /* an eye that reads jumps from one place to the next */ lookX.Speed = lookY.Speed = 0; lookX.At = Math.Abs(x - lookX.At) < .06 ? x : lookX.At + (x - lookX.At) * .72; lookY.At = Math.Abs(y - lookY.At) < .06 ? y : lookY.At + (y - lookY.At) * .72; }
+            int parts = Math.Max(4, (int)Math.Ceiling(t / .009)); for (int i = 0; i < parts; i++) { double q = t / parts; if (!darts) { lookX.Step(x, 190, 24, q); lookY.Step(y, 190, 24, q); } open.Step(lid, (closing ? 1500 : 620) * heavy, closing ? 76 : 34, q); size.Step(broad + breath, 260, 15, q); roll.Step(rollTo, 240, 25, q); bob.Step(0, 240, 14, q); air.Step(flat, 70, 15, q); }
+            if (closing && open.At <= .08) { closing = false; if (shown != mood) { Become(); g = Gesture.Of(shown); to = Stare.Of(shown); stare = to.Copy(); } } bool shifting = stare.Go(to, Math.Min(1, t * g.Quick)); if (Math.Abs(saysTo - says) > .005) { says += (saysTo - says) * .6; shifting = true; } double shut = now < winkUntil && shown != Mood.Asleep ? 1 : 0; if (shut != wink) { wink = Math.Abs(shut - wink) < .08 ? shut : wink + (shut - wink) * .62; shifting = true; }
+            if (dye < 1) { dye = Math.Min(1, dye + t * 6); main.Color = Color.FromRgb((byte)(dyed.R + (dyeing.R - dyed.R) * dye), (byte)(dyed.G + (dyeing.G - dyed.G) * dye), (byte)(dyed.B + (dyeing.B - dyed.B) * dye)); shifting = true; }
+            if (shown != Mood.Listening) voice = 0; else if (Hears != null) voice += (Math.Max(0, Math.Min(1, Hears())) - voice) * Math.Min(1, t * 14);
+            bool rolling = Math.Abs(roll.Speed) > 6 || Math.Abs(roll.At - rollTo) > .6; if (!rolling) { roll.Set(rollTo); if (rollTo >= 720 || rollTo < 0) { double less = 180 * Math.Floor(rollTo / 180); rollTo -= less; roll.At -= less; } } if (turn.Angle != roll.At) turn.Angle = roll.At; if (Math.Abs(air.Speed) > .01) Body();
+            bool lively = closing || shifting || rolling || shown == Mood.Listening && voice > .02 || Math.Abs(lookX.Speed) + Math.Abs(lookY.Speed) > .05 || darts && (lookX.At != x || lookY.At != y) || Math.Abs(open.Speed) > .05 || Math.Abs(size.Speed) > .06 || Math.Abs(bob.Speed) > 2 || Math.Abs(air.Speed) > .02;
+            due = Math.Min(drowsy || shown == Mood.Asleep || shown == Mood.Relieved ? double.MaxValue : blinkAt, works ? beatAt : double.MaxValue); if (follows && !drowsy && quiet < Alive) due = Math.Min(due, glanceAt); if (now < winkUntil) due = Math.Min(due, winkUntil);
+            if (!lively && !breathes && !(shown == Mood.Listening && Hears != null) && (darts || lookX.Still(x) && lookY.Still(y)) && open.Still(lid) && size.Still(broad)) { rested = true; size.Set(broad); bob.Set(0); air.Set(flat); }
+            Put(); Look(); double wait = (due - now) * 1000; Pace(lively ? 33 : !rested ? shown == Mood.Hot ? 66 : shown == Mood.Listening ? 66 : breathes ? 160 : 66 : (int)Math.Max(15, Math.Min(follows ? 125 : 1000, wait + 2)));
+        }
+
+        // ---- the pointer and the finger
+        /// It opens the eyes a little when pointed at, goes down when held, and hops when let go. Pointing says which face this is and why.
+        public Face Touch()
+        {
+            MouseEnter += delegate { Hover = true; }; MouseLeave += delegate { Hover = false; Pressed = false; }; MouseLeftButtonDown += delegate { Pressed = true; }; MouseLeftButtonUp += delegate { Poke(); }; ToolTip = ""; ToolTipOpening += delegate { ToolTip = Moods.Name(mood) + ". " + Moods.When(mood); }; return this;
+        }
+
+        // ---- one face at a time
+        /// How much this one matters when there is more than one in the same window, and what stands in its place when it is not the one. Without a Stand the place stays empty.
+        public int Rank = 5; public FrameworkElement Stand; static readonly List<WeakReference> born = new List<WeakReference>();
+        internal static List<Face> Living(DependencyObject root) { List<Face> l = new List<Face>(); lock (born) foreach (WeakReference w in born) { Face f = w.Target as Face; if (f != null && f.Dispatcher.CheckAccess()) l.Add(f); } l.RemoveAll(delegate(Face f) { UIElement home = VisualTreeHelper.GetParent(f) as UIElement; return home == null || !home.IsVisible || root != null && !root.Equals(f) && !((Visual)root).IsAncestorOf(f); }); return l; }
+        Visual home; [ThreadStatic] static List<Visual> sorting;
+        /// One came or went: once everything is in its place, the window chooses again.
+        void Sort_() { PresentationSource p = PresentationSource.FromVisual(this); if (p != null) home = p.RootVisual; Visual at = home; if (sorting == null) sorting = new List<Visual>(); if (at == null || sorting.Contains(at)) return; sorting.Add(at); Dispatcher.BeginInvoke(new Action(delegate { sorting.Remove(at); Lone(at); }), DispatcherPriority.Loaded); }
+        /// The same face never shows up twice on one screen: the one that matters most stays, and the first one when they matter the same.
+        internal static Face Lone(DependencyObject root) { List<Face> l = Living(root); Face best = null; foreach (Face f in l) if (best == null || f.Rank > best.Rank) best = f; foreach (Face f in l) { Visibility v = f == best ? Visibility.Visible : f.Stand != null ? Visibility.Collapsed : Visibility.Hidden; if (f.Visibility != v) f.Visibility = v; if (f.Stand != null) { v = f == best ? Visibility.Collapsed : Visibility.Visible; if (f.Stand.Visibility != v) f.Stand.Visibility = v; } } return best; }
         void Look()
         {
-            double k = K; if (k <= 0) return; double e = Math.Max(.06, open.At), x = lookX.At, y = lookY.At; string key = shown + "|" + air.At.ToString("0.00") + "|" + e.ToString("0.00") + "|" + x.ToString("0.00") + "|" + y.ToString("0.00") + "|" + k.ToString("0.0000"); if (key == drawn) return; drawn = key;
-            using (DrawingContext d = eyes.RenderOpen())
+            double k = K; if (k <= 0) return; double x = lookX.At, y = lookY.At, shut = 1 - Math.Max(0, Math.Min(1, open.At)), tall = 1 + Math.Max(0, open.At - 1), e = Math.Max(0, Math.Min(1, air.At)), high = stare.High, hole = stare.Pupil, low = stare.Low, one = stare.One; if (shown == Mood.Listening) stare.Pupil *= .86 + .4 * voice; stare.High *= tall; stare.Low += says; stare.One = Math.Max(one, wink);
+            next[0] = x; next[1] = y; next[2] = shut; next[3] = e; next[4] = k; next[5] = shown == Mood.Hot ? 1 : 0; stare.Write(next, 6); bool same = !blank; for (int i = 0; i < next.Length && same; i++) same = Math.Abs(next[i] - drawn[i]) < (i == 4 ? 1e-6 : .008);
+            if (!same)
             {
-                bool dark = form.DarkEyes; double big = form.EyeWide / 50; Brush b = dark ? ink : shown == Mood.Hot ? hot : !Wheel && (shown == Mood.Asleep || shown == Mood.Hurt) ? ash : lit; d.PushTransform(new TranslateTransform(area.Width / 2 + x * 34 * form.Roam * k, area.Height / 2 + (form.EyeTop + y * 28 - 4 - (Wheel ? Form.Lift * Math.Max(0, air.At) : 0)) * k)); d.PushTransform(new ScaleTransform(k, k)); Pen pen = new Pen(b, 32 * big); pen.StartLineCap = pen.EndLineCap = PenLineCap.Round; pen.LineJoin = PenLineJoin.Round;
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    // The eye that is turned away looks a little narrower, which gives the ball its roundness.
-                    double w = form.EyeWide * (1 - .16 * Math.Max(0, side * x)), h = Math.Max(9, form.EyeHigh * e), c = side * form.Apart * (1 - .06 * Math.Abs(x));
-                    if ((shown == Mood.Happy || shown == Mood.Better || shown == Mood.Record) && e > .4) { StreamGeometry a = new StreamGeometry(); using (StreamGeometryContext q = a.Open()) { double lift = 34 * big * Math.Min(1, e), half = (Wheel ? 29 : 34) * big; q.BeginFigure(new Point(c - half, lift * .45), false, false); q.QuadraticBezierTo(new Point(c, -lift * 1.6), new Point(c + half, lift * .45), true, true); } d.DrawGeometry(null, new Pen(b, (k < .12 ? 22 : 17) * big) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, a); }
-                    else if (shown == Mood.Hurt && Wheel && e > .4) { double r = 30 * big, slope = side * 9; StreamGeometry a = new StreamGeometry(); using (StreamGeometryContext q = a.Open()) { q.BeginFigure(new Point(c - r, -slope), false, false); q.QuadraticBezierTo(new Point(c, 26 * big), new Point(c + r, slope), true, true); } d.DrawGeometry(null, new Pen(b, 24 * big) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, a); }
-                    else if (shown == Mood.Hurt && e > .4) { double r = 26 * big; d.DrawLine(pen, new Point(c - r, -r), new Point(c + r, r)); d.DrawLine(pen, new Point(c + r, -r), new Point(c - r, r)); }
-                    else
-                    {
-                        Geometry eye = new RectangleGeometry(new Rect(c - w / 2, -h / 2, w, h), Math.Min(w, h) / 2, Math.Min(w, h) / 2);
-                        if (shown == Mood.Hot && e > .4) { double low = h * .30, high = h * .02; StreamGeometry lid = new StreamGeometry(); using (StreamGeometryContext q = lid.Open()) { double outer = c + side * (w / 2 + 6), inner = c - side * (w / 2 + 6); q.BeginFigure(new Point(outer, -h / 2 + low), true, true); q.LineTo(new Point(inner, -h / 2 + high), false, false); q.LineTo(new Point(inner, h), false, false); q.LineTo(new Point(outer, h), false, false); } eye = Geometry.Combine(eye, lid, GeometryCombineMode.Intersect, null); }
-                        d.DrawGeometry(b, null, eye);
-                    }
-                }
+                next.CopyTo(drawn, 0); blank = false; Draws++; double[][] left = stare.Eye(Now_, -1, x, y, shut, e), right = stare.Eye(Now_, 1, x, y, shut, e), both = new double[left.Length + right.Length][]; left.CopyTo(both, 0); right.CopyTo(both, left.Length);
+                using (DrawingContext d = eyes.RenderOpen()) { d.PushTransform(new TranslateTransform(area.Width / 2, area.Height / 2)); d.PushTransform(new ScaleTransform(k, k)); d.DrawGeometry(shown == Mood.Hot ? hot : lit, null, Shape(both)); }
             }
+            stare.High = high; stare.Pupil = hole; stare.Low = low; stare.One = one;
         }
     }
 }

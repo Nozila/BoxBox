@@ -64,7 +64,7 @@ namespace BoxBox
 
         void WireGeneral_()
         {
-            StackPanel to = Rack_(Get<StackPanel>("GeneralFine"), Lang.T("De vez em quando"), null); Tuck_(to, "looks", "\uE790", Lang.T("As cores e a forma do assistente, aqui e na barra de tarefas."), delegate { return config.Palette == Palette.All[0].Id && config.Shape == Form.All[0].Id ? Lang.T("Padrão") : Lang.T("Do seu jeito"); }, Loose_("LooksMore")); Tuck_(to, "kept", "\uE8B7", Lang.T("Onde ficam os seus dados, e quando o Box Box usa a internet."), delegate { return Lang.T("Só neste computador"); }, Loose_("KeptBody")); Tuck_(to, "about", "\uE946", Lang.T("A volta de um minuto pelo programa, e como apoiar."), null, Loose_("AboutBody"));
+            StackPanel to = Rack_(Get<StackPanel>("GeneralFine"), Lang.T("De vez em quando"), null); Tuck_(to, "kept", "\uE8B7", Lang.T("Onde ficam os seus dados, e quando o Box Box usa a internet."), delegate { return Lang.T("Só neste computador"); }, Loose_("KeptBody")); Tuck_(to, "about", "\uE946", Lang.T("A volta de um minuto pelo programa, e como apoiar."), null, Loose_("AboutBody")); Tuck_(to, "dyes", "\uE790", Lang.T("Nas telas, sobre o jogo e na faixa do pneu."), null, Meanings_());
         }
 
         // ---- the day

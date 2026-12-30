@@ -44,7 +44,7 @@ namespace BoxBox
         public string Key { get; set; }          // its identity, the same for all of its programs
         public string Part { get; set; }         // "Campanha", "Online" or null
         public int Played { get; set; }          // seconds since it opened
-        public double Fps { get; set; } public double Low { get; set; } public double Worst { get; set; } public double Stutters { get; set; } // worst frame of the last second in ms, stutters since it opened
+        public double Fps { get; set; } public double Low { get; set; } public double Worst { get; set; } public double Stutters { get; set; } public double Mean { get; set; } public double Lowest { get; set; } /* average and 0.1% of the match so far, 0 or less = not yet */ // worst frame of the last second in ms, stutters since it opened
         public int[] Usual { get; set; } public int[] Peaks { get; set; } // last two minutes, tenths of a millisecond
         public int ClockLimit { get; set; } public string Thermo { get; set; } // MHz asked by the thermostat; off, ready, holding, ts, battery or refused
         public int LearnPairs { get; set; } public string LearnVerdict { get; set; } public double LearnGain { get; set; }
@@ -434,7 +434,7 @@ namespace BoxBox
 
         void Run()
         {
-            if (plan != null) plan.Restore(); if (Choices != null) Choices.Restore(); FindCard(); if (Card != null && Card.Left) Card.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
+            if (plan != null) plan.Restore(); if (Choices != null) Choices.Restore(); FindCard(); if (Card != null && (Card.Left || Card.Owes)) Card.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
             Ledger.Edit(folder, delegate(Ledger l) { l.Begun(DateTime.Now); }); watcher.Turns.Began = delegate(Warn w, Stats s) { Ledger.Edit(folder, delegate(Ledger l) { l.Begin(w, s.Key ?? s.Game, s.Name ?? s.Game, Watcher.Measure(w.Id, s), DateTime.Now); }); }; watcher.Turns.Ended = delegate(string id, Stats s, int seconds, bool left) { Ledger.Edit(folder, delegate(Ledger l) { l.End(id, s.Key ?? s.Game, Watcher.Measure(id, s), seconds, left, DateTime.Now); }); };
             if (Chip.Mixed) ThreadPool.QueueUserWorkItem(delegate { try { told = (int)(Ratio.Ask(Heart.Here, Chip.Told ? Chip.Top : 0) * 10000); } catch (Exception) { } }); // without it, only the measuring is left
             Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3, cool = 0, ports = -60, unread = 0; bool warm = false; Signs signs = new Signs();

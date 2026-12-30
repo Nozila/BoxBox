@@ -11,7 +11,7 @@ namespace BoxBox
     /// What was asked by voice, or written, and is being thought about now, inside the window: the request, how long it has been, who thinks and the way to stop it.
     sealed partial class Ui
     {
-        Musing heed; int heeded; /* the last one the window went to, so that it goes only once */ Tether mulled; DateTime askingAt; string askingWho = ""; StackPanel mullBox; TextBlock mullTime, mullWho; Button mullStop; bool back_; // back_: the window has just come to the front, perhaps still on its way up from the bar
+        Musing heed; int heeded; /* the last one the window went to, so that it goes only once */ Tether mulled; DateTime askingAt; string askingWho = ""; StackPanel mullBox; Face mullFace; TextBlock mullTime, mullWho; Button mullStop; bool back_; // back_: the window has just come to the front, perhaps still on its way up from the bar
         /// Going on, or ended less than two minutes ago. null when there is nothing, which is almost always.
         Musing Heed { get { if (heed == null) { if (example) return null; heed = new Musing(); } return heed.Fresh ? heed : null; } }
         /// The conversation does not have the request yet: it stands alone until it is known where it goes.
@@ -28,19 +28,19 @@ namespace BoxBox
         void Mull_() { if (page != "talk") return; if (!example && (shownTalk == null || !shownTalk.EndsWith("|" + HeedKey))) { TalkTick(); return; } if (mullBox != null && mullBox.Parent != null) Mulled_(); }
         void Mulled_()
         {
-            bool typed = pending != null; Musing m = typed ? null : Heed; if (!typed && m == null) return; mullTime.Text = typed ? Musing.Tell(Musing.Thinking, example ? 0 : (DateTime.Now - askingAt).TotalSeconds, pending) : m.Stopping ? Lang.T("Parando…") : Musing.Tell(m.State, m.Seconds, m.State == Musing.Answering ? null : m.Step); string who = typed ? askingWho : m.State == Musing.Answering ? "" : m.Who; mullWho.Text = who; mullWho.Visibility = If(who != ""); mullStop.IsEnabled = typed || !m.Stopping;
+            bool typed = pending != null; Musing m = typed ? null : Heed; if (!typed && m == null) return; mullTime.Text = typed ? Musing.Tell(Musing.Thinking, example ? 0 : (DateTime.Now - askingAt).TotalSeconds, pending) : m.Stopping ? Lang.T("Parando…") : Musing.Tell(m.State, m.Seconds, m.State == Musing.Answering ? null : m.Step); string who = typed ? askingWho : m.State == Musing.Answering ? "" : m.Who; mullWho.Text = who; mullWho.Visibility = If(who != ""); mullStop.IsEnabled = typed || !m.Stopping; bool says = !typed && m.State == Musing.Answering; Face f = mullFace ?? (says && running == null ? talkFace : null); if (f != null) f.Mood = says ? Mood.Speaking : !typed && m.Stopping ? Mood.Calm : Temper.Switched ? Mood.Switching : Temper.Working(typed ? pending : m.Step, false);
         }
         /// The live line. face: not when the answer is already above it, with the face beside it.
         FrameworkElement Mulling_(bool face)
         {
-            Grid g = new Grid(); g.Margin = new Thickness(0, 14, 0, 0); if (face) { Face f = talkFace = new Face(); f.Width = f.Height = 32; f.Margin = new Thickness(0, 1, 0, 0); f.HorizontalAlignment = HorizontalAlignment.Left; f.VerticalAlignment = VerticalAlignment.Top; f.IsHitTestVisible = false; f.Dress(Form.Get(config.Shape), Palette.Get(config.Palette).For(dark)); f.Awake = Moves && Window.IsActive; f.Mood = Mood.Thinking; g.Children.Add(f); }
+            Grid g = new Grid(); g.Margin = new Thickness(0, 14, 0, 0); mullFace = null; if (face) { mullFace = Talker_(Mood.Thinking); mullFace.Margin = new Thickness(0, 1, 0, 0); g.Children.Add(mullFace); }
             mullTime = new TextBlock(); mullTime.FontSize = 15.5; mullTime.TextWrapping = TextWrapping.Wrap; mullTime.SetResourceReference(TextBlock.ForegroundProperty, "Text"); AutomationProperties.SetLiveSetting(mullTime, AutomationLiveSetting.Polite); mullWho = Small(""); mullWho.FontSize = 12.5; mullWho.Margin = new Thickness(0, 2, 0, 0); mullStop = Act(Lang.T("Parar"), delegate { Hush_(); }); mullStop.VerticalAlignment = VerticalAlignment.Center; mullStop.Margin = new Thickness(18, 0, 0, 0); StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; s.MaxWidth = 520; s.Children.Add(mullTime); s.Children.Add(mullWho);
             mullBox = new StackPanel(); mullBox.Orientation = Orientation.Horizontal; mullBox.Margin = new Thickness(Indent, 0, 0, 0); mullBox.Children.Add(s); mullBox.Children.Add(mullStop); g.Children.Add(mullBox); Mulled_(); return g;
         }
         /// Stops what is being thought about: what was written here is cut at once, what came by voice is cut by who listens.
         void Hush_()
         {
-            if (pending != null) { Tether t = mulled; mulled = null; pending = null; if (t != null) t.Cut(); if (page == "day") dayReply = Lang.T("Parei."); Keep(delegate(Diary d) { d.Heard(false, Lang.T("Parei."), Moment_); }); return; } Musing m = Heed; if (m == null || !m.Live) return; m.Stop(); if (mullBox != null) Mulled_();
+            if (pending != null) { Wait_(false); /* what was waiting stays written, and only goes if the person sends it */ Tether t = mulled; mulled = null; pending = null; if (t != null) t.Cut(); if (page == "day") dayReply = Lang.T("Parei."); Keep(delegate(Diary d) { d.Under(pendingOf, Lang.T("Parei."), Moment_, null); }); return; } Musing m = Heed; if (m == null || !m.Live) return; m.Stop(); if (mullBox != null) Mulled_();
         }
         /// What the place that says "Ouvindo" has to say while it thinks. null: nothing is being thought about.
         string Heeding_() { Musing m = Heed; if (m == null || !m.Live) return null; string s = Musing.Tell(m.State, m.Seconds, null); return m.Stopping ? Lang.T("Parando…") : m.State == Musing.Answering ? s + Lang.T(". Diga “") + S_.Wake + Lang.T(" para” para interromper.") : s + ": “" + Spot.Short(Which.Cover(m.Asked), 70) + "”"; }

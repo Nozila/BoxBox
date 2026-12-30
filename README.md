@@ -1,4 +1,4 @@
-<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Logo do Box Box: um pneu com faixas amarelas nas laterais e dois olhos"></p>
+<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Logo do Box Box: um pneu com faixas amarelas nas laterais e duas caixas com pupila no lugar dos olhos"></p>
 
 <h1 align="center">Box Box</h1>
 
@@ -84,7 +84,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
 - **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, som só do jogo e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
 - **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. A prévia repete a sua última partida medida, segundo a segundo. É uma janela por cima: nada é colocado dentro do jogo.
-- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa ("passa esse jogo para o D"), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
+- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net, Rockstar, Amazon Games, itch.io e de pastas em qualquer disco, e conta as horas. Com mais de uma conta da Steam, abre o jogo na que você escolher, sem ver a senha. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa ("passa esse jogo para o D"), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
 
   ![Downloads: o que cada loja está baixando, com o que falta](docs/telas/downloads.png)
 
@@ -237,7 +237,7 @@ Comando de firmware só vai para modelo testado, porque o mesmo número pode sig
 
 O que ainda não foi conferido em uso real:
 
-- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em cinco listas de 20 pedidos inéditos, medidas em 29 de dezembro de 2026, ele cumpriu com o Gemini 85 de 100 (3 ficaram sem resposta do serviço) e disse que estava pronto sem estar em 2. Com o Mage-VL Cowork 4B, que roda no próprio computador, em duas listas do mesmo dia, cumpriu 13 e 18 de 20, com 1 "pronto" falso. As versões medidas são um pouco mais antigas que a publicada.
+- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em cinco listas de 20 pedidos inéditos, medidas em 29 de dezembro de 2026, ele cumpriu com o Gemini 85 de 100 (3 ficaram sem resposta do serviço) e disse que estava pronto sem estar em 2. Com o Mage-VL Cowork 4B, que roda no próprio computador, em quatro listas do mesmo dia, cumpriu 13, 18, 9 e 9 de 20, com 10 "prontos" falsos. As versões medidas são um pouco mais antigas que a publicada.
 - A gravação de vídeo dentro de um jogo. Foi conferida em uma janela comum.
 - A rede da casa, as câmeras, as TVs e as lâmpadas com aparelhos de verdade. Foram testadas com aparelhos imitados.
 - Mudar um jogo de disco, os downloads pelo SteamCMD e a volta dos salvos com jogos de verdade.
@@ -273,6 +273,6 @@ O Box Box é gratuito e vai continuar assim. Se ele ajudou você:
 
 ## Licença
 
-[GPL-3.0](LICENSE). O que pertence a terceiros está em [TERCEIROS.md](TERCEIROS.md).
+[GPL-3.0](LICENSE). O que pertence a terceiros está em [TERCEIROS.md](TERCEIROS.md). O código é livre; o nome e a logo são reservados, como explica [MARCA.md](MARCA.md).
 
 Ele muda limites de energia e de clock e é oferecido sem garantia. Não tem ligação com Gigabyte, Clevo, NVIDIA, Intel, AMD ou qualquer outra marca citada.

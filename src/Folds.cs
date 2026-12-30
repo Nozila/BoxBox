@@ -35,7 +35,7 @@ namespace BoxBox
             new string[] { "tasks", "files", Lang.T("Organizar arquivos"), "downloads pasta area trabalho desfazer mover files folder desktop undo" },
             new string[] { "mind", "learned", Lang.T("O que ele aprendeu a fazer"), "rotina ensinada ensinar repetir passos tarefas routine teach repeat tasks" },
             new string[] { "mind", "call", Lang.T("Chamar o agente"), "atalho parar mouse shortcut stop" },
-            new string[] { "#general", "looks", Lang.T("Aparência"), "cores forma tom personalizar assistente colors shape customize" },
+            new string[] { "#general", "dyes", Lang.T("O que cada cor quer dizer"), "cores legenda significado faixa pneu verde roxo colors meaning legend band" },
             new string[] { "#general", "kept", Lang.T("O que fica guardado"), "pasta dados privacidade folder data privacy" },
             new string[] { "#general", "about", Lang.T("Apresentação e apoio"), "volta cafe doar tour coffee donate" },
             new string[] { "#assist", "swap", Lang.T("Quando trocar"), "fila ordem limite demora reserva outra assume queue order switch fallback" },

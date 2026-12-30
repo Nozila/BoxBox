@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -43,16 +44,16 @@ namespace BoxBox
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Plain(); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int List_([Out] IntPtr[] chips, out int n); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Pass(IntPtr chip, byte[] data);
         static T Call<T>(uint id) where T : class { IntPtr p = Query(id); if (p == IntPtr.Zero) throw new EntryPointNotFoundException(); return (T)(object)Marshal.GetDelegateForFunctionPointer(p, typeof(T)); }
         IntPtr chip; byte[] original; // original: the table found before the first change
-        int Open() { if (!CardLib.Same()) return -6; if (chip != IntPtr.Zero) return 0; int r = Call<Plain>(0x0150E828)(), n; if (r != 0) return r; IntPtr[] all = new IntPtr[64]; r = Call<List_>(0xE5AC921F)(all, out n); if (r != 0) return r; if (n < 1) return -6; chip = all[0]; return 0; }
+        int Open() { if (!CardLib.Same()) return CardLib.Old; if (chip != IntPtr.Zero) return 0; int r = Call<Plain>(0x0150E828)(), n; if (r != 0) return r; IntPtr[] all = new IntPtr[64]; r = Call<List_>(0xE5AC921F)(all, out n); if (r != 0) return r; if (n < 1) return -6; chip = all[0]; return 0; }
         static byte[] Clean(int size, byte[] mask) { byte[] b = new byte[size]; BitConverter.GetBytes(size | 1 << 16).CopyTo(b, 0); if (mask != null) Array.Copy(mask, 4, b, 4, 32); return b; }
         int Take(out byte[] info, out byte[] status, out byte[] control)
         {
             status = control = null; info = Clean(InfoSize, null); int r = Open(); if (r != 0) return r; if ((r = Call<Pass>(0x507B4B59)(chip, info)) != 0) return r; status = Clean(StatusSize, info); if ((r = Call<Pass>(0x21537AD4)(chip, status)) != 0) return r; control = Clean(ControlSize, info); return Call<Pass>(0x23F1B133)(chip, control);
         }
         /// null and a reason in code when this driver or this chip does not answer the way it is expected to.
-        public List<VoltPoint> Read(out int code)
+        [HandleProcessCorruptedStateExceptions] public List<VoltPoint> Read(out int code)
         {
-            try { byte[] a, b, c; code = Take(out a, out b, out c); if (code != 0) return null; List<VoltPoint> l = Parse(a, b, c); if (l == null) code = -996; return l; } catch (DllNotFoundException) { code = -999; } catch (EntryPointNotFoundException) { code = -998; } return null;
+            try { byte[] a, b, c; code = Take(out a, out b, out c); if (code != 0) return null; List<VoltPoint> l = Parse(a, b, c); if (l == null) code = -996; return l; } catch (AccessViolationException) { CardLib.Fell(); code = CardLib.Old; } catch (DllNotFoundException) { code = -999; } catch (EntryPointNotFoundException) { code = -998; } return null;
         }
         /// Only points of the graphics clock: the same table also has the ones of the memory. A curve that does not climb with the voltage was read wrong, and none is better than a wrong one.
         internal static List<VoltPoint> Parse(byte[] info, byte[] status, byte[] control)
@@ -73,7 +74,7 @@ namespace BoxBox
         public bool Holds(IDictionary<int, int> want) { int code; List<VoltPoint> l = Read(out code); return l != null && Fits(l, want); }
         internal static bool Fits(List<VoltPoint> l, IDictionary<int, int> want) { foreach (VoltPoint p in l) { int s; want.TryGetValue(p.Mv, out s); if (Math.Abs(p.Shift - VoltPlan.Fit(s)) > VoltPlan.Step) return false; } return true; }
         /// Only the elevated helper may. What the driver kept is read back, and a difference takes everything away again.
-        public int Write(IDictionary<int, int> want)
+        [HandleProcessCorruptedStateExceptions] public int Write(IDictionary<int, int> want)
         {
             try
             {
@@ -81,14 +82,14 @@ namespace BoxBox
                 if (original == null) original = c; byte[] put = Lay(c, l, want); r = Call<Pass>(0x0733E009)(chip, put); if (r != 0) { Restore(); return r; } int code; List<VoltPoint> back = Read(out code); if (back == null) { Restore(); return code; }
                 if (!Fits(back, want)) { Restore(); return -997; } return 0;
             }
-            catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }
+            catch (AccessViolationException) { CardLib.Fell(); return CardLib.Old; } catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }
         }
-        public int Restore()
+        [HandleProcessCorruptedStateExceptions] public int Restore()
         {
-            if (original == null) return 0; try { byte[] a, b, c; int r = Take(out a, out b, out c); if (r != 0) return r; List<VoltPoint> l = Parse(a, b, c); byte[] put = (byte[])original.Clone(); Array.Clear(put, 4, 32); if (l != null) foreach (VoltPoint p in l) put[4 + p.Index / 8] |= (byte)(1 << p.Index % 8); else for (int i = 0; i < Slots; i++) if (BitConverter.ToInt32(a, Head + i * InfoStep + 20) == 1) put[4 + i / 8] |= (byte)(a[4 + i / 8] & 1 << i % 8); r = Call<Pass>(0x0733E009)(chip, put); if (r == 0) original = null; return r; } catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }
+            if (original == null) return 0; try { byte[] a, b, c; int r = Take(out a, out b, out c); if (r != 0) return r; List<VoltPoint> l = Parse(a, b, c); byte[] put = (byte[])original.Clone(); Array.Clear(put, 4, 32); if (l != null) foreach (VoltPoint p in l) put[4 + p.Index / 8] |= (byte)(1 << p.Index % 8); else for (int i = 0; i < Slots; i++) if (BitConverter.ToInt32(a, Head + i * InfoStep + 20) == 1) put[4 + i / 8] |= (byte)(a[4 + i / 8] & 1 << i % 8); r = Call<Pass>(0x0733E009)(chip, put); if (r == 0) original = null; return r; } catch (AccessViolationException) { CardLib.Fell(); return CardLib.Old; } catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }
         }
         /// Why there is no curve, for the person.
-        public static string Why(int code) { return code == -999 ? Lang.T("O driver da NVIDIA não está neste computador.") : code == -998 || code == -9 || code == -104 ? Lang.T("Este driver não oferece a curva ponto a ponto.") : code == -996 ? Lang.T("A curva veio num formato que não reconheço, então prefiro não mexer.") : code == -995 ? Lang.T("A curva da placa mudou desde o desenho, talvez com o driver. Leia de novo.") : code == -997 ? Lang.T("O driver não guardou a curva pedida. Voltei ao original.") : code == -137 ? Lang.T("O driver pediu a parte com permissão.") : Lang.T("O driver da NVIDIA recusou a curva (código ") + code + ")."; }
+        public static string Why(int code) { return CardLib.Gone && code == CardLib.Old ? Lang.T("O driver da placa foi trocado com o Box Box aberto. Feche esta janela: ele reabre sozinho, e a curva volta.") : code == -999 ? Lang.T("O driver da NVIDIA não está neste computador.") : code == -998 || code == -9 || code == -104 ? Lang.T("Este driver não oferece a curva ponto a ponto.") : code == -996 ? Lang.T("A curva veio num formato que não reconheço, então prefiro não mexer.") : code == -995 ? Lang.T("A curva da placa mudou desde o desenho, talvez com o driver. Leia de novo.") : code == -997 ? Lang.T("O driver não guardou a curva pedida. Voltei ao original.") : code == -137 ? Lang.T("O driver pediu a parte com permissão.") : Lang.T("O driver da NVIDIA recusou a curva (código ") + code + ")."; }
     }
 
     /// The side that asks for a curve. Apart from IGpu, because only NVIDIA's chips have it.
