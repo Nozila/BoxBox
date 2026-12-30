@@ -144,7 +144,7 @@ impl Part {
     }
 
     fn mean(self) -> Option<f64> {
-        (self.of > 0.0).then(|| self.sum / self.of)
+        (self.of > 0.0).then_some(self.sum / self.of)
     }
 }
 

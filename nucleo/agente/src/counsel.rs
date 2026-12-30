@@ -74,7 +74,7 @@ fn seen(l: &[Ended], now: Moment, started: Option<Moment>) -> Seen {
     let whole: Vec<&Ended> = l.iter().filter(|m| m.seconds >= 300.0 && ago(45, m.when)).collect();
     let mean = |i: usize| {
         let (sum, of) = whole.iter().filter_map(|m| m.parts[i].map(|v| (v * m.seconds, m.seconds))).fold((0.0, 0.0), |a, b| (a.0 + b.0, a.1 + b.1));
-        (of > 0.0).then(|| sum / of)
+        (of > 0.0).then_some(sum / of)
     };
     let fell = |m: &&Ended| m.cut && ago(30, m.last) && started.zip(m.last).is_some_and(|(s, l)| l < s);
     Seen { hours: whole.iter().map(|m| m.seconds).sum::<f64>() / 3600.0, matches: whole.len(), gpu: mean(0), cpu: mean(1), short: mean(2), cpu_temp: mean(3), gpu_temp: mean(4), watts: mean(5), falls: l.iter().filter(fell).count() }
