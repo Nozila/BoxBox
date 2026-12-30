@@ -313,6 +313,7 @@ Memória atualizada.	Memory updated.
 Perfil atualizado.	Profile updated.
  Depois disso a IA parou: 	 After that the AI stopped: 
 A IA não respondeu nada. Pergunte de novo.	The AI didn't answer anything. Ask again.
+Em PDF eu ainda não escrevo as letras desse alfabeto. Em Word (docx) eu escrevo.	In PDF I don't write the letters of that alphabet yet. In Word (docx) I do.
 “pode fazer”	“go ahead”
 Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.	That question came from the app with windows. Answer it there, since that's what does it.
 Esse arquivo está escondido. Eu não mexo.	That file is hidden. I don't touch it.

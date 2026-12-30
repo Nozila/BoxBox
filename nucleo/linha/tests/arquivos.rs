@@ -119,7 +119,7 @@ fn disk(files: &str, all: &str) -> String {
 fn sheet(kind: &str, table: &str, all: &str) -> String {
     let (root, now) = (folder("planilha"), home::now());
     let f = root.join("Documents").join(format!("contas.{kind}"));
-    write(&f, if kind == "csv" { table.as_bytes().to_vec() } else { made::bytes("xlsx", table) }).expect("written");
+    write(&f, if kind == "csv" { table.as_bytes().to_vec() } else { made::bytes("xlsx", table).expect("made") }).expect("written");
     let (drawer, mut o) = (Drawer::at(&root, &root.join("lista").join("arquivos.json"), bin), Vec::new());
     for (i, x) in all.split('¦').map(|x| x.trim_matches(' ')).enumerate() {
         let now = now.plus(i as i64);
@@ -145,7 +145,7 @@ fn what_is_in_a_spreadsheet_stays() {
     let root = folder("celulas");
     let f = root.join("Documents").join("contas.xlsx");
     let d = Drawer::at(&root, &root.join("lista").join("arquivos.json"), bin);
-    let first = made::bytes("xlsx", "Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00");
+    let first = made::bytes("xlsx", "Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00").expect("made");
     let page = |b: &[u8]| papers::pieces(b, |p| p("xl/worksheets/sheet1.xml").ok_or_else(String::new)).expect("a page");
     let with = |text: String| papers::changed(&first, &[("xl/worksheets/sheet1.xml".to_owned(), text)].into()).expect("a package");
     write(&f, &first).expect("written");
@@ -240,4 +240,19 @@ fn only_the_folders_of_the_person() {
         assert_eq!(d.files(&Files::Find("segredo".to_owned()), home::now()), "Não achei nenhum arquivo com “segredo” no nome nas suas pastas.");
     }
     let _ = remove_dir_all(root);
+}
+
+/// What is made here can be read here, whatever the kind.
+#[test]
+fn reads_what_it_makes() {
+    let dir = std::env::temp_dir().join(format!("boxbox-feitos-{}", std::process::id()));
+    create_dir_all(&dir).expect("a folder");
+    for (kind, text) in [("pdf", "# Ata (março)\n- **Ana** paga R$ 20"), ("docx", "# Ata (março)\n- **Ana** paga R$ 20"), ("pptx", "cor: 0F766E\n# Ata (março)\n## Contas\n- Ana paga R$ 20"), ("txt", "Ata (março)\nAna paga R$ 20")] {
+        let f = dir.join(format!("ata.{kind}"));
+        write(&f, made::bytes(kind, text).expect("made")).expect("written");
+        let said = papers::read(&f).expect("read");
+        assert!(said.contains("Ata (março)") && said.contains("Ana") && said.contains("paga R$ 20"), "{kind}: {said}");
+    }
+    assert!(made::bytes("pdf", "Привет").is_err() && made::kind("PowerPoint") == Some("pptx") && made::kind("mp4").is_none());
+    let _ = remove_dir_all(&dir);
 }

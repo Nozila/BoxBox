@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, english, flair, gifts, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, deck, detour, diary, direct, easel, english, flair, gifts, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -983,6 +983,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "de novo" => landed::again(s(0), s(1)),
         "o que se quer" => Some(landed::wanted(s(0))),
         "está dentro" => landed::inside(s(0), &window(s(1)).expect("a window"), &|n| s(2).split('|').any(|p| p == n)).map(|x| x.name.clone()),
+        "apresentação" => Some(slides(s(0))),
         "de graça na Epic" => given(gifts::epic(s(0), moment(s(1)), 0)),
         "de graça na Steam" => given(gifts::steam(s(0))),
         "de graça em outras" => given(gifts::others(s(0), moment(s(1)))),
@@ -1277,6 +1278,23 @@ fn understands_like_the_csharp() {
 #[test]
 fn reads_steps_and_remembers_like_the_csharp() {
     same("memoria.txt", include_str!("../../casos/memoria.txt"), 120);
+}
+
+/// Each slide: what it is about, what is said aloud, and what is drawn on it, with its colors. Not where nor how big: the letters are others.
+fn slides(text: &str) -> String {
+    let drawn = |i: &deck::Item| {
+        let (kind, t) = match &i.what {
+            deck::What::Box => ("box", String::new()),
+            deck::What::Round => ("round", String::new()),
+            deck::What::Text { text, .. } => ("text", text.replace('\n', "/")),
+            deck::What::List(l, _) => ("list", l.join("/")),
+            deck::What::Grid { rows, .. } => ("grid", rows.iter().map(|r| r.join("|")).collect::<Vec<_>>().join("/")),
+            deck::What::Bars(l, unit) => ("bars", format!("{} {unit}", l.iter().map(|(n, v)| format!("{n}={v}")).collect::<Vec<_>>().join("/"))),
+        };
+        format!("{kind} {} {} {t}", i.ink, i.fill)
+    };
+    let one = |s: &deck::Slide| format!("{} ({}) {}: {}", s.title, s.note, s.back, s.drawn.iter().filter(|i| i.role != "number").map(drawn).collect::<Vec<_>>().join("; "));
+    deck::Deck::read(text).slides.iter().map(one).collect::<Vec<_>>().join(" ¦ ")
 }
 
 /// The ones that the C# answers through `casos/Comuns.cs`, put beside its tests only while they are compiled. The kind "disco" is

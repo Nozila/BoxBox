@@ -22,7 +22,7 @@ pub const FILE: &str = "arquivos.json";
 const MOST: usize = 200;
 /// How big a spreadsheet may be to be written in, and where the ones of before are kept.
 const SHEET: u64 = 30 << 20;
-const BEFORE: &str = "planilhas-de-antes";
+const FILES_BEFORE: &str = "planilhas-de-antes";
 /// How many moves can be undone.
 const KEPT: usize = 20;
 const ONLY: &str = "Só mexo em arquivos de Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas.";
@@ -631,7 +631,7 @@ impl Drawer {
         let unlisted = || t("Não consegui gravar a lista do desfazer, então não mexi em nada.");
         let (f, op) = (self.one(&data.text("arquivo"))?, data.text("acao"));
         let (was, next, told) = written(&f, &data.text("aba"), &op, &data.text("texto"))?;
-        let home = self.list.with_file_name(BEFORE);
+        let home = self.list.with_file_name(FILES_BEFORE);
         let back = home.join(format!("{}-{}.{}", now.seconds(), &print(&was).replace(['/', '+', '='], "")[..12], end(&f)));
         store::put(&back, &was, false).map_err(|_| unlisted())?;
         let mut all = self.load();
@@ -703,7 +703,8 @@ impl Drawer {
 
     /// A new file in the documents, in a folder of its own. One that is there is never changed.
     pub fn make(&self, kind: &str, called: &str, text: &str) -> Result<String, String> {
-        let Some(kind) = made::kind(kind) else { return Err("Esse tipo eu não crio aqui. Use docx, xlsx, csv ou txt.".to_owned()) };
+        let Some(kind) = made::kind(kind) else { return Err("Esse tipo eu não crio aqui. Use docx, xlsx, pptx, pdf, csv ou txt.".to_owned()) };
+        let made = made::bytes(kind, text)?;
         let folder = self.folder("documents").join("Box Box");
         let cannot = |e: std::io::Error| match e.kind() {
             ErrorKind::PermissionDenied => t(if cfg!(windows) { "O Windows não deixou gravar em Documentos." } else { "O sistema não deixou gravar em Documentos." }),
@@ -717,7 +718,7 @@ impl Drawer {
                 Err(e) if e.kind() == ErrorKind::AlreadyExists => at = numbered(&first, n),
                 Err(e) => return Err(cannot(e)),
                 Ok(mut f) => {
-                    let wrote = std::io::Write::write_all(&mut f, &made::bytes(kind, text)).and_then(|()| File::sync_all(&f));
+                    let wrote = std::io::Write::write_all(&mut f, &made).and_then(|()| File::sync_all(&f));
                     if let Err(e) = wrote {
                         drop(f);
                         let _ = fs::remove_file(&at);

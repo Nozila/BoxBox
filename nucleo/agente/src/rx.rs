@@ -116,6 +116,7 @@ mod tests {
             include_str!("kit.rs"),
             include_str!("gifts.rs"),
             include_str!("cells.rs"),
+            include_str!("deck.rs"),
             include_str!("english.rs"),
             include_str!("proof.rs"),
             include_str!("shelf.rs"),

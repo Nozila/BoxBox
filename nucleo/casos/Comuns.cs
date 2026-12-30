@@ -237,6 +237,7 @@ namespace BoxBox
                         return string.Join(" ¦ ", o.ToArray()) + " # " + Dump_(d);
                     }
                 case "disco": return Disk_(a(0), a(1));
+                case "apresentação": return Shown_(a(0));
                 case "disco planilha": return Sheet_(a(0), a(1), a(2));
                 case "diz que fez": return Brain.Claims(a(0)) ? "sim" : "não";
                 case "conversa": case "caderno": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); List<string> said = Talked_(d, ref now, a(2)); return what == "conversa" ? string.Join(" ¦ ", said.ToArray()) : Dump_(d); }
@@ -329,6 +330,8 @@ namespace BoxBox
         }
 
         /// Each game with what is known of it. null: that is not a list.
+        /// Each slide: what it is about, what is said aloud, and what is drawn on it, with its colors. Not where nor how big: the letters are others.
+        static string Shown_(string text) { return string.Join(" ¦ ", Deck.Parse(text).Slides.ConvertAll<string>(delegate(Deck.Slide s) { List<string> l = s.Drawn.FindAll(delegate(Item_ i) { return i.Role != "number"; }).ConvertAll<string>(delegate(Item_ i) { string t = i.What == "list" ? string.Join("/", i.Lines.ToArray()) : i.What == "grid" ? string.Join("/", i.Rows.ConvertAll<string>(delegate(string[] r) { return string.Join("|", r); }).ToArray()) : i.What == "bars" ? string.Join("/", i.Bars.ConvertAll<string>(delegate(KeyValuePair<string, double> b) { return b.Key + "=" + b.Value.ToString(CultureInfo.InvariantCulture); }).ToArray()) + " " + i.Text : i.Text; return i.What + " " + i.Color + " " + i.Fill + " " + (t ?? "").Replace("\n", "/"); }); return s.Title + " (" + s.Note + ") " + s.Back + ": " + string.Join("; ", l.ToArray()); }).ToArray()); }
         static string Given_(Func<List<Freebie>> ask) { List<Freebie> l; try { l = ask(); } catch (InvalidOperationException) { return null; } return string.Join(" ¦ ", l.ConvertAll<string>(delegate(Freebie g) { return g.Title + "|" + g.Store + "|" + g.Link + "|" + g.From + "|" + g.Until + "|" + (g.Key ? "código" : ""); }).ToArray()); }
         static List<string> Rows_(string s) { return new List<string>(s.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries)); }
 

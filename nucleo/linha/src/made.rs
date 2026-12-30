@@ -1,7 +1,9 @@
-//! New documents out of plain text: `Papers.Make` of the C#. Word and Excel files are small packages of texts, written here without
-//! packing them, and what is left is text as it is.
+//! New documents out of plain text: `Papers.Make` of the C#. Word, Excel and PowerPoint files are small packages of texts, written here
+//! without packing them, and what is left is text as it is.
 use crate::picture::crc;
 use boxbox_agente::cells::{cell, day, number, rows};
+use boxbox_agente::deck::{Deck, Piece};
+use boxbox_agente::prints::pdf;
 use std::fmt::Write;
 
 /// The kinds that are made here, by what they are called.
@@ -9,6 +11,8 @@ pub fn kind(said: &str) -> Option<&'static str> {
     Some(match said.trim().trim_start_matches('.').to_lowercase().as_str() {
         "docx" | "doc" | "word" => "docx",
         "xlsx" | "xls" | "excel" | "planilha" => "xlsx",
+        "pptx" | "ppt" | "powerpoint" | "slides" | "apresentacao" | "apresentação" => "pptx",
+        "pdf" => "pdf",
         "csv" => "csv",
         "txt" | "texto" | "" => "txt",
         "md" => "md",
@@ -16,29 +20,36 @@ pub fn kind(said: &str) -> Option<&'static str> {
     })
 }
 
-pub fn bytes(kind: &str, text: &str) -> Vec<u8> {
+/// The file. An error is why this text cannot be one of that kind.
+pub fn bytes(kind: &str, text: &str) -> Result<Vec<u8>, String> {
     let text = text.replace("\r\n", "\n").replace('\r', "\n");
     let text = text.trim_matches('\n');
     let end = if cfg!(windows) { "\r\n" } else { "\n" };
-    match kind {
+    Ok(match kind {
+        "pdf" => pdf(text)?,
+        "pptx" => whole(&Deck::read(text).pieces(&xlsx)),
         "docx" => docx(text),
         "xlsx" => xlsx(text),
         // Excel only knows that the letters are these when it begins like this.
         "csv" => format!("\u{feff}{}{end}", text.replace('\n', end)).into_bytes(),
         _ => format!("{}{end}", text.replace('\n', end)).into_bytes(),
-    }
+    })
 }
 
 /// A package with the pieces as they are.
 fn pack(pieces: &[(&str, String)]) -> Vec<u8> {
+    let whole_of = |(name, text): &(&str, String)| ((*name).to_owned(), format!("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>{text}").into_bytes());
+    whole(&pieces.iter().map(whole_of).collect::<Vec<_>>())
+}
+
+fn whole(pieces: &[Piece]) -> Vec<u8> {
     let (mut all, mut list) = (Vec::new(), Vec::new());
     for (name, text) in pieces {
-        let text = format!("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>{text}");
         let (at, size) = ((all.len() as u32).to_le_bytes(), (text.len() as u32).to_le_bytes());
         // The names have letters of any language, it is not packed, and it is of the first day that this can write.
-        let head = [&[20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0][..], &crc(text.as_bytes()).to_le_bytes(), &size, &size, &(name.len() as u16).to_le_bytes(), &[0, 0]].concat();
+        let head = [&[20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0][..], &crc(text).to_le_bytes(), &size, &size, &(name.len() as u16).to_le_bytes(), &[0, 0]].concat();
         list.extend([&b"PK\x01\x02\x14\x00"[..], &head, &[0; 10], &at, name.as_bytes()].concat());
-        all.extend([&b"PK\x03\x04"[..], &head, name.as_bytes(), text.as_bytes()].concat());
+        all.extend([&b"PK\x03\x04"[..], &head, name.as_bytes(), text].concat());
     }
     let (at, many) = ((all.len() as u32).to_le_bytes(), (pieces.len() as u16).to_le_bytes());
     let end = [&b"PK\x05\x06\0\0\0\0"[..], &many, &many, &(list.len() as u32).to_le_bytes(), &at, &[0, 0]].concat();
