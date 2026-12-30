@@ -2,22 +2,35 @@
 now
 now:gta
 now:new pt
-now:new:lista pt
-now:new:falha pt
-now:new:lendo en
-now:gta:x2 pt
-now:x2 pt
-now:light en
-now:gta:light pt
-now:w=900:h=620
-now:gta:w=900:h=620
-now:w=1920:h=1040 pt
 now:gta:pro en
+now:gta:w=900:h=620 pt
+now:w=1920:h=1040 pt
 machine
-machine:x2 pt
-machine:light pt
+machine:s700 pt
 machine:falha pt
-machine:lendo en
-machine:w=900:h=620
-machine:w=1920:h=1040 pt
-machine:pro pt
+day
+day:agenda
+day:new pt
+day:falha pt
+day:lendo pt
+day:voice pt
+day:light pt
+day:agenda:w=900:h=620
+day:agenda:w=1920:h=1040 pt
+talk
+talk:new
+talk:steps pt
+talk:chat pt
+talk:meio pt
+talk:pensando pt
+talk:doing pt
+talk:light pt
+talk:steps:light en
+talk:falha pt
+talk:lendo pt
+talk:w=900:h=620
+talk:new:w=900:h=620 pt
+talk:w=1920:h=1040 pt
+talk:hear pt
+talk:clip pt
+talk:quem pt

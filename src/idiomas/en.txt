@@ -9518,3 +9518,37 @@ falta 1 partida para comparar o processador	1 more session to compare the proces
 faltam {0} partidas para comparar o processador	{0} more sessions to compare the processor
 nenhuma diferença provada com 	no proven difference with 
 ) com 	) with 
+Detalhes	Details
+Memória e núcleos	Memory and cores
+Nenhum cheio	None full
+1 cheio de {0}	1 full of {0}
+{1} cheios de {0}	{1} full of {0}
+No teto que você escolheu	At the limit you chose
+{0} °C de folga até o teto	{0} °C of room below the limit
+Lembro {0}	Reminder {0}
+Nada com hora marcada	Nothing at a set time
+Conte acima o que não pode esquecer, do seu jeito.	Tell me above what you can't forget, in your own words.
+Os combinados sem dia ficam aqui até você riscar.	Promises without a date stay here until you tick them off.
+Atrasado	Overdue
+Sem data	No date
+Dias livres	Free days
+Venceu 	Due 
+Rua das Palmeiras, 12	12 Palm Street
+Aniversário da Lia	Lia's birthday
+Entrega do projeto	Project delivery
+Academia	Gym
+Devolver a furadeira	Return the drill
+Mandar as fotos da viagem	Send the trip photos
+Lembrar do dentista	Remember the dentist
+Eu faço sozinho	I do this on my own
+{0} deixa de ser grátis	{0} stops being free
+Jogo em 7 dias	Play in 7 days
+Mais em {0}	Mostly {0}
+Faz no computador	Does it on the computer
+Guarda para você	Keeps it for you
+Responde na hora	Answers right away
+Quanto joguei esta semana?	How much did I play this week?
+Quanto é 15% de 340?	What is 15% of 340?
+Daqui a pouco	Coming up
+Enviar (Enter)	Send (Enter)
+Dentista	Dentist

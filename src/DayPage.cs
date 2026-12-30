@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace BoxBox
+{
+    /// The day: what is said to him at the top, and under it one road with everything that has a time, each thing once and with what can be done about it beside it.
+    sealed partial class Ui
+    {
+        /// A thing with a time, whatever it was born as: an appointment, something to be reminded of, a promise, a task he does alone, a game that stops being free. Late: its time passed and it was not done.
+        internal sealed class Post { public DateTime At = DateTime.MaxValue; public bool Whole, Late, Timer; public int Minutes; public string Title, Note = ""; public Event Event; public Alarm Alarm; public Pact Pact; public Chore Chore; public Freebie Gift; public bool Own { get { return Chore == null && Gift == null; } } }
+        /// Everything on the road, in order, and nothing twice: the reminder of an appointment or of a promise is a note on it, and not another line.
+        internal static List<Post> Road_(DateTime now, List<Event> events, List<Alarm> marks, List<Pact> open)
+        {
+            List<Post> l = new List<Post>(); Action<Post, string> note = delegate(Post p, string s) { if (string.IsNullOrEmpty(s)) return; p.Note = p.Note == "" ? s : p.Note + ", " + Talk.Lower(s); };
+            foreach (Event e in events) { DateTime t = Store.Time(e.At); if (string.IsNullOrEmpty(e.Title) || t == DateTime.MinValue || t.AddMinutes(Math.Max(1, e.Minutes)) <= now) continue; Post p = new Post { At = t, Title = e.Title, Minutes = e.Minutes, Whole = e.Minutes >= 1440, Event = e }; note(p, e.Place); l.Add(p); }
+            foreach (Pact x in open) { DateTime t = Store.Time(x.Due); bool day = t.TimeOfDay == TimeSpan.Zero; Post p = new Post { Title = x.What, Pact = x }; if (t != DateTime.MinValue) { p.At = t; p.Whole = day; p.Late = day ? t.Date < now.Date : t < now; } note(p, x.Mine ? Lang.T("Você prometeu") : Lang.T("Prometeram a você")); l.Add(p); }
+            foreach (Alarm a in marks)
+            {
+                DateTime t = Store.Time(a.At); if (t == DateTime.MinValue) continue; string said = a.Text ?? "", plain = Talk.Plain(said); Post same = said == "" ? null : l.Find(delegate(Post p) { return p.Alarm == null && (p.Pact != null || p.At.Date == t.Date) && plain.Contains(Talk.Plain(p.Title)); }); if (same != null) { note(same, string.Format(Lang.T("Lembro {0}"), Clock.When(t, now))); continue; }
+                l.Add(new Post { At = t, Title = said != "" ? said : a.Kind == "timer" ? "Timer" : Lang.T("Alarme"), Alarm = a, Timer = a.Kind == "timer" });
+            }
+            Order_(l); return l;
+        }
+        static void Order_(List<Post> l) { l.Sort(delegate(Post a, Post b) { int c = b.Late.CompareTo(a.Late); if (c != 0) return c; c = a.At.Date.CompareTo(b.At.Date); if (c == 0) c = a.Whole.CompareTo(b.Whole); return c != 0 ? c : a.At.CompareTo(b.At); }); }
+        /// With what the program itself knows that falls on a day: the next turn of each task it does alone, and the free games about to end.
+        List<Post> Road_(DateTime now)
+        {
+            List<Post> l = Road_(now, example ? Agenda.Between(diary, now.Date, now.Date.AddDays(7)) : events ?? new List<Event>(), diary.Marks, diary.Open.FindAll(delegate(Pact p) { return !p.Unsure; })); DateTime end = now.Date.AddDays(7);
+            foreach (Chore c in diary.Chores) { DateTime t = Store.Time(c.Next); if (!c.On || c.Waits || c.Eye != null || c.Every > 0 && c.Every < 60 || t <= now || t >= end || string.IsNullOrEmpty(c.Text)) continue; l.Add(new Post { At = t, Title = c.Text, Note = Lang.T("Eu faço sozinho"), Chore = c }); }
+            if (config.Has("games") && staged_ == "") { Gifts g = gifts ?? (example ? SampleGifts() : gifts = Gifts.Read(Folder)); if (Store.Time(g.Time) != DateTime.MinValue) { int n = 0; foreach (Freebie f in g.Now(now)) { DateTime t = Store.Time(f.Until); if (!f.Official || g.Took.Contains(f.Id) || t <= now || t >= end || n == 3) continue; n++; l.Add(new Post { At = t, Title = string.Format(Lang.T("{0} deixa de ser grátis"), f.Title), Note = Shops.Of(f.Store).Name, Gift = f }); } } }
+            Order_(l); return l;
+        }
+        static string Left_(Post p, DateTime now)
+        {
+            double left = (p.At - now).TotalMinutes; if (p.Whole) return Lang.T("O dia todo"); if (left <= 0) return p.Minutes > 0 ? Lang.T("Vai até ") + Clock.Hour(p.At.AddMinutes(p.Minutes)) : Lang.T("Agora"); if (p.Timer) { int s = (int)Math.Ceiling(left * 60); return Lang.T("Faltam ") + (s >= 3600 ? s / 3600 + ":" : "") + (s / 60 % 60).ToString(s >= 3600 ? "00" : "0") + ":" + (s % 60).ToString("00"); }
+            return left < 60 ? Lang.T("Faltam ") + Math.Max(1, (int)Math.Ceiling(left)) + " min" : p.At.Date == now.Date ? Lang.T("Faltam ") + (int)(left / 60) + " h" + ((int)left % 60 == 0 ? "" : " " + (int)left % 60 + " min") : "";
+        }
+        string DayWord_(DateTime d, DateTime now) { int n = (d.Date - now.Date).Days; return Up_(n == 0 ? Lang.T("hoje") : n == 1 ? Lang.T("amanhã") : n > 1 && n < 7 ? d.ToString(Lang.F("dddd"), Lang.Culture).Replace("-feira", "") : d.ToString(Lang.F("d 'de' MMM"), Lang.Culture).TrimEnd('.')); }
+        /// What can be done about it. null for what lives in an agenda of somewhere else.
+        Action Done_(Post p, out string name)
+        {
+            if (p.Gift != null) { Freebie f = p.Gift; name = Lang.T("Resgatar"); return delegate { if (!example) Open(f.Link); }; } if (p.Chore != null) { name = Lang.T("Ver a tarefa"); return delegate { Page("tasks"); }; }
+            if (p.Pact != null) { Pact x = p.Pact; name = Lang.T("Feito"); return delegate { Keep(delegate(Diary d) { Pact i = d.Pacts.Find(delegate(Pact y) { return y.What == x.What && y.Time == x.Time; }); if (i != null) { i.Done = true; d.Dirty = true; } }); }; } if (p.Alarm != null) { Alarm a = p.Alarm; name = Lang.T("Cancelar"); return delegate { Keep(delegate(Diary d) { int i = d.Alarms.FindIndex(delegate(Alarm y) { return y.At == a.At && y.Text == a.Text; }); if (i >= 0) { d.Alarms.RemoveAt(i); d.Dirty = true; } }); }; }
+            Event e = p.Event; name = Lang.T("Apagar"); if (!diary.Events.Exists(delegate(Event y) { return y.At == e.At && y.Title == e.Title; })) return null; return delegate { Keep(delegate(Diary d) { d.Events.RemoveAll(delegate(Event y) { return y.At == e.At && y.Title == e.Title; }); d.Dirty = true; }); };
+        }
+        void StartDay_(string say) { TextBox box = Get<TextBox>("DayAsk"); box.Text = say; box.Focus(); box.CaretIndex = say.Length; }
+
+        /// The road itself. The next thing is what one came to see, so it is as big as the page allows; the days without anything are a line, and not empty boxes.
+        FrameworkElement RoadCard_(DateTime now)
+        {
+            StackPanel s = new StackPanel(); List<Post> l = Road_(now); bool lost = !example && (eventsLost || Agenda.Trouble != null), reads = Waits_ || !example && events == null && !lost; if (l.Count == 0 && reads) { s.Children.Add(Reading_(Lang.T("Lendo a sua agenda"), Lang.T("Leva alguns segundos."))); return Slab_(s); }
+            Predicate<Post> timed = delegate(Post p) { return !p.Late && p.At != DateTime.MaxValue; }; Post first = l.Find(delegate(Post p) { return p.Own && timed(p); }) ?? l.Find(timed); if (first != null) s.Children.Add(NextUp_(first, now)); else { s.Children.Add(Large_(l.Count == 0 ? Lang.T("Nada marcado") : Lang.T("Nada com hora marcada"), 26)); TextBlock m = Small(l.Count == 0 ? Lang.T("Conte acima o que não pode esquecer, do seu jeito.") : Lang.T("Os combinados sem dia ficam aqui até você riscar.")); m.FontSize = 14; m.Margin = new Thickness(0, 3, 0, 0); s.Children.Add(m); }
+            string group = null; StackPanel rows = null; foreach (Post p in l)
+            {
+                if (p == first) continue; string at = p.Late ? Lang.T("Atrasado") : p.At == DateTime.MaxValue ? Lang.T("Sem data") : DayWord_(p.At, now); if (at != group)
+                {
+                    Border cut = Rule(); cut.Margin = new Thickness(0, group == null ? 18 : 10, 0, 10); s.Children.Add(cut); group = at; Grid day = Row_(); StackPanel name = new StackPanel(); TextBlock n = Label_(at, 14); n.Margin = new Thickness(0, 5, 8, 0); if (p.Late) n.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); name.Children.Add(n); int far = p.At == DateTime.MaxValue || p.Late ? 0 : (p.At.Date - now.Date).Days; if (far > 0 && far < 7) name.Children.Add(Brief_(p.At.ToString(Lang.F("d 'de' MMM"), Lang.Culture).TrimEnd('.'))); day.Children.Add(name); rows = new StackPanel(); Grid.SetColumn(rows, 1); day.Children.Add(rows); s.Children.Add(day);
+                }
+                rows.Children.Add(PostRow_(p, now));
+            }
+            if (lost) { Border cut = Rule(); cut.Margin = new Thickness(0, 14, 0, 0); s.Children.Add(cut); s.Children.Add(Failed_(Lang.T("Não consegui ler a sua agenda"), Agenda.Trouble ?? Lang.T("A leitura parou no meio. O que você marcou aqui continua guardado."), Retry_(delegate { eventsAt = DateTime.MinValue; Soon(); }))); }
+            WrapPanel free = new WrapPanel(); int none = 0; for (int i = 0; i < 7; i++) { DateTime d = now.Date.AddDays(i); if (l.Exists(delegate(Post p) { return p.Own && p.At != DateTime.MaxValue && p.At.Date == d; })) continue; none++; string word = DayWord_(d, now), start = word + Lang.T(" às "); Button b = Chip(word, delegate { StartDay_(start); }); b.ToolTip = Lang.T("Marcar algo"); AutomationProperties.SetName(b, Lang.T("Marcar algo") + ": " + word); free.Children.Add(b); }
+            if (none > 0) { Border cut = Rule(); cut.Margin = new Thickness(0, l.Count == 0 ? 20 : 12, 0, 14); s.Children.Add(cut); Grid g = Row_(); TextBlock t = Brief_(Lang.T("Dias livres")); t.Margin = new Thickness(0, 6, 0, 0); g.Children.Add(t); free.Margin = new Thickness(0, 0, -7, -7); Grid.SetColumn(free, 1); g.Children.Add(free); s.Children.Add(g); }
+            Border card = Slab_(s); card.Padding = new Thickness(24, 20, 20, 20); AutomationProperties.SetName(card, Lang.T("A seguir")); return card;
+        }
+        static Grid Row_() { Grid g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(104) }); g.ColumnDefinitions.Add(new ColumnDefinition()); return g; }
+        FrameworkElement NextUp_(Post p, DateTime now)
+        {
+            DockPanel d = new DockPanel(); string name; Action go = Done_(p, out name); if (go != null) { Button b = Act(name, go); b.VerticalAlignment = VerticalAlignment.Center; b.Margin = new Thickness(16, 0, 4, 0); AutomationProperties.SetName(b, name + ": " + p.Title); DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); } bool on = !p.Whole && p.At <= now, today = p.At.Date == now.Date;
+            TextBlock big = new TextBlock(); big.Style = (Style)Window.Resources["Number"]; big.FontSize = 54; big.LineHeight = 58; big.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; big.Text = on ? Lang.T("Agora") : p.Whole ? p.At.Day.ToString() : Clock.Hour(p.At); big.Margin = new Thickness(-2, 0, 22, 0); big.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(big);
+            StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; string left = Left_(p, now), when = today ? left : DayWord_(p.At, now) + (left == "" ? "" : ", " + Talk.Lower(left)); s.Children.Add(Label_(when, 13.5)); TextBlock t = Large_(Up_(p.Title), 22); t.TextWrapping = TextWrapping.Wrap; t.TextTrimming = TextTrimming.None; t.LineHeight = 27; s.Children.Add(t); if (p.Note != "") { TextBlock n = Small(p.Note); n.Margin = new Thickness(0, 1, 0, 0); s.Children.Add(n); } d.Children.Add(s); return d;
+        }
+        FrameworkElement PostRow_(Post p, DateTime now)
+        {
+            DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 3, 0, 5); string name; Action go = Done_(p, out name); if (go != null) { Button b = Tiny(p.Pact != null ? "\uE73E" : p.Own ? "\uE711" : "\uE76C", name + ": " + p.Title, true, go); b.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
+            bool hour = !p.Whole && !p.Late && p.At != DateTime.MaxValue; if (hour) { TextBlock h = new TextBlock(); h.Text = Clock.Hour(p.At); h.FontWeight = FontWeights.SemiBold; h.MinWidth = Lang.En ? 78 : 56; h.Margin = new Thickness(0, 1, 0, 0); System.Windows.Documents.Typography.SetNumeralAlignment(h, FontNumeralAlignment.Tabular); d.Children.Add(h); }
+            string note = p.Late ? Lang.T("Venceu ") + Clock.Day(p.At, now) + (p.Note == "" ? "" : ", " + Talk.Lower(p.Note)) : p.Timer ? Left_(p, now) : p.Whole && p.Pact == null ? Lang.T("O dia todo") + (p.Note == "" ? "" : ", " + p.Note) : p.Note; StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock t = new TextBlock(); t.Text = Tied(Up_(p.Title)); t.FontSize = 14.5; t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); if (note != "") s.Children.Add(Small(note)); d.Children.Add(s); return d;
+        }
+        /// The last seven days of play, measured by the program itself: the one thing this page knows before anybody tells it anything.
+        void Played_(StackPanel to, DateTime now)
+        {
+            if (!config.Has("games")) return; double[] v = new double[7]; double all = 0, most = 0; Dictionary<string, double> of = new Dictionary<string, double>(); string top = null; foreach (Session s in book.Sessions) { int back = (now.Date - Store.Time(s.When).Date).Days; if (back < 0 || back > 6 || s.Seconds <= 0) continue; v[6 - back] += s.Seconds; all += s.Seconds; string n = s.Title(); of[n] = (of.ContainsKey(n) ? of[n] : 0) + s.Seconds; if (top == null || of[n] > of[top]) top = n; } if (all < 60) return; foreach (double x in v) most = Math.Max(most, x);
+            Part_(to, Lang.T("Jogo em 7 dias"), null, delegate(StackPanel s)
+            {
+                DockPanel d = new DockPanel(); StackPanel n = new StackPanel(); n.VerticalAlignment = VerticalAlignment.Bottom; n.Margin = new Thickness(0, 0, 22, 0); n.MaxWidth = 150; n.Children.Add(Large_(Long((int)all), 26)); TextBlock m = Brief_(string.Format(Lang.T("Mais em {0}"), top)); m.ToolTip = m.Text; n.Children.Add(m); d.Children.Add(n); System.Windows.Controls.Primitives.UniformGrid g = new System.Windows.Controls.Primitives.UniformGrid(); g.Rows = 1; g.HorizontalAlignment = HorizontalAlignment.Right; g.MinWidth = 7 * 30;
+                for (int i = 0; i < 7; i++) { DateTime day = now.Date.AddDays(i - 6); StackPanel c = new StackPanel(); c.VerticalAlignment = VerticalAlignment.Bottom; c.ToolTip = DayWord_(day, now) + ": " + (v[i] <= 0 ? Lang.T("Sem jogo") : Long((int)v[i])); Border b = new Border(); b.Width = 18; b.Height = Math.Max(4, 58 * v[i] / most); b.CornerRadius = new CornerRadius(4); b.SetResourceReference(Border.BackgroundProperty, v[i] <= 0 ? "Track" : i == 6 ? "Accent" : "SoftText"); c.Children.Add(b); TextBlock t = Small(Up_(day.ToString("ddd", Lang.Culture).TrimEnd('.')).Substring(0, 1)); t.HorizontalAlignment = HorizontalAlignment.Center; t.Margin = new Thickness(0, 4, 0, 0); c.Children.Add(t); g.Children.Add(c); }
+                d.Children.Add(g); s.Children.Add(d);
+            });
+        }
+
+        Face dayFace; bool dayFaceDark;
+        /// He is the one who keeps it, so he is beside the field and what he says about it comes out there.
+        void DayKeeper_()
+        {
+            Grid at = Get<Grid>("DayFace"); if (dayFace == null || dayFaceDark != dark) { dayFaceDark = dark; dayFace = Face_(56, Mood.Calm, 7, null); at.Children.Clear(); at.Children.Add(dayFace); } bool thinks = pending != null && dayAsked != null; string said = thinks ? pending : dayReply; dayFace.Mood = thinks ? Temper.Working(pending, false) : talkTrouble != null ? Mood.Sheepish : said != null ? saidMood : Mood.Calm; Say("DayReply", said ?? talkTrouble ?? ""); Get<TextBlock>("DayReply").Visibility = If(said != null || talkTrouble != null);
+        }
+        void Day_()
+        {
+            DateTime now = Moment_; Say("DayTitle", Talk.Upper(now.ToString(Lang.F("dddd, d 'de' MMMM"), Lang.Culture))); StackPanel[] to = { Get<StackPanel>("Day0"), Get<StackPanel>("Day1"), Get<StackPanel>("Day2") }; foreach (StackPanel p in to) p.Children.Clear(); Get<Border>("DayTell").Visibility = If(!Blind_); Whole_(to[0], Blind_); if (Blind_) { Shut_(to[0], Lang.T("O que está guardado não abriu"), Day_); return; } DayKeeper_();
+            StackPanel all = new StackPanel(); List<string[]> untried = new List<string[]>(); DayCards(all, now, untried, true); if (untried.Count >= 4) Try_(all, Lang.T("Conte e eu guardo"), untried); Played_(all, now);
+            // two columns, or three in a wide window; the road is the first card of the first one, and each of the others goes under the shortest
+            Grid g = Get<Grid>("DayColumns"); double wide = g.ActualWidth; if (wide < 1) wide = Window.Width - 64; int across = wide >= 1500 ? 3 : 2; double[] part = { 1.35, 1, 1 }; double sum = across == 3 ? 3.35 : 2.35, room = wide - 14 * (across - 1); g.ColumnDefinitions[3].Width = new GridLength(across == 3 ? 14 : 0); g.ColumnDefinitions[4].Width = across == 3 ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+            FrameworkElement road = RoadCard_(now); List<FrameworkElement> cards = new List<FrameworkElement>(); foreach (FrameworkElement e in all.Children) cards.Add(e); all.Children.Clear(); double[] high = new double[3]; for (int n = -1; n < cards.Count; n++) { FrameworkElement e = n < 0 ? road : cards[n]; int at = 0; if (n >= 0) for (int i = 1; i < across; i++) if (high[i] < high[at] - 1) at = i; e.Margin = new Thickness(0, 0, 0, 14); to[at].Children.Add(e); e.Measure(new Size(room * part[at] / sum, double.PositiveInfinity)); high[at] += e.DesiredSize.Height; }
+        }
+
+        /// For the pictures: a week with things of every kind in it.
+        static void SampleWeek_(Diary d)
+        {
+            Only(); Action<string, string, int, string> add = delegate(string title, string at, int minutes, string place) { d.Events.Add(new Event { Title = title, At = at, Minutes = minutes, Place = place }); }; add(Lang.T("Dentista"), "2026-12-26 15:00:00", 60, Lang.T("Rua das Palmeiras, 12")); add(Lang.T("Aniversário da Lia"), "2026-12-26 00:00:00", 1440, null); add(Lang.T("Entrega do projeto"), "2026-12-29 10:30:00", 45, null); add(Lang.T("Academia"), "2026-12-26 07:30:00", 60, null);
+            d.Pacts.Add(new Pact { What = Lang.T("Devolver a furadeira"), Mine = true, Due = "2026-12-23 00:00:00", Time = "2026-12-20 10:00:00" }); d.Pacts.Add(new Pact { What = Lang.T("Mandar as fotos da viagem"), Mine = false, Time = "2026-12-21 10:00:00" }); d.Alarms.Add(new Alarm { Kind = "reminder", Text = Lang.T("Lembrar do dentista"), At = "2026-12-26 14:00:00" });
+        }
+    }
+}
