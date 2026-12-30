@@ -63,6 +63,14 @@ fn named(text: &str) -> Option<&'static str> {
 
 const SKIP: &str = "no na nos nas em de do da dos das com pro pra para pelo pela o a os as um uma uns umas reais real r$ conto contos pila pilas por hoje ontem agora ai so centavos centavo";
 
+const OWN: &str = "orcamento meu minha o a novo do da de no em para pra pro por este esse deste desse neste nesse mes mensal cada todo e ser vai seja fica sera agora hoje quero queria coloca coloque bota bote poe define defina muda mude ajusta ajuste marca marque troca troque anota anote limite total gastos meus com reais real r$ conto contos pila favor";
+
+/// The whole sentence is about the budget of the month. "uma planilha para a reforma com orçamento de 8 mil" speaks of
+/// another one, and must not change this.
+fn whole(t: &[Word], from: usize, to: usize) -> bool {
+    t.iter().enumerate().all(|(i, w)| (from..to).contains(&i) || !w.n.starts_with(char::is_alphanumeric) || is_in(&w.n, OWN))
+}
+
 /// None when it is not about money.
 pub fn parse(text: &str) -> Option<Order> {
     let mut t = read(text);
@@ -76,7 +84,7 @@ pub fn parse(text: &str) -> Option<Order> {
         return Some(Order::Undo);
     }
     let amount = cash(&t).filter(|(v, _, _)| *v > Decimal::ZERO);
-    if let Some((v, _, _)) = amount.filter(|_| all.contains("orcamento") && !all.starts_with("quanto")) {
+    if let Some((v, _, _)) = amount.filter(|(_, from, to)| all.contains("orcamento") && !all.starts_with("quanto") && whole(&t, *from, *to)) {
         return Some(Order::Budget(v));
     }
     if rx!(r"^(quanto (que )?(eu )?(ja )?gastei|meus gastos|total de gastos|quanto foi .*gast)").hit(&all) {

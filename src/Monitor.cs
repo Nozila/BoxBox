@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -174,35 +175,35 @@ namespace BoxBox
         public bool Missing { get { return broken; } } IntPtr device; bool open, broken, noMargin; int shut = int.MinValue;
         bool Open()
         {
-            if (broken || open) return open; if (Init() != 0) { broken = true; return false; } open = true;
+            if (!CardLib.Same()) { broken = true; open = false; return false; } if (broken || open) return open; if (Init() != 0) { broken = true; return false; } open = true;
             if (Handle(0, out device) != 0) { Close(); broken = true; } else try { uint most; if (Highest(device, 0, out most) == 0) GpuLimits.Learn((int)most, true); } catch (EntryPointNotFoundException) { } return open;
         }
         /// Only the elevated helper may. The ceiling goes first when it comes down and last when it goes away, so the
         /// shifted curve is never asked for more clock than was intended. Both vanish by themselves on a restart.
-        public int Tune(int offset, int cap)
+        [HandleProcessCorruptedStateExceptions] public int Tune(int offset, int cap)
         {
             try
             {
                 if (!Open()) return 999; Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Value = GpuLimits.Offset(offset); cap = GpuLimits.Cap(cap); // graphics clock, state P0
                 int a = cap > 0 ? SetCap(device, 210, (uint)cap) : 0, b = SetOffset(device, ref s); if (cap == 0) a = ClearCap(device); return a != 0 ? a : b;
             }
-            catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
+            catch (AccessViolationException) { CardLib.Fell(); broken = true; return 995; } catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
         }
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetClockOffsets")] static extern int GetOffset(IntPtr d, ref Shift s); [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimitConstraints")] static extern int PowerRange(IntPtr d, out uint least, out uint most); [DllImport("nvml", EntryPoint = "nvmlDeviceSetPowerManagementLimit")] static extern int PowerSet(IntPtr d, uint mw);
         /// How far the memory may go and how many watts the chip takes, 0 when the driver does not let it change.
         public struct Span { public int Memory, Least, Watts, Fans, FanLeast, WarmLeast, WarmMost, WarmNow; } // Fans: how many this card lets a program drive; none in most notebooks
-        public Span Reach() { Span r = new Span(); try { if (!Open()) return r; Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Kind = 2; if (GetOffset(device, ref s) == 0) r.Memory = Math.Max(0, s.Max); uint a, b; if (PowerRange(device, out a, out b) == 0 && b > a) { r.Least = (int)a / 1000; r.Watts = (int)b / 1000; } uint n, low, high; if (FanCount(device, out n) == 0 && n > 0 && FanRange(device, out low, out high) == 0 && high > low) { r.Fans = (int)n; r.FanLeast = (int)low; } int[] w = WarmRange(); r.WarmLeast = w[0]; r.WarmMost = w[1]; r.WarmNow = w[2]; } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } return r; }
+        [HandleProcessCorruptedStateExceptions] public Span Reach() { Span r = new Span(); try { if (!Open()) return r; Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Kind = 2; if (GetOffset(device, ref s) == 0) r.Memory = Math.Max(0, s.Max); uint a, b; if (PowerRange(device, out a, out b) == 0 && b > a) { r.Least = (int)a / 1000; r.Watts = (int)b / 1000; } uint n, low, high; if (FanCount(device, out n) == 0 && n > 0 && FanRange(device, out low, out high) == 0 && high > low) { r.Fans = (int)n; r.FanLeast = (int)low; } int[] w = WarmRange(); r.WarmLeast = w[0]; r.WarmMost = w[1]; r.WarmNow = w[2]; } catch (AccessViolationException) { CardLib.Fell(); broken = true; return new Span(); } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } return r; }
         /// Only the elevated helper may. watts: share of the most this chip takes; 0 leaves it the way it came. What was never changed is never written.
-        public int More(int memory, int watts)
+        [HandleProcessCorruptedStateExceptions] public int More(int memory, int watts)
         {
             try
             {
                 if (!Open()) return 999; int bad = 0; Span r = Reach(); if (memory > 0 || moved) { Shift s = new Shift(); s.Version = 24 | 1 << 24; s.Kind = 2; s.Value = Math.Min(GpuLimits.Memory(memory), r.Memory); bad = SetOffset(device, ref s); moved = memory > 0; } if ((watts > 0 || held) && r.Watts > 0) { if (full == 0) PowerNow(device, out full); uint to = watts > 0 ? (uint)Math.Max(r.Least, r.Watts * watts / 100) * 1000 : full; int e = to == 0 ? 0 : PowerSet(device, to); if (bad == 0) bad = e; held = watts > 0; } return bad;
             }
-            catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
+            catch (AccessViolationException) { CardLib.Fell(); broken = true; return 995; } catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
         }
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimit")] static extern int PowerNow(IntPtr d, out uint mw); bool moved, held; uint full; // full: the limit found before the first change
-        public void Read(Stats s)
+        [HandleProcessCorruptedStateExceptions] public void Read(Stats s)
         {
             if (broken) return;
             try
@@ -216,23 +217,23 @@ namespace BoxBox
                 if (Clock(device, 0, out v) == 0) s.GpuMhz = v; Aside(s);
                 if (Reasons(device, out r) == 0) { s.GpuHot = (r & 0x60) != 0; s.GpuPower = (r & 0x84) != 0; s.GpuSpare = (r & 1) != 0; }
             }
-            catch (DllNotFoundException) { broken = true; }
+            catch (AccessViolationException) { CardLib.Fell(); broken = true; } catch (DllNotFoundException) { broken = true; }
             catch (EntryPointNotFoundException) { broken = true; }
         }
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetNumFans")] static extern int FanCount(IntPtr d, out uint n); [DllImport("nvml", EntryPoint = "nvmlDeviceGetMinMaxFanSpeed")] static extern int FanRange(IntPtr d, out uint least, out uint most); [DllImport("nvml", EntryPoint = "nvmlDeviceSetFanSpeed_v2")] static extern int FanSet(IntPtr d, uint fan, uint percent); [DllImport("nvml", EntryPoint = "nvmlDeviceSetDefaultFanSpeed_v2")] static extern int FanFree(IntPtr d, uint fan);
         uint blowing; int blown = -1;
         /// Only the elevated helper may. NVIDIA warns that from the first order on the temperature is ours to watch, so any doubt gives the fans back to the card. Percent, or the error with the sign changed.
-        public int Blow(FanLine line)
+        [HandleProcessCorruptedStateExceptions] public int Blow(FanLine line)
         {
             try
             {
                 if (!Open()) return -999; uint n, least, most, t; int r = FanCount(device, out n); if (r != 0 || n == 0) return -(r == 0 ? 3 : r); if (FanRange(device, out least, out most) != 0) { least = 30; most = 100; } r = Temperature(device, 0, out t); if (r != 0) return -r; int v = line.At(t, (int)least, Usage.Limit); if (v < 0) return -2; v = Math.Min(v, (int)most); if (v == blown) return v;
                 blowing = n; for (uint i = 0; i < n; i++) if ((r = FanSet(device, i, (uint)v)) != 0) return -r; return blown = v;
             }
-            catch (DllNotFoundException) { return -998; } catch (EntryPointNotFoundException) { return -997; }
+            catch (AccessViolationException) { CardLib.Fell(); broken = true; return -995; } catch (DllNotFoundException) { return -998; } catch (EntryPointNotFoundException) { return -997; }
         }
         /// The fans go back to the card itself.
-        public void Calm() { blown = -1; if (blowing == 0) return; try { if (Open()) for (uint i = 0; i < blowing; i++) FanFree(device, i); } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } blowing = 0; }
+        [HandleProcessCorruptedStateExceptions] public void Calm() { blown = -1; if (blowing == 0) return; try { if (Open()) for (uint i = 0; i < blowing; i++) FanFree(device, i); } catch (AccessViolationException) { CardLib.Fell(); broken = true; blowing = 0; } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } blowing = 0; }
         /// Older drivers do not have it; then the rest goes on without it.
         void Left(Stats s)
         {
@@ -243,7 +244,7 @@ namespace BoxBox
             }
             catch (EntryPointNotFoundException) { noMargin = true; }
         }
-        public void Close() { if (open) { Shutdown(); open = false; } }
+        [HandleProcessCorruptedStateExceptions] public void Close() { if (open) { open = false; if (CardLib.Same()) try { Shutdown(); } catch (AccessViolationException) { CardLib.Fell(); broken = true; } } }
     }
 
     /// Windows' own counters: watts, clock and use of the processor, without a driver and without administrator rights.
@@ -433,7 +434,7 @@ namespace BoxBox
 
         void Run()
         {
-            if (plan != null) plan.Restore(); if (Choices != null) Choices.Restore(); FindCard(); if (Card != null && Card.Left) Card.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
+            if (plan != null) plan.Restore(); if (Choices != null) Choices.Restore(); FindCard(); if (Card != null && (Card.Left || Card.Owes)) Card.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
             Ledger.Edit(folder, delegate(Ledger l) { l.Begun(DateTime.Now); }); watcher.Turns.Began = delegate(Warn w, Stats s) { Ledger.Edit(folder, delegate(Ledger l) { l.Begin(w, s.Key ?? s.Game, s.Name ?? s.Game, Watcher.Measure(w.Id, s), DateTime.Now); }); }; watcher.Turns.Ended = delegate(string id, Stats s, int seconds, bool left) { Ledger.Edit(folder, delegate(Ledger l) { l.End(id, s.Key ?? s.Game, Watcher.Measure(id, s), seconds, left, DateTime.Now); }); };
             if (Chip.Mixed) ThreadPool.QueueUserWorkItem(delegate { try { told = (int)(Ratio.Ask(Heart.Here, Chip.Told ? Chip.Top : 0) * 10000); } catch (Exception) { } }); // without it, only the measuring is left
             Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3, cool = 0, ports = -60, unread = 0; bool warm = false; Signs signs = new Signs();

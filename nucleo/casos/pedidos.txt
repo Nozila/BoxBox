@@ -163,6 +163,11 @@ sum week Transporte	gasto	quanto gastei com uber essa semana
 sum lastMonth	gasto	quanto gastei mês passado
 undo	gasto	apaga o último gasto
 budget 2000	gasto	meu orçamento é 2 mil
+nada	gasto	cria uma planilha para eu controlar os gastos de uma reforma de banheiro com orçamento de 8 mil reais
+nada	gasto	acha um notebook com orçamento de 4 mil
+nada	gasto	escreve um e-mail pedindo orçamento de 300 reais ao pintor
+budget 1500	gasto	coloca meu orçamento do mês em 1500 reais
+budget 2500	gasto	orçamento de 2500 por mês
 nada	gasto	gastei muito tempo
 nada	gasto	passei 3 horas jogando
 nada	gasto	timer de 10 minutos

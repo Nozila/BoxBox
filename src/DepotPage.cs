@@ -38,7 +38,10 @@ namespace BoxBox
             closedAt = DateTime.MinValue; if (!depotHere || depotAt != "" || depotOf == null || depotOf.State != "" || !AskOld_ || Haul.Busy || !loads.Exists(delegate(Loads.Load x) { return x.Source == "Steam" && x.App != null; }) || Loads.Open || !Alone_("steam", 1)) return;
             List<Loads.Load> l = new List<Loads.Load>(loads); string at = Folder; Depot_("ask", delegate { int n = Depot.CheckAlone(l); if (n >= 0) Unasked.Got(at, "steam", "", DateTime.Now); return null; });
         }
-        bool AskOld_ { get { DateTime t = Store.Time(depotOf == null ? null : depotOf.Seen), n = Moment_; return t == DateTime.MinValue || t > n || (n - t).TotalHours >= 1; } }
+        bool AskOld_ { get { return Old_(depotOf == null ? null : depotOf.Seen, Moment_); } }
+        internal static bool Old_(string seen, DateTime n) { DateTime t = Store.Time(seen); return t == DateTime.MinValue || t > n || (n - t).TotalHours >= 1; }
+        /// What changes the buttons of the page without any store having written anything: the hour that went by, and Steam opened or closed.
+        internal static string Clock_(string seen, DateTime n, bool steam) { return "|" + Old_(seen, n) + steam; }
         /// One thing at a time, away from the window. What comes back is said under the buttons.
         void Depot_(string what, Func<string> go)
         {

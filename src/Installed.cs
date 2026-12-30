@@ -76,10 +76,11 @@ namespace BoxBox
         {
             Installed.Entry e; if (onDisk.TryGetValue(key, out e) && e.Open != null) return e.Open; if (example) return g.Path ?? "x"; Owned.Title own; if (!OnDisk_(key) && mine_.TryGetValue(key, out own)) return own.Install; return g.Path != null && File.Exists(g.Path) ? g.Source == "Steam" && g.App != null ? "steam://rungameid/" + g.App : g.Path : null;
         }
-        void Start(string key)
+        /// false when Windows refused it, or when there is nothing to open.
+        bool Start(string key)
         {
-            string s = example ? null : Starter(key, Of(key)); if (s == null) return; string word = Doors.Word(s); if (word != null) { Blizz_(word); return; } try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Say("PickNote", ""); }
-            catch (System.ComponentModel.Win32Exception) { Say("PickNote", Lang.T("O Windows não conseguiu abrir este jogo. Abra pela loja dele.")); }
+            string s = example ? null : Starter(key, Of(key)); if (s == null) return false; string word = Doors.Word(s); if (word != null) { Blizz_(word); return true; } try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Say("PickNote", ""); return true; }
+            catch (System.ComponentModel.Win32Exception) { Say("PickNote", Lang.T("O Windows não conseguiu abrir este jogo. Abra pela loja dele.")); return false; }
         }
         void ByHand()
         {
@@ -155,7 +156,7 @@ namespace BoxBox
             Window w = new Window(); w.Title = "Box Box"; w.Width = 520; w.SizeToContent = SizeToContent.Height; w.ResizeMode = ResizeMode.NoResize; w.WindowStartupLocation = WindowStartupLocation.CenterScreen; w.Background = new SolidColorBrush(Color.FromRgb(15, 16, 18)); w.Foreground = Brushes.White; w.FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"); w.FontSize = 14;
             StackPanel s = new StackPanel(); s.Margin = new Thickness(32, 28, 32, 28); Face f = new Face(); f.Width = f.Height = 76; f.HorizontalAlignment = HorizontalAlignment.Left; f.Dress(Form.All[0], Palette.All[0].For(true)); f.Mood = Mood.Hurt; s.Children.Add(f);
             TextBlock t = new TextBlock(); t.Text = Lang.T("A janela teve um erro"); t.FontSize = 26; t.FontWeight = FontWeights.SemiBold; t.Margin = new Thickness(0, 18, 0, 6); s.Children.Add(t); TextBlock m = new TextBlock(); m.Text = Lang.T("O controle do computador continua funcionando perto do relógio. Só esta janela precisa abrir de novo."); m.TextWrapping = TextWrapping.Wrap; m.LineHeight = 21; m.Opacity = .72; s.Children.Add(m);
-            Border b = new Border(); b.Background = new SolidColorBrush(Color.FromRgb(27, 28, 32)); b.CornerRadius = new CornerRadius(12); b.Padding = new Thickness(14, 10, 14, 12); b.Margin = new Thickness(0, 18, 0, 20); TextBlock e = new TextBlock(); e.Text = error; e.FontFamily = new FontFamily("Cascadia Mono, Consolas"); e.FontSize = 12; e.TextWrapping = TextWrapping.Wrap; e.Opacity = .8; e.MaxHeight = 90; b.Child = e; s.Children.Add(b);
+            Border b = new Border(); b.Background = new SolidColorBrush(Color.FromRgb(27, 28, 32)); b.CornerRadius = new CornerRadius(12); b.Padding = new Thickness(14, 10, 14, 12); b.Margin = new Thickness(0, 18, 0, 20); TextBlock e = new TextBlock(); e.Text = error; e.FontFamily = new FontFamily("Cascadia Mono, Consolas"); e.FontSize = 13; e.TextWrapping = TextWrapping.Wrap; e.Opacity = .8; e.MaxHeight = 90; b.Child = e; s.Children.Add(b);
             StackPanel r = new StackPanel(); r.Orientation = Orientation.Horizontal; Button go = Plain(Lang.T("Abrir de novo"), true); go.IsDefault = true; go.Click += delegate { w.Close(); again(); }; r.Children.Add(go); Button no = Plain(Lang.T("Fechar"), false); no.IsCancel = true; no.Click += delegate { w.Close(); }; r.Children.Add(no); s.Children.Add(r); w.Content = s; return w;
         }
         static Button Plain(string text, bool main)

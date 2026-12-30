@@ -53,7 +53,7 @@ namespace BoxBox
         /// The card that one of the older builders makes, taken out of the column, to stand beside another one. null when it made none.
         Border Loose_(Action<StackPanel> make) { StackPanel s = new StackPanel(); make(s); if (s.Children.Count == 0) return null; Border b = s.Children[0] as Border; s.Children.Clear(); if (b != null) { b.CornerRadius = new CornerRadius(20); b.Padding = new Thickness(22, 17, 22, 19); } return b; }
         /// A button that says what it does before the click.
-        Button Told_(Button b, string about) { TextBlock t = Label_(b.Content as string ?? "", 13.5); StackPanel s = new StackPanel(); s.Children.Add(t); if (about != null) { TextBlock m = Small(about); m.FontSize = 12.5; s.Children.Add(m); AutomationProperties.SetHelpText(b, about); } b.Style = (Style)Window.Resources["Leaf"]; b.Padding = new Thickness(14, 8, 14, 9); b.Content = s; return b; }
+        Button Told_(Button b, string about) { TextBlock t = Label_(b.Content as string ?? "", 13.5); StackPanel s = new StackPanel(); s.Children.Add(t); if (about != null) { TextBlock m = Small(about); s.Children.Add(m); AutomationProperties.SetHelpText(b, about); } b.Style = (Style)Window.Resources["Leaf"]; b.Padding = new Thickness(14, 8, 14, 9); b.Content = s; return b; }
         /// The state of a whole page or of a part of it: big words, why, and the way out of it.
         Border State_(string glyph, string title, string text, params Button[] ways)
         {

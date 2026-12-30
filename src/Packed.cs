@@ -120,11 +120,11 @@ namespace BoxBox
 {
     sealed partial class Ui
     {
-        bool packedAsked;
+        bool packedAsked, packedOff;
         /// Once for each time the window is opened, when the page of the maker is being looked at: the answer of Windows Update is kept for a day, and this one is not.
         void PackedAlone_()
         {
-            if (packedAsked || example || consulting || readingDrives || page != "memory" || drives == null || drives.Count == 0 || Packed.Listed != null || Packed.Note != null) return; packedAsked = true; List<Drive_> l = drives; Behind_(delegate { Packed.Ask(l); Window.Dispatcher.BeginInvoke(new Action(Drives)); }, delegate(string say) { listNote = say; PageList_(); });
+            if (packedAsked || example || consulting || readingDrives || page != "memory" || drives == null || drives.Count == 0 || Packed.Listed != null || Packed.Note != null) return; packedAsked = true; if (!Alone_("lista-fabricante", 1)) { packedOff = true; return; } /* the switch of the settings and the limit of times are the same of every page */ List<Drive_> l = drives; Behind_(delegate { Packed.Ask(l); Window.Dispatcher.BeginInvoke(new Action(Drives)); }, delegate(string say) { listNote = say; PageList_(); });
         }
     }
 }
