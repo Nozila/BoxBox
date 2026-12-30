@@ -58,6 +58,8 @@ namespace BoxBox
             if (!Questions.IsMatch(Talk.Plain(asked ?? "").Trim()) && !(asked ?? "").TrimEnd().EndsWith("?")) return false; List<string> has = Recall.Stems(asked); int n = 0; List<string> mine = Recall.Stems(t); foreach (string x in mine) if (has.Contains(x)) n++; return n >= 2 && n * 5 >= mine.Count * 2;
         }
         static readonly Regex Questions = new Regex(@"^(?:(?:e|mas|oi|ei|box box|me diz|me fala) )*(?:quem|qual|quais|quando|quant[oa]s?|onde|como|por ?que|pq|o que|oq|que)\b");
+        /// A question that is answered with words: nothing to do on the computer, no program in it.
+        internal static bool Simple(string asked) { string p = Talk.Plain(asked ?? "").Trim(); return (Questions.IsMatch(p) || p.EndsWith("?")) && Talk.Words(p).Count <= 40 && !Coding.IsMatch(p) && Apps.Named(asked).Count == 0; }
         static bool Searches(string t, string asked)
         {
             Dictionary<string, object> o = Object(Fence(t)); if (o != null) return !Coding.IsMatch(Talk.Plain(asked ?? "")) && Array.Exists(Keys, delegate(string k) { return o.ContainsKey(k); }); if (t.IndexOf('\n') >= 0 || Talk.Words(t).Count > 30) return false; if (Regex.IsMatch(t, Label, Any)) return !Regex.IsMatch(t, @"[^.…][.!]$");
@@ -133,7 +135,7 @@ namespace BoxBox
                 try { t = Bare(Ai.Said(Ai.Call(Ai.Smart, how, l.ToArray(), null, null, "minimal", Math.Max(1200, words * 4), 30000))); } catch (AiError e) { if (e.Code == -9) throw; if (e.Code == -2) { t = ""; } else { if (found != null || soft != null) break; throw; } }
                 int odd = Of(t, About(l), kit.Asks ?? asked); if (odd == None) return t; if (odd == Tongue && soft == null) soft = t; /* it can be read, and is better than nothing */
             }
-            if (soft != null) return soft; if (found != null) return Regex.Replace(found, @"(?:\n[^\n]*https?://\S+)+\s*$", ""); throw new AiError(-15);
+            if (soft != null) return soft; if (found != null) return Regex.Replace(found, @"(?:\n[^\n]*https?://\S+)+\s*$", ""); throw Fluent.Nothing();
         }
 
         // ---- a sentence that says nothing
