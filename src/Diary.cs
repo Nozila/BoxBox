@@ -87,9 +87,11 @@ namespace BoxBox
         public void Heard(bool mine, string text, DateTime now, List<string> with) { Line l = new Line(); if (with != null && with.Count > 0) l.With = new List<string>(with); l.Mine = mine; if (!mine) { l.By = Relief.By(text); l.Out = Stranger.Is(text); } if (mine && Talk.Count > 0) { Line q = Talk[Talk.Count - 1]; if (!q.Mine && q.Text != null && q.Text.IndexOf('?') >= 0 && Math.Abs((now - Store.Time(q.Time)).TotalMinutes) < 10) text = Which.Veil(q.Text, text); } if (mine) text = Which.Cover(text); l.Text = text; l.Time = Store.Stamp(now); l.Topic = forced != null ? forced : mine ? BoxBox.Topic.Place(this, text, now, Quick) : Talk.Count > 0 && Math.Abs((now - Store.Time(Talk[Talk.Count - 1].Time)).TotalMinutes) < 300 ? BoxBox.Topic.Now(this) : BoxBox.Topic.Day; BoxBox.Topic.Said(this, l.Topic, text, now, mine); Talk.Add(l); if (Talk.Count > Lines) { Fallen.AddRange(Talk.GetRange(0, Talk.Count - Lines)); Talk.RemoveRange(0, Talk.Count - Lines); } Dirty = true; }
         string forced;
         /// What is being done from now on was asked by this sentence. Everything the work says goes to the conversation of the sentence, whatever is said elsewhere meanwhile.
-        public void Begins(string request)
+        public void Begins(string request) { Line l = Sentence(request); Doing = l == null ? null : new Line { Mine = true, Text = l.Text, Time = l.Time, Topic = l.Topic ?? BoxBox.Topic.Day }; Dirty = true; }
+        /// The sentence that asked for it, or the last one of the person: whoever answers later answers there.
+        internal Line Sentence(string request)
         {
-            string p = BoxBox.Talk.Plain(Which.Cover(BoxBox.Deed.First(request) ?? "")).Trim(); Line l = Talk.FindLast(delegate(Line x) { return x.Mine && BoxBox.Talk.Plain(x.Text ?? "").Trim() == p; }) ?? Talk.FindLast(delegate(Line x) { return x.Mine; }); Doing = l == null ? null : new Line { Mine = true, Text = l.Text, Time = l.Time, Topic = l.Topic ?? BoxBox.Topic.Day }; Dirty = true;
+            if (request == null) return Talk.FindLast(delegate(Line x) { return x.Mine; }); string p = BoxBox.Talk.Plain(Which.Cover(BoxBox.Deed.First(request) ?? "")).Trim(); return Talk.FindLast(delegate(Line x) { return x.Mine && BoxBox.Talk.Plain(x.Text ?? "").Trim() == p; }) ?? Talk.FindLast(delegate(Line x) { return x.Mine; });
         }
         /// The answer to a sentence, in the conversation where that sentence is, even if the person has already gone on to another subject. asked null: like any other.
         public void Under(Line asked, string text, DateTime now, List<string> with) { forced = BoxBox.Topic.Of(this, asked); try { Heard(false, text, now, with); } finally { forced = null; } }

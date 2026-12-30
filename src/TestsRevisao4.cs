@@ -5,7 +5,26 @@ namespace BoxBox
 {
     static partial class Tests
     {
-        static void Review4_() { foreach (Action a in new Action[] { Asked4_ }) a(); }
+        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_ }) a(); }
+        sealed class Pigeon_ : Courier { internal readonly List<Slip> Got = new List<Slip>(); internal Pigeon_(Mail m) : base(new Phone { Id = "pombo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { } protected override void Post(Slip s) { lock (Got) Got.Add(s); } public override void Check() { } internal string Last { get { lock (Got) return Got.Count == 0 ? "" : Got[Got.Count - 1].Text; } } internal int Count { get { lock (Got) return Got.Count; } } }
+        static Line Said4_(Diary d, string topic, string text, DateTime at) { Line l = new Line { Mine = true, Topic = topic, Text = text, Time = Store.Stamp(at) }; d.Talk.Add(l); return l; }
+        /// Asked by voice in one conversation, answered while the person writes in another one.
+        static void Voiced4_()
+        {
+            DateTime now = new DateTime(2026, 12, 26, 10, 0, 0); Diary d = new Diary(); d.Topics.Add(new Topic { Id = "t2", Name = "Conta" }); Errand e = new Errand("quanto custa um teclado mecânico em Gramado"); e.Keep(d, e.Text, now); string there = d.Talk[0].Topic; Said4_(d, "t2", "e a conta de luz?", now.AddSeconds(5)); e.Says(d, "Uns R$ 300.", now.AddSeconds(9), null); Line got = d.Talk[d.Talk.Count - 1];
+            Check("resposta falada fica na conversa do pedido, e não na última", there != "t2" && got.Text == "Uns R$ 300." && got.Topic == there); e.Keep(d, "outra coisa", now); Check("e o pedido é escrito uma vez só", d.Talk.Count == 3);
+            Said4_(d, "t2", "avisa quando o relatório abrir", now); Said4_(d, "t2", "que horas são?", now); Check("quem avisa mais tarde acha a frase que pediu", d.Sentence("avisa quando o relatório abrir").Text == "avisa quando o relatório abrir" && d.Sentence(null).Text == "que horas são?");
+        }
+        /// The same from the phone, and the button that cannot be obeyed now.
+        static void Afar4_()
+        {
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); System.IO.Directory.CreateDirectory(dir); Func<bool, List<Loads.Load>> games = Brain.Shelf_.Games; Mail mail = null; try
+            {
+                Ai.Use(dir); Diary d = new Diary(); d.Topics.Add(new Topic { Id = "t2", Name = "Conta" }); mail = new Mail(delegate { return Near_(d, DateTime.Now); }, delegate { return false; }, delegate { return false; }); mail.Busy = delegate { return false; }; Pigeon_ p = new Pigeon_(mail); Brain.Shelf_.Games = delegate { lock (d) Said4_(d, "t2", "e a conta de luz?", DateTime.Now); return new List<Loads.Load>(); };
+                mail.Got(p, "o que está baixando?", DateTime.Now, false); Soon_(delegate { return p.Count == 1 && !mail.Working; }); Line got = d.Talk[d.Talk.Count - 1]; Check("resposta do celular fica na conversa do pedido: " + p.Last, !got.Mine && got.Text.StartsWith("Nada baixando") && (got.Topic ?? Topic.Day) != "t2");
+            }
+            finally { Reach.One.State = Reach.Off; Reach.One.Sure = false; Brain.Shelf_.Games = games; if (mail != null) mail.Dispose(); Wipe(dir); }
+        }
         /// A yes is only for the question the person has just read, whatever is waiting for one.
         static void Asked4_()
         {
