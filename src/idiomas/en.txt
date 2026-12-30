@@ -8827,3 +8827,41 @@ Mandei 1 cópia	I sent 1 copy
 “desfaz os arquivos”	“undo the files”
 Não consegui gravar a lista do desfazer, então não mexi em nada.	I could not write down how to undo it, so I touched nothing.
 Ele separa os arquivos soltos por tipo ou por mês, na hora. Nunca apaga, nunca escreve por cima e desfaz tudo, mesmo depois de reiniciar.	It sorts the loose files by type or by month, at once. It never deletes, never writes over anything and undoes it all, even after a restart.
+quando você chegar: 	when you arrive: 
+quando você voltar ao computador	when you come back to the computer
+quando um jogo abrir	when a game opens
+quando o jogo fechar	when the game closes
+quando sair da tomada	when it is unplugged
+quando voltar para a tomada	when it is plugged in again
+quando a bateria encher	when the battery is full
+quando a bateria chegar a 	when the battery reaches 
+Não achei a rede deste lugar. Ligue o Wi-Fi ou o cabo e diga de novo.	I did not find the network of this place. Turn on the Wi-Fi or plug in the cable and say it again.
+Anotei este lugar pela rede: 	I noted this place by its network: 
+Este lugar eu já conheço: 	I already know this place: 
+. Daqui em diante percebo quando o computador chega aqui.	. From now on I notice when the computer arrives here.
+aviso você	I tell you
+lembro você: 	I remind you: 
+eu faço: 	I do this: 
+ Uma vez só.	 Just once.
+ Ainda não conheço a rede desse lugar: quando estiver lá, diga uma vez, por exemplo, “estou em casa”.	 I do not know the network of that place yet: when you are there, say once, for example, “I am home”.
+ O computador já está lá agora, então vale para a próxima vez que ele sair e voltar. Se ele não sai daí, prefira “quando eu voltar ao computador”.	 The computer is already there, so it counts from the next time it leaves and comes back. If it never leaves, use “when I come back to the computer” instead.
+Este computador não tem bateria, então isso nunca aconteceria.	This computer has no battery, so that would never happen.
+Você chegou: 	You arrived: 
+Você voltou ao computador	You came back to the computer
+O jogo abriu	The game opened
+O jogo fechou	The game closed
+O computador voltou para a tomada	The computer is plugged in again
+O computador saiu da tomada	The computer was unplugged
+A bateria encheu	The battery is full
+Você pediu para fazer agora	You asked for it now
+casa	home
+trabalho	work
+escritório	office
+empresa	company
+firma	firm
+loja	store
+faculdade	college
+escola	school
+curso	course
+oficina	workshop
+consultório	practice
