@@ -10025,3 +10025,16 @@ Mais fluida	Smoother
 Pesa menos	Lighter to run
 A sua voz	Your voice
 O que fica desligado some do menu e para de rodar. O que estava guardado volta ao ligar.	What is off leaves the menu and stops running. What was saved comes back when you turn it on.
+ dias, até 	 days, up to 
+Por quanto tempo guardar, quanto espaço usar e quem pode ver.	How long to keep, how much space to use and who can see.
+Escolha um efeito para acender.	Choose an effect to turn it on.
+Conferido e em ordem	Checked and in order
+Há 30 dias	30 days ago
+Quedas nos últimos 30 dias, dia a dia	Crashes in the last 30 days, day by day
+do jogo com a placa a 82 °C ou mais	of play with the card at 82 °C or more
+do tempo com a placa no limite	of the time with the card at its limit
+do tempo com menos de 1,5 GB livres	of the time with less than 1.5 GB free
+do tempo com o processador no limite	of the time with the processor at its limit
+Melhor esperar	Better to wait
+ e 1 que você já pegou	 and 1 you already have
+ e {0} que você já pegou	 and {0} you already have

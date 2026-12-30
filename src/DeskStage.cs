@@ -46,7 +46,7 @@ namespace BoxBox
         }
         void StageKeys_()
         {
-            bool off = !config.On; Get<Viewbox>("KeysBig").Opacity = off ? .5 : 1; Get<TextBlock>("KeysTitle").Text = off ? Lang.T("Luz apagada") : Info.Name; Get<TextBlock>("KeysSays").Text = off ? Lang.T("Toque no teclado para acender.") : Lang.T("Toque no teclado para apagar."); Get<Viewbox>("KeysBig").ToolTip = off ? Lang.T("Acender a luz") : Lang.T("Apagar a luz"); Get<StackPanel>("LightMore").Visibility = If(!off);
+            bool off = !config.On; Get<TextBlock>("KeysTitle").Text = off ? Lang.T("Luz apagada") : Info.Name; Get<TextBlock>("KeysSays").Text = off ? Lang.T("Toque no teclado para acender.") : Lang.T("Toque no teclado para apagar."); Get<Viewbox>("KeysBig").ToolTip = off ? Lang.T("Acender a luz") : Lang.T("Apagar a luz"); Get<StackPanel>("LightMore").Visibility = If(!off); if (off) Get<TextBlock>("EffectText").Text = Lang.T("Escolha um efeito para acender."); else Get<TextBlock>("EffectText").Text = Info.Description;
         }
         /// The mouse with its buttons around it. Built again only when what is written in it changed; the light on what is held down follows every reading.
         void Map_()

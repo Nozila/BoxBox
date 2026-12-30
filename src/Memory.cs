@@ -272,24 +272,26 @@ namespace BoxBox
     }
 
     /// One conclusion, with the numbers it came from.
-    public sealed class Insight { public int Weight; public string Kind, Title, Text; }
+    public sealed class Insight { public int Weight; public string Kind, Title, Text, About; } // About: what fell, for the drawing of the days: gpu, black or disk:F:
 
     /// Reads the memory and says what stands out. It only speaks when there is enough data, and says "costuma" or
     /// "junto com", not "por causa de", when two things merely happen together.
     public static class Insights
     {
         static readonly CultureInfo Br = Lang.Culture;
-        static Insight Say(int weight, string kind, string title, string text) { Insight i = new Insight(); i.Weight = weight; i.Kind = kind; i.Title = title; i.Text = text; return i; }
+        static Insight Say(int weight, string kind, string title, string text, string about = null) { Insight i = new Insight(); i.About = about; i.Weight = weight; i.Kind = kind; i.Title = title; i.Text = text; return i; }
         static string Times(int n) { return n == 1 ? Lang.T("1 vez") : n + Lang.T(" vezes"); }
+        /// The disk that a fall belongs to; "" when nothing says which, null when it is not one of a disk.
+        internal static string Disk(Failure f, Dictionary<string, GameInfo> games) { if (!(f.Kind == "disk" && !f.Unsure || f.Kind == "game" && f.Code == "c0000006")) return null; string d = f.Kind == "disk" && f.Code != "" ? f.Code : ""; if (d == "" && f.Game != null && games.ContainsKey(f.Game) && games[f.Game].Path != null) d = games[f.Game].Path.Substring(0, 2); return d; }
         public static List<Insight> Find(List<Failure> failures, List<Session> sessions, Dictionary<string, List<Moment>> moments, Dictionary<string, Learner.Notes> learned, Dictionary<string, GameInfo> games, DateTime now)
         {
             List<Insight> l = new List<Insight>(); List<Failure> month = failures.FindAll(delegate(Failure f) { return (now - f.When).TotalDays <= 30 && f.When <= now; });
             int stock = Failures.Stock(failures, 30, now), week = Failures.Stock(failures, 7, now), shifted = month.FindAll(delegate(Failure f) { return f.Graphics && f.Offset > 0; }).Count, blue = month.FindAll(delegate(Failure f) { return f.Graphics && f.Kind == "blue"; }).Count;
-            if (stock >= 2) l.Add(Say(100, "bad", Lang.T("A placa de vídeo caiu ") + Times(stock) + Lang.T(" em 30 dias"), (blue > 0 ? Lang.T("Em ") + blue + Lang.T(" delas o computador inteiro parou com tela azul. ") : "") + Lang.T("Ela estava sem nenhum ajuste, então a causa vem de antes do Box Box: driver, energia ou a própria placa. ") + (week > 0 ? Lang.T("Comece reinstalando o driver da NVIDIA com a opção de instalação limpa. Se continuar, teste outra versão e procure a assistência.") : Lang.T("Não aconteceu nos últimos 7 dias."))));
+            if (stock >= 2) l.Add(Say(100, "bad", Lang.T("A placa de vídeo caiu ") + Times(stock) + Lang.T(" em 30 dias"), (blue > 0 ? Lang.T("Em ") + blue + Lang.T(" delas o computador inteiro parou com tela azul. ") : "") + Lang.T("Ela estava sem nenhum ajuste, então a causa vem de antes do Box Box: driver, energia ou a própria placa. ") + (week > 0 ? Lang.T("Comece reinstalando o driver da NVIDIA com a opção de instalação limpa. Se continuar, teste outra versão e procure a assistência.") : Lang.T("Não aconteceu nos últimos 7 dias.")), "gpu"));
             if (shifted > 0) l.Add(Say(98, "bad", Lang.T("A placa caiu ") + Times(shifted) + Lang.T(" com undervolt"), Lang.T("O Box Box baixa o valor a cada queda. Se repetir, deixe a placa no original.")));
-            Dictionary<string, int> disks = new Dictionary<string, int>(), took = new Dictionary<string, int>(); foreach (Failure f in month) if (f.Kind == "disk" && !f.Unsure || f.Kind == "game" && f.Code == "c0000006") { string d = f.Kind == "disk" && f.Code != "" ? f.Code : ""; if (d == "" && f.Game != null && games.ContainsKey(f.Game) && games[f.Game].Path != null) d = games[f.Game].Path.Substring(0, 2); int n; disks.TryGetValue(d, out n); disks[d] = n + 1; if (f.Name != null) { took.TryGetValue(d, out n); took[d] = n + 1; } }
-            foreach (KeyValuePair<string, int> d in disks) if (d.Key != "" && d.Value >= 2) l.Add(Say(95, "bad", Lang.T("O disco ") + d.Key + Lang.T(" parou de responder ") + Times(d.Value) + Lang.T(" em 30 dias"), (took.ContainsKey(d.Key) ? Lang.T("Em ") + took[d.Key] + Lang.T(" delas um jogo fechou junto. ") : "") + Lang.T("As vezes em que ele foi tirado não entram nesta conta. Troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante.")));
-            int black = month.FindAll(delegate(Failure f) { return f.Kind == "black"; }).Count; if (black >= 2) l.Add(Say(70, "warn", Lang.T("O computador apagou sem aviso ") + Times(black), Lang.T("O Windows não registrou o motivo. Vale lembrar se foi tela preta, bateria ou o botão segurado.")));
+            Dictionary<string, int> disks = new Dictionary<string, int>(), took = new Dictionary<string, int>(); foreach (Failure f in month) { string d = Disk(f, games); if (d == null) continue; int n; disks.TryGetValue(d, out n); disks[d] = n + 1; if (f.Name != null) { took.TryGetValue(d, out n); took[d] = n + 1; } }
+            foreach (KeyValuePair<string, int> d in disks) if (d.Key != "" && d.Value >= 2) l.Add(Say(95, "bad", Lang.T("O disco ") + d.Key + Lang.T(" parou de responder ") + Times(d.Value) + Lang.T(" em 30 dias"), (took.ContainsKey(d.Key) ? Lang.T("Em ") + took[d.Key] + Lang.T(" delas um jogo fechou junto. ") : "") + Lang.T("As vezes em que ele foi tirado não entram nesta conta. Troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante."), "disk:" + d.Key));
+            int black = month.FindAll(delegate(Failure f) { return f.Kind == "black"; }).Count; if (black >= 2) l.Add(Say(70, "warn", Lang.T("O computador apagou sem aviso ") + Times(black), Lang.T("O Windows não registrou o motivo. Vale lembrar se foi tela preta, bateria ou o botão segurado."), "black"));
             foreach (string key in Keys(sessions))
             {
                 List<Session> of = sessions.FindAll(delegate(Session s) { return s.Id == key; }); string name = of[0].Title(); List<Moment> m; if (moments == null || !moments.TryGetValue(key, out m)) m = new List<Moment>();
