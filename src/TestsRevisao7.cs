@@ -91,5 +91,11 @@ namespace BoxBox
             }
             finally { Apps.Source = had; Apps.Forget(); }
         }
+        /// The AI gives up for a moment, and the last step is not judged again against the screen that it already made.
+        static void Twice7_()
+        {
+            Func<string, Sight> of = delegate(string mark) { Sight s = Screen_.Of("app.exe", "Ajustes", "caixa:Aviso sonoro", "botão:Cor", "texto:a", "texto:b"); s.Spots[0].Mark = mark; return s; }; List<string> heard = new List<string>(); Screen_ h = new Screen_(); h.Now = of("desmarcada"); h.Next["clicar Aviso sonoro"] = of("marcada"); Turns(h, "cuida dos avisos nesses ajustes", new string[] { "clicar 1 \"Aviso sonoro\"", "desisto Parei." }, heard, null); Check("a caixa que virou não passa a “não valeu” depois de uma desistência (" + heard.Count + ")", heard.Count > 2 && !string.Join("\n", heard.ToArray()).Contains("não valeu"));
+            h = new Screen_(); h.Now = of("desmarcada"); List<string> acts = Turns(h, "arruma isso nesse editor pra mim", new string[] { "clicar 2 \"Cor\"", "desisto Parei.", "clicar 2 \"Cor\"", "desisto Parei." }, null, null); int n = acts.FindAll(delegate(string a) { return a == "clicar Cor"; }).Count; Check("uma tentativa conta uma vez só, e a segunda ainda pode ser feita (" + n + ")", n == 2);
+        }
     }
 }

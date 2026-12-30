@@ -45,6 +45,6 @@ namespace BoxBox
 
     public sealed partial class Runner
     {
-        readonly Detour turn_ = new Detour(); Step miss_; // miss_: the step that did not even find its aim
+        readonly Detour turn_ = new Detour(); Step miss_; int weighed_; // miss_: the step that did not even find its aim; weighed_: how many steps were already judged
     }
 }
