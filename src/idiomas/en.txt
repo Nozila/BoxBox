@@ -10514,3 +10514,5 @@ Até 2 min	Up to 2 min
 Últimas 24 h	Last 24 h
 Queda mais longa	Longest drop
 Os números são a ordem em que as câmeras viram, e não o caminho exato.	The numbers are the order in which the cameras saw, not the exact path.
+ para ver desse dia	 to review from that day
+Vistos por último	Seen last
