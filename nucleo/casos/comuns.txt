@@ -1725,3 +1725,145 @@ Combinado. Quando a bateria encher, aviso você. Uma vez só. ¦ Suas tarefas: /
 nada	esperas	quando o jogo fechar eu vou dormir
 Combinado: todo dia às 8:00. A próxima é amanhã às 8:00. ¦ Combinado. Quando terminar a tarefa “Me lembra de alongar”, lembro você: água. Uma vez só.	esperas	todo dia às 8h me lembra de alongar ¦ quando a tarefa de alongar terminar, me lembra da água
 Combinado. Quando um jogo abrir, lembro você: beber água. Uma vez só. ¦ Pausei: quando o jogo abrir, me lembra de beber água. ¦ Suas tarefas: / • Quando o jogo abrir, me lembra de beber água, parada ¦ Voltou a valer, quando um jogo abrir. ¦ Apaguei a tarefa: quando o jogo abrir, me lembra de beber água.	esperas	quando o jogo abrir, me lembra de beber água ¦ pausa a tarefa da água ¦ minhas tarefas ¦ volta a tarefa da água ¦ apaga a tarefa da água
+# as regras que entraram no C# até a 4.9.5, e os três consertos no C#
+?	contado aqui	a hora de	que horas é o embarque do barco?	Janela: x.exe - Tela\n1 texto Embarque: 7:10\n2 texto Saída: 7:40\n3 texto Chegada: 9:00
+?	contado aqui	a hora de	a que horas é a chegada?	Janela: x.exe - Tela\n1 texto Embarque: 7:10\n2 texto Saída: 7:40\n3 texto Chegada: 9:00
+?	contado aqui	a hora de	quando é a saída?	Janela: x.exe - Tela\n1 texto Embarque: 7:10\n2 texto Saída: 7:40\n3 texto Chegada: 9:00
+?	contado aqui	a hora de	que horas eu almoço?	Janela: x.exe - Tela\n1 texto Embarque: 7:10\n2 texto Saída: 7:40\n3 texto Chegada: 9:00
+?	contado aqui	a hora de	quanto falta pro embarque?	Janela: x.exe - Tela\n1 texto Embarque: 7:10\n2 texto Saída: 7:40\n3 texto Chegada: 9:00
+?	contado aqui	a hora de	que horas é o embarque e a chegada?	Janela: x.exe - Tela\n1 texto Embarque: 7:10\n2 texto Saída: 7:40\n3 texto Chegada: 9:00
+?	contado aqui	a hora de	que horas depois da saída?	Janela: x.exe - Tela\n1 texto Embarque: 7:10\n2 texto Saída: 7:40\n3 texto Chegada: 9:00
+?	contado aqui	a hora de	what time is the embarque?	Janela: x.exe - Tela\n1 texto Embarque: 7:10\n2 texto Saída: 7:40\n3 texto Chegada: 9:00
+?	contado aqui	a hora de	que horas é o embarque?	Janela: x.exe - Tela\n1 texto Embarque: 7:10
+?	contado aqui	falta até	faltam quantos minutos pra partida?	Janela: x.exe - Tela\n1 texto Agora: 10:41\n2 texto Partida: 11:05\n3 texto Chegada: 12:20
+?	contado aqui	falta até	quanto tempo falta pra chegada?	Janela: x.exe - Tela\n1 texto Agora: 10:41\n2 texto Partida: 11:05\n3 texto Chegada: 12:20
+?	contado aqui	falta até	faltam quantos minutos até a chegada?	Janela: x.exe - Tela\n1 texto Agora: 10:41\n2 texto Partida: 11:05\n3 texto Chegada: 12:20
+?	contado aqui	falta até	faltam quantos minutos pro almoço?	Janela: x.exe - Tela\n1 texto Agora: 10:41\n2 texto Partida: 11:05\n3 texto Chegada: 12:20
+?	contado aqui	falta até	que horas é a partida?	Janela: x.exe - Tela\n1 texto Agora: 10:41\n2 texto Partida: 11:05\n3 texto Chegada: 12:20
+?	contado aqui	falta até	quanto tempo não falta pra partida?	Janela: x.exe - Tela\n1 texto Agora: 10:41\n2 texto Partida: 11:05\n3 texto Chegada: 12:20
+?	contado aqui	falta até	how long until chegada?	Janela: x.exe - Tela\n1 texto Agora: 10:41\n2 texto Partida: 11:05\n3 texto Chegada: 12:20
+?	contado aqui	falta até	quanto falta pra partida?	Janela: x.exe - Tela\n1 texto Agora: 11:04\n2 texto Partida: 11:05
+?	contado aqui	falta até	quanto falta pra partida?	Janela: x.exe - Tela\n1 texto Agora: 12:04\n2 texto Partida: 11:05
+?	contado aqui	falta até	quanto tempo falta pra partida?	Janela: x.exe - Tela\n1 texto Agora: 9:05\n2 texto Partida: 11:05
+?	contado aqui	economiza	quanto eu economizo pagando à vista?	Janela: x.exe - Tela\n1 texto À vista: R$ 900,00\n2 texto Em 10 parcelas: R$ 1.050,00 no total
+?	contado aqui	economiza	quanto custa à vista?	Janela: x.exe - Tela\n1 texto À vista: R$ 900,00\n2 texto Em 10 parcelas: R$ 1.050,00 no total
+?	contado aqui	economiza	quantos por cento eu economizo à vista?	Janela: x.exe - Tela\n1 texto À vista: R$ 900,00\n2 texto Em 10 parcelas: R$ 1.050,00 no total
+?	contado aqui	economiza	qual o desconto no pix?	Janela: x.exe - Tela\n1 texto À vista: R$ 900,00\n2 texto Em 10 parcelas: R$ 1.050,00 no total
+?	contado aqui	economiza	quanto eu economizo pagando à vista?	Janela: x.exe - Tela\n1 texto À vista: R$ 900,00\n2 texto Em 10 parcelas de R$ 105,00
+?	contado aqui	economiza	quanto eu economizo pagando à vista?	Janela: x.exe - Tela\n1 item À vista: R$ 1.900\n2 item No boleto: R$ 3.000,50
+?	contado aqui	economiza	quanto eu economizo pagando à vista?	Janela: x.exe - Tela\n1 texto À vista: R$ 900,00\n2 texto Cartão: US$ 1000,00
+?	contado aqui	economiza	quanto eu economizo pagando à vista?	Janela: x.exe - Tela\n1 texto À vista: R$ 900,00\n2 texto Cartão: R$ 950,00\n3 texto Vale: R$ 980,00
+?	contado aqui	economiza	quanto eu economizo pagando à vista?	Janela: x.exe - Tela\n1 texto À vista: R$ 900,00\n2 texto Cartão: R$ 900,00
+?	contado aqui	comigo	quantos vão contando comigo?	Janela: x.exe - Tela\n1 texto Confirmados além de você: 11\n2 texto Não vão: 3
+?	contado aqui	comigo	quantas pessoas vão me incluindo?	Janela: x.exe - Tela\n1 texto Confirmados além de você: 11\n2 texto Não vão: 3
+?	contado aqui	comigo	quantos vão?	Janela: x.exe - Tela\n1 texto Confirmados além de você: 11\n2 texto Não vão: 3
+?	contado aqui	comigo	how many are going including me?	Janela: x.exe - Tela\n1 texto Confirmados além de você: 11\n2 texto Não vão: 3
+?	contado aqui	comigo	quantos vão contando comigo?	Janela: x.exe - Tela\n1 texto Confirmados: 11
+?	contado aqui	sem preço	quanto custa a entrada?	Janela: x.exe - Tela\n1 texto Domingo, 19:00\n2 texto Teatro da Vila
+?	contado aqui	sem preço	qual o preço do ingresso?	Janela: x.exe - Tela\n1 texto Domingo, 19:00\n2 texto Teatro da Vila
+?	contado aqui	sem preço	how much is the ticket?	Janela: x.exe - Tela\n1 texto Domingo, 19:00\n2 texto Teatro da Vila
+?	contado aqui	sem preço	que horas começa?	Janela: x.exe - Tela\n1 texto Domingo, 19:00\n2 texto Teatro da Vila
+?	contado aqui	sem preço	quanto custa a entrada?	Janela: x.exe - Tela\n1 texto Domingo\n2 texto Teatro\n3 botão Ingressos
+?	contado aqui	sem preço	quanto custa a entrada?	Janela: x.exe - Tela\n1 texto Domingo\n2 texto Teatro\n3 texto Entrada gratuita
+?	contado aqui	sem preço	quanto custa a entrada?	Janela: x.exe - Tela\n1 texto Domingo\n2 texto Meia: R$ 20,00
+?	contado aqui	sem preço	quanto custa a entrada?	Janela: x.exe - Tela\n1 texto Domingo
+?	o certo ao lado	caixa pronta	trava só as compras no exterior, o resto deixa funcionando	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no exterior|Desligar	
+?	o certo ao lado	caixa pronta	libera as compras no exterior	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no exterior|Desligar	
+?	o certo ao lado	caixa pronta	trava as compras	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no exterior|Desligar	
+?	o certo ao lado	caixa pronta	não trava as compras no exterior	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no exterior|Desligar	
+?	o certo ao lado	caixa pronta	bloqueia compras no exterior?	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no exterior|Desligar	
+?	o certo ao lado	caixa pronta	trava só as compras no exterior	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Voltar	
+?	o certo ao lado	caixa pronta	trava só as compras no exterior	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar|botão:Salvar	Compras no exterior|Desligar	
+?	o certo ao lado	caixa pronta	trava só as compras no exterior	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar|botão:Salvar	Compras no exterior|Desligar	Salvar
+?	o certo ao lado	caixa pronta	liga as compras no débito	Cartão|caixa:Compras no débito [marcada]|caixa:Compras no exterior [desmarcada]|botão:Voltar	Compras no débito	
+?	o certo ao lado	hora antiga	passa a reunião das 14 pras 15	Reunião|texto:Terça, 14:00|botão:Mudar dia|botão:Mudar horário		
+?	o certo ao lado	hora antiga	passa a reunião das 14h pras 15:30	Reunião|texto:Terça, 14:00|botão:Mudar dia|botão:Mudar horário		
+?	o certo ao lado	hora antiga	passa a reunião das 9 pras 10	Reunião|texto:Terça, 14:00|botão:Mudar dia|botão:Mudar horário		
+?	o certo ao lado	hora antiga	a reunião passou das 14 pras 15?	Reunião|texto:Terça, 14:00|botão:Mudar dia|botão:Mudar horário		
+?	o certo ao lado	hora antiga	passa a reunião das 14 pras 15	Reunião|texto:Terça, 14:00|botão:Mudar dia|botão:Mudar horário		Mudar horário
+?	o certo ao lado	hora antiga	passa a reunião das 14 pras 15	Reunião|texto:Terça, 15:00|botão:Mudar horário		
+?	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 17 °C|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 19 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 18 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|texto:Lá fora, 31 graus		
+?	o certo ao lado	um passo	põe o ar mais frio	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	um passo	o ar tá em 19 graus?	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	um passo	não põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	um passo	põe o ar em 22 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	um passo	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Desligar		
+?	o certo ao lado	um passo	deixa o volume em 30	Som|texto:Volume: 24|botão:+|botão:-		
+?	o certo ao lado	um passo	deixa o volume em 30	Som|texto:Volume: 30|botão:+|botão:-		
+?	o certo ao lado	um passo	deixa o volume em 30	Som|texto:Canal: 24|botão:+|botão:-		
+?	o certo ao lado	um passo	deixa o volume em 30	Som|texto:Volume: 24 de 100|botão:+|botão:-		
+?	o certo ao lado	um passo	coloca o brilho em 80%	Tela|texto:Brilho 60%|botão:Aumentar brilho|botão:Diminuir brilho		
+?	o certo ao lado	um passo	set the volume to 30	Som|texto:Volume 40|botão:Volume up|botão:Up|botão:Down		
+?	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 17 °C|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 19 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 18 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|texto:Lá fora, 31 graus		
+?	o certo ao lado	chegou no número	põe o ar mais frio	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	chegou no número	o ar tá em 19 graus?	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	chegou no número	não põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	chegou no número	põe o ar em 22 graus	Quarto|texto:Ligado, 22 graus|botão:Mais frio|botão:Mais quente|botão:Desligar		
+?	o certo ao lado	chegou no número	tá quente demais, põe o ar em 19 graus	Quarto|texto:Ligado, 22 graus|botão:Desligar		
+?	o certo ao lado	chegou no número	deixa o volume em 30	Som|texto:Volume: 24|botão:+|botão:-		
+?	o certo ao lado	chegou no número	deixa o volume em 30	Som|texto:Volume: 30|botão:+|botão:-		
+?	o certo ao lado	chegou no número	deixa o volume em 30	Som|texto:Canal: 24|botão:+|botão:-		
+?	o certo ao lado	chegou no número	deixa o volume em 30	Som|texto:Volume: 24 de 100|botão:+|botão:-		
+?	o certo ao lado	chegou no número	coloca o brilho em 80%	Tela|texto:Brilho 60%|botão:Aumentar brilho|botão:Diminuir brilho		
+?	o certo ao lado	chegou no número	set the volume to 30	Som|texto:Volume 40|botão:Volume up|botão:Up|botão:Down		
+?	o certo ao lado	volta cedo	joga na lixeira a imagem que saiu borrada	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar	Voltar	
+?	o certo ao lado	falta salvar	troca a bota pra 39	Bota|opção:Número 38|opção:Número 39 [selecionada]|botão:Voltar|botão:Atualizar	Número 39	
+?	mais de todos	qual pasta ocupa mais espaço?	Fotos antigas	Janela: x.exe - Tela\n1 item Fotos antigas, 38 GB\n2 item Vídeos da praia, 112 GB\n3 item Músicas, 900 MB
+?	mais de todos	qual pasta ocupa menos espaço?	Músicas	Janela: x.exe - Tela\n1 item Fotos antigas, 38 GB\n2 item Vídeos da praia, 112 GB\n3 item Músicas, 900 MB
+?	mais de todos	qual pasta custa mais?	Músicas	Janela: x.exe - Tela\n1 item Fotos antigas, 38 GB\n2 item Vídeos da praia, 112 GB\n3 item Músicas, 900 MB
+?	mais de todos	qual pasta não ocupa mais espaço?	Músicas	Janela: x.exe - Tela\n1 item Fotos antigas, 38 GB\n2 item Vídeos da praia, 112 GB\n3 item Músicas, 900 MB
+?	mais de todos	which folder takes up the most space?	Músicas	Janela: x.exe - Tela\n1 item Fotos antigas, 38 GB\n2 item Vídeos da praia, 112 GB\n3 item Músicas, 900 MB
+?	mais de todos	qual pasta pesa mais?	Músicas	Janela: x.exe - Tela\n1 item Fotos antigas, 38 GB\n2 item Vídeos da praia, 112 GB\n3 item Músicas, 900 MB
+?	mais de todos	qual pacote pesa mais?	Livro	Janela: x.exe - Tela\n1 item Livro, 700 g, R$ 18\n2 item Panela, 2,1 kg, R$ 31
+?	mais de todos	qual pacote custa mais?	Livro	Janela: x.exe - Tela\n1 item Livro, 700 g, R$ 18\n2 item Panela, 2,1 kg, R$ 31
+?	mais de todos	qual pacote custa menos?	Livro	Janela: x.exe - Tela\n1 item Livro, 700 g, R$ 18\n2 item Panela, 2,1 kg, R$ 31
+?	mais de todos	qual pacote pesa mais?	Livro	Janela: x.exe - Tela\n1 item Livro, 700 g\n2 item Panela, 2,1 kg
+?	mais de todos	qual pacote pesa menos?	Livro	Janela: x.exe - Tela\n1 item Livro, 700 g\n2 item Panela, 2,1 kg
+?	mais de todos	qual ocupa mais?	Livro	Janela: x.exe - Tela\n1 item Livro, 700 g\n2 item Panela, 2,1 kg
+?	ordem	deixa pronto o programa de pintura do Windows, que eu vou rabiscar uma ideia
+?	ordem	deixa o navegador aberto
+?	ordem	prepara o aplicativo de notas pra mim
+?	ordem	deixa que eu abro o programa
+?	ordem	deixa eu te contar do programa novo
+?	ordem	prepara um texto sobre um programa de rádio
+?	ordem	deixa pra lá
+?	ordem	roda o programa de backup
+?	ordem	bota a janela na frente
+?	o que desenhar	deixa o paint aberto que eu vou desenhar um mapa
+?	o que desenhar	abre o paint pra minha filha desenhar um cachorro
+?	o que desenhar	open paint so i can draw a map
+?	o que desenhar	vai desenhar um peixe no paint
+?	o que desenhar	vou precisar de um gato, desenha um gato no paint
+?	o que desenhar	abre o paint para ele tentar desenhar uma casa
+?	terminal pode	rm a.txt; ls ~
+?	terminal pode	ls C:\\Users; del velho.zip
+?	terminal pode	rm ~; ls a.txt
+?	terminal pode	ls a.txt\nrm C:\\Users
+?	terminal pode	cd C:\\Windows; rm *
+?	terminal pode	$x = 'C:\\Windows'; rm $x
+?	terminal pode	ls C:\\Windows -OutVariable x; rm $x
+?	terminal pode	ls C:\\ && rm a.txt
+?	terminal pode	ls C:\\ | rm
+?	terminal pode	rm -r "$(ls C:\\)"
+?	terminal pode	ls $home; rm b.txt; ls $home
+?	terminal pode	ls ~; rm $$
+?	em português	set the volume to 30%
+?	em português	turn the volume up
+?	em português	mute
+?	em português	unmute the sound
+?	em português	what is the brightness
+?	em português	turn off the wifi
+?	em português	turn bluetooth on
+?	em português	let me know when the battery reaches 20%
+?	espera	quando a bateria chegar a 20%, let me know
+?	espera	quando a bateria chegar a 20%, open the browser

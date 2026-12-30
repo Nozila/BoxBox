@@ -9,7 +9,7 @@ use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
 use boxbox_agente::{counsel, knobs, moments, played, stores, term};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gifts, goals, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1029,6 +1029,11 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
                 "período" => counted::period,
                 "paga" => counted::pays,
                 "já acabou" => counted::ended,
+                "a hora de" => gauge::at,
+                "falta até" => gauge::until,
+                "economiza" => gauge::saves,
+                "comigo" => gauge::heads,
+                "sem preço" => gauge::unpriced,
                 other => panic!("nobody counts {other}"),
             };
             of(s(1), s(2))
@@ -1046,6 +1051,10 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
                 "lixeira" => rather::bins(s(1), &w, &past),
                 "sem perder" => rather::leaving(s(1), s(3), s(5), &w, &past),
                 "sai daqui" => native::leaves(s(1), &w, &past),
+                "caixa pronta" => gauge::boxed(s(1), &s(3).split('|').map(str::to_owned).collect::<Vec<_>>(), &w, &past),
+                "hora antiga" => gauge::unmoved(s(1), &w, &past),
+                "um passo" => gauge::notch(s(1), &w),
+                "chegou no número" => gauge::level(s(1), &w),
                 "mesmo verbo" => rather::kindred(s(1), &native::ways(s(1), &w, &past)),
                 "volta cedo" => yes(w.spots.iter().find(|x| x.name == s(3)).is_some_and(|x| native::hasty(s(1), &w, x, &past))),
                 other => panic!("nobody weighs {other}"),

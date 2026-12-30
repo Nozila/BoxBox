@@ -583,6 +583,7 @@ impl<D: Desk> Windows<D> {
                     Wait::Any if old.is_none() => true,
                     Wait::Any => !still && (browser(&w.app) || ahead && (w.id != front || plain(&w.app).contains("steam"))),
                     Wait::Named(n) if old.is_none() => ahead || programs::named(w, n),
+                    Wait::Named(n) if old.is_some_and(|t| *t == w.title) && programs::other(programs::named(w, n) || programs::runs(&w.app, n), spent) => false,
                     Wait::Named(n) => !still && (w.id != front || programs::named(w, n)),
                 }
             };

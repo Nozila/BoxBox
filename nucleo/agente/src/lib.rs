@@ -41,6 +41,7 @@ pub mod hands;
 pub mod hope;
 pub mod inquiry;
 pub mod json;
+pub mod gauge;
 pub mod keen;
 pub mod kit;
 pub mod knobs;

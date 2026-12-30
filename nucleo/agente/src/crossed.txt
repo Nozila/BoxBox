@@ -680,3 +680,8 @@ limite de tokens por um tempo não informado: {}, restam: {}, recomeça: {}	toke
 {}, carregando	{}, charging
 {}, gastando	{}, on battery
 {}, na tomada	{}, plugged in
+{} minuto	{} minute
+{} minutos	{} minutes
+{} ({} + você)	{} ({} + you)
+Não achei: esta tela não mostra o preço.	I didn't find it: this screen doesn't show the price.
+Ainda não chegou no número pedido.	It isn't at the number you asked for yet.
