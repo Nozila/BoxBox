@@ -4079,7 +4079,7 @@ Demonstração	Demo
 Nada sobre o jogo	Nothing over the game
 Só os quadros por segundo	Just the frame rate
 Abre quando algo importa	Opens when something matters
-Todos os monitores	Every monitor
+Tudo o que é medido	Everything measured
 Você escolhe o que entra	You choose what goes in
 Só o que dá para medir agora	Only what can be measured now
 Demonstração, com números inventados	Demo, with made-up numbers
@@ -9795,7 +9795,6 @@ Segura a placa mais cedo	Holds the card sooner
 Segura mais cedo	Steps in sooner
 Segura mais tarde	Steps in later
 Sempre, com ruído	Always, noisy
-Com jogo aberto	With a game open
-Só se esquentar	Only if it heats up
+Máximo no calor	Max when hot
 Toda a força	Full power
 Vídeo e uso leve	Video, light use
