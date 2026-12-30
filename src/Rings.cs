@@ -73,14 +73,10 @@ namespace BoxBox
         }
         /// The cards that are not the list, each under the shorter column. What is open in the list does not count, so that nothing jumps when a device opens.
         int[] netSides = new int[0];
-        void Share_(StackPanel left, StackPanel right, List<FrameworkElement> cards)
+        void Share_(StackPanel left, StackPanel right, List<FrameworkElement> cards) // each one is measured where it was put: out of the page, nothing has a size
         {
-            if (openThing == null || netSides.Length != cards.Count)
-            {
-                netSides = new int[cards.Count]; double wide = Get<Grid>("NetGrid").ActualWidth; if (wide < 1) wide = Window.Width - 64; double[] part = { (wide - 14) * 1.35 / 2.35, (wide - 14) / 2.35 }, high = new double[2]; foreach (UIElement e in left.Children) { e.Measure(new Size(part[0], double.PositiveInfinity)); high[0] += e.DesiredSize.Height; }
-                for (int i = 0; i < cards.Count; i++) { int at = high[1] <= high[0] + 1 ? 1 : 0; netSides[i] = at; cards[i].Measure(new Size(part[at], double.PositiveInfinity)); high[at] += cards[i].DesiredSize.Height + 14; }
-            }
-            for (int i = 0; i < cards.Count; i++) { StackPanel to = netSides[i] == 1 ? right : left; cards[i].Margin = new Thickness(0, to.Children.Count == 0 ? 0 : 14, 0, 0); to.Children.Add(cards[i]); }
+            bool anew = openThing == null || netSides.Length != cards.Count; if (anew) netSides = new int[cards.Count]; double wide = Get<Grid>("NetGrid").ActualWidth; if (wide < 1) wide = Window.Width - 64; double[] part = { (wide - 14) * 1.35 / 2.35, (wide - 14) / 2.35 }, high = new double[2]; foreach (UIElement e in left.Children) { e.Measure(new Size(part[0], double.PositiveInfinity)); high[0] += e.DesiredSize.Height; }
+            for (int i = 0; i < cards.Count; i++) { if (anew) netSides[i] = high[1] <= high[0] + 1 ? 1 : 0; int at = netSides[i]; StackPanel to = at == 1 ? right : left; cards[i].Margin = new Thickness(0, to.Children.Count == 0 ? 0 : 14, 0, 0); to.Children.Add(cards[i]); cards[i].Measure(new Size(part[at], double.PositiveInfinity)); high[at] += cards[i].DesiredSize.Height; }
         }
     }
 }

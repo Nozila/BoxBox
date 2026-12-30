@@ -9644,3 +9644,5 @@ Dizer em Ajustes, Voz e IA	Tell it in Settings, Voice and AI
 falta dizer	not told yet
 Falta dizer	Not told yet
 Conte uma coisa sua e eu levo em conta nas respostas	Tell me something about you and I'll use it in my answers
+Ideias	Ideas
+Quanto dá para receber vendendo o que repete.	How much you can get from selling duplicates.

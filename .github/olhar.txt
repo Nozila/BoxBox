@@ -8,7 +8,8 @@ friends:conta pt
 friends:lendo pt
 friends:falha
 friends:light pt
-friends:parado:light pt
+friends:comum
+friends:comum:light pt
 friends:w=900:h=620
 friends:x2 pt
 net
@@ -16,11 +17,13 @@ net:empty
 net:lendo pt
 net:falha pt
 net:light pt
-net:s500 pt
+net:s600 pt
 net:w=900:h=620
 net:x2 pt
+net:x2:s500 pt
 mind
 mind:new
+mind:new:light pt
 mind:falha pt
 mind:light pt
 mind:w=900:h=620
