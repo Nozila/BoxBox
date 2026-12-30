@@ -377,6 +377,7 @@ impl Relief<'_> {
                 if chief {
                     front = Some(word(e.why()).to_owned());
                 }
+                let e = Fail { who: Some(p.maker.clone()), ..e };
                 if !s.on(e.why()) {
                     return Err(e);
                 }
@@ -401,7 +402,7 @@ impl Relief<'_> {
         // What never got there is not a failure of the service.
         if !matches!(e.code, 0 | -1 | -4 | -5 | -7 | -9) {
             let now = self.wire.now().here;
-            self.ledger.edit(&mut |b| b.fail(&p.maker, p.model.as_deref(), e.code, &e.told, now));
+            self.ledger.edit(&mut |b| b.fail(&p.maker, e.which.as_deref().or(p.model.as_deref()), e.code, &e.told, now));
         }
     }
 
@@ -436,8 +437,10 @@ impl Relief<'_> {
     }
 }
 
-/// What to tell the person when nobody could answer. Never the words of the service, that can have the key in them.
-pub fn says(e: &Fail, place: &Place) -> String {
+/// What to tell the person when nobody could answer: of who failed first, or of `first`, the first of the line. Never the words of
+/// the service, that can have the key in them.
+pub fn says(e: &Fail, first: &Place) -> String {
+    let place = &e.who.as_deref().map_or_else(|| first.clone(), |maker| Place::new(maker, None));
     let n = match place.maker.as_str() {
         OWN => "A IA deste computador".to_owned(),
         "other" => "A IA que você configurou".to_owned(),

@@ -4,8 +4,11 @@ use crate::picture::base64;
 use crate::playing::Games;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::json::{quoted, Json};
+use boxbox_agente::makers;
 use boxbox_agente::mind::{schema, Fault, Mind, Query};
 use boxbox_agente::native::{self, Message, TRAINED};
+use boxbox_agente::quota::{judge, Fail, Now};
+use boxbox_agente::relief::{Ask, Got};
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::time::{Duration, Instant};
@@ -99,15 +102,48 @@ impl Engine {
 
     /// The number of the answer and what came with it.
     fn post(&self, body: &str) -> Result<(u16, String), Fault> {
-        if self.waits() {
-            return Err(fault(PLAYING));
-        }
-        let raw = self.send(body).map_err(|_| fault(if self.waits() { PLAYING } else { AWAY }))?;
-        answer(&raw).ok_or_else(|| fault(ODD))
+        self.told(body, LONGEST).map_err(|e| fault(match e.code {
+            -7 => PLAYING,
+            -2 => ODD,
+            _ => AWAY,
+        }))
     }
 
-    fn send(&self, body: &str) -> std::io::Result<Vec<u8>> {
-        let until = Instant::now() + LONGEST;
+    /// The same, with why there is none.
+    fn told(&self, body: &str, time: Duration) -> Result<(u16, String), Fail> {
+        if self.waits() {
+            return Err(Fail::new(-7));
+        }
+        let why = |e: std::io::Error| match e.kind() {
+            _ if self.stop.pressed() => -9,
+            _ if self.waits() => -7,
+            ErrorKind::TimedOut => -3,
+            _ => 0,
+        };
+        let raw = self.send(body, time).map_err(|e| Fail::new(why(e)))?;
+        answer(&raw).ok_or(Fail::new(-2))
+    }
+
+    /// One question, as one of the line of AIs.
+    pub fn once(&self, q: &Ask, time: Duration, now: Now) -> Result<Got, Fail> {
+        let (start, own) = (Instant::now(), makers::get(makers::OWN).ok_or(Fail::new(-5))?);
+        let shape = q.shape.map(schema);
+        let form = shape.as_ref().map(|s| format!(",\"response_format\":{{\"type\":\"json_schema\",\"json_schema\":{{\"name\":\"resposta\",\"schema\":{s}}}}}"));
+        let (mut code, mut got) = self.told(&self.body(q.system, (q.user, q.picture), form.as_deref().unwrap_or(""), q.most), time)?;
+        // Not all of them know how to follow a form: then it is told in words.
+        if let (Some(s), 400 | 422) = (&shape, code) {
+            let system = format!("{}\nResponda só com um objeto JSON que siga este esquema, sem mais nada: {s}", q.system);
+            (code, got) = self.told(&self.body(&system, (q.user, q.picture), "", q.most), time.saturating_sub(start.elapsed()))?;
+        }
+        if code != 200 {
+            return Err(judge(own.id, i32::from(code), &got, &[], now));
+        }
+        let (text, usage) = makers::answer(own, &got, now)?;
+        Ok(Got { text, usage, model: Some(self.model.clone()).filter(|m| !m.is_empty()), ms: u64::try_from(start.elapsed().as_millis()).unwrap_or(0), ..Got::default() })
+    }
+
+    fn send(&self, body: &str, time: Duration) -> std::io::Result<Vec<u8>> {
+        let until = Instant::now() + time;
         let mut line = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, self.port)), Duration::from_secs(5))?;
         line.set_write_timeout(Some(Duration::from_secs(20)))?;
         let key = if self.key.is_empty() { String::new() } else { format!("Authorization: Bearer {}\r\n", self.key) };

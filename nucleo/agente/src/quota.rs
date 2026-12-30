@@ -39,6 +39,9 @@ pub struct Fail {
     /// The limit is of the day, or of the credit.
     pub daily: bool,
     pub told: Vec<Limit>,
+    /// Which model it was, when the service chose it, and of whom.
+    pub which: Option<String>,
+    pub who: Option<String>,
 }
 
 impl Fail {
@@ -293,7 +296,7 @@ pub fn judge(maker: &str, code: i32, body: &str, head: &[(String, String)], now:
     for q in told.iter_mut().filter(|q| q.left == 0 && q.until.is_none() && pause > 0) {
         q.until = Some(now.here + pause);
     }
-    Fail { code, pause, daily, told }
+    Fail { pause, daily, told, ..Fail::new(code) }
 }
 
 /// Some answer that all went well and put the refusal in the words. None when there is none.

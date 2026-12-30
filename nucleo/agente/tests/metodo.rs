@@ -38,6 +38,72 @@ impl Mind for Writer {
     }
 }
 
+/// One of the internet that understands pictures, or that says so and refuses them.
+struct Far {
+    refuses: bool,
+    asked: RefCell<Vec<bool>>,
+}
+
+impl Mind for Far {
+    fn small(&self) -> bool {
+        false
+    }
+    fn fill(&self, _: &Query) -> Result<String, Fault> {
+        Err(Fault("só escreve".to_owned()))
+    }
+    fn write(&self, _: &str, _: &str) -> Result<Vec<String>, Fault> {
+        self.asked.borrow_mut().push(false);
+        let says = if self.asked.borrow().len() < 4 { "ver" } else { "desisto Parei." };
+        Ok(vec![says.to_owned()])
+    }
+    fn sees(&self) -> bool {
+        true
+    }
+    fn away(&self) -> bool {
+        true
+    }
+    fn write_seeing(&self, system: &str, user: &str, _: &[u8]) -> Result<Vec<String>, Fault> {
+        if self.refuses {
+            self.asked.borrow_mut().push(true);
+            return Err(Fault("não aceita imagem".to_owned()));
+        }
+        let says = self.write(system, user);
+        *self.asked.borrow_mut().last_mut().expect("it was asked") = true;
+        says
+    }
+}
+
+/// Always gives the same answer, and counts the questions.
+struct Says(bool, Vec<String>);
+
+impl Person for Says {
+    fn allows(&mut self, question: &str) -> bool {
+        self.1.push(question.to_owned());
+        self.0
+    }
+    fn answers(&mut self, _: &str) -> Option<String> {
+        None
+    }
+}
+
+#[test]
+fn a_picture_leaves_only_with_a_yes_and_who_refuses_it_goes_on_without() {
+    let run = |yes: bool, refuses: bool| {
+        let mut screen = Fake::new(vec![window("app.exe", "Horta", &["botão:Regar", "texto:a", "texto:b"])]);
+        screen.picture = Some(vec![1]);
+        let (mind, mut person, mut pace) = (Far { refuses, asked: RefCell::default() }, Says(yes, Vec::new()), Still::default());
+        let day = Moment::new(2026, 12, 29, 9, 30).expect("a day");
+        Agent::new("arruma a horta", day, &mut screen, Some(&mind), &mut person, &mut pace).run();
+        (mind.asked.into_inner(), person.1.iter().filter(|q| q.contains("mandar uma imagem")).count())
+    };
+    let (seen, asked) = run(true, false);
+    assert!(seen.iter().filter(|s| **s).count() > 1 && asked == 1, "{seen:?} {asked}");
+    let (seen, asked) = run(false, false);
+    assert!(!seen.contains(&true) && seen.len() > 2 && asked == 1, "{seen:?} {asked}");
+    let (seen, _) = run(true, true);
+    assert!(seen.iter().filter(|s| **s).count() == 1 && seen.len() > 2, "{seen:?}");
+}
+
 struct Nobody;
 
 impl Person for Nobody {

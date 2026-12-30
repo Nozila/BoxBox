@@ -20,16 +20,21 @@ pub struct Web {
     curl: PathBuf,
 }
 
+/// The curl of the system, by its whole path.
+pub(crate) fn curl() -> Option<PathBuf> {
+    let curl = if cfg!(windows) {
+        let root = std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
+        root.join("System32").join("curl.exe")
+    } else {
+        PathBuf::from("/usr/bin/curl")
+    };
+    (curl.is_absolute() && curl.is_file()).then_some(curl)
+}
+
 impl Web {
     /// None when this system does not have it: then what is asked of the internet is done in the browser alone.
     pub fn here() -> Option<Web> {
-        let curl = if cfg!(windows) {
-            let root = std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
-            root.join("System32").join("curl.exe")
-        } else {
-            PathBuf::from("/usr/bin/curl")
-        };
-        (curl.is_absolute() && curl.is_file()).then_some(Web { curl })
+        curl().map(|curl| Web { curl })
     }
 
     /// The text at an address, or why there is none.
@@ -150,14 +155,14 @@ impl Where {
 }
 
 /// What came, as it came.
-struct Came {
-    code: u16,
-    head: Vec<(String, String)>,
-    body: Vec<u8>,
+pub(crate) struct Came {
+    pub code: u16,
+    pub head: Vec<(String, String)>,
+    pub body: Vec<u8>,
 }
 
 impl Came {
-    fn read(all: &[u8]) -> Option<Came> {
+    pub(crate) fn read(all: &[u8]) -> Option<Came> {
         let mut left = all;
         loop {
             let end = left.windows(4).position(|w| w == b"\r\n\r\n")?;
