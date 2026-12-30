@@ -61,6 +61,13 @@ jobs:
           schtasks /Run /TN BoxBox\GPU; for ($i = 0; $i -lt 15; $i++) { & $beat; Start-Sleep -Milliseconds 200 }; Say 'pedir de novo não abre outra' (@(Get-CimInstance Win32_Process -Filter "Name='BoxBox.exe'" | Where-Object { $_.CommandLine -match '--gpu$' }).Count -eq 1)
           $v.Write(20, 1); for ($i = 0; $i -lt 50 -and @(Get-Process BoxBox -ErrorAction SilentlyContinue).Count; $i++) { Start-Sleep -Milliseconds 200 }; Say 'sai quando mandam sair' (@(Get-Process BoxBox -ErrorAction SilentlyContinue).Count -eq 0)
           schtasks /Run /TN BoxBox\Parte; for ($i = 0; $i -lt 60 -and (Get-Content "$home_\parte.json" -Raw) -notmatch '"Tried":"'; $i++) { Start-Sleep 1 }; Start-Sleep 5; $n = Get-Content "$home_\parte.json" -Raw; $n; Say 'a tarefa de atualizar consultou o GitHub' ($n -match '"Tried":"' -and $n -match '"Why":null')
+          # A variable or a file that would let another program in: nothing is installed. Both are harmless here.
+          $env:COMPlus_Marca = 'marca'; $p = Start-Process .\BoxBox.exe -ArgumentList '--prepare' -PassThru -Wait; Say "variável plantada: não segue ($($p.ExitCode))" ($p.ExitCode -eq 9); Remove-Item Env:COMPlus_Marca
+          '<configuration/>' | Set-Content BoxBox.exe.config; $p = Start-Process .\BoxBox.exe -ArgumentList '--prepare' -PassThru -Wait; Say "arquivo plantado ao lado: não segue ($($p.ExitCode))" ($p.ExitCode -eq 9); Remove-Item BoxBox.exe.config
+          # ThrottleStop itself is not brought here: only the refusal of another program with its name is seen.
+          $ts = Join-Path $home_ 'ThrottleStop'; New-Item falso -ItemType Directory -Force | Out-Null; Copy-Item BoxBox.exe falso\ThrottleStop.exe; $p = Start-Process .\BoxBox.exe -ArgumentList '--prepare', "`"$pwd\falso\ThrottleStop.exe`"" -PassThru -Wait
+          $task = Get-ScheduledTask -TaskPath '\BoxBox\' -TaskName ThrottleStop -ErrorAction SilentlyContinue; Say "programa com o nome do ThrottleStop não ganha permissão ($($p.ExitCode))" ($p.ExitCode -eq 0 -and -not $task -and -not (Test-Path "$ts\ThrottleStop.exe") -and (Get-Content "$ts\recusado.txt" -Raw) -eq 'assinatura'); Remove-Item falso -Recurse
+          Say 'nenhuma tarefa roda como a pessoa' (@(Get-ScheduledTask -TaskPath '\BoxBox\' | Where-Object { $_.Principal.UserId -notin 'SYSTEM', 'S-1-5-18' }).Count -eq 0)
           $p = Start-Process .\BoxBox.exe -ArgumentList '--clean' -PassThru -Wait; Say "tirar ($($p.ExitCode))" ($p.ExitCode -eq 0 -and -not (Test-Path $home_)); foreach ($m in 'COR_ENABLE_PROFILING', 'COMPlus_Marca') { [Environment]::SetEnvironmentVariable($m, $null, 'User') }; exit $bad
       - name: Leituras em um computador sem NVIDIA
         shell: powershell

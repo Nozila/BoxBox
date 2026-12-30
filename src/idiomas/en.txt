@@ -742,7 +742,6 @@ Abra um jogo primeiro. O benchmark grava o jogo que está rodando.	Open a game f
 Abre buymeacoffee.com/vess no navegador	Opens buymeacoffee.com/vess in the browser
 Abre programas e clica por você quando pedir de longe. As perguntas dele chegam no celular. Quem estiver com o seu celular desbloqueado também poderá pedir.	Opens programs and clicks for you when you ask from afar. Its questions arrive on your phone. Anyone with your unlocked phone can ask too.
 Abre programas e sites	Opens programs and websites
-Abri o ThrottleStop para cuidar disso.	I opened ThrottleStop to take care of it.
 Abrindo 	Opening 
 Abrindo a ligação…	Opening the connection…
 Abrindo o microfone…	Opening the microphone…
@@ -9490,3 +9489,11 @@ O que ele busca sozinho	What it looks up on its own
 O arquivo do Box Box mudou enquanto o Windows perguntava, então não instalei nada. Abra o Box Box de novo e tente outra vez.	The Box Box file changed while Windows was asking, so I installed nothing. Open Box Box again and try once more.
 Diminuir	Decrease
 Aumentar	Increase
+Esta conta do Windows não é de administrador, então não consigo abrir o ThrottleStop por aqui.	This Windows account isn't an administrator, so I can't open ThrottleStop from here.
+Não abro o ThrottleStop sozinho: o arquivo encontrado não tem a assinatura da TechPowerUp, que o publica, e estava em uma pasta que qualquer programa pode mudar. Baixe da página oficial, abra e toque em Liberar, ou continue abrindo você.	I won't open ThrottleStop by myself: the file I found isn't signed by TechPowerUp, its publisher, and it was in a folder any program can change. Download it from the official page, open it and press Allow, or keep opening it yourself.
+Pedi ao Windows para abrir o ThrottleStop, que cuida disso.	I asked Windows to open ThrottleStop, which takes care of it.
+Não pedi a permissão. A variável 	I didn't ask for permission. The variable 
+, na sua conta do Windows, pode fazer outro programa entrar junto com o Box Box. Se você não a usa, apague em Editar as variáveis de ambiente para sua conta e tente de novo.	, in your Windows account, can let another program in together with Box Box. If you don't use it, delete it in Edit environment variables for your account and try again.
+Não pedi a permissão. O arquivo 	I didn't ask for permission. The file 
+, na pasta do Box Box, não é meu e pode fazer outro programa entrar junto. Tire esse arquivo de lá e tente de novo.	, in the Box Box folder, isn't mine and can let another program in. Move that file out and try again.
+Algo na sua conta do Windows ou na pasta do Box Box tentaria entrar junto com a permissão, então não instalei nada.	Something in your Windows account or in the Box Box folder would have come in with the permission, so I installed nothing.
