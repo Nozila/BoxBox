@@ -238,7 +238,7 @@ namespace BoxBox
             {
                 try
                 {
-                    Renewal r = Renew.Read(home); string had = r.Version; if (Renew.Due(r, DateTime.Now)) { if (Renew.Look(home) != null) return; r = Renew.Read(home); } if (r.Version == null || !Renew.Newer(r.Version, Renew.Mine) || r.Version == r.Refused) return;
+                    Renewal r = Renew.Read(home); string had = r.Version; if (Renew.Due(r, DateTime.Now)) { if (Renew.Look(home) != null) return; r = Renew.Read(home); } if (r.Version == null || !Renew.Newer(r.Version, Renew.Mine) || Renew.Same(r.Version, r.Refused)) return;
                     if (!alone) { if (had != r.Version) { string v = r.Version; ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o Box Box ") + v + Lang.T(". Para atualizar, abra Ajustes, Sobre.")); }, null); } return; }
                     if (Renew.Fetch(home, null) == null && calm && !monitor.InGame && Sensors.IdleSeconds() >= 300) Renew.Go(home, false);
                 }
