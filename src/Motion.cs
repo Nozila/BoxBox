@@ -96,15 +96,15 @@ namespace BoxBox
         {
             bool told = false; e.IsVisibleChanged += delegate
             {
-                if (told || !On || !e.IsVisible) return; e.Dispatcher.BeginInvoke(new Action(delegate
+                if (told || !On || !e.IsVisible) return; Geometry veil = null; if (e.Clip == null) e.Clip = veil = new RectangleGeometry(new Rect(0, 0, 0, 0)); /* its size is only known after the first picture: until then it is covered, or it would be seen whole, vanish and be drawn again */ e.Dispatcher.BeginInvoke(new Action(delegate
                 {
-                    double w = e.ActualWidth, h = e.ActualHeight; if (told || w < 10 || h < 10 || !e.IsVisible) return; told = true; Uncover(e, new Rect(-4, -40, w + 8, h + 80));
+                    if (veil != null && e.Clip == veil) e.Clip = null; double w = e.ActualWidth, h = e.ActualHeight; if (told || w < 10 || h < 10 || !e.IsVisible) return; told = true; Uncover(e, new Rect(-4, -40, w + 8, h + 80));
                 }), System.Windows.Threading.DispatcherPriority.Loaded);
             };
         }
         internal static void Uncover(FrameworkElement e, Rect whole)
         {
-            RectangleGeometry g = new RectangleGeometry(whole); RectAnimation a = new RectAnimation(new Rect(whole.X, whole.Y, 0, whole.Height), whole, TimeSpan.FromMilliseconds(Most)); a.EasingFunction = Soft; Timeline.SetDesiredFrameRate(a, 60); Moving++; a.Completed += delegate { Moving--; g.BeginAnimation(RectangleGeometry.RectProperty, null); if (e.Clip == g) e.Clip = null; }; e.Clip = g; g.BeginAnimation(RectangleGeometry.RectProperty, a);
+            Rect shut = new Rect(whole.X, whole.Y, 0, whole.Height); RectangleGeometry g = new RectangleGeometry(shut); RectAnimation a = new RectAnimation(shut, whole, TimeSpan.FromMilliseconds(Most)); a.EasingFunction = Soft; Timeline.SetDesiredFrameRate(a, 60); Moving++; a.Completed += delegate { Moving--; if (e.Clip == g) e.Clip = null; g.BeginAnimation(RectangleGeometry.RectProperty, null); }; e.Clip = g; g.BeginAnimation(RectangleGeometry.RectProperty, a);
         }
     }
 
