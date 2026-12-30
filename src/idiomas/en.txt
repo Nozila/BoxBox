@@ -8198,3 +8198,15 @@ Não abre	Does not open
 {0} de {1} certos	{0} of {1} right
 Como cada pedido termina	How each request ends
 , danificada	, damaged
+Nenhuma leitura do Windows respondeu	None of the Windows readings answered
+Perguntei pela tela, memória, placa, discos e bateria, e não veio resposta. Isso não quer dizer que haja um defeito.	I asked about the screen, memory, graphics card, drives and battery, and no answer came. That does not mean something is broken.
+Ler tudo de novo	Read everything again
+O Windows mostra o mesmo aqui	Windows shows the same here
+Discos	Drives
+Espaço usado e saúde de cada um.	Space used and health of each one.
+O que abre com o Windows	What opens with Windows
+Ligar e desligar cada programa.	Turn each program on and off.
+Gerenciador de Tarefas	Task Manager
+O que mais pesa neste momento.	What weighs the most right now.
+A medição parou no meio. O Gerenciador de Tarefas mostra o mesmo por enquanto.	The measurement stopped halfway. Task Manager shows the same for now.
+Abrir o Gerenciador de Tarefas	Open Task Manager
