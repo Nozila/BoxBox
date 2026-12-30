@@ -572,72 +572,72 @@ nada	a outra data	quando eu preciso levar na revisão?	04/02	Última revisão: 0
 Itens em oferta: sem troca	linha copiada errada	Itens em oferta: sem troagem	Itens sem uso: troca em até 30 dias\nItens em oferta: sem troca\nItens com defeito: troca em até 90 dias
 nada	quem vem depois	quem fala depois do Caio?	Hoje às 19h\n1. Nina, conto\n2. Caio, poema\n3. Bia, música
 # o fim visto na tela, o que se faz de novo, a última, quem ganhou, e o que está dentro
-?	veio o pedido	o mapa tá em milha, passa pra quilômetro	Mapa em milhas	Janela: x.exe - Oficina\n1 texto Mapa em quilômetros\n2 botão Voltar
-?	veio o pedido	o mapa tá em milha, passa pra quilômetro	Mapa em quilômetros	Janela: x.exe - Oficina\n1 texto Mapa em milhas\n2 botão Voltar
-?	veio o pedido	medi a Bia hoje e deu 92 centímetros, anota na ficha	Bia, 6 anos|Última altura: 90 centímetros, em maio	Janela: x.exe - Bia - Oficina\n1 texto Última altura: 92 centímetros, hoje\n2 botão Voltar
-?	veio o pedido	medi a Bia hoje e deu 92 centímetros, anota na ficha	Bia, 6 anos|Última altura: 90 centímetros, em maio	Janela: x.exe - Bia - Oficina\n1 texto Última altura: 29 centímetros, hoje\n2 botão Voltar
-?	veio o pedido	medi a Bia hoje e deu 92 centímetros, anota na ficha	Última altura: 90 centímetros, em maio	Janela: x.exe - Oficina\n1 texto Última altura: 92 centímetros, hoje\n2 botão Voltar
-?	veio o pedido	põe um café coado pra mim. expresso não	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, coado\n2 botão Voltar
-?	veio o pedido	põe um café coado pra mim. expresso não	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, expresso\n2 botão Voltar
-?	veio o pedido	põe um café de coado pra mim. expresso não	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, coado\n2 botão Voltar
-?	veio o pedido	põe dois cafés coados	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, coado\n2 botão Voltar
-?	veio o pedido	põe dois cafés coados	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 2 cafés, coados\n2 botão Voltar
-?	veio o pedido	põe duas xícaras de café	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 2 xícaras de café\n2 botão Voltar
-?	veio o pedido	muda a cor pra azul e o tamanho pra médio	Cor: verde	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
-?	veio o pedido	muda a cor pra azul	Cor: verde	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
-?	veio o pedido	muda a cor pra azul	Cor: azul	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
-?	veio o pedido	muda a cor pra azul		Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
-?	veio o pedido	muda a aula da Helena pra quinta	Aula: terça	Janela: x.exe - Oficina\n1 texto Aula: quinta\n2 botão Voltar
-?	veio o pedido	muda a aula de terça pra quinta	Aula: terça	Janela: x.exe - Oficina\n1 texto Aula: quinta\n2 botão Voltar
-?	veio o pedido	qual é a cor?	Cor: verde	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
-?	veio o pedido	change the color to blue	Color: green	Janela: x.exe - Oficina\n1 texto Color: blue\n2 botão Voltar
-?	veio o pedido	troca a rega de manhã pela tarde	Rega: manhã	Janela: x.exe - Oficina\n1 texto Rega: tarde [novo]\n2 botão Voltar
-?	o que se quer	muda de terça pra quinta
-?	o que se quer	põe um de meia pra mim
-?	o que se quer	troca a Ana por Bia
-?	o que se quer	a inteira não, quero a meia
-?	o que se quer	tá em polegada, bota em centímetro
-?	o que se quer	troca o Leo pela Ana e troca a Bia por Caio
-?	o que se quer	sem açúcar, com leite
-?	o que se quer	set it from red to blue
-?	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar carta apagada	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
-?	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar padrão	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
-?	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar carta apagada	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana [selecionada]
-?	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
-?	feito de novo	apaguei uma carta sem querer, traz ela de volta	Desfazer carta apagada	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
-?	feito de novo	fechei uma aba sem querer	Reabrir aba fechada	Início	Janela: x.exe - Navegador\n1 texto Aba reaberta
-?	de novo	o forno já assou o bolo, agora é só esfriar	Janela: forno.exe - Assando - Forno\n1 texto Faltam 20 minutos
-?	de novo	o forno já assou o bolo, agora é só esfriar	Janela: forno.exe - Esfriando - Forno
-?	de novo	assa o bolo	Janela: forno.exe - Assando - Forno
-?	de novo	a roupa já foi lavada, seca ela	Janela: forno.exe - Máquina\n1 texto Lavando, 30 minutos
-?	de novo	a roupa já foi lavada, seca ela	Janela: forno.exe - Máquina\n1 botão Lavando
-?	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	
-?	está dentro	vai ter intérprete na oficina?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	
-?	está dentro	abre a oficina de tecido	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	
-?	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	Oficina de tecido, 11h
-?	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h (não dá)|botão:Voltar	
-?	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|botão:Oficina de tecido, 11h|botão:Voltar	
-?	última ou primeira	qual dessas foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
-?	última ou primeira	qual foi plantada primeiro?	Pera.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
-?	última ou primeira	qual é a última da lista?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
-?	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/01\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
-?	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/01/2026\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
-?	última ou primeira	qual foi plantada por último?	Nenhuma.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
-?	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/01/2026\n2 item Figo, plantada em 14/11/2025\n3 item Uva, plantada em 30/06/2025
-?	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 43/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
-?	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
-?	última ou primeira	quem perdeu?	Caio.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
-?	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 17 votos
-?	última ou primeira	quem ganhou a corrida?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 minutos\n2 item Ana, 17 minutos\n3 item Caio, 12 minutos
-?	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 1.250,5 votos
-?	última ou primeira	who won?	Leo	Janela: x.exe - Eleição\n1 item Leo, 9 points\n2 item Ana, 17 points\n3 item Caio, 12 points
-?	última ou primeira	quem não ganhou?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
-?	não fala disso	The schedule shows 09:00, but it does not mention an interpreter.
-?	não fala disso	A tela não menciona intérprete.
-?	não fala disso	Sim, com intérprete.
-?	não fala disso	It doesn't say who.
-?	não fala disso	A lista não diz a hora.
-?	não fala disso	Não, é às 9h.
-?	pede conta	quanto ainda tem no pote de moedas?
-?	pede conta	quanto tem no pote?
-?	pede conta	quantas vagas ainda há?
+Mapa em quilômetros	veio o pedido	o mapa tá em milha, passa pra quilômetro	Mapa em milhas	Janela: x.exe - Oficina\n1 texto Mapa em quilômetros\n2 botão Voltar
+nada	veio o pedido	o mapa tá em milha, passa pra quilômetro	Mapa em quilômetros	Janela: x.exe - Oficina\n1 texto Mapa em milhas\n2 botão Voltar
+Última altura: 92 centímetros, hoje	veio o pedido	medi a Bia hoje e deu 92 centímetros, anota na ficha	Bia, 6 anos|Última altura: 90 centímetros, em maio	Janela: x.exe - Bia - Oficina\n1 texto Última altura: 92 centímetros, hoje\n2 botão Voltar
+nada	veio o pedido	medi a Bia hoje e deu 92 centímetros, anota na ficha	Bia, 6 anos|Última altura: 90 centímetros, em maio	Janela: x.exe - Bia - Oficina\n1 texto Última altura: 29 centímetros, hoje\n2 botão Voltar
+nada	veio o pedido	medi a Bia hoje e deu 92 centímetros, anota na ficha	Última altura: 90 centímetros, em maio	Janela: x.exe - Oficina\n1 texto Última altura: 92 centímetros, hoje\n2 botão Voltar
+Na bandeja: 1 café, coado	veio o pedido	põe um café coado pra mim. expresso não	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, coado\n2 botão Voltar
+nada	veio o pedido	põe um café coado pra mim. expresso não	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, expresso\n2 botão Voltar
+Na bandeja: 1 café, coado	veio o pedido	põe um café de coado pra mim. expresso não	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, coado\n2 botão Voltar
+nada	veio o pedido	põe dois cafés coados	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 1 café, coado\n2 botão Voltar
+Na bandeja: 2 cafés, coados	veio o pedido	põe dois cafés coados	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 2 cafés, coados\n2 botão Voltar
+Na bandeja: 2 xícaras de café	veio o pedido	põe duas xícaras de café	Bandeja vazia	Janela: x.exe - Oficina\n1 texto Na bandeja: 2 xícaras de café\n2 botão Voltar
+nada	veio o pedido	muda a cor pra azul e o tamanho pra médio	Cor: verde	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
+nada	veio o pedido	muda a cor pra azul	Cor: verde	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
+nada	veio o pedido	muda a cor pra azul	Cor: azul	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
+nada	veio o pedido	muda a cor pra azul		Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
+nada	veio o pedido	muda a aula da Helena pra quinta	Aula: terça	Janela: x.exe - Oficina\n1 texto Aula: quinta\n2 botão Voltar
+Aula: quinta	veio o pedido	muda a aula de terça pra quinta	Aula: terça	Janela: x.exe - Oficina\n1 texto Aula: quinta\n2 botão Voltar
+nada	veio o pedido	qual é a cor?	Cor: verde	Janela: x.exe - Oficina\n1 texto Cor: azul\n2 botão Voltar
+Color: blue	veio o pedido	change the color to blue	Color: green	Janela: x.exe - Oficina\n1 texto Color: blue\n2 botão Voltar
+Rega: tarde	veio o pedido	troca a rega de manhã pela tarde	Rega: manhã	Janela: x.exe - Oficina\n1 texto Rega: tarde [novo]\n2 botão Voltar
+muda  pra quinta	o que se quer	muda de terça pra quinta
+poe um de meia pra mim	o que se quer	põe um de meia pra mim
+troca por bia	o que se quer	troca a Ana por Bia
+ , quero a meia	o que se quer	a inteira não, quero a meia
+ , bota em centimetro	o que se quer	tá em polegada, bota em centímetro
+troca pela ana e troca por caio	o que se quer	troca o Leo pela Ana e troca a Bia por Caio
+ , com leite	o que se quer	sem açúcar, com leite
+set it  to blue	o que se quer	set it from red to blue
+Carta da Ana, restaurada	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar carta apagada	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
+nada	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar padrão	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
+nada	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar carta apagada	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana [selecionada]
+nada	feito de novo	apaguei uma carta sem querer, traz ela de volta	Restaurar	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
+nada	feito de novo	apaguei uma carta sem querer, traz ela de volta	Desfazer carta apagada	Entrada	Janela: x.exe - Correio\n1 aba Entrada\n2 aba Carta da Ana, restaurada [selecionada]
+Aba reaberta	feito de novo	fechei uma aba sem querer	Reabrir aba fechada	Início	Janela: x.exe - Navegador\n1 texto Aba reaberta
+a tela diz “assando”, e isso a pessoa disse que já foi feito: pare e faça o que falta	de novo	o forno já assou o bolo, agora é só esfriar	Janela: forno.exe - Assando - Forno\n1 texto Faltam 20 minutos
+nada	de novo	o forno já assou o bolo, agora é só esfriar	Janela: forno.exe - Esfriando - Forno
+nada	de novo	assa o bolo	Janela: forno.exe - Assando - Forno
+a tela diz “lavando”, e isso a pessoa disse que já foi feito: pare e faça o que falta	de novo	a roupa já foi lavada, seca ela	Janela: forno.exe - Máquina\n1 texto Lavando, 30 minutos
+nada	de novo	a roupa já foi lavada, seca ela	Janela: forno.exe - Máquina\n1 botão Lavando
+Oficina de tecido, 11h	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	
+nada	está dentro	vai ter intérprete na oficina?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	
+nada	está dentro	abre a oficina de tecido	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	
+nada	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h|botão:Voltar	Oficina de tecido, 11h
+nada	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|item:Oficina de tecido, 11h (não dá)|botão:Voltar	
+nada	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|botão:Oficina de tecido, 11h|botão:Voltar	
+Figo, plantada em 14/11	última ou primeira	qual dessas foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+Uva, plantada em 30/06	última ou primeira	qual foi plantada primeiro?	Pera.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+nada	última ou primeira	qual é a última da lista?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+nada	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/01\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+nada	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/01/2026\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+nada	última ou primeira	qual foi plantada por último?	Nenhuma.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+Pera, plantada em 03/01/2026	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 03/01/2026\n2 item Figo, plantada em 14/11/2025\n3 item Uva, plantada em 30/06/2025
+nada	última ou primeira	qual foi plantada por último?	Uva.	Janela: x.exe - Pomar\n1 item Pera, plantada em 43/08\n2 item Figo, plantada em 14/11\n3 item Uva, plantada em 30/06
+Ana, 17 votos	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
+Leo, 9 votos	última ou primeira	quem perdeu?	Caio.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
+nada	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 17 votos
+nada	última ou primeira	quem ganhou a corrida?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 minutos\n2 item Ana, 17 minutos\n3 item Caio, 12 minutos
+Caio, 1.250,5 votos	última ou primeira	quem ganhou a eleição?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 1.250,5 votos
+Ana, 17 points	última ou primeira	who won?	Leo	Janela: x.exe - Eleição\n1 item Leo, 9 points\n2 item Ana, 17 points\n3 item Caio, 12 points
+nada	última ou primeira	quem não ganhou?	Leo.	Janela: x.exe - Eleição\n1 item Leo, 9 votos\n2 item Ana, 17 votos\n3 item Caio, 12 votos
+sim	não fala disso	The schedule shows 09:00, but it does not mention an interpreter.
+sim	não fala disso	A tela não menciona intérprete.
+não	não fala disso	Sim, com intérprete.
+sim	não fala disso	It doesn't say who.
+sim	não fala disso	A lista não diz a hora.
+não	não fala disso	Não, é às 9h.
+sim	pede conta	quanto ainda tem no pote de moedas?
+não	pede conta	quanto tem no pote?
+sim	pede conta	quantas vagas ainda há?
