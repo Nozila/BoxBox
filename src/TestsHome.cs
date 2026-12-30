@@ -32,7 +32,7 @@ namespace BoxBox
 
         static void Household_()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<string, byte[], string> judge = Sentry.Judge; Func<Subnet> net = HomeTalk.Net; try { Lan.Look(dir); Thinker.Look(dir); Words_(); Around_(); Gateway(); Inside_(); Cameras(); Video(); Heavy_(); Watching_(); Gadgets_(); Lend_(); House_(); } finally { Lan.Look(null); Thinker.Look(null); Sentry.Judge = judge; HomeTalk.Net = net; Ai.Holds = null; Smart.Port = ""; Telly.Plain = false; Wipe(dir); }
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<string, byte[], string> judge = Sentry.Judge; Func<Subnet> net = HomeTalk.Net; try { Lan.Look(dir); Thinker.Look(dir); Words_(); Around_(); Gateway(); Inside_(); Cameras(); Video(); Heavy_(); Watching_(); Gadgets_(); Lend_(); House_(); Nerve_(); } finally { Lan.Look(null); Thinker.Look(null); Sentry.Judge = judge; HomeTalk.Net = net; Ai.Holds = null; Smart.Port = ""; Telly.Plain = false; Wipe(dir); }
         }
         /// What devices write, and what one that means harm could write.
         static void Words_()
