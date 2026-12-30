@@ -9487,3 +9487,4 @@ Versão instalada: 	Installed version:
 Ela ainda não sabe se atualizar. Um último Liberar resolve.	It can't update itself yet. One last Allow fixes that.
 Última troca sozinha: da 	Last automatic update: from 
 A mais nova não entrou: 	The newest one didn't go in: 
+O arquivo do Box Box mudou enquanto o Windows perguntava, então não instalei nada. Abra o Box Box de novo e tente outra vez.	The Box Box file changed while Windows was asking, so I installed nothing. Open Box Box again and try once more.

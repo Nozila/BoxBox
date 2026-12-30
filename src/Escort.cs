@@ -77,5 +77,17 @@ namespace BoxBox
             }
             catch (InvalidOperationException) { return false; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } return Steward.Firm(folder);
         }
+        /// The file this very process was opened from, read in one go with nobody able to change it meanwhile, and compared with what Windows put in the memory. null: another one is in its place.
+        internal static byte[] Self(string file, IntPtr at)
+        {
+            byte[] b; using (FileStream f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read)) { if (f.Length > 400L << 20) return null; b = new byte[f.Length]; int n = 0, k; while (n < b.Length && (k = f.Read(b, n, b.Length - n)) > 0) n += k; if (n < b.Length) return null; } return Same(b, at) ? b : null;
+        }
+        /// Section by section: Windows maps each one as it is in the file, and only the header receives the address where it landed.
+        internal static bool Same(byte[] b, IntPtr at)
+        {
+            if (at == IntPtr.Zero || at == new IntPtr(-1) || b.Length < 0x200) return false; int pe = BitConverter.ToInt32(b, 0x3C); if (pe < 0 || pe > b.Length - 264 || pe > 3000 || Marshal.ReadInt32(at, 0x3C) != pe || BitConverter.ToInt32(b, pe) != 0x4550) return false; int count = BitConverter.ToUInt16(b, pe + 6), head = pe + 24 + BitConverter.ToUInt16(b, pe + 20); if (count == 0 || count > 40 || head + count * 40 > b.Length) return false;
+            for (int i = pe; i < head + count * 40; i++) if ((i < pe + 48 || i >= pe + 56) && Marshal.ReadByte(at, i) != b[i]) return false; // 48 to 55: the address
+            byte[] now = new byte[65536]; for (int i = 0; i < count; i++) { int s = head + i * 40; long size = Math.Min(BitConverter.ToUInt32(b, s + 8), BitConverter.ToUInt32(b, s + 16)), where = BitConverter.ToUInt32(b, s + 12), from = BitConverter.ToUInt32(b, s + 20); if (from + size > b.Length) return false; for (long k = 0; k < size; k += now.Length) { int n = (int)Math.Min(now.Length, size - k); Marshal.Copy(new IntPtr(at.ToInt64() + where + k), now, 0, n); for (int j = 0; j < n; j++) if (now[j] != b[from + k + j]) return false; } } return true;
+        }
     }
 }
