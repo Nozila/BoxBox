@@ -95,9 +95,12 @@ namespace BoxBox
             Button stop = Chip(Lang.T("Parar de mostrar"), delegate { if (example) return; Saved_(Pals.Choose(Folder, null)); Unasked.Got(Folder, "amigos", "nao", DateTime.Now); /* with one account only it would choose again */ palAccount = palNote = null; pals = null; shownPals = null; Pals_(); }); stop.ToolTip = Lang.T("Esquece a conta escolhida. Os nomes nunca foram guardados."); row.Children.Add(stop);
         }
         /// Before the first choice: one big button for each account, and what goes out of here when it is touched.
+        /// Where Steam lets the person in: its own window, or its page when it is not on this computer.
+        internal static string Door__(bool here) { return here ? "steam://open/main" : "https://store.steampowered.com/about/"; }
+        Button Enter_() { bool here = example || Library.SteamFolder() != null; return Strong_(here ? Lang.T("Abrir a Steam") : Lang.T("Ver a página da Steam"), delegate { Open(Door__(here)); }); }
         void WhichPal(StackPanel to)
         {
-            Say("FriendsText", Lang.T("Quem está online e em qual jogo, sem abrir a Steam.")); if (palWho.Count == 0) { Put_(to, State_("\uE716", Lang.T("Nenhuma conta da Steam aqui"), Lang.T("Entre uma vez na Steam neste computador. Quando você voltar para cá, eu olho de novo. Uso só o número da conta."))); Others_Pals(to); return; }
+            Say("FriendsText", Lang.T("Quem está online e em qual jogo, sem abrir a Steam.")); if (palWho.Count == 0) { Put_(to, State_("\uE716", Lang.T("Nenhuma conta da Steam aqui"), Lang.T("Entre uma vez na Steam neste computador. Quando você voltar para cá, eu olho de novo. Uso só o número da conta."), Enter_())); Others_Pals(to); return; }
             StackPanel left = new StackPanel(); TextBlock ask = Large_(Lang.T("De quem são os amigos?"), 34); ask.TextWrapping = TextWrapping.Wrap; left.Children.Add(ask); UniformGrid who = new UniformGrid(); who.Columns = palWho.Count == 1 ? 1 : 2; who.Margin = new Thickness(0, 20, -10, -10); foreach (string[] w in palWho)
             {
                 string id = w[2]; Button b = new Button(); b.Style = (Style)Window.Resources["Leaf"]; b.Padding = new Thickness(18, 18, 18, 18); b.Margin = new Thickness(0, 0, 10, 10); DockPanel d = new DockPanel(); FrameworkElement f = Portrait_(w[0], null, 76); f.Margin = new Thickness(0, 0, 18, 0); d.Children.Add(f); StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock n = Large_(w[0], 24); n.ToolTip = w[0]; s.Children.Add(n); s.Children.Add(Brief_(Lang.T("Ver os amigos"))); d.Children.Add(s); b.Content = d; AutomationProperties.SetName(b, Lang.T("Ver os de ") + w[0]); b.Click += delegate { LookAt_(id); }; who.Children.Add(b);

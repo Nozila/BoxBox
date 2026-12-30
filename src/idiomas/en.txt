@@ -9438,3 +9438,5 @@ Não sei se a mensagem das 	I don't know whether the message from
  chegou, e não mandei de novo sozinho.	 arrived, and I didn't resend it on my own.
  Se ela não está aqui, responda “manda de novo”.	 If it isn't here, reply “send it again”.
 Não sei se chegou: a conexão caiu no meio. Veja lá antes de mandar de novo.	I don't know whether it arrived: the connection dropped halfway. Check there before sending it again.
+Abrir a Steam	Open Steam
+Ver a página da Steam	See the Steam page
