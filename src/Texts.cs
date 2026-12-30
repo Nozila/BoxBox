@@ -138,7 +138,7 @@ namespace BoxBox
         }
         /// Codes that open an account stay on the phone: what is said here goes into the conversation.
         internal static string Hide(string s) { return Regex.IsMatch(Talk.Plain(s), @"\b(?:codigos?|codes?|senhas?|tokens?|pin|verificacao|verificar|verification|verify|autenticacao|authentication|otp|2fa|passwords?|passcodes?|login|log in|sign in|acesso|acessar|confirmacao|confirmation|seguranca|security|chave|para entrar)\b") ? Regex.Replace(s, @"(?<![\d.,])(?:[A-Z]-)?\d(?:[ -]?\d){3,7}(?![\d.,]\d|\d)", "••••") : s; }
-        internal static Wish Order(string number, string name, string text, DateTime now) { return new Wish { Plug = Id, Tool = "enviar", Data = Ai.Js().Serialize(Ai.Map("para", number, "nome", name, "texto", text)), Time = Store.Stamp(now) }; }
+        internal static Wish Order(string number, string name, string text, DateTime now) { return new Wish { Plug = Id, Tool = "enviar", Data = Ai.Js().Serialize(Ai.Map("para", number, "nome", name, "texto", text)), Time = Store.Stamp(now), Ask = Tell(number, name, text) }; }
         static string Tell(string number, string name, string text) { return Lang.T("Este SMS sai do seu celular, ") + Phones.Box.Now.CellName + Lang.T(", e a operadora pode cobrar:\n• Para: ") + (name == number ? number : name + ", " + number) + Lang.T("\n• Texto: “") + text + Lang.T("”\nPara mandar, diga “pode fazer”."); }
         /// The person said yes to exactly that.
         internal static Reply Go(Wish w)

@@ -16899,3 +16899,7 @@ O driver da placa foi trocado com o Box Box aberto. Feche esta janela e abra de 
 A Steam ainda está abrindo na conta 	Steam is still opening with the account 
  As falas, só em texto, vão pela internet para a IA que você escolheu e, já traduzidas, para o Gemini, que faz a voz. O vídeo fica aqui.	 The lines, only as text, go over the internet to the AI you chose and, once translated, to Gemini, which makes the voice. The video stays here.
  As falas traduzidas, só em texto, vão pela internet para o Gemini, que faz a voz. O vídeo fica aqui.	 The translated lines, only as text, go over the internet to Gemini, which makes the voice. The video stays here.
+Não comecei: estou aprendendo com você. Termine ou cancele a aula e peça de novo.	I did not start: I am learning with you. Finish or cancel the lesson and ask again.
+Não comecei: estou gravando ou repetindo os seus comandos. Pare isso e peça de novo.	I did not start: I am recording or repeating your commands. Stop that and ask again.
+O trabalho não parou no tempo certo e eu fechei o agente. Não comecei: 	The work did not stop in time and I closed the agent. I did not start: 
+. Peça de novo.	. Ask again.

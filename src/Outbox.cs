@@ -60,7 +60,7 @@ namespace BoxBox
         internal static Wish Order(string to, string name, string subject, string text, string answers, DateTime now)
         {
             text = text.Length > 8000 ? text.Substring(0, 8000) : text; subject = Line_(subject, 150); if (subject == "") { string first = Line_(text, 400); int cut = first.IndexOfAny(new char[] { '.', '!', '?' }); if (cut > 5) first = first.Substring(0, cut); subject = first.Length > 60 ? Spot.Short(first, 60) : first; }
-            return new Wish { Plug = Id, Tool = "enviar", Data = Ai.Js().Serialize(Ai.Map("para", to, "nome", Line_(name, 80), "assunto", subject, "texto", text, "resposta", answers)), Time = Store.Stamp(now) };
+            Wish w = new Wish { Plug = Id, Tool = "enviar", Data = Ai.Js().Serialize(Ai.Map("para", to, "nome", Line_(name, 80), "assunto", subject, "texto", text, "resposta", answers)), Time = Store.Stamp(now) }; w.Ask = Tell(w, false); return w;
         }
         static object Read(Wish w) { try { return Ai.Js().DeserializeObject(w.Data); } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } }
         /// outside: the idea came after something of a stranger was read.
