@@ -31,8 +31,19 @@ namespace BoxBox
         internal static bool Set(string id, Action<Phone> change) { return Box.Edit(delegate(Phones x) { Phone p = x.Get(id); if (p != null) change(p); }); }
     }
 
-    sealed class PhoneError : Exception { public readonly int Code; public readonly double Wait; public readonly bool Final; public PhoneError(int code, string say, double wait, bool final) : base(say) { Code = code; Wait = wait; Final = final; } } // Final: trying again will not help
-    sealed class Slip { public string Text; public string[][] Choices; public bool Quiet; public DateTime At = DateTime.Now; public List<string> Files; int at, gone; /* how many of its parts already arrived */ internal bool Fresh { get { return gone == 0; } } internal void Again() { at = 0; } /* one part: when the message is tried again, what already arrived does not go twice */ internal void Part(Action go) { if (at++ < gone) return; go(); gone = at; } internal IEnumerable<string> Ready(long most) { if (Files != null) foreach (string f in Files) if (File.Exists(f) && new FileInfo(f).Length < most) yield return f; } } // Choices: what each button says and what it sends back
+    sealed class PhoneError : Exception { public readonly int Code; public readonly double Wait; public readonly bool Final; /* it was already on its way when the line fell: it may have arrived */ public bool Doubt; public PhoneError(int code, string say, double wait, bool final) : base(say) { Code = code; Wait = wait; Final = final; } } // Final: trying again will not help
+    sealed class Slip { public string Text; public string[][] Choices; public bool Quiet; public DateTime At = DateTime.Now; public List<string> Files; int at, gone; /* how many of its parts already arrived */ internal bool Fresh { get { return gone == 0 && only == null; } } internal void Again() { at = 0; }
+        /// The parts that may have arrived and may not. They are never sent again by themselves: the person decides (Redo).
+        internal readonly List<int> Lost = new List<int>(); internal bool Notice; List<int> only; int tried = -1; bool loose; DateTime since; readonly string stem = Guid.NewGuid().ToString("N").Substring(0, 20);
+        /// The number of the part being sent, the same however many times it is tried.
+        internal string Key { get { return stem + "-" + at; } } internal void Redo() { only = new List<int>(Lost); Lost.Clear(); at = gone = 0; tried = -1; }
+        /// One part: when the message is tried again, what already arrived does not go twice. safe: for how many seconds the service itself knows the same number and does not show it again, 0 when it never does.
+        internal void Part(Action go, double safe = 0)
+        {
+            int i = at++; if (i < gone || only != null && !only.Contains(i)) return; if (tried != i) { tried = i; loose = false; since = DateTime.UtcNow; } if (loose && (DateTime.UtcNow - since).TotalSeconds >= safe) { Lost.Add(i); gone = i + 1; return; }
+            try { go(); } catch (PhoneError e) { if (!e.Doubt) throw; loose = true; if ((DateTime.UtcNow - since).TotalSeconds < safe) throw new PhoneError(e.Code, e.Message, e.Wait, false); Lost.Add(i); } gone = i + 1;
+        }
+        internal IEnumerable<string> Ready(long most) { if (Files != null) foreach (string f in Files) if (File.Exists(f) && new FileInfo(f).Length < most) yield return f; } } // Choices: what each button says and what it sends back
     /// A file on its way to the phone, in the form a page would send it.
     sealed class Bundle
     {
@@ -67,10 +78,24 @@ namespace BoxBox
         /// Leaves the message in the box; what does not go now is tried again for a while.
         public void Say(Slip s)
         {
-            lock (box) { box.Enqueue(s); if (going) return; going = true; } ThreadPool.QueueUserWorkItem(delegate { int bad = 0; while (true) { Slip x; lock (box) { if (box.Count == 0 || Over) { going = false; return; } x = box.Peek(); } double wait = 0; bool told = false; try { double late = (DateTime.Now - x.At).TotalMinutes; if (late > 5 && bad > 0 && x.Fresh) { x.Text = Lang.T("(das ") + Clock.Hour(x.At) + ") " + x.Text; x.At = DateTime.Now; } x.Again(); Post(x); bad = 0; } catch (PhoneError e) { bad++; if (e.Final) M.Note(P, e.Message); else if (bad < 9) wait = (told = e.Wait > 0) ? e.Wait : 2 << bad; } if (wait > 0) { Rest_(Math.Min(900, wait), told, post, ref bad); continue; } bad = 0; lock (box) box.Dequeue(); } });
+            lock (box) { box.Enqueue(s); if (going) return; going = true; } ThreadPool.QueueUserWorkItem(delegate { int bad = 0; while (true) { Slip x; lock (box) { if (box.Count == 0 || Over) { going = false; return; } x = box.Peek(); } double wait = 0; bool told = false; try { double late = (DateTime.Now - x.At).TotalMinutes; if (late > 5 && bad > 0 && x.Fresh) { x.Text = Lang.T("(das ") + Clock.Hour(x.At) + ") " + x.Text; x.At = DateTime.Now; } x.Again(); Post(x); bad = 0; if (x.Lost.Count > 0) Unsure_(x); } catch (PhoneError e) { bad++; if (e.Final) M.Note(P, e.Message); else if (bad < 9) wait = (told = e.Wait > 0) ? e.Wait : 2 << bad; } if (wait > 0) { Rest_(Math.Min(900, wait), told, post, ref bad); continue; } bad = 0; lock (box) box.Dequeue(); } });
         }
         /// Now, on this thread, to know whether it arrived.
-        internal void Now(Slip s) { s.Again(); Post(s); }
+        internal void Now(Slip s) { s.Again(); Post(s); if (s.Lost.Count > 0) throw new PhoneError(0, Lang.T("Não sei se chegou: a conexão caiu no meio. Veja lá antes de mandar de novo."), 0, true); }
+        readonly List<Slip> unsure = new List<Slip>();
+        /// It may have arrived. Says so where the person can see it, once, and keeps it for a while in case they want it again.
+        void Unsure_(Slip x)
+        {
+            string at = Clock.Hour(x.At); if (!Listens || x.Notice) { M.Note(P, Lang.T("Não sei se a mensagem das ") + at + Lang.T(" chegou, e não mandei de novo sozinho.")); return; } lock (box) { unsure.Add(x); if (unsure.Count > 20) unsure.RemoveAt(0); foreach (Slip y in box) if (y.Notice) return; }
+            Say(new Slip { Notice = true, Quiet = true, Text = Lang.T("Não sei se a mensagem das ") + at + Lang.T(" chegou, e não mandei de novo sozinho.") + Lang.T(" Se ela não está aqui, responda “manda de novo”.") });
+        }
+        /// The person looked, and wants it again. False: nothing was in doubt, and the sentence is an ordinary one.
+        internal bool Resend(string text)
+        {
+            if (!Regex.IsMatch(Talk.Plain(text ?? "").Trim(), @"^(?:(?:sim|pode|yes) )?(?:(?:manda|mande|mandar|envia|envie|enviar) (?:ela )?(?:de novo|outra vez|novamente)|send (?:it |that )?again|resend(?: it)?)$")) return false; Slip[] l; lock (box) { if (unsure.Count == 0) return false; l = unsure.ToArray(); unsure.Clear(); } foreach (Slip x in l) { x.Redo(); Say(x); } return true;
+        }
+        /// What the person never sees, as a file still without a message: doing it twice does no harm.
+        protected static object Unseen(Func<object> go) { try { return go(); } catch (PhoneError e) { if (!e.Doubt) throw; throw new PhoneError(e.Code, e.Message, e.Wait, false); } }
         /// In pieces that the service accepts, cut between lines or words.
         internal static List<string> Cut(string s, int most) { List<string> l = new List<string>(); s = (s ?? "").Trim(); while (s.Length > most) { int at = s.LastIndexOf('\n', most - 1); if (at < most / 2) at = s.LastIndexOf(' ', most - 1); if (at < most / 2) at = char.IsHighSurrogate(s[most - 1]) ? most - 1 : most; l.Add(s.Substring(0, at).TrimEnd()); s = s.Substring(at).TrimStart(); } if (s != "") l.Add(s); return l; }
         /// Name of who wrote, kept short because it is shown to the user.
@@ -80,16 +105,16 @@ namespace BoxBox
         /// long_: the request that is allowed to stay waiting, and that ends when this one is closed.
         protected object Rest(string method, string url, string auth, object body, int ms, bool long_)
         {
-            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Method = method; q.AllowAutoRedirect = false; q.Timeout = q.ReadWriteTimeout = ms; q.UserAgent = P.Id == "discord" ? "DiscordBot (https://discord.com, 4)" : "BoxBox/4"; q.ServicePoint.ConnectionLimit = 8; q.ServicePoint.Expect100Continue = false; if (auth != null) q.Headers["Authorization"] = auth; if (long_) { live = q; if (Over) throw new ObjectDisposedException("Courier"); }
+            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Method = method; q.AllowAutoRedirect = false; q.Timeout = q.ReadWriteTimeout = ms; q.UserAgent = P.Id == "discord" ? "DiscordBot (https://discord.com, 4)" : "BoxBox/4"; q.ServicePoint.ConnectionLimit = 8; q.ServicePoint.Expect100Continue = false; if (auth != null) q.Headers["Authorization"] = auth; bool mayGo = false, writes = method != "GET" && !long_; if (writes) { q.KeepAlive = false; q.ConnectionGroupName = "envio"; } /* on a line of its own: one that died while the computer slept would leave every message in doubt */ if (long_) { live = q; if (Over) throw new ObjectDisposedException("Courier"); }
             try
             {
-                Bundle box_ = body as Bundle; if (box_ != null) { byte[] b = box_.Bytes(); q.ContentType = "multipart/form-data; boundary=" + Bundle.Edge; q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } else if (body != null) { Raw raw = body as Raw; string form = body as string; byte[] b = raw != null ? raw.Bytes : Encoding.UTF8.GetBytes(form ?? Ai.Js().Serialize(body)); q.ContentType = raw != null ? "application/octet-stream" : form != null ? "application/x-www-form-urlencoded" : "application/json; charset=utf-8"; q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } else if (method != "GET") q.ContentLength = 0; using (WebResponse r = q.GetResponse()) return Read(r);
+                Bundle box_ = body as Bundle; if (box_ != null) { byte[] b = box_.Bytes(); q.ContentType = "multipart/form-data; boundary=" + Bundle.Edge; q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } else if (body != null) { Raw raw = body as Raw; string form = body as string; byte[] b = raw != null ? raw.Bytes : Encoding.UTF8.GetBytes(form ?? Ai.Js().Serialize(body)); q.ContentType = raw != null ? "application/octet-stream" : form != null ? "application/x-www-form-urlencoded" : "application/json; charset=utf-8"; q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); } else if (method != "GET") q.ContentLength = 0; mayGo = writes; using (WebResponse r = q.GetResponse()) return Read(r);
             }
             catch (WebException e)
             {
-                HttpWebResponse r = e.Response as HttpWebResponse; if (r == null) throw new PhoneError(0, Lang.T("Sem conexão com o ") + P.Name + Lang.T(". Continuo tentando."), 0, false); using (r) { object d = Read(r); int c = (int)r.StatusCode; double wait = 0; object w = Ai.Get(d, "retry_after") ?? Ai.Get(Ai.Get(d, "parameters"), "retry_after") ?? Ai.Get(d, "retry-after"); double late; if (w == null && double.TryParse(r.Headers["Retry-After"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out late)) w = late; if (w != null) wait = Convert.ToDouble(w, System.Globalization.CultureInfo.InvariantCulture) + .5; throw Refused(c, Ai.Get(d, "description") as string ?? Ai.Get(d, "message") as string ?? "", wait); }
+                HttpWebResponse r = e.Response as HttpWebResponse; if (r == null) throw new PhoneError(0, Lang.T("Sem conexão com o ") + P.Name + Lang.T(". Continuo tentando."), 0, false) { Doubt = mayGo && e.Status != WebExceptionStatus.ConnectFailure && e.Status != WebExceptionStatus.NameResolutionFailure && e.Status != WebExceptionStatus.ProxyNameResolutionFailure && e.Status != WebExceptionStatus.TrustFailure && e.Status != WebExceptionStatus.SecureChannelFailure }; using (r) { object d = Read(r); int c = (int)r.StatusCode; double wait = 0; object w = Ai.Get(d, "retry_after") ?? Ai.Get(Ai.Get(d, "parameters"), "retry_after") ?? Ai.Get(d, "retry-after"); double late; if (w == null && double.TryParse(r.Headers["Retry-After"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out late)) w = late; if (w != null) wait = Convert.ToDouble(w, System.Globalization.CultureInfo.InvariantCulture) + .5; PhoneError no = Refused(c, Ai.Get(d, "description") as string ?? Ai.Get(d, "message") as string ?? "", wait); no.Doubt = mayGo && (c == 502 || c == 504); /* who was in the middle lost the answer */ throw no; }
             }
-            catch (IOException) { throw new PhoneError(0, Lang.T("A conexão com o ") + P.Name + Lang.T(" caiu. Continuo tentando."), 0, false); }
+            catch (IOException) { throw new PhoneError(0, Lang.T("A conexão com o ") + P.Name + Lang.T(" caiu. Continuo tentando."), 0, false) { Doubt = mayGo }; }
             finally { if (long_) live = null; }
         }
         protected virtual PhoneError Refused(int code, string why, double wait) { return new PhoneError(code, "O " + P.Name + Lang.T(" respondeu com o erro ") + code + ".", wait, code >= 400 && code < 500 && code != 429 && code != 408); }
@@ -178,16 +203,17 @@ namespace BoxBox
         public override void Typing() { try { Do("POST", "/channels/" + P.To + "/typing", null, 8000); } catch (PhoneError) { } }
         protected override void Post(Slip s)
         {
-            List<string> l = Cut(s.Text, 1900); for (int i = 0; i < l.Count; i++) { Dictionary<string, object> b = Ai.Map("content", l[i], "flags", 4 | (s.Quiet ? 4096 : 0), "allowed_mentions", Ai.Map("parse", new object[0])); if (s.Choices != null && i == l.Count - 1) { int n = 0; b["components"] = new object[] { Ai.Map("type", 1, "components", Array.ConvertAll<string[], object>(s.Choices, delegate(string[] c) { return Ai.Map("type", 2, "style", n++ == 0 ? 1 : 2, "label", c[0], "custom_id", c[1]); })) }; } s.Part(delegate { Do("POST", "/channels/" + P.To + "/messages", b, 20000); }); }
-            foreach (string f in s.Ready(9 << 20)) { Bundle p = new Bundle { Field = "files[0]", File = f }; p.Fields["payload_json"] = "{}"; s.Part(delegate { Do("POST", "/channels/" + P.To + "/messages", p, 90000); }); }
+            List<string> l = Cut(s.Text, 1900); for (int i = 0; i < l.Count; i++) { Dictionary<string, object> b = Ai.Map("content", l[i], "flags", 4 | (s.Quiet ? 4096 : 0), "allowed_mentions", Ai.Map("parse", new object[0])); if (s.Choices != null && i == l.Count - 1) { int n = 0; b["components"] = new object[] { Ai.Map("type", 1, "components", Array.ConvertAll<string[], object>(s.Choices, delegate(string[] c) { return Ai.Map("type", 2, "style", n++ == 0 ? 1 : 2, "label", c[0], "custom_id", c[1]); })) }; } s.Part(delegate { b["nonce"] = s.Key; b["enforce_nonce"] = true; Do("POST", "/channels/" + P.To + "/messages", b, 20000); }, Same); }
+            foreach (string f in s.Ready(9 << 20)) { Bundle p = new Bundle { Field = "files[0]", File = f }; s.Part(delegate { p.Fields["payload_json"] = Ai.Js().Serialize(Ai.Map("nonce", s.Key, "enforce_nonce", true)); Do("POST", "/channels/" + P.To + "/messages", p, 90000); }, Same); }
         }
+        const double Same = 60; /* Discord gives back the message it already has when the same number comes "in the past few minutes"; one is well inside */
     }
 
     /// Only takes notices. No account: who knows the address can read them, so the address is a long secret.
     sealed class Ntfy_ : Courier
     {
         internal static string Home = "https://ntfy.sh"; public Ntfy_(Phone p, Mail m) : base(p, m) { } protected override bool Listens { get { return false; } } protected override void Run() { } public override void Check() { }
-        protected override void Post(Slip s) { string t = s.Text; if (t.Length > 1200) t = t.Substring(0, 1200) + "…"; Rest("POST", Home, null, Ai.Map("topic", P.To, "title", "Box Box", "message", t, "priority", s.Quiet ? 2 : 3), 20000, false); }
+        protected override void Post(Slip s) { string t = s.Text; if (t.Length > 1200) t = t.Substring(0, 1200) + "…"; s.Part(delegate { Rest("POST", Home, null, Ai.Map("topic", P.To, "title", "Box Box", "message", t, "priority", s.Quiet ? 2 : 3), 20000, false); }); }
     }
 
     /// Everything that comes and goes by phone, in the program near the clock.
@@ -242,7 +268,7 @@ namespace BoxBox
             name = name ?? ""; name = name.Substring(name.LastIndexOfAny(new char[] { '/', '\\' }) + 1); name = Regex.Replace(Path.GetFileName(Regex.Replace(name, @"[\x00-\x1f<>:""/\\|?*]", "_")), @"^\.+", ""); if (name.Length > 80) name = name.Substring(name.Length - 80); if (!First(c, n, name)) return; if (Stale(c, at, name)) { Ended(c, n, true); return; } if (!Papers.Takes(name) && (!Hand.Keeps(text) || Hand.Runs(name))) { Ended(c, n, true); c.Say(new Slip { Text = Lang.T("Ainda não leio ") + name + ". " + Papers.No }); return; } if (Busy()) { Ended(c, n, true); c.Say(new Slip { Text = Lang.T("Estou no meio de uma tarefa na tela. Mande o arquivo de novo quando eu terminar.") }); return; }
             Later(delegate { string dir = Path.Combine(Papers.Temp, Guid.NewGuid().ToString("N")), file = Path.Combine(dir, name); bool ok = false; try { c.Typing(); byte[] b; try { b = get(); } catch (PhoneError e) { ok = true; c.Say(new Slip { Text = e.Message }); return; } Directory.CreateDirectory(dir); File.WriteAllBytes(file, b); text = (text ?? "").Trim(); Answer(c, text == "" ? Papers.Picture(name) ? Lang.T("Veja esta imagem") : Lang.T("Veja este arquivo") : text, new List<string> { file }, topic); ok = true; } finally { Ended(c, n, ok); try { if (File.Exists(file)) File.Delete(file); if (Directory.Exists(dir)) Directory.Delete(dir); } catch (IOException) { } } });
         }
-        internal void Got(Courier c, string text, DateTime at, bool button, string topic = null, string n = null) { if (string.IsNullOrWhiteSpace(text) || !First(c, n, text)) return; if (!Got_(c, text, at, button, topic, n)) Ended(c, n, true); }
+        internal void Got(Courier c, string text, DateTime at, bool button, string topic = null, string n = null) { if (string.IsNullOrWhiteSpace(text) || !First(c, n, text)) return; if (!button && c.Resend(text)) { Ended(c, n, true); return; } if (!Got_(c, text, at, button, topic, n)) Ended(c, n, true); }
         /// true when it is still to be answered, in its turn.
         bool Got_(Courier c, string text, DateTime at, bool button, string topic, string n)
         {

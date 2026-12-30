@@ -9434,3 +9434,7 @@ O registro das vendas estragou numa queda. Voltei à cópia de antes e desliguei
 As suas preferências não abriram quando o Box Box começou. Agora abriram, e voltaram a valer.	Your settings couldn't be opened when Box Box started. They've opened now and are back in use.
 Outra parte do Box Box está mexendo em arquivos agora. Não mexi em nada; tente de novo quando ela terminar.	Another part of Box Box is moving files right now. I didn't touch anything; try again when it's done.
 Outro usuário do Windows está na tela. As luzes, as ventoinhas e a placa ficam com ele, e a escuta da voz está parada. Volto a cuidar de tudo quando você voltar.	Another Windows user is on screen. The lights, fans and graphics card are theirs for now, and voice listening is paused. I'll take care of everything again when you're back.
+Não sei se a mensagem das 	I don't know whether the message from 
+ chegou, e não mandei de novo sozinho.	 arrived, and I didn't resend it on my own.
+ Se ela não está aqui, responda “manda de novo”.	 If it isn't here, reply “send it again”.
+Não sei se chegou: a conexão caiu no meio. Veja lá antes de mandar de novo.	I don't know whether it arrived: the connection dropped halfway. Check there before sending it again.
