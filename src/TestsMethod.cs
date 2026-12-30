@@ -99,5 +99,13 @@ namespace BoxBox
             d.Saw(Step.Parse("rolar baixo 3"), w, false); Check("algo que funcionou muda a tela, e dá para tentar de novo", block("ponto 505 498 | catraca") == null); d.Saw(Step.Parse("clicar 1 \"Cor\""), w, true); d.Saw(Step.Parse("duplo \"Cor\""), w, true); Check("vale para a mesma coisa por jeitos diferentes, e o botão direito é outro caminho", block("clicar 1") != null && block("direito \"Cor\"") == null && d.Block(Step.Parse("clicar 1"), Screen_.Of("app.exe", "Outra", "botão:Cor"), ask, past) == null && With("desvio", delegate { return block("clicar 1") ?? "não"; }) == "não");
             string hint = Detour.Hint(2, w, ask, past); Check("parado pela segunda vez, a dica diz o que há aqui, e não custa mais que a de antes: " + hint, hint != null && hint.Contains("Exibir") && hint.Length <= Runner.Hint(2).Length + 20 && Detour.Hint(1, w, ask, past) == null && Detour.Hint(2, Screen_.Of("app.exe", "Vazio"), ask, past) == null);
         }
+        /// A request with several parts.
+        static void Whole_()
+        {
+            Check("as partes do pedido", string.Join("|", Shares_.Split("Abre o bloco, cria uma lista e salva").ToArray()) == "abre o bloco|cria uma lista|salva" && Shares_.Split("compra leite e pão").Count == 1 && Shares_.Split("muda o nome para Sol e Mar").Count == 1);
+            Func<string, string, string> left = delegate(string more, string line) { List<Step> done = new List<Step> { new Step("clicar", "Título", null), new Step("escrever", "Título", "Horta") }; List<string> told = new List<string> { "clicar \"Título\"", "escrever \"Título\" | Horta" }; if (more != null) { done.Add(new Step("clicar", more, null)); told.Add("clicar \"" + more + "\"" + line); } return Shares_.Left("muda o título para Horta e apaga o rascunho", done, told, Screen_.Of("app.exe", "Editor", "campo:Título", "botão:Fechar")) ?? "não"; };
+            Check("a parte em que ninguém mexeu é dita", left(null, "") == "apaga o rascunho"); Check("na dúvida, não acusa", left("Lixeira", "") == "não" && left("Título", " => apareceu: “Rascunho apagado”") == "não" && Shares_.Left("muda o título", new List<Step> { new Step("clicar", "Título", null) }, new List<string>(), Screen_.Of("app.exe", "Editor")) == null);
+            List<string> heard = new List<string>(); Screen_ h = new Screen_(); h.Now = Screen_.Of("app.exe", "Editor", "campo:Título", "botão:Fechar", "texto:a", "texto:b"); Turns(h, "coloca Horta no título e apaga o rascunho", new string[] { "escrever 1 \"Título\" | Horta", "pronto Feito.", "desisto Parei." }, heard, null); Check("quem diz pronto antes da hora ouve qual parte falta", heard.Count > 2 && heard[2].Contains("apaga o rascunho”"));
+        }
     }
 }
