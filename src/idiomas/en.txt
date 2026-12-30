@@ -9918,3 +9918,5 @@ Volumetria em resolução cheia	Full-resolution volumetrics
 Nada para mudar aqui	Nothing to change here
 ajuste vale a pena	setting is worth changing
 ajustes valem a pena	settings are worth changing
+O que cada mudança rendeu	What each change gave
+O que falta medir em cada jogo	What is left to measure in each game
