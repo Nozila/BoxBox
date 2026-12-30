@@ -39,9 +39,9 @@ namespace BoxBox
             Reach r = Reach.One; int id = r.Process_, none = r.Order; string had = r.Request; try
             {
                 using (System.Diagnostics.Process me = System.Diagnostics.Process.GetCurrentProcess()) { r.Process_ = me.Id; if (me.ProcessName != "BoxBox") return; } Reach.Ask("abre a calculadora"); Reach.Ask("abre a agenda"); Reach.Call(Reach.Show, null, false); int order = r.Order; string[] l = Reach.Each(r.Request); Check("dois pedidos seguidos chegam os dois ao agente", order == Reach.Do && l.Length == 2 && l[0] == "abre a calculadora" && l[1] == "abre a agenda");
-                Reach.Ask("abre o mapa"); Check("e o que ele já pegou não volta", r.Order == Reach.Do && Reach.Each(r.Request).Length == 1);
+                Reach.Ask("abre o mapa"); Check("e o que ele já pegou não volta", r.Order == Reach.Do && Reach.Each(r.Request).Length == 1); r.State = Reach.Idle; Check("parado, não há o que parar", !Reach.Stop()); r.Mulls = true; Check("a barra ainda pensando: “para” chega até ela", Reach.Stop() && r.Order == Reach.Halt); r.Mulls = false; Reach.Ask("abre o mapa"); Diary d = new Diary(); Reply p = Brain.Answer("para", d, Near_(d, DateTime.Now)); Check("“para” escrito antes de o agente começar tira o pedido da fila", p.Text == Lang.T("Parei.") && r.Order == 0);
             }
-            finally { r.Process_ = id; r.Request = had; none = r.Order; }
+            finally { r.Process_ = id; r.Request = had; r.Mulls = false; r.State = Reach.Off; none = r.Order; }
         }
         /// The same from the phone, and the button that cannot be obeyed now.
         static void Afar4_()
