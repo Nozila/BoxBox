@@ -168,7 +168,7 @@ button.item:active{transform:none;opacity:.6}
 /* what opens over the page */
 #veil{position:fixed;inset:0;height:var(--high);z-index:5;background:#000a;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-#sheet{position:fixed;z-index:6;left:0;right:0;bottom:0;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px calc(20px + var(--low));animation:up .28s var(--ease)}
+#sheet{position:fixed;z-index:6;left:0;right:0;bottom:0;max-height:min(88dvh,var(--high) - 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px calc(20px + var(--low));animation:up .28s var(--ease)}
 [data-page=talk] #toast{bottom:calc(74px + var(--low) + var(--foot,0px))}
 @keyframes up{from{transform:translateY(100%)}}
 #sheet>i{display:block;width:40px;height:5px;border-radius:3px;background:var(--press);margin:0 auto 12px}
