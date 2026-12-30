@@ -100,7 +100,7 @@ namespace BoxBox
     }
 
     /// Elevated side, started by the task. It lives only while a game or the stability test needs it and always
-    /// puts back what it changed before leaving. If the ordinary side goes silent, it leaves on its own: at once with no game, and with one when the card rests (Parting).
+    /// puts back what it changed before leaving. If the ordinary side goes silent, it leaves on its own: at once with no game, and with one, or with another user of Windows on the computer, when the card rests (Parting).
     static class GpuHelper
     {
         public static int Run()
@@ -112,7 +112,7 @@ namespace BoxBox
                 if (link[GpuLink.Game] != game) { game = link[GpuLink.Game]; if (game != 0 && frames == null) { frames = new Frames(); if (ring != null) frames.Each = ring.Push; if (!frames.Start()) { frames.Dispose(); frames = null; } } if (frames != null) frames.Follow(game); link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.Lag] = 0; } if (frames != null) frames.Listen(link[GpuLink.WantLag] == 1);
                 if (frames != null && second.ElapsedMilliseconds >= 1000) { second.Restart(); double fps, low; frames.Read(out fps, out low); link[GpuLink.Fps] = (int)(fps * 10); link[GpuLink.Low] = (int)(low * 10); link[GpuLink.Worst] = (int)(frames.Worst() * 10); link[GpuLink.Stutters] = frames.Stutters; link[GpuLink.Lag] = (int)(Math.Max(0, frames.Waits.Now()) * 10); }
             };
-            try { GpuServe.Run(link, hand, chip, delegate(int id) { return id != 0 && ThrottleStop.PathOf(id) != null; }, listen, delegate { return clock.Elapsed.TotalSeconds; }, Thread.Sleep); }
+            try { GpuServe.Run(link, hand, chip, delegate(int id) { return id != 0 && ThrottleStop.PathOf(id) != null; }, Presence_.Crowd, listen, delegate { return clock.Elapsed.TotalSeconds; }, Thread.Sleep); }
             finally { hand.Free(); chip.Close(); if (frames != null) frames.Dispose(); if (ring != null) ring.Dispose(); link[GpuLink.CurveOn] = link[GpuLink.FanNow] = link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.Lag] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
             return 0;
         }

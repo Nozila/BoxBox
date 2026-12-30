@@ -414,7 +414,7 @@ namespace BoxBox
         void Leave_() { string folder = Path.GetDirectoryName(file); List<string> doing = Chore.Doing; if (Reach.Busy || doing.Count > 0 || Midst.Any(folder)) Midst.Leave(folder, doing); Quit(); }
         void Quit()
         {
-            if (quitting) return; quitting = true; IdleEnd_(); link.Closing = true; sentry.Dispose(); eyes.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); knock.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); Handover after = monitor.After; if (after != null && after.Owes) try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--after " + System.Diagnostics.Process.GetCurrentProcess().Id) { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { } gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; IdleEnd_(); link.Closing = true; sentry.Dispose(); eyes.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); knock.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); Handover after = monitor.After; if (after != null && after.Owes) try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--after " + System.Diagnostics.Process.GetCurrentProcess().Id + " " + after.Pack()) { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { if (!after.Kept) after.Board(new Firmware()); } /* neither written down nor waited for: the notebook goes back now, and the card stays as it is */ gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
         }
     }
 
@@ -479,7 +479,7 @@ namespace BoxBox
             if (mode == "--slides" && args.Length == 3) return RunSlides(args[1], args[2]);
             if (mode == "--painel" && args.Length == 2) return Board.Export(Path.GetFullPath(args[1]));
             if (mode == "--prepare") { try { return Setup.Prepare(args.Length > 1 ? args[1] : null); } catch (Exception) { return 4; } }
-            if (mode == "--gpu") return GpuHelper.Run(); if (mode == "--steam") return Valve.Run(args); if (mode == "--after") { int was; return Handover.Wait(Path.GetDirectoryName(Install.Self), args.Length > 1 && int.TryParse(args[1], out was) ? was : 0); }
+            if (mode == "--gpu") return GpuHelper.Run(); if (mode == "--steam") return Valve.Run(args); if (mode == "--after") { int was; return Handover.Wait(Path.GetDirectoryName(Install.Self), args.Length > 1 && int.TryParse(args[1], out was) ? was : 0, args.Length > 2 ? args[2] : null); }
             if (mode == "--load" && args.Length == 2) { int wrong; using (GpuLink l = new GpuLink(args[1], false)) return Load.Run("NVIDIA", 262144, l, 0, out wrong); }
             if (mode == "--window") return RunWindow();
             if (mode == "--voice") return RunVoice(args.Length > 1 && args[1] == "once");
