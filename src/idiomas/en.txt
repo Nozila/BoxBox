@@ -9489,3 +9489,5 @@ Ela ainda não sabe se atualizar. Um último Liberar resolve.	It can't update it
 A mais nova não entrou: 	The newest one didn't go in: 
 O que ele busca sozinho	What it looks up on its own
 O arquivo do Box Box mudou enquanto o Windows perguntava, então não instalei nada. Abra o Box Box de novo e tente outra vez.	The Box Box file changed while Windows was asking, so I installed nothing. Open Box Box again and try once more.
+Diminuir	Decrease
+Aumentar	Increase
