@@ -39,7 +39,7 @@ namespace BoxBox
             }
             if (alone >= Bored && !still)
             {
-                double v = (alone - Bored) % Every / Yawn; if (v < 1) { double big = Hill(v, .42, .68); p.Stare = new Stare { High = 1 + .1 * big, Wide = 1 + .06 * big, Top = .5 * Math.Min(1, v * 3) + .42 * big, Low = .34 * big, Slant = .12, Sink = big * .6, Pupil = .38, Cant = 5 * big }; p.Tall = 1 + .085 * big - .03 * Hill((v - .68) / .32, .3, .5); p.Up = 5 * big; p.Moves = true; return p; }
+                double v = (alone - Bored) % Every / Yawn; if (v < 1) { double big = Hill(v, .42, .68); p.Stare = new Stare { Wide = 1 + .08 * big, Top = .5 * Math.Min(1, v * 3) + .3 * big, Slant = .1 * (1 - big), Low = .02, Flat = 1, Round = .18 + .1 * big, Pupil = .38, Cant = 7 * big }; p.Tall = 1 + .085 * big - .03 * Hill((v - .68) / .32, .3, .5); p.Up = 5 * big; p.Moves = true; return p; }
                 p.Stare = new Stare { Top = .2, Slant = .05 };
             }
             p.Shut = still ? 0 : Blink(now); p.Moves = p.Shut > 0; return p;
@@ -68,7 +68,7 @@ namespace BoxBox
         /// The square of the tyre. Only this part is drawn again while it moves.
         internal static RectangleF Tyre(Size z, CloakScene s)
         {
-            float k = Unit(z, s.Scale), d = s.Style == "b" ? z.Height * .86f : Math.Min(z.Height * .4f, z.Width * .5f), x, y; if (s.Style == "b") { x = z.Width * .5f; y = z.Height * .42f; } else { x = z.Width * .5f; y = z.Height * .37f; if (z.Height < 700 * k) { d = z.Height * .32f; y = z.Height * .27f; } }
+            float k = Unit(z, s.Scale), d = s.Style == "b" ? Math.Min(z.Height * .7f, z.Width * .8f) : Math.Min(z.Height * .4f, z.Width * .5f), x, y; if (s.Style == "b") { x = z.Width * .5f; y = z.Height * .42f; } else { x = z.Width * .5f; y = z.Height * .37f; if (z.Height < 700 * k) { d = z.Height * .32f; y = z.Height * .27f; } }
             x += (float)(s.DriftX * z.Width * .035); y += (float)(s.DriftY * z.Height * .025); return new RectangleF(x - d / 2, y - d / 2, d, d);
         }
         /// What has to be drawn again when only the eyes moved.

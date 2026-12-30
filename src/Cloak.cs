@@ -62,7 +62,7 @@ namespace BoxBox
         internal static int Asked(string all)
         {
             string p = System.Text.RegularExpressions.Regex.Replace((all ?? "").Trim().TrimEnd('.', '!', '?', ' '), @"^(?:(?:box,? ?box|por favor|ei|oi|mano|cara|please|hey)[ ,]+)+|(?:[ ,]+(?:por favor|please|agora|now|ai))+$", "");
-            if (System.Text.RegularExpressions.Regex.IsMatch(p, @"^(?:(?:eu )?(?:vou|to|estou) (?:sair|saindo)(?: (?:um pouco|rapidinho|daqui|da mesa|do pc|do computador))?|(?:ja )?volto (?:ja|logo)|(?:cobr[ae]|cubra|tamp[ae]|escond[ae]) (?:a |as |minha |minhas )?telas?|(?:lig(?:a|ue)|ativ[ae]|abr[ae]|bota|coloca|poe) (?:a )?(?:capa|tela)(?: preta| de privacidade)|modo (?:de )?privacidade|capa de privacidade|cover (?:the |my )?screens?|(?:turn on|start) (?:the )?privacy cover|i'?m (?:leaving|stepping away)|be right back|brb)$")) return 1;
+            if (System.Text.RegularExpressions.Regex.IsMatch(p, @"^(?:(?:eu )?(?:vou|to|estou) (?:sair|saindo)(?: (?:um pouco|rapidinho|daqui|da mesa|do pc|do computador))?|(?:ja )?volto (?:ja|logo)|ja volto|(?:cobr[ae]|cubra|tamp[ae]|escond[ae]) (?:a |as |minha |minhas )?telas?|(?:lig(?:a|ue)|ativ[ae]|abr[ae]|bota|coloca|poe) (?:a )?(?:capa|tela)(?: preta| de privacidade)|modo (?:de )?privacidade|capa de privacidade|cover (?:the |my )?screens?|(?:turn on|start) (?:the )?privacy cover|i[' ]?m (?:leaving|stepping away)|be right back|brb)$")) return 1;
             return System.Text.RegularExpressions.Regex.IsMatch(p, @"^(?:descobr[ae]|descubra|tir[ae]|deslig(?:a|ue)|fech[ae]|uncover|remove|turn off) (?:a |the |my )?(?:capa|telas?|privacy cover|screens?)(?: preta| de privacidade)?$") && p.IndexOf("deslig") < 0 ? 2 : 0;
         }
         internal static Reply Answer(string all, Config c)
@@ -141,7 +141,7 @@ namespace BoxBox
         internal string Text { get { byte[] b = new byte[Math.Max(0, Math.Min(900, v.ReadInt32(1024)))]; v.ReadArray(1028, b, 0, b.Length); return Encoding.UTF8.GetString(b); } set { byte[] b = Encoding.UTF8.GetBytes(value ?? ""); if (b.Length > 900) Array.Resize(ref b, 900); v.Write(1024, b.Length); v.WriteArray(1028, b, 0, b.Length); } }
         /// Seconds since a sign of life.
         internal static double Since(int beat) { return unchecked(Environment.TickCount - beat) / 1000.0; }
-        internal void Clean() { for (int i = 0; i < 20; i++) this[i] = 0; Count = -1; Text = ""; HostBeat = Environment.TickCount; }
+        internal void Clean() { for (int i = 0; i < 20; i++) this[i] = 0; Count = How = -1; Text = ""; HostBeat = Environment.TickCount; }
         public void Dispose() { v.Dispose(); map.Dispose(); }
     }
 
