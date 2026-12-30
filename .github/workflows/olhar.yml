@@ -1,5 +1,5 @@
 name: Olhar
-# Só as cenas pedidas em .github/olhar.txt, nas duas línguas, para conferir um desenho em poucos minutos. "[provar]" na mensagem roda também os testes.
+# Só as cenas pedidas em .github/olhar.txt, nas duas línguas, para conferir um desenho em poucos minutos. "[provar]" na mensagem roda também os testes; "[antes]" fotografa o menu como está em idiomas, para comparar.
 on:
   push: { branches: ['visual-*'] }
 permissions: { contents: read }
@@ -32,6 +32,22 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: fotos, path: fotos, retention-days: 3 }
+  antes:
+    if: contains(github.event.head_commit.message, '[antes]')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: idiomas }
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Fotos
+        shell: powershell
+        run: |
+          New-Item antes -ItemType Directory | Out-Null; $env:BOXBOX_TESTE_IDIOMA = 'pt'
+          foreach ($t in 'now:cap=mine:x2', 'now:gta:cap=mine:x2', 'now:cap=agent:x2', 'now:gta:cap=games:x2', 'now:vazio:cap=games:x2', 'machine:cap=pc:x2', 'day:cap=day:x2', 'settings:cap=settings:x2', 'now:find=personalizar:x2', 'now:gta:cap=games:x2:w=900:h=620') { $f = "antes\$($t -replace ':', '-').png"; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() } }; exit 0
+      - uses: actions/upload-artifact@v7
+        with: { name: antes, path: antes, retention-days: 3 }
   provar:
     if: contains(github.event.head_commit.message, '[provar]')
     runs-on: windows-latest
