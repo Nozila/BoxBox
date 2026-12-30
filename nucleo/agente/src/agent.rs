@@ -1519,7 +1519,7 @@ impl<'a> Agent<'a> {
             return None;
         }
         landed::turned(request, &t.lines, screen).or_else(|| {
-            let ends = || landed::redid(request, &last.target, &t.lines, screen).or_else(|| landed::applied(request, &last.target, &t.lines, screen));
+            let ends = || landed::redid(request, &last.target, &t.lines, screen).or_else(|| landed::applied(request, &last.target, &t.lines, screen)).or_else(|| landed::echo(request, &last.target, &t.lines, screen)).or_else(|| landed::many(request, &last.target, &t.lines, screen));
             if last.verb == "clicar" { ends() } else { None }
         })
     }

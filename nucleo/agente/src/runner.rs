@@ -315,7 +315,7 @@ pub fn newest(says: &str, screen: &str, now: Moment, month_first: bool) -> Optio
 /// Which is the biggest is arithmetic, not reading: when the answer is one line of a list and at least two lines show the same
 /// measure (%, GB, MB), the program compares them. None when that does not apply.
 pub fn top(request: &str, says: &str, screen: &str, now: Moment, month_first: bool) -> Option<String> {
-    if let Some(rank) = absent(request, screen).or_else(|| left(request, screen)).or_else(|| landed::room(request, screen)).or_else(|| landed::stale(request, screen, now)).or_else(|| landed::role(request, screen)).or_else(|| ranked(request, says, screen)).or_else(|| landed::first(request, says, screen)) {
+    if let Some(rank) = absent(request, screen).or_else(|| left(request, screen)).or_else(|| landed::sure(request, screen, now)).or_else(|| ranked(request, says, screen)).or_else(|| landed::first(request, says, screen)) {
         return Some(rank);
     }
     let ask = plain(request);

@@ -255,6 +255,12 @@ namespace BoxBox
                 case "de novo": return Landed.Again(a(0), a(1));
                 case "o que se quer": return Landed.Wanted(a(0));
                 case "está dentro": { List<string> past = new List<string>(a(2).Split('|')); Sight list = Window_(a(1), "app.exe"); foreach (Spot x in list.Spots) if (x.Name.EndsWith(" (não dá)")) { x.Off = true; x.Name = x.Name.Substring(0, x.Name.Length - 9); } Spot at = Landed.Inside(a(0), list, delegate(string n) { return past.Contains(n); }); return at == null ? null : at.Name; }
+                case "próxima dose": return Landed.Dose(a(0), a(1));
+                case "quanto cresceu": return Landed.Grew(a(0), a(1));
+                case "o que nega": return Landed.Denied(a(0), a(1), a(2));
+                case "em quantas vezes": return Landed.Parts(a(0), a(1));
+                case "virou resposta": return Landed.Echo(a(0), a(1), Rows_(a(2)), a(3));
+                case "muitas do pedido": return Landed.Many(a(0), a(1), Rows_(a(2)), a(3));
                 case "cabe gente": return Landed.Room(a(0), a(1));
                 case "soma do total": return Landed.Total(a(0), Wits.Figures_(a(1)));
                 case "outro assunto": return Landed.Offtopic(a(0), a(1), a(2)) ? "sim" : "não";
