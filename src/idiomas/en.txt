@@ -16950,3 +16950,11 @@ O Box Box nunca instala driver sozinho.	Box Box never installs a driver by itsel
 Driver instalado	Installed driver
 O mais novo da 	The newest from 
 Perguntando	Asking
+0,1% mais lentos da partida	0.1% slowest of the match
+Sumir enquanto está tudo bem	Hide while all is well
+Aparece quando o jogo abre, em um aviso, em um teste ou quando um número muda de cor. Fica fora da tela no resto.	Shows up when the game opens, in a warning, in a test or when a number changes color. It stays off the screen the rest of the time.
+Como nos outros	As in the others
+Painel sobre o jogo	Panel over the game
+O que aparece	What shows
+Vale só neste jogo. O atalho de trocar o modelo também passa a valer só nele.	It counts only in this game. The shortcut that changes the model also starts to count only here.
+0,1%	0.1%
