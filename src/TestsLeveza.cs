@@ -44,6 +44,20 @@ namespace BoxBox
             });
         }
 
+        /// A version that could not be put in place is not a version that does not open, and going back is a choice.
+        static void Return_()
+        {
+            Room_(delegate(string at)
+            {
+                string sub = Path.Combine(at, Renew.Folder), exe = Path.Combine(at, "BoxBox.exe"), from = Path.Combine(sub, "BoxBox.exe"); Directory.CreateDirectory(sub); File.WriteAllText(exe, "antiga"); File.WriteAllText(from, "nova"); File.WriteAllText(Path.Combine(at, Diary.Name), "{\"City\":\"Lua\"}"); Renew.Keep(at, new Renewal { Version = "9.1.0", Ready = true }); int again = 0, opened = 0;
+                bool ok; using (File.Open(from, FileMode.Open, FileAccess.Read, FileShare.None)) ok = Renew.Swap(at, from, delegate { opened++; return true; }, delegate { }, delegate { again++; }); Renewal r = Renew.Read(at); string said = Renew.Told(at); Check("não deu para trocar: a de antes reabre, a nova não leva a culpa e o motivo é dito", !ok && opened == 0 && again == 1 && File.ReadAllText(exe) == "antiga" && r.Refused == null && r.Ready && said != null && !said.Contains("não abriu") && Renew.Told(at) == null);
+                Check("sozinha, só tenta de novo no dia seguinte", Renew.Waits(r, DateTime.Now) && !Renew.Waits(r, DateTime.Now.AddHours(25)) && !Renew.Waits(new Renewal(), DateTime.Now) && !Renew.Waits(r, DateTime.Now.AddHours(-2)));
+                Check("sem ninguém olhando, o download que falhou não se repete a cada dez minutos", Renew.Fetch(at, null) != null && Renew.Read(at).Stuck == r.Stuck);
+                ok = Renew.Swap(at, from, delegate { return true; }, delegate { }, delegate { again++; }, true); r = Renew.Read(at); Check("volta escolhida pela pessoa não vira aviso de defeito, e a conversa continua", ok && again == 1 && File.ReadAllText(exe) == "nova" && r.Said == null && r.Stuck == null && Diary.Load(Path.Combine(at, Diary.Name)).City == "Lua");
+                Check("sem versão guardada não oferece a volta", Renew.Kept(at, "999.0") == null); string old = Path.Combine(at, "versao-de-antes"); Directory.CreateDirectory(old); File.Copy(Install.Self, Path.Combine(old, "BoxBox.exe")); Check("só volta para uma mais velha que esta", Renew.Kept(at, "999.0") == Renew.Mine && Renew.Kept(at, Renew.Mine) == null && Renew.Kept(at, "0.1") == null);
+            });
+        }
+
         /// What the remover takes, what it leaves, and that it says the truth about both.
         static void Uninstall_()
         {

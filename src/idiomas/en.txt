@@ -8286,3 +8286,10 @@ O que fica	What stays
 Os documentos, desenhos, gravações e cópias de salvos que você fez, em 	The documents, drawings, recordings and save backups you made, in 
 Os modelos de IA na pasta que você escolheu, 	The AI models in the folder you chose, 
 O que foi gravado na memória do mouse, os jogos que mudaram de disco e qualquer arquivo da pasta que não seja do Box Box.	What was written to the mouse memory, the games that moved to another disk and any file in the folder that is not from Box Box.
+A versão de antes não está mais guardada.	The previous version is no longer kept.
+O Windows ou o antivírus não deixou abrir.	Windows or the antivirus did not let it open.
+Não consegui trocar de versão, e continuo na 	I could not change versions, and I am still on 
+Versão anterior	Previous version
+Fecha e abre de novo na versão de antes. Partidas, conversas e ajustes continuam, e a versão que você deixou não volta sozinha.	Closes and opens again in the previous version. Sessions, conversations and settings stay, and the version you left does not come back by itself.
+Confirmar a volta	Confirm going back
+Voltar para a 	Go back to 

@@ -31,6 +31,7 @@ namespace BoxBox
             {
                 Timed(Writes_);
                 Timed(Install_);
+                Timed(Return_);
                 Timed(Uninstall_);
             }
             if (part == 0 || part == 9) { Timed(Net_); Timed(Away_); Timed(Panel_); Timed(Sessions_); Timed(Links_); Timed(Linked_); Timed(Roll_); Timed(Stream_); Timed(Moving_); Timed(Files_); Timed(Echo_); Timed(Playing_); Timed(Back_); Timed(Walls_); Timed(Span_); Timed(Invited_); Timed(Straight_); Timed(Phones_); Timed(Once_); Timed(Gist_); Timed(Pace_); } if (part == 0 || part == 13) { Timed(Household_); Timed(Vault_); Timed(Music_); Timed(Lines_); Timed(Whats); } if (part == 14) WhatsReal(); if (part == 18) Live_(); if (part == 19) Draw_(); if (part == 20) Relay_(); if (part == 22) Expert_(); if (part == 0 || part == 11) { Timed(Bill_); Timed(Relief_); Timed(Keen_); Timed(Papers_); Timed(Slides_); } if (part == 10) Look_(); if (part == 7) Timed(Loud_); if (part == 12) Timed(Think_); if (part == 15) Timed(Real_); if (part == 16) Timed(Lab_); if (part == 17) Timed(Chat_); if (part == 8) Timed(Online_); int bad; string[] all; lock (log) { bad = failed; log.Add(bad == 0 ? "TUDO OK (" + log.Count + ")" : bad + " FALHA(S)"); all = log.ToArray(); }
