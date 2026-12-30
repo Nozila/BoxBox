@@ -16993,3 +16993,5 @@ Some do vídeo o tempo em pausa.	The paused time is left out of the video.
 Gravação em pausa	Recording paused
 Nada é guardado agora. Ao continuar, o vídeo segue do ponto em que parou.	Nothing is being kept now. When you continue, the video goes on from where it stopped.
 Segue no mesmo vídeo.	Goes on in the same video.
+Feitas	Done
+Mover	Move

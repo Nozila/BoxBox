@@ -150,7 +150,7 @@ namespace BoxBox
                 for (int x = 0; x < Wide; x++)
                 {
                     if (!ok[y * Wide + x]) continue; int a = x; while (x < Wide && ok[y * Wide + x]) x++; int b = x - 1, first = -1, last = -1, few = 0; for (int u = Math.Max(0, a - r); u <= Math.Min(Wide - 1, b + r); u++) { bool miss = false; for (int v = Math.Max(0, y - step / 2); v <= Math.Min(High - 1, y + step / 2) && !miss; v++) miss = want[v * Wide + u]; if (!miss) continue; few++; if (first < 0) first = u; last = u; }
-                    if (few < Math.Max(2, w / 3)) continue; int from = Math.Min(b, Math.Max(a, first)), to = Math.Max(from, Math.Min(b, last)); if (Wide > 4 * r) { from = Math.Max(r, Math.Min(Wide - 1 - r, from)); to = Math.Max(from, Math.Min(Wide - 1 - r, to)); } /* the round tip of the brush stays inside: past the side of the picture it leaves waves */ o.Add(n % 2 == 0 ? new int[] { from, y, to, y } : new int[] { to, y, from, y });
+                    if (few < Math.Max(2, w / 3)) continue; int from = Math.Min(b, Math.Max(a, first)), to = Math.Max(from, Math.Min(b, last)); if (Wide > 4 * r) { from = Math.Max(r - 1, Math.Min(Wide - r, from)); to = Math.Max(from, Math.Min(Wide - r, to)); } /* the round tip of the brush stays inside: past the side of the picture it leaves waves */ o.Add(n % 2 == 0 ? new int[] { from, y, to, y } : new int[] { to, y, from, y });
                 }
             }
             return o;
