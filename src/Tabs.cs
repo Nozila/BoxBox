@@ -19,7 +19,7 @@ namespace BoxBox
         void Tabs_()
         {
             string now = (config.Areas == null ? "*" : string.Join(",", config.Areas.ToArray())) + plainBoard; if (now == tabsFor) return; tabsFor = now; Words_();
-            bool play = config.Has("games"), pc = config.Has("pc"); foreach (string n in new string[] { "PlayRow", "ToMachine_", "NoticedHead", "NoticedBox" }) Get<FrameworkElement>(n).Visibility = If(n == "ToMachine_" ? pc : play); Get<Button>("ToMemory").Visibility = If(pc); foreach (string n in new string[] { "LightHead", "LightCard", "DeskLight" }) Get<FrameworkElement>(n).Visibility = If(config.Has("keys")); Get<StackPanel>("LevelRow").Visibility = If(!plainBoard); Get<CheckBox>("Strip").IsEnabled = pc;
+            bool play = config.Has("games"), pc = config.Has("pc"); foreach (string n in new string[] { "ToMachine_", "TraceBox" }) Get<FrameworkElement>(n).Visibility = If(n == "ToMachine_" ? pc : play); Get<Button>("ToMemory").Visibility = If(pc); foreach (string n in new string[] { "LightHead", "LightCard", "DeskLight" }) Get<FrameworkElement>(n).Visibility = If(config.Has("keys")); Get<StackPanel>("LevelRow").Visibility = If(!plainBoard); Get<CheckBox>("Strip").IsEnabled = pc;
         }
         string TabOf(string p) { Area.Tab t = p == "settings" ? null : Area.Of(p, config, !plainBoard); return t == null ? "settings" : t.Id; }
         /// A page that belongs to a part left out leads to the first one that exists.

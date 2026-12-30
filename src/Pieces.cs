@@ -58,23 +58,6 @@ namespace BoxBox
         protected override Size ArrangeOverride(Size s) { double y = 0; foreach (List<UIElement> l in Lines(s.Width)) { double x = 0, h = High(l); foreach (UIElement e in l) { double back = x == 0 ? ((FrameworkElement)e).Margin.Left : 0; e.Arrange(new Rect(x - back, y, e.DesiredSize.Width, h)); x += e.DesiredSize.Width - back; } y += h + 8; } return s; }
     }
 
-    /// A temperature as an arc that slides to its place, with the ceiling marked on it. The number is the biggest thing on its page.
-    public sealed class HeatDial : FrameworkElement
-    {
-        const double Low = 30, High = 105; static readonly DependencyProperty AtProperty = DependencyProperty.Register("At", typeof(double), typeof(HeatDial), new FrameworkPropertyMetadata(Low, FrameworkPropertyMetadataOptions.AffectsRender));
-        double now = -1, cap; string under = "", name = "", ink = "Cpu"; bool hot;
-        bool told; public void Set(string title, double t, double ceiling, string more, string color, bool warm) { if (Math.Abs(t - now) < .5 && cap == ceiling && under == more && hot == warm && name == title) return; bool same = Math.Abs(t - now) < .5; name = title; now = t; cap = ceiling; under = more ?? ""; ink = color; hot = warm; if (!same) { double to = Math.Max(Low, Math.Min(High, t)); if (told && Glide.Watched) Glide.To(this, AtProperty, to, .4, Glide.Long); else { Glide.Halt(this, AtProperty); SetValue(AtProperty, to); } told = true; } AutomationProperties.SetName(this, title + ": " + (t > 0 ? t.ToString("0") + " °C" : Lang.T("sem leitura")) + ". " + under); InvalidateVisual(); }
-        FormattedText Words(string s, double size, string color, bool display, FontWeight w) { return new FormattedText(s, Lang.Culture, FlowDirection.LeftToRight, new Typeface(new FontFamily(display ? "Segoe UI Variable Display, Segoe UI" : "Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, w, FontStretches.Normal), size, TryFindResource(color) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
-        protected override void OnRender(DrawingContext d)
-        {
-            double w = ActualWidth, h = ActualHeight, r = Math.Min(w / 2, (h + 8) / 1.72) - 12; if (r < 30) return; Point c = new Point(w / 2, r + 12); double at = (double)GetValue(AtProperty); Func<double, double> turn = delegate(double t) { return -135 + 270 * Math.Max(0, Math.Min(1, (t - Low) / (High - Low))); };
-            Arc(d, c, r, -135, 135, "Fill", 12); if (now > 0) Arc(d, c, r, -135, Math.Max(-133, turn(at)), hot ? "Hot" : ink, 12);
-            if (cap > Low && cap < High) { double a = turn(cap) * Math.PI / 180; Pen p = new Pen(TryFindResource("Text") as Brush, 3); p.StartLineCap = p.EndLineCap = PenLineCap.Round; d.DrawLine(p, On(c, r - 13, a), On(c, r + 9, a)); FormattedText l = Words(cap.ToString("0") + "°", 13, "SoftText", false, FontWeights.SemiBold); Point q = On(c, r - 27, a); d.DrawText(l, new Point(q.X - l.Width / 2, q.Y - l.Height / 2)); }
-            FormattedText big = Words(now > 0 ? now.ToString("0") + "°" : "–", r * .62, "Text", true, FontWeights.Light), top = Words(name, 13, "SoftText", false, FontWeights.SemiBold), low = Words(under, 13, "SoftText", false, FontWeights.Normal); d.DrawText(big, new Point(c.X - big.Width / 2 + 3, c.Y - big.Height / 2)); d.DrawText(top, new Point(c.X - top.Width / 2, c.Y - big.Height / 2 - 10)); d.DrawText(low, new Point(c.X - low.Width / 2, c.Y + big.Height / 2 - 4));
-        }
-        static Point On(Point c, double r, double a) { return new Point(c.X + r * Math.Sin(a), c.Y - r * Math.Cos(a)); }
-        void Arc(DrawingContext d, Point c, double r, double from, double to, string color, double thick) { double k = Math.PI / 180; Pen p = new Pen(TryFindResource(color) as Brush, thick); p.StartLineCap = p.EndLineCap = PenLineCap.Round; PathFigure f = new PathFigure(); f.StartPoint = On(c, r, from * k); f.Segments.Add(new ArcSegment(On(c, r, to * k), new Size(r, r), 0, to - from > 180, SweepDirection.Clockwise, true)); PathGeometry g = new PathGeometry(); g.Figures.Add(f); d.DrawGeometry(null, p, g); }
-    }
 
     /// Thirty days side by side, with one mark for each failure. What would take a paragraph is seen at once: when they came together and when they stopped.
     public sealed class Falls : FrameworkElement

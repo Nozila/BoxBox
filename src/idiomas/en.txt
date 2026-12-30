@@ -9489,3 +9489,32 @@ Ela ainda não sabe se atualizar. Um último Liberar resolve.	It can't update it
 A mais nova não entrou: 	The newest one didn't go in: 
 O que ele busca sozinho	What it looks up on its own
 O arquivo do Box Box mudou enquanto o Windows perguntava, então não instalei nada. Abra o Box Box de novo e tente outra vez.	The Box Box file changed while Windows was asking, so I installed nothing. Open Box Box again and try once more.
+ avisos agora	 alerts now
+ FPS na última	 FPS last time
+A primeira resposta sai em alguns segundos.	The first answer comes in a few seconds.
+Acabou de abrir	Just opened
+Ainda não sei quem segurou	I don't know yet what held it back
+Carrega até {0}%	Charges up to {0}%
+Distância e quantidade de personagens pesam nele. Resolução, quase nada.	View distance and crowds weigh on it. Resolution barely does.
+Esta partida não guardou os quadros.	This session has no frame record.
+Este jogo não deixa contar os quadros	This game doesn't let me count frames
+Jogando há {0}	Playing for {0}
+Limite da placa	Limited by the card
+Limite do processador	Limited by the CPU
+Livres de {0} GB	Free of {0} GB
+Medindo	Measuring
+O jogo rende menos assim	Games run slower like this
+O limite de {0} FPS segurou {1} do tempo.	The {0} FPS cap held it back {1} of the time.
+Placa: 	Card: 
+Placa: parada	Card: stopped
+Preciso de pelo menos um minuto de jogo medido.	I need at least one measured minute of play.
+Processador e placa se revezaram.	The processor and the card took turns.
+Resolução, sombras e efeitos pesam nela.	Resolution, shadows and effects weigh on it.
+Sem engasgos	No stutters
+Ventoinha a {0}	Fan at {0}
+Ventoinha parada	Fan stopped
+paradas agora	stopped now
+falta 1 partida para comparar o processador	1 more session to compare the processor
+faltam {0} partidas para comparar o processador	{0} more sessions to compare the processor
+nenhuma diferença provada com 	no proven difference with 
+) com 	) with 
