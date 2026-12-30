@@ -8022,3 +8022,15 @@ Dia por dia, o que travou ou fechou.	Day by day, what froze or closed.
 O Windows não abriu essa janela.	Windows did not open that window.
 Visualizador de eventos	Event Viewer
 Os registros completos, com os códigos.	The full records, with the codes.
+Painel do roteador	Router panel
+Mostra quem está ligado nele.	Shows who is connected to it.
+Rede e internet	Network and internet
+Os ajustes de rede do Windows.	The network settings of Windows.
+Trocar de rede ou ver as que alcançam.	Switch networks or see the ones in range.
+O que ainda dá para abrir	What can still be opened
+Particular	Private
+Pública	Public
+De trabalho	Work
+Este computador na rede	This computer on the network
+Endereço dele	Its address
+Tipo de rede no Windows	Network type in Windows
