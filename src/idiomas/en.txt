@@ -9725,3 +9725,27 @@ Vendo pela mesma regra a cada duas horas, sem jogo aberto, e você desliga quand
 Antes de ligar, saiba disto	Before turning it on, know this
 O contrato da Steam é contra programas que vendem sozinhos no mercado. Ela pode limitar ou bloquear a sua conta por isso. A decisão é sua.	Steam's agreement is against programs that sell on the market by themselves. Steam may limit or block your account for it. It's your call.
 Entendi, pode vender sozinho	Got it, sell by yourself
+A placa foi quem mais chegou ao máximo, e por pouco tempo.	The graphics card came closest to its maximum, and only briefly.
+A placa trabalhou no máximo	The graphics card ran at its maximum
+Aceso: no máximo	Bright: at its maximum
+Aceso: no teto de calor	Bright: at the heat limit
+Calor do processador na última partida	Processor heat in the last match
+Como conseguir o FPS	How to get the FPS
+Do tempo	Of the time
+Falta a permissão para contar o FPS	Permission to count the FPS is missing
+Gravar um teste	Record a test
+Nada chegou ao limite neste jogo	Nothing reached its limit in this game
+Nem o calor nem o uso das peças foram lidos enquanto este jogo estava aberto.	Neither the heat nor the usage of the parts was read while this game was open.
+Nesses momentos ele baixa o clock para esfriar.	At those times it lowers its clock to cool down.
+No online, o anti-cheat costuma esconder. Grave um teste na campanha: em 1 minuto dá para saber.	Online, the anti-cheat usually hides it. Record a test in the campaign: 1 minute is enough to know.
+O Windows pergunta uma vez. Depois disso, a próxima partida já conta.	Windows asks once. After that, the next match already counts.
+O processador ficou no teto de calor	The processor sat at its heat limit
+O processador foi quem mais chegou perto, e por pouco tempo.	The processor came closest, and only briefly.
+Processador e placa trabalharam com folga o tempo todo que medi.	Processor and graphics card had room to spare the whole time I measured.
+Quase sempre houve folga	There was nearly always room to spare
+Sem o FPS, não sei quanto isso custou.	Without the FPS, I can't tell what that cost.
+Só sei quanto tempo você jogou	I only know how long you played
+Uso da placa na última partida	Graphics card usage in the last match
+no máximo	at its maximum
+no teto de calor	at the heat limit
+Nunca 	Never 
