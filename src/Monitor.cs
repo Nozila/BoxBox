@@ -108,8 +108,8 @@ namespace BoxBox
         }
         /// Within two degrees of where NVIDIA says the chip switches itself off.
         public bool Near { get { return Margin != NoMargin && Margin <= ShutAt + 2; } }
-        public string Json() { return new JavaScriptSerializer().Serialize(this); }
-        public static Stats Parse(string json) { return string.IsNullOrEmpty(json) ? new Stats() : new JavaScriptSerializer().Deserialize<Stats>(json) ?? new Stats(); }
+        public string Json() { return Store.Js().Serialize(this); }
+        public static Stats Parse(string json) { return string.IsNullOrEmpty(json) ? new Stats() : Store.Js().Deserialize<Stats>(json) ?? new Stats(); }
     }
 
     /// Averages of one match, so that two configurations can be compared with numbers.
@@ -130,8 +130,8 @@ namespace BoxBox
         static double Mean(double old, double v, ref int n) { if (v < 0) return old; n++; return old + (v - old) / n; }
         public static List<Session> Load(string file)
         {
-            try { if (System.IO.File.Exists(file)) { List<Session> l = new JavaScriptSerializer().Deserialize<List<Session>>(Store.Text(file)) ?? new List<Session>(); l.RemoveAll(delegate(Session s) { return s == null; }); foreach (Session s in l) if (s.Id == null) s.Id = Library.Slug(s.Title()); return l; } }
-            catch (Exception) { try { System.IO.File.Copy(file, file + ".invalido", true); } catch (IOException) { } } return new List<Session>();
+            try { if (System.IO.File.Exists(file)) { List<Session> l = Store.Js().Deserialize<List<Session>>(Store.Text(file)) ?? new List<Session>(); l.RemoveAll(delegate(Session s) { return s == null; }); foreach (Session s in l) if (s.Id == null) s.Id = Library.Slug(s.Title()); return l; } }
+            catch (IOException) { } catch (UnauthorizedAccessException) { } catch (Exception) { try { System.IO.File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } } return new List<Session>();
         }
         public void Add(Stats s, double seconds)
         {
@@ -573,7 +573,7 @@ namespace BoxBox
         }
         void Keep(Session s)
         {
-            if (s == null || s.Seconds < 120) return; sessions.Insert(0, s); if (sessions.Count > 200) sessions.RemoveRange(200, sessions.Count - 200); if (!Store.Write(file, new JavaScriptSerializer().Serialize(sessions))) problem = Lang.T("Não consegui salvar a partida.");
+            if (s == null || s.Seconds < 120) return; if (Store.Shut(file)) { List<Session> had = Session.Load(file); foreach (Session x in had) if (!sessions.Exists(delegate(Session y) { return y.When == x.When; })) sessions.Add(x); } /* they did not open at the start */ sessions.Insert(0, s); if (sessions.Count > 200) sessions.RemoveRange(200, sessions.Count - 200); if (!Store.Write(file, Store.Js().Serialize(sessions))) problem = Lang.T("Não consegui salvar a partida.");
         }
         /// The last match was cut by a crash: rebuild it from what had already reached the disk.
         void Recover()

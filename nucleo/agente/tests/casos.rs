@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, detour, direct, easel, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, retouch, runner, shapes, sight, steps, strokes, sums, talk, veil};
+use boxbox_agente::{agent, apps, checks, course, detour, direct, easel, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, retouch, runner, shapes, sight, steps, strokes, sums, talk, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -808,8 +808,27 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         }
         "sozinha" => yes(recall::alone(s(0))),
         "título" => Some(recall::title(s(0))),
+        "voz" => Some(voice::voice(s(0))),
+        "de si" => yes(voice::own(s(0), &home(false))),
+        "ordem" => yes(voice::acts(s(0), &home(false))),
+        "manda guardar" => yes(voice::told(s(0))),
+        "manda esquecer" => yes(voice::drops(s(0))),
+        "sai da fala" => yes(voice::fits(s(0), s(1))),
+        "foi dito" => yes(voice::covers(s(0), s(1))),
+        "como se lê" => Some(voice::script(&spoken(s(0)))),
+        "fica" => Some(voice::kept(&s(0).split('/').collect::<Vec<_>>(), &voice::script(&spoken(s(1))), &home(false)).join("/")).filter(|l| !l.is_empty()),
+        "falou disso" => yes(voice::spoke(s(0), &voice::script(&spoken(s(1))))),
+        "guarda" => yes(voice::of(s(0), s(1), &spoken(s(2)), &home(false))),
+        "perfil" => yes(voice::gave(s(0), s(1), &spoken(s(2)), &home(false))),
+        "orçamento" => yes(voice::gave_amount(s(0).parse().expect("an amount"), s(1), &spoken(s(2)))),
         _ => panic!("nobody answers {what}"),
     }
+}
+
+/// "eu: moro em Recife|ia: que bom": the last lines of a conversation.
+fn spoken(l: &str) -> Vec<voice::Said> {
+    let line = |x: &str| voice::Said { mine: x.starts_with("eu: "), text: x[4..].to_owned() };
+    l.split('|').filter(|x| !x.is_empty()).map(line).collect()
 }
 
 fn same(name: &str, all: &str, least: usize) {
@@ -839,7 +858,7 @@ fn understands_like_the_csharp() {
 
 #[test]
 fn reads_steps_and_remembers_like_the_csharp() {
-    same("memoria.txt", include_str!("../../casos/memoria.txt"), 40);
+    same("memoria.txt", include_str!("../../casos/memoria.txt"), 120);
 }
 
 /// The ones that the C# answers through `casos/Comuns.cs`, put beside its tests only while they are compiled.

@@ -26,9 +26,14 @@ namespace BoxBox
         public static string Account { get { Kept k = Box.Now; return k.Over || k.Bits.Count == 0 ? null : k.Account; } }
         public static bool Ended { get { Kept k = Box.Now; return k.Over && k.Bits.Count > 0; } }
         /// Until when Steam asked to be left alone.
-        public static DateTime Rest { get { return Store.Time(Box.Now.Rest); } }
+        public static DateTime Rest { get { DateTime t = Store.Time(Box.Now.Rest); return t > DateTime.Now.AddHours(25) ? DateTime.MinValue : t; } } /* Steam never asks for more than a day: further than that, the clock of the computer was wrong when it was written */
+        /// How far the clock of this computer is from the one of Steam, by her last answer. Zero while nobody knows, or when it is less than two minutes.
+        internal static TimeSpan Skew { get { return new TimeSpan(System.Threading.Interlocked.Read(ref skew)); } } static long skew;
+        internal static TimeSpan Drift(string date, DateTime utc) { DateTime t; if (!DateTime.TryParseExact(date ?? "", "r", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out t)) return TimeSpan.Zero; TimeSpan d = t - utc; return Math.Abs(d.TotalMinutes) < 2 ? TimeSpan.Zero : d; }
         /// The number of the account is the start of what Steam gives to who signed in.
         internal static string Whose(IEnumerable<Bit> bits) { foreach (Bit b in bits) if (b.Name == "steamLoginSecure" && b.Host.TrimStart('.') == new Uri(Site).Host) { Match m = Regex.Match(Uri.UnescapeDataString(b.Value ?? ""), @"^(7656\d{13})\|\|"); if (m.Success) return m.Groups[1].Value; } return null; }
+        /// What tells one sign in from another, also of the same account.
+        static string Login(List<Bit> bits) { Bit b = bits.Find(delegate(Bit x) { return x.Name == "steamLoginSecure" && x.Host.TrimStart('.') == new Uri(Site).Host; }); return b == null ? null : b.Value; }
         /// False when what came is not a session of Steam. Only what belongs to the two sites of Steam that are used is kept.
         internal static bool Enter(List<Bit> bits, DateTime now)
         {
@@ -48,7 +53,7 @@ namespace BoxBox
         internal static string Shut { get { return Lang.T("A entrada na Steam venceu. Entre de novo para continuar."); } } internal static string Never { get { return Lang.T("Entre na Steam por aqui primeiro."); } } internal static string Mute { get { return Lang.T("A Steam não respondeu. Veja a internet e tente de novo."); } }
         /// A question that changes nothing. When the session ended, Steam is asked once to renew it, the way her own page does.
         public static string Read(string path) { return Read(path, false); }
-        internal static string Read(string path, bool action) { Halted(); return Turn(delegate { if (Account == null) throw new SteamNo("in", Ended ? Shut : Never); string s = One("GET", path, null, action, true); if (s == null && Renew()) s = One("GET", path, null, action, true); if (s == null) { Box.Edit(delegate(Kept k) { k.Over = true; }); throw new SteamNo("in", Shut); } return s; }); }
+        internal static string Read(string path, bool action) { Halted(); return Turn(delegate { if (Account == null) throw new SteamNo("in", Ended ? Shut : Never); string s = One("GET", path, null, action, true); string key = Login(Box.Now.Bits); if (s == null && Renew()) { key = Login(Box.Now.Bits); s = One("GET", path, null, action, true); } if (s == null) { Box.Edit(delegate(Kept k) { if (Login(k.Bits) == key) k.Over = true; }); /* who signed in meanwhile is not out */ throw new SteamNo("in", Shut); } return s; }); }
         /// An order. It goes only once, whatever happens: when no answer comes, who asked has to look at what was done before asking again.
         public static string Send(string path, Dictionary<string, string> with) { Halted(); return Turn(delegate { return Order(path, with, null); }); }
         /// An order of the new market of Steam, in the shape her page uses.
@@ -60,14 +65,14 @@ namespace BoxBox
         }
         static string Id() { Bit b = Box.Now.Bits.Find(delegate(Bit x) { return x.Name == "sessionid" && x.Host.TrimStart('.') == new Uri(Site).Host; }); return b == null ? "" : b.Value; }
         static CookieContainer Jar(Kept k) { CookieContainer j = new CookieContainer(100, 60, 16384); foreach (Bit b in k.Bits) foreach (string at in Site == Door ? new string[] { Site } : new string[] { Site, Door }) if (new Uri(at).Host == b.Host.TrimStart('.')) try { j.Add(new Uri(at), new Cookie(b.Name, b.Value, "/")); } catch (CookieException) { } return j; } /* with no domain written, the one Steam renews takes the place of the old one */
-        /// What Steam changed in the session is kept.
-        static void Keep(CookieContainer j) { List<Bit> l = new List<Bit>(); foreach (string at in new string[] { Site, Door }) foreach (Cookie c in j.GetCookies(new Uri(at))) if (!c.Expired && !l.Exists(delegate(Bit b) { return b.Name == c.Name && b.Host == c.Domain.TrimStart('.'); })) l.Add(new Bit { Name = c.Name, Value = c.Value, Host = c.Domain.TrimStart('.') }); string who = Whose(l); Kept now = Box.Now; if (who == null || who != now.Account) return; if (l.Count == now.Bits.Count && l.TrueForAll(delegate(Bit b) { return now.Bits.Exists(delegate(Bit x) { return x.Name == b.Name && x.Value == b.Value && x.Host.TrimStart('.') == b.Host; }); })) return; Box.Edit(delegate(Kept k) { k.Bits = l; }); }
+        /// What Steam changed in the session is kept, unless the person left or somebody else signed in while she answered. from: the session that asked. Gives the one that goes on.
+        static string Keep(CookieContainer j, string from) { List<Bit> l = new List<Bit>(); foreach (string at in new string[] { Site, Door }) foreach (Cookie c in j.GetCookies(new Uri(at))) if (!c.Expired && !l.Exists(delegate(Bit b) { return b.Name == c.Name && b.Host == c.Domain.TrimStart('.'); })) l.Add(new Bit { Name = c.Name, Value = c.Value, Host = c.Domain.TrimStart('.') }); string who = Whose(l); Kept now = Box.Now; if (who == null || who != now.Account) return from; if (l.Count == now.Bits.Count && l.TrueForAll(delegate(Bit b) { return now.Bits.Exists(delegate(Bit x) { return x.Name == b.Name && x.Value == b.Value && x.Host.TrimStart('.') == b.Host; }); })) return from; bool kept = false; Box.Edit(delegate(Kept k) { if (k.Account != who || Login(k.Bits) != from) return; k.Bits = l; kept = true; }); return kept ? Login(l) : from; }
         static bool Renew() { try { Raw("GET", Door + "jwt/refresh?redir=" + Uri.EscapeDataString(Site), null, false); return true; } catch (SteamNo) { return false; } }
         /// null: she no longer knows who is asking.
         static string One(string how, string path, string body, bool action, bool look) { return Raw(how, Site + path, body, action); }
         static string Raw(string how, string url, string body, bool action)
         {
-            CookieContainer jar = Jar(Box.Now); string at = url; try
+            Kept own = Box.Now; CookieContainer jar = Jar(own); string at = url, key = Login(own.Bits); try
             {
                 ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; for (int hop = 0; hop < 6; hop++)
                 {
@@ -76,9 +81,9 @@ namespace BoxBox
                     HttpWebResponse r; try { r = (HttpWebResponse)q.GetResponse(); } catch (WebException e) { r = e.Response as HttpWebResponse; if (r == null) throw new SteamNo("lost", Mute); }
                     using (r)
                     {
-                        int code = (int)r.StatusCode; if (code == 429) { Later(r.Headers["Retry-After"]); Halted(); } if (code >= 300 && code < 400 && r.Headers["Location"] != null) { Uri to = new Uri(new Uri(at), r.Headers["Location"]); if (Regex.IsMatch(to.AbsolutePath, "^/login/(?:home)?/?$")) return null; if (how == "POST" || !(Hers(to.Host) && to.Scheme == "https" || to.GetLeftPart(UriPartial.Authority) + "/" == Site)) { if (how == "POST") throw new SteamNo("lost", Mute); return null; } Keep(jar); at = to.AbsoluteUri; continue; }
+                        int code = (int)r.StatusCode; System.Threading.Interlocked.Exchange(ref skew, Drift(r.Headers["Date"], DateTime.UtcNow).Ticks); if (code == 429) { Later(r.Headers["Retry-After"]); Halted(); } if (code >= 300 && code < 400 && r.Headers["Location"] != null) { Uri to = new Uri(new Uri(at), r.Headers["Location"]); if (Regex.IsMatch(to.AbsolutePath, "^/login/(?:home)?/?$")) return null; if (how == "POST" || !(Hers(to.Host) && to.Scheme == "https" || to.GetLeftPart(UriPartial.Authority) + "/" == Site)) { if (how == "POST") throw new SteamNo("lost", Mute); return null; } key = Keep(jar, key); at = to.AbsoluteUri; continue; }
                         string text; using (StreamReader s = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { char[] c = new char[8192]; StringBuilder b = new StringBuilder(); int n; while ((n = s.Read(c, 0, c.Length)) > 0) { b.Append(c, 0, n); if (b.Length > 24 << 20) throw new SteamNo("lost", Mute); } text = b.ToString(); }
-                        if (code == 401) return null; if (code == 403) throw new SteamNo("closed", Lang.T("A Steam não mostra isso para esta conta.")); if (code >= 500) throw new SteamNo("lost", Mute); Keep(jar); if (code >= 400) throw new SteamNo("no", Told(text)); if (how == "GET" && Regex.IsMatch(text, @"\bg_steamID\s*=\s*false\b")) return null; Rested(); return text;
+                        if (code == 401) return null; if (code == 403) throw new SteamNo("closed", Lang.T("A Steam não mostra isso para esta conta.")); if (code >= 500) throw new SteamNo("lost", Mute); Keep(jar, key); if (code >= 400) throw new SteamNo("no", Told(text)); if (how == "GET" && Regex.IsMatch(text, @"\bg_steamID\s*=\s*false\b")) return null; Rested(); return text;
                     }
                 }
             }

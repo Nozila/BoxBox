@@ -37,7 +37,7 @@ namespace BoxBox
         {
             DriverNews n = new DriverNews(); try
             {
-                Dictionary<string, object> all = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json); object ids; System.Collections.ArrayList l = all != null && all.TryGetValue("IDS", out ids) ? ids as System.Collections.ArrayList : null; Dictionary<string, object> d = l == null || l.Count == 0 ? null : ((Dictionary<string, object>)l[0])["downloadInfo"] as Dictionary<string, object>;
+                Dictionary<string, object> all = Store.Js().Deserialize<Dictionary<string, object>>(json); object ids; System.Collections.ArrayList l = all != null && all.TryGetValue("IDS", out ids) ? ids as System.Collections.ArrayList : null; Dictionary<string, object> d = l == null || l.Count == 0 ? null : ((Dictionary<string, object>)l[0])["downloadInfo"] as Dictionary<string, object>;
                 if (d != null) { n.Version = d["Version"] as string; n.Date = d["ReleaseDateTime"] as string; n.Size = d["DownloadURLFileSize"] as string; n.Page = d["DetailsURL"] as string; } if (!Own(n.Page)) n.Page = null; double v; if (n.Version == null || !double.TryParse(n.Version, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) n.Version = null;
             }
             catch (ArgumentException) { } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (KeyNotFoundException) { }

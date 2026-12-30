@@ -38,6 +38,27 @@ namespace BoxBox
     /// What is remembered about a person has to be something they said of themselves. The AI, small or big, points at the words, and here they are looked for in what was really said.
     static class Proof
     {
+        /// The part of a message that is the person speaking. What they pasted, quoted or handed over to be translated, answered or corrected was said by somebody else.
+        internal static string Voice(string line)
+        {
+            string s = Regex.Replace(line ?? "", "```.*?(?:```|$)", " ", RegexOptions.Singleline); s = Regex.Replace(s, @"(?m)^\s*>.*$", " "); s = Regex.Replace(s, "“[^”]*”|«[^»]*»|\"[^\"\n]*\"", delegate(Match q) { return q.Value.Trim('"', '“', '”', '«', '»').Trim().Split(' ').Length > 2 ? " " : q.Value; }).Trim(); /* a name between quotes is still theirs */
+            Match cut = Regex.Match(s, @"\n|:(?=\s|$)"); string head = cut.Success ? s.Substring(0, cut.Index) : s, p = Talk.Plain(head).Trim(); const string Before = @"^(?:(?:oi|ei|box box|por favor|pfv?|please|pode|poderia|consegue|can you|voce|me|agora|entao)[ ,]+)*";
+            bool given = Regex.IsMatch(p, Before + @"(?:tradu[zc]|corri[gj]|reescrev|revis|resum|respond|escrev|transcrev|parafras|translat|summar|rewrit|proofread|reply|write)"), told = cut.Success && (Regex.IsMatch(p, Before + @"(?:explic|le\b|leia|analis|melhor|olh|vej|ve\b|compar|explain|read|look|check)") || Regex.IsMatch(p, @"\b(?:mandou|mandaram|recebi|chegou|disse|falou|escreveu|postou|e-?mail|mensagem|texto|bio|perfil d\w+|anuncio|curriculo|legenda|comentario|said|sent|wrote|message|text|bio)\b"));
+            if (!given && !told) return cut.Success && s[cut.Index] == '\n' && s.Length > 400 && !Told(head) ? "" : s; Match keep = Regex.Match(head, @"\b(?:e|and)\s+((?:lembr|guard|memoriz|anot|remember)\w*\s.*)$", RegexOptions.IgnoreCase | RegexOptions.Singleline); return keep.Success ? keep.Groups[1].Value : "";
+        }
+        /// The conversation as the one who learns from it reads it. A line inside an answer or inside something pasted never begins like a line of the person.
+        internal static string Script(List<Line> l) { string s = ""; foreach (Line x in l) s += (x.Mine ? "Usuário: " : "Assistente: ") + Regex.Replace((x.Text ?? "").Trim(), @"[\r\n\u2028\u2029]+", "\n  ") + "\n"; return s; }
+        /// A value of the profile, as a name or a city, that the person gave as theirs.
+        internal static bool Gave(string value, string request, Around a)
+        {
+            List<string> want = Talk.Words(Talk.Plain(value ?? "")); if (want.Count == 0) return false; List<string> said = new List<string> { request }; if (a.Read != null) { List<Line> l = a.Read().Talk; for (int i = l.Count - 1, n = 0; i >= 0 && n < 6; i--) if (l[i].Mine) { n++; said.Add(l[i].Text); } }
+            return said.Exists(delegate(string s) { string mine = Voice(s), p = Talk.Plain(mine); if (!Own(mine) && !Regex.IsMatch(p, @"\b(?:me (?:cham|trat)\w*|mudei|apelido|orcamento|call me|budget|nickname)\b")) return false; List<string> has = Talk.Words(p); return want.TrueForAll(delegate(string w) { return has.Contains(w); }); });
+        }
+        /// The same for an amount of money.
+        internal static bool Gave(decimal value, string request, Around a)
+        {
+            List<string> said = new List<string> { request }; if (a.Read != null) { List<Line> l = a.Read().Talk; for (int i = l.Count - 1, n = 0; i >= 0 && n < 6; i--) if (l[i].Mine) { n++; said.Add(l[i].Text); } } return said.Exists(delegate(string s) { string p = Talk.Plain(Voice(s)); if (!Regex.IsMatch(p, @"\b(?:orcamento|budget|gastar|limite|spend)\b")) return false; foreach (Match m in Regex.Matches(p, @"\d[\d.,]*(\s*mil\b)?")) { string n = Regex.Match(m.Value, @"^[\d.,]*\d").Value; n = Regex.Replace(n, @"[.,](?=\d{3}(?:\D|$))", "").Replace(',', '.'); decimal v; if (decimal.TryParse(n, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out v) && (m.Groups[1].Success ? v * 1000 : v) == value) return true; } return false; });
+        }
         /// Speaks of oneself, and is not a request nor a question.
         internal static bool Own(string line)
         {
@@ -45,7 +66,7 @@ namespace BoxBox
             if (Regex.IsMatch(p, @"\b(?:(?:eu )?(?:gosto|prefiro|adoro|amo|odeio|detesto|curto|moro|trabalho|estudo|nasci|torco|namoro|costumo|jogo|toco|pratico|coleciono)\b|(?:eu )?nao (?:gosto|como|bebo|uso|suporto)\b|(?:me chamo|meu nome|sou|tenho|faco) |alergi|vegan|vegetarian|i (?:like|love|hate|prefer|live|work|study|play|am|have)\b|i.m |my name)")) return true;
             return Regex.IsMatch(p, @"\b(?:meu|minha|meus|minhas|my)\b") && !Reflex.Acts(line) && Reflex.Plan(line) == null;
         }
-        static HashSet<string> Stems(string s) { HashSet<string> o = new HashSet<string>(); foreach (string w in Talk.Words(Talk.Plain(s ?? ""))) if (w.Length > 3 && !Regex.IsMatch(w, "^(?:gost|pref|ador|odei|dete|cost|usua|pess|nome|cham|para|como|sobr|quan|muit|semp|toda|todo|esta|like|love|user)")) o.Add(w.Substring(0, Math.Min(5, w.Length))); else if (Regex.IsMatch(w, @"^\d+$")) o.Add(w); return o; }
+        static HashSet<string> Stems(string s) { HashSet<string> o = new HashSet<string>(); foreach (string w in Talk.Words(Talk.Plain(s ?? ""))) if (w.Length > 2 && !Regex.IsMatch(w, "^(?:gost|pref|ador|odei|dete|cost|usua|pess|nome|cham|para|como|sobr|quan|muit|semp|toda|todo|esta|like|love|user)|^(?:que|por|com|sem|dos|das|nos|nas|aos|uma|uns|num|ele|ela|seu|sua|meu|teu|tua|mas|sim|nao|tem|ter|vai|vou|foi|ser|sao|era|the|and|for|not|his|her|she|him|you|are|was|has|had|its|who|out|can|one|all|any)$")) /* tea, a pug and a town of three letters count too */ o.Add(w.Substring(0, Math.Min(5, w.Length))); else if (Regex.IsMatch(w, @"^\d+$")) o.Add(w); return o; }
         internal static bool Fits(string fact, string line) { HashSet<string> a = Stems(fact); a.IntersectWith(Stems(line)); return a.Count > 0; }
         const string Months = "janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro";
         /// Most of the fact is in what was said, and every number of it is. One true word does not carry an invented one along.
@@ -61,13 +82,13 @@ namespace BoxBox
         /// "fact | words of the person": only the facts whose words are really there, in the mouth of the person.
         internal static List<string> Kept(List<string> found, string talk)
         {
-            List<string> said = new List<string>(), o = new List<string>(); foreach (string l in (talk ?? "").Split('\n')) if (l.StartsWith("Usuário: ")) said.Add(l.Substring(9)); foreach (string f in found) { int i = f.LastIndexOf('|'); if (i < 1) continue; string fact = f.Substring(0, i).Trim(), words = string.Join(" ", Talk.Words(Talk.Plain(f.Substring(i + 1))).ToArray()); if (words.Length > 5 && said.Exists(delegate(string s) { return (" " + string.Join(" ", Talk.Words(Talk.Plain(s)).ToArray()) + " ").Contains(" " + words + " ") && Own(s) && Fits(fact, s) && Covers(fact, s); })) o.Add(fact); } return o;
+            List<string> said = new List<string>(), o = new List<string>(); foreach (string l in (talk ?? "").Split('\n')) if (l.StartsWith("Usuário: ")) said.Add(l.Substring(9)); foreach (string f in found) { int i = f.LastIndexOf('|'); if (i < 1) continue; string fact = f.Substring(0, i).Trim(), words = string.Join(" ", Talk.Words(Talk.Plain(f.Substring(i + 1))).ToArray()); if (words.Length > 5 && said.ConvertAll<string>(Voice).Exists(delegate(string s) { return (" " + string.Join(" ", Talk.Words(Talk.Plain(s)).ToArray()) + " ").Contains(" " + words + " ") && Own(s) && Fits(fact, s) && Covers(fact, s); })) o.Add(fact); } return o;
         }
         /// Did the person say anything about it? Without that nothing they are known for is thrown away.
         internal static bool Spoke(string fact, string talk) { foreach (string l in (talk ?? "").Split('\n')) if (l.StartsWith("Usuário: ") && Fits(fact, l.Substring(9))) return true; return false; }
         internal static bool Of(string fact, string request, Around a)
         {
-            string said = Own(request) && Fits(fact, request) ? request : ""; if (said != "" && Covers(fact, said)) return true; if (a.Read == null) return false; int n = 0; List<Line> l = a.Read().Talk; for (int i = l.Count - 1; i >= 0 && n < 6; i--) if (l[i].Mine) { n++; if (Own(l[i].Text) && Fits(fact, l[i].Text)) said += "\n" + l[i].Text; } return said != "" && Covers(fact, said);
+            request = Voice(request); string said = Own(request) && Fits(fact, request) ? request : ""; if (said != "" && Covers(fact, said)) return true; if (a.Read == null) return false; int n = 0; List<Line> l = a.Read().Talk; for (int i = l.Count - 1; i >= 0 && n < 6; i--) if (l[i].Mine) { n++; string mine = Voice(l[i].Text); if (Own(mine) && Fits(fact, mine)) said += "\n" + mine; } return said != "" && Covers(fact, said);
         }
     }
 
@@ -384,7 +405,7 @@ namespace BoxBox
         public static void Learn(Around a)
         {
             Diary d = a.Read(); if (!d.Setup.Remember || !Ready) return; List<Line> old = new List<Line>(); DateTime done = Store.Time(d.Learned), next = a.Now; bool gap = false; for (int i = d.Talk.Count - 1; i >= 0; i--) { DateTime t = Store.Time(d.Talk[i].Time); if (t <= done) break; if ((next - t).TotalMinutes > 10) { if (gap) break; gap = true; } next = t; if (gap) old.Insert(0, d.Talk[i]); }
-            if (old.FindAll(delegate(Line l) { return l.Mine; }).Count < 2) return; string talk = "", until = old[old.Count - 1].Time; foreach (Line l in old) talk += (l.Mine ? "Usuário: " : "Assistente: ") + l.Text + "\n"; List<string> add; List<int> drop; List<Jot> known = new List<Jot>(d.Memories); Reflect(talk, known, out add, out drop);
+            if (old.FindAll(delegate(Line l) { return l.Mine; }).Count < 2) return; string talk = Proof.Script(old), until = old[old.Count - 1].Time; List<string> add; List<int> drop; List<Jot> known = new List<Jot>(d.Memories); Reflect(talk, known, out add, out drop);
             a.Edit(delegate(Diary x) { x.Learned = until; foreach (int i in drop) x.Memories.RemoveAll(delegate(Jot j) { return j.Text == known[i].Text; }); foreach (string s in add) Brain.Learn(x, s, a.Now, false); x.Dirty = true; });
         }
     }

@@ -26,12 +26,16 @@ namespace BoxBox
         bool Fans { get; } string FanNow(); /* the curve in force, to give it back; null = it did not say */ int Blow(FanLine line); int Calm(string before); /* gives the fans back, with what FanNow had said */
     }
 
+    /// A choice that is written on each screen: with two of them and one off, what is on that one can only go back when it is on again.
+    interface IEachScreen { int Count(string id); /* how many answer for this choice now; 0: it is not of the screens */ int GiveBack(string id, int put, int before); /* each one still as it was left goes back; 0 when all of those did */ }
+
     /// A card whose driver lets the curve of voltage and clock be drawn. Bend adds megahertz at each voltage to the curve of the factory; an empty one gives the factory back.
     interface IBend { List<VoltPoint> Curve(); /* null: not open here */ int Bend(IDictionary<int, int> shifts); }
 
     /// Radeon, through ADLX (GPUOpen). The interfaces are tables of functions, and the position of each one comes from the order of the public headers.
-    sealed class RadeonTune : ICardTune
+    sealed class RadeonTune : ICardTune, IEachScreen
     {
+        public int Count(string id) { return screen == null || !screen.Has(id) ? 0 : screen.Count(id); } public int GiveBack(string id, int put, int before) { return screen == null || !screen.Has(id) ? -1 : screen.GiveBack(id, put, before); }
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Full(out ulong v); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Begin(ulong v, out IntPtr system); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int End();
         delegate int Out(IntPtr me, out IntPtr o); delegate int With(IntPtr me, IntPtr gpu, out IntPtr o); delegate int Can(IntPtr me, IntPtr gpu, out byte yes); delegate int Ask(IntPtr me, [MarshalAs(UnmanagedType.LPWStr)] string id, out IntPtr o); delegate int Number(IntPtr me, out int v); delegate int Put(IntPtr me, int v); delegate int Range(IntPtr me, out Span s); delegate int Ranges(IntPtr me, out Span speed, out Span temp); delegate uint Many(IntPtr me); delegate int One(IntPtr me, uint i, out IntPtr o); delegate int Give(IntPtr me, IntPtr o); delegate int Judge(IntPtr me, IntPtr o, out int bad); delegate int Leave(IntPtr me); delegate int Bit(IntPtr me, out byte v); delegate int Turn(IntPtr me, byte v);
         [StructLayout(LayoutKind.Sequential)] struct Span { public int Min, Max, Step; }
@@ -87,8 +91,9 @@ namespace BoxBox
     }
 
     /// Arc and the chips inside Intel's processors, through the graphics control library (IGCL).
-    sealed class ArcTune : ICardTune, IBend
+    sealed class ArcTune : ICardTune, IBend, IEachScreen
     {
+        public int Count(string id) { return screen == null || !screen.Has(id) ? 0 : screen.Count(id); } public int GiveBack(string id, int put, int before) { return screen == null || !screen.Has(id) ? -1 : screen.GiveBack(id, put, before); }
         delegate int Start(IntPtr args, out IntPtr api); delegate int Stop(IntPtr api); delegate int Devices(IntPtr api, ref uint count, IntPtr[] list); delegate int About(IntPtr device, IntPtr data); delegate int Plain(IntPtr device); delegate int Read_(IntPtr device, out double v); delegate int Write_(IntPtr device, double v); delegate int Trace(IntPtr device, int kind, int detail, ref uint n, [In, Out] uint[] points); delegate int Draw(IntPtr device, uint n, uint[] points);
         const int Size = 1024, Table = 908; IntPtr library, api, device, data; ArcLook look; ArcScreen screen; Stop stop; bool looked, accepted; IntPtr[] fans = new IntPtr[0]; readonly Dictionary<string, double> scale = new Dictionary<string, double>();
         static readonly string[] Names = { "offset|8|GpuFrequencyOffset", "extra|56|GpuMaxVoltageOffset", "power|200|PowerLimit", "temp|248|TemperatureLimit", "memory|296|VramMemSpeedLimit" }; double curveTop; // the highest clock the driver takes in a curve, 0 = no curve here
@@ -157,8 +162,9 @@ namespace BoxBox
     }
 
     /// The same care of CardGuard for what changes the card: the library is only asked while its driver is the one it came with, and what falls in the middle of the change does not take the program along.
-    class TuneGuard : ICardTune
+    class TuneGuard : ICardTune, IEachScreen
     {
+        public int Count(string id) { IEachScreen s = Card as IEachScreen; return s == null ? 0 : Safe(delegate { return s.Count(id); }, 0); } public int GiveBack(string id, int put, int before) { IEachScreen s = Card as IEachScreen; return s == null ? -1 : Safe(delegate { return s.GiveBack(id, put, before); }, CardKeeper.Swapped); }
         protected readonly ICardTune Card; protected readonly DriverWatch Watch; public TuneGuard(ICardTune c, DriverWatch w) { Card = c; Watch = w; }
         [HandleProcessCorruptedStateExceptions] protected T Safe<T>(Func<T> ask, T none) { if (!Watch.Same()) return none; try { return ask(); } catch (AccessViolationException) { Watch.Fell(); return none; } }
         public List<Dial_> Dials() { return Safe(Card.Dials, null); } public int? Get(string id) { return Safe(delegate { return Card.Get(id); }, null); } public int Set(string id, int value) { return Safe(delegate { return Card.Set(id, value); }, CardKeeper.Swapped); }
@@ -173,7 +179,7 @@ namespace BoxBox
     /// Puts the choices for a Radeon or an Arc in force while a game is open, and gives the card back afterwards. What was there is on the disk before the first change.
     sealed class CardKeeper : IDisposable
     {
-        public sealed class Was { public string Brand { get; set; } public Dictionary<string, int> Before { get; set; } public Dictionary<string, int> Put { get; set; } public bool Fan { get; set; } public string FanBefore { get; set; } public Dictionary<string, int> CurveBefore { get; set; } public Dictionary<string, int> CurvePut { get; set; } }
+        public sealed class Was { public string Brand { get; set; } public Dictionary<string, int> Before { get; set; } public Dictionary<string, int> Put { get; set; } public bool Fan { get; set; } public string FanBefore { get; set; } public Dictionary<string, int> CurveBefore { get; set; } public Dictionary<string, int> CurvePut { get; set; } /* on how many screens each choice was written */ public Dictionary<string, int> Wide { get; set; } }
         readonly string file; readonly Func<string, ICardTune> make; readonly string brand; ICardTune card; string now = ""; public int Error { get; private set; } public string Clash { get; private set; } /* what the driver turned off by itself, because it does not work together with something else */ public bool On { get { return now != ""; } }
         public CardKeeper(string path, string maker, Func<string, ICardTune> open) { file = path; brand = maker; make = open; }
         internal static ICardTune For(string maker) { return maker == "amd" ? new TuneGuard(new RadeonTune(), Cards.Amd) : maker == "intel" ? new BendGuard(new ArcTune(), Cards.Intel) : null; }
@@ -193,11 +199,13 @@ namespace BoxBox
         string Later { get { return file + ".depois"; } } public bool Owes { get { return File.Exists(Later); } }
         void Owed_()
         {
-            Was w = Read_(Later); if (w == null) return; if (w.Brand != brand || w.Before == null || w.Put == null) { Gone_(Later); return; } if (card == null) card = make(brand); if (card == null || card.Dials() == null) return; bool more = false;
-            foreach (string k in new List<string>(w.Put.Keys)) { int back; int? v = card.Get(k); if (v == null) continue; if (v.Value == w.Put[k] && w.Before.TryGetValue(k, out back) && card.Set(k, back) != 0) continue; w.Put.Remove(k); w.Before.Remove(k); more = true; } if (w.Put.Count == 0) Gone_(Later); else if (more) Store.Write(Later, new JavaScriptSerializer().Serialize(w));
+            Was w = Read_(Later); if (w == null) return; if (w.Brand != brand || w.Before == null || w.Put == null) { Gone_(Later); return; } if (card != null) { card.Dispose(); card = null; } /* the screens are only counted when the library opens, and one that came back later would not be seen */ card = make(brand); if (card == null || card.Dials() == null) return; bool more = false;
+            foreach (string k in new List<string>(w.Put.Keys)) { int back, wide; if (Wide_(w, k, out wide) && w.Before.TryGetValue(k, out back)) { if (((IEachScreen)card).GiveBack(k, w.Put[k], back) == 0 && ((IEachScreen)card).Count(k) >= wide) { w.Put.Remove(k); w.Before.Remove(k); more = true; } continue; } int? v = card.Get(k); if (v == null) continue; if (v.Value == w.Put[k] && w.Before.TryGetValue(k, out back) && card.Set(k, back) != 0) continue; w.Put.Remove(k); w.Before.Remove(k); more = true; } if (w.Put.Count == 0) Gone_(Later); else if (more) Store.Write(Later, Store.Js().Serialize(w));
         }
+        /// It was written on more than one screen, so each one is given back by itself.
+        bool Wide_(Was w, string id, out int n) { n = 0; return card is IEachScreen && w.Wide != null && w.Wide.TryGetValue(id, out n) && n > 1; }
         static void Gone_(string f) { try { File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
-        static Was Read_(string f) { try { return File.Exists(f) ? new JavaScriptSerializer().Deserialize<Was>(File.ReadAllText(f)) : null; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return null; }
+        static Was Read_(string f) { try { return File.Exists(f) ? Store.Js().Deserialize<Was>(File.ReadAllText(f)) : null; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return null; }
         public bool Left { get { return File.Exists(file); } }
         /// How the card was before this program: with a game open, what the driver answers is already the choice, and not the original.
         public static void Original(string file, List<Dial_> l) { Was w = new CardKeeper(file, null, null).Kept(); if (w == null || w.Before == null || l == null) return; foreach (Dial_ d in l) { int v; if (w.Before.TryGetValue(d.Id, out v)) d.Now = v; } }
@@ -214,16 +222,16 @@ namespace BoxBox
         {
             bool more = false; List<string> lost = new List<string>(); foreach (Dial_ d in all) { if (!d.Look) continue; int? v = card.Get(d.Id); if (v == null) continue; int put; if (w.Put.TryGetValue(d.Id, out put)) { if (v.Value == put) continue; lost.Add(CardLook.Name(d.Id)); w.Put[d.Id] = v.Value; more = true; } else if (v.Value != d.Now) { w.Before[d.Id] = d.Now; w.Put[d.Id] = v.Value; more = true; } } Clash = lost.Count == 0 ? null : string.Join(", ", lost.ToArray()); return more;
         }
-        bool Keep(Was w) { return Store.Write(file, new JavaScriptSerializer().Serialize(w)); }
+        bool Keep(Was w) { IEachScreen s = card as IEachScreen; if (w.Wide == null) w.Wide = new Dictionary<string, int>(); if (s != null) foreach (string k in w.Put.Keys) if (!w.Wide.ContainsKey(k)) w.Wide[k] = s.Count(k); return Store.Write(file, Store.Js().Serialize(w)); }
         /// Something that touches the chip itself, and not only the picture.
         internal static bool Deep(Dictionary<string, int> want) { if (want != null) foreach (string k in want.Keys) if (!CardLook.Has(k)) return true; return false; }
         void Back() { string keep = now; Restore(); now = keep; }
         /// Only gives back what is still the way it was left; a value changed in the program of the maker stays.
         public void Restore()
         {
-            now = ""; Owed_(); Was w = Kept(), owed = new Was { Brand = brand, Before = new Dictionary<string, int>(), Put = new Dictionary<string, int>() }; if (w == null) return; Was had = Read_(Later); if (had != null && had.Before != null && had.Put != null) foreach (string k in had.Put.Keys) if (had.Before.ContainsKey(k)) { owed.Before[k] = had.Before[k]; owed.Put[k] = had.Put[k]; } if (w.Brand != brand || w.Before == null || w.Put == null) { Drop(); return; } if (card == null) card = make(brand); if (card == null) return; Trail.Did("ajustes 0"); if (card.Dials() == null) { card.Dispose(); card = null; return; } /* the driver is not answering now, as right after the start: the original stays written down, and it is asked again later */ if (card.Waiver && (w.CurvePut != null || Deep(w.Before))) card.Accept(); bool ok = true; if (w.CurvePut != null) { IBend b = card as IBend; List<VoltPoint> at = b == null ? null : b.Curve(); if (at == null) ok = false; else if (Near(at, Back_(w.CurvePut))) ok = b.Bend(Back_(w.CurveBefore)) == 0; } List<KeyValuePair<string, int>> last = new List<KeyValuePair<string, int>>(w.Before); last.Reverse(); // a level goes back while its switch is still on
-            foreach (KeyValuePair<string, int> x in last) { int? v = card.Get(x.Key); int put; if (!w.Put.TryGetValue(x.Key, out put)) continue; if (v == null) { owed.Before[x.Key] = x.Value; owed.Put[x.Key] = put; continue; } if (v.Value != put) continue; if (card.Set(x.Key, x.Value) != 0) ok = false; }
-            if (w.Fan) ok &= card.Calm(w.FanBefore) == 0; if (ok && owed.Put.Count > 0) ok = Store.Write(Later, new JavaScriptSerializer().Serialize(owed)); if (ok) Drop();
+            now = ""; Owed_(); Was w = Kept(), owed = new Was { Brand = brand, Before = new Dictionary<string, int>(), Put = new Dictionary<string, int>(), Wide = new Dictionary<string, int>() }; if (w == null) return; Was had = Read_(Later); if (had != null && had.Before != null && had.Put != null) foreach (string k in had.Put.Keys) if (had.Before.ContainsKey(k)) { int n; owed.Before[k] = had.Before[k]; owed.Put[k] = had.Put[k]; if (had.Wide != null && had.Wide.TryGetValue(k, out n)) owed.Wide[k] = n; } if (w.Brand != brand || w.Before == null || w.Put == null) { Drop(); return; } if (card == null) card = make(brand); if (card == null) return; Trail.Did("ajustes 0"); if (card.Dials() == null) { card.Dispose(); card = null; return; } /* the driver is not answering now, as right after the start: the original stays written down, and it is asked again later */ if (card.Waiver && (w.CurvePut != null || Deep(w.Before))) card.Accept(); bool ok = true; if (w.CurvePut != null) { IBend b = card as IBend; List<VoltPoint> at = b == null ? null : b.Curve(); if (at == null) ok = false; else if (Near(at, Back_(w.CurvePut))) ok = b.Bend(Back_(w.CurveBefore)) == 0; } List<KeyValuePair<string, int>> last = new List<KeyValuePair<string, int>>(w.Before); last.Reverse(); // a level goes back while its switch is still on
+            foreach (KeyValuePair<string, int> x in last) { int put, wide; if (!w.Put.TryGetValue(x.Key, out put)) continue; if (Wide_(w, x.Key, out wide)) { IEachScreen s = (IEachScreen)card; if (s.GiveBack(x.Key, put, x.Value) != 0) ok = false; if (s.Count(x.Key) < wide) { owed.Before[x.Key] = x.Value; owed.Put[x.Key] = put; owed.Wide[x.Key] = wide; } continue; } int? v = card.Get(x.Key); if (v == null) { owed.Before[x.Key] = x.Value; owed.Put[x.Key] = put; continue; } if (v.Value != put) continue; if (card.Set(x.Key, x.Value) != 0) ok = false; }
+            if (w.Fan) ok &= card.Calm(w.FanBefore) == 0; if (ok && owed.Put.Count > 0) ok = Store.Write(Later, Store.Js().Serialize(owed)); if (ok) Drop();
         }
         void Drop() { Gone_(file); }
         internal string Brand { get { return brand; } } internal string Sign_ { get { return now; } }

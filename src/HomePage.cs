@@ -47,7 +47,7 @@ namespace BoxBox
         Button Main_(string text, Action go) { Button b = Act(text, go); b.Style = (Style)Window.Resources["Primary"]; return b; }
         TextBlock Note_(string text, string color) { TextBlock t = Small(text); t.TextWrapping = TextWrapping.Wrap; t.LineHeight = 19; t.Margin = new Thickness(0, 6, 0, 4); if (color != null) t.SetResourceReference(TextBlock.ForegroundProperty, color); return t; }
         /// One of a few, the chosen one lit.
-        FrameworkElement OneOf(string name, string[] words, int now, Action<int> set) { WrapPanel w = new WrapPanel(); w.Margin = new Thickness(0, 8, 0, 0); AutomationProperties.SetName(w, name); for (int i = 0; i < words.Length; i++) { int n = i; Button b = Chip(words[i], delegate { if (!example) set(n); }); if (i == now) { b.SetResourceReference(Control.BackgroundProperty, "Raised"); b.FontWeight = FontWeights.SemiBold; } AutomationProperties.SetName(b, words[i] + (i == now ? Lang.T(", em uso") : "")); w.Children.Add(b); } return w; }
+        FrameworkElement OneOf(string name, string[] words, int now, Action<int> set) { WrapPanel w = new WrapPanel(); w.Margin = new Thickness(0, 8, 0, 0); AutomationProperties.SetName(w, name); for (int i = 0; i < words.Length; i++) { int n = i; Button b = Chip(words[i], delegate { if (!example) set(n); }); if (i == now) { b.SetResourceReference(Control.BackgroundProperty, "Picked"); b.FontWeight = FontWeights.SemiBold; } AutomationProperties.SetName(b, words[i] + (i == now ? Lang.T(", em uso") : "")); w.Children.Add(b); } return w; }
         static readonly int[] netPace = { 0, 30, 60, 360 };
         void Glance_(StackPanel to, bool first)
         {

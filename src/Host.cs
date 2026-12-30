@@ -182,13 +182,12 @@ namespace BoxBox
             On(link.Changed, delegate { monitor.Watching = Repose.Reads(link.Watching, false, Eyes.Dark); int c = link.Command; if (c == 1 || c == 3 || c == 40 || c == 41) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = Lang.T("O modo estabilidade está ligado. Desligue antes de procurar um undervolt."); else if ((c == 1 || c == 40) && bad > 0) note = Lang.T("A placa caiu ") + (bad == 1 ? Lang.T("1 vez") : bad + Lang.T(" vezes")) + Lang.T(" nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."); else { note = null; tuner.Bad = config.GpuBad; tuner.Start(c >= 40 ? link.Read().GpuCurve : null); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); else if (c == 7) Open(); else if (c >= Clip.Toggle && c <= Clip.Go) Film_(c); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, delegate { if (!monitor.Held) Quit(); }); /* asked from outside: an update, an installer. Never in the middle of a game; the person has the menu for that */
             Microsoft.Win32.SystemEvents.SessionSwitch += delegate(object o, Microsoft.Win32.SessionSwitchEventArgs e)
             {
-                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) { shut = true; engine.Locked(true); }
-                if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) { shut = false; engine.Locked(false); }
+                bool back = seat.Told(e.Reason); if (shut != seat.Shut) { shut = seat.Shut; engine.Locked(shut); } if (back) { engine.Refresh(); monitor.Resend(); ui.Post(delegate { Back_(false); }, null); } /* the other user may have another program that changed the lights and the card */
             };
-            Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(Repose.Whole(false, e.Mode == Microsoft.Win32.PowerModes.Resume)); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
+            Microsoft.Win32.SystemEvents.PowerModeChanged += delegate(object o, Microsoft.Win32.PowerModeChangedEventArgs e) { engine.Refresh(); ui.Post(delegate { if (e.Mode == Microsoft.Win32.PowerModes.Resume) warm = 0; Rounds(Repose.Whole(false, e.Mode == Microsoft.Win32.PowerModes.Resume)); if (e.Mode == Microsoft.Win32.PowerModes.Resume) Back_(true); }, null); if (e.Mode == Microsoft.Win32.PowerModes.Resume) monitor.Resend(); };
             Microsoft.Win32.SystemEvents.SessionEnding += delegate { Trail.End(DateTime.Now); easel.Back(); Save(); mice.Rest(); monitor.ForgetInterruption(); };
             sentry = new Sentry(delegate { return monitor.InGame; }, delegate(string say, bool phone) { ui.Post(delegate { if (quitting) return; Over(say, DateTime.Now); if (!monitor.InGame) Tell(Short(say)); if (phone) Away_(say, null, "cams"); }, null); }); sentry.Send = delegate(string say, string photo) { ui.Post(delegate { if (!quitting) Away_(say, photo, "cams"); }, null); }; if (config.Has("day")) sentry.Start(); Doorman.Start();
-            eyes = new Eyes(delegate(bool dark) { if (quitting) return; engine.Wake(); monitor.Watching = Repose.Reads(link.Watching, false, dark); if (!dark) { strip.Check(); monitor.Resume(); } });
+            eyes = new Eyes(delegate(bool dark) { if (quitting) return; engine.Wake(); monitor.Watching = Repose.Reads(link.Watching, false, dark); if (!dark) { strip.Check(); monitor.Resume(); Back_(false); } }); /* some notebooks only turn the screen off to sleep, and never say that they slept */
             Use(); save.Stop(); engine.Start(); monitor.Start(); rounds.Interval = Repose.First; rounds.Tick += delegate { rounds.Interval = Repose.Round; Rounds(Repose.Whole(true, false)); }; rounds.Start(); Idle_(); Rounds(Repose.Whole(false, false)); if (open) Open(); ui.Post(delegate { if (!quitting) Ring(); }, null); // the diary is read after the window was asked to open, and not before
         }
         readonly Sentry sentry; readonly Eyes eyes;
@@ -257,10 +256,14 @@ namespace BoxBox
         void Use() { Config c = config.Working(); Dress(); Keys_(); Extras_(c); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); lamps.Like(Sonix.Twin(c)); lamps.Taste(c.Lamps); lamps.Enable(c.Has("keys") && c.Match); mice.Apply(c.Mouse); monitor.Apply(c); save.Stop(); save.Start(); }
         void Save()
         {
+            if (Store.Shut(file)) { Config had = Config.Load(file); if (!Store.Shut(file)) { config = had; Mine(); Tell(Lang.T("As suas preferências não abriram quando o Box Box começou. Agora abriram, e voltaram a valer.")); return; } }
             if (!Store.Write(file, config.Json(), true)) Tell(Lang.T("Não consegui salvar as preferências. Veja se o disco está cheio ou se a pasta do Box Box está protegida."));
         }
         readonly System.Windows.Forms.Timer bell = new System.Windows.Forms.Timer(); volatile string ringing; DateTime quiet; bool woke; /* what it was doing when it closed was already looked at */ readonly HashSet<string> rung = new HashSet<string>(); // ringing: what is being shown over the game
         /// Says what has come due and sleeps until the next one. With nothing marked, it does not wake at all.
+        readonly Presence_ seat = new Presence_();
+        /// Somebody is here again: what came due meanwhile is said now, and the phone is listened to now, and not when the clocks of before end.
+        void Back_(bool slept) { if (quitting) return; Ring(); mail.Back(slept); }
         void Ring()
         {
             if (quitting) return; mail.Look(); bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try

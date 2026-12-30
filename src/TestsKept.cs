@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+
+namespace BoxBox
+{
+    static partial class Tests
+    {
+        /// Fails until it is told to stop: for how long it waits before trying again.
+        sealed class Deaf_ : Courier { internal int Tried, Cut; internal double Told; internal string At; internal Deaf_(Mail m) : base(new Phone { Id = "surdo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { Interlocked.Increment(ref Tried); if (At != null) { Rest("GET", At, null, null, 60000, true); return; } throw new PhoneError(0, "caiu", Told, false); } protected override void Post(Slip s) { } public override void Check() { } }
+        static bool Soon_(Func<bool> yes, int ms) { for (int i = 0; i < ms / 20; i++) { if (yes()) return true; Thread.Sleep(20); } return yes(); }
+        /// Sleeping, waking, and another user of Windows.
+        static void Woke_T()
+        {
+            Presence_ s = new Presence_(); s.Told(Microsoft.Win32.SessionSwitchReason.SessionLock); bool there = s.Shut; bool back = s.Told(Microsoft.Win32.SessionSwitchReason.SessionUnlock); Check("bloquear e desbloquear", there && back && !s.Shut);
+            s.Told(Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect); there = s.Shut; back = s.Told(Microsoft.Win32.SessionSwitchReason.ConsoleConnect); Check("outro usuário entrou, e este voltou sem o Windows dizer que desbloqueou", there && back && !s.Shut);
+            s.Told(Microsoft.Win32.SessionSwitchReason.SessionLock); s.Told(Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect); back = s.Told(Microsoft.Win32.SessionSwitchReason.ConsoleConnect); Check("voltou para a tela de senha: ainda não está aqui", !back && s.Shut && s.Told(Microsoft.Win32.SessionSwitchReason.SessionUnlock) && !s.Shut);
+            s.Told(Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect); Check("acesso de longe também conta como estar aqui", s.Told(Microsoft.Win32.SessionSwitchReason.RemoteConnect) && !s.Shut && !s.Told(Microsoft.Win32.SessionSwitchReason.SessionLogon));
+
+            Mail m = new Mail(delegate { return new Around(); }, delegate { return false; }, delegate { return false; }); Deaf_ d = new Deaf_(m); try { d.Start(); Check("celular sem rede: tenta duas vezes e espera", Soon_(delegate { return d.Tried == 2; }, 5000)); Thread.Sleep(300); int n = d.Tried; d.Back(false); Check("acordou: tenta de novo na hora, e não oito segundos depois", n == 2 && Soon_(delegate { return d.Tried > 2; }, 1500)); } finally { d.Dispose(); }
+            d = new Deaf_(m) { Told = 60 }; try { d.Start(); Soon_(delegate { return d.Tried == 1; }, 3000); d.Back(true); Thread.Sleep(600); Check("quando foi o serviço que pediu para esperar, espera", d.Tried == 1); } finally { d.Dispose(); }
+            System.Net.Sockets.TcpListener dead = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); dead.Start(); d = new Deaf_(m) { At = "http://127.0.0.1:" + ((System.Net.IPEndPoint)dead.LocalEndpoint).Port + "/" }; try { d.Start(); Check("a linha está aberta e ninguém fala", Soon_(delegate { return dead.Pending(); }, 5000) && d.Tried == 1); Thread.Sleep(300); d.Back(false); Thread.Sleep(500); Check("a tela que só voltou não corta a linha", d.Tried == 1); d.Back(true); Check("depois de dormir, a linha de antes é largada e outra é aberta", Soon_(delegate { return d.Tried > 1; }, 4000)); } finally { d.Dispose(); dead.Stop(); m.Dispose(); }
+        }
+        /// What the person has is still there after a crash in the middle, a file that another program holds, a file cut in half and two programs writing at once.
+        static void Kept_T()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-guarda-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<string, string> at = delegate(string n) { return Path.Combine(dir, n); }; try
+            {
+                string f = at("boxbox.json"); Config c = new Config(); c.Repair(); c.Fps = 8; Store.Write(f, c.Json(), true); using (new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None)) { c = Config.Load(f); c.Fps = 24; }
+                Check("ajustes que não abriram: o que veio no lugar não é gravado por cima", !Store.Write(f, c.Json(), true) && Config.Load(f).Fps == 8 && !File.Exists(f + ".invalido")); Check("e depois de abrir, grava como sempre", Store.Write(f, c.Json(), true) && Config.Load(f).Fps == 24);
+                File.Delete(f + Store.Copy); File.Move(f, f + ".novo"); Check("queda no instante da troca: o que já estava pronto toma o lugar", Config.Load(f).Fps == 24 && File.Exists(f) && !File.Exists(f + ".novo")); File.WriteAllText(at("casa.json.novo"), "{\"All\":[{\"Na"); File.WriteAllText(at("undervolt.json.novo"), "{}"); Store.Rescue(dir); Check("metade de um arquivo não toma, nem um original que já foi devolvido", !File.Exists(at("casa.json")) && !File.Exists(at("undervolt.json")));
+
+                f = at("partidas.json"); Store.Write(f, "[{\"Id\":\"lua\",\"Name\":\"Lua Torta\",\"When\":\"2026-05-01 10:00:00\"}]"); string two = "[{\"Id\":\"lua\",\"Name\":\"Lua Torta\",\"When\":\"2026-05-01 10:00:00\"},{\"Id\":\"mar\",\"Name\":\"Mar de Vidro\",\"When\":\"2026-05-02 10:00:00\"}]"; Store.Write(f, two); File.WriteAllText(f, two.Substring(0, two.Length - 20)); Check("cortado no fim: volta a versão de antes", !Store.Whole(f) && Session.Load(f).Count == 1 && File.Exists(f + ".invalido"));
+                byte[] zeros = System.Text.Encoding.UTF8.GetBytes(two); for (int i = 60; i < zeros.Length; i++) zeros[i] = 0; File.WriteAllBytes(f, zeros); Check("com zeros no lugar do fim, também", Session.Load(f).Count == 1);
+                string plain = at("visto.json"); File.WriteAllText(plain, "{\"a\":[1,"); Store.Write(plain, "{}"); Check("o que estava quebrado é guardado antes de escrever por cima", File.Exists(plain + ".invalido") && File.ReadAllText(plain) == "{}");
+
+                f = at("jogos.json"); Store.Write(f, "{\"lua\":{\"Name\":\"Lua Torta\",\"Seconds\":7200,\"Matches\":3}}"); Shelf s; using (new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None)) s = new Shelf(f); s.Closed(new Found("Mar", "Steam"), 600); s.Closed(new Found("Lua", "Steam"), 60); Dictionary<string, GameInfo> g = Shelf.Read(f); Check("jogos que não abriram no começo: as horas de antes e as de agora ficam juntas", g.Count == 2 && g["lua"].Seconds == 7260 && g["lua"].Matches == 4 && g["mar"].Seconds == 600);
+
+                f = at(Diary.Name); bool ok; string page = new string('a', 20000); Diary.Edit(f, delegate(Diary d) { for (int i = 0; i < 120; i++) d.Notes.Add(new Jot { Text = i + page, Time = "2026-05-01 10:00:00" }); d.Dirty = true; }, out ok); Check("conversa com mais de dois milhões de letras grava e abre", ok && Diary.Load(f).Notes.Count == 120 && !File.Exists(f + ".invalido"));
+
+                f = at("procurado.json"); Unasked.Got(dir, "um", "1", DateTime.Now); Thread other = new Thread((ThreadStart)delegate { Unasked.Got(dir, "tres", "3", DateTime.Now); }); using (Store.Held(f)) { other.Start(); Thread.Sleep(200); Store.Write(f, "{\"um\":{\"Data\":\"1\"},\"dois\":{\"Data\":\"2\"}}"); } other.Join(); Check("dois programas mudam a mesma lista, e nenhuma mudança se perde", Unasked.Get(dir, "um").Data == "1" && Unasked.Get(dir, "dois").Data == "2" && Unasked.Get(dir, "tres").Data == "3");
+                f = at("rotinas.json"); List<Routine> l = new List<Routine> { new Routine { Request = "abre a Lua Torta", Steps = new List<string> { "abrir Lua Torta" }, Time = Store.Stamp(DateTime.Now) } }; Routine.Save(f, l); Lesson.Keep(f, "abre o Farol", new List<string> { "abrir Farol" }); Routine.Mark(f, "abre a Lua Torta", true); l = Routine.Load(f); Check("o que foi ensinado enquanto outra tarefa andava não some", l.Count == 2 && l.Find(delegate(Routine r) { return r.Request == "abre a Lua Torta"; }).Used == 1);
+
+                Stall.Edit(dir, delegate(Stall.Notes n) { n.Rule.On = true; n.Rule.Never.Add("753/Carta"); n.Rule.Approved = n.Rule.Sign; n.Sales.Add(new Sale { App = "753", Asset = "9", State = "live", Time = Store.Stamp(DateTime.Now) }); }); Stall.Edit(dir, delegate(Stall.Notes n) { n.Rule.On = false; }); File.WriteAllBytes(at(Stall.Name), new byte[900]); Stall.Notes back = Stall.Read(dir); Check("registro de vendas perdido numa queda: volta o que foi vendido e o que nunca vender, sem o sim de antes", back != null && back.Sales.Count == 1 && back.Rule.Never.Contains("753/Carta") && !back.Rule.On && back.Rule.Approved == "" && back.Said != null); Stall.Edit(dir, delegate(Stall.Notes n) { }); Check("e volta a poder ser gravado", Store.Whole(at(Stall.Name)) && !Stall.Read(dir).Rule.On);
+                Idler.Add(dir, "7", new Idler.Job { App = "9999991", Name = "Lua Torta" }); Idler.Edit(dir, delegate(Idler.Queue_ q) { q.On = true; }); Idler.Edit(dir, delegate(Idler.Queue_ q) { q.On = false; }); File.WriteAllText(at(Idler.Name), "{\"On\":true,\"Jo"); Idler.Queue_ now = Idler.Read(dir); Check("fila das horas também, e parada", now != null && now.Jobs.Count == 1 && !now.On);
+            }
+            finally { Wipe(dir); }
+        }
+    }
+}

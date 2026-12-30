@@ -155,7 +155,7 @@ namespace BoxBox
         void Wear() { Skin k = Palette.All[0].For(dark); Ui.Wear(look, k, dark); face.Dress(Form.All[0], k); }
         Style S(string n) { return (Style)look[n]; }
         TextBlock Soft(string t) { TextBlock b = new TextBlock(); b.Style = S("Soft"); b.Text = t; b.TextWrapping = TextWrapping.Wrap; b.LineHeight = 18; return b; }
-        Border Card(UIElement inside) { Border b = new Border(); b.Style = S("Card"); b.Padding = new Thickness(18, 6, 18, 6); b.Margin = new Thickness(0, 0, 0, 12); b.Child = inside; return b; }
+        Border Card(UIElement inside) { Border b = new Border(); b.Style = S("CardBox"); b.Padding = new Thickness(18, 6, 18, 6); b.Margin = new Thickness(0, 0, 0, 12); b.Child = inside; return b; }
         Border Rule() { Border b = new Border(); b.Style = S("Rule"); return b; }
         CheckBox Switch(string name, string about, string glyph, bool on, bool can, Action<bool> set)
         {

@@ -21,7 +21,7 @@ namespace BoxBox
         {
             if (lines.Count == 0) return true; string f = Path.Combine(folder, Name); try
             {
-                string end = End(f); JavaScriptSerializer j = new JavaScriptSerializer(); StringBuilder b = new StringBuilder(); foreach (Line l in lines) { string s = j.Serialize(l) + "\n"; if (end.IndexOf(s, StringComparison.Ordinal) < 0) b.Append(s); } if (b.Length == 0) return true; if (end != "" && !end.EndsWith("\n")) b.Insert(0, "\n"); /* the last time was cut in the middle: only that line is lost */
+                string end = End(f); JavaScriptSerializer j = Store.Js(); StringBuilder b = new StringBuilder(); foreach (Line l in lines) { string s = j.Serialize(l) + "\n"; if (end.IndexOf(s, StringComparison.Ordinal) < 0) b.Append(s); } if (b.Length == 0) return true; if (end != "" && !end.EndsWith("\n")) b.Insert(0, "\n"); /* the last time was cut in the middle: only that line is lost */
                 if (File.Exists(f) && new FileInfo(f).Length > Most) { string[] all = File.ReadAllLines(f); Store.Put(f, Lines(new List<string>(all).GetRange(all.Length / 2, all.Length - all.Length / 2)), false); } byte[] n = Encoding.UTF8.GetBytes(b.ToString()); using (FileStream o = new FileStream(f, FileMode.Append, FileAccess.Write, FileShare.Read)) { long was = o.Length; try { o.Write(n, 0, n.Length); o.Flush(true); } catch (IOException) { o.SetLength(was); throw; } } return true; /* it is on the disk before it leaves the conversation */
             } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
@@ -30,7 +30,7 @@ namespace BoxBox
         static string End(string f) { if (!File.Exists(f)) return ""; using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { s.Seek(-Math.Min(s.Length, 262144), SeekOrigin.End); using (StreamReader r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd(); } }
         public static List<Line> Load(string folder)
         {
-            List<Line> l = new List<Line>(); if (folder == null) return l; string f = Path.Combine(folder, Name); JavaScriptSerializer j = new JavaScriptSerializer(); try { if (File.Exists(f)) foreach (string s in File.ReadLines(f)) { if (s.Length < 5) continue; try { Line x = j.Deserialize<Line>(s); if (x != null && x.Text != null) l.Add(x); } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
+            List<Line> l = new List<Line>(); if (folder == null) return l; string f = Path.Combine(folder, Name); JavaScriptSerializer j = Store.Js(); try { if (File.Exists(f)) foreach (string s in File.ReadLines(f)) { if (s.Length < 5) continue; try { Line x = j.Deserialize<Line>(s); if (x != null && x.Text != null) l.Add(x); } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
         }
         public static bool Erase(string folder) { try { List<string> gone = new List<string>(); foreach (Line x in Load(folder)) if (x.Steps != null) gone.Add(x.Steps); File.Delete(Path.Combine(folder, Name)); Journal.Drop(folder, gone); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         /// Takes one conversation out of the file.

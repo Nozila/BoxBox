@@ -51,6 +51,7 @@ pub mod strokes;
 pub mod sums;
 pub mod talk;
 pub mod veil;
+pub mod voice;
 mod peek;
 mod prompts;
 mod rx;

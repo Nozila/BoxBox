@@ -29,6 +29,12 @@ namespace BoxBox
             List<IntPtr> l; if (!parts.TryGetValue(id, out l)) return -1; int? was = Get(id); string[] p = Row(id); Func<IntPtr, int, int> put = delegate(IntPtr o, int to) { int slot = int.Parse(p[4]); return p.Length > 5 ? At<RadeonLook.Put>(o, slot)(o, to) : At<RadeonLook.Turn>(o, slot)(o, (byte)(to > 0 ? 1 : 0)); };
             for (int i = 0; i < l.Count; i++) { int r = put(l[i], v); if (Good(r)) continue; for (int k = 0; k < i && was != null; k++) put(l[k], was.Value); return r; } return 0;
         }
+        public int Count(string id) { List<IntPtr> l; return parts.TryGetValue(id, out l) ? l.FindAll(delegate(IntPtr o) { return Read(o, Row(id)) != null; }).Count : 0; }
+        /// One by one: what somebody changed on one of them stays, and one that is off does not hold the others.
+        public int GiveBack(string id, int put, int before)
+        {
+            List<IntPtr> l; if (!parts.TryGetValue(id, out l)) return -1; string[] p = Row(id); int slot = int.Parse(p[4]), bad = 0; foreach (IntPtr o in l) { if (Read(o, p) != put) continue; int r = p.Length > 5 ? At<RadeonLook.Put>(o, slot)(o, before) : At<RadeonLook.Turn>(o, slot)(o, (byte)(before > 0 ? 1 : 0)); if (!Good(r)) bad = r; } return bad;
+        }
         public void Add(List<Dial_> to)
         {
             foreach (string t in Table) { string[] p = t.Split('|'); int? now = Get(p[0]); if (now == null) continue; if (p.Length == 5) { to.Add(CardLook.Turn(p[0], now.Value > 0)); continue; } int min = int.MinValue, max = int.MaxValue, step = 1; bool ok = true; foreach (IntPtr o in parts[p[0]]) { RadeonLook.Span s; if (!Good(At<RadeonLook.Range>(o, int.Parse(p[5]))(o, out s))) { ok = false; break; } min = Math.Max(min, s.Min); max = Math.Min(max, s.Max); step = Math.Max(step, s.Step); } Dial_ d = ok ? CardLook.Level(p[0], null, now.Value, min, max, step) : null; if (d != null) to.Add(d); }
@@ -49,6 +55,8 @@ namespace BoxBox
         int? Now(IntPtr o) { IntPtr b = Clean(Profile); try { return get(o, b) == 0 ? Marshal.ReadInt32(b, 8) : (int?)null; } finally { Marshal.FreeHGlobal(b); } }
         public int? Get(string id) { int? all = null; foreach (IntPtr o in screens) { int? v = Now(o); if (v == null || all != null && all != v) return null; all = v; } return all; }
         public int Set(string id, int v) { if (!Has(id)) return -1; int? was = Get(id); for (int i = 0; i < screens.Count; i++) { int r = Put(screens[i], v); if (r == 0) continue; for (int k = 0; k < i && was != null; k++) Put(screens[k], was.Value); return r; } return 0; }
+        public int Count(string id) { return Has(id) ? screens.FindAll(delegate(IntPtr o) { return Now(o) != null; }).Count : 0; }
+        public int GiveBack(string id, int put, int before) { if (!Has(id)) return -1; int bad = 0; foreach (IntPtr o in screens) if (Now(o) == put) { int r = Put(o, before); if (r != 0) bad = r; } return bad; }
         int Put(IntPtr o, int v) { IntPtr b = Clean(Profile); try { get(o, b); Marshal.WriteInt32(b, 8, v); return set(o, b); } finally { Marshal.FreeHGlobal(b); } }
         /// A range somebody made by hand (7) has numbers of its own, which this would lose, so then nothing is offered.
         public void Add(List<Dial_> to) { int? now = Get("arcsync"); Dial_ d = now == null ? null : CardLook.Pick("arcsync", now.Value, delegate { return true; }); if (d != null) to.Add(d); }

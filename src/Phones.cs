@@ -48,7 +48,12 @@ namespace BoxBox
         protected readonly Phone P; protected readonly Mail M; protected readonly ManualResetEvent Off = new ManualResetEvent(false); internal readonly string Mark; volatile HttpWebRequest live; readonly Queue<Slip> box = new Queue<Slip>(); bool going;
         /// Said to who passes on a message written by somebody else: that is something to read, and not an order of the owner.
         protected static string Passed { get { return Lang.T("Essa mensagem foi encaminhada, e eu não faço o que outra pessoa escreveu. Se é isso que você quer, escreva com as suas palavras."); } }
-        protected Courier(Phone p, Mail m) { P = p; M = m; Mark = p.Mark; } internal Phone Phone { get { return P; } } protected bool Over { get { return Off.WaitOne(0); } }
+        protected Courier(Phone p, Mail m) { P = p; M = m; Mark = p.Mark; } readonly AutoResetEvent up = new AutoResetEvent(false), post = new AutoResetEvent(false); protected volatile Action Cut_; /* lets go of the line that is open now */
+        /// The computer woke up, or somebody came back. What was waiting to try again tries now. slept: the line of before is dead even if nobody said so, and without this it would only be noticed after a minute or more without hearing anybody.
+        internal virtual void Back(bool slept) { up.Set(); post.Set(); if (!slept) return; HttpWebRequest q = live; if (q != null) q.Abort(); Action c = Cut_; if (c != null) c(); }
+        /// Waits, unless it was the service that asked for this long. True when it is time to stop.
+        bool Rest_(double seconds, bool told, AutoResetEvent sooner, ref int bad) { int ms = (int)(seconds * 1000); if (told) return Off.WaitOne(ms); int n = WaitHandle.WaitAny(new WaitHandle[] { Off, sooner }, ms); if (n == 1) bad = 0; return n == 0; }
+        internal Phone Phone { get { return P; } } protected bool Over { get { return Off.WaitOne(0); } }
         internal static Courier For(Phone p, Mail m) { return p.Id == "whatsapp" ? new Whats_(p, m) : p.Id == "signal" ? new Signal_(p, m) : p.Id == "telegram" ? (Courier)new Telegram_(p, m) : p.Id == "discord" ? (Courier)new Discord_(p, m) : p.Id == "slack" ? new Slack_(p, m) : p.Id == "teams" ? new Teams_(p, m) : p.Id == "matrix" ? new Matrix_(p, m) : p.Id == "mattermost" ? new Mattermost_(p, m) : p.Id == "zulip" ? new Zulip_(p, m) : p.Id == "mail" ? new Mail_(p, m) : (Courier)new Ntfy_(p, m); }
         /// Listens until it is told to stop.
         protected abstract void Run(); protected abstract void Post(Slip s); public virtual void Typing() { } internal virtual string Welcome(string who) { return Lang.T("Pronto, ") + who + Lang.T(". Este é o seu Box Box. Escreva como se falasse comigo no computador: peça um lembrete, pergunte como está a placa de vídeo ou o que tem para hoje. Só respondo a você."); } protected virtual bool Listens { get { return true; } }
@@ -56,13 +61,13 @@ namespace BoxBox
         {
             if (!Listens) return; Thread t = new Thread(delegate()
             {
-                int bad = 0; while (!Over) { DateTime from = DateTime.UtcNow; double wait; try { Run(); bad = 0; wait = 1; } catch (PhoneError e) { if (Over) return; if ((DateTime.UtcNow - from).TotalMinutes > 2) bad = 0; bad++; if (e.Final || bad == 3) M.Note(P, e.Message); if (e.Final) return; wait = e.Wait > 0 ? e.Wait : bad == 1 ? 1 : Math.Min(300, 2 << Math.Min(8, bad)); } catch (ObjectDisposedException) { return; } if (Off.WaitOne((int)(Math.Min(3600, wait) * 1000))) return; }
+                int bad = 0; while (!Over) { DateTime from = DateTime.UtcNow; double wait; bool told = false; try { Run(); bad = 0; wait = 1; } catch (PhoneError e) { if (Over) return; if ((DateTime.UtcNow - from).TotalMinutes > 2) bad = 0; bad++; if (e.Final || bad == 3) M.Note(P, e.Message); if (e.Final) return; told = e.Wait > 0; wait = e.Wait > 0 ? e.Wait : bad == 1 ? 1 : Math.Min(300, 2 << Math.Min(8, bad)); } catch (ObjectDisposedException) { return; } if (Rest_(Math.Min(3600, wait), told, up, ref bad)) return; }
             }); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start();
         }
         /// Leaves the message in the box; what does not go now is tried again for a while.
         public void Say(Slip s)
         {
-            lock (box) { box.Enqueue(s); if (going) return; going = true; } ThreadPool.QueueUserWorkItem(delegate { int bad = 0; while (true) { Slip x; lock (box) { if (box.Count == 0 || Over) { going = false; return; } x = box.Peek(); } double wait = 0; try { double late = (DateTime.Now - x.At).TotalMinutes; if (late > 5 && bad > 0 && x.Fresh) { x.Text = Lang.T("(das ") + Clock.Hour(x.At) + ") " + x.Text; x.At = DateTime.Now; } x.Again(); Post(x); bad = 0; } catch (PhoneError e) { bad++; if (e.Final) M.Note(P, e.Message); else if (bad < 9) wait = e.Wait > 0 ? e.Wait : 2 << bad; } if (wait > 0) { Off.WaitOne((int)(Math.Min(900, wait) * 1000)); continue; } bad = 0; lock (box) box.Dequeue(); } });
+            lock (box) { box.Enqueue(s); if (going) return; going = true; } ThreadPool.QueueUserWorkItem(delegate { int bad = 0; while (true) { Slip x; lock (box) { if (box.Count == 0 || Over) { going = false; return; } x = box.Peek(); } double wait = 0; bool told = false; try { double late = (DateTime.Now - x.At).TotalMinutes; if (late > 5 && bad > 0 && x.Fresh) { x.Text = Lang.T("(das ") + Clock.Hour(x.At) + ") " + x.Text; x.At = DateTime.Now; } x.Again(); Post(x); bad = 0; } catch (PhoneError e) { bad++; if (e.Final) M.Note(P, e.Message); else if (bad < 9) wait = (told = e.Wait > 0) ? e.Wait : 2 << bad; } if (wait > 0) { Rest_(Math.Min(900, wait), told, post, ref bad); continue; } bad = 0; lock (box) box.Dequeue(); } });
         }
         /// Now, on this thread, to know whether it arrived.
         internal void Now(Slip s) { s.Again(); Post(s); }
@@ -144,7 +149,7 @@ namespace BoxBox
         {
             string at = Gate ?? Ai.Get(Do("GET", "/gateway/bot", null, 15000), "url") as string; long seq = -1; bool answered = true, hello = false; object turn = new object(); using (ClientWebSocket w = line = new ClientWebSocket()) using (CancellationTokenSource stop = new CancellationTokenSource())
             {
-                w.Options.KeepAliveInterval = TimeSpan.FromSeconds(60); Action<object> send = delegate(object o) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(o)); lock (turn) w.SendAsync(new ArraySegment<byte>(b), WebSocketMessageType.Text, true, stop.Token).Wait(); }; Timer beat = null; RegisteredWaitHandle over = ThreadPool.RegisterWaitForSingleObject(Off, delegate { try { stop.Cancel(); } catch (ObjectDisposedException) { } }, null, -1, true); try
+                w.Options.KeepAliveInterval = TimeSpan.FromSeconds(60); Action<object> send = delegate(object o) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(o)); lock (turn) w.SendAsync(new ArraySegment<byte>(b), WebSocketMessageType.Text, true, stop.Token).Wait(); }; Timer beat = null; RegisteredWaitHandle over = ThreadPool.RegisterWaitForSingleObject(Off, delegate { try { stop.Cancel(); } catch (ObjectDisposedException) { } }, null, -1, true); Cut_ = delegate { try { stop.Cancel(); } catch (ObjectDisposedException) { } catch (AggregateException) { } }; try
                 {
                     if (!w.ConnectAsync(new Uri(at + (at.EndsWith("/") ? "" : "/") + "?v=10&encoding=json"), stop.Token).Wait(20000)) throw new PhoneError(0, Lang.T("O Discord não respondeu. Continuo tentando."), 0, false); byte[] buffer = new byte[16384]; MemoryStream got = new MemoryStream(); while (!Over)
                     {
@@ -158,7 +163,7 @@ namespace BoxBox
                     }
                 }
                 catch (AggregateException) { if (!Over) throw new PhoneError(0, Lang.T("A conexão com o Discord caiu. Continuo tentando."), 0, false); } catch (InvalidOperationException) { if (!Over) throw new PhoneError(0, Lang.T("A conexão com o Discord caiu. Continuo tentando."), 0, false); } catch (ArgumentException) { }
-                finally { over.Unregister(null); if (beat != null) beat.Dispose(); w.Abort(); }
+                finally { Cut_ = null; over.Unregister(null); if (beat != null) beat.Dispose(); w.Abort(); }
             }
         }
         static object[] Reverse(object[] l) { Array.Reverse(l); return l; }
@@ -205,6 +210,8 @@ namespace BoxBox
                 if (panel != null && !x.Door.On) { panel.Dispose(); panel = null; } if (panel == null && x.Door.On && Desk != null) { Board b = new Board(this, Desk, near); if (!b.Open(x.Door.Port)) b.Dispose(); else { panel = b; if (b.Port != x.Door.Port) Phones.Box.Edit(delegate(Phones y) { y.Door.Port = b.Port; }); } } if (panel != null) panel.Look(x.Door);
             }
         }
+        /// The computer woke up (slept) or the screen came back.
+        internal void Back(bool slept) { lock (on) { foreach (Courier c in on.Values) { Courier x = c; ThreadPool.QueueUserWorkItem(delegate { x.Back(slept); }); } if (panel != null && panel.Cable != null) panel.Cable.Back(slept); } }
         internal bool Hears { get { return Phones.Box.Now.Hear && Ai.Google; } }
         internal void Note(Phone p, string trouble) { Phone now = Phones.Box.Now.Get(p.Id); if (now != null && now.Trouble != trouble && now.Token == p.Token) Phones.Set(p.Id, delegate(Phone x) { x.Trouble = trouble; }); }
         internal void Paired(Phone p, string to, string user, string who) { Phones.Set(p.Id, delegate(Phone x) { if (x.Code != p.Code) return; x.To = to; x.User = user; x.Who = who; x.Code = x.CodeTime = x.Trouble = x.Show = x.Step = null; }); Look(); Courier c; lock (on) on.TryGetValue(p.Id, out c); if (c != null) c.Say(new Slip { Text = c.Welcome(who) }); }

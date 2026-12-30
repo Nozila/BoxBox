@@ -79,7 +79,7 @@ namespace BoxBox
         const string Coming = ".baixando";
         public static List<Gguf> Installed()
         {
-            List<Gguf> l = new List<Gguf>(); foreach (string home in Home == Near ? new string[] { Home } : new string[] { Home, Near }) try { if (Directory.Exists(home)) foreach (string d in Directory.GetDirectories(home)) { string f = Path.Combine(d, "modelo.json"); if (!File.Exists(f)) continue; try { Gguf g = new JavaScriptSerializer().Deserialize<Gguf>(File.ReadAllText(f)); if (g != null && g.Files != null && g.Files.Count > 0 && Clean(g.Id) && g.Id == Path.GetFileName(d) && !l.Exists(delegate(Gguf o) { return o.Id == g.Id; })) { g.where = home; if (g.Here) l.Add(g); } } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } l.Sort(delegate(Gguf a, Gguf b) { return a.Bytes.CompareTo(b.Bytes); }); return l;
+            List<Gguf> l = new List<Gguf>(); foreach (string home in Home == Near ? new string[] { Home } : new string[] { Home, Near }) try { if (Directory.Exists(home)) foreach (string d in Directory.GetDirectories(home)) { string f = Path.Combine(d, "modelo.json"); if (!File.Exists(f)) continue; try { Gguf g = Store.Js().Deserialize<Gguf>(File.ReadAllText(f)); if (g != null && g.Files != null && g.Files.Count > 0 && Clean(g.Id) && g.Id == Path.GetFileName(d) && !l.Exists(delegate(Gguf o) { return o.Id == g.Id; })) { g.where = home; if (g.Here) l.Add(g); } } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } l.Sort(delegate(Gguf a, Gguf b) { return a.Bytes.CompareTo(b.Bytes); }); return l;
         }
         /// Why the shelf could not be looked at; null when it was, or when nothing was put there yet.
         internal static string Shut()
@@ -88,7 +88,7 @@ namespace BoxBox
         }
         public static Gguf Get(string id) { return Installed().Find(delegate(Gguf g) { return g.Id == id; }); }
         static bool Clean(string id) { return id != null && Regex.IsMatch(id, @"^[a-z0-9][a-z0-9._-]{1,80}$") && !id.Contains(".."); }
-        public void Keep() { Store.Write(Card, new JavaScriptSerializer().Serialize(this)); }
+        public void Keep() { Store.Write(Card, Store.Js().Serialize(this)); }
         /// Erases only what was downloaded for this model.
         public bool Erase() { try { if (!Directory.Exists(Folder)) return true; File.Delete(Card); if (!EraseBoost()) return false; foreach (Slab x in Files) { Slab p = x; File.Delete(At(p)); File.Delete(At(p) + Coming); } if (Directory.GetFileSystemEntries(Folder).Length == 0) Directory.Delete(Folder); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
 

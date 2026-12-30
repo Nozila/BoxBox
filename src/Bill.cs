@@ -25,13 +25,13 @@ namespace BoxBox
         {
             get { lock (gate) { if (folder == null) return new Bill(); string f = Path.Combine(folder, Name); try { DateTime t = File.Exists(f) ? File.GetLastWriteTimeUtc(f) : DateTime.MinValue; if (now != null && t == stamp) return now; now = Read(f); stamp = t; } catch (IOException) { } catch (UnauthorizedAccessException) { } return now ?? new Bill(); } }
         }
-        static Bill Read(string f) { Bill b = null; try { if (File.Exists(f)) b = new JavaScriptSerializer().Deserialize<Bill>(Store.Text(f)); } catch (ArgumentException) { } catch (InvalidOperationException) { } b = b ?? new Bill(); b.Repair(); return b; }
+        static Bill Read(string f) { Bill b = null; try { if (File.Exists(f)) b = Store.Js().Deserialize<Bill>(Store.Text(f)); } catch (ArgumentException) { } catch (InvalidOperationException) { } b = b ?? new Bill(); b.Repair(); return b; }
         /// Never in the way of an answer: when the disk refuses, that call goes uncounted.
         public static bool Edit(Action<Bill> change)
         {
             string at; lock (gate) at = folder; if (at == null || !Directory.Exists(at)) return false; using (Mutex m = new Mutex(false, "BoxBox.Bill"))
             {
-                bool mine = false; try { try { mine = m.WaitOne(1500); } catch (AbandonedMutexException) { mine = true; } if (!mine) return false; string f = Path.Combine(at, Name); Bill b = Read(f); change(b); b.Repair(); string old = Key(Clock().AddDays(-Keep)); b.List.RemoveAll(delegate(Used u) { return string.CompareOrdinal(u.Day, old) < 0; }); DateTime now_ = Clock(); b.Ticks.RemoveAll(delegate(Tick t) { return t == null || Math.Abs((now_ - Store.Time(t.At)).TotalSeconds) >= 60; }); b.Rests.RemoveAll(delegate(Rest r) { return (now_ - Store.Time(r.Until)).TotalHours > 24; }); b.Told.RemoveAll(delegate(Quota q) { return (now_ - Store.Time(q.At)).TotalHours > 48; }); bool ok = Store.Write(f, new JavaScriptSerializer().Serialize(b)); lock (gate) now = null; return ok; }
+                bool mine = false; try { try { mine = m.WaitOne(1500); } catch (AbandonedMutexException) { mine = true; } if (!mine) return false; string f = Path.Combine(at, Name); Bill b = Read(f); change(b); b.Repair(); string old = Key(Clock().AddDays(-Keep)); b.List.RemoveAll(delegate(Used u) { return string.CompareOrdinal(u.Day, old) < 0; }); DateTime now_ = Clock(); b.Ticks.RemoveAll(delegate(Tick t) { return t == null || Math.Abs((now_ - Store.Time(t.At)).TotalSeconds) >= 60; }); b.Rests.RemoveAll(delegate(Rest r) { return (now_ - Store.Time(r.Until)).TotalHours > 24; }); b.Told.RemoveAll(delegate(Quota q) { return (now_ - Store.Time(q.At)).TotalHours > 48; }); bool ok = Store.Write(f, Store.Js().Serialize(b)); lock (gate) now = null; return ok; }
                 catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } finally { if (mine) m.ReleaseMutex(); }
             }
         }

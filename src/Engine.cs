@@ -381,12 +381,12 @@ namespace BoxBox
 
         public static Config Load(string file)
         {
-            try { if (File.Exists(file)) { if (!Store.Whole(file)) throw new InvalidDataException(); return Parse(File.ReadAllText(file)); } }
-            catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } try { if (Store.Whole(file + Store.Copy)) return Parse(File.ReadAllText(file + Store.Copy)); } catch (Exception) { } /* the settings of a moment before are better than none */ }
+            Store.Rescue(Path.GetDirectoryName(Path.GetFullPath(file))); bool open = true; try { if (Store.There(file)) { string s = Store.Text(file); if (!Store.Sound(s)) throw new InvalidDataException(); return Parse(s); } } catch (IOException) { open = false; } catch (UnauthorizedAccessException) { open = false; } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            if (!open || File.Exists(file)) { try { if (Store.Whole(file + Store.Copy)) return Parse(File.ReadAllText(file + Store.Copy)); } catch (Exception) { } /* the settings of a moment before are better than none */ }
             Config c = Parse(""); c.Language = "auto"; return c;
         }
-        public static Config Parse(string json) { Config c = new JavaScriptSerializer().Deserialize<Config>(json) ?? new Config(); c.Repair(); return c; }
-        public string Json() { return new JavaScriptSerializer().Serialize(this); }
+        public static Config Parse(string json) { Config c = Store.Js().Deserialize<Config>(json) ?? new Config(); c.Repair(); return c; }
+        public string Json() { return Store.Js().Serialize(this); }
         public Config Clone() { return Parse(Json()); }
     }
 

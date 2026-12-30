@@ -24,6 +24,7 @@ namespace BoxBox
         // What an answer that takes time, or a tool of the AI, uses to act: the diary on the disk, the settings, the program near the clock.
         public List<string> Files = new List<string>(), Made = new List<string>(); /* Files: what came with the message; Made: what was created to answer it */ public bool Spoken; /* it came by voice, and may have been misheard */ public string Far; /* asked from a phone that may not touch this computer: what to say instead */ public bool Away; /* asked from a phone, wherever it is */ public bool Alone; /* a scheduled task is being done, with nobody there */ public Func<Diary> Read; public Action<Action<Diary>> Edit; public bool Unsaved; /* the last Edit did not reach the disk */ public Action<Action<Config>> Apply; public Action<int> Command; public Func<int, string> Heard; public Action<string> Step;
         /// The same, for a piece of work done with nobody there.
+        public bool Lent; /* the sentence was written by the AI, or belongs to a task that runs by itself: it is not the person telling something */ internal Around Lend() { Around x = (Around)MemberwiseClone(); x.Lent = true; return x; }
         public Around Apart() { Around x = (Around)MemberwiseClone(); x.Alone = true; x.Step = null; return x; } } // Heard: what was said around in the last seconds; Step: what is taking time
 
     /// Understands a request and answers it with fixed rules: the same question always gets the same kind of answer, and
@@ -116,8 +117,8 @@ namespace BoxBox
         }
         static Reply Kept(string text, string all, Diary d, Around a)
         {
-            string s = After(text, "(?:pode )?(?:lembre-se|lembra|guarda|guarde|memoriza|memorize|aprende|aprenda) (?:de )?que"); if (!string.IsNullOrEmpty(s)) return new Reply(Learn(d, s, a.Now));
-            s = After(text, "(?:eu )?moro em"); if (!string.IsNullOrEmpty(s) && s.Length <= 60) { d.City = Talk.Upper(s); d.Dirty = true; return new Reply(Lang.T("Certo, você mora em ") + d.City + Lang.T(". Uso isso para a previsão do tempo.")); }
+            string s = After(text, "(?:pode )?(?:lembre-se|lembra|guarda|guarde|memoriza|memorize|aprende|aprenda) (?:de )?que"); bool theirs = !a.Lent; if (!string.IsNullOrEmpty(s) && !theirs) return new Reply(Lang.T("Só você pode me contar isso, numa conversa.")); if (!string.IsNullOrEmpty(s)) return new Reply(Learn(d, s, a.Now));
+            s = After(text, "(?:eu )?moro em"); if (!string.IsNullOrEmpty(s) && s.Length <= 60 && !theirs) return new Reply(Lang.T("Só você pode me contar isso, numa conversa.")); if (!string.IsNullOrEmpty(s) && s.Length <= 60) { d.City = Talk.Upper(s); d.Dirty = true; return new Reply(Lang.T("Certo, você mora em ") + d.City + Lang.T(". Uso isso para a previsão do tempo.")); }
             if (d.Memories.Count > 0 && Regex.IsMatch(all, "^ (?:esquece|esqueca|esquecer|apaga|apague) tudo (?:sobre mim|(?:o )?que voce (?:sabe|lembra|guardou|aprendeu)(?: sobre mim| de mim)?) $")) { Reply w = new Reply(Lang.T("Isso não tem volta, então abri a memória: lá você vê tudo e apaga o que quiser.")); w.Page = "mind"; return w; }
             s = After(text, "(?:esquece|esqueca|esquecer) (?:de )?(?:que|sobre|o|a)"); if (!string.IsNullOrEmpty(s)) { int f = Spoken(d, s); if (f < 0) return new Reply(Lang.T("Não tenho nada guardado sobre isso.")); string gone = d.Memories[f].Text; Forget(d, f); return new Reply(Lang.T("Esqueci: ") + Talk.Lower(gone) + "."); }
             if (Regex.IsMatch(all, "^ (?:o que voce (?:sabe|lembra)(?: sobre mim| de mim)?|minhas memorias|suas memorias) $")) return new Reply(d.Memories.Count == 0 ? Lang.T("Você ainda não me pediu para guardar nada. Diga, por exemplo: lembra que minha placa tem 6 GB.") : Lang.T("Eu sei que:") + Bullets(d.Memories, 8));
@@ -314,7 +315,7 @@ namespace BoxBox
             }
             catch (WebException e) { HttpWebResponse r = e.Response as HttpWebResponse; why = r != null ? Lang.T("A página respondeu com erro ") + (int)r.StatusCode + "." : Lang.T("Não consegui acessar a internet agora."); return null; } catch (IOException) { why = Lang.T("A conexão caiu no meio. Tente de novo."); return null; } catch (NotSupportedException) { why = Lang.T("Esse endereço não está certo."); return null; }
         }
-        static Dictionary<string, object> Read(string json) { return new JavaScriptSerializer().DeserializeObject(json) as Dictionary<string, object> ?? new Dictionary<string, object>(); }
+        static Dictionary<string, object> Read(string json) { return Store.Js().DeserializeObject(json) as Dictionary<string, object> ?? new Dictionary<string, object>(); }
         static double D(object o) { return o == null ? double.NaN : Convert.ToDouble(o, CultureInfo.InvariantCulture); }
         static string R(object o) { double v = D(o); return double.IsNaN(v) ? "?" : v.ToString("0", Talk.Br); }
         static string Safe(Func<string> ask, string fail) { try { return ask() ?? fail; } catch (WebException) { return Lang.T("Não consegui acessar a internet agora."); } catch (IOException) { return fail; } catch (KeyNotFoundException) { return fail; } catch (InvalidCastException) { return fail; } catch (FormatException) { return fail; } catch (ArgumentException) { return fail; } catch (NullReferenceException) { return fail; } catch (InvalidOperationException) { return fail; } }
