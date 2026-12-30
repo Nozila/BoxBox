@@ -7,6 +7,14 @@ namespace BoxBox
     /// The AIs somebody can choose: what each refusal says, which one suits a computer, what is known of each, and the agents made by others.
     static partial class Tests
     {
+        /// Each computer gets the one that suits it, with the reason; only what was measured has a number; and nothing comes from an account of a stranger.
+        static void Advice_()
+        {
+            Func<string, string> pick = delegate(string s) { string[] p = s.Split(' '); Gguf slow = p.Length < 5 ? null : new Gguf { Id = "lenta", Speed = double.Parse(p[4], System.Globalization.CultureInfo.InvariantCulture) }; if (slow != null) slow.Files.Add(new Slab { Bytes = long.Parse(p[5]) << 20 }); Gguf.Pick g = Gguf.Advise(double.Parse(p[0]), double.Parse(p[1]), long.Parse(p[2]) << 30, p[3] == "s", slow); return g == null ? "nenhuma" : g.G.Id; };
+            Table("a IA que cabe em cada computador (GB da placa, da memória e do disco, se ela saiu da placa, e a que está em uso com a velocidade medida)", new string[] { "6 16 500 n|mage-4b", "24 64 500 n|mage-4b", "3 16 500 n|qwen3-1.7b", "0 16 500 n|qwen3-1.7b", "6 16 500 s|qwen3-1.7b", "0 4 500 n|nenhuma", "6 16 2 n|nenhuma", "6 16 500 n 3.5 2600|granite-3b", "6 16 500 n 30 6000|mage-4b", "6 16 500 n 2 1000|nenhuma" }, pick);
+            foreach (double v in new double[] { 0, 2, 4, 6, 8, 12, 24 }) { Gguf.Pick p = Gguf.Advise(v, 32, long.MaxValue, false, null); Check("com o motivo em uma frase, " + v + " GB: " + (p == null ? "" : p.Why), p != null && p.Why.EndsWith(".") && p.Why.Split('.').Length < 4 && p.Why.Length < 170); } Check("lenta aqui: diz a velocidade medida", Gguf.Advise(6, 16, long.MaxValue, false, new Gguf { Id = "x", Speed = 3.5, Files = new List<Slab> { new Slab { Bytes = 2600L << 20 } } }).Why.Contains("3,5"));
+            string bad = ""; foreach (Gguf g in Gguf.Shelf_) { bool has = Gguf.Trials.ContainsKey(g.Id), number = System.Text.RegularExpressions.Regex.IsMatch(g.Worth, @"\d"); if (has != number || !has && !g.Worth.StartsWith("Ainda não testado")) bad += g.Id + " "; } Check("número só na que foi medida " + bad, bad == ""); Gguf fake = new Gguf { Id = "mage-4b", Repo = "alguem/Mage-GGUF", Rev = new string('a', 40) }; fake.Files.Add(new Slab { Name = "m.gguf", Bytes = 5, Print = new string('b', 64) }); Check("arquivo de conta desconhecida não é baixado nem herda a nota da original", fake.Fetch(null, null).Contains("Não baixei") && !System.Text.RegularExpressions.Regex.IsMatch(fake.Worth, @"\d"));
+        }
         static void Refusals_()
         {
             string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<bool> playing = Motor.Playing; DateTime now = new DateTime(2026, 12, 29, 15, 0, 0); try

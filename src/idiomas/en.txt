@@ -481,7 +481,6 @@
 , no teto de temperatura	, at the temperature cap
 , núcleo mais cheio a 	, busiest core at 
 , o dia todo	, all day
-, o recomendado para o seu computador	, recommended for your computer
 , os mais novos primeiro:	, newest first:
 , ou toque no microfone e fale direto.	, or tap the microphone and just talk.
 , para 	, to 
@@ -4822,8 +4821,6 @@ saber se terminou: às vezes diz que fez sem ter feito	knowing if it finished: i
 Ainda não testado usando o computador.	Not tested using the computer yet.
  Não entende imagens, então não enxerga programas que só mostram desenho.	 It does not understand images, so it cannot see programs that only show a drawing.
 Usando o computador, terminou 	Using the computer, it finished 
- pedidos no nosso teste. Bom em 	 requests in our test. Good at 
-. Nem tão bom em 	. Not as good at 
  sites e nenhum tinha isso escrito com clareza. A busca ficou aberta no navegador.	 sites and none had it clearly written. The search stayed open in the browser.
 Pelo calor	By heat
 Máximo só quando esquenta	Max only when it gets hot
@@ -8297,3 +8294,24 @@ Trocar o modelo: 	Replace the model:
 Escolha o modelo que entra no lugar de 	Choose the model that takes the place of 
 . O teto e as permissões ficam.	. The ceiling and the permissions stay.
 Também sem internet, com a chave recusada ou com o modelo fora do catálogo.	Also without internet, with the key refused or with the model gone from the catalog.
+usar programas olhando a tela	using programs by looking at the screen
+pedidos com pressa: pensa antes de cada passo	requests in a hurry: it thinks before each step
+ pedidos no nosso teste, em telas de exemplo	 requests in our test, on example screens
+, e nunca disse que terminou sem ter terminado	, and never said it had finished without having
+, e em 	, and in 
+ disse que terminou sem ter terminado	 it said it had finished without having
+. Boa em 	. Good at 
+. Nem tão boa em 	. Not so good at 
+A que está em uso escreveu a 	The one in use wrote at 
+ tokens por segundo aqui, mais devagar do que se lê; esta é mais leve.	 tokens per second here, slower than people read; this one is lighter.
+A IA está no processador deste computador, e esta é a mais leve.	The AI is on the processor of this computer, and this is the lightest one.
+Sem uma placa de vídeo para a IA, esta é a mais leve para o processador.	Without a graphics card for the AI, this is the lightest one for the processor.
+Nenhuma cabe inteira nos 	None fits whole in the 
+ GB da sua placa, e esta é a mais leve.	 GB of your card, and this is the lightest one.
+Cabe nos 	It fits in the 
+ GB da sua placa e 	 GB of your card and 
+foi a que melhor usou o computador no nosso teste, entre as que cabem.	it used the computer best in our test, among the ones that fit.
+é a mais completa que cabe; ainda não foi testada usando o computador.	is the most complete one that fits; it has not been tested using the computer yet.
+Este arquivo não vem da conta de quem fez o modelo. Não baixei.	This file does not come from the account of who made the model. I did not download it.
+, a recomendada para o seu computador	, the one recommended for your computer
+Baixar e usar	Download and use
