@@ -10093,3 +10093,95 @@ Posso rodar os testes da padaria?	Can I run the bakery tests?
 Quem acompanha	Who follows
 Som que chegou nos últimos segundos	Sound that came in over the last few seconds
 Feito 	Done 
+Ao desligar	If you turn it off
+Ligue para voltar a comandar.	Turn it on to take control again.
+Estas páginas estão fora do menu. Voltam ao ligar.	These pages are out of the menu. They come back when you turn it on.
+Sem números sobre o jogo, sem gravação e sem modo de jogo.	No numbers over the game, no recording and no game mode.
+Eu paro de mexer em energia, ventoinhas, temperatura e carga. A faixa da barra de tarefas some.	I stop changing power, fans, temperature and charging. The taskbar strip goes away.
+As cores do teclado e dos aparelhos com luz deixam de seguir o Box Box.	The colors of the keyboard and of lit devices stop following Box Box.
+As páginas saem do menu. Os lembretes ainda tocam pelo Agente.	The pages leave the menu. Reminders still ring through the Agent.
+As páginas saem do menu e os lembretes param de tocar.	The pages leave the menu and reminders stop ringing.
+Contando o que está guardado…	Counting what is kept…
+Não consegui contar o que está guardado.	I could not count what is kept.
+memória	memory
+memórias	memories
+tarefa ensinada	taught task
+tarefas ensinadas	taught tasks
+teste	test
+testes	tests
+mudança	change
+mudanças	changes
+nota	note
+notas	notes
+item de compra	shopping item
+itens de compra	shopping items
+receita	recipe
+receitas	recipes
+Nada guardado ainda.	Nothing kept yet.
+Continua guardado: 	Still kept: 
+A tela, os arquivos e o som dele, no navegador.	Its screen, files and sound, in the browser.
+O GitHub não respondeu. Confira a internet.	GitHub did not answer. Check the internet.
+Nenhuma guardada	None kept
+Ainda não	Not yet
+Atualizar a parte com permissão	Update the part with permission
+É ela que lê o FPS e ajusta a placa. Desligada, o Windows pergunta a cada versão.	It reads the FPS and adjusts the graphics card. Off, Windows asks at every version.
+A cada duas semanas, do projeto Ludusavi no GitHub. Só texto, e nada seu é enviado.	Every two weeks, from the Ludusavi project on GitHub. Only text, and nothing of yours is sent.
+Driver, jogos da Steam e modelos da sua IA, quando você abre a página deles. Nunca com um jogo aberto.	Drivers, Steam games and models of your AI, when you open their page. Never with a game open.
+Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede, liga ou abre algo que precisa dela: tempo, cotação, agenda, amigos, preços e fichas de jogos e a inteligência artificial com a sua chave. A versão nova, a lista de onde ficam os salvos e as novidades de drivers, jogos e modelos vêm sozinhas, e dá para desligar nesta página.	Matches, crashes, conversations and what Box Box learned stay only on this computer. Box Box uses the internet only when you ask, turn on or open something that needs it: weather, exchange rates, calendar, friends, game prices and details, and artificial intelligence with your key. The new version, the list of where saves are and the news about drivers, games and models come by themselves, and you can turn them off on this page.
+de memória agora	of memory now
+do processador, em média	of the processor, on average
+no disco	on the disk
+Medindo a pasta…	Measuring the folder…
+Não consegui ler a pasta.	I could not read the folder.
+Modelos e vozes	Models and voices
+Jogos e medições	Games and measurements
+Abriu em 	Opened in 
+Procura uma vez por dia no GitHub, e volta atrás se a nova não abrir.	Looks once a day on GitHub, and goes back if the new one does not open.
+Vale na próxima vez que o Box Box abrir.	Applies the next time Box Box opens.
+Modo, temperaturas e ventoinhas ao vivo. Some em tela cheia.	Mode, temperatures and fans, live. Hidden in full screen.
+Um minuto, na tela de verdade.	One minute, on the real screen.
+Grátis com ou sem café. Nada muda para quem apoia.	Free with or without a coffee. Nothing changes for supporters.
+Como fica a sua barra de tarefas	How your taskbar looks
+Modo, temperaturas, limites e ventoinhas ao vivo. Some quando algo está em tela cheia.	Mode, temperatures, limits and fans, live. Hidden when something is in full screen.
+A de antes, guardada aqui	The one before, kept here
+A próxima	The next one
+Quando sair uma nova	When a new one comes out
+Procuro uma vez por dia no GitHub, e volto atrás se ela não abrir.	I look once a day on GitHub, and go back if it does not open.
+Ficam só neste computador.	It stays only on this computer.
+Quando uso a internet	When I use the internet
+Falta conectar o celular ao Painel	The phone is not connected to the Panel yet
+Os passos estão logo abaixo.	The steps are right below.
+Ver os passos	See the steps
+Falta terminar de ligar: 	Not finished connecting: 
+ parou	 stopped
+O código venceu. Crie outro para continuar.	The code expired. Create another one to continue.
+Pôr a chave	Enter the key
+Conversa e avisos. Leva uns 2 minutos.	Chat and alerts. Takes about 2 minutes.
+Mensagem direta de um bot só seu.	Direct messages from a bot of your own.
+Só avisos, sem criar conta.	Alerts only, with no account.
+Por Bluetooth, sem app e sem internet.	Over Bluetooth, with no app and no internet.
+Em um espaço onde você instala apps.	In a workspace where you can install apps.
+Conta do trabalho ou da escola.	Work or school account.
+Pelo Element, com conta só para mim.	Through Element, with an account just for me.
+Um bot no servidor da sua equipe.	A bot on your team's server.
+Um bot só seu na sua organização.	A bot of your own in your organization.
+Em Recado para mim. Não oficial.	In Note to Self. Not official.
+Só avisos, para o seu próprio e-mail.	Alerts only, to your own email.
+Ou converse por um app que você já usa	Or chat through an app you already use
+Ligar mais um	Connect one more
+Vale por 	Works through 
+Ligar o Painel	Turn on the Panel
+Mais pelo Painel	More through the Panel
+Ver a tela, trocar arquivos e acompanhar as sessões de IA só funcionam por ele.	Seeing the screen, sharing files and following AI sessions only work through it.
+As partes do Box Box. Desligue as que você não usa.	The parts of Box Box. Turn off the ones you do not use.
+O atalho e a voz param de atender, e eu não uso mais programas por você.	The shortcut and the voice stop answering, and I no longer use programs for you.
+A de antes fica aqui depois de cada troca	The one before stays here after each change
+A mais nova	The latest one
+Ainda não saiu	Not out yet
+Ao ligar o computador, só aparece depois que você abrir o Box Box.	When the computer starts, it only shows after you open Box Box.
+Assim fica a barra de tarefas ao ligar o computador.	This is the taskbar when the computer starts.
+Conversas, ajustes e o programa	Conversations, settings and the program
+Última vez: 	Last time: 
+Não consegui ler o que está ligado	I could not read what is connected
+O arquivo está ocupado. O que já estava ligado continua funcionando.	The file is busy. What was already connected keeps working.
+Sua própria conversa. Não oficial.	Your own chat. Not official.
