@@ -115,7 +115,9 @@ namespace BoxBox
         void Part() { if (over == null) return; over.Activated -= Follow_; over.Deactivated -= Follow_; over = null; }
         void Follow_(object o, EventArgs e) { Follow(); }
         /// Nothing runs with the drawing out of the screen or with another program in front.
-        void Follow() { bool on = !sample && IsVisible && over != null && over.IsActive && over.WindowState != WindowState.Minimized; if (on) { Pressed.Join(this); if (!timer.IsEnabled) timer.Start(); } else { timer.Stop(); Pressed.Leave(this); foreach (Cap c in caps) if (c.Sunk > 0 || c.To > 0) { c.Sunk = c.To = 0; Draw(c); } moving = false; } if (IsVisible) Tint(); }
+        void Follow() { bool on = !sample && IsVisible && over != null && over.IsActive && over.WindowState != WindowState.Minimized; if (on) { Pressed.Join(this); if (!timer.IsEnabled) timer.Start(); } else { timer.Stop(); Pressed.Leave(this); if (!sample) foreach (Cap c in caps) if (c.Sunk > 0 || c.To > 0) { c.Sunk = c.To = 0; Draw(c); } moving = false; } if (IsVisible) Tint(); }
+        /// How far down a key is, from 0 to 1; only the tests ask.
+        internal double SunkAt(int scan) { foreach (Cap c in caps) if (c.Of.Scan == scan) return c.Sunk; return -1; }
         internal bool Runs { get { return timer.IsEnabled; } }
         internal void Wake() { foreach (Cap c in caps) { double to = Pressed.Down.Contains(c.Of.Scan) ? 1 : 0; if (to != c.To) { c.To = to; moving = true; } } if (moving) Beat(); }
         /// Goes down at once and comes back a little slower, as a key does.
