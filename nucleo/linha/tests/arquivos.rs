@@ -3,6 +3,8 @@
 use boxbox_agente::diary::{Diary, How};
 use boxbox_agente::shelf::{answered, asked, order, waits, Reply};
 use boxbox_agente::clock::Moment;
+use boxbox_agente::english;
+use boxbox_agente::lang::{en, within};
 use boxbox_linha::drawer::Drawer;
 use boxbox_linha::{home, papers};
 use std::fs::{create_dir_all, read_dir, read_to_string, remove_dir_all, rename, write, File};
@@ -42,6 +44,7 @@ fn same(s: &str, root: &Path) -> String {
     let root = root.display().to_string();
     let s = s.replace(&format!("{root}{}", std::path::MAIN_SEPARATOR), "~/").replace(&root, "~").replace('\\', "/").replace('\n', " / ");
     let (c, mut o, mut i) = (s.chars().collect::<Vec<char>>(), String::new(), 0);
+    const MONTHS: &str = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec";
     let shape = |i: usize, of: &str| c.len() >= i + of.len() && of.chars().zip(&c[i..]).all(|(o, c)| if o == '0' { c.is_ascii_digit() } else { o == *c });
     while i < c.len() {
         if shape(i, "00/00/0000") {
@@ -50,6 +53,9 @@ fn same(s: &str, root: &Path) -> String {
         } else if shape(i, "0000-00") && !shape(i, "0000-000") {
             o += "MÊS";
             i += 7;
+        } else if let Some(n) = [12, 11].into_iter().find(|n| c.len() >= i + n && MONTHS.contains(&c[i..i + 3].iter().collect::<String>()) && (shape(i + 3, " 00, 0000") && *n == 12 || shape(i + 3, " 0, 0000") && *n == 11)) {
+            o += "DIA";
+            i += n;
         } else {
             o.push(c[i]);
             i += 1;
@@ -72,6 +78,8 @@ fn disk(files: &str, all: &str) -> String {
     for x in all.split('¦') {
         let (how, rest) = x.trim().split_once(' ').expect("what to do");
         let says = if how == "diz" {
+            let turned = if en() { english::turn(rest) } else { None };
+            let (said, rest) = (rest, turned.as_deref().unwrap_or(rest));
             let says = match answered(rest, &mut d, now) {
                 Some(Reply::Says(says)) => says,
                 Some(Reply::Goes(wish)) => {
@@ -80,7 +88,7 @@ fn disk(files: &str, all: &str) -> String {
                 }
                 None => asked(rest, &mut d, now).map_or_else(|| "nada".to_owned(), |f| drawer.files(&f, now)),
             };
-            d.heard(true, rest, now, &How::default());
+            d.heard(true, said, now, &How::default());
             says
         } else {
             let mut p = rest.split(';').chain(["", ""]);
@@ -112,10 +120,10 @@ fn moves_files_like_the_csharp() {
     let (mut seen, mut wrong) = (0, Vec::new());
     for line in include_str!("../../casos/comuns.txt").lines() {
         let f: Vec<String> = line.split('\t').map(|s| s.replace("\\\\", "\\")).collect();
-        if f.get(1).is_none_or(|k| k != "disco") {
+        if f.get(1).is_none_or(|k| !k.starts_with("disco")) {
             continue;
         }
-        let got = disk(&f[2], &f[3]);
+        let got = within(f[1] != "disco", || disk(&f[2], &f[3]));
         seen += 1;
         if got != f[0] {
             wrong.push(format!("{line}\n    -> {got}"));

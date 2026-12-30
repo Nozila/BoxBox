@@ -8,8 +8,10 @@ use boxbox_agente::diary::Diary;
 use boxbox_agente::facts::{days, days_at, place, place_at, rate, rate_at, Decimal, NO_RATE, NO_SKY};
 use boxbox_agente::json::Json;
 use boxbox_agente::kit::House;
+use boxbox_agente::lang::t;
 use boxbox_agente::page;
 use boxbox_agente::shelf::{order, Files};
+use boxbox_agente::tr;
 
 /// How much of a page is given at once.
 const PAGE: usize = 3500;
@@ -39,7 +41,7 @@ const NOWHERE: &str = "Não achei as suas pastas neste computador.";
 
 impl Errands<'_> {
     fn with(&self, what: impl FnOnce(&Drawer) -> String) -> String {
-        self.drawer.map_or_else(|| NOWHERE.to_owned(), what)
+        self.drawer.map_or_else(|| t(NOWHERE), what)
     }
 
     /// What waited for a yes, and got it.
@@ -79,7 +81,7 @@ impl House for Errands<'_> {
 
     fn weather(&self, city: &str, most: i64) -> String {
         let ask = || {
-            let Some(at) = place(&(self.get)(&place_at(city))?).ok_or(NO_SKY)? else { return Ok(format!("Não achei a cidade {city}.")) };
+            let Some(at) = place(&(self.get)(&place_at(city))?).ok_or(NO_SKY)? else { return Ok(tr!("Não achei a cidade {}.", city)) };
             Ok(days(&(self.get)(&days_at(&at.1, most))?, &at.0).unwrap_or_else(|| NO_SKY.to_owned()))
         };
         ask().unwrap_or_else(|why: String| why)
@@ -98,11 +100,11 @@ impl House for Errands<'_> {
     }
 
     fn make(&self, kind: &str, name: &str, text: &str) -> Result<String, String> {
-        self.drawer.ok_or_else(|| NOWHERE.to_owned())?.make(kind, name, text)
+        self.drawer.ok_or_else(|| t(NOWHERE))?.make(kind, name, text)
     }
 
     fn order(&self, what: &str, names: &str, to: &str) -> Result<(&'static str, Json, String), String> {
-        self.drawer.ok_or_else(|| NOWHERE.to_owned())?.order(what, names, to)
+        self.drawer.ok_or_else(|| t(NOWHERE))?.order(what, names, to)
     }
 
     fn shift(&self, tool: &str, data: &Json) -> String {

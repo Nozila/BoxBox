@@ -3,6 +3,8 @@
 use crate::clock::{when, Moment};
 use crate::diary::{is, said, time};
 use crate::json::Json;
+use crate::lang::t;
+use crate::tr;
 use crate::recall::find;
 use crate::rx::{rx, Rx};
 use crate::talk::{after, prefix, upper};
@@ -53,14 +55,14 @@ pub(crate) fn tell(about: &str, lines: &[Json], now: Moment) -> String {
     let all = pair(lines);
     let got = found(about, &all, 4);
     let mut s = match got.len() {
-        0 => return "Não achei nada sobre isso nas nossas conversas.".to_owned(),
-        1 => "Achei uma conversa:".to_owned(),
-        n => format!("Achei {n} conversas:"),
+        0 => return t("Não achei nada sobre isso nas nossas conversas."),
+        1 => t("Achei uma conversa:"),
+        n => tr!("Achei {} conversas:", n),
     };
     for e in got {
         s += "\n• ";
         if let Some(at) = e.at {
-            let year = if at.date().0 == now.date().0 { String::new() } else { format!(" de {}", at.date().0) };
+            let year = if at.date().0 == now.date().0 { String::new() } else { tr!(" de {}", at.date().0) };
             s += &format!("{}{year}: ", upper(&when(at, now)));
         }
         if !e.mine.is_empty() {

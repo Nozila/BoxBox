@@ -2,10 +2,12 @@
 //! moved. `Drawer` and `Shift` of the C#. It only works in the six folders of the person, writes over nothing and erases nothing, and the
 //! list of where everything was goes to the disk before the first file does.
 use crate::{home, made, papers, store};
-use boxbox_agente::clock::Moment;
+use boxbox_agente::clock::{whole_date, Moment};
 use boxbox_agente::json::Json;
+use boxbox_agente::lang::t;
 use boxbox_agente::shelf::{self, action, clean, has, kind, label, many, question, secret, size, sought, Files, FOLDERS};
 use boxbox_agente::talk::is_in;
+use boxbox_agente::tr;
 use boxbox_sistema::{trash, turn};
 use std::collections::{HashSet, VecDeque};
 use std::fs::{self, File, Metadata, OpenOptions};
@@ -20,8 +22,12 @@ const KEPT: usize = 20;
 const ONLY: &str = "Só mexo em arquivos de Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas.";
 const BUSY: &str = "Outra parte do Box Box está mexendo em arquivos agora. Não mexi em nada; tente de novo quando ela terminar.";
 
-/// How the system is called when it says no.
-const SYSTEM: &str = if cfg!(windows) { "o Windows" } else { "o sistema" };
+const STUCK: [&str; 2] = if cfg!(windows) {
+    [" está em uso ou o Windows não deixou mexer. Feche e diga de novo “desfaz os arquivos”.", " estão em uso ou o Windows não deixou mexer. Feche e diga de novo “desfaz os arquivos”."]
+} else {
+    [" está em uso ou o sistema não deixou mexer. Feche e diga de novo “desfaz os arquivos”.", " estão em uso ou o sistema não deixou mexer. Feche e diga de novo “desfaz os arquivos”."]
+};
+const NONE: &str = if cfg!(windows) { "Não mexi em nenhum: estão em uso, mudaram de lugar ou o Windows não deixou." } else { "Não mexi em nenhum: estão em uso, mudaram de lugar ou o sistema não deixou." };
 
 /// Something that sends a file to the trash, and says whether it went.
 type Bin = fn(&Path, Moment) -> bool;
@@ -221,11 +227,11 @@ impl Drawer {
     /// Why this one is not touched. None when it may be.
     fn bad(&self, file: &Path) -> Option<String> {
         if !self.inside(file) {
-            return Some(ONLY.to_owned());
+            return Some(t(ONLY));
         }
         match file.symlink_metadata() {
-            Ok(m) if m.is_file() => apart(file, &m).then(|| if cfg!(windows) { "Esse arquivo é do Windows ou está escondido. Eu não mexo.".to_owned() } else { "Esse arquivo está escondido. Eu não mexo.".to_owned() }),
-            _ => Some(format!("Não achei o arquivo {}.", name(file))),
+            Ok(m) if m.is_file() => apart(file, &m).then(|| if cfg!(windows) { t("Esse arquivo é do Windows ou está escondido. Eu não mexo.") } else { t("Esse arquivo está escondido. Eu não mexo.") }),
+            _ => Some(tr!("Não achei o arquivo {}.", name(file))),
         }
     }
 
@@ -270,20 +276,19 @@ impl Drawer {
     fn found(&self, words: &str) -> String {
         let (l, whole) = self.find(words, Duration::from_secs(6));
         if l.is_empty() {
-            return format!("Não achei nenhum arquivo com “{words}” no nome nas suas pastas{}", if whole { "." } else { ", mas são muitas e parei no meio. Diga mais uma palavra do nome." });
+            return tr!("Não achei nenhum arquivo com “{}” no nome nas suas pastas{}", words, t(if whole { "." } else { ", mas são muitas e parei no meio. Diga mais uma palavra do nome." }));
         }
         let zone = zone();
         let line = |f: &Found| {
-            let (y, m, d) = local(f.at, zone).date();
-            format!("\n• {}, {}, {d:02}/{m:02}/{y}", self.short(&f.path), size(f.size))
+            format!("\n• {}, {}, {}", self.short(&f.path), size(f.size), whole_date(local(f.at, zone)))
         };
-        let head = if l.len() == 1 { "Achei:".to_owned() } else { format!("Achei {}, os mais novos primeiro:", l.len()) };
+        let head = if l.len() == 1 { t("Achei:") } else { tr!("Achei {}, os mais novos primeiro:", l.len()) };
         l.iter().take(5).fold(head, |s, f| s + &line(f))
     }
 
     fn heavy(&self, id: &str) -> String {
         let at = self.folder(id);
-        let Ok(all) = fs::read_dir(at) else { return format!("Não achei a pasta {}.", label(id)) };
+        let Ok(all) = fs::read_dir(at) else { return tr!("Não achei a pasta {}.", label(id)) };
         let (until, mut whole) = (Instant::now() + Duration::from_secs(8), true);
         let mut l: Vec<(String, u64)> = Vec::new();
         for f in all.flatten() {
@@ -291,10 +296,10 @@ impl Drawer {
             l.push((name(&f.path()), if m.is_dir() { weigh(f.path(), until, &mut whole) } else { m.len() }));
         }
         if l.is_empty() {
-            return format!("{} está vazia.", label(id));
+            return tr!("{} está vazia.", label(id));
         }
         l.sort_by_key(|f| std::cmp::Reverse(f.1));
-        let head = format!("{} ocupa {}{}. O que mais pesa:", label(id), if whole { "" } else { "mais de " }, size(l.iter().map(|f| f.1).sum()));
+        let head = tr!("{} ocupa {}{}. O que mais pesa:", label(id), if whole { String::new() } else { t("mais de ") }, size(l.iter().map(|f| f.1).sum()));
         l.iter().take(5).fold(head, |s, (n, b)| format!("{s}\n• {n}, {}", size(*b)))
     }
 
@@ -311,7 +316,7 @@ impl Drawer {
                 continue;
             }
             let (y, mo, _) = at.date();
-            let first = folder.join(if month { format!("{y:04}-{mo:02}") } else { kind(&end(&p)).to_owned() }).join(p.file_name().unwrap_or_default());
+            let first = folder.join(if month { format!("{y:04}-{mo:02}") } else { t(kind(&end(&p))) }).join(p.file_name().unwrap_or_default());
             let mut to = first.clone();
             for n in 2.. {
                 if !there(&to) && taken.insert(folded(&to)) {
@@ -341,14 +346,14 @@ impl Drawer {
         }
         match turn::take("BoxBox.Arquivos", &store::beside(&self.list, ".mexe"), Duration::from_secs(60)) {
             Ok(_turn) => what(),
-            Err(_) => BUSY.to_owned(),
+            Err(_) => t(BUSY),
         }
     }
 
     fn arrange(&self, id: &str, month: bool, now: Moment) -> String {
         let plan = self.plan(id, month, now);
         if plan.is_empty() {
-            return format!("Não há nada solto para organizar em {}.", label(id));
+            return tr!("Não há nada solto para organizar em {}.", label(id));
         }
         let mut m = Moved::new(&format!("{id}|{}", if month { "mes" } else { "tipo" }), self.folder(id), plan.clone(), now);
         for d in plan.iter().filter_map(|f| f.1.parent()) {
@@ -359,7 +364,7 @@ impl Drawer {
         let mut all = self.load();
         all.push(m);
         if !self.save(&all) {
-            return "Não consegui gravar a lista do desfazer, então não movi nada.".to_owned();
+            return t("Não consegui gravar a lista do desfazer, então não movi nada.");
         }
         let went: Vec<(PathBuf, PathBuf)> = plan.iter().filter(|(a, b)| into(a, b, false).is_ok()).cloned().collect();
         let (done, stayed) = (went.len(), plan.len() - went.len());
@@ -370,19 +375,19 @@ impl Drawer {
         self.save(&all);
         let left = match stayed {
             0 => String::new(),
-            1 => " 1 ficou onde estava, porque está em uso.".to_owned(),
-            n => format!(" {n} ficaram onde estavam, porque estão em uso."),
+            1 => format!(" {}", t("1 ficou onde estava, porque está em uso.")),
+            n => tr!(" {} ficaram onde estavam, porque estão em uso.", n),
         };
-        format!("Organizei {} em {}: {says}.{left} Para voltar, diga “desfaz os arquivos”.", many(done), label(id))
+        tr!("Organizei {} em {}: {}.{} Para voltar, diga “desfaz os arquivos”.", many(done), label(id), says, left)
     }
 
     /// Puts back what is still where it was left. A file that changed of place since then, or whose old place is taken, is not touched.
     fn undo(&self, now: Moment) -> String {
         let mut all = self.load();
-        let Some(m) = all.iter_mut().rfind(|m| !m.undone) else { return "Não há nada para desfazer.".to_owned() };
+        let Some(m) = all.iter_mut().rfind(|m| !m.undone) else { return t("Não há nada para desfazer.") };
         let copy = m.what == "copiar";
         if !copy && !matches!(m.what.as_str(), "mover" | "renomear") && !m.what.contains('|') {
-            return "A última mudança foi dentro de uma planilha, e quem desfaz essa é o programa com janela.".to_owned();
+            return t("A última mudança foi dentro de uma planilha, e quem desfaz essa é o programa com janela.");
         }
         let (mut back, mut busy) = (0, Vec::new());
         for (from, to) in m.files.iter().rev() {
@@ -414,27 +419,27 @@ impl Drawer {
             m.files = busy;
         }
         if !self.save(&all) && back > 0 {
-            return "Voltei os arquivos, mas não consegui gravar isso no disco.".to_owned();
+            return t("Voltei os arquivos, mas não consegui gravar isso no disco.");
         }
-        let went = if back == 1 { "Voltei 1 arquivo".to_owned() } else { format!("Voltei {back} arquivos") };
+        let went = if back == 1 { t("Voltei 1 arquivo") } else { tr!("Voltei {} arquivos", back) };
         if left > 0 {
             let head = if back > 0 { format!("{went}. ") } else { String::new() };
-            return format!("{head}{} {} em uso ou {SYSTEM} não deixou mexer. Feche e diga de novo “desfaz os arquivos”.", many(left), if left == 1 { "está" } else { "estão" });
+            return head + &many(left) + &t(STUCK[usize::from(left != 1)]);
         }
         if copy {
             let head = match back {
-                0 => "Não tirei nenhuma cópia".to_owned(),
-                1 => "Mandei 1 cópia para a Lixeira".to_owned(),
-                n => format!("Mandei {n} cópias para a Lixeira"),
+                0 => t("Não tirei nenhuma cópia"),
+                1 => t("Mandei 1 cópia") + &t(" para a Lixeira"),
+                n => tr!("Mandei {} cópias", n) + &t(" para a Lixeira"),
             };
             return head + if not > 0 { ". Deixei as que já mudaram ou ficaram sem o original." } else { "." };
         }
         let tail = match not {
             0 => String::new(),
-            1 => " 1 ficou, porque já tinha mudado ou o lugar antigo está ocupado.".to_owned(),
-            n => format!(" {n} ficaram, porque já tinham mudado ou o lugar antigo está ocupado."),
+            1 => format!(" {}", t("1 ficou, porque já tinha mudado ou o lugar antigo está ocupado.")),
+            n => tr!(" {} ficaram, porque já tinham mudado ou o lugar antigo está ocupado.", n),
         };
-        format!("{went} para onde estavam.{tail}")
+        tr!("{} para onde estavam.{}", went, tail)
     }
 
     /// The one file that is meant, by its name or its path.
@@ -455,7 +460,7 @@ impl Drawer {
                     Some(self.place(folder)?.join(file))
                 })
             };
-            let f = f.ok_or(ONLY)?;
+            let f = f.ok_or_else(|| t(ONLY))?;
             return self.bad(&f).map_or(Ok(f), Err);
         }
         let (mut l, _) = self.find(n, Duration::from_secs(5));
@@ -463,7 +468,7 @@ impl Drawer {
             l.retain(|f| name(&f.path).to_lowercase() == n.to_lowercase());
         }
         match l.as_slice() {
-            [] => Err(format!("Não achei o arquivo {n}.")),
+            [] => Err(tr!("Não achei o arquivo {}.", n)),
             [f] => self.bad(&f.path).map_or_else(|| Ok(f.path.clone()), Err),
             many => Err(format!("Há {} arquivos com esse nome. Pergunte à pessoa qual deles, ou mande o caminho inteiro: {}", many.len(), many.iter().take(6).map(|f| f.path.display().to_string()).collect::<Vec<_>>().join(" | "))),
         }
@@ -493,7 +498,7 @@ impl Drawer {
             }
             let wrong = |c: char| c < ' ' || matches!(c, '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*');
             if goal.is_empty() || goal.contains(wrong) || goal.ends_with('.') || goal.starts_with('.') {
-                return Err("Esse nome não serve para um arquivo.".to_owned());
+                return Err(t("Esse nome não serve para um arquivo."));
             }
             // The kind of the file stays the same.
             let end = files[0].extension().map_or(String::new(), |e| format!(".{}", e.to_string_lossy()));
@@ -502,7 +507,7 @@ impl Drawer {
             }
             let at = files[0].with_file_name(&goal);
             if there(&at) && folded(&at) != folded(&files[0]) || at == files[0] {
-                return Err("Já existe um arquivo com esse nome.".to_owned());
+                return Err(t("Já existe um arquivo com esse nome."));
             }
         } else if op != "lixeira" {
             let at = self.place(to).ok_or("Falta o destino: Downloads, Área de trabalho, Documentos, Imagens, Vídeos ou Músicas, com subpasta se quiser.")?;
@@ -520,11 +525,11 @@ impl Drawer {
 
     fn shifted(&self, op: &str, files: &[String], goal: &str, now: Moment) -> String {
         if files.is_empty() || !matches!(op, "mover" | "copiar" | "renomear" | "lixeira") {
-            return "Não deu certo.".to_owned();
+            return t("Não deu certo.");
         }
         let (trash, folder) = (op == "lixeira", PathBuf::from(goal));
         if matches!(op, "mover" | "copiar") && !self.inside(&folder) {
-            return ONLY.to_owned();
+            return t(ONLY);
         }
         let (mut plan, mut taken): (Vec<(PathBuf, PathBuf)>, HashSet<String>) = (Vec::new(), HashSet::new());
         for f in files.iter().map(PathBuf::from).filter(|f| self.bad(f).is_none()) {
@@ -555,7 +560,7 @@ impl Drawer {
             }
             all.push(m);
             if !self.save(&all) {
-                return "Não consegui gravar a lista do desfazer, então não mexi em nada.".to_owned();
+                return t("Não consegui gravar a lista do desfazer, então não mexi em nada.");
             }
         }
         let does = |(a, b): &&(PathBuf, PathBuf)| match op {
@@ -575,17 +580,17 @@ impl Drawer {
             self.save(&all);
         }
         if went.is_empty() {
-            return format!("Não mexi em nenhum: estão em uso, mudaram de lugar ou {SYSTEM} não deixou.");
+            return t(NONE);
         }
         let n = many(went.len());
         let head = match op {
-            "mover" => format!("Movi {n} para {goal}"),
-            "copiar" => format!("Copiei {n} para {goal}"),
-            "renomear" => format!("O arquivo agora se chama {}", name(&went[0].1)),
-            _ => format!("Mandei {n} para a Lixeira"),
+            "mover" => tr!("Movi {} para {}", n, goal),
+            "copiar" => tr!("Copiei {} para {}", n, goal),
+            "renomear" => tr!("O arquivo agora se chama {}", name(&went[0].1)),
+            _ => tr!("Mandei {} para a Lixeira", n),
         };
-        let left = if not > 0 { format!(" {} ficaram de fora: em uso ou já não estavam lá.", many(not)) } else { String::new() };
-        format!("{head}.{left}{}", if trash { " Dá para restaurar por lá." } else { " Para voltar, diga “desfaz os arquivos”." })
+        let left = if not > 0 { tr!(" {} ficaram de fora: em uso ou já não estavam lá.", many(not)) } else { String::new() };
+        format!("{head}.{left}{}", t(if trash { " Dá para restaurar por lá." } else { " Para voltar, diga “desfaz os arquivos”." }))
     }
 
     /// Does what was asked in words.
@@ -596,9 +601,9 @@ impl Drawer {
             Files::Looks(id, month) => {
                 let plan = self.plan(id, *month, now);
                 if plan.is_empty() {
-                    return format!("Não há nada solto para organizar em {}.", label(id));
+                    return tr!("Não há nada solto para organizar em {}.", label(id));
                 }
-                format!("Em {} há {} {}. Eu separaria assim: {}. Nada é apagado e dá para voltar atrás. Para fazer, diga “pode organizar”.", label(id), many(plan.len()), if plan.len() == 1 { "solto" } else { "soltos" }, sum(&plan))
+                tr!("Em {} há {}{}. Eu separaria assim: {}. Nada é apagado e dá para voltar atrás. Para fazer, diga “pode organizar”.", label(id), many(plan.len()), t(if plan.len() == 1 { " solto" } else { " soltos" }), sum(&plan))
             }
             Files::Heavy(id) => self.heavy(id),
             Files::Find(name) => self.found(name),
@@ -615,11 +620,11 @@ impl Drawer {
             }
         } else {
             let l = self.find(said, Duration::from_secs(5)).0;
-            let Some(f) = l.into_iter().find(|f| papers::reads(&f.path)) else { return "Não achei um documento de texto com esse nome.".to_owned() };
+            let Some(f) = l.into_iter().find(|f| papers::reads(&f.path)) else { return t("Não achei um documento de texto com esse nome.") };
             f.path
         };
         if secret(&name(&f)) {
-            return "Esse arquivo parece guardar senhas ou chaves, então não leio.".to_owned();
+            return t("Esse arquivo parece guardar senhas ou chaves, então não leio.");
         }
         papers::read(&f).map_or_else(|why| why, |text| format!("{}\n{text}", name(&f)))
     }
@@ -629,8 +634,8 @@ impl Drawer {
         let Some(kind) = made::kind(kind) else { return Err("Esse tipo eu não crio aqui. Use docx, xlsx, csv ou txt.".to_owned()) };
         let folder = self.folder("documents").join("Box Box");
         let cannot = |e: std::io::Error| match e.kind() {
-            ErrorKind::PermissionDenied => format!("{}{} não deixou gravar em Documentos.", SYSTEM[..1].to_uppercase(), &SYSTEM[1..]),
-            _ => "Não consegui gravar o arquivo. O disco pode estar cheio.".to_owned(),
+            ErrorKind::PermissionDenied => t(if cfg!(windows) { "O Windows não deixou gravar em Documentos." } else { "O sistema não deixou gravar em Documentos." }),
+            _ => t("Não consegui gravar o arquivo. O disco pode estar cheio."),
         };
         fs::create_dir_all(&folder).map_err(cannot)?;
         let first = folder.join(format!("{}.{kind}", clean(called)));
@@ -646,11 +651,11 @@ impl Drawer {
                         let _ = fs::remove_file(&at);
                         return Err(cannot(e));
                     }
-                    return Ok(format!("Criei {} em Documentos, pasta Box Box.", name(&at)));
+                    return Ok(tr!("Criei {} em Documentos, pasta Box Box.", name(&at)));
                 }
             }
         }
-        Err("Já há arquivos demais com esse nome. Escolha outro.".to_owned())
+        Err(t("Já há arquivos demais com esse nome. Escolha outro."))
     }
 }
 
@@ -705,7 +710,7 @@ fn sum(l: &[(PathBuf, PathBuf)]) -> String {
     }
     n.sort_by_key(|x| std::cmp::Reverse(x.1));
     let said: Vec<String> = n.iter().take(6).map(|(g, c)| format!("{g} {c}")).collect();
-    said.join(", ") + &if n.len() > 6 { format!(" e mais {} pastas", n.len() - 6) } else { String::new() }
+    said.join(", ") + &if n.len() > 6 { tr!(" e mais {} pastas", n.len() - 6) } else { String::new() }
 }
 
 /// How far the clock of the person is from the one of the world, in seconds.

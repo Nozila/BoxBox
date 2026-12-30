@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, flair, grain, facts, hope, inquiry, keen, kit, landed, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, english, flair, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1013,6 +1013,12 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             }
             Some(format!("{} ¦ {}", out.join(" ¦ "), dump(&d)))
         }
+        "em português" => english::turn(s(0)),
+        "hora em português" => Some(english::time(s(0))),
+        "conversa em inglês" => {
+            let (mut now, mut d) = (moment(s(0)), diary::Diary::default());
+            Some(lang::within(true, || talked(&mut d, &mut now, s(1))).join(" ¦ "))
+        }
         "chamada" => tools::meant(s(0)).map(|(name, with)| {
             let Json::Map(l) = with else { panic!("not a map") };
             let value = |v: &Json| match v {
@@ -1125,7 +1131,7 @@ fn talked(d: &mut diary::Diary, now: &mut Moment, all: &str) -> Vec<String> {
             (*now, x) = (now.plus(n.parse::<i64>().expect("minutes") * 60), rest);
         }
         let (free, x) = x.strip_prefix("? ").map_or((false, x), |r| (true, r));
-        let says = if free { "Certo.".to_owned() } else { chat::rules(x, d, *now, &Vec::new).unwrap_or_else(|| "nada".to_owned()) };
+        let says = if free { "Certo.".to_owned() } else { chat::rules(if lang::en() { english::turn(x) } else { None }.as_deref().unwrap_or(x), d, *now, &Vec::new).unwrap_or_else(|| "nada".to_owned()) };
         d.heard(true, x, *now, &diary::How { quick: !free, acts: Some(&acts), ..diary::How::default() });
         d.heard(false, &says, *now, &diary::How::default());
         out.push(says.replace('\n', " / "));
@@ -1199,7 +1205,7 @@ fn same(name: &str, all: &str, least: usize) {
     for line in all.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
         let f: Vec<String> = line.split('\t').map(unescaped).collect();
         assert!(f.len() > 2, "{line}");
-        if f[1] == "disco" {
+        if f[1].starts_with("disco") {
             continue;
         }
         let got = answer(&f[1], &f[2..]).unwrap_or_else(|| "nada".to_owned());

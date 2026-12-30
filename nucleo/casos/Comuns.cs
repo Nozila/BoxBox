@@ -215,6 +215,9 @@ namespace BoxBox
                         DateTime at = new DateTime(2026, 12, 29, 15, 0, 0); DateTime? t = Relief.Until(new AiError(int.Parse(a(0))) { Pause = int.Parse(a(1)), Daily = a(2) == "dia" }, int.Parse(a(3)), int.Parse(a(4)), at);
                         return t == null ? null : t.Value.Year == 9999 ? "nunca" : ((long)(t.Value - at).TotalSeconds).ToString();
                     }
+                case "em português": return English.Turn(a(0));
+                case "hora em português": return English.Time(a(0));
+                case "conversa em inglês": case "disco em inglês": Lang.Use("en"); try { DateTime at = what == "disco em inglês" ? DateTime.MinValue : DateTime.Parse(a(0), CultureInfo.InvariantCulture); return what == "disco em inglês" ? Disk_(a(0), a(1)) : string.Join(" ¦ ", Talked_(new Diary(), ref at, a(1)).ToArray()); } finally { Lang.Use("pt"); }
                 case "chamada": return Called_(Ai.Meant(a(0), Kit.Declared));
                 case "conta exata": { double v; return Kit.Eval(a(0), out v) ? v.ToString("#,##0.########", Talk.Br) : null; }
                 case "fala da pessoa": { string v = Proof.Voice(a(0)); return v == "" ? null : v; }
@@ -276,13 +279,13 @@ namespace BoxBox
         /// is done at once and "pergunta" waits for the yes. Then what is left on the disk.
         static string Disk_(string files, string asked)
         {
-            string root = Path.Combine(Path.GetTempPath(), "boxbox-disco-" + Guid.NewGuid().ToString("N")), was = Drawer.Fake, kept = Drawer.Folder; Func<string, bool> bin = Shift.Bin; DateTime now = DateTime.Now; Func<string, string> same = delegate(string s) { s = s.Replace(root + "\\", "~/").Replace(root, "~").Replace('\\', '/').Replace("\n", " / "); s = System.Text.RegularExpressions.Regex.Replace(s, @"\d\d/\d\d/\d{4}", "DIA"); return System.Text.RegularExpressions.Regex.Replace(s, @"\d{4}-\d\d(?!\d)", "MÊS"); };
+            string root = Path.Combine(Path.GetTempPath(), "boxbox-disco-" + Guid.NewGuid().ToString("N")), was = Drawer.Fake, kept = Drawer.Folder; Func<string, bool> bin = Shift.Bin; DateTime now = DateTime.Now; Func<string, string> same = delegate(string s) { s = s.Replace(root + "\\", "~/").Replace(root, "~").Replace('\\', '/').Replace("\n", " / "); s = System.Text.RegularExpressions.Regex.Replace(s, @"\d\d/\d\d/\d{4}", "DIA"); s = System.Text.RegularExpressions.Regex.Replace(s, @"[A-Z][a-z][a-z] \d{1,2}, \d{4}", "DIA"); return System.Text.RegularExpressions.Regex.Replace(s, @"\d{4}-\d\d(?!\d)", "MÊS"); };
             try
             {
                 foreach (string n in "Downloads Desktop Documents Pictures Videos Music lista".Split(' ')) Directory.CreateDirectory(Path.Combine(root, n)); int hours = 1; foreach (string x in files.Split('|')) { string[] p = x.Split('='); string f = Path.Combine(root, p[0].Replace('/', '\\')); Directory.CreateDirectory(Path.GetDirectoryName(f)); File.WriteAllText(f, p.Length > 1 ? p[1] : "x"); File.SetLastWriteTime(f, now.AddHours(-hours++)); }
                 Drawer.Fake = root; Drawer.Folder = Path.Combine(root, "lista"); Shift.Bin = delegate(string f) { File.Move(f, f + ".lixo"); return true; }; Diary d = new Diary(); Around r = new Around(); r.Now = now; List<string> o = new List<string>(); foreach (string part in asked.Split('¦'))
                 {
-                    string x = part.Trim(), says; int cut = x.IndexOf(' '); string how = x.Substring(0, cut), rest = x.Substring(cut + 1); if (how == "diz") { Reply y = Plugs.Answer(rest, d, r) ?? Drawer.Answer(rest, " " + string.Join(" ", Talk.Words(rest).ToArray()) + " ", d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; d.Heard(true, rest, now); }
+                    string x = part.Trim(), says; int cut = x.IndexOf(' '); string how = x.Substring(0, cut), rest = x.Substring(cut + 1); if (how == "diz") { string was_ = rest; if (Lang.En) rest = English.Turn(rest) ?? rest; Reply y = Plugs.Answer(rest, d, r) ?? Drawer.Answer(rest, " " + string.Join(" ", Talk.Words(rest).ToArray()) + " ", d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; d.Heard(true, was_, now); }
                     else { string[] p = rest.Split(';'); Wish w = Shift.Order(p[0], p.Length > 1 ? p[1].Replace('+', '|') : "", p.Length > 2 ? p[2] : "", now, out says); if (w != null && how == "mexe") says = Shift.Do(w, now); else if (w != null) d.Wish = w; } d.Heard(false, says, now); o.Add(same(says));
                 }
                 List<string> left = new List<string>(); foreach (string f in Directory.GetFiles(root, "*", SearchOption.AllDirectories)) if (!f.Contains("\\lista\\")) left.Add(same(f)); left.Sort(StringComparer.Ordinal); return string.Join(" ¦ ", o.ToArray()) + " # " + string.Join(", ", left.ToArray());
@@ -298,7 +301,7 @@ namespace BoxBox
             List<string> o = new List<string>(); foreach (string part in all.Split('¦'))
             {
                 string x = part.Trim(); if (x == "") continue; System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(x, @"^\+(\d+) "); if (m.Success) { now = now.AddMinutes(int.Parse(m.Groups[1].Value)); x = x.Substring(m.Length); } bool free = x.StartsWith("? "); if (free) x = x.Substring(2);
-                Around r = new Around(); r.Now = now; string says = "Certo."; if (!free) { Reply y = Brain.Rules(x, d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; } d.Quick = !free; d.Heard(true, x, now); d.Heard(false, says, now); o.Add(says.Replace("\n", " / "));
+                Around r = new Around(); r.Now = now; string says = "Certo."; if (!free) { Reply y = Brain.Rules(Lang.En ? English.Turn(x) ?? x : x, d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; } d.Quick = !free; d.Heard(true, x, now); d.Heard(false, says, now); o.Add(says.Replace("\n", " / "));
             }
             return o;
         }

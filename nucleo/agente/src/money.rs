@@ -41,6 +41,12 @@ const GROUPS: [(&str, &str); 11] = [
 ];
 const OTHER: &str = "Outros";
 
+/// The names of the groups, for the test of the English.
+#[cfg(test)]
+pub(crate) fn groups() -> impl Iterator<Item = &'static str> {
+    GROUPS.iter().map(|g| g.0).chain([OTHER, "Entrada"])
+}
+
 /// The group of something that was bought.
 pub fn guess(text: &str) -> &'static str {
     let all = format!(" {} ", words(text).join(" "));

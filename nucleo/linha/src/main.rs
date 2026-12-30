@@ -6,6 +6,7 @@ use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::inquiry::Net;
+use boxbox_agente::lang;
 use boxbox_agente::makers::{GEMINI, OWN};
 use boxbox_agente::mind::Mind;
 use boxbox_agente::native::WIDE;
@@ -43,6 +44,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha conversa [frase]          responde e lembra: lembretes, compras, gastos, notas, agenda, contas e o que já foi
                                          dito. Sem a frase, fica conversando. conversa ajuda mostra exemplos
+  boxbox-linha idioma [pt|en|sistema]    a língua da conversa e dos avisos
   boxbox-linha avisa                     fica aberto e avisa na hora o que você marcou
   boxbox-linha desenha <pedido> [arquivo.png]
                                          faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do
@@ -398,8 +400,38 @@ fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String
 }
 
 /// The conversation: one sentence, or until the person leaves.
+/// In the language of the person.
+fn within(book: &Book, what: impl FnOnce() -> End) -> End {
+    lang::place(home::money(), home::month_first());
+    lang::within(home::english(book.folder()), what)
+}
+
+/// Says the language of the conversation, or keeps another.
+fn tongue(to: Option<&str>) -> End {
+    let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que essa escolha fica guardada.") };
+    let to = to.map(|s| s.to_lowercase());
+    let to = match to.as_deref() {
+        None => None,
+        Some("pt" | "português" | "portugues" | "portuguese") => Some("pt"),
+        Some("en" | "inglês" | "ingles" | "english") => Some("en"),
+        Some("sistema" | "system" | "auto") => Some("sistema"),
+        _ => return no("Use boxbox-linha idioma pt, en ou sistema."),
+    };
+    if let Some(to) = to {
+        if let Err(e) = home::keep_tongue(book.folder(), to) {
+            return no(&format!("Não consegui guardar o idioma: {e}"));
+        }
+    }
+    let says = if home::english(book.folder()) { "The conversation is in English. To change it: boxbox-linha idioma pt" } else { "A conversa está em português. Para mudar: boxbox-linha idioma en" };
+    End { good: true, ..no(says) }
+}
+
 fn talks(said: &str) -> End {
     let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que a conversa fica guardada.") };
+    within(&book.clone(), || talk(book, said))
+}
+
+fn talk(book: Book, said: &str) -> End {
     let stop = Stop::default();
     let think = |system: &str, user: &str| thinks(system, user, &stop);
     let (state, get) = (|| computer().says, |url: &str| errands::get(url, &stop));
@@ -413,10 +445,10 @@ fn talks(said: &str) -> End {
 /// Stays on to tell what was marked.
 fn watches() -> End {
     let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
-    match watch(&book) {
+    within(&book, || match watch(&book) {
         Ok(says) => End { good: true, ..no(&says) },
         Err(why) => no(&why),
-    }
+    })
 }
 
 /// Until the person tells it to stop. Everything that is answered here is in 127.0.0.1.
@@ -469,6 +501,7 @@ fn main() -> ExitCode {
         Some((what, [])) if what == "computador" => computer(),
         Some((what, rest)) if what == "conversa" => talks(&rest.join(" ")),
         Some((what, [])) if what == "avisa" => watches(),
+        Some((what, rest)) if what == "idioma" && rest.len() < 2 => tongue(rest.first().map(String::as_str)),
         Some((what, rest)) if what == "ia" => match ias::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
             Ok(says) => End { good: true, ..no(&says) },
             Err(why) => no(&why),

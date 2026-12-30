@@ -7,6 +7,9 @@ use crate::errands::Errands;
 use crate::drawer::Drawer;
 use crate::home;
 use boxbox_agente::agent::Stop;
+use boxbox_agente::english;
+use boxbox_agente::lang::{en, t, within};
+use boxbox_agente::tr;
 use boxbox_agente::chat::{asked, beyond, heard, rules};
 use boxbox_agente::clock::{when, Moment};
 use boxbox_agente::diary::{Diary, How};
@@ -66,25 +69,29 @@ impl Talker<'_> {
     /// Writes in the diary. When the disk does not let it, that is said, and the conversation goes on without it.
     fn keep(&self, change: impl FnOnce(&mut Diary)) {
         if let Err(why) = self.book.edit(change) {
-            eprintln!("Esta parte da conversa não ficou guardada. {}", shown(&why));
+            eprintln!("{}", shown(&tr!("Esta parte da conversa não ficou guardada. {}", why)));
         }
     }
 
     pub fn hear(&self, said: &str, now: Moment) -> Turn {
         let what = heard(said);
         if what.trim().is_empty() {
-            return Turn::Says(EMPTY.to_owned());
+            return Turn::Says(t(EMPTY));
         }
+        // The rules read Portuguese; what is kept, and what the AI reads, is what the person wrote.
+        let turned = if en() { english::turn(&what) } else { None };
+        let text = turned.as_deref().unwrap_or(&what);
+        let acts = orders(text) || en() && english::acts(&what);
         let quick = || How { quick: true, ..How::default() };
         let by_rule = self.book.edit(|d| {
-            let ruled = match shelf::answered(&what, d, now) {
+            let ruled = match shelf::answered(text, d, now) {
                 Some(Reply::Goes(wish)) => Ruled::Goes(wish),
                 Some(Reply::Says(says)) => Ruled::Says(says),
-                None => match beyond(&what, now, &orders).map(str::to_owned) {
+                None => match beyond(text, now, &orders).map(t) {
                     Some(says) => Ruled::Says(says),
-                    None => match shelf::asked(&what, d, now) {
+                    None => match shelf::asked(text, d, now) {
                         Some(files) => Ruled::Files(files),
-                        None => Ruled::Says(rules(&what, d, now, &|| self.book.old())?),
+                        None => Ruled::Says(rules(text, d, now, &|| self.book.old())?),
                     },
                 },
             };
@@ -102,7 +109,7 @@ impl Talker<'_> {
             Ok(Some(Ruled::Goes(wish))) => Some(house.goes(&wish)),
             Ok(None) => None,
             // What depends on the diary is not answered as if it had been kept.
-            Err(why) if shelf::asked(&what, &mut Diary::default(), now).is_some() || rules(&what, &mut Diary::default(), now, &Vec::new).is_some() => return Turn::Says(why),
+            Err(why) if shelf::asked(text, &mut Diary::default(), now).is_some() || rules(text, &mut Diary::default(), now, &Vec::new).is_some() => return Turn::Says(why),
             Err(_) => None,
         };
         if let Some(says) = done {
@@ -110,14 +117,15 @@ impl Talker<'_> {
             return Turn::Says(says);
         }
         self.keep(|d| d.heard(true, &what, now, &How { acts: Some(&orders), ..How::default() }));
-        if orders(&what) {
-            return Turn::Does(what);
+        if acts {
+            return Turn::Does(text.to_owned());
         }
         let (d, from) = (self.book.read().unwrap_or_default(), Instant::now());
         let (system, user) = asked(&what, &d, now, cfg!(windows));
+        let system = if en() { english::system(&system) } else { system };
         let mut kit = Kit::new(&what, now, &house, cfg!(windows));
         let says = match kit.work(&system, &user, self.think) {
-            None => LOST.to_owned(),
+            None => t(LOST),
             Some(Err(why)) => return Turn::Says(why),
             Some(Ok(says)) => says,
         };
@@ -143,7 +151,8 @@ impl Talker<'_> {
         match self.hear(said, home::now()) {
             Turn::Says(says) => says,
             Turn::Does(request) => {
-                let says = does(&request, console);
+                // The work on the screen thinks and answers in Portuguese.
+                let says = within(false, || does(&request, console));
                 self.did(&says, home::now());
                 says
             }
@@ -156,7 +165,7 @@ impl Talker<'_> {
         let says = self.answer(said, does, None);
         let more = self.marked() > had;
         if more && !watched(&self.book) {
-            eprintln!("{}", if cfg!(windows) { "Para tocar na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa" } else { "Para tocar na hora, deixe aberto: boxbox-linha avisa" });
+            eprintln!("{}", t(if cfg!(windows) { "Para tocar na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa" } else { "Para tocar na hora, deixe aberto: boxbox-linha avisa" }));
         }
         says
     }
@@ -175,20 +184,20 @@ impl Talker<'_> {
         }
         let mut console = Console::new(&self.stop);
         let mut bell = Bell::new(self.book.clone());
-        println!("{}\nEscreva sair para terminar.", self.book.read().map_or(EMPTY.to_owned(), |d| hello(&d)));
+        println!("{}\n{}", self.book.read().map_or(t(EMPTY), |d| hello(&d)), t("Escreva sair para terminar."));
         loop {
             prompt();
             let line = loop {
                 ring(&mut bell, &self.stop, true);
                 match console.heard(BEAT) {
                     Heard::Line(l) => break l,
-                    Heard::Nothing if signal::asked() => return "Até mais.".to_owned(),
+                    Heard::Nothing if signal::asked() => return t("Até mais."),
                     Heard::Nothing => {}
-                    Heard::Over => return "Até mais.".to_owned(),
+                    Heard::Over => return t("Até mais."),
                 }
             };
             if leaves(&line) {
-                return "Até mais.".to_owned();
+                return t("Até mais.");
             }
             if line.trim().is_empty() {
                 continue;
@@ -201,11 +210,11 @@ impl Talker<'_> {
 
 fn hello(d: &Diary) -> String {
     let name = d.name().split(' ').next().unwrap_or("");
-    if name.is_empty() { EMPTY.to_owned() } else { format!("Oi, {name}. O que você precisa?") }
+    if name.is_empty() { t(EMPTY) } else { tr!("Oi, {}. O que você precisa?", name) }
 }
 
 fn leaves(line: &str) -> bool {
-    matches!(plain(line).trim().trim_end_matches(['.', '!']), "sair" | "sai" | "tchau" | "parar" | "fim" | "exit" | "quit")
+    matches!(plain(line).trim().trim_end_matches(['.', '!']), "sair" | "sai" | "tchau" | "parar" | "fim" | "exit" | "quit" | "bye" | "goodbye")
 }
 
 fn prompt() {
@@ -235,22 +244,22 @@ fn ring(bell: &mut Bell, stop: &Stop, talking: bool) {
 pub fn watch(book: &Book) -> Result<String, String> {
     let file = book.beside("avisa");
     if let Some(folder) = file.parent() {
-        std::fs::create_dir_all(folder).map_err(|e| format!("Não consegui abrir a pasta da conversa: {e}"))?;
+        std::fs::create_dir_all(folder).map_err(|e| tr!("Não consegui abrir a pasta da conversa: {}", e))?;
     }
     let _mine = turn::take(WATCH, &file, Duration::ZERO).map_err(|e| match e.kind() {
-        ErrorKind::WouldBlock => "Os avisos já estão ligados em outra janela.".to_owned(),
-        _ => format!("Não consegui ligar os avisos: {e}"),
+        ErrorKind::WouldBlock => t("Os avisos já estão ligados em outra janela."),
+        _ => tr!("Não consegui ligar os avisos: {}", e),
     })?;
     let stop = Stop::default();
     let mut console = Console::new(&stop);
     let mut bell = Bell::new(book.clone());
-    println!("De olho no que você marcou. Deixe esta janela aberta; parar ou Ctrl+C desliga.");
+    println!("{}", t("De olho no que você marcou. Deixe esta janela aberta; parar ou Ctrl+C desliga."));
     let mut told = None;
     loop {
         ring(&mut bell, &stop, false);
         if told != Some(bell.next()) {
             told = Some(bell.next());
-            println!("{}", bell.next().map_or("Nada marcado por enquanto.".to_owned(), |t| format!("O próximo é {}.", when(t, home::now()))));
+            println!("{}", bell.next().map_or_else(|| t("Nada marcado por enquanto."), |at| tr!("O próximo é {}.", when(at, home::now()))));
         }
         match console.heard(BEAT) {
             Heard::Line(l) if leaves(&l) => break,
@@ -262,7 +271,7 @@ pub fn watch(book: &Book) -> Result<String, String> {
             break;
         }
     }
-    Ok("Avisos desligados.".to_owned())
+    Ok(t("Avisos desligados."))
 }
 
 #[cfg(test)]
@@ -380,6 +389,44 @@ mod tests {
         assert_eq!((r.as_str(), t.book.read().map(|d| d.write().matches("\"Leite\"").count())), ("Anotado: leite.", Ok(1)));
         // Files that are put in order without any AI.
         assert!(talk("acha o arquivo aula", 970, &[]).starts_with("Achei:\n• Documents") && talk("volta isso", 975, &["Voltar o quê?"]) == "Voltar o quê?");
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn the_same_conversation_in_english() {
+        let folder = std::env::temp_dir().join(format!("boxbox-ingles-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(folder.join("Downloads")).expect("a folder");
+        std::fs::write(folder.join("Downloads").join("bill.txt"), "x").expect("written");
+        let bin = |f: &std::path::Path, _: Moment| std::fs::rename(f, f.with_extension("gone")).is_ok();
+        let (told, says) = (RefCell::new(Vec::<String>::new()), RefCell::new(Vec::<&str>::new()));
+        let think = |system: &str, _: &str| {
+            told.borrow_mut().push(system.to_owned());
+            Some(Ok(says.borrow_mut().pop().unwrap_or("Sure.").to_owned()))
+        };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("no".to_owned()), drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default() };
+        let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
+        let talk = |what: &str, at: i64, answers: &[&'static str]| {
+            *says.borrow_mut() = answers.iter().rev().copied().collect();
+            within(true, || match t.hear(what, day.plus(at)) {
+                Turn::Says(s) => s,
+                Turn::Does(r) => format!("does: {r}"),
+            })
+        };
+        assert_eq!(talk("Remind me to call Ana tomorrow at 9 am", 0, &[]), "I'll remind you tomorrow at 9:00 AM: call Ana.");
+        assert!(t.book.read().is_ok_and(|d| d.write().contains("\"Remind me to call Ana tomorrow at 9 am\"")), "what is kept is what was written");
+        assert_eq!((talk("open steam", 5, &[]), talk("open steam and show my friends list", 9, &[])), ("does: abre steam".to_owned(), "does: open steam and show my friends list".to_owned()));
+        for later in ["every day at 8 am remind me to stretch", "let me know when the dollar goes above 6"] {
+            assert!(talk(later, 20, &[]).contains("app with windows"), "{later}");
+        }
+        assert_eq!(talk("why is the sky blue?", 30, &["The air scatters blue light."]), "The air scatters blue light.");
+        assert!(told.borrow().last().is_some_and(|s| s.contains("the user speaks English") && s.contains("Fale inglês")));
+        // It did not do it, and it is not told as if it had.
+        assert!(talk("keep an eye on my cake", 40, &["Done, I've set a reminder.", "I have set it."]).starts_with("I didn't do that"));
+        let ask = talk("get rid of the light bill", 50, &["mexer_em_arquivos {\"acao\": \"lixeira\", \"nomes\": \"bill.txt\"}"]);
+        assert!(ask.contains("“go ahead”") && folder.join("Downloads").join("bill.txt").is_file(), "{ask}");
+        let says = talk("go ahead", 60, &[]);
+        assert!(!folder.join("Downloads").join("bill.txt").exists() && !says.contains("Mandei"), "{says}");
         let _ = std::fs::remove_dir_all(folder);
     }
 

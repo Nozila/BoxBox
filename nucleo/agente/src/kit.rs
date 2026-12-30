@@ -6,6 +6,7 @@ use crate::clock::{next, say, when, Moment};
 use crate::diary::{amount, is, number, said, text, time, Diary};
 use crate::facts::COINS;
 use crate::json::Json;
+use crate::lang::t;
 use crate::mind::trim;
 use crate::past;
 use crate::proof;
@@ -14,6 +15,7 @@ use crate::rx::rx;
 use crate::shelf;
 use crate::sums;
 use crate::talk::{lower, money, prefix, upper};
+use crate::tr;
 use crate::tools::{calls, elsewhere, eval, written, Call};
 use boxbox_guarda::text::{plain, units};
 use rust_decimal::Decimal;
@@ -229,11 +231,11 @@ impl<'a> Kit<'a> {
                 let at = if minutes > 0 { Some(now.plus(minutes * 60)) } else { day(&s(g, "quando")).map(|x| x.0) };
                 let Some(at) = at.filter(|_| !what.is_empty()) else { return none("Falta o texto ou o horário.") };
                 if at <= now {
-                    return none(LATE);
+                    return t(LATE);
                 }
                 self.edit(|d| {
                     d.ring("reminder", &upper(&what), at, Some(now));
-                    format!("Lembrete marcado para {}: {}.", when(at, now), lower(&what))
+                    tr!("Lembrete marcado para {}: {}.", when(at, now), lower(&what))
                 })
             }
             "timer" => {
@@ -243,7 +245,7 @@ impl<'a> Kit<'a> {
                 }
                 self.edit(|d| {
                     d.ring("timer", &upper(&what), now.plus(n), Some(now));
-                    format!("Timer de {}{} correndo.", say(n), if what.is_empty() { String::new() } else { format!(" ({})", lower(&what)) })
+                    tr!("Timer de {}{} correndo.", say(n), if what.is_empty() { String::new() } else { format!(" ({})", lower(&what)) })
                 })
             }
             "alarme" => {
@@ -254,7 +256,7 @@ impl<'a> Kit<'a> {
                 let (at, what) = (next(hour, minute, b(g, "amanha"), now), s(g, "nome"));
                 self.edit(|d| {
                     d.ring("alarm", &upper(&what), at, Some(now));
-                    format!("Alarme marcado para {}.", when(at, now))
+                    tr!("Alarme marcado para {}.", when(at, now))
                 })
             }
             "anotar" => {
@@ -264,7 +266,7 @@ impl<'a> Kit<'a> {
                 }
                 self.edit(|d| {
                     d.list_mut("Notes").push(jot(&what, now));
-                    format!("Anotado: {}.", lower(&what))
+                    tr!("Anotado: {}.", lower(&what))
                 })
             }
             "procurar_guardado" => self.look(&s(g, "termo"), i(g, "dias", 90).clamp(1, 3650)),
@@ -312,20 +314,20 @@ impl<'a> Kit<'a> {
             }
             "ver_agenda" => {
                 let (d, from) = (house.diary(), now.midnight().plus(i(g, "a_partir_de", 0).clamp(-3650, 3650) * DAY));
-                events_say(&events(&d, from, from.plus(i(g, "dias", 1).clamp(1, 31) * DAY)), now, "Nada marcado nesse período.") + other_calendar(&d)
+                events_say(&events(&d, from, from.plus(i(g, "dias", 1).clamp(1, 31) * DAY)), now, "Nada marcado nesse período.") + &other_calendar(&d)
             }
             "procurar_na_agenda" => {
                 let d = house.diary();
                 let all = events(&d, now.plus(-90 * DAY), now.plus(365 * DAY));
                 let texts: Vec<String> = all.iter().map(|e| format!("{} {}", said(e, "Title"), said(e, "Place"))).collect();
                 let hit: Vec<&Json> = find(&s(g, "termo"), &texts.iter().map(String::as_str).collect::<Vec<_>>()).into_iter().take(6).map(|i| all[i]).collect();
-                events_say(&hit, now, "Não achei esse compromisso.") + other_calendar(&d)
+                events_say(&hit, now, "Não achei esse compromisso.") + &other_calendar(&d)
             }
             "criar_compromisso" => {
                 let (at, what, place) = (day(&s(g, "inicio")), s(g, "titulo"), s(g, "local"));
                 let Some(at) = at.filter(|_| !what.is_empty()) else { return none("Falta o título ou o horário.") };
                 if if at.1 { at.0 <= now } else { at.0 < now.midnight() } {
-                    return none(LATE);
+                    return t(LATE);
                 }
                 let minutes = i(g, "minutos", 60);
                 self.edit(|d| schedule(d, &what, at, minutes, Some(&place), now))
@@ -390,7 +392,7 @@ impl<'a> Kit<'a> {
             return "Já há um pedido esperando a resposta da pessoa. Um de cada vez.".to_owned();
         }
         if self.closed.get() || self.outside.get() {
-            ask += "\nEsta ideia veio depois de eu ler algo de fora. Só aceite se fizer sentido para você.";
+            ask += &t("\nEsta ideia veio depois de eu ler algo de fora. Só aceite se fizer sentido para você.");
         }
         let kept = self.house.edit(&mut |d| {
             shelf::waits(d, tool, &data, &ask, self.now);
@@ -464,7 +466,7 @@ impl<'a> Kit<'a> {
                     None => learn(d, &new, now, asked),
                     Some(i) => {
                         correct(d, i, &new, now);
-                        "Memória atualizada.".to_owned()
+                        t("Memória atualizada.")
                     }
                 })
             }
@@ -496,7 +498,7 @@ impl<'a> Kit<'a> {
                     if most > Decimal::ZERO {
                         d.put("Budget", number(most));
                     }
-                    "Perfil atualizado.".to_owned()
+                    t("Perfil atualizado.")
                 })
             }
         }
@@ -531,13 +533,13 @@ impl<'a> Kit<'a> {
                 Ok(says) => says,
                 // What was done before the AI fell is done, and is what the person has to know.
                 Err(why) if self.done.is_empty() => return Some(Err(why)),
-                Err(why) => return Some(Ok(format!("{} Depois disso a IA parou: {why}", self.done.join(" ")))),
+                Err(why) => return Some(Ok(tr!("{} Depois disso a IA parou: {}", self.done.join(" "), why))),
             };
             let asked = calls(&says);
             if asked.is_empty() || last {
                 let says = if asked.is_empty() { trim(says.rsplit("</think>").next().unwrap_or(""), most) } else { String::new() };
                 if says.is_empty() {
-                    return Some(if self.done.is_empty() { Err(SILENT.to_owned()) } else { Ok(self.done.join(" ")) });
+                    return Some(if self.done.is_empty() { Err(t(SILENT)) } else { Ok(self.done.join(" ")) });
                 }
                 if self.acted() || !claims(&says) || writing(self.request) {
                     return Some(Ok(says));
@@ -548,7 +550,7 @@ impl<'a> Kit<'a> {
                     return Some(Ok(String::new()));
                 }
                 if told || last {
-                    return Some(Ok(NOTHING.to_owned()));
+                    return Some(Ok(t(NOTHING)));
                 }
                 told = true;
                 log += "\n\nVocê respondeu que fez algo, mas não chamou nenhuma ferramenta, então nada disso aconteceu. Chame agora a ferramenta certa, com os dados do pedido. Se nenhuma servir, diga em uma frase que não consegue fazer isso, sem prometer nada.";
@@ -565,7 +567,7 @@ impl<'a> Kit<'a> {
                 }
             }
         }
-        Some(if self.done.is_empty() { Err(SILENT.to_owned()) } else { Ok(self.done.join(" ")) })
+        Some(if self.done.is_empty() { Err(t(SILENT)) } else { Ok(self.done.join(" ")) })
     }
 
     /// One call and what came of it, as the AI reads it. A line that came from outside never begins like one of this.
@@ -578,7 +580,7 @@ impl<'a> Kit<'a> {
         } else if let Some(stop) = round(&self.past) {
             stop.to_owned()
         } else {
-            self.house.step(label(name));
+            self.house.step(&t(label(name)));
             let (had, got) = (self.done.len(), self.run(name, with));
             if self.done.len() > had {
                 self.changed.push(sign);

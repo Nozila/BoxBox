@@ -753,3 +753,99 @@ Copiei 2 arquivos para ~/Documents. Para voltar, diga “desfaz os arquivos”. 
 Posso mandar para a Lixeira? / • ~/Downloads/a.txt / Para fazer, diga “pode fazer”. ¦ Mandei 1 arquivo para a Lixeira. Dá para restaurar por lá. ¦ nada ¦ Posso mandar para a Lixeira? / • ~/Downloads/b.txt / Para fazer, diga “pode fazer”. ¦ Certo, não fiz. ¦ Posso mandar para a Lixeira? / • ~/Downloads/b.txt / Para fazer, diga “pode fazer”. ¦ Certo, não fiz. ¦ nada # ~/Downloads/a.txt.lixo, ~/Downloads/b.txt	disco	Downloads/a.txt|Downloads/b.txt	pergunta lixeira;a.txt; ¦ diz sim ¦ diz sim ¦ pergunta lixeira;b.txt; ¦ diz não ¦ pergunta lixeira;b.txt; ¦ diz deixa pra lá ¦ diz pode fazer
 Posso mover para ~/Pictures? / • ~/Downloads/a.txt / Para fazer, diga “pode fazer”. ¦ Movi 1 arquivo para ~/Pictures. Para voltar, diga “desfaz os arquivos”. ¦ Posso copiar para ~/Pictures/Casa? / • ~/Downloads/b.txt / Para fazer, diga “pode fazer”. ¦ Copiei 1 arquivo para ~/Pictures/Casa. Para voltar, diga “desfaz os arquivos”. ¦ Mandei 1 cópia para a Lixeira. ¦ Voltei 1 arquivo para onde estavam. # ~/Downloads/a.txt, ~/Downloads/b.txt, ~/Pictures/Casa/b.txt.lixo	disco	Downloads/a.txt|Downloads/b.txt	pergunta mover;a.txt;Imagens ¦ diz pode fazer sempre ¦ pergunta copiar;b.txt;Imagens/Casa ¦ diz pode fazer ¦ diz desfaz os arquivos ¦ diz desfaz os arquivos
 Downloads ocupa 1 KB. O que mais pesa: / • grande.bin, 1 KB / • a.txt, 1 KB ¦ Área de trabalho está vazia. ¦ Vídeos está vazia. # ~/Downloads/a.txt, ~/Downloads/grande.bin	disco	Downloads/a.txt=123456|Downloads/grande.bin=aaaaaaaaaa	diz o que ocupa os downloads ¦ diz quanto pesa a área de trabalho ¦ diz o que ocupa os vídeos
+# a conversa em inglês: o mesmo pedido em português, e as respostas
+que horas são	em português	What time is it?
+me lembra de call mom amanhã às 5:00	em português	Remind me to call mom tomorrow at 5
+me lembra de stretch em 10 minutos	em português	remind me in 10 minutes to stretch
+timer de 10 minutos	em português	Set a timer for ten minutes
+timer de 30 minutos	em português	set a timer for half an hour
+me acorda às 7:00 amanhã	em português	wake me up at 7 am tomorrow
+alarme às 6:30	em português	set an alarm for 6:30
+põe milk e eggs na lista	em português	Add milk and eggs to the shopping list
+tira milk da lista	em português	remove milk from the list
+lê a lista de compras	em português	what's on my shopping list?
+gastei 40 reais no uber	em português	I spent $40 on uber
+gastei 12.50 reais no lunch	em português	I paid 12.50 for lunch
+quanto gastei esse mês	em português	how much did I spend this month?
+quanto gastei com food essa semana	em português	how much did I spend on food this week
+meu orçamento é 1,500 reais	em português	my budget is $1,500
+anota the cable is 2 m	em português	note that the cable is 2 m
+lembra que my card has 6 GB	em português	remember that my card has 6 GB
+fiquei de send the report sexta	em português	I promised to send the report on Friday
+marca dentist terça às 15:00	em português	schedule dentist on Tuesday at 3pm
+minha agenda de amanhã	em português	what do I have tomorrow?
+quantos fps	em português	what's my fps
+o que está segurando o jogo	em português	what's holding back the game?
+temperatura da placa	em português	how hot is the gpu?
+desliga o teclado	em português	turn off the keyboard
+liga o overlay	em português	turn the overlay on
+ventoinha no máximo	em português	fans to max
+quanto joguei Hades	em português	how long have I played Hades
+clima em Boston amanhã	em português	what's the weather in Boston tomorrow
+quanto está dólar	em português	how much is the dollar
+me avisa quando o dólar passar de 6	em português	let me know when the dollar goes above 6
+todo dia às 8:00 tell me the weather	em português	every day at 8 am tell me the weather
+toda segunda e sexta às 9:00 organize my downloads	em português	every monday and friday at 9 am organize my downloads
+todo dia 5 às 9:00 remind me to pay the rent	em português	on the 5th of every month at 9 am remind me to pay the rent
+todo dia 1 às 12:00 open Gmail	em português	every month on the 1st at noon, open Gmail
+todo dia 22 às 21:30 Remind me to pay the rent	em português	Remind me to pay the rent on the 22nd of each month at 9:30 pm
+15% de 340	em português	15% of 340
+12 vezes 8	em português	what's 12 times 8
+10 milhas em km	em português	10 miles to km
+traduz good night para espanhol	em português	translate good night to spanish
+o que a gente falou sobre the trip	em português	what did we talk about the trip
+organiza os downloads por data	em português	organize my downloads by date
+abre Steam	em português	Open Steam
+me manda o arquivo contract no celular	em português	send me the file contract to my phone
+tem e-mail novo	em português	any new emails?
+me avisa quando chegar e-mail de Ana	em português	let me know when an email from Ana arrives
+transforma o arquivo contract em áudio	em português	turn the file contract into audio
+guarda isso	em português	save this
+abre discord	em português	please open discord
+nada	em português	open steam and show my friends list
+tenta de novo	em português	try again
+eu já tenho Steam instalado	em português	I already have Steam installed
+sim	em português	yes
+para	em português	Stop.
+nada	em português	why is the sky blue?
+timer de 10 minutos para rice	em português	10 minute timer for the rice
+o que está segurando o jogo	em português	what is holding the game back?
+o que está segurando o jogo	em português	what's holding it back
+quem está usando a memória ram	em português	who is using the RAM?
+quedas	em português	Were there any crashes?
+temperatura do processador	em português	what's my cpu temperature
+gastei 40 reais no food	em português	spent 40 on food
+o que ocupa os videos	em português	what takes up videos
+minha agenda de amanhã	em português	do I have anything tomorrow
+cancela o lembrete de call mom	em português	delete the reminder to call mom
+me guia para export as pdf	em português	guide me to export as pdf
+onde eu clico para export	em português	where do I click to export
+aprende a close the register	em português	learn how to close the register
+o que está segurando o jogo	em português	how do I get more fps?
+clima em Boston	em português	tell me the weather in Boston
+timer de 10 minutos	em português	ten minute timer
+hoje às 20:00	hora em português	tonight at 8
+às 21:00	hora em português	at 9 in the evening
+amanhã às 9:00 da manhã	hora em português	tomorrow morning
+sexta às 12:00	hora em português	friday at noon
+às 7:45	hora em português	quarter to 8
+em 90 minutos	hora em português	in an hour and a half
+depois de amanhã às 10:00	hora em português	the day after tomorrow at 10
+dia 30/12 às 16:00	hora em português	December 30 at 4pm
+em 14 dias	hora em português	in two weeks
+?	conversa em inglês	2026-12-30 09:12	add coffee and milk to the list ¦ put rice on the shopping list ¦ add coffee to the list ¦ take milk off the list ¦ what's on my shopping list? ¦ remove beans from the list ¦ clear the list ¦ clear the list ¦ shopping list
+?	conversa em inglês	2026-12-30 09:12	I spent $40 on uber ¦ I paid 35.90 at the pharmacy ¦ I got 500 from Ana ¦ how much did I spend this month? ¦ how much did I spend on transport this month ¦ delete my last expense ¦ delete my last expense ¦ how much did I spend today ¦ how much did I spend yesterday ¦ I spent $1,234.50 on rent
+?	conversa em inglês	2026-12-30 09:12	my budget is $1,000 ¦ I spent 700 on groceries ¦ I spent 150 at the pharmacy ¦ I spent 200 on the movies ¦ how much did I spend this month
+?	conversa em inglês	2026-12-30 09:12	remind me to call Ana tomorrow at 9 am ¦ my reminders ¦ remind me to water the plants tonight at 8 ¦ set a timer for ten minutes ¦ wake me up at 7 am tomorrow ¦ my reminders ¦ how much time is left ¦ cancel the timer ¦ cancel the alarm ¦ cancel the alarm ¦ delete the reminder to water the plants ¦ delete my reminders ¦ delete my reminders
+?	conversa em inglês	2026-12-30 09:12	remind me to pay the bill ¦ remind me ¦ remind me in 40 minutes to stretch ¦ remind me at 8 am to see the cake ¦ timer for 1 hour and 30 minutes ¦ 1 minute timer ¦ 10 minute timer for the rice ¦ snooze for 5 minutes
+?	conversa em inglês	2026-12-30 09:12	I promised to send the budget to Leo on Friday ¦ my commitments ¦ I finished the budget ¦ my commitments ¦ good morning
+?	conversa em inglês	2026-12-30 09:12	schedule dentist on Tuesday at 3pm ¦ book a haircut on January 15 ¦ my calendar tomorrow ¦ my calendar this week ¦ what do I have next week? ¦ schedule a meeting ¦ what do I have today
+?	conversa em inglês	2026-12-30 09:12	note that the cable is 2 m ¦ my notes ¦ search my notes for cable ¦ search my notes for rockets ¦ note
+?	conversa em inglês	2026-12-30 09:12	remember that my card has 6 GB ¦ remember that my card has 8 GB ¦ what do you know about me? ¦ what do you know about my card ¦ forget that my card has 8 GB ¦ forget about my card ¦ what do you know about me
+?	conversa em inglês	2026-12-30 09:12	my name is Ana Lua ¦ I live in Boston ¦ hi ¦ thanks ¦ repeat that ¦ help
+?	conversa em inglês	2026-12-30 09:12	what time is it? ¦ what day is it today? ¦ how many days until january 15 ¦ how many days until 31/12 ¦ 15% of 340 ¦ what's 12 times 8 ¦ 10 miles to km ¦ what's 1234.5 plus 0.5 ¦ how much is 1,234 minus 4 ¦ 100 fahrenheit to celsius
+?	conversa em inglês	2026-12-30 09:12	what did we talk about the cake ¦ ? which cake is easy to make ¦ +20 what did we talk about the cake ¦ why is the sky blue?
+?	conversa em inglês	2026-12-30 09:12	timer for 2 hours ¦ my reminders ¦ +125 my reminders ¦ remind me on March 5 at noon to renew the card ¦ my reminders
+?	disco em inglês	Downloads/bill.pdf|Downloads/photo.jpg|Downloads/photo2.PNG|Downloads/photo3.png|Downloads/setup.exe|Downloads/read.txt	diz organize my downloads ¦ diz desfaz os arquivos ¦ diz organize my downloads by month ¦ diz desfaz os arquivos ¦ diz desfaz os arquivos
+?	disco em inglês	Downloads/light bill.pdf|Documents/light_bill.txt=12345|Documents/big.txt	diz find the file light bill ¦ diz find the file rocket ¦ diz what takes up documents ¦ diz what's taking up space in my videos
+?	disco em inglês	Downloads/a.txt|Downloads/b.txt	pergunta lixeira;a.txt; ¦ diz yes ¦ mexe mover;b.txt;Imagens ¦ mexe copiar;b.txt;Imagens/Casa ¦ mexe renomear;b.txt;c ¦ diz desfaz os arquivos ¦ pergunta lixeira;b.txt; ¦ diz no

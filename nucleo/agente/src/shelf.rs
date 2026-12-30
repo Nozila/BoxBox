@@ -3,8 +3,10 @@
 use crate::clock::Moment;
 use crate::diary::{is, map, said, text, time, Diary};
 use crate::json::Json;
+use crate::lang::t;
 use crate::rx::{group, rx};
-use crate::talk::after;
+use crate::talk::{after, marks};
+use crate::tr;
 use boxbox_guarda::text::{plain, words};
 
 /// The six folders of the person where files may be touched, by the names that people call them.
@@ -41,8 +43,8 @@ pub fn which(all: &str) -> Option<&'static str> {
     FOLDERS.iter().find(|f| f.2.split(' ').any(|w| all.contains(&format!(" {w} ")))).map(|f| f.0)
 }
 
-pub fn label(id: &str) -> &'static str {
-    FOLDERS.iter().find(|f| f.0 == id).map_or("", |f| f.1)
+pub fn label(id: &str) -> String {
+    t(FOLDERS.iter().find(|f| f.0 == id).map_or("", |f| f.1))
 }
 
 fn last(d: &Diary) -> Option<&Json> {
@@ -60,7 +62,7 @@ pub fn asked(what: &str, d: &mut Diary, now: Moment) -> Option<Files> {
         return Some(Files::Undo);
     }
     // Only right after files were moved: the word belongs to other things too.
-    if rx!(r"^ (?:desfaz|desfaca|desfazer|volta|volte|(?:coloca|coloque|poe|bota) de volta)(?: isso| isto| tudo)? $").hit(&all) && last(d).is_some_and(|l| said(l, "Text").contains(UNDO) && ago(time(l, "Time"), now) < 3600) {
+    if rx!(r"^ (?:desfaz|desfaca|desfazer|volta|volte|(?:coloca|coloque|poe|bota) de volta)(?: isso| isto| tudo)? $").hit(&all) && last(d).is_some_and(|l| said(l, "Text").contains(&t(UNDO)) && ago(time(l, "Time"), now) < 3600) {
         return Some(Files::Undo);
     }
     if rx!(r"^ (?:pode organizar|pode arrumar|organiza sim|sim organiza|sim pode organizar) $").hit(&all) {
@@ -68,7 +70,7 @@ pub fn asked(what: &str, d: &mut Diary, now: Moment) -> Option<Files> {
         d.put("Plan", Json::Null);
         let x: Vec<&str> = plan.split('|').collect();
         let id = FOLDERS.iter().find(|f| x.len() == 3 && f.0 == x[0] && ago(Moment::stamped(x[2]), now) <= 900);
-        return Some(id.map_or_else(|| Files::Says("Organizar qual pasta? Diga, por exemplo: organiza os downloads.".to_owned()), |f| Files::Arrange(f.0, x[1] == "mes")));
+        return Some(id.map_or_else(|| Files::Says(t("Organizar qual pasta? Diga, por exemplo: organiza os downloads.")), |f| Files::Arrange(f.0, x[1] == "mes")));
     }
     let id = which(&all);
     let month = rx!(r" por (?:mes|data|datas|meses) ").hit(&all);
@@ -128,18 +130,18 @@ pub fn answered(what: &str, d: &mut Diary, now: Moment) -> Option<Reply> {
     }
     let (clear, fresh) = (always || rx!(r"pode (?:fazer|usar)").hit(&all), ago(time(&wish, "Time"), now) <= WAITS);
     let (ask, before) = (said(&wish, "Ask"), last(d).map_or("", |l| said(l, "Text")));
-    let shown = if ask.is_empty() { before.contains("“pode fazer”") } else { letters(before).contains(&letters(ask)) };
+    let shown = if ask.is_empty() { before.contains(&t("“pode fazer”")) } else { letters(before).contains(&letters(ask)) };
     if !clear && (!fresh || !shown) {
         return None;
     }
     const LATE: &str = "Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.";
     // Of something that this one does not know how to do: it stays there, for who asked.
     if !no && said(&wish, "Plug") != PLUG {
-        return Some(Reply::Says("Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.".to_owned()));
+        return Some(Reply::Says(t("Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.")));
     }
     // Something else was said since: that yes may have been for it.
     if !no && fresh && !shown && !before.is_empty() {
-        let says = if ask.is_empty() { LATE } else { ask }.to_owned();
+        let says = if ask.is_empty() { t(LATE) } else { ask.to_owned() };
         let mut wish = wish.clone();
         wish.put("Time", Json::Text(now.stamp()));
         d.put("Wish", wish);
@@ -147,11 +149,11 @@ pub fn answered(what: &str, d: &mut Diary, now: Moment) -> Option<Reply> {
     }
     d.put("Wish", Json::Null);
     Some(if no {
-        Reply::Says("Certo, não fiz.".to_owned())
+        Reply::Says(t("Certo, não fiz."))
     } else if fresh {
         Reply::Goes(wish)
     } else {
-        Reply::Says(LATE.to_owned())
+        Reply::Says(t(LATE))
     })
 }
 
@@ -162,7 +164,7 @@ pub fn order(wish: &Json) -> (String, Vec<String>, String) {
     (said(wish, "Tool").to_owned(), files, said(&data, "destino").to_owned())
 }
 
-const KINDS: [(&str, &str); 7] = [
+pub(crate) const KINDS: [(&str, &str); 7] = [
     ("Imagens", "jpg jpeg png gif webp bmp heic svg tif tiff ico raw psd"),
     ("Vídeos", "mp4 mkv mov avi webm wmv m4v"),
     ("Músicas", "mp3 wav flac ogg m4a aac wma opus"),
@@ -208,12 +210,12 @@ pub fn clean(name: &str) -> String {
 
 /// "1 arquivo", "3 arquivos".
 pub fn many(n: usize) -> String {
-    if n == 1 { "1 arquivo".to_owned() } else { format!("{n} arquivos") }
+    if n == 1 { t("1 arquivo") } else { tr!("{} arquivos", n) }
 }
 
 pub fn size(b: u64) -> String {
     match b {
-        0x4000_0000.. => format!("{:.1} GB", b as f64 / 1_073_741_824.0).replace('.', ","),
+        0x4000_0000.. => format!("{:.1} GB", b as f64 / 1_073_741_824.0).replace('.', &marks().1.to_string()),
         0x10_0000.. => format!("{} MB", (b as f64 / 1_048_576.0).round()),
         _ => format!("{} KB", (b >> 10).max(1)),
     }
@@ -229,16 +231,16 @@ pub fn place(to: &str) -> Option<(&'static str, String)> {
 /// The question that is seen before the yes, with every file in it.
 pub fn question(op: &str, files: &[String], goal: &str) -> String {
     let mut s = match op {
-        "mover" => format!("Posso mover para {goal}?"),
-        "copiar" => format!("Posso copiar para {goal}?"),
-        "renomear" => format!("Posso mudar o nome para {goal}?"),
-        _ => "Posso mandar para a Lixeira?".to_owned(),
+        "mover" => tr!("Posso mover para {}?", goal),
+        "copiar" => tr!("Posso copiar para {}?", goal),
+        "renomear" => tr!("Posso mudar o nome para {}?", goal),
+        _ => t("Posso mandar para a Lixeira?"),
     };
     s.extend(files.iter().take(12).map(|f| format!("\n• {f}")));
     if files.len() > 12 {
-        s += &format!("\n… e mais {}", files.len() - 12);
+        s += &tr!("\n… e mais {}", files.len() - 12);
     }
-    s + "\nPara fazer, diga “pode fazer”."
+    s + &t("\nPara fazer, diga “pode fazer”.")
 }
 
 /// What the AI called it: the first letters decide.

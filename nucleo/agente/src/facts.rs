@@ -23,6 +23,11 @@ fn decimals(v: Decimal, most: u32, least: usize) -> String {
 
 /// "1 USD = R$ 5,43. Hoje: +0,3%."
 pub fn rate(json: &str, coin: &str, amount: Decimal, from_reais: bool) -> Option<String> {
+    // What comes is in reais, whatever the language is.
+    crate::lang::within(false, || worth(json, coin, amount, from_reais))
+}
+
+fn worth(json: &str, coin: &str, amount: Decimal, from_reais: bool) -> Option<String> {
     let o = Json::read(json)?;
     let o = o.get(&format!("{coin}BRL"))?;
     let read = |n: &str| o.get(n).and_then(Json::str).and_then(|s| s.trim().parse::<Decimal>().ok());

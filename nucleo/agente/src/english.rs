@@ -30,6 +30,14 @@ fn clean(text: &str) -> String {
     rx!(r"(?i)(?:,? please)?[.!?\s]*$").swap(&s, "")
 }
 
+/// What this program itself says to write, and that the forms do not have.
+const OWN: [(&str, &str); 4] = [
+    ("always go ahead|go ahead always", "pode fazer sempre"),
+    ("(?:yes,? )?go ahead", "pode fazer"),
+    ("undo (?:the )?files", "desfaz os arquivos"),
+    ("(?:yes,? )?(?:you can|go ahead and) organi[sz]e(?: it| them)?", "pode organizar"),
+];
+
 /// Each one is built when a sentence first gets to it.
 struct Form {
     asks: &'static str,
@@ -41,7 +49,7 @@ fn forms() -> &'static [Form] {
     static ALL: OnceLock<Vec<Form>> = OnceLock::new();
     ALL.get_or_init(|| {
         let l = FORMS.lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split_once('\t'));
-        l.map(|(asks, says)| Form { asks, ready: OnceLock::new(), says }).collect()
+        OWN.into_iter().chain(l).map(|(asks, says)| Form { asks, ready: OnceLock::new(), says }).collect()
     })
 }
 
@@ -189,7 +197,7 @@ pub fn time(s: &str) -> String {
             "in" | "at" => "",
             day => day,
         };
-        Some((all.range(), named.unwrap_or_else(|| "night".to_owned()), to.to_owned()))
+        Some((all.start()..all.end(), named.unwrap_or_else(|| "night".to_owned()), to.to_owned()))
     });
     if let Some((at, named, to)) = of_day {
         s.replace_range(at, &to);
@@ -211,7 +219,8 @@ pub fn time(s: &str) -> String {
             if h > 23 || min > 59 {
                 return None;
             }
-            let morning = part == "morning";
+            let (morning, all) = (part == "morning", m.get(0)?);
+            let all = all.start()..all.end();
             if g == 1 {
                 let pm = group(&m, 3).to_lowercase().starts_with('p');
                 h = if pm && h < 12 { h + 12 } else if !pm && h == 12 { 0 } else { h };
@@ -220,9 +229,9 @@ pub fn time(s: &str) -> String {
             } else if !part.is_empty() && !morning && h < 12 {
                 h += 12;
             } else if morning {
-                return Some((m.get(0)?.range(), clock(h, min) + " da manhã"));
+                return Some((all, clock(h, min) + " da manhã"));
             }
-            Some((m.get(0)?.range(), clock(h, min)))
+            Some((all, clock(h, min)))
         });
         if let Some((at, to)) = to {
             s.replace_range(at, &to);
@@ -281,6 +290,12 @@ mod tests {
             let _ = (turn(s), time(s), acts(s));
         }
         assert_eq!(turn("remind me to pay {2} at 5").as_deref(), Some("me lembra de pay {2} às 5:00"));
+        assert_eq!(["Go ahead.", "undo the files", "you can organize"].map(|s| turn(s).unwrap_or_default()), ["pode fazer", "desfaz os arquivos", "pode organizar"]);
+        // What the help shows is understood, just as it is there.
+        let help = crate::lang::within(true, || crate::lang::t(crate::chat::texts()[0]));
+        let all: Vec<&str> = help.lines().skip(1).filter(|l| !l.contains("AI:") && !l.contains("computer:")).filter_map(|l| l.split_once(": ")).flat_map(|l| l.1.split(", ")).collect();
+        let lost: Vec<&&str> = all.iter().filter(|s| turn(s).is_none()).collect();
+        assert!(all.len() > 20 && lost.is_empty(), "{lost:?}");
         assert!(acts("open steam and show my friends list") && !acts("why is the sky blue?"));
         assert!(system("Fale português do Brasil, curto.").starts_with("Fale inglês, curto."));
     }

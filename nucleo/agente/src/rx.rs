@@ -75,6 +75,19 @@ impl Rx {
     }
 
     /// The pieces between the matches, like `Regex.Split` without groups.
+    /// Each one by what is made of it.
+    pub(crate) fn change(&self, s: &str, by: impl Fn(&Captures) -> String) -> String {
+        let (mut out, mut from) = (String::new(), 0);
+        for c in self.all(s) {
+            if let Some(m) = c.get(0) {
+                out += &s[from..m.start()];
+                out += &by(&c);
+                from = m.end();
+            }
+        }
+        out + &s[from..]
+    }
+
     pub(crate) fn split<'t>(&self, s: &'t str) -> Vec<&'t str> {
         let (mut out, mut at) = (Vec::new(), 0);
         for m in self.all(s).iter().filter_map(|c| c.get(0)) {
@@ -101,6 +114,7 @@ mod tests {
         let all = [
             include_str!("agent.rs"),
             include_str!("kit.rs"),
+            include_str!("english.rs"),
             include_str!("proof.rs"),
             include_str!("shelf.rs"),
             include_str!("tools.rs"),

@@ -1,0 +1,302 @@
+Por nada.	You're welcome.
+alarme	alarm
+Sim. 	Yes. 
+. Se a hora estiver errada, diga a certa.	. If the time is wrong, say the right one.
+Sim, está nas suas notas: 	Yes, it's in your notes: 
+Não. Não há nada marcado. Diga o quê e quando, por exemplo: me lembra às 19:50 de ver o limite.	No. Nothing is scheduled. Say what and when, for example: remind me at 7:50 pm to check the limit.
+Nada novo nos últimos minutos. 	Nothing new in the last few minutes. 
+Desmarquei: 	I removed: 
+Esse horário já passou. Continua marcado: 	That time has passed. Still scheduled: 
+Mudei para 	Changed to 
+Não há lembrete marcado.	No reminders are scheduled.
+Não achei esse. 	I couldn't find that one. 
+Apaguei o lembrete: 	I deleted the reminder: 
+Apaguei 	I deleted 
+ lembretes: 	 reminders: 
+Ainda não falei nada hoje.	I haven't said anything today.
+Já estou no modo normal. Não mudei nada.	I'm already in normal mode. I didn't change anything.
+Já estou no modo discreto. Não mudei nada.	I'm already in quiet mode. I didn't change anything.
+Já estou no modo economia. Não mudei nada.	I'm already in saver mode. I didn't change anything.
+Modo normal.	Normal mode.
+Modo discreto: não falo nem toco som, só escrevo.	Quiet mode: I don't speak or play sounds, I only write.
+Modo economia: nada de inteligência artificial sozinha, respostas mais curtas. Se você pedir, eu faço.	Saver mode: no AI on its own, shorter answers. If you ask, I'll do it.
+Prazer, 	Nice to meet you, 
+A lista já estava vazia.	The list was already empty.
+Lista limpa.	List cleared.
+A lista de compras está vazia.	The shopping list is empty.
+Na lista: 	On the list: 
+Não achei 	I couldn't find 
+ na lista.	 on the list.
+ Não falta mais nada.	 Nothing else is missing.
+Falta 1 item.	1 item left.
+Faltam §items	Still to go: 
+ itens.	 items.
+Risquei 	I crossed off 
+ já estava na lista.	 was already on the list.
+Coloquei 	I added 
+hoje	today
+ontem	yesterday
+nesta semana	this week
+no mês passado	last month
+neste mês	this month
+ e outros.	 and others.
+Orçamento do mês: 	Budget for the month: 
+. Aviso quando chegar em 80%.	. I'll tell you when it reaches 80%.
+Não há nenhum lançamento para apagar.	There's no entry to delete.
+ com 	 with 
+Nenhum gasto	No spending
+ anotado 	 recorded 
+Você gastou 	You spent 
+ São 	 That's 
+% do orçamento.	% of the budget.
+Anotei a entrada de 	I recorded an income of 
+Anotei 	I recorded 
+ No mês: 	 This month: 
+ Passou do orçamento de 	 It went over the budget of 
+ Já são 	 That's already 
+\nE mais 	\nAnd more 
+Certo, você mora em 	Okay, you live in 
+. Uso isso para a previsão do tempo.	. I use that for the weather.
+Não tenho nada guardado sobre isso.	I have nothing saved about that.
+Esqueci: 	I forgot: 
+Você ainda não me pediu para guardar nada. Diga, por exemplo: lembra que minha placa tem 6 GB.	You haven't asked me to remember anything yet. Say, for example: remember that my card has 6 GB.
+Eu sei que:	I know that:
+Você ainda não anotou nada.	You haven't written any notes yet.
+Suas notas:	Your notes:
+Anotar o quê? Escreva tudo junto: anota trocar a pasta térmica.	Note what? Write it all together: note change the thermal paste.
+Anotado: 	Noted: 
+Não guardei: a pessoa já apagou ou corrigiu isso.	Not saved: you already deleted or corrected this.
+Atualizei o que eu sabia: 	I updated what I knew: 
+Guardei: 	Saved: 
+Não achei nada sobre isso no que você guardou.	I couldn't find anything about that in what you saved.
+Achei:	I found:
+Você ficou de 	You promised to 
+, venceu 	, was due 
+, até 	, by 
+Nenhum combinado em aberto.	No open promises.
+Em aberto:	Open:
+Marquei como feito: 	Marked as done: 
+Combinado guardado. Lembro você 	Promise saved. I'll remind you 
+amanhã	tomorrow
+, o dia todo	, all day
+Nada marcado 	Nothing booked 
+Para quando? Escreva tudo junto: marca 	For when? Write it all together: book 
+ sexta às 15h.	 Friday at 3pm.
+, às 	, at 
+Marcado: 	Booked: 
+. Lembro você 	. I'll remind you 
+: faltam 	: time left 
+Alarme	Alarm
+Nada marcado.	Nothing scheduled.
+Marcado:	Scheduled:
+Não há nada que tenha tocado para adiar.	Nothing has gone off, so there's nothing to snooze.
+Adiei para daqui a 	Snoozed for 
+Não há timer correndo.	No timer running.
+Timer cancelado.	Timer canceled.
+ timers cancelados.	 timers canceled.
+Não há alarme marcado.	No alarm set.
+Alarme cancelado.	Alarm canceled.
+ alarmes cancelados.	 alarms canceled.
+Timer de 	Timer for 
+. Toca às 	. It goes off at 
+Alarme 	Alarm 
+. Toca se o computador estiver ligado.	. It goes off if the computer is on.
+São 	It's 
+Hoje é 	Today is 
+Vai ser 	It will be 
+É hoje.	It's today.
+Falta 1 dia	1 day left
+Faltam 	Time left: 
+ dias	 days
+. Cai 	. It's on 
+num 	on a 
+numa 	on a 
+Lista de compras: 	Shopping list: 
+item	item
+itens	items
+Gastos do mês: 	Spending this month: 
+ de 	 of 
+. Hoje é 	. Today is 
+ Nada marcado.	 Nothing scheduled.
+ Próximo aviso: 	 Next reminder: 
+ Do que você precisa?	 What do you need?
+Não fiz isso: nada foi marcado nem mudado. Peça de um jeito direto, com o quê e quando, por exemplo: me lembra às 19:50 de ver o limite. Escreva "ajuda" para ver o que eu sei fazer.	I didn't do that: nothing was scheduled or changed. Ask directly, with what and when, for example: remind me at 7:50 pm to check the limit. Write "help" to see what I can do.
+0 segundos	0 seconds
+ às 	 at 
+Lembrar de quê? Escreva tudo junto: me lembra de pausar em 40 minutos.	Remind you of what? Write it all together: remind me to take a break in 40 minutes.
+Esse horário já passou. Diga outro.	That time has already passed. Tell me another one.
+ Você não disse quando, então escolhi amanhã cedo.	 You didn't say when, so I picked tomorrow morning.
+Lembro você 	I'll remind you 
+ Era 	 It was 
+Acabou o tempo do timer.	The timer is up.
+Acabou o tempo: 	Time is up: 
+Alarme das 	Alarm for 
+Alarme: 	Alarm: 
+\nEsta ideia veio depois de eu ler algo de fora. Só aceite se fizer sentido para você.	\nThis idea came after I read something from outside. Only accept it if it makes sense to you.
+Não achei nada sobre isso nas nossas conversas.	I didn't find anything about this in our conversations.
+Achei uma conversa:	I found one conversation:
+Achei 	I found 
+ conversas:	 conversations:
+Organizar qual pasta? Diga, por exemplo: organiza os downloads.	Organize which folder? Say, for example: organize downloads.
+Certo, não fiz.	All right, I didn't do it.
+1 arquivo	1 file
+ arquivos	 files
+Posso mover para 	May I move to 
+Posso copiar para 	May I copy to 
+Posso mudar o nome para 	May I change the name to 
+Posso mandar para a Lixeira?	May I send this to the Recycle Bin?
+\n… e mais 	\n… and 
+\nPara fazer, diga “pode fazer”.	\nTo do it, say “go ahead”.
+“desfaz os arquivos”	“undo the files”
+Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.	This request has expired. Ask again and I'll show how I'll do it.
+ por parcela	 per installment
+Isso mesmo: 	That's right: 
+Na verdade, 	Actually, 
+ e 	 and 
+Esse arquivo é do Windows ou está escondido. Eu não mexo.	That file belongs to Windows or is hidden. I leave it alone.
+Não achei o arquivo 	I couldn't find the file 
+Não achei nenhum arquivo com “	I couldn't find a file with “
+” no nome nas suas pastas	” in the name in your folders
+, mas são muitas e parei no meio. Diga mais uma palavra do nome.	, but there are many and I stopped partway. Give me one more word of the name.
+, os mais novos primeiro:	, newest first:
+Não achei a pasta 	I couldn't find the folder 
+ está vazia.	 is empty.
+ ocupa 	 uses 
+. O que mais pesa:	. What uses the most:
+mais de 	more than 
+Não há nada solto para organizar em 	There are no loose files to organize in 
+Não consegui gravar a lista do desfazer, então não movi nada.	I couldn't save the undo list, so I didn't move anything.
+1 ficou onde estava, porque está em uso.	1 stayed where it was, because it's in use.
+ ficaram onde estavam, porque estão em uso.	 stayed where they were, because they're in use.
+Organizei 	I organized 
+ em 	 in 
+ Para voltar, diga “desfaz os arquivos”.	 To go back, say “undo the files”.
+Não há nada para desfazer.	There's nothing to undo.
+Voltei os arquivos, mas não consegui gravar isso no disco.	I put the files back, but couldn't save that to disk.
+Voltei 1 arquivo	I put back 1 file
+Voltei 	I put back 
+Não tirei nenhuma cópia	I didn't remove any copies
+Mandei 1 cópia	I moved 1 copy
+ para a Lixeira	 to the Recycle Bin
+Mandei 	I sent 
+ cópias	 copies
+1 ficou, porque já tinha mudado ou o lugar antigo está ocupado.	1 stayed, because it had changed or the old place is taken.
+ ficaram, porque já tinham mudado ou o lugar antigo está ocupado.	 stayed, because they had changed or the old place is taken.
+ para onde estavam.	 where they were.
+Esse nome não serve para um arquivo.	That name doesn't work for a file.
+Já existe um arquivo com esse nome.	There's already a file with that name.
+Não deu certo.	It didn't work.
+Não consegui gravar a lista do desfazer, então não mexi em nada.	I couldn't save the undo list, so I didn't touch anything.
+Movi 	I moved 
+ para 	 to 
+Copiei 	I copied 
+O arquivo agora se chama 	The file is now called 
+ ficaram de fora: em uso ou já não estavam lá.	 left out: in use or no longer there.
+ Dá para restaurar por lá.	 You can restore them from there.
+Em 	In 
+ há 	 has 
+. Eu separaria assim: 	. I'd sort them like this: 
+. Nada é apagado e dá para voltar atrás. Para fazer, diga “pode organizar”.	. Nothing is deleted and it can be undone. To do it, say “you can organize”.
+ solto	 loose
+ soltos	 loose
+Não achei um documento de texto com esse nome.	I couldn't find a text document with that name.
+Esse arquivo parece guardar senhas ou chaves, então não leio.	This file seems to contain passwords or keys, so I won't read it.
+O Windows não deixou gravar em Documentos.	Windows didn't let me save in Documents.
+Não consegui gravar o arquivo. O disco pode estar cheio.	I couldn't save the file. The disk may be full.
+Criei 	I created 
+ e mais 	 and 
+ pastas	 more folders
+Só mexo em arquivos de Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas.	I only handle files in Downloads, Desktop, Documents, Pictures, Videos and Music.
+Outra parte do Box Box está mexendo em arquivos agora. Não mexi em nada; tente de novo quando ela terminar.	Another part of Box Box is moving files right now. I didn't touch anything; try again when it's done.
+ está em uso ou o Windows não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 is in use, or Windows blocked it. Close it and say “undo the files” again.
+ estão em uso ou o Windows não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 are in use, or Windows blocked it. Close them and say “undo the files” again.
+Não mexi em nenhum: estão em uso, mudaram de lugar ou o Windows não deixou.	I didn't touch any: they're in use, they moved or Windows didn't allow it.
+Não achei a cidade 	I couldn't find the city 
+Até mais.	See you.
+Oi. O que você precisa?	Hi. What do you need?
+Downloads	Downloads
+Área de trabalho	Desktop
+Documentos	Documents
+Imagens	Pictures
+Vídeos	Videos
+Músicas	Music
+Planilhas	Spreadsheets
+Compactados	Archives
+Instaladores	Installers
+Outros	Others
+Transporte	Transport
+Mercado	Groceries
+Alimentação	Food
+Casa e contas	Home and bills
+Saúde	Health
+Assinaturas	Subscriptions
+Jogos	Games
+Lazer	Leisure
+Compras	Shopping
+Educação	Education
+Pets	Pets
+Entrada	Income
+nos próximos 7 dias	in the next 7 days
+para hoje	for today
+para amanhã	for tomorrow
+nesse período	in that period
+Boa madrugada	Good evening
+Bom dia	Good morning
+Boa tarde	Good afternoon
+Boa noite	Good evening
+Boa noite.	Good evening.
+Boa tarde.	Good afternoon.
+Oi.	Hi.
+Lendo a página…	Reading the page…
+Olhando o tempo…	Checking the weather…
+Vendo a cotação…	Checking the rate…
+Olhando seus arquivos…	Looking at your files…
+Escrevendo o arquivo…	Writing the file…
+Olhando o computador…	Checking the computer…
+Olhando a agenda…	Checking your calendar…
+Um instante…	One moment…
+# daqui para baixo, o que só esta versão diz
+Isso não tem volta, então não apago tudo de uma vez por aqui. Escreva o que você sabe, e apague uma por uma: esquece que minha placa tem 6 GB.	That can't be undone, so I don't delete everything at once here. Type what do you know about me, and delete one at a time: forget that my card has 6 GB.
+\nA agenda de fora, que você ligou no programa com janela, eu não leio por aqui.	\nThe outside calendar you connected in the app with windows can't be read here.
+Esse horário já passou.	That time has already passed.
+Alguns exemplos do que eu entendo aqui:\n• Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos, meus lembretes\n• Anotar: anota X, minhas notas, lembra que X, o que você sabe, esquece que X\n• Compras: põe café na lista, tira o café, lista de compras\n• Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340\n• Combinados: fiquei de mandar X sexta, meus combinados, cumpri X\n• Agenda: marca dentista terça às 15h, minha agenda de amanhã, resumo\n• Lembrar: o que a gente falou sobre X\n• Arquivos: organiza os downloads, acha o arquivo contrato, o que ocupa os vídeos, desfaz os arquivos\n• Com uma inteligência artificial: perguntas livres\n• No computador: o mesmo pedido que você faria com boxbox-linha faz	Some examples of what I understand here:\n• Time: timer for 10 minutes, wake me up at 7, remind me to take a break in 40 minutes, my reminders\n• Notes: note X, my notes, remember that X, what do you know about me, forget about X\n• Shopping: add coffee to the list, remove coffee from the list, shopping list\n• Money: I spent 40 on groceries, how much did I spend this month, my budget is 2000, 15% of 340\n• Commitments: I promised to send X on Friday, my commitments, I finished X\n• Calendar: schedule dentist on Tuesday at 3pm, my calendar tomorrow, my summary\n• Remember: what did we talk about X\n• Files: organize my downloads, find the file contract, what takes up videos, undo the files\n• With an AI: any question\n• On the computer: the same request you would make with boxbox-linha faz
+O que se repete eu ainda não marco por aqui: isso fica no programa com janela, em Agente, Tarefas. Um lembrete de uma vez eu marco: me lembra às 19:50 de ver o limite.	I can't set things that repeat from here yet: that's in the app with windows, under Agent, Tasks. A one-time reminder I can set: remind me at 7:50 pm to check the limit.
+Ficar de olho em algo até acontecer eu ainda não faço por aqui: isso fica no programa com janela, em Agente, Tarefas. Com hora marcada eu aviso: me lembra às 19:50 de ver o limite.	I can't watch for something to happen from here yet: that's in the app with windows, under Agent, Tasks. At a set time I can remind you: remind me at 7:50 pm to check the limit.
+Parece um pedido para mais tarde, e fazer sozinho na hora marcada eu ainda não faço por aqui. Se é para agora, peça sem a hora.	This looks like a request for later, and I can't do things on my own at a set time from here yet. If it's for now, ask without the time.
+Lembrete marcado para 	Reminder set for 
+ correndo.	 running.
+Alarme marcado para 	Alarm set for 
+Memória atualizada.	Memory updated.
+Perfil atualizado.	Profile updated.
+ Depois disso a IA parou: 	 After that the AI stopped: 
+A IA não respondeu nada. Pergunte de novo.	The AI didn't answer anything. Ask again.
+“pode fazer”	“go ahead”
+Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.	That question came from the app with windows. Answer it there, since that's what does it.
+Esse arquivo está escondido. Eu não mexo.	That file is hidden. I don't touch it.
+A última mudança foi dentro de uma planilha, e quem desfaz essa é o programa com janela.	The last change was inside a spreadsheet, and only the app with windows can undo that one.
+O sistema não deixou gravar em Documentos.	The system didn't allow saving to Documents.
+ em Documentos, pasta Box Box.	 in Documents, Box Box folder.
+Já há arquivos demais com esse nome. Escolha outro.	There are already too many files with that name. Choose another.
+ está em uso ou o sistema não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 is in use or the system didn't allow the change. Close it and say “undo the files” again.
+ estão em uso ou o sistema não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 are in use or the system didn't allow the change. Close them and say “undo the files” again.
+Não mexi em nenhum: estão em uso, mudaram de lugar ou o sistema não deixou.	I didn't touch any of them: they're in use, have moved, or the system didn't allow it.
+Não achei as suas pastas neste computador.	I couldn't find your folders on this computer.
+Esta parte da conversa não ficou guardada. 	This part of the conversation wasn't saved. 
+Para tocar na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa	For it to go off on time, the Box Box app must be open, or keep this running: boxbox-linha avisa
+Para tocar na hora, deixe aberto: boxbox-linha avisa	For it to go off on time, keep this running: boxbox-linha avisa
+Escreva sair para terminar.	Type exit to finish.
+Oi, 	Hi, 
+. O que você precisa?	. What do you need?
+Não consegui abrir a pasta da conversa: 	I couldn't open the conversation folder: 
+Os avisos já estão ligados em outra janela.	Alerts are already on in another window.
+Não consegui ligar os avisos: 	I couldn't turn alerts on: 
+De olho no que você marcou. Deixe esta janela aberta; parar ou Ctrl+C desliga.	Watching what you scheduled. Keep this window open; exit or Ctrl+C turns it off.
+Nada marcado por enquanto.	Nothing scheduled for now.
+O próximo é 	The next one is 
+Avisos desligados.	Alerts are off.
+Isso eu ainda não sei responder. Escreva "ajuda" para ver o que eu entendo. Com uma inteligência artificial ligada, eu respondo perguntas livres: veja boxbox-linha ia.	I can't answer that yet. Type "help" to see what I understand. With an AI turned on, I answer any question: see boxbox-linha ia.
+O arquivo da conversa está aqui e não abriu, então não mexi nele: 	The conversation file is here but didn't open, so I left it alone: 
+O arquivo da conversa está estragado, então não mexi nele: 	The conversation file is damaged, so I left it alone: 
+. Para começar outro, mude o nome desse	. To start a new one, rename that file
+Não consegui guardar a conversa: 	I couldn't save the conversation: 
+Outro programa está mexendo na conversa e não soltou. Tente de novo daqui a pouco.	Another program is using the conversation and hasn't let go. Try again in a moment.
