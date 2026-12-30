@@ -650,6 +650,12 @@ namespace BoxBox
         {
             try { System.Windows.Shell.JumpList l = new System.Windows.Shell.JumpList(); string exe = Assembly.GetExecutingAssembly().Location; foreach (string[] x in new string[][] { new string[] { "talk", Lang.T("Conversar") }, new string[] { "now", Lang.T("Ver o desempenho") }, new string[] { "controls", Lang.T("Controles e perfis") }, new string[] { "games", Lang.T("Abrir um jogo") }, new string[] { "tasks", Lang.T("Tarefas marcadas") } }) { System.Windows.Shell.JumpTask t = new System.Windows.Shell.JumpTask(); t.Title = x[1]; t.ApplicationPath = t.IconResourcePath = exe; t.Arguments = "--page=" + x[0]; l.JumpItems.Add(t); } System.Windows.Shell.JumpList.SetJumpList(app, l); l.Apply(); } catch (COMException) { } catch (InvalidOperationException) { } catch (UnauthorizedAccessException) { }
         }
+        /// Windows shows a new window empty, in white, until the first picture of it is ready. So it is kept behind the curtain until that picture is on the screen, and both change places at once. Whatever happens, it is never hidden for long.
+        static Action Behind_(Window w, Action then)
+        {
+            IntPtr h = IntPtr.Zero; bool told = false; Action reveal = delegate { if (told) return; told = true; int off = 0; if (h != IntPtr.Zero) DwmSetWindowAttribute(h, 13, ref off, 4); then(); }; DispatcherTimer late = new DispatcherTimer(DispatcherPriority.Send) { Interval = TimeSpan.FromSeconds(4) }; late.Tick += delegate { late.Stop(); reveal(); };
+            w.SourceInitialized += delegate { h = new WindowInteropHelper(w).Handle; int on = 1; DwmSetWindowAttribute(h, 13, ref on, 4); late.Start(); }; int drawn = 0; EventHandler each = null; each = delegate { if (++drawn < 3) return; CompositionTarget.Rendering -= each; late.Stop(); reveal(); }; bool asked = false; return delegate { if (asked) return; asked = true; CompositionTarget.Rendering += each; };
+        }
         public static int Run()
         {
             Link l; try { l = new Link("BoxBox", false); } catch (FileNotFoundException) { return 1; } // only the tray process opens the window
@@ -658,7 +664,7 @@ namespace BoxBox
             Application app = new Application(); Ui ui = null; bool failed = false;
             // When the graphics driver restarts, Windows refuses drawing calls for a moment. That must not close the window.
             app.DispatcherUnhandledException += delegate(object o, DispatcherUnhandledExceptionEventArgs e) { if (e.Exception is COMException) { e.Handled = true; return; } try { File.WriteAllText(System.IO.Path.Combine(Folder, "erro-da-janela.txt"), DateTime.Now + "\r\n" + e.Exception); } catch (IOException) { } catch (UnauthorizedAccessException) { } ready(); if (failed) return; failed = true; e.Handled = true; app.ShutdownMode = ShutdownMode.OnExplicitShutdown; try { if (ui != null) ui.Window.Hide(); Window oops = Oops(e.Exception.GetType().Name + ": " + e.Exception.Message, delegate { System.Diagnostics.Process.Start(System.Reflection.Assembly.GetExecutingAssembly().Location); }); oops.Closed += delegate { app.Shutdown(); }; oops.Show(); } catch (Exception) { app.Shutdown(); } };
-            ui = new Ui(l, false, null); app.ShutdownMode = ShutdownMode.OnMainWindowClose; app.MainWindow = ui.Window; bool seen = false; ui.Window.ContentRendered += delegate { ready(); if (seen) return; seen = true; int took = (int)built.ElapsedMilliseconds; ThreadPool.QueueUserWorkItem(delegate { Opening.Learn(Folder, took); }); }; ui.Window.Closed += delegate { ready(); };
+            ui = new Ui(l, false, null); app.ShutdownMode = ShutdownMode.OnMainWindowClose; app.MainWindow = ui.Window; bool seen = false; Action show = Behind_(ui.Window, ready); ui.Window.ContentRendered += delegate { show(); if (seen) return; seen = true; int took = (int)built.ElapsedMilliseconds; ThreadPool.QueueUserWorkItem(delegate { Opening.Learn(Folder, took); }); }; ui.Window.Closed += delegate { ready(); };
             host.EnableRaisingEvents = true; host.Exited += delegate { app.Dispatcher.BeginInvoke(new Action(app.Shutdown)); };
             Menu_(app); ui.Window.Show(); ui.Window.Activate(); app.Run(); return 0;
         }
