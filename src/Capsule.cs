@@ -150,7 +150,7 @@ namespace BoxBox
         bool early_; void Early_() { early_ = true; EventHandler once = null; once = delegate { CompositionTarget.Rendering -= once; early_ = false; }; CompositionTarget.Rendering += once; }
         /// Closing, all that is inside gets smaller with the panel and fades with it: at every moment it fills the room there is, and no word is cut by the edge. s: 1 is the whole size.
         internal static double Shrunk__(double w, double h, double wide, double high) { return wide < 1 || high < 1 ? 1 : Math.Max(.01, Math.Min(1, Math.Min((w - 24) / wide, (h - 67) / high))); }
-        void Gather_(double w, double h) { StackPanel deck = Get<StackPanel>("Deck"); double s = Shrunk__(w, h, deck.ActualWidth, deck.ActualHeight); ScaleTransform t = deck.RenderTransform as ScaleTransform; if (t == null || t.IsFrozen) { deck.RenderTransformOrigin = new Point(.5, 0); deck.RenderTransform = t = new ScaleTransform(); } t.ScaleX = t.ScaleY = s; deck.Opacity = Math.Min(1, s * 2); }
+        void Gather_(double w, double h) { StackPanel deck = Get<StackPanel>("Deck"); double s = Shrunk__(w, h, deck.ActualWidth, deck.ActualHeight); ScaleTransform t = deck.RenderTransform as ScaleTransform; if (t == null || t.IsFrozen) { deck.RenderTransformOrigin = new Point(.5, 0); deck.RenderTransform = t = new ScaleTransform(); } t.ScaleX = t.ScaleY = s; deck.Opacity = Math.Max(0, Math.Min(1, (s - .02) * 2.1)); /* nothing is left of it when there is no room */ }
         void Whole_() { StackPanel deck = Get<StackPanel>("Deck"); deck.RenderTransform = Transform.Identity; deck.Opacity = 1; }
         /// At each size the panel takes on its way: what fits now comes in, and no word is ever seen in half.
         void Gate_(double w, double h)

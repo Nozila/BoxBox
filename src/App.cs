@@ -595,7 +595,7 @@ namespace BoxBox
             {
                 UIElement u = o as UIElement; if (u == null || o == inked || u.Visibility != Visibility.Visible) return; lit *= u.Opacity; if (lit < .02) return; if (o == roll) within = true; TextBlock t = o as TextBlock; if (t != null && t.ActualWidth > 0 && t.Text.Trim() != "" && bad == "")
                 {
-                    Rect r = t.TransformToAncestor(Capsule).TransformBounds(new Rect(t.RenderSize)), room = new Rect(0, 0, w, h); if (within) { Rect inner = roll.TransformToAncestor(Capsule).TransformBounds(new Rect(roll.RenderSize)); room.Intersect(inner); } room.Inflate(1, 1); if (!room.Contains(r)) bad = when + ": \"" + t.Text + "\" pela metade, " + r + " em " + room + "; ";
+                    Rect r = t.TransformToAncestor(Capsule).TransformBounds(new Rect(t.RenderSize)), room = new Rect(0, 0, w, h); if (within) { Rect inner = roll.TransformToAncestor(Capsule).TransformBounds(new Rect(roll.RenderSize)); room.Intersect(inner); } if (!room.IsEmpty) room.Inflate(1, 1); if (!room.Contains(r)) bad = when + ": \"" + t.Text + "\" pela metade, " + r + " em " + room + "; ";
                 }
                 for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) go(VisualTreeHelper.GetChild(o, i), lit, within);
             }; go(Capsule, 1, false);

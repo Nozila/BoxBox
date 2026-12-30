@@ -27,7 +27,7 @@ jobs:
         shell: powershell
         run: |
           $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\menu.txt','now:menu','0' -PassThru; $null = $p.Handle
-          if (-not $p.WaitForExit(120000)) { $p.Kill(); 'nao terminou'; $bad = 1 } elseif ($p.ExitCode) { $bad = 1; "saiu com $($p.ExitCode)" }
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); 'nao terminou'; $bad = 1 } elseif ($p.ExitCode) { $bad = 1; "saiu com $($p.ExitCode)"; if ($p.ExitCode -lt 0) { Start-Sleep 3; Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime' } -MaxEvents 1 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } } }
           if (Test-Path fotos\menu.txt) { Get-Content fotos\menu.txt -Encoding UTF8 }
           $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\volta.txt','now:walk','0' -PassThru; $null = $p.Handle
           if (-not $p.WaitForExit(240000)) { $p.Kill(); 'a volta nao terminou'; $bad = 1 } elseif ($p.ExitCode) { $bad = 1; "a volta saiu com $($p.ExitCode)"; Start-Sleep 3; Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime', 'Application Error' } -MaxEvents 3 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } }
